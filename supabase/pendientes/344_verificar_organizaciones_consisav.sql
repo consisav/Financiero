@@ -42,19 +42,19 @@ from org o
 union all
 select 2, 'DATOS · organización ' || lpad(d.org::text, 2, '0'), lpad(d.n::text, 2, '0') || '. ' || d.titulo, coalesce(d.c::text, 'tabla no existe') from datos d where d.c is distinct from 0
 union all
-select 3, 'REVISIÓN', 'Organizaciones 13 a 17 que quedan (debe ser 0)', (select count(*) from public.organizaciones where id between 13 and 17)::text
+select 0, 'REVISIÓN', 'Organizaciones 13 a 17 que quedan (debe ser 0)', (select count(*) from public.organizaciones where id between 13 and 17)::text
 union all
-select 3, 'REVISIÓN', 'Empresas en organizaciones 13 a 17 (debe ser 0)', (select count(*) from public.localidades where organizacion_id between 13 and 17)::text
+select 0, 'REVISIÓN', 'Empresas en organizaciones 13 a 17 (debe ser 0)', (select count(*) from public.localidades where organizacion_id between 13 and 17)::text
 union all
-select 3, 'REVISIÓN', 'Registros con una organización que no existe (debe ser 0)', coalesce((select sum(c) from huerfanos), 0)::text ||
+select 0, 'REVISIÓN', 'Registros con una organización que no existe (debe ser 0)', coalesce((select sum(c) from huerfanos), 0)::text ||
        coalesce(' · ' || (select string_agg(t || ': ' || c, ', ') from huerfanos where c > 0), '')
 union all
-select 3, 'REVISIÓN', 'Registros con organización distinta a la de su empresa (debe ser 0)', coalesce((select sum(c) from distintos), 0)::text ||
+select 0, 'REVISIÓN', 'Registros con organización distinta a la de su empresa (debe ser 0)', coalesce((select sum(c) from distintos), 0)::text ||
        coalesce(' · ' || (select string_agg(t || ': ' || c, ', ') from distintos where c > 0), '')
 union all
-select 3, 'REVISIÓN', 'Disparadores apagados (debe ser 0)', (select count(*) from pg_trigger g join pg_class c on c.oid = g.tgrelid join pg_namespace n on n.oid = c.relnamespace
+select 0, 'REVISIÓN', 'Disparadores apagados (debe ser 0)', (select count(*) from pg_trigger g join pg_class c on c.oid = g.tgrelid join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and not g.tgisinternal and g.tgenabled = 'D')::text
 union all
-select 3, 'REVISIÓN', 'Funciones auxiliares de los traslados que quedan (debe ser 0)', (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+select 0, 'REVISIÓN', 'Funciones auxiliares de los traslados que quedan (debe ser 0)', (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and p.proname ~ '^mig3(3[2-9]|4[0-3])_')::text
 order by 1, 2, 3;
