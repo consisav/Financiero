@@ -4,36 +4,48 @@
 --   Las localidades de la 15 conservan su id (sus movimientos las siguen) y se renumeran después de la última localidad de la 10 (ej. 15-01 → 10-0N).
 --   Su código anterior queda en localidades.localidad_anterior (ej. 15-01) para las migraciones que falten de Consisav.
 --   Todo es una sola transacción: si algún dato de la 15 ya existe en la 10 con la misma llave única, NO se traslada nada y se indica cuál choca.
---   Durante el traslado no se ejecutan los disparadores (auditoría y bloqueos de meses cerrados), para no generar millones de filas de auditoría;
---   el resultado muestra cuántas filas se movieron por tabla. Las funciones y los disparadores no se modifican.
+--   Durante el traslado de cada tabla se pausan sus disparadores (auditoría y bloqueos de meses cerrados), para no generar millones de filas de auditoría,
+--   y se vuelven a activar en seguida dentro de la misma transacción (quedan igual que antes). El resultado muestra cuántas filas se movieron por tabla.
+--   Las funciones no se modifican.
 --   Al final la organización 15 queda vacía e inactiva (no se borra).
 set statement_timeout = 0;
 set lock_timeout = '60s';
 alter table public.localidades add column if not exists localidad_anterior text;
 
+-- Ejecuta un cambio en una tabla con sus disparadores activos pausados; los vuelve a activar al terminar. $1 = origen, $2 = destino.
+create or replace function public.mig332_sin_disparadores(p_tabla regclass, p_sql text, p_origen bigint, p_destino bigint)
+returns bigint language plpgsql as $$
+declare v_tg text[]; t text; n bigint;
+begin
+  select coalesce(array_agg(tgname::text), '{}') into v_tg from pg_trigger where tgrelid = p_tabla and not tgisinternal and tgenabled <> 'D';
+  foreach t in array v_tg loop execute format('alter table %s disable trigger %I', p_tabla, t); end loop;
+  execute p_sql using p_origen, p_destino;
+  get diagnostics n = row_count;
+  foreach t in array v_tg loop execute format('alter table %s enable trigger %I', p_tabla, t); end loop;
+  return n;
+end $$;
+
 create or replace function public.mig332_trasladar_organizacion(p_origen bigint, p_destino bigint)
 returns table (tabla text, columna text, filas bigint)
 language plpgsql as $$
 declare
-  r record; n bigint; v_cod_dest text; v_max int; v_choques text := '';
+  r record; n bigint; v_hay boolean; v_choques text := '';
 begin
   if not exists (select 1 from public.organizaciones where id = p_origen) then raise exception 'No existe la organización %.', p_origen; end if;
   if not exists (select 1 from public.organizaciones where id = p_destino) then raise exception 'No existe la organización %.', p_destino; end if;
-  perform set_config('session_replication_role', 'replica', true);
 
   -- 1) Localidades: se renumeran después de la última de la organización destino y pasan a ella.
-  select codigo into v_cod_dest from public.organizaciones where id = p_destino;
-  select coalesce(max(correlativo), 0) into v_max from public.localidades where organizacion_id = p_destino;
-  with nuevas as (
-    select id, v_max + row_number() over (order by correlativo, id) nc from public.localidades where organizacion_id = p_origen
-  )
-  update public.localidades l
-     set localidad_anterior = coalesce(l.localidad_anterior, l.codigo),
-         correlativo = x.nc,
-         codigo = v_cod_dest || '-' || lpad(x.nc::text, 2, '0'),
-         organizacion_id = p_destino
-    from nuevas x where x.id = l.id;
-  get diagnostics n = row_count;
+  n := public.mig332_sin_disparadores('public.localidades', $q$
+    with nuevas as (
+      select id, (select coalesce(max(correlativo), 0) from public.localidades where organizacion_id = $2) + row_number() over (order by correlativo, id) nc
+      from public.localidades where organizacion_id = $1
+    )
+    update public.localidades l
+       set localidad_anterior = coalesce(l.localidad_anterior, l.codigo),
+           correlativo = x.nc,
+           codigo = (select codigo from public.organizaciones where id = $2) || '-' || lpad(x.nc::text, 2, '0'),
+           organizacion_id = $2
+      from nuevas x where x.id = l.id $q$, p_origen, p_destino);
   tabla := 'public.localidades'; columna := 'organizacion_id (renumeradas)'; filas := n; return next;
 
   -- 2) Choques: llaves únicas que incluyen la organización, con un mismo valor en la origen y en la destino.
@@ -78,8 +90,9 @@ begin
     )
     select rel::regclass::text t, col from orgcols order by 1, 2
   loop
-    execute format('update %s set %I = $2 where %I = $1', r.t, r.col, r.col) using p_origen, p_destino;
-    get diagnostics n = row_count;
+    execute format('select exists (select 1 from %s where %I = $1)', r.t, r.col) into v_hay using p_origen;
+    continue when not v_hay;
+    n := public.mig332_sin_disparadores(r.t::regclass, format('update %s set %I = $2 where %I = $1', r.t, r.col, r.col), p_origen, p_destino);
     if n > 0 then tabla := r.t; columna := r.col; filas := n; return next; end if;
   end loop;
 
@@ -91,9 +104,10 @@ begin
     where c.table_schema not in ('pg_catalog', 'information_schema') and c.data_type = 'ARRAY' and c.column_name ilike '%organizacion%'
       and c.udt_name in ('_int2', '_int4', '_int8', '_numeric')
   loop
-    execute format('update %1$s set %2$I = (select array_agg(distinct v order by v) from unnest(array_replace(%2$I, $1, $2)) v) where $1 = any(%2$I)', r.t, r.col)
-      using p_origen, p_destino;
-    get diagnostics n = row_count;
+    execute format('select exists (select 1 from %s where $1 = any(%I))', r.t, r.col) into v_hay using p_origen;
+    continue when not v_hay;
+    n := public.mig332_sin_disparadores(r.t::regclass,
+      format('update %1$s set %2$I = (select array_agg(distinct v order by v) from unnest(array_replace(%2$I, $1, $2)) v) where $1 = any(%2$I)', r.t, r.col), p_origen, p_destino);
     if n > 0 then tabla := r.t; columna := r.col || ' (lista)'; filas := n; return next; end if;
   end loop;
 
@@ -110,5 +124,5 @@ begin
 end $$;
 
 notify pgrst, 'reload schema';
--- La función mig332_trasladar_organizacion se quita en el siguiente script (el editor solo muestra el resultado de la última instrucción).
+-- Las funciones mig332_ se quitan en el siguiente script (el editor solo muestra el resultado de la última instrucción).
 select * from public.mig332_trasladar_organizacion(15, 10);
