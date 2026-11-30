@@ -229,3 +229,6 @@ supabase/pendientes/329_consisav_ventas_parte_*.sql
 supabase/pendientes/330_csv/
 supabase/pendientes/330_consisav_archivos_sat_parte_*.sql
 !supabase/pendientes/330_consisav_archivos_sat_parte_0_de_*.sql
+# Script 336 (Consisav, organización 10): facturación FEL con datos de empresas y clientes: solo local (partes 1 en adelante). La parte 0 si se publica.
+supabase/pendientes/336_fel_consisav_parte_*.sql
+!supabase/pendientes/336_fel_consisav_parte_0_de_*.sql
