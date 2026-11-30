@@ -29,10 +29,24 @@ create or replace function public.mig332_trasladar_organizacion(p_origen bigint,
 returns table (tabla text, columna text, filas bigint)
 language plpgsql as $$
 declare
-  r record; n bigint; v_hay boolean; v_choques text := '';
+  r record; n bigint; v_hay boolean; v_choques text := ''; v_fks text[] := '{}'; i int;
 begin
   if not exists (select 1 from public.organizaciones where id = p_origen) then raise exception 'No existe la organización %.', p_origen; end if;
   if not exists (select 1 from public.organizaciones where id = p_destino) then raise exception 'No existe la organización %.', p_destino; end if;
+
+  -- 0) Llaves foráneas compuestas que incluyen organizacion_id (ej. localidad_id + organizacion_id): se quitan durante el traslado
+  --    y se vuelven a crear al final con su misma definición (se validan contra los datos ya trasladados).
+  for r in
+    select fk.conrelid::regclass::text t, fk.conname::text nombre, pg_get_constraintdef(fk.oid) def
+    from pg_constraint fk
+    where fk.contype = 'f' and array_length(fk.conkey, 1) > 1
+      and (exists (select 1 from pg_attribute a where a.attrelid = fk.conrelid and a.attnum = any(fk.conkey) and a.attname = 'organizacion_id')
+        or exists (select 1 from pg_attribute a where a.attrelid = fk.confrelid and a.attnum = any(fk.confkey) and a.attname = 'organizacion_id'))
+    order by 1, 2
+  loop
+    v_fks := v_fks || array[[r.t, r.nombre, r.def]];
+    execute format('alter table %s drop constraint %I', r.t, r.nombre);
+  end loop;
 
   -- 1) Localidades: se renumeran después de la última de la organización destino y pasan a ella.
   n := public.mig332_sin_disparadores('public.localidades', $q$
@@ -110,6 +124,14 @@ begin
       format('update %1$s set %2$I = (select array_agg(distinct v order by v) from unnest(array_replace(%2$I, $1, $2)) v) where $1 = any(%2$I)', r.t, r.col), p_origen, p_destino);
     if n > 0 then tabla := r.t; columna := r.col || ' (lista)'; filas := n; return next; end if;
   end loop;
+
+  -- Se vuelven a crear las llaves foráneas compuestas.
+  if array_length(v_fks, 1) > 0 then
+    for i in 1 .. array_length(v_fks, 1) loop
+      execute format('alter table %s add constraint %I %s', v_fks[i][1], v_fks[i][2], v_fks[i][3]);
+    end loop;
+    tabla := 'llaves foráneas compuestas'; columna := 'quitadas y creadas de nuevo'; filas := array_length(v_fks, 1); return next;
+  end if;
 
   -- 5) La organización origen queda vacía e inactiva (no se borra).
   if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'organizaciones' and column_name = 'activo') then
