@@ -232,3 +232,16 @@ supabase/pendientes/330_consisav_archivos_sat_parte_*.sql
 # Script 336 (Consisav, organización 10): facturación FEL con datos de empresas y clientes: solo local (partes 1 en adelante). La parte 0 si se publica.
 supabase/pendientes/336_fel_consisav_parte_*.sql
 !supabase/pendientes/336_fel_consisav_parte_0_de_*.sql
+# Lote del 18 al 30-11-2026 de la organizacion 3 (scripts 345 a 361): los que traen NIT, nombres de clientes o personas, usuarios o cuentas bancarias: solo local.
+supabase/pendientes/345_*.sql
+supabase/pendientes/348_*.sql
+supabase/pendientes/349_*.sql
+supabase/pendientes/350_*.sql
+supabase/pendientes/351_*.sql
+supabase/pendientes/352_*.sql
+supabase/pendientes/353_cajas_lote_parte_3_de_3.sql
+supabase/pendientes/354_*.sql
+supabase/pendientes/355_*.sql
+supabase/pendientes/356_*.sql
+supabase/pendientes/360_*.sql
+supabase/pendientes/361_*.sql
