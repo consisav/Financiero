@@ -1,5 +1,5 @@
 -- Lote del 18-11 al 01-12-2026 («Datos Tecnoasla - AAPOS del 18-11-2026 al 01-12-2026»): mismo proceso del script 256, solo con los registros de este lote.
--- Script 370 · Detalle contable de las cajas chicas de las organizaciones 4 (Tecnoalsa) y 7 (AAPOS), de «CON_DETCON_CAJAS.xlsx» (270 líneas: 7-01: 270).
+-- Script 369 · Detalle contable de las cajas chicas de las organizaciones 4 (Tecnoalsa) y 7 (AAPOS), de «CON_DETCON_CAJAS.xlsx» (270 líneas: 7-01: 270).
 --   Se ejecuta después de los scripts 254 (cajas y subcajas) y 255 (documentos), en orden. Se puede ejecutar de nuevo: actualiza.
 --   Misma lógica del script 184: cada línea (MOVIMIENTO y LINEA del sistema anterior) queda en su subcaja con un número correlativo, en el orden del
 --   movimiento; la cuenta se busca en el catálogo de la localidad (VERSION). Al final cada línea se liga a su documento (mismo MOVIMIENTO) y su
@@ -323,7 +323,7 @@ begin
     if v_nuevo then l_n := l_n + 1; else l_a := l_a + 1; end if;
   end loop;
 
-  -- Cada línea queda ligada a su documento de la subcaja (mismo MOVIMIENTO, script 369) y su concepto dice el documento y el proveedor.
+  -- Cada línea queda ligada a su documento de la subcaja (mismo MOVIMIENTO, script 368) y su concepto dice el documento y el proveedor.
   update public.caja_lineas l set documento_id = d.id,
     concepto = left(format('MOV %s · %s %s · %s', d.movimiento_anterior,
       case d.tipo_documento when 'RECIBO' then 'REC' when 'FACTURA PEQUEÑO CONTRIBUYENTE' then 'FPC' when 'FACTURA ESPECIAL' then 'FESP' when 'OTRO' then 'DOC' else 'FACT' end,

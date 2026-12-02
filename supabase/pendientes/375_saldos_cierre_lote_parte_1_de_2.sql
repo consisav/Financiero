@@ -1,5 +1,5 @@
 -- Lote del 18-11 al 01-12-2026 («Datos Tecnoasla - AAPOS del 18-11-2026 al 01-12-2026»): mismo proceso del script 267, solo con los registros de este lote.
--- Script 378 · Saldos de cierre de las organizaciones 4 (Tecnoalsa) y 7 (AAPOS), con la lógica de los scripts 216 y 240.
+-- Script 375 · Saldos de cierre de las organizaciones 4 (Tecnoalsa) y 7 (AAPOS), con la lógica de los scripts 216 y 240.
 --   · CON_SALDOS_CIERRE (1042 filas: 4-01: 1042) → saldos_cierre: solo las 696 con algún monto (4-01: 696; 2026-10 a 2026-11); las 346
 --     en cero no traen información. Cada fila se liga a su cuenta (código y VERSION del catálogo de la localidad, script 222); si no existe queda el código.
 --   · CON_SALDOS_CIERRE_CC (8 filas: 4-01: 8) → saldos_cierre_centros: solo las 0 con algún monto (; Infinity-NaN a -Infinity-NaN), ligadas a su centro

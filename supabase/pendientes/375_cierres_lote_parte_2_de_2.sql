@@ -1,8 +1,8 @@
 -- Lote del 18-11 al 01-12-2026 («Datos Tecnoasla - AAPOS del 18-11-2026 al 01-12-2026»): mismo proceso del script 269, solo con los registros de este lote.
--- Script 380 · Organizaciones 4 (Tecnoalsa) y 7 (AAPOS): encabezados de los cierres contables del sistema anterior, de «CON_CIERRES.xlsx»
+-- Script 375 · Organizaciones 4 (Tecnoalsa) y 7 (AAPOS): encabezados de los cierres contables del sistema anterior, de «CON_CIERRES.xlsx»
 --   (4 cierres: 4 tipo 4: 2, 4 tipo 1: 2; organización 4 de 2026-10 a 2026-11, organización 7 de Infinity-NaN a -Infinity-NaN)
 --   → cierres_contables_anteriores, con la lógica de los scripts 216 y 240: año, mes, tipo de cierre, resultado del ejercicio, fecha y usuario.
---   Todas sus columnas ya existen (script 215). Tipos de cierre usados: 1, 4 (catálogo común, script 224). Sus saldos los carga el script 378.
+--   Todas sus columnas ya existen (script 215). Tipos de cierre usados: 1, 4 (catálogo común, script 224). Sus saldos los carga el script 375.
 --   No se marcan meses cerrados en cierres_mes (igual que los scripts 215 y 240). Se puede ejecutar de nuevo: actualiza.
 set lock_timeout = '20s';
 

@@ -1,4 +1,4 @@
--- Script 383 · Organizaciones 4 y 7 · Movimientos de centros de costo · «CON_MOVIMIENTOS_CENTROS.xlsx» (987 movimientos: 7-01: 987; 2025-01 a 2026-06).
+-- Script 378 · Organizaciones 4 y 7 · Movimientos de centros de costo · «CON_MOVIMIENTOS_CENTROS.xlsx» (987 movimientos: 7-01: 987; 2025-01 a 2026-06).
 --   Archivo nuevo: nunca se había migrado y no había tabla. Va en la tabla nueva centro_costo_movimientos, con todas sus columnas: centro de costo y cuenta
 --   (ligados a los catálogos de la localidad; si no existen queda el código), número de movimiento, tipo y número de documento, fechas del documento y de
 --   contabilización, proveedor, descripción, saldo anterior, débitos, créditos y saldo actual (y en moneda extranjera), año, mes y usuario.
