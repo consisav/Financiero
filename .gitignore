@@ -245,3 +245,25 @@ supabase/pendientes/355_*.sql
 supabase/pendientes/356_*.sql
 supabase/pendientes/360_*.sql
 supabase/pendientes/361_*.sql
+
+# Lote del 18-11 al 01-12-2026 de las organizaciones 4 y 7 (proveedores, usuarios, cuentas bancarias, clientes, receptores y responsables): solo local.
+supabase/pendientes/362_proveedores_lote_parte_*.sql
+supabase/pendientes/366_liquidaciones_lote_parte_*.sql
+supabase/pendientes/367_compras_inventario_lote_parte_*.sql
+!supabase/pendientes/367_compras_inventario_lote_parte_1_de_*.sql
+supabase/pendientes/368_cajas_lote_parte_*.sql
+supabase/pendientes/369_documentos_cajas_lote_parte_*.sql
+supabase/pendientes/371_cheques_lote_org*.sql
+supabase/pendientes/372_depositos_lote_org*.sql
+supabase/pendientes/373_notas_lote_org*.sql
+supabase/pendientes/374_compras_notas_lote_parte_*.sql
+supabase/pendientes/375_compras_cheques_lote_parte_*.sql
+supabase/pendientes/376_facturas_lote_organizacion_4.sql
+supabase/pendientes/377_partidas_lote_org*.sql
+supabase/pendientes/377_catalogos_partidas_lote_org*.sql
+supabase/pendientes/379_liquidacion_caja_chica_lote_parte_*.sql
+supabase/pendientes/381_inventario_lote_parte_*.sql
+supabase/pendientes/382_envios_lote_organizacion_4.sql
+supabase/pendientes/383_movimientos_centros_costo_parte_*.sql
+!supabase/pendientes/383_movimientos_centros_costo_parte_1_de_*.sql
+supabase/pendientes/384_verificar_lote_organizaciones_4_y_7.sql
