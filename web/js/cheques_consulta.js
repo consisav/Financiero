@@ -4,7 +4,7 @@
 //   de fechas, como Consultar Compras: arriba el maestro con sus totales y abajo el detalle del documento
 //   elegido (detalle contable y las compras, facturas o recibos que tiene).
 // Filtros: cuenta bancaria, tipo (solo en notas), beneficiario/cliente/proveedor, fechas (por omisión: en cheques
-// del 1 del mes anterior a hoy; en depósitos y notas desde el primer documento de la empresa), estado (vigentes, anulados, conciliados, sin conciliar,
+// del 1 del mes anterior a hoy; en depósitos desde el primer documento de la empresa), estado (vigentes, anulados, conciliados, sin conciliar,
 // sin partida) y orden (número, fecha o valor; también con clic en el encabezado). «Consultar» abre el
 // documento en su pantalla de registro.
 (function () {
@@ -82,8 +82,8 @@
         // Organización 2: del 1 de dos meses atrás a hoy (p. ej. el 10/11/2026, del 01/09/2026 al 10/11/2026).
         const [a, m] = fmt.hoy().split('-').map(Number); const k = a * 12 + (m - 1) - 2;
         f.desde = `${Math.floor(k / 12)}-${String(k % 12 + 1).padStart(2, '0')}-01`; f.hasta = fmt.hoy();
-      } else if (cfg.tipos[0] === 'CHEQUE') {
-        // Cheques: del 1 del mes anterior a hoy (p. ej. el 9/11/2026, del 01/10/2026 al 09/11/2026).
+      } else if (cfg.tipos[0] === 'CHEQUE' || cfg.conTipo) {
+        // Cheques y notas: del 1 del mes anterior a hoy (p. ej. el 3/12/2026, del 01/11/2026 al 03/12/2026).
         const [a, m] = fmt.hoy().split('-').map(Number);
         f.desde = m === 1 ? `${a - 1}-12-01` : `${a}-${String(m - 1).padStart(2, '0')}-01`;
         f.hasta = fmt.hoy();
