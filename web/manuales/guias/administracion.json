@@ -8,6 +8,7 @@
   "pasos": [
    "Entra a Administración › Catálogos › Usuarios › Usuarios.",
    "Filtra por «Organización» y «Localidad» o usa el buscador (usuario, nombre o correo). Los indicadores muestran usuarios, activos, por crear y claves vencidas.",
+   "Para un usuario que no viene del sistema anterior, presiona «Nuevo usuario»: escribe nombre y correo (el código se propone con el nombre), elige organización, empresa y rol y guarda; la clave temporal aparece una sola vez. Las demás empresas y la firma se agregan con «Modificar».",
    "Para un usuario «Por crear», escribe su correo en la fila y presiona «Crear»: aparece la clave temporal una sola vez («Copiar»); vence hoy y el usuario la cambia al entrar.",
    "Haz clic en un usuario para ver su ficha abajo.",
    "Presiona «Modificar»: corrige el código de usuario, nombre, organización y «Empresa principal».",

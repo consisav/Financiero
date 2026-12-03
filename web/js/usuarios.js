@@ -113,6 +113,7 @@
             ${vencidas ? `<span class="us-venc"><b>${vencidas}</b> clave vencida</span>` : ''}
           </div>
           <label class="us-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Buscar usuario, nombre o correo" value="${esc(estado.buscar)}" aria-label="Buscar usuarios"></label>
+          ${admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo-usuario"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo usuario</button>' : ''}
         </div>
         ${c ? `<div class="um-clave" role="status"><i class="ti ti-key" aria-hidden="true"></i><span>Cuenta creada para <b>${esc(c.nombre)}</b> (${esc(c.correo)}).${c.clave ? ` Clave: <code data-clave>${esc(c.clave)}</code> <button type="button" class="boton secundario-sm" data-accion="copiar-clave"><i class="ti ti-copy" aria-hidden="true"></i> Copiar</button> Se muestra una sola vez y vence hoy: el usuario la cambia al entrar.` : ' Se ligó a la cuenta que ya tenía ese correo.'} Asígnale su rol con «Modificar».</span><button type="button" class="icono-boton" data-accion="cerrar-clave" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>` : ''}
         <div class="tabla-desplazable us-tabla">
@@ -338,11 +339,63 @@
       });
     }
 
+    // Nuevo usuario (no viene del sistema anterior): cuenta con clave temporal que se muestra una sola vez (script 390).
+    // Un administrador que no es Global solo crea usuarios de su organización; el rol Super Administrador solo lo da el Global.
+    function formNuevo() {
+      const orgs = estado.orgs.filter((x) => global || x.id === yo.organizacion_id);
+      const rolesNuevo = roles.filter((r) => r.activo !== false && (r.id !== 'superadministrador' || global));
+      const codigos = estado.filas.map((x) => x.usuario).filter(Boolean);
+      const orgIni = Number(estado.filtroOrg) || (orgs.some((x) => x.id === yo.organizacion_id) ? yo.organizacion_id : (orgs[0] || {}).id);
+      let codigoTocado = false;
+      formulario({
+        titulo: 'Nuevo usuario',
+        valores: { organizacion_id: orgIni, localidad_id: Number(estado.filtroLoc) || null },
+        campos: [
+          { nombre: 'nombre', etiqueta: 'Nombre', requerido: true, placeholder: 'Juan Carlos Pérez' },
+          { nombre: 'correo', etiqueta: 'Correo', requerido: true, placeholder: 'correo@empresa.com', max: 120 },
+          { nombre: 'usuario', etiqueta: 'Usuario (código)', patron: '[A-Za-z0-9]{2,20}', max: 20, placeholder: 'JCperez' },
+          { nombre: 'organizacion_id', etiqueta: 'Organización', tipo: 'select-numero', requerido: true,
+            opciones: orgs.map((x) => ({ valor: x.id, texto: `${x.codigo} · ${x.nombre}` })) },
+          { nombre: 'localidad_id', etiqueta: 'Empresa', tipo: 'select-numero', requerido: true, opciones: [] },
+          { nombre: 'rol_id', etiqueta: 'Rol', tipo: 'select', requerido: true,
+            opciones: rolesNuevo.map((r) => ({ valor: r.id, texto: r.nombre })) }
+        ],
+        alPreparar: (form) => {
+          const selOrg = form.elements.organizacion_id;
+          const selLoc = form.elements.localidad_id;
+          const llenar = (idOrg, valor) => {
+            const lista = estado.locs.filter((x) => x.organizacion_id === Number(idOrg));
+            selLoc.innerHTML = '<option value="">Seleccionar…</option>' + lista.map((x) =>
+              `<option value="${x.id}" ${x.id === valor || lista.length === 1 ? 'selected' : ''}>${esc(x.codigo)} · ${esc(x.nombre_comercial)}</option>`).join('');
+          };
+          llenar(orgIni, Number(estado.filtroLoc) || null);
+          selOrg.addEventListener('change', () => llenar(selOrg.value));
+          // El código se propone con el nombre (iniciales + primer apellido) mientras no se escriba a mano.
+          const cod = form.elements.usuario;
+          cod.addEventListener('input', () => { codigoTocado = cod.value.trim() !== ''; });
+          form.elements.nombre.addEventListener('input', () => {
+            if (!codigoTocado && window.UI.proponerUsuario) cod.value = window.UI.proponerUsuario(form.elements.nombre.value, codigos);
+          });
+        },
+        alGuardar: async (d) => {
+          const correo = String(d.correo || '').trim().toLowerCase();
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) throw new Error('Escribe un correo válido.');
+          const nombre = String(d.nombre || '').trim();
+          const { data, error } = await sb.rpc('crear_usuario', { p_correo: correo, p_nombre: nombre, p_localidad: d.localidad_id, p_rol: d.rol_id, p_usuario: String(d.usuario || '').trim() || null });
+          if (error) throw new Error(error.code === 'PGRST202' ? 'Falta ejecutar en Supabase el script 390 (crear usuarios).' : window.UI.traducirError(error));
+          estado.claveNueva = { nombre, correo, clave: data };
+          const nuevo = await sb.from('perfiles').select('id').eq('correo', correo).maybeSingle();
+          await cargar(nuevo.data?.id);
+        }
+      });
+    }
+
     cont.addEventListener('click', async (e) => {
       const accion = e.target.closest('[data-accion]');
       if (accion) {
         const a = accion.dataset.accion;
         if (a === 'modificar') formUsuario(estado.sel);
+        if (a === 'nuevo-usuario') formNuevo();
         if (a === 'actualizar') { await cargar(); window.FIN.aviso('Datos actualizados'); }
         if (a === 'cerrar-clave') { estado.claveNueva = null; pintar(); }
         if (a === 'copiar-clave') { try { await navigator.clipboard.writeText(estado.claveNueva.clave); window.FIN.aviso('Clave copiada'); } catch { window.FIN.aviso('Selecciona la clave y cópiala'); } }

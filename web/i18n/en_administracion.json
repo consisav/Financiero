@@ -315,5 +315,7 @@
  "{*}: {*} de {*} pantallas con acceso": "{*}: {*} of {*} screens with access",
  "¿Eliminar al usuario {*}{*} ({*})? Se borra su cuenta, sus empresas y roles. No se puede deshacer. Si ya tiene movimientos (tickets, partidas, firmas) no se elimina: desactívalo con «Modificar».": "Delete user {*}{*} ({*})? Their account, companies and roles are deleted. This can't be undone. If they already have activity (tickets, entries, signatures) they won't be deleted: deactivate them with «Edit».",
  "¿Eliminar el usuario por crear {*} · {*}? No se puede deshacer.": "Delete the user to create {*} · {*}? This can't be undone.",
- "¿Eliminar {*} {*} · {*}? Esta acción no se puede deshacer.": "Delete {*} {*} · {*}? This action can't be undone."
+ "¿Eliminar {*} {*} · {*}? Esta acción no se puede deshacer.": "Delete {*} {*} · {*}? This action can't be undone.",
+ "Nuevo usuario": "New user",
+ "Falta ejecutar en Supabase el script 390 (crear usuarios).": "Script 390 (create users) still needs to run in Supabase."
 }
