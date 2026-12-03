@@ -263,6 +263,8 @@ supabase/pendientes/377_*_lote_parte_*.sql
 supabase/pendientes/378_movimientos_centros_costo_parte_*.sql
 !supabase/pendientes/378_movimientos_centros_costo_parte_1_de_*.sql
 supabase/pendientes/379_verificar_lote_organizaciones_4_y_7.sql
+# 391: verificacion de las notas de Tecnoalsa al 04-11-2026 (trae numeros de cuentas bancarias).
+supabase/pendientes/391_verificar_notas_tecnoalsa_al_04-11-2026.sql
 # Scripts 380 a 382 (Consisav, organizacion 10, facturas cargadas en otro servidor): datos con NIT y nombres de proveedores y clientes: solo local. La parte 1 (estructura) si se publica.
 supabase/pendientes/380_consisav_org10_parte_*.sql
 !supabase/pendientes/380_consisav_org10_parte_1_de_*.sql
