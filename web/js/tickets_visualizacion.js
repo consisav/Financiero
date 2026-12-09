@@ -1,7 +1,8 @@
 // Tickets · Visualización General: todos los tickets de la organización del usuario en una sola
 // tabla de consulta (sin la organización en los parámetros): ticket, fecha, solicitante, módulo,
 // requerimiento, prioridad, estado, recurso asignado, fecha de asignación, tiempo transcurrido y
-// entrega. Los parámetros incluyen la columna de ordenamiento y si es ascendente o descendente
+// entrega. Filtro por usuario asignado (todos, sin asignar o uno): la tabla, los totales, las gráficas y la impresión
+// muestran solo sus tickets. Los parámetros incluyen la columna de ordenamiento y si es ascendente o descendente
 // (también al tocar el encabezado de una columna). Imprime en PDF o Excel.
 (function () {
   const { esc } = window.UI;
@@ -37,8 +38,9 @@
     const yo = window.FIN.perfil();
     let localidades = [], modulos = [], estados = [], tickets = [];
     const nombres = {};
-    const f = { org: yo.organizacion_id || null, loc: yo.localidad_id || null, desde: hoy().slice(0, 8) + '01', hasta: hoy(), modulo: '', prioridad: 0, estado: 0, orden: 'fecha', dir: 'desc', formato: 'PDF' };
+    const f = { org: yo.organizacion_id || null, loc: yo.localidad_id || null, desde: hoy().slice(0, 8) + '01', hasta: hoy(), modulo: '', prioridad: 0, estado: 0, usuario: '', orden: 'fecha', dir: 'desc', formato: 'PDF' };
     let buscar = '';
+    let usuarios = [];        // usuarios que pueden tener tickets asignados en las localidades del filtro
     let usuarioGraf = null;   // usuario de la gráfica de estados (null = el que más tickets tiene)
 
     cont.innerHTML = `
@@ -83,6 +85,16 @@
     }
     window.addEventListener('resize', ajustarAlto);
 
+    // Usuarios a los que se asignan tickets: los recursos de la localidad elegida (o de todas las de la organización).
+    async function cargarUsuarios() {
+      const locs = f.loc ? [f.loc] : localidades.map((x) => x.id);
+      const faltan = locs.filter((l) => !(`loc${l}` in nombres));
+      await Promise.all(faltan.map(async (l) => { const { data: r } = await sb.rpc('recursos_localidad', { p_localidad: l }); nombres[`loc${l}`] = (r || []).map((x) => x.id); (r || []).forEach((x) => { nombres[x.id] = x; }); }));
+      const ids = [...new Set(locs.flatMap((l) => nombres[`loc${l}`] || []))];
+      usuarios = ids.map((id) => ({ id, nombre: nombreUsuario(id) || 'Usuario' })).sort((a, b) => a.nombre.localeCompare(b.nombre));
+      if (f.usuario && f.usuario !== 'sin' && !ids.includes(f.usuario)) f.usuario = '';
+    }
+
     async function iniciar() {
       ajustarAlto();
       const [l, m, e] = await Promise.all([
@@ -94,6 +106,7 @@
       localidades = (l.data || []).filter((x) => !f.org || x.organizacion_id === f.org);
       modulos = m.data || [];
       estados = e.data || [];
+      await cargarUsuarios();
       pintarFiltros();
       await consultar();
     }
@@ -108,8 +121,9 @@
         <label class="campo"><span>Módulo</span>${sel('modulo', [['', 'Todos'], ['general', 'Todos los módulos (general)'], ...modulos.map((x) => [x.id, `${x.siglas} · ${x.descripcion}`])], f.modulo)}</label>
         <label class="campo"><span>Prioridad</span>${sel('prioridad', [[0, 'Todas'], ...PRIORIDADES.map((p) => [p.valor, `${p.valor}. ${p.texto}`])], f.prioridad)}</label>
         <label class="campo"><span>Estado</span>${sel('estado', [[0, 'Todos'], ...estados.map((x) => [x.codigo, `${x.codigo}. ${x.nombre}`])], f.estado)}</label>
-        <label class="campo"><span>Ordenar por</span>${sel('orden', COLUMNAS, f.orden)}</label>
-        <label class="campo"><span>Orden</span>${sel('dir', [['asc', 'Ascendente'], ['desc', 'Descendente']], f.dir)}</label>`;
+        <label class="campo tv-c-usuario"><span>Usuario asignado</span>${sel('usuario', [['', 'Todos'], ['sin', 'Sin asignar'], ...usuarios.map((u) => [u.id, u.nombre])], f.usuario)}</label>
+        <label class="campo tv-c-orden"><span>Ordenar por</span>${sel('orden', COLUMNAS, f.orden)}</label>
+        <label class="campo tv-c-dir"><span>Orden</span>${sel('dir', [['asc', 'Ascendente'], ['desc', 'Descendente']], f.dir)}</label>`;
     }
 
     async function consultar() {
@@ -122,11 +136,13 @@
       else if (f.modulo) q = q.eq('modulo_id', Number(f.modulo));
       if (f.prioridad) q = q.eq('prioridad', f.prioridad);
       if (f.estado) q = q.eq('estado', f.estado);
+      if (f.usuario === 'sin') q = q.is('recurso_id', null);
+      else if (f.usuario) q = q.eq('recurso_id', f.usuario);
       const { data, error } = await q;
       if (error) { pTab.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       tickets = data || [];
       const faltan = [...new Set(tickets.map((t) => t.localidad_id))].filter((l) => !(`loc${l}` in nombres));
-      await Promise.all(faltan.map(async (l) => { const { data: r } = await sb.rpc('recursos_localidad', { p_localidad: l }); nombres[`loc${l}`] = true; (r || []).forEach((x) => { nombres[x.id] = x; }); }));
+      await Promise.all(faltan.map(async (l) => { const { data: r } = await sb.rpc('recursos_localidad', { p_localidad: l }); nombres[`loc${l}`] = (r || []).map((x) => x.id); (r || []).forEach((x) => { nombres[x.id] = x; }); }));
       pintarTabla();
     }
     function ordenados() {
@@ -183,6 +199,7 @@
     // Usuario de la gráfica de estados: el elegido si sigue en la lista; si no, el que más tickets tiene.
     function usuarioElegido(lista) {
       const ids = lista.map((t) => t.recurso_id).filter(Boolean);
+      if (f.usuario && f.usuario !== 'sin') return f.usuario;
       if (usuarioGraf && ids.includes(usuarioGraf)) return usuarioGraf;
       const n = {};
       ids.forEach((id) => { n[id] = (n[id] || 0) + 1; });
@@ -208,12 +225,13 @@
               <span class="tv-valor"><b>${x.length}</b></span></div>`).join('')}</div>` : ''}
         </section>`;
     }
+    const textoUsuario = () => (f.usuario === 'sin' ? 'Tickets sin asignar' : f.usuario ? `Asignados a ${nombreUsuario(f.usuario) || 'usuario'}` : 'Todos los usuarios');
     function imprimirLista() {
       const lista = ordenados();
       if (!lista.length) return window.FIN.aviso('No hay tickets para imprimir');
       const cab = ['Ticket', 'Localidad', 'Fecha', 'Solicitante', 'Módulo', 'Requerimiento', 'Prioridad', 'Estado', 'Recurso asignado', 'Fecha asignación', 'Tiempo transcurrido', 'Fecha estimada de entrega', 'Plazo'];
       const filas = lista.map((t) => [t.numero, t.localidad?.codigo || '', fechaCorta(t.fecha), t.usuario || '', nombreModulo(t.modulo_id), t.descripcion, prioridad(t.prioridad).texto, nombreEstado(t.estado), nombreUsuario(t.recurso_id) || 'Sin asignar', fechaCorta(fechaAsig(t)), duracion(msTranscurrido(t)), fechaDia(t.fecha_entrega), plazo(t)]);
-      if (f.formato === 'EXCEL') return window.COMPRAS_CAT.descargarCsv(`tickets_${f.desde}_${f.hasta}.csv`, [cab, ...filas]);
+      if (f.formato === 'EXCEL') return window.COMPRAS_CAT.descargarCsv(`tickets_${f.usuario ? (f.usuario === 'sin' ? 'sin_asignar_' : (nombreUsuario(f.usuario) || 'usuario').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').toLowerCase() + '_') : ''}${f.desde}_${f.hasta}.csv`, [cab, ...filas]);
       const loc = localidades.find((x) => x.id === f.loc);
       // Hoja vertical: cada ticket en dos líneas (datos principales y, abajo, el requerimiento con
       // las fechas de asignación y entrega); al final las gráficas por usuario y por estado.
@@ -251,7 +269,7 @@
         .bb.gris { background: #8a94a6; }
         .bv { white-space: nowrap; color: #555; } .bv b { color: #111; }
       </style>`;
-      window.BANCOS.imprimir('Tickets · Visualización general', `${estilo}<h1>Tickets · Visualización general</h1><h2>${esc(loc ? `${loc.codigo} · ${loc.nombre_comercial}` : 'Todas las localidades')} · del ${esc(fechaDia(f.desde))} al ${esc(fechaDia(f.hasta))} · ordenado por ${esc(COLUMNAS.find(([c]) => c === f.orden)[1].toLowerCase())} (${f.dir === 'asc' ? 'ascendente' : 'descendente'}) · ${lista.length} ticket(s)</h2>
+      window.BANCOS.imprimir('Tickets · Visualización general', `${estilo}<h1>Tickets · Visualización general</h1><h2>${esc(loc ? `${loc.codigo} · ${loc.nombre_comercial}` : 'Todas las localidades')} · ${esc(textoUsuario())} · del ${esc(fechaDia(f.desde))} al ${esc(fechaDia(f.hasta))} · ordenado por ${esc(COLUMNAS.find(([c]) => c === f.orden)[1].toLowerCase())} (${f.dir === 'asc' ? 'ascendente' : 'descendente'}) · ${lista.length} ticket(s)</h2>
         <table class="tv">
           <colgroup><col style="width:15%"><col style="width:13%"><col style="width:13%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:23%"></colgroup>
           <thead><tr><th>Ticket</th><th>Fecha</th><th>Solicitante</th><th>Módulo</th><th>Prioridad</th><th>Estado</th><th>Recurso asignado</th></tr>
@@ -281,8 +299,11 @@
       else if (n === 'prioridad' || n === 'estado') f[n] = Number(v);
       else f[n] = v;
       if (f.hasta < f.desde) { if (n === 'desde') f.hasta = f.desde; else f.desde = f.hasta; }
-      pintarFiltros();
-      return n === 'orden' || n === 'dir' ? pintarTabla() : consultar();
+      if (n === 'usuario') usuarioGraf = null;
+      (n === 'loc' ? cargarUsuarios() : Promise.resolve()).then(() => {
+        pintarFiltros();
+        return n === 'orden' || n === 'dir' ? pintarTabla() : consultar();
+      });
     });
     cont.addEventListener('click', (e) => {
       const th = e.target.closest('[data-ordenar]');
