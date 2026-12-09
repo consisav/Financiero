@@ -4,6 +4,8 @@
 // entrega. Filtro por usuario asignado (todos, sin asignar o uno): la tabla, los totales, las gráficas y la impresión
 // muestran solo sus tickets. Los parámetros incluyen la columna de ordenamiento y si es ascendente o descendente
 // (también al tocar el encabezado de una columna). Imprime en PDF o Excel.
+// Diseño: el título va en la barra superior (junto a la ubicación) y los parámetros en una sola línea, para que la tabla y
+// las gráficas quepan en una pantalla. En pantallas angostas el título vuelve arriba de los parámetros.
 (function () {
   const { esc } = window.UI;
   const PRIORIDADES = [
@@ -49,6 +51,15 @@
         <section class="tk-bandeja tv-tabla" id="tv-tabla"></section>
       </div>`;
     const espacio = cont.querySelector('.ta-espacio');
+    const TITULO = '<span class="tk-icono"><i class="ti ti-layout-dashboard" aria-hidden="true"></i></span><div><small>Tickets</small><h2>Visualización general</h2></div>';
+    // Título de la pantalla en la barra superior, antes de la fecha; se quita al salir de la pantalla.
+    document.querySelectorAll('.superior .sup-titulo').forEach((x) => x.remove());
+    const supTitulo = document.createElement('div');
+    supTitulo.className = 'sup-titulo';
+    supTitulo.innerHTML = TITULO;
+    document.querySelector('.superior')?.insertBefore(supTitulo, document.getElementById('fecha'));
+    const quitarTitulo = () => setTimeout(() => { if (!espacio.isConnected) { supTitulo.remove(); window.removeEventListener('hashchange', quitarTitulo); } }, 0);
+    window.addEventListener('hashchange', quitarTitulo);
     const pFil = cont.querySelector('#tv-filtros');
     const pTab = cont.querySelector('#tv-tabla');
 
@@ -114,7 +125,7 @@
     function pintarFiltros() {
       const sel = (n, ops, v) => `<select name="${n}">${ops.map(([x, t]) => `<option value="${x}" ${String(v) === String(x) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
       pFil.innerHTML = `
-        <div class="ta-titulo"><span class="tk-icono"><i class="ti ti-layout-dashboard" aria-hidden="true"></i></span><div><small>Tickets</small><h2>Visualización general</h2></div></div>
+        <div class="ta-titulo tv-titulo-angosto">${TITULO}</div>
         <label class="campo"><span>Localidad</span>${sel('loc', [['', 'Todas'], ...localidades.map((x) => [x.id, `${x.codigo} · ${x.nombre_comercial}`])], f.loc || '')}</label>
         <label class="campo"><span>Fecha inicial</span><input type="date" name="desde" value="${f.desde}" max="${f.hasta}"></label>
         <label class="campo"><span>Fecha final</span><input type="date" name="hasta" value="${f.hasta}" min="${f.desde}"></label>
