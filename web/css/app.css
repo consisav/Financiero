@@ -7002,3 +7002,41 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .di-excel { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; color: #fff; background: #1f7a45; border: 0; border-radius: 8px; cursor: pointer; }
 .di-excel:hover { background: #18663a; }
 .di-reporte .boton.di-imprimir { height: 32px; }
+
+/* ==========================================================================
+   Facturas de compra por pagar (Caja y Bancos · Cheques): una sola tarjeta que llena la pantalla.
+   La lista de compras está en la pestaña «Listado de compras», así que la pantalla no se divide en lista arriba
+   y detalle abajo (la regla general de Bancos dejaba el formulario en la fila del 30 % y lo cortaba).
+   Encabezado en dos filas: Documento · Proveedor · Control, y debajo Importe · Pago. Las pestañas ocupan el resto.
+   ========================================================================== */
+#vista .bk-espacio.bk-compras:not(.cf-compras) .ta-cuerpo { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; }
+#vista .bk-compras:not(.cf-compras) .bk-detalle { height: 100%; }
+#vista .bk-compras:not(.cf-compras) .bc-form { overflow: auto; gap: 10px; }
+#vista .bk-compras:not(.cf-compras) .bc-cabecera { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; align-items: stretch; flex: none; }
+#vista .bk-compras:not(.cf-compras) .bc-cabecera > section { margin: 0; }
+#vista .bk-compras:not(.cf-compras) .bc-doc { grid-column: 1 / span 4; grid-row: 1; }
+#vista .bk-compras:not(.cf-compras) .bc-prov { grid-column: 5 / span 5; grid-row: 1; }
+#vista .bk-compras:not(.cf-compras) .bc-control { grid-column: 10 / span 3; grid-row: 1; }
+#vista .bk-compras:not(.cf-compras) .bc-importe { grid-column: 1 / span 7; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 10px; align-content: start; }
+#vista .bk-compras:not(.cf-compras) .bc-pago { grid-column: 8 / span 5; grid-row: 2; }
+#vista .bk-compras:not(.cf-compras) .bc-importe .bc-saldos { grid-column: 1 / -1; }
+#vista .bk-compras:not(.cf-compras) .bc-doc-campos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#vista .bk-compras:not(.cf-compras) .bc-doc-campos .bm-c2 { grid-column: span 2; }
+#vista .bk-compras:not(.cf-compras) .bc-control dl { grid-template-columns: minmax(0, 1fr) !important; gap: 6px; }
+#vista .bk-compras:not(.cf-compras) .bc-control .bm-c2 { grid-column: auto; }
+#vista .bk-compras:not(.cf-compras) .bc-cabecera :is(.bs-campos, .bc-doc-campos) .campo { min-width: 0; }
+#vista .bk-compras:not(.cf-compras) .bc-cabecera :is(input, select) { min-width: 0; width: 100%; }
+#vista .bk-compras:not(.cf-compras) .bm-pestanas { flex: 1 0 280px; min-height: 280px; }
+#vista .bk-compras:not(.cf-compras) .bm-panel .pc-lineas { overflow: auto; }
+@media (max-width: 1400px) {
+  #vista .bk-compras:not(.cf-compras) .bc-doc { grid-column: 1 / span 6; grid-row: 1; }
+  #vista .bk-compras:not(.cf-compras) .bc-prov { grid-column: 7 / span 6; grid-row: 1; }
+  #vista .bk-compras:not(.cf-compras) .bc-importe { grid-column: 1 / span 7; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #vista .bk-compras:not(.cf-compras) .bc-pago { grid-column: 8 / span 5; grid-row: 2; }
+  #vista .bk-compras:not(.cf-compras) .bc-control { grid-column: 1 / -1; grid-row: 3; }
+  #vista .bk-compras:not(.cf-compras) .bc-control dl { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 900px) {
+  #vista .bk-compras:not(.cf-compras) .bc-cabecera > section { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  #vista .bk-compras:not(.cf-compras) .bc-importe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
