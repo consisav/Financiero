@@ -6973,15 +6973,18 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .di-banco-cab h3 { margin: 0; font-size: 16px; color: var(--texto); }
 .di-chip { font-size: 11.5px; font-weight: 600; color: var(--suave); background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: 1px 9px; }
 .di-banco-total { margin-left: auto; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--acento); }
-.di-banco-cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+/* Dos zonas con desplazamiento propio: la integración de las cuentas arriba y las operaciones de la cuenta elegida abajo. */
+.di-banco-cuerpo { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.di-banco-cuerpo > .di-tabla { flex: 0 1 auto; min-height: 90px; overflow: auto !important; }
+.di-banco-cuerpo:has(.di-ops) > .di-tabla { max-height: 46%; }
 .di-integ td small, .di-cta td small { display: block; font-size: 10.5px; color: var(--tenue); font-weight: 400; }
 .di-cta { cursor: pointer; }
 .di-cta.abierta td { background: var(--acento-fondo); }
 .di-cta .ti { font-size: 13px; color: var(--tenue); }
-.di-ops { border-top: 2px solid var(--acento); }
-.di-ops h4 { margin: 0; display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acento); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+.di-ops { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-top: 2px solid var(--acento); }
+.di-ops > .di-tabla { flex: 1; min-height: 0; overflow: auto !important; }
+.di-ops h4 { margin: 0; flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acento); background: var(--panel); }
 .di-ops h4 small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--tenue); }
-.di-ops thead th { top: 29px; }
 .di-ops-ini td { font-style: italic; color: var(--suave); }
 .di-tipo { display: inline-block; min-width: 28px; text-align: center; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 5px; }
 .di-tipo.t-DEPOSITO, .di-tipo.t-NOTA_CREDITO { background: var(--verde-f, #e3f4ea); color: var(--verde-t, #1b7a43); }

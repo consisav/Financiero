@@ -34,7 +34,7 @@
     const SIGNO = { DEPOSITO: 1, NOTA_CREDITO: 1, CHEQUE: -1, NOTA_DEBITO: -1 };
     const SIGLA = { DEPOSITO: 'DP', NOTA_CREDITO: 'NC', CHEQUE: 'CH', NOTA_DEBITO: 'ND' };
     const claveBanco = (r) => (r.cb.banco_id ?? 'sin');
-    const nombreBanco = (k) => (k === 'sin' ? 'Sin banco asignado' : ctx.banco(Number(k))?.nombre || '—');
+    const nombreBanco = (k) => (k === 'sin' ? 'Sin banco asignado' : ctx.banco(Number(k))?.nombre || 'Banco no registrado');
 
     const org = () => ctx.organizaciones.find((o) => o.id === ctx.sel.org);
 
