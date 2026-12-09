@@ -6959,7 +6959,8 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 /* Disponibilidad integrada · Por banco: al elegir un banco, a la derecha cómo se integra el saldo de sus cuentas y sus operaciones. */
 .di-enlace { font: inherit; color: var(--acento); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .di-enlace:hover { text-decoration: underline; }
-#vista .di-panel-bancos.con-detalle:not([hidden]) { display: grid !important; grid-template-columns: minmax(300px, .75fr) minmax(0, 2.25fr); overflow: hidden; }
+#vista .di-panel-bancos.con-detalle:not([hidden]) { display: grid !important; grid-template-columns: minmax(230px, .55fr) minmax(0, 2.45fr); overflow: hidden; }
+.di-integ th, .di-integ td { padding-left: 7px !important; padding-right: 7px !important; }
 .di-panel-bancos.con-detalle .di-bancos { overflow: auto; border-right: 1px solid var(--borde); }
 .di-panel-bancos.con-detalle .di-bancos th:nth-child(n+3), .di-panel-bancos.con-detalle .di-bancos td:nth-child(n+3) { display: none; }
 .di-banco { cursor: pointer; }

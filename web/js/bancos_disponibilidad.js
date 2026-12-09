@@ -33,8 +33,9 @@
     const movs = new Map();  // operaciones leídas por cuenta (se leen al elegir el banco)
     const SIGNO = { DEPOSITO: 1, NOTA_CREDITO: 1, CHEQUE: -1, NOTA_DEBITO: -1 };
     const SIGLA = { DEPOSITO: 'DP', NOTA_CREDITO: 'NC', CHEQUE: 'CH', NOTA_DEBITO: 'ND' };
-    const claveBanco = (r) => (r.cb.banco_id ?? 'sin');
-    const nombreBanco = (k) => (k === 'sin' ? 'Sin banco asignado' : ctx.banco(Number(k))?.nombre || 'Banco no registrado');
+    // Cuentas sin banco o con un banco que no está en el catálogo se agrupan juntas.
+    const claveBanco = (r) => (r.cb.banco_id != null && ctx.banco(r.cb.banco_id) ? r.cb.banco_id : 'sin');
+    const nombreBanco = (k) => (String(k) === 'sin' ? 'Sin banco registrado' : ctx.banco(Number(k))?.nombre || 'Sin banco registrado');
 
     const org = () => ctx.organizaciones.find((o) => o.id === ctx.sel.org);
 
@@ -148,7 +149,7 @@
             <div class="bm-panel" data-panel="CUENTAS" ${pestana === 'CUENTAS' ? '' : 'hidden'}>
               <div class="pc-lineas di-tabla"><table>
                 <thead><tr><th>Localidad</th><th>Banco</th><th>Cuenta</th><th>Nombre</th><th>Moneda</th><th class="num">Saldo</th><th class="num">Cambio</th><th class="num">Saldo Q</th><th class="num">Mínimo</th><th class="num">Sobre el mínimo</th></tr></thead>
-                <tbody>${filas.map((r) => `<tr class="${r.saldo < r.minimo ? 'di-fila-bajo' : ''}"><td>${esc(r.loc?.codigo || '')}</td><td>${r.cb.banco_id ? `<button type="button" class="di-enlace" data-banco="${claveBanco(r)}" title="Ver las operaciones de ${esc(nombreBanco(claveBanco(r)))}">${esc(nombreBanco(claveBanco(r)))}</button>` : ''}</td><td class="fuerte">${esc(r.cb.numero)}</td><td class="di-nombre" title="${esc(r.cb.nombre)}">${esc(r.cb.nombre)}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td>
+                <tbody>${filas.map((r) => `<tr class="${r.saldo < r.minimo ? 'di-fila-bajo' : ''}"><td>${esc(r.loc?.codigo || '')}</td><td>${claveBanco(r) !== 'sin' ? `<button type="button" class="di-enlace" data-banco="${claveBanco(r)}" title="Ver las operaciones de ${esc(nombreBanco(claveBanco(r)))}">${esc(nombreBanco(claveBanco(r)))}</button>` : ''}</td><td class="fuerte">${esc(r.cb.numero)}</td><td class="di-nombre" title="${esc(r.cb.nombre)}">${esc(r.cb.nombre)}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td>
                   <td class="num ${neg(r.saldo)}">${esc(sim(r))} ${fmt.monto(r.saldo)}</td><td class="num">${r.cambio}</td><td class="num fuerte ${neg(r.saldoQ)}">${fmt.monto(r.saldoQ)}</td><td class="num">${fmt.monto(r.minimo)}</td>
                   <td class="num ${r.saldo < r.minimo ? 'pc-rojo' : 'bd-ingreso'}">${fmt.monto(r.saldo - r.minimo)}</td></tr>`).join('') || '<tr><td colspan="10" class="tk-vacio">Sin cuentas bancarias.</td></tr>'}</tbody>
                 <tfoot><tr><td colspan="7" class="pc-totales-lbl">Total en quetzales</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">${fmt.monto(minimoQ)}</td><td class="num ${neg(totalQ - minimoQ)}">${fmt.monto(totalQ - minimoQ)}</td></tr></tfoot>
