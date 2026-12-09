@@ -6999,3 +6999,6 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .di-reporte select { font: inherit; font-size: 13px; height: 32px; padding: 2px 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); color: var(--texto); }
 .bi-barra.di-loc { cursor: pointer; border-radius: 8px; padding: 4px 6px; }
 .bi-barra.di-loc:hover, .bi-barra.di-loc:focus-visible { background: var(--fondo); outline: none; }
+.di-excel { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; color: #fff; background: #1f7a45; border: 0; border-radius: 8px; cursor: pointer; }
+.di-excel:hover { background: #18663a; }
+.di-reporte .boton.di-imprimir { height: 32px; }

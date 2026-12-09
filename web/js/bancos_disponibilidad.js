@@ -111,8 +111,8 @@
             <div class="di-reporte" role="group" aria-label="Reporte">
               <select data-rep="tipo" aria-label="Contenido del reporte" title="Resumen: indicadores, gráficas y cuentas. Detalle: además, la integración de cada cuenta y sus operaciones.">
                 <option value="RESUMEN" ${rep.tipo === 'RESUMEN' ? 'selected' : ''}>Resumen</option><option value="DETALLE" ${rep.tipo === 'DETALLE' ? 'selected' : ''}>Detalle</option></select>
-              <select data-rep="formato" aria-label="Formato"><option value="PDF" ${rep.formato === 'PDF' ? 'selected' : ''}>PDF</option><option value="EXCEL" ${rep.formato === 'EXCEL' ? 'selected' : ''}>Excel</option></select>
-              <button type="button" class="boton secundario-sm di-imprimir" data-imprimir><i class="ti ti-${rep.formato === 'EXCEL' ? 'file-spreadsheet' : 'printer'}" aria-hidden="true"></i> ${rep.formato === 'EXCEL' ? 'Generar' : 'Imprimir'}</button>
+              <button type="button" class="boton secundario-sm di-imprimir" data-imprimir="PDF" title="Reporte en PDF con gráficas"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir PDF</button>
+              <button type="button" class="boton di-excel" data-imprimir="EXCEL" title="Reporte en Excel (.xlsx)"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Generar Excel</button>
             </div>
           </div>`;
       ctx.pDet.innerHTML = `
@@ -434,7 +434,8 @@
       if (e.target.closest('[data-cerrar-banco]')) { bancoSel = null; locSel = null; cuentaAbierta = null; return pintar(); }
       const cta = e.target.closest('[data-cuenta]');
       if (cta) { const id = Number(cta.dataset.cuenta); cuentaAbierta = cuentaAbierta === id ? null : id; return pintarBanco(); }
-      if (e.target.closest('[data-imprimir]')) return reportar();
+      const imp = e.target.closest('[data-imprimir]');
+      if (imp) { rep.formato = imp.dataset.imprimir || 'PDF'; return reportar(); }
     });
 
     cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-banco], [data-loc], [data-cuenta]')) e.target.click(); });
