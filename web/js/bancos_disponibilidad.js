@@ -5,8 +5,8 @@
 //   con su movimiento y disponible acumulado, el resumen de todas las cuentas y los totales por
 //   tipo de documento.
 //   Disponibilidad integrada (organización de la empresa elegida): todas las cuentas de todas sus
-//   localidades a una fecha, en su moneda y en quetzales, con su saldo mínimo; pestañas por cuenta,
-//   por localidad y por banco.
+//   localidades a una fecha, en su moneda y en quetzales, con su saldo mínimo: indicadores, saldos por moneda,
+//   cuentas bajo su mínimo y pestañas por cuenta, por localidad y por banco, todo en una pantalla.
 (function () {
   const { esc } = window.UI;
   const { montar, fmt, imprimir, pestanas: barraPestanas, activarPestana } = window.BANCOS;
@@ -34,7 +34,7 @@
       ctx.filtros(`<label class="campo"><span>Saldos al</span><input type="date" name="hasta" value="${f.hasta}"></label>`);
       // Se consolidan todas las localidades de la organización de la empresa elegida.
       const loc = ctx.pFil.querySelector('[name=loc]');
-      if (loc) loc.closest('.campo').querySelector('span').textContent = 'Empresa (se consolida su organización)';
+      if (loc) loc.closest('.campo').querySelector('span').textContent = 'Empresa (consolida su organización)';
     }
 
     async function iniciar() {
@@ -72,46 +72,53 @@
       const bajo = filas.filter((r) => r.saldo < r.minimo);
       const max = Math.max(1, ...porLoc.map(([, x]) => Math.abs(x.q)));
       const locs = new Set(filas.map((r) => r.cb.localidad_id)).size;
-      ctx.pMae.remove();   // la integrada no tiene maestro: todo va en las pestañas
+      ctx.pMae.remove();   // la integrada no tiene maestro: todo va en el detalle
+      // Diseño en cuatro franjas que caben en una pantalla: encabezado; indicadores; saldos por moneda y alertas;
+      // pestañas (cuentas, por localidad y por banco) que ocupan el resto del alto con su propio desplazamiento.
+      const sim = (r) => ctx.moneda(r.cb.moneda_id)?.simbolo || '';
+      const kpi = (etq, val, extra = '', clase = '') => `<div class="di-kpi ${clase}"><span>${etq}</span><b>${val}</b>${extra ? `<small>${extra}</small>` : ''}</div>`;
+      const neg = (n) => (n < 0 ? 'di-neg' : '');
+      const monedas = Object.entries(porMoneda).sort((a, b) => Math.abs(b[1].q) - Math.abs(a[1].q));
+      const maxMon = Math.max(1, ...monedas.map(([, x]) => Math.abs(x.q)));
+      const bajoOrden = [...bajo].sort((a, b) => (a.saldoQ - a.minimoQ) - (b.saldoQ - b.minimoQ));
       ctx.pDet.innerHTML = `
-        <div class="tk-form ta-form bm-form">
-          <header class="tk-titulo bm-titulo">
-            <div class="tk-titulo-texto"><small>Disponibilidad integrada · ${esc(o ? `${o.codigo} · ${o.nombre}` : '')}</small><h2>Disponibilidad al ${esc(fmt.fechaDia(f.hasta))}</h2></div>
-            <div class="tk-marcas">${bajo.length ? `<span class="pc-marca anulada"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${bajo.length} bajo su mínimo</span>` : '<span class="pc-marca aprobada">Todas sobre su mínimo</span>'}</div>
-            <div class="tk-titulo-acciones"><button type="button" class="boton secundario-sm" data-imprimir><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></div>
+        <div class="di">
+          <header class="di-cab">
+            <div><small>Disponibilidad integrada · ${esc(o ? `${o.codigo} · ${o.nombre}` : '')}</small><h2>Disponibilidad al ${esc(fmt.fechaDia(f.hasta))}</h2></div>
+            ${bajo.length ? `<span class="pc-marca anulada"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${bajo.length} cuenta${bajo.length === 1 ? '' : 's'} bajo su mínimo</span>` : '<span class="pc-marca aprobada">Todas sobre su mínimo</span>'}
+            <button type="button" class="boton secundario-sm di-imprimir" data-imprimir><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
           </header>
 
-          <div class="bm-cabecera consulta">
-            <section class="bm-banco">
-              <div class="bm-banco-id"><span class="bk-cod">${o?.codigo ?? ''}</span><div><small>Organización</small><b title="${esc(o?.nombre || '')}">${esc(o?.nombre || '')}</b></div></div>
-              <div class="bm-periodo"><small>Localidades con bancos</small><b>${locs}</b></div>
-              <div class="bm-periodo"><small>Cuentas activas</small><b>${filas.length}</b></div>
-            </section>
-            <section class="bm-importe">
-              <div class="bm-ml bd-final"><span>Disponible total</span><b>Q ${fmt.monto(totalQ)}</b></div>
-              <div class="bm-ml"><span>Sobre los mínimos</span><b class="${totalQ < minimoQ ? 'bd-egreso' : ''}">Q ${fmt.monto(totalQ - minimoQ)}</b></div>
-            </section>
+          <section class="di-kpis" aria-label="Resumen">
+            <div class="di-kpi di-org"><span class="bk-cod">${o?.codigo ?? ''}</span><div><span>Organización</span><b title="${esc(o?.nombre || '')}">${esc(o?.nombre || '—')}</b></div></div>
+            ${kpi('Localidades con bancos', locs)}
+            ${kpi('Cuentas activas', filas.length, `${porBanco.length} banco${porBanco.length === 1 ? '' : 's'} · ${monedas.length} moneda${monedas.length === 1 ? '' : 's'}`)}
+            ${kpi('Disponible total', `Q ${fmt.monto(totalQ)}`, 'En quetzales, al tipo de cambio', `di-grande ${neg(totalQ) || 'di-pos'}`)}
+            ${kpi('Saldo mínimo requerido', `Q ${fmt.monto(minimoQ)}`, 'Suma de los mínimos de las cuentas')}
+            ${kpi('Disponible sobre los mínimos', `Q ${fmt.monto(totalQ - minimoQ)}`, totalQ < minimoQ ? 'Faltan fondos para cubrir los mínimos' : 'Libre para usar', `di-grande ${neg(totalQ - minimoQ) || 'di-pos'}`)}
+          </section>
 
-            <section class="bm-bloque bm-control">
-              <h3 class="ta-col-titulo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Alertas</h3>
-              <dl>
-                ${dato('Bajo el mínimo', `<b class="${bajo.length ? 'bd-egreso' : ''}">${bajo.length}</b>`)}
-                ${dato('Monedas', Object.keys(porMoneda).length)}
-                ${dato('Bancos', porBanco.length)}
-                ${dato('Mayor saldo', porLoc[0] ? `${esc(porLoc[0][0])}<small>Q ${fmt.monto(porLoc[0][1].q)}</small>` : '')}
-                ${dato('Cuentas bajo el mínimo', bajo.length ? esc(bajo.map((r) => r.cb.numero).join(', ')) : 'Ninguna')}
-              </dl>
+          <div class="di-medio">
+            <section class="di-bloque">
+              <h3 class="di-tit"><i class="ti ti-coins" aria-hidden="true"></i> Saldos por moneda</h3>
+              <div class="di-monedas">${monedas.map(([n, x]) => `<div class="di-moneda">
+                  <div class="di-moneda-cab"><b>${esc(n)}</b><small>${x.n} cuenta${x.n === 1 ? '' : 's'}</small></div>
+                  <b class="di-monto ${neg(x.saldo)}">${esc(x.simbolo)} ${fmt.monto(x.saldo)}</b>
+                  <small>Equivale a <b class="${neg(x.q)}">Q ${fmt.monto(x.q)}</b>${totalQ ? ` · ${fmt.monto(Math.abs(x.q) / (monedas.reduce((t, [, y]) => t + Math.abs(y.q), 0) || 1) * 100)} % del total` : ''}</small>
+                  <i class="di-pista"><i class="${x.q < 0 ? 'neg' : ''}" style="width:${Math.max(2, Math.abs(x.q) / maxMon * 100)}%"></i></i>
+                </div>`).join('') || '<p class="tk-tenue">La organización no tiene cuentas bancarias.</p>'}</div>
             </section>
-
-            <section class="bm-bloque bc-saldos">
-              <h3 class="ta-col-titulo"><i class="ti ti-coins" aria-hidden="true"></i> Saldos por moneda</h3>
-              <div class="bk-kpis bc-kpis">
-                ${Object.entries(porMoneda).map(([n, x]) => `<div><span>${esc(n)} · ${x.n} cuenta${x.n === 1 ? '' : 's'}</span><b>${esc(x.simbolo)} ${fmt.monto(x.saldo)}</b><small>Q ${fmt.monto(x.q)}</small></div>`).join('') || '<div><span>Sin cuentas</span><b>—</b><small>La organización no tiene cuentas bancarias</small></div>'}
-              </div>
+            <section class="di-bloque di-alertas">
+              <h3 class="di-tit"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Cuentas bajo su saldo mínimo <small>${bajo.length}</small></h3>
+              ${bajo.length ? `<div class="di-lista"><table>
+                <thead><tr><th>Cuenta</th><th>Banco</th><th class="num">Saldo</th><th class="num">Mínimo</th><th class="num">Faltan</th></tr></thead>
+                <tbody>${bajoOrden.map((r) => `<tr><td><b>${esc(r.cb.numero)}</b><small>${esc(r.loc?.codigo || '')} · ${esc(r.cb.nombre || '')}</small></td><td>${esc(ctx.banco(r.cb.banco_id)?.nombre || '')}</td>
+                  <td class="num ${neg(r.saldo)}">${esc(sim(r))} ${fmt.monto(r.saldo)}</td><td class="num">${esc(sim(r))} ${fmt.monto(r.minimo)}</td><td class="num di-neg">${esc(sim(r))} ${fmt.monto(r.minimo - r.saldo)}</td></tr>`).join('')}</tbody>
+              </table></div>` : '<p class="di-ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Todas las cuentas están sobre su saldo mínimo.</p>'}
             </section>
           </div>
 
-          <section class="bm-pestanas">
+          <section class="bm-pestanas di-pestanas">
             <div class="bm-tabs-barra">
               ${barraPestanas([
                 { id: 'CUENTAS', texto: 'Cuentas bancarias', icono: 'ti-table', n: filas.length },
@@ -120,21 +127,21 @@
               ], pestana)}
             </div>
             <div class="bm-panel" data-panel="CUENTAS" ${pestana === 'CUENTAS' ? '' : 'hidden'}>
-              <div class="pc-lineas"><table>
+              <div class="pc-lineas di-tabla"><table>
                 <thead><tr><th>Localidad</th><th>Banco</th><th>Cuenta</th><th>Nombre</th><th>Moneda</th><th class="num">Saldo</th><th class="num">Cambio</th><th class="num">Saldo Q</th><th class="num">Saldo mínimo</th><th class="num">Disponible sobre el mínimo</th></tr></thead>
-                <tbody>${filas.map((r) => `<tr><td>${esc(r.loc?.codigo || '')}</td><td>${esc(ctx.banco(r.cb.banco_id)?.nombre || '')}</td><td class="fuerte">${esc(r.cb.numero)}</td><td>${esc(r.cb.nombre)}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td>
-                  <td class="num">${esc(ctx.moneda(r.cb.moneda_id)?.simbolo || '')} ${fmt.monto(r.saldo)}</td><td class="num">${r.cambio}</td><td class="num fuerte">${fmt.monto(r.saldoQ)}</td><td class="num">${fmt.monto(r.minimo)}</td>
+                <tbody>${filas.map((r) => `<tr class="${r.saldo < r.minimo ? 'di-fila-bajo' : ''}"><td>${esc(r.loc?.codigo || '')}</td><td>${esc(ctx.banco(r.cb.banco_id)?.nombre || '')}</td><td class="fuerte">${esc(r.cb.numero)}</td><td>${esc(r.cb.nombre)}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td>
+                  <td class="num ${neg(r.saldo)}">${esc(sim(r))} ${fmt.monto(r.saldo)}</td><td class="num">${r.cambio}</td><td class="num fuerte ${neg(r.saldoQ)}">${fmt.monto(r.saldoQ)}</td><td class="num">${fmt.monto(r.minimo)}</td>
                   <td class="num ${r.saldo < r.minimo ? 'pc-rojo' : 'bd-ingreso'}">${fmt.monto(r.saldo - r.minimo)}</td></tr>`).join('') || '<tr><td colspan="10" class="tk-vacio">Sin cuentas bancarias.</td></tr>'}</tbody>
-                <tfoot><tr><td colspan="7" class="pc-totales-lbl">Total en quetzales</td><td class="num">${fmt.monto(totalQ)}</td><td colspan="2"></td></tr></tfoot>
+                <tfoot><tr><td colspan="7" class="pc-totales-lbl">Total en quetzales</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">${fmt.monto(minimoQ)}</td><td class="num ${neg(totalQ - minimoQ)}">${fmt.monto(totalQ - minimoQ)}</td></tr></tfoot>
               </table></div>
             </div>
             <div class="bm-panel" data-panel="LOCALIDADES" ${pestana === 'LOCALIDADES' ? '' : 'hidden'}>
-              <div class="bi-localidades">${porLoc.map(([n, x]) => `<div class="bi-barra"><span>${esc(n)} <small class="tk-tenue">· ${x.n} cuenta${x.n === 1 ? '' : 's'}${x.bajo ? ` · ${x.bajo} bajo el mínimo` : ''}</small></span><i style="width:${Math.max(2, Math.abs(x.q) / max * 100)}%" class="${x.q < 0 ? 'neg' : ''}"></i><b>Q ${fmt.monto(x.q)}</b></div>`).join('') || '<p class="tk-tenue">Sin cuentas bancarias en la organización.</p>'}</div>
+              <div class="bi-localidades">${porLoc.map(([n, x]) => `<div class="bi-barra"><span>${esc(n)} <small class="tk-tenue">· ${x.n} cuenta${x.n === 1 ? '' : 's'}${x.bajo ? ` · ${x.bajo} bajo el mínimo` : ''}</small></span><i style="width:${Math.max(2, Math.abs(x.q) / max * 100)}%" class="${x.q < 0 ? 'neg' : ''}"></i><b class="${neg(x.q)}">Q ${fmt.monto(x.q)}</b></div>`).join('') || '<p class="tk-tenue">Sin cuentas bancarias en la organización.</p>'}</div>
             </div>
             <div class="bm-panel" data-panel="BANCOS" ${pestana === 'BANCOS' ? '' : 'hidden'}>
-              <div class="pc-lineas"><table><thead><tr><th>Banco</th><th class="num">Cuentas</th><th class="num">Bajo el mínimo</th><th class="num">Saldo Q</th><th class="num">Participación</th></tr></thead>
-                <tbody>${porBanco.map(([n, x]) => `<tr><td class="fuerte">${esc(n)}</td><td class="num">${x.n}</td><td class="num ${x.bajo ? 'pc-rojo' : ''}">${x.bajo}</td><td class="num">${fmt.monto(x.q)}</td><td class="num">${totalQ ? fmt.monto(x.q / totalQ * 100) : '0.00'} %</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Sin cuentas bancarias.</td></tr>'}</tbody>
-                <tfoot><tr><td class="pc-totales-lbl">Total</td><td class="num">${filas.length}</td><td class="num">${bajo.length}</td><td class="num">${fmt.monto(totalQ)}</td><td class="num">100.00 %</td></tr></tfoot></table></div>
+              <div class="pc-lineas di-tabla"><table><thead><tr><th>Banco</th><th class="num">Cuentas</th><th class="num">Bajo el mínimo</th><th class="num">Saldo Q</th><th class="num">Participación</th></tr></thead>
+                <tbody>${porBanco.map(([n, x]) => `<tr><td class="fuerte">${esc(n)}</td><td class="num">${x.n}</td><td class="num ${x.bajo ? 'pc-rojo' : ''}">${x.bajo}</td><td class="num ${neg(x.q)}">${fmt.monto(x.q)}</td><td class="num">${totalQ ? fmt.monto(x.q / totalQ * 100) : '0.00'} %</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Sin cuentas bancarias.</td></tr>'}</tbody>
+                <tfoot><tr><td class="pc-totales-lbl">Total</td><td class="num">${filas.length}</td><td class="num">${bajo.length}</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">100.00 %</td></tr></tfoot></table></div>
             </div>
           </section>
         </div>`;
