@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Vista móvil (teléfonos, hasta 760 px de ancho). Solo aplica en pantallas angostas:
+   el escritorio no cambia. Se carga después de app.css.
+   1. Encabezado compacto: empresa, menú y botones caben en una fila.
+   2. Reglas generales: nada más ancho que la pantalla; campos y tablas se adaptan.
+   3. Pantallas de alto fijo (maestro y detalle, bandejas): se apilan y la página se desplaza.
+   4. Clases que pone js/movil.js en los bloques que no caben: rejillas de varias
+      columnas pasan a una o dos, filas flexibles se envuelven y tablas se deslizan.
+   ========================================================================== */
+@media (max-width: 760px) {
+  /* clip y no hidden: recorta sin volverse caja con desplazamiento, así el encabezado y el menú siguen fijos arriba. */
+  html, body { overflow-x: clip; }
+  .principal { min-width: 0; max-width: 100vw; }
+
+  /* ---- 1. Encabezado ---- */
+  .superior { height: 58px; padding: 0 10px; gap: 6px; }
+  .superior .migas, .superior .fecha { display: none; }
+  .marca-empresa { flex: 1 1 auto; min-width: 0; max-width: none; gap: 8px; padding-right: 0; margin-right: 0; border-right: 0; }
+  .marca-logo { height: 34px; max-width: 64px; }
+  .marca-iniciales { width: 36px; height: 36px; border-radius: 10px; font-size: 14px; }
+  .marca-texto { min-width: 0; flex: 1 1 auto; }
+  .marca-texto b { font-size: 14px; }
+  .marca-texto small { font-size: 11px; }
+  .empresa-activa { display: block; min-width: 0; max-width: 100%; }
+  .empresa-activa select { font-size: 14px; max-width: 100%; width: 100%; margin-left: -4px; text-overflow: ellipsis; }
+  .superior .idiomas { gap: 2px; }
+
+  /* Menú del módulo: botones compactos, se envuelven en dos filas si hace falta. */
+  .menu-modulo { top: 58px; margin: -14px -12px 14px; padding: 6px 8px; gap: 2px; }
+  .menu-boton { font-size: 13px; padding: 4px 6px 4px 4px; gap: 5px; }
+  .menu-icono { width: 24px; height: 24px; font-size: 14px; }
+  .menu-panel { max-height: calc(100vh - 140px); }
+
+  /* ---- 2. Reglas generales ---- */
+  .vista { padding: 14px 12px 32px; max-width: 100vw; overflow-x: clip; }
+  .vista :where(img, video, canvas, iframe, svg:not(.ti)) { max-width: 100%; }
+  .vista :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { max-width: 100%; min-width: 0; }
+  /* 16 px en los campos: el teléfono no acerca la pantalla al escribir. */
+  .vista :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { font-size: 16px; }
+  .vista :where(.campo, label, fieldset) { min-width: 0; }
+  .vista :where(h1) { font-size: 21px; }
+  .vista :where(h2) { font-size: 17px; }
+  .panel { padding: 12px; border-radius: 12px; }
+  .boton { min-height: 38px; }
+  /* Toda tabla que no quepa se desliza de lado dentro de su caja. */
+  .vista :where(div, section, article):has(> table) { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .vista table { font-size: 13px; }
+  .vista :where(th, td) { padding-left: 8px; padding-right: 8px; }
+
+  /* Ventanas (modales): ocupan casi todo el ancho y se desplazan. */
+  .modal-velo { padding: 10px; align-items: flex-start; overflow-y: auto; }
+  .modal, .modal.ancho { max-width: 100%; border-radius: 14px; }
+  .modal-cab { padding: 12px 14px; }
+  .modal-cuerpo { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .aviso { bottom: 14px; }
+
+  /* ---- 3. Pantallas de alto fijo: se apilan y la página se desplaza ---- */
+  #vista :where(.tk-espacio, .ta-espacio, .pq-espacio, .rm2, .bk-espacio) { height: auto !important; min-height: 0 !important; }
+  .vista :where(.tk-bandeja, .tk-detalle) { max-height: none; }
+  .vista :where(.cg-tabla, .cx-tabla, .ra-tabla, .acs-arbol, .rg-usuarios) { max-height: 70vh; }
+  .rm-roles { position: static; max-height: 320px; }
+  /* Maestro y detalle (consultas y catálogos): uno debajo del otro; la lista conserva su propio desplazamiento. */
+  #vista .ta-cuerpo { grid-template-rows: none !important; grid-auto-rows: auto !important; height: auto !important; }
+  .vista :where(.ta-maestro, .bk-maestro) { max-height: 62vh; min-height: 160px; }
+  .vista :where(.bk-detalle, .ta-detalle) { max-height: none; overflow: visible; }
+  /* Primero la lista y debajo el detalle del registro elegido. */
+  #vista .ta-cuerpo > .ta-maestro { order: 0 !important; }
+  #vista .ta-cuerpo > .ta-detalle { order: 1 !important; }
+
+  /* ---- 4. Clases que pone js/movil.js (con id en el selector: ganan a las reglas !important de cada pantalla) ---- */
+  :is(#app, body) .mv-dos { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-auto-rows: auto !important; }
+  :is(#app, body) .mv-una { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: auto !important; height: auto !important; }
+  :is(#app, body) :is(.mv-dos, .mv-una) { grid-template-areas: none !important; }
+  :is(#app, body) :is(.mv-dos, .mv-una) > * { grid-area: auto !important; min-width: 0; }
+  :is(#app, body) .mv-dos > :is(.mv-ancho, h1, h2, h3, header, .panel-cab) { grid-column: 1 / -1 !important; }
+  :is(#app, body) .mv-envolver { flex-wrap: wrap !important; row-gap: 6px; }
+  :is(#app, body) .mv-envolver > * { min-width: 0; max-width: 100%; }
+  :is(#app, body) .mv-desliza { overflow-x: auto !important; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  :is(#app, body) .mv-texto { white-space: normal !important; overflow-wrap: anywhere; }
+  :is(#app, body) .mv-alto { flex: none !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow-y: visible !important; }
+  :is(#app, body) .mv-lista { flex: none !important; height: 55vh !important; min-height: 220px !important; max-height: none !important; }
+  :is(#app, body) .mv-columna { flex-direction: column !important; align-items: stretch !important; flex-wrap: nowrap !important; }
+  :is(#app, body) .mv-columna > * { width: auto !important; max-width: 100% !important; min-width: 0 !important; flex: none !important; }
+  :is(#app, body) .mv-ajustar { max-width: 100% !important; min-width: 0 !important; }
+}
