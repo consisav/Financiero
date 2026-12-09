@@ -81,13 +81,8 @@
     // Movimientos contables (partidas vigentes) hasta la fecha, con sus cuentas, la jerarquía y los tipos.
     async function leerContable() {
       const ls = locs();
-      const lineas = await leerTodo(() => {
-        let q = sb.from('partida_lineas').select('id, linea, cuenta_id, centro_id, concepto, debe, haber, partidas!inner(id, localidad_id, fecha, anio, mes, numero, numero_anual, tipo_partida_id, descripcion, catalogo_id, estado, aprobada, cierre_ejercicio)')
-          .in('partidas.localidad_id', ls).eq('partidas.estado', 'VIGENTE').lte('partidas.anio', Number(f.fecha.slice(0, 4)));
-        if (R.id === 'libro-diario') q = q.gte('partidas.anio', Number(f.desde.slice(0, 4)));
-        if (f.aprobadas) q = q.eq('partidas.aprobada', true);
-        return q.order('id');
-      });
+      // Primero las partidas de la empresa y luego sus líneas (el join filtrado se cancelaba por tiempo).
+      const lineas = await window.LINEAS_CONTABLES.leer(sb, { locs: ls, anioDesde: R.id === 'libro-diario' ? Number(f.desde.slice(0, 4)) : 0, anioHasta: Number(f.fecha.slice(0, 4)), aprobadas: f.aprobadas });
       const catalogos = [...new Set(lineas.map((l) => l.partidas.catalogo_id).filter(Boolean))];
       const [cuentas, tipos, tiposPart] = await Promise.all([
         catalogos.length ? leerTodo(() => sb.from('cuentas').select('id, catalogo_id, codigo, nombre, cuenta_mayor_id, tipo_cuenta_id, integra, nivel').in('catalogo_id', catalogos).order('id')) : [],

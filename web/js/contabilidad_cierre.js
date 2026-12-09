@@ -72,12 +72,7 @@
   // catálogo), su naturaleza y tipo. Las partidas de registro del cierre anual (PCE y PA) se excluyen salvo que se pidan.
   async function leer(ctx, { locs, hasta, desde = null, memoria = false, cuentasDe = null }) {
     const { sb } = ctx;
-    const lineas = (await leerTodo(() => {
-      let x = sb.from('partida_lineas').select('id, linea, cuenta_id, centro_id, concepto, debe, haber, partidas!inner(id, localidad_id, fecha, anio, mes, numero, numero_anual, tipo_partida_id, descripcion, catalogo_id, estado, aprobada, cierre_ejercicio, origen)')
-        .in('partidas.localidad_id', locs).eq('partidas.estado', 'VIGENTE').lte('partidas.anio', Number(hasta.slice(0, 4)));
-      if (desde) x = x.gte('partidas.anio', Number(desde.slice(0, 4)));
-      return x.order('id');
-    })).map((l) => { l.dia = fechaContable(l.partidas); return l; }).filter((l) => l.dia <= hasta && (!desde || l.dia >= desde) && (memoria || !['PCE', 'PA'].includes(l.partidas.cierre_ejercicio)));
+    const lineas = (await window.LINEAS_CONTABLES.leer(sb, { locs, anioDesde: desde ? Number(desde.slice(0, 4)) : 0, anioHasta: Number(hasta.slice(0, 4)) })).map((l) => { l.dia = fechaContable(l.partidas); return l; }).filter((l) => l.dia <= hasta && (!desde || l.dia >= desde) && (memoria || !['PCE', 'PA'].includes(l.partidas.cierre_ejercicio)));
     const catalogos = [...new Set([...lineas.map((l) => l.partidas.catalogo_id), ...(cuentasDe || [])].filter(Boolean))];
     const [cuentas, tipos, tiposPart] = await Promise.all([
       catalogos.length ? leerTodo(() => sb.from('cuentas').select('id, catalogo_id, codigo, nombre, cuenta_mayor_id, tipo_cuenta_id, integra, nivel').in('catalogo_id', catalogos).order('id')) : [],
@@ -558,7 +553,7 @@
       ctx.pDet.innerHTML = '<p class="vacio">Validando el año…</p>';
       try {
         const ps = await leerTodo(() => sb.from('partidas').select('id, mes, numero, catalogo_id, total_debe, total_haber, aprobada').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('estado', 'VIGENTE').order('id'));
-        const ls = await leerTodo(() => sb.from('partida_lineas').select('partida_id, debe, haber, cuentas(catalogo_id, integra, codigo), partidas!inner(localidad_id, anio, estado)').eq('partidas.localidad_id', ctx.sel.loc).eq('partidas.anio', f.anio).eq('partidas.estado', 'VIGENTE').order('id'));
+        const ls = await window.LINEAS_CONTABLES.dePartidas(sb, ps.map((p) => p.id), 'id, partida_id, debe, haber, cuentas(catalogo_id, integra, codigo)');
         const porP = new Map(); ls.forEach((l) => { const a = porP.get(l.partida_id) || { d: 0, h: 0, n: 0, mayor: 0, otro: 0 }; a.d += num(l.debe); a.h += num(l.haber); a.n++; if (l.cuentas?.integra) a.mayor++; porP.set(l.partida_id, a); });
         ls.forEach((l) => { const p = ps.find((x) => x.id === l.partida_id); if (p && l.cuentas && l.cuentas.catalogo_id !== p.catalogo_id) porP.get(l.partida_id).otro++; });
         const filas = []; const tot = { n: 0, d: 0, h: 0, desc: 0, tot: 0, may: 0, otro: 0, sinAp: 0 };
