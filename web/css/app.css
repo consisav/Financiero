@@ -6995,3 +6995,7 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
   .di-panel-bancos.con-detalle .di-bancos { border-right: 0; border-bottom: 1px solid var(--borde); max-height: 160px; }
   .di-cab { border-left: 0; padding-left: 0; }
 }
+.di-reporte { display: inline-flex; align-items: center; gap: 6px; }
+.di-reporte select { font: inherit; font-size: 13px; height: 32px; padding: 2px 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); color: var(--texto); }
+.bi-barra.di-loc { cursor: pointer; border-radius: 8px; padding: 4px 6px; }
+.bi-barra.di-loc:hover, .bi-barra.di-loc:focus-visible { background: var(--fondo); outline: none; }

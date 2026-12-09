@@ -7,7 +7,8 @@
 //   Disponibilidad integrada (organización de la empresa elegida): todas las cuentas de todas sus
 //   localidades a una fecha, en su moneda y en quetzales, con su saldo mínimo: indicadores, saldos por moneda,
 //   cuentas bajo su mínimo y pestañas por cuenta, por localidad y por banco, todo en una pantalla. Al elegir un banco se ve
-//   cómo se integra el saldo de cada una de sus cuentas (saldo inicial, depósitos, notas, cheques) y sus operaciones.
+//   o una localidad se ve cómo se integra el saldo de cada una de sus cuentas (saldo inicial, depósitos, notas, cheques) y
+//   sus operaciones. Reporte en PDF (con gráficas) o en Excel, resumido o detallado.
 (function () {
   const { esc } = window.UI;
   const { montar, fmt, imprimir, pestanas: barraPestanas, activarPestana } = window.BANCOS;
@@ -29,7 +30,10 @@
     let filas = [];         // { cb, loc, saldo, saldoQ, minimo, cambio }
     let pestana = 'CUENTAS';
     let bancoSel = null;     // banco elegido en «Por banco» (su id, o 'sin' para las cuentas sin banco)
-    let cuentaAbierta = null; // cuenta cuyas operaciones se ven en el detalle del banco
+    let locSel = null;       // localidad elegida en «Por localidad» (su id)
+    let cuentaAbierta = null; // cuenta cuyas operaciones se ven en el detalle del banco o de la localidad
+    const rep = { tipo: 'RESUMEN', formato: 'PDF' };   // reporte: resumen o detalle, en PDF o Excel
+    const nombreLoc = (id) => { const l = ctx.localidad(Number(id)); return l ? `${l.codigo} · ${l.nombre_comercial}` : '—'; };
     const movs = new Map();  // operaciones leídas por cuenta (se leen al elegir el banco)
     const SIGNO = { DEPOSITO: 1, NOTA_CREDITO: 1, CHEQUE: -1, NOTA_DEBITO: -1 };
     const SIGLA = { DEPOSITO: 'DP', NOTA_CREDITO: 'NC', CHEQUE: 'CH', NOTA_DEBITO: 'ND' };
@@ -86,7 +90,7 @@
       const minimoQ = filas.reduce((s, r) => s + r.minimoQ, 0);
       const porMoneda = {};
       filas.forEach((r) => { const m = ctx.moneda(r.cb.moneda_id); const k = m?.nombre || '—'; porMoneda[k] = porMoneda[k] || { simbolo: m?.simbolo || '', saldo: 0, q: 0, n: 0 }; porMoneda[k].saldo += r.saldo; porMoneda[k].q += r.saldoQ; porMoneda[k].n++; });
-      const porLoc = agrupar((r) => r.loc ? `${r.loc.codigo} · ${r.loc.nombre_comercial}` : '—');
+      const porLoc = agrupar((r) => r.cb.localidad_id);
       const porBanco = agrupar(claveBanco);
       const bajo = filas.filter((r) => r.saldo < r.minimo);
       const max = Math.max(1, ...porLoc.map(([, x]) => Math.abs(x.q)));
@@ -104,7 +108,12 @@
       if (extra) extra.innerHTML = `<div class="di-cab">
             <div><small>Disponibilidad integrada · ${esc(o ? `${o.codigo} · ${o.nombre}` : '')}</small><h2>Disponibilidad al ${esc(fmt.fechaDia(f.hasta))}</h2></div>
             ${bajo.length ? `<span class="pc-marca anulada"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${bajo.length} cuenta${bajo.length === 1 ? '' : 's'} bajo su mínimo</span>` : '<span class="pc-marca aprobada">Todas sobre su mínimo</span>'}
-            <button type="button" class="boton secundario-sm di-imprimir" data-imprimir><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
+            <div class="di-reporte" role="group" aria-label="Reporte">
+              <select data-rep="tipo" aria-label="Contenido del reporte" title="Resumen: indicadores, gráficas y cuentas. Detalle: además, la integración de cada cuenta y sus operaciones.">
+                <option value="RESUMEN" ${rep.tipo === 'RESUMEN' ? 'selected' : ''}>Resumen</option><option value="DETALLE" ${rep.tipo === 'DETALLE' ? 'selected' : ''}>Detalle</option></select>
+              <select data-rep="formato" aria-label="Formato"><option value="PDF" ${rep.formato === 'PDF' ? 'selected' : ''}>PDF</option><option value="EXCEL" ${rep.formato === 'EXCEL' ? 'selected' : ''}>Excel</option></select>
+              <button type="button" class="boton secundario-sm di-imprimir" data-imprimir><i class="ti ti-${rep.formato === 'EXCEL' ? 'file-spreadsheet' : 'printer'}" aria-hidden="true"></i> ${rep.formato === 'EXCEL' ? 'Generar' : 'Imprimir'}</button>
+            </div>
           </div>`;
       ctx.pDet.innerHTML = `
         <div class="di">
@@ -155,8 +164,12 @@
                 <tfoot><tr><td colspan="7" class="pc-totales-lbl">Total en quetzales</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">${fmt.monto(minimoQ)}</td><td class="num ${neg(totalQ - minimoQ)}">${fmt.monto(totalQ - minimoQ)}</td></tr></tfoot>
               </table></div>
             </div>
-            <div class="bm-panel" data-panel="LOCALIDADES" ${pestana === 'LOCALIDADES' ? '' : 'hidden'}>
-              <div class="bi-localidades">${porLoc.map(([n, x]) => `<div class="bi-barra"><span>${esc(n)} <small class="tk-tenue">· ${x.n} cuenta${x.n === 1 ? '' : 's'}${x.bajo ? ` · ${x.bajo} bajo el mínimo` : ''}</small></span><i style="width:${Math.max(2, Math.abs(x.q) / max * 100)}%" class="${x.q < 0 ? 'neg' : ''}"></i><b class="${neg(x.q)}">Q ${fmt.monto(x.q)}</b></div>`).join('') || '<p class="tk-tenue">Sin cuentas bancarias en la organización.</p>'}</div>
+            <div class="bm-panel di-panel-bancos ${locSel != null ? 'con-detalle' : ''}" data-panel="LOCALIDADES" ${pestana === 'LOCALIDADES' ? '' : 'hidden'}>
+              ${locSel != null ? `<div class="pc-lineas di-tabla di-bancos"><table><thead><tr><th>Localidad</th><th class="num">Cuentas</th></tr></thead>
+                <tbody>${porLoc.map(([k, x]) => `<tr class="di-banco ${String(k) === String(locSel) ? 'elegido' : ''}" data-loc="${esc(k)}" tabindex="0"><td class="fuerte"><i class="ti ti-chevron-right" aria-hidden="true"></i> ${esc(nombreLoc(k))}</td><td class="num">${x.n}</td></tr>`).join('')}</tbody></table></div>
+                <div class="di-banco-det" id="di-banco-det"></div>`
+              : `<div class="bi-localidades">${porLoc.map(([k, x]) => `<div class="bi-barra di-loc" data-loc="${esc(k)}" tabindex="0" title="Ver las operaciones que integran el saldo de ${esc(nombreLoc(k))}"><span>${esc(nombreLoc(k))} <small class="tk-tenue">· ${x.n} cuenta${x.n === 1 ? '' : 's'}${x.bajo ? ` · ${x.bajo} bajo el mínimo` : ''}</small></span><i style="width:${Math.max(2, Math.abs(x.q) / max * 100)}%" class="${x.q < 0 ? 'neg' : ''}"></i><b class="${neg(x.q)}">Q ${fmt.monto(x.q)}</b></div>`).join('') || '<p class="tk-tenue">Sin cuentas bancarias en la organización.</p>'}
+                ${porLoc.length ? '<p class="di-pista-texto"><i class="ti ti-hand-click" aria-hidden="true"></i> Elija una localidad para ver las operaciones que integran su saldo.</p>' : ''}</div>`}
             </div>
             <div class="bm-panel di-panel-bancos ${bancoSel != null ? 'con-detalle' : ''}" data-panel="BANCOS" ${pestana === 'BANCOS' ? '' : 'hidden'}>
               <div class="pc-lineas di-tabla di-bancos"><table><thead><tr><th>Banco</th><th class="num">Cuentas</th><th class="num">Bajo el mínimo</th><th class="num">Saldo Q</th><th class="num">Participación</th></tr></thead>
@@ -194,8 +207,9 @@
     }
     async function pintarBanco() {
       const caja = ctx.pDet.querySelector('#di-banco-det');
-      if (!caja || bancoSel == null) return;
-      const cuentas = filas.filter((r) => String(claveBanco(r)) === String(bancoSel));
+      if (!caja || (bancoSel == null && locSel == null)) return;
+      const cuentas = bancoSel != null ? filas.filter((r) => String(claveBanco(r)) === String(bancoSel)) : filas.filter((r) => String(r.cb.localidad_id) === String(locSel));
+      const titulo = bancoSel != null ? nombreBanco(bancoSel) : nombreLoc(locSel);
       const m = (n) => fmt.monto(n);
       const neg = (n) => (n < 0 ? 'di-neg' : '');
       caja.innerHTML = '<p class="tk-vacio"><i class="ti ti-loader-2" aria-hidden="true"></i> Leyendo las operaciones de las cuentas…</p>';
@@ -208,7 +222,7 @@
       let acumulado = cuenta ? Number(cuenta.cb.saldo_inicial || 0) : 0;
       caja.innerHTML = `
         <header class="di-banco-cab">
-          <div><small>Integración del saldo al ${esc(fmt.fechaDia(f.hasta))}</small><h3>${esc(nombreBanco(bancoSel))}</h3></div>
+          <div><small>Integración del saldo al ${esc(fmt.fechaDia(f.hasta))}</small><h3>${esc(titulo)}</h3></div>
           <span class="di-chip">${cuentas.length} cuenta${cuentas.length === 1 ? '' : 's'}</span>
           <span class="di-chip">${ints.reduce((a, [, x]) => a + x.n, 0)} operaciones</span>
           <b class="di-banco-total ${neg(totQ)}">Q ${m(totQ)}</b>
@@ -218,7 +232,7 @@
           <div class="pc-lineas di-tabla"><table class="di-integ">
             <thead><tr><th>Cuenta</th><th class="num">Saldo inicial</th><th class="num">+ Depósitos</th><th class="num">+ Notas crédito</th><th class="num">− Cheques</th><th class="num">− Notas débito</th><th class="num">= Saldo</th><th class="num">Saldo Q</th></tr></thead>
             <tbody>${ints.map(([r, x]) => `<tr class="di-cta ${r.cb.id === cuentaAbierta ? 'abierta' : ''} ${r.saldo < r.minimo ? 'di-fila-bajo' : ''}" data-cuenta="${r.cb.id}" tabindex="0" title="Ver las operaciones de la cuenta ${esc(r.cb.numero)}">
-                <td><b><i class="ti ti-chevron-${r.cb.id === cuentaAbierta ? 'down' : 'right'}" aria-hidden="true"></i> ${esc(r.cb.numero)}</b><small>${esc(r.loc?.codigo || '')} · ${esc(r.cb.nombre || '')} · ${esc(ctx.moneda(r.cb.moneda_id)?.simbolo || '')}</small></td>
+                <td><b><i class="ti ti-chevron-${r.cb.id === cuentaAbierta ? 'down' : 'right'}" aria-hidden="true"></i> ${esc(r.cb.numero)}</b><small>${esc(bancoSel != null ? r.loc?.codigo || '' : nombreBanco(claveBanco(r)))} · ${esc(r.cb.nombre || '')} · ${esc(ctx.moneda(r.cb.moneda_id)?.simbolo || '')}</small></td>
                 <td class="num">${m(x.inicial)}</td>
                 ${['DEPOSITO', 'NOTA_CREDITO', 'CHEQUE', 'NOTA_DEBITO'].map((t) => `<td class="num">${m(x.tipos[t].v)}<small>${x.tipos[t].n} doc.</small></td>`).join('')}
                 <td class="num fuerte ${neg(x.libros)}">${m(x.libros)}${x.difiere ? `<small class="pc-rojo" title="El saldo calculado por el sistema es ${m(r.saldo)}">≠ ${m(r.saldo)}</small>` : ''}</td>
@@ -237,27 +251,193 @@
         </div>`;
     }
 
+    // ===================== Reporte: resumen o detalle, en PDF (con gráficas) o en Excel =====================
+    // Resumen: indicadores, gráficas (por localidad, por banco, por moneda y cuentas bajo el mínimo) y las cuentas
+    // agrupadas por banco. Detalle: además, por banco, la integración del saldo de cada cuenta (saldo inicial,
+    // depósitos, notas de crédito, cheques y notas de débito) con su gráfica de ingresos y egresos, y sus operaciones.
+    const COLORES = ['#1d5fb4', '#2e9e8f', '#e0a030', '#8a5cc2', '#d0604c', '#5c7a99', '#3f8f3a', '#b0487a'];
+    function datosReporte() {
+      const totalQ = filas.reduce((a, r) => a + r.saldoQ, 0);
+      const minimoQ = filas.reduce((a, r) => a + r.minimoQ, 0);
+      const porLoc = agrupar((r) => r.cb.localidad_id).map(([k, x]) => ({ nombre: nombreLoc(k), ...x }));
+      const porBanco = agrupar(claveBanco).map(([k, x]) => ({ k, nombre: nombreBanco(k), ...x }));
+      const porMoneda = {};
+      filas.forEach((r) => { const m = ctx.moneda(r.cb.moneda_id); const k = m?.nombre || '—'; porMoneda[k] = porMoneda[k] || { nombre: k, simbolo: m?.simbolo || '', saldo: 0, q: 0, n: 0 }; porMoneda[k].saldo += r.saldo; porMoneda[k].q += r.saldoQ; porMoneda[k].n++; });
+      const bajo = filas.filter((r) => r.saldo < r.minimo).sort((a, b) => (a.saldoQ - a.minimoQ) - (b.saldoQ - b.minimoQ));
+      return { totalQ, minimoQ, porLoc, porBanco, monedas: Object.values(porMoneda), bajo };
+    }
+    const tituloRep = () => `Disponibilidad integrada · ${rep.tipo === 'DETALLE' ? 'detalle' : 'resumen'}`;
+    const paramsRep = () => [org()?.nombre || '', `saldos al ${fmt.fechaDia(f.hasta)}`, `${filas.length} cuentas`];
+
+    async function reportar() {
+      if (!filas.length) return window.FIN.aviso('No hay cuentas bancarias para el reporte');
+      if (rep.tipo === 'DETALLE') {
+        window.FIN.aviso('Leyendo las operaciones de todas las cuentas…');
+        try { await leerMovimientos(filas.map((r) => r.cb)); } catch (e) { return window.FIN.aviso(e.message); }
+      }
+      return rep.formato === 'EXCEL' ? excel() : pdf();
+    }
+
+    async function excel() {
+      const d = datosReporte();
+      const sim = (r) => ctx.moneda(r.cb.moneda_id)?.simbolo || '';
+      const det = rep.tipo === 'DETALLE';
+      const columnas = det
+        ? [{ titulo: 'Banco / cuenta / operación', ancho: 44 }, { titulo: 'Localidad', ancho: 10 }, { titulo: 'Moneda', ancho: 11 }, { titulo: 'Saldo inicial', ancho: 15, tipo: 'monto' },
+          { titulo: 'Depósitos', ancho: 15, tipo: 'monto' }, { titulo: 'Notas de crédito', ancho: 15, tipo: 'monto' }, { titulo: 'Cheques', ancho: 15, tipo: 'monto' }, { titulo: 'Notas de débito', ancho: 15, tipo: 'monto' },
+          { titulo: 'Saldo', ancho: 16, tipo: 'monto' }, { titulo: 'Saldo Q', ancho: 16, tipo: 'monto' }]
+        : [{ titulo: 'Banco / cuenta', ancho: 44 }, { titulo: 'Localidad', ancho: 10 }, { titulo: 'Moneda', ancho: 11 }, { titulo: 'Saldo', ancho: 16, tipo: 'monto' }, { titulo: 'Cambio', ancho: 9, tipo: 'numero' },
+          { titulo: 'Saldo Q', ancho: 16, tipo: 'monto' }, { titulo: 'Saldo mínimo', ancho: 15, tipo: 'monto' }, { titulo: 'Sobre el mínimo', ancho: 16, tipo: 'monto' }, { titulo: 'Participación', ancho: 13, tipo: 'porcentaje' }];
+      const out = [];
+      d.porBanco.forEach((b) => {
+        out.push({ tipo: 'grupo', valores: [`${b.nombre} · ${b.n} cuenta${b.n === 1 ? '' : 's'}`] });
+        filas.filter((r) => String(claveBanco(r)) === String(b.k)).forEach((r) => {
+          if (!det) return out.push({ valores: [`${r.cb.numero} · ${r.cb.nombre || ''}`, r.loc?.codigo || '', ctx.moneda(r.cb.moneda_id)?.nombre || '', r.saldo, r.cambio, r.saldoQ, r.minimo, r.saldo - r.minimo, d.totalQ ? r.saldoQ / d.totalQ : 0], resaltar: r.saldo < r.minimo });
+          const x = integrar(r);
+          out.push({ valores: [`${r.cb.numero} · ${r.cb.nombre || ''}`, r.loc?.codigo || '', ctx.moneda(r.cb.moneda_id)?.nombre || '', x.inicial, x.tipos.DEPOSITO.v, x.tipos.NOTA_CREDITO.v, x.tipos.CHEQUE.v, x.tipos.NOTA_DEBITO.v, x.libros, r.saldoQ], resaltar: true });
+          (movs.get(r.cb.id) || []).forEach((m) => {
+            const v = Number(m.valor_cuenta || 0);
+            const col = { DEPOSITO: 4, NOTA_CREDITO: 5, CHEQUE: 6, NOTA_DEBITO: 7 }[m.tipo];
+            const vals = [`${fmt.fechaDia(m.fecha)} · ${SIGLA[m.tipo] || ''} ${m.numero_documento || m.folio || ''} · ${m.tercero_nombre || m.descripcion || ''}${m.conciliado ? ' · conciliado' : ''}`, '', sim(r), null, null, null, null, null, null, null];
+            vals[col] = v;
+            out.push({ valores: vals, sangria: 1, tenue: true });
+          });
+        });
+        out.push({ tipo: 'subtotal', valores: det ? [`Total ${b.nombre}`, '', '', null, null, null, null, null, null, b.q] : [`Total ${b.nombre}`, '', '', null, null, b.q, null, null, d.totalQ ? b.q / d.totalQ : 0] });
+      });
+      out.push({ tipo: 'total', valores: det ? ['Total en quetzales', '', '', null, null, null, null, null, null, d.totalQ] : ['Total en quetzales', '', '', null, null, d.totalQ, d.minimoQ, d.totalQ - d.minimoQ, 1] });
+      out.push({ tipo: 'nota', valores: [`Disponible total Q ${fmt.monto(d.totalQ)} · mínimo requerido Q ${fmt.monto(d.minimoQ)} · sobre los mínimos Q ${fmt.monto(d.totalQ - d.minimoQ)} · ${d.bajo.length} cuenta(s) bajo su mínimo`] });
+      try {
+        await window.REPORTE_XLSX.generar({ titulo: tituloRep(), parametros: paramsRep(), orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: rep.tipo === 'DETALLE' ? 'Detalle' : 'Resumen',
+          archivo: `disponibilidad_integrada_${rep.tipo === 'DETALLE' ? 'detalle' : 'resumen'}_${org()?.codigo || ''}_${f.hasta}.xlsx`, columnas, filas: out });
+      } catch (e) { window.FIN.aviso(e.message); }
+    }
+
+    // Gráficas para el PDF (HTML y CSS: se imprimen con sus colores).
+    const m2 = (n) => fmt.monto(n);
+    const barras = (items, opciones = {}) => {
+      const max = Math.max(1, ...items.map((x) => Math.abs(x.v)));
+      return `<div class="g-barras">${items.map((x, i) => `<div class="g-fila"><span class="g-et" title="${esc(x.et)}">${esc(x.et)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>
+        <span class="g-pista"><i style="width:${x.v ? Math.max(1.5, Math.abs(x.v) / max * 100) : 0}%;background:${x.color || (x.v < 0 ? '#c62828' : opciones.color || COLORES[i % COLORES.length])}"></i></span>
+        <b class="${x.v < 0 ? 'rojo' : ''}">${opciones.prefijo ?? 'Q '}${m2(x.v)}</b></div>`).join('')}</div>`;
+    };
+    const dona = (items) => {
+      const tot = items.reduce((a, x) => a + Math.abs(x.v), 0) || 1;
+      let ac = 0;
+      const partes = items.map((x, i) => { const ini = ac; ac += Math.abs(x.v) / tot * 360; return `${COLORES[i % COLORES.length]} ${ini}deg ${ac}deg`; });
+      return `<div class="g-dona-caja"><div class="g-dona" style="background:conic-gradient(${partes.join(',') || '#ddd 0deg 360deg'})"><span>${items.length}</span></div>
+        <div class="g-leyenda">${items.map((x, i) => `<div><i style="background:${COLORES[i % COLORES.length]}"></i><span>${esc(x.et)}</span><b>${(Math.abs(x.v) / tot * 100).toFixed(1)} %</b></div>`).join('')}</div></div>`;
+    };
+    // Integración de una cuenta en barras: saldo inicial, ingresos (verde), egresos (rojo) y saldo.
+    const cascada = (x) => {
+      const ing = x.tipos.DEPOSITO.v + x.tipos.NOTA_CREDITO.v, egr = x.tipos.CHEQUE.v + x.tipos.NOTA_DEBITO.v;
+      const max = Math.max(1, Math.abs(x.inicial), ing, egr, Math.abs(x.libros));
+      const b = (et, v, color) => `<div class="g-fila g-mini"><span class="g-et">${et}</span><span class="g-pista"><i style="width:${v ? Math.max(1, Math.abs(v) / max * 100) : 0}%;background:${color}"></i></span><b class="${v < 0 ? 'rojo' : ''}">${m2(v)}</b></div>`;
+      return `<div class="g-barras">${b('Saldo inicial', x.inicial, '#8a94a6')}${b('+ Ingresos', ing, '#2e7d32')}${b('− Egresos', egr, '#c62828')}${b('= Saldo', x.libros, x.libros < 0 ? '#c62828' : '#1d5fb4')}</div>`;
+    };
+
+    function pdf() {
+      const d = datosReporte();
+      const det = rep.tipo === 'DETALLE';
+      const sim = (r) => ctx.moneda(r.cb.moneda_id)?.simbolo || '';
+      const kpi = (et, v, extra = '', rojo = false) => `<div class="k"><span>${et}</span><b class="${rojo ? 'rojo' : ''}">${v}</b>${extra ? `<small>${extra}</small>` : ''}</div>`;
+      const estilo = `<style>
+        @page { size: letter ${det ? 'landscape' : 'portrait'}; margin: 10mm; }
+        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 10.5px; }
+        .rojo { color: #c62828 !important; } .verde { color: #2e7d32; }
+        .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
+        .k { border: 1px solid #c9d3df; border-radius: 6px; padding: 6px 9px; background: #f5f8fc; }
+        .k span { display: block; font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #5b6b7f; }
+        .k b { display: block; font-size: 15px; color: #1d5fb4; } .k small { display: block; font-size: 8.5px; color: #6b7785; }
+        .graf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .caja { border: 1px solid #c9d3df; border-radius: 6px; padding: 7px 10px; break-inside: avoid; page-break-inside: avoid; }
+        .caja h3, h3.sec { margin: 0 0 5px; font-size: 10.5px; color: #1d5fb4; text-transform: uppercase; letter-spacing: .04em; }
+        h3.sec { margin: 12px 0 5px; padding: 4px 8px; background: #e1eefb; border-radius: 4px; }
+        .g-barras { display: grid; gap: 3px; }
+        .g-fila { display: grid; grid-template-columns: 36% 1fr 26%; align-items: center; gap: 6px; font-size: 9.5px; }
+        .g-fila.g-mini { grid-template-columns: 24% 1fr 22%; font-size: 9px; }
+        .g-et { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .g-et small { display: block; font-weight: 400; color: #6b7785; font-size: 8px; }
+        .g-pista { height: 10px; border-left: 1px solid #b9c7d8; } .g-pista i { display: block; height: 100%; border-radius: 0 3px 3px 0; }
+        .g-fila b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .g-dona-caja { display: flex; align-items: center; gap: 12px; }
+        .g-dona { width: 92px; height: 92px; border-radius: 50%; position: relative; flex: none; }
+        .g-dona span { position: absolute; inset: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #1d5fb4; }
+        .g-leyenda { display: grid; gap: 2px; font-size: 9.5px; flex: 1; } .g-leyenda div { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; }
+        .g-leyenda i { width: 10px; height: 10px; border-radius: 2px; display: block; }
+        table.t { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-bottom: 6px; }
+        table.t th { background: #e1eefb; font-size: 8.5px; text-transform: uppercase; padding: 3px 5px; border: 1px solid #b9c7d8; text-align: left; }
+        table.t td { padding: 2px 5px; border-bottom: 1px solid #e3e8ee; vertical-align: top; }
+        table.t .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        table.t tr.st td { font-weight: 700; background: #f2f5f9; border-top: 1px solid #b9c7d8; }
+        table.t tr.tt td { font-weight: 700; background: #e1eefb; border-top: 2px solid #1d5fb4; }
+        table.t td.barra { width: 18%; } table.t td.barra i { display: block; height: 8px; border-radius: 0 3px 3px 0; }
+        .cuenta { display: grid; grid-template-columns: 34% 1fr; gap: 10px; border: 1px solid #c9d3df; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; break-inside: avoid; page-break-inside: avoid; }
+        .cuenta h4 { margin: 0 0 4px; font-size: 10px; } .cuenta h4 small { font-weight: 400; color: #6b7785; }
+        .ops { grid-column: 1 / -1; }
+        .tipo { font-weight: 700; font-size: 8.5px; padding: 0 4px; border-radius: 3px; } .tipo.i { background: #e3f4ea; color: #1b7a43; } .tipo.e { background: #fde8e4; color: #b23b2a; }
+      </style>`;
+      const resumen = `
+        <div class="kpis">
+          ${kpi('Disponible total', `Q ${m2(d.totalQ)}`, 'En quetzales, al tipo de cambio', d.totalQ < 0)}
+          ${kpi('Saldo mínimo requerido', `Q ${m2(d.minimoQ)}`, 'Suma de los mínimos de las cuentas')}
+          ${kpi('Disponible sobre los mínimos', `Q ${m2(d.totalQ - d.minimoQ)}`, d.totalQ < d.minimoQ ? 'Faltan fondos para cubrir los mínimos' : 'Libre para usar', d.totalQ < d.minimoQ)}
+          ${kpi('Cuentas activas', filas.length, `${d.porBanco.length} bancos · ${d.monedas.length} monedas`)}
+          ${kpi('Localidades con bancos', d.porLoc.length)}
+          ${kpi('Cuentas bajo su mínimo', d.bajo.length, d.bajo.length ? 'Ver la gráfica de faltantes' : 'Todas sobre su mínimo', d.bajo.length > 0)}
+        </div>
+        <div class="graf">
+          <section class="caja"><h3>Saldo por banco</h3>${barras(d.porBanco.map((b) => ({ et: b.nombre, sub: `${b.n} cuenta${b.n === 1 ? '' : 's'}${b.bajo ? ` · ${b.bajo} bajo el mínimo` : ''}`, v: b.q })))}</section>
+          <section class="caja"><h3>Participación por banco</h3>${dona(d.porBanco.map((b) => ({ et: b.nombre, v: b.q })))}</section>
+          <section class="caja"><h3>Saldo por localidad</h3>${barras(d.porLoc.map((l) => ({ et: l.nombre, sub: `${l.n} cuenta${l.n === 1 ? '' : 's'}`, v: l.q })))}</section>
+          <section class="caja"><h3>Saldo por moneda</h3>${barras(d.monedas.map((x) => ({ et: x.nombre, sub: `${x.simbolo} ${m2(x.saldo)} · ${x.n} cuenta${x.n === 1 ? '' : 's'}`, v: x.q })))}</section>
+          ${d.bajo.length ? `<section class="caja" style="grid-column:1/-1"><h3>Cuentas bajo su saldo mínimo · lo que les falta (Q)</h3>${barras(d.bajo.map((r) => ({ et: `${r.cb.numero} · ${nombreBanco(claveBanco(r))}`, sub: r.cb.nombre, v: -(r.minimoQ - r.saldoQ) })))}</section>` : ''}
+        </div>`;
+      const maxQ = Math.max(1, ...filas.map((r) => Math.abs(r.saldoQ)));
+      const tablaCuentas = `<h3 class="sec">Cuentas bancarias por banco</h3><table class="t">
+        <thead><tr><th>Cuenta</th><th>Localidad</th><th>Moneda</th><th class="n">Saldo</th><th class="n">Saldo Q</th><th class="n">Mínimo</th><th class="n">Sobre el mínimo</th><th>Saldo Q</th></tr></thead>
+        <tbody>${d.porBanco.map((b) => `<tr class="st"><td colspan="8">${esc(b.nombre)} · ${b.n} cuenta${b.n === 1 ? '' : 's'}</td></tr>${filas.filter((r) => String(claveBanco(r)) === String(b.k)).map((r) => `<tr>
+          <td>${esc(r.cb.numero)} · ${esc(r.cb.nombre || '')}</td><td>${esc(r.loc?.codigo || '')}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td>
+          <td class="n ${r.saldo < 0 ? 'rojo' : ''}">${esc(sim(r))} ${m2(r.saldo)}</td><td class="n ${r.saldoQ < 0 ? 'rojo' : ''}">${m2(r.saldoQ)}</td><td class="n">${m2(r.minimo)}</td>
+          <td class="n ${r.saldo < r.minimo ? 'rojo' : 'verde'}">${m2(r.saldo - r.minimo)}</td>
+          <td class="barra"><i style="width:${r.saldoQ ? Math.max(1, Math.abs(r.saldoQ) / maxQ * 100) : 0}%;background:${r.saldoQ < 0 ? '#c62828' : '#1d5fb4'}"></i></td></tr>`).join('')}
+          <tr class="st"><td colspan="4">Total ${esc(b.nombre)}</td><td class="n ${b.q < 0 ? 'rojo' : ''}">${m2(b.q)}</td><td colspan="3"></td></tr>`).join('')}
+          <tr class="tt"><td colspan="4">Total en quetzales</td><td class="n ${d.totalQ < 0 ? 'rojo' : ''}">${m2(d.totalQ)}</td><td class="n">${m2(d.minimoQ)}</td><td class="n ${d.totalQ < d.minimoQ ? 'rojo' : ''}">${m2(d.totalQ - d.minimoQ)}</td><td></td></tr></tbody></table>`;
+      const detalle = !det ? '' : d.porBanco.map((b) => `<h3 class="sec">${esc(b.nombre)} · integración del saldo de sus cuentas</h3>${filas.filter((r) => String(claveBanco(r)) === String(b.k)).map((r) => {
+        const x = integrar(r);
+        let ac = x.inicial;
+        const ops = movs.get(r.cb.id) || [];
+        return `<div class="cuenta">
+          <div><h4>${esc(r.cb.numero)} <small>· ${esc(r.cb.nombre || '')} · ${esc(r.loc?.codigo || '')} · ${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</small></h4>${cascada(x)}</div>
+          <table class="t"><thead><tr><th class="n">Saldo inicial</th><th class="n">+ Depósitos</th><th class="n">+ Notas crédito</th><th class="n">− Cheques</th><th class="n">− Notas débito</th><th class="n">= Saldo</th><th class="n">Saldo Q</th></tr></thead>
+            <tbody><tr><td class="n">${m2(x.inicial)}</td>${['DEPOSITO', 'NOTA_CREDITO', 'CHEQUE', 'NOTA_DEBITO'].map((t) => `<td class="n">${m2(x.tipos[t].v)}<br><small>${x.tipos[t].n} doc.</small></td>`).join('')}
+              <td class="n ${x.libros < 0 ? 'rojo' : ''}"><b>${m2(x.libros)}</b></td><td class="n ${r.saldoQ < 0 ? 'rojo' : ''}">${m2(r.saldoQ)}</td></tr></tbody></table>
+          ${ops.length ? `<table class="t ops"><thead><tr><th>Fecha</th><th>Tipo</th><th>Número</th><th>Cliente, proveedor o descripción</th><th class="n">Ingreso</th><th class="n">Egreso</th><th class="n">Saldo</th><th>Conc.</th></tr></thead>
+            <tbody>${ops.map((m) => { const v = Number(m.valor_cuenta || 0) * SIGNO[m.tipo]; ac += v; return `<tr><td>${esc(fmt.fechaDia(m.fecha))}</td><td><span class="tipo ${v >= 0 ? 'i' : 'e'}">${SIGLA[m.tipo] || ''}</span></td><td>${esc(m.numero_documento || m.folio || '')}</td><td>${esc(m.tercero_nombre || m.descripcion || '')}</td>
+              <td class="n">${v > 0 ? m2(v) : ''}</td><td class="n">${v < 0 ? m2(-v) : ''}</td><td class="n ${ac < 0 ? 'rojo' : ''}">${m2(ac)}</td><td>${m.conciliado ? '✓' : ''}</td></tr>`; }).join('')}</tbody></table>` : '<p class="ops" style="margin:0;color:#6b7785">Sin operaciones desde su saldo inicial.</p>'}
+        </div>`; }).join('')}`).join('');
+      imprimir(tituloRep(), `${estilo}<h1>${esc(tituloRep())}</h1><h2>${paramsRep().map(esc).join(' · ')}</h2>${resumen}${tablaCuentas}${detalle}`, { orgId: ctx.sel.org, locId: ctx.sel.loc, horizontal: det });
+    }
+
     cont.addEventListener('change', (e) => {
       const cambio = ctx.cambioOrgLoc(e);
-      if (cambio === 'org' || cambio === 'loc') { bancoSel = null; pintarFiltros(); return consultar(); }
+      if (e.target.matches('[data-rep]')) { rep[e.target.dataset.rep] = e.target.value; pintar(); return pintarBanco(); }
+      if (cambio === 'org' || cambio === 'loc') { bancoSel = null; locSel = null; pintarFiltros(); return consultar(); }
       if (cambio === 'otro') { f.hasta = e.target.value || fmt.hoy(); return consultar().then(() => pintarBanco()); }
     });
     cont.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-pestana]');
       if (tab) { pestana = tab.dataset.pestana; return activarPestana(ctx.pDet, pestana); }
       const banco = e.target.closest('[data-banco]');
-      if (banco) { bancoSel = banco.dataset.banco; cuentaAbierta = null; pestana = 'BANCOS'; pintar(); return pintarBanco(); }
-      if (e.target.closest('[data-cerrar-banco]')) { bancoSel = null; cuentaAbierta = null; return pintar(); }
+      if (banco) { bancoSel = banco.dataset.banco; locSel = null; cuentaAbierta = null; pestana = 'BANCOS'; pintar(); return pintarBanco(); }
+      const lc = e.target.closest('[data-loc]');
+      if (lc) { locSel = lc.dataset.loc; bancoSel = null; cuentaAbierta = null; pestana = 'LOCALIDADES'; pintar(); return pintarBanco(); }
+      if (e.target.closest('[data-cerrar-banco]')) { bancoSel = null; locSel = null; cuentaAbierta = null; return pintar(); }
       const cta = e.target.closest('[data-cuenta]');
       if (cta) { const id = Number(cta.dataset.cuenta); cuentaAbierta = cuentaAbierta === id ? null : id; return pintarBanco(); }
-      if (!e.target.closest('[data-imprimir]')) return;
-      const totalQ = filas.reduce((s, r) => s + r.saldoQ, 0);
-      imprimir('Disponibilidad integrada', `<h1>Disponibilidad integrada</h1><h2>${esc(org()?.nombre || '')} · saldos al ${esc(fmt.fechaDia(f.hasta))}</h2>
-        <table><thead><tr><th>Localidad</th><th>Banco</th><th>Cuenta</th><th>Moneda</th><th class="n">Saldo</th><th class="n">Cambio</th><th class="n">Saldo Q</th><th class="n">Mínimo</th></tr></thead><tbody>${filas.map((r) => `<tr><td>${esc(r.loc?.codigo || '')}</td><td>${esc(ctx.banco(r.cb.banco_id)?.nombre || '')}</td><td>${esc(r.cb.numero)} · ${esc(r.cb.nombre)}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td><td class="n">${fmt.monto(r.saldo)}</td><td class="n">${r.cambio}</td><td class="n">${fmt.monto(r.saldoQ)}</td><td class="n">${fmt.monto(r.minimo)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td colspan="6">Total en quetzales</td><td class="n">${fmt.monto(totalQ)}</td><td></td></tr></tfoot></table>`);
+      if (e.target.closest('[data-imprimir]')) return reportar();
     });
 
-    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-banco], [data-cuenta]')) e.target.click(); });
+    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-banco], [data-loc], [data-cuenta]')) e.target.click(); });
     iniciar();
   };
 })();
