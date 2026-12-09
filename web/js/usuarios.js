@@ -35,8 +35,9 @@
       sb.from('localidades').select('id, organizacion_id, codigo, nombre_comercial').order('codigo')
     ]);
     if (o.error || l.error) { cont.innerHTML = `<p class="vacio">${esc((o.error || l.error).message)}</p>`; return; }
-    estado.orgs = o.data;
-    estado.locs = l.data;
+    // Organizaciones y empresas: todas solo para el Super Administrador Global; los demás, las de su organización.
+    estado.orgs = global ? o.data : o.data.filter((x) => x.id === yo.organizacion_id);
+    estado.locs = global ? l.data : l.data.filter((x) => x.organizacion_id === yo.organizacion_id);
     const org = (id) => estado.orgs.find((x) => x.id === id);
     const loc = (id) => estado.locs.find((x) => x.id === id);
     const rol = (id, x) => x?.es_global ? 'Super Administrador Global' : x && id === 'superadministrador' ? 'Super Administrador (organización)' : (roles.find((r) => r.id === id) || {}).nombre || id;
@@ -61,7 +62,11 @@
       pintar();
     }
 
-    const migradosVisibles = () => estado.migrados.filter((u) =>
+    // Solo el Super Administrador Global ve usuarios de todas las organizaciones (y los que no tienen organización);
+    // los demás, únicamente los de su organización.
+    const deMiOrg = (u) => global || (!!yo.organizacion_id && (u.organizacion_id === yo.organizacion_id ||
+      (!u.organizacion_id && !!u.localidad_id && (loc(u.localidad_id) || {}).organizacion_id === yo.organizacion_id)));
+    const migradosVisibles = () => estado.migrados.filter((u) => deMiOrg(u) &&
       (!estado.filtroOrg || u.organizacion_id === Number(estado.filtroOrg)) &&
       (!estado.filtroLoc || u.localidad_id === Number(estado.filtroLoc) || (u.localidades_adicionales || []).includes(Number(estado.filtroLoc))));
 
@@ -70,7 +75,7 @@
     const empresasDe = (u) => estado.pe
       ? estado.pe.filter((x) => x.perfil_id === u.id && x.activo).sort((a, b) => ((loc(a.localidad_id) || {}).codigo || '').localeCompare((loc(b.localidad_id) || {}).codigo || ''))
       : [u.localidad_id, ...(u.localidades_adicionales || [])].filter(Boolean).map((id) => ({ localidad_id: id, rol_id: u.rol_id }));
-    const visibles = () => estado.filas.filter((u) => (global || !u.organizacion_id || u.organizacion_id === yo.organizacion_id) &&
+    const visibles = () => estado.filas.filter((u) => deMiOrg(u) &&
       (!estado.filtroOrg || u.organizacion_id === Number(estado.filtroOrg)) &&
       (!estado.filtroLoc || u.localidad_id === Number(estado.filtroLoc) || empresasDe(u).some((x) => x.localidad_id === Number(estado.filtroLoc))));
     // «+N» con las otras empresas del usuario y su rol en cada una.
@@ -99,7 +104,7 @@
       panel.innerHTML = `
         <div class="us-barra">
           <label class="us-filtro"><span>Organización</span><select data-filtro="org">
-            <option value="">Todas</option>
+            ${global ? '<option value="">Todas</option>' : ''}
             ${estado.orgs.map((x) => `<option value="${x.id}" ${String(x.id) === estado.filtroOrg ? 'selected' : ''}>${x.codigo} · ${esc(x.nombre)}</option>`).join('')}
           </select></label>
           <label class="us-filtro"><span>Localidad</span><select data-filtro="loc">

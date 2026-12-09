@@ -94,7 +94,7 @@
         </li>`;
       pLista.innerHTML = `
         <div class="og-bloque og-b-orgs">
-          <div class="panel-cab"><h2>Organizaciones <small>${estado.orgs.length}</small></h2>${editable ? '<button type="button" class="boton primario-sm" data-accion="nueva-org">+ Organización</button>' : ''}</div>
+          <div class="panel-cab"><h2>Organizaciones <small>${estado.orgs.length}</small></h2>${editable && window.FIN.esGlobal() ? '<button type="button" class="boton primario-sm" data-accion="nueva-org">+ Organización</button>' : ''}</div>
           ${estado.orgs.length > 6 ? `<input type="search" class="buscar" data-buscar="orgs" placeholder="Buscar organización" value="${esc(estado.buscar.orgs || '')}">` : ''}
           <ul class="og-ul" data-lista="orgs">${estado.orgs.map((f) => fila('org', f, o && o.id === f.id, `${f.codigo} · ${esc(f.nombre)}`, esc([f.representante_legal, f.municipio && f.municipio.nombre].filter(Boolean).join(' · ') || '—'), logoDe(f.logo_ruta, 'ti-building'))).join('') || '<li class="og-vacio">Todavía no hay organizaciones. Crea la primera.</li>'}</ul>
         </div>
@@ -114,9 +114,11 @@
     async function cargarOrgs(seleccion) {
       const { data, error } = await sb.from('organizaciones').select(EMBEBIDO).order('codigo');
       if (error) { pOrgs.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
-      estado.orgs = data;
+      // Solo el Super Administrador Global ve todas las organizaciones; los demás, únicamente la suya.
+      const yo = window.FIN.perfil();
+      estado.orgs = window.FIN.esGlobal() ? data : data.filter((x) => x.id === yo?.organizacion_id);
       const previo = seleccion || (estado.org && estado.org.id);
-      estado.org = data.find((x) => x.id === previo) || data[0] || null;
+      estado.org = estado.orgs.find((x) => x.id === previo) || estado.orgs[0] || null;
       pintarOrgs();
       await cargarLocs();
     }
