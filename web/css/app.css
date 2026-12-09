@@ -6894,15 +6894,19 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
    Sin maestro: el detalle ocupa todo el alto (id en el selector: gana a las reglas !important de las pantallas de movimientos).
    Franjas: encabezado, indicadores, saldos por moneda + cuentas bajo el mínimo y, abajo, pestañas con desplazamiento propio. */
 #vista .bk-integ .ta-cuerpo { grid-template-rows: minmax(0, 1fr) !important; grid-template-columns: minmax(0, 1fr) !important; }
-#vista .bk-integ .bk-filtros { grid-template-columns: auto minmax(280px, 380px) 180px 1fr !important; grid-template-rows: auto !important; align-items: end; padding-top: 10px; padding-bottom: 10px; }
+#vista .bk-integ .bk-filtros { grid-template-columns: auto minmax(280px, 380px) 170px minmax(0, 1fr) !important; grid-template-rows: auto !important; align-items: end; padding-top: 8px; padding-bottom: 8px; }
+#vista .bk-integ .bk-filtros .oc-extra { grid-column: auto !important; grid-row: auto !important; display: block; min-width: 0; }
+#vista:has(.bk-integ) { padding-bottom: 8px; }
 #vista .bk-integ .bk-detalle { overflow: hidden; display: flex; }
-.di { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; }
-.di-cab { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.di { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 12px; }
+/* Encabezado del resultado en la fila de los parámetros (a la derecha): ahorra una franja completa. */
+.di-cab { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; padding-left: 12px; border-left: 1px solid var(--borde); }
+.di-cab > div { margin-right: auto; }
 .di-cab small { display: block; font-size: 11.5px; color: var(--tenue); }
-.di-cab h2 { margin: 0; font-size: 19px; font-weight: 700; color: var(--texto); }
-.di-imprimir { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.di-cab h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--texto); }
+.di-imprimir { display: inline-flex; align-items: center; gap: 6px; }
 .di-kpis { display: grid; grid-template-columns: minmax(200px, 1.3fr) repeat(2, minmax(120px, .8fr)) repeat(3, minmax(170px, 1.2fr)); border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo); overflow: hidden; }
-.di-kpi { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 14px; min-width: 0; }
+.di-kpi { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 7px 14px; min-width: 0; }
 .di-kpi + .di-kpi { border-left: 1px solid var(--borde); }
 .di-kpi > span, .di-org span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); }
 .di-kpi > b { font-size: 18px; font-weight: 700; color: var(--texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -6913,8 +6917,8 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .di-org b { display: block; font-size: 15px; color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .di-org > div { min-width: 0; }
 .di-neg, .di-kpi > b.di-neg, .di-kpi.di-neg > b { color: var(--error) !important; }
-.di-medio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; min-height: 0; max-height: 150px; }
-.di-bloque { display: flex; flex-direction: column; gap: 8px; min-height: 0; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; background: var(--panel); }
+.di-medio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; min-height: 0; max-height: 132px; }
+.di-bloque { display: flex; flex-direction: column; gap: 6px; min-height: 0; border: 1px solid var(--borde); border-radius: 12px; padding: 8px 12px; background: var(--panel); }
 .di-tit { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--acento); }
 .di-tit small { font-size: 11px; font-weight: 700; color: #fff; background: var(--error); border-radius: 999px; padding: 0 7px; letter-spacing: 0; }
 .di-monedas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; overflow-y: auto; min-height: 0; }
@@ -6950,4 +6954,40 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 @media (max-width: 900px) {
   .di-medio { grid-template-columns: minmax(0, 1fr); max-height: none; }
   #vista .bk-integ .bk-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+}
+
+/* Disponibilidad integrada · Por banco: al elegir un banco, a la derecha cómo se integra el saldo de sus cuentas y sus operaciones. */
+.di-enlace { font: inherit; color: var(--acento); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.di-enlace:hover { text-decoration: underline; }
+#vista .di-panel-bancos.con-detalle:not([hidden]) { display: grid !important; grid-template-columns: minmax(300px, .75fr) minmax(0, 2.25fr); overflow: hidden; }
+.di-panel-bancos.con-detalle .di-bancos { overflow: auto; border-right: 1px solid var(--borde); }
+.di-panel-bancos.con-detalle .di-bancos th:nth-child(n+3), .di-panel-bancos.con-detalle .di-bancos td:nth-child(n+3) { display: none; }
+.di-banco { cursor: pointer; }
+.di-banco:hover td, .di-cta:hover td { background: var(--fondo); }
+.di-banco.elegido td { background: var(--acento-fondo); color: var(--acento); }
+.di-banco td .ti { font-size: 13px; color: var(--tenue); }
+.di-pista-texto { display: flex; align-items: center; gap: 6px; margin: 8px 10px; font-size: 12.5px; color: var(--tenue); }
+.di-banco-det { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.di-banco-cab { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--borde); background: var(--fondo); }
+.di-banco-cab small { display: block; font-size: 10.5px; color: var(--tenue); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+.di-banco-cab h3 { margin: 0; font-size: 16px; color: var(--texto); }
+.di-chip { font-size: 11.5px; font-weight: 600; color: var(--suave); background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: 1px 9px; }
+.di-banco-total { margin-left: auto; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--acento); }
+.di-banco-cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.di-integ td small, .di-cta td small { display: block; font-size: 10.5px; color: var(--tenue); font-weight: 400; }
+.di-cta { cursor: pointer; }
+.di-cta.abierta td { background: var(--acento-fondo); }
+.di-cta .ti { font-size: 13px; color: var(--tenue); }
+.di-ops { border-top: 2px solid var(--acento); }
+.di-ops h4 { margin: 0; display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acento); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+.di-ops h4 small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--tenue); }
+.di-ops thead th { top: 29px; }
+.di-ops-ini td { font-style: italic; color: var(--suave); }
+.di-tipo { display: inline-block; min-width: 28px; text-align: center; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 5px; }
+.di-tipo.t-DEPOSITO, .di-tipo.t-NOTA_CREDITO { background: var(--verde-f, #e3f4ea); color: var(--verde-t, #1b7a43); }
+.di-tipo.t-CHEQUE, .di-tipo.t-NOTA_DEBITO { background: var(--coral-f, #fde8e4); color: var(--coral-t, #b23b2a); }
+@media (max-width: 1100px) {
+  #vista .di-panel-bancos.con-detalle:not([hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .di-panel-bancos.con-detalle .di-bancos { border-right: 0; border-bottom: 1px solid var(--borde); max-height: 160px; }
+  .di-cab { border-left: 0; padding-left: 0; }
 }
