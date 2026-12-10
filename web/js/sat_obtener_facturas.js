@@ -287,7 +287,10 @@
         await consultar();
       } catch (e) {
         ocupado = false; pintar();
-        ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(e);
+        const msg = window.UI.traducirError(e);
+        ctx.pDet.querySelector('.tk-error').textContent = `No se guardaron las facturas: ${msg}`;
+        window.FIN.aviso(`No se guardaron las facturas: ${msg}`);
+        console.error('Obtener facturas SAT · guardar', e);
       }
     }
 
