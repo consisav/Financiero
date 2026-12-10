@@ -180,27 +180,27 @@ begin
     execute format('drop trigger if exists %I on public.%I', t || '_auditar', t);
     execute format('create trigger %I before insert or update on public.%I for each row execute function public.auditar()', t || '_auditar', t);
     execute format('alter table public.%I enable row level security', t);
-    execute format('drop policy if exists %L on public.%I', t || ': leer', t);
+    execute format('drop policy if exists %I on public.%I', t || ': leer', t);
     execute format('create policy %I on public.%I for select to authenticated using (public.usuario_activo())', t || ': leer', t);
     execute format('revoke all on public.%I from anon', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
   end loop;
   -- Catálogos: solo quien puede editar catálogos.
   foreach t in array array['af_porcentajes_isr', 'af_metodos', 'af_tipos', 'af_ubicaciones', 'af_responsables'] loop
-    execute format('drop policy if exists %L on public.%I', t || ': crear', t);
+    execute format('drop policy if exists %I on public.%I', t || ': crear', t);
     execute format('create policy %I on public.%I for insert to authenticated with check (public.puede_editar_catalogos())', t || ': crear', t);
-    execute format('drop policy if exists %L on public.%I', t || ': modificar', t);
+    execute format('drop policy if exists %I on public.%I', t || ': modificar', t);
     execute format('create policy %I on public.%I for update to authenticated using (public.puede_editar_catalogos()) with check (public.puede_editar_catalogos())', t || ': modificar', t);
-    execute format('drop policy if exists %L on public.%I', t || ': quitar', t);
+    execute format('drop policy if exists %I on public.%I', t || ': quitar', t);
     execute format('create policy %I on public.%I for delete to authenticated using (public.puede_editar_catalogos())', t || ': quitar', t);
   end loop;
   -- Activos: cualquier usuario activo los registra.
   t := 'af_activos';
-  execute format('drop policy if exists %L on public.%I', t || ': crear', t);
+  execute format('drop policy if exists %I on public.%I', t || ': crear', t);
   execute format('create policy %I on public.%I for insert to authenticated with check (public.usuario_activo())', t || ': crear', t);
-  execute format('drop policy if exists %L on public.%I', t || ': modificar', t);
+  execute format('drop policy if exists %I on public.%I', t || ': modificar', t);
   execute format('create policy %I on public.%I for update to authenticated using (public.usuario_activo()) with check (public.usuario_activo())', t || ': modificar', t);
-  execute format('drop policy if exists %L on public.%I', t || ': quitar', t);
+  execute format('drop policy if exists %I on public.%I', t || ': quitar', t);
   execute format('create policy %I on public.%I for delete to authenticated using (public.usuario_activo())', t || ': quitar', t);
 end $$;
 
