@@ -7296,3 +7296,12 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .pf-lista summary { cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 13px; }
 .pf-lista details[open] summary { border-bottom: 1px solid var(--borde); }
 .pf-lista details p { margin: 0; padding: 9px 12px 11px; font-size: 13px; line-height: 1.5; }
+/* Activos fijos: tablas editables compactas (Vidas útiles, Porcentajes de depreciación) */
+#vista .pc-lineas.af-compacta { width: fit-content; max-width: 100%; align-self: flex-start; flex: 0 1 auto; }
+#vista .pc-lineas.af-compacta table { width: auto; min-width: 0; table-layout: auto; }
+#vista .pc-lineas.af-compacta :is(th, td) { text-align: center !important; padding: 4px 8px; white-space: nowrap; }
+#vista .pc-lineas.af-compacta :is(th, td):nth-child(-n+2) { text-align: left !important; }
+#vista .pc-lineas.af-compacta input.num { width: 9ch; min-width: 0; text-align: center; padding-inline: 4px; }
+#vista .pc-lineas.af-compacta input:not(.num):not([type=checkbox]) { text-align: left; }
+#vista .pc-lineas.af-compacta select { width: auto; min-width: 14ch; text-align: center; text-align-last: center; }
+#vista .pc-lineas.af-compacta input[type=checkbox] { margin: 0 auto; display: block; }

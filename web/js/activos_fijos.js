@@ -202,7 +202,7 @@
     function pintar() {
       const ed = ctx.admin && !op.soloLectura, vs = visibles();
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'numero' ? 'num' : ''}">${c.titulo}</th>`).join('')}${ed && op.quitar !== false ? '<th></th>' : ''}</tr></thead>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla${op.compacta ? ' af-compacta' : ''}"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'numero' ? 'num' : ''}">${c.titulo}</th>`).join('')}${ed && op.quitar !== false ? '<th></th>' : ''}</tr></thead>
         <tbody>${vs.map((f) => `<tr data-id="${f.id}">${op.campos.map((c) => (c.calc || !ed || c.fijo ? `<td class="${c.tipo === 'numero' || c.calc && c.tipo === 'numero' ? 'num' : ''}">${esc(String(txt(c, f)))}</td>` : c.opciones || c.ref ? `<td><select data-c="${c.k}">${opciones(c).map(([v, t]) => `<option value="${esc(String(v))}" ${String(f[c.k] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`
           : c.tipo === 'check' ? `<td><input type="checkbox" data-c="${c.k}" ${f[c.k] ? 'checked' : ''}></td>` : `<td><input data-c="${c.k}" value="${esc(String(f[c.k] ?? ''))}" ${c.tipo === 'numero' ? 'type="number" step="any" class="num"' : ''} style="${c.ancho ? `min-width:${c.ancho}ch` : ''}"></td>`)).join('')}${ed && op.quitar !== false ? '<td><button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>' : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">Sin registros.</td></tr>`}</tbody></table></div>
         ${op.pie ? `<p class="pr-guia">${op.pie}</p>` : ''}</div>`;
@@ -249,7 +249,7 @@
     validar: (f, k) => (k === 'dpi' && f.dpi && !/^\d{13}$/.test(f.dpi.replace(/\s/g, '')) ? 'El DPI (CUI) tiene 13 dígitos' : k === 'dpi' && f.dpi ? { dpi: f.dpi.replace(/\s/g, '') } : null),
     nuevo: (f) => ({ codigo: sigCod(f, 'R'), nombre: 'NUEVO RESPONSABLE' }) });
 
-  window.PANTALLAS['af-porcentajes'] = (cont) => lista(cont, { titulo: 'Porcentajes de depreciación', icono: 'ti-percentage', tabla: 'af_porcentajes_isr', sinLoc: true, orden: 'orden', grupo: 'Activos fijos · Mantenimientos', quitar: false,
+  window.PANTALLAS['af-porcentajes'] = (cont) => lista(cont, { titulo: 'Porcentajes de depreciación', icono: 'ti-percentage', tabla: 'af_porcentajes_isr', sinLoc: true, orden: 'orden', grupo: 'Activos fijos · Mantenimientos', quitar: false, compacta: true,
     ayuda: 'Porcentajes anuales máximos de depreciación deducible para el ISR (Decreto 10-2012, art. 28), comunes a todas las empresas. Cada tipo de activo toma su tope de aquí; solo cámbialos si cambia la ley.',
     kpis: (f) => [['Categorías', f.length], ['Mayor %', `${Math.max(0, ...f.map((x) => num(x.porcentaje)))} %`], ['Menor %', `${Math.min(...f.filter((x) => num(x.porcentaje) > 0).map((x) => num(x.porcentaje)))} %`]],
     campos: [{ k: 'codigo', titulo: 'Código', ancho: 12, fijo: true }, { k: 'descripcion', titulo: 'Bienes', ancho: 60, mayus: false }, { k: 'porcentaje', titulo: '% anual', tipo: 'numero' },
@@ -257,7 +257,7 @@
     validar: (f) => (num(f.porcentaje) < 0 || num(f.porcentaje) > 100 ? 'El porcentaje va de 0 a 100' : null),
     pie: 'La depreciación fiscal siempre se calcula en línea recta (art. 28). Un % contable mayor no es deducible: el exceso aparece en el reporte de Depreciación acumulada.' });
 
-  window.PANTALLAS['af-vidas-utiles'] = (cont) => lista(cont, { titulo: 'Vidas útiles', icono: 'ti-hourglass', tabla: 'af_tipos', grupo: 'Activos fijos · Mantenimientos', quitar: false,
+  window.PANTALLAS['af-vidas-utiles'] = (cont) => lista(cont, { titulo: 'Vidas útiles', icono: 'ti-hourglass', tabla: 'af_tipos', grupo: 'Activos fijos · Mantenimientos', quitar: false, compacta: true,
     ayuda: 'Vida útil, valor residual y porcentajes de cada tipo de activo. Se proponen en cada alta; cada activo guarda los suyos, así que un cambio aquí no altera los activos ya registrados.',
     kpis: (f) => [['Tipos', f.length], ['Deprecian', f.filter((t) => t.deprecia).length, 'ec-fin'], ['Contable ≠ fiscal', f.filter((t) => t.deprecia && num(t.pct_contable) !== num(t.pct_fiscal)).length]],
     campos: [{ k: 'codigo', titulo: 'Código', fijo: true }, { k: 'nombre', titulo: 'Tipo', fijo: true },
