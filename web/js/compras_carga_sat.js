@@ -38,6 +38,104 @@
     document.head.appendChild(s);
   }));
 
+  function valorFecha(v, X) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return v.toISOString();
+    if (typeof v === 'number') { const d = X.SSF.parse_date_code(v); return d ? new Date(Date.UTC(d.y, d.m - 1, d.d, d.H + 6, d.M, Math.floor(d.S))).toISOString() : null; }
+    const s = String(v).trim();
+    const m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (m) return new Date(`${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}T${(m[4] || '0').padStart(2, '0')}:${m[5] || '00'}:${m[6] || '00'}-06:00`).toISOString();
+    const iso = /[zZ]|[+-]\d{2}:?\d{2}$/.test(s) ? s : `${s.length <= 10 ? `${s}T00:00:00` : s}-06:00`;
+    const d = new Date(iso); return isNaN(d) ? null : d.toISOString();
+  }
+  const numero = (v) => { if (v == null || v === '') return 0; if (typeof v === 'number') return v; const n = Number(String(v).replace(/[Q,\s]/g, '')); return isNaN(n) ? 0 : n; };
+  async function leerArchivo(file) {
+    const X = await libreria();
+    // Un CSV se decodifica como UTF-8 (o Windows-1252 si no lo es) para que los encabezados con tilde se reconozcan.
+    const bytes = await file.arrayBuffer();
+    let libro;
+    if (/\.(csv|txt)$/i.test(file.name)) {
+      let texto = new TextDecoder('utf-8').decode(bytes);
+      if (texto.includes('\uFFFD')) texto = new TextDecoder('windows-1252').decode(bytes);
+      libro = X.read(texto.replace(/^\uFEFF/, ''), { type: 'string', cellDates: true, dateNF: 'dd/mm/yyyy' });
+    } else libro = X.read(bytes, { type: 'array', cellDates: true });
+    const hoja = libro.Sheets[libro.SheetNames[0]];
+    const filas = X.utils.sheet_to_json(hoja, { header: 1, raw: true, defval: null, blankrows: false });
+    const fi = filas.findIndex((r) => r.some((c) => /autorizaci/i.test(normal(c))));
+    if (fi < 0) throw new Error('El archivo no tiene la columna «Número de autorización»: verifica que sea el archivo descargado de la SAT.');
+    const enc = filas[fi].map((c) => String(c ?? '').trim());
+    const mapa = enc.map((h) => { const n = normal(h); const m = COLUMNAS.find(([re]) => re.test(n)); return m ? m[1] : null; });
+    const usados = new Set();
+    mapa.forEach((k, i) => { if (k && usados.has(k)) mapa[i] = null; else if (k) usados.add(k); });
+    const out = [];
+    filas.slice(fi + 1).forEach((r) => {
+      const x = { extras: {} };
+      r.forEach((v, i) => {
+        const k = mapa[i];
+        if (!k) { if (enc[i] && v !== null && v !== '') x.extras[enc[i]] = v instanceof Date ? v.toISOString() : v; return; }
+        if (k === 'fecha_emision' || k === 'fecha_anulacion') x[k] = valorFecha(v, X);
+        else if (NUMEROS.includes(k)) x[k] = numero(v);
+        else if (k === 'anulada') x[k] = /^(s|si|true|1|anulad)/i.test(normal(v));
+        else x[k] = v == null ? null : String(v instanceof Date ? v.toISOString() : v).trim();
+      });
+      if (!x.numero_autorizacion) return;
+      if (!Object.keys(x.extras).length) x.extras = null;
+      out.push(x);
+    });
+    return { lineas: out, columnas: usados };
+  }
+  const FALTAN = (datos) => ['fecha_emision', 'numero', 'nit_emisor', 'gran_total'].filter((k) => !datos.columnas.has(k));
+  // Guarda las facturas leídas en una carga nueva (las que ya estaban, misma autorización, solo se actualizan sin perder lo
+  // clasificado) y devuelve { id, filas, previas }. Si falla, la carga que quedó sin facturas se quita.
+  // tipo VENTAS: facturas emitidas (cargas_sat.tipo_carga VENTAS y carga_sat_ventas_lineas, script 380), sin propuesta de clasificación.
+  async function guardar(sb, { org, loc, archivo, datos, cajaPeriodo = null, tipo = 'COMPRAS' }) {
+    const ventas = tipo === 'VENTAS', tabla = ventas ? 'carga_sat_ventas_lineas' : 'carga_sat_lineas';
+    let creada = null;
+    try {
+      // Facturas que ya estaban (misma autorización en la empresa): solo se actualizan, sin perder lo clasificado.
+      const auts = datos.lineas.map((x) => x.numero_autorizacion);
+      const previas = new Map();
+      for (let i = 0; i < auts.length; i += 300) {
+        const { data } = await sb.from(tabla).select('numero_autorizacion, clasificacion_id, cuenta_id, observaciones').eq('localidad_id', loc).in('numero_autorizacion', auts.slice(i, i + 300));
+        (data || []).forEach((x) => previas.set(x.numero_autorizacion, x));
+      }
+      // Propuesta por NIT: la última clasificación y cuenta que se usaron con ese emisor.
+      const nits = [...new Set(datos.lineas.map((x) => String(x.nit_emisor || '').toUpperCase().replace(/-/g, '')).filter(Boolean))];
+      const hist = new Map();
+      for (let i = 0; !ventas && i < nits.length; i += 200) {
+        const { data } = await sb.from(tabla).select('nit_emisor, clasificacion_id, cuenta_id').eq('localidad_id', loc).in('nit_emisor', nits.slice(i, i + 200)).not('clasificacion_id', 'is', null).order('id', { ascending: false }).limit(2000);
+        (data || []).forEach((x) => { if (!hist.has(x.nit_emisor)) hist.set(x.nit_emisor, x); });
+      }
+      const { data: nueva, error: e1 } = await sb.from('cargas_sat').insert({ organizacion_id: org, localidad_id: loc, archivo, caja_periodo_id: cajaPeriodo, ...(ventas ? { tipo_carga: 'VENTAS' } : {}) }).select('*').single();
+      if (e1) throw e1;
+      creada = nueva.id;
+      const filas = datos.lineas.map((x, i) => {
+        const nit = String(x.nit_emisor || '').toUpperCase().replace(/-/g, '');
+        const pr = previas.get(x.numero_autorizacion), h = hist.get(nit);
+        const r = { ...x, carga_id: nueva.id, localidad_id: loc, linea: i + 1 };
+        const conClas = datos.columnas.has('clasificacion') && x.clasificacion;
+        r.clasificacion = conClas ? x.clasificacion : null;
+        r.clasificacion_id = conClas ? null : pr?.clasificacion_id || h?.clasificacion_id || null;
+        const conCta = datos.columnas.has('cuenta_codigo') && x.cuenta_codigo;
+        r.cuenta_codigo = conCta ? x.cuenta_codigo : null;
+        r.cuenta_id = conCta ? null : pr?.cuenta_id || h?.cuenta_id || null;
+        r.observaciones = x.observaciones || pr?.observaciones || null;
+        return r;
+      });
+      const llaves = [...new Set(filas.flatMap((x) => Object.keys(x)))];
+      for (let i = 0; i < filas.length; i += 400) {
+        const parte = filas.slice(i, i + 400).map((x) => Object.fromEntries(llaves.map((k) => [k, x[k] ?? (NUMEROS.includes(k) ? 0 : k === 'anulada' ? false : null)])));
+        const r = await sb.from(tabla).upsert(parte, { onConflict: 'localidad_id,numero_autorizacion' });
+        if (r.error) throw r.error;
+      }
+      return { id: nueva.id, filas: filas.length, previas: previas.size };
+    } catch (e) {
+      if (creada) { const { count } = await sb.from(tabla).select('id', { count: 'exact', head: true }).eq('carga_id', creada); if (!count) await sb.from('cargas_sat').delete().eq('id', creada); }
+      throw e;
+    }
+  }
+  window.CARGA_SAT = { leerArchivo, guardar, faltan: FALTAN };
+
   // La misma pantalla está en Compras · Procesos y en Facturación/Ventas · Procesos.
   window.PANTALLAS['carga-facturas-sat'] = function (cont, m) {
     const ctx = montar(cont, { titulo: 'Carga Facturas SAT', icono: 'ti-file-import', clase: 'bk-movimientos bm-solo vf-facturas sat-sat', grupo: m && m.id === 'facturacion' ? 'Ventas · Procesos' : 'Compras · Procesos' });
@@ -64,7 +162,7 @@
       if (!ctx.sel.loc) { pintar(); return; }
       const loc = ctx.sel.loc;
       const [c, k, cc] = await Promise.all([
-        sb.from('cargas_sat').select('*').eq('localidad_id', loc).order('numero', { ascending: false }).limit(200),
+        sb.from('cargas_sat').select('*').eq('localidad_id', loc).eq('tipo_carga', 'COMPRAS').order('numero', { ascending: false }).limit(200),
         sb.from('cajas_chicas').select('id, codigo, nombre, activa').eq('localidad_id', loc).order('codigo'),
         ctx.cuentasContables(loc)
       ]);
@@ -232,101 +330,24 @@
     }
 
     // ---------- Archivo ----------
-    function valorFecha(v, X) {
-      if (v == null || v === '') return null;
-      if (v instanceof Date) return v.toISOString();
-      if (typeof v === 'number') { const d = X.SSF.parse_date_code(v); return d ? new Date(Date.UTC(d.y, d.m - 1, d.d, d.H + 6, d.M, Math.floor(d.S))).toISOString() : null; }
-      const s = String(v).trim();
-      const m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-      if (m) return new Date(`${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}T${(m[4] || '0').padStart(2, '0')}:${m[5] || '00'}:${m[6] || '00'}-06:00`).toISOString();
-      const iso = /[zZ]|[+-]\d{2}:?\d{2}$/.test(s) ? s : `${s.length <= 10 ? `${s}T00:00:00` : s}-06:00`;
-      const d = new Date(iso); return isNaN(d) ? null : d.toISOString();
-    }
-    const numero = (v) => { if (v == null || v === '') return 0; if (typeof v === 'number') return v; const n = Number(String(v).replace(/[Q,\s]/g, '')); return isNaN(n) ? 0 : n; };
-    async function leerArchivo(file) {
-      const X = await libreria();
-      const libro = X.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-      const hoja = libro.Sheets[libro.SheetNames[0]];
-      const filas = X.utils.sheet_to_json(hoja, { header: 1, raw: true, defval: null, blankrows: false });
-      const fi = filas.findIndex((r) => r.some((c) => /autorizaci/i.test(normal(c))));
-      if (fi < 0) throw new Error('El archivo no tiene la columna «Número de autorización»: verifica que sea el archivo descargado de la SAT.');
-      const enc = filas[fi].map((c) => String(c ?? '').trim());
-      const mapa = enc.map((h) => { const n = normal(h); const m = COLUMNAS.find(([re]) => re.test(n)); return m ? m[1] : null; });
-      const usados = new Set();
-      mapa.forEach((k, i) => { if (k && usados.has(k)) mapa[i] = null; else if (k) usados.add(k); });
-      const out = [];
-      filas.slice(fi + 1).forEach((r) => {
-        const x = { extras: {} };
-        r.forEach((v, i) => {
-          const k = mapa[i];
-          if (!k) { if (enc[i] && v !== null && v !== '') x.extras[enc[i]] = v instanceof Date ? v.toISOString() : v; return; }
-          if (k === 'fecha_emision' || k === 'fecha_anulacion') x[k] = valorFecha(v, X);
-          else if (NUMEROS.includes(k)) x[k] = numero(v);
-          else if (k === 'anulada') x[k] = /^(s|si|true|1|anulad)/i.test(normal(v));
-          else x[k] = v == null ? null : String(v instanceof Date ? v.toISOString() : v).trim();
-        });
-        if (!x.numero_autorizacion) return;
-        if (!Object.keys(x.extras).length) x.extras = null;
-        out.push(x);
-      });
-      return { lineas: out, columnas: usados };
-    }
     async function subir(file) {
       const error = ctx.pDet.querySelector('.tk-error');
       error.textContent = '';
       let datos;
       try { datos = await leerArchivo(file); } catch (e) { error.textContent = e.message; return; }
       if (!datos.lineas.length) { error.textContent = 'El archivo no trae facturas debajo de los encabezados.'; return; }
-      const faltan = ['fecha_emision', 'numero', 'nit_emisor', 'gran_total'].filter((k) => !datos.columnas.has(k));
+      const faltan = FALTAN(datos);
       if (faltan.length) { error.textContent = `Al archivo le faltan columnas de la SAT: ${faltan.join(', ')}.`; return; }
       ocupado = true; pintar();
-      let creada = null;
       try {
-        // Facturas que ya estaban (misma autorización en la empresa): solo se actualizan, sin perder lo clasificado.
-        const auts = datos.lineas.map((x) => x.numero_autorizacion);
-        const previas = new Map();
-        for (let i = 0; i < auts.length; i += 300) {
-          const { data } = await sb.from('carga_sat_lineas').select('numero_autorizacion, clasificacion_id, cuenta_id, observaciones').eq('localidad_id', ctx.sel.loc).in('numero_autorizacion', auts.slice(i, i + 300));
-          (data || []).forEach((x) => previas.set(x.numero_autorizacion, x));
-        }
-        // Propuesta por NIT: la última clasificación y cuenta que se usaron con ese emisor.
-        const nits = [...new Set(datos.lineas.map((x) => String(x.nit_emisor || '').toUpperCase().replace(/-/g, '')).filter(Boolean))];
-        const hist = new Map();
-        for (let i = 0; i < nits.length; i += 200) {
-          const { data } = await sb.from('carga_sat_lineas').select('nit_emisor, clasificacion_id, cuenta_id').eq('localidad_id', ctx.sel.loc).in('nit_emisor', nits.slice(i, i + 200)).not('clasificacion_id', 'is', null).order('id', { ascending: false }).limit(2000);
-          (data || []).forEach((x) => { if (!hist.has(x.nit_emisor)) hist.set(x.nit_emisor, x); });
-        }
-        const { data: nueva, error: e1 } = await sb.from('cargas_sat').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, archivo: file.name, caja_periodo_id: carga && !lineas.length ? carga.caja_periodo_id : null }).select('*').single();
-        if (e1) throw e1;
-        creada = nueva.id;
-        const filas = datos.lineas.map((x, i) => {
-          const nit = String(x.nit_emisor || '').toUpperCase().replace(/-/g, '');
-          const pr = previas.get(x.numero_autorizacion), h = hist.get(nit);
-          const r = { ...x, carga_id: nueva.id, localidad_id: ctx.sel.loc, linea: i + 1 };
-          const conClas = datos.columnas.has('clasificacion') && x.clasificacion;
-          r.clasificacion = conClas ? x.clasificacion : null;
-          r.clasificacion_id = conClas ? null : pr?.clasificacion_id || h?.clasificacion_id || null;
-          const conCta = datos.columnas.has('cuenta_codigo') && x.cuenta_codigo;
-          r.cuenta_codigo = conCta ? x.cuenta_codigo : null;
-          r.cuenta_id = conCta ? null : pr?.cuenta_id || h?.cuenta_id || null;
-          r.observaciones = x.observaciones || pr?.observaciones || null;
-          return r;
-        });
-        const llaves = [...new Set(filas.flatMap((x) => Object.keys(x)))];
-        for (let i = 0; i < filas.length; i += 400) {
-          const parte = filas.slice(i, i + 400).map((x) => Object.fromEntries(llaves.map((k) => [k, x[k] ?? (NUMEROS.includes(k) ? 0 : k === 'anulada' ? false : null)])));
-          const r = await sb.from('carga_sat_lineas').upsert(parte, { onConflict: 'localidad_id,numero_autorizacion' });
-          if (r.error) throw r.error;
-        }
+        const r = await guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: file.name, datos, cajaPeriodo: carga && !lineas.length ? carga.caja_periodo_id : null });
         // Una carga vacía anterior (todas sus facturas pasaron a esta) se quita.
-        if (carga && carga.id !== nueva.id && !lineas.length) await sb.from('cargas_sat').delete().eq('id', carga.id);
+        if (carga && carga.id !== r.id && !lineas.length) await sb.from('cargas_sat').delete().eq('id', carga.id);
         ocupado = false;
         filtro = 'TODAS'; buscar = '';
-        window.FIN.aviso(`${filas.length} facturas cargadas${previas.size ? ` (${previas.size} ya estaban y se actualizaron)` : ''}`);
-        await cargarLocalidad(nueva.id);
+        window.FIN.aviso(`${r.filas} facturas cargadas${r.previas ? ` (${r.previas} ya estaban y se actualizaron)` : ''}`);
+        await cargarLocalidad(r.id);
       } catch (e) {
-        // Si la carga quedó sin facturas por el error, se quita.
-        if (creada) { const { count } = await sb.from('carga_sat_lineas').select('id', { count: 'exact', head: true }).eq('carga_id', creada); if (!count) await sb.from('cargas_sat').delete().eq('id', creada); }
         ocupado = false; pintar();
         ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(e);
       }

@@ -733,6 +733,10 @@ window.MODULOS = [
         ] }
       ],
       procesos: [
+        { subgrupo: 'Facturas SAT', icono: 'ti-cloud-download', pantallas: [
+          { id: 'obtener-facturas-sat', nombre: 'Obtener Facturas Compras', icono: 'ti-cloud-download', descripcion: 'Facturas recibidas de la SAT para el NIT de la empresa y un mes: descarga guiada desde la Agencia Virtual (o en línea con el certificador), validación del NIT y de las fechas, y estado de cada factura en compras. PDF y Excel.' },
+          { id: 'obtener-facturas-ventas-sat', nombre: 'Obtener Facturas Ventas', icono: 'ti-cloud-upload', descripcion: 'Facturas emitidas que registra la SAT para el NIT de la empresa y un mes: descarga guiada desde la Agencia Virtual (o en línea con el certificador), validación del NIT y de las fechas, y si cada una está en las ventas del sistema. PDF y Excel.' }
+        ] },
         { subgrupo: 'Impuestos', icono: 'ti-calculator', pantallas: [
           { id: 'conciliacion-fiscal', nombre: 'Conciliación fiscal', icono: 'ti-arrows-diff', descripcion: 'DTE de la SAT contra compras registradas, montos distintos y ventas sin certificar.' },
           { id: 'liquidacion-impuestos', nombre: 'Liquidación de impuestos', icono: 'ti-calculator', descripcion: 'IVA del mes (débito, crédito, retenciones, remanente), ISR e ISO; cierre del período fiscal.' },

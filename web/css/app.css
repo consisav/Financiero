@@ -7156,3 +7156,58 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 #vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) .bk-detalle .bm-pestanas { flex: none; min-height: 300px; }
 #vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) .bk-detalle .bm-panel:not([hidden]) { flex: 1 0 auto; min-height: 250px; display: flex; flex-direction: column; }
 #vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) .bk-detalle .bm-panel .pc-lineas { flex: 1 0 auto; min-height: 220px; max-height: 55vh; }
+
+/* Integraciones SAT · Obtener Facturas Compras / Ventas */
+#vista .sf-obtener.ta-espacio { height: auto; min-height: var(--tk-alto); grid-template-rows: auto auto; align-content: start; }
+#vista .sf-obtener > .ta-cuerpo { display: block; }
+#vista .sf-obtener .bk-maestro { display: none; }
+#vista .sf-obtener .bk-detalle { overflow: visible; height: auto; }
+#vista .sf-obtener .bk-detalle > .sf-form { flex: none; min-height: 0; overflow: visible; }
+.sf-obtener .sf-nit input { background: #f8f9fc; font-weight: 600; min-width: 130px; }
+.sf-form { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px; overflow: visible; }
+.sf-form > .tk-error:empty { display: none; }
+.sf-vias { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 14px; }
+.sf-via { border: 1px solid var(--borde, #e5e7eb); border-radius: 12px; padding: 14px 16px; background: #fff; }
+.sf-via h3 { margin: 0 0 2px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.sf-via h3 > .ti { color: #6d4bd8; }
+.sf-sub { margin: 0 0 12px; color: #6b7280; font-size: 12.5px; }
+.sf-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sf-paso { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.sf-paso > span { color: #6b7280; font-size: 12px; line-height: 1.45; flex: 1; }
+.sf-paso.hecho { border-color: #86efac; background: #f6fef8; }
+.sf-paso .boton { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.sf-n { flex: none; align-self: flex-start; width: 24px; height: 24px; border-radius: 50%; background: #6d4bd8; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.sf-paso.hecho .sf-n { background: #15803d; }
+.sf-drop { border: 2px dashed #c4b5fd; border-radius: 10px; background: #faf8ff; padding: 10px; text-align: center; color: #6d4bd8; font-weight: 600; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sf-drop .ti { font-size: 22px; }
+.sf-drop small { font-weight: 400; color: #6b7280; }
+.sf-drop.sobre { background: #ede8fb; border-color: #6d4bd8; }
+.sf-drop.ocupado { opacity: .7; pointer-events: none; }
+.sf-drop.ocupado .ti { animation: sf-gira 1s linear infinite; }
+@keyframes sf-gira { to { transform: rotate(360deg); } }
+.sf-val { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
+.sf-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.sf-chip.ok { background: #dcfce7; color: #15803d; } .sf-chip.am { background: #fef3c7; color: #b45309; } .sf-chip.ro { background: #fee2e2; color: #b91c1c; }
+.sf-chip.az { background: #dbeafe; color: #1d4ed8; } .sf-chip.gr { background: #f1f5f9; color: #475569; }
+.sf-caja { border: 1px dashed #e5e7eb; border-radius: 10px; padding: 12px; background: #fafafa; font-size: 12.5px; }
+.sf-caja ul { margin: 8px 0 12px; padding-left: 18px; color: #6b7280; line-height: 1.6; }
+.sf-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.sf-kpi { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; background: #fff; }
+.sf-kpi small { color: #6b7280; font-size: 11px; font-weight: 600; display: flex; gap: 5px; align-items: center; }
+.sf-kpi b { display: block; font-size: 19px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.sf-kpi em { font-style: normal; color: #6b7280; font-size: 11px; }
+.sf-kpi.ok b { color: #15803d; } .sf-kpi.az b { color: #1d4ed8; } .sf-kpi.ro b { color: #b91c1c; }
+.sf-lista { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; background: #fff; }
+.sf-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.sf-cab h3 { margin: 0; font-size: 14px; }
+.sf-tabs, .sf-exp, .sf-acc { display: flex; gap: 6px; flex-wrap: wrap; }
+.sf-tab { padding: 5px 10px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; font: inherit; font-size: 12px; font-weight: 600; color: #6b7280; cursor: pointer; }
+.sf-tab.on { background: #ede8fb; border-color: #c4b5fd; color: #6d4bd8; }
+.sf-tabla { max-height: 60vh; overflow: auto; }
+.sf-tabla td.n, .sf-tabla th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.sf-tabla tfoot td { font-weight: 700; border-top: 2px solid #e5e7eb; background: #f8f9fc; position: sticky; bottom: 0; }
+.sf-tabla tr.sf-anu td:not(:last-child) { color: #9ca3af; text-decoration: line-through; }
+.sf-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.sf-pie p { margin: 0; color: #6b7280; font-size: 12px; }
+.sf-acc .boton, .sf-exp .boton { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+@media (max-width: 1400px) { .sf-vias { grid-template-columns: 1fr; } .sf-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

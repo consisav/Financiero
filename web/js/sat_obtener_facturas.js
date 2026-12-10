@@ -1,0 +1,328 @@
+// Integraciones SAT · Procesos · Facturas SAT · Obtener Facturas Compras y Obtener Facturas Ventas.
+//   Trae de la SAT las facturas recibidas (compras) o emitidas (ventas) del NIT de la empresa (Datos del emisor) y un mes:
+//   1 Descarga guiada: abre la Agencia Virtual (el usuario entra con su usuario y clave de la SAT, que no se guardan aquí),
+//     indica qué consultar y con qué fechas, y recibe el archivo descargado (.xlsx, .xls o .csv). Antes de guardar valida
+//     que el NIT receptor sea el de la empresa, que las fechas sean del mes y cuáles ya estaban cargadas (no se duplican).
+//   2 Descarga en línea por el web service del certificador (COFIDI): pendiente del manual; el botón queda deshabilitado.
+//   Las facturas se guardan igual que en Compras › Carga Facturas SAT (cargas_sat y carga_sat_lineas; las de ventas en
+//   carga_sat_ventas_lineas con tipo_carga VENTAS, script 380/398) y cada una muestra su estado en el sistema: compra o venta
+//   registrada, ya cargada, nueva o anulada. PDF y Excel.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt, imprimir } = window.BANCOS;
+  window.PANTALLAS = window.PANTALLAS || {};
+
+  const PORTAL_SAT = 'https://portal.sat.gob.gt/portal/';
+  const MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  // propio: columna del archivo con el NIT de la empresa; otro / otroNombre: la contraparte (proveedor o cliente).
+  const TIPOS = {
+    COMPRAS: { id: 'obtener-facturas-sat', titulo: 'Obtener Facturas Compras', icono: 'ti-cloud-download', tabla: 'carga_sat_lineas', consulta: 'Recibidos',
+      propio: 'id_receptor', propioTxt: 'NIT receptor', otro: 'nit_emisor', otroNombre: 'nombre_emisor', otroTxt: 'Emisor', otroNitTxt: 'NIT emisor', contrapartes: 'proveedores',
+      enSistema: 'Ya en compras', nueva: 'Nueva · sin registrar', sinTxt: 'Sin registrar', ir: ['#/compras/carga-facturas-sat', 'Generar compras en Carga Facturas SAT'], cargas: '#/compras/carga-facturas-sat',
+      alimenta: 'DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras', archivo: 'facturas_compras_sat', rep: 'Facturas de compras obtenidas de la SAT' },
+    VENTAS: { id: 'obtener-facturas-ventas-sat', titulo: 'Obtener Facturas Ventas', icono: 'ti-cloud-upload', tabla: 'carga_sat_ventas_lineas', consulta: 'Emitidos',
+      propio: 'nit_emisor', propioTxt: 'NIT emisor', otro: 'id_receptor', otroNombre: 'nombre_receptor', otroTxt: 'Cliente', otroNitTxt: 'NIT cliente', contrapartes: 'clientes',
+      enSistema: 'Ya en ventas', nueva: 'Nueva · no está en ventas', sinTxt: 'No están en ventas', ir: ['#/facturacion/facturas-fel-anteriores', 'Ver Facturas FEL anteriores'], cargas: '#/facturacion/facturas-fel-anteriores',
+      alimenta: 'Facturas FEL anteriores y la comparación con las ventas del sistema', archivo: 'facturas_ventas_sat', rep: 'Facturas de ventas obtenidas de la SAT' }
+  };
+  const estados = (T) => ({
+    REGISTRADA: ['ok', 'ti-circle-check', T.enSistema],
+    NUEVA: ['az', 'ti-sparkles', T.nueva],
+    CARGADA: ['am', 'ti-refresh', 'Ya cargada · sin registrar'],
+    ANULADA: ['ro', 'ti-ban', 'Anulada']
+  });
+  const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const nitN = (s) => String(s || '').toUpperCase().replace(/[^0-9K]/g, '');
+  const dos = (n) => String(n).padStart(2, '0');
+  const ultimo = (a, m) => new Date(a, m, 0).getDate();
+  const diaLocal = (v) => (!v ? '' : /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : new Date(v).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }));
+  const ddmm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '');
+  const clave = (nit, serie, numero) => `${nitN(nit)}|${String(serie || '').toUpperCase().trim()}|${String(numero || '').trim().replace(/^0+/, '')}`;
+  const anulada = (l) => !!l.anulada || !!l.fecha_anulacion || /ANULAD/i.test(String(l.estado || ''));
+
+  async function leerTodo(hacer) {
+    const out = [];
+    for (let i = 0; ; i += 1000) {
+      const { data, error } = await hacer().range(i, i + 999);
+      if (error) throw error;
+      out.push(...(data || [])); if (!data || data.length < 1000) break;
+    }
+    return out;
+  }
+
+  function pantalla(cont, T) {
+    const ESTADOS = estados(T), ventas = T === TIPOS.VENTAS;
+    const ctx = montar(cont, { titulo: T.titulo, icono: T.icono, clase: 'bk-movimientos bm-solo sf-obtener', grupo: 'Integraciones SAT · Procesos' });
+    const { sb } = ctx;
+    const hoy = new Date();
+    const previo = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1); // por omisión, el mes anterior (el que se declara)
+    const f = { anio: previo.getFullYear(), mes: previo.getMonth() + 1, ver: 'TODAS' };
+    let nit = '', emisor = '', guardadas = [], archivo = null, filas = [], pasos = { abrir: false, fechas: false }, ocupado = false, cargado = '';
+    const desde = () => `${f.anio}-${dos(f.mes)}-01`;
+    const hasta = () => `${f.anio}-${dos(f.mes)}-${dos(ultimo(f.anio, f.mes))}`;
+    const periodo = () => `${MES[f.mes - 1]} ${f.anio}`;
+    const empresaTxt = () => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
+
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+
+    function pintarFiltros() {
+      ctx.filtros(`
+        <label class="campo sf-nit"><span>${T.propioTxt} (Datos del emisor)</span><input readonly value="${esc(nit || 'Sin registrar')}" title="Se toma de Integraciones SAT › Catálogos › Datos del emisor"></label>
+        <label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2019" max="${hoy.getFullYear()}"></label>
+        <label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`,
+        `<a class="boton secundario-sm" href="${T.cargas}"><i class="ti ti-history" aria-hidden="true"></i> Cargas anteriores</a>`);
+    }
+
+    async function cargar() {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', T.icono); return; }
+      const [em, lo] = await Promise.all([
+        sb.from('sat_emisores').select('nit, nombre_emisor').eq('localidad_id', ctx.sel.loc).maybeSingle(),
+        sb.from('localidades').select('nit, razon_social, nombre_comercial').eq('id', ctx.sel.loc).maybeSingle()
+      ]);
+      nit = em.data?.nit || lo.data?.nit || '';
+      emisor = em.data?.nombre_emisor || lo.data?.razon_social || lo.data?.nombre_comercial || '';
+      pintarFiltros();
+      await consultar();
+    }
+
+    // Facturas del mes ya guardadas y las compras que les corresponden (por autorización o por NIT, serie y número).
+    async function consultar() {
+      const llave = `${ctx.sel.loc}|${desde()}`;
+      if (llave === cargado && !archivo) return pintar();
+      ctx.pDet.innerHTML = '<p class="vacio">Leyendo las facturas del período…</p>';
+      try {
+        guardadas = await leerTodo(() => sb.from(T.tabla).select('id, carga_id, fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, caja_documento_id, generado')
+          .eq('localidad_id', ctx.sel.loc).gte('fecha_emision', `${desde()}T00:00:00-06:00`).lte('fecha_emision', `${hasta()}T23:59:59-06:00`).order('fecha_emision').order('id'));
+        cargado = llave;
+      } catch (e) {
+        ctx.pDet.innerHTML = `<p class="vacio">${/carga_sat|permission/.test(e.message || '') ? (ventas ? 'Falta ejecutar en Supabase el script 398 (permisos de las facturas de ventas de la SAT).' : 'Falta instalar la carga de facturas SAT en Supabase.') : esc(window.UI.traducirError(e))}</p>`;
+        return;
+      }
+      if (!archivo) filas = await clasificar(guardadas, new Map(guardadas.map((x) => [x.numero_autorizacion, x])));
+      pintar();
+    }
+
+    // Estado de cada factura en el sistema.
+    async function clasificar(ls, previas) {
+      return ventas ? clasificarVentas(ls, previas) : clasificarCompras(ls, previas);
+    }
+    // Ventas: la factura o la nota de venta del sistema con la misma autorización (o la misma serie y número de DTE).
+    async function clasificarVentas(ls, previas) {
+      const auts = [...new Set(ls.map((x) => String(x.numero_autorizacion || '').toUpperCase()).filter(Boolean))];
+      const porAut = new Map(), porNum = new Map();
+      for (const [tabla, nombre] of [['facturas_venta', 'Factura'], ['notas_venta', 'Nota']]) {
+        for (let i = 0; i < auts.length; i += 150) {
+          const parte = auts.slice(i, i + 150);
+          const { data } = await sb.from(tabla).select('id, numero, serie, numero_dte, autorizacion').eq('localidad_id', ctx.sel.loc).in('autorizacion', [...parte, ...parte.map((a) => a.toLowerCase())]);
+          (data || []).forEach((v) => { const x = { ...v, nombre }; porAut.set(String(v.autorizacion || '').toUpperCase(), x); porNum.set(`${String(v.serie || '').toUpperCase()}|${String(v.numero_dte || '').replace(/^0+/, '')}`, x); });
+        }
+      }
+      return ls.map((l) => {
+        const pr = previas.get(l.numero_autorizacion);
+        const v = porAut.get(String(l.numero_autorizacion || '').toUpperCase()) || porNum.get(`${String(l.serie || '').toUpperCase()}|${String(l.numero || '').replace(/^0+/, '')}`);
+        const est = anulada(l) ? 'ANULADA' : v ? 'REGISTRADA' : pr ? 'CARGADA' : 'NUEVA';
+        return { ...l, est, ref: v ? `${v.nombre} ${v.numero}` : '', fecha: diaLocal(l.fecha_emision) };
+      });
+    }
+    async function clasificarCompras(ls, previas) {
+      const nits = [...new Set(ls.map((x) => nitN(x.nit_emisor)).filter(Boolean))];
+      const compras = new Map();
+      for (let i = 0; i < nits.length; i += 150) {
+        const { data } = await sb.from('compras_saldo').select('id, numero, serie, documento, nit').eq('localidad_id', ctx.sel.loc).in('nit', nits.slice(i, i + 150).flatMap((n) => [n, n.length > 1 ? `${n.slice(0, -1)}-${n.slice(-1)}` : n]));
+        (data || []).forEach((c) => compras.set(clave(c.nit, c.serie, c.documento), c));
+      }
+      const idsCompra = new Map([...compras.values()].map((c) => [c.id, c]));
+      return ls.map((l) => {
+        const pr = previas.get(l.numero_autorizacion);
+        const compra = idsCompra.get(pr?.compra_id || l.compra_id) || compras.get(clave(l.nit_emisor, l.serie, l.numero));
+        const registrada = compra || pr?.compra_id || pr?.caja_documento_id || pr?.generado || l.compra_id || l.caja_documento_id || l.generado;
+        const est = anulada(l) ? 'ANULADA' : registrada ? 'REGISTRADA' : pr ? 'CARGADA' : 'NUEVA';
+        const ref = compra ? `Compra ${compra.numero}` : (pr?.caja_documento_id || l.caja_documento_id) ? 'Caja chica' : registrada ? 'Registrada' : '';
+        return { ...l, est, ref, fecha: diaLocal(l.fecha_emision) };
+      });
+    }
+
+    async function recibir(file) {
+      const err = ctx.pDet.querySelector('.tk-error'); if (err) err.textContent = '';
+      if (!window.CARGA_SAT) return window.FIN.aviso('No se pudo cargar el lector de archivos de la SAT');
+      ocupado = true; pintar();
+      try {
+        const datos = await window.CARGA_SAT.leerArchivo(file);
+        if (!datos.lineas.length) throw new Error('El archivo no trae facturas debajo de los encabezados.');
+        const faltan = window.CARGA_SAT.faltan(datos);
+        if (faltan.length) throw new Error(`Al archivo le faltan columnas de la SAT: ${faltan.join(', ')}.`);
+        // Las que ya estaban guardadas (de este u otro mes) se buscan por autorización.
+        const auts = datos.lineas.map((x) => x.numero_autorizacion);
+        const previas = new Map();
+        for (let i = 0; i < auts.length; i += 300) {
+          const { data } = await sb.from(T.tabla).select('numero_autorizacion, compra_id, caja_documento_id, generado').eq('localidad_id', ctx.sel.loc).in('numero_autorizacion', auts.slice(i, i + 300));
+          (data || []).forEach((x) => previas.set(x.numero_autorizacion, x));
+        }
+        const ls = await clasificar(datos.lineas, previas);
+        const receptores = [...new Set(datos.lineas.map((x) => nitN(x[T.propio])).filter(Boolean))];
+        const fuera = ls.filter((x) => x.fecha && (x.fecha < desde() || x.fecha > hasta())).length;
+        archivo = { nombre: file.name, datos, previas: previas.size, receptores, fuera, conReceptor: datos.columnas.has(T.propio) };
+        filas = ls; f.ver = 'TODAS';
+      } catch (e) {
+        archivo = null;
+        ocupado = false; pintar();
+        ctx.pDet.querySelector('.tk-error').textContent = e.message || window.UI.traducirError(e);
+        return;
+      }
+      ocupado = false; pintar();
+    }
+
+    // Validaciones del archivo: el NIT receptor distinto bloquea el guardado; fechas fuera del mes solo advierten.
+    function validacion() {
+      if (!archivo) return null;
+      const propio = nitN(nit);
+      const otros = archivo.receptores.filter((r) => r !== propio);
+      const v = [['ok', 'ti-file-check', `${archivo.nombre} · ${archivo.datos.lineas.length} filas`]];
+      if (!propio) v.push(['ro', 'ti-id-off', 'La empresa no tiene NIT en Datos del emisor']);
+      else if (!archivo.conReceptor) v.push(['am', 'ti-id', 'El archivo no trae el NIT del receptor: verifica que sea de esta empresa']);
+      else if (otros.length) v.push(['ro', 'ti-id-off', `El archivo es de otro ${ventas ? 'emisor' : 'receptor'} (${otros.slice(0, 2).join(', ')}): no corresponde al NIT ${nit}`]);
+      else v.push(['ok', 'ti-id', `${T.propioTxt} coincide (${nit})`]);
+      v.push(archivo.fuera ? ['am', 'ti-calendar-exclamation', `${archivo.fuera} facturas fuera de ${periodo()}: se guardan en su propio mes`] : ['ok', 'ti-calendar-check', `Fechas dentro de ${periodo()}`]);
+      if (archivo.previas) v.push(['am', 'ti-copy', `${archivo.previas} ya estaban cargadas: se actualizan, no se duplican`]);
+      const bloquea = !propio || (archivo.conReceptor && otros.length > 0);
+      return { v, bloquea };
+    }
+
+    function resumen(ls) {
+      const vig = ls.filter((x) => x.est !== 'ANULADA');
+      const c = (e) => ls.filter((x) => x.est === e);
+      const sin = ls.filter((x) => x.est === 'NUEVA' || x.est === 'CARGADA');
+      return { total: ls.length, prov: new Set(ls.map((x) => nitN(x[T.otro]))).size, nuevas: c('NUEVA').length, reg: c('REGISTRADA').length, sin: sin.length, sinQ: sin.reduce((t, x) => t + Number(x.gran_total || 0), 0), anu: c('ANULADA').length,
+        totalQ: vig.reduce((t, x) => t + Number(x.gran_total || 0), 0), iva: vig.reduce((t, x) => t + Number(x.iva || 0), 0) };
+    }
+    const visibles = () => filas.filter((x) => f.ver === 'TODAS' || (f.ver === 'SIN' ? ['NUEVA', 'CARGADA'].includes(x.est) : x.est === f.ver));
+    const chip = (cls, ic, t) => `<span class="sf-chip ${cls}"><i class="ti ${ic}" aria-hidden="true"></i> ${esc(t)}</span>`;
+    const kpi = (cls, ic, t, v, s) => `<div class="sf-kpi ${cls}"><small><i class="ti ${ic}" aria-hidden="true"></i> ${esc(t)}</small><b>${esc(v)}</b><em>${esc(s)}</em></div>`;
+    const pctTxt = (a, b) => (b ? `${Math.round((a / b) * 100)} %` : '0 %');
+
+    function pintar() {
+      const val = validacion();
+      const R = resumen(filas);
+      const ls = visibles();
+      const fechasTxt = `${ddmm(desde())} al ${ddmm(hasta())}`;
+      const paso = (n, hecho, titulo, cuerpo) => `<div class="sf-paso ${hecho ? 'hecho' : ''}"><span class="sf-n">${hecho ? '<i class="ti ti-check" aria-hidden="true"></i>' : n}</span><b>${titulo}</b>${cuerpo}</div>`;
+      const tab = (k, t, n) => `<button type="button" class="sf-tab ${f.ver === k ? 'on' : ''}" data-ver="${k}">${t} <b>${n}</b></button>`;
+      ctx.pDet.innerHTML = `<div class="bm-form sf-form">
+        <p class="tk-error"></p>
+        ${!nit ? `<p class="pr-guia"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Registra el NIT de la empresa en Integraciones SAT › Catálogos › <a href="#/sat/sat-emisor">Datos del emisor</a>: con él se valida que el archivo sea de esta empresa.</p>` : ''}
+        <div class="sf-vias">
+          <section class="sf-via">
+            <h3><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada desde la Agencia Virtual</h3>
+            <p class="sf-sub">La aplicación ya sabe el NIT${emisor ? ` (${esc(emisor)})` : ''} y el período; tú entras con tu usuario de la SAT.</p>
+            <div class="sf-pasos">
+              ${paso(1, pasos.abrir || !!archivo, 'Abrir la consulta de la SAT', `<span>Se abre el portal de la SAT en otra pestaña: entra a la Agencia Virtual con tu usuario y clave (no se guardan aquí).</span><a class="boton secundario-sm" href="${PORTAL_SAT}" target="_blank" rel="noopener" data-accion="abrir"><i class="ti ti-external-link" aria-hidden="true"></i> Abrir Agencia Virtual</a>`)}
+              ${paso(2, pasos.fechas || !!archivo, `Descargar DTE ${T.consulta.toLowerCase()}`, `<span>Consulta de DTE › <b>${T.consulta}</b>, del <b>${fechasTxt}</b>, y descarga el resultado en Excel o CSV.</span><button type="button" class="boton secundario-sm" data-accion="fechas"><i class="ti ti-copy" aria-hidden="true"></i> Copiar fechas</button>`)}
+              ${paso(3, !!archivo, 'Subir el archivo', `<label class="sf-drop ${ocupado ? 'ocupado' : ''}"><input type="file" accept=".xlsx,.xls,.csv" hidden data-archivo><i class="ti ${ocupado ? 'ti-loader-2' : 'ti-file-upload'}" aria-hidden="true"></i>${ocupado ? 'Leyendo el archivo…' : archivo ? 'Cambiar el archivo' : 'Arrastra aquí el archivo o haz clic'}<small>.xlsx · .xls · .csv</small></label>`)}
+            </div>
+            ${val ? `<div class="sf-val">${val.v.map(([c, i, t]) => chip(c, i, t)).join('')}</div>` : ''}
+          </section>
+          <section class="sf-via sf-linea">
+            <h3><i class="ti ti-plug-connected" aria-hidden="true"></i> Descarga en línea ${chip('gr', 'ti-clock', 'Próximamente')}</h3>
+            <p class="sf-sub">Directo de la SAT por medio del certificador, sin pasos manuales.</p>
+            <div class="sf-caja"><b>Certificador: COFIDI</b><ul><li>Usa el NIT y el período elegidos arriba.</li><li>Las credenciales quedan como secretos del servidor, nunca en pantalla.</li><li>Se activa al recibir el manual del web service.</li></ul>
+              <button type="button" class="boton primario-sm" disabled title="Pendiente del manual del web service de COFIDI"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar de la SAT</button></div>
+          </section>
+        </div>
+        <div class="sf-kpis">
+          ${kpi('', 'ti-files', archivo ? 'Facturas en el archivo' : 'Facturas del período', R.total, `de ${R.prov} ${T.contrapartes}`)}
+          ${kpi('az', 'ti-sparkles', 'Nuevas', R.nuevas, archivo ? 'se agregan' : 'sin guardar')}
+          ${kpi('ok', 'ti-circle-check', T.enSistema, R.reg, `${pctTxt(R.reg, R.total - R.anu)} registradas`)}
+          ${kpi('', 'ti-clock', T.sinTxt, R.sin, `Q ${fmt.monto(R.sinQ)}`)}
+          ${kpi('ro', 'ti-ban', 'Anuladas', R.anu, 'no generan crédito')}
+          ${kpi('', 'ti-receipt-tax', 'Total · IVA', `Q ${fmt.monto(R.totalQ)}`, `IVA Q ${fmt.monto(R.iva)}`)}
+        </div>
+        <section class="sf-lista">
+          <div class="sf-cab"><h3>${archivo ? 'Facturas obtenidas' : 'Facturas guardadas'} · ${esc(periodo())}</h3>
+            <div class="sf-tabs">${tab('TODAS', 'Todas', R.total)}${tab('SIN', T.sinTxt, R.sin)}${tab('REGISTRADA', T.enSistema, R.reg)}${tab('ANULADA', 'Anuladas', R.anu)}</div>
+            <div class="sf-exp"><button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button></div></div>
+          <div class="pc-lineas sf-tabla">${filas.length ? `<table class="tk-tabla"><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie · Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n">Gran total</th><th class="n">IVA</th><th>Estado en el sistema</th></tr></thead>
+            <tbody>${ls.map((x) => { const [c, i, t] = ESTADOS[x.est]; return `<tr class="${x.est === 'ANULADA' ? 'sf-anu' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td>${esc([x.serie, x.numero].filter(Boolean).join(' · '))}</td><td title="${esc(x.numero_autorizacion)}">${esc(String(x.numero_autorizacion || '').slice(0, 13))}…</td><td>${esc(x[T.otro] || '')}</td><td>${esc(x[T.otroNombre] || '')}</td><td class="n">${fmt.monto(x.gran_total)}</td><td class="n">${fmt.monto(x.iva)}</td><td>${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : x.est === 'ANULADA' && x.fecha_anulacion ? `Anulada ${ddmm(diaLocal(x.fecha_anulacion))}` : t)}</td></tr>`; }).join('') || '<tr><td colspan="9" class="vacio">Ninguna factura con ese filtro.</td></tr>'}</tbody>
+            <tfoot><tr><td colspan="6">${R.total} facturas${R.anu ? ` · ${R.anu} anuladas excluidas del total` : ''}</td><td class="n">${fmt.monto(R.totalQ)}</td><td class="n">${fmt.monto(R.iva)}</td><td></td></tr></tfoot></table>`
+            : `<div class="tk-vacio"><i class="ti ti-cloud-download" aria-hidden="true"></i>No hay facturas de ${esc(periodo())}. Sigue los tres pasos para obtenerlas de la SAT.</div>`}</div>
+          <div class="sf-pie"><p><i class="ti ti-info-circle" aria-hidden="true"></i> ${archivo ? 'Se guardan con todas las columnas del archivo de la SAT (receptor, certificador, moneda e impuestos especiales).' : `Las facturas guardadas alimentan ${T.alimenta}.`}</p>
+            <div class="sf-acc">${archivo ? `<button type="button" class="boton secundario-sm" data-accion="descartar"><i class="ti ti-x" aria-hidden="true"></i> Descartar</button>
+              <button type="button" class="boton primario-sm" data-accion="guardar" ${val?.bloquea || ocupado ? 'disabled' : ''}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar ${filas.length} facturas</button>` : ''}
+              <a class="boton primario-sm sf-ir" href="${T.ir[0]}"><i class="ti ti-arrow-right" aria-hidden="true"></i> ${T.ir[1]}</a></div></div>
+        </section>
+      </div>`;
+    }
+
+    async function guardar() {
+      const val = validacion();
+      if (!archivo || val?.bloquea || ocupado) return;
+      ocupado = true; pintar();
+      try {
+        const r = await window.CARGA_SAT.guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: archivo.nombre, datos: archivo.datos, tipo: ventas ? 'VENTAS' : 'COMPRAS' });
+        window.FIN.aviso(`${r.filas} facturas guardadas${r.previas ? ` (${r.previas} ya estaban y se actualizaron)` : ''}`);
+        archivo = null; cargado = ''; ocupado = false;
+        await consultar();
+      } catch (e) {
+        ocupado = false; pintar();
+        ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(e);
+      }
+    }
+
+    const titulo = () => `${T.rep} · ${periodo()}`;
+    const parametros = () => [`Empresa: ${empresaTxt()}`, `${T.propioTxt}: ${nit || '—'}`, `Período: ${periodo()}`, archivo ? `Archivo: ${archivo.nombre} (sin guardar)` : 'Facturas guardadas'];
+    const estadoTxt = (x) => (x.est === 'REGISTRADA' && x.ref ? x.ref : ESTADOS[x.est][2]);
+    function pdf() {
+      const ls = visibles(); if (!ls.length) return window.FIN.aviso('No hay facturas que imprimir');
+      const R = resumen(ls);
+      imprimir(titulo(), `<style>.kp{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 8px;font-size:11px}.kp b{display:block;font-size:13px}tr.t td{border-top:1px solid #333;font-weight:bold}tr.a td{color:#888;text-decoration:line-through}</style>
+        <h1>${esc(titulo())}</h1><h2>${esc(parametros().join(' · '))}</h2>
+        <div class="kp">${[['Facturas', R.total], [T.enSistema, R.reg], [T.sinTxt, `${R.sin} · Q ${fmt.monto(R.sinQ)}`], ['Anuladas', R.anu], ['Total', `Q ${fmt.monto(R.totalQ)}`], ['IVA', `Q ${fmt.monto(R.iva)}`]].map(([t, v]) => `<div>${esc(t)}<b>${esc(String(v))}</b></div>`).join('')}</div>
+        <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie</th><th>Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n">Gran total</th><th class="n">IVA</th><th>Estado</th></tr></thead><tbody>
+        ${ls.map((x) => `<tr class="${x.est === 'ANULADA' ? 'a' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td>${esc(x.serie || '')}</td><td>${esc(x.numero || '')}</td><td>${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td>${esc(x[T.otroNombre] || '')}</td><td class="n">${fmt.monto(x.gran_total)}</td><td class="n">${fmt.monto(x.iva)}</td><td>${esc(estadoTxt(x))}</td></tr>`).join('')}
+        <tr class="t"><td colspan="7">Total (${R.total} facturas${R.anu ? `, sin ${R.anu} anuladas` : ''})</td><td class="n">${fmt.monto(R.totalQ)}</td><td class="n">${fmt.monto(R.iva)}</td><td></td></tr></tbody></table>`, { locId: ctx.sel.loc, horizontal: true });
+    }
+    function excel() {
+      const ls = visibles(); if (!ls.length) return window.FIN.aviso('No hay facturas que exportar');
+      if (!window.REPORTE_XLSX) return window.FIN.aviso('No se pudo generar el Excel');
+      const R = resumen(ls);
+      const columnas = [{ titulo: 'Fecha', ancho: 11, tipo: 'texto' }, { titulo: 'Tipo', ancho: 7, tipo: 'texto' }, { titulo: 'Serie', ancho: 12, tipo: 'texto' }, { titulo: 'Número', ancho: 13, tipo: 'texto' }, { titulo: 'Autorización', ancho: 38, tipo: 'texto' },
+        { titulo: T.otroNitTxt, ancho: 13, tipo: 'texto' }, { titulo: T.otroTxt, ancho: 38, tipo: 'texto' }, { titulo: 'Gran total', ancho: 14, tipo: 'monto' }, { titulo: 'IVA', ancho: 13, tipo: 'monto' }, { titulo: 'Estado', ancho: 24, tipo: 'texto' }];
+      const filasX = ls.map((x) => ({ valores: [ddmm(x.fecha), x.tipo_dte || '', x.serie || '', x.numero || '', x.numero_autorizacion || '', x[T.otro] || '', x[T.otroNombre] || '', r2(x.gran_total), r2(x.iva), estadoTxt(x)], resaltar: x.est === 'NUEVA' || x.est === 'CARGADA' ? 1 : 0 }));
+      filasX.push({ tipo: 'total', valores: [`Total (${R.total} facturas${R.anu ? `, sin ${R.anu} anuladas` : ''})`, '', '', '', '', '', '', r2(R.totalQ), r2(R.iva), ''] });
+      return Promise.resolve(window.REPORTE_XLSX.generar({ titulo: titulo(), parametros: parametros(), orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Facturas SAT', archivo: `${T.archivo}_${nitN(nit) || 'empresa'}_${f.anio}${dos(f.mes)}`, columnas, filas: filasX, autofiltro: true }))
+        .catch((er) => window.FIN.aviso(er.message || 'No se pudo generar el Excel'));
+    }
+
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') { archivo = null; cargado = ''; pasos = { abrir: false, fechas: false }; return cargar(); }
+      if (e.target.matches('[data-archivo]')) { const file = e.target.files[0]; if (file) recibir(file); return; }
+      const n = e.target.name;
+      if (n === 'anio' || n === 'mes') {
+        const v = Number(e.target.value);
+        if (!v || (n === 'anio' && (v < 2019 || v > hoy.getFullYear()))) return pintarFiltros();
+        f[n] = v; pasos.fechas = false;
+        if (archivo) { archivo.fuera = filas.filter((x) => x.fecha && (x.fecha < desde() || x.fecha > hasta())).length; return pintar(); }
+        return consultar();
+      }
+    });
+    cont.addEventListener('click', async (e) => {
+      const v = e.target.closest('[data-ver]'); if (v) { f.ver = v.dataset.ver; return pintar(); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion;
+      if (a === 'abrir') { pasos.abrir = true; setTimeout(pintar, 0); return; }
+      if (a === 'fechas') {
+        const t = `${ddmm(desde())} - ${ddmm(hasta())}`;
+        try { await navigator.clipboard.writeText(t); window.FIN.aviso(`Fechas copiadas: ${t}`); } catch { window.FIN.aviso(`Fechas: ${t}`); }
+        pasos.fechas = true; return pintar();
+      }
+      if (a === 'descartar') { archivo = null; f.ver = 'TODAS'; cargado = ''; return consultar(); }
+      if (a === 'guardar') return guardar();
+      if (a === 'pdf') return pdf();
+      if (a === 'excel') return excel();
+    });
+    cont.addEventListener('dragover', (e) => { const d = e.target.closest('.sf-drop'); if (!d) return; e.preventDefault(); d.classList.add('sobre'); });
+    cont.addEventListener('dragleave', (e) => { const d = e.target.closest('.sf-drop'); if (d) d.classList.remove('sobre'); });
+    cont.addEventListener('drop', (e) => { const d = e.target.closest('.sf-drop'); if (!d) return; e.preventDefault(); const file = e.dataTransfer.files[0]; if (file && !ocupado) recibir(file); });
+    iniciar();
+  }
+  Object.values(TIPOS).forEach((T) => { window.PANTALLAS[T.id] = (cont) => pantalla(cont, T); });
+})();
