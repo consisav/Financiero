@@ -932,6 +932,7 @@
    "Abre Procesos › Carga Facturas SAT.",
    "Paso 1 Cargar: elige el archivo descargado del portal de la SAT (.xls, .xlsx o .csv) con las columnas «Clasificación» y «Cuenta» al final.",
    "Paso 2 Revisar: filtra y elige en cada fila la clasificación, la cuenta y las observaciones (se proponen para el mismo NIT).",
+   "Para varias facturas a la vez: marca sus casillas (o todas las visibles con la casilla del encabezado, por ejemplo con el filtro «Sin clasificar»), elige la clasificación y la cuenta en la barra y presiona «Aplicar a seleccionadas».",
    "Paso 3 Aplicar: registra las facturas; una factura ya cargada (misma autorización) solo se actualiza."
   ]
  },

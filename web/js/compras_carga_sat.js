@@ -141,10 +141,15 @@
     const ctx = montar(cont, { titulo: 'Carga Facturas SAT', icono: 'ti-file-import', clase: 'bk-movimientos bm-solo vf-facturas sat-sat', grupo: m && m.id === 'facturacion' ? 'Ventas · Procesos' : 'Compras · Procesos' });
     const { sb } = ctx;
     let cargas = [], carga = null, lineas = [], clasif = [], contables = [], cajas = [], periodos = [], abiertas = new Set(), filtro = 'TODAS', buscar = '', ocupado = false;
+    // Clasificación masiva: facturas marcadas y los valores elegidos en la barra.
+    let marcadas = new Set(), masClas = '', masCta = '';
     const contable = (id) => contables.find((x) => x.id === id);
     const clasificacion = (id) => clasif.find((x) => x.id === id);
     const vigente = (l) => !l.anulada && (l.estado || 'VIGENTE').toUpperCase() === 'VIGENTE';
     const sigla = (k) => k ? (k.siglas || String(k.codigo)) : '';
+    const editable = (l) => ctx.admin && !l.generado && vigente(l);
+    // Cuenta escrita o elegida de la lista («Nombre — código»): la cuenta de movimiento del catálogo, o null.
+    const cuentaDe = (txt) => { const v = txt.includes(' — ') ? txt.slice(txt.lastIndexOf(' — ') + 3).trim() : txt.trim(); return { v, c: v ? contables.find((x) => x.codigo === v) || contables.find((x) => x.codigo.replace(/\./g, '') === v.replace(/\./g, '')) : null }; };
 
     async function iniciar() {
       if (!(await ctx.cargarBase())) return;
@@ -184,7 +189,7 @@
         }
       }
       if (t !== turno) return;
-      carga = c; lineas = todas; periodos = pers; abiertas = new Set();
+      carga = c; lineas = todas; periodos = pers; abiertas = new Set(); marcadas = new Set();
       pintar();
     }
     async function leerPeriodos(cajaId) {
@@ -221,6 +226,9 @@
       const destinoCaja = !!(carga && (carga.caja_periodo_id || carga._destino === 'CAJA'));
       const fijo = !ed || !carga || gen > 0;
       const vis = visibles();
+      const visEd = vis.filter(editable);
+      marcadas = new Set([...marcadas].filter((id) => lineas.some((l) => l.id === id && editable(l))));
+      const todasMarcadas = visEd.length > 0 && visEd.every((l) => marcadas.has(l.id));
       ctx.pDet.innerHTML = `
         <div class="tk-form ta-form bm-form vf-form sat-form">
           <header class="tk-titulo bm-titulo">
@@ -281,10 +289,17 @@
               <div class="rp-pestanas sat-filtros" role="tablist">${[['TODAS', 'Todas', lineas.length], ['PENDIENTES', 'Pendientes', pend], ['SIN', 'Sin clasificar', sin], ['GENERADAS', 'Generadas', gen], ['ANULADAS', 'Anuladas', lineas.length - vig.length], ['AVISOS', 'Con aviso', lineas.filter((l) => l.resultado && !l.generado && vigente(l)).length]].filter(([k, , n]) => n || k === 'TODAS' || k === filtro).map(([k, t, n]) => `<button type="button" role="tab" data-filtro="${k}" class="${filtro === k ? 'activa' : ''}">${t} <b>${n}</b></button>`).join('')}</div>
               <label class="campo sat-buscar"><span class="sr-only">Buscar</span><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-accion="buscar" value="${esc(buscar)}" placeholder="Proveedor, NIT, serie o número"></label>
             </div>
+            ${ed && lineas.some(editable) ? `<div class="sat-masiva ${marcadas.size ? 'activa' : ''}">
+              <span class="sat-masiva-n"><i class="ti ti-checkbox" aria-hidden="true"></i> ${marcadas.size ? `<b>${marcadas.size}</b> seleccionada${marcadas.size === 1 ? '' : 's'}` : 'Marca las facturas (o todas con la casilla del encabezado) para darles la misma clasificación y cuenta'}</span>
+              <select data-masiva="clas" aria-label="Clasificación para las seleccionadas"><option value="">Clasificación…</option>${clasif.map((x) => `<option value="${x.id}" ${String(masClas) === String(x.id) ? 'selected' : ''}>${esc(sigla(x))} · ${esc(x.nombre)}</option>`).join('')}</select>
+              <input list="sat-cuentas" data-masiva="cta" value="${esc(masCta)}" placeholder="Cuenta contable…" aria-label="Cuenta contable para las seleccionadas">
+              <button type="button" class="boton primario-sm" data-accion="aplicar-masiva" ${marcadas.size && (masClas || masCta) ? '' : 'disabled'}><i class="ti ti-checks" aria-hidden="true"></i> Aplicar a seleccionadas</button>
+              ${marcadas.size ? '<button type="button" class="boton secundario-sm" data-accion="limpiar-marcas"><i class="ti ti-x" aria-hidden="true"></i> Quitar selección</button>' : ''}
+            </div>` : ''}
             <div class="pc-lineas sat-tabla"><table>
-              <thead><tr><th class="sat-c-x"></th><th>Documento</th><th>Emisor</th><th class="num">Total</th><th class="num">IVA</th><th class="sat-c-clas">Clasificación</th><th class="sat-c-cta">Cuenta contable</th><th class="sat-c-est">Estado</th></tr></thead>
-              <tbody>${vis.map(fila).join('') || '<tr><td colspan="8" class="tk-vacio">No hay facturas con ese filtro.</td></tr>'}</tbody>
-              ${vis.length ? `<tfoot><tr><td></td><td colspan="2">${vis.length} facturas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.gran_total || 0), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.iva || 0), 0))}</td><td colspan="3"></td></tr></tfoot>` : ''}
+              <thead><tr><th class="sat-c-sel">${ed && visEd.length ? `<input type="checkbox" data-marcar="todas" ${todasMarcadas ? 'checked' : ''} title="Marcar todas las facturas visibles por clasificar" aria-label="Marcar todas">` : ''}</th><th class="sat-c-x"></th><th>Documento</th><th>Emisor</th><th class="num">Total</th><th class="num">IVA</th><th class="sat-c-clas">Clasificación</th><th class="sat-c-cta">Cuenta contable</th><th class="sat-c-est">Estado</th></tr></thead>
+              <tbody>${vis.map(fila).join('') || '<tr><td colspan="9" class="tk-vacio">No hay facturas con ese filtro.</td></tr>'}</tbody>
+              ${vis.length ? `<tfoot><tr><td colspan="2"></td><td colspan="2">${vis.length} facturas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.gran_total || 0), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.iva || 0), 0))}</td><td colspan="3"></td></tr></tfoot>` : ''}
             </table></div>
             <datalist id="sat-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
           </section>
@@ -302,7 +317,8 @@
       const ab = abiertas.has(l.id);
       const est = !vigente(l) ? ['anulada', 'Anulada'] : l.generado ? ['definitiva', l.compra_id ? 'Compra' : 'Caja'] : l.resultado && !/^Reversada/.test(l.resultado) ? ['pendiente', 'Aviso'] : l.clasificacion_id && l.cuenta_id ? ['aprobada', 'Lista'] : ['pendiente', 'Pendiente'];
       const dia = l.fecha_emision ? new Date(l.fecha_emision).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-      return `<tr data-l="${l.id}" class="${ab ? 'abierta' : ''} ${vigente(l) ? '' : 'sat-anulada'}">
+      return `<tr data-l="${l.id}" class="${ab ? 'abierta' : ''} ${vigente(l) ? '' : 'sat-anulada'} ${marcadas.has(l.id) ? 'sat-marcada' : ''}">
+        <td class="sat-c-sel">${ed ? `<input type="checkbox" data-marcar="${l.id}" ${marcadas.has(l.id) ? 'checked' : ''} aria-label="Marcar factura">` : ''}</td>
         <td class="sat-c-x"><button type="button" class="icono-boton" data-abrir="${l.id}" aria-expanded="${ab}" aria-label="Ver detalle"><i class="ti ti-chevron-${ab ? 'down' : 'right'}" aria-hidden="true"></i></button></td>
         <td><b>${esc(l.tipo_dte || '')} ${esc(l.serie || '')}</b><small>${esc(l.numero || '')} · ${dia}</small></td>
         <td><b title="${esc(l.nombre_emisor || '')}">${esc(l.nombre_emisor || '')}</b><small>NIT ${esc(l.nit_emisor || '')}${l.nombre_establecimiento ? ` · ${esc(l.codigo_establecimiento || '')} ${esc(l.nombre_establecimiento)}` : ''}</small></td>
@@ -311,7 +327,7 @@
         <td class="sat-c-clas">${ed ? `<select data-c="clasificacion_id"><option value="">—</option>${clasif.map((x) => `<option value="${x.id}" ${l.clasificacion_id === x.id ? 'selected' : ''} title="${esc(x.nombre)}">${esc(sigla(x))} · ${esc(x.nombre)}</option>`).join('')}</select>` : `<span title="${esc(k?.nombre || '')}">${esc(k ? `${sigla(k)} · ${k.nombre}` : l.clasificacion || '')}</span>`}</td>
         <td class="sat-c-cta">${ed ? `<input list="sat-cuentas" data-c="cuenta" value="${esc(cc ? cc.codigo : l.cuenta_codigo || '')}" placeholder="Cuenta del proveedor" title="${esc(cc?.nombre || '')}">` : `<span title="${esc(cc?.nombre || '')}">${esc(cc ? cc.codigo : l.cuenta_codigo || '')}</span>`}${cc ? `<small>${esc(cc.nombre)}</small>` : ''}</td>
         <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span>${l.compra_id ? `<a href="#/compras/facturas-compra/${l.compra_id}" class="sat-enlace">Ver</a>` : ''}</td>
-      </tr>${ab ? `<tr class="sat-detalle"><td></td><td colspan="7">${detalle(l, ed)}</td></tr>` : ''}`;
+      </tr>${ab ? `<tr class="sat-detalle"><td colspan="2"></td><td colspan="7">${detalle(l, ed)}</td></tr>` : ''}`;
     }
     function detalle(l, ed) {
       const dato = (t, v) => `<div><span>${t}</span><b>${esc(v == null || v === '' ? '—' : String(v))}</b></div>`;
@@ -369,6 +385,30 @@
       pintar();
     }
 
+    // Asigna la clasificación y/o la cuenta elegidas en la barra a todas las facturas marcadas.
+    async function aplicarMasiva() {
+      const error = ctx.pDet.querySelector('.tk-error');
+      const cambios = {};
+      if (masClas) cambios.clasificacion_id = Number(masClas);
+      if (masCta.trim()) {
+        const { v, c } = cuentaDe(masCta);
+        if (!c) { error.textContent = `La cuenta ${v} no es una cuenta de movimiento del catálogo de la empresa.`; return; }
+        cambios.cuenta_id = c.id; cambios.cuenta_codigo = c.codigo;
+      }
+      const ls = lineas.filter((l) => marcadas.has(l.id) && editable(l));
+      if (!ls.length || !Object.keys(cambios).length) return;
+      ocupado = true; pintar();
+      for (let i = 0; i < ls.length; i += 200) {
+        const parte = ls.slice(i, i + 200);
+        const r = await sb.from('carga_sat_lineas').update(cambios).in('id', parte.map((x) => x.id));
+        if (r.error) { ocupado = false; pintar(); ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(r.error); return; }
+        parte.forEach((x) => Object.assign(x, cambios));
+      }
+      ocupado = false; marcadas = new Set(); masClas = ''; masCta = '';
+      window.FIN.aviso(`Se aplicó a ${ls.length} factura${ls.length === 1 ? '' : 's'}`);
+      pintar();
+    }
+
     cont.addEventListener('change', async (e) => {
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') { filtro = 'TODAS'; buscar = ''; return cargarLocalidad(); }
@@ -390,6 +430,13 @@
         if (r.error) { ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(r.error); return; }
         carga.caja_periodo_id = id; return pintar();
       }
+      if (t.matches('[data-marcar]')) {
+        if (t.dataset.marcar === 'todas') { const ids = visibles().filter(editable).map((x) => x.id); if (t.checked) ids.forEach((id) => marcadas.add(id)); else ids.forEach((id) => marcadas.delete(id)); }
+        else if (t.checked) marcadas.add(Number(t.dataset.marcar)); else marcadas.delete(Number(t.dataset.marcar));
+        return pintar();
+      }
+      if (t.dataset.masiva === 'clas') { masClas = t.value; return pintar(); }
+      if (t.dataset.masiva === 'cta') { masCta = t.value; return pintar(); }
       const tr = t.closest('tr[data-l]') || t.closest('tr.sat-detalle')?.previousElementSibling;
       const l = tr && lineas.find((x) => x.id === Number(tr.dataset.l));
       if (!l || !t.dataset.c) return;
@@ -419,6 +466,8 @@
       const b = e.target.closest('[data-accion]');
       if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
       const error = ctx.pDet.querySelector('.tk-error');
+      if (b.dataset.accion === 'limpiar-marcas') { marcadas = new Set(); return pintar(); }
+      if (b.dataset.accion === 'aplicar-masiva') return aplicarMasiva();
       if (b.dataset.accion === 'nueva') { carga = null; lineas = []; periodos = []; return pintar(); }
       if (b.dataset.accion === 'reversar-carga') {
         if (!confirm(`¿Quitar la carga ${carga.numero} con sus ${lineas.length} facturas? Las compras no se tocan.`)) return;

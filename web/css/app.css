@@ -7369,3 +7369,13 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .vf-facturas .bm-form.sat-form { overflow-y: auto !important; }
 .xf-productos th { position: static !important; background: transparent !important; }
 .sf-cui { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; } .sf-cui .modal-error:empty { display: none; }
+/* Carga Facturas SAT · clasificación masiva */
+.sat-tabla .sat-c-sel { width: 28px; padding: 0 2px 0 8px; text-align: center; }
+.sat-tabla .sat-c-sel input { width: 15px; height: 15px; cursor: pointer; accent-color: var(--acento); }
+.sat-tabla tr.sat-marcada td { background: var(--acento-fondo); }
+.sat-masiva { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--borde); border-radius: var(--radio); background: var(--fondo); }
+.sat-masiva.activa { border-style: solid; border-color: var(--acento); background: var(--acento-fondo); }
+.sat-masiva-n { flex: 1 1 260px; font-size: 12.5px; color: var(--suave); display: flex; align-items: center; gap: 6px; }
+.sat-masiva-n b { color: var(--texto); }
+.sat-masiva select, .sat-masiva input { height: 30px; font-size: 12.5px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); color: var(--texto); padding: 3px 7px; }
+.sat-masiva select { width: 230px; } .sat-masiva input { width: 230px; }
