@@ -641,13 +641,45 @@ window.MODULOS = [
     color: 'oliva',
     nombre: 'Activos fijos',
     icono: 'ti-building-warehouse',
-    descripcion: 'Registro de activos, depreciación, traslados y bajas.',
+    descripcion: 'Registro de activos, depreciación contable y fiscal (Ley del ISR), traslados, revaluaciones y bajas.',
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Catálogos de activos', icono: 'ti-list', pantallas: [
+          { id: 'af-tipos', nombre: 'Tipos de activo', icono: 'ti-category', descripcion: 'Tipos con el % máximo del art. 28 de la Ley del ISR, % contable, vida útil, valor residual, método y las cuentas contables.' },
+          { id: 'af-ubicaciones', nombre: 'Ubicaciones', icono: 'ti-map-pin', descripcion: 'Sede, edificio y área donde están los activos, con su encargado.' },
+          { id: 'af-responsables', nombre: 'Responsables', icono: 'ti-user-check', descripcion: 'Personas que custodian los activos (DPI, puesto, centro de costo) para la tarjeta de responsabilidad.' },
+          { id: 'af-metodos', nombre: 'Métodos de depreciación', icono: 'ti-math-function', descripcion: 'Línea recta (la aceptada por la SAT), saldos decrecientes y suma de dígitos (solo contables), con un ejemplo de cada uno.' }
+        ] }
+      ],
+      registros: [
+        { subgrupo: 'Movimientos de activos', icono: 'ti-edit', pantallas: [
+          { id: 'af-altas', nombre: 'Altas de activos', icono: 'ti-circle-plus', descripcion: 'Ficha del activo: identificación, factura FEL, costo sin IVA, depreciación contable y fiscal, saldo inicial y etiqueta con código de barras; puede tomarse de una compra.' },
+          { id: 'af-bajas', nombre: 'Bajas', icono: 'ti-circle-minus', descripcion: 'Venta, donación, robo, destrucción u obsolescencia con el acta, el valor en libros, la ganancia o pérdida y la partida.' },
+          { id: 'af-traslados', nombre: 'Traslados', icono: 'ti-arrows-exchange', descripcion: 'Cambio de ubicación, responsable o centro de costo con constancia firmada.' },
+          { id: 'af-revaluaciones', nombre: 'Revaluaciones', icono: 'ti-trending-up', descripcion: 'Avalúos (NIC 16): superávit por revaluación o disminución, vida restante y partida; no cambian la base fiscal.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Parámetros de depreciación', icono: 'ti-tool', pantallas: [
+          { id: 'af-vidas-utiles', nombre: 'Vidas útiles', icono: 'ti-hourglass', descripcion: 'Vida útil, valor residual y porcentajes fiscal y contable de cada tipo de activo.' },
+          { id: 'af-porcentajes', nombre: 'Porcentajes de depreciación', icono: 'ti-percentage', descripcion: 'Porcentajes máximos de depreciación deducible de la Ley del ISR (Decreto 10-2012, art. 28).' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Procesos de activos', icono: 'ti-settings-automation', pantallas: [
+          { id: 'af-depreciacion', nombre: 'Depreciación mensual', icono: 'ti-calendar-dollar', descripcion: 'Calcula la depreciación contable y fiscal del mes, muestra la partida por tipo y la aplica en Contabilidad; el último mes se puede reversar.' },
+          { id: 'af-cierre', nombre: 'Cierre de activos', icono: 'ti-lock', descripcion: 'Cierre mensual con la fotografía de saldos; un mes cerrado ya no acepta movimientos; reapertura con motivo.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Reportes y gráficas', icono: 'ti-report-analytics', pantallas: [
+          { id: 'af-inventario', nombre: 'Inventario de activos', icono: 'ti-clipboard-list', descripcion: 'Costo, depreciación acumulada y valor en libros a una fecha por tipo, con gráficas. PDF y Excel.' },
+          { id: 'af-dep-acumulada', nombre: 'Depreciación acumulada', icono: 'ti-report-money', descripcion: 'Cuadro mensual del año por activo y comparación contable contra fiscal (gasto no deducible). PDF y Excel.' },
+          { id: 'af-por-ubicacion', nombre: 'Activos por ubicación', icono: 'ti-building', descripcion: 'Activos por ubicación y responsable para la toma física, con tarjetas de responsabilidad. PDF y Excel.' }
+        ] }
+      ]
+    },
     opciones: {
-      catalogos: ['Tipos de activo', 'Ubicaciones', 'Responsables', 'Métodos de depreciación'],
-      registros: ['Altas de activos', 'Bajas', 'Traslados', 'Revaluaciones'],
-      mantenimientos: ['Vidas útiles', 'Porcentajes de depreciación'],
-      procesos: ['Depreciación mensual', 'Cierre de activos'],
-      reportes: ['Inventario de activos', 'Depreciación acumulada', 'Activos por ubicación'],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
     }
   },

@@ -149,7 +149,11 @@
     ['CLI_INGRESO_PROCEDIMIENTOS', 'Clínica: ingresos por procedimientos', 'Procedimientos', /PROCEDIMIENTO/],
     ['CLI_INGRESO_LAB_IMAGEN', 'Clínica: ingresos de laboratorio e imagen', 'Laboratorio e imagen', /LABORATORIO|IM[AÁ]GENES/],
     ['CLI_INGRESO_OTROS', 'Clínica: otros ingresos', 'Certificados, insumos y otros', /OTROS INGRESOS/],
-    ['CLI_INGRESO_DIFERIDO', 'Clínica: ingreso diferido de paquetes', 'Paquetes vendidos por usar', /DIFERIDO|ANTICIPOS DE CLIENTES/]
+    ['CLI_INGRESO_DIFERIDO', 'Clínica: ingreso diferido de paquetes', 'Paquetes vendidos por usar', /DIFERIDO|ANTICIPOS DE CLIENTES/],
+    ['AF_GASTO_DEPRECIACION', 'Activos fijos: gasto por depreciación', 'Depreciación mensual (si el tipo no tiene su cuenta)', /GASTOS? (POR|DE) DEPRECIACI[OÓ]N|DEPRECIACIONES$/],
+    ['AF_SUPERAVIT', 'Activos fijos: superávit por revaluación', 'Revaluaciones (NIC 16)', /SUPER[AÁ]VIT POR REVALUACI[OÓ]N|REVALUACI[OÓ]N DE ACTIVOS/],
+    ['AF_GANANCIA_BAJA', 'Activos fijos: ganancia en venta de activos', 'Bajas con valor de venta mayor al valor en libros', /GANANCIA.*(VENTA|BAJA).*ACTIVOS?|OTROS INGRESOS/],
+    ['AF_PERDIDA_BAJA', 'Activos fijos: pérdida en baja de activos', 'Bajas y disminuciones por revaluación', /P[EÉ]RDIDA.*(VENTA|BAJA).*ACTIVOS?|OTROS GASTOS/]
   ];
   const CLAVES_CIERRE = [
     ['RESULTADO_EJERCICIO', 'Resultado del ejercicio', 'Recibe el cierre de ingresos, costos y gastos (PCR)', /RESULTADO DEL (EJERCICIO|PERIODO)/],

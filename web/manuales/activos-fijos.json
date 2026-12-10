@@ -1,0 +1,152 @@
+{
+ "version": "2026.12a",
+ "titulo": "Manual del módulo Activos fijos",
+ "resumen": "Tipos de activo con los porcentajes de la Ley del ISR, altas, bajas, traslados y revaluaciones, depreciación mensual contable y fiscal con su partida, cierre mensual y reportes con PDF, Excel y gráficas.",
+ "nombresTablas": {
+  "af_tipos": "Tipos de activo",
+  "af_activos": "Activos",
+  "af_ubicaciones": "Ubicaciones",
+  "af_responsables": "Responsables",
+  "af_depreciaciones": "Depreciaciones aplicadas"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Activos fijos",
+   "subtitulo": "Del alta del activo a su baja, con la depreciación contable y la fiscal",
+   "nota": "CONSISAV Financiero · manual de operación paso a paso"
+  },
+  {
+   "tipo": "indice",
+   "titulo": "Contenido",
+   "puntos": [
+    "Conceptos: costo sin IVA, depreciación contable (NIC 16) y fiscal (Ley del ISR, art. 28), valor en libros",
+    "Catálogos › Tipos de activo, Ubicaciones, Responsables y Métodos de depreciación",
+    "Registros › Altas de activos, Bajas, Traslados y Revaluaciones",
+    "Mantenimientos › Vidas útiles y Porcentajes de depreciación",
+    "Procesos › Depreciación mensual y Cierre de activos",
+    "Reportes › Inventario de activos, Depreciación acumulada y Activos por ubicación"
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Cómo funciona el módulo",
+   "subtitulo": "Una ficha por activo; la depreciación sale sola cada mes",
+   "pasos": [
+    "Cada activo tiene su ficha: tipo, ubicación, responsable, factura, costo sin IVA (el IVA es crédito fiscal) y los datos de depreciación.",
+    "El sistema lleva dos depreciaciones: la contable (NIC 16, con el método y la vida útil que elijas) y la fiscal, siempre en línea recta con el % del art. 28 de la Ley del ISR.",
+    "Porcentajes máximos del art. 28: edificios 5 %, árboles y plantaciones 15 %, maquinaria, vehículos y mobiliario 20 %, herramientas 25 %, equipo de cómputo 33.33 % y otros bienes 10 %. Los terrenos no se deprecian.",
+    "Cada mes se aplica la depreciación (Procesos › Depreciación mensual): genera la partida en Contabilidad por tipo de activo.",
+    "Los meses se cierran en orden (Procesos › Cierre de activos): un mes cerrado ya no acepta movimientos."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Preparar los catálogos",
+   "subtitulo": "Activos fijos › Catálogos",
+   "pasos": [
+    "Abre «Tipos de activo»: la primera vez se crean los tipos sugeridos con los % del art. 28.",
+    "En cada tipo revisa el % fiscal, el % contable, la vida útil, el valor residual y el inicio de la depreciación (mes siguiente o mismo mes).",
+    "Escribe las 4 cuentas contables del tipo: costo, depreciación acumulada, gasto y superávit por revaluación. Si las dejas vacías se usan las de Contabilidad › Cuentas de integración.",
+    "Registra las «Ubicaciones» (sede, edificio, área) y los «Responsables» (nombre, DPI, puesto).",
+    "En «Métodos de depreciación» decide qué métodos contables están disponibles; la línea recta es la única aceptada por la SAT."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Dar de alta un activo",
+   "subtitulo": "Activos fijos › Registros › Altas de activos",
+   "pasos": [
+    "Presiona «Nuevo activo» y elige el tipo: se proponen el método, los porcentajes y la vida útil.",
+    "Escribe la descripción, marca, modelo, serie o placa, la ubicación, el responsable y el centro de costo.",
+    "En Adquisición elige una compra ya registrada (llena proveedor, factura, costo e IVA) o escríbelos.",
+    "Si el activo viene de otro sistema, abre «Saldo inicial» y escribe la fecha, la depreciación acumulada contable y fiscal y los meses ya depreciados.",
+    "Marca «Generar la partida del alta» solo si la compra no se contabilizó en Compras.",
+    "Presiona «Dar de alta»: el código se asigna con el prefijo del tipo. Imprime la «Etiqueta» con código de barras y pégala en el activo."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Aplicar la depreciación del mes",
+   "subtitulo": "Activos fijos › Procesos › Depreciación mensual",
+   "pasos": [
+    "Elige el año y el mes: se propone el mes siguiente al último aplicado.",
+    "Revisa los indicadores: activos que deprecian, depreciación contable, fiscal y la parte no deducible.",
+    "Cambia la vista a «Detalle por activo» para ver la cuota, la acumulada y el valor en libros de cada uno.",
+    "Revisa la partida de la derecha: debe por gasto de cada tipo y haber por la depreciación acumulada.",
+    "Presiona «Aplicar y generar partida». Si te equivocaste, «Reversar» anula la partida del último mes aplicado."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Dar de baja un activo",
+   "subtitulo": "Activos fijos › Registros › Bajas",
+   "pasos": [
+    "Aplica antes la depreciación hasta el mes anterior a la baja.",
+    "Presiona «Nueva baja», elige el activo, la fecha y el motivo: venta, donación, robo o pérdida, destrucción u obsolescencia.",
+    "Escribe el acta o documento (acta notarial, denuncia o factura de venta) y, si es venta, el comprador y el valor sin IVA.",
+    "El sistema muestra el valor en libros y la ganancia o pérdida contable y fiscal.",
+    "Presiona «Dar de baja»: la partida cancela el costo y la depreciación acumulada y registra el resultado. Imprime la «Constancia» para firmas."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Trasladar y revaluar",
+   "subtitulo": "Activos fijos › Registros › Traslados y Revaluaciones",
+   "pasos": [
+    "Traslados: elige el activo y la nueva ubicación, responsable o centro de costo; imprime la constancia con la firma de quien entrega y quien recibe.",
+    "Revaluaciones: escribe el valor del avalúo, el perito y la vida útil restante.",
+    "El aumento va al superávit por revaluación y la disminución a resultados (NIC 16).",
+    "Desde el mes siguiente la depreciación contable se calcula sobre el valor revaluado; la fiscal no cambia, porque la revaluación no es deducible."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cerrar el mes y consultar los reportes",
+   "subtitulo": "Activos fijos › Procesos y Reportes",
+   "pasos": [
+    "En «Cierre de activos» cierra el mes cuando su depreciación esté aplicada; se guarda la fotografía de costo, depreciación y valor en libros.",
+    "«Inventario de activos» muestra a una fecha el costo, la depreciación acumulada y el valor en libros por tipo, con gráficas.",
+    "«Depreciación acumulada» tiene el cuadro mensual del año y la comparación contable contra fiscal (gasto no deducible e impuesto diferido).",
+    "«Activos por ubicación» sirve para la toma física e imprime las tarjetas de responsabilidad para firma.",
+    "Todos los reportes salen en PDF y Excel."
+   ]
+  },
+  {
+   "tipo": "consejos",
+   "titulo": "Consejos",
+   "puntos": [
+    "Registra el costo sin IVA: el IVA de la factura es crédito fiscal y no forma parte del costo.",
+    "Usa un % contable igual al fiscal si no necesitas dos depreciaciones distintas: así no hay gasto no deducible.",
+    "Aplica la depreciación y cierra cada mes antes de la declaración del ISR trimestral.",
+    "Cuadra el valor en libros del inventario de activos con el saldo de las cuentas contables al cierre de cada mes.",
+    "Haz una toma física al menos una vez al año con el reporte «Activos por ubicación» y actualiza las tarjetas de responsabilidad."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Listo",
+   "subtitulo": "Si tienes dudas, abre Ayuda › Preguntas frecuentes"
+  }
+ ],
+ "preguntas": [
+  { "tema": "Conceptos", "p": "¿El IVA forma parte del costo del activo?", "r": "No. El IVA de la factura es crédito fiscal y se recupera en la declaración de IVA; el costo del activo es el valor sin IVA más los gastos necesarios para ponerlo en uso (flete, instalación, importación)." },
+  { "tema": "Conceptos", "p": "¿Cuál es la diferencia entre la depreciación contable y la fiscal?", "r": "La contable (NIC 16) refleja el desgaste real con el método y la vida útil que la empresa decide. La fiscal es la deducible para el ISR: línea recta con un porcentaje que no puede pasar del art. 28 de la Ley del ISR. El sistema calcula las dos; solo la contable va a la partida." },
+  { "tema": "Conceptos", "p": "¿Cuáles son los porcentajes máximos de depreciación en Guatemala?", "r": "Según el art. 28 del Decreto 10-2012: edificios y construcciones 5 %; árboles y plantaciones 15 %; instalaciones no adheridas, mobiliario, maquinaria, vehículos y equipo 20 %; herramientas, porcelana, cristalería y reproductores de raza 25 %; equipo de computación 33.33 %; otros bienes 10 %. Los terrenos no se deprecian." },
+  { "tema": "Conceptos", "p": "¿Puedo usar un método distinto a la línea recta?", "r": "Para la contabilidad sí (saldos decrecientes o suma de dígitos). Para el ISR, otro método requiere autorización de la SAT; por eso la depreciación fiscal del sistema siempre es en línea recta." },
+  { "tema": "Depreciación", "p": "¿Desde qué mes se empieza a depreciar?", "r": "Desde que el activo se empieza a usar. En cada tipo eliges si la depreciación empieza el mismo mes del inicio de uso o el mes siguiente (lo más común). El activo guarda su propia regla." },
+  { "tema": "Depreciación", "p": "¿Qué pasa cuando un activo queda totalmente depreciado?", "r": "Deja de depreciarse y sigue en el inventario con su valor residual (o en cero) hasta que se le da de baja. En los reportes aparece con el estado «DEPRECIADO»." },
+  { "tema": "Depreciación", "p": "¿Puedo saltarme un mes o aplicar dos veces el mismo mes?", "r": "No. Los meses se aplican en orden y una sola vez. Si te equivocaste, reversa el último mes aplicado (anula su partida), corrige y vuelve a aplicarlo." },
+  { "tema": "Depreciación", "p": "¿Por qué hay depreciación «no deducible»?", "r": "Porque el % contable del activo es mayor que el fiscal, o porque el activo fue revaluado. Esa diferencia es gasto no deducible para el ISR del año; el reporte «Depreciación acumulada» en la vista contable contra fiscal la muestra por activo." },
+  { "tema": "Depreciación", "p": "¿Cómo registro un activo que ya venía depreciándose en otro sistema?", "r": "En la ficha del alta abre «Saldo inicial» y escribe la fecha del saldo, la depreciación acumulada contable y fiscal y los meses ya depreciados. El sistema sigue desde el mes siguiente sobre lo que falta por depreciar." },
+  { "tema": "Bajas", "p": "¿Qué necesito para dar de baja un activo ante la SAT?", "r": "Un documento que respalde la baja: en destrucción u obsolescencia, acta notarial; en robo o pérdida, la denuncia; en venta, la factura emitida; en donación, el documento de la donación. Escríbelo en «Acta o documento»." },
+  { "tema": "Bajas", "p": "¿Cómo se calcula la ganancia o pérdida en la venta?", "r": "Valor de venta sin IVA menos el valor en libros (costo menos depreciación acumulada hasta el mes anterior). El sistema muestra el resultado contable y el fiscal y genera la partida con la ganancia o la pérdida." },
+  { "tema": "Bajas", "p": "¿Dónde emito la factura de la venta del activo?", "r": "En Facturación. La venta de un activo fijo está afecta al IVA; en la baja solo se registra el valor sin IVA y la cuenta que recibe la venta (caja, bancos o cuentas por cobrar)." },
+  { "tema": "Revaluaciones", "p": "¿La revaluación cambia la depreciación fiscal?", "r": "No. La revaluación aumenta el valor contable y su depreciación, pero no es deducible para el ISR: la base fiscal sigue siendo el costo de adquisición." },
+  { "tema": "Revaluaciones", "p": "¿Qué pasa con el superávit por revaluación cuando vendo el activo?", "r": "Al dar de baja el activo, el superávit por revaluación pendiente se traslada a utilidades acumuladas en la misma partida de la baja." },
+  { "tema": "Cierre", "p": "¿Qué impide el cierre de un mes?", "r": "Un mes cerrado ya no acepta altas, bajas, traslados, revaluaciones ni depreciación con fecha de ese mes. Para corregir, reabre el último mes cerrado escribiendo el motivo." },
+  { "tema": "Cierre", "p": "¿Cómo cuadro los activos con la contabilidad?", "r": "El valor en libros total del «Inventario de activos» a fin de mes debe ser igual al saldo de las cuentas de activo menos las de depreciación acumulada. Si no cuadra, revisa altas sin partida (compras que no se contabilizaron como activo) o partidas manuales en esas cuentas." },
+  { "tema": "Control", "p": "¿Para qué sirve la tarjeta de responsabilidad?", "r": "Es el documento que firma cada persona con los activos que tiene bajo su custodia. Se imprime en Reportes › Activos por ubicación › «Tarjetas de responsabilidad» y se actualiza con cada traslado." },
+  { "tema": "Control", "p": "¿Cómo hago la toma física de activos?", "r": "Imprime «Activos por ubicación», recorre cada lugar y marca los activos encontrados con su etiqueta de código de barras. Los faltantes se investigan y, si no aparecen, se dan de baja por robo o pérdida con su documento." }
+ ]
+}

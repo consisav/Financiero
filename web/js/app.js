@@ -673,6 +673,13 @@
       if (m) window.MANUAL.abrir(m, estructuraModulo(m));
       return;
     }
+    if (b && b.dataset.opcion === 'Preguntas frecuentes' && window.PREGUNTAS) {
+      // Preguntas frecuentes: las del manual escrito del módulo (web/manuales/<módulo>.json, «preguntas»).
+      cerrarMenus();
+      const m = MODULOS.find((x) => x.id === b.closest('.menu-modulo')?.dataset.modulo);
+      if (m) window.PREGUNTAS.abrir(m).then((ok) => { if (!ok) aviso(`${b.dataset.grupo} › ${b.dataset.opcion}: en construcción.`); });
+      return;
+    }
     if (b) { cerrarMenus(); aviso(`${b.dataset.grupo} › ${b.dataset.opcion}: en construcción.`); }
   });
   // Se cierran al tocar fuera del menú o con Escape.
