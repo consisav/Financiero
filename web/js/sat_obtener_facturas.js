@@ -174,6 +174,20 @@
     }
 
     // Validaciones del archivo: el NIT receptor distinto bloquea el guardado; fechas fuera del mes solo advierten.
+    // Guarda el CUI (DPI) del propietario en Datos del emisor y vuelve a validar el archivo.
+    async function registrarCui(dpi, caja) {
+      const err = caja?.querySelector('.modal-error');
+      const { data: ya, error: e1 } = await sb.from('sat_emisores').select('id').eq('localidad_id', ctx.sel.loc).maybeSingle();
+      const r = e1 ? { error: e1 } : ya
+        ? await sb.from('sat_emisores').update({ cui: dpi }).eq('id', ya.id)
+        : await sb.from('sat_emisores').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, nit: nitN(nit), nombre_emisor: String(emisor || '').toUpperCase(), cui: dpi });
+      if (r.error) {
+        if (err) err.textContent = /cui/i.test(r.error.message) ? 'Falta ejecutar en Supabase el script 401_sat_emisores_cui.sql; después vuelve a intentarlo.' : window.UI.traducirError(r.error);
+        return;
+      }
+      cui = dpi; window.FIN.aviso(`CUI ${dpi} registrado en Datos del emisor`); pintar();
+    }
+
     function validacion() {
       if (!archivo) return null;
       const propio = nitN(nit);
@@ -192,7 +206,9 @@
       v.push(archivo.fuera ? ['am', 'ti-calendar-exclamation', `${archivo.fuera} facturas fuera de ${periodo()}: se guardan en su propio mes`] : ['ok', 'ti-calendar-check', `Fechas dentro de ${periodo()}`]);
       if (archivo.previas) v.push(['am', 'ti-copy', `${archivo.previas} ya estaban cargadas: se actualizan, no se duplican`]);
       const bloquea = !propio || (archivo.conReceptor && otros.length > 0);
-      return { v, bloquea };
+      // Un solo receptor con CUI (DPI) sin registrar: se ofrece registrarlo como el del propietario.
+      const soloDpi = !ventas && !cui && otros.length === 1 && /^\d{13}$/.test(otros[0]) ? otros[0] : '';
+      return { v, bloquea, soloDpi };
     }
 
     function resumen(ls) {
@@ -227,6 +243,7 @@
               ${paso(3, !!archivo, 'Subir el archivo', `<label class="sf-drop ${ocupado ? 'ocupado' : ''}"><input type="file" accept=".xlsx,.xls,.csv" hidden data-archivo><i class="ti ${ocupado ? 'ti-loader-2' : 'ti-file-upload'}" aria-hidden="true"></i>${ocupado ? 'Leyendo el archivo…' : archivo ? 'Cambiar el archivo' : 'Arrastra aquí el archivo o haz clic'}<small>.xlsx · .xls · .csv</small></label>`)}
             </div>
             ${val ? `<div class="sf-val">${val.v.map(([c, i, t]) => chip(c, i, t)).join('')}</div>` : ''}
+            ${val?.soloDpi ? `<div class="sf-cui">${ctx.admin ? `<button type="button" class="boton primario-sm" data-accion="registrar-cui" data-cui="${val.soloDpi}"><i class="ti ti-id-badge-2" aria-hidden="true"></i> Es el DPI del propietario: registrar CUI ${val.soloDpi}</button>` : `<span>Pide a un administrador registrar el CUI ${val.soloDpi} en Datos del emisor.</span>`}<p class="modal-error" role="alert"></p></div>` : ''}
           </section>
           <section class="sf-via sf-linea">
             <h3><i class="ti ti-plug-connected" aria-hidden="true"></i> Descarga en línea ${chip('gr', 'ti-clock', 'Próximamente')}</h3>
@@ -322,6 +339,7 @@
         pasos.fechas = true; return pintar();
       }
       if (a === 'descartar') { archivo = null; f.ver = 'TODAS'; cargado = ''; return consultar(); }
+      if (a === 'registrar-cui') return registrarCui(e.target.closest('[data-cui]').dataset.cui, e.target.closest('.sf-cui'));
       if (a === 'guardar') return guardar();
       if (a === 'pdf') return pdf();
       if (a === 'excel') return excel();

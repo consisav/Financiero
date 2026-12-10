@@ -7367,3 +7367,4 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .xf-zona.compacta > i { font-size: 26px; }
 .xf .bm-form.sat-form { overflow-y: auto !important; }
 .xf-productos th { position: static !important; background: transparent !important; }
+.sf-cui { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; } .sf-cui .modal-error:empty { display: none; }
