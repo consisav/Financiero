@@ -119,6 +119,7 @@
         <div class="cl-banda">Emisor ante la SAT · ${esc(empresaDe(ctx))}${em ? '' : ' · <b>sin registrar</b> (se propone con los datos de la empresa)'}</div>
         <div class="sat-g">
           <label class="campo"><span>NIT *</span><input name="nit" value="${esc(v.nit || '')}" maxlength="20" ${dis}></label>
+          <label class="campo"><span>CUI (DPI) · persona individual</span><input name="cui" value="${esc(v.cui || '')}" maxlength="15" inputmode="numeric" title="Si las facturas llegan a nombre del DPI del propietario, con él también se reconocen como de esta empresa" ${dis}></label>
           <label class="campo sat-ancho"><span>Nombre del emisor (como en el RTU) *</span><input name="nombre_emisor" value="${esc(v.nombre_emisor || '')}" ${dis}></label>
           <label class="campo sat-ancho"><span>Nombre comercial</span><input name="nombre_comercial" value="${esc(v.nombre_comercial || '')}" ${dis}></label>
           <label class="campo"><span>Régimen de IVA</span>${sel('regimen_iva', ['GENERAL', 'PEQUEÑO CONTRIBUYENTE', 'EXENTO'])}</label>
@@ -141,6 +142,9 @@
       const el = e.target.elements;
       const v = { organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, nit: nitN(el.nit.value), nombre_emisor: el.nombre_emisor.value.trim().toUpperCase(), nombre_comercial: el.nombre_comercial.value.trim().toUpperCase() || null, regimen_iva: el.regimen_iva.value, regimen_isr: el.regimen_isr.value, porcentaje_iva: num(el.porcentaje_iva.value) || 12,
         agente_retencion_iva: el.agente_retencion_iva.checked, agente_retencion_isr: el.agente_retencion_isr.checked, contribuyente_especial: el.contribuyente_especial.checked, certificador: el.certificador.value.trim().toUpperCase() || 'COFIDI', nit_certificador: el.nit_certificador.value.trim() || null, usuario_certificador: el.usuario_certificador.value.trim() || null, correo_notificaciones: el.correo_notificaciones.value.trim() || null };
+      const cui = (el.cui?.value || '').replace(/\D/g, '');
+      if (cui && cui.length !== 13) { e.target.querySelector('.modal-error').textContent = 'El CUI (DPI) lleva 13 dígitos.'; return; }
+      if (cui || (em && 'cui' in em)) v.cui = cui || null;
       if (!v.nit || !v.nombre_emisor) { e.target.querySelector('.modal-error').textContent = 'El NIT y el nombre del emisor son obligatorios.'; return; }
       const { error } = await sb.from('sat_emisores').upsert(v, { onConflict: 'localidad_id' });
       if (error) { e.target.querySelector('.modal-error').textContent = window.UI.traducirError(error); return; }

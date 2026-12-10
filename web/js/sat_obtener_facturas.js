@@ -57,7 +57,7 @@
     const hoy = new Date();
     const previo = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1); // por omisión, el mes anterior (el que se declara)
     const f = { anio: previo.getFullYear(), mes: previo.getMonth() + 1, ver: 'TODAS' };
-    let nit = '', emisor = '', guardadas = [], archivo = null, filas = [], pasos = { abrir: false, fechas: false }, ocupado = false, cargado = '';
+    let nit = '', cui = '', emisor = '', guardadas = [], archivo = null, filas = [], pasos = { abrir: false, fechas: false }, ocupado = false, cargado = '';
     const desde = () => `${f.anio}-${dos(f.mes)}-01`;
     const hasta = () => `${f.anio}-${dos(f.mes)}-${dos(ultimo(f.anio, f.mes))}`;
     const periodo = () => `${MES[f.mes - 1]} ${f.anio}`;
@@ -76,10 +76,11 @@
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', T.icono); return; }
       const [em, lo] = await Promise.all([
-        sb.from('sat_emisores').select('nit, nombre_emisor').eq('localidad_id', ctx.sel.loc).maybeSingle(),
+        sb.from('sat_emisores').select('*').eq('localidad_id', ctx.sel.loc).maybeSingle(),
         sb.from('localidades').select('nit, razon_social, nombre_comercial').eq('id', ctx.sel.loc).maybeSingle()
       ]);
       nit = em.data?.nit || lo.data?.nit || '';
+      cui = nitN(em.data?.cui);
       emisor = em.data?.nombre_emisor || lo.data?.razon_social || lo.data?.nombre_comercial || '';
       pintarFiltros();
       await consultar();
@@ -176,12 +177,18 @@
     function validacion() {
       if (!archivo) return null;
       const propio = nitN(nit);
-      const otros = archivo.receptores.filter((r) => r !== propio);
+      // El receptor puede venir con el NIT o, en personas individuales, con el CUI (DPI) registrado en Datos del emisor.
+      const otros = archivo.receptores.filter((r) => r !== propio && !(cui && r === cui));
+      const conCui = !!cui && archivo.receptores.includes(cui);
       const v = [['ok', 'ti-file-check', `${archivo.nombre} · ${archivo.datos.lineas.length} filas`]];
       if (!propio) v.push(['ro', 'ti-id-off', 'La empresa no tiene NIT en Datos del emisor']);
       else if (!archivo.conReceptor) v.push(['am', 'ti-id', 'El archivo no trae el NIT del receptor: verifica que sea de esta empresa']);
-      else if (otros.length) v.push(['ro', 'ti-id-off', `El archivo es de otro ${ventas ? 'emisor' : 'receptor'} (${otros.slice(0, 2).join(', ')}): no corresponde al NIT ${nit}`]);
-      else v.push(['ok', 'ti-id', `${T.propioTxt} coincide (${nit})`]);
+      else if (otros.length) {
+        const dpi = otros.find((r) => /^\d{13}$/.test(r));
+        v.push(['ro', 'ti-id-off', dpi && !cui
+          ? `El ${ventas ? 'emisor' : 'receptor'} viene con un CUI (DPI) ${dpi}, no con el NIT ${nit}. Si es el DPI del propietario, regístralo en Integraciones SAT › Datos del emisor y vuelve a cargar el archivo`
+          : `El archivo es de otro ${ventas ? 'emisor' : 'receptor'} (${otros.slice(0, 2).join(', ')}): no corresponde al NIT ${nit}${cui ? ` ni al CUI ${cui}` : ''}`]);
+      } else v.push(['ok', 'ti-id', `${T.propioTxt} coincide (${nit}${conCui ? ` · CUI ${cui}` : ''})`]);
       v.push(archivo.fuera ? ['am', 'ti-calendar-exclamation', `${archivo.fuera} facturas fuera de ${periodo()}: se guardan en su propio mes`] : ['ok', 'ti-calendar-check', `Fechas dentro de ${periodo()}`]);
       if (archivo.previas) v.push(['am', 'ti-copy', `${archivo.previas} ya estaban cargadas: se actualizan, no se duplican`]);
       const bloquea = !propio || (archivo.conReceptor && otros.length > 0);

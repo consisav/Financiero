@@ -111,10 +111,10 @@
       const t = ++turno;
       emp = null; docs = []; guardada = null;
       if (ctx.sel.loc) {
-        const { data } = await sb.from('sat_emisores').select('nit, nombre_emisor').eq('localidad_id', ctx.sel.loc).maybeSingle();
+        const { data } = await sb.from('sat_emisores').select('*').eq('localidad_id', ctx.sel.loc).maybeSingle();
         if (t !== turno) return;
         const l = ctx.localidad(ctx.sel.loc);
-        emp = { nit: data?.nit || l?.nit || '', nombre: data?.nombre_emisor || l?.nombre_comercial || '' };
+        emp = { nit: data?.nit || l?.nit || '', cui: nitN(data?.cui), nombre: data?.nombre_emisor || l?.nombre_comercial || '' };
       }
       pintar();
     }
@@ -122,6 +122,8 @@
     // Valida los documentos leídos contra la empresa, entre sí y contra lo ya cargado.
     async function validar(leidos) {
       const propio = nitN(emp?.nit);
+      // En personas individuales el receptor puede venir con el CUI (DPI) registrado en Datos del emisor.
+      const esPropio = (v) => { const n = nitN(v); return !!n && (n === propio || (!!emp?.cui && n === emp.cui)); };
       const vistos = new Map();
       const lista = leidos.map((x, i) => ({ ...x, id: i + 1 }));
       const auts = [...new Set(lista.filter((x) => !x.error).map((x) => x.numero_autorizacion))];
@@ -136,10 +138,10 @@
         if (x.anulacion) return;
         if (!propio) { x.estado_xml = 'ERROR'; x.motivo = 'La empresa no tiene NIT en Datos del emisor.'; return; }
         const nitPropio = nitN(x[M().propio]);
-        if (nitPropio !== propio) {
+        if (!esPropio(nitPropio)) {
           x.estado_xml = 'ERROR';
-          const otroModo = modo === 'COMPRAS' ? nitN(x.nit_emisor) === propio : nitN(x.id_receptor) === propio;
-          x.motivo = otroModo ? `Es una factura ${modo === 'COMPRAS' ? 'emitida por la empresa: cárgala en Facturas emitidas' : 'recibida: cárgala en Facturas recibidas'}.` : `El ${M().propioTxt} es ${x[M().propio] || '—'}, no el NIT de la empresa (${emp.nit}).`;
+          const otroModo = modo === 'COMPRAS' ? esPropio(x.nit_emisor) : esPropio(x.id_receptor);
+          x.motivo = otroModo ? `Es una factura ${modo === 'COMPRAS' ? 'emitida por la empresa: cárgala en Facturas emitidas' : 'recibida: cárgala en Facturas recibidas'}.` : /^\d{13}$/.test(nitPropio) && !emp.cui ? `El ${M().propioTxt} es el CUI (DPI) ${nitPropio}. Si es el DPI del propietario, regístralo en Integraciones SAT › Datos del emisor.` : `El ${M().propioTxt} es ${x[M().propio] || '—'}, no el NIT de la empresa (${emp.nit}${emp.cui ? ` ni su CUI ${emp.cui}` : ''}).`;
           return;
         }
         if (vistos.has(x.numero_autorizacion)) { x.estado_xml = 'REPETIDA'; x.motivo = `Ya viene en ${vistos.get(x.numero_autorizacion)}.`; return; }
