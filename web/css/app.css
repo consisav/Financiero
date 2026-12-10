@@ -7127,3 +7127,14 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
   #vista .cf-compras .cf-compacto .cf-articulos { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
   #vista .cf-compras .cf-compacto .cf-articulos .cf-art-acc { justify-content: flex-start; }
 }
+
+/* Compras · Antigüedad de saldos de proveedores: barra de mora por tramos, leyenda, alertas y gráficas. */
+.cx-antiguedad .ca-barra { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: 8px 0 3px; gap: 2px; }
+.cx-antiguedad .ca-barra span { color: #fff; font-size: 11px; line-height: 22px; padding: 0 6px; white-space: nowrap; overflow: hidden; min-width: 3px; }
+.cx-antiguedad .ca-leyenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--texto-suave); margin-bottom: 6px; }
+.cx-antiguedad .ca-leyenda i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.cx-antiguedad .ca-alertas { list-style: none; margin: 4px 0 8px; padding: 6px 10px; border-radius: 8px; font-size: 12px; color: #8c1d18; background: color-mix(in srgb, #d92d20 6%, transparent); border: 1px solid color-mix(in srgb, #d92d20 30%, var(--borde)); }
+.cx-antiguedad .ca-alertas li + li { margin-top: 2px; }
+.cx-antiguedad .ca-sec { font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+.cx-antiguedad .ca-graficas { display: grid; gap: 12px; }
+.cx-antiguedad .ca-graficas svg { width: 100%; height: auto; border: 1px solid var(--borde); border-radius: 8px; }

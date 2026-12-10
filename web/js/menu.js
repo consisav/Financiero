@@ -449,7 +449,8 @@ window.MODULOS = [
             { id: 'cxp-mensual', nombre: 'Consolidado CXP mensual', icono: 'ti-calendar-month', descripcion: 'Cuentas por pagar de un mes: proveedor, tipo de fecha, saldo, tipo de proveedor y días de mora.' },
             { id: 'cxp-general', nombre: 'Consolidado general', icono: 'ti-report-money', descripcion: 'Cuentas por pagar en un rango de fechas, con su valor y saldo en quetzales.' },
             { id: 'cxp-periodo', nombre: 'CXP por periodo', icono: 'ti-calendar-dollar', descripcion: 'Saldo de las compras a una fecha, con resumen por proveedor y estado de cuenta.' },
-            { id: 'cxp-estado', nombre: 'Estado de cuenta proveedores', icono: 'ti-file-invoice', descripcion: 'Estado de cuenta de uno o todos los proveedores en un rango de fechas: saldo anterior, compras, pagos, saldo final y antigüedad, en PDF o Excel.' }
+            { id: 'cxp-estado', nombre: 'Estado de cuenta proveedores', icono: 'ti-file-invoice', descripcion: 'Estado de cuenta de uno o todos los proveedores en un rango de fechas: saldo anterior, compras, pagos, saldo final y antigüedad, en PDF o Excel.' },
+            { id: 'cxp-antiguedad', nombre: 'Antigüedad de saldos', icono: 'ti-hourglass', descripcion: 'Saldo de los proveedores a una fecha por tramos de mora (por vencer, 1-30, 31-60, 61-90, 91-120, 121-180 y más de 180 días), de una empresa o de todas, con indicadores, alertas, detalle por proveedor, tipo o documento y consolidado general. Gráficas, PDF y Excel.' }
           ]
         }
       ],
@@ -525,7 +526,7 @@ window.MODULOS = [
     opciones: {
       catalogos: ['Compradores', 'Condiciones de pago'],
       mantenimientos: ['Series de documentos', 'Listas de precios de proveedores'],
-      procesos: ['Aprobación de órdenes de compra', 'Anulación de documentos', 'Antigüedad de saldos'],
+      procesos: ['Aprobación de órdenes de compra', 'Anulación de documentos'],
       reportes: [],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
     }
