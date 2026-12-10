@@ -330,6 +330,7 @@ window.MODULOS = [
               ]
             },
             { id: 'carga-facturas-sat', nombre: 'Carga Facturas SAT', icono: 'ti-file-import', descripcion: 'Carga del archivo de facturas de la SAT (.xls, .xlsx o .csv) con su clasificación y cuenta contable, y generación de las compras o de los documentos de caja chica.' },
+            { id: 'carga-xml-fel', nombre: 'Carga XML FEL', icono: 'ti-file-code', descripcion: 'Carga de los XML de las facturas electrónicas (FEL), sueltos o en un .zip: valida certificación, NIT de la empresa, repetidas, anulaciones y totales, muestra el detalle de productos y las guarda en la misma carga de facturas SAT.' },
             { id: 'operaciones-sat-ventas', nombre: 'Operaciones SAT', icono: 'ti-building-bank', descripcion: 'Facturas, notas (ajustes) y retenciones del mes con su estado FEL ante la SAT, resumen por tipo de DTE. PDF y Excel.' }
           ]
         },
@@ -439,6 +440,7 @@ window.MODULOS = [
           icono: 'ti-settings-automation',
           pantallas: [
             { id: 'carga-facturas-sat', nombre: 'Carga Facturas SAT', icono: 'ti-file-import', descripcion: 'Carga del archivo de facturas de la SAT (.xls, .xlsx o .csv) con su clasificación y cuenta contable, y generación de las compras o de los documentos de caja chica.' },
+            { id: 'carga-xml-fel', nombre: 'Carga XML FEL', icono: 'ti-file-code', descripcion: 'Carga de los XML de las facturas electrónicas (FEL), sueltos o en un .zip: valida certificación, NIT de la empresa, repetidas, anulaciones y totales, muestra el detalle de productos y las guarda en la misma carga de facturas SAT.' },
             { id: 'operaciones-sat-compras', nombre: 'Operaciones SAT', icono: 'ti-building-bank', descripcion: 'Compras, notas de proveedores (ajustes) y retenciones del mes, cruzadas con los DTE recibidos de la SAT. PDF y Excel.' }
           ]
         },

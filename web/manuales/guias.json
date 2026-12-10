@@ -935,6 +935,17 @@
    "Paso 3 Aplicar: registra las facturas; una factura ya cargada (misma autorización) solo se actualiza."
   ]
  },
+ "carga-xml-fel": {
+  "puntos": [
+   "Carga de los XML de las facturas electrónicas (FEL) sin el archivo de la SAT: sueltos o en un .zip, con el detalle de productos."
+  ],
+  "pasos": [
+   "Abre Compras › Procesos › Carga XML FEL (facturas recibidas) o Ventas › Procesos › Carga XML FEL (facturas emitidas).",
+   "Paso 1 Subir: arrastra o elige los XML o un .zip descargados del certificador o recibidos por correo.",
+   "Paso 2 Validar: revisa el estado de cada documento (nueva, se actualiza, para revisar o rechazada con su motivo); las anulaciones marcan su factura y las repetidas se toman una vez.",
+   "Paso 3 Guardar: se crea la carga igual que en Carga Facturas SAT; en compras clasifícalas y genéralas allí, en ventas quedan en Facturas FEL anteriores."
+  ]
+ },
  "cxc-mensual": {
   "puntos": [
    "Facturas con saldo por mes según su fecha estimada de cobro, con resumen por cliente."
