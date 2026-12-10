@@ -807,7 +807,10 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Configuración', icono: 'ti-adjustments', pantallas: [
           { id: 'nom-conceptos', nombre: 'Conceptos de ingreso y descuento', icono: 'ti-list-details', descripcion: 'Comisiones, bonos, viáticos y descuentos con su afectación a IGSS, ISR y prestaciones.' },
-          { id: 'nom-parametros', nombre: 'Parámetros de nómina', icono: 'ti-adjustments', descripcion: 'IGSS laboral y patronal, bonificación incentivo, salario mínimo, ISR de asalariados y cuentas de la partida.' }
+          { id: 'nom-parametros', nombre: 'Parámetros de nómina', icono: 'ti-adjustments', descripcion: 'IGSS laboral y patronal, bonificación incentivo, salario mínimo, ISR de asalariados y cuentas de la partida.' },
+          { id: 'nom-jornadas', nombre: 'Jornadas y horarios', icono: 'ti-clock', descripcion: 'Jornada diurna, mixta, nocturna y las propias de la empresa, con horas por día que dan el valor de la hora extra.' },
+          { id: 'nom-bancos-pago', nombre: 'Bancos para el pago', icono: 'ti-building-bank', descripcion: 'Bancos con los que se acredita la planilla y el formato del archivo de pago.' },
+          { id: 'nom-motivos', nombre: 'Motivos de baja y ausencia', icono: 'ti-tags', descripcion: 'Renuncia, despido, fin de contrato y permisos, con su indemnización y goce de salario.' }
         ] }
       ],
       registros: [
@@ -815,12 +818,31 @@ window.MODULOS = [
           { id: 'nom-novedades', nombre: 'Novedades del período', icono: 'ti-clock-plus', descripcion: 'Horas extra, ausencias, suspensiones IGSS, otros ingresos y descuentos del mes.' },
           { id: 'nom-prestamos', nombre: 'Anticipos y préstamos', icono: 'ti-cash-banknote', descripcion: 'Anticipos y préstamos con su cuota, que se descuenta en cada planilla.' },
           { id: 'nom-vacaciones', nombre: 'Vacaciones', icono: 'ti-beach', descripcion: 'Saldo de vacaciones (15 días por año) y registro de los goces.' }
+        ] },
+        { subgrupo: 'Movimientos de personal', icono: 'ti-user-edit', pantallas: [
+          { id: 'nom-acciones', nombre: 'Acciones de personal', icono: 'ti-user-edit', descripcion: 'Aumentos, cambios de puesto, traslados, bajas y reingresos con su autorización e historial.' },
+          { id: 'nom-suspensiones', nombre: 'Suspensiones IGSS y licencias', icono: 'ti-shield-heart', descripcion: 'Enfermedad, maternidad, accidente y licencias: rebajan solos los días de la planilla.' },
+          { id: 'nom-embargos', nombre: 'Embargos judiciales', icono: 'ti-gavel', descripcion: 'Pensión alimenticia y otros embargos con su tope, descontados en cada planilla.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Tablas legales', icono: 'ti-scale', pantallas: [
+          { id: 'nom-isr-tabla', nombre: 'Tabla de ISR de asalariados', icono: 'ti-receipt-tax', descripcion: 'Deducción personal, tramos y tasas del ISR en relación de dependencia por año.' },
+          { id: 'nom-salarios-minimos', nombre: 'Salarios mínimos', icono: 'ti-coin', descripcion: 'Salarios mínimos por año, actividad y circunscripción económica.' },
+          { id: 'nom-asuetos', nombre: 'Días de asueto', icono: 'ti-calendar-event', descripcion: 'Asuetos nacionales del año (Semana Santa calculada) y fiestas locales.' },
+          { id: 'nom-cuotas-igss', nombre: 'Cuotas IGSS, INTECAP e IRTRA', icono: 'ti-percentage', descripcion: 'Cuotas laboral y patronal vigentes por fecha.' }
         ] }
       ],
       procesos: [
         { subgrupo: 'Planillas', icono: 'ti-file-dollar', pantallas: [
           { id: 'nom-planilla', nombre: 'Planillas', icono: 'ti-file-dollar', descripcion: 'Planilla ordinaria, Bono 14 y aguinaldo: cálculo, aprobación, pago y partida contable.' },
           { id: 'nom-liquidacion', nombre: 'Liquidación laboral', icono: 'ti-user-minus', descripcion: 'Salario pendiente, indemnización, aguinaldo, Bono 14 y vacaciones proporcionales al dar de baja.' }
+        ] },
+        { subgrupo: 'Cierre y pagos', icono: 'ti-lock', pantallas: [
+          { id: 'nom-provision', nombre: 'Provisión de prestaciones', icono: 'ti-pig-money', descripcion: 'Provisión mensual de indemnización, aguinaldo, Bono 14 y vacaciones con su partida.' },
+          { id: 'nom-pago-banco', nombre: 'Pago bancario', icono: 'ti-building-bank', descripcion: 'Archivo de acreditamiento de la planilla para cada banco.' },
+          { id: 'nom-ajuste-isr', nombre: 'Ajuste anual de ISR', icono: 'ti-adjustments', descripcion: 'Recalcula el ISR del año y crea el ajuste en la planilla de diciembre.' },
+          { id: 'nom-cierre', nombre: 'Cierre de nómina', icono: 'ti-lock', descripcion: 'Revisión y cierre del mes: un mes cerrado no acepta movimientos.' }
         ] }
       ],
       reportes: [
@@ -832,6 +854,12 @@ window.MODULOS = [
           { id: 'nom-libro-salarios', nombre: 'Libro de salarios', icono: 'ti-book', descripcion: 'Libro de salarios por empleado y período (Código de Trabajo art. 102).' },
           { id: 'nom-costo-personal', nombre: 'Costo de personal', icono: 'ti-chart-bar', descripcion: 'Sueldos, bonificación, prestaciones y cuota patronal por departamento y mes.' },
           { id: 'nom-provision-prestaciones', nombre: 'Provisión de prestaciones', icono: 'ti-pig-money', descripcion: 'Provisión mensual de indemnización, aguinaldo, Bono 14 y vacaciones por empleado.' }
+        ] },
+        { subgrupo: 'Personal', icono: 'ti-users', pantallas: [
+          { id: 'nom-tablero', nombre: 'Tablero de personal', icono: 'ti-layout-dashboard', descripcion: 'Empleados, altas, bajas, rotación, antigüedad y costo de personal con gráficas.' },
+          { id: 'nom-informe-empleador', nombre: 'Informe del Empleador', icono: 'ti-file-certificate', descripcion: 'Datos anuales para el Ministerio de Trabajo (art. 61 literal a), en Excel.' },
+          { id: 'nom-constancias', nombre: 'Constancias', icono: 'ti-certificate', descripcion: 'Constancias de trabajo, de ingresos y de retención de ISR.' },
+          { id: 'nom-pendientes', nombre: 'Vacaciones y préstamos pendientes', icono: 'ti-hourglass', descripcion: 'Días de vacaciones por gozar con su valor y saldos de préstamos.' }
         ] }
       ]
     },

@@ -7305,3 +7305,22 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 #vista .pc-lineas.af-compacta input:not(.num):not([type=checkbox]) { text-align: left; }
 #vista .pc-lineas.af-compacta select { width: auto; min-width: 14ch; text-align: center; text-align-last: center; }
 #vista .pc-lineas.af-compacta input[type=checkbox] { margin: 0 auto; display: block; }
+
+/* ===== Nóminas · ampliación (script 400) ===== */
+.nom-mas { margin: 10px 0 4px; border: 1px solid var(--borde); border-radius: 10px; padding: 6px 10px; }
+.nom-mas > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--suave); padding: 2px 0; }
+.nom-mas[open] > summary { margin-bottom: 8px; }
+.nom-meses { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.nom-meses span { min-width: 52px; text-align: center; font-size: 12px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--borde); color: var(--suave); background: var(--panel); }
+.nom-meses span.nom-ok { background: color-mix(in srgb, var(--verde-t) 14%, var(--panel)); border-color: color-mix(in srgb, var(--verde-t) 45%, var(--borde)); color: var(--texto); }
+.nom-meses span.nom-act { outline: 2px solid var(--acento); outline-offset: 1px; font-weight: 700; }
+.nom-chk { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; gap: 6px; }
+.nom-chk li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; font-size: 13px; }
+.nom-chk li small { margin-left: auto; color: var(--suave); }
+.nom-chk li.nom-si i { color: var(--verde-t); }
+.nom-chk li.nom-no { border-color: color-mix(in srgb, var(--ambar-t) 50%, var(--borde)); }
+.nom-chk li.nom-no i { color: var(--ambar-t); }
+.nom-chk li.nom-opc i { color: var(--suave); }
+.nom-acc-campos .af-cta { font-weight: 400; color: var(--suave); font-size: 11px; }
+.nom-cat .pc-lineas.af-compacta td input[type="time"] { min-width: 90px; }
+.ec-kpi.ec-alerta, .ec-alerta { border-color: color-mix(in srgb, var(--ambar-t) 55%, var(--borde)); }

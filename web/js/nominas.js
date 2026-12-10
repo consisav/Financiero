@@ -57,7 +57,18 @@
     const impuesto = imp <= lim ? imp * num(par.isr_tasa_1) / 100 : lim * num(par.isr_tasa_1) / 100 + (imp - lim) * num(par.isr_tasa_2) / 100;
     return (impuesto / 12) * factor;
   }
-  function calcularOrdinaria(e, par, novs, prest, conceptos, anio, mes, quincena) {
+  // Parámetros efectivos del período: la tabla de ISR del año y las cuotas IGSS vigentes (Mantenimientos) mandan
+  // sobre los parámetros de la empresa cuando existen.
+  function parPeriodo(par, X = {}) {
+    const p = { ...par };
+    if (X.isr) Object.assign(p, { isr_deduccion_personal: X.isr.deduccion_personal, isr_limite_tramo: X.isr.limite_tramo, isr_tasa_1: X.isr.tasa_1, isr_tasa_2: X.isr.tasa_2 });
+    if (X.cuota) Object.assign(p, { igss_laboral: num(X.cuota.laboral), igss_patronal: r2(num(X.cuota.igss_patronal) + num(X.cuota.intecap) + num(X.cuota.irtra)) });
+    return p;
+  }
+  const masDias = (f, n) => { const d = new Date(`${f}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
+  const traslape = (a1, b1, a2, b2) => { const a = maxF(a1, a2), b = minF(b1, b2); return a > b ? 0 : dias(a, b); };
+  function calcularOrdinaria(e, par0, novs, prest, conceptos, anio, mes, quincena, X = {}) {
+    const par = parPeriodo(par0, X);
     const factor = quincena ? 0.5 : 1, perDias = quincena ? 15 : 30;
     const ini = quincena === 2 ? `${anio}-${String(mes).padStart(2, '0')}-16` : `${anio}-${String(mes).padStart(2, '0')}-01`;
     const fin = quincena === 1 ? `${anio}-${String(mes).padStart(2, '0')}-15` : new Date(anio, mes, 0).toLocaleDateString('en-CA');
@@ -67,11 +78,17 @@
     if (e.fecha_baja && e.fecha_baja < fin) dLab = Math.min(dLab, dias(maxF(ini, e.fecha_ingreso), e.fecha_baja));
     const mias = novs.filter((n) => n.empleado_id === e.id);
     const aus = sum(mias.filter((n) => n.clase === 'AUSENCIA' || n.clase === 'SUSPENSIÓN IGSS').map((n) => n.cantidad));
-    dLab = Math.max(0, dLab - aus);
+    // Suspensiones IGSS y licencias sin goce: rebajan los días que no paga la empresa (los primeros «dias_empresa» sí los paga).
+    const susp = sum((X.suspensiones || []).filter((x) => x.empleado_id === e.id && x.estado === 'VIGENTE' && x.tipo !== 'LICENCIA CON GOCE')
+      .map((x) => traslape(ini, fin, masDias(x.desde, num(x.dias_empresa)), x.hasta)));
+    dLab = Math.max(0, dLab - aus - Math.min(perDias, susp));
     const base = num(e.salario_base);
     const salario = base * factor * dLab / perDias;
     const hx = sum(mias.filter((n) => n.clase === 'HORAS EXTRA').map((n) => n.cantidad));
-    const extra = hx * (base / 30 / (HORAS[e.jornada] || 8)) * 1.5;
+    const ha = sum(mias.filter((n) => n.clase === 'HORAS ASUETO').map((n) => n.cantidad));
+    const hDia = num((X.jornadas || []).find((j) => j.codigo === e.jornada)?.horas_dia) || HORAS[e.jornada] || 8, vHora = base / 30 / hDia;
+    // Horas extra al 150 % (art. 121) y horas trabajadas en asueto al doble (art. 128).
+    const extra = hx * vHora * 1.5 + ha * vHora * 2;
     const bono = num(e.bonificacion) * factor * dLab / perDias;
     const ingN = mias.filter((n) => n.clase === 'INGRESO'), desN = mias.filter((n) => n.clase === 'DESCUENTO');
     const con = (n) => conceptos.find((c) => c.id === n.concepto_id) || { afecto_igss: true, afecto_isr: true };
@@ -79,11 +96,24 @@
     const afectoIgss = salario + extra + sum(ingN.filter((n) => con(n).afecto_igss).map((n) => n.monto));
     const afectoIsr = salario + extra + sum(ingN.filter((n) => con(n).afecto_isr).map((n) => n.monto));
     const igss = afectoIgss * num(par.igss_laboral) / 100, patronal = afectoIgss * num(par.igss_patronal) / 100;
-    const isr = isrPeriodo(par, afectoIsr, igss, factor);
+    const ajusteIsr = sum(mias.filter((n) => n.clase === 'AJUSTE ISR').map((n) => n.monto));
+    // Un ajuste negativo (ISR retenido de más) se devuelve como ingreso no afecto.
+    const isrT = isrPeriodo(par, afectoIsr, igss, factor) + ajusteIsr, isr = Math.max(0, isrT), devIsr = Math.max(0, -isrT);
     const pres = sum(prest.filter((p) => p.empleado_id === e.id && p.estado === 'ACTIVO').map((p) => Math.min(num(p.cuota), num(p.saldo))));
-    const otrosD = sum(desN.map((n) => n.monto));
-    const ti = salario + extra + bono + otros, td = igss + isr + pres + otrosD;
-    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus } };
+    let otrosD = sum(desN.map((n) => n.monto));
+    const ti = salario + extra + bono + otros + devIsr;
+    // Embargos judiciales: monto fijo o % de lo devengado, con su tope (% de lo devengado), el saldo y lo disponible.
+    const embargos = [];
+    let disponible = ti - igss - isr - pres - otrosD;
+    (X.embargos || []).filter((g) => g.empleado_id === e.id && g.estado === 'ACTIVO' && g.desde <= fin && (!g.hasta || g.hasta >= ini)).forEach((g) => {
+      let m = g.forma === 'PORCENTAJE' ? ti * num(g.valor) / 100 : num(g.valor) * factor;
+      m = Math.min(m, ti * num(g.tope_pct) / 100, Math.max(0, disponible));
+      if (g.saldo != null) m = Math.min(m, num(g.saldo));
+      m = r2(Math.max(0, m));
+      if (m > 0) { embargos.push({ id: g.id, monto: m, tipo: g.tipo }); disponible -= m; otrosD += m; }
+    });
+    const td = igss + isr + pres + otrosD;
+    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos } };
   }
   // Bono 14 y aguinaldo: un salario por año de servicio en el período legal, proporcional a los días.
   function calcularPrestacion(e, tipo, anio) {
@@ -109,6 +139,18 @@
       detalle: { motivo, baja, anios: r2(anios), indemnizacion: r2(indem), aguinaldo: r2(aguin), bono14: r2(b14), vacaciones_dias: r2(pend), vacaciones: r2(vac) } }, partes: [['Salario pendiente', salario, `${dMes} día(s) de ${MES[m - 1]}`], ['Bonificación incentivo pendiente', bono, ''], ['Indemnización', indem, motivo === 'DESPIDO INJUSTIFICADO' ? `${anios.toFixed(2)} año(s) × (salario + 1/6 aguinaldo + 1/6 Bono 14)` : 'No aplica por el motivo'], ['Aguinaldo proporcional', aguin, `desde ${fmt.fechaDia(maxF(iniAg, e.fecha_ingreso))}`], ['Bono 14 proporcional', b14, `desde ${fmt.fechaDia(maxF(iniB14, e.fecha_ingreso))}`], ['Vacaciones pendientes', vac, `${pend.toFixed(2)} día(s) (ganadas ${ganadas.toFixed(2)}, gozadas ${gozadas})`], ['(−) IGSS laboral sobre salario', -igss, ''], ['(−) Saldo de préstamos y anticipos', -pres, '']], liquido: r2(ti - td) };
   }
 
+  // Datos del período para el motor (si falta el script 400, quedan vacíos y la planilla se calcula como antes).
+  async function extrasPeriodo(sb, loc, anio, mes, B) {
+    const fin = new Date(anio, mes, 0).toLocaleDateString('en-CA'), ini = `${anio}-${String(mes).padStart(2, '0')}-01`;
+    const ok = (r) => (r.error ? [] : r.data || []);
+    const [s, g, t, c] = await Promise.all([
+      sb.from('nom_suspensiones').select('*').eq('localidad_id', loc).eq('estado', 'VIGENTE').lte('desde', fin).gte('hasta', ini),
+      sb.from('nom_embargos').select('*').eq('localidad_id', loc).eq('estado', 'ACTIVO'),
+      sb.from('nom_isr_tablas').select('*').eq('anio', anio).eq('activo', true).maybeSingle(),
+      sb.from('nom_cuotas_igss').select('*').eq('tipo_patrono', 'GENERAL').eq('activo', true).lte('vigente_desde', fin).order('vigente_desde', { ascending: false }).limit(1)]);
+    return { suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [] };
+  }
+
   // ---------- Base común: empleados, parámetros, conceptos ----------
   async function baseNomina(ctx) {
     const { sb } = ctx, loc = ctx.sel.loc;
@@ -116,7 +158,11 @@
     if (par.error) throw par.error;
     let pr = par.data;
     if (!pr) { await sb.rpc('nom_asegurar_catalogos', { p_localidad: loc }); pr = (await sb.from('nom_parametros').select('*').eq('localidad_id', loc).maybeSingle()).data || {}; }
-    return { par: pr, empleados: e, deptos: d.data || [], puestos: p.data || [], conceptos: c.data || [] };
+    const [j, mo] = await Promise.all([sb.from('nom_jornadas').select('*').eq('localidad_id', loc).order('codigo'), sb.from('nom_motivos').select('*').eq('localidad_id', loc).order('codigo')]);
+    let jornadas = j.error ? [] : j.data || [];
+    if (!j.error && !jornadas.length && ctx.admin) { await sb.rpc('nom_asegurar_catalogos_2', { p_localidad: loc }); jornadas = (await sb.from('nom_jornadas').select('*').eq('localidad_id', loc).order('codigo')).data || []; }
+    const motivos = mo.error ? [] : (jornadas.length && !(mo.data || []).length ? (await sb.from('nom_motivos').select('*').eq('localidad_id', loc).order('codigo')).data || [] : mo.data || []);
+    return { par: pr, empleados: e, deptos: d.data || [], puestos: p.data || [], conceptos: c.data || [], jornadas, motivos };
   }
   const deptoTxt = (B, id) => { const d = B.deptos.find((x) => x.id === id); return d ? d.nombre : 'SIN DEPARTAMENTO'; };
 
@@ -178,6 +224,11 @@
         <div class="cl-banda">Cuentas contables de la partida de planilla</div>
         <div class="sat-g">${c('cta_sueldos', 'Gasto sueldos y salarios')}${c('cta_bonificacion', 'Gasto bonificación incentivo')}${c('cta_bono14_aguinaldo', 'Gasto Bono 14, aguinaldo y vacaciones')}${c('cta_igss_patronal', 'Gasto cuota patronal')}
           ${c('cta_igss_por_pagar', 'IGSS por pagar')}${c('cta_isr_por_pagar', 'ISR asalariados por pagar')}${c('cta_prestamos', 'Préstamos y anticipos a empleados')}${c('cta_otros_descuentos', 'Otros descuentos por pagar')}${c('cta_sueldos_por_pagar', 'Sueldos por pagar')}</div>
+        ${'prov_pct_indemnizacion' in p ? `<div class="cl-banda">Provisión mensual de prestaciones (Procesos › Provisión de prestaciones)</div>
+        <div class="sat-g">${n('prov_pct_indemnizacion', 'Indemnización %', '0.001')}${n('prov_pct_aguinaldo', 'Aguinaldo %', '0.001')}${n('prov_pct_bono14', 'Bono 14 %', '0.001')}${n('prov_pct_vacaciones', 'Vacaciones %', '0.001')}
+          ${c('cta_gasto_indemnizacion', 'Gasto indemnización')}${c('cta_gasto_aguinaldo', 'Gasto aguinaldo')}${c('cta_gasto_bono14', 'Gasto Bono 14')}${c('cta_gasto_vacaciones', 'Gasto vacaciones')}
+          ${c('cta_prov_indemnizacion', 'Provisión indemnización (pasivo)')}${c('cta_prov_aguinaldo', 'Provisión aguinaldo (pasivo)')}${c('cta_prov_bono14', 'Provisión Bono 14 (pasivo)')}${c('cta_prov_vacaciones', 'Provisión vacaciones (pasivo)')}</div>
+        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Si provisionas cada mes, pon en «Gasto Bono 14, aguinaldo y vacaciones» la cuenta de provisión: así el pago del Bono 14 y del aguinaldo rebaja la provisión y no se duplica el gasto. Si hay una tabla de ISR para el año o cuotas IGSS vigentes en Mantenimientos, la planilla usa esas.</p>` : ''}
         <datalist id="nom-ctas"></datalist>
         <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Valores legales vigentes: IGSS laboral 4.83 %, patronal 10.67 % + INTECAP 1 % + IRTRA 1 % = 12.67 %, bonificación incentivo Q 250 (Decreto 37-2001), ISR asalariados 5 % hasta Q 300,000 de renta imponible y 7 % el excedente, deducción personal Q 48,000. Actualiza el salario mínimo cada año según el Acuerdo Gubernativo.</p>
         <p class="modal-error tk-error" role="alert"></p>${ctx.admin ? '<div class="pr-nueva-acc"><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>' : ''}</form>`;
@@ -190,6 +241,10 @@
       ['igss_laboral', 'igss_patronal', 'bonificacion_incentivo', 'salario_minimo', 'isr_deduccion_personal', 'isr_limite_tramo', 'isr_tasa_1', 'isr_tasa_2'].forEach((k) => { v[k] = num(el[k].value); });
       v.frecuencia = el.frecuencia.value;
       ['cta_sueldos', 'cta_bonificacion', 'cta_bono14_aguinaldo', 'cta_igss_patronal', 'cta_igss_por_pagar', 'cta_isr_por_pagar', 'cta_prestamos', 'cta_otros_descuentos', 'cta_sueldos_por_pagar'].forEach((k) => { v[k] = el[k].value.trim() || null; });
+      if (el.prov_pct_indemnizacion) {
+        ['prov_pct_indemnizacion', 'prov_pct_aguinaldo', 'prov_pct_bono14', 'prov_pct_vacaciones'].forEach((k) => { v[k] = num(el[k].value); });
+        ['cta_gasto_indemnizacion', 'cta_gasto_aguinaldo', 'cta_gasto_bono14', 'cta_gasto_vacaciones', 'cta_prov_indemnizacion', 'cta_prov_aguinaldo', 'cta_prov_bono14', 'cta_prov_vacaciones'].forEach((k) => { v[k] = el[k].value.trim() || null; });
+      }
       const { error } = await sb.from('nom_parametros').update(v).eq('id', B.par.id);
       if (error) { e.target.querySelector('.modal-error').textContent = window.UI.traducirError(error); return; }
       window.FIN.aviso('Parámetros guardados'); cargar();
@@ -222,9 +277,14 @@
       return `<form class="nom-ficha" novalidate><div class="cl-banda">${e ? `Empleado ${e.codigo} · ${esc(nombre(e))} ${marca(e.estado)}` : 'Nuevo empleado'}</div><div class="sat-g">
         ${n('codigo', 'Código')}${t('nombres', 'Nombres *')}${t('apellidos', 'Apellidos *')}${t('dpi', 'DPI (CUI)')}${t('nit', 'NIT')}${t('igss_afiliacion', 'Afiliación IGSS')}${d('fecha_nacimiento', 'Fecha de nacimiento')}${s('genero', 'Género', [['', '—'], ['M', 'Masculino'], ['F', 'Femenino']])}
         ${d('fecha_ingreso', 'Fecha de ingreso *')}${s('departamento_id', 'Departamento', [['', '—'], ...B.deptos.map((x) => [x.id, x.nombre])])}${s('puesto_id', 'Puesto', [['', '—'], ...B.puestos.map((x) => [x.id, x.nombre])])}${s('tipo_contrato', 'Contrato', [['INDEFINIDO', 'Indefinido'], ['PLAZO FIJO', 'Plazo fijo'], ['POR OBRA', 'Por obra']])}
-        ${s('jornada', 'Jornada', [['DIURNA', 'Diurna (8 h)'], ['MIXTA', 'Mixta (7 h)'], ['NOCTURNA', 'Nocturna (6 h)']])}${n('salario_base', 'Salario base mensual Q *')}${n('bonificacion', 'Bonificación incentivo Q')}${s('forma_pago', 'Forma de pago', [['TRANSFERENCIA', 'Transferencia'], ['CHEQUE', 'Cheque'], ['EFECTIVO', 'Efectivo']])}
+        ${s('jornada', 'Jornada', B.jornadas.length ? B.jornadas.filter((j) => j.activo || j.codigo === v.jornada).map((j) => [j.codigo, `${j.nombre} (${num(j.horas_dia)} h)`]) : [['DIURNA', 'Diurna (8 h)'], ['MIXTA', 'Mixta (7 h)'], ['NOCTURNA', 'Nocturna (6 h)']])}${n('salario_base', 'Salario base mensual Q *')}${n('bonificacion', 'Bonificación incentivo Q')}${s('forma_pago', 'Forma de pago', [['TRANSFERENCIA', 'Transferencia'], ['CHEQUE', 'Cheque'], ['EFECTIVO', 'Efectivo']])}
         ${t('banco', 'Banco')}${t('cuenta_bancaria', 'Cuenta bancaria')}${t('correo', 'Correo')}${t('telefono', 'Teléfono')}
-        ${e ? `${s('estado', 'Estado', [['ACTIVO', 'Activo'], ['SUSPENDIDO', 'Suspendido'], ['BAJA', 'Baja']])}${d('fecha_baja', 'Fecha de baja')}${t('motivo_baja', 'Motivo de baja', 'sat-ancho')}` : ''}</div>
+        ${e ? `${s('estado', 'Estado', [['ACTIVO', 'Activo'], ['SUSPENDIDO', 'Suspendido'], ['BAJA', 'Baja']])}${d('fecha_baja', 'Fecha de baja')}${B.motivos.some((m) => m.tipo === 'BAJA') ? s('motivo_baja', 'Motivo de baja', [['', '—'], ...B.motivos.filter((m) => m.tipo === 'BAJA').map((m) => [m.nombre, m.nombre]), ...(v.motivo_baja && !B.motivos.some((m) => m.nombre === v.motivo_baja) ? [[v.motivo_baja, v.motivo_baja]] : [])]) : t('motivo_baja', 'Motivo de baja', 'sat-ancho')}` : ''}</div>
+        ${B.jornadas.length ? `<details class="nom-mas" ${v.direccion || v.contacto_emergencia ? 'open' : ''}><summary><i class="ti ti-id" aria-hidden="true"></i> Datos adicionales (Informe del Empleador y emergencias)</summary><div class="sat-g">
+          ${t('direccion', 'Dirección', 'sat-ancho')}${t('nacionalidad', 'Nacionalidad')}${s('estado_civil', 'Estado civil', [['', '—'], ...['SOLTERO(A)', 'CASADO(A)', 'UNIDO(A)', 'DIVORCIADO(A)', 'VIUDO(A)'].map((x) => [x, x])])}${n('hijos', 'Hijos')}
+          ${s('escolaridad', 'Escolaridad', [['', '—'], ...['NINGUNA', 'PRIMARIA', 'BÁSICOS', 'DIVERSIFICADO', 'UNIVERSITARIO', 'POSTGRADO'].map((x) => [x, x])])}${t('profesion', 'Profesión u oficio')}${s('pueblo', 'Pueblo de pertenencia', [['', '—'], ...['MAYA', 'GARÍFUNA', 'XINCA', 'LADINO / MESTIZO', 'OTRO'].map((x) => [x, x])])}${t('idioma', 'Idioma')}
+          ${s('discapacidad', 'Discapacidad', [['false', 'No'], ['true', 'Sí']])}${t('irtra_carne', 'Carné IRTRA')}${t('licencia', 'Licencia de conducir')}${s('tipo_cuenta', 'Tipo de cuenta', [['MONETARIA', 'Monetaria'], ['AHORRO', 'Ahorro']])}
+          ${t('contacto_emergencia', 'Contacto de emergencia')}${t('telefono_emergencia', 'Teléfono de emergencia')}</div></details>` : ''}
         ${num(v.salario_base) && num(B.par.salario_minimo) && num(v.salario_base) < num(B.par.salario_minimo) ? '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El salario es menor al salario mínimo de los parámetros.</p>' : ''}
         <p class="modal-error tk-error" role="alert"></p>${ctx.admin ? `<div class="pr-nueva-acc">${e ? '' : '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>'}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}</form>`;
     }
@@ -247,6 +307,8 @@
       const v = { codigo: Number(g('codigo')), nombres: g('nombres').toUpperCase(), apellidos: g('apellidos').toUpperCase(), dpi: g('dpi') || null, nit: g('nit') || null, igss_afiliacion: g('igss_afiliacion') || null, fecha_nacimiento: g('fecha_nacimiento') || null, genero: g('genero') || null, fecha_ingreso: g('fecha_ingreso'),
         departamento_id: Number(g('departamento_id')) || null, puesto_id: Number(g('puesto_id')) || null, tipo_contrato: g('tipo_contrato'), jornada: g('jornada'), salario_base: num(g('salario_base')), bonificacion: num(g('bonificacion')), forma_pago: g('forma_pago'), banco: g('banco') || null, cuenta_bancaria: g('cuenta_bancaria') || null, correo: g('correo') || null, telefono: g('telefono') || null };
       if (el.estado) Object.assign(v, { estado: g('estado'), fecha_baja: g('fecha_baja') || null, motivo_baja: g('motivo_baja') || null });
+      // Datos adicionales (script 400): solo si la ficha los trae.
+      if (el.direccion) Object.assign(v, { direccion: g('direccion').toUpperCase() || null, nacionalidad: g('nacionalidad').toUpperCase() || null, estado_civil: g('estado_civil') || null, hijos: Number(g('hijos')) || 0, escolaridad: g('escolaridad') || null, profesion: g('profesion').toUpperCase() || null, pueblo: g('pueblo') || null, idioma: g('idioma').toUpperCase() || null, discapacidad: g('discapacidad') === 'true', irtra_carne: g('irtra_carne') || null, licencia: g('licencia') || null, tipo_cuenta: g('tipo_cuenta') || 'MONETARIA', contacto_emergencia: g('contacto_emergencia').toUpperCase() || null, telefono_emergencia: g('telefono_emergencia') || null });
       if (!v.nombres || !v.apellidos || !v.fecha_ingreso) { e.target.querySelector('.modal-error').textContent = 'Nombres, apellidos y fecha de ingreso son obligatorios.'; return; }
       const r = nuevo ? await sb.from('nom_empleados').insert({ ...v, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }).select('id').single() : await sb.from('nom_empleados').update(v).eq('id', actual.id).select('id').single();
       if (r.error) { e.target.querySelector('.modal-error').textContent = /unique|duplicate/i.test(r.error.message) ? 'Ese código ya existe.' : window.UI.traducirError(r.error); return; }
@@ -285,13 +347,13 @@
     function pintar() {
       const c = cfg();
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
-        <div class="ec-kpis">${kpi('Novedades', novs.length)}${kpi('Horas extra', sum(novs.filter((n) => n.clase === 'HORAS EXTRA').map((n) => n.cantidad)))}${kpi('Días de ausencia', sum(novs.filter((n) => n.clase !== 'HORAS EXTRA' && n.clase !== 'INGRESO' && n.clase !== 'DESCUENTO').map((n) => n.cantidad)))}${kpi('Otros ingresos', q(sum(novs.filter((n) => n.clase === 'INGRESO').map((n) => n.monto))))}${kpi('Descuentos', q(sum(novs.filter((n) => n.clase === 'DESCUENTO').map((n) => n.monto))))}</div>
+        <div class="ec-kpis">${kpi('Novedades', novs.length)}${kpi('Horas extra', sum(novs.filter((n) => n.clase === 'HORAS EXTRA').map((n) => n.cantidad)))}${kpi('Días de ausencia', sum(novs.filter((n) => n.clase === 'AUSENCIA' || n.clase === 'SUSPENSIÓN IGSS').map((n) => n.cantidad)))}${kpi('Otros ingresos', q(sum(novs.filter((n) => n.clase === 'INGRESO').map((n) => n.monto))))}${kpi('Descuentos', q(sum(novs.filter((n) => n.clase === 'DESCUENTO').map((n) => n.monto))))}</div>
         ${ctx.admin ? `<form class="pf-modform nom-nov" novalidate><label class="campo"><span>Empleado</span><select name="empleado">${B.empleados.filter((e) => e.estado === 'ACTIVO').map((e) => `<option value="${e.id}">${e.codigo} · ${esc(nombre(e))}</option>`).join('')}</select></label>
-          <label class="campo"><span>Clase</span><select name="clase">${['HORAS EXTRA', 'AUSENCIA', 'SUSPENSIÓN IGSS', 'INGRESO', 'DESCUENTO'].map((x) => `<option>${x}</option>`).join('')}</select></label>
+          <label class="campo"><span>Clase</span><select name="clase">${['HORAS EXTRA', 'HORAS ASUETO', 'AUSENCIA', 'SUSPENSIÓN IGSS', 'INGRESO', 'DESCUENTO'].map((x) => `<option>${x}</option>`).join('')}</select></label>
           <label class="campo"><span>Concepto (ingreso o descuento)</span><select name="concepto"><option value="">—</option>${B.conceptos.filter((x) => x.activo).map((x) => `<option value="${x.id}">${esc(x.tipo)} · ${esc(x.nombre)}</option>`).join('')}</select></label>
           <label class="campo"><span>Horas o días</span><input type="number" name="cantidad" step="0.5" min="0" value="0"></label><label class="campo"><span>Monto Q</span><input type="number" name="monto" step="0.01" min="0" value="0"></label>
           <label class="campo pf-just"><span>Descripción</span><input name="descripcion" maxlength="200"></label><button type="submit" class="boton primario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar</button><p class="modal-error tk-error" role="alert"></p></form>` : ''}
-        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Horas extra: en horas (se pagan al 150 %). Ausencia y suspensión IGSS: en días (rebajan el salario). Ingresos y descuentos: monto con su concepto. Toca una novedad pendiente para quitarla.</p>
+        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Horas extra: en horas (se pagan al 150 %); horas en asueto: al doble (art. 128). Ausencia y suspensión IGSS: en días (rebajan el salario). Ingresos y descuentos: monto con su concepto. Toca una novedad pendiente para quitarla.</p>
         ${tabla(c, false)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -446,7 +508,8 @@
       if (f.tipo === 'ORDINARIA') {
         const [n, p] = await Promise.all([sb.from('nom_novedades').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('mes', f.mes).is('planilla_id', null), sb.from('nom_prestamos').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVO')]);
         const novs = (n.data || []).filter((x) => !f.quincena || !x.quincena || x.quincena === f.quincena);
-        ls = act.map((e) => calcularOrdinaria(e, B.par, novs, p.data || [], B.conceptos, f.anio, f.mes, f.quincena)).filter(Boolean);
+        const X = await extrasPeriodo(sb, ctx.sel.loc, f.anio, f.mes, B);
+        ls = act.map((e) => calcularOrdinaria(e, B.par, novs, p.data || [], B.conceptos, f.anio, f.mes, f.quincena, X)).filter(Boolean);
       } else ls = act.map((e) => calcularPrestacion(e, f.tipo, f.anio)).filter(Boolean);
       if (!ls.length) return window.FIN.aviso('No hay empleados para la planilla (revisa el catálogo de empleados)');
       let id = actual && actual.estado === 'CALCULADA' && actual.tipo === f.tipo && actual.mes === f.mes && actual.quincena === f.quincena ? actual.id : null;
@@ -610,4 +673,5 @@
     iniciar();
   }
   Object.keys(DEF).forEach((k) => { window.PANTALLAS[k] = (cont) => reporte(cont, k); });
+  window.NOM = { MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias };
 })();

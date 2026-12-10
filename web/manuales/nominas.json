@@ -1,13 +1,32 @@
 {
- "version": "2026.11e",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Nóminas",
- "resumen": "Personal, novedades, planillas, prestaciones y reportes laborales de Guatemala.",
- "nombresTablas": {},
+ "resumen": "Personal, novedades, movimientos de personal, planillas, prestaciones, tablas legales, cierre y reportes laborales de Guatemala.",
+ "nombresTablas": {
+  "nom_departamentos": "Departamentos",
+  "nom_puestos": "Puestos",
+  "nom_conceptos": "Conceptos de ingreso y descuento",
+  "nom_jornadas": "Jornadas",
+  "nom_isr_tablas": "Tabla de ISR de asalariados",
+  "nom_asuetos": "Días de asueto"
+ },
  "diapositivas": [
   {
    "tipo": "portada",
    "titulo": "Módulo de Nóminas",
    "subtitulo": "Planillas, prestaciones e IGSS según la ley de Guatemala"
+  },
+  {
+   "tipo": "indice",
+   "titulo": "Contenido",
+   "puntos": [
+    "Catálogos › Empleados, Departamentos, Puestos, Conceptos, Parámetros, Jornadas, Bancos para el pago y Motivos",
+    "Registros › Novedades, Préstamos, Vacaciones, Acciones de personal, Suspensiones IGSS y Embargos",
+    "Mantenimientos › Tabla de ISR, Salarios mínimos, Días de asueto y Cuotas IGSS",
+    "Procesos › Planillas, Liquidación, Provisión de prestaciones, Pago bancario, Ajuste anual de ISR y Cierre",
+    "Reportes › Planilla, Boletas, IGSS, ISR, Libro de salarios, Costo, Tablero, Informe del Empleador, Constancias y Pendientes",
+    "Ayuda › Manual del módulo y Preguntas frecuentes"
+   ]
   },
   {
    "tipo": "concepto",
@@ -35,6 +54,52 @@
    ]
   },
   {
+   "tipo": "pasos",
+   "titulo": "Preparar el módulo",
+   "subtitulo": "Nóminas › Catálogos y Mantenimientos",
+   "pasos": [
+    "Revisa los Parámetros de nómina: cuotas, bonificación, salario mínimo y las cuentas contables de la planilla y de la provisión.",
+    "En Jornadas y horarios ajusta las horas por día (de ellas sale el valor de la hora extra) y agrega las jornadas propias de la empresa.",
+    "Registra los Bancos para el pago con la cuenta de la empresa y el formato del archivo.",
+    "En Mantenimientos revisa la tabla de ISR del año, escribe los salarios mínimos y presiona «Generar asuetos nacionales».",
+    "Crea los departamentos, los puestos y la ficha de cada empleado con sus datos del Informe del Empleador."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Movimientos de personal",
+   "subtitulo": "Nóminas › Registros",
+   "pasos": [
+    "Acciones de personal: registra el aumento, cambio de puesto, traslado, baja o reingreso; al «Aprobar y aplicar» cambia la ficha y queda el antes y el después.",
+    "Suspensiones IGSS y licencias: anota el certificado, las fechas y los días que paga la empresa; los demás se rebajan solos de la planilla.",
+    "Embargos judiciales: monto fijo o % de lo devengado con su tope (pensión alimenticia hasta 50 %); se descuentan en cada planilla ordinaria y el saldo baja al pagarla.",
+    "Novedades: horas extra (150 %), horas en asueto (doble), ausencias, otros ingresos y descuentos del mes."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cerrar el mes",
+   "subtitulo": "Nóminas › Procesos",
+   "pasos": [
+    "Calcula, aprueba, paga y contabiliza la planilla del mes.",
+    "Pago bancario: descarga el archivo de acreditamiento de cada banco.",
+    "Provisión de prestaciones: aplica la provisión del mes y genera su partida.",
+    "Cierre de nómina: revisa la lista y cierra el mes; ya no acepta movimientos hasta reabrirlo con motivo.",
+    "En diciembre usa el Ajuste anual de ISR antes de calcular la última planilla del año."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Reportes para la ley y la gerencia",
+   "subtitulo": "Nóminas › Reportes y gráficas",
+   "pasos": [
+    "Planilla del IGSS y Retenciones de ISR para las declaraciones mensuales y anuales.",
+    "Libro de salarios (art. 102) e Informe del Empleador (art. 61 literal a) en Excel.",
+    "Constancias de trabajo, de ingresos y de retención de ISR listas para firmar.",
+    "Tablero de personal, Costo de personal y Vacaciones y préstamos pendientes con gráficas."
+   ]
+  },
+  {
    "tipo": "consejos",
    "titulo": "Buenas prácticas",
    "puntos": [
@@ -42,13 +107,88 @@
     "Registra todas las novedades antes de calcular.",
     "Revisa la planilla del IGSS: todo empleado debe tener afiliación.",
     "Provisiona las prestaciones cada mes para no afectar la liquidez en julio y diciembre.",
-    "Conserva las boletas firmadas como comprobante de pago."
+    "Conserva las boletas firmadas como comprobante de pago.",
+    "Cada enero agrega la tabla de ISR del año y los salarios mínimos del Acuerdo Gubernativo en Mantenimientos, y genera los asuetos del año.",
+    "Aplica la provisión de prestaciones antes de cerrar cada mes y cierra la nómina cuando todo esté pagado y contabilizado.",
+    "Registra los aumentos y cambios con Acciones de personal en lugar de cambiar la ficha: queda el historial y quién autorizó."
    ]
   },
   {
    "tipo": "cierre",
    "titulo": "¡Listo para pagar la planilla!",
    "subtitulo": "Consulta este manual en Nóminas › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Planilla",
+   "p": "¿Cómo se calcula la hora extra?",
+   "r": "Salario ordinario ÷ 30 ÷ horas por día de la jornada del empleado × 1.5 (Código de Trabajo art. 121). Las horas trabajadas en un día de asueto se registran como «HORAS ASUETO» y se pagan al doble (art. 128)."
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Qué cuotas de IGSS usa la planilla?",
+   "r": "La fila vigente de Mantenimientos › Cuotas IGSS, INTECAP e IRTRA: 4.83 % laboral y 12.67 % patronal (10.67 % IGSS + 1 % INTECAP + 1 % IRTRA). Si no hay filas, usa los Parámetros de nómina."
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Cómo se calcula el ISR de cada mes?",
+   "r": "Se proyecta el salario afecto del año, se resta la deducción personal de Q 48,000 y las cuotas IGSS, y se aplica 5 % hasta Q 300,000 de renta imponible y 7 % sobre el excedente (Decreto 10-2012, arts. 72 y 73). El resultado se divide entre 12. La tabla del año está en Mantenimientos."
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿La bonificación incentivo paga IGSS o ISR?",
+   "r": "No paga IGSS ni cuenta para prestaciones (Decreto 37-2001), pero sí es renta para el ISR del empleado."
+  },
+  {
+   "tema": "Registros",
+   "p": "¿Qué pasa con los días de una suspensión del IGSS?",
+   "r": "Los días que no paga la empresa se rebajan solos del salario del mes. El IGSS paga el subsidio según su reglamento. Si la empresa paga los primeros días, escríbelos en «Días que paga la empresa». Las licencias con goce no rebajan nada."
+  },
+  {
+   "tema": "Registros",
+   "p": "¿Cuánto se puede embargar del salario?",
+   "r": "Por pensión alimenticia hasta 50 % del salario; por otras deudas lo que indique la resolución dentro de los límites de los arts. 96 y 97 del Código de Trabajo. El sistema nunca descuenta más del tope ni más de lo disponible después de IGSS, ISR y préstamos."
+  },
+  {
+   "tema": "Registros",
+   "p": "¿Por qué usar Acciones de personal y no cambiar la ficha?",
+   "r": "Porque la acción guarda el antes y el después, la fecha de vigencia, el motivo y quién autorizó; sirve de respaldo ante el Ministerio de Trabajo. Se puede anular la última acción aplicada y la ficha regresa a los datos anteriores."
+  },
+  {
+   "tema": "Mantenimientos",
+   "p": "¿Qué hago cuando cambia el salario mínimo?",
+   "r": "Agrega en Salarios mínimos las filas del nuevo año con el número de Acuerdo Gubernativo y actualiza el salario mínimo de los Parámetros. Las acciones de personal no permiten un salario abajo del mínimo de los parámetros."
+  },
+  {
+   "tema": "Mantenimientos",
+   "p": "¿Cómo se calculan los asuetos de Semana Santa?",
+   "r": "«Generar asuetos nacionales» calcula el Domingo de Pascua del año y marca jueves, viernes y sábado santos. Agrega con «Nuevo» la fiesta del municipio (tipo LOCAL)."
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Para qué sirve la provisión de prestaciones?",
+   "r": "Reserva cada mes el gasto de indemnización (9.72 %), aguinaldo (8.33 %), Bono 14 (8.33 %) y vacaciones (4.17 %) contra un pasivo. Así julio y diciembre no golpean los resultados. Las cuentas y porcentajes están en Parámetros de nómina."
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Qué hace el ajuste anual de ISR?",
+   "r": "Recalcula el ISR del año con todo lo devengado y lo compara con lo retenido. Crea en diciembre una novedad «AJUSTE ISR»: si falta, se retiene; si se retuvo de más, se devuelve como ingreso en la planilla de diciembre."
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Qué impide el cierre de nómina?",
+   "r": "Un mes cerrado no acepta novedades, planillas nuevas, acciones de personal, suspensiones ni provisiones con fecha de ese mes. Para corregir, reábrelo con el motivo; queda en la bitácora."
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Qué contiene el Informe del Empleador?",
+   "r": "Un renglón por trabajador del año con sexo, nacionalidad, DPI, nacimiento, escolaridad, pueblo, idioma, puesto, jornada, fechas de ingreso y baja, días laborados y lo devengado (salario, horas extra, aguinaldo, Bono 14, vacaciones, indemnización y bonificación). Los renglones en amarillo tienen datos incompletos en la ficha."
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo se calculan las vacaciones pendientes?",
+   "r": "15 días hábiles por cada año de servicio (art. 130), proporcional en el año en curso, menos los días gozados registrados. El valor usa el salario diario (salario ÷ 30)."
   }
  ]
 }
