@@ -520,12 +520,19 @@ window.MODULOS = [
             { id: 'kardex-productos', nombre: 'Kardex de Productos', icono: 'ti-list-numbers', descripcion: 'Movimientos de inventario de cada producto por bodega: entradas, salidas, saldo y costo, con su documento de origen.' },
             { id: 'analisis-costos', nombre: 'Análisis de Costos', icono: 'ti-chart-line', descripcion: 'Compras de cada producto con su costo unitario, promedio ponderado, descuentos, bonificaciones, notas de crédito y costo neto.' }
           ]
+        },
+        {
+          subgrupo: 'Precios',
+          icono: 'ti-tags',
+          pantallas: [
+            { id: 'precios-proveedores', nombre: 'Listas de precios de proveedores', icono: 'ti-tags', descripcion: 'Lista de precios de cada proveedor sacada de sus compras (último precio, promedio y variación) con el mejor precio de los demás, su posición, el ahorro posible y el comparativo contra cada proveedor; sin proveedor, el ranking general. Gráficas, PDF y Excel.' }
+          ]
         }
       ]
     },
     opciones: {
       catalogos: ['Compradores', 'Condiciones de pago'],
-      mantenimientos: ['Series de documentos', 'Listas de precios de proveedores'],
+      mantenimientos: ['Series de documentos'],
       procesos: ['Aprobación de órdenes de compra', 'Anulación de documentos'],
       reportes: [],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']

@@ -7138,3 +7138,11 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .cx-antiguedad .ca-sec { font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
 .cx-antiguedad .ca-graficas { display: grid; gap: 12px; }
 .cx-antiguedad .ca-graficas svg { width: 100%; height: auto; border: 1px solid var(--borde); border-radius: 8px; }
+
+/* Compras · Listas de precios de proveedores: secciones, gráficas, nota y colores de la comparación. */
+.pp-precios .ca-sec { font-weight: 600; font-size: 13px; margin: 12px 0 6px; }
+.pp-precios .ca-graficas { display: grid; gap: 12px; margin-top: 8px; }
+.pp-precios .ca-graficas svg { width: 100%; height: auto; border: 1px solid var(--borde); border-radius: 8px; }
+.pp-precios .pp-ok { color: #1f7a52; }
+.pp-precios .ec-kpi.pp-bien b { color: #1f7a52; }
+.pp-precios .pp-nota { font-size: 11.5px; color: var(--texto-suave); margin: 8px 0 0; }
