@@ -7146,3 +7146,13 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .pp-precios .pp-ok { color: #1f7a52; }
 .pp-precios .ec-kpi.pp-bien b { color: #1f7a52; }
 .pp-precios .pp-nota { font-size: 11.5px; color: var(--texto-suave); margin: 8px 0 0; }
+
+/* Compras · Registros (regularización, notas, consignación, contraseñas): la pantalla crece y desplaza la página en vez de recortar el formulario y el detalle. */
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas).ta-espacio { height: auto; min-height: var(--tk-alto); grid-template-rows: auto auto; }
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) > .ta-cuerpo { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) > .ta-cuerpo > .bk-maestro { flex: none; max-height: 300px; min-height: 0; overflow: auto; }
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) > .ta-cuerpo > .bk-detalle { flex: none; overflow: visible; min-height: 0; height: auto; }
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) > .ta-cuerpo > .bk-detalle > .ta-form { flex: none; overflow: visible; height: auto; }
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) .bk-detalle .bm-pestanas { flex: none; min-height: 300px; }
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) .bk-detalle .bm-panel:not([hidden]) { flex: 1 0 auto; min-height: 250px; display: flex; flex-direction: column; }
+#vista :is(.rg-regulariza, .nq-notas, .kq-consig, .bk-contrasenas) .bk-detalle .bm-panel .pc-lineas { flex: 1 0 auto; min-height: 220px; max-height: 55vh; }
