@@ -40,6 +40,10 @@
     estado.locs = global ? l.data : l.data.filter((x) => x.organizacion_id === yo.organizacion_id);
     const org = (id) => estado.orgs.find((x) => x.id === id);
     const loc = (id) => estado.locs.find((x) => x.id === id);
+    // Al abrir, solo los usuarios de la organización de la empresa activa (la del encabezado);
+    // el Super Administrador Global puede elegir otra organización o «Todas».
+    const orgActiva = (loc(yo.localidad_id) || {}).organizacion_id || yo.organizacion_id;
+    if (orgActiva && estado.orgs.some((x) => x.id === orgActiva)) estado.filtroOrg = String(orgActiva);
     const rol = (id, x) => x?.es_global ? 'Super Administrador Global' : x && id === 'superadministrador' ? 'Super Administrador (organización)' : (roles.find((r) => r.id === id) || {}).nombre || id;
 
     cont.innerHTML = '<section class="panel" id="p-usuarios"></section>';
@@ -66,8 +70,12 @@
     // los demás, únicamente los de su organización.
     const deMiOrg = (u) => global || (!!yo.organizacion_id && (u.organizacion_id === yo.organizacion_id ||
       (!u.organizacion_id && !!u.localidad_id && (loc(u.localidad_id) || {}).organizacion_id === yo.organizacion_id)));
-    const migradosVisibles = () => estado.migrados.filter((u) => deMiOrg(u) &&
-      (!estado.filtroOrg || u.organizacion_id === Number(estado.filtroOrg)) &&
+    // Usuario de una organización: su perfil es de ella o entra a alguna de sus empresas.
+    const orgDeLoc = (id) => (loc(id) || {}).organizacion_id;
+    const enOrg = (u) => !estado.filtroOrg || u.organizacion_id === Number(estado.filtroOrg) || orgDeLoc(u.localidad_id) === Number(estado.filtroOrg) ||
+      (u.localidades_adicionales || []).some((id) => orgDeLoc(id) === Number(estado.filtroOrg)) ||
+      (!!estado.pe && estado.pe.some((x) => x.perfil_id === u.id && x.activo && orgDeLoc(x.localidad_id) === Number(estado.filtroOrg)));
+    const migradosVisibles = () => estado.migrados.filter((u) => deMiOrg(u) && enOrg(u) &&
       (!estado.filtroLoc || u.localidad_id === Number(estado.filtroLoc) || (u.localidades_adicionales || []).includes(Number(estado.filtroLoc))));
 
     // Empresas a las que entra el usuario con su rol en cada una; sin el script 96, la empresa del
@@ -75,8 +83,7 @@
     const empresasDe = (u) => estado.pe
       ? estado.pe.filter((x) => x.perfil_id === u.id && x.activo).sort((a, b) => ((loc(a.localidad_id) || {}).codigo || '').localeCompare((loc(b.localidad_id) || {}).codigo || ''))
       : [u.localidad_id, ...(u.localidades_adicionales || [])].filter(Boolean).map((id) => ({ localidad_id: id, rol_id: u.rol_id }));
-    const visibles = () => estado.filas.filter((u) => deMiOrg(u) &&
-      (!estado.filtroOrg || u.organizacion_id === Number(estado.filtroOrg)) &&
+    const visibles = () => estado.filas.filter((u) => deMiOrg(u) && enOrg(u) &&
       (!estado.filtroLoc || u.localidad_id === Number(estado.filtroLoc) || empresasDe(u).some((x) => x.localidad_id === Number(estado.filtroLoc))));
     // «+N» con las otras empresas del usuario y su rol en cada una.
     const masEmpresas = (u) => {
