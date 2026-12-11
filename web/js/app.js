@@ -247,6 +247,10 @@
     if (evento === 'PASSWORD_RECOVERY') { recuperando = true; mostrarAcceso('nueva'); return; }
     if (recuperando) return;
     if (evento === 'SIGNED_OUT' || !sesion) { perfil = null; mostrarAcceso('entrar'); return; }
+    // Al volver a la ventana (otra aplicación de Windows u otra pestaña), Supabase revalida la sesión y vuelve a
+    // emitir SIGNED_IN: si es el mismo usuario y el sistema ya está abierto, no se recarga nada (se conservan los
+    // datos de la pantalla actual). Solo un inicio de sesión real (otro usuario o sistema cerrado) carga todo.
+    if (evento === 'SIGNED_IN' && perfil && sesion.user?.id === perfil.id && !$('app').hidden) return;
     if (evento === 'SIGNED_IN' || evento === 'INITIAL_SESSION') setTimeout(cargarSesion, 0);
   });
 
