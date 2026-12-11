@@ -14,7 +14,7 @@
     'presupuesto-flujo': ['rubros_presupuesto', 'presupuestos'],
     inventarios: ['productos', 'bodegas', 'existencias', 'tomas_fisicas', 'cierres_inventario'],
     'activos-fijos': ['af_tipos', 'af_activos', 'af_ubicaciones', 'af_responsables', 'af_depreciaciones'],
-    nominas: ['nom_departamentos', 'nom_puestos', 'nom_conceptos', 'nom_jornadas', 'nom_isr_tablas', 'nom_asuetos']
+    nominas: ['nom_departamentos', 'nom_puestos', 'nom_tipos_empleado', 'nom_tipos_planilla', 'nom_conceptos', 'nom_jornadas', 'nom_turnos', 'nom_cuotas_igss', 'nom_isr_tablas', 'nom_salarios_minimos', 'nom_asuetos']
   };
   // Columnas que no se muestran ni se envían (identificadores, auditoría y datos de contacto).
   const OCULTA = /(^id$|_id$|^creado_|^modificado_|correo|telefono|ruta|firma|imagen|logo|eslogan|clave|token)/i;
@@ -122,6 +122,26 @@
     v.caja = ca ? `Caja ${ca.codigo} · ${ca.nombre} (fondo ${q(ca.monto_fondo)})` : 'la caja chica';
     v.transaccion = tr ? `${tr.numero} · ${tr.descripcion}` : 'la transacción contable';
     v.cuenta = cc ? `${cc.codigo} · ${cc.nombre}` : 'una cuenta de movimiento';
+    // Nóminas y Activos Fijos: un empleado activo con su unidad y puesto, la última planilla y un activo con su tipo y ubicación.
+    const [em, pl, ac, ta, ub] = await Promise.all([
+      uno('nom_empleados', 'codigo, nombres, apellidos, salario_base, departamento_id, puesto_id', (q) => enLoc(q).eq('estado', 'ACTIVO'), 'codigo'),
+      uno('nom_planillas', 'numero, tipo, anio, mes, quincena', (q) => enLoc(q).neq('estado', 'ANULADA'), 'id', false),
+      uno('af_activos', 'codigo, descripcion', enLoc, 'codigo'),
+      uno('af_tipos', 'codigo, nombre', enLoc, 'codigo'),
+      uno('af_ubicaciones', 'codigo, nombre', enLoc, 'codigo')
+    ]);
+    const [un, pu] = await Promise.all([
+      em?.departamento_id ? uno('nom_departamentos', 'nombre', (x) => x.eq('id', em.departamento_id)) : uno('nom_departamentos', 'nombre', enLoc, 'codigo'),
+      em?.puesto_id ? uno('nom_puestos', 'nombre', (x) => x.eq('id', em.puesto_id)) : uno('nom_puestos', 'nombre', enLoc, 'codigo')
+    ]);
+    v.empleado = em ? `${em.codigo} · ${[em.nombres, em.apellidos].filter(Boolean).join(' ')}` : 'un empleado activo';
+    v.salario = em?.salario_base != null ? q(em.salario_base) : 'el salario base';
+    v.unidad = un?.nombre || 'ADMINISTRACIÓN';
+    v.puesto = pu?.nombre || 'el puesto del empleado';
+    v.planilla = pl ? `planilla ${pl.numero} ${pl.tipo} de ${MESES_TXT[(pl.mes || 1) - 1]} ${pl.anio}${pl.quincena ? ` (${pl.quincena}.ª quincena)` : ''}` : 'la planilla del mes';
+    v.activo = ac ? `${ac.codigo} · ${ac.descripcion}` : 'un activo fijo';
+    v.tipoActivo = ta?.nombre || 'el tipo de activo';
+    v.ubicacion = ub ? `${ub.codigo} · ${ub.nombre}` : 'la ubicación';
     return v;
   }
   const llenar = (t, v) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));

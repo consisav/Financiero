@@ -65,7 +65,7 @@
     const visibles = () => {
       const b = f.buscar.trim().toLowerCase();
       return (B?.empleados || []).filter((e) => (f.estado === 'TODOS' || e.estado === f.estado) && (!f.depto || String(e.departamento_id) === String(f.depto)) && (!f.tipo || String(e.tipo_empleado_id) === String(f.tipo))
-        && (!b || [e.codigo, nombre(e), e.dpi, e.nit, e.afiliacion_igss, puesto(e), deptoTxt(B, e.departamento_id)].some((x) => String(x || '').toLowerCase().includes(b))))
+        && (!b || [e.codigo, nombre(e), e.dpi, e.nit, e.igss_afiliacion, puesto(e), deptoTxt(B, e.departamento_id)].some((x) => String(x || '').toLowerCase().includes(b))))
         .sort((a, c) => {
           const va = f.orden === 'nombre' ? nombre(a) : f.orden === 'ingreso' ? a.fecha_ingreso || '' : f.orden === 'salario' ? total(a) : Number(a.codigo);
           const vc = f.orden === 'nombre' ? nombre(c) : f.orden === 'ingreso' ? c.fecha_ingreso || '' : f.orden === 'salario' ? total(c) : Number(c.codigo);
@@ -85,7 +85,7 @@
             <span class="ta-total"><b>${act.length}</b> activos</span>
             <span class="ta-total"><b>${q(planilla)}</b> planilla mensual</span>
             <span class="ta-total"><b>${q(act.length ? planilla / act.length : 0)}</b> promedio</span>
-            <span class="ta-total sin"><b>${filas.filter((e) => e.estado === 'ACTIVO' && !e.afiliacion_igss).length}</b> sin afiliación IGSS</span>
+            <span class="ta-total sin"><b>${filas.filter((e) => e.estado === 'ACTIVO' && !e.igss_afiliacion).length}</b> sin afiliación IGSS</span>
             <span class="ta-total sin"><b>${filas.filter((e) => !e.persona_id).length}</b> sin persona</span>
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Código, nombre, DPI, NIT, IGSS, puesto…" value="${esc(f.buscar)}" aria-label="Buscar empleados"></label>
@@ -164,7 +164,7 @@
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-briefcase" aria-hidden="true"></i> Puesto y horario</h3><dl>
               ${dato('Unidad organizacional', deptoTxt(B, e.departamento_id))}${dato('Puesto', puesto(e))}${dato('Jornada', e.jornada)}${dato('Contrato', e.tipo_contrato)}${dato('Inicio del puesto', fmt.fechaDia(e.inicio_puesto))}${dato('Marca reloj', `${si(e.marca_reloj)}${e.clave_reloj ? ` · clave ${e.clave_reloj}` : ''}`)}${dato('Paga horas extra', si(e.paga_extras))}${dato('Días de vacaciones', e.dias_vacaciones)}</dl></section>
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-cash" aria-hidden="true"></i> Pago e IGSS</h3><dl>
-              ${dato('Forma de pago', e.forma_pago)}${dato('Banco', e.banco)}${dato('Cuenta', `${e.cuenta_bancaria || ''}${e.tipo_cuenta ? ` (${String(e.tipo_cuenta).toLowerCase()})` : ''}`)}${dato('Afiliación IGSS', e.afiliacion_igss)}${dato('Suspendido IGSS', si(e.suspendido_igss))}${dato('Paga IRTRA', si(e.paga_irtra))}${dato('Carné IRTRA', e.irtra_carne)}</dl></section>
+              ${dato('Forma de pago', e.forma_pago)}${dato('Banco', e.banco)}${dato('Cuenta', `${e.cuenta_bancaria || ''}${e.tipo_cuenta ? ` (${String(e.tipo_cuenta).toLowerCase()})` : ''}`)}${dato('Afiliación IGSS', e.igss_afiliacion)}${dato('Suspendido IGSS', si(e.suspendido_igss))}${dato('Paga IRTRA', si(e.paga_irtra))}${dato('Carné IRTRA', e.irtra_carne)}</dl></section>
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-id" aria-hidden="true"></i> Datos personales</h3><dl>
               ${dato('DPI', e.dpi)}${dato('NIT', e.nit)}${dato('Nacimiento', fmt.fechaDia(e.fecha_nacimiento))}${dato('Teléfono', e.telefono)}${dato('Correo', e.correo)}${dato('Estado civil', e.estado_civil)}${dato('Tipo de sangre', e.tipo_sangre)}${dato('Emergencias', [e.contacto_emergencia, e.telefono_emergencia].filter(Boolean).join(' · '))}</dl></section>
           </div>
@@ -193,7 +193,7 @@
     const cfgExp = () => ({ titulo: 'Consulta de Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'consulta_empleados',
       parametros: [`Empresa: ${empresaDe(ctx)}`, `Estado: ${ESTADOS.find((x) => x[0] === f.estado)[1]}`, f.depto ? `Departamento: ${deptoTxt(B, Number(f.depto))}` : '', f.tipo ? `Tipo: ${tipos.find((t) => String(t.id) === String(f.tipo))?.nombre || ''}` : ''].filter(Boolean),
       columnas: [col('Código', 'numero', 8), col('Empleado', 'texto', 32), col('DPI', 'texto', 16), col('Unidad organizacional', 'texto', 22), col('Puesto', 'texto', 22), col('Tipo', 'texto', 16), col('Ingreso', 'texto', 11), col('Antigüedad', 'texto', 14), col('Salario', 'numero', 12), col('Bonificación', 'numero', 12), col('Total', 'numero', 12), col('Afiliación IGSS', 'texto', 14), col('Estado', 'texto', 11)],
-      filas: visibles().map((e) => ({ valores: [Number(e.codigo), nombre(e), e.dpi || '', deptoTxt(B, e.departamento_id), puesto(e), tipoTxt(e), fmt.fechaDia(e.fecha_ingreso), antiguedad(e), num(e.salario_base), num(e.bonificacion), total(e), e.afiliacion_igss || '', e.estado] })) });
+      filas: visibles().map((e) => ({ valores: [Number(e.codigo), nombre(e), e.dpi || '', deptoTxt(B, e.departamento_id), puesto(e), tipoTxt(e), fmt.fechaDia(e.fecha_ingreso), antiguedad(e), num(e.salario_base), num(e.bonificacion), total(e), e.igss_afiliacion || '', e.estado] })) });
 
     cont.addEventListener('change', async (ev) => {
       const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { sel = null; return cargar(null); }

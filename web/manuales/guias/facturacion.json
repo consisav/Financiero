@@ -13327,5 +13327,373 @@
    ]
   ],
   "notaParametros": "Requiere los scripts 171 y 172 (Reportes gerenciales) en Supabase; el teléfono y correo para reportes salen del script 173."
+ },
+ "facturas-fel-anteriores": {
+  "puntos": [
+   "Consulta de las facturas FEL que la empresa emitió en el sistema anterior (Consisav) y que se migraron desde los archivos de la SAT.",
+   "Es solo consulta: no se modifican ni se anulan aquí; sirve para buscar un documento histórico y para imprimir o exportar listados."
+  ],
+  "pasos": [
+   "Abre Facturación/Ventas › Registros › Facturas › Facturas FEL anteriores.",
+   "Elige la organización y la empresa ({empresa}). El período se llena solo: toda la historia si la empresa tiene hasta 5,000 facturas, o sus últimos tres meses con datos si tiene más.",
+   "Ajusta «Fecha inicial» y «Fecha final» si buscas otro período; arriba del listado se indica cuántas facturas tiene la empresa en total y de qué fecha a qué fecha.",
+   "Filtra por «Tipo de DTE» (FACT, FCAM, NCRE, NDEB…) y por «Estado» (TODAS, VIGENTES o ANULADAS).",
+   "Escribe en el buscador el cliente, NIT, serie o número de autorización para encontrar un documento.",
+   "Ordena por fecha o por valor (ascendente o descendente) con «Ordenar por».",
+   "Selecciona una factura para ver su encabezado: cliente, NIT, autorización, total, IVA, otros impuestos, estado y archivo de origen.",
+   "Presiona «Imprimir en PDF» o «Generar Excel» para obtener el listado de facturas con los filtros aplicados."
+  ],
+  "nota": "Las facturas nuevas se emiten y consultan en Facturación › Registros › Facturas; esta pantalla solo guarda el histórico migrado.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad cuyas facturas migradas se consultan."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fecha",
+      "01/01/2025 – 31/03/2025",
+      "Período de emisión del DTE."
+     ],
+     [
+      "Tipo de DTE",
+      "Lista",
+      "FACT",
+      "Tipos de documento que existen en la información migrada; «Todos» no filtra."
+     ],
+     [
+      "Ordenar por",
+      "Lista",
+      "Fecha ↓",
+      "Fecha o valor, ascendente o descendente."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "VIGENTES",
+      "TODAS, VIGENTES o ANULADAS."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "Cliente, NIT, serie, autorización…",
+      "Filtra el listado por texto."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del listado",
+    "filas": [
+     [
+      "Fecha",
+      "Columna",
+      "15/03/2025",
+      "Fecha de emisión."
+     ],
+     [
+      "Serie · número",
+      "Columna",
+      "A1B2C3D4 · 1234567890",
+      "Identificación del DTE."
+     ],
+     [
+      "Tipo",
+      "Columna",
+      "FACT",
+      "Tipo de documento."
+     ],
+     [
+      "Cliente · NIT",
+      "Columna",
+      "CONSUMIDOR FINAL · CF",
+      "Receptor de la factura."
+     ],
+     [
+      "IVA",
+      "Columna",
+      "107.14",
+      "IVA del documento."
+     ],
+     [
+      "Total",
+      "Columna",
+      "1,000.00",
+      "Valor total."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "VIGENTE",
+      "Vigente o anulada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Imprimir en PDF",
+      "Botón",
+      "",
+      "Listado de facturas con encabezado de la empresa."
+     ],
+     [
+      "Generar Excel",
+      "Botón",
+      "",
+      "El mismo listado en hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "reporte": {
+   "titulo": "Ejemplo del listado · Facturas FEL anteriores",
+   "columnas": [
+    "Fecha",
+    "Serie · número",
+    "Tipo",
+    "Cliente · NIT",
+    "IVA",
+    "Total",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "15/03/2025",
+     "A1B2C3D4 · 1234567890",
+     "FACT",
+     "CONSUMIDOR FINAL · CF",
+     "107.14",
+     "1,000.00",
+     "VIGENTE"
+    ],
+    [
+     "16/03/2025",
+     "A1B2C3D4 · 1234567891",
+     "FACT",
+     "DISTRIBUIDORA EJEMPLO · 1234567-8",
+     "535.71",
+     "5,000.00",
+     "VIGENTE"
+    ],
+    [
+     "18/03/2025",
+     "E5F6A7B8 · 2233445566",
+     "NCRE",
+     "DISTRIBUIDORA EJEMPLO · 1234567-8",
+     "-53.57",
+     "-500.00",
+     "VIGENTE"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "3 documentos",
+    "589.28",
+    "5,500.00",
+    ""
+   ]
+  },
+  "voz": "Facturas FEL anteriores de {empresa}: tres documentos por cinco mil quinientos quetzales, con quinientos ochenta y nueve quetzales de IVA."
+ },
+ "libro-ventas-anterior": {
+  "puntos": [
+   "Libro de ventas migrado del sistema anterior (Consisav): resúmenes diarios por serie y tipo de documento, con los documentos que incluye cada resumen y su partida contable.",
+   "Es solo consulta, útil para cuadrar ventas e IVA de períodos anteriores al nuevo sistema."
+  ],
+  "pasos": [
+   "Abre Facturación/Ventas › Registros › Facturas › Libro de ventas anterior.",
+   "Elige la organización y la empresa ({empresa}).",
+   "Indica «Fecha inicial» y «Fecha final» del período que quieres revisar.",
+   "Filtra por «Serie» y por «Estado», y ordena el listado con «Ordenar por».",
+   "Usa el buscador (serie, documento, póliza…) para encontrar un resumen.",
+   "Revisa en cada resumen: serie y tipo, del · al (rango de documentos), número de documentos, bienes, servicios, exento, exportación, IVA y total.",
+   "Selecciona un resumen para ver sus documentos uno por uno y la partida contable (cuenta, debe y haber) con su número de póliza.",
+   "Presiona «Imprimir en PDF» o «Generar Excel» y elige «Resumido» (el listado de resúmenes) o «Detallado» (cada resumen con sus documentos)."
+  ],
+  "nota": "Los totales de bienes, servicios e IVA deben cuadrar con el libro de ventas presentado a la SAT en esos meses.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad del libro migrado."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fecha",
+      "01/01/2025 – 31/01/2025",
+      "Período de los resúmenes."
+     ],
+     [
+      "Serie",
+      "Lista",
+      "A",
+      "Serie de los documentos."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "TODAS",
+      "Estado de los resúmenes."
+     ],
+     [
+      "Ordenar por",
+      "Lista",
+      "Fecha ↓",
+      "Orden del listado."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "Serie, documento, póliza…",
+      "Filtra por texto."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas de resúmenes",
+    "filas": [
+     [
+      "Fecha",
+      "Columna",
+      "05/01/2025",
+      "Día del resumen."
+     ],
+     [
+      "Serie · tipo",
+      "Columna",
+      "A · FACT",
+      "Serie y tipo de documento."
+     ],
+     [
+      "Del · al",
+      "Columna",
+      "1520 – 1585",
+      "Primer y último documento del día."
+     ],
+     [
+      "Docs.",
+      "Columna",
+      "66",
+      "Cantidad de documentos."
+     ],
+     [
+      "Bienes / Servicios / Exento / Export.",
+      "Columna",
+      "8,500.00",
+      "Ventas por clase."
+     ],
+     [
+      "IVA",
+      "Columna",
+      "1,232.14",
+      "IVA débito."
+     ],
+     [
+      "Total",
+      "Columna",
+      "11,500.00",
+      "Total del resumen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle del resumen",
+    "filas": [
+     [
+      "Documento / Nombre / Serie electrónica",
+      "Columna",
+      "1520 · CONSUMIDOR FINAL",
+      "Cada documento del resumen."
+     ],
+     [
+      "Póliza",
+      "Texto",
+      "2025-01-0045",
+      "Partida contable del resumen."
+     ],
+     [
+      "Cuenta / Debe / Haber",
+      "Columna",
+      "4.1.1.01 · VENTAS",
+      "Líneas de la partida."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Imprimir en PDF",
+      "Botón",
+      "Resumido o detallado",
+      "Libro con encabezado de la empresa."
+     ],
+     [
+      "Generar Excel",
+      "Botón",
+      "Resumido o detallado",
+      "El libro en hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · Libro de ventas anterior (resumido)",
+   "columnas": [
+    "Fecha",
+    "Serie · tipo",
+    "Del · al",
+    "Docs.",
+    "Bienes",
+    "Servicios",
+    "IVA",
+    "Total"
+   ],
+   "filas": [
+    [
+     "05/01/2025",
+     "A · FACT",
+     "1520 – 1585",
+     "66",
+     "8,500.00",
+     "3,000.00",
+     "1,232.14",
+     "11,500.00"
+    ],
+    [
+     "06/01/2025",
+     "A · FACT",
+     "1586 – 1630",
+     "45",
+     "6,000.00",
+     "1,840.00",
+     "840.00",
+     "7,840.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "111",
+    "14,500.00",
+    "4,840.00",
+    "2,072.14",
+    "19,340.00"
+   ]
+  },
+  "voz": "Libro de ventas anterior de {empresa}: ciento once documentos por diecinueve mil trescientos cuarenta quetzales, con dos mil setenta y dos quetzales de IVA."
  }
 }

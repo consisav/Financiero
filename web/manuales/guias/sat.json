@@ -3806,5 +3806,651 @@
     "Certificado si tiene autorización; pendiente si no; anulado si el documento se anuló."
    ]
   ]
+ },
+ "obtener-facturas-sat": {
+  "puntos": [
+   "Trae las facturas que la SAT registra como recibidas por el NIT de la empresa en un mes y muestra si cada una ya está registrada en compras.",
+   "Descarga guiada desde la Agencia Virtual de la SAT: valida el NIT y las fechas, no duplica las ya cargadas y las guarda igual que la carga de facturas SAT. La descarga en línea por el certificador (COFIDI) está pendiente."
+  ],
+  "pasos": [
+   "Entra a Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras y elige la «Empresa» ({empresa}).",
+   "Revisa el «NIT receptor (Datos del emisor)»: se toma de Integraciones SAT › Catálogos › Datos del emisor; si dice «Sin registrar», regístralo primero.",
+   "Elige el «Año» (desde 2019) y el «Mes»; por omisión es el mes anterior, el que se declara. Abajo ves las facturas ya guardadas de ese mes.",
+   "Paso 1 «Abrir la consulta de la SAT»: presiona «Abrir Agencia Virtual»; se abre el portal de la SAT en otra pestaña y entras con tu usuario y clave (no se guardan en el sistema).",
+   "Paso 2 «Descargar DTE recibidos»: en la Agencia Virtual ve a Consulta de DTE › Recibidos, usa las fechas del mes (presiona «Copiar fechas» para copiarlas) y descarga el resultado en Excel o CSV.",
+   "Paso 3 «Subir el archivo»: arrastra el archivo (.xlsx, .xls o .csv) a la zona o haz clic para elegirlo.",
+   "Revisa las validaciones: archivo y filas, NIT receptor que coincide (si es de otro NIT se bloquea el guardado), facturas fuera del mes (se guardan en su propio mes) y las que ya estaban cargadas (se actualizan, no se duplican).",
+   "Si el receptor viene con un CUI (DPI) de 13 dígitos, un administrador puede presionar «Es el DPI del propietario: registrar CUI …» para guardarlo en Datos del emisor y validar de nuevo.",
+   "Revisa los indicadores: Facturas en el archivo, Nuevas, Ya en compras, Sin registrar (con su monto), Anuladas y Total · IVA.",
+   "Usa las pestañas Todas, Sin registrar, Ya en compras y Anuladas; cada factura muestra su «Estado en el sistema»: la compra que le corresponde (o Caja chica), Ya cargada · sin registrar, Nueva · sin registrar o Anulada.",
+   "Presiona «Guardar n facturas» para guardarlas con todas las columnas del archivo, o «Descartar» para quitar el archivo.",
+   "Después usa «Generar compras en Carga Facturas SAT» para continuar el proceso.",
+   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial."
+  ],
+  "nota": "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras; las anuladas no suman al total ni generan crédito fiscal.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+     ],
+     [
+      "NIT receptor (Datos del emisor)",
+      "Texto",
+      "1234567-8",
+      "NIT de la empresa (solo lectura)."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Desde 2019 hasta el año actual."
+     ],
+     [
+      "Mes",
+      "Lista",
+      "{mes}",
+      "Mes a consultar."
+     ],
+     [
+      "Cargas anteriores",
+      "Botón",
+      "",
+      "Abre Carga Facturas SAT."
+     ]
+    ]
+   },
+   {
+    "grupo": "Descarga guiada",
+    "filas": [
+     [
+      "Abrir Agencia Virtual",
+      "Botón",
+      "",
+      "Abre el portal de la SAT en otra pestaña."
+     ],
+     [
+      "Copiar fechas",
+      "Botón",
+      "01/11/2026 - 30/11/2026",
+      "Copia el rango del mes al portapapeles."
+     ],
+     [
+      "Subir el archivo",
+      "Campo",
+      "dte_recibidos_noviembre.xlsx",
+      ".xlsx, .xls o .csv descargado de la SAT."
+     ],
+     [
+      "Validaciones",
+      "Indicador",
+      "NIT receptor coincide",
+      "Archivo, NIT, fechas del mes y ya cargadas."
+     ],
+     [
+      "Registrar CUI",
+      "Botón",
+      "",
+      "Guarda el DPI del propietario en Datos del emisor (solo administrador)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Descarga en línea",
+    "filas": [
+     [
+      "Descargar de la SAT",
+      "Botón",
+      "Próximamente",
+      "Deshabilitado: pendiente del manual del web service de COFIDI."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Facturas del período / en el archivo",
+      "Indicador",
+      "3",
+      "Con el número de proveedores."
+     ],
+     [
+      "Nuevas",
+      "Indicador",
+      "1",
+      "Se agregan."
+     ],
+     [
+      "Ya en compras",
+      "Indicador",
+      "1",
+      "% registradas."
+     ],
+     [
+      "Sin registrar",
+      "Indicador",
+      "1 · Q 33,600.00",
+      "Nuevas y ya cargadas sin registrar."
+     ],
+     [
+      "Anuladas",
+      "Indicador",
+      "1",
+      "No suman al total."
+     ],
+     [
+      "Total · IVA",
+      "Indicador",
+      "Q 34,720.00 · IVA Q 3,720.00",
+      "Sin anuladas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha",
+      "Columna",
+      "03/11/2026",
+      ""
+     ],
+     [
+      "Tipo",
+      "Columna",
+      "FACT",
+      "Tipo de DTE."
+     ],
+     [
+      "Serie · Número",
+      "Columna",
+      "A1B2C3D4 · 2847561234",
+      ""
+     ],
+     [
+      "Autorización",
+      "Columna",
+      "A1B2C3D4-A9B8…",
+      "Número de autorización (recortado)."
+     ],
+     [
+      "NIT emisor",
+      "Columna",
+      "12345678",
+      ""
+     ],
+     [
+      "Emisor",
+      "Columna",
+      "DISTRIBUIDORA EL SOL",
+      ""
+     ],
+     [
+      "Gran total",
+      "Columna",
+      "1,120.00",
+      ""
+     ],
+     [
+      "IVA",
+      "Columna",
+      "120.00",
+      ""
+     ],
+     [
+      "Estado en el sistema",
+      "Columna",
+      "Compra 1532",
+      "Registrada, ya cargada, nueva o anulada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pie",
+    "filas": [
+     [
+      "Descartar",
+      "Botón",
+      "",
+      "Quita el archivo sin guardar."
+     ],
+     [
+      "Guardar n facturas",
+      "Botón",
+      "Guardar 3 facturas",
+      "Deshabilitado si el NIT no coincide."
+     ],
+     [
+      "Generar compras en Carga Facturas SAT",
+      "Botón",
+      "",
+      "Siguiente paso."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime la lista filtrada."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la lista con autofiltro."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Año y mes",
+    "Mes anterior",
+    "Rango de fechas de la consulta y de las facturas guardadas."
+   ],
+   [
+    "Archivo",
+    ".xlsx / .xls / .csv de la SAT",
+    "",
+    "Debe traer las columnas de la consulta de DTE."
+   ],
+   [
+    "NIT receptor",
+    "NIT o CUI registrado",
+    "Datos del emisor",
+    "Si no coincide, no se guarda."
+   ],
+   [
+    "Ya cargadas",
+    "Por número de autorización",
+    "",
+    "Se actualizan sin duplicarse."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Facturas de compras obtenidas de la SAT · Noviembre 2026",
+   "puntos": [
+    "Filtro: Todas."
+   ],
+   "columnas": [
+    "Fecha",
+    "Tipo",
+    "Serie · Número",
+    "NIT emisor",
+    "Emisor",
+    "Gran total",
+    "IVA",
+    "Estado en el sistema"
+   ],
+   "filas": [
+    [
+     "03/11/2026",
+     "FACT",
+     "A1B2C3D4 · 2847561234",
+     "12345678",
+     "DISTRIBUIDORA EL SOL",
+     "1,120.00",
+     "120.00",
+     "Compra 1532"
+    ],
+    [
+     "12/11/2026",
+     "FACT",
+     "E4F5A6B7 · 3344556677",
+     "76543210",
+     "{proveedor}",
+     "33,600.00",
+     "3,600.00",
+     "Nueva · sin registrar"
+    ],
+    [
+     "20/11/2026",
+     "FCAM",
+     "F8A9B0C1 · 7788990011",
+     "45678901",
+     "FERRETERÍA LA UNIÓN",
+     "2,240.00",
+     "240.00",
+     "Anulada 21/11/2026"
+    ]
+   ],
+   "totales": [
+    "Total (3 facturas, sin 1 anuladas)",
+    "",
+    "",
+    "",
+    "",
+    "34,720.00",
+    "3,720.00",
+    ""
+   ],
+   "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00."
+  },
+  "voz": "En noviembre la SAT registra tres facturas recibidas; dos vigentes por treinta y cuatro mil setecientos veinte quetzales, y una de treinta y tres mil seiscientos todavía no está registrada en compras."
+ },
+ "obtener-facturas-ventas-sat": {
+  "puntos": [
+   "Trae las facturas que la SAT registra como emitidas por el NIT de la empresa en un mes y muestra si cada una está en las ventas del sistema.",
+   "Descarga guiada desde la Agencia Virtual de la SAT: valida el NIT y las fechas, no duplica las ya cargadas y las guarda igual que la carga de facturas SAT. La descarga en línea por el certificador (COFIDI) está pendiente."
+  ],
+  "pasos": [
+   "Entra a Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Ventas y elige la «Empresa» ({empresa}).",
+   "Revisa el «NIT emisor (Datos del emisor)»: se toma de Integraciones SAT › Catálogos › Datos del emisor; si dice «Sin registrar», regístralo primero.",
+   "Elige el «Año» (desde 2019) y el «Mes»; por omisión es el mes anterior, el que se declara. Abajo ves las facturas ya guardadas de ese mes.",
+   "Paso 1 «Abrir la consulta de la SAT»: presiona «Abrir Agencia Virtual»; se abre el portal de la SAT en otra pestaña y entras con tu usuario y clave (no se guardan en el sistema).",
+   "Paso 2 «Descargar DTE emitidos»: en la Agencia Virtual ve a Consulta de DTE › Emitidos, usa las fechas del mes (presiona «Copiar fechas» para copiarlas) y descarga el resultado en Excel o CSV.",
+   "Paso 3 «Subir el archivo»: arrastra el archivo (.xlsx, .xls o .csv) a la zona o haz clic para elegirlo.",
+   "Revisa las validaciones: archivo y filas, NIT emisor que coincide (si es de otro NIT se bloquea el guardado), facturas fuera del mes (se guardan en su propio mes) y las que ya estaban cargadas (se actualizan, no se duplican).",
+   "Si el emisor viene con un CUI (DPI), regístralo en Integraciones SAT › Datos del emisor y vuelve a cargar el archivo.",
+   "Revisa los indicadores: Facturas en el archivo, Nuevas, Ya en ventas, No están en ventas (con su monto), Anuladas y Total · IVA.",
+   "Usa las pestañas Todas, No están en ventas, Ya en ventas y Anuladas; cada factura muestra su «Estado en el sistema»: la factura o nota de venta que le corresponde, Ya cargada · sin registrar, Nueva · no está en ventas o Anulada.",
+   "Presiona «Guardar n facturas» para guardarlas con todas las columnas del archivo, o «Descartar» para quitar el archivo.",
+   "Después usa «Ver Facturas FEL anteriores» para continuar el proceso.",
+   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial."
+  ],
+  "nota": "Las facturas guardadas alimentan Facturas FEL anteriores y la comparación con las ventas del sistema; las anuladas no suman al total.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+     ],
+     [
+      "NIT emisor (Datos del emisor)",
+      "Texto",
+      "1234567-8",
+      "NIT de la empresa (solo lectura)."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Desde 2019 hasta el año actual."
+     ],
+     [
+      "Mes",
+      "Lista",
+      "{mes}",
+      "Mes a consultar."
+     ],
+     [
+      "Cargas anteriores",
+      "Botón",
+      "",
+      "Abre Facturas FEL anteriores."
+     ]
+    ]
+   },
+   {
+    "grupo": "Descarga guiada",
+    "filas": [
+     [
+      "Abrir Agencia Virtual",
+      "Botón",
+      "",
+      "Abre el portal de la SAT en otra pestaña."
+     ],
+     [
+      "Copiar fechas",
+      "Botón",
+      "01/11/2026 - 30/11/2026",
+      "Copia el rango del mes al portapapeles."
+     ],
+     [
+      "Subir el archivo",
+      "Campo",
+      "dte_emitidos_noviembre.xlsx",
+      ".xlsx, .xls o .csv descargado de la SAT."
+     ],
+     [
+      "Validaciones",
+      "Indicador",
+      "NIT emisor coincide",
+      "Archivo, NIT, fechas del mes y ya cargadas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Descarga en línea",
+    "filas": [
+     [
+      "Descargar de la SAT",
+      "Botón",
+      "Próximamente",
+      "Deshabilitado: pendiente del manual del web service de COFIDI."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Facturas del período / en el archivo",
+      "Indicador",
+      "3",
+      "Con el número de clientes."
+     ],
+     [
+      "Nuevas",
+      "Indicador",
+      "1",
+      "Se agregan."
+     ],
+     [
+      "Ya en ventas",
+      "Indicador",
+      "1",
+      "% registradas."
+     ],
+     [
+      "No están en ventas",
+      "Indicador",
+      "1 · Q 33,600.00",
+      "Nuevas y ya cargadas sin registrar."
+     ],
+     [
+      "Anuladas",
+      "Indicador",
+      "1",
+      "No suman al total."
+     ],
+     [
+      "Total · IVA",
+      "Indicador",
+      "Q 34,720.00 · IVA Q 3,720.00",
+      "Sin anuladas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha",
+      "Columna",
+      "03/11/2026",
+      ""
+     ],
+     [
+      "Tipo",
+      "Columna",
+      "FACT",
+      "Tipo de DTE."
+     ],
+     [
+      "Serie · Número",
+      "Columna",
+      "A1B2C3D4 · 2847561234",
+      ""
+     ],
+     [
+      "Autorización",
+      "Columna",
+      "A1B2C3D4-A9B8…",
+      "Número de autorización (recortado)."
+     ],
+     [
+      "NIT cliente",
+      "Columna",
+      "12345678",
+      ""
+     ],
+     [
+      "Cliente",
+      "Columna",
+      "CONSTRUCTORA DEL VALLE, S.A.",
+      ""
+     ],
+     [
+      "Gran total",
+      "Columna",
+      "1,120.00",
+      ""
+     ],
+     [
+      "IVA",
+      "Columna",
+      "120.00",
+      ""
+     ],
+     [
+      "Estado en el sistema",
+      "Columna",
+      "Factura 245",
+      "Registrada, ya cargada, nueva o anulada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pie",
+    "filas": [
+     [
+      "Descartar",
+      "Botón",
+      "",
+      "Quita el archivo sin guardar."
+     ],
+     [
+      "Guardar n facturas",
+      "Botón",
+      "Guardar 3 facturas",
+      "Deshabilitado si el NIT no coincide."
+     ],
+     [
+      "Ver Facturas FEL anteriores",
+      "Botón",
+      "",
+      "Siguiente paso."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime la lista filtrada."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la lista con autofiltro."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Año y mes",
+    "Mes anterior",
+    "Rango de fechas de la consulta y de las facturas guardadas."
+   ],
+   [
+    "Archivo",
+    ".xlsx / .xls / .csv de la SAT",
+    "",
+    "Debe traer las columnas de la consulta de DTE."
+   ],
+   [
+    "NIT emisor",
+    "NIT o CUI registrado",
+    "Datos del emisor",
+    "Si no coincide, no se guarda."
+   ],
+   [
+    "Ya cargadas",
+    "Por número de autorización",
+    "",
+    "Se actualizan sin duplicarse."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Facturas de ventas obtenidas de la SAT · Noviembre 2026",
+   "puntos": [
+    "Filtro: Todas."
+   ],
+   "columnas": [
+    "Fecha",
+    "Tipo",
+    "Serie · Número",
+    "NIT cliente",
+    "Cliente",
+    "Gran total",
+    "IVA",
+    "Estado en el sistema"
+   ],
+   "filas": [
+    [
+     "03/11/2026",
+     "FACT",
+     "B7C8D9E0 · 1122334455",
+     "12345678",
+     "CONSTRUCTORA DEL VALLE, S.A.",
+     "1,120.00",
+     "120.00",
+     "Factura 245"
+    ],
+    [
+     "12/11/2026",
+     "FACT",
+     "C1D2E3F4 · 5566778899",
+     "87654321",
+     "COMERCIAL SAN JOSÉ",
+     "33,600.00",
+     "3,600.00",
+     "Nueva · no está en ventas"
+    ],
+    [
+     "20/11/2026",
+     "FACT",
+     "D5E6F7A8 · 9988776655",
+     "CF",
+     "CONSUMIDOR FINAL",
+     "2,240.00",
+     "240.00",
+     "Anulada 21/11/2026"
+    ]
+   ],
+   "totales": [
+    "Total (3 facturas, sin 1 anuladas)",
+    "",
+    "",
+    "",
+    "",
+    "34,720.00",
+    "3,720.00",
+    ""
+   ],
+   "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00."
+  },
+  "voz": "En noviembre la SAT registra tres facturas emitidas; dos vigentes por treinta y cuatro mil setecientos veinte quetzales, y una de treinta y tres mil seiscientos todavía no está en las ventas del sistema."
  }
 }

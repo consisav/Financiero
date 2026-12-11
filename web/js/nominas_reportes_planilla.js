@@ -236,7 +236,7 @@
         titulo: 'Boletas de pago', parametros: S.params([p ? `Planilla: ${periodoTxt(p)}` : 'Sin planilla', ...(p?.fecha_pago ? [`Fecha de pago: ${fmt.fechaDia(p.fecha_pago)}`] : [])]),
         base: 'Código de Trabajo, art. 102 literal c) y art. 92',
         kpis: [['Boletas', items.length], ['Total devengado', q(sum(items.map((x) => x.total_ingresos)))], ['Total descuentos', q(sum(items.map((x) => x.total_descuentos))), 'pc-rojo'], ['Líquido a pagar', q(sum(items.map((x) => x.liquido))), 'ec-fin']],
-        aviso: p ? '«PDF» imprime la boleta individual de cada empleado (dos por hoja, con copia de firma de recibido); «Excel» descarga este resumen.' : '',
+        aviso: p ? '«PDF» imprime la boleta individual de cada empleado (dos por hoja, con espacio para la firma de recibido); «Excel» descarga este resumen.' : '',
         columnas: [col('Código', 'texto', 7), col('Empleado', 'texto', 30), col('Puesto', 'texto', 18), col('DPI', 'texto', 15), col('Días', 'numero', 6), col('Devengado', 'monto', 13), col('Descuentos', 'monto', 12), col('Líquido', 'monto', 13), col('Forma de pago', 'texto', 13), col('Banco y cuenta', 'texto', 22)],
         filas, vacio: 'No hay planillas con esos parámetros.', firmas: ['Elaboró', 'Autorizó']
       };
@@ -317,7 +317,7 @@
         kpis: [['Asalariados', items.length], ['Con retención', conRet], ['Renta afecta', q(sum(items.map((x) => x.afecto_isr)))], ['ISR retenido', q(tot), 'ec-fin'], ['Promedio mensual', q(tot / meses.length)]],
         columnas: [col('NIT', 'texto', 12), col('Empleado', 'texto', 30), col('DPI', 'texto', 15), col('Renta afecta', 'monto', 13), col('IGSS laboral', 'monto', 11), ...meses.map((m) => col(M3[m - 1], 'monto', 9)), col('Total retenido', 'monto', 13)],
         filas, vacio: 'No hay retenciones de ISR en el período.', firmas: ['Elaboró', 'Contador', 'Representante legal'],
-        notas: items.length ? ['El ISR retenido se entera a la SAT dentro de los primeros 10 días hábiles del mes siguiente (formulario SAT-1331).', 'Al finalizar el año o al retirarse el empleado, extiende la constancia de retención (Nóminas › Personal › Constancias).'] : [],
+        notas: items.length ? ['El ISR retenido se entera a la SAT dentro de los primeros 10 días hábiles del mes siguiente (formulario SAT-1331).', 'Al finalizar el año o al retirarse el empleado, extiende la constancia de retención (Nóminas › Reportes y gráficas › Personal › Constancias).'] : [],
         graficas: items.length ? [G().columnas('ISR retenido por mes (Q)', meses.map((m) => M3[m - 1]), [{ nombre: 'ISR', color: G().COLORES.AZUL, valores: meses.map((m) => sum(items.map((x) => porMes(x, m)))) }])] : []
       };
     }
@@ -347,7 +347,7 @@
         [...porMes.entries()].sort((a, b) => a[1][0].p.mes - b[1][0].p.mes || a[1][0].p.quincena - b[1][0].p.quincena).forEach(([, ls]) => { const p = ls[0].p; filas.push({ valores: vals(ls, `${M3[p.mes - 1]} ${p.anio}${p.quincena ? ` Q${p.quincena}` : ''}${p.tipo !== 'ORDINARIA' ? ` · ${p.tipo}` : ''}`, e) }); });
         filas.push({ valores: vals(x.ls, 'Total del período', e), tipo: 'subtotal' });
       });
-      if (items.length) filas.push({ valores: vals(items.flatMap((x) => x.ls), `Total general (${items.length} trabajadores)`), tipo: 'total' });
+      if (items.length) filas.push({ valores: vals(items.flatMap((x) => x.ls), `Total general (${items.length} trabajador${items.length === 1 ? "" : "es"})`), tipo: 'total' });
       return {
         titulo: 'Libro de salarios', parametros: S.params([`Período: ${rango(f)}`, 'Autorizado por la Dirección General de Trabajo']),
         base: 'Código de Trabajo, art. 102 · Acuerdo Gubernativo 137-2004 (libro de salarios)',

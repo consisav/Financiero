@@ -9763,5 +9763,977 @@
     "Las compras en otra moneda se convierten con su tipo de cambio."
    ]
   ]
+ },
+ "carga-xml-fel": {
+  "puntos": [
+   "Carga las facturas electrónicas (FEL) desde sus archivos XML, sueltos o dentro de un .zip, sin necesitar el archivo de la SAT.",
+   "Valida certificación, NIT de la empresa, repetidas, anulaciones y totales, muestra el detalle de productos y guarda el lote en la misma carga de Carga Facturas SAT, donde después se clasifican y generan las compras."
+  ],
+  "pasos": [
+   "Entra a Compras › Procesos › Carga XML FEL (también está en Facturación y ventas › Procesos) y elige la «Empresa» ({empresa}).",
+   "Verifica la marca «NIT empresa» del encabezado: se toma de Integraciones SAT › Datos del emisor; sin NIT todas las facturas se rechazan.",
+   "Elige la pestaña «Facturas recibidas» (compras: el NIT de la empresa debe venir como receptor) o «Facturas emitidas» (ventas: como emisor). Al cambiar de pestaña se limpia el lote.",
+   "Paso 1 «Subir XML o ZIP»: arrastra los archivos a la zona o haz clic para elegirlos; acepta varios .xml a la vez o un .zip, hasta 3,000 documentos (solo con permiso de edición).",
+   "Paso 2 «Validar»: cada documento queda como Nueva, Se actualiza (ya estaba cargada; no pierde su clasificación), Revisar (total que no cuadra con el detalle o moneda distinta de GTQ), Anulación, Repetida o Rechazada (no es XML válido, no es FEL, no está certificado, es de otro NIT o es un PDF).",
+   "Revisa los indicadores: Listas para guardar, Total vigente, IVA, Período y Rechazadas.",
+   "Usa las pestañas Todas, Listas, Para revisar y Rechazadas, y el buscador (proveedor o cliente, NIT, serie, número o archivo).",
+   "Abre el detalle de una factura con la flecha: autorización, emisión, tipo, moneda, emisor, establecimiento, afiliación IVA, receptor, certificador, impuestos especiales y la tabla de productos y servicios con el gran total.",
+   "Si un XML de anulación viene en el lote, su factura se guarda como anulada; si anula una factura ya cargada, se marcará como anulada al guardar.",
+   "Para sumar archivos vuelve a soltarlos en «Agregar más archivos al lote»; «Nuevo lote» limpia todo.",
+   "Paso 3: presiona «Guardar n facturas» (o «Guardar anulaciones» si solo hay anulaciones de facturas ya cargadas). Las rechazadas no se guardan.",
+   "Al terminar aparece «Carga … guardada» con nuevas, actualizadas y anuladas, y el botón «Clasificar y generar en Carga Facturas SAT» (o «Ver en Facturas FEL anteriores» en ventas).",
+   "En Compras › Procesos › Carga Facturas SAT clasifica las facturas y genera las compras; el detalle de productos queda guardado con cada factura."
+  ],
+  "nota": "El PDF de la factura no sirve: solo el XML certificado trae los datos y el número de autorización de la SAT.",
+  "elementos": [
+   {
+    "grupo": "Encabezado",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+     ],
+     [
+      "NIT empresa",
+      "Indicador",
+      "1234567-8",
+      "NIT de Datos del emisor contra el que se valida."
+     ],
+     [
+      "Facturas recibidas / Facturas emitidas",
+      "Pestaña",
+      "Facturas recibidas",
+      "Modo compras o ventas; al cambiar se limpia el lote."
+     ],
+     [
+      "Nuevo lote",
+      "Botón",
+      "",
+      "Limpia el lote para empezar otro."
+     ],
+     [
+      "Pasos",
+      "Indicador",
+      "1 Subir XML o ZIP · 2 Validar · 3 Guardar y clasificar",
+      "Avance del proceso."
+     ]
+    ]
+   },
+   {
+    "grupo": "Zona de carga",
+    "filas": [
+     [
+      "Arrastra aquí los XML de las facturas",
+      "Campo",
+      "facturas_noviembre.zip",
+      "Varios .xml o un .zip; hasta 3,000 documentos."
+     ],
+     [
+      "Reglas",
+      "Texto",
+      "",
+      "Solo certificados, repetida una vez, se actualiza la ya cargada, la anulación marca su factura, guarda el detalle de productos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Listas para guardar",
+      "Indicador",
+      "2 de 3",
+      "Nuevas, por actualizar y para revisar."
+     ],
+     [
+      "Total vigente",
+      "Indicador",
+      "Q 1,680.00",
+      "Gran total de las válidas no anuladas."
+     ],
+     [
+      "IVA",
+      "Indicador",
+      "Q 180.00",
+      "IVA de las válidas no anuladas."
+     ],
+     [
+      "Período",
+      "Indicador",
+      "05/11/2026 al 18/11/2026",
+      "Primera y última fecha de emisión."
+     ],
+     [
+      "Rechazadas",
+      "Indicador",
+      "1",
+      "Errores y repetidas; también cuenta las anulaciones."
+     ]
+    ]
+   },
+   {
+    "grupo": "Filtros de la lista",
+    "filas": [
+     [
+      "Todas / Listas / Para revisar / Rechazadas",
+      "Pestaña",
+      "Listas 2",
+      "Filtran los documentos con su cantidad."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "DISTRIBUIDORA",
+      "Proveedor o cliente, NIT, serie, número o archivo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Documento",
+      "Columna",
+      "FACT A1B2C3D4 · 2847561234 · 05/11/2026",
+      "Tipo, serie, número y fecha."
+     ],
+     [
+      "Emisor / Cliente",
+      "Columna",
+      "DISTRIBUIDORA EL SOL · NIT 1234567-8",
+      "La contraparte."
+     ],
+     [
+      "Archivo",
+      "Columna",
+      "factura_001.xml",
+      "Nombre del archivo (o zip › archivo)."
+     ],
+     [
+      "Productos",
+      "Columna",
+      "3",
+      "Líneas del detalle."
+     ],
+     [
+      "Total",
+      "Columna",
+      "1,120.00",
+      "Gran total (con la moneda si no es GTQ)."
+     ],
+     [
+      "IVA",
+      "Columna",
+      "120.00",
+      "IVA del documento."
+     ],
+     [
+      "Validación",
+      "Columna",
+      "Nueva",
+      "Estado y motivo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de la factura",
+    "filas": [
+     [
+      "Documento / Emisor / Receptor y certificador / Impuestos especiales",
+      "Texto",
+      "",
+      "Datos del XML."
+     ],
+     [
+      "Detalle de productos y servicios",
+      "Tabla",
+      "#, Tipo, Descripción, Cantidad, Medida, Precio unitario, Descuento, Impuestos, Total",
+      "Líneas de la factura con el gran total."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pie",
+    "filas": [
+     [
+      "Guardar n facturas / Guardar anulaciones",
+      "Botón",
+      "Guardar 2 facturas",
+      "Crea la carga (igual que Carga Facturas SAT) y aplica las anulaciones."
+     ],
+     [
+      "Clasificar y generar en Carga Facturas SAT",
+      "Botón",
+      "",
+      "Aparece al guardar; lleva a la clasificación."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Modo",
+    "Facturas recibidas / Facturas emitidas",
+    "Recibidas en Compras; emitidas en Ventas",
+    "Define qué NIT debe ser el de la empresa y en qué tabla se guarda."
+   ],
+   [
+    "Archivos",
+    ".xml o .zip",
+    "",
+    "Otros formatos se rechazan."
+   ],
+   [
+    "NIT o CUI",
+    "NIT de Datos del emisor o el CUI registrado",
+    "",
+    "En personas individuales el receptor puede venir con el CUI (DPI)."
+   ],
+   [
+    "Diferencia de total",
+    "Más de 0.05 contra el detalle",
+    "",
+    "Queda «Revisar», pero se puede guardar."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Lote de 3 archivos",
+   "puntos": [
+    "Se crea una carga de facturas SAT con 2 facturas (1 nueva y 1 actualizada) y su detalle de productos.",
+    "El archivo PDF se rechaza y no se guarda.",
+    "Las compras se generan después en Carga Facturas SAT."
+   ],
+   "columnas": [
+    "Documento",
+    "Emisor",
+    "Archivo",
+    "Productos",
+    "Total",
+    "IVA",
+    "Validación"
+   ],
+   "filas": [
+    [
+     "FACT A1B2C3D4 · 2847561234",
+     "DISTRIBUIDORA EL SOL",
+     "factura_001.xml",
+     "3",
+     "1,120.00",
+     "120.00",
+     "Nueva"
+    ],
+    [
+     "FACT 9F8E7D6C · 1029384756",
+     "{proveedor}",
+     "lote.zip › f2.xml",
+     "1",
+     "560.00",
+     "60.00",
+     "Se actualiza"
+    ],
+    [
+     "—",
+     "",
+     "foto_factura.pdf",
+     "",
+     "",
+     "",
+     "Rechazada"
+    ],
+    [
+     "Total",
+     "",
+     "",
+     "",
+     "1,680.00",
+     "180.00",
+     ""
+    ]
+   ],
+   "nota": "IVA incluido: 1,120.00 ÷ 1.12 × 0.12 = 120.00 y 560.00 ÷ 1.12 × 0.12 = 60.00."
+  }
+ },
+ "cxp-antiguedad": {
+  "puntos": [
+   "Saldo de los proveedores a una fecha de corte repartido por días de mora (por vencer, 1-30, 31-60, 61-90, 91-120, 121-180 y más de 180), de una empresa o de todas las de la organización.",
+   "Con indicadores, barra de mora, alertas, detalle por proveedor, tipo de proveedor o documento y un consolidado general; gráficas, PDF y Excel."
+  ],
+  "pasos": [
+   "Entra a Compras › Procesos › Cuentas x Pagar › Antigüedad de saldos y elige la «Empresa» ({empresa}).",
+   "Escribe «Saldo al» (no puede ser futura): el saldo es lo pendiente hoy más los abonos registrados después del corte.",
+   "Elige el «Alcance»: ESTA EMPRESA o TODAS (CONSOLIDADO) de la organización.",
+   "Elige «Días desde»: FECHA DE VENCIMIENTO (si la compra no la tiene, se suma la fecha del documento más los días de crédito del proveedor) o FECHA DEL DOCUMENTO.",
+   "Elige los «Tramos»: 30-60-90-120-180 o 30-60-90.",
+   "Elige la «Moneda»: TODO EN QUETZALES (al tipo de cambio de cada compra) o MONEDA DE ORIGEN.",
+   "Elige «Agrupar por»: PROVEEDOR, TIPO DE PROVEEDOR o DOCUMENTO; filtra por «Tipo proveedor» y escribe un «Proveedor» (nombre, NIT o código) si quieres uno solo.",
+   "Revisa los indicadores: Saldo por pagar, Vencido (con %), Por vencer, Plazo promedio de pago (saldo ÷ compras de los últimos 365 días × 365), Vence en 7 días y Proveedores · docs.",
+   "Revisa la barra de colores de la mora y las alertas: proveedores con saldo de más de 120 días (90 con tramos cortos), el mayor saldo vencido, lo que vence en 7 días y documentos sin fecha de vencimiento.",
+   "La tabla se ordena por lo vencido; las filas con mora mayor al límite de alerta se resaltan y los montos vencidos salen en rojo.",
+   "Al final revisa el «Consolidado general (quetzales)»: por empresa (en consolidado), por tipo de proveedor y por moneda, con el total general y el % de cada tramo.",
+   "Presiona «Gráficas» para ver el saldo por tramo, los proveedores con mayor saldo vencido y vencido contra por vencer; «Tabla» regresa.",
+   "Imprime con «PDF» (horizontal, con gráficas) o descarga con «Excel» (con el consolidado y las alertas)."
+  ],
+  "nota": "Usa este reporte para programar los pagos: empieza por lo que vence en los próximos 7 días y por los tramos de mora más antiguos.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+     ],
+     [
+      "Saldo al",
+      "Fecha",
+      "{hoy}",
+      "Fecha de corte; no puede ser futura."
+     ],
+     [
+      "Alcance",
+      "Lista",
+      "ESTA EMPRESA",
+      "Esta empresa o todas (consolidado)."
+     ],
+     [
+      "Días desde",
+      "Lista",
+      "FECHA DE VENCIMIENTO",
+      "Base para contar los días de mora."
+     ],
+     [
+      "Tramos",
+      "Lista",
+      "30-60-90-120-180",
+      "Tramos largos o cortos."
+     ],
+     [
+      "Moneda",
+      "Lista",
+      "TODO EN QUETZALES",
+      "Quetzales o moneda de origen."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "PROVEEDOR",
+      "Proveedor, tipo de proveedor o documento."
+     ],
+     [
+      "Tipo proveedor",
+      "Lista",
+      "TODOS",
+      "Tipos con saldo."
+     ],
+     [
+      "Proveedor",
+      "Campo",
+      "{proveedor}",
+      "Nombre, NIT o código."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Gráficas / Tabla",
+      "Botón",
+      "",
+      "Cambia entre la tabla y las gráficas."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime en horizontal con gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el detalle, el consolidado y las alertas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Saldo por pagar",
+      "Indicador",
+      "Q 25,250.00",
+      "Total en quetzales."
+     ],
+     [
+      "Vencido",
+      "Indicador",
+      "Q 10,500.00 · 41.6%",
+      "Documentos con mora mayor que 0."
+     ],
+     [
+      "Por vencer",
+      "Indicador",
+      "Q 14,750.00",
+      ""
+     ],
+     [
+      "Plazo promedio de pago",
+      "Indicador",
+      "38 días",
+      "Saldo ÷ compras de 365 días × 365."
+     ],
+     [
+      "Vence en 7 días",
+      "Indicador",
+      "Q 5,000.00",
+      ""
+     ],
+     [
+      "Proveedores · docs.",
+      "Indicador",
+      "3 · 7",
+      ""
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Empresa",
+      "Columna",
+      "01",
+      "Solo en consolidado."
+     ],
+     [
+      "Proveedor / Tipo de proveedor",
+      "Columna",
+      "DISTRIBUIDORA EL SOL",
+      ""
+     ],
+     [
+      "NIT · crédito",
+      "Columna",
+      "NIT 1234567-8 · crédito 30 d",
+      ""
+     ],
+     [
+      "Docs.",
+      "Columna",
+      "4",
+      ""
+     ],
+     [
+      "Mayor mora",
+      "Columna",
+      "95",
+      "Días del documento más atrasado."
+     ],
+     [
+      "Moneda",
+      "Columna",
+      "USD",
+      "Solo en moneda de origen."
+     ],
+     [
+      "Documento / Fecha / Vence / Días mora",
+      "Columna",
+      "A-1520 · 01/08/2026",
+      "Agrupando por documento."
+     ],
+     [
+      "Tramos",
+      "Columna",
+      "Por vencer … Más de 180",
+      "Saldo en cada tramo."
+     ],
+     [
+      "Total",
+      "Columna",
+      "11,000.00",
+      ""
+     ]
+    ]
+   },
+   {
+    "grupo": "Otros",
+    "filas": [
+     [
+      "Barra de mora",
+      "Indicador",
+      "",
+      "Reparto del saldo por tramo en colores."
+     ],
+     [
+      "Alertas",
+      "Texto",
+      "",
+      "Avisos de mora, concentración y vencimientos."
+     ],
+     [
+      "Consolidado general (quetzales)",
+      "Tabla",
+      "",
+      "Por empresa, tipo de proveedor y moneda, con total y %."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Días desde",
+    "Vencimiento / Documento",
+    "Vencimiento",
+    "Mora = corte − fecha base; 0 o menos es «Por vencer»."
+   ],
+   [
+    "Tramos",
+    "Largos (7) / Cortos (5)",
+    "Largos",
+    "Alerta a más de 120 días (largos) o 90 (cortos)."
+   ],
+   [
+    "Moneda",
+    "Quetzales / Origen",
+    "Quetzales",
+    "Los totales y el consolidado siempre en quetzales."
+   ],
+   [
+    "Alcance",
+    "Esta empresa / Todas",
+    "Esta empresa",
+    "El consolidado agrega la sección por empresa."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Antigüedad de saldos de proveedores al {hoy}",
+   "puntos": [
+    "Agrupado por proveedor, tramos largos, en quetzales."
+   ],
+   "columnas": [
+    "Proveedor",
+    "NIT · crédito",
+    "Docs.",
+    "Mayor mora",
+    "Por vencer",
+    "1-30",
+    "31-60",
+    "61-90",
+    "91-120",
+    "121-180",
+    "Más de 180",
+    "Total"
+   ],
+   "filas": [
+    [
+     "DISTRIBUIDORA EL SOL",
+     "NIT 1234567-8 · crédito 30 d",
+     "4",
+     "95",
+     "5,000.00",
+     "3,200.00",
+     "",
+     "",
+     "2,800.00",
+     "",
+     "",
+     "11,000.00"
+    ],
+    [
+     "FERRETERÍA LA UNIÓN",
+     "NIT 7654321-0 · crédito 15 d",
+     "2",
+     "20",
+     "1,500.00",
+     "4,500.00",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "6,000.00"
+    ],
+    [
+     "{proveedor}",
+     "crédito 30 d",
+     "1",
+     "0",
+     "8,250.00",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "8,250.00"
+    ]
+   ],
+   "totales": [
+    "Total general",
+    "",
+    "7",
+    "",
+    "14,750.00",
+    "7,700.00",
+    "0.00",
+    "0.00",
+    "2,800.00",
+    "0.00",
+    "0.00",
+    "25,250.00"
+   ],
+   "nota": "Vencido 10,500.00 (41.6 %); DISTRIBUIDORA EL SOL tiene 2,800.00 con más de 90 días."
+  },
+  "voz": "Al {hoy} se deben veinticinco mil doscientos cincuenta quetzales a proveedores; diez mil quinientos están vencidos, el cuarenta y uno punto seis por ciento."
+ },
+ "precios-proveedores": {
+  "puntos": [
+   "Lista de precios de cada proveedor sacada de sus compras del periodo (último precio, promedio y variación), con el mejor precio de los demás proveedores, su posición y el ahorro posible.",
+   "Sin proveedor elegido muestra el ranking general de proveedores."
+  ],
+  "pasos": [
+   "Entra a Compras › Mantenimientos › Precios › Listas de precios de proveedores y elige la «Empresa» ({empresa}).",
+   "Ajusta «Compras desde» y «Hasta» (por omisión del 1 de enero a hoy); al cambiarlas se vuelve a consultar.",
+   "Deja «Proveedor» vacío para ver el ranking: un renglón por proveedor con productos, comparables, en cuántos es el más barato, % más barato, sobreprecio promedio, compras del periodo y ahorro posible.",
+   "Escribe o elige un «Proveedor» (código, NIT o nombre) para ver su lista de precios.",
+   "Filtra por «Clasificación» del producto y elige «Mostrar»: TODOS LOS PRODUCTOS, DONDE NO ES EL MÁS BARATO o CON OTROS PROVEEDORES.",
+   "Revisa los indicadores del proveedor: Productos en su lista, Con otros proveedores, Es el más barato en, Sobreprecio promedio, Ahorro posible y Proveedores comparados.",
+   "En la lista revisa por producto: último precio y fecha, promedio, variación en el periodo, mejor precio y mejor proveedor, posición («2 de 3 · +4.4%») y ahorro posible; las filas donde no es el más barato se resaltan.",
+   "Abajo revisa el «Resumen comparativo con otros proveedores»: productos en común, en cuántos gana cada uno, diferencia promedio y fecha del último precio del otro.",
+   "Presiona «Gráficas» para ver los productos donde es más caro, el comparativo y el ahorro por producto (en el ranking: proveedores con más compras y sobreprecio promedio).",
+   "Imprime con «PDF» o descarga con «Excel».",
+   "Usa el resultado para negociar con el proveedor o comprar al de mejor precio."
+  ],
+  "nota": "Los precios son por unidad, en quetzales y con el descuento aplicado; sin compras en el periodo se usa el último costo del catálogo del producto.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+     ],
+     [
+      "Proveedor",
+      "Campo",
+      "{proveedor}",
+      "Vacío = ranking; con proveedor = su lista de precios."
+     ],
+     [
+      "Compras desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Inicio del periodo."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del periodo; no futura."
+     ],
+     [
+      "Clasificación",
+      "Lista",
+      "TODAS",
+      "Clasificación del producto."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "TODOS LOS PRODUCTOS",
+      "Todos, donde no es el más barato o con otros proveedores."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Gráficas / Tabla",
+      "Botón",
+      "",
+      "Cambia la vista."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime en horizontal con gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga las secciones."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores · proveedor",
+    "filas": [
+     [
+      "Productos en su lista",
+      "Indicador",
+      "3",
+      ""
+     ],
+     [
+      "Con otros proveedores",
+      "Indicador",
+      "2",
+      ""
+     ],
+     [
+      "Es el más barato en",
+      "Indicador",
+      "1 · 50%",
+      ""
+     ],
+     [
+      "Sobreprecio promedio",
+      "Indicador",
+      "+2.2%",
+      "Sobre el mejor precio, en comparables."
+     ],
+     [
+      "Ahorro posible",
+      "Indicador",
+      "Q 1,100.00",
+      ""
+     ],
+     [
+      "Proveedores comparados",
+      "Indicador",
+      "2",
+      ""
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores · ranking",
+    "filas": [
+     [
+      "Proveedores con precios",
+      "Indicador",
+      "14",
+      ""
+     ],
+     [
+      "Productos con precio",
+      "Indicador",
+      "320",
+      ""
+     ],
+     [
+      "Con 2 o más proveedores",
+      "Indicador",
+      "85",
+      ""
+     ],
+     [
+      "Compras del periodo",
+      "Indicador",
+      "Q 845,300.00",
+      ""
+     ],
+     [
+      "Ahorro posible total",
+      "Indicador",
+      "Q 12,480.00",
+      ""
+     ],
+     [
+      "Proveedores comparables",
+      "Indicador",
+      "9",
+      ""
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas · Lista de precios",
+    "filas": [
+     [
+      "Producto",
+      "Columna",
+      "1001 · CEMENTO GRIS 42.5 KG",
+      "{producto}"
+     ],
+     [
+      "Cód. proveedor",
+      "Columna",
+      "CEM-42",
+      "Código del producto con el proveedor."
+     ],
+     [
+      "Último precio",
+      "Columna",
+      "Q 82.50",
+      "Costo unitario de la última compra."
+     ],
+     [
+      "Fecha",
+      "Columna",
+      "20/11/2026",
+      "Fecha del último precio o «Catálogo»."
+     ],
+     [
+      "Promedio",
+      "Columna",
+      "Q 81.75",
+      "Total comprado ÷ cantidad."
+     ],
+     [
+      "Variación",
+      "Columna",
+      "+3.1%",
+      "Último contra el primero del periodo."
+     ],
+     [
+      "Mejor precio / Mejor proveedor",
+      "Columna",
+      "Q 79.00 · FERRETERÍA LA UNIÓN",
+      "Precio más bajo entre todos."
+     ],
+     [
+      "Posición",
+      "Columna",
+      "2 de 3 · +4.4%",
+      "Lugar y sobreprecio."
+     ],
+     [
+      "Ahorro posible",
+      "Columna",
+      "1,100.00",
+      "(Promedio − mejor) × cantidad comprada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas · Comparativo y ranking",
+    "filas": [
+     [
+      "Productos en común / Él es más barato en / El otro es más barato en",
+      "Columna",
+      "2 · 1 · 1",
+      ""
+     ],
+     [
+      "Diferencia promedio",
+      "Columna",
+      "+2.1% más caro",
+      ""
+     ],
+     [
+      "Último precio del otro",
+      "Columna",
+      "18/11/2026",
+      ""
+     ],
+     [
+      "Ranking: Comparables / % más barato / Sobreprecio promedio / Compras del periodo",
+      "Columna",
+      "",
+      "Columnas del ranking."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Periodo",
+    "Desde / Hasta",
+    "1 de enero a hoy",
+    "Compras ACTIVAS consideradas."
+   ],
+   [
+    "Proveedor",
+    "Vacío / uno",
+    "Vacío",
+    "Ranking o lista de un proveedor."
+   ],
+   [
+    "Mostrar",
+    "Todos / No es el más barato / Con otros proveedores",
+    "Todos",
+    "Filtra la lista del proveedor."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Lista de precios de {proveedor}",
+   "puntos": [
+    "Ordenado por ahorro posible."
+   ],
+   "columnas": [
+    "Producto",
+    "Cód. proveedor",
+    "Último precio",
+    "Fecha",
+    "Promedio",
+    "Variación",
+    "Mejor precio",
+    "Mejor proveedor",
+    "Posición",
+    "Ahorro posible"
+   ],
+   "filas": [
+    [
+     "1001 · CEMENTO GRIS 42.5 KG",
+     "CEM-42",
+     "Q 82.50",
+     "20/11/2026",
+     "Q 81.75",
+     "+3.1%",
+     "Q 79.00",
+     "FERRETERÍA LA UNIÓN",
+     "2 de 3 · +4.4%",
+     "1,100.00"
+    ],
+    [
+     "1002 · VARILLA 3/8 LEGÍTIMA",
+     "VAR-38",
+     "Q 38.00",
+     "12/11/2026",
+     "Q 38.00",
+     "",
+     "Q 38.00",
+     "ESTE PROVEEDOR",
+     "1 de 2",
+     ""
+    ],
+    [
+     "1003 · ALAMBRE DE AMARRE LB",
+     "",
+     "Q 9.50",
+     "Catálogo",
+     "Q 9.50",
+     "",
+     "Q 9.50",
+     "ESTE PROVEEDOR",
+     "Único",
+     ""
+    ]
+   ],
+   "totales": [
+    "Ahorro posible",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "1,100.00"
+   ],
+   "nota": "Cemento: 400 bolsas compradas × (81.75 − 79.00) = 1,100.00 de ahorro posible."
+  },
+  "voz": "Con {proveedor} se podrían ahorrar mil cien quetzales: el cemento se le compró a ochenta y uno con setenta y cinco en promedio y otro proveedor lo vende a setenta y nueve."
  }
 }
