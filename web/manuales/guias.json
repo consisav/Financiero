@@ -3443,5 +3443,20 @@
    "Haz clic en un empleado para ver su detalle; «Consultar» o «Ver ficha» abre su ficha en Catálogos › Empleados.",
    "Exporta el listado a PDF o Excel."
   ]
+ },
+ "nom-ordenes-trabajo": {
+  "puntos": [
+   "Órdenes del departamento técnico como el talonario en papel: número correlativo, fechas de ingreso y entrega, técnicos, datos del cliente y del equipo, motivo, horario y tarifa.",
+   "Trabajos realizados (uno por línea) y materiales utilizados con cantidad, unidad y valor; el total de la orden se suma solo.",
+   "Estados: ABIERTA, TERMINADA, ENTREGADA (ya no se modifica) y ANULADA (con motivo).",
+   "«Imprimir PDF» arma la orden en hoja carta con el logo y los datos de la empresa, las tarifas, las condiciones, la distribución de copias y las líneas de firma del técnico y del encargado."
+  ],
+  "pasos": [
+   "Abre Nóminas › Registros › Departamento técnico › Órdenes de trabajo y elige {empresa}.",
+   "La primera vez presiona «Configuración»: escribe teléfono, correo, sitio web, el número inicial (para seguir el talonario en papel) y revisa tarifas y condiciones.",
+   "Presiona «Nueva orden», llena los datos del cliente, del equipo y del trabajo; agrega materiales con «Agregar línea» y la mano de obra con «Mano de obra»; guarda.",
+   "Al terminar el trabajo presiona «Terminar» y luego «Imprimir PDF» para que el cliente firme; al entregarlo presiona «Entregar al cliente».",
+   "Filtra por fechas o estado, busca por número, cliente, equipo o técnico, y exporta el listado a PDF o Excel."
+  ]
  }
 }

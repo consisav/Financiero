@@ -837,6 +837,9 @@ window.MODULOS = [
           { id: 'nom-acciones', nombre: 'Acciones de personal', icono: 'ti-user-edit', descripcion: 'Aumentos, cambios de puesto, traslados, bajas y reingresos con su autorización e historial.' },
           { id: 'nom-suspensiones', nombre: 'Suspensiones IGSS y licencias', icono: 'ti-shield-heart', descripcion: 'Enfermedad, maternidad, accidente y licencias: rebajan solos los días de la planilla.' },
           { id: 'nom-embargos', nombre: 'Embargos judiciales', icono: 'ti-gavel', descripcion: 'Pensión alimenticia y otros embargos con su tope, descontados en cada planilla.' }
+        ] },
+        { subgrupo: 'Departamento técnico', icono: 'ti-tool', pantallas: [
+          { id: 'nom-ordenes-trabajo', nombre: 'Órdenes de trabajo', icono: 'ti-tool', descripcion: 'Órdenes del departamento técnico: cliente, equipo, trabajos realizados, técnicos y materiales, con su PDF para que lo firme el cliente.' }
         ] }
       ],
       mantenimientos: [
