@@ -1,0 +1,413 @@
+// Nóminas › Procesos (menú 400 del sistema anterior), fase 3 (script 413):
+//   410 Detalle de salarios: por tipo de planilla ordinaria (quincenal, mensual…), sus nóminas (número, fechas, forma
+//     de pago, emisor y estado) y el detalle de sueldos de cada empleado (sueldo del mes, días, sueldo diario, valor de
+//     la hora extra, cantidad de horas extra —editable: se guarda como novedad y recalcula al empleado—, ordinarios,
+//     extras, bonificación, otros ingresos, IGSS, ISR, préstamos, otros descuentos y líquido).
+//     Generar, reversar, aprobar, pagar, póliza (definitiva), detalle de salarios, recibos de pago, cheques y pagos.
+//   411 Nóminas especiales (temporales): nóminas de período libre de un tipo de planilla extraordinaria; carga de
+//     empleados, cálculo del salario (base, bono decreto, días, inasistencias, horas extra, descuento, IGSS, líquido),
+//     número de cheque, cuenta bancaria, transacción, beneficiario, cheques individuales y general, nómina, recibos y
+//     archivo para el banco.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt } = window.BANCOS;
+  const N = window.NOM;
+  const { MES, M3, num, r2, q, sum, col, kpi, exportar, empresaDe, nombre, baseNomina, deptoTxt, leerTodo, faltaScript, calcularOrdinaria, extrasPeriodo } = N;
+  window.PANTALLAS = window.PANTALLAS || {};
+  const FALTA = 'Falta ejecutar en Supabase el script 413_nominas_detalle_salarios_especiales.sql.';
+  const err = (e) => (/nom_nominas_especiales|nom_nomina_especial_lineas|tipo_planilla_id|forma_pago/.test(e?.message || '') ? FALTA : window.UI.traducirError(e));
+  const x = (s) => esc(String(s ?? ''));
+  const iso = (d) => d.toLocaleDateString('en-CA');
+  const diasEntre = (a, b) => (!a || !b || a > b ? 0 : Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 864e5) + 1);
+  const FORMAS = ['TRANSFERENCIA', 'CHEQUE', 'SELECTIVO POR EMPLEADO', 'EFECTIVO'];
+  const ESTCLS = { ABIERTA: 'lp-e-apr', CALCULADA: 'lp-e-calc', APROBADA: 'lp-e-apr', PAGADA: 'lp-e-pag', ANULADA: 'lp-e-anu' };
+  function imprimir(html) { const { v, imprimirYa } = window.FIN_IMPRESION(); v.document.open(); v.document.write(html); v.document.close(); setTimeout(imprimirYa, 300); }
+  const ESTILO = `<style>@page { size: letter; margin: 12mm 15mm; } body { font: 11.5px/1.4 Arial, sans-serif; color: #111; } .rec { border: 1px solid #999; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; page-break-inside: avoid; }
+    .rec h3 { margin: 0 0 4px; font-size: 13px; text-align: center; } .rec h4 { margin: 0 0 8px; font-size: 11.5px; text-align: center; font-weight: normal; } table { width: 100%; border-collapse: collapse; } td, th { padding: 2px 5px; } th { text-align: left; border-bottom: 1px solid #999; font-size: 10.5px; }
+    .n { text-align: right; } .tot td { font-weight: bold; border-top: 1px solid #999; } .firma { margin-top: 30px; display: flex; justify-content: flex-end; } .firma div { width: 45%; border-top: 1px solid #111; text-align: center; padding-top: 3px; } .salto { page-break-after: always; }</style>`;
+
+  // ===================== 410 Detalle de salarios =====================
+  window.PANTALLAS['nom-detalle-salarios'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Detalle de salarios', icono: 'ti-cash-register', clase: 'bk-movimientos bm-solo cx-rep af-pant ds-pant', grupo: 'Nóminas · Procesos' });
+    const { sb } = ctx;
+    const h = new Date();
+    const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA' };
+    let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], partidaNum = null, definitivo = false;
+
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-cash-register'); return; }
+      try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
+      const t = await sb.from('nom_tipos_planilla').select('*').eq('localidad_id', ctx.sel.loc).eq('clase', 'ORDINARIA').order('codigo');
+      tipos = (t.data || []).filter((y) => y.activo !== false);
+      if (!tipos.some((y) => y.id === tipoId)) tipoId = tipos[0]?.id ?? null;
+      ctx.filtros('', '');
+      await cargarPlas(id);
+    }
+    const tipo = () => tipos.find((y) => y.id === tipoId) || null;
+    const quincenal = () => tipo()?.frecuencia === 'QUINCENAL';
+    async function cargarPlas(id) {
+      const r = await sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('tipo', 'ORDINARIA').order('anio', { ascending: false }).order('mes', { ascending: false }).order('quincena', { ascending: false }).limit(200);
+      if (r.error) { ctx.pDet.innerHTML = `<p class="vacio">${esc(err(r.error))}</p>`; return; }
+      const tp = tipo();
+      plas = (r.data || []).filter((p) => (p.tipo_planilla_id ? p.tipo_planilla_id === tp?.id : (quincenal() ? p.quincena > 0 : !p.quincena)));
+      actual = plas.find((p) => p.id === id) || (id === undefined ? plas.find((p) => p.id === actual?.id) : null) || plas[0] || null;
+      await cargarLineas();
+    }
+    async function cargarLineas() {
+      lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
+      lineas.sort((a, b) => (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
+      partidaNum = null;
+      if (actual?.partida_id) { const p = await sb.from('partidas').select('numero').eq('id', actual.partida_id).maybeSingle(); partidaNum = p.data?.numero ?? actual.partida_id; }
+      pintar();
+    }
+    const emp = (id) => B.empleados.find((e) => e.id === id);
+    const periodo = (p) => {
+      const a = p.anio, m = String(p.mes).padStart(2, '0');
+      return { ini: p.quincena === 2 ? `${a}-${m}-16` : `${a}-${m}-01`, fin: p.quincena === 1 ? `${a}-${m}-15` : iso(new Date(a, p.mes, 0)) };
+    };
+    const per = () => (quincenal() ? 15 : 30);
+    function pintar() {
+      const tp = tipo(), p = actual, est = p?.estado || '';
+      const ed = ctx.admin && p?.estado === 'CALCULADA';
+      const tot = (k) => r2(sum(lineas.map((l) => l[k])));
+      ctx.pDet.innerHTML = `<div class="ds-wrap">
+        <div class="ds-izq">
+          <div class="ds-titulo"><b>Detalle de salarios</b>${p ? `<span class="lp-estado ${ESTCLS[est] || ''}">${x(est)}</span>` : ''}</div>
+          <section class="lp-sec ds-tipos"><div class="lp-banda">Tipo de nómina</div>
+            <div class="lp-scroll"><table class="tabla-datos lv-t"><thead><tr><th>Tipo</th><th>Nombre de la nómina</th><th>Frecuencia</th><th>Descripción</th></tr></thead><tbody>
+              ${tipos.map((y) => `<tr data-tipo="${y.id}" class="ds-clic ${y.id === tipoId ? 'sel' : ''}"><td>${y.codigo}</td><td>${x(y.nombre)}</td><td>${x(y.frecuencia)}</td><td>${x(y.descripcion || y.nombre)}</td></tr>`).join('') || '<tr><td colspan="4" class="vacio">No hay tipos de planilla ordinaria: créalos en Catálogos › Tipos de planilla.</td></tr>'}
+            </tbody></table></div></section>
+          <section class="lp-sec ds-noms"><div class="lp-banda">Nóminas</div>
+            <div class="lp-scroll"><table class="tabla-datos lv-t"><thead><tr><th>Nómina</th><th>Fecha inicio</th><th>Fecha final</th><th>Fecha pago</th><th>Forma de pago</th><th>Emisor</th><th>Estado</th></tr></thead><tbody>
+              ${plas.map((y) => { const pr = periodo(y); return `<tr data-pla="${y.id}" class="ds-clic ${y.id === p?.id ? 'sel' : ''} ${y.estado === 'ANULADA' ? 'lp-cero' : ''}"><td>${y.numero}</td><td>${fmt.fechaDia(pr.ini)}</td><td>${fmt.fechaDia(pr.fin)}</td><td>${y.fecha_pago ? fmt.fechaDia(y.fecha_pago) : ''}</td><td>${x(y.forma_pago || '—')}</td><td>${x(y.elaborado_por || '')}</td><td><span class="lp-estado ${ESTCLS[y.estado] || ''}">${x(y.estado)}</span></td></tr>`; }).join('') || '<tr><td colspan="7" class="vacio">Sin nóminas de este tipo.</td></tr>'}
+            </tbody></table></div>
+            ${ctx.admin && tp ? `<form class="ds-nueva" novalidate><b>Nueva nómina</b>
+              <label class="campo"><span>Año</span><input type="number" name="anio" value="${nueva.anio}" min="2000" max="2100"></label>
+              <label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${nueva.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+              ${quincenal() ? `<label class="campo"><span>Quincena</span><select name="quincena"><option value="1" ${nueva.quincena === 1 ? 'selected' : ''}>1.ª</option><option value="2" ${nueva.quincena === 2 ? 'selected' : ''}>2.ª</option></select></label>` : ''}
+              <label class="campo"><span>Fecha de pago</span><input type="date" name="fecha_pago" value="${nueva.fecha_pago}"></label>
+              <label class="campo"><span>Forma de pago</span><select name="forma_pago">${FORMAS.map((y) => `<option ${nueva.forma_pago === y ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
+              <button type="button" class="boton primario-sm ds-generar" data-accion="nueva"><i class="ti ti-player-play" aria-hidden="true"></i> Generar</button></form>` : ''}
+          </section>
+        </div>
+        <aside class="ds-ops">
+          <div class="ds-caja"><small>Operaciones y cálculos</small>
+            ${ed ? '<button type="button" class="boton ds-verde" data-accion="generar">Generar (recalcular)</button>' : ''}
+            ${ctx.admin && ['CALCULADA', 'APROBADA'].includes(est) ? '<button type="button" class="boton ds-rojo" data-accion="ANULAR">Reversar</button>' : ''}
+            ${ctx.admin && est === 'CALCULADA' ? '<button type="button" class="boton primario-sm" data-accion="APROBAR">Aprobar</button>' : ''}
+            ${ctx.admin && est === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR">Registrar pago</button>' : ''}
+          </div>
+          <div class="ds-caja"><small>Reportes</small>
+            <button type="button" class="boton ds-celeste" data-imp="detalle" ${lineas.length ? '' : 'disabled'}>Det. salarios</button>
+            <button type="button" class="boton ds-celeste" data-imp="recibos" ${lineas.length ? '' : 'disabled'}>Recibo de pago</button>
+            <button type="button" class="boton ds-celeste" data-imp="excel" ${lineas.length ? '' : 'disabled'}>Excel</button>
+          </div>
+          <div class="ds-caja"><small>Póliza contable</small>
+            ${ctx.admin && est === 'PAGADA' && !p.partida_id ? `<label class="ds-def"><input type="checkbox" name="definitivo" ${definitivo ? 'checked' : ''}> Definitivo</label><button type="button" class="boton" data-accion="partida" ${definitivo ? '' : 'disabled'}>Generar póliza</button>` : ''}
+            <label class="campo"><span>Transacción</span><input type="text" value="${partidaNum ?? ''}" disabled></label>
+            <button type="button" class="boton" data-ir="contabilidad/partidas-contables" ${p?.partida_id ? '' : 'disabled'}>Ir a pólizas</button>
+            ${est && est !== 'PAGADA' && est !== 'ANULADA' ? '<p class="lp-nota">La póliza se genera al pagar la nómina.</p>' : ''}
+          </div>
+          <div class="ds-caja"><small>Generación de acreditación y cheques</small>
+            <button type="button" class="boton" data-ir="nominas/nom-pago-banco">Cheques y pagos</button>
+          </div>
+        </aside>
+        <section class="lp-sec ds-sueldos"><div class="lp-banda ds-banda-s">Sueldos${p ? ` · nómina ${p.numero} · ${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}` : ''}${ed ? ' <em>· la cantidad de horas extra se puede cambiar</em>' : ''}</div>
+          <div class="lp-scroll"><table class="tabla-datos lv-t ds-t"><thead><tr><th>Empleado</th><th>Nombre</th><th>Centro de costo</th><th class="num">Sueldo mes</th><th class="num">Días</th><th class="num">Sueldo diario</th><th class="num">Valor × hora extra</th><th class="num">Cant. h. extras</th><th class="num">Ordinarios</th><th class="num">Extras</th><th class="num">Bonificación</th><th class="num">Otros ingresos</th><th class="num">Total ingresos</th><th class="num">IGSS</th><th class="num">ISR</th><th class="num">Préstamos</th><th class="num">Otros desc.</th><th class="num">Líquido</th></tr></thead><tbody>
+            ${lineas.map((l) => { const e = emp(l.empleado_id), sm = num(e?.salario_base), vh = r2(sm / 30 / 8 * 1.5); return `<tr data-emp="${l.empleado_id}"><td>${e?.codigo ?? ''}</td><td>${x(nombre(e))}</td><td>${x(deptoTxt(B, l.departamento_id))}</td><td class="num ds-verde-c">${fmt.monto(sm)}</td><td class="num">${fmt.monto(l.dias).replace(/\.00$/, '')}</td><td class="num">${fmt.monto(sm / 30)}</td><td class="num">${fmt.monto(vh)}</td>
+              <td class="num">${ed ? `<input type="number" step="0.5" min="0" name="hx" value="${num(l.horas_extra)}">` : fmt.monto(l.horas_extra)}</td><td class="num">${fmt.monto(l.salario)}</td><td class="num">${fmt.monto(l.monto_horas_extra)}</td><td class="num">${fmt.monto(l.bonificacion)}</td><td class="num">${fmt.monto(num(l.otros_ingresos) + num(l.prestaciones))}</td><td class="num">${fmt.monto(l.total_ingresos)}</td><td class="num">${fmt.monto(l.igss_laboral)}</td><td class="num">${fmt.monto(l.isr)}</td><td class="num">${fmt.monto(l.prestamos)}</td><td class="num">${fmt.monto(l.otros_descuentos)}</td><td class="num"><b>${fmt.monto(l.liquido)}</b></td></tr>`; }).join('') || `<tr><td colspan="18" class="vacio">${p ? 'La nómina no tiene empleados.' : 'Elige una nómina o genera una nueva.'}</td></tr>`}
+          </tbody>${lineas.length ? `<tfoot><tr><td colspan="3">Totales (${lineas.length})</td><td class="num">${fmt.monto(sum(lineas.map((l) => num(emp(l.empleado_id)?.salario_base))))}</td><td class="num">${fmt.monto(tot('dias')).replace(/\.00$/, '')}</td><td></td><td></td><td class="num">${fmt.monto(tot('horas_extra'))}</td><td class="num">${fmt.monto(tot('salario'))}</td><td class="num">${fmt.monto(tot('monto_horas_extra'))}</td><td class="num">${fmt.monto(tot('bonificacion'))}</td><td class="num">${fmt.monto(tot('otros_ingresos') + tot('prestaciones'))}</td><td class="num">${fmt.monto(tot('total_ingresos'))}</td><td class="num">${fmt.monto(tot('igss_laboral'))}</td><td class="num">${fmt.monto(tot('isr'))}</td><td class="num">${fmt.monto(tot('prestamos'))}</td><td class="num">${fmt.monto(tot('otros_descuentos'))}</td><td class="num">${fmt.monto(tot('liquido'))}</td></tr></tfoot>` : ''}</table></div>
+        </section>
+      </div>`;
+      encajar(ctx, '.ds-wrap');
+    }
+
+    // Motor de la planilla ordinaria con el tipo de planilla elegido (sus banderas y sus operaciones por nómina).
+    async function motor(p) {
+      const [n, pr] = await Promise.all([sb.from('nom_novedades').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', p.anio).eq('mes', p.mes).is('planilla_id', null), sb.from('nom_prestamos').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVO')]);
+      const novs = (n.data || []).filter((y) => !p.quincena || !y.quincena || y.quincena === p.quincena);
+      const X = await extrasPeriodo(sb, ctx.sel.loc, p.anio, p.mes, B, p.quincena);
+      const tp = tipo();
+      if (tp) { X.tipoPlanilla = tp; const op = await sb.from('nom_tipo_planilla_operaciones').select('*').eq('tipo_planilla_id', tp.id).eq('activo', true); X.operaciones = op.error ? [] : op.data || []; }
+      return (e) => calcularOrdinaria(e, B.par, novs, pr.data || [], B.conceptos, p.anio, p.mes, p.quincena, X);
+    }
+    const activos = (p) => B.empleados.filter((e) => e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${p.anio}-${String(p.mes).padStart(2, '0')}-01`));
+    async function totales(id) {
+      const ls = (await sb.from('nom_planilla_lineas').select('total_ingresos, liquido').eq('planilla_id', id)).data || [];
+      await sb.from('nom_planillas').update({ empleados: ls.length, total_ingresos: r2(sum(ls.map((l) => l.total_ingresos))), total_liquido: r2(sum(ls.map((l) => l.liquido))) }).eq('id', id);
+    }
+    async function generar(p) {
+      const calc = await motor(p);
+      const ls = activos(p).map(calc).filter(Boolean);
+      if (!ls.length) return window.FIN.aviso('No hay empleados para la nómina');
+      const d = await sb.from('nom_planilla_lineas').delete().eq('planilla_id', p.id); if (d.error) return window.FIN.aviso(err(d.error));
+      const { error } = await sb.from('nom_planilla_lineas').insert(ls.map((l) => ({ ...l, planilla_id: p.id })));
+      if (error) return window.FIN.aviso(err(error));
+      await totales(p.id);
+      window.FIN.aviso(`Nómina generada: ${ls.length} empleado(s)`);
+      return cargarPlas(p.id);
+    }
+    async function nuevaNomina() {
+      const tp = tipo(); if (!tp) return;
+      const qn = quincenal() ? nueva.quincena : 0;
+      const ya = plas.find((p) => p.anio === nueva.anio && p.mes === nueva.mes && p.quincena === qn && p.estado !== 'ANULADA');
+      if (ya) return window.FIN.aviso(`Ya existe la nómina ${ya.numero} de ese período (${ya.estado.toLowerCase()}): elígela o revérsala`);
+      if (!confirm(`¿Generar la nómina ${tp.nombre} de ${MES[nueva.mes - 1]} ${nueva.anio}${qn ? ` (${qn}.ª quincena)` : ''}?`)) return;
+      const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: 'ORDINARIA', anio: nueva.anio, mes: nueva.mes, quincena: qn, fecha_pago: nueva.fecha_pago, tipo_planilla_id: tp.id, forma_pago: nueva.forma_pago }).select('*').single();
+      if (r.error) return window.FIN.aviso(err(r.error));
+      actual = r.data;
+      return generar(r.data);
+    }
+    async function cambiarHoras(empId, horas) {
+      const p = actual, e = emp(empId);
+      let qy = sb.from('nom_novedades').delete().eq('localidad_id', ctx.sel.loc).eq('empleado_id', empId).eq('anio', p.anio).eq('mes', p.mes).eq('clase', 'HORAS EXTRA').is('planilla_id', null);
+      if (p.quincena) qy = qy.eq('quincena', p.quincena);
+      const d = await qy; if (d.error) return window.FIN.aviso(err(d.error));
+      if (horas > 0) { const i = await sb.from('nom_novedades').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: empId, anio: p.anio, mes: p.mes, quincena: p.quincena, clase: 'HORAS EXTRA', cantidad: horas, monto: 0 }); if (i.error) return window.FIN.aviso(err(i.error)); }
+      const l = (await motor(p))(e);
+      const dl = await sb.from('nom_planilla_lineas').delete().eq('planilla_id', p.id).eq('empleado_id', empId); if (dl.error) return window.FIN.aviso(err(dl.error));
+      if (l) { const { error } = await sb.from('nom_planilla_lineas').insert({ ...l, planilla_id: p.id }); if (error) return window.FIN.aviso(err(error)); }
+      await totales(p.id);
+      cargarLineas();
+    }
+    const cfgDet = () => ({ titulo: `Detalle de salarios · nómina ${actual.numero} · ${MES[actual.mes - 1]} ${actual.anio}${actual.quincena ? ` · ${actual.quincena}.ª quincena` : ''}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Detalle de salarios', archivo: `detalle_salarios_${actual.numero}`, horizontal: true, firmas: ['Elaboró', 'Revisó', 'Autorizó'],
+      parametros: [`Empresa: ${empresaDe(ctx)}`, `Tipo: ${tipo()?.nombre || ''}`, `Estado: ${actual.estado}`, `Forma de pago: ${actual.forma_pago || '—'}`],
+      columnas: [col('Emp.', 'texto', 6), col('Nombre', 'texto', 28), col('Centro de costo', 'texto', 16), col('Sueldo mes', 'monto', 11), col('Días', 'numero', 6), col('H. extra', 'numero', 7), col('Ordinarios', 'monto', 11), col('Extras', 'monto', 10), col('Bonificación', 'monto', 10), col('Otros ing.', 'monto', 10), col('Total ingresos', 'monto', 12), col('IGSS', 'monto', 9), col('ISR', 'monto', 9), col('Préstamos', 'monto', 10), col('Otros desc.', 'monto', 10), col('Líquido', 'monto', 12)],
+      filas: [...lineas.map((l) => { const e = emp(l.empleado_id); return { valores: [String(e?.codigo ?? ''), nombre(e), deptoTxt(B, l.departamento_id), num(e?.salario_base), num(l.dias), num(l.horas_extra), num(l.salario), num(l.monto_horas_extra), num(l.bonificacion), r2(num(l.otros_ingresos) + num(l.prestaciones)), num(l.total_ingresos), num(l.igss_laboral), num(l.isr), num(l.prestamos), num(l.otros_descuentos), num(l.liquido)] }; }),
+        { valores: [`Total (${lineas.length})`, '', '', r2(sum(lineas.map((l) => num(emp(l.empleado_id)?.salario_base)))), '', r2(sum(lineas.map((l) => l.horas_extra))), ...['salario', 'monto_horas_extra', 'bonificacion'].map((k) => r2(sum(lineas.map((l) => l[k])))), r2(sum(lineas.map((l) => num(l.otros_ingresos) + num(l.prestaciones)))), ...['total_ingresos', 'igss_laboral', 'isr', 'prestamos', 'otros_descuentos', 'liquido'].map((k) => r2(sum(lineas.map((l) => l[k]))))], tipo: 'total' }] });
+    function recibos() {
+      const p = actual, pr = periodo(p);
+      imprimir(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Recibos nómina ${p.numero}</title>${ESTILO}</head><body>${lineas.map((l, i) => { const e = emp(l.empleado_id); return `<div class="rec ${i % 2 === 1 && i < lineas.length - 1 ? 'salto' : ''}">
+        <h3>${x(empresaDe(ctx))}</h3><h4>Recibo de pago · nómina ${p.numero} · del ${fmt.fechaDia(pr.ini)} al ${fmt.fechaDia(pr.fin)}</h4>
+        <table><tr><td><b>Empleado:</b> ${e?.codigo ?? ''} · ${x(nombre(e))}</td><td><b>DPI:</b> ${x(e?.dpi || '—')}</td><td><b>Días:</b> ${num(l.dias)}</td></tr></table>
+        <table><thead><tr><th>Ingresos</th><th class="n">Monto</th><th>Descuentos</th><th class="n">Monto</th></tr></thead><tbody>
+          <tr><td>Salario ordinario</td><td class="n">${fmt.monto(l.salario)}</td><td>IGSS laboral</td><td class="n">${fmt.monto(l.igss_laboral)}</td></tr>
+          <tr><td>Horas extra (${num(l.horas_extra)})</td><td class="n">${fmt.monto(l.monto_horas_extra)}</td><td>ISR</td><td class="n">${fmt.monto(l.isr)}</td></tr>
+          <tr><td>Bonificación incentivo</td><td class="n">${fmt.monto(l.bonificacion)}</td><td>Préstamos</td><td class="n">${fmt.monto(l.prestamos)}</td></tr>
+          <tr><td>Otros ingresos</td><td class="n">${fmt.monto(num(l.otros_ingresos) + num(l.prestaciones))}</td><td>Otros descuentos</td><td class="n">${fmt.monto(l.otros_descuentos)}</td></tr>
+          <tr class="tot"><td>Total ingresos</td><td class="n">${fmt.monto(l.total_ingresos)}</td><td>Total descuentos</td><td class="n">${fmt.monto(l.total_descuentos)}</td></tr>
+          <tr class="tot"><td colspan="3">LÍQUIDO A RECIBIR</td><td class="n">${q(l.liquido)}</td></tr></tbody></table>
+        <div class="firma"><div>Recibí conforme</div></div></div>`; }).join('')}</body></html>`);
+    }
+
+    const leerNueva = (fm) => { const el = fm.elements; nueva.anio = Number(el.anio.value) || nueva.anio; nueva.mes = Number(el.mes.value); if (el.quincena) nueva.quincena = Number(el.quincena.value); nueva.fecha_pago = el.fecha_pago.value; nueva.forma_pago = el.forma_pago.value; };
+    cont.addEventListener('change', (ev) => {
+      const t = ev.target, cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') return cargar();
+      if (t.closest('.ds-nueva')) return leerNueva(t.closest('.ds-nueva'));
+      if (t.name === 'definitivo') { definitivo = t.checked; return pintar(); }
+      if (t.name === 'hx') return cambiarHoras(Number(t.closest('tr').dataset.emp), Math.max(0, num(t.value)));
+    });
+    cont.addEventListener('click', async (ev) => {
+      const ir = ev.target.closest('[data-ir]'); if (ir && !ir.disabled) { location.hash = `#/${ir.dataset.ir}`; return; }
+      const tr = ev.target.closest('tr[data-tipo]'); if (tr) { tipoId = Number(tr.dataset.tipo); actual = null; return cargarPlas(null); }
+      const tp = ev.target.closest('tr[data-pla]'); if (tp) { actual = plas.find((p) => p.id === Number(tp.dataset.pla)); return cargarLineas(); }
+      const im = ev.target.closest('[data-imp]')?.dataset.imp;
+      if (im === 'detalle') return exportar(cfgDet(), 'PDF', false);
+      if (im === 'excel') return exportar(cfgDet(), 'EXCEL', false);
+      if (im === 'recibos') return recibos();
+      const a = ev.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'nueva') { leerNueva(cont.querySelector('.ds-nueva')); return nuevaNomina(); }
+      if (a === 'generar') { if (!confirm(`¿Recalcular la nómina ${actual.numero}? Se reemplazan sus líneas con las novedades actuales.`)) return; return generar(actual); }
+      if (a === 'partida') { if (!definitivo) return; const { error } = await sb.rpc('nom_generar_partida', { p_id: actual.id }); if (error) return window.FIN.aviso(err(error)); window.FIN.aviso('Póliza generada en Contabilidad'); definitivo = false; return cargarPlas(actual.id); }
+      let motivo = null;
+      if (a === 'ANULAR') { motivo = prompt('Motivo de la reversión:'); if (!motivo) return; } else if (!confirm({ APROBAR: '¿Aprobar la nómina?', PAGAR: '¿Registrar el pago? Se descuentan las cuotas de préstamos y se cierran las novedades.' }[a])) return;
+      const { error } = await sb.rpc('nom_cambiar_estado_planilla', { p_id: actual.id, p_accion: a, p_motivo: motivo });
+      if (error) return window.FIN.aviso(err(error));
+      cargarPlas(actual.id);
+    });
+    iniciar();
+  };
+
+  function encajar(ctx, sel) {
+    const w = ctx.pDet.querySelector(sel); if (!w) return;
+    if (window.innerWidth <= 1250) { w.style.height = ''; return; }
+    w.style.height = `${Math.max(560, Math.floor(window.innerHeight - w.getBoundingClientRect().top - 12))}px`;
+    const sobra = document.documentElement.scrollHeight - window.innerHeight;
+    if (sobra > 0) w.style.height = `${Math.max(560, w.offsetHeight - sobra)}px`;
+  }
+
+  // ===================== 411 Nóminas especiales (temporales) =====================
+  window.PANTALLAS['nom-nominas-especiales'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Nóminas especiales', icono: 'ti-calendar-dollar', clase: 'bk-movimientos bm-solo cx-rep af-pant ne2-pant', grupo: 'Nóminas · Procesos' });
+    const { sb } = ctx;
+    const h = new Date();
+    let B = null, tipos = [], tiposEmp = [], noms = [], actual = null, lineas = [];
+    const nueva = { tipo: '', descripcion: '', ini: iso(new Date(h.getFullYear(), h.getMonth(), 1)), fin: iso(new Date(h.getFullYear(), h.getMonth() + 1, 0)), pago: iso(h) };
+    const carga = { filtro: 'TODOS' };
+
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-dollar'); return; }
+      try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
+      const [t, te, n] = await Promise.all([sb.from('nom_tipos_planilla').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'), sb.from('nom_tipos_empleado').select('id, codigo, nombre').eq('localidad_id', ctx.sel.loc).order('codigo'), sb.from('nom_nominas_especiales').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false })]);
+      if (n.error) { ctx.filtros(''); ctx.pDet.innerHTML = `<p class="vacio">${esc(err(n.error))}</p>`; return; }
+      tipos = (t.data || []).filter((y) => y.activo !== false && y.clase === 'EXTRAORDINARIA'); tiposEmp = te.data || []; noms = n.data || [];
+      if (!tipos.some((y) => String(y.id) === String(nueva.tipo))) nueva.tipo = tipos[0]?.id || '';
+      actual = noms.find((y) => y.id === (id ?? actual?.id)) || noms[0] || null;
+      ctx.filtros('', '');
+      await cargarLineas();
+    }
+    async function cargarLineas() {
+      lineas = actual ? (await sb.from('nom_nomina_especial_lineas').select('*').eq('nomina_id', actual.id)).data || [] : [];
+      lineas.sort((a, b) => (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
+      pintar();
+    }
+    const emp = (id) => B.empleados.find((e) => e.id === id);
+    const tipoDe = (n) => tipos.find((y) => y.id === n?.tipo_planilla_id) || null;
+    function calc(l, n = actual) {
+      const tp = tipoDe(n), ef = Math.max(0, num(l.dias_laborados) - num(l.inasistencias)), base = num(l.base_salarial);
+      const ord = r2(base / 30 * ef), bon = tp?.incluye_bonificacion === false ? 0 : r2(num(l.bono_decreto) / 30 * ef), hx = r2(base / 30 / 8 * 1.5 * num(l.horas_extras));
+      const igss = tp?.calcula_igss === false ? 0 : r2((ord + hx) * num(B.par.igss_laboral) / 100);
+      return { sueldo_ordinario: ord, valor_bonificacion: bon, valor_horas_extras: hx, igss, liquido: r2(ord + bon + hx - igss - num(l.descuento)) };
+    }
+    function pintar() {
+      const n = actual, est = n?.estado || '', ed = ctx.admin && ['ABIERTA', 'CALCULADA'].includes(est), dis = ed ? '' : 'disabled';
+      const tot = (k) => r2(sum(lineas.map((l) => l[k])));
+      const cel = (l, k, step = '0.01') => (ed ? `<input type="number" step="${step}" min="0" data-k="${k}" value="${num(l[k])}">` : fmt.monto(l[k]));
+      ctx.pDet.innerHTML = `<div class="ne2-wrap">
+        <div class="ne2-cab"><b class="ne2-titulo">SALARIOS NÓMINAS ESPECIALES</b>${n ? `<span class="lp-estado ${ESTCLS[est] || ''}">${x(est)}</span>` : ''}</div>
+        <div class="ne2-top">
+          <section class="lp-sec ne2-noms"><div class="lp-banda">Nóminas</div>
+            <div class="lp-scroll"><table class="tabla-datos lv-t"><thead><tr><th>Tipo nómina</th><th>Nómina</th><th>Descripción</th><th>Fecha inicio</th><th>Fecha final</th><th>Fecha pago</th><th class="num">Líquido</th><th>Estado</th></tr></thead><tbody>
+              ${noms.map((y) => `<tr data-nom="${y.id}" class="ds-clic ${y.id === n?.id ? 'sel' : ''} ${y.estado === 'ANULADA' ? 'lp-cero' : ''}"><td>${x(tipoDe(y)?.nombre || '—')}</td><td>${y.numero}</td><td>${x(y.descripcion || '')}</td><td>${fmt.fechaDia(y.fecha_inicio)}</td><td>${fmt.fechaDia(y.fecha_final)}</td><td>${fmt.fechaDia(y.fecha_pago)}</td><td class="num">${fmt.monto(y.total_liquido)}</td><td><span class="lp-estado ${ESTCLS[y.estado] || ''}">${x(y.estado)}</span></td></tr>`).join('') || '<tr><td colspan="8" class="vacio">Sin nóminas especiales.</td></tr>'}
+            </tbody></table></div>
+            ${ctx.admin ? `<form class="ds-nueva ne2-nueva" novalidate><b>Nueva</b>
+              <label class="campo"><span>Tipo de nómina</span><select name="tipo">${tipos.map((y) => `<option value="${y.id}" ${String(nueva.tipo) === String(y.id) ? 'selected' : ''}>${y.codigo} · ${x(y.nombre)}</option>`).join('') || '<option value="">(crea un tipo EXTRAORDINARIA)</option>'}</select></label>
+              <label class="campo ne2-desc"><span>Descripción</span><input name="descripcion" value="${x(nueva.descripcion)}" placeholder="PERSONAL TEMPORAL…"></label>
+              <label class="campo"><span>Fecha inicio</span><input type="date" name="ini" value="${nueva.ini}"></label>
+              <label class="campo"><span>Fecha final</span><input type="date" name="fin" value="${nueva.fin}"></label>
+              <label class="campo"><span>Fecha pago</span><input type="date" name="pago" value="${nueva.pago}"></label>
+              <button type="button" class="boton primario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Crear</button></form>` : ''}
+          </section>
+          <aside class="ds-ops ne2-ops">
+            <div class="ds-caja">
+              ${ed ? `<label class="campo"><span>Cargar</span><select name="filtro"><option value="TODOS">Todos los empleados activos</option>${tiposEmp.map((y) => `<option value="T${y.id}" ${carga.filtro === `T${y.id}` ? 'selected' : ''}>Tipo: ${x(y.nombre)}</option>`).join('')}${B.deptos.filter((d) => d.activo !== false).map((d) => `<option value="D${d.id}" ${carga.filtro === `D${d.id}` ? 'selected' : ''}>Unidad: ${x(d.nombre)}</option>`).join('')}</select></label>
+                <button type="button" class="boton" data-accion="cargar">Cargar empleados</button>
+                <button type="button" class="boton primario-sm" data-accion="calcular" ${lineas.length ? '' : 'disabled'}>Cálculo salario</button>` : ''}
+              ${ctx.admin && est === 'CALCULADA' ? '<button type="button" class="boton primario-sm" data-accion="APROBADA">Aprobar</button>' : ''}
+              ${ctx.admin && est === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGADA">Registrar pago</button>' : ''}
+              ${ctx.admin && ['ABIERTA', 'CALCULADA', 'APROBADA'].includes(est) ? '<button type="button" class="boton ds-rojo" data-accion="ANULADA">Anular</button>' : ''}
+            </div>
+          </aside>
+        </div>
+        <section class="lp-sec ne2-lineas"><div class="lp-banda">Empleados${n ? ` · nómina ${n.numero} · del ${fmt.fechaDia(n.fecha_inicio)} al ${fmt.fechaDia(n.fecha_final)} (${diasEntre(n.fecha_inicio, n.fecha_final)} días)` : ''}</div>
+          <div class="lp-scroll"><table class="tabla-datos lv-t ne2-t"><thead><tr><th>Empleado</th><th>Nombre del empleado</th><th>Centro de costo</th><th class="num">Base salarial</th><th class="num">Bono decreto</th><th class="num">Días laborados</th><th class="num">Inasistencias</th><th class="num">Horas extras</th><th class="num">Descuento</th><th class="num">Valor horas extras</th><th class="num">Valor bonificación</th><th class="num">Sueldo ordinario</th><th class="num">IGSS</th><th class="num">Líquido recibido</th><th>Número cheque</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>
+            ${lineas.map((l) => { const e = emp(l.empleado_id); return `<tr data-lin="${l.id}"><td>${e?.codigo ?? ''}</td><td>${x(nombre(e))}</td><td>${x(deptoTxt(B, l.departamento_id))}</td><td class="num">${cel(l, 'base_salarial')}</td><td class="num">${cel(l, 'bono_decreto')}</td><td class="num">${cel(l, 'dias_laborados', '0.5')}</td><td class="num">${cel(l, 'inasistencias', '0.5')}</td><td class="num">${cel(l, 'horas_extras', '0.5')}</td><td class="num">${cel(l, 'descuento')}</td>
+              <td class="num">${fmt.monto(l.valor_horas_extras)}</td><td class="num">${fmt.monto(l.valor_bonificacion)}</td><td class="num">${fmt.monto(l.sueldo_ordinario)}</td><td class="num">${fmt.monto(l.igss)}</td><td class="num ne2-liq"><b>${fmt.monto(l.liquido)}</b></td><td>${ctx.admin && est !== 'PAGADA' && est !== 'ANULADA' ? `<input data-k="numero_cheque" value="${x(l.numero_cheque || '')}">` : x(l.numero_cheque || '')}</td>${ed ? '<td><button type="button" class="boton-icono" data-accion="quitar" title="Quitar de la nómina" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></td>' : ''}</tr>`; }).join('') || `<tr><td colspan="16" class="vacio">${n ? 'Presiona «Cargar empleados».' : 'Crea o elige una nómina especial.'}</td></tr>`}
+          </tbody>${lineas.length ? `<tfoot><tr><td colspan="3">Totales (${lineas.length})</td><td class="num">${fmt.monto(tot('base_salarial'))}</td><td class="num">${fmt.monto(tot('bono_decreto'))}</td><td class="num">${fmt.monto(tot('dias_laborados'))}</td><td class="num">${fmt.monto(tot('inasistencias'))}</td><td class="num">${fmt.monto(tot('horas_extras'))}</td><td class="num">${fmt.monto(tot('descuento'))}</td><td class="num">${fmt.monto(tot('valor_horas_extras'))}</td><td class="num">${fmt.monto(tot('valor_bonificacion'))}</td><td class="num">${fmt.monto(tot('sueldo_ordinario'))}</td><td class="num">${fmt.monto(tot('igss'))}</td><td class="num ne2-liq">${fmt.monto(tot('liquido'))}</td><td colspan="${ed ? 2 : 1}"></td></tr></tfoot>` : ''}</table></div>
+        </section>
+        ${n ? `<div class="ne2-pie">
+          <label class="campo"><span>Cta. bancaria</span><input name="cuenta_bancaria" value="${x(n.cuenta_bancaria || '')}" ${ctx.admin && est !== 'ANULADA' ? '' : 'disabled'}></label>
+          <label class="campo"><span>Transacción</span><input name="transaccion" value="${x(n.transaccion || '')}" ${ctx.admin && est !== 'ANULADA' ? '' : 'disabled'}></label>
+          <button type="button" class="boton ne2-imp" data-imp="cheques"><i class="ti ti-file-dollar" aria-hidden="true"></i> Cheques individuales</button>
+          <label class="campo ne2-benef"><span>Beneficiario</span><input name="beneficiario" value="${x(n.beneficiario || '')}" ${ctx.admin && est !== 'ANULADA' ? '' : 'disabled'}></label>
+          <label class="campo"><span>Cheque general</span><input name="cheque_general" value="${x(n.cheque_general || '')}" ${ctx.admin && est !== 'ANULADA' ? '' : 'disabled'}></label>
+          <button type="button" class="boton ne2-imp" data-imp="general"><i class="ti ti-receipt" aria-hidden="true"></i> Cheque general</button>
+          <button type="button" class="boton ne2-imp" data-imp="nomina"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> Nómina</button>
+          <button type="button" class="boton ne2-imp" data-imp="recibos"><i class="ti ti-receipt-2" aria-hidden="true"></i> Recibo pago</button>
+          <button type="button" class="boton ds-naranja" data-imp="banco"><i class="ti ti-building-bank" aria-hidden="true"></i> Archivo banco</button>
+        </div>` : ''}
+      </div>`;
+      encajar(ctx, '.ne2-wrap');
+    }
+    async function nuevaNomina() {
+      if (!nueva.tipo) return window.FIN.aviso('Crea primero un tipo de planilla de clase EXTRAORDINARIA en Catálogos › Tipos de planilla');
+      if (!nueva.ini || !nueva.fin || nueva.fin < nueva.ini) return window.FIN.aviso('Revisa las fechas de inicio y final');
+      const r = await sb.from('nom_nominas_especiales').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, tipo_planilla_id: Number(nueva.tipo), descripcion: nueva.descripcion.trim().toUpperCase() || null, fecha_inicio: nueva.ini, fecha_final: nueva.fin, fecha_pago: nueva.pago || nueva.fin, estado: 'ABIERTA' }).select('id').single();
+      if (r.error) return window.FIN.aviso(err(r.error));
+      nueva.descripcion = '';
+      cargar(r.data.id);
+    }
+    async function cargarEmpleados() {
+      const n = actual, dPer = Math.min(30, diasEntre(n.fecha_inicio, n.fecha_final));
+      const ya = new Set(lineas.map((l) => l.empleado_id));
+      const f = carga.filtro;
+      const lista = B.empleados.filter((e) => e.estado === 'ACTIVO' && !ya.has(e.id) && (f === 'TODOS' || (f[0] === 'T' && String(e.tipo_empleado_id) === f.slice(1)) || (f[0] === 'D' && String(e.departamento_id) === f.slice(1))));
+      if (!lista.length) return window.FIN.aviso('No hay empleados nuevos que cargar con ese filtro');
+      const ls = lista.map((e) => { const l = { organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, nomina_id: n.id, empleado_id: e.id, departamento_id: e.departamento_id, base_salarial: num(e.salario_base), bono_decreto: num(e.bonificacion), dias_laborados: Math.min(dPer, diasEntre(e.fecha_ingreso > n.fecha_inicio ? e.fecha_ingreso : n.fecha_inicio, n.fecha_final)), inasistencias: 0, horas_extras: 0, descuento: 0 }; return { ...l, ...calc(l) }; });
+      const { error } = await sb.from('nom_nomina_especial_lineas').insert(ls);
+      if (error) return window.FIN.aviso(err(error));
+      window.FIN.aviso(`${ls.length} empleado(s) cargado(s)`);
+      cargar(n.id);
+    }
+    async function calcularTodo() {
+      for (const l of lineas) { const { error } = await sb.from('nom_nomina_especial_lineas').update(calc(l)).eq('id', l.id); if (error) return window.FIN.aviso(err(error)); }
+      const { error } = await sb.from('nom_nominas_especiales').update({ estado: 'CALCULADA', total_liquido: r2(sum(lineas.map((l) => calc(l).liquido))), empleados: lineas.length }).eq('id', actual.id);
+      if (error) return window.FIN.aviso(err(error));
+      window.FIN.aviso('Salarios calculados');
+      cargar(actual.id);
+    }
+    async function editar(lid, k, v) {
+      const l = lineas.find((y) => y.id === lid); if (!l) return;
+      const d = k === 'numero_cheque' ? { numero_cheque: v.trim().toUpperCase() || null } : (() => { const y = { ...l, [k]: Math.max(0, num(v)) }; if (y.inasistencias > y.dias_laborados) y.inasistencias = y.dias_laborados; return { [k]: y[k], inasistencias: y.inasistencias, ...calc(y) }; })();
+      const { error } = await sb.from('nom_nomina_especial_lineas').update(d).eq('id', lid);
+      if (error) return window.FIN.aviso(err(error));
+      Object.assign(l, d);
+      if (k !== 'numero_cheque' && actual.estado === 'CALCULADA') await sb.from('nom_nominas_especiales').update({ estado: 'ABIERTA' }).eq('id', actual.id).then(() => { actual.estado = 'ABIERTA'; });
+      pintar();
+    }
+    const cab = () => [`Empresa: ${empresaDe(ctx)}`, `Nómina especial ${actual.numero}${actual.descripcion ? ` · ${actual.descripcion}` : ''}`, `Del ${fmt.fechaDia(actual.fecha_inicio)} al ${fmt.fechaDia(actual.fecha_final)} · pago ${fmt.fechaDia(actual.fecha_pago)}`, `Estado: ${actual.estado}`];
+    const cfgNom = () => ({ titulo: `Nómina especial ${actual.numero}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Nómina especial', archivo: `nomina_especial_${actual.numero}`, horizontal: true, parametros: cab(), firmas: ['Elaboró', 'Revisó', 'Autorizó'],
+      columnas: [col('Emp.', 'texto', 6), col('Nombre', 'texto', 28), col('Centro de costo', 'texto', 16), col('Base', 'monto', 10), col('Bono', 'monto', 9), col('Días', 'numero', 6), col('Inasist.', 'numero', 7), col('H. extra', 'numero', 7), col('Ordinario', 'monto', 11), col('Valor extras', 'monto', 10), col('Bonificación', 'monto', 10), col('IGSS', 'monto', 9), col('Descuento', 'monto', 10), col('Líquido', 'monto', 12), col('Cheque', 'texto', 10)],
+      filas: [...lineas.map((l) => { const e = emp(l.empleado_id); return { valores: [String(e?.codigo ?? ''), nombre(e), deptoTxt(B, l.departamento_id), num(l.base_salarial), num(l.bono_decreto), num(l.dias_laborados), num(l.inasistencias), num(l.horas_extras), num(l.sueldo_ordinario), num(l.valor_horas_extras), num(l.valor_bonificacion), num(l.igss), num(l.descuento), num(l.liquido), l.numero_cheque || ''] }; }),
+        { valores: [`Total (${lineas.length})`, '', '', '', '', '', '', '', ...['sueldo_ordinario', 'valor_horas_extras', 'valor_bonificacion', 'igss', 'descuento', 'liquido'].map((k) => r2(sum(lineas.map((l) => l[k])))), ''], tipo: 'total' }] });
+    const cfgBanco = () => ({ titulo: `Archivo para el banco · nómina especial ${actual.numero}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Banco', archivo: `banco_nomina_especial_${actual.numero}`, parametros: [...cab(), `Cuenta de la empresa: ${actual.cuenta_bancaria || '—'}`],
+      columnas: [col('Cuenta', 'texto', 18), col('Banco', 'texto', 16), col('Nombre', 'texto', 34), col('DPI', 'texto', 15), col('Monto', 'monto', 13)],
+      filas: lineas.filter((l) => num(l.liquido) > 0).map((l) => { const e = emp(l.empleado_id); return { valores: [e?.cuenta_bancaria || '', e?.banco || '', nombre(e), e?.dpi || '', num(l.liquido)] }; }) });
+    function recibos() {
+      const n = actual;
+      imprimir(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Recibos nómina especial ${n.numero}</title>${ESTILO}</head><body>${lineas.map((l, i) => { const e = emp(l.empleado_id); return `<div class="rec ${i % 2 === 1 && i < lineas.length - 1 ? 'salto' : ''}">
+        <h3>${x(empresaDe(ctx))}</h3><h4>Recibo de pago · nómina especial ${n.numero}${n.descripcion ? ` · ${x(n.descripcion)}` : ''} · del ${fmt.fechaDia(n.fecha_inicio)} al ${fmt.fechaDia(n.fecha_final)}</h4>
+        <table><tr><td><b>Empleado:</b> ${e?.codigo ?? ''} · ${x(nombre(e))}</td><td><b>Días:</b> ${num(l.dias_laborados)} · <b>Inasistencias:</b> ${num(l.inasistencias)}</td><td><b>Cheque:</b> ${x(l.numero_cheque || '—')}</td></tr></table>
+        <table><thead><tr><th>Ingresos</th><th class="n">Monto</th><th>Descuentos</th><th class="n">Monto</th></tr></thead><tbody>
+          <tr><td>Sueldo ordinario</td><td class="n">${fmt.monto(l.sueldo_ordinario)}</td><td>IGSS laboral</td><td class="n">${fmt.monto(l.igss)}</td></tr>
+          <tr><td>Horas extra (${num(l.horas_extras)})</td><td class="n">${fmt.monto(l.valor_horas_extras)}</td><td>Descuento</td><td class="n">${fmt.monto(l.descuento)}</td></tr>
+          <tr><td>Bonificación decreto</td><td class="n">${fmt.monto(l.valor_bonificacion)}</td><td></td><td></td></tr>
+          <tr class="tot"><td colspan="3">LÍQUIDO RECIBIDO</td><td class="n">${q(l.liquido)}</td></tr></tbody></table>
+        <div class="firma"><div>Recibí conforme</div></div></div>`; }).join('')}</body></html>`);
+    }
+    function cheques(general) {
+      const n = actual;
+      const filas = general ? [{ benef: n.beneficiario || empresaDe(ctx), monto: r2(sum(lineas.map((l) => l.liquido))), num: n.cheque_general || '', concepto: `PAGO NÓMINA ESPECIAL ${n.numero}${n.descripcion ? ` · ${n.descripcion}` : ''}` }]
+        : lineas.filter((l) => num(l.liquido) > 0).map((l) => ({ benef: nombre(emp(l.empleado_id)), monto: num(l.liquido), num: l.numero_cheque || '', concepto: `PAGO NÓMINA ESPECIAL ${n.numero} DEL ${fmt.fechaDia(n.fecha_inicio)} AL ${fmt.fechaDia(n.fecha_final)}` }));
+      imprimir(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cheques nómina especial ${n.numero}</title>${ESTILO}</head><body>${filas.map((c, i) => `<div class="rec ${i % 3 === 2 && i < filas.length - 1 ? 'salto' : ''}">
+        <h3>${x(empresaDe(ctx))} · voucher de cheque ${x(c.num || '(sin número)')}</h3>
+        <table><tr><td><b>Fecha:</b> ${fmt.fechaDia(n.fecha_pago)}</td><td><b>Cuenta:</b> ${x(n.cuenta_bancaria || '—')}</td><td class="n"><b>${q(c.monto)}</b></td></tr>
+          <tr><td colspan="3"><b>Páguese a la orden de:</b> ${x(c.benef)}</td></tr><tr><td colspan="3"><b>Concepto:</b> ${x(c.concepto)}</td></tr></table>
+        <div class="firma"><div>Recibí conforme</div></div></div>`).join('') || '<p>No hay cheques.</p>'}</body></html>`);
+    }
+
+    cont.addEventListener('change', async (ev) => {
+      const t = ev.target, cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') return cargar();
+      if (t.closest('.ne2-nueva')) { nueva[t.name] = t.value; return; }
+      if (t.name === 'filtro') { carga.filtro = t.value; return; }
+      if (['cuenta_bancaria', 'transaccion', 'beneficiario', 'cheque_general'].includes(t.name)) { const v = t.value.trim().toUpperCase() || null; const { error } = await sb.from('nom_nominas_especiales').update({ [t.name]: v }).eq('id', actual.id); if (error) return window.FIN.aviso(err(error)); actual[t.name] = v; return; }
+      const tr = t.closest('tr[data-lin]'); if (tr && t.dataset.k) return editar(Number(tr.dataset.lin), t.dataset.k, t.value);
+    });
+    cont.addEventListener('click', async (ev) => {
+      const tr = ev.target.closest('tr[data-nom]'); if (tr) { actual = noms.find((y) => y.id === Number(tr.dataset.nom)); return cargarLineas(); }
+      const im = ev.target.closest('[data-imp]')?.dataset.imp;
+      if (im && !lineas.length) return window.FIN.aviso('La nómina no tiene empleados');
+      if (im === 'nomina') return exportar(cfgNom(), 'PDF', false);
+      if (im === 'banco') return exportar(cfgBanco(), 'EXCEL', false);
+      if (im === 'recibos') return recibos();
+      if (im === 'cheques') return cheques(false);
+      if (im === 'general') return cheques(true);
+      const a = ev.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'nueva') return nuevaNomina();
+      if (a === 'cargar') return cargarEmpleados();
+      if (a === 'calcular') return calcularTodo();
+      if (a === 'quitar') { const lid = Number(ev.target.closest('tr').dataset.lin); if (!confirm('¿Quitar al empleado de la nómina?')) return; const { error } = await sb.from('nom_nomina_especial_lineas').delete().eq('id', lid); if (error) return window.FIN.aviso(err(error)); return cargar(actual.id); }
+      if (['APROBADA', 'PAGADA', 'ANULADA'].includes(a)) {
+        let extra = {};
+        if (a === 'ANULADA') { const m = prompt('Motivo de la anulación:'); if (!m) return; extra = { motivo_anulacion: m.trim().toUpperCase() }; }
+        else if (!confirm(a === 'APROBADA' ? '¿Aprobar la nómina especial?' : `¿Registrar el pago de ${q(sum(lineas.map((l) => l.liquido)))}?`)) return;
+        const { error } = await sb.from('nom_nominas_especiales').update({ estado: a, ...extra }).eq('id', actual.id);
+        if (error) return window.FIN.aviso(err(error));
+        return cargar(actual.id);
+      }
+    });
+    iniciar();
+  };
+})();

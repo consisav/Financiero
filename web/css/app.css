@@ -7807,3 +7807,36 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .lq-formula { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; line-height: 1.4; border-bottom: 1px solid var(--borde, #e3e7ee); }
 @media (max-width: 1250px) { .lv-cab, .lv-cuerpo, .lq-cuerpo { grid-template-columns: 1fr; } .lq-g, .lq-g2 { grid-template-columns: repeat(3, 1fr); } .lv-meses, .lq-cuerpo .lp-scroll { max-height: 320px; } }
 .lq-ops td.num { white-space: nowrap; }
+
+/* ===== Nóminas › Procesos: Detalle de salarios (410) y Nóminas especiales (411) ===== */
+.ds-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: auto minmax(0, 1fr); gap: 8px 10px; padding: 2px; min-height: 0; }
+.ds-izq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 10px; min-height: 0; max-height: 300px; }
+.ds-titulo, .ne2-cab { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px; border-radius: 10px; background: #dbeafe; }
+.ds-titulo b, .ne2-titulo { font-size: 18px; color: #1d4ed8; letter-spacing: .02em; }
+.ds-tipos, .ds-noms { min-height: 0; }
+.ds-clic { cursor: pointer; } .ds-clic.sel td { background: #dbe8fb; font-weight: 600; }
+.ds-nueva { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: end; padding: 6px 10px; border-top: 1px solid var(--borde, #e3e7ee); background: #f8fafc; }
+.ds-nueva > b { align-self: center; font-size: 12px; color: #1f3a5f; } .ds-nueva .campo { margin: 0; } .ds-nueva .campo > span { font-size: 10.5px; color: var(--texto-suave, #6b7280); }
+.ds-nueva input, .ds-nueva select { height: 28px; font-size: 12.5px; } .ds-nueva input[type=number] { width: 72px; }
+.ds-ops { grid-row: 1 / span 2; grid-column: 2; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
+.ds-caja { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--borde, #e3e7ee); border-radius: 10px; background: #fffbea; }
+.ds-caja > small { text-align: center; font-weight: 700; color: #1f3a5f; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+.ds-caja .boton { justify-content: center; } .ds-caja .campo { margin: 0; } .ds-caja .campo > span { font-size: 10.5px; color: var(--texto-suave, #6b7280); } .ds-caja input, .ds-caja select { width: 100%; height: 28px; box-sizing: border-box; }
+.ds-verde { background: #16a34a !important; color: #fff !important; border-color: #15803d !important; } .ds-rojo { background: #f87171 !important; color: #fff !important; border-color: #ef4444 !important; }
+.ds-celeste { background: #7dd3fc !important; color: #0c4a6e !important; border-color: #38bdf8 !important; } .ds-naranja { background: #fb923c !important; color: #fff !important; border-color: #f97316 !important; }
+.ds-def { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: 12.5px; }
+.ds-sueldos { grid-column: 1; min-height: 0; } .ds-banda-s { text-align: center; color: #b42318; font-size: 13px; } .ds-banda-s em { font-style: normal; font-weight: 400; text-transform: none; color: var(--texto-suave, #6b7280); }
+.ds-t td, .ds-t th, .ne2-t td, .ne2-t th { white-space: nowrap; } .ds-t thead th, .ne2-t thead th { position: sticky; top: 0; z-index: 1; background: #f1f5f9; }
+.ds-t tfoot td, .ne2-t tfoot td { position: sticky; bottom: 0; }
+.ds-verde-c { background: #e7f7ee; }
+.ds-t input { width: 70px; height: 26px; text-align: right; }
+.ne2-wrap { display: flex; flex-direction: column; gap: 8px; padding: 2px; min-height: 0; }
+.ne2-top { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 10px; max-height: 270px; min-height: 0; }
+.ne2-noms { min-height: 0; } .ne2-ops { grid-row: auto; grid-column: auto; }
+.ne2-desc input { width: 220px; }
+.ne2-lineas { flex: 1 1 auto; min-height: 0; }
+.ne2-t input { width: 78px; height: 26px; text-align: right; font-size: 12.5px; } .ne2-t input[data-k=numero_cheque] { width: 90px; text-align: left; }
+.ne2-liq { background: #fff8d6; }
+.ne2-pie { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 8px 12px; border: 1px solid var(--borde, #e3e7ee); border-radius: 12px; background: #f8fafc; }
+.ne2-pie .campo { margin: 0; } .ne2-pie .campo > span { font-size: 10.5px; color: var(--texto-suave, #6b7280); } .ne2-pie input { height: 30px; width: 150px; } .ne2-benef input { width: 230px; }
+@media (max-width: 1250px) { .ds-wrap { grid-template-columns: 1fr; } .ds-izq { grid-template-columns: 1fr; max-height: none; } .ds-ops { grid-row: auto; grid-column: 1; } .ne2-top { grid-template-columns: 1fr; max-height: none; } .ds-sueldos .lp-scroll, .ne2-lineas .lp-scroll { max-height: 360px; } }
