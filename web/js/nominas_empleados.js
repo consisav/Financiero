@@ -87,8 +87,7 @@
         const e = st.nuevo ? null : actual();
         ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ne-cuerpo">
           ${X.ok402 ? '' : `<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${AVISO402}</p>`}
-          <div class="ec-kpis">${kpi('Empleados activos', act.length)}${kpi('Planilla base mensual', q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion)))))}${kpi('Salario promedio', q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0))}${kpi('Departamentos', B.deptos.length)}</div>
-          <div class="ne-split"><div class="pc-lineas cx-tabla iv-tabla pr-tabla ne-lista"><table><thead><tr><th class="num">Emp.</th><th>Nombre</th><th>Estado</th></tr></thead><tbody>${filasLista()}</tbody></table></div>
+          <div class="ne-split"><div class="ne-izq"><div class="ne-resumen"><span><b>${act.length}</b> activos</span><span>Planilla <b>${q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion))))}</b></span><span>Promedio <b>${q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0)}</b></span></div><div class="pc-lineas cx-tabla iv-tabla pr-tabla ne-lista"><table><thead><tr><th class="num">Emp.</th><th>Nombre</th><th>Estado</th></tr></thead><tbody>${filasLista()}</tbody></table></div></div>
             <div class="ne-ficha-c">${st.nuevo || e ? ficha(e) : '<p class="ck-elige"><i class="ti ti-user" aria-hidden="true"></i> Elige un empleado de la lista o crea uno con «Nuevo empleado».</p>'}</div></div></div>`;
         window.CUENTAS_XLSX.ajustarAlto(cont);
         cargarTab();
@@ -104,8 +103,6 @@
         const fecha = (k) => `<input type="date" name="${k}" value="${esc(String(v[k] || ''))}" ${dis}>`;
         const chk = (k) => `<input type="checkbox" name="${k}" ${v[k] === true || v[k] === 'true' || v[k] === 'on' ? 'checked' : ''} ${dis}>`;
         const sel = (k, ops, vacio = '—', extra = '') => `<select name="${k}" ${dis} ${extra}>${vacio !== null ? `<option value="">${vacio}</option>` : ''}${ops.map(([a, b, c]) => `<option value="${esc(String(a))}" ${c != null ? `data-cod="${esc(String(c))}"` : ''} ${String(v[k] ?? '') === String(a) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
-        const codigo = (lista, id) => esc(String(lista.find((x) => String(x.id) === String(id))?.codigo ?? ''));
-        const conMini = (k, lista, ops) => `<span class="ne-mini-c"><input class="ne-mini" value="${codigo(lista, v[k])}" readonly tabindex="-1" aria-hidden="true">${sel(k, ops, '—', 'data-mini')}</span>`;
         const per = X.personas.find((p) => String(p.id) === String(v.persona_id || ''));
         const persTxt = per ? etqPersona(per) : '';
         const jornadas = B.jornadas.length ? B.jornadas.filter((j) => j.activo || j.codigo === v.jornada).map((j) => [j.codigo, `${j.nombre} (${num(j.horas_dia)} h)`, j.codigo]) : [['DIURNA', 'Diurna (8 h)', 'D'], ['MIXTA', 'Mixta (7 h)', 'M'], ['NOCTURNA', 'Nocturna (6 h)', 'N']];
@@ -115,50 +112,59 @@
         if (v.motivo_baja && !motivos.some((m) => m[0] === v.motivo_baja)) motivos.push([v.motivo_baja, v.motivo_baja]);
         const actualiza = e && (e.modificado_en || e.creado_en) ? `${e.modificado_por_nombre || e.creado_por_nombre || ''} ${fechaHora(e.modificado_en || e.creado_en)}`.trim() : '';
         const sinPersona = e && !v.persona_id;
+        const campo = (l, control, clase = '') => `<label class="ne-f ${clase}"><span>${l}</span>${control}</label>`;
+        const opCod = (lista) => lista.map((x) => [x.id, `${x.codigo} · ${x.nombre}`]);
+        const turnos = X.turnos.filter((t) => t.activo || String(t.id) === String(v.turno_id)).map((t) => [t.id, `${t.codigo} · ${t.nombre}${t.hora_inicio ? ` (${hora(t.hora_inicio)}–${hora(t.hora_fin)})` : ''}`]);
+        const check = (k, l) => `<label class="ne-chk">${chk(k)}<span>${l}</span></label>`;
         return `<form class="ne-form" novalidate autocomplete="off">
-          <div class="ne-top">
-            <div class="ne-emp"><label class="ne-emp-c"><span>EMP.</span><input name="codigo" type="number" value="${val('codigo')}" ${dis}></label><div class="ne-foto" aria-hidden="true">${esc(iniciales(per ? `${per.nombres} ${per.apellidos || ''}` : nombre(v)))}</div>${e ? marca(e.estado) : '<span class="pc-marca pendiente">NUEVO</span>'}</div>
-            <div class="ne-per">
-              <div class="ne-l"><span class="ne-et">Persona</span><input class="ne-mini" data-per-cod value="${per ? esc(String(per.codigo)) : ''}" readonly tabindex="-1" aria-hidden="true">
-                <input name="persona" class="ne-grande" list="ne-personas" value="${esc(persTxt || (sinPersona ? nombre(v) : ''))}" placeholder="Busca la persona por nombre, DPI o NIT" ${dis}>
+          <header class="ne-cab">
+            <div class="ne-foto" aria-hidden="true">${esc(iniciales(per ? `${per.nombres} ${per.apellidos || ''}` : nombre(v)))}</div>
+            <div class="ne-cab-id">
+              <label class="ne-emp-c"><span>EMP.</span><input name="codigo" type="number" value="${val('codigo')}" ${dis}></label>
+              ${e ? marca(e.estado) : '<span class="pc-marca pendiente">NUEVO</span>'}
+            </div>
+            <div class="ne-cab-per">
+              <div class="ne-per-fila">
+                ${campo('Persona <small data-per-cod ' + (per ? '' : 'hidden') + '>Persona ' + (per ? esc(String(per.codigo)) : '') + '</small>', `<input name="persona" list="ne-personas" value="${esc(persTxt || (sinPersona ? nombre(v) : ''))}" placeholder="Busca la persona por nombre, DPI o NIT" ${dis}>`, 'ne-persona')}
                 <datalist id="ne-personas">${X.personas.filter((p) => p.activo !== false).map((p) => `<option value="${esc(etqPersona(p))}"></option>`).join('')}</datalist>
-                ${ctx.admin ? '<button type="button" class="boton secundario-sm ne-btn" data-accion="nueva-persona"><i class="ti ti-user-plus" aria-hidden="true"></i> Nueva Persona</button>' : ''}</div>
-              <div class="ne-l"><span class="ne-et">Tipo<br>Empleado</span>${conMini('tipo_empleado_id', X.tipos, X.tipos.filter((t) => t.activo || String(t.id) === String(v.tipo_empleado_id)).map((t) => [t.id, t.nombre, t.codigo]))}
-                <button type="button" class="boton secundario-sm ne-btn" data-accion="ver-persona" ${v.persona_id ? '' : 'disabled'}><i class="ti ti-id" aria-hidden="true"></i> Ver Datos Exist.</button></div>
+                <div class="ne-per-acc">${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="nueva-persona"><i class="ti ti-user-plus" aria-hidden="true"></i> Nueva Persona</button>' : ''}<button type="button" class="boton secundario-sm" data-accion="ver-persona" ${v.persona_id ? '' : 'disabled'}><i class="ti ti-id" aria-hidden="true"></i> Ver Datos Exist.</button></div>
+              </div>
+              <div class="ne-per-fila ne-per-fila2">
+                ${campo('Tipo de empleado', sel('tipo_empleado_id', opCod(X.tipos.filter((t) => t.activo || String(t.id) === String(v.tipo_empleado_id)))))}
+                ${campo('Estado', sel('estado', [['ACTIVO', 'ACTIVO'], ['SUSPENDIDO', 'SUSPENDIDO'], ['BAJA', 'BAJA']], null), 'ne-est')}
+                <label class="ne-f ne-motivo" ${v.estado === 'BAJA' ? '' : 'hidden'}><span>Motivo de baja</span>${motivos.length ? sel('motivo_baja', motivos) : inp('motivo_baja')}</label>
+              </div>
               <input type="hidden" name="persona_id" value="${esc(String(v.persona_id || ''))}">
-              ${sinPersona ? '<p class="ne-nota pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Este empleado aún no está ligado a una persona: búscala arriba o créala con «Nueva Persona».</p>' : ''}
             </div>
-          </div>
-          <div class="ne-azul">
-            <div class="ne-azul-g">
-              <label class="ne-c"><span>Depto.</span>${conMini('departamento_id', B.deptos, B.deptos.map((d) => [d.id, d.nombre, d.codigo]))}</label>
-              <label class="ne-c"><span>Cargo.</span>${conMini('puesto_id', B.puestos, B.puestos.map((p) => [p.id, p.nombre, p.codigo]))}</label>
-              <div class="ne-c ne-jt"><label><span>Jornada.</span><span class="ne-mini-c"><input class="ne-mini" value="${esc(String(jornadas.find((j) => j[0] === v.jornada)?.[2] ?? ''))}" readonly tabindex="-1" aria-hidden="true">${sel('jornada', jornadas, null, 'data-mini')}</span></label>
-                <label><span>Turno</span>${conMini('turno_id', X.turnos, X.turnos.filter((t) => t.activo || String(t.id) === String(v.turno_id)).map((t) => [t.id, `${t.nombre}${t.hora_inicio ? ` [${hora(t.hora_inicio)} - ${hora(t.hora_fin)}]` : ''}`, t.codigo]))}</label></div>
-            </div>
-            <div class="ne-estado"><b>ESTADO</b>${sel('estado', [['ACTIVO', 'ACTIVO'], ['SUSPENDIDO', 'SUSPENDIDO'], ['BAJA', 'BAJA']], null)}
-              <label class="ne-motivo" ${v.estado === 'BAJA' ? '' : 'hidden'}><span>Motivo de baja</span>${motivos.length ? sel('motivo_baja', motivos) : inp('motivo_baja')}</label></div>
-          </div>
-          <div class="ne-f4">
-            <div class="ne-b"><label class="ne-k"><span>Marca reloj</span>${chk('marca_reloj')}</label><label class="ne-k"><span>Paga extras</span>${chk('paga_extras')}</label></div>
-            <div class="ne-b"><label class="ne-c"><span>Clave</span>${inp('clave_reloj', 'class="ne-centro"')}</label><label class="ne-c"><span># Locker</span>${inp('locker', 'class="ne-centro"')}</label></div>
-            <div class="ne-b"><label class="ne-c"><span>Fecha ingreso</span>${fecha('fecha_ingreso')}</label><label class="ne-c"><span>Inicio puesto</span>${fecha('inicio_puesto')}</label></div>
-            <div class="ne-b"><label class="ne-c"><span>Fin puesto</span>${fecha('fin_puesto')}</label><label class="ne-c"><span>Fecha liq.</span>${fecha('fecha_baja')}</label></div>
-          </div>
-          <div class="ne-f4 ne-f4b">
-            <div class="ne-b ne-v"><label><span>Empleado anterior</span>${inp('empleado_anterior')}</label><label><span>Días vacaciones</span><input type="number" min="0" max="60" name="dias_vacaciones" value="${val('dias_vacaciones')}" class="ne-centro" ${dis}></label></div>
-            <div class="ne-b"><label class="ne-c"><span>Forma pago</span>${sel('forma_pago', [['TRANSFERENCIA', 'TRANSFERENCIA'], ['CHEQUE', 'CHEQUE'], ['EFECTIVO', 'EFECTIVO']], null)}</label><label class="ne-c"><span>Banco</span>${bancos.length ? sel('banco', bancos) : inp('banco')}</label><label class="ne-c"><span>Cuenta bancaria</span>${inp('cuenta_bancaria')}</label></div>
-            <div class="ne-b"><label class="ne-c"><span>Afiliación I.G.S.S.</span>${inp('igss_afiliacion')}</label><label class="ne-c"><span>Suspendido IGSS</span>${sel('suspendido_igss', [['false', 'No'], ['true', 'Sí']], null)}</label><label class="ne-k"><span>Paga IRTRA</span>${chk('paga_irtra')}</label></div>
-            <div class="ne-b ne-v"><label><span>Tipo sangre</span>${sel('tipo_sangre', SANGRE.map((x) => [x, x]))}</label><label><span>Actualiza</span><input value="${esc(actualiza)}" readonly tabindex="-1"></label></div>
-          </div>
-          <nav class="ne-tabs" role="tablist">${PESTANAS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${st.tab === k ? 'activa' : ''}" aria-selected="${st.tab === k}">${t}</button>`).join('')}</nav>
-          <div class="ne-panel">
-            <div class="ne-tabcont" ${st.tab === 'confidencial' ? 'hidden' : ''}></div>
-            <div class="ne-conf" ${st.tab === 'confidencial' ? '' : 'hidden'}>${confidencial(v, inp, sel, dis)}</div>
-          </div>
-          ${num(v.salario_base) && num(B.par.salario_minimo) && num(v.salario_base) < num(B.par.salario_minimo) ? '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El salario (Cuentas/Confidencial) es menor al salario mínimo de los parámetros.</p>' : ''}
+            ${ctx.admin ? `<div class="ne-cab-acc">${st.nuevo || bo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm" ${X.ok402 ? '' : 'disabled'}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
+          </header>
+          ${sinPersona ? '<p class="ne-alerta"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Este empleado aún no está ligado a una persona: búscala en «Persona» o créala con «Nueva Persona».</p>' : ''}
           <p class="modal-error tk-error" role="alert"></p>
-          ${ctx.admin ? `<div class="pr-nueva-acc">${st.nuevo || bo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm" ${X.ok402 ? '' : 'disabled'}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
+          <div class="ne-secs">
+            <section class="ne-sec-c"><h4><i class="ti ti-briefcase" aria-hidden="true"></i> Puesto y horario</h4><div class="ne-g2">
+              ${campo('Departamento', sel('departamento_id', opCod(B.deptos)))}${campo('Cargo', sel('puesto_id', opCod(B.puestos)))}
+              ${campo('Jornada', sel('jornada', jornadas.map(([a, t]) => [a, t]), null))}${campo('Turno', sel('turno_id', turnos))}
+              ${campo('Fecha ingreso', fecha('fecha_ingreso'))}${campo('Inicio puesto', fecha('inicio_puesto'))}
+              ${campo('Fin puesto', fecha('fin_puesto'))}${campo('Fecha liquidación', fecha('fecha_baja'))}</div></section>
+            <section class="ne-sec-c"><h4><i class="ti ti-building-bank" aria-hidden="true"></i> Pago y control</h4><div class="ne-g2">
+              ${campo('Forma de pago', sel('forma_pago', [['TRANSFERENCIA', 'TRANSFERENCIA'], ['CHEQUE', 'CHEQUE'], ['EFECTIVO', 'EFECTIVO']], null))}${campo('Banco', bancos.length ? sel('banco', bancos) : inp('banco'))}
+              ${campo('Cuenta bancaria', inp('cuenta_bancaria'), 'ne-ancho')}
+              ${campo('Clave reloj', inp('clave_reloj'))}${campo('# Locker', inp('locker'))}
+              <div class="ne-checks ne-ancho">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}</div></div></section>
+            <section class="ne-sec-c"><h4><i class="ti ti-shield-heart" aria-hidden="true"></i> IGSS y generales</h4><div class="ne-g2">
+              ${campo('Afiliación IGSS', inp('igss_afiliacion'))}${campo('Suspendido IGSS', sel('suspendido_igss', [['false', 'No'], ['true', 'Sí']], null))}
+              ${campo('Días de vacaciones', `<input type="number" min="0" max="60" name="dias_vacaciones" value="${val('dias_vacaciones')}" ${dis}>`)}${campo('Tipo de sangre', sel('tipo_sangre', SANGRE.map((x) => [x, x])))}
+              ${campo('Empleado anterior', inp('empleado_anterior'))}<div class="ne-checks">${check('paga_irtra', 'Paga IRTRA')}</div>
+              <p class="ne-actualiza ne-ancho">${actualiza ? `<i class="ti ti-history" aria-hidden="true"></i> Actualizó ${esc(actualiza)}` : ''}</p></div></section>
+          </div>
+          <div class="ne-tabs-c">
+            <nav class="ne-tabs" role="tablist">${PESTANAS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${st.tab === k ? 'activa' : ''}" aria-selected="${st.tab === k}">${t}</button>`).join('')}</nav>
+            <div class="ne-panel">
+              <div class="ne-tabcont" ${st.tab === 'confidencial' ? 'hidden' : ''}></div>
+              <div class="ne-conf" ${st.tab === 'confidencial' ? '' : 'hidden'}>${confidencial(v, inp, sel, dis)}</div>
+            </div>
+          </div>
+          ${num(v.salario_base) && num(B.par.salario_minimo) && num(v.salario_base) < num(B.par.salario_minimo) ? '<p class="ne-alerta"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El salario (Cuentas/Confidencial) es menor al salario mínimo de los parámetros.</p>' : ''}
         </form>`;
       }
 
@@ -320,7 +326,7 @@
           const ya = B.empleados.find((x) => x.persona_id === p.id && x.id !== (st.nuevo ? null : st.actualId));
           if (ya) { window.FIN.aviso(`${etqPersona(p)} ya es el empleado ${ya.codigo}.`); return; }
           t.value = etqPersona(p); t.form.elements.persona_id.value = p.id;
-          const c = t.form.querySelector('[data-per-cod]'); if (c) c.value = p.codigo;
+          const c = t.form.querySelector('[data-per-cod]'); if (c) { c.textContent = `Persona ${p.codigo}`; c.hidden = false; }
           const f = t.form.querySelector('.ne-foto'); if (f) f.textContent = iniciales(`${p.nombres} ${p.apellidos || ''}`);
           const vb = t.form.querySelector('[data-accion="ver-persona"]'); if (vb) vb.disabled = false;
           return;
