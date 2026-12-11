@@ -14,7 +14,7 @@
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pf-cat nom-cat', grupo: op.grupo });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear() };
-    let filas = [];
+    let filas = [], actualId = null;
     const ed = () => (op.global ? ctx.admin : ctx.admin) && !op.soloLectura;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -42,14 +42,25 @@
         ${op.panel ? op.panel(filas, f) : ''}
         ${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, f).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla af-compacta"><table><thead><tr>${op.campos.map((c) => `<th>${c.titulo}</th>`).join('')}${quitar ? '<th></th>' : ''}</tr></thead>
-        <tbody>${filas.map((x) => `<tr data-id="${x.id}" class="${op.clase ? op.clase(x) : ''}">${op.campos.map((c) => celda(c, x)).join('')}${quitar ? `<td>${op.puedeQuitar && !op.puedeQuitar(x) ? '' : '<button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>'}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">${op.vacio || 'Sin registros.'}</td></tr>`}</tbody></table></div>
-        ${op.pie ? `<p class="pr-guia">${op.pie}</p>` : ''}</div>`;
+        <tbody>${filas.map((x) => `<tr data-id="${x.id}" class="${op.clase ? op.clase(x) : ''}${op.detalle ? ` gr-sel${x.id === actualId ? ' actual' : ''}` : ''}">${op.campos.map((c) => celda(c, x)).join('')}${quitar ? `<td>${op.puedeQuitar && !op.puedeQuitar(x) ? '' : '<button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>'}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">${op.vacio || 'Sin registros.'}</td></tr>`}</tbody></table></div>
+        ${op.pie ? `<p class="pr-guia">${op.pie}</p>` : ''}${op.detalle ? '<div class="gr-detalle"></div>' : ''}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
+      if (op.detalle) pintarDetalle();
+    }
+    async function pintarDetalle() {
+      if (!filas.some((x) => x.id === actualId)) actualId = filas[0]?.id ?? null;
+      ctx.pDet.querySelectorAll('tr.gr-sel').forEach((tr) => tr.classList.toggle('actual', tr.dataset.id === String(actualId)));
+      const caja = ctx.pDet.querySelector('.gr-detalle'), fila = filas.find((x) => x.id === actualId);
+      if (!caja) return;
+      if (!fila) { caja.innerHTML = ''; return; }
+      const html = await op.detalle.html(ctx, fila, ed());
+      if (caja.isConnected && actualId === fila.id) caja.innerHTML = html;
     }
     const cfg = () => ({ titulo: op.titulo + (op.porAnio ? ` ${f.anio}` : ''), orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: op.titulo.slice(0, 30), archivo: op.tabla, parametros: op.global ? [op.subtitulo || 'Común a todas las empresas'] : [`Empresa: ${empresaDe(ctx)}`],
       columnas: op.campos.map((c) => col(c.titulo.replace(/<[^>]+>/g, ''), c.tipo === 'numero' ? 'numero' : 'texto', c.ancho || 14)), filas: filas.map((x) => ({ valores: op.campos.map((c) => (c.tipo === 'numero' ? num(valor(c, x)) : String(valor(c, x)))) })) });
     cont.addEventListener('change', async (e) => {
-      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar();
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { actualId = null; return cargar(); }
+      if (op.detalle && e.target.closest('.gr-detalle')) return op.detalle.evento(ctx, e, filas.find((x) => x.id === actualId), pintarDetalle);
       if (e.target.name === 'anio' && e.target.closest('.bk-filtros')) { f.anio = Number(e.target.value) || f.anio; return cargar(); }
       const tr = e.target.closest('tr[data-id]'); const k = e.target.dataset.c; if (!tr || !k) return;
       const c = op.campos.find((x) => x.k === k), fila = filas.find((x) => String(x.id) === tr.dataset.id);
@@ -63,6 +74,9 @@
     });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg(), ex.dataset.exp, false);
+      if (op.detalle && e.target.closest('.gr-detalle')) return op.detalle.evento(ctx, e, filas.find((x) => x.id === actualId), pintarDetalle);
+      const trSel = op.detalle && e.target.closest('tr.gr-sel');
+      if (trSel && !e.target.closest('[data-quitar]') && Number(trSel.dataset.id) !== actualId) { actualId = Number(trSel.dataset.id); pintarDetalle(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'nuevo') {
         const n = op.nuevo(filas, f); if (!n) return;
@@ -130,12 +144,78 @@
   const cuenta = { k: 'cuenta_codigo', titulo: 'Cuenta contable', ancho: 12 };
   const activo = { k: 'activo', titulo: 'Activo', tipo: 'check' };
 
-  window.PANTALLAS['nom-tipos-planilla'] = (cont) => grilla(cont, { titulo: 'Tipos de planillas', icono: 'ti-file-spreadsheet', tabla: 'nom_tipos_planilla', grupo: 'Nóminas · Parámetros', leer: deLoc404('nom_tipos_planilla'), antes: asegurar404('nom_tipos_planilla'),
+  // Operaciones por nómina (script 407): descuentos y bonificaciones que entran en el cálculo de cada tipo de planilla.
+  const OPN = {
+    ok: true, tab: 'DESCUENTO', conceptos: [],
+    async html(ctx, tp, ed) {
+      const sb = ctx.sb;
+      const [o, c] = await Promise.all([sb.from('nom_tipo_planilla_operaciones').select('*').eq('tipo_planilla_id', tp.id), sb.from('nom_conceptos').select('*').eq('localidad_id', ctx.sel.loc).order('codigo')]);
+      OPN.ok = !o.error && 'factor' in tp;
+      if (!OPN.ok) return `<section class="op-nom"><p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Falta ejecutar en Supabase el script 407_nominas_operaciones_por_planilla.sql (operaciones por nómina).</p></section>`;
+      OPN.conceptos = c.data || [];
+      const cpt = (id) => OPN.conceptos.find((x) => x.id === id) || {};
+      const ops = (o.data || []).map((x) => ({ ...x, c: cpt(x.concepto_id) }));
+      const de = (t) => ops.filter((x) => x.c.tipo === t).sort((a, b) => String(a.c.codigo).localeCompare(String(b.c.codigo), 'es', { numeric: true }));
+      const lista = de(OPN.tab), usados = new Set(ops.map((x) => x.concepto_id));
+      const libres = OPN.conceptos.filter((x) => x.tipo === OPN.tab && x.activo !== false && !usados.has(x.id));
+      const dis = ed ? '' : 'disabled';
+      const nombreTab = OPN.tab === 'DESCUENTO' ? 'descuento' : 'bonificación';
+      return `<section class="op-nom">
+        <header><h3><i class="ti ti-list-details" aria-hidden="true"></i> Operaciones por nómina <small>${esc(tp.codigo)} · ${esc(tp.nombre)}</small></h3>
+          <p><i class="ti ti-info-circle" aria-hidden="true"></i> Agrega los descuentos y bonificaciones de este tipo de planilla para que se incluyan en sus cálculos. Porcentaje sobre el salario del período, o un valor fijo.</p></header>
+        <div class="op-tabs" role="tablist">${[['DESCUENTO', 'Descuentos', 'ti-receipt-2'], ['INGRESO', 'Bonificaciones', 'ti-gift']].map(([k, t, i]) => `<button type="button" role="tab" class="${OPN.tab === k ? 'activo' : ''}" data-op-tab="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t} <small>${de(k).length}</small></button>`).join('')}</div>
+        <div class="pc-lineas"><table><thead><tr><th class="num">Tipo</th><th>Descripción</th><th class="num">Porcentaje %</th><th class="num">Valor Q</th><th>Activo</th>${ed ? '<th></th>' : ''}</tr></thead>
+          <tbody>${lista.map((x) => `<tr data-op="${x.id}"><td class="num fuerte">${esc(x.c.codigo || '')}</td><td>${esc(x.c.nombre || '')}${x.c.basico ? ' <span class="pc-tipo">básico</span>' : ''}</td>
+            <td><input type="number" step="any" min="0" max="100" class="num" data-op-k="porcentaje" value="${num(x.porcentaje) ? num(x.porcentaje) : ''}" placeholder="0" ${dis}></td>
+            <td><input type="number" step="any" min="0" class="num" data-op-k="valor" value="${num(x.valor) ? num(x.valor).toFixed(2) : ''}" placeholder="0.00" ${dis}></td>
+            <td><input type="checkbox" data-op-k="activo" ${x.activo ? 'checked' : ''} ${dis}></td>
+            ${ed ? '<td><button type="button" class="icono-boton rp-peligro" data-op-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>' : ''}</tr>`).join('') || `<tr><td colspan="6" class="tk-vacio">Sin ${OPN.tab === 'DESCUENTO' ? 'descuentos' : 'bonificaciones'} en este tipo de planilla.</td></tr>`}</tbody></table></div>
+        ${ed ? `<div class="op-agregar"><label class="campo"><span>Agregar ${nombreTab}</span><select data-op-agregar ${libres.length ? '' : 'disabled'}><option value="">${libres.length ? 'Elige…' : 'No hay más en el catálogo'}</option>${libres.map((x) => `<option value="${x.id}">${esc(x.codigo)} · ${esc(x.nombre)}</option>`).join('')}</select></label>
+          <button type="button" class="boton secundario-sm" data-op-todos ${libres.length ? '' : 'disabled'}><i class="ti ti-playlist-add" aria-hidden="true"></i> Agregar todos</button>
+          <a class="rp-enlace" href="#/nominas/${OPN.tab === 'DESCUENTO' ? 'nom-tipos-descuento' : 'nom-tipos-bonificacion'}">Catálogo de tipos de ${OPN.tab === 'DESCUENTO' ? 'descuentos' : 'bonificaciones'}</a></div>` : ''}
+      </section>`;
+    },
+    async evento(ctx, ev, tp, refrescar) {
+      if (!tp) return;
+      const sb = ctx.sb, t = ev.target;
+      const sug = (c) => (c.calculo === 'PORCENTAJE' ? { porcentaje: num(c.valor) } : { valor: num(c.valor) });
+      const nueva = (c) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, tipo_planilla_id: tp.id, concepto_id: c.id, activo: true, ...sug(c) });
+      if (ev.type === 'click') {
+        const tb = t.closest('[data-op-tab]'); if (tb) { OPN.tab = tb.dataset.opTab; return refrescar(); }
+        if (t.closest('[data-op-todos]')) {
+          const r = await sb.from('nom_tipo_planilla_operaciones').select('concepto_id').eq('tipo_planilla_id', tp.id);
+          const usados = new Set((r.data || []).map((x) => x.concepto_id));
+          const nuevos = OPN.conceptos.filter((c) => c.tipo === OPN.tab && c.activo !== false && !usados.has(c.id)).map(nueva);
+          if (nuevos.length) { const { error } = await sb.from('nom_tipo_planilla_operaciones').insert(nuevos); if (error) window.FIN.aviso(err(error)); }
+          return refrescar();
+        }
+        const q = t.closest('[data-op-quitar]');
+        if (q) { if (!confirm('¿Quitar la operación de este tipo de planilla?')) return; const { error } = await sb.from('nom_tipo_planilla_operaciones').delete().eq('id', Number(q.closest('tr').dataset.op)); if (error) window.FIN.aviso(err(error)); return refrescar(); }
+        return;
+      }
+      if (t.matches('[data-op-agregar]') && t.value) {
+        const c = OPN.conceptos.find((x) => x.id === Number(t.value));
+        const { error } = await sb.from('nom_tipo_planilla_operaciones').insert(nueva(c));
+        if (error) window.FIN.aviso(/unique|duplicate/i.test(error.message) ? 'Ya está agregado' : err(error));
+        return refrescar();
+      }
+      const k = t.dataset.opK; if (!k) return;
+      const v = k === 'activo' ? t.checked : num(t.value);
+      if (k === 'porcentaje' && (v < 0 || v > 100)) { window.FIN.aviso('El porcentaje va de 0 a 100'); return refrescar(); }
+      if (k === 'valor' && v < 0) { window.FIN.aviso('El valor no puede ser negativo'); return refrescar(); }
+      const { error } = await sb.from('nom_tipo_planilla_operaciones').update({ [k]: v }).eq('id', Number(t.closest('tr').dataset.op));
+      if (error) { window.FIN.aviso(err(error)); return refrescar(); }
+      if (k === 'valor') t.value = v ? v.toFixed(2) : '';
+    }
+  };
+  window.PANTALLAS['nom-tipos-planilla'] = (cont) => grilla(cont, { titulo: 'Tipos de planillas', icono: 'ti-file-spreadsheet', tabla: 'nom_tipos_planilla', grupo: 'Nóminas · Parámetros', leer: async (ctx) => { const r = await deLoc404('nom_tipos_planilla')(ctx); OPN.ok = !r.length || 'factor' in r[0]; return r; }, antes: asegurar404('nom_tipos_planilla'),
     ayuda: 'Planillas que maneja la empresa: ordinaria mensual o quincenal, Bono 14, aguinaldo, liquidación y extraordinarias. Cada tipo indica si calcula IGSS e ISR, si incluye la bonificación incentivo y los descuentos, y si genera la partida contable.',
     kpis: (f) => [['Tipos', f.length], ['Ordinarias', f.filter((x) => x.clase === 'ORDINARIA').length, 'ec-fin'], ['Generan partida', f.filter((x) => x.genera_partida).length]],
-    campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'clase', titulo: 'Clase', opciones: ['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN', 'EXTRAORDINARIA'] }, { k: 'frecuencia', titulo: 'Frecuencia', opciones: ['MENSUAL', 'QUINCENAL', 'SEMANAL', 'ÚNICA'] },
-      { k: 'calcula_igss', titulo: 'IGSS', tipo: 'check' }, { k: 'calcula_isr', titulo: 'ISR', tipo: 'check' }, { k: 'incluye_bonificacion', titulo: 'Bonif. incentivo', tipo: 'check' }, { k: 'incluye_descuentos', titulo: 'Descuentos', tipo: 'check' }, { k: 'genera_partida', titulo: 'Partida', tipo: 'check' }, cuenta, activo],
-    validar: (x) => (x.clase === 'ORDINARIA' && x.frecuencia === 'ÚNICA' ? 'Una planilla ordinaria es mensual, quincenal o semanal' : null),
+    get campos() { return [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'clase', titulo: 'Clase', opciones: ['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN', 'EXTRAORDINARIA'] }, { k: 'frecuencia', titulo: 'Frecuencia', opciones: ['MENSUAL', 'QUINCENAL', 'SEMANAL', 'ÚNICA'] },
+      ...(OPN.ok ? [{ k: 'factor', titulo: 'Factor', tipo: 'numero', dec: 2, ancho: 7 }, { k: 'dias_minimo', titulo: 'Días mínimo', tipo: 'numero', ancho: 6 }] : []),
+      { k: 'calcula_igss', titulo: 'IGSS', tipo: 'check' }, { k: 'calcula_isr', titulo: 'ISR', tipo: 'check' }, { k: 'incluye_bonificacion', titulo: 'Bonif. incentivo', tipo: 'check' }, { k: 'incluye_descuentos', titulo: 'Descuentos', tipo: 'check' }, { k: 'genera_partida', titulo: 'Partida', tipo: 'check' }, cuenta, activo]; },
+    validar: (x, k) => (x.clase === 'ORDINARIA' && x.frecuencia === 'ÚNICA' ? 'Una planilla ordinaria es mensual, quincenal o semanal' : k === 'factor' && (num(x.factor) <= 0 || num(x.factor) > 12) ? 'El factor va de 0.01 a 12 (quincenal 0.50, mensual 1.00)' : k === 'dias_minimo' && (num(x.dias_minimo) < 0 || num(x.dias_minimo) > 31) ? 'Los días mínimos van de 0 a 31' : null),
+    detalle: OPN,
     nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVA PLANILLA', clase: 'EXTRAORDINARIA', frecuencia: 'ÚNICA' }) });
 
   // Tipos de descuentos y de bonificaciones: los conceptos de nómina de cada clase.
