@@ -7862,3 +7862,17 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ne-add .ne-add-ancho { flex: 1 1 260px; }
 .ne-add .boton { height: 34px; }
 .ne-add > small { flex-basis: 100%; color: var(--texto-3, #64748b); }
+/* Empleados: el formulario de agregar va a la izquierda y la tabla de registros muestra de 5 a 7 filas (el resto con desplazamiento). */
+.ne-tabcont .ne-tabla-c { max-height: 236px; overflow-y: auto; }
+.ne-asig:has(> .ne-add), .ne-tabcont:has(> .ne-add) { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 8px 14px; align-items: start; grid-auto-flow: row dense; }
+.ne-asig:has(> .ne-add) > .ne-asig-t { grid-column: 1 / -1; }
+.ne-asig:has(> .ne-add) > .ne-asig-g { grid-column: 2; grid-row: 2; }
+.ne-asig:has(> .ne-add) > .ne-add { grid-column: 1; grid-row: 2; }
+.ne-tabcont:has(> .ne-add) > * { grid-column: 2; }
+.ne-tabcont:has(> .ne-add) > .ne-add { grid-column: 1; grid-row: 1 / span 4; }
+.ne-asig > .ne-add, .ne-tabcont > .ne-add { margin-top: 0; align-self: start; }
+.ne-add label { flex: 1 1 calc(50% - 5px); min-width: 0; }
+.ne-add label input, .ne-add label select { width: 100%; min-width: 0 !important; }
+.ne-add label:has([name=nc_nombre]), .ne-add .ne-add-ancho, .ne-add label:has([name=su_tipo]) { flex-basis: 100%; }
+.ne-add .boton { flex: 1 1 100%; }
+@media (max-width: 1000px) { .ne-asig:has(> .ne-add), .ne-tabcont:has(> .ne-add) { grid-template-columns: 1fr; } .ne-asig:has(> .ne-add) > *, .ne-tabcont:has(> .ne-add) > * { grid-column: 1 !important; grid-row: auto !important; } }
