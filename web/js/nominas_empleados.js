@@ -238,7 +238,9 @@
       const td = (x, c = '') => `<td class="${c}">${esc(String(x ?? ''))}</td>`;
 
       async function tabConceptos(e, tipo) {
-        const r = await sb.from('nom_empleado_conceptos').select('*').eq('empleado_id', e.id).order('id'); if (r.error) throw r.error;
+        const [r, rc] = await Promise.all([sb.from('nom_empleado_conceptos').select('*').eq('empleado_id', e.id).order('id'), sb.from('nom_conceptos').select('*').eq('localidad_id', ctx.sel.loc).order('codigo')]);
+        if (r.error) throw r.error;
+        if (!rc.error) B.conceptos = rc.data || []; // el catálogo pudo cambiar en otra pantalla
         const cons = B.conceptos.filter((c) => c.tipo === tipo);
         const filas = (r.data || []).filter((x) => cons.some((c) => c.id === x.concepto_id));
         const libres = cons.filter((c) => c.activo !== false && !filas.some((x) => x.concepto_id === c.id));
@@ -256,7 +258,13 @@
           <div class="ne-asig-g">${tablaHtml([['Tipo', 'ne-centro'], ['Descripción'], ['Porcentaje', 'num'], ['Valor', 'num'], ['Parte salario', 'ne-centro'], ['Suspender', 'ne-centro'], ['']], rows, '')}
           ${ctx.admin ? `<div class="ne-asig-acc"><b>Incluir ${tipo === 'DESCUENTO' ? 'descuentos' : 'bonificaciones'}</b><button type="button" class="boton secundario-sm" data-accion="todos-conceptos" data-tipo="${tipo}" ${libres.length ? '' : 'disabled'}>Todos</button>
             <select data-agregar-concepto aria-label="Agregar concepto"><option value="">Selectivos…</option>${libres.map((c) => `<option value="${c.id}">${esc(c.codigo)} · ${esc(c.nombre)}</option>`).join('')}</select>
-            <small>${filas.length} asignado(s) · Q ${fmt.monto(sum(filas.filter((x) => !x.suspender).map((x) => (num(x.porcentaje) ? num(e.salario_base) * num(x.porcentaje) / 100 : num(x.valor)))))} al mes</small></div>` : ''}</div></div>`;
+            <small>${filas.length} asignado(s) · Q ${fmt.monto(sum(filas.filter((x) => !x.suspender).map((x) => (num(x.porcentaje) ? num(e.salario_base) * num(x.porcentaje) / 100 : num(x.valor)))))} al mes</small></div>` : ''}</div>
+          ${ctx.admin ? `<div class="ne-add" data-add="concepto" data-tipo="${tipo}"><b><i class="ti ti-plus" aria-hidden="true"></i> ${tipo === 'DESCUENTO' ? 'Nuevo descuento' : 'Nueva bonificación'}</b>
+            <label><span>Descripción</span><input name="nc_nombre" maxlength="80" placeholder="${tipo === 'DESCUENTO' ? 'SEGURO MÉDICO, ANTICIPO…' : 'COMISIÓN, BONO POR PRODUCTIVIDAD…'}"></label>
+            <label><span>Cálculo</span><select name="nc_calculo"><option value="MONTO">Valor mensual</option><option value="PORCENTAJE">Porcentaje del salario</option></select></label>
+            <label><span>Valor o %</span><input name="nc_valor" type="number" step="0.01" min="0" class="num"></label>
+            <button type="button" class="boton primario-sm" data-accion="crear-concepto" data-tipo="${tipo}">Agregar</button>
+            <small>Se crea en el catálogo de ${tipo === 'DESCUENTO' ? 'descuentos' : 'bonificaciones'} y queda asignado a este empleado.</small></div>` : ''}</div>`;
       }
       async function tabRegistros(e, tipo) {
         const r = await sb.from('nom_empleado_registros').select('*').eq('empleado_id', e.id).eq('tipo', tipo).order('fecha', { ascending: false }); if (r.error) throw r.error;
@@ -280,14 +288,27 @@
         async suspensiones(e) {
           const r = await sb.from('nom_suspensiones').select('*').eq('empleado_id', e.id).order('desde', { ascending: false });
           if (r.error) return `<p class="ne-nota">${/nom_suspensiones/.test(r.error.message || '') ? 'Falta instalar el script 400 (Nóminas · ampliación) en Supabase.' : esc(err(r.error))}</p>`;
-          return `${tablaHtml([['No.', 'num'], ['Tipo'], ['Desde'], ['Hasta'], ['Días', 'num'], ['Paga empresa', 'num'], ['Certificado'], ['Estado']], (r.data || []).map((x) => `<tr>${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.dias_empresa, 'num')}${td(x.certificado)}<td>${marca(x.estado)}</td></tr>`), 'Sin suspensiones.')}
-            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Se registran en Nóminas › Registros › Suspensiones IGSS y licencias.</p>`;
+          return `${tablaHtml([['No.', 'num'], ['Tipo'], ['Desde'], ['Hasta'], ['Días', 'num'], ['Paga empresa', 'num'], ['Certificado'], ['Estado'], ['']], (r.data || []).map((x) => `<tr data-susp="${x.id}">${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.dias_empresa, 'num')}${td(x.certificado)}<td>${marca(x.estado)}</td><td>${ctx.admin && x.estado === 'VIGENTE' ? '<button type="button" class="icono-boton rp-peligro" data-accion="anular-susp" title="Anular"><i class="ti ti-ban" aria-hidden="true"></i></button>' : ''}</td></tr>`), 'Sin suspensiones.')}
+            ${ctx.admin ? `<div class="ne-add"><b><i class="ti ti-plus" aria-hidden="true"></i> Nueva suspensión o licencia</b>
+              <label><span>Tipo</span><select name="su_tipo">${['ENFERMEDAD', 'MATERNIDAD', 'ACCIDENTE', 'LICENCIA CON GOCE', 'LICENCIA SIN GOCE'].map((t) => `<option>${t}</option>`).join('')}</select></label>
+              <label><span>Desde</span><input type="date" name="su_desde" value="${fmt.hoy()}"></label><label><span>Hasta</span><input type="date" name="su_hasta" value="${fmt.hoy()}"></label>
+              <label><span>Días que paga la empresa</span><input type="number" name="su_emp" min="0" value="0" class="num"></label><label><span>Certificado IGSS</span><input name="su_cert" maxlength="40"></label>
+              <button type="button" class="boton primario-sm" data-accion="agregar-susp">Agregar</button></div>` : ''}
+            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> También se ven en Nóminas › Registros › Suspensiones IGSS y licencias. Los días que no paga la empresa se rebajan del salario en la planilla.</p>`;
         },
         async inasistencias(e) {
           const r = await sb.from('nom_novedades').select('*').eq('empleado_id', e.id).eq('clase', 'AUSENCIA').order('anio', { ascending: false }).order('mes', { ascending: false }); if (r.error) throw r.error;
           const ls = r.data || [];
-          return `${tablaHtml([['Año', 'num'], ['Mes'], ['Quincena'], ['Días', 'num'], ['Descripción']], ls.map((x) => `<tr>${td(x.anio, 'num')}${td(MES[x.mes - 1])}${td(x.quincena ? `${x.quincena}.ª` : 'Mes')}${td(num(x.cantidad), 'num')}${td(x.descripcion)}</tr>`), 'Sin inasistencias.')}
-            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${ls.length ? `${sum(ls.map((x) => x.cantidad))} día(s) en total. ` : ''}Se registran en Nóminas › Registros › Novedades del período (clase AUSENCIA).</p>`;
+          const h = new Date();
+          return `${tablaHtml([['Año', 'num'], ['Mes'], ['Quincena'], ['Días', 'num'], ['Descripción'], ['Planilla'], ['']], ls.map((x) => `<tr data-nov="${x.id}">${td(x.anio, 'num')}${td(MES[x.mes - 1])}${td(x.quincena ? `${x.quincena}.ª` : 'Mes')}${td(num(x.cantidad), 'num')}${td(x.descripcion)}${td(x.planilla_id ? 'Aplicada' : 'Pendiente')}<td>${ctx.admin && !x.planilla_id ? '<button type="button" class="icono-boton rp-peligro" data-accion="quitar-nov" title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>`), 'Sin inasistencias.')}
+            ${ctx.admin ? `<div class="ne-add"><b><i class="ti ti-plus" aria-hidden="true"></i> Nueva inasistencia</b>
+              <label><span>Año</span><input type="number" name="in_anio" value="${h.getFullYear()}" min="2000" max="2100" class="num"></label>
+              <label><span>Mes</span><select name="in_mes">${MES.map((m, i) => `<option value="${i + 1}" ${i === h.getMonth() ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+              <label><span>Quincena</span><select name="in_q"><option value="0">Mes</option><option value="1">1.ª</option><option value="2">2.ª</option></select></label>
+              <label><span>Días</span><input type="number" name="in_dias" step="0.5" min="0.5" value="1" class="num"></label>
+              <label class="ne-add-ancho"><span>Descripción</span><input name="in_desc" maxlength="200" placeholder="MOTIVO DE LA INASISTENCIA"></label>
+              <button type="button" class="boton primario-sm" data-accion="agregar-inas">Agregar</button></div>` : ''}
+            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${ls.length ? `${sum(ls.map((x) => x.cantidad))} día(s) en total. ` : ''}Se rebajan del salario en la planilla ordinaria del período (también se ven en Novedades del período, clase AUSENCIA).</p>`;
         },
         async vacaciones(e) {
           const r = await sb.from('nom_vacaciones').select('*').eq('empleado_id', e.id).order('desde', { ascending: false }); if (r.error) throw r.error;
@@ -295,8 +316,14 @@
           const anios = Math.max(0, dias(e.fecha_ingreso, hasta) / 365), porAnio = num(e.dias_vacaciones) || 15;
           const ganadas = r2(anios * porAnio), gozadas = sum(ls.map((x) => x.dias));
           return `<div class="ec-kpis">${kpi('Años de servicio', anios.toFixed(2))}${kpi(`Ganadas (${porAnio} por año)`, ganadas.toFixed(2))}${kpi('Gozadas', gozadas)}${kpi('Pendientes', r2(ganadas - gozadas).toFixed(2), 'ec-fin')}</div>
-            ${tablaHtml([['Desde'], ['Hasta'], ['Días', 'num'], ['Período'], ['Observaciones']], ls.map((x) => `<tr>${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.periodo)}${td(x.observaciones)}</tr>`), 'Sin vacaciones gozadas.')}
-            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Los goces se registran en Nóminas › Registros › Vacaciones.</p>`;
+            ${tablaHtml([['Desde'], ['Hasta'], ['Días', 'num'], ['Período'], ['Observaciones'], ['Estado'], ['']], ls.map((x) => `<tr data-vac="${x.id}">${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.periodo)}${td(x.observaciones)}${td(x.estado || 'REGISTRADA')}<td>${ctx.admin && (!x.estado || x.estado === 'REGISTRADA') ? '<button type="button" class="icono-boton rp-peligro" data-accion="quitar-vac" title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>`), 'Sin vacaciones gozadas.')}
+            ${ctx.admin ? `<div class="ne-add"><b><i class="ti ti-plus" aria-hidden="true"></i> Nuevo goce de vacaciones</b>
+              <label><span>Desde</span><input type="date" name="va_desde" value="${fmt.hoy()}"></label><label><span>Hasta</span><input type="date" name="va_hasta" value="${fmt.hoy()}"></label>
+              <label><span>Días hábiles</span><input type="number" name="va_dias" step="0.5" min="0" placeholder="auto" class="num"></label>
+              <label><span>Período</span><input name="va_periodo" maxlength="20" placeholder="2025-2026"></label>
+              <label class="ne-add-ancho"><span>Observaciones</span><input name="va_obs" maxlength="200"></label>
+              <button type="button" class="boton primario-sm" data-accion="agregar-vac">Agregar</button></div>` : ''}
+            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Si dejas los días en blanco se cuentan los días de lunes a viernes. El pago de las vacaciones se calcula en Procesos › Liquidación de vacaciones.</p>`;
         },
         async historia(e) {
           const [a, l] = await Promise.all([sb.from('nom_acciones').select('*').eq('empleado_id', e.id).order('fecha_vigencia', { ascending: false }), sb.from('nom_planilla_lineas').select('*').eq('empleado_id', e.id).order('id', { ascending: false }).limit(36)]);
@@ -529,6 +556,55 @@
           if (nuevos.length) { const { error } = await sb.from('nom_empleado_conceptos').insert(nuevos); if (error) window.FIN.aviso(err(error)); }
           return cargarTab();
         }
+        const caja = b?.closest('.ne-add'), val = (n) => caja?.querySelector(`[name=${n}]`)?.value ?? '';
+        const base = { organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId };
+        if (a === 'crear-concepto') {
+          const tipo = b.dataset.tipo, nom = val('nc_nombre').trim().toUpperCase(), calc = val('nc_calculo'), v = Math.max(0, num(val('nc_valor')));
+          if (!nom) return window.FIN.aviso('Escribe la descripción');
+          if (calc === 'PORCENTAJE' && v > 100) return window.FIN.aviso('El porcentaje no puede ser mayor que 100');
+          const sinTilde = (x) => String(x || '').normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().trim();
+          if (B.conceptos.some((c) => c.tipo === tipo && sinTilde(c.nombre) === sinTilde(nom))) return window.FIN.aviso('Ese concepto ya existe en el catálogo: elígelo en «Selectivos…»');
+          const usados = new Set(B.conceptos.map((c) => String(c.codigo).toUpperCase())); const p = tipo === 'DESCUENTO' ? 'D' : 'B'; let n = 1; while (usados.has(`${p}${n}`)) n++;
+          const ing = tipo === 'INGRESO';
+          const r = await sb.from('nom_conceptos').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, codigo: `${p}${n}`, nombre: nom, tipo, calculo: calc, valor: v, afecto_igss: ing, afecto_isr: ing, afecto_prestaciones: ing }).select('*').single();
+          if (r.error) return window.FIN.aviso(err(r.error));
+          B.conceptos.push(r.data);
+          const { error } = await sb.from('nom_empleado_conceptos').insert({ ...base, concepto_id: r.data.id, ...(calc === 'PORCENTAJE' ? { porcentaje: v } : { valor: v }) });
+          if (error) window.FIN.aviso(err(error)); else window.FIN.aviso(`${r.data.codigo} · ${nom} creado y asignado`);
+          return cargarTab();
+        }
+        if (a === 'agregar-susp') {
+          const t = val('su_tipo'), de = val('su_desde'), ha = val('su_hasta');
+          if (!de || !ha || ha < de) return window.FIN.aviso('Revisa las fechas: «hasta» no puede ser antes de «desde»');
+          const d = dias(de, ha), emp = t === 'LICENCIA CON GOCE' ? d : Math.min(d, Math.max(0, num(val('su_emp'))));
+          const m = await sb.from('nom_suspensiones').select('numero').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }).limit(1);
+          const { error } = await sb.from('nom_suspensiones').insert({ ...base, numero: num(m.data?.[0]?.numero) + 1, tipo: t, desde: de, hasta: ha, dias: d, dias_empresa: emp, certificado: val('su_cert').trim().toUpperCase() || null, estado: 'VIGENTE' });
+          if (error) window.FIN.aviso(err(error)); else window.FIN.aviso('Suspensión registrada');
+          return cargarTab();
+        }
+        if (a === 'anular-susp') {
+          const m = prompt('Motivo de la anulación:'); if (!m) return;
+          const { error } = await sb.from('nom_suspensiones').update({ estado: 'ANULADA', motivo_anulacion: m.trim().toUpperCase() }).eq('id', Number(b.closest('tr').dataset.susp));
+          if (error) window.FIN.aviso(err(error)); return cargarTab();
+        }
+        if (a === 'agregar-inas') {
+          const d = num(val('in_dias')); if (d <= 0) return window.FIN.aviso('Escribe los días de inasistencia');
+          const { error } = await sb.from('nom_novedades').insert({ ...base, anio: Number(val('in_anio')), mes: Number(val('in_mes')), quincena: Number(val('in_q')), clase: 'AUSENCIA', cantidad: d, monto: 0, descripcion: val('in_desc').trim().toUpperCase() || null });
+          if (error) window.FIN.aviso(err(error)); else window.FIN.aviso('Inasistencia registrada');
+          return cargarTab();
+        }
+        if (a === 'quitar-nov') { if (!confirm('¿Quitar la inasistencia? No se puede deshacer.')) return; const { error } = await sb.from('nom_novedades').delete().eq('id', Number(b.closest('tr').dataset.nov)); if (error) window.FIN.aviso(err(error)); return cargarTab(); }
+        if (a === 'agregar-vac') {
+          const de = val('va_desde'), ha = val('va_hasta');
+          if (!de || !ha || ha < de) return window.FIN.aviso('Revisa las fechas: «hasta» no puede ser antes de «desde»');
+          let d = num(val('va_dias'));
+          if (!val('va_dias')) { for (let x = new Date(`${de}T12:00:00`), f = new Date(`${ha}T12:00:00`); x <= f; x.setDate(x.getDate() + 1)) if (x.getDay() && x.getDay() !== 6) d++; }
+          if (d <= 0) return window.FIN.aviso('El rango no tiene días hábiles: escribe los días');
+          const { error } = await sb.from('nom_vacaciones').insert({ ...base, desde: de, hasta: ha, dias: d, periodo: val('va_periodo').trim().toUpperCase() || null, observaciones: val('va_obs').trim().toUpperCase() || null });
+          if (error) window.FIN.aviso(err(error)); else window.FIN.aviso(`Vacaciones registradas: ${d} día(s)`);
+          return cargarTab();
+        }
+        if (a === 'quitar-vac') { if (!confirm('¿Quitar el goce de vacaciones? No se puede deshacer.')) return; const { error } = await sb.from('nom_vacaciones').delete().eq('id', Number(b.closest('tr').dataset.vac)); if (error) window.FIN.aviso(err(error)); return cargarTab(); }
         if (a === 'nuevo-registro') {
           const { error } = await sb.from('nom_empleado_registros').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, tipo: b.dataset.tipo, fecha: fmt.hoy(), descripcion: b.dataset.tipo === 'RECORD' ? 'NUEVO RECORD' : 'NUEVA RESPONSABILIDAD' });
           if (error) window.FIN.aviso(err(error)); return cargarTab();

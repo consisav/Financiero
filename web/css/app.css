@@ -7853,3 +7853,12 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ds-nueva .boton { height: 34px; }
 .ds-izq { max-height: 340px; }
 .ne2-top { max-height: 320px; }
+/* Empleados: formularios para agregar registros dentro de cada pestaña del detalle. */
+.ne-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--borde, #cbd5e1); border-radius: 8px; background: var(--fondo-suave, #f8fafc); }
+.ne-add > b { flex-basis: 100%; font-size: 12px; color: var(--primario, #1d4ed8); }
+.ne-add label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--texto-2, #475569); }
+.ne-add label input, .ne-add label select { height: 34px; padding: 4px 8px; font-size: 13px; min-width: 110px; box-sizing: border-box; }
+.ne-add label input[name=nc_nombre], .ne-add .ne-add-ancho input { min-width: 260px; }
+.ne-add .ne-add-ancho { flex: 1 1 260px; }
+.ne-add .boton { height: 34px; }
+.ne-add > small { flex-basis: 100%; color: var(--texto-3, #64748b); }
