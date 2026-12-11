@@ -232,8 +232,19 @@
         caja.innerHTML = '<p class="ne-nota">Cargando…</p>';
         let html;
         try { html = await TABS[t](e); } catch (x) { html = `<p class="ne-nota pc-rojo">${esc(err(x))}</p>`; }
-        if (st.tab === t && caja.isConnected) caja.innerHTML = html;
+        if (st.tab === t && caja.isConnected) { caja.innerHTML = html; ajustarTabla(); }
       }
+      // La tabla de la pestaña ocupa todo el alto libre de la ficha (muestra el mayor número de registros);
+      // si la pantalla es baja, conserva unas 5 filas y la ficha se desplaza para que nada quede oculto.
+      function ajustarTabla() {
+        const caja = ctx.pDet.querySelector('.ne-tabcont'), cuerpo = ctx.pDet.querySelector('.ne-cuerpo');
+        const t = caja?.querySelector('.ne-tabla-c'); if (!t || !cuerpo || caja.hidden) return;
+        t.style.height = ''; t.style.maxHeight = 'none';
+        const libre = cuerpo.clientHeight - cuerpo.scrollHeight;
+        t.style.height = `${Math.max(200, t.offsetHeight + libre - 2)}px`;
+      }
+      if (!window.__neAjuste) { window.__neAjuste = true; let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => window.__neAjustar?.(), 150); }); }
+      window.__neAjustar = ajustarTabla;
       const tablaHtml = (cab, filas, vacio) => `<div class="ne-tabla-c"><table class="ne-tabla"><thead><tr>${cab.map(([t, c]) => `<th class="${c || ''}">${t}</th>`).join('')}</tr></thead><tbody>${filas.join('') || `<tr><td colspan="${cab.length}" class="tk-vacio">${vacio}</td></tr>`}</tbody></table></div>`;
       const td = (x, c = '') => `<td class="${c}">${esc(String(x ?? ''))}</td>`;
 

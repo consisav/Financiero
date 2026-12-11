@@ -7876,3 +7876,9 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ne-add label:has([name=nc_nombre]), .ne-add .ne-add-ancho, .ne-add label:has([name=su_tipo]) { flex-basis: 100%; }
 .ne-add .boton { flex: 1 1 100%; }
 @media (max-width: 1000px) { .ne-asig:has(> .ne-add), .ne-tabcont:has(> .ne-add) { grid-template-columns: 1fr; } .ne-asig:has(> .ne-add) > *, .ne-tabcont:has(> .ne-add) > * { grid-column: 1 !important; grid-row: auto !important; } }
+/* Empleados: la ficha nunca recorta su contenido (se desplaza si la pantalla es baja); la tabla de la pestaña llena el alto libre (lo calcula ajustarTabla). */
+.ne-cuerpo { overflow-y: auto !important; }
+.ne-tabcont .ne-tabla-c { max-height: none; }
+.ne-asig-acc small { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.ne-add { padding: 8px 10px; gap: 6px 10px; }
+.ne-add > small { font-size: 11px; line-height: 1.3; }
