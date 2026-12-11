@@ -93,6 +93,8 @@
     iniciar();
   }
   const sigCod = (f) => Math.max(0, ...f.map((x) => Number(x.codigo) || 0)) + 1;
+  // Siguiente código libre con prefijo (D1, D2…): no repite uno que ya exista, aunque se hayan borrado filas o el código lo use otro tipo.
+  const libre = (p, codigos) => { const u = new Set([...codigos].map((c) => String(c).toUpperCase())); let n = 1; while (u.has(`${p}${n}`)) n++; return `${p}${n}`; };
   const deLoc = (tabla, orden = 'codigo') => async (ctx) => { const r = await ctx.sb.from(tabla).select('*').eq('localidad_id', ctx.sel.loc).order(orden); if (r.error) throw r.error; return r.data || []; };
   const asegurar = async (ctx) => { const r = await ctx.sb.from('nom_jornadas').select('id').eq('localidad_id', ctx.sel.loc).limit(1); if (r.error) throw r.error; if (!r.data.length) await ctx.sb.rpc('nom_asegurar_catalogos_2', { p_localidad: ctx.sel.loc }); };
 
@@ -109,7 +111,7 @@
       return null;
     },
     puedeQuitar: (x) => !['DIURNA', 'MIXTA', 'NOCTURNA'].includes(x.codigo),
-    nuevo: (f) => ({ codigo: `J${f.length + 1}`, nombre: 'NUEVA JORNADA', horas_dia: 8, horas_semana: 44 }) });
+    nuevo: (f) => ({ codigo: libre('J', f.map((x) => x.codigo)), nombre: 'NUEVA JORNADA', horas_dia: 8, horas_semana: 44 }) });
 
   // Tipos de empleado y turnos (script 402): se eligen en la ficha del empleado.
   const falta402 = (e) => { if (/nom_(tipos_empleado|turnos)/.test(e?.message || '')) throw new Error('Falta ejecutar en Supabase el script 402_nominas_empleado_ficha.sql (ficha del empleado).'); throw e; };
@@ -134,7 +136,7 @@
     ayuda: 'Motivos de baja (renuncia, despido, fin de contrato…) y de ausencia (permisos con o sin goce). «Indemniza» marca los motivos que pagan indemnización (despido injustificado, Código de Trabajo art. 82).',
     kpis: (f) => [['Motivos de baja', f.filter((x) => x.tipo === 'BAJA').length], ['Motivos de ausencia', f.filter((x) => x.tipo === 'AUSENCIA').length]],
     campos: [{ k: 'tipo', titulo: 'Tipo', opciones: ['BAJA', 'AUSENCIA'] }, { k: 'codigo', titulo: 'Código', ancho: 6 }, { k: 'nombre', titulo: 'Nombre', ancho: 30 }, { k: 'indemniza', titulo: 'Indemniza', tipo: 'check' }, { k: 'con_goce', titulo: 'Con goce', tipo: 'check' }, { k: 'base_legal', titulo: 'Base legal', ancho: 26, mayus: false }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
-    nuevo: (f) => ({ tipo: 'BAJA', codigo: `M${f.length + 1}`, nombre: 'NUEVO MOTIVO' }) });
+    nuevo: (f) => ({ tipo: 'BAJA', codigo: libre('M', f.map((x) => x.codigo)), nombre: 'NUEVO MOTIVO' }) });
 
   // ===================== Parámetros Nóminas (script 404) =====================
   const AVISO404 = 'Falta ejecutar en Supabase el script 404_nominas_parametros.sql (Parámetros Nóminas).';
@@ -219,7 +221,9 @@
     nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVA PLANILLA', clase: 'EXTRAORDINARIA', frecuencia: 'ÚNICA' }) });
 
   // Tipos de descuentos y de bonificaciones: los conceptos de nómina de cada clase.
-  const conceptos = (tipo) => async (ctx) => { const r = await ctx.sb.from('nom_conceptos').select('*').eq('localidad_id', ctx.sel.loc).eq('tipo', tipo).order('codigo'); if (r.error) falta404(r.error); if (r.data.length && !('calculo' in r.data[0])) throw new Error(AVISO404); return r.data || []; };
+  // El código del concepto es único en la empresa para descuentos y bonificaciones juntos.
+  let codConceptos = [];
+  const conceptos = (tipo) => async (ctx) => { const t = await ctx.sb.from('nom_conceptos').select('codigo').eq('localidad_id', ctx.sel.loc); codConceptos = (t.data || []).map((x) => x.codigo); const r = await ctx.sb.from('nom_conceptos').select('*').eq('localidad_id', ctx.sel.loc).eq('tipo', tipo).order('codigo'); if (r.error) falta404(r.error); if (r.data.length && !('calculo' in r.data[0])) throw new Error(AVISO404); return r.data || []; };
   const camposConcepto = (pre) => [{ k: 'codigo', titulo: 'Código', ancho: 6 }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'calculo', titulo: 'Cálculo', opciones: ['MONTO', 'PORCENTAJE'] }, { k: 'valor', titulo: 'Valor sugerido', tipo: 'numero' },
     { k: 'basico', titulo: 'Básico', tipo: 'check' }, { k: 'afecto_igss', titulo: 'Afecto IGSS', tipo: 'check' }, { k: 'afecto_isr', titulo: 'Afecto ISR', tipo: 'check' }, { k: 'afecto_prestaciones', titulo: 'Afecto prestaciones', tipo: 'check' }, cuenta, activo];
   const valConcepto = (x) => (num(x.valor) < 0 ? 'El valor no puede ser negativo' : x.calculo === 'PORCENTAJE' && num(x.valor) > 100 ? 'El porcentaje va de 0 a 100' : null);
@@ -227,11 +231,11 @@
   window.PANTALLAS['nom-tipos-descuento'] = (cont) => grilla(cont, { titulo: 'Tipos de descuentos', icono: 'ti-receipt-2', tabla: 'nom_conceptos', grupo: 'Nóminas · Parámetros', leer: conceptos('DESCUENTO'),
     ayuda: 'Descuentos que se asignan a los empleados (seguro médico, embargos judiciales, cuota sindical, otros). «Cálculo» indica si el valor sugerido es un monto mensual o un porcentaje del salario; se propone al asignarlo en la ficha del empleado. «Básico» lo marca como descuento habitual. El IGSS y el ISR se calculan solos y no van aquí.',
     kpis: kpiConcepto, campos: camposConcepto(), validar: valConcepto,
-    nuevo: (f) => ({ codigo: `D${f.length + 1}`, nombre: 'NUEVO DESCUENTO', tipo: 'DESCUENTO', calculo: 'MONTO', afecto_igss: false, afecto_isr: false, afecto_prestaciones: false }) });
+    nuevo: (f) => ({ codigo: libre('D', [...codConceptos, ...f.map((x) => x.codigo)]), nombre: 'NUEVO DESCUENTO', tipo: 'DESCUENTO', calculo: 'MONTO', afecto_igss: false, afecto_isr: false, afecto_prestaciones: false }) });
   window.PANTALLAS['nom-tipos-bonificacion'] = (cont) => grilla(cont, { titulo: 'Tipos de bonificaciones', icono: 'ti-gift', tabla: 'nom_conceptos', grupo: 'Nóminas · Parámetros', leer: conceptos('INGRESO'),
     ayuda: 'Bonificaciones e ingresos adicionales (comisiones, bonos por productividad, viáticos, horas extra pactadas). Marca si son afectos a IGSS, ISR y prestaciones; la bonificación incentivo del Decreto 37-2001 no es afecta y se toma de la ficha del empleado.',
     kpis: kpiConcepto, campos: camposConcepto(), validar: valConcepto,
-    nuevo: (f) => ({ codigo: `B${f.length + 1}`, nombre: 'NUEVA BONIFICACIÓN', tipo: 'INGRESO', calculo: 'MONTO', afecto_igss: true, afecto_isr: true, afecto_prestaciones: true }) });
+    nuevo: (f) => ({ codigo: libre('B', [...codConceptos, ...f.map((x) => x.codigo)]), nombre: 'NUEVA BONIFICACIÓN', tipo: 'INGRESO', calculo: 'MONTO', afecto_igss: true, afecto_isr: true, afecto_prestaciones: true }) });
 
   window.PANTALLAS['nom-tipos-prestamo'] = (cont) => grilla(cont, { titulo: 'Tipos de préstamos', icono: 'ti-cash-banknote', tabla: 'nom_tipos_prestamo', grupo: 'Nóminas · Parámetros', leer: deLoc404('nom_tipos_prestamo'), antes: asegurar404('nom_tipos_prestamo'),
     ayuda: 'Préstamos y anticipos que la empresa concede al personal. Define la tasa de interés anual, el número máximo de cuotas y el monto máximo como porcentaje del salario. Las cuotas se descuentan en la planilla ordinaria hasta saldar el préstamo.',
