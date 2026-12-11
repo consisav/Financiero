@@ -118,8 +118,11 @@
         cargarFoto(e);
       }
 
+      // Unidad organizacional por omisión del empleado nuevo: ADMINISTRACIÓN (si existe y está activa); se cambia con su lista.
+      const unidadAdmin = () => (B.deptos || []).find((d) => d.activo !== false && /^\s*ADMINISTRACI[OÓ]N\s*$/i.test(d.nombre))?.id || null;
+
       function ficha(e) {
-        const base = e || { codigo: sigCod(B.empleados), fecha_ingreso: fmt.hoy(), inicio_puesto: fmt.hoy(), tipo_contrato: 'INDEFINIDO', jornada: 'DIURNA', salario_base: B.par.salario_minimo || 0, bonificacion: B.par.bonificacion_incentivo || 250, forma_pago: 'TRANSFERENCIA', estado: 'ACTIVO', dias_vacaciones: 15, tipo_cuenta: 'MONETARIA', tipo_empleado_id: X.tipos[0]?.id || null };
+        const base = e || { codigo: sigCod(B.empleados), fecha_ingreso: fmt.hoy(), inicio_puesto: fmt.hoy(), tipo_contrato: 'INDEFINIDO', jornada: 'DIURNA', salario_base: B.par.salario_minimo || 0, bonificacion: B.par.bonificacion_incentivo || 250, forma_pago: 'TRANSFERENCIA', estado: 'ACTIVO', dias_vacaciones: 15, tipo_cuenta: 'MONETARIA', tipo_empleado_id: X.tipos[0]?.id || null, departamento_id: unidadAdmin() };
         const bo = st.borrador && st.borrador.de === (e ? e.id : 'nuevo') ? st.borrador : null;
         const v = { ...base, ...(bo || {}) };
         const dis = ctx.admin ? '' : 'disabled';
@@ -468,7 +471,7 @@
         if (t.matches('[data-emp]')) { const x = t.value.trim(), l = lista0(); const e = l.find((y) => etqEmp(y) === x) || l.find((y) => String(y.codigo) === x || (y.dpi && y.dpi.replace(/\D/g, '') === x.replace(/\D/g, '')) || nombre(y).toLowerCase() === x.toLowerCase()); if (e) return abrirEmp(e.id); return selector(); }
         if (t.matches('[data-foto]')) { const fl = t.files?.[0]; t.value = ''; return elegirFoto(fl); }
         if (t.matches('select[data-mini]')) { const m = t.previousElementSibling; if (m) m.value = t.selectedOptions[0]?.dataset.cod || ''; }
-        if (t.name === 'puesto_id') { const p = B.puestos.find((x) => x.id === Number(t.value)), d = t.form?.elements.departamento_id; if (p?.departamento_id && d && !d.value) { d.value = p.departamento_id; d.dispatchEvent(new Event('change', { bubbles: true })); } }
+        if (t.name === 'puesto_id') { const p = B.puestos.find((x) => x.id === Number(t.value)), d = t.form?.elements.departamento_id; if (p?.departamento_id && d && (!d.value || String(d.value) === String(unidadAdmin()))) { d.value = p.departamento_id; d.dispatchEvent(new Event('change', { bubbles: true })); } }
         if (t.name === 'estado' && t.form) { const m = t.form.querySelector('.ne-motivo'); if (m) m.hidden = t.value !== 'BAJA'; }
         if (t.name === 'per_tipo' && t.form) { st.perTipo = t.value || ''; const i = t.form.elements.persona; listaPer(i, true); i.focus(); return; }
         if (t.name === 'persona' && t.form) {
