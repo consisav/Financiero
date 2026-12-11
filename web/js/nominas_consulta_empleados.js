@@ -39,7 +39,7 @@
     function pintarFiltros() {
       ctx.filtros(`
         <label class="campo"><span>Estado</span><select name="estado">${ESTADOS.map(([k, t]) => `<option value="${k}" ${f.estado === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <label class="campo"><span>Departamento</span><select name="depto"><option value="">Todos</option>${(B?.deptos || []).map((d) => `<option value="${d.id}" ${String(f.depto) === String(d.id) ? 'selected' : ''}>${esc(d.nombre)}</option>`).join('')}</select></label>
+        <label class="campo"><span>Unidad organizacional</span><select name="depto"><option value="">Todos</option>${(B?.deptos || []).map((d) => `<option value="${d.id}" ${String(f.depto) === String(d.id) ? 'selected' : ''}>${esc(d.nombre)}</option>`).join('')}</select></label>
         <label class="campo"><span>Tipo de empleado</span><select name="tipo"><option value="">Todos</option>${tipos.map((t) => `<option value="${t.id}" ${String(f.tipo) === String(t.id) ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select></label>
         <label class="campo"><span>Ordenar por</span><select name="orden">${ORDENES.map(([k, t]) => `<option value="${k}" ${`${f.orden}:${f.dir}` === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`,
         botonesExp);
@@ -92,7 +92,7 @@
         </header>
         <div class="ta-tabla cc-tabla">
           <table class="nce-tabla">
-            <thead><tr>${ordenTh('codigo', 'Código', 'num')}${ordenTh('nombre', 'Empleado')}<th>Departamento · puesto</th><th>Tipo</th>${ordenTh('ingreso', 'Ingreso')}${ordenTh('salario', 'Salario', 'num')}<th>Estado</th><th aria-label="Consultar"></th></tr></thead>
+            <thead><tr>${ordenTh('codigo', 'Código', 'num')}${ordenTh('nombre', 'Empleado')}<th>Unidad · puesto</th><th>Tipo</th>${ordenTh('ingreso', 'Ingreso')}${ordenTh('salario', 'Salario', 'num')}<th>Estado</th><th aria-label="Consultar"></th></tr></thead>
             <tbody>${filas.map((e) => `<tr data-emp="${e.id}" class="${sel && sel.id === e.id ? 'actual' : ''} ${e.estado === 'BAJA' ? 'pc-anulada' : ''}" tabindex="0">
               <td class="num fuerte">${e.codigo}</td>
               <td class="cqc-quien"><b>${esc(nombre(e))}</b><small>${e.dpi ? `DPI ${esc(e.dpi)}` : e.nit ? `NIT ${esc(e.nit)}` : 'Sin DPI'}</small></td>
@@ -162,7 +162,7 @@
           ${e.estado === 'BAJA' ? `<p class="cqc-concepto pc-rojo"><i class="ti ti-user-off" aria-hidden="true"></i> De baja${e.fecha_baja ? ` desde el ${esc(fmt.fechaDia(e.fecha_baja))}` : ''}${e.motivo_baja ? ` · ${esc(e.motivo_baja)}` : ''}</p>` : ''}
           <div class="nce-datos">
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-briefcase" aria-hidden="true"></i> Puesto y horario</h3><dl>
-              ${dato('Departamento', deptoTxt(B, e.departamento_id))}${dato('Puesto', puesto(e))}${dato('Jornada', e.jornada)}${dato('Contrato', e.tipo_contrato)}${dato('Inicio del puesto', fmt.fechaDia(e.inicio_puesto))}${dato('Marca reloj', `${si(e.marca_reloj)}${e.clave_reloj ? ` · clave ${e.clave_reloj}` : ''}`)}${dato('Paga horas extra', si(e.paga_extras))}${dato('Días de vacaciones', e.dias_vacaciones)}</dl></section>
+              ${dato('Unidad organizacional', deptoTxt(B, e.departamento_id))}${dato('Puesto', puesto(e))}${dato('Jornada', e.jornada)}${dato('Contrato', e.tipo_contrato)}${dato('Inicio del puesto', fmt.fechaDia(e.inicio_puesto))}${dato('Marca reloj', `${si(e.marca_reloj)}${e.clave_reloj ? ` · clave ${e.clave_reloj}` : ''}`)}${dato('Paga horas extra', si(e.paga_extras))}${dato('Días de vacaciones', e.dias_vacaciones)}</dl></section>
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-cash" aria-hidden="true"></i> Pago e IGSS</h3><dl>
               ${dato('Forma de pago', e.forma_pago)}${dato('Banco', e.banco)}${dato('Cuenta', `${e.cuenta_bancaria || ''}${e.tipo_cuenta ? ` (${String(e.tipo_cuenta).toLowerCase()})` : ''}`)}${dato('Afiliación IGSS', e.afiliacion_igss)}${dato('Suspendido IGSS', si(e.suspendido_igss))}${dato('Paga IRTRA', si(e.paga_irtra))}${dato('Carné IRTRA', e.irtra_carne)}</dl></section>
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-id" aria-hidden="true"></i> Datos personales</h3><dl>
@@ -192,7 +192,7 @@
 
     const cfgExp = () => ({ titulo: 'Consulta de Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'consulta_empleados',
       parametros: [`Empresa: ${empresaDe(ctx)}`, `Estado: ${ESTADOS.find((x) => x[0] === f.estado)[1]}`, f.depto ? `Departamento: ${deptoTxt(B, Number(f.depto))}` : '', f.tipo ? `Tipo: ${tipos.find((t) => String(t.id) === String(f.tipo))?.nombre || ''}` : ''].filter(Boolean),
-      columnas: [col('Código', 'numero', 8), col('Empleado', 'texto', 32), col('DPI', 'texto', 16), col('Departamento', 'texto', 22), col('Puesto', 'texto', 22), col('Tipo', 'texto', 16), col('Ingreso', 'texto', 11), col('Antigüedad', 'texto', 14), col('Salario', 'numero', 12), col('Bonificación', 'numero', 12), col('Total', 'numero', 12), col('Afiliación IGSS', 'texto', 14), col('Estado', 'texto', 11)],
+      columnas: [col('Código', 'numero', 8), col('Empleado', 'texto', 32), col('DPI', 'texto', 16), col('Unidad organizacional', 'texto', 22), col('Puesto', 'texto', 22), col('Tipo', 'texto', 16), col('Ingreso', 'texto', 11), col('Antigüedad', 'texto', 14), col('Salario', 'numero', 12), col('Bonificación', 'numero', 12), col('Total', 'numero', 12), col('Afiliación IGSS', 'texto', 14), col('Estado', 'texto', 11)],
       filas: visibles().map((e) => ({ valores: [Number(e.codigo), nombre(e), e.dpi || '', deptoTxt(B, e.departamento_id), puesto(e), tipoTxt(e), fmt.fechaDia(e.fecha_ingreso), antiguedad(e), num(e.salario_base), num(e.bonificacion), total(e), e.afiliacion_igss || '', e.estado] })) });
 
     cont.addEventListener('change', async (ev) => {

@@ -54,7 +54,7 @@
       const tot = { base: 0 }; CONC.forEach(([k]) => { tot[k] = sum(ls.map((l) => num(l[k]))); }); tot.base = sum(ls.map((l) => num(l.base)));
       return { titulo: 'Provisión de prestaciones', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Provision', archivo: `provision_${f.anio}_${f.mes}`,
         parametros: [`Empresa: ${empresaDe(ctx)}`, `Mes: ${MES[f.mes - 1]} ${f.anio}`, `Indemnización ${B.par.prov_pct_indemnizacion} % · Aguinaldo ${B.par.prov_pct_aguinaldo} % · Bono 14 ${B.par.prov_pct_bono14} % · Vacaciones ${B.par.prov_pct_vacaciones} %`, aplicada ? `APLICADA${aplicada.partida_id ? ' y contabilizada' : ''}` : 'Cálculo previo (sin aplicar)'],
-        columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Departamento', 'texto', 20), col('Salario base Q', 'monto', 13), ...CONC.map(([, t]) => col(`${t} Q`, 'monto', 13)), col('Total Q', 'monto', 13)],
+        columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Unidad organizacional', 'texto', 20), col('Salario base Q', 'monto', 13), ...CONC.map(([, t]) => col(`${t} Q`, 'monto', 13)), col('Total Q', 'monto', 13)],
         filas: [...ls.map((l) => { const e = emp(l.empleado_id); return { valores: [String(e?.codigo ?? ''), nombre(e), deptoTxt(B, l.departamento_id), r2(l.base), ...CONC.map(([k]) => r2(l[k])), r2(l.total)] }; }),
           { valores: [`Total (${ls.length})`, '', '', r2(tot.base), ...CONC.map(([k]) => r2(tot[k])), r2(sum(CONC.map(([k]) => tot[k])))], tipo: 'total' }], tot };
     }

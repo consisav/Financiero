@@ -67,7 +67,7 @@
       const filas = [...porD.entries()].map(([d, a]) => ({ valores: [deptoTxt(B, d), a.n, a.h, a.m, r2(a.s), r2(a.s / a.n)] })).sort((x, y) => y.valores[1] - x.valores[1]);
       filas.push({ valores: ['Total', act.length, sum([...porD.values()].map((a) => a.h)), sum([...porD.values()].map((a) => a.m)), r2(sum(act.map((e) => num(e.salario_base)))), r2(act.length ? sum(act.map((e) => num(e.salario_base))) / act.length : 0)], tipo: 'total' });
       return { titulo: `Tablero de personal ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Tablero', archivo: `tablero_personal_${f.anio}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Año ${f.anio}`],
-        columnas: [col('Departamento', 'texto', 28), col('Empleados', 'numero', 10), col('Hombres', 'numero', 9), col('Mujeres', 'numero', 9), col('Planilla mensual Q', 'monto', 15), col('Salario promedio Q', 'monto', 15)], filas,
+        columnas: [col('Unidad organizacional', 'texto', 28), col('Empleados', 'numero', 10), col('Hombres', 'numero', 9), col('Mujeres', 'numero', 9), col('Planilla mensual Q', 'monto', 15), col('Salario promedio Q', 'monto', 15)], filas,
         graficas: [G().columnas('Costo de personal por mes (Q)', M3, [{ nombre: 'Costo', color: G().COLORES.AZUL, valores: costoM.map(r2) }]),
           G().barras('Empleados por departamento', [...porD.entries()].map(([d, a]) => ({ etiqueta: deptoTxt(B, d), valor: a.n, texto: String(a.n) })).sort((a, b) => b.valor - a.valor)),
           G().barras('Antigüedad del personal activo', rangos.map(([t, a, b]) => { const n = act.filter((e) => { const x = antig(e, fmt.hoy()); return x >= a && x < b; }).length; return { etiqueta: t, valor: n, texto: String(n) }; }), G().COLORES.VERDE)] };
@@ -164,7 +164,7 @@
       }
       const R = filasVac(S);
       return { titulo: 'Vacaciones pendientes', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Vacaciones', archivo: 'vacaciones_pendientes', parametros: [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(fmt.hoy())}`], vacio: 'Sin empleados activos.',
-        columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Departamento', 'texto', 20), col('Ingreso', 'texto', 11), col('Años de servicio', 'numero', 9), col('Días ganados', 'numero', 9), col('Días gozados', 'numero', 9), col('Días pendientes', 'numero', 9), col('Valor Q', 'monto', 12)],
+        columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Unidad organizacional', 'texto', 20), col('Ingreso', 'texto', 11), col('Años de servicio', 'numero', 9), col('Días ganados', 'numero', 9), col('Días gozados', 'numero', 9), col('Días pendientes', 'numero', 9), col('Valor Q', 'monto', 12)],
         filas: [...R.map((r) => ({ valores: [String(r.e.codigo), nombre(r.e), deptoTxt(B, r.e.departamento_id), fmt.fechaDia(r.e.fecha_ingreso), r2(r.anios), r2(r.ganados), r2(r.gozados), r2(r.pend), r.valor], resaltar: r.pend > 30 })), { valores: ['Total', '', '', '', '', r2(sum(R.map((r) => r.ganados))), r2(sum(R.map((r) => r.gozados))), r2(sum(R.map((r) => r.pend))), r2(sum(R.map((r) => r.valor)))], tipo: 'total' }],
         graficas: [G().barras('Días pendientes por empleado', R.filter((r) => r.pend > 0).map((r) => ({ etiqueta: nombre(r.e), valor: r.pend, texto: String(r2(r.pend)) })).sort((a, b) => b.valor - a.valor).slice(0, 15), G().COLORES.NARANJA)] };
     }

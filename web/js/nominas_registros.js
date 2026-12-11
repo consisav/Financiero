@@ -88,7 +88,7 @@
     'AUMENTO DE SALARIO': ['salario_base', 'bonificacion'], 'CAMBIO DE PUESTO': ['puesto_id', 'departamento_id', 'salario_base'], TRASLADO: ['departamento_id'],
     'CAMBIO DE JORNADA': ['jornada'], BAJA: ['fecha_baja', 'motivo_baja'], REINGRESO: ['fecha_ingreso', 'salario_base', 'puesto_id', 'departamento_id'], 'CONTRATACIÓN': ['fecha_ingreso', 'salario_base', 'bonificacion', 'puesto_id', 'departamento_id', 'jornada']
   };
-  const ETQ = { salario_base: 'Salario ordinario', bonificacion: 'Bonificación incentivo', puesto_id: 'Puesto', departamento_id: 'Departamento', jornada: 'Jornada', fecha_baja: 'Fecha de baja', motivo_baja: 'Motivo de baja', fecha_ingreso: 'Fecha de ingreso', estado: 'Estado' };
+  const ETQ = { salario_base: 'Salario ordinario', bonificacion: 'Bonificación incentivo', puesto_id: 'Puesto', departamento_id: 'Unidad organizacional', jornada: 'Jornada', fecha_baja: 'Fecha de baja', motivo_baja: 'Motivo de baja', fecha_ingreso: 'Fecha de ingreso', estado: 'Estado' };
   const txtCampo = (B, k, v) => (v == null || v === '' ? '—' : k === 'puesto_id' ? (B.puestos.find((x) => x.id === Number(v))?.nombre || v) : k === 'departamento_id' ? deptoTxt(B, Number(v)) : ['salario_base', 'bonificacion'].includes(k) ? fmt.monto(v) : k.startsWith('fecha') ? fmt.fechaDia(v) : String(v));
   window.PANTALLAS['nom-acciones'] = (cont) => registro(cont, {
     titulo: 'Acciones de personal', icono: 'ti-user-edit', tabla: 'nom_acciones', singular: 'Acción', nuevoTxt: 'Nueva acción', estados: ['PENDIENTE', 'APLICADA', 'ANULADA'], vacio: 'Sin acciones en el período.',

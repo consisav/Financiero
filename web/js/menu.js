@@ -807,7 +807,7 @@ window.MODULOS = [
           { id: 'nom-consulta-personas', nombre: 'Consulta de personas', icono: 'ti-users-group', descripcion: 'Listado de las personas por tipo, estado, documento y empresa, con búsqueda, posibles duplicados y su detalle.', separador: true },
           { id: 'nom-empleados', nombre: 'Empleados', icono: 'ti-users', descripcion: 'Ficha del empleado ligada a Datos Personas: tipo de empleado, departamento, cargo, jornada, turno, reloj, IGSS, pago y pestañas de descuentos, bonificaciones, responsabilidades, suspensiones, inasistencias, vacaciones, records, historia y salario.' },
           { id: 'nom-consulta-empleados', nombre: 'Consulta de Empleados', icono: 'ti-file-search', descripcion: 'Todos los empleados con sus totales y, al elegir uno, su detalle: puesto, pago, IGSS, descuentos y bonificaciones fijas, préstamos, planillas y acciones de personal.', separador: true },
-          { id: 'nom-departamentos', nombre: 'Departamentos', icono: 'ti-sitemap', descripcion: 'Departamentos que agrupan la planilla y el costo de personal.' },
+          { id: 'nom-departamentos', nombre: 'Unidades organizacionales', icono: 'ti-sitemap', descripcion: 'Áreas administrativas o funcionales de la empresa (departamentos): agrupan a los empleados, la planilla y el costo de personal.' },
           { id: 'nom-puestos', nombre: 'Puestos', icono: 'ti-briefcase', descripcion: 'Puestos con su departamento y salario base de referencia.' }
         ] },
         { subgrupo: 'Configuración', icono: 'ti-adjustments', pantallas: [

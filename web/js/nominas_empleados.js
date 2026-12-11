@@ -173,7 +173,7 @@
           <p class="modal-error tk-error" role="alert"></p>
           <div class="ne-secs">
             <section class="ne-sec-c"><h4><i class="ti ti-briefcase" aria-hidden="true"></i> Puesto y horario</h4><div class="ne-g2">
-              ${campo('Departamento', sel('departamento_id', opCod(B.deptos)))}${campo('Cargo', sel('puesto_id', opCod(B.puestos)))}
+              ${campo('Unidad organizacional', sel('departamento_id', opCod(B.deptos.filter((d) => d.activo !== false || String(d.id) === String(v.departamento_id)))))}${campo('Cargo', sel('puesto_id', opCod(B.puestos)))}
               ${campo('Jornada', sel('jornada', jornadas.map(([a, t]) => [a, t]), null))}${campo('Turno', sel('turno_id', turnos))}
               ${campo('Fecha ingreso', fecha('fecha_ingreso'))}${campo('Inicio puesto', fecha('inicio_puesto'))}
               ${campo('Fin puesto', fecha('fin_puesto'))}${campo('Fecha liquidación', fecha('fecha_baja'))}</div></section>
@@ -502,7 +502,7 @@
         if (ev.target.closest('[data-accion="per-lista"]')) { const i = ev.target.closest('form').elements.persona; const l = i.form.querySelector('.ne-per-lista'); if (l && !l.hidden) return cerrarPer(i.form); listaPer(i, true); i.focus(); return; }
         const ex = ev.target.closest('[data-exp]');
         if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${st.ver}`],
-          columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Departamento', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
+          columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Unidad organizacional', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
           filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), X.tipos.find((t) => t.id === x.tipo_empleado_id)?.nombre || '', x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), B.puestos.find((p) => p.id === x.puesto_id)?.nombre || '', fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
         const tab = ev.target.closest('[data-tab]');
         if (tab) {
