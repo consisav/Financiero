@@ -89,21 +89,31 @@
     const hDia = num((X.jornadas || []).find((j) => j.codigo === e.jornada)?.horas_dia) || HORAS[e.jornada] || 8, vHora = base / 30 / hDia;
     // Horas extra al 150 % (art. 121) y horas trabajadas en asueto al doble (art. 128).
     const extra = hx * vHora * 1.5 + ha * vHora * 2;
-    const bono = num(e.bonificacion) * factor * dLab / perDias;
+    // Tipo de planilla (script 404/407): qué calcula y sus operaciones por nómina. Sin tipo, se calcula todo como antes.
+    const tp = X.tipoPlanilla || null;
+    const bono = tp && tp.incluye_bonificacion === false ? 0 : num(e.bonificacion) * factor * dLab / perDias;
     // Descuentos y bonificaciones fijas de la ficha del empleado (script 402): % del salario del período o monto mensual
     // (la quincena toma la mitad); los suspendidos no se aplican.
     const cDe = (id) => conceptos.find((c) => c.id === id);
-    const fijos = (X.fijos || []).filter((x) => x.empleado_id === e.id && !x.suspender && cDe(x.concepto_id) && cDe(x.concepto_id).activo !== false)
-      .map((x) => ({ concepto_id: x.concepto_id, tipo: cDe(x.concepto_id).tipo, monto: r2(num(x.porcentaje) ? salario * num(x.porcentaje) / 100 : num(x.valor) * factor) })).filter((x) => x.monto > 0);
+    const deFicha = (X.fijos || []).filter((x) => x.empleado_id === e.id && cDe(x.concepto_id));
+    const fijos = deFicha.filter((x) => !x.suspender && cDe(x.concepto_id).activo !== false)
+      .map((x) => ({ concepto_id: x.concepto_id, tipo: cDe(x.concepto_id).tipo, origen: 'FICHA', monto: r2(num(x.porcentaje) ? salario * num(x.porcentaje) / 100 : num(x.valor) * factor) })).filter((x) => x.monto > 0);
+    // Operaciones por nómina del tipo de planilla: se aplican a todos los empleados (% del salario del período o el valor
+    // fijo de cada planilla de ese tipo). Si la ficha del empleado ya tiene ese concepto (aunque esté suspendido), manda la ficha.
+    const enFicha = new Set(deFicha.map((x) => x.concepto_id));
+    (X.operaciones || []).filter((o) => o.activo !== false && !enFicha.has(o.concepto_id) && cDe(o.concepto_id) && cDe(o.concepto_id).activo !== false)
+      .forEach((o) => { const m = r2(num(o.porcentaje) ? salario * num(o.porcentaje) / 100 : num(o.valor)); if (m > 0 && dLab > 0) fijos.push({ concepto_id: o.concepto_id, tipo: cDe(o.concepto_id).tipo, origen: 'PLANILLA', monto: m }); });
+    if (tp && tp.incluye_descuentos === false) for (let i = fijos.length - 1; i >= 0; i--) if (fijos[i].tipo === 'DESCUENTO') fijos.splice(i, 1);
     const ingN = [...mias.filter((n) => n.clase === 'INGRESO'), ...fijos.filter((x) => x.tipo === 'INGRESO')], desN = [...mias.filter((n) => n.clase === 'DESCUENTO'), ...fijos.filter((x) => x.tipo === 'DESCUENTO')];
     const con = (n) => cDe(n.concepto_id) || { afecto_igss: true, afecto_isr: true };
     const otros = sum(ingN.map((n) => n.monto));
     const afectoIgss = salario + extra + sum(ingN.filter((n) => con(n).afecto_igss).map((n) => n.monto));
     const afectoIsr = salario + extra + sum(ingN.filter((n) => con(n).afecto_isr).map((n) => n.monto));
-    const igss = afectoIgss * num(par.igss_laboral) / 100, patronal = afectoIgss * num(par.igss_patronal) / 100;
+    const sinIgss = tp && tp.calcula_igss === false;
+    const igss = sinIgss ? 0 : afectoIgss * num(par.igss_laboral) / 100, patronal = sinIgss ? 0 : afectoIgss * num(par.igss_patronal) / 100;
     const ajusteIsr = sum(mias.filter((n) => n.clase === 'AJUSTE ISR').map((n) => n.monto));
     // Un ajuste negativo (ISR retenido de más) se devuelve como ingreso no afecto.
-    const isrT = isrPeriodo(par, afectoIsr, igss, factor) + ajusteIsr, isr = Math.max(0, isrT), devIsr = Math.max(0, -isrT);
+    const isrT = (tp && tp.calcula_isr === false ? 0 : isrPeriodo(par, afectoIsr, igss, factor)) + ajusteIsr, isr = Math.max(0, isrT), devIsr = Math.max(0, -isrT);
     const pres = sum(prest.filter((p) => p.empleado_id === e.id && p.estado === 'ACTIVO').map((p) => Math.min(num(p.cuota), num(p.saldo))));
     let otrosD = sum(desN.map((n) => n.monto));
     const ti = salario + extra + bono + otros + devIsr;
@@ -118,7 +128,7 @@
       if (m > 0) { embargos.push({ id: g.id, monto: m, tipo: g.tipo }); disponible -= m; otrosD += m; }
     });
     const td = igss + isr + pres + otrosD;
-    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos, fijos } };
+    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos, fijos, tipo_planilla: tp ? `${tp.codigo} · ${tp.nombre}` : null } };
   }
   // Bono 14 y aguinaldo: un salario por año de servicio en el período legal, proporcional a los días.
   function calcularPrestacion(e, tipo, anio) {
@@ -145,7 +155,7 @@
   }
 
   // Datos del período para el motor (si falta el script 400, quedan vacíos y la planilla se calcula como antes).
-  async function extrasPeriodo(sb, loc, anio, mes, B) {
+  async function extrasPeriodo(sb, loc, anio, mes, B, quincena = 0) {
     const fin = new Date(anio, mes, 0).toLocaleDateString('en-CA'), ini = `${anio}-${String(mes).padStart(2, '0')}-01`;
     const ok = (r) => (r.error ? [] : r.data || []);
     const [s, g, t, c, fj] = await Promise.all([
@@ -153,8 +163,12 @@
       sb.from('nom_embargos').select('*').eq('localidad_id', loc).eq('estado', 'ACTIVO'),
       sb.from('nom_isr_tablas').select('*').eq('anio', anio).eq('activo', true).maybeSingle(),
       sb.from('nom_cuotas_igss').select('*').eq('tipo_patrono', 'GENERAL').eq('activo', true).lte('vigente_desde', fin).order('vigente_desde', { ascending: false }).limit(1),
-      sb.from('nom_empleado_conceptos').select('*').eq('localidad_id', loc).eq('suspender', false)]);
-    return { suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [], fijos: ok(fj) };
+      sb.from('nom_empleado_conceptos').select('*').eq('localidad_id', loc)]);
+    // Tipo de planilla ordinaria activo de la frecuencia del período (el de menor código) y sus operaciones por nómina.
+    const tps = await sb.from('nom_tipos_planilla').select('*').eq('localidad_id', loc).eq('clase', 'ORDINARIA').eq('frecuencia', quincena ? 'QUINCENAL' : 'MENSUAL').eq('activo', true).order('codigo').limit(1);
+    const tipoPlanilla = ok(tps)[0] || null;
+    const op = tipoPlanilla ? await sb.from('nom_tipo_planilla_operaciones').select('*').eq('tipo_planilla_id', tipoPlanilla.id).eq('activo', true) : { data: [] };
+    return { suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [], fijos: ok(fj), tipoPlanilla, operaciones: ok(op) };
   }
 
   // ---------- Base común: empleados, parámetros, conceptos ----------
@@ -444,7 +458,7 @@
       if (f.tipo === 'ORDINARIA') {
         const [n, p] = await Promise.all([sb.from('nom_novedades').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('mes', f.mes).is('planilla_id', null), sb.from('nom_prestamos').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVO')]);
         const novs = (n.data || []).filter((x) => !f.quincena || !x.quincena || x.quincena === f.quincena);
-        const X = await extrasPeriodo(sb, ctx.sel.loc, f.anio, f.mes, B);
+        const X = await extrasPeriodo(sb, ctx.sel.loc, f.anio, f.mes, B, f.quincena);
         ls = act.map((e) => calcularOrdinaria(e, B.par, novs, p.data || [], B.conceptos, f.anio, f.mes, f.quincena, X)).filter(Boolean);
       } else ls = act.map((e) => calcularPrestacion(e, f.tipo, f.anio)).filter(Boolean);
       if (!ls.length) return window.FIN.aviso('No hay empleados para la planilla (revisa el catálogo de empleados)');
