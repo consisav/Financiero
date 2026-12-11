@@ -7525,3 +7525,21 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 #vista .nom-cat .pc-lineas.af-compacta select { text-align: left; text-align-last: left; }
 #vista .nom-cat .pc-lineas.af-compacta th { overflow: visible; text-overflow: clip; max-width: none; }
 #vista .nom-cat .pc-lineas.af-compacta td:not(:has(input, select)) { font-variant-numeric: tabular-nums; }
+/* Salarios mínimos: actualización en línea con el Ministerio de Trabajo */
+.sm-linea { border: 1px solid color-mix(in srgb, var(--acento) 35%, var(--borde)); border-radius: 12px; background: color-mix(in srgb, var(--acento) 4%, var(--panel)); padding: 12px 14px; margin: 8px 0 12px; display: grid; gap: 10px; }
+.sm-linea header { display: flex; gap: 10px; align-items: center; }
+.sm-linea header > i { font-size: 22px; color: var(--acento); }
+.sm-linea header div { display: grid; gap: 2px; flex: 1; }
+.sm-linea header small { color: var(--suave); }
+.sm-resumen { font-weight: 600; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--borde); }
+.sm-linea table { width: 100%; }
+.sm-linea td, .sm-linea th { white-space: nowrap; }
+.sm-antes { color: var(--suave); text-decoration: line-through; margin-right: 4px; }
+.ok-chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.ok-chip.nuevo { background: #e0ecff; color: #1d4ed8; }
+.ok-chip.cambia { background: #fff4d6; color: #92600a; }
+.ok-chip.igual { background: #e6f6ec; color: #1f7a45; }
+.sm-linea footer { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
+.sm-linea footer .campo { min-width: 300px; }
+.sm-linea footer p { flex: 1; margin: 0; font-size: 12px; color: var(--suave); min-width: 260px; }
+.sm-botones { display: flex; gap: 8px; }

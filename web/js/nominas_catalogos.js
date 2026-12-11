@@ -39,6 +39,7 @@
     function pintar() {
       const quitar = ed() && op.quitar !== false;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>
+        ${op.panel ? op.panel(filas, f) : ''}
         ${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, f).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla af-compacta"><table><thead><tr>${op.campos.map((c) => `<th>${c.titulo}</th>`).join('')}${quitar ? '<th></th>' : ''}</tr></thead>
         <tbody>${filas.map((x) => `<tr data-id="${x.id}" class="${op.clase ? op.clase(x) : ''}">${op.campos.map((c) => celda(c, x)).join('')}${quitar ? `<td>${op.puedeQuitar && !op.puedeQuitar(x) ? '' : '<button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>'}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">${op.vacio || 'Sin registros.'}</td></tr>`}</tbody></table></div>
@@ -188,12 +189,65 @@
     validar: (x) => (num(x.tasa_1) < 0 || num(x.tasa_1) > 100 || num(x.tasa_2) < 0 || num(x.tasa_2) > 100 ? 'Las tasas van de 0 a 100' : null),
     nuevo: (f) => { const u = f[0]; return { anio: u ? u.anio + 1 : new Date().getFullYear(), deduccion_personal: u?.deduccion_personal ?? 48000, limite_tramo: u?.limite_tramo ?? 300000, tasa_1: u?.tasa_1 ?? 5, tasa_2: u?.tasa_2 ?? 7, base_legal: u?.base_legal || 'Decreto 10-2012, arts. 72 y 73' }; } });
 
+  // ----- Salarios mínimos en línea: Edge Function «salarios-minimos-gt» lee la tabla del Ministerio de Trabajo -----
+  let linea = null; // { anio, fuente, consultado, filas, actuales, acuerdo }
+  const claveSM = (x) => `${x.actividad}|${x.circunscripcion}`;
+  async function consultarLinea(ctx) {
+    window.FIN.aviso('Consultando el sitio del Ministerio de Trabajo…');
+    const { data, error } = await ctx.sb.functions.invoke('salarios-minimos-gt', { body: {} });
+    if (error) {
+      let detalle = error.message;
+      try { detalle = (await error.context?.json())?.error || detalle; } catch { /* sin cuerpo */ }
+      if (error.context?.status === 404 || /Failed to send|not found|404/i.test(detalle)) detalle = 'La función «salarios-minimos-gt» no está instalada en Supabase (Edge Functions › Deploy a new function, con el archivo supabase/functions/salarios-minimos-gt/index.ts).';
+      linea = null; return window.FIN.aviso(detalle);
+    }
+    const r = await ctx.sb.from('nom_salarios_minimos').select('*').eq('anio', data.anio);
+    linea = { ...data, actuales: r.data || [], acuerdo: (r.data || []).find((x) => x.acuerdo)?.acuerdo || '' };
+  }
+  function panelLinea() {
+    if (!linea) return '';
+    const act = new Map(linea.actuales.map((x) => [claveSM(x), x]));
+    const m = (v) => fmt.monto(num(v));
+    const filas = linea.filas.map((x) => {
+      const a = act.get(claveSM(x)), igual = a && ['salario_diario', 'salario_mensual', 'bonificacion'].every((k) => Math.abs(num(a[k]) - num(x[k])) < 0.005);
+      const estado = !a ? '<span class="ok-chip nuevo">Nuevo</span>' : igual ? '<span class="ok-chip igual">Sin cambio</span>' : '<span class="ok-chip cambia">Cambia</span>';
+      const antes = (k) => (a && !igual && Math.abs(num(a[k]) - num(x[k])) >= 0.005 ? `<small class="sm-antes">${m(a[k])}</small> ` : '');
+      return `<tr><td>${esc(x.actividad)}</td><td>${esc(x.circunscripcion)}</td><td class="num">${esc(x.incremento || '')}</td><td class="num">${antes('salario_diario')}${m(x.salario_diario)}</td><td class="num">${antes('salario_mensual')}${m(x.salario_mensual)}</td><td class="num">${m(x.bonificacion)}</td><td class="num"><b>${m(num(x.salario_mensual) + num(x.bonificacion))}</b></td><td>${estado}</td></tr>`;
+    }).join('');
+    const cambios = linea.filas.filter((x) => { const a = act.get(claveSM(x)); return !a || ['salario_diario', 'salario_mensual', 'bonificacion'].some((k) => Math.abs(num(a[k]) - num(x[k])) >= 0.005); }).length;
+    return `<section class="sm-linea">
+      <header><i class="ti ti-cloud-check" aria-hidden="true"></i><div><b>Salarios mínimos ${linea.anio} publicados por el Ministerio de Trabajo</b><small>Consultado el ${fmt.fechaDia(linea.consultado.slice(0, 10))} · <a href="${esc(linea.fuente)}" target="_blank" rel="noopener">${esc(linea.fuente)}</a></small></div>
+        <span class="sm-resumen">${cambios ? `${cambios} fila(s) por actualizar` : 'Todo está al día'}</span></header>
+      <div class="pc-lineas cx-tabla iv-tabla"><table><thead><tr><th>Actividad</th><th>Circunscripción</th><th class="num">Incremento</th><th class="num">Diario Q</th><th class="num">Mensual Q</th><th class="num">Bonificación Q</th><th class="num">Total mensual Q</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <footer><label class="campo"><span>Acuerdo Gubernativo</span><input data-acuerdo-linea value="${esc(linea.acuerdo)}" placeholder="Ej.: AG 256-2025 (vigente 01/01/${linea.anio})"></label>
+        <p>Al aplicar, estos montos quedan como vigentes para ${linea.anio} y los de años anteriores se marcan no vigentes. Revisa el número del acuerdo en el Diario de Centro América.</p>
+        <div class="sm-botones"><button type="button" class="boton secundario-sm" data-accion="cancelar-linea">Cancelar</button><button type="button" class="boton primario-sm" data-accion="aplicar-linea" ${cambios || linea.acuerdo !== (linea.actuales.find((x) => x.acuerdo)?.acuerdo || '') ? '' : 'disabled'}><i class="ti ti-check" aria-hidden="true"></i> Aplicar ${linea.anio}</button></div></footer>
+    </section>`;
+  }
+  async function aplicarLinea(ctx, f) {
+    if (!linea) return;
+    const acuerdo = (document.querySelector('[data-acuerdo-linea]')?.value || '').trim() || `MINTRAB ${linea.anio} (consultado ${fmt.fechaDia(linea.consultado.slice(0, 10))})`;
+    if (!confirm(`¿Actualizar los salarios mínimos de ${linea.anio} con la tabla del Ministerio de Trabajo? Aplica a todas las empresas.`)) return;
+    const filas = linea.filas.map((x) => ({ anio: linea.anio, actividad: x.actividad, circunscripcion: x.circunscripcion, salario_diario: x.salario_diario, salario_mensual: x.salario_mensual, bonificacion: x.bonificacion, acuerdo, activo: true }));
+    const { error } = await ctx.sb.from('nom_salarios_minimos').upsert(filas, { onConflict: 'anio,actividad,circunscripcion' });
+    if (error) return window.FIN.aviso(err(error));
+    await ctx.sb.from('nom_salarios_minimos').update({ activo: false }).lt('anio', linea.anio).eq('activo', true);
+    window.FIN.aviso(`Salarios mínimos ${linea.anio} actualizados`);
+    f.anio = linea.anio; linea = null;
+  }
   window.PANTALLAS['nom-salarios-minimos'] = (cont) => grilla(cont, { titulo: 'Salarios mínimos', icono: 'ti-coin', tabla: 'nom_salarios_minimos', grupo: 'Nóminas · Mantenimientos', global: true, porAnio: true,
     leer: async (ctx, f) => { const r = await ctx.sb.from('nom_salarios_minimos').select('*').eq('anio', f.anio).order('actividad').order('circunscripcion'); if (r.error) throw r.error; return r.data || []; },
     subtitulo: 'Acuerdo Gubernativo de salarios mínimos · común a todas las empresas',
     ayuda: 'Escribe los salarios mínimos del Acuerdo Gubernativo vigente de cada año, por actividad y circunscripción económica. El mensual se calcula como diario × 365 ÷ 12 si lo dejas en cero. La ficha del empleado avisa si su salario queda abajo del mínimo (Parámetros › salario mínimo).',
     kpis: (f, x) => [['Año', x.anio], ['Registros', f.length], ['Mayor mínimo mensual', `Q ${fmt.monto(Math.max(0, ...f.map((y) => num(y.salario_mensual))))}`, 'ec-fin']],
-    vacio: 'Sin salarios mínimos para el año: agrega una fila por actividad con «Nuevo».',
+    vacio: 'Sin salarios mínimos para el año: presiona «Actualizar en línea» o agrega una fila por actividad con «Nuevo».',
+    extra: '<button type="button" class="boton secundario-sm" data-accion="en-linea"><i class="ti ti-cloud-download" aria-hidden="true"></i> Actualizar en línea</button>',
+    panel: () => panelLinea(),
+    acciones: {
+      async 'en-linea'(ctx) { await consultarLinea(ctx); },
+      async 'aplicar-linea'(ctx, f) { await aplicarLinea(ctx, f); },
+      async 'cancelar-linea'() { linea = null; }
+    },
     campos: [{ k: 'actividad', titulo: 'Actividad', opciones: ['NO AGRÍCOLA', 'AGRÍCOLA', 'EXPORTADORA Y DE MAQUILA'] }, { k: 'circunscripcion', titulo: 'Circunscripción', opciones: ['CIRCUNSCRIPCIÓN 1', 'CIRCUNSCRIPCIÓN 2'] }, { k: 'salario_diario', titulo: 'Diario Q', tipo: 'numero', dec: 2, ancho: 10 }, { k: 'salario_mensual', titulo: 'Mensual Q', tipo: 'numero', dec: 2, ancho: 12 },
       { k: 'bonificacion', titulo: 'Bonificación Q', tipo: 'numero', dec: 2, ancho: 10 }, { k: 'total', titulo: 'Total mensual Q', calc: (x) => fmt.monto(num(x.salario_mensual) + num(x.bonificacion)) }, { k: 'acuerdo', titulo: 'Acuerdo Gubernativo', ancho: 34, mayus: false }, { k: 'activo', titulo: 'Vigente', tipo: 'check' }],
     validar: (x, k) => (k === 'salario_diario' && !num(x.salario_mensual) ? { salario_mensual: r2(num(x.salario_diario) * 365 / 12) } : null), repintar: true,
@@ -206,10 +260,13 @@
     return new Date(y, mes - 1, dia, 12);
   }
   const iso = (d) => d.toLocaleDateString('en-CA');
+  // Decreto 19-2018: el 30 de junio se goza en lunes; si cae martes o miércoles, el lunes anterior; de jueves a
+  // domingo, el lunes siguiente. El 1 de mayo y el 20 de octubre no se trasladan (Corte de Constitucionalidad).
+  function ejercito(y) { const d = new Date(y, 5, 30, 12), w = d.getDay(); d.setDate(d.getDate() + (w === 1 ? 0 : w === 2 || w === 3 ? 1 - w : (8 - w) % 7)); return iso(d); }
   function asuetosNacionales(y) {
     const p = pascua(y), dd = (n) => { const x = new Date(p); x.setDate(x.getDate() + n); return iso(x); };
     return [[`${y}-01-01`, 'AÑO NUEVO', false], [dd(-3), 'JUEVES SANTO', false], [dd(-2), 'VIERNES SANTO', false], [dd(-1), 'SÁBADO SANTO', false], [`${y}-05-01`, 'DÍA DEL TRABAJO', false],
-      [`${y}-06-30`, 'DÍA DEL EJÉRCITO', false], [`${y}-09-15`, 'DÍA DE LA INDEPENDENCIA', false], [`${y}-10-20`, 'REVOLUCIÓN DE 1944', false], [`${y}-11-01`, 'DÍA DE TODOS LOS SANTOS', false],
+      [ejercito(y), 'DÍA DEL EJÉRCITO (30 DE JUNIO, DECRETO 19-2018)', false], [`${y}-09-15`, 'DÍA DE LA INDEPENDENCIA', false], [`${y}-10-20`, 'REVOLUCIÓN DE 1944', false], [`${y}-11-01`, 'DÍA DE TODOS LOS SANTOS', false],
       [`${y}-12-24`, 'NOCHEBUENA (MEDIO DÍA)', true], [`${y}-12-25`, 'NAVIDAD', false], [`${y}-12-31`, 'FIN DE AÑO (MEDIO DÍA)', true]];
   }
   const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
