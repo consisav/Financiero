@@ -70,7 +70,16 @@
     const { sb } = ctx;
     const est = { personas: [], cat: [], paises: [], deptos: [], munis: [], cuentas: [], p: null, clientes: [], cargada: null, cambios: false, edit: true, refs: [], refsOk: true };
     const tipoInicial = () => (inc?.tipo && est.cat.find((c) => c.tipo === 'TIPO' && c.activo !== false && String(c.nombre).toUpperCase() === inc.tipo)?.id) || est.cat.find((c) => c.tipo === 'TIPO')?.id || null;
-    const vacia = () => ({ id: null, codigo: null, tipo_id: tipoInicial(), nombres: '', apellidos: '', telefonos: [{ numero: '', tipo: 'CELULAR', ext: '', area: '' }], contactos: [], activo: true, nacionalidad: 'GUATEMALTECA', pais_id: est.paises.find((x) => x.iso2 === 'GT')?.id || null, mostrar_entre_companias: false });
+    const vacia = () => ({ id: null, codigo: null, tipo_id: tipoInicial(), nombres: '', apellidos: '', telefonos: [{ numero: '', tipo: 'CELULAR', ext: '', area: '' }], contactos: [], activo: true, nacionalidad: 'GUATEMALTECA', pais_id: est.paises.find((x) => x.iso2 === 'GT')?.id || null, mostrar_entre_companias: false, ...guatemala() });
+    // Persona nueva: departamento y municipio de Guatemala (del DPI y de la dirección); se cambian con sus listas.
+    // El DPI, al escribirlo, sigue poniendo solo su departamento y municipio de extensión.
+    function guatemala() {
+      const gt = est.paises.find((x) => x.iso2 === 'GT')?.id;
+      const es = (x) => /^\s*GUATEMALA\s*$/i.test(String(x?.nombre || ''));
+      const d = est.deptos.find((x) => (!gt || x.pais_id === gt) && es(x));
+      const m = d && est.munis.find((x) => x.departamento_id === d.id && es(x));
+      return d ? { dpi_departamento_id: d.id, dpi_municipio_id: m?.id || null, departamento_id: d.id, municipio_id: m?.id || null } : {};
+    }
     const catDe = (tipo) => est.cat.filter((c) => c.tipo === tipo && c.activo !== false);
     const deptoPorCodigo = (cod, paisId) => est.deptos.find((d) => d.codigo === cod && (!paisId || d.pais_id === paisId));
     const muniPorCodigo = (deptoId, cod) => est.munis.find((x) => x.departamento_id === deptoId && (x.codigo === cod || x.codigo % 100 === cod));
