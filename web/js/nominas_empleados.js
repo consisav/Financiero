@@ -15,6 +15,9 @@
   const N = window.NOM;
   const { num, r2, q, sum, col, kpi, empresaDe, faltaScript, nombre, marca, botonesExp, exportar, baseNomina, deptoTxt, MES, dias } = N;
   window.PANTALLAS = window.PANTALLAS || {};
+  // Nóminas › Catálogos › Personal: el catálogo y la consulta de personas (las mismas pantallas de Administración).
+  window.PANTALLAS['nom-personas'] = (c, m) => window.PANTALLAS['datos-personas'](c, m);
+  window.PANTALLAS['nom-consulta-personas'] = (c, m) => window.PANTALLAS['consulta-personas'](c, m);
   const AVISO402 = 'Falta ejecutar en Supabase el script 402_nominas_empleado_ficha.sql (ficha del empleado).';
   const err = (e) => (/nom_(tipos_empleado|turnos|empleado_conceptos|empleado_registros)|persona_id|tipo_empleado_id|turno_id/.test(e?.message || '') ? AVISO402 : window.UI.traducirError(e));
   const sigCod = (f) => Math.max(0, ...f.map((x) => Number(x.codigo) || 0)) + 1;
@@ -40,7 +43,7 @@
   window.PANTALLAS['nom-empleados'] = function (raiz, m, ruta) {
     // Estado que sobrevive al ir y volver de Datos Personas. «#/nominas/nom-empleados/ID» abre ese empleado
     // (lo usa la Consulta de Empleados).
-    const st = { buscar: '', ver: 'ACTIVO', actualId: null, nuevo: false, borrador: null, tab: 'descuentos', fotoNueva: null };
+    const st = { perTipo: null, buscar: '', ver: 'ACTIVO', actualId: null, nuevo: false, borrador: null, tab: 'descuentos', fotoNueva: null };
     if (/^\d+$/.test(String(ruta || ''))) { st.actualId = Number(ruta); st.ver = 'TODOS'; }
     const vista = () => { const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c); empleados(c); };
     const verPersona = (id) => {
@@ -79,7 +82,7 @@
         if (X.ok402 && !(t.data || []).length && ctx.admin) { await sb.rpc('nom_asegurar_catalogos_3', { p_localidad: loc }); [t, u] = await leer(); }
         X.tipos = t.data || []; X.turnos = u.error ? [] : u.data || [];
         const [bp, pe, ca] = await Promise.all([sb.from('nom_bancos_pago').select('codigo, banco').eq('localidad_id', loc).eq('activo', true).order('codigo'),
-          window.UI.todo(sb.from('personas').select('id, codigo, nombres, apellidos, dpi, nit, activo').eq('organizacion_id', org).order('codigo')),
+          window.UI.todo(sb.from('personas').select('id, codigo, nombres, apellidos, dpi, nit, tipo_id, activo').eq('organizacion_id', org).order('codigo')),
           sb.from('personas_catalogos').select('id, tipo, codigo, nombre').eq('organizacion_id', org)]);
         X.bancos = bp.error ? [] : bp.data || []; X.personas = pe.error ? [] : pe.data || []; X.cat = ca.error ? [] : ca.data || [];
         X.ok400 = B.jornadas.length > 0;
@@ -150,8 +153,11 @@
             </div>
             <div class="ne-cab-per">
               <div class="ne-per-fila">
-                ${campo('Persona <small data-per-cod ' + (per ? '' : 'hidden') + '>Persona ' + (per ? esc(String(per.codigo)) : '') + '</small>', `<input name="persona" list="ne-personas" value="${esc(persTxt || (sinPersona ? nombre(v) : ''))}" placeholder="Busca la persona por nombre, DPI o NIT" ${dis}>`, 'ne-persona')}
-                <datalist id="ne-personas">${X.personas.filter((p) => p.activo !== false).map((p) => `<option value="${esc(etqPersona(p))}"></option>`).join('')}</datalist>
+                <div class="ne-f ne-persona"><span>Persona <small data-per-cod ${per ? '' : 'hidden'}>Persona ${per ? esc(String(per.codigo)) : ''}</small></span>
+                  <div class="ne-combo">${tiposPersona().length ? `<select name="per_tipo" class="ne-per-tipo" title="Tipo de persona que se lista" aria-label="Tipo de persona" ${dis}><option value="">Todos los tipos</option>${tiposPersona().map((c) => `<option value="${c.id}" ${String(perTipo()) === String(c.id) ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>` : ''}
+                    <input name="persona" value="${esc(persTxt || (sinPersona ? nombre(v) : ''))}" placeholder="Elige o busca la persona por nombre, código, DPI o NIT" role="combobox" aria-expanded="false" aria-controls="ne-per-lista" autocomplete="off" ${dis}>
+                    <button type="button" class="ne-per-abrir" data-accion="per-lista" title="Ver la lista de personas" aria-label="Ver la lista de personas" ${dis}><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
+                    <div class="ne-per-lista" id="ne-per-lista" role="listbox" hidden></div></div></div>
                 <div class="ne-per-acc">${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="nueva-persona"><i class="ti ti-user-plus" aria-hidden="true"></i> Nueva Persona</button>' : ''}<button type="button" class="boton secundario-sm" data-accion="ver-persona" ${v.persona_id ? '' : 'disabled'}><i class="ti ti-id" aria-hidden="true"></i> Ver Datos Exist.</button></div>
               </div>
               <div class="ne-per-fila ne-per-fila2">
@@ -401,6 +407,60 @@
       }
 
       // ---------- Eventos ----------
+      // ---------- Persona: lista desplegable por tipo de persona (por omisión EMPLEADO) ----------
+      const tiposPersona = () => X.cat.filter((c) => c.tipo === 'TIPO' && c.activo !== false);
+      const perTipo = () => { if (st.perTipo === null) st.perTipo = String(tiposPersona().find((c) => /^EMPLEADO/i.test(c.nombre))?.id || ''); return st.perTipo; };
+      const sinAcento = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      function elegirPersona(inp, p) {
+        const form = inp.form;
+        const ya = B.empleados.find((x) => x.persona_id === p.id && x.id !== (st.nuevo ? null : st.actualId));
+        if (ya) { window.FIN.aviso(`${etqPersona(p)} ya es el empleado ${ya.codigo}.`); return false; }
+        inp.value = etqPersona(p); form.elements.persona_id.value = p.id;
+        const c = form.querySelector('[data-per-cod]'); if (c) { c.textContent = `Persona ${p.codigo}`; c.hidden = false; }
+        const f = form.querySelector('.ne-ini'); if (f) f.textContent = iniciales(`${p.nombres} ${p.apellidos || ''}`);
+        const vb = form.querySelector('[data-accion="ver-persona"]'); if (vb) vb.disabled = false;
+        cerrarPer(form);
+        return true;
+      }
+      function cerrarPer(form) { const l = form?.querySelector('.ne-per-lista'); if (l) l.hidden = true; form?.elements.persona?.setAttribute('aria-expanded', 'false'); }
+      // todo = true muestra toda la lista del tipo (al abrir); si no, filtra por lo escrito.
+      function listaPer(inp, todo = false) {
+        const caja = inp.form.querySelector('.ne-per-lista'); if (!caja) return;
+        const tipo = perTipo(), txt = todo ? '' : sinAcento(inp.value.trim());
+        const elegido = inp.form.elements.persona_id.value;
+        const ps = X.personas.filter((p) => p.activo !== false && (!tipo || String(p.tipo_id) === String(tipo))
+          && (!txt || sinAcento(`${p.codigo} ${p.nombres} ${p.apellidos || ''} ${p.dpi || ''} ${p.nit || ''}`).includes(txt)));
+        const nTipo = tiposPersona().find((c) => String(c.id) === String(tipo))?.nombre;
+        const max = 200;
+        caja.innerHTML = `<div class="ne-per-cab">${ps.length} persona(s)${nTipo ? ` de tipo <b>${esc(nTipo)}</b>` : ''}${txt ? ' con «' + esc(inp.value.trim()) + '»' : ''}</div>`
+          + (ps.slice(0, max).map((p) => { const ya = B.empleados.find((x) => x.persona_id === p.id && x.id !== (st.nuevo ? null : st.actualId));
+            return `<div class="ne-per-op${String(p.id) === String(elegido) ? ' sel' : ''}${ya ? ' ya' : ''}" role="option" data-per-id="${p.id}" aria-disabled="${ya ? 'true' : 'false'}"><b>${esc(String(p.codigo))}</b><span>${esc([p.nombres, p.apellidos].filter(Boolean).join(' '))}</span><small>${ya ? `Empleado ${esc(String(ya.codigo))}` : p.dpi ? `DPI ${esc(p.dpi)}` : p.nit ? `NIT ${esc(p.nit)}` : ''}</small></div>`; }).join('')
+          || `<p class="ne-per-vacio">No hay personas${nTipo ? ` de tipo ${esc(nTipo)}` : ''}${txt ? ' con ese texto' : ''}. ${tipo ? 'Elige «Todos los tipos» o ' : ''}usa «Nueva Persona».</p>`)
+          + (ps.length > max ? `<p class="ne-per-vacio">Se muestran ${max}; escribe para filtrar.</p>` : '');
+        caja.hidden = false; inp.setAttribute('aria-expanded', 'true');
+        caja.querySelector('.ne-per-op.sel')?.scrollIntoView({ block: 'nearest' });
+      }
+      cont.addEventListener('input', (ev) => { if (ev.target.name === 'persona' && ev.target.form) listaPer(ev.target); });
+      cont.addEventListener('focusin', (ev) => { if (ev.target.name === 'persona' && ev.target.form && !ev.target.disabled) listaPer(ev.target, true); });
+      cont.addEventListener('mousedown', (ev) => {
+        const op = ev.target.closest('.ne-per-op');
+        if (op) { ev.preventDefault(); if (op.classList.contains('ya')) return window.FIN.aviso('Esa persona ya es un empleado.'); const p = X.personas.find((x) => String(x.id) === op.dataset.perId); const i = op.closest('form').elements.persona; if (p) elegirPersona(i, p); return; }
+        if (!ev.target.closest('.ne-combo')) cont.querySelectorAll('.ne-form').forEach(cerrarPer);
+      });
+      cont.addEventListener('keydown', (ev) => {
+        if (ev.target.name !== 'persona' || !ev.target.form) return;
+        const caja = ev.target.form.querySelector('.ne-per-lista'); if (!caja) return;
+        const ops = [...caja.querySelectorAll('.ne-per-op:not(.ya)')], i = ops.findIndex((o) => o.classList.contains('foco'));
+        if (ev.key === 'Escape') { cerrarPer(ev.target.form); return; }
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          ev.preventDefault(); if (caja.hidden) listaPer(ev.target, true);
+          const ops2 = [...caja.querySelectorAll('.ne-per-op:not(.ya)')]; if (!ops2.length) return;
+          const n = ev.key === 'ArrowDown' ? Math.min(ops2.length - 1, i + 1) : Math.max(0, i - 1);
+          ops2.forEach((o) => o.classList.remove('foco')); ops2[n].classList.add('foco'); ops2[n].scrollIntoView({ block: 'nearest' }); return;
+        }
+        if (ev.key === 'Enter' && !caja.hidden) { const o = ops[i] || (ops.length === 1 ? ops[0] : null); if (o) { ev.preventDefault(); const p = X.personas.find((x) => String(x.id) === o.dataset.perId); if (p) elegirPersona(ev.target, p); } }
+      });
+
       cont.addEventListener('change', async (ev) => {
         const t = ev.target;
         const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { st.actualId = null; st.nuevo = false; st.borrador = null; return cargar(); }
@@ -410,15 +470,10 @@
         if (t.matches('select[data-mini]')) { const m = t.previousElementSibling; if (m) m.value = t.selectedOptions[0]?.dataset.cod || ''; }
         if (t.name === 'puesto_id') { const p = B.puestos.find((x) => x.id === Number(t.value)), d = t.form?.elements.departamento_id; if (p?.departamento_id && d && !d.value) { d.value = p.departamento_id; d.dispatchEvent(new Event('change', { bubbles: true })); } }
         if (t.name === 'estado' && t.form) { const m = t.form.querySelector('.ne-motivo'); if (m) m.hidden = t.value !== 'BAJA'; }
+        if (t.name === 'per_tipo' && t.form) { st.perTipo = t.value || ''; const i = t.form.elements.persona; listaPer(i, true); i.focus(); return; }
         if (t.name === 'persona' && t.form) {
           const p = X.personas.find((x) => etqPersona(x) === t.value.trim()) || X.personas.find((x) => String(x.codigo) === t.value.trim() || (x.dpi && x.dpi === t.value.replace(/\D/g, '')));
-          if (!p) return;
-          const ya = B.empleados.find((x) => x.persona_id === p.id && x.id !== (st.nuevo ? null : st.actualId));
-          if (ya) { window.FIN.aviso(`${etqPersona(p)} ya es el empleado ${ya.codigo}.`); return; }
-          t.value = etqPersona(p); t.form.elements.persona_id.value = p.id;
-          const c = t.form.querySelector('[data-per-cod]'); if (c) { c.textContent = `Persona ${p.codigo}`; c.hidden = false; }
-          const f = t.form.querySelector('.ne-foto'); if (f) f.textContent = iniciales(`${p.nombres} ${p.apellidos || ''}`);
-          const vb = t.form.querySelector('[data-accion="ver-persona"]'); if (vb) vb.disabled = false;
+          if (p) elegirPersona(t, p);
           return;
         }
         // Pestañas con guardado inmediato.
@@ -444,6 +499,7 @@
       });
       cont.addEventListener('submit', (ev) => { if (!ev.target.matches('.ne-form')) return; ev.preventDefault(); guardar(ev.target); });
       cont.addEventListener('click', async (ev) => {
+        if (ev.target.closest('[data-accion="per-lista"]')) { const i = ev.target.closest('form').elements.persona; const l = i.form.querySelector('.ne-per-lista'); if (l && !l.hidden) return cerrarPer(i.form); listaPer(i, true); i.focus(); return; }
         const ex = ev.target.closest('[data-exp]');
         if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${st.ver}`],
           columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Departamento', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
