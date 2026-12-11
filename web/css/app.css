@@ -7751,3 +7751,59 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ce-est { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: #eef2f7; }
 .ce-activo { background: #e7f7ee; color: #157347; } .ce-suspendido { background: #fff4d6; color: #8a5a00; } .ce-baja { background: #fdecec; color: #b42318; }
 @media (max-width: 1100px) { .ce-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===== Nóminas › Procesos: Liquidación de vacaciones (416) ===== */
+.lv-wrap, .lq-wrap { display: flex; flex-direction: column; gap: 8px; padding: 2px; min-height: 0; }
+.lv-cab { flex: 0 0 auto; display: grid; grid-template-columns: 170px minmax(0, 1fr) 260px; gap: 12px; align-items: stretch; padding: 8px 12px; border: 1px solid var(--borde, #e3e7ee); border-radius: 12px; background: #fffbea; }
+.lv-titulo { display: flex; flex-direction: column; justify-content: center; gap: 6px; border-right: 1px solid var(--borde, #e3e7ee); padding-right: 10px; }
+.lv-titulo b { color: #b42318; letter-spacing: .12em; font-size: 14px; line-height: 1.3; }
+.lv-titulo .lp-estado { align-self: flex-start; }
+.lv-emp-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px; align-content: center; }
+.lv-emp-datos small, .lv-periodo small, .lq-d small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave, #6b7280); }
+.lv-emp-datos b { font-size: 13.5px; } .lv-nom { grid-column: span 2; } .lv-nom b { font-size: 16px; color: var(--primario, #1f3a5f); }
+.lv-periodo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-content: center; padding-left: 10px; border-left: 1px solid var(--borde, #e3e7ee); font-size: 12.5px; }
+.lv-periodo small { grid-column: 1 / -1; color: #1d4ed8; font-weight: 700; }
+.lv-cuerpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(330px, 1fr) minmax(420px, 1.2fr) minmax(280px, .85fr); gap: 10px; }
+.lv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 8px 12px; overflow: auto; min-height: 0; }
+.lv-form .campo { margin: 0; min-width: 0; } .lv-form .campo > span { font-size: 11px; color: var(--texto-suave, #6b7280); }
+.lv-form input, .lv-form select, .lv-form textarea { width: 100%; box-sizing: border-box; font-size: 13px; }
+.lv-form input, .lv-form select { height: 30px; }
+.lv-ancho { grid-column: 1 / -1; }
+.lv-acc { display: flex; gap: 6px; padding: 6px 12px 10px; margin-top: auto; }
+.lv-g3 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; padding: 8px 12px; }
+.lv-bloque { display: flex; flex-direction: column; gap: 4px; }
+.lv-bloque > small { font-size: 10.5px; text-transform: uppercase; color: #1d4ed8; font-weight: 700; }
+.lv-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.lv-fila span { color: #1f3a5f; } .lv-fila em { font-style: normal; font-size: 11px; color: var(--texto-suave, #6b7280); }
+.lv-fila b { white-space: nowrap; } .lv-fila input { width: 120px; text-align: right; height: 28px; }
+.lv-dp { align-items: center; justify-content: center; padding: 0 10px; border-left: 1px solid var(--borde, #e3e7ee); border-right: 1px solid var(--borde, #e3e7ee); }
+.lv-dp span { font-weight: 700; color: #1f3a5f; } .lv-dp b { font-size: 22px; } .lv-dp input { width: 80px; text-align: center; font-size: 18px; height: 34px; }
+.lv-meses { flex: 1 1 auto; min-height: 0; overflow: auto; border-top: 1px solid var(--borde, #e3e7ee); }
+.lv-t { width: 100%; } .lv-t td, .lv-t th { padding: 3px 8px; font-size: 12.5px; } .lv-t tfoot td { font-weight: 700; background: #f6f7f9; }
+.lv-pago .lv-bloque { padding: 8px 14px; }
+.lv-liq { margin-top: 4px; padding-top: 6px; border-top: 2px solid #b42318; } .lv-liq span, .lv-liq b { color: #b42318; font-weight: 700; } .lv-liq b { font-size: 19px; }
+.lv-pagar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px; } .lv-pagar .campo { margin: 0; } .lv-pagar input { width: 100%; height: 30px; box-sizing: border-box; }
+
+/* ===== Nóminas › Procesos: Liquidación por persona (418) ===== */
+.lq-cab { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border: 1px solid var(--borde, #e3e7ee); border-radius: 12px; background: #fffbea; }
+.lq-tit { display: flex; align-items: center; justify-content: center; gap: 12px; } .lq-tit b { color: #b42318; font-size: 16px; letter-spacing: .04em; }
+.lq-g { display: grid; grid-template-columns: minmax(260px, 2fr) repeat(6, minmax(0, 1fr)); gap: 8px 12px; align-items: end; }
+.lq-g2 { grid-template-columns: repeat(3, minmax(150px, 1fr)) repeat(3, minmax(0, .8fr)) auto; }
+.lq-g .campo { margin: 0; min-width: 0; } .lq-g .campo > span, .lq-descr > span { font-size: 11px; color: var(--texto-suave, #6b7280); }
+.lq-g input, .lq-g select { width: 100%; height: 30px; box-sizing: border-box; font-size: 13px; }
+.lq-d b { font-size: 13.5px; white-space: nowrap; }
+.lq-descr { margin: 0; } .lq-descr textarea { width: 100%; box-sizing: border-box; font-size: 12.5px; }
+.lq-acc { display: flex; justify-content: flex-end; }
+.lq-cuerpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(520px, 1.35fr) minmax(400px, 1fr) minmax(240px, .6fr); gap: 10px; }
+.lq-menos td { color: #b42318; }
+.lq-clic { cursor: pointer; } .lq-ops tr.sel td { background: #dbe8fb; }
+.lq-ops tfoot td { position: sticky; bottom: 0; } .lq-liq td { color: #b42318; font-size: 14px; }
+.lq-otros { flex: 0 0 auto; display: grid; grid-template-columns: 1.4fr .8fr 1.4fr .8fr; gap: 6px 8px; padding: 6px 12px 8px; border-top: 1px solid var(--borde, #e3e7ee); }
+.lq-otros .campo { margin: 0; } .lq-otros .campo > span { font-size: 11px; color: var(--texto-suave, #6b7280); } .lq-otros input { width: 100%; height: 28px; box-sizing: border-box; }
+.lq-tabs { flex: 0 0 auto; display: flex; gap: 4px; align-items: center; padding: 6px 8px; background: #eaf1fb; }
+.lq-tabs b { color: #b42318; margin-right: 6px; font-size: 14px; }
+.lq-tabs button { border: 1px solid var(--borde, #cfd8e3); background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.lq-tabs button.activo { background: var(--primario, #1f3a5f); color: #fff; }
+.lq-formula { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; line-height: 1.4; border-bottom: 1px solid var(--borde, #e3e7ee); }
+@media (max-width: 1250px) { .lv-cab, .lv-cuerpo, .lq-cuerpo { grid-template-columns: 1fr; } .lq-g, .lq-g2 { grid-template-columns: repeat(3, 1fr); } .lv-meses, .lq-cuerpo .lp-scroll { max-height: 320px; } }
+.lq-ops td.num { white-space: nowrap; }
