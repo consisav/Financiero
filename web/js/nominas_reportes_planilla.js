@@ -10,7 +10,9 @@
   window.PANTALLAS = window.PANTALLAS || {};
   const hoy = new Date();
   const TIPOS = ['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN'];
-  const ESTADOS = { AP: ['APROBADA', 'PAGADA'], PAG: ['PAGADA'], TODAS: ['CALCULADA', 'APROBADA', 'PAGADA'] };
+  const ESTADOS = { AP: ['APROBADA', 'PAGADA'], PAG: ['PAGADA'], TODAS: null };
+  // «Todas» = cualquier planilla no anulada (también las calculadas o con estados del sistema anterior).
+  const enEstado = (p, e) => (ESTADOS[e] ? ESTADOS[e].includes(p.estado) : p.estado !== 'ANULADA');
   const ESTADO_TXT = { AP: 'Planillas aprobadas y pagadas', PAG: 'Solo planillas pagadas', TODAS: 'Incluye planillas calculadas (preliminar)' };
   const opt = (pares, v) => pares.map(([k, t]) => `<option value="${esc(String(k))}" ${String(v) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const campo = (t, h, cls = '') => `<label class="campo ${cls}"><span>${t}</span>${h}</label>`;
@@ -85,7 +87,27 @@
         S.cuota = cu.error ? null : cu.data?.[0] || null;
         S.plas = []; S.cand = []; S.sel = []; S.lineas = [];
         if (D.planillas !== false) {
-          const r = await sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).in('estado', ESTADOS[f.estado]).order('mes').order('quincena').order('numero');
+          // Períodos con planillas de la empresa: al abrir el reporte (o al cambiar de empresa) se va al último
+          // período con información, y si aún no hay aprobadas ni pagadas muestra las calculadas (preliminar).
+          if (S.locDisp !== ctx.sel.loc) {
+            const d = await leerTodo(() => sb.from('nom_planillas').select('id, anio, mes, estado').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').order('id'));
+            S.disp = d; S.locDisp = ctx.sel.loc; S.ajuste = '';
+            let lst = d.filter((p) => enEstado(p, f.estado));
+            if (!lst.length && d.length) { f.estado = 'TODAS'; lst = d; S.ajuste = 'Aún no hay planillas aprobadas ni pagadas: se muestran las calculadas (preliminar). Apruébalas en Procesos › Planillas para el reporte definitivo.'; }
+            if (lst.length) {
+              const k = (p) => p.anio * 100 + p.mes;
+              const ult = lst.reduce((a, b) => (k(b) > k(a) ? b : a));
+              const rango = D.params.includes('rango');
+              const hay = lst.some((p) => p.anio === f.anio && (rango ? p.mes >= f.desde && p.mes <= f.hasta : p.mes === f.mes));
+              if (!hay) {
+                Object.assign(f, { anio: ult.anio, mes: ult.mes, desde: rango ? 1 : f.desde, hasta: ult.mes, pla: '' });
+                S.ajuste = `${S.ajuste ? `${S.ajuste} ` : ''}Se abrió ${rango ? `enero a ${MES[ult.mes - 1].toLowerCase()}` : MES[ult.mes - 1].toLowerCase()} ${ult.anio}, el último período con planillas.`;
+              }
+            }
+          }
+          let qp = sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio);
+          qp = ESTADOS[f.estado] ? qp.in('estado', ESTADOS[f.estado]) : qp.neq('estado', 'ANULADA');
+          const r = await qp.order('mes').order('quincena').order('numero');
           if (r.error) throw r.error;
           S.plas = r.data || [];
           D.elegir(f, S);
@@ -120,6 +142,14 @@
     S.params = (extra = []) => [`Empresa: ${empresaDe(ctx)}`, ...extra, ...(D.planillas !== false ? [ESTADO_TXT[f.estado]] : []),
       ...(f.unidad && D.params.includes('unidad') ? [`Unidad: ${deptoTxt(S.B, Number(f.unidad))}`] : []), ...(f.empleado && D.params.includes('empleado') ? [`Empleado: ${nombre(S.emp(Number(f.empleado)))}`] : [])];
     S.filtrar = (ls) => ls.filter((l) => (!f.unidad || String(l.departamento_id ?? S.emp(l.empleado_id)?.departamento_id) === String(f.unidad)) && (!f.empleado || String(l.empleado_id) === String(f.empleado)));
+    function disponibles() {
+      const d = S.disp || [];
+      if (!d.length) return '<p class="pr-guia nr-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> Esta empresa todavía no tiene planillas: genéralas en Procesos › Planillas.</p>';
+      const per = new Map();
+      d.forEach((p) => { const k = p.anio * 100 + p.mes; const x = per.get(k) || { anio: p.anio, mes: p.mes, est: {} }; x.est[p.estado] = (x.est[p.estado] || 0) + 1; per.set(k, x); });
+      const ult = [...per.entries()].sort((a, b) => b[0] - a[0]).slice(0, 6).map(([, x]) => `${MES[x.mes - 1]} ${x.anio} (${Object.entries(x.est).map(([e, c]) => `${c} ${e.toLowerCase()}`).join(', ')})`);
+      return `<p class="pr-guia nr-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> Períodos con planillas: ${esc(ult.join(' · '))}. Cambia el año, el mes o «Planillas» (Todas incluye las calculadas).</p>`;
+    }
     function pintar() {
       let c; try { c = D.construir(ctx, f, S); } catch (e) { return faltaScript(ctx, e); }
       S.cfg = { orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: D.titulo.slice(0, 30), archivo: `${D.id}_${f.anio}`, ...c };
@@ -127,7 +157,9 @@
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico nr-cuerpo">
         <header class="nr-enc"><div class="nr-enc-t"><small>${esc(empresaDe(ctx))}</small><h3>${esc(c.titulo)}</h3><p>${ps.map((x) => `<span>${esc(x)}</span>`).join('')}</p></div>${c.base ? `<div class="nr-base"><i class="ti ti-scale" aria-hidden="true"></i><span>${esc(c.base)}</span></div>` : ''}</header>
         ${(c.kpis || []).length ? `<div class="ec-kpis nr-kpis">${c.kpis.map(([t, v, k]) => kpi(t, v, k)).join('')}</div>` : ''}
+        ${S.ajuste ? `<p class="pr-guia nr-aviso nr-ajuste"><i class="ti ti-calendar-search" aria-hidden="true"></i> ${esc(S.ajuste)}</p>` : ''}
         ${c.aviso ? `<p class="pr-guia nr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(c.aviso)}</p>` : ''}
+        ${!c.filas.length && D.planillas !== false ? disponibles() : ''}
         ${tabla(c, f.graficas)}
         ${(c.notas || []).length ? `<ul class="nr-notas">${c.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -136,6 +168,7 @@
     cont.addEventListener('change', (e) => {
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { f.unidad = ''; f.empleado = ''; f.pla = ''; return cargar(); }
       const n = e.target.name; if (!n || !e.target.closest('.bk-filtros')) return;
+      S.ajuste = '';
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       if (['anio', 'mes', 'desde', 'hasta'].includes(n)) { f[n] = Number(v) || f[n]; if (n !== 'anio') f.pla = ''; return cargar(); }
       f[n] = v;

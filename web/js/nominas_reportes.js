@@ -15,7 +15,11 @@
   const opt = (pares, v) => pares.map(([k, t]) => `<option value="${esc(String(k))}" ${String(v) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const campo = (t, h, cls = '') => `<label class="campo ${cls}"><span>${t}</span>${h}</label>`;
   async function lineasAnio(ctx, anio) {
-    const plas = (await ctx.sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', anio).in('estado', ['APROBADA', 'PAGADA'])).data || [];
+    // Planillas aprobadas y pagadas del año; si aún no hay, las calculadas (preliminar) para no dejar el reporte vacío.
+    const todas = (await ctx.sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', anio).neq('estado', 'ANULADA')).data || [];
+    const ap = todas.filter((p) => ['APROBADA', 'PAGADA'].includes(p.estado));
+    const plas = ap.length ? ap : todas;
+    ctx.preliminar = !ap.length && todas.length > 0;
     const ls = plas.length ? await leerTodo(() => ctx.sb.from('nom_planilla_lineas').select('*').in('planilla_id', plas.map((p) => p.id)).order('id')) : [];
     const pm = new Map(plas.map((p) => [p.id, p]));
     return ls.map((l) => ({ ...l, p: pm.get(l.planilla_id) }));
@@ -63,7 +67,7 @@
     function pintar() {
       let c; try { c = op.cfg(ctx, f, S); } catch (e) { return faltaScript(ctx, e); }
       S.cfg = { orgId: ctx.sel.org, locId: ctx.sel.loc, ...c };
-      const ks = op.kpis ? op.kpis(f, S) : [], av = op.aviso ? op.aviso(f, S) : '';
+      const ks = op.kpis ? op.kpis(f, S) : [], av = [ctx.preliminar ? 'Aún no hay planillas aprobadas en el año: las cifras salen de planillas calculadas (preliminar).' : '', op.aviso ? op.aviso(f, S) : ''].filter(Boolean).join(' ');
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico nr-cuerpo">
         <header class="nr-enc"><div class="nr-enc-t"><small>${esc(empresaDe(ctx))}</small><h3>${esc(c.titulo)}</h3><p>${(c.parametros || []).slice(1).map((x) => `<span>${esc(x)}</span>`).join('')}</p></div>${c.base ? `<div class="nr-base"><i class="ti ti-scale" aria-hidden="true"></i><span>${esc(c.base)}</span></div>` : ''}</header>
         ${ks.length ? `<div class="ec-kpis nr-kpis">${ks.map(([t, v, k]) => kpi(t, v, k)).join('')}</div>` : ''}
