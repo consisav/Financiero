@@ -7437,7 +7437,7 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .ne-tabs button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--suave); cursor: pointer; white-space: nowrap; }
 .ne-tabs button:hover { color: var(--texto); }
 .ne-tabs button.activa { color: var(--acento); border-bottom-color: var(--acento); background: var(--panel); }
-.ne-panel { padding: 10px; max-height: 330px; overflow: auto; }
+.ne-panel { padding: 10px; }
 .ne-asig-t { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
 .ne-asig-t h4 { margin: 0; color: var(--acento); font-size: 13px; }
 .ne-asig-t p { margin: 0; flex: 1; min-width: 240px; color: var(--suave); font-size: 11.5px; }
@@ -7447,7 +7447,7 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .ne-asig > .ne-asig-acc { flex-direction: row; align-items: center; margin-top: 8px; flex-wrap: wrap; }
 .ne-asig-acc b { font-size: 12px; text-align: center; }
 .ne-asig-acc small { color: var(--suave); }
-.ne-tabla-c { overflow: auto; max-height: 240px; border: 1px solid var(--borde); border-radius: 6px; }
+.ne-tabla-c { overflow-x: auto; border: 1px solid var(--borde); border-radius: 6px; }
 .ne-tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .ne-tabla th { position: sticky; top: 0; background: var(--fondo); font-weight: 700; padding: 5px 6px; text-align: left; border-bottom: 1px solid var(--borde); }
 .ne-tabla th.num, .ne-tabla td.num { text-align: right; }
@@ -7484,3 +7484,18 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 }
 .ne-lista td:first-child { width: 1%; }
 .ne-lista .pc-marca { font-size: 10px; padding: 1px 6px; }
+/* Cuentas/Confidencial: tres tarjetas en una sola banda, sin desplazamiento */
+.ne-conf-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.25fr); gap: 10px; }
+.ne-conf-g.sin400 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ne-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; align-items: end; }
+.ne-conf-g .ne-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+.ne-conf-g .ne-datos div { flex-direction: row; gap: 6px; align-items: baseline; min-width: 0; font-size: 12px; }
+.ne-conf-g .ne-datos small { flex: 0 0 74px; }
+.ne-conf-g .ne-datos b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ne-conf-g .ne-nota { margin-top: 6px; font-size: 11px; }
+.ne-form input.num { text-align: right; }
+@container (max-width: 1050px) {
+  .ne-conf-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ne-conf-g > .ne-sec-c:nth-child(2) { grid-column: 1 / -1; order: 3; }
+}
+@container (max-width: 640px) { .ne-conf-g, .ne-g4 { grid-template-columns: 1fr; } .ne-conf-g > .ne-sec-c:nth-child(2) { grid-column: auto; } }

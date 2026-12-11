@@ -168,21 +168,25 @@
         </form>`;
       }
 
+      // Cuentas/Confidencial en una sola banda: salario, Informe del Empleador y datos de la persona, lado a lado.
       function confidencial(v, inp, sel, dis) {
-        const n = (k, l, step = '0.01') => `<label class="campo"><span>${l}</span><input type="number" step="${step}" name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis}></label>`;
-        const t = (k, l) => `<label class="campo"><span>${l}</span>${inp(k)}</label>`;
-        const s = (k, l, ops, vacio = '—') => `<label class="campo"><span>${l}</span>${sel(k, ops.map((x) => (Array.isArray(x) ? x : [x, x])), vacio)}</label>`;
+        const campo = (l, c) => `<label class="ne-f"><span>${l}</span>${c}</label>`;
+        const n = (k, l, step = '0.01') => campo(l, `<input type="number" step="${step}" min="0" name="${k}" value="${esc(String(v[k] ?? ''))}" class="num" ${dis}>`);
+        const t = (k, l) => campo(l, inp(k));
+        const s = (k, l, ops, vacio = '—') => campo(l, sel(k, ops.map((x) => (Array.isArray(x) ? x : [x, x])), vacio));
         const per = X.personas.find((p) => String(p.id) === String(v.persona_id || ''));
-        const dato = (l, x) => `<div><small>${l}</small><b>${esc(x || '—')}</b></div>`;
-        return `<div class="ne-sec"><h4><i class="ti ti-lock" aria-hidden="true"></i> Salario y contrato</h4><div class="sat-g">
-            ${n('salario_base', 'Salario base mensual Q *')}${n('bonificacion', 'Bonificación incentivo Q')}${s('tipo_contrato', 'Contrato', [['INDEFINIDO', 'Indefinido'], ['PLAZO FIJO', 'Plazo fijo'], ['POR OBRA', 'Por obra']], null)}
-            ${X.ok400 ? s('tipo_cuenta', 'Tipo de cuenta bancaria', [['MONETARIA', 'Monetaria'], ['AHORRO', 'Ahorro']], null) : ''}</div></div>
-          ${X.ok400 ? `<div class="ne-sec"><h4><i class="ti ti-file-certificate" aria-hidden="true"></i> Informe del Empleador y emergencias</h4><div class="sat-g">
+        const dato = (l, x) => `<div><small>${l}</small><b title="${esc(x || '')}">${esc(x || '—')}</b></div>`;
+        return `<div class="ne-conf-g${X.ok400 ? '' : ' sin400'}">
+          <section class="ne-sec-c"><h4><i class="ti ti-lock" aria-hidden="true"></i> Salario y contrato</h4><div class="ne-g2">
+            ${n('salario_base', 'Salario mensual Q *')}${n('bonificacion', 'Bonif. incentivo Q')}${s('tipo_contrato', 'Contrato', [['INDEFINIDO', 'Indefinido'], ['PLAZO FIJO', 'Plazo fijo'], ['POR OBRA', 'Por obra']], null)}
+            ${X.ok400 ? s('tipo_cuenta', 'Tipo de cuenta', [['MONETARIA', 'Monetaria'], ['AHORRO', 'Ahorro']], null) : ''}</div></section>
+          ${X.ok400 ? `<section class="ne-sec-c"><h4><i class="ti ti-file-certificate" aria-hidden="true"></i> Informe del Empleador y emergencias</h4><div class="ne-g4">
             ${n('hijos', 'Hijos', '1')}${s('pueblo', 'Pueblo de pertenencia', ['MAYA', 'GARÍFUNA', 'XINCA', 'LADINO / MESTIZO', 'OTRO'])}${t('idioma', 'Idioma')}${s('discapacidad', 'Discapacidad', [['false', 'No'], ['true', 'Sí']], null)}
-            ${t('irtra_carne', 'Carné IRTRA')}${t('licencia', 'Licencia de conducir')}${t('contacto_emergencia', 'Contacto de emergencia')}${t('telefono_emergencia', 'Teléfono de emergencia')}</div></div>` : ''}
-          <div class="ne-sec"><h4><i class="ti ti-id" aria-hidden="true"></i> Datos de la persona <small>(se cambian en Datos Personas con «Ver Datos Exist.»)</small></h4>
+            ${t('irtra_carne', 'Carné IRTRA')}${t('licencia', 'Licencia de conducir')}${t('contacto_emergencia', 'Contacto de emergencia')}${t('telefono_emergencia', 'Teléfono de emergencia')}</div></section>` : ''}
+          <section class="ne-sec-c"><h4><i class="ti ti-id" aria-hidden="true"></i> Datos de la persona</h4>
             <div class="ne-datos">${dato('DPI', v.dpi)}${dato('NIT', v.nit)}${dato('Nacimiento', v.fecha_nacimiento ? fmt.fechaDia(v.fecha_nacimiento) : '')}${dato('Sexo', v.genero === 'M' ? 'Masculino' : v.genero === 'F' ? 'Femenino' : '')}${dato('Teléfono', v.telefono)}${dato('Correo', v.correo)}${X.ok400 ? `${dato('Dirección', v.direccion)}${dato('Estado civil', v.estado_civil)}${dato('Escolaridad', v.escolaridad)}${dato('Profesión', v.profesion)}` : ''}</div>
-            ${per && String(per.id) !== String(st.actualId ? actual()?.persona_id : '') ? '<p class="ne-nota">Los datos de la persona elegida se copian al guardar.</p>' : ''}</div>`;
+            <p class="ne-nota">${per && String(per.id) !== String(st.actualId ? actual()?.persona_id : '') ? 'Se copian de la persona al guardar.' : 'Se cambian en Datos Personas con «Ver Datos Exist.».'}</p></section>
+        </div>`;
       }
 
       // ---------- Pestañas ----------
