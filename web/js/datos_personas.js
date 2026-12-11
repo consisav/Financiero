@@ -68,7 +68,7 @@
     const ruta = (id) => { if (!inc) history.replaceState(null, '', `#/administracion/datos-personas/${id || ''}`); };
     const ctx = montar(cont, { titulo: 'Datos Personas', icono: 'ti-id', clase: 'bk-movimientos bm-solo dp-pantalla', grupo: inc?.grupo || 'Registros' });
     const { sb } = ctx;
-    const est = { personas: [], cat: [], paises: [], deptos: [], munis: [], cuentas: [], p: null, clientes: [], cargada: null, cambios: false };
+    const est = { personas: [], cat: [], paises: [], deptos: [], munis: [], cuentas: [], p: null, clientes: [], cargada: null, cambios: false, edit: true, refs: [], refsOk: true };
     const tipoInicial = () => (inc?.tipo && est.cat.find((c) => c.tipo === 'TIPO' && c.activo !== false && String(c.nombre).toUpperCase() === inc.tipo)?.id) || est.cat.find((c) => c.tipo === 'TIPO')?.id || null;
     const vacia = () => ({ id: null, codigo: null, tipo_id: tipoInicial(), nombres: '', apellidos: '', telefonos: [{ numero: '', tipo: 'CELULAR', ext: '', area: '' }], contactos: [], activo: true, nacionalidad: 'GUATEMALTECA', pais_id: est.paises.find((x) => x.iso2 === 'GT')?.id || null, mostrar_entre_companias: false });
     const catDe = (tipo) => est.cat.filter((c) => c.tipo === tipo && c.activo !== false);
@@ -100,7 +100,7 @@
       }
       est.cat = c.data || []; est.personas = p.data || [];
       await cargarCuentas();
-      if (abrirId) await abrir(abrirId); else { est.p = vacia(); est.clientes = []; pintar(); }
+      if (abrirId) await abrir(abrirId); else { est.p = vacia(); est.clientes = []; est.refs = []; est.edit = true; pintar(); }
     }
 
     // Cuentas contables de movimiento del catálogo activo de la localidad elegida.
@@ -125,8 +125,33 @@
       if (r.error || !r.data) { window.FIN.aviso(r.error ? window.UI.traducirError(r.error) : 'No se encontró la persona.'); est.p = vacia(); }
       else est.p = { ...r.data, telefonos: (r.data.telefonos || []).length ? r.data.telefonos : [{ numero: '', tipo: 'CELULAR', ext: '', area: '' }], contactos: r.data.contactos || [] };
       est.cambios = false;
+      est.edit = !est.p.id;
+      await cargarRefs();
       pintar();
       clientesAsociados();
+    }
+    // Registros que usan a la persona (script 409). Sin el script, no se bloquea nada en pantalla.
+    async function cargarRefs() {
+      est.refs = []; est.refsOk = true;
+      if (!est.p?.id) return;
+      const r = await sb.rpc('persona_referencias', { p_persona: est.p.id });
+      if (r.error) { est.refsOk = false; return; }
+      est.refs = Array.isArray(r.data) ? r.data : [];
+    }
+    const TABLAS_REF = { nom_empleados: 'Empleados', clientes: 'Clientes', proveedores: 'Proveedores', pacientes: 'Pacientes', medicos: 'Médicos', facturas_venta: 'Facturas de venta', usuarios: 'Usuarios', perfiles: 'Usuarios' };
+    const nomTabla = (t) => TABLAS_REF[t] || String(t).replace(/^(nom|hos|cli|af|inv)_/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+    // Datos de identidad: no se cambian si la persona está ligada a otro registro (integridad referencial).
+    const IDENTIDAD = ['tipo_id', 'nombres', 'apellidos', 'dpi', 'nit', 'fecha_nacimiento'];
+    const ligada = () => est.refs.length > 0;
+    function aplicarModo() {
+      const fm = ctx.pDet.querySelector('form.dp'); if (!fm) return;
+      fm.classList.toggle('dp-consulta', !est.edit);
+      fm.querySelectorAll('input, select, textarea, button.dp-mas, [data-quitar-tel], [data-quitar-contacto]').forEach((x) => {
+        if (x.readOnly && x.tabIndex === -1) return;
+        const bloq = !est.edit || (ligada() && IDENTIDAD.includes(x.name));
+        x.disabled = bloq;
+        if (est.edit && ligada() && IDENTIDAD.includes(x.name)) { x.title = 'Bloqueado: la persona está ligada a otros registros'; x.closest('.dp-f')?.classList.add('dp-bloq'); }
+      });
     }
 
     function pintarFiltros() {
@@ -138,7 +163,7 @@
         <label class="campo"><span>Localidad (cuentas contables)</span><select name="loc">${locs.map((l) => `<option value="${l.id}" ${l.id === ctx.sel.loc ? 'selected' : ''}>${esc(l.codigo)} · ${esc(l.nombre_comercial)}</option>`).join('')}</select></label>
         <label class="campo dp-buscar"><span>Buscar persona (${est.personas.length})</span><input name="buscar" list="dp-personas" placeholder="Nombre, apellido, DPI, NIT o código" autocomplete="off">
           <datalist id="dp-personas">${est.personas.map((p) => `<option ${p.activo ? '' : 'label="Inactiva" '}value="${esc(etiqueta(p))}"></option>`).join('')}</datalist></label>
-        <div class="oc-extra dp-acciones">${inc ? b('volver', 'ti-arrow-left', esc(inc.textoVolver || 'Volver')) : ''}${b('nueva', 'ti-user-plus', 'Nueva persona')}${est.p?.id ? b('activo', est.p.activo ? 'ti-user-off' : 'ti-user-check', est.p.activo ? 'Desactivar' : 'Activar') : ''}${b('guardar', 'ti-device-floppy', 'Guardar', 'primario-sm')}</div>`;
+        <div class="oc-extra dp-acciones">${inc ? b('volver', 'ti-arrow-left', esc(inc.textoVolver || 'Volver')) : ''}${b('nueva', 'ti-user-plus', 'Nueva persona')}${est.p?.id ? b('activo', est.p.activo ? 'ti-user-off' : 'ti-user-check', est.p.activo ? 'Desactivar' : 'Activar') : ''}${est.p?.id && !est.edit ? b('modificar', 'ti-edit', 'Modificar', 'primario-sm') : `${est.p?.id ? `${!ligada() && est.refsOk ? b('eliminar', 'ti-trash', 'Eliminar', 'secundario-sm rp-peligro') : ''}${b('cancelar-ed', 'ti-x', 'Cancelar')}` : ''}${b('guardar', 'ti-device-floppy', 'Guardar', 'primario-sm')}`}</div>`;
     }
 
     const v = (k) => esc(est.p?.[k] ?? '');
@@ -174,6 +199,8 @@
               ${p.creado_en || p.persona_anterior ? `<small>${[p.persona_anterior ? `<span title="Empresa y código en el sistema anterior">Anterior ${esc(p.persona_anterior.length > 34 ? `${p.persona_anterior.slice(0, 34)}…` : p.persona_anterior)}</span>` : '', p.creado_en ? `Ingreso ${esc(window.UI.fecha(p.creado_en))} ${esc(p.creado_por_nombre || '')}${p.modificado_en ? ` · Actualización ${esc(window.UI.fecha(p.modificado_en))} ${esc(p.modificado_por_nombre || '')}` : ''}` : ''].filter(Boolean).join(' · ')}</small>` : ''}
             </div>
           </section>
+          ${ligada() ? `<div class="dp-aviso dp-ligada"><i class="ti ti-lock" aria-hidden="true"></i> <span>Ligada a ${est.refs.map((x) => `<b>${esc(nomTabla(x.tabla))}</b> (${Number(x.cantidad)})`).join(', ')}: por integridad referencial no se pueden cambiar tipo, nombres, apellidos, DPI, NIT ni fecha de nacimiento, ni eliminarla. Lo demás sí se puede modificar.</span></div>` : ''}
+          ${p.id && !est.edit ? '<div class="dp-aviso dp-modo"><i class="ti ti-eye" aria-hidden="true"></i> Modo consulta: presiona «Modificar» para cambiar los datos.</div>' : ''}
           ${dup.length ? `<div class="dp-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Ya existe ${dup.map((x) => `<button type="button" class="dp-link" data-abrir="${x.p.id}">${esc(etiqueta(x.p))}</button> <em>(mismo ${x.por})</em>`).join(', ')}.</div>` : ''}
           <div class="dp-grid">
             <section class="dp-card">
@@ -227,6 +254,7 @@
             </section>
           </div>
         </form>`;
+      aplicarModo();
       ctx.ajustarAlto();
     }
 
@@ -320,6 +348,7 @@
       const r = p.id ? await sb.from('personas').update(datos).eq('id', p.id).select().single() : await sb.from('personas').insert(datos).select().single();
       if (r.error) {
         const m = r.error.message || '';
+        if (/PERSONA_REFERENCIADA/.test(m)) { await cargarRefs(); pintar(); return window.FIN.aviso(m.replace(/^.*PERSONA_REFERENCIADA:s*/, '')); }
         return window.FIN.aviso(sinTabla(r.error) ? AVISO : /personas_dpi/.test(m) ? 'Ya existe una persona con ese DPI en la organización.' : /personas_nit/.test(m) ? 'Ya existe una persona con ese NIT en la organización.' : window.UI.traducirError(r.error));
       }
       window.FIN.aviso(`${p.id ? 'Datos guardados' : 'Persona creada'}: ${etiqueta(r.data)}`);
@@ -343,10 +372,22 @@
     });
     ctx.pFil.addEventListener('click', async (e) => {
       const a = e.target.closest('[data-accion]')?.dataset.accion;
-      if (a === 'nueva') { est.p = vacia(); est.clientes = []; ruta(); pintar(); ctx.pDet.querySelector('[name=nombres]')?.focus(); }
+      if (a === 'nueva') { if (est.edit && est.cambios && !confirm('Hay cambios sin guardar. ¿Descartarlos?')) return; est.p = vacia(); est.clientes = []; est.refs = []; est.edit = true; est.cambios = false; ruta(); pintar(); ctx.pDet.querySelector('[name=nombres]')?.focus(); }
       if (a === 'guardar') guardar();
+      if (a === 'modificar') { est.edit = true; pintar(); ctx.pDet.querySelector('form.dp input:not([disabled]):not([readonly])')?.focus(); return; }
+      if (a === 'cancelar-ed' && est.p?.id) { if (est.cambios && !confirm('Hay cambios sin guardar. ¿Descartarlos?')) return; return abrir(est.p.id); }
+      if (a === 'eliminar' && est.p?.id) {
+        await cargarRefs();
+        if (ligada()) { pintar(); return window.FIN.aviso('La persona está ligada a otros registros: no se puede eliminar.'); }
+        if (!confirm(`¿Eliminar definitivamente a ${etiqueta(est.p)}? Esta acción no se puede deshacer.`)) return;
+        const r = await sb.from('personas').delete().eq('id', est.p.id);
+        if (r.error) return window.FIN.aviso(/PERSONA_REFERENCIADA/.test(r.error.message || '') ? r.error.message.replace(/^.*PERSONA_REFERENCIADA:s*/, '') : window.UI.traducirError(r.error));
+        window.FIN.aviso(`Persona eliminada: ${etiqueta(est.p)}`);
+        est.personas = est.personas.filter((x) => x.id !== est.p.id);
+        est.p = vacia(); est.clientes = []; est.refs = []; est.edit = true; est.cambios = false; ruta(); return pintar();
+      }
       if (a === 'volver' && inc) { if (est.cambios && !confirm('Hay cambios sin guardar. ¿Volver sin guardarlos?')) return; inc.volver(est.p?.id ? est.p : null); }
-      if (a === 'activo' && est.p?.id) { leer(); est.p.activo = !est.p.activo; guardar(); }
+      if (a === 'activo' && est.p?.id) { if (!est.edit) { est.edit = true; } leer(); est.p.activo = !est.p.activo; guardar(); }
     });
     ctx.pDet.addEventListener('change', (e) => {
       const n = e.target.name;

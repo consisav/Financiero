@@ -7692,3 +7692,10 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ne-per-op.ya { opacity: .55; cursor: not-allowed; }
 .ne-per-op.ya small { color: #b45309; }
 .ne-per-vacio { margin: 0; padding: 10px; font-size: 12.5px; color: var(--texto-suave, #6b7280); }
+
+/* Datos Personas: modo consulta y bloqueo por integridad referencial */
+.dp .dp-aviso.dp-ligada { background: #fff7e6; border-color: #f5c56b; color: #7a4b00; display: flex; gap: 8px; align-items: flex-start; }
+.dp .dp-aviso.dp-modo { background: #eef3fa; border-color: #c9d6ea; color: var(--primario, #1f3a5f); }
+.dp.dp-consulta input:disabled, .dp.dp-consulta select:disabled { background: #f8fafc; color: #1f2937; opacity: 1; -webkit-text-fill-color: #1f2937; cursor: default; }
+.dp .dp-bloq > span::after { content: " \1F512"; font-size: 10px; }
+.dp .dp-bloq input:disabled, .dp .dp-bloq select:disabled { background: #f3f4f6; color: #374151; -webkit-text-fill-color: #374151; opacity: 1; }
