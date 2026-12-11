@@ -2321,7 +2321,7 @@
    "Revisa la cabecera (número, período, fecha de pago, Elaboró), los indicadores (Empleados, Total ingresos, Descuentos, Líquido a pagar, IGSS lab. + patr., ISR retenido) y la tabla agrupada por unidad organizacional con subtotales y total.",
    "Otro usuario con permiso presiona «Aprobar»: si lo intenta quien calculó, el sistema responde «Segregación de funciones: quien calculó la planilla no puede aprobarla» (solo el Super Administrador puede hacerlo). No se aprueba una planilla sin empleados.",
    "Con la planilla APROBADA genera el archivo para el banco en Procesos › Cierre y pagos › Pago bancario y, una vez pagados los empleados, presiona «Registrar pago».",
-   "Al registrar el pago se rebaja la cuota de cada préstamo activo (saldo − mínimo entre cuota y saldo; si llega a cero queda PAGADO), se rebaja el saldo de los embargos con tope, las novedades del mes quedan amarradas a la planilla y, si es de LIQUIDACIÓN, el empleado pasa a BAJA.",
+   "Al registrar el pago se rebaja la cuota de cada préstamo activo (saldo − mínimo entre cuota y saldo; si llega a cero queda PAGADO; en una LIQUIDACIÓN los préstamos quedan cancelados con saldo cero), se rebaja el saldo de los embargos con tope, las novedades del mes quedan amarradas a la planilla y, si es de LIQUIDACIÓN, el empleado pasa a BAJA.",
    "Presiona «Generar partida» (con la planilla APROBADA o PAGADA y sin partida) para crear en Contabilidad la partida con las cuentas de Catálogos › Parámetros de nómina; la cabecera muestra «Partida generada».",
    "Si hay un error antes de pagar, presiona «Anular» y escribe el motivo: la planilla queda ANULADA y puedes calcularla de nuevo. Una planilla PAGADA no se anula: revierte su partida y registra una planilla de ajuste.",
    "Usa «Planilla» para abrir cualquier otra planilla del año y «PDF» o «Excel» para imprimirla con Elaboró, Revisó y Autorizó, y la gráfica de costo por departamento.",
@@ -2695,7 +2695,7 @@
    "Imprime con «PDF» o «Excel»: el documento lleva DPI, ingreso, baja, motivo, salario base y las firmas «Trabajador (recibí conforme)» y «Patrono / Representante legal».",
    "Presiona «Guardar liquidación» y confirma el monto: se graba la fecha y el motivo de baja en la ficha del empleado y se crea una planilla LIQUIDACIÓN con la fecha de pago igual a la fecha de baja.",
    "Ve a Procesos › Planillas › Planillas, tipo LIQUIDACIÓN, y elige la planilla: otro usuario la aprueba (quien la guardó no puede aprobarla).",
-   "Presiona «Registrar pago»: el empleado queda en estado BAJA y se rebaja la cuota de sus préstamos; después presiona «Generar partida».",
+   "Presiona «Registrar pago»: el empleado queda en estado BAJA y sus préstamos quedan cancelados (saldo cero, estado PAGADO); después presiona «Generar partida».",
    "Si te equivocaste antes de pagar, anula la planilla con motivo en Planillas y guarda de nuevo la liquidación."
   ],
   "nota": "Esta pantalla descuenta el saldo completo de los préstamos; para ver el detalle de promedios de cada prestación usa Liquidación por persona.",
