@@ -3806,24 +3806,24 @@
  },
  "nom-planilla-igss": {
   "puntos": [
-   "Planilla de seguridad social del mes: salario afecto, cuota laboral y cuota patronal (IGSS, INTECAP e IRTRA) de cada afiliado, con altas y bajas del mes.",
-   "Sirve para preparar y cuadrar la planilla electrónica del IGSS y su pago, que vence el día 20 del mes siguiente."
+   "Planilla mensual de seguridad social con los datos que pide el IGSS por afiliado (formato de planilla electrónica 2.2.0): afiliación, nombres y apellidos separados, sueldo devengado, altas y bajas, NIT, ocupación, condición laboral, tiempo de contrato y días laborados, con las cuotas laboral y patronal (IGSS, INTECAP e IRTRA).",
+   "El botón «Archivo IGSS (.TXT)» genera el archivo que se carga en servicios.igssgt.org › Patronos › Planilla electrónica › Carga de planilla."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Reportes › Planilla del IGSS.",
-   "Elige la «Empresa» ({empresa}).",
-   "Escribe el «Año» y elige el «Mes» a reportar; entran todas las planillas del mes (ordinarias, quincenas, Bono 14, Aguinaldo y liquidaciones) según el estado elegido.",
-   "En «Planillas» elige Aprobadas y pagadas (por omisión), Solo pagadas o Incluye calculadas (preliminar).",
-   "Filtra por «Unidad organizacional» si lo necesitas y elige «Agrupar por» y «Ordenar por» (Código, Nombre o Salario afecto de mayor a menor).",
-   "Revisa en el encabezado las cuotas vigentes del mes: laboral, patronal IGSS, INTECAP e IRTRA.",
-   "Revisa los indicadores: Afiliados reportados, Salario afecto, Cuota laboral, Cuota patronal, Total a pagar y Sin afiliación.",
-   "Si aparece el aviso de empleados sin número de afiliación, sus renglones salen resaltados: regístralo en la ficha del empleado antes de presentar.",
-   "Revisa la columna «Movimiento»: ALTA si ingresó en el mes y BAJA si se retiró en el mes, para reportarlos en el sistema del IGSS.",
-   "Lee las notas: planillas del mes incluidas y fecha límite de pago sin recargo (día 20 del mes siguiente).",
-   "Marca «Gráficas» para ver las cuotas por unidad organizacional.",
-   "Presiona «PDF» (firmas Elaboró y Representante legal) o «Excel» (archivo planilla_igss_<año>) para cuadrar con la planilla electrónica del IGSS."
+   "Una sola vez: en Catálogos › Parámetros de nómina llena la banda «Planilla electrónica del IGSS»: número patronal, correo, actividad económica, departamento y municipio, datos del centro de trabajo y del tipo de planilla, con los mismos códigos registrados en el IGSS.",
+   "Una sola vez: en Catálogos › Puestos escribe el código de ocupación del IGSS (4 dígitos) de cada puesto, y en la ficha de cada empleado revisa la afiliación IGSS, la condición laboral (permanente o temporal) y el tiempo de contrato (completo o parcial).",
+   "Abre Nóminas › Reportes y gráficas › Reportes › Planilla del IGSS y elige la empresa ({empresa}); se abre el último mes con planillas.",
+   "Elige el año y el mes, la unidad organizacional (o Todas), el estado de las planillas (Aprobadas y pagadas para la planilla definitiva), cómo agrupar y ordenar.",
+   "Revisa los indicadores: afiliados, sueldos devengados, cuota laboral 4.83 %, cuota patronal 12.67 % (IGSS 10.67 % + INTECAP 1 % + IRTRA 1 %), total a pagar y datos incompletos.",
+   "Atiende los avisos: si falta el número patronal, la actividad, la afiliación de un empleado o la ocupación de un puesto, el reporte lo indica y resalta la fila; si hay dos planillas ordinarias del mismo período avisa que el salario se sumaría (anula la repetida).",
+   "Revisa la tabla: nombres y apellidos separados, sueldo devengado afecto, fecha de alta o baja (solo si ocurrió en el mes), NIT, ocupación, condición y contrato, días laborados (máximo los del mes) y las cuotas.",
+   "Revisa en las notas la liquidación del mes, los suspendidos por el IGSS (enfermedad, maternidad o accidente) y las licencias sin goce del mes, y la fecha límite de pago (día 20 del mes siguiente).",
+   "Primero genera el archivo con «Archivo de pruebas» marcado y cárgalo en el portal del IGSS para validarlo; corrige lo que el IGSS rechace.",
+   "Quita la marca y presiona «Archivo IGSS (.TXT)»: descarga el archivo con el nombre número patronal-AAAAMM-ddmmaaaa-HHMM.TXT.",
+   "Carga el archivo en servicios.igssgt.org › Patronos › Planilla electrónica › Carga de planilla, imprime la boleta de pago y paga antes del día 20.",
+   "Presiona «PDF» o «Excel» para archivar la planilla con las firmas del patrono o representante legal."
   ],
-  "nota": "Solo aparecen empleados con salario afecto o cuotas; la bonificación incentivo no forma parte del salario afecto.",
+  "nota": "El archivo sigue el «Manual de formato para la generación del archivo de planilla desde sistema propio» versión 2.2.0 del IGSS: valídalo primero como archivo de pruebas.",
   "elementos": [
    {
     "grupo": "Parámetros",
@@ -3941,82 +3941,76 @@
     "grupo": "Columnas del reporte",
     "filas": [
      [
-      "Afiliación IGSS",
+      "Afiliación",
       "Columna",
-      "198765432",
-      "Número de afiliación; si falta dice SIN AFILIACIÓN y el renglón sale resaltado."
+      "163265309",
+      "Número de afiliación del empleado (ficha); resaltada si falta."
      ],
      [
-      "Nombre del afiliado",
+      "Primer y segundo nombre, primer y segundo apellido, apellido de casada",
       "Columna",
-      "ANA LUCÍA GARCÍA RAMÍREZ",
-      "Nombre completo."
+      "JUAN · MANUEL · SAQUICH · XICARA",
+      "De Datos Personas; si faltan se parten los nombres y apellidos del empleado."
      ],
      [
-      "DPI",
+      "Sueldo devengado",
       "Columna",
-      "2589 14736 0101",
-      "Documento de identificación."
+      "7,000.00",
+      "Salario afecto al IGSS del mes."
      ],
      [
-      "Movimiento",
+      "Fecha alta / Fecha baja",
       "Columna",
-      "ALTA",
-      "ALTA (ingresó en el mes), BAJA (se retiró en el mes) o vacío."
+      "01/11/2026",
+      "Solo si el empleado ingresó o se retiró en el mes."
+     ],
+     [
+      "NIT",
+      "Columna",
+      "1234561",
+      "NIT del afiliado."
+     ],
+     [
+      "Ocupación",
+      "Columna",
+      "4110",
+      "Código de ocupación del puesto; FALTA si no está."
+     ],
+     [
+      "Cond. · contrato",
+      "Columna",
+      "P · TC",
+      "Permanente o temporal; tiempo completo o parcial (ficha del empleado)."
      ],
      [
       "Días",
       "Columna",
       "30",
-      "Días laborados en el mes."
+      "Días laborados en el mes (máximo los del mes)."
      ],
      [
-      "Salario afecto",
+      "Cuota laboral / Patronal IGSS / INTECAP / IRTRA / Total cuotas",
       "Columna",
-      "6,500.00",
-      "Salario, horas extra y otros ingresos afectos (sin bonificación incentivo)."
-     ],
-     [
-      "Cuota laboral",
-      "Columna",
-      "313.95",
-      "Cuota laboral descontada."
-     ],
-     [
-      "Patronal IGSS",
-      "Columna",
-      "693.55",
-      "Parte IGSS de la cuota patronal."
-     ],
-     [
-      "INTECAP",
-      "Columna",
-      "65.00",
-      "Parte INTECAP de la cuota patronal."
-     ],
-     [
-      "IRTRA",
-      "Columna",
-      "65.00",
-      "Parte IRTRA de la cuota patronal."
-     ],
-     [
-      "Total patronal",
-      "Columna",
-      "823.55",
-      "Cuota patronal total."
-     ],
-     [
-      "Total a pagar",
-      "Columna",
-      "1,137.50",
-      "Cuota laboral más total patronal."
+      "338.10",
+      "Cuotas calculadas en la planilla."
      ]
     ]
    },
    {
     "grupo": "Notas, gráficas y botones",
     "filas": [
+     [
+      "Archivo de pruebas",
+      "Casilla",
+      "Marcada",
+      "Genera el archivo con código de pruebas (1) para validarlo en el IGSS sin presentarlo."
+     ],
+     [
+      "Archivo IGSS (.TXT)",
+      "Botón",
+      "12345-202611-11122026-1743.TXT",
+      "Genera la planilla electrónica (formato 2.2.0); no se genera si faltan datos obligatorios."
+     ],
      [
       "Notas",
       "Texto",
@@ -4077,142 +4071,63 @@
    ]
   ],
   "reporte": {
-   "titulo": "Ejemplo del reporte · Planilla de seguridad social (IGSS), noviembre 2026",
-   "puntos": [
-    "Cuotas: laboral 4.83 % · patronal IGSS 10.67 % · INTECAP 1 % · IRTRA 1 %.",
-    "Fecha límite de pago sin recargo: 20/12/2026."
-   ],
+   "titulo": "Ejemplo · Planilla del IGSS",
    "columnas": [
-    "Afiliación IGSS",
-    "Nombre del afiliado",
-    "DPI",
-    "Movimiento",
+    "Afiliación",
+    "Primer nombre",
+    "Primer apellido",
+    "Sueldo devengado",
+    "Fecha alta",
+    "NIT",
+    "Ocupación",
+    "Cond. · contrato",
     "Días",
-    "Salario afecto",
     "Cuota laboral",
-    "Patronal IGSS",
-    "INTECAP",
-    "IRTRA",
-    "Total patronal",
-    "Total a pagar"
+    "Total cuotas"
    ],
    "filas": [
     [
-     "ADMINISTRACIÓN",
+     "163265309",
+     "JUAN",
+     "SAQUICH",
+     "7,000.00",
      "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     ""
-    ],
-    [
-     "198765432",
-     "ANA LUCÍA GARCÍA RAMÍREZ",
-     "2589 14736 0101",
-     "",
+     "1234561",
+     "4110",
+     "P · TC",
      "30",
-     "6,500.00",
-     "313.95",
-     "693.55",
-     "65.00",
-     "65.00",
-     "823.55",
-     "1,137.50"
+     "338.10",
+     "1,225.00"
     ],
     [
-     "201345678",
-     "MARÍA JOSÉ LÓPEZ CASTILLO",
-     "1987 65432 0108",
-     "",
+     "208138617",
+     "ANA",
+     "SAQUICH",
+     "6,000.00",
+     "01/11/2026",
+     "2234562",
+     "4110",
+     "P · TC",
      "30",
-     "5,000.00",
-     "241.50",
-     "533.50",
-     "50.00",
-     "50.00",
-     "633.50",
-     "875.00"
-    ],
-    [
-     "Subtotal ADMINISTRACIÓN (2)",
-     "",
-     "",
-     "",
-     "60",
-     "11,500.00",
-     "555.45",
-     "1,227.05",
-     "115.00",
-     "115.00",
-     "1,457.05",
-     "2,012.50"
-    ],
-    [
-     "VENTAS",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     ""
-    ],
-    [
-     "185246913",
-     "JOSÉ ANTONIO PÉREZ LÓPEZ",
-     "2456 78901 0101",
-     "",
-     "30",
-     "4,550.00",
-     "219.77",
-     "485.49",
-     "45.50",
-     "45.50",
-     "576.49",
-     "796.26"
-    ],
-    [
-     "Subtotal VENTAS (1)",
-     "",
-     "",
-     "",
-     "30",
-     "4,550.00",
-     "219.77",
-     "485.49",
-     "45.50",
-     "45.50",
-     "576.49",
-     "796.26"
+     "289.80",
+     "1,050.00"
     ]
    ],
    "totales": [
-    "Total general (3)",
+    "Total (2)",
+    "",
+    "",
+    "13,000.00",
     "",
     "",
     "",
-    "90",
-    "16,050.00",
-    "775.22",
-    "1,712.54",
-    "160.50",
-    "160.50",
-    "2,033.54",
-    "2,808.76"
-   ],
-   "nota": "El salario afecto de 201 incluye 4,000.00 de salario, 200.00 de horas extra y 350.00 de otros ingresos; su bonificación incentivo de 250.00 no está afecta."
+    "",
+    "60",
+    "627.90",
+    "2,275.00"
+   ]
   },
-  "voz": "Planilla del IGSS de noviembre: tres afiliados, salario afecto de dieciséis mil cincuenta quetzales, cuota laboral de setecientos setenta y cinco quetzales con veintidós centavos, cuota patronal de dos mil treinta y tres quetzales con cincuenta y cuatro centavos y total a pagar de dos mil ochocientos ocho quetzales con setenta y seis centavos."
+  "voz": "Planilla del IGSS de {empresa}: dos afiliados, trece mil quetzales de sueldos devengados y dos mil doscientos setenta y cinco quetzales de cuotas a pagar."
  },
  "nom-retenciones-isr": {
   "puntos": [

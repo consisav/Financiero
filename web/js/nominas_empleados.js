@@ -187,6 +187,7 @@
               <div class="ne-checks ne-ancho">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}</div></div></section>
             <section class="ne-sec-c"><h4><i class="ti ti-shield-heart" aria-hidden="true"></i> IGSS y generales</h4><div class="ne-g2">
               ${campo('Afiliación IGSS', inp('igss_afiliacion'))}${campo('Suspendido IGSS', sel('suspendido_igss', [['false', 'No'], ['true', 'Sí']], null))}
+              ${campo('Condición laboral IGSS', sel('igss_condicion', [['P', 'Permanente'], ['T', 'Temporal']], null))}${campo('Tiempo de contrato IGSS', sel('igss_tiempo_contrato', [['TC', 'Tiempo completo'], ['TP', 'Tiempo parcial']], null))}
               ${campo('Días de vacaciones', `<input type="number" min="0" max="60" name="dias_vacaciones" value="${val('dias_vacaciones')}" ${dis}>`)}${campo('Tipo de sangre', sel('tipo_sangre', SANGRE.map((x) => [x, x])))}
               ${campo('Empleado anterior', inp('empleado_anterior'))}<div class="ne-checks">${check('paga_irtra', 'Paga IRTRA')}</div>
               <p class="ne-actualiza ne-ancho">${actualiza ? `<i class="ti ti-history" aria-hidden="true"></i> Actualizó ${esc(actualiza)}` : ''}</p></div></section>
@@ -426,6 +427,8 @@
           empleado_anterior: up('empleado_anterior'), dias_vacaciones: Math.max(0, Math.round(num(o.dias_vacaciones))) || 15, forma_pago: o.forma_pago, banco: up('banco'), cuenta_bancaria: nul('cuenta_bancaria'),
           igss_afiliacion: nul('igss_afiliacion'), suspendido_igss: o.suspendido_igss === 'true', paga_irtra: !!o.paga_irtra, tipo_sangre: nul('tipo_sangre'),
           salario_base: num(o.salario_base), bonificacion: num(o.bonificacion), tipo_contrato: o.tipo_contrato || 'INDEFINIDO' };
+        // Planilla electrónica del IGSS (script 416): solo si la base ya tiene las columnas.
+        if (B.empleados.some((x) => 'igss_condicion' in x)) Object.assign(v, { igss_condicion: o.igss_condicion === 'T' ? 'T' : 'P', igss_tiempo_contrato: o.igss_tiempo_contrato === 'TP' ? 'TP' : 'TC' });
         if (e) Object.assign(v, { estado: o.estado, fecha_baja: nul('fecha_baja'), motivo_baja: o.estado === 'BAJA' ? up('motivo_baja') : nul('motivo_baja') });
         else Object.assign(v, { estado: o.estado || 'ACTIVO', fecha_baja: nul('fecha_baja') });
         if (X.ok400) Object.assign(v, { tipo_cuenta: o.tipo_cuenta || 'MONETARIA', hijos: Math.max(0, Math.round(num(o.hijos))), pueblo: nul('pueblo'), idioma: up('idioma'), discapacidad: o.discapacidad === 'true', irtra_carne: nul('irtra_carne'), licencia: nul('licencia'), contacto_emergencia: up('contacto_emergencia'), telefono_emergencia: nul('telefono_emergencia') });

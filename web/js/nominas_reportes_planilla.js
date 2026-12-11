@@ -177,6 +177,7 @@
       pintar();
     });
     cont.addEventListener('click', (e) => {
+      const ac = e.target.closest('[data-rep]'); if (ac && D.accion) return D.accion(ac.dataset.rep, ctx, f, S);
       const ex = e.target.closest('[data-exp]'); if (!ex) return;
       if (D.pdf && ex.dataset.exp === 'PDF') return D.pdf(ctx, f, S);
       exportar(conNotas(S.cfg), ex.dataset.exp, f.graficas);
@@ -272,28 +273,124 @@
   });
 
   // ===================== 3. Planilla del IGSS =====================
+  // Formato oficial del IGSS: «Manual de formato para la generación del archivo de planilla desde sistema propio»,
+  // versión 2.2.0 (encabezado, [Centros], [TiposPlanilla], [Liquidaciones], [Empleados], [Suspendidos], [Licencias],
+  // juramento y fin). Cada dato de texto va en MAYÚSCULAS y los atributos separados por «|».
+  const IGSS_VERSION = '2.2.0';
+  const IGSS_JURAMENTO = 'BAJO MI EXCLUSIVA Y ABSOLUTA RESPONSABILIDAD, DECLARO QUE LA INFORMACION QUE AQUI CONSIGNO ES FIEL Y EXACTA, QUE ESTA PLANILLA INCLUYE A TODOS LOS TRABAJADORES QUE ESTUVIERON A MI SERVICIO Y QUE SUS SALARIOS SON LOS EFECTIVAMENTE DEVENGADOS, DURANTE EL MES ARRIBA INDICADO';
+  const dmy = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '');
+  // Texto del archivo: mayúsculas, sin tildes (conserva la Ñ) y sin el separador «|».
+  const txt = (s) => String(s ?? '').toUpperCase().replace(/Ñ/g, '\u0001').normalize('NFD').replace(/\p{M}/gu, '').replace(/\u0001/g, 'Ñ').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const monto2 = (n) => r2(num(n)).toFixed(2);
+  // Nombres del afiliado: los de Datos Personas y, si faltan, partidos de los nombres y apellidos del empleado.
+  function nombresIgss(e, per) {
+    const p = per || {}, ns = String(e?.nombres || '').trim().split(/\s+/), as = String(e?.apellidos || '').trim().split(/\s+/);
+    return { n1: p.primer_nombre || ns[0] || '', n2: p.primer_nombre ? p.segundo_nombre || '' : ns.slice(1).join(' '), a1: p.primer_apellido || as[0] || '', a2: p.primer_apellido ? p.segundo_apellido || '' : as.slice(1).join(' '), ac: p.apellido_casada || '' };
+  }
+  function datosIgss(f, S) {
+    const par = S.B.par || {}, ini = inicio(f.anio, f.mes), fin = ultimo(f.anio, f.mes), dMes = Number(fin.slice(8, 10));
+    const items = porEmpleado(S.filtrar(S.lineas)).filter((x) => x.afecto_igss || x.igss_laboral || x.igss_patronal);
+    const filas = items.map((x) => {
+      const e = S.emp(x.empleado_id), nm = nombresIgss(e, S.personas?.get(e?.persona_id)), pu = S.B.puestos.find((p) => p.id === e?.puesto_id);
+      const jor = S.B.jornadas.find((j) => j.codigo === e?.jornada || j.nombre === e?.jornada);
+      const dias = Math.min(dMes, Math.round(num(x.dias)) || dMes), tiempo = e?.igss_tiempo_contrato === 'TP' ? 'TP' : 'TC';
+      return { x, e, ...nm, afil: String(e?.igss_afiliacion || '').replace(/\s+/g, ''), sueldo: r2(x.afecto_igss), alta: e?.fecha_ingreso >= ini && e?.fecha_ingreso <= fin ? e.fecha_ingreso : '',
+        baja: e?.fecha_baja && e.fecha_baja >= ini && e.fecha_baja <= fin ? e.fecha_baja : '', centro: par.igss_centro_codigo || 1, nit: String(e?.nit || '').replace(/[^0-9Kk]/g, '').toUpperCase(),
+        ocup: String(pu?.igss_ocupacion || '').trim(), cond: e?.igss_condicion === 'T' ? 'T' : 'P', tiempo, horas: tiempo === 'TP' ? Math.round(dias * num(jor?.horas_dia || 8)) : '', dias };
+    });
+    const clip = (s) => ({ desde: s.desde < ini ? ini : s.desde, hasta: s.hasta > fin ? fin : s.hasta });
+    const enMes = (S.suspensiones || []).filter((s) => s.estado !== 'ANULADA' && s.desde <= fin && s.hasta >= ini && (!f.unidad || String(S.emp(s.empleado_id)?.departamento_id) === String(f.unidad)));
+    const fila2 = (s) => { const e = S.emp(s.empleado_id); return { e, ...nombresIgss(e, S.personas?.get(e?.persona_id)), afil: String(e?.igss_afiliacion || '').replace(/\s+/g, ''), ...clip(s), tipo: s.tipo }; };
+    const susp = enMes.filter((s) => ['ENFERMEDAD', 'MATERNIDAD', 'ACCIDENTE'].includes(s.tipo)).map(fila2);
+    const lic = enMes.filter((s) => s.tipo === 'LICENCIA SIN GOCE').map(fila2);
+    // Datos que faltan para presentar la planilla.
+    const faltan = [];
+    if (!par.igss_numero_patronal) faltan.push('el número patronal (Catálogos › Parámetros de nómina)');
+    if (!par.igss_actividad) faltan.push('la actividad económica (Parámetros de nómina)');
+    if (!par.igss_departamento || !par.igss_municipio) faltan.push('el departamento y municipio del centro de trabajo (Parámetros de nómina)');
+    const sinAf = filas.filter((r) => !r.afil), sinOc = filas.filter((r) => !r.ocup);
+    if (sinAf.length) faltan.push(`la afiliación IGSS de ${sinAf.map((r) => nombre(r.e)).join(', ')} (ficha del empleado)`);
+    if (sinOc.length) faltan.push(`el código de ocupación del puesto de ${sinOc.length} empleado(s) (Catálogos › Puestos, columna «Ocupación IGSS»)`);
+    // Planillas ordinarias repetidas del mismo período (se sumarían dos veces).
+    const ords = S.sel.filter((p) => p.tipo === 'ORDINARIA'), qs = ords.map((p) => p.quincena || 0);
+    const dup = qs.some((v, i) => qs.indexOf(v) !== i) || (qs.includes(0) && qs.some((v) => v > 0));
+    return { par, ini, fin, filas, susp, lic, faltan, sinAf, sinOc, duplicadas: dup ? ords : [] };
+  }
+  function archivoIgss(ctx, f, S) {
+    const d = datosIgss(f, S), par = d.par, loc = ctx.localidad(ctx.sel.loc) || {};
+    if (!d.filas.length) return window.FIN.aviso('No hay afiliados en el mes para generar el archivo');
+    if (d.faltan.length) return window.FIN.aviso(`Antes de generar el archivo completa: ${d.faltan.join('; ')}.`);
+    const hoy = new Date(), dd = (n) => String(n).padStart(2, '0'), mm = dd(f.mes), liq = 1, tp = par.igss_tipo_planilla || 1;
+    const L = [];
+    L.push([IGSS_VERSION, dmy(hoy.toLocaleDateString('en-CA')), String(par.igss_numero_patronal).replace(/\D/g, ''), mm, f.anio, txt(loc.nombre_comercial || loc.razon_social), String(loc.nit || '').replace(/[^0-9Kk]/g, '').toUpperCase(), String(par.igss_correo || '').trim().toLowerCase(), f.pruebas ? 1 : 0].join('|'));
+    L.push('[Centros]');
+    L.push([par.igss_centro_codigo || 1, txt(par.igss_centro_nombre || loc.nombre_comercial), txt(par.igss_centro_direccion || loc.direccion), par.igss_centro_zona ?? '', txt(par.igss_centro_telefono), '', txt(par.igss_centro_contacto), String(par.igss_correo || '').toLowerCase(), par.igss_departamento, par.igss_municipio, txt(par.igss_actividad)].join('|'));
+    L.push('[TiposPlanilla]');
+    L.push([tp, txt(par.igss_tipo_planilla_nombre || 'PLANILLA ORDINARIA'), par.igss_tipo_afiliado || 'C', par.igss_periodo || 'M', par.igss_departamento, txt(par.igss_actividad), 'N', d.filas.some((r) => r.tiempo === 'TP') && d.filas.every((r) => r.tiempo === 'TP') ? 'TP' : 'TC'].join('|'));
+    L.push('[Liquidaciones]');
+    L.push([liq, tp, dmy(d.ini), dmy(d.fin), 'O', ''].join('|'));
+    L.push('[Empleados]');
+    d.filas.forEach((r) => L.push([liq, r.afil, txt(r.n1), txt(r.n2), txt(r.a1), txt(r.a2), txt(r.ac), monto2(r.sueldo), dmy(r.alta), dmy(r.baja), r.centro, r.nit, r.ocup, r.cond, '', 1, r.horas, r.tiempo, r.dias].join('|')));
+    L.push('[Suspendidos]');
+    d.susp.forEach((r) => L.push([liq, r.afil, txt(r.n1), txt(r.n2), txt(r.a1), txt(r.a2), txt(r.ac), dmy(r.desde), dmy(r.hasta)].join('|')));
+    L.push('[Licencias]');
+    d.lic.forEach((r) => L.push([liq, r.afil, txt(r.n1), txt(r.n2), txt(r.a1), txt(r.a2), txt(r.ac), dmy(r.desde), dmy(r.hasta)].join('|')));
+    L.push('[Juramento]');
+    L.push(IGSS_JURAMENTO);
+    L.push('[Finplanilla]');
+    // Archivo de texto ANSI (Windows-1252: la Ñ en un byte) con fin de línea Windows.
+    const s = `${L.join('\r\n')}\r\n`, bytes = new Uint8Array([...s].map((c) => (c.charCodeAt(0) < 256 ? c.charCodeAt(0) : 63)));
+    const nombreArch = `${String(par.igss_numero_patronal).replace(/\D/g, '')}-${f.anio}${mm}-${dd(hoy.getDate())}${dd(hoy.getMonth() + 1)}${hoy.getFullYear()}-${dd(hoy.getHours())}${dd(hoy.getMinutes())}.TXT`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'text/plain' })); a.download = nombreArch; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    window.FIN.aviso(`Archivo ${nombreArch} generado${f.pruebas ? ' (de pruebas)' : ''}: cárgalo en servicios.igssgt.org › Patronos › Planilla electrónica › Carga de planilla`);
+  }
   window.PANTALLAS['nom-planilla-igss'] = (cont) => reporte(cont, {
     id: 'planilla_igss', titulo: 'Planilla del IGSS', icono: 'ti-shield-heart',
-    params: ['mes', 'unidad', 'agrupar', 'orden'], ordenMonto: 'Salario afecto (mayor a menor)',
+    params: ['mes', 'unidad', 'agrupar', 'orden'], ordenMonto: 'Sueldo devengado (mayor a menor)',
+    extra: (f) => `<label class="pc-check" title="Marca el archivo como de pruebas (código 1) para validarlo en el IGSS sin presentarlo"><input type="checkbox" name="pruebas" ${f.pruebas ? 'checked' : ''}> Archivo de pruebas</label>
+      <button type="button" class="boton secundario-sm" data-rep="igss-txt"><i class="ti ti-file-text" aria-hidden="true"></i> Archivo IGSS (.TXT)</button>`,
     elegir(f, S) { S.sel = S.plas.filter((p) => p.mes === f.mes); },
+    async cargar(ctx, f, S) {
+      const ids = [...new Set(S.B.empleados.map((e) => e.persona_id).filter(Boolean))];
+      const [pe, su] = await Promise.all([
+        ids.length ? ctx.sb.from('personas').select('id, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, apellido_casada').in('id', ids) : { data: [] },
+        ctx.sb.from('nom_suspensiones').select('*').eq('localidad_id', ctx.sel.loc).lte('desde', ultimo(f.anio, f.mes)).gte('hasta', inicio(f.anio, f.mes))
+      ]);
+      S.personas = new Map((pe.error ? [] : pe.data || []).map((p) => [p.id, p]));
+      S.suspensiones = su.error ? [] : su.data || [];
+    },
+    accion(a, ctx, f, S) { if (a === 'igss-txt') archivoIgss(ctx, f, S); },
     construir(ctx, f, S) {
-      const C = cuotas(S), ini = inicio(f.anio, f.mes), fin = ultimo(f.anio, f.mes);
-      const items = ordenar(f, S, porEmpleado(S.filtrar(S.lineas)).filter((x) => x.afecto_igss || x.igss_laboral || x.igss_patronal), (x) => x.afecto_igss);
-      const mov = (e) => (e?.fecha_ingreso >= ini && e?.fecha_ingreso <= fin ? 'ALTA' : e?.fecha_baja && e.fecha_baja >= ini && e.fecha_baja <= fin ? 'BAJA' : '');
-      const vals = (x, etq, e) => { const pt = partirPatronal(num(x.igss_patronal), C); return [etq ?? (e?.igss_afiliacion || 'SIN AFILIACIÓN'), etq != null ? '' : nombre(e), etq != null ? '' : e?.dpi || '', etq != null ? '' : mov(e), r2(x.dias), r2(x.afecto_igss), r2(x.igss_laboral), r2(pt.igss), r2(pt.intecap), r2(pt.irtra), r2(x.igss_patronal), r2(num(x.igss_laboral) + num(x.igss_patronal))]; };
-      const suma = (xs) => ({ dias: sum(xs.map((x) => x.dias)), afecto_igss: sum(xs.map((x) => x.afecto_igss)), igss_laboral: sum(xs.map((x) => x.igss_laboral)), igss_patronal: sum(xs.map((x) => x.igss_patronal)) });
-      const filas = agrupado(f, S, items, { fila: (x) => { const e = S.emp(x.empleado_id); return { valores: vals(x, null, e), resaltar: !e?.igss_afiliacion }; }, totales: (xs, etq) => vals(suma(xs), etq) });
-      const T = suma(items), sinAf = items.filter((x) => !S.emp(x.empleado_id)?.igss_afiliacion).length;
+      const C = cuotas(S), d = datosIgss(f, S);
+      const porId = new Map(d.filas.map((r) => [r.x.empleado_id, r]));
+      const items = ordenar(f, S, d.filas.map((r) => r.x), (x) => x.afecto_igss);
+      const vals = (x, etq) => {
+        const r = etq != null ? null : porId.get(x.empleado_id), pt = partirPatronal(num(x.igss_patronal), C);
+        return [etq ?? (r.afil || 'SIN AFILIACIÓN'), r ? r.n1 : '', r ? r.n2 : '', r ? r.a1 : '', r ? r.a2 : '', r ? r.ac : '', r2(x.afecto_igss), r && r.alta ? fmt.fechaDia(r.alta) : '', r && r.baja ? fmt.fechaDia(r.baja) : '',
+          r ? r.nit : '', r ? r.ocup || 'FALTA' : '', r ? `${r.cond} · ${r.tiempo}` : '', r ? r.dias : r2(x.dias), r2(x.igss_laboral), r2(pt.igss), r2(pt.intecap), r2(pt.irtra), r2(num(x.igss_laboral) + num(x.igss_patronal))];
+      };
+      const suma = (xs) => ({ dias: sum(xs.map((x) => porId.get(x.empleado_id)?.dias || 0)), afecto_igss: sum(xs.map((x) => x.afecto_igss)), igss_laboral: sum(xs.map((x) => x.igss_laboral)), igss_patronal: sum(xs.map((x) => x.igss_patronal)) });
+      const filas = agrupado(f, S, items, { fila: (x) => { const r = porId.get(x.empleado_id); return { valores: vals(x), resaltar: !r.afil || !r.ocup }; }, totales: (xs, etq) => vals(suma(xs), etq) });
+      const T = suma(items), pt = partirPatronal(T.igss_patronal, C);
       const venc = new Date(f.anio, f.mes, 20).toLocaleDateString('en-CA');
+      const avisos = [];
+      if (d.duplicadas.length) avisos.push(`Hay ${d.duplicadas.length} planillas ordinarias del mismo período (${d.duplicadas.map((p) => `No. ${p.numero}${p.quincena ? ` Q${p.quincena}` : ''}`).join(', ')}): el salario se suma; si una está repetida, anúlala en Procesos › Planillas. Los días se limitan a los del mes.`);
+      if (d.faltan.length) avisos.push(`Para generar el archivo del IGSS falta: ${d.faltan.join('; ')}.`);
       return {
-        titulo: 'Planilla de seguridad social (IGSS)', parametros: S.params([`Mes: ${MES[f.mes - 1]} ${f.anio}`, `Cuotas: laboral ${C.laboral} % · patronal IGSS ${C.igss} % · INTECAP ${C.intecap} % · IRTRA ${C.irtra} %`]),
-        base: 'Decreto 295 Ley Orgánica del IGSS · Acuerdo 1118 de Junta Directiva',
-        kpis: [['Afiliados reportados', items.length], ['Salario afecto', q(T.afecto_igss)], ['Cuota laboral', q(T.igss_laboral)], ['Cuota patronal', q(T.igss_patronal)], ['Total a pagar', q(T.igss_laboral + T.igss_patronal), 'ec-fin'], ['Sin afiliación', sinAf, sinAf ? 'pc-rojo' : '']],
-        aviso: sinAf ? `${sinAf} empleado(s) sin número de afiliación (resaltados): regístralo en la ficha del empleado antes de presentar la planilla.` : '',
-        columnas: [col('Afiliación IGSS', 'texto', 14), col('Nombre del afiliado', 'texto', 32), col('DPI', 'texto', 15), col('Movimiento', 'texto', 9), col('Días', 'numero', 6), col('Salario afecto', 'monto', 13), col('Cuota laboral', 'monto', 12), col('Patronal IGSS', 'monto', 12), col('INTECAP', 'monto', 10), col('IRTRA', 'monto', 10), col('Total patronal', 'monto', 12), col('Total a pagar', 'monto', 13)],
-        filas, vacio: 'No hay planillas en el mes con esos parámetros.', firmas: ['Elaboró', 'Representante legal'],
-        notas: items.length ? [`Planillas del mes: ${S.sel.map((p) => `${p.numero} (${p.tipo}${p.quincena ? ` Q${p.quincena}` : ''})`).join(', ')}.`, `Fecha límite de pago sin recargo: ${fmt.fechaDia(venc)} (día 20 del mes siguiente).`, 'Movimiento: ALTA ingresó en el mes · BAJA se retiró en el mes (reportar en el sistema de planillas electrónicas del IGSS).'] : [],
-        graficas: items.length ? [G().barras('Cuotas por unidad organizacional (Q)', [...new Set(items.map((x) => x.departamento_id || 0))].map((d) => { const v = sum(items.filter((x) => (x.departamento_id || 0) === d).map((x) => num(x.igss_laboral) + num(x.igss_patronal))); return { etiqueta: deptoTxt(S.B, d) || 'Sin unidad', valor: v, texto: q(v) }; }).sort((a, b) => b.valor - a.valor))] : []
+        titulo: 'Planilla de seguridad social (IGSS)',
+        parametros: S.params([`Mes: ${MES[f.mes - 1]} ${f.anio}`, `Número patronal: ${d.par.igss_numero_patronal || 'SIN REGISTRAR'}`, `Liquidación: del ${fmt.fechaDia(d.ini)} al ${fmt.fechaDia(d.fin)} · original`]),
+        base: 'Decreto 295 Ley Orgánica del IGSS · Formato de planilla electrónica IGSS 2.2.0',
+        kpis: [['Afiliados reportados', items.length], ['Sueldos devengados', q(T.afecto_igss)], [`Cuota laboral ${C.laboral} %`, q(T.igss_laboral)], [`Cuota patronal ${r2(C.total)} %`, q(T.igss_patronal)], ['Total a pagar', q(T.igss_laboral + T.igss_patronal), 'ec-fin'], ['Datos incompletos', d.sinAf.length + d.sinOc.length, d.sinAf.length + d.sinOc.length ? 'pc-rojo' : '']],
+        aviso: avisos.join(' '),
+        columnas: [col('Afiliación', 'texto', 11), col('Primer nombre', 'texto', 11), col('Segundo nombre', 'texto', 11), col('Primer apellido', 'texto', 11), col('Segundo apellido', 'texto', 11), col('Apellido casada', 'texto', 9), col('Sueldo devengado', 'monto', 12), col('Fecha alta', 'texto', 9), col('Fecha baja', 'texto', 9),
+          col('NIT', 'texto', 10), col('Ocupación', 'texto', 8), col('Cond. · contrato', 'texto', 8), col('Días', 'numero', 5), col('Cuota laboral', 'monto', 10), col('Patronal IGSS', 'monto', 10), col('INTECAP', 'monto', 9), col('IRTRA', 'monto', 9), col('Total cuotas', 'monto', 11)],
+        filas, vacio: 'No hay planillas en el mes con esos parámetros.', firmas: ['Elaboró', 'Patrono o representante legal'],
+        notas: items.length ? [
+          `Liquidación del mes: sueldos devengados Q ${fmt.monto(T.afecto_igss)} · cuota laboral ${C.laboral} % Q ${fmt.monto(T.igss_laboral)} · patronal IGSS ${C.igss} % Q ${fmt.monto(pt.igss)} · INTECAP ${C.intecap} % Q ${fmt.monto(pt.intecap)} · IRTRA ${C.irtra} % Q ${fmt.monto(pt.irtra)} · total a pagar Q ${fmt.monto(T.igss_laboral + T.igss_patronal)}.`,
+          `Suspendidos en el mes (IGSS): ${d.susp.length ? d.susp.map((r) => `${nombre(r.e)} del ${fmt.fechaDia(r.desde)} al ${fmt.fechaDia(r.hasta)} (${r.tipo.toLowerCase()})`).join('; ') : 'ninguno'}. Licencias sin goce: ${d.lic.length ? d.lic.map((r) => `${nombre(r.e)} del ${fmt.fechaDia(r.desde)} al ${fmt.fechaDia(r.hasta)}`).join('; ') : 'ninguna'}.`,
+          `Planillas del mes incluidas: ${S.sel.map((p) => `${p.numero} (${p.tipo}${p.quincena ? ` Q${p.quincena}` : ''})`).join(', ')}. Fecha límite de pago sin recargo: ${fmt.fechaDia(venc)} (día 20 del mes siguiente).`,
+          'Cond. · contrato: P permanente / T temporal · TC tiempo completo / TP tiempo parcial. Fecha alta o baja solo si ocurrió en el mes. El botón «Archivo IGSS (.TXT)» genera la planilla electrónica con el formato 2.2.0 para cargarla en servicios.igssgt.org.'] : [],
+        graficas: items.length ? [G().barras('Cuotas por unidad organizacional (Q)', [...new Set(items.map((x) => x.departamento_id || 0))].map((dp) => { const v = sum(items.filter((x) => (x.departamento_id || 0) === dp).map((x) => num(x.igss_laboral) + num(x.igss_patronal))); return { etiqueta: deptoTxt(S.B, dp) || 'Sin unidad', valor: v, texto: q(v) }; }).sort((a, b) => b.valor - a.valor))] : []
       };
     }
   });
