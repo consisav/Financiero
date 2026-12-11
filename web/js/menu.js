@@ -855,7 +855,10 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Planillas', icono: 'ti-file-dollar', pantallas: [
           { id: 'nom-planilla', nombre: 'Planillas', icono: 'ti-file-dollar', descripcion: 'Planilla ordinaria, Bono 14 y aguinaldo: cálculo, aprobación, pago y partida contable.' },
-          { id: 'nom-liquidacion', nombre: 'Liquidación laboral', icono: 'ti-user-minus', descripcion: 'Salario pendiente, indemnización, aguinaldo, Bono 14 y vacaciones proporcionales al dar de baja.' }
+          { id: 'nom-liquidacion', nombre: 'Liquidación laboral', icono: 'ti-user-minus', descripcion: 'Salario pendiente, indemnización, aguinaldo, Bono 14 y vacaciones proporcionales al dar de baja.' },
+          { id: 'nom-liq-bono14', nombre: 'Liquidación Bono 14', icono: 'ti-gift', separador: true, descripcion: 'Promedio de salarios de julio a junio por empleado, recibo (finiquito), acreditación, pago y póliza.' },
+          { id: 'nom-liq-aguinaldo', nombre: 'Liquidación Aguinaldo', icono: 'ti-confetti', descripcion: 'Promedio de salarios de diciembre a noviembre por empleado, recibo (finiquito), acreditación, pago y póliza.' },
+          { id: 'nom-cambio-estado', nombre: 'Cambio de estado a empleados', icono: 'ti-user-check', separador: true, descripcion: 'Cambia el estado (activo, suspendido o baja) y la fecha de egreso de varios empleados a la vez.' }
         ] },
         { subgrupo: 'Cierre y pagos', icono: 'ti-lock', pantallas: [
           { id: 'nom-provision', nombre: 'Provisión de prestaciones', icono: 'ti-pig-money', descripcion: 'Provisión mensual de indemnización, aguinaldo, Bono 14 y vacaciones con su partida.' },

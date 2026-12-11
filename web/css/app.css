@@ -7699,3 +7699,55 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .dp.dp-consulta input:disabled, .dp.dp-consulta select:disabled { background: #f8fafc; color: #1f2937; opacity: 1; -webkit-text-fill-color: #1f2937; cursor: default; }
 .dp .dp-bloq > span::after { content: " \1F512"; font-size: 10px; }
 .dp .dp-bloq input:disabled, .dp .dp-bloq select:disabled { background: #f3f4f6; color: #374151; -webkit-text-fill-color: #374151; opacity: 1; }
+
+/* ===== Nóminas › Procesos: Liquidación Bono 14 / Aguinaldo (412/414) ===== */
+.lp-wrap { display: flex; flex-direction: column; gap: 8px; padding: 2px; min-height: 0; }
+.lp-cab { flex: 0 0 auto; display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(5, minmax(110px, 1fr)); gap: 10px; align-items: center; padding: 8px 14px; border: 1px solid var(--borde, #e3e7ee); border-radius: 12px; background: #fffbea; }
+.lp-cab small, .lp-cifras small, .lp-pie-emp small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave, #6b7280); }
+.lp-cab b { font-size: 15px; white-space: nowrap; }
+.lp-tit b { color: var(--primario, #1f3a5f); font-size: 16px; }
+.lp-rojo { color: #b42318; }
+.lp-estado { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #eef2f7; font-size: 12.5px !important; }
+.lp-e-calc { background: #fff4d6; color: #8a5a00; } .lp-e-apr { background: #e6f0ff; color: #1d4ed8; } .lp-e-pag { background: #e7f7ee; color: #157347; } .lp-e-anu { background: #fdecec; color: #b42318; }
+.lp-ops { flex: 0 0 auto; display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.lp-incluir { min-width: 320px; margin: 0; } .lp-incluir select { width: 100%; }
+.lp-botones { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.lp-ok { color: #157347; font-size: 13px; }
+.lp-kpis { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; flex: 0 0 auto; }
+.lp-kpis > * { padding-top: 5px !important; padding-bottom: 5px !important; }
+.lp-cuerpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(420px, 1.25fr) minmax(250px, .75fr); gap: 10px; }
+.lp-sec { min-height: 0; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--borde, #e3e7ee); border-radius: 12px; overflow: hidden; background: #fff; }
+.lp-banda { flex: 0 0 auto; padding: 5px 12px; background: #eaf1fb; color: var(--primario, #1f3a5f); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.lp-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.lp-t { width: 100%; } .lp-t td, .lp-t th { padding: 4px 8px; font-size: 12.5px; }
+.lp-t tfoot td { font-weight: 700; background: #f6f7f9; position: sticky; bottom: 0; }
+.lp-emps tr[data-emp] { cursor: pointer; } .lp-emps tr.sel td { background: #dbe8fb; font-weight: 600; }
+.lp-cero td { color: #9aa3af; }
+.lp-or { font-size: 11px; padding: 0 7px; border-radius: 999px; } .lp-or-planilla { background: #e7f7ee; color: #157347; } .lp-or-estimado { background: #fff4d6; color: #8a5a00; }
+.lp-nota, .ce-nota { margin: 0; padding: 5px 12px; font-size: 11.5px; color: var(--texto-suave, #6b7280); }
+.lp-pie-emp { display: flex; gap: 16px; padding: 6px 12px; border-top: 1px solid var(--borde, #e3e7ee); font-size: 12.5px; }
+.lp-cifras { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; }
+.lp-cifras b { display: block; text-align: right; font-size: 20px; padding: 3px 10px; border: 1px solid var(--borde, #e3e7ee); border-radius: 8px; }
+.lp-cifras input { width: 100%; text-align: right; font-size: 18px; height: 36px; box-sizing: border-box; }
+.lp-cifras em { font-style: normal; text-transform: none; }
+.lp-liq small { color: #b42318; font-weight: 700; } .lp-liq b { color: #b42318; font-size: 22px; }
+.lp-imp { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; }
+.lp-imp .boton { justify-content: flex-start; gap: 8px; } .lp-imp .boton b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #d9f2e6; color: #157347; }
+@media (max-width: 1250px) { .lp-cab { grid-template-columns: repeat(3, 1fr); } .lp-cuerpo { grid-template-columns: 1fr; } .lp-scroll { max-height: 320px; } .lp-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===== Nóminas › Procesos: Cambio de estado a empleados (430) ===== */
+.ce-wrap { display: flex; flex-direction: column; gap: 10px; }
+.ce-kpis { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.ce-masivo { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--borde, #e3e7ee); border-radius: 12px; background: #f8fafc; }
+.ce-masivo select, .ce-masivo input { height: 32px; }
+.ce-mf { margin: 0; } .ce-sel { align-self: center; font-size: 12.5px; color: var(--texto-suave, #6b7280); }
+.ce-cambiar { align-self: center; color: #b42318; font-size: 15px; }
+.ce-esp { flex: 1 1 auto; }
+.ce-tabla { overflow: auto; border: 1px solid var(--borde, #e3e7ee); border-radius: 12px; }
+.ce-tabla table { width: 100%; } .ce-tabla td, .ce-tabla th { padding: 4px 8px; font-size: 12.5px; vertical-align: middle; }
+.ce-tabla select, .ce-tabla input:not([type=checkbox]) { height: 28px; font-size: 12.5px; }
+.ce-chk { width: 28px; text-align: center; } .ce-flecha { width: 22px; color: #b42318; text-align: center; }
+.ce-cambio td { background: #fff8e6; }
+.ce-est { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: #eef2f7; }
+.ce-activo { background: #e7f7ee; color: #157347; } .ce-suspendido { background: #fff4d6; color: #8a5a00; } .ce-baja { background: #fdecec; color: #b42318; }
+@media (max-width: 1100px) { .ce-kpis { grid-template-columns: repeat(2, 1fr); } }
