@@ -7499,3 +7499,22 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
   .ne-conf-g > .ne-sec-c:nth-child(2) { grid-column: 1 / -1; order: 3; }
 }
 @container (max-width: 640px) { .ne-conf-g, .ne-g4 { grid-template-columns: 1fr; } .ne-conf-g > .ne-sec-c:nth-child(2) { grid-column: auto; } }
+/* Empleados: selector en la barra, ficha a todo el ancho y fotografía */
+.ne-selemp { min-width: 340px; }
+.ne-selemp > span b { font-weight: 500; color: var(--suave); }
+.ne-nav { display: flex; gap: 4px; align-items: center; }
+.ne-nav input { flex: 1; min-width: 0; }
+.ne-nav .icono-boton { flex: none; }
+.bk-filtros .ne-resumen { align-self: end; border: 0; background: none; padding: 0 0 8px; font-size: 12px; }
+.ne-cuerpo > .ne-ficha-c { border: 0; padding: 0; background: none; }
+.ne-cab { grid-template-columns: 84px 96px minmax(0, 1fr) auto; }
+.ne-foto { position: relative; width: 84px; height: 84px; padding: 0; overflow: visible; }
+.ne-foto-l { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; display: grid; place-items: center; cursor: pointer; }
+.ne-foto-l img { width: 100%; height: 100%; object-fit: cover; }
+.ne-foto.con .ne-ini { display: none; }
+.ne-foto-cam { position: absolute; inset: auto 0 0 0; height: 24px; display: grid; place-items: center; font-size: 14px; color: #fff; background: rgba(15, 27, 45, .55); opacity: 0; transition: opacity .15s; }
+.ne-foto-l:hover .ne-foto-cam, .ne-foto-l:focus-within .ne-foto-cam { opacity: 1; }
+.ne-foto:not(.con) .ne-foto-cam { opacity: .85; background: color-mix(in srgb, var(--acento) 70%, transparent); }
+.ne-foto-x { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--borde); background: var(--panel); color: var(--suave); display: grid; place-items: center; cursor: pointer; font-size: 12px; padding: 0; }
+.ne-foto-x:hover { color: var(--rojo, #b91c1c); }
+@container (max-width: 640px) { .ne-cab { grid-template-columns: 84px minmax(0, 1fr); } }

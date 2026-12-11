@@ -39,7 +39,7 @@
 
   window.PANTALLAS['nom-empleados'] = function (raiz) {
     // Estado que sobrevive al ir y volver de Datos Personas.
-    const st = { buscar: '', ver: 'ACTIVO', actualId: null, nuevo: false, borrador: null, tab: 'descuentos' };
+    const st = { buscar: '', ver: 'ACTIVO', actualId: null, nuevo: false, borrador: null, tab: 'descuentos', fotoNueva: null };
     const vista = () => { const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c); empleados(c); };
     const verPersona = (id) => {
       const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c);
@@ -61,7 +61,11 @@
         try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
         await extras();
         if (st.actualId && !actual()) st.actualId = null;
-        ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVO', 'SUSPENDIDO', 'BAJA', 'TODOS'].map((x) => `<option ${st.ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(st.buscar)}" placeholder="Código, nombre, DPI…"></label>`,
+        elegirInicial();
+        const act = B.empleados.filter((e) => e.estado === 'ACTIVO');
+        ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVO', 'SUSPENDIDO', 'BAJA', 'TODOS'].map((x) => `<option ${st.ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+          <label class="campo ne-selemp"><span>Empleado <b data-emp-n></b></span><span class="ne-nav"><button type="button" class="icono-boton" data-nav="-1" title="Anterior" aria-label="Empleado anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><input data-emp list="ne-emps" placeholder="Código, nombre o DPI…" autocomplete="off"><button type="button" class="icono-boton" data-nav="1" title="Siguiente" aria-label="Empleado siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></span><datalist id="ne-emps"></datalist></label>
+          <div class="ne-resumen"><span><b>${act.length}</b> activos</span><span>Planilla <b>${q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion))))}</b></span><span>Promedio <b>${q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0)}</b></span></div>`,
           `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo empleado</button>' : ''}${botonesExp}`);
         pintar();
       }
@@ -79,18 +83,32 @@
         X.ok400 = B.jornadas.length > 0;
       }
 
+      function elegirInicial() {
+        if (st.nuevo || actual()) return;
+        const l = lista0();
+        if (l.length) st.actualId = l[0].id; else if (ctx.admin) st.nuevo = true;
+      }
+      const etqEmp = (e) => `${e.codigo} · ${nombre(e)}`;
+      // Selector de empleado de la barra superior (con anterior y siguiente).
+      function selector() {
+        const l = lista0(), i = ctx.pFil.querySelector('[data-emp]'), d = ctx.pFil.querySelector('#ne-emps'), n = ctx.pFil.querySelector('[data-emp-n]');
+        if (d) d.innerHTML = l.map((e) => `<option value="${esc(etqEmp(e))}">${esc(e.dpi || '')}</option>`).join('');
+        if (i) i.value = st.nuevo ? '' : actual() ? etqEmp(actual()) : '';
+        if (i) i.placeholder = st.nuevo ? 'Nuevo empleado' : 'Código, nombre o DPI…';
+        if (n) n.textContent = `(${l.length})`;
+      }
+      const abrirEmp = (id) => { st.nuevo = false; st.borrador = null; st.fotoNueva = null; st.actualId = id; pintar(); };
       const lista0 = () => B.empleados.filter((e) => (st.ver === 'TODOS' || e.estado === st.ver) && (!st.buscar || `${e.codigo} ${nombre(e)} ${e.dpi || ''}`.toLowerCase().includes(st.buscar.toLowerCase())));
-      const filasLista = () => lista0().map((e) => `<tr data-e="${e.id}" class="${st.actualId === e.id && !st.nuevo ? 'actual' : ''}"><td class="num">${e.codigo}</td><td>${esc(nombre(e))}</td><td>${marca(e.estado)}</td></tr>`).join('') || '<tr><td colspan="3" class="tk-vacio">Sin empleados. Agrega uno con «Nuevo empleado».</td></tr>';
 
       function pintar() {
-        const act = B.empleados.filter((e) => e.estado === 'ACTIVO');
         const e = st.nuevo ? null : actual();
         ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ne-cuerpo">
           ${X.ok402 ? '' : `<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${AVISO402}</p>`}
-          <div class="ne-split"><div class="ne-izq"><div class="ne-resumen"><span><b>${act.length}</b> activos</span><span>Planilla <b>${q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion))))}</b></span><span>Promedio <b>${q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0)}</b></span></div><div class="pc-lineas cx-tabla iv-tabla pr-tabla ne-lista"><table><thead><tr><th class="num">Emp.</th><th>Nombre</th><th>Estado</th></tr></thead><tbody>${filasLista()}</tbody></table></div></div>
-            <div class="ne-ficha-c">${st.nuevo || e ? ficha(e) : '<p class="ck-elige"><i class="ti ti-user" aria-hidden="true"></i> Elige un empleado de la lista o crea uno con «Nuevo empleado».</p>'}</div></div></div>`;
+          ${st.nuevo || e ? `<div class="ne-ficha-c">${ficha(e)}</div>` : ctx.vacio('Sin empleados en la empresa.', 'ti-users')}</div>`;
+        selector();
         window.CUENTAS_XLSX.ajustarAlto(cont);
         cargarTab();
+        cargarFoto(e);
       }
 
       function ficha(e) {
@@ -118,7 +136,10 @@
         const check = (k, l) => `<label class="ne-chk">${chk(k)}<span>${l}</span></label>`;
         return `<form class="ne-form" novalidate autocomplete="off">
           <header class="ne-cab">
-            <div class="ne-foto" aria-hidden="true">${esc(iniciales(per ? `${per.nombres} ${per.apellidos || ''}` : nombre(v)))}</div>
+            <div class="ne-foto${(e && e.foto_ruta) || (!e && st.fotoNueva) ? ' con' : ''}">
+              <label class="ne-foto-l" title="${ctx.admin ? 'Cargar fotografía del empleado' : 'Fotografía'}"><img data-foto-img alt="" hidden><span class="ne-ini">${esc(iniciales(per ? `${per.nombres} ${per.apellidos || ''}` : nombre(v)))}</span>${ctx.admin ? '<span class="ne-foto-cam" aria-hidden="true"><i class="ti ti-camera"></i></span><input type="file" accept="image/jpeg,image/png,image/webp" data-foto hidden>' : ''}</label>
+              ${ctx.admin && ((e && e.foto_ruta) || (!e && st.fotoNueva)) ? '<button type="button" class="ne-foto-x" data-accion="quitar-foto" title="Quitar fotografía" aria-label="Quitar fotografía"><i class="ti ti-x" aria-hidden="true"></i></button>' : ''}
+            </div>
             <div class="ne-cab-id">
               <label class="ne-emp-c"><span>EMP.</span><input name="codigo" type="number" value="${val('codigo')}" ${dis}></label>
               ${e ? marca(e.estado) : '<span class="pc-marca pendiente">NUEVO</span>'}
@@ -276,6 +297,63 @@
         }
       };
 
+      // ---------- Fotografía (bucket privado «empleados», script 403) ----------
+      const FOTOS = 'empleados', urls = new Map();
+      async function cargarFoto(e) {
+        const img = ctx.pDet.querySelector('[data-foto-img]'); if (!img) return;
+        let src = null;
+        if (!e && st.fotoNueva) src = URL.createObjectURL(st.fotoNueva);
+        else if (e?.foto_ruta) {
+          src = urls.get(e.foto_ruta);
+          if (!src) { const r = await sb.storage.from(FOTOS).createSignedUrl(e.foto_ruta, 3600); src = r.data?.signedUrl || null; if (src) urls.set(e.foto_ruta, src); }
+        }
+        if (!src || !img.isConnected) return;
+        img.src = src; img.hidden = false; img.closest('.ne-foto')?.classList.add('con');
+      }
+      // Reduce la imagen a 600 px como máximo (JPEG) para que la foto pese poco.
+      function reducir(file) {
+        return new Promise((ok, mal) => {
+          const im = new Image(), u = URL.createObjectURL(file);
+          im.onload = () => {
+            const k = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+            c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+            c.toBlob((b) => (b ? ok(b) : mal(new Error('No se pudo leer la imagen'))), 'image/jpeg', 0.85);
+          };
+          im.onerror = () => { URL.revokeObjectURL(u); mal(new Error('El archivo no es una imagen válida')); };
+          im.src = u;
+        });
+      }
+      const errFoto = (e) => (/bucket|not found|row-level|policy/i.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 403_nominas_empleado_foto.sql (fotografía del empleado).' : err(e));
+      async function subirFoto(id, blob, anterior) {
+        const ruta = `${ctx.sel.org}/${ctx.sel.loc}/${id}-${Date.now()}.jpg`;
+        const up = await sb.storage.from(FOTOS).upload(ruta, blob, { contentType: 'image/jpeg' });
+        if (up.error) throw up.error;
+        const r = await sb.from('nom_empleados').update({ foto_ruta: ruta }).eq('id', id);
+        if (r.error) { await sb.storage.from(FOTOS).remove([ruta]); throw r.error; }
+        if (anterior) await sb.storage.from(FOTOS).remove([anterior]);
+        const e = B.empleados.find((x) => x.id === id); if (e) e.foto_ruta = ruta;
+      }
+      async function elegirFoto(file) {
+        if (!file) return;
+        if (!/^image\//.test(file.type)) return window.FIN.aviso('Elige una imagen JPG, PNG o WebP.');
+        if (file.size > 15 * 1024 * 1024) return window.FIN.aviso('La imagen pesa más de 15 MB.');
+        let blob; try { blob = await reducir(file); } catch (x) { return window.FIN.aviso(x.message); }
+        const e = st.nuevo ? null : actual();
+        if (!e) { st.fotoNueva = blob; st.borrador = leerForm(); return pintar(); }
+        try { await subirFoto(e.id, blob, e.foto_ruta); window.FIN.aviso('Fotografía guardada'); } catch (x) { return window.FIN.aviso(errFoto(x)); }
+        st.borrador = leerForm(); pintar();
+      }
+      async function quitarFoto() {
+        const e = st.nuevo ? null : actual();
+        if (!e) { st.fotoNueva = null; st.borrador = leerForm(); return pintar(); }
+        if (!e.foto_ruta || !confirm('¿Quitar la fotografía del empleado? Se borra del sistema y no se puede deshacer.')) return;
+        const r = await sb.from('nom_empleados').update({ foto_ruta: null }).eq('id', e.id);
+        if (r.error) return window.FIN.aviso(errFoto(r.error));
+        await sb.storage.from(FOTOS).remove([e.foto_ruta]); e.foto_ruta = null;
+        st.borrador = leerForm(); pintar();
+      }
+
       // ---------- Lectura y guardado ----------
       function leerForm() {
         const f = ctx.pDet.querySelector('form.ne-form'); if (!f) return null;
@@ -313,6 +391,8 @@
         if (btn) btn.disabled = false;
         if (r.error) return msg(/nom_empleados_persona_unica/.test(r.error.message) ? 'Esa persona ya es empleado de esta empresa.' : /unique|duplicate/i.test(r.error.message) ? 'Ese código de empleado ya existe.' : err(r.error));
         st.nuevo = false; st.borrador = null; st.actualId = r.data.id;
+        if (!e && st.fotoNueva) { try { await subirFoto(r.data.id, st.fotoNueva, null); } catch (x) { window.FIN.aviso(`Empleado guardado, pero la fotografía no: ${errFoto(x)}`); st.fotoNueva = null; return cargar(); } }
+        st.fotoNueva = null;
         window.FIN.aviso('Empleado guardado'); cargar();
       }
 
@@ -320,7 +400,9 @@
       cont.addEventListener('change', async (ev) => {
         const t = ev.target;
         const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { st.actualId = null; st.nuevo = false; st.borrador = null; return cargar(); }
-        if (t.name === 'ver' && t.closest('.bk-filtros')) { st.ver = t.value; const tb = ctx.pDet.querySelector('.ne-lista tbody'); if (tb) tb.innerHTML = filasLista(); return; }
+        if (t.name === 'ver' && t.closest('.bk-filtros')) { st.ver = t.value; if (!st.nuevo && actual() && !lista0().some((x) => x.id === st.actualId)) st.actualId = null; if (!st.nuevo && !actual()) { st.borrador = null; elegirInicial(); return pintar(); } return selector(); }
+        if (t.matches('[data-emp]')) { const x = t.value.trim(), l = lista0(); const e = l.find((y) => etqEmp(y) === x) || l.find((y) => String(y.codigo) === x || (y.dpi && y.dpi.replace(/\D/g, '') === x.replace(/\D/g, '')) || nombre(y).toLowerCase() === x.toLowerCase()); if (e) return abrirEmp(e.id); return selector(); }
+        if (t.matches('[data-foto]')) { const fl = t.files?.[0]; t.value = ''; return elegirFoto(fl); }
         if (t.matches('select[data-mini]')) { const m = t.previousElementSibling; if (m) m.value = t.selectedOptions[0]?.dataset.cod || ''; }
         if (t.name === 'puesto_id') { const p = B.puestos.find((x) => x.id === Number(t.value)), d = t.form?.elements.departamento_id; if (p?.departamento_id && d && !d.value) { d.value = p.departamento_id; d.dispatchEvent(new Event('change', { bubbles: true })); } }
         if (t.name === 'estado' && t.form) { const m = t.form.querySelector('.ne-motivo'); if (m) m.hidden = t.value !== 'BAJA'; }
@@ -356,7 +438,6 @@
           if (error) window.FIN.aviso(/unique|duplicate/i.test(error.message) ? 'Ya está asignado' : err(error)); return cargarTab();
         }
       });
-      cont.addEventListener('input', (ev) => { if (ev.target.matches('[data-buscar]')) { st.buscar = ev.target.value; const tb = ctx.pDet.querySelector('.ne-lista tbody'); if (tb) tb.innerHTML = filasLista(); } });
       cont.addEventListener('submit', (ev) => { if (!ev.target.matches('.ne-form')) return; ev.preventDefault(); guardar(ev.target); });
       cont.addEventListener('click', async (ev) => {
         const ex = ev.target.closest('[data-exp]');
@@ -370,11 +451,12 @@
           f.querySelector('.ne-conf').hidden = st.tab !== 'confidencial'; f.querySelector('.ne-tabcont').hidden = st.tab === 'confidencial';
           return cargarTab();
         }
-        const tr = ev.target.closest('tr[data-e]');
-        if (tr) { st.nuevo = false; st.borrador = null; st.actualId = Number(tr.dataset.e); return pintar(); }
+        const nv = ev.target.closest('[data-nav]');
+        if (nv) { const l = lista0(); if (!l.length) return; const i = l.findIndex((x) => x.id === st.actualId); const j = i < 0 ? 0 : (i + Number(nv.dataset.nav) + l.length) % l.length; return abrirEmp(l[j].id); }
         const b = ev.target.closest('[data-accion]'), a = b?.dataset.accion;
-        if (a === 'nuevo') { st.nuevo = true; st.actualId = null; st.borrador = null; if (st.tab !== 'confidencial') st.tab = 'confidencial'; return pintar(); }
-        if (a === 'cancelar') { st.nuevo = false; st.borrador = null; return pintar(); }
+        if (a === 'quitar-foto') return quitarFoto();
+        if (a === 'nuevo') { st.nuevo = true; st.actualId = null; st.borrador = null; st.fotoNueva = null; if (st.tab !== 'confidencial') st.tab = 'confidencial'; return pintar(); }
+        if (a === 'cancelar') { st.nuevo = false; st.borrador = null; st.fotoNueva = null; elegirInicial(); return pintar(); }
         if (a === 'nueva-persona') { st.borrador = leerForm(); return verPersona(null); }
         if (a === 'ver-persona') { const o = leerForm(); if (!o?.persona_id) return; st.borrador = o; return verPersona(o.persona_id); }
         if (a === 'todos-conceptos') {
