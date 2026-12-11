@@ -35,7 +35,7 @@
   };
 
   window.PANTALLAS['nom-ordenes-trabajo'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Órdenes de trabajo', icono: 'ti-tool', clase: 'bk-movimientos bm-solo cx-rep af-pant ot', grupo: 'Nóminas · Registros' });
+    const ctx = montar(cont, { titulo: 'Órdenes de trabajo', icono: 'ti-tool', clase: 'bk-movimientos bm-solo cx-rep af-pant ot-pant', grupo: 'Nóminas · Registros' });
     const { sb } = ctx;
     const h = new Date();
     const f = { desde: `${h.getFullYear()}-01-01`, hasta: fmt.hoy(), estado: 'TODOS', buscar: '' };
@@ -76,16 +76,28 @@
     const conf = () => ({ departamento: TEXTOS.departamento, tarifas: TEXTOS.tarifas, condiciones: TEXTOS.condiciones, copias: TEXTOS.copias, numero_inicial: 1, ...Object.fromEntries(Object.entries(S.conf || {}).filter(([, v]) => v != null && v !== '')) });
 
     function pintar() {
-      const vs = visibles(), vivas = vs.filter((o) => o.estado !== 'ANULADA');
-      ctx.pDet.innerHTML = `<div class="af-dos ot-dos"><div class="af-lista">
-        <div class="ec-kpis af-k3">${kpi('Órdenes', vs.length)}${kpi('Abiertas', vs.filter((o) => o.estado === 'ABIERTA').length, 'ec-fin')}${kpi('Total', q(sum(vivas.map((o) => num(o.total)))))}</div>
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">No.</th><th>Ingreso</th><th>Cliente · equipo</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody>
-        ${vs.map((o) => `<tr data-ot="${o.id}" class="${S.modo === 'ver' && S.actual?.id === o.id ? 'af-sel' : ''} ${o.estado === 'ANULADA' ? 'pc-anulada' : ''}"><td class="num fuerte">${nro(o.numero)}</td><td>${fmt.fechaDia(o.fecha_ingreso)}</td><td><b>${esc(o.cliente_nombre)}</b><small class="texto-suave">${esc([o.equipo, o.motivo].filter(Boolean).join(' · '))}</small></td><td class="num">${fmt.monto(o.total)}</td><td>${marca(o.estado)}</td></tr>`).join('')
-          || `<tr><td colspan="5" class="tk-vacio">Sin órdenes en el período.${ctx.admin ? ' Presiona «Nueva orden».' : ''}</td></tr>`}
-        </tbody></table></div></div>
-        <div class="af-ficha">${S.modo === 'config' ? formConfig() : S.modo === 'nueva' || S.actual ? formOrden(S.modo === 'nueva' ? null : S.actual) : `<p class="vacio"><i class="ti ti-tool" aria-hidden="true"></i><br>Elige una orden de la lista${ctx.admin ? ' o presiona «Nueva orden»' : ''}.</p>`}</div></div>`;
+      const vs = visibles(), vivas = vs.filter((o) => o.estado !== 'ANULADA'), cuenta = (e) => vs.filter((o) => o.estado === e).length;
+      // Totales arriba; abajo la lista (con su propio desplazamiento) y la orden completa, ajustadas al alto de la ventana.
+      ctx.pDet.innerHTML = `<div class="ot-wrap">
+        <div class="ec-kpis ot-kpis">${kpi('Órdenes', vs.length)}${kpi('Abiertas', cuenta('ABIERTA'), 'ec-fin')}${kpi('Terminadas', cuenta('TERMINADA'))}${kpi('Entregadas', cuenta('ENTREGADA'))}${kpi('Anuladas', cuenta('ANULADA'))}${kpi('Total del período', q(sum(vivas.map((o) => num(o.total)))))}</div>
+        <div class="ot-cuerpo"><div class="ot-lista pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>No. · ingreso</th><th>Cliente · equipo</th><th class="num">Total</th></tr></thead><tbody>
+        ${vs.map((o) => `<tr data-ot="${o.id}" class="${S.modo === 'ver' && S.actual?.id === o.id ? 'af-sel' : ''} ${o.estado === 'ANULADA' ? 'pc-anulada' : ''}"><td><b class="ot-nro">${nro(o.numero)}</b><small class="texto-suave">${fmt.fechaDia(o.fecha_ingreso)}</small></td><td><b>${esc(o.cliente_nombre)}</b><small class="texto-suave">${esc([o.equipo, o.motivo].filter(Boolean).join(' · '))}</small></td><td class="num">${fmt.monto(o.total)}<small>${marca(o.estado)}</small></td></tr>`).join('')
+          || `<tr><td colspan="3" class="tk-vacio">Sin órdenes en el período.${ctx.admin ? ' Presiona «Nueva orden».' : ''}</td></tr>`}
+        </tbody></table></div>
+        <div class="ot-ficha">${S.modo === 'config' ? formConfig() : S.modo === 'nueva' || S.actual ? formOrden(S.modo === 'nueva' ? null : S.actual) : `<p class="vacio"><i class="ti ti-tool" aria-hidden="true"></i><br>Elige una orden de la lista${ctx.admin ? ' o presiona «Nueva orden»' : ''}.</p>`}</div></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
+      encajar();
     }
+    // Alto disponible hasta el borde inferior de la ventana (mínimo 560 px; en pantallas más bajas se desplaza la página).
+    function encajar() {
+      const w = ctx.pDet.querySelector('.ot-wrap'); if (!w) return;
+      w.style.height = `${Math.max(560, Math.floor(window.innerHeight - w.getBoundingClientRect().top - 12))}px`;
+      // Lo que aún sobresale de la ventana (márgenes del contenedor) se descuenta para que la página no se desplace.
+      const sobra = document.documentElement.scrollHeight - window.innerHeight;
+      if (sobra > 0) w.style.height = `${Math.max(560, w.offsetHeight - sobra)}px`;
+    }
+    const alRedimensionar = () => { if (!cont.isConnected) return window.removeEventListener('resize', alRedimensionar); encajar(); };
+    window.addEventListener('resize', alRedimensionar);
 
     // ---------- Formulario de la orden ----------
     function formOrden(o) {
@@ -93,56 +105,59 @@
       const bloq = !ctx.admin || v.estado === 'ANULADA' || v.estado === 'ENTREGADA';
       const dis = bloq ? 'disabled' : '';
       const t = (k, l, extra = '', cls = '') => `<label class="campo ${cls}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis} ${extra}></label>`;
-      const area = (k, l, filas, ph = '', cls = '') => `<label class="campo ${cls}"><span>${l}</span><textarea name="${k}" rows="${filas}" placeholder="${esc(ph)}" ${dis}>${esc(v[k] || '')}</textarea></label>`;
       const tecs = (k) => `<select name="${k}" ${dis}><option value="">—</option>${S.B.empleados.filter((e) => e.estado !== 'BAJA' || e.id === v[k]).map((e) => `<option value="${e.id}" ${e.id === v[k] ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}</option>`).join('')}</select>`;
+      const chips = (k, xs, tit = {}) => xs.map((m) => `<label class="ot-chip" ${tit[m] ? `title="${tit[m]}"` : ''}><input type="radio" name="${k}" value="${m}" ${v[k] === m ? 'checked' : ''} ${dis}><span>${m.length > 1 ? m.charAt(0) + m.slice(1).toLowerCase() : m}</span></label>`).join('');
       const clientes = [...new Set(S.ordenes.map((x) => x.cliente_nombre))].sort();
+      const total = sum(S.mats.map((m) => num(m.valor)));
       return `<form class="ot-form" novalidate>
         <header class="ot-cab">
-          <div class="ot-no"><small>Orden de trabajo</small><b>N.º ${o ? nro(o.numero) : 'NUEVA'}</b>${o ? marca(o.estado) : ''}</div>
+          <div class="ot-no"><small>Orden de trabajo</small><b>N.º ${o ? nro(o.numero) : 'NUEVA'}</b>${o ? marca(o.estado) : '<span class="ot-nueva">Sin guardar</span>'}</div>
           <label class="campo"><span>Ingreso *</span><input type="date" name="fecha_ingreso" value="${v.fecha_ingreso || ''}" ${dis}></label>
           <label class="campo"><span>Entrega</span><input type="date" name="fecha_entrega" value="${v.fecha_entrega || ''}" ${dis}></label>
           <label class="campo"><span>Técnico 1 *</span>${tecs('tecnico_id')}</label>
           <label class="campo"><span>Técnico 2</span>${tecs('tecnico2_id')}</label>
+          <div class="ot-total"><small>Total</small><b data-ot-total>${q(total)}</b></div>
           <div class="ot-acc">${o ? '<button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir PDF</button>' : ''}
             ${bloq ? '' : `<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>`}</div>
         </header>
-        ${v.estado === 'ANULADA' ? `<p class="pr-guia pc-rojo"><i class="ti ti-ban" aria-hidden="true"></i> Orden anulada${v.motivo_anulacion ? `: ${esc(v.motivo_anulacion)}` : ''}.</p>` : ''}
+        ${v.estado === 'ANULADA' ? `<p class="ot-anulada"><i class="ti ti-ban" aria-hidden="true"></i> Orden anulada${v.motivo_anulacion ? `: ${esc(v.motivo_anulacion)}` : ''}.</p>` : ''}
         <p class="modal-error tk-error" role="alert"></p>
-        <div class="ot-g2">
-          <section class="ot-sec"><h4><i class="ti ti-building-store" aria-hidden="true"></i> Datos del cliente</h4><div class="ot-g">
-            ${t('cliente_nombre', 'Nombre de la empresa *', 'list="ot-clientes" autocomplete="off"', 'ot-2')}<datalist id="ot-clientes">${clientes.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
-            ${t('cliente_direccion', 'Dirección', '', 'ot-2')}${t('cliente_encargado', 'Encargado')}${t('cliente_telefono', 'Teléfono', 'inputmode="tel"')}${t('cliente_nit', 'NIT')}</div></section>
+        <div class="ot-g3">
+          <section class="ot-sec"><h4><i class="ti ti-building-store" aria-hidden="true"></i> Datos del cliente</h4><div class="ot-g ot-c4">
+            ${t('cliente_nombre', 'Nombre de la empresa *', 'list="ot-clientes" autocomplete="off"', 'ot-s3')}<datalist id="ot-clientes">${clientes.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+            ${t('cliente_nit', 'NIT')}${t('cliente_direccion', 'Dirección', '', 'ot-s2')}${t('cliente_encargado', 'Encargado')}${t('cliente_telefono', 'Teléfono', 'inputmode="tel"')}</div></section>
           <section class="ot-sec"><h4><i class="ti ti-tools" aria-hidden="true"></i> Datos del equipo</h4><div class="ot-g">
-            ${t('equipo', 'Nombre y marca del equipo', '', 'ot-2')}${t('modelo_serie', 'Modelo y serie', '', 'ot-2')}
-            <fieldset class="ot-motivo ot-2"><legend>Motivo del trabajo</legend>${MOTIVOS.map((m) => `<label class="ot-chip"><input type="radio" name="motivo" value="${m}" ${v.motivo === m ? 'checked' : ''} ${dis}><span>${m.charAt(0) + m.slice(1).toLowerCase()}</span></label>`).join('')}</fieldset></div></section>
+            ${t('equipo', 'Equipo y marca')}${t('modelo_serie', 'Modelo y serie')}
+            <fieldset class="ot-motivo ot-todo"><legend>Motivo del trabajo</legend>${chips('motivo', MOTIVOS)}</fieldset></div></section>
+          <section class="ot-sec"><h4><i class="ti ti-clipboard-text" aria-hidden="true"></i> Descripción del trabajo</h4><div class="ot-g ot-c4 ot-trab">
+            ${t('problema', 'Problema reportado', 'title="Problema reportado por el cliente"', 'ot-s2')}${t('detalle_falla', 'Detalle de la falla', '', 'ot-s2')}
+            <label class="campo"><span>Hora inicio</span><input type="time" name="hora_inicio" value="${hora(v.hora_inicio)}" ${dis}></label>
+            <label class="campo"><span>Hora salida</span><input type="time" name="hora_salida" value="${hora(v.hora_salida)}" ${dis}></label>
+            <fieldset class="ot-motivo ot-s2"><legend>Tarifa</legend>${chips('tarifa', ['A', 'B'], { A: 'A: trabajo en la ciudad en horario normal', B: 'B: después de las 6:00 p. m. o fuera de la ciudad' })}</fieldset></div></section>
         </div>
-        <section class="ot-sec"><h4><i class="ti ti-clipboard-text" aria-hidden="true"></i> Descripción del trabajo</h4><div class="ot-g ot-g6">
-          ${area('problema', 'Problema reportado por el cliente', 2, '', 'ot-3')}${area('detalle_falla', 'Detalle de la falla', 2, '', 'ot-3')}
-          <label class="campo"><span>Hora de inicio</span><input type="time" name="hora_inicio" value="${hora(v.hora_inicio)}" ${dis}></label>
-          <label class="campo"><span>Hora de salida</span><input type="time" name="hora_salida" value="${hora(v.hora_salida)}" ${dis}></label>
-          <fieldset class="ot-motivo ot-tarifa"><legend>Tarifa</legend>${['A', 'B'].map((x) => `<label class="ot-chip" title="${x === 'A' ? 'Trabajo en la ciudad en horario normal' : 'Después de las 6:00 p. m. o fuera de la ciudad'}"><input type="radio" name="tarifa" value="${x}" ${v.tarifa === x ? 'checked' : ''} ${dis}><span>${x}</span></label>`).join('')}</fieldset>
-          <p class="ot-ayuda ot-3"><b>A</b> trabajo en la ciudad en horario normal · <b>B</b> después de las 6:00 p. m. o fuera de la ciudad</p></div></section>
         <div class="ot-g2">
-          <section class="ot-sec"><h4><i class="ti ti-checklist" aria-hidden="true"></i> Trabajos realizados</h4>
-            ${area('trabajos', 'Un trabajo por línea', 9, 'Se desmontó la manguera y el depósito de aceite para limpieza…')}</section>
-          <section class="ot-sec"><h4><i class="ti ti-package" aria-hidden="true"></i> Materiales utilizados <small>y mano de obra</small></h4>
-            <div class="pc-lineas"><table class="ot-mat"><thead><tr><th class="num">#</th><th class="num">Cantidad</th><th>Unidad</th><th>Descripción</th><th class="num">Valor Q</th>${bloq ? '' : '<th></th>'}</tr></thead>
+          <section class="ot-sec ot-flex"><h4><i class="ti ti-checklist" aria-hidden="true"></i> Trabajos realizados <small>uno por línea</small></h4>
+            <textarea name="trabajos" placeholder="Se desmontó la manguera y el depósito de aceite para limpieza…" aria-label="Trabajos realizados" ${dis}>${esc(v.trabajos || '')}</textarea></section>
+          <section class="ot-sec ot-flex"><h4><i class="ti ti-package" aria-hidden="true"></i> Materiales utilizados <small>y mano de obra</small>
+            ${bloq ? '' : '<span class="ot-h4-acc"><button type="button" class="boton secundario-sm" data-accion="agregar-mat"><i class="ti ti-plus" aria-hidden="true"></i> Línea</button><button type="button" class="boton secundario-sm" data-accion="mano-obra"><i class="ti ti-hammer" aria-hidden="true"></i> Mano de obra</button></span>'}</h4>
+            <div class="ot-mat-caja"><table class="ot-mat"><thead><tr><th class="num">#</th><th class="num">Cantidad</th><th>Unidad</th><th>Descripción</th><th class="num">Valor Q</th>${bloq ? '' : '<th></th>'}</tr></thead>
               <tbody>${S.mats.map((m, i) => `<tr data-m="${i}"><td class="num">${i + 1}</td>
-                <td><input type="number" step="any" min="0" class="num" data-mk="cantidad" value="${m.cantidad ?? ''}" ${dis}></td>
-                <td><input data-mk="unidad" list="ot-unidades" value="${esc(m.unidad || '')}" ${dis}></td>
-                <td><input data-mk="descripcion" value="${esc(m.descripcion || '')}" ${dis}></td>
-                <td><input type="number" step="0.01" min="0" class="num" data-mk="valor" value="${m.valor != null && m.valor !== '' ? num(m.valor).toFixed(2) : ''}" ${dis}></td>
-                ${bloq ? '' : '<td><button type="button" class="icono-boton rp-peligro" data-quitar-mat title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>'}</tr>`).join('') || `<tr><td colspan="6" class="tk-vacio">Sin materiales.</td></tr>`}</tbody>
-              <tfoot><tr><td colspan="4">Total de la orden</td><td class="num" data-ot-total>${q(sum(S.mats.map((m) => num(m.valor))))}</td>${bloq ? '' : '<td></td>'}</tr></tfoot></table></div>
+                <td><input type="number" step="any" min="0" class="num" data-mk="cantidad" value="${m.cantidad ?? ''}" aria-label="Cantidad" ${dis}></td>
+                <td><input data-mk="unidad" list="ot-unidades" value="${esc(m.unidad || '')}" aria-label="Unidad" ${dis}></td>
+                <td><input data-mk="descripcion" value="${esc(m.descripcion || '')}" aria-label="Descripción" ${dis}></td>
+                <td><input type="number" step="0.01" min="0" class="num" data-mk="valor" value="${m.valor != null && m.valor !== '' ? num(m.valor).toFixed(2) : ''}" aria-label="Valor" ${dis}></td>
+                ${bloq ? '' : '<td><button type="button" class="icono-boton rp-peligro" data-quitar-mat title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>'}</tr>`).join('') || `<tr><td colspan="6" class="tk-vacio">Sin materiales.${bloq ? '' : ' Usa «Línea» o «Mano de obra».'}</td></tr>`}</tbody>
+              <tfoot><tr><td colspan="4">Total de la orden</td><td class="num" data-ot-total>${q(total)}</td>${bloq ? '' : '<td></td>'}</tr></tfoot></table></div>
             <datalist id="ot-unidades">${UNIDADES.map((u) => `<option value="${u}">`).join('')}</datalist>
-            ${bloq ? '' : '<div class="ot-mat-acc"><button type="button" class="boton secundario-sm" data-accion="agregar-mat"><i class="ti ti-plus" aria-hidden="true"></i> Agregar línea</button><button type="button" class="boton secundario-sm" data-accion="mano-obra"><i class="ti ti-hammer" aria-hidden="true"></i> Mano de obra</button></div>'}
           </section>
         </div>
-        <section class="ot-sec">${area('observaciones', 'Observaciones', 2)}</section>
-        ${o && ctx.admin ? `<footer class="ot-estado">${o.creado_por_nombre ? `<small>Registró ${esc(o.creado_por_nombre)} ${o.creado_en ? new Date(o.creado_en).toLocaleString('es-GT') : ''}</small>` : '<span></span>'}<div>
-          ${o.estado === 'ABIERTA' ? '<button type="button" class="boton secundario-sm" data-accion="terminar"><i class="ti ti-circle-check" aria-hidden="true"></i> Terminar</button>' : ''}
-          ${o.estado === 'TERMINADA' ? '<button type="button" class="boton secundario-sm" data-accion="reabrir">Reabrir</button><button type="button" class="boton secundario-sm" data-accion="entregar"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Entregar al cliente</button>' : ''}
-          ${o.estado !== 'ANULADA' ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></footer>` : ''}
+        <footer class="ot-pie">
+          <label class="campo ot-obs"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" ${dis}></label>
+          ${o && ctx.admin ? `<div class="ot-estado">${o.creado_por_nombre ? `<small>Registró ${esc(o.creado_por_nombre)}${o.creado_en ? `<br>${new Date(o.creado_en).toLocaleString('es-GT')}` : ''}</small>` : ''}
+            ${o.estado === 'ABIERTA' ? '<button type="button" class="boton secundario-sm" data-accion="terminar"><i class="ti ti-circle-check" aria-hidden="true"></i> Terminar</button>' : ''}
+            ${o.estado === 'TERMINADA' ? '<button type="button" class="boton secundario-sm" data-accion="reabrir">Reabrir</button><button type="button" class="boton secundario-sm" data-accion="entregar"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Entregar al cliente</button>' : ''}
+            ${o.estado !== 'ANULADA' ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div>` : ''}
+        </footer>
       </form>`;
     }
     function datosOrden(form) {
@@ -297,7 +312,7 @@
       filas: visibles().map((o) => ({ valores: [nro(o.numero), fmt.fechaDia(o.fecha_ingreso), o.fecha_entrega ? fmt.fechaDia(o.fecha_entrega) : '', o.cliente_nombre, [o.equipo, o.modelo_serie].filter(Boolean).join(' · '), o.motivo || '', tecnicos(o), num(o.total), o.estado] })) });
 
     // ---------- Eventos ----------
-    const totalVivo = () => { const t = ctx.pDet.querySelector('[data-ot-total]'); if (t) t.textContent = q(sum(S.mats.map((m) => num(m.valor)))); };
+    const totalVivo = () => { const t = q(sum(S.mats.map((m) => num(m.valor)))); ctx.pDet.querySelectorAll('[data-ot-total]').forEach((x) => { x.textContent = t; }); };
     const conservar = () => { const fm = ctx.pDet.querySelector('form.ot-form:not(.ot-conf)'); return fm ? datosOrden(fm) : null; };
     cont.addEventListener('change', (ev) => {
       const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { S.modo = 'ver'; S.actual = null; return cargar(null); }
@@ -336,7 +351,7 @@
     // Repinta el formulario sin perder lo escrito (al agregar o quitar materiales).
     function repintarForm(keep) {
       const base = S.modo === 'nueva' ? null : S.actual;
-      const fic = ctx.pDet.querySelector('.af-ficha');
+      const fic = ctx.pDet.querySelector('.ot-ficha');
       const v = keep ? { ...(base || { estado: 'ABIERTA' }), ...keep } : base;
       if (fic) fic.innerHTML = formOrden(S.modo === 'nueva' ? null : v);
       if (S.modo === 'nueva' && keep) { const fm = fic.querySelector('form'); Object.entries(keep).forEach(([k, val]) => { const el = fm.elements[k]; if (!el || val == null) return; if (el instanceof RadioNodeList) { [...el].forEach((r) => { r.checked = r.value === val; }); } else el.value = k.startsWith('hora') ? String(val).slice(0, 5) : val; }); }
