@@ -120,6 +120,61 @@
     campos: [{ k: 'tipo', titulo: 'Tipo', opciones: ['BAJA', 'AUSENCIA'] }, { k: 'codigo', titulo: 'Código', ancho: 6 }, { k: 'nombre', titulo: 'Nombre', ancho: 30 }, { k: 'indemniza', titulo: 'Indemniza', tipo: 'check' }, { k: 'con_goce', titulo: 'Con goce', tipo: 'check' }, { k: 'base_legal', titulo: 'Base legal', ancho: 26, mayus: false }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: (f) => ({ tipo: 'BAJA', codigo: `M${f.length + 1}`, nombre: 'NUEVO MOTIVO' }) });
 
+  // ===================== Parámetros Nóminas (script 404) =====================
+  const AVISO404 = 'Falta ejecutar en Supabase el script 404_nominas_parametros.sql (Parámetros Nóminas).';
+  const falta404 = (e) => { if (/nom_(tipos_planilla|tipos_prestamo|operaciones_liquidacion)|calculo|basico/.test(e?.message || '')) throw new Error(AVISO404); throw e; };
+  const deLoc404 = (tabla, orden = 'codigo') => async (ctx) => { const r = await ctx.sb.from(tabla).select('*').eq('localidad_id', ctx.sel.loc).order(orden); if (r.error) falta404(r.error); return r.data || []; };
+  const asegurar404 = (tabla) => async (ctx) => { const r = await ctx.sb.from(tabla).select('id').eq('localidad_id', ctx.sel.loc).limit(1); if (r.error) falta404(r.error); if (!r.data.length) await ctx.sb.rpc('nom_asegurar_catalogos_4', { p_localidad: ctx.sel.loc }); };
+  const cuenta = { k: 'cuenta_codigo', titulo: 'Cuenta contable', ancho: 12 };
+  const activo = { k: 'activo', titulo: 'Activo', tipo: 'check' };
+
+  window.PANTALLAS['nom-tipos-planilla'] = (cont) => grilla(cont, { titulo: 'Tipos de planillas', icono: 'ti-file-spreadsheet', tabla: 'nom_tipos_planilla', grupo: 'Nóminas · Parámetros', leer: deLoc404('nom_tipos_planilla'), antes: asegurar404('nom_tipos_planilla'),
+    ayuda: 'Planillas que maneja la empresa: ordinaria mensual o quincenal, Bono 14, aguinaldo, liquidación y extraordinarias. Cada tipo indica si calcula IGSS e ISR, si incluye la bonificación incentivo y los descuentos, y si genera la partida contable.',
+    kpis: (f) => [['Tipos', f.length], ['Ordinarias', f.filter((x) => x.clase === 'ORDINARIA').length, 'ec-fin'], ['Generan partida', f.filter((x) => x.genera_partida).length]],
+    campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'clase', titulo: 'Clase', opciones: ['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN', 'EXTRAORDINARIA'] }, { k: 'frecuencia', titulo: 'Frecuencia', opciones: ['MENSUAL', 'QUINCENAL', 'SEMANAL', 'ÚNICA'] },
+      { k: 'calcula_igss', titulo: 'IGSS', tipo: 'check' }, { k: 'calcula_isr', titulo: 'ISR', tipo: 'check' }, { k: 'incluye_bonificacion', titulo: 'Bonif. incentivo', tipo: 'check' }, { k: 'incluye_descuentos', titulo: 'Descuentos', tipo: 'check' }, { k: 'genera_partida', titulo: 'Partida', tipo: 'check' }, cuenta, activo],
+    validar: (x) => (x.clase === 'ORDINARIA' && x.frecuencia === 'ÚNICA' ? 'Una planilla ordinaria es mensual, quincenal o semanal' : null),
+    nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVA PLANILLA', clase: 'EXTRAORDINARIA', frecuencia: 'ÚNICA' }) });
+
+  // Tipos de descuentos y de bonificaciones: los conceptos de nómina de cada clase.
+  const conceptos = (tipo) => async (ctx) => { const r = await ctx.sb.from('nom_conceptos').select('*').eq('localidad_id', ctx.sel.loc).eq('tipo', tipo).order('codigo'); if (r.error) falta404(r.error); if (r.data.length && !('calculo' in r.data[0])) throw new Error(AVISO404); return r.data || []; };
+  const camposConcepto = (pre) => [{ k: 'codigo', titulo: 'Código', ancho: 6 }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'calculo', titulo: 'Cálculo', opciones: ['MONTO', 'PORCENTAJE'] }, { k: 'valor', titulo: 'Valor sugerido', tipo: 'numero' },
+    { k: 'basico', titulo: 'Básico', tipo: 'check' }, { k: 'afecto_igss', titulo: 'Afecto IGSS', tipo: 'check' }, { k: 'afecto_isr', titulo: 'Afecto ISR', tipo: 'check' }, { k: 'afecto_prestaciones', titulo: 'Afecto prestaciones', tipo: 'check' }, cuenta, activo];
+  const valConcepto = (x) => (num(x.valor) < 0 ? 'El valor no puede ser negativo' : x.calculo === 'PORCENTAJE' && num(x.valor) > 100 ? 'El porcentaje va de 0 a 100' : null);
+  const kpiConcepto = (f) => [['Tipos', f.length], ['Básicos', f.filter((x) => x.basico).length, 'ec-fin'], ['Por porcentaje', f.filter((x) => x.calculo === 'PORCENTAJE').length]];
+  window.PANTALLAS['nom-tipos-descuento'] = (cont) => grilla(cont, { titulo: 'Tipos de descuentos', icono: 'ti-receipt-2', tabla: 'nom_conceptos', grupo: 'Nóminas · Parámetros', leer: conceptos('DESCUENTO'),
+    ayuda: 'Descuentos que se asignan a los empleados (seguro médico, embargos judiciales, cuota sindical, otros). «Cálculo» indica si el valor sugerido es un monto mensual o un porcentaje del salario; se propone al asignarlo en la ficha del empleado. «Básico» lo marca como descuento habitual. El IGSS y el ISR se calculan solos y no van aquí.',
+    kpis: kpiConcepto, campos: camposConcepto(), validar: valConcepto,
+    nuevo: (f) => ({ codigo: `D${f.length + 1}`, nombre: 'NUEVO DESCUENTO', tipo: 'DESCUENTO', calculo: 'MONTO', afecto_igss: false, afecto_isr: false, afecto_prestaciones: false }) });
+  window.PANTALLAS['nom-tipos-bonificacion'] = (cont) => grilla(cont, { titulo: 'Tipos de bonificaciones', icono: 'ti-gift', tabla: 'nom_conceptos', grupo: 'Nóminas · Parámetros', leer: conceptos('INGRESO'),
+    ayuda: 'Bonificaciones e ingresos adicionales (comisiones, bonos por productividad, viáticos, horas extra pactadas). Marca si son afectos a IGSS, ISR y prestaciones; la bonificación incentivo del Decreto 37-2001 no es afecta y se toma de la ficha del empleado.',
+    kpis: kpiConcepto, campos: camposConcepto(), validar: valConcepto,
+    nuevo: (f) => ({ codigo: `B${f.length + 1}`, nombre: 'NUEVA BONIFICACIÓN', tipo: 'INGRESO', calculo: 'MONTO', afecto_igss: true, afecto_isr: true, afecto_prestaciones: true }) });
+
+  window.PANTALLAS['nom-tipos-prestamo'] = (cont) => grilla(cont, { titulo: 'Tipos de préstamos', icono: 'ti-cash-banknote', tabla: 'nom_tipos_prestamo', grupo: 'Nóminas · Parámetros', leer: deLoc404('nom_tipos_prestamo'), antes: asegurar404('nom_tipos_prestamo'),
+    ayuda: 'Préstamos y anticipos que la empresa concede al personal. Define la tasa de interés anual, el número máximo de cuotas y el monto máximo como porcentaje del salario. Las cuotas se descuentan en la planilla ordinaria hasta saldar el préstamo.',
+    kpis: (f) => [['Tipos', f.length], ['Préstamos', f.filter((x) => x.clase === 'PRÉSTAMO').length, 'ec-fin'], ['Anticipos', f.filter((x) => x.clase === 'ANTICIPO').length]],
+    campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 26 }, { k: 'clase', titulo: 'Clase', opciones: ['PRÉSTAMO', 'ANTICIPO'] }, { k: 'tasa_interes', titulo: 'Interés anual %', tipo: 'numero' }, { k: 'cuotas_maximas', titulo: 'Cuotas máx.', tipo: 'numero' },
+      { k: 'porcentaje_maximo', titulo: 'Máximo % del salario', tipo: 'numero' }, { k: 'requiere_autorizacion', titulo: 'Requiere autorización', tipo: 'check' }, cuenta, { k: 'descripcion', titulo: 'Descripción', ancho: 22, mayus: false }, activo],
+    validar: (x) => {
+      if (num(x.tasa_interes) < 0 || num(x.tasa_interes) > 100) return 'La tasa de interés va de 0 a 100 %';
+      if (num(x.cuotas_maximas) < 1 || num(x.cuotas_maximas) > 120) return 'Las cuotas van de 1 a 120';
+      if (num(x.porcentaje_maximo) <= 0) return 'El máximo debe ser mayor que cero';
+      return x.clase === 'ANTICIPO' && num(x.cuotas_maximas) > 1 ? { cuotas_maximas: 1 } : null;
+    },
+    nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO PRÉSTAMO', clase: 'PRÉSTAMO' }) });
+
+  window.PANTALLAS['nom-operaciones-liquidacion'] = (cont) => grilla(cont, { titulo: 'Operaciones para liquidaciones', icono: 'ti-file-certificate', tabla: 'nom_operaciones_liquidacion', grupo: 'Nóminas · Parámetros', leer: deLoc404('nom_operaciones_liquidacion', 'orden'), antes: asegurar404('nom_operaciones_liquidacion'),
+    ayuda: 'Rubros que integran la liquidación laboral, en el orden en que se presentan. Marca en qué casos aplica cada uno: la indemnización solo procede por despido injustificado (Código de Trabajo art. 82); aguinaldo, Bono 14 y vacaciones proporcionales se pagan en todos los casos.',
+    kpis: (f) => [['Ingresos', f.filter((x) => x.clase === 'INGRESO').length, 'ec-fin'], ['Descuentos', f.filter((x) => x.clase === 'DESCUENTO').length]],
+    clase: (x) => (x.clase === 'DESCUENTO' ? 'nom-desc' : ''),
+    campos: [{ k: 'orden', titulo: 'Orden', tipo: 'numero' }, { k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 30 }, { k: 'clase', titulo: 'Clase', opciones: ['INGRESO', 'DESCUENTO'] },
+      { k: 'calculo', titulo: 'Cálculo', opciones: ['SALARIO PENDIENTE', 'BONIFICACIÓN PENDIENTE', 'INDEMNIZACIÓN', 'AGUINALDO', 'BONO 14', 'VACACIONES', 'IGSS', 'PRÉSTAMOS', 'OTRO'] },
+      { k: 'renuncia', titulo: 'Renuncia', tipo: 'check' }, { k: 'despido_justificado', titulo: 'Despido justificado', tipo: 'check' }, { k: 'despido_injustificado', titulo: 'Despido injustificado', tipo: 'check' }, { k: 'fin_contrato', titulo: 'Fin de contrato', tipo: 'check' },
+      { k: 'base_legal', titulo: 'Base legal', ancho: 22, mayus: false }, cuenta, activo],
+    validar: (x, k) => (k === 'calculo' ? { clase: ['IGSS', 'PRÉSTAMOS'].includes(x.calculo) ? 'DESCUENTO' : x.calculo === 'OTRO' ? x.clase : 'INGRESO' } : null),
+    nuevo: (f) => ({ codigo: sigCod(f), orden: sigCod(f), nombre: 'NUEVA OPERACIÓN', clase: 'INGRESO', calculo: 'OTRO' }) });
+
   // ===================== Mantenimientos (comunes a todas las empresas) =====================
   const global = async (tabla, orden, asc = false) => { const r = await window.FIN.sb.from(tabla).select('*').order(orden, { ascending: asc }); if (r.error) throw r.error; return r.data || []; };
 
@@ -188,4 +243,7 @@
   window.NOM.asuetosNacionales = asuetosNacionales;
   window.NOM.grilla = grilla;
   void MES;
+  // Accesos del grupo Parámetros Nóminas a pantallas que ya existen.
+  window.PANTALLAS['nom-cargos'] = (cont, m, x) => window.PANTALLAS['nom-puestos'](cont, m, x);
+  window.PANTALLAS['nom-feriados'] = (cont, m, x) => window.PANTALLAS['nom-asuetos'](cont, m, x);
 })();

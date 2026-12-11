@@ -88,6 +88,8 @@
         const l = lista0();
         if (l.length) st.actualId = l[0].id; else if (ctx.admin) st.nuevo = true;
       }
+      // Valor sugerido del tipo de descuento o bonificación (script 404): porcentaje del salario o monto.
+      const sugerido = (c) => (!c || !num(c.valor) ? {} : c.calculo === 'PORCENTAJE' ? { porcentaje: num(c.valor) } : { valor: num(c.valor) });
       const etqEmp = (e) => `${e.codigo} · ${nombre(e)}`;
       // Selector de empleado de la barra superior (con anterior y siguiente).
       function selector() {
@@ -434,7 +436,7 @@
           return;
         }
         if (t.matches('[data-agregar-concepto]') && t.value) {
-          const { error } = await sb.from('nom_empleado_conceptos').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, concepto_id: Number(t.value) });
+          const { error } = await sb.from('nom_empleado_conceptos').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, concepto_id: Number(t.value), ...sugerido(B.conceptos.find((c) => c.id === Number(t.value))) });
           if (error) window.FIN.aviso(/unique|duplicate/i.test(error.message) ? 'Ya está asignado' : err(error)); return cargarTab();
         }
       });
@@ -462,7 +464,7 @@
         if (a === 'todos-conceptos') {
           const tipo = b.dataset.tipo, r = await sb.from('nom_empleado_conceptos').select('concepto_id').eq('empleado_id', st.actualId);
           const usados = new Set((r.data || []).map((x) => x.concepto_id));
-          const nuevos = B.conceptos.filter((c) => c.tipo === tipo && c.activo !== false && !usados.has(c.id)).map((c) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, concepto_id: c.id }));
+          const nuevos = B.conceptos.filter((c) => c.tipo === tipo && c.activo !== false && !usados.has(c.id)).map((c) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, concepto_id: c.id, ...sugerido(c) }));
           if (nuevos.length) { const { error } = await sb.from('nom_empleado_conceptos').insert(nuevos); if (error) window.FIN.aviso(err(error)); }
           return cargarTab();
         }

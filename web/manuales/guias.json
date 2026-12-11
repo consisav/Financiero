@@ -3365,5 +3365,70 @@
    "Elige la empresa, las fechas, el tipo de DTE y el estado; busca por cliente, NIT, serie o autorización.",
    "Selecciona una factura para ver su detalle; genera el PDF o Excel."
   ]
+ },
+ "nom-tipos-planilla": {
+  "puntos": [
+   "Tipos de planilla de la empresa con lo que calcula cada uno (IGSS, ISR, bonificación incentivo, descuentos y partida contable).",
+   "Al entrar por primera vez se crean la ordinaria mensual y quincenal, Bono 14, aguinaldo, liquidación y extraordinaria."
+  ],
+  "pasos": [
+   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Cambia cualquier dato en la tabla: se guarda al salir del campo.",
+   "Presiona «Nuevo» para agregar una planilla propia (por ejemplo, una extraordinaria de comisiones)."
+  ]
+ },
+ "nom-tipos-descuento": {
+  "puntos": [
+   "Descuentos que se asignan a los empleados en su ficha (pestaña Descuentos).",
+   "El valor sugerido (monto o porcentaje del salario) se propone al asignarlo; «Básico» marca los habituales."
+  ],
+  "pasos": [
+   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Presiona «Nuevo» y escribe el nombre del descuento.",
+   "Elige «Cálculo» (monto o porcentaje) y el valor sugerido.",
+   "Marca si es afecto a IGSS, ISR o prestaciones y anota la cuenta contable."
+  ]
+ },
+ "nom-tipos-bonificacion": {
+  "puntos": [
+   "Bonificaciones e ingresos adicionales que se asignan en la ficha del empleado (pestaña Bonificaciones).",
+   "La bonificación incentivo del Decreto 37-2001 no va aquí: se toma de la ficha."
+  ],
+  "pasos": [
+   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Presiona «Nuevo» y escribe el nombre de la bonificación.",
+   "Elige «Cálculo» y el valor sugerido, y marca su afectación a IGSS, ISR y prestaciones."
+  ]
+ },
+ "nom-tipos-prestamo": {
+  "puntos": [
+   "Préstamos y anticipos que la empresa concede: interés anual, cuotas máximas y monto máximo como porcentaje del salario.",
+   "Un anticipo se descuenta en una sola cuota."
+  ],
+  "pasos": [
+   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Presiona «Nuevo» y escribe el nombre del préstamo.",
+   "Define el interés, las cuotas máximas y el máximo del salario; marca si requiere autorización."
+  ]
+ },
+ "nom-operaciones-liquidacion": {
+  "puntos": [
+   "Rubros que integran la liquidación laboral y en qué casos aplica cada uno.",
+   "La indemnización solo procede por despido injustificado (Código de Trabajo art. 82)."
+  ],
+  "pasos": [
+   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Revisa los rubros que se crean al entrar: salario y bonificación pendientes, indemnización, aguinaldo, Bono 14, vacaciones, IGSS y préstamos.",
+   "Marca o desmarca los casos (renuncia, despido justificado, despido injustificado, fin de contrato) y ajusta el orden."
+  ]
+ },
+ "nom-cargos": {
+  "puntos": [
+   "Puestos con su departamento y salario base."
+  ],
+  "pasos": [
+   "Abre Nóminas › Catálogos › Personal › Puestos y elige {empresa}.",
+   "Presiona «Nuevo», escribe el nombre, elige el departamento y el salario de referencia."
+  ]
  }
 }

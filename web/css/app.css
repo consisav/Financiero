@@ -7518,3 +7518,5 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .ne-foto-x { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--borde); background: var(--panel); color: var(--suave); display: grid; place-items: center; cursor: pointer; font-size: 12px; padding: 0; }
 .ne-foto-x:hover { color: var(--rojo, #b91c1c); }
 @container (max-width: 640px) { .ne-cab { grid-template-columns: 84px minmax(0, 1fr); } }
+/* Nóminas › Parámetros: operaciones de liquidación que descuentan */
+.nom-cat tr.nom-desc > td:first-child { box-shadow: inset 3px 0 0 var(--rojo, #b91c1c); }

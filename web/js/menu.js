@@ -810,11 +810,20 @@ window.MODULOS = [
         { subgrupo: 'Configuración', icono: 'ti-adjustments', pantallas: [
           { id: 'nom-conceptos', nombre: 'Conceptos de ingreso y descuento', icono: 'ti-list-details', descripcion: 'Comisiones, bonos, viáticos y descuentos con su afectación a IGSS, ISR y prestaciones.' },
           { id: 'nom-parametros', nombre: 'Parámetros de nómina', icono: 'ti-adjustments', descripcion: 'IGSS laboral y patronal, bonificación incentivo, salario mínimo, ISR de asalariados y cuentas de la partida.' },
-          { id: 'nom-jornadas', nombre: 'Jornadas y horarios', icono: 'ti-clock', descripcion: 'Jornada diurna, mixta, nocturna y las propias de la empresa, con horas por día que dan el valor de la hora extra.' },
           { id: 'nom-bancos-pago', nombre: 'Bancos para el pago', icono: 'ti-building-bank', descripcion: 'Bancos con los que se acredita la planilla y el formato del archivo de pago.' },
-          { id: 'nom-tipos-empleado', nombre: 'Tipos de empleado', icono: 'ti-user-cog', descripcion: 'Clasificación del personal que se asigna en la ficha del empleado.' },
-          { id: 'nom-turnos', nombre: 'Turnos', icono: 'ti-clock-hour-4', descripcion: 'Turnos con hora de inicio y fin para la ficha del empleado.' },
           { id: 'nom-motivos', nombre: 'Motivos de baja y ausencia', icono: 'ti-tags', descripcion: 'Renuncia, despido, fin de contrato y permisos, con su indemnización y goce de salario.' }
+        ] },
+        { subgrupo: 'Parámetros Nóminas', icono: 'ti-settings-cog', pantallas: [
+          { id: 'nom-tipos-planilla', nombre: 'Tipos de planillas', icono: 'ti-file-spreadsheet', descripcion: 'Ordinaria mensual o quincenal, Bono 14, aguinaldo, liquidación y extraordinarias: qué calcula cada una.' },
+          { id: 'nom-tipos-empleado', nombre: 'Tipos de empleados', icono: 'ti-user-cog', descripcion: 'Clasificación del personal que se asigna en la ficha del empleado.' },
+          { id: 'nom-cargos', nombre: 'Cargos de empleados', icono: 'ti-briefcase', descripcion: 'Cargos o puestos con su departamento y salario base de referencia.', separador: true },
+          { id: 'nom-jornadas', nombre: 'Jornadas laborales', icono: 'ti-clock', descripcion: 'Jornada diurna, mixta, nocturna y las propias de la empresa, con horas por día que dan el valor de la hora extra.' },
+          { id: 'nom-turnos', nombre: 'Turnos de trabajo', icono: 'ti-clock-hour-4', descripcion: 'Turnos con hora de inicio y fin para la ficha del empleado.', separador: true },
+          { id: 'nom-tipos-descuento', nombre: 'Tipos de descuentos', icono: 'ti-receipt-2', descripcion: 'Seguros, embargos, cuotas y otros descuentos: monto o porcentaje sugerido y si es básico.' },
+          { id: 'nom-tipos-prestamo', nombre: 'Tipos de préstamos', icono: 'ti-cash-banknote', descripcion: 'Préstamos y anticipos: interés, cuotas máximas y monto máximo según el salario.' },
+          { id: 'nom-tipos-bonificacion', nombre: 'Tipos de bonificaciones', icono: 'ti-gift', descripcion: 'Comisiones, bonos y otros ingresos, con su afectación a IGSS, ISR y prestaciones.' },
+          { id: 'nom-operaciones-liquidacion', nombre: 'Operaciones para liquidaciones', icono: 'ti-file-certificate', descripcion: 'Rubros de la liquidación laboral y en qué casos aplica cada uno (renuncia, despido, fin de contrato).', separador: true },
+          { id: 'nom-feriados', nombre: 'Días feriados y no hábiles', icono: 'ti-calendar-event', descripcion: 'Asuetos nacionales y locales del año (Código de Trabajo art. 127).' }
         ] }
       ],
       registros: [
