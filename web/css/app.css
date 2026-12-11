@@ -7543,3 +7543,22 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .sm-linea footer .campo { min-width: 300px; }
 .sm-linea footer p { flex: 1; margin: 0; font-size: 12px; color: var(--suave); min-width: 260px; }
 .sm-botones { display: flex; gap: 8px; }
+/* Nóminas › Consulta de Empleados (diseño de la Consulta de Cheques) */
+.bk-consulta-cheques.nce .bk-filtros { grid-template-columns: auto minmax(220px, 1.4fr) 150px minmax(180px, 1fr) minmax(170px, 1fr) 140px auto; }
+.bk-consulta-cheques.nce .bk-filtros > * { grid-column: auto; grid-row: 1; }
+.nce-ficha .cq-det table { table-layout: auto; width: 100%; }
+.nce-ficha .cq-det td.num, .nce-ficha .cq-det th.num { white-space: nowrap; }
+.nce .nce-tabla { width: 100%; }
+.nce .nce-tabla td small.nce-sub { display: block; color: var(--suave); font-size: 11px; }
+.nce .nce-tabla .cqc-quien small { display: block; }
+.nce-ficha .nce-foto { position: relative; width: 58px; height: 58px; flex: none; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--acento) 14%, var(--panel)); color: var(--acento); font-weight: 700; font-size: 20px; }
+.nce-ficha .nce-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nce-ficha .nce-foto.con b { visibility: hidden; }
+.nce-ficha .tk-titulo-texto h2 .pc-marca { font-size: 11px; vertical-align: middle; margin-left: 6px; }
+.nce-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0; }
+.nce-datos dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0; }
+.nce-datos dl div { min-width: 0; }
+.nce-datos dt { font-size: 11px; color: var(--suave); }
+.nce-datos dd { margin: 0; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nce-ficha .cq-det .ta-col-titulo + .pc-lineas + .ta-col-titulo { margin-top: 12px; }
+@media (max-width: 1200px) { .nce-datos { grid-template-columns: 1fr 1fr; } .bk-consulta-cheques.nce .bk-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

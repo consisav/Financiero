@@ -3430,5 +3430,18 @@
    "Abre Nóminas › Catálogos › Personal › Puestos y elige {empresa}.",
    "Presiona «Nuevo», escribe el nombre, elige el departamento y el salario de referencia."
   ]
+ },
+ "nom-consulta-empleados": {
+  "puntos": [
+   "Listado de todos los empleados de la empresa con sus totales: activos, planilla mensual, promedio, sin afiliación IGSS y sin persona ligada.",
+   "Al elegir un empleado se ve abajo su detalle: puesto y horario, pago e IGSS, datos personales, descuentos y bonificaciones fijas, préstamos y anticipos, últimas planillas y acciones de personal."
+  ],
+  "pasos": [
+   "Abre Nóminas › Catálogos › Personal › Consulta de Empleados y elige {empresa}.",
+   "Filtra por estado, departamento o tipo de empleado; ordena con «Ordenar por» o con clic en el encabezado.",
+   "Busca por código, nombre, DPI, NIT, afiliación IGSS o puesto.",
+   "Haz clic en un empleado para ver su detalle; «Consultar» o «Ver ficha» abre su ficha en Catálogos › Empleados.",
+   "Exporta el listado a PDF o Excel."
+  ]
  }
 }

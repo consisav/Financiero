@@ -37,9 +37,11 @@
     return v;
   }
 
-  window.PANTALLAS['nom-empleados'] = function (raiz) {
-    // Estado que sobrevive al ir y volver de Datos Personas.
+  window.PANTALLAS['nom-empleados'] = function (raiz, m, ruta) {
+    // Estado que sobrevive al ir y volver de Datos Personas. «#/nominas/nom-empleados/ID» abre ese empleado
+    // (lo usa la Consulta de Empleados).
     const st = { buscar: '', ver: 'ACTIVO', actualId: null, nuevo: false, borrador: null, tab: 'descuentos', fotoNueva: null };
+    if (/^\d+$/.test(String(ruta || ''))) { st.actualId = Number(ruta); st.ver = 'TODOS'; }
     const vista = () => { const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c); empleados(c); };
     const verPersona = (id) => {
       const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c);
