@@ -7520,3 +7520,8 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 @container (max-width: 640px) { .ne-cab { grid-template-columns: 84px minmax(0, 1fr); } }
 /* Nóminas › Parámetros: operaciones de liquidación que descuentan */
 .nom-cat tr.nom-desc > td:first-child { box-shadow: inset 3px 0 0 var(--rojo, #b91c1c); }
+/* Nóminas › catálogos en tabla: que se lea completo cada campo */
+#vista .nom-cat .pc-lineas.af-compacta input.num { width: 11ch; }
+#vista .nom-cat .pc-lineas.af-compacta select { text-align: left; text-align-last: left; }
+#vista .nom-cat .pc-lineas.af-compacta th { overflow: visible; text-overflow: clip; max-width: none; }
+#vista .nom-cat .pc-lineas.af-compacta td:not(:has(input, select)) { font-variant-numeric: tabular-nums; }

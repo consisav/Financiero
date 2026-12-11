@@ -33,7 +33,8 @@
       if (c.opciones) return `<td><select data-c="${c.k}">${c.opciones.map((o) => `<option ${String(x[c.k] ?? '') === String(o) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>`;
       if (c.tipo === 'check') return `<td><input type="checkbox" data-c="${c.k}" ${x[c.k] ? 'checked' : ''}></td>`;
       const tipo = c.tipo === 'numero' ? 'type="number" step="any" class="num"' : c.tipo === 'fecha' ? 'type="date"' : c.tipo === 'hora' ? 'type="time"' : '';
-      return `<td><input data-c="${c.k}" value="${esc(String(c.tipo === 'hora' ? String(x[c.k] || '').slice(0, 5) : x[c.k] ?? ''))}" ${tipo} ${c.ancho ? `style="min-width:${c.ancho}ch"` : ''}></td>`;
+      const v0 = c.tipo === 'hora' ? String(x[c.k] || '').slice(0, 5) : c.dec != null && x[c.k] != null && x[c.k] !== '' ? num(x[c.k]).toFixed(c.dec) : x[c.k] ?? '';
+      return `<td><input data-c="${c.k}" value="${esc(String(v0))}" ${tipo} ${c.ancho ? `style="min-width:${c.ancho}ch"` : ''}></td>`;
     }
     function pintar() {
       const quitar = ed() && op.quitar !== false;
@@ -193,8 +194,8 @@
     ayuda: 'Escribe los salarios mínimos del Acuerdo Gubernativo vigente de cada año, por actividad y circunscripción económica. El mensual se calcula como diario × 365 ÷ 12 si lo dejas en cero. La ficha del empleado avisa si su salario queda abajo del mínimo (Parámetros › salario mínimo).',
     kpis: (f, x) => [['Año', x.anio], ['Registros', f.length], ['Mayor mínimo mensual', `Q ${fmt.monto(Math.max(0, ...f.map((y) => num(y.salario_mensual))))}`, 'ec-fin']],
     vacio: 'Sin salarios mínimos para el año: agrega una fila por actividad con «Nuevo».',
-    campos: [{ k: 'actividad', titulo: 'Actividad', opciones: ['NO AGRÍCOLA', 'AGRÍCOLA', 'EXPORTADORA Y DE MAQUILA'] }, { k: 'circunscripcion', titulo: 'Circunscripción', opciones: ['CIRCUNSCRIPCIÓN 1', 'CIRCUNSCRIPCIÓN 2'] }, { k: 'salario_diario', titulo: 'Diario Q', tipo: 'numero' }, { k: 'salario_mensual', titulo: 'Mensual Q', tipo: 'numero' },
-      { k: 'bonificacion', titulo: 'Bonificación Q', tipo: 'numero' }, { k: 'total', titulo: 'Total mensual', calc: (x) => fmt.monto(num(x.salario_mensual) + num(x.bonificacion)) }, { k: 'acuerdo', titulo: 'Acuerdo Gubernativo', ancho: 22, mayus: false }, { k: 'activo', titulo: 'Vigente', tipo: 'check' }],
+    campos: [{ k: 'actividad', titulo: 'Actividad', opciones: ['NO AGRÍCOLA', 'AGRÍCOLA', 'EXPORTADORA Y DE MAQUILA'] }, { k: 'circunscripcion', titulo: 'Circunscripción', opciones: ['CIRCUNSCRIPCIÓN 1', 'CIRCUNSCRIPCIÓN 2'] }, { k: 'salario_diario', titulo: 'Diario Q', tipo: 'numero', dec: 2, ancho: 10 }, { k: 'salario_mensual', titulo: 'Mensual Q', tipo: 'numero', dec: 2, ancho: 12 },
+      { k: 'bonificacion', titulo: 'Bonificación Q', tipo: 'numero', dec: 2, ancho: 10 }, { k: 'total', titulo: 'Total mensual Q', calc: (x) => fmt.monto(num(x.salario_mensual) + num(x.bonificacion)) }, { k: 'acuerdo', titulo: 'Acuerdo Gubernativo', ancho: 34, mayus: false }, { k: 'activo', titulo: 'Vigente', tipo: 'check' }],
     validar: (x, k) => (k === 'salario_diario' && !num(x.salario_mensual) ? { salario_mensual: r2(num(x.salario_diario) * 365 / 12) } : null), repintar: true,
     nuevo: (f, x) => { const usadas = new Set(f.map((y) => `${y.actividad}|${y.circunscripcion}`)); const op = ['NO AGRÍCOLA', 'AGRÍCOLA', 'EXPORTADORA Y DE MAQUILA'].flatMap((a) => ['CIRCUNSCRIPCIÓN 1', 'CIRCUNSCRIPCIÓN 2'].map((c) => [a, c])).find(([a, c]) => !usadas.has(`${a}|${c}`)); if (!op) { window.FIN.aviso('Ya están todas las actividades y circunscripciones del año'); return null; } return { anio: x.anio, actividad: op[0], circunscripcion: op[1], bonificacion: 250 }; } });
 
