@@ -803,7 +803,7 @@ window.MODULOS = [
     subgrupos: {
       catalogos: [
         { subgrupo: 'Personal', icono: 'ti-users', pantallas: [
-          { id: 'nom-empleados', nombre: 'Empleados', icono: 'ti-users', descripcion: 'Ficha del empleado: DPI, NIT, afiliación IGSS, puesto, jornada, salario, bonificación y cuenta para el pago.' },
+          { id: 'nom-empleados', nombre: 'Empleados', icono: 'ti-users', descripcion: 'Ficha del empleado ligada a Datos Personas: tipo de empleado, departamento, cargo, jornada, turno, reloj, IGSS, pago y pestañas de descuentos, bonificaciones, responsabilidades, suspensiones, inasistencias, vacaciones, records, historia y salario.' },
           { id: 'nom-departamentos', nombre: 'Departamentos', icono: 'ti-sitemap', descripcion: 'Departamentos que agrupan la planilla y el costo de personal.' },
           { id: 'nom-puestos', nombre: 'Puestos', icono: 'ti-briefcase', descripcion: 'Puestos con su departamento y salario base de referencia.' }
         ] },
@@ -812,6 +812,8 @@ window.MODULOS = [
           { id: 'nom-parametros', nombre: 'Parámetros de nómina', icono: 'ti-adjustments', descripcion: 'IGSS laboral y patronal, bonificación incentivo, salario mínimo, ISR de asalariados y cuentas de la partida.' },
           { id: 'nom-jornadas', nombre: 'Jornadas y horarios', icono: 'ti-clock', descripcion: 'Jornada diurna, mixta, nocturna y las propias de la empresa, con horas por día que dan el valor de la hora extra.' },
           { id: 'nom-bancos-pago', nombre: 'Bancos para el pago', icono: 'ti-building-bank', descripcion: 'Bancos con los que se acredita la planilla y el formato del archivo de pago.' },
+          { id: 'nom-tipos-empleado', nombre: 'Tipos de empleado', icono: 'ti-user-cog', descripcion: 'Clasificación del personal que se asigna en la ficha del empleado.' },
+          { id: 'nom-turnos', nombre: 'Turnos', icono: 'ti-clock-hour-4', descripcion: 'Turnos con hora de inicio y fin para la ficha del empleado.' },
           { id: 'nom-motivos', nombre: 'Motivos de baja y ausencia', icono: 'ti-tags', descripcion: 'Renuncia, despido, fin de contrato y permisos, con su indemnización y goce de salario.' }
         ] }
       ],

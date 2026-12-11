@@ -95,6 +95,19 @@
     puedeQuitar: (x) => !['DIURNA', 'MIXTA', 'NOCTURNA'].includes(x.codigo),
     nuevo: (f) => ({ codigo: `J${f.length + 1}`, nombre: 'NUEVA JORNADA', horas_dia: 8, horas_semana: 44 }) });
 
+  // Tipos de empleado y turnos (script 402): se eligen en la ficha del empleado.
+  const falta402 = (e) => { if (/nom_(tipos_empleado|turnos)/.test(e?.message || '')) throw new Error('Falta ejecutar en Supabase el script 402_nominas_empleado_ficha.sql (ficha del empleado).'); throw e; };
+  const deLoc402 = (tabla) => async (ctx) => { const r = await ctx.sb.from(tabla).select('*').eq('localidad_id', ctx.sel.loc).order('codigo'); if (r.error) falta402(r.error); return r.data || []; };
+  const asegurar402 = async (ctx) => { const r = await ctx.sb.from('nom_tipos_empleado').select('id').eq('localidad_id', ctx.sel.loc).limit(1); if (r.error) falta402(r.error); if (!r.data.length) await ctx.sb.rpc('nom_asegurar_catalogos_3', { p_localidad: ctx.sel.loc }); };
+  window.PANTALLAS['nom-tipos-empleado'] = (cont) => grilla(cont, { titulo: 'Tipos de empleado', icono: 'ti-user-cog', tabla: 'nom_tipos_empleado', grupo: 'Nóminas · Catálogos', leer: deLoc402('nom_tipos_empleado'), antes: asegurar402,
+    ayuda: 'Clasificación del personal (gerencia, administrativo, operativo, ventas, temporal…). Se asigna en la ficha del empleado, junto a la persona.',
+    campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 32 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
+    nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO TIPO' }) });
+  window.PANTALLAS['nom-turnos'] = (cont) => grilla(cont, { titulo: 'Turnos', icono: 'ti-clock-hour-4', tabla: 'nom_turnos', grupo: 'Nóminas · Catálogos', leer: deLoc402('nom_turnos'), antes: asegurar402,
+    ayuda: 'Turnos de trabajo con su hora de inicio y de fin. Se asignan en la ficha del empleado junto a la jornada (la jornada da las horas por día para la hora extra).',
+    campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 26 }, { k: 'hora_inicio', titulo: 'Inicio', tipo: 'hora' }, { k: 'hora_fin', titulo: 'Fin', tipo: 'hora' }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
+    nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO TURNO', hora_inicio: '08:00', hora_fin: '17:00' }) });
+
   window.PANTALLAS['nom-bancos-pago'] = (cont) => grilla(cont, { titulo: 'Bancos para el pago', icono: 'ti-building-bank', tabla: 'nom_bancos_pago', grupo: 'Nóminas · Catálogos', leer: deLoc('nom_bancos_pago'),
     ayuda: 'Bancos con los que la empresa acredita la planilla: la cuenta de la empresa y el formato del archivo (Excel, CSV o texto). El nombre del banco debe ser igual al que tiene cada empleado en su ficha.',
     campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'banco', titulo: 'Banco', ancho: 24 }, { k: 'cuenta_empresa', titulo: 'Cuenta de la empresa', ancho: 16 }, { k: 'tipo_cuenta', titulo: 'Tipo', opciones: ['MONETARIA', 'AHORRO'] },

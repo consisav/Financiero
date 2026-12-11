@@ -1,0 +1,389 @@
+// Nóminas › Catálogos › Empleados (script 402): ficha del empleado con el diseño del sistema anterior.
+//   Arriba la definición de la persona: el empleado se liga a la ficha general de Datos Personas (persona_id).
+//   «Nueva Persona» abre Datos Personas dentro de esta pantalla y al guardar regresa con la persona elegida;
+//   «Ver Datos Exist.» abre la ficha de la persona ligada. Nombres, DPI, NIT, nacimiento, sexo, correo, teléfono,
+//   dirección, estado civil, escolaridad y profesión se copian de la persona al guardar el empleado (la planilla,
+//   las boletas y los informes los leen del empleado).
+//   Banda azul: departamento, cargo (puesto), jornada, turno y estado. Luego reloj, locker, fechas del puesto,
+//   vacaciones, forma de pago, IGSS, IRTRA y tipo de sangre.
+//   Pestañas: Descuentos y Bonificaciones fijas (se aplican en cada planilla ordinaria), Responsabilidades, Suspensiones,
+//   Inasistencias, Vacaciones, Records, Historia (acciones de personal y planillas) y Cuentas/Confidencial (salario).
+// Usa las utilidades de nominas.js (window.NOM) y la pantalla de datos_personas.js.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt } = window.BANCOS;
+  const N = window.NOM;
+  const { num, r2, q, sum, col, kpi, empresaDe, faltaScript, nombre, marca, botonesExp, exportar, baseNomina, deptoTxt, MES, dias } = N;
+  window.PANTALLAS = window.PANTALLAS || {};
+  const AVISO402 = 'Falta ejecutar en Supabase el script 402_nominas_empleado_ficha.sql (ficha del empleado).';
+  const err = (e) => (/nom_(tipos_empleado|turnos|empleado_conceptos|empleado_registros)|persona_id|tipo_empleado_id|turno_id/.test(e?.message || '') ? AVISO402 : window.UI.traducirError(e));
+  const sigCod = (f) => Math.max(0, ...f.map((x) => Number(x.codigo) || 0)) + 1;
+  const SANGRE = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+  const PESTANAS = [['descuentos', 'Descuentos'], ['bonificaciones', 'Bonificaciones'], ['responsabilidades', 'Responsabilidades'], ['suspensiones', 'Suspensiones'], ['inasistencias', 'Inasistencias'], ['vacaciones', 'Vacaciones'], ['records', 'Records'], ['historia', 'Historia'], ['confidencial', 'Cuentas/Confidencial']];
+  const CLASES = {
+    RESPONSABILIDAD: ['EQUIPO', 'HERRAMIENTA', 'VEHÍCULO', 'FONDO O CAJA', 'LLAVES', 'UNIFORME', 'OTRO'],
+    RECORD: ['RECONOCIMIENTO', 'LLAMADA DE ATENCIÓN', 'AMONESTACIÓN', 'CAPACITACIÓN', 'EVALUACIÓN', 'OTRO']
+  };
+  const iniciales = (t) => (String(t || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('') || '?').toUpperCase();
+  const etqPersona = (p) => `${p.codigo} · ${[p.nombres, p.apellidos].filter(Boolean).join(' ')}${p.dpi ? ` · DPI ${p.dpi}` : p.nit ? ` · NIT ${p.nit}` : ''}`;
+  const fechaHora = (t) => (t ? new Date(t).toLocaleString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+
+  // Datos de la persona que se copian al empleado.
+  function dePersona(p, cat, con400) {
+    const c = (id) => cat.find((x) => x.id === id)?.nombre || null;
+    const v = { persona_id: p.id, nombres: String(p.nombres || '').toUpperCase(), apellidos: String(p.apellidos || '').toUpperCase(), dpi: p.dpi || null, nit: p.nit || null, fecha_nacimiento: p.fecha_nacimiento || null,
+      genero: p.sexo === 'MASCULINO' ? 'M' : p.sexo === 'FEMENINO' ? 'F' : null, correo: p.correo || null, telefono: (p.telefonos || []).find((t) => t.numero)?.numero || null };
+    if (con400) Object.assign(v, { direccion: (p.direccion || p.direccion_facturacion || '').toUpperCase() || null, nacionalidad: p.nacionalidad || null, estado_civil: p.estado_civil ? (/\(A\)$/.test(p.estado_civil) ? p.estado_civil : `${p.estado_civil}(A)`) : null, escolaridad: c(p.escolaridad_id), profesion: c(p.profesion_id) });
+    return v;
+  }
+
+  window.PANTALLAS['nom-empleados'] = function (raiz) {
+    // Estado que sobrevive al ir y volver de Datos Personas.
+    const st = { buscar: '', ver: 'ACTIVO', actualId: null, nuevo: false, borrador: null, tab: 'descuentos' };
+    const vista = () => { const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c); empleados(c); };
+    const verPersona = (id) => {
+      const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c);
+      window.PANTALLAS['datos-personas'](c, null, { id, tipo: 'EMPLEADO', grupo: 'Nóminas · Empleados', textoVolver: 'Volver a Empleados',
+        volver: (p) => { if (p && st.borrador) st.borrador.persona_id = p.id; vista(); } });
+    };
+    vista();
+
+    function empleados(cont) {
+      const ctx = montar(cont, { titulo: 'Empleados', icono: 'ti-users', clase: 'bk-movimientos bm-solo cx-rep nom-emp ne', grupo: 'Nóminas · Catálogos' });
+      const { sb } = ctx;
+      let B = null;
+      const X = { tipos: [], turnos: [], bancos: [], personas: [], cat: [], ok402: true, ok400: false };
+      const actual = () => (B ? B.empleados.find((x) => x.id === st.actualId) || null : null);
+
+      async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+      async function cargar() {
+        if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-users'); return; }
+        try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
+        await extras();
+        if (st.actualId && !actual()) st.actualId = null;
+        ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVO', 'SUSPENDIDO', 'BAJA', 'TODOS'].map((x) => `<option ${st.ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(st.buscar)}" placeholder="Código, nombre, DPI…"></label>`,
+          `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo empleado</button>' : ''}${botonesExp}`);
+        pintar();
+      }
+      async function extras() {
+        const loc = ctx.sel.loc, org = ctx.sel.org;
+        const leer = () => Promise.all([sb.from('nom_tipos_empleado').select('*').eq('localidad_id', loc).order('codigo'), sb.from('nom_turnos').select('*').eq('localidad_id', loc).order('codigo')]);
+        let [t, u] = await leer();
+        X.ok402 = !t.error;
+        if (X.ok402 && !(t.data || []).length && ctx.admin) { await sb.rpc('nom_asegurar_catalogos_3', { p_localidad: loc }); [t, u] = await leer(); }
+        X.tipos = t.data || []; X.turnos = u.error ? [] : u.data || [];
+        const [bp, pe, ca] = await Promise.all([sb.from('nom_bancos_pago').select('codigo, banco').eq('localidad_id', loc).eq('activo', true).order('codigo'),
+          window.UI.todo(sb.from('personas').select('id, codigo, nombres, apellidos, dpi, nit, activo').eq('organizacion_id', org).order('codigo')),
+          sb.from('personas_catalogos').select('id, tipo, codigo, nombre').eq('organizacion_id', org)]);
+        X.bancos = bp.error ? [] : bp.data || []; X.personas = pe.error ? [] : pe.data || []; X.cat = ca.error ? [] : ca.data || [];
+        X.ok400 = B.jornadas.length > 0;
+      }
+
+      const lista0 = () => B.empleados.filter((e) => (st.ver === 'TODOS' || e.estado === st.ver) && (!st.buscar || `${e.codigo} ${nombre(e)} ${e.dpi || ''}`.toLowerCase().includes(st.buscar.toLowerCase())));
+      const filasLista = () => lista0().map((e) => `<tr data-e="${e.id}" class="${st.actualId === e.id && !st.nuevo ? 'actual' : ''}"><td class="num">${e.codigo}</td><td>${esc(nombre(e))}</td><td>${marca(e.estado)}</td></tr>`).join('') || '<tr><td colspan="3" class="tk-vacio">Sin empleados. Agrega uno con «Nuevo empleado».</td></tr>';
+
+      function pintar() {
+        const act = B.empleados.filter((e) => e.estado === 'ACTIVO');
+        const e = st.nuevo ? null : actual();
+        ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ne-cuerpo">
+          ${X.ok402 ? '' : `<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${AVISO402}</p>`}
+          <div class="ec-kpis">${kpi('Empleados activos', act.length)}${kpi('Planilla base mensual', q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion)))))}${kpi('Salario promedio', q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0))}${kpi('Departamentos', B.deptos.length)}</div>
+          <div class="ne-split"><div class="pc-lineas cx-tabla iv-tabla pr-tabla ne-lista"><table><thead><tr><th class="num">Emp.</th><th>Nombre</th><th>Estado</th></tr></thead><tbody>${filasLista()}</tbody></table></div>
+            <div class="ne-ficha-c">${st.nuevo || e ? ficha(e) : '<p class="ck-elige"><i class="ti ti-user" aria-hidden="true"></i> Elige un empleado de la lista o crea uno con «Nuevo empleado».</p>'}</div></div></div>`;
+        window.CUENTAS_XLSX.ajustarAlto(cont);
+        cargarTab();
+      }
+
+      function ficha(e) {
+        const base = e || { codigo: sigCod(B.empleados), fecha_ingreso: fmt.hoy(), inicio_puesto: fmt.hoy(), tipo_contrato: 'INDEFINIDO', jornada: 'DIURNA', salario_base: B.par.salario_minimo || 0, bonificacion: B.par.bonificacion_incentivo || 250, forma_pago: 'TRANSFERENCIA', estado: 'ACTIVO', dias_vacaciones: 15, tipo_cuenta: 'MONETARIA', tipo_empleado_id: X.tipos[0]?.id || null };
+        const bo = st.borrador && st.borrador.de === (e ? e.id : 'nuevo') ? st.borrador : null;
+        const v = { ...base, ...(bo || {}) };
+        const dis = ctx.admin ? '' : 'disabled';
+        const val = (k) => esc(String(v[k] ?? ''));
+        const inp = (k, extra = '') => `<input name="${k}" value="${val(k)}" ${dis} ${extra}>`;
+        const fecha = (k) => `<input type="date" name="${k}" value="${esc(String(v[k] || ''))}" ${dis}>`;
+        const chk = (k) => `<input type="checkbox" name="${k}" ${v[k] === true || v[k] === 'true' || v[k] === 'on' ? 'checked' : ''} ${dis}>`;
+        const sel = (k, ops, vacio = '—', extra = '') => `<select name="${k}" ${dis} ${extra}>${vacio !== null ? `<option value="">${vacio}</option>` : ''}${ops.map(([a, b, c]) => `<option value="${esc(String(a))}" ${c != null ? `data-cod="${esc(String(c))}"` : ''} ${String(v[k] ?? '') === String(a) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+        const codigo = (lista, id) => esc(String(lista.find((x) => String(x.id) === String(id))?.codigo ?? ''));
+        const conMini = (k, lista, ops) => `<span class="ne-mini-c"><input class="ne-mini" value="${codigo(lista, v[k])}" readonly tabindex="-1" aria-hidden="true">${sel(k, ops, '—', 'data-mini')}</span>`;
+        const per = X.personas.find((p) => String(p.id) === String(v.persona_id || ''));
+        const persTxt = per ? etqPersona(per) : '';
+        const jornadas = B.jornadas.length ? B.jornadas.filter((j) => j.activo || j.codigo === v.jornada).map((j) => [j.codigo, `${j.nombre} (${num(j.horas_dia)} h)`, j.codigo]) : [['DIURNA', 'Diurna (8 h)', 'D'], ['MIXTA', 'Mixta (7 h)', 'M'], ['NOCTURNA', 'Nocturna (6 h)', 'N']];
+        const hora = (t) => String(t || '').slice(0, 5);
+        const bancos = [...X.bancos.map((b) => [b.banco, `${b.codigo} · ${b.banco}`]), ...(v.banco && !X.bancos.some((b) => b.banco === v.banco) ? [[v.banco, v.banco]] : [])];
+        const motivos = B.motivos.filter((m) => m.tipo === 'BAJA').map((m) => [m.nombre, m.nombre]);
+        if (v.motivo_baja && !motivos.some((m) => m[0] === v.motivo_baja)) motivos.push([v.motivo_baja, v.motivo_baja]);
+        const actualiza = e && (e.modificado_en || e.creado_en) ? `${e.modificado_por_nombre || e.creado_por_nombre || ''} ${fechaHora(e.modificado_en || e.creado_en)}`.trim() : '';
+        const sinPersona = e && !v.persona_id;
+        return `<form class="ne-form" novalidate autocomplete="off">
+          <div class="ne-top">
+            <div class="ne-emp"><label class="ne-emp-c"><span>EMP.</span><input name="codigo" type="number" value="${val('codigo')}" ${dis}></label><div class="ne-foto" aria-hidden="true">${esc(iniciales(per ? `${per.nombres} ${per.apellidos || ''}` : nombre(v)))}</div>${e ? marca(e.estado) : '<span class="pc-marca pendiente">NUEVO</span>'}</div>
+            <div class="ne-per">
+              <div class="ne-l"><span class="ne-et">Persona</span><input class="ne-mini" data-per-cod value="${per ? esc(String(per.codigo)) : ''}" readonly tabindex="-1" aria-hidden="true">
+                <input name="persona" class="ne-grande" list="ne-personas" value="${esc(persTxt || (sinPersona ? nombre(v) : ''))}" placeholder="Busca la persona por nombre, DPI o NIT" ${dis}>
+                <datalist id="ne-personas">${X.personas.filter((p) => p.activo !== false).map((p) => `<option value="${esc(etqPersona(p))}"></option>`).join('')}</datalist>
+                ${ctx.admin ? '<button type="button" class="boton secundario-sm ne-btn" data-accion="nueva-persona"><i class="ti ti-user-plus" aria-hidden="true"></i> Nueva Persona</button>' : ''}</div>
+              <div class="ne-l"><span class="ne-et">Tipo<br>Empleado</span>${conMini('tipo_empleado_id', X.tipos, X.tipos.filter((t) => t.activo || String(t.id) === String(v.tipo_empleado_id)).map((t) => [t.id, t.nombre, t.codigo]))}
+                <button type="button" class="boton secundario-sm ne-btn" data-accion="ver-persona" ${v.persona_id ? '' : 'disabled'}><i class="ti ti-id" aria-hidden="true"></i> Ver Datos Exist.</button></div>
+              <input type="hidden" name="persona_id" value="${esc(String(v.persona_id || ''))}">
+              ${sinPersona ? '<p class="ne-nota pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Este empleado aún no está ligado a una persona: búscala arriba o créala con «Nueva Persona».</p>' : ''}
+            </div>
+          </div>
+          <div class="ne-azul">
+            <div class="ne-azul-g">
+              <label class="ne-c"><span>Depto.</span>${conMini('departamento_id', B.deptos, B.deptos.map((d) => [d.id, d.nombre, d.codigo]))}</label>
+              <label class="ne-c"><span>Cargo.</span>${conMini('puesto_id', B.puestos, B.puestos.map((p) => [p.id, p.nombre, p.codigo]))}</label>
+              <div class="ne-c ne-jt"><label><span>Jornada.</span><span class="ne-mini-c"><input class="ne-mini" value="${esc(String(jornadas.find((j) => j[0] === v.jornada)?.[2] ?? ''))}" readonly tabindex="-1" aria-hidden="true">${sel('jornada', jornadas, null, 'data-mini')}</span></label>
+                <label><span>Turno</span>${conMini('turno_id', X.turnos, X.turnos.filter((t) => t.activo || String(t.id) === String(v.turno_id)).map((t) => [t.id, `${t.nombre}${t.hora_inicio ? ` [${hora(t.hora_inicio)} - ${hora(t.hora_fin)}]` : ''}`, t.codigo]))}</label></div>
+            </div>
+            <div class="ne-estado"><b>ESTADO</b>${sel('estado', [['ACTIVO', 'ACTIVO'], ['SUSPENDIDO', 'SUSPENDIDO'], ['BAJA', 'BAJA']], null)}
+              <label class="ne-motivo" ${v.estado === 'BAJA' ? '' : 'hidden'}><span>Motivo de baja</span>${motivos.length ? sel('motivo_baja', motivos) : inp('motivo_baja')}</label></div>
+          </div>
+          <div class="ne-f4">
+            <div class="ne-b"><label class="ne-k"><span>Marca reloj</span>${chk('marca_reloj')}</label><label class="ne-k"><span>Paga extras</span>${chk('paga_extras')}</label></div>
+            <div class="ne-b"><label class="ne-c"><span>Clave</span>${inp('clave_reloj', 'class="ne-centro"')}</label><label class="ne-c"><span># Locker</span>${inp('locker', 'class="ne-centro"')}</label></div>
+            <div class="ne-b"><label class="ne-c"><span>Fecha ingreso</span>${fecha('fecha_ingreso')}</label><label class="ne-c"><span>Inicio puesto</span>${fecha('inicio_puesto')}</label></div>
+            <div class="ne-b"><label class="ne-c"><span>Fin puesto</span>${fecha('fin_puesto')}</label><label class="ne-c"><span>Fecha liq.</span>${fecha('fecha_baja')}</label></div>
+          </div>
+          <div class="ne-f4 ne-f4b">
+            <div class="ne-b ne-v"><label><span>Empleado anterior</span>${inp('empleado_anterior')}</label><label><span>Días vacaciones</span><input type="number" min="0" max="60" name="dias_vacaciones" value="${val('dias_vacaciones')}" class="ne-centro" ${dis}></label></div>
+            <div class="ne-b"><label class="ne-c"><span>Forma pago</span>${sel('forma_pago', [['TRANSFERENCIA', 'TRANSFERENCIA'], ['CHEQUE', 'CHEQUE'], ['EFECTIVO', 'EFECTIVO']], null)}</label><label class="ne-c"><span>Banco</span>${bancos.length ? sel('banco', bancos) : inp('banco')}</label><label class="ne-c"><span>Cuenta bancaria</span>${inp('cuenta_bancaria')}</label></div>
+            <div class="ne-b"><label class="ne-c"><span>Afiliación I.G.S.S.</span>${inp('igss_afiliacion')}</label><label class="ne-c"><span>Suspendido IGSS</span>${sel('suspendido_igss', [['false', 'No'], ['true', 'Sí']], null)}</label><label class="ne-k"><span>Paga IRTRA</span>${chk('paga_irtra')}</label></div>
+            <div class="ne-b ne-v"><label><span>Tipo sangre</span>${sel('tipo_sangre', SANGRE.map((x) => [x, x]))}</label><label><span>Actualiza</span><input value="${esc(actualiza)}" readonly tabindex="-1"></label></div>
+          </div>
+          <nav class="ne-tabs" role="tablist">${PESTANAS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${st.tab === k ? 'activa' : ''}" aria-selected="${st.tab === k}">${t}</button>`).join('')}</nav>
+          <div class="ne-panel">
+            <div class="ne-tabcont" ${st.tab === 'confidencial' ? 'hidden' : ''}></div>
+            <div class="ne-conf" ${st.tab === 'confidencial' ? '' : 'hidden'}>${confidencial(v, inp, sel, dis)}</div>
+          </div>
+          ${num(v.salario_base) && num(B.par.salario_minimo) && num(v.salario_base) < num(B.par.salario_minimo) ? '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El salario (Cuentas/Confidencial) es menor al salario mínimo de los parámetros.</p>' : ''}
+          <p class="modal-error tk-error" role="alert"></p>
+          ${ctx.admin ? `<div class="pr-nueva-acc">${st.nuevo || bo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm" ${X.ok402 ? '' : 'disabled'}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
+        </form>`;
+      }
+
+      function confidencial(v, inp, sel, dis) {
+        const n = (k, l, step = '0.01') => `<label class="campo"><span>${l}</span><input type="number" step="${step}" name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis}></label>`;
+        const t = (k, l) => `<label class="campo"><span>${l}</span>${inp(k)}</label>`;
+        const s = (k, l, ops, vacio = '—') => `<label class="campo"><span>${l}</span>${sel(k, ops.map((x) => (Array.isArray(x) ? x : [x, x])), vacio)}</label>`;
+        const per = X.personas.find((p) => String(p.id) === String(v.persona_id || ''));
+        const dato = (l, x) => `<div><small>${l}</small><b>${esc(x || '—')}</b></div>`;
+        return `<div class="ne-sec"><h4><i class="ti ti-lock" aria-hidden="true"></i> Salario y contrato</h4><div class="sat-g">
+            ${n('salario_base', 'Salario base mensual Q *')}${n('bonificacion', 'Bonificación incentivo Q')}${s('tipo_contrato', 'Contrato', [['INDEFINIDO', 'Indefinido'], ['PLAZO FIJO', 'Plazo fijo'], ['POR OBRA', 'Por obra']], null)}
+            ${X.ok400 ? s('tipo_cuenta', 'Tipo de cuenta bancaria', [['MONETARIA', 'Monetaria'], ['AHORRO', 'Ahorro']], null) : ''}</div></div>
+          ${X.ok400 ? `<div class="ne-sec"><h4><i class="ti ti-file-certificate" aria-hidden="true"></i> Informe del Empleador y emergencias</h4><div class="sat-g">
+            ${n('hijos', 'Hijos', '1')}${s('pueblo', 'Pueblo de pertenencia', ['MAYA', 'GARÍFUNA', 'XINCA', 'LADINO / MESTIZO', 'OTRO'])}${t('idioma', 'Idioma')}${s('discapacidad', 'Discapacidad', [['false', 'No'], ['true', 'Sí']], null)}
+            ${t('irtra_carne', 'Carné IRTRA')}${t('licencia', 'Licencia de conducir')}${t('contacto_emergencia', 'Contacto de emergencia')}${t('telefono_emergencia', 'Teléfono de emergencia')}</div></div>` : ''}
+          <div class="ne-sec"><h4><i class="ti ti-id" aria-hidden="true"></i> Datos de la persona <small>(se cambian en Datos Personas con «Ver Datos Exist.»)</small></h4>
+            <div class="ne-datos">${dato('DPI', v.dpi)}${dato('NIT', v.nit)}${dato('Nacimiento', v.fecha_nacimiento ? fmt.fechaDia(v.fecha_nacimiento) : '')}${dato('Sexo', v.genero === 'M' ? 'Masculino' : v.genero === 'F' ? 'Femenino' : '')}${dato('Teléfono', v.telefono)}${dato('Correo', v.correo)}${X.ok400 ? `${dato('Dirección', v.direccion)}${dato('Estado civil', v.estado_civil)}${dato('Escolaridad', v.escolaridad)}${dato('Profesión', v.profesion)}` : ''}</div>
+            ${per && String(per.id) !== String(st.actualId ? actual()?.persona_id : '') ? '<p class="ne-nota">Los datos de la persona elegida se copian al guardar.</p>' : ''}</div>`;
+      }
+
+      // ---------- Pestañas ----------
+      async function cargarTab() {
+        const caja = ctx.pDet.querySelector('.ne-tabcont'); if (!caja) return;
+        const t = st.tab; if (t === 'confidencial') return;
+        const e = st.nuevo ? null : actual();
+        if (!e) { caja.innerHTML = '<p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Guarda el empleado para ver y registrar esta pestaña.</p>'; return; }
+        caja.innerHTML = '<p class="ne-nota">Cargando…</p>';
+        let html;
+        try { html = await TABS[t](e); } catch (x) { html = `<p class="ne-nota pc-rojo">${esc(err(x))}</p>`; }
+        if (st.tab === t && caja.isConnected) caja.innerHTML = html;
+      }
+      const tablaHtml = (cab, filas, vacio) => `<div class="ne-tabla-c"><table class="ne-tabla"><thead><tr>${cab.map(([t, c]) => `<th class="${c || ''}">${t}</th>`).join('')}</tr></thead><tbody>${filas.join('') || `<tr><td colspan="${cab.length}" class="tk-vacio">${vacio}</td></tr>`}</tbody></table></div>`;
+      const td = (x, c = '') => `<td class="${c}">${esc(String(x ?? ''))}</td>`;
+
+      async function tabConceptos(e, tipo) {
+        const r = await sb.from('nom_empleado_conceptos').select('*').eq('empleado_id', e.id).order('id'); if (r.error) throw r.error;
+        const cons = B.conceptos.filter((c) => c.tipo === tipo);
+        const filas = (r.data || []).filter((x) => cons.some((c) => c.id === x.concepto_id));
+        const libres = cons.filter((c) => c.activo !== false && !filas.some((x) => x.concepto_id === c.id));
+        const ed = ctx.admin ? '' : 'disabled';
+        const auto = tipo === 'DESCUENTO'
+          ? [['IGSS', 'IGSS LABORAL (automático)', `${num(B.par.igss_laboral)}`, ''], ['ISR', 'ISR EMPLEADOS (automático, según la tabla del año)', '', '']]
+          : [['B.I.', 'BONIFICACIÓN INCENTIVO (Decreto 37-2001)', '', fmt.monto(e.bonificacion)]];
+        const rows = [...auto.map(([c, d, p, v]) => `<tr class="ne-auto"><td class="ne-centro">${c}</td><td>${d}</td><td class="num">${p}</td><td class="num">${v}</td><td class="ne-centro"><input type="checkbox" checked disabled></td><td class="ne-centro"><input type="checkbox" disabled></td><td></td></tr>`),
+          ...filas.map((x) => { const c = cons.find((y) => y.id === x.concepto_id); return `<tr data-ec-id="${x.id}" class="${x.suspender ? 'ne-susp' : ''}"><td class="ne-centro">${esc(c.codigo)}</td><td>${esc(c.nombre)}</td>
+            <td><input data-ec="porcentaje" type="number" step="0.001" min="0" max="100" class="num" value="${num(x.porcentaje) || ''}" ${ed}></td><td><input data-ec="valor" type="number" step="0.01" min="0" class="num" value="${num(x.valor) ? r2(x.valor).toFixed(2) : ''}" ${ed}></td>
+            <td class="ne-centro"><input data-ec="parte_salario" type="checkbox" ${x.parte_salario ? 'checked' : ''} ${ed}></td><td class="ne-centro"><input data-ec="suspender" type="checkbox" ${x.suspender ? 'checked' : ''} ${ed}></td>
+            <td>${ctx.admin ? '<button type="button" class="icono-boton rp-peligro" data-quitar-ec title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>`; })];
+        const titulo = tipo === 'DESCUENTO' ? 'ASIGNACIÓN DE DESCUENTOS' : 'ASIGNACIÓN DE BONIFICACIONES';
+        return `<div class="ne-asig"><div class="ne-asig-t"><h4>${titulo}</h4><p>* Porcentaje: sobre el salario del período. Valor: monto mensual (en la quincena se toma la mitad). Se aplican en cada planilla ordinaria mientras no estén suspendidos. Los ${tipo === 'DESCUENTO' ? 'descuentos' : 'ingresos'} se definen en Catálogos › Conceptos de ingreso y descuento.</p></div>
+          <div class="ne-asig-g">${tablaHtml([['Tipo', 'ne-centro'], ['Descripción'], ['Porcentaje', 'num'], ['Valor', 'num'], ['Parte salario', 'ne-centro'], ['Suspender', 'ne-centro'], ['']], rows, '')}
+          ${ctx.admin ? `<div class="ne-asig-acc"><b>Incluir ${tipo === 'DESCUENTO' ? 'descuentos' : 'bonificaciones'}</b><button type="button" class="boton secundario-sm" data-accion="todos-conceptos" data-tipo="${tipo}" ${libres.length ? '' : 'disabled'}>Todos</button>
+            <select data-agregar-concepto aria-label="Agregar concepto"><option value="">Selectivos…</option>${libres.map((c) => `<option value="${c.id}">${esc(c.codigo)} · ${esc(c.nombre)}</option>`).join('')}</select>
+            <small>${filas.length} asignado(s) · Q ${fmt.monto(sum(filas.filter((x) => !x.suspender).map((x) => (num(x.porcentaje) ? num(e.salario_base) * num(x.porcentaje) / 100 : num(x.valor)))))} al mes</small></div>` : ''}</div></div>`;
+      }
+      async function tabRegistros(e, tipo) {
+        const r = await sb.from('nom_empleado_registros').select('*').eq('empleado_id', e.id).eq('tipo', tipo).order('fecha', { ascending: false }); if (r.error) throw r.error;
+        const ed = ctx.admin ? '' : 'disabled', resp = tipo === 'RESPONSABILIDAD';
+        const rows = (r.data || []).map((x) => `<tr data-er-id="${x.id}"><td><input data-er="fecha" type="date" value="${x.fecha || ''}" ${ed}></td>
+          <td><select data-er="clase" ${ed}><option value="">—</option>${CLASES[tipo].map((c) => `<option ${x.clase === c ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
+          <td><input data-er="descripcion" value="${esc(x.descripcion || '')}" ${ed}></td>${resp ? `<td><input data-er="valor" type="number" step="0.01" min="0" class="num" value="${num(x.valor) || ''}" ${ed}></td>` : ''}
+          <td><input data-er="documento" value="${esc(x.documento || '')}" ${ed}></td>${resp ? `<td class="ne-centro"><input data-er="devuelto" type="checkbox" ${x.devuelto ? 'checked' : ''} ${ed}></td>` : ''}
+          <td>${ctx.admin ? '<button type="button" class="icono-boton rp-peligro" data-quitar-er title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>`);
+        const cab = [['Fecha'], ['Clase'], ['Descripción'], ...(resp ? [['Valor Q', 'num']] : []), ['Documento'], ...(resp ? [['Devuelto', 'ne-centro']] : []), ['']];
+        const pend = resp ? (r.data || []).filter((x) => !x.devuelto) : [];
+        return `<div class="ne-asig"><div class="ne-asig-t"><h4>${resp ? 'RESPONSABILIDADES A CARGO' : 'RECORDS DEL EMPLEADO'}</h4><p>${resp ? 'Equipo, herramientas, vehículos, fondos o llaves a cargo del empleado. Al darle de baja revisa que todo esté devuelto.' : 'Reconocimientos, llamadas de atención, amonestaciones, capacitaciones y evaluaciones.'}</p></div>
+          ${tablaHtml(cab, rows, resp ? 'Sin responsabilidades registradas.' : 'Sin records registrados.')}
+          <div class="ne-asig-acc">${ctx.admin ? `<button type="button" class="boton secundario-sm" data-accion="nuevo-registro" data-tipo="${tipo}"><i class="ti ti-plus" aria-hidden="true"></i> Agregar</button>` : ''}${resp ? `<small>${pend.length} pendiente(s) de devolver · Q ${fmt.monto(sum(pend.map((x) => x.valor)))}</small>` : ''}</div></div>`;
+      }
+      const TABS = {
+        descuentos: (e) => tabConceptos(e, 'DESCUENTO'),
+        bonificaciones: (e) => tabConceptos(e, 'INGRESO'),
+        responsabilidades: (e) => tabRegistros(e, 'RESPONSABILIDAD'),
+        records: (e) => tabRegistros(e, 'RECORD'),
+        async suspensiones(e) {
+          const r = await sb.from('nom_suspensiones').select('*').eq('empleado_id', e.id).order('desde', { ascending: false });
+          if (r.error) return `<p class="ne-nota">${/nom_suspensiones/.test(r.error.message || '') ? 'Falta instalar el script 400 (Nóminas · ampliación) en Supabase.' : esc(err(r.error))}</p>`;
+          return `${tablaHtml([['No.', 'num'], ['Tipo'], ['Desde'], ['Hasta'], ['Días', 'num'], ['Paga empresa', 'num'], ['Certificado'], ['Estado']], (r.data || []).map((x) => `<tr>${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.dias_empresa, 'num')}${td(x.certificado)}<td>${marca(x.estado)}</td></tr>`), 'Sin suspensiones.')}
+            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Se registran en Nóminas › Registros › Suspensiones IGSS y licencias.</p>`;
+        },
+        async inasistencias(e) {
+          const r = await sb.from('nom_novedades').select('*').eq('empleado_id', e.id).eq('clase', 'AUSENCIA').order('anio', { ascending: false }).order('mes', { ascending: false }); if (r.error) throw r.error;
+          const ls = r.data || [];
+          return `${tablaHtml([['Año', 'num'], ['Mes'], ['Quincena'], ['Días', 'num'], ['Descripción']], ls.map((x) => `<tr>${td(x.anio, 'num')}${td(MES[x.mes - 1])}${td(x.quincena ? `${x.quincena}.ª` : 'Mes')}${td(num(x.cantidad), 'num')}${td(x.descripcion)}</tr>`), 'Sin inasistencias.')}
+            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${ls.length ? `${sum(ls.map((x) => x.cantidad))} día(s) en total. ` : ''}Se registran en Nóminas › Registros › Novedades del período (clase AUSENCIA).</p>`;
+        },
+        async vacaciones(e) {
+          const r = await sb.from('nom_vacaciones').select('*').eq('empleado_id', e.id).order('desde', { ascending: false }); if (r.error) throw r.error;
+          const ls = r.data || [], hasta = e.fecha_baja || fmt.hoy();
+          const anios = Math.max(0, dias(e.fecha_ingreso, hasta) / 365), porAnio = num(e.dias_vacaciones) || 15;
+          const ganadas = r2(anios * porAnio), gozadas = sum(ls.map((x) => x.dias));
+          return `<div class="ec-kpis">${kpi('Años de servicio', anios.toFixed(2))}${kpi(`Ganadas (${porAnio} por año)`, ganadas.toFixed(2))}${kpi('Gozadas', gozadas)}${kpi('Pendientes', r2(ganadas - gozadas).toFixed(2), 'ec-fin')}</div>
+            ${tablaHtml([['Desde'], ['Hasta'], ['Días', 'num'], ['Período'], ['Observaciones']], ls.map((x) => `<tr>${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.periodo)}${td(x.observaciones)}</tr>`), 'Sin vacaciones gozadas.')}
+            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Los goces se registran en Nóminas › Registros › Vacaciones.</p>`;
+        },
+        async historia(e) {
+          const [a, l] = await Promise.all([sb.from('nom_acciones').select('*').eq('empleado_id', e.id).order('fecha_vigencia', { ascending: false }), sb.from('nom_planilla_lineas').select('*').eq('empleado_id', e.id).order('id', { ascending: false }).limit(36)]);
+          if (l.error) throw l.error;
+          const ls = l.data || [], ids = [...new Set(ls.map((x) => x.planilla_id))];
+          const pl = ids.length ? (await sb.from('nom_planillas').select('id, numero, tipo, anio, mes, quincena, estado').in('id', ids)).data || [] : [];
+          const P = (id) => pl.find((x) => x.id === id) || {};
+          const acc = a.error ? '' : `<h4 class="ne-h4">Acciones de personal</h4>${tablaHtml([['No.', 'num'], ['Tipo'], ['Vigencia'], ['Motivo'], ['Autorizó'], ['Estado']], (a.data || []).map((x) => `<tr>${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.fecha_vigencia))}${td(x.motivo)}${td(x.autorizo)}<td>${marca(x.estado)}</td></tr>`), 'Sin acciones de personal.')}`;
+          return `${acc}<h4 class="ne-h4">Planillas (últimas ${ls.length})</h4>${tablaHtml([['Planilla', 'num'], ['Tipo'], ['Período'], ['Días', 'num'], ['Ingresos', 'num'], ['Descuentos', 'num'], ['Líquido', 'num'], ['Estado']],
+            ls.map((x) => { const p = P(x.planilla_id); return `<tr>${td(p.numero, 'num')}${td(p.tipo)}${td(p.mes ? `${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª q.` : ''}` : '')}${td(num(x.dias), 'num')}${td(fmt.monto(x.total_ingresos), 'num')}${td(fmt.monto(x.total_descuentos), 'num')}${td(fmt.monto(x.liquido), 'num')}<td>${p.estado ? marca(p.estado) : ''}</td></tr>`; }), 'Sin planillas.')}`;
+        }
+      };
+
+      // ---------- Lectura y guardado ----------
+      function leerForm() {
+        const f = ctx.pDet.querySelector('form.ne-form'); if (!f) return null;
+        const o = { de: st.nuevo ? 'nuevo' : st.actualId };
+        f.querySelectorAll('input[name], select[name]').forEach((el) => { if (el.name === 'persona') return; o[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+        o.persona_id = Number(o.persona_id) || null; ['departamento_id', 'puesto_id', 'tipo_empleado_id', 'turno_id'].forEach((k) => { o[k] = Number(o[k]) || null; });
+        return o;
+      }
+      async function guardar(form) {
+        const msg = (t) => { form.querySelector('.modal-error').textContent = t; };
+        if (!X.ok402) return msg(AVISO402);
+        const o = leerForm(), e = st.nuevo ? null : actual();
+        const nul = (k) => String(o[k] ?? '').trim() || null, up = (k) => (nul(k) || '').toUpperCase() || null;
+        if (!o.persona_id && !e) return msg('Elige la persona o créala con «Nueva Persona».');
+        if (!o.fecha_ingreso) return msg('La fecha de ingreso es obligatoria.');
+        if (o.persona_id && B.empleados.some((x) => x.persona_id === o.persona_id && x.id !== e?.id)) return msg('Esa persona ya es empleado de esta empresa.');
+        const v = { codigo: Number(o.codigo) || sigCod(B.empleados), tipo_empleado_id: o.tipo_empleado_id, departamento_id: o.departamento_id, puesto_id: o.puesto_id, jornada: o.jornada, turno_id: o.turno_id,
+          fecha_ingreso: o.fecha_ingreso, inicio_puesto: nul('inicio_puesto'), fin_puesto: nul('fin_puesto'), marca_reloj: !!o.marca_reloj, paga_extras: !!o.paga_extras, clave_reloj: nul('clave_reloj'), locker: up('locker'),
+          empleado_anterior: up('empleado_anterior'), dias_vacaciones: Math.max(0, Math.round(num(o.dias_vacaciones))) || 15, forma_pago: o.forma_pago, banco: up('banco'), cuenta_bancaria: nul('cuenta_bancaria'),
+          igss_afiliacion: nul('igss_afiliacion'), suspendido_igss: o.suspendido_igss === 'true', paga_irtra: !!o.paga_irtra, tipo_sangre: nul('tipo_sangre'),
+          salario_base: num(o.salario_base), bonificacion: num(o.bonificacion), tipo_contrato: o.tipo_contrato || 'INDEFINIDO' };
+        if (e) Object.assign(v, { estado: o.estado, fecha_baja: nul('fecha_baja'), motivo_baja: o.estado === 'BAJA' ? up('motivo_baja') : nul('motivo_baja') });
+        else Object.assign(v, { estado: o.estado || 'ACTIVO', fecha_baja: nul('fecha_baja') });
+        if (X.ok400) Object.assign(v, { tipo_cuenta: o.tipo_cuenta || 'MONETARIA', hijos: Math.max(0, Math.round(num(o.hijos))), pueblo: nul('pueblo'), idioma: up('idioma'), discapacidad: o.discapacidad === 'true', irtra_carne: nul('irtra_carne'), licencia: nul('licencia'), contacto_emergencia: up('contacto_emergencia'), telefono_emergencia: nul('telefono_emergencia') });
+        if (o.persona_id) {
+          const p = await sb.from('personas').select('*').eq('id', o.persona_id).maybeSingle();
+          if (p.error || !p.data) return msg(p.error ? err(p.error) : 'No se encontró la persona.');
+          if (p.data.organizacion_id !== ctx.sel.org) return msg('La persona es de otra organización: elige una de esta organización.');
+          Object.assign(v, dePersona(p.data, X.cat, X.ok400));
+          if (!v.nombres) return msg('La persona no tiene nombres: complétala en Datos Personas.');
+        }
+        if (v.estado === 'BAJA' && !v.fecha_baja) return msg('Escribe la fecha de liquidación (baja).');
+        const btn = form.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+        const r = e ? await sb.from('nom_empleados').update(v).eq('id', e.id).select('id').single() : await sb.from('nom_empleados').insert({ ...v, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }).select('id').single();
+        if (btn) btn.disabled = false;
+        if (r.error) return msg(/nom_empleados_persona_unica/.test(r.error.message) ? 'Esa persona ya es empleado de esta empresa.' : /unique|duplicate/i.test(r.error.message) ? 'Ese código de empleado ya existe.' : err(r.error));
+        st.nuevo = false; st.borrador = null; st.actualId = r.data.id;
+        window.FIN.aviso('Empleado guardado'); cargar();
+      }
+
+      // ---------- Eventos ----------
+      cont.addEventListener('change', async (ev) => {
+        const t = ev.target;
+        const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { st.actualId = null; st.nuevo = false; st.borrador = null; return cargar(); }
+        if (t.name === 'ver' && t.closest('.bk-filtros')) { st.ver = t.value; const tb = ctx.pDet.querySelector('.ne-lista tbody'); if (tb) tb.innerHTML = filasLista(); return; }
+        if (t.matches('select[data-mini]')) { const m = t.previousElementSibling; if (m) m.value = t.selectedOptions[0]?.dataset.cod || ''; }
+        if (t.name === 'puesto_id') { const p = B.puestos.find((x) => x.id === Number(t.value)), d = t.form?.elements.departamento_id; if (p?.departamento_id && d && !d.value) { d.value = p.departamento_id; d.dispatchEvent(new Event('change', { bubbles: true })); } }
+        if (t.name === 'estado' && t.form) { const m = t.form.querySelector('.ne-motivo'); if (m) m.hidden = t.value !== 'BAJA'; }
+        if (t.name === 'persona' && t.form) {
+          const p = X.personas.find((x) => etqPersona(x) === t.value.trim()) || X.personas.find((x) => String(x.codigo) === t.value.trim() || (x.dpi && x.dpi === t.value.replace(/\D/g, '')));
+          if (!p) return;
+          const ya = B.empleados.find((x) => x.persona_id === p.id && x.id !== (st.nuevo ? null : st.actualId));
+          if (ya) { window.FIN.aviso(`${etqPersona(p)} ya es el empleado ${ya.codigo}.`); return; }
+          t.value = etqPersona(p); t.form.elements.persona_id.value = p.id;
+          const c = t.form.querySelector('[data-per-cod]'); if (c) c.value = p.codigo;
+          const f = t.form.querySelector('.ne-foto'); if (f) f.textContent = iniciales(`${p.nombres} ${p.apellidos || ''}`);
+          const vb = t.form.querySelector('[data-accion="ver-persona"]'); if (vb) vb.disabled = false;
+          return;
+        }
+        // Pestañas con guardado inmediato.
+        const ec = t.closest('tr[data-ec-id]');
+        if (ec && t.dataset.ec) {
+          const k = t.dataset.ec, v = t.type === 'checkbox' ? t.checked : num(t.value);
+          const cambio = { [k]: v }; if (k === 'porcentaje' && v) cambio.valor = 0; if (k === 'valor' && v) cambio.porcentaje = 0;
+          const { error } = await sb.from('nom_empleado_conceptos').update(cambio).eq('id', Number(ec.dataset.ecId));
+          if (error) window.FIN.aviso(err(error)); return cargarTab();
+        }
+        const er = t.closest('tr[data-er-id]');
+        if (er && t.dataset.er) {
+          const k = t.dataset.er, v = t.type === 'checkbox' ? t.checked : k === 'valor' ? num(t.value) : k === 'fecha' ? (t.value || null) : (t.value.trim().toUpperCase() || null);
+          if (k === 'descripcion' && !v) { window.FIN.aviso('La descripción es obligatoria'); return cargarTab(); }
+          const { error } = await sb.from('nom_empleado_registros').update({ [k]: v }).eq('id', Number(er.dataset.erId));
+          if (error) { window.FIN.aviso(err(error)); cargarTab(); } else if (k === 'devuelto' || k === 'valor') cargarTab();
+          return;
+        }
+        if (t.matches('[data-agregar-concepto]') && t.value) {
+          const { error } = await sb.from('nom_empleado_conceptos').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, concepto_id: Number(t.value) });
+          if (error) window.FIN.aviso(/unique|duplicate/i.test(error.message) ? 'Ya está asignado' : err(error)); return cargarTab();
+        }
+      });
+      cont.addEventListener('input', (ev) => { if (ev.target.matches('[data-buscar]')) { st.buscar = ev.target.value; const tb = ctx.pDet.querySelector('.ne-lista tbody'); if (tb) tb.innerHTML = filasLista(); } });
+      cont.addEventListener('submit', (ev) => { if (!ev.target.matches('.ne-form')) return; ev.preventDefault(); guardar(ev.target); });
+      cont.addEventListener('click', async (ev) => {
+        const ex = ev.target.closest('[data-exp]');
+        if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${st.ver}`],
+          columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Departamento', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
+          filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), X.tipos.find((t) => t.id === x.tipo_empleado_id)?.nombre || '', x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), B.puestos.find((p) => p.id === x.puesto_id)?.nombre || '', fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
+        const tab = ev.target.closest('[data-tab]');
+        if (tab) {
+          st.tab = tab.dataset.tab; const f = tab.closest('form');
+          f.querySelectorAll('[data-tab]').forEach((b) => { b.classList.toggle('activa', b === tab); b.setAttribute('aria-selected', b === tab); });
+          f.querySelector('.ne-conf').hidden = st.tab !== 'confidencial'; f.querySelector('.ne-tabcont').hidden = st.tab === 'confidencial';
+          return cargarTab();
+        }
+        const tr = ev.target.closest('tr[data-e]');
+        if (tr) { st.nuevo = false; st.borrador = null; st.actualId = Number(tr.dataset.e); return pintar(); }
+        const b = ev.target.closest('[data-accion]'), a = b?.dataset.accion;
+        if (a === 'nuevo') { st.nuevo = true; st.actualId = null; st.borrador = null; if (st.tab !== 'confidencial') st.tab = 'confidencial'; return pintar(); }
+        if (a === 'cancelar') { st.nuevo = false; st.borrador = null; return pintar(); }
+        if (a === 'nueva-persona') { st.borrador = leerForm(); return verPersona(null); }
+        if (a === 'ver-persona') { const o = leerForm(); if (!o?.persona_id) return; st.borrador = o; return verPersona(o.persona_id); }
+        if (a === 'todos-conceptos') {
+          const tipo = b.dataset.tipo, r = await sb.from('nom_empleado_conceptos').select('concepto_id').eq('empleado_id', st.actualId);
+          const usados = new Set((r.data || []).map((x) => x.concepto_id));
+          const nuevos = B.conceptos.filter((c) => c.tipo === tipo && c.activo !== false && !usados.has(c.id)).map((c) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, concepto_id: c.id }));
+          if (nuevos.length) { const { error } = await sb.from('nom_empleado_conceptos').insert(nuevos); if (error) window.FIN.aviso(err(error)); }
+          return cargarTab();
+        }
+        if (a === 'nuevo-registro') {
+          const { error } = await sb.from('nom_empleado_registros').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: st.actualId, tipo: b.dataset.tipo, fecha: fmt.hoy(), descripcion: b.dataset.tipo === 'RECORD' ? 'NUEVO RECORD' : 'NUEVA RESPONSABILIDAD' });
+          if (error) window.FIN.aviso(err(error)); return cargarTab();
+        }
+        const qe = ev.target.closest('[data-quitar-ec]');
+        if (qe) { if (!confirm('¿Quitar el concepto del empleado? No se puede deshacer.')) return; const { error } = await sb.from('nom_empleado_conceptos').delete().eq('id', Number(qe.closest('tr').dataset.ecId)); if (error) window.FIN.aviso(err(error)); return cargarTab(); }
+        const qr = ev.target.closest('[data-quitar-er]');
+        if (qr) { if (!confirm('¿Quitar el registro? No se puede deshacer.')) return; const { error } = await sb.from('nom_empleado_registros').delete().eq('id', Number(qr.closest('tr').dataset.erId)); if (error) window.FIN.aviso(err(error)); return cargarTab(); }
+      });
+      iniciar();
+    }
+  };
+})();

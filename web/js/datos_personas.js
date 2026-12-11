@@ -62,10 +62,15 @@
   };
 
   window.PANTALLAS['datos-personas'] = function (cont, m, extra) {
-    const ctx = montar(cont, { titulo: 'Datos Personas', icono: 'ti-id', clase: 'bk-movimientos bm-solo dp-pantalla', grupo: 'Registros' });
+    // Incrustada desde otra pantalla (p. ej. Nóminas › Empleados): extra = { id, tipo, grupo, textoVolver, volver(persona) }.
+    // Al guardar o al presionar «Volver» regresa a esa pantalla con la persona; no cambia la dirección del navegador.
+    const inc = extra && typeof extra === 'object' ? extra : null;
+    const ruta = (id) => { if (!inc) history.replaceState(null, '', `#/administracion/datos-personas/${id || ''}`); };
+    const ctx = montar(cont, { titulo: 'Datos Personas', icono: 'ti-id', clase: 'bk-movimientos bm-solo dp-pantalla', grupo: inc?.grupo || 'Registros' });
     const { sb } = ctx;
     const est = { personas: [], cat: [], paises: [], deptos: [], munis: [], cuentas: [], p: null, clientes: [], cargada: null, cambios: false };
-    const vacia = () => ({ id: null, codigo: null, tipo_id: est.cat.find((c) => c.tipo === 'TIPO')?.id || null, nombres: '', apellidos: '', telefonos: [{ numero: '', tipo: 'CELULAR', ext: '', area: '' }], contactos: [], activo: true, nacionalidad: 'GUATEMALTECA', pais_id: est.paises.find((x) => x.iso2 === 'GT')?.id || null, mostrar_entre_companias: false });
+    const tipoInicial = () => (inc?.tipo && est.cat.find((c) => c.tipo === 'TIPO' && c.activo !== false && String(c.nombre).toUpperCase() === inc.tipo)?.id) || est.cat.find((c) => c.tipo === 'TIPO')?.id || null;
+    const vacia = () => ({ id: null, codigo: null, tipo_id: tipoInicial(), nombres: '', apellidos: '', telefonos: [{ numero: '', tipo: 'CELULAR', ext: '', area: '' }], contactos: [], activo: true, nacionalidad: 'GUATEMALTECA', pais_id: est.paises.find((x) => x.iso2 === 'GT')?.id || null, mostrar_entre_companias: false });
     const catDe = (tipo) => est.cat.filter((c) => c.tipo === tipo && c.activo !== false);
     const deptoPorCodigo = (cod, paisId) => est.deptos.find((d) => d.codigo === cod && (!paisId || d.pais_id === paisId));
     const muniPorCodigo = (deptoId, cod) => est.munis.find((x) => x.departamento_id === deptoId && (x.codigo === cod || x.codigo % 100 === cod));
@@ -78,7 +83,7 @@
         window.UI.todo(sb.from('municipios').select('id, departamento_id, codigo, nombre').order('codigo'))
       ]);
       est.paises = pa.data || []; est.deptos = de.data || []; est.munis = mu.data || [];
-      await cargarOrg(extra ? Number(extra) : null);
+      await cargarOrg(inc ? inc.id || null : extra ? Number(extra) : null);
     }
 
     async function cargarOrg(abrirId) {
@@ -133,7 +138,7 @@
         <label class="campo"><span>Localidad (cuentas contables)</span><select name="loc">${locs.map((l) => `<option value="${l.id}" ${l.id === ctx.sel.loc ? 'selected' : ''}>${esc(l.codigo)} · ${esc(l.nombre_comercial)}</option>`).join('')}</select></label>
         <label class="campo dp-buscar"><span>Buscar persona (${est.personas.length})</span><input name="buscar" list="dp-personas" placeholder="Nombre, apellido, DPI, NIT o código" autocomplete="off">
           <datalist id="dp-personas">${est.personas.map((p) => `<option ${p.activo ? '' : 'label="Inactiva" '}value="${esc(etiqueta(p))}"></option>`).join('')}</datalist></label>
-        <div class="oc-extra dp-acciones">${b('nueva', 'ti-user-plus', 'Nueva persona')}${est.p?.id ? b('activo', est.p.activo ? 'ti-user-off' : 'ti-user-check', est.p.activo ? 'Desactivar' : 'Activar') : ''}${b('guardar', 'ti-device-floppy', 'Guardar', 'primario-sm')}</div>`;
+        <div class="oc-extra dp-acciones">${inc ? b('volver', 'ti-arrow-left', esc(inc.textoVolver || 'Volver')) : ''}${b('nueva', 'ti-user-plus', 'Nueva persona')}${est.p?.id ? b('activo', est.p.activo ? 'ti-user-off' : 'ti-user-check', est.p.activo ? 'Desactivar' : 'Activar') : ''}${b('guardar', 'ti-device-floppy', 'Guardar', 'primario-sm')}</div>`;
     }
 
     const v = (k) => esc(est.p?.[k] ?? '');
@@ -321,7 +326,8 @@
       const i = est.personas.findIndex((x) => x.id === r.data.id);
       const corta = { id: r.data.id, codigo: r.data.codigo, nombres: r.data.nombres, apellidos: r.data.apellidos, dpi: r.data.dpi, nit: r.data.nit, tipo_id: r.data.tipo_id, activo: r.data.activo };
       if (i >= 0) est.personas[i] = corta; else est.personas.push(corta);
-      history.replaceState(null, '', `#/administracion/datos-personas/${r.data.id}`);
+      if (inc) { est.cambios = false; return inc.volver(r.data); }
+      ruta(r.data.id);
       await abrir(r.data.id);
     }
 
@@ -332,13 +338,14 @@
       if (n === 'buscar') {
         const val = e.target.value.trim();
         const p = est.personas.find((x) => etiqueta(x) === val) || est.personas.find((x) => String(x.codigo) === val || x.dpi === val.replace(/\D/g, '') || (x.nit || '').toUpperCase() === val.toUpperCase());
-        if (p) { history.replaceState(null, '', `#/administracion/datos-personas/${p.id}`); return abrir(p.id); }
+        if (p) { ruta(p.id); return abrir(p.id); }
       }
     });
     ctx.pFil.addEventListener('click', async (e) => {
       const a = e.target.closest('[data-accion]')?.dataset.accion;
-      if (a === 'nueva') { est.p = vacia(); est.clientes = []; history.replaceState(null, '', '#/administracion/datos-personas'); pintar(); ctx.pDet.querySelector('[name=nombres]')?.focus(); }
+      if (a === 'nueva') { est.p = vacia(); est.clientes = []; ruta(); pintar(); ctx.pDet.querySelector('[name=nombres]')?.focus(); }
       if (a === 'guardar') guardar();
+      if (a === 'volver' && inc) { if (est.cambios && !confirm('Hay cambios sin guardar. ¿Volver sin guardarlos?')) return; inc.volver(est.p?.id ? est.p : null); }
       if (a === 'activo' && est.p?.id) { leer(); est.p.activo = !est.p.activo; guardar(); }
     });
     ctx.pDet.addEventListener('change', (e) => {
@@ -352,7 +359,7 @@
     });
     ctx.pDet.addEventListener('click', (e) => {
       const ab = e.target.closest('[data-abrir]');
-      if (ab) { history.replaceState(null, '', `#/administracion/datos-personas/${ab.dataset.abrir}`); return abrir(Number(ab.dataset.abrir)); }
+      if (ab) { ruta(ab.dataset.abrir); return abrir(Number(ab.dataset.abrir)); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       const qt = e.target.closest('[data-quitar-tel]'), qc = e.target.closest('[data-quitar-contacto]');
       if (!a && !qt && !qc) return;

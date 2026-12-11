@@ -90,8 +90,13 @@
     // Horas extra al 150 % (art. 121) y horas trabajadas en asueto al doble (art. 128).
     const extra = hx * vHora * 1.5 + ha * vHora * 2;
     const bono = num(e.bonificacion) * factor * dLab / perDias;
-    const ingN = mias.filter((n) => n.clase === 'INGRESO'), desN = mias.filter((n) => n.clase === 'DESCUENTO');
-    const con = (n) => conceptos.find((c) => c.id === n.concepto_id) || { afecto_igss: true, afecto_isr: true };
+    // Descuentos y bonificaciones fijas de la ficha del empleado (script 402): % del salario del período o monto mensual
+    // (la quincena toma la mitad); los suspendidos no se aplican.
+    const cDe = (id) => conceptos.find((c) => c.id === id);
+    const fijos = (X.fijos || []).filter((x) => x.empleado_id === e.id && !x.suspender && cDe(x.concepto_id) && cDe(x.concepto_id).activo !== false)
+      .map((x) => ({ concepto_id: x.concepto_id, tipo: cDe(x.concepto_id).tipo, monto: r2(num(x.porcentaje) ? salario * num(x.porcentaje) / 100 : num(x.valor) * factor) })).filter((x) => x.monto > 0);
+    const ingN = [...mias.filter((n) => n.clase === 'INGRESO'), ...fijos.filter((x) => x.tipo === 'INGRESO')], desN = [...mias.filter((n) => n.clase === 'DESCUENTO'), ...fijos.filter((x) => x.tipo === 'DESCUENTO')];
+    const con = (n) => cDe(n.concepto_id) || { afecto_igss: true, afecto_isr: true };
     const otros = sum(ingN.map((n) => n.monto));
     const afectoIgss = salario + extra + sum(ingN.filter((n) => con(n).afecto_igss).map((n) => n.monto));
     const afectoIsr = salario + extra + sum(ingN.filter((n) => con(n).afecto_isr).map((n) => n.monto));
@@ -113,7 +118,7 @@
       if (m > 0) { embargos.push({ id: g.id, monto: m, tipo: g.tipo }); disponible -= m; otrosD += m; }
     });
     const td = igss + isr + pres + otrosD;
-    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos } };
+    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos, fijos } };
   }
   // Bono 14 y aguinaldo: un salario por año de servicio en el período legal, proporcional a los días.
   function calcularPrestacion(e, tipo, anio) {
@@ -143,12 +148,13 @@
   async function extrasPeriodo(sb, loc, anio, mes, B) {
     const fin = new Date(anio, mes, 0).toLocaleDateString('en-CA'), ini = `${anio}-${String(mes).padStart(2, '0')}-01`;
     const ok = (r) => (r.error ? [] : r.data || []);
-    const [s, g, t, c] = await Promise.all([
+    const [s, g, t, c, fj] = await Promise.all([
       sb.from('nom_suspensiones').select('*').eq('localidad_id', loc).eq('estado', 'VIGENTE').lte('desde', fin).gte('hasta', ini),
       sb.from('nom_embargos').select('*').eq('localidad_id', loc).eq('estado', 'ACTIVO'),
       sb.from('nom_isr_tablas').select('*').eq('anio', anio).eq('activo', true).maybeSingle(),
-      sb.from('nom_cuotas_igss').select('*').eq('tipo_patrono', 'GENERAL').eq('activo', true).lte('vigente_desde', fin).order('vigente_desde', { ascending: false }).limit(1)]);
-    return { suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [] };
+      sb.from('nom_cuotas_igss').select('*').eq('tipo_patrono', 'GENERAL').eq('activo', true).lte('vigente_desde', fin).order('vigente_desde', { ascending: false }).limit(1),
+      sb.from('nom_empleado_conceptos').select('*').eq('localidad_id', loc).eq('suspender', false)]);
+    return { suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [], fijos: ok(fj) };
   }
 
   // ---------- Base común: empleados, parámetros, conceptos ----------
@@ -253,77 +259,7 @@
   };
 
   // ===================== Empleados =====================
-  window.PANTALLAS['nom-empleados'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Empleados', icono: 'ti-users', clase: 'bk-movimientos bm-solo cx-rep nom-emp', grupo: 'Nóminas · Catálogos' });
-    const { sb } = ctx;
-    let B = null, actual = null, buscar = '', ver = 'ACTIVO';
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
-    async function cargar(id = actual?.id) {
-      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-users'); return; }
-      try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
-      actual = B.empleados.find((x) => x.id === id) || null;
-      ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVO', 'BAJA', 'TODOS'].map((x) => `<option ${ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Código, nombre, DPI…"></label>`,
-        `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo empleado</button>' : ''}${botonesExp}`);
-      pintar();
-    }
-    const lista0 = () => B.empleados.filter((e) => (ver === 'TODOS' || e.estado === ver) && (!buscar || `${e.codigo} ${nombre(e)} ${e.dpi || ''}`.toLowerCase().includes(buscar.toLowerCase())));
-    function ficha(e) {
-      const v = e || { codigo: sigCod(B.empleados), fecha_ingreso: fmt.hoy(), tipo_contrato: 'INDEFINIDO', jornada: 'DIURNA', salario_base: B.par.salario_minimo || 0, bonificacion: B.par.bonificacion_incentivo || 250, forma_pago: 'TRANSFERENCIA', estado: 'ACTIVO' };
-      const dis = ctx.admin ? '' : 'disabled';
-      const t = (k, l, x = '') => `<label class="campo ${x}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis}></label>`;
-      const d = (k, l) => `<label class="campo"><span>${l}</span><input type="date" name="${k}" value="${v[k] || ''}" ${dis}></label>`;
-      const n = (k, l) => `<label class="campo"><span>${l}</span><input type="number" step="0.01" name="${k}" value="${v[k] ?? ''}" ${dis}></label>`;
-      const s = (k, l, ops) => `<label class="campo"><span>${l}</span><select name="${k}" ${dis}>${ops.map(([a, b]) => `<option value="${a}" ${String(v[k] ?? '') === String(a) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
-      return `<form class="nom-ficha" novalidate><div class="cl-banda">${e ? `Empleado ${e.codigo} · ${esc(nombre(e))} ${marca(e.estado)}` : 'Nuevo empleado'}</div><div class="sat-g">
-        ${n('codigo', 'Código')}${t('nombres', 'Nombres *')}${t('apellidos', 'Apellidos *')}${t('dpi', 'DPI (CUI)')}${t('nit', 'NIT')}${t('igss_afiliacion', 'Afiliación IGSS')}${d('fecha_nacimiento', 'Fecha de nacimiento')}${s('genero', 'Género', [['', '—'], ['M', 'Masculino'], ['F', 'Femenino']])}
-        ${d('fecha_ingreso', 'Fecha de ingreso *')}${s('departamento_id', 'Departamento', [['', '—'], ...B.deptos.map((x) => [x.id, x.nombre])])}${s('puesto_id', 'Puesto', [['', '—'], ...B.puestos.map((x) => [x.id, x.nombre])])}${s('tipo_contrato', 'Contrato', [['INDEFINIDO', 'Indefinido'], ['PLAZO FIJO', 'Plazo fijo'], ['POR OBRA', 'Por obra']])}
-        ${s('jornada', 'Jornada', B.jornadas.length ? B.jornadas.filter((j) => j.activo || j.codigo === v.jornada).map((j) => [j.codigo, `${j.nombre} (${num(j.horas_dia)} h)`]) : [['DIURNA', 'Diurna (8 h)'], ['MIXTA', 'Mixta (7 h)'], ['NOCTURNA', 'Nocturna (6 h)']])}${n('salario_base', 'Salario base mensual Q *')}${n('bonificacion', 'Bonificación incentivo Q')}${s('forma_pago', 'Forma de pago', [['TRANSFERENCIA', 'Transferencia'], ['CHEQUE', 'Cheque'], ['EFECTIVO', 'Efectivo']])}
-        ${t('banco', 'Banco')}${t('cuenta_bancaria', 'Cuenta bancaria')}${t('correo', 'Correo')}${t('telefono', 'Teléfono')}
-        ${e ? `${s('estado', 'Estado', [['ACTIVO', 'Activo'], ['SUSPENDIDO', 'Suspendido'], ['BAJA', 'Baja']])}${d('fecha_baja', 'Fecha de baja')}${B.motivos.some((m) => m.tipo === 'BAJA') ? s('motivo_baja', 'Motivo de baja', [['', '—'], ...B.motivos.filter((m) => m.tipo === 'BAJA').map((m) => [m.nombre, m.nombre]), ...(v.motivo_baja && !B.motivos.some((m) => m.nombre === v.motivo_baja) ? [[v.motivo_baja, v.motivo_baja]] : [])]) : t('motivo_baja', 'Motivo de baja', 'sat-ancho')}` : ''}</div>
-        ${B.jornadas.length ? `<details class="nom-mas" ${v.direccion || v.contacto_emergencia ? 'open' : ''}><summary><i class="ti ti-id" aria-hidden="true"></i> Datos adicionales (Informe del Empleador y emergencias)</summary><div class="sat-g">
-          ${t('direccion', 'Dirección', 'sat-ancho')}${t('nacionalidad', 'Nacionalidad')}${s('estado_civil', 'Estado civil', [['', '—'], ...['SOLTERO(A)', 'CASADO(A)', 'UNIDO(A)', 'DIVORCIADO(A)', 'VIUDO(A)'].map((x) => [x, x])])}${n('hijos', 'Hijos')}
-          ${s('escolaridad', 'Escolaridad', [['', '—'], ...['NINGUNA', 'PRIMARIA', 'BÁSICOS', 'DIVERSIFICADO', 'UNIVERSITARIO', 'POSTGRADO'].map((x) => [x, x])])}${t('profesion', 'Profesión u oficio')}${s('pueblo', 'Pueblo de pertenencia', [['', '—'], ...['MAYA', 'GARÍFUNA', 'XINCA', 'LADINO / MESTIZO', 'OTRO'].map((x) => [x, x])])}${t('idioma', 'Idioma')}
-          ${s('discapacidad', 'Discapacidad', [['false', 'No'], ['true', 'Sí']])}${t('irtra_carne', 'Carné IRTRA')}${t('licencia', 'Licencia de conducir')}${s('tipo_cuenta', 'Tipo de cuenta', [['MONETARIA', 'Monetaria'], ['AHORRO', 'Ahorro']])}
-          ${t('contacto_emergencia', 'Contacto de emergencia')}${t('telefono_emergencia', 'Teléfono de emergencia')}</div></details>` : ''}
-        ${num(v.salario_base) && num(B.par.salario_minimo) && num(v.salario_base) < num(B.par.salario_minimo) ? '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El salario es menor al salario mínimo de los parámetros.</p>' : ''}
-        <p class="modal-error tk-error" role="alert"></p>${ctx.admin ? `<div class="pr-nueva-acc">${e ? '' : '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>'}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}</form>`;
-    }
-    let nuevo = false;
-    function pintar() {
-      const ls = lista0();
-      const act = B.empleados.filter((e) => e.estado === 'ACTIVO');
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
-        <div class="ec-kpis">${kpi('Empleados activos', act.length)}${kpi('Planilla base mensual', q(sum(act.map((e) => num(e.salario_base) + num(e.bonificacion)))))}${kpi('Salario promedio', q(act.length ? sum(act.map((e) => num(e.salario_base))) / act.length : 0))}${kpi('Departamentos', B.deptos.length)}</div>
-        <div class="nom-split"><div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">Código</th><th>Nombre</th><th>Departamento</th><th class="num">Salario</th><th>Estado</th></tr></thead>
-          <tbody>${ls.map((e) => `<tr data-e="${e.id}" class="${actual?.id === e.id ? 'actual' : ''}" style="cursor:pointer"><td class="num">${e.codigo}</td><td>${esc(nombre(e))}</td><td>${esc(deptoTxt(B, e.departamento_id))}</td><td class="num">${fmt.monto(e.salario_base)}</td><td>${marca(e.estado)}</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Sin empleados. Agrega uno con «Nuevo empleado».</td></tr>'}</tbody></table></div>
-          <div class="nom-ficha-c">${nuevo ? ficha(null) : actual ? ficha(actual) : '<p class="ck-elige"><i class="ti ti-user" aria-hidden="true"></i> Elige un empleado de la lista.</p>'}</div></div></div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
-    }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (e.target.name === 'ver' && e.target.closest('.bk-filtros')) { ver = e.target.value; pintar(); } });
-    cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { buscar = e.target.value; pintar(); const i = ctx.pFil.querySelector('[data-buscar]'); i?.focus(); } });
-    cont.addEventListener('submit', async (e) => {
-      if (!e.target.matches('.nom-ficha')) return; e.preventDefault();
-      const el = e.target.elements, g = (k) => el[k]?.value?.trim?.() ?? '';
-      const v = { codigo: Number(g('codigo')), nombres: g('nombres').toUpperCase(), apellidos: g('apellidos').toUpperCase(), dpi: g('dpi') || null, nit: g('nit') || null, igss_afiliacion: g('igss_afiliacion') || null, fecha_nacimiento: g('fecha_nacimiento') || null, genero: g('genero') || null, fecha_ingreso: g('fecha_ingreso'),
-        departamento_id: Number(g('departamento_id')) || null, puesto_id: Number(g('puesto_id')) || null, tipo_contrato: g('tipo_contrato'), jornada: g('jornada'), salario_base: num(g('salario_base')), bonificacion: num(g('bonificacion')), forma_pago: g('forma_pago'), banco: g('banco') || null, cuenta_bancaria: g('cuenta_bancaria') || null, correo: g('correo') || null, telefono: g('telefono') || null };
-      if (el.estado) Object.assign(v, { estado: g('estado'), fecha_baja: g('fecha_baja') || null, motivo_baja: g('motivo_baja') || null });
-      // Datos adicionales (script 400): solo si la ficha los trae.
-      if (el.direccion) Object.assign(v, { direccion: g('direccion').toUpperCase() || null, nacionalidad: g('nacionalidad').toUpperCase() || null, estado_civil: g('estado_civil') || null, hijos: Number(g('hijos')) || 0, escolaridad: g('escolaridad') || null, profesion: g('profesion').toUpperCase() || null, pueblo: g('pueblo') || null, idioma: g('idioma').toUpperCase() || null, discapacidad: g('discapacidad') === 'true', irtra_carne: g('irtra_carne') || null, licencia: g('licencia') || null, tipo_cuenta: g('tipo_cuenta') || 'MONETARIA', contacto_emergencia: g('contacto_emergencia').toUpperCase() || null, telefono_emergencia: g('telefono_emergencia') || null });
-      if (!v.nombres || !v.apellidos || !v.fecha_ingreso) { e.target.querySelector('.modal-error').textContent = 'Nombres, apellidos y fecha de ingreso son obligatorios.'; return; }
-      const r = nuevo ? await sb.from('nom_empleados').insert({ ...v, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }).select('id').single() : await sb.from('nom_empleados').update(v).eq('id', actual.id).select('id').single();
-      if (r.error) { e.target.querySelector('.modal-error').textContent = /unique|duplicate/i.test(r.error.message) ? 'Ese código ya existe.' : window.UI.traducirError(r.error); return; }
-      nuevo = false; window.FIN.aviso('Empleado guardado'); cargar(r.data.id);
-    });
-    cont.addEventListener('click', (e) => {
-      const ex = e.target.closest('[data-exp]');
-      if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${ver}`], columnas: [col('Código', 'texto', 8), col('Nombre', 'texto', 34), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Departamento', 'texto', 24), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)], filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
-      const tr = e.target.closest('tr[data-e]'); if (tr) { nuevo = false; actual = B.empleados.find((x) => String(x.id) === tr.dataset.e); return pintar(); }
-      const a = e.target.closest('[data-accion]')?.dataset.accion;
-      if (a === 'nuevo') { nuevo = true; actual = null; return pintar(); }
-      if (a === 'cancelar') { nuevo = false; return pintar(); }
-    });
-    iniciar();
-  };
+  // La ficha del empleado está en nominas_empleados.js (script 402).
 
   // ===================== Novedades, préstamos y vacaciones =====================
   const periodoFiltros = (f, quincenal) => `<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>${quincenal ? `<label class="campo"><span>Quincena</span><select name="quincena">${[[0, 'Mes completo'], [1, '1.ª quincena'], [2, '2.ª quincena']].map(([v, t]) => `<option value="${v}" ${f.quincena === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}`;

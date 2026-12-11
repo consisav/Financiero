@@ -1849,15 +1849,19 @@
  },
  "nom-empleados": {
   "puntos": [
-   "Ficha de cada empleado con sus datos legales, puesto, jornada, salario y forma de pago."
+   "Ficha de cada empleado ligada a su persona en Datos Personas, con tipo de empleado, departamento, cargo, jornada, turno, reloj, IGSS y forma de pago.",
+   "Pestañas de descuentos y bonificaciones fijas (se aplican en cada planilla), responsabilidades, suspensiones, inasistencias, vacaciones, records, historia y salario (Cuentas/Confidencial)."
   ],
   "pasos": [
    "Abre Nóminas › Catálogos › Personal › Empleados y elige {empresa}.",
-   "Presiona «Nuevo empleado»: código, nombres, apellidos, DPI, NIT y número de afiliación al IGSS.",
-   "Indica la fecha de ingreso, el departamento, el puesto, el tipo de contrato y la jornada (diurna 8 h, mixta 7 h, nocturna 6 h).",
-   "Escribe el salario base mensual (no menor al mínimo) y la bonificación incentivo (Q 250).",
-   "Registra la forma de pago con el banco y la cuenta para las transferencias y guarda.",
-   "Para una baja usa Procesos › Liquidación laboral; el estado cambia al pagarla."
+   "Presiona «Nuevo empleado». En «Persona» busca a la persona por nombre, DPI o NIT; si no existe, presiona «Nueva Persona», llena su ficha y guárdala: regresas al empleado con la persona elegida.",
+   "Elige el tipo de empleado y, en la banda azul, el departamento, el cargo, la jornada, el turno y el estado.",
+   "Marca si usa reloj y si paga horas extra; escribe la clave, el locker, la fecha de ingreso, el inicio del puesto y los días de vacaciones por año.",
+   "Indica la forma de pago, el banco, la cuenta, la afiliación al IGSS, si está suspendido en el IGSS, si paga IRTRA y el tipo de sangre.",
+   "En «Cuentas/Confidencial» escribe el salario base mensual (no menor al mínimo), la bonificación incentivo y el contrato, y guarda.",
+   "Ya guardado, en «Descuentos» y «Bonificaciones» asigna los conceptos fijos (porcentaje del salario o valor mensual); «Suspender» los deja de aplicar sin quitarlos.",
+   "«Ver Datos Exist.» abre la ficha de la persona: los nombres, DPI, NIT y demás datos personales se cambian ahí y se copian al empleado al guardarlo.",
+   "Para una baja elige el estado BAJA, el motivo y la fecha de liquidación, o usa Procesos › Liquidación laboral."
   ]
  },
  "nom-departamentos": {
