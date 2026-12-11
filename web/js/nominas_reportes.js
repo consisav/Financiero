@@ -1,4 +1,7 @@
-// Nóminas · Reportes nuevos (script 400): tablero de personal, Informe del Empleador, constancias y pendientes (vacaciones y préstamos).
+// Nóminas › Reportes › Personal: Tablero de personal, Informe del Empleador, Constancias y Vacaciones y préstamos pendientes.
+// Mismo formato que los reportes de planilla (nominas_reportes_planilla.js): parámetros, encabezado con empresa, parámetros
+// y base legal, indicadores, detalle agrupado por unidad organizacional con subtotales y total, notas, firmas, gráficas,
+// PDF y Excel.
 (function () {
   const { esc } = window.UI;
   const { montar, fmt, imprimir } = window.BANCOS;
@@ -6,100 +9,164 @@
   const { MES, M3, num, r2, q, sum, col, kpi, G, botonesExp, exportar, tabla, empresaDe, nombre, dias, baseNomina, deptoTxt, leerTodo, faltaScript } = N;
   window.PANTALLAS = window.PANTALLAS || {};
   const hoy = new Date();
-  const antig = (e, al) => Math.max(0, (new Date(`${al}T12:00:00`) - new Date(`${e.fecha_ingreso}T12:00:00`)) / (365.25 * 864e5));
+  const antig = (e, al) => (e?.fecha_ingreso ? Math.max(0, (new Date(`${al}T12:00:00`) - new Date(`${e.fecha_ingreso}T12:00:00`)) / (365.25 * 864e5)) : 0);
+  const edad = (f, al) => (f ? Math.floor((new Date(`${al}T12:00:00`) - new Date(`${f}T12:00:00`)) / (365.25 * 864e5)) : null);
   const puesto = (B, e) => B.puestos.find((p) => p.id === e?.puesto_id)?.nombre || '';
+  const opt = (pares, v) => pares.map(([k, t]) => `<option value="${esc(String(k))}" ${String(v) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  const campo = (t, h, cls = '') => `<label class="campo ${cls}"><span>${t}</span>${h}</label>`;
   async function lineasAnio(ctx, anio) {
     const plas = (await ctx.sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', anio).in('estado', ['APROBADA', 'PAGADA'])).data || [];
     const ls = plas.length ? await leerTodo(() => ctx.sb.from('nom_planilla_lineas').select('*').in('planilla_id', plas.map((p) => p.id)).order('id')) : [];
     const pm = new Map(plas.map((p) => [p.id, p]));
     return ls.map((l) => ({ ...l, p: pm.get(l.planilla_id) }));
   }
+  // Filas agrupadas por unidad organizacional (o sin agrupar) con subtotal por grupo y total general.
+  function agrupado(f, B, items, { unidad, fila, totales }) {
+    const out = [];
+    if (f.agrupar === 'NINGUNO') items.forEach((x) => out.push(fila(x)));
+    else {
+      const g = new Map(); items.forEach((x) => { const k = unidad(x) || 0; if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+      [...g.entries()].sort((a, b) => String(deptoTxt(B, a[0])).localeCompare(String(deptoTxt(B, b[0])))).forEach(([k, xs]) => {
+        out.push({ valores: [deptoTxt(B, k) || 'SIN UNIDAD ORGANIZACIONAL'], tipo: 'grupo', combinar: true });
+        xs.forEach((x) => out.push(fila(x)));
+        out.push({ valores: totales(xs, `Subtotal ${deptoTxt(B, k) || 'sin unidad'} (${xs.length})`), tipo: 'subtotal' });
+      });
+    }
+    if (items.length) out.push({ valores: totales(items, `Total general (${items.length})`), tipo: 'total' });
+    return out;
+  }
+  const ordenarEmp = (f, xs, get, monto) => [...xs].sort(f.orden === 'NOMBRE' ? (a, b) => nombre(get(a)).localeCompare(nombre(get(b))) : f.orden === 'MONTO' ? (a, b) => monto(b) - monto(a) : (a, b) => num(get(a)?.codigo) - num(get(b)?.codigo));
 
-  // Estructura común de los reportes de esta sección.
+  // ---------- Estructura común ----------
   function reporte(cont, op) {
-    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Reportes' });
-    const f = { anio: hoy.getFullYear(), graficas: true, ...(op.f || {}) };
-    const S = { B: null };
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep nr-rep', grupo: 'Nóminas · Reportes' });
+    const f = { anio: hoy.getFullYear(), unidad: '', agrupar: 'UNIDAD', orden: 'CODIGO', graficas: true, ...(op.f || {}) };
+    const S = { B: null, cfg: null };
+    S.enUnidad = (e) => !f.unidad || String(e?.departamento_id) === String(f.unidad);
+    S.params = (extra = []) => [`Empresa: ${empresaDe(ctx)}`, ...extra, ...(f.unidad ? [`Unidad: ${deptoTxt(S.B, Number(f.unidad))}`] : [])];
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
+      ctx.pDet.innerHTML = '<p class="vacio">Cargando…</p>';
       try { S.B = await baseNomina(ctx); await op.cargar(ctx, f, S); } catch (e) { return faltaScript(ctx, e); }
-      ctx.filtros(op.filtros(f, S), `${op.botones ? op.botones(f, S, ctx) : ''}${botonesExp}`);
+      ctx.filtros(filtros(), `${op.botones ? op.botones(f, S, ctx) : ''}${botonesExp}`);
       pintar();
     }
+    function filtros() {
+      const B = S.B, P = op.params || [];
+      return [op.filtros ? op.filtros(f, S) : '',
+        P.includes('unidad') ? campo('Unidad organizacional', `<select name="unidad"><option value="">Todas</option>${(B.deptos || []).map((d) => `<option value="${d.id}" ${String(f.unidad) === String(d.id) ? 'selected' : ''}>${esc(deptoTxt(B, d.id))}</option>`).join('')}</select>`) : '',
+        P.includes('agrupar') ? campo('Agrupar por', `<select name="agrupar">${opt([['UNIDAD', 'Unidad organizacional'], ['NINGUNO', 'Sin agrupar']], f.agrupar)}</select>`) : '',
+        P.includes('orden') ? campo('Ordenar por', `<select name="orden">${opt([['CODIGO', 'Código'], ['NOMBRE', 'Nombre'], ['MONTO', op.ordenMonto || 'Monto (mayor a menor)']], f.orden)}</select>`) : '',
+        P.includes('graficas') ? `<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>` : ''].join('');
+    }
     function pintar() {
-      const c = op.cfg(ctx, f, S);
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${op.kpis ? `<div class="ec-kpis">${op.kpis(f, S).map(([t, v, k]) => kpi(t, v, k)).join('')}</div>` : ''}${op.guia ? `<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.guia}</p>` : ''}${tabla(c, f.graficas)}</div>`;
+      let c; try { c = op.cfg(ctx, f, S); } catch (e) { return faltaScript(ctx, e); }
+      S.cfg = { orgId: ctx.sel.org, locId: ctx.sel.loc, ...c };
+      const ks = op.kpis ? op.kpis(f, S) : [], av = op.aviso ? op.aviso(f, S) : '';
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico nr-cuerpo">
+        <header class="nr-enc"><div class="nr-enc-t"><small>${esc(empresaDe(ctx))}</small><h3>${esc(c.titulo)}</h3><p>${(c.parametros || []).slice(1).map((x) => `<span>${esc(x)}</span>`).join('')}</p></div>${c.base ? `<div class="nr-base"><i class="ti ti-scale" aria-hidden="true"></i><span>${esc(c.base)}</span></div>` : ''}</header>
+        ${ks.length ? `<div class="ec-kpis nr-kpis">${ks.map(([t, v, k]) => kpi(t, v, k)).join('')}</div>` : ''}
+        ${av ? `<p class="pr-guia nr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(av)}</p>` : ''}
+        ${tabla(c, f.graficas)}
+        ${(c.notas || []).length ? `<ul class="nr-notas">${c.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
+    const conNotas = (c) => ({ ...c, filas: [...c.filas, ...((c.notas || []).length && c.filas.length ? [{ valores: [''], tipo: 'nota', combinar: true }, ...c.notas.map((n) => ({ valores: [n], tipo: 'nota', combinar: true }))] : [])] });
     cont.addEventListener('change', (e) => {
-      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar();
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { f.unidad = ''; return cargar(); }
       const n = e.target.name; if (!n || !e.target.closest('.bk-filtros')) return;
       f[n] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? Number(e.target.value) : e.target.value;
       if ((op.recargar || ['anio']).includes(n)) cargar(); else pintar();
     });
     cont.addEventListener('click', (e) => {
-      const ex = e.target.closest('[data-exp]'); if (ex) return exportar(op.cfg(ctx, f, S), ex.dataset.exp, f.graficas);
+      const ex = e.target.closest('[data-exp]'); if (ex) return exportar(conNotas(S.cfg), ex.dataset.exp, f.graficas);
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (a && op.acciones?.[a]) op.acciones[a](ctx, f, S);
     });
     iniciar();
   }
-  const anioF = (f) => `<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label>`;
-  const graf = (f) => `<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>`;
+  const anioF = (f) => campo('Año', `<input type="number" name="anio" value="${f.anio}" min="2000" max="2999">`, 'cx-anio');
 
   // ===================== Tablero de personal =====================
   window.PANTALLAS['nom-tablero'] = (cont) => reporte(cont, {
-    titulo: 'Tablero de personal', icono: 'ti-layout-dashboard',
+    titulo: 'Tablero de personal', icono: 'ti-layout-dashboard', params: ['unidad', 'graficas'],
     async cargar(ctx, f, S) { S.ls = await lineasAnio(ctx, f.anio); },
-    filtros: (f) => `${anioF(f)}${graf(f)}`,
+    filtros: (f) => anioF(f),
+    datos(f, S) {
+      const al = `${f.anio}-12-31` < fmt.hoy() ? `${f.anio}-12-31` : fmt.hoy(), y = String(f.anio);
+      const todos = S.B.empleados.filter((e) => S.enUnidad(e));
+      const act = todos.filter((e) => e.estado !== 'BAJA' && e.fecha_ingreso && e.fecha_ingreso <= al);
+      const altas = todos.filter((e) => e.fecha_ingreso?.startsWith(y)), bajas = todos.filter((e) => e.fecha_baja?.startsWith(y));
+      const ls = S.ls.filter((l) => !S.B || S.enUnidad({ departamento_id: l.departamento_id }));
+      return { al, act, altas, bajas, ls };
+    },
     kpis(f, S) {
-      const act = S.B.empleados.filter((e) => e.estado !== 'BAJA'), al = `${f.anio}-12-31` < fmt.hoy() ? `${f.anio}-12-31` : fmt.hoy();
-      const altas = S.B.empleados.filter((e) => e.fecha_ingreso?.startsWith(String(f.anio))).length, bajas = S.B.empleados.filter((e) => e.fecha_baja?.startsWith(String(f.anio))).length;
-      const prom = (act.length + bajas) ? bajas / ((act.length + bajas) || 1) * 100 : 0;
-      const costo = sum(S.ls.map((l) => num(l.total_ingresos) + num(l.igss_patronal)));
-      return [['Empleados activos', act.length, 'ec-fin'], ['Altas del año', altas], ['Bajas del año', bajas], ['Rotación', `${prom.toFixed(1)} %`], ['Salario promedio', q(act.length ? sum(act.map((e) => num(e.salario_base))) / act.length : 0)], ['Antigüedad promedio', `${(act.length ? sum(act.map((e) => antig(e, al))) / act.length : 0).toFixed(1)} años`], [`Costo de personal ${f.anio}`, q(costo)]];
+      const { al, act, altas, bajas, ls } = this.datos(f, S);
+      const inicio = act.length - altas.length + bajas.length, prom = (inicio + act.length) / 2, rot = prom ? bajas.length / prom * 100 : 0;
+      return [['Empleados activos', act.length, 'ec-fin'], ['Altas del año', altas.length], ['Bajas del año', bajas.length], ['Rotación anual', `${rot.toFixed(1)} %`], ['Salario promedio', q(act.length ? sum(act.map((e) => num(e.salario_base))) / act.length : 0)], ['Antigüedad promedio', `${(act.length ? sum(act.map((e) => antig(e, al))) / act.length : 0).toFixed(1)} años`], [`Costo de personal ${f.anio}`, q(sum(ls.map((l) => num(l.total_ingresos) + num(l.igss_patronal))))]];
     },
     cfg(ctx, f, S) {
-      const B = S.B, act = B.empleados.filter((e) => e.estado !== 'BAJA');
-      const porD = new Map(); act.forEach((e) => { const k = e.departamento_id || 0; const a = porD.get(k) || { n: 0, s: 0, h: 0, m: 0 }; a.n += 1; a.s += num(e.salario_base); if (e.genero === 'M') a.h += 1; if (e.genero === 'F') a.m += 1; porD.set(k, a); });
-      const costoM = Array(12).fill(0); S.ls.forEach((l) => { costoM[l.p.mes - 1] += num(l.total_ingresos) + num(l.igss_patronal); });
+      const B = S.B, { al, act, altas, bajas, ls } = this.datos(f, S);
+      const porD = new Map();
+      const g = (k) => { if (!porD.has(k)) porD.set(k, { n: 0, h: 0, m: 0, s: 0, ed: [], an: [], alt: 0, baj: 0, costo: 0 }); return porD.get(k); };
+      act.forEach((e) => { const a = g(e.departamento_id || 0); a.n++; a.s += num(e.salario_base); if (e.genero === 'M') a.h++; if (e.genero === 'F') a.m++; const ed = edad(e.fecha_nacimiento, al); if (ed != null) a.ed.push(ed); a.an.push(antig(e, al)); });
+      altas.forEach((e) => { g(e.departamento_id || 0).alt++; }); bajas.forEach((e) => { g(e.departamento_id || 0).baj++; });
+      ls.forEach((l) => { g(l.departamento_id || 0).costo += num(l.total_ingresos) + num(l.igss_patronal); });
+      const prom = (a) => (a.length ? sum(a) / a.length : 0);
+      const fila = (t, a) => [t, a.n, a.h, a.m, r2(prom(a.ed)), r2(prom(a.an)), a.alt, a.baj, r2(a.s), r2(a.n ? a.s / a.n : 0), r2(a.costo)];
+      const filas = [...porD.entries()].sort((x, y) => y[1].n - x[1].n).map(([d, a]) => ({ valores: fila(deptoTxt(B, d) || 'SIN UNIDAD', a) }));
+      const T = { n: 0, h: 0, m: 0, s: 0, ed: [], an: [], alt: 0, baj: 0, costo: 0 }; porD.forEach((a) => { ['n', 'h', 'm', 's', 'alt', 'baj', 'costo'].forEach((k) => { T[k] += a[k]; }); T.ed.push(...a.ed); T.an.push(...a.an); });
+      if (filas.length) filas.push({ valores: fila(`Total (${porD.size})`, T), tipo: 'total' });
+      const costoM = Array(12).fill(0); ls.forEach((l) => { costoM[l.p.mes - 1] += num(l.total_ingresos) + num(l.igss_patronal); });
       const rangos = [['Menos de 1 año', 0, 1], ['1 a 3 años', 1, 3], ['3 a 5 años', 3, 5], ['5 a 10 años', 5, 10], ['Más de 10 años', 10, 99]];
-      const filas = [...porD.entries()].map(([d, a]) => ({ valores: [deptoTxt(B, d), a.n, a.h, a.m, r2(a.s), r2(a.s / a.n)] })).sort((x, y) => y.valores[1] - x.valores[1]);
-      filas.push({ valores: ['Total', act.length, sum([...porD.values()].map((a) => a.h)), sum([...porD.values()].map((a) => a.m)), r2(sum(act.map((e) => num(e.salario_base)))), r2(act.length ? sum(act.map((e) => num(e.salario_base))) / act.length : 0)], tipo: 'total' });
-      return { titulo: `Tablero de personal ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Tablero', archivo: `tablero_personal_${f.anio}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Año ${f.anio}`],
-        columnas: [col('Unidad organizacional', 'texto', 28), col('Empleados', 'numero', 10), col('Hombres', 'numero', 9), col('Mujeres', 'numero', 9), col('Planilla mensual Q', 'monto', 15), col('Salario promedio Q', 'monto', 15)], filas,
-        graficas: [G().columnas('Costo de personal por mes (Q)', M3, [{ nombre: 'Costo', color: G().COLORES.AZUL, valores: costoM.map(r2) }]),
-          G().barras('Empleados por departamento', [...porD.entries()].map(([d, a]) => ({ etiqueta: deptoTxt(B, d), valor: a.n, texto: String(a.n) })).sort((a, b) => b.valor - a.valor)),
-          G().barras('Antigüedad del personal activo', rangos.map(([t, a, b]) => { const n = act.filter((e) => { const x = antig(e, fmt.hoy()); return x >= a && x < b; }).length; return { etiqueta: t, valor: n, texto: String(n) }; }), G().COLORES.VERDE)] };
+      return { titulo: `Tablero de personal ${f.anio}`, hoja: 'Tablero', archivo: `tablero_personal_${f.anio}`, parametros: S.params([`Año ${f.anio}`, `Al ${fmt.fechaDia(al)}`]),
+        base: 'Indicadores de recursos humanos: plantilla, rotación, antigüedad y costo',
+        columnas: [col('Unidad organizacional', 'texto', 28), col('Empleados', 'entero', 9), col('Hombres', 'entero', 8), col('Mujeres', 'entero', 8), col('Edad promedio', 'numero', 8), col('Antigüedad promedio', 'numero', 9), col('Altas', 'entero', 7), col('Bajas', 'entero', 7), col('Planilla mensual Q', 'monto', 14), col('Salario promedio Q', 'monto', 13), col(`Costo ${f.anio} Q`, 'monto', 14)],
+        filas, vacio: 'Sin empleados activos con esos parámetros.', firmas: ['Elaboró', 'Revisó'],
+        notas: filas.length ? ['Rotación anual = bajas del año ÷ promedio de empleados (inicio y cierre del año) × 100.', 'Costo = total devengado + cuota patronal de las planillas aprobadas y pagadas del año. Antigüedad y edad en años.'] : [],
+        graficas: filas.length ? [G().columnas('Costo de personal por mes (Q)', M3, [{ nombre: 'Costo', color: G().COLORES.AZUL, valores: costoM.map(r2) }]),
+          G().barras('Empleados por unidad organizacional', [...porD.entries()].map(([d, a]) => ({ etiqueta: deptoTxt(B, d) || 'Sin unidad', valor: a.n, texto: String(a.n) })).sort((a, b) => b.valor - a.valor)),
+          G().barras('Antigüedad del personal activo', rangos.map(([t, a, b]) => { const n = act.filter((e) => { const x = antig(e, al); return x >= a && x < b; }).length; return { etiqueta: t, valor: n, texto: String(n) }; }), G().COLORES.VERDE)] : [] };
     }
   });
 
   // ===================== Informe del Empleador =====================
+  const incompleta = (e) => !e?.dpi || !e?.fecha_nacimiento || !e?.genero || !e?.escolaridad || !e?.nacionalidad;
   window.PANTALLAS['nom-informe-empleador'] = (cont) => reporte(cont, {
-    titulo: 'Informe del Empleador', icono: 'ti-file-certificate', f: { anio: hoy.getFullYear() - 1, graficas: false },
+    titulo: 'Informe del Empleador', icono: 'ti-file-certificate', f: { anio: hoy.getFullYear() - 1, graficas: false, orden: 'NOMBRE' },
+    params: ['unidad', 'orden'], ordenMonto: 'Total devengado (mayor a menor)',
     async cargar(ctx, f, S) { S.ls = await lineasAnio(ctx, f.anio); },
     filtros: (f) => anioF(f),
-    guia: 'Datos del Informe del Empleador que se presenta al Ministerio de Trabajo cada año (Código de Trabajo art. 61 literal a): un renglón por cada trabajador que laboró en el año, con sus datos personales y lo devengado. Descárgalo en Excel y cópialo al formato del Ministerio. Los datos marcados en amarillo están incompletos en la ficha del empleado.',
-    kpis(f, S) { const ids = new Set(S.ls.map((l) => l.empleado_id)); return [['Trabajadores en el año', ids.size, 'ec-fin'], ['Total devengado', q(sum(S.ls.map((l) => l.total_ingresos)))], ['Fichas incompletas', [...ids].filter((i) => { const e = S.B.empleados.find((x) => x.id === i); return !e?.dpi || !e?.fecha_nacimiento || !e?.genero || !e?.escolaridad; }).length]]; },
-    cfg(ctx, f, S) {
-      const B = S.B, ini = `${f.anio}-01-01`, fin = `${f.anio}-12-31`;
+    lista(f, S) {
       const por = new Map();
       S.ls.forEach((l) => {
-        const a = por.get(l.empleado_id) || { ord: 0, hx: 0, mhx: 0, ag: 0, b14: 0, vac: 0, bon: 0, otros: 0, ind: 0 };
+        const a = por.get(l.empleado_id) || { id: l.empleado_id, ord: 0, hx: 0, mhx: 0, ag: 0, b14: 0, vac: 0, bon: 0, otros: 0, ind: 0 };
         if (l.p.tipo === 'ORDINARIA') { a.ord += num(l.salario); a.hx += num(l.horas_extra); a.mhx += num(l.monto_horas_extra); a.bon += num(l.bonificacion); a.otros += num(l.otros_ingresos); }
         else if (l.p.tipo === 'AGUINALDO') a.ag += num(l.prestaciones) || num(l.total_ingresos);
         else if (l.p.tipo === 'BONO 14') a.b14 += num(l.prestaciones) || num(l.total_ingresos);
         else { const d = l.detalle || {}; a.ord += num(l.salario); a.ag += num(d.aguinaldo); a.b14 += num(d.bono14); a.vac += num(d.vacaciones); a.ind += num(d.indemnizacion); a.bon += num(l.bonificacion); }
+        a.total = a.ord + a.mhx + a.ag + a.b14 + a.vac + a.bon + a.otros + a.ind;
         por.set(l.empleado_id, a);
       });
-      const filas = [...por.entries()].map(([id, a]) => {
-        const e = B.empleados.find((x) => x.id === id) || {}, de = e.fecha_ingreso > ini ? e.fecha_ingreso : ini, al = e.fecha_baja && e.fecha_baja < fin ? e.fecha_baja : fin;
-        const total = a.ord + a.mhx + a.ag + a.b14 + a.vac + a.bon + a.otros + a.ind;
-        return { valores: [String(e.codigo ?? ''), e.apellidos || '', e.nombres || '', e.genero || '', e.nacionalidad || '', e.dpi || '', fmt.fechaDia(e.fecha_nacimiento), e.estado_civil || '', num(e.hijos), e.escolaridad || '', e.profesion || '', e.pueblo || '', e.idioma || '', e.discapacidad ? 'SÍ' : 'NO', puesto(B, e), e.jornada || '', e.tipo_contrato || '', fmt.fechaDia(e.fecha_ingreso), fmt.fechaDia(e.fecha_baja), al >= de ? dias(de, al) : 0, r2(a.ord), r2(a.hx), r2(a.mhx), r2(a.ag), r2(a.b14), r2(a.vac), r2(a.ind), r2(a.bon + a.otros), r2(total)], resaltar: !e.dpi || !e.fecha_nacimiento || !e.genero || !e.escolaridad };
-      }).sort((x, y) => x.valores[1].localeCompare(y.valores[1]));
-      return { titulo: `Informe del Empleador ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: `Informe ${f.anio}`, archivo: `informe_empleador_${f.anio}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Año ${f.anio}`, 'Código de Trabajo art. 61 literal a'], vacio: 'Sin planillas aprobadas o pagadas en el año.',
-        columnas: [col('Código', 'texto', 7), col('Apellidos', 'texto', 20), col('Nombres', 'texto', 20), col('Sexo', 'texto', 5), col('Nacionalidad', 'texto', 12), col('DPI', 'texto', 15), col('Nacimiento', 'texto', 11), col('Estado civil', 'texto', 11), col('Hijos', 'numero', 5), col('Escolaridad', 'texto', 13), col('Profesión', 'texto', 14), col('Pueblo', 'texto', 10), col('Idioma', 'texto', 10), col('Discapacidad', 'texto', 7), col('Puesto', 'texto', 18), col('Jornada', 'texto', 9), col('Contrato', 'texto', 11), col('Ingreso', 'texto', 11), col('Baja', 'texto', 11), col('Días laborados', 'numero', 8),
-          col('Salario ordinario Q', 'monto', 13), col('Horas extra', 'numero', 7), col('Monto horas extra Q', 'monto', 12), col('Aguinaldo Q', 'monto', 12), col('Bono 14 Q', 'monto', 12), col('Vacaciones Q', 'monto', 11), col('Indemnización Q', 'monto', 12), col('Bonificación y otros Q', 'monto', 13), col('Total devengado Q', 'monto', 14)], filas };
+      const emp = (x) => S.B.empleados.find((e) => e.id === x.id);
+      return ordenarEmp(f, [...por.values()].filter((x) => S.enUnidad(emp(x))), emp, (x) => x.total).map((x) => ({ ...x, e: emp(x) || {} }));
+    },
+    kpis(f, S) { const L = this.lista(f, S); return [['Trabajadores en el año', L.length, 'ec-fin'], ['Mujeres', L.filter((x) => x.e.genero === 'F').length], ['Hombres', L.filter((x) => x.e.genero === 'M').length], ['Total devengado', q(sum(L.map((x) => x.total)))], ['Fichas incompletas', L.filter((x) => incompleta(x.e)).length]]; },
+    aviso(f, S) { const n = this.lista(f, S).filter((x) => incompleta(x.e)).length; return n ? `${n} trabajador(es) con datos incompletos (resaltados): completa DPI, nacimiento, sexo, nacionalidad y escolaridad en la ficha del empleado antes de presentar el informe.` : ''; },
+    cfg(ctx, f, S) {
+      const ini = `${f.anio}-01-01`, fin = `${f.anio}-12-31`, L = this.lista(f, S);
+      const filas = L.map((a, i) => {
+        const e = a.e, de = e.fecha_ingreso > ini ? e.fecha_ingreso : ini, al = e.fecha_baja && e.fecha_baja < fin ? e.fecha_baja : fin;
+        return { valores: [i + 1, String(e.codigo ?? ''), e.apellidos || '', e.nombres || '', e.genero === 'F' ? 'MUJER' : e.genero === 'M' ? 'HOMBRE' : '', e.nacionalidad || '', e.dpi || '', fmt.fechaDia(e.fecha_nacimiento), e.estado_civil || '', num(e.hijos), e.escolaridad || '', e.profesion || '', e.pueblo || '', e.idioma || '', e.discapacidad ? 'SÍ' : 'NO', puesto(S.B, e), e.jornada || '', e.tipo_contrato || '', fmt.fechaDia(e.fecha_ingreso), fmt.fechaDia(e.fecha_baja), e.fecha_ingreso && al >= de ? dias(de, al) : 0, r2(a.ord), r2(a.hx), r2(a.mhx), r2(a.ag), r2(a.b14), r2(a.vac), r2(a.ind), r2(a.bon + a.otros), r2(a.total)], resaltar: incompleta(e) };
+      });
+      const s = (k) => r2(sum(L.map((x) => x[k])));
+      if (filas.length) filas.push({ valores: ['', `Total (${L.length})`, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', s('ord'), s('hx'), s('mhx'), s('ag'), s('b14'), s('vac'), s('ind'), r2(sum(L.map((x) => x.bon + x.otros))), s('total')], tipo: 'total' });
+      return { titulo: `Informe del Empleador ${f.anio}`, hoja: `Informe ${f.anio}`, archivo: `informe_empleador_${f.anio}`, parametros: S.params([`Año ${f.anio}`, 'Planillas aprobadas y pagadas']), vacio: 'Sin planillas aprobadas o pagadas en el año.',
+        base: 'Código de Trabajo, art. 61 literal a) · Ministerio de Trabajo y Previsión Social',
+        columnas: [col('No.', 'entero', 5), col('Código', 'texto', 7), col('Apellidos', 'texto', 20), col('Nombres', 'texto', 20), col('Sexo', 'texto', 7), col('Nacionalidad', 'texto', 12), col('DPI', 'texto', 15), col('Nacimiento', 'texto', 11), col('Estado civil', 'texto', 11), col('Hijos', 'entero', 5), col('Escolaridad', 'texto', 13), col('Profesión', 'texto', 14), col('Pueblo', 'texto', 10), col('Idioma', 'texto', 10), col('Discapacidad', 'texto', 7), col('Puesto', 'texto', 18), col('Jornada', 'texto', 9), col('Contrato', 'texto', 11), col('Ingreso', 'texto', 11), col('Baja', 'texto', 11), col('Días laborados', 'entero', 8),
+          col('Salario ordinario Q', 'monto', 13), col('Horas extra', 'numero', 7), col('Monto horas extra Q', 'monto', 12), col('Aguinaldo Q', 'monto', 12), col('Bono 14 Q', 'monto', 12), col('Vacaciones Q', 'monto', 11), col('Indemnización Q', 'monto', 12), col('Bonificación y otros Q', 'monto', 13), col('Total devengado Q', 'monto', 14)], filas,
+        firmas: ['Patrono o representante legal'],
+        notas: filas.length ? ['Se presenta al Ministerio de Trabajo durante los dos primeros meses del año con los datos del año anterior.', 'Descarga el Excel y copia las columnas al formato oficial del Ministerio. Un renglón por cada trabajador que laboró en el año, aunque ya no esté activo.'] : [] };
     }
   });
 
@@ -107,73 +174,93 @@
   const TIPOS = [['TRABAJO', 'Constancia de trabajo'], ['INGRESOS', 'Constancia de ingresos'], ['ISR', 'Constancia de retención de ISR']];
   const letras = (n) => { try { return window.BANCOS.enLetras ? window.BANCOS.enLetras(n) : ''; } catch (e) { return ''; } };
   window.PANTALLAS['nom-constancias'] = (cont) => reporte(cont, {
-    titulo: 'Constancias', icono: 'ti-certificate', f: { tipo: 'TRABAJO', empleado: '', graficas: false }, recargar: ['anio'],
-    async cargar(ctx, f, S) { S.ls = await lineasAnio(ctx, f.anio); if (!S.B.empleados.some((e) => String(e.id) === String(f.empleado))) f.empleado = String(S.B.empleados.find((e) => e.estado !== 'BAJA')?.id || S.B.empleados[0]?.id || ''); },
-    filtros: (f, S) => `<label class="campo"><span>Constancia</span><select name="tipo">${TIPOS.map(([v, t]) => `<option value="${v}" ${f.tipo === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label class="campo"><span>Empleado</span><select name="empleado">${S.B.empleados.map((e) => `<option value="${e.id}" ${String(f.empleado) === String(e.id) ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}${e.estado === 'BAJA' ? ' (baja)' : ''}</option>`).join('')}</select></label>${anioF(f)}`,
+    titulo: 'Constancias', icono: 'ti-certificate', f: { tipo: 'TRABAJO', empleado: '', graficas: false }, recargar: ['anio', 'unidad'], params: ['unidad'],
+    async cargar(ctx, f, S) { S.ls = await lineasAnio(ctx, f.anio); },
+    filtros(f, S) {
+      const es = S.B.empleados.filter((e) => S.enUnidad(e));
+      if (!es.some((e) => String(e.id) === String(f.empleado))) f.empleado = String(es.find((e) => e.estado !== 'BAJA')?.id || es[0]?.id || '');
+      return `${campo('Constancia', `<select name="tipo">${opt(TIPOS, f.tipo)}</select>`)}${campo('Empleado', `<select name="empleado">${es.map((e) => `<option value="${e.id}" ${String(f.empleado) === String(e.id) ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}${e.estado === 'BAJA' ? ' (baja)' : ''}</option>`).join('')}</select>`, 'nr-ancho')}${anioF(f)}`;
+    },
     botones: () => '<button type="button" class="boton primario-sm" data-accion="carta"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir constancia</button>',
-    guia: 'Constancia firmada para el trabajador: de trabajo (puesto, fecha de ingreso y salario), de ingresos (lo devengado por mes en el año) o de retención de ISR del año (Decreto 10-2012, art. 78). «Imprimir constancia» genera la carta; PDF y Excel dan el detalle.',
+    kpis(f, S) { const e = S.e; if (!e) return []; const t = (k) => sum(S.porM.map((m) => m[k])); return [['Puesto', puesto(S.B, e) || '—'], ['Fecha de ingreso', fmt.fechaDia(e.fecha_ingreso)], ['Salario mensual', q(e.salario_base)], [`Devengado ${f.anio}`, q(t('i')), 'ec-fin'], [`ISR retenido ${f.anio}`, q(t('isr'))]]; },
     cfg(ctx, f, S) {
       const e = S.B.empleados.find((x) => String(x.id) === String(f.empleado));
       const ls = S.ls.filter((l) => String(l.empleado_id) === String(f.empleado)), porM = Array.from({ length: 12 }, () => ({ i: 0, igss: 0, isr: 0 }));
       ls.forEach((l) => { const m = porM[l.p.mes - 1]; m.i += num(l.total_ingresos); m.igss += num(l.igss_laboral); m.isr += num(l.isr); });
       S.porM = porM; S.e = e;
-      return { titulo: TIPOS.find(([v]) => v === f.tipo)[1], orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Constancia', archivo: `constancia_${f.tipo.toLowerCase()}_${e?.codigo}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Empleado ${e?.codigo} · ${nombre(e)}`, `Año ${f.anio}`],
-        columnas: [col('Mes', 'texto', 12), col('Devengado Q', 'monto', 14), col('IGSS laboral Q', 'monto', 13), col('ISR retenido Q', 'monto', 13)],
-        filas: [...porM.map((m, i) => ({ valores: [MES[i], r2(m.i), r2(m.igss), r2(m.isr)] })).filter((r) => r.valores[1] || r.valores[3]), { valores: ['Total', r2(sum(porM.map((m) => m.i))), r2(sum(porM.map((m) => m.igss))), r2(sum(porM.map((m) => m.isr)))], tipo: 'total' }], vacio: 'Sin planillas del empleado en el año.' };
+      const filas = porM.map((m, i) => ({ valores: [MES[i], r2(m.i), r2(m.igss), r2(m.isr)] })).filter((r) => r.valores[1] || r.valores[3]);
+      if (filas.length) filas.push({ valores: ['Total', r2(sum(porM.map((m) => m.i))), r2(sum(porM.map((m) => m.igss))), r2(sum(porM.map((m) => m.isr)))], tipo: 'total' });
+      const tt = TIPOS.find(([v]) => v === f.tipo)[1];
+      return { titulo: tt, hoja: 'Constancia', archivo: `constancia_${f.tipo.toLowerCase()}_${e?.codigo}`, parametros: S.params([`Empleado ${e?.codigo ?? ''} · ${nombre(e)}`, `DPI ${e?.dpi || '—'}`, `Año ${f.anio}`]),
+        base: f.tipo === 'ISR' ? 'Decreto 10-2012 Ley de Actualización Tributaria, art. 78' : 'Código de Trabajo, art. 87 (certificado de trabajo)',
+        columnas: [col('Mes', 'texto', 12), col('Devengado Q', 'monto', 14), col('IGSS laboral Q', 'monto', 13), col('ISR retenido Q', 'monto', 13)], filas, vacio: 'Sin planillas del empleado en el año.', firmas: ['Recursos Humanos'],
+        notas: ['«Imprimir constancia» genera la carta firmada con el membrete de la empresa; PDF y Excel dan el detalle mensual.'] };
     },
     acciones: {
       carta(ctx, f, S) {
         const e = S.e; if (!e) return window.FIN.aviso('Elige un empleado');
-        const emp = empresaDe(ctx), fecha = new Date().toLocaleDateString('es-GT', { day: 'numeric', month: 'long', year: 'numeric' });
+        const loc = ctx.localidad(ctx.sel.loc) || {}, emp = loc.razon_social || loc.nombre_comercial || empresaDe(ctx);
+        const fecha = new Date().toLocaleDateString('es-GT', { day: 'numeric', month: 'long', year: 'numeric' });
         const tot = (k) => r2(sum(S.porM.map((m) => m[k])));
         const trato = e.genero === 'F' ? 'la señora' : 'el señor';
+        const tt = TIPOS.find(([v]) => v === f.tipo)[1];
         const cuerpo = f.tipo === 'TRABAJO'
-          ? `<p>Por este medio hacemos constar que ${trato} <b>${esc(nombre(e))}</b>, con DPI <b>${esc(e.dpi || '—')}</b>, ${e.estado === 'BAJA' ? `laboró en ${esc(emp)} del ${fmt.fechaDia(e.fecha_ingreso)} al ${fmt.fechaDia(e.fecha_baja)}` : `labora en ${esc(emp)} desde el ${fmt.fechaDia(e.fecha_ingreso)}`}, en el puesto de <b>${esc(puesto(S.B, e) || '—')}</b>, departamento ${esc(deptoTxt(S.B, e.departamento_id))}, con jornada ${esc(String(e.jornada || '').toLowerCase())}${e.estado === 'BAJA' ? '' : ` y un salario ordinario mensual de <b>${q(e.salario_base)}</b>${letras(num(e.salario_base)) ? ` (${esc(letras(num(e.salario_base)))})` : ''}, más bonificación incentivo de ${q(e.bonificacion)}`}.</p>`
+          ? `<p>Por este medio hacemos constar que ${trato} <b>${esc(nombre(e))}</b>, quien se identifica con Documento Personal de Identificación (DPI) número <b>${esc(e.dpi || '—')}</b>, ${e.estado === 'BAJA' ? `laboró en <b>${esc(emp)}</b> del ${fmt.fechaDia(e.fecha_ingreso)} al ${fmt.fechaDia(e.fecha_baja)}` : `labora en <b>${esc(emp)}</b> desde el ${fmt.fechaDia(e.fecha_ingreso)} a la fecha`}, desempeñando el puesto de <b>${esc(puesto(S.B, e) || '—')}</b> en la unidad de ${esc(deptoTxt(S.B, e.departamento_id) || '—')}, en jornada ${esc(String(e.jornada || 'diurna').toLowerCase())}${e.estado === 'BAJA' ? '.' : `, con un salario ordinario mensual de <b>${q(e.salario_base)}</b>${letras(num(e.salario_base)) ? ` (${esc(letras(num(e.salario_base)))})` : ''}, más bonificación incentivo de ${q(e.bonificacion)} (Decreto 37-2001).`}</p>`
           : f.tipo === 'INGRESOS'
-            ? `<p>Por este medio hacemos constar que ${trato} <b>${esc(nombre(e))}</b>, con DPI <b>${esc(e.dpi || '—')}</b>, devengó en ${esc(emp)} durante el año ${f.anio} la suma de <b>${q(tot('i'))}</b>, según el detalle siguiente:</p>${detalle(S.porM, ['i'], ['Devengado'])}`
-            : `<p>Por este medio hacemos constar que a ${trato} <b>${esc(nombre(e))}</b>, NIT <b>${esc(e.nit || '—')}</b>, se le retuvo durante el año ${f.anio} Impuesto Sobre la Renta en relación de dependencia por <b>${q(tot('isr'))}</b>, sobre ingresos de ${q(tot('i'))} y cuotas IGSS de ${q(tot('igss'))} (Decreto 10-2012, art. 78):</p>${detalle(S.porM, ['i', 'igss', 'isr'], ['Devengado', 'IGSS laboral', 'ISR retenido'])}`;
-        imprimir(TIPOS.find(([v]) => v === f.tipo)[1], `<p style="text-align:right">Guatemala, ${fecha}</p><h2 style="text-align:center;margin:28px 0">${esc(TIPOS.find(([v]) => v === f.tipo)[1].toUpperCase())}</h2>${cuerpo}<p>Se extiende la presente a solicitud del interesado para los usos que le convengan.</p>
-          <div style="width:280px;margin:90px auto 0;text-align:center;border-top:1px solid #333;padding-top:4px">Recursos Humanos<br>${esc(emp)}</div>`, { locId: ctx.sel.loc });
+            ? `<p>Por este medio hacemos constar que ${trato} <b>${esc(nombre(e))}</b>, con DPI número <b>${esc(e.dpi || '—')}</b>, devengó en <b>${esc(emp)}</b> durante el año ${f.anio} la suma total de <b>${q(tot('i'))}</b>${letras(tot('i')) ? ` (${esc(letras(tot('i')))})` : ''}, según el detalle siguiente:</p>${detalle(S.porM, ['i'], ['Devengado'])}`
+            : `<p>Por este medio hacemos constar que a ${trato} <b>${esc(nombre(e))}</b>, con NIT <b>${esc(e.nit || '—')}</b>, se le retuvo durante el año ${f.anio} Impuesto Sobre la Renta por rentas del trabajo en relación de dependencia por un total de <b>${q(tot('isr'))}</b>, sobre ingresos de ${q(tot('i'))} y cuotas laborales al IGSS de ${q(tot('igss'))}, conforme al artículo 78 del Decreto 10-2012:</p>${detalle(S.porM, ['i', 'igss', 'isr'], ['Devengado', 'IGSS laboral', 'ISR retenido'])}`;
+        const est = '<style>.cta{font:13px/1.65 Georgia,"Times New Roman",serif;color:#111;max-width:640px;margin:0 auto}.cta p{text-align:justify;margin:0 0 14px}.cta h2{text-align:center;letter-spacing:.12em;margin:26px 0 22px;font-size:16px}.cta .f{text-align:right;margin:0 0 6px}.cta table{width:80%;margin:10px auto 18px;border-collapse:collapse;font:11.5px Arial,sans-serif}.cta th{background:#1f3a5f;color:#fff;padding:4px 8px}.cta td{border-bottom:1px solid #ccd5e2;padding:3px 8px}.cta tr.t th{background:#eaf0f7;color:#1f3a5f}.cta .firma{width:300px;margin:80px auto 0;text-align:center;border-top:1px solid #333;padding-top:5px;font-size:12px}</style>';
+        imprimir(tt, `${est}<div class="cta"><p class="f">Guatemala, ${fecha}</p><h2>${esc(tt.toUpperCase())}</h2>${cuerpo}<p>Se extiende la presente a solicitud del interesado, en la ciudad de Guatemala, para los usos legales que le convengan.</p><p>Atentamente,</p><div class="firma">Recursos Humanos<br><b>${esc(emp)}</b></div></div>`, { orgId: ctx.sel.org, locId: ctx.sel.loc });
       }
     }
   });
-  const detalle = (porM, ks, ts) => `<table style="width:70%;margin:10px auto;border-collapse:collapse" border="1" cellpadding="4"><tr><th>Mes</th>${ts.map((t) => `<th>${t} Q</th>`).join('')}</tr>${porM.map((m, i) => (ks.some((k) => m[k]) ? `<tr><td>${MES[i]}</td>${ks.map((k) => `<td style="text-align:right">${fmt.monto(m[k])}</td>`).join('')}</tr>` : '')).join('')}<tr><th>Total</th>${ks.map((k) => `<th style="text-align:right">${fmt.monto(sum(porM.map((m) => m[k])))}</th>`).join('')}</tr></table>`;
+  const detalle = (porM, ks, ts) => `<table><tr><th>Mes</th>${ts.map((t) => `<th style="text-align:right">${t} Q</th>`).join('')}</tr>${porM.map((m, i) => (ks.some((k) => m[k]) ? `<tr><td>${MES[i]}</td>${ks.map((k) => `<td style="text-align:right">${fmt.monto(m[k])}</td>`).join('')}</tr>` : '')).join('')}<tr class="t"><th style="text-align:left">Total</th>${ks.map((k) => `<th style="text-align:right">${fmt.monto(sum(porM.map((m) => m[k])))}</th>`).join('')}</tr></table>`;
 
   // ===================== Vacaciones y préstamos pendientes =====================
   window.PANTALLAS['nom-pendientes'] = (cont) => reporte(cont, {
-    titulo: 'Vacaciones y préstamos pendientes', icono: 'ti-hourglass', f: { ver: 'VACACIONES', graficas: true }, recargar: [],
+    titulo: 'Vacaciones y préstamos pendientes', icono: 'ti-hourglass', f: { ver: 'VACACIONES', graficas: true, orden: 'MONTO' }, recargar: [],
+    params: ['unidad', 'agrupar', 'orden', 'graficas'], ordenMonto: 'Pendiente (mayor a menor)',
     async cargar(ctx, f, S) {
       const [v, p] = await Promise.all([ctx.sb.from('nom_vacaciones').select('*').eq('localidad_id', ctx.sel.loc), ctx.sb.from('nom_prestamos').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVO').order('fecha')]);
-      S.vac = v.data || []; S.pre = p.data || [];
+      S.vac = (v.data || []).filter((x) => x.estado !== 'ANULADA'); S.pre = p.data || [];
     },
-    filtros: (f) => `<label class="campo"><span>Ver</span><select name="ver">${[['VACACIONES', 'Vacaciones pendientes'], ['PRESTAMOS', 'Préstamos y anticipos activos']].map(([a, b]) => `<option value="${a}" ${f.ver === a ? 'selected' : ''}>${b}</option>`).join('')}</select></label>${graf(f)}`,
+    filtros: (f) => campo('Ver', `<select name="ver">${opt([['VACACIONES', 'Vacaciones pendientes'], ['PRESTAMOS', 'Préstamos y anticipos activos']], f.ver)}</select>`),
     kpis(f, S) {
-      const R = filasVac(S);
-      return [['Días de vacaciones pendientes', r2(sum(R.map((r) => r.pend))), 'ec-fin'], ['Valor de las vacaciones pendientes', q(sum(R.map((r) => r.valor)))], ['Con más de 30 días', R.filter((r) => r.pend > 30).length], ['Préstamos activos', S.pre.length], ['Saldo por cobrar', q(sum(S.pre.map((x) => x.saldo)))]];
+      const R = filasVac(f, S), P = S.pre.filter((x) => S.enUnidad(S.B.empleados.find((e) => e.id === x.empleado_id)));
+      return [['Días de vacaciones pendientes', r2(sum(R.map((r) => r.pend))), 'ec-fin'], ['Valor de las vacaciones pendientes', q(sum(R.map((r) => r.valor)))], ['Con más de 30 días', R.filter((r) => r.pend > 30).length, R.some((r) => r.pend > 30) ? 'pc-rojo' : ''], ['Préstamos activos', P.length], ['Saldo por cobrar', q(sum(P.map((x) => x.saldo)))]];
     },
-    guia: 'Vacaciones: 15 días hábiles por cada año de servicio (Código de Trabajo art. 130) menos los días gozados registrados; el valor usa el salario diario (salario ÷ 30). Préstamos: saldo de cada anticipo o préstamo y las cuotas que faltan.',
+    aviso(f, S) {
+      if (f.ver === 'PRESTAMOS') { const n = S.pre.filter((x) => S.B.empleados.find((e) => e.id === x.empleado_id)?.estado === 'BAJA').length; return n ? `${n} préstamo(s) de empleados dados de baja (resaltados): descuéntalos en la liquidación o regístralos como cuenta por cobrar.` : ''; }
+      const n = filasVac(f, S).filter((r) => r.pend > 30).length; return n ? `${n} empleado(s) con más de 30 días pendientes (resaltados): programa su goce; las vacaciones no son compensables en dinero mientras dure la relación laboral (art. 133 CT).` : '';
+    },
     cfg(ctx, f, S) {
-      const B = S.B;
+      const B = S.B, emp = (i) => B.empleados.find((y) => y.id === i);
       if (f.ver === 'PRESTAMOS') {
-        const filas = S.pre.map((x) => { const e = B.empleados.find((y) => y.id === x.empleado_id); return { valores: [String(e?.codigo ?? ''), nombre(e), x.tipo, fmt.fechaDia(x.fecha), r2(x.monto), r2(x.cuota), r2(x.saldo), Math.ceil(num(x.saldo) / (num(x.cuota) || 1))], resaltar: e?.estado === 'BAJA' }; });
-        filas.push({ valores: [`Total (${S.pre.length})`, '', '', '', r2(sum(S.pre.map((x) => x.monto))), r2(sum(S.pre.map((x) => x.cuota))), r2(sum(S.pre.map((x) => x.saldo))), ''], tipo: 'total' });
-        return { titulo: 'Préstamos y anticipos activos', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Prestamos', archivo: 'prestamos_activos', parametros: [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(fmt.hoy())}`], vacio: 'No hay préstamos activos.',
-          columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Tipo', 'texto', 10), col('Fecha', 'texto', 11), col('Monto Q', 'monto', 12), col('Cuota Q', 'monto', 11), col('Saldo Q', 'monto', 12), col('Cuotas que faltan', 'numero', 9)], filas,
-          graficas: [G().barras('Saldo por empleado (Q)', S.pre.map((x) => ({ etiqueta: nombre(B.empleados.find((y) => y.id === x.empleado_id)), valor: num(x.saldo), texto: q(x.saldo) })).sort((a, b) => b.valor - a.valor).slice(0, 15))] };
+        const P = ordenarEmp(f, S.pre.filter((x) => S.enUnidad(emp(x.empleado_id))), (x) => emp(x.empleado_id), (x) => num(x.saldo));
+        const vals = (xs, etq, x) => [etq ?? String(emp(x.empleado_id)?.codigo ?? ''), etq != null ? '' : nombre(emp(x.empleado_id)), etq != null ? '' : x.tipo, etq != null ? '' : fmt.fechaDia(x.fecha), r2(sum(xs.map((y) => y.monto))), r2(sum(xs.map((y) => y.cuota))), r2(sum(xs.map((y) => num(y.monto) - num(y.saldo)))), r2(sum(xs.map((y) => y.saldo))), etq != null ? '' : Math.ceil(num(x.saldo) / (num(x.cuota) || 1))];
+        const filas = agrupado(f, B, P, { unidad: (x) => emp(x.empleado_id)?.departamento_id, fila: (x) => ({ valores: vals([x], null, x), resaltar: emp(x.empleado_id)?.estado === 'BAJA' }), totales: (xs, etq) => vals(xs, etq) });
+        return { titulo: 'Préstamos y anticipos activos', hoja: 'Prestamos', archivo: 'prestamos_activos', parametros: S.params([`Al ${fmt.fechaDia(fmt.hoy())}`]), vacio: 'No hay préstamos activos.',
+          base: 'Código de Trabajo, arts. 93 y 99 (descuentos autorizados al salario)',
+          columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Tipo', 'texto', 10), col('Fecha', 'texto', 11), col('Monto Q', 'monto', 12), col('Cuota Q', 'monto', 11), col('Abonado Q', 'monto', 12), col('Saldo Q', 'monto', 12), col('Cuotas que faltan', 'entero', 9)], filas, firmas: ['Elaboró', 'Revisó'],
+          notas: P.length ? ['La cuota se descuenta en cada planilla ordinaria; al pagar la liquidación se descuenta el saldo pendiente.'] : [],
+          graficas: P.length ? [G().barras('Saldo por empleado (Q)', P.map((x) => ({ etiqueta: nombre(emp(x.empleado_id)), valor: num(x.saldo), texto: q(x.saldo) })).sort((a, b) => b.valor - a.valor).slice(0, 15))] : [] };
       }
-      const R = filasVac(S);
-      return { titulo: 'Vacaciones pendientes', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Vacaciones', archivo: 'vacaciones_pendientes', parametros: [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(fmt.hoy())}`], vacio: 'Sin empleados activos.',
-        columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Unidad organizacional', 'texto', 20), col('Ingreso', 'texto', 11), col('Años de servicio', 'numero', 9), col('Días ganados', 'numero', 9), col('Días gozados', 'numero', 9), col('Días pendientes', 'numero', 9), col('Valor Q', 'monto', 12)],
-        filas: [...R.map((r) => ({ valores: [String(r.e.codigo), nombre(r.e), deptoTxt(B, r.e.departamento_id), fmt.fechaDia(r.e.fecha_ingreso), r2(r.anios), r2(r.ganados), r2(r.gozados), r2(r.pend), r.valor], resaltar: r.pend > 30 })), { valores: ['Total', '', '', '', '', r2(sum(R.map((r) => r.ganados))), r2(sum(R.map((r) => r.gozados))), r2(sum(R.map((r) => r.pend))), r2(sum(R.map((r) => r.valor)))], tipo: 'total' }],
-        graficas: [G().barras('Días pendientes por empleado', R.filter((r) => r.pend > 0).map((r) => ({ etiqueta: nombre(r.e), valor: r.pend, texto: String(r2(r.pend)) })).sort((a, b) => b.valor - a.valor).slice(0, 15), G().COLORES.NARANJA)] };
+      const R = filasVac(f, S);
+      const vals = (rs, etq, r) => [etq ?? String(r.e.codigo), etq != null ? '' : nombre(r.e), etq != null ? '' : fmt.fechaDia(r.e.fecha_ingreso), etq != null ? '' : r2(r.anios), etq != null ? '' : r.porAnio, r2(sum(rs.map((x) => x.ganados))), r2(sum(rs.map((x) => x.gozados))), r2(sum(rs.map((x) => x.pend))), etq != null ? '' : r2(num(r.e.salario_base) / 30), r2(sum(rs.map((x) => x.valor)))];
+      const filas = agrupado(f, B, R, { unidad: (r) => r.e.departamento_id, fila: (r) => ({ valores: vals([r], null, r), resaltar: r.pend > 30 }), totales: (rs, etq) => vals(rs, etq) });
+      return { titulo: 'Vacaciones pendientes', hoja: 'Vacaciones', archivo: 'vacaciones_pendientes', parametros: S.params([`Al ${fmt.fechaDia(fmt.hoy())}`]), vacio: 'Sin empleados activos.',
+        base: 'Código de Trabajo, arts. 130 a 137 (vacaciones)',
+        columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Ingreso', 'texto', 11), col('Años de servicio', 'numero', 9), col('Días por año', 'entero', 8), col('Días ganados', 'numero', 9), col('Días gozados', 'numero', 9), col('Días pendientes', 'numero', 9), col('Salario diario Q', 'monto', 11), col('Valor Q', 'monto', 12)],
+        filas, firmas: ['Elaboró', 'Revisó'],
+        notas: R.length ? ['Días ganados = años de servicio × días de vacaciones por año de la ficha del empleado (mínimo legal 15 días hábiles, art. 130). Días gozados: vacaciones registradas, sin las anuladas.', 'Valor = días pendientes × salario diario (salario mensual ÷ 30). Al terminar la relación laboral se pagan hasta 5 años de vacaciones no gozadas (art. 136).'] : [],
+        graficas: R.length ? [G().barras('Días pendientes por empleado', R.filter((r) => r.pend > 0).map((r) => ({ etiqueta: nombre(r.e), valor: r.pend, texto: String(r2(r.pend)) })).sort((a, b) => b.valor - a.valor).slice(0, 15), G().COLORES.NARANJA)] : [] };
     }
   });
-  function filasVac(S) {
-    return S.B.empleados.filter((e) => e.estado !== 'BAJA').map((e) => {
-      const anios = antig(e, fmt.hoy()), ganados = Math.floor(anios) * 15 + (anios % 1) * 15, gozados = sum(S.vac.filter((v) => v.empleado_id === e.id).map((v) => v.dias)), pend = Math.max(0, ganados - gozados);
-      return { e, anios, ganados, gozados, pend, valor: r2(pend * num(e.salario_base) / 30) };
-    }).sort((a, b) => b.pend - a.pend);
+  function filasVac(f, S) {
+    const R = S.B.empleados.filter((e) => e.estado !== 'BAJA' && e.fecha_ingreso && S.enUnidad(e)).map((e) => {
+      const porAnio = num(e.dias_vacaciones) || 15, anios = antig(e, fmt.hoy()), ganados = anios * porAnio, gozados = sum(S.vac.filter((v) => v.empleado_id === e.id).map((v) => v.dias)), pend = Math.max(0, ganados - gozados);
+      return { e, porAnio, anios, ganados, gozados, pend, valor: r2(pend * num(e.salario_base) / 30) };
+    });
+    return ordenarEmp(f, R, (r) => r.e, (r) => r.pend);
   }
-  void M3;
 })();
