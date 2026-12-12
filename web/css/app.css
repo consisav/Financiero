@@ -7903,6 +7903,37 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 }
 .ne-tabla-c { overflow-x: auto; }
 .ne-tabla input.num { min-width: 90px; }
+/* Empleados · diseño compacto: encabezado en dos líneas (persona; tipo, estado y acciones), tarjetas de tres líneas
+   y la fecha de actualización en la barra de pestañas, para dejar el mayor alto posible al detalle. */
+.ne-form { gap: 6px; }
+.ne-cab { grid-template-columns: 72px 96px minmax(0, 1fr); gap: 10px; padding: 6px 10px; }
+.ne-foto { width: 72px; height: 72px; }
+.ne-cab-id { gap: 4px; }
+.ne-cab-per { gap: 4px; }
+.ne-per-fila2 > .ne-f { flex: 1 1 220px; }
+.ne-per-fila2 > .ne-est { flex: 0 0 150px; }
+.ne-per-fila2 > .ne-motivo { flex: 0 1 220px; }
+.ne-cab-acc { flex-direction: row; align-items: flex-end; align-self: auto; gap: 6px; margin-left: auto; flex: none; }
+.ne-cab-acc .boton { height: 30px; white-space: nowrap; }
+.ne-cab-acc .boton.primario-sm { min-width: 110px; }
+.ne-secs { gap: 8px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+.ne-sec-c { padding: 6px 10px 8px; }
+.ne-sec-c h4, .ne-sec h4 { margin-bottom: 4px; }
+.ne-g2 { gap: 4px 8px; }
+.ne-fechas { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 4px 6px; }
+.ne-fechas input[type=date] { padding: 0 3px 0 5px; font-size: 12px; }
+.ne-cuenta { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; }
+.ne-checks { gap: 6px 16px; }
+.ne-tabs { align-items: center; }
+.ne-tabs button { flex: none; align-self: stretch; }
+.ne-tabs .ne-actualiza { margin-left: auto; padding: 0 12px; white-space: nowrap; font-size: 11px; color: var(--suave); flex: 0 1 auto; min-width: 60px; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 1050px) {
+  .ne-secs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ne-secs > .ne-sec-c:last-child .ne-g2 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@container (max-width: 760px) { .ne-secs > .ne-sec-c:last-child .ne-g2 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 640px) { .ne-secs, .ne-secs > .ne-sec-c:last-child .ne-g2 { grid-template-columns: 1fr; } }
+@container (max-width: 640px) { .ne-cuenta { grid-template-columns: 1fr 1fr; } .ne-cuenta > :first-child { grid-column: 1 / -1; } .ne-cab-acc { margin-left: 0; flex-wrap: wrap; } }
 @container (max-width: 640px) {
   .ne-cab { grid-template-columns: 84px minmax(0, 1fr); }
   .ne-persona { flex-basis: 100%; }

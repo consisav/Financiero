@@ -70,7 +70,7 @@
         const act = B.empleados.filter((e) => e.estado === 'ACTIVO');
         ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVO', 'SUSPENDIDO', 'BAJA', 'TODOS'].map((x) => `<option ${st.ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
           <label class="campo ne-selemp"><span>Empleado <b data-emp-n></b></span><span class="ne-nav"><button type="button" class="icono-boton" data-nav="-1" title="Anterior" aria-label="Empleado anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><input data-emp list="ne-emps" placeholder="Código, nombre o DPI…" autocomplete="off"><button type="button" class="icono-boton" data-nav="1" title="Siguiente" aria-label="Empleado siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></span><datalist id="ne-emps"></datalist></label>
-          <div class="ne-resumen"><span><b>${act.length}</b> activos</span><span>Planilla <b>${q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion))))}</b></span><span>Promedio <b>${q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0)}</b></span></div>`,
+          <div class="ne-resumen" title="Planilla mensual ${q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion))))} · Salario promedio ${q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0)}"><span><b>${act.length}</b> activos</span></div>`,
           `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo empleado</button>' : ''}${botonesExp}`);
         pintar();
       }
@@ -161,16 +161,17 @@
                     <input name="persona" value="${esc(persTxt || (sinPersona ? nombre(v) : ''))}" placeholder="Elige o busca la persona por nombre, código, DPI o NIT" role="combobox" aria-expanded="false" aria-controls="ne-per-lista" autocomplete="off" ${dis}>
                     <button type="button" class="ne-per-abrir" data-accion="per-lista" title="Ver la lista de personas" aria-label="Ver la lista de personas" ${dis}><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
                     <div class="ne-per-lista" id="ne-per-lista" role="listbox" hidden></div></div></div>
-                <div class="ne-per-acc">${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="nueva-persona"><i class="ti ti-user-plus" aria-hidden="true"></i> Nueva Persona</button>' : ''}<button type="button" class="boton secundario-sm" data-accion="ver-persona" ${v.persona_id ? '' : 'disabled'}><i class="ti ti-id" aria-hidden="true"></i> Ver Datos Exist.</button></div>
+                <div class="ne-per-acc">${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="nueva-persona"><i class="ti ti-user-plus" aria-hidden="true"></i> Nueva Persona</button>' : ''}</div>
               </div>
               <div class="ne-per-fila ne-per-fila2">
                 ${campo('Tipo de empleado', sel('tipo_empleado_id', opCod(X.tipos.filter((t) => t.activo || String(t.id) === String(v.tipo_empleado_id)))))}
                 ${campo('Estado', sel('estado', [['ACTIVO', 'ACTIVO'], ['SUSPENDIDO', 'SUSPENDIDO'], ['BAJA', 'BAJA']], null), 'ne-est')}
                 <label class="ne-f ne-motivo" ${v.estado === 'BAJA' ? '' : 'hidden'}><span>Motivo de baja</span>${motivos.length ? sel('motivo_baja', motivos) : inp('motivo_baja')}</label>
+                <div class="ne-cab-acc"><button type="button" class="boton secundario-sm" data-accion="ver-persona" ${v.persona_id ? '' : 'disabled'}><i class="ti ti-id" aria-hidden="true"></i> Ver Datos Exist.</button>${ctx.admin ? `${st.nuevo || bo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm" ${X.ok402 ? '' : 'disabled'}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>` : ''}</div>
               </div>
               <input type="hidden" name="persona_id" value="${esc(String(v.persona_id || ''))}">
+              <input type="hidden" name="empleado_anterior" value="${val('empleado_anterior')}">
             </div>
-            ${ctx.admin ? `<div class="ne-cab-acc">${st.nuevo || bo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm" ${X.ok402 ? '' : 'disabled'}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
           </header>
           ${sinPersona ? '<p class="ne-alerta"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Este empleado aún no está ligado a una persona: búscala en «Persona» o créala con «Nueva Persona».</p>' : ''}
           <p class="modal-error tk-error" role="alert"></p>
@@ -178,22 +179,18 @@
             <section class="ne-sec-c"><h4><i class="ti ti-briefcase" aria-hidden="true"></i> Puesto y horario</h4><div class="ne-g2">
               ${campo('Unidad organizacional', sel('departamento_id', opCod(B.deptos.filter((d) => d.activo !== false || String(d.id) === String(v.departamento_id)))))}${campo('Cargo', sel('puesto_id', opCod(B.puestos)))}
               ${campo('Jornada', sel('jornada', jornadas.map(([a, t]) => [a, t]), null))}${campo('Turno', sel('turno_id', turnos))}
-              ${campo('Fecha ingreso', fecha('fecha_ingreso'))}${campo('Inicio puesto', fecha('inicio_puesto'))}
-              ${campo('Fin puesto', fecha('fin_puesto'))}${campo('Fecha liquidación', fecha('fecha_baja'))}</div></section>
+              <div class="ne-fechas ne-ancho">${campo('Fecha ingreso', fecha('fecha_ingreso'))}${campo('Inicio puesto', fecha('inicio_puesto'))}${campo('Fin puesto', fecha('fin_puesto'))}${campo('Fecha liquidación', fecha('fecha_baja'))}</div></div></section>
             <section class="ne-sec-c"><h4><i class="ti ti-building-bank" aria-hidden="true"></i> Pago y control</h4><div class="ne-g2">
               ${campo('Forma de pago', sel('forma_pago', [['TRANSFERENCIA', 'TRANSFERENCIA'], ['CHEQUE', 'CHEQUE'], ['EFECTIVO', 'EFECTIVO']], null))}${campo('Banco', bancos.length ? sel('banco', bancos) : inp('banco'))}
-              ${campo('Cuenta bancaria', inp('cuenta_bancaria'), 'ne-ancho')}
-              ${campo('Clave reloj', inp('clave_reloj'))}${campo('# Locker', inp('locker'))}
-              <div class="ne-checks ne-ancho">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}</div></div></section>
+              <div class="ne-cuenta ne-ancho">${campo('Cuenta bancaria', inp('cuenta_bancaria'))}${campo('Clave reloj', inp('clave_reloj'))}${campo('# Locker', inp('locker'))}</div>
+              <div class="ne-checks ne-ancho">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}${check('paga_irtra', 'Paga IRTRA')}</div></div></section>
             <section class="ne-sec-c"><h4><i class="ti ti-shield-heart" aria-hidden="true"></i> IGSS y generales</h4><div class="ne-g2">
               ${campo('Afiliación IGSS', inp('igss_afiliacion'))}${campo('Suspendido IGSS', sel('suspendido_igss', [['false', 'No'], ['true', 'Sí']], null))}
               ${campo('Condición laboral IGSS', sel('igss_condicion', [['P', 'Permanente'], ['T', 'Temporal']], null))}${campo('Tiempo de contrato IGSS', sel('igss_tiempo_contrato', [['TC', 'Tiempo completo'], ['TP', 'Tiempo parcial']], null))}
-              ${campo('Días de vacaciones', `<input type="number" min="0" max="60" name="dias_vacaciones" value="${val('dias_vacaciones')}" ${dis}>`)}${campo('Tipo de sangre', sel('tipo_sangre', SANGRE.map((x) => [x, x])))}
-              ${campo('Empleado anterior', inp('empleado_anterior'))}<div class="ne-checks">${check('paga_irtra', 'Paga IRTRA')}</div>
-              <p class="ne-actualiza ne-ancho">${actualiza ? `<i class="ti ti-history" aria-hidden="true"></i> Actualizó ${esc(actualiza)}` : ''}</p></div></section>
+              ${campo('Días de vacaciones', `<input type="number" min="0" max="60" name="dias_vacaciones" value="${val('dias_vacaciones')}" ${dis}>`)}${campo('Tipo de sangre', sel('tipo_sangre', SANGRE.map((x) => [x, x])))}</div></section>
           </div>
           <div class="ne-tabs-c">
-            <nav class="ne-tabs" role="tablist">${PESTANAS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${st.tab === k ? 'activa' : ''}" aria-selected="${st.tab === k}">${t}</button>`).join('')}</nav>
+            <nav class="ne-tabs" role="tablist">${PESTANAS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${st.tab === k ? 'activa' : ''}" aria-selected="${st.tab === k}">${t}</button>`).join('')}${actualiza ? `<span class="ne-actualiza" title="Última modificación"><i class="ti ti-history" aria-hidden="true"></i> Actualizó ${esc(actualiza)}</span>` : ''}</nav>
             <div class="ne-panel">
               <div class="ne-tabcont" ${st.tab === 'confidencial' ? 'hidden' : ''}></div>
               <div class="ne-conf" ${st.tab === 'confidencial' ? '' : 'hidden'}>${confidencial(v, inp, sel, dis)}</div>
