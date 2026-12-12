@@ -92,16 +92,16 @@
         </header>
         <div class="ta-tabla cc-tabla">
           <table class="nce-tabla">
-            <thead><tr>${ordenTh('codigo', 'Código', 'num')}${ordenTh('nombre', 'Empleado')}<th>Unidad · puesto</th><th>Tipo</th>${ordenTh('ingreso', 'Ingreso')}${ordenTh('salario', 'Salario', 'num')}<th>Estado</th><th aria-label="Consultar"></th></tr></thead>
-            <tbody>${filas.map((e) => `<tr data-emp="${e.id}" class="${sel && sel.id === e.id ? 'actual' : ''} ${e.estado === 'BAJA' ? 'pc-anulada' : ''}" tabindex="0">
+            <thead><tr>${ordenTh('codigo', 'Código', 'num')}${ordenTh('nombre', 'Empleado')}<th>DPI</th><th>Unidad organizacional</th><th>Puesto</th>${ordenTh('ingreso', 'Ingreso')}${ordenTh('salario', 'Total mensual', 'num')}<th>Estado</th></tr></thead>
+            <tbody>${filas.map((e) => `<tr data-emp="${e.id}" class="${sel && sel.id === e.id ? 'actual' : ''} ${e.estado === 'BAJA' ? 'pc-anulada' : ''}" tabindex="0" title="Doble clic para abrir la ficha del empleado">
               <td class="num fuerte">${e.codigo}</td>
-              <td class="cqc-quien"><b>${esc(nombre(e))}</b><small>${e.dpi ? `DPI ${esc(e.dpi)}` : e.nit ? `NIT ${esc(e.nit)}` : 'Sin DPI'}</small></td>
-              <td class="cqc-quien"><b>${esc(deptoTxt(B, e.departamento_id))}</b><small>${esc(puesto(e) || 'Sin puesto')}</small></td>
-              <td>${esc(tipoTxt(e) || '—')}</td>
-              <td>${esc(fmt.fechaDia(e.fecha_ingreso))}<small class="nce-sub">${esc(antiguedad(e))}</small></td>
-              <td class="num"><b>${q(total(e))}</b><small class="nce-sub">${q(e.salario_base)} + ${q(e.bonificacion)}</small></td>
-              <td>${marca(e.estado)}${e.suspendido_igss ? ' <span class="pc-marca anulada">IGSS</span>' : ''}</td>
-              <td class="cq-acc"><a class="boton secundario-sm cqc-ver" href="#/nominas/nom-empleados/${e.id}" title="Abrir la ficha del empleado"><i class="ti ti-file-search" aria-hidden="true"></i> Consultar</a></td></tr>`).join('')
+              <td class="nce-nom">${esc(nombre(e))}</td>
+              <td class="nce-suave">${esc(e.dpi || '—')}</td>
+              <td>${esc(deptoTxt(B, e.departamento_id) || '—')}</td>
+              <td>${esc(puesto(e) || '—')}</td>
+              <td title="${esc(antiguedad(e))}">${esc(fmt.fechaDia(e.fecha_ingreso))}</td>
+              <td class="num fuerte" title="Salario ${q(e.salario_base)} + bonificación ${q(e.bonificacion)}">${q(total(e))}</td>
+              <td>${marca(e.estado)}${e.suspendido_igss ? ' <span class="pc-marca anulada">IGSS</span>' : ''}</td></tr>`).join('')
               || `<tr><td colspan="8" class="tk-vacio"><i class="ti ti-users" aria-hidden="true"></i> ${B?.empleados.length ? 'Ningún empleado cumple los filtros.' : 'La empresa no tiene empleados: agrégalos en Catálogos › Empleados.'}</td></tr>`}</tbody>
           </table>
         </div>`;
@@ -162,11 +162,11 @@
           ${e.estado === 'BAJA' ? `<p class="cqc-concepto pc-rojo"><i class="ti ti-user-off" aria-hidden="true"></i> De baja${e.fecha_baja ? ` desde el ${esc(fmt.fechaDia(e.fecha_baja))}` : ''}${e.motivo_baja ? ` · ${esc(e.motivo_baja)}` : ''}</p>` : ''}
           <div class="nce-datos">
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-briefcase" aria-hidden="true"></i> Puesto y horario</h3><dl>
-              ${dato('Unidad organizacional', deptoTxt(B, e.departamento_id))}${dato('Puesto', puesto(e))}${dato('Jornada', e.jornada)}${dato('Contrato', e.tipo_contrato)}${dato('Inicio del puesto', fmt.fechaDia(e.inicio_puesto))}${dato('Marca reloj', `${si(e.marca_reloj)}${e.clave_reloj ? ` · clave ${e.clave_reloj}` : ''}`)}${dato('Paga horas extra', si(e.paga_extras))}${dato('Días de vacaciones', e.dias_vacaciones)}</dl></section>
+              ${dato('Jornada', e.jornada)}${dato('Contrato', e.tipo_contrato)}${dato('Inicio del puesto', fmt.fechaDia(e.inicio_puesto))}${dato('Marca reloj', `${si(e.marca_reloj)}${e.clave_reloj ? ` · ${e.clave_reloj}` : ''}`)}${dato('Horas extra', si(e.paga_extras))}${dato('Vacaciones', e.dias_vacaciones ? `${e.dias_vacaciones} días` : '')}</dl></section>
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-cash" aria-hidden="true"></i> Pago e IGSS</h3><dl>
-              ${dato('Forma de pago', e.forma_pago)}${dato('Banco', e.banco)}${dato('Cuenta', `${e.cuenta_bancaria || ''}${e.tipo_cuenta ? ` (${String(e.tipo_cuenta).toLowerCase()})` : ''}`)}${dato('Afiliación IGSS', e.igss_afiliacion)}${dato('Suspendido IGSS', si(e.suspendido_igss))}${dato('Paga IRTRA', si(e.paga_irtra))}${dato('Carné IRTRA', e.irtra_carne)}</dl></section>
+              ${dato('Forma de pago', e.forma_pago)}${dato('Banco', e.banco)}${dato('Cuenta', `${e.cuenta_bancaria || ''}${e.tipo_cuenta ? ` (${String(e.tipo_cuenta).toLowerCase()})` : ''}`)}${dato('Afiliación IGSS', e.igss_afiliacion)}${dato('Suspendido IGSS', si(e.suspendido_igss))}${dato('Paga IRTRA', si(e.paga_irtra))}</dl></section>
             <section class="cb-bloque"><h3 class="ta-col-titulo"><i class="ti ti-id" aria-hidden="true"></i> Datos personales</h3><dl>
-              ${dato('DPI', e.dpi)}${dato('NIT', e.nit)}${dato('Nacimiento', fmt.fechaDia(e.fecha_nacimiento))}${dato('Teléfono', e.telefono)}${dato('Correo', e.correo)}${dato('Estado civil', e.estado_civil)}${dato('Tipo de sangre', e.tipo_sangre)}${dato('Emergencias', [e.contacto_emergencia, e.telefono_emergencia].filter(Boolean).join(' · '))}</dl></section>
+              ${dato('DPI', e.dpi)}${dato('NIT', e.nit)}${dato('Nacimiento', fmt.fechaDia(e.fecha_nacimiento))}${dato('Teléfono', e.telefono)}${dato('Correo', e.correo)}${dato('Emergencias', [e.contacto_emergencia, e.telefono_emergencia].filter(Boolean).join(' · '))}</dl></section>
           </div>
           <div class="cq-det">
             <section class="cb-bloque cq-conta">
@@ -219,6 +219,9 @@
       if (ev.target.closest('a')) return;
       const tr = ev.target.closest('tr[data-emp]');
       if (tr) elegir(B.empleados.find((e) => String(e.id) === tr.dataset.emp) || null);
+    });
+    cont.addEventListener('dblclick', (ev) => {
+      const tr = ev.target.closest('tr[data-emp]'); if (tr) location.hash = `#/nominas/nom-empleados/${tr.dataset.emp}`;
     });
     cont.addEventListener('keydown', (ev) => {
       const tr = ev.target.closest?.('tr[data-emp]'); if (!tr || ev.key !== 'Enter') return;

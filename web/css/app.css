@@ -7955,3 +7955,55 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .nr-notas { margin: 0; padding: 8px 12px 8px 28px; font-size: 11.5px; color: var(--suave); background: var(--fondo); border-radius: 8px; border: 1px dashed var(--borde); }
 .nr-notas li { margin: 2px 0; }
 .nr-rep .bk-filtros .nr-ancho select { min-width: 280px; }
+/* ===== Nóminas › Consulta de Empleados · diseño compacto =====
+   Filtros en una línea fluida, lista de filas de una línea con alto fijo y desplazamiento propio,
+   y el detalle crece con su contenido (la página se desplaza; nada queda recortado ni encimado). */
+.bk-espacio.nce { height: auto !important; min-height: 0; container-type: inline-size; }
+.bk-espacio.nce .ta-cuerpo { grid-template-rows: auto auto !important; gap: 8px; }
+.bk-espacio.nce .bk-detalle { overflow: visible !important; height: auto; max-height: none; }
+.bk-consulta-cheques.nce .bk-filtros { grid-template-columns: auto minmax(180px, 1.5fr) minmax(110px, .8fr) minmax(130px, 1fr) minmax(130px, 1fr) minmax(110px, .8fr) auto; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+.bk-consulta-cheques.nce .bk-filtros > .oc-extra { grid-column: auto; grid-row: 1; align-self: end; display: flex; gap: 6px; }
+.bk-espacio.nce .bk-maestro { height: auto; max-height: clamp(200px, 34vh, 380px); }
+.bk-espacio.nce .bk-maestro { grid-row: 1 !important; order: 0 !important; }
+.bk-espacio.nce .bk-detalle { grid-row: 2 !important; order: 1 !important; }
+.bk-espacio.nce .bk-maestro .cc-cab { padding-top: 6px; padding-bottom: 6px; gap: 10px; }
+.bk-espacio.nce .bk-maestro .ta-tabla { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.nce .nce-tabla th { position: sticky; top: 0; z-index: 1; }
+.nce .nce-tabla td { padding-top: 5px !important; padding-bottom: 5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+.nce .nce-tabla .nce-nom { font-weight: 700; }
+.nce .nce-tabla .nce-suave { color: var(--suave); font-variant-numeric: tabular-nums; }
+.nce .nce-tabla tr[data-emp] { cursor: pointer; }
+/* Encabezado del detalle en una sola franja. */
+.nce-ficha { gap: 8px; }
+.nce-ficha .tk-titulo { align-items: center; gap: 12px; padding: 4px 0 8px; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+.nce-ficha .nce-foto { width: 48px; height: 48px; font-size: 17px; border-radius: 10px; }
+.nce-ficha .tk-titulo-texto small { font-size: 11px; }
+.nce-ficha .tk-titulo-texto h2 { font-size: 17px; margin: 0; }
+.nce-ficha .cq-datos { gap: 2px 20px; }
+.nce-ficha .cq-datos dt { font-size: 10.5px; }
+.nce-ficha .cq-datos dd { font-size: 13px; }
+/* Tres tarjetas de datos de dos líneas cada una. */
+.nce-datos { gap: 8px; margin: 0; }
+.nce-datos .cb-bloque { padding: 6px 12px 8px; }
+.nce-datos dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; }
+.nce-datos dd { font-size: 12.5px; }
+/* Tablas del detalle: dos columnas con alto limitado y desplazamiento propio. */
+.bk-consulta-cheques.nce .cq-det { gap: 8px; align-items: start; }
+.bk-consulta-cheques.nce .cq-det .cb-bloque { padding: 6px 12px 8px; gap: 4px; }
+.bk-consulta-cheques.nce .cq-det .pc-lineas { max-height: 186px; overflow: auto; }
+.nce-ficha .cq-det .ta-col-titulo + .pc-lineas + .ta-col-titulo { margin-top: 8px; }
+.nce-ficha .cq-det thead th { position: sticky; top: 0; z-index: 1; }
+@container (max-width: 1300px) {
+  .bk-consulta-cheques.nce .bk-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; }
+  .bk-consulta-cheques.nce .bk-filtros > .campo { flex: 1 1 170px; }
+  .bk-consulta-cheques.nce .bk-filtros > .ta-titulo { order: -1; flex: 1 0 100%; }
+  .bk-consulta-cheques.nce .bk-filtros > .oc-extra { order: 99; margin-left: auto; }
+  .nce-datos { grid-template-columns: 1fr 1fr; }
+  .nce-datos > :last-child { grid-column: 1 / -1; }
+  .nce-datos > :last-child dl { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@container (max-width: 900px) {
+  .nce-datos, .bk-consulta-cheques.nce .cq-det { grid-template-columns: 1fr; }
+  .nce-datos > :last-child dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nce-ficha .cq-datos { margin-left: 0; }
+}
