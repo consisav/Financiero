@@ -40,16 +40,19 @@
     const h = new Date();
     const f = { desde: `${h.getFullYear()}-01-01`, hasta: fmt.hoy(), estado: 'TODOS', buscar: '' };
     // modo: 'ver' | 'nueva' | 'config'. mats: materiales en edición.
-    const S = { B: null, ordenes: [], actual: null, modo: 'ver', mats: [], conf: null, empresa: null, ok: true };
+    const S = { B: null, ordenes: [], actual: null, modo: 'ver', mats: [], conf: null, empresa: null, ok: true, clientes: [] };
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = S.actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-tool'); return; }
       try { S.B = await baseNomina(ctx); } catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(err(e))}</p>`; return; }
-      const [o, c, l] = await Promise.all([
+      const [o, c, l, cl] = await Promise.all([
         sb.from('nom_ordenes_trabajo').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }),
         sb.from('nom_ot_config').select('*').eq('localidad_id', ctx.sel.loc).maybeSingle(),
-        sb.from('localidades').select('id, codigo, nombre_comercial, logo_ruta, organizacion_id').eq('id', ctx.sel.loc).maybeSingle()]);
+        sb.from('localidades').select('id, codigo, nombre_comercial, logo_ruta, organizacion_id').eq('id', ctx.sel.loc).maybeSingle(),
+        // Clientes de la empresa (Facturación/Ventas › Clientes) para elegir el cliente de la orden.
+        window.UI.todo(sb.from('clientes').select('id, codigo, documento, nombre, contacto, telefono, direccion, estado').eq('localidad_id', ctx.sel.loc).order('nombre'))]);
+      S.clientes = cl.error ? [] : (cl.data || []).filter((x) => x.estado !== 'INACTIVO' && x.estado !== 'BAJA');
       S.ok = !o.error;
       if (o.error) { ctx.filtros(''); ctx.pDet.innerHTML = `<p class="vacio">${esc(err(o.error))}</p>`; return; }
       S.ordenes = o.data || [];
@@ -117,7 +120,9 @@
       const t = (k, l, extra = '', cls = '') => `<label class="campo ${cls}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis} ${extra}></label>`;
       const tecs = (k) => `<select name="${k}" ${dis}>${opcTecnicos(v[k], k === 'tecnico2_id' ? v.tecnico_id : null)}</select>`;
       const chips = (k, xs, tit = {}) => xs.map((m) => `<label class="ot-chip" ${tit[m] ? `title="${tit[m]}"` : ''}><input type="radio" name="${k}" value="${m}" ${v[k] === m ? 'checked' : ''} ${dis}><span>${m.length > 1 ? m.charAt(0) + m.slice(1).toLowerCase() : m}</span></label>`).join('');
-      const clientes = [...new Set(S.ordenes.map((x) => x.cliente_nombre))].sort();
+      // Lista del cliente: el catálogo de clientes (código y NIT como ayuda) y los nombres usados en órdenes anteriores.
+      const delCat = new Set(S.clientes.map((c) => String(c.nombre || '').toUpperCase()));
+      const anteriores = [...new Set(S.ordenes.map((x) => x.cliente_nombre))].filter((n) => n && !delCat.has(String(n).toUpperCase())).sort();
       const total = sum(S.mats.map((m) => num(m.valor)));
       return `<form class="ot-form" novalidate>
         <header class="ot-cab">
@@ -134,7 +139,7 @@
         <p class="modal-error tk-error" role="alert"></p>
         <div class="ot-g3">
           <section class="ot-sec"><h4><i class="ti ti-building-store" aria-hidden="true"></i> Datos del cliente</h4><div class="ot-g ot-c4">
-            ${t('cliente_nombre', 'Nombre de la empresa *', 'list="ot-clientes" autocomplete="off"', 'ot-s3')}<datalist id="ot-clientes">${clientes.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+            ${t('cliente_nombre', 'Nombre de la empresa *', 'list="ot-clientes" autocomplete="off"', 'ot-s3')}<datalist id="ot-clientes">${S.clientes.map((c) => `<option value="${esc(c.nombre)}" label="${esc(`${c.codigo} · ${c.documento === 'CF' ? 'consumidor final' : c.documento ? `NIT ${c.documento}` : 'sin NIT'}`)}">`).join('')}${anteriores.map((n) => `<option value="${esc(n)}" label="órdenes anteriores">`).join('')}</datalist>
             ${t('cliente_nit', 'NIT')}${t('cliente_direccion', 'Dirección', '', 'ot-s2')}${t('cliente_encargado', 'Encargado')}${t('cliente_telefono', 'Teléfono', 'inputmode="tel"')}</div></section>
           <section class="ot-sec"><h4><i class="ti ti-tools" aria-hidden="true"></i> Datos del equipo</h4><div class="ot-g">
             ${t('equipo', 'Equipo y marca')}${t('modelo_serie', 'Modelo y serie')}
@@ -336,6 +341,13 @@
     });
     cont.addEventListener('input', (ev) => {
       const t = ev.target;
+      // Cliente elegido de la lista: completa NIT, dirección, encargado y teléfono con los datos del catálogo.
+      if (t.name === 'cliente_nombre' && t.form) {
+        const c = S.clientes.find((x) => String(x.nombre || '').toUpperCase() === t.value.trim().toUpperCase());
+        if (c) [['cliente_nit', c.documento], ['cliente_direccion', c.direccion], ['cliente_encargado', c.contacto], ['cliente_telefono', c.telefono]]
+          .forEach(([k, x]) => { const i = t.form.querySelector(`[name=${k}]`); if (i && x && !i.disabled) i.value = x; });
+        return;
+      }
       if (t.matches('[data-buscar]')) { f.buscar = t.value; const tb = ctx.pDet.querySelector('.af-lista'); pintar(); void tb; const i = ctx.pFil.querySelector('[data-buscar]'); i?.focus(); return; }
       const tr = t.closest('tr[data-m]');
       if (tr && t.dataset.mk) { S.mats[Number(tr.dataset.m)][t.dataset.mk] = t.value; if (t.dataset.mk === 'valor') totalVivo(); }
