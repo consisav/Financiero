@@ -14,7 +14,7 @@
   window.PANTALLAS = window.PANTALLAS || {};
 
   const AVISO = 'Falta ejecutar en Supabase el script 408_nominas_ordenes_trabajo.sql (órdenes de trabajo).';
-  const err = (e) => (/nom_(ordenes_trabajo|orden_trabajo_materiales|ot_config)/.test(e?.message || '') ? AVISO : window.UI.traducirError(e));
+  const err = (e) => (/(fel_|adj_)[a-z]+|ordenes-trabajo|Bucket not found/i.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 417_nominas_ot_factura_adjuntos.sql (factura y adjuntos de la orden).' : /nom_(ordenes_trabajo|orden_trabajo_materiales|ot_config)/.test(e?.message || '') ? AVISO : window.UI.traducirError(e));
   const MOTIVOS = ['MONTAJE', 'SERVICIO', 'REPARACIÓN', 'GARANTÍA', 'EMERGENCIA'];
   const ESTADOS = ['ABIERTA', 'TERMINADA', 'ENTREGADA', 'ANULADA'];
   const UNIDADES = ['UNIDAD', 'PIEZA', 'JUEGO', 'METRO', 'LITRO', 'GALÓN', 'LIBRA', 'KILO', 'HORA', 'SERVICIO', 'GLOBAL'];
@@ -40,18 +40,20 @@
     const h = new Date();
     const f = { desde: `${h.getFullYear()}-01-01`, hasta: fmt.hoy(), estado: 'TODOS', buscar: '' };
     // modo: 'ver' | 'nueva' | 'config'. mats: materiales en edición.
-    const S = { B: null, ordenes: [], actual: null, modo: 'ver', mats: [], conf: null, empresa: null, ok: true, clientes: [] };
+    const S = { B: null, ordenes: [], actual: null, modo: 'ver', mats: [], conf: null, empresa: null, ok: true, clientes: [], adj: {}, adjDe: null, facturas: [], ok417: true };
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = S.actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-tool'); return; }
       try { S.B = await baseNomina(ctx); } catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(err(e))}</p>`; return; }
-      const [o, c, l, cl] = await Promise.all([
+      const [o, c, l, cl, p417] = await Promise.all([
         sb.from('nom_ordenes_trabajo').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }),
         sb.from('nom_ot_config').select('*').eq('localidad_id', ctx.sel.loc).maybeSingle(),
         sb.from('localidades').select('id, codigo, nombre_comercial, logo_ruta, organizacion_id').eq('id', ctx.sel.loc).maybeSingle(),
         // Clientes de la empresa (Facturación/Ventas › Clientes) para elegir el cliente de la orden.
-        window.UI.todo(sb.from('clientes').select('id, codigo, documento, nombre, contacto, telefono, direccion, estado').eq('localidad_id', ctx.sel.loc).order('nombre'))]);
+        window.UI.todo(sb.from('clientes').select('id, codigo, documento, nombre, contacto, telefono, direccion, estado').eq('localidad_id', ctx.sel.loc).order('nombre')),
+        sb.from('nom_ordenes_trabajo').select('fel_serie, adj_factura').limit(1)]);
+      S.ok417 = !p417.error;
       S.clientes = cl.error ? [] : (cl.data || []).filter((x) => x.estado !== 'INACTIVO' && x.estado !== 'BAJA');
       S.ok = !o.error;
       if (o.error) { ctx.filtros(''); ctx.pDet.innerHTML = `<p class="vacio">${esc(err(o.error))}</p>`; return; }
@@ -84,12 +86,13 @@
       ctx.pDet.innerHTML = `<div class="ot-wrap">
         <div class="ec-kpis ot-kpis">${kpi('Órdenes', vs.length)}${kpi('Abiertas', cuenta('ABIERTA'), 'ec-fin')}${kpi('Terminadas', cuenta('TERMINADA'))}${kpi('Entregadas', cuenta('ENTREGADA'))}${kpi('Anuladas', cuenta('ANULADA'))}${kpi('Total del período', q(sum(vivas.map((o) => num(o.total)))))}</div>
         <div class="ot-cuerpo"><div class="ot-lista pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>No. · ingreso</th><th>Cliente · equipo</th><th class="num">Total</th></tr></thead><tbody>
-        ${vs.map((o) => `<tr data-ot="${o.id}" class="${S.modo === 'ver' && S.actual?.id === o.id ? 'af-sel' : ''} ${o.estado === 'ANULADA' ? 'pc-anulada' : ''}"><td><b class="ot-nro">${nro(o.numero)}</b><small class="texto-suave">${fmt.fechaDia(o.fecha_ingreso)}</small></td><td><b>${esc(o.cliente_nombre)}</b><small class="texto-suave">${esc([o.equipo, o.motivo].filter(Boolean).join(' · '))}</small></td><td class="num">${fmt.monto(o.total)}<small>${marca(o.estado)}</small></td></tr>`).join('')
+        ${vs.map((o) => `<tr data-ot="${o.id}" class="${S.modo === 'ver' && S.actual?.id === o.id ? 'af-sel' : ''} ${o.estado === 'ANULADA' ? 'pc-anulada' : ''}"><td><b class="ot-nro">${nro(o.numero)}</b><small class="texto-suave">${fmt.fechaDia(o.fecha_ingreso)}</small></td><td><b>${esc(o.cliente_nombre)}</b><small class="texto-suave">${esc([o.equipo, o.motivo].filter(Boolean).join(' · '))}</small></td><td class="num">${fmt.monto(o.total)}<small>${marca(o.estado)}${o.fel_numero ? ` <span class="ot-fact" title="Factura ${esc(((o.fel_serie || '') + ' ' + o.fel_numero).trim())}">FACTURADA</span>` : ''}</small></td></tr>`).join('')
           || `<tr><td colspan="3" class="tk-vacio">Sin órdenes en el período.${ctx.admin ? ' Presiona «Nueva orden».' : ''}</td></tr>`}
         </tbody></table></div>
         <div class="ot-ficha">${S.modo === 'config' ? formConfig() : S.modo === 'nueva' || S.actual ? formOrden(S.modo === 'nueva' ? null : S.actual) : `<p class="vacio"><i class="ti ti-tool" aria-hidden="true"></i><br>Elige una orden de la lista${ctx.admin ? ' o presiona «Nueva orden»' : ''}.</p>`}</div></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
       encajar();
+      despuesForm();
     }
     // Alto disponible hasta el borde inferior de la ventana (mínimo 560 px; en pantallas más bajas se desplaza la página).
     function encajar() {
@@ -112,11 +115,120 @@
       return `<option value="">${l.length ? '—' : 'Sin técnicos (unidad o puesto «Técnico»)'}</option>${l.map((e) => `<option value="${e.id}" ${e.id === actual ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}</option>`).join('')}`;
     }
 
+    // ---------- Factura de venta (FEL) y documentos adjuntos (script 417) ----------
+    // Adjuntos: la imagen o PDF de la factura y la orden firmada por el cliente. Se guardan en el bucket privado
+    // «ordenes-trabajo» al guardar la orden; mientras tanto quedan pendientes en S.adj (archivo nuevo o «quitar»).
+    const ADJ = { factura: { col: 'adj_factura', titulo: 'Factura', icono: 'ti-file-invoice', vacio: 'Imagen o PDF de la factura' }, firmada: { col: 'adj_firmada', titulo: 'Orden firmada', icono: 'ti-signature', vacio: 'Orden firmada por el cliente' } };
+    const esPdf = (x) => /\.pdf$/i.test(String(x || '')) || x?.type === 'application/pdf';
+    const claveOrden = () => (S.modo === 'nueva' ? 'nueva' : S.actual?.id || null);
+    function adjEstado() { if (S.adjDe !== claveOrden()) { (Object.values(S.adj || {})).forEach((a) => a?.url && URL.revokeObjectURL(a.url)); S.adj = {}; S.adjDe = claveOrden(); } return S.adj; }
+    const AVISO417 = 'Falta ejecutar en Supabase el script 417_nominas_ot_factura_adjuntos.sql para guardar la factura y los adjuntos.';
+    // Reduce las fotos (máximo 1800 px, JPEG); los PDF se guardan tal cual.
+    async function prepararArchivo(file) {
+      if (esPdf(file) || !/^image\//.test(file.type)) return file;
+      const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = URL.createObjectURL(file); });
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      return await new Promise((ok) => c.toBlob((b) => ok(b || file), 'image/jpeg', 0.85));
+    }
+    async function urlFirmada(ruta, descarga = false) {
+      const r = await sb.storage.from('ordenes-trabajo').createSignedUrl(ruta, 3600, descarga ? { download: true } : undefined);
+      return r.data?.signedUrl || null;
+    }
+    function tileAdj(k, ruta, bloq) {
+      const a = adjEstado()[k], d = ADJ[k];
+      const tiene = a?.archivo || (ruta && !a?.quitar);
+      if (!tiene) return `<label class="ot-tile${bloq ? ' bloq' : ''}" data-adj-zona="${k}"><i class="ti ${d.icono}" aria-hidden="true"></i><b>${d.vacio}</b>${bloq ? '<small>Sin archivo</small>' : '<small>Arrastra la foto o el PDF, o haz clic · hasta 10 MB</small><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-adj-archivo="' + k + '" hidden>'}</label>`;
+      const pdfx = a?.archivo ? esPdf(a.archivo) : esPdf(ruta);
+      return `<div class="ot-tile con" data-adj="${k}">${pdfx ? '<span class="ot-pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></span>' : `<img alt="${d.titulo}" data-adj-img="${k}" ${a?.url ? `src="${a.url}"` : ''}>`}
+        <div class="ot-tile-pie"><b title="${d.vacio}">${d.titulo}${a?.archivo ? ' <em>· sin guardar</em>' : ` · ${pdfx ? 'PDF' : 'imagen'}`}</b><span>
+          <button type="button" data-adj-acc="ver" title="Ver en grande" aria-label="Ver"><i class="ti ti-eye" aria-hidden="true"></i></button>
+          ${a?.archivo ? '' : '<button type="button" data-adj-acc="bajar" title="Descargar" aria-label="Descargar"><i class="ti ti-download" aria-hidden="true"></i></button>'}
+          ${bloq ? '' : '<button type="button" data-adj-acc="quitar" title="Quitar" aria-label="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>'}</span></div></div>`;
+    }
+    // Estado de la factura frente al total de la orden.
+    function chipFel(form) {
+      const el = form?.querySelector('[data-fel-chip]'); if (!el) return;
+      const m = num(form.elements.fel_monto?.value), t = sum(S.mats.map((x) => num(x.valor))), hay = (form.elements.fel_numero?.value || '').trim();
+      el.className = 'ot-fel-chip'; el.innerHTML = '';
+      if (!hay) { el.classList.add('pend'); el.innerHTML = '<i class="ti ti-clock" aria-hidden="true"></i> Sin facturar'; return; }
+      if (!m) return;
+      const d = Math.round((m - t) * 100) / 100;
+      if (!d) el.innerHTML = '<i class="ti ti-circle-check" aria-hidden="true"></i> Monto igual al total de la orden';
+      else { el.classList.add('dif'); el.innerHTML = `<i class="ti ti-alert-triangle" aria-hidden="true"></i> ${d > 0 ? 'Mayor' : 'Menor'} que la orden por ${q(Math.abs(d))}`; }
+    }
+    // Facturas de venta (Facturación/Ventas) del NIT del cliente, para elegir la de la orden.
+    async function cargarFacturas(form) {
+      const s = form?.querySelector('[data-fel-sel]'); if (!s) return;
+      const nit = (form.elements.cliente_nit?.value || '').trim().toUpperCase();
+      if (!nit || nit === 'CF') { s.innerHTML = `<option value="">${nit === 'CF' ? 'Consumidor final: escribe los datos de la factura' : 'Escribe el NIT del cliente para ver sus facturas'}</option>`; s.disabled = true; return; }
+      const nits = [...new Set([nit, nit.replace(/-/g, '')])];
+      const r = await sb.from('facturas_venta').select('id, serie, numero_dte, autorizacion, fecha_emision, total, nombre, nit, estado').eq('localidad_id', ctx.sel.loc).in('nit', nits).order('fecha_emision', { ascending: false }).limit(80);
+      if (!s.isConnected) return;
+      S.facturas = r.error ? [] : (r.data || []).filter((x) => !/ANULAD/i.test(String(x.estado || '')));
+      const actual = form.elements.factura_venta_id?.value || '';
+      s.innerHTML = `<option value="">${S.facturas.length ? `Elegir factura del cliente (${S.facturas.length})…` : 'El cliente no tiene facturas registradas: escribe los datos'}</option>${S.facturas.map((x) => `<option value="${x.id}" ${String(x.id) === actual ? 'selected' : ''}>${esc(fmt.fechaDia(x.fecha_emision))} · ${esc(x.serie || '')} ${esc(x.numero_dte || '')} · ${q(x.total)}</option>`).join('')}`;
+      s.disabled = !S.facturas.length || form.elements.fel_serie?.disabled;
+    }
+    // Después de pintar la orden: facturas del cliente, vistas previas de los adjuntos y estado de la factura.
+    async function despuesForm() {
+      const form = ctx.pDet.querySelector('form.ot-form:not(.ot-conf)'); if (!form) return;
+      chipFel(form);
+      cargarFacturas(form);
+      const o = S.modo === 'nueva' ? null : S.actual;
+      for (const k of Object.keys(ADJ)) {
+        const img = form.querySelector(`[data-adj-img="${k}"]`); const ruta = o?.[ADJ[k].col];
+        if (img && !img.getAttribute('src') && ruta) { const u = await urlFirmada(ruta); if (u && img.isConnected) img.src = u; }
+      }
+    }
+    async function subirAdjuntos(id, previo) {
+      const cambios = {};
+      for (const [k, d] of Object.entries(ADJ)) {
+        const a = adjEstado()[k], viejo = previo?.[d.col] || null;
+        if (a?.archivo) {
+          const ext = esPdf(a.archivo) ? 'pdf' : 'jpg';
+          const ruta = `${ctx.sel.loc}/${id}/${k}-${Date.now()}.${ext}`;
+          const r = await sb.storage.from('ordenes-trabajo').upload(ruta, a.archivo, { contentType: esPdf(a.archivo) ? 'application/pdf' : 'image/jpeg', upsert: true });
+          if (r.error) throw r.error;
+          cambios[d.col] = ruta; if (viejo) await sb.storage.from('ordenes-trabajo').remove([viejo]);
+        } else if (a?.quitar && viejo) { cambios[d.col] = null; await sb.storage.from('ordenes-trabajo').remove([viejo]); }
+      }
+      if (Object.keys(cambios).length) { const r = await sb.from('nom_ordenes_trabajo').update(cambios).eq('id', id); if (r.error) throw r.error; }
+      S.adj = {}; S.adjDe = null;
+    }
+    function bandaCierre(v, bloq, bloqF) {
+      if (!S.ok417) return `<section class="ot-sec ot-aviso417"><i class="ti ti-info-circle" aria-hidden="true"></i> ${AVISO417}</section>`;
+      const d = bloqF ? 'disabled' : '';
+      const c = (k, l, extra = '', cls = '') => `<label class="campo ${cls}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${d} ${extra}></label>`;
+      return `<div class="ot-cierre">
+        <section class="ot-sec ot-fel"><h4><i class="ti ti-file-invoice" aria-hidden="true"></i> Factura de venta (FEL) <span data-fel-chip class="ot-fel-chip"></span></h4>
+          <div class="ot-fel-sel"><select data-fel-sel aria-label="Elegir factura del cliente" ${d}><option value="">Cargando facturas…</option></select>${bloqF ? '' : '<button type="button" class="boton secundario-sm" data-accion="fel-quitar" title="Quitar los datos de la factura">Quitar</button>'}</div>
+          <input type="hidden" name="factura_venta_id" value="${esc(String(v.factura_venta_id ?? ''))}">
+          <div class="ot-fel-g">${c('fel_serie', 'Serie', 'maxlength="20" autocomplete="off"')}${c('fel_numero', 'No. DTE', 'maxlength="30" autocomplete="off"')}${c('fel_autorizacion', 'No. de autorización', 'maxlength="60" autocomplete="off"', 'ot-fel-aut')}
+            <label class="campo"><span>Fecha</span><input type="date" name="fel_fecha" value="${esc(String(v.fel_fecha || ''))}" ${d}></label>
+            <label class="campo"><span>Monto Q</span><input type="number" step="0.01" min="0" class="num" name="fel_monto" value="${v.fel_monto != null && v.fel_monto !== '' ? num(v.fel_monto).toFixed(2) : ''}" ${d}></label>${c('fel_cliente', 'Cliente en la factura', '', 'ot-fel-cli')}</div>
+        </section>
+        <section class="ot-sec ot-adj"><h4><i class="ti ti-paperclip" aria-hidden="true"></i> Documentos adjuntos
+            ${bloq && !bloqF ? '<button type="button" class="boton primario-sm ot-h4-acc" data-accion="guardar-cierre"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar factura y adjuntos</button>' : ''}</h4>
+          <div class="ot-adj-g">${tileAdj('factura', v.adj_factura, bloqF)}${tileAdj('firmada', v.adj_firmada, bloqF)}</div>
+        </section></div>`;
+    }
+    const datosFel = (form) => {
+      const el = form.elements, val = (k) => (el[k]?.value || '').trim();
+      if (!S.ok417 || !el.fel_serie) return {};
+      const idf = Number(val('factura_venta_id'));
+      return { factura_venta_id: Number.isFinite(idf) && idf > 0 ? idf : null, fel_serie: val('fel_serie').toUpperCase() || null, fel_numero: val('fel_numero') || null, fel_autorizacion: val('fel_autorizacion').toUpperCase() || null,
+        fel_fecha: val('fel_fecha') || null, fel_monto: val('fel_monto') === '' ? null : num(val('fel_monto')), fel_cliente: val('fel_cliente').toUpperCase() || null };
+    };
+
     // ---------- Formulario de la orden ----------
     function formOrden(o) {
       const v = o || { fecha_ingreso: fmt.hoy(), estado: 'ABIERTA', motivo: 'SERVICIO', tarifa: 'A' };
       const bloq = !ctx.admin || v.estado === 'ANULADA' || v.estado === 'ENTREGADA';
       const dis = bloq ? 'disabled' : '';
+      // La factura y los adjuntos se pueden completar aun con la orden entregada (la firma y la factura llegan al final).
+      const bloqF = !ctx.admin || v.estado === 'ANULADA';
       const t = (k, l, extra = '', cls = '') => `<label class="campo ${cls}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis} ${extra}></label>`;
       const tecs = (k) => `<select name="${k}" ${dis}>${opcTecnicos(v[k], k === 'tecnico2_id' ? v.tecnico_id : null)}</select>`;
       const chips = (k, xs, tit = {}) => xs.map((m) => `<label class="ot-chip" ${tit[m] ? `title="${tit[m]}"` : ''}><input type="radio" name="${k}" value="${m}" ${v[k] === m ? 'checked' : ''} ${dis}><span>${m.length > 1 ? m.charAt(0) + m.slice(1).toLowerCase() : m}</span></label>`).join('');
@@ -126,7 +238,7 @@
       const total = sum(S.mats.map((m) => num(m.valor)));
       return `<form class="ot-form" novalidate>
         <header class="ot-cab">
-          <div class="ot-no"><small>Orden de trabajo</small><b>N.º ${o ? nro(o.numero) : 'NUEVA'}</b>${o ? marca(o.estado) : '<span class="ot-nueva">Sin guardar</span>'}</div>
+          <div class="ot-no"><small>Orden de trabajo</small><b>N.º ${o ? nro(o.numero) : 'NUEVA'}</b>${o ? marca(o.estado) : '<span class="ot-nueva">Sin guardar</span>'}${o?.fel_numero ? ' <span class="ot-fact">FACTURADA</span>' : ''}</div>
           <label class="campo"><span>Ingreso *</span><input type="date" name="fecha_ingreso" value="${v.fecha_ingreso || ''}" ${dis}></label>
           <label class="campo"><span>Entrega</span><input type="date" name="fecha_entrega" value="${v.fecha_entrega || ''}" ${dis}></label>
           <label class="campo"><span>Técnico 1 *</span>${tecs('tecnico_id')}</label>
@@ -166,6 +278,7 @@
             <datalist id="ot-unidades">${UNIDADES.map((u) => `<option value="${u}">`).join('')}</datalist>
           </section>
         </div>
+        ${bandaCierre(v, bloq, bloqF)}
         <footer class="ot-pie">
           <label class="campo ot-obs"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" ${dis}></label>
           ${o && ctx.admin ? `<div class="ot-estado">${o.creado_por_nombre ? `<small>Registró ${esc(o.creado_por_nombre)}${o.creado_en ? `<br>${new Date(o.creado_en).toLocaleString('es-GT')}` : ''}</small>` : ''}
@@ -185,7 +298,8 @@
         cliente_nombre: up('cliente_nombre'), cliente_direccion: up('cliente_direccion'), cliente_encargado: up('cliente_encargado'), cliente_telefono: val('cliente_telefono') || null, cliente_nit: up('cliente_nit'),
         equipo: up('equipo'), modelo_serie: up('modelo_serie'), motivo: radio('motivo'), tarifa: radio('tarifa'),
         problema: val('problema') || null, detalle_falla: val('detalle_falla') || null, hora_inicio: val('hora_inicio') || null, hora_salida: val('hora_salida') || null,
-        trabajos: val('trabajos') || null, observaciones: val('observaciones') || null
+        trabajos: val('trabajos') || null, observaciones: val('observaciones') || null,
+        ...datosFel(form)
       };
       return o;
     }
@@ -221,6 +335,10 @@
       if (mats.length) {
         const r = await sb.from('nom_orden_trabajo_materiales').insert(mats.map((m, i) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, orden_id: id, linea: i + 1, cantidad: m.cantidad === '' || m.cantidad == null ? null : num(m.cantidad), unidad: String(m.unidad || '').trim().toUpperCase() || null, descripcion: String(m.descripcion).trim().toUpperCase(), valor: num(m.valor) })));
         if (r.error) { msg.textContent = `La orden se guardó, pero no sus materiales: ${err(r.error)}`; S.modo = 'ver'; return cargar(id); }
+      }
+      if (S.ok417) {
+        try { await subirAdjuntos(id, S.modo === 'nueva' ? null : S.actual); }
+        catch (x) { window.FIN.aviso(`La orden se guardó, pero no sus adjuntos: ${err(x)}`); S.modo = 'ver'; return cargar(id); }
       }
       window.FIN.aviso('Orden de trabajo guardada');
       S.modo = 'ver'; cargar(id);
@@ -310,6 +428,7 @@
           <tbody>${Array.from({ length: filasMat }, (_, i) => { const m = S.mats[i]; return `<tr><td class="c">${i + 1}</td><td class="n">${m && m.cantidad != null && m.cantidad !== '' ? e(num(m.cantidad).toLocaleString('es-GT')) : ''}</td><td>${e(m?.unidad || '')}</td><td>${e(m?.descripcion || '')}</td><td class="n">${m ? fmt.monto(m.valor) : ''}</td></tr>`; }).join('')}</tbody>
           <tfoot><tr><td colspan="4" class="n">TOTAL</td><td class="n">Q ${fmt.monto(total)}</td></tr></tfoot></table>
         ${o.observaciones ? `<div class="f" style="margin-top:5px"><span>Observaciones</span><b>${e(o.observaciones)}</b></div>` : ''}
+        ${o.fel_numero ? `<div class="f" style="margin-top:5px"><span>Factura FEL</span><b>Serie ${e(o.fel_serie || '')} · No. DTE ${e(o.fel_numero)}${o.fel_fecha ? ` · ${e(fmt.fechaDia(o.fel_fecha))}` : ''}${o.fel_monto != null ? ` · Q ${fmt.monto(o.fel_monto)}` : ''}${o.fel_autorizacion ? ` · Autorización ${e(o.fel_autorizacion)}` : ''}</b></div>` : ''}
         <div class="firmas"><div><b>${e([emp(o.tecnico_id), emp(o.tecnico2_id)].filter(Boolean).map(nombre).join(' / '))}</b>Nombre y firma del técnico</div><div><b>${e(o.cliente_encargado || '')}</b>Nombre y firma del encargado (cliente)</div></div>
         <div class="pie"><div><h4>TARIFAS</h4>${lista(c.tarifas).map((x) => `<p>${e(x)}</p>`).join('')}</div><div><h4>CONDICIONES</h4><ol>${cond.map((x) => `<li>${e(x)}</li>`).join('')}</ol></div></div>
         ${c.copias ? `<div class="copias">${e(c.copias)}</div>` : ''}
@@ -327,12 +446,21 @@
       filas: visibles().map((o) => ({ valores: [nro(o.numero), fmt.fechaDia(o.fecha_ingreso), o.fecha_entrega ? fmt.fechaDia(o.fecha_entrega) : '', o.cliente_nombre, [o.equipo, o.modelo_serie].filter(Boolean).join(' · '), o.motivo || '', tecnicos(o), num(o.total), o.estado] })) });
 
     // ---------- Eventos ----------
-    const totalVivo = () => { const t = q(sum(S.mats.map((m) => num(m.valor)))); ctx.pDet.querySelectorAll('[data-ot-total]').forEach((x) => { x.textContent = t; }); };
+    const totalVivo = () => { const t = q(sum(S.mats.map((m) => num(m.valor)))); ctx.pDet.querySelectorAll('[data-ot-total]').forEach((x) => { x.textContent = t; }); chipFel(ctx.pDet.querySelector('form.ot-form:not(.ot-conf)')); };
     const conservar = () => { const fm = ctx.pDet.querySelector('form.ot-form:not(.ot-conf)'); return fm ? datosOrden(fm) : null; };
     cont.addEventListener('change', (ev) => {
       const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { S.modo = 'ver'; S.actual = null; return cargar(null); }
       const t = ev.target;
       if (t.closest('.bk-filtros') && ['desde', 'hasta', 'estado'].includes(t.name)) { f[t.name] = t.value; return pintar(); }
+      // Factura elegida de la lista: copia sus datos FEL.
+      if (t.matches('[data-fel-sel]') && t.form) {
+        const x = S.facturas.find((y) => String(y.id) === t.value), el = t.form.elements;
+        if (x) { el.factura_venta_id.value = x.id; el.fel_serie.value = x.serie || ''; el.fel_numero.value = x.numero_dte || ''; el.fel_autorizacion.value = x.autorizacion || ''; el.fel_fecha.value = x.fecha_emision ? String(x.fecha_emision).slice(0, 10) : ''; el.fel_monto.value = num(x.total).toFixed(2); el.fel_cliente.value = x.nombre || ''; }
+        return chipFel(t.form);
+      }
+      if (t.name === 'cliente_nit' && t.form) return cargarFacturas(t.form);
+      // Adjunto elegido con el explorador de archivos.
+      if (t.matches('[data-adj-archivo]') && t.files?.[0]) return ponerAdjunto(t.dataset.adjArchivo, t.files[0]);
       // Al cambiar el técnico 1, la lista del técnico 2 lo excluye (y se limpia si era el mismo).
       if (t.name === 'tecnico_id' && t.form) {
         const s2 = t.form.querySelector('[name=tecnico2_id]'), t1 = Number(t.value) || null;
@@ -346,7 +474,12 @@
         const c = S.clientes.find((x) => String(x.nombre || '').toUpperCase() === t.value.trim().toUpperCase());
         if (c) [['cliente_nit', c.documento], ['cliente_direccion', c.direccion], ['cliente_encargado', c.contacto], ['cliente_telefono', c.telefono]]
           .forEach(([k, x]) => { const i = t.form.querySelector(`[name=${k}]`); if (i && x && !i.disabled) i.value = x; });
+        if (c) cargarFacturas(t.form);
         return;
+      }
+      if ((t.name === 'fel_monto' || t.name === 'fel_numero') && t.form) {
+        if (t.form.elements.factura_venta_id && t.name === 'fel_numero') { const s = t.form.querySelector('[data-fel-sel]'); const x = S.facturas.find((y) => String(y.id) === s?.value); if (x && x.numero_dte !== t.value.trim()) { t.form.elements.factura_venta_id.value = ''; s.value = ''; } }
+        return chipFel(t.form);
       }
       if (t.matches('[data-buscar]')) { f.buscar = t.value; const tb = ctx.pDet.querySelector('.af-lista'); pintar(); void tb; const i = ctx.pFil.querySelector('[data-buscar]'); i?.focus(); return; }
       const tr = t.closest('tr[data-m]');
@@ -361,8 +494,12 @@
       const tr = ev.target.closest('tr[data-ot]');
       if (tr) { S.modo = 'ver'; S.actual = S.ordenes.find((o) => String(o.id) === tr.dataset.ot); await cargarMats(S.actual.id); return pintar(); }
       if (ev.target.closest('[data-quitar-mat]')) { const i = Number(ev.target.closest('tr').dataset.m); const keep = conservar(); S.mats.splice(i, 1); return repintarForm(keep); }
+      const ad = ev.target.closest('[data-adj-acc]');
+      if (ad) return accionAdjunto(ad.closest('[data-adj]').dataset.adj, ad.dataset.adjAcc);
       const a = ev.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       const o = S.actual;
+      if (a === 'fel-quitar') { const fm = ev.target.closest('form'); ['factura_venta_id', 'fel_serie', 'fel_numero', 'fel_autorizacion', 'fel_fecha', 'fel_monto', 'fel_cliente'].forEach((k) => { if (fm.elements[k]) fm.elements[k].value = ''; }); const s = fm.querySelector('[data-fel-sel]'); if (s) s.value = ''; return chipFel(fm); }
+      if (a === 'guardar-cierre' && o) return guardarCierre(ev.target.closest('form'), o);
       if (a === 'nueva') { S.modo = 'nueva'; S.actual = null; S.mats = []; return pintar(); }
       if (a === 'config') { S.modo = 'config'; return pintar(); }
       if (a === 'cancelar') { S.modo = 'ver'; S.actual = S.actual || S.ordenes[0] || null; if (S.actual) await cargarMats(S.actual.id); else S.mats = []; return pintar(); }
@@ -375,12 +512,53 @@
       if (a === 'entregar') { if (!confirm(`¿Registrar la orden ${nro(o.numero)} como entregada al cliente? Ya no se podrá modificar.`)) return; return cambio({ estado: 'ENTREGADA', fecha_entrega: o.fecha_entrega || fmt.hoy() }, `Orden ${nro(o.numero)} entregada`); }
       if (a === 'anular') { const m = prompt(`Motivo de la anulación de la orden ${nro(o.numero)}:`); if (!m || !m.trim()) return; return cambio({ estado: 'ANULADA', motivo_anulacion: m.trim().toUpperCase() }, `Orden ${nro(o.numero)} anulada`); }
     });
+    // ---------- Adjuntos: elegir, arrastrar, ver, descargar y quitar ----------
+    const formActual = () => ctx.pDet.querySelector('form.ot-form:not(.ot-conf)');
+    function repintarTile(k) {
+      const fm = formActual(); const el = fm?.querySelector(`[data-adj-zona="${k}"], [data-adj="${k}"]`); if (!el) return;
+      const o = S.modo === 'nueva' ? null : S.actual, v = o || {};
+      const bloqF = !ctx.admin || v.estado === 'ANULADA';
+      el.outerHTML = tileAdj(k, v[ADJ[k].col], bloqF);
+      despuesForm();
+    }
+    async function ponerAdjunto(k, file) {
+      if (!/^image\/(jpeg|png|webp)$|^application\/pdf$/.test(file.type)) return window.FIN.aviso('Adjunta una imagen JPG, PNG o WEBP, o un PDF.');
+      if (file.size > 10 * 1024 * 1024 && esPdf(file)) return window.FIN.aviso('El PDF pasa de 10 MB.');
+      let archivo; try { archivo = await prepararArchivo(file); } catch { return window.FIN.aviso('No se pudo leer la imagen.'); }
+      if (archivo.size > 10 * 1024 * 1024) return window.FIN.aviso('El archivo pasa de 10 MB.');
+      if (esPdf(file) && !archivo.type) archivo = new Blob([archivo], { type: 'application/pdf' });
+      const st = adjEstado(); if (st[k]?.url) URL.revokeObjectURL(st[k].url);
+      st[k] = { archivo, url: URL.createObjectURL(archivo) };
+      repintarTile(k);
+    }
+    async function accionAdjunto(k, acc) {
+      const st = adjEstado(), a = st[k], ruta = (S.modo === 'nueva' ? null : S.actual)?.[ADJ[k].col];
+      if (acc === 'quitar') { if (a?.archivo) { URL.revokeObjectURL(a.url); delete st[k]; } else st[k] = { quitar: true }; return repintarTile(k); }
+      if (a?.archivo) return window.open(a.url, '_blank', 'noopener');
+      if (!ruta) return;
+      const u = await urlFirmada(ruta, acc === 'bajar');
+      if (!u) return window.FIN.aviso('No se pudo abrir el archivo.');
+      if (acc === 'bajar') { const l = document.createElement('a'); l.href = u; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove(); } else window.open(u, '_blank', 'noopener');
+    }
+    // Orden entregada: guarda solo la factura y los adjuntos.
+    async function guardarCierre(form, o) {
+      const msg = form.querySelector('.modal-error'); msg.textContent = '';
+      const r = await sb.from('nom_ordenes_trabajo').update(datosFel(form)).eq('id', o.id);
+      if (r.error) { msg.textContent = err(r.error); return; }
+      try { await subirAdjuntos(o.id, o); } catch (x) { msg.textContent = `Se guardó la factura, pero no los adjuntos: ${err(x)}`; return; }
+      window.FIN.aviso('Factura y adjuntos guardados'); cargar(o.id);
+    }
+    cont.addEventListener('dragover', (ev) => { const z = ev.target.closest?.('[data-adj-zona]'); if (!z || !z.querySelector('input')) return; ev.preventDefault(); z.classList.add('sobre'); });
+    cont.addEventListener('dragleave', (ev) => { ev.target.closest?.('[data-adj-zona]')?.classList.remove('sobre'); });
+    cont.addEventListener('drop', (ev) => { const z = ev.target.closest?.('[data-adj-zona]'); if (!z || !z.querySelector('input')) return; ev.preventDefault(); z.classList.remove('sobre'); const fl = ev.dataTransfer?.files?.[0]; if (fl) ponerAdjunto(z.dataset.adjZona, fl); });
+
     // Repinta el formulario sin perder lo escrito (al agregar o quitar materiales).
     function repintarForm(keep) {
       const base = S.modo === 'nueva' ? null : S.actual;
       const fic = ctx.pDet.querySelector('.ot-ficha');
       const v = keep ? { ...(base || { estado: 'ABIERTA' }), ...keep } : base;
       if (fic) fic.innerHTML = formOrden(S.modo === 'nueva' ? null : v);
+      setTimeout(despuesForm, 0);
       if (S.modo === 'nueva' && keep) { const fm = fic.querySelector('form'); Object.entries(keep).forEach(([k, val]) => { const el = fm.elements[k]; if (!el || val == null) return; if (el instanceof RadioNodeList) { [...el].forEach((r) => { r.checked = r.value === val; }); } else el.value = k.startsWith('hora') ? String(val).slice(0, 5) : val; }); }
     }
     iniciar();
