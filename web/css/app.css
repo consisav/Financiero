@@ -7880,6 +7880,34 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ne-cuerpo { overflow-y: auto !important; }
 .ne-tabcont .ne-tabla-c { max-height: none; }
 .ne-asig-acc small { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+/* Empleados en cualquier pantalla: la ficha crece con su contenido y se desplaza la página (no un cuadro interno de alto fijo),
+   así las pestañas siempre quedan a la vista en pantallas bajas (laptops 1366×768, zoom del navegador o escala de Windows). */
+.bk-espacio.ne { height: auto !important; min-height: 0; }
+.bk-espacio.ne .ta-cuerpo { grid-template-rows: auto !important; }
+.bk-espacio.ne .bk-detalle, .bk-espacio.ne .ne-cuerpo { overflow: visible !important; height: auto; max-height: none; }
+.bk-espacio.ne .ne-cuerpo { padding-bottom: 4px; }
+.ne-cab-acc .boton { white-space: nowrap; }
+@container (max-width: 1250px) {
+  /* El buscador de persona conserva un ancho legible; los botones bajan a la siguiente línea si no caben. */
+  .ne-persona { flex: 1 1 440px; }
+  /* Pestañas: los botones «Incluir» pasan debajo de la tabla para que las columnas no se compriman. */
+  .ne-asig-g { grid-template-columns: minmax(0, 1fr); }
+  .ne-asig-g > .ne-asig-acc { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .ne-asig-g > .ne-asig-acc .boton, .ne-asig-g > .ne-asig-acc select { width: auto; min-width: 150px; }
+}
+@container (max-width: 900px) {
+  .ne-cab { grid-template-columns: 84px 96px minmax(0, 1fr); }
+  .ne-cab-acc { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
+  .ne-asig:has(> .ne-add), .ne-tabcont:has(> .ne-add) { grid-template-columns: 1fr; }
+  .ne-asig:has(> .ne-add) > *, .ne-tabcont:has(> .ne-add) > * { grid-column: 1 !important; grid-row: auto !important; }
+}
+.ne-tabla-c { overflow-x: auto; }
+.ne-tabla input.num { min-width: 90px; }
+@container (max-width: 640px) {
+  .ne-cab { grid-template-columns: 84px minmax(0, 1fr); }
+  .ne-persona { flex-basis: 100%; }
+  .ne-per-acc { flex-wrap: wrap; }
+}
 .ne-add { padding: 8px 10px; gap: 6px 10px; }
 .ne-add > small { font-size: 11px; line-height: 1.3; }
 /* Nóminas › Reportes: encabezado del reporte (empresa, título, parámetros y base legal), indicadores y notas. */

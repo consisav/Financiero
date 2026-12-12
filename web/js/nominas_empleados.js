@@ -241,7 +241,8 @@
         const caja = ctx.pDet.querySelector('.ne-tabcont'), cuerpo = ctx.pDet.querySelector('.ne-cuerpo');
         const t = caja?.querySelector('.ne-tabla-c'); if (!t || !cuerpo || caja.hidden) return;
         t.style.height = ''; t.style.maxHeight = 'none';
-        const libre = cuerpo.clientHeight - cuerpo.scrollHeight;
+        // Alto libre: dentro de la ficha o, cuando la ficha crece con la página, lo que sobra de la ventana.
+        const libre = Math.max(cuerpo.clientHeight - cuerpo.scrollHeight, window.innerHeight - document.documentElement.scrollHeight - 8);
         t.style.height = `${Math.max(200, t.offsetHeight + libre - 2)}px`;
       }
       if (!window.__neAjuste) { window.__neAjuste = true; let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => window.__neAjustar?.(), 150); }); }
