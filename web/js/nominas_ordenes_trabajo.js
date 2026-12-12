@@ -99,13 +99,23 @@
     const alRedimensionar = () => { if (!cont.isConnected) return window.removeEventListener('resize', alRedimensionar); encajar(); };
     window.addEventListener('resize', alRedimensionar);
 
+    // Técnicos: empleados activos cuya unidad organizacional o puesto dice «técnico» (Técnico, Técnicos, Técnica…).
+    // Se conserva el ya asignado aunque no lo sea (órdenes anteriores). En el técnico 2 se excluye el técnico 1.
+    const esTecnico = (e) => [S.B.deptos.find((d) => d.id === e.departamento_id)?.nombre, S.B.puestos.find((p) => p.id === e.puesto_id)?.nombre]
+      .some((t) => /T[EÉ]CNIC/i.test(String(t || '')));
+    function opcTecnicos(actual, excluir) {
+      const ok = (e) => e.estado !== 'BAJA' && esTecnico(e);
+      const l = S.B.empleados.filter((e) => (ok(e) || e.id === actual) && (!excluir || e.id !== excluir));
+      return `<option value="">${l.length ? '—' : 'Sin técnicos (unidad o puesto «Técnico»)'}</option>${l.map((e) => `<option value="${e.id}" ${e.id === actual ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}</option>`).join('')}`;
+    }
+
     // ---------- Formulario de la orden ----------
     function formOrden(o) {
       const v = o || { fecha_ingreso: fmt.hoy(), estado: 'ABIERTA', motivo: 'SERVICIO', tarifa: 'A' };
       const bloq = !ctx.admin || v.estado === 'ANULADA' || v.estado === 'ENTREGADA';
       const dis = bloq ? 'disabled' : '';
       const t = (k, l, extra = '', cls = '') => `<label class="campo ${cls}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis} ${extra}></label>`;
-      const tecs = (k) => `<select name="${k}" ${dis}><option value="">—</option>${S.B.empleados.filter((e) => e.estado !== 'BAJA' || e.id === v[k]).map((e) => `<option value="${e.id}" ${e.id === v[k] ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}</option>`).join('')}</select>`;
+      const tecs = (k) => `<select name="${k}" ${dis}>${opcTecnicos(v[k], k === 'tecnico2_id' ? v.tecnico_id : null)}</select>`;
       const chips = (k, xs, tit = {}) => xs.map((m) => `<label class="ot-chip" ${tit[m] ? `title="${tit[m]}"` : ''}><input type="radio" name="${k}" value="${m}" ${v[k] === m ? 'checked' : ''} ${dis}><span>${m.length > 1 ? m.charAt(0) + m.slice(1).toLowerCase() : m}</span></label>`).join('');
       const clientes = [...new Set(S.ordenes.map((x) => x.cliente_nombre))].sort();
       const total = sum(S.mats.map((m) => num(m.valor)));
@@ -318,6 +328,11 @@
       const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { S.modo = 'ver'; S.actual = null; return cargar(null); }
       const t = ev.target;
       if (t.closest('.bk-filtros') && ['desde', 'hasta', 'estado'].includes(t.name)) { f[t.name] = t.value; return pintar(); }
+      // Al cambiar el técnico 1, la lista del técnico 2 lo excluye (y se limpia si era el mismo).
+      if (t.name === 'tecnico_id' && t.form) {
+        const s2 = t.form.querySelector('[name=tecnico2_id]'), t1 = Number(t.value) || null;
+        if (s2) { const v2 = Number(s2.value) || null; s2.innerHTML = opcTecnicos(v2 === t1 ? null : v2, t1); }
+      }
     });
     cont.addEventListener('input', (ev) => {
       const t = ev.target;
