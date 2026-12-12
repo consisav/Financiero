@@ -8026,49 +8026,72 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ne-hist .ne-tabla tbody tr:hover td { background: color-mix(in srgb, var(--acento) 5%, var(--panel)); }
 .ne-hist .ne-tabla td .pc-marca { font-size: 10px; padding: 1px 6px; }
 @container (max-width: 980px) { .ne-hist { grid-template-columns: minmax(0, 1fr); } }
-/* ===== Nóminas › Órdenes de trabajo · banda de cierre: factura de venta (FEL) y documentos adjuntos (script 417) ===== */
-.ot-cierre { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+/* ===== Nóminas › Órdenes de trabajo · banda de cierre: factura de venta (FEL) y documentos adjuntos (script 417) =====
+   Compacta para que toda la orden quepa en la pantalla: el selector va en la cabecera de la tarjeta, los datos FEL en una fila
+   y los adjuntos son tarjetas horizontales con miniatura. */
+.ot-cierre { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 8px; }
+.ot-cierre .ot-sec { padding: 6px 10px 8px; }
 .ot-fel { background: #eef8f1; border-color: #b9dfc6; }
-.ot-fel h4, .ot-fel h4 .ti { color: #15803d; }
-.ot-fel h4 { display: flex; align-items: center; gap: 6px; }
-.ot-fel-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #15803d; background: #fff; border: 1px solid #b9dfc6; border-radius: 999px; padding: 1px 9px; text-transform: none; letter-spacing: 0; }
+.ot-fel-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-width: 0; }
+.ot-fel-cab h4 { margin: 0 !important; flex: none; color: #15803d; display: flex; align-items: center; gap: 6px; }
+.ot-fel-cab h4 .ti { color: #15803d; }
+.ot-fel-cab select { flex: 1 1 auto; min-width: 0; height: 26px; border: 1px solid #cfe7d7; border-radius: 6px; background: #fff; font: inherit; font-size: 12px; padding: 0 6px; }
+.ot-fel-cab .icono-boton { flex: none; width: 26px; height: 26px; color: #3f6f50; }
+.ot-fel-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #15803d; background: #fff; border: 1px solid #b9dfc6; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .ot-fel-chip:empty { display: none; }
 .ot-fel-chip.dif { color: #b45309; border-color: #fcd9a8; background: #fffbeb; }
-.ot-fel-chip.pend { color: var(--suave, #6b7280); border-color: var(--borde, #e3e7ee); }
-.ot-fel-sel { display: flex; gap: 6px; margin: 2px 0 6px; }
-.ot-fel-sel select { flex: 1; min-width: 0; height: 30px; border: 1px solid #cfe7d7; border-radius: 6px; background: #fff; font: inherit; font-size: 12.5px; padding: 0 8px; }
-.ot-fel-sel .boton { height: 30px; }
-.ot-fel-g { display: grid; grid-template-columns: 120px 150px minmax(0, 1fr); gap: 5px 8px; }
-.ot-fel-g .campo > span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: #3f6f50; }
-.ot-fel-g input { height: 30px; width: 100%; min-width: 0; box-sizing: border-box; background: #fff; border: 1px solid #d4eadb; border-radius: 6px; padding: 0 8px; font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 12.5px; letter-spacing: .02em; color: #0f2a19; }
-.ot-fel-g input[type=date], .ot-fel-g .ot-fel-cli input { font-family: inherit; letter-spacing: 0; }
+.ot-fel-chip.pend { color: var(--texto-suave, #6b7280); border-color: var(--borde, #e3e7ee); }
+.ot-fel-g { display: grid; grid-template-columns: 100px 120px minmax(150px, 1fr) 128px 104px; gap: 6px; }
+.ot-fel-g .campo { gap: 2px; }
+.ot-fel-g .campo > span { font-size: 10px !important; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: #3f6f50 !important; }
+.ot-fel-g input { height: 28px; width: 100%; min-width: 0; box-sizing: border-box; background: #fff; border: 1px solid #d4eadb; border-radius: 6px; padding: 0 7px; font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 12px; color: #0f2a19; }
+.ot-fel-g input[type=date] { font-family: inherit; }
 .ot-fel-g input.num { text-align: right; }
 .ot-fel-g input:disabled { background: #f7fbf8; color: #0f2a19; -webkit-text-fill-color: #0f2a19; opacity: 1; }
-.ot-adj { display: flex; flex-direction: column; }
-.ot-adj h4 { display: flex; align-items: center; gap: 6px; }
-.ot-adj h4 .ot-h4-acc { margin-left: auto; height: 28px; }
-.ot-adj-g { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 128px; }
-.ot-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; border: 1.5px dashed #c7cfdb; border-radius: 10px; background: #fafbfc; color: var(--suave, #6b7280); padding: 8px; cursor: pointer; min-height: 128px; transition: border-color .15s, background .15s; }
-.ot-tile:hover, .ot-tile.sobre { border-color: var(--acento, #1d4f91); background: color-mix(in srgb, var(--acento, #1d4f91) 6%, #fff); }
+.ot-adj h4 { display: flex; align-items: center; gap: 6px; margin-bottom: 4px !important; }
+.ot-adj h4 .ot-h4-acc { margin-left: auto; height: 24px; font-size: 11.5px; }
+.ot-adj-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ot-tile { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 8px; border: 1.5px dashed #c7cfdb; border-radius: 8px; background: #fafbfc; color: var(--texto-suave, #6b7280); cursor: pointer; min-width: 0; transition: border-color .15s, background .15s; }
+.ot-tile:hover, .ot-tile.sobre { border-color: var(--primario, #1f3a5f); background: #f3f6fb; }
 .ot-tile.bloq { cursor: default; }
-.ot-tile > .ti { font-size: 26px; color: #94a3b8; }
-.ot-tile b { font-size: 12px; color: #334155; }
-.ot-tile small { font-size: 10.5px; }
-.ot-tile.con { border-style: solid; border-color: var(--borde, #e3e7ee); background: #fff; padding: 0; overflow: hidden; cursor: default; justify-content: flex-end; }
-.ot-tile.con img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #f1f4f8; }
-.ot-tile.con .ot-pdf { position: absolute; inset: 0; display: grid; place-items: center; background: #fef2f2; color: #b91c1c; font-size: 46px; }
-.ot-tile-pie { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; background: rgba(15, 30, 51, .88); color: #fff; }
-.ot-tile-pie b { color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ot-tile-pie em { font-style: normal; color: #fcd34d; font-weight: 700; }
-.ot-tile-pie span { display: flex; gap: 2px; flex: none; }
-.ot-tile-pie button { border: 0; background: none; color: #fff; cursor: pointer; padding: 2px 4px; border-radius: 4px; font-size: 15px; line-height: 1; }
-.ot-tile-pie button:hover { background: rgba(255, 255, 255, .18); }
+.ot-tile-ico { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: #eef2f7; color: #64748b; font-size: 18px; }
+.ot-tile-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; flex: 1 1 auto; }
+.ot-tile-tx b { font-size: 11.5px; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ot-tile-tx small { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ot-tile-tx em { font-style: normal; font-weight: 700; color: #b45309; }
+.ot-tile.con { border-style: solid; border-color: var(--borde, #e3e7ee); background: #fff; cursor: default; padding: 0 4px 0 4px; }
+.ot-tile-min { flex: none; width: 34px; height: 42px; padding: 0; border: 1px solid var(--borde, #e3e7ee); border-radius: 4px; overflow: hidden; background: #f1f4f8; cursor: zoom-in; display: grid; place-items: center; }
+.ot-tile-min img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.ot-tile-min.pdf { background: #fef2f2; color: #b91c1c; font-size: 22px; cursor: default; }
+.ot-tile-acc { flex: none; display: flex; }
+.ot-tile-acc button { border: 0; background: none; color: #475569; cursor: pointer; padding: 3px; border-radius: 5px; font-size: 15px; line-height: 1; }
+.ot-tile-acc button:hover { background: #eef2f7; color: var(--primario, #1f3a5f); }
+.ot-tile-acc button.peligro:hover { color: #b91c1c; background: #fef2f2; }
 .ot-fact { display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: .03em; color: #fff; background: #15803d; border-radius: 999px; padding: 1px 7px; vertical-align: middle; }
 .ot-aviso417 { flex: 0 0 auto; font-size: 12px; color: #92400e; background: #fffbeb; border-color: #fcd9a8; }
-@media (max-width: 1250px) { .ot-cierre { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .ot-fel-g { grid-template-columns: 1fr 1fr; } .ot-fel-g .ot-fel-aut, .ot-fel-g .ot-fel-cli { grid-column: 1 / -1; } }
-/* Con la banda de cierre la orden puede pasar del alto disponible: la ficha se desplaza y trabajos/materiales conservan un mínimo útil. */
-.ot-ficha > .ot-form:not(.ot-conf) { overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
-.ot-ficha > .ot-form:not(.ot-conf) > .ot-g2 { min-height: 200px; }
+/* Trabajos y materiales toman el alto que sobra (mínimo útil) y el pie de observaciones va en una sola línea. */
+.ot-ficha > .ot-form:not(.ot-conf) { overflow-y: auto; overflow-x: hidden; }
 .ot-ficha > .ot-form:not(.ot-conf) > * { flex-shrink: 0; }
-.ot-ficha > .ot-form:not(.ot-conf) > .ot-g2 { flex-shrink: 1; }
+.ot-ficha > .ot-form:not(.ot-conf) > .ot-g2 { flex: 1 1 0; min-height: 132px; }
+.ot-form:not(.ot-conf) .ot-flex > textarea { min-height: 60px; }
+.ot-form:not(.ot-conf) .ot-mat-caja { min-height: 60px; }
+.ot-pie { padding: 5px 10px; align-items: center; }
+.ot-pie .ot-obs { flex-direction: row; align-items: center; gap: 8px; }
+.ot-pie .ot-obs > span { flex: none; font-weight: 600; }
+.ot-pie .ot-obs > input { flex: 1 1 auto; min-width: 0; height: 30px; }
+@media (max-width: 1250px) { .ot-cierre { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .ot-fel-g { grid-template-columns: 1fr 1fr; } .ot-fel-g .ot-fel-aut { grid-column: 1 / -1; } .ot-fel-cab { flex-wrap: wrap; } .ot-adj-g { grid-template-columns: 1fr; } }
+/* Órdenes de trabajo · ajuste vertical fino (todo en una pantalla). */
+.ot-ficha > .ot-form:not(.ot-conf) { gap: 6px; }
+.ot-form:not(.ot-conf) .ot-cab { padding: 5px 12px; }
+.ot-form:not(.ot-conf) .ot-sec { padding-top: 5px; padding-bottom: 7px; }
+.ot-form:not(.ot-conf) .ot-sec > h4 { margin-bottom: 3px; }
+.ot-form:not(.ot-conf) .ot-g3 .campo { gap: 2px; }
+.ot-form:not(.ot-conf) .ot-g3 .campo input { height: 30px; }
+.ot-form:not(.ot-conf) .ot-g3 .ot-g { row-gap: 4px; }
+.ot-form:not(.ot-conf) .ot-chip span { padding: 2px 8px; font-size: 11px; }
+.ot-form:not(.ot-conf) .ot-motivo legend { margin-bottom: 1px; }
+.ot-ficha > .ot-form:not(.ot-conf) > .ot-g2 { min-height: 116px; }
+.ot-fel-g { grid-template-columns: 86px 108px minmax(0, 1fr) 124px 96px; }
+.ot-pie .ot-estado small { line-height: 1.15; font-size: 10.5px; }
+.ot-fel-g input[type=date] { font-size: 12px; font-weight: 600; padding-right: 4px; }

@@ -139,13 +139,11 @@
     function tileAdj(k, ruta, bloq) {
       const a = adjEstado()[k], d = ADJ[k];
       const tiene = a?.archivo || (ruta && !a?.quitar);
-      if (!tiene) return `<label class="ot-tile${bloq ? ' bloq' : ''}" data-adj-zona="${k}"><i class="ti ${d.icono}" aria-hidden="true"></i><b>${d.vacio}</b>${bloq ? '<small>Sin archivo</small>' : '<small>Arrastra la foto o el PDF, o haz clic · hasta 10 MB</small><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-adj-archivo="' + k + '" hidden>'}</label>`;
+      if (!tiene) return `<label class="ot-tile${bloq ? ' bloq' : ''}" data-adj-zona="${k}"><span class="ot-tile-ico"><i class="ti ${d.icono}" aria-hidden="true"></i></span><span class="ot-tile-tx"><b>${d.vacio}</b><small>${bloq ? 'Sin archivo' : 'Arrastra o haz clic · JPG, PNG o PDF'}</small></span>${bloq ? '' : `<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-adj-archivo="${k}" hidden>`}</label>`;
       const pdfx = a?.archivo ? esPdf(a.archivo) : esPdf(ruta);
-      return `<div class="ot-tile con" data-adj="${k}">${pdfx ? '<span class="ot-pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></span>' : `<img alt="${d.titulo}" data-adj-img="${k}" ${a?.url ? `src="${a.url}"` : ''}>`}
-        <div class="ot-tile-pie"><b title="${d.vacio}">${d.titulo}${a?.archivo ? ' <em>· sin guardar</em>' : ` · ${pdfx ? 'PDF' : 'imagen'}`}</b><span>
-          <button type="button" data-adj-acc="ver" title="Ver en grande" aria-label="Ver"><i class="ti ti-eye" aria-hidden="true"></i></button>
-          ${a?.archivo ? '' : '<button type="button" data-adj-acc="bajar" title="Descargar" aria-label="Descargar"><i class="ti ti-download" aria-hidden="true"></i></button>'}
-          ${bloq ? '' : '<button type="button" data-adj-acc="quitar" title="Quitar" aria-label="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>'}</span></div></div>`;
+      return `<div class="ot-tile con" data-adj="${k}">${pdfx ? '<span class="ot-tile-min pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></span>' : `<button type="button" class="ot-tile-min" data-adj-acc="ver" title="Ver en grande"><img alt="${d.titulo}" data-adj-img="${k}" ${a?.url ? `src="${a.url}"` : ''}></button>`}
+        <span class="ot-tile-tx"><b title="${d.vacio}">${d.titulo}</b><small>${a?.archivo ? '<em>Sin guardar</em>' : pdfx ? 'PDF' : 'Imagen'}</small></span>
+        <span class="ot-tile-acc"><button type="button" data-adj-acc="ver" title="Ver en grande" aria-label="Ver"><i class="ti ti-eye" aria-hidden="true"></i></button>${a?.archivo ? '' : '<button type="button" data-adj-acc="bajar" title="Descargar" aria-label="Descargar"><i class="ti ti-download" aria-hidden="true"></i></button>'}${bloq ? '' : '<button type="button" class="peligro" data-adj-acc="quitar" title="Quitar" aria-label="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>'}</span></div>`;
     }
     // Estado de la factura frente al total de la orden.
     function chipFel(form) {
@@ -155,8 +153,8 @@
       if (!hay) { el.classList.add('pend'); el.innerHTML = '<i class="ti ti-clock" aria-hidden="true"></i> Sin facturar'; return; }
       if (!m) return;
       const d = Math.round((m - t) * 100) / 100;
-      if (!d) el.innerHTML = '<i class="ti ti-circle-check" aria-hidden="true"></i> Monto igual al total de la orden';
-      else { el.classList.add('dif'); el.innerHTML = `<i class="ti ti-alert-triangle" aria-hidden="true"></i> ${d > 0 ? 'Mayor' : 'Menor'} que la orden por ${q(Math.abs(d))}`; }
+      if (!d) el.innerHTML = '<i class="ti ti-circle-check" aria-hidden="true"></i> Igual al total';
+      else { el.classList.add('dif'); el.innerHTML = `<i class="ti ti-alert-triangle" aria-hidden="true"></i> ${q(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que la orden`; }
     }
     // Facturas de venta (Facturación/Ventas) del NIT del cliente, para elegir la de la orden.
     async function cargarFacturas(form) {
@@ -168,7 +166,7 @@
       if (!s.isConnected) return;
       S.facturas = r.error ? [] : (r.data || []).filter((x) => !/ANULAD/i.test(String(x.estado || '')));
       const actual = form.elements.factura_venta_id?.value || '';
-      s.innerHTML = `<option value="">${S.facturas.length ? `Elegir factura del cliente (${S.facturas.length})…` : 'El cliente no tiene facturas registradas: escribe los datos'}</option>${S.facturas.map((x) => `<option value="${x.id}" ${String(x.id) === actual ? 'selected' : ''}>${esc(fmt.fechaDia(x.fecha_emision))} · ${esc(x.serie || '')} ${esc(x.numero_dte || '')} · ${q(x.total)}</option>`).join('')}`;
+      s.innerHTML = `<option value="">${S.facturas.length ? `Elegir factura del cliente (${S.facturas.length})…` : 'El cliente no tiene facturas registradas: escribe los datos'}</option>${S.facturas.map((x) => `<option value="${x.id}" ${String(x.id) === actual ? 'selected' : ''}>${esc(fmt.fechaDia(x.fecha_emision))} · ${esc(x.serie || '')} ${esc(x.numero_dte || '')} · ${q(x.total)} · ${esc(x.nombre || '')}</option>`).join('')}`;
       s.disabled = !S.facturas.length || form.elements.fel_serie?.disabled;
     }
     // Después de pintar la orden: facturas del cliente, vistas previas de los adjuntos y estado de la factura.
@@ -202,12 +200,13 @@
       const d = bloqF ? 'disabled' : '';
       const c = (k, l, extra = '', cls = '') => `<label class="campo ${cls}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${d} ${extra}></label>`;
       return `<div class="ot-cierre">
-        <section class="ot-sec ot-fel"><h4><i class="ti ti-file-invoice" aria-hidden="true"></i> Factura de venta (FEL) <span data-fel-chip class="ot-fel-chip"></span></h4>
-          <div class="ot-fel-sel"><select data-fel-sel aria-label="Elegir factura del cliente" ${d}><option value="">Cargando facturas…</option></select>${bloqF ? '' : '<button type="button" class="boton secundario-sm" data-accion="fel-quitar" title="Quitar los datos de la factura">Quitar</button>'}</div>
-          <input type="hidden" name="factura_venta_id" value="${esc(String(v.factura_venta_id ?? ''))}">
+        <section class="ot-sec ot-fel"><div class="ot-fel-cab"><h4><i class="ti ti-file-invoice" aria-hidden="true"></i> Factura de venta (FEL)</h4>
+            <select data-fel-sel aria-label="Elegir factura del cliente" ${d}><option value="">Cargando facturas…</option></select>
+            <span data-fel-chip class="ot-fel-chip"></span>${bloqF ? '' : '<button type="button" class="icono-boton" data-accion="fel-quitar" title="Quitar los datos de la factura" aria-label="Quitar factura"><i class="ti ti-eraser" aria-hidden="true"></i></button>'}</div>
+          <input type="hidden" name="factura_venta_id" value="${esc(String(v.factura_venta_id ?? ''))}"><input type="hidden" name="fel_cliente" value="${esc(String(v.fel_cliente ?? ''))}">
           <div class="ot-fel-g">${c('fel_serie', 'Serie', 'maxlength="20" autocomplete="off"')}${c('fel_numero', 'No. DTE', 'maxlength="30" autocomplete="off"')}${c('fel_autorizacion', 'No. de autorización', 'maxlength="60" autocomplete="off"', 'ot-fel-aut')}
             <label class="campo"><span>Fecha</span><input type="date" name="fel_fecha" value="${esc(String(v.fel_fecha || ''))}" ${d}></label>
-            <label class="campo"><span>Monto Q</span><input type="number" step="0.01" min="0" class="num" name="fel_monto" value="${v.fel_monto != null && v.fel_monto !== '' ? num(v.fel_monto).toFixed(2) : ''}" ${d}></label>${c('fel_cliente', 'Cliente en la factura', '', 'ot-fel-cli')}</div>
+            <label class="campo"><span>Monto Q</span><input type="number" step="0.01" min="0" class="num" name="fel_monto" value="${v.fel_monto != null && v.fel_monto !== '' ? num(v.fel_monto).toFixed(2) : ''}" ${d}></label></div>
         </section>
         <section class="ot-sec ot-adj"><h4><i class="ti ti-paperclip" aria-hidden="true"></i> Documentos adjuntos
             ${bloq && !bloqF ? '<button type="button" class="boton primario-sm ot-h4-acc" data-accion="guardar-cierre"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar factura y adjuntos</button>' : ''}</h4>
