@@ -8007,3 +8007,22 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
   .nce-datos > :last-child dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .nce-ficha .cq-datos { margin-left: 0; }
 }
+/* ===== Nóminas › Empleados › Historia: acciones de personal y planillas lado a lado, cada una con resumen
+   y tabla con desplazamiento propio que llena el alto libre (todo visible en una sola pantalla). */
+.ne-hist { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; align-items: stretch; }
+.ne-hist.uno { grid-template-columns: minmax(0, 1fr); }
+.ne-hist-p { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.ne-hist-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; padding: 6px 10px; border-bottom: 1px solid var(--borde); background: color-mix(in srgb, var(--acento) 5%, var(--panel)); }
+.ne-hist-cab h4 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--acento); display: flex; align-items: center; gap: 6px; }
+.ne-hist-cab h4 small { font-size: 11px; font-weight: 600; color: var(--suave); text-transform: none; letter-spacing: 0; padding: 1px 7px; border-radius: 999px; background: var(--fondo); }
+.ne-hist-res { display: flex; gap: 14px; flex-wrap: wrap; }
+.ne-hist-res span { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.ne-hist-res small { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+.ne-hist-res b { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ne-hist .ne-tabla-c { border: 0; border-radius: 0; overflow: auto; flex: 1 1 auto; margin: 0; }
+.ne-hist .ne-tabla th { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--suave); z-index: 1; }
+.ne-hist .ne-tabla td { padding-top: 4px; padding-bottom: 4px; white-space: nowrap; }
+.ne-hist .ne-tabla td.ne-corta { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+.ne-hist .ne-tabla tbody tr:hover td { background: color-mix(in srgb, var(--acento) 5%, var(--panel)); }
+.ne-hist .ne-tabla td .pc-marca { font-size: 10px; padding: 1px 6px; }
+@container (max-width: 980px) { .ne-hist { grid-template-columns: minmax(0, 1fr); } }

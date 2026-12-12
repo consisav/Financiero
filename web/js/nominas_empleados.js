@@ -236,11 +236,14 @@
       // si la pantalla es baja, conserva unas 5 filas y la ficha se desplaza para que nada quede oculto.
       function ajustarTabla() {
         const caja = ctx.pDet.querySelector('.ne-tabcont'), cuerpo = ctx.pDet.querySelector('.ne-cuerpo');
-        const t = caja?.querySelector('.ne-tabla-c'); if (!t || !cuerpo || caja.hidden) return;
-        t.style.height = ''; t.style.maxHeight = 'none';
+        const ts = [...(caja?.querySelectorAll('.ne-tabla-c') || [])]; if (!ts.length || !cuerpo || caja.hidden) return;
+        ts.forEach((t) => { t.style.height = ''; t.style.maxHeight = 'none'; });
         // Alto libre: dentro de la ficha o, cuando la ficha crece con la página, lo que sobra de la ventana.
         const libre = Math.max(cuerpo.clientHeight - cuerpo.scrollHeight, window.innerHeight - document.documentElement.scrollHeight - 8);
-        t.style.height = `${Math.max(200, t.offsetHeight + libre - 2)}px`;
+        // Tablas lado a lado (Historia): todas toman el alto de la fila; apiladas: se reparten el espacio libre.
+        const juntas = ts.every((t) => Math.abs(t.getBoundingClientRect().top - ts[0].getBoundingClientRect().top) < 4);
+        const alto = Math.max(...ts.map((t) => t.offsetHeight));
+        ts.forEach((t) => { t.style.height = juntas ? `${Math.max(200, alto + libre - 2)}px` : `${Math.max(ts.length > 1 ? 150 : 200, t.offsetHeight + libre / ts.length - 2)}px`; });
       }
       if (!window.__neAjuste) { window.__neAjuste = true; let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => window.__neAjustar?.(), 150); }); }
       window.__neAjustar = ajustarTabla;
@@ -341,9 +344,18 @@
           const ls = l.data || [], ids = [...new Set(ls.map((x) => x.planilla_id))];
           const pl = ids.length ? (await sb.from('nom_planillas').select('id, numero, tipo, anio, mes, quincena, estado').in('id', ids)).data || [] : [];
           const P = (id) => pl.find((x) => x.id === id) || {};
-          const acc = a.error ? '' : `<h4 class="ne-h4">Acciones de personal</h4>${tablaHtml([['No.', 'num'], ['Tipo'], ['Vigencia'], ['Motivo'], ['Autorizó'], ['Estado']], (a.data || []).map((x) => `<tr>${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.fecha_vigencia))}${td(x.motivo)}${td(x.autorizo)}<td>${marca(x.estado)}</td></tr>`), 'Sin acciones de personal.')}`;
-          return `${acc}<h4 class="ne-h4">Planillas (últimas ${ls.length})</h4>${tablaHtml([['Planilla', 'num'], ['Tipo'], ['Período'], ['Días', 'num'], ['Ingresos', 'num'], ['Descuentos', 'num'], ['Líquido', 'num'], ['Estado']],
-            ls.map((x) => { const p = P(x.planilla_id); return `<tr>${td(p.numero, 'num')}${td(p.tipo)}${td(p.mes ? `${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª q.` : ''}` : '')}${td(num(x.dias), 'num')}${td(fmt.monto(x.total_ingresos), 'num')}${td(fmt.monto(x.total_descuentos), 'num')}${td(fmt.monto(x.liquido), 'num')}<td>${p.estado ? marca(p.estado) : ''}</td></tr>`; }), 'Sin planillas.')}`;
+          // Dos paneles lado a lado (acciones de personal y planillas), cada uno con su resumen y su tabla
+          // con desplazamiento propio: todo cabe en una pantalla.
+          const as = a.error ? [] : a.data || [];
+          const cab = (icono, titulo, n, extra = '') => `<header class="ne-hist-cab"><h4><i class="ti ${icono}" aria-hidden="true"></i> ${titulo} <small>${n}</small></h4>${extra}</header>`;
+          const chip = (t, v) => `<span><small>${t}</small><b>${v}</b></span>`;
+          const acc = a.error ? '' : `<section class="ne-hist-p">${cab('ti-user-edit', 'Acciones de personal', as.length, as.length ? `<div class="ne-hist-res">${chip('Última', esc(fmt.fechaDia(as[0].fecha_vigencia) || '—'))}</div>` : '')}
+            ${tablaHtml([['No.', 'num'], ['Tipo'], ['Vigencia'], ['Motivo'], ['Autorizó'], ['Estado']], as.map((x) => `<tr>${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.fecha_vigencia))}${td(x.motivo, 'ne-corta')}${td(x.autorizo, 'ne-corta')}<td>${marca(x.estado)}</td></tr>`), 'Sin acciones de personal.')}</section>`;
+          const tot = (k) => fmt.monto(sum(ls.map((x) => num(x[k]))));
+          const pla = `<section class="ne-hist-p">${cab('ti-file-dollar', 'Planillas', ls.length ? `últimas ${ls.length}` : '0', ls.length ? `<div class="ne-hist-res">${chip('Ingresos', tot('total_ingresos'))}${chip('Descuentos', tot('total_descuentos'))}${chip('Líquido', tot('liquido'))}</div>` : '')}
+            ${tablaHtml([['Planilla', 'num'], ['Tipo'], ['Período'], ['Días', 'num'], ['Ingresos', 'num'], ['Descuentos', 'num'], ['Líquido', 'num'], ['Estado']],
+            ls.map((x) => { const p = P(x.planilla_id); return `<tr>${td(p.numero, 'num')}${td(p.tipo)}${td(p.mes ? `${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª q.` : ''}` : '')}${td(num(x.dias), 'num')}${td(fmt.monto(x.total_ingresos), 'num')}${td(fmt.monto(x.total_descuentos), 'num')}<td class="num fuerte">${esc(fmt.monto(x.liquido))}</td><td>${p.estado ? marca(p.estado) : ''}</td></tr>`; }), 'Sin planillas.')}</section>`;
+          return `<div class="ne-hist${acc ? '' : ' uno'}">${acc}${pla}</div>`;
         }
       };
 
