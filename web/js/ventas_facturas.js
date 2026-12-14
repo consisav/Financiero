@@ -30,6 +30,13 @@
     let poliza = null, guiaTamano = 'COMPLETA';
     let envioOrigen = null; // envío (Envíos de productos) que se está facturando: queda OPERADO al registrar la factura
     let ventaVI = null; // venta de Ventas Inteligentes que se está facturando (queda FACTURADA al registrar la factura)
+    // Órdenes de trabajo (Nóminas · solo TECNOALSA): la orden elegida llena la factura y queda enlazada al registrarla.
+    let ordenesOT = [], otSel = null;
+    const esTecnoalsa = () => /TECNOALSA/i.test(ctx.localidad(ctx.sel.loc)?.nombre_comercial || '');
+    const nroOT = (n) => String(n ?? '').padStart(6, '0');
+    const fechaOT = (f) => (f ? fmt.fechaDia(f) : '');
+    const textoOT = (o) => `${nroOT(o.numero)} · ${o.cliente_nombre || ''}${o.cliente_nit ? ` · NIT ${o.cliente_nit}` : ''} · ${fechaOT(o.fecha_ingreso)}`;
+    const ordenDeFactura = (id) => (id ? ordenesOT.find((o) => o.factura_venta_id === id) : null);
 
     const cliente = (id) => clientes.find((c) => c.id === id);
     const producto = (id) => productos.find((p) => p.id === id);
@@ -131,6 +138,44 @@
       [contables, centros] = await Promise.all([ctx.cuentasContables(), centrosLocalidad()]);
       const { data: tr } = await sb.from('transacciones_contables').select('numero, descripcion').eq('localidad_id', loc);
       transacciones = tr || [];
+      await cargarOrdenesOT();
+    }
+    async function cargarOrdenesOT() {
+      ordenesOT = []; otSel = null;
+      if (!esTecnoalsa()) return;
+      const r = await sb.from('nom_ordenes_trabajo').select('*').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').order('numero', { ascending: false }).limit(500);
+      ordenesOT = r.error ? [] : (r.data || []);
+    }
+    // Campo «Orden de trabajo» del encabezado: buscador en una factura nueva; la orden enlazada en una registrada.
+    function campoOT(f, ed) {
+      if (!esTecnoalsa()) return '';
+      const o = f ? ordenDeFactura(f.id) : ordenesOT.find((x) => x.id === otSel);
+      const ficha = (x) => `<span class="vf-ot-ficha" title="Orden de trabajo ${esc(textoOT(x))}"><b>Nº ${nroOT(x.numero)}</b><span>${esc(x.cliente_nombre || '')}</span><span>${x.cliente_nit ? `NIT ${esc(x.cliente_nit)}` : 'Sin NIT'}</span><span>${esc(fechaOT(x.fecha_ingreso))}</span></span>`;
+      if (o) return `<div class="vf-ot"><span class="vf-ot-et"><i class="ti ti-tool" aria-hidden="true"></i> Orden de trabajo</span>${ficha(o)}${!f && ed ? '<button type="button" class="icono-boton" data-accion="ot-quitar" title="Quitar la orden de trabajo" aria-label="Quitar la orden"><i class="ti ti-x" aria-hidden="true"></i></button>' : ''}</div>`;
+      if (f || !ed) return '';
+      const pend = ordenesOT.filter((x) => !x.factura_venta_id);
+      return `<label class="vf-ot"><span class="vf-ot-et"><i class="ti ti-tool" aria-hidden="true"></i> Orden de trabajo</span>
+        <input list="vf-ots" data-ot-buscar placeholder="${pend.length ? `No., cliente, NIT o fecha (${pend.length} sin facturar)` : 'No hay órdenes sin facturar'}" autocomplete="off" aria-label="Orden de trabajo" ${pend.length ? '' : 'disabled'}>
+        <datalist id="vf-ots">${pend.map((x) => `<option value="${esc(textoOT(x))}">${esc(x.estado || '')}</option>`).join('')}</datalist></label>`;
+    }
+    // Llena la factura con la orden: cliente (del catálogo por NIT o nombre; si no, los datos de la orden) y líneas (materiales y mano de obra).
+    async function aplicarOT(o) {
+      const form = ctx.pDet.querySelector('.vf-form'); if (!form) return;
+      if (!confirm(`¿Llenar la factura con la orden de trabajo Nº ${nroOT(o.numero)} de ${o.cliente_nombre || ''}?\nSe reemplazan el cliente y las líneas del detalle.`)) { const i = form.querySelector('[data-ot-buscar]'); if (i) i.value = ''; return; }
+      const r = await sb.from('nom_orden_trabajo_materiales').select('*').eq('orden_id', o.id).order('linea');
+      const mats = (r.data || []).filter((m) => String(m.descripcion || '').trim() && Number(m.valor || 0) > 0);
+      const limpio = (x) => String(x || '').replace(/[^0-9A-Z]/gi, '').toUpperCase();
+      const nit = limpio(o.cliente_nit);
+      const c = (nit && nit !== 'CF' && clientes.find((x) => limpio(x.documento) === nit)) || clientes.find((x) => String(x.nombre || '').trim().toUpperCase() === String(o.cliente_nombre || '').trim().toUpperCase());
+      const esServ = (m) => /SERVICIO|HORA/i.test(m.unidad || '') || /MANO DE OBRA|SERVICIO|REVISI[OÓ]N|DIAGN[OÓ]STICO|VISITA/i.test(m.descripcion || '');
+      lineas = mats.map((m) => { const q = Number(m.cantidad) > 0 ? Number(m.cantidad) : 1; return { ...nuevaLinea(), descripcion: String(m.descripcion).trim().toUpperCase(), tipo: esServ(m) ? 'SERVICIO' : 'BIEN', cantidad: q, precio: Math.round(Number(m.valor) / q * 1e6) / 1e6, inventario: false, unidad_medida: m.unidad || '' }; });
+      if (!lineas.length) lineas = [{ ...nuevaLinea(), descripcion: `SERVICIO TÉCNICO SEGÚN ORDEN DE TRABAJO No. ${nroOT(o.numero)}`.trim(), tipo: 'SERVICIO', cantidad: 1, precio: Number(o.total || 0), inventario: false }];
+      const hayB = lineas.some((x) => x.tipo === 'BIEN'), hayS = lineas.some((x) => x.tipo === 'SERVICIO');
+      const fecha = new Date().toISOString();
+      const deCliente = c ? datosCliente(c, fecha) : { cliente_id: null, cliente_codigo: '', nombre: o.cliente_nombre || '', nit: o.cliente_nit || 'CF', consumidor_final: !o.cliente_nit || /^C\.?F\.?$/i.test(o.cliente_nit), contacto: o.cliente_encargado || '', telefono: o.cliente_telefono || '', direccion: o.cliente_direccion || '' };
+      otSel = o.id; lineaSel = 0;
+      repintar({ ...deCliente, ...(c ? {} : { correo: '', direccion_envio: '' }), contacto: deCliente.contacto || o.cliente_encargado || '', clasificacion: hayB && hayS ? 'BIENES Y SERVICIOS' : hayS ? 'SERVICIOS' : 'BIENES' });
+      window.FIN.aviso(`Factura llenada con la orden Nº ${nroOT(o.numero)}${c ? '' : ' (el cliente no está en el catálogo: revisa sus datos)'}`);
     }
     async function centrosLocalidad() {
       if (!ctx.sel.loc) return [];
@@ -150,6 +195,7 @@
         const r = await window.FEL_COFIDI.enviar(sb, { origen: 'FACTURA', id: f.id, proceso: 'CERTIFICAR' });
         if (!r?.ok) throw new Error(r?.mensaje || r?.error || 'COFIDI no certificó la factura.');
         const { data } = await sb.from('facturas_venta').select('*').eq('id', f.id).single();
+        if (data && ordenDeFactura(f.id)) await sb.from('nom_ordenes_trabajo').update({ fel_serie: data.serie || null, fel_numero: data.numero_dte || null, fel_autorizacion: data.autorizacion || null, fel_fecha: String(data.fecha_certificacion || data.fecha_emision || '').slice(0, 10) || null, fel_monto: Number(data.total || 0) }).eq('factura_venta_id', f.id);
         await abrir(data);
         window.FIN.aviso(`Factura certificada · Serie ${r.serie || ''} · DTE ${r.numero_dte || ''}`);
       } catch (e) { alert(`No se certificó la factura: ${e.message}`); }
@@ -159,7 +205,7 @@
       // La factura se muestra con los catálogos de su propia empresa (aunque la pantalla se haya iniciado con otra).
       if (f && f.localidad_id !== locCargada) { ctx.sel.loc = f.localidad_id; ctx.sel.org = f.organizacion_id; pintarFiltros(); await cargarLocalidad(); }
       else if (f && ctx.pFil.querySelector('[name=loc]')?.value !== String(f.localidad_id)) pintarFiltros();
-      actual = f; modificando = false; lineaSel = 0;
+      actual = f; modificando = false; lineaSel = 0; otSel = null;
       lineas = []; conta = []; pagos = []; inventario = [];
       // Abierta desde el listado: el listado se conserva y se refresca; si no, se vuelve a consultar con el cliente de la factura.
       if (f && pestana === 'LISTADO' && listado) await cargarListado();
@@ -225,6 +271,7 @@
         <form class="tk-form ta-form bm-form vf-form" novalidate>
           <header class="tk-titulo bm-titulo">
             <div class="tk-titulo-texto"><small>Facturas Ventas · ${esc(ctx.localidad(f?.localidad_id || ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(f?.localidad_id || ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${f ? `Factura ${esc(f.serie ? `${f.serie}-${f.numero_dte || f.numero}` : `interna ${f.numero}`)}` : 'Nueva factura'}</h2></div>
+            ${campoOT(f, ed)}
             <div class="tk-marcas">${marca}${modificando ? '<span class="pc-marca pendiente"><i class="ti ti-pencil" aria-hidden="true"></i> Modificando</span>' : ''}</div>
             <div class="tk-titulo-acciones">
               <a class="boton secundario-sm" href="#/facturacion/consulta-de-facturas"><i class="ti ti-file-search" aria-hidden="true"></i> Consulta</a>
@@ -681,6 +728,12 @@
         if (cs.length) { const r2 = await sb.from('factura_venta_contable').insert(cs.map((x, i) => ({ factura_id: id, linea: i + 1, cuenta_id: x.cuenta_id, centro_id: x.centro_id, concepto: x.concepto || null, debe: x.debe, haber: x.haber, debe_mi: miConta(x, 'debe', Number(h.tipo_cambio || 1) || 1), haber_mi: miConta(x, 'haber', Number(h.tipo_cambio || 1) || 1) }))); if (r2.error) throw r2.error; }
         if (ps.length) { const r3 = await sb.from('factura_venta_pagos').insert(ps.map((x) => ({ factura_id: id, fecha: x.fecha || fmt.hoy(), forma: x.forma, documento: x.documento || null, banco: x.banco || null, valor: x.valor, usuario: (ctx.yo.usuario || '').toUpperCase() }))); if (r3.error) throw r3.error; }
         if (!actual && envioOrigen) { const u = await sb.from('envios_venta').update({ factura_id: id }).eq('id', envioOrigen); if (!u.error) envioOrigen = null; }
+        if (!actual && otSel) {
+          const u = await sb.from('nom_ordenes_trabajo').update({ factura_venta_id: id, fel_cliente: (h.nombre || '').toUpperCase() || null, fel_monto: fmt.redondear(ls.reduce((t, x) => t + Number(x.cantidad || 0) * Number(x.precio || 0), 0)) }).eq('id', otSel);
+          if (u.error) window.FIN.aviso(`La factura se registró, pero no se enlazó con la orden de trabajo: ${window.UI.traducirError(u.error)}`);
+          else { const o = ordenesOT.find((x) => x.id === otSel); if (o) o.factura_venta_id = id; }
+          otSel = null;
+        }
         if (!actual && ventaVI) { const u = await sb.from('ventas_inteligentes').update({ estado: 'FACTURADA', factura_id: id }).eq('id', ventaVI); if (!u.error) ventaVI = null; }
         window.FIN.aviso(actual ? 'Factura guardada' : 'Factura registrada');
         const { data } = await sb.from('facturas_venta').select('*').eq('id', id).single();
@@ -752,6 +805,13 @@
       if (!form) return;
       const n = e.target.name;
       leerTablas();
+      if (e.target.matches('[data-ot-buscar]')) {
+        const v = e.target.value.trim(); const num = Number((v.match(/^\d+/) || [])[0]);
+        const o = ordenesOT.find((x) => !x.factura_venta_id && (x.numero === num || textoOT(x) === v));
+        if (o) return aplicarOT(o);
+        if (v) window.FIN.aviso('Elige una orden de trabajo de la lista.');
+        return;
+      }
       if (n === 'cliente_codigo') {
         const c = clientes.find((x) => String(x.codigo) === e.target.value.trim());
         if (c) return repintar(datosCliente(c, actual?.fecha_emision));
@@ -822,6 +882,7 @@
       if (a === 'nueva') { pestana = 'DETALLE'; return abrir(null); }
       if (a === 'modificar') { modificando = true; return repintar(); }
       if (a === 'cancelar') return abrir(actual);
+      if (a === 'ot-quitar') { otSel = null; return repintar(); }
       if (a === 'linea') { leerTablas(); lineas.push(nuevaLinea()); lineaSel = lineas.length - 1; repintar(); return ctx.pDet.querySelector(`tr[data-linea="${lineaSel}"] [data-l=producto]`)?.focus(); }
       if (a === 'conta') { leerTablas(); conta.push({ cuenta_id: null, centro_id: null, concepto: '', debe: 0, haber: 0 }); return repintar(); }
       if (a === 'pago') { leerTablas(); pagos.push({ fecha: fmt.hoy(), forma: 'EFECTIVO', documento: '', banco: '', valor: 0 }); return repintar(); }

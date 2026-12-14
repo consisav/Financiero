@@ -86,7 +86,7 @@
       ctx.pDet.innerHTML = `<div class="ot-wrap">
         <div class="ec-kpis ot-kpis">${kpi('Órdenes', vs.length)}${kpi('Abiertas', cuenta('ABIERTA'), 'ec-fin')}${kpi('Terminadas', cuenta('TERMINADA'))}${kpi('Entregadas', cuenta('ENTREGADA'))}${kpi('Anuladas', cuenta('ANULADA'))}${kpi('Total del período', q(sum(vivas.map((o) => num(o.total)))))}</div>
         <div class="ot-cuerpo"><div class="ot-lista pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>No. · ingreso</th><th>Cliente · equipo</th><th class="num">Total</th></tr></thead><tbody>
-        ${vs.map((o) => `<tr data-ot="${o.id}" class="${S.modo === 'ver' && S.actual?.id === o.id ? 'af-sel' : ''} ${o.estado === 'ANULADA' ? 'pc-anulada' : ''}"><td><b class="ot-nro">${nro(o.numero)}</b><small class="texto-suave">${fmt.fechaDia(o.fecha_ingreso)}</small></td><td><b>${esc(o.cliente_nombre)}</b><small class="texto-suave">${esc([o.equipo, o.motivo].filter(Boolean).join(' · '))}</small></td><td class="num">${fmt.monto(o.total)}<small>${marca(o.estado)}${o.fel_numero ? ` <span class="ot-fact" title="Factura ${esc(((o.fel_serie || '') + ' ' + o.fel_numero).trim())}">FACTURADA</span>` : ''}</small></td></tr>`).join('')
+        ${vs.map((o) => `<tr data-ot="${o.id}" class="${S.modo === 'ver' && S.actual?.id === o.id ? 'af-sel' : ''} ${o.estado === 'ANULADA' ? 'pc-anulada' : ''}"><td><b class="ot-nro">${nro(o.numero)}</b><small class="texto-suave">${fmt.fechaDia(o.fecha_ingreso)}</small></td><td><b>${esc(o.cliente_nombre)}</b><small class="texto-suave">${esc([o.equipo, o.motivo].filter(Boolean).join(' · '))}</small></td><td class="num">${fmt.monto(o.total)}<small>${marca(o.estado)}${o.fel_numero || o.factura_venta_id ? ` <span class="ot-fact" title="Factura ${esc(o.fel_numero ? ((o.fel_serie || '') + ' ' + o.fel_numero).trim() : 'registrada, por certificar')}">FACTURADA</span>` : ''}</small></td></tr>`).join('')
           || `<tr><td colspan="3" class="tk-vacio">Sin órdenes en el período.${ctx.admin ? ' Presiona «Nueva orden».' : ''}</td></tr>`}
         </tbody></table></div>
         <div class="ot-ficha">${S.modo === 'config' ? formConfig() : S.modo === 'nueva' || S.actual ? formOrden(S.modo === 'nueva' ? null : S.actual) : `<p class="vacio"><i class="ti ti-tool" aria-hidden="true"></i><br>Elige una orden de la lista${ctx.admin ? ' o presiona «Nueva orden»' : ''}.</p>`}</div></div></div>`;
@@ -237,7 +237,7 @@
       const total = sum(S.mats.map((m) => num(m.valor)));
       return `<form class="ot-form" novalidate>
         <header class="ot-cab">
-          <div class="ot-no"><small>Orden de trabajo</small><b>N.º ${o ? nro(o.numero) : 'NUEVA'}</b>${o ? marca(o.estado) : '<span class="ot-nueva">Sin guardar</span>'}${o?.fel_numero ? ' <span class="ot-fact">FACTURADA</span>' : ''}</div>
+          <div class="ot-no"><small>Orden de trabajo</small><b>N.º ${o ? nro(o.numero) : 'NUEVA'}</b>${o ? marca(o.estado) : '<span class="ot-nueva">Sin guardar</span>'}${o?.fel_numero || o?.factura_venta_id ? ' <span class="ot-fact">FACTURADA</span>' : ''}</div>
           <label class="campo"><span>Ingreso *</span><input type="date" name="fecha_ingreso" value="${v.fecha_ingreso || ''}" ${dis}></label>
           <label class="campo"><span>Entrega</span><input type="date" name="fecha_entrega" value="${v.fecha_entrega || ''}" ${dis}></label>
           <label class="campo"><span>Técnico 1 *</span>${tecs('tecnico_id')}</label>

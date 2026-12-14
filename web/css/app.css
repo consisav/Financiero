@@ -8095,3 +8095,21 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .ot-fel-g { grid-template-columns: 86px 108px minmax(0, 1fr) 124px 96px; }
 .ot-pie .ot-estado small { line-height: 1.15; font-size: 10.5px; }
 .ot-fel-g input[type=date] { font-size: 12px; font-weight: 600; padding-right: 4px; }
+/* ===== Facturas Ventas · campo «Orden de trabajo» (solo TECNOALSA) ===== */
+.vf-form .tk-titulo { flex-wrap: wrap; }
+.vf-ot { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 340px; max-width: 620px; margin: 0 8px; }
+.vf-ot-et { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--texto, #0f1e33); white-space: nowrap; }
+.vf-ot-et .ti { color: #c2410c; }
+.vf-ot > input { flex: 1 1 auto; min-width: 0; height: 34px; border: 2px solid #1f3a5f; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; background: #fff; }
+.vf-ot > input:focus { outline: none; box-shadow: 0 0 0 3px rgba(31, 58, 95, .15); }
+.vf-ot-ficha { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0; height: 34px; border: 2px solid #1f3a5f; border-radius: 8px; overflow: hidden; background: #fff; font-size: 12.5px; }
+.vf-ot-ficha > * { padding: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 1px solid #e3e7ee; line-height: 30px; }
+.vf-ot-ficha > b { border-left: 0; background: #1f3a5f; color: #fff; flex: none; }
+.vf-ot-ficha > span:nth-child(2) { flex: 1 1 auto; min-width: 60px; font-weight: 700; }
+.vf-ot-ficha > span:nth-child(3), .vf-ot-ficha > span:nth-child(4) { flex: none; color: var(--texto-suave, #6b7280); }
+.vf-form .tk-titulo { flex-wrap: nowrap; }
+.vf-form .tk-titulo-texto { flex: none; }
+.vf-form .tk-titulo-acciones { flex: none; }
+.vf-ot { flex: 1 1 0; max-width: 680px; min-width: 0; margin: 0 6px; }
+.vf-ot-ficha > span:nth-child(2) { min-width: 0; }
+@media (max-width: 1500px) { .vf-ot-et { font-size: 0; gap: 0; } .vf-ot-et .ti { font-size: 18px; } }
