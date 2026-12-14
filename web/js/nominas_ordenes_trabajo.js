@@ -45,10 +45,17 @@
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     const diaLocal = (t) => { if (!t) return null; const d = new Date(t); if (isNaN(d)) return String(t).slice(0, 10); const p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
     async function completarFel() {
-      const falta = S.ordenes.filter((x) => x.factura_venta_id && !x.fel_numero);
-      if (!falta.length) return;
-      const r = await sb.from('facturas_venta').select('id, serie, numero_dte, autorizacion, fecha_certificacion, fecha_emision, total, nombre').in('id', falta.map((x) => x.factura_venta_id));
-      for (const fv of (r.data || []).filter((x) => x.autorizacion)) {
+      const enl = S.ordenes.filter((x) => x.factura_venta_id);
+      if (!enl.length) return;
+      const r = await sb.from('facturas_venta').select('id, serie, numero_dte, autorizacion, fecha_certificacion, fecha_emision, total, nombre, estado').in('id', [...new Set(enl.map((x) => x.factura_venta_id))]);
+      for (const fv of (r.data || []).filter((x) => x.estado === 'ANULADA')) {
+        const libre = { factura_venta_id: null, fel_serie: null, fel_numero: null, fel_autorizacion: null, fel_fecha: null, fel_monto: null, fel_cliente: null };
+        const suyas = enl.filter((x) => x.factura_venta_id === fv.id);
+        if (ctx.admin) await sb.from('nom_ordenes_trabajo').update(libre).eq('factura_venta_id', fv.id);
+        suyas.forEach((x) => Object.assign(x, libre));
+      }
+      const falta = enl.filter((x) => x.factura_venta_id && !x.fel_numero);
+      for (const fv of (r.data || []).filter((x) => x.autorizacion && x.estado !== 'ANULADA' && falta.some((o) => o.factura_venta_id === x.id))) {
         const datos = { fel_serie: fv.serie || null, fel_numero: fv.numero_dte || null, fel_autorizacion: fv.autorizacion, fel_fecha: diaLocal(fv.fecha_certificacion || fv.fecha_emision), fel_monto: Number(fv.total || 0), fel_cliente: fv.nombre || null };
         falta.filter((x) => x.factura_venta_id === fv.id).forEach((x) => Object.assign(x, datos));
         if (ctx.admin) await sb.from('nom_ordenes_trabajo').update(datos).eq('factura_venta_id', fv.id);

@@ -155,7 +155,14 @@
           valor: tipoDoc === 'NOTA' ? d.valor : d.total, valor_mi: tipoDoc === 'NOTA' ? d.valor_mi : d.total_mi, cliente_id: d.cliente_id, cliente_codigo: d.cliente_codigo != null ? String(d.cliente_codigo) : null,
           nombre: d.nombre, nit: d.nit, correo: d.correo, motivo, usuario: quien }).select('*').single();
         if (r.error) throw r.error;
-        window.FIN.aviso(`${tipoDoc === 'NOTA' ? 'Nota' : 'Factura'} anulada (anulación ${r.data.numero})`);
+        let libres = '';
+        if (tipoDoc === 'FACTURA') {
+          // Órdenes de trabajo (Nóminas · TECNOALSA) enlazadas a la factura: quedan sin factura y sin datos FEL.
+          const ot = await sb.from('nom_ordenes_trabajo').update({ factura_venta_id: null, fel_serie: null, fel_numero: null, fel_autorizacion: null, fel_fecha: null, fel_monto: null, fel_cliente: null }).eq('factura_venta_id', d.id).select('numero');
+          if (ot.error && !/nom_ordenes_trabajo|factura_venta_id|does not exist|schema cache/i.test(ot.error.message || '')) window.FIN.aviso(`La factura se anuló, pero su orden de trabajo no quedó libre: ${window.UI.traducirError(ot.error)}`);
+          if (ot.data?.length) libres = ` · orden de trabajo Nº ${ot.data.map((x) => String(x.numero).padStart(6, '0')).join(', ')} libre para facturar de nuevo`;
+        }
+        window.FIN.aviso(`${tipoDoc === 'NOTA' ? 'Nota' : 'Factura'} anulada (anulación ${r.data.numero})${libres}`);
         ocupado = false;
         await verAnulacion(r.data);
         await cargarLista();
