@@ -140,6 +140,16 @@
       transacciones = tr || [];
       await cargarOrdenesOT();
     }
+    // Datos FEL de la factura certificada → orden de trabajo enlazada (tarjeta «Factura de venta» de la orden).
+    const diaLocal = (t) => { if (!t) return null; const d = new Date(t); if (isNaN(d)) return String(t).slice(0, 10); const p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+    async function felAOrden(fv) {
+      if (!esTecnoalsa() || !fv?.autorizacion) return;
+      const datos = { fel_serie: fv.serie || null, fel_numero: fv.numero_dte || null, fel_autorizacion: fv.autorizacion || null, fel_fecha: diaLocal(fv.fecha_certificacion || fv.fecha_emision), fel_monto: Number(fv.total || 0), fel_cliente: fv.nombre || null };
+      const u = await sb.from('nom_ordenes_trabajo').update(datos).eq('factura_venta_id', fv.id).select('id, numero');
+      if (u.error) return window.FIN.aviso(`La factura se certificó, pero no se guardó en su orden de trabajo: ${window.UI.traducirError(u.error)}`);
+      (u.data || []).forEach((x) => { const o = ordenesOT.find((y) => y.id === x.id); if (o) Object.assign(o, datos); });
+      if (u.data?.length) setTimeout(() => window.FIN.aviso(`Datos FEL guardados en la orden de trabajo Nº ${u.data.map((x) => nroOT(x.numero)).join(', ')}`), 2600);
+    }
     async function cargarOrdenesOT() {
       ordenesOT = []; otSel = null;
       if (!esTecnoalsa()) return;
@@ -195,7 +205,7 @@
         const r = await window.FEL_COFIDI.enviar(sb, { origen: 'FACTURA', id: f.id, proceso: 'CERTIFICAR' });
         if (!r?.ok) throw new Error(r?.mensaje || r?.error || 'COFIDI no certificó la factura.');
         const { data } = await sb.from('facturas_venta').select('*').eq('id', f.id).single();
-        if (data && ordenDeFactura(f.id)) await sb.from('nom_ordenes_trabajo').update({ fel_serie: data.serie || null, fel_numero: data.numero_dte || null, fel_autorizacion: data.autorizacion || null, fel_fecha: String(data.fecha_certificacion || data.fecha_emision || '').slice(0, 10) || null, fel_monto: Number(data.total || 0) }).eq('factura_venta_id', f.id);
+        if (data) await felAOrden(data);
         await abrir(data);
         window.FIN.aviso(`Factura certificada · Serie ${r.serie || ''} · DTE ${r.numero_dte || ''}`);
       } catch (e) { alert(`No se certificó la factura: ${e.message}`); }
