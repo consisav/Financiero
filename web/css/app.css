@@ -8149,3 +8149,64 @@ tr.co-pagar td { background: #f6fbf7; }
 .pc-lineas.co-tabla input.co-pct, .pc-lineas.co-tabla input.co-val { border-color: var(--borde); background: var(--panel, #fff); padding: 3px 7px; }
 .pc-lineas.co-tabla input.co-pct { width: 76px; } .pc-lineas.co-tabla input.co-val { width: 104px; font-weight: 700; }
 .pc-lineas.co-tabla td input.co-ck { width: 18px; height: 18px; }
+/* Comisiones fase 2: corte, aprobación, nómina de comisiones y parámetros */
+.co-pant .bk-detalle { overflow-y: auto; }
+.co-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 10px; align-items: start; height: auto; }
+.co-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.co-wrap .co-tabla { flex: none; min-height: 0; max-height: 52vh; }
+.co-nota { margin: 0; font-size: 11.5px; color: var(--suave); display: flex; gap: 5px; align-items: center; }
+.co-banda { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: #fffbeb; border: 1px solid #fcd9a8; border-radius: 12px; padding: 7px 14px; }
+.co-banda.ap { background: #eef8f1; border-color: #b9dfc6; }
+.co-est { font-weight: 800; font-size: 11px; color: #fff; background: #b45309; border-radius: 99px; padding: 2px 10px; }
+.co-banda.ap .co-est { background: #15803d; }
+.co-dato small { display: block; font-size: 10px; color: var(--suave); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.co-dato b { font-size: 13px; }
+.co-tile { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; border: 1px dashed #86c69b; border-radius: 10px; padding: 4px 10px; background: #fff; font: inherit; cursor: pointer; text-align: left; }
+.co-tile small { display: block; font-size: 10.5px; color: var(--suave); }
+.co-tile.vacio { border-color: #d1d5db; color: var(--suave); cursor: default; font-size: 12px; }
+.co-mini { width: 32px; height: 38px; border: 1px solid var(--borde); border-radius: 4px; display: grid; place-items: center; color: #b91c1c; font-size: 18px; }
+.co-lado { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; }
+.co-caja { border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--borde); background: #f6f7f9; }
+.co-caja > small { text-align: center; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #9a3412; }
+.co-c1 { background: #fff8ec; border-color: #f6dfb5; } .co-c2 { background: #eef6ff; border-color: #cfe0f7; }
+.co-caja .campo { margin: 0; } .co-caja .campo input, .co-caja .campo select { width: 100%; }
+.co-b { width: 100%; justify-content: center; border-radius: 99px; font-weight: 700; }
+.co-b.co-verde { background: #16a34a; color: #fff; border-color: #16a34a; }
+.co-b.co-rojo { background: #f87171; color: #fff; border-color: #f87171; }
+.co-b.co-navy { background: var(--navy, #1f3a5f); color: #fff; border-color: var(--navy, #1f3a5f); }
+.co-b.co-celeste { background: #7dd3fc; color: #0c3b5c; border-color: #7dd3fc; }
+.co-b.co-suave { color: #b91c1c; }
+.co-b:disabled { opacity: .45; cursor: not-allowed; }
+.co-nom, .co-par { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 8px 12px; }
+.co-nom-tit { text-align: center; font-weight: 800; color: #b91c1c; letter-spacing: .04em; margin-bottom: 6px; }
+.co-nom-tit span { color: var(--suave); font-weight: 500; letter-spacing: 0; }
+.co-nom-t { flex: none; max-height: 40vh; }
+.co-par { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+.co-par h4 { margin: 0 0 6px; font-size: 12px; color: #1d4ed8; text-transform: uppercase; letter-spacing: .05em; }
+.co-par h4 span { color: var(--suave); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.co-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.co-chip { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--borde); border-radius: 99px; padding: 3px 10px; font-weight: 700; font-size: 12px; cursor: pointer; color: var(--suave); }
+.co-chip.on { background: #eef8f1; border-color: #b9dfc6; color: #15803d; }
+.co-chip input { accent-color: #15803d; }
+.co-cta { display: inline-flex; gap: 6px; align-items: center; font-size: 11.5px; font-weight: 700; color: var(--suave); }
+.co-cta input { width: 110px; height: 28px; border: 1px solid var(--borde); border-radius: 8px; padding: 0 8px; }
+.co-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin-bottom: 6px; }
+.co-tabs button { border: 1px solid transparent; background: none; font: inherit; font-weight: 700; color: var(--suave); padding: 5px 12px; border-radius: 8px 8px 0 0; margin-bottom: -1px; cursor: pointer; }
+.co-tabs button.on { color: #1d4ed8; border-color: var(--borde); border-bottom-color: #fff; background: #fff; }
+.co-tabs em { font-style: normal; font-size: 10.5px; background: var(--fondo); border-radius: 99px; padding: 0 6px; margin-left: 3px; }
+.co-ops { flex: none; max-height: 220px; }
+.co-ops input[type=number] { border-color: var(--borde) !important; }
+.co-agregar { margin-top: 6px; max-width: 320px; }
+.co-corte select { min-width: 250px; }
+@media (max-width: 1250px) { .co-wrap { grid-template-columns: minmax(0, 1fr); } .co-lado { position: static; } .co-par { grid-template-columns: minmax(0, 1fr); } }
+.co-pant .co-main > .co-tabla, .co-pant .co-nom-t, .co-pant .co-ops { flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; }
+.co-pant .co-main > .co-tabla { max-height: 52vh; }
+.co-nom-t td, .co-nom-t th { white-space: nowrap; font-size: 12px; padding: 4px 6px; }
+.co-caja .campo span { font-size: 11px; }
+.co-caja .campo input, .co-caja .campo select { height: 30px; font-size: 12.5px; padding: 0 8px; }
+.co-caja .co-b { font-size: 12.5px; min-height: 32px; padding: 4px 10px; white-space: normal; }
+.co-corte select { min-width: 0; max-width: 300px; }
+.co-par { font-size: 12.5px; }
+.co-par .co-tabs button { font-size: 12.5px; }
+.co-par .co-agregar select { height: 30px; font-size: 12.5px; }
+.co-par .co-ops td { font-size: 12px; }
