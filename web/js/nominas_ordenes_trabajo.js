@@ -381,56 +381,74 @@
       if (!logo) { const r = await sb.from('organizaciones').select('logo_ruta').eq('id', ctx.sel.org).maybeSingle(); logo = r.data?.logo_ruta; }
       const logoUrl = logo ? sb.storage.from('organizaciones').getPublicUrl(logo).data.publicUrl : '';
       const e = (x) => esc(String(x ?? ''));
-      const linea = (l, val, cls = '') => `<div class="f ${cls}"><span>${l}</span><b>${e(val)}</b></div>`;
-      const chk = (on, l) => `<span class="ck"><i>${on ? '✔' : ''}</i>${l}</span>`;
       const trabajos = String(o.trabajos || '').split('\n').map((x) => x.trim()).filter(Boolean);
-      const filasTrab = Math.max(8, trabajos.length);
-      const filasMat = Math.max(10, S.mats.length);
       const total = sum(S.mats.map((m) => num(m.valor)));
       const lista = (txt) => String(txt || '').split('\n').map((x) => x.trim()).filter(Boolean);
       const cond = lista(c.condiciones).map((x) => x.replace(/\{empresa\}/gi, empresa));
+      // Réplica del formulario impreso «Orden de trabajo» (Departamento Técnico): líneas para llenar, casillas y tablas rayadas.
+      const tec1 = nombre(emp(o.tecnico_id)) || '', tec2 = o.tecnico2_id ? nombre(emp(o.tecnico2_id)) : '';
+      const dma = (f) => { if (!f) return '<b></b><i>/</i><b></b><i>/</i><b></b>'; const [a, m, d] = String(f).slice(0, 10).split('-'); return `<b>${d}</b><i>/</i><b>${m}</b><i>/</i><b>${a.slice(2)}</b>`; };
+      const ln = (l, val, ancho = '') => `<span class="ln" ${ancho ? `style="flex:${ancho}"` : ''}><span class="et">${l}</span><span class="va">${e(val)}</span></span>`;
+      const caja = (on, l) => `<span class="cj">${l}<i>${on ? '✔' : ''}</i></span>`;
+      const filasT = Math.max(12, trabajos.length), filasM = Math.max(10, S.mats.length);
+      const redes = c.redes ? `<div class="redes">${e(c.redes)}</div>` : `<div class="redes ico"><span>◎</span><span>f</span><span>▶</span><span>♪</span></div>`;
       const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Orden de trabajo ${nro(o.numero)}</title><style>
-        @page{size:letter;margin:10mm 11mm}*{box-sizing:border-box}body{font:10px/1.3 Arial,Helvetica,sans-serif;color:#111;margin:0}
-        .cab{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:10px;align-items:center;border-bottom:2px solid #1f3a5f;padding-bottom:6px}
-        .logo{display:flex;gap:8px;align-items:center}.logo img{max-height:58px;max-width:150px}.logo b{font-size:15px;color:#1f3a5f}
-        .cont{font-size:9.5px;text-align:center;color:#333;line-height:1.45}.der{text-align:right}.der h2{margin:0;font-size:13px;letter-spacing:.04em;color:#1f3a5f}
-        .der .ot{font-size:11px;margin-top:3px}.der .ot b{color:#c0161d;font-size:20px;letter-spacing:.06em;margin-left:6px}
-        .fechas{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #555;margin-top:6px}.fechas div{padding:3px 5px;border-right:1px solid #555}.fechas div:last-child{border-right:0}
-        .fechas span,.f span{display:block;font-size:7.5px;color:#555;text-transform:uppercase;letter-spacing:.03em}.fechas b{font-size:10.5px}
-        h3{margin:7px 0 3px;font-size:9px;letter-spacing:.06em;color:#fff;background:#1f3a5f;padding:3px 6px;text-transform:uppercase}
-        .g{display:grid;gap:0 10px}.g2{grid-template-columns:2fr 1fr 1fr}.g3{grid-template-columns:1fr 1fr}.f{border-bottom:1px solid #999;padding:2px 2px 1px;min-height:22px}.f b{font-weight:normal;font-size:10.5px}
-        .ck{display:inline-flex;align-items:center;gap:3px;margin-right:12px;font-size:9.5px}.ck i{display:inline-grid;place-items:center;width:11px;height:11px;border:1px solid #333;font-style:normal;font-size:9px;line-height:1}
-        .mot{display:flex;flex-wrap:wrap;align-items:center;padding:4px 2px;border-bottom:1px solid #999}.mot>span:first-child{font-size:7.5px;color:#555;text-transform:uppercase;margin-right:8px}
-        table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:2px 5px;height:17px;font-size:10px;vertical-align:top}th{background:#e8edf4;font-size:8px;text-transform:uppercase;letter-spacing:.03em}
-        td.n,th.n{text-align:right;white-space:nowrap}td.c,th.c{text-align:center}tfoot td{font-weight:bold;background:#f1f4f9}
-        .firmas{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:34px;text-align:center}.firmas div{border-top:1px solid #111;padding-top:3px;font-size:8.5px;text-transform:uppercase}.firmas b{display:block;font-size:10px;text-transform:none;margin-bottom:1px}
-        .pie{display:grid;grid-template-columns:1fr 2.2fr;gap:12px;margin-top:10px;font-size:8.3px;color:#222}.pie h4{margin:0 0 2px;font-size:8.5px}.pie ol{margin:0;padding-left:13px}.pie p{margin:0}
-        .copias{margin-top:6px;text-align:right;font-size:7.8px;color:#444;border-top:1px dashed #999;padding-top:3px}.anul{color:#c0161d;font-weight:bold;font-size:12px;text-align:center;border:2px solid #c0161d;padding:3px;margin-top:5px}
+        @page{size:letter;margin:9mm 10mm}*{box-sizing:border-box}body{font:9.5px/1.25 Arial,Helvetica,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .cab{display:grid;grid-template-columns:1.25fr 1fr 1.35fr;gap:8px;align-items:start}
+        .logo img{max-height:64px;max-width:190px;display:block}.logo b{font-size:22px;font-weight:900;letter-spacing:.02em}
+        .cont{text-align:center;font-size:10.5px;line-height:1.35;padding-top:2px}.redes{margin-top:2px;font-size:9px}
+        .redes.ico{display:flex;justify-content:center;gap:4px}.redes.ico span{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:3px;background:#111;color:#fff;font-size:9px;font-weight:bold}
+        .der{text-align:right}.der h1{margin:4px 0 6px;font-size:15px;letter-spacing:.03em}
+        .der .no{font-size:9.5px;font-weight:bold;display:flex;justify-content:flex-end;align-items:baseline;gap:8px}.der .no b{color:#c0161d;font-size:21px;font-weight:normal;letter-spacing:.08em}.der .no b small{font-size:15px;margin-right:4px}
+        .fila1{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:2px}
+        .izq h2{font-size:10px;margin:0;font-weight:bold}
+        .bx{display:grid;grid-template-columns:64px 64px 170px;border:1px solid #111}.bx>div{border-right:1px solid #111;padding:1px 4px 2px}.bx>div:last-child{border-right:0}
+        .bx .t{display:flex;justify-content:space-between;font-size:7px;font-weight:bold}.bx .t em{font-style:normal;font-weight:normal}
+        .bx .v{display:flex;justify-content:center;gap:2px;font-size:11px;color:#1d3f8f;min-height:15px}.bx .v b{font-weight:bold;min-width:12px;text-align:center}.bx .v i{font-style:normal;color:#111}
+        .bx .tec{font-size:10px;color:#1d3f8f;font-weight:bold;padding-top:2px}
+        .r{display:flex;align-items:flex-end;gap:10px;min-height:16px;margin-top:5px}
+        .ln{display:flex;align-items:flex-end;flex:1;min-width:0;gap:4px}.et{font-size:8px;white-space:nowrap;text-transform:uppercase}
+        .va{flex:1;border-bottom:1px solid #111;min-height:13px;font-size:10.5px;color:#1d3f8f;font-weight:bold;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .tit{font-size:8.5px;font-weight:bold;text-transform:uppercase;white-space:nowrap}
+        .cj{display:inline-flex;align-items:center;gap:5px;font-size:8px;text-transform:uppercase;margin-right:12px}.cj i{display:inline-grid;place-items:center;width:28px;height:13px;border:1px solid #111;border-radius:4px;font-style:normal;color:#1d3f8f;font-size:10px;font-weight:bold}
+        .tf{display:inline-flex;align-items:flex-end;gap:3px;font-size:8px}.tf .va{width:50px;flex:none;text-align:center}
+        table{width:100%;border-collapse:collapse;margin-top:6px}th{border:1px solid #111;font-size:8px;font-weight:normal;text-transform:uppercase;padding:2px 4px;text-align:center}
+        td{border:1px solid #111;height:19px;padding:0 5px;font-size:10.5px;color:#1d3f8f;font-weight:bold;vertical-align:bottom}
+        .tr td{border-left:1px solid #111;border-right:1px solid #111;border-top:0;border-bottom:1px solid #9a9a9a}.tr tr:last-child td{border-bottom:1px solid #111}
+        td.n{text-align:right;white-space:nowrap}td.c{text-align:center}td.no{color:#111;font-weight:normal;font-size:8.5px;text-align:left}
+        .tm{margin-top:4px}.tm caption{text-align:left;font-size:8.5px;font-weight:bold;text-transform:uppercase;padding-bottom:2px}
+        tfoot td{border:0;font-size:11px}tfoot td.tot{border:1px solid #111;border-top:2px solid #111}tfoot td.lb{text-align:right;color:#111;font-size:8px;font-weight:bold;padding-right:6px}
+        .extra{display:flex;gap:14px;margin-top:4px}
+        .firmas{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin:38px 10px 0}.firmas div{border-top:1px solid #111;text-align:center;font-size:8px;text-transform:uppercase;padding-top:2px;position:relative}
+        .firmas b{position:absolute;bottom:100%;left:0;right:0;font-size:10.5px;color:#1d3f8f;text-transform:none;padding-bottom:2px}
+        .pie{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:8px;font-size:7.8px}.pie h4{margin:4px 0 1px;font-size:8px}.pie p{margin:0}.pie ol{margin:0;padding-left:12px}
+        .copias{font-size:8px;text-align:right;white-space:pre-wrap;line-height:1.5}
+        .anul{color:#c0161d;font-weight:bold;font-size:12px;text-align:center;border:2px solid #c0161d;padding:3px;margin-top:5px}
       </style></head><body>
-        <div class="cab"><div class="logo">${logoUrl ? `<img src="${e(logoUrl)}" alt="">` : ''}<b>${e(empresa)}</b></div>
-          <div class="cont">${[c.telefono, c.correo, c.sitio_web, c.redes].filter(Boolean).map(e).join('<br>')}</div>
-          <div class="der"><h2>${e(c.departamento)}</h2><div class="ot">ORDEN DE TRABAJO <b>N.º ${nro(o.numero)}</b></div></div></div>
-        <div class="fechas"><div><span>Ingreso</span><b>${e(fmt.fechaDia(o.fecha_ingreso))}</b></div><div><span>Entrega</span><b>${e(o.fecha_entrega ? fmt.fechaDia(o.fecha_entrega) : '')}</b></div><div><span>Técnico</span><b>${e(nombre(emp(o.tecnico_id)) || '')}</b></div><div><span>Técnico 2</span><b>${e(o.tecnico2_id ? nombre(emp(o.tecnico2_id)) : '')}</b></div></div>
+        <div class="cab"><div class="logo">${logoUrl ? `<img src="${e(logoUrl)}" alt="${e(empresa)}">` : `<b>${e(empresa)}</b>`}</div>
+          <div class="cont">${[c.telefono, c.correo, c.sitio_web].filter(Boolean).map(e).join('<br>')}${redes}</div>
+          <div class="der"><h1>${e(c.departamento)}</h1><div class="no">ORDEN DE TRABAJO <b><small>Nº</small>${nro(o.numero)}</b></div></div></div>
+        <div class="fila1"><div class="izq"><h2>DATOS DEL CLIENTE</h2></div>
+          <div class="bx"><div><div class="t">INGRESO <em>D/M/A</em></div><div class="v">${dma(o.fecha_ingreso)}</div></div><div><div class="t">ENTREGA <em>D/M/A</em></div><div class="v">${dma(o.fecha_entrega)}</div></div><div><div class="t">TÉCNICO 2</div><div class="tec">${e(tec2)}</div></div></div></div>
         ${o.estado === 'ANULADA' ? `<div class="anul">ORDEN ANULADA${o.motivo_anulacion ? ` · ${e(o.motivo_anulacion)}` : ''}</div>` : ''}
-        <h3>Datos del cliente</h3>
-        <div class="g g2">${linea('Nombre de la empresa', o.cliente_nombre)}${linea('Encargado', o.cliente_encargado)}${linea('NIT', o.cliente_nit)}${linea('Dirección', o.cliente_direccion)}${linea('Teléfono', o.cliente_telefono)}<div></div></div>
-        <h3>Datos del equipo</h3>
-        <div class="g g3">${linea('Nombre y marca del equipo', o.equipo)}${linea('Modelo y serie', o.modelo_serie)}</div>
-        <div class="mot"><span>Motivo del trabajo</span>${MOTIVOS.map((m) => chk(o.motivo === m, m.charAt(0) + m.slice(1).toLowerCase())).join('')}</div>
-        <h3>Descripción del trabajo</h3>
-        <div class="g g3">${linea('Problema reportado por el cliente', o.problema)}${linea('Detalle de la falla', o.detalle_falla)}</div>
-        <div class="g g2" style="grid-template-columns:1fr 1fr 1.4fr">${linea('Hora de inicio', hora(o.hora_inicio))}${linea('Hora de salida', hora(o.hora_salida))}<div class="mot" style="border-bottom:1px solid #999"><span>Tarifa</span>${chk(o.tarifa === 'A', 'A')}${chk(o.tarifa === 'B', 'B')}</div></div>
-        <h3>Trabajos realizados</h3>
-        <table><thead><tr><th class="c" style="width:26px">#</th><th>Descripción</th></tr></thead><tbody>${Array.from({ length: filasTrab }, (_, i) => `<tr><td class="c">${trabajos[i] ? i + 1 : ''}</td><td>${e(trabajos[i] || '')}</td></tr>`).join('')}</tbody></table>
-        <h3>Materiales utilizados</h3>
-        <table><thead><tr><th class="c" style="width:26px">#</th><th class="n" style="width:62px">Cantidad</th><th style="width:90px">Unidad de medida</th><th>Descripción</th><th class="n" style="width:95px">Contabilidad Q</th></tr></thead>
-          <tbody>${Array.from({ length: filasMat }, (_, i) => { const m = S.mats[i]; return `<tr><td class="c">${i + 1}</td><td class="n">${m && m.cantidad != null && m.cantidad !== '' ? e(num(m.cantidad).toLocaleString('es-GT')) : ''}</td><td>${e(m?.unidad || '')}</td><td>${e(m?.descripcion || '')}</td><td class="n">${m ? fmt.monto(m.valor) : ''}</td></tr>`; }).join('')}</tbody>
-          <tfoot><tr><td colspan="4" class="n">TOTAL</td><td class="n">Q ${fmt.monto(total)}</td></tr></tfoot></table>
-        ${o.observaciones ? `<div class="f" style="margin-top:5px"><span>Observaciones</span><b>${e(o.observaciones)}</b></div>` : ''}
-        ${o.fel_numero ? `<div class="f" style="margin-top:5px"><span>Factura FEL</span><b>Serie ${e(o.fel_serie || '')} · No. DTE ${e(o.fel_numero)}${o.fel_fecha ? ` · ${e(fmt.fechaDia(o.fel_fecha))}` : ''}${o.fel_monto != null ? ` · Q ${fmt.monto(o.fel_monto)}` : ''}${o.fel_autorizacion ? ` · Autorización ${e(o.fel_autorizacion)}` : ''}</b></div>` : ''}
-        <div class="firmas"><div><b>${e([emp(o.tecnico_id), emp(o.tecnico2_id)].filter(Boolean).map(nombre).join(' / '))}</b>Nombre y firma del técnico</div><div><b>${e(o.cliente_encargado || '')}</b>Nombre y firma del encargado (cliente)</div></div>
-        <div class="pie"><div><h4>TARIFAS</h4>${lista(c.tarifas).map((x) => `<p>${e(x)}</p>`).join('')}</div><div><h4>CONDICIONES</h4><ol>${cond.map((x) => `<li>${e(x)}</li>`).join('')}</ol></div></div>
-        ${c.copias ? `<div class="copias">${e(c.copias)}</div>` : ''}
+        <div class="r">${ln('Nombre de la empresa', o.cliente_nombre)}</div>
+        <div class="r">${ln('Dirección', o.cliente_direccion, 1.6)}${ln('Encargado', o.cliente_encargado)}</div>
+        <div class="r"><span class="tit" style="flex:1.6">Datos del equipo</span>${ln('Teléfono', o.cliente_telefono, .55)}${ln('NIT', o.cliente_nit, .45)}</div>
+        <div class="r">${ln('Nombre y marca de equipo', o.equipo, 1.4)}${ln('Modelo y serie', o.modelo_serie)}</div>
+        <div class="r" style="align-items:center;margin-top:4px"><span class="et" style="margin-right:6px">Motivo de trabajo:</span>${MOTIVOS.map((m) => caja(o.motivo === m, m)).join('')}</div>
+        <div class="r"><span class="tit">Descripción del trabajo</span></div>
+        <div class="r">${ln('Problema reportado por el cliente', o.problema)}</div>
+        <div class="r">${ln('Hora de inicio', hora(o.hora_inicio))}${ln('Hora de salida', hora(o.hora_salida))}<span class="tf">TARIFA: A <span class="va">${o.tarifa === 'A' ? '✔' : ''}</span> B <span class="va">${o.tarifa === 'B' ? '✔' : ''}</span></span></div>
+        <div class="r">${ln('Detalle de la falla', o.detalle_falla)}</div>
+        <table class="tr"><thead><tr><th>Trabajos realizados</th><th style="width:120px">Contabilidad</th></tr></thead>
+          <tbody>${Array.from({ length: filasT }, (_, i) => `<tr><td>${e(trabajos[i] || '')}</td><td></td></tr>`).join('')}</tbody></table>
+        <table class="tm"><caption>Materiales utilizados</caption><thead><tr><th style="width:26px">No.</th><th style="width:70px">Cantidad</th><th style="width:78px">Unidad de<br>medida</th><th>Descripción</th><th style="width:120px">Contabilidad</th></tr></thead>
+          <tbody>${Array.from({ length: filasM }, (_, i) => { const m = S.mats[i]; return `<tr><td class="no">${i + 1}</td><td class="c">${m && m.cantidad != null && m.cantidad !== '' ? e(num(m.cantidad).toLocaleString('es-GT')) : ''}</td><td class="c">${e(m?.unidad || '')}</td><td>${e(m?.descripcion || '')}</td><td class="n">${m && num(m.valor) ? fmt.monto(m.valor) : ''}</td></tr>`; }).join('')}</tbody>
+          <tfoot><tr><td colspan="4" class="lb">TOTAL Q</td><td class="n tot">${fmt.monto(total)}</td></tr></tfoot></table>
+        ${o.observaciones || o.fel_numero ? `<div class="extra">${o.observaciones ? ln('Observaciones', o.observaciones) : ''}${o.fel_numero ? ln('Factura', `${o.fel_serie || ''} ${o.fel_numero}${o.fel_fecha ? ` · ${fmt.fechaDia(o.fel_fecha)}` : ''}`.trim(), .8) : ''}</div>` : ''}
+        <div class="firmas"><div><b>${e([tec1, tec2].filter(Boolean).join(' / '))}</b>Nombre y firma del técnico</div><div><b>${e(o.cliente_encargado || '')}</b>Firma del encargado</div></div>
+        <div class="pie"><div><h4>TARIFAS</h4>${lista(c.tarifas).map((x) => `<p>${e(x)}</p>`).join('')}<h4>CONDICIONES</h4><ol>${cond.map((x) => `<li>${e(x)}</li>`).join('')}</ol></div>
+          ${c.copias ? `<div class="copias">${e(String(c.copias).replace(/\s{2,}(?=TRIPLICADO)/i, '\n').replace(/\s{3,}/g, '   '))}</div>` : ''}</div>
       </body></html>`;
       const { v, imprimirYa } = window.FIN_IMPRESION();
       v.document.open(); v.document.write(html); v.document.close();
