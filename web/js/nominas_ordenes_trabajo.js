@@ -391,18 +391,28 @@
       const ln = (l, val, ancho = '') => `<span class="ln" ${ancho ? `style="flex:${ancho}"` : ''}><span class="et">${l}</span><span class="va">${e(val)}</span></span>`;
       const caja = (on, l) => `<span class="cj">${l}<i>${on ? '✔' : ''}</i></span>`;
       const filasT = Math.max(12, trabajos.length), filasM = Math.max(10, S.mats.length);
-      const redes = c.redes ? `<div class="redes">${e(c.redes)}</div>` : `<div class="redes ico"><span>◎</span><span>f</span><span>▶</span><span>♪</span></div>`;
+      // Contacto del centro del encabezado: el de Configuración; si está vacío y la empresa es TECNOALSA, el del formulario impreso.
+      const base = /TECNOALSA/i.test(empresa) ? { telefono: 'PBX: +502 2506-6400', correo: 'info@grupotecnoalsa.com', sitio_web: 'www.tecnoalsa.com.gt' } : {};
+      const tel = c.telefono || base.telefono || '', correo = c.correo || base.correo || '', web = c.sitio_web || base.sitio_web || '';
+      // Íconos de Instagram, Facebook, YouTube y TikTok (cuadros negros redondeados, como en el formulario).
+      const ico = (d) => `<svg viewBox="0 0 24 24" width="15" height="15"><rect width="24" height="24" rx="5" fill="#111"/>${d}</svg>`;
+      const iconos = [
+        ico('<rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16.3" cy="7.7" r="1.1" fill="#fff"/>'),
+        ico('<path d="M13.2 20v-6.3h2.2l.4-2.6h-2.6V9.5c0-.8.3-1.3 1.4-1.3h1.3V5.9c-.3 0-1-.1-2-.1-2 0-3.3 1.2-3.3 3.4v1.9H8.4v2.6h2.2V20z" fill="#fff"/>'),
+        ico('<rect x="4" y="7" width="16" height="10.5" rx="3" fill="#fff"/><path d="M10.5 9.6v5.3l4.4-2.65z" fill="#111"/>'),
+        ico('<path d="M15.6 5c.3 1.7 1.4 2.8 3.1 3v2.3c-1.2 0-2.2-.4-3.1-1v4.6c0 2.8-2.2 4.6-4.6 4.6S6.4 16.7 6.4 14.1c0-2.7 2.3-4.6 5-4.3v2.4c-1.3-.3-2.6.6-2.6 1.9 0 1.1.9 2 2 2 1.2 0 2.1-.8 2.1-2.3V5z" fill="#fff"/>')
+      ].join('');
+      const redes = `<div class="redes">${c.redes ? `<small>${e(c.redes)}</small>` : iconos}</div>`;
       const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Orden de trabajo ${nro(o.numero)}</title><style>
         @page{size:letter;margin:9mm 10mm}*{box-sizing:border-box}body{font:9.5px/1.25 Arial,Helvetica,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
         .cab{display:grid;grid-template-columns:1.25fr 1fr 1.35fr;gap:8px;align-items:start}
         .logo img{max-height:64px;max-width:190px;display:block}.logo b{font-size:22px;font-weight:900;letter-spacing:.02em}
-        .cont{text-align:center;font-size:10.5px;line-height:1.35;padding-top:2px}.redes{margin-top:2px;font-size:9px}
-        .redes.ico{display:flex;justify-content:center;gap:4px}.redes.ico span{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:3px;background:#111;color:#fff;font-size:9px;font-weight:bold}
-        .der{text-align:right}.der h1{margin:4px 0 6px;font-size:15px;letter-spacing:.03em}
+        .cont{text-align:center;font-size:11px;line-height:1.3;padding-top:2px;font-style:italic}.cont .pbx{font-weight:bold;font-size:12px}.redes{margin-top:3px;display:flex;justify-content:center;gap:3px;font-style:normal}.redes svg{display:block}.redes small{font-size:9px}
+                .der{text-align:right}.der h1{margin:4px 0 6px;font-size:15px;letter-spacing:.03em}
         .der .no{font-size:9.5px;font-weight:bold;display:flex;justify-content:flex-end;align-items:baseline;gap:8px}.der .no b{color:#c0161d;font-size:21px;font-weight:normal;letter-spacing:.08em}.der .no b small{font-size:15px;margin-right:4px}
         .fila1{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:2px}
         .izq h2{font-size:10px;margin:0;font-weight:bold}
-        .bx{display:grid;grid-template-columns:64px 64px 170px;border:1px solid #111}.bx>div{border-right:1px solid #111;padding:1px 4px 2px}.bx>div:last-child{border-right:0}
+        .bx{display:grid;grid-template-columns:62px 62px 170px 150px;border:1px solid #111}.bx>div{border-right:1px solid #111;padding:1px 4px 2px}.bx>div:last-child{border-right:0}
         .bx .t{display:flex;justify-content:space-between;font-size:7px;font-weight:bold}.bx .t em{font-style:normal;font-weight:normal}
         .bx .v{display:flex;justify-content:center;gap:2px;font-size:11px;color:#1d3f8f;min-height:15px}.bx .v b{font-weight:bold;min-width:12px;text-align:center}.bx .v i{font-style:normal;color:#111}
         .bx .tec{font-size:10px;color:#1d3f8f;font-weight:bold;padding-top:2px}
@@ -413,7 +423,7 @@
         .cj{display:inline-flex;align-items:center;gap:5px;font-size:8px;text-transform:uppercase;margin-right:12px}.cj i{display:inline-grid;place-items:center;width:28px;height:13px;border:1px solid #111;border-radius:4px;font-style:normal;color:#1d3f8f;font-size:10px;font-weight:bold}
         .tf{display:inline-flex;align-items:flex-end;gap:3px;font-size:8px}.tf .va{width:50px;flex:none;text-align:center}
         table{width:100%;border-collapse:collapse;margin-top:6px}th{border:1px solid #111;font-size:8px;font-weight:normal;text-transform:uppercase;padding:2px 4px;text-align:center}
-        td{border:1px solid #111;height:19px;padding:0 5px;font-size:10.5px;color:#1d3f8f;font-weight:bold;vertical-align:bottom}
+        td{border:1px solid #111;height:18.5px;padding:0 5px;font-size:10.5px;color:#1d3f8f;font-weight:bold;vertical-align:bottom}
         .tr td{border-left:1px solid #111;border-right:1px solid #111;border-top:0;border-bottom:1px solid #9a9a9a}.tr tr:last-child td{border-bottom:1px solid #111}
         td.n{text-align:right;white-space:nowrap}td.c{text-align:center}td.no{color:#111;font-weight:normal;font-size:8.5px;text-align:left}
         .tm{margin-top:4px}.tm caption{text-align:left;font-size:8.5px;font-weight:bold;text-transform:uppercase;padding-bottom:2px}
@@ -426,10 +436,10 @@
         .anul{color:#c0161d;font-weight:bold;font-size:12px;text-align:center;border:2px solid #c0161d;padding:3px;margin-top:5px}
       </style></head><body>
         <div class="cab"><div class="logo">${logoUrl ? `<img src="${e(logoUrl)}" alt="${e(empresa)}">` : `<b>${e(empresa)}</b>`}</div>
-          <div class="cont">${[c.telefono, c.correo, c.sitio_web].filter(Boolean).map(e).join('<br>')}${redes}</div>
+          <div class="cont">${tel ? `<div class="pbx">${e(tel)}</div>` : ''}${[correo, web].filter(Boolean).map(e).join('<br>')}${redes}</div>
           <div class="der"><h1>${e(c.departamento)}</h1><div class="no">ORDEN DE TRABAJO <b><small>Nº</small>${nro(o.numero)}</b></div></div></div>
         <div class="fila1"><div class="izq"><h2>DATOS DEL CLIENTE</h2></div>
-          <div class="bx"><div><div class="t">INGRESO <em>D/M/A</em></div><div class="v">${dma(o.fecha_ingreso)}</div></div><div><div class="t">ENTREGA <em>D/M/A</em></div><div class="v">${dma(o.fecha_entrega)}</div></div><div><div class="t">TÉCNICO 2</div><div class="tec">${e(tec2)}</div></div></div></div>
+          <div class="bx"><div><div class="t">INGRESO <em>D/M/A</em></div><div class="v">${dma(o.fecha_ingreso)}</div></div><div><div class="t">ENTREGA <em>D/M/A</em></div><div class="v">${dma(o.fecha_entrega)}</div></div><div><div class="t">TÉCNICO</div><div class="tec">${e(tec1)}</div></div><div><div class="t">TÉCNICO 2</div><div class="tec">${e(tec2)}</div></div></div></div>
         ${o.estado === 'ANULADA' ? `<div class="anul">ORDEN ANULADA${o.motivo_anulacion ? ` · ${e(o.motivo_anulacion)}` : ''}</div>` : ''}
         <div class="r">${ln('Nombre de la empresa', o.cliente_nombre)}</div>
         <div class="r">${ln('Dirección', o.cliente_direccion, 1.6)}${ln('Encargado', o.cliente_encargado)}</div>
@@ -446,7 +456,7 @@
           <tbody>${Array.from({ length: filasM }, (_, i) => { const m = S.mats[i]; return `<tr><td class="no">${i + 1}</td><td class="c">${m && m.cantidad != null && m.cantidad !== '' ? e(num(m.cantidad).toLocaleString('es-GT')) : ''}</td><td class="c">${e(m?.unidad || '')}</td><td>${e(m?.descripcion || '')}</td><td class="n">${m && num(m.valor) ? fmt.monto(m.valor) : ''}</td></tr>`; }).join('')}</tbody>
           <tfoot><tr><td colspan="4" class="lb">TOTAL Q</td><td class="n tot">${fmt.monto(total)}</td></tr></tfoot></table>
         ${o.observaciones || o.fel_numero ? `<div class="extra">${o.observaciones ? ln('Observaciones', o.observaciones) : ''}${o.fel_numero ? ln('Factura', `${o.fel_serie || ''} ${o.fel_numero}${o.fel_fecha ? ` · ${fmt.fechaDia(o.fel_fecha)}` : ''}`.trim(), .8) : ''}</div>` : ''}
-        <div class="firmas"><div><b>${e([tec1, tec2].filter(Boolean).join(' / '))}</b>Nombre y firma del técnico</div><div><b>${e(o.cliente_encargado || '')}</b>Firma del encargado</div></div>
+        <div class="firmas"><div><b>${e(tec1)}</b>Nombre y firma del técnico</div><div><b>${e(o.cliente_encargado || '')}</b>Firma del encargado</div></div>
         <div class="pie"><div><h4>TARIFAS</h4>${lista(c.tarifas).map((x) => `<p>${e(x)}</p>`).join('')}<h4>CONDICIONES</h4><ol>${cond.map((x) => `<li>${e(x)}</li>`).join('')}</ol></div>
           ${c.copias ? `<div class="copias">${e(String(c.copias).replace(/\s{2,}(?=TRIPLICADO)/i, '\n').replace(/\s{3,}/g, '   '))}</div>` : ''}</div>
       </body></html>`;
