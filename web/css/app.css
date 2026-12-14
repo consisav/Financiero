@@ -8113,3 +8113,39 @@ table.ot-mat tfoot td { position: sticky; bottom: 0; font-weight: 700; backgroun
 .vf-ot { flex: 1 1 0; max-width: 680px; min-width: 0; margin: 0 6px; }
 .vf-ot-ficha > span:nth-child(2) { min-width: 0; }
 @media (max-width: 1500px) { .vf-ot-et { font-size: 0; gap: 0; } .vf-ot-et .ti { font-size: 18px; } }
+
+/* Nóminas › Comisiones por órdenes de trabajo (agrupada por técnico) */
+.co-wrap { display: flex; flex-direction: column; gap: 8px; }
+.co-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.co-kpis .co-v { background: #eef8f1; border-color: #b9dfc6; }
+.co-kpis .co-v b { color: #15803d; }
+.co-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; }
+.co-barra input[name=pct_general] { width: 80px; height: 30px; border: 1px solid var(--borde); border-radius: 8px; padding: 0 8px; text-align: right; }
+.co-sucio { margin-left: auto; color: #b45309; font-weight: 700; display: inline-flex; gap: 4px; align-items: center; }
+.co-tabla td small { display: block; font-size: 11px; }
+.co-tabla td { vertical-align: middle; }
+.co-tabla .co-c { text-align: center; }
+.co-tabla .ot-nro { color: #c81e1e; }
+.co-grupo td { background: #f1f5fb; font-weight: 800; color: var(--navy, #1f3a5f); border-top: 1px solid var(--borde); }
+.co-grupo td small { display: inline !important; font-weight: 600; color: var(--suave); margin-left: 8px; }
+tr.co-pagar td { background: #f6fbf7; }
+.co-docs { white-space: nowrap; text-align: center; }
+.co-doc { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--borde); background: #fff; font: inherit; font-size: 11.5px; font-weight: 700; color: var(--navy, #1f3a5f); cursor: pointer; }
+.co-doc.fac { color: #15803d; border-color: #b9dfc6; background: #eef8f1; }
+.co-doc.pend { color: #b45309; border-color: #fcd9a8; background: #fffbeb; }
+.co-doc.no { color: var(--suave); cursor: default; border-style: dashed; }
+.co-pct, .co-val { height: 28px; border: 1px solid var(--borde); border-radius: 6px; text-align: right; padding: 0 6px; font: inherit; font-size: 12.5px; }
+.co-pct { width: 72px; } .co-val { width: 100px; font-weight: 700; }
+.co-ck { width: 18px; height: 18px; accent-color: #15803d; cursor: pointer; }
+.co-tabla tfoot td { font-weight: 800; background: var(--fondo); border-top: 2px solid var(--borde); }
+.co-tabla tfoot .co-tpag td { color: #15803d; }
+@media (max-width: 1300px) { .co-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.co-pant .bk-detalle, .co-wrap { min-height: 0; }
+.co-wrap { height: 100%; }
+.co-wrap .co-tabla { flex: 1 1 auto; min-height: 240px; }
+.co-tabla tfoot td { height: 34px; padding: 6px 8px; }
+.co-tabla tfoot tr:first-child td { bottom: 34px; }
+.co-tabla .co-grupo td { position: static; }
+.pc-lineas.co-tabla input.co-pct, .pc-lineas.co-tabla input.co-val { border-color: var(--borde); background: var(--panel, #fff); padding: 3px 7px; }
+.pc-lineas.co-tabla input.co-pct { width: 76px; } .pc-lineas.co-tabla input.co-val { width: 104px; font-weight: 700; }
+.pc-lineas.co-tabla td input.co-ck { width: 18px; height: 18px; }

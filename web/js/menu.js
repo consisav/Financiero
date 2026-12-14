@@ -841,7 +841,8 @@ window.MODULOS = [
           { id: 'nom-embargos', nombre: 'Embargos judiciales', icono: 'ti-gavel', descripcion: 'Pensión alimenticia y otros embargos con su tope, descontados en cada planilla.' }
         ] },
         { subgrupo: 'Departamento técnico', icono: 'ti-tool', pantallas: [
-          { id: 'nom-ordenes-trabajo', nombre: 'Órdenes de trabajo', icono: 'ti-tool', descripcion: 'Órdenes del departamento técnico: cliente, equipo, trabajos realizados, técnicos y materiales, con su PDF para que lo firme el cliente.' }
+          { id: 'nom-ordenes-trabajo', nombre: 'Órdenes de trabajo', icono: 'ti-tool', descripcion: 'Órdenes del departamento técnico: cliente, equipo, trabajos realizados, técnicos y materiales, con su PDF para que lo firme el cliente.' },
+          { id: 'nom-comisiones-ot', nombre: 'Comisiones por órdenes de trabajo', icono: 'ti-percentage', descripcion: 'Órdenes del período con su factura, % y valor de la comisión, marca para pagar y totales por técnico.' }
         ] }
       ],
       mantenimientos: [

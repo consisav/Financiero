@@ -34,7 +34,7 @@
     copias: 'ORIGINAL: Blanco · Cliente    DUPLICADO: Verde · Contabilidad    TRIPLICADO: Rosado · Archivo'
   };
 
-  window.PANTALLAS['nom-ordenes-trabajo'] = function (cont) {
+  window.PANTALLAS['nom-ordenes-trabajo'] = function (cont, m, extra) {
     const ctx = montar(cont, { titulo: 'Órdenes de trabajo', icono: 'ti-tool', clase: 'bk-movimientos bm-solo cx-rep af-pant ot-pant', grupo: 'Nóminas · Registros' });
     const { sb } = ctx;
     const h = new Date();
@@ -42,7 +42,7 @@
     // modo: 'ver' | 'nueva' | 'config'. mats: materiales en edición.
     const S = { B: null, ordenes: [], actual: null, modo: 'ver', mats: [], conf: null, empresa: null, ok: true, clientes: [], adj: {}, adjDe: null, facturas: [], ok417: true };
 
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(Number(extra) || undefined); }
     const diaLocal = (t) => { if (!t) return null; const d = new Date(t); if (isNaN(d)) return String(t).slice(0, 10); const p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
     async function completarFel() {
       const enl = S.ordenes.filter((x) => x.factura_venta_id);
