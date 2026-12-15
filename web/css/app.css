@@ -8296,3 +8296,10 @@ tr.co-pagar td { background: #f6fbf7; }
 .cpb-vista small.cpb-mal { color: #b42318; font-weight: 600; }
 .cpb-acc { display: flex; gap: 4px; flex: none; }
 .cpb-acc .boton { padding: 2px 8px; font-size: 11.5px; min-height: 0; }
+/* Activos fijos · código de barras de la etiqueta al final de Identificación. */
+.af2-barras { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px dashed var(--borde); border-radius: 8px; padding: 6px 10px; margin-top: 2px; }
+.af2-barras [data-af-barras] { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.af2-barras svg { height: 34px; max-width: 100%; display: block; }
+.af2-barras small { font-size: 10.5px; color: var(--texto-suave); letter-spacing: .03em; }
+.af2-barras small b { color: #13284a; letter-spacing: .08em; }
+.af2-barras .boton { padding: 3px 9px; font-size: 11.5px; flex: none; }

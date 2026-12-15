@@ -448,6 +448,8 @@
     const visibles = () => B.activos.filter((a) => (estado === 'TODOS' || (estado === 'BAJA' ? a.estado === 'DADO DE BAJA' : a.estado !== 'DADO DE BAJA'))
       && (!buscar || [a.codigo, a.codigo_barras, a.descripcion, a.serie, a.placa, a.marca, a.modelo].some((x) => String(x || '').toLowerCase().includes(buscar.toLowerCase()))));
     const hoyK = () => kFecha(fmt.hoy());
+    // Vista del código de barras de la etiqueta: el código de barras propio si lo tiene; si no, el código del activo.
+    const vistaBarras = (cb, cod) => { const t = String(cb || '').trim().toUpperCase() || cod; return t ? `${codigo39(t, 34)}<small><b>${esc(t)}</b> · ${String(cb || '').trim() ? 'código de barras propio' : 'código del activo · etiqueta'}</small>` : '<small>El código de barras se asigna al dar de alta el activo (es su código).</small>'; };
     function pintar() {
       const a = nuevo ? null : actual, dis = a && a.estado === 'DADO DE BAJA' ? 'disabled' : '';
       const t0 = B.tipos.find((t) => t.activo) || {};
@@ -488,7 +490,8 @@
         ${sel('estado', 'Estado', opt(['EN USO', 'EN BODEGA', 'EN REPARACIÓN'].concat(v.estado === 'DADO DE BAJA' ? ['DADO DE BAJA'] : []).map((x) => ({ x })), v.estado, 'x', (x) => x.x, null), dis)}
         ${sel('ubicacion_id', 'Ubicación *', opt(B.ubicaciones.filter((x) => x.activo || x.id === v.ubicacion_id), v.ubicacion_id, 'id', (x) => x.nombre), dis)}${sel('responsable_id', 'Responsable *', opt(B.responsables.filter((x) => x.activo || x.id === v.responsable_id), v.responsable_id, 'id', (x) => `${x.nombre}${x.puesto ? ` · ${x.puesto}` : ''}`), dis)}
         ${sel('centro_costo_id', 'Centro de costo', opt(B.centros.filter((x) => x.vigente !== false || x.id === v.centro_costo_id), v.centro_costo_id, 'id', (x) => `${x.codigo} · ${x.nombre}`), dis)}${inp('codigo_barras', 'Código de barras', 'data-barras autocomplete="off" placeholder="Escanéalo aquí (opcional)"')}
-        <label class="campo af2-2"><span>Observaciones</span><textarea name="observaciones" rows="2" ${dis}>${esc(v.observaciones || '')}</textarea></label></div></section>`;
+        <label class="campo af2-2"><span>Observaciones</span><textarea name="observaciones" rows="2" ${dis}>${esc(v.observaciones || '')}</textarea></label>
+        <div class="af2-2 af2-barras"><div data-af-barras>${vistaBarras(v.codigo_barras, a?.codigo)}</div>${a ? btn('etiqueta', 'ti-printer', 'Etiqueta', 'title="Imprimir la etiqueta del activo"') : ''}</div></div></section>`;
       // Columna 2: adquisición y saldo inicial.
       const c2 = `<section class="af2-sec"><h4><i class="ti ti-receipt" aria-hidden="true"></i> Adquisición</h4><div class="af2-g2">
         ${!a ? `<label class="campo af2-2"><span>Tomar de una compra registrada</span><select name="compra" data-compra><option value="">— Opcional —</option>${compras.map((c) => `<option value="${c.id}">${esc(fmt.fechaDia(c.fecha_documento))} · ${esc([c.serie, c.documento].filter(Boolean).join('-'))} · ${esc(c.proveedor_nombre || '')} · Q ${fmt.monto(c.valor_total)}</option>`).join('')}</select></label>` : ''}
@@ -672,6 +675,7 @@
     }
     cont.addEventListener('input', (e) => {
       if (e.target.matches('[data-buscar]')) { buscar = e.target.value; pintar(); const i = cont.querySelector('[data-buscar]'); i.focus(); i.setSelectionRange(buscar.length, buscar.length); return; }
+      if (e.target.name === 'codigo_barras' && e.target.closest('form.af-form')) { const vb = cont.querySelector('[data-af-barras]'); if (vb) vb.innerHTML = vistaBarras(e.target.value, actual && !nuevo ? actual.codigo : null); }
       const f = e.target.closest('form.af-form'); if (f && ['costo', 'gastos_adicionales'].includes(e.target.name)) f.querySelector('[data-base]').value = fmt.monto(num(f.costo.value) + num(f.gastos_adicionales.value));
     });
     cont.addEventListener('change', (e) => {
