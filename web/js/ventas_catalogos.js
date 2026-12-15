@@ -17,6 +17,32 @@
   const faltaScript = (msg) => /does not exist|schema cache|vendedores|productos|clasificaciones_producto/.test(msg || '');
   const AVISO_SCRIPT = 'Falta instalar el script 59 (catálogos de ventas y productos) en Supabase.';
 
+  // ---------- Códigos de barras de los productos (SVG, sin servicios externos) ----------
+  // EAN-13 (el interno que genera el script 423: 2 + organización + localidad + artículo + verificador, y los de
+  // fabricante de 13 dígitos); cualquier otro código se dibuja en Code 39.
+  const EAN_L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+  const EAN_R = EAN_L.map((x) => x.replace(/./g, (c) => (c === '0' ? '1' : '0')));
+  const EAN_G = EAN_R.map((x) => x.split('').reverse().join(''));
+  const EAN_P = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+  const eanDigito = (d12) => (10 - (d12.split('').reduce((t, c, i) => t + Number(c) * (i % 2 ? 3 : 1), 0) % 10)) % 10;
+  const eanValido = (c) => /^\d{13}$/.test(c) && eanDigito(c.slice(0, 12)) === Number(c[12]);
+  const B39 = { 0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn', 4: 'nnnwwnnnw', 5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw', 8: 'wnnwnnwnn', 9: 'nnwwnnwnn', A: 'wnnnnwnnw', B: 'nnwnnwnnw', C: 'wnwnnwnnn', D: 'nnnnwwnnw', E: 'wnnnwwnnn', F: 'nnwnwwnnn', G: 'nnnnnwwnw', H: 'wnnnnwwnn', I: 'nnwnnwwnn', J: 'nnnnwwwnn', K: 'wnnnnnnww', L: 'nnwnnnnww', M: 'wnwnnnnwn', N: 'nnnnwnnww', O: 'wnnnwnnwn', P: 'nnwnwnnwn', Q: 'nnnnnnwww', R: 'wnnnnnwwn', S: 'nnwnnnwwn', T: 'nnnnwnwwn', U: 'wwnnnnnnw', V: 'nwwnnnnnw', W: 'wwwnnnnnn', X: 'nwnnwnnnw', Y: 'wwnnwnnnn', Z: 'nwwnwnnnn', '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '*': 'nwnnwnwnn', $: 'nwnwnwnnn', '/': 'nwnwnnnwn', '+': 'nwnnnwnwn', '%': 'nnnwnwnwn' };
+  function barrasSvg(codigo, alto = 52) {
+    const c = String(codigo || '').trim().toUpperCase(); if (!c) return '';
+    const rects = []; let x = 0;
+    if (/^\d{12,13}$/.test(c)) {
+      const d = c.length === 12 ? c + eanDigito(c) : c, p = EAN_P[Number(d[0])];
+      const bits = `101${d.slice(1, 7).split('').map((n, i) => (p[i] === 'L' ? EAN_L : EAN_G)[Number(n)]).join('')}01010${d.slice(7).split('').map((n) => EAN_R[Number(n)]).join('')}101`;
+      x = 9; [...bits].forEach((b, i) => { if (b === '1') rects.push(`<rect x="${x + i}" y="0" width="1" height="${i < 3 || (i >= 45 && i < 50) || i >= 92 ? alto : alto - 7}"/>`); });
+      x += bits.length + 9;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x} ${alto}" width="${x * 2}" height="${alto}" preserveAspectRatio="none" shape-rendering="crispEdges">${rects.join('')}</svg>`;
+    }
+    for (const ch of `*${c.replace(/[^0-9A-Z\-. $/+%]/g, '-')}*`) { const pt = B39[ch]; for (let i = 0; i < 9; i++) { const w = pt[i] === 'w' ? 3 : 1; if (i % 2 === 0) rects.push(`<rect x="${x}" y="0" width="${w}" height="${alto}"/>`); x += w; } x += 1; }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x} ${alto}" width="${Math.min(x * 1.3, 320)}" height="${alto}" preserveAspectRatio="none" shape-rendering="crispEdges">${rects.join('')}</svg>`;
+  }
+  const barrasNota = (c) => { c = String(c || '').trim(); if (!c) return 'Sin código de barras'; if (/^\d{13}$/.test(c)) return eanValido(c) ? (c[0] === '2' ? 'EAN-13 interno' : 'EAN-13') : 'EAN-13 con dígito verificador incorrecto'; if (/^\d{12}$/.test(c)) return 'UPC-A'; return 'Code 39'; };
+  window.PRODUCTO_BARRAS = { svg: barrasSvg, valido: eanValido };
+
   // Lista de valores: ventana con búsqueda para elegir un registro de un catálogo y, si se permite,
   // crear uno nuevo ahí mismo. o: { titulo, columnas, filas: [{ id, celdas }], actual, crear: { campos:
   // [{ k, t, req, max }], guardar: async (datos) => id } }. Devuelve el id elegido o null.
@@ -192,7 +218,7 @@
       if (cambio === 'otro') { f.estado = e.target.value; return consultar(); }
     });
     cont.addEventListener('input', (e) => { if (!e.target.matches('[data-buscar]')) return; buscar = e.target.value; const pos = e.target.selectionStart; pintarLista(); const b = ctx.pMae.querySelector('[data-buscar]'); b.focus(); b.setSelectionRange(pos, pos); });
-    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-buscar]')) e.preventDefault(); });
+    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target.matches('[data-buscar]') || e.target.name === 'codigo_barras')) e.preventDefault(); }); // el lector manda Enter al final
     cont.addEventListener('click', (e) => {
       const fila = e.target.closest('tr[data-id]');
       if (fila && ctx.pMae.contains(fila)) { nuevo = false; return abrir(lista.find((v) => String(v.id) === fila.dataset.id)); }
@@ -410,6 +436,8 @@
         <label class="campo"><span>Clasificación</span><select name="clasificacion"><option value="">Todas</option>${clasificaciones.map((c) => `<option value="${c.id}" ${String(c.id) === f.clasificacion ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></label>
         <label class="campo"><span>Formato</span><select name="formato">${['PDF', 'EXCEL'].map((x) => `<option ${f.formato === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`,
         `<button type="button" class="boton secundario-sm" data-accion="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
+         <button type="button" class="boton secundario-sm" data-accion="cb-etiquetas" title="Etiquetas con código de barras de los artículos de la lista (con su búsqueda)"><i class="ti ti-barcode" aria-hidden="true"></i> Etiquetas</button>
+         ${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="cb-generar-todos" title="Genera el código de barras interno a los artículos de esta empresa que no tienen"><i class="ti ti-scan" aria-hidden="true"></i> Generar códigos</button>' : ''}
          ${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo artículo</button>' : ''}`);
     }
     async function iniciar() {
@@ -482,6 +510,29 @@
     };
     const calcPrecio = (tp, costo) => fmt.redondear(Number(costo || 0) * (1 + Number(tp.pct_utilidad) / 100) * (1 - Number(tp.pct_descuento) / 100));
 
+    const vistaBarras = (c) => { const t = String(c || '').trim(); return t ? `${barrasSvg(t, 26)}<small class="${/con dígito/.test(barrasNota(t)) ? 'cpb-mal' : ''}">${esc(t.toUpperCase())} · ${barrasNota(t)}</small>` : `<small>${nuevo ? 'Si lo dejas vacío, al guardar se asigna el código interno de la empresa.' : 'Sin código de barras: usa «Código interno» o escanea el del fabricante.'}</small>`; };
+    function etiquetasBarras(xs) {
+      const ps = xs.filter((p) => String(p.codigo_barras || '').trim());
+      if (!ps.length) return window.FIN.aviso('Ningún artículo de la lista tiene código de barras: usa «Generar códigos»');
+      const emp = ctx.localidad(ctx.sel.loc);
+      imprimir('Etiquetas de artículos', `<h1>Etiquetas de artículos</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${ps.length} etiqueta(s)</h2>
+        <style>.cb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cb-e{border:1px solid #333;border-radius:5px;padding:6px 8px;text-align:center;break-inside:avoid}.cb-e svg{max-width:100%;height:44px}.cb-e b{display:block;font-size:12px;letter-spacing:.12em}.cb-e span{display:block;font-size:10.5px;line-height:1.2;margin-top:2px}.cb-e small{display:block;font-size:9px;color:#555}</style>
+        <div class="cb-g">${ps.map((p) => `<div class="cb-e"><small>${esc(emp?.nombre_comercial || '')}</small>${barrasSvg(p.codigo_barras, 44)}<b>${esc(String(p.codigo_barras).trim().toUpperCase())}</b><span>${esc(p.nombre)}</span><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''}</small></div>`).join('')}</div>`);
+    }
+    async function generarCodigo() {
+      const el = cont.querySelector('.cpr-form [name="codigo_barras"]'); if (!el || !actual) return;
+      if (String(el.value || '').trim() && !confirm(`¿Reemplazar el código ${el.value.trim()} por el código interno de la empresa? Se conserva al guardar.`)) return;
+      const { data, error } = await sb.rpc('producto_codigo_barras_interno', { p_localidad: ctx.sel.loc, p_codigo: actual.codigo });
+      if (error || !data) return window.FIN.aviso(error && /producto_codigo_barras_interno|function|schema cache/i.test(error.message || '') ? 'Falta ejecutar en Supabase el script 423 (códigos de barras de productos).' : window.UI.traducirError(error || { message: 'No se pudo calcular el código' }));
+      el.value = data; cont.querySelector('[data-barras-vista]').innerHTML = vistaBarras(data); window.FIN.aviso(`Código ${data}: presiona Guardar para conservarlo`);
+    }
+    async function generarTodos() {
+      const faltan = lista0.filter((p) => !String(p.codigo_barras || '').trim()).length;
+      if (!confirm(`Generar el código de barras interno a los artículos de esta empresa que no tienen (${faltan} en la lista actual). Los que ya tienen código no cambian. ¿Continuar?`)) return;
+      const { data, error } = await sb.rpc('productos_generar_codigos_barras', { p_localidad: ctx.sel.loc });
+      if (error) return window.FIN.aviso(/productos_generar_codigos_barras|function|schema cache/i.test(error.message || '') ? 'Falta ejecutar en Supabase el script 423 (códigos de barras de productos).' : window.UI.traducirError(error));
+      window.FIN.aviso(`${data || 0} código(s) de barras generado(s)`); await consultar();
+    }
     function pintarDetalle(v0) {
       if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-package'); return; }
       const p = actual;
@@ -506,11 +557,13 @@
             <div class="cpa-g">
               <label class="campo cpa-ancho"><span>Nombre *</span><input name="nombre" value="${esc(v.nombre || '')}" maxlength="150" ${dis}></label>
               <label class="campo"><span>Código producto</span><input name="codigo_producto" value="${esc(v.codigo_producto || '')}" maxlength="40" ${dis}></label>
-              <label class="campo"><span>Código de barras</span><input name="codigo_barras" value="${esc(v.codigo_barras || '')}" maxlength="40" ${dis}></label>
+              <label class="campo"><span>Código de barras</span><input name="codigo_barras" value="${esc(v.codigo_barras || '')}" maxlength="40" autocomplete="off" ${dis}></label>
               <label class="campo"><span>Marca</span><input name="marca" value="${esc(v.marca || '')}" maxlength="80" ${dis}></label>
               <label class="campo" title="Sustancia activa (medicamentos) o línea del producto"><span>Principio activo</span><input name="principio_activo" value="${esc(v.principio_activo || '')}" maxlength="150" ${dis}></label>
               <label class="campo"><span>Estado</span><select name="estado" ${dis}>${['ACTIVO', 'INACTIVO', 'DESCONTINUADO'].map((e) => `<option ${v.estado === e ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
               <label class="pc-check cpr-chk"><input type="checkbox" name="generico" ${v.generico ? 'checked' : ''} ${dis}> ¿Es genérico?</label>
+              <div class="cpa-ancho cpb-barras"><div class="cpb-vista" data-barras-vista>${vistaBarras(v.codigo_barras)}</div>
+                <div class="cpb-acc">${ctx.admin && p ? '<button type="button" class="boton secundario-sm" data-accion="cb-generar" title="Pone el código interno de la empresa (2 + organización + localidad + artículo + verificador); guarda para conservarlo"><i class="ti ti-refresh" aria-hidden="true"></i> Interno</button>' : ''}${p ? '<button type="button" class="boton secundario-sm" data-accion="cb-etiqueta"><i class="ti ti-printer" aria-hidden="true"></i> Etiqueta</button>' : ''}</div></div>
             </div>
           </section>
           <section class="cpr-bloque cpa-b">
@@ -598,7 +651,7 @@
       const id = (n) => el[n].value ? Number(el[n].value) : null;
       const pv = provDe(el.proveedor.value);
       return { nombre: el.nombre.value.trim(), codigo_producto: t('codigo_producto'), clasificacion_id: id('clasificacion_id'), tipo_producto_id: id('tipo_producto_id'), estado: el.estado.value,
-        marca: t('marca'), ...(actual && 'principio_activo' in actual) || t('principio_activo') ? { principio_activo: t('principio_activo') } : {}, codigo_barras: t('codigo_barras'), proveedor_id: pv ? pv.id : null, _prov: el.proveedor.value.trim(), generico: el.generico.checked,
+        marca: t('marca'), ...(actual && 'principio_activo' in actual) || t('principio_activo') ? { principio_activo: t('principio_activo') } : {}, codigo_barras: t('codigo_barras') ? String(t('codigo_barras')).trim().toUpperCase() : t('codigo_barras'), proveedor_id: pv ? pv.id : null, _prov: el.proveedor.value.trim(), generico: el.generico.checked,
         presentacion_id: id('presentacion_id'), tipo_medida_id: id('tipo_medida_id'), precio_costo: Number(el.precio_costo.value) || 0,
         punto_minimo: el.punto_minimo.checked, minimo: Number(el.minimo.value) || 0, maximo: Number(el.maximo.value) || 0,
         estante: t('estante'), fila: t('fila'), bloque: t('bloque'), bodega_id: id('bodega_id') };
@@ -684,6 +737,7 @@
     cont.addEventListener('input', (e) => {
       if (e.target.matches('[data-buscar]')) { buscar = e.target.value; const pos = e.target.selectionStart; pintarLista(); const b = ctx.pMae.querySelector('[data-buscar]'); b.focus(); b.setSelectionRange(pos, pos); return; }
       if (e.target.name === 'precio_costo') e.target.dispatchEvent(new Event('change', { bubbles: true }));
+      if (e.target.name === 'codigo_barras' && e.target.closest('.cpr-form')) { const vb = cont.querySelector('[data-barras-vista]'); if (vb) vb.innerHTML = vistaBarras(e.target.value); }
     });
     cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-buscar]')) e.preventDefault(); });
     cont.addEventListener('click', (e) => {
@@ -697,6 +751,10 @@
       if (a === 'nuevo') { nuevo = true; actual = null; otros = []; preciosProd = []; imagen = { nuevo: null, quitar: false }; pestana = 'PRECIOS'; ctx.pMae.querySelectorAll('tr.actual').forEach((tr) => tr.classList.remove('actual')); pintarDetalle(); return ctx.pDet.querySelector('[name=nombre]')?.focus(); }
       if (a === 'cancelar') { nuevo = false; return abrir(lista0[0] || null); }
       if (a === 'imprimir') return listado();
+      if (a === 'cb-generar') return generarCodigo();
+      if (a === 'cb-generar-todos') return generarTodos();
+      if (a === 'cb-etiqueta') return actual && etiquetasBarras([{ ...actual, codigo_barras: cont.querySelector('.cpr-form [name="codigo_barras"]')?.value || actual.codigo_barras }]);
+      if (a === 'cb-etiquetas') { const q = buscar.trim().toLowerCase(); return etiquetasBarras(lista0.filter((p) => !q || [p.codigo, p.nombre, p.codigo_producto, p.codigo_barras, p.marca].some((x) => String(x || '').toLowerCase().includes(q)))); }
       if (a === 'otro') { leerOtros(); otros.push({ proveedor_id: null, codigo_proveedor: '', ultimo_costo: null }); return repintar(); }
       if (a === 'quitar-imagen') { imagen = { nuevo: null, quitar: true }; return repintar(); }
       const lv = e.target.closest('[data-lov]');
