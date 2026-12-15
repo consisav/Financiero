@@ -176,8 +176,57 @@
       <div class="et">${lista.map((a) => `<div class="e"><small>${esc(emp?.nombre_comercial || '')} · PROPIEDAD DE LA EMPRESA</small>${codigo39(a.codigo)}<b>${esc(a.codigo)}</b><span>${esc(a.descripcion)}</span><small>${esc(nomTipo(B, a.tipo_id))} · ${esc(nomUbi(B, a.ubicacion_id))}</small></div>`).join('')}</div>`, { locId: ctx.sel.loc });
   }
 
+  // ===================== Reporte de activos y depreciaciones (formato del Excel de la empresa) =====================
+  // Hoja 1, por tipo de activo: fecha, factura, proveedor, valor, cuota mensual, acumulada al cierre del año anterior, la
+  // depreciación aplicada de cada mes del año hasta el mes elegido, acumulada y valor en libros; total por tipo y general.
+  // Hoja 2: la póliza del mes (gasto contra depreciación acumulada por tipo); si el mes no se ha aplicado, la calculada.
+  function reporteDepreciacion(ctx, B, C, k) {
+    const { anio, mes } = deK(k), k0 = mk(anio, 1) - 1;
+    const xs = B.activos.filter((a) => kFecha(a.fecha_compra) <= k && !(a.fecha_baja && kFecha(a.fecha_baja) <= k));
+    if (!xs.length) return window.FIN.aviso(`No hay activos al cierre de ${nomK(k).toLowerCase()}`);
+    const mesDe = (a, kk) => r2(sum((B.L.get(a.id) || []).filter((l) => l.k === kk).map((l) => l.c)));
+    const ks = Array.from({ length: mes }, (_, i) => mk(anio, i + 1));
+    const vals = (a) => { const fin = acumulado(a, B.L, k).c; return [baseC(a), r2((baseC(a) * num(a.pct_contable)) / 1200), acumulado(a, B.L, k0).c, ...ks.map((x) => mesDe(a, x)), fin, r2(baseC(a) - fin)]; };
+    const suma = (rs) => rs[0].map((_, i) => (i === 1 ? '' : r2(sum(rs.map((r) => r[i])))));
+    const vacio = (v) => v.map((x, i) => (i >= 3 && i < 3 + ks.length && x === 0 ? '' : x)); // meses sin depreciación en blanco, como el archivo
+    const orden = (t) => `${t?.cuenta_activo || 'ZZ'} ${t?.nombre || ''}`;
+    const grupos = new Map(); xs.forEach((a) => { const g = grupos.get(a.tipo_id) || []; g.push(a); grupos.set(a.tipo_id, g); });
+    const filas = [], subt = [];
+    [...grupos.entries()].sort((x, y) => orden(B.tipo(x[0])).localeCompare(orden(B.tipo(y[0])))).forEach(([t, g]) => {
+      const tp = B.tipo(t);
+      filas.push({ tipo: 'grupo', combinar: true, valores: [`${tp?.nombre || 'SIN TIPO'} · ${num(tp?.vida_util_meses)} meses · ${num(tp?.pct_contable)} % anual`] });
+      const rs = g.sort((x, y) => x.codigo.localeCompare(y.codigo)).map((a) => { const v = vals(a); filas.push({ valores: [a.codigo, a.descripcion, fmt.fechaDia(a.fecha_compra), [a.factura_serie, a.factura_numero].filter(Boolean).join('-'), a.proveedor_nombre || '', ...vacio(v)] }); return v; });
+      const s = suma(rs); subt.push(s);
+      filas.push({ tipo: 'subtotal', valores: [`Total ${(tp?.nombre || 'sin tipo').toLowerCase()} · ${g.length} activo(s)`, '', '', '', '', ...s] });
+    });
+    const tg = suma(subt.map((s) => s.map((x) => (x === '' ? 0 : x))));
+    filas.push({ tipo: 'total', valores: [`TOTAL GENERAL DE LOS ACTIVOS FIJOS · ${xs.length} activo(s)`, '', '', '', '', ...tg] });
+    filas.push({ tipo: 'nota', combinar: true, valores: [`Meses: depreciación aplicada en Procesos › Depreciación mensual. «Acum. al 31-12-${anio - 1}» incluye el saldo inicial de los activos migrados. Mensual: valor × % contable ÷ 12.`] });
+    // Póliza del mes por tipo: gasto (debe) contra depreciación acumulada (haber), en el orden del archivo.
+    const dep = aplicadaK(B, k);
+    const cuotaDe = (a) => (dep ? mesDe(a, k) : cuota(a, k, acumulado(a, B.L, k - 1)).c);
+    const nomCta = (c, txt) => C?.lista?.find((x) => x.codigo === c)?.nombre || txt;
+    const pol = [];
+    [...grupos.entries()].sort((x, y) => orden(B.tipo(x[0])).localeCompare(orden(B.tipo(y[0])))).forEach(([t, g]) => {
+      const tp = B.tipo(t), m = r2(sum(g.map(cuotaDe))); if (!m) return;
+      const cg = C ? C.de(tp, 'cuenta_gasto', 'AF_GASTO_DEPRECIACION') : tp?.cuenta_gasto, cd = C ? C.de(tp, 'cuenta_dep_acum', 'DEPRECIACION_ACUM') : tp?.cuenta_dep_acum;
+      pol.push({ valores: [cg || 'Sin cuenta', nomCta(cg, `Gasto por depreciación ${tp?.nombre?.toLowerCase() || ''}`), m, ''] });
+      pol.push({ valores: [cd || 'Sin cuenta', nomCta(cd, `Depreciación acumulada ${tp?.nombre?.toLowerCase() || ''}`), '', m], sangria: 2 });
+    });
+    const tp = r2(sum(pol.map((r) => num(r.valores[2]))));
+    pol.push({ tipo: 'total', valores: [`Registro depreciaciones mes de ${MES[mes - 1]} ${anio}`, '', tp, tp] });
+    if (!dep) pol.push({ tipo: 'nota', combinar: true, valores: [`La depreciación de ${nomK(k).toLowerCase()} todavía no se aplica: la póliza muestra la cuota calculada.`] });
+    const pars = [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(finMes(k))}`, `${xs.length} activo(s)`];
+    exportar({ titulo: `Reporte de activos y depreciaciones ${anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Depreciaciones', archivo: `activos_depreciaciones_${anio}_${String(mes).padStart(2, '0')}`, congelar: 2, parametros: pars,
+      columnas: [col('Código', 'texto', 10), col('Activo', 'texto', 40), col('Fecha', 'texto', 11), col('Factura', 'texto', 14), col('Proveedor', 'texto', 28), col('Valor', 'monto', 13), col('Mensual', 'monto', 11), col(`Acum. al 31-12-${anio - 1}`, 'monto', 14),
+        ...ks.map((x) => col(`${MES[deK(x).mes - 1].slice(0, 3)}-${String(anio).slice(2)}`, 'monto', 11)), col('Acumulada', 'monto', 14), col('Libros', 'monto', 14)], filas,
+      hojas: [{ titulo: `Póliza de depreciación · ${nomK(k)}`, hoja: 'Poliza', parametros: [...pars.slice(0, 2), dep ? `Aplicada${dep.partida_id ? ' con partida' : ' sin partida'}` : 'Sin aplicar'],
+        columnas: [col('Cuenta', 'texto', 14), col('Descripción', 'texto', 46), col('Debe', 'monto', 16), col('Haber', 'monto', 16)], filas: pol }] }, 'EXCEL', false);
+    return true;
+  }
+
   window.AF = { MES, r2, num, sum, q, col, kpi, errorTxt, empresaDe, falta, marca, btn, botonesExp, opt, leerTodo, tabla, exportar, mk, deK, kFecha, nomK, finMes, baseC, baseF, inicioK, primerK, transcurridos,
-    acumulado, cuota, situacion, base, aplicadas, aplicadaK, ultimaK, cerradoK, nomTipo, nomUbi, nomRes, nomCen, nomAct, actDe, listaAct, generarPartida, anularPartida, cuentas, datalistCuentas, etiquetas, codigo39 };
+    acumulado, cuota, situacion, base, aplicadas, aplicadaK, ultimaK, cerradoK, nomTipo, nomUbi, nomRes, nomCen, nomAct, actDe, listaAct, generarPartida, anularPartida, cuentas, datalistCuentas, etiquetas, codigo39, reporteDepreciacion };
 
   // ===================== Catálogos en tabla editable =====================
   function lista(cont, op) {
@@ -380,14 +429,16 @@
   window.PANTALLAS['af-altas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Altas de activos', icono: 'ti-circle-plus', clase: 'bk-movimientos bm-solo cx-rep af-pant', grupo: 'Activos fijos · Registros' });
     const { sb } = ctx;
-    let B = null, C = null, actual = null, nuevo = false, buscar = '', estado = 'VIGENTES', compras = [], H = null;
+    let B = null, C = null, actual = null, nuevo = false, buscar = '', estado = 'VIGENTES', compras = [], H = null, repMes = '';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-circle-plus'); return; }
       ctx.filtros(`<label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Código, descripción, serie, placa…"></label>
-        <label class="campo"><span>Mostrar</span><select name="estado">${opt([{ v: 'VIGENTES', t: 'VIGENTES' }, { v: 'BAJA', t: 'DADOS DE BAJA' }, { v: 'TODOS', t: 'TODOS' }], estado, 'v', (x) => x.t, null)}</select></label>`,
-        `${btn('etiquetas', 'ti-barcode', 'Etiquetas')}${btn('nuevo', 'ti-plus', 'Nuevo activo', '', 'primario-sm')}`);
+        <label class="campo"><span>Mostrar</span><select name="estado">${opt([{ v: 'VIGENTES', t: 'VIGENTES' }, { v: 'BAJA', t: 'DADOS DE BAJA' }, { v: 'TODOS', t: 'TODOS' }], estado, 'v', (x) => x.t, null)}</select></label>
+        <label class="campo"><span>Reporte al mes</span><input type="month" name="rep_mes" value="${repMes}"></label>`,
+        `${btn('rep-dep', 'ti-file-spreadsheet', 'Reporte de depreciaciones', 'title="Excel con los activos por tipo, la depreciación de cada mes del año, la acumulada, el valor en libros y la póliza del mes"')}${btn('etiquetas', 'ti-barcode', 'Etiquetas')}${btn('nuevo', 'ti-plus', 'Nuevo activo', '', 'primario-sm')}`);
       try { [B, C] = await Promise.all([base(ctx), cuentas(ctx)]); } catch (e) { return falta(ctx, e); }
+      if (!repMes) { const u = ultimaK(B); repMes = finMes(u >= 0 ? u : hoyK() - 1).slice(0, 7); const i = cont.querySelector('[name="rep_mes"]'); if (i) i.value = repMes; }
       actual = B.activos.find((a) => a.id === id) || null; H = actual ? await historial(actual.id) : null; pintar();
     }
     async function historial(id) {
@@ -519,6 +570,7 @@
     cont.addEventListener('change', (e) => {
       const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { actual = null; nuevo = false; return cargar(null); }
       if (e.target.name === 'estado' && e.target.closest('.bk-filtros')) { estado = e.target.value; return pintar(); }
+      if (e.target.name === 'rep_mes') { repMes = e.target.value; return; }
       const f = e.target.closest('form.af-form'); if (!f) return;
       if (e.target.name === 'tipo_id') tipoCambio(f);
       if (e.target.name === 'pct_contable' && num(e.target.value) > 0) f.vida_util_meses.value = Math.round(1200 / num(e.target.value));
@@ -539,6 +591,7 @@
       if (a === 'nuevo') { if (!B.ubicaciones.length || !B.responsables.length) window.FIN.aviso('Primero registra las ubicaciones y los responsables en Catálogos'); nuevo = true; actual = null; await cargarCompras(); return pintar(); }
       if (a === 'guardar') return guardar();
       if (a === 'etiqueta' && actual) return etiquetas(ctx, B, [actual]);
+      if (a === 'rep-dep') { if (!repMes) return window.FIN.aviso('Elige el mes del reporte'); return reporteDepreciacion(ctx, B, C, kFecha(`${repMes}-01`)); }
       if (a === 'etiquetas') { const vs = visibles(); if (!vs.length) return window.FIN.aviso('No hay activos'); return etiquetas(ctx, B, vs); }
       if (a === 'eliminar' && actual) {
         if (!confirm(`¿Eliminar el activo ${actual.codigo}? Se borra la ficha y no se puede deshacer.`)) return;

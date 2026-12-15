@@ -7,7 +7,9 @@
 // window.REPORTE_XLSX.generar({
 //   titulo, parametros: ['…', …], orgId, locId, hoja, archivo,
 //   columnas: [{ titulo, ancho, tipo: 'texto' | 'monto' | 'numero' | 'porcentaje' }],
-//   filas: [{ valores: [...], tipo: 'dato' | 'grupo' | 'subtotal' | 'total' | 'nota', resaltar, tenue, sangria }]
+//   filas: [{ valores: [...], tipo: 'dato' | 'grupo' | 'subtotal' | 'total' | 'nota', resaltar, tenue, sangria }],
+//   congelar: columnas fijas a la izquierda (opcional),
+//   hojas: [{ hoja, titulo, parametros, columnas, filas, congelar }] (opcional: más hojas del mismo libro, con el mismo encabezado)
 // })
 (function () {
   const AZUL = 'FF1F3A5F';
@@ -41,14 +43,10 @@
     } catch { return { org: null, loc: null, logo: null }; }
   }
 
-  async function generar(cfg) {
-    const sb = window.FIN.sb;
-    let ExcelJS;
-    try { ExcelJS = await cargar(); } catch (err) { window.FIN.aviso(err.message); return false; }
-    window.FIN.aviso('Generando el reporte…');
-    const { org, loc, logo } = await marca(sb, cfg.orgId, cfg.locId);
-    const yo = window.FIN.perfil ? window.FIN.perfil() : {};
-    const ahora = new Date().toLocaleString('es-GT', { timeZone: 'America/Guatemala', hour12: false, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(',', '');
+  // Una hoja del libro: encabezado de la empresa (logo, título y parámetros, fecha y usuario), columnas y filas.
+  function hoja(wb, cfg, M) {
+    const { org, loc, yo, ahora } = M;
+    const logo = M.logo ? { ...M.logo } : null;
     // Al menos 6 columnas para repartir el encabezado en tres bloques.
     const cols = [...cfg.columnas];
     while (cols.length < 6) cols.push({ titulo: '', ancho: 10 });
@@ -57,9 +55,7 @@
     const derecha = Math.max(2, Math.floor(n * 0.25));
     const R = Math.max(L + 1, n - derecha);
 
-    const wb = new ExcelJS.Workbook();
-    wb.creator = 'Financiero CONSISAV';
-    const ws = wb.addWorksheet(String(cfg.hoja || 'Reporte').slice(0, 31), { views: [{ state: 'frozen', ySplit: 7, showGridLines: false }], pageSetup: { orientation: n > 6 ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    const ws = wb.addWorksheet(String(cfg.hoja || 'Reporte').slice(0, 31), { views: [{ state: 'frozen', ySplit: 7, xSplit: cfg.congelar || 0, showGridLines: false }], pageSetup: { orientation: n > 6 ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     ws.columns = cols.map((c) => ({ width: c.ancho || 14 }));
     // a) Izquierda: logo y nombre de la empresa.
     if (logo) {
@@ -135,6 +131,19 @@
       fila += Math.ceil(g.height / 20) + 1;
     }
     if (cfg.autofiltro) ws.autoFilter = { from: { row: 7, column: 1 }, to: { row: 7, column: cfg.columnas.length } };
+  }
+
+  async function generar(cfg) {
+    const sb = window.FIN.sb;
+    let ExcelJS;
+    try { ExcelJS = await cargar(); } catch (err) { window.FIN.aviso(err.message); return false; }
+    window.FIN.aviso('Generando el reporte…');
+    const M = await marca(sb, cfg.orgId, cfg.locId);
+    M.yo = window.FIN.perfil ? window.FIN.perfil() : {};
+    M.ahora = new Date().toLocaleString('es-GT', { timeZone: 'America/Guatemala', hour12: false, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(',', '');
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Financiero CONSISAV';
+    [cfg, ...(cfg.hojas || [])].forEach((h) => hoja(wb, h, M));
 
     const buf = await wb.xlsx.writeBuffer();
     const a = document.createElement('a');

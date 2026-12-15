@@ -277,3 +277,7 @@ supabase/pendientes/380_consisav_org10_parte_*.sql
 supabase/pendientes/381_consisav_org10_ventas_parte_*.sql
 !supabase/pendientes/381_consisav_org10_ventas_parte_1_de_*.sql
 supabase/pendientes/382_verificar_consisav_org10.sql
+
+# Activos fijos de Tecnoalsa (nombres de proveedores y personas): solo local.
+supabase/pendientes/420_activos_fijos_tecnoalsa.sql
+supabase/migrations/20261215000420_activos_fijos_tecnoalsa.sql
