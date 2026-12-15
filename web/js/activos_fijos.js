@@ -429,7 +429,7 @@
   window.PANTALLAS['af-altas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Altas de activos', icono: 'ti-circle-plus', clase: 'bk-movimientos bm-solo cx-rep af-pant', grupo: 'Activos fijos · Registros' });
     const { sb } = ctx;
-    let B = null, C = null, actual = null, nuevo = false, buscar = '', estado = 'VIGENTES', compras = [], H = null, repMes = '';
+    let B = null, C = null, actual = null, nuevo = false, buscar = '', estado = 'VIGENTES', compras = [], H = null, repMes = '', tipoF = null;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-circle-plus'); return; }
@@ -454,55 +454,75 @@
       const v = a || { tipo_id: t0.id, estado: 'EN USO', fecha_compra: fmt.hoy(), fecha_inicio_uso: fmt.hoy(), metodo_codigo: t0.metodo_codigo, pct_contable: t0.pct_contable, pct_fiscal: t0.pct_fiscal, vida_util_meses: t0.vida_util_meses, deprecia: t0.deprecia, inicio: t0.inicio };
       const inp = (k, l, extra = '', c = '') => `<label class="campo ${c}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${extra} ${dis}></label>`;
       const mon = (k, l, extra = '') => inp(k, l, `type="number" step="0.01" min="0" class="num" ${extra}`);
-      const vs = visibles();
+      const sel = (k, l, html, extra = '', c = '') => `<label class="campo ${c}"><span>${l}</span><select name="${k}" ${extra}>${html}</select></label>`;
+      const todos = visibles(), vs = todos.filter((x) => !tipoF || x.tipo_id === tipoF);
       const kU = Math.max(ultimaK(B), -1), kRef = kU >= 0 ? kU : hoyK() - 1;
       const s = a ? situacion(a, B.L, kRef) : null;
       const cq = a ? cuota(a, kRef + 1, acumulado(a, B.L, kRef)) : null;
-      ctx.pDet.innerHTML = `<div class="af-dos"><aside class="af-lista"><div class="ec-kpis af-k3">${kpi('Activos', vs.length)}${kpi('Costo', q(sum(vs.map(baseC))))}${kpi('Valor en libros', q(sum(vs.map((x) => situacion(x, B.L, kRef).libros))), 'ec-fin')}</div>
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>Código</th><th>Activo</th><th class="num">Costo</th><th>Estado</th></tr></thead><tbody>
-        ${vs.slice(0, 400).map((x) => `<tr data-act="${x.id}" class="${x === a ? 'af-sel' : ''}"><td class="fuerte">${esc(x.codigo)}</td><td class="iv-nom"><div>${esc(x.descripcion)}</div><small class="tk-tenue">${esc(nomTipo(B, x.tipo_id))}</small></td><td class="num">${fmt.monto(baseC(x))}</td><td>${marca(situacion(x, B.L, kRef).estado)}</td></tr>`).join('') || '<tr><td colspan="4" class="tk-vacio">Sin activos: presiona «Nuevo activo».</td></tr>'}</tbody></table></div></aside>
-        <section class="af-ficha">${a || nuevo ? `<form class="af-form" novalidate>
-          <div class="cl-banda">${a ? `${esc(a.codigo)} · ${esc(a.descripcion)}` : 'Nuevo activo'}${a ? ` ${marca(s.estado)}` : ''}</div>
-          ${a && a.estado === 'DADO DE BAJA' ? `<p class="tk-aviso"><i class="ti ti-ban" aria-hidden="true"></i> Dado de baja el ${fmt.fechaDia(a.fecha_baja)}: la ficha ya no se modifica.</p>` : ''}
-          <h4 class="af-h"><i class="ti ti-id" aria-hidden="true"></i> Datos generales</h4>
-          <div class="sat-g">${inp('codigo', 'Código', 'readonly placeholder="Automático"')}<label class="campo"><span>Tipo *</span><select name="tipo_id" ${a ? 'disabled' : ''}>${opt(B.tipos.filter((t) => t.activo || t.id === v.tipo_id), v.tipo_id, 'id', (t) => t.nombre, null)}</select></label>${inp('descripcion', 'Descripción *', '', 'sat-ancho')}
-            ${inp('marca', 'Marca')}${inp('modelo', 'Modelo')}${inp('serie', 'No. de serie / chasis')}${inp('placa', 'Placa')}${inp('color', 'Color')}
-            <label class="campo"><span>Ubicación *</span><select name="ubicacion_id" ${dis}>${opt(B.ubicaciones.filter((x) => x.activo || x.id === v.ubicacion_id), v.ubicacion_id, 'id', (x) => x.nombre)}</select></label>
-            <label class="campo"><span>Responsable *</span><select name="responsable_id" ${dis}>${opt(B.responsables.filter((x) => x.activo || x.id === v.responsable_id), v.responsable_id, 'id', (x) => `${x.nombre}${x.puesto ? ` · ${x.puesto}` : ''}`)}</select></label>
-            <label class="campo"><span>Centro de costo</span><select name="centro_costo_id" ${dis}>${opt(B.centros.filter((x) => x.vigente !== false || x.id === v.centro_costo_id), v.centro_costo_id, 'id', (x) => `${x.codigo} · ${x.nombre}`)}</select></label>
-            <label class="campo"><span>Estado</span><select name="estado" ${dis || (a ? '' : '')}>${opt(['EN USO', 'EN BODEGA', 'EN REPARACIÓN'].concat(v.estado === 'DADO DE BAJA' ? ['DADO DE BAJA'] : []).map((x) => ({ x })), v.estado, 'x', (x) => x.x, null)}</select></label></div>
-          <h4 class="af-h"><i class="ti ti-receipt" aria-hidden="true"></i> Adquisición</h4>
-          <div class="sat-g">${!a ? `<label class="campo sat-ancho"><span>Tomar de una compra registrada (opcional)</span><select name="compra" data-compra><option value="">— Escribe los datos o elige una compra —</option>${compras.map((c) => `<option value="${c.id}">${esc(fmt.fechaDia(c.fecha_documento))} · ${esc([c.serie, c.documento].filter(Boolean).join('-'))} · ${esc(c.proveedor_nombre || '')} · Q ${fmt.monto(c.valor_total)}</option>`).join('')}</select></label>` : ''}
-            <label class="campo"><span>Fecha de compra *</span><input type="date" name="fecha_compra" value="${v.fecha_compra || ''}" ${dis}></label><label class="campo"><span>Inicio de uso *</span><input type="date" name="fecha_inicio_uso" value="${v.fecha_inicio_uso || ''}" ${dis}></label>
-            ${inp('proveedor_nit', 'NIT del proveedor')}${inp('proveedor_nombre', 'Proveedor', '', 'sat-ancho')}${inp('factura_serie', 'Factura FEL · serie')}${inp('factura_numero', 'Factura FEL · número')}
-            ${mon('costo', 'Costo sin IVA *')}${mon('iva', 'IVA (crédito fiscal)')}${mon('gastos_adicionales', 'Flete, instalación y otros')}<label class="campo"><span>Costo depreciable</span><input readonly class="num" data-base value="${fmt.monto(num(v.costo) + num(v.gastos_adicionales))}"></label></div>
-          <h4 class="af-h"><i class="ti ti-calculator" aria-hidden="true"></i> Depreciación</h4>
-          <div class="sat-g"><label class="campo"><span>Método contable</span><select name="metodo_codigo" ${dis}>${opt(B.metodos.filter((m) => m.activo || m.codigo === v.metodo_codigo), v.metodo_codigo, 'codigo', (m) => m.nombre, null)}</select></label>
-            ${inp('pct_contable', '% contable anual', 'type="number" step="0.01" min="0"')}${inp('vida_util_meses', 'Vida útil (meses)', 'type="number" min="1"')}${mon('valor_residual', 'Valor residual contable')}
-            ${inp('pct_fiscal', '% fiscal anual (máx. art. 28)', 'type="number" step="0.01" min="0"')}<label class="campo"><span>Inicio de la depreciación</span><select name="inicio" ${dis}>${opt([{ v: 'MES_SIGUIENTE', t: 'Mes siguiente al inicio de uso' }, { v: 'MISMO_MES', t: 'Mismo mes' }], v.inicio, 'v', (x) => x.t, null)}</select></label>
-            <label class="pc-check"><input type="checkbox" name="deprecia" ${v.deprecia !== false ? 'checked' : ''} ${dis}> Se deprecia</label></div>
-          <details class="af-det" ${a && a.saldo_inicial_fecha ? 'open' : ''}><summary><i class="ti ti-history" aria-hidden="true"></i> Saldo inicial (activo que viene de otro sistema o de años anteriores)</summary>
-            <div class="sat-g"><label class="campo"><span>Saldo a la fecha</span><input type="date" name="saldo_inicial_fecha" value="${v.saldo_inicial_fecha || ''}" ${dis}></label>${mon('dep_inicial_contable', 'Depreciación acumulada contable')}${mon('dep_inicial_fiscal', 'Depreciación acumulada fiscal')}${inp('meses_inicial', 'Meses ya depreciados', 'type="number" min="0"')}</div>
-            <p class="pr-guia">El sistema deprecia desde el mes siguiente a esa fecha, sobre lo que falta por depreciar y la vida que queda.</p></details>
-          ${inp('observaciones', 'Observaciones', '', 'af-obs')}
-          ${!a ? `<label class="pc-check af-partida"><input type="checkbox" name="partida"> Generar la partida del alta (debe: activo e IVA crédito; haber: proveedores). Déjalo sin marcar si la compra ya se contabilizó en Compras.</label>` : ''}
-          ${!dis ? `<p class="acciones-form">${btn('guardar', 'ti-device-floppy', a ? 'Guardar cambios' : 'Dar de alta', '', 'primario-sm')}${a ? btn('etiqueta', 'ti-barcode', 'Etiqueta') : ''}${a && !(B.L.get(a.id) || []).length && !H.tr.length && !H.rv.length && !H.bj.length ? btn('eliminar', 'ti-trash', 'Eliminar', '', 'secundario-sm rp-peligro') : ''}</p>` : ''}</form>
-          ${a ? `<div class="af-calc"><div><h4 class="af-h"><i class="ti ti-report-money" aria-hidden="true"></i> Depreciación al cierre de ${nomK(kRef)}</h4>
-              <table class="af-mini"><thead><tr><th></th><th class="num">Contable</th><th class="num">Fiscal (ISR)</th></tr></thead><tbody>
-              <tr><td>Base depreciable</td><td class="num">${fmt.monto(s.base)}</td><td class="num">${fmt.monto(s.baseF)}</td></tr>
-              <tr><td>% anual</td><td class="num">${a.metodo_codigo === 'LINEA_RECTA' ? `${r2(1200 / num(a.vida_util_meses))} %` : esc(B.metodos.find((m) => m.codigo === a.metodo_codigo)?.nombre || '')}</td><td class="num">${num(a.pct_fiscal)} %</td></tr>
-              <tr><td>Cuota de ${nomK(kRef + 1)}</td><td class="num fuerte">${fmt.monto(cq.c)}</td><td class="num fuerte">${fmt.monto(cq.f)}</td></tr>
-              <tr><td>Depreciación acumulada</td><td class="num">${fmt.monto(s.c)}</td><td class="num">${fmt.monto(s.f)}</td></tr>
-              <tr><td>Valor en libros</td><td class="num fuerte">${fmt.monto(s.libros)}</td><td class="num fuerte">${fmt.monto(s.librosF)}</td></tr></tbody></table></div>
-            <div><h4 class="af-h"><i class="ti ti-hourglass" aria-hidden="true"></i> Vida útil</h4><p class="af-vida-t"><span>${s.consumidos} de ${num(a.vida_util_meses)} meses</span><b>${Math.round((s.consumidos / Math.max(1, num(a.vida_util_meses))) * 100)} %</b></p>
-              <div class="af-vida"><i style="width:${Math.min(100, (s.consumidos / Math.max(1, num(a.vida_util_meses))) * 100)}%"></i></div>
-              <p class="pr-guia">${a.deprecia ? `Termina de depreciarse en <b>${nomK(inicioK(a) + num(a.vida_util_meses) - 1)}</b>; seguirá en el inventario con su valor residual de Q ${fmt.monto(a.valor_residual)} hasta su baja.` : 'Este activo no se deprecia (por ejemplo, terrenos).'}</p>
-              ${num(a.pct_contable) > num(a.pct_fiscal) && a.deprecia ? '<p class="af-nota"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El % contable es mayor que el fiscal: la diferencia no es deducible para el ISR.</p>' : ''}</div></div>
-            ${H.tr.length || H.rv.length || H.bj.length || (B.L.get(a.id) || []).length ? `<h4 class="af-h"><i class="ti ti-timeline" aria-hidden="true"></i> Historial</h4>${tabla({ columnas: [col('Fecha', 'texto'), col('Movimiento', 'texto'), col('Detalle', 'texto'), col('Monto', 'monto'), col('Estado', 'texto')],
-              filas: [...H.bj.map((x) => ({ f: x.fecha, valores: [fmt.fechaDia(x.fecha), `Baja ${x.numero}`, `${x.motivo}${x.documento ? ` · ${x.documento}` : ''}`, num(x.resultado), `¤${x.estado}`] })), ...H.rv.map((x) => ({ f: x.fecha, valores: [fmt.fechaDia(x.fecha), `Revaluación ${x.numero}`, `Avalúo ${fmt.monto(x.valor_avaluo)}${x.perito ? ` · ${x.perito}` : ''}`, num(x.diferencia), `¤${x.estado}`] })),
-                ...H.tr.map((x) => ({ f: x.fecha, valores: [fmt.fechaDia(x.fecha), `Traslado ${x.numero}`, [x.ubicacion_nueva_id && `A ${nomUbi(B, x.ubicacion_nueva_id)}`, x.responsable_nuevo_id && `Responsable ${nomRes(B, x.responsable_nuevo_id)}`].filter(Boolean).join(' · '), '', `¤${x.estado}`] })),
-                ...(B.L.get(a.id) || []).slice(-12).reverse().map((l) => ({ f: finMes(l.k), valores: [fmt.fechaDia(finMes(l.k)), 'Depreciación', `${nomK(l.k)} · fiscal ${fmt.monto(l.f)}`, l.c, '¤APLICADA'] }))].sort((x, y) => (x.f < y.f ? 1 : -1)) }, false)}` : ''}` : ''}${C ? datalistCuentas('af-ctas', C.lista) : ''}`
-          : ctx.vacio('Elige un activo de la lista o presiona «Nuevo activo».', 'ti-circle-plus')}</section></div>`;
+      const vida = Math.max(1, num(v.vida_util_meses));
+      // Lista: indicadores, filtro rápido por tipo y los activos.
+      const porTipo = B.tipos.map((t) => ({ t, n: todos.filter((x) => x.tipo_id === t.id).length })).filter((x) => x.n);
+      const lista = `<aside class="af-lista af2-lista"><div class="ec-kpis af-k3">${kpi('Activos', vs.length)}${kpi('Costo', q(sum(vs.map(baseC))))}${kpi('Valor en libros', q(sum(vs.map((x) => situacion(x, B.L, kRef).libros))), 'ec-fin')}</div>
+        <div class="af2-chips"><button type="button" class="af2-chip ${tipoF ? '' : 'on'}" data-tf="">Todos ${todos.length}</button>${porTipo.map((x) => `<button type="button" class="af2-chip ${tipoF === x.t.id ? 'on' : ''}" data-tf="${x.t.id}" title="${esc(x.t.nombre)}">${esc(x.t.codigo)} ${x.n}</button>`).join('')}</div>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><tbody>
+        ${vs.slice(0, 400).map((x) => `<tr data-act="${x.id}" class="${x === a ? 'af-sel' : ''}"><td class="iv-nom"><div><b>${esc(x.codigo)}</b> · ${esc(x.descripcion)}</div><small class="tk-tenue">${esc(nomTipo(B, x.tipo_id))}</small></td><td class="num af2-dl"><b>${fmt.monto(baseC(x))}</b>${marca(situacion(x, B.L, kRef).estado)}</td></tr>`).join('') || '<tr><td colspan="2" class="tk-vacio">Sin activos: presiona «Nuevo activo».</td></tr>'}</tbody></table></div></aside>`;
+      if (!a && !nuevo) { ctx.pDet.innerHTML = `<div class="af-dos af2">${lista}<section class="af-ficha af2-ficha">${ctx.vacio('Elige un activo de la lista o presiona «Nuevo activo».', 'ti-circle-plus')}</section></div>`; window.CUENTAS_XLSX.ajustarAlto(cont); return; }
+      // Banda del activo con sus acciones.
+      const ICON = { VEH: 'ti-car', CMP: 'ti-device-desktop', MOB: 'ti-armchair', HER: 'ti-tool', EDI: 'ti-building', INM: 'ti-building-estate', TER: 'ti-map-2', MAQ: 'ti-settings' };
+      const tp = B.tipo(v.tipo_id);
+      const sub = a ? [nomTipo(B, a.tipo_id), [a.marca, a.modelo].filter(Boolean).join(' '), a.serie && `Serie ${a.serie}`, a.placa && `Placa ${a.placa}`, nomUbi(B, a.ubicacion_id), nomRes(B, a.responsable_id)].filter(Boolean).map(esc).join(' · ') : 'Escribe los datos o tómalos de una compra registrada';
+      const puedeEliminar = a && !(B.L.get(a.id) || []).length && !H.tr.length && !H.rv.length && !H.bj.length;
+      const banda = `<header class="af2-banda"><span class="af2-ico"><i class="ti ${ICON[tp?.codigo] || 'ti-box'}" aria-hidden="true"></i></span>
+        <div class="af2-tit"><h3>${a ? `${esc(a.codigo)} · ${esc(a.descripcion)}` : 'Nuevo activo'}</h3><p>${sub}${a ? ` ${marca(s.estado)}` : ''}</p></div>
+        <div class="af2-acc">${a ? btn('etiqueta', 'ti-barcode', 'Etiqueta') : ''}${puedeEliminar && !dis ? btn('eliminar', 'ti-trash', '', 'title="Eliminar el activo"', 'secundario-sm rp-peligro') : ''}${!dis ? btn('guardar', 'ti-device-floppy', a ? 'Guardar cambios' : 'Dar de alta', '', 'primario-sm af2-guardar') : ''}</div></header>
+        ${dis ? `<p class="tk-aviso af2-aviso"><i class="ti ti-ban" aria-hidden="true"></i> Dado de baja el ${fmt.fechaDia(a.fecha_baja)}: la ficha ya no se modifica.</p>` : ''}`;
+      // Indicadores del activo.
+      const pctV = a ? Math.min(100, (s.consumidos / vida) * 100) : 0;
+      const kpis = a ? `<div class="af2-kpis">${kpi('Costo depreciable', q(s.base))}${kpi(`Dep. acumulada · ${nomK(kRef).toLowerCase()}`, q(s.c))}${kpi('Valor en libros', q(s.libros), 'ec-fin')}${kpi(`Cuota de ${nomK(kRef + 1).toLowerCase()}`, q(cq.c))}
+        ${kpi('% anual · método', `${a.metodo_codigo === 'LINEA_RECTA' ? `${r2(1200 / vida)} %` : ''} · ${esc(B.metodos.find((m) => m.codigo === a.metodo_codigo)?.nombre || '')}`)}<div class="ec-kpi"><small>Vida útil</small><b>${s.consumidos} / ${vida} meses</b><div class="af-vida"><i style="width:${pctV}%"></i></div></div></div>` : '';
+      // Columna 1: identificación.
+      const c1 = `<section class="af2-sec"><h4><i class="ti ti-id" aria-hidden="true"></i> Identificación</h4><div class="af2-g2">
+        ${inp('codigo', 'Código', 'readonly placeholder="Automático"')}${sel('tipo_id', 'Tipo *', opt(B.tipos.filter((t) => t.activo || t.id === v.tipo_id), v.tipo_id, 'id', (t) => t.nombre, null), a ? 'disabled' : '')}
+        ${inp('descripcion', 'Descripción *', '', 'af2-2')}${inp('marca', 'Marca')}${inp('modelo', 'Modelo')}${inp('serie', 'Serie / chasis')}${inp('placa', 'Placa')}${inp('color', 'Color')}
+        ${sel('estado', 'Estado', opt(['EN USO', 'EN BODEGA', 'EN REPARACIÓN'].concat(v.estado === 'DADO DE BAJA' ? ['DADO DE BAJA'] : []).map((x) => ({ x })), v.estado, 'x', (x) => x.x, null), dis)}
+        ${sel('ubicacion_id', 'Ubicación *', opt(B.ubicaciones.filter((x) => x.activo || x.id === v.ubicacion_id), v.ubicacion_id, 'id', (x) => x.nombre), dis)}${sel('responsable_id', 'Responsable *', opt(B.responsables.filter((x) => x.activo || x.id === v.responsable_id), v.responsable_id, 'id', (x) => `${x.nombre}${x.puesto ? ` · ${x.puesto}` : ''}`), dis)}
+        ${sel('centro_costo_id', 'Centro de costo', opt(B.centros.filter((x) => x.vigente !== false || x.id === v.centro_costo_id), v.centro_costo_id, 'id', (x) => `${x.codigo} · ${x.nombre}`), dis, 'af2-2')}
+        <label class="campo af2-2"><span>Observaciones</span><textarea name="observaciones" rows="2" ${dis}>${esc(v.observaciones || '')}</textarea></label></div></section>`;
+      // Columna 2: adquisición y saldo inicial.
+      const c2 = `<section class="af2-sec"><h4><i class="ti ti-receipt" aria-hidden="true"></i> Adquisición</h4><div class="af2-g2">
+        ${!a ? `<label class="campo af2-2"><span>Tomar de una compra registrada</span><select name="compra" data-compra><option value="">— Opcional —</option>${compras.map((c) => `<option value="${c.id}">${esc(fmt.fechaDia(c.fecha_documento))} · ${esc([c.serie, c.documento].filter(Boolean).join('-'))} · ${esc(c.proveedor_nombre || '')} · Q ${fmt.monto(c.valor_total)}</option>`).join('')}</select></label>` : ''}
+        <label class="campo"><span>Fecha de compra *</span><input type="date" name="fecha_compra" value="${v.fecha_compra || ''}" ${dis}></label><label class="campo"><span>Inicio de uso *</span><input type="date" name="fecha_inicio_uso" value="${v.fecha_inicio_uso || ''}" ${dis}></label>
+        ${inp('proveedor_nombre', 'Proveedor', '', 'af2-2')}${inp('proveedor_nit', 'NIT')}${inp('factura_serie', 'Factura FEL · serie')}${inp('factura_numero', 'Factura FEL · número')}
+        ${mon('costo', 'Costo sin IVA *')}${mon('iva', 'IVA (crédito fiscal)')}${mon('gastos_adicionales', 'Flete, instalación y otros')}<label class="campo"><span>Costo depreciable</span><input readonly class="num fuerte" data-base value="${fmt.monto(num(v.costo) + num(v.gastos_adicionales))}"></label></div>
+        ${!a ? '<label class="pc-check af2-partida"><input type="checkbox" name="partida"> Generar la partida del alta (déjalo sin marcar si la compra ya está contabilizada)</label>' : ''}
+        <h4 class="af2-h2"><i class="ti ti-history" aria-hidden="true"></i> Saldo inicial ${v.saldo_inicial_fecha ? '(migrado)' : '(si viene de otro sistema)'}</h4><div class="af2-g2">
+        <label class="campo"><span>Saldo al</span><input type="date" name="saldo_inicial_fecha" value="${v.saldo_inicial_fecha || ''}" ${dis}></label>${inp('meses_inicial', 'Meses depreciados', 'type="number" min="0"')}
+        ${mon('dep_inicial_contable', 'Dep. acumulada contable')}${mon('dep_inicial_fiscal', 'Dep. acumulada fiscal')}</div></section>`;
+      // Columna 3: parámetros, cuadro contable contra fiscal y la depreciación del año por mes.
+      let graf = '', cuadro = '';
+      if (a) {
+        const y = deK(kRef + 1).anio, L0 = B.L.get(a.id) || [];
+        let ac = acumulado(a, B.L, kRef);
+        const ms = MES.map((m, i) => { const k = mk(y, i + 1); if (k <= kRef) return { m, v: r2(sum(L0.filter((l) => l.k === k).map((l) => l.c))), p: false }; const c = cuota(a, k, ac); ac = { c: ac.c + c.c, f: ac.f + c.f }; return { m, v: c.c, p: true }; });
+        const mx = Math.max(0.01, ...ms.map((x) => x.v));
+        graf = `<div class="af2-graf"><small>Depreciación ${y} por mes <span class="af2-ley"><i></i> aplicada <i class="p"></i> proyectada</span></small><div class="af2-barras">${ms.map((x) => `<div title="${x.m} ${y}: Q ${fmt.monto(x.v)}${x.p ? ' (proyectada)' : ''}"><i class="${x.p ? 'p' : ''}" style="height:${x.v ? Math.max(4, (x.v / mx) * 100) : 0}%"></i><span>${x.m.slice(0, 1)}</span></div>`).join('')}</div><small class="af2-tot">Del año: Q ${fmt.monto(sum(ms.map((x) => x.v)))}</small></div>`;
+        const fin = a.saldo_inicial_fecha ? primerK(a) + vida - 1 - num(a.meses_inicial) : inicioK(a) + vida - 1;
+        cuadro = `<table class="af-mini"><thead><tr><th></th><th class="num">Contable</th><th class="num">Fiscal (ISR)</th></tr></thead><tbody>
+          <tr><td>Acumulada al ${fmt.fechaDia(finMes(kRef))}</td><td class="num">${fmt.monto(s.c)}</td><td class="num">${fmt.monto(s.f)}</td></tr>
+          <tr><td>Cuota de ${nomK(kRef + 1).toLowerCase()}</td><td class="num fuerte">${fmt.monto(cq.c)}</td><td class="num fuerte">${fmt.monto(cq.f)}</td></tr>
+          <tr><td>Valor en libros</td><td class="num fuerte">${fmt.monto(s.libros)}</td><td class="num fuerte">${fmt.monto(s.librosF)}</td></tr>
+          <tr><td>${a.deprecia ? 'Termina de depreciarse' : 'No se deprecia'}</td><td class="num" colspan="2">${a.deprecia ? nomK(fin) : ''}</td></tr></tbody></table>
+          ${num(a.pct_contable) > num(a.pct_fiscal) && a.deprecia ? '<p class="af-nota"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El % contable es mayor que el fiscal: la diferencia no es deducible para el ISR.</p>' : ''}`;
+      }
+      const movs = a ? [...H.bj.map((x) => ({ f: x.fecha, t: `Baja ${x.numero} · ${x.motivo}`, m: num(x.resultado), e: x.estado })), ...H.rv.map((x) => ({ f: x.fecha, t: `Revaluación ${x.numero} · avalúo ${fmt.monto(x.valor_avaluo)}`, m: num(x.diferencia), e: x.estado })),
+        ...H.tr.map((x) => ({ f: x.fecha, t: `Traslado ${x.numero}${x.ubicacion_nueva_id ? ` · a ${nomUbi(B, x.ubicacion_nueva_id)}` : ''}`, m: null, e: x.estado }))].sort((x, y) => (x.f < y.f ? 1 : -1)) : [];
+      const c3 = `<section class="af2-sec"><h4><i class="ti ti-calculator" aria-hidden="true"></i> Depreciación</h4><div class="af2-g3">
+        ${sel('metodo_codigo', 'Método', opt(B.metodos.filter((m) => m.activo || m.codigo === v.metodo_codigo), v.metodo_codigo, 'codigo', (m) => m.nombre, null), dis)}${inp('pct_contable', '% contable', 'type="number" step="0.01" min="0"')}${inp('vida_util_meses', 'Vida (meses)', 'type="number" min="1"')}
+        ${inp('pct_fiscal', '% fiscal (ISR)', 'type="number" step="0.01" min="0"')}${mon('valor_residual', 'Residual')}${sel('inicio', 'Inicio', opt([{ v: 'MES_SIGUIENTE', t: 'Mes siguiente' }, { v: 'MISMO_MES', t: 'Mismo mes' }], v.inicio, 'v', (x) => x.t, null), dis)}
+        <label class="pc-check af2-3"><input type="checkbox" name="deprecia" ${v.deprecia !== false ? 'checked' : ''} ${dis}> Se deprecia</label></div>
+        ${cuadro}${graf}
+        ${movs.length ? `<h4 class="af2-h2"><i class="ti ti-timeline" aria-hidden="true"></i> Movimientos</h4><ul class="af2-movs">${movs.map((x) => `<li><span>${fmt.fechaDia(x.f)}</span><b>${esc(x.t)}</b>${x.m != null ? `<em>${fmt.monto(x.m)}</em>` : ''}${marca(x.e)}</li>`).join('')}</ul>` : ''}</section>`;
+      ctx.pDet.innerHTML = `<div class="af-dos af2">${lista}<section class="af-ficha af2-ficha"><form class="af-form af2-form" novalidate>${banda}${kpis}<div class="af2-cols">${c1}${c2}${c3}</div></form>${C ? datalistCuentas('af-ctas', C.lista) : ''}</section></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     async function cargarCompras() {
@@ -586,6 +606,7 @@
       }
     });
     cont.addEventListener('click', async (e) => {
+      const tf = e.target.closest('[data-tf]'); if (tf) { tipoF = Number(tf.dataset.tf) || null; return pintar(); }
       const tr = e.target.closest('tr[data-act]'); if (tr) { nuevo = false; actual = B.activos.find((x) => x.id === Number(tr.dataset.act)); H = await historial(actual.id); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'nuevo') { if (!B.ubicaciones.length || !B.responsables.length) window.FIN.aviso('Primero registra las ubicaciones y los responsables en Catálogos'); nuevo = true; actual = null; await cargarCompras(); return pintar(); }
