@@ -8282,3 +8282,9 @@ tr.co-pagar td { background: #f6fbf7; }
 .af2-visor { position: fixed; inset: 0; z-index: 9999; background: #0f172ae6; display: grid; place-items: center; cursor: zoom-out; padding: 30px; }
 .af2-visor figure { margin: 0; text-align: center; } .af2-visor img { max-width: 92vw; max-height: 84vh; border-radius: 8px; box-shadow: 0 10px 40px #0008; }
 .af2-visor figcaption { color: #e2e8f0; margin-top: 10px; font-size: 14px; }
+/* Lector de código de barras (Altas de activos). */
+.af2-lector { display: flex; align-items: center; gap: 8px; border: 1.5px solid #13284a; border-radius: 8px; padding: 0 10px; background: #fff; height: 34px; }
+.af2-lector i { font-size: 18px; color: #13284a; }
+.af2-lector input { border: 0; outline: 0; flex: 1; min-width: 0; height: 100%; font: 600 13px/1 inherit; letter-spacing: .04em; text-transform: uppercase; background: transparent; }
+.af2-lector input::placeholder { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.af2-lector:focus-within { box-shadow: 0 0 0 3px #a3b33c66; border-color: #6b7a25; }

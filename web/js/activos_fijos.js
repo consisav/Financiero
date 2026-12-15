@@ -446,7 +446,7 @@
       return { tr: t.data || [], rv: r.data || [], bj: b.data || [] };
     }
     const visibles = () => B.activos.filter((a) => (estado === 'TODOS' || (estado === 'BAJA' ? a.estado === 'DADO DE BAJA' : a.estado !== 'DADO DE BAJA'))
-      && (!buscar || [a.codigo, a.descripcion, a.serie, a.placa, a.marca, a.modelo].some((x) => String(x || '').toLowerCase().includes(buscar.toLowerCase()))));
+      && (!buscar || [a.codigo, a.codigo_barras, a.descripcion, a.serie, a.placa, a.marca, a.modelo].some((x) => String(x || '').toLowerCase().includes(buscar.toLowerCase()))));
     const hoyK = () => kFecha(fmt.hoy());
     function pintar() {
       const a = nuevo ? null : actual, dis = a && a.estado === 'DADO DE BAJA' ? 'disabled' : '';
@@ -463,6 +463,7 @@
       // Lista: indicadores, filtro rápido por tipo y los activos.
       const porTipo = B.tipos.map((t) => ({ t, n: todos.filter((x) => x.tipo_id === t.id).length })).filter((x) => x.n);
       const lista = `<aside class="af-lista af2-lista"><div class="ec-kpis af-k3">${kpi('Activos', vs.length)}${kpi('Costo', q(sum(vs.map(baseC))))}${kpi('Valor en libros', q(sum(vs.map((x) => situacion(x, B.L, kRef).libros))), 'ec-fin')}</div>
+        <label class="af2-lector" title="Escanea la etiqueta con el lector (o escribe el código y Enter): abre el activo"><i class="ti ti-scan" aria-hidden="true"></i><input data-lector placeholder="Lector de código de barras" autocomplete="off" spellcheck="false"></label>
         <div class="af2-chips"><button type="button" class="af2-chip ${tipoF ? '' : 'on'}" data-tf="">Todos ${todos.length}</button>${porTipo.map((x) => `<button type="button" class="af2-chip ${tipoF === x.t.id ? 'on' : ''}" data-tf="${x.t.id}" title="${esc(x.t.nombre)}">${esc(x.t.codigo)} ${x.n}</button>`).join('')}</div>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><tbody>
         ${vs.slice(0, 400).map((x) => `<tr data-act="${x.id}" class="${x === a ? 'af-sel' : ''}"><td class="iv-nom"><div><b>${esc(x.codigo)}</b> · ${esc(x.descripcion)}</div><small class="tk-tenue">${esc(nomTipo(B, x.tipo_id))}</small></td><td class="num af2-dl"><b>${fmt.monto(baseC(x))}</b>${marca(situacion(x, B.L, kRef).estado)}</td></tr>`).join('') || '<tr><td colspan="2" class="tk-vacio">Sin activos: presiona «Nuevo activo».</td></tr>'}</tbody></table></div></aside>`;
@@ -486,7 +487,7 @@
         ${inp('descripcion', 'Descripción *', '', 'af2-2')}${inp('marca', 'Marca')}${inp('modelo', 'Modelo')}${inp('serie', 'Serie / chasis')}${inp('placa', 'Placa')}${inp('color', 'Color')}
         ${sel('estado', 'Estado', opt(['EN USO', 'EN BODEGA', 'EN REPARACIÓN'].concat(v.estado === 'DADO DE BAJA' ? ['DADO DE BAJA'] : []).map((x) => ({ x })), v.estado, 'x', (x) => x.x, null), dis)}
         ${sel('ubicacion_id', 'Ubicación *', opt(B.ubicaciones.filter((x) => x.activo || x.id === v.ubicacion_id), v.ubicacion_id, 'id', (x) => x.nombre), dis)}${sel('responsable_id', 'Responsable *', opt(B.responsables.filter((x) => x.activo || x.id === v.responsable_id), v.responsable_id, 'id', (x) => `${x.nombre}${x.puesto ? ` · ${x.puesto}` : ''}`), dis)}
-        ${sel('centro_costo_id', 'Centro de costo', opt(B.centros.filter((x) => x.vigente !== false || x.id === v.centro_costo_id), v.centro_costo_id, 'id', (x) => `${x.codigo} · ${x.nombre}`), dis, 'af2-2')}
+        ${sel('centro_costo_id', 'Centro de costo', opt(B.centros.filter((x) => x.vigente !== false || x.id === v.centro_costo_id), v.centro_costo_id, 'id', (x) => `${x.codigo} · ${x.nombre}`), dis)}${inp('codigo_barras', 'Código de barras', 'data-barras autocomplete="off" placeholder="Escanéalo aquí (opcional)"')}
         <label class="campo af2-2"><span>Observaciones</span><textarea name="observaciones" rows="2" ${dis}>${esc(v.observaciones || '')}</textarea></label></div></section>`;
       // Columna 2: adquisición y saldo inicial.
       const c2 = `<section class="af2-sec"><h4><i class="ti ti-receipt" aria-hidden="true"></i> Adquisición</h4><div class="af2-g2">
@@ -587,6 +588,25 @@
       const cerrar = () => { d.remove(); document.removeEventListener('keydown', tecla); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
       d.addEventListener('click', cerrar); document.addEventListener('keydown', tecla); document.body.appendChild(d);
     }
+    async function leer(inp) {
+      const c = inp.value.trim().toUpperCase().replace(/^[*]+|[*]+$/g, ''); inp.value = ''; if (!c) return;
+      const igual = (x) => String(x || '').trim().toUpperCase() === c;
+      const x = B.activos.find((a) => igual(a.codigo) || igual(a.codigo_barras)) || B.activos.find((a) => igual(a.serie) || igual(a.placa));
+      if (!x) { window.FIN.aviso(`No hay ningún activo con el código ${c}`); return cont.querySelector('[data-lector]')?.focus(); }
+      if (x.estado === 'DADO DE BAJA' && estado === 'VIGENTES') estado = 'TODOS';
+      if (tipoF && x.tipo_id !== tipoF) tipoF = null;
+      if (buscar && !visibles().includes(x)) { buscar = ''; const b = cont.querySelector('[data-buscar]'); if (b) b.value = ''; }
+      const se = cont.querySelector('.bk-filtros [name="estado"]'); if (se) se.value = estado;
+      nuevo = false; actual = x; H = await historial(x.id); pintar();
+      cont.querySelector('tr.af-sel')?.scrollIntoView({ block: 'center' });
+      const l = cont.querySelector('[data-lector]'); if (l) l.focus();
+      window.FIN.aviso(`${x.codigo} · ${x.descripcion}`);
+    }
+    cont.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (e.target.matches('[data-lector]')) { e.preventDefault(); return leer(e.target); }
+      if (e.target.matches('[data-barras]')) e.preventDefault(); // el lector manda Enter al final: no envía la ficha
+    });
     cont.addEventListener('dragover', (e) => { if (e.target.closest('.af2-foto')) { e.preventDefault(); e.target.closest('.af2-foto').classList.add('af2-arrastre'); } });
     cont.addEventListener('dragleave', (e) => { e.target.closest('.af2-foto')?.classList.remove('af2-arrastre'); });
     cont.addEventListener('drop', (e) => { const z = e.target.closest('.af2-foto'); if (!z) return; e.preventDefault(); z.classList.remove('af2-arrastre'); subirFoto(e.dataTransfer.files[0]); });
@@ -609,6 +629,8 @@
         estado: d.estado || 'EN USO', fecha_compra: d.fecha_compra, fecha_inicio_uso: d.fecha_inicio_uso, proveedor_nit: u(d.proveedor_nit), proveedor_nombre: u(d.proveedor_nombre), factura_serie: u(d.factura_serie), factura_numero: u(d.factura_numero),
         costo: r2(d.costo), iva: r2(d.iva), gastos_adicionales: r2(d.gastos_adicionales), valor_residual: r2(d.valor_residual), metodo_codigo: d.metodo_codigo, pct_contable: num(d.pct_contable), pct_fiscal: num(d.pct_fiscal), vida_util_meses: Math.round(num(d.vida_util_meses)),
         deprecia: !!d.deprecia, inicio: d.inicio, saldo_inicial_fecha: d.saldo_inicial_fecha || null, dep_inicial_contable: r2(d.dep_inicial_contable), dep_inicial_fiscal: r2(d.dep_inicial_fiscal), meses_inicial: Math.round(num(d.meses_inicial)), observaciones: String(d.observaciones || '').trim() || null };
+      const cb = String(d.codigo_barras || '').trim().toUpperCase() || null; if (cb || (actual && 'codigo_barras' in actual)) reg.codigo_barras = cb;
+      if (cb && B.activos.some((x) => x.id !== actual?.id && [x.codigo, x.codigo_barras].some((y) => String(y || '').toUpperCase() === cb))) return window.FIN.aviso(`El código de barras ${cb} ya es de otro activo`);
       if (!tipo) return window.FIN.aviso('Elige el tipo de activo');
       if (!reg.descripcion) return window.FIN.aviso('Escribe la descripción del activo');
       if (!reg.ubicacion_id || !reg.responsable_id) return window.FIN.aviso('Elige la ubicación y el responsable (créalos en Catálogos si no existen)');
@@ -626,14 +648,14 @@
         const cambia = (k) => (typeof reg[k] === 'number' ? num(reg[k]) !== num(actual[k]) : String(reg[k] ?? '') !== String(actual[k] ?? ''));
         if (conDep && ['costo', 'gastos_adicionales', 'fecha_inicio_uso', 'inicio', 'saldo_inicial_fecha', 'dep_inicial_contable', 'dep_inicial_fiscal', 'meses_inicial'].some(cambia))
           return window.FIN.aviso('El activo ya tiene depreciación aplicada: el costo, la fecha de uso y el saldo inicial ya no se cambian (usa una revaluación o reversa la depreciación)');
-        const { error } = await sb.from('af_activos').update(reg).eq('id', actual.id); if (error) return window.FIN.aviso(errorTxt(error));
+        const { error } = await sb.from('af_activos').update(reg).eq('id', actual.id); if (error) return window.FIN.aviso(/codigo_barras/i.test(error.message || '') ? 'Falta ejecutar en Supabase el script 422 (código de barras de activos fijos).' : errorTxt(error));
         window.FIN.aviso('Activo guardado'); return cargar();
       }
       const pref = tipo.prefijo || `${tipo.codigo}-`;
       const n = Math.max(0, ...B.activos.filter((x) => x.codigo.startsWith(pref)).map((x) => Number(x.codigo.slice(pref.length)) || 0)) + 1;
       const compra = Number(d.compra) || null;
       const { data, error } = await sb.from('af_activos').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, codigo: `${pref}${String(n).padStart(4, '0')}`, tipo_id: tipo.id, compra_id: compra, ...reg }).select().single();
-      if (error) return window.FIN.aviso(errorTxt(error));
+      if (error) return window.FIN.aviso(/codigo_barras/i.test(error.message || '') ? 'Falta ejecutar en Supabase el script 422 (código de barras de activos fijos).' : errorTxt(error));
       let msg = `Activo ${data.codigo} dado de alta`;
       if (d.partida) {
         const total = r2(reg.costo + reg.iva + reg.gastos_adicionales);
