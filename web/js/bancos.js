@@ -146,7 +146,13 @@
   // (Imprimir o Guardar como PDF) aparece sobre el sistema y, al cerrarlo, se sigue trabajando. Una pestaña abierta
   // desde aquí comparte el proceso con el sistema: mientras su diálogo seguía abierto (o si se cerraba la pestaña con
   // el diálogo abierto) el sitio quedaba bloqueado hasta recargar la página.
+  // Al imprimir o descargar un reporte, Edge muestra su vista de impresión (o abre el PDF guardado) y la persona
+  // usa «Atrás» para volver: eso retrocedía a la pantalla anterior del historial, ajena al reporte. Se deja una
+  // entrada con la misma dirección, así «Atrás» se queda en la pantalla desde la que se generó el reporte.
+  function guardarRegreso() { try { if (!history.state?.finReporte) history.pushState({ finReporte: true }, '', location.href); } catch { /* sin historial */ } }
+  window.FIN_REGRESO = guardarRegreso;
   function marcoImpresion() {
+    guardarRegreso();
     document.querySelectorAll('iframe.fin-impresion').forEach((x) => x.remove());
     const fr = document.createElement('iframe');
     fr.className = 'fin-impresion'; fr.title = 'Impresión'; fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true');

@@ -134,6 +134,7 @@
   }
 
   async function generar(cfg) {
+    window.FIN_REGRESO?.(); // «Atrás» después de la descarga vuelve a esta pantalla
     const sb = window.FIN.sb;
     let ExcelJS;
     try { ExcelJS = await cargar(); } catch (err) { window.FIN.aviso(err.message); return false; }
