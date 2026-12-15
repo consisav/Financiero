@@ -8267,3 +8267,18 @@ tr.co-pagar td { background: #f6fbf7; }
 .af2-movs li { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); }
 .af2-movs span { color: var(--texto-suave); white-space: nowrap; } .af2-movs b { flex: 1; font-weight: 500; } .af2-movs em { font-style: normal; font-variant-numeric: tabular-nums; }
 @media (max-width: 1250px) { .af2-cols { grid-template-columns: 1fr; } .af2-kpis { grid-template-columns: repeat(3, 1fr); } .af2-ficha, .af2-lista { height: auto; } }
+/* Fotografía del activo (script 421). */
+.af2-ico-foto { padding: 0; border: 2px solid #ffffff55; overflow: hidden; cursor: zoom-in; width: 46px; height: 46px; }
+.af2-ico-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.af2-foto { position: relative; border-radius: 10px; }
+.af2-foto-img { display: block; width: 100%; height: 118px; padding: 0; border: 1px solid var(--borde); border-radius: 10px; background: #f8fafc; cursor: zoom-in; overflow: hidden; }
+.af2-foto-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.af2-foto-acc { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
+.af2-foto-acc .boton { background: #ffffffe6; padding: 3px 8px; font-size: 11.5px; }
+.af2-foto-vacia { width: 100%; min-height: 96px; border: 1.5px dashed #94a3b8; border-radius: 10px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--texto-suave); font-family: inherit; }
+.af2-foto-vacia i { font-size: 26px; color: var(--m-t, #6b7a25); } .af2-foto-vacia b { color: #13284a; font-size: 12.5px; } .af2-foto-vacia small { font-size: 11px; }
+.af2-foto-vacia:hover, .af2-arrastre .af2-foto-vacia, .af2-arrastre .af2-foto-img { border-color: var(--m-t, #6b7a25); background: color-mix(in srgb, var(--m-t, #6b7a25) 8%, #fff); }
+.af2-foto-nota { font-size: 12px; color: var(--texto-suave); margin: 4px 0; }
+.af2-visor { position: fixed; inset: 0; z-index: 9999; background: #0f172ae6; display: grid; place-items: center; cursor: zoom-out; padding: 30px; }
+.af2-visor figure { margin: 0; text-align: center; } .af2-visor img { max-width: 92vw; max-height: 84vh; border-radius: 8px; box-shadow: 0 10px 40px #0008; }
+.af2-visor figcaption { color: #e2e8f0; margin-top: 10px; font-size: 14px; }

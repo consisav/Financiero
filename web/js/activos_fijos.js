@@ -472,7 +472,7 @@
       const tp = B.tipo(v.tipo_id);
       const sub = a ? [nomTipo(B, a.tipo_id), [a.marca, a.modelo].filter(Boolean).join(' '), a.serie && `Serie ${a.serie}`, a.placa && `Placa ${a.placa}`, nomUbi(B, a.ubicacion_id), nomRes(B, a.responsable_id)].filter(Boolean).map(esc).join(' · ') : 'Escribe los datos o tómalos de una compra registrada';
       const puedeEliminar = a && !(B.L.get(a.id) || []).length && !H.tr.length && !H.rv.length && !H.bj.length;
-      const banda = `<header class="af2-banda"><span class="af2-ico"><i class="ti ${ICON[tp?.codigo] || 'ti-box'}" aria-hidden="true"></i></span>
+      const banda = `<header class="af2-banda">${fotoIco(a, ICON[tp?.codigo] || 'ti-box')}
         <div class="af2-tit"><h3>${a ? `${esc(a.codigo)} · ${esc(a.descripcion)}` : 'Nuevo activo'}</h3><p>${sub}${a ? ` ${marca(s.estado)}` : ''}</p></div>
         <div class="af2-acc">${a ? btn('etiqueta', 'ti-barcode', 'Etiqueta') : ''}${puedeEliminar && !dis ? btn('eliminar', 'ti-trash', '', 'title="Eliminar el activo"', 'secundario-sm rp-peligro') : ''}${!dis ? btn('guardar', 'ti-device-floppy', a ? 'Guardar cambios' : 'Dar de alta', '', 'primario-sm af2-guardar') : ''}</div></header>
         ${dis ? `<p class="tk-aviso af2-aviso"><i class="ti ti-ban" aria-hidden="true"></i> Dado de baja el ${fmt.fechaDia(a.fecha_baja)}: la ficha ya no se modifica.</p>` : ''}`;
@@ -521,10 +521,75 @@
         ${inp('pct_fiscal', '% fiscal (ISR)', 'type="number" step="0.01" min="0"')}${mon('valor_residual', 'Residual')}${sel('inicio', 'Inicio', opt([{ v: 'MES_SIGUIENTE', t: 'Mes siguiente' }, { v: 'MISMO_MES', t: 'Mismo mes' }], v.inicio, 'v', (x) => x.t, null), dis)}
         <label class="pc-check af2-3"><input type="checkbox" name="deprecia" ${v.deprecia !== false ? 'checked' : ''} ${dis}> Se deprecia</label></div>
         ${cuadro}${graf}
+        <h4 class="af2-h2"><i class="ti ti-photo" aria-hidden="true"></i> Fotografía</h4>${fotoBox(a, dis)}
         ${movs.length ? `<h4 class="af2-h2"><i class="ti ti-timeline" aria-hidden="true"></i> Movimientos</h4><ul class="af2-movs">${movs.map((x) => `<li><span>${fmt.fechaDia(x.f)}</span><b>${esc(x.t)}</b>${x.m != null ? `<em>${fmt.monto(x.m)}</em>` : ''}${marca(x.e)}</li>`).join('')}</ul>` : ''}</section>`;
       ctx.pDet.innerHTML = `<div class="af-dos af2">${lista}<section class="af-ficha af2-ficha"><form class="af-form af2-form" novalidate>${banda}${kpis}<div class="af2-cols">${c1}${c2}${c3}</div></form>${C ? datalistCuentas('af-ctas', C.lista) : ''}</section></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
+      if (a?.foto_ruta) mostrarFoto(a);
     }
+    // ---------- Fotografía del activo (script 421): bucket privado «activos-fijos», enlaces firmados ----------
+    const BUCKET = 'activos-fijos', fotos = new Map();
+    const errFoto = (e) => (/foto_ruta|bucket|not found|schema cache/i.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 421 (fotografía de activos fijos).' : errorTxt(e));
+    const fotoIco = (a, icono) => (a?.foto_ruta ? '<button type="button" class="af2-ico af2-ico-foto" data-accion="foto-ver" title="Ver la fotografía"><img data-foto-img alt=""></button>' : `<span class="af2-ico"><i class="ti ${icono}" aria-hidden="true"></i></span>`);
+    function fotoBox(a, dis) {
+      const entrada = '<input type="file" accept="image/jpeg,image/png,image/webp" data-foto-in hidden>';
+      if (!a) return '<p class="af2-foto-nota"><i class="ti ti-camera" aria-hidden="true"></i> Da de alta el activo para adjuntar su fotografía.</p>';
+      if (a.foto_ruta) return `<div class="af2-foto"><button type="button" class="af2-foto-img" data-accion="foto-ver" title="Ver en grande"><img data-foto-img alt="Fotografía de ${esc(a.codigo)}"></button>
+        ${dis ? '' : `<div class="af2-foto-acc">${btn('foto', 'ti-camera', 'Cambiar')}${btn('foto-quitar', 'ti-trash', '', 'title="Quitar la fotografía"', 'secundario-sm rp-peligro')}</div>`}${entrada}</div>`;
+      return dis ? '<p class="af2-foto-nota">Sin fotografía.</p>' : `<div class="af2-foto"><button type="button" class="af2-foto-vacia" data-accion="foto"><i class="ti ti-camera-plus" aria-hidden="true"></i><b>Adjuntar fotografía</b><small>Haz clic o arrastra la imagen aquí · JPG, PNG o WEBP</small></button>${entrada}</div>`;
+    }
+    async function mostrarFoto(a) {
+      try {
+        let x = fotos.get(a.foto_ruta);
+        if (!x || x.t < Date.now()) { const r = await sb.storage.from(BUCKET).createSignedUrl(a.foto_ruta, 3600); if (r.error) throw r.error; x = { u: r.data.signedUrl, t: Date.now() + 3300000 }; fotos.set(a.foto_ruta, x); }
+        cont.querySelectorAll('[data-foto-img]').forEach((i) => { i.src = x.u; });
+      } catch (e) { /* sin acceso a la imagen: queda el recuadro vacío */ }
+    }
+    // Cambia solo la foto en pantalla (no se pierde lo que se esté escribiendo en la ficha).
+    function refrescarFoto(a) {
+      const t = B.tipo(a.tipo_id), ICON = { VEH: 'ti-car', CMP: 'ti-device-desktop', MOB: 'ti-armchair', HER: 'ti-tool', EDI: 'ti-building', INM: 'ti-building-estate', TER: 'ti-map-2', MAQ: 'ti-settings' };
+      const ico = cont.querySelector('.af2-banda .af2-ico'); if (ico) ico.outerHTML = fotoIco(a, ICON[t?.codigo] || 'ti-box');
+      const box = cont.querySelector('.af2-foto'); if (box) box.outerHTML = fotoBox(a, '');
+      if (a.foto_ruta) mostrarFoto(a);
+    }
+    // Las fotos grandes del teléfono se reducen a 1600 px en JPEG antes de subir.
+    async function reducir(file) {
+      try {
+        const bm = await Promise.race([createImageBitmap(file), new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), 6000))]), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+        if (k === 1 && file.size < 1500000) return file;
+        const cv = document.createElement('canvas'); cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k);
+        cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
+        const b = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.85));
+        return b && b.size < file.size ? b : file;
+      } catch (e) { return file; }
+    }
+    async function subirFoto(file) {
+      const a = actual; if (!a || !file) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return window.FIN.aviso('La fotografía debe ser JPG, PNG o WEBP');
+      const b = await reducir(file); if (b.size > 10485760) return window.FIN.aviso('La imagen pasa de 10 MB');
+      const tipo = b.type || file.type, ruta = `${ctx.sel.loc}/${a.id}/foto-${Date.now()}.${tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg'}`;
+      window.FIN.aviso('Subiendo la fotografía…');
+      const up = await sb.storage.from(BUCKET).upload(ruta, b, { contentType: tipo, upsert: true }); if (up.error) return window.FIN.aviso(errFoto(up.error));
+      const { error } = await sb.from('af_activos').update({ foto_ruta: ruta }).eq('id', a.id);
+      if (error) { await sb.storage.from(BUCKET).remove([ruta]); return window.FIN.aviso(errFoto(error)); }
+      if (a.foto_ruta) await sb.storage.from(BUCKET).remove([a.foto_ruta]);
+      a.foto_ruta = ruta; window.FIN.aviso('Fotografía adjuntada'); refrescarFoto(a);
+    }
+    async function quitarFoto() {
+      const a = actual; if (!a?.foto_ruta || !confirm(`¿Quitar la fotografía de ${a.codigo}? Se borra el archivo y no se puede deshacer.`)) return;
+      const { error } = await sb.from('af_activos').update({ foto_ruta: null }).eq('id', a.id); if (error) return window.FIN.aviso(errFoto(error));
+      await sb.storage.from(BUCKET).remove([a.foto_ruta]); a.foto_ruta = null; window.FIN.aviso('Fotografía quitada'); refrescarFoto(a);
+    }
+    function verFoto() {
+      const src = cont.querySelector('[data-foto-img]')?.src; if (!src || !actual) return;
+      const d = document.createElement('div'); d.className = 'af2-visor'; d.title = 'Clic o Esc para cerrar';
+      d.innerHTML = `<figure><img src="${src}" alt=""><figcaption>${esc(actual.codigo)} · ${esc(actual.descripcion)}</figcaption></figure>`;
+      const cerrar = () => { d.remove(); document.removeEventListener('keydown', tecla); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+      d.addEventListener('click', cerrar); document.addEventListener('keydown', tecla); document.body.appendChild(d);
+    }
+    cont.addEventListener('dragover', (e) => { if (e.target.closest('.af2-foto')) { e.preventDefault(); e.target.closest('.af2-foto').classList.add('af2-arrastre'); } });
+    cont.addEventListener('dragleave', (e) => { e.target.closest('.af2-foto')?.classList.remove('af2-arrastre'); });
+    cont.addEventListener('drop', (e) => { const z = e.target.closest('.af2-foto'); if (!z) return; e.preventDefault(); z.classList.remove('af2-arrastre'); subirFoto(e.dataTransfer.files[0]); });
     async function cargarCompras() {
       const desde = `${Number(fmt.hoy().slice(0, 4)) - 1}${fmt.hoy().slice(4)}`;
       const { data } = await sb.from('compras').select('id, serie, documento, fecha_documento, proveedor_nombre, nit, valor_total, iva, base, estado').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVA').gte('fecha_documento', desde).order('fecha_documento', { ascending: false }).limit(400);
@@ -591,6 +656,7 @@
       const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { actual = null; nuevo = false; return cargar(null); }
       if (e.target.name === 'estado' && e.target.closest('.bk-filtros')) { estado = e.target.value; return pintar(); }
       if (e.target.name === 'rep_mes') { repMes = e.target.value; return; }
+      if (e.target.matches('[data-foto-in]')) { const fl = e.target.files[0]; e.target.value = ''; return subirFoto(fl); }
       const f = e.target.closest('form.af-form'); if (!f) return;
       if (e.target.name === 'tipo_id') tipoCambio(f);
       if (e.target.name === 'pct_contable' && num(e.target.value) > 0) f.vida_util_meses.value = Math.round(1200 / num(e.target.value));
@@ -611,13 +677,18 @@
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'nuevo') { if (!B.ubicaciones.length || !B.responsables.length) window.FIN.aviso('Primero registra las ubicaciones y los responsables en Catálogos'); nuevo = true; actual = null; await cargarCompras(); return pintar(); }
       if (a === 'guardar') return guardar();
+      if (a === 'foto') return cont.querySelector('[data-foto-in]')?.click();
+      if (a === 'foto-ver') return verFoto();
+      if (a === 'foto-quitar') return quitarFoto();
       if (a === 'etiqueta' && actual) return etiquetas(ctx, B, [actual]);
       if (a === 'rep-dep') { if (!repMes) return window.FIN.aviso('Elige el mes del reporte'); return reporteDepreciacion(ctx, B, C, kFecha(`${repMes}-01`)); }
       if (a === 'etiquetas') { const vs = visibles(); if (!vs.length) return window.FIN.aviso('No hay activos'); return etiquetas(ctx, B, vs); }
       if (a === 'eliminar' && actual) {
         if (!confirm(`¿Eliminar el activo ${actual.codigo}? Se borra la ficha y no se puede deshacer.`)) return;
         try { if (actual.partida_alta_id) await anularPartida(ctx, actual.partida_alta_id, `Eliminación del activo ${actual.codigo}`); } catch (er) { return window.FIN.aviso(errorTxt(er)); }
-        const { error } = await sb.from('af_activos').delete().eq('id', actual.id); if (error) return window.FIN.aviso(errorTxt(error)); actual = null; window.FIN.aviso('Activo eliminado'); cargar(null);
+        const { error } = await sb.from('af_activos').delete().eq('id', actual.id); if (error) return window.FIN.aviso(errorTxt(error));
+        if (actual.foto_ruta) await sb.storage.from(BUCKET).remove([actual.foto_ruta]);
+        actual = null; window.FIN.aviso('Activo eliminado'); cargar(null);
       }
     });
     iniciar();
