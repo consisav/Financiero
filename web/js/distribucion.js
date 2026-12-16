@@ -258,6 +258,13 @@
   }
   const deptoOps = (B) => B.deptos.filter((d) => !B.deptos.some((y) => y.nombre === d.nombre && y.id < d.id)).map((d) => [d.id, d.nombre]);
   const muniOps = (B, x) => B.munis.filter((m) => m.departamento_id === x?.departamento_id).map((m) => [m.id, m.nombre]);
+  // Ciudad de Guatemala (departamento y municipio Guatemala): lugar propuesto por omisión, se puede cambiar.
+  const normGeo = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase();
+  function guatemala(B) {
+    const deps = B.deptos.filter((d) => normGeo(d.nombre) === 'GUATEMALA').sort((a, b) => a.id - b.id);
+    for (const d of deps) { const m = B.munis.find((x) => x.departamento_id === d.id && normGeo(x.nombre) === 'GUATEMALA'); if (m) return { departamento_id: d.id, municipio_id: m.id }; }
+    return deps[0] ? { departamento_id: deps[0].id, municipio_id: null } : {};
+  }
   const nomMuni = (B, id) => B.munis.find((m) => m.id === id)?.nombre || '';
   const nomDepto = (B, id) => B.deptos.find((m) => m.id === id)?.nombre || '';
   const vence = (f) => { if (!f) return ''; const d = (new Date(`${f}T12:00:00`) - new Date()) / 864e5; return `<span class="${d < 0 ? 'pc-rojo' : d < 30 ? 'dr-ambar' : ''}">${esc(fmt.fechaDia(f))}</span>`; };
@@ -268,7 +275,7 @@
     ayuda: 'Divide el territorio de distribución por departamento, municipio y zonas (p. ej. Guatemala · Mixco · zonas 1, 4 y 7). Las rutas y los puntos de entrega se agrupan por zona.',
     columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Zona', (x) => `<span class="dr-color" style="--c:${esc(x.color)}"></span>${esc(x.nombre)}`], ['Departamento', (x, B) => esc(nomDepto(B, x.departamento_id))], ['Municipio', (x, B) => esc(nomMuni(B, x.municipio_id))], ['Zonas', (x) => esc(x.zonas || '')]],
     buscar: (x, B) => `${x.codigo} ${x.nombre} ${nomMuni(B, x.municipio_id)} ${x.zonas || ''}`,
-    nuevo: (B, fs) => ({ codigo: `Z${String(fs.length + 1).padStart(2, '0')}`, color: '#2f6fd6', activo: true }),
+    nuevo: (B, fs) => ({ codigo: `Z${String(fs.length + 1).padStart(2, '0')}`, color: '#2f6fd6', activo: true, ...guatemala(B), nombre: fs.length ? '' : 'Ciudad de Guatemala' }),
     campos: [{ k: 'codigo', t: 'Código', req: true, max: 12 }, { k: 'nombre', t: 'Nombre', req: true, max: 80, ancho: 'dr-2' },
       { k: 'departamento_id', t: 'Departamento', tipo: 'select', opciones: deptoOps }, { k: 'municipio_id', t: 'Municipio', tipo: 'select', opciones: muniOps },
       { k: 'zonas', t: 'Zonas / colonias', max: 120, ph: '1, 4, 7 · Col. El Naranjo', ancho: 'dr-2' }, { k: 'color', t: 'Color en el mapa', tipo: 'color', def: '#2f6fd6' },
