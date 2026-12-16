@@ -14,6 +14,8 @@ const PEND = path.resolve(__dirname, '../../supabase/pendientes');
   if (!process.env.SUPABASE_DB_URL) { console.log('Falta la variable SUPABASE_DB_URL.'); process.exit(1); }
   const db = new Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false }, statement_timeout: 0 });
   await db.connect();
+  // El pooler de Supabase no aplica statement_timeout de la conexión: se fija en la sesión (los scripts grandes tardan varios minutos).
+  await db.query('set statement_timeout = 0');
   db.on('notice', (n) => console.log('   · ' + n.message));
   const parte = (f) => { const m = f.match(/_parte_(\d+)_de_/); return m ? Number(m[1]) : 0; };
   for (const num of nums) {

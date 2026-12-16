@@ -123,6 +123,8 @@ alter table public.centros_costo add column if not exists creado_al_migrar boole
 alter table public.centros_costo add column if not exists tipo_cuenta_id bigint references public.tipos_cuenta (id) on delete set null; -- 427
 alter table public.centros_costo add column if not exists tipo_cuenta_anterior integer; -- 427
 alter table public.centros_costo add column if not exists proyecto_anterior integer; -- 427
+alter table public.centros_costo add column if not exists centro_mayor_anterior text; -- 427
+comment on column public.centros_costo.centro_mayor_anterior is 'Centro mayor declarado en el sistema anterior (PRE_CENTROS.CENTRO_MAYOR), aunque no sea prefijo del código.'; -- 427
 create index if not exists centros_cuentas_centro_idx on public.centros_cuentas (centro_id); -- 427
 create index if not exists centros_cuentas_cuenta_idx on public.centros_cuentas (cuenta_id); -- 427
 alter table public.proveedores add column if not exists fax text; -- 428
@@ -550,6 +552,7 @@ alter table public.factura_venta_contable add column if not exists haber_mi nume
 alter table public.factura_venta_contable add column if not exists cuenta_codigo_anterior text; -- 448
 alter table public.factura_venta_contable add column if not exists version_cuenta_anterior integer; -- 448
 create unique index if not exists facturas_venta_factura_anterior on public.facturas_venta (localidad_id, factura_anterior) where factura_anterior is not null; -- 448
+create index if not exists facturas_venta_localidad_numero on public.facturas_venta (localidad_id, numero); -- 448
 alter table public.facturas_venta add column if not exists datos_anteriores jsonb; -- 449
 comment on column public.facturas_venta.datos_anteriores is 'Columnas del sistema anterior sin campo propio (constructora, urbanización, lote, desembolso, empleado, cierre…), con su nombre original.'; -- 449
 alter table public.partidas add column if not exists origen_anterior text; -- 451
