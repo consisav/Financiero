@@ -195,10 +195,17 @@
               <span class="dr-esp"></span>${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}`
             : `<p class="ck-elige"><i class="ti ${op.icono}" aria-hidden="true"></i> Elige un registro de la lista${ed() ? ' o crea uno nuevo' : ''}.</p>`}</form>
         </div></div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
+      window.CUENTAS_XLSX.ajustarAlto(cont); ajustarCat();
       if (op.alPintar && x) op.alPintar(ctx, x, B, ed(), nuevo);
       if (op.cascada) op.cascada(ctx.pDet.querySelector('.dr-ficha'), B, x);
     }
+    // La lista y la ficha ocupan el alto de la ventana: la lista se desplaza sola y la ficha queda siempre a la vista.
+    function ajustarCat() {
+      const c = ctx.pDet.querySelector('.dr-cat-c'); if (!c) return;
+      if (innerWidth < 1100) { c.style.height = ''; return; }
+      c.style.height = `${Math.max(420, innerHeight - c.getBoundingClientRect().top - 14)}px`;
+    }
+    window.addEventListener('resize', () => { if (cont.isConnected) ajustarCat(); });
     async function guardar(form) {
       const el = form.elements, error = form.querySelector('.modal-error'); error.textContent = '';
       const d = {};
