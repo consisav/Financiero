@@ -8539,3 +8539,40 @@ body .cf-form .vfp .lov-campo button { height: 28px; }
 .vfb2 .cf-art-tabla col.w-fecha { width: 100px; } .vfb2 .cf-art-tabla col.w-lote { width: 80px; }
 .vfb2 .cf-art-tabla col.w-tot { width: 88px; } .vfb2 .cf-art-tabla col.w-cu { width: 74px; }
 .vfb2 .cf-art-tabla { min-width: 990px; }
+/* Paletas: rejilla de 6 columnas, encabezado de una línea y sin scroll en la columna */
+.vfb2 > .vfp { overflow: hidden; gap: 4px; }
+.vfp-pal.abierta { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.vfp-pal.abierta > .vfp-cuerpo { overflow: auto; min-height: 0; }
+.vfp-cab { display: flex !important; align-items: center; gap: 7px; padding: 6px 10px; min-height: 32px; }
+.vfp-cab > small { flex: 1 1 auto; min-width: 0; text-align: right; grid-row: auto !important; }
+.vfp-cab > .fel-marca { flex: none; }
+.vfp-cab > .vfp-flecha { flex: none; }
+.vfp-pal.abierta .vfp-cab { padding-bottom: 3px; }
+#vista .vfp .vfp-pal.abierta > .vfp-cuerpo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px 8px; align-items: end; padding: 0 10px 8px; }
+#vista .vfp .vfp-cuerpo :is(.dpb-g, .vfb-g, .fel-g5, .vf-checks, .cfx) { display: contents !important; }
+#vista .vfp .vfp-cuerpo :is(.dpb-g, .vfb-g, .fel-g5, .vf-checks, .cfx) > * { grid-column: span 3 !important; }
+#vista .vfp .vfp-cuerpo > :is(.fel-banda, .vfp-control, datalist) { grid-column: 1 / -1 !important; }
+#vista .vfp .vfp-cuerpo .campo { gap: 1px; font-size: 10.5px; }
+#vista .vfp .vfp-cuerpo .campo > span { font-size: 10.5px; line-height: 1.2; }
+body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important; padding: 2px 6px !important; font-size: 12.5px !important; }
+#vista .vfp .vfp-cuerpo .lov-campo button { height: 26px !important; width: 26px; }
+#vista .vfp .vfp-cuerpo :is(.pc-check, .vf-chk) { height: 26px; padding: 0; font-size: 11.5px; gap: 4px; overflow: hidden; }
+#vista .vfp .vfp-cuerpo :is(.pc-check, .vf-chk) input { width: 15px; height: 15px; flex: none; }
+/* anchos por campo (de 6 columnas) */
+#vista .vfp .vfp-cuerpo :is(.campo, .pc-check):has([name=nombre], [name=direccion], [name=direccion_envio], [name=tipo_documento], [name=vendedor_id], [name=proveedor], [name=tipo_documento_id]) { grid-column: span 6 !important; }
+#vista .vfp .vfp-cuerpo :is(.campo, .pc-check):has([name=cliente_codigo], [name=tipo_dte], [name=tipo_cambio], [name=forma_pago], [name=dias_credito], [name=fecha_cobro], [name=contrasena], [name=modo_entrega], [name=unificar_productos], [name=generico], [name=exento_iva], [name=agente_retenedor], [name=retencion_isr], [name=pct_retencion_iva], [data-calc=retiva], [name=monto_retencion_isr], [name=clasificacion], [name=cuenta_por_cobrar], [name=incoterm], [name=mes_presentacion], [name=anio_presentacion], [name=compra_inventario], [name=serie], [name=documento], [name=fecha_documento], [name=fecha_vencimiento], [name=retencion_valor], [name=retencion_fecha], [name=retencion_formulario]) { grid-column: span 2 !important; }
+#vista .vfp .vfp-cuerpo .pc-check:has([name=consumidor_final]) { grid-column: span 1 !important; }
+#vista .vfp .vfp-cuerpo :is(.campo):has([name=tipo_factura], [name=moneda_id], [name=lab_fab]) { grid-column: span 4 !important; }
+#vista .vfp .vfp-cuerpo .cf-numero { grid-column: span 2 !important; }
+#vista .vfp .vfp-cuerpo .cf-checks { grid-column: 1 / -1 !important; display: flex; gap: 2px 14px; flex-wrap: wrap; }
+#vista .vfp .vfp-cuerpo .cf-tit { grid-column: 1 / -1 !important; }
+#vista .vfp .vfp-cuerpo .cfx > :is(.campo, .cc-calc, .cf-inguat) { grid-column: span 2; }
+#vista .vfp .vfp-cuerpo .cf-fiscal-x, #vista .vfp .vfp-pal[data-pal=FISCAL] .cfx > * { grid-column: span 2 !important; }
+#vista .vfp .vfp-pal[data-pal=FISCAL] .cfx > .cf-tit { grid-column: 1 / -1 !important; }
+#vista .vfp .vfp-pal[data-pal=PROV] .cfx > .campo:not(:has([name=proveedor])) { grid-column: span 3 !important; }
+#vista .vfp .vfp-cuerpo .cc-calc { height: 26px; }
+#vista .vfp .fel-banda { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 8px; gap: 2px 8px; margin-bottom: 2px; }
+#vista .vfp .fel-banda input { height: 22px !important; }
+#vista .vfp .vfp-pal.abierta > .vfp-cuerpo { grid-auto-flow: row dense; }
+#vista .vfp .vfp-cuerpo :is(.pc-check, .vf-chk) { white-space: normal; line-height: 1.1; }
+#vista .vfp .vfp-pal[data-pal=FISCAL] .cfx > .cf-tit { display: none; }
