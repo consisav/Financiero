@@ -67,7 +67,7 @@
       ctx.pDet.innerHTML = '<p class="vacio">Cargando clientes, productos, precios y existencias…</p>';
       const [c, p, t, pr, ex, b] = await Promise.all([
         window.UI.todo(sb.from('clientes').select('id, codigo, nombre, documento, tipo_documento, tipo_precio_id, forma_pago, dias_credito, vendedor_id, bodega_id, estado').eq('localidad_id', loc).order('nombre').order('id')),
-        window.UI.todo(sb.from('productos').select('id, codigo, codigo_producto, nombre, estado').eq('localidad_id', loc).order('nombre').order('id')),
+        window.UI.todo(sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, estado').eq('localidad_id', loc).order('nombre').order('id')),
         sb.from('tipos_precio').select('id, codigo, nombre, activo').eq('localidad_id', loc).order('codigo'),
         window.UI.todo(sb.from('producto_precios').select('producto_id, tipo_precio_id, precio').eq('localidad_id', loc).order('producto_id').order('tipo_precio_id')),
         window.UI.todo(sb.from('existencias').select('producto_id, bodega_id, existencia').eq('localidad_id', loc).order('producto_id').order('bodega_id')),
@@ -614,16 +614,52 @@
         return elegirCliente(c || null);
       }
       if (t.dataset.l === 'producto') {
+        if (t.dataset.hecho === t.value) return;
         leer();
         const l = est.lineas[Number(t.closest('tr').dataset.i)];
         const v = t.value.trim().toUpperCase();
-        let p = v ? est.productos.find((x) => etqProd(x).toUpperCase() === v || String(x.codigo_producto || '').toUpperCase() === v || String(x.codigo) === v) : null;
-        if (v && !p) { const parc = est.productos.filter((x) => x.nombre.toUpperCase().includes(v)); if (parc.length === 1) p = parc[0]; }
-        ponerProducto(l, p); if (!p) l.texto = t.value;
-        if (p && est.lineas[est.lineas.length - 1] === l) est.lineas.push(nuevaLinea());
+        const p = buscarProd(v);
+        if (p) return colocar(Number(t.closest('tr').dataset.i), p, false);
+        ponerProducto(l, null); l.texto = t.value;
         pintar();
-        if (p) ctx.pDet.querySelector(`tr[data-i="${est.lineas.indexOf(l)}"] [data-l=cantidad]`)?.select();
       }
+    });
+    // Busca por código de barras, código de producto, código interno, nombre completo o una sola coincidencia parcial.
+    function buscarProd(texto) {
+      const v = String(texto || '').trim().toUpperCase(); if (!v) return null;
+      let p = window.LECTOR.buscar(est.productos, v) || est.productos.find((x) => etqProd(x).toUpperCase() === v);
+      if (!p) { const parc = est.productos.filter((x) => x.nombre.toUpperCase().includes(v)); if (parc.length === 1) p = parc[0]; }
+      return p || null;
+    }
+    // Coloca el producto en la fila i: si ya está en la venta le suma 1 a esa fila (no se repite) y deja el cursor
+    // en la fila siguiente, lista para el próximo producto o la próxima lectura del lector.
+    function colocar(i, p, pitar) {
+      leer();
+      const x = est.lineas[i], vacia = (y) => !y.producto_id && !String(y.texto || '').trim();
+      let destino = est.lineas.find((y, j) => j !== i && y.producto_id === p.id);
+      if (destino) { destino.cantidad = Math.round((Number(destino.cantidad || 0) + 1) * 10000) / 10000; if (x && x.producto_id !== p.id) Object.assign(x, nuevaLinea()); }
+      else if (x && x.producto_id === p.id) { destino = x; if (pitar) x.cantidad = Math.round((Number(x.cantidad || 0) + 1) * 10000) / 10000; }
+      else { destino = x || nuevaLinea(); if (!x) est.lineas.push(destino); ponerProducto(destino, p); destino.cantidad = 1; }
+      const k = est.lineas.indexOf(destino);
+      let sig = est.lineas.findIndex((y, j) => j > Math.max(i, k) && vacia(y));
+      if (sig < 0) sig = est.lineas.findIndex(vacia);
+      if (sig < 0) { est.lineas.push(nuevaLinea()); sig = est.lineas.length - 1; }
+      pintar();
+      if (pitar) window.LECTOR.pitar(true);
+      const trK = ctx.pDet.querySelector(`tr[data-i="${k}"]`); trK?.classList.add('lb-ultima');
+      const tr = ctx.pDet.querySelector(`tr[data-i="${sig}"]`);
+      if (tr) { tr.scrollIntoView({ block: 'nearest' }); tr.querySelector('[data-l=producto]')?.focus(); }
+    }
+    // Enter en el producto (lo que envía el lector de código de barras al final de cada lectura).
+    cont.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (t.dataset?.l !== 'producto' || e.key !== 'Enter' || !editable()) return;
+      e.preventDefault();
+      const v = t.value.trim(); if (!v) return;
+      t.dataset.hecho = t.value;
+      const p = buscarProd(v);
+      if (!p) { window.LECTOR.pitar(false); window.FIN.aviso(`El código ${window.LECTOR.limpio(v)} no existe en el catálogo de productos`); t.select(); return; }
+      colocar(Number(t.closest('tr').dataset.i), p, true);
     });
     cont.addEventListener('input', (e) => { if (e.target.dataset.l === 'cantidad' || e.target.dataset.l === 'precio') leer(); });
     cont.addEventListener('click', async (e) => {
