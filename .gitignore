@@ -281,3 +281,8 @@ supabase/pendientes/382_verificar_consisav_org10.sql
 # Activos fijos de Tecnoalsa (nombres de proveedores y personas): solo local.
 supabase/pendientes/420_activos_fijos_tecnoalsa.sql
 supabase/migrations/20261215000420_activos_fijos_tecnoalsa.sql
+
+# Migracion de Videlco (organizacion 13 · GRUPO DESARROLLOS VIDELCO, «Informacion Videlco al 14-12-2026»), scripts 424 en adelante:
+# traen NIT, nombres de personas y proveedores y cuentas bancarias: solo local. La estructura nueva va en migrations/20261216000424_videlco_estructura.sql.
+supabase/pendientes/*_videlco.sql
+supabase/pendientes/*_videlco_parte_*.sql
