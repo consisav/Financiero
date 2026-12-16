@@ -109,6 +109,49 @@
       const tr = ctx.pDet.querySelector(`tr[data-linea="${lineaSel}"]`); if (tr) { tr.classList.add('lb-ultima'); tr.scrollIntoView({ block: 'nearest' }); }
       L.enfocar(ctx.pDet);
     }
+    const lineaVacia = (y) => !y.producto_id && !String(y.descripcion || '').trim();
+    // Lecturas en cola: la que llega mientras se procesa la anterior va a la fila siguiente (i = null).
+    let lecturasPend = 0, filaSiguiente = null;
+    async function leerEnFila(i, codigo) {
+      const L = window.LECTOR;
+      if (!editable()) return;
+      leerTablas();
+      if (i == null) i = filaSiguiente != null && lineas[filaSiguiente] && lineaVacia(lineas[filaSiguiente]) ? filaSiguiente : lineas.findIndex(lineaVacia);
+      if (i < 0) { lineas.push(nuevaLinea()); i = lineas.length - 1; }
+      const p = porCodigoProd(codigo) || L.buscar(productos, codigo);
+      if (!p || p.estado !== 'ACTIVO') {
+        L.pitar(false); repintar();
+        L.mensaje(ctx.pDet, p ? `${p.nombre} está inactivo` : `El código ${L.limpio(codigo)} no existe en el catálogo de productos`, 'error');
+        const inp = ctx.pDet.querySelector(`tr[data-linea="${i}"] [data-l=producto]`); if (inp) { inp.value = ''; inp.focus(); }
+        return;
+      }
+      const tp = Number(ctx.pDet.querySelector('[name=tipo_precio_id]')?.value) || null;
+      const x = lineas[i];
+      // Si el producto ya está en otra fila se le suma 1 allí: no se repite el producto en otra línea.
+      let destino = lineas.find((y, j) => j !== i && y.producto_id === p.id);
+      if (destino) {
+        destino.cantidad = Math.round(((Number(destino.cantidad) || 0) + 1) * 10000) / 10000;
+        if (x && x.producto_id !== p.id) Object.assign(x, nuevaLinea());
+      } else if (x && x.producto_id === p.id) {
+        destino = x; x.cantidad = Math.round(((Number(x.cantidad) || 0) + 1) * 10000) / 10000;
+      } else {
+        destino = x || nuevaLinea(); if (!x) lineas.push(destino);
+        llenarLinea(destino, p, tp); destino.cantidad = 1;
+        await ponerLote(destino);
+      }
+      // La fila siguiente para la próxima lectura: la primera vacía después; si no hay, se crea sola.
+      const k = lineas.indexOf(destino);
+      let sig = lineas.findIndex((y, j) => j > Math.max(i, k) && lineaVacia(y));
+      if (sig < 0) sig = lineas.findIndex((y) => lineaVacia(y));
+      if (sig < 0) { lineas.push(nuevaLinea()); sig = lineas.length - 1; }
+      lineaSel = k; filaSiguiente = sig;
+      repintar();
+      L.pitar(true);
+      L.mensaje(ctx.pDet, `${p.nombre} · cantidad ${destino.cantidad}${destino.precio ? ` · Q ${fmt.monto(destino.precio)}` : ' · sin precio en este tipo de precio'}`, destino.precio ? 'ok' : 'aviso');
+      ctx.pDet.querySelector(`tr[data-linea="${k}"]`)?.classList.add('lb-ultima');
+      const tr = ctx.pDet.querySelector(`tr[data-linea="${sig}"]`);
+      if (tr) { tr.scrollIntoView({ block: 'nearest' }); tr.querySelector('[data-l=producto]')?.focus(); }
+    }
     async function ponerLote(x) {
       if (!x?.producto_id || x.tipo !== 'BIEN') return;
       try {
@@ -879,10 +922,11 @@
       if (n === 'tipo_precio_id') { leerTablas(); const tp = Number(e.target.value) || null; lineas.forEach((x) => { if (x.producto_id && tp) { const p = precioDe(x.producto_id, tp); if (p) x.precio = p; } }); return repintar(); }
       if (n === 'moneda_id') form.elements.tipo_cambio.value = ctx.moneda(Number(e.target.value))?.iso === 'GTQ' ? form.elements.tipo_cambio.value : ctx.moneda(Number(e.target.value))?.cambio || 1;
       const prod = e.target.closest('[data-l=producto]');
+      if (prod && prod.dataset.leido) return;
       if (prod) {
         leerTablas();
         const tr = prod.closest('tr'); const x = lineas[Number(tr.dataset.linea)];
-        const p = porCodigoProd(prod.value);
+        const p = porCodigoProd(prod.value) || window.LECTOR.buscar(productos, prod.value);
         if (p) { llenarLinea(x, p, Number(form.elements.tipo_precio_id.value) || null); lineaSel = Number(tr.dataset.linea); return ponerLote(x).then(() => repintar()); }
         x.producto_id = null; x.producto_codigo = Number(prod.value) || null;
         return repintar();
@@ -915,6 +959,7 @@
       listaLotes(l);
     });
     cont.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('tr[data-linea] [data-l=producto]')) { e.preventDefault(); const c = e.target.value; if (!c.trim()) return; e.target.dataset.leido = '1'; e.target.value = ''; const i = lecturasPend ? null : Number(e.target.closest('tr').dataset.linea); lecturasPend++; enCola(() => leerEnFila(i, c).finally(() => { lecturasPend--; })); return; }
       if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); }
     });
     cont.addEventListener('click', async (e) => {

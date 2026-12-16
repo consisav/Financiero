@@ -774,39 +774,43 @@
       const otros = articulos.filter((a) => !(a.id && a.inventariado));
       if (otros.length) { const r = await sb.from('compra_articulos').insert(otros.map((a) => ({ compra_id: id, linea: ++n, producto_id: a.producto_id, serie: a.serie || null, ...fechasArt(a), cantidad: a.cantidad, costo_unitario: a.costo_unitario || 0, descuento: a.descuento || 0, costo_extra: a.costo_extra || 0, inventario: !!a.inventario, exento: !!a.exento, ingreso_linea_id: a.ingreso_linea_id || null }))); if (r.error) throw r.error; }
     }
+    // «Agregar artículo» (escrito o leído con el lector): si el producto ya está en la compra se le suma 1 en su fila;
+    // el cursor se queda en la casilla para la siguiente lectura.
     function agregarArticulo(texto) {
-      const t = String(texto || '').trim().toUpperCase();
-      const pd = productos.find((p) => prodTxt(p).toUpperCase() === t) || window.LECTOR.buscar(productos, t);
-      if (!pd) return window.FIN.aviso('Ese producto no está en el catálogo: créalo con «Crear producto»');
-      leerFilas();
-      articulos.push({ producto_id: pd.id, serie: '', cantidad: 1, costo_unitario: Number(pd.precio_costo) || 0, descuento: 0, costo_extra: 0, inventario: true, exento: false, inventariado: false });
-      repintar();
-      const ins = ctx.pDet.querySelectorAll('[data-a=cantidad]'); ins[ins.length - 1]?.select();
+      const t = String(texto || '').trim().toUpperCase(); if (!t) return;
+      const pd = productos.find((p) => prodTxt(p).toUpperCase() === t);
+      enCola(() => (pd ? sumarArticulo(pd, '[data-agregar-art]') : escanear(t, '[data-agregar-art]')));
     }
     // Lector de código de barras: agrega el artículo con su último costo; si ya está en la compra (sin serie), le suma 1.
     const enCola = window.LECTOR.cola();
-    function escanear(codigo) {
+    function ponerCantidad(a) { const i = ctx.pDet.querySelector(`tr[data-art="${articulos.indexOf(a)}"] [data-a=cantidad]`); if (i) i.value = a.cantidad; }
+    function volverA(sel) { const i = sel && ctx.pDet.querySelector(sel); if (i) { i.value = ''; i.focus(); } else window.LECTOR.enfocar(ctx.pDet); }
+    function escanear(codigo, sel = null) {
       const L = window.LECTOR;
       const pd = L.buscar(productos, codigo);
       if (!pd) {
         const cod = L.limpio(codigo);
         leerFilas();
         const nuevo = articulos.find((a) => a.barras_nuevo === cod);
-        if (nuevo) nuevo.cantidad = fmt.redondear((Number(nuevo.cantidad) || 0) + 1);
+        if (nuevo) { nuevo.cantidad = fmt.redondear((Number(nuevo.cantidad) || 0) + 1); ponerCantidad(nuevo); }
         else articulos.push({ producto_id: null, producto_codigo: cod, barras_nuevo: cod, serie: '', cantidad: 1, costo_unitario: 0, descuento: 0, costo_extra: 0, inventario: true, exento: false, inventariado: false });
         repintar(); L.pitar(false);
         L.mensaje(ctx.pDet, `El código ${cod} no existe en el catálogo: créalo con «Crear producto» en la línea amarilla`, 'aviso');
-        return L.enfocar(ctx.pDet);
+        return volverA(sel);
       }
+      return sumarArticulo(pd, sel);
+    }
+    function sumarArticulo(pd, sel = null) {
+      const L = window.LECTOR;
       leerFilas();
       const ya = articulos.find((a) => a.producto_id === pd.id && !a.inventariado && !a.serie);
-      if (ya) ya.cantidad = fmt.redondear((Number(ya.cantidad) || 0) + 1);
+      if (ya) { ya.cantidad = fmt.redondear((Number(ya.cantidad) || 0) + 1); ponerCantidad(ya); }
       else articulos.push({ producto_id: pd.id, serie: '', cantidad: 1, costo_unitario: Number(pd.precio_costo) || 0, descuento: 0, costo_extra: 0, inventario: true, exento: false, inventariado: false });
       repintar(); L.pitar(true);
       const fila = ya || articulos[articulos.length - 1];
       L.mensaje(ctx.pDet, `${pd.nombre} · cantidad ${fila.cantidad}`, 'ok');
       const tr = ctx.pDet.querySelector(`tr[data-art="${articulos.indexOf(fila)}"]`); if (tr) { tr.classList.add('lb-ultima'); tr.scrollIntoView({ block: 'nearest' }); }
-      L.enfocar(ctx.pDet);
+      volverA(sel);
     }
     // Producto nuevo desde una lectura: pide el nombre y lo crea con ese código de barras.
     async function crearPorBarras(codigo) {
