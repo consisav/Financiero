@@ -161,6 +161,8 @@
         if (op.alCargar) await op.alCargar(ctx);
       } catch (e) { return falta(ctx, e); }
       actual = filas.find((x) => x.id === id) || null;
+      // Sin registros: abre de una vez la ficha nueva con lo sugerido (p. ej. la ciudad de Guatemala).
+      if (op.sugerirVacio && !filas.length && ed()) nuevo = true;
       pintar();
     }
     const activo = (x) => (op.campoEstado ? x[op.campoEstado] === 'ACTIVO' || x[op.campoEstado] === 'TALLER' : x.activo !== false);
@@ -183,7 +185,7 @@
         <div class="dr-cat-g">
           <div class="pc-lineas cx-tabla iv-tabla pr-tabla dr-lista"><table><thead><tr>${op.columnas.map(([t]) => `<th>${t}</th>`).join('')}</tr></thead>
             <tbody>${ls.map((y) => `<tr data-id="${y.id}" class="dr-fila${y.id === actual?.id && !nuevo ? ' actual' : ''}${activo(y) ? '' : ' dr-inactivo'}">${op.columnas.map(([, fn, cls]) => `<td class="${cls || ''}">${fn(y, B)}</td>`).join('')}</tr>`).join('')
-              || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>
+              || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : nuevo && op.sugerirVacio ? op.sugerirVacio : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>
           <form class="dr-ficha" novalidate>${x ? `
             <div class="cl-banda">${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</div>
             <div class="dr-campos">${op.campos.map((c) => `<label class="campo ${c.ancho || ''}${c.tipo === 'check' ? ' pc-check' : ''}">${c.tipo === 'check' ? `${control(c, x)} ${c.t}` : `<span>${c.t}${c.req ? ' *' : ''}</span>${control(c, x)}`}${c.ayuda ? `<small class="tk-tenue">${c.ayuda}</small>` : ''}</label>`).join('')}</div>
@@ -280,7 +282,8 @@
       { k: 'departamento_id', t: 'Departamento', tipo: 'select', opciones: deptoOps }, { k: 'municipio_id', t: 'Municipio', tipo: 'select', opciones: muniOps },
       { k: 'zonas', t: 'Zonas / colonias', max: 120, ph: '1, 4, 7 · Col. El Naranjo', ancho: 'dr-2' }, { k: 'color', t: 'Color en el mapa', tipo: 'color', def: '#2f6fd6' },
       { k: 'observaciones', t: 'Observaciones', tipo: 'area', ancho: 'dr-3' }, { k: 'activo', t: 'Activa', tipo: 'check', def: true }],
-    cascada: (form, B) => cascadaGeo(form, B)
+    cascada: (form, B) => cascadaGeo(form, B),
+    sugerirVacio: 'Aún no hay zonas. Abajo está la sugerida, Ciudad de Guatemala: ajústala si hace falta y presiona Guardar.'
   });
 
   // ---------------- Vehículos ----------------
