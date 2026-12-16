@@ -22,7 +22,7 @@
     const ctx = montar(cont, { titulo: 'Facturas Ventas', icono: 'ti-file-invoice', clase: 'bk-movimientos bm-solo vf-facturas', grupo: 'Ventas · Registros' });
     const { sb } = ctx;
     let clientes = [], vendedores = [], precios = [], bodegas = [], productos = [], preciosProd = [], contables = [], centros = [];
-    let actual = null, modificando = false, pestana = 'DETALLE', lineaSel = 0;
+    let actual = null, modificando = false, pestana = 'DETALLE', lineaSel = 0, cabAbierta = true;
     let lineas = [], conta = [], pagos = [], inventario = [], transacciones = [];
     let conRecibos = false; // la base ya tiene recibos (script 132): los pagos de un recibo se manejan en Recibos
     // Listado de facturas del cliente: null = sin consultar; vista FACTURAS o PRODUCTOS (productos vendidos).
@@ -250,7 +250,7 @@
       // La factura se muestra con los catálogos de su propia empresa (aunque la pantalla se haya iniciado con otra).
       if (f && f.localidad_id !== locCargada) { ctx.sel.loc = f.localidad_id; ctx.sel.org = f.organizacion_id; pintarFiltros(); await cargarLocalidad(); }
       else if (f && ctx.pFil.querySelector('[name=loc]')?.value !== String(f.localidad_id)) pintarFiltros();
-      actual = f; modificando = false; lineaSel = 0; otSel = null;
+      actual = f; modificando = false; lineaSel = 0; otSel = null; cabAbierta = !f;
       lineas = []; conta = []; pagos = []; inventario = [];
       // Abierta desde el listado: el listado se conserva y se refresca; si no, se vuelve a consultar con el cliente de la factura.
       if (f && pestana === 'LISTADO' && listado) await cargarListado();
@@ -313,7 +313,7 @@
       const puede = ctx.admin && f && f.estado === 'FACTURADA' && !modificando;
       const l = lineas[lineaSel] || null;
       ctx.pDet.innerHTML = `
-        <form class="tk-form ta-form bm-form vf-form" novalidate>
+        <form class="tk-form ta-form bm-form vf-form${cabAbierta ? '' : ' cab-plegada'}" novalidate>
           <header class="tk-titulo bm-titulo">
             <div class="tk-titulo-texto"><small>Facturas Ventas · ${esc(ctx.localidad(f?.localidad_id || ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(f?.localidad_id || ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${f ? `Factura ${esc(f.serie ? `${f.serie}-${f.numero_dte || f.numero}` : `interna ${f.numero}`)}` : 'Nueva factura'}</h2></div>
             ${campoOT(f, ed)}
@@ -331,6 +331,16 @@
           </header>
           <p class="modal-error tk-error" role="alert"></p>
           ${f?.estado === 'ANULADA' ? `<p class="tk-aviso bm-anulado"><i class="ti ti-ban" aria-hidden="true"></i> Anulada por ${esc(f.anulada_por || '')} el ${esc(fmt.fechaHora(f.anulada_en))}: ${esc(f.motivo_anulacion || '')}</p>` : ''}
+          <div class="cab-franja" aria-label="Resumen del encabezado">
+            <span><small>Cliente</small><b>${esc([v.cliente_codigo, v.nombre].filter((x) => x != null && x !== '').join(' · ') || '—')}</b></span>
+            <span><small>NIT</small><b>${esc(v.consumidor_final ? 'CF' : v.nit || '—')}</b></span>
+            <span><small>FEL</small><b>${esc(v.serie ? `${v.serie}-${v.numero_dte || ''}` : '—')}</b> ${window.UI.felMarca(!!v.autorizacion, v.estado === 'ANULADA')}</span>
+            <span><small>Bodega</small><b>${esc(bodegas.find((b) => b.id === v.bodega_id)?.nombre || '—')}</b></span>
+            <span><small>Pago</small><b>${esc(v.forma_pago === 'CRÉDITO' ? `Crédito ${v.dias_credito || 0} días` : v.forma_pago || '—')}</b></span>
+            <span><small>Emisión</small><b>${esc(fmt.fechaDia(v.fecha_emision))}</b></span>
+            <span class="cab-total"><small>Total</small><b data-franja="total">${esc(sim(v.moneda_id))} ${fmt.monto(total)}</b><small>Saldo <b data-franja="saldo">${fmt.monto(saldo)}</b></small></span>
+            <button type="button" class="boton secundario-sm" data-accion="encabezado" aria-expanded="${cabAbierta}"><i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}</button>
+          </div>
           <div class="dpb vf ${ed ? 'editando' : 'consulta'}">
             <div class="dpb-control">
               <span><small>Interno</small><b>${f ? `${f.no_interno ? `${esc(f.no_interno)} · ` : ''}${f.numero}` : 'Automático'}</b></span>
@@ -732,6 +742,7 @@
       set('cant', fmt.monto(lineas.reduce((t, x) => t + x.cantidad, 0)));
       set('iva', fmt.monto(iva)); set('subtotal', fmt.monto(total - iva)); set('pagado', fmt.monto(pagado)); set('retiva2', fmt.monto(retIva));
       set('saldo', fmt.monto(Math.max(0, total - retIva - h.monto_retencion_isr - pagado)));
+      { const ft = form.querySelector('[data-franja=total]'), fs = form.querySelector('[data-franja=saldo]'); if (ft) ft.textContent = `${sim(h.moneda_id)} ${fmt.monto(total)}`; if (fs) fs.textContent = fmt.monto(Math.max(0, total - retIva - h.monto_retencion_isr - pagado)); }
       form.querySelectorAll('tr[data-linea]').forEach((tr) => { const x = lineas[Number(tr.dataset.linea)]; tr.querySelector('[data-tq]').textContent = fmt.monto(x.cantidad * x.precio); tr.querySelector('[data-pmi]').textContent = fmt.monto(x.precio / tc); tr.querySelector('[data-tmi]').textContent = fmt.monto(x.cantidad * x.precio / tc); });
       set('debe', fmt.monto(conta.reduce((t, x) => t + x.debe, 0))); set('haber', fmt.monto(conta.reduce((t, x) => t + x.haber, 0)));
       { const tcc = Number(form.elements.tipo_cambio?.value || 1) || 1;
@@ -928,6 +939,7 @@
       const qp = e.target.closest('[data-quitar-pago]'); if (qp) { leerTablas(); pagos.splice(Number(qp.dataset.quitarPago), 1); return repintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (!a) return;
+      if (a === 'encabezado') { cabAbierta = !cabAbierta; const form = ctx.pDet.querySelector('.vf-form'); form.classList.toggle('cab-plegada', !cabAbierta); const b = e.target.closest('[data-accion]'); b.setAttribute('aria-expanded', cabAbierta); b.innerHTML = `<i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}`; window.CUENTAS_XLSX.ajustarAlto?.(cont); return; }
       if (a === 'nueva') { pestana = 'DETALLE'; return abrir(null); }
       if (a === 'modificar') { modificando = true; return repintar(); }
       if (a === 'cancelar') return abrir(actual);

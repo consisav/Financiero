@@ -8433,3 +8433,22 @@ tr.dr-mal > td { background: var(--coral-f); }
   .dr-mapa-ruta, .dr-mapa-vivo { height: 50vh; min-height: 300px; }
 }
 @media (max-width: 520px) { .dr-m-f { grid-template-columns: 1fr; } }
+
+/* ===== Encabezado plegable de facturas de venta y compra ===== */
+.cab-franja { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 6px 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); font-size: 12.5px; min-width: 0; }
+.cab-franja > span { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; max-width: 100%; }
+.cab-franja > span > small { color: var(--tenue); font-size: 11px; font-weight: 600; flex: none; }
+.cab-franja > span > b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px; }
+.cab-franja .fel-marca, .cab-franja .pc-marca { font-size: 10.5px; }
+.cab-franja .cab-total { margin-left: auto; gap: 8px; }
+.cab-franja .cab-total > b { font-size: 16px; color: var(--verde-t); }
+.cab-franja .cab-total > small b { color: var(--texto); font-weight: 600; }
+.cab-franja > .boton { flex: none; }
+.cab-plegada .dpb, .cab-plegada .vfa-arriba, .cab-plegada .vfa-cards, .cab-plegada .cf-cabecera { display: none !important; }
+.vf-form:not(.cab-plegada) .cab-franja > span:not(.cab-total), .cf-form:not(.cab-plegada) .cab-franja > span:not(.cab-total) { display: none; }
+/* La barra del lector ocupa todo el ancho del detalle (no la columna de la tabla). */
+.vf-detalle > .lb-lector { grid-column: 1 / -1; }
+.vf-detalle:has(> .lb-lector) { grid-template-rows: auto minmax(0, 1fr); }
+.vf-detalle > .lb-lector { align-self: start; }
+#vista .cf-compras .cf-compacto .cf-articulos:has(> .lb-lector) { grid-template-rows: auto minmax(0, 1fr) auto; }
+#vista .cf-compras .cf-compacto .cf-articulos > .lb-lector { grid-column: 1 / -1; }

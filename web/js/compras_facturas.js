@@ -38,6 +38,7 @@
     let tipoVenta = null;
     const conLote = () => tipoVenta !== 'NO PERECEDEROS';
     let modificando = false;
+    let cabAbierta = true;
     let cerradoMes = false; // el mes de la compra abierta está cerrado (cierres_mes)
     // Una compra se modifica si está activa, su mes está abierto y no generó partida en el sistema (lo
     // contabilizado en el sistema anterior no lo impide). Devuelve el motivo cuando no se puede.
@@ -184,6 +185,7 @@
     async function abrir(c, editar = false) {
       actual = c;
       modificando = false;
+      cabAbierta = !c || editar;
       items = []; lineas = []; pagos = []; articulos = []; liquidaciones = []; docsBanco = []; ingresoVincular = null;
       if (c && !('origen_anterior' in c)) {
         const o = await sb.from('compras').select('origen_anterior, compra_anterior, compra_varia_anterior, fecha_contabilizacion, poliza_numero').eq('id', c.id).maybeSingle();
@@ -296,11 +298,22 @@
       const hayInv = articulos.some((a) => a.inventariado && !a.ingreso_linea_id);
       const pendInv = articulos.some((a) => a.inventario && !a.inventariado && !a.ingreso_linea_id);
       ctx.pDet.innerHTML = `
-        <form id="cf-form" class="tk-form ta-form bm-form cf-form cl-clasico cf-compacto" novalidate>
+        <form id="cf-form" class="tk-form ta-form bm-form cf-form cl-clasico cf-compacto${cabAbierta ? '' : ' cab-plegada'}" novalidate>
           <p class="modal-error tk-error" role="alert"></p>
           ${!c && rango ? (rango.n ? `<p class="tk-aviso cf-rango"><i class="ti ti-calendar-search" aria-hidden="true"></i> No hay compras del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}: la empresa tiene <b>${rango.n}</b> compras del ${esc(fmt.fechaDia(rango.desde))} al ${esc(fmt.fechaDia(rango.hasta))}. <button type="button" class="boton secundario-sm" data-accion="ver-todas"><i class="ti ti-list-search" aria-hidden="true"></i> Ver todas</button></p>` : `<p class="tk-aviso cf-rango"><i class="ti ti-info-circle" aria-hidden="true"></i> Esta empresa todavía no tiene compras. Si esperabas las compras migradas del sistema anterior, ejecuta en Supabase los scripts 87 a 94.</p>`) : ''}
           ${c?.estado === 'ANULADA' ? `<p class="tk-aviso bm-anulado"><i class="ti ti-ban" aria-hidden="true"></i> Anulada por ${esc(c.anulado_por || '')} · ${esc(fmt.fechaHora(c.anulado_en))}: ${esc(c.motivo_anulacion || '')}</p>` : ''}
 
+          <div class="cab-franja" aria-label="Resumen del encabezado">
+            <span><small>Compra</small><b>${c ? c.numero : 'Nueva'}</b></span>
+            <span><small>Proveedor</small><b>${esc(p ? `${p.codigo} · ${p.nombre_comercial}` : v.proveedor_nombre || '—')}</b></span>
+            <span><small>NIT</small><b>${esc(p?.nit || v.nit || '—')}</b></span>
+            <span><small>Documento</small><b>${esc([v.serie, v.documento].filter(Boolean).join(' - ') || '—')}</b></span>
+            <span><small>Fecha</small><b>${esc(fmt.fechaDia(v.fecha_documento) || '—')}</b></span>
+            <span><small>Bodega</small><b>${esc(bodegas.find((b) => b.id === v.bodega_id)?.nombre || '—')}</b></span>
+            <span><small>Pago</small><b>${v.pago_inmediato ? 'Inmediato' : `Crédito ${Number(v.dias_credito) || 0} días`}</b></span>
+            <span class="cab-total"><small>Total</small><b data-franja="total">${esc(sim)} ${fmt.monto(v.valor_total || 0)}</b><small>Saldo <b data-franja="saldo">${fmt.monto(k.neto - pagado)}</b></small></span>
+            <button type="button" class="boton secundario-sm" data-accion="encabezado" aria-expanded="${cabAbierta}"><i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}</button>
+          </div>
           <div class="cf-cabecera">
             <section class="bs-tipo cf-doc">
               <div class="cfx cfx6">
@@ -624,6 +637,7 @@
       const pon = (x, val, s = false) => { const b = form.querySelector(`[data-calc=${x}]`); if (b) b.textContent = `${s ? `${sim} ` : ''}${fmt.monto(val)}`; };
       pon('idp', k.idp); pon('iva', k.iva); pon('base', k.base); pon('afecto', k.afecto); pon('neto', k.neto, true); pon('saldo', k.neto - (actual ? Number(actual.pagado) : 0), true);
       pon('subtotal', subtotal()); pon('subtotal2', subtotal());
+      { const ft = form.querySelector('[data-franja=total]'), fs = form.querySelector('[data-franja=saldo]'); if (ft) ft.textContent = `${sim} ${fmt.monto(v.valor_total || 0)}`; if (fs) fs.textContent = fmt.monto(k.neto - (actual ? Number(actual.pagado) : 0)); }
       form.querySelector('[data-calc-caja=afecto]')?.classList.toggle('cc-mal', k.afecto < 0);
       if (!editable()) return;
       form.elements.inguat.disabled = !v.aplica_inguat;
@@ -1016,6 +1030,7 @@
       const ac = e.target.closest('[data-accion]');
       if (!ac) return;
       const a = ac.dataset.accion;
+      if (a === 'encabezado') { cabAbierta = !cabAbierta; ctx.pDet.querySelector('#cf-form').classList.toggle('cab-plegada', !cabAbierta); ac.setAttribute('aria-expanded', cabAbierta); ac.innerHTML = `<i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}`; window.CUENTAS_XLSX.ajustarAlto?.(cont); return; }
       if (a === 'ver-todas' && rango?.desde) { f.estado = 'TODAS'; f.desde = rango.desde; f.hasta = rango.hasta > fmt.hoy() ? rango.hasta : fmt.hoy(); pintarFiltros(); return consultar(); }
       if (a === 'lov-ingresos') return elegirIngreso();
       if (a === 'cargar-inv') return inventario('CARGAR');
