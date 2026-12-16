@@ -38,7 +38,7 @@
     let tipoVenta = null;
     const conLote = () => tipoVenta !== 'NO PERECEDEROS';
     let modificando = false;
-    let cabAbierta = true;
+    let paleta = 'PROV';
     let cerradoMes = false; // el mes de la compra abierta está cerrado (cierres_mes)
     // Una compra se modifica si está activa, su mes está abierto y no generó partida en el sistema (lo
     // contabilizado en el sistema anterior no lo impide). Devuelve el motivo cuando no se puede.
@@ -59,6 +59,17 @@
     const tipoDoc = (id) => tiposDoc.find((x) => x.id === id);
     const clasificacion = (id) => clasificaciones.find((x) => x.id === id);
     const simbolo = (id) => ctx.moneda(id)?.simbolo || 'Q';
+    // Resumen de cada paleta plegada del encabezado.
+    function resumenCf(v) {
+      const p = proveedor(v.proveedor_id);
+      const fis = ['galones_super', 'galones_regular', 'galones_diesel', 'exento', 'no_deducible', 'iva_especial', 'isr_especial', 'inguat', 'turismo_itp', 'valor_cuenta_ajena', 'iva_importacion', 'dai'].filter((x) => Number(v[x] || 0)).length;
+      return {
+        PROV: p ? provTxt(p) : v.proveedor_nombre || 'Elija el proveedor',
+        DOC: [[v.serie, v.documento].filter(Boolean).join('-') || 'Sin número', v.fecha_documento ? fmt.fechaDia(v.fecha_documento) : '', v.pago_inmediato ? 'Pago inmediato' : `Crédito ${Number(v.dias_credito) || 0} días`].filter(Boolean).join(' · '),
+        FISCAL: fis ? `${fis} valor(es) en el desglose` : 'Sin desglose especial',
+        RET: v.retencion ? ['Con retención', v.retencion_formulario, Number(v.retencion_valor) ? fmt.monto(v.retencion_valor) : ''].filter(Boolean).join(' · ') : 'Sin retención',
+      };
+    }
     const provTxt = (p) => `${p.codigo} · ${p.nombre_comercial}${p.nit ? ` · ${p.nit}` : ''}`;
     const docTxt = (c) => `${c.serie ? `${c.serie}-` : ''}${c.documento}`;
     // Compra de bienes (artículos) o de servicios (compras varias), según su clasificación.
@@ -185,7 +196,7 @@
     async function abrir(c, editar = false) {
       actual = c;
       modificando = false;
-      cabAbierta = !c || editar;
+      paleta = !c || editar ? 'PROV' : null;
       items = []; lineas = []; pagos = []; articulos = []; liquidaciones = []; docsBanco = []; ingresoVincular = null;
       if (c && !('origen_anterior' in c)) {
         const o = await sb.from('compras').select('origen_anterior, compra_anterior, compra_varia_anterior, fecha_contabilizacion, poliza_numero').eq('id', c.id).maybeSingle();
@@ -297,51 +308,19 @@
       const totArt = fmt.redondear(articulos.reduce((t, a) => t + totalArt(a), 0));
       const hayInv = articulos.some((a) => a.inventariado && !a.ingreso_linea_id);
       const pendInv = articulos.some((a) => a.inventario && !a.inventariado && !a.ingreso_linea_id);
+      const res = resumenCf(v);
+      const pal = (kk, ic, t, html) => `<section class="vfp-pal${paleta === kk ? ' abierta' : ''}" data-pal="${kk}">
+                <button type="button" class="vfp-cab" data-paleta="${kk}" aria-expanded="${paleta === kk}"><i class="ti ${ic}" aria-hidden="true"></i><b>${t}</b><small data-pal-res="${kk}">${esc(res[kk] || '')}</small><i class="ti ti-chevron-down vfp-flecha" aria-hidden="true"></i></button>
+                <div class="vfp-cuerpo">${html}</div></section>`;
       ctx.pDet.innerHTML = `
-        <form id="cf-form" class="tk-form ta-form bm-form cf-form cl-clasico cf-compacto${cabAbierta ? '' : ' cab-plegada'}" novalidate>
+        <form id="cf-form" class="tk-form ta-form bm-form cf-form cl-clasico cf-compacto cf-b" novalidate>
           <p class="modal-error tk-error" role="alert"></p>
           ${!c && rango ? (rango.n ? `<p class="tk-aviso cf-rango"><i class="ti ti-calendar-search" aria-hidden="true"></i> No hay compras del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}: la empresa tiene <b>${rango.n}</b> compras del ${esc(fmt.fechaDia(rango.desde))} al ${esc(fmt.fechaDia(rango.hasta))}. <button type="button" class="boton secundario-sm" data-accion="ver-todas"><i class="ti ti-list-search" aria-hidden="true"></i> Ver todas</button></p>` : `<p class="tk-aviso cf-rango"><i class="ti ti-info-circle" aria-hidden="true"></i> Esta empresa todavía no tiene compras. Si esperabas las compras migradas del sistema anterior, ejecuta en Supabase los scripts 87 a 94.</p>`) : ''}
           ${c?.estado === 'ANULADA' ? `<p class="tk-aviso bm-anulado"><i class="ti ti-ban" aria-hidden="true"></i> Anulada por ${esc(c.anulado_por || '')} · ${esc(fmt.fechaHora(c.anulado_en))}: ${esc(c.motivo_anulacion || '')}</p>` : ''}
 
-          <div class="cab-franja" aria-label="Resumen del encabezado">
-            <span><small>Compra</small><b>${c ? c.numero : 'Nueva'}</b></span>
-            <span><small>Proveedor</small><b>${esc(p ? `${p.codigo} · ${p.nombre_comercial}` : v.proveedor_nombre || '—')}</b></span>
-            <span><small>NIT</small><b>${esc(p?.nit || v.nit || '—')}</b></span>
-            <span><small>Documento</small><b>${esc([v.serie, v.documento].filter(Boolean).join(' - ') || '—')}</b></span>
-            <span><small>Fecha</small><b>${esc(fmt.fechaDia(v.fecha_documento) || '—')}</b></span>
-            <span><small>Bodega</small><b>${esc(bodegas.find((b) => b.id === v.bodega_id)?.nombre || '—')}</b></span>
-            <span><small>Pago</small><b>${v.pago_inmediato ? 'Inmediato' : `Crédito ${Number(v.dias_credito) || 0} días`}</b></span>
-            <span class="cab-total"><small>Total</small><b data-franja="total">${esc(sim)} ${fmt.monto(v.valor_total || 0)}</b><small>Saldo <b data-franja="saldo">${fmt.monto(k.neto - pagado)}</b></small></span>
-            <button type="button" class="boton secundario-sm" data-accion="encabezado" aria-expanded="${cabAbierta}"><i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}</button>
-          </div>
-          <div class="cf-cabecera">
-            <section class="bs-tipo cf-doc">
-              <div class="cfx cfx6">
-                <label class="campo cfx3" title="${td ? (td.calculo_iva === 'NORMAL' ? 'IVA incluido en el total' : td.calculo_iva === 'SIN IVA' ? 'Sin IVA' : 'IVA de importación') : ''}${td?.es_recibo ? ' · recibo' : ''}"><span>Tipo de documento <em class="cf-pista">${td ? (td.calculo_iva === 'NORMAL' ? '· IVA incluido' : td.calculo_iva === 'SIN IVA' ? '· sin IVA' : '· IVA importación') : ''}</em></span><select name="tipo_documento_id" ${dis}>${tiposDoc.filter((t) => t.activo || t.id === v.tipo_documento_id).map((t) => `<option value="${t.id}" ${t.id === v.tipo_documento_id ? 'selected' : ''}>${t.codigo} · ${esc(t.nombre)}</option>`).join('')}</select></label>
-                <label class="campo cfx2"><span>Presentación</span><select name="mes_presentacion" ${dis}>${MESES.map((m, i) => `<option value="${i + 1}" ${Number(v.mes_presentacion) === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
-                <label class="campo"><span>Año</span><input type="number" name="anio_presentacion" min="1900" max="2999" value="${esc(String(v.anio_presentacion || ''))}" ${dis}></label>
-                <div class="campo cf-numero"><span>Compra</span><b>${c ? c.numero : 'Auto'}</b></div>
-                <div class="campo cf-inv" title="Ingreso de la orden de compra que se convierte en esta compra"><span>Compra inv.</span><div class="lov-campo"><input name="compra_inventario" value="${esc(v.compra_inventario || '')}" maxlength="30" readonly placeholder="—" aria-label="Compra de inventario"><button type="button" class="icono-boton lov-btn" data-accion="lov-ingresos" title="Ingresos que aún no se han convertido en compra (${ingresosLibres.length})" aria-label="Ingresos sin compra" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
-                <label class="campo fel-num"><span># Serie</span><input name="serie" value="${esc(v.serie || '')}" maxlength="20" ${dis}></label>
-                <label class="campo fel-num"><span># Documento *</span><input name="documento" value="${esc(v.documento || '')}" maxlength="40" ${dis}></label>
-                <label class="campo cfx2"><span>Fecha *</span><input type="date" name="fecha_documento" value="${esc(v.fecha_documento || '')}" ${dis}></label>
-                <label class="campo cfx2"><span>Días de crédito</span><select name="dias_credito" ${dis || (v.pago_inmediato ? 'disabled' : '')}>${[...new Set([...DIAS, Number(v.dias_credito) || 0])].sort((a, b) => a - b).map((d) => `<option value="${d}" ${Number(v.dias_credito) === d ? 'selected' : ''}>${d ? `${d} DÍAS` : 'INMEDIATO'}</option>`).join('')}</select></label>
-                <label class="campo cfx2"><span>Fecha de pago</span><input type="date" name="fecha_vencimiento" value="${esc(v.fecha_vencimiento || '')}" ${dis}></label>
-                <div class="cf-checks cfx2"><label class="pc-check"><input type="checkbox" name="pago_inmediato" ${v.pago_inmediato ? 'checked' : ''} ${dis}> Pago inmediato</label><label class="pc-check" title="Factura original recibida"><input type="checkbox" name="factura_original" ${v.factura_original ? 'checked' : ''} ${dis}> Original recibida</label></div>
-              </div>
-            </section>
-            <section class="bm-bloque cf-prov">
-              <div class="cfx cfx4">
-                <label class="campo cfx3"><span>Proveedor * <em class="cf-pista">código, NIT o nombre</em></span><input list="cf-proveedores" name="proveedor" value="${esc(p ? provTxt(p) : v.proveedor_nombre ? [v.proveedor_codigo, v.proveedor_nombre, v.nit].filter(Boolean).join(' · ') : '')}" placeholder="Escribe para buscar en el catálogo" ${dis}></label>
-                <label class="campo"><span>Bodega</span><select name="bodega_id" ${dis}><option value="">—</option>${bodegas.filter((b) => b.estado === 'ACTIVO' || b.id === v.bodega_id).map((b) => `<option value="${b.id}" ${b.id === v.bodega_id ? 'selected' : ''}>${b.codigo} · ${esc(b.nombre)}</option>`).join('')}</select></label>
-                <label class="campo cfx2"><span>Régimen ISR</span><select name="regimen_isr_id" ${dis}><option value="">—</option>${regimenes.map((r) => `<option value="${r.id}" ${r.id === v.regimen_isr_id ? 'selected' : ''}>${r.codigo} · ${esc(r.nombre)}</option>`).join('')}</select></label>
-                <label class="campo cfx2" title="${cl ? `${cl.aplica_iva ? 'Aplica IVA' : 'No aplica IVA'} · ${cl.libro_compras ? 'libro de compras' : 'fuera del libro'}` : ''}"><span>Clasificación <em class="cf-pista">${cl ? (cl.aplica_iva ? '· aplica IVA' : '· sin IVA') : ''}</em></span><select name="clasificacion_id" ${dis}>${clasificaciones.filter((x) => x.activo || x.id === v.clasificacion_id).map((x) => `<option value="${x.id}" ${x.id === v.clasificacion_id ? 'selected' : ''}>${x.codigo} · ${esc(x.nombre)}</option>`).join('')}</select></label>
-                <label class="campo"><span>Tipo de operación</span><select name="tipo_operacion" ${dis}>${OPERACIONES.map((x) => `<option ${v.tipo_operacion === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-                <label class="campo"><span>Rubro</span><select name="rubro_id" ${dis}><option value="">—</option>${rubros.filter((r) => r.activo || r.id === v.rubro_id).map((r) => `<option value="${r.id}" ${r.id === v.rubro_id ? 'selected' : ''}>${r.codigo} · ${esc(r.nombre)}</option>`).join('')}</select></label>
-                <label class="campo cfx2"><span>Descripción</span><input name="descripcion" value="${esc(v.descripcion || '')}" maxlength="300" ${dis}></label>
-              </div>
-            </section>
-            <section class="cf-totales">
+          <div class="vfa vfb2">
+            <aside class="vfp" aria-label="Datos de la compra">
+            <section class="cf-totales vfp-resumen">
               <div class="cfx cfx2">
                 <label class="campo"><span>Moneda</span><select name="moneda_id" ${dis}>${ctx.monedas.map((m) => `<option value="${m.id}" ${v.moneda_id === m.id ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select></label>
                 <label class="campo"><span>Cambio</span><input type="number" step="any" min="0" name="tipo_cambio" value="${esc(String(v.tipo_cambio ?? 1))}" ${dis}></label>
@@ -355,7 +334,31 @@
                 <div class="cf-saldo"><dt>Saldo</dt><dd data-calc="saldo">${esc(sim)} ${fmt.monto(k.neto - pagado)}</dd></div>
               </dl>
             </section>
-            <section class="bm-bloque cf-fiscal">
+              ${pal('PROV', 'ti-building-store', 'Proveedor', `
+              <div class="cfx cfx4">
+                <label class="campo cfx3"><span>Proveedor * <em class="cf-pista">código, NIT o nombre</em></span><input list="cf-proveedores" name="proveedor" value="${esc(p ? provTxt(p) : v.proveedor_nombre ? [v.proveedor_codigo, v.proveedor_nombre, v.nit].filter(Boolean).join(' · ') : '')}" placeholder="Escribe para buscar en el catálogo" ${dis}></label>
+                <label class="campo"><span>Bodega</span><select name="bodega_id" ${dis}><option value="">—</option>${bodegas.filter((b) => b.estado === 'ACTIVO' || b.id === v.bodega_id).map((b) => `<option value="${b.id}" ${b.id === v.bodega_id ? 'selected' : ''}>${b.codigo} · ${esc(b.nombre)}</option>`).join('')}</select></label>
+                <label class="campo cfx2"><span>Régimen ISR</span><select name="regimen_isr_id" ${dis}><option value="">—</option>${regimenes.map((r) => `<option value="${r.id}" ${r.id === v.regimen_isr_id ? 'selected' : ''}>${r.codigo} · ${esc(r.nombre)}</option>`).join('')}</select></label>
+                <label class="campo cfx2" title="${cl ? `${cl.aplica_iva ? 'Aplica IVA' : 'No aplica IVA'} · ${cl.libro_compras ? 'libro de compras' : 'fuera del libro'}` : ''}"><span>Clasificación <em class="cf-pista">${cl ? (cl.aplica_iva ? '· aplica IVA' : '· sin IVA') : ''}</em></span><select name="clasificacion_id" ${dis}>${clasificaciones.filter((x) => x.activo || x.id === v.clasificacion_id).map((x) => `<option value="${x.id}" ${x.id === v.clasificacion_id ? 'selected' : ''}>${x.codigo} · ${esc(x.nombre)}</option>`).join('')}</select></label>
+                <label class="campo"><span>Tipo de operación</span><select name="tipo_operacion" ${dis}>${OPERACIONES.map((x) => `<option ${v.tipo_operacion === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+                <label class="campo"><span>Rubro</span><select name="rubro_id" ${dis}><option value="">—</option>${rubros.filter((r) => r.activo || r.id === v.rubro_id).map((r) => `<option value="${r.id}" ${r.id === v.rubro_id ? 'selected' : ''}>${r.codigo} · ${esc(r.nombre)}</option>`).join('')}</select></label>
+                <label class="campo cfx2"><span>Descripción</span><input name="descripcion" value="${esc(v.descripcion || '')}" maxlength="300" ${dis}></label>
+              </div>`)}
+              ${pal('DOC', 'ti-file-invoice', 'Documento', `
+              <div class="cfx cfx6">
+                <label class="campo cfx3" title="${td ? (td.calculo_iva === 'NORMAL' ? 'IVA incluido en el total' : td.calculo_iva === 'SIN IVA' ? 'Sin IVA' : 'IVA de importación') : ''}${td?.es_recibo ? ' · recibo' : ''}"><span>Tipo de documento <em class="cf-pista">${td ? (td.calculo_iva === 'NORMAL' ? '· IVA incluido' : td.calculo_iva === 'SIN IVA' ? '· sin IVA' : '· IVA importación') : ''}</em></span><select name="tipo_documento_id" ${dis}>${tiposDoc.filter((t) => t.activo || t.id === v.tipo_documento_id).map((t) => `<option value="${t.id}" ${t.id === v.tipo_documento_id ? 'selected' : ''}>${t.codigo} · ${esc(t.nombre)}</option>`).join('')}</select></label>
+                <label class="campo cfx2"><span>Presentación</span><select name="mes_presentacion" ${dis}>${MESES.map((m, i) => `<option value="${i + 1}" ${Number(v.mes_presentacion) === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+                <label class="campo"><span>Año</span><input type="number" name="anio_presentacion" min="1900" max="2999" value="${esc(String(v.anio_presentacion || ''))}" ${dis}></label>
+                <div class="campo cf-numero"><span>Compra</span><b>${c ? c.numero : 'Auto'}</b></div>
+                <div class="campo cf-inv" title="Ingreso de la orden de compra que se convierte en esta compra"><span>Compra inv.</span><div class="lov-campo"><input name="compra_inventario" value="${esc(v.compra_inventario || '')}" maxlength="30" readonly placeholder="—" aria-label="Compra de inventario"><button type="button" class="icono-boton lov-btn" data-accion="lov-ingresos" title="Ingresos que aún no se han convertido en compra (${ingresosLibres.length})" aria-label="Ingresos sin compra" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
+                <label class="campo fel-num"><span># Serie</span><input name="serie" value="${esc(v.serie || '')}" maxlength="20" ${dis}></label>
+                <label class="campo fel-num"><span># Documento *</span><input name="documento" value="${esc(v.documento || '')}" maxlength="40" ${dis}></label>
+                <label class="campo cfx2"><span>Fecha *</span><input type="date" name="fecha_documento" value="${esc(v.fecha_documento || '')}" ${dis}></label>
+                <label class="campo cfx2"><span>Días de crédito</span><select name="dias_credito" ${dis || (v.pago_inmediato ? 'disabled' : '')}>${[...new Set([...DIAS, Number(v.dias_credito) || 0])].sort((a, b) => a - b).map((d) => `<option value="${d}" ${Number(v.dias_credito) === d ? 'selected' : ''}>${d ? `${d} DÍAS` : 'INMEDIATO'}</option>`).join('')}</select></label>
+                <label class="campo cfx2"><span>Fecha de pago</span><input type="date" name="fecha_vencimiento" value="${esc(v.fecha_vencimiento || '')}" ${dis}></label>
+                <div class="cf-checks cfx2"><label class="pc-check"><input type="checkbox" name="pago_inmediato" ${v.pago_inmediato ? 'checked' : ''} ${dis}> Pago inmediato</label><label class="pc-check" title="Factura original recibida"><input type="checkbox" name="factura_original" ${v.factura_original ? 'checked' : ''} ${dis}> Original recibida</label></div>
+              </div>`)}
+              ${pal('FISCAL', 'ti-receipt-tax', 'Desglose fiscal', `
               <div class="cfx cfx8">
                 <span class="cf-tit cfx-fila"><i class="ti ti-receipt-tax" aria-hidden="true"></i> Desglose fiscal</span>
                 ${num('galones_super', 'Súper (gal)', '', '0.001')}${num('galones_regular', 'Regular (gal)', '', '0.001')}${num('galones_diesel', 'Diésel (gal)', '', '0.001')}
@@ -366,17 +369,15 @@
                 ${num('turismo_itp', 'Turismo ITP')}${num('valor_cuenta_ajena', 'Cta. ajena')}
                 ${num('iva_importacion', 'IVA importación')}${num('dai', 'DAI (arancel)')}
                 <div class="cc-calc cfx2 ${k.afecto < 0 ? 'cc-mal' : ''}" data-calc-caja="afecto"><span>Afecto a IVA</span><b data-calc="afecto">${fmt.monto(k.afecto)}</b></div>
-              </div>
-            </section>
-            <section class="bm-bloque cf-ret">
+              </div>`)}
+              ${pal('RET', 'ti-receipt-2', 'Retención', `
               <div class="cfx cfx2">
                 <span class="cf-tit cfx-fila"><i class="ti ti-receipt-2" aria-hidden="true"></i> Retención <label class="pc-check cf-ret-chk"><input type="checkbox" name="retencion" ${v.retencion ? 'checked' : ''} ${dis}> ¿Retención?</label></span>
                 <label class="campo cfx2"><span># Formulario</span><input name="retencion_formulario" value="${esc(v.retencion_formulario || '')}" maxlength="30" ${dis || (v.retencion ? '' : 'disabled')}></label>
                 <label class="campo"><span>Valor</span><input type="number" step="0.01" min="0" name="retencion_valor" value="${esc(String(v.retencion_valor ?? 0))}" ${dis || (v.retencion ? '' : 'disabled')}></label>
                 <label class="campo"><span>Fecha</span><input type="date" name="retencion_fecha" value="${esc(v.retencion_fecha || '')}" ${dis || (v.retencion ? '' : 'disabled')}></label>
-              </div>
-            </section>
-          </div>
+              </div>`)}
+            </aside>
 
           <section class="bm-pestanas">
             <div class="bm-tabs-barra">
@@ -491,6 +492,7 @@
             </div>
             <div class="bm-panel bm-listado" data-panel="LISTADO" ${pestana === 'LISTADO' ? '' : 'hidden'}></div>
           </section>
+          </div>
           <datalist id="cf-proveedores">${proveedores.map((x) => `<option ${x.estado === 'INACTIVO' ? 'label="Inactivo" ' : ''}value="${esc(provTxt(x))}"></option>`).join('')}</datalist>
           <datalist id="cf-productos">${productos.filter((x) => x.estado === 'ACTIVO').map((x) => `<option value="${esc(prodTxt(x))}"></option>`).join('')}</datalist>
           <datalist id="cf-cuentas">${contables.filter((x) => x.movimiento).map((x) => `<option value="${esc(x.codigo)}">${esc(x.nombre)}</option>`).join('')}</datalist>
@@ -637,6 +639,7 @@
       const pon = (x, val, s = false) => { const b = form.querySelector(`[data-calc=${x}]`); if (b) b.textContent = `${s ? `${sim} ` : ''}${fmt.monto(val)}`; };
       pon('idp', k.idp); pon('iva', k.iva); pon('base', k.base); pon('afecto', k.afecto); pon('neto', k.neto, true); pon('saldo', k.neto - (actual ? Number(actual.pagado) : 0), true);
       pon('subtotal', subtotal()); pon('subtotal2', subtotal());
+      { const r = resumenCf(v); form.querySelectorAll('[data-pal-res]').forEach((e) => { e.textContent = r[e.dataset.palRes] || ''; }); }
       { const ft = form.querySelector('[data-franja=total]'), fs = form.querySelector('[data-franja=saldo]'); if (ft) ft.textContent = `${sim} ${fmt.monto(v.valor_total || 0)}`; if (fs) fs.textContent = fmt.monto(k.neto - (actual ? Number(actual.pagado) : 0)); }
       form.querySelector('[data-calc-caja=afecto]')?.classList.toggle('cc-mal', k.afecto < 0);
       if (!editable()) return;
@@ -1015,6 +1018,8 @@
       if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); }
     });
     cont.addEventListener('click', (e) => {
+      const pb = e.target.closest('[data-paleta]');
+      if (pb) { const k = pb.dataset.paleta; paleta = paleta === k ? null : k; ctx.pDet.querySelectorAll('.vfp-pal').forEach((x) => { const ab = x.dataset.pal === paleta; x.classList.toggle('abierta', ab); x.querySelector('.vfp-cab').setAttribute('aria-expanded', ab); }); if (paleta) ctx.pDet.querySelector(`.vfp-pal[data-pal="${paleta}"] .vfp-cuerpo`)?.querySelector('input:not([disabled]):not([readonly]), select:not([disabled])')?.focus(); return; }
       const tab = e.target.closest('[data-pestana]');
       if (tab) {
         pestana = tab.dataset.pestana;
@@ -1034,7 +1039,6 @@
       const ac = e.target.closest('[data-accion]');
       if (!ac) return;
       const a = ac.dataset.accion;
-      if (a === 'encabezado') { cabAbierta = !cabAbierta; ctx.pDet.querySelector('#cf-form').classList.toggle('cab-plegada', !cabAbierta); ac.setAttribute('aria-expanded', cabAbierta); ac.innerHTML = `<i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}`; window.CUENTAS_XLSX.ajustarAlto?.(cont); return; }
       if (a === 'ver-todas' && rango?.desde) { f.estado = 'TODAS'; f.desde = rango.desde; f.hasta = rango.hasta > fmt.hoy() ? rango.hasta : fmt.hoy(); pintarFiltros(); return consultar(); }
       if (a === 'lov-ingresos') return elegirIngreso();
       if (a === 'cargar-inv') return inventario('CARGAR');

@@ -22,7 +22,7 @@
     const ctx = montar(cont, { titulo: 'Facturas Ventas', icono: 'ti-file-invoice', clase: 'bk-movimientos bm-solo vf-facturas', grupo: 'Ventas · Registros' });
     const { sb } = ctx;
     let clientes = [], vendedores = [], precios = [], bodegas = [], productos = [], preciosProd = [], contables = [], centros = [];
-    let actual = null, modificando = false, pestana = 'DETALLE', lineaSel = 0, cabAbierta = true;
+    let actual = null, modificando = false, pestana = 'DETALLE', lineaSel = 0, paleta = 'CLIENTE';
     let lineas = [], conta = [], pagos = [], inventario = [], transacciones = [];
     let conRecibos = false; // la base ya tiene recibos (script 132): los pagos de un recibo se manejan en Recibos
     // Listado de facturas del cliente: null = sin consultar; vista FACTURAS o PRODUCTOS (productos vendidos).
@@ -293,7 +293,7 @@
       // La factura se muestra con los catálogos de su propia empresa (aunque la pantalla se haya iniciado con otra).
       if (f && f.localidad_id !== locCargada) { ctx.sel.loc = f.localidad_id; ctx.sel.org = f.organizacion_id; pintarFiltros(); await cargarLocalidad(); }
       else if (f && ctx.pFil.querySelector('[name=loc]')?.value !== String(f.localidad_id)) pintarFiltros();
-      actual = f; modificando = false; lineaSel = 0; otSel = null; cabAbierta = !f;
+      actual = f; modificando = false; lineaSel = 0; otSel = null; paleta = f ? null : 'CLIENTE';
       lineas = []; conta = []; pagos = []; inventario = [];
       // Abierta desde el listado: el listado se conserva y se refresca; si no, se vuelve a consultar con el cliente de la factura.
       if (f && pestana === 'LISTADO' && listado) await cargarListado();
@@ -340,6 +340,17 @@
     const fechaLocal = (iso) => { if (!iso) return ''; const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
     const sumar = (dias, desde) => { const d = desde ? new Date(desde) : new Date(); d.setDate(d.getDate() + Number(dias || 0)); return d.toISOString().slice(0, 10); };
 
+    // Resumen de cada paleta plegada (se actualiza al cambiar el encabezado).
+    function resumenPal(v) {
+      const nom = (lista, id) => lista.find((x) => x.id === id)?.nombre || '';
+      return {
+        CLIENTE: [v.cliente_codigo, v.nombre, v.consumidor_final ? 'CF' : v.nit ? `NIT ${v.nit}` : ''].filter((x) => x != null && x !== '').join(' · ') || 'Elija el cliente',
+        FEL: [v.tipo_dte, v.serie ? `${v.serie}-${v.numero_dte || ''}` : '', ctx.monedas.find((x) => x.id === v.moneda_id)?.nombre || ''].filter(Boolean).join(' · '),
+        VENTA: [v.forma_pago === 'CRÉDITO' ? `Crédito ${v.dias_credito || 0} días` : v.forma_pago, nom(bodegas, v.bodega_id), nom(precios, v.tipo_precio_id)].filter(Boolean).join(' · '),
+        IMP: [v.exento_iva ? 'Exento' : 'Con IVA', v.agente_retenedor ? `Ret. IVA ${v.pct_retencion_iva || 0}%` : '', v.retencion_isr ? 'Ret. ISR' : ''].filter(Boolean).join(' · '),
+        CONTROL: `Interno ${actual ? actual.numero : 'automático'}`,
+      };
+    }
     function pintar(v0) {
       if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-invoice'); return; }
       const f = actual;
@@ -355,8 +366,12 @@
       const marca = !f ? '<span class="pc-marca pendiente">Sin registrar</span>' : f.estado === 'ANULADA' ? '<span class="pc-marca anulada">Anulada</span>' : `<span class="pc-marca aprobada">Facturada</span>${certificada() ? ' <span class="pc-marca definitiva">Certificada</span>' : ''}`;
       const puede = ctx.admin && f && f.estado === 'FACTURADA' && !modificando;
       const l = lineas[lineaSel] || null;
+      const res = resumenPal(v);
+      const pal = (k, ic, t, html, extra = '') => `<section class="vfp-pal${paleta === k ? ' abierta' : ''}" data-pal="${k}">
+                <button type="button" class="vfp-cab" data-paleta="${k}" aria-expanded="${paleta === k}"><i class="ti ${ic}" aria-hidden="true"></i><b>${t}</b>${extra}<small data-pal-res="${k}">${esc(res[k] || '')}</small><i class="ti ti-chevron-down vfp-flecha" aria-hidden="true"></i></button>
+                <div class="vfp-cuerpo">${html}</div></section>`;
       ctx.pDet.innerHTML = `
-        <form class="tk-form ta-form bm-form vf-form${cabAbierta ? '' : ' cab-plegada'}" novalidate>
+        <form class="tk-form ta-form bm-form vf-form vf-b" novalidate>
           <header class="tk-titulo bm-titulo">
             <div class="tk-titulo-texto"><small>Facturas Ventas · ${esc(ctx.localidad(f?.localidad_id || ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(f?.localidad_id || ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${f ? `Factura ${esc(f.serie ? `${f.serie}-${f.numero_dte || f.numero}` : `interna ${f.numero}`)}` : 'Nueva factura'}</h2></div>
             ${campoOT(f, ed)}
@@ -374,30 +389,19 @@
           </header>
           <p class="modal-error tk-error" role="alert"></p>
           ${f?.estado === 'ANULADA' ? `<p class="tk-aviso bm-anulado"><i class="ti ti-ban" aria-hidden="true"></i> Anulada por ${esc(f.anulada_por || '')} el ${esc(fmt.fechaHora(f.anulada_en))}: ${esc(f.motivo_anulacion || '')}</p>` : ''}
-          <div class="cab-franja" aria-label="Resumen del encabezado">
-            <span><small>Cliente</small><b>${esc([v.cliente_codigo, v.nombre].filter((x) => x != null && x !== '').join(' · ') || '—')}</b></span>
-            <span><small>NIT</small><b>${esc(v.consumidor_final ? 'CF' : v.nit || '—')}</b></span>
-            <span><small>FEL</small><b>${esc(v.serie ? `${v.serie}-${v.numero_dte || ''}` : '—')}</b> ${window.UI.felMarca(!!v.autorizacion, v.estado === 'ANULADA')}</span>
-            <span><small>Bodega</small><b>${esc(bodegas.find((b) => b.id === v.bodega_id)?.nombre || '—')}</b></span>
-            <span><small>Pago</small><b>${esc(v.forma_pago === 'CRÉDITO' ? `Crédito ${v.dias_credito || 0} días` : v.forma_pago || '—')}</b></span>
-            <span><small>Emisión</small><b>${esc(fmt.fechaDia(v.fecha_emision))}</b></span>
-            <span class="cab-total"><small>Total</small><b data-franja="total">${esc(sim(v.moneda_id))} ${fmt.monto(total)}</b><small>Saldo <b data-franja="saldo">${fmt.monto(saldo)}</b></small></span>
-            <button type="button" class="boton secundario-sm" data-accion="encabezado" aria-expanded="${cabAbierta}"><i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}</button>
-          </div>
-          <div class="dpb vf ${ed ? 'editando' : 'consulta'}">
-            <div class="dpb-control">
-              <span><small>Interno</small><b>${f ? `${f.no_interno ? `${esc(f.no_interno)} · ` : ''}${f.numero}` : 'Automático'}</b></span>
-              <span><small>Emisión</small><b>${esc(fmt.fechaHora(v.fecha_emision))}</b></span>
-              <span><small>Certificación</small><b>${v.fecha_certificacion ? esc(fmt.fechaHora(v.fecha_certificacion)) : '—'}</b></span>
-              <span><small>Usuario</small><b>${esc(f ? f.usuario || '' : (ctx.yo.usuario || '').toUpperCase())}</b></span>
-              <span><small>Certificador</small><b>COFIDI</b></span>
-              ${v.autorizacion ? `<span><small>Autorización</small><b>${esc(v.autorizacion)}</b></span>` : ''}
-            </div>
-          </div>
-          <div class="vfa">
-            <div class="vfa-arriba">
-              <section class="bm-bloque dpb-banda vf">
-                <h3 class="ta-col-titulo"><i class="ti ti-user" aria-hidden="true"></i> Cliente</h3>
+          <div class="vfa vfb2">
+            <aside class="vfp" aria-label="Datos de la factura">
+              <section class="vfb-card vfb-resumen vfa-resumen vfp-resumen">
+                <div><span>Subtotal</span><b data-calc="subtotal">${fmt.monto(total - iva)}</b></div>
+                <div><span>IVA</span><b data-calc="iva">${fmt.monto(iva)}</b></div>
+                ${retIva || v.agente_retenedor ? `<div><span>Retención IVA</span><b data-calc="retiva2">${fmt.monto(retIva)}</b></div>` : ''}
+                ${Number(v.monto_retencion_isr || 0) ? `<div><span>Retención ISR</span><b>${fmt.monto(v.monto_retencion_isr)}</b></div>` : ''}
+                <div class="vfb-total"><span>Total</span><b data-calc="total">${esc(sim(v.moneda_id))} ${fmt.monto(total)}</b></div>
+                <div><span>Valor MI</span><b data-calc="mi">${fmt.monto(total / tc)}</b></div>
+                <div><span>Pagado</span><b data-calc="pagado">${fmt.monto(pagado)}</b></div>
+                <div class="vf-saldo"><span>Saldo</span><b data-calc="saldo">${fmt.monto(saldo)}</b></div>
+              </section>
+              ${pal('CLIENTE', 'ti-user', 'Cliente', `
                 <div class="dpb-g vfb-g1">
                   <div class="campo"><span>Código</span><div class="lov-campo"><input list="vf-clientes" name="cliente_codigo" value="${esc(String(v.cliente_codigo ?? ''))}" placeholder="Código o nombre" aria-label="Código del cliente" ${dis}><button type="button" class="icono-boton lov-btn" data-accion="lov-clientes" title="Lista de clientes (${clientes.length})" aria-label="Lista de clientes" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
                   <label class="campo"><span>Cliente *</span><input name="nombre" value="${esc(v.nombre || '')}" maxlength="150" ${dis}></label>
@@ -414,22 +418,8 @@
                   <label class="campo"><span>Lab. fab.</span><input name="lab_fab" value="${esc(v.lab_fab || '')}" maxlength="120" ${dis}></label>
                   <label class="pc-check vf-chk"><input type="checkbox" name="generico" ${v.generico ? 'checked' : ''} ${dis}> Genérico</label>
                 </div>
-                <datalist id="vf-clientes">${clientes.map((c) => `<option ${c.estado === 'INACTIVO' ? 'label="Inactivo" ' : ''}value="${esc(c.nombre)}${c.tipo_documento !== 'CF' && c.documento ? ` · NIT ${esc(c.documento)}` : ''} — ${c.codigo}"></option>`).join('')}</datalist>
-              </section>
-              <section class="vfb-card vfb-resumen vfa-resumen">
-                <div><span>Subtotal</span><b data-calc="subtotal">${fmt.monto(total - iva)}</b></div>
-                <div><span>IVA</span><b data-calc="iva">${fmt.monto(iva)}</b></div>
-                ${retIva || v.agente_retenedor ? `<div><span>Retención IVA</span><b data-calc="retiva2">${fmt.monto(retIva)}</b></div>` : ''}
-                ${Number(v.monto_retencion_isr || 0) ? `<div><span>Retención ISR</span><b>${fmt.monto(v.monto_retencion_isr)}</b></div>` : ''}
-                <div class="vfb-total"><span>Total</span><b data-calc="total">${esc(sim(v.moneda_id))} ${fmt.monto(total)}</b></div>
-                <div><span>Valor MI</span><b data-calc="mi">${fmt.monto(total / tc)}</b></div>
-                <div><span>Pagado</span><b data-calc="pagado">${fmt.monto(pagado)}</b></div>
-                <div class="vf-saldo"><span>Saldo</span><b data-calc="saldo">${fmt.monto(saldo)}</b></div>
-              </section>
-            </div>
-            <div class="vfa-cards vf">
-              <section class="vfb-card fel-card">
-                <h3 class="ta-col-titulo"><i class="ti ti-certificate" aria-hidden="true"></i> Documento FEL ${window.UI.felMarca(!!v.autorizacion, v.estado === 'ANULADA')}</h3>
+                <datalist id="vf-clientes">${clientes.map((c) => `<option ${c.estado === 'INACTIVO' ? 'label="Inactivo" ' : ''}value="${esc(c.nombre)}${c.tipo_documento !== 'CF' && c.documento ? ` · NIT ${esc(c.documento)}` : ''} — ${c.codigo}"></option>`).join('')}</datalist>`)}
+              ${pal('FEL', 'ti-certificate', 'Documento FEL', `
                 ${window.UI.felBanda([{ t: 'Serie', name: 'serie', v: v.serie, max: 20 }, { t: 'No. DTE', name: 'numero_dte', v: v.numero_dte, max: 20 }, { t: 'No. de autorización', name: 'autorizacion', v: v.autorizacion, max: 60, ph: 'Lo asigna COFIDI al certificar' }], { dis, clase: 'fel-tres' })}
                 <div class="vfb-g fel-g5">
                   <label class="campo"><span>Tipo de factura</span><select name="tipo_factura" ${dis}>${TIPOS_FACTURA.map((t) => `<option ${v.tipo_factura === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -437,10 +427,8 @@
                   <label class="campo"><span>Tipo de documento</span><input name="tipo_documento" value="${esc(v.tipo_documento || '')}" maxlength="80" placeholder="Ej. Factura cambiaria · genéricos" ${dis}></label>
                   <label class="campo"><span>Moneda</span><select name="moneda_id" ${dis}>${ctx.monedas.map((x) => `<option value="${x.id}" ${v.moneda_id === x.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
                   <label class="campo"><span>Cambio</span><input type="number" step="any" min="0" name="tipo_cambio" value="${esc(String(v.tipo_cambio ?? 1))}" ${dis}></label>
-                </div>
-              </section>
-              <section class="vfb-card">
-                <h3 class="ta-col-titulo"><i class="ti ti-briefcase" aria-hidden="true"></i> Venta y crédito</h3>
+                </div>`, window.UI.felMarca(!!v.autorizacion, v.estado === 'ANULADA'))}
+              ${pal('VENTA', 'ti-briefcase', 'Venta y crédito', `
                 <div class="vfb-g">
                   <label class="campo vfb-c2"><span>Vendedor</span><select name="vendedor_id" ${dis}>${opt(vendedores, v.vendedor_id)}</select></label>
                   <label class="campo vfb-c2"><span>Tipo de precio</span><select name="tipo_precio_id" ${dis}>${opt(precios, v.tipo_precio_id)}</select></label>
@@ -451,10 +439,8 @@
                   <label class="campo"><span>Contraseña</span><input name="contrasena" value="${esc(v.contrasena || '')}" maxlength="40" ${dis}></label>
                   <label class="campo"><span>Entrega</span><select name="modo_entrega" ${dis}>${ENTREGAS.map((x) => `<option ${v.modo_entrega === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
                   <label class="pc-check vf-chk"><input type="checkbox" name="unificar_productos" ${v.unificar_productos ? 'checked' : ''} ${dis}> Unificar</label>
-                </div>
-              </section>
-              <section class="vfb-card vf-imp">
-                <h3 class="ta-col-titulo"><i class="ti ti-receipt-tax" aria-hidden="true"></i> Impuestos y cobro</h3>
+                </div>`)}
+              ${pal('IMP', 'ti-receipt-tax', 'Impuestos y cobro', `
                 <div class="vf-checks">
                   <label class="pc-check"><input type="checkbox" name="exento_iva" ${v.exento_iva ? 'checked' : ''} ${dis}> Exento de IVA</label>
                   <label class="pc-check"><input type="checkbox" name="agente_retenedor" ${v.agente_retenedor ? 'checked' : ''} ${dis}> Agente retenedor</label>
@@ -467,9 +453,16 @@
                   <label class="campo"><span>Clasif.</span><select name="clasificacion" ${dis}>${CLASIFICACIONES.map((x) => `<option ${v.clasificacion === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
                   <label class="campo vfb-c2"><span>Cuenta x cobrar</span><select name="cuenta_por_cobrar" ${dis}>${['C X C', 'CONTADO'].map((x) => `<option ${v.cuenta_por_cobrar === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
                   <label class="campo vfb-c2"><span>Incoterm</span><select name="incoterm" ${dis}><option value="">—</option>${INCOTERMS.map((x) => `<option ${v.incoterm === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-                </div>
-              </section>
-            </div>
+                </div>`)}
+              ${pal('CONTROL', 'ti-info-circle', 'Datos de control', `<div class="vfp-control">
+              <span><small>Interno</small><b>${f ? `${f.no_interno ? `${esc(f.no_interno)} · ` : ''}${f.numero}` : 'Automático'}</b></span>
+              <span><small>Emisión</small><b>${esc(fmt.fechaHora(v.fecha_emision))}</b></span>
+              <span><small>Certificación</small><b>${v.fecha_certificacion ? esc(fmt.fechaHora(v.fecha_certificacion)) : '—'}</b></span>
+              <span><small>Usuario</small><b>${esc(f ? f.usuario || '' : (ctx.yo.usuario || '').toUpperCase())}</b></span>
+              <span><small>Certificador</small><b>COFIDI</b></span>
+              ${v.autorizacion ? `<span><small>Autorización</small><b>${esc(v.autorizacion)}</b></span>` : ''}
+              </div>`)}
+            </aside>
           <section class="bm-pestanas">
             <div class="bm-tabs-barra">
               <div class="rp-pestanas" role="tablist">${PESTANAS.map(([k, t, i]) => `<button type="button" role="tab" data-pestana="${k}" class="${pestana === k ? 'activa' : ''}" aria-selected="${pestana === k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}${k === 'DETALLE' ? ` <b>${lineas.length}</b>` : k === 'PAGOS' && pagos.length ? ` <b>${pagos.length}</b>` : ''}</button>`).join('')}</div>
@@ -785,6 +778,7 @@
       set('cant', fmt.monto(lineas.reduce((t, x) => t + x.cantidad, 0)));
       set('iva', fmt.monto(iva)); set('subtotal', fmt.monto(total - iva)); set('pagado', fmt.monto(pagado)); set('retiva2', fmt.monto(retIva));
       set('saldo', fmt.monto(Math.max(0, total - retIva - h.monto_retencion_isr - pagado)));
+      { const r = resumenPal(h); form.querySelectorAll('[data-pal-res]').forEach((e) => { const k = e.dataset.palRes; if (k !== 'CONTROL') e.textContent = r[k] || ''; }); }
       { const ft = form.querySelector('[data-franja=total]'), fs = form.querySelector('[data-franja=saldo]'); if (ft) ft.textContent = `${sim(h.moneda_id)} ${fmt.monto(total)}`; if (fs) fs.textContent = fmt.monto(Math.max(0, total - retIva - h.monto_retencion_isr - pagado)); }
       form.querySelectorAll('tr[data-linea]').forEach((tr) => { const x = lineas[Number(tr.dataset.linea)]; tr.querySelector('[data-tq]').textContent = fmt.monto(x.cantidad * x.precio); tr.querySelector('[data-pmi]').textContent = fmt.monto(x.precio / tc); tr.querySelector('[data-tmi]').textContent = fmt.monto(x.cantidad * x.precio / tc); });
       set('debe', fmt.monto(conta.reduce((t, x) => t + x.debe, 0))); set('haber', fmt.monto(conta.reduce((t, x) => t + x.haber, 0)));
@@ -963,6 +957,8 @@
       if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); }
     });
     cont.addEventListener('click', async (e) => {
+      const pb = e.target.closest('[data-paleta]');
+      if (pb) { const k = pb.dataset.paleta; paleta = paleta === k ? null : k; ctx.pDet.querySelectorAll('.vfp-pal').forEach((x) => { const ab = x.dataset.pal === paleta; x.classList.toggle('abierta', ab); x.querySelector('.vfp-cab').setAttribute('aria-expanded', ab); }); if (paleta) ctx.pDet.querySelector(`.vfp-pal[data-pal="${paleta}"] .vfp-cuerpo`)?.querySelector('input:not([disabled]), select:not([disabled])')?.focus(); return null; }
       const tab = e.target.closest('[data-pestana]');
       if (tab) {
         leerTablas(); pestana = tab.dataset.pestana; const form = ctx.pDet.querySelector('.vf-form'); if (!form) return null;
@@ -984,7 +980,6 @@
       const qp = e.target.closest('[data-quitar-pago]'); if (qp) { leerTablas(); pagos.splice(Number(qp.dataset.quitarPago), 1); return repintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (!a) return;
-      if (a === 'encabezado') { cabAbierta = !cabAbierta; const form = ctx.pDet.querySelector('.vf-form'); form.classList.toggle('cab-plegada', !cabAbierta); const b = e.target.closest('[data-accion]'); b.setAttribute('aria-expanded', cabAbierta); b.innerHTML = `<i class="ti ti-chevron-${cabAbierta ? 'up' : 'down'}" aria-hidden="true"></i> ${cabAbierta ? 'Plegar encabezado' : 'Editar encabezado'}`; window.CUENTAS_XLSX.ajustarAlto?.(cont); return; }
       if (a === 'nueva') { pestana = 'DETALLE'; return abrir(null); }
       if (a === 'modificar') { modificando = true; return repintar(); }
       if (a === 'cancelar') return abrir(actual);
