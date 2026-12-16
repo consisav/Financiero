@@ -162,7 +162,7 @@
       } catch (e) { return falta(ctx, e); }
       actual = filas.find((x) => x.id === id) || null;
       // Sin registros: abre de una vez la ficha nueva con lo sugerido (p. ej. la ciudad de Guatemala).
-      if (op.sugerirVacio && !filas.length && ed()) nuevo = true;
+      if (op.sugerirVacio && ed()) nuevo = !filas.length;
       pintar();
     }
     const activo = (x) => (op.campoEstado ? x[op.campoEstado] === 'ACTIVO' || x[op.campoEstado] === 'TALLER' : x.activo !== false);
@@ -272,6 +272,36 @@
   const vence = (f) => { if (!f) return ''; const d = (new Date(`${f}T12:00:00`) - new Date()) / 864e5; return `<span class="${d < 0 ? 'pc-rojo' : d < 30 ? 'dr-ambar' : ''}">${esc(fmt.fechaDia(f))}</span>`; };
 
   // ---------------- Zonas y sectores ----------------
+  // Distribución sugerida del departamento de Guatemala: la capital en 6 sectores con sus 22 zonas
+  // (no existen las zonas 20, 22 ni 23) y los otros 16 municipios agrupados en 4 sectores metropolitanos.
+  const SECTORES_GT = [
+    { c: 'GC01', n: 'CAPITAL · CENTRO HISTÓRICO', z: [1, 2, 3], color: '#2f6fd6' },
+    { c: 'GC02', n: 'CAPITAL · CENTRO SUR Y FINANCIERO', z: [4, 9, 10, 13, 14], color: '#0e9f6e' },
+    { c: 'GC03', n: 'CAPITAL · ORIENTE', z: [5, 15, 16], color: '#d97706' },
+    { c: 'GC04', n: 'CAPITAL · NORTE', z: [6, 17, 18, 24, 25], color: '#7c3aed' },
+    { c: 'GC05', n: 'CAPITAL · OCCIDENTE', z: [7, 8, 11, 19], color: '#db2777' },
+    { c: 'GC06', n: 'CAPITAL · SUR', z: [12, 21], color: '#0891b2' },
+  ];
+  const METRO_GT = [
+    ['AM-OCC', 'ÁREA METROPOLITANA · OCCIDENTE', '#9333ea', ['MIXCO', 'SAN JUAN SACATEPEQUEZ', 'SAN PEDRO SACATEPEQUEZ', 'SAN RAYMUNDO']],
+    ['AM-SUR', 'ÁREA METROPOLITANA · SUR', '#16a34a', ['VILLA NUEVA', 'SAN MIGUEL PETAPA', 'VILLA CANALES', 'AMATITLAN']],
+    ['AM-ORI', 'ÁREA METROPOLITANA · ORIENTE', '#ea580c', ['SANTA CATARINA PINULA', 'SAN JOSE PINULA', 'FRAIJANES', 'PALENCIA']],
+    ['AM-NOR', 'ÁREA METROPOLITANA · NORTE', '#475569', ['CHINAUTLA', 'SAN PEDRO AYAMPUC', 'SAN JOSE DEL GOLFO', 'CHUARRANCHO']],
+  ];
+  function zonasGuatemala(B) {
+    const g = guatemala(B); if (!g.departamento_id) return { filas: [], faltan: ['departamento Guatemala'] };
+    const munis = B.munis.filter((m) => m.departamento_id === g.departamento_id);
+    const muni = (n) => munis.find((m) => normGeo(m.nombre) === n) || munis.find((m) => normGeo(m.nombre).startsWith(n));
+    const filas = SECTORES_GT.map((x) => ({ codigo: x.c, nombre: x.n, departamento_id: g.departamento_id, municipio_id: g.municipio_id, zonas: `ZONAS ${x.z.join(', ')}`, color: x.color, activo: true,
+      observaciones: `Sector de la ciudad de Guatemala con las zonas ${x.z.join(', ')}.` }));
+    const faltan = [];
+    METRO_GT.forEach(([pre, sector, color, nombres]) => nombres.forEach((n, i) => {
+      const m = muni(n); if (!m) { faltan.push(n); return; }
+      filas.push({ codigo: `${pre}${i + 1}`, nombre: `${m.nombre.toUpperCase()} (${sector.replace('ÁREA METROPOLITANA · ', '').toLowerCase()})`.toUpperCase(), departamento_id: g.departamento_id, municipio_id: m.id,
+        zonas: 'TODO EL MUNICIPIO', color, activo: true, observaciones: `${sector}.` });
+    }));
+    return { filas, faltan };
+  }
   window.PANTALLAS['dr-zonas'] = (cont) => catalogo(cont, {
     titulo: 'Zonas y sectores', singular: 'zona', icono: 'ti-map-2', tabla: 'dr_zonas',
     ayuda: 'Divide el territorio de distribución por departamento, municipio y zonas (p. ej. Guatemala · Mixco · zonas 1, 4 y 7). Las rutas y los puntos de entrega se agrupan por zona.',
@@ -283,7 +313,23 @@
       { k: 'zonas', t: 'Zonas / colonias', max: 120, ph: '1, 4, 7 · Col. El Naranjo', ancho: 'dr-2' }, { k: 'color', t: 'Color en el mapa', tipo: 'color', def: '#2f6fd6' },
       { k: 'observaciones', t: 'Observaciones', tipo: 'area', ancho: 'dr-3' }, { k: 'activo', t: 'Activa', tipo: 'check', def: true }],
     cascada: (form, B) => cascadaGeo(form, B),
-    sugerirVacio: 'Aún no hay zonas. Abajo está la sugerida, Ciudad de Guatemala: ajústala si hace falta y presiona Guardar.'
+    sugerirVacio: 'Aún no hay zonas. Abajo está la sugerida, Ciudad de Guatemala: ajústala y presiona Guardar, o use «Generar zonas de Guatemala» para crear todos los sectores del departamento.',
+    botones: (ed) => ed ? '<button type="button" class="boton secundario-sm" data-accion="generar-gt" title="Crea los 6 sectores de la capital (22 zonas) y los 16 municipios del departamento de Guatemala"><i class="ti ti-map-pins" aria-hidden="true"></i> Generar zonas de Guatemala</button>' : '',
+    accion: async (a, e, { ctx, B, recargar }) => {
+      if (a !== 'generar-gt') return undefined;
+      const { filas, faltan } = zonasGuatemala(B);
+      const ya = new Set((await ctx.sb.from('dr_zonas').select('codigo').eq('localidad_id', ctx.sel.loc)).data?.map((x) => x.codigo) || []);
+      const nuevas = filas.filter((x) => !ya.has(x.codigo));
+      if (!nuevas.length) return aviso(faltan.length ? `No encontré en el catálogo: ${faltan.join(', ')}` : 'Las zonas de Guatemala ya están creadas');
+      const cap = nuevas.filter((x) => x.codigo.startsWith('GC')).length;
+      if (!confirm(`Se crearán ${nuevas.length} zonas: ${cap} sectores de la capital y ${nuevas.length - cap} municipios del área metropolitana.${filas.length - nuevas.length ? ` ${filas.length - nuevas.length} ya existían y no se tocan.` : ''}${faltan.length ? `
+No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
+
+¿Continuar?`)) return null;
+      const r = await ctx.sb.from('dr_zonas').insert(nuevas.map((x) => ({ ...x, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc })));
+      if (r.error) { aviso(err(r.error)); return null; }
+      aviso(`${nuevas.length} zonas creadas`); await recargar(); return null;
+    }
   });
 
   // ---------------- Vehículos ----------------
