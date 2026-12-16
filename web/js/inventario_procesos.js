@@ -116,7 +116,7 @@
           <div class="pc-lineas cx-tabla iv-tabla pr-lineas"><table>
             <thead><tr><th class="num">#</th><th>Código</th><th>Producto</th><th>Lote</th><th>Vence</th>${ciego ? '' : '<th class="num">Sistema</th>'}<th class="num">Conteo físico</th>${ciego ? '' : '<th class="num">Diferencia</th>'}<th class="num">Costo</th>${ciego ? '' : '<th class="num">Valor diferencia</th>'}<th>Observaciones</th></tr></thead>
             <tbody>${ls.map((l) => { const p = productos.get(l.producto_id); const d = Number(l.diferencia); return `<tr data-l="${l.id}" class="${l.conteo == null ? 'pr-pend' : ''}">
-              <td class="num tk-tenue">${p?.codigo ?? ''}</td><td class="fuerte">${esc(p?.codigo_producto || '')}</td><td class="iv-nom iv-prod" title="${esc(p?.nombre || '')}"><div>${esc(p?.nombre || '')}${l.agregada ? ' <span class="pc-marca pendiente">agregado</span>' : ''}</div></td>
+              <td class="num tk-tenue">${p?.codigo ?? ''}</td><td class="fuerte">${esc(p?.codigo_producto || '')}${p?.codigo_barras ? `<small class="lb-barras">${esc(p.codigo_barras)}</small>` : ''}</td><td class="iv-nom iv-prod" title="${esc(p?.nombre || '')}"><div>${esc(p?.nombre || '')}${l.agregada ? ' <span class="pc-marca pendiente">agregado</span>' : ''}</div></td>
               <td>${esc(l.lote || '—')}</td><td>${esc(fmt.fechaDia(l.fecha_vencimiento))}</td>${ciego ? '' : `<td class="num">${cant(l.existencia_sistema)}</td>`}
               <td class="num"><input type="number" min="0" step="0.0001" data-c="conteo" value="${l.conteo ?? ''}" ${ed ? '' : 'disabled'} aria-label="Conteo físico"></td>
               ${ciego ? '' : `<td class="num ${d > 0 ? 'kx-ent' : d < 0 ? 'pc-rojo' : 'tk-tenue'}">${l.conteo == null ? '—' : `${d > 0 ? '+' : ''}${cant(d)}`}</td>`}
@@ -149,14 +149,19 @@
     // ---------- Lector de código de barras: cada lectura suma 1 (o la cantidad que se escriba) al conteo del producto ----------
     let modoLector = localStorage.getItem('lector_toma_modo') === 'Q' ? 'Q' : '1', ultimaLinea = null;
     const enCola = window.LECTOR.cola();
-    async function escanear(codigo) {
+    async function escanear(codigo, agregarSiFalta = false) {
       const L = window.LECTOR, raiz = ctx.pDet;
       if (!actual || actual.estado !== 'EN CONTEO' || !ctx.admin) return;
       const p = L.buscar(productos, codigo);
       if (!p) { L.pitar(false); return L.mensaje(raiz, `El código ${L.limpio(codigo)} no está en el catálogo de productos de la empresa`, 'error'); }
       let ls = lineas.filter((l) => l.producto_id === p.id);
+      if (!ls.length && !agregarSiFalta) {
+        // No estaba en la fotografía de la bodega: aviso en rojo; se agrega solo si el usuario lo confirma con el botón.
+        L.pitar(false);
+        return L.mensaje(raiz, `${p.nombre} (${L.limpio(codigo)}) no está en esta bodega`, 'error',
+          ` <button type="button" class="boton secundario-sm" data-accion="lb-agregar" data-codigo="${esc(L.limpio(codigo))}"><i class="ti ti-plus" aria-hidden="true"></i> Agregarlo a la toma y contarlo</button>`);
+      }
       if (!ls.length) {
-        // Producto encontrado en la bodega que no estaba en la fotografía: se agrega a la toma (sin lote) y se cuenta.
         const { data, error } = await sb.from('toma_fisica_lineas').insert({ toma_id: actual.id, producto_id: p.id, lote: '', existencia_sistema: 0, costo_unitario: Number(p.precio_costo) || 0, agregada: true }).select('*').single();
         if (error) { L.pitar(false); return L.mensaje(raiz, window.UI.traducirError(error), 'error'); }
         lineas.push(data); ls = [data];
@@ -265,6 +270,7 @@
       if (a === 'nueva') { nueva = true; return pintar(); }
       if (a === 'cancelar-nueva') { nueva = false; return pintar(); }
       if (a === 'agregar') return agregar();
+      if (a === 'lb-agregar') { const c = e.target.closest('[data-codigo]').dataset.codigo; return enCola(() => escanear(c, true)); }
       if (a === 'cerrar') return cerrar();
       if (a === 'acta') return (ctx.pDet.querySelector('[name=doc]')?.value === 'HOJA' ? hojaConteo() : acta());
       if (a === 'anular') { const m = prompt(`Motivo de la anulación de la toma ${actual.numero}:`); if (!m) return; const { error } = await sb.rpc('anular_toma_fisica', { p_id: actual.id, p_motivo: m }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); return consultar(actual.id); }

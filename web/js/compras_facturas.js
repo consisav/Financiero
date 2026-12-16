@@ -385,8 +385,8 @@
               <div class="pc-lineas"><table class="cf-art-tabla ${conLote() ? 'cf-con-lote' : 'cf-con-serie'}">${conLote()
                 ? '<colgroup><col class="w-prod"><col class="w-cod"><col><col class="w-lote"><col class="w-fecha"><col class="w-fecha"><col class="w-cant"><col class="w-cu"><col class="w-desc"><col class="w-tot"><col class="w-cumi"><col class="w-tot"><col class="w-chk"><col class="w-chk"><col class="w-x"></colgroup>'
                 : '<colgroup><col class="w-prod"><col class="w-cod"><col><col class="w-lote"><col class="w-cant"><col class="w-cu"><col class="w-desc"><col class="w-tot"><col class="w-cumi"><col class="w-tot"><col class="w-chk"><col class="w-chk"><col class="w-x"></colgroup>'}<thead><tr>${conLote() ? '<th class="pc-n">Prod</th><th>Cód. prod</th><th>Nombre producto</th><th>Lote</th><th>Fecha fabricación</th><th>Fecha vencimiento</th>' : '<th class="pc-n">ID</th><th>Código producto</th><th>Nombre producto</th><th>Serie</th>'}<th class="num">Cantidad</th><th class="num">Costo unitario</th><th class="num">Descuento</th><th class="num">Costo total</th><th class="num">C/U MI</th><th class="num">Costo total MI</th><th class="cc-det" title="Va a inventario">Inv?</th>${conLote() ? '<th class="cc-det" title="Controla fecha de vencimiento">Fecha</th>' : '<th class="cc-det" title="Exento">Exen?</th>'}<th></th></tr></thead>
-                <tbody>${articulos.map((a, i) => { const pd = prod(a.producto_id); const fijo = a.inventariado; const d2 = ed && !fijo ? '' : 'disabled'; const tq = totalArt(a) * cambio; return `<tr data-art="${i}" class="${fijo ? 'cf-inventariado' : ''}">
-                  <td class="pc-n">${conLote() ? esc(String(pd?.codigo ?? a.producto_anterior ?? '')) : a.linea || i + 1}</td><td class="fuerte">${esc(pd?.codigo_producto || String(pd?.codigo || '') || a.producto_codigo || '')}</td><td class="cc-nombre" title="${esc(pd?.nombre || '')}">${pd ? esc(pd.nombre || '') : '<span class="cf-sin-prod" title="El producto aún no está en el catálogo: se liga solo cuando se cree con este código">Producto por migrar</span>'}${a.ingreso_linea_id ? ' <i class="ti ti-truck-delivery cf-del-ingreso" title="Viene del ingreso de la orden" aria-label="Del ingreso"></i>' : ''}</td>
+                <tbody>${articulos.map((a, i) => { const pd = prod(a.producto_id); const fijo = a.inventariado; const d2 = ed && !fijo ? '' : 'disabled'; const tq = totalArt(a) * cambio; return `<tr data-art="${i}" class="${fijo ? 'cf-inventariado' : ''}${a.barras_nuevo ? ' lb-nuevo' : ''}">
+                  <td class="pc-n">${conLote() ? esc(String(pd?.codigo ?? a.producto_anterior ?? '')) : a.linea || i + 1}</td><td class="fuerte">${esc(pd?.codigo_producto || String(pd?.codigo || '') || a.producto_codigo || '')}</td><td class="cc-nombre" title="${esc(pd?.nombre || '')}">${pd ? esc(pd.nombre || '') : a.barras_nuevo ? `<span class="lb-no-existe">No existe</span>${ctx.admin ? ` · <button type="button" class="lb-crear" data-accion="crear-por-barras" data-codigo="${esc(a.barras_nuevo)}">Crear producto</button>` : ''}` : '<span class="cf-sin-prod" title="El producto aún no está en el catálogo: se liga solo cuando se cree con este código">Producto por migrar</span>'}${a.ingreso_linea_id ? ' <i class="ti ti-truck-delivery cf-del-ingreso" title="Viene del ingreso de la orden" aria-label="Del ingreso"></i>' : ''}</td>
                   <td><input data-a="serie" value="${esc(a.serie || '')}" title="${esc(a.serie || '')}" maxlength="40" ${ed ? '' : 'disabled'} aria-label="${conLote() ? 'Lote' : 'Serie'}"></td>
                   ${conLote() ? `<td class="cf-fecha"><input type="date" data-a="fecha_fabricacion" value="${esc(a.fecha_fabricacion || '')}" ${ed ? '' : 'disabled'} aria-label="Fecha de fabricación"></td><td class="cf-fecha"><input type="date" data-a="fecha_vencimiento" value="${esc(a.fecha_vencimiento || '')}" ${ed ? '' : 'disabled'} aria-label="Fecha de vencimiento" class="${a.control_fecha && !a.fecha_vencimiento ? 'cf-falta' : ''}"></td>` : ''}
                   <td class="num"><input type="number" step="0.0001" min="0" data-a="cantidad" value="${a.cantidad || ''}" ${d2} aria-label="Cantidad"></td>
@@ -775,9 +775,14 @@
       const L = window.LECTOR;
       const pd = L.buscar(productos, codigo);
       if (!pd) {
-        L.pitar(false);
-        return L.mensaje(ctx.pDet, `El código ${L.limpio(codigo)} no existe en el catálogo.`, 'error',
-          ctx.admin ? ` <button type="button" class="boton secundario-sm" data-accion="crear-por-barras" data-codigo="${esc(L.limpio(codigo))}"><i class="ti ti-plus" aria-hidden="true"></i> Crear producto con este código</button>` : '');
+        const cod = L.limpio(codigo);
+        leerFilas();
+        const nuevo = articulos.find((a) => a.barras_nuevo === cod);
+        if (nuevo) nuevo.cantidad = fmt.redondear((Number(nuevo.cantidad) || 0) + 1);
+        else articulos.push({ producto_id: null, producto_codigo: cod, barras_nuevo: cod, serie: '', cantidad: 1, costo_unitario: 0, descuento: 0, costo_extra: 0, inventario: true, exento: false, inventariado: false });
+        repintar(); L.pitar(false);
+        L.mensaje(ctx.pDet, `El código ${cod} no existe en el catálogo: créalo con «Crear producto» en la línea amarilla`, 'aviso');
+        return L.enfocar(ctx.pDet);
       }
       leerFilas();
       const ya = articulos.find((a) => a.producto_id === pd.id && !a.inventariado && !a.serie);
@@ -797,7 +802,10 @@
         .select('id, codigo, codigo_producto, codigo_barras, nombre, estado, precio_costo').single();
       if (r.error) { window.LECTOR.pitar(false); return window.LECTOR.mensaje(ctx.pDet, window.UI.traducirError(r.error), 'error'); }
       productos.push(r.data);
-      escanear(codigo);
+      leerFilas();
+      const fila = articulos.find((a) => a.barras_nuevo === codigo);
+      if (fila) { fila.producto_id = r.data.id; delete fila.barras_nuevo; delete fila.producto_codigo; repintar(); window.LECTOR.pitar(true); window.LECTOR.mensaje(ctx.pDet, `Producto creado: ${r.data.nombre}. Escribe su costo en la línea.`, 'ok'); }
+      else escanear(codigo);
     }
     // Lista de valores de los ingresos aplicados que aún no se convirtieron en compra.
     async function elegirIngreso() {
