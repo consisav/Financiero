@@ -8452,3 +8452,7 @@ tr.dr-mal > td { background: var(--coral-f); }
 .vf-detalle > .lb-lector { align-self: start; }
 #vista .cf-compras .cf-compacto .cf-articulos:has(> .lb-lector) { grid-template-rows: auto minmax(0, 1fr) auto; }
 #vista .cf-compras .cf-compacto .cf-articulos > .lb-lector { grid-column: 1 / -1; }
+/* Despacho de productos: verificación con el lector */
+.vd-verif:not([hidden]) { display: flex; flex-direction: column; gap: 6px; }
+.vd-verif-res { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; }
+.vd-verif-res .dr-m-prog { flex: 1; min-width: 120px; }

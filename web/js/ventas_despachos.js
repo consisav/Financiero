@@ -18,6 +18,9 @@
     // Por defecto desde el 1 de enero del año anterior: así se ven los despachos pendientes migrados.
     const f = { desde: `${Number(fmt.hoy().slice(0, 4)) - 1}-01-01`, hasta: fmt.hoy(), cliente: '', estado: 'PENDIENTE', formato: 'PDF' };
     let facturas = [], vendedores = [], sel = null, lineas = [], pestana = 'GUIAS', guiaTam = 'COMPLETA', consulta = 0;
+    // Verificación con el lector: unidades leídas por línea de la factura (se reinicia al cambiar de factura).
+    let productos = [], leidas = new Map(), ultimaLinea = null;
+    const enCola = window.LECTOR.cola();
     const vendedor = (id) => vendedores.find((v) => v.id === id);
     const fe = (x) => x.no_interno || (x.serie ? `${x.serie}-${x.numero_dte || ''}` : `Interna ${x.numero}`);
     const marcaDesp = (e) => e === 'ENTREGADO' ? ['aprobada', 'Entregado'] : e === 'DESPACHADO' ? ['definitiva', 'Despachado'] : ['pendiente', 'Pendiente'];
@@ -42,6 +45,7 @@
     async function cargarLocalidad() {
       const v = await sb.from('vendedores').select('id, codigo, nombre').eq('localidad_id', ctx.sel.loc || 0);
       vendedores = v.data || [];
+      productos = ctx.sel.loc ? ((await window.UI.todo(sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre').eq('localidad_id', ctx.sel.loc).order('id'))).data || []) : [];
       f.desde = `${Number(fmt.hoy().slice(0, 4)) - 1}-01-01`; f.hasta = fmt.hoy();
       pintarFiltros(); await consultar();
     }
@@ -59,6 +63,7 @@
     }
     const visibles = () => { const c = f.cliente.trim().toLowerCase(); return facturas.filter((x) => !c || [x.nombre, x.cliente_codigo, x.nit].some((v) => String(v ?? '').toLowerCase().includes(c))); };
     async function elegir(x) {
+      if (sel?.id !== x?.id) { leidas = new Map(); ultimaLinea = null; }
       sel = x; lineas = [];
       if (x) { const { data } = await sb.from('factura_venta_lineas').select('*').eq('factura_id', x.id).order('linea'); if (sel !== x) return; lineas = data || []; }
       pintarDetalle();
@@ -112,7 +117,7 @@
               </div>
             </section>
             <section class="bm-pestanas vd-tabs">
-              <div class="bm-tabs-barra"><div class="rp-pestanas" role="tablist">${[['GUIAS', 'Guías', 'ti-tag'], ['MEDICAMENTOS', 'Medicamentos', 'ti-pill']].map(([k, tt, i]) => `<button type="button" role="tab" data-pestana="${k}" class="${pestana === k ? 'activa' : ''}"><i class="ti ${i}" aria-hidden="true"></i> ${tt}${k === 'MEDICAMENTOS' ? ` <b>${lineas.length}</b>` : ''}</button>`).join('')}</div></div>
+              <div class="bm-tabs-barra"><div class="rp-pestanas" role="tablist">${[['GUIAS', 'Guías', 'ti-tag'], ['MEDICAMENTOS', 'Productos y verificación', 'ti-barcode']].map(([k, tt, i]) => `<button type="button" role="tab" data-pestana="${k}" class="${pestana === k ? 'activa' : ''}"><i class="ti ${i}" aria-hidden="true"></i> ${tt}${k === 'MEDICAMENTOS' ? ` <b>${lineas.length}</b>` : ''}</button>`).join('')}</div></div>
               <div class="bm-panel" ${pestana === 'GUIAS' ? '' : 'hidden'}>
                 <div class="vf-pr-grid vd-guias">
                   <section class="vf-pr-col">
@@ -142,13 +147,43 @@
                   </section>
                 </div>
               </div>
-              <div class="bm-panel" ${pestana === 'MEDICAMENTOS' ? '' : 'hidden'}>
-                <div class="pc-lineas"><table><thead><tr><th class="pc-n">#</th><th>Producto</th><th>Descripción</th><th>Unidad</th><th>Lote</th><th>Registro sanitario</th><th>Vence</th><th class="num">Cantidad</th></tr></thead>
-                  <tbody>${lineas.map((l) => `<tr><td class="pc-n">${l.linea}</td><td class="fuerte">${esc(String(l.producto_codigo ?? ''))}</td><td class="cc-nombre">${esc(l.descripcion)}</td><td>${esc(l.unidad_medida || '')}</td><td>${esc(l.lote || '')}</td><td>${esc(l.registro_sanitario || '')}</td><td>${esc(l.fecha_vencimiento ? fmt.fechaDia(l.fecha_vencimiento) : '')}</td><td class="num">${fmt.monto(l.cantidad)}</td></tr>`).join('') || '<tr><td colspan="8" class="tk-vacio">La factura no tiene productos.</td></tr>'}</tbody></table></div>
+              <div class="bm-panel vd-verif" ${pestana === 'MEDICAMENTOS' ? '' : 'hidden'}>
+                ${panelProductos(x)}
               </div>
             </section>
           </div>
         </form>`;
+    }
+
+    // Productos de la factura y verificación con el lector: cada lectura suma 1 en la fila de su producto (nunca agrega
+    // filas); avisa si el producto no va en la factura o si sobra. Con todo completo se puede marcar como despachado.
+    function panelProductos(x) {
+      const puede = ctx.admin && x.estado_despacho === 'PENDIENTE';
+      const tot = lineas.reduce((t, l) => t + Number(l.cantidad || 0), 0), ver = lineas.reduce((t, l) => t + Math.min(Number(l.cantidad || 0), leidas.get(l.id) || 0), 0);
+      const completo = lineas.length > 0 && lineas.every((l) => (leidas.get(l.id) || 0) >= Number(l.cantidad || 0) - 0.00005);
+      return `${puede ? `${window.LECTOR.barra({ placeholder: 'Escanee cada producto que sale (repetir suma 1)' })}
+        <div class="vd-verif-res"><span><b>${fmt.monto(ver)}</b> de <b>${fmt.monto(tot)}</b> unidades verificadas</span><div class="dr-m-prog"><div style="width:${tot ? Math.round((ver / tot) * 100) : 0}%"></div></div>
+          ${leidas.size ? '<button type="button" class="boton secundario-sm" data-accion="verif-reiniciar"><i class="ti ti-rotate" aria-hidden="true"></i> Reiniciar</button>' : ''}
+          <button type="button" class="boton ${completo ? 'primario-sm' : 'secundario-sm'}" data-accion="verif-despachar" title="${completo ? '' : 'Aún faltan productos por verificar'}"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Marcar despachado</button></div>` : ''}
+        <div class="pc-lineas"><table><thead><tr><th class="pc-n">#</th><th>Producto</th><th>Descripción</th><th>Unidad</th><th>Lote</th><th>Registro sanitario</th><th>Vence</th><th class="num">Cantidad</th>${puede || leidas.size ? '<th class="num">Verificado</th><th></th>' : ''}</tr></thead>
+          <tbody>${lineas.map((l) => { const q = leidas.get(l.id) || 0, c = Number(l.cantidad || 0); const est = q >= c - 0.00005 ? (q > c + 0.00005 ? ['dr-ambar', 'Sobra'] : ['dr-ok', 'Completo']) : q ? ['pc-rojo', `Faltan ${fmt.monto(c - q)}`] : ['tk-tenue', 'Pendiente'];
+            return `<tr data-vl="${l.id}" class="${l.id === ultimaLinea ? 'lb-ultima' : ''}"><td class="pc-n">${l.linea}</td><td class="fuerte">${esc(String(l.producto_codigo ?? ''))}</td><td class="cc-nombre">${esc(l.descripcion)}</td><td>${esc(l.unidad_medida || '')}</td><td>${esc(l.lote || '')}</td><td>${esc(l.registro_sanitario || '')}</td><td>${esc(l.fecha_vencimiento ? fmt.fechaDia(l.fecha_vencimiento) : '')}</td><td class="num">${fmt.monto(c)}</td>
+              ${puede || leidas.size ? `<td class="num fuerte">${fmt.monto(q)}</td><td class="${est[0]}">${est[1]}</td>` : ''}</tr>`; }).join('') || '<tr><td colspan="10" class="tk-vacio">La factura no tiene productos.</td></tr>'}</tbody></table></div>`;
+    }
+    function escanear(codigo) {
+      const L = window.LECTOR, x = sel; if (!x || x.estado_despacho !== 'PENDIENTE' || !ctx.admin) return;
+      const p = L.buscar(productos, codigo);
+      const ls = lineas.filter((l) => (p && l.producto_id === p.id) || (!l.producto_id && L.limpio(l.producto_codigo) === L.limpio(codigo)));
+      if (!ls.length) { L.pitar(false); return L.mensaje(ctx.pDet, p ? `${p.nombre} no va en esta factura` : `El código ${L.limpio(codigo)} no existe en el catálogo de productos`, 'error'); }
+      // Con el producto en varias líneas (lotes) se llena la primera incompleta.
+      const l = ls.find((y) => (leidas.get(y.id) || 0) < Number(y.cantidad || 0) - 0.00005) || ls[ls.length - 1];
+      const q = Math.round(((leidas.get(l.id) || 0) + 1) * 10000) / 10000; leidas.set(l.id, q); ultimaLinea = l.id;
+      const sobra = q > Number(l.cantidad || 0) + 0.00005;
+      const completo = lineas.every((y) => (leidas.get(y.id) || 0) >= Number(y.cantidad || 0) - 0.00005);
+      pintarDetalle(); L.pitar(!sobra);
+      L.mensaje(ctx.pDet, `${l.descripcion} · ${fmt.monto(q)} de ${fmt.monto(l.cantidad)}${sobra ? ' · sobra: no lo despache' : ''}${completo && !sobra ? ' · despacho completo' : ''}`, sobra ? 'aviso' : 'ok');
+      ctx.pDet.querySelector(`tr[data-vl="${l.id}"]`)?.scrollIntoView({ block: 'nearest' });
+      L.enfocar(ctx.pDet);
     }
 
     // Cambios del despacho de la factura elegida (y del modo de entrega o la casilla en el listado).
@@ -216,18 +251,25 @@
     });
     cont.addEventListener('click', async (e) => {
       const g = e.target.closest('[data-guias]'); if (g) { pestana = 'GUIAS'; return elegir(facturas.find((x) => String(x.id) === g.dataset.guias)); }
-      const tab = e.target.closest('[data-pestana]'); if (tab) { pestana = tab.dataset.pestana; return pintarDetalle(); }
+      const tab = e.target.closest('[data-pestana]'); if (tab) { pestana = tab.dataset.pestana; pintarDetalle(); if (pestana === 'MEDICAMENTOS') window.LECTOR.enfocar(ctx.pDet); return; }
       const tr = e.target.closest('tr[data-factura]'); if (tr && ctx.pMae.contains(tr) && !e.target.closest('select, input, button')) return elegir(facturas.find((x) => String(x.id) === tr.dataset.factura));
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'buscar') return consultar();
       if (a === 'reporte') return reporte();
       if (!sel) return;
       if (a === 'imp-despacho') { await actualizar(sel.id, { ...camposForm(), despacho_impreso_por: quien(), despacho_impreso_en: new Date().toISOString() }); return repSalida(); }
+      if (a === 'verif-reiniciar') { if (!confirm('¿Reiniciar la verificación de esta factura?')) return; leidas = new Map(); ultimaLinea = null; pintarDetalle(); return window.LECTOR.enfocar(ctx.pDet); }
+      if (a === 'verif-despachar') {
+        const faltan = lineas.filter((l) => (leidas.get(l.id) || 0) < Number(l.cantidad || 0) - 0.00005);
+        if (faltan.length && !confirm(`Faltan ${faltan.length} producto(s) por verificar con el lector. ¿Marcar la factura como despachada de todas formas?`)) return;
+        return actualizar(sel.id, { ...camposForm(), estado_despacho: 'DESPACHADO', despachado_por: quien(), despachado_en: new Date().toISOString() }, 'Factura despachada');
+      }
       if (a === 'imp-salida') return repSalida();
       if (a === 'imp-envio') return repEnvio();
       if (a === 'imp-guia') return guia();
       if (a === 'entregar') { if (!confirm(`¿Aplicar la entrega de ${fe(sel)} a ${sel.nombre}?`)) return; return actualizar(sel.id, { ...camposForm(), estado_despacho: 'ENTREGADO', entregado_por: quien(), entregado_en: new Date().toISOString(), despachado_por: sel.despachado_por || quien(), despachado_en: sel.despachado_en || new Date().toISOString() }, 'Entrega aplicada'); }
     });
+    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); } });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.vd-form')) { e.preventDefault(); if (sel) actualizar(sel.id, camposForm(), 'Despacho guardado'); } });
     iniciar();
   };
