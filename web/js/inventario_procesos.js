@@ -55,7 +55,7 @@
       const loc = ctx.sel.loc;
       if (!loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-clipboard-check'); return; }
       const [b, p] = await Promise.all([sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo'),
-        leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre, precio_costo, estado').eq('localidad_id', loc).order('id'))]);
+        leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, precio_costo, estado').eq('localidad_id', loc).order('id'))]);
       bodegas = b.data || []; productos = new Map(p.map((x) => [x.id, x]));
       await consultar();
     }
@@ -71,7 +71,7 @@
       pintarFiltros(); pintar();
     }
     const visibles = () => { const q = f.buscar.trim().toLowerCase();
-      return lineas.filter((l) => (f.vista === 'TODOS' || (f.vista === 'PENDIENTES' ? l.conteo == null : Number(l.diferencia) !== 0)) && (!q || [productos.get(l.producto_id)?.codigo_producto, productos.get(l.producto_id)?.nombre, l.lote, productos.get(l.producto_id)?.codigo].some((v) => String(v || '').toLowerCase().includes(q)))); };
+      return lineas.filter((l) => (f.vista === 'TODOS' || (f.vista === 'PENDIENTES' ? l.conteo == null : Number(l.diferencia) !== 0)) && (!q || [productos.get(l.producto_id)?.codigo_producto, productos.get(l.producto_id)?.nombre, l.lote, productos.get(l.producto_id)?.codigo, productos.get(l.producto_id)?.codigo_barras].some((v) => String(v || '').toLowerCase().includes(q)))); };
     function totales() {
       const cont = lineas.filter((l) => l.conteo != null).length;
       const sob = lineas.filter((l) => Number(l.diferencia) > 0), fal = lineas.filter((l) => Number(l.diferencia) < 0);
@@ -106,6 +106,7 @@
           </section>
           <div class="ec-kpis">${kpi('Productos / lotes', k.n)}${kpi('Contados', `${k.cont} de ${k.n}`, k.pend ? '' : 'ec-fin')}${kpi('Pendientes', k.pend, k.pend ? 'ec-alerta' : '')}
             ${ciego ? kpi('Diferencias', 'Al cerrar') : `${kpi(`Sobrantes (${k.nsob})`, `Q ${fmt.monto(k.sob)}`)}${kpi(`Faltantes (${k.nfal})`, `Q ${fmt.monto(k.fal)}`, k.nfal ? 'ec-alerta' : '')}${kpi('Diferencia neta', `Q ${fmt.monto(k.sob + k.fal)}`, 'ec-fin')}`}</div>
+          ${ed ? window.LECTOR.barra({ placeholder: 'Escanee un producto para contarlo', extra: `<span class="lb-opc"><span>Cada lectura:</span><label><input type="radio" name="lb-modo" value="1" ${modoLector === '1' ? 'checked' : ''}> suma 1</label><label><input type="radio" name="lb-modo" value="Q" ${modoLector === 'Q' ? 'checked' : ''}> pide cantidad</label></span>` }) : ''}
           <div class="pr-barra">
             <div class="iv-seg">${[['TODOS', 'Todos'], ['PENDIENTES', 'Pendientes'], ...(ciego ? [] : [['DIFERENCIAS', 'Con diferencia']])].map(([x, tx]) => `<label class="${f.vista === x ? 'activo' : ''}"><input type="radio" name="vista" value="${x}" ${f.vista === x ? 'checked' : ''}>${tx}</label>`).join('')}</div>
             <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(f.buscar)}" placeholder="Código, nombre o lote…"></label>
@@ -144,6 +145,39 @@
             <div class="pr-nueva-acc"><button type="button" class="boton secundario-sm" data-accion="cancelar-nueva">Cancelar</button><button type="submit" class="boton primario-sm"><i class="ti ti-clipboard-plus" aria-hidden="true"></i> Abrir toma física</button></div>
           </div>
         </form>`;
+    }
+    // ---------- Lector de código de barras: cada lectura suma 1 (o la cantidad que se escriba) al conteo del producto ----------
+    let modoLector = localStorage.getItem('lector_toma_modo') === 'Q' ? 'Q' : '1', ultimaLinea = null;
+    const enCola = window.LECTOR.cola();
+    async function escanear(codigo) {
+      const L = window.LECTOR, raiz = ctx.pDet;
+      if (!actual || actual.estado !== 'EN CONTEO' || !ctx.admin) return;
+      const p = L.buscar(productos, codigo);
+      if (!p) { L.pitar(false); return L.mensaje(raiz, `El código ${L.limpio(codigo)} no está en el catálogo de productos de la empresa`, 'error'); }
+      let ls = lineas.filter((l) => l.producto_id === p.id);
+      if (!ls.length) {
+        // Producto encontrado en la bodega que no estaba en la fotografía: se agrega a la toma (sin lote) y se cuenta.
+        const { data, error } = await sb.from('toma_fisica_lineas').insert({ toma_id: actual.id, producto_id: p.id, lote: '', existencia_sistema: 0, costo_unitario: Number(p.precio_costo) || 0, agregada: true }).select('*').single();
+        if (error) { L.pitar(false); return L.mensaje(raiz, window.UI.traducirError(error), 'error'); }
+        lineas.push(data); ls = [data];
+      }
+      // Con varios lotes se cuenta en el primero pendiente; el lote se puede corregir en la línea.
+      const l = ls.find((x) => x.conteo == null) || ls[0];
+      let q = 1;
+      if (modoLector === 'Q') {
+        const v = prompt(`Cantidad contada de ${p.nombre}${l.lote ? ` (lote ${l.lote})` : ''}:`, '1');
+        if (v == null) return L.enfocar(raiz);
+        q = Number(String(v).replace(',', '.'));
+        if (!Number.isFinite(q) || q < 0) { L.pitar(false); L.enfocar(raiz); return L.mensaje(raiz, 'Cantidad no válida', 'error'); }
+      }
+      const nuevo = Math.round(((Number(l.conteo) || 0) + q) * 10000) / 10000;
+      const { data, error } = await sb.from('toma_fisica_lineas').update({ conteo: nuevo }).eq('id', l.id).select('*').single();
+      if (error) { L.pitar(false); return L.mensaje(raiz, window.UI.traducirError(error), 'error'); }
+      Object.assign(l, data); ultimaLinea = l.id;
+      pintar(); L.pitar(true);
+      L.mensaje(ctx.pDet, `${p.nombre}${l.lote ? ` · lote ${l.lote}` : ''}${l.agregada ? ' · agregado a la toma' : ''} · conteo ${cant(nuevo)}${ls.length > 1 ? ` · tiene ${ls.length} lotes` : ''}`, 'ok');
+      const tr = ctx.pDet.querySelector(`tr[data-l="${l.id}"]`); if (tr) { tr.classList.add('lb-ultima'); tr.scrollIntoView({ block: 'nearest' }); }
+      L.enfocar(ctx.pDet);
     }
     let pendiente = 0;
     async function guardarLinea(tr) {
@@ -210,10 +244,12 @@
       if (e.target.name === 'formato') { f.formato = e.target.value; return; }
       if (e.target.name === 'doc') { f.doc = e.target.value; return; }
       if (e.target.name === 'vista') { f.vista = e.target.value; return pintar(); }
+      if (e.target.name === 'lb-modo') { modoLector = e.target.value; localStorage.setItem('lector_toma_modo', modoLector); return window.LECTOR.enfocar(ctx.pDet); }
       if (e.target.dataset.c) return guardarLinea(e.target.closest('tr[data-l]'));
     });
     cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { f.buscar = e.target.value; pintar(); const i = ctx.pDet.querySelector('[data-buscar]'); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); } });
     cont.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); return; }
       if (e.key === 'Enter' && e.target.dataset.c === 'conteo') { e.preventDefault(); const ins = [...ctx.pDet.querySelectorAll('[data-c=conteo]')]; const i = ins.indexOf(e.target); e.target.blur(); setTimeout(() => ctx.pDet.querySelectorAll('[data-c=conteo]')[i + 1]?.focus(), 250); }
     });
     cont.addEventListener('submit', async (e) => {

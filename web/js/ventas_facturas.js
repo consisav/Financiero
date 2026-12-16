@@ -74,6 +74,41 @@
       lista.forEach((a) => { const u = uno.get(a.lote); if (u) u.q += a.q; else uno.set(a.lote, { ...a }); });
       return [...uno.values()];
     }
+    // ---------- Lector de código de barras: agrega el producto con el precio del tipo de precio; si ya está, le suma 1 ----------
+    const enCola = window.LECTOR.cola();
+    async function existenciaDe(pid) {
+      const bod = Number(ctx.pDet.querySelector('[name=bodega_id]')?.value) || null;
+      let q = sb.from('existencias').select('existencia').eq('localidad_id', ctx.sel.loc).eq('producto_id', pid);
+      if (bod) q = q.eq('bodega_id', bod);
+      const { data, error } = await q;
+      return error ? null : (data || []).reduce((t, x) => t + Number(x.existencia || 0), 0);
+    }
+    async function escanear(codigo) {
+      const L = window.LECTOR;
+      if (!editable()) return;
+      const p = L.buscar(productos, codigo);
+      if (!p || p.estado !== 'ACTIVO') { L.pitar(false); return L.mensaje(ctx.pDet, p ? `${p.nombre} está inactivo` : `El código ${L.limpio(codigo)} no existe en el catálogo de productos`, 'error'); }
+      leerTablas();
+      const tp = Number(ctx.pDet.querySelector('[name=tipo_precio_id]')?.value) || null;
+      let x = lineas.find((y) => y.producto_id === p.id);
+      if (x) x.cantidad = Math.round(((Number(x.cantidad) || 0) + 1) * 10000) / 10000;
+      else {
+        x = lineas.find((y) => !y.producto_id && !String(y.descripcion || '').trim());
+        if (!x) { x = nuevaLinea(); lineas.push(x); }
+        llenarLinea(x, p, tp); x.cantidad = 1;
+        await ponerLote(x);
+      }
+      lineaSel = lineas.indexOf(x);
+      repintar();
+      let texto = `${p.nombre} · cantidad ${x.cantidad}${x.precio ? ` · Q ${fmt.monto(x.precio)}` : ' · sin precio en este tipo de precio'}`, tipo = x.precio ? 'ok' : 'aviso';
+      if (x.tipo === 'BIEN' && x.inventario) {
+        const ex = await existenciaDe(p.id);
+        if (ex != null) { texto += ` · existencia ${fmt.monto(ex)}`; if (x.cantidad > ex + 0.00005) { tipo = 'aviso'; texto += ' · la cantidad supera la existencia'; } }
+      }
+      L.pitar(tipo === 'ok'); L.mensaje(ctx.pDet, texto, tipo);
+      const tr = ctx.pDet.querySelector(`tr[data-linea="${lineaSel}"]`); if (tr) { tr.classList.add('lb-ultima'); tr.scrollIntoView({ block: 'nearest' }); }
+      L.enfocar(ctx.pDet);
+    }
     async function ponerLote(x) {
       if (!x?.producto_id || x.tipo !== 'BIEN') return;
       try {
@@ -389,6 +424,7 @@
             </div>
             <div class="bm-panel" data-panel="DETALLE" ${pestana === 'DETALLE' ? '' : 'hidden'}>
               <div class="vf-detalle">
+                ${ed ? window.LECTOR.barra({ placeholder: 'Escanee para vender (repetir suma 1)' }) : ''}
                 <div class="pc-lineas"><table class="vf-lineas"><thead><tr><th class="pc-n">#</th><th class="vf-c-prod">Producto</th><th>Descripción</th><th class="vf-c-tipo">Bien / servicio</th><th class="num vf-c-num">Cantidad</th><th class="num vf-c-num">Precio Q</th><th class="num vf-c-num">Total Q</th><th class="num vf-c-num">Precio MI</th><th class="num vf-c-num">Total MI</th><th class="vf-c-chk" title="Descarga del inventario">Inv.</th><th class="vf-c-chk" title="C.P.A.">CPA</th><th class="vf-c-fecha">Fecha comp.</th><th class="pq-x"></th></tr></thead>
                   <tbody>${lineas.map((x, i) => filaLinea(x, i, ed, tc)).join('') || '<tr><td colspan="13" class="tk-vacio">Sin productos.</td></tr>'}</tbody>
                   <tfoot><tr><td colspan="4">Totales</td><td class="num" data-calc="cant">${fmt.monto(lineas.reduce((t, x) => t + Number(x.cantidad || 0), 0))}</td><td></td><td class="num" data-calc="tq">${fmt.monto(total)}</td><td></td><td class="num" data-calc="tmi">${fmt.monto(total / tc)}</td><td colspan="4"></td></tr></tfoot></table></div>
@@ -866,6 +902,9 @@
         <label class="campo"><span>Fecha de vencimiento</span><input type="date" data-lado="fecha_vencimiento" value="${esc(l.fecha_vencimiento || '')}" ${dis}></label>
         <label class="campo"><span>Fecha de fabricación</span><input type="date" data-lado="fecha_fabricacion" value="${esc(l.fecha_fabricacion || '')}" ${dis}></label>`;
       listaLotes(l);
+    });
+    cont.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); }
     });
     cont.addEventListener('click', async (e) => {
       const tab = e.target.closest('[data-pestana]');

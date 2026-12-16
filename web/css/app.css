@@ -8303,3 +8303,15 @@ tr.co-pagar td { background: #f6fbf7; }
 .af2-barras small { font-size: 10.5px; color: var(--texto-suave); letter-spacing: .03em; }
 .af2-barras small b { color: #13284a; letter-spacing: .08em; }
 .af2-barras .boton { padding: 3px 9px; font-size: 11.5px; flex: none; }
+
+/* ===== Lector de código de barras (toma física, factura de compra y de venta) ===== */
+.lb-lector { margin: 0 0 8px; }
+.lb-barra { display: flex; align-items: center; gap: 10px; border: 2px solid var(--acento); border-radius: 8px; padding: 4px 10px; background: var(--azul-f); }
+.lb-barra > .ti { font-size: 22px; color: var(--acento); }
+.lb-barra input[data-escanear] { flex: 1 1 auto; min-width: 0; height: 32px; border: none; background: transparent; font-family: ui-monospace, Consolas, monospace; font-size: 15px; outline: none; color: inherit; }
+.lb-barra .lb-opc { display: inline-flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--texto-suave); white-space: nowrap; }
+.lb-barra .lb-opc label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+.lb-msg { margin: 4px 2px 0; font-size: 12.5px; min-height: 18px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.lb-msg.lb-ok { color: var(--verde-t); } .lb-msg.lb-error { color: var(--rojo-t, #b42318); } .lb-msg.lb-aviso { color: var(--ambar-t); }
+.lb-msg .boton { padding: 2px 9px; font-size: 11.5px; }
+tr.lb-ultima > td { background: var(--verde-f) !important; }

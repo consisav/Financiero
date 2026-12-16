@@ -121,7 +121,7 @@
       ]);
       proveedores = p.data || []; bodegas = b.data || []; params = g.data?.[0] || {};
       const [pr, il] = await Promise.all([
-        loc ? sb.from('productos').select('id, codigo, codigo_producto, nombre, estado, precio_costo').eq('localidad_id', loc).order('nombre') : { data: [] },
+        loc ? sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, estado, precio_costo').eq('localidad_id', loc).order('nombre') : { data: [] },
         loc ? sb.from('ingresos_compra').select('id, numero, fecha_ingreso, orden_id, proveedor_id, bodega_id, moneda_id, tipo_cambio, forma_pago, dias_credito, serie, documento, fecha_documento, valor_descuento, transaccion_id, ordenes_compra(numero), ingreso_lineas(id, producto_id, lote, fecha_vencimiento, fecha_fabricacion, cantidad, costo_unitario, inventariado)').eq('localidad_id', loc).eq('estado', 'APLICADO').is('compra_id', null).order('numero', { ascending: false }) : { data: [] }
       ]);
       productos = pr.data || []; ingresosLibres = il.error ? [] : il.data || [];
@@ -381,6 +381,7 @@
               ${ed ? '<div class="cf-acc"><button type="button" class="boton secundario-sm" data-accion="item"><i class="ti ti-plus" aria-hidden="true"></i> Línea</button><button type="button" class="boton secundario-sm" data-accion="total-detalle" ' + (items.length ? '' : 'disabled') + '><i class="ti ti-equal" aria-hidden="true"></i> Usar el detalle como total</button></div>' : ''}
             </div>
             <div class="bm-panel cf-articulos" data-panel="ARTICULOS" ${pestana === 'ARTICULOS' ? '' : 'hidden'}>
+              ${ed ? window.LECTOR.barra({ placeholder: 'Escanee para agregar el artículo (repetir suma 1)' }) : ''}
               <div class="pc-lineas"><table class="cf-art-tabla ${conLote() ? 'cf-con-lote' : 'cf-con-serie'}">${conLote()
                 ? '<colgroup><col class="w-prod"><col class="w-cod"><col><col class="w-lote"><col class="w-fecha"><col class="w-fecha"><col class="w-cant"><col class="w-cu"><col class="w-desc"><col class="w-tot"><col class="w-cumi"><col class="w-tot"><col class="w-chk"><col class="w-chk"><col class="w-x"></colgroup>'
                 : '<colgroup><col class="w-prod"><col class="w-cod"><col><col class="w-lote"><col class="w-cant"><col class="w-cu"><col class="w-desc"><col class="w-tot"><col class="w-cumi"><col class="w-tot"><col class="w-chk"><col class="w-chk"><col class="w-x"></colgroup>'}<thead><tr>${conLote() ? '<th class="pc-n">Prod</th><th>Cód. prod</th><th>Nombre producto</th><th>Lote</th><th>Fecha fabricación</th><th>Fecha vencimiento</th>' : '<th class="pc-n">ID</th><th>Código producto</th><th>Nombre producto</th><th>Serie</th>'}<th class="num">Cantidad</th><th class="num">Costo unitario</th><th class="num">Descuento</th><th class="num">Costo total</th><th class="num">C/U MI</th><th class="num">Costo total MI</th><th class="cc-det" title="Va a inventario">Inv?</th>${conLote() ? '<th class="cc-det" title="Controla fecha de vencimiento">Fecha</th>' : '<th class="cc-det" title="Exento">Exen?</th>'}<th></th></tr></thead>
@@ -761,12 +762,42 @@
     }
     function agregarArticulo(texto) {
       const t = String(texto || '').trim().toUpperCase();
-      const pd = productos.find((p) => prodTxt(p).toUpperCase() === t) || productos.find((p) => (p.codigo_producto || '').toUpperCase() === t || String(p.codigo) === t);
+      const pd = productos.find((p) => prodTxt(p).toUpperCase() === t) || window.LECTOR.buscar(productos, t);
       if (!pd) return window.FIN.aviso('Ese producto no está en el catálogo: créalo con «Crear producto»');
       leerFilas();
       articulos.push({ producto_id: pd.id, serie: '', cantidad: 1, costo_unitario: Number(pd.precio_costo) || 0, descuento: 0, costo_extra: 0, inventario: true, exento: false, inventariado: false });
       repintar();
       const ins = ctx.pDet.querySelectorAll('[data-a=cantidad]'); ins[ins.length - 1]?.select();
+    }
+    // Lector de código de barras: agrega el artículo con su último costo; si ya está en la compra (sin serie), le suma 1.
+    const enCola = window.LECTOR.cola();
+    function escanear(codigo) {
+      const L = window.LECTOR;
+      const pd = L.buscar(productos, codigo);
+      if (!pd) {
+        L.pitar(false);
+        return L.mensaje(ctx.pDet, `El código ${L.limpio(codigo)} no existe en el catálogo.`, 'error',
+          ctx.admin ? ` <button type="button" class="boton secundario-sm" data-accion="crear-por-barras" data-codigo="${esc(L.limpio(codigo))}"><i class="ti ti-plus" aria-hidden="true"></i> Crear producto con este código</button>` : '');
+      }
+      leerFilas();
+      const ya = articulos.find((a) => a.producto_id === pd.id && !a.inventariado && !a.serie);
+      if (ya) ya.cantidad = fmt.redondear((Number(ya.cantidad) || 0) + 1);
+      else articulos.push({ producto_id: pd.id, serie: '', cantidad: 1, costo_unitario: Number(pd.precio_costo) || 0, descuento: 0, costo_extra: 0, inventario: true, exento: false, inventariado: false });
+      repintar(); L.pitar(true);
+      const fila = ya || articulos[articulos.length - 1];
+      L.mensaje(ctx.pDet, `${pd.nombre} · cantidad ${fila.cantidad}`, 'ok');
+      const tr = ctx.pDet.querySelector(`tr[data-art="${articulos.indexOf(fila)}"]`); if (tr) { tr.classList.add('lb-ultima'); tr.scrollIntoView({ block: 'nearest' }); }
+      L.enfocar(ctx.pDet);
+    }
+    // Producto nuevo desde una lectura: pide el nombre y lo crea con ese código de barras.
+    async function crearPorBarras(codigo) {
+      const nombre = (prompt(`Nombre del producto nuevo (código de barras ${codigo}):`) || '').trim().toUpperCase();
+      if (!nombre) return window.LECTOR.enfocar(ctx.pDet);
+      const r = await sb.from('productos').insert({ codigo: 0, nombre, codigo_barras: codigo, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, bodega_id: actual?.bodega_id || null })
+        .select('id, codigo, codigo_producto, codigo_barras, nombre, estado, precio_costo').single();
+      if (r.error) { window.LECTOR.pitar(false); return window.LECTOR.mensaje(ctx.pDet, window.UI.traducirError(r.error), 'error'); }
+      productos.push(r.data);
+      escanear(codigo);
     }
     // Lista de valores de los ingresos aplicados que aún no se convirtieron en compra.
     async function elegirIngreso() {
@@ -955,6 +986,7 @@
     cont.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.matches('[data-buscar]')) e.preventDefault();
       if (e.key === 'Enter' && e.target.matches('[data-agregar-art]')) { e.preventDefault(); const t = e.target.value; e.target.value = ''; agregarArticulo(t); }
+      if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); }
     });
     cont.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-pestana]');
@@ -982,6 +1014,7 @@
       if (a === 'revertir-inv') return inventario('REVERTIR');
       if (a === 'costos-extra') return costosExtras();
       if (a === 'crear-producto') return crearProducto();
+      if (a === 'crear-por-barras') return crearPorBarras(e.target.closest('[data-codigo]').dataset.codigo);
       if (a === 'total-articulos') { leerFilas(); const form = ctx.pDet.querySelector('.cf-form'); form.elements.valor_total.value = fmt.redondear(articulos.reduce((t, x) => t + totalArt(x), 0) - Number(form.elements.bonificaciones.value || 0)); return actualizar(form); }
       if (a === 'nuevo') { actual = null; modificando = false; items = []; lineas = []; pagos = []; cuentasProv = []; articulos = []; ingresoVincular = null; pestana = 'ITEMS'; pintarDetalle(); return ctx.pDet.querySelector('[name=proveedor]')?.focus(); }
       if (a === 'modificar') { if (bloqueoMod(actual)) return window.FIN.aviso(bloqueoMod(actual)); modificando = true; return repintar(); }
