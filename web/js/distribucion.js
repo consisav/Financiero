@@ -350,7 +350,7 @@
       columnas: [['Cliente / punto', (x) => esc(x.nombre)], ['Dirección', (x) => esc(x.direccion || '')], ['Municipio', (x, B) => esc(nomMuni(B, x.municipio_id))], ['Zona', (x, B) => esc(B.zonas.find((z) => z.id === x.zona_id)?.nombre || x.zona || '')],
         ['GPS', (x) => (conGps(x) ? `<span class="dr-ok"><i class="ti ti-map-pin-check" aria-hidden="true"></i> ±${Math.round(num(x.precision_m)) || '?'} m</span>` : '<span class="dr-ambar"><i class="ti ti-map-pin-off" aria-hidden="true"></i> falta</span>')]],
       buscar: (x) => `${x.nombre} ${x.direccion || ''} ${x.zona || ''} ${x.contacto || ''}`,
-      nuevo: () => ({ activo: true, servicio_min: 10 }),
+      nuevo: (B) => ({ activo: true, servicio_min: 10, ...guatemala(B) }),
       botones: (ed) => (ed ? '<button type="button" class="boton secundario-sm" data-accion="importar" title="Crea un punto de entrega por cada cliente activo que aún no tiene"><i class="ti ti-users-plus" aria-hidden="true"></i> Desde clientes</button>' : ''),
       campos: [{ k: 'cliente_id', t: 'Cliente', tipo: 'select', opciones: () => clientes.map((c) => [c.id, `${c.codigo} · ${c.nombre}`]), ancho: 'dr-2' },
         { k: 'nombre', t: 'Nombre del punto', req: true, max: 150, ancho: 'dr-2' }, { k: 'direccion', t: 'Dirección', max: 250, ancho: 'dr-3' }, { k: 'referencia', t: 'Referencia', max: 200, ph: 'Frente al parque, portón verde', ancho: 'dr-3' },
