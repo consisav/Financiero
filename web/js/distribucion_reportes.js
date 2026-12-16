@@ -1,0 +1,318 @@
+// Distribución y Rutas (script 454) · Seguimiento y reportes:
+//   Mapa en vivo: última posición de cada vehículo en ruta, su recorrido del día y el estado de cada parada.
+//   Tablero: avance del día por viaje, efectividad, kilómetros y cobros, con gráficas.
+//   Reportes (PDF, Excel y gráficas): hoja de ruta, manifiesto de carga del período, entregas por cliente o ruta,
+//   devoluciones y no entregas por motivo, kilómetros y combustible por vehículo, productividad por rutero y
+//   liquidación diaria de efectivo.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt } = window.BANCOS;
+  const D = window.DR;
+  const { num, r2, cant, kpi, horaGt, err, aviso, empresaDe, leerTodo, falta, conGps, col, salida, marcaViaje, base } = D;
+  const G = () => window.GRAFICAS;
+  window.PANTALLAS = window.PANTALLAS || {};
+  const COLOR_PARADA = { PENDIENTE: '#6b7280', ENTREGADA: '#1f9d74', PARCIAL: '#e07b39', RECHAZADA: '#c92a2a', 'NO VISITADA': '#c92a2a' };
+  const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+  // Paradas, productos y carga de un grupo de viajes (de 200 en 200 ids).
+  async function detalle(sb, viajes, { productos = false, carga = false } = {}) {
+    const ids = viajes.map((v) => v.id), out = { paradas: [], pprods: [], carga: [] };
+    for (let i = 0; i < ids.length; i += 200) {
+      const lote = ids.slice(i, i + 200);
+      out.paradas.push(...await leerTodo(() => sb.from('dr_viaje_paradas').select('*, dr_puntos(nombre, cliente_id)').in('viaje_id', lote).order('id')));
+      if (carga) out.carga.push(...await leerTodo(() => sb.from('dr_viaje_productos').select('*').in('viaje_id', lote).order('id')));
+    }
+    if (productos) for (let i = 0; i < out.paradas.length; i += 300) out.pprods.push(...await leerTodo(() => sb.from('dr_parada_productos').select('*').in('parada_id', out.paradas.slice(i, i + 300).map((p) => p.id)).order('id')));
+    return out;
+  }
+
+  // ===================== Mapa en vivo =====================
+  window.PANTALLAS['dr-mapa'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Mapa en vivo', icono: 'ti-map-route', clase: 'bk-movimientos bm-solo cx-rep dr-vivo', grupo: 'Distribución y Rutas · Seguimiento' });
+    const { sb } = ctx;
+    const f = { fecha: D.hoy() };
+    let B = null, rutas = [], reloj = null, primera = true;
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar() {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-map-route'); return; }
+      try { B = await base(ctx); const r = await sb.from('dr_rutas').select('id, codigo, nombre, color').eq('localidad_id', ctx.sel.loc); rutas = r.data || []; } catch (e) { ctx.filtros(''); return falta(ctx, e); }
+      ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>`, '<span class="tk-tenue" data-reloj></span><button type="button" class="boton secundario-sm" data-accion="actualizar"><i class="ti ti-refresh" aria-hidden="true"></i> Actualizar</button>');
+      ctx.pDet.innerHTML = '<div class="bm-form cx-form cl-clasico dr-vivo-g"><div class="dr-mapa dr-mapa-vivo"></div><aside class="dr-vivo-l"></aside></div>';
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+      primera = true; await refrescar();
+      clearInterval(reloj);
+      reloj = setInterval(() => { if (!cont.isConnected) return clearInterval(reloj); if (f.fecha === D.hoy()) refrescar(); }, 30000);
+    }
+    async function refrescar() {
+      const el = ctx.pDet.querySelector('.dr-mapa-vivo'), lista = ctx.pDet.querySelector('.dr-vivo-l'); if (!el) return;
+      const { data: vs } = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha).in('estado', ['EN RUTA', 'CERRADO', 'CARGANDO']).order('numero');
+      const viajes = vs || [];
+      const { paradas } = await detalle(sb, viajes);
+      const pIds = [...new Set(paradas.map((p) => p.punto_id).filter(Boolean))];
+      const pts = pIds.length ? (await sb.from('dr_puntos').select('id, nombre, latitud, longitud').in('id', pIds)).data || [] : [];
+      const pos = viajes.length ? await leerTodo(() => sb.from('dr_posiciones').select('viaje_id, latitud, longitud, velocidad_kmh, registrado_en').in('viaje_id', viajes.map((v) => v.id)).order('registrado_en')) : [];
+      try {
+        const L = await D.leaflet();
+        let m = el._mapa;
+        if (!m || primera) m = await D.mapa(el, { zoom: 11 });
+        m.eachLayer((c) => { if (!(c instanceof L.TileLayer)) m.removeLayer(c); });
+        const todas = [];
+        viajes.forEach((v) => {
+          const color = rutas.find((r) => r.id === v.ruta_id)?.color || '#2f6fd6';
+          const ps = paradas.filter((p) => p.viaje_id === v.id).sort((a, b) => a.orden - b.orden);
+          ps.forEach((p, i) => { const pu = pts.find((x) => x.id === p.punto_id); const ll = conGps(p) && p.estado !== 'PENDIENTE' ? [num(p.latitud), num(p.longitud)] : conGps(pu) ? [num(pu.latitud), num(pu.longitud)] : null; if (!ll) return;
+            const mk = D.marcador(L, ll, i + 1, { color: COLOR_PARADA[p.estado], titulo: pu?.nombre }).bindPopup(`<b>${esc(pu?.nombre || '')}</b><br>${esc(p.estado)}${p.llegada_en ? ` · ${esc(horaGt(p.llegada_en))}` : ''}${p.motivo ? `<br>${esc(p.motivo)}` : ''}`).addTo(m); todas.push(mk); });
+          const rec = pos.filter((x) => x.viaje_id === v.id).map((x) => [num(x.latitud), num(x.longitud)]);
+          if (rec.length > 1) L.polyline(rec, { color, weight: 3, opacity: 0.75, dashArray: '6 6' }).addTo(m);
+          if (rec.length) { const u = pos.filter((x) => x.viaje_id === v.id).at(-1); const mk = L.marker(rec.at(-1), { icon: L.divIcon({ html: `<div class="dr-camion" style="--c:${color}"><i class="ti ti-truck" aria-hidden="true"></i><span>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')}</span></div>`, className: 'dr-pin-caja', iconSize: [90, 28], iconAnchor: [14, 14] }) })
+            .bindPopup(`<b>Viaje ${v.numero}</b><br>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')} · ${esc(horaGt(u.registrado_en))}${u.velocidad_kmh != null ? ` · ${Math.round(num(u.velocidad_kmh))} km/h` : ''}`).addTo(m); todas.push(mk); }
+        });
+        if (primera && todas.length) m.fitBounds(L.featureGroup(todas).getBounds().pad(0.15));
+        primera = false;
+      } catch (e) { el.innerHTML = `<p class="tk-tenue">${esc(e.message)}</p>`; }
+      lista.innerHTML = viajes.map((v) => { const ps = paradas.filter((p) => p.viaje_id === v.id), h = ps.filter((p) => p.estado !== 'PENDIENTE').length; const u = pos.filter((x) => x.viaje_id === v.id).at(-1);
+        const min = u ? Math.round((Date.now() - new Date(u.registrado_en)) / 60000) : null;
+        return `<div class="dr-vivo-v"><b><span class="dr-color" style="--c:${esc(rutas.find((r) => r.id === v.ruta_id)?.color || '#2f6fd6')}"></span>${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || `Viaje ${v.numero}`)}</b> ${marcaViaje(v.estado)}
+          <small>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')} · ${esc(B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || '')}</small>
+          <div class="dr-m-prog"><div style="width:${ps.length ? Math.round((h / ps.length) * 100) : 0}%"></div></div><small>${h} de ${ps.length} paradas · ${u ? `GPS hace ${min < 1 ? 'menos de 1' : min} min` : 'sin GPS'}${min != null && min > 15 && v.estado === 'EN RUTA' ? ' <span class="dr-ambar">(sin señal)</span>' : ''}</small></div>`; }).join('') || '<p class="tk-vacio">No hay viajes despachados en esta fecha.</p>';
+      const r = cont.querySelector('[data-reloj]'); if (r) r.textContent = `Actualizado ${new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })}${f.fecha === D.hoy() ? ' · cada 30 s' : ''}`;
+    }
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar();
+      if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); primera = true; return refrescar(); }
+    });
+    cont.addEventListener('click', (e) => { if (e.target.closest('[data-accion=actualizar]')) refrescar(); });
+    iniciar();
+  };
+
+  // ===================== Tablero =====================
+  window.PANTALLAS['dr-tablero'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Tablero de distribución', icono: 'ti-layout-dashboard', clase: 'bk-movimientos bm-solo cx-rep dr-tab', grupo: 'Distribución y Rutas · Seguimiento' });
+    const { sb } = ctx;
+    const f = { fecha: D.hoy() };
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar() {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-layout-dashboard'); return; }
+      ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>`, '<button type="button" class="boton secundario-sm" data-accion="actualizar"><i class="ti ti-refresh" aria-hidden="true"></i> Actualizar</button>');
+      let B, rutas, viajes, det, sem;
+      try {
+        B = await base(ctx);
+        rutas = (await sb.from('dr_rutas').select('id, codigo, nombre, tiempo_min, hora_salida').eq('localidad_id', ctx.sel.loc)).data || [];
+        const v = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha).neq('estado', 'ANULADO').order('numero'); if (v.error) throw v.error;
+        viajes = v.data || []; det = await detalle(sb, viajes);
+        const d7 = new Date(`${f.fecha}T12:00:00`); d7.setDate(d7.getDate() - 6);
+        const s = await sb.from('dr_viajes').select('id, fecha, ruta_id').eq('localidad_id', ctx.sel.loc).gte('fecha', d7.toISOString().slice(0, 10)).lte('fecha', f.fecha).neq('estado', 'ANULADO');
+        sem = { viajes: s.data || [] }; sem.det = await detalle(sb, sem.viajes);
+      } catch (e) { return falta(ctx, e); }
+      const ps = det.paradas, hechas = ps.filter((p) => p.estado !== 'PENDIENTE'), ok = ps.filter((p) => ['ENTREGADA', 'PARCIAL'].includes(p.estado));
+      const kmDia = viajes.reduce((t, v) => t + (v.km_final != null && v.km_inicial != null ? num(v.km_final) - num(v.km_inicial) : 0), 0);
+      const cobrado = ps.filter((p) => p.forma_pago === 'EFECTIVO' && p.estado !== 'PENDIENTE' && p.estado !== 'RECHAZADA').reduce((t, p) => t + num(p.cobro_valor), 0);
+      const ahora = new Date();
+      const fila = (v) => { const pv = ps.filter((p) => p.viaje_id === v.id), h = pv.filter((p) => p.estado !== 'PENDIENTE').length, r = rutas.find((x) => x.id === v.ruta_id);
+        // Atraso: avance real contra el esperado según la hora de salida y el tiempo estimado de la ruta.
+        let estado = marcaViaje(v.estado);
+        if (v.estado === 'EN RUTA' && r?.tiempo_min && v.salida_en && f.fecha === D.hoy()) { const trans = (ahora - new Date(v.salida_en)) / 60000, esperado = Math.min(1, trans / r.tiempo_min), real = pv.length ? h / pv.length : 1;
+          const atraso = Math.round((esperado - real) * r.tiempo_min); estado = atraso > 20 ? `<span class="pc-marca anulada">Atraso ${atraso} min</span>` : '<span class="pc-marca aprobada">En ruta · a tiempo</span>'; }
+        return `<tr><td class="num fuerte">${v.numero}</td><td>${esc(r?.nombre || 'Sin ruta')}</td><td>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')}</td><td>${esc(B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || '')}</td>
+          <td class="num">${h} / ${pv.length}</td><td><div class="dr-m-prog dr-prog-t"><div style="width:${pv.length ? Math.round((h / pv.length) * 100) : 0}%"></div></div></td><td>${estado}</td></tr>`; };
+      const porRuta = new Map(); sem.det.paradas.forEach((p) => { const v = sem.viajes.find((x) => x.id === p.viaje_id); const k = rutas.find((r) => r.id === v?.ruta_id)?.nombre || 'Sin ruta'; const a = porRuta.get(k) || { t: 0, ok: 0 }; a.t++; if (['ENTREGADA', 'PARCIAL'].includes(p.estado)) a.ok++; porRuta.set(k, a); });
+      const motivos = new Map(); sem.det.paradas.filter((p) => p.motivo).forEach((p) => motivos.set(p.motivo, (motivos.get(p.motivo) || 0) + 1));
+      const g1 = G().barras('Efectividad de entrega por ruta · últimos 7 días (%)', [...porRuta.entries()].map(([k, a]) => ({ etiqueta: k, valor: pct(a.ok, a.t), texto: `${pct(a.ok, a.t)} % (${a.ok}/${a.t})` })).sort((a, b) => b.valor - a.valor));
+      const g2 = G().barras('Motivos de no entrega · últimos 7 días', [...motivos.entries()].map(([k, n]) => ({ etiqueta: k, valor: n, texto: String(n) })).sort((a, b) => b.valor - a.valor), G().COLORES.NARANJA);
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
+        <div class="ec-kpis">${kpi('Viajes', viajes.length)}${kpi('En ruta', viajes.filter((v) => v.estado === 'EN RUTA').length)}${kpi('Entregas', `${hechas.length} / ${ps.length}`, ps.length && hechas.length === ps.length ? 'ec-fin' : '')}
+          ${kpi('Efectividad', `${pct(ok.length, hechas.length || 0)} %`)}${kpi('Km recorridos', cant(r2(kmDia)))}${kpi('Efectivo cobrado', `Q ${fmt.monto(cobrado)}`)}</div>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">No.</th><th>Ruta</th><th>Vehículo</th><th>Piloto</th><th class="num">Avance</th><th></th><th>Estado</th></tr></thead>
+          <tbody>${viajes.map(fila).join('') || '<tr><td colspan="7" class="tk-vacio">No hay viajes en esta fecha.</td></tr>'}</tbody></table></div>
+        <section class="pr-graficas dr-graf">${g1 || ''}${g2 || ''}</section>
+      </div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+    }
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar();
+      if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); return cargar(); }
+    });
+    cont.addEventListener('click', (e) => { if (e.target.closest('[data-accion=actualizar]')) cargar(); });
+    iniciar();
+  };
+
+  // ===================== Reportes =====================
+  // op.calcular({ ctx, B, rutas, prods, viajes, det, f }) -> { columnas, filas, graficas, parametros }
+  function reporte(cont, op) {
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep dr-rep', grupo: 'Distribución y Rutas · Reportes' });
+    const { sb } = ctx;
+    const h = D.hoy(), ini = `${h.slice(0, 8)}01`;
+    const f = { desde: op.unDia ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '' };
+    let B = null, rutas = [], prods = [], R = null, viajesDia = [];
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar() {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
+      try {
+        B = await base(ctx);
+        rutas = (await sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo')).data || [];
+        if (op.productos) prods = await leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').eq('localidad_id', ctx.sel.loc).order('id'));
+        if (op.unViaje) viajesDia = ((await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.desde).neq('estado', 'ANULADO').order('numero')).data) || [];
+      } catch (e) { ctx.filtros(''); return falta(ctx, e); }
+      const sel = (n, t, lista, v) => `<label class="campo"><span>${t}</span><select name="${n}"><option value="">Todos</option>${lista.map(([id, tx]) => `<option value="${id}" ${String(v) === String(id) ? 'selected' : ''}>${esc(tx)}</option>`).join('')}</select></label>`;
+      ctx.filtros(op.unViaje
+        ? `<label class="campo"><span>Fecha</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo dr-2"><span>Viaje</span><select name="viaje">${viajesDia.map((v) => `<option value="${v.id}" ${String(f.viaje) === String(v.id) ? 'selected' : ''}>No. ${v.numero} · ${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || 'sin ruta')} · ${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')}</option>`).join('')}</select></label>`
+        : `<label class="campo"><span>Desde</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo"><span>Hasta</span><input type="date" name="hasta" value="${f.hasta}"></label>
+          ${sel('ruta', 'Ruta', rutas.map((r) => [r.id, `${r.codigo} · ${r.nombre}`]), f.ruta)}${sel('vehiculo', 'Vehículo', B.vehiculos.map((v) => [v.id, `${v.codigo} · ${v.placa}`]), f.vehiculo)}${sel('rutero', 'Rutero', B.ruteros.map((r) => [r.id, r.nombre]), f.rutero)}
+          ${op.agrupar ? `<label class="campo"><span>Agrupar por</span><select name="agrupar">${op.agrupar.map(([k, t]) => `<option value="${k}" ${f.agrupar === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}`,
+        '<button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>');
+      await consultar();
+    }
+    async function consultar() {
+      ctx.pDet.innerHTML = '<p class="vacio">Consultando…</p>';
+      let viajes;
+      try {
+        if (op.unViaje) { f.viaje = f.viaje && viajesDia.some((v) => String(v.id) === String(f.viaje)) ? f.viaje : viajesDia[0]?.id || ''; viajes = viajesDia.filter((v) => String(v.id) === String(f.viaje)); }
+        else {
+          const q = () => {
+            let x = sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', f.desde).lte('fecha', f.hasta).neq('estado', 'ANULADO').order('fecha').order('numero');
+            if (f.ruta) x = x.eq('ruta_id', Number(f.ruta)); if (f.vehiculo) x = x.eq('vehiculo_id', Number(f.vehiculo));
+            if (f.rutero) x = x.or(`piloto_id.eq.${Number(f.rutero)},ayudante_id.eq.${Number(f.rutero)}`);
+            return x;
+          };
+          viajes = await leerTodo(q);
+        }
+        const det = await detalle(sb, viajes, { productos: op.productos, carga: op.carga });
+        R = await op.calcular({ ctx, B, rutas, prods, viajes, det, f });
+      } catch (e) { return falta(ctx, e); }
+      const n = R.columnas.length;
+      const celda = (v, c) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? `${v.toFixed(1)} %` : cant(v)}</td>` : `<td>${esc(v)}</td>`);
+      const gs = (R.graficas || []).filter(Boolean);
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${R.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead>
+        <tbody>${R.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : ''}">${r.valores.map((v, i) => celda(v, R.columnas[i])).join('')}</tr>`)).join('') || `<tr><td colspan="${n}" class="tk-vacio">Sin información en el período.</td></tr>`}</tbody></table></div>
+        ${gs.length && R.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+    }
+    function exportar(formato) {
+      if (!R) return;
+      const per = op.unViaje ? `Fecha: ${fmt.fechaDia(f.desde)}` : `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`;
+      const cfg = { titulo: R.titulo || op.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: op.titulo.slice(0, 30), archivo: op.archivo, columnas: R.columnas, filas: R.filas,
+        parametros: [`Empresa: ${empresaDe(ctx)}`, per, ...(R.parametros || []), ...(f.ruta ? [`Ruta: ${rutas.find((r) => String(r.id) === String(f.ruta))?.nombre || ''}`] : []), ...(f.vehiculo ? [`Vehículo: ${B.vehiculos.find((v) => String(v.id) === String(f.vehiculo))?.placa || ''}`] : []), ...(f.rutero ? [`Rutero: ${B.ruteros.find((r) => String(r.id) === String(f.rutero))?.nombre || ''}`] : [])] };
+      if (formato === 'PDF' && R.firmas) cfg.firmas = R.firmas;
+      salida(formato, cfg, R.graficas || []);
+    }
+    cont.addEventListener('change', async (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar();
+      if (!e.target.closest('.bk-filtros') || !(e.target.name in f)) return;
+      f[e.target.name] = e.target.value;
+      if (op.unViaje && e.target.name === 'desde') { f.viaje = ''; return cargar(); }
+      consultar();
+    });
+    cont.addEventListener('click', (e) => { const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'pdf' || a === 'excel') exportar(a === 'pdf' ? 'PDF' : 'EXCEL'); });
+    iniciar();
+  }
+  const nomRuta = (rutas, id) => rutas.find((r) => r.id === id)?.nombre || 'Sin ruta';
+  const nomProd = (prods, id) => { const p = prods.find((x) => x.id === id); return p ? `${p.codigo_producto || p.codigo} · ${p.nombre}` : ''; };
+  const EST = { PENDIENTE: 'Pendiente', ENTREGADA: 'Entregada', PARCIAL: 'Parcial', RECHAZADA: 'Rechazada', 'NO VISITADA': 'No visitada' };
+
+  // 1. Hoja de ruta: paradas del viaje en orden, con lo que se entrega y espacio para la firma.
+  window.PANTALLAS['dr-rep-hoja-ruta'] = (cont) => reporte(cont, {
+    titulo: 'Hoja de ruta', icono: 'ti-route-2', archivo: 'hoja_de_ruta', unViaje: true, productos: true,
+    calcular: ({ B, rutas, prods, viajes, det }) => {
+      const v = viajes[0]; if (!v) return { columnas: [col('Parada', 'texto', 10)], filas: [] };
+      const ps = det.paradas.sort((a, b) => a.orden - b.orden);
+      const filas = ps.map((p, i) => ({ valores: [i + 1, p.dr_puntos?.nombre || '', p.documento || '', det.pprods.filter((x) => x.parada_id === p.id).map((x) => `${cant(x.cantidad)} ${prods.find((y) => y.id === x.producto_id)?.nombre || ''}`).join('; '), p.forma_pago, num(p.cobro_valor), EST[p.estado], ''] }));
+      return { titulo: `Hoja de ruta · Viaje No. ${v.numero}`, parametros: [`Ruta: ${nomRuta(rutas, v.ruta_id)}`, `Vehículo: ${B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || ''}`, `Piloto: ${B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || '—'} · Ayudante: ${B.ruteros.find((x) => x.id === v.ayudante_id)?.nombre || '—'}`],
+        columnas: [col('#', 'entero', 4), col('Cliente', 'texto', 28), col('Documento', 'texto', 16), col('Productos', 'texto', 46), col('Pago', 'texto', 11), col('Cobrar Q', 'monto', 11), col('Estado', 'texto', 11), col('Firma / sello', 'texto', 18)],
+        filas, firmas: ['Piloto', 'Despachó', 'Recibió liquidación'], kpis: [['Paradas', ps.length], ['A cobrar en efectivo', `Q ${fmt.monto(ps.filter((p) => p.forma_pago === 'EFECTIVO').reduce((t, p) => t + num(p.cobro_valor), 0))}`]] };
+    }
+  });
+
+  // 2. Manifiesto de carga del período: por producto, cargado, entregado y devuelto.
+  window.PANTALLAS['dr-rep-carga'] = (cont) => reporte(cont, {
+    titulo: 'Manifiesto de carga del período', icono: 'ti-truck-loading', archivo: 'carga_periodo', productos: true, carga: true,
+    calcular: ({ prods, det }) => {
+      const g = new Map(); det.carga.forEach((x) => { const a = g.get(x.producto_id) || { ped: 0, car: 0, ent: 0, dev: 0, val: 0 }; a.ped += num(x.pedido); a.car += num(x.cargado); a.ent += num(x.entregado); a.dev += num(x.devuelto); a.val += num(x.cargado) * num(x.costo_unitario); g.set(x.producto_id, a); });
+      const ls = [...g.entries()].sort((a, b) => b[1].car - a[1].car);
+      const filas = ls.map(([pid, a]) => ({ valores: [nomProd(prods, pid), r2(a.ped), r2(a.car), r2(a.ent), r2(a.dev), pct(a.dev, a.car), r2(a.val)] }));
+      const t = ls.reduce((s, [, a]) => ({ ped: s.ped + a.ped, car: s.car + a.car, ent: s.ent + a.ent, dev: s.dev + a.dev, val: s.val + a.val }), { ped: 0, car: 0, ent: 0, dev: 0, val: 0 });
+      if (filas.length) filas.push({ valores: ['Total', r2(t.ped), r2(t.car), r2(t.ent), r2(t.dev), pct(t.dev, t.car), r2(t.val)], tipo: 'total' });
+      return { columnas: [col('Producto', 'texto', 46), col('Pedido', 'numero', 11), col('Cargado', 'numero', 11), col('Entregado', 'numero', 11), col('Devuelto', 'numero', 11), col('% devolución', 'porcentaje', 11), col('Valor cargado', 'monto', 14)], filas,
+        graficas: [G().barras('Productos más cargados (unidades)', ls.slice(0, 15).map(([pid, a]) => ({ etiqueta: nomProd(prods, pid), valor: r2(a.car), texto: cant(r2(a.car)) }))), G().barras('Productos con más devolución (unidades)', ls.filter(([, a]) => a.dev > 0).sort((a, b) => b[1].dev - a[1].dev).slice(0, 15).map(([pid, a]) => ({ etiqueta: nomProd(prods, pid), valor: r2(a.dev), texto: cant(r2(a.dev)) })), G().COLORES.NARANJA)] };
+    }
+  });
+
+  // 3. Entregas por cliente o por ruta: efectividad y cobros.
+  window.PANTALLAS['dr-rep-entregas'] = (cont) => reporte(cont, {
+    titulo: 'Entregas por cliente y ruta', icono: 'ti-package-export', archivo: 'entregas', agrupar: [['CLIENTE', 'Cliente'], ['RUTA', 'Ruta'], ['FECHA', 'Fecha']],
+    calcular: ({ rutas, viajes, det, f }) => {
+      const clave = (p) => { const v = viajes.find((x) => x.id === p.viaje_id); return f.agrupar === 'RUTA' ? nomRuta(rutas, v?.ruta_id) : f.agrupar === 'FECHA' ? fmt.fechaDia(v?.fecha) : p.dr_puntos?.nombre || 'Sin punto'; };
+      const g = new Map(); det.paradas.forEach((p) => { const k = clave(p); const a = g.get(k) || { n: 0, ent: 0, par: 0, rec: 0, nv: 0, cob: 0 }; a.n++; if (p.estado === 'ENTREGADA') a.ent++; else if (p.estado === 'PARCIAL') a.par++; else if (p.estado === 'RECHAZADA') a.rec++; else a.nv++; if (!['RECHAZADA', 'NO VISITADA', 'PENDIENTE'].includes(p.estado)) a.cob += num(p.cobro_valor); g.set(k, a); });
+      const ls = [...g.entries()].sort((a, b) => (f.agrupar === 'FECHA' ? 0 : b[1].n - a[1].n));
+      const filas = ls.map(([k, a]) => ({ valores: [k, a.n, a.ent, a.par, a.rec, a.nv, pct(a.ent + a.par, a.n), r2(a.cob)] }));
+      const t = det.paradas.length, ok = det.paradas.filter((p) => ['ENTREGADA', 'PARCIAL'].includes(p.estado)).length;
+      if (filas.length) filas.push({ valores: ['Total', t, ls.reduce((s, [, a]) => s + a.ent, 0), ls.reduce((s, [, a]) => s + a.par, 0), ls.reduce((s, [, a]) => s + a.rec, 0), ls.reduce((s, [, a]) => s + a.nv, 0), pct(ok, t), r2(ls.reduce((s, [, a]) => s + a.cob, 0))], tipo: 'total' });
+      const titulo = { CLIENTE: 'Cliente', RUTA: 'Ruta', FECHA: 'Fecha' }[f.agrupar];
+      return { parametros: [`Agrupado por ${titulo.toLowerCase()}`], kpis: [['Visitas', t], ['Efectividad', `${pct(ok, t)} %`, pct(ok, t) >= 95 ? 'ec-fin' : ''], ['Viajes', viajes.length]],
+        columnas: [col(titulo, 'texto', 36), col('Visitas', 'entero', 9), col('Entregadas', 'entero', 10), col('Parciales', 'entero', 9), col('Rechazadas', 'entero', 10), col('No visitadas', 'entero', 10), col('Efectividad', 'porcentaje', 10), col('Cobrado Q', 'monto', 13)], filas,
+        graficas: [G().barras(`Efectividad de entrega por ${titulo.toLowerCase()} (%)`, ls.slice(0, 20).map(([k, a]) => ({ etiqueta: k, valor: pct(a.ent + a.par, a.n), texto: `${pct(a.ent + a.par, a.n)} %` })))] };
+    }
+  });
+
+  // 4. Devoluciones y no entregas: cada parada parcial, rechazada o no visitada con su motivo; resumen por motivo.
+  window.PANTALLAS['dr-rep-devoluciones'] = (cont) => reporte(cont, {
+    titulo: 'Devoluciones y no entregas', icono: 'ti-truck-return', archivo: 'devoluciones', productos: true,
+    calcular: ({ rutas, prods, viajes, det }) => {
+      const malas = det.paradas.filter((p) => ['PARCIAL', 'RECHAZADA', 'NO VISITADA'].includes(p.estado));
+      const filas = malas.map((p) => { const v = viajes.find((x) => x.id === p.viaje_id); const dev = det.pprods.filter((x) => x.parada_id === p.id && num(x.cantidad) > num(x.entregada));
+        return { valores: [fmt.fechaDia(v?.fecha), v?.numero ?? '', nomRuta(rutas, v?.ruta_id), p.dr_puntos?.nombre || '', p.documento || '', EST[p.estado], p.motivo || '', dev.map((x) => `${cant(num(x.cantidad) - num(x.entregada))} ${prods.find((y) => y.id === x.producto_id)?.nombre || ''}`).join('; ')] }; });
+      const mot = new Map(); malas.forEach((p) => mot.set(p.motivo || 'SIN MOTIVO', (mot.get(p.motivo || 'SIN MOTIVO') || 0) + 1));
+      return { kpis: [['Visitas con problema', malas.length], ['Rechazadas', malas.filter((p) => p.estado === 'RECHAZADA').length], ['Parciales', malas.filter((p) => p.estado === 'PARCIAL').length], ['No visitadas', malas.filter((p) => p.estado === 'NO VISITADA').length]],
+        columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 7), col('Ruta', 'texto', 18), col('Cliente', 'texto', 28), col('Documento', 'texto', 14), col('Resultado', 'texto', 11), col('Motivo', 'texto', 20), col('No entregado', 'texto', 40)], filas,
+        graficas: [G().barras('No entregas por motivo', [...mot.entries()].map(([k, n]) => ({ etiqueta: k, valor: n, texto: String(n) })).sort((a, b) => b.valor - a.valor), G().COLORES.NARANJA)] };
+    }
+  });
+
+  // 5. Kilómetros y combustible por vehículo: rendimiento real contra el de la ficha y costo por km.
+  window.PANTALLAS['dr-rep-vehiculos'] = (cont) => reporte(cont, {
+    titulo: 'Kilómetros y combustible por vehículo', icono: 'ti-gas-station', archivo: 'vehiculos_km',
+    calcular: ({ B, viajes }) => {
+      const g = new Map(); viajes.forEach((v) => { const a = g.get(v.vehiculo_id) || { n: 0, km: 0, gal: 0, q: 0, via: 0 }; a.n++; if (v.km_final != null && v.km_inicial != null) a.km += Math.max(0, num(v.km_final) - num(v.km_inicial)); a.gal += num(v.combustible_galones); a.q += num(v.combustible_valor); a.via += num(v.viaticos); g.set(v.vehiculo_id, a); });
+      const ls = [...g.entries()].map(([id, a]) => ({ ve: B.vehiculos.find((x) => x.id === id), ...a })).sort((a, b) => b.km - a.km);
+      const filas = ls.map((a) => ({ valores: [a.ve ? `${a.ve.codigo} · ${a.ve.placa}` : '', a.n, r2(a.km), r2(a.gal), a.gal ? r2(a.km / a.gal) : '', num(a.ve?.rendimiento_km_galon) || '', r2(a.q), a.km ? r2(a.q / a.km) : '', r2(a.via)] }));
+      const t = ls.reduce((s, a) => ({ km: s.km + a.km, gal: s.gal + a.gal, q: s.q + a.q, via: s.via + a.via, n: s.n + a.n }), { km: 0, gal: 0, q: 0, via: 0, n: 0 });
+      if (filas.length) filas.push({ valores: ['Total', t.n, r2(t.km), r2(t.gal), t.gal ? r2(t.km / t.gal) : '', '', r2(t.q), t.km ? r2(t.q / t.km) : '', r2(t.via)], tipo: 'total' });
+      return { kpis: [['Km recorridos', cant(r2(t.km))], ['Combustible', `Q ${fmt.monto(t.q)}`], ['Costo por km', t.km ? `Q ${fmt.monto(t.q / t.km)}` : '—']],
+        columnas: [col('Vehículo', 'texto', 22), col('Viajes', 'entero', 8), col('Km', 'numero', 10), col('Galones', 'numero', 10), col('Km/galón real', 'numero', 12), col('Km/galón ficha', 'numero', 12), col('Combustible Q', 'monto', 13), col('Q por km', 'monto', 10), col('Viáticos Q', 'monto', 12)], filas,
+        graficas: [G().barras('Kilómetros recorridos por vehículo', ls.map((a) => ({ etiqueta: a.ve?.placa || '', valor: r2(a.km), texto: cant(r2(a.km)) }))), G().barras('Costo de combustible por km (Q)', ls.filter((a) => a.km).map((a) => ({ etiqueta: a.ve?.placa || '', valor: r2(a.q / a.km), texto: fmt.monto(a.q / a.km) })), G().COLORES.NARANJA)] };
+    }
+  });
+
+  // 6. Productividad por rutero: viajes, visitas, efectividad, cobros y diferencias de caja.
+  window.PANTALLAS['dr-rep-ruteros'] = (cont) => reporte(cont, {
+    titulo: 'Productividad por rutero', icono: 'ti-users', archivo: 'productividad_ruteros',
+    calcular: ({ B, viajes, det }) => {
+      const g = new Map();
+      const sumar = (rid, v, rol) => { if (!rid) return; const a = g.get(rid) || { n: 0, vis: 0, ok: 0, cob: 0, dif: 0, rol }; const ps = det.paradas.filter((p) => p.viaje_id === v.id);
+        a.n++; a.vis += ps.length; a.ok += ps.filter((p) => ['ENTREGADA', 'PARCIAL'].includes(p.estado)).length; a.cob += ps.filter((p) => p.forma_pago === 'EFECTIVO' && !['RECHAZADA', 'NO VISITADA', 'PENDIENTE'].includes(p.estado)).reduce((t, p) => t + num(p.cobro_valor), 0); if (rol === 'PILOTO' && v.estado === 'CERRADO') a.dif += num(v.diferencia); g.set(rid, a); };
+      viajes.forEach((v) => { sumar(v.piloto_id, v, 'PILOTO'); sumar(v.ayudante_id, v, 'AYUDANTE'); });
+      const ls = [...g.entries()].map(([id, a]) => ({ r: B.ruteros.find((x) => x.id === id), ...a })).sort((a, b) => b.ok - a.ok);
+      const filas = ls.map((a) => ({ valores: [a.r?.nombre || '', a.r?.rol || a.rol, a.n, a.vis, a.ok, pct(a.ok, a.vis), a.n ? r2(a.ok / a.n) : 0, r2(a.cob), r2(a.dif), r2(a.cob * num(a.r?.comision_pct) / 100)] }));
+      return { columnas: [col('Rutero', 'texto', 28), col('Rol', 'texto', 11), col('Viajes', 'entero', 8), col('Visitas', 'entero', 8), col('Entregas', 'entero', 9), col('Efectividad', 'porcentaje', 10), col('Entregas por viaje', 'numero', 11), col('Cobrado Q', 'monto', 13), col('Diferencias caja Q', 'monto', 13), col('Comisión Q', 'monto', 12)], filas,
+        graficas: [G().barras('Entregas por rutero', ls.map((a) => ({ etiqueta: a.r?.nombre || '', valor: a.ok, texto: `${a.ok} (${pct(a.ok, a.vis)} %)` })))] };
+    }
+  });
+
+  // 7. Liquidación diaria: efectivo esperado contra recibido por viaje cerrado.
+  window.PANTALLAS['dr-rep-liquidacion'] = (cont) => reporte(cont, {
+    titulo: 'Liquidación diaria', icono: 'ti-cash', archivo: 'liquidacion_diaria',
+    calcular: ({ B, rutas, viajes }) => {
+      const cs = viajes.filter((v) => v.estado === 'CERRADO');
+      const filas = cs.map((v) => ({ valores: [fmt.fechaDia(v.fecha), v.numero, nomRuta(rutas, v.ruta_id), B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '', B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || '', r2(v.efectivo_esperado), r2(v.efectivo_recibido), r2(v.diferencia), v.cerrado_por || ''], resaltar: num(v.diferencia) < 0 }));
+      const t = cs.reduce((s, v) => ({ e: s.e + num(v.efectivo_esperado), r: s.r + num(v.efectivo_recibido), d: s.d + num(v.diferencia) }), { e: 0, r: 0, d: 0 });
+      if (filas.length) filas.push({ valores: ['Total', '', '', '', '', r2(t.e), r2(t.r), r2(t.d), ''], tipo: 'total' });
+      const dias = new Map(); cs.forEach((v) => dias.set(v.fecha, (dias.get(v.fecha) || 0) + num(v.diferencia)));
+      const abiertos = viajes.filter((v) => v.estado === 'EN RUTA').length;
+      return { kpis: [['Viajes liquidados', cs.length], ['Efectivo esperado', `Q ${fmt.monto(t.e)}`], ['Diferencia neta', `Q ${fmt.monto(t.d)}`, t.d < 0 ? 'ec-alerta' : ''], ['Sin cerrar', abiertos, abiertos ? 'ec-alerta' : '']],
+        columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 7), col('Ruta', 'texto', 22), col('Vehículo', 'texto', 11), col('Piloto', 'texto', 24), col('Esperado Q', 'monto', 13), col('Recibido Q', 'monto', 13), col('Diferencia Q', 'monto', 12), col('Cerró', 'texto', 12)], filas,
+        graficas: [G().columnas ? G().columnas('Efectivo esperado contra recibido por día', [...new Set(cs.map((v) => fmt.fechaDia(v.fecha)))], [{ nombre: 'Esperado', color: G().COLORES.AZUL, valores: [...new Set(cs.map((v) => v.fecha))].map((d) => r2(cs.filter((v) => v.fecha === d).reduce((s, v) => s + num(v.efectivo_esperado), 0))) }, { nombre: 'Recibido', color: G().COLORES.VERDE, valores: [...new Set(cs.map((v) => v.fecha))].map((d) => r2(cs.filter((v) => v.fecha === d).reduce((s, v) => s + num(v.efectivo_recibido), 0))) }], (x) => fmt.monto(x)) : ''] };
+    }
+  });
+})();

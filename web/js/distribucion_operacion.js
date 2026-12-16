@@ -1,0 +1,726 @@
+// Distribución y Rutas (script 454) · Operación del día:
+//   Planificación: genera los viajes del día con las rutas que salen ese día de la semana, sus paradas y lo que se
+//     entrega a cada cliente (facturas de venta o productos sueltos); calcula la carga pedida.
+//   Carga y despacho: se escanea lo que sube al vehículo (lector de código de barras), se compara con lo pedido y la
+//     existencia de la bodega; «Despachar» traslada la carga de la bodega al vehículo en Inventarios.
+//   Entregas (celular): el rutero ve sus paradas en orden, navega, entrega (escaneando), cobra, toma foto y firma;
+//     queda la posición GPS de la entrega y el recorrido del vehículo.
+//   Cierre diario: lo entregado, devuelto y cobrado contra el efectivo recibido; regresa al inventario lo no entregado.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt } = window.BANCOS;
+  const D = window.DR;
+  const { num, r2, cant, kpi, horaGt, err, aviso, empresaDe, leerTodo, falta, conGps, pt, km, col, salida, marcaViaje, base, diaDe } = D;
+  window.PANTALLAS = window.PANTALLAS || {};
+  const ESTADO_PARADA = { PENDIENTE: ['Pendiente', ''], ENTREGADA: ['Entregada', 'aprobada'], PARCIAL: ['Parcial', 'pendiente'], RECHAZADA: ['Rechazada', 'anulada'], 'NO VISITADA': ['No visitada', 'anulada'] };
+  const marcaParada = (e) => `<span class="pc-marca ${ESTADO_PARADA[e]?.[1] || ''}">${ESTADO_PARADA[e]?.[0] || esc(e)}</span>`;
+  const MOTIVOS = ['CLIENTE CERRADO', 'NO TIENE DINERO', 'NO HIZO EL PEDIDO', 'PRODUCTO DAÑADO', 'PRODUCTO EQUIVOCADO', 'PRECIO NO ACORDADO', 'DIRECCIÓN NO ENCONTRADA', 'FUERA DE HORARIO', 'OTRO'];
+  const nomRutero = (B, id) => B.ruteros.find((x) => x.id === id)?.nombre || '';
+  const placa = (B, id) => B.vehiculos.find((x) => x.id === id)?.placa || '';
+  const nomBodega = (B, id) => { const b = B.bodegas.find((x) => x.id === id); return b ? `${b.codigo} · ${b.nombre}` : ''; };
+  async function productosDe(ctx) {
+    return leerTodo(() => ctx.sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, precio_costo, estado').eq('localidad_id', ctx.sel.loc).order('id'));
+  }
+  async function rutasDe(ctx) { const { data } = await ctx.sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'); return data || []; }
+  const docFactura = (f) => `FACT ${[f.serie, f.numero].filter((x) => x != null && x !== '').join('-')}`;
+
+  // ===================== Planificación del día =====================
+  window.PANTALLAS['dr-planificacion'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Planificación del día', icono: 'ti-calendar-route', clase: 'bk-movimientos bm-solo cx-rep dr-plan', grupo: 'Distribución y Rutas · Operación' });
+    const { sb } = ctx;
+    const f = { fecha: D.hoy() };
+    let B = null, rutas = [], viajes = [], prods = [], puntos = [], actual = null, paradas = [], pprods = [];
+    const ed = () => ctx.admin && actual && ['PLANIFICADO', 'CARGANDO'].includes(actual.estado);
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id = actual?.id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-route'); return; }
+      try {
+        B = await base(ctx);
+        [rutas, prods, puntos] = await Promise.all([rutasDe(ctx), productosDe(ctx), leerTodo(() => sb.from('dr_puntos').select('id, cliente_id, nombre, direccion, zona, latitud, longitud').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
+        const v = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha).order('numero'); if (v.error) throw v.error;
+        viajes = v.data || [];
+      } catch (e) { ctx.filtros(''); return falta(ctx, e); }
+      ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>`,
+        `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="generar" title="Crea un viaje por cada ruta activa que sale este día de la semana"><i class="ti ti-wand" aria-hidden="true"></i> Generar viajes del día</button><button type="button" class="boton secundario-sm" data-accion="viaje-libre"><i class="ti ti-plus" aria-hidden="true"></i> Viaje sin ruta</button>' : ''}`);
+      await abrir(viajes.find((x) => x.id === id) || viajes[0] || null);
+    }
+    async function abrir(v) {
+      actual = v; paradas = []; pprods = [];
+      if (v) {
+        const { data } = await sb.from('dr_viaje_paradas').select('*').eq('viaje_id', v.id).order('orden');
+        paradas = data || [];
+        if (paradas.length) pprods = await leerTodo(() => sb.from('dr_parada_productos').select('*').in('parada_id', paradas.map((p) => p.id)).order('id'));
+      }
+      pintar();
+    }
+    const prod = (id) => prods.find((p) => p.id === id);
+    const punto = (id) => puntos.find((p) => p.id === id);
+    function pintar() {
+      const dia = diaDe(f.fecha), deHoy = rutas.filter((r) => r.activo && (r.dias || []).includes(dia));
+      const sinViaje = deHoy.filter((r) => !viajes.some((v) => v.ruta_id === r.id && v.estado !== 'ANULADO'));
+      const v = actual, dis = ed() ? '' : 'disabled';
+      const opt = (lista, val, vacio = true) => `${vacio ? '<option value=""></option>' : ''}${lista.map(([id, t]) => `<option value="${id}" ${String(val ?? '') === String(id) ? 'selected' : ''}>${esc(t)}</option>`).join('')}`;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
+        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(fmt.fechaDia(f.fecha))} (${dia}): ${deHoy.length} ruta(s) programadas${sinViaje.length ? `, <b>${sinViaje.length} sin viaje</b> (${sinViaje.map((r) => esc(r.codigo)).join(', ')}) — usa «Generar viajes del día»` : ''}.
+          A cada parada agrégale las facturas o los productos que se le entregan; «Calcular carga» suma lo que debe subir al vehículo.</p>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">No.</th><th>Ruta</th><th>Vehículo</th><th>Piloto</th><th>Ayudante</th><th class="num">Paradas</th><th>Estado</th></tr></thead>
+          <tbody>${viajes.map((x) => `<tr data-viaje="${x.id}" class="dr-fila${x.id === v?.id ? ' actual' : ''}"><td class="num fuerte">${x.numero}</td><td>${esc(rutas.find((r) => r.id === x.ruta_id)?.nombre || 'Sin ruta')}</td><td>${esc(placa(B, x.vehiculo_id))}</td><td>${esc(nomRutero(B, x.piloto_id))}</td><td>${esc(nomRutero(B, x.ayudante_id))}</td><td class="num">${x.id === v?.id ? paradas.length : ''}</td><td>${marcaViaje(x.estado)}</td></tr>`).join('')
+            || '<tr><td colspan="7" class="tk-vacio">No hay viajes para esta fecha.</td></tr>'}</tbody></table></div>
+        ${v ? `<form class="dr-viaje" novalidate>
+          <div class="cl-banda">Viaje ${v.numero} · ${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || 'sin ruta')} ${marcaViaje(v.estado)}</div>
+          <div class="dr-campos">
+            <label class="campo"><span>Vehículo *</span><select name="vehiculo_id" ${dis}>${opt(B.vehiculos.filter((x) => x.estado !== 'INACTIVO').map((x) => [x.id, `${x.codigo} · ${x.placa}`]), v.vehiculo_id, false)}</select></label>
+            <label class="campo"><span>Bodega de salida *</span><select name="bodega_id" ${dis}>${opt(B.bodegas.filter((b) => !B.vehiculos.some((x) => x.bodega_id === b.id)).map((b) => [b.id, `${b.codigo} · ${b.nombre}`]), v.bodega_id, false)}</select></label>
+            <label class="campo"><span>Piloto</span><select name="piloto_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), v.piloto_id)}</select></label>
+            <label class="campo"><span>Ayudante</span><select name="ayudante_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), v.ayudante_id)}</select></label>
+            <label class="campo dr-2"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" maxlength="200" ${dis}></label>
+          </div>
+          ${ed() ? `<div class="dr-ficha-acc"><button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular viaje</button>
+            <button type="button" class="boton secundario-sm" data-accion="facturas" title="Agrega a cada parada las facturas de su cliente de los últimos 7 días que aún no van en un viaje"><i class="ti ti-file-invoice" aria-hidden="true"></i> Traer facturas de los clientes</button>
+            <span class="dr-esp"></span><button type="button" class="boton secundario-sm" data-accion="calcular"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular carga</button><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
+          <div class="dr-paradas-plan">${paradas.map((p, i) => { const ps = pprods.filter((x) => x.parada_id === p.id); const pu = punto(p.punto_id); return `<section class="dr-pp" data-parada="${p.id}">
+            <header><b>${i + 1}</b><span class="dr-p-nom">${esc(pu?.nombre || 'Punto eliminado')}</span><small>${esc(pu?.direccion || '')}</small>
+              <input data-pp="documento" value="${esc(p.documento || '')}" placeholder="Documento / pedido" maxlength="60" ${dis}>
+              <select data-pp="forma_pago" ${dis}>${['CRÉDITO', 'EFECTIVO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+              <input data-pp="cobro_valor" type="number" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" placeholder="Cobrar Q" ${dis}>
+              ${ed() ? `<button type="button" class="icono-boton" data-quitar-parada="${p.id}" aria-label="Quitar parada"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</header>
+            <table class="dr-pp-t"><tbody>${ps.map((x) => `<tr data-pprod="${x.id}"><td>${esc(prod(x.producto_id)?.codigo_producto || prod(x.producto_id)?.codigo || '')}</td><td>${esc(prod(x.producto_id)?.nombre || '')}${x.de_factura ? ' <span class="pc-marca">factura</span>' : ''}</td>
+              <td class="num"><input type="number" min="0" step="any" data-cant value="${num(x.cantidad)}" ${dis}></td>${ed() ? `<td><button type="button" class="icono-boton" data-quitar-pprod="${x.id}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></td>` : ''}</tr>`).join('')}</tbody></table>
+            ${ed() ? `<div class="dr-pp-ag"><input list="dr-prods" data-ag-prod placeholder="Agregar producto (código o nombre) + Enter" autocomplete="off"><input data-ag-fact placeholder="No. de factura + Enter" autocomplete="off"></div>` : ''}
+          </section>`; }).join('') || '<p class="tk-vacio">El viaje no tiene paradas.</p>'}</div>
+          ${ed() ? `<div class="dr-pp-ag"><input list="dr-puntos-l" data-ag-parada placeholder="Agregar parada: cliente o punto de entrega + Enter" autocomplete="off"></div>` : ''}
+          <datalist id="dr-prods">${prods.filter((p) => p.estado === 'ACTIVO').map((p) => `<option value="${esc(`${p.nombre} — ${p.codigo_producto || p.codigo}`)}"></option>`).join('')}</datalist>
+          <datalist id="dr-puntos-l">${puntos.map((p) => `<option value="${esc(`${p.nombre} — #${p.id}`)}">${esc(p.direccion || '')}</option>`).join('')}</datalist>
+        </form>` : ''}
+      </div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+    }
+    // Paradas de una ruta en un viaje nuevo.
+    async function crearViaje(r, extra = {}) {
+      const veh = extra.vehiculo_id || r?.vehiculo_id;
+      const bod = extra.bodega_id || r?.bodega_id;
+      if (!veh || !bod) throw new Error(`${r ? `La ruta ${r.codigo}` : 'El viaje'} no tiene vehículo o bodega de salida.`);
+      const { data, error } = await sb.from('dr_viajes').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, fecha: f.fecha, ruta_id: r?.id || null, vehiculo_id: veh, bodega_id: bod,
+        piloto_id: extra.piloto_id ?? r?.piloto_id ?? null, ayudante_id: extra.ayudante_id ?? r?.ayudante_id ?? null, km_inicial: B.vehiculos.find((x) => x.id === veh)?.km_actual ?? null }).select('*').single();
+      if (error) throw error;
+      if (r) {
+        const { data: rp } = await sb.from('dr_ruta_puntos').select('punto_id, orden').eq('ruta_id', r.id).order('orden');
+        const filas = (rp || []).map((x, i) => ({ viaje_id: data.id, punto_id: x.punto_id, cliente_id: punto(x.punto_id)?.cliente_id || null, orden: i + 1 }));
+        if (filas.length) { const ins = await sb.from('dr_viaje_paradas').insert(filas); if (ins.error) throw ins.error; }
+      }
+      return data;
+    }
+    function leerParadas() {
+      ctx.pDet.querySelectorAll('[data-parada]').forEach((s) => {
+        const p = paradas.find((x) => String(x.id) === s.dataset.parada); if (!p) return;
+        p.documento = s.querySelector('[data-pp=documento]').value.trim().toUpperCase() || null;
+        p.forma_pago = s.querySelector('[data-pp=forma_pago]').value; p.cobro_valor = r2(s.querySelector('[data-pp=cobro_valor]').value);
+        s.querySelectorAll('[data-pprod]').forEach((tr) => { const x = pprods.find((y) => String(y.id) === tr.dataset.pprod); if (x) x.cantidad = num(tr.querySelector('[data-cant]').value); });
+      });
+    }
+    async function guardar(silencio = false) {
+      leerParadas();
+      const el = ctx.pDet.querySelector('.dr-viaje').elements, n = (k) => Number(el[k].value) || null;
+      const r = await sb.from('dr_viajes').update({ vehiculo_id: n('vehiculo_id'), bodega_id: n('bodega_id'), piloto_id: n('piloto_id'), ayudante_id: n('ayudante_id'), observaciones: el.observaciones.value.trim().toUpperCase() || null }).eq('id', actual.id);
+      if (r.error) { aviso(err(r.error)); return false; }
+      for (const p of paradas) { const u = await sb.from('dr_viaje_paradas').update({ documento: p.documento, forma_pago: p.forma_pago, cobro_valor: p.cobro_valor, orden: paradas.indexOf(p) + 1 }).eq('id', p.id); if (u.error) { aviso(err(u.error)); return false; } }
+      for (const x of pprods) { const u = await sb.from('dr_parada_productos').update({ cantidad: x.cantidad }).eq('id', x.id); if (u.error) { aviso(err(u.error)); return false; } }
+      if (!silencio) aviso('Viaje guardado');
+      return true;
+    }
+    // Suma lo de todas las paradas por producto y lo deja como «pedido» en la carga (conserva lo ya cargado).
+    async function calcularCarga() {
+      if (!(await guardar(true))) return;
+      const tot = new Map(); pprods.forEach((x) => tot.set(x.producto_id, (tot.get(x.producto_id) || 0) + num(x.cantidad)));
+      const { data: ya } = await sb.from('dr_viaje_productos').select('*').eq('viaje_id', actual.id);
+      const existentes = ya || [];
+      for (const [pid, q] of tot) {
+        const filas = existentes.filter((x) => x.producto_id === pid);
+        if (filas.length) { await sb.from('dr_viaje_productos').update({ pedido: 0 }).in('id', filas.slice(1).map((x) => x.id)); const u = await sb.from('dr_viaje_productos').update({ pedido: q }).eq('id', filas[0].id); if (u.error) return aviso(err(u.error)); }
+        else { const i = await sb.from('dr_viaje_productos').insert({ viaje_id: actual.id, producto_id: pid, lote: '', pedido: q, costo_unitario: num(prod(pid)?.precio_costo) }); if (i.error) return aviso(err(i.error)); }
+      }
+      const sobran = existentes.filter((x) => !tot.has(x.producto_id) && num(x.cargado) === 0).map((x) => x.id);
+      if (sobran.length) await sb.from('dr_viaje_productos').delete().in('id', sobran);
+      await sb.from('dr_viaje_productos').update({ pedido: 0 }).eq('viaje_id', actual.id).not('producto_id', 'in', `(${[...tot.keys()].join(',') || 0})`);
+      aviso(`Carga calculada: ${tot.size} producto(s), ${cant([...tot.values()].reduce((a, b) => a + b, 0))} unidades. Sigue en «Carga y despacho».`);
+    }
+    async function agregarFactura(parada, texto) {
+      const t = String(texto).trim().toUpperCase(); if (!t) return;
+      const m = t.match(/^(?:([A-Z0-9]+)\s*-\s*)?(\d+)$/); if (!m) return aviso('Escribe el número de factura (o serie-número)');
+      let q = sb.from('facturas_venta').select('id, serie, numero, cliente_id, total, forma_pago, estado').eq('localidad_id', ctx.sel.loc).eq('numero', Number(m[2]));
+      if (m[1]) q = q.eq('serie', m[1]);
+      const { data, error } = await q; if (error) return aviso(err(error));
+      const fs = (data || []).filter((x) => x.estado !== 'ANULADA');
+      if (!fs.length) return aviso('No se encontró esa factura');
+      if (fs.length > 1) return aviso('Hay varias facturas con ese número: escribe serie-número');
+      return ponerFacturas(parada, fs);
+    }
+    async function ponerFacturas(parada, fs) {
+      const ids = fs.map((x) => x.id);
+      const { data: usadas } = await sb.from('dr_viaje_paradas').select('factura_id, viaje_id').in('factura_id', ids);
+      const libres = fs.filter((x) => !(usadas || []).some((u) => u.factura_id === x.id));
+      if (!libres.length) { aviso('Esa factura ya va en un viaje'); return 0; }
+      const { data: ls, error } = await sb.from('factura_venta_lineas').select('*').in('factura_id', libres.map((x) => x.id));
+      if (error) { aviso(err(error)); return 0; }
+      const filas = (ls || []).filter((l) => l.producto_id && l.inventario !== false).map((l) => ({ parada_id: parada.id, producto_id: l.producto_id, cantidad: num(l.cantidad), precio: num(l.precio), de_factura: true }));
+      if (filas.length) { const i = await sb.from('dr_parada_productos').insert(filas); if (i.error) { aviso(err(i.error)); return 0; } }
+      const f0 = libres[0], contado = /CONTADO/.test(f0.forma_pago || '');
+      const tot = r2(libres.reduce((t, x) => t + num(x.total), 0));
+      const u = await sb.from('dr_viaje_paradas').update({ factura_id: f0.id, documento: libres.map(docFactura).join(', ').slice(0, 120), forma_pago: contado ? 'EFECTIVO' : 'CRÉDITO', cobro_valor: contado ? tot : 0 }).eq('id', parada.id);
+      if (u.error) aviso(err(u.error));
+      return libres.length;
+    }
+    async function traerFacturas() {
+      if (!(await guardar(true))) return;
+      const desde = new Date(`${f.fecha}T12:00:00`); desde.setDate(desde.getDate() - 7);
+      const clientes = [...new Set(paradas.map((p) => p.cliente_id).filter(Boolean))];
+      if (!clientes.length) return aviso('Las paradas no tienen cliente ligado (revisa los puntos de entrega)');
+      const { data, error } = await sb.from('facturas_venta').select('id, serie, numero, cliente_id, total, forma_pago, estado, fecha_emision').eq('localidad_id', ctx.sel.loc).in('cliente_id', clientes)
+        .gte('fecha_emision', desde.toISOString().slice(0, 10)).lte('fecha_emision', `${f.fecha}T23:59:59`);
+      if (error) return aviso(err(error));
+      let n = 0;
+      for (const p of paradas) { if (p.factura_id) continue; const fs = (data || []).filter((x) => x.cliente_id === p.cliente_id && x.estado !== 'ANULADA'); if (fs.length) n += await ponerFacturas(p, fs); }
+      aviso(n ? `${n} factura(s) agregadas a las paradas` : 'No hay facturas pendientes de esos clientes en los últimos 7 días');
+      await abrir(actual);
+    }
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar(null);
+      if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); return cargar(null); }
+    });
+    cont.addEventListener('submit', async (e) => { if (e.target.matches('.dr-viaje')) { e.preventDefault(); if (await guardar()) await cargar(actual.id); } });
+    cont.addEventListener('keydown', async (e) => {
+      if (e.key !== 'Enter') return;
+      const ap = e.target.closest('[data-ag-prod]'), af = e.target.closest('[data-ag-fact]'), apa = e.target.closest('[data-ag-parada]');
+      if (!ap && !af && !apa) return;
+      e.preventDefault(); const t = e.target.value.trim(); e.target.value = ''; if (!t) return;
+      await guardar(true);
+      if (apa) {
+        const id = Number((t.match(/#(\d+)$/) || [])[1]); const pu = puntos.find((p) => p.id === id) || puntos.find((p) => p.nombre.toUpperCase() === t.toUpperCase());
+        if (!pu) return aviso('Elige un punto de entrega de la lista');
+        const i = await sb.from('dr_viaje_paradas').insert({ viaje_id: actual.id, punto_id: pu.id, cliente_id: pu.cliente_id, orden: paradas.length + 1 }); if (i.error) return aviso(err(i.error));
+        return abrir(actual);
+      }
+      const parada = paradas.find((p) => String(p.id) === e.target.closest('[data-parada]').dataset.parada);
+      if (af) { await agregarFactura(parada, t); return abrir(actual); }
+      const cod = t.includes(' — ') ? t.slice(t.lastIndexOf(' — ') + 3) : t;
+      const p = prods.find((x) => `${x.nombre} — ${x.codigo_producto || x.codigo}`.toUpperCase() === t.toUpperCase()) || window.LECTOR.buscar(prods, cod);
+      if (!p) return aviso('Ese producto no está en el catálogo');
+      const ya = pprods.find((x) => x.parada_id === parada.id && x.producto_id === p.id && !x.de_factura);
+      const r = ya ? await sb.from('dr_parada_productos').update({ cantidad: num(ya.cantidad) + 1 }).eq('id', ya.id) : await sb.from('dr_parada_productos').insert({ parada_id: parada.id, producto_id: p.id, cantidad: 1 });
+      if (r.error) return aviso(err(r.error));
+      await abrir(actual);
+      ctx.pDet.querySelector(`[data-parada="${parada.id}"] [data-ag-prod]`)?.focus();
+    });
+    cont.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr[data-viaje]'); if (tr) return abrir(viajes.find((v) => String(v.id) === tr.dataset.viaje));
+      const qp = e.target.closest('[data-quitar-parada]');
+      if (qp) { if (!confirm('¿Quitar la parada del viaje?')) return; await guardar(true); const r = await sb.from('dr_viaje_paradas').delete().eq('id', Number(qp.dataset.quitarParada)); if (r.error) return aviso(err(r.error)); return abrir(actual); }
+      const qx = e.target.closest('[data-quitar-pprod]');
+      if (qx) { await guardar(true); const r = await sb.from('dr_parada_productos').delete().eq('id', Number(qx.dataset.quitarPprod)); if (r.error) return aviso(err(r.error)); return abrir(actual); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'generar') {
+        const dia = diaDe(f.fecha), faltan = rutas.filter((r) => r.activo && (r.dias || []).includes(dia) && !viajes.some((v) => v.ruta_id === r.id && v.estado !== 'ANULADO'));
+        if (!faltan.length) return aviso('Todas las rutas de este día ya tienen su viaje');
+        const malos = []; let n = 0;
+        for (const r of faltan) { try { await crearViaje(r); n++; } catch (x) { malos.push(x.message); } }
+        aviso(`${n} viaje(s) generados${malos.length ? ` · ${malos.join(' ')}` : ''}`); return cargar(null);
+      }
+      if (a === 'viaje-libre') {
+        const veh = B.vehiculos.find((v) => v.estado === 'ACTIVO'), bod = B.bodegas.find((b) => !B.vehiculos.some((v) => v.bodega_id === b.id) && b.estado !== 'INACTIVO');
+        if (!veh || !bod) return aviso('Registra primero un vehículo activo y una bodega');
+        try { const v = await crearViaje(null, { vehiculo_id: veh.id, bodega_id: bod.id }); aviso(`Viaje ${v.numero} creado: agrégale las paradas`); return cargar(v.id); } catch (x) { return aviso(err(x)); }
+      }
+      if (a === 'calcular') return calcularCarga();
+      if (a === 'facturas') return traerFacturas();
+      if (a === 'anular') {
+        const m = prompt(`Motivo de la anulación del viaje ${actual.numero}:`); if (!m) return;
+        const { error } = await sb.from('dr_viajes').update({ estado: 'ANULADO', motivo_anulacion: m.toUpperCase(), anulado_por: (window.FIN.perfil()?.usuario || '').toUpperCase() }).eq('id', actual.id);
+        if (error) return aviso(err(error)); aviso('Viaje anulado'); return cargar(actual.id);
+      }
+    });
+    iniciar();
+  };
+
+  // ===================== Carga y despacho =====================
+  window.PANTALLAS['dr-carga'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Carga y despacho', icono: 'ti-truck-loading', clase: 'bk-movimientos bm-solo cx-rep dr-carga', grupo: 'Distribución y Rutas · Operación' });
+    const { sb } = ctx;
+    const f = { fecha: D.hoy(), formato: 'PDF' };
+    let B = null, rutas = [], viajes = [], prods = [], actual = null, carga = [], exis = new Map(), ultima = null;
+    const enCola = window.LECTOR.cola();
+    const ed = () => ctx.admin && actual && ['PLANIFICADO', 'CARGANDO'].includes(actual.estado);
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id = actual?.id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-truck-loading'); return; }
+      try {
+        B = await base(ctx); [rutas, prods] = await Promise.all([rutasDe(ctx), productosDe(ctx)]);
+        const v = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha).neq('estado', 'ANULADO').order('numero'); if (v.error) throw v.error;
+        viajes = v.data || [];
+      } catch (e) { ctx.filtros(''); return falta(ctx, e); }
+      actual = viajes.find((x) => x.id === id) || viajes.find((x) => x.estado !== 'CERRADO') || viajes[0] || null;
+      ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>
+        <label class="campo dr-2"><span>Viaje</span><select name="viaje">${viajes.map((v) => `<option value="${v.id}" ${v.id === actual?.id ? 'selected' : ''}>No. ${v.numero} · ${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || 'sin ruta')} · ${esc(placa(B, v.vehiculo_id))} · ${D.ESTADO_VIAJE[v.estado][0]}</option>`).join('')}</select></label>`,
+        `<span class="iv-imp"><select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select><button type="button" class="boton secundario-sm" data-accion="manifiesto"><i class="ti ti-printer" aria-hidden="true"></i> Manifiesto de carga</button></span>`);
+      await abrir(actual);
+    }
+    async function abrir(v) {
+      actual = v; carga = []; exis = new Map();
+      if (v) {
+        const [c, e] = await Promise.all([sb.from('dr_viaje_productos').select('*').eq('viaje_id', v.id).order('id'),
+          sb.from('existencias').select('producto_id, existencia').eq('bodega_id', v.bodega_id)]);
+        carga = c.data || []; (e.data || []).forEach((x) => exis.set(x.producto_id, (exis.get(x.producto_id) || 0) + num(x.existencia)));
+      }
+      pintar();
+    }
+    const prod = (id) => prods.find((p) => p.id === id);
+    function pintar() {
+      const v = actual;
+      if (!v) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-truck-loading" aria-hidden="true"></i> No hay viajes para esta fecha: créalos en «Planificación del día».</p></div>`; return; }
+      const ped = carga.reduce((t, x) => t + num(x.pedido), 0), car = carga.reduce((t, x) => t + num(x.cargado), 0);
+      const pct = ped ? Math.min(100, Math.round((car / ped) * 100)) : car ? 100 : 0;
+      const faltan = carga.filter((x) => num(x.cargado) < num(x.pedido)).length, sinEx = carga.filter((x) => num(x.cargado) > (exis.get(x.producto_id) || 0) + 0.00005 && v.estado !== 'EN RUTA' && v.estado !== 'CERRADO').length;
+      const ve = B.vehiculos.find((x) => x.id === v.vehiculo_id);
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
+        <section class="pr-cab"><div class="pr-id"><small>Viaje</small><b>No. ${v.numero}</b>${marcaViaje(v.estado)}</div>
+          <div class="pr-datos"><span><small>Ruta</small>${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || 'Sin ruta')}</span><span><small>Vehículo</small>${esc(ve ? `${ve.codigo} · ${ve.placa}` : '')}</span>
+            <span><small>Bodega de salida</small>${esc(nomBodega(B, v.bodega_id))}</span><span><small>Piloto</small>${esc(nomRutero(B, v.piloto_id) || '—')}</span>
+            ${v.despachado_en ? `<span><small>Despachó</small>${esc(`${v.despachado_por || ''} · ${horaGt(v.despachado_en)}`)}</span>` : ''}</div>
+          <div class="pr-acc">${ed() ? `<label class="campo dr-km"><span>Km de salida</span><input type="number" name="km_inicial" value="${v.km_inicial ?? ve?.km_actual ?? ''}" step="0.1"></label>
+            <button type="button" class="boton secundario-sm" data-accion="todo" title="Marca como cargado todo lo pedido"><i class="ti ti-checks" aria-hidden="true"></i> Cargar todo lo pedido</button>
+            <button type="button" class="boton primario-sm" data-accion="despachar"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Despachar</button>` : ''}
+            ${ctx.admin && v.estado === 'EN RUTA' ? '<button type="button" class="boton secundario-sm" data-accion="revertir"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir despacho</button>' : ''}</div></section>
+        <div class="ec-kpis">${kpi('Productos', carga.length)}${kpi('Pedido', cant(ped))}${kpi('Cargado', `${cant(car)} · ${pct} %`, pct >= 100 ? 'ec-fin' : '')}${kpi('Faltan por cargar', faltan, faltan ? 'ec-alerta' : '')}${sinEx ? kpi('Sin existencia suficiente', sinEx, 'ec-alerta') : ''}
+          ${ve && num(ve.capacidad_kg) ? kpi('Capacidad', `${cant(ve.capacidad_kg)} kg`) : ''}</div>
+        ${ed() ? window.LECTOR.barra({ placeholder: 'Escanee cada producto que sube al vehículo (repetir suma 1)' }) : ''}
+        <div class="pc-lineas cx-tabla iv-tabla pr-lineas"><table><thead><tr><th>Código</th><th>Producto</th><th>Lote</th><th class="num">Pedido</th><th class="num">Cargado</th><th class="num">Falta</th><th class="num">Existencia en bodega</th>${ed() ? '<th></th>' : ''}</tr></thead>
+          <tbody>${carga.map((x) => { const p = prod(x.producto_id); const fal = num(x.pedido) - num(x.cargado); const ex = exis.get(x.producto_id) || 0; return `<tr data-c="${x.id}" class="${x.id === ultima ? 'lb-ultima' : ''}">
+            <td class="fuerte">${esc(p?.codigo_producto || p?.codigo || '')}${p?.codigo_barras ? `<small class="lb-barras">${esc(p.codigo_barras)}</small>` : ''}</td><td>${esc(p?.nombre || '')}${num(x.pedido) === 0 ? ' <span class="pc-marca pendiente">no pedido</span>' : ''}</td>
+            <td><input data-lote value="${esc(x.lote || '')}" maxlength="40" ${ed() ? '' : 'disabled'} aria-label="Lote"></td><td class="num">${cant(x.pedido)}</td>
+            <td class="num"><input type="number" min="0" step="any" data-cargado value="${num(x.cargado)}" ${ed() ? '' : 'disabled'} aria-label="Cargado"></td>
+            <td class="num ${fal > 0 ? 'pc-rojo' : fal < 0 ? 'dr-ambar' : 'tk-tenue'}">${fal ? cant(fal) : '✓'}</td><td class="num ${num(x.cargado) > ex && ed() ? 'pc-rojo' : ''}">${cant(ex)}</td>
+            ${ed() ? `<td><button type="button" class="icono-boton" data-quitar="${x.id}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></td>` : ''}</tr>`; }).join('')
+            || `<tr><td colspan="8" class="tk-vacio">Sin productos. Calcula la carga en «Planificación del día» o escanea lo que subes al vehículo.</td></tr>`}</tbody></table></div>
+        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> «Despachar» crea y opera el traslado <b>${esc(nomBodega(B, v.bodega_id))} → ${esc(nomBodega(B, ve?.bodega_id))}</b> en Inventarios con lo cargado, y el viaje pasa a «En ruta».</p>
+      </div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+      if (ed()) window.LECTOR.enfocar(ctx.pDet);
+    }
+    async function guardarFila(tr) {
+      const x = carga.find((y) => String(y.id) === tr.dataset.c); if (!x) return;
+      const d = { cargado: num(tr.querySelector('[data-cargado]').value), lote: tr.querySelector('[data-lote]').value.trim().toUpperCase() };
+      const { data, error } = await sb.from('dr_viaje_productos').update(d).eq('id', x.id).select('*').single();
+      if (error) return aviso(/duplicate|unique/i.test(error.message) ? 'Ese producto ya tiene una línea con ese lote' : err(error));
+      Object.assign(x, data); await marcarCargando(); pintar();
+    }
+    async function marcarCargando() { if (actual.estado === 'PLANIFICADO') { const r = await sb.from('dr_viajes').update({ estado: 'CARGANDO' }).eq('id', actual.id); if (!r.error) actual.estado = 'CARGANDO'; } }
+    async function escanear(codigo) {
+      const L = window.LECTOR; if (!ed()) return;
+      const p = L.buscar(prods, codigo);
+      if (!p) { L.pitar(false); return L.mensaje(ctx.pDet, `El código ${L.limpio(codigo)} no está en el catálogo de productos`, 'error'); }
+      let x = carga.find((y) => y.producto_id === p.id && num(y.cargado) < num(y.pedido)) || carga.find((y) => y.producto_id === p.id);
+      if (x) {
+        const { data, error } = await sb.from('dr_viaje_productos').update({ cargado: num(x.cargado) + 1 }).eq('id', x.id).select('*').single();
+        if (error) { L.pitar(false); return L.mensaje(ctx.pDet, err(error), 'error'); }
+        Object.assign(x, data);
+      } else {
+        const { data, error } = await sb.from('dr_viaje_productos').insert({ viaje_id: actual.id, producto_id: p.id, lote: '', pedido: 0, cargado: 1, costo_unitario: num(p.precio_costo) }).select('*').single();
+        if (error) { L.pitar(false); return L.mensaje(ctx.pDet, err(error), 'error'); }
+        carga.push(data); x = data;
+      }
+      await marcarCargando(); ultima = x.id; pintar();
+      const ex = exis.get(p.id) || 0, sobre = num(x.cargado) > num(x.pedido) && num(x.pedido) > 0, sinEx = num(x.cargado) > ex;
+      L.pitar(!sobre && !sinEx && num(x.pedido) > 0);
+      L.mensaje(ctx.pDet, `${p.nombre} · cargado ${cant(x.cargado)} de ${cant(x.pedido)}${num(x.pedido) === 0 ? ' · no estaba pedido' : sobre ? ' · más de lo pedido' : ''}${sinEx ? ` · la bodega solo tiene ${cant(ex)}` : ''}`, !sobre && !sinEx && num(x.pedido) > 0 ? 'ok' : 'aviso');
+      ctx.pDet.querySelector(`tr[data-c="${x.id}"]`)?.scrollIntoView({ block: 'nearest' });
+      L.enfocar(ctx.pDet);
+    }
+    async function despachar() {
+      const kmI = ctx.pDet.querySelector('[name=km_inicial]')?.value;
+      const car = carga.filter((x) => num(x.cargado) > 0);
+      if (!car.length) return aviso('Escanea o escribe lo cargado antes de despachar');
+      const faltan = carga.filter((x) => num(x.cargado) < num(x.pedido));
+      if (!confirm(`¿Despachar el viaje ${actual.numero}?\n\n${car.length} producto(s) se trasladan de ${nomBodega(B, actual.bodega_id)} al vehículo ${placa(B, actual.vehiculo_id)}.${faltan.length ? `\n${faltan.length} producto(s) van incompletos.` : ''}`)) return;
+      if (kmI !== '' && kmI != null) await sb.from('dr_viajes').update({ km_inicial: num(kmI) }).eq('id', actual.id);
+      let r = await sb.rpc('dr_despachar', { p_viaje: actual.id, p_forzar: false });
+      if (r.error && /EXISTENCIA/.test(r.error.message)) {
+        if (!confirm(`${r.error.message.replace(/^.*EXISTENCIA:\s*/, '')}\n\n¿Despachar de todas formas (la bodega queda en negativo)?`)) return;
+        r = await sb.rpc('dr_despachar', { p_viaje: actual.id, p_forzar: true });
+      }
+      if (r.error) return aviso(err(r.error));
+      aviso(`Despachado: traslado ${r.data.traslado} operado en Inventarios. El viaje está en ruta.`);
+      await cargar(actual.id);
+    }
+    function manifiesto() {
+      const v = actual; if (!v) return aviso('Elige un viaje');
+      const ve = B.vehiculos.find((x) => x.id === v.vehiculo_id);
+      const cfg = { titulo: `Manifiesto de carga · Viaje No. ${v.numero}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Manifiesto', archivo: `manifiesto_viaje_${v.numero}`,
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `Fecha: ${fmt.fechaDia(v.fecha)}`, `Ruta: ${rutas.find((r) => r.id === v.ruta_id)?.nombre || 'sin ruta'}`, `Vehículo: ${ve ? `${ve.codigo} · ${ve.placa}` : ''}`, `Piloto: ${nomRutero(B, v.piloto_id) || '—'}`, `Bodega: ${nomBodega(B, v.bodega_id)}`],
+        columnas: [col('Código', 'texto', 14), col('Producto', 'texto', 44), col('Lote', 'texto', 12), col('Pedido', 'numero', 10), col('Cargado', 'numero', 10), col('Diferencia', 'numero', 10), col('Costo', 'monto', 12), col('Valor cargado', 'monto', 14)],
+        filas: carga.map((x) => { const p = prod(x.producto_id); return { valores: [p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', x.lote || '', num(x.pedido), num(x.cargado), r2(num(x.cargado) - num(x.pedido)), num(x.costo_unitario), r2(num(x.cargado) * num(x.costo_unitario))] }; }) };
+      cfg.filas.push({ valores: ['Total', '', '', r2(carga.reduce((t, x) => t + num(x.pedido), 0)), r2(carga.reduce((t, x) => t + num(x.cargado), 0)), '', '', r2(carga.reduce((t, x) => t + num(x.cargado) * num(x.costo_unitario), 0))], tipo: 'total' });
+      if (f.formato === 'PDF') cfg.firmas = ['Entregó (bodega)', `Recibió (piloto)${nomRutero(B, v.piloto_id) ? `: ${nomRutero(B, v.piloto_id)}` : ''}`, 'Vo. Bo. supervisor'];
+      salida(f.formato, cfg);
+    }
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar(null);
+      if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); return cargar(null); }
+      if (e.target.name === 'viaje') return abrir(viajes.find((v) => String(v.id) === e.target.value));
+      if (e.target.name === 'formato') { f.formato = e.target.value; return; }
+      if (e.target.matches('[data-cargado], [data-lote]')) return guardarFila(e.target.closest('tr[data-c]'));
+    });
+    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); } });
+    cont.addEventListener('click', async (e) => {
+      const q = e.target.closest('[data-quitar]');
+      if (q) { const r = await sb.from('dr_viaje_productos').delete().eq('id', Number(q.dataset.quitar)); if (r.error) return aviso(err(r.error)); return abrir(actual); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'manifiesto') return manifiesto();
+      if (a === 'despachar') return despachar();
+      if (a === 'todo') { for (const x of carga) if (num(x.cargado) < num(x.pedido)) await sb.from('dr_viaje_productos').update({ cargado: x.pedido }).eq('id', x.id); await marcarCargando(); return abrir(actual); }
+      if (a === 'revertir') {
+        if (!confirm(`¿Revertir el despacho del viaje ${actual.numero}? Se anula el traslado y la carga vuelve a la bodega.`)) return;
+        const r = await sb.rpc('dr_revertir_despacho', { p_viaje: actual.id }); if (r.error) return aviso(err(r.error));
+        aviso('Despacho revertido'); return cargar(actual.id);
+      }
+    });
+    iniciar();
+  };
+
+  // ===================== Entregas (celular del rutero) =====================
+  // Pantalla pensada para el teléfono: tarjetas grandes, navegación con Google Maps o Waze, entrega escaneando,
+  // cobro, foto y firma. Mientras está abierta con un viaje en ruta, guarda la posición del vehículo cada minuto.
+  window.PANTALLAS['dr-entregas'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Entregas (celular)', icono: 'ti-device-mobile', clase: 'bk-movimientos bm-solo cx-rep dr-movil', grupo: 'Distribución y Rutas · Operación' });
+    const { sb } = ctx;
+    let B = null, prods = [], misRuteros = [], viajes = [], actual = null, paradas = [], pprods = [], puntos = new Map(), abierta = null, firma = null, foto = null, vigia = null, ultimaPos = null;
+    const limpiarEvidencia = () => { firma = null; foto = null; };
+    const enCola = window.LECTOR.cola();
+    const yo = () => window.FIN.perfil();
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id = actual?.id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-device-mobile'); return; }
+      try {
+        B = await base(ctx); prods = await productosDe(ctx);
+        misRuteros = B.ruteros.filter((r) => r.perfil_id && r.perfil_id === yo()?.id).map((r) => r.id);
+        let q = sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'EN RUTA').order('fecha', { ascending: false }).order('numero');
+        if (misRuteros.length && !ctx.admin) q = q.or(`piloto_id.in.(${misRuteros.join(',')}),ayudante_id.in.(${misRuteros.join(',')})`);
+        const v = await q; if (v.error) throw v.error;
+        viajes = (v.data || []).filter((x) => ctx.admin || misRuteros.includes(x.piloto_id) || misRuteros.includes(x.ayudante_id));
+      } catch (e) { ctx.filtros(''); return falta(ctx, e); }
+      // El rutero con un solo viaje entra directo a él; el administrador elige.
+      actual = viajes.find((x) => x.id === id) || viajes[0] || null;
+      ctx.filtros(viajes.length > 1 ? `<label class="campo dr-2"><span>Viaje</span><select name="viaje">${viajes.map((v) => `<option value="${v.id}" ${v.id === actual?.id ? 'selected' : ''}>No. ${v.numero} · ${esc(placa(B, v.vehiculo_id))} · ${esc(nomRutero(B, v.piloto_id))}</option>`).join('')}</select></label>` : '');
+      await abrir(actual);
+    }
+    async function abrir(v) {
+      actual = v; paradas = []; pprods = []; abierta = null; limpiarEvidencia();
+      if (v) {
+        const { data } = await sb.from('dr_viaje_paradas').select('*').eq('viaje_id', v.id).order('orden');
+        paradas = data || [];
+        const ids = [...new Set(paradas.map((p) => p.punto_id).filter(Boolean))];
+        if (ids.length) { const { data: ps } = await sb.from('dr_puntos').select('*').in('id', ids); puntos = new Map((ps || []).map((p) => [p.id, p])); }
+        if (paradas.length) pprods = await leerTodo(() => sb.from('dr_parada_productos').select('*').in('parada_id', paradas.map((p) => p.id)).order('id'));
+        abierta = paradas.find((p) => p.estado === 'PENDIENTE')?.id || null;
+        rastrear();
+      }
+      pintar();
+    }
+    // Posición del vehículo: cada minuto o al moverse más de 150 m, mientras la pantalla esté abierta.
+    function rastrear() {
+      if (vigia != null || !navigator.geolocation || !actual) return;
+      vigia = navigator.geolocation.watchPosition(async (p) => {
+        if (!cont.isConnected) { navigator.geolocation.clearWatch(vigia); vigia = null; return; }
+        const ahora = Date.now(), u = { lat: p.coords.latitude, lng: p.coords.longitude };
+        if (ultimaPos && ahora - ultimaPos.t < 60000 && km(ultimaPos, u) < 0.15) return;
+        ultimaPos = { ...u, t: ahora };
+        await sb.from('dr_posiciones').insert({ localidad_id: ctx.sel.loc, viaje_id: actual.id, vehiculo_id: actual.vehiculo_id, latitud: u.lat, longitud: u.lng, precision_m: r2(p.coords.accuracy), velocidad_kmh: p.coords.speed != null ? r2(p.coords.speed * 3.6) : null });
+        const g = ctx.pDet.querySelector('[data-gps]'); if (g) g.innerHTML = `<i class="ti ti-map-pin" aria-hidden="true"></i> GPS ±${Math.round(p.coords.accuracy)} m`;
+      }, () => { const g = ctx.pDet.querySelector('[data-gps]'); if (g) g.innerHTML = '<i class="ti ti-map-pin-off" aria-hidden="true"></i> Sin GPS'; }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 60000 });
+    }
+    const prod = (id) => prods.find((p) => p.id === id);
+    function pintar() {
+      const v = actual;
+      if (!v) { ctx.pDet.innerHTML = `<div class="dr-m"><p class="ck-elige"><i class="ti ti-truck-off" aria-hidden="true"></i> ${misRuteros.length || ctx.admin ? 'No tienes viajes en ruta. El viaje aparece aquí cuando bodega lo despacha.' : 'Tu usuario no está ligado a un rutero: pídelo en «Ruteros y pilotos».'}</p></div>`; return; }
+      const hechas = paradas.filter((p) => p.estado !== 'PENDIENTE').length, cobrado = paradas.filter((p) => p.estado !== 'PENDIENTE' && p.forma_pago === 'EFECTIVO').reduce((t, p) => t + num(p.cobro_valor), 0);
+      ctx.pDet.innerHTML = `<div class="dr-m">
+        <div class="dr-m-cab"><b>Viaje ${v.numero} · ${esc(placa(B, v.vehiculo_id))}</b><span data-gps class="tk-tenue"><i class="ti ti-map-pin" aria-hidden="true"></i> GPS…</span></div>
+        <div class="dr-m-prog"><div style="width:${paradas.length ? Math.round((hechas / paradas.length) * 100) : 0}%"></div></div>
+        <div class="dr-m-res"><span>${hechas} de ${paradas.length} paradas</span><span>Efectivo Q ${fmt.monto(cobrado)}</span></div>
+        <ol class="dr-m-lista">${paradas.map((p, i) => { const pu = puntos.get(p.punto_id) || {}; const ab = p.id === abierta; const ps = pprods.filter((x) => x.parada_id === p.id); return `<li class="dr-m-p ${ab ? 'abierta' : ''} est-${p.estado.replace(' ', '-').toLowerCase()}" data-p="${p.id}">
+          <button type="button" class="dr-m-t" data-abrir="${p.id}"><b>${i + 1}</b><span><span class="dr-p-nom">${esc(pu.nombre || 'Parada')}</span><small>${esc([pu.direccion, pu.zona ? `zona ${pu.zona}` : ''].filter(Boolean).join(' · '))}</small></span>${marcaParada(p.estado)}</button>
+          ${ab ? `<div class="dr-m-d">
+            <div class="dr-m-acc">${conGps(pu) ? `<a class="boton secundario-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${num(pu.latitud)},${num(pu.longitud)}"><i class="ti ti-navigation" aria-hidden="true"></i> Maps</a><a class="boton secundario-sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${num(pu.latitud)},${num(pu.longitud)}&navigate=yes"><i class="ti ti-brand-waze" aria-hidden="true"></i> Waze</a>` : '<button type="button" class="boton secundario-sm" data-accion="georef"><i class="ti ti-current-location" aria-hidden="true"></i> Guardar ubicación del cliente</button>'}
+              ${pu.telefono ? `<a class="boton secundario-sm" href="tel:${esc(pu.telefono.replace(/[^0-9+]/g, ''))}"><i class="ti ti-phone" aria-hidden="true"></i> Llamar</a>` : ''}</div>
+            ${pu.referencia ? `<p class="tk-tenue">${esc(pu.referencia)}</p>` : ''}${p.documento ? `<p><small>Documento</small> <b>${esc(p.documento)}</b></p>` : ''}
+            ${window.LECTOR.barra({ placeholder: 'Escanee lo que entrega' })}
+            <table class="dr-m-t2"><thead><tr><th>Producto</th><th class="num">Pedido</th><th class="num">Entrega</th></tr></thead><tbody>${ps.map((x) => `<tr data-pp="${x.id}"><td>${esc(prod(x.producto_id)?.nombre || '')}</td><td class="num">${cant(x.cantidad)}</td>
+              <td class="num dr-m-q"><button type="button" data-menos="${x.id}" aria-label="Menos">−</button><input type="number" min="0" step="any" data-entrega="${x.id}" value="${x._tocado || p.estado !== 'PENDIENTE' ? num(x.entregada) : num(x.cantidad)}"><button type="button" data-mas="${x.id}" aria-label="Más">+</button></td></tr>`).join('') || '<tr><td colspan="3" class="tk-tenue">Sin productos (escanee si entrega algo).</td></tr>'}</tbody></table>
+            <div class="dr-m-f">
+              <label class="campo"><span>Resultado</span><select name="estado">${[['ENTREGADA', 'Entregada completa'], ['PARCIAL', 'Entrega parcial'], ['RECHAZADA', 'Rechazada / no recibió']].map(([k, t]) => `<option value="${k}" ${p.estado === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+              <label class="campo"><span>Motivo (parcial o rechazo)</span><select name="motivo"><option value=""></option>${MOTIVOS.map((m) => `<option ${p.motivo === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+              <label class="campo"><span>Forma de pago</span><select name="forma_pago">${['EFECTIVO', 'CRÉDITO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+              <label class="campo"><span>Cobrado Q</span><input type="number" name="cobro_valor" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" inputmode="decimal"></label>
+              <label class="campo dr-2"><span>Recibió (nombre)</span><input name="recibio_nombre" value="${esc(p.recibio_nombre || '')}" maxlength="80"></label>
+              <label class="campo dr-2"><span>Observaciones</span><input name="observaciones" value="${esc(p.observaciones || '')}" maxlength="200"></label>
+            </div>
+            <div class="dr-m-ev"><label class="boton secundario-sm dr-foto"><i class="ti ti-camera" aria-hidden="true"></i> Foto<input type="file" accept="image/*" capture="environment" data-foto hidden></label><span class="tk-tenue" data-foto-info>${p.foto_ruta ? 'Foto guardada' : ''}</span></div>
+            <div class="dr-firma"><canvas width="600" height="200" data-firma aria-label="Firma del cliente"></canvas><button type="button" class="icono-boton" data-accion="borrar-firma" aria-label="Borrar firma"><i class="ti ti-eraser" aria-hidden="true"></i></button><small class="tk-tenue">${p.firma_ruta ? 'Firma guardada · firme de nuevo para cambiarla' : 'Firma del cliente'}</small></div>
+            <p class="modal-error tk-error" role="alert"></p>
+            <button type="button" class="boton primario-sm dr-m-ok" data-accion="confirmar"><i class="ti ti-check" aria-hidden="true"></i> Confirmar entrega</button>
+          </div>` : ''}</li>`; }).join('')}</ol>
+      </div>`;
+      prepararFirma();
+      if (foto) { const fi = ctx.pDet.querySelector('[data-foto-info]'); if (fi) fi.textContent = `Foto lista (${Math.round(foto.size / 1024)} KB)`; }
+    }
+    function prepararFirma() {
+      const c = ctx.pDet.querySelector('[data-firma]'); if (!c) return;
+      const g = c.getContext('2d'); g.lineWidth = 2.5; g.lineCap = 'round'; g.strokeStyle = '#111827';
+      let dibujando = false;
+      if (firma) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0); im.src = firma; }
+      const xy = (e) => { const r = c.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height]; };
+      c.addEventListener('pointerdown', (e) => { dibujando = true; c.setPointerCapture(e.pointerId); const [x, y] = xy(e); g.beginPath(); g.moveTo(x, y); e.preventDefault(); });
+      c.addEventListener('pointermove', (e) => { if (!dibujando) return; const [x, y] = xy(e); g.lineTo(x, y); g.stroke(); e.preventDefault(); });
+      c.addEventListener('pointerup', () => { if (dibujando) firma = c.toDataURL('image/png'); dibujando = false; });
+    }
+    // Foto reducida a 1280 px en JPEG para no gastar datos.
+    function reducir(archivo) {
+      return new Promise((ok, mal) => {
+        const img = new Image(); img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => (b ? ok(b) : mal(new Error('No se pudo leer la foto'))), 'image/jpeg', 0.72); URL.revokeObjectURL(img.src); };
+        img.onerror = () => mal(new Error('No se pudo leer la foto')); img.src = URL.createObjectURL(archivo);
+      });
+    }
+    async function subir(blob, nombre, tipo) {
+      const ruta = `${ctx.sel.loc}/${actual.id}/${nombre}`;
+      const { error } = await sb.storage.from('distribucion').upload(ruta, blob, { upsert: true, contentType: tipo });
+      if (error) throw new Error(/bucket/i.test(error.message) ? 'Falta instalar el script 454 (bucket de fotos) en Supabase.' : error.message);
+      return ruta;
+    }
+    function leerCantidades(li) { li.querySelectorAll('[data-entrega]').forEach((i) => { const x = pprods.find((y) => String(y.id) === i.dataset.entrega); if (x) { x.entregada = Math.max(0, num(i.value)); x._tocado = true; } }); }
+    async function escanear(codigo) {
+      const L = window.LECTOR, li = ctx.pDet.querySelector('.dr-m-p.abierta'); if (!li) return;
+      const p = L.buscar(prods, codigo);
+      if (!p) { L.pitar(false); return L.mensaje(li, `El código ${L.limpio(codigo)} no existe`, 'error'); }
+      leerCantidades(li);
+      const pid = abierta;
+      let x = pprods.find((y) => y.parada_id === pid && y.producto_id === p.id);
+      if (!x) {
+        const { data, error } = await sb.from('dr_parada_productos').insert({ parada_id: pid, producto_id: p.id, cantidad: 0, entregada: 0 }).select('*').single();
+        if (error) { L.pitar(false); return L.mensaje(li, err(error), 'error'); }
+        pprods.push(data); x = data; x.entregada = 0;
+      }
+      // La primera lectura de un producto empieza desde 0 (la cantidad pedida es solo la sugerencia).
+      x.entregada = (x._escaneado ? num(x.entregada) : 0) + 1; x._escaneado = true; x._tocado = true;
+      const datos = guardarForm(li); pintar(); restaurarForm(datos);
+      const li2 = ctx.pDet.querySelector('.dr-m-p.abierta');
+      const extra = num(x.entregada) > num(x.cantidad);
+      L.pitar(!extra); L.mensaje(li2, `${p.nombre} · entrega ${cant(x.entregada)} de ${cant(x.cantidad)}${num(x.cantidad) === 0 ? ' · no estaba en el pedido' : extra ? ' · más de lo pedido' : ''}`, extra ? 'aviso' : 'ok');
+      li2.querySelector(`tr[data-pp="${x.id}"]`)?.classList.add('lb-ultima');
+      L.enfocar(li2);
+    }
+    const CAMPOS = ['estado', 'motivo', 'forma_pago', 'cobro_valor', 'recibio_nombre', 'observaciones'];
+    const guardarForm = (li) => Object.fromEntries(CAMPOS.map((k) => [k, li.querySelector(`[name=${k}]`)?.value]));
+    const restaurarForm = (d) => { const li = ctx.pDet.querySelector('.dr-m-p.abierta'); if (li) CAMPOS.forEach((k) => { const i = li.querySelector(`[name=${k}]`); if (i && d[k] != null) i.value = d[k]; }); };
+    async function confirmar() {
+      const li = ctx.pDet.querySelector('.dr-m-p.abierta'), error = li.querySelector('.modal-error'); error.textContent = '';
+      const p = paradas.find((x) => x.id === abierta), pu = puntos.get(p.punto_id) || {};
+      leerCantidades(li);
+      const d = guardarForm(li), ps = pprods.filter((x) => x.parada_id === p.id);
+      const ent = ps.reduce((t, x) => t + num(x.entregada), 0), ped = ps.reduce((t, x) => t + num(x.cantidad), 0);
+      if (d.estado === 'RECHAZADA' && ent > 0) { error.textContent = 'Una entrega rechazada no lleva productos entregados (ponlos en 0).'; return; }
+      if (d.estado !== 'ENTREGADA' && !d.motivo) { error.textContent = 'Elige el motivo de la entrega parcial o del rechazo.'; return; }
+      if (d.estado === 'ENTREGADA' && ped > 0 && ent < ped - 0.00005) d.estado = 'PARCIAL';
+      if (d.estado === 'PARCIAL' && !d.motivo) { error.textContent = 'Entregas menos de lo pedido: elige el motivo.'; return; }
+      const boton = li.querySelector('[data-accion=confirmar]'); boton.disabled = true; boton.innerHTML = '<i class="ti ti-loader-2" aria-hidden="true"></i> Guardando…';
+      try {
+        let u = null; try { u = await D.ubicacion({ espera: 12000 }); } catch { /* sin GPS: se guarda sin posición */ }
+        const datos = { estado: d.estado, motivo: d.estado === 'ENTREGADA' ? null : d.motivo, forma_pago: d.forma_pago, cobro_valor: d.estado === 'RECHAZADA' ? 0 : r2(d.cobro_valor), recibio_nombre: (d.recibio_nombre || '').trim().toUpperCase() || null,
+          observaciones: (d.observaciones || '').trim().toUpperCase() || null, llegada_en: new Date().toISOString() };
+        if (u) { datos.latitud = Number(u.lat.toFixed(7)); datos.longitud = Number(u.lng.toFixed(7)); datos.precision_m = r2(u.precision); if (conGps(pu)) datos.distancia_m = r2(km(pt(pu), u) * 1000); }
+        if (foto) datos.foto_ruta = await subir(foto, `${p.id}_foto.jpg`, 'image/jpeg');
+        if (firma) datos.firma_ruta = await subir(await (await fetch(firma)).blob(), `${p.id}_firma.png`, 'image/png');
+        for (const x of ps) { const r = await sb.from('dr_parada_productos').update({ entregada: d.estado === 'RECHAZADA' ? 0 : num(x.entregada) }).eq('id', x.id); if (r.error) throw r.error; }
+        const r = await sb.from('dr_viaje_paradas').update(datos).eq('id', p.id); if (r.error) throw r.error;
+        // Primera visita a un cliente sin ubicación: queda georreferenciado con la posición de la entrega.
+        if (u && !conGps(pu) && pu.id && u.precision <= 60) await sb.from('dr_puntos').update({ latitud: datos.latitud, longitud: datos.longitud, precision_m: datos.precision_m, georef_en: datos.llegada_en, georef_por: (yo()?.usuario || '').toUpperCase() }).eq('id', pu.id);
+        window.LECTOR.pitar(true);
+        aviso(`${pu.nombre || 'Parada'}: ${ESTADO_PARADA[d.estado][0].toLowerCase()}${u ? '' : ' (sin ubicación GPS)'}${datos.distancia_m > 300 ? ` · a ${Math.round(datos.distancia_m)} m del punto registrado` : ''}`);
+        await abrir(actual);
+      } catch (x) { error.textContent = err(x); boton.disabled = false; boton.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Confirmar entrega'; }
+    }
+    cont.addEventListener('change', async (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar(null);
+      if (e.target.name === 'viaje') return abrir(viajes.find((v) => String(v.id) === e.target.value));
+      if (e.target.matches('[data-foto]') && e.target.files[0]) { try { foto = await reducir(e.target.files[0]); ctx.pDet.querySelector('[data-foto-info]').textContent = `Foto lista (${Math.round(foto.size / 1024)} KB)`; } catch (x) { aviso(x.message); } }
+    });
+    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); } });
+    cont.addEventListener('click', async (e) => {
+      const ab = e.target.closest('[data-abrir]'); if (ab) { abierta = abierta === Number(ab.dataset.abrir) ? null : Number(ab.dataset.abrir); limpiarEvidencia(); pintar(); ctx.pDet.querySelector('.dr-m-p.abierta')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+      const mas = e.target.closest('[data-mas]'), menos = e.target.closest('[data-menos]');
+      if (mas || menos) { const i = ctx.pDet.querySelector(`[data-entrega="${(mas || menos).dataset[mas ? 'mas' : 'menos']}"]`); i.value = Math.max(0, num(i.value) + (mas ? 1 : -1)); return; }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'confirmar') return confirmar();
+      if (a === 'borrar-firma') { const c = ctx.pDet.querySelector('[data-firma]'); c.getContext('2d').clearRect(0, 0, c.width, c.height); firma = null; return; }
+      if (a === 'georef') {
+        const p = paradas.find((x) => x.id === abierta), pu = puntos.get(p?.punto_id); if (!pu) return aviso('La parada no tiene punto de entrega');
+        try { const u = await D.ubicacion(); const r = await sb.from('dr_puntos').update({ latitud: Number(u.lat.toFixed(7)), longitud: Number(u.lng.toFixed(7)), precision_m: r2(u.precision), georef_en: new Date().toISOString(), georef_por: (yo()?.usuario || '').toUpperCase() }).eq('id', pu.id);
+          if (r.error) return aviso(err(r.error)); Object.assign(pu, { latitud: u.lat, longitud: u.lng }); aviso(`Ubicación del cliente guardada (±${Math.round(u.precision)} m)`); const d = guardarForm(ctx.pDet.querySelector('.dr-m-p.abierta')); pintar(); restaurarForm(d);
+        } catch (x) { aviso(x.message); }
+      }
+    });
+    iniciar();
+  };
+
+  // ===================== Cierre diario =====================
+  window.PANTALLAS['dr-cierre'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Cierre diario de rutas', icono: 'ti-lock-check', clase: 'bk-movimientos bm-solo cx-rep dr-cierre', grupo: 'Distribución y Rutas · Procesos' });
+    const { sb } = ctx;
+    const f = { fecha: D.hoy(), formato: 'PDF' };
+    let B = null, rutas = [], prods = [], viajes = [], actual = null, paradas = [], pprods = [], carga = [], fisico = new Map();
+    const enCola = window.LECTOR.cola();
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id = actual?.id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-lock-check'); return; }
+      try {
+        B = await base(ctx); [rutas, prods] = await Promise.all([rutasDe(ctx), productosDe(ctx)]);
+        const v = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).in('estado', ['EN RUTA', 'CERRADO']).lte('fecha', f.fecha).gte('fecha', f.fecha).order('numero'); if (v.error) throw v.error;
+        const pend = await sb.from('dr_viajes').select('id, numero, fecha').eq('localidad_id', ctx.sel.loc).eq('estado', 'EN RUTA').lt('fecha', f.fecha);
+        viajes = (v.data || []); ctx._atrasados = pend.data || [];
+      } catch (e) { ctx.filtros(''); return falta(ctx, e); }
+      actual = viajes.find((x) => x.id === id) || viajes.find((x) => x.estado === 'EN RUTA') || viajes[0] || null;
+      ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>`,
+        `<span class="iv-imp"><select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select><button type="button" class="boton secundario-sm" data-accion="acta"><i class="ti ti-printer" aria-hidden="true"></i> Liquidación</button></span>`);
+      await abrir(actual);
+    }
+    async function abrir(v) {
+      actual = v; paradas = []; pprods = []; carga = []; fisico = new Map();
+      if (v) {
+        const [p, c] = await Promise.all([sb.from('dr_viaje_paradas').select('*, dr_puntos(nombre)').eq('viaje_id', v.id).order('orden'), sb.from('dr_viaje_productos').select('*').eq('viaje_id', v.id).order('id')]);
+        paradas = p.data || []; carga = c.data || [];
+        if (paradas.length) pprods = await leerTodo(() => sb.from('dr_parada_productos').select('*').in('parada_id', paradas.map((x) => x.id)));
+      }
+      pintar();
+    }
+    const prod = (id) => prods.find((p) => p.id === id);
+    // Vista previa del cierre por producto: cargado, entregado y lo que debe regresar.
+    function resumen() {
+      const ent = new Map(); pprods.forEach((x) => ent.set(x.producto_id, (ent.get(x.producto_id) || 0) + num(x.entregada)));
+      const g = new Map(); carga.forEach((x) => { const a = g.get(x.producto_id) || { pid: x.producto_id, cargado: 0, costo: num(x.costo_unitario) }; a.cargado += num(x.cargado); g.set(x.producto_id, a); });
+      ent.forEach((q, pid) => { if (!g.has(pid)) g.set(pid, { pid, cargado: 0, costo: num(prod(pid)?.precio_costo) }); });
+      return [...g.values()].map((a) => ({ ...a, entregado: ent.get(a.pid) || 0, devuelve: a.cargado - (ent.get(a.pid) || 0) }));
+    }
+    function totales() {
+      const est = (e) => paradas.filter((p) => p.estado === e).length;
+      const cobro = (fp) => r2(paradas.filter((p) => p.forma_pago === fp && !['RECHAZADA', 'NO VISITADA'].includes(p.estado)).reduce((t, p) => t + num(p.cobro_valor), 0));
+      return { ent: est('ENTREGADA'), par: est('PARCIAL'), rec: est('RECHAZADA'), pen: est('PENDIENTE') + est('NO VISITADA'), efectivo: cobro('EFECTIVO'), cheque: cobro('CHEQUE'), transf: cobro('TRANSFERENCIA'), tarjeta: cobro('TARJETA'), credito: cobro('CRÉDITO') };
+    }
+    function pintar() {
+      const v = actual, atr = ctx._atrasados || [];
+      if (!v) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${atr.length ? `<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Hay ${atr.length} viaje(s) de días anteriores sin cerrar: ${atr.map((x) => `No. ${x.numero} (${esc(fmt.fechaDia(x.fecha))})`).join(', ')}.</p>` : ''}<p class="ck-elige"><i class="ti ti-lock-check" aria-hidden="true"></i> No hay viajes despachados en esta fecha.</p></div>`; return; }
+      const t = totales(), rs = resumen(), abierto = v.estado === 'EN RUTA' && ctx.admin, dis = abierto ? '' : 'disabled';
+      const dev = rs.reduce((s, x) => s + Math.max(0, x.devuelve), 0), contado = [...fisico.values()].reduce((a, b) => a + b, 0);
+      const ve = B.vehiculos.find((x) => x.id === v.vehiculo_id);
+      const efe = abierto ? t.efectivo : num(v.efectivo_esperado);
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
+        ${atr.length ? `<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Viajes de días anteriores sin cerrar: ${atr.map((x) => `No. ${x.numero} (${esc(fmt.fechaDia(x.fecha))})`).join(', ')}.</p>` : ''}
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">No.</th><th>Ruta</th><th>Vehículo</th><th>Piloto</th><th>Estado</th><th class="num">Diferencia</th></tr></thead><tbody>
+          ${viajes.map((x) => `<tr data-viaje="${x.id}" class="dr-fila${x.id === v.id ? ' actual' : ''}"><td class="num fuerte">${x.numero}</td><td>${esc(rutas.find((r) => r.id === x.ruta_id)?.nombre || 'Sin ruta')}</td><td>${esc(placa(B, x.vehiculo_id))}</td><td>${esc(nomRutero(B, x.piloto_id))}</td><td>${marcaViaje(x.estado)}</td><td class="num ${num(x.diferencia) < 0 ? 'pc-rojo' : ''}">${x.estado === 'CERRADO' ? fmt.monto(x.diferencia) : ''}</td></tr>`).join('')}</tbody></table></div>
+        <div class="ec-kpis">${kpi('Entregadas', `${t.ent} de ${paradas.length}`, t.ent === paradas.length ? 'ec-fin' : '')}${kpi('Parciales', t.par, t.par ? 'ec-alerta' : '')}${kpi('Rechazadas', t.rec, t.rec ? 'ec-alerta' : '')}${kpi(v.estado === 'CERRADO' ? 'No visitadas' : 'Pendientes', t.pen, t.pen ? 'ec-alerta' : '')}
+          ${kpi('Efectividad', `${paradas.length ? Math.round(((t.ent + t.par) / paradas.length) * 100) : 0} %`)}${kpi('Efectivo a liquidar', `Q ${fmt.monto(efe)}`)}</div>
+        <div class="dr-cierre-g">
+          <section><h3 class="dr-h3">Productos</h3>
+            ${abierto ? window.LECTOR.barra({ placeholder: 'Escanee lo que regresa del vehículo para verificar la devolución' }) : ''}
+            <div class="pc-lineas cx-tabla iv-tabla pr-lineas"><table><thead><tr><th>Producto</th><th class="num">Cargado</th><th class="num">Entregado</th><th class="num">${v.estado === 'CERRADO' ? 'Devuelto' : 'Debe regresar'}</th>${abierto ? '<th class="num">Contado</th>' : ''}</tr></thead>
+              <tbody>${rs.map((x) => { const c = fisico.get(x.pid); const mal = c != null && Math.abs(c - x.devuelve) > 0.00005; return `<tr class="${x.devuelve < -0.00005 ? 'dr-mal' : ''}"><td>${esc(prod(x.pid)?.nombre || '')}</td><td class="num">${cant(x.cargado)}</td><td class="num">${cant(x.entregado)}</td><td class="num ${x.devuelve < 0 ? 'pc-rojo' : ''}">${cant(x.devuelve)}</td>${abierto ? `<td class="num ${mal ? 'pc-rojo' : c != null ? 'dr-ok' : 'tk-tenue'}">${c != null ? cant(c) : '—'}</td>` : ''}</tr>`; }).join('') || '<tr><td colspan="5" class="tk-vacio">Sin carga.</td></tr>'}</tbody>
+              <tfoot><tr><td>Total</td><td class="num">${cant(rs.reduce((s, x) => s + x.cargado, 0))}</td><td class="num">${cant(rs.reduce((s, x) => s + x.entregado, 0))}</td><td class="num">${cant(dev)}</td>${abierto ? `<td class="num">${fisico.size ? cant(contado) : ''}</td>` : ''}</tr></tfoot></table></div>
+            ${rs.some((x) => x.devuelve < -0.00005) ? '<p class="pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Se registró más entregado que cargado: corrige las entregas antes de cerrar.</p>' : ''}
+          </section>
+          <form class="dr-liq" novalidate><h3 class="dr-h3">Liquidación del rutero</h3>
+            <table class="dr-liq-t"><tbody><tr><td>Efectivo cobrado</td><td class="num">Q ${fmt.monto(efe)}</td></tr><tr><td>Cheques</td><td class="num">Q ${fmt.monto(t.cheque)}</td></tr><tr><td>Transferencias / tarjeta</td><td class="num">Q ${fmt.monto(t.transf + t.tarjeta)}</td></tr><tr><td>Al crédito</td><td class="num">Q ${fmt.monto(t.credito)}</td></tr></tbody></table>
+            <div class="dr-campos">
+              <label class="campo"><span>Efectivo recibido en caja *</span><input type="number" name="efectivo" step="0.01" min="0" value="${v.estado === 'CERRADO' ? num(v.efectivo_recibido) : ''}" ${dis}></label>
+              <label class="campo"><span>Diferencia</span><output name="dif" class="${num(v.diferencia) < 0 ? 'pc-rojo' : ''}">${v.estado === 'CERRADO' ? `Q ${fmt.monto(v.diferencia)}` : '—'}</output></label>
+              <label class="campo"><span>Km inicial</span><input type="number" value="${v.km_inicial ?? ''}" disabled></label>
+              <label class="campo"><span>Km final</span><input type="number" name="km_final" step="0.1" value="${v.km_final ?? ''}" ${dis}></label>
+              <label class="campo"><span>Combustible (galones)</span><input type="number" name="galones" step="0.01" min="0" value="${num(v.combustible_galones) || ''}" ${dis}></label>
+              <label class="campo"><span>Combustible (Q)</span><input type="number" name="combustible" step="0.01" min="0" value="${num(v.combustible_valor) || ''}" ${dis}></label>
+              <label class="campo"><span>Viáticos (Q)</span><input type="number" name="viaticos" step="0.01" min="0" value="${num(v.viaticos) || ''}" ${dis}></label>
+              <label class="campo dr-3"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" maxlength="200" ${dis}></label>
+              ${abierto ? '<label class="pc-check dr-3"><input type="checkbox" name="descargar" checked> Dar salida del vehículo a lo entregado sin factura (lo facturado ya salió del inventario con la factura)</label>' : ''}
+            </div>
+            <p class="modal-error tk-error" role="alert"></p>
+            ${abierto ? '<button type="submit" class="boton primario-sm"><i class="ti ti-lock-check" aria-hidden="true"></i> Cerrar ruta</button>' : v.estado === 'CERRADO' ? `<p class="tk-tenue">Cerró ${esc(`${v.cerrado_por || ''} · ${horaGt(v.cerrado_en)}`)}${ve ? ` · ${esc(ve.placa)} quedó en ${cant(ve.km_actual)} km` : ''}</p>${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="reabrir"><i class="ti ti-lock-open" aria-hidden="true"></i> Reabrir</button>' : ''}` : ''}
+          </form>
+        </div>
+        <h3 class="dr-h3">Paradas</h3>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">#</th><th>Cliente</th><th>Documento</th><th>Resultado</th><th>Motivo</th><th>Hora</th><th class="num">A (m)</th><th>Pago</th><th class="num">Cobrado</th><th>Evidencia</th></tr></thead>
+          <tbody>${paradas.map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(p.dr_puntos?.nombre || '')}</td><td>${esc(p.documento || '')}</td><td>${marcaParada(p.estado)}</td><td>${esc(p.motivo || '')}</td><td>${esc(horaGt(p.llegada_en).slice(-5))}</td>
+            <td class="num ${num(p.distancia_m) > 300 ? 'dr-ambar' : ''}">${p.distancia_m != null ? Math.round(num(p.distancia_m)) : ''}</td><td>${esc(p.forma_pago)}</td><td class="num">${fmt.monto(p.cobro_valor)}</td>
+            <td>${p.foto_ruta ? `<button type="button" class="icono-boton" data-ver="${esc(p.foto_ruta)}" aria-label="Ver foto"><i class="ti ti-photo" aria-hidden="true"></i></button>` : ''}${p.firma_ruta ? `<button type="button" class="icono-boton" data-ver="${esc(p.firma_ruta)}" aria-label="Ver firma"><i class="ti ti-signature" aria-hidden="true"></i></button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      </div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+    }
+    async function cerrar(form) {
+      const el = form.elements, error = form.querySelector('.modal-error'); error.textContent = '';
+      if (el.efectivo.value === '') { error.textContent = 'Escribe el efectivo recibido en caja (0 si no entregó efectivo).'; el.efectivo.focus(); return; }
+      if (resumen().some((x) => x.devuelve < -0.00005)) { error.textContent = 'Hay productos con más entregado que cargado: corrígelos antes de cerrar.'; return; }
+      const t = totales(), dif = r2(num(el.efectivo.value) - t.efectivo);
+      const pend = paradas.filter((p) => p.estado === 'PENDIENTE').length;
+      if (!confirm(`¿Cerrar el viaje ${actual.numero}?\n\n${pend ? `${pend} parada(s) pendientes quedarán como «no visitada».\n` : ''}Efectivo cobrado Q ${fmt.monto(t.efectivo)} · recibido Q ${fmt.monto(el.efectivo.value)} · ${dif < 0 ? 'FALTANTE' : dif > 0 ? 'SOBRANTE' : 'diferencia'} Q ${fmt.monto(Math.abs(dif))}.\nLo no entregado regresa a ${nomBodega(B, actual.bodega_id)} en Inventarios.`)) return;
+      const u = await sb.from('dr_viajes').update({ combustible_galones: num(el.galones.value), combustible_valor: num(el.combustible.value), viaticos: num(el.viaticos.value) }).eq('id', actual.id);
+      if (u.error) { error.textContent = err(u.error); return; }
+      const r = await sb.rpc('dr_cerrar_viaje', { p_viaje: actual.id, p_efectivo_recibido: num(el.efectivo.value), p_km_final: el.km_final.value === '' ? null : num(el.km_final.value), p_descargar: el.descargar?.checked ?? true, p_observaciones: el.observaciones.value || null });
+      if (r.error) { error.textContent = err(r.error); return; }
+      aviso(`Viaje ${actual.numero} cerrado${r.data.devolucion ? ` · regreso a bodega: traslado ${r.data.devolucion}` : ''}${r.data.salida ? ` · salida por entregas: ajuste ${r.data.salida}` : ''}`);
+      await cargar(actual.id);
+    }
+    function acta() {
+      const v = actual; if (!v) return aviso('Elige un viaje');
+      const t = totales(), ve = B.vehiculos.find((x) => x.id === v.vehiculo_id), rs = resumen();
+      const filas = paradas.map((p, i) => ({ valores: [i + 1, p.dr_puntos?.nombre || '', p.documento || '', ESTADO_PARADA[p.estado][0], p.motivo || '', p.forma_pago, num(p.cobro_valor)] }));
+      filas.push({ valores: ['Productos', '', '', '', '', '', ''], tipo: 'grupo', combinar: true });
+      rs.forEach((x) => filas.push({ valores: ['', prod(x.pid)?.nombre || '', `Cargado ${cant(x.cargado)}`, `Entregado ${cant(x.entregado)}`, `Regresa ${cant(x.devuelve)}`, '', r2(x.devuelve * x.costo)] }));
+      const efe = v.estado === 'CERRADO' ? num(v.efectivo_esperado) : t.efectivo;
+      const cfg = { titulo: `Liquidación de ruta · Viaje No. ${v.numero}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Liquidacion', archivo: `liquidacion_viaje_${v.numero}`,
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `Fecha: ${fmt.fechaDia(v.fecha)}`, `Ruta: ${rutas.find((r) => r.id === v.ruta_id)?.nombre || 'sin ruta'}`, `Vehículo: ${ve ? `${ve.codigo} · ${ve.placa}` : ''}`, `Piloto: ${nomRutero(B, v.piloto_id) || '—'} · Ayudante: ${nomRutero(B, v.ayudante_id) || '—'}`,
+          `Entregadas ${t.ent} · parciales ${t.par} · rechazadas ${t.rec} · no visitadas ${t.pen}`, `Efectivo cobrado Q ${fmt.monto(efe)} · recibido Q ${fmt.monto(v.efectivo_recibido)} · diferencia Q ${fmt.monto(v.diferencia)}`,
+          `Km ${cant(v.km_inicial)} → ${cant(v.km_final)} · combustible ${cant(v.combustible_galones)} gal Q ${fmt.monto(v.combustible_valor)} · viáticos Q ${fmt.monto(v.viaticos)}`, `Estado: ${D.ESTADO_VIAJE[v.estado][0]}`],
+        columnas: [col('#', 'texto', 5), col('Cliente / producto', 'texto', 36), col('Documento', 'texto', 18), col('Resultado', 'texto', 14), col('Motivo', 'texto', 20), col('Pago', 'texto', 12), col('Valor Q', 'monto', 12)], filas };
+      if (f.formato === 'PDF') cfg.firmas = [`Piloto${nomRutero(B, v.piloto_id) ? `: ${nomRutero(B, v.piloto_id)}` : ''}`, 'Recibió caja', 'Recibió bodega (devolución)'];
+      salida(f.formato, cfg);
+    }
+    async function escanear(codigo) {
+      const L = window.LECTOR, p = L.buscar(prods, codigo);
+      if (!p) { L.pitar(false); return L.mensaje(ctx.pDet, `El código ${L.limpio(codigo)} no existe`, 'error'); }
+      const x = resumen().find((y) => y.pid === p.id);
+      fisico.set(p.id, (fisico.get(p.id) || 0) + 1);
+      const c = fisico.get(p.id), ok = x && c <= x.devuelve + 0.00005;
+      pintar(); L.pitar(ok);
+      L.mensaje(ctx.pDet, `${p.nombre} · contado ${cant(c)} de ${cant(x?.devuelve || 0)} que debe regresar${x ? '' : ' · no iba en el vehículo'}`, ok ? 'ok' : 'aviso');
+      L.enfocar(ctx.pDet);
+    }
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar(null);
+      if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); return cargar(null); }
+      if (e.target.name === 'formato') { f.formato = e.target.value; return; }
+    });
+    cont.addEventListener('input', (e) => { if (e.target.name === 'efectivo') { const o = ctx.pDet.querySelector('[name=dif]'); const d = r2(num(e.target.value) - totales().efectivo); o.textContent = `Q ${fmt.monto(d)}${d < 0 ? ' faltante' : d > 0 ? ' sobrante' : ''}`; o.className = d < 0 ? 'pc-rojo' : d > 0 ? 'dr-ambar' : 'dr-ok'; } });
+    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); } });
+    cont.addEventListener('submit', (e) => { if (e.target.matches('.dr-liq')) { e.preventDefault(); cerrar(e.target); } });
+    cont.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr[data-viaje]'); if (tr) return abrir(viajes.find((v) => String(v.id) === tr.dataset.viaje));
+      const ver = e.target.closest('[data-ver]');
+      if (ver) { const { data, error } = await sb.storage.from('distribucion').createSignedUrl(ver.dataset.ver, 300); if (error) return aviso(err(error)); return window.open(data.signedUrl, '_blank', 'noopener'); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'acta') return acta();
+      if (a === 'reabrir') {
+        const m = prompt(`Motivo para reabrir el viaje ${actual.numero} (se revierten la devolución y la salida en Inventarios):`); if (!m) return;
+        const r = await sb.rpc('dr_reabrir_viaje', { p_viaje: actual.id, p_motivo: m }); if (r.error) return aviso(err(r.error));
+        aviso('Viaje reabierto'); return cargar(actual.id);
+      }
+    });
+    iniciar();
+  };
+})();

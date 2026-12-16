@@ -1,0 +1,599 @@
+// Distribución y Rutas (script 454): utilidades comunes (window.DR), catálogos y diseño de rutas.
+//   Catálogos: zonas (departamento, municipio y zonas), vehículos (cada uno con su bodega móvil), ruteros (pilotos,
+//     ayudantes y vendedores ligados a su usuario) y puntos de entrega de los clientes con su georreferencia.
+//   Diseño de rutas: paradas de la ruta en el mapa (OpenStreetMap), recorrido óptimo calculado (vecino más cercano
+//     + mejora 2-opt sobre la distancia geográfica), distancia y tiempo estimados.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt } = window.BANCOS;
+  window.PANTALLAS = window.PANTALLAS || {};
+
+  // ---------------- Utilidades comunes ----------------
+  const num = (v) => Number(v) || 0;
+  const r2 = (n) => Math.round(num(n) * 100) / 100;
+  const cant = (n) => num(n).toLocaleString('es-GT', { maximumFractionDigits: 4 });
+  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const hoy = () => fmt.hoy();
+  const horaGt = (v) => (v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '') : '');
+  const err = (e) => window.UI.traducirError(e);
+  const aviso = (t) => window.FIN.aviso(t);
+  const empresaDe = (ctx) => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
+  async function leerTodo(hacer) {
+    const out = [];
+    for (let i = 0; ; i += 1000) {
+      const { data, error } = await hacer().range(i, i + 999);
+      if (error) throw error;
+      out.push(...(data || [])); if (!data || data.length < 1000) break;
+    }
+    return out;
+  }
+  const falta = (ctx, e) => { ctx.pDet.innerHTML = `<section class="panel"><p class="vacio">${/dr_[a-z_]+/.test(e?.message || '') ? 'Falta instalar el script 454 (Distribución y Rutas) en Supabase.' : esc(err(e))}</p></section>`; };
+
+  // Distancia en km entre dos puntos (fórmula del semiverseno) y la estimada por calles (factor de rodeo).
+  const RODEO = 1.35;
+  function km(a, b) {
+    const R = 6371, rad = (x) => (x * Math.PI) / 180;
+    const dLa = rad(b.lat - a.lat), dLo = rad(b.lng - a.lng);
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  const kmCalle = (a, b) => km(a, b) * RODEO;
+  const conGps = (p) => p && p.latitud != null && p.longitud != null;
+  const pt = (p) => ({ lat: Number(p.latitud), lng: Number(p.longitud) });
+  // Largo de un recorrido (origen → paradas → origen si regresa).
+  function largo(origen, paradas, regresa) {
+    let t = 0, prev = origen;
+    for (const p of paradas) { if (prev) t += kmCalle(prev, p); prev = p; }
+    if (regresa && origen && paradas.length) t += kmCalle(prev, origen);
+    return t;
+  }
+  // Recorrido óptimo: vecino más cercano desde la bodega y mejora 2-opt (invierte tramos mientras acorte).
+  function optimizar(origen, items, regresa = true) {
+    const pend = items.slice(); const ruta = [];
+    let actual = origen || (pend.length ? pend[0] : null);
+    while (pend.length) {
+      let mejor = 0, d = Infinity;
+      pend.forEach((p, i) => { const x = km(actual, p); if (x < d) { d = x; mejor = i; } });
+      actual = pend.splice(mejor, 1)[0]; ruta.push(actual);
+    }
+    let mejora = true, vueltas = 0;
+    while (mejora && vueltas++ < 200) {
+      mejora = false;
+      for (let i = 0; i < ruta.length - 1; i++) {
+        for (let k = i + 1; k < ruta.length; k++) {
+          const nueva = ruta.slice(0, i).concat(ruta.slice(i, k + 1).reverse(), ruta.slice(k + 1));
+          if (largo(origen, nueva, regresa) + 1e-9 < largo(origen, ruta, regresa)) { ruta.splice(0, ruta.length, ...nueva); mejora = true; }
+        }
+      }
+    }
+    return ruta;
+  }
+  // Tiempo estimado en minutos: velocidad promedio urbana + tiempo de servicio en cada parada.
+  const VELOCIDAD = 25;
+  const minutos = (kmTotal, paradas) => Math.round((kmTotal / VELOCIDAD) * 60 + paradas.reduce((t, p) => t + num(p.servicio_min ?? 10), 0));
+  const horas = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+
+  // Mapa: Leaflet y OpenStreetMap, cargados solo cuando una pantalla los necesita.
+  let cargaLeaflet = null;
+  function leaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (!cargaLeaflet) {
+      cargaLeaflet = new Promise((ok, mal) => {
+        const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+        const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+        s.onload = () => ok(window.L); s.onerror = () => { cargaLeaflet = null; mal(new Error('No se pudo cargar el mapa (revisa la conexión a internet).')); };
+        document.head.appendChild(s);
+      });
+    }
+    return cargaLeaflet;
+  }
+  const GUATE = [14.6349, -90.5069];
+  async function mapa(el, { centro = GUATE, zoom = 12 } = {}) {
+    const L = await leaflet();
+    if (el._mapa) { el._mapa.remove(); el._mapa = null; }
+    const m = L.map(el, { zoomControl: true, attributionControl: true }).setView(centro, zoom);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m);
+    el._mapa = m;
+    setTimeout(() => m.invalidateSize(), 50);
+    return m;
+  }
+  // Marcador numerado (círculo con el número de la parada) o de la bodega (cuadro).
+  function marcador(L, latlng, texto, { color = '#2f6fd6', bodega = false, titulo = '' } = {}) {
+    const html = `<div class="dr-pin${bodega ? ' dr-pin-bod' : ''}" style="--c:${color}">${esc(String(texto))}</div>`;
+    return L.marker(latlng, { icon: L.divIcon({ html, className: 'dr-pin-caja', iconSize: [26, 26], iconAnchor: [13, 13] }), title: titulo });
+  }
+  // Ubicación del celular (o de la computadora) con su precisión.
+  function ubicacion({ alta = true, espera = 20000 } = {}) {
+    return new Promise((ok, mal) => {
+      if (!navigator.geolocation) return mal(new Error('Este dispositivo no permite tomar la ubicación.'));
+      navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy, velocidad: p.coords.speed }),
+        (e) => mal(new Error(e.code === 1 ? 'Permite el acceso a la ubicación en el navegador para georreferenciar.' : 'No se pudo obtener la ubicación. Sal a un lugar abierto e intenta de nuevo.')),
+        { enableHighAccuracy: alta, timeout: espera, maximumAge: 15000 });
+    });
+  }
+  const DIAS = [['LUN', 'Lun'], ['MAR', 'Mar'], ['MIE', 'Mié'], ['JUE', 'Jue'], ['VIE', 'Vie'], ['SAB', 'Sáb'], ['DOM', 'Dom']];
+  const diaDe = (fecha) => ['DOM', 'LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB'][new Date(`${fecha}T12:00:00`).getDay()];
+  const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
+  function salida(formato, cfg, graficas = []) {
+    const gs = graficas.filter(Boolean);
+    if (!cfg.filas.length) return aviso('No hay información para imprimir');
+    if (formato === 'PDF') return window.CUENTAS_XLSX.pdf({ ...cfg, graficas: gs.join('') });
+    return Promise.all(gs.map((g) => window.GRAFICAS.png(g))).then((imagenes) => window.REPORTE_XLSX.generar({ ...cfg, imagenes })).catch((e) => aviso(e.message || 'No se pudo generar el Excel'));
+  }
+  const ESTADO_VIAJE = { PLANIFICADO: ['Planificado', ''], CARGANDO: ['Cargando', 'pendiente'], 'EN RUTA': ['En ruta', 'pendiente'], CERRADO: ['Cerrado', 'aprobada'], ANULADO: ['Anulado', 'anulada'] };
+  const marcaViaje = (e) => `<span class="pc-marca ${ESTADO_VIAJE[e]?.[1] || ''}">${ESTADO_VIAJE[e]?.[0] || esc(e)}</span>`;
+  // Catálogos de la empresa que usan varias pantallas.
+  async function base(ctx) {
+    const loc = ctx.sel.loc, sb = ctx.sb;
+    const [z, v, r, b, d, m] = await Promise.all([
+      sb.from('dr_zonas').select('*').eq('localidad_id', loc).order('codigo'),
+      sb.from('dr_vehiculos').select('*').eq('localidad_id', loc).order('codigo'),
+      sb.from('dr_ruteros').select('*').eq('localidad_id', loc).order('nombre'),
+      sb.from('bodegas').select('id, codigo, nombre, estado, latitud, longitud').eq('localidad_id', loc).order('codigo'),
+      sb.from('departamentos').select('id, pais_id, codigo, nombre').order('nombre'),
+      leerTodo(() => sb.from('municipios').select('id, departamento_id, codigo, nombre').order('nombre'))
+    ]);
+    for (const x of [z, v, r]) if (x.error) throw x.error;
+    if (b.error) { const b2 = await sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo'); b.data = b2.data; }
+    return { zonas: z.data || [], vehiculos: v.data || [], ruteros: r.data || [], bodegas: b.data || [], deptos: d.data || [], munis: m || [] };
+  }
+  window.DR = { num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
+
+  // ---------------- Catálogo genérico: lista + ficha ----------------
+  // op: { titulo, icono, tabla, ayuda, orden, campos: [{ k, t, tipo, req, max, opciones(B, x), ancho, def, ayuda }], columnas: [[titulo, fn(x, B)]],
+  //       buscar(x, B), nuevo(B), antes(datos, B) (valida/ajusta), extraFicha(x, B, ed), alPintar(ctx, x, B), acciones(x, B, ed) }
+  function catalogo(cont, op) {
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep dr-cat', grupo: 'Distribución y Rutas · Catálogos' });
+    const { sb } = ctx;
+    const f = { buscar: '', estado: 'ACTIVOS' };
+    let filas = [], B = null, actual = null, nuevo = false;
+    const ed = () => ctx.admin || (op.editaUsuario && window.FIN.perfil());
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id = actual?.id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
+      ctx.filtros(`<label class="campo cx-prov"><span>Buscar</span><input type="search" name="buscar" value="${esc(f.buscar)}" placeholder="Código, nombre…" autocomplete="off"></label>
+        <label class="campo"><span>Mostrar</span><select name="estado">${['ACTIVOS', 'INACTIVOS', 'TODOS'].map((x) => `<option ${f.estado === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`,
+        `${ed() ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo</button>' : ''}${op.botones ? op.botones(ed()) : ''}
+         <button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
+      try {
+        B = await base(ctx);
+        filas = await leerTodo(() => sb.from(op.tabla).select(op.select || '*').eq('localidad_id', ctx.sel.loc).order(op.orden || 'codigo'));
+        if (op.alCargar) await op.alCargar(ctx);
+      } catch (e) { return falta(ctx, e); }
+      actual = filas.find((x) => x.id === id) || null;
+      pintar();
+    }
+    const activo = (x) => (op.campoEstado ? x[op.campoEstado] === 'ACTIVO' || x[op.campoEstado] === 'TALLER' : x.activo !== false);
+    const visibles = () => { const q = f.buscar.trim().toLowerCase();
+      return filas.filter((x) => (f.estado === 'TODOS' || (f.estado === 'ACTIVOS') === activo(x)) && (!q || (op.buscar ? op.buscar(x, B) : `${x.codigo} ${x.nombre}`).toLowerCase().includes(q))); };
+    function control(c, x) {
+      const v = x?.[c.k] ?? c.def ?? '', dis = ed() && !(c.fijo && x?.id) ? '' : 'disabled', req = c.req ? 'required' : '';
+      if (c.tipo === 'select') { const ops = c.opciones(B, x); return `<select name="${c.k}" ${dis} ${req}>${c.vacio !== false ? '<option value=""></option>' : ''}${ops.map(([val, tx]) => `<option value="${esc(String(val))}" ${String(v) === String(val) ? 'selected' : ''}>${esc(tx)}</option>`).join('')}</select>`; }
+      if (c.tipo === 'check') return `<input type="checkbox" name="${c.k}" ${(x ? x[c.k] : c.def) ? 'checked' : ''} ${dis}>`;
+      if (c.tipo === 'area') return `<textarea name="${c.k}" rows="2" maxlength="${c.max || 500}" ${dis}>${esc(v)}</textarea>`;
+      const t = { numero: 'type="number" step="any"', fecha: 'type="date"', hora: 'type="time"', color: 'type="color"' }[c.tipo] || 'type="text"';
+      const vv = c.tipo === 'hora' ? String(v).slice(0, 5) : v;
+      return `<input name="${c.k}" ${t} value="${esc(String(vv))}" ${c.max ? `maxlength="${c.max}"` : ''} ${c.ph ? `placeholder="${esc(c.ph)}"` : ''} ${dis} ${req}>`;
+    }
+    function pintar() {
+      const ls = visibles(), x = nuevo ? (op.nuevo ? op.nuevo(B, filas) : {}) : actual;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-cat-c">
+        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>
+        ${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
+        <div class="dr-cat-g">
+          <div class="pc-lineas cx-tabla iv-tabla pr-tabla dr-lista"><table><thead><tr>${op.columnas.map(([t]) => `<th>${t}</th>`).join('')}</tr></thead>
+            <tbody>${ls.map((y) => `<tr data-id="${y.id}" class="dr-fila${y.id === actual?.id && !nuevo ? ' actual' : ''}${activo(y) ? '' : ' dr-inactivo'}">${op.columnas.map(([, fn, cls]) => `<td class="${cls || ''}">${fn(y, B)}</td>`).join('')}</tr>`).join('')
+              || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>
+          <form class="dr-ficha" novalidate>${x ? `
+            <div class="cl-banda">${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</div>
+            <div class="dr-campos">${op.campos.map((c) => `<label class="campo ${c.ancho || ''}${c.tipo === 'check' ? ' pc-check' : ''}">${c.tipo === 'check' ? `${control(c, x)} ${c.t}` : `<span>${c.t}${c.req ? ' *' : ''}</span>${control(c, x)}`}${c.ayuda ? `<small class="tk-tenue">${c.ayuda}</small>` : ''}</label>`).join('')}</div>
+            ${op.extraFicha ? op.extraFicha(x, B, ed(), nuevo) : ''}
+            <p class="modal-error tk-error" role="alert"></p>
+            ${ed() ? `<div class="dr-ficha-acc">${!nuevo && op.quitar !== false ? '<button type="button" class="boton secundario-sm" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>' : ''}${op.acciones && !nuevo ? op.acciones(x, B, ed()) : ''}
+              <span class="dr-esp"></span>${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}`
+            : `<p class="ck-elige"><i class="ti ${op.icono}" aria-hidden="true"></i> Elige un registro de la lista${ed() ? ' o crea uno nuevo' : ''}.</p>`}</form>
+        </div></div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+      if (op.alPintar && x) op.alPintar(ctx, x, B, ed(), nuevo);
+      if (op.cascada) op.cascada(ctx.pDet.querySelector('.dr-ficha'), B, x);
+    }
+    async function guardar(form) {
+      const el = form.elements, error = form.querySelector('.modal-error'); error.textContent = '';
+      const d = {};
+      for (const c of op.campos) {
+        if (c.fijo && actual?.id && !nuevo) continue;
+        const i = el[c.k]; if (!i) continue;
+        let v = c.tipo === 'check' ? i.checked : i.value.trim();
+        if (c.tipo === 'numero') v = v === '' ? (c.nulo ? null : 0) : Number(v);
+        else if (c.tipo === 'select') v = v === '' ? null : (c.texto ? v : Number(v));
+        else if (c.tipo !== 'check') v = v === '' ? null : (c.mayus === false || ['fecha', 'hora', 'color'].includes(c.tipo) ? v : v.toUpperCase());
+        if (c.req && (v == null || v === '')) { error.textContent = `Escribe ${c.t.toLowerCase()}.`; i.focus(); return; }
+        d[c.k] = v;
+      }
+      try { if (op.antes) await op.antes(d, B, actual, nuevo, form); } catch (e) { error.textContent = e.message; return; }
+      const boton = form.querySelector('[type=submit]'); if (boton) boton.disabled = true;
+      const r = nuevo ? await sb.from(op.tabla).insert({ ...d, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }).select('id').single()
+        : await sb.from(op.tabla).update(d).eq('id', actual.id).select('id').single();
+      if (boton) boton.disabled = false;
+      if (r.error) { error.textContent = /duplicate|unique/i.test(r.error.message) ? 'Ya existe un registro con ese código.' : err(r.error); return; }
+      nuevo = false; aviso('Guardado'); await cargar(r.data.id);
+    }
+    function exportar(formato) {
+      const ls = visibles();
+      salida(formato, { titulo: op.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: op.titulo.slice(0, 30), archivo: op.tabla, parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${f.estado.toLowerCase()}`],
+        columnas: op.columnas.map(([t, , cls]) => col(t, cls === 'num' ? 'numero' : 'texto', 16)),
+        filas: ls.map((y) => ({ valores: op.columnas.map(([, fn, cls]) => { const t = String(fn(y, B)).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'); return cls === 'num' ? num(t.replace(/[^0-9.-]/g, '')) : t; }) })) });
+    }
+    cont.addEventListener('change', async (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') { actual = null; nuevo = false; return cargar(); }
+      if (e.target.name === 'estado' && e.target.closest('.bk-filtros')) { f.estado = e.target.value; return pintar(); }
+      if (op.alCambiar) op.alCambiar(e, ctx, B);
+    });
+    cont.addEventListener('input', (e) => { if (e.target.name === 'buscar' && e.target.closest('.bk-filtros')) { f.buscar = e.target.value; pintar(); } });
+    cont.addEventListener('submit', (e) => { if (e.target.matches('.dr-ficha')) { e.preventDefault(); guardar(e.target); } });
+    cont.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr.dr-fila'); if (tr) { nuevo = false; actual = filas.find((x) => String(x.id) === tr.dataset.id); return pintar(); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'nuevo') { nuevo = true; return pintar(); }
+      if (a === 'cancelar') { nuevo = false; return pintar(); }
+      if (a === 'pdf' || a === 'excel') return exportar(a === 'pdf' ? 'PDF' : 'EXCEL');
+      if (a === 'quitar') {
+        if (!confirm(`¿Eliminar ${op.titular ? op.titular(actual, B) : actual.nombre}? No se puede deshacer.`)) return;
+        const { error } = await sb.from(op.tabla).delete().eq('id', actual.id);
+        if (error) return aviso(/foreign key|violates/i.test(error.message) ? 'Tiene movimientos: márcalo como inactivo en lugar de eliminarlo.' : err(error));
+        actual = null; aviso('Eliminado'); return cargar();
+      }
+      if (op.accion) { const r = await op.accion(a, e, { ctx, actual, B, recargar: cargar, pintar }); if (r !== undefined) return r; }
+    });
+    iniciar();
+    return ctx;
+  }
+  // Cascada departamento → municipio en la ficha.
+  function cascadaGeo(form, B) {
+    if (!form) return;
+    const dep = form.elements.departamento_id, mun = form.elements.municipio_id; if (!dep || !mun) return;
+    const llenar = () => { const v = mun.dataset.v || mun.value; mun.innerHTML = `<option value=""></option>${B.munis.filter((m) => String(m.departamento_id) === dep.value).map((m) => `<option value="${m.id}" ${String(m.id) === v ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}`; mun.dataset.v = ''; };
+    mun.dataset.v = mun.value; llenar(); dep.addEventListener('change', llenar);
+  }
+  const deptoOps = (B) => B.deptos.filter((d) => !B.deptos.some((y) => y.nombre === d.nombre && y.id < d.id)).map((d) => [d.id, d.nombre]);
+  const muniOps = (B, x) => B.munis.filter((m) => m.departamento_id === x?.departamento_id).map((m) => [m.id, m.nombre]);
+  const nomMuni = (B, id) => B.munis.find((m) => m.id === id)?.nombre || '';
+  const nomDepto = (B, id) => B.deptos.find((m) => m.id === id)?.nombre || '';
+  const vence = (f) => { if (!f) return ''; const d = (new Date(`${f}T12:00:00`) - new Date()) / 864e5; return `<span class="${d < 0 ? 'pc-rojo' : d < 30 ? 'dr-ambar' : ''}">${esc(fmt.fechaDia(f))}</span>`; };
+
+  // ---------------- Zonas y sectores ----------------
+  window.PANTALLAS['dr-zonas'] = (cont) => catalogo(cont, {
+    titulo: 'Zonas y sectores', singular: 'zona', icono: 'ti-map-2', tabla: 'dr_zonas',
+    ayuda: 'Divide el territorio de distribución por departamento, municipio y zonas (p. ej. Guatemala · Mixco · zonas 1, 4 y 7). Las rutas y los puntos de entrega se agrupan por zona.',
+    columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Zona', (x) => `<span class="dr-color" style="--c:${esc(x.color)}"></span>${esc(x.nombre)}`], ['Departamento', (x, B) => esc(nomDepto(B, x.departamento_id))], ['Municipio', (x, B) => esc(nomMuni(B, x.municipio_id))], ['Zonas', (x) => esc(x.zonas || '')]],
+    buscar: (x, B) => `${x.codigo} ${x.nombre} ${nomMuni(B, x.municipio_id)} ${x.zonas || ''}`,
+    nuevo: (B, fs) => ({ codigo: `Z${String(fs.length + 1).padStart(2, '0')}`, color: '#2f6fd6', activo: true }),
+    campos: [{ k: 'codigo', t: 'Código', req: true, max: 12 }, { k: 'nombre', t: 'Nombre', req: true, max: 80, ancho: 'dr-2' },
+      { k: 'departamento_id', t: 'Departamento', tipo: 'select', opciones: deptoOps }, { k: 'municipio_id', t: 'Municipio', tipo: 'select', opciones: muniOps },
+      { k: 'zonas', t: 'Zonas / colonias', max: 120, ph: '1, 4, 7 · Col. El Naranjo', ancho: 'dr-2' }, { k: 'color', t: 'Color en el mapa', tipo: 'color', def: '#2f6fd6' },
+      { k: 'observaciones', t: 'Observaciones', tipo: 'area', ancho: 'dr-3' }, { k: 'activo', t: 'Activa', tipo: 'check', def: true }],
+    cascada: (form, B) => cascadaGeo(form, B)
+  });
+
+  // ---------------- Vehículos ----------------
+  window.PANTALLAS['dr-vehiculos'] = (cont) => catalogo(cont, {
+    titulo: 'Vehículos de distribución', singular: 'vehículo', icono: 'ti-truck', tabla: 'dr_vehiculos', campoEstado: 'estado',
+    ayuda: 'Cada vehículo tiene su <b>bodega móvil</b> (se crea sola como «VEHÍCULO + placa»): el despacho traslada ahí lo cargado y el cierre regresa lo que no se entregó. Las fechas en ámbar vencen en menos de 30 días.',
+    titular: (x) => `${x.codigo} · ${x.placa}`,
+    kpis: (fs) => [['Vehículos', fs.length], ['Activos', fs.filter((x) => x.estado === 'ACTIVO').length], ['En taller', fs.filter((x) => x.estado === 'TALLER').length, fs.some((x) => x.estado === 'TALLER') ? 'ec-alerta' : ''],
+      ['Documentos por vencer', fs.filter((x) => [x.seguro_vence, x.circulacion_vence].some((f) => f && (new Date(`${f}T12:00:00`) - new Date()) / 864e5 < 30)).length]],
+    columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Placa', (x) => esc(x.placa)], ['Tipo', (x) => esc(x.tipo)], ['Marca / modelo', (x) => esc([x.marca, x.modelo, x.anio].filter(Boolean).join(' '))],
+      ['Capacidad', (x) => (num(x.capacidad_kg) ? `${cant(x.capacidad_kg)} kg` : ''), 'num'], ['Km', (x) => cant(x.km_actual), 'num'], ['Seguro', (x) => vence(x.seguro_vence)], ['Circulación', (x) => vence(x.circulacion_vence)], ['Estado', (x) => esc(x.estado)]],
+    buscar: (x) => `${x.codigo} ${x.placa} ${x.marca || ''} ${x.modelo || ''}`,
+    nuevo: (B, fs) => ({ codigo: `V${String(fs.length + 1).padStart(2, '0')}`, tipo: 'CAMIÓN', combustible: 'DIÉSEL', estado: 'ACTIVO' }),
+    campos: [{ k: 'codigo', t: 'Código', req: true, max: 12 }, { k: 'placa', t: 'Placa', req: true, max: 12, ph: 'C-123BCD' },
+      { k: 'tipo', t: 'Tipo', tipo: 'select', texto: true, vacio: false, opciones: () => ['CAMIÓN', 'PANEL', 'PICKUP', 'FURGÓN', 'MOTOCICLETA', 'OTRO'].map((x) => [x, x]) },
+      { k: 'marca', t: 'Marca', max: 40 }, { k: 'modelo', t: 'Modelo', max: 40 }, { k: 'anio', t: 'Año', tipo: 'numero', nulo: true }, { k: 'color', t: 'Color', max: 30 },
+      { k: 'capacidad_kg', t: 'Capacidad (kg)', tipo: 'numero' }, { k: 'capacidad_m3', t: 'Capacidad (m³)', tipo: 'numero' },
+      { k: 'combustible', t: 'Combustible', tipo: 'select', texto: true, vacio: false, opciones: () => ['DIÉSEL', 'GASOLINA', 'GAS', 'ELÉCTRICO'].map((x) => [x, x]) },
+      { k: 'rendimiento_km_galon', t: 'Rendimiento (km/galón)', tipo: 'numero' }, { k: 'km_actual', t: 'Kilometraje actual', tipo: 'numero' }, { k: 'proximo_servicio_km', t: 'Próximo servicio (km)', tipo: 'numero', nulo: true },
+      { k: 'bodega_id', t: 'Bodega móvil', tipo: 'select', opciones: (B) => B.bodegas.map((b) => [b.id, `${b.codigo} · ${b.nombre}`]), ayuda: 'Vacía: se crea sola al guardar.', ancho: 'dr-2' },
+      { k: 'seguro_aseguradora', t: 'Aseguradora', max: 60 }, { k: 'seguro_poliza', t: 'Póliza', max: 40 }, { k: 'seguro_vence', t: 'Seguro vence', tipo: 'fecha' }, { k: 'circulacion_vence', t: 'Tarjeta de circulación vence', tipo: 'fecha' },
+      { k: 'gps_dispositivo', t: 'Dispositivo GPS / celular', max: 60 },
+      { k: 'estado', t: 'Estado', tipo: 'select', texto: true, vacio: false, opciones: () => ['ACTIVO', 'TALLER', 'INACTIVO'].map((x) => [x, x]) },
+      { k: 'observaciones', t: 'Observaciones', tipo: 'area', ancho: 'dr-3' }],
+    antes: (d) => { if (d.anio != null && (d.anio < 1950 || d.anio > 2100)) throw new Error('Revisa el año del vehículo.'); }
+  });
+
+  // ---------------- Ruteros y pilotos ----------------
+  window.PANTALLAS['dr-ruteros'] = (cont) => {
+    let usuarios = [], empleados = [];
+    catalogo(cont, {
+      titulo: 'Ruteros y pilotos', singular: 'rutero', icono: 'ti-steering-wheel', tabla: 'dr_ruteros', orden: 'nombre',
+      ayuda: 'Personal de los vehículos. Liga a cada uno con su <b>usuario del sistema</b>: al entrar desde su celular a «Entregas (celular)» verá solo sus viajes del día. La licencia en ámbar vence en menos de 30 días.',
+      columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Nombre', (x) => esc(x.nombre)], ['Rol', (x) => esc(x.rol)], ['Teléfono', (x) => esc(x.telefono || '')],
+        ['Licencia', (x) => esc([x.licencia_tipo, x.licencia_numero].filter(Boolean).join(' · '))], ['Vence', (x) => vence(x.licencia_vence)],
+        ['Vehículo', (x, B) => esc(B.vehiculos.find((v) => v.id === x.vehiculo_id)?.placa || '')], ['Usuario', (x) => esc(usuarios.find((u) => u.id === x.perfil_id)?.usuario || '—')]],
+      buscar: (x) => `${x.codigo} ${x.nombre} ${x.rol} ${x.dpi || ''}`,
+      nuevo: (B, fs) => ({ codigo: `R${String(fs.length + 1).padStart(2, '0')}`, rol: 'PILOTO', activo: true }),
+      campos: [{ k: 'codigo', t: 'Código', req: true, max: 12 }, { k: 'nombre', t: 'Nombre completo', req: true, max: 120, ancho: 'dr-2' },
+        { k: 'rol', t: 'Rol', tipo: 'select', texto: true, vacio: false, opciones: () => ['PILOTO', 'AYUDANTE', 'VENDEDOR', 'SUPERVISOR'].map((x) => [x, x]) },
+        { k: 'empleado_id', t: 'Empleado (Nóminas)', tipo: 'select', opciones: () => empleados.map((e) => [e.id, e.txt]), ancho: 'dr-2' },
+        { k: 'perfil_id', t: 'Usuario del sistema', tipo: 'select', texto: true, mayus: false, opciones: () => usuarios.map((u) => [u.id, `${u.usuario} · ${u.nombre || ''}`]), ancho: 'dr-2' },
+        { k: 'dpi', t: 'DPI', max: 20 }, { k: 'telefono', t: 'Teléfono', max: 30 },
+        { k: 'licencia_tipo', t: 'Tipo de licencia', tipo: 'select', texto: true, opciones: () => [['A', 'A · transporte pesado'], ['B', 'B · hasta 3.5 t'], ['C', 'C · vehículos livianos'], ['M', 'M · motocicleta'], ['E', 'E · maquinaria']] },
+        { k: 'licencia_numero', t: 'No. de licencia', max: 30 }, { k: 'licencia_vence', t: 'Licencia vence', tipo: 'fecha' },
+        { k: 'vehiculo_id', t: 'Vehículo asignado', tipo: 'select', opciones: (B) => B.vehiculos.map((v) => [v.id, `${v.codigo} · ${v.placa}`]) },
+        { k: 'comision_pct', t: 'Comisión (%)', tipo: 'numero' }, { k: 'activo', t: 'Activo', tipo: 'check', def: true }],
+      antes: (d) => { if (d.empleado_id) { const e = empleados.find((x) => x.id === d.empleado_id); if (e && !d.dpi) d.dpi = e.dpi || null; } },
+      // Usuarios y empleados de la empresa para las listas.
+      alCargar: async (c) => {
+        const [u, e] = await Promise.all([c.sb.from('perfiles').select('id, usuario, nombre').order('usuario'),
+          c.sb.from('nom_empleados').select('id, codigo, persona_id, personas(nombres, apellidos, dpi)').eq('localidad_id', c.sel.loc).eq('estado', 'ACTIVO').order('codigo')]);
+        usuarios = u.data || [];
+        empleados = (e.data || []).map((x) => ({ id: x.id, dpi: x.personas?.dpi, txt: `${x.codigo} · ${[x.personas?.nombres, x.personas?.apellidos].filter(Boolean).join(' ')}` }));
+      }
+    });
+  };
+
+  // ---------------- Puntos de entrega y georreferencia ----------------
+  window.PANTALLAS['dr-puntos'] = (cont) => {
+    let clientes = [];
+    catalogo(cont, {
+      titulo: 'Puntos de entrega y georreferencia', singular: 'punto de entrega', icono: 'ti-map-pin', tabla: 'dr_puntos', orden: 'nombre', editaUsuario: true,
+      ayuda: 'Lugares donde se entrega a cada cliente (uno puede tener varios). La ubicación se toma con el celular en el lugar («Tomar ubicación aquí») o se marca con un clic en el mapa. Sin ubicación, la ruta los ordena por zona.',
+      titular: (x) => x.nombre,
+      kpis: (fs) => { const g = fs.filter(conGps).length; return [['Puntos de entrega', fs.length], ['Georreferenciados', `${g} de ${fs.length}`, g === fs.length ? 'ec-fin' : ''], ['Sin ubicación', fs.length - g, fs.length - g ? 'ec-alerta' : '']]; },
+      columnas: [['Cliente / punto', (x) => esc(x.nombre)], ['Dirección', (x) => esc(x.direccion || '')], ['Municipio', (x, B) => esc(nomMuni(B, x.municipio_id))], ['Zona', (x, B) => esc(B.zonas.find((z) => z.id === x.zona_id)?.nombre || x.zona || '')],
+        ['GPS', (x) => (conGps(x) ? `<span class="dr-ok"><i class="ti ti-map-pin-check" aria-hidden="true"></i> ±${Math.round(num(x.precision_m)) || '?'} m</span>` : '<span class="dr-ambar"><i class="ti ti-map-pin-off" aria-hidden="true"></i> falta</span>')]],
+      buscar: (x) => `${x.nombre} ${x.direccion || ''} ${x.zona || ''} ${x.contacto || ''}`,
+      nuevo: () => ({ activo: true, servicio_min: 10 }),
+      botones: (ed) => (ed ? '<button type="button" class="boton secundario-sm" data-accion="importar" title="Crea un punto de entrega por cada cliente activo que aún no tiene"><i class="ti ti-users-plus" aria-hidden="true"></i> Desde clientes</button>' : ''),
+      campos: [{ k: 'cliente_id', t: 'Cliente', tipo: 'select', opciones: () => clientes.map((c) => [c.id, `${c.codigo} · ${c.nombre}`]), ancho: 'dr-2' },
+        { k: 'nombre', t: 'Nombre del punto', req: true, max: 150, ancho: 'dr-2' }, { k: 'direccion', t: 'Dirección', max: 250, ancho: 'dr-3' }, { k: 'referencia', t: 'Referencia', max: 200, ph: 'Frente al parque, portón verde', ancho: 'dr-3' },
+        { k: 'departamento_id', t: 'Departamento', tipo: 'select', opciones: deptoOps }, { k: 'municipio_id', t: 'Municipio', tipo: 'select', opciones: muniOps }, { k: 'zona', t: 'Zona', max: 30, ph: '7' },
+        { k: 'zona_id', t: 'Zona de distribución', tipo: 'select', opciones: (B) => B.zonas.map((z) => [z.id, `${z.codigo} · ${z.nombre}`]) },
+        { k: 'latitud', t: 'Latitud', tipo: 'numero', nulo: true }, { k: 'longitud', t: 'Longitud', tipo: 'numero', nulo: true },
+        { k: 'contacto', t: 'Contacto', max: 80 }, { k: 'telefono', t: 'Teléfono', max: 30 },
+        { k: 'horario_desde', t: 'Recibe desde', tipo: 'hora' }, { k: 'horario_hasta', t: 'Recibe hasta', tipo: 'hora' }, { k: 'servicio_min', t: 'Minutos de servicio', tipo: 'numero' },
+        { k: 'activo', t: 'Activo', tipo: 'check', def: true }],
+      cascada: (form, B) => cascadaGeo(form, B),
+      alCargar: async (c) => { clientes = await leerTodo(() => c.sb.from('clientes').select('id, codigo, nombre, direccion, departamento_id, municipio_id, contacto, telefono, estado').eq('localidad_id', c.sel.loc).order('nombre')).catch(() => []); },
+      extraFicha: (x, B, ed) => `<div class="dr-geo">${ed ? `<button type="button" class="boton secundario-sm" data-accion="aqui"><i class="ti ti-current-location" aria-hidden="true"></i> Tomar ubicación aquí</button>
+        <span class="tk-tenue">o haz clic en el mapa para marcar el lugar</span>` : ''}<span class="dr-geo-info tk-tenue">${conGps(x) ? `Ubicado ${x.georef_por ? `por ${esc(x.georef_por)} ` : ''}${x.georef_en ? horaGt(x.georef_en) : ''}` : ''}</span></div><div class="dr-mapa dr-mapa-ficha"></div>`,
+      antes: (d, B, actual) => {
+        if ((d.latitud == null) !== (d.longitud == null)) throw new Error('Escribe la latitud y la longitud, o deja ambas vacías.');
+        if (d.latitud != null && (num(d.latitud) !== num(actual?.latitud) || num(d.longitud) !== num(actual?.longitud))) { d.georef_en = new Date().toISOString(); d.georef_por = (window.FIN.perfil()?.usuario || '').toUpperCase(); if (d.precision_m == null && !actual?.precision_m) d.precision_m = null; }
+        if (d.cliente_id && !d.nombre) d.nombre = clientes.find((c) => c.id === d.cliente_id)?.nombre;
+      },
+      alPintar: async (c, x, B, ed) => {
+        const el = c.pDet.querySelector('.dr-mapa-ficha'); if (!el) return;
+        try {
+          const L = await leaflet(); const m = await mapa(el, { centro: conGps(x) ? [num(x.latitud), num(x.longitud)] : GUATE, zoom: conGps(x) ? 16 : 11 });
+          let mk = conGps(x) ? marcador(L, [num(x.latitud), num(x.longitud)], '●', { titulo: x.nombre }).addTo(m) : null;
+          if (ed) m.on('click', (ev) => {
+            const f = c.pDet.querySelector('.dr-ficha'); f.elements.latitud.value = ev.latlng.lat.toFixed(7); f.elements.longitud.value = ev.latlng.lng.toFixed(7);
+            if (mk) mk.remove(); mk = marcador(L, ev.latlng, '●').addTo(m);
+            c.pDet.querySelector('.dr-geo-info').textContent = 'Ubicación marcada en el mapa: pulsa Guardar.';
+          });
+        } catch (e) { el.innerHTML = `<p class="tk-tenue">${esc(e.message)}</p>`; }
+      },
+      accion: async (a, e, { ctx: c, actual, recargar }) => {
+        if (a === 'aqui') {
+          const info = c.pDet.querySelector('.dr-geo-info'); info.textContent = 'Tomando la ubicación…';
+          try {
+            const u = await ubicacion();
+            const f = c.pDet.querySelector('.dr-ficha'); f.elements.latitud.value = u.lat.toFixed(7); f.elements.longitud.value = u.lng.toFixed(7);
+            info.textContent = `Ubicación tomada (±${Math.round(u.precision)} m): pulsa Guardar.`;
+            if (actual?.id) { await c.sb.from('dr_puntos').update({ latitud: u.lat, longitud: u.lng, precision_m: r2(u.precision), georef_en: new Date().toISOString(), georef_por: (window.FIN.perfil()?.usuario || '').toUpperCase() }).eq('id', actual.id); aviso(`Ubicación guardada (±${Math.round(u.precision)} m)`); return recargar(actual.id); }
+          } catch (x) { info.textContent = x.message; }
+          return null;
+        }
+        if (a === 'importar') {
+          const { data: ya } = await c.sb.from('dr_puntos').select('cliente_id').eq('localidad_id', c.sel.loc).not('cliente_id', 'is', null);
+          const tiene = new Set((ya || []).map((x) => x.cliente_id));
+          const nuevos = clientes.filter((x) => x.estado !== 'INACTIVO' && !tiene.has(x.id));
+          if (!nuevos.length) return aviso('Todos los clientes activos ya tienen su punto de entrega');
+          if (!confirm(`¿Crear ${nuevos.length} punto(s) de entrega con la dirección de los clientes?`)) return null;
+          for (let i = 0; i < nuevos.length; i += 200) {
+            const r = await c.sb.from('dr_puntos').insert(nuevos.slice(i, i + 200).map((x) => ({ organizacion_id: c.sel.org, localidad_id: c.sel.loc, cliente_id: x.id, nombre: x.nombre, direccion: x.direccion || null, departamento_id: x.departamento_id || null, municipio_id: x.municipio_id || null, contacto: x.contacto || null, telefono: x.telefono || null })));
+            if (r.error) return aviso(err(r.error));
+          }
+          aviso(`${nuevos.length} punto(s) de entrega creados`); return recargar();
+        }
+        return undefined;
+      }
+    });
+  };
+
+  // ---------------- Diseño de rutas ----------------
+  window.PANTALLAS['dr-rutas'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Diseño de rutas', icono: 'ti-route', clase: 'bk-movimientos bm-solo cx-rep dr-rutas', grupo: 'Distribución y Rutas · Operación' });
+    const { sb } = ctx;
+    let B = null, rutas = [], puntos = [], actual = null, paradas = [], nueva = false, kmAntes = null, filtroZona = '', buscarP = '', mapaEl = null;
+    const ed = () => ctx.admin;
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar(id = actual?.id) {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-route'); return; }
+      try {
+        B = await base(ctx);
+        const [r, p] = await Promise.all([sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'),
+          leerTodo(() => sb.from('dr_puntos').select('*').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
+        if (r.error) throw r.error;
+        rutas = r.data || []; puntos = p;
+      } catch (e) { ctx.filtros(''); return falta(ctx, e); }
+      pintarFiltros();
+      await abrir(rutas.find((x) => x.id === id) || rutas[0] || null);
+    }
+    function pintarFiltros() {
+      ctx.filtros(`<label class="campo"><span>Ruta</span><select name="ruta">${rutas.map((r) => `<option value="${r.id}" ${actual?.id === r.id && !nueva ? 'selected' : ''}>${esc(`${r.codigo} · ${r.nombre}`)}</option>`).join('')}</select></label>`,
+        `${ed() ? '<button type="button" class="boton primario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva ruta</button>' : ''}
+         <button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
+    }
+    async function abrir(r) {
+      actual = r; nueva = false; paradas = []; kmAntes = null;
+      if (r) {
+        const { data } = await sb.from('dr_ruta_puntos').select('punto_id, orden').eq('ruta_id', r.id).order('orden');
+        paradas = (data || []).map((x) => puntos.find((p) => p.id === x.punto_id)).filter(Boolean);
+      }
+      pintar();
+    }
+    const bodegaDe = () => B.bodegas.find((b) => b.id === Number(ctx.pDet.querySelector('[name=bodega_id]')?.value || actual?.bodega_id));
+    const origen = () => { const b = bodegaDe(); return conGps(b) ? pt(b) : null; };
+    const regresa = () => ctx.pDet.querySelector('[name=regresa_a_bodega]')?.checked ?? actual?.regresa_a_bodega ?? true;
+    function medidas() {
+      const g = paradas.filter(conGps).map((p) => ({ ...pt(p), servicio_min: p.servicio_min }));
+      const k = largo(origen(), g, regresa());
+      return { km: r2(k), min: minutos(k, paradas), sinGps: paradas.length - g.length };
+    }
+    function pintar() {
+      const r = nueva ? nuevaTmp || { codigo: `R${String(rutas.length + 1).padStart(2, '0')}`, nombre: '', dias: [], hora_salida: '07:00', regresa_a_bodega: true, color: '#2f6fd6' } : actual;
+      if (!r) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-route" aria-hidden="true"></i> No hay rutas.${ed() ? ' Crea la primera con «Nueva ruta».' : ''}</p></div>`; return; }
+      const dis = ed() ? '' : 'disabled', m = medidas();
+      const asignados = new Set(paradas.map((p) => p.id));
+      const q = buscarP.trim().toLowerCase();
+      const libres = puntos.filter((p) => !asignados.has(p.id) && (!filtroZona || String(p.zona_id) === filtroZona) && (!q || `${p.nombre} ${p.direccion || ''} ${p.zona || ''}`.toLowerCase().includes(q))).slice(0, 300);
+      const opt = (lista, v) => `<option value=""></option>${lista.map(([id, t]) => `<option value="${id}" ${String(v ?? '') === String(id) ? 'selected' : ''}>${esc(t)}</option>`).join('')}`;
+      ctx.pDet.innerHTML = `<form class="bm-form cx-form cl-clasico dr-ruta" novalidate>
+        <div class="dr-ruta-cab">
+          <label class="campo"><span>Código *</span><input name="codigo" value="${esc(r.codigo || '')}" maxlength="12" ${dis}></label>
+          <label class="campo dr-2"><span>Nombre *</span><input name="nombre" value="${esc(r.nombre || '')}" maxlength="80" placeholder="Zona 10-14 mañana" ${dis}></label>
+          <label class="campo"><span>Zona</span><select name="zona_id" ${dis}>${opt(B.zonas.map((z) => [z.id, `${z.codigo} · ${z.nombre}`]), r.zona_id)}</select></label>
+          <label class="campo"><span>Bodega de salida *</span><select name="bodega_id" ${dis}>${opt(B.bodegas.filter((b) => !B.vehiculos.some((v) => v.bodega_id === b.id)).map((b) => [b.id, `${b.codigo} · ${b.nombre}${conGps(b) ? '' : ' (sin ubicar)'}`]), r.bodega_id)}</select></label>
+          <label class="campo"><span>Vehículo</span><select name="vehiculo_id" ${dis}>${opt(B.vehiculos.filter((v) => v.estado !== 'INACTIVO').map((v) => [v.id, `${v.codigo} · ${v.placa}`]), r.vehiculo_id)}</select></label>
+          <label class="campo"><span>Piloto</span><select name="piloto_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), r.piloto_id)}</select></label>
+          <label class="campo"><span>Ayudante</span><select name="ayudante_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), r.ayudante_id)}</select></label>
+          <div class="campo dr-dias"><span>Días de visita</span><div>${DIAS.map(([k, t]) => `<label><input type="checkbox" name="dia" value="${k}" ${(r.dias || []).includes(k) ? 'checked' : ''} ${dis}> ${t}</label>`).join('')}</div></div>
+          <label class="campo"><span>Hora de salida</span><input type="time" name="hora_salida" value="${esc(String(r.hora_salida || '07:00').slice(0, 5))}" ${dis}></label>
+          <label class="campo"><span>Color</span><input type="color" name="color" value="${esc(r.color || '#2f6fd6')}" ${dis}></label>
+          <label class="pc-check"><input type="checkbox" name="regresa_a_bodega" ${r.regresa_a_bodega !== false ? 'checked' : ''} ${dis}> Regresa a la bodega</label>
+          <label class="pc-check"><input type="checkbox" name="activo" ${r.activo !== false ? 'checked' : ''} ${dis}> Activa</label>
+        </div>
+        <div class="ec-kpis">${kpi('Paradas', paradas.length)}${kpi('Distancia estimada', `${fmt.monto(m.km)} km`)}${kpi('Tiempo estimado', horas(m.min))}
+          ${kpi('Sin ubicación', m.sinGps, m.sinGps ? 'ec-alerta' : '')}${kmAntes != null && kmAntes - m.km > 0.05 ? kpi('Ahorro de la optimización', `${fmt.monto(kmAntes - m.km)} km`, 'ec-fin') : ''}</div>
+        <div class="dr-ruta-g">
+          <div class="dr-mapa dr-mapa-ruta"></div>
+          <div class="dr-paradas">
+            <div class="dr-paradas-acc">${ed() ? `<button type="button" class="boton primario-sm" data-accion="optimizar" title="Ordena las paradas para recorrer la menor distancia"><i class="ti ti-sparkles" aria-hidden="true"></i> Optimizar recorrido</button>
+              ${conGps(bodegaDe()) ? '' : '<button type="button" class="boton secundario-sm" data-accion="ubicar-bodega" title="Haz clic en el mapa donde está la bodega"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ubicar la bodega</button>'}` : ''}</div>
+            <ol class="dr-orden">${paradas.map((p, i) => `<li data-p="${p.id}"><b>${i + 1}</b><span><span class="dr-p-nom">${esc(p.nombre)}</span><small>${esc([p.direccion, p.zona ? `zona ${p.zona}` : ''].filter(Boolean).join(' · '))}${conGps(p) ? '' : ' · <span class="dr-ambar">sin ubicación</span>'}</small></span>
+              ${ed() ? `<span class="dr-p-acc"><button type="button" class="icono-boton" data-subir="${i}" aria-label="Subir"><i class="ti ti-chevron-up" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-bajar="${i}" aria-label="Bajar"><i class="ti ti-chevron-down" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-quitar="${i}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></span>` : ''}</li>`).join('') || '<li class="tk-vacio">Agrega los puntos de entrega de la ruta.</li>'}</ol>
+            ${ed() ? `<div class="dr-agregar"><div class="dr-agregar-f"><select name="filtro_zona"><option value="">Todas las zonas</option>${B.zonas.map((z) => `<option value="${z.id}" ${filtroZona === String(z.id) ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select>
+              <input type="search" name="buscar_p" value="${esc(buscarP)}" placeholder="Buscar cliente…" autocomplete="off"><button type="button" class="boton secundario-sm" data-accion="todos" title="Agrega todos los de la lista">Todos</button></div>
+              <ul class="dr-libres">${libres.map((p) => `<li><button type="button" data-agregar="${p.id}"><i class="ti ti-plus" aria-hidden="true"></i> ${esc(p.nombre)} <small>${esc(p.zona ? `zona ${p.zona}` : nomMuni(B, p.municipio_id))}</small></button></li>`).join('') || '<li class="tk-tenue">No hay más puntos con ese filtro.</li>'}</ul></div>` : ''}
+          </div>
+        </div>
+        <p class="modal-error tk-error" role="alert"></p>
+        ${ed() ? `<div class="dr-ficha-acc">${!nueva ? '<button type="button" class="boton secundario-sm" data-accion="quitar-ruta"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar ruta</button>' : ''}<span class="dr-esp"></span>${nueva ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar ruta</button></div>` : ''}
+      </form>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+      dibujar();
+    }
+    let ubicandoBodega = false, nuevaTmp = null;
+    async function dibujar() {
+      const el = ctx.pDet.querySelector('.dr-mapa-ruta'); if (!el) return;
+      mapaEl = el;
+      try {
+        const L = await leaflet();
+        const o = origen(), color = ctx.pDet.querySelector('[name=color]')?.value || '#2f6fd6';
+        const m = await mapa(el, { centro: o ? [o.lat, o.lng] : GUATE, zoom: 12 });
+        const capas = [];
+        if (o) capas.push(marcador(L, [o.lat, o.lng], 'B', { bodega: true, color: '#d9480f', titulo: bodegaDe()?.nombre }).addTo(m));
+        const linea = [];
+        if (o) linea.push([o.lat, o.lng]);
+        paradas.forEach((p, i) => { if (!conGps(p)) return; const ll = [num(p.latitud), num(p.longitud)]; linea.push(ll); capas.push(marcador(L, ll, i + 1, { color, titulo: p.nombre }).bindPopup(`<b>${i + 1}. ${esc(p.nombre)}</b><br>${esc(p.direccion || '')}`).addTo(m)); });
+        if (o && regresa() && linea.length > 1) linea.push([o.lat, o.lng]);
+        if (linea.length > 1) L.polyline(linea, { color, weight: 4, opacity: 0.8 }).addTo(m);
+        if (capas.length > 1) m.fitBounds(L.featureGroup(capas).getBounds().pad(0.15));
+        m.on('click', async (ev) => {
+          if (!ubicandoBodega) return;
+          ubicandoBodega = false; el.classList.remove('dr-apuntar');
+          const b = bodegaDe(); if (!b) return aviso('Elige la bodega de salida');
+          const { error } = await sb.from('bodegas').update({ latitud: Number(ev.latlng.lat.toFixed(7)), longitud: Number(ev.latlng.lng.toFixed(7)) }).eq('id', b.id);
+          if (error) return aviso(/latitud/.test(error.message) ? 'Falta instalar el script 454 en Supabase.' : err(error));
+          b.latitud = ev.latlng.lat; b.longitud = ev.latlng.lng; aviso(`Bodega ${b.nombre} ubicada`); leerForm(); pintar();
+        });
+      } catch (e) { el.innerHTML = `<p class="tk-tenue">${esc(e.message)}</p>`; }
+    }
+    // Conserva lo escrito en el encabezado al repintar.
+    function leerForm() {
+      const f = ctx.pDet.querySelector('.dr-ruta'); if (!f) return;
+      const el = f.elements, n = (k) => Number(el[k].value) || null;
+      const base0 = nueva ? {} : actual;
+      const d = { codigo: el.codigo.value.trim().toUpperCase(), nombre: el.nombre.value.trim().toUpperCase(), zona_id: n('zona_id'), bodega_id: n('bodega_id'), vehiculo_id: n('vehiculo_id'), piloto_id: n('piloto_id'), ayudante_id: n('ayudante_id'),
+        dias: [...f.querySelectorAll('[name=dia]:checked')].map((x) => x.value), hora_salida: el.hora_salida.value || '07:00', color: el.color.value, regresa_a_bodega: el.regresa_a_bodega.checked, activo: el.activo.checked };
+      if (nueva) { nuevaTmp = d; } else Object.assign(base0, d);
+      return d;
+    }
+    async function guardar() {
+      const d = leerForm(), error = ctx.pDet.querySelector('.modal-error');
+      if (!d.codigo || !d.nombre) { error.textContent = 'Escribe el código y el nombre de la ruta.'; return; }
+      if (!d.bodega_id) { error.textContent = 'Elige la bodega de salida.'; return; }
+      const m = medidas();
+      const datos = { ...d, distancia_km: m.km, tiempo_min: m.min, ...(kmAntes != null ? { optimizada_en: new Date().toISOString() } : {}) };
+      const r = nueva ? await sb.from('dr_rutas').insert({ ...datos, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }).select('*').single() : await sb.from('dr_rutas').update(datos).eq('id', actual.id).select('*').single();
+      if (r.error) { error.textContent = /duplicate|unique/i.test(r.error.message) ? 'Ya existe una ruta con ese código.' : err(r.error); return; }
+      const id = r.data.id;
+      const del = await sb.from('dr_ruta_puntos').delete().eq('ruta_id', id); if (del.error) { error.textContent = err(del.error); return; }
+      if (paradas.length) { const ins = await sb.from('dr_ruta_puntos').insert(paradas.map((p, i) => ({ ruta_id: id, punto_id: p.id, orden: i + 1 }))); if (ins.error) { error.textContent = err(ins.error); return; } }
+      aviso(`Ruta ${d.codigo} guardada · ${paradas.length} parada(s) · ${fmt.monto(m.km)} km`);
+      await cargar(id);
+    }
+    function exportar(formato) {
+      if (!actual) return aviso('Elige una ruta');
+      const m = medidas(), b = bodegaDe();
+      let prev = origen(), acum = 0, hora = String(actual.hora_salida || '07:00').slice(0, 5).split(':').map(Number), t = hora[0] * 60 + hora[1];
+      const filas = paradas.map((p, i) => {
+        let d = 0; if (conGps(p) && prev) { d = kmCalle(prev, pt(p)); acum += d; t += (d / VELOCIDAD) * 60; } if (conGps(p)) prev = pt(p);
+        const llegada = `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(Math.round(t % 60)).padStart(2, '0')}`; t += num(p.servicio_min ?? 10);
+        return { valores: [i + 1, p.nombre, p.direccion || '', p.zona || '', nomMuni(B, p.municipio_id), r2(d), r2(acum), conGps(p) ? llegada : '', p.telefono || ''] };
+      });
+      salida(formato, { titulo: `Ruta ${actual.codigo} · ${actual.nombre}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Ruta', archivo: `ruta_${actual.codigo}`,
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `Salida: ${b ? `${b.codigo} · ${b.nombre}` : '—'} a las ${String(actual.hora_salida || '').slice(0, 5)}`, `Días: ${(actual.dias || []).join(', ') || '—'}`, `Distancia estimada: ${fmt.monto(m.km)} km · tiempo ${horas(m.min)}`],
+        columnas: [col('No.', 'entero', 5), col('Cliente / punto', 'texto', 34), col('Dirección', 'texto', 34), col('Zona', 'texto', 7), col('Municipio', 'texto', 14), col('Km tramo', 'numero', 9), col('Km acum.', 'numero', 9), col('Llegada est.', 'texto', 9), col('Teléfono', 'texto', 12)], filas });
+    }
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') return cargar(null);
+      if (e.target.name === 'ruta') return abrir(rutas.find((r) => String(r.id) === e.target.value));
+      if (e.target.name === 'filtro_zona') { filtroZona = e.target.value; leerForm(); return pintar(); }
+      if (['bodega_id', 'regresa_a_bodega', 'color'].includes(e.target.name)) { leerForm(); return pintar(); }
+    });
+    cont.addEventListener('input', (e) => { if (e.target.name === 'buscar_p') { buscarP = e.target.value; leerForm(); pintar(); const i = ctx.pDet.querySelector('[name=buscar_p]'); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); } });
+    cont.addEventListener('submit', (e) => { if (e.target.matches('.dr-ruta')) { e.preventDefault(); guardar(); } });
+    cont.addEventListener('click', async (e) => {
+      const ag = e.target.closest('[data-agregar]'); if (ag) { leerForm(); paradas.push(puntos.find((p) => String(p.id) === ag.dataset.agregar)); kmAntes = null; return pintar(); }
+      const sube = e.target.closest('[data-subir]'), baja = e.target.closest('[data-bajar]'), quita = e.target.closest('[data-quitar]');
+      if (sube || baja || quita) {
+        leerForm(); const i = Number((sube || baja || quita).dataset[sube ? 'subir' : baja ? 'bajar' : 'quitar']);
+        if (quita) paradas.splice(i, 1); else { const j = sube ? i - 1 : i + 1; if (j >= 0 && j < paradas.length) [paradas[i], paradas[j]] = [paradas[j], paradas[i]]; }
+        kmAntes = null; return pintar();
+      }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      if (a === 'nueva') { nueva = true; nuevaTmp = null; paradas = []; kmAntes = null; return pintar(); }
+      if (a === 'cancelar') { nueva = false; return abrir(actual); }
+      if (a === 'pdf' || a === 'excel') return exportar(a === 'pdf' ? 'PDF' : 'EXCEL');
+      if (a === 'todos') { leerForm(); const asig = new Set(paradas.map((p) => p.id)); const q = buscarP.trim().toLowerCase();
+        paradas.push(...puntos.filter((p) => !asig.has(p.id) && (!filtroZona || String(p.zona_id) === filtroZona) && (!q || `${p.nombre} ${p.direccion || ''} ${p.zona || ''}`.toLowerCase().includes(q)))); kmAntes = null; return pintar(); }
+      if (a === 'ubicar-bodega') { if (!bodegaDe()) return aviso('Elige la bodega de salida'); ubicandoBodega = true; mapaEl?.classList.add('dr-apuntar'); return aviso('Haz clic en el mapa donde está la bodega'); }
+      if (a === 'optimizar') {
+        leerForm();
+        const con = paradas.filter(conGps), sin = paradas.filter((p) => !conGps(p));
+        if (con.length < 2) return aviso('Se necesitan al menos dos puntos con ubicación para optimizar');
+        const o = origen(); if (!o) aviso('La bodega no tiene ubicación: se optimiza desde la primera parada. Ubícala para un resultado exacto.');
+        kmAntes = medidas().km;
+        const items = con.map((p) => ({ ...pt(p), p }));
+        const orden = optimizar(o, items, regresa()).map((x) => x.p);
+        // Los que no tienen ubicación van al final, agrupados por zona.
+        sin.sort((x, y) => String(x.zona || '').localeCompare(String(y.zona || ''), 'es', { numeric: true }) || x.nombre.localeCompare(y.nombre));
+        paradas = orden.concat(sin);
+        pintar();
+        const ah = kmAntes - medidas().km;
+        return aviso(ah > 0.05 ? `Recorrido optimizado: ${fmt.monto(ah)} km menos. Pulsa «Guardar ruta».` : 'El orden ya era el más corto');
+      }
+      if (a === 'quitar-ruta') {
+        if (!confirm(`¿Eliminar la ruta ${actual.codigo} · ${actual.nombre}? No se puede deshacer (los viajes ya hechos se conservan).`)) return;
+        const { error } = await sb.from('dr_rutas').delete().eq('id', actual.id);
+        if (error) return aviso(/foreign key|violates/i.test(error.message) ? 'La ruta tiene viajes: márcala como inactiva en lugar de eliminarla.' : err(error));
+        actual = null; aviso('Ruta eliminada'); return cargar(null);
+      }
+    });
+    iniciar();
+  };
+})();

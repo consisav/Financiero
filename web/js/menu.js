@@ -895,6 +895,56 @@ window.MODULOS = [
     }
   },
   {
+    id: 'distribucion',
+    corto: 'Distribución y Rutas',
+    color: 'azul',
+    nombre: 'Distribución y Rutas',
+    icono: 'ti-truck-delivery',
+    hereda: 'inventarios',
+    descripcion: 'Rutas óptimas por zona, vehículos, ruteros, carga con lector, entregas con GPS y cierre diario.',
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Distribución', icono: 'ti-truck', pantallas: [
+          { id: 'dr-zonas', nombre: 'Zonas y sectores', icono: 'ti-map-2', descripcion: 'Territorio de distribución por departamento, municipio y zonas, con su color en el mapa.' },
+          { id: 'dr-vehiculos', nombre: 'Vehículos', icono: 'ti-truck', descripcion: 'Placa, capacidad, rendimiento, kilometraje, seguro y tarjeta de circulación; cada vehículo tiene su bodega móvil.' },
+          { id: 'dr-ruteros', nombre: 'Ruteros y pilotos', icono: 'ti-steering-wheel', descripcion: 'Pilotos, ayudantes y vendedores con su licencia, vehículo y usuario del sistema para el celular.', separador: true },
+          { id: 'dr-puntos', nombre: 'Puntos de entrega y georreferencia', icono: 'ti-map-pin', descripcion: 'Lugares de entrega de cada cliente con su latitud y longitud, tomadas con el celular o marcadas en el mapa.' }
+        ] }
+      ],
+      registros: [
+        { subgrupo: 'Operación', icono: 'ti-route', pantallas: [
+          { id: 'dr-rutas', nombre: 'Diseño de rutas', icono: 'ti-route', destacado: true, descripcion: 'Paradas de cada ruta en el mapa con el recorrido óptimo calculado, distancia y tiempo estimados y días de visita.' },
+          { id: 'dr-planificacion', nombre: 'Planificación del día', icono: 'ti-calendar-route', descripcion: 'Viajes del día con sus paradas y las facturas o productos que se entregan a cada cliente; calcula la carga.', separador: true },
+          { id: 'dr-carga', nombre: 'Carga y despacho', icono: 'ti-truck-loading', descripcion: 'Carga del vehículo con el lector de código de barras contra lo pedido y la existencia; el despacho traslada el inventario al vehículo.' },
+          { id: 'dr-entregas', nombre: 'Entregas (celular)', icono: 'ti-device-mobile', destacado: true, descripcion: 'Para el rutero: paradas en orden, navegación, entrega escaneando, cobro, foto, firma y posición GPS.' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Cierre', icono: 'ti-lock', pantallas: [
+          { id: 'dr-cierre', nombre: 'Cierre diario de rutas', icono: 'ti-lock-check', descripcion: 'Entregado, devuelto y cobrado de cada viaje; efectivo recibido, kilometraje y combustible; regresa al inventario lo no entregado.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Seguimiento', icono: 'ti-map-route', pantallas: [
+          { id: 'dr-mapa', nombre: 'Mapa en vivo', icono: 'ti-map-route', descripcion: 'Posición de los vehículos en ruta, su recorrido y el estado de cada parada, actualizado cada 30 segundos.' },
+          { id: 'dr-tablero', nombre: 'Tablero de distribución', icono: 'ti-layout-dashboard', descripcion: 'Avance del día por viaje, atrasos, efectividad, kilómetros y cobros con gráficas.' }
+        ] },
+        { subgrupo: 'Reportes', icono: 'ti-report', pantallas: [
+          { id: 'dr-rep-hoja-ruta', nombre: 'Hoja de ruta', icono: 'ti-route-2', descripcion: 'Paradas del viaje en orden con lo que se entrega, lo que se cobra y espacio para la firma.' },
+          { id: 'dr-rep-carga', nombre: 'Manifiesto de carga del período', icono: 'ti-truck-loading', descripcion: 'Pedido, cargado, entregado y devuelto por producto, con los más cargados y devueltos.' },
+          { id: 'dr-rep-entregas', nombre: 'Entregas por cliente y ruta', icono: 'ti-package-export', descripcion: 'Visitas, entregas, rechazos, efectividad y cobros por cliente, ruta o fecha.' },
+          { id: 'dr-rep-devoluciones', nombre: 'Devoluciones y no entregas', icono: 'ti-truck-return', descripcion: 'Entregas parciales, rechazadas y no visitadas con su motivo y lo no entregado.' },
+          { id: 'dr-rep-vehiculos', nombre: 'Kilómetros y combustible por vehículo', icono: 'ti-gas-station', descripcion: 'Km recorridos, galones, rendimiento real contra la ficha, costo por km y viáticos.' },
+          { id: 'dr-rep-ruteros', nombre: 'Productividad por rutero', icono: 'ti-users', descripcion: 'Viajes, visitas, efectividad, cobros, diferencias de caja y comisión por rutero.' },
+          { id: 'dr-rep-liquidacion', nombre: 'Liquidación diaria', icono: 'ti-cash', descripcion: 'Efectivo esperado contra recibido por viaje cerrado, con faltantes y sobrantes.' }
+        ] }
+      ]
+    },
+    opciones: {
+      ayuda: ['Manual del módulo', 'Preguntas frecuentes']
+    }
+  },
+  {
     id: 'comercio',
     corto: 'Import. y export.',
     color: 'turquesa',
@@ -1219,8 +1269,8 @@ window.MODULOS = [
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
 // Activos Fijos y Nóminas).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
-  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'nominas'].includes(m.id); });
+  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'distribucion'].includes(m.id); });
 })();
