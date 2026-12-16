@@ -8576,3 +8576,15 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 #vista .vfp .vfp-pal.abierta > .vfp-cuerpo { grid-auto-flow: row dense; }
 #vista .vfp .vfp-cuerpo :is(.pc-check, .vf-chk) { white-space: normal; line-height: 1.1; }
 #vista .vfp .vfp-pal[data-pal=FISCAL] .cfx > .cf-tit { display: none; }
+/* Compras: buscador de artículos junto al lector y barra de acciones completa */
+.lb-barra .lb-busca { flex: 0 1 380px; min-width: 200px; display: flex; align-items: center; gap: 6px; padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--acento) 40%, var(--borde)); }
+.lb-barra .lb-busca > .ti { color: var(--tenue); font-size: 16px; }
+.lb-barra .lb-busca input { flex: 1; min-width: 0; height: 30px; padding: 3px 10px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); font-size: 13px; }
+#vista .cf-compras .cf-compacto .cf-articulos { grid-template-columns: auto minmax(0, 1fr); }
+#vista .cf-compras .cf-compacto .cf-art-cuenta { align-self: center; font-size: 13px; padding: 0 6px; }
+#vista .cf-compras .cf-compacto .cf-articulos .cf-art-acc { justify-content: flex-end; flex-wrap: wrap; row-gap: 4px; overflow: visible; padding: 4px 2px; }
+#vista .cf-compras .cf-compacto .cf-art-grupo { padding: 0 8px; }
+#vista .cf-compras .cf-compacto .cf-art-grupo .boton { padding: 4px 10px; font-size: 12.5px; }
+#vista .cf-compras .cf-compacto .cf-articulos.cf-articulos { column-gap: 8px; }
+#vista .cf-compras .cf-compacto .cf-art-grupo { padding: 0 6px; gap: 4px; }
+#vista .cf-compras .cf-compacto .cf-art-grupo .boton { padding: 4px 8px; gap: 4px; }
