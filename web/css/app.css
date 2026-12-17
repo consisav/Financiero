@@ -8728,3 +8728,42 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 .du-split > .com-enc .modal-error:empty { display: none; }
 .du-resumen { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 .du-split .du-paso:has(.du-datos) > .du-cuerpo > .du-resumen { flex: none; }
+/* Comercio exterior: bandejas de integración (comercio_integracion.js) */
+.cxi { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.cxi-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.cxi-alerta b { color: #b42318; }
+.cxi-guia { margin: 0; }
+.cxi-g { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.cxi-lista th { white-space: nowrap; }
+.cxi-g.cxi-uno { grid-template-columns: minmax(0, 1fr); }
+.cxi-lista, .cxi-det { min-height: 0; overflow: auto; }
+.cxi-lista .pc-lineas { margin: 0; }
+.cxi-lista tr[data-d] { cursor: pointer; }
+.cxi-lista tr.cxi-sel td { background: var(--acento-fondo); font-weight: 600; }
+.cxi-lista tr.cxi-neg td, .cxi-lista .cxi-neg td { color: #b42318; }
+.cxi-det { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); }
+.cxi-det .pr-cab { margin: 0; }
+.cxi-tabla { overflow: auto; border: 1px solid var(--borde); border-radius: 8px; }
+.cxi-tabla table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cxi-tabla th { background: var(--fondo); text-align: left; font-size: 11px; color: var(--tenue); padding: 5px 7px; white-space: nowrap; border-bottom: 1px solid var(--borde); position: sticky; top: 0; }
+.cxi-tabla td { padding: 4px 7px; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+.cxi-tabla .num { text-align: right; white-space: nowrap; } .cxi-tabla tfoot td { font-weight: 700; background: var(--fondo); }
+.cxi-cn { display: block; font-size: 11px; color: var(--tenue); }
+.cxi-prod, .cxi-cta { width: 100%; min-width: 180px; height: 28px; border: 1px solid var(--borde); border-radius: 6px; padding: 2px 6px; font: inherit; font-size: 12.5px; }
+.cxi-num { width: 110px; height: 28px; text-align: right; border: 1px solid var(--borde); border-radius: 6px; padding: 2px 6px; font: inherit; font-size: 12.5px; }
+.cxi-falta { border-color: #f0a19b !important; background: #fff5f4; }
+.cxi-fila { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+.cxi-fila .campo { margin: 0; min-width: 220px; }
+.cxi-acc { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; }
+.cxi-ingreso, .cxi-salida, .cxi-costeo, .cxi-partida { display: flex; flex-direction: column; gap: 8px; }
+.cxi-part-cab { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; }
+.cxi-part-cab .campo { margin: 0; }
+.cxi-part { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border-radius: 8px; background: var(--verde-f); color: var(--verde-t); }
+.cxi-part span { font-size: 12.5px; } .cxi-part .boton { margin-left: auto; }
+.cxi-sub { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--tenue); }
+.cxi-sub small { text-transform: none; letter-spacing: 0; }
+.cxi-nota { margin: 0; font-size: 12px; color: var(--tenue); }
+.cxi-mini { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cxi-gasto { margin: 0; }
+.cxi-cargando { color: var(--tenue); padding: 20px; }
+@media (max-width: 1300px) { .cxi-g { grid-template-columns: 1fr; } .cxi-lista { max-height: 320px; } }

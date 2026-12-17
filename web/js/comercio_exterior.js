@@ -122,7 +122,7 @@
 
   // ===================== Pólizas de importación (registro y liquidación) =====================
   function polizas(cont, modo) {
-    const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Liquidación de pólizas' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: `Import. y export. · ${modo === 'LIQ' ? 'Procesos' : 'Registros'}` });
+    const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: 'Import. y export. · Importaciones' });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: modo === 'LIQ' ? 'REGISTRADA' : 'TODAS' };
     let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false;
@@ -236,12 +236,14 @@
     iniciar();
   }
   if (window.COM_DUCA) window.COM_DUCA._exportar = exportar;
+  // Utilidades para las pantallas de integración (comercio_integracion.js).
+  window.COM_EXT = { baseComercio, tabla, exportar, marca, kpi, leerTodo, botonesExp, empresaDe, faltaScript, etqProd, col, q, r2, r4, num, sum, MES, M3, G };
   window.PANTALLAS['com-polizas'] = (cont) => polizas(cont, 'REG');
   window.PANTALLAS['com-liquidacion'] = (cont) => polizas(cont, 'LIQ');
 
   // ===================== Exportaciones =====================
   window.PANTALLAS['com-exportaciones'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Exportaciones', icono: 'ti-file-export', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Import. y export. · Registros' });
+    const ctx = montar(cont, { titulo: 'Exportaciones', icono: 'ti-file-export', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Import. y export. · Exportaciones' });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear() };
     let B = null, ls0 = [], actual = null, lineas = [], nueva = false;

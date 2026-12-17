@@ -965,14 +965,21 @@ window.MODULOS = [
       ],
       registros: [
         { subgrupo: 'Comercio exterior', icono: 'ti-world', pantallas: [
-          { id: 'com-polizas', nombre: 'Pólizas de importación', icono: 'ti-file-import', descripcion: 'DUCA con productos, FOB, flete, seguro, partidas y gastos locales; costeo, liquidación e ingreso a bodega.' },
-          { id: 'com-exportaciones', nombre: 'Exportaciones', icono: 'ti-file-export', descripcion: 'Exportaciones con cliente, destino, Incoterm, productos y valor en quetzales.' },
+          { subgrupo: 'Importaciones', icono: 'ti-file-import', pantallas: [
+            { id: 'com-polizas', nombre: 'Pólizas de importación', icono: 'ti-file-import', descripcion: 'DUCA con productos, FOB, flete, seguro, partidas y gastos locales; PDF de la DUCA, etapas aduaneras y liquidación.' },
+            { id: 'com-liquidacion', nombre: 'Costeo', icono: 'ti-calculator', descripcion: 'Costeo de las pólizas: CIF, DAI, IVA y gastos prorrateados por valor, peso o cantidad; costo unitario de cada producto.' },
+            { id: 'com-imp-inventario', nombre: 'Integración con inventarios', icono: 'ti-building-warehouse', descripcion: 'Ingreso a bodega de las pólizas liquidadas al costo liquidado, con vínculo de productos y su kardex.' },
+            { id: 'com-imp-rentabilidad', nombre: 'Rentabilidad', icono: 'ti-chart-arrows-vertical', descripcion: 'Ventas netas de cada producto importado contra su costo de importación: utilidad, margen y recargo.' },
+            { id: 'com-imp-contable', nombre: 'Integración contable', icono: 'ti-file-invoice', descripcion: 'Partida de cada póliza: inventario e IVA crédito contra proveedor del exterior, tributos de aduana y acreedores.' }
+          ] },
+          { subgrupo: 'Exportaciones', icono: 'ti-file-export', pantallas: [
+            { id: 'com-exportaciones', nombre: 'Exportaciones', icono: 'ti-file-export', descripcion: 'Exportaciones con cliente, destino, Incoterm, productos y valor en quetzales.' },
+            { id: 'com-exp-costeo', nombre: 'Costeo', icono: 'ti-calculator', descripcion: 'Costo de la mercadería, gastos de exportación y fletes a cargo; utilidad y margen de cada exportación.' },
+            { id: 'com-exp-inventario', nombre: 'Integración con inventarios', icono: 'ti-building-warehouse', descripcion: 'Salida de bodega de la mercadería exportada al costo, con existencia y kardex.' },
+            { id: 'com-exp-rentabilidad', nombre: 'Rentabilidad', icono: 'ti-chart-arrows-vertical', descripcion: 'Utilidad y margen por exportación, país, cliente o producto.' },
+            { id: 'com-exp-contable', nombre: 'Integración contable', icono: 'ti-file-invoice', descripcion: 'Partida de cada exportación: clientes del exterior, ventas, costo de ventas, inventario y gastos.' }
+          ] },
           { id: 'com-embarques', nombre: 'Embarques', icono: 'ti-ship', descripcion: 'Seguimiento de embarques con estado, ETA y bitácora de eventos.' }
-        ] }
-      ],
-      procesos: [
-        { subgrupo: 'Importaciones', icono: 'ti-calculator', pantallas: [
-          { id: 'com-liquidacion', nombre: 'Liquidación de pólizas', icono: 'ti-calculator', descripcion: 'Bandeja de pólizas por liquidar: costo CIF, DAI, IVA y gastos prorrateados; ingreso a la bodega.' }
         ] }
       ],
       reportes: [
