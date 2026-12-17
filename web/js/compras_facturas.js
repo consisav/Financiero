@@ -1031,11 +1031,11 @@
       const fila = e.target.closest('tr[data-compra]');
       if (fila) { pestana = 'ITEMS'; return abrir(compras.find((c) => String(c.id) === fila.dataset.compra)); }
       const qa = e.target.closest('[data-quitar-art]');
-      if (qa) { leerFilas(); articulos.splice(Number(qa.dataset.quitarArt), 1); return repintar(); }
+      if (qa) { leerFilas(); articulos.splice(Number(qa.dataset.quitarArt), 1); return repintar(false); }
       const ql = e.target.closest('[data-quitar-linea]');
-      if (ql) { leerFilas(); lineas.splice(Number(ql.dataset.quitarLinea), 1); return repintar(); }
+      if (ql) { leerFilas(); lineas.splice(Number(ql.dataset.quitarLinea), 1); return repintar(false); }
       const qi = e.target.closest('[data-quitar-item]');
-      if (qi) { leerFilas(); items.splice(Number(qi.dataset.quitarItem), 1); return repintar(); }
+      if (qi) { leerFilas(); items.splice(Number(qi.dataset.quitarItem), 1); return repintar(false); }
       const ac = e.target.closest('[data-accion]');
       if (!ac) return;
       const a = ac.dataset.accion;
@@ -1061,10 +1061,11 @@
       if (a === 'anular') return procesar('ANULAR');
       if (a === 'partida') return procesar('PARTIDA');
     });
-    function repintar() {
+    // releer = false cuando las filas en pantalla ya no corresponden a las listas (se acaba de quitar una).
+    function repintar(releer = true) {
       const form = ctx.pDet.querySelector('.cf-form');
       if (!form) return;
-      leerFilas();
+      if (releer) leerFilas();
       const v = leer(form);
       delete v._cxp; delete v._prov;
       if (editable() && articulos.length && esBienes(v)) v.valor_total = fmt.redondear(articulos.reduce((t, a) => t + totalArt(a), 0) - Number(v.bonificaciones || 0));
