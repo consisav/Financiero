@@ -207,7 +207,7 @@
   function controlador({ ctx, cont, base, poliza, lineas, recargar }) {
     const { sb } = ctx;
     const st = { duca: null, etapas: [], error: '', abierto: false, ocupado: '', archivos: new Map(), borrador: null };
-    const repintar = () => { const s = cont.querySelector('.du-duca'); if (s) s.outerHTML = html(); ajustar(); };
+    const repintar = () => { const s = cont.querySelector('.du-duca'); if (s) s.outerHTML = html(!!poliza() && s.classList.contains('du-lado')); ajustar(); };
     // Póliza nueva con DUCA: la DUCA a la izquierda y el encabezado a la derecha, ocupando la pantalla.
     function ajustar() {
       const fm = cont.querySelector('.du-duca')?.closest('.bm-form'); if (!fm) return;
@@ -227,7 +227,7 @@
     const chipSel = (s) => (s ? `<span class="du-sel du-${s === 'ROJO' ? 'rojo' : 'verde'}"><i class="ti ti-point-filled" aria-hidden="true"></i>Selectivo ${s.toLowerCase()}</span>` : '');
     const btn = (accion, icono, texto, clase = 'secundario-sm', extra = '') => `<button type="button" class="boton ${clase}" data-duca="${accion}" ${extra}><i class="ti ${icono}" aria-hidden="true"></i>${texto ? ` ${texto}` : ''}</button>`;
 
-    function html() {
+    function html(lado = false) {
       const p = poliza(); if (!p) return ctx.admin ? htmlNueva() : '';
       if (st.error) return `<section class="du-duca"><div class="du-cab"><b><i class="ti ti-file-certificate" aria-hidden="true"></i> DUCA</b></div><p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(st.error)}</p></section>`;
       const d = st.duca, ed = ctx.admin, datos = d?.datos;
@@ -240,33 +240,38 @@
         ${d.confirmada_en && ed ? btn('procesar', 'ti-sparkles', datos ? 'Procesar de nuevo' : 'Procesar DUCA', datos ? 'secundario-sm' : 'primario-sm') : ''}</span>${entrada}</div>`;
       const ocup = st.ocupado ? `<p class="du-nota du-ocupado"><i class="ti ti-loader-2 du-gira" aria-hidden="true"></i> ${esc(st.ocupado)}</p>` : '';
       const numero = datos?.numero || p.duca;
-      return `<section class="du-duca"><div class="du-cab"><b><i class="ti ti-file-certificate" aria-hidden="true"></i> DUCA${numero ? ` ${esc(numero)}` : ''}</b>${d ? marcaEtapa(d.etapa) : ''}${chipSel(d?.selectivo)}${datos ? `<small>${esc(datos.tipo)} · aceptada ${dia(datos.fecha_aceptacion)} · procesada ${dia(d.procesada_en)}</small>` : ''}</div>
+      return `<section class="du-duca${lado ? ' du-lado' : ''}"><div class="du-cab"><b><i class="ti ti-file-certificate" aria-hidden="true"></i> DUCA${numero ? ` ${esc(numero)}` : ''}</b>${d ? marcaEtapa(d.etapa) : ''}${chipSel(d?.selectivo)}${datos ? `<small>${esc(datos.tipo)} · aceptada ${dia(datos.fecha_aceptacion)} · procesada ${dia(d.procesada_en)}</small>` : ''}</div>
         <div class="du-paso"><span class="du-n">1</span><div class="du-cuerpo">${adj}${ocup}</div></div>
-        ${datos ? `<div class="du-paso"><span class="du-n">2</span><div class="du-cuerpo">${vistaDatos(datos, p)}</div></div>` : ''}
+        ${datos && !lado ? `<div class="du-paso"><span class="du-n">2</span><div class="du-cuerpo">${vistaDatos(datos, p)}</div></div>` : ''}
         ${d ? `<div class="du-paso"><span class="du-n">${datos ? 3 : 2}</span><div class="du-cuerpo">${vistaEtapas()}</div></div>` : ''}</section>`;
     }
 
-    function vistaDatos(x, p) {
+    function partesDatos(x, p) {
       const v = x.valores || {}, ok = x.validaciones || [], malos = ok.filter((a) => !a.ok);
       const g = (t, val) => `<div><small>${t}</small>${esc(val || '—')}</div>`;
       const trib = (l, t) => l.tributos?.find((a) => a.tipo === t);
       const tg = (t) => x.tributos?.find((a) => a.tipo === t)?.total || 0;
       const kp = (t, val, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${val}</b></div>`;
       const ed = ctx.admin && !p.nueva && p.estado === 'REGISTRADA';
-      const T = st.tab || 'mercancias', tb = (k, t, n, cls = '') => `<button type="button" class="du-tab ${T === k ? 'activa' : ''}" data-duca="tab" data-t="${k}" role="tab" aria-selected="${T === k}">${t}${n != null ? ` <span class="du-cuenta ${cls}">${n}</span>` : ''}</button>`;
-      const pan = (k, html) => `<div class="du-panel du-p-${k}" data-panel="${k}" ${T === k ? '' : 'hidden'}>${html}</div>`;
-      return `<div class="du-resumen"><div class="ec-kpis du-kpis">${kp('Valor de transacción $', m2(v.transaccion))}${kp('Transporte + seguro $', m2(v.transporte + v.seguro + v.otros))}${kp('Valor en aduana $', m2(v.aduana))}${kp('Valor en aduana Q', m2(v.aduana * (v.tasa || 0)))}${kp('DAI Q', m2(tg('DAI')))}${kp('IVA Q', m2(tg('IVA')))}${kp('Total tributos Q', m2(x.total_tributos), 'ec-fin')}</div><div class="du-g">${g('Exportador / proveedor', `${x.exportador.nombre} · ${x.exportador.pais}`)}${g('Importador', `${x.importador.nombre} · ${x.importador.tipo_id} ${x.importador.identificacion}`)}${g('Declarante (agente aduanal)', `${x.declarante.codigo} · ${x.declarante.nombre}`)}${g('Correlativo del agente', x.correlativo)}
+      const resumen = `<div class="du-resumen"><div class="ec-kpis du-kpis">${kp('Valor de transacción $', m2(v.transaccion))}${kp('Transporte + seguro $', m2(v.transporte + v.seguro + v.otros))}${kp('Valor en aduana $', m2(v.aduana))}${kp('Valor en aduana Q', m2(v.aduana * (v.tasa || 0)))}${kp('DAI Q', m2(tg('DAI')))}${kp('IVA Q', m2(tg('IVA')))}${kp('Total tributos Q', m2(x.total_tributos), 'ec-fin')}</div><div class="du-g">${g('Exportador / proveedor', `${x.exportador.nombre} · ${x.exportador.pais}`)}${g('Importador', `${x.importador.nombre} · ${x.importador.tipo_id} ${x.importador.identificacion}`)}${g('Declarante (agente aduanal)', `${x.declarante.codigo} · ${x.declarante.nombre}`)}${g('Correlativo del agente', x.correlativo)}
           ${g('Régimen · modalidad · clase', [x.regimen, x.modalidad, x.clase].filter(Boolean).join(' · '))}${g('Aduana de ingreso / destino', [x.aduana_ingreso, x.aduana_destino].filter(Boolean).join(' / '))}${g('Embarque → desembarque', `${x.lugar_embarque || '—'} → ${x.lugar_desembarque || '—'}`)}${g('Transporte · carga', [x.modo_transporte, x.unidad?.contenedores].filter(Boolean).join(' · '))}
-          ${g('País de procedencia', x.pais_procedencia)}${g('Depósito / zona franca', x.deposito)}${g('Incoterm · tasa de cambio', `${v.incoterm || '—'} · ${v.tasa || '—'}`)}${g('Peso bruto / neto (kg)', `${m2(v.peso_bruto)} / ${m2(v.peso_neto)}`)}</div></div><div class="du-datos"><div class="du-tabs" role="tablist">${tb('mercancias', '<i class="ti ti-package" aria-hidden="true"></i> Mercancías', x.lineas.length)}${tb('documentos', '<i class="ti ti-files" aria-hidden="true"></i> Documentos', x.documentos.length)}${tb('revision', '<i class="ti ti-checklist" aria-hidden="true"></i> Revisión', malos.length ? `${malos.length} ✗` : '✓', malos.length ? 'mal' : 'bien')}
-          <span class="du-tabs-der"><span class="${malos.length ? 'pc-rojo' : 'du-ok'}"><i class="ti ${malos.length ? 'ti-alert-triangle' : 'ti-circle-check'}" aria-hidden="true"></i> ${malos.length ? `${malos.length} diferencia(s)` : 'Cuadra con sus totales'}</span>${btn('excel', 'ti-file-spreadsheet', 'Excel')}${p.nueva ? '' : ed ? btn('aplicar', 'ti-arrow-bar-to-down', 'Aplicar a la póliza', 'primario-sm', 'title="Llena el encabezado y los productos de la póliza con los datos de la DUCA"') : !p.nueva && p.estado && p.estado !== 'REGISTRADA' ? `<span class="du-nota">La póliza está ${String(p.estado).toLowerCase()}: los datos ya no se aplican.</span>` : ''}</span></div>
-        ${pan('mercancias', `<div class="du-tabla"><table><thead><tr><th>#</th><th>Partida</th><th>Descripción</th><th class="num">Cantidad</th><th>U.M.</th><th class="num du-op">Peso neto</th><th class="num">Valor $</th><th class="num du-op">Transporte $</th><th class="num du-op">Seguro $</th><th class="num">Aduana $</th><th class="num">DAI %</th><th class="num">DAI Q</th><th class="num">IVA Q</th><th class="num">Total Q</th></tr></thead>
+          ${g('País de procedencia', x.pais_procedencia)}${g('Depósito / zona franca', x.deposito)}${g('Incoterm · tasa de cambio', `${v.incoterm || '—'} · ${v.tasa || '—'}`)}${g('Peso bruto / neto (kg)', `${m2(v.peso_bruto)} / ${m2(v.peso_neto)}`)}</div></div>`;
+      const herr = `<span class="du-tabs-der"><span class="${malos.length ? 'pc-rojo' : 'du-ok'}"><i class="ti ${malos.length ? 'ti-alert-triangle' : 'ti-circle-check'}" aria-hidden="true"></i> ${malos.length ? `${malos.length} diferencia(s)` : 'Cuadra con sus totales'}</span>${btn('excel', 'ti-file-spreadsheet', 'Excel')}${p.nueva ? '' : ed ? btn('aplicar', 'ti-arrow-bar-to-down', 'Aplicar a la póliza', 'primario-sm', 'title="Llena el encabezado y los productos de la póliza con los datos de la DUCA"') : !p.nueva && p.estado && p.estado !== 'REGISTRADA' ? `<span class="du-nota">La póliza está ${String(p.estado).toLowerCase()}: los datos ya no se aplican.</span>` : ''}</span>`;
+      const tabs = [
+        { k: 'mercancias', t: '<i class="ti ti-package" aria-hidden="true"></i> Mercancías', n: x.lineas.length, html: `<div class="du-tabla"><table><thead><tr><th>#</th><th>Partida</th><th>Descripción</th><th class="num">Cantidad</th><th>U.M.</th><th class="num du-op">Peso neto</th><th class="num">Valor $</th><th class="num du-op">Transporte $</th><th class="num du-op">Seguro $</th><th class="num">Aduana $</th><th class="num">DAI %</th><th class="num">DAI Q</th><th class="num">IVA Q</th><th class="num">Total Q</th></tr></thead>
           <tbody>${x.lineas.map((l) => `<tr><td>${l.linea}</td><td>${esc(l.partida)}</td><td class="du-desc" title="${esc(l.descripcion)}">${esc(l.descripcion)}</td><td class="num">${m2(l.cantidad)}</td><td>${esc(l.unidad)}</td><td class="num du-op">${m2(l.peso_neto)}</td><td class="num">${m2(l.valor)}</td><td class="num du-op">${m2(l.transporte)}</td><td class="num du-op">${m2(l.seguro)}</td><td class="num">${m2(l.aduana)}</td><td class="num">${trib(l, 'DAI')?.tasa ?? '—'}</td><td class="num">${m2(trib(l, 'DAI')?.total || 0)}</td><td class="num">${m2(trib(l, 'IVA')?.total || 0)}</td><td class="num fuerte">${m2(l.total)}</td></tr>`).join('')}</tbody>
-          <tfoot><tr><td colspan="5">Totales</td><td class="num du-op">${m2(v.peso_neto)}</td><td class="num">${m2(v.transaccion)}</td><td class="num du-op">${m2(v.transporte)}</td><td class="num du-op">${m2(v.seguro)}</td><td class="num">${m2(v.aduana)}</td><td></td><td class="num">${m2(tg('DAI'))}</td><td class="num">${m2(tg('IVA'))}</td><td class="num">${m2(x.total_tributos)}</td></tr></tfoot></table></div>`)}
-        ${pan('documentos', `<div class="du-tabla"><table><thead><tr><th>Código</th><th>Documento</th><th>Número</th><th>Fecha</th><th>Líneas</th><th>Emisor</th><th class="num">Monto</th></tr></thead>
-          <tbody>${x.documentos.map((a) => `<tr><td>${a.codigo}</td><td>${esc(a.tipo)}</td><td>${esc(a.numero)}</td><td>${dia(a.fecha)}</td><td>${esc(a.lineas)}</td><td>${esc(a.autoridad_nombre)}</td><td class="num">${a.monto ? m2(a.monto) : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="tk-vacio">Sin documentos.</td></tr>'}</tbody></table></div>`)}
-        ${pan('revision', `<div class="du-dos"><div><ul class="du-rev">${ok.map((a) => `<li class="${a.ok ? 'du-ok' : 'pc-rojo'}"><i class="ti ${a.ok ? 'ti-check' : 'ti-x'}" aria-hidden="true"></i> ${esc(a.texto)}</li>`).join('')}</ul>
-          ${x.observaciones ? `<b class="du-sub">Observaciones</b><p class="du-obs">${esc(x.observaciones)}</p>` : ''}</div></div>`)}
-      </div>`;
+          <tfoot><tr><td colspan="5">Totales</td><td class="num du-op">${m2(v.peso_neto)}</td><td class="num">${m2(v.transaccion)}</td><td class="num du-op">${m2(v.transporte)}</td><td class="num du-op">${m2(v.seguro)}</td><td class="num">${m2(v.aduana)}</td><td></td><td class="num">${m2(tg('DAI'))}</td><td class="num">${m2(tg('IVA'))}</td><td class="num">${m2(x.total_tributos)}</td></tr></tfoot></table></div>` },
+        { k: 'documentos', t: '<i class="ti ti-files" aria-hidden="true"></i> Documentos', n: x.documentos.length, html: `<div class="du-tabla"><table><thead><tr><th>Código</th><th>Documento</th><th>Número</th><th>Fecha</th><th>Líneas</th><th>Emisor</th><th class="num">Monto</th></tr></thead>
+          <tbody>${x.documentos.map((a) => `<tr><td>${a.codigo}</td><td>${esc(a.tipo)}</td><td>${esc(a.numero)}</td><td>${dia(a.fecha)}</td><td>${esc(a.lineas)}</td><td>${esc(a.autoridad_nombre)}</td><td class="num">${a.monto ? m2(a.monto) : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="tk-vacio">Sin documentos.</td></tr>'}</tbody></table></div>` },
+        { k: 'revision', t: '<i class="ti ti-checklist" aria-hidden="true"></i> Revisión', n: malos.length ? malos.length + ' ✗' : '✓', cls: malos.length ? 'mal' : 'bien', html: `<div class="du-dos"><div><ul class="du-rev">${ok.map((a) => `<li class="${a.ok ? 'du-ok' : 'pc-rojo'}"><i class="ti ${a.ok ? 'ti-check' : 'ti-x'}" aria-hidden="true"></i> ${esc(a.texto)}</li>`).join('')}</ul>
+          ${x.observaciones ? `<b class="du-sub">Observaciones</b><p class="du-obs">${esc(x.observaciones)}</p>` : ''}</div></div>` }];
+      return { resumen, herr, tabs };
+    }
+    const tabBtn = (T, o) => `<button type="button" class="du-tab ${T === o.k ? 'activa' : ''}" data-duca="tab" data-t="${o.k}" role="tab" aria-selected="${T === o.k}">${o.t}${o.n != null ? ` <span class="du-cuenta ${o.cls || ''}">${o.n}</span>` : ''}</button>`;
+    const tabPan = (T, o) => `<div class="du-panel du-p-${o.k}" data-panel="${o.k}" ${T === o.k ? '' : 'hidden'}>${o.html}</div>`;
+    function vistaDatos(x, p) {
+      const P = partesDatos(x, p), T = P.tabs.some((o) => o.k === st.tab) ? st.tab : 'mercancias';
+      return `${P.resumen}<div class="du-datos"><div class="du-tabs" role="tablist">${P.tabs.map((o) => tabBtn(T, o)).join('')}${P.herr}</div>${P.tabs.map((o) => tabPan(T, o)).join('')}</div>`;
     }
 
     function vistaEtapas() {
@@ -523,7 +528,12 @@
     }
     ['dragover', 'dragleave', 'drop'].forEach((t) => cont.addEventListener(t, soltar));
     cont.addEventListener('toggle', toggle, true);
-    return { cargar, html, click, change, submit, avisoIngreso, trasCrear, limpiar, ajustar, estado: st };
+    function pestanas() {
+      const p = poliza(), x = st.duca?.datos; if (!p || !x) return null;
+      const P = partesDatos(x, p);
+      return { herr: P.herr, tabs: [{ k: 'resumen', t: '<i class="ti ti-file-certificate" aria-hidden="true"></i> DUCA', html: P.resumen }, ...P.tabs.map((o) => (o.k === 'mercancias' ? { ...o, t: '<i class="ti ti-package" aria-hidden="true"></i> Mercancías' } : o))] };
+    }
+    return { lado: () => html(true), pestanas, tabBtn, tabPan, cargar, html, click, change, submit, avisoIngreso, trasCrear, limpiar, ajustar, estado: st };
   }
 
   window.COM_DUCA = { controlador, leerHojas, analizar, leer: async (buf) => analizar(await leerHojas(buf)), validar, ETAPAS, ALTERNAS, flujo, siguiente, orden, nombreEtapa, fechaIso };
