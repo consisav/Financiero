@@ -8999,7 +8999,12 @@ select.cxa-edit.cxa-txt { width: auto; max-width: 100%; }
 
 /* ===== Caja y Bancos · Procesos: carga del estado de cuenta (bec-) y cierre mensual (bcm-) ===== */
 .bec-form, .bcm-form { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-.bec-cta select { min-width: 280px; }
+.bec .bk-filtros { grid-template-columns: auto minmax(200px, 1fr) minmax(340px, 2.3fr) 110px minmax(140px, 170px) auto; align-items: end; }
+.bec .bk-filtros .campo { min-width: 0; }
+.bec .bk-filtros :is(select, input) { width: 100%; min-width: 0; }
+.bec .bk-filtros .oc-extra:empty { display: none; }
+@media (max-width: 1400px) { .bec .bk-filtros { grid-template-columns: minmax(200px, 1fr) minmax(300px, 1.9fr) 110px minmax(140px, 170px); } .bec .bk-filtros .ta-titulo { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .bec .bk-filtros { grid-template-columns: 1fr 1fr; } .bec .bk-filtros .bec-cta { grid-column: 1 / -1; } }
 .bec-banda { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--panel); }
 .bec-cuenta, .bec-archivo { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .bec-cuenta > i, .bec-archivo > i { font-size: 22px; color: var(--acento); }
