@@ -8684,3 +8684,5 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 .du-hist { margin-top: 8px; font-size: 12.5px; } .du-hist summary { cursor: pointer; color: var(--tenue); }
 .du-hist table { width: 100%; border-collapse: collapse; margin-top: 4px; } .du-hist td { padding: 4px 6px; border-bottom: 1px solid var(--borde); }
 @media (max-width: 1200px) { .du-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .du-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } .du-dos { grid-template-columns: 1fr; } .du-pasos { flex-wrap: wrap; } .du-pasos li { flex-basis: 22%; } }
+.du-pie { margin: 0; font-size: 12px; }
+.com-enc .du-lleno { background: #eef6ff; border-color: var(--cl-azul-borde, #9cc3f5); }

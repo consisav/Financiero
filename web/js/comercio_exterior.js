@@ -170,7 +170,7 @@
         graficas: [G().barras('Composición del costo de la importación (Q)', [['Valor FOB', C.tot.fob_q], ['Flete', C.tot.flete_q], ['Seguro', C.tot.seguro_q], ['DAI', C.tot.dai_q], ['Gastos locales', C.tot.gastos_q]].map(([t, v]) => ({ etiqueta: t, valor: v, texto: `${q(v)} · ${C.tot.costo_total_q ? ((v / C.tot.costo_total_q) * 100).toFixed(1) : 0} %` })))] };
     }
     function pintar() {
-      if (nueva) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Nueva póliza de importación</div>${encabezado(null)}</div>`; return; }
+      if (nueva) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Nueva póliza de importación</div>${D.html()}${encabezado(null)}</div>`; return; }
       const p = actual;
       if (!p) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-file-import" aria-hidden="true"></i> No hay pólizas${f.estado !== 'TODAS' ? ` ${f.estado.toLowerCase()}s` : ''} en ${f.anio}. ${ctx.admin && modo !== 'LIQ' ? 'Crea una con «Nueva póliza».' : ''}</p></div>`; return; }
       const c = cfgCosto(), C = c.C, ed = ctx.admin && p.estado === 'REGISTRADA';
@@ -204,7 +204,8 @@
         const v = leerEnc(el); if (!v.proveedor_nombre) { err.textContent = 'Escribe el proveedor.'; return; }
         const r = nueva ? await sb.from('com_polizas').insert({ ...v, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0 }).select('id').single() : await sb.from('com_polizas').update(v).eq('id', actual.id).select('id').single();
         if (r.error) { err.textContent = window.UI.traducirError(r.error); return; }
-        nueva = false; window.FIN.aviso('Póliza guardada'); return cargar(r.data.id);
+        const conDuca = nueva && D.estado.borrador; if (conDuca) await D.trasCrear(r.data.id);
+        nueva = false; if (!conDuca) window.FIN.aviso('Póliza guardada'); return cargar(r.data.id);
       }
       if (e.target.matches('.com-lin')) {
         const t = el.producto.value.trim(); const pr = B.productos.find((x) => etqProd(x) === t || x.codigo_producto === t);
@@ -224,8 +225,8 @@
       if (e.target.closest('[data-duca]')) return D.click(e);
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfgCosto(), ex.dataset.exp) : null;
       const a = e.target.closest('[data-accion]')?.dataset.accion;
-      if (a === 'nueva') { nueva = true; actual = null; return pintar(); }
-      if (a === 'cancelar') { nueva = false; return cargar(); }
+      if (a === 'nueva') { nueva = true; actual = null; D.limpiar(); return pintar(); }
+      if (a === 'cancelar') { nueva = false; D.limpiar(); return cargar(); }
       if (a === 'liquidar') { const C = costear(actual, lineas, gastos, B); if (!lineas.length) return window.FIN.aviso('Agrega los productos'); if (!confirm(`¿Liquidar la póliza ${actual.numero}?\n\nCIF ${q(C.tot.cif_q)} · DAI ${q(C.tot.dai_q)} · IVA ${q(C.tot.iva_q)} · gastos ${q(C.tot.gastos_q)}\nCosto total ${q(C.tot.costo_total_q)}`)) return; const { error } = await sb.rpc('com_liquidar_poliza', { p_id: actual.id, p_lineas: C.lineas, p_totales: C.tot }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Póliza liquidada'); return cargar(); }
       if (a === 'ingresar') { const sinLevante = D.avisoIngreso(); if (!confirm(`${sinLevante ? `${sinLevante}\n\n` : ''}¿Ingresar los productos a la bodega con su costo liquidado?`)) return; const { data, error } = await sb.rpc('com_ingresar_inventario', { p_id: actual.id }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso(`${data} producto(s) ingresado(s) a la bodega`); return cargar(); }
       if (a === 'anular') { const m = prompt('Motivo de la anulación:'); if (!m) return; const { error } = await sb.rpc('com_anular_poliza', { p_id: actual.id, p_motivo: m }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); return cargar(); }
