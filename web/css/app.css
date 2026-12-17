@@ -8837,3 +8837,37 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 .du-lado .du-etapa-form .boton { grid-column: 3; align-self: end; }
 .du-lado .du-etapa-form > label:nth-of-type(3) { grid-column: 2 / 4; }
 .du-lado .du-adj-der { min-width: 0; } .du-lado .du-adj > .boton { flex: none; }
+/* Póliza · pestaña Costeo compacta */
+.cxc-comp { flex: none; display: grid; grid-template-columns: auto minmax(160px, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 6px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); font-size: 12px; }
+.cxc-tit { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--tenue); }
+.cxc-barra { display: flex; height: 12px; border-radius: 4px; overflow: hidden; gap: 2px; background: var(--panel); }
+.cxc-barra i { display: block; min-width: 3px; }
+.cxc-ley { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--tenue); }
+.cxc-ley span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .cxc-ley b { color: var(--texto); font-weight: 600; }
+.cxc-ley i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.cxc-meta { color: var(--tenue); white-space: nowrap; }
+.cxc-fob { background: #2a78d6; } .cxc-fle { background: #1baf9a; } .cxc-seg { background: #8a63d2; } .cxc-dai { background: #e0912f; } .cxc-gas { background: #7d8796; }
+.cxc-tabla table { table-layout: fixed; font-size: 12px; }
+.cxc-tabla col.cxc-c-n { width: 34px; } .cxc-tabla col.cxc-c-m { width: 7.2%; }
+.cxc-tabla th { white-space: normal; line-height: 1.15; vertical-align: bottom; }
+.cxc-tabla th small { display: block; font-weight: 400; text-transform: none; }
+.cxc-tabla td { vertical-align: top; padding: 4px 6px; }
+.cxc-tabla td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cxc-tabla td.num small { display: block; font-size: 10.5px; color: var(--tenue); }
+.cxc-tabla .cxc-p div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.cxc-tabla .cxc-p small { display: block; font-size: 10.5px; color: var(--tenue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cxc-tabla .cxc-f { font-weight: 600; } .cxc-tabla .cxc-u { font-weight: 700; color: var(--acento); }
+.cxc-tabla .cxc-iva { color: var(--tenue); }
+.cxc-tabla tbody tr:hover td { background: var(--fondo); }
+.cxc-tabla tr.cxc-quitar { cursor: pointer; }
+.cxc-tabla tfoot td { position: sticky; bottom: 0; white-space: nowrap; }
+@media (max-width: 1500px) { .cxc-tabla { font-size: 11.5px; } .cxc-tabla col.cxc-c-m { width: 7.6%; } .cxc-comp { grid-template-columns: auto minmax(120px, 1fr) auto; } .cxc-meta { display: none; } }
+.cxc-tabla table { table-layout: auto; }
+.cxc-tabla col.cxc-c-m, .cxc-tabla col.cxc-c-n { width: auto; }
+.cxc-tabla td.cxc-p { width: 100%; max-width: 0; }
+.cxc-tabla th.num { white-space: nowrap; }
+.cxp-trabajo .com-lin { display: grid !important; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .7fr) minmax(0, .7fr) minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1fr) auto; gap: 6px; align-items: end; }
+.cxp-trabajo .com-lin .campo { margin: 0; min-width: 0; grid-column: auto !important; }
+.cxp-trabajo .com-lin .campo input, .cxp-trabajo .com-lin .campo select { width: 100%; box-sizing: border-box; min-width: 0; }
+.cxp-trabajo .com-lin .boton { white-space: nowrap; }
+.cxp-trabajo .com-lin .modal-error { grid-column: 1 / -1; margin: 0; }
