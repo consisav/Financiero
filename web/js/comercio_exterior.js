@@ -125,7 +125,7 @@
     const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: 'Import. y export. · Importaciones' });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: modo === 'LIQ' ? 'REGISTRADA' : 'TODAS' };
-    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false;
+    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], adjuntos = [], faltaAdj = false, nueva = false;
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
@@ -136,7 +136,7 @@
       if (f.estado !== 'TODAS') qy = qy.eq('estado', f.estado);
       lista0 = (await qy).data || [];
       actual = lista0.find((p) => p.id === id) || (nueva ? null : lista0[0]) || null;
-      if (actual) { const [l, g] = await Promise.all([sb.from('com_poliza_lineas').select('*').eq('poliza_id', actual.id).order('linea'), sb.from('com_gastos').select('*').eq('poliza_id', actual.id).order('id')]); lineas = l.data || []; gastos = g.data || []; } else { lineas = []; gastos = []; }
+      if (actual) { const [l, g, ad] = await Promise.all([sb.from('com_poliza_lineas').select('*').eq('poliza_id', actual.id).order('linea'), sb.from('com_gastos').select('*').eq('poliza_id', actual.id).order('id'), sb.from('com_poliza_adjuntos').select('*').eq('poliza_id', actual.id).order('numero')]); lineas = l.data || []; gastos = g.data || []; adjuntos = ad.data || []; faltaAdj = !!ad.error; } else { lineas = []; gastos = []; adjuntos = []; }
       await D.cargar();
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Estado</span><select name="estado">${['TODAS', 'REGISTRADA', 'LIQUIDADA', 'INGRESADA', 'ANULADA'].map((x) => `<option ${f.estado === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
         <label class="campo"><span>Póliza</span><select name="pol">${lista0.map((p) => `<option value="${p.id}" ${actual?.id === p.id ? 'selected' : ''}>No. ${p.numero} · ${esc(p.duca || 'sin DUCA')} · ${esc(p.proveedor_nombre)} · ${p.estado}</option>`).join('') || '<option value="">Sin pólizas</option>'}</select></label>`,
@@ -178,6 +178,80 @@
         <tbody>${filas || '<tr><td colspan="13" class="tk-vacio">Sin productos: agrégalos arriba o aplica la DUCA.</td></tr>'}</tbody>
         ${lineas.length ? `<tfoot><tr><td colspan="2">Total · ${lineas.length} producto(s)</td><td class="num">${sum(lineas.map((l) => num(l.cantidad))).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num">${m(sum(lineas.map((l) => l.fob_moneda)))}</td><td class="num">${tc('fob_q')}</td><td class="num">${tc('flete_q')}</td><td class="num">${tc('seguro_q')}</td><td class="num">${tc('cif_q')}</td><td class="num">${tc('dai_q')}</td><td class="num">${tc('iva_q')}</td><td class="num">${tc('gastos_q')}</td><td class="num">${tc('costo_total_q')}</td><td></td></tr></tfoot>` : ''}</table></div>`;
     }
+    // Documentos adjuntos de la póliza (además de la DUCA): numeral, descripción y PDF en el bucket privado.
+    const ADJ_BUCKET = 'comercio-exterior';
+    const ADJ_TIPOS = ['Factura comercial del exterior', 'Conocimiento de embarque (BL)', 'Guía aérea', 'Carta de porte', 'Lista de empaque', 'Certificado de origen', 'Póliza o certificado de seguro', 'Permiso sanitario o fitosanitario', 'Factura de flete internacional', 'Factura del agente aduanal', 'Factura de almacenaje', 'Boleta de pago de impuestos (SAT)', 'Declaración del valor en aduana (DVA)', 'Otro documento'];
+    const adjYo = () => String(window.FIN.perfil?.()?.usuario || window.FIN.perfil?.()?.nombre || '').toUpperCase() || null;
+    const adjDia = (d) => { if (!d) return '—'; const x = new Date(d), p2 = (n) => String(n).padStart(2, '0'); return fmt.fechaDia(`${x.getFullYear()}-${p2(x.getMonth() + 1)}-${p2(x.getDate())}`); };
+    const adjErr = (e) => (/com_poliza_adjuntos/.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 457 (documentos adjuntos de la póliza).' : window.UI.traducirError(e));
+    const adjPdf = (file) => (!file ? 'Elige el PDF del documento' : file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name) ? 'El documento debe ser un PDF' : file.size > 15728640 ? 'El PDF pasa de 15 MB' : '');
+    let adjCambiar = null;
+    function vistaAdjuntos() {
+      if (faltaAdj) return '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Falta ejecutar en Supabase el script 457 (documentos adjuntos de la póliza).</p>';
+      const ed = ctx.admin, sig = adjuntos.reduce((m, a) => Math.max(m, a.numero), 0) + 1;
+      const filas = adjuntos.map((a) => `<tr data-a="${a.id}"><td class="cxa-n">${ed ? `<input type="number" min="1" class="cxa-edit cxa-num" name="numero" value="${a.numero}" aria-label="Numeral">` : a.numero}</td>
+        <td>${ed ? `<input class="cxa-edit cxa-txt" name="descripcion" list="cxa-tipos" value="${esc(a.descripcion)}" aria-label="Descripción del documento">` : esc(a.descripcion)}</td>
+        <td>${a.pdf_ruta ? `<span class="du-archivo cxa-pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><span><b title="${esc(a.pdf_nombre || '')}">${esc(a.pdf_nombre || 'documento.pdf')}</b><small>${a.pdf_tamano ? `${Math.max(1, Math.round(a.pdf_tamano / 1024))} KB · ` : ''}${esc(a.pdf_subido_por || '—')} · ${adjDia(a.pdf_subido_en)}</small></span></span>` : '<span class="du-nota">Sin PDF</span>'}</td>
+        <td class="cxa-acc">${a.pdf_ruta ? '<button type="button" class="boton secundario-sm" data-adj="ver"><i class="ti ti-eye" aria-hidden="true"></i> Ver</button>' : ''}${ed ? `<button type="button" class="boton secundario-sm" data-adj="cambiar" title="${a.pdf_ruta ? 'Reemplazar el PDF' : 'Adjuntar el PDF'}" aria-label="${a.pdf_ruta ? 'Reemplazar el PDF' : 'Adjuntar el PDF'}"><i class="ti ${a.pdf_ruta ? 'ti-refresh' : 'ti-paperclip'}" aria-hidden="true"></i></button><button type="button" class="boton secundario-sm rp-peligro" data-adj="quitar" title="Quitar el documento" aria-label="Quitar el documento"><i class="ti ti-trash" aria-hidden="true"></i></button>` : ''}</td></tr>`).join('');
+      return `${ed ? `<form class="cxa-form" novalidate><label class="campo cxa-no"><span>No.</span><input type="number" min="1" name="numero" value="${sig}"></label><label class="campo cxa-desc"><span>Descripción del documento</span><input name="descripcion" list="cxa-tipos" placeholder="Factura comercial, BL, certificado de origen…" autocomplete="off"></label>
+        <label class="cxa-archivo"><input type="file" accept="application/pdf" name="archivo"><i class="ti ti-file-upload" aria-hidden="true"></i><span><b>Elegir el PDF</b><small>o arrástralo aquí · máximo 15 MB</small></span></label><button type="submit" class="boton primario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntar</button></form>` : ''}
+        <div class="du-tabla cxa-tabla"><table><thead><tr><th>No.</th><th>Descripción del documento</th><th>Adjunto PDF</th><th></th></tr></thead><tbody>${filas || '<tr><td colspan="4" class="tk-vacio">Sin documentos adjuntos.</td></tr>'}</tbody></table></div>
+        <datalist id="cxa-tipos">${ADJ_TIPOS.map((t) => `<option value="${esc(t)}"></option>`).join('')}</datalist><input type="file" accept="application/pdf" data-adj-archivo hidden>`;
+    }
+    async function adjSubir(file) {
+      const ruta = `${ctx.sel.loc}/poliza-${actual.id}/adjunto-${Date.now()}.pdf`;
+      const up = await sb.storage.from(ADJ_BUCKET).upload(ruta, file, { contentType: 'application/pdf', upsert: false }); if (up.error) throw up.error;
+      return { pdf_ruta: ruta, pdf_nombre: file.name, pdf_tamano: file.size, pdf_subido_por: adjYo(), pdf_subido_en: new Date().toISOString() };
+    }
+    const adjRecargar = () => { D.estado.tab = 'adjuntos'; return cargar(); };
+    const ADJ = {
+      async submit(e) {
+        e.preventDefault(); const el = e.target.elements, n = Math.trunc(Number(el.numero.value)), d = el.descripcion.value.trim(), file = el.archivo.files[0];
+        if (!(n > 0)) return window.FIN.aviso('Indica el numeral del documento');
+        if (!d) return window.FIN.aviso('Escribe la descripción del documento');
+        if (adjuntos.some((a) => a.numero === n)) return window.FIN.aviso(`Ya hay un documento con el No. ${n}`);
+        const m = adjPdf(file); if (m) return window.FIN.aviso(m);
+        let pdf = null;
+        try {
+          window.FIN.aviso('Subiendo el documento…'); pdf = await adjSubir(file);
+          const r = await sb.from('com_poliza_adjuntos').insert({ poliza_id: actual.id, numero: n, descripcion: d, ...pdf }); if (r.error) throw r.error;
+          window.FIN.aviso(`Documento No. ${n} adjuntado`); return adjRecargar();
+        } catch (err) { if (pdf) await sb.storage.from(ADJ_BUCKET).remove([pdf.pdf_ruta]); window.FIN.aviso(adjErr(err)); }
+      },
+      async click(e) {
+        const b = e.target.closest('[data-adj]'), a = adjuntos.find((x) => x.id === Number(b.closest('tr[data-a]')?.dataset.a)); if (!a) return;
+        if (b.dataset.adj === 'ver') {
+          const w = window.open('', '_blank');
+          try { const r = await sb.storage.from(ADJ_BUCKET).createSignedUrl(a.pdf_ruta, 600); if (r.error) throw r.error; if (w) w.location = r.data.signedUrl; else window.open(r.data.signedUrl, '_blank'); }
+          catch (err) { if (w) w.close(); window.FIN.aviso(adjErr(err)); }
+        } else if (b.dataset.adj === 'cambiar') { adjCambiar = a.id; cont.querySelector('[data-adj-archivo]')?.click(); }
+        else if (b.dataset.adj === 'quitar') {
+          if (!confirm(`¿Quitar el documento No. ${a.numero} «${a.descripcion}»? Se borra su PDF y no se puede deshacer.`)) return;
+          const r = await sb.from('com_poliza_adjuntos').delete().eq('id', a.id); if (r.error) return window.FIN.aviso(adjErr(r.error));
+          if (a.pdf_ruta) await sb.storage.from(ADJ_BUCKET).remove([a.pdf_ruta]);
+          window.FIN.aviso('Documento quitado'); return adjRecargar();
+        }
+      },
+      change(e) {
+        const t = e.target;
+        if (t.matches('.cxa-form input[name="archivo"]')) { const lb = t.closest('.cxa-archivo'), fl = t.files[0]; lb.classList.toggle('cxa-lleno', !!fl); lb.querySelector('b').textContent = fl ? fl.name : 'Elegir el PDF'; lb.querySelector('small').textContent = fl ? `${Math.max(1, Math.round(fl.size / 1024))} KB` : 'o arrástralo aquí · máximo 15 MB'; return true; }
+        if (t.matches('[data-adj-archivo]')) {
+          const fl = t.files[0], a = adjuntos.find((x) => x.id === adjCambiar); t.value = ''; adjCambiar = null; if (!a || !fl) return true;
+          const m = adjPdf(fl); if (m) { window.FIN.aviso(m); return true; }
+          (async () => { let pdf = null; try { window.FIN.aviso('Subiendo el PDF…'); pdf = await adjSubir(fl); const r = await sb.from('com_poliza_adjuntos').update(pdf).eq('id', a.id); if (r.error) throw r.error; if (a.pdf_ruta) await sb.storage.from(ADJ_BUCKET).remove([a.pdf_ruta]); window.FIN.aviso('PDF actualizado'); adjRecargar(); } catch (err) { if (pdf) await sb.storage.from(ADJ_BUCKET).remove([pdf.pdf_ruta]); window.FIN.aviso(adjErr(err)); } })();
+          return true;
+        }
+        if (t.matches('.cxa-edit')) {
+          const a = adjuntos.find((x) => x.id === Number(t.closest('tr[data-a]')?.dataset.a)); if (!a) return true;
+          const v = t.name === 'numero' ? Math.trunc(Number(t.value)) : t.value.trim();
+          if (t.name === 'numero' && (!(v > 0) || adjuntos.some((x) => x.id !== a.id && x.numero === v))) { window.FIN.aviso(v > 0 ? `Ya hay un documento con el No. ${v}` : 'Numeral no válido'); t.value = a.numero; return true; }
+          if (t.name === 'descripcion' && !v) { window.FIN.aviso('La descripción no puede quedar vacía'); t.value = a.descripcion; return true; }
+          (async () => { const r = await sb.from('com_poliza_adjuntos').update({ [t.name]: v }).eq('id', a.id); if (r.error) { window.FIN.aviso(adjErr(r.error)); t.value = a[t.name]; } else { a[t.name] = v; window.FIN.aviso('Documento actualizado'); if (t.name === 'numero') adjRecargar(); } })();
+          return true;
+        }
+        return false;
+      }
+    };
     function cfgCosto() {
       const C = costear(actual, lineas, gastos, B), p = actual;
       const filas = lineas.map((l, i) => { const c = C.lineas[i], pr = B.productos.find((x) => x.id === l.producto_id), pa = B.partidas.find((x) => x.id === l.partida_id); return { valores: [l.linea, pr ? (pr.codigo_producto || String(pr.codigo)) : '', l.descripcion, pa?.codigo || '', num(l.cantidad), r2(num(l.fob_moneda)), c.fob_q, c.flete_q, c.seguro_q, c.cif_q, c.dai_pct / 100, c.dai_q, c.iva_q, c.gastos_q, c.costo_total_q, c.costo_unitario_q], attr: `data-l="${l.id}"` }; });
@@ -198,6 +272,7 @@
       const pest = [{ k: 'costo', t: '<i class="ti ti-calculator" aria-hidden="true"></i> Costeo', n: lineas.length, html: `${ed ? `<form class="pf-modform com-lin" novalidate><label class="campo sat-ancho"><span>Producto</span><input name="producto" list="com-prods" placeholder="Nombre o código" autocomplete="off"></label><label class="campo"><span>Descripción</span><input name="descripcion"></label><label class="campo"><span>Partida</span><select name="partida">${opt(B.partidas, '', 'id', (x) => `${x.codigo} (${x.dai} %)`)}</select></label><label class="campo"><span>Cantidad</span><input type="number" name="cantidad" step="any" min="0"></label><label class="campo"><span>Peso kg</span><input type="number" name="peso" step="any" min="0" value="0"></label><label class="campo"><span>FOB (moneda)</span><input type="number" name="fob" step="0.01" min="0"></label><label class="campo"><span>Lote</span><input name="lote"></label><label class="campo"><span>Vence</span><input type="date" name="vence"></label><button type="submit" class="boton primario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar producto</button><p class="modal-error tk-error" role="alert"></p></form><datalist id="com-prods">${B.productos.map((x) => `<option value="${esc(etqProd(x))}"></option>`).join('')}</datalist>` : ''}${vistaCosteo(c)}` },
         ...(P ? P.tabs : []),
         { k: 'gastos', t: '<i class="ti ti-receipt" aria-hidden="true"></i> Gastos', n: gastos.length, html: `${ed ? `<form class="pf-modform com-gas" novalidate><label class="campo"><span>Tipo</span><select name="tipo">${['AGENTE ADUANAL', 'ALMACENAJE', 'TRANSPORTE INTERNO', 'MANEJO Y ESTIBA', 'FLETE LOCAL', 'SEGURO LOCAL', 'TRÁMITES', 'OTROS'].map((x) => `<option>${x}</option>`).join('')}</select></label><label class="campo"><span>Proveedor</span><input name="proveedor"></label><label class="campo"><span>Documento</span><input name="documento"></label><label class="campo"><span>Monto sin IVA Q</span><input type="number" name="monto" step="0.01" min="0"></label><label class="campo"><span>IVA Q</span><input type="number" name="iva" step="0.01" min="0" value="0"></label><label class="pc-check"><input type="checkbox" name="costo" checked> Va al costo</label><button type="submit" class="boton secundario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar gasto</button></form>` : ''}${tabla({ columnas: [col('Tipo', 'texto'), col('Proveedor', 'texto'), col('Documento', 'texto'), col('Monto Q', 'monto'), col('IVA Q', 'monto'), col('Al costo', 'texto')], filas: gastos.map((g) => ({ valores: [g.tipo, g.proveedor || '', g.documento || '', r2(g.monto_q), r2(g.iva_q), g.al_costo ? 'Sí' : 'No'], attr: `data-g="${g.id}"` })), vacio: 'Sin gastos locales.' }, false)}` },
+        { k: 'adjuntos', t: '<i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntos', n: faltaAdj ? null : adjuntos.length, html: vistaAdjuntos() },
         { k: 'encabezado', t: '<i class="ti ti-forms" aria-hidden="true"></i> Encabezado', html: encabezado(p) }];
       const T = pest.some((o) => o.k === D.estado.tab) ? D.estado.tab : ed && !lineas.length ? 'encabezado' : 'costo';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico cxp">
@@ -213,9 +288,10 @@
       incoterm: el.incoterm.value || null, moneda_id: Number(el.moneda_id.value) || null, tipo_cambio: num(el.tipo_cambio.value) || 1, aduana_id: Number(el.aduana_id.value) || null, agente_id: Number(el.agente_id.value) || null, transportista_id: Number(el.transportista_id.value) || null,
       documento_transporte: el.documento_transporte.value.trim() || null, contenedor: el.contenedor.value.trim() || null, flete_moneda: num(el.flete_moneda.value), seguro_moneda: num(el.seguro_moneda.value), metodo_prorrateo: el.metodo_prorrateo.value, bodega_id: Number(el.bodega_id.value) || null, observaciones: el.observaciones.value.trim() || null,
       proveedor_id: B.proveedores.find((x) => x.nombre_comercial === el.proveedor_nombre.value.trim())?.id || null });
-    cont.addEventListener('change', (e) => { if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
+    cont.addEventListener('change', (e) => { if (ADJ.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
     cont.addEventListener('submit', async (e) => {
       if (e.target.matches('.du-etapa-form')) return D.submit(e);
+      if (e.target.matches('.cxa-form')) return ADJ.submit(e);
       e.preventDefault();
       const el = e.target.elements, err = e.target.querySelector('.modal-error');
       if (e.target.matches('.com-enc')) {
@@ -241,6 +317,7 @@
     });
     cont.addEventListener('click', async (e) => {
       if (e.target.closest('[data-duca]')) return D.click(e);
+      if (e.target.closest('[data-adj]')) return ADJ.click(e);
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfgCosto(), ex.dataset.exp) : null;
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'nueva') { nueva = true; actual = null; D.limpiar(); return pintar(); }

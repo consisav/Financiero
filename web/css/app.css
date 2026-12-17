@@ -8871,3 +8871,22 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 .cxp-trabajo .com-lin .campo input, .cxp-trabajo .com-lin .campo select { width: 100%; box-sizing: border-box; min-width: 0; }
 .cxp-trabajo .com-lin .boton { white-space: nowrap; }
 .cxp-trabajo .com-lin .modal-error { grid-column: 1 / -1; margin: 0; }
+/* Póliza · pestaña Adjuntos */
+.cxa-form { flex: none; display: grid; grid-template-columns: 80px minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); }
+.cxa-form .campo { margin: 0; min-width: 0; } .cxa-form .campo input { width: 100%; box-sizing: border-box; }
+.cxa-archivo { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 10px; border: 1.5px dashed var(--borde); border-radius: 8px; background: var(--panel); cursor: pointer; }
+.cxa-archivo:hover, .cxa-archivo:focus-within { border-color: var(--acento); background: var(--acento-fondo); }
+.cxa-archivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.cxa-archivo > .ti { font-size: 20px; color: var(--acento); }
+.cxa-archivo span { min-width: 0; line-height: 1.15; } .cxa-archivo b { display: block; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cxa-archivo small { display: block; font-size: 11px; color: var(--tenue); }
+.cxa-archivo.cxa-lleno { border-style: solid; border-color: var(--ok, #1a7f4b); }
+.cxa-archivo.cxa-lleno > .ti { color: #c0392b; }
+.cxa-tabla { flex: 1 1 auto; min-height: 0; }
+.cxa-tabla td { vertical-align: middle; white-space: normal; }
+.cxa-tabla th:first-child, .cxa-tabla td.cxa-n { width: 70px; }
+.cxa-tabla td:nth-child(2) { width: 42%; }
+.cxa-num { width: 56px; } .cxa-txt { width: 100%; box-sizing: border-box; }
+.cxa-edit { height: 28px; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; font: inherit; background: transparent; }
+.cxa-edit:hover, .cxa-edit:focus { border-color: var(--borde); background: var(--panel); }
+.cxa-pdf { max-width: 100%; box-sizing: border-box; } .cxa-pdf b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+.cxa-acc { text-align: right; white-space: nowrap; } .cxa-acc .boton { margin-left: 4px; }
