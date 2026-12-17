@@ -298,7 +298,8 @@ window.MODULOS = [
             { id: 'cajas-chicas', nombre: 'Cajas chicas', icono: 'ti-cash-register', descripcion: 'Selección de la caja a operar y su administración: subcajas por mes, anticipo, adelanto y liquidación, documentos con su desglose fiscal, detalle contable y póliza.' },
             { id: 'liquidacion-cajas-chicas', nombre: 'Liquidación de Cajas Chicas', icono: 'ti-file-check', descripcion: 'Subcajas por liquidar de una caja o de todas, con su anticipo y adelanto; se liquidan con una nota o un cheque y generan su póliza.' }
           ]
-        },
+        }
+      ],
       procesos: [
         {
           subgrupo: 'Procesos',
@@ -308,7 +309,6 @@ window.MODULOS = [
             { id: 'cierre-mensual-bancos', nombre: 'Cierre mensual', icono: 'ti-lock', descripcion: 'Revisión y cierre del mes de todas las cuentas bancarias: guarda los saldos y bloquea los documentos de ese mes.' }
           ]
         }
-      ]
       ]
     },
     opciones: {
