@@ -170,7 +170,7 @@
         graficas: [G().barras('Composición del costo de la importación (Q)', [['Valor FOB', C.tot.fob_q], ['Flete', C.tot.flete_q], ['Seguro', C.tot.seguro_q], ['DAI', C.tot.dai_q], ['Gastos locales', C.tot.gastos_q]].map(([t, v]) => ({ etiqueta: t, valor: v, texto: `${q(v)} · ${C.tot.costo_total_q ? ((v / C.tot.costo_total_q) * 100).toFixed(1) : 0} %` })))] };
     }
     function pintar() {
-      if (nueva) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Nueva póliza de importación</div>${D.html()}${encabezado(null)}</div>`; return; }
+      if (nueva) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Nueva póliza de importación</div>${D.html()}${encabezado(null)}</div>`; D.ajustar(); return; }
       const p = actual;
       if (!p) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-file-import" aria-hidden="true"></i> No hay pólizas${f.estado !== 'TODAS' ? ` ${f.estado.toLowerCase()}s` : ''} en ${f.anio}. ${ctx.admin && modo !== 'LIQ' ? 'Crea una con «Nueva póliza».' : ''}</p></div>`; return; }
       const c = cfgCosto(), C = c.C, ed = ctx.admin && p.estado === 'REGISTRADA';
