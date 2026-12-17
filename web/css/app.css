@@ -9005,7 +9005,6 @@ select.cxa-edit.cxa-txt { width: auto; max-width: 100%; }
 .bec-cuenta > i, .bec-archivo > i { font-size: 22px; color: var(--acento); }
 .bec-cuenta div, .bec-archivo div { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .bec-cuenta small, .bec-archivo small { font-size: 11px; color: var(--tenue); }
-.bec-archivo b { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bec-cerrado { color: var(--error); font-weight: 600; }
 .bec-nota { color: var(--tenue); font-size: 12.5px; margin: 0; }
 .bec-subir { display: flex; align-items: flex-end; gap: 6px; }
@@ -9032,13 +9031,13 @@ select.cxa-edit.cxa-txt { width: auto; max-width: 100%; }
 .bec-tabla th, .bec-tabla td { padding: 4px 8px; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: middle; }
 .bec-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bec-tabla tfoot td { font-weight: 600; background: var(--fondo); position: sticky; bottom: 0; }
-.bec-desc { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bec-desc { overflow: hidden; }
 .bec-c-acc { white-space: nowrap; text-align: right !important; width: 1%; }
 .bec-c-acc .boton { height: 24px; padding: 0 8px; font-size: 12px; }
 .bec-c-acc .icono-boton { width: 24px; height: 24px; }
 .bec-pendiente { background: #fffaf0; }
 .bec-ignorada td { color: var(--tenue); }
-.bec-ignorada .bec-desc, .bec-ignorada .num { text-decoration: line-through; }
+.bec-ignorada .bec-desc, .bec-ignorada .num { text-decoration: line-through; } .bec-ignorada .bec-deb, .bec-ignorada .bec-cre { color: var(--tenue); }
 .bec-mov { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .bec-mov i { color: var(--verde-t); } .bec-mov small { color: var(--tenue); overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .bec-pend { color: #b45309; font-weight: 500; white-space: nowrap; }
@@ -9054,6 +9053,62 @@ tr.abierta td { background: var(--acento-fondo); }
 .bec-nota-c .campo { flex: 1; min-width: 0; } .bec-nota-c .bec-tc { flex: 0 0 110px; }
 .bec-nota-c input { width: 100%; height: 30px; }
 .bec-vacio { padding: 30px 10px; }
+/* Encabezado (opción A): identidad de la cuenta, archivo y ecuación de saldos */
+.bec-cab { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 14px 18px; border: 1px solid var(--borde); border-radius: var(--radio) var(--radio) 0 0; background: var(--panel); }
+.bec-cab.solo { border-radius: var(--radio); margin-bottom: 8px; }
+.bec-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.bec-logo { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--azul-f); color: var(--azul-t); font-size: 24px; }
+.bec-tit { min-width: 0; }
+.bec-tit h3 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bec-tit p { margin: 5px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.bec-mon { color: var(--suave); font-size: 12.5px; }
+.bec-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.bec-chip i { font-size: 14px; }
+.bec-chip.az { background: var(--azul-f); color: var(--azul-t); } .bec-chip.ok { background: var(--verde-f); color: var(--verde-t); }
+.bec-chip.amb { background: var(--ambar-f); color: var(--ambar-t); } .bec-chip.gr { background: var(--pizarra-f); color: var(--pizarra-t); }
+.bec-chip.err { background: #fde8e6; color: var(--error); }
+.bec-lado { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.bec-lado label.boton { cursor: pointer; }
+.bec-archivo { display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 480px; padding: 6px 12px; border: 1px dashed var(--borde); border-radius: 10px; }
+.bec-archivo > i { font-size: 22px; color: var(--verde-t); }
+.bec-archivo div { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.bec-archivo b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bec-archivo small { font-size: 11.5px; color: var(--tenue); }
+.bec-fmt { flex-direction: row !important; align-items: center; gap: 6px; } .bec-fmt select { height: 30px; }
+.bec-menu { position: relative; }
+.bec-menu summary { list-style: none; cursor: pointer; } .bec-menu summary::-webkit-details-marker { display: none; }
+.bec-menu-p { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 260px; display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--panel); box-shadow: var(--sombra); }
+.bec-menu-p .campo { margin-bottom: 4px; } .bec-menu-p select { width: 100%; height: 30px; }
+.bec-menu-p button { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 0; border-radius: 8px; background: none; color: var(--texto); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.bec-menu-p button:hover { background: var(--fondo); } .bec-menu-p button.peligro { color: var(--error); }
+.bec-ecu { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr 1.2fr; gap: 8px; align-items: stretch; padding: 0 18px 14px; border: 1px solid var(--borde); border-top: 0; background: var(--panel); }
+.bec-k { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 9px 14px; border: 1px solid var(--borde); border-radius: 11px; background: var(--fondo); }
+.bec-k small { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--tenue); }
+.bec-k b { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bec-op { align-self: center; font-size: 20px; font-weight: 700; color: var(--tenue); }
+.bec-fin { border-color: #bcd3f0; background: var(--acento-fondo); }
+.bec-fin input { width: 100%; height: 28px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--texto); }
+.bec-fin input:hover, .bec-fin input:focus { border-color: #bcd3f0; background: var(--panel); }
+.bec-conc b { font-size: 14.5px; }
+.bec-bar { height: 7px; border-radius: 9px; background: var(--borde); overflow: hidden; }
+.bec-bar span { display: block; height: 100%; border-radius: 9px; background: var(--verde-t); }
+.bec-cuadra { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; } .bec-cuadra.ok { color: var(--verde-t); } .bec-cuadra.mal { color: #b45309; }
+.bec-deb { color: #b23a2b; } .bec-cre { color: var(--verde-t); } .bec-sal { color: var(--suave); }
+.bec-revision { border: 1px solid var(--borde); border-top: 0; border-radius: 0 0 var(--radio) var(--radio); background: var(--panel); gap: 0 !important; }
+.bec-form { gap: 0; } .bec-form > .tk-error:empty { display: none; } .bec-form > .tk-error { margin: 6px 0; }
+.bec-barra { padding: 10px 14px; border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); background: var(--fondo); }
+.bec-esp { flex: 1 1 0; min-width: 0; }
+.bec-barra .bec-buscar input { width: 200px; }
+.bec-tabla th { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--tenue); padding: 8px 10px !important; }
+.bec-tabla td { padding: 7px 10px !important; }
+.bec-desc { max-width: 460px; }
+.bec-tabla .bec-mov small { max-width: 190px; }
+.bec-tabla table { min-width: 0; }
+.bec-d1 { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bec-d2 { display: block; margin-top: 1px; font-size: 11.5px; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bec-tabla tbody td:nth-child(2) { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--suave); }
+.bec-tabla tbody td:first-child { white-space: nowrap; color: var(--suave); }
+@media (max-width: 1200px) { .bec-ecu { grid-template-columns: repeat(2, 1fr); } .bec-op { display: none; } .bec-conc { grid-column: 1 / -1; } }
 .bcm-meses { display: flex; gap: 4px; flex-wrap: wrap; }
 .bcm-meses button { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--borde); border-radius: 16px; background: var(--panel); color: var(--suave); font-size: 12.5px; cursor: pointer; }
 .bcm-meses button.cerrado { color: var(--verde-t); border-color: var(--verde-f); background: var(--verde-f); }

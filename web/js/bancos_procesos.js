@@ -137,7 +137,7 @@
       ]);
       falta = falta460(e.error);
       if (falta) { ctx.pDet.innerHTML = `<p class="vacio">${AVISO460}</p>`; return; }
-      ec = e.data || null; cerrado = c.data?.estado === 'CERRADO';
+      ec = e.data || null; if (ec?.formato && FORMATOS.some((x) => x[0] === ec.formato)) f.formato = ec.formato; cerrado = c.data?.estado === 'CERRADO';
       lineas = [];
       if (ec) { for (let i = 0; ; i += 1000) { const { data } = await sb.from('banco_ec_lineas').select('*').eq('estado_cuenta_id', ec.id).order('linea').range(i, i + 999); lineas.push(...(data || [])); if (!data || data.length < 1000) break; } }
       // Movimientos por conciliar y los ya enlazados a este estado de cuenta (aunque estén conciliados).
@@ -166,59 +166,76 @@
       const enl = new Set(lineas.map((l) => l.movimiento_id).filter(Boolean));
       const soloSistema = ec ? movs.filter((x) => !x.conciliado && !enl.has(x.id) && x.fecha <= finMes(f.anio, f.mes)) : [];
       const deb = q2(lineas.reduce((t, l) => t + Number(l.debito), 0)), cre = q2(lineas.reduce((t, l) => t + Number(l.credito), 0));
+      const nd = lineas.filter((l) => Number(l.debito) > 0).length, nc = lineas.filter((l) => Number(l.credito) > 0).length;
       const cuadre = ec ? q2(Number(ec.saldo_inicial) + cre - deb - Number(ec.saldo_final)) : 0;
       const qb = normal(f.buscar);
       const vis = f.vista === 'SISTEMA' ? [] : lineas.filter((l) => (f.vista === 'TODAS' || l.estado === f.vista) && (!qb || normal(`${l.documento || ''} ${l.descripcion || ''} ${l.debito} ${l.credito}`).includes(qb)));
       const sim = mon?.simbolo || 'Q';
       ctx.pDet.innerHTML = `<div class="bm-form bec-form">
-        <section class="bec-banda">
-          <div class="bec-cuenta"><i class="ti ti-building-bank" aria-hidden="true"></i><div><small>${MESES[f.mes - 1]} ${f.anio}${cerrado ? ' · <b class="bec-cerrado"><i class="ti ti-lock" aria-hidden="true"></i> mes cerrado</b>' : ''}</small><b>${esc(ctx.nombreCuentaBancaria(c))}</b></div></div>
-          <div class="bec-archivo">${ec ? `<i class="ti ti-file-spreadsheet" aria-hidden="true"></i><div><b title="${esc(ec.archivo || '')}">${esc(ec.archivo || 'Estado de cuenta')}</b><small>${lineas.length} líneas · ${esc(FORMATOS.find((x) => x[0] === ec.formato)?.[1] || ec.formato || '')} · ${esc(ec.usuario || '')}</small></div>` : '<span class="bec-nota">Sin estado de cuenta cargado para este mes.</span>'}</div>
-          ${ctx.admin && !cerrado && ec?.estado !== 'APLICADO' ? `<div class="bec-subir">
-            <label class="campo"><span>Formato</span><select name="formato">${FORMATOS.map(([k, t]) => `<option value="${k}" ${f.formato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-            <label class="boton ${ec ? 'secundario-sm' : 'primario-sm'}"><i class="ti ti-upload" aria-hidden="true"></i> ${ec ? 'Cargar de nuevo' : 'Cargar archivo'}<input type="file" accept=".xls,.xlsx,.csv,.txt" data-accion="archivo" hidden></label>
-            <button type="button" class="boton secundario-sm" data-accion="plantilla" title="Plantilla CSV del formato genérico"><i class="ti ti-download" aria-hidden="true"></i> Plantilla</button>
-          </div>` : ''}
-          ${ec ? `<div class="bec-saldos">
-            <span><small>Saldo inicial</small><b>${sim} ${fmt.monto(ec.saldo_inicial)}</b></span>
-            <span><small>Saldo final banco</small>${ed ? `<input type="number" step="0.01" name="saldo_final" value="${ec.saldo_final}" aria-label="Saldo final según el banco">` : `<b>${sim} ${fmt.monto(ec.saldo_final)}</b>`}</span>
-            <span class="${Math.abs(cuadre) < 0.005 ? 'bec-ok' : 'bec-mal'}" title="Saldo inicial + créditos − débitos − saldo final"><small>Cuadre del archivo</small><b>${Math.abs(cuadre) < 0.005 ? '<i class="ti ti-check" aria-hidden="true"></i> Cuadra' : `${sim} ${fmt.monto(cuadre)}`}</b></span>
+        <section class="bec-cab${ec ? '' : ' solo'}">
+          <div class="bec-id">
+            <span class="bec-logo"><i class="ti ti-building-bank" aria-hidden="true"></i></span>
+            <div class="bec-tit"><h3>${esc(ctx.nombreCuentaBancaria(c))}</h3>
+              <p><span class="bec-chip az"><i class="ti ti-calendar" aria-hidden="true"></i> ${MESES[f.mes - 1]} ${f.anio}</span>${mon?.iso ? `<span class="bec-mon">${esc(mon.nombre || '')}${mon.nombre ? ' · ' : ''}${esc(mon.iso)}</span>` : ''}
+              ${ec ? (ec.estado === 'APLICADO' ? '<span class="bec-chip ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Aplicado a la conciliación</span>' : '<span class="bec-chip amb"><i class="ti ti-clock" aria-hidden="true"></i> Cargado, sin aplicar</span>') : '<span class="bec-chip gr"><i class="ti ti-file-off" aria-hidden="true"></i> Sin estado de cuenta</span>'}
+              ${cerrado ? '<span class="bec-chip err"><i class="ti ti-lock" aria-hidden="true"></i> Mes cerrado</span>' : ''}</p></div>
           </div>
-          <div class="bec-acc">
-            <span class="pc-marca ${ec.estado === 'APLICADO' ? 'definitiva' : 'pendiente'}">${ec.estado === 'APLICADO' ? 'Aplicado' : 'Cargado'}</span>
-            ${ctx.admin && !cerrado ? (ec.estado === 'APLICADO'
-              ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir aplicación</button>'
-              : `<button type="button" class="boton secundario-sm" data-accion="cruzar" title="Volver a buscar en el sistema las líneas por revisar"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Cruzar</button>
-                 <button type="button" class="boton secundario-sm rp-peligro" data-accion="quitar" title="Quitar el estado de cuenta cargado"><i class="ti ti-trash" aria-hidden="true"></i></button>
-                 <button type="button" class="boton primario-sm" data-accion="aplicar" ${n.ENLAZADA ? '' : 'disabled'}><i class="ti ti-checks" aria-hidden="true"></i> Aplicar a la conciliación</button>`) : ''}
-          </div>` : ''}
+          <div class="bec-lado">
+            ${ec ? `<div class="bec-archivo"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><div><b title="${esc(ec.archivo || '')}">${esc(ec.archivo || 'Estado de cuenta')}</b><small>${lineas.length} líneas · ${esc(FORMATOS.find((x) => x[0] === ec.formato)?.[1] || ec.formato || '')}${ec.usuario ? ` · ${esc(ec.usuario)}` : ''}</small></div></div>` : ''}
+            ${ctx.admin && !cerrado && ec?.estado !== 'APLICADO' ? (ec ? `
+              <label class="boton secundario-sm"><i class="ti ti-upload" aria-hidden="true"></i> Cargar de nuevo<input type="file" accept=".xls,.xlsx,.csv,.txt" data-accion="archivo" hidden></label>
+              <details class="bec-menu"><summary class="icono-boton" title="Más opciones" aria-label="Más opciones"><i class="ti ti-dots-vertical" aria-hidden="true"></i></summary>
+                <div class="bec-menu-p">
+                  <label class="campo"><span>Formato del archivo</span><select name="formato">${FORMATOS.map(([k, t]) => `<option value="${k}" ${f.formato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+                  <button type="button" data-accion="plantilla"><i class="ti ti-download" aria-hidden="true"></i> Plantilla del formato genérico</button>
+                  <button type="button" class="peligro" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Quitar el estado de cuenta</button>
+                </div></details>` : `
+              <label class="campo bec-fmt"><span>Formato</span><select name="formato">${FORMATOS.map(([k, t]) => `<option value="${k}" ${f.formato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+              <label class="boton primario-sm"><i class="ti ti-upload" aria-hidden="true"></i> Cargar archivo<input type="file" accept=".xls,.xlsx,.csv,.txt" data-accion="archivo" hidden></label>
+              <button type="button" class="boton secundario-sm" data-accion="plantilla" title="Plantilla CSV del formato genérico"><i class="ti ti-download" aria-hidden="true"></i> Plantilla</button>`) : ''}
+          </div>
         </section>
+        ${ec ? `<section class="bec-ecu" aria-label="Saldos del estado de cuenta">
+          <div class="bec-k"><small>Saldo inicial</small><b>${sim} ${fmt.monto(ec.saldo_inicial)}</b></div><span class="bec-op" aria-hidden="true">−</span>
+          <div class="bec-k"><small>Débitos · ${nd}</small><b class="bec-deb">${sim} ${fmt.monto(deb)}</b></div><span class="bec-op" aria-hidden="true">+</span>
+          <div class="bec-k"><small>Créditos · ${nc}</small><b class="bec-cre">${sim} ${fmt.monto(cre)}</b></div><span class="bec-op" aria-hidden="true">=</span>
+          <div class="bec-k bec-fin"><small>Saldo final banco${ed ? ' <i class="ti ti-pencil" aria-hidden="true"></i>' : ''}</small>${ed ? `<input type="number" step="0.01" name="saldo_final" value="${Number(ec.saldo_final).toFixed(2)}" aria-label="Saldo final según el banco">` : `<b>${sim} ${fmt.monto(ec.saldo_final)}</b>`}</div>
+          <div class="bec-k bec-conc"><small>Conciliación</small><b>${n.ENLAZADA} de ${lineas.length} líneas</b>
+            <div class="bec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lineas.length}" aria-valuenow="${n.ENLAZADA}"><span style="width:${lineas.length ? Math.round(n.ENLAZADA * 100 / lineas.length) : 0}%"></span></div>
+            ${Math.abs(cuadre) < 0.005 ? '<span class="bec-cuadra ok"><i class="ti ti-circle-check" aria-hidden="true"></i> El archivo cuadra</span>' : `<span class="bec-cuadra mal" title="Saldo inicial + créditos − débitos − saldo final"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Diferencia ${sim} ${fmt.monto(cuadre)}</span>`}</div>
+        </section>` : ''}
         <p class="modal-error tk-error" role="alert"></p>
         ${ec ? `<section class="bm-bloque bec-revision">
           <div class="bec-barra">
             <div class="rp-pestanas" role="tablist">${[['TODAS', 'Todas', lineas.length], ['ENLAZADA', 'Conciliadas', n.ENLAZADA], ['PENDIENTE', 'Por revisar', n.PENDIENTE], ['IGNORADA', 'Ignoradas', n.IGNORADA], ['SISTEMA', 'Solo en el sistema', soloSistema.length]].map(([k, t, x]) => `<button type="button" role="tab" data-vista="${k}" class="${f.vista === k ? 'activa' : ''} ${k === 'PENDIENTE' && x ? 'bec-alerta' : ''}">${t} <b>${x}</b></button>`).join('')}</div>
-            <div class="bec-kpis"><span><small>Débitos</small><b>${sim} ${fmt.monto(deb)}</b></span><span><small>Créditos</small><b>${sim} ${fmt.monto(cre)}</b></span></div>
+            
             <label class="campo bec-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" name="buscar" value="${esc(f.buscar)}" placeholder="Documento, descripción o valor"></label>
+            ${ctx.admin && !cerrado ? `<span class="bec-esp"></span>${ec.estado === 'APLICADO'
+              ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir aplicación</button>'
+              : `<button type="button" class="boton secundario-sm" data-accion="cruzar" title="Volver a buscar en el sistema las líneas por revisar"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Cruzar</button>
+                 <button type="button" class="boton primario-sm" data-accion="aplicar" ${n.ENLAZADA ? '' : 'disabled'}><i class="ti ti-checks" aria-hidden="true"></i> Aplicar a la conciliación</button>`}` : ''}
           </div>
           <div class="pc-lineas bec-tabla">${f.vista === 'SISTEMA' ? tablaSistema(soloSistema, sim) : `<table>
             <thead><tr><th>Fecha</th><th>Documento</th><th>Descripción</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>En el sistema</th><th class="bec-c-acc"></th></tr></thead>
             <tbody>${vis.map((l) => fila(l, ed)).join('') || '<tr><td colspan="8" class="tk-vacio">No hay líneas con ese filtro.</td></tr>'}</tbody>
-            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="3"></td></tr></tfoot>` : ''}
+            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="3"></td></tr></tfoot>` : ''}
           </table>`}</div>
           <datalist id="bec-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
         </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>`}
       </div>`;
       if (ocupado) ctx.pDet.querySelectorAll('button, input, select').forEach((x) => { x.disabled = true; });
     }
+    // Descripción en dos renglones: la del banco y, después de «—», lo anotado (cliente, factura, ID).
+    const desc2 = (d) => { const s = String(d || ''), k = s.indexOf(' — '); return k < 0 ? `<span class="bec-d1">${esc(s)}</span>` : `<span class="bec-d1">${esc(s.slice(0, k))}</span><span class="bec-d2">${esc(s.slice(k + 3))}</span>`; };
     function fila(l, ed) {
       const x = mov(l.movimiento_id), ab = abierta === l.id;
       const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small></span>`
-        : l.estado === 'IGNORADA' ? '<span class="bec-ign">Ignorada</span>' : '<span class="bec-pend"><i class="ti ti-alert-circle" aria-hidden="true"></i> Solo en el banco</span>';
+        : l.estado === 'IGNORADA' ? '<span class="bec-chip gr"><i class="ti ti-eye-off" aria-hidden="true"></i> Ignorada</span>' : '<span class="bec-chip amb"><i class="ti ti-alert-circle" aria-hidden="true"></i> Solo en el banco</span>';
       const acc = !ed ? '' : l.estado === 'PENDIENTE'
         ? `<button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i> Resolver'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
         : `<button type="button" class="icono-boton" data-l="${l.id}" data-op="soltar" title="${l.estado === 'IGNORADA' ? 'Volver a revisar' : 'Quitar el enlace'}"><i class="ti ${l.estado === 'IGNORADA' ? 'ti-eye' : 'ti-unlink'}" aria-hidden="true"></i></button>`;
-      return `<tr class="bec-${l.estado.toLowerCase()} ${ab ? 'abierta' : ''}"><td>${fmt.fechaDia(l.fecha)}</td><td>${esc(l.documento || '')}</td><td class="bec-desc" title="${esc(l.descripcion || '')}">${esc(l.descripcion || '')}</td>
-        <td class="num">${l.debito > 0 ? fmt.monto(l.debito) : ''}</td><td class="num">${l.credito > 0 ? fmt.monto(l.credito) : ''}</td><td class="num">${l.saldo != null ? fmt.monto(l.saldo) : ''}</td>
+      return `<tr class="bec-${l.estado.toLowerCase()} ${ab ? 'abierta' : ''}"><td>${fmt.fechaDia(l.fecha)}</td><td>${esc(l.documento || '')}</td><td class="bec-desc" title="${esc(l.descripcion || '')}">${desc2(l.descripcion)}</td>
+        <td class="num bec-deb">${l.debito > 0 ? fmt.monto(l.debito) : ''}</td><td class="num bec-cre">${l.credito > 0 ? fmt.monto(l.credito) : ''}</td><td class="num bec-sal">${l.saldo != null ? fmt.monto(l.saldo) : ''}</td>
         <td>${sis}</td><td class="bec-c-acc">${acc}</td></tr>${ab ? `<tr class="bec-resolver"><td colspan="8">${resolver(l)}</td></tr>` : ''}`;
     }
     function resolver(l) {
@@ -305,6 +322,7 @@
       abierta = null; return cargar();
     });
     cont.addEventListener('click', async (e) => {
+      cont.querySelectorAll('.bec-menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; });
       const v = e.target.closest('[data-vista]'); if (v) { f.vista = v.dataset.vista; abierta = null; return pintar(); }
       const op = e.target.closest('[data-op]');
       if (op) {
