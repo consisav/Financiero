@@ -140,14 +140,24 @@
   window.PANTALLAS['carga-facturas-sat'] = function (cont, m) {
     const ctx = montar(cont, { titulo: 'Carga Facturas SAT', icono: 'ti-file-import', clase: 'bk-movimientos bm-solo vf-facturas sat-sat', grupo: m && m.id === 'facturacion' ? 'Ventas · Procesos' : 'Compras · Procesos' });
     const { sb } = ctx;
+    // En Facturación/Ventas la pantalla trabaja con las cargas de facturas emitidas (póliza de la carga); en Compras, con las recibidas.
+    const V = !!(m && m.id === 'facturacion'), TIPO = V ? 'VENTAS' : 'COMPRAS', TABLA = V ? 'carga_sat_ventas_lineas' : 'carga_sat_lineas';
     let cargas = [], carga = null, lineas = [], clasif = [], contables = [], cajas = [], periodos = [], abiertas = new Set(), filtro = 'TODAS', buscar = '', ocupado = false;
+    // Detalle contable (script 459): guardado por factura, en edición por factura, centros de costo y póliza de la carga de ventas.
+    let guardados = new Map(), edicion = new Map(), centros = [], poliza = null, falta459 = false, fechaPoliza = '';
     // Clasificación masiva: facturas marcadas y los valores elegidos en la barra.
     let marcadas = new Set(), masClas = '', masCta = '';
     const contable = (id) => contables.find((x) => x.id === id);
     const clasificacion = (id) => clasif.find((x) => x.id === id);
     const vigente = (l) => !l.anulada && (l.estado || 'VIGENTE').toUpperCase() === 'VIGENTE';
     const sigla = (k) => k ? (k.siglas || String(k.codigo)) : '';
-    const editable = (l) => ctx.admin && !l.generado && vigente(l);
+    const editable = (l) => !V && ctx.admin && !l.generado && vigente(l);
+    const COLS = V ? 8 : 9;
+    const polVig = () => !!(poliza && poliza.estado !== 'ANULADA');
+    // Lista para generar: clasificada y con cuenta (la de la fila o la del detalle contable editado).
+    const lista = (l) => !!(l.clasificacion_id && (l.cuenta_id || guardados.has(l.id)));
+    // El detalle se edita mientras la compra no se ha generado o, en ventas, mientras la carga no tiene póliza.
+    const dcEditable = (l) => ctx.admin && vigente(l) && !falta459 && (V ? !polVig() : !l.generado);
     // Cuenta escrita o elegida de la lista («Nombre — código»): la cuenta de movimiento del catálogo, o null.
     const cuentaDe = (txt) => { const v = txt.includes(' — ') ? txt.slice(txt.lastIndexOf(' — ') + 3).trim() : txt.trim(); return { v, c: v ? contables.find((x) => x.codigo === v) || contables.find((x) => x.codigo.replace(/\./g, '') === v.replace(/\./g, '')) : null }; };
 
@@ -166,22 +176,32 @@
       const t = ++turno;
       if (!ctx.sel.loc) { pintar(); return; }
       const loc = ctx.sel.loc;
-      const [c, k, cc] = await Promise.all([
-        sb.from('cargas_sat').select('*').eq('localidad_id', loc).eq('tipo_carga', 'COMPRAS').order('numero', { ascending: false }).limit(200),
+      const [c, k, cc, ce] = await Promise.all([
+        sb.from('cargas_sat').select('*').eq('localidad_id', loc).eq('tipo_carga', TIPO).order('numero', { ascending: false }).limit(200),
         sb.from('cajas_chicas').select('id, codigo, nombre, activa').eq('localidad_id', loc).order('codigo'),
-        ctx.cuentasContables(loc)
+        ctx.cuentasContables(loc),
+        leerCentros(loc)
       ]);
       if (t !== turno) return;
-      cargas = c.data || []; cajas = (k.data || []).filter((x) => x.activa !== false); contables = (cc || []).filter((x) => x.movimiento);
+      cargas = c.data || []; cajas = (k.data || []).filter((x) => x.activa !== false); contables = (cc || []).filter((x) => x.movimiento); centros = ce;
       await abrir(cargas.find((x) => x.id === id) || cargas[0] || null);
     }
     async function abrir(c) {
       const t = ++turno;
-      const todas = []; let pers = [];
+      const todas = [], dets = []; let pers = [], pol = null, sin459 = false;
       if (c) {
         for (let i = 0; ; i += 1000) {
-          const { data } = await sb.from('carga_sat_lineas').select('*').eq('carga_id', c.id).order('linea').range(i, i + 999);
+          const { data } = await sb.from(TABLA).select('*').eq('carga_id', c.id).order('linea').range(i, i + 999);
           todas.push(...(data || [])); if (!data || data.length < 1000) break;
+        }
+        for (let i = 0; ; i += 1000) {
+          const { data, error } = await sb.from('carga_sat_detalle').select('*').eq('carga_id', c.id).order('linea').range(i, i + 999);
+          if (error) { sin459 = true; break; }
+          dets.push(...(data || [])); if (!data || data.length < 1000) break;
+        }
+        if (V && c.partida_id) {
+          const { data } = await sb.from('partidas').select('id, numero, anio, mes, estado, total_debe').eq('id', c.partida_id).maybeSingle();
+          pol = data || null;
         }
         if (c.caja_periodo_id) {
           const { data } = await sb.from('caja_periodos').select('id, caja_id, numero, anio, mes, estado').eq('id', c.caja_periodo_id).maybeSingle();
@@ -190,7 +210,16 @@
       }
       if (t !== turno) return;
       carga = c; lineas = todas; periodos = pers; abiertas = new Set(); marcadas = new Set();
+      guardados = new Map(); edicion = new Map(); poliza = pol; falta459 = sin459; fechaPoliza = '';
+      dets.forEach((d) => { const id = d.compra_linea_id || d.venta_linea_id; if (!guardados.has(id)) guardados.set(id, []); guardados.get(id).push(d); });
       pintar();
+    }
+    async function leerCentros(loc) {
+      const { data: k } = await sb.from('catalogos_centros').select('id').eq('localidad_id', loc).eq('activo', true).order('version', { ascending: false }).limit(1);
+      if (!k?.[0]) return [];
+      const { data } = await sb.from('centros_costo').select('id, codigo, nombre, centro_mayor_id, vigente').eq('catalogo_id', k[0].id).order('codigo');
+      const padres = new Set((data || []).map((x) => x.centro_mayor_id).filter(Boolean));
+      return (data || []).filter((x) => !padres.has(x.id) && x.vigente !== false);
     }
     async function leerPeriodos(cajaId) {
       if (!cajaId) { periodos = []; return; }
@@ -199,12 +228,14 @@
     }
 
     // ---------- Pintado ----------
-    function paso() { return !carga ? 1 : lineas.some((l) => l.generado) ? 3 : 2; }
+    function paso() { return !carga ? 1 : (V ? polVig() : lineas.some((l) => l.generado)) ? 3 : 2; }
     function visibles() {
       const q = normal(buscar);
       return lineas.filter((l) => {
         if (filtro === 'PENDIENTES' && (l.generado || !vigente(l))) return false;
-        if (filtro === 'SIN' && (l.generado || !vigente(l) || (l.clasificacion_id && l.cuenta_id))) return false;
+        if (filtro === 'SIN' && (l.generado || !vigente(l) || lista(l))) return false;
+        if (filtro === 'EDITADAS' && !guardados.has(l.id)) return false;
+        if (V) return !q || normal(`${l.nombre_receptor} ${l.id_receptor} ${l.serie} ${l.numero} ${l.numero_autorizacion} ${l.observaciones || ''}`).includes(q);
         if (filtro === 'GENERADAS' && !l.generado) return false;
         if (filtro === 'ANULADAS' && vigente(l)) return false;
         if (filtro === 'AVISOS' && !(l.resultado && !l.generado && vigente(l))) return false;
@@ -218,8 +249,10 @@
       const vig = lineas.filter(vigente);
       const tot = fmt.redondear(vig.reduce((t, l) => t + Number(l.gran_total || 0), 0));
       const iva = fmt.redondear(vig.reduce((t, l) => t + Number(l.iva || 0), 0));
-      const sin = vig.filter((l) => !l.generado && (!l.clasificacion_id || !l.cuenta_id)).length;
-      const gen = lineas.filter((l) => l.generado).length;
+      const sin = V ? 0 : vig.filter((l) => !l.generado && !lista(l)).length;
+      const gen = V ? (polVig() ? vig.length : 0) : lineas.filter((l) => l.generado).length;
+      const editadas = lineas.filter((l) => guardados.has(l.id)).length;
+      const pol = polVig() ? poliza : null;
       const pend = vig.filter((l) => !l.generado).length;
       const per = periodos.find((x) => x.id === carga?.caja_periodo_id);
       const cajaId = per?.caja_id || carga?._caja || '';
@@ -232,8 +265,8 @@
       ctx.pDet.innerHTML = `
         <div class="tk-form ta-form bm-form vf-form sat-form satc">
           <header class="satc-cab">
-            <div class="satc-id"><small>Facturas recibidas del portal SAT · ${esc(ctx.localidad(ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${carga ? `Carga ${carga.numero}` : 'Nueva carga'}${carga ? ` <span class="pc-marca ${carga.estado === 'GENERADA' ? 'definitiva' : 'pendiente'}">${carga.estado === 'GENERADA' ? 'Generada' : 'Cargada'}</span>` : ''}</h2></div>
-            <ol class="satc-pasos">${[['Cargar archivo', 'ti-upload'], ['Revisar y clasificar', 'ti-list-check'], ['Generar facturas', 'ti-file-invoice']].map(([t, i], n) => `<li class="${p > n + 1 ? 'hecho' : p === n + 1 ? 'actual' : ''}"><b>${p > n + 1 ? '<i class="ti ti-check" aria-hidden="true"></i>' : n + 1}</b><span>${t}</span></li>`).join('<li class="satc-sep" aria-hidden="true"></li>')}</ol>
+            <div class="satc-id"><small>Facturas ${V ? 'emitidas' : 'recibidas'} del portal SAT · ${esc(ctx.localidad(ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${carga ? `Carga ${carga.numero}` : 'Nueva carga'}${carga ? ` <span class="pc-marca ${carga.estado === 'GENERADA' ? 'definitiva' : 'pendiente'}">${carga.estado === 'GENERADA' ? (V ? 'Con póliza' : 'Generada') : 'Cargada'}</span>` : ''}</h2></div>
+            <ol class="satc-pasos">${(V ? [['Cargar archivo'], ['Revisar el detalle contable'], ['Generar póliza']] : [['Cargar archivo'], ['Revisar y clasificar'], ['Generar facturas']]).map(([t, i], n) => `<li class="${p > n + 1 ? 'hecho' : p === n + 1 ? 'actual' : ''}"><b>${p > n + 1 ? '<i class="ti ti-check" aria-hidden="true"></i>' : n + 1}</b><span>${t}</span></li>`).join('<li class="satc-sep" aria-hidden="true"></li>')}</ol>
             <div class="satc-acc">
               ${cargas.length ? `<label class="campo sat-cargas"><span>Carga</span><select data-accion="carga">${!carga ? '<option value="">Nueva carga</option>' : ''}${cargas.map((x) => `<option value="${x.id}" ${carga?.id === x.id ? 'selected' : ''}>${x.numero} · ${esc(fmt.fechaDia ? fmt.fechaDia(x.fecha) : x.fecha)} · ${esc((x.archivo || '').slice(0, 40))}</option>`).join('')}</select></label>` : ''}
               ${ed && carga ? '<button type="button" class="boton secundario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva carga</button>' : ''}
@@ -246,9 +279,10 @@
               <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
               <div class="satc-arch-txt"><span class="satc-r">Archivo SAT</span><b title="${esc(carga?.archivo || '')}">${esc(carga?.archivo || 'Ningún archivo cargado')}</b><small>${carga ? `${lineas.length} facturas · ${esc(fmt.fechaDia ? fmt.fechaDia(carga.fecha) : carga.fecha)} · ${esc(carga.usuario || '')}` : '.xls, .xlsx o .csv de «Consulta de DTE» en la Agencia Virtual'}</small></div>
               ${ed ? `<label class="boton ${carga ? 'secundario-sm' : 'primario-sm'} sat-subir" title="${carga ? 'Cargar otro archivo' : 'Cargar archivo'}"><i class="ti ti-upload" aria-hidden="true"></i> ${carga ? 'Otro archivo' : 'Cargar archivo'}<input type="file" accept=".xls,.xlsx,.csv" data-accion="archivo" hidden></label>
-              ${carga ? `<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar-carga" ${gen ? 'disabled title="Primero reversa las facturas generadas"' : 'title="Reversar la carga"'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button>` : ''}` : ''}
+              ${carga ? `<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar-carga" ${gen ? `disabled title="${V ? 'Primero reversa la póliza' : 'Primero reversa las facturas generadas'}"` : 'title="Reversar la carga"'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button>` : ''}` : ''}
             </div>
-            <div class="satc-destino">
+            ${V ? `<div class="satc-destino"><span class="satc-r">Póliza de la carga</span><b class="satc-pol">${pol ? `PD ${pol.mes}-${pol.numero} de ${pol.anio} <i>Q ${fmt.monto(pol.total_debe)}</i>` : carga ? 'Sin generar' : '—'}</b></div>
+            <p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Las facturas emitidas se contabilizan en una sola póliza por carga: clientes al debe; ventas e IVA débito al haber, con el detalle contable de cada factura. Las cargas de facturas recibidas están en Compras · Procesos.</p>` : `<div class="satc-destino">
               <span class="satc-r">Destino</span>
               <div class="satc-seg" role="radiogroup" aria-label="Destino de las facturas">
                 <label class="${destinoCaja ? '' : 'activa'}"><input type="radio" name="sat-destino" value="COMPRAS" ${destinoCaja ? '' : 'checked'} ${fijo ? 'disabled' : ''}><i class="ti ti-shopping-cart" aria-hidden="true"></i> Compras</label>
@@ -259,26 +293,31 @@
               <label class="campo"><span>Caja</span><select data-accion="caja" ${fijo ? 'disabled' : ''}><option value="">Elige la caja</option>${cajas.map((x) => `<option value="${x.id}" ${String(cajaId) === String(x.id) ? 'selected' : ''}>${esc(String(x.codigo))} · ${esc(x.nombre || '')}</option>`).join('')}</select></label>
               <label class="campo"><span>Subcaja</span><select data-accion="subcaja" ${fijo || !cajaId ? 'disabled' : ''}><option value="">Elige la subcaja</option>${periodos.filter((x) => x.estado !== 'LIQUIDADA' || x.id === carga?.caja_periodo_id).map((x) => `<option value="${x.id}" ${carga?.caja_periodo_id === x.id ? 'selected' : ''}>Subcaja ${x.numero}</option>`).join('')}</select></label>
               <span class="satc-per"><small>Período</small><b>${per ? `${MESES[per.mes] || per.mes} ${per.anio}` : '—'}</b></span>
-            </div>` : '<p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>'}
-            <details class="satc-ayuda"><summary title="Instrucciones"><i class="ti ti-help-circle" aria-hidden="true"></i> Instrucciones</summary><ol>
+            </div>` : '<p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>'}`}
+            <details class="satc-ayuda"><summary title="Instrucciones"><i class="ti ti-help-circle" aria-hidden="true"></i> Instrucciones</summary><ol>${V ? `
+              <li>Descarga el archivo de facturas emitidas desde el portal de la SAT (.xls, .xlsx o .csv) sin cambiar sus columnas.</li>
+              <li>Revisa la tabla: despliega una factura para ver su detalle contable (cuenta, débito, crédito y centro de costo). El sistema lo propone; puedes cambiar cuentas, montos y centro, agregar o quitar líneas y guardarlo.</li>
+              <li>Presiona «Generar póliza»: se crea una partida con el detalle de todas las facturas vigentes (las anuladas no entran). Si alguna factura no cuadra o no tiene cuenta, la póliza no se genera.</li>
+              <li>«Reversar póliza» anula la partida para corregir el detalle y generarla de nuevo.</li>` : `
               <li>Descarga el archivo de facturas recibidas desde el portal de la SAT (.xls, .xlsx o .csv) sin cambiar sus columnas.</li>
               <li>Al final de cada fila agrega las columnas <b>Clasificación</b> (siglas del catálogo Clasificación compras) y <b>Cuenta</b> (cuenta contable de movimiento). También puedes elegirlas aquí, en cada fila.</li>
               <li>Al terminar la carga, revisa la tabla: si no aparecen datos, verifica el paso 2. Una factura que ya se había cargado solo se actualiza.</li>
               <li>Con todo clasificado presiona «Generar facturas»: se crean las compras (o los documentos de la subcaja) de las facturas vigentes; las anuladas y las notas no se generan.</li>
+              <li>Para cambiar el detalle contable de una factura, despliégala: el sistema lo propone (gasto, IVA y proveedor) y puedes cambiar cuentas, montos y centro de costo. Una factura con detalle guardado que no cuadra no se genera.</li>`}
             </ol></details>
           </section>
 
           ${carga ? `
           <section class="bm-bloque sat-revision satc-rev">
             <div class="sat-barra satc-barra">
-              <div class="rp-pestanas sat-filtros" role="tablist">${[['TODAS', 'Todas', lineas.length], ['PENDIENTES', 'Pendientes', pend], ['SIN', 'Sin clasificar', sin], ['GENERADAS', 'Generadas', gen], ['ANULADAS', 'Anuladas', lineas.length - vig.length], ['AVISOS', 'Con aviso', lineas.filter((l) => l.resultado && !l.generado && vigente(l)).length]].filter(([k, , n]) => n || k === 'TODAS' || k === filtro).map(([k, t, n]) => `<button type="button" role="tab" data-filtro="${k}" class="${filtro === k ? 'activa' : ''}">${t} <b>${n}</b></button>`).join('')}</div>
+              <div class="rp-pestanas sat-filtros" role="tablist">${(V ? [['TODAS', 'Todas', lineas.length], ['EDITADAS', 'Detalle editado', editadas], ['ANULADAS', 'Anuladas', lineas.length - vig.length]] : [['TODAS', 'Todas', lineas.length], ['PENDIENTES', 'Pendientes', pend], ['SIN', 'Sin clasificar', sin], ['EDITADAS', 'Detalle editado', editadas], ['GENERADAS', 'Generadas', gen], ['ANULADAS', 'Anuladas', lineas.length - vig.length], ['AVISOS', 'Con aviso', lineas.filter((l) => l.resultado && !l.generado && vigente(l)).length]]).filter(([k, , n]) => n || k === 'TODAS' || k === filtro).map(([k, t, n]) => `<button type="button" role="tab" data-filtro="${k}" class="${filtro === k ? 'activa' : ''}">${t} <b>${n}</b></button>`).join('')}</div>
               <div class="satc-kpis">
                 <span><small>Documentos</small><b>${vig.length}${lineas.length - vig.length ? ` <i>+ ${lineas.length - vig.length} anul.</i>` : ''}</b></span>
                 <span><small>Total vigente</small><b>Q ${fmt.monto(tot)}</b></span>
                 <span><small>IVA</small><b>Q ${fmt.monto(iva)}</b></span>
-                <span class="${sin ? 'satc-alerta' : 'satc-ok'}"><small>${sin ? 'Sin clasificar o sin cuenta' : 'Generadas'}</small><b>${sin || `${gen} <i>de ${vig.length}</i>`}</b></span>
+                ${V ? `<span class="${pol ? 'satc-ok' : 'satc-alerta'}"><small>Póliza</small><b>${pol ? `PD ${pol.mes}-${pol.numero}` : 'Pendiente'}</b></span>` : `<span class="${sin ? 'satc-alerta' : 'satc-ok'}"><small>${sin ? 'Sin clasificar o sin cuenta' : 'Generadas'}</small><b>${sin || `${gen} <i>de ${vig.length}</i>`}</b></span>`}
               </div>
-              <label class="campo sat-buscar"><span class="sr-only">Buscar</span><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-accion="buscar" value="${esc(buscar)}" placeholder="Proveedor, NIT, serie o número"></label>
+              <label class="campo sat-buscar"><span class="sr-only">Buscar</span><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-accion="buscar" value="${esc(buscar)}" placeholder="${V ? 'Cliente, NIT, serie o número' : 'Proveedor, NIT, serie o número'}"></label>
             </div>
             ${ed && lineas.some(editable) ? `<div class="sat-masiva ${marcadas.size ? 'activa' : ''}">
               <span class="sat-masiva-n"><i class="ti ti-checkbox" aria-hidden="true"></i> ${marcadas.size ? `<b>${marcadas.size}</b> seleccionada${marcadas.size === 1 ? '' : 's'}` : 'Marca las facturas (o todas con la casilla del encabezado) para darles la misma clasificación y cuenta'}</span>
@@ -288,26 +327,41 @@
               ${marcadas.size ? '<button type="button" class="boton secundario-sm" data-accion="limpiar-marcas"><i class="ti ti-x" aria-hidden="true"></i> Quitar selección</button>' : ''}
             </div>` : ''}
             <div class="pc-lineas sat-tabla"><table>
-              <thead><tr><th class="sat-c-sel">${ed && visEd.length ? `<input type="checkbox" data-marcar="todas" ${todasMarcadas ? 'checked' : ''} title="Marcar todas las facturas visibles por clasificar" aria-label="Marcar todas">` : ''}</th><th class="sat-c-x"></th><th>Documento</th><th>Emisor</th><th class="num">Total</th><th class="num">IVA</th><th class="sat-c-clas">Clasificación</th><th class="sat-c-cta">Cuenta contable</th><th class="sat-c-est">Estado</th></tr></thead>
-              <tbody>${vis.map(fila).join('') || '<tr><td colspan="9" class="tk-vacio">No hay facturas con ese filtro.</td></tr>'}</tbody>
-              ${vis.length ? `<tfoot><tr><td colspan="2"></td><td colspan="2">${vis.length} facturas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.gran_total || 0), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.iva || 0), 0))}</td><td colspan="3"></td></tr></tfoot>` : ''}
+              <thead><tr><th class="sat-c-sel">${ed && visEd.length ? `<input type="checkbox" data-marcar="todas" ${todasMarcadas ? 'checked' : ''} title="Marcar todas las facturas visibles por clasificar" aria-label="Marcar todas">` : ''}</th><th class="sat-c-x"></th><th>Documento</th><th>${V ? 'Cliente' : 'Emisor'}</th><th class="num">Total</th><th class="num">IVA</th>${V ? '<th class="sat-c-clas">Detalle contable</th>' : '<th class="sat-c-clas">Clasificación</th><th class="sat-c-cta">Cuenta contable</th>'}<th class="sat-c-est">Estado</th></tr></thead>
+              <tbody>${vis.map(fila).join('') || `<tr><td colspan="${COLS}" class="tk-vacio">No hay facturas con ese filtro.</td></tr>`}</tbody>
+              ${vis.length ? `<tfoot><tr><td colspan="2"></td><td colspan="2">${vis.length} facturas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.gran_total || 0), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.iva || 0), 0))}</td><td colspan="${COLS - 6}"></td></tr></tfoot>` : ''}
             </table></div>
             <datalist id="sat-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
           </section>
-          ${ed ? `<footer class="sat-generar">
+          ${ed && V ? `<footer class="sat-generar">
+            <p>${pol ? `Póliza PD ${pol.mes}-${pol.numero} de ${pol.anio} por Q ${fmt.monto(pol.total_debe)}: revérsala para cambiar el detalle.` : vig.length ? `${vig.length} facturas vigentes para la póliza${editadas ? ` (${editadas} con detalle editado)` : ''}; cada una debe cuadrar y tener sus cuentas.` : 'No hay facturas vigentes para la póliza.'}</p>
+            <label class="campo sat-fecha-pol"><span>Fecha de la póliza</span><input type="date" data-accion="fecha-poliza" value="${esc(fechaPoliza || finMes())}" ${pol ? 'disabled' : ''}></label>
+            <button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar-poliza" ${pol ? '' : 'disabled'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar póliza</button>
+            <button type="button" class="boton primario-sm" data-accion="generar-poliza" ${!pol && vig.length && !falta459 ? '' : 'disabled'}><i class="ti ti-file-invoice" aria-hidden="true"></i> Generar póliza</button>
+          </footer>` : ed ? `<footer class="sat-generar">
             <p>${pend ? `${pend - sin} de ${pend} facturas pendientes listas para generar${destinoCaja ? (per ? ` en la subcaja ${per.numero} (${MESES[per.mes] || ''} ${per.anio})` : ' — elige la subcaja') : ' como compras'}.` : gen ? 'Todas las facturas vigentes ya están generadas.' : 'No hay facturas vigentes por generar.'}</p>
             <button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar" ${gen ? '' : 'disabled'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar facturas</button>
             <button type="button" class="boton primario-sm" data-accion="generar" ${pend - sin > 0 && !(destinoCaja && !per) ? '' : 'disabled'}><i class="ti ti-file-invoice" aria-hidden="true"></i> Generar facturas</button>
           </footer>` : ''}` : `<section class="bm-bloque sat-vacio">${ctx.vacio('Carga el archivo de facturas recibidas de la SAT para empezar.', 'ti-file-spreadsheet')}</section>`}
         </div>`;
       if (ocupado) ctx.pDet.querySelectorAll('button, input, select').forEach((x) => { x.disabled = true; });
+      // Facturas desplegadas sin su detalle contable leído: se lee (guardado, propuesto o el de la compra generada).
+      abiertas.forEach((id) => { const l = lineas.find((x) => x.id === id); if (l && !edicion.has(id)) cargarDC(l); });
+    }
+    // Último día del mes de la factura más reciente (fecha propuesta de la póliza de ventas).
+    function finMes() {
+      const f = lineas.filter(vigente).map((l) => l.fecha_emision).filter(Boolean).map((x) => new Date(x).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' })).sort().pop();
+      if (!f) return '';
+      const [a, m] = f.split('-').map(Number);
+      return `${a}-${String(m).padStart(2, '0')}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`;
     }
     function fila(l) {
+      if (V) return filaVenta(l);
       const ed = ctx.admin && !l.generado && vigente(l);
       const k = clasificacion(l.clasificacion_id), cc = contable(l.cuenta_id);
       const ab = abiertas.has(l.id);
-      const est = !vigente(l) ? ['anulada', 'Anulada'] : l.generado ? ['definitiva', l.compra_id ? 'Compra' : 'Caja'] : l.resultado && !/^Reversada/.test(l.resultado) ? ['pendiente', 'Aviso'] : l.clasificacion_id && l.cuenta_id ? ['aprobada', 'Lista'] : ['pendiente', 'Pendiente'];
-      const dia = l.fecha_emision ? new Date(l.fecha_emision).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+      const est = !vigente(l) ? ['anulada', 'Anulada'] : l.generado ? ['definitiva', l.compra_id ? 'Compra' : 'Caja'] : l.resultado && !/^Reversada/.test(l.resultado) ? ['pendiente', 'Aviso'] : lista(l) ? ['aprobada', 'Lista'] : ['pendiente', 'Pendiente'];
+      const dia = diaDe(l);
       return `<tr data-l="${l.id}" class="${ab ? 'abierta' : ''} ${vigente(l) ? '' : 'sat-anulada'} ${marcadas.has(l.id) ? 'sat-marcada' : ''}">
         <td class="sat-c-sel">${ed ? `<input type="checkbox" data-marcar="${l.id}" ${marcadas.has(l.id) ? 'checked' : ''} aria-label="Marcar factura">` : ''}</td>
         <td class="sat-c-x"><button type="button" class="icono-boton" data-abrir="${l.id}" aria-expanded="${ab}" aria-label="Ver detalle"><i class="ti ti-chevron-${ab ? 'down' : 'right'}" aria-hidden="true"></i></button></td>
@@ -317,21 +371,152 @@
         <td class="num">${fmt.monto(l.iva)}</td>
         <td class="sat-c-clas">${ed ? `<select data-c="clasificacion_id"><option value="">—</option>${clasif.map((x) => `<option value="${x.id}" ${l.clasificacion_id === x.id ? 'selected' : ''} title="${esc(x.nombre)}">${esc(sigla(x))} · ${esc(x.nombre)}</option>`).join('')}</select>` : `<span title="${esc(k?.nombre || '')}">${esc(k ? `${sigla(k)} · ${k.nombre}` : l.clasificacion || '')}</span>`}</td>
         <td class="sat-c-cta">${ed ? `<input list="sat-cuentas" data-c="cuenta" value="${esc(cc ? cc.codigo : l.cuenta_codigo || '')}" placeholder="Cuenta del proveedor" title="${esc(cc?.nombre || '')}">` : `<span title="${esc(cc?.nombre || '')}">${esc(cc ? cc.codigo : l.cuenta_codigo || '')}</span>`}${cc ? `<small>${esc(cc.nombre)}</small>` : ''}</td>
-        <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span>${l.compra_id ? `<a href="#/compras/facturas-compra/${l.compra_id}" class="sat-enlace">Ver</a>` : ''}</td>
-      </tr>${ab ? `<tr class="sat-detalle"><td colspan="2"></td><td colspan="7">${detalle(l, ed)}</td></tr>` : ''}`;
+        <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span>${guardados.has(l.id) ? '<i class="ti ti-list-details sat-dc-marca" title="Con detalle contable editado" aria-label="Con detalle contable editado"></i>' : ''}${l.compra_id ? `<a href="#/compras/facturas-compra/${l.compra_id}" class="sat-enlace">Ver</a>` : ''}</td>
+      </tr>${ab ? `<tr class="sat-detalle"><td colspan="2"></td><td colspan="${COLS - 2}">${detalle(l, ed)}</td></tr>` : ''}`;
     }
+    function diaDe(l) { return l.fecha_emision ? new Date(l.fecha_emision).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric' }) : ''; }
+    function filaVenta(l) {
+      const ab = abiertas.has(l.id), ed = ctx.admin && vigente(l) && !polVig();
+      const est = !vigente(l) ? ['anulada', 'Anulada'] : polVig() ? ['definitiva', 'En póliza'] : ['pendiente', 'Pendiente'];
+      return `<tr data-l="${l.id}" class="${ab ? 'abierta' : ''} ${vigente(l) ? '' : 'sat-anulada'}">
+        <td class="sat-c-sel"></td>
+        <td class="sat-c-x"><button type="button" class="icono-boton" data-abrir="${l.id}" aria-expanded="${ab}" aria-label="Ver detalle"><i class="ti ti-chevron-${ab ? 'down' : 'right'}" aria-hidden="true"></i></button></td>
+        <td><b>${esc(l.tipo_dte || '')} ${esc(l.serie || '')}</b><small>${esc(l.numero || '')} · ${diaDe(l)}</small></td>
+        <td><b title="${esc(l.nombre_receptor || '')}">${esc(l.nombre_receptor || '')}</b><small>NIT ${esc(l.id_receptor || '')}</small></td>
+        <td class="num">${l.moneda && l.moneda !== 'GTQ' ? `<small>${esc(l.moneda)}</small>` : ''}${fmt.monto(l.gran_total)}</td>
+        <td class="num">${fmt.monto(l.iva)}</td>
+        <td class="sat-c-clas">${!vigente(l) ? '<span class="sat-nota">No entra en la póliza</span>' : guardados.has(l.id) ? '<span class="pc-marca aprobada">Editado</span>' : '<span class="sat-nota">Propuesto</span>'}</td>
+        <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span></td>
+      </tr>${ab ? `<tr class="sat-detalle"><td colspan="2"></td><td colspan="${COLS - 2}">${detalle(l, ed)}</td></tr>` : ''}`;
+    }
+
+    // ---------- Detalle contable de la factura ----------
+    const dcLinea = (t) => { const b = t.closest('[data-dc]'), tr = t.closest('tr[data-i]'); return b && tr ? edicion.get(Number(b.dataset.dc))?.lineas[Number(tr.dataset.i)] : null; };
+    const copia = (x) => ({ cuenta_id: x.cuenta_id ?? null, centro_id: x.centro_id ?? null, debe: fmt.redondear(Number(x.debe || 0)), haber: fmt.redondear(Number(x.haber || 0)) });
+    async function cargarDC(l, propuesta = false) {
+      const id = l.id;
+      if (!propuesta && !V && l.generado && l.compra_id) {
+        edicion.set(id, { origen: 'cargando', lineas: [] });
+        const { data, error } = await sb.from('compra_lineas').select('linea, cuenta_id, centro_id, debe, haber').eq('compra_id', l.compra_id).order('linea');
+        edicion.set(id, error ? { origen: 'error', lineas: [], msg: window.UI.traducirError(error) } : { origen: 'compra', lineas: (data || []).map(copia) });
+      } else if (!propuesta && guardados.has(id)) {
+        edicion.set(id, { origen: 'guardado', lineas: guardados.get(id).map(copia) });
+      } else if (!vigente(l)) {
+        edicion.set(id, { origen: 'propuesta', lineas: [] });
+      } else if (falta459) {
+        edicion.set(id, { origen: 'error', lineas: [], msg: 'Falta instalar el script 459 (detalle contable de la Carga SAT) en Supabase.' });
+      } else {
+        edicion.set(id, { origen: 'cargando', lineas: [] });
+        refrescarDC(id);
+        const { data, error } = await sb.rpc('carga_sat_detalle_propuesto', { p_tipo: TIPO, p_linea: id });
+        if (edicion.get(id)?.origen !== 'cargando') return;
+        edicion.set(id, error ? { origen: 'error', lineas: [], msg: window.UI.traducirError(error) } : { origen: 'propuesta', lineas: (data || []).map(copia) });
+      }
+      refrescarDC(id);
+    }
+    // La propuesta depende de la clasificación y la cuenta de la fila: al cambiarlas se vuelve a pedir (si no se ha editado).
+    function invalidarPropuesta(ids) { ids.forEach((id) => { const e = edicion.get(id); if (e && e.origen === 'propuesta' && !e.sucio) edicion.delete(id); }); }
+    function refrescarDC(id) {
+      const b = ctx.pDet.querySelector(`[data-dc="${id}"]`), l = lineas.find((x) => x.id === id);
+      if (b && l) b.outerHTML = bloqueDC(l);
+    }
+    function sumas(e) {
+      const d = fmt.redondear(e.lineas.reduce((t, x) => t + Number(x.debe || 0), 0)), h = fmt.redondear(e.lineas.reduce((t, x) => t + Number(x.haber || 0), 0));
+      return { d, h, dif: fmt.redondear(d - h) };
+    }
+    const centro = (id) => centros.find((x) => x.id === id);
+    function bloqueDC(l) {
+      const e = edicion.get(l.id);
+      const ed = !!(e && ['guardado', 'propuesta'].includes(e.origen) && dcEditable(l));
+      const marca = { guardado: ['aprobada', 'Editado'], propuesta: ['pendiente', 'Propuesta del sistema'], compra: ['definitiva', 'De la compra generada'] }[e?.origen];
+      let cuerpo;
+      if (!e || e.origen === 'cargando') cuerpo = '<p class="sat-nota">Leyendo el detalle contable…</p>';
+      else if (e.origen === 'error') cuerpo = `<p class="sat-nota sat-dc-mal"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(e.msg)}</p>`;
+      else if (!e.lineas.length && !ed) cuerpo = `<p class="sat-nota">${vigente(l) ? 'Sin detalle contable.' : 'Anulada: no lleva detalle contable.'}</p>`;
+      else {
+        const s = sumas(e);
+        const nombre = (x) => { const c = contable(x.cuenta_id); return c ? esc(c.nombre) : x.cuenta_id ? `Cuenta ${x.cuenta_id}` : (x.debe || x.haber) ? '<span class="sat-dc-mal">Falta la cuenta</span>' : ''; };
+        cuerpo = `<table class="sat-dc-t">
+          <thead><tr><th class="num">Línea</th><th>Cuenta</th><th>Nombre cuenta</th><th class="num">Débito</th><th class="num">Crédito</th><th>Centro de costo</th>${ed ? '<th></th>' : ''}</tr></thead>
+          <tbody>${e.lineas.map((x, i) => ed ? `<tr data-i="${i}">
+            <td class="num">${i + 1}</td>
+            <td><input list="sat-cuentas" data-dcc="cuenta" value="${esc(contable(x.cuenta_id)?.codigo || '')}" placeholder="Cuenta" aria-label="Cuenta de la línea ${i + 1}"></td>
+            <td class="sat-dc-nom">${nombre(x)}</td>
+            <td class="num"><input data-dcc="debe" inputmode="decimal" value="${x.debe ? x.debe.toFixed(2) : ''}" aria-label="Débito de la línea ${i + 1}"></td>
+            <td class="num"><input data-dcc="haber" inputmode="decimal" value="${x.haber ? x.haber.toFixed(2) : ''}" aria-label="Crédito de la línea ${i + 1}"></td>
+            <td><select data-dcc="centro" aria-label="Centro de costo de la línea ${i + 1}"><option value="">—</option>${centros.map((c) => `<option value="${c.id}" ${x.centro_id === c.id ? 'selected' : ''}>${esc(c.codigo)} · ${esc(c.nombre)}</option>`).join('')}</select></td>
+            <td><button type="button" class="icono-boton" data-dca="quitar" aria-label="Quitar la línea ${i + 1}" title="Quitar línea"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+          </tr>` : `<tr>
+            <td class="num">${i + 1}</td><td>${esc(contable(x.cuenta_id)?.codigo || '')}</td><td class="sat-dc-nom">${nombre(x)}</td>
+            <td class="num">${x.debe ? fmt.monto(x.debe) : ''}</td><td class="num">${x.haber ? fmt.monto(x.haber) : ''}</td>
+            <td>${x.centro_id ? esc(`${centro(x.centro_id)?.codigo || ''} ${centro(x.centro_id)?.nombre || `Centro ${x.centro_id}`}`) : ''}</td>
+          </tr>`).join('')}</tbody>
+          <tfoot><tr><td></td><td colspan="2">Total</td><td class="num" data-dct="debe">${fmt.monto(s.d)}</td><td class="num" data-dct="haber">${fmt.monto(s.h)}</td>
+            <td colspan="${ed ? 2 : 1}"><span data-dct="dif" class="sat-dc-dif ${s.dif ? 'mal' : 'ok'}">${s.dif ? `Diferencia Q ${fmt.monto(s.dif)}` : 'Cuadra'}</span></td></tr></tfoot>
+        </table>`;
+      }
+      return `<div class="sat-dc" data-dc="${l.id}">
+        <div class="sat-dc-cab"><h4>Detalle contable</h4>${marca ? `<span class="pc-marca ${marca[0]}">${marca[1]}</span>` : ''}<span class="sat-dc-sucio" ${e?.sucio ? '' : 'hidden'}>Cambios sin guardar</span>
+          ${ed ? `<div class="sat-dc-acc">
+            <button type="button" class="boton secundario-sm" data-dca="linea"><i class="ti ti-plus" aria-hidden="true"></i> Línea</button>
+            ${e.origen === 'guardado' || e.sucio ? '<button type="button" class="boton secundario-sm" data-dca="propuesta" title="Descarta el detalle editado y usa el que propone el sistema"><i class="ti ti-refresh" aria-hidden="true"></i> Volver a la propuesta</button>' : ''}
+            <button type="button" class="boton primario-sm" data-dca="guardar" ${e.sucio ? '' : 'disabled'}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar detalle</button>
+          </div>` : ''}</div>
+        ${cuerpo}
+        <p class="sat-dc-error" role="alert"></p>
+      </div>`;
+    }
+    // Totales y diferencia sin volver a pintar las líneas (para no perder el cursor mientras se escribe).
+    function refrescarTotales(id) {
+      const b = ctx.pDet.querySelector(`[data-dc="${id}"]`), e = edicion.get(id);
+      if (!b || !e) return;
+      const s = sumas(e);
+      const q = (k) => b.querySelector(`[data-dct="${k}"]`);
+      if (q('debe')) q('debe').textContent = fmt.monto(s.d);
+      if (q('haber')) q('haber').textContent = fmt.monto(s.h);
+      if (q('dif')) { q('dif').textContent = s.dif ? `Diferencia Q ${fmt.monto(s.dif)}` : 'Cuadra'; q('dif').className = `sat-dc-dif ${s.dif ? 'mal' : 'ok'}`; }
+      b.querySelector('.sat-dc-sucio').hidden = !e.sucio;
+      const g = b.querySelector('[data-dca=guardar]'); if (g) g.disabled = !e.sucio;
+    }
+    async function guardarDC(l) {
+      const e = edicion.get(l.id), b = ctx.pDet.querySelector(`[data-dc="${l.id}"]`);
+      const err = b?.querySelector('.sat-dc-error');
+      const ls = e.lineas.filter((x) => x.debe || x.haber);
+      const sinCta = ls.findIndex((x) => !x.cuenta_id);
+      if (sinCta >= 0) { if (err) err.textContent = `Línea ${e.lineas.indexOf(ls[sinCta]) + 1}: falta la cuenta contable.`; return; }
+      if (ls.some((x) => x.debe < 0 || x.haber < 0)) { if (err) err.textContent = 'Los montos no pueden ser negativos.'; return; }
+      if (!ls.length) { if (err) err.textContent = 'El detalle no tiene montos. Para usar la propuesta del sistema, presiona «Volver a la propuesta».'; return; }
+      const { error } = await sb.rpc('carga_sat_guardar_detalle', { p_tipo: TIPO, p_linea: l.id, p_lineas: ls.map((x) => ({ cuenta_id: x.cuenta_id, centro_id: x.centro_id, debe: x.debe, haber: x.haber })) });
+      if (error) { if (err) err.textContent = window.UI.traducirError(error); return; }
+      const s = sumas({ lineas: ls });
+      guardados.set(l.id, ls.map((x, i) => ({ ...copia(x), linea: i + 1 })));
+      edicion.set(l.id, { origen: 'guardado', lineas: ls.map(copia) });
+      window.FIN.aviso(s.dif ? `Detalle guardado, pero no cuadra (diferencia Q ${fmt.monto(s.dif)}): la factura no se ${V ? 'incluye en la póliza' : 'genera'} hasta que cuadre` : 'Detalle contable guardado');
+      pintar();
+    }
+    async function volverPropuesta(l) {
+      if (guardados.has(l.id)) {
+        const { error } = await sb.rpc('carga_sat_guardar_detalle', { p_tipo: TIPO, p_linea: l.id, p_lineas: [] });
+        if (error) { const err = ctx.pDet.querySelector(`[data-dc="${l.id}"] .sat-dc-error`); if (err) err.textContent = window.UI.traducirError(error); return; }
+        guardados.delete(l.id);
+      }
+      edicion.delete(l.id);
+      pintar();
+    }
+
     function detalle(l, ed) {
       const dato = (t, v) => `<div><span>${t}</span><b>${esc(v == null || v === '' ? '—' : String(v))}</b></div>`;
       const fh = (v) => v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala' }) : '';
       const esp = ESPECIALES.filter(([k]) => Number(l[k]));
       const extras = Object.entries(l.extras || {}).filter(([, v]) => v !== null && v !== '');
       return `<div class="sat-det">
+        ${bloqueDC(l)}
         <div class="sat-det-g"><h4>Documento</h4>${dato('Autorización', l.numero_autorizacion)}${dato('Emisión', fh(l.fecha_emision))}${dato('Tipo', l.tipo_dte)}${dato('Estado', l.estado)}${dato('Anulada', l.anulada ? `Sí ${fh(l.fecha_anulacion)}` : 'No')}${dato('Moneda', l.moneda)}</div>
         <div class="sat-det-g"><h4>Emisor</h4>${dato('Clasificación emisor', l.clasificacion_emisor)}${dato('Exportación', l.exportacion)}${dato('Ubicación temporal', l.ubicacion_temporal)}${dato('Establecimiento', `${l.codigo_establecimiento || ''} ${l.nombre_establecimiento || ''}`.trim())}</div>
         <div class="sat-det-g"><h4>Receptor y certificador</h4>${dato('Receptor', `${l.id_receptor || ''} ${l.nombre_receptor || ''}`.trim())}${dato('Certificador', `${l.nit_certificador || ''} ${l.nombre_certificador || ''}`.trim())}</div>
         <div class="sat-det-g"><h4>Impuestos especiales</h4>${esp.length ? esp.map(([k, t]) => dato(t, fmt.monto(l[k]))).join('') : '<p class="sat-nota">Sin impuestos especiales.</p>'}</div>
         ${extras.length ? `<div class="sat-det-g"><h4>Otras columnas</h4>${extras.map(([k, v]) => dato(k, v)).join('')}</div>` : ''}
-        <label class="campo sat-obs"><span>Observaciones</span><input data-c="observaciones" value="${esc(l.observaciones || '')}" maxlength="300" placeholder="Descripción de la compra" ${ed ? '' : 'disabled'}></label>
+        <label class="campo sat-obs"><span>Observaciones</span><input data-c="observaciones" value="${esc(l.observaciones || '')}" maxlength="300" placeholder="Descripción de la ${V ? 'venta' : 'compra'}" ${ed ? '' : 'disabled'}></label>
         ${l.resultado ? `<p class="sat-resultado"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(l.resultado)}</p>` : ''}
       </div>`;
     }
@@ -347,7 +532,7 @@
       if (faltan.length) { error.textContent = `Al archivo le faltan columnas de la SAT: ${faltan.join(', ')}.`; return; }
       ocupado = true; pintar();
       try {
-        const r = await guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: file.name, datos, cajaPeriodo: carga && !lineas.length ? carga.caja_periodo_id : null });
+        const r = await guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: file.name, datos, cajaPeriodo: !V && carga && !lineas.length ? carga.caja_periodo_id : null, tipo: TIPO });
         // Una carga vacía anterior (todas sus facturas pasaron a esta) se quita.
         if (carga && carga.id !== r.id && !lineas.length) await sb.from('cargas_sat').delete().eq('id', carga.id);
         ocupado = false;
@@ -362,15 +547,16 @@
 
     // ---------- Cambios en las filas ----------
     async function guardarLinea(l, cambios, mismoNit) {
-      const { error } = await sb.from('carga_sat_lineas').update(cambios).eq('id', l.id);
+      const { error } = await sb.from(TABLA).update(cambios).eq('id', l.id);
       if (error) { ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(error); return; }
       Object.assign(l, cambios);
-      if (mismoNit) {
+      if (!('observaciones' in cambios)) invalidarPropuesta([l.id]);
+      if (mismoNit && !V) {
         const k = Object.keys(cambios)[0];
         const otras = lineas.filter((x) => x !== l && !x.generado && vigente(x) && x.nit_emisor && x.nit_emisor === l.nit_emisor && !x[k]);
         if (otras.length) {
           const r = await sb.from('carga_sat_lineas').update(cambios).in('id', otras.map((x) => x.id));
-          if (!r.error) { otras.forEach((x) => Object.assign(x, cambios)); window.FIN.aviso(`También se aplicó a ${otras.length} factura${otras.length === 1 ? '' : 's'} más de ${l.nombre_emisor || 'ese NIT'}`); }
+          if (!r.error) { otras.forEach((x) => Object.assign(x, cambios)); invalidarPropuesta(otras.map((x) => x.id)); window.FIN.aviso(`También se aplicó a ${otras.length} factura${otras.length === 1 ? '' : 's'} más de ${l.nombre_emisor || 'ese NIT'}`); }
         }
       }
       pintar();
@@ -394,6 +580,7 @@
         const r = await sb.from('carga_sat_lineas').update(cambios).in('id', parte.map((x) => x.id));
         if (r.error) { ocupado = false; pintar(); ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(r.error); return; }
         parte.forEach((x) => Object.assign(x, cambios));
+        invalidarPropuesta(parte.map((x) => x.id));
       }
       ocupado = false; marcadas = new Set(); masClas = ''; masCta = '';
       window.FIN.aviso(`Se aplicó a ${ls.length} factura${ls.length === 1 ? '' : 's'}`);
@@ -404,6 +591,24 @@
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') { filtro = 'TODAS'; buscar = ''; return cargarLocalidad(); }
       const t = e.target;
+      if (t.dataset.dcc === 'cuenta' || t.dataset.dcc === 'centro') {
+        const b = t.closest('[data-dc]'), x = dcLinea(t);
+        if (!x) return;
+        const err = b.querySelector('.sat-dc-error'); err.textContent = '';
+        if (t.dataset.dcc === 'centro') x.centro_id = t.value ? Number(t.value) : null;
+        else {
+          const { v, c } = cuentaDe(t.value);
+          x.cuenta_id = c ? c.id : null;
+          t.value = c ? c.codigo : v;
+          const nom = t.closest('tr').querySelector('.sat-dc-nom');
+          nom.innerHTML = c ? esc(c.nombre) : v ? '<span class="sat-dc-mal">No es una cuenta de movimiento</span>' : '';
+          if (v && !c) err.textContent = `La cuenta ${v} no es una cuenta de movimiento del catálogo de la empresa.`;
+        }
+        edicion.get(Number(b.dataset.dc)).sucio = true;
+        return refrescarTotales(Number(b.dataset.dc));
+      }
+      if (t.dataset.dcc) return;
+      if (t.matches('[data-accion=fecha-poliza]')) { fechaPoliza = t.value; return; }
       if (t.matches('[data-accion=archivo]')) { const f = t.files?.[0]; if (f) subir(f); return; }
       if (t.matches('[data-accion=carga]')) return abrir(cargas.find((x) => x.id === Number(t.value)) || null);
       if (t.name === 'sat-destino' && carga) {
@@ -443,6 +648,17 @@
       }
     });
     cont.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.dataset.dcc === 'debe' || t.dataset.dcc === 'haber') {
+        const b = t.closest('[data-dc]'), x = dcLinea(t);
+        if (!x) return;
+        const otro = t.dataset.dcc === 'debe' ? 'haber' : 'debe';
+        x[t.dataset.dcc] = fmt.redondear(numero(t.value));
+        // Una línea lleva débito o crédito: al escribir uno se borra el otro.
+        if (x[t.dataset.dcc] && x[otro]) { x[otro] = 0; const o = t.closest('tr').querySelector(`[data-dcc=${otro}]`); if (o) o.value = ''; }
+        edicion.get(Number(b.dataset.dc)).sucio = true;
+        return refrescarTotales(Number(b.dataset.dc));
+      }
       if (!e.target.matches('[data-accion=buscar]')) return;
       buscar = e.target.value;
       const pos = e.target.selectionStart;
@@ -452,6 +668,23 @@
     cont.addEventListener('click', async (e) => {
       const ab = e.target.closest('[data-abrir]');
       if (ab) { const id = Number(ab.dataset.abrir); if (abiertas.has(id)) abiertas.delete(id); else abiertas.add(id); return pintar(); }
+      const dca = e.target.closest('[data-dca]');
+      if (dca && !dca.disabled) {
+        const b = dca.closest('[data-dc]'), id = Number(b.dataset.dc), l = lineas.find((x) => x.id === id), ed = edicion.get(id);
+        if (!l || !ed) return;
+        if (dca.dataset.dca === 'guardar') return guardarDC(l);
+        if (dca.dataset.dca === 'propuesta') return volverPropuesta(l);
+        if (dca.dataset.dca === 'linea') {
+          // La línea nueva lleva la diferencia que falta para cuadrar.
+          const s = sumas(ed);
+          ed.lineas.push({ cuenta_id: null, centro_id: null, debe: s.dif < 0 ? -s.dif : 0, haber: s.dif > 0 ? s.dif : 0 });
+        }
+        if (dca.dataset.dca === 'quitar') ed.lineas.splice(Number(dca.closest('tr').dataset.i), 1);
+        ed.sucio = true;
+        refrescarDC(id);
+        if (dca.dataset.dca === 'linea') ctx.pDet.querySelector(`[data-dc="${id}"] tbody tr:last-child [data-dcc=cuenta]`)?.focus();
+        return;
+      }
       const fl = e.target.closest('[data-filtro]');
       if (fl) { filtro = fl.dataset.filtro; return pintar(); }
       const b = e.target.closest('[data-accion]');
@@ -466,6 +699,18 @@
         if (r.error) { error.textContent = window.UI.traducirError(r.error); return; }
         window.FIN.aviso(`Carga ${carga.numero} reversada`);
         return cargarLocalidad();
+      }
+      if (b.dataset.accion === 'generar-poliza' || b.dataset.accion === 'reversar-poliza') {
+        const gen = b.dataset.accion === 'generar-poliza';
+        const fecha = fechaPoliza || finMes() || null;
+        const sinGuardar = [...edicion.values()].filter((x) => x.sucio).length;
+        if (!confirm(gen ? `¿Generar la póliza de la carga ${carga.numero} con fecha ${fecha || 'de hoy'}?${sinGuardar ? ` Hay ${sinGuardar} detalle(s) con cambios sin guardar: no se toman en cuenta.` : ''}` : `¿Reversar la póliza de la carga ${carga.numero}? La partida queda anulada.`)) return;
+        ocupado = true; pintar();
+        const { data, error: er } = gen ? await sb.rpc('generar_poliza_ventas_sat', { p_carga: carga.id, p_fecha: fecha }) : await sb.rpc('reversar_poliza_ventas_sat', { p_carga: carga.id });
+        ocupado = false;
+        if (er) { pintar(); ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(er); return; }
+        window.FIN.aviso(gen ? `Póliza PD ${data.mes}-${data.numero} de ${data.anio} generada con ${data.facturas} facturas` : `Póliza PD ${data.mes}-${data.numero} reversada`);
+        return cargarLocalidad(carga.id);
       }
       if (b.dataset.accion === 'generar' || b.dataset.accion === 'reversar') {
         const gen = b.dataset.accion === 'generar';

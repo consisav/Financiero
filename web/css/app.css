@@ -8968,3 +8968,31 @@ select.cxa-edit.cxa-txt { width: auto; max-width: 100%; }
 .satc .sat-tabla .sat-c-x .icono-boton { width: 22px; height: 22px; }
 .satc .sat-tabla .sat-c-clas select, .satc .sat-tabla .sat-c-cta input { height: 24px; padding-top: 1px; padding-bottom: 1px; }
 .satc .sat-tabla .sat-c-cta input { width: 150px; } .satc .sat-tabla .sat-c-cta small { max-width: 150px; }
+/* Carga SAT · detalle contable de cada factura (script 459) */
+.sat-dc { grid-column: 1 / -1; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--panel); padding: 8px 10px; }
+.sat-dc-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sat-dc-cab h4 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); }
+.sat-dc-sucio { font-size: 12px; color: var(--ambar-t); font-weight: 600; }
+.sat-dc-acc { display: flex; gap: 6px; margin-left: auto; }
+.sat-tabla .sat-dc-t { width: auto; min-width: 820px; border-collapse: collapse; font-size: 12.5px; }
+.sat-tabla .sat-dc-t th { position: static; font-size: 11px; font-weight: 600; color: var(--suave); text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--borde); background: none; }
+.sat-tabla .sat-dc-t th.num, .sat-tabla .sat-dc-t td.num { text-align: right; }
+.sat-tabla .sat-dc-t td { background: none; padding: 2px 6px; border-bottom: 1px dotted var(--borde); }
+.sat-tabla .sat-dc-t tfoot td { position: static; background: none; font-weight: 700; padding: 5px 6px; border-bottom: 0; font-variant-numeric: tabular-nums; }
+.sat-dc-t td:first-child { width: 44px; color: var(--tenue); }
+.sat-dc-t input { height: 26px; padding: 2px 6px; font-size: 12.5px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); color: var(--texto); }
+.sat-dc-t input[data-dcc=cuenta] { width: 120px; }
+.sat-dc-t input[data-dcc=debe], .sat-dc-t input[data-dcc=haber] { width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+.sat-dc-t select { height: 26px; max-width: 220px; font-size: 12.5px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); color: var(--texto); }
+.satc .sat-tabla .sat-dc-nom { white-space: normal; min-width: 180px; }
+.sat-dc-dif { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.sat-dc-dif.ok { color: var(--verde-t); background: var(--verde-f); }
+.sat-dc-dif.mal { color: var(--ambar-t); background: var(--ambar-f); }
+.sat-dc-mal { color: var(--ambar-t); }
+.sat-dc-error { margin: 4px 0 0; font-size: 12.5px; color: var(--ambar-t); }
+.sat-dc-error:empty { display: none; }
+.sat-dc-marca { margin-left: 5px; color: var(--acento); font-size: 14px; vertical-align: middle; }
+.satc-pol { font-size: 13px; white-space: nowrap; } .satc-pol i { font-style: normal; font-weight: 500; color: var(--suave); margin-left: 4px; }
+.sat-fecha-pol { margin: 0; display: flex; align-items: center; gap: 6px; } .sat-fecha-pol span { font-size: 12px; color: var(--suave); white-space: nowrap; } .sat-fecha-pol input { height: 30px; }
+.satc-destino .satc-r { white-space: nowrap; }
+.satc-arch-txt { min-width: 150px; }

@@ -116,6 +116,7 @@
     ['CXC', 'Cuentas por cobrar clientes', 'Facturas de venta con saldo', /CUENTAS? POR COBRAR|CLIENTES/],
     ['CXP', 'Cuentas por pagar proveedores', 'Compras con saldo pendiente', /CUENTAS? POR PAGAR|PROVEEDORES/],
     ['INVENTARIO', 'Inventarios', 'Valuación a costo promedio', /INVENTARIO/],
+    ['VENTAS_LOCALES', 'Ventas locales', 'Póliza de las cargas SAT de ventas (si falta, la cuenta «Ventas»)', /^VENTAS/],
     ['IVA_DEBITO', 'IVA débito fiscal / por pagar', 'IVA de las ventas del mes', /IVA.*(D[EÉ]BITO|POR PAGAR)/],
     ['IVA_CREDITO', 'IVA crédito fiscal', 'IVA de las compras del mes', /IVA.*CR[EÉ]DITO|IVA POR COBRAR/],
     ['RET_ISR', 'Retenciones de ISR por pagar', 'Retenciones practicadas', /RETENCI.*ISR|ISR RETENIDO/],
