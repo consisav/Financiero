@@ -253,6 +253,7 @@ window.MODULOS = [
       { id: 'bancos', nombre: 'Bancos', icono: 'ti-building-bank' },
       { id: 'cheques', nombre: 'Cheques', icono: 'ti-writing' },
       { id: 'cajas', nombre: 'Cajas', icono: 'ti-cash-register' },
+      { id: 'procesos', nombre: 'Procesos', icono: 'ti-settings-automation' },
       { id: 'ayuda', nombre: 'Ayuda', icono: 'ti-help' }
     ],
     subgrupos: {
@@ -297,7 +298,17 @@ window.MODULOS = [
             { id: 'cajas-chicas', nombre: 'Cajas chicas', icono: 'ti-cash-register', descripcion: 'Selección de la caja a operar y su administración: subcajas por mes, anticipo, adelanto y liquidación, documentos con su desglose fiscal, detalle contable y póliza.' },
             { id: 'liquidacion-cajas-chicas', nombre: 'Liquidación de Cajas Chicas', icono: 'ti-file-check', descripcion: 'Subcajas por liquidar de una caja o de todas, con su anticipo y adelanto; se liquidan con una nota o un cheque y generan su póliza.' }
           ]
+        },
+      procesos: [
+        {
+          subgrupo: 'Procesos',
+          icono: 'ti-settings-automation',
+          pantallas: [
+            { id: 'carga-estado-cuenta', nombre: 'Carga Estado de Cuenta Bancario', icono: 'ti-file-spreadsheet', descripcion: 'Carga del estado de cuenta del banco (Excel o CSV) por cuenta y mes: cruce con depósitos, cheques y notas, registro de cargos y abonos del banco y saldo para la conciliación.' },
+            { id: 'cierre-mensual-bancos', nombre: 'Cierre mensual', icono: 'ti-lock', descripcion: 'Revisión y cierre del mes de todas las cuentas bancarias: guarda los saldos y bloquea los documentos de ese mes.' }
+          ]
         }
+      ]
       ]
     },
     opciones: {

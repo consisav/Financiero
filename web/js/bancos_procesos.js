@@ -1,0 +1,405 @@
+// Caja y Bancos · Procesos (script 460):
+//   Carga Estado de Cuenta Bancario: el archivo del banco (Excel o CSV de Banco Industrial, Banrural, G&T, BAM u otro con
+//     las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo) por cuenta bancaria y mes. Cada línea se cruza
+//     con los depósitos, cheques y notas del sistema; lo que solo está en el banco se registra como nota de débito o
+//     crédito con su cuenta contable (y su partida) o se ignora. «Aplicar a la conciliación» marca conciliados los
+//     movimientos enlazados y deja el saldo final del banco en la conciliación del mes.
+//   Cierre mensual: revisión de todas las cuentas de la empresa (saldos en libros, banco y contable, estado de cuenta y
+//     conciliación) y cierre del mes: desde entonces no se registran, modifican ni anulan documentos de ese mes.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt } = window.BANCOS;
+  window.PANTALLAS = window.PANTALLAS || {};
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const TIPOS = { DEPOSITO: 'Depósito', NOTA_CREDITO: 'Nota de crédito', NOTA_DEBITO: 'Nota de débito', CHEQUE: 'Cheque' };
+  const egreso = (t) => t === 'CHEQUE' || t === 'NOTA_DEBITO';
+  const FORMATOS = [['BI', 'Banco Industrial'], ['BANRURAL', 'Banrural'], ['GYT', 'G&T Continental'], ['BAM', 'BAM'], ['OTRO', 'Otro banco'], ['GENERICO', 'Formato genérico']];
+  const falta460 = (e) => /banco_estados_cuenta|banco_ec_|bancos_cierre|bancos_cerrar|bancos_reabrir/.test(e?.message || '');
+  const AVISO460 = 'Falta instalar el script 460 (carga del estado de cuenta y cierre mensual de bancos) en Supabase.';
+  const finMes = (a, m) => new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10);
+  const iniMes = (a, m) => `${a}-${String(m).padStart(2, '0')}-01`;
+  const sumaDias = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const q2 = (n) => Math.round(Number(n || 0) * 100) / 100;
+
+  // ---------- Lectura del archivo del banco ----------
+  const SHEETJS = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  let cargaLib = null;
+  const libreria = () => cargaLib || (cargaLib = new Promise((ok, mal) => {
+    if (window.XLSX) return ok(window.XLSX);
+    const s = document.createElement('script'); s.src = SHEETJS; s.onload = () => ok(window.XLSX); s.onerror = () => { cargaLib = null; mal(new Error('No se pudo cargar el lector de Excel. Revisa la conexión.')); };
+    document.head.appendChild(s);
+  }));
+  const normal = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  // Columnas reconocidas por su nombre (los bancos guatemaltecos usan variantes de estos encabezados).
+  const COLS = [
+    ['fecha', /^fecha( (de )?(operacion|transaccion|movimiento|contable|valor|registro))?$|^fecha\b/],
+    ['debito', /\b(debitos?|cargos?|retiros?|egresos?|salidas?|debe)\b/],
+    ['credito', /\b(creditos?|abonos?|depositos?|ingresos?|entradas?|haber)\b/],
+    ['saldo', /^saldo\b/],
+    ['documento', /\b(documento|doc|referencia|ref|cheque|boleta|comprobante|numero|no)\b/],
+    ['descripcion', /\b(descripcion|concepto|detalle|transaccion|movimiento|observaciones?|narrativa|glosa)\b/],
+    ['monto', /^(monto|valor|importe)\b/],
+    ['tipo', /^(tipo|d c|db cr|dc|naturaleza)$/]
+  ];
+  function numero(v) {
+    if (v == null || v === '') return 0;
+    if (typeof v === 'number') return v;
+    let s = String(v).trim(); const neg = /^\(.*\)$/.test(s) || /-$/.test(s) || /^-/.test(s);
+    s = s.replace(/[()Q$\s]/g, '').replace(/-$/, '').replace(/^-/, '');
+    if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, '');
+    const n = Number(s); return isNaN(n) ? 0 : (neg ? -n : n);
+  }
+  function fecha(v, X) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return isNaN(v) ? null : new Date(v.getTime() - v.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    if (typeof v === 'number') { const d = X.SSF.parse_date_code(v); return d ? `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}` : null; }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+    if (m) { const y = m[3].length === 2 ? `20${m[3]}` : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+    m = s.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    return null;
+  }
+  async function leerEstado(file) {
+    const X = await libreria();
+    const bytes = await file.arrayBuffer();
+    let libro;
+    if (/\.(csv|txt)$/i.test(file.name)) {
+      let t = new TextDecoder('utf-8').decode(bytes); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(bytes);
+      libro = X.read(t.replace(/^﻿/, ''), { type: 'string', cellDates: true, raw: true });
+    } else libro = X.read(bytes, { type: 'array', cellDates: true });
+    const filas = X.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]], { header: 1, raw: true, defval: null, blankrows: false });
+    let fi = -1, mapa = null;
+    for (let i = 0; i < Math.min(filas.length, 40) && fi < 0; i += 1) {
+      const enc = filas[i].map((c) => normal(c)); const m = {};
+      COLS.forEach(([k, re]) => { const j = enc.findIndex((h, n) => h && re.test(h) && !Object.values(m).includes(n)); if (j >= 0) m[k] = j; });
+      if (m.fecha != null && ((m.debito != null && m.credito != null) || m.monto != null)) { fi = i; mapa = m; }
+    }
+    if (fi < 0) throw new Error('No se reconocieron las columnas del estado de cuenta: el archivo debe tener Fecha y Débito/Crédito (o Monto). Usa la plantilla del formato genérico si tu banco trae otros encabezados.');
+    const lineas = []; let saldoAnterior = null;
+    filas.slice(fi + 1).forEach((r) => {
+      const desc = mapa.descripcion != null ? String(r[mapa.descripcion] ?? '').trim() : '';
+      const saldo = mapa.saldo != null && r[mapa.saldo] != null && r[mapa.saldo] !== '' ? numero(r[mapa.saldo]) : null;
+      const f = fecha(r[mapa.fecha], X);
+      if (/saldo (anterior|inicial)/i.test(normal(desc)) && saldo != null) { saldoAnterior = saldo; return; }
+      if (!f) return;
+      let deb = 0, cre = 0;
+      if (mapa.debito != null || mapa.credito != null) { deb = Math.abs(numero(r[mapa.debito])); cre = Math.abs(numero(r[mapa.credito])); }
+      if (!deb && !cre && mapa.monto != null) {
+        const n = numero(r[mapa.monto]); const t = mapa.tipo != null ? normal(r[mapa.tipo]) : '';
+        if (/^(d|db|debito|cargo)/.test(t) || (!t && n < 0)) deb = Math.abs(n); else cre = Math.abs(n);
+      }
+      if (deb && cre) { const n = cre - deb; deb = n < 0 ? -n : 0; cre = n > 0 ? n : 0; }
+      if (!deb && !cre) return;
+      const doc = mapa.documento != null && r[mapa.documento] != null ? String(r[mapa.documento]).trim() : '';
+      lineas.push({ fecha: f, documento: doc || null, descripcion: desc ? desc.slice(0, 300) : null, debito: q2(deb), credito: q2(cre), saldo });
+    });
+    if (!lineas.length) throw new Error('El archivo no trae movimientos con fecha y valor.');
+    const conSaldo = lineas.filter((l) => l.saldo != null);
+    const p = conSaldo[0];
+    const saldoInicial = saldoAnterior != null ? saldoAnterior : p ? q2(p.saldo - p.credito + p.debito) : null;
+    const saldoFinal = conSaldo.length ? conSaldo[conSaldo.length - 1].saldo : null;
+    return { lineas, saldoInicial, saldoFinal };
+  }
+  function plantilla() {
+    const csv = '﻿Fecha,Documento,Descripción,Débito,Crédito,Saldo\r\n01/11/2026,,SALDO ANTERIOR,,,10000.00\r\n03/11/2026,118523,CHEQUE PAGADO,4500.00,,5500.00\r\n05/11/2026,DP88412,DEPOSITO,,12000.00,17500.00\r\n30/11/2026,,COMISION MANEJO DE CUENTA,35.00,,17465.00\r\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'plantilla_estado_de_cuenta.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // ===================== Carga Estado de Cuenta Bancario =====================
+  window.PANTALLAS['carga-estado-cuenta'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Carga Estado de Cuenta Bancario', icono: 'ti-file-spreadsheet', clase: 'bk-movimientos bm-solo bec', grupo: 'Bancos · Procesos' });
+    const { sb } = ctx;
+    const [a0, m0] = fmt.hoy().split('-').map(Number);
+    const f = { anio: m0 === 1 ? a0 - 1 : a0, mes: m0 === 1 ? 12 : m0 - 1, cuenta: null, formato: 'BI', vista: 'TODAS', buscar: '' };
+    let cuentas = [], contables = [], ec = null, lineas = [], movs = [], abierta = null, ocupado = false, falta = false, cerrado = false;
+    const cb = () => cuentas.find((x) => x.id === f.cuenta);
+    const mov = (id) => movs.find((x) => x.id === id);
+    const monedaCta = () => ctx.moneda(cb()?.moneda_id);
+
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargarEmpresa(); }
+    async function cargarEmpresa() {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-spreadsheet'); return; }
+      [cuentas, contables] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables()]);
+      cuentas = cuentas.filter((x) => x.activo !== false);
+      contables = contables.filter((x) => x.movimiento);
+      if (!cuentas.some((x) => x.id === f.cuenta)) f.cuenta = cuentas[0]?.id || null;
+      await cargar();
+    }
+    async function cargar() {
+      filtros();
+      if (!f.cuenta) { ctx.pDet.innerHTML = ctx.vacio('La empresa no tiene cuentas bancarias activas.', 'ti-building-bank'); return; }
+      const fin = finMes(f.anio, f.mes);
+      const [e, m, c] = await Promise.all([
+        sb.from('banco_estados_cuenta').select('*').eq('cuenta_bancaria_id', f.cuenta).eq('anio', f.anio).eq('mes', f.mes).maybeSingle(),
+        sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado').eq('cuenta_bancaria_id', f.cuenta).eq('estado', 'ACTIVO').lte('fecha', sumaDias(fin, 5)).order('fecha').limit(3000),
+        sb.from('bancos_cierres').select('estado').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('mes', f.mes).maybeSingle()
+      ]);
+      falta = falta460(e.error);
+      if (falta) { ctx.pDet.innerHTML = `<p class="vacio">${AVISO460}</p>`; return; }
+      ec = e.data || null; cerrado = c.data?.estado === 'CERRADO';
+      lineas = [];
+      if (ec) { for (let i = 0; ; i += 1000) { const { data } = await sb.from('banco_ec_lineas').select('*').eq('estado_cuenta_id', ec.id).order('linea').range(i, i + 999); lineas.push(...(data || [])); if (!data || data.length < 1000) break; } }
+      // Movimientos por conciliar y los ya enlazados a este estado de cuenta (aunque estén conciliados).
+      const enl = new Set(lineas.map((l) => l.movimiento_id).filter(Boolean));
+      movs = (m.data || []).filter((x) => !x.conciliado || enl.has(x.id));
+      const faltan = [...enl].filter((id) => !movs.some((x) => x.id === id));
+      if (faltan.length) { const { data } = await sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado').in('id', faltan); movs.push(...(data || [])); }
+      pintar();
+    }
+    function filtros() {
+      ctx.filtros(`<label class="campo bec-cta"><span>Cuenta bancaria</span><select name="cuenta">${cuentas.map((x) => `<option value="${x.id}" ${x.id === f.cuenta ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(x))} · ${esc(ctx.moneda(x.moneda_id)?.iso || '')}</option>`).join('') || '<option value="">Sin cuentas</option>'}</select></label>
+        <label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}"></label>
+        <label class="campo"><span>Mes</span><select name="mes">${MESES.map((n, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`, '');
+    }
+    const etqMov = (x) => x ? `${TIPOS[x.tipo] || x.tipo} ${x.tipo === 'CHEQUE' ? x.numero_documento || x.folio : x.folio}` : '';
+    const detMov = (x) => x ? `${fmt.fechaDia(x.fecha)}${x.numero_documento && x.tipo !== 'CHEQUE' ? ` · Doc. ${esc(x.numero_documento)}` : ''}${x.deposito_por || x.tercero_nombre || x.descripcion ? ` · ${esc((x.deposito_por || x.tercero_nombre || x.descripcion || '').slice(0, 40))}` : ''}` : '';
+    function candidatos(l) {
+      const usados = new Set(lineas.map((x) => x.movimiento_id).filter(Boolean));
+      const v = l.debito || l.credito;
+      return movs.filter((x) => !usados.has(x.id) && !x.conciliado && egreso(x.tipo) === (l.debito > 0) && Math.abs(Number(x.valor_cuenta) - v) < 0.005)
+        .sort((a, b) => Math.abs(new Date(a.fecha) - new Date(l.fecha)) - Math.abs(new Date(b.fecha) - new Date(l.fecha)));
+    }
+    function pintar() {
+      const c = cb(), mon = monedaCta(), ed = ctx.admin && ec?.estado !== 'APLICADO' && !cerrado;
+      const n = { ENLAZADA: 0, PENDIENTE: 0, IGNORADA: 0 }; lineas.forEach((l) => { n[l.estado] += 1; });
+      const enl = new Set(lineas.map((l) => l.movimiento_id).filter(Boolean));
+      const soloSistema = ec ? movs.filter((x) => !x.conciliado && !enl.has(x.id) && x.fecha <= finMes(f.anio, f.mes)) : [];
+      const deb = q2(lineas.reduce((t, l) => t + Number(l.debito), 0)), cre = q2(lineas.reduce((t, l) => t + Number(l.credito), 0));
+      const cuadre = ec ? q2(Number(ec.saldo_inicial) + cre - deb - Number(ec.saldo_final)) : 0;
+      const qb = normal(f.buscar);
+      const vis = f.vista === 'SISTEMA' ? [] : lineas.filter((l) => (f.vista === 'TODAS' || l.estado === f.vista) && (!qb || normal(`${l.documento || ''} ${l.descripcion || ''} ${l.debito} ${l.credito}`).includes(qb)));
+      const sim = mon?.simbolo || 'Q';
+      ctx.pDet.innerHTML = `<div class="bm-form bec-form">
+        <section class="bec-banda">
+          <div class="bec-cuenta"><i class="ti ti-building-bank" aria-hidden="true"></i><div><small>${MESES[f.mes - 1]} ${f.anio}${cerrado ? ' · <b class="bec-cerrado"><i class="ti ti-lock" aria-hidden="true"></i> mes cerrado</b>' : ''}</small><b>${esc(ctx.nombreCuentaBancaria(c))}</b></div></div>
+          <div class="bec-archivo">${ec ? `<i class="ti ti-file-spreadsheet" aria-hidden="true"></i><div><b title="${esc(ec.archivo || '')}">${esc(ec.archivo || 'Estado de cuenta')}</b><small>${lineas.length} líneas · ${esc(FORMATOS.find((x) => x[0] === ec.formato)?.[1] || ec.formato || '')} · ${esc(ec.usuario || '')}</small></div>` : '<span class="bec-nota">Sin estado de cuenta cargado para este mes.</span>'}</div>
+          ${ctx.admin && !cerrado && ec?.estado !== 'APLICADO' ? `<div class="bec-subir">
+            <label class="campo"><span>Formato</span><select name="formato">${FORMATOS.map(([k, t]) => `<option value="${k}" ${f.formato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+            <label class="boton ${ec ? 'secundario-sm' : 'primario-sm'}"><i class="ti ti-upload" aria-hidden="true"></i> ${ec ? 'Cargar de nuevo' : 'Cargar archivo'}<input type="file" accept=".xls,.xlsx,.csv,.txt" data-accion="archivo" hidden></label>
+            <button type="button" class="boton secundario-sm" data-accion="plantilla" title="Plantilla CSV del formato genérico"><i class="ti ti-download" aria-hidden="true"></i> Plantilla</button>
+          </div>` : ''}
+          ${ec ? `<div class="bec-saldos">
+            <span><small>Saldo inicial</small><b>${sim} ${fmt.monto(ec.saldo_inicial)}</b></span>
+            <span><small>Saldo final banco</small>${ed ? `<input type="number" step="0.01" name="saldo_final" value="${ec.saldo_final}" aria-label="Saldo final según el banco">` : `<b>${sim} ${fmt.monto(ec.saldo_final)}</b>`}</span>
+            <span class="${Math.abs(cuadre) < 0.005 ? 'bec-ok' : 'bec-mal'}" title="Saldo inicial + créditos − débitos − saldo final"><small>Cuadre del archivo</small><b>${Math.abs(cuadre) < 0.005 ? '<i class="ti ti-check" aria-hidden="true"></i> Cuadra' : `${sim} ${fmt.monto(cuadre)}`}</b></span>
+          </div>
+          <div class="bec-acc">
+            <span class="pc-marca ${ec.estado === 'APLICADO' ? 'definitiva' : 'pendiente'}">${ec.estado === 'APLICADO' ? 'Aplicado' : 'Cargado'}</span>
+            ${ctx.admin && !cerrado ? (ec.estado === 'APLICADO'
+              ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir aplicación</button>'
+              : `<button type="button" class="boton secundario-sm" data-accion="cruzar" title="Volver a buscar en el sistema las líneas por revisar"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Cruzar</button>
+                 <button type="button" class="boton secundario-sm rp-peligro" data-accion="quitar" title="Quitar el estado de cuenta cargado"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                 <button type="button" class="boton primario-sm" data-accion="aplicar" ${n.ENLAZADA ? '' : 'disabled'}><i class="ti ti-checks" aria-hidden="true"></i> Aplicar a la conciliación</button>`) : ''}
+          </div>` : ''}
+        </section>
+        <p class="modal-error tk-error" role="alert"></p>
+        ${ec ? `<section class="bm-bloque bec-revision">
+          <div class="bec-barra">
+            <div class="rp-pestanas" role="tablist">${[['TODAS', 'Todas', lineas.length], ['ENLAZADA', 'Conciliadas', n.ENLAZADA], ['PENDIENTE', 'Por revisar', n.PENDIENTE], ['IGNORADA', 'Ignoradas', n.IGNORADA], ['SISTEMA', 'Solo en el sistema', soloSistema.length]].map(([k, t, x]) => `<button type="button" role="tab" data-vista="${k}" class="${f.vista === k ? 'activa' : ''} ${k === 'PENDIENTE' && x ? 'bec-alerta' : ''}">${t} <b>${x}</b></button>`).join('')}</div>
+            <div class="bec-kpis"><span><small>Débitos</small><b>${sim} ${fmt.monto(deb)}</b></span><span><small>Créditos</small><b>${sim} ${fmt.monto(cre)}</b></span></div>
+            <label class="campo bec-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" name="buscar" value="${esc(f.buscar)}" placeholder="Documento, descripción o valor"></label>
+          </div>
+          <div class="pc-lineas bec-tabla">${f.vista === 'SISTEMA' ? tablaSistema(soloSistema, sim) : `<table>
+            <thead><tr><th>Fecha</th><th>Documento</th><th>Descripción</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>En el sistema</th><th class="bec-c-acc"></th></tr></thead>
+            <tbody>${vis.map((l) => fila(l, ed)).join('') || '<tr><td colspan="8" class="tk-vacio">No hay líneas con ese filtro.</td></tr>'}</tbody>
+            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="3"></td></tr></tfoot>` : ''}
+          </table>`}</div>
+          <datalist id="bec-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
+        </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>`}
+      </div>`;
+      if (ocupado) ctx.pDet.querySelectorAll('button, input, select').forEach((x) => { x.disabled = true; });
+    }
+    function fila(l, ed) {
+      const x = mov(l.movimiento_id), ab = abierta === l.id;
+      const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small></span>`
+        : l.estado === 'IGNORADA' ? '<span class="bec-ign">Ignorada</span>' : '<span class="bec-pend"><i class="ti ti-alert-circle" aria-hidden="true"></i> Solo en el banco</span>';
+      const acc = !ed ? '' : l.estado === 'PENDIENTE'
+        ? `<button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i> Resolver'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
+        : `<button type="button" class="icono-boton" data-l="${l.id}" data-op="soltar" title="${l.estado === 'IGNORADA' ? 'Volver a revisar' : 'Quitar el enlace'}"><i class="ti ${l.estado === 'IGNORADA' ? 'ti-eye' : 'ti-unlink'}" aria-hidden="true"></i></button>`;
+      return `<tr class="bec-${l.estado.toLowerCase()} ${ab ? 'abierta' : ''}"><td>${fmt.fechaDia(l.fecha)}</td><td>${esc(l.documento || '')}</td><td class="bec-desc" title="${esc(l.descripcion || '')}">${esc(l.descripcion || '')}</td>
+        <td class="num">${l.debito > 0 ? fmt.monto(l.debito) : ''}</td><td class="num">${l.credito > 0 ? fmt.monto(l.credito) : ''}</td><td class="num">${l.saldo != null ? fmt.monto(l.saldo) : ''}</td>
+        <td>${sis}</td><td class="bec-c-acc">${acc}</td></tr>${ab ? `<tr class="bec-resolver"><td colspan="8">${resolver(l)}</td></tr>` : ''}`;
+    }
+    function resolver(l) {
+      const cs = candidatos(l), nota = l.debito > 0 ? 'nota de débito' : 'nota de crédito', usd = monedaCta()?.iso && monedaCta().iso !== 'GTQ';
+      return `<div class="bec-res">
+        <div class="bec-res-g"><h4><i class="ti ti-link" aria-hidden="true"></i> Enlazar con un documento del sistema</h4>
+          ${cs.length ? `<select data-enlazar="${l.id}"><option value="">Elige el ${l.debito > 0 ? 'cheque o nota de débito' : 'depósito o nota de crédito'} por ${fmt.monto(l.debito || l.credito)}…</option>${cs.map((x) => `<option value="${x.id}">${esc(etqMov(x))} · ${detMov(x)}</option>`).join('')}</select>`
+            : `<p class="bec-nota">No hay ${l.debito > 0 ? 'cheques ni notas de débito' : 'depósitos ni notas de crédito'} por conciliar con ese valor. Si es un cargo o abono del banco, regístralo como ${nota}.</p>`}
+        </div>
+        <form class="bec-res-g bec-nota-f" data-nota="${l.id}" novalidate><h4><i class="ti ti-file-plus" aria-hidden="true"></i> Registrar como ${nota}</h4>
+          <div class="bec-nota-c"><label class="campo"><span>${l.debito > 0 ? 'Cuenta del gasto (comisión, ISR, cargo…)' : 'Cuenta del ingreso (intereses, abono…)'}</span><input name="cuenta" list="bec-cuentas" placeholder="Código o nombre de la cuenta" autocomplete="off"></label>
+          <label class="campo"><span>Descripción</span><input name="descripcion" value="${esc(l.descripcion || '')}" maxlength="250"></label>
+          ${usd ? `<label class="campo bec-tc"><span>Tipo de cambio</span><input type="number" step="0.000001" name="tc" value="${monedaCta().cambio || 1}"></label>` : ''}
+          <button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Registrar</button></div>
+          <small>Se crea la ${nota} por ${fmt.monto(l.debito || l.credito)} con su detalle contable (banco contra la cuenta elegida) y su partida, y queda conciliada con esta línea.</small>
+        </form></div>`;
+    }
+    function tablaSistema(xs, sim) {
+      return `<table><thead><tr><th>Fecha</th><th>Documento</th><th>Detalle</th><th class="num">Débito</th><th class="num">Crédito</th></tr></thead>
+        <tbody>${xs.map((x) => `<tr><td>${fmt.fechaDia(x.fecha)}</td><td><b>${esc(etqMov(x))}</b></td><td>${esc((x.deposito_por || x.tercero_nombre || x.descripcion || '').slice(0, 80))}</td><td class="num">${egreso(x.tipo) ? fmt.monto(x.valor_cuenta) : ''}</td><td class="num">${egreso(x.tipo) ? '' : fmt.monto(x.valor_cuenta)}</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Todos los documentos del mes están en el estado de cuenta.</td></tr>'}</tbody>
+        ${xs.length ? `<tfoot><tr><td colspan="3">${xs.length} documentos en circulación (en el sistema y no en el banco)</td><td class="num">${sim} ${fmt.monto(xs.filter((x) => egreso(x.tipo)).reduce((t, x) => t + Number(x.valor_cuenta), 0))}</td><td class="num">${sim} ${fmt.monto(xs.filter((x) => !egreso(x.tipo)).reduce((t, x) => t + Number(x.valor_cuenta), 0))}</td></tr></tfoot>` : ''}</table>`;
+    }
+    const error = (e) => { const p = ctx.pDet.querySelector('.tk-error'); const t = falta460(e) ? AVISO460 : window.UI.traducirError(e); if (p) p.textContent = t; else window.FIN.aviso(t); };
+    const cuentaDe = (txt) => { const v = txt.includes(' — ') ? txt.slice(txt.lastIndexOf(' — ') + 3).trim() : txt.trim(); return contables.find((x) => x.codigo === v) || contables.find((x) => x.codigo.replace(/\./g, '') === v.replace(/\./g, '')) || contables.find((x) => normal(x.nombre) === normal(v)); };
+
+    async function subir(file) {
+      let d;
+      try { d = await leerEstado(file); } catch (e) { return error(e); }
+      // Mes del archivo: el de la mayoría de sus líneas.
+      const cuenta = {}; d.lineas.forEach((l) => { const k = l.fecha.slice(0, 7); cuenta[k] = (cuenta[k] || 0) + 1; });
+      const [km] = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0];
+      const [ya, ym] = km.split('-').map(Number);
+      if (ya !== f.anio || ym !== f.mes) {
+        if (!confirm(`El archivo es de ${MESES[ym - 1]} ${ya} y elegiste ${MESES[f.mes - 1]} ${f.anio}. ¿Cargarlo en ${MESES[ym - 1]} ${ya}?`)) return;
+        f.anio = ya; f.mes = ym; await cargar();
+      }
+      if (ec && !confirm(`Ya hay un estado de cuenta cargado en ${MESES[f.mes - 1]} ${f.anio} (${lineas.length} líneas). ¿Reemplazarlo con ${file.name}?`)) return;
+      ocupado = true; pintar();
+      try {
+        if (ec) { const r = await sb.from('banco_estados_cuenta').delete().eq('id', ec.id); if (r.error) throw r.error; }
+        const deb = q2(d.lineas.reduce((t, l) => t + l.debito, 0)), cre = q2(d.lineas.reduce((t, l) => t + l.credito, 0));
+        const si = d.saldoInicial ?? 0, sf = d.saldoFinal ?? q2(si + cre - deb);
+        const r = await sb.from('banco_estados_cuenta').insert({ localidad_id: ctx.sel.loc, organizacion_id: ctx.sel.org, cuenta_bancaria_id: f.cuenta, anio: f.anio, mes: f.mes, formato: f.formato, archivo: file.name, saldo_inicial: si, saldo_final: sf, total_debitos: deb, total_creditos: cre }).select('id').single();
+        if (r.error) throw r.error;
+        const filas = d.lineas.map((l, i) => ({ estado_cuenta_id: r.data.id, linea: i + 1, fecha: l.fecha, documento: l.documento, descripcion: l.descripcion, debito: l.debito, credito: l.credito, saldo: l.saldo }));
+        for (let i = 0; i < filas.length; i += 500) { const x = await sb.from('banco_ec_lineas').insert(filas.slice(i, i + 500)); if (x.error) { await sb.from('banco_estados_cuenta').delete().eq('id', r.data.id); throw x.error; } }
+        const c = await sb.rpc('banco_ec_cruzar', { p_estado: r.data.id }); if (c.error) throw c.error;
+        window.FIN.aviso(`${filas.length} líneas cargadas: ${c.data.enlazadas} conciliadas con el sistema, ${c.data.pendientes} por revisar${d.saldoFinal == null ? '. El archivo no trae saldo: escribe el saldo final del banco' : ''}`);
+        f.vista = c.data.pendientes ? 'PENDIENTE' : 'TODAS';
+      } catch (e) { ocupado = false; await cargar(); return error(e); }
+      ocupado = false; await cargar();
+    }
+
+    cont.addEventListener('change', async (e) => {
+      const t = e.target;
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargarEmpresa();
+      if (t.closest('.bk-filtros')) {
+        if (t.name === 'cuenta') f.cuenta = Number(t.value) || null;
+        if (t.name === 'anio') f.anio = Number(t.value) || f.anio;
+        if (t.name === 'mes') f.mes = Number(t.value);
+        abierta = null; return cargar();
+      }
+      if (t.name === 'formato') { f.formato = t.value; return; }
+      if (t.dataset.accion === 'archivo') { const fl = t.files[0]; t.value = ''; if (fl) subir(fl); return; }
+      if (t.name === 'saldo_final' && ec) { const r = await sb.from('banco_estados_cuenta').update({ saldo_final: q2(t.value) }).eq('id', ec.id); if (r.error) return error(r.error); ec.saldo_final = q2(t.value); return pintar(); }
+      if (t.dataset.enlazar) {
+        const id = Number(t.value); if (!id) return;
+        const r = await sb.from('banco_ec_lineas').update({ movimiento_id: id, estado: 'ENLAZADA', automatica: false }).eq('id', Number(t.dataset.enlazar));
+        if (r.error) return error(r.error);
+        abierta = null; window.FIN.aviso('Línea enlazada'); return cargar();
+      }
+    });
+    cont.addEventListener('input', (e) => { if (e.target.name === 'buscar') { f.buscar = e.target.value; const pos = e.target.selectionStart; pintar(); const b = ctx.pDet.querySelector('[name=buscar]'); if (b) { b.focus(); b.setSelectionRange(pos, pos); } } });
+    cont.addEventListener('submit', async (e) => {
+      if (!e.target.matches('.bec-nota-f')) return; e.preventDefault();
+      const el = e.target.elements, c = cuentaDe(el.cuenta.value);
+      if (!c) return error(new Error('Elige una cuenta contable de movimiento del catálogo de la empresa.'));
+      ocupado = true; pintar();
+      const r = await sb.rpc('banco_ec_registrar_nota', { p_linea: Number(e.target.dataset.nota), p_cuenta: c.id, p_descripcion: el.descripcion.value.trim() || null, p_tipo_cambio: el.tc ? Number(el.tc.value) || 1 : 1 });
+      ocupado = false;
+      if (r.error) { pintar(); return error(r.error); }
+      window.FIN.aviso(`${TIPOS[r.data.tipo]} ${r.data.folio} registrada${r.data.partida ? ` con su partida ${r.data.partida}` : ''}`);
+      if (r.data.aviso) setTimeout(() => window.FIN.aviso(r.data.aviso), 2500);
+      abierta = null; return cargar();
+    });
+    cont.addEventListener('click', async (e) => {
+      const v = e.target.closest('[data-vista]'); if (v) { f.vista = v.dataset.vista; abierta = null; return pintar(); }
+      const op = e.target.closest('[data-op]');
+      if (op) {
+        const id = Number(op.dataset.l);
+        if (op.dataset.op === 'abrir') { abierta = abierta === id ? null : id; return pintar(); }
+        const d = op.dataset.op === 'ignorar' ? { estado: 'IGNORADA', movimiento_id: null } : { estado: 'PENDIENTE', movimiento_id: null, automatica: false };
+        const r = await sb.from('banco_ec_lineas').update(d).eq('id', id); if (r.error) return error(r.error);
+        return cargar();
+      }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a || e.target.closest('input')) return;
+      if (a === 'plantilla') return plantilla();
+      if (a === 'quitar') { if (!confirm(`¿Quitar el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} con sus ${lineas.length} líneas? Las notas registradas desde él no se tocan.`)) return; const r = await sb.from('banco_estados_cuenta').delete().eq('id', ec.id); if (r.error) return error(r.error); window.FIN.aviso('Estado de cuenta quitado'); return cargar(); }
+      if (a === 'cruzar' || a === 'aplicar' || a === 'reversar') {
+        const pend = lineas.filter((l) => l.estado === 'PENDIENTE').length;
+        if (a === 'aplicar' && !confirm(`¿Aplicar el estado de cuenta a la conciliación de ${MESES[f.mes - 1]} ${f.anio}? Se marcan conciliados ${lineas.filter((l) => l.estado === 'ENLAZADA').length} documentos y el saldo del banco queda en ${fmt.monto(ec.saldo_final)}.${pend ? ` Quedan ${pend} líneas por revisar.` : ''}`)) return;
+        if (a === 'reversar' && !confirm('¿Revertir la aplicación? Los documentos enlazados vuelven a quedar sin conciliar.')) return;
+        ocupado = true; pintar();
+        const r = await sb.rpc(a === 'cruzar' ? 'banco_ec_cruzar' : a === 'aplicar' ? 'banco_ec_aplicar' : 'banco_ec_reversar', { p_estado: ec.id });
+        ocupado = false;
+        if (r.error) { pintar(); return error(r.error); }
+        window.FIN.aviso(a === 'cruzar' ? `${r.data.enlazadas} líneas más conciliadas; ${r.data.pendientes} por revisar` : a === 'aplicar' ? `${r.data.conciliados} documentos conciliados; saldo del banco en la conciliación` : `${r.data.desconciliados} documentos vuelven a estar sin conciliar`);
+        return cargar();
+      }
+    });
+    iniciar();
+  };
+
+  // ===================== Cierre mensual de bancos =====================
+  window.PANTALLAS['cierre-mensual-bancos'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Cierre mensual', icono: 'ti-lock', clase: 'bk-movimientos bm-solo bcm', grupo: 'Bancos · Procesos' });
+    const { sb } = ctx;
+    const [a0, m0] = fmt.hoy().split('-').map(Number);
+    const f = { anio: m0 === 1 ? a0 - 1 : a0, mes: m0 === 1 ? 12 : m0 - 1 };
+    let rev = null, cierres = [], ocupado = false;
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar() {
+      ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}"></label>`, '');
+      if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-lock'); return; }
+      const [r, c] = await Promise.all([
+        sb.rpc('bancos_cierre_revision', { p_loc: ctx.sel.loc, p_anio: f.anio, p_mes: f.mes }),
+        sb.from('bancos_cierres').select('anio, mes, estado, cerrado_por, cerrado_en').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio)
+      ]);
+      if (r.error) { ctx.pDet.innerHTML = `<p class="vacio">${falta460(r.error) || /function|does not exist/.test(r.error.message) ? AVISO460 : esc(window.UI.traducirError(r.error))}</p>`; return; }
+      rev = r.data; cierres = c.data || [];
+      pintar();
+    }
+    function pintar() {
+      const ci = rev.cierre, cerrado = ci?.estado === 'CERRADO';
+      const ctas = cerrado && Array.isArray(ci.saldos) && ci.saldos.length ? ci.saldos : rev.cuentas || [];
+      const lista = (x) => x.conciliacion === 'CERRADA';
+      const faltan = ctas.filter((x) => !lista(x)).length;
+      const mon = (x) => ctx.monedas.find((m) => m.iso === x.moneda)?.simbolo || '';
+      const d = (a, b) => (a == null || b == null ? null : Math.round((Number(a) - Number(b)) * 100) / 100);
+      ctx.pDet.innerHTML = `<div class="bm-form bcm-form">
+        <nav class="bcm-meses" aria-label="Meses del año">${MESES.map((n, i) => { const c = cierres.find((x) => x.mes === i + 1); return `<button type="button" data-mes="${i + 1}" class="${f.mes === i + 1 ? 'activa' : ''} ${c?.estado === 'CERRADO' ? 'cerrado' : ''}" title="${c?.estado === 'CERRADO' ? `Cerrado por ${esc(c.cerrado_por || '')}` : 'Abierto'}"><i class="ti ${c?.estado === 'CERRADO' ? 'ti-lock' : 'ti-lock-open'}" aria-hidden="true"></i> ${n.slice(0, 3)}</button>`; }).join('')}</nav>
+        <section class="bcm-cab">
+          <div><small>Cierre mensual de bancos</small><h2>${MESES[f.mes - 1]} ${f.anio} <span class="pc-marca ${cerrado ? 'definitiva' : 'pendiente'}">${cerrado ? 'Cerrado' : 'Abierto'}</span></h2>
+            <p>${cerrado ? `Cerrado por ${esc(ci.cerrado_por || '')} el ${esc(fmt.fechaHora(ci.cerrado_en))}. No se registran, modifican ni anulan depósitos, notas ni cheques con fecha de este mes; los saldos son los guardados al cerrar.`
+              : ci?.reabierto_por ? `Reabierto por ${esc(ci.reabierto_por)} el ${esc(fmt.fechaHora(ci.reabierto_en))}: ${esc(ci.motivo_reapertura || '')}` : 'Para cerrar el mes, cada cuenta bancaria debe tener su conciliación del mes cerrada.'}</p></div>
+          <div class="bcm-acc">${ctx.admin ? (cerrado ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="reabrir"><i class="ti ti-lock-open" aria-hidden="true"></i> Reabrir mes</button>'
+            : `<button type="button" class="boton primario-sm" data-accion="cerrar" ${faltan || !ctas.length ? 'disabled' : ''}><i class="ti ti-lock" aria-hidden="true"></i> Cerrar ${MESES[f.mes - 1].toLowerCase()}</button>`) : ''}</div>
+        </section>
+        <p class="modal-error tk-error" role="alert"></p>
+        <div class="pc-lineas bcm-tabla"><table>
+          <thead><tr><th>Cuenta bancaria</th><th class="num">Movimientos</th><th class="num">Sin partida</th><th>Estado de cuenta</th><th class="num">Saldo en libros</th><th class="num">Saldo según banco</th><th class="num">Saldo contable</th><th>Conciliación</th><th>Estado</th></tr></thead>
+          <tbody>${ctas.map((x) => { const ok = lista(x), dc = d(x.saldo_libros, x.saldo_contable); return `<tr class="${ok ? '' : 'bcm-falta'}">
+            <td><b>${esc(x.banco || '')} ${esc(x.numero || '')}</b><small>${esc(x.nombre || '')} · ${esc(x.moneda || '')}</small></td>
+            <td class="num">${x.movimientos ?? 0}</td><td class="num ${x.sin_partida ? 'bcm-aviso' : ''}">${x.sin_partida ?? 0}</td>
+            <td>${x.estado_cuenta ? `<span class="pc-marca ${x.estado_cuenta === 'APLICADO' ? 'aprobada' : 'pendiente'}">${x.estado_cuenta === 'APLICADO' ? 'Aplicado' : 'Cargado'}</span>` : '<span class="bcm-tenue">—</span>'}</td>
+            <td class="num">${mon(x)} ${fmt.monto(x.saldo_libros)}</td><td class="num">${x.saldo_banco != null ? `${mon(x)} ${fmt.monto(x.saldo_banco)}` : '—'}</td>
+            <td class="num" title="${dc ? `Diferencia con libros: ${fmt.monto(dc)}` : ''}">${x.saldo_contable != null ? `Q ${fmt.monto(x.saldo_contable)}` : '<span class="bcm-tenue">Sin cuenta contable</span>'}</td>
+            <td>${x.conciliacion === 'CERRADA' ? '<span class="pc-marca definitiva"><i class="ti ti-lock" aria-hidden="true"></i> Cerrada</span>' : x.conciliacion === 'ABIERTA' ? '<span class="pc-marca pendiente">Abierta</span>' : '<span class="pc-marca anulada">Sin conciliación</span>'}</td>
+            <td>${ok ? '<span class="bcm-ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Lista</span>' : `<a class="bcm-ir" href="#/caja-bancos/conciliacion-bancaria"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${x.conciliacion === 'ABIERTA' ? 'Cerrar la conciliación' : 'Falta conciliar'}</a>`}</td></tr>`; }).join('') || '<tr><td colspan="9" class="tk-vacio">La empresa no tiene cuentas bancarias.</td></tr>'}</tbody>
+        </table></div>
+        ${!cerrado && ctas.length ? `<p class="bcm-pie ${faltan ? 'bcm-pie-mal' : 'bcm-pie-ok'}"><i class="ti ${faltan ? 'ti-alert-triangle' : 'ti-circle-check'}" aria-hidden="true"></i> ${faltan ? `${faltan} de ${ctas.length} cuentas no tienen su conciliación de ${MESES[f.mes - 1].toLowerCase()} cerrada.` : `Las ${ctas.length} cuentas están conciliadas: el mes se puede cerrar.`}</p>` : ''}
+      </div>`;
+      if (ocupado) ctx.pDet.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    }
+    cont.addEventListener('change', (e) => {
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar();
+      if (e.target.name === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(); }
+    });
+    cont.addEventListener('click', async (e) => {
+      const m = e.target.closest('[data-mes]'); if (m) { f.mes = Number(m.dataset.mes); return cargar(); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
+      let motivo = null;
+      if (a === 'cerrar' && !confirm(`¿Cerrar ${MESES[f.mes - 1]} ${f.anio} en Bancos? Ya no se podrán registrar, modificar ni anular depósitos, notas ni cheques con fecha de ese mes.`)) return;
+      if (a === 'reabrir') { motivo = prompt(`Motivo para reabrir ${MESES[f.mes - 1]} ${f.anio}:`); if (!motivo || !motivo.trim()) return; }
+      ocupado = true; pintar();
+      const r = a === 'cerrar' ? await sb.rpc('bancos_cerrar_mes', { p_loc: ctx.sel.loc, p_anio: f.anio, p_mes: f.mes }) : await sb.rpc('bancos_reabrir_mes', { p_loc: ctx.sel.loc, p_anio: f.anio, p_mes: f.mes, p_motivo: motivo.trim() });
+      ocupado = false;
+      if (r.error) { pintar(); ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(r.error); return; }
+      window.FIN.aviso(a === 'cerrar' ? `${MESES[f.mes - 1]} ${f.anio} cerrado en Bancos` : `${MESES[f.mes - 1]} ${f.anio} reabierto`);
+      return cargar();
+    });
+    iniciar();
+  };
+})();
