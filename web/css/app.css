@@ -8890,3 +8890,13 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 .cxa-edit:hover, .cxa-edit:focus { border-color: var(--borde); background: var(--panel); }
 .cxa-pdf { max-width: 100%; box-sizing: border-box; } .cxa-pdf b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
 .cxa-acc { text-align: right; white-space: nowrap; } .cxa-acc .boton { margin-left: 4px; }
+/* Adjuntos: tipo de documento del catálogo y sección en la exportación */
+.cxa-form .campo select { width: 100%; box-sizing: border-box; }
+.cxa-desc > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cxa-cat { font-size: 11px; font-weight: 500; color: var(--acento); text-decoration: none; white-space: nowrap; } .cxa-cat:hover { text-decoration: underline; }
+select.cxa-edit { cursor: pointer; padding-right: 22px; }
+.cxa-guia { margin: 0 0 6px; }
+.cxa-sec { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.cxa-tit { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--texto); }
+.cxa-tit span { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--acento-fondo); color: var(--acento); }
+select.cxa-edit.cxa-txt { width: auto; max-width: 100%; }

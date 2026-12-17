@@ -956,6 +956,7 @@ window.MODULOS = [
         { subgrupo: 'Aduanas', icono: 'ti-building-community', pantallas: [
           { id: 'com-agentes', nombre: 'Agentes aduanales', icono: 'ti-id', descripcion: 'Agentes aduanales con su licencia, contacto y honorario.' },
           { id: 'com-aduanas', nombre: 'Aduanas', icono: 'ti-building-community', descripcion: 'Aduanas marítimas, terrestres, aérea, express e internas de Guatemala.' },
+          { id: 'com-tipos-documento', nombre: 'Tipos de documento', icono: 'ti-files', descripcion: 'Tipos de documento de importación y exportación: lista de valores de los documentos adjuntos.' },
           { id: 'com-incoterms', nombre: 'Incoterms', icono: 'ti-world-share', descripcion: 'Incoterms 2020 con quién paga el flete y el seguro.' }
         ] },
         { subgrupo: 'Aranceles y transporte', icono: 'ti-barcode', pantallas: [
