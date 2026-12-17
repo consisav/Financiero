@@ -8625,3 +8625,62 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 @media (min-width: 1300px) { .dr-cat-c > .dr-cat-g { grid-template-columns: minmax(0, 1fr) 360px; } }
 .dr-lista th:nth-child(3) { width: 15%; } .dr-lista th:nth-child(4) { width: 19%; } .dr-lista th:nth-child(2) { width: 32%; }
 .dr-lista th:nth-child(2) { width: 36%; } .dr-lista th:nth-child(3) { width: 13%; } .dr-lista th:nth-child(4) { width: 17%; }
+/* DUCA de la póliza de importación (comercio_duca.js) */
+.du-duca { border: 1px solid var(--cl-azul-borde, var(--borde)); border-radius: 10px; background: var(--panel); padding: 10px 12px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.du-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.du-cab > b { font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.du-cab > b .ti { color: var(--acento); font-size: 18px; }
+.du-cab small { color: var(--tenue); font-size: 12px; margin-left: auto; }
+.du-paso { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
+.du-n { width: 24px; height: 24px; border-radius: 50%; background: var(--acento-fondo); color: var(--acento); font-weight: 700; font-size: 12px; display: grid; place-items: center; margin-top: 4px; }
+.du-cuerpo { min-width: 0; }
+.du-soltar { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px dashed var(--borde); border-radius: 10px; background: var(--fondo); cursor: pointer; text-align: left; color: var(--texto); font: inherit; }
+.du-soltar:hover, .du-soltar.du-encima { border-color: var(--acento); background: var(--acento-fondo); }
+.du-soltar > .ti { font-size: 28px; color: var(--acento); }
+.du-soltar b { display: block; font-size: 14px; } .du-soltar small { color: var(--tenue); font-size: 12px; }
+.du-adj { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.du-archivo { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); }
+.du-archivo > .ti { font-size: 22px; color: #c0392b; }
+.du-archivo b { display: block; font-size: 13px; } .du-archivo small { display: block; font-size: 11px; color: var(--tenue); }
+.du-adj-der { margin-left: auto; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.du-ok { color: var(--ok); font-weight: 600; font-size: 12.5px; }
+.du-nota { color: var(--tenue); font-size: 12.5px; margin: 4px 0 0; }
+.du-gira { display: inline-block; animation: du-gira 1s linear infinite; }
+@keyframes du-gira { to { transform: rotate(360deg); } }
+.du-sel { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.du-verde { background: var(--verde-f); color: var(--verde-t); } .du-rojo { background: #fde2e1; color: #b42318; }
+.du-datos { border: 1px solid var(--borde); border-radius: 8px; padding: 0; }
+.du-datos > summary { cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 7px 10px; background: var(--fondo); border-radius: 8px; font-size: 13px; }
+.du-datos[open] > summary { border-bottom: 1px solid var(--borde); border-radius: 8px 8px 0 0; }
+.du-datos > summary small { color: var(--tenue); font-size: 12px; } .du-datos > summary > span { margin-left: auto; font-size: 12.5px; }
+.du-datos > :not(summary) { margin: 8px 10px; }
+.du-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 14px; font-size: 12.5px; }
+.du-g small { display: block; color: var(--tenue); font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+.du-kpis { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.du-tabla { overflow: auto; border: 1px solid var(--borde); border-radius: 8px; }
+.du-tabla table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.du-tabla th { position: sticky; top: 0; background: var(--fondo); text-align: left; font-size: 11px; color: var(--tenue); padding: 5px 6px; white-space: nowrap; border-bottom: 1px solid var(--borde); }
+.du-tabla td { padding: 4px 6px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.du-tabla .num { text-align: right; } .du-tabla tfoot td { font-weight: 700; background: var(--fondo); }
+.du-desc { max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.du-dos { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; }
+.du-sub { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--tenue); margin: 2px 0 5px; }
+.du-rev { list-style: none; margin: 0 0 8px; padding: 0; font-size: 12.5px; display: grid; gap: 3px; }
+.du-rev li { font-weight: 500; }
+.du-obs { font-size: 12px; margin: 0; padding: 6px 8px; background: var(--fondo); border-radius: 6px; line-height: 1.4; }
+.du-acc { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.du-et-cab { display: flex; align-items: center; gap: 8px; }
+.du-pasos { display: flex; list-style: none; margin: 0 0 8px; padding: 0; gap: 4px; }
+.du-pasos li { flex: 1; min-width: 0; text-align: center; padding: 6px 4px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); font-size: 12px; color: var(--tenue); }
+.du-pasos li span { display: block; font-weight: 700; } .du-pasos li small { font-size: 11px; }
+.du-pasos li.hecho { background: var(--verde-f); color: var(--verde-t); border-color: transparent; }
+.du-pasos li.actual { background: var(--acento-fondo); color: var(--acento); border-color: var(--acento); }
+.du-avisos { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+.du-avisos li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 5px 8px; border-radius: 6px; background: var(--fondo); }
+.du-avisos li.du-sug { background: var(--cl-amarillo, #fff7e0); }
+.du-etapa-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.du-etapa-form .campo { margin: 0; } .du-etapa-form .du-nota-campo { flex: 1; min-width: 220px; }
+.du-etapa-form .modal-error { flex-basis: 100%; margin: 0; }
+.du-hist { margin-top: 8px; font-size: 12.5px; } .du-hist summary { cursor: pointer; color: var(--tenue); }
+.du-hist table { width: 100%; border-collapse: collapse; margin-top: 4px; } .du-hist td { padding: 4px 6px; border-bottom: 1px solid var(--borde); }
+@media (max-width: 1200px) { .du-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .du-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } .du-dos { grid-template-columns: 1fr; } .du-pasos { flex-wrap: wrap; } .du-pasos li { flex-basis: 22%; } }

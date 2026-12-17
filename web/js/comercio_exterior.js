@@ -126,6 +126,8 @@
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: modo === 'LIQ' ? 'REGISTRADA' : 'TODAS' };
     let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false;
+    // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
+    const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-import'); return; }
@@ -135,6 +137,7 @@
       lista0 = (await qy).data || [];
       actual = lista0.find((p) => p.id === id) || (nueva ? null : lista0[0]) || null;
       if (actual) { const [l, g] = await Promise.all([sb.from('com_poliza_lineas').select('*').eq('poliza_id', actual.id).order('linea'), sb.from('com_gastos').select('*').eq('poliza_id', actual.id).order('id')]); lineas = l.data || []; gastos = g.data || []; } else { lineas = []; gastos = []; }
+      await D.cargar();
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Estado</span><select name="estado">${['TODAS', 'REGISTRADA', 'LIQUIDADA', 'INGRESADA', 'ANULADA'].map((x) => `<option ${f.estado === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
         <label class="campo"><span>Póliza</span><select name="pol">${lista0.map((p) => `<option value="${p.id}" ${actual?.id === p.id ? 'selected' : ''}>No. ${p.numero} · ${esc(p.duca || 'sin DUCA')} · ${esc(p.proveedor_nombre)} · ${p.estado}</option>`).join('') || '<option value="">Sin pólizas</option>'}</select></label>`,
         `${ctx.admin && modo !== 'LIQ' ? '<button type="button" class="boton primario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva póliza</button>' : ''}${botonesExp}`);
@@ -177,6 +180,7 @@
           <div class="pr-datos"><span><small>${esc(p.tipo_duca)}</small>${esc(p.duca || 'sin número')}</span><span><small>Proveedor</small>${esc(p.proveedor_nombre)}</span><span><small>Aduana</small>${esc(B.aduanas.find((x) => x.id === p.aduana_id)?.nombre || '—')}</span><span><small>Incoterm</small>${esc(p.incoterm || '—')}</span><span><small>Elaboró</small>${esc(p.usuario || '')}</span>${p.liquidada_por ? `<span><small>Liquidó</small>${esc(p.liquidada_por)}</span>` : ''}${p.ingresada_por ? `<span><small>Ingresó a bodega</small>${esc(p.ingresada_por)}</span>` : ''}${p.motivo_anulacion ? `<span class="pc-rojo"><small>Anulada</small>${esc(p.motivo_anulacion)}</span>` : ''}</div>
           <div class="pr-acc">${ctx.admin && p.estado === 'REGISTRADA' ? '<button type="button" class="boton primario-sm" data-accion="liquidar"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidar</button>' : ''}${ctx.admin && p.estado === 'LIQUIDADA' ? '<button type="button" class="boton primario-sm" data-accion="ingresar"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ingresar a bodega</button>' : ''}${ctx.admin && ['REGISTRADA', 'LIQUIDADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
         <ol class="pf-ciclo">${['Registrar', 'Liquidar', 'Ingresar a bodega'].map((t, i) => { const k = { REGISTRADA: 0, LIQUIDADA: 1, INGRESADA: 3 }[p.estado] ?? 0; return `<li class="${i < k ? 'hecho' : i === k ? 'actual' : ''}">${t}</li>`; }).join('')}</ol>
+        ${D.html()}
         <div class="ec-kpis">${kpi('Valor CIF', q(C.tot.cif_q))}${kpi('DAI', q(C.tot.dai_q))}${kpi('IVA importación (crédito)', q(C.tot.iva_q))}${kpi('Gastos al costo', q(C.tot.gastos_q))}${kpi('Costo total', q(C.tot.costo_total_q), 'ec-fin')}${kpi('Costo sobre FOB', C.tot.fob_q ? `+${(((C.tot.costo_total_q / C.tot.fob_q) - 1) * 100).toFixed(1)} %` : '—')}</div>
         ${inc && !inc.flete_comprador && num(p.flete_moneda) ? '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Con este Incoterm el flete lo paga el vendedor: revisa que no se sume dos veces.</p>' : ''}
         <details ${ed ? 'open' : ''} class="com-det"><summary>Encabezado de la póliza</summary>${encabezado(p)}</details>
@@ -191,8 +195,9 @@
       incoterm: el.incoterm.value || null, moneda_id: Number(el.moneda_id.value) || null, tipo_cambio: num(el.tipo_cambio.value) || 1, aduana_id: Number(el.aduana_id.value) || null, agente_id: Number(el.agente_id.value) || null, transportista_id: Number(el.transportista_id.value) || null,
       documento_transporte: el.documento_transporte.value.trim() || null, contenedor: el.contenedor.value.trim() || null, flete_moneda: num(el.flete_moneda.value), seguro_moneda: num(el.seguro_moneda.value), metodo_prorrateo: el.metodo_prorrateo.value, bodega_id: Number(el.bodega_id.value) || null, observaciones: el.observaciones.value.trim() || null,
       proveedor_id: B.proveedores.find((x) => x.nombre_comercial === el.proveedor_nombre.value.trim())?.id || null });
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
+    cont.addEventListener('change', (e) => { if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
     cont.addEventListener('submit', async (e) => {
+      if (e.target.matches('.du-etapa-form')) return D.submit(e);
       e.preventDefault();
       const el = e.target.elements, err = e.target.querySelector('.modal-error');
       if (e.target.matches('.com-enc')) {
@@ -216,18 +221,20 @@
       }
     });
     cont.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-duca]')) return D.click(e);
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfgCosto(), ex.dataset.exp) : null;
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'nueva') { nueva = true; actual = null; return pintar(); }
       if (a === 'cancelar') { nueva = false; return cargar(); }
       if (a === 'liquidar') { const C = costear(actual, lineas, gastos, B); if (!lineas.length) return window.FIN.aviso('Agrega los productos'); if (!confirm(`¿Liquidar la póliza ${actual.numero}?\n\nCIF ${q(C.tot.cif_q)} · DAI ${q(C.tot.dai_q)} · IVA ${q(C.tot.iva_q)} · gastos ${q(C.tot.gastos_q)}\nCosto total ${q(C.tot.costo_total_q)}`)) return; const { error } = await sb.rpc('com_liquidar_poliza', { p_id: actual.id, p_lineas: C.lineas, p_totales: C.tot }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Póliza liquidada'); return cargar(); }
-      if (a === 'ingresar') { if (!confirm('¿Ingresar los productos a la bodega con su costo liquidado?')) return; const { data, error } = await sb.rpc('com_ingresar_inventario', { p_id: actual.id }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso(`${data} producto(s) ingresado(s) a la bodega`); return cargar(); }
+      if (a === 'ingresar') { const sinLevante = D.avisoIngreso(); if (!confirm(`${sinLevante ? `${sinLevante}\n\n` : ''}¿Ingresar los productos a la bodega con su costo liquidado?`)) return; const { data, error } = await sb.rpc('com_ingresar_inventario', { p_id: actual.id }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso(`${data} producto(s) ingresado(s) a la bodega`); return cargar(); }
       if (a === 'anular') { const m = prompt('Motivo de la anulación:'); if (!m) return; const { error } = await sb.rpc('com_anular_poliza', { p_id: actual.id, p_motivo: m }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); return cargar(); }
       const trl = e.target.closest('tr[data-l]'); if (trl && ctx.admin && actual?.estado === 'REGISTRADA') { if (!confirm('¿Quitar el producto de la póliza?')) return; await sb.from('com_poliza_lineas').delete().eq('id', Number(trl.dataset.l)); return cargar(); }
       const trg = e.target.closest('tr[data-g]'); if (trg && ctx.admin && actual?.estado === 'REGISTRADA') { if (!confirm('¿Quitar el gasto?')) return; await sb.from('com_gastos').delete().eq('id', Number(trg.dataset.g)); return cargar(); }
     });
     iniciar();
   }
+  if (window.COM_DUCA) window.COM_DUCA._exportar = exportar;
   window.PANTALLAS['com-polizas'] = (cont) => polizas(cont, 'REG');
   window.PANTALLAS['com-liquidacion'] = (cont) => polizas(cont, 'LIQ');
 
