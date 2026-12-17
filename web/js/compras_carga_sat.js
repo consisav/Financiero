@@ -230,46 +230,37 @@
       marcadas = new Set([...marcadas].filter((id) => lineas.some((l) => l.id === id && editable(l))));
       const todasMarcadas = visEd.length > 0 && visEd.every((l) => marcadas.has(l.id));
       ctx.pDet.innerHTML = `
-        <div class="tk-form ta-form bm-form vf-form sat-form">
-          <header class="tk-titulo bm-titulo">
-            <div class="tk-titulo-texto"><small>Facturas recibidas del portal SAT · ${esc(ctx.localidad(ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${carga ? `Carga ${carga.numero}` : 'Nueva carga'}</h2></div>
-            <div class="tk-marcas">${carga ? `<span class="pc-marca ${carga.estado === 'GENERADA' ? 'definitiva' : 'pendiente'}">${carga.estado === 'GENERADA' ? 'Generada' : 'Cargada'}</span>` : ''}</div>
-            <div class="tk-titulo-acciones">
+        <div class="tk-form ta-form bm-form vf-form sat-form satc">
+          <header class="satc-cab">
+            <div class="satc-id"><small>Facturas recibidas del portal SAT · ${esc(ctx.localidad(ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${carga ? `Carga ${carga.numero}` : 'Nueva carga'}${carga ? ` <span class="pc-marca ${carga.estado === 'GENERADA' ? 'definitiva' : 'pendiente'}">${carga.estado === 'GENERADA' ? 'Generada' : 'Cargada'}</span>` : ''}</h2></div>
+            <ol class="satc-pasos">${[['Cargar archivo', 'ti-upload'], ['Revisar y clasificar', 'ti-list-check'], ['Generar facturas', 'ti-file-invoice']].map(([t, i], n) => `<li class="${p > n + 1 ? 'hecho' : p === n + 1 ? 'actual' : ''}"><b>${p > n + 1 ? '<i class="ti ti-check" aria-hidden="true"></i>' : n + 1}</b><span>${t}</span></li>`).join('<li class="satc-sep" aria-hidden="true"></li>')}</ol>
+            <div class="satc-acc">
               ${cargas.length ? `<label class="campo sat-cargas"><span>Carga</span><select data-accion="carga">${!carga ? '<option value="">Nueva carga</option>' : ''}${cargas.map((x) => `<option value="${x.id}" ${carga?.id === x.id ? 'selected' : ''}>${x.numero} · ${esc(fmt.fechaDia ? fmt.fechaDia(x.fecha) : x.fecha)} · ${esc((x.archivo || '').slice(0, 40))}</option>`).join('')}</select></label>` : ''}
               ${ed && carga ? '<button type="button" class="boton secundario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva carga</button>' : ''}
             </div>
           </header>
           <p class="modal-error tk-error" role="alert"></p>
-          <ol class="sat-pasos">${[['Cargar archivo', 'ti-upload'], ['Revisar y clasificar', 'ti-list-check'], ['Generar facturas', 'ti-file-invoice']].map(([t, i], n) => `<li class="${p > n + 1 ? 'hecho' : p === n + 1 ? 'actual' : ''}"><b>${p > n + 1 ? '<i class="ti ti-check" aria-hidden="true"></i>' : n + 1}</b><span><i class="ti ${i}" aria-hidden="true"></i> ${t}</span></li>`).join('')}</ol>
 
-          <section class="bm-bloque dpb-banda vf sat-carga">
-            <div class="sat-g">
-              <div class="sat-archivo">
-                <span class="sat-r">Archivo SAT</span>
-                <div class="sat-archivo-fila">
-                  <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
-                  <div><b>${esc(carga?.archivo || 'Ningún archivo cargado')}</b><small>${carga ? `${lineas.length} facturas · ${esc(fmt.fechaDia ? fmt.fechaDia(carga.fecha) : carga.fecha)} · ${esc(carga.usuario || '')}` : '.xls, .xlsx o .csv descargado de «Consulta de DTE» en la Agencia Virtual'}</small></div>
-                </div>
-                ${ed ? `<div class="sat-botones">
-                  <label class="boton ${carga ? 'secundario-sm' : 'primario-sm'} sat-subir"><i class="ti ti-upload" aria-hidden="true"></i> ${carga ? 'Cargar otro archivo' : 'Cargar archivo'}<input type="file" accept=".xls,.xlsx,.csv" data-accion="archivo" hidden></label>
-                  ${carga ? `<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar-carga" ${gen ? 'disabled title="Primero reversa las facturas generadas"' : ''}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar carga</button>` : ''}
-                </div>` : ''}
-              </div>
-              <div class="sat-destino">
-                <span class="sat-r">Destino de las facturas</span>
-                <div class="sat-opciones" role="radiogroup">
-                  <label class="${destinoCaja ? '' : 'activa'}"><input type="radio" name="sat-destino" value="COMPRAS" ${destinoCaja ? '' : 'checked'} ${fijo ? 'disabled' : ''}><i class="ti ti-shopping-cart" aria-hidden="true"></i> Ingreso de compras</label>
-                  <label class="${destinoCaja ? 'activa' : ''}"><input type="radio" name="sat-destino" value="CAJA" ${destinoCaja ? 'checked' : ''} ${fijo ? 'disabled' : ''}><i class="ti ti-cash" aria-hidden="true"></i> Caja chica</label>
-                </div>
-                ${destinoCaja ? `<div class="sat-caja">
-                  <label class="campo"><span>Caja</span><select data-accion="caja" ${fijo ? 'disabled' : ''}><option value="">Elige la caja</option>${cajas.map((x) => `<option value="${x.id}" ${String(cajaId) === String(x.id) ? 'selected' : ''}>${esc(String(x.codigo))} · ${esc(x.nombre || '')}</option>`).join('')}</select></label>
-                  <label class="campo"><span>Subcaja</span><select data-accion="subcaja" ${fijo || !cajaId ? 'disabled' : ''}><option value="">Elige la subcaja</option>${periodos.filter((x) => x.estado !== 'LIQUIDADA' || x.id === carga?.caja_periodo_id).map((x) => `<option value="${x.id}" ${carga?.caja_periodo_id === x.id ? 'selected' : ''}>Subcaja ${x.numero}</option>`).join('')}</select></label>
-                  <label class="campo"><span>Año</span><input value="${per?.anio || ''}" disabled></label>
-                  <label class="campo"><span>Mes</span><input value="${per ? MESES[per.mes] || per.mes : ''}" disabled></label>
-                </div>` : '<p class="sat-nota">Cada factura se registra como una compra con su detalle contable: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>'}
+          <section class="satc-banda">
+            <div class="satc-archivo">
+              <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
+              <div class="satc-arch-txt"><span class="satc-r">Archivo SAT</span><b title="${esc(carga?.archivo || '')}">${esc(carga?.archivo || 'Ningún archivo cargado')}</b><small>${carga ? `${lineas.length} facturas · ${esc(fmt.fechaDia ? fmt.fechaDia(carga.fecha) : carga.fecha)} · ${esc(carga.usuario || '')}` : '.xls, .xlsx o .csv de «Consulta de DTE» en la Agencia Virtual'}</small></div>
+              ${ed ? `<label class="boton ${carga ? 'secundario-sm' : 'primario-sm'} sat-subir" title="${carga ? 'Cargar otro archivo' : 'Cargar archivo'}"><i class="ti ti-upload" aria-hidden="true"></i> ${carga ? 'Otro archivo' : 'Cargar archivo'}<input type="file" accept=".xls,.xlsx,.csv" data-accion="archivo" hidden></label>
+              ${carga ? `<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar-carga" ${gen ? 'disabled title="Primero reversa las facturas generadas"' : 'title="Reversar la carga"'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button>` : ''}` : ''}
+            </div>
+            <div class="satc-destino">
+              <span class="satc-r">Destino</span>
+              <div class="satc-seg" role="radiogroup" aria-label="Destino de las facturas">
+                <label class="${destinoCaja ? '' : 'activa'}"><input type="radio" name="sat-destino" value="COMPRAS" ${destinoCaja ? '' : 'checked'} ${fijo ? 'disabled' : ''}><i class="ti ti-shopping-cart" aria-hidden="true"></i> Compras</label>
+                <label class="${destinoCaja ? 'activa' : ''}"><input type="radio" name="sat-destino" value="CAJA" ${destinoCaja ? 'checked' : ''} ${fijo ? 'disabled' : ''}><i class="ti ti-cash" aria-hidden="true"></i> Caja chica</label>
               </div>
             </div>
-            <details class="sat-instrucciones"><summary><i class="ti ti-info-circle" aria-hidden="true"></i> Instrucciones</summary><ol>
+            ${destinoCaja ? `<div class="satc-caja">
+              <label class="campo"><span>Caja</span><select data-accion="caja" ${fijo ? 'disabled' : ''}><option value="">Elige la caja</option>${cajas.map((x) => `<option value="${x.id}" ${String(cajaId) === String(x.id) ? 'selected' : ''}>${esc(String(x.codigo))} · ${esc(x.nombre || '')}</option>`).join('')}</select></label>
+              <label class="campo"><span>Subcaja</span><select data-accion="subcaja" ${fijo || !cajaId ? 'disabled' : ''}><option value="">Elige la subcaja</option>${periodos.filter((x) => x.estado !== 'LIQUIDADA' || x.id === carga?.caja_periodo_id).map((x) => `<option value="${x.id}" ${carga?.caja_periodo_id === x.id ? 'selected' : ''}>Subcaja ${x.numero}</option>`).join('')}</select></label>
+              <span class="satc-per"><small>Período</small><b>${per ? `${MESES[per.mes] || per.mes} ${per.anio}` : '—'}</b></span>
+            </div>` : '<p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>'}
+            <details class="satc-ayuda"><summary title="Instrucciones"><i class="ti ti-help-circle" aria-hidden="true"></i> Instrucciones</summary><ol>
               <li>Descarga el archivo de facturas recibidas desde el portal de la SAT (.xls, .xlsx o .csv) sin cambiar sus columnas.</li>
               <li>Al final de cada fila agrega las columnas <b>Clasificación</b> (siglas del catálogo Clasificación compras) y <b>Cuenta</b> (cuenta contable de movimiento). También puedes elegirlas aquí, en cada fila.</li>
               <li>Al terminar la carga, revisa la tabla: si no aparecen datos, verifica el paso 2. Una factura que ya se había cargado solo se actualiza.</li>
@@ -278,15 +269,15 @@
           </section>
 
           ${carga ? `
-          <div class="rm-kpis sat-kpis">
-            <div class="rm-kpi"><span>Documentos</span><b>${vig.length}${lineas.length - vig.length ? ` <small>+ ${lineas.length - vig.length} anuladas</small>` : ''}</b></div>
-            <div class="rm-kpi"><span>Total vigente</span><b>Q ${fmt.monto(tot)}</b></div>
-            <div class="rm-kpi"><span>IVA</span><b>Q ${fmt.monto(iva)}</b></div>
-            <div class="rm-kpi ${sin ? 'sat-alerta' : ''}"><span>${sin ? 'Sin clasificar o sin cuenta' : 'Generadas'}</span><b>${sin || `${gen} <small>de ${vig.length}</small>`}</b></div>
-          </div>
-          <section class="bm-bloque sat-revision">
-            <div class="sat-barra">
+          <section class="bm-bloque sat-revision satc-rev">
+            <div class="sat-barra satc-barra">
               <div class="rp-pestanas sat-filtros" role="tablist">${[['TODAS', 'Todas', lineas.length], ['PENDIENTES', 'Pendientes', pend], ['SIN', 'Sin clasificar', sin], ['GENERADAS', 'Generadas', gen], ['ANULADAS', 'Anuladas', lineas.length - vig.length], ['AVISOS', 'Con aviso', lineas.filter((l) => l.resultado && !l.generado && vigente(l)).length]].filter(([k, , n]) => n || k === 'TODAS' || k === filtro).map(([k, t, n]) => `<button type="button" role="tab" data-filtro="${k}" class="${filtro === k ? 'activa' : ''}">${t} <b>${n}</b></button>`).join('')}</div>
+              <div class="satc-kpis">
+                <span><small>Documentos</small><b>${vig.length}${lineas.length - vig.length ? ` <i>+ ${lineas.length - vig.length} anul.</i>` : ''}</b></span>
+                <span><small>Total vigente</small><b>Q ${fmt.monto(tot)}</b></span>
+                <span><small>IVA</small><b>Q ${fmt.monto(iva)}</b></span>
+                <span class="${sin ? 'satc-alerta' : 'satc-ok'}"><small>${sin ? 'Sin clasificar o sin cuenta' : 'Generadas'}</small><b>${sin || `${gen} <i>de ${vig.length}</i>`}</b></span>
+              </div>
               <label class="campo sat-buscar"><span class="sr-only">Buscar</span><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-accion="buscar" value="${esc(buscar)}" placeholder="Proveedor, NIT, serie o número"></label>
             </div>
             ${ed && lineas.some(editable) ? `<div class="sat-masiva ${marcadas.size ? 'activa' : ''}">

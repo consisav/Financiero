@@ -8900,3 +8900,71 @@ select.cxa-edit { cursor: pointer; padding-right: 22px; }
 .cxa-tit { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--texto); }
 .cxa-tit span { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--acento-fondo); color: var(--acento); }
 select.cxa-edit.cxa-txt { width: auto; max-width: 100%; }
+/* Carga Facturas SAT compacta: encabezado en dos franjas y la tabla con todo el alto restante */
+.bm-form.sat-form.satc { gap: 8px; overflow: hidden !important; min-height: 0; }
+.satc > .sat-revision { flex: 1 1 auto !important; min-height: 0; }
+.satc .tk-error:empty { display: none; }
+.satc-cab { display: flex; align-items: center; gap: 16px; padding: 0 2px; }
+.satc-id { min-width: 0; } .satc-id small { display: block; font-size: 11px; color: var(--tenue); white-space: nowrap; }
+.satc-id h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.satc-pasos { list-style: none; margin: 0 auto; padding: 0; display: flex; align-items: center; gap: 6px; }
+.satc-pasos li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--suave); white-space: nowrap; }
+.satc-pasos li b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--fondo); border: 1px solid var(--borde); }
+.satc-pasos li.actual { color: var(--texto); font-weight: 600; } .satc-pasos li.actual b { background: var(--acento); border-color: var(--acento); color: #fff; }
+.satc-pasos li.hecho b { background: var(--verde-f); border-color: transparent; color: var(--verde-t); }
+.satc-pasos li.satc-sep { width: 28px; height: 1px; background: var(--borde); }
+.satc-acc { display: flex; align-items: flex-end; gap: 8px; margin-left: auto; }
+.satc-acc .sat-cargas { min-width: 320px; margin: 0; }
+.satc-banda { display: flex; align-items: center; gap: 14px; padding: 7px 10px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--panel); position: relative; }
+.satc-r { display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); }
+.satc-archivo { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; padding-right: 14px; border-right: 1px solid var(--borde); }
+.satc-archivo > .ti { font-size: 24px; color: var(--verde-t); }
+.satc-arch-txt { min-width: 0; max-width: 300px; line-height: 1.2; }
+.satc-arch-txt b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.satc-arch-txt small { display: block; font-size: 11.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.satc-archivo .boton { white-space: nowrap; }
+.satc-destino { display: flex; align-items: center; gap: 8px; }
+.satc-seg { display: inline-flex; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
+.satc-seg label { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; background: var(--panel); white-space: nowrap; }
+.satc-seg label + label { border-left: 1px solid var(--borde); }
+.satc-seg label.activa { background: var(--acento-fondo); color: var(--acento); font-weight: 600; }
+.satc-seg input { margin: 0; accent-color: var(--acento); }
+.satc-caja { display: flex; align-items: flex-end; gap: 8px; }
+.satc-caja .campo { margin: 0; } .satc-caja .campo select { height: 30px; min-width: 170px; }
+.satc-per { display: flex; flex-direction: column; line-height: 1.2; padding: 0 4px; } .satc-per small { font-size: 11px; color: var(--tenue); } .satc-per b { font-size: 13px; white-space: nowrap; }
+.satc-nota { margin: 0; font-size: 12px; color: var(--suave); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.satc-ayuda { margin-left: auto; font-size: 12.5px; }
+.satc-ayuda summary { cursor: pointer; list-style: none; color: var(--acento); white-space: nowrap; font-weight: 500; } .satc-ayuda summary::-webkit-details-marker { display: none; }
+.satc-ayuda ol { position: absolute; right: 8px; top: calc(100% + 4px); z-index: 20; width: 520px; margin: 0; padding: 12px 14px 12px 30px; display: grid; gap: 4px; font-size: 12.5px; color: var(--suave); background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: 0 10px 28px rgba(15, 23, 42, .16); }
+.satc-rev { gap: 6px; padding: 8px 10px !important; }
+.satc-barra { flex-wrap: nowrap; }
+.satc-kpis { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.satc-kpis span { display: flex; flex-direction: column; line-height: 1.15; padding: 3px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); white-space: nowrap; }
+.satc-kpis small { font-size: 10.5px; color: var(--tenue); } .satc-kpis b { font-size: 14px; font-variant-numeric: tabular-nums; } .satc-kpis i { font-style: normal; font-size: 11px; font-weight: 500; color: var(--suave); }
+.satc-kpis .satc-alerta { background: #fff4e5; border-color: #f5d29a; } .satc-kpis .satc-alerta small, .satc-kpis .satc-alerta b { color: #b45309; }
+.satc-kpis .satc-ok b { color: var(--verde-t); }
+.satc-barra .sat-buscar { margin: 0; min-width: 240px; }
+.satc .sat-masiva { margin-top: 0; padding: 5px 8px; flex-wrap: nowrap; }
+.satc .sat-masiva-n { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.satc .sat-tabla { flex: 1 1 auto; min-height: 0 !important; overflow: auto; }
+.satc .sat-tabla thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); }
+.satc .sat-tabla tbody td { padding-top: 4px; padding-bottom: 4px; }
+.satc .sat-generar { padding: 6px 10px; }
+@media (max-width: 1400px) { .satc-pasos li:not(.actual) span { display: none; } .satc-nota { display: none; } }
+@media (max-width: 1100px) { .satc-cab, .satc-banda, .satc-barra { flex-wrap: wrap; } .bm-form.sat-form.satc { overflow-y: auto !important; } }
+.satc-barra .sat-buscar > span { display: none; }
+/* Filas de una sola línea: más facturas a la vista */
+.satc .sat-tabla td { white-space: nowrap; }
+.satc .sat-tabla td b, .satc .sat-tabla td small { display: inline-block; vertical-align: middle; }
+.satc .sat-tabla td b + small { margin-left: 8px; }
+.satc .sat-tabla td b { max-width: 340px; }
+.satc .sat-tabla td small { max-width: 300px; }
+.satc .sat-tabla .sat-c-clas select, .satc .sat-tabla .sat-c-cta input { height: 26px; }
+.satc .sat-tabla .sat-c-cta { width: 320px; }
+.satc .sat-tabla .sat-c-cta input { width: 120px; display: inline-block; vertical-align: middle; }
+.satc .sat-tabla .sat-c-cta small { max-width: 180px; margin-left: 6px; }
+.satc .sat-tabla .sat-c-est .sat-enlace { margin-left: 6px; }
+.satc .sat-tabla tbody td { padding-top: 3px; padding-bottom: 3px; }
+.satc .sat-tabla .sat-c-x .icono-boton { width: 22px; height: 22px; }
+.satc .sat-tabla .sat-c-clas select, .satc .sat-tabla .sat-c-cta input { height: 24px; padding-top: 1px; padding-bottom: 1px; }
+.satc .sat-tabla .sat-c-cta input { width: 150px; } .satc .sat-tabla .sat-c-cta small { max-width: 150px; }
