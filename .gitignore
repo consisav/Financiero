@@ -286,3 +286,14 @@ supabase/migrations/20261215000420_activos_fijos_tecnoalsa.sql
 # traen NIT, nombres de personas y proveedores y cuentas bancarias: solo local. La estructura nueva va en migrations/20261216000424_videlco_estructura.sql.
 supabase/pendientes/*_videlco.sql
 supabase/pendientes/*_videlco_parte_*.sql
+
+# Lote del 01 al 17-12-2026 de la organizacion 3 (scripts 464 a 474): los que traen NIT, nombres de clientes, proveedores o personas, usuarios o cuentas bancarias: solo local.
+supabase/pendientes/464_*.sql
+supabase/pendientes/465_*.sql
+supabase/pendientes/466_*.sql
+supabase/pendientes/467_*.sql
+supabase/pendientes/468_*.sql
+supabase/pendientes/469_cajas_lote_parte_3_de_3.sql
+supabase/pendientes/470_*.sql
+supabase/pendientes/473_*.sql
+supabase/pendientes/474_*.sql
