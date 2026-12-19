@@ -340,7 +340,7 @@
     const ctx = montar(cont, { titulo: 'Liquidación de impuestos', icono: 'ti-calculator', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2', grupo: 'Integraciones SAT · Procesos' });
     const { sb } = ctx;
     const h = new Date(); h.setMonth(h.getMonth() - 1);
-    const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, imp: { IVA: true, ISR: true, ISO: true }, opcionIsr: 'CIERRE' };
+    const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, imp: { IVA: true, ISRM: true, ISRA: true, ISO: true }, opcionIsr: 'CIERRE' };
     let L = null, periodos = [], D = null, remOrigen = '';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     // Remanente de crédito fiscal que viene de los meses anteriores: el del último período cerrado y, si después hay meses
@@ -365,14 +365,14 @@
         : `Calculado de ${nom(desde)} a ${nom(cur - 1)} (sin períodos cerrados antes)` };
     }
     // Impuestos a calcular (IVA, ISR, ISO): se recuerdan entre visitas.
-    const IMP = ['IVA', 'ISR', 'ISO'];
-    try { const x = JSON.parse(localStorage.getItem('sat-liq-imp') || 'null'); if (x && typeof x === 'object') IMP.forEach((k) => { if (k in x) f.imp[k] = !!x[k]; }); } catch { /* sin almacenamiento */ }
+    const IMP = ['IVA', 'ISRM', 'ISRA', 'ISO'], NOMBRE = { IVA: 'IVA', ISRM: 'ISR mensual', ISRA: 'ISR anual', ISO: 'ISO' };
+    try { const x = JSON.parse(localStorage.getItem('sat-liq-imp') || 'null'); if (x && typeof x === 'object') { if ('ISR' in x && !('ISRM' in x)) x.ISRM = x.ISRA = x.ISR; IMP.forEach((k) => { if (k in x) f.imp[k] = !!x[k]; }); } } catch { /* sin almacenamiento */ }
     let T = null; // cálculo de ISR e ISO del período
     const ddmm = (d) => d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' });
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calculator'); return; }
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
-        <div class="campo sat-imp"><span>Impuestos a calcular</span><div>${IMP.map((k) => `<button type="button" class="sat-chip ${f.imp[k] ? 'on' : ''}" data-imp="${k}" aria-pressed="${f.imp[k]}"><i class="ti ${f.imp[k] ? 'ti-square-check' : 'ti-square'}" aria-hidden="true"></i> ${k}</button>`).join('')}</div></div>`,
+        <div class="campo sat-imp"><span>Impuestos a calcular</span><div>${IMP.map((k) => `<button type="button" class="sat-chip ${f.imp[k] ? 'on' : ''}" data-imp="${k}" aria-pressed="${f.imp[k]}"><i class="ti ${f.imp[k] ? 'ti-square-check' : 'ti-square'}" aria-hidden="true"></i> ${NOMBRE[k]}</button>`).join('')}</div></div>`,
         `<button type="button" class="boton secundario-sm" data-accion="graficas"><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</button>${botonesExp}`);
       ctx.pDet.innerHTML = '<p class="vacio">Calculando la liquidación…</p>';
       try {
@@ -389,10 +389,10 @@
     // ISR (Decreto 10-2012) e ISO (Decreto 73-2008) según el régimen del emisor.
     async function rentaYSolidaridad() {
       const simpl = D.em?.regimen_isr === 'SIMPLIFICADO', t = Math.ceil(f.mes / 3), mFinT = t * 3;
-      const out = { simpl, t, isr: null, iso: null };
+      const out = { simpl, t, isrm: null, isra: null, iso: null };
       const [aT, mT] = sig(f.anio, mFinT);
-      // ISO: no aplica a quienes están en el régimen opcional simplificado del ISR.
-      if (f.imp.ISO || (f.imp.ISR && !simpl)) {
+      // ISO: no aplica a quienes están en el régimen opcional simplificado del ISR (Decreto 73-2008, art. 4).
+      if (f.imp.ISO || f.imp.ISRA) {
         if (simpl) out.iso = { noAplica: 'No aplica: el emisor está en el régimen opcional simplificado del ISR (Decreto 73-2008, art. 4).' };
         else {
           try {
@@ -403,19 +403,30 @@
           } catch (e) { out.iso = { error: window.UI.traducirError(e) }; }
         }
       }
-      if (f.imp.ISR) {
-        if (simpl) {
-          const base = sum([...D.ventas, ...D.notas].map((d) => d.gravado + d.exento)), t1 = Math.min(base, 30000) * 0.05, t2 = Math.max(0, base - 30000) * 0.07;
-          const [a2, m2] = sig(f.anio, f.mes);
-          out.isr = { base, t1, t2, ret: L.retenciones_isr, pagar: Math.max(0, t1 + t2 - L.retenciones_isr), vence: nHabiles(a2, m2, 10) };
-        } else {
-          try {
-            const c = await contaPeriodo(sb, ctx.sel.loc, iniMes(f.anio, (t - 1) * 3 + 1), finMes(f.anio, f.mes));
-            const estimada = f.opcionIsr === 'ESTIMADA', renta = estimada ? c.ingresos * 0.08 : Math.max(0, c.utilidad), isr = renta * 0.25;
-            const iso = out.iso?.cuota || 0;
-            out.isr = { ...c, estimada, renta, isr, iso, pagar: Math.max(0, isr - iso), parcial: f.mes < mFinT, vence: nHabiles(aT, mT, 10) };
-          } catch (e) { out.isr = { error: window.UI.traducirError(e) }; }
-        }
+      // ISR mensual: régimen opcional simplificado, 5 % hasta Q 30,000 y 7 % sobre el excedente, menos lo retenido (art. 44).
+      if (f.imp.ISRM) {
+        const base = sum([...D.ventas, ...D.notas].map((d) => d.gravado + d.exento)), t1 = Math.min(base, 30000) * 0.05, t2 = Math.max(0, base - 30000) * 0.07;
+        const [a2, m2] = sig(f.anio, f.mes);
+        out.isrm = { base, t1, t2, ret: L.retenciones_isr, pagar: Math.max(0, t1 + t2 - L.retenciones_isr), vence: nHabiles(a2, m2, 10), comparativo: !simpl };
+      }
+      // ISR anual sobre utilidades: 25 % de la renta imponible del año, con pagos a cuenta trimestrales (arts. 36 a 38).
+      if (f.imp.ISRA) {
+        try {
+          const c = await contaPeriodo(sb, ctx.sel.loc, `${f.anio}-01-01`, finMes(f.anio, f.mes));
+          const trim = (k) => { let ing = 0, egr = 0; for (let m = (k - 1) * 3 + 1; m <= Math.min(k * 3, f.mes); m++) { const x = c.meses[`${f.anio}-${String(m).padStart(2, '0')}`]; if (x) { ing += x.ingresos; egr += x.egresos; } } return { ingresos: ing, egresos: egr, utilidad: ing - egr }; };
+          const isoQ = simpl ? 0 : out.iso?.cuota || 0, estimada = f.opcionIsr === 'ESTIMADA';
+          const pagoDe = (q) => { const renta = estimada ? q.ingresos * 0.08 : Math.max(0, q.utilidad); return { renta, isr: renta * 0.25, pago: Math.max(0, renta * 0.25 - isoQ) }; };
+          const Q = trim(t), P = pagoDe(Q);
+          // Pagos de trimestres anteriores: los registrados como presentados en el Calendario fiscal; si no hay, los calculados.
+          const pr = await sb.from('sat_obligaciones_presentadas').select('obligacion, periodo, monto').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio);
+          const reg = (pr.data || []).filter((x) => x.obligacion === 'ISR-T' && x.periodo < t * 3);
+          const calc = Array.from({ length: t - 1 }, (_, i) => pagoDe(trim(i + 1)).pago);
+          const previos = reg.length ? sum(reg.map((x) => x.monto)) : sum(calc);
+          // El ISO se acredita solo hasta el ISR que queda; el excedente no se devuelve (se deduce como gasto, Decreto 73-2008, art. 11).
+          const anual = Math.max(0, c.utilidad) * 0.25, isoAnio = isoQ * t, isoUsa = Math.min(isoAnio, Math.max(0, anual - previos - P.pago)), isoExc = isoAnio - isoUsa, saldo = anual - previos - P.pago - isoUsa;
+          const d = new Date(f.anio + 1, 2, 31); while (!habil(d)) d.setDate(d.getDate() - 1);
+          out.isra = { ...c, Q, ...P, estimada, isoQ, previos, previosReg: reg.length > 0, anual, isoAnio, isoUsa, isoExc, saldo, parcial: f.mes < mFinT, vence: nHabiles(aT, mT, 10), venceAnual: d, comparativo: simpl };
+        } catch (e) { out.isra = { error: window.UI.traducirError(e) }; }
       }
       return out;
     }
@@ -435,18 +446,23 @@
             g('Determinación'), r('Débito fiscal', V.debito_fiscal), r('(−) Crédito fiscal', -V.credito_fiscal), r('(−) Retenciones de IVA recibidas', -V.retenciones_iva), r('(−) Remanente meses anteriores', -V.remanente_anterior),
             r('Remanente para el período siguiente', V.remanente_siguiente, 's')] });
       }
-      const I = T?.isr;
-      if (f.imp.ISR && I) {
-        const b = { clave: 'ISR', cls: 'isr', icono: 'ti-building-bank', pie: 'ISR A PAGAR' };
-        if (I.error) out.push({ ...b, nombre: 'ISR', sub: '', filas: [], total: 0, error: I.error });
-        else if (T.simpl) out.push({ ...b, nombre: 'ISR · régimen opcional simplificado', sub: 'Mensual · SAT-1311 · 5 % / 7 %', vence: I.vence, total: I.pagar,
-          filas: [g(`Ingresos de ${M}`), r('Ingresos del mes (sin IVA)', I.base), g('Determinación'), r('5 % sobre los primeros Q 30,000', I.t1), r('7 % sobre el excedente', I.t2), r('(−) ISR retenido por los clientes', -I.ret)],
-          nota: 'Sobre ingresos de actividades lucrativas (Decreto 10-2012, art. 44).' });
-        else out.push({ ...b, nombre: 'ISR · sobre utilidades', sub: `Trimestral · SAT-1361 · 25 % · T${T.t} (${M3[(T.t - 1) * 3].toLowerCase()}–${M3[T.t * 3 - 1].toLowerCase()})`, vence: I.vence, total: I.pagar, pieSub: I.parcial ? `T${T.t} a la fecha` : '', opcion: true,
-          filas: [g(`Trimestre T${T.t} · ${M3[(T.t - 1) * 3].toLowerCase()} a ${M3[f.mes - 1].toLowerCase()}${I.parcial ? ' (a la fecha)' : ''}`), r('Ingresos (contabilidad)', I.ingresos),
-            ...(I.estimada ? [r('Renta imponible estimada (8 %)', I.renta, 's')] : [r('(−) Costos y gastos', -I.egresos), r('Utilidad del trimestre', I.utilidad, 's')]),
-            g('Determinación'), r(`ISR 25 % sobre la ${I.estimada ? 'renta estimada' : 'utilidad'}`, I.isr), r(`(−) ISO acreditable (cuota T${T.t})`, -I.iso)],
-          nota: `${I.parcial ? 'El trimestre se completa al cierre del trimestre; el monto es a la fecha. ' : ''}Opción ${I.estimada ? 'de renta imponible estimada: 8 % de los ingresos brutos' : 'de cierre contable parcial'} (art. 38). El ISO pagado se acredita al ISR (Decreto 73-2008, art. 10).` });
+      const tri = (k) => `${M3[(k - 1) * 3].toLowerCase()}–${M3[k * 3 - 1].toLowerCase()}`;
+      const IM = T?.isrm;
+      if (f.imp.ISRM && IM) out.push({ clave: 'ISRM', cls: 'isr', icono: 'ti-calendar-month', nombre: 'ISR mensual · régimen simplificado', sub: 'Mensual · SAT-1311 · 5 % / 7 %', vence: IM.vence, total: IM.pagar, pie: 'ISR MENSUAL A PAGAR', comparativo: IM.comparativo,
+        filas: [g(`Ingresos de ${M}`), r('Ingresos del mes (sin IVA)', IM.base), g('Determinación'), r('5 % sobre los primeros Q 30,000', IM.t1), r('7 % sobre el excedente', IM.t2), r('(−) ISR retenido por los clientes', -IM.ret)],
+        nota: `${IM.comparativo ? 'Comparativo: el emisor está en el régimen sobre utilidades, este monto no se paga ni suma al total. ' : ''}Sobre los ingresos de actividades lucrativas del mes (Decreto 10-2012, art. 44).` });
+      const IA = T?.isra;
+      if (f.imp.ISRA && IA) {
+        const b = { clave: 'ISRA', cls: 'isra', icono: 'ti-building-bank', nombre: 'ISR anual · sobre utilidades', pie: `PAGO TRIMESTRAL T${T.t}` };
+        if (IA.error) out.push({ ...b, sub: '', filas: [], total: 0, error: IA.error });
+        else out.push({ ...b, sub: `Trimestral SAT-1361 · anual SAT-1411 · 25 %`, vence: IA.vence, total: IA.pago, pieSub: IA.parcial ? `T${T.t} a la fecha` : '', opcion: true, comparativo: IA.comparativo,
+          filas: [g(`Pago trimestral T${T.t} · ${tri(T.t)}${IA.parcial ? ' (a la fecha)' : ''}`), r('Ingresos del trimestre', IA.Q.ingresos),
+            ...(IA.estimada ? [r('Renta imponible estimada (8 %)', IA.renta, 's')] : [r('(−) Costos y gastos', -IA.Q.egresos), r('Utilidad del trimestre', IA.Q.utilidad, 's')]),
+            r('ISR 25 %', IA.isr), r(`(−) ISO acreditable (cuota T${T.t})`, -IA.isoQ), r(`Pago trimestral T${T.t}`, IA.pago, 's'),
+            g(`Anual ${f.anio} · ene a ${M3[f.mes - 1].toLowerCase()} · vence ${ddmm(IA.venceAnual)}`), r('Ingresos del año', IA.ingresos), r('(−) Costos y gastos del año', -IA.egresos), r('Renta imponible (utilidad del año)', IA.utilidad, 's'), r('ISR anual 25 %', IA.anual),
+            ...(T.t > 1 ? [r(`(−) Pagos trimestrales T1–T${T.t - 1} ${IA.previosReg ? '(presentados)' : '(calculados)'}`, -IA.previos)] : []), r(`(−) Pago trimestral T${T.t}`, -IA.pago), r(`(−) ISO acreditado (de cuotas T1–T${T.t}: ${fmt.monto(IA.isoAnio)})`, -IA.isoUsa),
+            r(IA.saldo >= 0 ? 'Saldo estimado de la declaración anual' : 'Saldo a favor estimado (pagos trimestrales de más)', IA.saldo, 's'), ...(IA.isoExc > 0.005 ? [r('ISO no acreditable: se deduce como gasto (art. 11)', IA.isoExc)] : [])],
+          nota: `${IA.comparativo ? 'Comparativo: el emisor está en el régimen opcional simplificado, este monto no se paga ni suma al total. ' : ''}${IA.parcial ? 'El trimestre y el año están a la fecha. ' : ''}Pago trimestral por ${IA.estimada ? 'renta imponible estimada (8 % de los ingresos)' : 'cierre contable parcial'} (art. 38). En la declaración anual ajusta los gastos no deducibles y las rentas exentas.` });
       }
       const S = T?.iso;
       if (f.imp.ISO && S) {
@@ -463,22 +479,22 @@
       const B = bloques(), fila = (t, v, tipo) => ({ valores: [t, typeof v === 'number' ? r2(v) : v ?? ''], tipo });
       const filas = [];
       B.bloques.forEach((b) => {
-        filas.push({ valores: [`${b.nombre}${b.sub ? ` · ${b.sub}` : ''}${b.vence ? ` · vence ${ddmm(b.vence)}` : ''}`], tipo: 'grupo', combinar: true });
+        filas.push({ valores: [`${b.nombre}${b.comparativo ? ' (COMPARATIVO)' : ''}${b.sub ? ` · ${b.sub}` : ''}${b.vence ? ` · vence ${ddmm(b.vence)}` : ''}`], tipo: 'grupo', combinar: true });
         if (b.error) filas.push(fila(b.error, ''));
         b.filas.forEach((x) => filas.push(x.k === 'g' ? fila(x.t.toUpperCase(), '') : fila(x.t, x.v, x.k === 's' ? 'subtotal' : undefined)));
         if (!b.error) filas.push(fila(`${b.pie}${b.pieSub ? ` (${b.pieSub})` : ''}`, b.total, 'total'));
       });
-      if (B.bloques.length > 1) filas.push(fila('TOTAL IMPUESTOS DEL PERÍODO', sum(B.bloques.map((b) => b.total)), 'total'));
+      if (B.bloques.length > 1) filas.push(fila('TOTAL IMPUESTOS DEL PERÍODO (sin comparativos)', sum(B.bloques.filter((b) => !b.comparativo && !b.error).map((b) => b.total)), 'total'));
       return { titulo: `Liquidación de impuestos · ${MES[f.mes - 1]} ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Liquidacion', archivo: `liquidacion_${f.anio}_${String(f.mes).padStart(2, '0')}`, firmas: ['Contador registrado', 'Representante legal'],
-        parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Régimen IVA: ${D.em?.regimen_iva || 'GENERAL (sin registrar)'}`, `ISR: ${D.em?.regimen_isr || 'UTILIDADES'}`, `Impuestos: ${IMP.filter((k) => f.imp[k]).join(', ') || 'ninguno'}`, B.cerrado ? `Período CERRADO por ${B.p.cerrado_por}` : 'Período abierto (cálculo en línea)'],
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Régimen IVA: ${D.em?.regimen_iva || 'GENERAL (sin registrar)'}`, `ISR: ${D.em?.regimen_isr || 'UTILIDADES'}`, `Impuestos: ${IMP.filter((k) => f.imp[k]).map((k) => NOMBRE[k]).join(', ') || 'ninguno'}`, B.cerrado ? `Período CERRADO por ${B.p.cerrado_por}` : 'Período abierto (cálculo en línea)'],
         columnas: [col('Concepto', 'texto', 70), col('Q', 'monto', 18)], filas, ...B,
-        graficas: B.bloques.length ? [G().barras('Impuestos del período (Q)', B.bloques.map((b) => ({ etiqueta: b.clave, valor: r2(b.total), texto: q(b.total) }))),
+        graficas: B.bloques.length ? [G().barras('Impuestos del período (Q)', B.bloques.filter((b) => !b.comparativo && !b.error).map((b) => ({ etiqueta: NOMBRE[b.clave], valor: r2(b.total), texto: q(b.total) }))),
           ...(f.imp.IVA && !B.V.pequeno ? [G().barras('IVA del período (Q)', [['Débito fiscal', B.V.debito_fiscal], ['Crédito fiscal', B.V.credito_fiscal], ['Retenciones', B.V.retenciones_iva], ['Remanente anterior', B.V.remanente_anterior], ['IVA a pagar', B.V.iva_a_pagar]].map(([t, v]) => ({ etiqueta: t, valor: r2(v), texto: q(v) })))] : [])] : [] };
     }
     function columna(b) {
       const m = (v) => (typeof v === 'number' ? fmt.monto(v) : esc(v));
       const fl = b.filas.map((x) => (x.k === 'g' ? `<div class="sl-g">${esc(x.t)}</div>` : `<div class="sl-f ${x.k === 's' ? 'sl-s' : ''} ${typeof x.v === 'number' && x.v < 0 ? 'sl-r' : ''}"><span title="${esc(x.t)}">${esc(x.t)}</span><b>${m(x.v)}</b></div>`)).join('');
-      return `<article class="sl-col sl-${b.cls}"><header><span class="sl-ic"><i class="ti ${b.icono}" aria-hidden="true"></i></span><div><b>${esc(b.nombre)}</b><small>${esc(b.sub || '')}</small></div>${b.vence ? `<div class="sl-vence">Vence<b>${ddmm(b.vence)}</b></div>` : ''}</header>
+      return `<article class="sl-col sl-${b.cls}${b.comparativo ? ' sl-es-comp' : ''}"><header><span class="sl-ic"><i class="ti ${b.icono}" aria-hidden="true"></i></span><div><b>${esc(b.nombre)}${b.comparativo ? ' <span class="sl-comp">Comparativo</span>' : ''}</b><small>${esc(b.sub || '')}</small></div>${b.vence ? `<div class="sl-vence">Vence<b>${ddmm(b.vence)}</b></div>` : ''}</header>
         <div class="sl-lin">${b.opcion ? `<div class="sl-opc">${[['CIERRE', 'Cierre contable parcial'], ['ESTIMADA', 'Renta estimada 8 %']].map(([v, t]) => `<button type="button" data-opcion="${v}" class="${f.opcionIsr === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
           ${b.error ? `<p class="sl-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(b.error)}</p>` : fl}${b.nota ? `<p class="sl-nota">${esc(b.nota)}</p>` : ''}</div>
         ${b.error ? '' : `<footer><span>${esc(b.pie)}${b.pieSub ? `<small>${esc(b.pieSub)}</small>` : ''}</span><b>${q(b.total)}</b></footer>`}</article>`;
@@ -488,9 +504,10 @@
       const kp = (t, b, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${q(b.total)}</b>${b.vence ? `<em>vence ${ddmm(b.vence)}</em>` : ''}</div>`;
       const kpis = [f.imp.IVA && !V.pequeno ? `<div class="ec-kpi"><small>Remanente meses anteriores</small><b>${q(V.remanente_anterior)}</b></div>` : '',
         de('IVA') ? kp(`IVA a pagar · ${MES[f.mes - 1].toLowerCase()}`, de('IVA'), de('IVA').total > 0 ? 'ec-alerta' : 'ec-fin') : '',
-        de('ISR') && !de('ISR').error ? kp(T.simpl ? `ISR · ${MES[f.mes - 1].toLowerCase()}` : `ISR trimestre T${T.t}${T.isr?.parcial ? ' (a la fecha)' : ''}`, de('ISR')) : '',
+        de('ISRM') ? kp(`ISR mensual · ${MES[f.mes - 1].toLowerCase()}${de('ISRM').comparativo ? ' (comparativo)' : ''}`, de('ISRM'), de('ISRM').comparativo ? 'sl-k-comp' : '') : '',
+        de('ISRA') && !de('ISRA').error ? kp(`ISR anual · pago T${T.t}${T.isra?.parcial ? ' a la fecha' : ''}${de('ISRA').comparativo ? ' (comparativo)' : ''}`, de('ISRA'), de('ISRA').comparativo ? 'sl-k-comp' : '') : '',
         de('ISO') && !de('ISO').error ? kp(`ISO cuota T${T.t}`, de('ISO')) : '',
-        bs.length > 1 ? `<div class="ec-kpi sl-total"><small>Total impuestos del período</small><b>${q(sum(bs.map((b) => b.total)))}</b><em>${bs.map((b) => b.clave).join(' + ')}</em></div>` : ''].filter(Boolean);
+        bs.filter((b) => !b.comparativo && !b.error).length > 1 ? `<div class="ec-kpi sl-total"><small>Total impuestos del período</small><b>${q(sum(bs.filter((b) => !b.comparativo && !b.error).map((b) => b.total)))}</b><em>${bs.filter((b) => !b.comparativo && !b.error).map((b) => NOMBRE[b.clave]).join(' + ')}</em></div>` : ''].filter(Boolean);
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico sl-form">
         <section class="pr-cab"><div class="pr-id"><small>Período fiscal</small><b>${MES[f.mes - 1]} ${f.anio}</b>${marca(c.cerrado ? 'PRESENTADA' : 'PENDIENTE').replace(/>[^<]+</, `>${c.cerrado ? 'CERRADO' : c.p?.estado === 'REABIERTO' ? 'REABIERTO' : 'ABIERTO'}<`)}</div>
           <div class="pr-datos"><span><small>NIT</small>${esc(D.em?.nit || 'Registra los Datos del emisor')}</span><span><small>Régimen IVA</small>${esc(D.em?.regimen_iva || '—')}</span><span><small>Régimen ISR</small>${esc(D.em?.regimen_isr || '—')}</span><span><small>Documentos</small>${V.documentos_venta ?? '—'} de venta · ${V.documentos_compra ?? '—'} de compra</span>${c.cerrado ? `<span><small>Cerró</small>${esc(c.p.cerrado_por || '')} · ${esc(new Date(c.p.cerrado_en).toLocaleString('es-GT'))}</span>` : ''}${c.p?.motivo_reapertura ? `<span class="pc-rojo"><small>Reapertura</small>${esc(c.p.motivo_reapertura)}</span>` : ''}</div>
@@ -498,7 +515,7 @@
             ${ctx.admin && !c.cerrado && termino ? '<button type="button" class="boton primario-sm" data-accion="cerrar"><i class="ti ti-lock" aria-hidden="true"></i> Cerrar período</button>' : ''}${c.cerrado && window.FIN.esSuperAdmin() ? '<button type="button" class="boton secundario-sm" data-accion="reabrir"><i class="ti ti-lock-open" aria-hidden="true"></i> Reabrir</button>' : ''}</div></section>
         ${kpis.length ? `<div class="ec-kpis sl-kpis" style="--n:${kpis.length}">${kpis.join('')}</div>` : ''}
         ${bs.length ? `<section class="sl-cols" style="--n:${bs.length}">${bs.map(columna).join('')}</section>` : '<p class="vacio sl-vacio">Marca al menos un impuesto en «Impuestos a calcular».</p>'}
-        <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cálculo de referencia para Declaraguate según el régimen del emisor; el ISR y el ISO salen de la contabilidad. Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes.</p></div>`;
+        <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cálculo de referencia para Declaraguate según el régimen del emisor; el ISR anual y el ISO salen de la contabilidad; el ISR mensual, de las facturas del mes. Lo marcado «Comparativo» es del otro régimen y no suma al total. Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes.</p></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     function graficas() {
@@ -643,11 +660,11 @@
     const cs = []; for (let i = 0; i < ids.length; i += 300) cs.push(...((await sb.from('cuentas').select('id, tipo_cuenta_id').in('id', ids.slice(i, i + 300))).data || []));
     const ts = (await sb.from('tipos_cuenta').select('id, tipo_operacion, reporte_financiero, descripcion').eq('localidad_id', loc)).data || [];
     const tc = new Map(cs.map((c) => [c.id, ts.find((t) => t.id === c.tipo_cuenta_id)]));
-    let ingresos = 0, egresos = 0, activo = 0;
+    let ingresos = 0, egresos = 0, activo = 0; const meses = {};
     ls.forEach((l) => { const t = tc.get(l.cuenta_id); if (!t) return; const d = num(l.debe), h = num(l.haber);
-      if (t.reporte_financiero === 'E' && l.partidas.fecha >= desde) { if (t.tipo_operacion === 'HABER-DEBE') ingresos += h - d; else egresos += d - h; }
+      if (t.reporte_financiero === 'E' && l.partidas.fecha >= desde) { const m = meses[l.partidas.fecha.slice(0, 7)] ||= { ingresos: 0, egresos: 0 }; if (t.tipo_operacion === 'HABER-DEBE') { ingresos += h - d; m.ingresos += h - d; } else { egresos += d - h; m.egresos += d - h; } }
       if (t.reporte_financiero === 'B' && t.tipo_operacion === 'DEBE-HABER' && /ACTIVO/i.test(t.descripcion || '')) activo += d - h; });
-    return { ingresos, egresos, utilidad: ingresos - egresos, activo };
+    return { ingresos, egresos, utilidad: ingresos - egresos, activo, meses };
   }
   window.PANTALLAS['impuestos-regimen'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Cálculo de impuestos del régimen', icono: 'ti-receipt-tax', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-reg', grupo: 'Integraciones SAT · Procesos' });

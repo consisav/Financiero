@@ -9232,3 +9232,10 @@ tr.abierta td { background: var(--acento-fondo); }
 .sl-modal-g { overflow: auto; padding: 12px 14px; display: grid; gap: 12px; }
 @media (max-width: 1200px) { .sl-cols { grid-template-columns: 1fr; } .sl-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .sl-form .sat-meses { flex-wrap: wrap; } }
 @media (max-width: 1200px) { .sat-liq2 .sl-form { overflow-y: auto !important; } .sl-cols { flex: none; } .sl-lin { flex: none; overflow: visible; } }
+.sl-isra .sl-ic { background: #fce7f3; color: #be185d; }
+.sl-comp { display: inline-block; vertical-align: 1px; margin-left: 4px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 1px 7px; }
+.sl-es-comp { border-style: dashed; }
+.sl-es-comp footer { border-top-color: var(--borde); }
+.sl-es-comp footer b { color: var(--texto-suave); }
+.sl-kpis .sl-k-comp { border-style: dashed; }
+.sl-kpis .sl-k-comp b { color: var(--texto-suave); }
