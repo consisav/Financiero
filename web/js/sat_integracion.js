@@ -76,7 +76,19 @@
       return { id: c.id, numero: c.numero, tipo: c.tipo_dte || 'FACTURA', serie: c.serie || '', documento: c.documento || '', fecha: c.fecha_documento, periodo: per, nit: c.nit || '', nombre: c.proveedor_nombre || '', total, iva, exento, idp, bienes: /SERVIC/.test(cl) ? 0 : base, servicios: /SERVIC/.test(cl) ? base : 0, clasificacion: cl, retencion: c.retencion, retIsr: num(c.retencion_valor) * kk, retIva: num(c.retencion_iva) * kk, formulario: c.retencion_formulario || '', fechaRet: c.retencion_fecha }; })
       .filter((c) => { const p = c.periodo.slice(0, 7); return p >= desde.slice(0, 7) && p <= hasta.slice(0, 7); });
     const retenciones = rs.map((r) => { const esRet = r.clase === 'RETENCIÓN'; const monto = esRet ? num(r.valor) : num(r.valor_retencion); return { fecha: r.fecha, tipo: r.tipo_retencion || 'IVA', documento: `${r.serie || ''}-${r.recibo_fisico || r.numero || ''}`, nombre: r.nombre || '', monto, pct: num(r.pct_retencion), clase: esRet ? 'Constancia' : 'En recibo', constancia: r.documento || '' }; }).filter((r) => r.monto > 0 && enPer(r.fecha));
-    return { em, tasa, ventas, notas, compras, retenciones };
+    // Retenciones cargadas desde un archivo (script 512) en Retenciones del período, sin repetir constancias ya registradas.
+    let retCompras = [], falta512 = false;
+    if (op.retenciones !== false) {
+      const r = await leerTodo(() => sb.from('sat_retenciones_cargadas').select('*').eq('localidad_id', loc).gte('periodo', `${desde.slice(0, 7)}-01`).lte('periodo', hasta).order('fecha').order('id')).catch(() => { falta512 = true; return []; });
+      const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      const yaV = new Set(retenciones.map((x) => k(x.constancia)).filter(Boolean)), yaC = new Set(compras.map((c) => k(c.formulario)).filter(Boolean));
+      r.forEach((x) => {
+        const c = { id: x.id, lote: x.lote, cargada: true, fecha: x.fecha, tipo: x.tipo, constancia: x.constancia || '', nit: x.nit || '', nombre: x.nombre || '', serie: x.serie || '', numero: x.numero || '', base: num(x.base), monto: num(x.monto), pct: num(x.porcentaje), archivo: x.archivo || '' };
+        if (x.sentido === 'VENTAS') { if (!yaV.has(k(c.constancia)) || !c.constancia) retenciones.push({ ...c, documento: [c.serie, c.numero].filter(Boolean).join('-'), clase: 'Archivo' }); }
+        else if (!yaC.has(k(c.constancia)) || !c.constancia) retCompras.push(c);
+      });
+    }
+    return { em, tasa, ventas, notas, compras, retenciones, retCompras, falta512 };
   }
 
   // ---------- Liquidación (IVA, ISR, ISO) ----------
@@ -545,29 +557,88 @@
 
   // ===================== Retenciones del período =====================
   // Retenciones de compras (efectuadas a proveedores, por período de presentación) y de ventas (recibidas de clientes)
-  // del mes fiscal, con lo que se entera a la SAT y lo que se acredita en la liquidación.
+  // del mes fiscal, con lo que se entera a la SAT y lo que se acredita en la liquidación. Se pueden adjuntar y cargar
+  // desde un archivo (Excel o CSV de la SAT) a sat_retenciones_cargadas (script 512); cada archivo se revierte completo.
+  const nrm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
+  const soloDig = (s) => String(s ?? '').replace(/\D/g, '').replace(/^0+/, '');
+  const COLS_RET = [
+    ['constancia', /constancia|correlativo/], ['nitAgente', /nit .*(agente|retenedor)|(agente|retenedor).* nit/], ['nomAgente', /(nombre|razon).*(agente|retenedor)|^(agente|retenedor)/],
+    ['nitRet', /nit .*(retenido|proveedor|contribuyente|vendedor|emisor|beneficiario)|(retenido|proveedor).* nit/], ['nomRet', /(nombre|razon).*(retenido|proveedor|contribuyente|vendedor|emisor|beneficiario)|^(retenido|proveedor)/],
+    ['autorizacion', /autorizacion/], ['serie', /serie/], ['numero', /(numero|no|num) .*(factura|documento|dte)|^(factura|documento|dte)( numero)?$/],
+    ['monto', /(monto|valor|total|importe) .*(retenid|retencion)|^(retenido|retencion|iva retenido|isr retenido|monto retenido)$/],
+    ['base', /(monto|valor|total|importe) .*(factura|documento|base|gravad|operacion)|^base|^gravad|^total factura/], ['porcentaje', /porcentaje|%|tasa/],
+    ['tipo', /impuesto|tipo .*retencion|^tipo$/], ['estado', /estado/], ['fecha', /fecha/], ['nit', /^nit$|^nit /], ['nombre', /^nombre|razon social|^cliente|^proveedor/]
+  ];
+  const numCel = (v) => (typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9.-]/g, '')) || 0);
+  function fechaCel(v, X) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    if (typeof v === 'number') { const d = X.SSF.parse_date_code(v); return d ? `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}` : null; }
+    const m = String(v).trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/); if (m) return `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    const i = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/); return i ? i[0] : null;
+  }
+  // Lee el archivo y devuelve una fila por constancia con su sentido (por el NIT de la empresa) e impuesto, si se pueden saber.
+  async function leerRetenciones(file, nitPropio) {
+    const X = await window.CARGA_SAT.libreria(), bytes = await file.arrayBuffer();
+    let libro;
+    if (/\.(csv|txt)$/i.test(file.name)) { let t = new TextDecoder('utf-8').decode(bytes); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(bytes); libro = X.read(t.replace(/^﻿/, ''), { type: 'string', raw: true }); } // CSV: textos tal cual (fechas dd/mm/aaaa)
+    else libro = X.read(bytes, { type: 'array', cellDates: true });
+    const out = [];
+    libro.SheetNames.forEach((nombreHoja) => {
+      const filas = X.utils.sheet_to_json(libro.Sheets[nombreHoja], { header: 1, raw: true, defval: null, blankrows: false });
+      const mapear = (r) => { const usados = new Set(); return r.map((c) => { const n = nrm(c); if (!n) return null; const m = COLS_RET.find(([k, re]) => !usados.has(k) && re.test(n)); if (m) usados.add(m[0]); return m ? m[0] : null; }); };
+      const fi = filas.slice(0, 30).findIndex((r) => { const m = mapear(r); return m.includes('monto') && m.filter(Boolean).length >= 3; });
+      if (fi < 0) return;
+      const enc = filas[fi], mapa = mapear(enc), hojaTipo = /isr/.test(nrm(nombreHoja)) ? 'ISR' : /iva/.test(nrm(nombreHoja)) ? 'IVA' : '';
+      const encMonto = nrm(enc[mapa.indexOf('monto')]);
+      filas.slice(fi + 1).forEach((r) => {
+        const x = {}; mapa.forEach((k, i) => { if (k) x[k] = r[i]; });
+        const monto = Math.abs(numCel(x.monto));
+        if (!(monto > 0) || /anulad/i.test(String(x.estado || ''))) return;
+        const tTxt = `${x.tipo || ''}`.toUpperCase(), tipo = /ISR|RENTA/.test(tTxt) ? 'ISR' : /IVA|VALOR AGREGADO/.test(tTxt) ? 'IVA' : /isr/.test(encMonto) ? 'ISR' : /iva/.test(encMonto) ? 'IVA' : hojaTipo;
+        const nA = nitN(x.nitAgente), nR = nitN(x.nitRet), propio = nitN(nitPropio);
+        const sentido = propio && nA === propio ? 'COMPRAS' : propio && nR === propio ? 'VENTAS' : '';
+        const contra = sentido === 'VENTAS' ? { nit: x.nitAgente, nombre: x.nomAgente } : sentido === 'COMPRAS' ? { nit: x.nitRet, nombre: x.nomRet } : { nit: x.nit || x.nitRet || x.nitAgente, nombre: x.nombre || x.nomRet || x.nomAgente };
+        out.push({ sentido, tipo, constancia: String(x.constancia ?? '').trim(), fecha: fechaCel(x.fecha, X), nit: String(contra.nit ?? '').trim(), nombre: String(contra.nombre ?? '').trim(),
+          serie: String(x.serie ?? '').trim(), numero: String(x.numero ?? '').trim(), autorizacion: String(x.autorizacion ?? '').trim(), base: Math.abs(numCel(x.base)), porcentaje: x.porcentaje == null ? null : numCel(x.porcentaje), monto });
+      });
+    });
+    if (!out.length) throw new Error('No se encontraron retenciones en el archivo: debe tener una columna con el monto retenido y otras como constancia, fecha o NIT.');
+    return out;
+  }
   window.PANTALLAS['retenciones-periodo'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Retenciones del período', icono: 'ti-receipt-refund', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2 sat-ret', grupo: 'Integraciones SAT · Procesos' });
     const { sb } = ctx;
     const h = new Date(); h.setMonth(h.getMonth() - 1);
     const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, tipo: 'TODAS' };
     try { const x = JSON.parse(sessionStorage.getItem('sat-retenciones') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-retenciones'); } } catch { /* sin almacenamiento */ }
-    let D = null, R = null;
+    let D = null, R = null, lotes = [], rev = null, ocupado = false;
     const ddmm = (d) => d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-receipt-refund'); return; }
+      rev = null;
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
         <div class="campo sat-imp"><span>Tipo de retención</span><div>${['TODAS', 'IVA', 'ISR'].map((k) => `<button type="button" class="sat-chip ${f.tipo === k ? 'on' : ''}" data-tipo="${k}" aria-pressed="${f.tipo === k}">${k === 'TODAS' ? 'IVA e ISR' : k}</button>`).join('')}</div></div>`,
-        `<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${botonesExp}`);
+        `${ctx.admin ? '<label class="boton primario-sm sr-adjuntar" title="Excel o CSV con las constancias de retención del período (por ejemplo, el descargado de la Agencia Virtual de la SAT)"><input type="file" accept=".xlsx,.xls,.csv,.txt" hidden data-archivo><i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntar retenciones</label>' : ''}<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${botonesExp}`);
       ctx.pDet.innerHTML = '<p class="vacio">Leyendo las retenciones del período…</p>';
-      try { D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes)); } catch (e) { return faltaScript(ctx, e); }
+      try {
+        D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes));
+        lotes = [];
+        if (!D.falta512) {
+          const r = await sb.from('sat_retenciones_cargadas').select('lote, archivo, sentido, monto, creado_en, creado_por_nombre').eq('localidad_id', ctx.sel.loc).eq('periodo', iniMes(f.anio, f.mes));
+          const m = new Map(); (r.data || []).forEach((x) => { const l = m.get(x.lote) || m.set(x.lote, { lote: x.lote, archivo: x.archivo, n: 0, total: 0, compras: 0, ventas: 0, en: x.creado_en, por: x.creado_por_nombre }).get(x.lote); l.n++; l.total += num(x.monto); l[x.sentido === 'COMPRAS' ? 'compras' : 'ventas']++; });
+          lotes = [...m.values()];
+        }
+      } catch (e) { return faltaScript(ctx, e); }
       pintar();
     }
     function armar() {
       const ok = (t) => f.tipo === 'TODAS' || f.tipo === t;
-      const compras = D.compras.filter((c) => c.retIsr || c.retIva).flatMap((c) => [...(c.retIsr && ok('ISR') ? [{ c, tipo: 'ISR', monto: c.retIsr }] : []), ...(c.retIva && ok('IVA') ? [{ c, tipo: 'IVA', monto: c.retIva }] : [])])
-        .sort((x, y) => String(x.c.fechaRet || x.c.fecha).localeCompare(String(y.c.fechaRet || y.c.fecha)));
+      const reg = D.compras.filter((c) => c.retIsr || c.retIva).flatMap((c) => [...(c.retIsr ? [{ tipo: 'ISR', monto: c.retIsr }] : []), ...(c.retIva ? [{ tipo: 'IVA', monto: c.retIva }] : [])]
+        .map((x) => ({ ...x, fecha: c.fechaRet || c.fecha, constancia: c.formulario, factura: `${c.serie}-${c.documento}`, nit: c.nit, nombre: c.nombre, base: c.bienes + c.servicios })));
+      const car = (D.retCompras || []).map((x) => ({ ...x, factura: [x.serie, x.numero].filter(Boolean).join('-') }));
+      const compras = [...reg, ...car].filter((x) => ok(x.tipo)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
       const ventas = D.retenciones.filter((r) => ok(r.tipo)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
       const t = (ls, tp) => sum(ls.filter((x) => x.tipo === tp).map((x) => x.monto));
       const [a2, m2] = sig(f.anio, f.mes);
@@ -576,47 +647,108 @@
     function cfgR() {
       const per = `${MES[f.mes - 1]} ${f.anio}`, filas = [];
       filas.push({ valores: [`COMPRAS · RETENCIONES EFECTUADAS A PROVEEDORES (${R.compras.length})`], tipo: 'grupo', combinar: true });
-      R.compras.forEach((x) => filas.push({ valores: [fmt.fechaDia(x.c.fechaRet || x.c.fecha), x.tipo, x.c.formulario, `${x.c.serie}-${x.c.documento}`, x.c.nit, x.c.nombre, r2(x.c.bienes + x.c.servicios), r2(x.monto)] }));
-      filas.push({ valores: ['Total retenido a proveedores', '', '', '', '', `ISR ${fmt.monto(R.cIsr)} · IVA ${fmt.monto(R.cIva)}`, '', r2(R.cIsr + R.cIva)], tipo: 'subtotal' });
+      R.compras.forEach((x) => filas.push({ valores: [x.fecha ? fmt.fechaDia(x.fecha) : '', x.tipo, x.constancia || '', x.factura, x.nit, x.nombre, r2(x.base), r2(x.monto), x.cargada ? 'Archivo' : 'Compra'] }));
+      filas.push({ valores: ['Total retenido a proveedores', '', '', '', '', `ISR ${fmt.monto(R.cIsr)} · IVA ${fmt.monto(R.cIva)}`, '', r2(R.cIsr + R.cIva), ''], tipo: 'subtotal' });
       filas.push({ valores: [`VENTAS · RETENCIONES RECIBIDAS DE CLIENTES (${R.ventas.length})`], tipo: 'grupo', combinar: true });
-      R.ventas.forEach((r) => filas.push({ valores: [fmt.fechaDia(r.fecha), r.tipo, r.constancia, r.documento, '', r.nombre, r.pct ? `${r.pct} %` : '', r2(r.monto)] }));
-      filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva)], tipo: 'subtotal' });
+      R.ventas.forEach((r) => filas.push({ valores: [r.fecha ? fmt.fechaDia(r.fecha) : '', r.tipo, r.constancia || '', r.documento, r.nit || '', r.nombre, r.base ? r2(r.base) : '', r2(r.monto), r.cargada ? 'Archivo' : 'Recibo'] }));
+      filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva), ''], tipo: 'subtotal' });
       return { titulo: `Retenciones del período · ${per}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Retenciones', archivo: `retenciones_${f.anio}_${String(f.mes).padStart(2, '0')}`,
         parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Período: ${per}`, `Tipo: ${f.tipo === 'TODAS' ? 'IVA e ISR' : f.tipo}`],
-        columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 38), col('Base / %', 'texto', 12), col('Retenido Q', 'monto', 14)], filas,
+        columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 36), col('Base Q', 'monto', 13), col('Retenido Q', 'monto', 13), col('Origen', 'texto', 9)], filas,
         graficas: [G().barras('Retenciones del período (Q)', [['Compras · ISR', R.cIsr], ['Compras · IVA', R.cIva], ['Ventas · ISR', R.vIsr], ['Ventas · IVA', R.vIva]].map(([e, v]) => ({ etiqueta: e, valor: r2(v), texto: q(v) })))] };
     }
     function tablaRet(cab, filas, vacio) {
       return `<div class="sr-tabla"><table><thead><tr>${cab.map(([t, n]) => `<th class="${n ? 'num' : ''}">${t}</th>`).join('')}</tr></thead><tbody>${filas.length ? filas.join('') : `<tr><td colspan="${cab.length}" class="sr-vacio">${vacio}</td></tr>`}</tbody></table></div>`;
     }
+    const td = (v, cls = '') => `<td class="${cls}" title="${esc(v)}">${esc(v)}</td>`, mt = (v) => `<td class="num">${fmt.monto(v)}</td>`;
+    const tp = (t, x) => `<td><span class="sr-tp sr-${t.toLowerCase()}">${t}</span>${x?.cargada ? '<i class="ti ti-paperclip sr-arch" title="Cargada desde archivo" aria-label="Cargada desde archivo"></i>' : ''}</td>`;
+    // Revisión del archivo adjunto antes de cargarlo.
+    function panelRevision() {
+      const ok = rev.filas.filter((x) => x.incluir), cnt = (s) => ok.filter((x) => x.sentido === s).length, sinDef = rev.filas.filter((x) => x.incluir && (!x.sentido || !x.tipo)).length;
+      const sel = (i, k, ops) => `<select data-rev="${i}" data-campo="${k}" class="${rev.filas[i][k] ? '' : 'sr-falta'}"><option value="">—</option>${ops.map(([v, t]) => `<option value="${v}" ${rev.filas[i][k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+      const filas = rev.filas.map((x, i) => `<tr class="${x.incluir ? '' : 'sr-excl'}"><td><input type="checkbox" data-incluir="${i}" ${x.incluir ? 'checked' : ''} ${x.estado === 'YA CARGADA' ? 'disabled' : ''} aria-label="Incluir"></td><td>${sel(i, 'sentido', [['COMPRAS', 'Compras'], ['VENTAS', 'Ventas']])}</td><td>${sel(i, 'tipo', [['IVA', 'IVA'], ['ISR', 'ISR']])}</td>
+        ${td(x.constancia || '—')}${td(x.fecha ? fmt.fechaDia(x.fecha) : '—')}${td(x.nit)}${td(x.nombre, 'sr-nom')}${td([x.serie, x.numero].filter(Boolean).join('-'))}${mt(x.base)}${mt(x.monto)}<td>${x.estado ? `<span class="sr-est sr-est-${x.estado === 'NUEVA' ? 'ok' : x.estado === 'OTRO MES' ? 'aviso' : 'no'}">${x.estado}</span>` : ''}</td></tr>`).join('');
+      return `<section class="sl-col sr-rev"><header><span class="sl-ic"><i class="ti ti-paperclip" aria-hidden="true"></i></span><div><b>Revisar archivo · ${esc(rev.archivo)}</b><small>${rev.filas.length} retenciones leídas · se cargan al período ${MES[f.mes - 1]} ${f.anio}</small></div>
+          <div class="sr-todas"><span>Asignar a todas:</span><button type="button" class="sat-chip" data-todas="sentido:COMPRAS">Compras</button><button type="button" class="sat-chip" data-todas="sentido:VENTAS">Ventas</button><button type="button" class="sat-chip" data-todas="tipo:IVA">IVA</button><button type="button" class="sat-chip" data-todas="tipo:ISR">ISR</button></div></header>
+        <div class="sl-lin">${tablaRet([[''], ['Sentido'], ['Impuesto'], ['Constancia'], ['Fecha'], ['NIT'], ['Proveedor / cliente'], ['Factura'], ['Base', 1], ['Retenido', 1], ['Estado']], [filas], '')}</div>
+        <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido o impuesto: elígelos antes de cargar.</b> ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
+          <span class="sr-acc"><button type="button" class="boton secundario-sm" data-accion="cancelar-rev">Cancelar</button><button type="button" class="boton primario-sm" data-accion="cargar-rev" ${!ok.length || sinDef || ocupado ? 'disabled' : ''}><i class="ti ti-upload" aria-hidden="true"></i> Cargar ${ok.length} retenciones · ${q(sum(ok.map((x) => x.monto)))}</button></span></footer></section>`;
+    }
     function pintar() {
       R = armar();
-      const em = D.em || {}, td = (v, cls = '') => `<td class="${cls}" title="${esc(v)}">${esc(v)}</td>`, mt = (v) => `<td class="num">${fmt.monto(v)}</td>`, tp = (t) => `<td><span class="sr-tp sr-${t.toLowerCase()}">${t}</span></td>`;
-      const fc = R.compras.map((x) => `<tr>${td(fmt.fechaDia(x.c.fechaRet || x.c.fecha))}${tp(x.tipo)}${td(x.c.formulario || '—')}${td(`${x.c.serie}-${x.c.documento}`)}${td(x.c.nombre, 'sr-nom')}${mt(x.c.bienes + x.c.servicios)}${mt(x.monto)}</tr>`);
-      const fv = R.ventas.map((r) => `<tr>${td(fmt.fechaDia(r.fecha))}${tp(r.tipo)}${td(r.constancia || r.clase)}${td(r.documento)}${td(r.nombre, 'sr-nom')}<td class="num">${r.pct ? `${r.pct} %` : ''}</td>${mt(r.monto)}</tr>`);
+      const em = D.em || {};
+      const fc = R.compras.map((x) => `<tr>${td(x.fecha ? fmt.fechaDia(x.fecha) : '')}${tp(x.tipo, x)}${td(x.constancia || '—')}${td(x.factura)}${td(x.nombre, 'sr-nom')}${mt(x.base)}${mt(x.monto)}</tr>`);
+      const fv = R.ventas.map((r) => `<tr>${td(r.fecha ? fmt.fechaDia(r.fecha) : '')}${tp(r.tipo, r)}${td(r.constancia || r.clase)}${td(r.documento)}${td(r.nombre, 'sr-nom')}<td class="num">${r.pct ? `${r.pct} %` : ''}</td>${mt(r.monto)}</tr>`);
       const pie = (isr, iva) => `<footer><span>TOTAL RETENIDO<small>ISR ${q(isr)} · IVA ${q(iva)}</small></span><b>${q(isr + iva)}</b></footer>`;
       const kp = (t, v, nota, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${q(v)}</b>${nota ? `<em>${nota}</em>` : ''}</div>`;
+      const barraLotes = lotes.length ? `<div class="sr-lotes"><span><i class="ti ti-paperclip" aria-hidden="true"></i> Archivos cargados al período:</span>${lotes.map((l) => `<span class="sr-lote" title="${esc(`${l.por || ''} · ${l.en ? new Date(l.en).toLocaleString('es-GT') : ''}`)}"><b>${esc(l.archivo || 'archivo')}</b> ${l.n} retenciones (${l.compras} compras · ${l.ventas} ventas) · ${q(l.total)}${ctx.admin ? `<button type="button" class="sr-revertir" data-revertir="${l.lote}" title="Quitar todas las retenciones de este archivo"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir</button>` : ''}</span>`).join('')}</div>` : '';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico sl-form">
         <section class="pr-cab"><div class="pr-id"><small>Período fiscal</small><b>${MES[f.mes - 1]} ${f.anio}</b></div>
           <div class="pr-datos"><span><small>NIT</small>${esc(em.nit || 'Registra los Datos del emisor')}</span><span><small>Agente de retención</small>${[em.agente_retencion_isr !== false ? 'ISR' : '', em.agente_retencion_iva ? 'IVA' : ''].filter(Boolean).join(' e ') || 'No'}</span><span><small>Régimen ISR</small>${esc(em.regimen_isr || '—')}</span><span><small>Documentos</small>${R.compras.length} de compras · ${R.ventas.length} de ventas</span></div>
           <div class="pr-acc"><div class="sat-meses">${M3.map((m, i) => `<button type="button" data-mes="${i + 1}" class="${i + 1 === f.mes ? 'actual' : ''}">${m}</button>`).join('')}</div></div></section>
         <div class="ec-kpis sl-kpis" style="--n:5">${kp('Compras · ISR retenido', R.cIsr, `entera vence ${ddmm(R.venceIsr)}`)}${kp('Compras · IVA retenido', R.cIva, em.agente_retencion_iva ? `RetenIVA vence ${ddmm(R.venceIva)}` : 'no es agente de IVA')}${kp('Ventas · ISR retenido', R.vIsr, 'acreditable al ISR')}${kp('Ventas · IVA retenido', R.vIva, 'resta en la liquidación del IVA', 'ec-fin')}
           <div class="ec-kpi sl-total"><small>A enterar a la SAT (compras)</small><b>${q(R.cIsr + R.cIva)}</b><em>ISR + IVA retenidos</em></div></div>
-        <section class="sl-cols" style="--n:2">
+        ${D.falta512 && ctx.admin ? '<p class="pr-guia sr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Para adjuntar y cargar retenciones desde un archivo falta ejecutar en Supabase el script 512 (sat_retenciones_cargadas).</p>' : ''}
+        ${rev ? panelRevision() : `${barraLotes}<section class="sl-cols" style="--n:2">
           <article class="sl-col sl-iva"><header><span class="sl-ic"><i class="ti ti-shopping-cart" aria-hidden="true"></i></span><div><b>Compras · retenciones efectuadas</b><small>A proveedores, por período de presentación · se enteran a la SAT</small></div></header>
-            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Factura'], ['Proveedor'], ['Base', 1], ['Retenido', 1]], fc, 'No hay retenciones efectuadas a proveedores en el período.')}</div>${pie(R.cIsr, R.cIva)}</article>
-          <article class="sl-col sl-iso"><header><span class="sl-ic"><i class="ti ti-file-invoice" aria-hidden="true"></i></span><div><b>Ventas · retenciones recibidas</b><small>De clientes (constancias y recibos) · se acreditan en la liquidación</small></div></header>
-            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Recibo'], ['Cliente'], ['%', 1], ['Retenido', 1]], fv, 'No hay retenciones recibidas de clientes en el período.')}</div>${pie(R.vIsr, R.vIva)}</article>
-        </section>
-        <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Compras: el ISR retenido se entera a la SAT dentro de los 10 días hábiles del mes siguiente y el IVA retenido (agentes de retención) por RetenIVA dentro de 15 días hábiles. Ventas: el IVA retenido por clientes resta en la liquidación del IVA y el ISR retenido se acredita al ISR. Se registran en Compras (factura) y en Facturación › Recibos o Retenciones.</p></div>`;
+            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Factura'], ['Proveedor'], ['Base', 1], ['Retenido', 1]], fc, 'No hay retenciones efectuadas a proveedores en el período. Adjunta el archivo de constancias para cargarlas.')}</div>${pie(R.cIsr, R.cIva)}</article>
+          <article class="sl-col sl-iso"><header><span class="sl-ic"><i class="ti ti-file-invoice" aria-hidden="true"></i></span><div><b>Ventas · retenciones recibidas</b><small>De clientes (constancias, recibos y archivos) · se acreditan en la liquidación</small></div></header>
+            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Documento'], ['Cliente'], ['%', 1], ['Retenido', 1]], fv, 'No hay retenciones recibidas de clientes en el período. Adjunta el archivo de constancias para cargarlas.')}</div>${pie(R.vIsr, R.vIva)}</article>
+        </section>`}
+        <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Compras: el ISR retenido se entera a la SAT dentro de los 10 días hábiles del mes siguiente y el IVA retenido (agentes de retención) por RetenIVA dentro de 15 días hábiles. Ventas: el IVA retenido por clientes resta en la liquidación del IVA y el ISR retenido se acredita al ISR. <i class="ti ti-paperclip" aria-hidden="true"></i> = cargada desde archivo.</p></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['anio', 'mes'].includes(e.target.name)) { f[e.target.name] = Number(e.target.value) || f[e.target.name]; return cargar(); } });
-    cont.addEventListener('click', (e) => {
+    async function adjuntar(file) {
+      if (D.falta512) return window.FIN.aviso('Falta ejecutar en Supabase el script 512 (sat_retenciones_cargadas).');
+      let filas;
+      try { filas = await leerRetenciones(file, D.em?.nit); } catch (e) { return window.FIN.aviso(e.message || 'No se pudo leer el archivo'); }
+      // Constancias ya cargadas (en cualquier período) o ya registradas en compras y recibos.
+      const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      const cs = [...new Set(filas.map((x) => x.constancia).filter(Boolean))], ya = new Set();
+      for (let i = 0; i < cs.length; i += 200) { const r = await sb.from('sat_retenciones_cargadas').select('sentido, tipo, constancia').eq('localidad_id', ctx.sel.loc).in('constancia', cs.slice(i, i + 200)); (r.data || []).forEach((x) => ya.add(`${x.sentido}|${x.tipo}|${k(x.constancia)}`)); }
+      const reg = new Set([...D.compras.map((c) => k(c.formulario)), ...D.retenciones.filter((x) => !x.cargada).map((x) => k(x.constancia))].filter(Boolean));
+      const mes = iniMes(f.anio, f.mes).slice(0, 7);
+      rev = { archivo: file.name, filas: filas.map((x) => ({ ...x, incluir: true })) };
+      const estado = () => { const vistos = new Set(); rev.filas.forEach((x) => {
+        const c = `${x.sentido}|${x.tipo}|${k(x.constancia)}`;
+        x.estado = x.constancia && ya.has(c) ? 'YA CARGADA' : x.constancia && vistos.has(c) ? 'REPETIDA' : x.constancia && reg.has(k(x.constancia)) ? 'REGISTRADA' : x.fecha && x.fecha.slice(0, 7) !== mes ? 'OTRO MES' : 'NUEVA';
+        if (x.constancia) vistos.add(c);
+      }); };
+      estado(); rev.filas.forEach((x) => { if (['YA CARGADA', 'REPETIDA', 'REGISTRADA'].includes(x.estado)) x.incluir = false; });
+      rev.estado = estado;
+      pintar();
+    }
+    async function cargarRev() {
+      const ok = rev.filas.filter((x) => x.incluir && x.sentido && x.tipo); if (!ok.length || ocupado) return;
+      if (!confirm(`¿Cargar ${ok.length} retenciones (${q(sum(ok.map((x) => x.monto)))}) al período ${MES[f.mes - 1]} ${f.anio}?`)) return;
+      ocupado = true;
+      const lote = crypto.randomUUID(), per = iniMes(f.anio, f.mes);
+      const compra = (x) => (x.sentido !== 'COMPRAS' ? null : D.compras.find((c) => nitN(c.nit) === nitN(x.nit) && soloDig(c.documento) && soloDig(c.documento) === soloDig(x.numero))?.id || null);
+      const regs = ok.map((x) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, periodo: per, sentido: x.sentido, tipo: x.tipo, constancia: x.constancia || null, fecha: x.fecha, nit: x.nit || null, nombre: x.nombre || null,
+        serie: x.serie || null, numero: x.numero || null, autorizacion: x.autorizacion || null, base: r2(x.base), porcentaje: x.porcentaje, monto: r2(x.monto), compra_id: compra(x), lote, archivo: rev.archivo }));
+      try {
+        for (let i = 0; i < regs.length; i += 500) { const { error } = await sb.from('sat_retenciones_cargadas').insert(regs.slice(i, i + 500)); if (error) throw error; }
+      } catch (e) { ocupado = false; await sb.from('sat_retenciones_cargadas').delete().eq('lote', lote); return window.FIN.aviso(window.UI.traducirError(e)); }
+      ocupado = false; window.FIN.aviso(`${regs.length} retenciones cargadas`); await cargar();
+    }
+    cont.addEventListener('change', (e) => {
+      if (e.target.matches('[data-archivo]')) { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) adjuntar(fl); return; }
+      if (e.target.matches('[data-incluir]')) { rev.filas[Number(e.target.dataset.incluir)].incluir = e.target.checked; return pintar(); }
+      if (e.target.matches('[data-rev]')) { rev.filas[Number(e.target.dataset.rev)][e.target.dataset.campo] = e.target.value; rev.estado(); return pintar(); }
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['anio', 'mes'].includes(e.target.name)) { f[e.target.name] = Number(e.target.value) || f[e.target.name]; return cargar(); }
+    });
+    cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgR(), ex.dataset.exp);
-      const bt = e.target.closest('[data-tipo]'); if (bt) { f.tipo = bt.dataset.tipo; ctx.filtros && cont.querySelectorAll('[data-tipo]').forEach((b) => { b.classList.toggle('on', b === bt); b.setAttribute('aria-pressed', b === bt); }); return pintar(); }
+      const bt = e.target.closest('[data-tipo]'); if (bt) { f.tipo = bt.dataset.tipo; cont.querySelectorAll('[data-tipo]').forEach((b) => { b.classList.toggle('on', b === bt); b.setAttribute('aria-pressed', b === bt); }); return pintar(); }
+      const bto = e.target.closest('[data-todas]'); if (bto && rev) { const [k, v] = bto.dataset.todas.split(':'); rev.filas.forEach((x) => { if (x.incluir || x.estado === 'NUEVA' || x.estado === 'OTRO MES') x[k] = v; }); rev.estado(); return pintar(); }
       const bm = e.target.closest('[data-mes]'); if (bm) { f.mes = Number(bm.dataset.mes); return cargar(); }
-      if (e.target.closest('[data-accion="liquidacion"]')) { try { sessionStorage.setItem('sat-liquidacion', JSON.stringify({ anio: f.anio, mes: f.mes })); } catch { /* sin almacenamiento */ } location.hash = '#/sat/liquidacion-impuestos'; }
+      const br = e.target.closest('[data-revertir]');
+      if (br) { const l = lotes.find((x) => x.lote === br.dataset.revertir); if (!l || !confirm(`¿Revertir la carga «${l.archivo}»?\n\nSe quitan sus ${l.n} retenciones (${q(l.total)}) del período ${MES[f.mes - 1]} ${f.anio}.`)) return;
+        const { error } = await sb.from('sat_retenciones_cargadas').delete().eq('lote', l.lote).eq('localidad_id', ctx.sel.loc); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Carga revertida'); return cargar(); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion;
+      if (a === 'cancelar-rev') { rev = null; return pintar(); }
+      if (a === 'cargar-rev') return cargarRev();
+      if (a === 'liquidacion') { try { sessionStorage.setItem('sat-liquidacion', JSON.stringify({ anio: f.anio, mes: f.mes })); } catch { /* sin almacenamiento */ } location.hash = '#/sat/liquidacion-impuestos'; }
     });
     iniciar();
   };
@@ -786,8 +918,8 @@
         else if (o.clave === 'IVA-PEQ') { filas = [fila('Ingresos del mes', ventasNetas), fila('Tasa del régimen', '5 %')]; total = ventasNetas * 0.05; nota = 'Pequeño contribuyente: 5 % sobre los ingresos brutos, sin crédito fiscal.'; }
         else if (o.clave === 'LIBROS') { filas = [fila('Documentos de venta', D.ventas.length + D.notas.length), fila('Ventas: total del libro', sum([...D.ventas, ...D.notas].map((d) => d.total))), fila('Documentos de compra', D.compras.length), fila('Compras: total del libro', sum(D.compras.map((c) => c.total)))]; total = 0; nota = 'Sin pago: genera el Libro de ventas y el Libro de compras (Reportes) y súbelos en Asiste Libros.'; }
         else if (o.clave === 'ISR-M') { const base = ventasNetas, tramo1 = Math.min(base, 30000) * 0.05, tramo2 = Math.max(0, base - 30000) * 0.07; filas = [fila('Ingresos del mes (sin IVA)', base), fila('5 % sobre los primeros Q 30,000', tramo1), fila('7 % sobre el excedente', tramo2), fila('(−) ISR retenido por los clientes', -L.retenciones_isr)]; total = Math.max(0, tramo1 + tramo2 - L.retenciones_isr); nota = 'Régimen opcional simplificado sobre ingresos de actividades lucrativas (Decreto 10-2012, art. 44).'; }
-        else if (o.clave === 'RET-ISR') { const prov = sum(D.compras.map((c) => c.retIsr)); filas = [fila('ISR retenido a proveedores (facturas del mes)', prov)]; total = prov; nota = 'Retenciones efectuadas como agente; el ISR de asalariados sale de las planillas pagadas en Nóminas.'; }
-        else if (o.clave === 'RET-IVA') { const prov = sum(D.compras.map((c) => c.retIva)); filas = [fila('IVA retenido a proveedores (constancias emitidas)', prov)]; total = prov; nota = 'Agente de retención del IVA: se entera mediante RetenIVA.'; }
+        else if (o.clave === 'RET-ISR') { const prov = sum(D.compras.map((c) => c.retIsr)) + sum((D.retCompras || []).filter((x) => x.tipo === 'ISR').map((x) => x.monto)); filas = [fila('ISR retenido a proveedores (facturas del mes y constancias cargadas)', prov)]; total = prov; nota = 'Retenciones efectuadas como agente; el ISR de asalariados sale de las planillas pagadas en Nóminas.'; }
+        else if (o.clave === 'RET-IVA') { const prov = sum(D.compras.map((c) => c.retIva)) + sum((D.retCompras || []).filter((x) => x.tipo === 'IVA').map((x) => x.monto)); filas = [fila('IVA retenido a proveedores (constancias emitidas y cargadas)', prov)]; total = prov; nota = 'Agente de retención del IVA: se entera mediante RetenIVA.'; }
         else if (o.clave === 'ISR-T') {
           const t = Math.ceil(f.mes / 3);
           if (f.opcionIsr === 'ESTIMADA') { const renta = conta.ingresos * 0.08; filas = [fila('Ingresos del trimestre T' + t + ' (contabilidad)', conta.ingresos), fila('Renta imponible estimada (8 %)', renta), fila('ISR 25 %', renta * 0.25)]; total = renta * 0.25; nota = 'Opción de renta imponible estimada: 8 % de los ingresos brutos del trimestre (art. 38).'; }

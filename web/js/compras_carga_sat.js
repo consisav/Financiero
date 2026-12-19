@@ -134,7 +134,7 @@
       throw e;
     }
   }
-  window.CARGA_SAT = { leerArchivo, guardar, faltan: FALTAN };
+  window.CARGA_SAT = { leerArchivo, guardar, faltan: FALTAN, libreria };
 
   // La misma pantalla está en Compras · Procesos y en Facturación/Ventas · Procesos.
   window.PANTALLAS['carga-facturas-sat'] = function (cont, m) {
