@@ -606,6 +606,7 @@
     if (!out.length) throw new Error('No se encontraron retenciones en el archivo: debe tener una columna con el monto retenido y otras como constancia, fecha o NIT.');
     return out;
   }
+  const PORTAL_SAT_RET = 'https://portal.sat.gob.gt/portal/';
   window.PANTALLAS['retenciones-periodo'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Retenciones del período', icono: 'ti-receipt-refund', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2 sat-ret', grupo: 'Integraciones SAT · Procesos' });
     const { sb } = ctx;
@@ -613,14 +614,16 @@
     const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, tipo: 'TODAS' };
     try { const x = JSON.parse(sessionStorage.getItem('sat-retenciones') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-retenciones'); } } catch { /* sin almacenamiento */ }
     let D = null, R = null, lotes = [], rev = null, ocupado = false;
+    const pasos = { abrir: false, fechas: false };
+    const fechasTxt = () => `${fmt.fechaDia(iniMes(f.anio, f.mes))} - ${fmt.fechaDia(finMes(f.anio, f.mes))}`;
     const ddmm = (d) => d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-receipt-refund'); return; }
-      rev = null;
+      rev = null; pasos.abrir = pasos.fechas = false;
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
         <div class="campo sat-imp"><span>Tipo de retención</span><div>${['TODAS', 'IVA', 'ISR'].map((k) => `<button type="button" class="sat-chip ${f.tipo === k ? 'on' : ''}" data-tipo="${k}" aria-pressed="${f.tipo === k}">${k === 'TODAS' ? 'IVA e ISR' : k}</button>`).join('')}</div></div>`,
-        `${ctx.admin ? '<label class="boton primario-sm sr-adjuntar" title="Excel o CSV con las constancias de retención del período (por ejemplo, el descargado de la Agencia Virtual de la SAT)"><input type="file" accept=".xlsx,.xls,.csv,.txt" hidden data-archivo><i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntar retenciones</label>' : ''}<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${botonesExp}`);
+        `<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${botonesExp}`);
       ctx.pDet.innerHTML = '<p class="vacio">Leyendo las retenciones del período…</p>';
       try {
         D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes));
@@ -689,6 +692,12 @@
         <div class="ec-kpis sl-kpis" style="--n:5">${kp('Compras · ISR retenido', R.cIsr, `entera vence ${ddmm(R.venceIsr)}`)}${kp('Compras · IVA retenido', R.cIva, em.agente_retencion_iva ? `RetenIVA vence ${ddmm(R.venceIva)}` : 'no es agente de IVA')}${kp('Ventas · ISR retenido', R.vIsr, 'acreditable al ISR')}${kp('Ventas · IVA retenido', R.vIva, 'resta en la liquidación del IVA', 'ec-fin')}
           <div class="ec-kpi sl-total"><small>A enterar a la SAT (compras)</small><b>${q(R.cIsr + R.cIva)}</b><em>ISR + IVA retenidos</em></div></div>
         ${D.falta512 && ctx.admin ? '<p class="pr-guia sr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Para adjuntar y cargar retenciones desde un archivo falta ejecutar en Supabase el script 512 (sat_retenciones_cargadas).</p>' : ''}
+        ${rev || !ctx.admin ? '' : `<div class="sf-barra sr-barra"><span class="sf-barra-t"><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada</span>
+          <a class="sf-pill ${pasos.abrir ? 'hecho' : ''}" href="${PORTAL_SAT_RET}" target="_blank" rel="noopener" data-accion="abrir" title="Agencia Virtual de la SAT › Retenciones (RetenIVA y Retenciones ISR) › Consulta de constancias, emitidas y recibidas"><span class="sf-n">${pasos.abrir ? '<i class="ti ti-check" aria-hidden="true"></i>' : 1}</span> Abrir Agencia Virtual <small>consulta de constancias</small></a>
+          <button type="button" class="sf-pill ${pasos.fechas ? 'hecho' : ''}" data-accion="fechas" title="Copia las fechas del período para pegarlas en la consulta de constancias"><span class="sf-n">${pasos.fechas ? '<i class="ti ti-check" aria-hidden="true"></i>' : 2}</span> Copiar fechas <small>${fechasTxt()}</small></button>
+          <label class="sf-pill sf-drop sf-drop-mini ${ocupado ? 'ocupado' : ''}" title="Arrastra aquí o elige el Excel o CSV descargado (constancias emitidas o recibidas, de IVA o ISR)"><input type="file" accept=".xlsx,.xls,.csv,.txt" hidden data-archivo><span class="sf-n">3</span><i class="ti ti-upload" aria-hidden="true"></i> Subir archivo <small>Excel o CSV</small></label>
+          <span class="sf-barra-esp"></span>
+          <button type="button" class="sf-pill" disabled title="Descarga automática con el web service del certificador, cuando esté disponible"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar de la SAT <small>COFIDI · próximamente</small></button></div>`}
         ${rev ? panelRevision() : `${barraLotes}<section class="sl-cols" style="--n:2">
           <article class="sl-col sl-iva"><header><span class="sl-ic"><i class="ti ti-shopping-cart" aria-hidden="true"></i></span><div><b>Compras · retenciones efectuadas</b><small>A proveedores, por período de presentación · se enteran a la SAT</small></div></header>
             <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Factura'], ['Proveedor'], ['Base', 1], ['Retenido', 1]], fc, 'No hay retenciones efectuadas a proveedores en el período. Adjunta el archivo de constancias para cargarlas.')}</div>${pie(R.cIsr, R.cIva)}</article>
@@ -701,7 +710,9 @@
     async function adjuntar(file) {
       if (D.falta512) return window.FIN.aviso('Falta ejecutar en Supabase el script 512 (sat_retenciones_cargadas).');
       let filas;
-      try { filas = await leerRetenciones(file, D.em?.nit); } catch (e) { return window.FIN.aviso(e.message || 'No se pudo leer el archivo'); }
+      ocupado = true; pintar();
+      try { filas = await leerRetenciones(file, D.em?.nit); } catch (e) { ocupado = false; pintar(); return window.FIN.aviso(e.message || 'No se pudo leer el archivo'); }
+      ocupado = false;
       // Constancias ya cargadas (en cualquier período) o ya registradas en compras y recibos.
       const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
       const cs = [...new Set(filas.map((x) => x.constancia).filter(Boolean))], ya = new Set();
@@ -716,11 +727,21 @@
       }); };
       estado(); rev.filas.forEach((x) => { if (['YA CARGADA', 'REPETIDA', 'REGISTRADA'].includes(x.estado)) x.incluir = false; });
       rev.estado = estado;
+      const ok = rev.filas.filter((x) => x.incluir), listos = ok.length && ok.every((x) => x.sentido && x.tipo);
+      if (listos) {
+        const n = (s) => ok.filter((x) => x.sentido === s).length, otro = ok.filter((x) => x.estado === 'OTRO MES').length, fuera = rev.filas.length - ok.length;
+        if (confirm(`Se reconocieron ${ok.length} retenciones de «${file.name}»: ${n('COMPRAS')} de compras y ${n('VENTAS')} de ventas, por ${q(sum(ok.map((x) => x.monto)))}.${otro ? `
+${otro} ${otro > 1 ? 'tienen' : 'tiene'} fecha de otro mes y se ${otro > 1 ? 'cargan' : 'carga'} igual a este período.` : ''}${fuera ? `
+${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
+
+¿Cargarlas al período ${MES[f.mes - 1]} ${f.anio}?
+(Cancelar para revisarlas antes.)`)) return cargarRev(true);
+      }
       pintar();
     }
-    async function cargarRev() {
+    async function cargarRev(sinPreguntar) {
       const ok = rev.filas.filter((x) => x.incluir && x.sentido && x.tipo); if (!ok.length || ocupado) return;
-      if (!confirm(`¿Cargar ${ok.length} retenciones (${q(sum(ok.map((x) => x.monto)))}) al período ${MES[f.mes - 1]} ${f.anio}?`)) return;
+      if (!sinPreguntar && !confirm(`¿Cargar ${ok.length} retenciones (${q(sum(ok.map((x) => x.monto)))}) al período ${MES[f.mes - 1]} ${f.anio}?`)) return;
       ocupado = true;
       const lote = crypto.randomUUID(), per = iniMes(f.anio, f.mes);
       const compra = (x) => (x.sentido !== 'COMPRAS' ? null : D.compras.find((c) => nitN(c.nit) === nitN(x.nit) && soloDig(c.documento) && soloDig(c.documento) === soloDig(x.numero))?.id || null);
@@ -746,10 +767,15 @@
       if (br) { const l = lotes.find((x) => x.lote === br.dataset.revertir); if (!l || !confirm(`¿Revertir la carga «${l.archivo}»?\n\nSe quitan sus ${l.n} retenciones (${q(l.total)}) del período ${MES[f.mes - 1]} ${f.anio}.`)) return;
         const { error } = await sb.from('sat_retenciones_cargadas').delete().eq('lote', l.lote).eq('localidad_id', ctx.sel.loc); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Carga revertida'); return cargar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
+      if (a === 'abrir') { pasos.abrir = true; setTimeout(pintar, 0); return; }
+      if (a === 'fechas') { const t = fechasTxt(); try { await navigator.clipboard.writeText(t); window.FIN.aviso(`Fechas copiadas: ${t}`); } catch { window.FIN.aviso(`Fechas: ${t}`); } pasos.fechas = true; return pintar(); }
       if (a === 'cancelar-rev') { rev = null; return pintar(); }
       if (a === 'cargar-rev') return cargarRev();
       if (a === 'liquidacion') { try { sessionStorage.setItem('sat-liquidacion', JSON.stringify({ anio: f.anio, mes: f.mes })); } catch { /* sin almacenamiento */ } location.hash = '#/sat/liquidacion-impuestos'; }
     });
+    cont.addEventListener('dragover', (e) => { const d = e.target.closest('.sr-barra .sf-drop'); if (!d) return; e.preventDefault(); d.classList.add('sobre'); });
+    cont.addEventListener('dragleave', (e) => { const d = e.target.closest('.sr-barra .sf-drop'); if (d) d.classList.remove('sobre'); });
+    cont.addEventListener('drop', (e) => { const d = e.target.closest('.sr-barra .sf-drop'); if (!d) return; e.preventDefault(); const fl = e.dataTransfer.files[0]; if (fl && !ocupado) adjuntar(fl); });
     iniciar();
   };
 

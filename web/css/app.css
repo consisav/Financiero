@@ -9270,3 +9270,6 @@ tr.abierta td { background: var(--acento-fondo); }
 .sr-rev footer { gap: 12px; }
 .sr-rev footer > span:first-child { font-size: 12.5px; }
 .sr-acc { display: flex; gap: 8px; }
+.sr-barra { padding: 6px 10px; border-color: var(--borde); }
+.sr-barra .sf-drop { padding: 0 12px; font-size: 13px; font-weight: 600; }
+.sr-barra .sf-drop .ti-upload { font-size: 15px; }
