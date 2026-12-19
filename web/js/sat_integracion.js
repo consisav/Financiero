@@ -341,8 +341,29 @@
     const { sb } = ctx;
     const h = new Date(); h.setMonth(h.getMonth() - 1);
     const f = { anio: h.getFullYear(), mes: h.getMonth() + 1 };
-    let L = null, periodos = [], D = null;
+    let L = null, periodos = [], D = null, remOrigen = '';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    // Remanente de crédito fiscal que viene de los meses anteriores: el del último período cerrado y, si después hay meses
+    // sin cerrar, se calcula mes a mes con su liquidación (como el resumen anual). Sin períodos cerrados, desde 12 meses atrás.
+    async function remanenteAnterior() {
+      const idx = (a, m) => a * 12 + m - 1, cur = idx(f.anio, f.mes);
+      const ult = periodos.filter((p) => p.estado === 'CERRADO' && idx(p.anio, p.mes) < cur).sort((a, b) => idx(a.anio, a.mes) - idx(b.anio, b.mes)).pop();
+      let rem = ult ? num(ult.remanente_siguiente) : 0;
+      const desde = Math.max(ult ? idx(ult.anio, ult.mes) + 1 : cur - 12, cur - 36);
+      const nom = (i) => `${MES[i % 12]} ${Math.floor(i / 12)}`;
+      if (desde >= cur) return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (período cerrado)` : 'Sin remanente de meses anteriores' };
+      const ym = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+      const Dm = await datosFiscales(ctx, iniMes(Math.floor(desde / 12), (desde % 12) + 1), finMes(Math.floor((cur - 1) / 12), ((cur - 1) % 12) + 1));
+      for (let i = desde; i < cur; i++) {
+        const k = ym(i);
+        const dm = { em: Dm.em, ventas: Dm.ventas.filter((x) => String(x.fecha).slice(0, 7) === k), notas: Dm.notas.filter((x) => String(x.fecha).slice(0, 7) === k),
+          compras: Dm.compras.filter((x) => String(x.periodo).slice(0, 7) === k), retenciones: Dm.retenciones.filter((x) => String(x.fecha).slice(0, 7) === k) };
+        rem = num(liquidar(dm, rem, Math.floor(i / 12), (i % 12) + 1).remanente_siguiente);
+      }
+      const n = cur - desde;
+      return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (cerrado) y ${n} mes${n > 1 ? 'es' : ''} sin cerrar calculado${n > 1 ? 's' : ''} (${nom(desde)} a ${nom(cur - 1)})`
+        : `Calculado de ${nom(desde)} a ${nom(cur - 1)} (sin períodos cerrados antes)` };
+    }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calculator'); return; }
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`, botonesExp);
@@ -352,8 +373,8 @@
         if (r.error) return faltaScript(ctx, r.error);
         periodos = r.data || [];
         D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes));
-        const ant = periodos.find((p) => p.anio * 12 + p.mes === f.anio * 12 + f.mes - 1 && p.estado === 'CERRADO');
-        L = liquidar(D, num(ant?.remanente_siguiente), f.anio, f.mes);
+        const ra = await remanenteAnterior(); remOrigen = ra.origen;
+        L = liquidar(D, ra.rem, f.anio, f.mes);
       } catch (e) { return faltaScript(ctx, e); }
       pintar();
     }
@@ -362,7 +383,8 @@
       const p = actual(), cerrado = p?.estado === 'CERRADO', V = cerrado ? { ...L, ...p } : L;
       const fila = (t, v, tipo) => ({ valores: [t, r2(v)], tipo });
       const filas = V.pequeno ? [{ valores: ['RÉGIMEN DE PEQUEÑO CONTRIBUYENTE (SAT-2046)'], tipo: 'grupo', combinar: true }, fila('Ingresos del mes', sum([...D.ventas, ...D.notas].map((d) => d.total))), fila('Impuesto 5 % a pagar', V.iva_a_pagar, 'total')]
-        : [{ valores: ['DÉBITOS (ventas · SAT-2237)'], tipo: 'grupo', combinar: true }, fila('Ventas y servicios gravados', V.ventas_gravadas), fila('Ventas exentas', V.ventas_exentas), fila('Débito fiscal (IVA de ventas)', V.debito_fiscal, 'subtotal'),
+        : [{ valores: ['REMANENTE DE CRÉDITO FISCAL DE MESES ANTERIORES'], tipo: 'grupo', combinar: true }, fila(cerrado ? 'Remanente del período anterior (guardado al cerrar el período)' : remOrigen || 'Remanente del período anterior', V.remanente_anterior, 'subtotal'),
+          { valores: ['DÉBITOS (ventas · SAT-2237)'], tipo: 'grupo', combinar: true }, fila('Ventas y servicios gravados', V.ventas_gravadas), fila('Ventas exentas', V.ventas_exentas), fila('Débito fiscal (IVA de ventas)', V.debito_fiscal, 'subtotal'),
           { valores: ['CRÉDITOS (compras)'], tipo: 'grupo', combinar: true }, fila('Compras y servicios gravados', V.compras_gravadas), fila('Crédito fiscal (IVA de compras)', V.credito_fiscal, 'subtotal'),
           { valores: ['DETERMINACIÓN DEL IMPUESTO'], tipo: 'grupo', combinar: true }, fila('Débito fiscal', V.debito_fiscal), fila('(−) Crédito fiscal', -V.credito_fiscal), fila('(−) Retenciones de IVA recibidas (constancias)', -V.retenciones_iva), fila('(−) Remanente de crédito del período anterior', -V.remanente_anterior),
           fila('IVA A PAGAR', V.iva_a_pagar, 'total'), fila('Remanente de crédito para el período siguiente', V.remanente_siguiente, 'subtotal')];
@@ -380,9 +402,9 @@
         <section class="pr-cab"><div class="pr-id"><small>Período fiscal</small><b>${MES[f.mes - 1]} ${f.anio}</b>${marca(c.cerrado ? 'PRESENTADA' : 'PENDIENTE').replace(/>[^<]+</, `>${c.cerrado ? 'CERRADO' : c.p?.estado === 'REABIERTO' ? 'REABIERTO' : 'ABIERTO'}<`)}</div>
           <div class="pr-datos"><span><small>NIT</small>${esc(D.em?.nit || 'Registra los Datos del emisor')}</span><span><small>Régimen IVA</small>${esc(D.em?.regimen_iva || '—')}</span><span><small>Régimen ISR</small>${esc(D.em?.regimen_isr || '—')}</span><span><small>Documentos</small>${V.documentos_venta ?? '—'} de venta · ${V.documentos_compra ?? '—'} de compra</span>${c.cerrado ? `<span><small>Cerró</small>${esc(c.p.cerrado_por || '')} · ${esc(new Date(c.p.cerrado_en).toLocaleString('es-GT'))}</span>` : ''}${c.p?.motivo_reapertura ? `<span class="pc-rojo"><small>Reapertura</small>${esc(c.p.motivo_reapertura)}</span>` : ''}</div>
           <div class="pr-acc">${ctx.admin && !c.cerrado && termino ? '<button type="button" class="boton primario-sm" data-accion="cerrar"><i class="ti ti-lock" aria-hidden="true"></i> Cerrar período</button>' : ''}${c.cerrado && window.FIN.esSuperAdmin() ? '<button type="button" class="boton secundario-sm" data-accion="reabrir"><i class="ti ti-lock-open" aria-hidden="true"></i> Reabrir</button>' : ''}</div></section>
-        <div class="ec-kpis">${kpi('Débito fiscal', q(V.debito_fiscal))}${kpi('Crédito fiscal', q(V.credito_fiscal))}${kpi('Retenciones IVA', q(V.retenciones_iva))}${kpi('IVA a pagar', q(V.iva_a_pagar), V.iva_a_pagar > 0 ? 'ec-alerta' : 'ec-fin')}${kpi('Remanente siguiente', q(V.remanente_siguiente))}</div>
+        <div class="ec-kpis">${V.pequeno ? '' : kpi('Remanente meses anteriores', q(V.remanente_anterior))}${kpi('Débito fiscal', q(V.debito_fiscal))}${kpi('Crédito fiscal', q(V.credito_fiscal))}${kpi('Retenciones IVA', q(V.retenciones_iva))}${kpi('IVA a pagar', q(V.iva_a_pagar), V.iva_a_pagar > 0 ? 'ec-alerta' : 'ec-fin')}${kpi('Remanente siguiente', q(V.remanente_siguiente))}</div>
         <div class="sat-meses">${M3.map((m, i) => { const p = periodos.find((x) => x.anio === f.anio && x.mes === i + 1); return `<button type="button" data-mes="${i + 1}" class="${i + 1 === f.mes ? 'actual' : ''} ${p?.estado === 'CERRADO' ? 'cerrado' : ''}" title="${p?.estado === 'CERRADO' ? `Cerrado · IVA ${q(p.iva_a_pagar)}` : 'Abierto'}">${m}${p?.estado === 'CERRADO' ? ' <i class="ti ti-lock"></i>' : ''}</button>`; }).join('')}</div>
-        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cálculo de referencia para Declaraguate: débito de las facturas y notas del mes, crédito de las compras con período de presentación en el mes, retenciones de IVA recibidas y remanente del mes anterior cerrado. Al cerrar el período se guarda la liquidación y se bloquean las facturas, notas y compras del mes.</p>
+        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cálculo de referencia para Declaraguate: débito de las facturas y notas del mes, crédito de las compras con período de presentación en el mes, retenciones de IVA recibidas y remanente de crédito fiscal de los meses anteriores (el del último período cerrado más los meses sin cerrar, calculados). Al cerrar el período se guarda la liquidación y se bloquean las facturas, notas y compras del mes.</p>
         ${tabla(c)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
