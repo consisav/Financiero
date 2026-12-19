@@ -233,7 +233,7 @@
       ctx.pDet.innerHTML = `<div class="bm-form sf-form">
         <p class="tk-error"></p>
         ${!nit ? `<p class="pr-guia"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Registra el NIT de la empresa en Integraciones SAT › Catálogos › <a href="#/sat/sat-emisor">Datos del emisor</a>: con él se valida que el archivo sea de esta empresa.</p>` : ''}
-        <div class="sf-vias">
+        <div class="sf-vias ${!archivo && guardadas.length ? 'sf-compacto' : ''}">
           <section class="sf-via">
             <h3><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada desde la Agencia Virtual</h3>
             <p class="sf-sub">La aplicación ya sabe el NIT${emisor ? ` (${esc(emisor)})` : ''} y el período; tú entras con tu usuario de la SAT.</p>
