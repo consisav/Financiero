@@ -57,7 +57,7 @@
     const hoy = new Date();
     const previo = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1); // por omisión, el mes anterior (el que se declara)
     const f = { anio: previo.getFullYear(), mes: previo.getMonth() + 1, ver: 'TODAS' };
-    let nit = '', cui = '', emisor = '', guardadas = [], archivo = null, filas = [], pasos = { abrir: false, fechas: false }, ocupado = false, cargado = '';
+    let nit = '', cui = '', emisor = '', guardadas = [], archivo = null, filas = [], pasos = { abrir: false, fechas: false }, ocupado = false, cargado = '', revertir = null;
     const desde = () => `${f.anio}-${dos(f.mes)}-01`;
     const hasta = () => `${f.anio}-${dos(f.mes)}-${dos(ultimo(f.anio, f.mes))}`;
     const periodo = () => `${MES[f.mes - 1]} ${f.anio}`;
@@ -271,9 +271,81 @@
           <div class="sf-pie"><p><i class="ti ti-info-circle" aria-hidden="true"></i> ${archivo ? 'Se guardan con todas las columnas del archivo de la SAT (receptor, certificador, moneda e impuestos especiales).' : `Las facturas guardadas alimentan ${T.alimenta}.`}</p>
             <div class="sf-acc">${archivo ? `<button type="button" class="boton secundario-sm" data-accion="descartar"><i class="ti ti-x" aria-hidden="true"></i> Descartar</button>
               <button type="button" class="boton primario-sm" data-accion="guardar" ${val?.bloquea || ocupado ? 'disabled' : ''}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar ${filas.length} facturas</button>` : ''}
+              ${!archivo && guardadas.length && ctx.admin ? `<button type="button" class="boton secundario-sm rp-peligro" data-accion="revertir" title="Quitar una carga de facturas guardada"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir carga</button>` : ''}
               <a class="boton primario-sm sf-ir" href="${T.ir[0]}"><i class="ti ti-arrow-right" aria-hidden="true"></i> ${T.ir[1]}</a></div></div>
         </section>
+        ${panelRevertir()}
       </div>`;
+    }
+
+    // Revertir carga: quita una carga guardada con todas sus facturas (también las de otros meses que traiga el archivo).
+    // No se puede si ya generó compras o cajas (compras) o si tiene póliza vigente (ventas): primero se reversa eso en Carga Facturas SAT (compras) o Facturas FEL anteriores (ventas).
+    async function abrirRevertir() {
+      const ids = [...new Set(guardadas.map((x) => x.carga_id).filter(Boolean))];
+      if (!ids.length) return window.FIN.aviso('Las facturas de este mes no tienen carga registrada.');
+      revertir = { cargando: true, lista: [] }; pintar();
+      try {
+        const { data: cs, error } = await sb.from('cargas_sat').select('*').in('id', ids).order('id');
+        if (error) throw error;
+        const lista = [];
+        for (const c of cs || []) {
+          const total = await sb.from(T.tabla).select('id', { count: 'exact', head: true }).eq('carga_id', c.id);
+          if (total.error) throw total.error;
+          let motivo = '', ayuda = '';
+          if (ventas) {
+            if (c.partida_id) { const { data: pol } = await sb.from('partidas').select('mes, numero, anio, estado').eq('id', c.partida_id).maybeSingle(); if (pol && pol.estado !== 'ANULADA') motivo = `Con póliza PD ${pol.mes}-${pol.numero}`, ayuda = `Tiene la póliza PD ${pol.mes}-${pol.numero} de ${pol.anio}: reversa primero la póliza en Facturas FEL anteriores.`; }
+          } else {
+            const gen = await sb.from(T.tabla).select('id', { count: 'exact', head: true }).eq('carga_id', c.id).or('generado.eq.true,compra_id.not.is.null,caja_documento_id.not.is.null');
+            if (gen.error) throw gen.error;
+            if (gen.count) motivo = `${gen.count} con compra generada`, ayuda = `${gen.count} factura(s) ya generaron compra o documento de caja: reversa primero las facturas generadas en Carga Facturas SAT.`;
+          }
+          lista.push({ c, total: total.count || 0, mes: guardadas.filter((x) => x.carga_id === c.id).length, motivo, ayuda });
+        }
+        revertir = { lista };
+      } catch (e) { revertir = { error: window.UI.traducirError(e), lista: [] }; }
+      pintar();
+    }
+    function panelRevertir() {
+      if (!revertir) return '';
+      const fecha = (v) => (v ? ddmm(diaLocal(v)) : '');
+      const filasR = (revertir.lista || []).map(({ c, total, mes, motivo, ayuda }) => `<tr><td>${esc(String(c.numero ?? c.id))}</td><td>${esc(fecha(c.created_at || c.fecha))}</td><td>${esc(c.archivo || '')}</td>
+        <td class="n">${mes}</td><td class="n">${total}</td><td>${motivo ? `<span title="${esc(ayuda)}">${chip('ro', 'ti-lock', motivo)}</span>` : (total > mes ? chip('am', 'ti-alert-triangle', `También quita ${total - mes} de otros meses`) : chip('ok', 'ti-check', 'Se puede revertir'))}</td>
+        <td class="n sf-acc"><button type="button" class="boton secundario-sm" data-accion="excel-carga" data-carga="${c.id}" title="Exportar a Excel todas las facturas de la carga"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button><button type="button" class="boton secundario-sm rp-peligro" data-accion="revertir-carga" data-carga="${c.id}" ${motivo || ocupado ? `disabled title="${esc(ayuda)}"` : 'title="Quitar la carga con todas sus facturas"'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir</button></td></tr>`).join('');
+      return `<section class="sf-lista sf-revertir"><div class="sf-cab"><h3><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir carga · ${esc(periodo())}</h3>
+          <div class="sf-exp"><button type="button" class="boton secundario-sm" data-accion="revertir-cerrar"><i class="ti ti-x" aria-hidden="true"></i> Cerrar</button></div></div>
+        <p class="sf-sub">Quita la carga con todas sus facturas guardadas. Las compras, cajas y pólizas no se tocan; después puedes volver a subir el archivo.</p>
+        ${revertir.cargando ? '<p class="vacio">Revisando las cargas del período…</p>' : revertir.error ? `<p class="tk-error">${esc(revertir.error)}</p>`
+          : `<div class="pc-lineas sf-tabla"><table class="tk-tabla"><thead><tr><th>Carga</th><th>Fecha</th><th>Archivo</th><th class="n">Facturas del mes</th><th class="n">Facturas en total</th><th>Estado</th><th></th></tr></thead><tbody>${filasR}</tbody></table></div>`}
+      </section>`;
+    }
+    // Excel de todas las facturas de una carga (de todos los meses), para guardar respaldo antes de revertirla.
+    async function excelCarga(id) {
+      const r = revertir?.lista.find((x) => String(x.c.id) === String(id));
+      if (!r) return;
+      if (!window.REPORTE_XLSX) return window.FIN.aviso('No se pudo generar el Excel');
+      try {
+        const ls = await leerTodo(() => sb.from(T.tabla).select('fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, generado').eq('carga_id', r.c.id).order('fecha_emision').order('id'));
+        const est = (x) => (anulada(x) ? 'Anulada' : x.generado || x.compra_id ? T.enSistema : 'Sin registrar');
+        const vig = ls.filter((x) => !anulada(x));
+        const columnas = [{ titulo: 'Fecha', ancho: 11, tipo: 'texto' }, { titulo: 'Tipo', ancho: 7, tipo: 'texto' }, { titulo: 'Serie', ancho: 12, tipo: 'texto' }, { titulo: 'Número', ancho: 13, tipo: 'texto' }, { titulo: 'Autorización', ancho: 38, tipo: 'texto' },
+          { titulo: T.otroNitTxt, ancho: 13, tipo: 'texto' }, { titulo: T.otroTxt, ancho: 38, tipo: 'texto' }, { titulo: 'Gran total', ancho: 14, tipo: 'monto' }, { titulo: 'IVA', ancho: 13, tipo: 'monto' }, { titulo: 'Estado', ancho: 18, tipo: 'texto' }];
+        const filasX = ls.map((x) => ({ valores: [ddmm(diaLocal(x.fecha_emision)), x.tipo_dte || '', x.serie || '', x.numero || '', x.numero_autorizacion || '', x[T.otro] || '', x[T.otroNombre] || '', r2(x.gran_total), r2(x.iva), est(x)] }));
+        filasX.push({ tipo: 'total', valores: [`Total (${ls.length} facturas${ls.length - vig.length ? `, sin ${ls.length - vig.length} anuladas` : ''})`, '', '', '', '', '', '', r2(vig.reduce((t, x) => t + Number(x.gran_total || 0), 0)), r2(vig.reduce((t, x) => t + Number(x.iva || 0), 0)), ''] });
+        const num = r.c.numero ?? r.c.id;
+        await window.REPORTE_XLSX.generar({ titulo: `${T.rep} · carga ${num}`, parametros: [`Empresa: ${empresaTxt()}`, `${T.propioTxt}: ${nit || '—'}`, `Carga: ${num}${r.c.archivo ? ` · ${r.c.archivo}` : ''}`, 'Todas las facturas de la carga'],
+          orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Facturas de la carga', archivo: `${T.archivo}_carga_${num}`, columnas, filas: filasX, autofiltro: true });
+      } catch (er) { window.FIN.aviso(window.UI.traducirError(er) || 'No se pudo generar el Excel'); }
+    }
+    async function revertirCarga(id) {
+      const r = revertir?.lista.find((x) => String(x.c.id) === String(id));
+      if (!r || r.motivo || ocupado) return;
+      if (!confirm(`¿Revertir la carga ${r.c.numero ?? r.c.id}${r.c.archivo ? ` («${r.c.archivo}»)` : ''}? Se quitan sus ${r.total} facturas guardadas${r.total > r.mes ? ` (${r.total - r.mes} de otros meses)` : ''}. No se puede deshacer; para recuperarlas hay que subir el archivo otra vez (puedes bajar antes el Excel de la carga).`)) return;
+      ocupado = true; pintar();
+      const { error } = await sb.from('cargas_sat').delete().eq('id', r.c.id);
+      ocupado = false;
+      if (error) { pintar(); ctx.pDet.querySelector('.tk-error').textContent = `No se revirtió la carga: ${window.UI.traducirError(error)}`; return; }
+      window.FIN.aviso(`Carga ${r.c.numero ?? r.c.id} revertida: ${r.total} facturas quitadas`);
+      revertir = null; cargado = ''; await consultar();
     }
 
     async function guardar() {
@@ -321,13 +393,13 @@
 
     cont.addEventListener('change', (e) => {
       const cambio = ctx.cambioOrgLoc(e);
-      if (cambio === 'org' || cambio === 'loc') { archivo = null; cargado = ''; pasos = { abrir: false, fechas: false }; return cargar(); }
+      if (cambio === 'org' || cambio === 'loc') { revertir = null; archivo = null; cargado = ''; pasos = { abrir: false, fechas: false }; return cargar(); }
       if (e.target.matches('[data-archivo]')) { const file = e.target.files[0]; if (file) recibir(file); return; }
       const n = e.target.name;
       if (n === 'anio' || n === 'mes') {
         const v = Number(e.target.value);
         if (!v || (n === 'anio' && (v < 2019 || v > hoy.getFullYear()))) return pintarFiltros();
-        f[n] = v; pasos.fechas = false;
+        f[n] = v; pasos.fechas = false; revertir = null;
         if (archivo) { archivo.fuera = filas.filter((x) => x.fecha && (x.fecha < desde() || x.fecha > hasta())).length; return pintar(); }
         return consultar();
       }
@@ -344,6 +416,10 @@
       if (a === 'descartar') { archivo = null; f.ver = 'TODAS'; cargado = ''; return consultar(); }
       if (a === 'registrar-cui') return registrarCui(e.target.closest('[data-cui]').dataset.cui, e.target.closest('.sf-cui'));
       if (a === 'guardar') return guardar();
+      if (a === 'revertir') return abrirRevertir();
+      if (a === 'excel-carga') return excelCarga(e.target.closest('[data-carga]').dataset.carga);
+      if (a === 'revertir-cerrar') { revertir = null; return pintar(); }
+      if (a === 'revertir-carga') return revertirCarga(e.target.closest('[data-carga]').dataset.carga);
       if (a === 'pdf') return pdf();
       if (a === 'excel') return excel();
     });
