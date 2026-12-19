@@ -297,3 +297,36 @@ supabase/pendientes/469_cajas_lote_parte_3_de_3.sql
 supabase/pendientes/470_*.sql
 supabase/pendientes/473_*.sql
 supabase/pendientes/474_*.sql
+
+# Lotes de las organizaciones 4 y 7 del 02 al 14-12-2026 (475-494) y del 15 al 18-12-2026 (495-511): los que tienen proveedores,
+# clientes, usuarios o cuentas bancarias quedan solo locales. Públicos: 475, 477-479, 481 parte 1, 483, 488 parte 1, 490, 493 parte 1,
+# 497-499, 502 y 508 (con su copia en migrations).
+supabase/pendientes/476_*.sql
+supabase/pendientes/480_*.sql
+supabase/pendientes/481_*.sql
+!supabase/pendientes/481_compras_inventario_lote_parte_1_de_*.sql
+supabase/pendientes/482_*.sql
+supabase/pendientes/484_*.sql
+supabase/pendientes/485_*.sql
+supabase/pendientes/486_*.sql
+supabase/pendientes/487_*.sql
+supabase/pendientes/488_*.sql
+!supabase/pendientes/488_facturas_notas_lote_parte_1_de_*.sql
+supabase/pendientes/489_*.sql
+supabase/pendientes/491_*.sql
+supabase/pendientes/492_*.sql
+supabase/pendientes/493_*.sql
+!supabase/pendientes/493_liquidaciones_facturas_venta_parte_1_de_*.sql
+supabase/pendientes/494_*.sql
+supabase/pendientes/495_*.sql
+supabase/pendientes/496_*.sql
+supabase/pendientes/500_*.sql
+supabase/pendientes/501_*.sql
+supabase/pendientes/503_*.sql
+supabase/pendientes/504_*.sql
+supabase/pendientes/505_*.sql
+supabase/pendientes/506_*.sql
+supabase/pendientes/507_*.sql
+supabase/pendientes/509_*.sql
+supabase/pendientes/510_*.sql
+supabase/pendientes/511_*.sql
