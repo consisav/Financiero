@@ -241,7 +241,7 @@
       const fechasTxt = `${ddmm(desde())} al ${ddmm(hasta())}`;
       const paso = (n, hecho, titulo, cuerpo) => `<div class="sf-paso ${hecho ? 'hecho' : ''}"><span class="sf-n">${hecho ? '<i class="ti ti-check" aria-hidden="true"></i>' : n}</span><b>${titulo}</b>${cuerpo}</div>`;
       const tab = (k, t, n) => `<button type="button" class="sf-tab ${f.ver === k ? 'on' : ''}" data-ver="${k}">${t} <b>${n}</b></button>`;
-      ctx.pDet.innerHTML = `<div class="bm-form sf-form">
+      ctx.pDet.innerHTML = `<div class="bm-form sf-form ${revertir ? 'sf-con-revertir' : ''}">
         <p class="tk-error"></p>
         ${!nit ? `<p class="pr-guia"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Registra el NIT de la empresa en Integraciones SAT › Catálogos › <a href="#/sat/sat-emisor">Datos del emisor</a>: con él se valida que el archivo sea de esta empresa.</p>` : ''}
         <div class="sf-vias ${!archivo && guardadas.length ? 'sf-compacto' : ''}">
@@ -291,7 +291,8 @@
     }
 
     // Revertir carga: quita una carga guardada con todas sus facturas (también las de otros meses que traiga el archivo).
-    // No se puede si ya generó compras o cajas (compras) o si tiene póliza vigente (ventas): primero se reversa eso en Carga Facturas SAT (compras) o Facturas FEL anteriores (ventas).
+    // Compras: si ya generó compras o documentos de caja se permite con aviso (esos documentos se mantienen, sin liga a la factura).
+    // Ventas: con póliza vigente no se puede; primero se reversa la póliza en Facturas FEL anteriores.
     async function abrirRevertir() {
       const ids = [...new Set(guardadas.map((x) => x.carga_id).filter(Boolean))];
       if (!ids.length) return window.FIN.aviso('Las facturas de este mes no tienen carga registrada.');
@@ -303,15 +304,15 @@
         for (const c of cs || []) {
           const total = await sb.from(T.tabla).select('id', { count: 'exact', head: true }).eq('carga_id', c.id);
           if (total.error) throw total.error;
-          let motivo = '', ayuda = '';
+          let motivo = '', ayuda = '', generadas = 0;
           if (ventas) {
             if (c.partida_id) { const { data: pol } = await sb.from('partidas').select('mes, numero, anio, estado').eq('id', c.partida_id).maybeSingle(); if (pol && pol.estado !== 'ANULADA') motivo = `Con póliza PD ${pol.mes}-${pol.numero}`, ayuda = `Tiene la póliza PD ${pol.mes}-${pol.numero} de ${pol.anio}: reversa primero la póliza en Facturas FEL anteriores.`; }
           } else {
             const gen = await sb.from(T.tabla).select('id', { count: 'exact', head: true }).eq('carga_id', c.id).or('generado.eq.true,compra_id.not.is.null,caja_documento_id.not.is.null');
             if (gen.error) throw gen.error;
-            if (gen.count) motivo = `${gen.count} con compra generada`, ayuda = `${gen.count} factura(s) ya generaron compra o documento de caja: reversa primero las facturas generadas en Carga Facturas SAT.`;
+            generadas = gen.count || 0; // se permite revertir con aviso: las compras y documentos de caja se mantienen
           }
-          lista.push({ c, total: total.count || 0, mes: guardadas.filter((x) => x.carga_id === c.id).length, motivo, ayuda });
+          lista.push({ c, total: total.count || 0, mes: guardadas.filter((x) => x.carga_id === c.id).length, motivo, ayuda, generadas });
         }
         revertir = { lista };
       } catch (e) { revertir = { error: window.UI.traducirError(e), lista: [] }; }
@@ -320,9 +321,9 @@
     function panelRevertir() {
       if (!revertir) return '';
       const fecha = (v) => (v ? ddmm(diaLocal(v)) : '');
-      const filasR = (revertir.lista || []).map(({ c, total, mes, motivo, ayuda }) => `<tr><td>${esc(String(c.numero ?? c.id))}</td><td>${esc(fecha(c.created_at || c.fecha))}</td><td>${esc(c.archivo || '')}</td>
-        <td class="n">${mes}</td><td class="n">${total}</td><td>${motivo ? `<span title="${esc(ayuda)}">${chip('ro', 'ti-lock', motivo)}</span>` : (total > mes ? chip('am', 'ti-alert-triangle', `También quita ${total - mes} de otros meses`) : chip('ok', 'ti-check', 'Se puede revertir'))}</td>
-        <td class="n sf-acc"><button type="button" class="boton secundario-sm" data-accion="excel-carga" data-carga="${c.id}" title="Exportar a Excel todas las facturas de la carga"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button><button type="button" class="boton secundario-sm rp-peligro" data-accion="revertir-carga" data-carga="${c.id}" ${motivo || ocupado ? `disabled title="${esc(ayuda)}"` : 'title="Quitar la carga con todas sus facturas"'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir</button></td></tr>`).join('');
+      const filasR = (revertir.lista || []).map(({ c, total, mes, motivo, ayuda, generadas }) => `<tr><td>${esc(String(c.numero ?? c.id))}</td><td>${esc(fecha(c.created_at || c.fecha))}</td><td title="${esc(c.archivo || '')}">${esc(String(c.archivo || '').split(/[\\/]/).pop())}</td>
+        <td class="n">${mes}</td><td class="n">${total}</td><td>${motivo ? `<span title="${esc(ayuda)}">${chip('ro', 'ti-lock', motivo)}</span>` : generadas ? `<span title="Las compras y documentos de caja ya generados se mantienen; al volver a subir el archivo no se deben generar otra vez.">${chip('am', 'ti-alert-triangle', `${generadas} con compra generada · se mantiene`)}</span>` : (total > mes ? chip('am', 'ti-alert-triangle', `También quita ${total - mes} de otros meses`) : chip('ok', 'ti-check', 'Se puede revertir'))}</td>
+        <td class="n"><div class="sf-acc sf-acc-carga"><button type="button" class="boton secundario-sm" data-accion="excel-carga" data-carga="${c.id}" title="Exportar a Excel todas las facturas de la carga"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button><button type="button" class="boton secundario-sm rp-peligro" data-accion="revertir-carga" data-carga="${c.id}" ${motivo || ocupado ? `disabled title="${esc(ayuda)}"` : 'title="Quitar la carga con todas sus facturas"'}><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir</button></div></td></tr>`).join('');
       return `<section class="sf-lista sf-revertir"><div class="sf-cab"><h3><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir carga · ${esc(periodo())}</h3>
           <div class="sf-exp"><button type="button" class="boton secundario-sm" data-accion="revertir-cerrar"><i class="ti ti-x" aria-hidden="true"></i> Cerrar</button></div></div>
         <p class="sf-sub">Quita la carga con todas sus facturas guardadas. Las compras, cajas y pólizas no se tocan; después puedes volver a subir el archivo.</p>
@@ -351,7 +352,13 @@
     async function revertirCarga(id) {
       const r = revertir?.lista.find((x) => String(x.c.id) === String(id));
       if (!r || r.motivo || ocupado) return;
-      if (!confirm(`¿Revertir la carga ${r.c.numero ?? r.c.id}${r.c.archivo ? ` («${r.c.archivo}»)` : ''}? Se quitan sus ${r.total} facturas guardadas${r.total > r.mes ? ` (${r.total - r.mes} de otros meses)` : ''}. No se puede deshacer; para recuperarlas hay que subir el archivo otra vez (puedes bajar antes el Excel de la carga).`)) return;
+      if (r.generadas && !confirm(`ATENCIÓN: ${r.generadas} de las ${r.total} facturas de la carga ${r.c.numero ?? r.c.id} ya generaron compra o documento de caja chica.
+
+Esas compras y documentos NO se borran: se quedan como están, pero dejan de estar ligados a su factura de la SAT.
+Si después vuelves a subir el archivo, NO generes otra vez esas facturas en Carga Facturas SAT (se duplicarían).
+
+¿Continuar?`)) return;
+      if (!confirm(`¿Revertir la carga ${r.c.numero ?? r.c.id}${r.c.archivo ? ` («${String(r.c.archivo).split(/[\\/]/).pop()}»)` : ''}? Se quitan sus ${r.total} facturas guardadas${r.total > r.mes ? ` (${r.total - r.mes} de otros meses)` : ''}. No se puede deshacer; para recuperarlas hay que subir el archivo otra vez (puedes bajar antes el Excel de la carga).`)) return;
       ocupado = true; pintar();
       const { error } = await sb.from('cargas_sat').delete().eq('id', r.c.id);
       ocupado = false;

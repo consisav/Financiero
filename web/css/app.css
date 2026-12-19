@@ -7170,6 +7170,11 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 #vista .sf-obtener .sf-lista:not(.sf-revertir) > .sf-tabla { flex: 1 1 0; min-height: 0; max-height: none; }
 #vista .sf-obtener .sf-revertir { flex: none; max-height: 38%; display: flex; flex-direction: column; min-height: 0; }
 #vista .sf-obtener .sf-revertir > .sf-tabla { flex: 1 1 auto; min-height: 0; max-height: none; }
+/* Con el panel Revertir carga abierto se ocultan los pasos de descarga para dejar alto a las dos tablas. */
+#vista .sf-obtener .sf-con-revertir > .sf-vias { display: none; }
+.sf-revertir .tk-tabla td { vertical-align: middle; }
+.sf-revertir .tk-tabla td:nth-child(3) { max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-revertir .sf-acc-carga { flex-wrap: nowrap; justify-content: flex-end; }
 #vista .sf-obtener .bk-detalle > .sf-form { overflow-y: auto; } /* ventanas muy bajas: se desplaza el formulario, no la página */
 /* Con facturas guardadas los pasos se compactan (sin textos de ayuda) para dejar más alto al detalle. */
 .sf-vias.sf-compacto .sf-via { padding: 10px 14px; }
