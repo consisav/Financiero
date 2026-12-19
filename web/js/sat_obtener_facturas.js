@@ -240,11 +240,22 @@
       const ls = visibles();
       const fechasTxt = `${ddmm(desde())} al ${ddmm(hasta())}`;
       const paso = (n, hecho, titulo, cuerpo) => `<div class="sf-paso ${hecho ? 'hecho' : ''}"><span class="sf-n">${hecho ? '<i class="ti ti-check" aria-hidden="true"></i>' : n}</span><b>${titulo}</b>${cuerpo}</div>`;
+      // Con facturas guardadas (y sin archivo en revisión) los pasos van en una sola barra y los totales en una franja,
+      // para dejar el mayor alto posible al detalle de facturas.
+      const compacto = !archivo && guardadas.length > 0 && !val;
+      const barra = () => `<div class="sf-barra">
+          <span class="sf-barra-t"><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada</span>
+          <a class="sf-pill ${pasos.abrir ? 'hecho' : ''}" href="${PORTAL_SAT}" target="_blank" rel="noopener" data-accion="abrir" title="Abre el portal de la SAT en otra pestaña: entra a la Agencia Virtual con tu usuario y clave (no se guardan aquí)."><span class="sf-n">${pasos.abrir ? '<i class="ti ti-check" aria-hidden="true"></i>' : 1}</span> Abrir Agencia Virtual <i class="ti ti-external-link" aria-hidden="true"></i></a>
+          <button type="button" class="sf-pill ${pasos.fechas ? 'hecho' : ''}" data-accion="fechas" title="Consulta de DTE › ${T.consulta}: copia las fechas del período para descargar el Excel o CSV."><span class="sf-n">${pasos.fechas ? '<i class="ti ti-check" aria-hidden="true"></i>' : 2}</span> Copiar fechas <small>${fechasTxt}</small></button>
+          <label class="sf-pill sf-drop sf-drop-mini ${ocupado ? 'ocupado' : ''}" title="Sube o arrastra aquí el archivo descargado (.xlsx, .xls o .csv)"><input type="file" accept=".xlsx,.xls,.csv" hidden data-archivo><span class="sf-n">3</span> ${ocupado ? 'Leyendo el archivo…' : 'Subir archivo'} <i class="ti ${ocupado ? 'ti-loader-2' : 'ti-file-upload'}" aria-hidden="true"></i></label>
+          <span class="sf-barra-esp"></span>
+          <button type="button" class="sf-pill" disabled title="Descarga en línea por medio del certificador COFIDI: se activa al recibir el manual del web service."><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar de la SAT <small>COFIDI · próximamente</small></button>
+        </div>`;
       const tab = (k, t, n) => `<button type="button" class="sf-tab ${f.ver === k ? 'on' : ''}" data-ver="${k}">${t} <b>${n}</b></button>`;
       ctx.pDet.innerHTML = `<div class="bm-form sf-form ${revertir ? 'sf-con-revertir' : ''}">
         <p class="tk-error"></p>
         ${!nit ? `<p class="pr-guia"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Registra el NIT de la empresa en Integraciones SAT › Catálogos › <a href="#/sat/sat-emisor">Datos del emisor</a>: con él se valida que el archivo sea de esta empresa.</p>` : ''}
-        <div class="sf-vias ${!archivo && guardadas.length ? 'sf-compacto' : ''}">
+        ${compacto ? barra() : `<div class="sf-vias">
           <section class="sf-via">
             <h3><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada desde la Agencia Virtual</h3>
             <p class="sf-sub">La aplicación ya sabe el NIT${emisor ? ` (${esc(emisor)})` : ''} y el período; tú entras con tu usuario de la SAT.</p>
@@ -262,8 +273,8 @@
             <div class="sf-caja"><b>Certificador: COFIDI</b><ul><li>Usa el NIT y el período elegidos arriba.</li><li>Las credenciales quedan como secretos del servidor, nunca en pantalla.</li><li>Se activa al recibir el manual del web service.</li></ul>
               <button type="button" class="boton primario-sm" disabled title="Pendiente del manual del web service de COFIDI"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar de la SAT</button></div>
           </section>
-        </div>
-        <div class="sf-kpis">
+        </div>`}
+        <div class="sf-kpis ${compacto ? 'sf-kpis-mini' : ''}">
           ${kpi('', 'ti-files', archivo ? 'Facturas en el archivo' : 'Facturas del período', R.total, `de ${R.prov} ${T.contrapartes}`)}
           ${kpi('az', 'ti-sparkles', 'Nuevas', R.nuevas, archivo ? 'se agregan' : 'sin guardar')}
           ${kpi('ok', 'ti-circle-check', T.enSistema, R.reg, `${pctTxt(R.reg, R.total - R.anu)} registradas`)}
