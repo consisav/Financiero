@@ -366,6 +366,7 @@
     }
     // Impuestos a calcular (IVA, ISR, ISO): se recuerdan entre visitas.
     const IMP = ['IVA', 'ISRM', 'ISRA', 'ISO'], NOMBRE = { IVA: 'IVA', ISRM: 'ISR mensual', ISRA: 'ISR anual', ISO: 'ISO' };
+    try { const x = JSON.parse(sessionStorage.getItem('sat-liquidacion') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-liquidacion'); } } catch { /* sin almacenamiento */ }
     try { const x = JSON.parse(localStorage.getItem('sat-liq-imp') || 'null'); if (x && typeof x === 'object') { if ('ISR' in x && !('ISRM' in x)) x.ISRM = x.ISRA = x.ISR; IMP.forEach((k) => { if (k in x) f.imp[k] = !!x[k]; }); } } catch { /* sin almacenamiento */ }
     let T = null; // cálculo de ISR e ISO del período
     const ddmm = (d) => d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -373,7 +374,7 @@
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calculator'); return; }
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
         <div class="campo sat-imp"><span>Impuestos a calcular</span><div>${IMP.map((k) => `<button type="button" class="sat-chip ${f.imp[k] ? 'on' : ''}" data-imp="${k}" aria-pressed="${f.imp[k]}"><i class="ti ${f.imp[k] ? 'ti-square-check' : 'ti-square'}" aria-hidden="true"></i> ${NOMBRE[k]}</button>`).join('')}</div></div>`,
-        `<button type="button" class="boton secundario-sm" data-accion="graficas"><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</button>${botonesExp}`);
+        `<button type="button" class="boton secundario-sm" data-accion="retenciones" title="Retenciones de compras y ventas del período"><i class="ti ti-receipt-refund" aria-hidden="true"></i> Retenciones</button><button type="button" class="boton secundario-sm" data-accion="graficas"><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</button>${botonesExp}`);
       ctx.pDet.innerHTML = '<p class="vacio">Calculando la liquidación…</p>';
       try {
         const r = await sb.from('sat_periodos_fiscales').select('*').eq('localidad_id', ctx.sel.loc).order('anio').order('mes');
@@ -534,9 +535,88 @@
       const bm = e.target.closest('[data-mes]'); if (bm) { f.mes = Number(bm.dataset.mes); return cargar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'graficas') return graficas();
+      if (a === 'retenciones') { try { sessionStorage.setItem('sat-retenciones', JSON.stringify({ anio: f.anio, mes: f.mes })); } catch { /* sin almacenamiento */ } location.hash = '#/sat/retenciones-periodo'; return; }
       if (a === 'cerrar') { if (!confirm(`¿Cerrar el período fiscal ${MES[f.mes - 1]} ${f.anio}?\n\nIVA a pagar ${q(L.iva_a_pagar)} · remanente ${q(L.remanente_siguiente)}.\nYa no se podrán modificar las facturas, notas y compras del mes.`)) return;
         const { error } = await sb.rpc('cerrar_periodo_fiscal', { p_localidad: ctx.sel.loc, p_anio: f.anio, p_mes: f.mes, p_datos: L }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Período fiscal cerrado'); return cargar(); }
       if (a === 'reabrir') { const m = prompt('Motivo de la reapertura (por ejemplo, rectificación de la declaración):'); if (!m) return; const { error } = await sb.rpc('reabrir_periodo_fiscal', { p_id: actual().id, p_motivo: m }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); return cargar(); }
+    });
+    iniciar();
+  };
+
+  // ===================== Retenciones del período =====================
+  // Retenciones de compras (efectuadas a proveedores, por período de presentación) y de ventas (recibidas de clientes)
+  // del mes fiscal, con lo que se entera a la SAT y lo que se acredita en la liquidación.
+  window.PANTALLAS['retenciones-periodo'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Retenciones del período', icono: 'ti-receipt-refund', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2 sat-ret', grupo: 'Integraciones SAT · Procesos' });
+    const { sb } = ctx;
+    const h = new Date(); h.setMonth(h.getMonth() - 1);
+    const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, tipo: 'TODAS' };
+    try { const x = JSON.parse(sessionStorage.getItem('sat-retenciones') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-retenciones'); } } catch { /* sin almacenamiento */ }
+    let D = null, R = null;
+    const ddmm = (d) => d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function cargar() {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-receipt-refund'); return; }
+      ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+        <div class="campo sat-imp"><span>Tipo de retención</span><div>${['TODAS', 'IVA', 'ISR'].map((k) => `<button type="button" class="sat-chip ${f.tipo === k ? 'on' : ''}" data-tipo="${k}" aria-pressed="${f.tipo === k}">${k === 'TODAS' ? 'IVA e ISR' : k}</button>`).join('')}</div></div>`,
+        `<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${botonesExp}`);
+      ctx.pDet.innerHTML = '<p class="vacio">Leyendo las retenciones del período…</p>';
+      try { D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes)); } catch (e) { return faltaScript(ctx, e); }
+      pintar();
+    }
+    function armar() {
+      const ok = (t) => f.tipo === 'TODAS' || f.tipo === t;
+      const compras = D.compras.filter((c) => c.retIsr || c.retIva).flatMap((c) => [...(c.retIsr && ok('ISR') ? [{ c, tipo: 'ISR', monto: c.retIsr }] : []), ...(c.retIva && ok('IVA') ? [{ c, tipo: 'IVA', monto: c.retIva }] : [])])
+        .sort((x, y) => String(x.c.fechaRet || x.c.fecha).localeCompare(String(y.c.fechaRet || y.c.fecha)));
+      const ventas = D.retenciones.filter((r) => ok(r.tipo)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
+      const t = (ls, tp) => sum(ls.filter((x) => x.tipo === tp).map((x) => x.monto));
+      const [a2, m2] = sig(f.anio, f.mes);
+      return { compras, ventas, cIsr: t(compras, 'ISR'), cIva: t(compras, 'IVA'), vIsr: t(ventas, 'ISR'), vIva: t(ventas, 'IVA'), venceIsr: nHabiles(a2, m2, 10), venceIva: nHabiles(a2, m2, 15) };
+    }
+    function cfgR() {
+      const per = `${MES[f.mes - 1]} ${f.anio}`, filas = [];
+      filas.push({ valores: [`COMPRAS · RETENCIONES EFECTUADAS A PROVEEDORES (${R.compras.length})`], tipo: 'grupo', combinar: true });
+      R.compras.forEach((x) => filas.push({ valores: [fmt.fechaDia(x.c.fechaRet || x.c.fecha), x.tipo, x.c.formulario, `${x.c.serie}-${x.c.documento}`, x.c.nit, x.c.nombre, r2(x.c.bienes + x.c.servicios), r2(x.monto)] }));
+      filas.push({ valores: ['Total retenido a proveedores', '', '', '', '', `ISR ${fmt.monto(R.cIsr)} · IVA ${fmt.monto(R.cIva)}`, '', r2(R.cIsr + R.cIva)], tipo: 'subtotal' });
+      filas.push({ valores: [`VENTAS · RETENCIONES RECIBIDAS DE CLIENTES (${R.ventas.length})`], tipo: 'grupo', combinar: true });
+      R.ventas.forEach((r) => filas.push({ valores: [fmt.fechaDia(r.fecha), r.tipo, r.constancia, r.documento, '', r.nombre, r.pct ? `${r.pct} %` : '', r2(r.monto)] }));
+      filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva)], tipo: 'subtotal' });
+      return { titulo: `Retenciones del período · ${per}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Retenciones', archivo: `retenciones_${f.anio}_${String(f.mes).padStart(2, '0')}`,
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Período: ${per}`, `Tipo: ${f.tipo === 'TODAS' ? 'IVA e ISR' : f.tipo}`],
+        columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 38), col('Base / %', 'texto', 12), col('Retenido Q', 'monto', 14)], filas,
+        graficas: [G().barras('Retenciones del período (Q)', [['Compras · ISR', R.cIsr], ['Compras · IVA', R.cIva], ['Ventas · ISR', R.vIsr], ['Ventas · IVA', R.vIva]].map(([e, v]) => ({ etiqueta: e, valor: r2(v), texto: q(v) })))] };
+    }
+    function tablaRet(cab, filas, vacio) {
+      return `<div class="sr-tabla"><table><thead><tr>${cab.map(([t, n]) => `<th class="${n ? 'num' : ''}">${t}</th>`).join('')}</tr></thead><tbody>${filas.length ? filas.join('') : `<tr><td colspan="${cab.length}" class="sr-vacio">${vacio}</td></tr>`}</tbody></table></div>`;
+    }
+    function pintar() {
+      R = armar();
+      const em = D.em || {}, td = (v, cls = '') => `<td class="${cls}" title="${esc(v)}">${esc(v)}</td>`, mt = (v) => `<td class="num">${fmt.monto(v)}</td>`, tp = (t) => `<td><span class="sr-tp sr-${t.toLowerCase()}">${t}</span></td>`;
+      const fc = R.compras.map((x) => `<tr>${td(fmt.fechaDia(x.c.fechaRet || x.c.fecha))}${tp(x.tipo)}${td(x.c.formulario || '—')}${td(`${x.c.serie}-${x.c.documento}`)}${td(x.c.nombre, 'sr-nom')}${mt(x.c.bienes + x.c.servicios)}${mt(x.monto)}</tr>`);
+      const fv = R.ventas.map((r) => `<tr>${td(fmt.fechaDia(r.fecha))}${tp(r.tipo)}${td(r.constancia || r.clase)}${td(r.documento)}${td(r.nombre, 'sr-nom')}<td class="num">${r.pct ? `${r.pct} %` : ''}</td>${mt(r.monto)}</tr>`);
+      const pie = (isr, iva) => `<footer><span>TOTAL RETENIDO<small>ISR ${q(isr)} · IVA ${q(iva)}</small></span><b>${q(isr + iva)}</b></footer>`;
+      const kp = (t, v, nota, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${q(v)}</b>${nota ? `<em>${nota}</em>` : ''}</div>`;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico sl-form">
+        <section class="pr-cab"><div class="pr-id"><small>Período fiscal</small><b>${MES[f.mes - 1]} ${f.anio}</b></div>
+          <div class="pr-datos"><span><small>NIT</small>${esc(em.nit || 'Registra los Datos del emisor')}</span><span><small>Agente de retención</small>${[em.agente_retencion_isr !== false ? 'ISR' : '', em.agente_retencion_iva ? 'IVA' : ''].filter(Boolean).join(' e ') || 'No'}</span><span><small>Régimen ISR</small>${esc(em.regimen_isr || '—')}</span><span><small>Documentos</small>${R.compras.length} de compras · ${R.ventas.length} de ventas</span></div>
+          <div class="pr-acc"><div class="sat-meses">${M3.map((m, i) => `<button type="button" data-mes="${i + 1}" class="${i + 1 === f.mes ? 'actual' : ''}">${m}</button>`).join('')}</div></div></section>
+        <div class="ec-kpis sl-kpis" style="--n:5">${kp('Compras · ISR retenido', R.cIsr, `entera vence ${ddmm(R.venceIsr)}`)}${kp('Compras · IVA retenido', R.cIva, em.agente_retencion_iva ? `RetenIVA vence ${ddmm(R.venceIva)}` : 'no es agente de IVA')}${kp('Ventas · ISR retenido', R.vIsr, 'acreditable al ISR')}${kp('Ventas · IVA retenido', R.vIva, 'resta en la liquidación del IVA', 'ec-fin')}
+          <div class="ec-kpi sl-total"><small>A enterar a la SAT (compras)</small><b>${q(R.cIsr + R.cIva)}</b><em>ISR + IVA retenidos</em></div></div>
+        <section class="sl-cols" style="--n:2">
+          <article class="sl-col sl-iva"><header><span class="sl-ic"><i class="ti ti-shopping-cart" aria-hidden="true"></i></span><div><b>Compras · retenciones efectuadas</b><small>A proveedores, por período de presentación · se enteran a la SAT</small></div></header>
+            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Factura'], ['Proveedor'], ['Base', 1], ['Retenido', 1]], fc, 'No hay retenciones efectuadas a proveedores en el período.')}</div>${pie(R.cIsr, R.cIva)}</article>
+          <article class="sl-col sl-iso"><header><span class="sl-ic"><i class="ti ti-file-invoice" aria-hidden="true"></i></span><div><b>Ventas · retenciones recibidas</b><small>De clientes (constancias y recibos) · se acreditan en la liquidación</small></div></header>
+            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Recibo'], ['Cliente'], ['%', 1], ['Retenido', 1]], fv, 'No hay retenciones recibidas de clientes en el período.')}</div>${pie(R.vIsr, R.vIva)}</article>
+        </section>
+        <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Compras: el ISR retenido se entera a la SAT dentro de los 10 días hábiles del mes siguiente y el IVA retenido (agentes de retención) por RetenIVA dentro de 15 días hábiles. Ventas: el IVA retenido por clientes resta en la liquidación del IVA y el ISR retenido se acredita al ISR. Se registran en Compras (factura) y en Facturación › Recibos o Retenciones.</p></div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+    }
+    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['anio', 'mes'].includes(e.target.name)) { f[e.target.name] = Number(e.target.value) || f[e.target.name]; return cargar(); } });
+    cont.addEventListener('click', (e) => {
+      const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgR(), ex.dataset.exp);
+      const bt = e.target.closest('[data-tipo]'); if (bt) { f.tipo = bt.dataset.tipo; ctx.filtros && cont.querySelectorAll('[data-tipo]').forEach((b) => { b.classList.toggle('on', b === bt); b.setAttribute('aria-pressed', b === bt); }); return pintar(); }
+      const bm = e.target.closest('[data-mes]'); if (bm) { f.mes = Number(bm.dataset.mes); return cargar(); }
+      if (e.target.closest('[data-accion="liquidacion"]')) { try { sessionStorage.setItem('sat-liquidacion', JSON.stringify({ anio: f.anio, mes: f.mes })); } catch { /* sin almacenamiento */ } location.hash = '#/sat/liquidacion-impuestos'; }
     });
     iniciar();
   };
@@ -676,7 +756,7 @@
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-receipt-tax'); return; }
-      ctx.filtros('<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="' + f.anio + '" min="2000" max="2999"></label><label class="campo"><span>Mes del período</span><select name="mes">' + MES.map((m, i) => '<option value="' + (i + 1) + '" ' + (f.mes === i + 1 ? 'selected' : '') + '>' + m + '</option>').join('') + '</select></label><label class="campo"><span>ISR trimestral</span><select name="opcionIsr"><option value="CIERRE" ' + (f.opcionIsr === 'CIERRE' ? 'selected' : '') + '>Cierre contable parcial</option><option value="ESTIMADA" ' + (f.opcionIsr === 'ESTIMADA' ? 'selected' : '') + '>Renta estimada (8 % de ingresos)</option></select></label>', botonesExp);
+      ctx.filtros('<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="' + f.anio + '" min="2000" max="2999"></label><label class="campo"><span>Mes del período</span><select name="mes">' + MES.map((m, i) => '<option value="' + (i + 1) + '" ' + (f.mes === i + 1 ? 'selected' : '') + '>' + m + '</option>').join('') + '</select></label><label class="campo"><span>ISR trimestral</span><select name="opcionIsr"><option value="CIERRE" ' + (f.opcionIsr === 'CIERRE' ? 'selected' : '') + '>Cierre contable parcial</option><option value="ESTIMADA" ' + (f.opcionIsr === 'ESTIMADA' ? 'selected' : '') + '>Renta estimada (8 % de ingresos)</option></select></label>', '<button type="button" class="boton secundario-sm" data-ir-ret title="Retenciones de compras y ventas del período"><i class="ti ti-receipt-refund" aria-hidden="true"></i> Retenciones</button>' + botonesExp);
       ctx.pDet.innerHTML = '<p class="vacio">Calculando las obligaciones del régimen…</p>';
       try { await calcular(); } catch (e) { return faltaScript(ctx, e); }
       pintar();
@@ -738,6 +818,7 @@
     }
     cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['anio', 'mes'].includes(e.target.name)) { f[e.target.name] = Number(e.target.value) || f[e.target.name]; f.foco = null; return cargar(); } if (e.target.name === 'opcionIsr') { f.opcionIsr = e.target.value; return cargar(); } });
     cont.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-ir-ret]')) { try { sessionStorage.setItem('sat-retenciones', JSON.stringify({ anio: f.anio, mes: f.mes })); } catch { /* sin almacenamiento */ } location.hash = '#/sat/retenciones-periodo'; return; }
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgTodo(), ex.dataset.exp, false);
       const b = e.target.closest('[data-presentar]'); if (!b) return;
       const x = secciones[Number(b.dataset.presentar)];
