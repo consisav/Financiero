@@ -7159,7 +7159,7 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 
 /* Integraciones SAT · Obtener Facturas Compras / Ventas */
 /* La pantalla ocupa el alto de la ventana: no se desplaza la página, solo el detalle de facturas. */
-#vista .sf-obtener.ta-espacio { height: var(--tk-alto); min-height: 520px; grid-template-rows: auto minmax(0, 1fr); }
+#vista .sf-obtener.ta-espacio { height: var(--tk-alto); min-height: 320px; grid-template-rows: auto minmax(0, 1fr); } /* el alto exacto lo pone ajustarAlto() */
 #vista .sf-obtener > .ta-cuerpo { display: flex; flex-direction: column; min-height: 0; }
 #vista .sf-obtener .bk-maestro { display: none; }
 #vista .sf-obtener .bk-detalle { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; overflow: hidden; }
@@ -7223,6 +7223,15 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .sf-tabla td.n, .sf-tabla th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .sf-tabla tfoot td { font-weight: 700; border-top: 2px solid #e5e7eb; background: #f8f9fc; position: sticky; bottom: 0; }
 .sf-tabla tr.sf-anu td:not(:last-child) { color: #9ca3af; text-decoration: line-through; }
+/* Todas las columnas caben en el ancho (sin desplazamiento horizontal); los textos largos se recortan y muestran completos al pasar el puntero. */
+.sf-tabla { overflow-x: hidden; overflow-y: auto; }
+.sf-ajusta { width: 100%; table-layout: fixed; }
+.sf-ajusta th, .sf-ajusta td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 8px; padding-right: 8px; }
+.sf-ajusta tfoot td { overflow: visible; }
+.sf-ajusta .c-fec { width: 88px; } .sf-ajusta .c-tip { width: 54px; } .sf-ajusta .c-ser { width: 15%; } .sf-ajusta .c-aut { width: 10%; }
+.sf-ajusta .c-nit { width: 96px; } .sf-ajusta .c-mon { width: 104px; } .sf-ajusta .c-iva { width: 86px; } .sf-ajusta .c-est { width: 206px; }
+.sf-ajusta td .sf-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+.sf-ajusta td .sf-chip .ti { vertical-align: -1px; }
 .sf-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 .sf-pie p { margin: 0; color: #6b7280; font-size: 12px; }
 .sf-acc .boton, .sf-exp .boton { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }

@@ -63,6 +63,17 @@
     const periodo = () => `${MES[f.mes - 1]} ${f.anio}`;
     const empresaTxt = () => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
 
+    // La pantalla ocupa justo el alto que queda en la ventana: la página no se desplaza; solo el detalle de facturas.
+    function ajustarAlto() {
+      const e = cont.querySelector('.sf-obtener'); if (!e || !e.isConnected) return;
+      const vista = document.getElementById('vista');
+      const abajo = vista ? parseFloat(getComputedStyle(vista).paddingBottom) || 0 : 0;
+      const top = e.getBoundingClientRect().top + window.scrollY;
+      e.style.height = `${Math.max(320, Math.floor(window.innerHeight - top - abajo - 2))}px`;
+    }
+    const alCambiarTamano = () => { if (!cont.isConnected) return window.removeEventListener('resize', alCambiarTamano); ajustarAlto(); };
+    window.addEventListener('resize', alCambiarTamano);
+
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
 
     function pintarFiltros() {
@@ -264,8 +275,8 @@
           <div class="sf-cab"><h3>${archivo ? 'Facturas obtenidas' : 'Facturas guardadas'} · ${esc(periodo())}</h3>
             <div class="sf-tabs">${tab('TODAS', 'Todas', R.total)}${tab('SIN', T.sinTxt, R.sin)}${tab('REGISTRADA', T.enSistema, R.reg)}${tab('ANULADA', 'Anuladas', R.anu)}</div>
             <div class="sf-exp"><button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button></div></div>
-          <div class="pc-lineas sf-tabla">${filas.length ? `<table class="tk-tabla"><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie · Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n">Gran total</th><th class="n">IVA</th><th>Estado en el sistema</th></tr></thead>
-            <tbody>${ls.map((x) => { const [c, i, t] = ESTADOS[x.est]; return `<tr class="${x.est === 'ANULADA' ? 'sf-anu' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td>${esc([x.serie, x.numero].filter(Boolean).join(' · '))}</td><td title="${esc(x.numero_autorizacion)}">${esc(String(x.numero_autorizacion || '').slice(0, 13))}…</td><td>${esc(x[T.otro] || '')}</td><td>${esc(x[T.otroNombre] || '')}</td><td class="n">${fmt.monto(x.gran_total)}</td><td class="n">${fmt.monto(x.iva)}</td><td>${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : x.est === 'ANULADA' && x.fecha_anulacion ? `Anulada ${ddmm(diaLocal(x.fecha_anulacion))}` : t)}</td></tr>`; }).join('') || '<tr><td colspan="9" class="vacio">Ninguna factura con ese filtro.</td></tr>'}</tbody>
+          <div class="pc-lineas sf-tabla">${filas.length ? `<table class="tk-tabla sf-ajusta"><colgroup><col class="c-fec"><col class="c-tip"><col class="c-ser"><col class="c-aut"><col class="c-nit"><col><col class="c-mon"><col class="c-iva"><col class="c-est"></colgroup><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie · Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n">Gran total</th><th class="n">IVA</th><th>Estado en el sistema</th></tr></thead>
+            <tbody>${ls.map((x) => { const [c, i, t] = ESTADOS[x.est]; return `<tr class="${x.est === 'ANULADA' ? 'sf-anu' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td title="${esc([x.serie, x.numero].filter(Boolean).join(' · '))}">${esc([x.serie, x.numero].filter(Boolean).join(' · '))}</td><td title="${esc(x.numero_autorizacion)}">${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td title="${esc(x[T.otroNombre] || '')}">${esc(x[T.otroNombre] || '')}</td><td class="n">${fmt.monto(x.gran_total)}</td><td class="n">${fmt.monto(x.iva)}</td><td>${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : x.est === 'ANULADA' && x.fecha_anulacion ? `Anulada ${ddmm(diaLocal(x.fecha_anulacion))}` : t)}</td></tr>`; }).join('') || '<tr><td colspan="9" class="vacio">Ninguna factura con ese filtro.</td></tr>'}</tbody>
             <tfoot><tr><td colspan="6">${R.total} facturas${R.anu ? ` · ${R.anu} anuladas excluidas del total` : ''}</td><td class="n">${fmt.monto(R.totalQ)}</td><td class="n">${fmt.monto(R.iva)}</td><td></td></tr></tfoot></table>`
             : `<div class="tk-vacio"><i class="ti ti-cloud-download" aria-hidden="true"></i>No hay facturas de ${esc(periodo())}. Sigue los tres pasos para obtenerlas de la SAT.</div>`}</div>
           <div class="sf-pie"><p><i class="ti ti-info-circle" aria-hidden="true"></i> ${archivo ? 'Se guardan con todas las columnas del archivo de la SAT (receptor, certificador, moneda e impuestos especiales).' : `Las facturas guardadas alimentan ${T.alimenta}.`}</p>
@@ -276,6 +287,7 @@
         </section>
         ${panelRevertir()}
       </div>`;
+      requestAnimationFrame(ajustarAlto);
     }
 
     // Revertir carga: quita una carga guardada con todas sus facturas (también las de otros meses que traiga el archivo).
