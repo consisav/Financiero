@@ -9177,3 +9177,58 @@ tr.abierta td { background: var(--acento-fondo); }
 .bcm-ir { color: #b45309; white-space: nowrap; text-decoration: none; } .bcm-ir:hover { text-decoration: underline; }
 .bcm-pie { margin: 0; padding: 8px 12px; border-radius: var(--radio); font-size: 13px; display: flex; align-items: center; gap: 6px; }
 .bcm-pie-ok { background: var(--verde-f); color: var(--verde-t); } .bcm-pie-mal { background: #fff4e5; color: #b45309; }
+
+/* ===== Liquidación de impuestos: IVA, ISR e ISO en columnas, sin scroll vertical ===== */
+.sat-liq2 .sat-imp > div { display: flex; gap: 6px; }
+.sat-chip { height: 30px; display: inline-flex; align-items: center; gap: 5px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borde); background: var(--panel, #fff); font: inherit; font-size: 12.5px; font-weight: 600; color: var(--texto-suave); cursor: pointer; }
+.sat-chip.on { background: color-mix(in srgb, var(--acento) 12%, var(--panel, #fff)); border-color: color-mix(in srgb, var(--acento) 45%, var(--borde)); color: var(--acento); }
+.sat-chip:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.sl-form { display: flex !important; flex-direction: column; }
+.sl-form > .pr-cab { padding: 5px 12px; }
+.sl-form .pr-acc { display: flex; align-items: center; gap: 10px; }
+.sl-form .sat-meses { flex-wrap: nowrap; }
+.sl-form .sat-meses button { padding: 2px 8px; }
+.sl-kpis { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) !important; }
+.sl-kpis .ec-kpi { padding: 5px 12px; }
+.sl-kpis .ec-kpi b { font-size: 16px; display: inline; }
+.sl-kpis .ec-kpi em { font-style: normal; font-size: 11px; color: var(--texto-suave); margin-left: 8px; white-space: nowrap; }
+.sl-kpis .sl-total { background: #13284a; border-color: #13284a; }
+.sl-kpis .sl-total small, .sl-kpis .sl-total em { color: #c7d2fe; }
+.sl-kpis .sl-total b { color: #fff; }
+.sl-cols { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.sl-col { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--borde); border-radius: 10px; background: var(--panel, #fff); overflow: hidden; }
+.sl-col header { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--borde); }
+.sl-col header > div:not(.sl-vence) { min-width: 0; }
+.sl-col header b { display: block; font-size: 13.5px; }
+.sl-col header small { display: block; font-size: 11.5px; color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-ic { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 16px; }
+.sl-iva .sl-ic { background: #dbeafe; color: #1d4ed8; }
+.sl-isr .sl-ic { background: #ede9fe; color: #6d28d9; }
+.sl-iso .sl-ic { background: #dcfce7; color: #15803d; }
+.sl-vence { margin-left: auto; text-align: right; font-size: 11px; color: var(--texto-suave); white-space: nowrap; }
+.sl-vence b { font-size: 12px; color: var(--texto); }
+.sl-lin { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 2px 0 4px; }
+.sl-g { padding: 5px 12px 1px; font-size: 10.5px; font-weight: 700; color: var(--primario, #1d4ed8); letter-spacing: .05em; text-transform: uppercase; }
+.sl-f { display: flex; justify-content: space-between; gap: 10px; padding: 2px 12px; font-size: 12.5px; line-height: 1.35; }
+.sl-f span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-f b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sl-f.sl-s { font-weight: 700; background: color-mix(in srgb, var(--borde) 35%, transparent); }
+.sl-f.sl-s b { font-weight: 700; }
+.sl-f.sl-r b { color: #b42318; }
+.sl-opc { display: flex; gap: 4px; margin: 6px 12px 2px; }
+.sl-opc button { font: inherit; font-size: 11.5px; padding: 2px 9px; border: 1px solid var(--borde); border-radius: 999px; background: var(--panel, #fff); cursor: pointer; }
+.sl-opc button.on { background: color-mix(in srgb, var(--acento) 12%, transparent); border-color: color-mix(in srgb, var(--acento) 45%, var(--borde)); color: var(--acento); font-weight: 600; }
+.sl-nota { margin: 6px 12px 0; font-size: 11.5px; color: var(--texto-suave); line-height: 1.35; }
+.sl-aviso { margin: 10px 12px; font-size: 12.5px; color: var(--texto-suave); display: flex; gap: 6px; }
+.sl-col footer { border-top: 2px solid #13284a; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; }
+.sl-col footer span { font-weight: 700; font-size: 12.5px; }
+.sl-col footer small { display: block; font-size: 11px; font-weight: 400; color: var(--texto-suave); }
+.sl-col footer b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.sl-guia { font-size: 11.5px !important; }
+.sl-vacio { flex: 1; }
+.sl-modal { position: fixed; inset: 0; background: rgb(15 23 42 / .45); display: grid; place-items: center; z-index: 1000; }
+.sl-modal-c { background: var(--panel, #fff); border-radius: 12px; width: min(900px, 92vw); max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgb(0 0 0 / .25); }
+.sl-modal-c header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--borde); }
+.sl-modal-g { overflow: auto; padding: 12px 14px; display: grid; gap: 12px; }
+@media (max-width: 1200px) { .sl-cols { grid-template-columns: 1fr; } .sl-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .sl-form .sat-meses { flex-wrap: wrap; } }
+@media (max-width: 1200px) { .sat-liq2 .sl-form { overflow-y: auto !important; } .sl-cols { flex: none; } .sl-lin { flex: none; overflow: visible; } }
