@@ -9499,7 +9499,10 @@ tr.abierta td { background: var(--acento-fondo); }
 .cpr-cab b { color: var(--texto, #111827); }
 .cpr-cab small { margin-left: auto; }
 .cpr-aviso { margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: #fff7e6; color: #8a5300; font-size: 12.5px; }
-.cpr-tabla col.cpr-c-m { width: 6.6%; }
-.cpr-tabla col.cpr-c-p { width: 4.4%; }
 .cpr-tabla td.cpr-pct { color: var(--tenue); }
 .cpr-tabla tfoot td.num small { display: block; font-size: 10.5px; color: var(--tenue); font-weight: 400; }
+.cpr-tabla table { font-size: 11.5px; }
+.cpr-tabla th.num, .cpr-tabla td.num { padding-left: 5px; padding-right: 5px; }
+.cpr-tabla th small { white-space: nowrap; }
+.cpr-tabla td.cpr-pct { text-align: center; }
+.cpr-cab small { font-size: 11px; }
