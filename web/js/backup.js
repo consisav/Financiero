@@ -46,10 +46,31 @@
 
   // Copia a la carpeta (o descarga) los backups automáticos exitosos que aún no se copiaron. Con pedir=false
   // solo copia si el navegador ya tiene permiso (al entrar a la app); con pedir=true lo solicita (botón).
-  async function copiarPendientes({ pedir = false } = {}) {
+  // Contenido de un backup automático: por partes (script 513), para no traer cientos de MB en una sola
+  // respuesta (eso congelaba la pestaña). Sin el script 513 solo se copian los pequeños.
+  const PARTE = 4 * 1048576;
+  const AUTO_MAX = 25 * 1048576;
+  async function contenidoAutomatico(sb, x) {
+    const partes = [];
+    for (let desde = 0; ; desde += PARTE) {
+      const { data, error } = await sb.rpc('backup_automatico_parte', { p_id: x.id, p_desde: desde, p_largo: PARTE });
+      if (error) {
+        if (desde === 0 && Number(x.bytes || 0) <= AUTO_MAX) {
+          const r = await sb.rpc('backup_automatico_contenido', { p_id: x.id });
+          return r.error || !r.data ? null : new Blob([r.data], { type: 'application/sql' });
+        }
+        return null;
+      }
+      if (data) partes.push(new Blob([data]));
+      if (!data || data.length < PARTE) break;
+    }
+    return partes.length ? new Blob(partes, { type: 'application/sql' }) : null;
+  }
+  async function copiarPendientes({ pedir = false, soloPequenos = false } = {}) {
     const sb = window.FIN.sb;
-    const { data: lista, error } = await sb.from('respaldos_automaticos').select('id, archivo').eq('estado', 'EXITOSO').is('copiado_en', null).not('contenido', 'is', null).order('inicio');
-    if (error || !lista?.length) return 0;
+    const { data: lista0, error } = await sb.from('respaldos_automaticos').select('id, archivo, bytes').eq('estado', 'EXITOSO').is('copiado_en', null).not('contenido', 'is', null).order('inicio');
+    const lista = (lista0 || []).filter((x) => !soloPequenos || Number(x.bytes || 0) <= AUTO_MAX);
+    if (error || !lista.length) return 0;
     const carpeta = typeof window.showDirectoryPicker === 'function' ? await leerCarpeta() : null;
     if (carpeta) {
       let p = await carpeta.queryPermission({ mode: 'readwrite' });
@@ -60,10 +81,9 @@
     const ruta = leerLocal('fin.backup.ruta') || carpeta?.name || 'Descargas';
     let n = 0;
     for (const x of lista) {
-      const { data: sql, error: e } = await sb.rpc('backup_automatico_contenido', { p_id: x.id });
-      if (e || !sql) continue;
+      const blob0 = await contenidoAutomatico(sb, x);
+      if (!blob0) continue;
       const nombre = x.archivo + (comprimir ? '.gz' : '');
-      const blob0 = new Blob([sql], { type: 'application/sql' });
       const blob = comprimir ? await new Response(blob0.stream().pipeThrough(new CompressionStream('gzip'))).blob() : blob0;
       if (carpeta) {
         const h = await carpeta.getFileHandle(nombre, { create: true });
@@ -130,8 +150,6 @@
       organizaciones = o.data || [];
       if (puedeCarpeta) carpeta = await leerCarpeta();
       if (carpeta) { try { permiso = await carpeta.queryPermission({ mode: 'readwrite' }); } catch { permiso = 'prompt'; } }
-      // Al abrir la pantalla, se copian solos los automáticos pendientes si ya hay permiso.
-      if (permiso === 'granted') { try { const n = await copiarPendientes(); if (n) window.FIN.aviso(n === 1 ? 'Se copió 1 backup automático a la carpeta' : `Se copiaron ${n} backups automáticos a la carpeta`); } catch { /* se reintenta con el botón */ } }
       localidades = l.data || [];
       if (!admin && (!yo.organizacion_id || !yo.localidad_id)) {
         cont.innerHTML = '<section class="panel"><p class="vacio">Tu usuario no tiene organización y localidad asignadas: pide a un administrador que las asigne para poder generar un backup.</p></section>';
@@ -337,8 +355,9 @@
       return { origen: raiz.href, archivos, librerias };
     }
 
+    // Acepta texto o una lista de partes (Blob o texto): las partes quedan en el almacén del navegador, no en la memoria del programa.
     const empacar = async (texto, tipo, comprimir) => {
-      const blob = new Blob([texto], { type: tipo });
+      const blob = new Blob(Array.isArray(texto) ? texto : [texto], { type: tipo });
       return comprimir ? new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob() : blob;
     };
     // Respaldo SQL: se restaura pegándolo en el SQL Editor de Supabase. Sin disparadores mientras se
@@ -356,6 +375,18 @@
         'set session_replication_role = replica;',
         ''
       ].join('\n');
+    }
+    // Sentencias insert de un grupo de registros (de 500 en 500).
+    function insertLineas(tabla, filas, columnas) {
+      const cols = columnas?.length ? columnas.map((c) => `"${c.replace(/"/g, '""')}"`).join(', ') : null;
+      const out = [];
+      for (let i = 0; i < filas.length; i += 500) {
+        const json = JSON.stringify(filas.slice(i, i + 500)).replace(/'/g, "''");
+        out.push(cols
+          ? `insert into public."${tabla}" (${cols}) overriding system value select ${cols} from jsonb_populate_recordset(null::public."${tabla}", '${json}'::jsonb) on conflict do nothing;`
+          : `insert into public."${tabla}" overriding system value select * from jsonb_populate_recordset(null::public."${tabla}", '${json}'::jsonb) on conflict do nothing;`);
+      }
+      return out.length ? out.join('\n') + '\n' : '';
     }
     function insertSql(tabla, filas, general, columnas) {
       if (!filas.length) return `\n-- ${tabla}: sin registros\n`;
@@ -416,22 +447,28 @@
           const tablas = r1.data;
           const total = tablas.reduce((t, x) => t + Number(x.filas), 0) || 1;
           let leidas = 0;
-          const partes = [cabeceraSql(inicio, o, l, tablas, ruta)];
+          // Cada página leída se convierte de inmediato en SQL y se guarda como parte (Blob): así no se acumulan
+          // millones de registros en la memoria del navegador (con bases grandes la pestaña dejaba de responder).
+          const partes = [new Blob([cabeceraSql(inicio, o, l, tablas, ruta)])];
           for (const t of tablas) {
-            const filas = [];
+            const rc = Number(t.filas) ? await sb.rpc('respaldo_columnas', { p_tabla: t.tabla }) : { data: null };
+            const columnas = rc.error ? null : rc.data;
+            let deTabla = 0;
+            partes.push(`\n-- ${t.tabla}: ${Number(t.filas).toLocaleString('en-US')} registros${t.general ? ' (tabla general)' : ''}\n`);
             for (let desde = 0; desde < Number(t.filas); desde += POR_PAGINA) {
               const { data, error: e2 } = await sb.rpc('respaldo_datos', { p_tabla: t.tabla, p_org: pOrg, p_loc: pLoc, p_desde: desde, p_cantidad: POR_PAGINA });
               if (e2) throw e2;
-              filas.push(...data);
+              const sqlPag = insertLineas(t.tabla, data, columnas);
+              if (sqlPag) partes.push(new Blob([sqlPag]));
+              deTabla += data.length;
               leidas += data.length;
               progreso(2 + leidas / total * (tope - 2), `Supabase · leyendo <b>${esc(t.tabla)}</b> · ${leidas.toLocaleString('es-GT')} de ${total.toLocaleString('es-GT')} registros`);
               if (data.length < POR_PAGINA) break;
             }
-            const rc = filas.length ? await sb.rpc('respaldo_columnas', { p_tabla: t.tabla }) : { data: null };
-            partes.push(insertSql(t.tabla, filas, t.general, rc.error ? null : rc.data));
+            if (!deTabla) partes.push(`-- ${t.tabla}: sin registros\n`);
           }
           partes.push('\nset session_replication_role = origin;\ncommit;\n');
-          archivos.push({ nombre: `backup_bd_${alcance}_${sello(inicio)}.sql${gz}`, blob: await empacar(partes.join(''), 'application/sql', comprimir), tablas: tablas.length, registros: leidas, que: `${tablas.length} tablas · ${leidas.toLocaleString('es-GT')} registros` });
+          archivos.push({ nombre: `backup_bd_${alcance}_${sello(inicio)}.sql${gz}`, blob: await empacar(partes, 'application/sql', comprimir), tablas: tablas.length, registros: leidas, que: `${tablas.length} tablas · ${leidas.toLocaleString('es-GT')} registros` });
         }
         // b) Aplicativo: JSON comprimido con los archivos de la página.
         if (contenido.app) {
@@ -527,7 +564,10 @@
         window.FIN.aviso(data === 'EXITOSO' ? 'Backup automático de prueba: exitoso' : 'El backup automático de prueba tuvo un error: mira el detalle en el historial');
         return;
       }
-      if (e.target.closest('[data-copiar]')) {
+      const bc = e.target.closest('[data-copiar]');
+      if (bc) {
+        if (bc.disabled) return;
+        bc.disabled = true; bc.innerHTML = '<i class="ti ti-loader-2" aria-hidden="true"></i> Copiando…';
         try {
           const n = await copiarPendientes({ pedir: true });
           if (carpeta) { try { permiso = await carpeta.queryPermission({ mode: 'readwrite' }); } catch { /* sin permiso */ } }
