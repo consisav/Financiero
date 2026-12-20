@@ -230,7 +230,39 @@
     const montosM = (x) => (enDolares(x) ? [null, null, r2(x.gran_total), r2(x.iva)] : [r2(x.gran_total), r2(x.iva), null, null]);
     const COLS_M = [{ titulo: 'Total Q', ancho: 14, tipo: 'monto' }, { titulo: 'IVA Q', ancho: 12, tipo: 'monto' }, { titulo: 'Total US$', ancho: 14, tipo: 'monto' }, { titulo: 'IVA US$', ancho: 12, tipo: 'monto' }];
     // ---------- Detalle de una factura (panel a la derecha) ----------
-    let detSel = null, detTab = null; const detCache = new Map();
+    let detSel = null, detTab = null, xmlOcupado = false; const detCache = new Map();
+    // Adjunta XML de la FEL (uno, varios o un .zip): guarda los artículos en extras.productos de la factura con la misma autorización.
+    async function adjuntarXml(files) {
+      if (!files.length || xmlOcupado) return;
+      if (!window.CARGA_XML_FEL) return window.FIN.aviso('No se pudo cargar el lector de XML de la FEL');
+      xmlOcupado = true; const as0 = cont.querySelector('.sf-det'); if (as0) as0.innerHTML = detHtml();
+      let leidos = [];
+      try { leidos = await window.CARGA_XML_FEL.leerArchivos([...files]); } catch (e) { leidos = []; window.FIN.aviso(e.message || 'No se pudieron leer los XML'); }
+      const porAut = new Map(filas.filter((x) => x.id).map((x) => [String(x.numero_autorizacion || '').toUpperCase(), x]));
+      const docs = leidos.filter((x) => !x.error && !x.anulacion && (x.items || []).length);
+      const ok = [], fuera = [];
+      docs.forEach((x) => { const fl = porAut.get(String(x.numero_autorizacion || '').toUpperCase()); if (fl) ok.push([fl, x]); else fuera.push(x); });
+      let hechos = 0, error = '';
+      if (ok.length) {
+        const ext = new Map();
+        for (let i = 0; i < ok.length; i += 200) {
+          const { data } = await sb.from(T.tabla).select('id, extras').in('id', ok.slice(i, i + 200).map(([fl]) => fl.id));
+          (data || []).forEach((r) => { let e = r.extras; if (typeof e === 'string') { try { e = JSON.parse(e); } catch { e = {}; } } ext.set(r.id, e && typeof e === 'object' ? e : {}); });
+        }
+        for (const [fl, x] of ok) {
+          const { error: er } = await sb.from(T.tabla).update({ extras: { ...(ext.get(fl.id) || {}), productos: x.items, archivo_xml: x.archivo } }).eq('id', fl.id);
+          if (er) { error = window.UI.traducirError(er); break; }
+          hechos++; detCache.delete(fl.numero_autorizacion);
+        }
+      }
+      xmlOcupado = false;
+      const malos = leidos.length - docs.length;
+      window.FIN.aviso(error ? `No se pudieron guardar los artículos: ${error}` : [`${hechos} ${hechos === 1 ? 'factura con sus artículos' : 'facturas con sus artículos'}`, fuera.length ? `${fuera.length} XML de facturas que no están en ${periodo()}` : '', malos ? `${malos} archivos sin artículos o no válidos` : ''].filter(Boolean).join(' · '));
+      detTab = 'items';
+      const sel = filas.find((x) => x.numero_autorizacion === detSel);
+      const as = cont.querySelector('.sf-det'); if (as) as.innerHTML = detHtml();
+      if (sel) cargarDetalle(sel);
+    }
     const ESPECIALES = [['petroleo', 'Petróleo'], ['turismo_hospedaje', 'Turismo hospedaje'], ['turismo_pasaje', 'Turismo pasaje'], ['timbre_prensa', 'Timbre de prensa'], ['bomberos', 'Bomberos'], ['tasa_municipal', 'Tasa municipal'], ['bebidas_alcohol', 'Bebidas alcohólicas'], ['bebidas_no_alcohol', 'Bebidas no alcohólicas'], ['tabaco', 'Tabaco'], ['cemento', 'Cemento'], ['tarifa_portuaria', 'Tarifa portuaria']];
     const conCuenta = (r) => ({ cod: r.cuentas?.codigo || '', nom: r.cuentas?.nombre || (r.cuenta_id ? `Cuenta ${r.cuenta_id}` : ''), debe: Number(r.debe || 0), haber: Number(r.haber || 0) });
     async function cargarDetalle(x) {
@@ -257,6 +289,10 @@
           const { data } = await sb.from(tl).select('linea, descripcion, cantidad, total').eq(col, x.ventaId).order('linea');
           d.items = (data || []).map((r) => ({ d: r.descripcion, c: r.cantidad, v: r.total }));
         } else if (x.est === 'REGISTRADA') d.reg = { t: x.ref || 'Registrada', ic: 'ti-circle-check', sub: '' };
+        let ex = fl.extras; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch { ex = null; } }
+        const prod = Array.isArray(ex?.productos) ? ex.productos : [];
+        if (prod.length) { d.items = prod.map((r) => ({ d: r.descripcion, c: r.cantidad, v: r.total, pu: r.precio_unitario, t: r.tipo, m: r.medida })); d.itemsOrigen = 'Del XML de la factura'; }
+        else if (d.items.length) d.itemsOrigen = ventas ? 'Del documento de venta' : 'De la compra registrada';
         if (!d.cont.length && fl.id && !anulada(fl)) {
           const g = await sb.from('carga_sat_detalle').select('linea, cuenta_id, debe, haber, cuentas(codigo, nombre)').eq(ventas ? 'venta_linea_id' : 'compra_linea_id', fl.id).order('linea');
           if (g.error) d.aviso = /carga_sat_detalle/.test(g.error.message || '') ? 'Falta ejecutar en Supabase el script 459 (detalle contable de la Carga SAT).' : window.UI.traducirError(g.error);
@@ -300,9 +336,9 @@
           : `<table class="sf-d-t"><thead><tr><th class="sf-d-num">#</th><th>Cuenta</th><th class="n">Débito</th><th class="n">Crédito</th></tr></thead><tbody>${d.cont.map((r, j) => `<tr><td class="sf-d-num">${j + 1}</td><td title="${esc(`${r.cod} ${r.nom}`)}"><b>${esc(r.cod)}</b> ${esc(r.nom)}</td><td class="n">${r.debe ? fmt.monto(r.debe) : ''}</td><td class="n">${r.haber ? fmt.monto(r.haber) : ''}</td></tr>`).join('')}</tbody>
             <tfoot><tr><td></td><td>Sumas${Math.abs(sumD - sumH) > 0.004 ? ' <span class="sf-d-mal">· no cuadra</span>' : ''}</td><td class="n">${fmt.monto(sumD)}</td><td class="n">${fmt.monto(sumH)}</td></tr></tfoot></table>`;
       } else {
-        cuerpo = !nI ? `<p class="sf-d-nota">${d.reg ? (d.reg.ic === 'ti-cash-register' ? `Documento de caja chica${d.reg.nota ? `: ${esc(d.reg.nota)}` : ''}. No lleva artículos.` : 'Sin artículos registrados.') : `El archivo de la SAT no trae los artículos: aparecen cuando la factura se registra en ${ventas ? 'ventas' : 'compras'}.`}</p>`
-          : `<table class="sf-d-t"><thead><tr><th class="sf-d-num">#</th><th>Descripción</th><th class="n">Cantidad</th><th class="n">Total</th></tr></thead><tbody>${d.items.map((r, j) => `<tr><td class="sf-d-num">${j + 1}</td><td title="${esc(r.d || '')}">${esc(r.d || '')}</td><td class="n">${fmt.monto(r.c)}</td><td class="n">${fmt.monto(r.v)}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td></td><td>Total</td><td></td><td class="n">${fmt.monto(d.items.reduce((a, r) => a + Number(r.v || 0), 0))}</td></tr></tfoot></table>`;
+        cuerpo = !nI ? `<div class="sf-d-vacio"><i class="ti ti-file-code" aria-hidden="true"></i><p>${d.reg?.ic === 'ti-cash-register' ? `Documento de caja chica${d.reg.nota ? `: ${esc(d.reg.nota)}` : ''}.<br>` : ''}El archivo de la SAT no trae los artículos. Adjunta el <b>XML de la factura</b> (el que envía el proveedor o se descarga del certificador) para verlos aquí.</p>${ctx.admin && fl.id ? '<label class="boton secundario-sm"><input type="file" accept=".xml,.zip" multiple hidden data-det-xml><i class="ti ti-upload" aria-hidden="true"></i> Adjuntar XML</label><small>Puedes elegir varios XML o un .zip del mes: cada uno se asigna a su factura.</small>' : ''}</div>`
+          : `<table class="sf-d-t sf-d-art"><thead><tr><th class="sf-d-num">#</th><th>Descripción</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Total</th></tr></thead><tbody>${d.items.map((r, j) => `<tr><td class="sf-d-num">${j + 1}</td><td title="${esc([r.t, r.d, r.m].filter(Boolean).join(' · '))}">${r.t ? `<span class="sf-d-bs">${r.t === 'Servicio' ? 'S' : 'B'}</span>` : ''}${esc(r.d || '')}</td><td class="n">${fmt.monto(r.c)}</td><td class="n">${r.pu != null ? fmt.monto(r.pu) : r.c ? fmt.monto(Number(r.v || 0) / Number(r.c)) : ''}</td><td class="n">${fmt.monto(r.v)}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td></td><td>Total${Math.abs(d.items.reduce((a, r) => a + Number(r.v || 0), 0) - Number(fl.gran_total || 0)) > 0.05 && d.itemsOrigen === 'Del XML de la factura' ? ' <span class="sf-d-mal">· no cuadra con el gran total</span>' : ''}</td><td></td><td></td><td class="n">${fmt.monto(d.items.reduce((a, r) => a + Number(r.v || 0), 0))}</td></tr></tfoot></table>`;
       }
       return `<div class="sf-d-cab"><div><h4>${esc(fl.tipo_dte || '')} ${esc([fl.serie, fl.numero].filter(Boolean).join(' · '))}</h4>
           <p title="${esc(fl[T.otroNombre] || '')}">${esc(fl[T.otroNombre] || '')}${fl[T.otro] ? ` · NIT ${esc(fl[T.otro])}` : ''}</p></div>
@@ -314,8 +350,8 @@
             ${anulada(fl) ? dato('Anulación', fh(fl.fecha_anulacion) || 'Sí') : ''}${esp.map(([k, n]) => dato(n, `${sim} ${fmt.monto(fl[k])}`)).join('')}
             ${dato('Autorización', fl.numero_autorizacion, true)}${fl.observaciones ? dato('Observaciones', fl.observaciones, true) : ''}</div>
           <div class="sf-d-tot ${enDolares(fl) ? 'd' : 'q'}">${tot('Gran total', fl.gran_total)}${tot('IVA', fl.iva)}${tot(esp.length ? 'Base (sin IVA ni especiales)' : 'Base', base)}</div></section>
-        <section class="sf-d-blq sf-d-b"><h5><i class="ti ti-list-details" aria-hidden="true"></i> Detalle de la factura ${tab === 'cont' && d?.contOrigen ? `<small>${esc(d.contOrigen)}</small>` : ''}</h5>
-          <div class="sf-d-tabs">${pest('cont', 'Detalle contable', nC, 'ti-book-2')}${pest('items', ventas ? 'Líneas' : 'Artículos', nI, 'ti-package')}</div>
+        <section class="sf-d-blq sf-d-b"><h5><i class="ti ti-list-details" aria-hidden="true"></i> Detalle de la factura ${tab === 'cont' && d?.contOrigen ? `<small>${esc(d.contOrigen)}</small>` : tab === 'items' && d?.itemsOrigen ? `<small>${esc(d.itemsOrigen)}</small>` : ''}</h5>
+          <div class="sf-d-tabs">${pest('cont', 'Detalle contable', nC, 'ti-book-2')}${pest('items', ventas ? 'Líneas' : 'Artículos', nI, 'ti-package')}${ctx.admin && fl.id ? `<label class="sf-d-xml ${xmlOcupado ? 'ocupado' : ''}" title="Adjunta el XML de la factura (o varios XML o un .zip del período) para ver sus artículos"><input type="file" accept=".xml,.zip" multiple hidden data-det-xml><i class="ti ${xmlOcupado ? 'ti-loader-2' : 'ti-file-code'}" aria-hidden="true"></i> Adjuntar XML</label>` : ''}</div>
           <div class="sf-d-lista">${cuerpo}</div></section>`;
     }
     function resumen(ls) {
@@ -520,6 +556,7 @@ Si después vuelves a subir el archivo, NO generes otra vez esas facturas en Car
     }
 
     cont.addEventListener('change', (e) => {
+      if (e.target.matches('[data-det-xml]')) { const fs = [...(e.target.files || [])]; e.target.value = ''; return adjuntarXml(fs); }
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') { revertir = null; archivo = null; cargado = ''; pasos = { abrir: false, fechas: false }; return cargar(); }
       if (e.target.matches('[data-archivo]')) { const file = e.target.files[0]; if (file) recibir(file); return; }

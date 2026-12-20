@@ -93,6 +93,9 @@
     return out;
   }
 
+  // Para otras pantallas (Obtener Facturas: artículos de una factura desde su XML).
+  window.CARGA_XML_FEL = { leerArchivos };
+
   // ---------- Pantalla ----------
   window.PANTALLAS['carga-xml-fel'] = function (cont, m) {
     const ventasMod = m && m.id === 'facturacion';

@@ -9345,3 +9345,11 @@ tr.abierta td { background: var(--acento-fondo); }
 @media (max-width: 1200px) { .sf-det { overflow: visible; } .sf-d-b { min-height: 0; } .sf-d-lista { max-height: 260px; } }
 .sf-d-a h5 { white-space: nowrap; } .sf-d-a h5 .sf-d-est { min-width: 0; display: flex; gap: 6px; overflow: hidden; } .sf-d-a h5 .sf-chip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .sf-det { flex-basis: 440px; } .sf-d-lista .sf-d-t th:not(:first-child):not(:nth-child(2)), .sf-d-lista .sf-d-t td:not(:first-child):not(:nth-child(2)) { width: 74px; } .sf-d-lista .sf-d-t th:nth-child(2), .sf-d-lista .sf-d-t td:nth-child(2) { width: auto; }
+/* Artículos de la factura (del XML FEL) en el panel de detalle. */
+.sf-d-xml { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border: 1px dashed #c4b5fd; border-radius: 999px; background: #faf8ff; color: #6d4bd8; font-size: 12px; font-weight: 600; cursor: pointer; }
+.sf-d-xml:hover { background: #ede8fb; } .sf-d-xml.ocupado { opacity: .7; pointer-events: none; } .sf-d-xml.ocupado .ti { animation: sf-gira 1s linear infinite; }
+.sf-d-vacio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 16px; color: #6b7280; }
+.sf-d-vacio > .ti { font-size: 26px; color: #a78bfa; } .sf-d-vacio p { margin: 0; line-height: 1.45; } .sf-d-vacio small { font-size: 11px; }
+.sf-d-bs { display: inline-block; width: 15px; height: 15px; line-height: 15px; text-align: center; border-radius: 4px; background: #ede8fb; color: #5b3cc4; font-size: 9.5px; font-weight: 700; margin-right: 5px; vertical-align: 1px; }
+.sf-d-lista .sf-d-art th:nth-child(n+3), .sf-d-lista .sf-d-art td:nth-child(n+3) { width: 64px; }
+.sf-d-lista .sf-d-art th:last-child, .sf-d-lista .sf-d-art td:last-child { width: 74px; }
