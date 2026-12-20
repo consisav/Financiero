@@ -9875,3 +9875,12 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .arm-hora { display: block; font-size: 11px; color: var(--tenue); }
 @media (max-width: 1100px) { .arm-reg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .arm-reg-mov b { font-size: 12px; } .arm-reg > span { padding: 4px 8px; }
+
+/* Armar producto · todos los datos del producto siempre visibles (sin desplegar) */
+.arm-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.arm-g-mas { display: contents; }
+.arm-g-nom, .arm-g:has(input[name=codigo_producto]) .arm-g-nom { grid-column: span 2; }
+.arm-g:has(input[name=destino]) .arm-g-nom { grid-column: span 3; }
+.arm-g-all { grid-column: 1 / -1; }
+.arm-prod > .arm-foto { width: 92px; }
+@media (max-width: 1100px) { .arm-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

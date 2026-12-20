@@ -190,8 +190,7 @@
           <div class="arm-g">${principal}
             <label class="campo arm-g-n"><span>Unidades</span><input type="number" name="cantidad" step="any" min="0.0001" value="${d.cantidad}"></label>
             <label class="campo arm-g-f"><span>Fecha</span><input type="date" name="fecha" value="${d.fecha}"></label>
-            <button type="button" class="arm-mas ${verMas ? 'on' : ''}" data-accion="mas" aria-expanded="${verMas}" title="${verMas ? 'Ocultar' : 'Mostrar'} ${modo === 'NUEVO' ? 'clasificación, tipo, medida, presentación y observaciones' : 'observaciones'}"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i><i class="ti ti-chevron-${verMas ? 'up' : 'down'}" aria-hidden="true"></i></button>
-            ${verMas ? `<div class="arm-g-mas">${mas}</div>` : `<button type="button" class="arm-resumen" data-accion="mas">${resumen.length ? resumen.map((x) => `<span>${esc(x)}</span>`).join('') : `<em>${modo === 'NUEVO' ? 'Clasificación, tipo, medida, presentación y observaciones (opcionales)' : 'Agregar observaciones'}</em>`}</button>`}
+            <div class="arm-g-mas">${mas}</div>
           </div>
         </div>
         ${modo === 'EXISTE' && destino ? tarjetaProducto(destino, recetas.has(destino.id) ? `<small>Componentes del armado No. ${recetas.get(destino.id).a.numero}${firma([...sel]) === recetas.get(destino.id).firma ? ' · <b class="arm-verde">coinciden con los marcados</b>' : ` · <button type="button" class="arm-link" data-receta="${destino.id}">cargar sus componentes</button>`}</small>` : '', true) : ''}

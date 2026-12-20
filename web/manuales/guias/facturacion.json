@@ -1955,7 +1955,7 @@
    "Escribe en el buscador el código, código de barras o nombre del producto; «Solo con existencia» muestra solo lo que hay en la bodega.",
    "Marca con un clic cada producto que forma el producto nuevo; quedan en verde y pasan a «Componentes».",
    "Si aparece el aviso «Este producto ya existe», presiona «Usar este producto»: se elige el producto armado con esos componentes y solo se confirma el ingreso del armado y el despacho de los componentes.",
-   "En «Producto armado» elige «Producto nuevo» y escribe su nombre, código, unidades y fecha; el botón de ajustes (a la derecha de la fecha) despliega clasificación, tipo, medida, presentación y observaciones. O elige «Producto existente».",
+   "En «Producto armado» elige «Producto nuevo» y escribe su nombre, código, unidades, fecha, clasificación, tipo, medida, presentación y observaciones. O elige «Producto existente».",
    "Escribe las «Unidades a armar» y, en cada componente, la «Cant. por unidad» (cuántas piezas lleva cada unidad armada).",
    "Revisa la existencia: si un componente no alcanza en la bodega, su fila se marca en rojo y no se puede armar.",
    "Corrige el «Costo unit.» de cualquier componente si no es el correcto (por ejemplo, si está en 0.00): queda resaltado y, con la casilla «Guardar los costos corregidos…», ese costo se guarda también en el catálogo del componente.",
