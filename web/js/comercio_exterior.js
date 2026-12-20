@@ -47,16 +47,17 @@
   // ---------- Base: catálogos de la empresa ----------
   async function baseComercio(ctx) {
     const { sb } = ctx, loc = ctx.sel.loc;
-    const [ad, inc, ag, pa, tr, pr, bo, pv] = await Promise.all([
+    const [ad, inc, ag, pa, tr, pr, bo, pv, pm] = await Promise.all([
       sb.from('com_aduanas').select('*').order('codigo'), sb.from('com_incoterms').select('*').order('grupo').order('codigo'),
       sb.from('com_agentes').select('*').eq('localidad_id', loc).order('codigo'), sb.from('com_partidas').select('*').eq('localidad_id', loc).order('codigo'),
       sb.from('com_transportistas').select('*').eq('localidad_id', loc).order('codigo'),
       leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').eq('localidad_id', loc).order('nombre')),
       sb.from('bodegas').select('id, codigo, nombre').eq('localidad_id', loc).order('codigo'),
-      leerTodo(() => sb.from('proveedores').select('id, codigo, nombre_comercial, nacional').eq('localidad_id', loc).order('nombre_comercial'))]);
+      leerTodo(() => sb.from('proveedores').select('id, codigo, nombre_comercial, nacional').eq('localidad_id', loc).order('nombre_comercial')),
+      sb.from('com_parametros').select('*').eq('localidad_id', loc).maybeSingle()]);
     if (ad.error) throw ad.error;
     if (!(pa.data || []).length) { await sb.rpc('com_asegurar_catalogos', { p_localidad: loc }); pa.data = (await sb.from('com_partidas').select('*').eq('localidad_id', loc).order('codigo')).data; }
-    return { aduanas: ad.data || [], incoterms: inc.data || [], agentes: ag.data || [], partidas: pa.data || [], transportistas: tr.data || [], productos: pr, bodegas: bo.data || [], proveedores: pv };
+    return { aduanas: ad.data || [], incoterms: inc.data || [], agentes: ag.data || [], partidas: pa.data || [], transportistas: tr.data || [], productos: pr, bodegas: bo.data || [], proveedores: pv, parametros: pm.error ? null : pm.data || null, falta519: !!pm.error };
   }
   const etqProd = (p) => `${p.nombre} — ${p.codigo_producto || p.codigo}`;
 
@@ -308,6 +309,22 @@
         <tbody>${filas || '<tr><td colspan="13" class="tk-vacio">Sin productos: agrégalos arriba o aplica la DUCA.</td></tr>'}</tbody>
         ${lineas.length ? `<tfoot><tr><td colspan="2">Total · ${lineas.length} producto(s)</td><td class="num">${sum(lineas.map((l) => num(l.cantidad))).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num">${m(sum(lineas.map((l) => l.fob_moneda)))}</td><td class="num">${tc('fob_q')}</td><td class="num">${tc('flete_q')}</td><td class="num">${tc('seguro_q')}</td><td class="num">${tc('cif_q')}</td><td class="num">${tc('dai_q')}</td><td class="num">${tc('iva_q')}</td><td class="num">${tc('gastos_q')}</td><td class="num">${tc('costo_total_q')}</td><td></td></tr></tfoot>` : ''}</table></div>`;
     }
+    function vistaPrecios(C) {
+      const P = B.parametros, e = num(P?.imp_gastos_operativos_pct), g = num(P?.imp_rentabilidad_pct), m = (v) => fmt.monto(num(v));
+      const aviso = B.falta519 ? 'Falta ejecutar en Supabase el script 519 (parámetros de importaciones y exportaciones).'
+        : !P ? 'Esta empresa aún no tiene parámetros guardados: los porcentajes se toman como 0 %. Guárdalos en Catálogos › Aduanas › Parámetros generales.' : '';
+      const rs = lineas.map((l, i) => { const x = C.lineas[i], b = r2(num(x.cif_q) + num(x.dai_q)), c = r2(x.gastos_q), d = r2(x.costo_total_q), fe = r2(d * e / 100), h = r2(d * g / 100), cant = num(l.cantidad) || 1;
+        return { l, b, c, d, fe, h, pu: (d + fe + h) / cant }; });
+      const T = (k) => r2(sum(rs.map((r) => r[k])));
+      const filas = rs.map(({ l, b, c, d, fe, h, pu }) => `<tr><td class="cxc-n">${l.linea}</td><td class="cxc-p"><div title="${esc(l.descripcion)}">${esc(l.descripcion)}</div></td><td class="num">${num(l.cantidad).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td>
+        <td class="num">${m(b)}</td><td class="num">${m(c)}</td><td class="num cxc-f">${m(d)}</td><td class="num cpr-pct">${e} %</td><td class="num">${m(fe)}</td><td class="num cpr-pct">${g} %</td><td class="num">${m(h)}</td><td class="num cxc-u">${m(pu)}</td></tr>`).join('');
+      return `<div class="cpr-cab"><span>Gastos de administración <b>${e} %</b></span><span>Rentabilidad estimada <b>${g} %</b></span><small>De Parámetros generales · ${esc(empresaDe(ctx))}</small></div>
+        ${aviso ? `<p class="cpr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${aviso}</p>` : ''}
+        <div class="du-tabla cxc-tabla cpr-tabla"><table><colgroup><col class="cxc-c-n"><col><col span="9" class="cpr-c-m"></colgroup>
+        <thead><tr><th>#</th><th>a) Producto</th><th class="num">Cantidad</th><th class="num">b) Costos Q<small>CIF + DAI</small></th><th class="num">c) Gastos Q</th><th class="num">d) Total Q<small>b + c</small></th><th class="num">e) Adm. %</th><th class="num">f) d × e Q</th><th class="num">g) Rent. %</th><th class="num">h) d × g Q</th><th class="num">Precio unit. Q<small>(d + f + h) ÷ cant.</small></th></tr></thead>
+        <tbody>${filas || '<tr><td colspan="11" class="tk-vacio">Sin productos.</td></tr>'}</tbody>
+        ${rs.length ? `<tfoot><tr><td colspan="2">Total · ${rs.length} producto(s)</td><td class="num">${sum(lineas.map((l) => num(l.cantidad))).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num">${m(T('b'))}</td><td class="num">${m(T('c'))}</td><td class="num">${m(T('d'))}</td><td></td><td class="num">${m(T('fe'))}</td><td></td><td class="num">${m(T('h'))}</td><td class="num">${m(r2(T('d') + T('fe') + T('h')))}<small>precio total</small></td></tr></tfoot>` : ''}</table></div>`;
+    }
     function cfgCosto() {
       const C = costear(actual, lineas, gastos, B), p = actual;
       const filas = lineas.map((l, i) => { const c = C.lineas[i], pr = B.productos.find((x) => x.id === l.producto_id), pa = B.partidas.find((x) => x.id === l.partida_id); return { valores: [l.linea, pr ? (pr.codigo_producto || String(pr.codigo)) : '', l.descripcion, pa?.codigo || '', num(l.cantidad), r2(num(l.fob_moneda)), c.fob_q, c.flete_q, c.seguro_q, c.cif_q, c.dai_pct / 100, c.dai_q, c.iva_q, c.gastos_q, c.costo_total_q, c.costo_unitario_q], attr: `data-l="${l.id}"` }; });
@@ -329,7 +346,8 @@
         ...(P ? P.tabs : []),
         { k: 'gastos', t: '<i class="ti ti-receipt" aria-hidden="true"></i> Gastos', n: gastos.length, html: GL.html() },
         { k: 'adjuntos', t: '<i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntos', n: AX.n(), html: AX.vista() },
-        { k: 'encabezado', t: '<i class="ti ti-forms" aria-hidden="true"></i> Encabezado', html: encabezado(p) }];
+        { k: 'encabezado', t: '<i class="ti ti-forms" aria-hidden="true"></i> Encabezado', html: encabezado(p) },
+        { k: 'precios', t: '<i class="ti ti-tag" aria-hidden="true"></i> Precios', html: vistaPrecios(C) }];
       const T = pest.some((o) => o.k === D.estado.tab) ? D.estado.tab : ed && !lineas.length ? 'encabezado' : 'costo';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico cxp">
         <section class="pr-cab"><div class="pr-id"><small>Póliza de importación</small><b>No. ${p.numero}</b>${marca(p.estado)}</div>
