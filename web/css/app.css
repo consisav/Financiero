@@ -9884,3 +9884,8 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .arm-g-all { grid-column: 1 / -1; }
 .arm-prod > .arm-foto { width: 92px; }
 @media (max-width: 1100px) { .arm-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Ingreso a bodega · etiquetas de código de barras */
+.cin-c-e { width: 44px; }
+.cin-etq { text-align: center; } .cin-etq .icono-boton { width: 28px; height: 28px; color: var(--acento); } .cin-etq .icono-boton:disabled { color: #cbd5e1; cursor: not-allowed; }
+.cin-etq-todas { margin-left: 10px; padding: 2px 10px; font-size: 12px; }
