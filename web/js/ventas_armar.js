@@ -5,7 +5,7 @@
 // Si los productos marcados (con sus cantidades) ya forman un producto armado antes, se avisa y se ofrece usarlo:
 // así solo se confirma el ingreso del armado y el despacho de sus componentes, sin crear un producto repetido.
 // Al armar, en una sola operación (inv_armar_producto): 1) se crea el producto (con su EAN-13 interno) o se actualiza
-// su costo, 2) salen los componentes (SALIDA - DESPACHO ARMADO), 3) entra el armado (INGRESO - ARMADO DE PRODUCTO)
+// su costo, 2) salen los componentes (SALIDA - DESPACHO UNIFICACIÓN PRODUCTO), 3) entra el armado (INGRESO - ARMADO DE PRODUCTO)
 // y 4) se guardan sus precios. Después se imprimen las etiquetas con el código de barras del producto.
 (function () {
   const { esc } = window.UI;
@@ -65,7 +65,7 @@
     }
     // Armados de la empresa: el historial y la «receta» (componentes por unidad) de cada producto armado.
     async function cargarArmados() {
-      const r = await window.UI.todo(sb.from('inv_armados').select('id, numero, fecha, bodega_id, producto_id, producto_nuevo, cantidad, costo_total, costo_unitario, estado, usuario, observaciones, motivo_anulacion, inv_armado_lineas(producto_id, cantidad_unidad, cantidad_total, costo_unitario, costo_total)').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }));
+      const r = await window.UI.todo(sb.from('inv_armados').select('id, numero, fecha, bodega_id, producto_id, producto_nuevo, cantidad, costo_total, costo_unitario, estado, usuario, creado_en, observaciones, motivo_anulacion, inv_armado_lineas(producto_id, cantidad_unidad, cantidad_total, costo_unitario, costo_total)').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }));
       armados = r.error ? null : r.data || [];
       recetas = new Map();
       (armados || []).forEach((a) => { if (recetas.has(a.producto_id) || !prod(a.producto_id)) return; const pares = (a.inv_armado_lineas || []).map((l) => [l.producto_id, num(l.cantidad_unidad)]);
@@ -127,7 +127,7 @@
     }
     function vistaListo() {
       const p = prod(listo.producto_id); if (!p) return '';
-      return `<div class="arm-listo"><div class="arm-listo-t"><i class="ti ti-circle-check" aria-hidden="true"></i><div><b>Armado No. ${listo.numero} registrado</b><small>${listo.producto_nuevo ? 'Se creó el producto, ' : ''}${listo.componentes} componente(s) despachados · ingresaron ${cant(listo.cantidad)} unidad(es) a Q ${m2(listo.costo_unitario)} c/u</small></div>
+      return `<div class="arm-listo"><div class="arm-listo-t"><i class="ti ti-circle-check" aria-hidden="true"></i><div><b>Armado No. ${listo.numero} registrado</b><small>${esc(listo.usuario)} · ${fmt.fechaDia(listo.fecha)} ${listo.hora} · ${listo.producto_nuevo ? 'Se creó el producto, ' : ''}${listo.componentes} componente(s) en Despacho Unificación Producto · ingresaron ${cant(listo.cantidad)} unidad(es) a Q ${m2(listo.costo_unitario)} c/u</small></div>
         <button type="button" class="icono-boton" data-accion="listo-x" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>${tarjetaProducto(p)}</div>`;
     }
     function vistaCoincide(c) {
@@ -138,6 +138,17 @@
         <small>Artículo ${c.p.codigo}${c.p.codigo_barras ? ` · ${esc(c.p.codigo_barras)}` : ''} · armado No. ${a.numero} del ${fmt.fechaDia(a.fecha)}${igual ? ' con las mismas cantidades' : ' (con otras cantidades por unidad)'} · existencia ${cant(exis(c.p.id))}</small></div>
         <button type="button" class="boton primario-sm" data-usar="${c.p.id}"><i class="ti ti-arrow-right" aria-hidden="true"></i> Usar este producto</button></div>`;
     }
+    // Quién, cuándo y con qué movimientos queda registrado el armado (la hora es la del momento de grabar).
+    const quien = () => String(ctx.yo?.usuario || ctx.yo?.nombre || '').toUpperCase() || '—';
+    const horaAhora = () => new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false });
+    function vistaRegistro() {
+      return `<div class="arm-reg"><span><i class="ti ti-user" aria-hidden="true"></i><small>Usuario</small><b>${esc(quien())}</b></span>
+        <span><i class="ti ti-calendar" aria-hidden="true"></i><small>Fecha</small><b>${d.fecha ? fmt.fechaDia(d.fecha) : '—'}</b></span>
+        <span><i class="ti ti-clock" aria-hidden="true"></i><small>Hora</small><b data-hora>${horaAhora()}</b></span>
+        <span class="arm-reg-mov ent"><i class="ti ti-arrow-bar-to-down" aria-hidden="true"></i><small>Ingreso al inventario</small><b>Ingreso Armado de Producto</b></span>
+        <span class="arm-reg-mov sal"><i class="ti ti-arrow-bar-up" aria-hidden="true"></i><small>Salida de componentes</small><b>Despacho Unificación Producto</b></span></div>`;
+    }
+    setInterval(() => { if (!cont.isConnected) return; const h = cont.querySelector('[data-hora]'); if (h) h.textContent = horaAhora(); }, 20000);
     function vistaDetalle() {
       const cs = componentes(), tot = r2(cs.reduce((s, x) => s + x.costo, 0)), n = num(d.cantidad), cu = n > 0 ? r4(tot / n) : 0, faltan = cs.filter((x) => x.falta);
       const c = coincidencia(), igualNuevo = modo === 'NUEVO' && c?.tipo === 'IGUAL';
@@ -172,6 +183,7 @@
       return `${listo ? vistaListo() : ''}
         <div class="arm-dcab"><b><i class="ti ti-puzzle" aria-hidden="true"></i> Producto armado</b>
           <div class="arm-seg" role="radiogroup" aria-label="Producto"><button type="button" role="radio" aria-checked="${modo === 'NUEVO'}" class="${modo === 'NUEVO' ? 'on' : ''}" data-modo="NUEVO"><i class="ti ti-plus" aria-hidden="true"></i> Producto nuevo</button><button type="button" role="radio" aria-checked="${modo === 'EXISTE'}" class="${modo === 'EXISTE' ? 'on' : ''}" data-modo="EXISTE"><i class="ti ti-package" aria-hidden="true"></i> Producto existente</button></div></div>
+        ${vistaRegistro()}
         ${vistaCoincide(c)}
         <div class="arm-prod">
           ${fotoCampo}
@@ -198,9 +210,9 @@
       if (!armados.length) return '';
       const bod = (id) => bodegas.find((b) => b.id === id)?.nombre || '';
       return `<details class="arm-hist" ${verHist ? 'open' : ''}><summary><i class="ti ti-history" aria-hidden="true"></i> Armados registrados <span class="arm-cnt">${armados.length}</span></summary><div class="pc-lineas arm-t"><table>
-        <thead><tr><th class="num">No.</th><th>Fecha</th><th>Producto armado</th><th>Bodega</th><th class="num">Unidades</th><th class="num">Comp.</th><th class="num">Costo unit.</th><th class="num">Costo total</th><th>Estado</th><th></th></tr></thead>
+        <thead><tr><th class="num">No.</th><th>Fecha y hora</th><th>Usuario</th><th>Producto armado</th><th>Bodega</th><th class="num">Unidades</th><th class="num">Comp.</th><th class="num">Costo unit.</th><th class="num">Costo total</th><th>Estado</th><th></th></tr></thead>
         <tbody>${armados.slice(0, 100).map((a) => `<tr class="${a.estado === 'ANULADO' ? 'arm-anul' : ''} ${listo?.id === a.id ? 'arm-nuevo' : ''}" title="${esc((a.inv_armado_lineas || []).map((l) => `${cant(l.cantidad_total)} × ${prod(l.producto_id)?.nombre || l.producto_id}`).join('\n'))}${a.motivo_anulacion ? `\nAnulado: ${esc(a.motivo_anulacion)}` : ''}">
-          <td class="num fuerte">${a.numero}</td><td>${fmt.fechaDia(a.fecha)}</td><td class="arm-nom"><b>${esc(prod(a.producto_id)?.nombre || '')}</b>${a.producto_nuevo ? '<small>Producto creado en este armado</small>' : ''}</td><td>${esc(bod(a.bodega_id))}</td>
+          <td class="num fuerte">${a.numero}</td><td>${fmt.fechaDia(a.fecha)}${a.creado_en ? `<small class="arm-hora">${new Date(a.creado_en).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false })}</small>` : ''}</td><td>${esc(a.usuario || '')}</td><td class="arm-nom"><b>${esc(prod(a.producto_id)?.nombre || '')}</b>${a.producto_nuevo ? '<small>Producto creado en este armado</small>' : ''}</td><td>${esc(bod(a.bodega_id))}</td>
           <td class="num">${cant(a.cantidad)}</td><td class="num">${(a.inv_armado_lineas || []).length}</td><td class="num">${m2(a.costo_unitario)}</td><td class="num fuerte">${m2(a.costo_total)}</td>
           <td><span class="pc-marca ${a.estado === 'ANULADO' ? 'anulada' : 'aprobada'}">${a.estado === 'ANULADO' ? 'Anulado' : 'Vigente'}</span></td>
           <td class="arm-hacc"><button type="button" class="icono-boton" data-etiqueta="${a.producto_id}" title="Imprimir etiquetas"><i class="ti ti-barcode" aria-hidden="true"></i></button>${ctx.admin && a.estado !== 'ANULADO' ? `<button type="button" class="icono-boton arm-rojo" data-anular="${a.id}" title="Anular: devuelve los componentes y saca el producto armado"><i class="ti ti-ban" aria-hidden="true"></i></button>` : ''}</td></tr>`).join('')}</tbody></table></div></details>`;
@@ -288,7 +300,7 @@
       ocupado = false;
       if (r.error) { repintarDetalle(); const e = ctx.pDet.querySelector('.arm-err'); if (e) e.textContent = faltaScript(r.error) ? AVISO_SCRIPT : window.UI.traducirError(r.error); return; }
       const x = r.data || {};
-      listo = { ...x, cantidad: n };
+      listo = { ...x, cantidad: n, usuario: quien(), hora: horaAhora(), fecha: d.fecha };
       if (foto && x.producto_id) { const ok = await subirFoto(x.producto_id, foto); if (!ok) window.FIN.aviso('El armado quedó registrado, pero no se pudo subir la fotografía: adjúntala de nuevo en la tarjeta del producto.'); }
       window.FIN.aviso(`Armado ${x.numero}: ${x.producto_nuevo ? 'producto creado, ' : ''}${x.componentes} componente(s) despachados · ingresaron ${cant(n)} unidad(es)`);
       sel = new Map(); destino = null; modo = 'NUEVO'; precioManual = {}; costos = new Map(); quitarFoto(); Object.assign(d, { nombre: '', codigo_producto: '', cantidad: 1, observaciones: '' });

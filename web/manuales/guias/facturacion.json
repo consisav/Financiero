@@ -1962,7 +1962,7 @@
    "En «Fotografía» adjunta la foto del producto armado (PNG, JPG o WEBP, hasta 5 MB); se guarda en el producto al armarlo. En la tarjeta del producto también se puede cambiar la foto con un clic.",
    "Revisa el «Costo del armado» y el «Costo unitario del producto armado» (suma de cantidad × costo de cada componente).",
    "Revisa los «Precios de venta por unidad»: cada uno propone la suma de los precios de los componentes en ese tipo; corrígelo si hace falta y mira el margen.",
-   "Presiona «Armar producto» (o «Confirmar ingreso y despacho» si es un producto existente) y confirma: se crea el producto, salen los componentes (SALIDA - DESPACHO ARMADO), entra el armado (INGRESO - ARMADO DE PRODUCTO) y se guardan sus precios.",
+   "Presiona «Armar producto» (o «Confirmar ingreso y despacho» si es un producto existente) y confirma: se crea el producto, salen los componentes (SALIDA - DESPACHO UNIFICACIÓN PRODUCTO), entra el armado (INGRESO - ARMADO DE PRODUCTO) y se guardan sus precios.",
    "El armado queda en «Armados registrados» con su número; «Anular» devuelve los componentes a la bodega y saca el producto armado, si todavía hay existencia de él.",
    "Al terminar aparece el producto armado con su código de barras; «Etiqueta» pide cuántas etiquetas y las imprime (también desde el ícono de código de barras de «Armados registrados»)."
   ],
@@ -2114,7 +2114,7 @@
    "titulo": "Lo que registra el armado No. 2",
    "puntos": [
     "Producto nuevo KIT HORNO H20 COMPLETO con costo Q 56,338.54.",
-    "Kardex de cada componente: SALIDA - DESPACHO ARMADO 2.",
+    "Kardex de cada componente: SALIDA - DESPACHO UNIFICACIÓN PRODUCTO 2.",
     "Kardex del kit: INGRESO - ARMADO DE PRODUCTO, 2 unidades a Q 56,338.54.",
     "Precios del kit en NORMAL, PRECIO OFERTA y PREFERENCIAL."
    ],
@@ -2126,19 +2126,19 @@
    ],
    "filas": [
     [
-     "SALIDA - DESPACHO ARMADO",
+     "SALIDA - DESPACHO UNIFICACIÓN PRODUCTO",
      "HORNO ROTATIVO H20",
      "-2",
      "91,843.80"
     ],
     [
-     "SALIDA - DESPACHO ARMADO",
+     "SALIDA - DESPACHO UNIFICACIÓN PRODUCTO",
      "PARTE DE HORNO H20 (CARRO)",
      "-4",
      "8,165.80"
     ],
     [
-     "SALIDA - DESPACHO ARMADO",
+     "SALIDA - DESPACHO UNIFICACIÓN PRODUCTO",
      "KIT QUEMADOR MAX-40",
      "-2",
      "12,667.48"
