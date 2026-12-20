@@ -1944,20 +1944,24 @@
   "puntos": [
    "Une varios productos del inventario en un producto nuevo (un kit o conjunto) en una sola operación.",
    "Crea el producto (o usa uno que ya existe), saca los componentes de la bodega y ingresa el producto armado al costo de sus componentes.",
-   "Propone los precios de venta de cada tipo de precio con la suma de los precios de sus componentes."
+   "Propone los precios de venta de cada tipo de precio con la suma de los precios de sus componentes.",
+   "Si los productos marcados ya forman un producto armado antes, lo avisa y ofrece usarlo: así solo se confirma el ingreso y el despacho, sin repetir el producto.",
+   "Muestra el código de barras del producto armado e imprime sus etiquetas."
   ],
   "pasos": [
    "Entra a Facturación/Ventas › Catálogos › Productos › Armar producto y elige la empresa.",
    "Elige la «Bodega» de donde salen los componentes y a donde entra el producto armado.",
    "Escribe en el buscador el código, código de barras o nombre del producto; «Solo con existencia» muestra solo lo que hay en la bodega.",
    "Marca con un clic cada producto que forma el producto nuevo; quedan en verde y pasan a «Componentes».",
-   "En «Producto armado» elige «Crear producto nuevo» y escribe su nombre, código, clasificación, tipo, medida y presentación, o elige «Armar un producto que ya existe».",
+   "Si aparece el aviso «Este producto ya existe», presiona «Usar este producto»: se elige el producto armado con esos componentes y solo se confirma el ingreso del armado y el despacho de los componentes.",
+   "En «Producto armado» elige «Producto nuevo» y escribe su nombre, código, clasificación, tipo, medida y presentación, o elige «Producto existente».",
    "Escribe las «Unidades a armar» y, en cada componente, la «Cant. por unidad» (cuántas piezas lleva cada unidad armada).",
    "Revisa la existencia: si un componente no alcanza en la bodega, su fila se marca en rojo y no se puede armar.",
    "Revisa el «Costo del armado» y el «Costo unitario del producto armado» (suma de cantidad × costo de cada componente).",
    "Revisa los «Precios de venta por unidad»: cada uno propone la suma de los precios de los componentes en ese tipo; corrígelo si hace falta y mira el margen.",
-   "Presiona «Armar producto» y confirma: se crea el producto, salen los componentes (SALIDA - DESPACHO ARMADO), entra el armado (INGRESO - ARMADO DE PRODUCTO) y se guardan sus precios.",
-   "El armado queda en «Armados registrados» con su número; «Anular» devuelve los componentes a la bodega y saca el producto armado, si todavía hay existencia de él."
+   "Presiona «Armar producto» (o «Confirmar ingreso y despacho» si es un producto existente) y confirma: se crea el producto, salen los componentes (SALIDA - DESPACHO ARMADO), entra el armado (INGRESO - ARMADO DE PRODUCTO) y se guardan sus precios.",
+   "El armado queda en «Armados registrados» con su número; «Anular» devuelve los componentes a la bodega y saca el producto armado, si todavía hay existencia de él.",
+   "Al terminar aparece el producto armado con su código de barras; «Etiqueta» pide cuántas etiquetas y las imprime (también desde el ícono de código de barras de «Armados registrados»)."
   ],
   "elementos": [
    {
