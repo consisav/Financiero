@@ -237,7 +237,7 @@
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     // Gastos locales con su factura (XML FEL / PDF / compras SAT): comercio_gastos_fel.js, script 514.
-    const G = window.COM_GASTOS.controlador({ ctx, cont, poliza: () => (nueva ? null : actual), gastos: () => gastos, recargar: () => { D.estado.tab = 'gastos'; return cargar(); } });
+    const GL = window.COM_GASTOS.controlador({ ctx, cont, poliza: () => (nueva ? null : actual), gastos: () => gastos, recargar: () => { D.estado.tab = 'gastos'; return cargar(); } });
     const AX = adjuntosDoc({ ctx, cont, tabla: 'com_poliza_adjuntos', fk: 'poliza_id', operacion: 'IMPORTACIÓN', carpeta: 'poliza', script: '457', registro: () => (nueva ? null : actual), recargar: () => { D.estado.tab = 'adjuntos'; return cargar(); } });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -309,7 +309,7 @@
       const P = D.pestanas();
       const pest = [{ k: 'costo', t: '<i class="ti ti-calculator" aria-hidden="true"></i> Costeo', n: lineas.length, html: `${ed ? `<form class="pf-modform com-lin" novalidate><label class="campo sat-ancho"><span>Producto</span><input name="producto" list="com-prods" placeholder="Nombre o código" autocomplete="off"></label><label class="campo"><span>Descripción</span><input name="descripcion"></label><label class="campo"><span>Partida</span><select name="partida">${opt(B.partidas, '', 'id', (x) => `${x.codigo} (${x.dai} %)`)}</select></label><label class="campo"><span>Cantidad</span><input type="number" name="cantidad" step="any" min="0"></label><label class="campo"><span>Peso kg</span><input type="number" name="peso" step="any" min="0" value="0"></label><label class="campo"><span>FOB (moneda)</span><input type="number" name="fob" step="0.01" min="0"></label><label class="campo"><span>Lote</span><input name="lote"></label><label class="campo"><span>Vence</span><input type="date" name="vence"></label><button type="submit" class="boton primario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar producto</button><p class="modal-error tk-error" role="alert"></p></form><datalist id="com-prods">${B.productos.map((x) => `<option value="${esc(etqProd(x))}"></option>`).join('')}</datalist>` : ''}${vistaCosteo(c)}` },
         ...(P ? P.tabs : []),
-        { k: 'gastos', t: '<i class="ti ti-receipt" aria-hidden="true"></i> Gastos', n: gastos.length, html: G.html() },
+        { k: 'gastos', t: '<i class="ti ti-receipt" aria-hidden="true"></i> Gastos', n: gastos.length, html: GL.html() },
         { k: 'adjuntos', t: '<i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntos', n: AX.n(), html: AX.vista() },
         { k: 'encabezado', t: '<i class="ti ti-forms" aria-hidden="true"></i> Encabezado', html: encabezado(p) }];
       const T = pest.some((o) => o.k === D.estado.tab) ? D.estado.tab : ed && !lineas.length ? 'encabezado' : 'costo';
@@ -326,7 +326,7 @@
       incoterm: el.incoterm.value || null, moneda_id: Number(el.moneda_id.value) || null, tipo_cambio: num(el.tipo_cambio.value) || 1, aduana_id: Number(el.aduana_id.value) || null, agente_id: Number(el.agente_id.value) || null, transportista_id: Number(el.transportista_id.value) || null,
       documento_transporte: el.documento_transporte.value.trim() || null, contenedor: el.contenedor.value.trim() || null, flete_moneda: num(el.flete_moneda.value), seguro_moneda: num(el.seguro_moneda.value), metodo_prorrateo: el.metodo_prorrateo.value, bodega_id: Number(el.bodega_id.value) || null, observaciones: el.observaciones.value.trim() || null,
       proveedor_id: B.proveedores.find((x) => x.nombre_comercial === el.proveedor_nombre.value.trim())?.id || null });
-    cont.addEventListener('change', (e) => { if (G.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
+    cont.addEventListener('change', (e) => { if (GL.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
     cont.addEventListener('submit', async (e) => {
       if (e.target.matches('.du-etapa-form')) return D.submit(e);
       if (e.target.matches('.cxa-form')) return AX.submit(e);
@@ -354,7 +354,7 @@
       }
     });
     cont.addEventListener('click', async (e) => {
-      if (e.target.closest('[data-cg]')) return G.click(e);
+      if (e.target.closest('[data-cg]')) return GL.click(e);
       if (e.target.closest('[data-duca]')) return D.click(e);
       if (e.target.closest('[data-adj]')) return AX.click(e);
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfgCosto(), ex.dataset.exp) : null;
