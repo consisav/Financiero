@@ -1,0 +1,267 @@
+// Importaciones · pestaña Gastos de la póliza: facturas de los gastos locales (agente aduanal, almacenaje,
+// transporte…). Se arrastran los XML FEL (o un .zip, y sus PDF), se revisan y se registran en lote como
+// gastos de la póliza, con sus artículos y sus archivos (script 514). También se pueden tomar de las
+// compras descargadas de la SAT. Solo en pólizas REGISTRADAS: liquidada, el costo ya no cambia.
+(function () {
+  const { esc } = window.UI;
+  const BUCKET = 'comercio-exterior';
+  const TIPOS = ['AGENTE ADUANAL', 'ALMACENAJE', 'TRANSPORTE INTERNO', 'MANEJO Y ESTIBA', 'FLETE LOCAL', 'SEGURO LOCAL', 'TRÁMITES', 'OTROS'];
+  const REGLAS = [[/SEGURO|ASEGURADORA/, 'SEGURO LOCAL'], [/ESTIBA|MONTACARGA|MANIOBRA|MANEJO DE CARGA|DESCARGA/, 'MANEJO Y ESTIBA'],
+    [/ALMACEN|BODEGAJE|TERMINAL|PORTUARI|MUELLE|CONTENEDOR/, 'ALMACENAJE'], [/FLETE/, 'FLETE LOCAL'], [/TRANSPORT|CAMION|FURGON|ACARREO|TRASLADO/, 'TRANSPORTE INTERNO'],
+    [/ADUAN|AGENTE|DESADUAN|POLIZA|DUCA|HONORARIO/, 'AGENTE ADUANAL'], [/TRAMITE|MAGA|PERMISO|LICENCIA|CERTIFICAD|VISAD|MINISTERIO/, 'TRÁMITES']];
+  const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const m2 = (n) => r2(n).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const sinAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const base = (n) => String(n || '').split(/[\\/›]/).pop().trim().replace(/\.[^.]+$/, '').toLowerCase();
+  const dia = (f) => { if (!f) return '—'; const s = String(f).slice(0, 10).split('-'); return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : f; };
+  const falta514 = (e) => /autorizacion|numero_factura|xml_ruta|extras|origen|registrado_/.test(e?.message || '') && /column|columna|schema/i.test(e?.message || '');
+  const proponer = (x) => { const t = sinAcento(`${x.nombre_emisor} ${(x.items || []).map((i) => i.descripcion).join(' ')}`); return (REGLAS.find(([re]) => re.test(t)) || [0, 'OTROS'])[1]; };
+
+  function controlador({ ctx, cont, poliza, gastos, recargar }) {
+    const { sb } = ctx;
+    let rev = [], ocupado = false, ver = null, manual = false, sat = null;
+    const yo = () => String(window.FIN.perfil?.()?.usuario || window.FIN.perfil?.()?.nombre || '').toUpperCase() || null;
+    const editable = () => ctx.admin && poliza()?.estado === 'REGISTRADA';
+    const tc = () => Number(poliza()?.tipo_cambio) || 1;
+    const aviso = (t) => window.FIN.aviso(t);
+    const error = (e) => (falta514(e) ? 'Falta ejecutar en Supabase el script 514 (gastos con factura).' : window.UI.traducirError(e));
+
+    // Una factura leída (XML o SAT) pasa a la revisión con su monto en quetzales sin IVA.
+    function fila(x, origen, archivos = {}) {
+      const usd = x.moneda && !['GTQ', 'Q'].includes(String(x.moneda).toUpperCase());
+      const k = usd ? tc() : 1, iva = r2(Number(x.iva || 0) * k);
+      return { sel: true, origen, x, xml: archivos.xml || null, pdf: archivos.pdf || null, tipo: proponer(x), costo: true, usd,
+        monto: r2(Number(x.gran_total || 0) * k - iva), iva, estado: 'NUEVA' };
+    }
+    async function marcarDuplicadas() {
+      const auts = [...new Set(rev.filter((r) => r.x?.numero_autorizacion).map((r) => r.x.numero_autorizacion.toUpperCase()))];
+      if (!auts.length) return;
+      const { data, error: e } = await sb.from('com_gastos').select('poliza_id, autorizacion, com_polizas(numero)').in('autorizacion', [...auts, ...auts.map((a) => a.toLowerCase())]);
+      if (e) { if (falta514(e)) aviso('Falta ejecutar en Supabase el script 514 (gastos con factura).'); return; }
+      const ya = new Map((data || []).map((g) => [String(g.autorizacion).toUpperCase(), g]));
+      const vistas = new Set();
+      rev.forEach((r) => {
+        const a = r.x?.numero_autorizacion?.toUpperCase(); if (!a) return;
+        const g = ya.get(a);
+        if (g) { r.estado = 'YA'; r.sel = false; r.ya = g.poliza_id === poliza()?.id ? 'esta póliza' : `póliza ${g.com_polizas?.numero ?? g.poliza_id}`; }
+        else if (vistas.has(a)) { r.estado = 'REPETIDA'; r.sel = false; }
+        vistas.add(a);
+      });
+    }
+    async function leer(files) {
+      if (!editable()) return aviso('Los gastos solo se agregan a una póliza REGISTRADA.');
+      if (!window.CARGA_XML_FEL) return aviso('No se cargó el lector de XML FEL.');
+      const lista = [...files], xmls = lista.filter((f) => /\.(xml|zip)$/i.test(f.name)), pdfs = lista.filter((f) => /\.pdf$/i.test(f.name));
+      const otros = lista.filter((f) => !/\.(xml|zip|pdf)$/i.test(f.name));
+      ocupado = true; pintarTab();
+      try {
+        const leidos = xmls.length ? await window.CARGA_XML_FEL.leerArchivos(xmls) : [];
+        const usados = new Set();
+        leidos.forEach((x) => {
+          if (x.error || x.anulacion) { rev.push({ sel: false, estado: 'ERROR', x, motivo: x.anulacion ? 'Es una anulación, no una factura.' : x.error }); return; }
+          const xml = xmls.find((f) => f.name === x.archivo) || null;
+          const pdf = pdfs.find((f) => !usados.has(f) && (base(f.name) === base(x.archivo) || (x.numero && base(f.name).includes(String(x.numero).toLowerCase())))) || null;
+          if (pdf) usados.add(pdf);
+          rev.push(fila(x, 'XML', { xml, pdf }));
+        });
+        pdfs.filter((f) => !usados.has(f)).forEach((f) => rev.push({ sel: true, origen: 'PDF', x: { nombre_emisor: '', archivo: f.name, items: [] }, pdf: f, tipo: 'OTROS', costo: true, monto: 0, iva: 0, estado: 'PDF', documento: base(f.name).toUpperCase() }));
+        otros.forEach((f) => rev.push({ sel: false, estado: 'ERROR', x: { archivo: f.name }, motivo: 'Solo se aceptan XML, ZIP o PDF.' }));
+        await marcarDuplicadas();
+      } catch (e) { aviso(window.UI.traducirError(e)); }
+      ocupado = false; pintarTab();
+    }
+    async function subir(file, i, ext) {
+      const ruta = `${ctx.sel.loc}/poliza-${poliza().id}/gasto-${Date.now()}-${i}.${ext}`;
+      const up = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: ext === 'pdf' ? 'application/pdf' : 'text/xml', upsert: false });
+      if (up.error) throw up.error;
+      return ruta;
+    }
+    async function registrar() {
+      const xs = rev.filter((r) => r.sel && ['NUEVA', 'PDF'].includes(r.estado));
+      if (!xs.length) return aviso('Marca las facturas que vas a registrar.');
+      const sinMonto = xs.find((r) => !(r2(r.monto) > 0));
+      if (sinMonto) return aviso(`Escribe el monto de ${sinMonto.x.archivo || sinMonto.x.nombre_emisor}.`);
+      ocupado = true; pintarTab();
+      let ok = 0; const errores = [];
+      for (const [i, r] of xs.entries()) {
+        const subidos = [];
+        try {
+          const xmlRuta = r.xml ? await subir(r.xml, i, 'xml') : null; if (xmlRuta) subidos.push(xmlRuta);
+          const pdfRuta = r.pdf ? await subir(r.pdf, i, 'pdf') : null; if (pdfRuta) subidos.push(pdfRuta);
+          const x = r.x;
+          const doc = r.estado === 'PDF' ? (r.documento || null) : [x.serie, x.numero].filter(Boolean).join('-') || null;
+          const { error: e } = await sb.from('com_gastos').insert({
+            poliza_id: poliza().id, tipo: r.tipo, proveedor: (r.estado === 'PDF' ? r.proveedor : x.nombre_emisor)?.trim().toUpperCase() || null, documento: doc,
+            fecha: x.fecha_emision ? String(x.fecha_emision).slice(0, 10) : new Date().toISOString().slice(0, 10), monto_q: r2(r.monto), iva_q: r2(r.iva), al_costo: r.costo,
+            nit: x.nit_emisor || null, autorizacion: x.numero_autorizacion || null, serie: x.serie || null, numero_factura: x.numero || null, moneda: x.moneda || 'GTQ',
+            total_factura: x.gran_total != null ? r2(x.gran_total) : null, origen: r.origen,
+            extras: { productos: x.items || [], establecimiento: x.nombre_establecimiento || null, certificador: x.nombre_certificador || null, tipo_dte: x.tipo_dte || null, tipo_cambio: r.usd ? tc() : null, carga_sat_linea_id: r.satId || null },
+            xml_ruta: xmlRuta, xml_nombre: r.xml?.name || null, pdf_ruta: pdfRuta, pdf_nombre: r.pdf?.name || null, registrado_por: yo()
+          });
+          if (e) throw e;
+          ok += 1; r.hecho = true;
+        } catch (e) {
+          if (subidos.length) await sb.storage.from(BUCKET).remove(subidos);
+          errores.push(`${r.x.nombre_emisor || r.x.archivo}: ${error(e)}`);
+          if (falta514(e)) break;
+        }
+      }
+      rev = rev.filter((r) => !r.hecho);
+      ocupado = false;
+      aviso(errores.length ? `Se registraron ${ok} gasto(s). No se pudo: ${errores.slice(0, 2).join(' · ')}` : `Se registraron ${ok} gasto(s) de la póliza.`);
+      await recargar();
+    }
+
+    // Compras descargadas de la SAT (Obtener Facturas) en las fechas de la póliza, aún sin gasto.
+    async function buscarSat() {
+      const p = poliza(); if (!p) return;
+      const f = new Date(`${p.fecha}T12:00:00`), d = new Date(f), h = new Date(f);
+      d.setDate(d.getDate() - 30); h.setDate(h.getDate() + 90);
+      sat = { cargando: true, lista: [], filtro: '', desde: d.toISOString().slice(0, 10), hasta: h.toISOString().slice(0, 10) };
+      pintarTab();
+      await cargarSat();
+    }
+    async function cargarSat() {
+      sat.cargando = true; pintarTab();
+      const { data, error: e } = await sb.from('carga_sat_lineas').select('id, fecha_emision, numero_autorizacion, serie, numero, nit_emisor, nombre_emisor, moneda, gran_total, iva, extras, anulada')
+        .eq('localidad_id', ctx.sel.loc).gte('fecha_emision', `${sat.desde}T00:00:00-06:00`).lte('fecha_emision', `${sat.hasta}T23:59:59-06:00`).order('fecha_emision').limit(1000);
+      if (e) { sat = null; aviso(window.UI.traducirError(e)); return pintarTab(); }
+      const auts = (data || []).map((x) => String(x.numero_autorizacion || '').toUpperCase()).filter(Boolean);
+      const ya = new Set();
+      for (let i = 0; i < auts.length; i += 150) {
+        const parte = auts.slice(i, i + 150);
+        const r = await sb.from('com_gastos').select('autorizacion').in('autorizacion', [...parte, ...parte.map((a) => a.toLowerCase())]);
+        if (r.error) { if (falta514(r.error)) { sat = null; aviso('Falta ejecutar en Supabase el script 514 (gastos con factura).'); return pintarTab(); } break; }
+        (r.data || []).forEach((g) => ya.add(String(g.autorizacion).toUpperCase()));
+      }
+      const enRev = new Set(rev.map((r) => r.x?.numero_autorizacion?.toUpperCase()).filter(Boolean));
+      sat.lista = (data || []).filter((x) => !x.anulada && !ya.has(String(x.numero_autorizacion).toUpperCase()) && !enRev.has(String(x.numero_autorizacion).toUpperCase()))
+        .map((x) => ({ ...x, marcada: false, items: x.extras?.productos || [] }));
+      sat.cargando = false; pintarTab();
+    }
+    function agregarSat() {
+      const xs = sat.lista.filter((x) => x.marcada);
+      if (!xs.length) return aviso('Marca las facturas de gastos.');
+      xs.forEach((x) => { const r = fila({ ...x, items: x.items }, 'SAT'); r.satId = x.id; rev.push(r); });
+      sat = null; pintarTab();
+    }
+
+    // ---------- Vista ----------
+    function vistaSat() {
+      const t = sinAcento(sat.filtro);
+      const xs = sat.lista.filter((x) => !t || sinAcento(`${x.nombre_emisor} ${x.nit_emisor} ${x.serie} ${x.numero}`).includes(t));
+      return `<div class="cg-sat"><div class="cg-sat-cab"><b><i class="ti ti-cloud-download" aria-hidden="true"></i> Compras descargadas de la SAT</b>
+        <label class="campo"><span>Desde</span><input type="date" data-cg-sat="desde" value="${sat.desde}"></label><label class="campo"><span>Hasta</span><input type="date" data-cg-sat="hasta" value="${sat.hasta}"></label>
+        <label class="campo cg-sat-bus"><span>Buscar</span><input data-cg-sat="filtro" value="${esc(sat.filtro)}" placeholder="Emisor, NIT o número" autocomplete="off"></label>
+        <button type="button" class="boton primario-sm" data-cg="sat-agregar"><i class="ti ti-arrow-down" aria-hidden="true"></i> Pasar a la revisión</button>
+        <button type="button" class="boton secundario-sm" data-cg="sat-cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+        ${sat.cargando ? '<p class="vacio">Leyendo las compras de la SAT…</p>' : `<div class="cg-scroll"><table class="cg-t"><thead><tr><th class="cg-c"></th><th>Emisor</th><th>Factura</th><th>Fecha</th><th class="num">Total</th><th class="num">IVA</th></tr></thead><tbody>
+        ${xs.map((x) => `<tr><td class="cg-c"><input type="checkbox" data-cg-sat-x="${x.id}" ${x.marcada ? 'checked' : ''} aria-label="Elegir"></td><td title="${esc(x.nit_emisor || '')}">${esc(x.nombre_emisor || '')}</td><td>${esc([x.serie, x.numero].filter(Boolean).join('-'))}</td><td>${dia(x.fecha_emision)}</td><td class="num">${x.moneda && x.moneda !== 'GTQ' ? 'US$ ' : ''}${m2(x.gran_total)}</td><td class="num">${m2(x.iva)}</td></tr>`).join('') || '<tr><td colspan="6" class="tk-vacio">No hay compras de la SAT sin registrar en esas fechas.</td></tr>'}</tbody></table></div>`}</div>`;
+    }
+    function vistaRev() {
+      if (!rev.length) return '';
+      const marcadas = rev.filter((r) => r.sel && ['NUEVA', 'PDF'].includes(r.estado));
+      const est = (r) => ({ NUEVA: '<span class="cg-chip ok">Nueva</span>', PDF: '<span class="cg-chip am">PDF · escribe el monto</span>', YA: `<span class="cg-chip am">Ya en ${esc(r.ya)}</span>`, REPETIDA: '<span class="cg-chip am">Repetida</span>', ERROR: `<span class="cg-chip ro" title="${esc(r.motivo || '')}">${esc(r.motivo || 'Error')}</span>` })[r.estado];
+      const filas = rev.map((r, i) => {
+        const vale = ['NUEVA', 'PDF'].includes(r.estado), x = r.x || {};
+        const arch = [r.xml || r.origen === 'XML' ? '<i class="ti ti-file-code" title="XML" aria-hidden="true"></i>' : '', r.pdf ? '<i class="ti ti-file-type-pdf" title="PDF" aria-hidden="true"></i>' : '', r.origen === 'SAT' ? '<i class="ti ti-cloud-download" title="De la SAT" aria-hidden="true"></i>' : ''].join('');
+        return `<tr class="${vale ? '' : 'cg-off'}" data-cg-i="${i}"><td class="cg-c"><input type="checkbox" data-cg-r="sel" ${r.sel ? 'checked' : ''} ${vale ? '' : 'disabled'} aria-label="Incluir"></td>
+          <td title="${esc(`${x.nombre_emisor || ''}${x.nit_emisor ? ` · NIT ${x.nit_emisor}` : ''}\n${x.archivo || ''}`)}">${r.estado === 'PDF' ? `<input class="cg-in" data-cg-r="proveedor" value="${esc(r.proveedor || '')}" placeholder="Proveedor">` : esc(x.nombre_emisor || x.archivo || '')}</td>
+          <td>${r.estado === 'PDF' ? `<input class="cg-in" data-cg-r="documento" value="${esc(r.documento || '')}">` : esc([x.serie, x.numero].filter(Boolean).join('-'))} ${arch}</td>
+          <td>${dia(x.fecha_emision)}</td>
+          <td>${vale ? `<select data-cg-r="tipo" aria-label="Tipo de gasto">${TIPOS.map((t) => `<option ${t === r.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '—'}</td>
+          <td class="num">${vale ? `<input type="number" step="0.01" min="0" class="cg-in cg-num" data-cg-r="monto" value="${r2(r.monto) || ''}" aria-label="Monto sin IVA">` : m2(r.monto)}${r.usd ? `<small>US$ × ${tc()}</small>` : ''}</td>
+          <td class="num">${vale ? `<input type="number" step="0.01" min="0" class="cg-in cg-num" data-cg-r="iva" value="${r2(r.iva)}" aria-label="IVA">` : m2(r.iva)}</td>
+          <td class="cg-c"><input type="checkbox" data-cg-r="costo" ${r.costo ? 'checked' : ''} ${vale ? '' : 'disabled'} aria-label="Va al costo"></td>
+          <td>${est(r)}</td><td class="cg-c"><button type="button" class="cg-b" data-cg="rev-quitar" aria-label="Quitar de la revisión"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`;
+      }).join('');
+      return `<div class="cg-rev"><div class="cg-rev-cab"><b>Revisión · ${rev.length} archivo(s)</b><span>El tipo se propone por el emisor y la descripción; puedes cambiarlo.</span>
+        <button type="button" class="boton secundario-sm" data-cg="rev-limpiar">Descartar</button>
+        <button type="button" class="boton primario-sm" data-cg="registrar" ${ocupado ? 'disabled' : ''}><i class="ti ti-check" aria-hidden="true"></i> Registrar ${marcadas.length} gasto(s) · Q ${m2(marcadas.reduce((t, r) => t + r2(r.monto), 0))}</button></div>
+        <div class="cg-scroll"><table class="cg-t"><colgroup><col class="cg-wc"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w10"><col class="cg-w7"><col class="cg-w6"><col class="cg-w5"><col class="cg-w9"><col class="cg-wc"></colgroup>
+        <thead><tr><th class="cg-c"></th><th>Emisor</th><th>Factura</th><th>Fecha</th><th>Tipo de gasto</th><th class="num">Sin IVA Q</th><th class="num">IVA Q</th><th class="cg-c">Costo</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></div>`;
+    }
+    function vistaLista() {
+      const gs = gastos(), ed = editable();
+      const tot = (k, s) => r2(gs.filter((g) => !s || g.al_costo).reduce((t, g) => t + Number(g[k] || 0), 0));
+      const filas = gs.map((g) => {
+        const items = g.extras?.productos || [];
+        const fac = g.autorizacion ? [g.serie, g.numero_factura].filter(Boolean).join('-') || g.documento : g.documento;
+        const det = ver === g.id ? `<tr class="cg-items"><td colspan="8">${items.length ? `<table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${it.linea || k + 1}</td><td><span class="cg-bs">${it.tipo === 'Servicio' ? 'S' : 'B'}</span> ${esc(it.descripcion || '')}</td><td class="num">${Number(it.cantidad || 0).toLocaleString('es-GT')}</td><td class="num">${m2(it.precio_unitario)}</td><td class="num">${m2(it.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="cg-nota">Este gasto no tiene artículos: se registró a mano o desde un PDF.</p>'}
+          ${g.autorizacion ? `<p class="cg-nota">Autorización ${esc(g.autorizacion)}${g.nit ? ` · NIT ${esc(g.nit)}` : ''}${g.total_factura != null ? ` · Total factura ${g.moneda && g.moneda !== 'GTQ' ? 'US$' : 'Q'} ${m2(g.total_factura)}` : ''}${g.registrado_por ? ` · Registró ${esc(g.registrado_por)}` : ''}</p>` : ''}</td></tr>` : '';
+        return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(g.nit ? `NIT ${g.nit}` : '')}">${esc(g.proveedor || '')}</td><td>${esc(fac || '')}</td><td>${dia(g.fecha)}</td>
+          <td class="num">${m2(g.monto_q)}</td><td class="num">${m2(g.iva_q)}</td><td>${g.al_costo ? 'Sí' : 'No'}</td>
+          <td class="cg-acc">${g.xml_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.xml_ruta)}" title="Ver el XML"><i class="ti ti-file-code" aria-hidden="true"></i></button>` : ''}${g.pdf_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.pdf_ruta)}" title="Ver el PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></button>` : ''}
+            <button type="button" class="cg-b ${ver === g.id ? 'on' : ''}" data-cg="ver" title="Ver el detalle"><i class="ti ti-eye${ver === g.id ? '-off' : ''}" aria-hidden="true"></i></button>
+            ${ed ? '<button type="button" class="cg-b ro" data-cg="quitar" title="Quitar el gasto"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>${det}`;
+      }).join('');
+      return `<div class="cg-scroll"><table class="cg-t cg-lista"><colgroup><col class="cg-w10"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w8"><col class="cg-w7"><col class="cg-w5"><col class="cg-wd"></colgroup>
+        <thead><tr><th>Tipo</th><th>Proveedor</th><th>Factura</th><th>Fecha</th><th class="num">Monto Q</th><th class="num">IVA Q</th><th>Al costo</th><th class="cg-acc">Detalle</th></tr></thead>
+        <tbody>${filas || '<tr><td colspan="8" class="tk-vacio">Sin gastos locales.</td></tr>'}</tbody>
+        ${gs.length ? `<tfoot><tr><td colspan="4">Total · ${gs.length} gasto(s) · al costo Q ${m2(tot('monto_q', true))}</td><td class="num">${m2(tot('monto_q'))}</td><td class="num">${m2(tot('iva_q'))}</td><td colspan="2"></td></tr></tfoot>` : ''}</table></div>`;
+    }
+    function vistaManual() {
+      return `<form class="pf-modform com-gas" novalidate><label class="campo"><span>Tipo</span><select name="tipo">${TIPOS.map((x) => `<option>${x}</option>`).join('')}</select></label><label class="campo"><span>Proveedor</span><input name="proveedor"></label><label class="campo"><span>Documento</span><input name="documento"></label><label class="campo"><span>Monto sin IVA Q</span><input type="number" name="monto" step="0.01" min="0"></label><label class="campo"><span>IVA Q</span><input type="number" name="iva" step="0.01" min="0" value="0"></label><label class="pc-check"><input type="checkbox" name="costo" checked> Va al costo</label><button type="submit" class="boton secundario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar gasto</button></form>`;
+    }
+    function vista() {
+      const ed = editable(), p = poliza(), gs = gastos();
+      const cab = `<div class="cg-cab"><b><i class="ti ti-receipt" aria-hidden="true"></i> Gastos locales</b><span class="cg-chip">${gs.length} registrado(s) · Q ${m2(gs.filter((g) => g.al_costo).reduce((t, g) => t + Number(g.monto_q || 0), 0))} al costo</span>
+        ${ed ? `<span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button><button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button></span>` : ''}</div>`;
+      if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: para agregar gastos o adjuntar sus facturas, primero revierte la liquidación (el costo cambia).</p>` : ''}${vistaLista()}`;
+      return `${cab}${manual ? vistaManual() : ''}
+        <label class="cg-drop ${ocupado ? 'ocupado' : ''}"><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? 'Trabajando…' : 'Arrastra aquí las facturas de los gastos en el país'}</b><small>XML FEL, PDF o un ZIP con varias. Del XML se leen emisor, número, fecha, monto, IVA y artículos; el PDF con el mismo nombre se le adjunta.</small></span>
+          <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf" data-cg-archivos hidden></label>
+        ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}`;
+    }
+    function pintarTab() { const t = cont.querySelector('.cg-tab'); if (t) t.innerHTML = vista(); }
+
+    // ---------- Eventos ----------
+    async function click(e) {
+      const b = e.target.closest('[data-cg]'); if (!b) return false;
+      const a = b.dataset.cg, i = Number(b.closest('[data-cg-i]')?.dataset.cgI), gid = Number(b.closest('[data-cg-g]')?.dataset.cgG);
+      if (a === 'manual') { manual = !manual; pintarTab(); }
+      else if (a === 'sat') { if (sat) { sat = null; pintarTab(); } else await buscarSat(); }
+      else if (a === 'sat-cerrar') { sat = null; pintarTab(); }
+      else if (a === 'sat-agregar') { agregarSat(); await marcarDuplicadas(); pintarTab(); }
+      else if (a === 'rev-quitar') { rev.splice(i, 1); pintarTab(); }
+      else if (a === 'rev-limpiar') { rev = []; pintarTab(); }
+      else if (a === 'registrar') { if (!ocupado) await registrar(); }
+      else if (a === 'ver') { ver = ver === gid ? null : gid; pintarTab(); }
+      else if (a === 'abrir') {
+        const w = window.open('', '_blank');
+        const r = await sb.storage.from(BUCKET).createSignedUrl(b.dataset.ruta, 600);
+        if (r.error) { if (w) w.close(); aviso(window.UI.traducirError(r.error)); } else if (w) w.location = r.data.signedUrl; else window.open(r.data.signedUrl, '_blank');
+      } else if (a === 'quitar') {
+        const g = gastos().find((x) => x.id === gid); if (!g || !confirm(`¿Quitar el gasto ${g.proveedor || g.tipo} de Q ${m2(g.monto_q)}?`)) return true;
+        const { error: e2 } = await sb.from('com_gastos').delete().eq('id', gid);
+        if (e2) { aviso(window.UI.traducirError(e2)); return true; }
+        const rutas = [g.xml_ruta, g.pdf_ruta].filter(Boolean); if (rutas.length) await sb.storage.from(BUCKET).remove(rutas);
+        await recargar();
+      }
+      return true;
+    }
+    function change(e) {
+      const t = e.target;
+      if (t.matches('[data-cg-archivos]')) { if (t.files?.length) leer(t.files); t.value = ''; return true; }
+      if (t.matches('[data-cg-sat-x]')) { const x = sat?.lista.find((s) => s.id === Number(t.dataset.cgSatX)); if (x) x.marcada = t.checked; return true; }
+      if (t.matches('[data-cg-sat]')) { if (!sat) return true; sat[t.dataset.cgSat] = t.value; if (t.dataset.cgSat === 'filtro') pintarTab(); else cargarSat(); return true; }
+      const k = t.dataset.cgR; if (!k) return false;
+      const r = rev[Number(t.closest('[data-cg-i]')?.dataset.cgI)]; if (!r) return true;
+      if (k === 'sel' || k === 'costo') r[k === 'sel' ? 'sel' : 'costo'] = t.checked;
+      else if (k === 'monto' || k === 'iva') r[k] = r2(t.value);
+      else r[k] = t.value;
+      if (k === 'sel' || k === 'monto') pintarTab();
+      return true;
+    }
+    // Arrastrar y soltar sobre la zona de carga.
+    cont.addEventListener('dragover', (e) => { const z = e.target.closest?.('.cg-drop'); if (!z) return; e.preventDefault(); z.classList.add('sobre'); });
+    cont.addEventListener('dragleave', (e) => { const z = e.target.closest?.('.cg-drop'); if (z) z.classList.remove('sobre'); });
+    cont.addEventListener('drop', (e) => { const z = e.target.closest?.('.cg-drop'); if (!z) return; e.preventDefault(); z.classList.remove('sobre'); if (e.dataTransfer?.files?.length) leer(e.dataTransfer.files); });
+
+    // Al cambiar de póliza se descarta la revisión pendiente.
+    let polId = null;
+    function html() { const id = poliza()?.id ?? null; if (id !== polId) { polId = id; rev = []; sat = null; ver = null; manual = false; } return `<div class="cg-tab">${vista()}</div>`; }
+    return { html, click, change };
+  }
+  window.COM_GASTOS = { controlador };
+})();
