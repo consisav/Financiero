@@ -9523,3 +9523,28 @@ tr.abierta td { background: var(--acento-fondo); }
 .cxp-trabajo .du-tab .du-cuenta { margin-left: 2px; }
 .cxp-trabajo .du-tabs-der { margin-left: auto; flex-wrap: nowrap; }
 .cxp-trabajo .du-tabs-der .boton { height: 30px; font-size: 12.5px; }
+
+/* Póliza · panel de ingreso a bodega (confirmaciones, costos y precios por tipo) */
+.modal.cin { max-width: min(1240px, 96vw); max-height: 94vh; display: flex; flex-direction: column; }
+.cin .modal-cab h2 { display: flex; align-items: center; gap: 8px; }
+.cin .modal-cuerpo { display: block; overflow: auto; padding: 14px 20px; }
+.cin-fila { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 10px; }
+.cin-fila .campo { min-width: 260px; }
+.cin-lev { margin: 0 0 4px; font-size: 12.5px; color: var(--alerta, #b45309); display: flex; gap: 6px; align-items: center; }
+.cin-ck { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--borde); border-radius: 10px; margin-bottom: 6px; font-size: 13.5px; cursor: pointer; }
+.cin-ck:has(input:checked) { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 6%, transparent); }
+.cin-ck input { width: 17px; height: 17px; accent-color: var(--acento); flex: none; }
+.cin-ck small { margin-left: auto; color: var(--tenue); font-size: 12px; white-space: nowrap; }
+.cin-t { font-size: 13.5px; font-weight: 600; margin: 12px 0 6px; }
+.cin-tabla table { font-size: 12px; }
+.cin-tabla th small { display: block; font-weight: 400; font-size: 10.5px; color: var(--tenue); }
+.cin-tabla .cxc-p div { max-width: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cin-prod { width: 100%; max-width: 330px; height: 26px; font-size: 11.5px; padding: 0 6px; margin-top: 3px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); color: var(--texto); }
+.cin-prod.cxi-falta { border-color: var(--peligro, #dc2626); }
+.cin-tabla .cin-tp { background: color-mix(in srgb, var(--acento) 5%, transparent); }
+.cin-tp input { width: 92px; height: 26px; font-size: 12px; text-align: right; padding: 0 6px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); color: var(--texto); }
+.cin-nota { font-size: 12px; color: var(--tenue); margin: 8px 0 0; display: flex; gap: 6px; }
+.cin-err { padding: 0 20px; min-height: 0; }
+.cin-err:empty { display: none; }
+.cin-pie .boton[disabled] { opacity: .5; cursor: not-allowed; }
+.cin-velo { padding: 3vh 16px; }

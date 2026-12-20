@@ -247,7 +247,7 @@
     const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: 'Import. y export. · Importaciones' });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: 'TODAS' };
-    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false;
+    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false, ingreso = null;
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     // Gastos locales con su factura (XML FEL / PDF / compras SAT): comercio_gastos_fel.js, script 514.
@@ -266,6 +266,7 @@
       if (f.estado !== 'TODAS') qy = qy.eq('estado', f.estado);
       lista0 = (await qy).data || [];
       actual = lista0.find((p) => p.id === id) || (nueva ? null : lista0[0]) || null;
+      if (ingreso && actual?.id !== ingreso.poliza) ingreso = null;
       if (actual) { const [l, g] = await Promise.all([sb.from('com_poliza_lineas').select('*').eq('poliza_id', actual.id).order('linea'), sb.from('com_gastos').select('*').eq('poliza_id', actual.id).order('id')]); lineas = l.data || []; gastos = g.data || []; } else { lineas = []; gastos = []; }
       await AX.cargar();
       await D.cargar();
@@ -309,12 +310,88 @@
         <tbody>${filas || '<tr><td colspan="13" class="tk-vacio">Sin productos: agrégalos arriba o aplica la DUCA.</td></tr>'}</tbody>
         ${lineas.length ? `<tfoot><tr><td colspan="2">Total · ${lineas.length} producto(s)</td><td class="num">${sum(lineas.map((l) => num(l.cantidad))).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num">${m(sum(lineas.map((l) => l.fob_moneda)))}</td><td class="num">${tc('fob_q')}</td><td class="num">${tc('flete_q')}</td><td class="num">${tc('seguro_q')}</td><td class="num">${tc('cif_q')}</td><td class="num">${tc('dai_q')}</td><td class="num">${tc('iva_q')}</td><td class="num">${tc('gastos_q')}</td><td class="num">${tc('costo_total_q')}</td><td class="num cxc-u" title="Suma de los costos unitarios de los productos">${tc('costo_unitario_q')}</td></tr></tfoot>` : ''}</table></div>`;
     }
+    // Precio de venta sugerido por línea: costo total + % administración, y sobre ese valor el % de rentabilidad (Parámetros generales).
+    function preciosDe(C) {
+      const P = B.parametros, e = num(P?.imp_gastos_operativos_pct), g = num(P?.imp_rentabilidad_pct);
+      const rs = lineas.map((l, i) => { const x = C.lineas[i], b = r2(num(x.cif_q) + num(x.dai_q)), c = r2(x.gastos_q), d = r2(x.costo_total_q), fe = r2(d * e / 100), va = r2(d + fe), h = r2(va * g / 100), vr = r2(va + h), cant = num(l.cantidad) || 1;
+        return { l, b, c, d, fe, va, h, vr, pu: vr / cant, cant }; });
+      return { e, g, rs };
+    }
+    // ---------- Ingreso a bodega: confirmaciones, resumen de costos y precios por tipo de precio de Ventas ----------
+    const precioTipo = (t, cu, pu) => { const u = num(t.pct_utilidad), dsc = num(t.pct_descuento); return r2(u ? cu * (1 + u / 100) * (1 - dsc / 100) : pu * (1 - dsc / 100)); };
+    function vistaIngreso(C) {
+      const p = actual, I = ingreso, { rs } = preciosDe(C), m = (v) => fmt.monto(num(v)), TP = I.tipos;
+      const P = D.pestanas(), nDoc = num(P?.tabs.find((o) => o.k === 'documentos')?.n), nAdj = num(AX.n());
+      const filas = rs.map(({ l, d, pu, cant }) => { const cu = d / cant, pr = B.productos.find((x) => x.id === l.producto_id);
+        return `<tr data-ing="${l.id}"><td class="cxc-n">${l.linea}</td><td class="cxc-p"><div title="${esc(l.descripcion)}">${esc(l.descripcion)}</div><input class="cin-prod ${pr ? '' : 'cxi-falta'}" list="com-prods-ing" value="${esc(pr ? etqProd(pr) : '')}" placeholder="Vincular producto del inventario…" aria-label="Producto del inventario de la línea ${l.linea}"></td>
+          <td class="num">${cant.toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num cxc-f">${m(d)}</td><td class="num">${m(cu)}</td><td class="num cxc-u">${m(pu)}</td>
+          ${TP.map((t) => `<td class="num cin-tp"><input type="number" step="0.01" min="0" data-tp="${t.id}" value="${precioTipo(t, cu, pu).toFixed(2)}" aria-label="Precio ${esc(t.nombre)} de la línea ${l.linea}"></td>`).join('')}</tr>`; }).join('');
+      const sinTipos = I.faltaTipos ? '<p class="cpr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> No se pudieron leer los tipos de precio de Ventas.</p>'
+        : !TP.length ? '<p class="cpr-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> La empresa no tiene tipos de precio activos en Ventas › Catálogos: solo se cargará el costo.</p>' : '';
+      return `<div class="modal-velo cin-velo"><form class="modal cin" role="dialog" aria-modal="true" aria-label="Ingreso a bodega" novalidate>
+        <header class="modal-cab"><h2><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ingreso a bodega · póliza No. ${p.numero}</h2><button type="button" class="icono-boton" data-accion="ing-x" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+        <div class="modal-cuerpo">
+          <div class="cin-fila"><label class="campo"><span>Bodega de ingreso</span><select name="ing_bodega"><option value="">— Elige la bodega —</option>${B.bodegas.map((b) => `<option value="${b.id}" ${(I.bodega || p.bodega_id) === b.id ? 'selected' : ''}>${esc(b.nombre)}</option>`).join('')}</select></label>
+            ${D.avisoIngreso() ? `<p class="cin-lev"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(D.avisoIngreso())}</p>` : ''}</div>
+          <label class="cin-ck"><input type="checkbox" name="ing_docs"> <span><b>1.</b> Confirmo que se ingresaron todos los documentos relacionados a la importación</span><small>Documentos ${nDoc} · Adjuntos ${nAdj}</small></label>
+          <label class="cin-ck"><input type="checkbox" name="ing_gastos"> <span><b>2.</b> Confirmo que se ingresaron todos los gastos</span><small>${gastos.length} factura(s) · ${q(C.tot.gastos_q)} al costo</small></label>
+          <h3 class="cin-t"><b>3.</b> Resumen de productos a ingresar al inventario</h3>${sinTipos}
+          <div class="du-tabla cxc-tabla cin-tabla"><table><thead><tr><th>#</th><th>Producto</th><th class="num">Cant.</th><th class="num">Costo<small>total</small></th><th class="num">Costo<small>unitario</small></th><th class="num" title="Precio de venta sugerido de la pestaña Precios">Precio<small>sugerido</small></th>
+            ${TP.map((t) => `<th class="num cin-tp" title="${esc(t.nombre)}${num(t.pct_utilidad) ? ` · utilidad ${num(t.pct_utilidad)} %` : ' · sin % de utilidad: parte del precio sugerido'}${num(t.pct_descuento) ? ` · descuento ${num(t.pct_descuento)} %` : ''}">${esc(t.nombre)}<small>${num(t.pct_utilidad) ? `${num(t.pct_utilidad)} %` : 'sugerido'}</small></th>`).join('')}</tr></thead>
+            <tbody>${filas}</tbody>
+            <tfoot><tr><td colspan="2">Total · ${rs.length} producto(s)</td><td class="num">${sum(rs.map((r) => r.cant)).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num">${m(sum(rs.map((r) => r.d)))}</td><td></td><td></td>${TP.map(() => '<td class="cin-tp"></td>').join('')}</tr></tfoot></table></div>
+          <p class="cin-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> El inventario entra al costo total. Cada tipo de precio parte del costo unitario más su % de utilidad (menos su descuento) y puede corregirse antes de cargar; se guarda en la lista de precios de Ventas del producto.</p>
+          <datalist id="com-prods-ing">${B.productos.map((x) => `<option value="${esc(etqProd(x))}"></option>`).join('')}</datalist>
+        </div>
+        <p class="modal-error cin-err" role="alert"></p>
+        <footer class="modal-pie cin-pie"><button type="button" class="boton secundario-sm" data-accion="ing-x">Cancelar</button><button type="button" class="boton primario-sm" data-accion="ing-ok" disabled><i class="ti ti-database-import" aria-hidden="true"></i> Cargar al inventario costos y precios</button></footer>
+      </form></div>`;
+    }
+    const ingListo = () => { const fm = cont.querySelector('.cin'); if (!fm) return; const ok = fm.elements.ing_docs.checked && fm.elements.ing_gastos.checked && !!fm.elements.ing_bodega.value; fm.querySelector('[data-accion="ing-ok"]').disabled = !ok; fm.querySelector('.cin-err').textContent = ok ? '' : 'Marca las dos confirmaciones y elige la bodega para continuar.'; };
+    async function abrirIngreso() {
+      const r = await sb.from('tipos_precio').select('id, codigo, nombre, pct_utilidad, pct_descuento, activo').eq('localidad_id', ctx.sel.loc).order('codigo');
+      ingreso = { poliza: actual.id, tipos: (r.data || []).filter((t) => t.activo !== false), faltaTipos: !!r.error, bodega: actual.bodega_id };
+      pintar(); ingListo();
+    }
+    async function cargarIngreso() {
+      const fm = cont.querySelector('.cin'), err = fm.querySelector('.cin-err'), p = actual;
+      const bod = Number(fm.elements.ing_bodega.value) || null;
+      if (!fm.elements.ing_docs.checked || !fm.elements.ing_gastos.checked || !bod) return ingListo();
+      const filas = [...fm.querySelectorAll('tr[data-ing]')].map((tr) => { const l = lineas.find((x) => x.id === Number(tr.dataset.ing)), t = tr.querySelector('.cin-prod').value.trim();
+        const pr = t ? B.productos.find((x) => etqProd(x) === t || x.codigo_producto === t || String(x.codigo) === t) : null;
+        return { l, t, pr, precios: [...tr.querySelectorAll('[data-tp]')].map((i) => ({ tipo: Number(i.dataset.tp), precio: i.value === '' ? null : r2(num(i.value)) })) }; });
+      const malo = filas.find((x) => x.t && !x.pr); if (malo) { err.textContent = `No se encontró el producto «${malo.t}» (línea ${malo.l.linea}).`; return; }
+      const neg = filas.find((x) => x.precios.some((y) => y.precio != null && !(y.precio >= 0))); if (neg) { err.textContent = `Revisa los precios de la línea ${neg.l.linea}.`; return; }
+      const con = filas.filter((x) => x.pr); if (!con.length) { err.textContent = 'Vincula al menos un producto del inventario.'; return; }
+      const sin = filas.length - con.length;
+      if (!confirm(`${D.avisoIngreso() ? `${D.avisoIngreso()}\n\n` : ''}¿Cargar ${con.length} producto(s) de la póliza ${p.numero} a ${B.bodegas.find((x) => x.id === bod)?.nombre} por ${q(sum(con.map((x) => costear(p, lineas, gastos, B).lineas[lineas.indexOf(x.l)].costo_total_q)))} y guardar sus precios?${sin ? `\n\n${sin} línea(s) sin producto no entrarán al inventario.` : ''}`)) return;
+      const btn = fm.querySelector('[data-accion="ing-ok"]'); btn.disabled = true; err.textContent = '';
+      const vinc = filas.filter((x) => (x.pr?.id || null) !== (x.l.producto_id || null)).map((x) => ({ linea_id: x.l.id, producto_id: x.pr?.id || null }));
+      if (bod !== p.bodega_id || vinc.length) { const r = await sb.rpc('com_preparar_ingreso', { p_id: p.id, p_bodega: bod, p_vinculos: vinc }); if (r.error) { btn.disabled = false; err.textContent = window.UI.traducirError(r.error); return; } }
+      const ing = await sb.rpc('com_ingresar_inventario', { p_id: p.id }); if (ing.error) { btn.disabled = false; err.textContent = window.UI.traducirError(ing.error); return; }
+      // Precios: un registro por producto y tipo de precio (si el producto se repite en la póliza, vale la última línea).
+      const quiero = new Map(); con.forEach((x) => x.precios.forEach((y) => { if (y.precio != null) quiero.set(`${x.pr.id}|${y.tipo}`, { producto_id: x.pr.id, tipo_precio_id: y.tipo, precio: y.precio }); }));
+      let nP = 0, fallo = null;
+      if (quiero.size) {
+        const ids = [...new Set([...quiero.values()].map((v) => v.producto_id))];
+        const ex = await sb.from('producto_precios').select('id, producto_id, tipo_precio_id, precio').in('producto_id', ids);
+        const ahora = new Date().toISOString(), u = (window.FIN.perfil?.()?.usuario || 'SISTEMA').toUpperCase();
+        if (ex.error) fallo = ex.error;
+        else for (const v of quiero.values()) {
+          const x = (ex.data || []).find((y) => y.producto_id === v.producto_id && y.tipo_precio_id === v.tipo_precio_id);
+          const r = x ? (num(x.precio) === v.precio ? { error: null, igual: true } : await sb.from('producto_precios').update({ precio: v.precio, estado: 'ACTIVO', fecha: ahora, usuario_modifica: u, fecha_modifica: ahora }).eq('id', x.id))
+            : await sb.from('producto_precios').insert({ ...v, estado: 'ACTIVO', fecha: ahora, usuario_ingresa: u, fecha_ingresa: ahora });
+          if (r.error) { fallo = r.error; break; } if (!r.igual) nP++;
+        }
+      }
+      ingreso = null;
+      window.FIN.aviso(fallo ? `${ing.data} producto(s) ingresados a la bodega, pero los precios no se guardaron: ${window.UI.traducirError(fallo)}` : `${ing.data} producto(s) ingresados a la bodega · ${nP} precio(s) guardados`);
+      return cargar();
+    }
     function vistaPrecios(C) {
-      const P = B.parametros, e = num(P?.imp_gastos_operativos_pct), g = num(P?.imp_rentabilidad_pct), m = (v) => fmt.monto(num(v));
+      const P = B.parametros, { e, g, rs } = preciosDe(C), m = (v) => fmt.monto(num(v));
       const aviso = B.falta519 ? 'Falta ejecutar en Supabase el script 519 (parámetros de importaciones y exportaciones).'
         : !P ? 'Esta empresa aún no tiene parámetros guardados: los porcentajes se toman como 0 %. Guárdalos en Catálogos › Aduanas › Parámetros generales.' : '';
-      const rs = lineas.map((l, i) => { const x = C.lineas[i], b = r2(num(x.cif_q) + num(x.dai_q)), c = r2(x.gastos_q), d = r2(x.costo_total_q), fe = r2(d * e / 100), va = r2(d + fe), h = r2(va * g / 100), vr = r2(va + h), cant = num(l.cantidad) || 1;
-        return { l, b, c, d, fe, va, h, vr, pu: vr / cant }; });
       const T = (k) => r2(sum(rs.map((r) => r[k])));
       const th = (t, s, tip) => `<th class="num" title="${tip}">${t}${s ? `<small>${s}</small>` : ''}</th>`;
       const filas = rs.map(({ l, b, c, d, fe, va, h, vr, pu }) => `<tr><td class="cxc-n">${l.linea}</td><td class="cxc-p"><div title="${esc(l.descripcion)}">${esc(l.descripcion)}</div></td><td class="num">${num(l.cantidad).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td>
@@ -358,14 +435,14 @@
           <ol class="pf-ciclo cxp-ciclo">${['Registrar', 'Liquidar', 'Ingresar a bodega'].map((t, i) => { const k = { REGISTRADA: 0, LIQUIDADA: 1, INGRESADA: 3 }[p.estado] ?? 0; return `<li class="${i < k ? 'hecho' : i === k ? 'actual' : ''}">${t}</li>`; }).join('')}</ol><div class="pr-acc">${ctx.admin && p.estado === 'REGISTRADA' ? '<button type="button" class="boton primario-sm" data-accion="liquidar"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidar</button>' : ''}${ctx.admin && p.estado === 'LIQUIDADA' ? '<button type="button" class="boton primario-sm" data-accion="ingresar"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ingresar a bodega</button>' : ''}${ctx.admin && ['REGISTRADA', 'LIQUIDADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
         <div class="cxp-fila"><div class="ec-kpis cxp-kpis">${kpi('Valor CIF', q(C.tot.cif_q))}${kpi('DAI', q(C.tot.dai_q))}${kpi('IVA importación (crédito)', q(C.tot.iva_q))}${kpi('Gastos al costo', q(C.tot.gastos_q))}${kpi('Costo total', q(C.tot.costo_total_q), 'ec-fin')}${kpi('Costo sobre FOB', C.tot.fob_q ? `+${(((C.tot.costo_total_q / C.tot.fob_q) - 1) * 100).toFixed(1)} %` : '—')}</div>${inc && !inc.flete_comprador && num(p.flete_moneda) ? '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Con este Incoterm el flete lo paga el vendedor: revisa que no se sume dos veces.</p>' : ''}</div>
         <div class="cxp-cuerpo"><aside class="cxp-lado">${D.lado()}</aside>
-          <div class="du-datos cxp-trabajo"><div class="du-tabs" role="tablist">${pest.map((o) => D.tabBtn(T, o)).join('')}${P ? P.herr : ''}</div>${pest.map((o) => D.tabPan(T, o)).join('')}</div></div></div>`;
+          <div class="du-datos cxp-trabajo"><div class="du-tabs" role="tablist">${pest.map((o) => D.tabBtn(T, o)).join('')}${P ? P.herr : ''}</div>${pest.map((o) => D.tabPan(T, o)).join('')}</div></div></div>${ingreso && p.estado === 'LIQUIDADA' ? vistaIngreso(C) : ''}`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     const leerEnc = (el) => ({ tipo_duca: el.tipo_duca.value, duca: el.duca.value.trim() || null, fecha: el.fecha.value, fecha_llegada: el.fecha_llegada.value || null, proveedor_nombre: el.proveedor_nombre.value.trim().toUpperCase(), factura_exterior: el.factura_exterior.value.trim() || null, pais_origen: el.pais_origen.value.trim().toUpperCase() || null,
       incoterm: el.incoterm.value || null, moneda_id: Number(el.moneda_id.value) || null, tipo_cambio: num(el.tipo_cambio.value) || 1, aduana_id: Number(el.aduana_id.value) || null, agente_id: Number(el.agente_id.value) || null, transportista_id: Number(el.transportista_id.value) || null,
       documento_transporte: el.documento_transporte.value.trim() || null, contenedor: el.contenedor.value.trim() || null, flete_moneda: num(el.flete_moneda.value), seguro_moneda: num(el.seguro_moneda.value), metodo_prorrateo: el.metodo_prorrateo.value, bodega_id: Number(el.bodega_id.value) || null, observaciones: el.observaciones.value.trim() || null,
       proveedor_id: B.proveedores.find((x) => x.nombre_comercial === el.proveedor_nombre.value.trim())?.id || null });
-    cont.addEventListener('change', (e) => { if (GL.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
+    cont.addEventListener('change', (e) => { if (e.target.closest('.cin')) return ingListo(); if (GL.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
     cont.addEventListener('submit', async (e) => {
       if (e.target.matches('.du-etapa-form')) return D.submit(e);
       if (e.target.matches('.cxa-form')) return AX.submit(e);
@@ -401,7 +478,9 @@
       if (a === 'nueva') { nueva = true; actual = null; D.limpiar(); return pintar(); }
       if (a === 'cancelar') { nueva = false; D.limpiar(); return cargar(); }
       if (a === 'liquidar') { const C = costear(actual, lineas, gastos, B); if (!lineas.length) return window.FIN.aviso('Agrega los productos'); if (!confirm(`¿Liquidar la póliza ${actual.numero}?\n\nCIF ${q(C.tot.cif_q)} · DAI ${q(C.tot.dai_q)} · IVA ${q(C.tot.iva_q)} · gastos ${q(C.tot.gastos_q)}\nCosto total ${q(C.tot.costo_total_q)}`)) return; const { error } = await sb.rpc('com_liquidar_poliza', { p_id: actual.id, p_lineas: C.lineas, p_totales: C.tot }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Póliza liquidada'); return cargar(); }
-      if (a === 'ingresar') { const sinLevante = D.avisoIngreso(); if (!confirm(`${sinLevante ? `${sinLevante}\n\n` : ''}¿Ingresar los productos a la bodega con su costo liquidado?`)) return; const { data, error } = await sb.rpc('com_ingresar_inventario', { p_id: actual.id }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso(`${data} producto(s) ingresado(s) a la bodega`); return cargar(); }
+      if (a === 'ingresar') return abrirIngreso();
+      if (a === 'ing-x') { ingreso = null; return pintar(); }
+      if (a === 'ing-ok') return cargarIngreso();
       if (a === 'anular') { const m = prompt('Motivo de la anulación:'); if (!m) return; const { error } = await sb.rpc('com_anular_poliza', { p_id: actual.id, p_motivo: m }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); return cargar(); }
       const trl = e.target.closest('tr[data-l]'); if (trl && ctx.admin && actual?.estado === 'REGISTRADA') { if (!confirm('¿Quitar el producto de la póliza?')) return; await sb.from('com_poliza_lineas').delete().eq('id', Number(trl.dataset.l)); return cargar(); }
       const trg = e.target.closest('tr[data-g]'); if (trg && ctx.admin && actual?.estado === 'REGISTRADA') { if (!confirm('¿Quitar el gasto?')) return; await sb.from('com_gastos').delete().eq('id', Number(trg.dataset.g)); return cargar(); }
