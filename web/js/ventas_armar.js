@@ -31,6 +31,9 @@
     let modo = 'NUEVO', destino = null, armados = [], recetas = new Map(), ocupado = false, listo = null, verHist = false;
     const d = { nombre: '', codigo_producto: '', clasificacion_id: '', tipo_producto_id: '', tipo_medida_id: '', presentacion_id: '', cantidad: 1, fecha: fmt.hoy(), observaciones: '' };
     let precioManual = {};
+    let costos = new Map(), actCostos = true, foto = null, fotoUrl = '';
+    const urls = new Map(); // ruta de imagen → URL firmada
+    const BUCKET = 'productos';
     const prod = (id) => productos.find((p) => p.id === id);
     const exis = (id) => existencias.get(`${id}|${f.bodega}`) || 0;
     const etq = (p) => `${p.codigo} · ${p.codigo_producto ? `${p.codigo_producto} · ` : ''}${p.nombre}`;
@@ -42,7 +45,7 @@
       if (!loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-puzzle'); return; }
       const q = (t, cols = '*') => sb.from(t).select(cols).eq('localidad_id', loc).order('codigo');
       const [p, b, ex, tp, pp, c1, c2, c3, c4] = await Promise.all([
-        window.UI.todo(sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, precio_costo, estado, clasificacion_id, tipo_producto_id, tipo_medida_id, presentacion_id').eq('localidad_id', loc).order('codigo').order('id')),
+        window.UI.todo(sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, precio_costo, estado, imagen_ruta, clasificacion_id, tipo_producto_id, tipo_medida_id, presentacion_id').eq('localidad_id', loc).order('codigo').order('id')),
         q('bodegas', 'id, codigo, nombre, estado, tipo, bodega_mayor_id'),
         window.UI.todo(sb.from('existencias').select('producto_id, bodega_id, existencia').eq('localidad_id', loc).order('producto_id')),
         q('tipos_precio', 'id, codigo, nombre, activo, pct_utilidad, pct_descuento'),
@@ -72,8 +75,8 @@
     // ---------- Cálculos ----------
     function componentes() {
       const n = Math.max(0, num(d.cantidad));
-      return [...sel].map(([id, cu]) => { const p = prod(id), c = num(p?.precio_costo), tot = r4(num(cu) * n);
-        return { p, id, cu: num(cu), tot, c, costo: r2(tot * c), ex: exis(id), falta: tot > exis(id) + 1e-9 }; }).filter((x) => x.p);
+      return [...sel].map(([id, cu]) => { const p = prod(id), c = costos.has(id) ? num(costos.get(id)) : num(p?.precio_costo), tot = r4(num(cu) * n);
+        return { p, id, cu: num(cu), tot, c, cambio: costos.has(id) && r4(costos.get(id)) !== r4(p?.precio_costo), costo: r2(tot * c), ex: exis(id), falta: tot > exis(id) + 1e-9 }; }).filter((x) => x.p);
     }
     function sugerido(t, cs) {
       // Precio de cada unidad armada en el tipo: suma de (cantidad por unidad × precio del componente en ese tipo).
@@ -104,7 +107,7 @@
       const vs = visibles(), max = 500;
       return (vs.slice(0, max).map((p) => { const on = sel.has(p.id), e = exis(p.id), arm = recetas.has(p.id);
         return `<tr data-prod="${p.id}" class="${on ? 'arm-on' : ''}" tabindex="0"><td class="arm-ck"><span class="arm-box">${on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</span></td>
-          <td class="arm-cod">${p.codigo}</td><td class="arm-nom"><b title="${esc(p.nombre)}">${esc(p.nombre)}</b><small>${esc(p.codigo_producto || '')}${arm ? '<span class="arm-tag" title="Producto armado: tiene componentes registrados"><i class="ti ti-puzzle" aria-hidden="true"></i> armado</span>' : ''}</small></td>
+          <td class="arm-cod">${p.codigo}</td><td class="arm-nom"><b>${esc(p.nombre)}</b><small>${esc(p.codigo_producto || '')}${p.codigo_barras ? ` · ${esc(p.codigo_barras)}` : ''}${arm ? '<span class="arm-tag" title="Producto armado: tiene componentes registrados"><i class="ti ti-puzzle" aria-hidden="true"></i> armado</span>' : ''}</small></td>
           <td class="num ${e > 0 ? 'fuerte' : 'tk-tenue'}">${cant(e)}</td><td class="num">${m2(p.precio_costo)}</td></tr>`; }).join('')
         || '<tr><td colspan="5" class="tk-vacio">Ningún producto coincide.</td></tr>')
         + (vs.length > max ? `<tr><td colspan="5" class="tk-vacio">Se muestran ${max} de ${vs.length}: escribe para buscar.</td></tr>` : '');
@@ -115,8 +118,12 @@
     const opt = (xs, v) => `<option value="">—</option>${xs.map((x) => `<option value="${x.id}" ${String(v) === String(x.id) ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}`;
     function tarjetaProducto(p, extra = '') {
       const bc = String(p.codigo_barras || '').trim();
-      return `<div class="arm-pcard"><div class="arm-pcard-i"><b>${esc(p.nombre)}</b><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''} · existencia en ${esc(bodega()?.nombre || 'la bodega')}: <b>${cant(exis(p.id))}</b> · costo Q ${m2(p.precio_costo)}</small>${extra}</div>
+      return `<div class="arm-pcard">${miniFoto(p.imagen_ruta, p.id)}<div class="arm-pcard-i"><b>${esc(p.nombre)}</b><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''} · existencia en ${esc(bodega()?.nombre || 'la bodega')}: <b>${cant(exis(p.id))}</b> · costo Q ${m2(p.precio_costo)}</small>${extra}</div>
         <div class="arm-bc">${bc ? `${barras(bc, 34)}<span>${esc(bc.toUpperCase())}</span><button type="button" class="boton secundario-sm" data-etiqueta="${p.id}" title="Imprimir etiquetas con el código de barras"><i class="ti ti-printer" aria-hidden="true"></i> Etiqueta</button>` : '<small class="tk-tenue">Sin código de barras: genéralo en Productos y servicios.</small>'}</div></div>`;
+    }
+    function miniFoto(ruta, pid) {
+      const img = ruta ? `<img data-ruta="${esc(ruta)}" alt="Fotografía del producto"${urls.get(ruta) ? ` src="${urls.get(ruta)}"` : ''}>` : '<i class="ti ti-photo" aria-hidden="true"></i>';
+      return `<label class="arm-foto" title="${ruta ? 'Cambiar la fotografía' : 'Adjuntar fotografía'}">${img}${ctx.admin ? `<span><i class="ti ti-camera-plus" aria-hidden="true"></i></span><input type="file" accept="image/png,image/jpeg,image/webp" data-foto-directa="${pid}" hidden>` : ''}</label>`;
     }
     function vistaListo() {
       const p = prod(listo.producto_id); if (!p) return '';
@@ -139,7 +146,7 @@
           <td class="arm-nom"><b title="${esc(x.p.nombre)}">${esc(x.p.nombre)}</b><small>${x.p.codigo}${x.p.codigo_producto ? ` · ${esc(x.p.codigo_producto)}` : ''}</small></td>
           <td class="num"><input type="number" step="any" min="0.0001" value="${x.cu}" data-cu="${x.id}" aria-label="Cantidad por unidad de ${esc(x.p.nombre)}"></td><td class="num fuerte">${cant(x.tot)}</td>
           <td class="num ${x.falta ? 'arm-rojo' : ''}" title="${x.falta ? 'No alcanza la existencia de la bodega' : ''}">${x.falta ? '<i class="ti ti-alert-triangle" aria-hidden="true"></i> ' : ''}${cant(x.ex)}</td>
-          <td class="num">${m2(x.c)}</td><td class="num fuerte">${m2(x.costo)}</td><td class="arm-x"><button type="button" class="icono-boton" data-quitar="${x.id}" title="Quitar del armado"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`).join('');
+          <td class="num"><input type="number" step="0.01" min="0" value="${r4(x.c)}" data-cc="${x.id}" class="${x.cambio ? 'arm-cambio' : x.c <= 0 ? 'arm-cero' : ''}" title="${x.cambio ? `Costo del catálogo: Q ${m2(x.p.precio_costo)}` : 'Costo unitario del componente (se puede corregir)'}" aria-label="Costo unitario de ${esc(x.p.nombre)}"></td><td class="num fuerte">${m2(x.costo)}</td><td class="arm-x"><button type="button" class="icono-boton" data-quitar="${x.id}" title="Quitar del armado"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`).join('');
       const tps = tipos.map((t) => { const s = sugerido(t, cs), v = precioDe(t, cs), ac = actual(t), mg = cu > 0 && v > 0 ? ((v / cu) - 1) * 100 : null;
         return `<div class="arm-tp"><span class="arm-tp-n" title="${esc(t.nombre)}">${esc(t.nombre)}</span>
           <input type="number" step="0.01" min="0" value="${num(v).toFixed(2)}" data-tp="${t.id}" aria-label="Precio ${esc(t.nombre)}">
@@ -165,11 +172,12 @@
         <div class="arm-dcab"><b><i class="ti ti-puzzle" aria-hidden="true"></i> Producto armado</b>
           <div class="arm-seg" role="radiogroup" aria-label="Producto"><button type="button" role="radio" aria-checked="${modo === 'NUEVO'}" class="${modo === 'NUEVO' ? 'on' : ''}" data-modo="NUEVO"><i class="ti ti-plus" aria-hidden="true"></i> Producto nuevo</button><button type="button" role="radio" aria-checked="${modo === 'EXISTE'}" class="${modo === 'EXISTE' ? 'on' : ''}" data-modo="EXISTE"><i class="ti ti-package" aria-hidden="true"></i> Producto existente</button></div></div>
         ${vistaCoincide(c)}
-        <div class="arm-form">${form}</div>
+        <div class="arm-fila"><div class="arm-form">${form}</div>${modo === 'NUEVO' || destino ? `<div class="arm-fotoform"><span>Fotografía</span><label class="arm-foto grande" title="Adjuntar la fotografía del producto armado">${foto ? `<img src="${fotoUrl}" alt="Fotografía elegida">` : modo === 'EXISTE' && destino?.imagen_ruta ? `<img data-ruta="${esc(destino.imagen_ruta)}" alt="Fotografía actual"${urls.get(destino.imagen_ruta) ? ` src="${urls.get(destino.imagen_ruta)}"` : ''}>` : '<i class="ti ti-photo-plus" aria-hidden="true"></i><small>Adjuntar</small>'}${ctx.admin ? '<input type="file" accept="image/png,image/jpeg,image/webp" data-foto hidden>' : ''}</label>${foto ? '<button type="button" class="arm-link" data-accion="quitar-foto">Quitar</button>' : ''}</div>` : ''}</div>
         <div class="arm-kpis"><span><small>Componentes</small><b>${cs.length}</b></span><span><small>Unidades</small><b>${cant(n)}</b></span><span><small>Costo del armado</small><b>Q ${m2(tot)}</b></span><span class="arm-kpi-cu"><small>Costo unitario</small><b>Q ${m2(cu)}</b></span></div>
-        <div class="arm-comp pc-lineas"><table><colgroup><col class="arm-c-n"><col><col class="arm-c-q"><col class="arm-c-m"><col class="arm-c-m"><col class="arm-c-m"><col class="arm-c-m"><col class="arm-c-x"></colgroup>
+        <div class="arm-comp pc-lineas"><table><colgroup><col class="arm-c-n"><col><col class="arm-c-q"><col class="arm-c-t"><col class="arm-c-t"><col class="arm-c-c"><col class="arm-c-m"><col class="arm-c-x"></colgroup>
           <thead><tr><th class="num">#</th><th>Componente</th><th class="num">Por unidad</th><th class="num">Total</th><th class="num">Existencia</th><th class="num">Costo unit.</th><th class="num">Costo total</th><th></th></tr></thead>
           <tbody>${filas || '<tr><td colspan="8" class="tk-vacio arm-guia"><i class="ti ti-hand-click" aria-hidden="true"></i> Marca a la izquierda los productos que forman el producto armado.</td></tr>'}</tbody></table></div>
+        ${cs.some((x) => x.cambio) ? `<label class="arm-actc"><input type="checkbox" data-actc ${actCostos ? 'checked' : ''}> Guardar los costos corregidos (${cs.filter((x) => x.cambio).length}) en el catálogo de cada componente</label>` : ''}
         ${tipos.length ? `<div class="arm-precios"><b class="arm-sub">Precios de venta por unidad</b><div class="arm-tps">${tps}</div></div>` : '<p class="arm-nota">La empresa no tiene tipos de precio activos: solo se cargará el costo.</p>'}
         <div class="arm-pie"><ol class="arm-pasos"><li><b>1</b> ${modo === 'NUEVO' ? 'Crea el producto con su código de barras' : 'Actualiza el costo'}</li><li><b>2</b> Despacha ${cs.length} componente(s)</li><li><b>3</b> Ingresa ${cant(n)} a Q ${m2(cu)}</li><li><b>4</b> Guarda ${tipos.length} precio(s)</li></ol>
           <p class="modal-error arm-err" role="alert">${faltan.length ? `No alcanza la existencia de ${faltan.length} componente(s).` : igualNuevo ? 'Ya existe un producto armado igual: usa «Usar este producto».' : ''}</p>
@@ -200,7 +208,7 @@
         </section>
         <section class="arm2-det" data-detalle>${vistaDetalle()}</section>
       </div>${vistaArmados()}`;
-      ajustar();
+      ajustar(); firmarFotos();
     }
     // La pantalla ocupa justo el alto que queda en la ventana: cada columna se desplaza por dentro y la página no.
     function ajustar() {
@@ -209,7 +217,32 @@
       g.style.height = `${Math.max(480, innerHeight - top - 18)}px`;
     }
     addEventListener('resize', () => { if (cont.isConnected) ajustar(); });
-    function repintarDetalle() { const x = ctx.pDet.querySelector('[data-detalle]'); if (x) x.innerHTML = vistaDetalle(); }
+    function repintarDetalle() { const x = ctx.pDet.querySelector('[data-detalle]'); if (x) x.innerHTML = vistaDetalle(); firmarFotos(); }
+    // Las fotos se ven con URL firmada (el depósito «productos» es privado); se piden una sola vez por ruta.
+    async function firmarFotos() {
+      const els = [...ctx.pDet.querySelectorAll('img[data-ruta]:not([src])')]; const rutas = [...new Set(els.map((e) => e.dataset.ruta).filter((x) => !urls.has(x)))];
+      if (rutas.length) { const { data } = await sb.storage.from(BUCKET).createSignedUrls(rutas, 3600); (data || []).forEach((u) => { if (u.signedUrl) urls.set(u.path, u.signedUrl); }); }
+      ctx.pDet.querySelectorAll('img[data-ruta]:not([src])').forEach((e) => { const u = urls.get(e.dataset.ruta); if (u) e.src = u; });
+    }
+    function quitarFoto() { if (fotoUrl) URL.revokeObjectURL(fotoUrl); foto = null; fotoUrl = ''; }
+    function elegirFoto(file) {
+      if (!file) return null;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { window.FIN.aviso('La fotografía debe ser PNG, JPG o WEBP'); return null; }
+      if (file.size > 5 * 1024 * 1024) { window.FIN.aviso('La fotografía pesa más de 5 MB'); return null; }
+      return file;
+    }
+    async function subirFoto(pid, file) {
+      const p = prod(pid);
+      const limpio = file.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_').slice(-60);
+      const ruta = `${ctx.sel.loc}/${pid}/${Date.now()}-${limpio}`;
+      const up = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type });
+      if (up.error) return false;
+      const u = await sb.from('productos').update({ imagen_ruta: ruta, imagen_nombre: file.name, imagen_tipo: file.type }).eq('id', pid);
+      if (u.error) { await sb.storage.from(BUCKET).remove([ruta]); return false; }
+      if (p?.imagen_ruta && !p.imagen_ruta.includes('/poliza-')) await sb.storage.from(BUCKET).remove([p.imagen_ruta]);
+      if (p) p.imagen_ruta = ruta;
+      return true;
+    }
     function repintarLista() {
       const t = ctx.pDet.querySelector('[data-productos]'); if (t) t.innerHTML = filasProductos();
       const c = ctx.pDet.querySelector('.arm-cont'); if (c) c.innerHTML = resumenCat();
@@ -240,14 +273,15 @@
       ocupado = true; repintarDetalle();
       const datos = { localidad_id: ctx.sel.loc, bodega_id: Number(f.bodega), fecha: d.fecha, cantidad: n, observaciones: d.observaciones,
         ...(modo === 'NUEVO' ? { producto: { nombre: d.nombre, codigo_producto: d.codigo_producto, clasificacion_id: d.clasificacion_id, tipo_producto_id: d.tipo_producto_id, tipo_medida_id: d.tipo_medida_id, presentacion_id: d.presentacion_id } } : { producto_id: destino.id }),
-        componentes: cs.map((x) => ({ producto_id: x.id, cantidad: x.cu })), precios: pr };
+        componentes: cs.map((x) => ({ producto_id: x.id, cantidad: x.cu, costo: r4(x.c) })), actualizar_costos: actCostos && cs.some((x) => x.cambio), precios: pr };
       const r = await sb.rpc('inv_armar_producto', { p_datos: datos });
       ocupado = false;
       if (r.error) { repintarDetalle(); const e = ctx.pDet.querySelector('.arm-err'); if (e) e.textContent = faltaScript(r.error) ? AVISO_SCRIPT : window.UI.traducirError(r.error); return; }
       const x = r.data || {};
       listo = { ...x, cantidad: n };
+      if (foto && x.producto_id) { const ok = await subirFoto(x.producto_id, foto); if (!ok) window.FIN.aviso('El armado quedó registrado, pero no se pudo subir la fotografía: adjúntala de nuevo en la tarjeta del producto.'); }
       window.FIN.aviso(`Armado ${x.numero}: ${x.producto_nuevo ? 'producto creado, ' : ''}${x.componentes} componente(s) despachados · ingresaron ${cant(n)} unidad(es)`);
-      sel = new Map(); destino = null; modo = 'NUEVO'; precioManual = {}; Object.assign(d, { nombre: '', codigo_producto: '', cantidad: 1, observaciones: '' });
+      sel = new Map(); destino = null; modo = 'NUEVO'; precioManual = {}; costos = new Map(); quitarFoto(); Object.assign(d, { nombre: '', codigo_producto: '', cantidad: 1, observaciones: '' });
       await cargar();
     }
     async function anular(id) {
@@ -263,17 +297,25 @@
       if (e.target.matches('[data-buscar]')) { f.buscar = e.target.value; return repintarLista(); }
       const det = e.target.closest('[data-detalle]'); if (!det) return;
       if (e.target.matches('[data-cu]')) { sel.set(Number(e.target.dataset.cu), num(e.target.value)); }
+      else if (e.target.matches('[data-cc]')) { costos.set(Number(e.target.dataset.cc), Math.max(0, num(e.target.value))); }
       else if (e.target.matches('[data-tp]')) { precioManual[e.target.dataset.tp] = num(e.target.value); return; }
       else if (e.target.name && e.target.name in d && e.target.tagName !== 'SELECT') d[e.target.name] = e.target.value;
       else return;
       // Repinta sin perder el foco del campo que se está escribiendo.
-      const n = e.target.name, cu = e.target.dataset.cu, pos = e.target.selectionStart;
+      const n = e.target.name, cu = e.target.dataset.cu, cc = e.target.dataset.cc, pos = e.target.selectionStart;
       repintarDetalle();
-      const el = n ? det.querySelector(`[name="${n}"]`) : det.querySelector(`[data-cu="${cu}"]`);
+      const el = n ? det.querySelector(`[name="${n}"]`) : cc ? det.querySelector(`[data-cc="${cc}"]`) : det.querySelector(`[data-cu="${cu}"]`);
       if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (er) { /* number */ } }
     });
     cont.addEventListener('change', (e) => {
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { sel = new Map(); destino = null; listo = null; return cargar(); }
+      if (e.target.matches('[data-actc]')) { actCostos = e.target.checked; return; }
+      if (e.target.matches('[data-foto]')) { const fl = elegirFoto(e.target.files?.[0]); if (fl) { quitarFoto(); foto = fl; fotoUrl = URL.createObjectURL(fl); } return repintarDetalle(); }
+      if (e.target.matches('[data-foto-directa]')) {
+        const fl = elegirFoto(e.target.files?.[0]), pid = Number(e.target.dataset.fotoDirecta); if (!fl) return;
+        window.FIN.aviso('Subiendo la fotografía…');
+        return subirFoto(pid, fl).then((ok) => { window.FIN.aviso(ok ? 'Fotografía guardada en el producto' : 'No se pudo subir la fotografía'); repintarDetalle(); });
+      }
       if (e.target.matches('[data-bodega]')) { f.bodega = e.target.value; repintarLista(); return repintarDetalle(); }
       if (e.target.name === 'destino') {
         const t = e.target.value.trim(); destino = productos.find((p) => etq(p) === t || p.codigo_producto === t || String(p.codigo) === t) || null;
@@ -285,8 +327,9 @@
     });
     cont.addEventListener('toggle', (e) => { if (e.target.matches?.('.arm-hist')) verHist = e.target.open; }, true);
     cont.addEventListener('click', (e) => {
+      if (e.target.closest('.arm-foto')) return;
       const tr = e.target.closest('tr[data-prod]'); if (tr) return alternar(Number(tr.dataset.prod));
-      const q = e.target.closest('[data-quitar]'); if (q) { sel.delete(Number(q.dataset.quitar)); repintarLista(); return repintarDetalle(); }
+      const q = e.target.closest('[data-quitar]'); if (q) { sel.delete(Number(q.dataset.quitar)); costos.delete(Number(q.dataset.quitar)); repintarLista(); return repintarDetalle(); }
       const an = e.target.closest('[data-anular]'); if (an) return anular(Number(an.dataset.anular));
       const et = e.target.closest('[data-etiqueta]'); if (et) return etiquetas(Number(et.dataset.etiqueta));
       const ch = e.target.closest('[data-chip]'); if (ch) { f[ch.dataset.chip] = !f[ch.dataset.chip]; ch.classList.toggle('on', f[ch.dataset.chip]); return repintarLista(); }
@@ -297,6 +340,7 @@
       if (a === 'armar' && !ocupado) return armar();
       if (a === 'limpiar') { sel = new Map(); repintarLista(); return repintarDetalle(); }
       if (a === 'listo-x') { listo = null; return repintarDetalle(); }
+      if (a === 'quitar-foto') { quitarFoto(); return repintarDetalle(); }
     });
     cont.addEventListener('keydown', (e) => { const tr = e.target.closest?.('tr[data-prod]'); if (tr && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); alternar(Number(tr.dataset.prod)); } });
     iniciar();

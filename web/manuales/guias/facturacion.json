@@ -1946,7 +1946,8 @@
    "Crea el producto (o usa uno que ya existe), saca los componentes de la bodega y ingresa el producto armado al costo de sus componentes.",
    "Propone los precios de venta de cada tipo de precio con la suma de los precios de sus componentes.",
    "Si los productos marcados ya forman un producto armado antes, lo avisa y ofrece usarlo: así solo se confirma el ingreso y el despacho, sin repetir el producto.",
-   "Muestra el código de barras del producto armado e imprime sus etiquetas."
+   "Muestra el código de barras del producto armado e imprime sus etiquetas.",
+   "Permite corregir el costo de cada componente y adjuntar la fotografía del producto armado."
   ],
   "pasos": [
    "Entra a Facturación/Ventas › Catálogos › Productos › Armar producto y elige la empresa.",
@@ -1957,6 +1958,8 @@
    "En «Producto armado» elige «Producto nuevo» y escribe su nombre, código, clasificación, tipo, medida y presentación, o elige «Producto existente».",
    "Escribe las «Unidades a armar» y, en cada componente, la «Cant. por unidad» (cuántas piezas lleva cada unidad armada).",
    "Revisa la existencia: si un componente no alcanza en la bodega, su fila se marca en rojo y no se puede armar.",
+   "Corrige el «Costo unit.» de cualquier componente si no es el correcto (por ejemplo, si está en 0.00): queda resaltado y, con la casilla «Guardar los costos corregidos…», ese costo se guarda también en el catálogo del componente.",
+   "En «Fotografía» adjunta la foto del producto armado (PNG, JPG o WEBP, hasta 5 MB); se guarda en el producto al armarlo. En la tarjeta del producto también se puede cambiar la foto con un clic.",
    "Revisa el «Costo del armado» y el «Costo unitario del producto armado» (suma de cantidad × costo de cada componente).",
    "Revisa los «Precios de venta por unidad»: cada uno propone la suma de los precios de los componentes en ese tipo; corrígelo si hace falta y mira el margen.",
    "Presiona «Armar producto» (o «Confirmar ingreso y despacho» si es un producto existente) y confirma: se crea el producto, salen los componentes (SALIDA - DESPACHO ARMADO), entra el armado (INGRESO - ARMADO DE PRODUCTO) y se guardan sus precios.",
@@ -2149,7 +2152,7 @@
    ],
    "nota": "El valor del inventario no cambia: lo que sale en componentes entra en el producto armado."
   },
-  "nota": "Requiere el script 524 en Supabase."
+  "nota": "Requiere los scripts 524 y 525 en Supabase."
  },
  "precios-de-venta": {
   "puntos": [
