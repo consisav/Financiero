@@ -9644,3 +9644,49 @@ tr.abierta td { background: var(--acento-fondo); }
 @media (max-width: 1100px) { .crc-grid { grid-template-columns: 1fr; } .crc-campos, .crc-campos-f, .crc-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .crc-tdet input.crc-falta { border-color: #dc2626; box-shadow: 0 0 0 2px color-mix(in srgb, #dc2626 25%, transparent); }
 .crc-tdet input::placeholder { color: var(--tenue); opacity: .7; font-style: italic; }
+
+/* Gastos de la póliza: columnas sin cortes y recibos en tarjetas */
+.cg-wdoc { width: 150px; } .cg-wac { width: 104px; }
+.cg-lista td.cg-wr { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; padding-top: 5px; padding-bottom: 5px; }
+.cg-lista td.cg-wr b { font-weight: 600; display: block; }
+.cg-lista td.cg-wr small { display: block; font-size: 10.5px; color: var(--tenue); }
+.cg-lista td.cg-wr .cg-rec { margin: 2px 0 0; display: inline-block; }
+.cg-lista .cg-si { color: #059669 !important; margin: 0 !important; font-size: 15px; }
+.cg-lista .cg-no { color: var(--tenue); font-size: 11px; }
+.cg-lista td { vertical-align: middle; }
+.cg-chip.am { background: color-mix(in srgb, #f59e0b 14%, transparent); color: #b45309; }
+.cg-recs { margin-top: 6px; }
+.cg-rcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.cg-rc { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "n p m" "e e e"; gap: 2px 8px; align-items: baseline; text-align: left; padding: 7px 10px; border: 1px solid var(--borde); border-left: 3px solid #10b981; border-radius: 8px; background: var(--panel); color: var(--texto); font: inherit; font-size: 12.5px; cursor: pointer; }
+.cg-rc.pe { border-left-color: #f59e0b; }
+.cg-rc:hover { border-color: var(--acento); }
+.cg-rc-n { grid-area: n; font-weight: 700; } .cg-rc-p { grid-area: p; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cg-rc-m { grid-area: m; font-weight: 700; }
+.cg-rc-e { grid-area: e; font-size: 11px; color: var(--tenue); }
+.cg-rc.pe .cg-rc-e { color: #b45309; }
+.cg-lista { min-width: 860px; }
+.cg-lista .gl-t { width: 120px; } .cg-lista .gl-p { width: auto; min-width: 180px; } .cg-lista .gl-d { width: 128px; } .cg-lista .gl-f { width: 82px; }
+.cg-lista .gl-m { width: 92px; } .cg-lista .gl-i { width: 78px; } .cg-lista .gl-c { width: 48px; } .cg-lista .gl-a { width: 96px; }
+.cg-lista .gl-t { width: 132px; } .cg-lista .gl-f { width: 90px; } .cg-lista .gl-a { width: 90px; } .cg-lista .gl-d { width: 124px; }
+.cg-lista td.cg-wr .cg-rec { white-space: nowrap; }
+
+/* Póliza · Encabezado completo de la DUCA */
+.ed-duca { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.ed-tit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+.ed-tit small { color: var(--tenue); font-size: 11.5px; margin-left: auto; }
+.ed-tit2 { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--borde); }
+.ed-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ed-s { border: 1px solid var(--borde); border-radius: 10px; padding: 8px 10px; background: var(--panel); min-width: 0; }
+.ed-s h4 { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--acento); display: flex; align-items: center; gap: 5px; }
+.ed-ancha { grid-column: span 3; }
+.ed-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
+.ed-g4 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ed-c { min-width: 0; font-size: 12.5px; line-height: 1.25; }
+.ed-c small { display: block; font-size: 10.5px; color: var(--tenue); }
+.ed-c small em { font-style: normal; font-weight: 700; color: var(--texto); opacity: .55; margin-right: 2px; }
+.ed-c span { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.ed-c .ed-v { font-weight: 400; color: var(--tenue); font-style: normal; }
+.ed-w { grid-column: span 2; }
+.ed-g4 .ed-w { grid-column: span 2; } .ed-full { grid-column: 1 / -1; }
+.ed-g4 .ed-c span { font-variant-numeric: tabular-nums; }
+.ed-nota { font-size: 12px; color: #b45309; display: flex; gap: 6px; margin: 0; }
+@media (max-width: 1300px) { .ed-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ed-ancha { grid-column: span 2; } .ed-g4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
