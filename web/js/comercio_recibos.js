@@ -19,7 +19,7 @@
   const ico = (n) => `<i class="ti ${n}" aria-hidden="true"></i>`;
   const fechaHora = (t) => { if (!t) return '—'; const d = new Date(t); return Number.isNaN(d.getTime()) ? String(t) : `${d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${d.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false })}`; };
   const dia = (t) => (t ? String(t).slice(0, 10).split('-').reverse().join('/') : '—');
-  const ahoraLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const ahoraLocal = (t) => { const d = t ? new Date(t) : new Date(); if (Number.isNaN(d.getTime())) return ''; d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
   const usuario = () => (window.FIN.perfil?.()?.usuario || 'SISTEMA').toUpperCase();
   const ESTADO = { PENDIENTE: ['pe', 'Pendiente de factura'], LIQUIDADO: ['li', 'Liquidado'], ANULADO: ['an', 'Anulado'] };
   const marca = (e) => `<span class="crc-est ${ESTADO[e]?.[0] || ''}">${ESTADO[e]?.[1] || esc(e)}</span>`;
@@ -29,7 +29,7 @@
     const ctx = montar(cont, { titulo: 'Recibos de gastos', icono: 'ti-receipt-2', clase: 'bk-movimientos bm-solo cx-rep crc', grupo: 'Import. y export. · Importaciones' });
     const { sb } = ctx, X = () => window.COM_EXT;
     const f = { anio: new Date().getFullYear(), estado: 'TODOS' };
-    let B = null, polizas = [], pid = null, recibos = [], lineasRec = [], lineasPol = [], gastosPol = [], provs = [], sel = null, nuevo = false, fac = null, ocupado = false;
+    let B = null, polizas = [], pid = null, recibos = [], lineasRec = [], lineasPol = [], gastosPol = [], provs = [], sel = null, nuevo = false, edita = null, fac = null, ocupado = false;
     try { const s0 = Number(sessionStorage.getItem('com-recibos-poliza')); if (s0) { pid = s0; sessionStorage.removeItem('com-recibos-poliza'); } } catch (_) { /* sin sessionStorage */ }
 
     const pol = () => polizas.find((p) => p.id === pid) || null;
@@ -72,31 +72,32 @@
       const cab = `<div class="crc-res"><span>Póliza <b>No. ${p.numero}</b> ${X().marca(p.estado)}</span><span>${vig.length} recibo(s) · <b>${q(vig.reduce((t, r) => t + num(r.total), 0))}</b></span>${pend.length ? `<span class="crc-pe">${ico('ti-clock')} ${pend.length} pendiente(s) de factura · ${q(pend.reduce((t, r) => t + num(r.total), 0))} al costo provisional</span>` : ''}${!editable() && ctx.admin ? `<span class="crc-lock">${ico('ti-lock')} Póliza ${esc(p.estado.toLowerCase())}: solo consulta</span>` : ''}</div>`;
       const items = lista.map((r) => `<button type="button" class="crc-it ${r.id === sel && !nuevo ? 'on' : ''}" data-rc-sel="${r.id}">${marca(r.estado)}<b>Recibo ${r.numero}</b><small>${esc(r.proveedor_nombre)} · ${q(r.total)}</small><small>${fechaHora(r.fecha)}${r.factura_numero ? ` · Factura ${esc([r.factura_serie, r.factura_numero].filter(Boolean).join('-'))}` : ''}</small></button>`).join('');
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico crc-cuerpo">${cab}<div class="crc-grid"><aside class="crc-lista">${items || `<p class="cg-vacio">${ico('ti-receipt-off')} ${recibos.length ? 'Ningún recibo con ese estado.' : 'Sin recibos para esta póliza.'}</p>`}</aside>
-        <section class="crc-det">${nuevo ? vistaNuevo() : rec() ? vistaRecibo(rec()) : `<p class="ck-elige">${ico('ti-receipt-2')} ${editable() ? 'Elige un recibo o registra uno con «Nuevo recibo».' : 'Elige un recibo.'}</p>`}</section></div></div>`;
+        <section class="crc-det">${nuevo ? vistaNuevo(edita ? rec() : null) : rec() ? vistaRecibo(rec()) : `<p class="ck-elige">${ico('ti-receipt-2')} ${editable() ? 'Elige un recibo o registra uno con «Nuevo recibo».' : 'Elige un recibo.'}</p>`}</section></div></div>`;
       window.CUENTAS_XLSX?.ajustarAlto?.(cont);
     }
     const filaDet = (d = {}) => `<tr class="crc-dl"><td><select name="d_tipo">${TIPOS.map((t) => `<option ${d.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td><input name="d_desc" value="${esc(d.descripcion || '')}" placeholder="Detalle del gasto" maxlength="200"></td>
       <td class="num"><input name="d_monto" type="number" step="0.01" min="0" value="${d.monto ?? ''}" placeholder="Monto" required></td><td class="crc-c"><input name="d_costo" type="checkbox" ${d.al_costo === false ? '' : 'checked'} aria-label="Al costo"></td><td><button type="button" class="cg-b ro" data-rc="quitar-l" title="Quitar la línea">${ico('ti-x')}</button></td></tr>`;
-    function vistaNuevo() {
-      const p = pol();
-      return `<form class="crc-form" novalidate><div class="crc-t">${ico('ti-receipt-2')} Nuevo recibo · póliza No. ${p.numero}<small>Número ${(Math.max(0, ...recibos.map((r) => r.numero)) || 0) + 1} (se confirma al guardar)</small></div>
+    function vistaNuevo(r) {
+      const p = pol(), pv0 = r && provs.find((x) => x.id === r.proveedor_id), v = (k) => esc(r?.[k] ?? '');
+      const det0 = r ? lineasRec.filter((l) => l.recibo_id === r.id) : [{ tipo: 'AGENTE ADUANAL' }];
+      return `<form class="crc-form" novalidate><div class="crc-t">${ico(r ? 'ti-edit' : 'ti-receipt-2')} ${r ? `Modificar recibo No. ${r.numero}` : 'Nuevo recibo'} · póliza No. ${p.numero}<small>${r ? `Procesó ${esc(r.usuario || '')} · el número no cambia` : `Número ${(Math.max(0, ...recibos.map((x) => x.numero)) || 0) + 1} (se confirma al guardar)`}</small></div>
         <div class="crc-campos">
-          <label class="campo crc-prov"><span>Proveedor</span><input name="proveedor" list="crc-provs" placeholder="Nombre o código del proveedor" autocomplete="off"></label>
-          <label class="campo"><span>NIT del proveedor</span><input name="nit" placeholder="NIT" autocomplete="off"></label>
-          <label class="campo"><span>Fecha y hora</span><input name="fecha" type="datetime-local" value="${ahoraLocal()}"></label>
+          <label class="campo crc-prov"><span>Proveedor</span><input name="proveedor" list="crc-provs" placeholder="Nombre o código del proveedor" autocomplete="off" value="${r ? esc(pv0 ? `${pv0.nombre_comercial} — ${pv0.codigo}` : r.proveedor_nombre) : ''}"></label>
+          <label class="campo"><span>NIT del proveedor</span><input name="nit" placeholder="NIT" autocomplete="off" value="${v('nit')}"></label>
+          <label class="campo"><span>Fecha y hora</span><input name="fecha" type="datetime-local" value="${ahoraLocal(r?.fecha)}"></label>
           <label class="campo"><span>Procesa</span><input value="${esc(usuario())}" readonly tabindex="-1"></label>
-          <label class="campo"><span>Forma de pago</span><select name="forma_pago">${PAGOS.map((x) => `<option>${x}</option>`).join('')}</select></label>
-          <label class="campo"><span>Referencia del pago</span><input name="referencia_pago" placeholder="No. de boleta o transferencia" maxlength="80"></label>
-          <label class="campo crc-arch"><span>Comprobante de pago</span><input name="comprobante" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"></label>
-          <label class="campo"><span>Observaciones</span><input name="observaciones" maxlength="300"></label>
+          <label class="campo"><span>Forma de pago</span><select name="forma_pago">${PAGOS.map((x) => `<option ${r?.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+          <label class="campo"><span>Referencia del pago</span><input name="referencia_pago" placeholder="No. de boleta o transferencia" maxlength="80" value="${v('referencia_pago')}"></label>
+          <label class="campo crc-arch"><span>${r?.comprobante_ruta ? 'Reemplazar comprobante' : 'Comprobante de pago'}</span><input name="comprobante" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"></label>
+          <label class="campo"><span>Observaciones</span><input name="observaciones" maxlength="300" value="${v('observaciones')}"></label>
         </div>
         <div class="du-tabla cxc-tabla crc-tdet"><table><colgroup><col class="crc-w-t"><col><col class="crc-w-m"><col class="crc-w-c"><col class="crc-w-x"></colgroup>
           <thead><tr><th>Tipo de gasto</th><th>Detalle</th><th class="num">Monto Q</th><th>Al costo</th><th></th></tr></thead>
-          <tbody>${filaDet({ tipo: 'AGENTE ADUANAL' })}</tbody>
-          <tfoot><tr><td><button type="button" class="boton secundario-sm" data-rc="agregar-l">${ico('ti-plus')} Agregar gasto</button></td><td class="num">Total del recibo / pago</td><td class="num crc-total">0.00</td><td colspan="2"></td></tr></tfoot></table></div>
+          <tbody>${det0.map((d) => filaDet(d)).join('')}</tbody>
+          <tfoot><tr><td><button type="button" class="boton secundario-sm" data-rc="agregar-l">${ico('ti-plus')} Agregar gasto</button></td><td class="num">Total del recibo / pago</td><td class="num crc-total">${m2(det0.reduce((t, d) => t + num(d.monto), 0))}</td><td colspan="2"></td></tr></tfoot></table></div>
         <p class="crc-nota">${ico('ti-info-circle')} ${['LIQUIDADA', 'INGRESADA'].includes(p.estado) ? `Los gastos al costo entran a la póliza como costo provisional y se recalcula su costo${p.estado === 'INGRESADA' ? ' (también el del kardex)' : ''}.` : 'Los gastos al costo entran a la póliza como costo provisional; se prorratean al liquidarla.'} Al llegar la factura se sustituyen por ella.</p>
         <p class="modal-error crc-err" role="alert"></p>
-        <div class="crc-acc"><button type="button" class="boton secundario-sm" data-rc="cancelar">Cancelar</button><button type="button" class="boton primario-sm" data-rc="guardar" ${ocupado ? 'disabled' : ''}>${ico('ti-device-floppy')} Guardar recibo</button></div>
+        <div class="crc-acc"><button type="button" class="boton secundario-sm" data-rc="cancelar">Cancelar</button><button type="button" class="boton primario-sm" data-rc="guardar" ${ocupado ? 'disabled' : ''}>${ico('ti-device-floppy')} ${r ? 'Guardar cambios' : 'Guardar recibo'}</button></div>
         <datalist id="crc-provs">${provs.map((x) => `<option value="${esc(`${x.nombre_comercial} — ${x.codigo}`)}"></option>`).join('')}</datalist></form>`;
     }
     function vistaRecibo(r) {
@@ -109,7 +110,7 @@
         : r.estado === 'ANULADO' ? `<div class="crc-box an">${ico('ti-ban')} <div><b>Recibo anulado</b><small>${esc(r.anulado_por || '')} · ${fechaHora(r.anulado_en)} · ${esc(r.motivo_anulacion || '')}</small></div></div>`
         : ed ? vistaLiquidar(r) : `<div class="crc-box">${ico('ti-file-invoice')} <div><b>Factura pendiente</b><small>Se adjunta y liquida desde aquí cuando el proveedor la envíe.</small></div></div>`;
       return `<div class="crc-t">${ico('ti-receipt-2')} Recibo No. ${r.numero} · póliza ${pol().numero} ${marca(r.estado)}
-          <span class="crc-t-acc">${ed ? `<button type="button" class="boton secundario-sm rp-peligro" data-rc="anular">${ico('ti-ban')} Anular</button>` : ''}</span></div>
+          <span class="crc-t-acc">${ed ? `<button type="button" class="boton secundario-sm" data-rc="editar">${ico('ti-edit')} Modificar</button>` : ''}${ed ? `<button type="button" class="boton secundario-sm rp-peligro" data-rc="anular">${ico('ti-ban')} Anular</button>` : ''}</span></div>
         <div class="crc-datos"><span><small>Proveedor</small>${esc(r.proveedor_nombre)}</span><span><small>NIT</small>${esc(r.nit || '—')}</span><span><small>Fecha y hora</small>${fechaHora(r.fecha)}</span><span><small>Procesó</small>${esc(r.usuario || '—')}</span>
           <span><small>Forma de pago</small>${esc(r.forma_pago || '—')}${r.referencia_pago ? ` · ${esc(r.referencia_pago)}` : ''}</span><span class="crc-comp"><small>Comprobante de pago</small>${comp}${editable() && r.estado !== 'ANULADO' ? `<label class="cg-b" title="${r.comprobante_ruta ? 'Reemplazar' : 'Adjuntar'} el comprobante (boleta de depósito o transferencia)">${ico('ti-paperclip')}<input type="file" data-rc-comp="${r.id}" accept=".pdf,.jpg,.jpeg,.png,.webp" hidden></label>` : ''}</span></div>
         ${r.observaciones ? `<p class="crc-nota">${esc(r.observaciones)}</p>` : ''}
@@ -161,7 +162,9 @@
       const malo = det.findIndex((d) => !(d.monto > 0)); if (malo >= 0) { const i = fm.querySelectorAll('[name=d_monto]')[malo]; i.classList.add('crc-falta'); i.focus(); err.textContent = `Falta el monto del gasto ${malo + 1} (${det[malo].tipo}): escríbelo en la columna «Monto Q» antes de guardar.`; return; }
       const total = r2(det.reduce((s, d) => s + d.monto, 0));
       const nuevos = det.map((d, i) => ({ id: -1 - i, al_costo: d.al_costo, monto_q: d.monto, iva_q: 0 }));
-      const c = costeo([...gastosPol, ...nuevos]);
+      const r0 = edita ? rec() : null, c = costeo([...(r0 ? sinRecibo(r0.id) : gastosPol), ...nuevos]);
+      const datos = { proveedor_id: pv?.id || null, proveedor_nombre: pv?.nombre_comercial || t.toUpperCase(), nit: el.nit.value.trim(), fecha: el.fecha.value ? new Date(el.fecha.value).toISOString() : null, forma_pago: el.forma_pago.value, referencia_pago: el.referencia_pago.value, observaciones: el.observaciones.value };
+      if (r0) return guardarCambios(r0, fm, err, datos, det, total, c);
       if (!confirm(`¿Registrar el recibo de ${pv?.nombre_comercial || t.toUpperCase()} por ${q(total)} en la póliza ${p.numero}?${c.C ? `\n\nCosto total de la póliza ${q(p.costo_total_q)} → ${q(c.t.costo_total_q)} (provisional)` : ''}`)) return;
       ocupado = true; fm.querySelector('[data-rc="guardar"]').disabled = true; err.textContent = '';
       try {
@@ -173,6 +176,23 @@
         window.FIN.aviso(`Recibo ${data.numero} registrado por ${q(data.total)}${aviso}`);
         return cargar();
       } catch (e) { ocupado = false; fm.querySelector('[data-rc="guardar"]').disabled = false; err.textContent = falta521(e) ? 'Falta ejecutar en Supabase el script 521 (recibos de gastos).' : window.UI.traducirError(e); }
+    }
+    async function guardarCambios(r, fm, err, datos, det, total, c) {
+      const p = pol(), el = fm.elements;
+      if (!confirm(`¿Guardar los cambios del recibo ${r.numero}?\n\nTotal ${q(r.total)} → ${q(total)}${c.C ? `\nCosto total de la póliza ${q(p.costo_total_q)} → ${q(c.t.costo_total_q)} (provisional)` : ''}`)) return;
+      ocupado = true; fm.querySelector('[data-rc="guardar"]').disabled = true; err.textContent = '';
+      try {
+        const { error } = await sb.rpc('com_recibo_actualizar', { p_recibo: r.id, p_datos: datos, p_detalle: det, p_lineas: c.l, p_totales: c.t });
+        if (error) throw error;
+        const file = el.comprobante.files[0]; let aviso = '';
+        if (file) { try { const ruta = await subir(file, `${r.id}-pago`); const u = await sb.from('com_recibos').update({ comprobante_ruta: ruta, comprobante_nombre: file.name }).eq('id', r.id); if (u.error) throw u.error; } catch (e) { aviso = ` · el comprobante no se subió (${window.UI.traducirError(e)})`; } }
+        nuevo = false; edita = null; ocupado = false;
+        window.FIN.aviso(`Recibo ${r.numero} modificado · total ${q(total)}${aviso}`);
+        return cargar();
+      } catch (e) {
+        ocupado = false; fm.querySelector('[data-rc="guardar"]').disabled = false;
+        err.textContent = /com_recibo_actualizar|schema cache|could not find/i.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 522 (modificar recibos).' : window.UI.traducirError(e);
+      }
     }
     async function leerFactura(files) {
       const r = rec(); if (!r) return;
@@ -251,8 +271,9 @@
       const it = e.target.closest('[data-rc-sel]'); if (it) { sel = Number(it.dataset.rcSel); nuevo = false; if (fac?.recibo !== sel) fac = null; return pintar(); }
       const b = e.target.closest('[data-rc]'); if (!b) return;
       const a = b.dataset.rc;
-      if (a === 'nuevo') { if (!editable()) return; nuevo = true; return pintar(); }
-      if (a === 'cancelar') { nuevo = false; return pintar(); }
+      if (a === 'nuevo') { if (!editable()) return; nuevo = true; edita = null; return pintar(); }
+      if (a === 'editar') { if (!editable() || rec()?.estado !== 'PENDIENTE') return; nuevo = true; edita = sel; return pintar(); }
+      if (a === 'cancelar') { nuevo = false; edita = null; return pintar(); }
       if (a === 'agregar-l') { const tb = b.closest('table').querySelector('tbody'); tb.insertAdjacentHTML('beforeend', filaDet({ tipo: 'OTROS' })); tb.lastElementChild.querySelector('[name=d_desc]').focus(); return; }
       if (a === 'quitar-l') { const tb = b.closest('tbody'); if (tb.children.length > 1) b.closest('tr').remove(); totalForm(); return; }
       if (a === 'guardar') return guardar();

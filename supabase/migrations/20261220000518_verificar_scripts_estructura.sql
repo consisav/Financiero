@@ -1,4 +1,4 @@
--- 518 · Verificación de los scripts de estructura recientes (455 a 521). SOLO LEE, no cambia nada.
+-- 518 · Verificación de los scripts de estructura recientes (455 a 522). SOLO LEE, no cambia nada.
 -- Cada fila dice si el script quedó aplicado (APLICADO) o si falta ejecutarlo (FALTA). Los lotes de datos
 -- se verifican con sus propios scripts: 494 (lote del 02 al 14-12) y 511 (lote del 15 al 18-12).
 with c (script, que, ok) as (values
@@ -27,6 +27,7 @@ with c (script, que, ok) as (values
   (521, 'Tablas com_recibos y com_recibo_lineas (recibos de gastos)', to_regclass('public.com_recibos') is not null and to_regclass('public.com_recibo_lineas') is not null),
   (521, 'Funciones com_recibo_registrar, com_recibo_liquidar y com_recibo_anular', to_regprocedure('public.com_recibo_registrar(bigint, jsonb, jsonb, jsonb, jsonb)') is not null and to_regprocedure('public.com_recibo_liquidar(bigint, jsonb, jsonb, jsonb, jsonb)') is not null and to_regprocedure('public.com_recibo_anular(bigint, text, jsonb, jsonb)') is not null),
   (521, 'com_gastos_actualizar acepta pólizas ingresadas', coalesce((select pg_get_functiondef('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)'::regprocedure) like '%com_aplicar_costeo%'
-       where to_regprocedure('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)') is not null), false))
+       where to_regprocedure('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)') is not null), false)),
+  (522, 'Función com_recibo_actualizar (modificar recibos pendientes)', to_regprocedure('public.com_recibo_actualizar(bigint, jsonb, jsonb, jsonb, jsonb)') is not null)
 )
 select case when ok then 'APLICADO' else 'FALTA' end as estado, script, que as verificacion from c order by ok, script;
