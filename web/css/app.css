@@ -9448,3 +9448,13 @@ tr.abierta td { background: var(--acento-fondo); }
 .cg-pv { display: flex; align-items: center; gap: 6px; margin-top: 3px; flex-wrap: wrap; } .cg-nit-t { font-size: 11.5px; color: var(--tenue); }
 .cg-t input.cg-nit { width: 110px; padding: 2px 6px; font-size: 12px; } .cg-t input.cg-nit.mal { border-color: #dc2626; background: #fef2f2; }
 .cg-pv-c { display: block; font-size: 11.5px; color: var(--tenue); }
+/* Gastos de la póliza: compacto para que quepa completo en la ficha sin desplazarse. */
+.cg-tab { gap: 6px; }
+.cg-drop { padding: 5px 12px; gap: 10px; } .cg-drop > i { font-size: 20px; } .cg-drop > span:first-of-type { flex-direction: row; align-items: baseline; gap: 10px; flex-wrap: wrap; } .cg-drop b { font-size: 13px; }
+.cg-t td { padding: 3px 6px; } .cg-t th { padding: 4px 6px; white-space: nowrap; }
+.cg-t tfoot td { padding: 4px 6px; }
+.cg-pro { gap: 4px; padding-top: 6px; }
+.cg-vacio { margin: 0; padding: 6px 10px; font-size: 12.5px; color: var(--tenue); background: var(--fondo); border-radius: var(--radio); }
+.cg-lista .cg-pv-c { display: inline; font-size: 11px; margin-left: 4px; color: var(--tenue); } .cg-lista .cg-pv-c i { margin: 0 2px 0 0; }
+.cg-drop .boton { height: 26px; padding: 0 10px; font-size: 12.5px; }
+.cg-cab .boton { height: 28px; } .cg-lista .cg-b { width: 24px; height: 22px; }
