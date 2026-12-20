@@ -227,27 +227,52 @@
   });
 
   // ===================== IMPORTACIONES · Integración contable =====================
-  function asientoImportacion(p, gastos, C) {
-    const gi = r2(sum(gastos.filter((g) => g.al_costo).map((g) => g.iva_q)));
-    const acre = r2(num(p.costo_total_q) - num(p.cif_q) - num(p.dai_q) + gi);
+  // Partida de la póliza separada por elementos: FOB, flete, seguro, DAI y cada factura de gastos locales al inventario (al costo),
+  // el IVA de la DUCA y el de los gastos como crédito fiscal, y cada obligación con su acreedor.
+  function asientoImportacion(p, gastos, C, lineas = []) {
     const L = (k, falta, concepto, debe, haber) => ({ cuenta: C.cuenta(k), falta, concepto, debe: r2(debe), haber: r2(haber) });
-    return [L('INVENTARIO', 'Inventarios', `Mercadería importada · póliza ${p.numero}`, p.costo_total_q, 0),
-      L('IVA_CREDITO', 'IVA crédito fiscal', 'IVA de importación y de gastos', num(p.iva_q) + gi, 0),
-      L('PROV_EXTERIOR', 'Proveedores del exterior', `${p.proveedor_nombre} · valor CIF`, 0, p.cif_q),
-      L('TRIBUTOS', 'DAI e IVA de importación por pagar', `DAI e IVA · DUCA ${p.duca || ''}`.trim(), 0, num(p.dai_q) + num(p.iva_q)),
-      L('ACREEDORES', 'Acreedores de comercio exterior', 'Gastos de importación (agente, almacenaje, fletes)', 0, acre)].filter((l) => l.debe || l.haber);
+    const cif = r2(p.cif_q), dai = r2(p.dai_q), iva = r2(p.iva_q), n = p.numero;
+    const de = (k) => r2(sum(lineas.map((l) => l[k]))) || r2(p[k]);
+    const fob = de('fob_q'), flete = de('flete_q'), seguro = r2(cif - fob - flete);
+    const partido = fob > 0 && flete >= 0 && seguro >= 0 && Math.abs(r2(fob + flete + seguro) - cif) < 0.005;
+    const gs = gastos.filter((g) => g.al_costo && r2(g.monto_q));
+    const doc = (g) => (g.autorizacion ? [g.serie, g.numero_factura].filter(Boolean).join('-') : g.documento) || '';
+    const quien = (g) => String(g.proveedor || g.tipo || 'Gasto').replace(/,?\s*(S\.?\s?A\.?|SOCIEDAD ANONIMA)\s*$/i, '').trim();
+    const ivaG = r2(sum(gs.map((g) => g.iva_q)));
+    // Diferencia por redondeo entre el costo guardado y la suma de sus partes: se ajusta en la línea del FOB (o del CIF).
+    const partes = r2(cif + dai + sum(gs.map((g) => r2(g.monto_q))));
+    const dif = r2(num(p.costo_total_q) - partes), ajuste = Math.abs(dif) <= 1 ? dif : 0;
+    const D = [];
+    if (partido) {
+      D.push(L('INVENTARIO', 'Inventarios', `Valor FOB · póliza ${n}`, fob + ajuste, 0));
+      D.push(L('INVENTARIO', 'Inventarios', `Flete internacional · póliza ${n}`, flete, 0));
+      D.push(L('INVENTARIO', 'Inventarios', `Seguro · póliza ${n}`, seguro, 0));
+    } else D.push(L('INVENTARIO', 'Inventarios', `Valor CIF · póliza ${n}`, cif + ajuste, 0));
+    D.push(L('INVENTARIO', 'Inventarios', `DAI · póliza ${n}`, dai, 0));
+    gs.forEach((g) => D.push(L('INVENTARIO', 'Inventarios', ['Gasto local', quien(g), doc(g)].filter(Boolean).join(' · '), g.monto_q, 0)));
+    D.push(L('IVA_CREDITO', 'IVA crédito fiscal', `IVA de importación · DUCA ${p.duca || 'póliza ' + n}`, iva, 0));
+    D.push(L('IVA_CREDITO', 'IVA crédito fiscal', 'IVA de las facturas de gastos locales', ivaG, 0));
+    const H = [];
+    if (partido) {
+      H.push(L('PROV_EXTERIOR', 'Proveedores del exterior', `${p.proveedor_nombre} · valor FOB`, 0, fob + ajuste));
+      H.push(L('ACREEDORES', 'Acreedores de comercio exterior', `Flete internacional · póliza ${n}`, 0, flete));
+      H.push(L('ACREEDORES', 'Acreedores de comercio exterior', `Seguro · póliza ${n}`, 0, seguro));
+    } else H.push(L('PROV_EXTERIOR', 'Proveedores del exterior', `${p.proveedor_nombre} · valor CIF`, 0, cif + ajuste));
+    H.push(L('TRIBUTOS', 'DAI e IVA de importación por pagar', `DAI ${fmt.monto(dai)} + IVA ${fmt.monto(iva)} · ${p.duca ? `DUCA ${p.duca}` : `póliza ${n}`}`, 0, dai + iva));
+    gs.forEach((g) => H.push(L('ACREEDORES', 'Acreedores de comercio exterior', [quien(g), doc(g)].filter(Boolean).join(' · '), 0, num(g.monto_q) + num(g.iva_q))));
+    return [...D, ...H].filter((l) => l.debe || l.haber);
   }
   window.PANTALLAS['com-imp-contable'] = (cont) => bandeja(cont, {
     titulo: 'Integración contable · Importaciones', icono: 'ti-file-invoice', grupo: 'Import. y export. · Importaciones',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'PENDIENTES' }),
     filtros: (f) => anioF(f) + verF(f, ['PENDIENTES', 'CONTABILIZADAS', 'TODAS']),
-    guia: 'Partida de cada póliza liquidada: inventario al costo y el IVA de importación como crédito fiscal, contra el proveedor del exterior, los tributos de aduana y los acreedores de los gastos.',
+    guia: 'Partida de cada póliza liquidada, separada por elementos: valor FOB, flete, seguro, DAI y cada factura de gastos locales al inventario al costo; el IVA de la DUCA y el de los gastos como crédito fiscal; contra el proveedor del exterior, los acreedores del flete, el seguro y los gastos, y los tributos de aduana.',
     async leer(ctx, st) {
       const { sb } = ctx, f = st.f;
       const ps = (await sb.from('com_polizas').select('*').eq('localidad_id', ctx.sel.loc).in('estado', ['LIQUIDADA', 'INGRESADA']).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false })).data || [];
       const ids = ps.map((p) => p.id);
-      const [gs, gen, C] = await Promise.all([ids.length ? porLotes(ids, (x) => sb.from('com_gastos').select('*').in('poliza_id', x)) : [], partidasDe(ctx, 'IMPORTACIÓN'), contable(ctx)]);
-      return { ps, gs, gen, C };
+      const [gs, ls, gen, C] = await Promise.all([ids.length ? porLotes(ids, (x) => sb.from('com_gastos').select('*').in('poliza_id', x)) : [], ids.length ? porLotes(ids, (x) => sb.from('com_poliza_lineas').select('*').in('poliza_id', x)) : [], partidasDe(ctx, 'IMPORTACIÓN'), contable(ctx)]);
+      return { ps, gs, ls, gen, C };
     },
     ids: (st) => st.d.ps.filter((p) => st.f.ver === 'TODAS' || (st.f.ver === 'CONTABILIZADAS') === st.d.gen.has(p.id)).map((p) => p.id),
     kpis(ctx, st) {
@@ -262,7 +287,7 @@
         filas: ps.filter((p) => ids.includes(p.id)).map((p) => { const g = gen.get(p.id); return { valores: [p.numero, fmt.fechaDia(p.fecha), p.proveedor_nombre, r2(p.costo_total_q), r2(p.iva_q), g ? `No. ${g.numero} · ${String(g.mes).padStart(2, '0')}/${g.anio}` : 'Pendiente'], attr: `data-d="${p.id}"` }; }) };
     },
     detalle(ctx, st) {
-      const p = st.d.ps.find((x) => x.id === st.sel), ls = asientoImportacion(p, st.d.gs.filter((g) => g.poliza_id === p.id), st.d.C);
+      const p = st.d.ps.find((x) => x.id === st.sel), ls = asientoImportacion(p, st.d.gs.filter((g) => g.poliza_id === p.id), st.d.C, (st.d.ls || []).filter((l) => l.poliza_id === p.id));
       st.asiento = ls;
       const fecha = String(p.ingresada_en || p.liquidada_en || p.fecha).slice(0, 10);
       return `<section class="pr-cab"><div class="pr-id"><small>Póliza de importación</small><b>No. ${p.numero}</b>${X().marca(p.estado)}</div><div class="pr-datos"><span><small>DUCA</small>${esc(p.duca || '—')}</span><span><small>Proveedor</small>${esc(p.proveedor_nombre)}</span><span><small>CIF</small>${q(p.cif_q)}</span><span><small>DAI</small>${q(p.dai_q)}</span><span><small>Gastos</small>${q(p.gastos_q)}</span></div></section>
