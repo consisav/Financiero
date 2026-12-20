@@ -1,7 +1,7 @@
 {
- "version": "2026.11b",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Compras",
- "resumen": "Proveedores, órdenes de compra, ingreso de compras de bienes y servicios, notas, anticipos, consignación, contraseñas de pago, cuentas por pagar, kardex y costos.",
+ "resumen": "Proveedores, órdenes de compra, ingreso de compras de bienes y servicios con lector de código de barras, carga de facturas SAT y XML FEL, notas, anticipos, consignación, contraseñas de pago, cuentas por pagar, kardex, costos y precios de proveedores.",
  "nombresTablas": {
   "proveedores": "Proveedores",
   "compras_saldo": "Compras y su saldo",
@@ -22,12 +22,13 @@
    "tipo": "indice",
    "titulo": "Contenido",
    "puntos": [
-    "Catálogos: Proveedores y Bodegas",
-    "Registros › Compras: Clasificación compras y Tipo documento",
-    "Registros › Órdenes de compra: solicitud, autorización, aprobación e ingreso de mercadería",
-    "Registros › Procesar Compras: ingreso, anticipos, notas, consignación y contraseñas",
-    "Registros › Cuentas x Pagar: consolidado mensual, general y por periodo",
-    "Mantenimientos › Inventarios: Kardex de Productos y Análisis de Costos",
+    "Catálogos › Generales: Clasificación compras, Tipo documento, productos (medidas, clasificación, presentaciones, tipos de precio, Productos y servicios) y Parámetros módulo",
+    "Catálogos › Proveedores: Proveedores y Bodegas",
+    "Registros › Órdenes de compra: solicitud, autorización, aprobación, ingreso de mercadería y consulta",
+    "Registros › Procesar Compras: ingreso de compras (paletas y lector), consulta, anticipos, notas, consignación y contraseñas",
+    "Procesos: Carga Facturas SAT (con detalle contable por factura), Carga XML FEL y Operaciones SAT",
+    "Procesos › Cuentas x Pagar: consolidados, CXP por periodo, estado de cuenta y antigüedad de saldos",
+    "Mantenimientos: Kardex de Productos, Análisis de Costos y Listas de precios de proveedores",
     "Reportes: Compras por período, por proveedor, Cuentas por pagar y Gráfica de compras"
    ]
   },
@@ -48,7 +49,7 @@
   {
    "tipo": "pantalla",
    "titulo": "Proveedores",
-   "subtitulo": "Compras › Catálogos › Proveedores",
+   "subtitulo": "Compras › Catálogos › Proveedores › Proveedores",
    "puntos": [
     "Datos fiscales: NIT, nombre comercial, nombre fiscal y de emisión del cheque.",
     "Tipo de proveedor, régimen ISR, retenciones y días de crédito.",
@@ -62,7 +63,7 @@
   {
    "tipo": "pantalla",
    "titulo": "Bodegas y clasificaciones",
-   "subtitulo": "Catálogos › Bodegas · Registros › Compras",
+   "subtitulo": "Catálogos › Proveedores › Bodegas · Catálogos › Generales",
    "puntos": [
     "Bodegas generales y sub-bodegas, con sus transacciones de entradas, ajustes y traslados.",
     "Clasificación compras: si va al libro de compras, si aplica IVA y si «Aplica inventarios».",
@@ -99,13 +100,13 @@
   {
    "tipo": "pantalla",
    "titulo": "Ingreso de compras",
-   "subtitulo": "Registros › Procesar Compras › Ingreso de compras",
+   "subtitulo": "Registros › Compras › Procesar Compras › Ingreso de compras",
    "puntos": [
-    "Documento: tipo, presentación (mes del libro), año, serie, número, fecha, días de crédito y fecha de pago.",
-    "Proveedor, bodega, régimen ISR, clasificación, tipo de operación y descripción.",
-    "Totales: descuentos, total, subtotal del detalle, base, IVA y saldo.",
-    "Desglose fiscal (combustibles, IDP, exento, INGUAT, DAI…) y retención.",
-    "Pestañas: Artículos o Compras varias, Listado de facturas, Abonos, Contabilidad, Otras funciones y Órdenes de compra."
+    "A la izquierda, los totales (moneda, cambio, descuentos, subtotal, total, base, IVA y saldo) y cuatro paletas plegables: Proveedor, Documento, Desglose fiscal y Retención; cerradas muestran un resumen.",
+    "Proveedor: bodega, régimen ISR, clasificación, tipo de operación, rubro y descripción. Documento: tipo, presentación, serie, número, fecha, días de crédito y fecha de pago.",
+    "A la derecha, el detalle a todo el alto: Artículos o Compras varias, Abonos, Contabilidad, Otras funciones, Órdenes de compra y Listado.",
+    "En Artículos, el lector de código de barras y el buscador agregan productos con su último costo; leer de nuevo suma 1.",
+    "Una compra registrada abre con las paletas plegadas; «Modificar» las vuelve a abrir."
    ]
   },
   {
@@ -113,13 +114,63 @@
    "titulo": "Registrar una compra de bienes",
    "subtitulo": "Clasificación con «Aplica inventarios»",
    "pasos": [
-    "Presiona «Nueva» y elige el tipo de documento y la clasificación (por ejemplo BIENES).",
+    "Presiona «Nueva»; en la paleta «Proveedor» elige el proveedor y la clasificación (por ejemplo BIENES) y en «Documento» el tipo, la serie, el número y la fecha.",
     "Si la mercadería ya se recibió, presiona «…» en «Compra inv.» y elige el ingreso: se llenan proveedor, documento y artículos.",
-    "Si no, escribe el proveedor y agrega los artículos por código o nombre, «Crear producto» o «Cargar detalle Excel».",
-    "Revisa cantidad, costo unitario y descuento; «Costos extras» prorratea fletes y seguros entre los artículos.",
+    "Si no, escanea los artículos en la barra del lector o búscalos en «Buscar artículo por nombre o código…»; también «Crear producto» o «Cargar detalle Excel».",
+    "Revisa cantidad, costo unitario, descuento, lote y vencimiento; «Costos extras» prorratea fletes y seguros entre los artículos.",
     "Presiona «Registrar compra»; luego «Cargar inventario» para los artículos marcados en Inv?.",
     "En Contabilidad presiona «Contabilizar» (o «Crear compra conta») y guarda el detalle contable."
    ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Agregar artículos con el lector de código de barras",
+   "subtitulo": "Ingreso de compras › pestaña Artículos",
+   "pasos": [
+    "Conecta el lector (USB o inalámbrico en modo teclado): al leer escribe el código y envía Enter.",
+    "Con la compra en edición, pon el cursor en «Escanee para agregar el artículo (repetir suma 1)» y lee el código.",
+    "El sistema busca por código de barras, luego por código de producto y por código interno; agrega el artículo con cantidad 1 y su último costo, y pita.",
+    "Si el producto ya está en la compra (sin serie), cada lectura le suma 1 en su fila; las lecturas rápidas no se mezclan.",
+    "Un código que no existe entra como línea amarilla «No existe»: presiona «Crear producto», escribe el nombre y después su costo.",
+    "Revisa al final cantidades, costos, lotes y vencimientos antes de «Registrar compra»."
+   ],
+   "ejemplo": {
+    "titulo": "Ejemplo · Lecturas de una compra",
+    "columnas": [
+     "Lectura",
+     "Código",
+     "Resultado",
+     "Cantidad",
+     "Costo unitario",
+     "Costo total"
+    ],
+    "filas": [
+     [
+      "1-100",
+      "2000300201051",
+      "Acetaminofén 500 mg caja x 100",
+      "100",
+      "Q 32.15",
+      "Q 3,215.00"
+     ],
+     [
+      "101-130",
+      "7401234001253",
+      "Jarabe 120 ml",
+      "30",
+      "Q 26.50",
+      "Q 795.00"
+     ]
+    ],
+    "totales": [
+     "",
+     "",
+     "Subtotal",
+     "130",
+     "",
+     "Q 4,010.00"
+    ]
+   }
   },
   {
    "tipo": "concepto",
@@ -195,27 +246,39 @@
    ]
   },
   {
+   "tipo": "pasos",
+   "titulo": "Carga Facturas SAT con detalle contable",
+   "subtitulo": "Compras › Procesos › Procesos › Carga Facturas SAT",
+   "pasos": [
+    "Descarga de la Agencia Virtual («Consulta de DTE») las facturas recibidas y preséntalas con «Cargar archivo» (.xls, .xlsx o .csv).",
+    "Clasifica cada factura (clasificación y cuenta) o varias a la vez con «Aplicar a seleccionadas».",
+    "Despliega una factura para revisar su «Detalle contable»: el sistema propone inventario o gasto, IVA y proveedor; puedes cambiar cuentas, montos y centro de costo y «Guardar detalle» cuando cuadre.",
+    "Elige el destino («Compras» o «Caja chica» con su caja y subcaja) y presiona «Generar facturas»: las que no cuadran no se generan.",
+    "«Reversar facturas» y «Reversar» deshacen lo generado y la carga mientras no haya partida ni pagos."
+   ]
+  },
+  {
    "tipo": "pantalla",
    "titulo": "Cuentas x Pagar",
-   "subtitulo": "Registros › Cuentas x Pagar",
+   "subtitulo": "Procesos › Cuentas x Pagar",
    "puntos": [
     "Consolidado CXP mensual: año y mes, tipo de fecha (estimada de pago, documento o ingreso), saldo y días de mora.",
     "Consolidado general: el mismo análisis en un rango de fechas, en quetzales.",
     "CXP por periodo: el saldo de cada compra a una fecha, con «Resumen» por proveedor.",
-    "«Est. cuenta»: estado de cuenta del proveedor con cargos, abonos y saldo acumulado.",
-    "«Imprimir» en PDF o Excel con los filtros de proveedor y tipo de proveedor."
+    "Estado de cuenta proveedores: saldo anterior, compras, pagos, saldo final y antigüedad, en PDF o Excel.",
+    "Antigüedad de saldos: saldo por tramos de mora (por vencer, 1-30 … más de 180 días) con indicadores, alertas y gráficas."
    ]
   },
   {
    "tipo": "pantalla",
    "titulo": "Kardex y costos",
-   "subtitulo": "Mantenimientos › Inventarios",
+   "subtitulo": "Mantenimientos › Inventarios · Precios",
    "puntos": [
-    "Kardex de Productos: entradas y salidas de cada producto por bodega, de la más reciente a la más antigua.",
-    "Con medicamentos o perecederos muestra lote, fabricación, vencimiento, existencia por lote y costo promedio.",
-    "Con no perecederos muestra la existencia por serie y la existencia total.",
+    "Kardex de Productos: entradas y salidas de cada producto por bodega, de la más reciente a la más antigua, con costo promedio ponderado.",
+    "Con medicamentos o perecederos muestra lote, fabricación, vencimiento y existencia por lote; con no perecederos, la existencia por serie.",
+    "Las pólizas de importación ingresadas a bodega aparecen con la DUCA como documento y su costo liquidado.",
     "Análisis de Costos: compras del producto, promedio ponderado, descuentos, bonificaciones, notas y costo neto.",
-    "«Subir» y «Bajar» recorren el catálogo; las flechas del teclado también."
+    "Listas de precios de proveedores: último precio, promedio, variación y el mejor precio de los demás proveedores."
    ]
   },
   {
@@ -224,14 +287,14 @@
    "subtitulo": "Compras › Reportes y gráficas › Compras por período",
    "pasos": [
     "Abre Compras › Reportes y gráficas › «Compras por período».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "«Desde» trae el 1 de enero y «Al» la fecha de hoy.",
     "«Contenido»: Resumido (por mes con documentos, IVA, valor y %) o Detallado (cada compra agrupada por mes). Con un producto muestra cantidad y costo promedio.",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A., 2026: 105 compras por Q 3,381,987.65, IVA Q 362,221.82, promedio Q 32,209.41 por documento."
+    "Ejemplo: 105 compras en el año por Q 3,381,987.65, IVA Q 362,355.82 (base Q 3,019,631.83) y promedio Q 32,209.41 por documento."
    ]
   },
   {
@@ -240,14 +303,14 @@
    "subtitulo": "Compras › Reportes y gráficas › Compras por proveedor",
    "pasos": [
     "Abre Compras › Reportes y gráficas › «Compras por proveedor».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "Elige el período con «Desde» y «Al».",
     "«Contenido»: Resumido (un renglón por proveedor) o Detallado (sus documentos con subtotal).",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A., 2026: 12 proveedores; la gráfica muestra los 10 principales con su participación."
+    "Ejemplo: 12 proveedores en el año; la gráfica muestra los 10 principales con su participación."
    ]
   },
   {
@@ -256,14 +319,14 @@
    "subtitulo": "Compras › Reportes y gráficas › Cuentas por pagar",
    "pasos": [
     "Abre Compras › Reportes y gráficas › «Cuentas por pagar».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "En «Saldo al» elige la fecha de corte: el saldo se reconstruye con los pagos hasta ese día.",
     "«Contenido»: Resumido (por proveedor con antigüedad: no vencido, 1-30, 31-60, 61-90 y más de 90 días) o Detallado (cada compra con vencimiento y días de mora).",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A.: 26 proveedores, 306 compras con saldo por Q 2,340,629.62; el proveedor con mayor saldo es VITALIS S.A. con Q 1,966,995.12."
+    "Ejemplo: 26 proveedores y 306 compras con saldo por Q 2,340,629.62; el proveedor con mayor saldo es Distribuidora Norte, S.A. con Q 1,966,995.12."
    ]
   },
   {
@@ -272,9 +335,9 @@
    "subtitulo": "Compras › Reportes y gráficas › Gráfica de compras",
    "pasos": [
     "Abre Compras › Reportes y gráficas › «Gráfica de compras».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "Elige el período con «Desde» y «Al».",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
@@ -290,7 +353,9 @@
     "La fecha de pago sale de los días de crédito del proveedor; revísala en la contraseña.",
     "En monedas extranjeras el tipo de cambio convierte el costo a quetzales; en quetzales el cambio es 1.",
     "Las notas de crédito no pueden pasar del saldo pendiente de la factura de referencia.",
-    "Usa el Kardex para validar existencias antes de devoluciones y notas de crédito."
+    "Usa el Kardex para validar existencias antes de devoluciones y notas de crédito.",
+    "Con el lector, revisa la cantidad de la última línea resaltada: cada lectura repetida suma 1.",
+    "En la Carga Facturas SAT revisa que el detalle contable de cada factura diga «Cuadra» antes de generar."
    ]
   },
   {

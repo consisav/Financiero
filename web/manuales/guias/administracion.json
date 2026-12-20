@@ -3,11 +3,12 @@
   "puntos": [
    "Usuarios del sistema con su código, nombre, correo, empresa activa, rol y estado; abajo la ficha del usuario elegido (empresa y rol, creado, vence clave, empleado, extensión, teléfono, correo de reportes, firma).",
    "Los usuarios migrados del sistema anterior aparecen «Por crear»: se les escribe el correo y «Crear» genera su cuenta.",
-   "Solo el Super Administrador Global puede eliminar usuarios; los demás se desactivan."
+   "Solo el Super Administrador Global puede eliminar usuarios; los demás se desactivan.",
+   "Cada administrador ve solo los usuarios de su organización; al abrir, la lista muestra los de la organización de la empresa activa. El Super Administrador Global puede elegir otra organización o «Todas»."
   ],
   "pasos": [
    "Entra a Administración › Catálogos › Usuarios › Usuarios.",
-   "Filtra por «Organización» y «Localidad» o usa el buscador (usuario, nombre o correo). Los indicadores muestran usuarios, activos, por crear y claves vencidas.",
+   "Al abrir se muestran los usuarios de la organización de la empresa activa (la del encabezado). Filtra por «Localidad» o usa el buscador (usuario, nombre o correo); solo el Super Administrador Global puede elegir otra «Organización» o «Todas». Los indicadores muestran usuarios, activos, por crear y claves vencidas.",
    "Para un usuario que no viene del sistema anterior, presiona «Nuevo usuario»: escribe nombre y correo (el código se propone con el nombre), elige organización, empresa y rol y guarda; la clave temporal aparece una sola vez. Las demás empresas y la firma se agregan con «Modificar».",
    "Para un usuario «Por crear», escribe su correo en la fila y presiona «Crear»: aparece la clave temporal una sola vez («Copiar»); vence hoy y el usuario la cambia al entrar.",
    "Haz clic en un usuario para ver su ficha abajo.",
@@ -90,14 +91,14 @@
      [
       "Organización",
       "Lista",
-      "Todas",
-      "Muestra solo los usuarios de la organización elegida; al cambiarla se reinicia la localidad."
+      "01 · {organizacion}",
+      "Al abrir, la organización de la empresa activa. Los demás usuarios ven solo la suya; el Super Administrador Global ve todas y la opción «Todas»."
      ],
      [
       "Localidad",
       "Lista",
       "{empresa}",
-      "Muestra los usuarios que tienen acceso a esa localidad (como empresa activa o adicional)."
+      "Localidades de la organización elegida: muestra los usuarios que tienen acceso a esa localidad (como empresa activa o adicional)."
      ],
      [
       "Buscar usuario, nombre o correo",
@@ -438,6 +439,12 @@
     "Solo Super Administrador Global",
     "—",
     "Nunca a sí mismo ni a otro Global; si tiene movimientos se desactiva en su lugar."
+   ],
+   [
+    "Organizaciones visibles",
+    "Super Administrador Global: todas; demás: solo la propia",
+    "Organización de la empresa activa",
+    "Limita las organizaciones, localidades y usuarios de la lista."
    ]
   ]
  },
@@ -586,7 +593,38 @@
     "—",
     "Los demás ven «Solo un administrador puede generar usuarios y claves»."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Códigos de usuario propuestos",
+   "columnas": [
+    "Nombre",
+    "Código propuesto",
+    "Cómo se forma"
+   ],
+   "filas": [
+    [
+     "Juan Carlos Tut",
+     "JCtut",
+     "Iniciales J y C + primer apellido."
+    ],
+    [
+     "María José López Herrera",
+     "MJlopez",
+     "Con 4 palabras: dos nombres y dos apellidos."
+    ],
+    [
+     "María José López Hernández",
+     "MJlopez2",
+     "MJlopez ya existe: se agrega un número."
+    ],
+    [
+     "Ana de León",
+     "Adeleon",
+     "«de» se une al apellido; sin tildes ni espacios."
+    ]
+   ],
+   "nota": "La clave generada se muestra una sola vez y vence hoy ({hoy}); el usuario crea la suya al entrar."
+  }
  },
  "modulos": {
   "puntos": [
@@ -1461,11 +1499,12 @@
  },
  "organizaciones": {
   "puntos": [
-   "Organizaciones (grupos) y sus localidades (empresas), con logo, eslogan, ubicación, representante legal, NIT, razón social, venta de productos, contactos y auditoría."
+   "Organizaciones (grupos) y sus localidades (empresas), con logo, eslogan, ubicación, representante legal, NIT, razón social, venta de productos, contactos y auditoría.",
+   "Cada usuario ve solo su organización y sus localidades; el Super Administrador Global ve todas y es el único que crea organizaciones."
   ],
   "pasos": [
    "Entra a Administración › Catálogos › Parámetros › Organizaciones.",
-   "Elige la organización en la lista «Organizaciones» (con «Buscar organización» si hay muchas) o presiona «+ Organización».",
+   "Elige la organización en la lista «Organizaciones» (con «Buscar organización» si hay muchas). Los usuarios que no son Super Administrador Global ven solo la suya; el Global ve todas y puede presionar «+ Organización» para crear una.",
    "En la ficha revisa los datos y la auditoría; «Modificar» abre el formulario: «Organización», «Organización anterior», representante legal, teléfonos, correos, dirección, país, departamento, municipio, «Activa», logo y eslogan.",
    "Elige una localidad en «Localidades de …» o presiona «+ Localidad».",
    "Completa «Nombre comercial», «Razón social», «Siglas», «Empresa anterior», «NIT», «Venta de productos», teléfonos, correos, dirección y ubicación.",
@@ -1507,7 +1546,7 @@
       "+ Organización",
       "Botón",
       "",
-      "Crea una organización (si puedes editar catálogos)."
+      "Crea una organización (solo el Super Administrador Global)."
      ],
      [
       "Buscar organización",
@@ -1519,7 +1558,7 @@
       "Organización",
       "Botón",
       "01 · {organizacion}",
-      "Elige la organización; muestra representante legal y municipio."
+      "Elige la organización; muestra representante legal y municipio. Sin ser Super Administrador Global solo aparece la tuya."
      ],
      [
       "+ Localidad",
@@ -1820,8 +1859,52 @@
     "Imagen propia o heredada",
     "De la organización",
     "Se imprimen en los reportes y documentos de la localidad."
+   ],
+   [
+    "Organizaciones visibles",
+    "Super Administrador Global: todas; demás: solo la propia",
+    "La organización del usuario",
+    "También define quién ve «+ Organización»."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Localidades de una organización",
+   "columnas": [
+    "Localidad",
+    "Razón social",
+    "NIT",
+    "Siglas",
+    "Venta de productos",
+    "Municipio"
+   ],
+   "filas": [
+    [
+     "EMP1 · {empresa}",
+     "Distribuidora del Valle, S.A.",
+     "1234567-8",
+     "DVA",
+     "Medicamentos",
+     "Guatemala"
+    ],
+    [
+     "EMP2 · Farmacia Central",
+     "Farmacias del Valle, S.A.",
+     "7654321-0",
+     "FCE",
+     "Medicamentos",
+     "Mixco"
+    ],
+    [
+     "EMP3 · Bodega Norte",
+     "Logística del Valle, S.A.",
+     "9876543-2",
+     "BNO",
+     "Productos no perecederos",
+     "Cobán"
+    ]
+   ],
+   "nota": "Las localidades sin logo ni eslogan propio usan los de la organización en reportes y documentos."
+  }
  },
  "acceso-sistemas": {
   "puntos": [
@@ -1933,25 +2016,58 @@
     "—",
     "Los demás no la ven."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Acceso por organización y localidad",
+   "columnas": [
+    "Organización / localidad",
+    "Origen",
+    "Módulos"
+   ],
+   "filas": [
+    [
+     "01 · {organizacion} (Toda la organización)",
+     "Configuración propia",
+     "8 de 14"
+    ],
+    [
+     "EMP1 · {empresa}",
+     "Usa la de su organización",
+     "8 de 14"
+    ],
+    [
+     "EMP2 · Farmacia Central",
+     "Configuración propia",
+     "5 de 14"
+    ],
+    [
+     "02 · Grupo Los Altos (Toda la organización)",
+     "Sin restricción",
+     "Todos"
+    ]
+   ],
+   "nota": "Administración no cuenta en el total: siempre está disponible."
+  }
  },
  "datos-personas": {
   "puntos": [
    "Ficha general de una persona (empleado, cliente, paciente, proveedor o médico) para usarla en otras pantallas: generales, identificación, dirección y teléfonos, información laboral, crédito y cuenta contable, contactos.",
-   "Valida el DPI (dígito verificador; de él salen departamento y municipio), el NIT (módulo 11), calcula la edad, separa nombres y apellidos y avisa duplicados."
+   "Valida el DPI (dígito verificador; de él salen departamento y municipio), el NIT (módulo 11), calcula la edad, separa nombres y apellidos y avisa duplicados.",
+   "Una persona guardada se abre en modo consulta: «Modificar» habilita los cambios. Si está ligada a otros registros (empleados, clientes, proveedores, pacientes, médicos, facturas o usuarios) no se cambian tipo, nombres, apellidos, DPI, NIT ni fecha de nacimiento, ni se puede eliminar."
   ],
   "pasos": [
    "Entra a Administración › Registros › Datos Personas.",
    "Elige la «Organización» y la «Localidad (cuentas contables)».",
-   "En «Buscar persona» escribe nombre, apellido, DPI, NIT o código; si existe ábrela, si no presiona «Nueva persona».",
+   "En «Buscar persona» escribe nombre, apellido, DPI, NIT o código y elígela: se abre en modo consulta. Si no existe presiona «Nueva persona» (si hay cambios sin guardar, primero pide confirmación para descartarlos).",
+   "Para cambiar una persona ya guardada presiona «Modificar». Si aparece el aviso «Ligada a …», los campos de identidad quedan bloqueados con candado; lo demás sí se puede modificar.",
    "Elige el «Tipo de persona» y el «Centro de costo»; escribe «Nombres» y «Apellidos» (el código se asigna al guardar).",
    "Llena los datos generales: facturar a, vendedor, zona de venta, direcciones de factura y cobro, fecha de nacimiento (calcula la edad), nacionalidad, NIT, escolaridad, estado civil, profesión, sexo y correo.",
-   "En «Documento de identificación» escribe el DPI: si es válido se llenan departamento y municipio de extensión; el NIT se valida.",
+   "En «Documento de identificación» escribe el DPI: una persona nueva ya trae Guatemala · Guatemala como departamento y municipio (también en la dirección de casa); si el DPI es válido se cambian a los de su extensión. El NIT se valida.",
    "Si ya existe otra persona con ese DPI no deja guardar; con el mismo NIT pide confirmación.",
    "Llena la dirección de casa, los teléfonos (+ para agregar) y los contactos.",
-   "Completa la información laboral, el crédito y la cuenta contable, y los nombres por separado.",
-   "Revisa los clientes asociados con el mismo NIT o DPI.",
-   "Presiona «Guardar». «Desactivar» o «Activar» cambia el estado de una persona ya guardada."
+   "Completa la información laboral, el crédito y la cuenta contable, y los nombres por separado; revisa los clientes asociados con el mismo NIT o DPI.",
+   "Presiona «Guardar»; «Cancelar» descarta los cambios y vuelve al modo consulta.",
+   "«Desactivar» o «Activar» cambia el estado de la persona. «Eliminar» (solo si no está ligada a ningún registro) la borra definitivamente después de confirmar; no se puede deshacer."
   ],
   "campos": [
    [
@@ -2008,16 +2124,40 @@
     "grupo": "Botones",
     "filas": [
      [
+      "Volver a Empleados",
+      "Botón",
+      "",
+      "Solo cuando la ficha se abre desde Nóminas: regresa a esa pantalla (avisa si hay cambios sin guardar)."
+     ],
+     [
       "Nueva persona",
       "Botón",
       "",
-      "Limpia la ficha para crear una persona."
+      "Limpia la ficha para crear una persona; avisa si hay cambios sin guardar."
      ],
      [
       "Desactivar / Activar",
       "Botón",
       "",
       "Cambia el estado de la persona abierta."
+     ],
+     [
+      "Modificar",
+      "Botón",
+      "",
+      "En modo consulta: habilita los campos para cambiarlos."
+     ],
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "En modificación y solo si la persona no está ligada a otros registros: la borra después de confirmar."
+     ],
+     [
+      "Cancelar",
+      "Botón",
+      "",
+      "Descarta los cambios y vuelve a abrir la persona en modo consulta."
      ],
      [
       "Guardar",
@@ -2071,6 +2211,18 @@
       "Enlace",
       "Ya existe … (mismo NIT)",
       "Personas con el mismo DPI, NIT o nombre; clic la abre."
+     ],
+     [
+      "Aviso de persona ligada",
+      "Indicador",
+      "Ligada a Clientes (1), Facturas de venta (12)",
+      "Registros que usan a la persona; bloquea los datos de identidad y la opción de eliminar."
+     ],
+     [
+      "Aviso de modo consulta",
+      "Indicador",
+      "Modo consulta: presiona «Modificar»…",
+      "Aparece al abrir una persona ya guardada."
      ]
     ]
    },
@@ -2182,7 +2334,7 @@
       "Departamento / Municipio",
       "Lista",
       "Guatemala · Mixco",
-      "Lugar de extensión del DPI (se llena solo si el DPI es válido)."
+      "Lugar de extensión del DPI: una persona nueva empieza con Guatemala · Guatemala; al escribir un DPI válido se cambia solo."
      ]
     ]
    },
@@ -2409,8 +2561,65 @@
     "Activa / Inactiva",
     "Activa",
     "Las inactivas aparecen marcadas en la búsqueda."
+   ],
+   [
+    "Modo de la ficha",
+    "Consulta / Modificación",
+    "Consulta al abrir una persona guardada; modificación en una nueva",
+    "«Modificar» pasa a modificación; «Cancelar» o «Guardar» vuelven a consulta."
+   ],
+   [
+    "Integridad referencial",
+    "Ligada a otros registros / sin registros",
+    "—",
+    "Ligada: no se cambian tipo, nombres, apellidos, DPI, NIT ni fecha de nacimiento, y no se puede eliminar."
+   ],
+   [
+    "Departamento y municipio iniciales",
+    "Departamentos y municipios del catálogo",
+    "Guatemala · Guatemala",
+    "Para el DPI y la dirección de casa de una persona nueva; se cambian con sus listas."
    ]
-  ]
+  ],
+  "nota": "Desde la ficha de empleados de Nóminas, esta misma ficha se abre dentro de esa pantalla con el botón «Volver a Empleados»: al guardar regresa al empleado con la persona elegida.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Qué se puede cambiar según la persona",
+   "columnas": [
+    "Código",
+    "Persona",
+    "Tipo",
+    "Ligada a",
+    "Datos de identidad",
+    "Eliminar"
+   ],
+   "filas": [
+    [
+     "1001",
+     "JUAN MANUEL PÉREZ LÓPEZ",
+     "Cliente",
+     "Clientes (1), Facturas de venta (12)",
+     "Bloqueados",
+     "No"
+    ],
+    [
+     "1002",
+     "ANA LUCÍA MORALES DÍAZ",
+     "Empleado",
+     "Empleados (1), Usuarios (1)",
+     "Bloqueados",
+     "No"
+    ],
+    [
+     "1003",
+     "CARLOS ESTUARDO SOTO",
+     "Proveedor",
+     "—",
+     "Se modifican",
+     "Sí"
+    ]
+   ],
+   "nota": "Datos de identidad: tipo de persona, nombres, apellidos, DPI, NIT y fecha de nacimiento. Teléfonos, direcciones, crédito y contactos se modifican siempre."
+  }
  },
  "consulta-personas": {
   "puntos": [
@@ -2677,16 +2886,18 @@
  "backup": {
   "puntos": [
    "Respaldo de la información por organización y localidad en un archivo: Base de datos (SQL), Aplicativo (archivos de la página) o Todo.",
-   "Programación automática (diaria, semanal o mensual) que hace el servidor, destino en una carpeta de la computadora o servidor e historial de respaldos."
+   "Tres tarjetas resumidas (Alcance y contenido, Programación automática y Destino) que se abren con «Editar» o «Cambiar»; indicadores del historial y el historial de respaldos a todo el alto de la pantalla.",
+   "El respaldo se arma por partes y los automáticos se copian por partes: con bases grandes la pantalla ya no se congela."
   ],
   "pasos": [
-   "Entra a Administración › Procesos › Backup.",
-   "Elige la «Organización» y la «Localidad (empresa)» («Todas» solo administradores).",
-   "En «Respaldar» marca Aplicativo, Base de datos o Todo; marca «Comprimir» si quieres el archivo .gz.",
-   "En «Directorio o ruta» indica la carpeta destino y presiona «Elegir carpeta…»; en Chrome o Edge el navegador pide permiso una vez y la recuerda (en otros navegadores el archivo se descarga).",
-   "Presiona «Generar backup ahora»: la barra muestra el avance y el historial registra tablas, registros, tamaño y resultado.",
-   "Para respaldos automáticos (solo Super Administrador) marca «Backup automático», elige Diaria, Semanal o Mensual, «Semana del mes», «Día de la semana» y «Hora de ejecución» y presiona «Guardar programación»; «Probar ahora» lo verifica.",
-   "Si hay respaldos automáticos pendientes, cópialos con «Copiar a la carpeta» o bájalos con «Descargar».",
+   "Entra a Administración › Procesos › Procesos › Backup.",
+   "Revisa el resumen de «Alcance y contenido» (organización, localidad, qué respalda y si va comprimido); para cambiarlo presiona «Editar».",
+   "Elige la «Organización» y la «Localidad (empresa)» («Todas» solo administradores); en «Respaldar» marca Aplicativo, Base de datos o Todo y «Comprimir» si quieres el archivo .gz. Presiona «Cerrar» para volver al resumen.",
+   "En «Destino» presiona «Cambiar» (la primera vez, sin ruta, ya está abierta): escribe el «Directorio o ruta» y presiona «Elegir carpeta…»; en Chrome o Edge el navegador pide permiso una vez y lo recuerda (en otros navegadores el archivo se descarga).",
+   "Presiona «Generar backup ahora»: la barra muestra el avance tabla por tabla y el historial registra tablas, registros, tamaño y resultado.",
+   "Para respaldos automáticos (solo Super Administrador) presiona «Editar» en «Programación automática», marca «Backup automático», elige Diaria, Semanal o Mensual, «Semana del mes», «Día de la semana» y «Hora de ejecución» y presiona «Guardar programación» (la tarjeta vuelve al resumen); «Probar ahora» lo verifica.",
+   "Al abrir la app, a un administrador con permiso de carpeta se le copian solos los backups automáticos de hasta 25 MB. Los demás pendientes se copian con «Copiar a la carpeta» (o «Descargar»); el botón muestra «Copiando…» mientras trabaja.",
+   "Revisa los indicadores (Backups en el historial, Exitosos, Con error, Último, Tamaño del último y Registros del último) y el historial; pasa el puntero sobre el archivo para ver su organización y localidad.",
    "«Backups en Supabase» abre los respaldos del proyecto en el panel de Supabase."
   ],
   "resultado": {
@@ -2695,6 +2906,8 @@
     "Fecha y hora",
     "Origen",
     "Contenido",
+    "Usuario",
+    "Archivo",
     "Tablas",
     "Registros",
     "Tamaño",
@@ -2702,9 +2915,11 @@
    ],
    "filas": [
     [
-     "{hoy} 23:00",
-     "Programado",
-     "Todo",
+     "{hoy} 22:00",
+     "Automático",
+     "Base de datos",
+     "",
+     "backup_bd_TODAS_TODAS_…_220000.sql",
      "186",
      "412,880",
      "38.4 MB",
@@ -2714,12 +2929,29 @@
      "14/11/{anio} 10:15",
      "Manual",
      "Base de datos",
+     "JPEREZ",
+     "01 · EMP1 backup_bd_org01_locEMP1_…_101500.sql.gz",
      "186",
-     "410,120",
-     "36.9 MB",
+     "98,120",
+     "6.9 MB",
+     "Exitoso"
+    ],
+    [
+     "13/11/{anio} 18:02",
+     "Manual",
+     "Aplicativo",
+     "JPEREZ",
+     "backup_aplicativo_…_180200.json.gz",
+     "0",
+     "0",
+     "2.1 MB",
      "Exitoso"
     ]
-   ]
+   ],
+   "puntos": [
+    "Indicadores: Backups en el historial 3 · Exitosos 3 · Con error 0 · Último {hoy} 22:00 · Tamaño del último 38.4 MB · Registros del último 412,880."
+   ],
+   "nota": "La etiqueta antes del archivo indica el código de la organización y de la localidad; sin etiqueta, el respaldo es de todas."
   },
   "elementos": [
    {
@@ -2753,13 +2985,19 @@
       "Aviso de pendientes",
       "Indicador",
       "Hay 2 backups automáticos por copiar",
-      "Con «Copiar a la carpeta» o «Descargar»."
+      "Backups automáticos del servidor aún no copiados; «Copiar a la carpeta» o «Descargar» (muestra «Copiando…» mientras trabaja)."
      ]
     ]
    },
    {
     "grupo": "Alcance y contenido",
     "filas": [
+     [
+      "Resumen y «Editar» / «Cerrar»",
+      "Indicador",
+      "Todas las organizaciones · Todas las localidades · Base de datos · Comprimido",
+      "Resumen de la tarjeta; «Editar» abre los campos y «Cerrar» los oculta."
+     ],
      [
       "Organización",
       "Lista",
@@ -2801,6 +3039,12 @@
    {
     "grupo": "Programación automática",
     "filas": [
+     [
+      "Resumen y «Editar» / «Cerrar»",
+      "Indicador",
+      "Activo · Diaria · 22:00 · Próximo {hoy} 22:00 · Último … Exitoso",
+      "Estado, frecuencia y hora, próximo y último backup; «Editar» abre la programación."
+     ],
      [
       "Backup automático activo/inactivo",
       "Casilla",
@@ -2867,6 +3111,12 @@
     "grupo": "Destino",
     "filas": [
      [
+      "Resumen y «Cambiar» / «Cerrar»",
+      "Indicador",
+      "D:\\Respaldos\\Financiero · Carpeta Financiero · permiso concedido",
+      "Ruta, carpeta elegida y si hay permiso o no coincide; abierta al inicio si aún no hay ruta."
+     ],
+     [
       "Directorio o ruta (computadora o servidor)",
       "Campo",
       "D:\\Respaldos\\Financiero",
@@ -2877,6 +3127,47 @@
       "Botón",
       "",
       "Elige la carpeta (Chrome o Edge); avisa si no coincide con la ruta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores del historial",
+    "filas": [
+     [
+      "Backups en el historial",
+      "Indicador",
+      "3",
+      "Respaldos listados (los 60 más recientes)."
+     ],
+     [
+      "Exitosos",
+      "Indicador",
+      "3",
+      "Respaldos sin error."
+     ],
+     [
+      "Con error",
+      "Indicador",
+      "0",
+      "Se resalta si hay alguno."
+     ],
+     [
+      "Último",
+      "Indicador",
+      "{hoy} 22:00",
+      "Fecha y hora del más reciente."
+     ],
+     [
+      "Tamaño del último",
+      "Indicador",
+      "38.4 MB",
+      "Tamaño del archivo más reciente."
+     ],
+     [
+      "Registros del último",
+      "Indicador",
+      "412,880",
+      "Registros respaldados en el más reciente."
      ]
     ]
    },
@@ -2908,16 +3199,10 @@
       "Quién lo generó."
      ],
      [
-      "Organización / Localidad",
-      "Columna",
-      "Todas",
-      "Alcance."
-     ],
-     [
       "Archivo",
       "Columna",
-      "backup_{hoy}.sql.gz",
-      "Nombre del archivo."
+      "01 · EMP1 backup_bd_org01_locEMP1_….sql.gz",
+      "Nombre del archivo con la etiqueta de organización y localidad (sin etiqueta: todas); al pasar el puntero muestra ambas."
      ],
      [
       "Ruta",
@@ -2994,6 +3279,12 @@
     "Super Administrador y administradores: todas; demás: su organización y localidad",
     "—",
     "Limita la organización y localidad elegibles."
+   ],
+   [
+    "Copia automática al abrir la app",
+    "Backups automáticos de hasta 25 MB",
+    "—",
+    "Solo administradores con permiso de la carpeta; los mayores se copian con «Copiar a la carpeta»."
    ]
   ]
  },
@@ -3002,7 +3293,7 @@
    "Organizaciones con sus localidades: datos fiscales, venta de productos, ubicación y estado."
   ],
   "pasos": [
-   "Entra a Administración › Reportes y gráficas › Organizaciones y localidades.",
+   "Entra a Administración › Reportes y gráficas › Reportes › Organizaciones y localidades.",
    "Elige la «Organización» (una o TODAS) y la «Localidad».",
    "Indica la «Fecha inicial» y la «Fecha final» (fecha de alta).",
    "Elige el «Formato»: PDF o EXCEL.",
@@ -3231,7 +3522,7 @@
    "Módulos, sub módulos y opciones del sistema con los usuarios que tienen acceso."
   ],
   "pasos": [
-   "Entra a Administración › Reportes y gráficas › Módulos y sub módulos.",
+   "Entra a Administración › Reportes y gráficas › Reportes › Módulos y sub módulos.",
    "Elige la «Organización» (una o TODAS) y la «Localidad».",
    "Elige el «Formato»: PDF o EXCEL.",
    "Presiona «Ejecutar reporte» y revisa los totales y el detalle en pantalla.",
@@ -3427,7 +3718,7 @@
    "Roles con sus usuarios asignados y las opciones y permisos que dan."
   ],
   "pasos": [
-   "Entra a Administración › Reportes y gráficas › Roles módulos.",
+   "Entra a Administración › Reportes y gráficas › Reportes › Roles módulos.",
    "Elige la «Organización» (una o TODAS) y la «Localidad».",
    "Indica la «Fecha inicial» y la «Fecha final» (vigencia de la asignación).",
    "Elige el «Formato»: PDF o EXCEL.",
@@ -3666,7 +3957,7 @@
    "Usuarios por organización y localidad con su rol, roles funcionales y estado."
   ],
   "pasos": [
-   "Entra a Administración › Reportes y gráficas › Listado de usuarios.",
+   "Entra a Administración › Reportes y gráficas › Reportes › Listado de usuarios.",
    "Elige la «Organización» (una o TODAS) y la «Localidad».",
    "Indica la «Fecha inicial» y la «Fecha final» (fecha de alta).",
    "Elige el «Formato»: PDF o EXCEL.",
@@ -3902,7 +4193,7 @@
    "Creación de tickets de solicitud o soporte: solicitante, fecha, módulo, requerimiento, prioridad, estado, recurso asignado, adjuntos e historial."
   ],
   "pasos": [
-   "Entra a Administración › Tickets › Generación.",
+   "Entra a Administración › Tickets › Tickets › Generación.",
    "Arriba elige «Organización», «Localidad», «Fecha inicial», «Fecha final», «Módulo», «Prioridad» y «Estado».",
    "Presiona «Nuevo ticket» (o «Modificar» en una fila para abrir uno existente).",
    "Revisa los datos automáticos: organización, localidad, solicitante y fecha y hora.",
@@ -4201,14 +4492,49 @@
     "—",
     "Los demás lo ven en solo consulta."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de tickets",
+   "columnas": [
+    "Ticket",
+    "Fecha",
+    "Solicitante",
+    "Módulo",
+    "Requerimiento",
+    "Prioridad",
+    "Estado",
+    "Recurso asignado"
+   ],
+   "filas": [
+    [
+     "T-0128",
+     "13/11/{anio} 09:12",
+     "JPEREZ",
+     "Caja y Bancos",
+     "No cuadra la conciliación de octubre",
+     "2. Urgente",
+     "EN PROCESO",
+     "MLopez"
+    ],
+    [
+     "T-0129",
+     "14/11/{anio} 15:40",
+     "ASOLIS",
+     "Facturación",
+     "Agregar serie de facturas para la sucursal 2",
+     "1. Normal",
+     "REGISTRADO",
+     "Sin asignar"
+    ]
+   ]
+  }
  },
  "tickets-asignacion": {
   "puntos": [
    "Asigna cada ticket a su responsable con fecha estimada de entrega y define los procesos de la solución."
   ],
   "pasos": [
-   "Entra a Administración › Tickets › Asignación.",
+   "Entra a Administración › Tickets › Tickets › Asignación.",
    "Arriba elige «Organización», «Localidad», «Fecha inicial», «Fecha final», «Módulo» y «Prioridad». En «Asignación» elige Todos, Sin asignar o Asignados.",
    "Elige el ticket (o «Modificar» en su fila).",
    "Revisa los datos del ticket, el requerimiento y el «Historial de asignaciones».",
@@ -4526,18 +4852,57 @@
     "Asignar",
     "Reasignar crea una asignación nueva; modificar corrige la vigente."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Tickets por asignar y asignados",
+   "columnas": [
+    "Ticket",
+    "Fecha",
+    "Solicitante",
+    "Módulo",
+    "Requerimiento",
+    "Prioridad",
+    "Estado",
+    "Recurso asignado",
+    "Entrega"
+   ],
+   "filas": [
+    [
+     "T-0128",
+     "13/11/{anio}",
+     "JPEREZ",
+     "Caja y Bancos",
+     "No cuadra la conciliación de octubre",
+     "2. Urgente",
+     "ASIGNADO",
+     "MLopez",
+     "15/11/{anio}"
+    ],
+    [
+     "T-0129",
+     "14/11/{anio}",
+     "ASOLIS",
+     "Facturación",
+     "Agregar serie de facturas para la sucursal 2",
+     "1. Normal",
+     "REGISTRADO",
+     "Sin asignar",
+     ""
+    ]
+   ],
+   "nota": "Totales del ejemplo: 1 sin asignar · 1 asignado. Procesos de T-0128: 1. Revisar movimientos no conciliados (MLopez, FINALIZADO) · 2. Corregir partida de ajuste (MLopez, EN PROCESO)."
+  }
  },
  "tickets-seguimiento": {
   "puntos": [
    "Estado y avance de los tickets: descripción, estado por color, asignación, tiempo transcurrido, procesos y bitácora de observaciones."
   ],
   "pasos": [
-   "Entra a Administración › Tickets › Seguimiento.",
+   "Entra a Administración › Tickets › Tickets › Seguimiento.",
    "Arriba elige «Organización», «Localidad», «Fecha inicial», «Fecha final», «Módulo», «Prioridad» y «Estado».",
    "Revisa el resumen por estado y los vencidos encima de la lista.",
    "Elige el ticket: ves la gráfica del proceso, el tiempo transcurrido, la fecha de asignación, a quién está asignado y la entrega estimada.",
-   "Revisa los «Procesos de la solución» y su avance (se definen en Tickets › Asignación).",
+   "Revisa los «Procesos de la solución» y su avance (se definen en Tickets › Tickets › Asignación).",
    "En «Observaciones de seguimiento» escribe el avance y presiona «Agregar observación» (fecha y usuario se graban solos).",
    "Para corregir una observación usa el lápiz y «Guardar cambios» o «Cancelar»."
   ],
@@ -4823,7 +5188,7 @@
    "Cierre de los tickets resueltos: quién entrega, quién recibe, tipo de pruebas, observaciones y archivos de prueba."
   ],
   "pasos": [
-   "Entra a Administración › Tickets › Cierre.",
+   "Entra a Administración › Tickets › Tickets › Cierre.",
    "Arriba elige «Organización», «Localidad», «Fecha inicial», «Fecha final», «Módulo» y «Prioridad». En «Cierre» elige Pendientes de cierre, Cerrados o Todos.",
    "Elige el ticket; revisa sus datos y si todos los procesos de la solución están finalizados.",
    "Elige «Usuario que entrega *», «Usuario que recibe *» y «Tipo de pruebas o cierre *».",
@@ -5098,19 +5463,54 @@
     "—",
     "Los demás ven un aviso."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Tickets por cerrar y cerrados",
+   "columnas": [
+    "Ticket",
+    "Descripción",
+    "Prioridad",
+    "Estado",
+    "Asignado a",
+    "Entrega",
+    "Fecha de cierre"
+   ],
+   "filas": [
+    [
+     "T-0128",
+     "No cuadra la conciliación de octubre",
+     "2. Urgente",
+     "RESUELTO",
+     "MLopez",
+     "15/11/{anio}",
+     ""
+    ],
+    [
+     "T-0121",
+     "Reporte de antigüedad de saldos sin totales",
+     "1. Normal",
+     "CERRADO",
+     "MLopez",
+     "08/11/{anio}",
+     "09/11/{anio} 11:30"
+    ]
+   ],
+   "nota": "Cierre de T-0121: entrega MLopez, recibe JPEREZ, tipo PRUEBAS DE USUARIO, con la captura del reporte como archivo de prueba."
+  }
  },
  "tickets-visualizacion": {
   "puntos": [
-   "Todos los tickets de la organización en una tabla: ticket, fecha, solicitante, módulo, requerimiento, prioridad, estado, recurso, asignación, tiempo transcurrido y entrega."
+   "Todos los tickets de la organización en una tabla: ticket, fecha, solicitante, módulo, requerimiento, prioridad, estado, recurso, asignación, tiempo transcurrido y entrega.",
+   "Filtro «Usuario asignado» (Todos, Sin asignar o un usuario): la tabla, los totales, las gráficas y la impresión muestran solo sus tickets. El título «Visualización general» va en la barra superior y los parámetros en una sola línea."
   ],
   "pasos": [
-   "Entra a Administración › Tickets › Visualización General.",
-   "Elige «Localidad», «Fecha inicial», «Fecha final», «Módulo», «Prioridad» y «Estado».",
+   "Entra a Administración › Tickets › Tickets › Visualización General.",
+   "En la línea de parámetros elige «Localidad», «Fecha inicial», «Fecha final», «Módulo», «Prioridad» y «Estado».",
+   "En «Usuario asignado» elige Todos, Sin asignar o un usuario (la lista trae los usuarios de la localidad elegida o de todas las de la organización).",
    "Elige «Ordenar por» y «Orden» (o toca el encabezado de una columna).",
    "Usa la búsqueda por ticket, requerimiento o usuario.",
-   "Revisa las gráficas «Tickets asignados por usuario» y «Tickets por estado de» (elige el usuario).",
-   "Elige el formato PDF o EXCEL y presiona «Imprimir»."
+   "Revisa las gráficas «Tickets asignados por usuario» y «Tickets por estado de»: con un usuario elegido en los parámetros, la segunda muestra el de ese usuario.",
+   "Elige el formato PDF o EXCEL y presiona «Imprimir»: el título del reporte indica el usuario (Todos los usuarios, Tickets sin asignar o Asignados a …) y el archivo .csv lleva su nombre."
   ],
   "reporte": {
    "columnas": [
@@ -5183,6 +5583,12 @@
       "Lista",
       "Todos",
       "Todos o un estado: 1. REGISTRADO, 2. EN REVISIÓN, 3. ASIGNADO, 4. EN PROCESO, 5. EN PRUEBAS, 6. RESUELTO, 7. CERRADO."
+     ],
+     [
+      "Usuario asignado",
+      "Lista",
+      "Todos",
+      "Todos, Sin asignar o un usuario de la localidad elegida (o de todas las localidades de la organización)."
      ],
      [
       "Ordenar por",
@@ -5305,7 +5711,7 @@
       "Tickets por estado de",
       "Gráfica",
       "María López",
-      "Barras por estado del usuario elegido, con abiertos y vencidos."
+      "Barras por estado del usuario elegido en la gráfica o en «Usuario asignado», con abiertos y vencidos."
      ]
     ]
    },
@@ -5316,13 +5722,13 @@
       "PDF",
       "Archivo",
       "Tickets · Visualización general",
-      "Tabla y gráficas con localidad y rango."
+      "Tabla y gráficas con localidad, usuario asignado, rango y orden."
      ],
      [
       "Excel",
       "Archivo",
-      "tickets_{anio}-11-01_{anio}-11-30.csv",
-      "Una fila por ticket."
+      "tickets_maria_lopez_{anio}-11-01_{anio}-11-30.csv",
+      "Una fila por ticket; el nombre lleva el usuario elegido (o «sin_asignar»)."
      ]
     ]
    }
@@ -5351,6 +5757,12 @@
     "Todos, 1. REGISTRADO, 2. EN REVISIÓN, 3. ASIGNADO, 4. EN PROCESO, 5. EN PRUEBAS, 6. RESUELTO, 7. CERRADO",
     "Todos",
     "Filtra por estado."
+   ],
+   [
+    "Usuario asignado",
+    "Todos, Sin asignar o un usuario",
+    "Todos",
+    "Filtra la tabla, los totales, las gráficas y la impresión."
    ],
    [
     "Ordenar por / Orden",

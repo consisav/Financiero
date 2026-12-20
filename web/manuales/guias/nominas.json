@@ -12,14 +12,14 @@
    "En «Persona» elige la persona (la lista muestra por omisión las de tipo EMPLEADO; cámbialo con la lista de tipos) o búscala por nombre, código, DPI o NIT; si no existe presiona «Nueva Persona», créala y al guardar regresas con ella elegida.",
    "Elige el «Tipo de empleado» y deja el «Estado» en ACTIVO; opcionalmente carga la fotografía tocando el recuadro de la foto (JPG, PNG o WebP de hasta 15 MB).",
    "En «Puesto y horario» elige «Unidad organizacional», «Cargo» (si la unidad está vacía o en ADMINISTRACIÓN, toma la unidad del cargo), «Jornada», «Turno», «Fecha ingreso», «Inicio puesto» y, si aplica, «Fin puesto».",
-   "En «Pago y control» elige la «Forma de pago» (TRANSFERENCIA, CHEQUE o EFECTIVO), el «Banco» de Bancos para el pago y la «Cuenta bancaria»; llena «Clave reloj», «# Locker», «Marca reloj» y «Paga horas extra».",
-   "En «IGSS y generales» escribe la «Afiliación IGSS», «Suspendido IGSS», «Días de vacaciones» por año, «Tipo de sangre», «Empleado anterior» y «Paga IRTRA».",
+   "En «Pago y control» elige la «Forma de pago» (TRANSFERENCIA, CHEQUE o EFECTIVO), el «Banco» de Bancos para el pago y la «Cuenta bancaria»; llena «Clave reloj», «# Locker» y marca «Marca reloj», «Paga horas extra» y «Paga IRTRA».",
+   "En «IGSS y generales» escribe la «Afiliación IGSS», «Suspendido IGSS», la «Condición laboral IGSS» (Permanente o Temporal) y el «Tiempo de contrato IGSS» (Tiempo completo o Tiempo parcial) para la planilla electrónica, los «Días de vacaciones» por año y el «Tipo de sangre».",
    "En la pestaña «Cuentas/Confidencial» escribe el «Salario mensual Q *», la «Bonif. incentivo Q», el «Contrato» y el «Tipo de cuenta», y los datos del Informe del Empleador (hijos, pueblo, idioma, discapacidad, carné IRTRA, licencia y contacto de emergencia).",
-   "Presiona «Guardar»: valida la persona, la fecha de ingreso y que la persona no sea ya empleado de la empresa; los datos personales se copian de la persona.",
+   "Presiona «Guardar» (arriba, junto a «Ver Datos Exist.»): valida la persona, la fecha de ingreso y que la persona no sea ya empleado de la empresa; los datos personales se copian de la persona. A la derecha de las pestañas se ve quién actualizó la ficha.",
    "Ya guardado, en «Descuentos» y «Bonificaciones» usa «Todos» o «Selectivos…» para asignar conceptos del catálogo, o crea uno nuevo con el formulario «Nuevo descuento» / «Nueva bonificación» de la izquierda; escribe el porcentaje o el valor y marca «Suspender» si no debe aplicarse.",
    "En «Responsabilidades» y «Records» presiona «Agregar» y completa fecha, clase, descripción, valor, documento y «Devuelto»; cada cambio se guarda al salir del campo.",
    "En «Suspensiones», «Inasistencias» y «Vacaciones» llena el formulario «Agregar» de la izquierda y presiónalo; la tabla de la derecha muestra lo registrado.",
-   "En «Historia» consulta las acciones de personal y las últimas 36 planillas del empleado.",
+   "En «Historia» consulta lado a lado las «Acciones de personal» (con la fecha de la última) y las «Planillas» (últimas 36, con la suma de ingresos, descuentos y líquido); cada tabla se desplaza por separado.",
    "Para dar de baja cambia el «Estado» a BAJA, elige el «Motivo de baja», escribe la «Fecha liquidación» y presiona «Guardar».",
    "Presiona «PDF» o «Excel» para sacar el listado de empleados según «Mostrar»."
   ],
@@ -55,8 +55,8 @@
      [
       "Resumen",
       "Indicador",
-      "25 activos · Planilla Q 168,750.00 · Promedio Q 6,500.00",
-      "Activos, suma de salario + bonificación de los activos y salario promedio."
+      "25 activos",
+      "Empleados activos; al pasar el mouse muestra la planilla mensual (salario + bonificación) y el salario promedio."
      ],
      [
       "Nuevo empleado",
@@ -115,7 +115,7 @@
       "Ver Datos Exist.",
       "Botón",
       "",
-      "Abre la ficha de la persona ligada para consultarla o cambiarla."
+      "Junto a «Guardar»: abre la ficha de la persona ligada para consultarla o cambiarla."
      ],
      [
       "Tipo de empleado",
@@ -224,10 +224,10 @@
       "Control de asistencia y locker."
      ],
      [
-      "Marca reloj / Paga horas extra",
+      "Marca reloj / Paga horas extra / Paga IRTRA",
       "Casilla",
-      "Sí / Sí",
-      "Indicadores de control."
+      "Sí / Sí / Sí",
+      "Control de asistencia, pago de horas extra y aporte IRTRA."
      ]
     ]
    },
@@ -247,6 +247,18 @@
       "Marca al empleado suspendido por el IGSS."
      ],
      [
+      "Condición laboral IGSS",
+      "Lista",
+      "Permanente",
+      "Permanente o Temporal; columna de la planilla electrónica del IGSS."
+     ],
+     [
+      "Tiempo de contrato IGSS",
+      "Lista",
+      "Tiempo completo",
+      "Tiempo completo o Tiempo parcial; columna de la planilla electrónica."
+     ],
+     [
       "Días de vacaciones",
       "Número",
       "15",
@@ -257,24 +269,6 @@
       "Lista",
       "O+",
       "O+, O-, A+, A-, B+, B-, AB+, AB-."
-     ],
-     [
-      "Empleado anterior",
-      "Campo",
-      "",
-      "Código en el sistema anterior."
-     ],
-     [
-      "Paga IRTRA",
-      "Casilla",
-      "Sí",
-      "Indicador del aporte IRTRA."
-     ],
-     [
-      "Actualizó",
-      "Texto",
-      "Usuario y fecha",
-      "Último usuario que modificó la ficha."
      ]
     ]
    },
@@ -495,13 +489,19 @@
       "Acciones de personal",
       "Tabla",
       "No., Tipo, Vigencia, Motivo, Autorizó, Estado",
-      "Acciones registradas del empleado."
+      "Panel izquierdo con la cantidad y la fecha de la última acción."
      ],
      [
       "Planillas",
       "Tabla",
       "Planilla, Tipo, Período, Días, Ingresos, Descuentos, Líquido, Estado",
-      "Últimas 36 planillas en que aparece."
+      "Panel derecho: últimas 36 planillas con la suma de ingresos, descuentos y líquido."
+     ],
+     [
+      "Actualizó",
+      "Texto",
+      "Usuario y fecha",
+      "En la barra de pestañas: último usuario que modificó la ficha."
      ]
     ]
    }
@@ -598,6 +598,10 @@
      "201234567 / 15"
     ],
     [
+     "Condición / Tiempo de contrato IGSS",
+     "Permanente / Tiempo completo"
+    ],
+    [
      "Salario mensual / Bonif. incentivo",
      "Q 6,500.00 / Q 250.00"
     ],
@@ -610,7 +614,7 @@
      "B1 · COMISIÓN POR VENTAS · 2.5 % = Q 162.50"
     ]
    ],
-   "nota": "En la planilla ordinaria mensual: IGSS laboral 4.83 % sobre lo afecto (Q 6,662.50 × 4.83 % = Q 321.80), más el seguro médico de Q 150.00."
+   "nota": "En la planilla ordinaria mensual: afecto a IGSS 6,500.00 + 162.50 = 6,662.50; IGSS laboral 6,662.50 × 4.83 % = Q 321.80, más el seguro médico de Q 150.00. La bonificación incentivo de Q 250.00 no paga IGSS."
   },
   "campos": [
    [
@@ -652,6 +656,11 @@
     "Afiliación IGSS",
     "201234567",
     "Para la planilla del IGSS."
+   ],
+   [
+    "Condición / Tiempo de contrato IGSS",
+    "Permanente / Tiempo completo",
+    "Para la planilla electrónica del IGSS."
    ],
    [
     "Estado / Motivo de baja / Fecha liquidación",
@@ -823,7 +832,8 @@
  "nom-puestos": {
   "puntos": [
    "Puestos (cargos) de la empresa con su unidad organizacional y su salario base de referencia.",
-   "En la ficha del empleado se eligen en «Cargo»; si el empleado tiene la unidad vacía o en ADMINISTRACIÓN, toma la unidad del puesto."
+   "En la ficha del empleado se eligen en «Cargo»; si el empleado tiene la unidad vacía o en ADMINISTRACIÓN, toma la unidad del puesto.",
+   "Cada puesto lleva su «Ocupación IGSS»: el código de ocupación de 4 dígitos que pide la planilla electrónica del IGSS para cada afiliado."
   ],
   "pasos": [
    "Entra a Nóminas › Catálogos › Personal › Puestos y elige la «Empresa» ({empresa}).",
@@ -831,6 +841,7 @@
    "Escribe el «Nombre» del puesto (por ejemplo AUXILIAR CONTABLE); se guarda en mayúsculas al salir del campo.",
    "Elige la «Unidad organizacional» a la que pertenece.",
    "Escribe el «Salario base Q» de referencia del puesto; no debe ser menor al salario mínimo vigente.",
+   "Escribe la «Ocupación IGSS»: el código de 4 dígitos de la ocupación registrado en el IGSS (sin él, la Planilla del IGSS avisa que falta).",
    "Deja marcado «Activo».",
    "Para quitar un puesto presiona la papelera y confirma; si un empleado lo usa, márcalo inactivo.",
    "Presiona «PDF» o «Excel» para sacar el catálogo."
@@ -888,6 +899,12 @@
       "Salario de referencia del puesto."
      ],
      [
+      "Ocupación IGSS",
+      "Campo",
+      "4311",
+      "Código de ocupación de 4 dígitos para la planilla electrónica del IGSS."
+     ],
+     [
       "Activo",
       "Casilla",
       "Sí",
@@ -920,6 +937,12 @@
     "Sí / No",
     "Sí",
     "Marca los puestos vigentes."
+   ],
+   [
+    "Ocupación IGSS",
+    "4 dígitos",
+    "—",
+    "Obligatorio para el archivo de la planilla electrónica del IGSS."
    ]
   ],
   "ejemplo": {
@@ -929,6 +952,7 @@
     "Nombre",
     "Unidad organizacional",
     "Salario base Q",
+    "Ocupación IGSS",
     "Activo"
    ],
    "filas": [
@@ -937,6 +961,7 @@
      "GERENTE GENERAL",
      "ADMINISTRACIÓN",
      "15,000.00",
+     "1120",
      "Sí"
     ],
     [
@@ -944,6 +969,7 @@
      "CONTADOR GENERAL",
      "CONTABILIDAD",
      "8,000.00",
+     "2411",
      "Sí"
     ],
     [
@@ -951,6 +977,7 @@
      "AUXILIAR CONTABLE",
      "CONTABILIDAD",
      "4,500.00",
+     "4311",
      "Sí"
     ],
     [
@@ -958,9 +985,11 @@
      "TÉCNICO INSTALADOR",
      "TÉCNICO",
      "4,200.00",
+     "7411",
      "Sí"
     ]
-   ]
+   ],
+   "nota": "Códigos de ocupación de ejemplo; usa los del catálogo de ocupaciones del IGSS con que la empresa reporta."
   },
   "campos": [
    [
@@ -982,6 +1011,11 @@
     "Salario base Q",
     "4,500.00",
     "Salario de referencia."
+   ],
+   [
+    "Ocupación IGSS",
+    "4311",
+    "Código de ocupación del IGSS."
    ]
   ]
  },
@@ -1200,7 +1234,8 @@
  "nom-parametros": {
   "puntos": [
    "Parámetros de cálculo de la planilla de la empresa: IGSS laboral y patronal, bonificación incentivo, salario mínimo, tabla de ISR de asalariados y frecuencia de pago.",
-   "Define también las cuentas contables de la partida de planilla y, si está instalada, la provisión mensual de prestaciones con sus cuentas de gasto y pasivo."
+   "Define también las cuentas contables de la partida de planilla y, si está instalada, la provisión mensual de prestaciones con sus cuentas de gasto y pasivo.",
+   "Guarda también los datos de la planilla electrónica del IGSS (número patronal, actividad, centro de trabajo y tipo de planilla) con los que se arma el archivo de carga."
   ],
   "pasos": [
    "Entra a Nóminas › Catálogos › Configuración › Parámetros de nómina y elige la «Empresa» ({empresa}); si no tiene parámetros se crean con los valores legales.",
@@ -1211,6 +1246,7 @@
    "Elige la «Frecuencia de pago»: MENSUAL o QUINCENAL (con QUINCENAL las novedades piden la quincena).",
    "En «Cuentas contables de la partida de planilla» escribe o elige de la lista las cuentas de gasto (sueldos, bonificación, Bono 14/aguinaldo/vacaciones, cuota patronal) y de pasivo (IGSS, ISR, préstamos, otros descuentos, sueldos por pagar).",
    "Si aparece «Provisión mensual de prestaciones», escribe los porcentajes de indemnización, aguinaldo, Bono 14 y vacaciones y sus cuentas de gasto y de provisión.",
+   "En la banda «Planilla electrónica del IGSS» escribe el «Número patronal», el «Correo para respuestas del IGSS», la «Actividad económica (código IGSS)», el «Departamento» y el «Municipio» (códigos), los datos del centro de trabajo (código, nombre, dirección, zona, teléfonos y contacto), el «Id» y el «Nombre del tipo de planilla», el «Tipo de afiliado» y el «Período de la planilla», con los mismos códigos registrados en el IGSS.",
    "Presiona «Guardar»: aparece «Parámetros guardados».",
    "Recuerda: si en Mantenimientos hay tabla de ISR del año o cuotas IGSS vigentes, la planilla usa esas en lugar de estos valores."
   ],
@@ -1340,7 +1376,7 @@
      [
       "Indemnización % / Aguinaldo % / Bono 14 % / Vacaciones %",
       "Número",
-      "8.333 / 8.333 / 8.333 / 4.167",
+      "9.72 / 8.33 / 8.33 / 4.17",
       "Porcentaje del salario que se provisiona cada mes (Procesos › Provisión de prestaciones)."
      ],
      [
@@ -1354,6 +1390,59 @@
       "Campo",
       "2.2.01.01…",
       "Cuentas de pasivo de la provisión."
+     ]
+    ]
+   },
+   {
+    "grupo": "Planilla electrónica del IGSS",
+    "filas": [
+     [
+      "Número patronal",
+      "Campo",
+      "12345",
+      "Número patronal de la empresa en el IGSS."
+     ],
+     [
+      "Correo para respuestas del IGSS",
+      "Campo",
+      "planillas@empresa.com",
+      "Correo al que el IGSS responde la carga."
+     ],
+     [
+      "Actividad económica (código IGSS)",
+      "Campo",
+      "452001",
+      "Código de actividad registrado en el IGSS."
+     ],
+     [
+      "Departamento / Municipio (código)",
+      "Número",
+      "1 / 1",
+      "Códigos geográficos del IGSS."
+     ],
+     [
+      "Código / Nombre / Dirección / Zona / Teléfonos / Contacto del centro de trabajo",
+      "Campo",
+      "1 · OFICINAS CENTRALES · 6A. AVENIDA 1-20 · 1",
+      "Centro de trabajo del archivo."
+     ],
+     [
+      "Id / Nombre del tipo de planilla",
+      "Campo",
+      "1 · PLANILLA ORDINARIA",
+      "Tipo de planilla registrado en el IGSS."
+     ],
+     [
+      "Tipo de afiliado",
+      "Lista",
+      "Trabajador con IVS",
+      "Trabajador con IVS o sin IVS."
+     ],
+     [
+      "Período de la planilla",
+      "Lista",
+      "Mensual",
+      "Mensual, Catorcenal o Semanal."
      ]
     ]
    },
@@ -1417,6 +1506,12 @@
     "Mantenimientos / Parámetros",
     "Mantenimientos si existen",
     "La tabla de ISR del año y las cuotas IGSS vigentes mandan sobre estos valores."
+   ],
+   [
+    "Planilla electrónica del IGSS",
+    "Formato 2.2.0",
+    "Códigos del IGSS",
+    "Encabezado, centro de trabajo y tipo de planilla del archivo de Reportes › Planilla del IGSS › «Archivo IGSS»."
    ]
   ],
   "ejemplo": {
@@ -1485,6 +1580,11 @@
     "Cuentas de la partida",
     "6.1.01.01 …",
     "Cuentas de movimiento del catálogo."
+   ],
+   [
+    "Número patronal / Actividad",
+    "12345 / 452001",
+    "Datos de la planilla electrónica del IGSS."
    ]
   ]
  },
@@ -6246,20 +6346,21 @@
   "puntos": [
    "Consulta de todos los empleados de la empresa con sus totales (activos, planilla mensual, promedio, sin afiliación IGSS, sin persona), filtros y búsqueda.",
    "Al elegir uno muestra su detalle: puesto y horario, pago e IGSS, datos personales, descuentos y bonificaciones fijas, préstamos y anticipos, últimas planillas y acciones de personal.",
-   "Es solo de consulta: «Ver ficha» o «Consultar» abren el empleado en Catálogos › Empleados para modificarlo."
+   "Es solo de consulta: «Ver ficha» o el doble clic en la fila abren el empleado en Catálogos › Empleados para modificarlo."
   ],
   "pasos": [
    "Entra a Nóminas › Catálogos › Personal › Consulta de Empleados y elige la «Empresa» ({empresa}).",
    "Elige el «Estado»: Activos (por omisión), Suspendidos, De baja o Todos.",
    "Filtra por «Unidad organizacional» y «Tipo de empleado» o deja «Todos».",
-   "Elige «Ordenar por» (código, nombre, ingreso o salario) o toca los encabezados Código, Empleado, Ingreso o Salario para invertir el orden.",
+   "Elige «Ordenar por» (código, nombre, ingreso o salario) o toca los encabezados Código, Empleado, Ingreso o Total mensual para invertir el orden.",
    "Escribe en el buscador código, nombre, DPI, NIT, afiliación IGSS, puesto o unidad para filtrar mientras escribes.",
    "Revisa la cabecera: empleados listados, activos, planilla mensual (salario + bonificación de los activos), promedio, sin afiliación IGSS y sin persona.",
+   "Revisa la lista: una fila por empleado con Código, Empleado, DPI, Unidad organizacional, Puesto, Ingreso (la antigüedad aparece al pasar el mouse), Total mensual (el desglose salario + bonificación al pasar el mouse) y Estado.",
    "Toca una fila (o selecciónala y presiona Enter) para ver abajo su detalle.",
    "En el encabezado del detalle revisa ingreso, antigüedad, salario, bonificación y total mensual; si está de baja se muestra la fecha y el motivo.",
-   "Revisa los bloques «Puesto y horario», «Pago e IGSS» y «Datos personales».",
+   "Revisa los bloques «Puesto y horario» (jornada, contrato, inicio del puesto, marca reloj, horas extra y vacaciones), «Pago e IGSS» y «Datos personales».",
    "Revisa «Descuentos y bonificaciones fijas» (vigentes o suspendidos), «Préstamos y anticipos» con su saldo, «Últimas planillas» y «Acciones de personal» (últimas 12).",
-   "Presiona «Ver ficha» (o «Consultar» en la fila) para abrir la ficha del empleado.",
+   "Presiona «Ver ficha» en el detalle, o haz doble clic en la fila, para abrir la ficha del empleado.",
    "Presiona «PDF» o «Excel» para sacar el listado filtrado con antigüedad, salario, bonificación y total."
   ],
   "nota": "Usa el indicador «sin persona» para encontrar empleados que aún no están ligados al Catálogo de personas.",
@@ -6309,16 +6410,10 @@
       "Listado con Código, Empleado, DPI, Unidad, Puesto, Tipo, Ingreso, Antigüedad, Salario, Bonificación, Total, Afiliación IGSS y Estado."
      ],
      [
-      "Consultar",
+      "Ver ficha / doble clic",
       "Botón",
       "",
-      "En cada fila, abre la ficha del empleado."
-     ],
-     [
-      "Ver ficha",
-      "Botón",
-      "",
-      "En el detalle, abre la ficha del empleado."
+      "En el detalle o con doble clic en la fila, abre la ficha del empleado."
      ]
     ]
    },
@@ -6370,37 +6465,43 @@
       "Código",
       "Columna",
       "25",
-      "Código del empleado."
+      "Código del empleado; ordena."
      ],
      [
       "Empleado",
       "Columna",
-      "JUAN MANUEL PÉREZ LÓPEZ · DPI 2456789120101",
-      "Nombre y documento."
+      "JUAN MANUEL PÉREZ LÓPEZ",
+      "Nombre; ordena."
      ],
      [
-      "Unidad · puesto",
+      "DPI",
       "Columna",
-      "ADMINISTRACIÓN · AUXILIAR CONTABLE",
-      "Unidad organizacional y puesto."
+      "2456789120101",
+      "Documento personal."
      ],
      [
-      "Tipo",
+      "Unidad organizacional",
       "Columna",
-      "ADMINISTRATIVO",
-      "Tipo de empleado."
+      "ADMINISTRACIÓN",
+      "Unidad del empleado."
+     ],
+     [
+      "Puesto",
+      "Columna",
+      "AUXILIAR CONTABLE",
+      "Cargo del empleado."
      ],
      [
       "Ingreso",
       "Columna",
-      "01/12/2024 · 2 años",
-      "Fecha de ingreso y antigüedad."
+      "01/12/2024",
+      "Fecha de ingreso; la antigüedad sale al pasar el mouse."
      ],
      [
-      "Salario",
+      "Total mensual",
       "Columna",
-      "Q 6,750.00 (Q 6,500.00 + Q 250.00)",
-      "Total mensual con su desglose."
+      "Q 6,750.00",
+      "Salario + bonificación (desglose al pasar el mouse); ordena."
      ],
      [
       "Estado",
@@ -6423,19 +6524,19 @@
       "Puesto y horario",
       "Texto",
       "",
-      "Unidad, puesto, jornada, contrato, inicio del puesto, marca reloj, horas extra y días de vacaciones."
+      "Jornada, contrato, inicio del puesto, marca reloj (y clave), horas extra y días de vacaciones; la unidad y el puesto van en el encabezado."
      ],
      [
       "Pago e IGSS",
       "Texto",
       "",
-      "Forma de pago, banco, cuenta y tipo, afiliación IGSS, suspendido IGSS, IRTRA y carné."
+      "Forma de pago, banco, cuenta y tipo, afiliación IGSS, suspendido IGSS y paga IRTRA."
      ],
      [
       "Datos personales",
       "Texto",
       "",
-      "DPI, NIT, nacimiento, teléfono, correo, estado civil, tipo de sangre y emergencias."
+      "DPI, NIT, nacimiento, teléfono, correo y contacto de emergencia."
      ],
      [
       "Descuentos y bonificaciones fijas",
@@ -6489,9 +6590,9 @@
    "columnas": [
     "Código",
     "Empleado",
-    "Unidad · puesto",
+    "Unidad organizacional · puesto",
     "Ingreso",
-    "Salario",
+    "Total mensual",
     "Estado"
    ],
    "filas": [
@@ -6499,7 +6600,7 @@
      "1",
      "MARÍA JOSÉ CASTILLO RUIZ",
      "ADMINISTRACIÓN · GERENTE GENERAL",
-     "15/01/2019 · 7 años 10 meses",
+     "15/01/2019",
      "Q 15,250.00",
      "ACTIVO"
     ],
@@ -6507,7 +6608,7 @@
      "12",
      "ANA LUCÍA GARCÍA MÉNDEZ",
      "CONTABILIDAD · CONTADORA",
-     "01/03/2022 · 4 años 9 meses",
+     "01/03/2022",
      "Q 8,250.00",
      "ACTIVO"
     ],
@@ -6515,12 +6616,12 @@
      "25",
      "JUAN MANUEL PÉREZ LÓPEZ",
      "ADMINISTRACIÓN · AUXILIAR CONTABLE",
-     "01/12/2026 · menos de 1 mes",
+     "01/12/2026",
      "Q 6,750.00",
      "ACTIVO"
     ]
    ],
-   "nota": "Planilla mensual de los tres: Q 30,250.00; promedio Q 10,083.33."
+   "nota": "Total mensual = salario + bonificación (15,000 + 250; 8,000 + 250; 6,500 + 250). Planilla mensual de los tres: Q 30,250.00; promedio 30,250.00 ÷ 3 = Q 10,083.33."
   },
   "campos": [
    [
@@ -6543,7 +6644,8 @@
  "nom-cargos": {
   "puntos": [
    "Cargos de empleados: es el mismo catálogo de Puestos (código, nombre, unidad organizacional y salario base de referencia), accesible desde Parámetros Nóminas.",
-   "Lo que agregues o cambies aquí se ve en Catálogos › Personal › Puestos y en la lista «Cargo» de la ficha del empleado."
+   "Lo que agregues o cambies aquí se ve en Catálogos › Personal › Puestos y en la lista «Cargo» de la ficha del empleado.",
+   "Cada puesto lleva su «Ocupación IGSS»: el código de ocupación de 4 dígitos que pide la planilla electrónica del IGSS para cada afiliado."
   ],
   "pasos": [
    "Entra a Nóminas › Catálogos › Parámetros Nóminas › Cargos de empleados y elige la «Empresa» ({empresa}).",
@@ -6551,6 +6653,7 @@
    "Escribe el «Nombre» del cargo; se guarda en mayúsculas al salir del campo.",
    "Elige la «Unidad organizacional» del cargo.",
    "Escribe el «Salario base Q» de referencia (no menor al salario mínimo vigente).",
+   "Escribe la «Ocupación IGSS»: el código de 4 dígitos de la ocupación registrado en el IGSS (sin él, la Planilla del IGSS avisa que falta).",
    "Deja marcado «Activo» o desmárcalo si el cargo ya no se usa.",
    "Para quitar un cargo presiona la papelera; si está en uso el sistema pide marcarlo inactivo.",
    "Presiona «PDF» o «Excel» para sacar el catálogo."
@@ -6608,6 +6711,12 @@
       "Salario de referencia."
      ],
      [
+      "Ocupación IGSS",
+      "Campo",
+      "5223",
+      "Código de ocupación de 4 dígitos para la planilla electrónica del IGSS."
+     ],
+     [
       "Activo",
       "Casilla",
       "Sí",
@@ -6634,6 +6743,12 @@
     "Sí / No",
     "Sí",
     "Marca los cargos vigentes."
+   ],
+   [
+    "Ocupación IGSS",
+    "4 dígitos",
+    "—",
+    "Obligatorio para el archivo de la planilla electrónica del IGSS."
    ]
   ],
   "ejemplo": {
@@ -6643,6 +6758,7 @@
     "Nombre",
     "Unidad organizacional",
     "Salario base Q",
+    "Ocupación IGSS",
     "Activo"
    ],
    "filas": [
@@ -6651,6 +6767,7 @@
      "VENDEDOR",
      "VENTAS",
      "4,000.00",
+     "5223",
      "Sí"
     ],
     [
@@ -6658,6 +6775,7 @@
      "SUPERVISOR DE VENTAS",
      "VENTAS",
      "6,500.00",
+     "5222",
      "Sí"
     ],
     [
@@ -6665,9 +6783,11 @@
      "RECEPCIONISTA",
      "ADMINISTRACIÓN",
      "3,900.00",
+     "4226",
      "Sí"
     ]
-   ]
+   ],
+   "nota": "Códigos de ocupación de ejemplo; usa los del catálogo de ocupaciones del IGSS con que la empresa reporta."
   },
   "campos": [
    [
@@ -6684,6 +6804,11 @@
     "Salario base Q",
     "4,000.00",
     "Salario de referencia."
+   ],
+   [
+    "Ocupación IGSS",
+    "5223",
+    "Código de ocupación del IGSS."
    ]
   ]
  },
@@ -7075,7 +7200,7 @@
  },
  "nom-tipos-planilla": {
   "puntos": [
-   "Planillas que maneja la empresa: ordinaria mensual o quincenal, Bono 14, aguinaldo, liquidación y extraordinarias, con lo que calcula cada una (IGSS, ISR, bonificación incentivo, descuentos y partida).",
+   "Planillas que maneja la empresa: ordinaria mensual o quincenal, Bono 14, aguinaldo, liquidación, extraordinarias y comisiones, con lo que calcula cada una (IGSS, ISR, bonificación incentivo, descuentos y partida).",
    "Al elegir un tipo se muestran sus «Operaciones por nómina»: descuentos y bonificaciones que se aplican a todos los empleados en ese tipo de planilla.",
    "La planilla ordinaria usa el tipo ORDINARIA activo de su frecuencia (el de menor código); si la ficha del empleado ya tiene ese descuento o bonificación, manda la ficha."
   ],
@@ -7083,13 +7208,14 @@
    "Entra a Nóminas › Catálogos › Parámetros Nóminas › Tipos de planillas y elige la «Empresa» ({empresa}); si está vacío, se crean los seis tipos básicos.",
    "Revisa los indicadores: tipos, ordinarias y cuántos generan partida.",
    "Presiona «Nuevo»: se agrega NUEVA PLANILLA de clase EXTRAORDINARIA y frecuencia ÚNICA.",
-   "Escribe el «Nombre» y elige la «Clase» (ORDINARIA, BONO 14, AGUINALDO, LIQUIDACIÓN, EXTRAORDINARIA) y la «Frecuencia» (MENSUAL, QUINCENAL, SEMANAL, ÚNICA); una ordinaria no puede ser ÚNICA.",
+   "Escribe el «Nombre» y elige la «Clase» (ORDINARIA, BONO 14, AGUINALDO, LIQUIDACIÓN, EXTRAORDINARIA o COMISIONES) y la «Frecuencia» (MENSUAL, QUINCENAL, SEMANAL, ÚNICA); una ordinaria no puede ser ÚNICA.",
    "Escribe el «Factor» del período (mensual 1.00, quincenal 0.50; de 0.01 a 12) y los «Días mínimo» (0 a 31).",
    "Marca lo que calcula: «IGSS», «ISR», «Bonif. incentivo», «Descuentos» y «Partida»; escribe la «Cuenta contable» y deja «Activo».",
    "Toca la fila del tipo para ver abajo sus «Operaciones por nómina».",
    "En la pestaña «Descuentos» o «Bonificaciones», elige un concepto en «Agregar descuento / bonificación» o presiona «Agregar todos»; se agrega con su valor sugerido.",
    "En cada operación escribe el «Porcentaje %» del salario del período (0 a 100) o el «Valor Q» fijo por planilla y marca «Activo».",
    "Para quitar una operación usa su papelera; el enlace lleva al catálogo de tipos de descuentos o bonificaciones.",
+   "Para pagar comisiones de órdenes de trabajo crea un tipo de clase COMISIONES (por ejemplo COMISIONES TÉCNICOS, MENSUAL, con IGSS y Partida); se elige en Registros › Departamento técnico › Comisiones por órdenes de trabajo, donde también se editan sus marcas y operaciones.",
    "Presiona «PDF» o «Excel» para sacar el catálogo de tipos."
   ],
   "nota": "Si desmarcas «Bonif. incentivo» o «Descuentos» en el tipo ordinario, la planilla no los calcula; si desmarcas IGSS o ISR, no retiene esas cuotas.",
@@ -7142,7 +7268,7 @@
       "Clase",
       "Lista",
       "ORDINARIA",
-      "ORDINARIA, BONO 14, AGUINALDO, LIQUIDACIÓN o EXTRAORDINARIA."
+      "ORDINARIA, BONO 14, AGUINALDO, LIQUIDACIÓN, EXTRAORDINARIA o COMISIONES."
      ],
      [
       "Frecuencia",
@@ -7251,7 +7377,7 @@
   "parametros": [
    [
     "Clase",
-    "ORDINARIA / BONO 14 / AGUINALDO / LIQUIDACIÓN / EXTRAORDINARIA",
+    "ORDINARIA / BONO 14 / AGUINALDO / LIQUIDACIÓN / EXTRAORDINARIA / COMISIONES",
     "EXTRAORDINARIA (nuevo)",
     "Qué planilla representa."
    ],
@@ -7278,6 +7404,12 @@
     "Porcentaje o valor",
     "Valor sugerido del concepto",
     "Se aplica a todos los empleados salvo que su ficha ya tenga el concepto."
+   ],
+   [
+    "Clase COMISIONES",
+    "Operaciones en % de la comisión o valor fijo",
+    "IGSS Sí · ISR No",
+    "Nómina de comisiones de los técnicos: una línea por técnico con el total de su corte."
    ]
   ],
   "ejemplo": {
@@ -9570,26 +9702,31 @@
  },
  "nom-ordenes-trabajo": {
   "puntos": [
-   "Lleva las órdenes del departamento técnico como el talonario en papel: cliente, equipo, motivo, trabajos realizados, técnicos y materiales con su valor.",
-   "Cada orden se imprime en hoja carta con el logo de la empresa para que la firmen el técnico y el encargado del cliente."
+   "Lleva las órdenes del departamento técnico como el talonario en papel: cliente (del catálogo de clientes), equipo, motivo, trabajos realizados, técnicos y materiales con su valor.",
+   "Cada orden guarda su factura de venta FEL y los adjuntos (imagen o PDF de la factura y la orden firmada por el cliente), y se imprime como réplica del formulario «Orden de trabajo» del Departamento Técnico.",
+   "Las órdenes con su factura son la base de Comisiones por órdenes de trabajo."
   ],
   "pasos": [
    "Entra a Nóminas › Registros › Departamento técnico › Órdenes de trabajo y elige la «Empresa» ({empresa}).",
    "La primera vez presiona «Configuración»: escribe el título del departamento, teléfono, correo, sitio web, redes, el «Número inicial» (para seguir el talonario en papel) y los textos de tarifas, condiciones y copias; presiona «Guardar».",
    "Filtra la lista con «Desde», «Hasta» (por fecha de ingreso), «Estado» y el buscador (No., cliente, equipo, técnico).",
-   "Presiona «Nueva orden»: escribe la fecha de «Ingreso *», la «Entrega» si ya se conoce, y elige el «Técnico 1 *» y, si hubo, el «Técnico 2».",
-   "En Datos del cliente escribe el «Nombre de la empresa *» (sugiere clientes de órdenes anteriores), NIT, Dirección, Encargado y Teléfono.",
+   "Presiona «Nueva orden» y escribe la fecha de «Ingreso *» y la «Entrega» si ya se conoce.",
+   "Elige el «Técnico 1 *»: la lista muestra solo empleados activos cuya unidad organizacional o puesto dice «Técnico»; si hubo, elige el «Técnico 2» (su lista excluye al técnico 1).",
+   "En Datos del cliente elige el «Nombre de la empresa *» de la lista (clientes de la empresa con su código y NIT, más los nombres de órdenes anteriores): al elegir un cliente del catálogo se llenan NIT, Dirección, Encargado y Teléfono.",
    "En Datos del equipo escribe «Equipo y marca», «Modelo y serie» y marca el «Motivo del trabajo»: Montaje, Servicio, Reparación, Garantía o Emergencia.",
    "En Descripción del trabajo escribe el «Problema reportado», el «Detalle de la falla», la «Hora inicio», la «Hora salida» y elige la «Tarifa» A o B.",
    "Escribe los «Trabajos realizados», uno por línea.",
    "En Materiales utilizados agrega filas con «Línea» o «Mano de obra» y escribe Cantidad, Unidad, Descripción y Valor Q; el «Total» de la orden se suma solo.",
+   "En «Factura de venta (FEL)» elige la factura en la lista de facturas del NIT del cliente (copia serie, No. DTE, autorización, fecha y monto) o escribe los datos; el indicador dice «Sin facturar», «Igual al total» o la diferencia contra la orden.",
+   "En «Documentos adjuntos» arrastra o elige la imagen o el PDF de la «Factura» y de la «Orden firmada» por el cliente; las fotos se reducen solas y se suben al guardar.",
    "Escribe «Observaciones» y presiona «Guardar»; se valida fecha de ingreso, cliente, técnico, que el técnico 2 sea distinto, que la entrega no sea antes del ingreso y que cada material tenga descripción y valores no negativos.",
-   "Con la orden guardada presiona «Imprimir PDF» para la hoja carta con logo, datos, trabajos, materiales, total, firmas, tarifas, condiciones y distribución de copias.",
+   "Con la orden guardada presiona «Imprimir PDF»: sale el formulario del Departamento Técnico con logo, contacto y redes, N.º en rojo, ingreso y entrega D/M/A con los técnicos, datos del cliente y del equipo, trabajos, materiales con TOTAL Q, la factura si la tiene, firmas, tarifas, condiciones y distribución de copias.",
    "Al terminar el trabajo presiona «Terminar» (pone la entrega en hoy si estaba vacía); una orden TERMINADA se puede «Reabrir» o «Entregar al cliente».",
-   "«Entregar al cliente» deja la orden ENTREGADA y ya no se puede modificar; «Anular» pide el motivo y la marca ANULADA.",
+   "«Entregar al cliente» deja la orden ENTREGADA: ya no cambian sus datos, pero aún puedes completar la factura y los adjuntos con «Guardar factura y adjuntos». «Anular» pide el motivo y la marca ANULADA.",
+   "En los adjuntos usa el ojo para verlos en grande, la flecha para descargarlos y la papelera para quitarlos (se quitan al guardar).",
    "Usa «PDF» o «Excel» para el listado de órdenes del período con cliente, equipo, motivo, técnicos, total y estado."
   ],
-  "nota": "Las órdenes ENTREGADAS y ANULADAS quedan bloqueadas; revisa materiales y total antes de entregarlas.",
+  "nota": "En las empresas que lo tienen habilitado, Facturación › Facturas Ventas tiene el campo «Orden de trabajo»: la orden llena la factura y queda enlazada; al certificarla, la orden guarda sus datos FEL y se marca FACTURADA, y si la factura se anula la orden queda libre para facturarse otra vez.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -9678,8 +9815,8 @@
      [
       "N.º",
       "Texto",
-      "000215",
-      "Número de 6 dígitos; NUEVA mientras no se guarda."
+      "000215 · FACTURADA",
+      "Número de 6 dígitos; NUEVA mientras no se guarda; FACTURADA si tiene factura."
      ],
      [
       "Ingreso *",
@@ -9697,13 +9834,13 @@
       "Técnico 1 *",
       "Lista",
       "{empleado}",
-      "Empleado responsable; obligatorio."
+      "Empleados activos de unidad o puesto «Técnico»; obligatorio."
      ],
      [
       "Técnico 2",
       "Lista",
       "",
-      "Opcional; distinto del técnico 1."
+      "Opcional; la lista excluye al técnico 1."
      ],
      [
       "Total",
@@ -9724,9 +9861,9 @@
     "filas": [
      [
       "Nombre de la empresa *",
-      "Campo",
+      "Lista",
       "INDUSTRIAS EL VOLCÁN, S. A.",
-      "Cliente; sugiere los ya usados."
+      "Clientes de la empresa (código y NIT) y nombres de órdenes anteriores; el cliente del catálogo llena NIT, dirección, encargado y teléfono."
      ],
      [
       "NIT / Dirección / Encargado / Teléfono",
@@ -9807,6 +9944,70 @@
     ]
    },
    {
+    "grupo": "Factura de venta (FEL)",
+    "filas": [
+     [
+      "Elegir factura del cliente",
+      "Lista",
+      "15/11/2026 · A1B2C3D4 2847561234 · Q 1,850.00",
+      "Facturas no anuladas del NIT del cliente; copia sus datos. Con CF se escriben a mano."
+     ],
+     [
+      "Serie / No. DTE / No. de autorización",
+      "Campo",
+      "A1B2C3D4 · 2847561234",
+      "Datos FEL de la factura."
+     ],
+     [
+      "Fecha / Monto Q",
+      "Fecha y Número",
+      "15/11/2026 · 1,850.00",
+      "Fecha y total de la factura."
+     ],
+     [
+      "Estado de la factura",
+      "Indicador",
+      "Igual al total",
+      "«Sin facturar», «Igual al total» o «Q … más/menos que la orden»."
+     ],
+     [
+      "Quitar factura",
+      "Botón",
+      "",
+      "Borra los datos de la factura de la orden."
+     ]
+    ]
+   },
+   {
+    "grupo": "Documentos adjuntos",
+    "filas": [
+     [
+      "Factura",
+      "Archivo",
+      "factura.pdf",
+      "Imagen JPG, PNG o WEBP, o PDF de la factura."
+     ],
+     [
+      "Orden firmada",
+      "Archivo",
+      "orden-firmada.jpg",
+      "Orden firmada por el cliente; la abre «Orden» en Comisiones."
+     ],
+     [
+      "Ver / Descargar / Quitar",
+      "Botón",
+      "",
+      "Vista en grande, descarga y quitar (al guardar)."
+     ],
+     [
+      "Guardar factura y adjuntos",
+      "Botón",
+      "",
+      "En órdenes ENTREGADAS: guarda solo la factura y los adjuntos."
+     ]
+    ]
+   },
+   {
     "grupo": "Pie y estados",
     "filas": [
      [
@@ -9825,7 +10026,7 @@
       "Reabrir / Entregar al cliente",
       "Botón",
       "",
-      "TERMINADA → ABIERTA o ENTREGADA (pide confirmación)."
+      "TERMINADA → ABIERTA o ENTREGADA (pide confirmación); la entregada solo admite factura y adjuntos."
      ],
      [
       "Anular",
@@ -9882,6 +10083,11 @@
     "Cliente."
    ],
    [
+    "NIT / Dirección / Encargado / Teléfono",
+    "1234567-8 · …",
+    "Se llenan al elegir el cliente del catálogo."
+   ],
+   [
     "Equipo y marca",
     "COMPRESOR ATLAS COPCO",
     "Equipo atendido."
@@ -9900,6 +10106,16 @@
     "Materiales",
     "CAPACITOR 50 µF · 350.00",
     "Repuestos y mano de obra con su valor."
+   ],
+   [
+    "Factura FEL",
+    "A1B2C3D4 · 2847561234 · 1,850.00",
+    "Factura de venta de la orden."
+   ],
+   [
+    "Adjuntos",
+    "Factura · Orden firmada",
+    "Respaldo para la comisión."
    ]
   ],
   "ejemplo": {
@@ -9941,7 +10157,484 @@
      "1,850.00"
     ]
    ],
-   "nota": "Cliente INDUSTRIAS EL VOLCÁN, S. A.; técnico {empleado}; ingreso y entrega el mismo día; al entregarla queda bloqueada."
+   "nota": "Cliente INDUSTRIAS EL VOLCÁN, S. A.; técnico {empleado}; total 350.00 + 300.00 + 1,200.00 = 1,850.00; factura FEL A1B2C3D4 2847561234 por Q 1,850.00 («Igual al total»). Con 5 % de comisión el técnico cobra 1,850.00 × 5 % = 92.50."
+  }
+ },
+ "nom-comisiones-ot": {
+  "puntos": [
+   "Calcula la comisión de los técnicos sobre las órdenes de trabajo del período: agrupa las órdenes por técnico (el técnico 1) con su factura FEL, el total de la orden, el % y el valor de la comisión y la casilla «Pagar», con totales por técnico y generales.",
+   "Las comisiones se aprueban en un corte numerado (usuario, fecha y hora de aprobación, y la autorización firmada adjunta); al aprobarlo, las órdenes marcadas quedan en el corte y sus valores se bloquean.",
+   "Con el corte aprobado se genera la nómina de comisiones (tipo de planilla de clase COMISIONES): una línea por técnico con la comisión, IGSS laboral, ISR si se marca, y las bonificaciones y descuentos del tipo; después sigue el flujo de cualquier nómina: aprobar, registrar pago, póliza, recibos y Excel."
+  ],
+  "pasos": [
+   "Entra a Nóminas › Registros › Departamento técnico › Comisiones por órdenes de trabajo y elige la «Empresa» ({empresa}).",
+   "Una sola vez: en Nóminas › Catálogos › Parámetros Nóminas › Tipos de planillas crea un tipo de «Clase» COMISIONES (por ejemplo «COMISIONES TÉCNICOS», frecuencia MENSUAL) con «IGSS» y «Partida» marcados.",
+   "Deja el «Corte» en «Borrador (sin corte)» y escribe «Desde» y «Hasta»: se toman las órdenes por su fecha de ingreso (por omisión del 1 del mes a hoy).",
+   "En «Mostrar» elige «Facturadas» (por omisión), «Todas» o «Sin facturar»; las órdenes ANULADAS y las que ya están en otro corte no aparecen.",
+   "Revisa cada técnico: su encabezado trae el número de órdenes, lo marcado para pagar, el total de sus órdenes y su comisión.",
+   "En cada orden revisa No. y fecha, cliente y equipo (con el técnico 2 si hubo), la factura (serie y número FEL, «registrada, por certificar» o «sin factura») y el «Total orden».",
+   "Presiona «Orden» para abrir la orden de trabajo (o la orden firmada si está adjunta) y «Factura» o «Por certificar» para ver la factura.",
+   "Escribe el «% general» y presiona «Aplicar a todas»: pone ese % en todas las órdenes visibles y calcula Valor Q = Total orden × % ÷ 100.",
+   "Si una orden lleva otro porcentaje, cámbialo en su «% comisión» (recalcula el valor) o escribe directamente el «Valor Q».",
+   "Marca «Pagar» en las órdenes que se pagan en este corte, o usa «Marcar todas» y «Desmarcar».",
+   "Presiona «Guardar»: se graban el %, el valor y la marca de cada orden y el % general queda sugerido para la próxima vez; mientras no guardes se ve «Hay cambios sin guardar».",
+   "Presiona «Nuevo corte»: el período queda como corte numerado POR APROBAR con quién lo elaboró, la fecha y la hora.",
+   "Si cambiaste porcentajes o totales de las órdenes, presiona «Recalcular» (vuelve a calcular cada valor con su % sobre el total de la orden) y luego «Guardar».",
+   "Presiona «Adjuntar autorización firmada» y elige el PDF o la imagen (JPG, PNG o WEBP, hasta 10 MB) firmada por quien autoriza; con «Ver» la abres.",
+   "Presiona «Aprobar comisiones» y confirma: se graban usuario, fecha y hora, las órdenes marcadas quedan en el corte y su %, valor y casilla se bloquean (exige al menos una orden marcada).",
+   "En «Nómina de comisiones» elige el «Tipo de planilla» de clase COMISIONES, la «Fecha de pago» (define el año y mes de la planilla) y la «Forma de pago»: TRANSFERENCIA, CHEQUE, SELECTIVO POR EMPLEADO o EFECTIVO.",
+   "En «Parámetros» del tipo revisa las marcas «IGSS», «ISR», «Bonif. incentivo», «Descuentos» y «Partida» y la «Cuenta contable»; cada cambio se guarda al salir del campo.",
+   "En las pestañas «Descuentos» y «Bonificaciones» agrega con «Agregar descuento» o «Agregar bonificación» las operaciones del tipo y escribe su «Porcentaje %» (sobre la comisión) o su «Valor Q» fijo y «Activo»; la papelera las quita.",
+   "Presiona «Generar (recalcular)»: se crea la nómina de tipo COMISIONES con una línea por técnico; las órdenes cuyo técnico no está en la nómina quedan fuera y se avisa. Mientras esté CALCULADA puedes volver a generarla.",
+   "Revisa la tabla de la nómina (Emp., Nombre, Órdenes, Comisión, Bonificaciones, Total ingresos, IGSS, ISR, Otros desc., Total desc. y Líquido) y presiona «Aprobar nómina»; la aprueba un usuario distinto del que la generó.",
+   "Presiona «Registrar pago» y confirma.",
+   "Con la nómina PAGADA marca «Definitivo» y presiona «Generar póliza»: el número aparece en «Transacción» e «Ir a pólizas» la abre en Contabilidad.",
+   "Imprime «Recibos de pago» (dos por hoja, con las órdenes, ingresos, descuentos, líquido y firma) y descarga el «Excel» de la nómina; «Cheques y pagos» lleva a Procesos › Pago bancario.",
+   "Para corregir un corte aprobado presiona «Revertir aprobación»: solo si su nómina no está APROBADA ni PAGADA; si está CALCULADA pide el motivo y la reversa también. «Reversar» anula solo la nómina (CALCULADA o APROBADA) y «Eliminar corte» borra un corte POR APROBAR conservando las comisiones de las órdenes.",
+   "Usa «PDF» o «Excel» de arriba para el listado de comisiones por técnico con subtotales, total general y marcadas para pagar."
+  ],
+  "nota": "La comisión es ingreso afecto a IGSS; el ISR se retiene en esta nómina solo si el tipo tiene «ISR» marcado (si no, la comisión se suma al ingreso del año en el ajuste anual). La bonificación incentivo no se paga aquí: ya va en la planilla ordinaria.",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) de las órdenes y de la nómina."
+     ],
+     [
+      "Corte",
+      "Lista",
+      "No. 3 · 01/11/2026 al 30/11/2026 · APROBADO",
+      "«Borrador (sin corte)» o un corte guardado; al elegir un corte toma sus fechas."
+     ],
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "01/11/2026 · 30/11/2026",
+      "Rango por fecha de ingreso de la orden; bloqueados en un corte aprobado."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "Facturadas",
+      "Facturadas, Todas o Sin facturar."
+     ],
+     [
+      "Nuevo corte",
+      "Botón",
+      "",
+      "Guarda el período como corte POR APROBAR (con permiso de edición)."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Comisiones por técnico con subtotales, total y marcadas para pagar."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Graba %, valor y casilla de las órdenes cambiadas y las fechas del corte."
+     ]
+    ]
+   },
+   {
+    "grupo": "Banda del corte e indicadores",
+    "filas": [
+     [
+      "Estado del corte",
+      "Indicador",
+      "POR APROBAR / APROBADO",
+      "Con el No. de corte, quién lo elaboró y, si está aprobado, quién, fecha y hora."
+     ],
+     [
+      "Autorización firmada",
+      "Botón",
+      "autorizacion.pdf · Ver",
+      "Abre el documento firmado; «Sin autorización firmada» si falta."
+     ],
+     [
+      "Órdenes / Total órdenes / Facturado (certificado)",
+      "Indicador",
+      "4 · Q 9,200.00 · Q 8,000.00",
+      "Órdenes visibles, suma de sus totales y de las facturas certificadas."
+     ],
+     [
+      "Comisión total",
+      "Indicador",
+      "Q 487.50",
+      "Suma del valor de comisión de las órdenes visibles."
+     ],
+     [
+      "Marcadas para pagar / Comisión a pagar",
+      "Indicador",
+      "3 · Q 427.50",
+      "Órdenes con «Pagar» y su comisión."
+     ]
+    ]
+   },
+   {
+    "grupo": "Barra de cálculo",
+    "filas": [
+     [
+      "% general",
+      "Número",
+      "5.00",
+      "Porcentaje sugerido; se recuerda para la próxima vez al guardar."
+     ],
+     [
+      "Aplicar a todas",
+      "Botón",
+      "",
+      "Pone el % general en todas las órdenes visibles y recalcula su valor."
+     ],
+     [
+      "Marcar todas / Desmarcar",
+      "Botón",
+      "",
+      "Marca o quita «Pagar» en las órdenes visibles."
+     ],
+     [
+      "Hay cambios sin guardar",
+      "Aviso",
+      "",
+      "Recuerda presionar «Guardar»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla de órdenes",
+    "filas": [
+     [
+      "Técnico",
+      "Fila de grupo",
+      "LUIS FERNANDO ORTIZ · 2 órdenes · a pagar Q 262.50",
+      "Técnico 1 de las órdenes, con su total de órdenes, comisión y cuántas se pagan."
+     ],
+     [
+      "Orden",
+      "Columna",
+      "000215 · 03/11/2026",
+      "Número y fecha de ingreso."
+     ],
+     [
+      "Cliente · equipo",
+      "Columna",
+      "INDUSTRIAS EL VOLCÁN, S. A. · COMPRESOR",
+      "Con «con …» si hubo técnico 2."
+     ],
+     [
+      "Factura",
+      "Columna",
+      "A1B2C3D4 · 2847561234",
+      "Serie y número FEL; «registrada, por certificar» o «sin factura»."
+     ],
+     [
+      "Total orden",
+      "Columna",
+      "1,850.00",
+      "Total de materiales y mano de obra de la orden."
+     ],
+     [
+      "Documentos",
+      "Botón",
+      "Orden · Factura",
+      "Abren la orden (o la orden firmada) y la factura; «Por certificar» o «Sin factura» si no hay."
+     ],
+     [
+      "% comisión",
+      "Número",
+      "5.00",
+      "De 0 a 100; al cambiarlo se recalcula el valor."
+     ],
+     [
+      "Valor Q",
+      "Número",
+      "92.50",
+      "Total orden × % ÷ 100; se puede corregir a mano."
+     ],
+     [
+      "Pagar",
+      "Casilla",
+      "Sí",
+      "Entra al corte y a la nómina de comisiones."
+     ],
+     [
+      "Totales / Marcadas para pagar",
+      "Pie",
+      "9,200.00 · 487.50 · 3",
+      "Totales generales y de las órdenes marcadas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Corte de comisiones",
+    "filas": [
+     [
+      "Recalcular",
+      "Botón",
+      "",
+      "Vuelve a calcular cada valor con su % (corte POR APROBAR)."
+     ],
+     [
+      "Aprobar comisiones",
+      "Botón",
+      "",
+      "Graba usuario, fecha y hora; deja las órdenes marcadas en el corte y las bloquea."
+     ],
+     [
+      "Revertir aprobación",
+      "Botón",
+      "",
+      "Devuelve el corte a editable si su nómina no está aprobada ni pagada."
+     ],
+     [
+      "Adjuntar / Cambiar autorización firmada",
+      "Botón",
+      "",
+      "PDF o imagen JPG, PNG o WEBP de hasta 10 MB."
+     ],
+     [
+      "Eliminar corte",
+      "Botón",
+      "",
+      "Solo POR APROBAR; las comisiones de las órdenes se conservan."
+     ]
+    ]
+   },
+   {
+    "grupo": "Nómina de comisiones",
+    "filas": [
+     [
+      "Tipo de planilla",
+      "Lista",
+      "7 · COMISIONES TÉCNICOS",
+      "Tipos de clase COMISIONES; se bloquea con la nómina aprobada."
+     ],
+     [
+      "Fecha de pago",
+      "Fecha",
+      "05/12/2026",
+      "Define el año y el mes de la planilla."
+     ],
+     [
+      "Forma de pago",
+      "Lista",
+      "TRANSFERENCIA",
+      "TRANSFERENCIA, CHEQUE, SELECTIVO POR EMPLEADO o EFECTIVO."
+     ],
+     [
+      "Generar (recalcular)",
+      "Botón",
+      "",
+      "Crea o rehace la nómina (corte aprobado; nómina nueva o CALCULADA)."
+     ],
+     [
+      "Reversar / Aprobar nómina / Registrar pago",
+      "Botón",
+      "",
+      "Flujo CALCULADA › APROBADA › PAGADA; reversar pide motivo."
+     ],
+     [
+      "Recibos de pago / Excel",
+      "Botón",
+      "",
+      "Recibos para firma y la nómina en Excel."
+     ],
+     [
+      "Emp. · Nombre · Órdenes · Comisión · Bonificaciones · Total ingresos · IGSS · ISR · Otros desc. · Total desc. · Líquido",
+      "Columna",
+      "12 · LUIS FERNANDO ORTIZ · 2 · 262.50 · … · 249.82",
+      "Una línea por técnico con totales al pie."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pago y póliza",
+    "filas": [
+     [
+      "Definitivo / Generar póliza",
+      "Casilla y Botón",
+      "",
+      "Con la nómina PAGADA y el tipo con «Partida»: genera la póliza en Contabilidad."
+     ],
+     [
+      "Transacción",
+      "Texto",
+      "1458",
+      "Número de la partida generada."
+     ],
+     [
+      "Ir a pólizas / Cheques y pagos",
+      "Botón",
+      "",
+      "Abren Contabilidad › Partidas contables y Nóminas › Pago bancario."
+     ]
+    ]
+   },
+   {
+    "grupo": "Parámetros del tipo de planilla",
+    "filas": [
+     [
+      "IGSS / ISR / Bonif. incentivo / Descuentos / Partida",
+      "Casilla",
+      "Sí / No / No / Sí / Sí",
+      "Qué calcula la nómina de comisiones; también se editan en Tipos de planillas."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "6101-05",
+      "Cuenta del gasto de comisiones."
+     ],
+     [
+      "Descuentos / Bonificaciones",
+      "Pestaña",
+      "Descuentos 1",
+      "Operaciones del tipo con Tipo, Descripción, Porcentaje %, Valor Q y Activo."
+     ],
+     [
+      "Agregar descuento / bonificación",
+      "Lista",
+      "D2 · CUOTA SINDICAL",
+      "Agrega un concepto activo con su valor sugerido."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "% de comisión",
+    "0 a 100",
+    "% general (último usado)",
+    "Valor = total de la orden × % ÷ 100; el valor se puede corregir."
+   ],
+   [
+    "Órdenes que entran",
+    "Fecha de ingreso en el rango, no anuladas",
+    "Facturadas",
+    "Solo las marcadas «Pagar» quedan en el corte al aprobarlo."
+   ],
+   [
+    "Técnico que cobra",
+    "Técnico 1 de la orden",
+    "",
+    "Debe ser empleado de la nómina; si no, la orden queda fuera de la nómina."
+   ],
+   [
+    "IGSS laboral",
+    "% de los parámetros",
+    "4.83 %",
+    "Sobre la comisión más las bonificaciones afectas; patronal 12.67 % para la partida."
+   ],
+   [
+    "ISR",
+    "Marca ISR del tipo",
+    "No",
+    "Si está marcada se retiene con la tabla de ISR del período."
+   ],
+   [
+    "Operaciones del tipo",
+    "% de la comisión o valor fijo",
+    "",
+    "Los conceptos de la ficha del empleado en % también se aplican; los de valor fijo ya se cobran en la ordinaria."
+   ],
+   [
+    "Estados",
+    "Corte: POR APROBAR › APROBADO · Nómina: CALCULADA › APROBADA › PAGADA / ANULADA",
+    "",
+    "Quien genera la nómina no la aprueba."
+   ]
+  ],
+  "campos": [
+   [
+    "Desde / Hasta",
+    "01/11/2026 · 30/11/2026",
+    "Período por fecha de ingreso de la orden."
+   ],
+   [
+    "% general",
+    "5.00",
+    "Porcentaje que se aplica a todas las órdenes visibles."
+   ],
+   [
+    "% comisión / Valor Q",
+    "6.00 · 165.00",
+    "Porcentaje o valor propio de una orden."
+   ],
+   [
+    "Pagar",
+    "Sí",
+    "Marca las órdenes del corte."
+   ],
+   [
+    "Autorización firmada",
+    "autorizacion-corte-3.pdf",
+    "Respaldo de la aprobación."
+   ],
+   [
+    "Tipo de planilla / Fecha de pago / Forma de pago",
+    "7 · COMISIONES TÉCNICOS · 05/12/2026 · TRANSFERENCIA",
+    "Datos de la nómina de comisiones."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · corte 3 de noviembre 2026 (% general 5.00)",
+   "columnas": [
+    "Técnico",
+    "Orden",
+    "Total orden",
+    "% comisión",
+    "Valor Q",
+    "Pagar"
+   ],
+   "filas": [
+    [
+     "LUIS FERNANDO ORTIZ",
+     "000215 · INDUSTRIAS EL VOLCÁN, S. A.",
+     "1,850.00",
+     "5.00",
+     "92.50",
+     "Sí"
+    ],
+    [
+     "LUIS FERNANDO ORTIZ",
+     "000218 · HOTEL PRADERA DEL LAGO, S. A.",
+     "3,400.00",
+     "5.00",
+     "170.00",
+     "Sí"
+    ],
+    [
+     "MARIO ESTUARDO CHÁVEZ",
+     "000221 · AGROINDUSTRIAS SAN MARCOS, S. A.",
+     "2,750.00",
+     "6.00",
+     "165.00",
+     "Sí"
+    ],
+    [
+     "MARIO ESTUARDO CHÁVEZ",
+     "000224 · COLEGIO NUEVA ESPERANZA (por certificar)",
+     "1,200.00",
+     "5.00",
+     "60.00",
+     "No"
+    ]
+   ],
+   "totales": [
+    "Totales",
+    "4 órdenes · 3 para pagar",
+    "9,200.00",
+    "",
+    "487.50",
+    "A pagar 427.50"
+   ],
+   "nota": "Nómina de comisiones (tipo con IGSS, sin ISR): LUIS FERNANDO ORTIZ comisión 92.50 + 170.00 = 262.50 − IGSS 4.83 % 12.68 = líquido 249.82; MARIO ESTUARDO CHÁVEZ 165.00 − IGSS 7.97 = 157.03. Total comisión 427.50, IGSS laboral 20.65, líquido 406.85; cuota patronal 12.67 % = 33.26 + 20.91 = 54.17."
   }
  },
  "nom-isr-tabla": {

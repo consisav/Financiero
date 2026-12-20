@@ -1,36 +1,99 @@
 {
- "version": "2026.11f",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Importaciones y exportaciones",
- "resumen": "Pólizas DUCA con costeo, liquidación e ingreso a bodega, exportaciones y embarques.",
+ "resumen": "Pólizas con la DUCA y sus etapas, gastos con factura FEL y recibos provisionales, costeo, precios, ingreso a bodega y reversa, exportaciones, integración con inventarios y contabilidad.",
  "nombresTablas": {},
  "diapositivas": [
   {
    "tipo": "portada",
    "titulo": "Módulo de Importaciones y exportaciones",
-   "subtitulo": "Del embarque al costo real de cada producto"
+   "subtitulo": "De la DUCA al costo real de cada producto"
   },
   {
    "tipo": "concepto",
    "titulo": "Cómo se costea una importación",
-   "subtitulo": "Valor en aduana, tributos y gastos",
+   "subtitulo": "Valor en aduana, tributos y gastos locales",
    "pasos": [
-    "FOB: valor de la mercadería en la factura del exterior.",
-    "CIF = FOB + flete + seguro internacionales (según el Incoterm) × tipo de cambio: es el valor en aduana.",
-    "DAI = CIF × porcentaje de la partida arancelaria SAC.",
-    "IVA de importación = (CIF + DAI) × 12 %: es crédito fiscal, no costo.",
-    "Gastos locales (agente aduanal, almacenaje, transporte) sin IVA se prorratean por valor, peso o cantidad.",
-    "Costo = CIF + DAI + gastos; costo unitario = costo ÷ cantidad; entra así a la bodega."
+    "FOB: valor de la mercadería en la factura del exterior (ejemplo: US$ 4,000.00).",
+    "CIF = (FOB + flete + seguro) × tipo de cambio: (4,000 + 600 + 100) × 7.70 = Q 36,190.00, el valor en aduana.",
+    "DAI = CIF × % de la partida arancelaria de cada línea (5 % y 10 % en el ejemplo = Q 2,261.88).",
+    "IVA de importación = (CIF + DAI) × 12 % = Q 4,614.23: es crédito fiscal, no costo.",
+    "Gastos locales sin IVA (agente aduanal, almacenaje, transporte: Q 3,500.00) se prorratean por valor FOB, peso o cantidad, igual que el flete y el seguro, y cuadran al centavo.",
+    "Costo = CIF + DAI + gastos = Q 41,951.88; costo unitario = costo de la línea ÷ cantidad (taladro 31,124.63 ÷ 100 = Q 311.2463)."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "La DUCA dentro de la póliza",
+   "subtitulo": "PDF, procesamiento y etapas aduaneras",
+   "pasos": [
+    "Adjunta el PDF de la DUCA que entrega el agente aduanal, revísalo con «Ver» y presiona «Confirmar DUCA».",
+    "«Procesar DUCA» lee el encabezado (casillas 1 a 34 y 55), las mercancías, los documentos y los tributos, y revisa los cuadres en la pestaña Revisión.",
+    "En una póliza nueva el procesamiento llena el encabezado; «Crear póliza» guarda el PDF y los productos. En una existente, «Aplicar a la póliza» copia el encabezado y reemplaza los productos.",
+    "Registra las etapas: Elaborada › Transmitida › Aceptada › Tributos pagados › Selectivo (verde o rojo) › Verificación › Levante › Retirada, o las alternas Rechazada, Retenida y Anulada.",
+    "El panel avisa los días sin levante y el plazo de la casilla 14; al ingresar a bodega sin levante, el sistema lo advierte."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Gastos locales con su factura",
+   "subtitulo": "XML FEL, PDF, foto y compras de la SAT",
+   "pasos": [
+    "En la pestaña Gastos arrastra los XML FEL, ZIP, PDF o fotos de las facturas: el XML trae todos los datos; el PDF o la foto se leen (QR, texto u OCR) y se confirman con las compras de la SAT.",
+    "«Buscar en compras SAT» trae las facturas descargadas en las fechas de la póliza que aún no son gasto.",
+    "En la revisión se valida el NIT del emisor, se propone el tipo de gasto y se marca si va al costo; los proveedores nuevos se crean en el catálogo al registrar.",
+    "El bloque «Prorrateo de la columna Gastos» muestra cuánto le toca a cada producto de cada factura.",
+    "«Mover a otra póliza» corrige facturas cargadas en la póliza equivocada; en una póliza liquidada, registrar o quitar gastos recalcula el costo con confirmación."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Recibos provisionales y su liquidación con factura",
+   "subtitulo": "Pagos que aún no tienen factura",
+   "pasos": [
+    "Registra en Recibos de gastos el pago al proveedor que aún no factura: detalle de gastos, forma y referencia del pago y comprobante (ejemplo: Q 400.00).",
+    "Sus gastos al costo entran a la póliza como costo PROVISIONAL (41,951.88 → 42,351.88).",
+    "Mientras esté PENDIENTE el recibo se puede modificar o anular con motivo.",
+    "Al llegar la factura, «Liquidar recibo con la factura» la adjunta (XML, PDF o foto) y sustituye el costo provisional por la base sin IVA, repartida entre sus gastos (459.20 − 49.20 = 410.00 → 42,361.88).",
+    "Si la póliza ya está liquidada se recalcula su costo; si está ingresada, también el kardex."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Ingreso a bodega y reversa",
+   "subtitulo": "Del costo liquidado al kardex y a los precios",
+   "pasos": [
+    "«Liquidar» guarda el costeo y la póliza pasa a LIQUIDADA.",
+    "«Ingresar a bodega» pide la bodega y dos confirmaciones: documentos completos y gastos completos.",
+    "Cada línea se vincula a su producto (el sistema propone el que coincide por código o nombre); las líneas sin producto no entran.",
+    "Se cargan el costo al kardex y los precios por tipo de precio de Ventas: con % de utilidad sobre el costo unitario, o el precio sugerido de la pestaña Precios por la proporción de cada tipo.",
+    "«Reversar» deshace solo el ingreso (vuelve a LIQUIDADA) o todos los procesos (vuelve a REGISTRADA), con motivo; si hay partida contable, primero se anula.",
+    "«Anular» deja sin efecto una póliza REGISTRADA o LIQUIDADA."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Exportaciones e integración contable",
+   "subtitulo": "Costeo, salida de bodega y partidas",
+   "pasos": [
+    "La exportación registra cliente, destino, Incoterm, productos y documentos; su valor = FOB + flete + seguro.",
+    "Costeo: mercadería al costo + gastos + flete y seguro a cargo del vendedor según el Incoterm; utilidad y margen.",
+    "Integración con inventarios: salida de bodega al costo, con existencia por bodega y opción de revertir.",
+    "Integración contable: la partida de cada póliza (inventario por elemento e IVA crédito contra proveedor del exterior, acreedores y tributos) y de cada exportación, con las cuentas de integración."
    ]
   },
   {
    "tipo": "consejos",
    "titulo": "Buenas prácticas",
    "puntos": [
-    "Confirma el Incoterm antes de registrar flete y seguro.",
-    "Verifica el DAI vigente de cada partida.",
-    "Registra todos los gastos locales antes de liquidar.",
-    "Usa el tipo de cambio de la DUCA.",
-    "Da seguimiento diario a los embarques con ETA vencida."
+    "Procesa la DUCA y deja la pestaña Revisión en verde antes de liquidar.",
+    "Confirma el Incoterm antes de registrar flete y seguro, y usa la tasa de cambio de la DUCA.",
+    "Verifica el DAI vigente de cada partida, sobre todo las creadas desde la DUCA.",
+    "Carga todas las facturas de gastos (o sus recibos) antes de liquidar; liquida los recibos en cuanto llegue la factura.",
+    "Adjunta el comprobante de cada pago y los documentos de la importación en la pestaña Adjuntos.",
+    "Registra el levante antes de ingresar a bodega y revisa los productos asociados automáticamente.",
+    "Configura los Parámetros generales y las Cuentas de integración antes de usar Precios y la Integración contable.",
+    "Para corregir una póliza procesada usa «Reversar» con un motivo claro; anula la partida contable primero."
    ]
   },
   {

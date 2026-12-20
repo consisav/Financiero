@@ -1,7 +1,7 @@
 {
- "version": "2026.11g",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Hospital",
- "resumen": "Pacientes, admisión, cuenta, farmacia, quirófanos, egreso, aseguradoras, honorarios y caja.",
+ "resumen": "Pacientes, admisión, atención clínica (triaje, notas, kardex, quirófano y partos), apoyo diagnóstico, cuenta del paciente, farmacia, egreso, aseguradoras, honorarios, caja e integración contable.",
  "nombresTablas": {},
  "diapositivas": [
   {
@@ -14,12 +14,14 @@
    "titulo": "El flujo del paciente",
    "subtitulo": "Cita › Admisión › Cuenta › Egreso › Cobro",
    "pasos": [
-    "Cita o emergencia: el paciente se registra con su expediente y su aseguradora.",
+    "Cita o emergencia: el paciente se registra con su expediente y su aseguradora; en emergencia se clasifica por prioridad en el triaje.",
     "Admisión: se asigna médico y cama; la cama queda ocupada.",
-    "Cuenta: servicios, honorarios, medicamentos despachados por farmacia (salen de la bodega) y el día-cama diario.",
+    "Atención clínica: notas de evolución y enfermería, kardex de medicamentos, laboratorio e imagen, hoja quirúrgica y partos.",
+    "Cuenta: servicios, honorarios, medicamentos despachados por farmacia (salen de la bodega), kits y paquetes, y el día-cama diario.",
+    "Antes de facturar, la auditoría de cuenta revisa cargos sin precio, duplicados, sin orden o sin epicrisis.",
     "Egreso: se divide la cuenta entre aseguradora (reclamo) y paciente (deducible + coaseguro); la cama pasa a limpieza.",
-    "Facturación FEL, cobro al paciente en caja y seguimiento del reclamo hasta su pago.",
-    "Liquidación mensual de honorarios médicos con su retención de ISR."
+    "Facturación en Ventas lista para certificar el DTE, cobro en caja, depósito del cierre y seguimiento del reclamo hasta su pago.",
+    "Liquidación mensual de honorarios médicos con su retención de ISR y partida contable diaria."
    ]
   },
   {
@@ -28,9 +30,11 @@
    "puntos": [
     "Carga el día-cama todos los días desde el Censo.",
     "Despacha la farmacia siempre desde una orden médica: así cuadra el inventario.",
+    "Pide la carta de garantía a la aseguradora antes de una cirugía programada.",
     "Cobra un anticipo al admitir a pacientes particulares.",
-    "Da seguimiento semanal a los reclamos de más de 60 días.",
-    "Cierra la caja todos los días con el arqueo del efectivo."
+    "Pasa la auditoría de cuenta y completa la epicrisis antes de facturar el egreso.",
+    "Da seguimiento semanal a los reclamos y glosas de más de 60 días.",
+    "Cierra la caja todos los días con el arqueo del efectivo y deposítalo."
    ]
   },
   {

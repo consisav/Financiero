@@ -786,22 +786,21 @@
  },
  "productos-y-servicios": {
   "puntos": [
-   "Artículos de {empresa}: arriba la lista (artículo, código, nombre, tipo, medida, presentación, bodega, costo, precios y estado) y abajo la ficha en cuatro bloques.",
-   "Bloques: Artículo; Clasificación y medida; Costo y existencias (costo Q, bodega, punto mínimo, ubicación); y las pestañas Precios, Otros proveedores e Imagen."
+   "Definición de artículos (el mismo catálogo de Facturación e Inventarios): clasificación y tipo, proveedor, presentación, medida, punto mínimo, costo, ubicación, bodega, precios e imagen.",
+   "Cada artículo tiene código de barras: el del fabricante o el interno de la empresa (EAN-13 que empieza con 2, único entre empresas). Lo leen el lector de compras, ventas y toma física, y se imprime en etiquetas."
   ],
   "pasos": [
    "Entra a Inventarios › Catálogos › Productos › Productos y servicios y elige la «Empresa» ({empresa}).",
-   "Filtra por «Estado» y «Clasificación»; busca por nombre, código o código de barras, o presiona «Nuevo artículo».",
-   "En Artículo escribe «Nombre *», «Código producto», «Código de barras», «Marca» y «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
-   "En Clasificación y medida elige «Clasificación», «Tipo producto», «Unidad de medida» y «Presentación» (el botón «…» abre la lista de valores).",
-   "Escribe o elige el «Proveedor principal» (código, NIT o nombre).",
-   "En Costo y existencias escribe el «Precio costo Q» y elige la «Bodega».",
-   "Marca «Punto mínimo» para escribir «Mínimo» y «Máximo», y llena «Estante», «Fila» y «Bloque».",
-   "Pestaña Precios: escribe el precio de cada tipo (vacío toma el calculado).",
-   "Pestaña Otros proveedores: «Proveedor» agrega una fila con su código y último costo.",
-   "Pestaña Imagen: «Elegir imagen» (PNG, JPG o WebP de hasta 5 MB).",
+   "Filtra por «Estado» y «Clasificación» o busca el artículo por nombre, código o código de barras; o presiona «Nuevo artículo».",
+   "En «Artículo» escribe el «Nombre *», el «Código producto», «Marca» y «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
+   "Escanea o escribe el «Código de barras» del fabricante; si lo dejas vacío en un artículo nuevo, al guardar se asigna el código interno de la empresa (en uno existente usa «Interno»).",
+   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal» (el botón «…» abre la lista de valores).",
+   "En «Costo y existencias» escribe el «Precio costo Q», elige la «Bodega», marca «Punto mínimo» con su «Mínimo» y «Máximo» y escribe «Estante», «Fila» y «Bloque».",
+   "En la pestaña «Precios» revisa el precio calculado de cada tipo de precio o escribe el «Precio del producto».",
+   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo; en «Imagen» presiona «Elegir imagen» (PNG, JPG o WebP de hasta 5 MB).",
    "Presiona «Crear artículo» o «Guardar».",
-   "«Imprimir» saca el listado de artículos en el «Formato» elegido (PDF o Excel)."
+   "«Etiqueta» imprime la del artículo; «Etiquetas» imprime las de la lista y «Generar códigos» asigna el código interno a los artículos que no tienen.",
+   "Elige el «Formato» (PDF o EXCEL) y presiona «Imprimir» para sacar el listado de artículos."
   ],
   "campos": [
    [
@@ -896,6 +895,18 @@
       "Botón",
       "",
       "Descarta el artículo nuevo."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Imprime etiquetas con código de barras (tres por fila: empresa, código, nombre y número de artículo) de los artículos de la lista, respetando la búsqueda."
+     ],
+     [
+      "Generar códigos",
+      "Botón",
+      "",
+      "Genera el código de barras interno a los artículos de la empresa que no tienen; los que ya tienen no cambian (administradores)."
      ]
     ]
    },
@@ -987,9 +998,27 @@
      ],
      [
       "Código de barras",
-      "Texto",
-      "7401234567890",
-      "Para lectura con escáner."
+      "Campo",
+      "2000300201051",
+      "Código del fabricante (EAN-13, UPC-A) o el interno de la empresa; se puede escanear y se guarda en mayúsculas. Vacío en un artículo nuevo: al guardar se asigna el interno."
+     ],
+     [
+      "Vista del código",
+      "Indicador",
+      "2000300201051 · EAN-13 interno",
+      "Dibuja el código y dice su tipo (EAN-13 interno, EAN-13, UPC-A o Code 39); avisa si un EAN-13 trae mal el dígito verificador."
+     ],
+     [
+      "Interno",
+      "Botón",
+      "",
+      "Pone el código interno de la empresa (2 + organización + localidad + artículo + verificador); presiona «Guardar» para conservarlo (administradores)."
+     ],
+     [
+      "Etiqueta",
+      "Botón",
+      "",
+      "Imprime la etiqueta del artículo con su código de barras."
      ],
      [
       "Marca",
@@ -1159,8 +1188,47 @@
     "Medida UNIDAD, presentación SIN PRESENTACIÓN, bodega principal",
     "—",
     "Se proponen al crear un artículo nuevo."
+   ],
+   [
+    "Código de barras interno",
+    "EAN-13: 2 + organización + localidad + artículo + verificador",
+    "Se asigna al crear el artículo sin código",
+    "Único entre empresas; «Generar códigos» lo pone a los que no tienen."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Artículos con costo, código de barras y precios",
+   "columnas": [
+    "Artículo",
+    "Nombre",
+    "Código de barras",
+    "Medida",
+    "Costo Q",
+    "PÚBLICO",
+    "MAYORISTA"
+   ],
+   "filas": [
+    [
+     "105",
+     "{producto}",
+     "2000300201051",
+     "Caja",
+     "Q 32.15",
+     "Q 45.01",
+     "Q 38.18"
+    ],
+    [
+     "106",
+     "Jarabe 120 ml",
+     "7401234001253",
+     "Frasco",
+     "Q 26.50",
+     "Q 37.10",
+     "Q 31.47"
+    ]
+   ],
+   "nota": "PÚBLICO = costo × 1.40 (40 % de utilidad); MAYORISTA = costo × 1.25 × 0.95 (25 % de utilidad y 5 % de descuento): 32.15 × 1.25 × 0.95 = 38.18."
+  }
  },
  "precios-de-venta": {
   "puntos": [
@@ -1528,7 +1596,34 @@
     "—",
     "Cada empresa tiene sus propios encargados y avisos."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Avisos que salen con los parámetros",
+   "columnas": [
+    "Evento",
+    "Orden",
+    "Total",
+    "Se avisa a",
+    "Encargado"
+   ],
+   "filas": [
+    [
+     "Orden cotizada",
+     "OC-0152",
+     "Q 4,010.00",
+     "compras@empresa.com, gerencia@empresa.com",
+     "Encargado de compras"
+    ],
+    [
+     "Orden autorizada",
+     "OC-0152",
+     "Q 3,367.00",
+     "bodega@empresa.com",
+     "Encargado de bodega (recibe)"
+    ]
+   ],
+   "nota": "El total autorizado (Q 3,367.00) es el de las cantidades aprobadas en Autorizaciones compras."
+  }
  },
  "proveedores": {
   "puntos": [
@@ -1983,7 +2078,45 @@
     "—",
     "Cuentas de gastos y de varias cuentas deben ser de movimiento."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Proveedores y condiciones de crédito",
+   "columnas": [
+    "Código",
+    "Proveedor",
+    "Días crédito",
+    "Forma de pago",
+    "Compras del mes",
+    "Saldo por pagar"
+   ],
+   "filas": [
+    [
+     "105",
+     "{proveedor}",
+     "30",
+     "Cheque",
+     "Q 4,491.20",
+     "Q 4,131.12"
+    ],
+    [
+     "112",
+     "Distribuidora Norte, S.A.",
+     "15",
+     "Transferencia",
+     "Q 2,800.00",
+     "Q 1,400.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "Q 7,291.20",
+    "Q 5,531.12"
+   ],
+   "nota": "El saldo de {proveedor} es la compra A-4521 (Q 4,491.20) menos su nota de crédito (Q 360.08)."
+  }
  },
  "bodegas": {
   "puntos": [
@@ -2309,7 +2442,8 @@
  "entradas": {
   "puntos": [
    "Productos que ingresan por compras y por ajustes de compras (notas de proveedores; la devolución al proveedor resta).",
-   "Vistas: detalle, por producto, por proveedor y por documento."
+   "Vistas: detalle, por producto, por proveedor y por documento.",
+   "Muestra las entradas por compras y por notas de proveedores; las pólizas de importación ingresadas a bodega no salen aquí: se consultan en el Kardex y en Importaciones y exportaciones › Registros › Comercio exterior › Importaciones › Integración con inventarios."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Movimientos › Entradas y elige la «Empresa» ({empresa}).",
@@ -4599,7 +4733,9 @@
  },
  "kardex-con-costos": {
   "puntos": [
-   "Movimientos de cada producto en bodega con existencias, costo unitario, costo del movimiento, costo promedio y costo total."
+   "Movimientos de cada producto en bodega con existencias, costo unitario, costo del movimiento, costo promedio y costo total.",
+   "El costo es promedio ponderado perpetuo: cada entrada con costo recalcula el promedio y las salidas salen a ese promedio.",
+   "Incluye las entradas de las pólizas de importación ingresadas a bodega desde Importaciones y exportaciones (la DUCA, o «PÓLIZA n», va en «Docto. físico» y el costo es el liquidado) y las salidas de exportaciones; si después se liquida un recibo de gastos de la póliza, el costo de esas entradas se actualiza."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex › Movimiento de Kardex › Kardex con costos y elige la «Empresa» ({empresa}).",
@@ -4610,37 +4746,72 @@
    "Elige el formato (PDF o EXCEL) y presiona «Imprimir»."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Kardex con costos de {producto}",
    "columnas": [
     "Fecha",
-    "Documento",
-    "Entrada",
-    "Salida",
-    "Existencia",
-    "Costo prom.",
+    "Movimiento",
+    "Docto. físico",
+    "Cant. ingreso",
+    "Cant. salida",
+    "Exist. producto",
+    "Costo unitario",
+    "Costo movimiento",
+    "Costo promedio",
     "Costo total"
    ],
    "filas": [
     [
+     "01/11/{anio}",
+     "Saldo anterior",
+     "",
+     "",
+     "",
+     "18",
+     "",
+     "",
+     "Q 31.50",
+     "Q 567.00"
+    ],
+    [
      "02/11/{anio}",
-     "C-0981",
+     "INGRESO - COMPRA",
+     "A-4521",
      "100",
      "",
      "118",
      "Q 32.15",
-     "Q 3,793.70"
+     "Q 3,215.00",
+     "Q 32.05",
+     "Q 3,782.00"
     ],
     [
-     "{hoy}",
-     "FE-7082",
+     "10/11/{anio}",
+     "SALIDA - FACTURA",
+     "FEL-7082",
      "",
      "10",
      "108",
-     "Q 32.15",
-     "Q 3,472.20"
+     "Q 32.05",
+     "Q -320.51",
+     "Q 32.05",
+     "Q 3,461.49"
+    ],
+    [
+     "05/12/{anio}",
+     "Entrada de póliza de importación",
+     "DUCA GT-25-0412",
+     "50",
+     "",
+     "158",
+     "Q 30.80",
+     "Q 1,540.00",
+     "Q 31.66",
+     "Q 5,001.49"
     ]
-   ]
+   ],
+   "nota": "(567.00 + 3,215.00) ÷ 118 = Q 32.05; salen 10 × 32.0508 = Q 320.51; la póliza entra a su costo liquidado: (3,461.49 + 1,540.00) ÷ 158 = Q 31.66. En pantalla los movimientos van del más reciente al más antiguo."
   },
-  "voz": "Kardex con costos de {producto}: ciento ocho unidades con un costo total de tres mil cuatrocientos setenta y dos quetzales con veinte centavos.",
+  "voz": "Kardex con costos de {producto}: ciento cincuenta y ocho unidades, costo promedio de treinta y un quetzales con sesenta y seis centavos y costo total de cinco mil un quetzales con cuarenta y nueve centavos.",
   "elementos": [
    {
     "grupo": "Encabezado",
@@ -4934,11 +5105,12 @@
     "Cada entrada recalcula el promedio; las salidas salen al promedio vigente."
    ]
   ],
-  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total."
+  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total. Las entradas de pólizas de importación se reconocen por la DUCA en «Docto. físico» y la observación «IMPORTACIÓN n · proveedor»."
  },
  "kardex-sin-costos": {
   "puntos": [
-   "Movimientos de cada producto en bodega con lote, fabricación, vencimiento y existencias por lote y producto."
+   "Movimientos de cada producto en bodega con lote, fabricación, vencimiento y existencias por lote y producto.",
+   "Incluye las entradas de pólizas de importación ingresadas a bodega (con su lote y vencimiento, y la DUCA como documento físico) y las salidas de exportaciones."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex › Movimiento de Kardex › Kardex sin costos y elige la «Empresa» ({empresa}).",
@@ -5536,24 +5708,32 @@
    "Presiona «Detallado» o «Resumido» (compra elegida) o «Consolidado» (todas las compras visibles)."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Compra en dólares con gastos prorrateados",
    "columnas": [
     "Producto",
     "Cantidad",
-    "Costo US$",
-    "Gasto por unidad Q",
-    "Costo con gastos Q"
+    "C/U USD",
+    "T. cambio",
+    "C/U GTQ",
+    "Gasto x unidad",
+    "C/U con gasto",
+    "Total con gastos"
    ],
    "filas": [
     [
      "Equipo X",
      "10",
      "US$ 120.00",
+     "7.785",
+     "Q 934.20",
      "Q 85.40",
-     "Q 1,019.60"
+     "Q 1,019.60",
+     "Q 10,196.00"
     ]
-   ]
+   ],
+   "nota": "120.00 × 7.785 = Q 934.20; gastos extras Q 854.00 ÷ 10 = Q 85.40 por unidad (9.1 %). Las pólizas de importación (DUCA) se costean y liquidan en Importaciones y exportaciones; aquí se analizan las compras registradas en dólares."
   },
-  "voz": "Costo de importación del equipo X: mil diecinueve quetzales con sesenta centavos por unidad, incluyendo ochenta y cinco quetzales de gastos.",
+  "voz": "Costo de importación del equipo X: mil diecinueve quetzales con sesenta centavos por unidad, incluidos ochenta y cinco quetzales con cuarenta centavos de gastos.",
   "elementos": [
    {
     "grupo": "Parámetros",
@@ -6290,7 +6470,8 @@
  },
  "toma-fisica": {
   "puntos": [
-   "Fotografía de existencias de una bodega a una fecha de corte, conteo físico (ciego si se quiere), diferencias valuadas y ajustes automáticos de sobrantes y faltantes al cerrar; acta con firmas."
+   "Fotografía de existencias de una bodega a una fecha de corte, conteo físico (ciego si se quiere), diferencias valuadas y ajustes automáticos de sobrantes y faltantes al cerrar; acta con firmas.",
+   "El conteo se puede hacer con lector de código de barras: cada lectura suma 1 (o la cantidad que se escriba) al conteo del producto y resalta su línea."
   ],
   "pasos": [
    "Entra a Inventarios › Procesos › Procesos de inventario › Toma física y elige la «Empresa» ({empresa}).",
@@ -6299,18 +6480,22 @@
    "Presiona «Abrir toma física»: se toma la fotografía de existencias por producto y lote.",
    "Imprime la «Hoja de conteo» (PDF o EXCEL) para contar en la bodega.",
    "Escribe el «Conteo físico» y las «Observaciones» de cada línea; se guardan solas («Guardado hh:mm»).",
-   "Usa «Todos», «Pendientes» o «Con diferencia» y «Buscar» para revisar; «Agregar» suma un producto encontrado que no estaba en la lista.",
+   "Con lector, elige en «Cada lectura» «suma 1» o «pide cantidad» y escanea en la barra «Escanee un producto para contarlo»: el conteo se suma en el primer lote pendiente del producto (corrígelo en la línea si es otro lote).",
+   "Si el producto leído no estaba en la fotografía de la bodega sale un aviso rojo: presiona «Agregarlo a la toma y contarlo»; también puedes escribirlo en «Producto encontrado que no está en la lista…» con su lote y presionar «Agregar».",
+   "Usa «Todos», «Pendientes» o «Con diferencia» y «Buscar» (código, código de barras, nombre o lote) para revisar.",
    "Presiona «Cerrar y ajustar» y confirma: lo no contado se toma igual al sistema y se generan y operan los ajustes de sobrantes y faltantes.",
    "Imprime el «Acta de toma física» con firmas; «Anular» la cancela con motivo mientras está en conteo."
   ],
   "resultado": {
+   "titulo": "Resultado · Acta de la toma física de {bodega}",
    "columnas": [
     "Producto",
     "Lote",
     "Sistema",
     "Conteo",
     "Diferencia",
-    "Valor"
+    "Costo",
+    "Valor diferencia"
    ],
    "filas": [
     [
@@ -6319,6 +6504,7 @@
      "88",
      "86",
      "-2",
+     "Q 32.15",
      "Q -64.30"
     ],
     [
@@ -6327,17 +6513,29 @@
      "42",
      "43",
      "1",
+     "Q 26.50",
      "Q 26.50"
+    ],
+    [
+     "Crema 30 g",
+     "C0911",
+     "6",
+     "6",
+     "0",
+     "Q 14.00",
+     "Q 0.00"
     ]
    ],
    "totales": [
+    "Total",
     "",
-    "",
-    "",
-    "",
+    "136",
+    "135",
+    "-1",
     "Neto",
     "Q -37.80"
-   ]
+   ],
+   "nota": "Al cerrar se operan un ajuste de faltantes (2 unidades, Q 64.30) y uno de sobrantes (1 unidad, Q 26.50) con la fecha de corte."
   },
   "elementos": [
    {
@@ -6511,13 +6709,31 @@
       "Buscar",
       "Campo",
       "L2406",
-      "Código, nombre o lote."
+      "Busca por código, código de barras, nombre o lote."
      ],
      [
       "Producto / Lote / Agregar",
       "Campo",
       "{producto} · L2501",
       "Agrega un producto encontrado que no estaba en la lista."
+     ],
+     [
+      "Escanee un producto para contarlo",
+      "Lector",
+      "7401234001253",
+      "Barra del lector (solo con la toma en conteo): busca por código de barras, código de producto o código interno y suma al conteo; pita al leer."
+     ],
+     [
+      "Cada lectura: suma 1 / pide cantidad",
+      "Opción",
+      "suma 1",
+      "«pide cantidad» pregunta cuántas unidades se contaron en cada lectura; la opción se recuerda en el equipo."
+     ],
+     [
+      "Agregarlo a la toma y contarlo",
+      "Botón",
+      "",
+      "Aparece con el aviso rojo cuando el producto leído no está en la bodega; lo agrega con existencia 0 y le suma la lectura."
      ]
     ]
    },
@@ -6528,7 +6744,7 @@
       "# / Código / Producto",
       "Columna",
       "1024 · {codigoProducto} · {producto}",
-      "Identificación; «agregado» si se sumó en el conteo."
+      "Número de artículo, código de producto con su código de barras debajo y nombre (marca «agregado» si no estaba en la fotografía)."
      ],
      [
       "Lote / Vence",
@@ -6611,12 +6827,19 @@
     "Fecha de corte",
     "—",
     "Los ajustes de sobrantes y faltantes se operan con esa fecha."
+   ],
+   [
+    "Cada lectura (lector)",
+    "suma 1 / pide cantidad",
+    "suma 1",
+    "Cuánto suma cada lectura del código de barras al conteo."
    ]
   ]
  },
  "recalcular-costo-promedio": {
   "puntos": [
-   "Promedio ponderado perpetuo de cada producto (toda la empresa, sin traslados ni cambios de lote) contra el costo del catálogo; se aplica a los productos elegidos y queda el historial."
+   "Promedio ponderado perpetuo de cada producto (toda la empresa, sin traslados ni cambios de lote) contra el costo del catálogo; se aplica a los productos elegidos y queda el historial.",
+   "Las entradas de pólizas de importación entran al promedio con su costo liquidado (actualizado si después se liquidan recibos de gastos); conviene recalcular después de ingresar una póliza y antes del cierre del mes."
   ],
   "pasos": [
    "Entra a Inventarios › Procesos › Procesos de inventario › Recalcular costo promedio y elige la «Empresa» ({empresa}).",
@@ -6628,20 +6851,46 @@
    "Genera «PDF» o «Excel» del costo promedio ponderado."
   ],
   "resultado": {
+   "titulo": "Resultado · Costo promedio al {hoy} (Mostrar: todos los calculados)",
    "columnas": [
     "Producto",
+    "Existencia",
+    "Entradas con costo",
     "Costo catálogo",
-    "Promedio calculado",
-    "Aplicado"
+    "Costo promedio",
+    "Diferencia",
+    "Valor al promedio"
    ],
    "filas": [
     [
+     "Jarabe 120 ml",
+     "50",
+     "2",
+     "Q 25.00",
+     "Q 26.74",
+     "+7.0 %",
+     "Q 1,337.00"
+    ],
+    [
      "{producto}",
+     "158",
+     "3",
      "Q 31.50",
-     "Q 32.08",
-     "Sí"
+     "Q 31.66",
+     "+0.5 %",
+     "Q 5,001.49"
     ]
-   ]
+   ],
+   "totales": [
+    "Inventario",
+    "208",
+    "",
+    "Q 6,227.00",
+    "",
+    "",
+    "Q 6,338.49"
+   ],
+   "nota": "Jarabe: entran 40 × 26.50 = Q 1,060.00, salen 10 al promedio (quedan 30 · Q 795.00) y entran 20 × 27.10 = Q 542.00 → 1,337.00 ÷ 50 = Q 26.74. Con «Con diferencia mayor a 1 %» solo aparece el jarabe; al aplicarlo su costo del catálogo pasa a Q 26.74."
   },
   "elementos": [
    {
@@ -6965,7 +7214,8 @@
  },
  "existencias-inventario": {
   "puntos": [
-   "Existencias a una fecha por bodega, producto y lote, con vencimiento."
+   "Existencias a una fecha por bodega, producto y lote, con vencimiento.",
+   "Toma todos los movimientos del kardex, incluidas las entradas de pólizas de importación al costo liquidado y las salidas de exportaciones."
   ],
   "pasos": [
    "Entra a Inventarios › Reportes y gráficas › Reportes de inventario › Existencias y elige la «Empresa» ({empresa}).",
@@ -7388,7 +7638,8 @@
  },
  "valuacion-de-inventario": {
   "puntos": [
-   "Existencia a una fecha valuada al costo promedio ponderado, con el porcentaje de cada producto."
+   "Existencia a una fecha valuada al costo promedio ponderado, con el porcentaje de cada producto.",
+   "Toma todos los movimientos del kardex, incluidas las entradas de pólizas de importación al costo liquidado y las salidas de exportaciones."
   ],
   "pasos": [
    "Entra a Inventarios › Reportes y gráficas › Reportes de inventario › Valuación de inventario y elige la «Empresa» ({empresa}).",
@@ -7601,34 +7852,57 @@
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Rotación del 01/01/{anio} al 30/11/{anio} (334 días)",
    "columnas": [
     "Producto",
-    "Salidas",
-    "Inventario prom.",
+    "Salidas (u.)",
+    "Costo salidas",
+    "Inv. promedio",
     "Rotación",
-    "Días",
-    "Clase"
+    "Días inv.",
+    "Clasificación"
    ],
    "filas": [
     [
+     "Alcohol en gel 500 ml",
+     "1,250",
+     "Q 21,875.00",
+     "Q 1,500.00",
+     "14.58",
+     "23",
+     "ALTA"
+    ],
+    [
      "{producto}",
      "409",
-     "75",
-     "5.5",
-     "66",
-     "ALTA"
+     "Q 13,120.72",
+     "Q 2,423.00",
+     "5.42",
+     "62",
+     "MEDIA"
     ],
     [
      "Crema 30 g",
      "4",
-     "10",
-     "0.4",
-     "912",
+     "Q 56.00",
+     "Q 140.00",
+     "0.40",
+     "835",
      "BAJA"
     ]
-   ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "Q 35,051.72",
+    "Q 4,063.00",
+    "8.63",
+    "39",
+    ""
+   ],
+   "nota": "Rotación = costo de salidas ÷ inventario promedio; días = 334 ÷ rotación. Alta ≤ 30 días, media ≤ 90, baja > 90."
   },
-  "voz": "Rotación: {producto} rota cinco punto cinco veces, rotación alta; la crema de treinta gramos tiene rotación baja.",
+  "voz": "Rotación al treinta de noviembre: el alcohol en gel rota catorce punto cincuenta y ocho veces, rotación alta; {producto} rota cinco punto cuarenta y dos veces, sesenta y dos días, rotación media; la crema de treinta gramos tiene rotación baja.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -7729,13 +8003,13 @@
      [
       "Rotación",
       "Columna",
-      "5.41",
+      "5.42",
       "Veces que rotó."
      ],
      [
       "Días inv.",
       "Columna",
-      "59",
+      "62",
       "Días de inventario."
      ],
      [

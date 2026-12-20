@@ -1,7 +1,7 @@
 {
- "version": "2026.11b",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Caja y Bancos",
- "resumen": "Cuentas bancarias, depósitos, notas de crédito y débito, cheques, pagos automáticos a proveedores, conciliación, disponibilidad y cajas chicas.",
+ "resumen": "Cuentas bancarias, depósitos, notas de crédito y débito, cheques, pagos automáticos a proveedores, conciliación, carga del estado de cuenta, cierre mensual, disponibilidad y cajas chicas.",
  "nombresTablas": {
   "cuentas_bancarias": "Cuentas bancarias",
   "movimientos_bancarios": "Movimientos bancarios",
@@ -23,7 +23,8 @@
     "Bancos: conciliación bancaria y disponibilidad (por cuenta e integrada)",
     "Cheques: solicitud, emisión y facturas de compra por pagar",
     "Cheques: generación automática de cheques y transferencias",
-    "Cajas: cajas chicas con subcajas, documentos y liquidación"
+    "Cajas: cajas chicas con subcajas, documentos y liquidación",
+    "Procesos: carga del estado de cuenta bancario y cierre mensual de bancos"
    ]
   },
   {
@@ -34,7 +35,8 @@
     "Ingresos: depósitos (en cualquier moneda) y notas de crédito o transferencias recibidas.",
     "Egresos: cheques y notas de débito o transferencias enviadas a proveedores.",
     "Las compras por pagar llegan del módulo de Compras y se pagan con cheque o transferencia.",
-    "Cada mes se concilia cada cuenta contra el estado de cuenta del banco.",
+    "Cada mes se carga el estado de cuenta del banco, se cruza con los documentos y se concilia cada cuenta.",
+    "Con todas las conciliaciones cerradas se hace el cierre mensual: los documentos de ese mes quedan bloqueados.",
     "La disponibilidad muestra el saldo de cada cuenta y el consolidado de la organización."
    ]
   },
@@ -104,6 +106,7 @@
    "subtitulo": "Bancos › Conciliación bancaria",
    "pasos": [
     "Elige la empresa, el año y el mes; luego la cuenta bancaria.",
+    "Atajo: con el estado de cuenta cargado y aplicado (Procesos › Carga Estado de Cuenta Bancario), el saldo del banco y los documentos conciliados ya vienen listos.",
     "Escribe el saldo según el banco y adjunta la imagen del estado de cuenta.",
     "En «Movimientos» marca los documentos que ya aparecen en el estado de cuenta.",
     "Revisa la diferencia y los documentos en circulación; «Agregar» registra las partidas en conciliación.",
@@ -111,15 +114,39 @@
    ]
   },
   {
+   "tipo": "pasos",
+   "titulo": "Cargar el estado de cuenta del banco",
+   "subtitulo": "Procesos › Carga Estado de Cuenta Bancario",
+   "pasos": [
+    "Elige la cuenta bancaria, el año y el mes; descarga el estado de cuenta de la banca en línea en Excel o CSV.",
+    "Elige el formato del banco (o usa la plantilla del formato genérico) y presiona «Cargar archivo».",
+    "El sistema cruza cada línea con los depósitos, cheques y notas por valor, número de documento y fecha; revisa que «El archivo cuadra».",
+    "En «Por revisar» usa «Resolver»: enlaza el documento correcto o registra la comisión, el interés o el ISR como nota con su partida; «Ignorar» las que no aplican.",
+    "«Solo en el sistema» muestra lo que quedará en circulación.",
+    "Presiona «Aplicar a la conciliación»: los documentos quedan conciliados y el saldo del banco pasa a la conciliación del mes."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cerrar el mes de bancos",
+   "subtitulo": "Procesos › Cierre mensual",
+   "pasos": [
+    "Elige el año y haz clic en el mes; la tabla muestra por cuenta los movimientos, los que no tienen partida, el estado de cuenta y los saldos en libros, banco y contable.",
+    "Las cuentas que dicen «Falta conciliar» o «Cerrar la conciliación» llevan a Conciliación bancaria.",
+    "Con todas las conciliaciones cerradas presiona «Cerrar» con el nombre del mes (ej. «Cerrar noviembre»): se guardan los saldos y no se registran, modifican ni anulan documentos de ese mes.",
+    "«Reabrir mes» pide el motivo y solo aplica al último mes cerrado."
+   ]
+  },
+  {
    "tipo": "pantalla",
    "titulo": "Disponibilidad",
    "subtitulo": "Bancos › Disponibilidad bancaria · Disponibilidad integrada",
    "puntos": [
-    "Disponibilidad bancaria: saldo inicial, ingresos, egresos y saldo final de una cuenta en un rango de fechas.",
-    "Pestañas con el movimiento y el disponible acumulado, el resumen de cuentas y los totales por tipo de documento.",
-    "Disponibilidad integrada: todas las cuentas de la organización a una fecha, en su moneda y en quetzales.",
-    "Vistas por cuenta, por localidad y por banco, con el saldo mínimo de cada cuenta.",
-    "Son consultas: «Detalle», «Resumen» e «Imprimir»."
+    "Disponibilidad bancaria: proceso por banco y cuenta a una fecha; cada generación queda en la Consulta de Disponibilidad.",
+    "Disponibilidad integrada: todas las cuentas de la organización a una fecha, en su moneda y en quetzales, en una sola pantalla.",
+    "Indicadores (disponible total, mínimo requerido y disponible sobre los mínimos), saldos por moneda y cuentas bajo su mínimo.",
+    "Pestañas por cuenta, por localidad y por banco; al elegir un banco o una localidad se ve la integración del saldo de cada cuenta y sus operaciones.",
+    "Reporte Resumen o Detalle con «Imprimir PDF» (con gráficas) o «Generar Excel»; son consultas, no modifican nada."
    ]
   },
   {
@@ -148,7 +175,9 @@
     "Un documento conciliado o con póliza definitiva ya no se modifica; anúlalo con su motivo.",
     "En moneda extranjera revisa el valor de cambio del día; el valor en quetzales se calcula solo.",
     "Concilia cada mes antes del cierre contable.",
-    "Registra la cuenta bancaria del proveedor en Compras › Proveedores antes de pagar por transferencia."
+    "Registra la cuenta bancaria del proveedor en Compras › Proveedores antes de pagar por transferencia.",
+    "Carga el estado de cuenta en cuanto el banco lo publique: registra las comisiones e intereses desde ahí y la conciliación sale casi lista.",
+    "Cierra el mes de bancos antes del cierre contable; para corregir un mes cerrado hay que reabrirlo con su motivo."
    ]
   },
   {

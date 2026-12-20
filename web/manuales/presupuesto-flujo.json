@@ -1,5 +1,5 @@
 {
- "version": "2026.11c",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Presupuesto y Flujo de efectivo",
  "resumen": "Formulación, aprobación, modificaciones y ejecución del presupuesto; proyección y estado de flujo de efectivo; indicadores.",
  "nombresTablas": {},
@@ -8,6 +8,16 @@
    "tipo": "portada",
    "titulo": "Módulo de Presupuesto y Flujo de efectivo",
    "subtitulo": "Planear, controlar y asegurar la liquidez de la empresa"
+  },
+  {
+   "tipo": "indice",
+   "titulo": "Contenido",
+   "puntos": [
+    "Catálogos: rubros de presupuesto, rubros y cuentas contables, escenarios y rubros de flujo",
+    "Registros: formulación del presupuesto, modificaciones presupuestarias y proyección de flujo",
+    "Procesos: aprobación de presupuestos y ejecución presupuestaria",
+    "Reportes: presupuesto vs. ejecutado, estado de flujo de efectivo, flujo proyectado vs. real e indicadores financieros"
+   ]
   },
   {
    "tipo": "concepto",
@@ -32,6 +42,18 @@
     "Saldo mínimo de caja: el sistema alerta el déficit de liquidez por período.",
     "Escenario conservador como prueba de estrés: ingresos −10 % y egresos +5 %.",
     "Estado de flujo de efectivo (método indirecto) conciliado con caja y bancos."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "El control de cada mes",
+   "subtitulo": "Procesos › Ejecución presupuestaria · Reportes",
+   "pasos": [
+    "Cierra el mes contable y, en Ejecución presupuestaria, elige el presupuesto aprobado y el mes de corte; presiona «Calcular ejecución».",
+    "Revisa en Presupuesto vs. ejecutado el mes y el acumulado con su semáforo: en ingresos verde desde 95 %; en egresos verde hasta 100 % y ámbar hasta 110 %.",
+    "Los rubros en rojo se explican o se corrigen con una modificación presupuestaria (traslado, ampliación o reducción) que se aplica.",
+    "Actualiza la proyección de flujo y compárala en Flujo proyectado vs. real; revisa los períodos bajo el saldo mínimo.",
+    "Revisa el Estado de flujo de efectivo («Comprobación con bancos» debe decir «Cuadra») y los Indicadores financieros."
    ]
   },
   {

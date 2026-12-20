@@ -25,7 +25,7 @@
    "Para corregir un depósito sin partida usa «Modificar», cambia los datos y «Guardar cambios»; para dejarlo sin efecto usa «Anular» y escribe el motivo (queda tachado y fuera de los saldos).",
    "Imprime el comprobante con «Imprimir en PDF» o descárgalo con «Generar Excel»; para buscar depósitos anteriores usa el botón «Consulta»."
   ],
-  "nota": "Un depósito con partida ya no cambia su valor, fecha ni cuenta: anula la partida o el depósito y regístralo de nuevo.",
+  "nota": "Un depósito con partida ya no cambia su valor, fecha ni cuenta: anula la partida o el depósito y regístralo de nuevo. Con el mes cerrado en Caja y Bancos › Procesos › Cierre mensual no se registran, modifican, anulan ni eliminan documentos con fecha de ese mes (conciliarlos, imprimirlos y generar su partida sí); el sistema avisa «El mes … de bancos está cerrado».",
   "campos": [
    [
     "Cuenta bancaria *",
@@ -1364,7 +1364,8 @@
   "puntos": [
    "Registra las notas de crédito del banco y las transferencias recibidas en las cuentas de {empresa}: dinero que entra sin boleta de depósito.",
    "Usa la misma pantalla que los depósitos: banco y cuenta, número de nota, fecha, moneda, valor, cliente u ordenante, descripción e imagen del comprobante.",
-   "Pestañas: Detalle contable, Facturas de liquidación y Recibos físicos que la nota liquida."
+   "Pestañas: Detalle contable, Facturas de liquidación y Recibos físicos que la nota liquida.",
+   "Los abonos que solo aparecen en el estado de cuenta (intereses, transferencias sin aviso) también se registran desde Procesos › Carga Estado de Cuenta Bancario: la nota queda con tipo de operación «ESTADO DE CUENTA», su partida y conciliada."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Notas de crédito / transferencias y elige {empresa}.",
@@ -1380,7 +1381,7 @@
    "Presiona «Generar partida» para crear la póliza.",
    "Usa «Modificar» para corregir (antes de la partida) o «Anular» con su motivo; consulta las notas en «Consulta de Notas»."
   ],
-  "nota": "Los intereses que paga el banco también se registran como nota de crédito con su transacción de ingresos financieros.",
+  "nota": "Los intereses que paga el banco también se registran como nota de crédito con su transacción de ingresos financieros. Con el mes cerrado en Caja y Bancos › Procesos › Cierre mensual no se registran, modifican, anulan ni eliminan documentos con fecha de ese mes (conciliarlos, imprimirlos y generar su partida sí); el sistema avisa «El mes … de bancos está cerrado».",
   "campos": [
    [
     "Cuenta bancaria *",
@@ -1954,7 +1955,8 @@
   "puntos": [
    "Registra las notas de débito del banco y las transferencias enviadas desde las cuentas de {empresa}: pagos a proveedores, comisiones, cargos e impuestos bancarios.",
    "El tercero es un proveedor de productos o de servicios; el «Beneficiario» es a quien se pagó o transfirió.",
-   "Pestañas: Detalle contable, Notas, Facturas de proveedor y Otros documentos que la nota paga."
+   "Pestañas: Detalle contable, Notas, Facturas de proveedor y Otros documentos que la nota paga.",
+   "Los cargos que solo aparecen en el estado de cuenta (comisiones, ISR sobre intereses, cargos por servicios) también se registran desde Procesos › Carga Estado de Cuenta Bancario: la nota queda con tipo de operación «ESTADO DE CUENTA», su partida y conciliada."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Notas de débito / transferencias y elige {empresa}.",
@@ -1970,7 +1972,7 @@
    "Las transferencias masivas a proveedores se generan solas en Cheques › Generación transferencias.",
    "Corrige con «Modificar» o deja sin efecto con «Anular» (con motivo)."
   ],
-  "nota": "Comisiones e impuestos del banco (IVA, timbres) se registran como nota de débito con su transacción de gastos bancarios.",
+  "nota": "Comisiones e impuestos del banco (IVA, timbres) se registran como nota de débito con su transacción de gastos bancarios. Con el mes cerrado en Caja y Bancos › Procesos › Cierre mensual no se registran, modifican, anulan ni eliminan documentos con fecha de ese mes (conciliarlos, imprimirlos y generar su partida sí); el sistema avisa «El mes … de bancos está cerrado».",
   "campos": [
    [
     "Cuenta bancaria *",
@@ -2596,7 +2598,7 @@
  },
  "consulta-de-notas": {
   "puntos": [
-   "Reporte de las notas de crédito y de débito de {empresa} en un rango de fechas, con totales de crédito, débito, anuladas, conciliadas, sin conciliar y sin partida.",
+   "Reporte de las notas de crédito y de débito de {empresa} en un rango de fechas (por omisión del 1 del mes anterior a hoy), con totales de crédito, débito, anuladas, conciliadas, sin conciliar y sin partida.",
    "Al elegir una nota se ven abajo su detalle contable y las facturas, recibos o compras que liquida."
   ],
   "pasos": [
@@ -2604,7 +2606,7 @@
    "Elige la «Empresa» ({empresa}).",
    "En «Cuenta bancaria» deja «Todas» o elige una (ej. {cuentaBancaria}).",
    "En «Tipo de nota» elige «Todas», «Notas de crédito» o «Notas de débito».",
-   "Ajusta «Fecha inicial» y «Fecha final» (por omisión desde la primera nota de la empresa hasta hoy).",
+   "Revisa «Fecha inicial» (por omisión el 1 del mes anterior) y «Fecha final» (hoy, {hoy}) y cámbialas si necesitas otro período; para un mes completo pon del 1 al último día de ese mes.",
    "Elige el «Estado» (TODOS, VIGENTES, ANULADOS, CONCILIADOS, SIN CONCILIAR, SIN PARTIDA) y el «Ordenar por».",
    "Lee los totales del encabezado: monto de crédito y de débito vigentes, anuladas, conciliados, sin conciliar y sin partida.",
    "Usa el buscador por número, cliente o proveedor, o descripción.",
@@ -2681,8 +2683,8 @@
      [
       "Fecha inicial",
       "Fecha",
-      "01/01/{anio}",
-      "Desde la fecha de la primera nota de la empresa (sin notas, el 1 de enero) hasta hoy."
+      "01/11/{anio}",
+      "Por omisión el 1 del mes anterior (antes era la fecha de la primera nota)."
      ],
      [
       "Fecha final",
@@ -2872,8 +2874,8 @@
    [
     "Fecha inicial / Fecha final",
     "Rango de fechas",
-    "Desde la fecha de la primera nota de la empresa (sin notas, el 1 de enero) hasta hoy",
-    "Limita los documentos; la organización 2 usa del 1 de dos meses atrás a hoy."
+    "Del 1 del mes anterior a hoy",
+    "Igual que en Consulta de Cheques; la organización 2 usa del 1 de dos meses atrás a hoy."
    ],
    [
     "Estado",
@@ -2911,12 +2913,14 @@
   "puntos": [
    "Compara cada mes el saldo de una cuenta con el estado de cuenta del banco y marca los documentos que el banco ya pagó o acreditó.",
    "Ecuación: saldo según banco + ingresos en circulación − egresos en circulación = saldo ajustado, que debe igualar al saldo contable; la diferencia debe quedar en cero.",
-   "Pestañas: Movimientos, Resumen, Diferencias y, en meses migrados, Sistema anterior; arriba, las tarjetas de las cuentas con el estado de su conciliación."
+   "Pestañas: Movimientos, Resumen, Diferencias y, en meses migrados, Sistema anterior; arriba, las tarjetas de las cuentas con el estado de su conciliación.",
+   "Si el mes ya está cerrado en Procesos › Cierre mensual, la conciliación no se reabre ni cambia: primero hay que reabrir el mes con su motivo."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Conciliación bancaria.",
    "Elige la «Empresa» ({empresa}), el «Año» y el «Mes» a conciliar.",
    "En «Cuentas · mes año» haz clic en la tarjeta de la cuenta (ej. {cuentaBancaria}); cada tarjeta dice si está Sin generar, Abierta o Cerrada.",
+   "Atajo: si cargaste el estado de cuenta del mes en Procesos › Carga Estado de Cuenta Bancario y presionaste «Aplicar a la conciliación», la conciliación ya tiene el «Saldo según banco» y los documentos del banco marcados como conciliados; solo revisa los que quedaron en circulación.",
    "Escribe el «Saldo según banco» del estado de cuenta, la «Fecha» y las «Observaciones»; presiona «Generar conciliación» (la primera vez) y adjunta la imagen o PDF del estado de cuenta.",
    "En la pestaña «Movimientos» marca la casilla «Conciliado» de cada depósito, nota o cheque que aparece en el estado de cuenta; usa los chips (En circulación, Del mes, Conciliados, Todos), la lista «Conciliar» y la búsqueda para encontrarlos.",
    "Lo que no marques queda en circulación (por ejemplo cheques entregados que el proveedor aún no cobra).",
@@ -2927,7 +2931,7 @@
    "Para corregir un mes cerrado usa «Reversar cierre», luego «Modificar», corrige y vuelve a cerrar.",
    "Imprime con «Imprimir en PDF» o descarga «Generar Excel» con la conciliación y sus movimientos."
   ],
-  "nota": "Concilia en orden: un mes no debe cerrarse si el anterior de la misma cuenta está abierto.",
+  "nota": "Concilia en orden: un mes no debe cerrarse si el anterior de la misma cuenta está abierto. Todas las conciliaciones del mes deben estar cerradas para poder hacer el Cierre mensual de bancos.",
   "campos": [
    [
     "Año / Mes",
@@ -2961,34 +2965,49 @@
    ]
   ],
   "resultado": {
-   "titulo": "Resultado del proceso · Cuadre de la conciliación",
+   "titulo": "Resultado del proceso · Conciliación de octubre que cuadra",
+   "puntos": [
+    "Cuenta {cuentaBancaria}, octubre {anio}. En circulación quedaron el depósito del 31/10 por Q 8,565.00 (el banco lo acreditó el 02/11) y los cheques 1011 (Q 4,000.00) y 1012 (Q 2,455.00) que los proveedores aún no cobraban.",
+    "Saldo según banco + ingresos en circulación − egresos en circulación = saldo ajustado, igual al «Contable Q»: la diferencia es cero y se presiona «Cerrar conciliación»."
+   ],
    "columnas": [
     "Concepto",
+    "Documentos",
     "Valor"
    ],
    "filas": [
     [
-     "Saldo del sistema al 31/10",
-     "Q 148,325.40"
+     "Saldo según banco al 31/10/{anio}",
+     "",
+     "Q 146,215.40"
     ],
     [
-     "(−) Cheques en circulación (2)",
+     "(+) Ingresos en circulación",
+     "Depósito 31/10",
+     "Q 8,565.00"
+    ],
+    [
+     "(−) Egresos en circulación",
+     "Cheques 1011 y 1012",
      "Q 6,455.00"
     ],
     [
-     "(=) Saldo conciliado",
-     "Q 141,870.40"
+     "(=) Saldo ajustado",
+     "",
+     "Q 148,325.40"
     ],
     [
-     "Saldo según banco",
-     "Q 141,870.40"
+     "Contable Q (saldo en el sistema)",
+     "",
+     "Q 148,325.40"
     ]
    ],
    "totales": [
     "Diferencia",
-    "Q 0.00"
+    "",
+    "Q 0.00 · Cuadra"
    ],
-   "nota": "Con diferencia en cero se cierra la conciliación de octubre."
+   "nota": "En noviembre esos documentos aparecen en el estado de cuenta y se marcan conciliados; los que sigan sin aparecer pasan otra vez como «en circulación»."
   },
   "elementos": [
    {
@@ -4226,131 +4245,175 @@
  },
  "disponibilidad-integrada": {
   "puntos": [
-   "Saldos de todas las cuentas de todas las localidades de {organizacion} a una fecha, en su moneda y en quetzales, con su saldo mínimo y lo disponible sobre el mínimo.",
-   "Pestañas por cuenta, por localidad y por banco; alertas de cuentas bajo el mínimo y saldos por moneda. Es una consulta: no modifica nada."
+   "Disponibilidad consolidada de todas las cuentas bancarias activas de todas las localidades de {organizacion} a una fecha, en su moneda y en quetzales, comparada con el saldo mínimo de cada cuenta. Es una consulta: no modifica nada.",
+   "Todo cabe en una pantalla: encabezado con el reporte, indicadores, saldos por moneda, cuentas bajo su mínimo y tres pestañas (Cuentas bancarias, Por localidad, Por banco) que usan el resto del alto con su propio desplazamiento.",
+   "Al elegir un banco o una localidad se ve cómo se integra el saldo de cada cuenta (saldo inicial + depósitos + notas de crédito − cheques − notas de débito) y, al elegir la cuenta, sus operaciones una por una con el saldo acumulado.",
+   "Reporte «Resumen» (indicadores, gráficas y cuentas por banco) o «Detalle» (además la integración y las operaciones de cada cuenta), en PDF con gráficas o en Excel."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Disponibilidad integrada.",
-   "Elige una «Empresa» de la organización ({empresa}); la consulta toma toda {organizacion}.",
-   "En «Saldos al» escribe la fecha de corte.",
-   "Revisa el encabezado: localidades con bancos, cuentas activas, «Disponible total» y «Sobre los mínimos».",
-   "Revisa las «Alertas» (cuentas bajo el mínimo) y los «Saldos por moneda».",
-   "Pestaña «Cuentas bancarias»: localidad, banco, cuenta, nombre, moneda, saldo, cambio, saldo Q, saldo mínimo y disponible sobre el mínimo.",
-   "Pestaña «Por localidad»: total de cada empresa con sus cuentas y las que están bajo el mínimo.",
-   "Pestaña «Por banco»: cuántas cuentas, cuántas bajo el mínimo, saldo Q y participación de cada banco.",
-   "Presiona «Imprimir» para el PDF."
+   "En «Empresa (consolida su organización)» elige una empresa de la organización (ej. {empresa}); la consulta toma todas las localidades de {organizacion}.",
+   "En «Saldos al» escribe la fecha de corte (por omisión hoy, {hoy}); los saldos se recalculan al cambiarla.",
+   "Revisa el encabezado «Disponibilidad al …»: la marca dice «Todas sobre su mínimo» o cuántas cuentas están bajo su mínimo.",
+   "Lee los indicadores: «Organización», «Localidades con bancos», «Cuentas activas» (con cuántos bancos y monedas), «Disponible total» (en quetzales), «Saldo mínimo requerido» y «Disponible sobre los mínimos» (en rojo si faltan fondos).",
+   "En «Saldos por moneda» ves el saldo de cada moneda, su equivalente en quetzales y su porcentaje del total; en «Cuentas bajo su saldo mínimo», cada cuenta con su saldo, su mínimo y cuánto le falta.",
+   "Pestaña «Cuentas bancarias»: una línea por cuenta (localidad, banco, cuenta, nombre, moneda, saldo, cambio, saldo Q, mínimo y sobre el mínimo) con el «Total en quetzales» al pie. El nombre del banco es un enlace a su detalle.",
+   "Pestaña «Por banco»: cuentas, bajo el mínimo, saldo Q y participación de cada banco; haz clic en un banco (ej. Banco Industrial) para ver la «Integración del saldo» de sus cuentas.",
+   "Pestaña «Por localidad»: barras con el saldo de cada empresa; haz clic en una para ver la integración del saldo de sus cuentas. Las cuentas sin banco registrado se agrupan en «Sin banco registrado».",
+   "En la integración haz clic en una cuenta: abajo aparecen sus operaciones (fecha, tipo DP, NC, CH o ND, número, cliente o proveedor, ingreso, egreso, saldo acumulado y si está conciliada). La «X» cierra el detalle.",
+   "Si una cuenta muestra «≠» junto al saldo, el saldo calculado con sus operaciones no coincide con el del sistema: revisa su saldo inicial y su fecha en Cuentas bancarias.",
+   "Elige en la lista del encabezado «Resumen» o «Detalle» y presiona «Imprimir PDF» (con gráficas; el detalle sale horizontal) o «Generar Excel». Después de imprimir, «Atrás» del navegador regresa a esta pantalla."
   ],
+  "nota": "El saldo de cada cuenta es saldo inicial + depósitos y notas de crédito − cheques y notas de débito vigentes hasta la fecha de corte, sin importar si están conciliados; para el saldo del banco usa la Conciliación bancaria.",
   "reporte": {
-   "titulo": "Ejemplo del reporte · Organización por localidad",
+   "titulo": "Ejemplo del reporte · Resumen por banco",
+   "puntos": [
+    "Disponible total Q 322,330.40 · saldo mínimo requerido Q 45,500.00 · disponible sobre los mínimos Q 276,830.40.",
+    "Una cuenta bajo su mínimo: la de Banrural (saldo Q 4,500.00, mínimo Q 10,000.00, faltan Q 5,500.00)."
+   ],
    "columnas": [
-    "Localidad",
+    "Banco",
     "Cuentas",
-    "Saldo Q",
-    "Mínimo",
     "Bajo el mínimo",
+    "Saldo Q",
     "Participación"
    ],
    "filas": [
     [
-     "{empresa}",
+     "Banco Industrial",
      "2",
+     "0",
      "Q 198,325.40",
-     "Q 70,000.00",
-     "1",
-     "62.4%"
+     "61.53 %"
     ],
     [
-     "Otra empresa",
-     "3",
-     "Q 119,500.00",
-     "Q 30,000.00",
+     "BAM (US$ 15,420.00 × 7.75)",
+     "1",
      "0",
-     "37.6%"
+     "Q 119,505.00",
+     "37.08 %"
+    ],
+    [
+     "Banrural",
+     "1",
+     "1",
+     "Q 4,500.00",
+     "1.40 %"
     ]
    ],
    "totales": [
     "Total",
-    "5",
-    "Q 317,825.40",
-    "Q 100,000.00",
+    "4",
     "1",
-    "100%"
-   ]
+    "Q 322,330.40",
+    "100.00 %"
+   ],
+   "nota": "Integración de la cuenta {cuentaBancaria}: saldo inicial Q 50,000.00 + depósitos Q 182,400.00 + notas de crédito Q 3,200.00 − cheques Q 79,850.60 − notas de débito Q 7,424.00 = Q 148,325.40."
   },
-  "voz": "Disponibilidad integrada de {organizacion}: cinco cuentas con trescientos diecisiete mil ochocientos veinticinco quetzales con cuarenta centavos. {empresa} tiene el sesenta y dos por ciento. Una cuenta está bajo su saldo mínimo.",
+  "voz": "Disponibilidad integrada de {organizacion}: cuatro cuentas con trescientos veintidós mil trescientos treinta quetzales con cuarenta centavos. Banco Industrial tiene el sesenta y uno punto cinco por ciento. Después de cubrir los mínimos quedan doscientos setenta y seis mil ochocientos treinta quetzales con cuarenta centavos libres. Una cuenta de Banrural está bajo su saldo mínimo: le faltan cinco mil quinientos quetzales.",
   "elementos": [
    {
-    "grupo": "Filtros",
+    "grupo": "Filtros y encabezado",
     "filas": [
      [
-      "Empresa",
+      "Empresa (consolida su organización)",
       "Lista",
       "EMP1 · {empresa}",
-      "Define la organización consultada."
+      "Define la organización consultada; se suman todas sus localidades."
      ],
      [
       "Saldos al",
       "Fecha",
       "{hoy}",
-      "Fecha de corte."
+      "Fecha de corte de los saldos."
      ],
      [
-      "Imprimir",
+      "Disponibilidad al …",
+      "Título",
+      "Disponibilidad al {hoy}",
+      "Organización y fecha consultadas."
+     ],
+     [
+      "Marca de mínimos",
+      "Indicador",
+      "1 cuenta bajo su mínimo",
+      "O «Todas sobre su mínimo»."
+     ],
+     [
+      "Resumen / Detalle",
+      "Lista",
+      "Resumen",
+      "Contenido del reporte."
+     ],
+     [
+      "Imprimir PDF",
       "Botón",
       "",
-      "Reporte en PDF."
+      "Reporte en PDF con gráficas."
+     ],
+     [
+      "Generar Excel",
+      "Botón",
+      "",
+      "Reporte en Excel (.xlsx)."
      ]
     ]
    },
    {
-    "grupo": "Encabezado",
+    "grupo": "Indicadores",
     "filas": [
      [
       "Organización",
       "Texto",
       "01 · {organizacion}",
-      "Organización consultada."
+      "Código y nombre."
      ],
      [
       "Localidades con bancos",
       "Indicador",
-      "3",
-      "Localidades con cuentas."
+      "2",
+      "Empresas con cuentas activas."
      ],
      [
       "Cuentas activas",
       "Indicador",
-      "9",
+      "4 · 3 bancos · 2 monedas",
       "Cuentas incluidas."
      ],
      [
       "Disponible total",
       "Monto",
-      "Q 468,120.00",
-      "Suma en quetzales."
+      "Q 322,330.40",
+      "Suma en quetzales al tipo de cambio."
      ],
      [
-      "Sobre los mínimos",
+      "Saldo mínimo requerido",
       "Monto",
-      "Q 398,120.00",
-      "Disponible menos mínimos; en rojo si es negativo."
+      "Q 45,500.00",
+      "Suma de los mínimos de las cuentas."
+     ],
+     [
+      "Disponible sobre los mínimos",
+      "Monto",
+      "Q 276,830.40",
+      "«Libre para usar» o «Faltan fondos para cubrir los mínimos»."
      ]
     ]
    },
    {
-    "grupo": "Alertas y monedas",
+    "grupo": "Saldos por moneda y alertas",
     "filas": [
      [
-      "Alertas",
-      "Indicador",
-      "EMP2 · 0990067890 bajo el mínimo",
-      "Cuentas bajo su saldo mínimo."
+      "Saldos por moneda",
+      "Tarjeta",
+      "Dólares · 1 cuenta · US$ 15,420.00",
+      "Saldo, equivalente en Q y % del total."
      ],
      [
-      "Saldos por moneda",
-      "Monto",
-      "Dólares · 2 cuentas · US$ 15,420.00 · Q 119,505.00",
-      "Saldo por moneda y su valor en Q."
+      "Cuentas bajo su saldo mínimo",
+      "Tabla",
+      "Cuenta · Banco · Saldo · Mínimo · Faltan",
+      "Ordenadas de mayor a menor faltante."
      ]
     ]
    },
@@ -4360,20 +4423,20 @@
      [
       "Cuentas bancarias",
       "Pestaña",
-      "9",
-      "Detalle por cuenta."
+      "4",
+      "Una línea por cuenta."
      ],
      [
       "Por localidad",
       "Pestaña",
-      "3",
-      "Barras por empresa."
+      "2",
+      "Barras por empresa; clic para la integración."
      ],
      [
       "Por banco",
       "Pestaña",
-      "4",
-      "Resumen por banco."
+      "3",
+      "Resumen por banco; clic para la integración."
      ]
     ]
    },
@@ -4388,27 +4451,21 @@
      ],
      [
       "Banco",
-      "Columna",
+      "Enlace",
       "Banco Industrial",
-      "Banco."
+      "Abre la integración del banco."
      ],
      [
-      "Cuenta",
+      "Cuenta / Nombre",
       "Columna",
-      "0990012345",
-      "Número."
-     ],
-     [
-      "Nombre",
-      "Columna",
-      "Monetaria operaciones",
-      "Nombre."
+      "{cuentaBancaria}",
+      "Número y nombre."
      ],
      [
       "Moneda",
       "Columna",
       "Quetzales",
-      "Moneda."
+      "Moneda de la cuenta."
      ],
      [
       "Saldo",
@@ -4419,8 +4476,8 @@
      [
       "Cambio",
       "Número",
-      "1.00",
-      "Tipo de cambio."
+      "1",
+      "Tipo de cambio de la moneda."
      ],
      [
       "Saldo Q",
@@ -4429,13 +4486,13 @@
       "En quetzales; total al pie."
      ],
      [
-      "Saldo mínimo",
+      "Mínimo",
       "Monto",
       "10,000.00",
-      "Mínimo."
+      "Saldo mínimo de la cuenta."
      ],
      [
-      "Disponible sobre el mínimo",
+      "Sobre el mínimo",
       "Monto",
       "138,325.40",
       "En rojo si es negativo."
@@ -4443,37 +4500,84 @@
     ]
    },
    {
-    "grupo": "Columnas de Por banco",
+    "grupo": "Integración del saldo (banco o localidad)",
     "filas": [
      [
-      "Banco",
-      "Columna",
-      "Banco Industrial",
-      "Banco."
+      "Cuenta",
+      "Fila",
+      "{cuentaBancaria}",
+      "Clic para ver sus operaciones."
      ],
      [
-      "Cuentas",
-      "Número",
-      "4",
-      "Cuentas."
+      "Saldo inicial",
+      "Monto",
+      "50,000.00",
+      "De la ficha de la cuenta."
      ],
      [
-      "Bajo el mínimo",
-      "Número",
-      "1",
-      "Cuentas bajo el mínimo."
+      "+ Depósitos / + Notas crédito",
+      "Monto",
+      "182,400.00 · 14 doc.",
+      "Valor y cantidad de documentos."
+     ],
+     [
+      "− Cheques / − Notas débito",
+      "Monto",
+      "79,850.60 · 22 doc.",
+      "Valor y cantidad de documentos."
+     ],
+     [
+      "= Saldo",
+      "Monto",
+      "148,325.40",
+      "Con «≠» si no coincide con el saldo del sistema."
      ],
      [
       "Saldo Q",
       "Monto",
-      "263,745.40",
-      "Total."
+      "148,325.40",
+      "En quetzales; total al pie."
      ],
      [
-      "Participación",
+      "X",
+      "Botón",
+      "",
+      "Cierra el detalle."
+     ]
+    ]
+   },
+   {
+    "grupo": "Operaciones de la cuenta",
+    "filas": [
+     [
+      "Fecha / Tipo / Número",
+      "Columna",
+      "05/11 · DP · 100245871",
+      "DP depósito, NC nota de crédito, CH cheque, ND nota de débito."
+     ],
+     [
+      "Cliente, proveedor o descripción",
+      "Columna",
+      "{cliente}",
+      "Tercero o concepto."
+     ],
+     [
+      "Ingreso / Egreso",
+      "Monto",
+      "3,450.00",
+      "Según el tipo."
+     ],
+     [
+      "Saldo",
+      "Monto",
+      "151,775.40",
+      "Acumulado desde el saldo inicial."
+     ],
+     [
+      "Conciliado",
       "Indicador",
-      "56%",
-      "Del total."
+      "✓",
+      "Ya marcado en la conciliación."
      ]
     ]
    }
@@ -4483,7 +4587,7 @@
     "Saldos al",
     "Fecha",
     "Hoy",
-    "Fecha de corte de los saldos."
+    "Fecha de corte de los saldos y de las operaciones."
    ],
    [
     "Organización",
@@ -4493,15 +4597,21 @@
    ],
    [
     "Tipo de cambio",
-    "Cambio de venta de cada moneda",
+    "Cambio de cada moneda",
     "—",
-    "Convierte los saldos a quetzales."
+    "Convierte los saldos y mínimos a quetzales."
    ],
    [
     "Saldo mínimo",
-    "Del catálogo de cuentas bancarias",
+    "Del catálogo de Cuentas bancarias",
     "—",
     "Genera las alertas y el disponible sobre el mínimo."
+   ],
+   [
+    "Reporte",
+    "Resumen, Detalle",
+    "Resumen",
+    "Detalle agrega la integración y las operaciones de cada cuenta (PDF horizontal)."
    ]
   ]
  },
@@ -5007,7 +5117,7 @@
    "Elige en la lista «Cheque y voucher», «Solo cheque» o «Solo voucher» y presiona «Imprimir»: el valor sale en letras (ej. CUATRO MIL CUATROCIENTOS OCHENTA QUETZALES CON 00/100).",
    "Presiona «Generar partida» para la póliza; si hubo un error, «Anular» con su motivo (el número queda anulado)."
   ],
-  "nota": "Cuando «Cheques disp.» llega al mínimo de la chequera sale en rojo: pide una chequera nueva al banco.",
+  "nota": "Cuando «Cheques disp.» llega al mínimo de la chequera sale en rojo: pide una chequera nueva al banco. Con el mes cerrado en Caja y Bancos › Procesos › Cierre mensual no se registran, modifican, anulan ni eliminan documentos con fecha de ese mes (conciliarlos, imprimirlos y generar su partida sí); el sistema avisa «El mes … de bancos está cerrado».",
   "campos": [
    [
     "Cuenta bancaria *",
@@ -7673,7 +7783,38 @@
     "Desmarcado",
     "Activan la contabilización por carga masiva y la verificación."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Caja chica con sus tipos de gasto",
+   "columnas": [
+    "Tipo de gasto",
+    "Cuenta",
+    "Nombre de la cuenta"
+   ],
+   "filas": [
+    [
+     "COMBUSTIBLE",
+     "6.1.2.05",
+     "Combustibles y lubricantes"
+    ],
+    [
+     "PAPELERÍA",
+     "6.1.2.08",
+     "Papelería y útiles"
+    ],
+    [
+     "MENSAJERÍA",
+     "6.1.2.11",
+     "Fletes y mensajería"
+    ],
+    [
+     "ATENCIONES A CLIENTES",
+     "6.1.3.04",
+     "Gastos de representación (no deducible)"
+    ]
+   ],
+   "nota": "Caja 1 · Caja chica administración · responsable Ana López · fondo Q 5,000.00 · cuenta principal 1.1.1.01 Caja chica · reintegro desde {cuentaBancaria}. Códigos ilustrativos."
+  }
  },
  "cajas-chicas": {
   "puntos": [
@@ -8761,6 +8902,736 @@
     "De Definición de Cajas",
     "—",
     "Define la póliza de cada subcaja."
+   ]
+  ]
+ },
+ "carga-estado-cuenta": {
+  "puntos": [
+   "Carga el estado de cuenta que descargas de la banca en línea (Excel .xls/.xlsx o CSV) de una cuenta bancaria de {empresa} y un mes, y lo cruza con los depósitos, cheques y notas registrados en el sistema.",
+   "Reconoce las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo (o Monto con su tipo) de Banco Industrial, Banrural, G&T Continental, BAM y otros; si tu banco usa otros encabezados, usa la plantilla del formato genérico.",
+   "Cada línea queda «Conciliada» (enlazada con su documento), «Por revisar» (solo está en el banco) o «Ignorada». Lo que solo está en el banco (comisiones, intereses, ISR, transferencias) se registra aquí mismo como nota de débito o de crédito con su partida.",
+   "«Aplicar a la conciliación» marca conciliados los documentos enlazados y deja el saldo final del banco en la Conciliación bancaria del mes. Cargar, cruzar, registrar y aplicar lo hace un administrador."
+  ],
+  "pasos": [
+   "Entra a Caja y Bancos › Procesos › Carga Estado de Cuenta Bancario.",
+   "Elige la «Empresa» ({empresa}), la «Cuenta bancaria» (ej. {cuentaBancaria} · GTQ), el «Año» y el «Mes» (por omisión el mes anterior).",
+   "Descarga de la banca en línea el estado de cuenta de ese mes en Excel o CSV. Si tu banco no trae las columnas reconocidas, presiona «Plantilla» y copia los movimientos en ese formato (Fecha, Documento, Descripción, Débito, Crédito, Saldo).",
+   "Elige el «Formato» (Banco Industrial, Banrural, G&T Continental, BAM, Otro banco o Formato genérico) y presiona «Cargar archivo» para elegir el archivo.",
+   "Si el archivo es de otro mes, el sistema pregunta si lo carga en el mes del archivo; si ya había uno cargado, pregunta si lo reemplaza.",
+   "Al terminar, el aviso dice cuántas líneas se cargaron, cuántas se conciliaron solas y cuántas quedan por revisar; la vista se abre en «Por revisar» si hay pendientes.",
+   "Revisa la franja de saldos: «Saldo inicial» − «Débitos» + «Créditos» = «Saldo final banco». Debe decir «El archivo cuadra»; si dice «Diferencia», corrige el «Saldo final banco» (lápiz) con el saldo impreso en el estado de cuenta. Si el archivo no trae saldo, escríbelo tú.",
+   "En la barra «Conciliación» ves cuántas líneas de cuántas ya están enlazadas.",
+   "Usa las pestañas «Todas», «Conciliadas», «Por revisar», «Ignoradas» y «Solo en el sistema» y el buscador (documento, descripción o valor) para revisar.",
+   "En una línea «Solo en el banco» presiona «Resolver»: si el documento existe con otra fecha o número, elígelo en «Enlazar con un documento del sistema» (solo salen los del mismo valor y sentido, sin conciliar).",
+   "Si es un cargo o abono del banco, en «Registrar como nota de débito/crédito» escribe la cuenta contable (ej. 6.1.4.02 Comisiones bancarias o 7.1.1.01 Intereses ganados), revisa la «Descripción» (y el «Tipo de cambio» en cuentas en dólares) y presiona «Registrar»: se crea la nota con su detalle contable y su partida, ya enlazada.",
+   "Si una línea no corresponde a nada (por ejemplo un movimiento que el banco reversó el mismo día), presiona el ojo para «Ignorar la línea»; con el mismo botón vuelve a revisarse. El botón de cadena rota quita un enlace equivocado.",
+   "Si registraste documentos después de cargar el archivo, presiona «Cruzar» para volver a buscarlos.",
+   "En «Solo en el sistema» quedan los documentos del mes que el banco aún no refleja (cheques en circulación, depósitos en tránsito): son los que quedarán en circulación en la conciliación.",
+   "Presiona «Aplicar a la conciliación» y confirma: los documentos enlazados quedan conciliados y el saldo del banco pasa a la Conciliación bancaria del mes (si no existía, se crea). La marca cambia a «Aplicado a la conciliación».",
+   "Abre Bancos › Conciliación bancaria, revisa que cuadre y ciérrala. Para corregir algo después de aplicar usa «Revertir aplicación» (si la conciliación no está cerrada)."
+  ],
+  "nota": "En el menú de tres puntos (con un estado ya cargado) están «Formato del archivo», «Plantilla del formato genérico» y «Quitar el estado de cuenta» (las notas registradas desde él no se borran). Un estado de cuenta aplicado, o de un mes cerrado, ya no se modifica. Si falta el script 460 en Supabase, la pantalla lo avisa.",
+  "campos": [
+   [
+    "Cuenta bancaria",
+    "{cuentaBancaria} · GTQ",
+    "Cuenta activa de la empresa cuyo estado de cuenta se carga."
+   ],
+   [
+    "Año / Mes",
+    "{anio} · Noviembre",
+    "Mes del estado de cuenta; por omisión el mes anterior."
+   ],
+   [
+    "Formato",
+    "Banco Industrial",
+    "Banco del archivo; se guarda con el estado de cuenta."
+   ],
+   [
+    "Archivo",
+    "estado_cuenta_nov.xlsx",
+    "Excel o CSV descargado de la banca en línea."
+   ],
+   [
+    "Saldo final banco",
+    "Q 163,271.20",
+    "Último saldo del archivo; se corrige con el lápiz."
+   ],
+   [
+    "Cuenta del gasto / del ingreso",
+    "6.1.4.02 Comisiones bancarias",
+    "Contrapartida de la nota que se registra desde una línea."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Estado de cuenta de noviembre cruzado con el sistema",
+   "columnas": [
+    "Fecha",
+    "Documento",
+    "Descripción",
+    "Débito",
+    "Crédito",
+    "Saldo",
+    "En el sistema"
+   ],
+   "filas": [
+    [
+     "01/11",
+     "",
+     "SALDO ANTERIOR",
+     "",
+     "",
+     "146,215.40",
+     "(saldo inicial)"
+    ],
+    [
+     "02/11",
+     "45871236",
+     "DEPOSITO",
+     "",
+     "8,565.00",
+     "154,780.40",
+     "Depósito del 31/10 · automático"
+    ],
+    [
+     "04/11",
+     "1012",
+     "CHEQUE PAGADO",
+     "2,455.00",
+     "",
+     "152,325.40",
+     "Cheque 1012 · automático"
+    ],
+    [
+     "05/11",
+     "100245871",
+     "DEPOSITO",
+     "",
+     "3,450.00",
+     "155,775.40",
+     "Depósito 100245871 · automático"
+    ],
+    [
+     "12/11",
+     "1013",
+     "CHEQUE PAGADO",
+     "4,480.00",
+     "",
+     "151,295.40",
+     "Cheque 1013 · automático"
+    ],
+    [
+     "18/11",
+     "ACH77120",
+     "TRANSFERENCIA RECIBIDA",
+     "",
+     "12,000.00",
+     "163,295.40",
+     "Nota de crédito · enlace manual"
+    ],
+    [
+     "30/11",
+     "",
+     "COMISION MANEJO DE CUENTA",
+     "35.00",
+     "",
+     "163,260.40",
+     "Nota de débito registrada"
+    ],
+    [
+     "30/11",
+     "",
+     "INTERESES",
+     "",
+     "12.00",
+     "163,272.40",
+     "Nota de crédito registrada"
+    ],
+    [
+     "30/11",
+     "",
+     "RETENCION ISR INTERESES",
+     "1.20",
+     "",
+     "163,271.20",
+     "Nota de débito registrada"
+    ]
+   ],
+   "totales": [
+    "Totales",
+    "8 líneas",
+    "",
+    "6,971.20",
+    "24,027.00",
+    "163,271.20",
+    "El archivo cuadra"
+   ],
+   "nota": "146,215.40 − 6,971.20 + 24,027.00 = 163,271.20. En «Solo en el sistema» queda el cheque 1011 por Q 4,000.00, que el proveedor aún no cobra."
+  },
+  "resultado": {
+   "titulo": "Resultado del proceso · Conciliación de noviembre después de aplicar",
+   "puntos": [
+    "El aviso dice «8 documentos conciliados; saldo del banco en la conciliación» y la marca cambia a «Aplicado a la conciliación».",
+    "Las tres notas registradas desde el estado de cuenta (comisión Q 35.00, intereses Q 12.00 e ISR Q 1.20) quedan con su partida y conciliadas."
+   ],
+   "columnas": [
+    "Concepto",
+    "Documentos",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Saldo según banco al 30/11/{anio}",
+     "Del estado de cuenta",
+     "Q 163,271.20"
+    ],
+    [
+     "(+) Ingresos en circulación",
+     "Ninguno",
+     "Q 0.00"
+    ],
+    [
+     "(−) Egresos en circulación",
+     "Cheque 1011",
+     "Q 4,000.00"
+    ],
+    [
+     "(=) Saldo ajustado",
+     "",
+     "Q 159,271.20"
+    ],
+    [
+     "Contable Q (saldo en el sistema)",
+     "Q 148,325.40 + Q 15,462.00 − Q 4,516.20",
+     "Q 159,271.20"
+    ]
+   ],
+   "totales": [
+    "Diferencia",
+    "",
+    "Q 0.00 · Cuadra"
+   ],
+   "nota": "Movimientos del sistema en noviembre: ingresos 3,450.00 + 12,000.00 + 12.00; egresos 4,480.00 + 35.00 + 1.20. El depósito de 8,565.00 y el cheque 1012 ya estaban en los libros de octubre."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "EMP1 · {empresa}",
+      "Localidad agrupada por organización."
+     ],
+     [
+      "Cuenta bancaria",
+      "Lista",
+      "{cuentaBancaria} · GTQ",
+      "Cuentas activas con su moneda."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año del estado de cuenta."
+     ],
+     [
+      "Mes",
+      "Lista",
+      "Noviembre",
+      "Por omisión el mes anterior."
+     ]
+    ]
+   },
+   {
+    "grupo": "Encabezado",
+    "filas": [
+     [
+      "Cuenta y mes",
+      "Título",
+      "{cuentaBancaria} · Noviembre {anio}",
+      "Con la moneda de la cuenta."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "Cargado, sin aplicar",
+      "«Sin estado de cuenta», «Cargado, sin aplicar» o «Aplicado a la conciliación»."
+     ],
+     [
+      "Mes cerrado",
+      "Indicador",
+      "Mes cerrado",
+      "Sale si el mes está cerrado en Cierre mensual; nada se modifica."
+     ],
+     [
+      "Archivo",
+      "Texto",
+      "estado_cuenta_nov.xlsx · 8 líneas · Banco Industrial · {usuario}",
+      "Archivo cargado, líneas, formato y usuario."
+     ],
+     [
+      "Formato",
+      "Lista",
+      "Banco Industrial",
+      "Banco Industrial, Banrural, G&T Continental, BAM, Otro banco o Formato genérico."
+     ],
+     [
+      "Cargar archivo / Cargar de nuevo",
+      "Archivo",
+      ".xls, .xlsx, .csv, .txt",
+      "Sube el estado de cuenta (reemplaza el anterior)."
+     ],
+     [
+      "Plantilla",
+      "Botón",
+      "plantilla_estado_de_cuenta.csv",
+      "CSV del formato genérico."
+     ],
+     [
+      "Más opciones (⋮)",
+      "Menú",
+      "",
+      "Formato, plantilla y «Quitar el estado de cuenta»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Saldos del estado de cuenta",
+    "filas": [
+     [
+      "Saldo inicial",
+      "Monto",
+      "Q 146,215.40",
+      "Línea «Saldo anterior» o calculado con la primera línea."
+     ],
+     [
+      "Débitos · n",
+      "Monto",
+      "Q 6,971.20 · 4",
+      "Suma y cantidad de cargos."
+     ],
+     [
+      "Créditos · n",
+      "Monto",
+      "Q 24,027.00 · 4",
+      "Suma y cantidad de abonos."
+     ],
+     [
+      "Saldo final banco",
+      "Monto editable",
+      "Q 163,271.20",
+      "Se corrige con el lápiz mientras no esté aplicado."
+     ],
+     [
+      "Conciliación",
+      "Barra",
+      "8 de 8 líneas",
+      "Líneas enlazadas."
+     ],
+     [
+      "El archivo cuadra / Diferencia",
+      "Indicador",
+      "El archivo cuadra",
+      "Saldo inicial + créditos − débitos − saldo final."
+     ]
+    ]
+   },
+   {
+    "grupo": "Revisión",
+    "filas": [
+     [
+      "Todas / Conciliadas / Por revisar / Ignoradas / Solo en el sistema",
+      "Pestañas",
+      "Por revisar 3",
+      "Filtran las líneas; «Por revisar» se resalta si hay pendientes."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "1013",
+      "Documento, descripción o valor."
+     ],
+     [
+      "Cruzar",
+      "Botón",
+      "",
+      "Vuelve a buscar en el sistema las líneas por revisar."
+     ],
+     [
+      "Aplicar a la conciliación",
+      "Botón",
+      "",
+      "Concilia lo enlazado y pasa el saldo a la conciliación."
+     ],
+     [
+      "Revertir aplicación",
+      "Botón",
+      "",
+      "Los documentos vuelven a quedar sin conciliar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas de las líneas",
+    "filas": [
+     [
+      "Fecha / Documento",
+      "Columna",
+      "12/11 · 1013",
+      "Del archivo del banco."
+     ],
+     [
+      "Descripción",
+      "Columna",
+      "CHEQUE PAGADO",
+      "En dos renglones: la del banco y lo anotado después de «—»."
+     ],
+     [
+      "Débito / Crédito / Saldo",
+      "Monto",
+      "4,480.00",
+      "Valores del banco; total al pie."
+     ],
+     [
+      "En el sistema",
+      "Columna",
+      "Cheque 1013 · 10/11 · {proveedor}",
+      "Documento enlazado (cadena: automático; mano: manual), «Solo en el banco» o «Ignorada»."
+     ],
+     [
+      "Resolver",
+      "Botón",
+      "",
+      "Abre «Enlazar con un documento del sistema» y «Registrar como nota…»."
+     ],
+     [
+      "Ignorar / Volver a revisar / Quitar el enlace",
+      "Botón",
+      "",
+      "Cambia el estado de la línea."
+     ]
+    ]
+   },
+   {
+    "grupo": "Resolver una línea",
+    "filas": [
+     [
+      "Enlazar con un documento del sistema",
+      "Lista",
+      "Cheque 1013 · 10/11",
+      "Documentos sin conciliar del mismo valor y sentido, del más cercano en fecha."
+     ],
+     [
+      "Cuenta del gasto / del ingreso",
+      "Campo con lista",
+      "6.1.4.02 — Comisiones bancarias",
+      "Cuenta de movimiento del catálogo de la empresa."
+     ],
+     [
+      "Descripción",
+      "Campo",
+      "COMISION MANEJO DE CUENTA",
+      "Concepto de la nota (hasta 250 caracteres)."
+     ],
+     [
+      "Tipo de cambio",
+      "Número",
+      "7.75",
+      "Solo en cuentas en otra moneda."
+     ],
+     [
+      "Registrar",
+      "Botón",
+      "",
+      "Crea la nota con su detalle contable y su partida, ya enlazada."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Columnas reconocidas",
+    "Fecha, Documento, Descripción, Débito, Crédito, Saldo (o Monto y Tipo)",
+    "—",
+    "Se buscan en las primeras 40 filas; acepta variantes como Cargos/Abonos o Retiros/Depósitos."
+   ],
+   [
+    "Saldo inicial",
+    "Línea «Saldo anterior» o primera línea con saldo",
+    "—",
+    "Base del cuadre del archivo."
+   ],
+   [
+    "Cruce automático",
+    "Mismo valor y sentido, sin conciliar",
+    "—",
+    "Primero por número de documento y luego por la fecha más cercana: cheques con fecha hasta 3 días después del cobro; depósitos y notas ±7 días; documentos hasta 5 días después del fin de mes."
+   ],
+   [
+    "Nota registrada",
+    "Nota de débito (cargo) o de crédito (abono)",
+    "Tipo de operación ESTADO DE CUENTA",
+    "Banco contra la cuenta elegida, en quetzales al tipo de cambio; genera su partida."
+   ],
+   [
+    "Mes del archivo",
+    "El de la mayoría de sus líneas",
+    "—",
+    "Si no coincide con el elegido, pide confirmación."
+   ],
+   [
+    "Permisos",
+    "Administrador (edita catálogos)",
+    "—",
+    "Los demás usuarios solo consultan."
+   ],
+   [
+    "Mes cerrado",
+    "Cierre mensual de bancos",
+    "Abierto",
+    "Con el mes cerrado no se carga, cruza ni aplica."
+   ]
+  ]
+ },
+ "cierre-mensual-bancos": {
+  "puntos": [
+   "Revisa y cierra el mes de todas las cuentas bancarias de {empresa} a la vez: por cuenta muestra los movimientos del mes, los que no tienen partida, el estado de cuenta cargado, el saldo en libros, el del banco, el contable y el estado de su conciliación.",
+   "Solo se cierra si cada cuenta tiene su conciliación del mes cerrada. Al cerrar se guardan los saldos de ese momento y desde entonces no se registran, modifican, anulan ni eliminan depósitos, notas ni cheques con fecha de ese mes (conciliar, imprimir y generar la partida sí).",
+   "Un mes cerrado se reabre con un motivo y solo el último cerrado (de más reciente a más antiguo). Cerrar y reabrir lo hace un administrador."
+  ],
+  "pasos": [
+   "Entra a Caja y Bancos › Procesos › Cierre mensual.",
+   "Elige la «Empresa» ({empresa}) y el «Año»; en la fila de meses (Ene … Dic) haz clic en el mes a cerrar. El candado cerrado marca los meses ya cerrados; por omisión se abre el mes anterior.",
+   "Lee el encabezado «Cierre mensual de bancos · Noviembre {anio}» con su marca «Abierto» o «Cerrado».",
+   "Revisa cada cuenta en la tabla: «Movimientos» del mes, «Sin partida» (resaltado si hay documentos sin póliza), «Estado de cuenta» (Cargado o Aplicado), «Saldo en libros», «Saldo según banco», «Saldo contable» y «Conciliación».",
+   "Si el saldo contable no coincide con el de libros, al pasar el cursor ves la diferencia: revisa las partidas de la cuenta antes de cerrar.",
+   "Las cuentas que no están listas dicen «Falta conciliar» o «Cerrar la conciliación»: haz clic en el aviso para ir a Conciliación bancaria, concilia y cierra esa conciliación.",
+   "Vuelve al Cierre mensual: el pie debe decir «Las N cuentas están conciliadas: el mes se puede cerrar».",
+   "Presiona «Cerrar noviembre» (el nombre del mes elegido) y confirma. El aviso dice «Noviembre {anio} cerrado en Bancos» y el encabezado muestra quién lo cerró y cuándo.",
+   "Para corregir un mes cerrado presiona «Reabrir mes» y escribe el motivo; queda registrado quién lo reabrió, cuándo y por qué. Corrige, vuelve a cerrar la conciliación y cierra el mes otra vez."
+  ],
+  "nota": "Cierra el mes de bancos antes del cierre contable del mes. Si falta el script 460 en Supabase, la pantalla lo avisa.",
+  "resultado": {
+   "titulo": "Resultado del proceso · Revisión de noviembre",
+   "puntos": [
+    "Mientras la cuenta de Banrural tenga su conciliación abierta, el pie dice «1 de 3 cuentas no tienen su conciliación de noviembre cerrada» y «Cerrar noviembre» está desactivado.",
+    "Al cerrar esa conciliación las tres quedan «Lista» y el mes se cierra; los saldos guardados son los que se ven al consultar el mes cerrado."
+   ],
+   "columnas": [
+    "Cuenta bancaria",
+    "Movimientos",
+    "Sin partida",
+    "Estado de cuenta",
+    "Saldo en libros",
+    "Saldo según banco",
+    "Saldo contable",
+    "Conciliación",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "BI {cuentaBancaria} · GTQ",
+     "6",
+     "0",
+     "Aplicado",
+     "Q 159,271.20",
+     "Q 163,271.20",
+     "Q 159,271.20",
+     "Cerrada",
+     "Lista"
+    ],
+    [
+     "BAM cuenta en dólares · USD",
+     "2",
+     "0",
+     "—",
+     "$ 15,420.00",
+     "$ 15,420.00",
+     "Q 119,505.00",
+     "Cerrada",
+     "Lista"
+    ],
+    [
+     "BANRURAL Pagos de planilla · GTQ",
+     "3",
+     "1",
+     "Cargado",
+     "Q 4,500.00",
+     "Q 4,500.00",
+     "Q 4,500.00",
+     "Abierta",
+     "Cerrar la conciliación"
+    ]
+   ],
+   "nota": "La diferencia entre libros y banco de la primera cuenta es el cheque 1011 en circulación (Q 4,000.00), ya explicado en su conciliación. Datos ilustrativos."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "EMP1 · {empresa}",
+      "Localidad que se cierra."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de los meses."
+     ],
+     [
+      "Meses",
+      "Botones",
+      "Ene … Dic",
+      "Candado cerrado: mes cerrado (con quién lo cerró al pasar el cursor)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Encabezado",
+    "filas": [
+     [
+      "Mes y año",
+      "Título",
+      "Noviembre {anio}",
+      "Mes elegido."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "Abierto",
+      "Abierto o Cerrado."
+     ],
+     [
+      "Texto",
+      "Texto",
+      "Cerrado por {usuario} el {hoy} 17:40",
+      "Quién cerró o reabrió, cuándo y el motivo de la reapertura."
+     ],
+     [
+      "Cerrar (mes)",
+      "Botón",
+      "Cerrar noviembre",
+      "Activo solo si todas las conciliaciones están cerradas."
+     ],
+     [
+      "Reabrir mes",
+      "Botón",
+      "",
+      "Pide el motivo; solo el último mes cerrado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Cuenta bancaria",
+      "Columna",
+      "BI {cuentaBancaria}",
+      "Banco, número, nombre y moneda."
+     ],
+     [
+      "Movimientos",
+      "Número",
+      "6",
+      "Documentos vigentes del mes."
+     ],
+     [
+      "Sin partida",
+      "Número",
+      "0",
+      "Documentos del mes sin póliza."
+     ],
+     [
+      "Estado de cuenta",
+      "Indicador",
+      "Aplicado",
+      "Cargado, Aplicado o —."
+     ],
+     [
+      "Saldo en libros",
+      "Monto",
+      "Q 159,271.20",
+      "Saldo de la cuenta al fin de mes."
+     ],
+     [
+      "Saldo según banco",
+      "Monto",
+      "Q 163,271.20",
+      "El de la conciliación."
+     ],
+     [
+      "Saldo contable",
+      "Monto",
+      "Q 159,271.20",
+      "Saldo de su cuenta contable (o «Sin cuenta contable»)."
+     ],
+     [
+      "Conciliación",
+      "Indicador",
+      "Cerrada",
+      "Cerrada, Abierta o Sin conciliación."
+     ],
+     [
+      "Estado",
+      "Indicador / enlace",
+      "Lista",
+      "«Lista», «Falta conciliar» o «Cerrar la conciliación» (abre Conciliación bancaria)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pie",
+    "filas": [
+     [
+      "Resumen",
+      "Texto",
+      "Las 3 cuentas están conciliadas: el mes se puede cerrar.",
+      "O cuántas cuentas faltan."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Mes por omisión",
+    "Mes anterior a hoy",
+    "—",
+    "En enero propone diciembre del año anterior."
+   ],
+   [
+    "Requisito para cerrar",
+    "Conciliación del mes CERRADA en cada cuenta",
+    "—",
+    "Cuentas activas o con movimientos en el mes."
+   ],
+   [
+    "Saldos guardados",
+    "Libros, banco y contable de cada cuenta",
+    "—",
+    "Se muestran al consultar un mes cerrado."
+   ],
+   [
+    "Bloqueo",
+    "Depósitos, notas, cheques y su detalle contable con fecha del mes",
+    "—",
+    "No se registran, cambian, anulan ni eliminan; la conciliación tampoco cambia."
+   ],
+   [
+    "Reapertura",
+    "Con motivo; del más reciente al más antiguo",
+    "—",
+    "Queda registrado quién, cuándo y por qué."
+   ],
+   [
+    "Permisos",
+    "Administrador (edita catálogos)",
+    "—",
+    "Los demás usuarios solo consultan."
    ]
   ]
  }

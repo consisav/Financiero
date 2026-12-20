@@ -1,0 +1,147 @@
+{
+ "version": "2026.12a",
+ "titulo": "Manual del módulo Distribución y Rutas",
+ "resumen": "Zonas, vehículos, ruteros y puntos de entrega georreferenciados; diseño de rutas óptimas, planificación del día, carga con lector, entregas desde el celular con GPS, foto y firma, cierre y liquidación diaria, mapa en vivo y reportes.",
+ "nombresTablas": {
+  "dr_zonas": "Zonas y sectores",
+  "dr_vehiculos": "Vehículos",
+  "dr_ruteros": "Ruteros y pilotos",
+  "dr_puntos": "Puntos de entrega",
+  "dr_rutas": "Rutas",
+  "dr_viajes": "Viajes"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Distribución y Rutas",
+   "subtitulo": "De la zona a la entrega firmada y el efectivo liquidado",
+   "nota": "CONSISAV Financiero · manual de operación"
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El flujo de la distribución",
+   "subtitulo": "Zona › Ruta › Planificación › Carga › Entrega › Cierre",
+   "pasos": [
+    "Zona: divide el territorio (sectores de la capital y municipios) y agrupa los puntos de entrega georreferenciados.",
+    "Ruta: une los puntos en el orden óptimo con su bodega de salida, vehículo, piloto, días y hora de salida.",
+    "Planificación: cada día se generan los viajes de las rutas que salen y se les agregan las facturas o productos de cada parada.",
+    "Carga y despacho: se escanea lo que sube al vehículo y «Despachar» traslada el inventario a la bodega móvil del vehículo.",
+    "Entrega: el rutero, desde su celular, navega, entrega escaneando, cobra y deja foto, firma y posición GPS.",
+    "Cierre: se compara lo entregado y cobrado con lo devuelto y el efectivo recibido; lo no entregado regresa a la bodega."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar el módulo",
+   "subtitulo": "Distribución y Rutas › Catálogos",
+   "pasos": [
+    "Zonas y sectores: presiona «Generar zonas de Guatemala» o crea tus propias zonas con su color.",
+    "Vehículos: registra cada vehículo; su bodega móvil «VEHÍCULO + placa» se crea sola.",
+    "Ruteros y pilotos: liga a cada uno con su usuario del sistema para que vea sus viajes en el celular.",
+    "Puntos de entrega: presiona «Desde clientes» y luego ubica cada punto con el celular o con un clic en el mapa.",
+    "Bodega de salida: ubícala en el mapa desde Diseño de rutas para que la distancia y la optimización sean exactas.",
+    "Diseño de rutas: arma cada ruta, presiona «Optimizar recorrido» y guárdala."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Estados del viaje y de cada parada",
+   "subtitulo": "Lo que permite hacer cada estado",
+   "puntos": [
+    "Planificado: recién generado; se editan vehículo, personal, paradas y productos.",
+    "Cargando: ya se escaneó al menos un producto; se sigue editando.",
+    "En ruta: despachado; el rutero registra las entregas. «Revertir despacho» solo si aún no hay entregas.",
+    "Cerrado: liquidado; ya no se modifica salvo con «Reabrir» y motivo. Anulado: no se usa en ningún reporte.",
+    "Parada: Pendiente › Entregada, Parcial o Rechazada (con motivo); al cerrar, las pendientes quedan No visitada."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Cómo se mueve el inventario",
+   "subtitulo": "Integración con Inventarios",
+   "puntos": [
+    "Despacho: traslado de la bodega de salida a la bodega móvil del vehículo con lo cargado, al costo.",
+    "Lo entregado con factura ya salió del inventario con la factura: al cierre regresa contablemente a la bodega junto con lo devuelto, para no descontarlo dos veces.",
+    "Lo entregado sin factura (pedidos o productos sueltos) sale del vehículo con un ajuste de motivo «ENTREGA EN RUTA».",
+    "Reabrir un viaje revierte y anula el traslado de regreso y el ajuste; revertir el despacho anula el traslado de salida."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El celular del rutero",
+   "subtitulo": "Distribución y Rutas › Registros › Entregas (celular)",
+   "puntos": [
+    "Entra con su propio usuario: ve solo los viajes en ruta donde es piloto o ayudante.",
+    "Debe permitir la ubicación en el navegador: con la pantalla abierta se guarda la posición cada minuto para el Mapa en vivo.",
+    "Navega con Google Maps o Waze, llama al cliente y escanea lo que entrega.",
+    "Cada entrega guarda el resultado, el motivo, el cobro, quién recibió, la foto, la firma y la distancia al punto registrado."
+   ]
+  },
+  {
+   "tipo": "consejos",
+   "titulo": "Buenas prácticas",
+   "puntos": [
+    "Georreferencia todos los puntos de entrega y la bodega: sin ubicación la ruta no se optimiza y el mapa no los muestra.",
+    "Optimiza las rutas cada vez que agregues o quites clientes y guárdalas para actualizar la distancia y el tiempo estimados.",
+    "Usa «Traer facturas de los clientes» antes de calcular la carga: así lo pedido sale de lo facturado y no se digita dos veces.",
+    "Escanea la carga en lugar de usar «Cargar todo lo pedido»: evita despachar lo que no subió al vehículo.",
+    "Imprime el manifiesto y la hoja de ruta y haz que el piloto los firme antes de salir.",
+    "Exige motivo, foto y firma en las entregas parciales o rechazadas.",
+    "Cuenta con el lector lo que regresa antes de cerrar y cierra todos los viajes el mismo día: el cierre avisa de los atrasados.",
+    "Revisa cada semana el tablero, las devoluciones por motivo, el rendimiento de combustible y las diferencias de caja por rutero."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "¡Listo para salir a ruta!",
+   "subtitulo": "Consulta este manual en Distribución y Rutas › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Catálogos",
+   "p": "¿Por qué el rutero no ve sus viajes en el celular?",
+   "r": "Su ficha en «Ruteros y pilotos» debe tener el «Usuario del sistema» con el que entra, y el viaje debe estar despachado (En ruta) con él como piloto o ayudante."
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Cómo ubico a un cliente sin ir al lugar?",
+   "r": "En «Puntos de entrega y georreferencia» abre el punto, haz clic en el mapa donde está el negocio y presiona «Guardar». También queda ubicado solo en la primera entrega si el GPS tiene precisión de 60 m o mejor."
+  },
+  {
+   "tema": "Rutas",
+   "p": "¿Cómo se calcula la distancia y el tiempo de una ruta?",
+   "r": "La distancia en línea recta entre paradas por 1.35 (rodeo de calles), incluido el regreso a la bodega si está marcado. El tiempo es esa distancia a 25 km/h más los minutos de servicio de cada parada (10 por omisión)."
+  },
+  {
+   "tema": "Planificación",
+   "p": "¿Por qué una ruta no generó su viaje?",
+   "r": "Debe estar activa, tener marcado el día de la semana de la fecha y tener vehículo y bodega de salida. Si ya tiene un viaje no anulado ese día, no se repite."
+  },
+  {
+   "tema": "Carga",
+   "p": "¿Qué pasa si la bodega no tiene existencia suficiente al despachar?",
+   "r": "El sistema muestra los productos que faltan y pregunta si despachas de todas formas; si aceptas, la bodega de salida queda en negativo hasta que ingrese la mercadería."
+  },
+  {
+   "tema": "Carga",
+   "p": "¿Puedo corregir un despacho?",
+   "r": "Sí, con «Revertir despacho» en Carga y despacho, mientras el viaje no tenga entregas registradas: el traslado se anula y el viaje vuelve a Cargando."
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Cómo se calcula el faltante del rutero?",
+   "r": "Efectivo recibido en caja menos la suma de lo cobrado en las paradas con forma de pago EFECTIVO. Un resultado negativo es faltante y uno positivo sobrante."
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Por qué no me deja cerrar el viaje?",
+   "r": "Revisa que el efectivo recibido esté escrito (0 si no hubo), que ningún producto tenga más entregado que cargado y que el km final no sea menor que el inicial."
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Cómo corrijo un viaje ya cerrado?",
+   "r": "Presiona «Reabrir» en el Cierre diario y escribe el motivo: se revierten la devolución y la salida en Inventarios y el viaje vuelve a En ruta para corregir y cerrar de nuevo."
+  }
+ ]
+}

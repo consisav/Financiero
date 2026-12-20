@@ -1,7 +1,7 @@
 {
- "version": "2026.11b",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Inventarios",
- "resumen": "Movimientos, traslados y ajustes, Kardex y costos, toma física, costo promedio, cierre mensual y reportes con PDF, Excel y gráficas.",
+ "resumen": "Movimientos, traslados y ajustes, Kardex y costos (incluidas las pólizas de importación), toma física con lector de código de barras, costo promedio, cierre mensual y reportes con PDF, Excel y gráficas.",
  "nombresTablas": {
   "productos": "Productos",
   "bodegas": "Bodegas",
@@ -34,13 +34,14 @@
    "subtitulo": "Todo sale de los movimientos; nada se digita dos veces",
    "pasos": [
     "Cada compra, ingreso de orden, factura, nota, traslado o ajuste deja un movimiento con fecha, bodega, lote, cantidad y costo.",
+    "Las pólizas de importación liquidadas entran a la bodega desde Importaciones y exportaciones al costo liquidado; las exportaciones salen al costo. Ambas quedan en el kardex.",
     "La existencia de un producto es la suma de sus movimientos en cada bodega y lote (vista «Existencias»).",
     "El costo es el promedio ponderado perpetuo (Decreto 10-2012, art. 55): cada entrada con costo recalcula el promedio y las salidas salen a ese promedio. Los traslados entre bodegas y los cambios de lote no lo alteran.",
     "Cada mes se cierra (Procesos › Cierre de inventario): quedan guardados los saldos y ya no se aceptan movimientos con fecha de ese mes.",
     "El cierre de diciembre es el inventario anual del libro de inventarios (Código de Comercio, art. 368)."
    ],
    "ejemplo": {
-    "titulo": "Bodegas de 3-02 · MAVISA, S. A. (ejemplo real)",
+    "titulo": "Bodegas de una empresa (ejemplo)",
     "columnas": [
      "Código",
      "Bodega"
@@ -48,15 +49,15 @@
     "filas": [
      [
       "1",
-      "VITALIS PRIVADO"
+      "BODEGA PRINCIPAL"
      ],
      [
       "2",
-      "VENCIDOS Y/O QUEBRADOS"
+      "VENCIDOS Y DAÑADOS"
      ],
      [
       "3",
-      "CUENTA AJENA VITALIS"
+      "CUENTA AJENA"
      ],
      [
       "6",
@@ -64,11 +65,11 @@
      ],
      [
       "7",
-      "CONSIGNACION"
+      "CONSIGNACIÓN"
      ],
      [
       "10",
-      "VITALIS"
+      "SALA DE VENTAS"
      ]
     ]
    }
@@ -83,7 +84,7 @@
     "Filtra por proveedor (entradas) o cliente (salidas) y, si quieres, por uno o varios productos.",
     "La tabla muestra fecha, documento, bodega, lote, cantidad y costo de cada movimiento, con los indicadores arriba.",
     "Imprime con «PDF» o descarga con «Excel» los mismos datos filtrados.",
-    "Ejemplo: en 3-02 · MAVISA, S. A., las salidas del producto VIT 0040 (Omeprazol 40 mg) en 2026 son las facturas de venta de ese producto."
+    "Ejemplo: las salidas del producto MED-0105 (Acetaminofén 500 mg) en el año son las facturas de venta de ese producto; las entradas, sus compras y notas de proveedores (las pólizas de importación se ven en el kardex)."
    ]
   },
   {
@@ -94,11 +95,11 @@
     "Abre «Vencimiento de productos» y elige la empresa y la «Bodega» (o todas).",
     "Elige el horizonte (vencidos, por vencer en 30, 60, 90 días…) y si se incluyen existencias en cero.",
     "Cada fila muestra producto, lote, fecha de vencimiento, días que faltan y existencia del lote.",
-    "Traslada lo vencido a la bodega de vencidos con «Traslados entre bodegas» (ejemplo: de 1 · VITALIS PRIVADO a 2 · VENCIDOS Y/O QUEBRADOS).",
+    "Traslada lo vencido a la bodega de vencidos con «Traslados entre bodegas» (ejemplo: de 1 · BODEGA PRINCIPAL a 2 · VENCIDOS Y DAÑADOS).",
     "Imprime en PDF o Excel para el control de bodega."
    ],
    "ejemplo": {
-    "titulo": "Ejemplo real · bodega 1 · VITALIS PRIVADO",
+    "titulo": "Ejemplo · bodega 1 · BODEGA PRINCIPAL",
     "columnas": [
      "Código",
      "Producto",
@@ -108,18 +109,18 @@
     ],
     "filas": [
      [
-      "VIT 0002",
-      "ÁCIDO ZOLEDRÓNICO 4MG/5ML SOLUCIÓN INYECTABLE",
-      "S250217",
-      "04/06/2028",
-      "500"
+      "MED-0110",
+      "JARABE 120 ML",
+      "J1180",
+      "31/01/2027",
+      "42"
      ],
      [
-      "VIT 0068",
-      "AMIKACINA 500 MG/2ML SOLUCIÓN INYECTABLE",
-      "A250751",
-      "24/10/2028",
-      "2,848"
+      "MED-0215",
+      "CREMA 30 G",
+      "C0911",
+      "30/09/2026",
+      "6"
      ]
     ]
    }
@@ -168,27 +169,89 @@
     "Elige «Kardex sin costos» (cantidades por lote) o «Kardex con costos» (con costo unitario, promedio y valor).",
     "Elige la empresa, la bodega (o todas) y escribe en «Buscar producto» el código, código de barras, nombre o principio activo.",
     "Selecciona el producto en la lista: se muestran sus entradas y salidas en orden cronológico con el saldo acumulado.",
+    "Las entradas de pólizas de importación traen la DUCA como documento físico y su costo liquidado; si después se liquida un recibo de gastos de la póliza, ese costo se actualiza.",
     "Cada fila trae el tipo de movimiento, el documento interno y físico, el tercero, el lote y las fechas.",
     "Imprime en PDF o Excel con los parámetros elegidos."
    ],
    "ejemplo": {
-    "titulo": "Ejemplo real · VIT 0040 en 3-02 · MAVISA, S. A.",
+    "titulo": "Ejemplo · MED-0105 Acetaminofén 500 mg (kardex con costos)",
     "columnas": [
-     "Dato",
+     "Movimiento",
+     "Cantidad",
+     "Existencia",
+     "Costo promedio",
+     "Costo total"
+    ],
+    "filas": [
+     [
+      "Saldo anterior",
+      "",
+      "18",
+      "Q 31.50",
+      "Q 567.00"
+     ],
+     [
+      "Compra A-4521",
+      "+100 a Q 32.15",
+      "118",
+      "Q 32.05",
+      "Q 3,782.00"
+     ],
+     [
+      "Factura FEL-7082",
+      "-10",
+      "108",
+      "Q 32.05",
+      "Q 3,461.49"
+     ],
+     [
+      "Póliza de importación",
+      "+50 a Q 30.80",
+      "158",
+      "Q 31.66",
+      "Q 5,001.49"
+     ]
+    ]
+   }
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Entradas de pólizas de importación",
+   "subtitulo": "Importaciones y exportaciones › Registros › Comercio exterior › Importaciones › Integración con inventarios",
+   "pasos": [
+    "La póliza debe estar «Liquidada»: su costo unitario en quetzales incluye CIF, DAI y los gastos prorrateados.",
+    "Elige la «Bodega de ingreso» y liga cada línea de la póliza con su «Producto del inventario» (el sistema propone el producto; revísalo); presiona «Guardar».",
+    "Presiona «Ingresar a bodega»: cada línea entra al kardex con la fecha de llegada, la DUCA como documento físico, su lote y vencimiento, y la póliza pasa a «Ingresada».",
+    "Si llega después la factura de un gasto pagado con recibo, al liquidarlo se recalcula el costo de la póliza y el de sus entradas en el kardex.",
+    "Para corregir, la póliza se reversa «Solo el ingreso a bodega»: se quitan sus movimientos del kardex y vuelve a «Liquidada».",
+    "Después del ingreso, recalcula el costo promedio en Inventarios › Procesos."
+   ],
+   "ejemplo": {
+    "titulo": "Ejemplo · Efecto en el costo promedio",
+    "columnas": [
+     "Concepto",
+     "Unidades",
+     "Costo",
      "Valor"
     ],
     "filas": [
      [
-      "Movimientos en 2026",
-      "275"
+      "Existencia antes de la póliza",
+      "108",
+      "Q 32.05",
+      "Q 3,461.49"
      ],
      [
-      "Existencia actual",
-      "6,838 unidades"
+      "Entrada de la póliza (costo liquidado)",
+      "50",
+      "Q 30.80",
+      "Q 1,540.00"
      ],
      [
-      "Costo del catálogo",
-      "Q 6.50"
+      "Existencia después",
+      "158",
+      "Q 31.66",
+      "Q 5,001.49"
      ]
     ]
    }
@@ -210,9 +273,9 @@
    "subtitulo": "Inventarios › Procesos › Toma física",
    "pasos": [
     "Abre «Toma física», elige la empresa y presiona «Nueva toma física».",
-    "Elige la bodega (ejemplo: 1 · VITALIS PRIVADO), la fecha de corte (hoy por defecto), el responsable del conteo y la descripción.",
+    "Elige la bodega (ejemplo: 1 · BODEGA PRINCIPAL), la fecha de corte (hoy por defecto), el responsable del conteo y la descripción.",
     "Deja marcado «Conteo ciego» para que quien cuenta no vea la existencia del sistema (buena práctica de control interno).",
-    "Presiona «Abrir toma física»: el sistema toma la fotografía de existencias por producto y lote (ejemplo real: 102 productos/lotes en la bodega 1).",
+    "Presiona «Abrir toma física»: el sistema toma la fotografía de existencias por producto y lote (ejemplo: 102 productos/lotes en la bodega 1).",
     "En «Imprimir» elige «Hoja de conteo» y «PDF»: sale la lista ordenada por nombre, con columnas para el conteo y el recuento, renglones para productos encontrados que no estaban en la lista y firmas (contó, verificó, encargado de bodega).",
     "Durante el conteo no registres movimientos en esa bodega."
    ]
@@ -223,6 +286,7 @@
    "subtitulo": "Inventarios › Procesos › Toma física",
    "pasos": [
     "Escribe el «Conteo físico» de cada fila (Enter pasa a la siguiente); se guarda solo y la hora aparece en «Guardado».",
+    "Con lector de código de barras: elige en «Cada lectura» «suma 1» o «pide cantidad» y escanea en «Escanee un producto para contarlo»; si el producto no está en la bodega, «Agregarlo a la toma y contarlo».",
     "Usa los filtros «Todos», «Pendientes» y (sin conteo ciego) «Con diferencia», y la búsqueda por código, nombre o lote.",
     "Si encuentras un producto que no está en la lista, escríbelo en «Producto encontrado…», su lote y presiona «Agregar».",
     "Presiona «Cerrar y ajustar»: lo no contado se toma igual al sistema (una existencia negativa se lleva a cero) y se generan y operan los ajustes de sobrantes y faltantes con fecha de corte.",
@@ -265,10 +329,11 @@
     "Compara «Costo catálogo» contra «Costo promedio» y la columna «Diferencia»; arriba ves el inventario valuado de las dos formas.",
     "Marca los productos a corregir (o la casilla del encabezado para todos) y presiona «Aplicar a los marcados».",
     "El costo del catálogo cambia y queda en el historial (columna «Último aplicado» con fecha y usuario).",
+    "Recalcula después de ingresar una póliza de importación o de liquidar sus recibos de gastos: esas entradas cambian el promedio.",
     "Imprime en PDF o Excel el cálculo como respaldo."
    ],
    "ejemplo": {
-    "titulo": "Ejemplo real · 3-02 · MAVISA, S. A.",
+    "titulo": "Ejemplo · dos productos",
     "columnas": [
      "Indicador",
      "Valor"
@@ -276,15 +341,19 @@
     "filas": [
      [
       "Productos calculados",
-      "96"
+      "2"
      ],
      [
       "Inventario al promedio",
-      "Q 2,061,284.11"
+      "Q 6,338.49"
      ],
      [
       "Inventario al catálogo",
-      "Q 2,552,968.81"
+      "Q 6,227.00"
+     ],
+     [
+      "Diferencia",
+      "Q 111.49"
      ]
     ]
    }
@@ -308,14 +377,14 @@
    "subtitulo": "Inventarios › Reportes y gráficas › Existencias",
    "pasos": [
     "Abre Inventarios › Reportes y gráficas › «Existencias».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "En «A la fecha» deja hoy o elige otra fecha: las existencias se calculan con los movimientos hasta ese día.",
     "Marca «Incluir en cero» si quieres ver también los lotes agotados.",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A.: 144 productos en 8 bodegas, 329 líneas producto · lote y 362,214 unidades. Gráficas: existencia por bodega y los 10 productos con más existencia."
+    "Ejemplo: 144 productos en 8 bodegas, 329 líneas producto · lote y 362,214 unidades. Gráficas: existencia por bodega y los 10 productos con más existencia."
    ]
   },
   {
@@ -324,9 +393,9 @@
    "subtitulo": "Inventarios › Reportes y gráficas › Kardex por producto",
    "pasos": [
     "Abre Inventarios › Reportes y gráficas › «Kardex por producto».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "En «A la fecha» elige el corte: el reporte va del 1 de enero de ese año a esa fecha.",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
@@ -339,9 +408,9 @@
    "subtitulo": "Inventarios › Reportes y gráficas › Valuación de inventario",
    "pasos": [
     "Abre Inventarios › Reportes y gráficas › «Valuación de inventario».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "En «A la fecha» elige el corte de la valuación (por ejemplo, el último día del mes para conciliar con contabilidad).",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
@@ -354,14 +423,14 @@
    "subtitulo": "Inventarios › Reportes y gráficas › Rotación",
    "pasos": [
     "Abre Inventarios › Reportes y gráficas › «Rotación».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Central). Al cambiarla se recargan los productos y los datos.",
     "En «A la fecha» elige el corte: el período va del 1 de enero a esa fecha.",
     "Rotación = costo de las salidas ÷ inventario promedio; días = días del período ÷ rotación. Alta ≤ 30 días, media ≤ 90, baja > 90.",
-    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
+    "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «ACETAMINOFÉN 500 MG CAJA X 100 — MED-0105»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A.: rotación general 1.72 veces, 182 días de inventario; 7 productos de rotación alta, 20 media, 60 baja y 69 sin movimiento. Gráficas: productos por clasificación, los 10 de mayor rotación y el valor inmovilizado."
+    "Ejemplo: rotación general 1.72 veces y 182 días de inventario; 7 productos de rotación alta, 20 media, 60 baja y 69 sin movimiento. Gráficas: productos por clasificación, los 10 de mayor rotación y el valor inmovilizado."
    ]
   },
   {
@@ -372,7 +441,9 @@
     "Recalcula el costo promedio antes de cerrar el mes y concilia la valuación con la cuenta contable de inventarios.",
     "Cierra cada mes cuando termine; un mes cerrado protege los saldos que ya se reportaron.",
     "Separa lo vencido o dañado en su bodega para que no se venda ni se valúe como bueno.",
-    "Revisa mensualmente la rotación: los productos sin movimiento inmovilizan dinero."
+    "Revisa mensualmente la rotación: los productos sin movimiento inmovilizan dinero.",
+    "Usa el lector de código de barras en la toma física y genera el código interno de los productos que no tienen («Generar códigos» en Productos y servicios).",
+    "Ingresa a bodega las pólizas de importación en cuanto se liquiden, para que la existencia y el costo promedio estén al día."
    ]
   },
   {

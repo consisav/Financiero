@@ -1,7 +1,7 @@
 {
- "version": "2026.11b",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Facturación y ventas",
- "resumen": "Clientes, facturas FEL, recibos, notas electrónicas, cuentas por cobrar y reportes con PDF, Excel y gráficas.",
+ "resumen": "Clientes, productos con código de barras, facturas FEL, recibos, notas electrónicas, despachos verificados con lector, ventas inteligentes, carga de facturas emitidas (archivo SAT y XML FEL) con su póliza, cuentas por cobrar y reportes con PDF, Excel y gráficas.",
  "nombresTablas": {
   "clientes": "Clientes",
   "productos": "Productos",
@@ -22,12 +22,12 @@
    "tipo": "indice",
    "titulo": "Contenido",
    "puntos": [
-    "El ciclo de una venta",
-    "Catálogos: Clientes, Vendedores, Series de recibos, Correlativo DTE y Productos",
-    "Registros: Facturas Ventas, Recibos y Notas electrónicas",
-    "Mantenimientos: Envíos, Contraseñas de cobro, Despachos, Retenciones y Exenciones",
-    "Procesos: Cuentas x Cobrar y Estado de cuenta",
-    "Reportes: Ventas por período, por cliente, Cuentas por cobrar y Gráfica de ventas"
+    "El ciclo de una venta y los precios con IVA",
+    "Catálogos: Clientes, Vendedores, Series de recibos, Correlativo DTE y Productos (con código de barras y etiquetas)",
+    "Registros: Facturas Ventas (paletas plegables y lector), Recibos y Notas electrónicas",
+    "Mantenimientos: Envíos, Contraseñas de cobro, Despachos (verificación con lector), Retenciones y Exenciones",
+    "Procesos: Ventas Inteligentes, Carga Facturas SAT (póliza de la carga), Carga XML FEL, Operaciones SAT y Cuentas x Cobrar",
+    "Reportes: Ventas por período, por cliente, Cuentas por cobrar, Gráfica de ventas y Reportes gerenciales"
    ]
   },
   {
@@ -35,11 +35,25 @@
    "titulo": "El ciclo de una venta",
    "subtitulo": "Cada documento actualiza inventario, saldo y contabilidad",
    "pasos": [
-    "Factura: se registra con el cliente y los productos (lote y vencimiento), se valida y se certifica en FEL; la mercadería sale de la bodega.",
+    "Factura: se registra con el cliente y los productos (lote y vencimiento, también con el lector de código de barras), se valida y se certifica en FEL; la mercadería sale de la bodega.",
+    "Despacho: se verifica con el lector cada producto que sale y se marca despachado; luego se aplica la entrega.",
     "Crédito: el saldo queda en la factura con su fecha estimada de cobro (fecha de cobro o emisión + días de crédito).",
     "Nota de crédito o abono: baja el saldo de la factura; nota de débito: lo sube.",
     "Recibo: el cobro del cliente se asigna a sus facturas y baja su saldo.",
-    "Control: Cuentas x Cobrar, Estado de cuenta y los reportes del módulo."
+    "Facturas emitidas fuera del sistema: se cargan del archivo de la SAT o de sus XML FEL y se contabilizan con la póliza de la carga.",
+    "Control: Cuentas x Cobrar, Estado de cuenta, Operaciones SAT y los reportes del módulo."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Precios con IVA incluido",
+   "subtitulo": "Base = total ÷ 1.12 · IVA = total − base",
+   "pasos": [
+    "Los precios de venta incluyen el IVA del 12 %: una factura de Q 716.80 tiene base Q 640.00 (716.80 ÷ 1.12) e IVA Q 76.80 (716.80 − 640.00).",
+    "La partida de la factura: Clientes Q 716.80 al debe; Ventas Q 640.00 e IVA por pagar Q 76.80 al haber.",
+    "El precio sugerido de cada tipo de precio = costo × (1 + % utilidad) × (1 − % descuento): con costo Q 36.00 y 40 % de utilidad, PÚBLICO = Q 50.40 (base Q 45.00 + IVA Q 5.40).",
+    "La retención de IVA del cliente se calcula sobre el IVA: factura de Q 5,600.00 → IVA Q 600.00 × 25 % = Q 150.00.",
+    "Las notas de crédito restan su IVA: devolución de Q 100.80 = base Q 90.00 + IVA Q 10.80."
    ]
   },
   {
@@ -47,14 +61,26 @@
    "titulo": "Registrar y certificar una factura",
    "subtitulo": "Facturación/Ventas › Registros › Facturas › Facturas Ventas",
    "pasos": [
-    "Presiona «Nueva». Elige el tipo de factura (normal, cambiaria, especial, exportación o pequeño contribuyente), la serie y la moneda.",
-    "En la banda del cliente escribe el NIT o el nombre y elige el cliente; revisa la dirección, el vendedor, la bodega y el tipo de precio.",
-    "En «Venta y crédito» indica la forma de pago y los días de crédito; para facturas cambiarias la fecha de cobro.",
-    "En la pestaña «Detalle factura» agrega cada producto con «Producto»: cantidad, precio, lote, registro sanitario y fechas de fabricación y vencimiento.",
-    "Revisa los totales, el IVA y las retenciones (IVA e ISR) que calcula el sistema.",
+    "Presiona «Nueva»: se abre la paleta «Cliente». Escribe el código, el NIT o el nombre y elige el cliente; se llenan dirección, vendedor, bodega, tipo de precio y condición de pago.",
+    "En las empresas que lo tienen habilitado, si la factura es de una orden de trabajo, elígela en «Orden de trabajo»: se llenan el cliente y las líneas, y la orden queda enlazada.",
+    "Abre «Documento FEL» (tipo de factura, tipo DTE, moneda y cambio), «Venta y crédito» (vendedor, tipo de precio, bodega, pago y días) e «Impuestos y cobro» (retenciones de IVA e ISR); cada paleta cerrada muestra su resumen.",
+    "En «Detalle factura» escanea cada producto con el lector («Escanee para vender», repetir suma 1) o escribe el código en «Producto» y presiona Enter; completa lote, registro sanitario y fechas.",
+    "Revisa el resumen de la columna izquierda: subtotal, IVA, retenciones, total y saldo; presiona «Registrar».",
     "Presiona «Validar factura» y luego «Certificar factura» (FEL con COFIDI): se asignan autorización, serie y número DTE.",
     "«Imprimir factura» genera la representación gráfica; «Imprimir guía» y «Imprimir rep. envío/salida» los documentos de despacho.",
-    "Para anular una factura certificada usa «Anular factura» con el motivo (se anula también ante SAT)."
+    "Para anular una factura certificada usa «Anular factura» con el motivo (se anula también ante SAT; su orden de trabajo queda libre)."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cargar y contabilizar facturas emitidas",
+   "subtitulo": "Facturación/Ventas › Procesos › Procesos › Carga XML FEL y Carga Facturas SAT",
+   "pasos": [
+    "Con los XML: en Carga XML FEL (pestaña «Facturas emitidas») suelta los .xml o un .zip; se valida certificación, NIT emisor de la empresa, repetidas, anulaciones y que el total cuadre con el detalle. Presiona «Guardar n facturas».",
+    "Con el archivo de la SAT: en Carga Facturas SAT presiona «Nueva carga» y «Cargar archivo» con el Excel o CSV de DTE emitidos.",
+    "En Carga Facturas SAT despliega cada factura: el sistema propone su detalle contable (clientes al debe; ventas e IVA al haber); edítalo si hace falta y presiona «Guardar detalle».",
+    "Elige la «Fecha de la póliza» y presiona «Generar póliza»: una partida PD con todas las facturas vigentes (las anuladas no entran).",
+    "Para corregir, «Reversar póliza», cambia el detalle y genera de nuevo."
    ]
   },
   {
@@ -84,6 +110,17 @@
    ]
   },
   {
+   "tipo": "pasos",
+   "titulo": "Despachar con el lector de código de barras",
+   "subtitulo": "Facturación/Ventas › Mantenimientos › Ventas › Despachos",
+   "pasos": [
+    "Filtra las facturas pendientes y abre el despacho con «Guías y dirección envío».",
+    "En la pestaña «Productos y verificación» escanea cada producto que sale: cada lectura suma 1 en su fila; el sistema avisa si el producto no va en la factura o si sobra.",
+    "Cuando todas las filas dicen «Completo» presiona «Marcar despachado»; «Reiniciar» empieza la verificación de nuevo.",
+    "Imprime las guías y el reporte de salida, y al entregar presiona «Aplicar entrega»."
+   ]
+  },
+  {
    "tipo": "pantalla",
    "titulo": "Cuentas x Cobrar",
    "subtitulo": "Facturación/Ventas › Procesos › Cuentas x Cobrar",
@@ -101,14 +138,14 @@
    "subtitulo": "Facturación/Ventas › Reportes y gráficas › Ventas por período",
    "pasos": [
     "Abre Facturación/Ventas › Reportes y gráficas › «Ventas por período».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Ejemplo, S. A.). Al cambiarla se recargan los productos y los datos.",
     "«Desde» trae el 1 de enero y «Al» la fecha de hoy; cámbialas para otro período.",
     "«Contenido»: Resumido (un renglón por mes con documentos, valor y %) o Detallado (cada factura agrupada por mes con subtotales). Con un producto muestra también cantidad y precio promedio.",
     "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A., 2026: 1,602 facturas por Q 5,483,655.52 (enero: 143 facturas, Q 500,515.40). Con el producto VIT 0040: 225 facturas, 57,712 unidades, Q 543,583.20."
+    "Ejemplo: 200 facturas en el período por Q 256,300.80 (base Q 228,840.00 + IVA Q 27,460.80); octubre: 104 facturas por Q 132,876.80 (base Q 118,640.00 + IVA Q 14,236.80)."
    ]
   },
   {
@@ -117,14 +154,14 @@
    "subtitulo": "Facturación/Ventas › Reportes y gráficas › Ventas por cliente",
    "pasos": [
     "Abre Facturación/Ventas › Reportes y gráficas › «Ventas por cliente».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Ejemplo, S. A.). Al cambiarla se recargan los productos y los datos.",
     "Elige el período con «Desde» y «Al».",
     "«Contenido»: Resumido (un renglón por cliente, ordenado de mayor a menor) o Detallado (las facturas de cada cliente con su subtotal).",
     "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A., 2026: 180 clientes. La gráfica muestra los 10 clientes principales con su participación en el total."
+    "Ejemplo: 180 clientes; la gráfica muestra los 10 principales con su participación en el total. El principal compró Q 45,200.00 (base Q 40,357.14 + IVA Q 4,842.86)."
    ]
   },
   {
@@ -133,7 +170,7 @@
    "subtitulo": "Facturación/Ventas › Reportes y gráficas › Cuentas por cobrar",
    "pasos": [
     "Abre Facturación/Ventas › Reportes y gráficas › «Cuentas por cobrar».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Ejemplo, S. A.). Al cambiarla se recargan los productos y los datos.",
     "En «Saldo al» elige la fecha de corte: el saldo de cada factura se reconstruye con los cobros y notas hasta ese día.",
     "«Contenido»: Resumido (por cliente con antigüedad: no vencido, 1-30, 31-60, 61-90 y más de 90 días) o Detallado (cada factura con fecha, vencimiento, días de mora, valor y saldo).",
     "Con un producto, solo se incluyen las facturas que lo llevan.",
@@ -141,7 +178,7 @@
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
     "La casilla «Gráficas» las muestra u oculta; también decide si salen en el PDF y en el Excel.",
     "«PDF» abre la ventana de impresión (elige «Guardar como PDF» o la impresora). «Excel» descarga el archivo .xlsx con el logo, los parámetros y las gráficas como imagen debajo de los datos.",
-    "Ejemplo real 3-02 · MAVISA, S. A.: 74 clientes, 225 facturas con saldo, Q 925,163.30 por cobrar, de los cuales Q 611,482.99 vencidos y Q 136,546.53 con más de 90 días."
+    "Ejemplo: 2 clientes con 3 facturas con saldo, Q 3,152.80 por cobrar (base Q 2,815.00 + IVA Q 337.80), de los cuales Q 2,436.00 vencidos."
    ]
   },
   {
@@ -150,7 +187,7 @@
    "subtitulo": "Facturación/Ventas › Reportes y gráficas › Gráfica de ventas",
    "pasos": [
     "Abre Facturación/Ventas › Reportes y gráficas › «Gráfica de ventas».",
-    "En «Empresa» elige la organización y la localidad (ejemplo: 3-02 · MAVISA, S. A.). Al cambiarla se recargan los productos y los datos.",
+    "En «Empresa» elige la organización y la localidad (ejemplo: 01 · Distribuidora Ejemplo, S. A.). Al cambiarla se recargan los productos y los datos.",
     "Elige el período con «Desde» y «Al».",
     "En «Producto» deja el campo vacío para «Todos los productos», o escribe parte del nombre o del código y elige de la lista (ejemplo: «OMEPRAZOL 40 MG. POLVO LIOFILIZADO PARA USO PARENTERAL — VIT 0040»). Para volver a todos, borra el campo.",
     "Revisa la vista previa: arriba los indicadores (KPI), en medio la tabla con grupos, subtotales y el total fijo al pie, y al final las gráficas.",
@@ -164,7 +201,9 @@
    "titulo": "Buenas prácticas",
    "puntos": [
     "Certifica las facturas el mismo día; una factura sin certificar no tiene validez fiscal.",
+    "Usa el lector de código de barras al facturar y al despachar: evita errores de producto y cantidad.",
     "Registra los cobros con recibo y asigna siempre las facturas: así el saldo y la antigüedad son reales.",
+    "Carga cada mes las facturas emitidas de la SAT (archivo o XML) y genera su póliza: así la contabilidad cuadra con el libro de ventas.",
     "Revisa cada semana el reporte de Cuentas por cobrar y da seguimiento a lo vencido de más de 90 días.",
     "Compara cada mes las ventas por período con la contabilidad y con el libro de ventas."
    ]

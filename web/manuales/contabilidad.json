@@ -1,5 +1,5 @@
 {
-  "version": "2026.11",
+  "version": "2026.12a",
   "titulo": "Manual del módulo Contabilidad y presupuesto",
   "resumen": "Plan de cuentas, centros de costo, objetos contables y transacciones, partidas contables y automáticas, presupuesto, cierre mensual y anual, integraciones contables, estados financieros y replicación entre empresas.",
   "nombresTablas": {
@@ -22,10 +22,10 @@
       "puntos": [
         "Catálogos › Parámetros: parámetros generales y tipos de cambio de cada localidad",
         "Catálogos › Cuentas y CC: tipos de cuenta, cuentas contables, centros de costo, tipos de partida y rubros",
-        "Catálogos › Cierre contable: ejercicios, cuentas de integración y de cierre, libros autorizados SAT",
+        "Catálogos › Cierre contable: ejercicios, cuentas de integración (49 conceptos, incluidos ventas locales, comercio exterior y activos fijos) y de cierre, libros autorizados SAT",
         "Catálogos › Objetos contables y Replicación",
         "Registros: partidas contables, presupuesto, partidas recurrentes, provisiones y diferidos, intercompañía",
-        "Procesos: cierre mensual (revisión, mayorización, automáticas, diferencial, reversiones, cierre de mes), cierre anual e integraciones contables",
+        "Procesos: revisión preliminar (revisión, mayorización, automáticas, diferencial, reversiones), generación de cierres (preliminar, mensual y anual fiscal) e integraciones contables",
         "Reportes: libros, estados financieros, comparativos, patrimonio, centros de costo, integraciones y bitácora"
       ]
     },
@@ -37,7 +37,8 @@
         "Se define el catálogo de cuentas de la empresa (organización › localidad › versión).",
         "Se crean los centros de costo y los tipos de partida.",
         "Las transacciones (plantillas) dicen qué cuentas van al debe y al haber de cada operación.",
-        "Bancos, Compras y Cajas generan sus pólizas con esas transacciones; las demás se registran a mano.",
+        "Bancos, Compras, Cajas, Activos fijos, Comercio exterior y la carga SAT de ventas generan sus pólizas con esas transacciones y con las cuentas de integración; las demás se registran a mano.",
+        "El Cierre Preliminar integra por transacción los documentos del mes que aún no tienen partida.",
         "Las partidas se aprueban, se hacen definitivas y el mes se cierra.",
         "El presupuesto compara lo presupuestado con lo ejecutado por rubro."
       ]
@@ -105,12 +106,37 @@
     {
       "tipo": "pasos",
       "titulo": "Cerrar el mes",
-      "subtitulo": "Procesos › Cierres › Cierre de mes",
+      "subtitulo": "Procesos › Generación de Cierres › Cierres › Cierre Mensual",
       "pasos": [
-        "Elige la empresa y el año: aparecen los 12 meses con sus partidas vigentes, por aprobar, descuadradas y anuladas.",
-        "Aprueba y cuadra todas las partidas vigentes del mes antes de cerrarlo.",
-        "Presiona «Cerrar mes»: sus partidas ya no se registran ni modifican.",
-        "Solo el Super Administrador puede «Reabrir» un mes, con su motivo."
+        "Antes revisa Procesos › Revisión Preliminar › Revisión previa al cierre: sin alertas.",
+        "Elige la empresa y el año: cada mes muestra sus partidas, por aprobar, descuadradas, anuladas y movimiento.",
+        "Aprueba y cuadra todas las partidas vigentes del mes hasta que diga «Listo para cerrar».",
+        "Presiona «Cerrar mes» y confirma (solo administrador): sus partidas ya no se registran ni modifican.",
+        "Solo el Super Administrador puede «Reabrir» un mes, con su motivo; queda en la Bitácora de cierres."
+      ]
+    },
+    {
+      "tipo": "pantalla",
+      "titulo": "Cuentas de integración",
+      "subtitulo": "Catálogos › Cierre contable › Cuentas de integración",
+      "puntos": [
+        "Una cuenta de control por concepto (49): la usan las integraciones contables y las pólizas automáticas de los módulos.",
+        "Ventas locales: póliza única de cada carga SAT de ventas (si falta, la cuenta «Ventas»).",
+        "Comercio exterior: proveedores y clientes del exterior, DAI e IVA de importación, acreedores, ventas, costo y gastos de exportación.",
+        "Activos fijos: gasto por depreciación, superávit por revaluación y ganancia o pérdida en bajas.",
+        "«Sugerir cuentas» propone por nombre las que faltan; revisa que todas digan OK antes de generar pólizas."
+      ]
+    },
+    {
+      "tipo": "pasos",
+      "titulo": "Cerrar el ejercicio",
+      "subtitulo": "Procesos › Generación de Cierres › Cierres › Cierre Anual Fiscal",
+      "pasos": [
+        "Configura las Cuentas de cierre: resultado del ejercicio, utilidades y pérdidas acumuladas y reserva legal.",
+        "Elige la empresa y el año; enero a noviembre deben estar cerrados y diciembre sin partidas por aprobar ni descuadradas.",
+        "Revisa la partida de cierre de resultados (PCR), la reserva legal del 5 % (Código de Comercio, art. 36) y el traslado a utilidades acumuladas.",
+        "Deja marcadas las partidas de cierre (PCE) y apertura del año siguiente (PA).",
+        "Presiona «Cerrar el ejercicio»: los doce meses quedan cerrados; solo el Super Administrador puede reabrirlo con motivo."
       ]
     },
     {
@@ -132,6 +158,8 @@
         "Una partida descuadrada no se aprueba; una definitiva ya no cambia.",
         "Con el mes cerrado nada se registra ni modifica en él: ciérralo después de conciliar bancos.",
         "Mantén las transacciones al día: de ellas dependen las pólizas automáticas de los demás módulos.",
+        "Configura las cuentas de integración antes de usar Activos fijos, Comercio exterior o la carga SAT de ventas: sin ellas la póliza no se genera o usa la cuenta de respaldo.",
+        "Los reportes cuadran entre sí: la utilidad de la Balanza, del Estado de resultados y del Balance general debe ser la misma.",
         "Antes de replicar, revisa la comparación de parámetros de la empresa destino."
       ]
     },

@@ -189,7 +189,34 @@
     "COFIDI",
     "Certificador que se muestra en las operaciones SAT y con el que se certifica en línea."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Efecto del régimen en una factura de Q 1,120.00",
+   "columnas": [
+    "Régimen de IVA",
+    "Total factura",
+    "Base",
+    "IVA",
+    "Impuesto del mes"
+   ],
+   "filas": [
+    [
+     "GENERAL (12 %)",
+     "Q 1,120.00",
+     "Q 1,000.00",
+     "Q 120.00",
+     "Débito fiscal Q 120.00"
+    ],
+    [
+     "PEQUEÑO CONTRIBUYENTE (5 %)",
+     "Q 1,120.00",
+     "—",
+     "—",
+     "5 % sobre ingresos = Q 56.00"
+    ]
+   ],
+   "nota": "Régimen general: base = total ÷ 1.12 e IVA = total − base."
+  }
  },
  "sat-establecimientos": {
   "puntos": [
@@ -216,7 +243,8 @@
      "Zona 10, Guatemala",
      "{empresa}"
     ]
-   ]
+   ],
+   "nota": "Cada DTE lleva el código del establecimiento: la factura FE-7082 de Q 716.80 (base Q 640.00 + IVA Q 76.80) se certifica con el código 1."
   },
   "elementos": [
    {
@@ -319,35 +347,55 @@
    "columnas": [
     "Tipo",
     "Descripción",
-    "Efecto IVA"
+    "Efecto IVA",
+    "Ejemplo: total",
+    "IVA en el libro"
    ],
    "filas": [
     [
      "FACT",
      "Factura",
-     "Débito"
+     "Débito",
+     "Q 1,120.00",
+     "+ Q 120.00"
     ],
     [
      "FCAM",
      "Factura cambiaria",
-     "Débito"
+     "Débito",
+     "Q 2,240.00",
+     "+ Q 240.00"
     ],
     [
      "NCRE",
      "Nota de crédito",
-     "Resta"
+     "Resta",
+     "Q 112.00",
+     "− Q 12.00"
     ],
     [
      "NDEB",
      "Nota de débito",
-     "Suma"
+     "Suma",
+     "Q 56.00",
+     "+ Q 6.00"
     ],
     [
      "RECI",
      "Recibo",
-     "No afecta"
+     "No afecta",
+     "Q 500.00",
+     "Q 0.00"
     ]
-   ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Efecto neto",
+    "",
+    "+ Q 354.00"
+   ],
+   "nota": "IVA = total − total ÷ 1.12 (1,120.00 ÷ 1.12 = 1,000.00)."
   },
   "elementos": [
    {
@@ -463,7 +511,8 @@
      "1",
      "Agente de retención del IVA"
     ]
-   ]
+   ],
+   "nota": "Las frases no cambian el IVA: una factura de Q 1,120.00 lleva base Q 1,000.00 e IVA Q 120.00; solo con una frase de exención el IVA es Q 0.00."
   },
   "elementos": [
    {
@@ -575,6 +624,7 @@
     "Receptor",
     "Tipo",
     "Total",
+    "IVA",
     "Estado"
    ],
    "filas": [
@@ -584,9 +634,11 @@
      "{cliente}",
      "FACT",
      "Q 2,450.00",
+     "Q 262.50",
      "Certificado"
     ]
-   ]
+   ],
+   "nota": "Base Q 2,187.50 (2,450.00 ÷ 1.12) + IVA Q 262.50."
   },
   "voz": "Documentos FEL migrados: el DTE A uno B dos cero cero cuarenta y cinco está certificado por dos mil cuatrocientos cincuenta quetzales.",
   "elementos": [
@@ -846,7 +898,8 @@
      "LIBRE",
      ""
     ]
-   ]
+   ],
+   "nota": "El ID 10045 lo usó el DTE A1B2-0045 de Q 2,450.00 (base Q 2,187.50 + IVA Q 262.50)."
   },
   "voz": "Hay un ID FEL libre sin usar.",
   "elementos": [
@@ -1102,7 +1155,34 @@
     "Sí",
     "Los tipos inactivos dejan de usarse."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Frase de exención en una factura de Q 1,120.00",
+   "columnas": [
+    "Escenario",
+    "Exento de IVA",
+    "Base",
+    "IVA",
+    "Total"
+   ],
+   "filas": [
+    [
+     "Sin frase de exención",
+     "No",
+     "Q 1,000.00",
+     "Q 120.00",
+     "Q 1,120.00"
+    ],
+    [
+     "Con frase de exención",
+     "Sí",
+     "Q 1,120.00",
+     "Q 0.00",
+     "Q 1,120.00"
+    ]
+   ],
+   "nota": "Gravada: base = total ÷ 1.12 e IVA = total − base. Exenta: todo el total es base exenta."
+  }
  },
  "sat-mant-tipos-doc": {
   "puntos": [
@@ -1128,7 +1208,8 @@
      "5",
      "FESP"
     ]
-   ]
+   ],
+   "nota": "El código 3 (FACT) de Q 1,120.00 suma Q 120.00 de débito; el 5 (FESP, factura especial) de Q 1,120.00 registra Q 120.00 de IVA que retiene el comprador."
   },
   "elementos": [
    {
@@ -1342,7 +1423,33 @@
     "COFIDI",
     "Nombre con que el servidor busca el usuario y el requestor."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Lo que envía y recibe el certificador al certificar FE-7082",
+   "columnas": [
+    "Dato",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Gran total",
+     "Q 716.80"
+    ],
+    [
+     "Base (716.80 ÷ 1.12)",
+     "Q 640.00"
+    ],
+    [
+     "IVA (716.80 − 640.00)",
+     "Q 76.80"
+    ],
+    [
+     "Respuesta",
+     "Número de autorización, serie y número DTE"
+    ]
+   ],
+   "nota": "La conexión no guarda usuario ni contraseña."
+  }
  },
  "dte-emitidos": {
   "puntos": [
@@ -1363,6 +1470,7 @@
     "Cliente",
     "Tipo",
     "Total",
+    "IVA",
     "Estado"
    ],
    "filas": [
@@ -1372,6 +1480,7 @@
      "{cliente}",
      "FACT",
      "Q 716.80",
+     "Q 76.80",
      "CERTIFICADO"
     ],
     [
@@ -1380,9 +1489,20 @@
      "Farmacia Central",
      "FACT",
      "Q 1,250.00",
+     "Q 133.93",
      "PENDIENTE"
     ]
-   ]
+   ],
+   "totales": [
+    "2 documentos",
+    "",
+    "",
+    "",
+    "Q 1,966.80",
+    "Q 210.73",
+    ""
+   ],
+   "nota": "IVA = total − total ÷ 1.12: 1,250.00 ÷ 1.12 = 1,116.07; IVA 133.93."
   },
   "voz": "DTE emitidos: un documento pendiente de certificar por mil doscientos cincuenta quetzales.",
   "elementos": [
@@ -1586,6 +1706,7 @@
     "Fecha",
     "Receptor",
     "Total",
+    "IVA",
     "Documento enlazado"
    ],
    "filas": [
@@ -1594,6 +1715,7 @@
      "15/09/2025",
      "{cliente}",
      "Q 2,450.00",
+     "Q 262.50",
      "FE-6890"
     ],
     [
@@ -1601,9 +1723,19 @@
      "15/09/2025",
      "Farmacia Central",
      "Q 820.00",
+     "Q 87.86",
      "Sin documento"
     ]
-   ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Total",
+    "Q 3,270.00",
+    "Q 350.36",
+    ""
+   ],
+   "nota": "IVA = total − total ÷ 1.12: 820.00 ÷ 1.12 = 732.14; IVA 87.86."
   },
   "voz": "Historial FEL: un DTE sin factura enlazada; se puede crear con el botón crear la factura.",
   "elementos": [
@@ -1835,7 +1967,7 @@
   ],
   "pasos": [
    "Entra a Integraciones SAT › Registros › Documentos › DTE recibidos y elige la «Empresa» ({empresa}).",
-   "Carga antes el archivo de facturas recibidas del portal de la SAT en Compras › Procesos › Carga Facturas SAT.",
+   "Carga antes las facturas recibidas del mes en Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras (o en Compras › Procesos › Carga Facturas SAT o Carga XML FEL).",
    "Elige el «Período» (Un mes o Rango de fechas).",
    "Revisa los indicadores y los DTE «SIN REGISTRAR» resaltados.",
    "Registra los pendientes en Compras para no perder el crédito fiscal.",
@@ -1847,6 +1979,7 @@
     "Emisor",
     "Fecha",
     "Total",
+    "IVA",
     "En compras"
    ],
    "filas": [
@@ -1855,6 +1988,7 @@
      "{proveedor}",
      "02/11/{anio}",
      "Q 4,491.20",
+     "Q 481.20",
      "C-0981"
     ],
     [
@@ -1862,9 +1996,19 @@
      "Telefonía, S.A.",
      "05/11/{anio}",
      "Q 450.00",
+     "Q 48.21",
      "Pendiente"
     ]
-   ]
+   ],
+   "totales": [
+    "",
+    "Total",
+    "",
+    "Q 4,941.20",
+    "Q 529.41",
+    ""
+   ],
+   "nota": "IVA = total − total ÷ 1.12: 4,491.20 → base 4,010.00 + IVA 481.20; 450.00 → base 401.79 + IVA 48.21."
   },
   "voz": "DTE recibidos: una factura de telefonía por cuatrocientos cincuenta quetzales aún no está registrada en compras.",
   "elementos": [
@@ -2030,19 +2174,26 @@
     "Tercero",
     "Tipo",
     "Documento",
+    "Total factura",
+    "IVA factura",
+    "% ret.",
     "Valor"
    ],
    "filas": [
     [
      "RET-55410",
-     "{cliente}",
+     "Comercial San José",
      "IVA",
      "FE-7080",
-     "Q 143.04"
+     "Q 5,600.00",
+     "Q 600.00",
+     "25 %",
+     "Q 150.00"
     ]
-   ]
+   ],
+   "nota": "FE-7080: base Q 5,000.00 (5,600.00 ÷ 1.12) e IVA Q 600.00; 25 % del IVA = Q 150.00, que resta en la liquidación del IVA."
   },
-  "voz": "Constancias de retención del mes: una de IVA recibida por ciento cuarenta y tres quetzales con cuatro centavos.",
+  "voz": "Constancias de retención del mes: una de IVA recibida de Comercial San José por ciento cincuenta quetzales.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -2223,7 +2374,7 @@
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Conciliación fiscal y elige la «Empresa» ({empresa}).",
-   "Carga antes el archivo de DTE recibidos en Compras › Procesos › Carga Facturas SAT.",
+   "Carga antes las facturas recibidas del mes en Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras (o en Compras › Procesos › Carga Facturas SAT o Carga XML FEL).",
    "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas).",
    "Revisa los indicadores y las secciones: en la SAT sin registrar, registradas sin DTE en la SAT, montos distintos y ventas sin certificar.",
    "Corrige cada diferencia en su módulo según la columna «Acción».",
@@ -2233,25 +2384,30 @@
    "columnas": [
     "Diferencia",
     "Documentos",
-    "Monto"
+    "Monto",
+    "IVA"
    ],
    "filas": [
     [
      "DTE recibidos sin compra",
      "1",
-     "Q 450.00"
+     "Q 450.00",
+     "Q 48.21"
     ],
     [
      "Ventas sin certificar",
      "1",
-     "Q 1,250.00"
+     "Q 1,250.00",
+     "Q 133.93"
     ],
     [
      "Montos distintos",
      "0",
+     "Q 0.00",
      "Q 0.00"
     ]
-   ]
+   ],
+   "nota": "El crédito fiscal que se perdería sin registrar la compra es Q 48.21 (450.00 − 450.00 ÷ 1.12)."
   },
   "voz": "Conciliación fiscal de noviembre: una compra sin registrar y una venta sin certificar.",
   "elementos": [
@@ -2442,46 +2598,69 @@
  },
  "liquidacion-impuestos": {
   "puntos": [
-   "IVA del mes (débito, crédito, retenciones, remanente, a pagar; tipo SAT-2237), ISR e ISO, con el cierre del período fiscal."
+   "Cálculo de referencia para Declaraguate del mes de {empresa}, en columnas que se eligen en «Impuestos a calcular»: IVA (SAT-2237, o 5 % si es pequeño contribuyente), ISR mensual del régimen simplificado (SAT-1311, 5 % / 7 %), ISR anual sobre utilidades (pago trimestral SAT-1361 y estimado anual SAT-1411) e ISO (SAT-1608, 1 %).",
+   "El IVA parte del remanente de meses anteriores (el del último período cerrado, calculado mes a mes si hay meses sin cerrar) antes del débito fiscal. Lo marcado «Comparativo» es del otro régimen de ISR y no suma al total.",
+   "Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Liquidación de impuestos y elige la «Empresa» ({empresa}).",
-   "Elige el «Año» y el «Mes» (por omisión el mes anterior) o toca un mes en la barra de meses.",
-   "Revisa el débito fiscal de las ventas, el crédito de las compras, las retenciones de IVA recibidas y el remanente del mes anterior cerrado.",
-   "Revisa la sección del ISR según el régimen y el ISR retenido por clientes.",
-   "Si todo está bien presiona «Cerrar período»: se guarda la liquidación y se bloquean las facturas, notas y compras del mes.",
-   "Presenta la declaración en Declaraguate y registra la presentación en el Calendario fiscal.",
-   "Si hay que rectificar, un superadministrador presiona «Reabrir» con el motivo.",
-   "Genera «PDF» o «Excel» con firmas."
+   "Elige el «Año» y el «Mes» (por omisión el mes anterior) o toca un mes en la barra Ene … Dic.",
+   "En «Impuestos a calcular» marca o desmarca IVA, ISR mensual, ISR anual e ISO: cada uno es una columna (la selección se recuerda).",
+   "Columna IVA: revisa el «Remanente de meses anteriores», los débitos (ventas gravadas y exentas), los créditos (compras gravadas) y la determinación: débito − crédito − retenciones de IVA recibidas − remanente.",
+   "Si faltan retenciones presiona «Retenciones»: abre Retenciones del período del mismo mes.",
+   "Columna ISR mensual: ingresos del mes sin IVA, 5 % sobre los primeros Q 30,000 y 7 % sobre el excedente, menos el ISR retenido por los clientes.",
+   "Columna ISR anual: elige «Cierre contable parcial» o «Renta estimada 8 %» y revisa el pago trimestral (utilidad × 25 % − ISO acreditable) y el estimado de la declaración anual.",
+   "Columna ISO: base del año anterior (la mayor entre 1/4 del activo neto y 1/4 de los ingresos brutos) y la cuota trimestral del 1 %.",
+   "Revisa los indicadores de arriba (remanente, IVA a pagar con vencimiento, ISR, ISO y «Total impuestos del período») y, si quieres, «Gráficas».",
+   "Si todo está bien presiona «Cerrar período» (administrador, mes terminado): confirma el IVA a pagar y el remanente siguiente.",
+   "Presenta en Declaraguate y registra la presentación en el Calendario fiscal o en Cálculo de impuestos del régimen.",
+   "Para rectificar, un superadministrador presiona «Reabrir» con el motivo. Genera «PDF» o «Excel» con firmas del contador y del representante legal."
   ],
   "resultado": {
-   "titulo": "Resultado · IVA de noviembre",
+   "titulo": "Resultado · IVA de noviembre {anio} (régimen general)",
    "columnas": [
     "Concepto",
     "Valor"
    ],
    "filas": [
     [
-     "IVA débito (ventas Q 125,430.00 con IVA)",
+     "Remanente de meses anteriores",
+     "Q 0.00"
+    ],
+    [
+     "Ventas y servicios gravados (Q 125,430.00 ÷ 1.12)",
+     "Q 111,991.07"
+    ],
+    [
+     "Débito fiscal (125,430.00 − 111,991.07)",
      "Q 13,438.93"
     ],
     [
-     "(−) IVA crédito (compras Q 92,300.00)",
-     "Q 11,076.00"
+     "Compras y servicios gravados (Q 92,300.00 ÷ 1.12)",
+     "Q 82,410.71"
+    ],
+    [
+     "(−) Crédito fiscal (92,300.00 − 82,410.71)",
+     "Q 9,889.29"
     ],
     [
      "(−) Retenciones de IVA recibidas",
-     "Q 143.04"
+     "Q 150.00"
     ],
     [
-     "(−) Remanente del mes anterior",
+     "(−) Remanente meses anteriores",
+     "Q 0.00"
+    ],
+    [
+     "Remanente para el período siguiente",
      "Q 0.00"
     ]
    ],
    "totales": [
     "IVA a pagar",
-    "Q 2,219.89"
-   ]
+    "Q 3,399.64"
+   ],
+   "nota": "13,438.93 − 9,889.29 − 150.00 − 0.00 = 3,399.64."
   },
   "elementos": [
    {
@@ -2491,7 +2670,7 @@
       "Empresa",
       "Lista",
       "{empresa}",
-      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+      "Empresa (localidad) agrupada por su organización."
      ],
      [
       "Año",
@@ -2502,8 +2681,14 @@
      [
       "Mes",
       "Lista",
-      "Octubre",
+      "Noviembre",
       "Mes del período; por omisión el mes anterior."
+     ],
+     [
+      "Impuestos a calcular",
+      "Casillas",
+      "IVA · ISR mensual · ISR anual · ISO",
+      "Una columna por impuesto marcado; se recuerda entre visitas."
      ]
     ]
    },
@@ -2513,7 +2698,7 @@
      [
       "Período fiscal",
       "Indicador",
-      "Octubre 2026 · ABIERTO",
+      "Noviembre {anio} · ABIERTO",
       "Mes y estado: ABIERTO, CERRADO o REABIERTO."
      ],
      [
@@ -2527,12 +2712,6 @@
       "Texto",
       "342 de venta · 186 de compra",
       "Documentos que entran al cálculo."
-     ],
-     [
-      "Cerró / Reapertura",
-      "Texto",
-      "{usuario}",
-      "Quién cerró y motivo de reapertura."
      ]
     ]
    },
@@ -2540,34 +2719,40 @@
     "grupo": "Botones",
     "filas": [
      [
+      "Retenciones",
+      "Botón",
+      "",
+      "Abre Retenciones del período del mismo mes."
+     ],
+     [
+      "Gráficas",
+      "Botón",
+      "",
+      "Ventana con las gráficas del período."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Reporte con parámetros, columnas y firmas."
+     ],
+     [
+      "Ene … Dic",
+      "Botón",
+      "Nov",
+      "Cambia de mes; los cerrados llevan candado."
+     ],
+     [
       "Cerrar período",
       "Botón",
       "",
-      "Guarda la liquidación y bloquea el mes (administrador; solo meses terminados)."
+      "Guarda la liquidación del IVA y bloquea el mes (administrador; mes terminado)."
      ],
      [
       "Reabrir",
       "Botón",
       "",
-      "Reabre un período cerrado pidiendo el motivo (superadministrador)."
-     ],
-     [
-      "Ene … Dic",
-      "Botón",
-      "Oct",
-      "Cambia de mes; los cerrados llevan candado."
-     ],
-     [
-      "PDF",
-      "Botón",
-      "",
-      "Genera el reporte en PDF con encabezado, parámetros y, si están activas, las gráficas."
-     ],
-     [
-      "Excel",
-      "Botón",
-      "",
-      "Descarga el reporte en Excel (las gráficas van como imagen)."
+      "Reabre un período cerrado (superadministrador)."
      ]
     ]
    },
@@ -2575,57 +2760,75 @@
     "grupo": "Indicadores",
     "filas": [
      [
-      "Débito fiscal",
-      "Indicador",
-      "Q 48,210.36",
-      "IVA de ventas y notas."
-     ],
-     [
-      "Crédito fiscal",
-      "Indicador",
-      "Q 22,415.80",
-      "IVA de compras del período de presentación."
-     ],
-     [
-      "Retenciones IVA",
-      "Indicador",
-      "Q 3,450.00",
-      "Constancias recibidas."
-     ],
-     [
-      "IVA a pagar",
-      "Indicador",
-      "Q 22,344.56",
-      "Resultado del mes."
-     ],
-     [
-      "Remanente siguiente",
-      "Indicador",
+      "Remanente meses anteriores",
+      "Monto",
       "Q 0.00",
-      "Crédito que pasa al mes siguiente."
+      "Crédito que viene de meses anteriores."
+     ],
+     [
+      "IVA a pagar · noviembre",
+      "Monto",
+      "Q 3,399.64",
+      "Con su vencimiento (último día hábil del mes siguiente)."
+     ],
+     [
+      "ISR mensual · noviembre (comparativo)",
+      "Monto",
+      "Q 7,129.99",
+      "Del régimen simplificado."
+     ],
+     [
+      "ISR anual · pago T4 a la fecha",
+      "Monto",
+      "Q 7,000.00",
+      "Pago trimestral sobre utilidades."
+     ],
+     [
+      "ISO cuota T4",
+      "Monto",
+      "Q 3,000.00",
+      "Cuota trimestral del ISO."
+     ],
+     [
+      "Total impuestos del período",
+      "Monto",
+      "Q 13,399.64",
+      "Suma de lo que no es comparativo."
      ]
     ]
    },
    {
-    "grupo": "Columnas del reporte",
+    "grupo": "Columnas de impuestos",
     "filas": [
      [
-      "Concepto",
+      "IVA · régimen general",
       "Columna",
-      "Débito fiscal (IVA de ventas)",
-      "Débitos, créditos, determinación del impuesto e ISR."
+      "SAT-2237 · 12 %",
+      "Remanente, débitos, créditos, determinación y remanente siguiente (pequeño contribuyente: 5 % sobre ingresos)."
      ],
      [
-      "Q",
+      "ISR mensual · régimen simplificado",
       "Columna",
-      "48,210.36",
-      "Monto de cada concepto."
+      "SAT-1311 · 5 % / 7 %",
+      "Ingresos del mes sin IVA menos ISR retenido."
      ],
      [
-      "IVA del período",
-      "Gráfica",
+      "ISR anual · sobre utilidades",
+      "Columna",
+      "SAT-1361 · SAT-1411 · 25 %",
+      "Pago trimestral y estimado anual; opción Cierre contable parcial o Renta estimada 8 %."
+     ],
+     [
+      "ISO · Impuesto de Solidaridad",
+      "Columna",
+      "SAT-1608 · 1 %",
+      "Base del año anterior y cuota trimestral; no aplica al régimen simplificado."
+     ],
+     [
+      "Comparativo",
+      "Marca",
       "",
-      "Barras de débito, crédito, retenciones e IVA a pagar."
+      "Cálculo del otro régimen de ISR; no se paga ni suma al total."
      ]
     ]
    }
@@ -2641,19 +2844,25 @@
     "Régimen de ISR (Datos del emisor)",
     "UTILIDADES · SIMPLIFICADO",
     "UTILIDADES",
-    "Simplificado calcula 5 %/7 % menos retenciones; utilidades remite al pago trimestral."
+    "Define qué columna de ISR se paga y cuál es comparativa."
    ],
    [
-    "% IVA (Datos del emisor)",
-    "Porcentaje",
-    "12",
-    "Tasa con la que se separa el IVA de los documentos que no lo traen registrado."
+    "Impuestos a calcular",
+    "IVA, ISR mensual, ISR anual, ISO",
+    "Todos",
+    "Columnas visibles."
+   ],
+   [
+    "ISR anual",
+    "Cierre contable parcial, Renta estimada 8 %",
+    "Cierre contable parcial",
+    "Forma del pago trimestral (art. 38)."
    ],
    [
     "Remanente anterior",
-    "Del mes anterior cerrado",
+    "Último período cerrado y meses siguientes calculados",
     "0",
-    "Solo se toma si el mes anterior está CERRADO."
+    "Se resta antes de determinar el IVA a pagar."
    ],
    [
     "Estado del período",
@@ -2661,7 +2870,38 @@
     "ABIERTO",
     "Cerrado muestra lo guardado y bloquea los documentos del mes."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Otras columnas de noviembre {anio} (régimen sobre utilidades)",
+   "columnas": [
+    "Columna",
+    "Cálculo",
+    "Monto"
+   ],
+   "filas": [
+    [
+     "ISR mensual (Comparativo)",
+     "5 % × 30,000.00 = 1,500.00 + 7 % × 81,991.07 = 5,739.37 − ISR retenido 109.38",
+     "Q 7,129.99"
+    ],
+    [
+     "ISR anual · pago T4 (a la fecha)",
+     "Utilidad oct–nov 40,000.00 × 25 % = 10,000.00 − ISO acreditable 3,000.00",
+     "Q 7,000.00"
+    ],
+    [
+     "ISO · cuota T4",
+     "Base: la mayor entre 1/4 del activo neto (250,000.00) y 1/4 de los ingresos (300,000.00) × 1 %",
+     "Q 3,000.00"
+    ]
+   ],
+   "totales": [
+    "Total impuestos del período",
+    "IVA 3,399.64 + ISR anual 7,000.00 + ISO 3,000.00 (el comparativo no suma)",
+    "Q 13,399.64"
+   ],
+   "nota": "Ingresos del mes sin IVA 111,991.07 = 125,430.00 ÷ 1.12. Montos ilustrativos."
+  }
  },
  "impuestos-regimen": {
   "puntos": [
@@ -2684,10 +2924,10 @@
    ],
    "filas": [
     [
-     "IVA general (débito − crédito − retenciones)",
-     "Q 13,438.93",
+     "IVA general (débito Q 13,438.93 − crédito Q 9,889.29 − retenciones Q 150.00)",
+     "Ventas Q 111,991.07 sin IVA",
      "12 %",
-     "Q 2,219.89"
+     "Q 3,399.64"
     ],
     [
      "ISR trimestral",
@@ -2695,7 +2935,8 @@
      "25 %",
      "Q 21,250.00"
     ]
-   ]
+   ],
+   "nota": "Ventas con IVA Q 125,430.00 ÷ 1.12 = 111,991.07; débito 13,438.93. Compras Q 92,300.00 ÷ 1.12 = 82,410.71; crédito 9,889.29."
   },
   "elementos": [
    {
@@ -2859,6 +3100,7 @@
     "Obligación",
     "Período",
     "Vence",
+    "Monto",
     "Estado"
    ],
    "filas": [
@@ -2866,21 +3108,25 @@
      "IVA mensual",
      "Noviembre",
      "31/12/{anio}",
+     "Q 3,399.64",
      "Pendiente"
     ],
     [
      "ISR trimestral",
      "Oct–Dic",
      "31/01",
+     "—",
      "Pendiente"
     ],
     [
      "IVA mensual",
      "Octubre",
      "30/11/{anio}",
+     "Q 3,556.80",
      "Presentada"
     ]
-   ]
+   ],
+   "nota": "IVA de octubre: débito 14,236.80 − crédito 10,680.00 = 3,556.80; noviembre: 13,438.93 − 9,889.29 − 150.00 = 3,399.64."
   },
   "voz": "Calendario fiscal: el IVA de noviembre vence el treinta y uno de diciembre; el de octubre ya está presentado.",
   "elementos": [
@@ -3068,7 +3314,8 @@
     "Q 111,991.07",
     "Q 0.00",
     "Q 13,438.93"
-   ]
+   ],
+   "nota": "FE-7082 de Q 716.80: gravado 640.00 (716.80 ÷ 1.12) e IVA 76.80. Mes: Q 125,430.00 = 111,991.07 + 13,438.93."
   },
   "voz": "Libro de ventas de noviembre: ventas gravadas de ciento once mil novecientos noventa y un quetzales e IVA débito de trece mil cuatrocientos treinta y ocho quetzales.",
   "elementos": [
@@ -3259,7 +3506,8 @@
      "",
      "Q 481.20"
     ]
-   ]
+   ],
+   "nota": "A-4521 de Q 4,491.20: bienes 4,010.00 (4,491.20 ÷ 1.12) e IVA 481.20."
   },
   "voz": "Libro de compras de noviembre: crédito fiscal de cuatrocientos ochenta y un quetzales con veinte centavos en compras de bienes.",
   "elementos": [
@@ -3454,20 +3702,28 @@
     [
      "Octubre",
      "Q 14,236.80",
-     "Q 11,076.00",
+     "Q 10,680.00",
      "Q 0.00",
-     "Q 3,160.80"
+     "Q 3,556.80"
     ],
     [
      "Noviembre",
      "Q 13,438.93",
-     "Q 11,076.00",
-     "Q 143.04",
-     "Q 2,219.89"
+     "Q 9,889.29",
+     "Q 150.00",
+     "Q 3,399.64"
     ]
-   ]
+   ],
+   "totales": [
+    "Total",
+    "Q 27,675.73",
+    "Q 20,569.29",
+    "Q 150.00",
+    "Q 6,956.44"
+   ],
+   "nota": "IVA débito − IVA crédito − retenciones = IVA a pagar. Octubre: ventas Q 132,876.80 (base 118,640.00) y compras Q 99,680.00 (base 89,000.00). Noviembre: ventas Q 125,430.00 y compras Q 92,300.00."
   },
-  "voz": "Resumen de IVA: en noviembre se pagan dos mil doscientos diecinueve quetzales con ochenta y nueve centavos.",
+  "voz": "Resumen de IVA: en noviembre se pagan tres mil trescientos noventa y nueve quetzales con sesenta y cuatro centavos; en octubre fueron tres mil quinientos cincuenta y seis con ochenta.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -3653,7 +3909,8 @@
      "Q 1,250.00",
      "Q 133.93"
     ]
-   ]
+   ],
+   "nota": "IVA = valor − valor ÷ 1.12: 125,430.00 → 13,438.93; 1,250.00 → 133.93."
   },
   "voz": "DTE por estado: ochenta y dos facturas certificadas y una pendiente.",
   "elementos": [
@@ -3810,7 +4067,9 @@
  "obtener-facturas-sat": {
   "puntos": [
    "Trae las facturas que la SAT registra como recibidas por el NIT de la empresa en un mes y muestra si cada una ya está registrada en compras.",
-   "Descarga guiada desde la Agencia Virtual de la SAT: valida el NIT y las fechas, no duplica las ya cargadas y las guarda igual que la carga de facturas SAT. La descarga en línea por el certificador (COFIDI) está pendiente."
+   "Descarga guiada desde la Agencia Virtual de la SAT: valida el NIT y las fechas, no duplica las ya cargadas y las guarda igual que la carga de facturas SAT. La descarga en línea por el certificador (COFIDI) está pendiente.",
+   "Totales separados en quetzales y dólares (columnas Total Q, IVA Q, Total US$ e IVA US$). Al hacer clic en una factura se abre a la derecha su detalle: registro de la factura (emisión, estado SAT, establecimiento, certificador, gran total, IVA y base) y las pestañas «Detalle contable» y «Artículos», donde se puede adjuntar el XML FEL para traer los artículos.",
+   "«Revertir carga» quita una carga guardada con todas sus facturas (con su Excel de respaldo); si ya generó compras o caja chica se permite con aviso y esos documentos se mantienen."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras y elige la «Empresa» ({empresa}).",
@@ -3821,11 +4080,14 @@
    "Paso 3 «Subir el archivo»: arrastra el archivo (.xlsx, .xls o .csv) a la zona o haz clic para elegirlo.",
    "Revisa las validaciones: archivo y filas, NIT receptor que coincide (si es de otro NIT se bloquea el guardado), facturas fuera del mes (se guardan en su propio mes) y las que ya estaban cargadas (se actualizan, no se duplican).",
    "Si el receptor viene con un CUI (DPI) de 13 dígitos, un administrador puede presionar «Es el DPI del propietario: registrar CUI …» para guardarlo en Datos del emisor y validar de nuevo.",
-   "Revisa los indicadores: Facturas en el archivo, Nuevas, Ya en compras, Sin registrar (con su monto), Anuladas y Total · IVA.",
+   "Revisa los indicadores: Facturas en el archivo (o del período), Nuevas, Ya en compras, Sin registrar (con su monto), Anuladas, «Total quetzales» y «Total dólares» con su IVA.",
    "Usa las pestañas Todas, Sin registrar, Ya en compras y Anuladas; cada factura muestra su «Estado en el sistema»: la compra que le corresponde (o Caja chica), Ya cargada · sin registrar, Nueva · sin registrar o Anulada.",
+   "Haz clic en una factura (o en su botón de la columna «Detalle») para ver a la derecha el «Registro de la factura» y las pestañas «Detalle contable» (propuesto, editado en Carga Facturas SAT o de la compra) y «Artículos».",
+   "Si el archivo de la SAT no trae los artículos, adjunta en el detalle el XML de la factura (uno, varios o un .zip): se guardan sus productos en la factura con la misma autorización.",
    "Presiona «Guardar n facturas» para guardarlas con todas las columnas del archivo, o «Descartar» para quitar el archivo.",
    "Después usa «Generar compras en Carga Facturas SAT» para continuar el proceso.",
-   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial."
+   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial.",
+   "Con facturas guardadas, la descarga guiada queda en una sola barra arriba. Para quitar una carga presiona «Revertir carga», descarga su «Excel» de respaldo y presiona «Revertir» (si ya generó compras o caja chica, esos documentos se quedan y no debes generarlos otra vez)."
   ],
   "nota": "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras; las anuladas no suman al total ni generan crédito fiscal.",
   "elementos": [
@@ -3944,10 +4206,16 @@
       "No suman al total."
      ],
      [
-      "Total · IVA",
-      "Indicador",
+      "Total quetzales · n",
+      "Monto",
       "Q 34,720.00 · IVA Q 3,720.00",
-      "Sin anuladas."
+      "Facturas en GTQ, sin anuladas."
+     ],
+     [
+      "Total dólares · n",
+      "Monto",
+      "US$ 1,680.00 · IVA US$ 180.00",
+      "Facturas en otra moneda, sin anuladas."
      ]
     ]
    },
@@ -3991,22 +4259,28 @@
       ""
      ],
      [
-      "Gran total",
-      "Columna",
-      "1,120.00",
-      ""
+      "Total Q / IVA Q",
+      "Monto",
+      "1,120.00 · 120.00",
+      "Facturas en quetzales."
      ],
      [
-      "IVA",
-      "Columna",
-      "120.00",
-      ""
+      "Total US$ / IVA US$",
+      "Monto",
+      "1,680.00 · 180.00",
+      "Facturas en dólares."
      ],
      [
       "Estado en el sistema",
       "Columna",
       "Compra 1532",
       "Registrada, ya cargada, nueva o anulada."
+     ],
+     [
+      "Detalle",
+      "Botón",
+      "",
+      "Abre o cierra el panel de detalle de la factura."
      ]
     ]
    },
@@ -4044,6 +4318,76 @@
       "Descarga la lista con autofiltro."
      ]
     ]
+   },
+   {
+    "grupo": "Panel de detalle",
+    "filas": [
+     [
+      "Registro de la factura",
+      "Indicador",
+      "Emisión · Estado SAT · Establecimiento · Certificador · Registro · Autorización",
+      "Datos de la factura y su estado en el sistema."
+     ],
+     [
+      "Gran total / IVA / Base",
+      "Monto",
+      "Q 1,120.00 · Q 120.00 · Q 1,000.00",
+      "Base = gran total − IVA − impuestos especiales."
+     ],
+     [
+      "Detalle contable",
+      "Pestaña",
+      "3 líneas · Propuesta del sistema",
+      "Cuenta, débito y crédito con sus sumas."
+     ],
+     [
+      "Artículos",
+      "Pestaña",
+      "2",
+      "Del XML de la factura o del documento registrado."
+     ],
+     [
+      "XML",
+      "Archivo",
+      ".xml o .zip",
+      "Adjunta el XML FEL para traer los artículos (administrador)."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra el panel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Revertir carga",
+    "filas": [
+     [
+      "Revertir carga",
+      "Botón",
+      "",
+      "Abre la lista de cargas del mes (administrador)."
+     ],
+     [
+      "Carga, Fecha, Archivo, Facturas del mes, Facturas en total",
+      "Columna",
+      "12 · {hoy} · dte_recibidos.xlsx · 3 · 3",
+      "Cargas guardadas del período."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "n generadas",
+      "Se permite con aviso."
+     ],
+     [
+      "Excel / Revertir",
+      "Botón",
+      "",
+      "Respaldo de todas las facturas de la carga y quitarla."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4070,10 +4414,16 @@
     "Por número de autorización",
     "",
     "Se actualizan sin duplicarse."
+   ],
+   [
+    "Moneda",
+    "GTQ (o sin moneda) · otra (US$)",
+    "GTQ",
+    "Cada factura llena solo las columnas de su moneda."
    ]
   ],
   "reporte": {
-   "titulo": "Ejemplo del reporte · Facturas de compras obtenidas de la SAT · Noviembre 2026",
+   "titulo": "Ejemplo del reporte · Facturas de compras obtenidas de la SAT · Noviembre {anio}",
    "puntos": [
     "Filtro: Todas."
    ],
@@ -4083,60 +4433,84 @@
     "Serie · Número",
     "NIT emisor",
     "Emisor",
-    "Gran total",
-    "IVA",
+    "Total Q",
+    "IVA Q",
+    "Total US$",
+    "IVA US$",
     "Estado en el sistema"
    ],
    "filas": [
     [
-     "03/11/2026",
+     "03/11/{anio}",
      "FACT",
      "A1B2C3D4 · 2847561234",
      "12345678",
      "DISTRIBUIDORA EL SOL",
      "1,120.00",
      "120.00",
+     "—",
+     "—",
      "Compra 1532"
     ],
     [
-     "12/11/2026",
+     "12/11/{anio}",
      "FACT",
      "E4F5A6B7 · 3344556677",
      "76543210",
      "{proveedor}",
      "33,600.00",
      "3,600.00",
+     "—",
+     "—",
      "Nueva · sin registrar"
     ],
     [
-     "20/11/2026",
+     "15/11/{anio}",
+     "FACT",
+     "B9C8D7E6 · 1122334400",
+     "98765432",
+     "SOFTWARE GLOBAL",
+     "—",
+     "—",
+     "1,680.00",
+     "180.00",
+     "Compra 1540"
+    ],
+    [
+     "20/11/{anio}",
      "FCAM",
      "F8A9B0C1 · 7788990011",
      "45678901",
      "FERRETERÍA LA UNIÓN",
      "2,240.00",
      "240.00",
-     "Anulada 21/11/2026"
+     "—",
+     "—",
+     "Anulada 21/11/{anio}"
     ]
    ],
    "totales": [
-    "Total (3 facturas, sin 1 anuladas)",
+    "Total (4 facturas, sin 1 anuladas)",
     "",
     "",
     "",
     "",
     "34,720.00",
     "3,720.00",
+    "1,680.00",
+    "180.00",
     ""
    ],
-   "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00."
+   "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00. IVA = total − total ÷ 1.12: 1,120.00 → 120.00; 33,600.00 → 3,600.00; US$ 1,680.00 → US$ 180.00."
   },
-  "voz": "En noviembre la SAT registra tres facturas recibidas; dos vigentes por treinta y cuatro mil setecientos veinte quetzales, y una de treinta y tres mil seiscientos todavía no está registrada en compras."
+  "voz": "En noviembre la SAT registra cuatro facturas recibidas: tres vigentes por treinta y cuatro mil setecientos veinte quetzales y mil seiscientos ochenta dólares, y una de treinta y tres mil seiscientos quetzales todavía no está registrada en compras."
  },
  "obtener-facturas-ventas-sat": {
   "puntos": [
    "Trae las facturas que la SAT registra como emitidas por el NIT de la empresa en un mes y muestra si cada una está en las ventas del sistema.",
-   "Descarga guiada desde la Agencia Virtual de la SAT: valida el NIT y las fechas, no duplica las ya cargadas y las guarda igual que la carga de facturas SAT. La descarga en línea por el certificador (COFIDI) está pendiente."
+   "Descarga guiada desde la Agencia Virtual de la SAT: valida el NIT y las fechas, no duplica las ya cargadas y las guarda igual que la carga de facturas SAT. La descarga en línea por el certificador (COFIDI) está pendiente.",
+   "Totales separados en quetzales y dólares (columnas Total Q, IVA Q, Total US$ e IVA US$). Al hacer clic en una factura se abre a la derecha su detalle: registro de la factura (emisión, estado SAT, establecimiento, certificador, gran total, IVA y base) y las pestañas «Detalle contable» y «Líneas», donde se puede adjuntar el XML FEL para traer los artículos.",
+   "«Revertir carga» quita una carga guardada con todas sus facturas (con su Excel de respaldo); con póliza vigente primero se reversa la póliza."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Ventas y elige la «Empresa» ({empresa}).",
@@ -4147,11 +4521,14 @@
    "Paso 3 «Subir el archivo»: arrastra el archivo (.xlsx, .xls o .csv) a la zona o haz clic para elegirlo.",
    "Revisa las validaciones: archivo y filas, NIT emisor que coincide (si es de otro NIT se bloquea el guardado), facturas fuera del mes (se guardan en su propio mes) y las que ya estaban cargadas (se actualizan, no se duplican).",
    "Si el emisor viene con un CUI (DPI), regístralo en Integraciones SAT › Datos del emisor y vuelve a cargar el archivo.",
-   "Revisa los indicadores: Facturas en el archivo, Nuevas, Ya en ventas, No están en ventas (con su monto), Anuladas y Total · IVA.",
+   "Revisa los indicadores: Facturas en el archivo (o del período), Nuevas, Ya en ventas, No están en ventas (con su monto), Anuladas, «Total quetzales» y «Total dólares» con su IVA.",
    "Usa las pestañas Todas, No están en ventas, Ya en ventas y Anuladas; cada factura muestra su «Estado en el sistema»: la factura o nota de venta que le corresponde, Ya cargada · sin registrar, Nueva · no está en ventas o Anulada.",
+   "Haz clic en una factura (o en su botón de la columna «Detalle») para ver a la derecha el «Registro de la factura» y las pestañas «Detalle contable» (propuesto, editado en Carga Facturas SAT o de la póliza) y «Líneas».",
+   "Si el archivo de la SAT no trae los artículos, adjunta en el detalle el XML de la factura (uno, varios o un .zip): se guardan sus productos en la factura con la misma autorización.",
    "Presiona «Guardar n facturas» para guardarlas con todas las columnas del archivo, o «Descartar» para quitar el archivo.",
    "Después usa «Ver Facturas FEL anteriores» para continuar el proceso.",
-   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial."
+   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial.",
+   "Con facturas guardadas, la descarga guiada queda en una sola barra arriba. Para quitar una carga presiona «Revertir carga», descarga su «Excel» de respaldo y presiona «Revertir» (si tiene póliza vigente, primero revérsala)."
   ],
   "nota": "Las facturas guardadas alimentan Facturas FEL anteriores y la comparación con las ventas del sistema; las anuladas no suman al total.",
   "elementos": [
@@ -4264,10 +4641,16 @@
       "No suman al total."
      ],
      [
-      "Total · IVA",
-      "Indicador",
+      "Total quetzales · n",
+      "Monto",
       "Q 34,720.00 · IVA Q 3,720.00",
-      "Sin anuladas."
+      "Facturas en GTQ, sin anuladas."
+     ],
+     [
+      "Total dólares · n",
+      "Monto",
+      "US$ 1,680.00 · IVA US$ 180.00",
+      "Facturas en otra moneda, sin anuladas."
      ]
     ]
    },
@@ -4311,22 +4694,28 @@
       ""
      ],
      [
-      "Gran total",
-      "Columna",
-      "1,120.00",
-      ""
+      "Total Q / IVA Q",
+      "Monto",
+      "1,120.00 · 120.00",
+      "Facturas en quetzales."
      ],
      [
-      "IVA",
-      "Columna",
-      "120.00",
-      ""
+      "Total US$ / IVA US$",
+      "Monto",
+      "1,680.00 · 180.00",
+      "Facturas en dólares."
      ],
      [
       "Estado en el sistema",
       "Columna",
       "Factura 245",
       "Registrada, ya cargada, nueva o anulada."
+     ],
+     [
+      "Detalle",
+      "Botón",
+      "",
+      "Abre o cierra el panel de detalle de la factura."
      ]
     ]
    },
@@ -4364,6 +4753,76 @@
       "Descarga la lista con autofiltro."
      ]
     ]
+   },
+   {
+    "grupo": "Panel de detalle",
+    "filas": [
+     [
+      "Registro de la factura",
+      "Indicador",
+      "Emisión · Estado SAT · Establecimiento · Certificador · Registro · Autorización",
+      "Datos de la factura y su estado en el sistema."
+     ],
+     [
+      "Gran total / IVA / Base",
+      "Monto",
+      "Q 1,120.00 · Q 120.00 · Q 1,000.00",
+      "Base = gran total − IVA − impuestos especiales."
+     ],
+     [
+      "Detalle contable",
+      "Pestaña",
+      "3 líneas · Propuesta del sistema",
+      "Cuenta, débito y crédito con sus sumas."
+     ],
+     [
+      "Líneas",
+      "Pestaña",
+      "2",
+      "Del XML de la factura o del documento registrado."
+     ],
+     [
+      "XML",
+      "Archivo",
+      ".xml o .zip",
+      "Adjunta el XML FEL para traer los artículos (administrador)."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra el panel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Revertir carga",
+    "filas": [
+     [
+      "Revertir carga",
+      "Botón",
+      "",
+      "Abre la lista de cargas del mes (administrador)."
+     ],
+     [
+      "Carga, Fecha, Archivo, Facturas del mes, Facturas en total",
+      "Columna",
+      "12 · {hoy} · dte_emitidos.xlsx · 3 · 3",
+      "Cargas guardadas del período."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "Con póliza PD 11-58",
+      "Con póliza vigente no se puede revertir."
+     ],
+     [
+      "Excel / Revertir",
+      "Botón",
+      "",
+      "Respaldo de todas las facturas de la carga y quitarla."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4390,10 +4849,16 @@
     "Por número de autorización",
     "",
     "Se actualizan sin duplicarse."
+   ],
+   [
+    "Moneda",
+    "GTQ (o sin moneda) · otra (US$)",
+    "GTQ",
+    "Cada factura llena solo las columnas de su moneda."
    ]
   ],
   "reporte": {
-   "titulo": "Ejemplo del reporte · Facturas de ventas obtenidas de la SAT · Noviembre 2026",
+   "titulo": "Ejemplo del reporte · Facturas de ventas obtenidas de la SAT · Noviembre {anio}",
    "puntos": [
     "Filtro: Todas."
    ],
@@ -4403,54 +4868,492 @@
     "Serie · Número",
     "NIT cliente",
     "Cliente",
-    "Gran total",
-    "IVA",
+    "Total Q",
+    "IVA Q",
+    "Total US$",
+    "IVA US$",
     "Estado en el sistema"
    ],
    "filas": [
     [
-     "03/11/2026",
+     "03/11/{anio}",
      "FACT",
      "B7C8D9E0 · 1122334455",
      "12345678",
      "CONSTRUCTORA DEL VALLE, S.A.",
      "1,120.00",
      "120.00",
+     "—",
+     "—",
      "Factura 245"
     ],
     [
-     "12/11/2026",
+     "12/11/{anio}",
      "FACT",
      "C1D2E3F4 · 5566778899",
      "87654321",
      "COMERCIAL SAN JOSÉ",
      "33,600.00",
      "3,600.00",
+     "—",
+     "—",
      "Nueva · no está en ventas"
     ],
     [
-     "20/11/2026",
+     "15/11/{anio}",
+     "FACT",
+     "C1D2E3F4 · 5566778900",
+     "EXPORT",
+     "IMPORTADORA CENTROAMERICANA",
+     "—",
+     "—",
+     "1,680.00",
+     "180.00",
+     "Factura 246"
+    ],
+    [
+     "20/11/{anio}",
      "FACT",
      "D5E6F7A8 · 9988776655",
      "CF",
      "CONSUMIDOR FINAL",
      "2,240.00",
      "240.00",
-     "Anulada 21/11/2026"
+     "—",
+     "—",
+     "Anulada 21/11/{anio}"
     ]
    ],
    "totales": [
-    "Total (3 facturas, sin 1 anuladas)",
+    "Total (4 facturas, sin 1 anuladas)",
     "",
     "",
     "",
     "",
     "34,720.00",
     "3,720.00",
+    "1,680.00",
+    "180.00",
     ""
    ],
-   "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00."
+   "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00. IVA = total − total ÷ 1.12: 1,120.00 → 120.00; 33,600.00 → 3,600.00; US$ 1,680.00 → US$ 180.00."
   },
-  "voz": "En noviembre la SAT registra tres facturas emitidas; dos vigentes por treinta y cuatro mil setecientos veinte quetzales, y una de treinta y tres mil seiscientos todavía no está en las ventas del sistema."
+  "voz": "En noviembre la SAT registra cuatro facturas emitidas: tres vigentes por treinta y cuatro mil setecientos veinte quetzales y mil seiscientos ochenta dólares, y una de treinta y tres mil seiscientos quetzales todavía no está en las ventas del sistema."
+ },
+ "retenciones-periodo": {
+  "puntos": [
+   "Retenciones de IVA e ISR del mes fiscal de {empresa} en dos columnas: Compras (retenciones efectuadas a proveedores, que se enteran a la SAT) y Ventas (retenciones recibidas de clientes, que se acreditan en la liquidación).",
+   "Toma las retenciones registradas en las compras y en los recibos y constancias de ventas, y las que se cargan desde el archivo de constancias de la Agencia Virtual (descarga guiada en 3 pasos).",
+   "Indicadores con lo que vence: ISR retenido dentro de 10 días hábiles del mes siguiente y IVA retenido (RetenIVA, agentes de retención) dentro de 15 días hábiles."
+  ],
+  "pasos": [
+   "Entra a Integraciones SAT › Procesos › Impuestos › Retenciones del período y elige la «Empresa» ({empresa}).",
+   "Elige el «Año» y el «Mes» (por omisión el mes anterior) o toca el mes en la barra Ene … Dic del encabezado.",
+   "Elige el «Tipo de retención»: «IVA e ISR», «IVA» o «ISR».",
+   "Revisa el encabezado: NIT, si la empresa es «Agente de retención» (ISR, IVA o No), «Régimen ISR» y cuántos documentos hay de compras y de ventas.",
+   "Revisa los indicadores: «Compras · ISR retenido» y «Compras · IVA retenido» con su vencimiento, «Ventas · ISR retenido» (acreditable al ISR), «Ventas · IVA retenido» (resta en la liquidación del IVA) y «A enterar a la SAT (compras)».",
+   "Si faltan retenciones, usa la «Descarga guiada»: paso 1 «Abrir Agencia Virtual» (consulta de constancias de RetenIVA y Retenciones ISR, emitidas y recibidas; entras con tu usuario, que no se guarda aquí).",
+   "Paso 2 «Copiar fechas»: copia el rango del mes (ej. 01/11/{anio} - 30/11/{anio}) para pegarlo en la consulta y descarga el resultado en Excel o CSV.",
+   "Paso 3 «Subir archivo»: arrastra o elige el archivo. Si todas las filas se reconocen, el sistema pregunta si las carga al período; con «Cancelar» abre la revisión.",
+   "En «Revisar archivo» marca o desmarca cada fila, elige el «Sentido» (Compras o Ventas) y el «Impuesto» (IVA o ISR) de las que no lo traen, o usa «Asignar a todas»; el «Estado» indica NUEVA, OTRO MES, YA CARGADA, REPETIDA o REGISTRADA (las tres últimas no se cargan).",
+   "Presiona «Cargar n retenciones · Q …»: quedan en el período con la marca de clip (cargada desde archivo) y la barra «Archivos cargados al período» muestra cada archivo con su total; un administrador puede revertir una carga desde allí.",
+   "Revisa las dos columnas «Compras · retenciones efectuadas» y «Ventas · retenciones recibidas» con su TOTAL RETENIDO (ISR e IVA).",
+   "Presiona «Liquidación» para ir a la Liquidación de impuestos del mismo mes, o genera «PDF» o «Excel» (con gráfica de barras)."
+  ],
+  "nota": "La descarga en línea con el certificador («Descargar de la SAT · COFIDI») está pendiente; por ahora se usa la descarga guiada. Requiere el script 512 en Supabase para cargar archivos.",
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Retenciones del período · Noviembre {anio}",
+   "puntos": [
+    "Tipo: IVA e ISR. Base = total de la factura ÷ 1.12; IVA = total − base."
+   ],
+   "columnas": [
+    "Fecha",
+    "Tipo",
+    "Constancia",
+    "Documento",
+    "NIT",
+    "Proveedor / cliente",
+    "Base Q",
+    "Retenido Q",
+    "Origen"
+   ],
+   "filas": [
+    [
+     "COMPRAS · RETENCIONES EFECTUADAS A PROVEEDORES (2)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "12/11/{anio}",
+     "ISR",
+     "ISR-884521",
+     "E4F5-3344556677",
+     "7654321-0",
+     "{proveedor}",
+     "30,000.00",
+     "1,500.00",
+     "Compra"
+    ],
+    [
+     "12/11/{anio}",
+     "IVA",
+     "RIVA-55120",
+     "E4F5-3344556677",
+     "7654321-0",
+     "{proveedor}",
+     "30,000.00",
+     "540.00",
+     "Archivo"
+    ],
+    [
+     "Total retenido a proveedores",
+     "",
+     "",
+     "",
+     "",
+     "ISR 1,500.00 · IVA 540.00",
+     "",
+     "2,040.00",
+     ""
+    ],
+    [
+     "VENTAS · RETENCIONES RECIBIDAS DE CLIENTES (2)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "18/11/{anio}",
+     "IVA",
+     "RET-55410",
+     "FE-7080",
+     "2345678-9",
+     "Comercial San José",
+     "5,000.00",
+     "150.00",
+     "Recibo"
+    ],
+    [
+     "20/11/{anio}",
+     "ISR",
+     "ISR-77810",
+     "FE-7081",
+     "7654321-0",
+     "Farmacia Central",
+     "2,187.50",
+     "109.38",
+     "Archivo"
+    ],
+    [
+     "Total retenido por clientes",
+     "",
+     "",
+     "",
+     "",
+     "ISR 109.38 · IVA 150.00",
+     "",
+     "259.38",
+     ""
+    ]
+   ],
+   "nota": "Factura de compra de Q 33,600.00: base 30,000.00 e IVA 3,600.00; ISR 5 % de la base = 1,500.00 e IVA retenido 15 % de 3,600.00 = 540.00. FE-7080 de Q 5,600.00: IVA 600.00 × 25 % = 150.00. FE-7081 de Q 2,450.00: base 2,187.50 × 5 % = 109.38."
+  },
+  "voz": "Retenciones de noviembre: a proveedores se retuvieron mil quinientos quetzales de ISR y quinientos cuarenta de IVA, dos mil cuarenta a enterar a la SAT; los clientes retuvieron ciento cincuenta de IVA, que se restan en la liquidación, y ciento nueve con treinta y ocho de ISR.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por organización."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año del período fiscal."
+     ],
+     [
+      "Mes",
+      "Lista",
+      "Noviembre",
+      "Mes del período; por omisión el mes anterior."
+     ],
+     [
+      "Tipo de retención",
+      "Botones",
+      "IVA e ISR",
+      "IVA e ISR, IVA o ISR."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Liquidación",
+      "Botón",
+      "",
+      "Abre la Liquidación de impuestos del mismo mes."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Reporte con las dos secciones y la gráfica de barras."
+     ],
+     [
+      "Ene … Dic",
+      "Botón",
+      "Nov",
+      "Cambia de mes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Encabezado",
+    "filas": [
+     [
+      "Período fiscal",
+      "Indicador",
+      "Noviembre {anio}",
+      "Mes elegido."
+     ],
+     [
+      "NIT",
+      "Texto",
+      "1234567-8",
+      "De Datos del emisor."
+     ],
+     [
+      "Agente de retención",
+      "Texto",
+      "ISR e IVA",
+      "Según Datos del emisor."
+     ],
+     [
+      "Régimen ISR",
+      "Texto",
+      "UTILIDADES",
+      "Según Datos del emisor."
+     ],
+     [
+      "Documentos",
+      "Texto",
+      "2 de compras · 2 de ventas",
+      "Retenciones de cada lado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Compras · ISR retenido",
+      "Monto",
+      "Q 1,500.00",
+      "Con la fecha en que vence enterarlo."
+     ],
+     [
+      "Compras · IVA retenido",
+      "Monto",
+      "Q 540.00",
+      "RetenIVA (o «no es agente de IVA»)."
+     ],
+     [
+      "Ventas · ISR retenido",
+      "Monto",
+      "Q 109.38",
+      "Acreditable al ISR."
+     ],
+     [
+      "Ventas · IVA retenido",
+      "Monto",
+      "Q 150.00",
+      "Resta en la liquidación del IVA."
+     ],
+     [
+      "A enterar a la SAT (compras)",
+      "Monto",
+      "Q 2,040.00",
+      "ISR + IVA retenidos a proveedores."
+     ]
+    ]
+   },
+   {
+    "grupo": "Descarga guiada",
+    "filas": [
+     [
+      "Abrir Agencia Virtual",
+      "Enlace",
+      "1",
+      "Consulta de constancias en el portal de la SAT."
+     ],
+     [
+      "Copiar fechas",
+      "Botón",
+      "01/11/{anio} - 30/11/{anio}",
+      "Copia el rango del mes."
+     ],
+     [
+      "Subir archivo",
+      "Archivo",
+      ".xlsx, .xls, .csv, .txt",
+      "Constancias emitidas o recibidas, de IVA o ISR."
+     ],
+     [
+      "Descargar de la SAT",
+      "Botón",
+      "COFIDI · próximamente",
+      "Deshabilitado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Revisar archivo",
+    "filas": [
+     [
+      "Incluir",
+      "Casilla",
+      "Marcada",
+      "Las ya cargadas no se pueden marcar."
+     ],
+     [
+      "Sentido / Impuesto",
+      "Lista",
+      "Compras · IVA",
+      "Se toma del NIT de la empresa (agente o retenido); se elige si falta."
+     ],
+     [
+      "Constancia, Fecha, NIT, Proveedor / cliente, Factura",
+      "Columna",
+      "RIVA-55120 · 12/11/{anio}",
+      "Datos del archivo."
+     ],
+     [
+      "Base / Retenido",
+      "Monto",
+      "30,000.00 · 540.00",
+      "Montos de la constancia."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "NUEVA",
+      "NUEVA, OTRO MES, YA CARGADA, REPETIDA o REGISTRADA."
+     ],
+     [
+      "Asignar a todas",
+      "Botones",
+      "Compras · Ventas · IVA · ISR",
+      "Pone el sentido o el impuesto a todas."
+     ],
+     [
+      "Cancelar / Cargar n retenciones",
+      "Botón",
+      "Cargar 2 retenciones · Q 649.38",
+      "Carga las marcadas al período."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Archivos cargados al período",
+      "Indicador",
+      "constancias_nov.xlsx · 2 retenciones · Q 649.38",
+      "Lotes cargados; revertir (administrador)."
+     ],
+     [
+      "Fecha / Tipo / Constancia",
+      "Columna",
+      "12/11/{anio} · ISR · ISR-884521",
+      "Clip = cargada desde archivo."
+     ],
+     [
+      "Factura / Documento",
+      "Columna",
+      "E4F5-3344556677",
+      "Documento retenido."
+     ],
+     [
+      "Proveedor / Cliente",
+      "Columna",
+      "{proveedor}",
+      "Tercero."
+     ],
+     [
+      "Base (compras) / % (ventas)",
+      "Monto",
+      "30,000.00 · 25 %",
+      "Base sin IVA o porcentaje."
+     ],
+     [
+      "Retenido",
+      "Monto",
+      "1,500.00",
+      "Monto retenido."
+     ],
+     [
+      "TOTAL RETENIDO",
+      "Monto",
+      "Q 2,040.00",
+      "ISR + IVA de la columna."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Año y mes",
+    "Mes anterior",
+    "Las retenciones de archivo se cargan al período elegido aunque su fecha sea de otro mes (aviso OTRO MES)."
+   ],
+   [
+    "Tipo de retención",
+    "IVA e ISR, IVA, ISR",
+    "IVA e ISR",
+    "Filtra las dos columnas y el reporte."
+   ],
+   [
+    "Vencimiento ISR",
+    "10 días hábiles del mes siguiente",
+    "—",
+    "Para enterar el ISR retenido a proveedores."
+   ],
+   [
+    "Vencimiento IVA (RetenIVA)",
+    "15 días hábiles del mes siguiente",
+    "—",
+    "Solo para agentes de retención del IVA."
+   ],
+   [
+    "Duplicados",
+    "Misma constancia, sentido e impuesto",
+    "No se cargan",
+    "También las ya registradas en compras o recibos."
+   ],
+   [
+    "Script 512",
+    "Instalado en Supabase",
+    "—",
+    "Necesario para adjuntar y cargar archivos."
+   ]
+  ]
  }
 }

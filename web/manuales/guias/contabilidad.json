@@ -683,7 +683,68 @@
     "Según el rol",
     "Sin permiso se puede cambiar de localidad pero no modificar valores."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Parámetros de {empresa}",
+   "columnas": [
+    "Bloque",
+    "Parámetro",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Tiempo",
+     "Año actual / Mes actual",
+     "{anio} / Diciembre"
+    ],
+    [
+     "Tiempo",
+     "Período fiscal",
+     "01/01/{anio} – 31/12/{anio}"
+    ],
+    [
+     "Impuestos · IDP · uso",
+     "Impuesto 1 / Impuesto 2",
+     "IVA 12 % / ISR 5 %"
+    ],
+    [
+     "Impuestos · IDP · uso",
+     "IDP súper / regular / diésel",
+     "Q 4.70 / Q 4.60 / Q 1.30"
+    ],
+    [
+     "General",
+     "Moneda integración",
+     "Quetzales"
+    ],
+    [
+     "General",
+     "Primer / último mes contable",
+     "Enero / Diciembre"
+    ],
+    [
+     "Nómina",
+     "% IGSS laboral / % Cuota patronal",
+     "4.83 % / 12.67 %"
+    ],
+    [
+     "Cuentas estados financieros",
+     "Cuenta resultado del ejercicio",
+     "3.3.01"
+    ],
+    [
+     "Cuentas estados financieros",
+     "Cuenta diferencial cambiario",
+     "7.1.2.01"
+    ],
+    [
+     "Autorizaciones",
+     "Contador general · # Registro",
+     "{usuario} · CPA-0000"
+    ]
+   ],
+   "nota": "Valores ilustrativos; las tasas sugeridas al crear los parámetros son las vigentes en Guatemala (IVA 12 %, ISR 5 %, INGUAT 10 %)."
+  }
  },
  "monedas-y-tipos-de-cambio": {
   "puntos": [
@@ -2587,7 +2648,7 @@
      "Abierto",
      "Abierto",
      "1,284",
-     "Q 245,880.15",
+     "",
      ""
     ],
     [
@@ -2600,7 +2661,8 @@
      "Q 312,400.00",
      "{usuario}"
     ]
-   ]
+   ],
+   "nota": "El «Resultado Q» se llena al cerrar el ejercicio (2025: Q 312,400.00, el mismo de la partida PCR del cierre anual)."
   },
   "voz": "Ejercicio {anio} de {empresa}: abierto, con diez meses cerrados, mil doscientas ochenta y cuatro partidas y un resultado de doscientos cuarenta y cinco mil ochocientos ochenta quetzales.",
   "elementos": [
@@ -2697,8 +2759,8 @@
      [
       "Resultado Q",
       "Columna",
-      "245,880.15",
-      "Resultado registrado al cerrar el ejercicio."
+      "312,400.00",
+      "Resultado registrado al cerrar el ejercicio (vacío mientras está abierto)."
      ],
      [
       "Cerrado por",
@@ -2739,21 +2801,24 @@
  },
  "con-cuentas-integracion": {
   "puntos": [
-   "Cuenta de control de cada auxiliar: CxC, CxP, inventario, IVA, retenciones, nómina, activos fijos y diferencial cambiario.",
-   "Las integraciones comparan el saldo de estas cuentas contra su auxiliar."
+   "Cuenta de control de cada auxiliar y de cada póliza automática: CxC, CxP, inventarios, ventas locales, IVA, retenciones, nómina, activos fijos, comercio exterior, anticipos, diferencial cambiario, hospital y clínicas (49 conceptos).",
+   "Las integraciones comparan el saldo de estas cuentas contra su auxiliar, y los módulos las usan al generar sus pólizas: la carga SAT de ventas (Ventas locales), las pólizas de importación y exportación (conceptos de comercio exterior) y la depreciación, revaluaciones y bajas de Activos fijos.",
+   "Si un concepto no tiene cuenta propia se usa la de Parámetros generales cuando existe; algunos conceptos indican en su «Uso» la cuenta de respaldo (por ejemplo, cuentas por pagar si falta la de proveedores del exterior)."
   ],
   "pasos": [
    "Entra a Contabilidad › Catálogos › Cierre contable › Cuentas de integración.",
-   "Elige la «Empresa» ({empresa}).",
-   "Cada fila es un concepto con su uso; en «Cuenta contable» escribe o elige de la lista el código de la cuenta.",
-   "Si lo necesitas escribe una «Nota».",
-   "Cada cambio se guarda al salir del campo; deja la cuenta vacía para quitarla.",
-   "Presiona «Sugerir cuentas» para que el sistema proponga por su nombre las cuentas que falten y revísalas.",
-   "Revisa el «Estado» de cada fila (OK, PENDIENTE o ALERTA) y los indicadores.",
-   "Exporta con «PDF» o «Excel»."
+   "Elige la «Empresa» ({empresa}); la pantalla se recarga con sus 49 conceptos.",
+   "Revisa los indicadores «Conceptos», «Configuradas», «Pendientes» y «Con error».",
+   "Presiona «Sugerir cuentas» para que el sistema proponga por su nombre las cuentas que falten (solo administrador); el aviso indica cuántas sugirió.",
+   "Revisa cada fila: «Concepto», «Uso», «Cuenta contable» y «Nombre»; las sugeridas quedan con la nota «Sugerida por nombre».",
+   "Para corregir una fila escribe o elige de la lista el código en «Cuenta contable»; se guarda al salir del campo.",
+   "Si lo necesitas escribe una «Nota» (también se guarda al salir del campo).",
+   "Para quitar una cuenta borra el código y sal del campo: el concepto vuelve a PENDIENTE o toma la de Parámetros generales.",
+   "Configura antes de usar los módulos los conceptos nuevos: «Ventas locales» (póliza de la carga SAT de ventas), los siete de comercio exterior (proveedores y clientes del exterior, DAI e IVA de importación, acreedores, ventas, costo y gastos de exportación) y los cuatro de Activos fijos (gasto por depreciación, superávit por revaluación, ganancia y pérdida en bajas).",
+   "Verifica que todas las filas digan OK y exporta con «PDF» o «Excel» (incluyen la columna «Origen»)."
   ],
   "ejemplo": {
-   "titulo": "Ejemplo · Cuentas de integración",
+   "titulo": "Ejemplo · Cuentas de integración (extracto)",
    "columnas": [
     "Concepto",
     "Uso",
@@ -2777,10 +2842,38 @@
      "OK"
     ],
     [
+     "Ventas locales",
+     "Póliza de las cargas SAT de ventas (si falta, la cuenta «Ventas»)",
+     "4.1.1.01",
+     "Ventas locales",
+     "OK"
+    ],
+    [
      "IVA crédito fiscal",
      "IVA de las compras del mes",
      "1.1.4.01",
      "IVA por cobrar",
+     "OK"
+    ],
+    [
+     "Proveedores del exterior",
+     "Importaciones: valor CIF por pagar (si falta, cuentas por pagar)",
+     "2.1.1.02",
+     "Proveedores del exterior",
+     "OK"
+    ],
+    [
+     "DAI e IVA de importación por pagar",
+     "Importaciones: tributos de la DUCA",
+     "2.1.4.09",
+     "No existe en el catálogo",
+     "ALERTA"
+    ],
+    [
+     "Activos fijos: gasto por depreciación",
+     "Depreciación mensual (si el tipo no tiene su cuenta)",
+     "6.1.6.01",
+     "Depreciaciones",
      "OK"
     ],
     [
@@ -2790,7 +2883,8 @@
      "",
      "PENDIENTE"
     ]
-   ]
+   ],
+   "nota": "Extracto de 8 de los 49 conceptos. La fila en ALERTA tiene un código que no existe en el catálogo: corrígelo eligiendo una cuenta de la lista."
   },
   "elementos": [
    {
@@ -2833,26 +2927,26 @@
      [
       "Conceptos",
       "Indicador",
-      "4",
-      "Conceptos que necesitan cuenta."
+      "49",
+      "Conceptos de integración de la empresa."
      ],
      [
       "Configuradas",
       "Indicador",
-      "3",
-      "Conceptos con cuenta válida (OK)."
+      "41",
+      "Conceptos con cuenta válida (OK), propia o de Parámetros generales."
      ],
      [
       "Pendientes",
       "Indicador",
-      "1",
+      "7",
       "Conceptos sin cuenta."
      ],
      [
       "Con error",
       "Indicador",
-      "0",
-      "Cuentas que no existen en el catálogo o que no son válidas para el concepto."
+      "1",
+      "Cuentas que no existen en el catálogo (ALERTA)."
      ]
     ]
    },
@@ -2875,7 +2969,7 @@
       "Cuenta contable",
       "Campo",
       "1.1.2.01",
-      "Código de la cuenta (lista del catálogo); se guarda al salir del campo. Vacío = se usa la de Parámetros generales si existe."
+      "Código de la cuenta (lista del catálogo); se guarda al salir del campo. Vacío = se usa la de Parámetros generales si existe (se ve como sugerencia gris «código (parámetros)»)."
      ],
      [
       "Nombre",
@@ -2918,9 +3012,27 @@
    ],
    [
     "Conceptos de integración",
-    "CxC, CxP, inventarios, IVA débito y crédito, retenciones ISR e IVA, ISR, sueldos e IGSS por pagar, activos fijos y depreciación, anticipos, diferencial cambiario, aseguradoras, honorarios, incobrables y los conceptos de Hospital y Clínicas",
+    "49 conceptos: CxC, CxP, inventarios, ventas locales, IVA débito y crédito, retenciones ISR e IVA, ISR, sueldos e IGSS por pagar, propiedad planta y equipo y depreciación acumulada, siete de comercio exterior, anticipos, diferencial cambiario, aseguradoras, honorarios, incobrables, los de Hospital y Clínicas y cuatro de Activos fijos",
     "Sin cuenta",
-    "Cada integración compara el saldo de su cuenta contra el auxiliar."
+    "Cada integración compara el saldo de su cuenta contra el auxiliar y los módulos la usan en sus pólizas automáticas."
+   ],
+   [
+    "Ventas locales",
+    "Cuenta de ingresos por ventas",
+    "Si falta, la cuenta «Ventas» del catálogo",
+    "La usa la póliza única de cada carga SAT de ventas (pantalla «Carga Facturas SAT» de Facturación, botón «Generar póliza»)."
+   ],
+   [
+    "Conceptos de comercio exterior",
+    "Proveedores y clientes del exterior, DAI e IVA de importación, acreedores de comercio exterior, ventas, costo y gastos de exportación",
+    "Sin cuenta (proveedores, acreedores y clientes del exterior toman CxP o CxC si faltan)",
+    "Los usa la integración contable de las pólizas de importación y exportación."
+   ],
+   [
+    "Conceptos de Activos fijos",
+    "Gasto por depreciación, superávit por revaluación, ganancia y pérdida en baja",
+    "Sin cuenta (el gasto toma la cuenta del tipo de activo si la tiene)",
+    "Los usan la depreciación mensual, las revaluaciones (NIC 16) y las bajas de activos."
    ],
    [
     "Cuenta mayor o de movimiento",
@@ -2947,7 +3059,7 @@
     "Solo el administrador ve los botones de acción y edita; los demás solo consultan y exportan."
    ]
   ],
-  "notaParametros": "Los bancos no se configuran aquí: usan la cuenta contable de cada cuenta bancaria."
+  "notaParametros": "Los bancos no se configuran aquí: usan la cuenta contable de cada cuenta bancaria. «Sugerir cuentas» solo llena los conceptos vacíos; revisa las sugeridas, sobre todo las que comparten nombre (por ejemplo «Otros ingresos» u «Otros gastos»)."
  },
  "con-cuentas-cierre": {
   "puntos": [
@@ -4927,7 +5039,7 @@
    "Entra a Contabilidad › Registros › Partidas › Partidas contables.",
    "Elige la «Empresa» ({empresa}), el «Año» ({anio}) y el «Mes»; revisa que diga «Mes abierto».",
    "Si no aparece una partida en blanco, presiona «Nueva».",
-   "Elige el «Tipo de partida (transacción) *» (por omisión PD · Partida de diario) y escribe la «Descripción *» (ej. Provisión alquiler noviembre).",
+   "Elige el «Tipo de partida (transacción) *» (por omisión PD · Partida de diario) y escribe la «Descripción *» (ej. Mantenimiento de aires acondicionados noviembre).",
    "Elige la «Clasificación», la «Moneda» y revisa el «Cambio» (se llena con el tipo de cambio de venta más reciente).",
    "Si quieres ver el número que tendrá, presiona «Obtener» junto a «Póliza».",
    "En la pestaña «Detalle contable», por cada línea escribe el código de la cuenta de movimiento (se llena el nombre), el «Concepto», el valor en «Debe» o en «Haber» (no en ambos) y el «Centro de costo»; «Agregar línea» o Enter en la última línea agrega otra.",
@@ -4946,7 +5058,7 @@
    ],
    [
     "Descripción *",
-    "Provisión alquiler noviembre",
+    "Mantenimiento de aires acondicionados noviembre",
     "Concepto general."
    ],
    [
@@ -4956,12 +5068,12 @@
    ],
    [
     "Cuenta",
-    "6.1.3.01",
+    "6.1.5.03",
     "Cuenta de movimiento."
    ],
    [
     "Concepto",
-    "Alquiler oficina noviembre",
+    "Mantenimiento de aires acondicionados",
     "Detalle de la línea."
    ],
    [
@@ -4971,7 +5083,7 @@
    ],
    [
     "Justificación",
-    "Contrato de arrendamiento 2025",
+    "Factura FEL serie A-7781",
     "Soporte de la partida."
    ]
   ],
@@ -4987,9 +5099,9 @@
    ],
    "filas": [
     [
-     "6.1.3.01",
-     "Alquileres",
-     "Alquiler oficina noviembre",
+     "6.1.5.03",
+     "Reparaciones y mantenimiento",
+     "Mantenimiento de aires acondicionados",
      "Q 5,000.00",
      "",
      "01.01"
@@ -4997,7 +5109,7 @@
     [
      "1.1.4.01",
      "IVA por cobrar",
-     "IVA factura 7781",
+     "IVA factura FEL serie A-7781",
      "Q 600.00",
      "",
      ""
@@ -5005,7 +5117,7 @@
     [
      "2.1.1.01",
      "Proveedores",
-     "Inmobiliaria Central",
+     "Servicios Técnicos del Sur, S.A.",
      "",
      "Q 5,600.00",
      ""
@@ -5019,7 +5131,7 @@
     "Q 5,600.00",
     "Cuadrada"
    ],
-   "nota": "Códigos ilustrativos."
+   "nota": "Códigos ilustrativos. IVA = 12 % de Q 5,000.00; debe y haber suman Q 5,600.00."
   },
   "elementos": [
    {
@@ -5128,7 +5240,7 @@
      [
       "Descripción *",
       "Campo",
-      "Provisión alquiler noviembre",
+      "Mantenimiento de aires acondicionados noviembre",
       "Concepto general (hasta 300 caracteres)."
      ],
      [
@@ -5216,19 +5328,19 @@
      [
       "Cuenta",
       "Campo",
-      "6.1.3.01",
+      "6.1.5.03",
       "Código de la cuenta de movimiento (con lista de ayuda); avisa si no es de movimiento."
      ],
      [
       "Nombre de la cuenta",
       "Columna",
-      "Alquileres",
+      "Reparaciones y mantenimiento",
       "Se llena con la cuenta."
      ],
      [
       "Concepto",
       "Campo",
-      "Alquiler oficina noviembre",
+      "Mantenimiento de aires acondicionados",
       "Detalle de la línea."
      ],
      [
@@ -5275,7 +5387,7 @@
      [
       "Justificación",
       "Texto",
-      "Contrato de arrendamiento 2025",
+      "Factura FEL serie A-7781",
       "Soporte o motivo de la partida."
      ]
     ]
@@ -5483,7 +5595,7 @@
      "11-45",
      "Nov {anio}",
      "PD",
-     "Provisión alquiler · {usuario}",
+     "Mantenimiento de aires acondicionados · {usuario}",
      "MANUAL",
      "Q 5,600.00",
      "Por aprobar"
@@ -5642,14 +5754,14 @@
      [
       "Descripción · usuario",
       "Columna",
-      "Provisión alquiler · {usuario} · partida del mes",
+      "Mantenimiento de aires acondicionados · {usuario} · partida del mes",
       "Descripción, usuario y clasificación."
      ],
      [
       "Origen",
       "Columna",
       "MANUAL",
-      "Módulo o proceso que generó la partida."
+      "Módulo o proceso que generó la partida: MANUAL, BANCOS, compras, cajas o las pólizas automáticas de Activos fijos, Comercio exterior (importación y exportación) y la carga SAT de ventas."
      ],
      [
       "Valor",
@@ -8505,34 +8617,94 @@
    "Para corregir, el Super Administrador usa «Reabrir el ejercicio», escribe el motivo y las partidas del cierre quedan anuladas."
   ],
   "resultado": {
-   "titulo": "Resultado · Cierre 2025",
+   "titulo": "Resultado · Partidas del cierre 2025",
    "columnas": [
-    "Partida",
-    "Concepto",
-    "Monto"
+    "Cuenta",
+    "Nombre",
+    "Debe",
+    "Haber"
    ],
    "filas": [
     [
-     "PCR",
-     "Cierre de resultados",
+     "1. Cierre de resultados (PCR) al 31/12/2025",
+     "",
+     "",
+     ""
+    ],
+    [
+     "4.1.1.01",
+     "Ventas",
+     "Q 1,250,000.00",
+     ""
+    ],
+    [
+     "5.1.1.01",
+     "Costo de ventas",
+     "",
+     "Q 562,600.00"
+    ],
+    [
+     "6.1.1.01",
+     "Sueldos de administración",
+     "",
+     "Q 210,000.00"
+    ],
+    [
+     "6.2.1.01",
+     "Gastos de ventas",
+     "",
+     "Q 165,000.00"
+    ],
+    [
+     "3.3.01",
+     "Resultado del ejercicio",
+     "",
      "Q 312,400.00"
     ],
     [
-     "Reserva",
-     "5 % reserva legal",
+     "2. Reserva legal y traslado del resultado",
+     "",
+     "",
+     ""
+    ],
+    [
+     "3.3.01",
+     "Resultado del ejercicio",
+     "Q 312,400.00",
+     ""
+    ],
+    [
+     "3.1.02",
+     "Reserva legal 5 %",
+     "",
      "Q 15,620.00"
     ],
     [
-     "PCE",
-     "Cierre de cuentas de balance",
-     "Q 2,450,800.00"
+     "3.2.01",
+     "Utilidades acumuladas",
+     "",
+     "Q 296,780.00"
     ],
     [
-     "PA",
-     "Apertura {anio}",
+     "3. Cierre del ejercicio (PCE) y apertura {anio} (PA)",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "Se saldan las cuentas de balance al 31/12/2025 y se reabren el 01/01/{anio}",
+     "Q 2,450,800.00",
      "Q 2,450,800.00"
     ]
-   ]
+   ],
+   "totales": [
+    "Totales PCR + reserva y traslado",
+    "",
+    "Q 1,562,400.00",
+    "Q 1,562,400.00"
+   ],
+   "nota": "Utilidad 2025 = Q 1,250,000.00 − Q 562,600.00 − Q 210,000.00 − Q 165,000.00 = Q 312,400.00; reserva legal = 5 % = Q 15,620.00 y a utilidades acumuladas Q 296,780.00. PCE y PA son partidas de registro por el total del activo (Q 2,450,800.00) y no alteran los saldos."
   },
   "elementos": [
    {
@@ -8776,7 +8948,7 @@
      "",
      "",
      "",
-     "Saldo al 01/10/{anio}",
+     "Saldo al 01/11/{anio}",
      "",
      "",
      "",
@@ -9064,7 +9236,7 @@
      "CHQ",
      "1013",
      "{hoy}",
-     "PD 11-45",
+     "PD 11-48",
      "",
      "Q 28,750.00",
      "",
@@ -10979,15 +11151,15 @@
      "Saldo inicial",
      "",
      "",
-     "Q 50,000.00"
+     "Q 12,000.00"
     ],
     [
      "01/11/{anio}",
-     "11-0046",
-     "Alquiler oficina",
+     "PD-46/11",
+     "Alquiler oficina noviembre",
      "Q 5,000.00",
      "",
-     "Q 55,000.00"
+     "Q 17,000.00"
     ]
    ],
    "totales": [
@@ -10996,7 +11168,7 @@
     "Totales",
     "Q 5,000.00",
     "Q 0.00",
-    "Q 55,000.00"
+    "Q 17,000.00"
    ]
   },
   "voz": "Mayor de la cuenta alquileres: saldo inicial cincuenta mil quetzales, cargos por cinco mil y saldo final de cincuenta y cinco mil quetzales.",
@@ -11142,13 +11314,13 @@
      [
       "Saldo",
       "Columna",
-      "Q 55,000.00",
+      "Q 17,000.00",
       "Saldo acumulado según la naturaleza de la cuenta."
      ],
      [
       "Saldo final",
       "Texto",
-      "Q 55,000.00",
+      "Q 17,000.00",
       "Subtotal de la cuenta con la cantidad de movimientos."
      ]
     ]
@@ -11171,7 +11343,7 @@
      [
       "Saldo inicial",
       "Columna",
-      "Q 50,000.00",
+      "Q 12,000.00",
       "Saldo antes de «Desde»."
      ],
      [
@@ -11189,7 +11361,7 @@
      [
       "Saldo final",
       "Columna",
-      "Q 55,000.00",
+      "Q 17,000.00",
       "Saldo al «Al»."
      ]
     ]
@@ -11288,7 +11460,7 @@
    "Presiona «PDF» para imprimir (encabezado con logo, tabla con bordes) o «Excel» para descargar el reporte con los mismos parámetros."
   ],
   "reporte": {
-   "titulo": "Ejemplo · Balanza a nivel 2",
+   "titulo": "Ejemplo · Balanza a nivel 2, enero a octubre {anio}",
    "columnas": [
     "Cuenta",
     "Nombre de la cuenta",
@@ -11305,8 +11477,8 @@
      "ACTIVO",
      "Q 2,450,800.00",
      "",
-     "Q 312,400.00",
-     "Q 280,100.00",
+     "Q 3,412,600.00",
+     "Q 3,380,300.00",
      "Q 2,483,100.00",
      ""
     ],
@@ -11315,8 +11487,8 @@
      "   Activo corriente",
      "Q 980,300.00",
      "",
-     "Q 312,400.00",
-     "Q 280,100.00",
+     "Q 3,412,600.00",
+     "Q 3,380,300.00",
      "Q 1,012,600.00",
      ""
     ],
@@ -11325,10 +11497,20 @@
      "PASIVO",
      "",
      "Q 820,400.00",
-     "Q 120,000.00",
-     "Q 135,300.00",
+     "Q 1,245,000.00",
+     "Q 1,260,300.00",
      "",
      "Q 835,700.00"
+    ],
+    [
+     "3",
+     "PATRIMONIO",
+     "",
+     "Q 1,630,400.00",
+     "",
+     "",
+     "",
+     "Q 1,630,400.00"
     ],
     [
      "4",
@@ -11336,18 +11518,28 @@
      "",
      "",
      "",
-     "Q 98,200.00",
+     "Q 1,050,400.00",
      "",
-     "Q 98,200.00"
+     "Q 1,050,400.00"
+    ],
+    [
+     "5",
+     "COSTOS",
+     "",
+     "",
+     "Q 620,000.00",
+     "",
+     "Q 620,000.00",
+     ""
     ],
     [
      "6",
      "GASTOS",
      "",
      "",
-     "Q 81,200.00",
+     "Q 413,400.00",
      "",
-     "Q 81,200.00",
+     "Q 413,400.00",
      ""
     ]
    ],
@@ -11356,11 +11548,12 @@
     "",
     "",
     "",
-    "Q 513,600.00",
-    "Q 513,600.00",
-    "Q 2,564,300.00",
-    "Q 2,564,300.00"
-   ]
+    "Q 5,691,000.00",
+    "Q 5,691,000.00",
+    "Q 3,516,500.00",
+    "Q 3,516,500.00"
+   ],
+   "nota": "Los totales suman solo las cuentas de nivel 1. El saldo inicial es la apertura del año (Q 2,450,800.00 = Q 820,400.00 + Q 1,630,400.00) y la utilidad del período es Q 1,050,400.00 − Q 620,000.00 − Q 413,400.00 = Q 17,000.00, la misma del Balance general y del Estado de resultados."
   },
   "voz": "Balanza de comprobación de {empresa}: cargos y abonos por quinientos trece mil seiscientos quetzales. La balanza cuadra.",
   "elementos": [
@@ -11446,13 +11639,13 @@
      [
       "Movimiento debe",
       "Indicador",
-      "Q 513,600.00",
+      "Q 5,691,000.00",
       "Cargos del período (cuentas de nivel 1)."
      ],
      [
       "Movimiento haber",
       "Indicador",
-      "Q 513,600.00",
+      "Q 5,691,000.00",
       "Abonos del período."
      ],
      [
@@ -11481,7 +11674,7 @@
      [
       "Saldo inicial deudor",
       "Columna",
-      "Q 198,325.40",
+      "Q 185,640.25",
       "Saldo antes de «Desde» si es deudor."
      ],
      [
@@ -11493,19 +11686,19 @@
      [
       "Debe",
       "Columna",
-      "Q 45,000.00",
+      "Q 845,000.00",
       "Cargos del período."
      ],
      [
       "Haber",
       "Columna",
-      "Q 38,500.00",
+      "Q 832,314.85",
       "Abonos del período."
      ],
      [
       "Saldo final deudor",
       "Columna",
-      "Q 204,825.40",
+      "Q 198,325.40",
       "Saldo al «Al» si es deudor."
      ],
      [
@@ -11517,7 +11710,7 @@
      [
       "Totales",
       "Texto",
-      "Q 513,600.00",
+      "Q 5,691,000.00",
       "Totales de movimiento y de saldos finales (comprobación)."
      ]
     ]
@@ -11641,28 +11834,28 @@
      "",
      "",
      "",
-     "Q 2,483,100.00"
+     "Q 2,450,800.00"
     ],
     [
      "1.1",
      "   Activo corriente",
      "",
      "",
-     "Q 1,012,600.00",
+     "Q 980,300.00",
      ""
     ],
     [
      "1.1.1",
      "      Caja y bancos",
      "",
-     "Q 198,325.40",
+     "Q 185,640.25",
      "",
      ""
     ],
     [
      "1.1.1.02",
      "         Banco cuenta monetaria",
-     "Q 198,325.40",
+     "Q 185,640.25",
      "",
      "",
      ""
@@ -11673,15 +11866,31 @@
      "",
      "",
      "",
-     "Q 2,483,100.00"
+     "Q 2,450,800.00"
+    ],
+    [
+     "2",
+     "PASIVO",
+     "",
+     "",
+     "",
+     "Q 820,400.00"
     ],
     [
      "2.1.1",
      "      Proveedores",
      "",
-     "Q 46,330.00",
+     "Q 41,870.00",
      "",
      ""
+    ],
+    [
+     "3",
+     "PATRIMONIO",
+     "",
+     "",
+     "",
+     "Q 1,630,400.00"
     ]
    ],
    "totales": [
@@ -11690,8 +11899,9 @@
     "",
     "",
     "",
-    "Q 2,483,100.00"
-   ]
+    "Q 2,450,800.00"
+   ],
+   "nota": "Extracto. Los totales coinciden con la partida de apertura (PA) de {anio} y con el patrimonio al 31/12/2025 del Estado de cambios en el patrimonio."
   },
   "voz": "Libro de inventarios y balances del ejercicio dos mil veinticinco: caja y bancos ciento noventa y ocho mil trescientos veinticinco quetzales; cuentas por cobrar ochenta y cuatro mil doscientos.",
   "elementos": [
@@ -12827,6 +13037,14 @@
      "7.2 %"
     ],
     [
+     "5",
+     "COSTOS",
+     "Q 620,000.00",
+     "Q 577,500.00",
+     "Q 42,500.00",
+     "7.4 %"
+    ],
+    [
      "6",
      "GASTOS DE OPERACIÓN",
      "Q 413,400.00",
@@ -12842,7 +13060,8 @@
     "Q 12,500.00",
     "Q 4,500.00",
     "36.0 %"
-   ]
+   ],
+   "nota": "Utilidad = ingresos − costos − gastos: {anio} Q 1,050,400.00 − Q 620,000.00 − Q 413,400.00 = Q 17,000.00; 2025 Q 980,000.00 − Q 577,500.00 − Q 390,000.00 = Q 12,500.00."
   },
   "voz": "Comparativo de resultados: los ingresos crecieron siete punto dos por ciento respecto al año anterior y los gastos de operación seis por ciento.",
   "elementos": [
@@ -13101,6 +13320,14 @@
      "Q 1,050,400.00"
     ],
     [
+     "5",
+     "COSTOS",
+     "Q 0.00",
+     "Q 620,000.00",
+     "Q 0.00",
+     "Q 620,000.00"
+    ],
+    [
      "6",
      "GASTOS",
      "Q 245,000.00",
@@ -13113,9 +13340,9 @@
     "",
     "UTILIDAD (PÉRDIDA) DEL PERÍODO",
     "Q -245,000.00",
-    "Q 882,000.00",
+    "Q 262,000.00",
     "Q 0.00",
-    "Q 637,000.00"
+    "Q 17,000.00"
    ]
   },
   "voz": "Resultados por centro de costo: ventas genera todos los ingresos y una utilidad de ochocientos ochenta y dos mil quetzales; administración tiene doscientos cuarenta y cinco mil quetzales de gastos.",
@@ -13184,7 +13411,7 @@
      [
       "Resultado total",
       "Indicador",
-      "Q 637,000.00",
+      "Q 17,000.00",
       "Utilidad (verde) o pérdida (rojo) del período."
      ],
      [
@@ -13237,7 +13464,7 @@
      [
       "UTILIDAD (PÉRDIDA) DEL PERÍODO",
       "Texto",
-      "Q 637,000.00",
+      "Q 17,000.00",
       "Resultado por centro y total."
      ]
     ]

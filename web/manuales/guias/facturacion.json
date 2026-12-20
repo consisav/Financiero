@@ -423,7 +423,32 @@
     "Cómo se le entrega la mercadería."
    ]
   ],
-  "notaElementos": "Sin permiso de editar catálogos la ficha se ve solo para consulta y no aparecen los botones de edición."
+  "notaElementos": "Sin permiso de editar catálogos la ficha se ve solo para consulta y no aparecen los botones de edición.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Crédito disponible de {cliente}",
+   "columnas": [
+    "Concepto",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Monto máximo de crédito",
+     "Q 25,000.00"
+    ],
+    [
+     "Saldo de facturas (FE-7082 Q 716.80 + FE-7060 Q 1,236.00)",
+     "Q 1,952.80"
+    ],
+    [
+     "IVA incluido en el saldo (1,952.80 − 1,952.80 ÷ 1.12)",
+     "Q 209.23"
+    ]
+   ],
+   "totales": [
+    "Crédito disponible",
+    "Q 23,047.20"
+   ]
+  }
  },
  "vendedores": {
   "puntos": [
@@ -651,7 +676,45 @@
     "Sin usuario",
     "Las ventas del usuario se asignan solas al vendedor."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Comisión de {vendedor} sobre ventas sin IVA",
+   "columnas": [
+    "Venta",
+    "Total con IVA",
+    "Base sin IVA",
+    "IVA",
+    "% comisión",
+    "Comisión"
+   ],
+   "filas": [
+    [
+     "Crédito (FE-7082)",
+     "Q 716.80",
+     "Q 640.00",
+     "Q 76.80",
+     "3 %",
+     "Q 19.20"
+    ],
+    [
+     "Contado (FE-7081)",
+     "Q 2,450.00",
+     "Q 2,187.50",
+     "Q 262.50",
+     "5 %",
+     "Q 109.38"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "Q 3,166.80",
+    "Q 2,827.50",
+    "Q 339.30",
+    "",
+    "Q 128.58"
+   ],
+   "nota": "Ilustrativo: base = total ÷ 1.12; IVA = total − base."
+  }
  },
  "series-recibos": {
   "puntos": [
@@ -689,7 +752,8 @@
      "RETENCIÓN",
      "SI"
     ]
-   ]
+   ],
+   "nota": "Ejemplo: el recibo A-1001 de Q 3,450.00 cobra facturas por Q 3,450.00 (base Q 3,080.36 + IVA Q 369.64); el recibo no vuelve a cobrar IVA."
   },
   "elementos": [
    {
@@ -821,7 +885,7 @@
      "214"
     ]
    ],
-   "nota": "La próxima factura será FE-7082."
+   "nota": "La próxima factura será FE-7082. Ejemplo: FE-7082 por Q 716.80 lleva base Q 640.00 e IVA Q 76.80 (716.80 ÷ 1.12 = 640.00)."
   },
   "elementos": [
    {
@@ -934,7 +998,8 @@
      "—",
      "4.1.2.01"
     ]
-   ]
+   ],
+   "nota": "Ejemplo: una venta de genéricos por Q 504.00 acredita Q 450.00 a la cuenta de facturación 4.1.1.01 y Q 54.00 al IVA por pagar."
   },
   "elementos": [
    {
@@ -1145,7 +1210,8 @@
      "FRASCO",
      "Sí"
     ]
-   ]
+   ],
+   "nota": "Ejemplo: 10 UNIDAD a Q 50.40 = Q 504.00 (base Q 450.00 + IVA Q 54.00)."
   },
   "elementos": [
    {
@@ -1249,7 +1315,8 @@
      "Normal (sobre costo)",
      "Sí"
     ]
-   ]
+   ],
+   "nota": "Con costo Q 36.00: PÚBLICO = 36.00 × 1.40 = Q 50.40 (base Q 45.00 + IVA Q 5.40); MAYORISTA = 36.00 × 1.25 × 0.95 = Q 42.75 (base Q 38.17 + IVA Q 4.58). Base = precio ÷ 1.12; IVA = precio − base."
   },
   "elementos": [
    {
@@ -1376,7 +1443,8 @@
      "Frasco 120 ml",
      "Sí"
     ]
-   ]
+   ],
+   "nota": "Ejemplo: 5 «Frasco 120 ml» a Q 42.56 = Q 212.80 (base Q 190.00 + IVA Q 22.80)."
   },
   "elementos": [
    {
@@ -1444,12 +1512,14 @@
  },
  "productos-y-servicios": {
   "puntos": [
-   "Definición de artículos de {empresa}: arriba la lista con filtros y abajo la ficha con artículo (nombre, códigos, marca, principio activo, estado, genérico), clasificación y medida, costo y existencias (costo, bodega, punto mínimo, ubicación) y las pestañas Precios, Otros proveedores e Imagen."
+   "Definición de artículos de {empresa}: arriba la lista con filtros y abajo la ficha con artículo (nombre, códigos, marca, principio activo, estado, genérico), clasificación y medida, costo y existencias (costo, bodega, punto mínimo, ubicación) y las pestañas Precios, Otros proveedores e Imagen.",
+   "Código de barras: la ficha muestra el código dibujado (EAN-13 o Code 39) y si es EAN-13 interno, de fabricante o con dígito verificador incorrecto; se imprimen etiquetas de uno o de todos los artículos de la lista."
   ],
   "pasos": [
    "Entra a Facturación/Ventas › Catálogos › Productos › Productos y servicios y elige la «Empresa» ({empresa}).",
    "Busca el artículo en la lista (filtra por «Estado» y «Clasificación») o presiona «Nuevo artículo».",
-   "Escribe el «Nombre *», el «Código producto», el «Código de barras», la «Marca» y el «Principio activo» (medicamentos); elige el «Estado» y marca «¿Es genérico?» si aplica.",
+   "Escribe el «Nombre *», el «Código producto», la «Marca» y el «Principio activo» (medicamentos); elige el «Estado» y marca «¿Es genérico?» si aplica.",
+   "En «Código de barras» escanea el código del fabricante con el lector (o escríbelo); debajo se dibuja y se indica su tipo. Un administrador puede presionar «Interno» para poner el código interno de la empresa (2 + organización + localidad + artículo + verificador) y luego guardar.",
    "Elige la «Clasificación» y el «Tipo producto» (el botón «…» abre la lista de valores para buscar o crear uno).",
    "Elige «Unidad de medida», «Presentación» y escribe o busca el «Proveedor principal».",
    "Escribe el «Precio costo Q» («Costo US$» solo muestra el dato del sistema anterior).",
@@ -1457,6 +1527,7 @@
    "Escribe la ubicación: «Estante», «Fila» y «Bloque».",
    "En la pestaña «Precios» escribe el precio de cada tipo de precio (vacío = el calculado); en «Otros proveedores» agrega proveedores con «Proveedor»; en «Imagen» elige la foto.",
    "Presiona «Crear artículo» (o «Guardar»).",
+   "«Etiqueta» imprime la etiqueta del artículo abierto; «Etiquetas» imprime las de todos los artículos de la lista (con su búsqueda) en tres columnas; «Generar códigos» (administrador) pone el código interno a los artículos que no tienen.",
    "«Imprimir» saca el catálogo en el «Formato» elegido (PDF o EXCEL)."
   ],
   "campos": [
@@ -1477,7 +1548,7 @@
    ],
    [
     "Precio costo Q",
-    "Q 32.15",
+    "Q 36.00",
     "Costo para margen y kardex."
    ],
    [
@@ -1494,6 +1565,11 @@
     "Estante / Fila / Bloque",
     "E3 · F2 · B1",
     "Ubicación física."
+   ],
+   [
+    "Código de barras",
+    "2001001000154",
+    "EAN-13 interno generado con «Interno»."
    ]
   ],
   "elementos": [
@@ -1552,6 +1628,18 @@
       "Botón",
       "",
       "Guarda la ficha, sus precios, otros proveedores e imagen."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Etiquetas con código de barras de los artículos de la lista."
+     ],
+     [
+      "Generar códigos",
+      "Botón",
+      "",
+      "Genera el código interno a los artículos sin código (administrador; script 423)."
      ]
     ]
    },
@@ -1644,8 +1732,8 @@
      [
       "Código de barras",
       "Campo",
-      "7401234567890",
-      "Código de barras; no se repite."
+      "2001001000154",
+      "Código del fabricante o interno; acepta la lectura del lector."
      ],
      [
       "Marca",
@@ -1670,6 +1758,24 @@
       "Casilla",
       "Desmarcada",
       "Marca el artículo como genérico."
+     ],
+     [
+      "Vista del código",
+      "Indicador",
+      "2001001000154 · EAN-13 interno",
+      "Barras del código y su tipo (EAN-13, EAN-13 interno, Code 39 o dígito verificador incorrecto)."
+     ],
+     [
+      "Interno",
+      "Botón",
+      "",
+      "Pone el código interno de la empresa (se conserva al guardar)."
+     ],
+     [
+      "Etiqueta",
+      "Botón",
+      "",
+      "Imprime la etiqueta del artículo."
      ]
     ]
    },
@@ -1805,7 +1911,34 @@
     "Normal muestra el precio calculado = costo × (1 + % utilidad) × (1 − % descuento); Precio fijo exige escribir el precio."
    ]
   ],
-  "notaParametros": "Si un tipo de precio fijo queda sin precio, al guardar se avisa «falta el precio fijo de …»."
+  "notaParametros": "Si un tipo de precio fijo queda sin precio, al guardar se avisa «falta el precio fijo de …».",
+  "ejemplo": {
+   "titulo": "Ejemplo · Precios de {producto} con costo Q 36.00",
+   "columnas": [
+    "Tipo de precio",
+    "Precio con IVA",
+    "Base sin IVA",
+    "IVA",
+    "Margen s/costo"
+   ],
+   "filas": [
+    [
+     "PÚBLICO",
+     "Q 50.40",
+     "Q 45.00",
+     "Q 5.40",
+     "40.0 %"
+    ],
+    [
+     "MAYORISTA",
+     "Q 42.75",
+     "Q 38.17",
+     "Q 4.58",
+     "18.8 %"
+    ]
+   ],
+   "nota": "Base = precio ÷ 1.12; IVA = precio − base. El margen se calcula sobre el costo: (50.40 − 36.00) ÷ 36.00 = 40.0 %."
+  }
  },
  "precios-de-venta": {
   "puntos": [
@@ -1834,20 +1967,21 @@
     [
      "PÚBLICO",
      "{hoy}",
-     "45.00",
+     "50.40",
      "40.0 %",
-     "45.01",
+     "50.40",
      "Sí"
     ],
     [
      "MAYORISTA",
      "{hoy}",
-     "38.20",
+     "42.75",
      "18.8 %",
-     "38.18",
+     "42.75",
      "Sí"
     ]
-   ]
+   ],
+   "nota": "Costo Q 36.00. Sugerido = costo × (1 + % utilidad) × (1 − % descuento). El precio incluye IVA: Q 50.40 = base Q 45.00 + IVA Q 5.40; Q 42.75 = base Q 38.17 + IVA Q 4.58."
   },
   "elementos": [
    {
@@ -2056,22 +2190,24 @@
  },
  "facturas-ventas": {
   "puntos": [
-   "Factura electrónica FEL (certificador COFIDI): franja de control, documento FEL con valor y saldo, cliente, venta y crédito, impuestos y cobro.",
-   "Pestañas: Detalle factura (productos con lote, registro sanitario y fechas), Detalle contable, Detalle inventario, Pagos, Listado de facturas y Procedimientos (certificar, imprimir, anular, validar, emitir notas e impresiones de despacho).",
-   "También se abre ya llenada desde «Envíos de Productos» o «Administración de envíos» con el botón «Generar factura»: al registrarla, el envío queda OPERADO (facturado).",
-   "Totales, IVA, saldo y la salida del inventario los calcula el servidor."
+   "Factura electrónica FEL (certificador COFIDI). A la izquierda la columna de datos: arriba el resumen (subtotal, IVA, retenciones, total, valor MI, pagado y saldo) y abajo las paletas plegables Cliente, Documento FEL, Venta y crédito, Impuestos y cobro y Datos de control; cada paleta cerrada muestra su resumen. El detalle ocupa todo el alto a la derecha.",
+   "Pestañas: Detalle factura (productos con lote, registro sanitario y fechas, y lector de código de barras), Detalle contable, Detalle inventario, Pagos, Listado de facturas y Procedimientos (certificar, imprimir, anular, validar, emitir notas e impresiones de despacho).",
+   "Lector de código de barras: cada lectura agrega el producto con el precio del tipo de precio del cliente; si ya está en la factura le suma 1 (no se repite) y avisa si la cantidad supera la existencia.",
+   "También se abre ya llenada desde «Envíos de Productos» o «Administración de envíos» («Generar factura») y desde Ventas Inteligentes («Trasladar a factura»). En las empresas que lo tienen habilitado, el campo «Orden de trabajo» llena la factura con una orden de Nóminas y la enlaza.",
+   "Los precios incluyen IVA: subtotal = total ÷ 1.12 e IVA = total − subtotal. Totales, saldo y la salida del inventario los calcula el servidor."
   ],
   "pasos": [
    "Entra a Facturación/Ventas › Registros › Facturas › Facturas Ventas y elige la «Empresa» ({empresa}).",
-   "Presiona «Nueva» (si vienes de un envío con «Generar factura», la factura ya viene llenada con el cliente y los productos del envío: revísala y sigue en el paso 9).",
-   "Escribe el «Código» o busca el cliente por nombre o NIT (ej. {cliente}); se llenan «Cliente *», NIT, teléfono, contacto, direcciones, correo, vendedor, tipo de precio, bodega y condición de pago.",
-   "Revisa «Tipo de factura» (al cambiarlo se ajusta el «Tipo DTE»: FACT, FCAM…) y la «Moneda» con su «Cambio».",
-   "Elige «Vendedor», «Tipo de precio» y «Bodega» de donde sale la mercadería.",
-   "En «Pago» elige CONTADO o CRÉDITO y los «Días»; se calcula la fecha de «Cobro».",
-   "Si el cliente es agente retenedor marca «Agente retenedor» y llena «% ret. IVA»; si retiene ISR marca «Retención ISR» y escribe «Ret. ISR».",
-   "Pestaña «Detalle factura»: presiona «Producto», escribe el código o busca el artículo y la cantidad; el precio sale del tipo de precio. Al lado completa «Lote», «Registro sanitario», «Fecha de vencimiento» y «Fecha de fabricación» de la línea.",
-   "Revisa subtotal, IVA y total en el resumen y presiona «Registrar». Si la factura vino de un envío, el envío queda OPERADO.",
-   "Pestaña «Procedimientos»: presiona «Certificar factura»: se envía a la SAT por COFIDI y regresan «No. de autorización», «Serie» y «No. DTE».",
+   "Presiona «Nueva»: se abre la paleta «Cliente» (si vienes de un envío o de Ventas Inteligentes la factura ya viene llenada: revísala y sigue en el paso 10).",
+   "En las empresas que lo tienen habilitado, si la factura es de una orden de trabajo, escribe en «Orden de trabajo» el número, cliente, NIT o fecha y elígela: se llenan el cliente y las líneas (materiales y mano de obra) y la orden queda enlazada al registrar.",
+   "En la paleta «Cliente» escribe el «Código» o busca por nombre o NIT (ej. {cliente}); se llenan «Cliente *», NIT, teléfono, contacto, direcciones, correo, vendedor, tipo de precio, bodega y condición de pago.",
+   "Abre la paleta «Documento FEL» (clic en su título): revisa «Tipo de factura» (al cambiarlo se ajusta el «Tipo DTE»: FACT, FCAM…) y la «Moneda» con su «Cambio».",
+   "Abre «Venta y crédito»: elige «Vendedor», «Tipo de precio» y «Bodega»; en «Pago» elige CONTADO o CRÉDITO y los «Días» (se calcula la fecha de «Cobro»).",
+   "Abre «Impuestos y cobro»: si el cliente es agente retenedor marca «Agente retenedor» y llena «% ret. IVA»; si retiene ISR marca «Retención ISR» y escribe «Ret. ISR».",
+   "Pestaña «Detalle factura»: escanea cada producto en la barra «Escanee para vender (repetir suma 1)» o escribe el código en la columna «Producto» y presiona Enter; cada lectura pasa a la fila siguiente. Revisa cantidad y precio.",
+   "Completa en la línea «Lote», «Registro sanitario», «Fecha de vencimiento» y «Fecha de fabricación» si aplica.",
+   "Revisa el resumen de la columna izquierda (subtotal, IVA, total y saldo) y presiona «Registrar». Si la factura vino de un envío, el envío queda OPERADO; de una orden de trabajo, la orden queda enlazada.",
+   "Pestaña «Procedimientos»: presiona «Certificar factura»: se envía a la SAT por COFIDI y regresan «No. de autorización», «Serie» y «No. DTE» (en las empresas que lo tienen habilitado se copian a la orden de trabajo).",
    "Presiona «Imprimir factura» (PDF) y, si hay despacho, «Imprimir rep. salida», «Imprimir rep. envío» o «Imprimir guía» (Completa, Mediana o Pequeña).",
    "En «Detalle contable» revisa la partida y en «Detalle inventario» la salida por lote.",
    "Si la pagan en el momento registra el cobro en «Pagos» («Pago manual», «Guardar pagos»); si no, se cobra con un Recibo («Registrar recibo»).",
@@ -2101,7 +2237,7 @@
    [
     "Producto / Lote",
     "{codigoProducto} · L2406",
-    "Artículo y lote."
+    "Artículo (o lectura del código de barras) y lote; precio Q 50.40 con IVA."
    ],
    [
     "No. de autorización",
@@ -2110,14 +2246,16 @@
    ]
   ],
   "ejemplo": {
-   "titulo": "Ejemplo de registro · Detalle de la factura",
+   "titulo": "Ejemplo de registro · Detalle de la factura (precios con IVA)",
    "columnas": [
     "Código",
     "Producto",
     "Lote",
     "Cantidad",
     "Precio",
-    "Total"
+    "Total",
+    "Base sin IVA",
+    "IVA"
    ],
    "filas": [
     [
@@ -2125,16 +2263,20 @@
      "{producto}",
      "L2406",
      "10",
-     "Q 45.00",
-     "Q 450.00"
+     "Q 50.40",
+     "Q 504.00",
+     "Q 450.00",
+     "Q 54.00"
     ],
     [
      "P-0102",
      "Jarabe 120 ml",
      "J1180",
      "5",
-     "Q 38.00",
-     "Q 190.00"
+     "Q 42.56",
+     "Q 212.80",
+     "Q 190.00",
+     "Q 22.80"
     ]
    ],
    "totales": [
@@ -2142,9 +2284,12 @@
     "",
     "",
     "15",
-    "Subtotal",
-    "Q 640.00"
-   ]
+    "Total",
+    "Q 716.80",
+    "Q 640.00",
+    "Q 76.80"
+   ],
+   "nota": "Base = total ÷ 1.12 (716.80 ÷ 1.12 = 640.00); IVA = total − base (716.80 − 640.00 = 76.80)."
   },
   "resultado": {
    "titulo": "Resultado del proceso · Factura FE-7082 certificada",
@@ -2166,7 +2311,7 @@
     ],
     [
      "4.1.1.01",
-     "Ventas",
+     "Ventas (base sin IVA)",
      "",
      "Q 640.00"
     ],
@@ -2194,6 +2339,29 @@
       "Lista",
       "{empresa}",
       "Empresa (localidad) agrupada por organización; carga sus clientes, vendedores, bodegas y catálogos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Orden de trabajo (en las empresas que lo tienen habilitado)",
+    "filas": [
+     [
+      "Orden de trabajo",
+      "Campo",
+      "000125 · {cliente} · NIT 1234567-8 · {hoy}",
+      "Busca las órdenes sin facturar por número, cliente, NIT o fecha; al elegirla pide confirmar y reemplaza el cliente y las líneas."
+     ],
+     [
+      "Ficha de la orden",
+      "Indicador",
+      "Nº 000125 · cliente · NIT · fecha",
+      "Orden enlazada a la factura."
+     ],
+     [
+      "Quitar la orden de trabajo",
+      "Botón",
+      "",
+      "Quita la orden elegida en una factura nueva."
      ]
     ]
    },
@@ -2251,7 +2419,7 @@
     ]
    },
    {
-    "grupo": "Franja de control",
+    "grupo": "Paleta Datos de control",
     "filas": [
      [
       "Interno",
@@ -2298,7 +2466,7 @@
     ]
    },
    {
-    "grupo": "Cliente",
+    "grupo": "Paleta Cliente",
     "filas": [
      [
       "Código",
@@ -2375,19 +2543,36 @@
     ]
    },
    {
-    "grupo": "Resumen",
+    "grupo": "Paletas plegables",
+    "filas": [
+     [
+      "Título de la paleta",
+      "Botón",
+      "Cliente",
+      "Abre o cierra la paleta; solo una queda abierta."
+     ],
+     [
+      "Resumen de la paleta cerrada",
+      "Indicador",
+      "1025 · {cliente} · NIT 1234567-8",
+      "Cliente: código, nombre y NIT; FEL: tipo DTE, serie-número y moneda; Venta: pago, bodega y tipo de precio; Impuestos: con IVA o exento y retenciones; Control: número interno."
+     ]
+    ]
+   },
+   {
+    "grupo": "Resumen (arriba de las paletas)",
     "filas": [
      [
       "Subtotal",
       "Monto",
-      "Q 571.43",
-      "Total sin IVA."
+      "Q 640.00",
+      "Total sin IVA (total ÷ 1.12)."
      ],
      [
       "IVA",
       "Monto",
-      "Q 68.57",
-      "IVA incluido (12/112); cero si es exenta."
+      "Q 76.80",
+      "IVA incluido (total − subtotal); cero si es exenta."
      ],
      [
       "Retención IVA",
@@ -2404,14 +2589,14 @@
      [
       "Total",
       "Monto",
-      "Q 640.00",
+      "Q 716.80",
       "Valor de la factura en su moneda."
      ],
      [
       "Valor MI",
       "Monto",
-      "83.12",
-      "Valor en la moneda de integración (total ÷ cambio)."
+      "93.09",
+      "Valor en la moneda de integración (total ÷ cambio 7.70)."
      ],
      [
       "Pagado",
@@ -2422,13 +2607,13 @@
      [
       "Saldo",
       "Monto",
-      "Q 640.00",
+      "Q 716.80",
       "Total menos retenciones y pagos; cero si está anulada."
      ]
     ]
    },
    {
-    "grupo": "Documento FEL",
+    "grupo": "Paleta Documento FEL",
     "filas": [
      [
       "Tipo de factura",
@@ -2481,7 +2666,7 @@
     ]
    },
    {
-    "grupo": "Venta y crédito",
+    "grupo": "Paleta Venta y crédito",
     "filas": [
      [
       "Vendedor",
@@ -2540,7 +2725,7 @@
     ]
    },
    {
-    "grupo": "Impuestos y cobro",
+    "grupo": "Paleta Impuestos y cobro",
     "filas": [
      [
       "Exento de IVA",
@@ -2642,6 +2827,12 @@
    {
     "grupo": "Detalle factura",
     "filas": [
+     [
+      "Lector de código de barras",
+      "Campo",
+      "Escanee para vender (repetir suma 1)",
+      "Agrega el producto con el precio del tipo de precio; si ya está, le suma 1; avisa si no existe, está inactivo, no tiene precio o supera la existencia."
+     ],
      [
       "Producto",
       "Botón",
@@ -3059,6 +3250,18 @@
     "COFIDI",
     "COFIDI",
     "Certifica y anula la factura ante la SAT."
+   ],
+   [
+    "Lector de código de barras",
+    "Código de barras, código de producto o código interno",
+    "—",
+    "Cada lectura suma 1 en la fila del producto y deja el cursor en la fila siguiente."
+   ],
+   [
+    "Orden de trabajo",
+    "Órdenes de Nóminas sin facturar (en las empresas que lo tienen habilitado)",
+    "—",
+    "Llena cliente y líneas; al certificar se guardan serie, número, autorización, fecha y monto FEL en la orden."
    ]
   ],
   "notaElementos": "Una factura certificada ya no se modifica; solo se anula en Anulación de Documentos DTE."
@@ -3083,6 +3286,7 @@
     "Fecha",
     "Cliente",
     "Total",
+    "IVA",
     "Saldo",
     "Estado"
    ],
@@ -3092,6 +3296,7 @@
      "{hoy}",
      "{cliente}",
      "Q 716.80",
+     "Q 76.80",
      "Q 716.80",
      "Certificada"
     ],
@@ -3100,14 +3305,16 @@
      "14/11/{anio}",
      "Farmacia Central",
      "Q 2,450.00",
+     "Q 262.50",
      "Q 0.00",
      "Pagada"
     ],
     [
      "FE-7080",
      "12/11/{anio}",
-     "{cliente}",
-     "Q 8,900.00",
+     "Comercial San José",
+     "Q 5,600.00",
+     "Q 600.00",
      "Q 0.00",
      "Pagada"
     ]
@@ -3116,12 +3323,14 @@
     "3 facturas",
     "",
     "",
-    "Q 12,066.80",
+    "Q 8,766.80",
+    "Q 939.30",
     "Q 716.80",
     ""
-   ]
+   ],
+   "nota": "IVA = total − total ÷ 1.12: 8,766.80 ÷ 1.12 = 7,827.50; IVA 939.30."
   },
-  "voz": "Consulta de facturas de {empresa} de noviembre: tres facturas por doce mil sesenta y seis quetzales con ochenta centavos; dos pagadas y una con saldo de setecientos dieciséis quetzales con ochenta.",
+  "voz": "Consulta de facturas de {empresa} de noviembre: tres facturas por ocho mil setecientos sesenta y seis quetzales con ochenta centavos, con novecientos treinta y nueve quetzales con treinta de IVA; dos pagadas y una con saldo de setecientos dieciséis quetzales con ochenta.",
   "elementos": [
    {
     "grupo": "Parámetros",
@@ -3394,27 +3603,27 @@
      "10",
      "{codigoProducto}",
      "{producto} · Lote L2406",
-     "Q. 45.00",
-     "Q. 450.00"
+     "Q. 50.40",
+     "Q. 504.00"
     ],
     [
      "5",
      "P-0102",
      "Jarabe 120 ml · Lote J1180",
-     "Q. 38.00",
-     "Q. 190.00"
+     "Q. 42.56",
+     "Q. 212.80"
     ]
    ],
    "totales": [
     "15",
     "",
-    "SEISCIENTOS CUARENTA QUETZALES CON 00/100",
+    "SETECIENTOS DIECISÉIS QUETZALES CON 80/100",
     "Total:",
-    "Q. 640.00"
+    "Q. 716.80"
    ],
-   "nota": "Si el envío está anulado, la hoja sale con la marca de agua ANULADO."
+   "nota": "Si el envío está anulado, la hoja sale con la marca de agua ANULADO. El total incluye IVA: base Q 640.00 + IVA Q 76.80."
   },
-  "voz": "Documento de envío cuarenta y cinco para {cliente}: dos productos, quince unidades, por seiscientos cuarenta quetzales, a crédito de treinta días.",
+  "voz": "Documento de envío cuarenta y cinco para {cliente}: dos productos, quince unidades, por setecientos dieciséis quetzales con ochenta, IVA incluido, a crédito de treinta días.",
   "resultado": {
    "titulo": "Ejemplo de impresión tipo envío · Envío 45 (sin precios)",
    "puntos": [
@@ -4094,7 +4303,8 @@
     "Q 3,450.00",
     "Q 3,450.00",
     "Q 0.00"
-   ]
+   ],
+   "nota": "Facturas con IVA incluido: FE-7074 base Q 1,785.71 + IVA Q 214.29; FE-7075 base Q 1,294.64 + IVA Q 155.36. El recibo no lleva IVA: cobra el saldo de las facturas."
   },
   "elementos": [
    {
@@ -4661,7 +4871,8 @@
     "Q 5,900.00",
     "Q 0.00",
     ""
-   ]
+   ],
+   "nota": "El recibo de Q 3,450.00 cancela FE-7074 y FE-7075 (base Q 3,080.36 + IVA Q 369.64 de esas facturas)."
   },
   "voz": "Consulta de recibos: dos recibos vigentes por cinco mil novecientos quetzales; uno asignado y uno liquidado, sin saldo disponible.",
   "elementos": [
@@ -4951,12 +5162,19 @@
      "Q 616.00"
     ],
     [
+     "IVA de la nota (débito fiscal que se resta)",
+     "",
+     "Q 10.80",
+     ""
+    ],
+    [
      "Existencia {codigoProducto}",
      "120",
      "+2",
      "122"
     ]
-   ]
+   ],
+   "nota": "Devolución de 2 × Q 50.40 = Q 100.80: base Q 90.00 + IVA Q 10.80."
   },
   "elementos": [
    {
@@ -5445,8 +5663,15 @@
      "Q 1,200.00",
      "Q 36.00",
      "Q 1,236.00"
+    ],
+    [
+     "IVA de la nota (débito fiscal que se suma)",
+     "",
+     "Q 3.86",
+     ""
     ]
-   ]
+   ],
+   "nota": "Nota de Q 36.00 por intereses: base Q 32.14 (36.00 ÷ 1.12) + IVA Q 3.86."
   },
   "elementos": [
    {
@@ -5929,7 +6154,8 @@
      "Q 150.00",
      "Q 750.00"
     ]
-   ]
+   ],
+   "nota": "La nota de abono rebaja el saldo sin devolución de producto; si se trata como descuento, Q 150.00 = base Q 133.93 + IVA Q 16.07."
   },
   "elementos": [
    {
@@ -6410,7 +6636,8 @@
     "Cliente",
     "Factura",
     "Tipo",
-    "Valor"
+    "Valor",
+    "IVA"
    ],
    "filas": [
     [
@@ -6419,7 +6646,8 @@
      "{cliente}",
      "FE-7082",
      "Crédito",
-     "Q 100.80"
+     "Q 100.80",
+     "Q 10.80"
     ],
     [
      "ND-12",
@@ -6427,9 +6655,11 @@
      "Farmacia Central",
      "FE-7060",
      "Débito",
-     "Q 36.00"
+     "Q 36.00",
+     "Q 3.86"
     ]
-   ]
+   ],
+   "nota": "IVA = valor − valor ÷ 1.12."
   },
   "voz": "Consulta de notas: una nota de crédito por cien quetzales con ochenta y una nota de débito por treinta y seis quetzales.",
   "elementos": [
@@ -6657,14 +6887,15 @@
  "anulacion-de-documentos-dte": {
   "puntos": [
    "Anula una factura o una nota con su motivo, deja registro de quién y cuándo, y puede duplicar la factura anulada.",
-   "La factura anulada queda con saldo cero y devuelve su inventario; la nota deja de afectar su factura."
+   "La factura anulada queda con saldo cero y devuelve su inventario; la nota deja de afectar su factura.",
+   "En las empresas que lo tienen habilitado, al anular una factura su orden de trabajo queda libre (sin factura ni datos FEL) para facturarse de nuevo."
   ],
   "pasos": [
    "Entra a Facturación/Ventas › Registros › Notas electrónicas › Anulación de Documentos DTE y elige la «Empresa» ({empresa}) (o llega con «Anular» desde la factura o la nota).",
    "Presiona «Nueva anulación».",
    "Elige el «Documento» (Factura o Nota) y escribe su «No. interno»: se llenan tipo, autorización, serie, DTE, fechas, valor y cliente.",
    "Escribe el «Motivo de anulación *».",
-   "Presiona «Anular documento»: si está certificado se anula ante la SAT con COFIDI y queda ANULADO.",
+   "Presiona «Anular documento»: si está certificado se anula ante la SAT con COFIDI y queda ANULADO; si la factura tenía orden de trabajo enlazada, el aviso indica que la orden quedó libre para facturar de nuevo.",
    "Si hay que volver a facturar, presiona «Duplicar documento»: se crea una factura nueva igual, sin certificar, ligada como «Factura nueva».",
    "«Imprimir documento» saca la constancia; abajo están las «Anulaciones de la empresa»: haz clic en una para verla."
   ],
@@ -6672,6 +6903,8 @@
    "columnas": [
     "Anulación",
     "Documento",
+    "Valor",
+    "IVA que se revierte",
     "Motivo",
     "Usuario",
     "Factura nueva"
@@ -6680,11 +6913,14 @@
     [
      "AN-031",
      "FE-7079",
+     "Q 1,344.00",
+     "Q 144.00",
      "NIT incorrecto",
      "{usuario}",
      "FE-7083"
     ]
-   ]
+   ],
+   "nota": "La factura de Q 1,344.00 (base Q 1,200.00 + IVA Q 144.00) queda con saldo cero y deja de sumar al débito fiscal."
   },
   "elementos": [
    {
@@ -6928,16 +7164,16 @@
      "{producto}",
      "L2406",
      "10",
-     "Q 45.00",
-     "Q 450.00"
+     "Q 50.40",
+     "Q 504.00"
     ],
     [
      "P-0102",
      "Jarabe 120 ml",
      "J1180",
      "5",
-     "Q 38.00",
-     "Q 190.00"
+     "Q 42.56",
+     "Q 212.80"
     ]
    ],
    "totales": [
@@ -6945,9 +7181,10 @@
     "",
     "",
     "15",
-    "Subtotal",
-    "Q 640.00"
-   ]
+    "Total",
+    "Q 716.80"
+   ],
+   "nota": "Precios con IVA: base Q 640.00 (716.80 ÷ 1.12) + IVA Q 76.80. Al facturar el envío sale la factura FE-7082 por Q 716.80."
   },
   "elementos": [
    {
@@ -7385,6 +7622,7 @@
     "Factura",
     "Fecha",
     "Valor",
+    "IVA",
     "Observaciones"
    ],
    "filas": [
@@ -7392,12 +7630,14 @@
      "FE-7082",
      "{hoy}",
      "Q 716.80",
+     "Q 76.80",
      ""
     ],
     [
      "FE-7078",
      "05/11/{anio}",
      "Q 1,520.00",
+     "Q 162.86",
      ""
     ]
    ],
@@ -7405,8 +7645,10 @@
     "Total",
     "",
     "Q 2,236.80",
+    "Q 239.66",
     ""
-   ]
+   ],
+   "nota": "IVA = valor − valor ÷ 1.12."
   },
   "elementos": [
    {
@@ -7679,7 +7921,8 @@
  },
  "despachos": {
   "puntos": [
-   "Facturas por despachar por fechas, cliente y estado; despacho con guías, reportes de salida y de envío, mensajero y entrega."
+   "Facturas por despachar por fechas, cliente y estado; despacho con guías, reportes de salida y de envío, mensajero y entrega.",
+   "Pestaña «Productos y verificación»: con el lector de código de barras se verifica cada producto que sale; cada lectura suma 1 en la fila de su producto (nunca agrega filas) y avisa si el producto no va en la factura o si sobra. Con todo completo se marca como despachada."
   ],
   "pasos": [
    "Entra a Facturación/Ventas › Mantenimientos › Ventas › Despachos y elige la «Empresa» ({empresa}, de {organizacion}).",
@@ -7688,7 +7931,9 @@
    "Presiona «Guías y dirección envío» (o clic en la fila) para abrir el despacho de esa factura.",
    "Revisa el «Modo entrega» y la «Dirección de envío» y presiona «Guardar».",
    "Pestaña Guías: «Imprimir despacho», «Imprimir rep. salida» (con «Mensajero» y «DPI»), «Imprimir rep. envío» (cliente y dirección) e «Imprimir guía» en tamaño Completa, Mediana o Pequeña.",
-   "Pestaña Medicamentos: revisa productos, lote, registro sanitario y vencimiento.",
+   "Pestaña «Productos y verificación»: revisa productos, lote, registro sanitario, vencimiento y cantidad.",
+   "Si la factura está PENDIENTE, escanea cada producto en la barra «Escanee cada producto que sale (repetir suma 1)»: la columna «Verificado» sube y el estado de la fila pasa a «Faltan n», «Completo» o «Sobra» (no lo despache). La barra muestra «n de n unidades verificadas».",
+   "Con todo verificado presiona «Marcar despachado» (si faltan productos pide confirmar); «Reiniciar» borra la verificación y empieza de nuevo.",
    "Al entregar presiona «Aplicar entrega» (queda ENTREGADO); con «Formato reporte» y «Generar reporte» sacas el listado en PDF o Excel."
   ],
   "reporte": {
@@ -7697,8 +7942,9 @@
     "No. interno",
     "Fecha",
     "Total",
+    "Base sin IVA",
+    "IVA",
     "Cliente",
-    "Vendedor",
     "Modo entrega",
     "Estado"
    ],
@@ -7707,17 +7953,19 @@
      "FE-7082",
      "{hoy}",
      "Q 716.80",
+     "Q 640.00",
+     "Q 76.80",
      "{cliente}",
-     "{vendedor}",
      "RUTA",
      "Entregado"
     ],
     [
-     "FE-7081",
-     "14/11/{anio}",
+     "FE-7078",
+     "05/11/{anio}",
      "Q 1,520.00",
+     "Q 1,357.14",
+     "Q 162.86",
      "Farmacia Central",
-     "{vendedor}",
      "GUATEX",
      "Pendiente"
     ]
@@ -7726,11 +7974,13 @@
     "2 facturas",
     "",
     "Q 2,236.80",
-    "",
+    "Q 1,997.14",
+    "Q 239.66",
     "",
     "",
     ""
-   ]
+   ],
+   "nota": "Base = total ÷ 1.12; IVA = total − base."
   },
   "voz": "Administración de despachos: dos facturas por dos mil doscientos treinta y seis quetzales con ochenta centavos; una entregada y una pendiente.",
   "elementos": [
@@ -8005,25 +8255,61 @@
     ]
    },
    {
-    "grupo": "Pestaña Medicamentos",
+    "grupo": "Pestaña Productos y verificación",
     "filas": [
+     [
+      "Lector de código de barras",
+      "Campo",
+      "Escanee cada producto que sale (repetir suma 1)",
+      "Solo con la factura PENDIENTE y usuario administrador."
+     ],
+     [
+      "Unidades verificadas",
+      "Indicador",
+      "12 de 15 unidades verificadas",
+      "Avance con barra de progreso."
+     ],
+     [
+      "Reiniciar",
+      "Botón",
+      "",
+      "Borra las lecturas de la factura."
+     ],
+     [
+      "Marcar despachado",
+      "Botón",
+      "",
+      "Deja la factura DESPACHADA (pide confirmar si faltan productos)."
+     ],
      [
       "#, Producto, Descripción, Unidad",
       "Columna",
-      "{codigoProducto} · {producto}",
+      "1 · {codigoProducto} · {producto} · UNIDAD",
       "Líneas de la factura."
      ],
      [
       "Lote, Registro sanitario, Vence",
       "Columna",
-      "L2406 · PF-12345 · 30/06/2028",
-      "Datos sanitarios de cada línea."
+      "L2406 · RS-1234 · 30/06/2028",
+      "Datos del lote."
      ],
      [
       "Cantidad",
-      "Columna",
-      "10.00",
-      "Unidades."
+      "Número",
+      "10",
+      "Unidades facturadas."
+     ],
+     [
+      "Verificado",
+      "Número",
+      "10",
+      "Unidades leídas con el lector."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "Completo",
+      "Faltan n, Completo o Sobra."
      ]
     ]
    }
@@ -8064,6 +8350,12 @@
     "PENDIENTE → DESPACHADO → ENTREGADO",
     "PENDIENTE",
     "Una factura ENTREGADA ya no se puede modificar."
+   ],
+   [
+    "Verificación con lector",
+    "Código de barras, código de producto o interno",
+    "—",
+    "Con el producto en varias líneas (lotes) llena primero la incompleta; se reinicia al cambiar de factura."
    ]
   ]
  },
@@ -8100,7 +8392,7 @@
      "Q 150.00"
     ]
    ],
-   "nota": "Factura de Q 5,600.00: IVA Q 600.00 × 25 % = Q 150.00 retenido, que se abona a la factura."
+   "nota": "Factura FE-7080 de Q 5,600.00: base Q 5,000.00 (5,600 ÷ 1.12) e IVA Q 600.00; retención 25 % del IVA = Q 150.00, que se abona a la factura."
   },
   "elementos": [
    {
@@ -8623,15 +8915,20 @@
    "columnas": [
     "Constancia",
     "Factura",
+    "Valor de la factura",
+    "IVA que se exenta",
     "Valor exento"
    ],
    "filas": [
     [
      "EX-2201",
      "FE-7066",
+     "Q 1,344.00",
+     "Q 144.00",
      "Q 1,200.00"
     ]
-   ]
+   ],
+   "nota": "Con la constancia la factura de Q 1,344.00 (base Q 1,200.00 + IVA Q 144.00) se cobra por Q 1,200.00: el IVA de Q 144.00 queda exento."
   },
   "elementos": [
    {
@@ -9143,13 +9440,14 @@
   "puntos": [
    "Venta guiada por cliente, también por voz: productos con su precio (del tipo de precio del cliente y el último que pagó), existencia y lo que más compra; avisa su saldo vencido.",
    "Estados: GENERADA → CONFIRMADA → FACTURA PRELIMINAR → FACTURADA (o ELIMINADA). Al aceptar la factura preliminar pasa a Facturas Ventas ya llenada.",
-   "«Por voz» pregunta cliente, productos y cantidades; «Dictado voz» recibe instrucciones libres y responde en voz."
+   "«Por voz» pregunta cliente, productos y cantidades; «Dictado voz» recibe instrucciones libres y responde en voz.",
+   "Lector de código de barras en la columna «Producto»: cada lectura agrega el producto o le suma 1 si ya está, sin repetirlo en otra fila."
   ],
   "pasos": [
    "Entra a Facturación/Ventas › Procesos › Ventas Inteligentes › Generar Ventas y elige la «Organización» ({organizacion}) y la «Localidad» ({empresa}).",
    "Presiona «Nueva venta», escribe el «Nombre del cliente» (por nombre, NIT o código, ej. {cliente}) y la «Fecha».",
    "Revisa el panel «Cliente» (NIT, pago, tipo de precio, saldo pendiente y aviso de saldo vencido) y los botones de «Lo que más compra este cliente».",
-   "En el detalle escribe el producto (o presiona «Agregar producto»), la cantidad y revisa el precio, el último precio al cliente y la existencia; el botón de cajas muestra las existencias por bodega y lote.",
+   "En el detalle escribe el producto (código, código de barras, nombre o una parte del nombre) y presiona Enter, o escanéalo con el lector de código de barras: si ya está en la venta le suma 1 y el cursor pasa a la fila siguiente. Revisa la cantidad, el precio, el último precio al cliente y la existencia; el botón de cajas muestra las existencias por bodega y lote.",
    "Repite por cada producto; quita con el bote de basura los que no van y revisa el «Resumen» (subtotal sin IVA, IVA 12 % y total).",
    "Para vender por voz presiona «Por voz»: el sistema pregunta el cliente, cada producto y su cantidad, y al final si la guarda, la confirma o la deja en pantalla.",
    "Con «Dictado voz» puedes decir: «venderle al cliente {cliente} 10 cajas del producto {producto}», «verificar la existencia del producto…», «saldo del cliente…», «quitar…», «resumen», «guardar», «confirmar» o «terminar».",
@@ -9172,18 +9470,18 @@
     [
      "{producto}",
      "10",
-     "Q 45.00",
-     "Q 44.00",
+     "Q 50.40",
+     "Q 49.00",
      "120",
-     "Q 450.00"
+     "Q 504.00"
     ],
     [
      "Jarabe 120 ml",
      "5",
-     "Q 38.00",
-     "Q 38.00",
+     "Q 42.56",
+     "Q 42.56",
      "42",
-     "Q 190.00"
+     "Q 212.80"
     ]
    ],
    "totales": [
@@ -9192,8 +9490,9 @@
     "",
     "",
     "",
-    "Q 640.00"
-   ]
+    "Q 716.80"
+   ],
+   "nota": "Resumen: subtotal sin IVA Q 640.00 (716.80 ÷ 1.12), IVA 12 % Q 76.80 y total Q 716.80."
   },
   "reporte": {
    "titulo": "Ejemplo de diálogo por voz",
@@ -9224,7 +9523,7 @@
     ]
    ]
   },
-  "voz": "Venta para {cliente}: quince unidades por seiscientos cuarenta quetzales. El cliente tiene una factura vencida por mil doscientos quetzales.",
+  "voz": "Venta para {cliente}: quince unidades por setecientos dieciséis quetzales con ochenta, de los cuales setenta y seis con ochenta son IVA. El cliente tiene una factura vencida por mil doscientos quetzales.",
   "elementos": [
    {
     "grupo": "Parámetros",
@@ -9367,7 +9666,7 @@
       "Producto",
       "Campo",
       "{producto} — {codigoProducto}",
-      "Nombre o código del producto; debajo muestra el «Último precio al cliente»."
+      "Código, código de barras o nombre; Enter (o el lector) agrega el producto o le suma 1 si ya está."
      ],
      [
       "Existencia",
@@ -9649,6 +9948,7 @@
     "Fecha",
     "Cliente",
     "Total",
+    "IVA",
     "Estado",
     "Factura"
    ],
@@ -9657,7 +9957,8 @@
      "31",
      "{hoy}",
      "{cliente}",
-     "Q 640.00",
+     "Q 716.80",
+     "Q 76.80",
      "Facturada",
      "FE-7082"
     ],
@@ -9666,12 +9967,23 @@
      "14/11/{anio}",
      "Farmacia Central",
      "Q 1,180.00",
+     "Q 126.43",
      "Confirmada",
      ""
     ]
-   ]
+   ],
+   "totales": [
+    "2 ventas",
+    "",
+    "",
+    "Q 1,896.80",
+    "Q 203.23",
+    "",
+    ""
+   ],
+   "nota": "IVA = total − total ÷ 1.12 (1,180.00 ÷ 1.12 = 1,053.57; IVA 126.43)."
   },
-  "voz": "Ventas inteligentes: dos ventas por mil ochocientos veinte quetzales; una facturada y una confirmada pendiente de facturar.",
+  "voz": "Ventas inteligentes: dos ventas por mil ochocientos noventa y seis quetzales con ochenta; una facturada y una confirmada pendiente de facturar.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -9895,45 +10207,109 @@
  },
  "carga-facturas-sat": {
   "puntos": [
-   "Carga el archivo de facturas recibidas descargado del portal de la SAT (.xls, .xlsx o .csv) con las columnas «Clasificación» y «Cuenta», y genera las compras o los documentos de caja chica.",
-   "Pasos guiados: 1 Cargar archivo, 2 Revisar y clasificar (clasificación, cuenta y observaciones por fila), 3 Generar facturas."
+   "En Facturación/Ventas carga el archivo de facturas EMITIDAS por {empresa} que se descarga del portal de la SAT (.xls, .xlsx o .csv) y las contabiliza en una sola póliza por carga: clientes al debe; ventas e IVA débito al haber.",
+   "Pasos guiados: 1 Cargar archivo, 2 Revisar el detalle contable, 3 Generar póliza. El sistema propone el detalle contable de cada factura; se puede editar (cuenta, débito, crédito y centro de costo) y guardar.",
+   "Las facturas cargadas con Carga XML FEL u Obtener Facturas Ventas también aparecen aquí. Las anuladas no entran en la póliza."
   ],
   "pasos": [
-   "Entra a Facturación/Ventas › Procesos › Carga Facturas SAT y elige la «Empresa» ({empresa}).",
-   "Descarga del portal SAT («Consulta de DTE» en la Agencia Virtual) las facturas recibidas del mes y agrega al final las columnas «Clasificación» (siglas) y «Cuenta» (contable).",
-   "Presiona «Cargar archivo» (o «Nueva carga» y luego «Cargar archivo») y elige el archivo; una factura ya cargada (misma autorización) solo se actualiza.",
-   "Revisa los indicadores y la tabla; usa las pestañas (Pendientes, Sin clasificar, Con aviso…) y elige en cada fila la clasificación y la cuenta; despliega la fila para las observaciones (se proponen para las demás del mismo NIT).",
-   "Elige el «Destino de las facturas»: «Ingreso de compras», o «Caja chica» con su «Caja» y «Subcaja» (el «Año» y «Mes» salen de la subcaja).",
-   "Presiona «Generar facturas»: se crean las compras o los documentos de caja de las facturas vigentes.",
-   "Si te equivocaste usa «Reversar facturas» y luego «Reversar carga»."
+   "Entra a Facturación/Ventas › Procesos › Procesos › Carga Facturas SAT y elige la «Empresa» ({empresa}).",
+   "En la Agencia Virtual de la SAT descarga las facturas emitidas del mes (Consulta de DTE › Emitidos) en Excel o CSV, sin cambiar sus columnas.",
+   "Presiona «Nueva carga» y luego «Cargar archivo» (o «Otro archivo» para agregar a la carga abierta) y elige el archivo; una factura ya cargada (misma autorización) solo se actualiza. Para ver una carga anterior elígela en la lista «Carga».",
+   "Revisa la franja: «Documentos» (vigentes y anuladas), «Total vigente», «IVA» y «Póliza» (Pendiente o PD mes-número).",
+   "Usa las pestañas «Todas», «Detalle editado» y «Anuladas» o busca por cliente, NIT, serie o número.",
+   "Despliega una factura con la flecha: en «Detalle contable» ves la «Propuesta del sistema» (clientes al debe, ventas e IVA al haber) con su total y la marca «Cuadra» o «Diferencia Q …».",
+   "Si hay que cambiarla, modifica la «Cuenta», el «Débito», el «Crédito» o el «Centro de costo»; «Línea» agrega una línea con la diferencia que falta para cuadrar y el bote la quita. Escribe las «Observaciones» si hace falta.",
+   "Presiona «Guardar detalle»: la factura queda «Editado». Con «Volver a la propuesta» se descarta lo editado. Un detalle que no cuadra impide generar la póliza.",
+   "En el pie revisa cuántas facturas vigentes entran, elige la «Fecha de la póliza» (propone el último día del mes de las facturas) y presiona «Generar póliza».",
+   "Confirma: se crea la partida PD con el detalle de todas las facturas vigentes y cada factura queda «En póliza».",
+   "Para corregir presiona «Reversar póliza» (la partida queda anulada), cambia el detalle y genera de nuevo; «Reversar carga» quita la carga cuando no tiene póliza vigente.",
+   "Presiona «Instrucciones» para ver estos pasos en la pantalla."
   ],
-  "resultado": {
+  "nota": "En Compras la misma pantalla trabaja con las facturas recibidas: se clasifican y generan compras o documentos de caja chica.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Detalle contable propuesto de la factura FACT A1B2C3D4 · 1520",
    "columnas": [
-    "Autorización",
-    "Emisor",
-    "Total",
-    "Clasificación",
+    "Línea",
     "Cuenta",
-    "Generado"
+    "Nombre cuenta",
+    "Débito",
+    "Crédito",
+    "Centro de costo"
    ],
    "filas": [
     [
-     "A1B2-3344",
-     "Gasolinera El Sol",
-     "Q 300.00",
-     "COMB",
-     "6.1.2.05",
-     "Caja 01 · 46"
+     "1",
+     "1.1.2.01",
+     "Clientes",
+     "716.80",
+     "",
+     ""
     ],
     [
-     "F-4521",
-     "{proveedor}",
-     "Q 4,480.00",
-     "BIEN",
-     "1.1.3.01",
-     "Compra C-0981"
+     "2",
+     "4.1.1.01",
+     "Ventas",
+     "",
+     "640.00",
+     "01 · Ventas"
+    ],
+    [
+     "3",
+     "2.1.4.01",
+     "IVA débito fiscal",
+     "",
+     "76.80",
+     ""
     ]
-   ]
+   ],
+   "totales": [
+    "",
+    "Total",
+    "",
+    "716.80",
+    "716.80",
+    "Cuadra"
+   ],
+   "nota": "Factura de Q 716.80: base 716.80 ÷ 1.12 = 640.00 e IVA 716.80 − 640.00 = 76.80. Códigos ilustrativos."
+  },
+  "resultado": {
+   "titulo": "Resultado · Póliza PD 11-58 de la carga 12 (3 facturas vigentes)",
+   "puntos": [
+    "Una partida por carga con el detalle de cada factura vigente; las anuladas no entran."
+   ],
+   "columnas": [
+    "Cuenta",
+    "Nombre",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "1.1.2.01",
+     "Clientes (3 facturas)",
+     "Q 8,766.80",
+     ""
+    ],
+    [
+     "4.1.1.01",
+     "Ventas",
+     "",
+     "Q 7,827.50"
+    ],
+    [
+     "2.1.4.01",
+     "IVA débito fiscal",
+     "",
+     "Q 939.30"
+    ]
+   ],
+   "totales": [
+    "",
+    "Totales",
+    "Q 8,766.80",
+    "Q 8,766.80"
+   ],
+   "nota": "Facturas de Q 716.80, Q 2,450.00 y Q 5,600.00: base 7,827.50 (640.00 + 2,187.50 + 5,000.00) e IVA 939.30 (76.80 + 262.50 + 600.00). Códigos ilustrativos."
   },
   "elementos": [
    {
@@ -9943,7 +10319,7 @@
       "Empresa",
       "Lista",
       "{empresa}",
-      "Empresa (localidad) agrupada por organización; carga sus clientes, vendedores, bodegas y catálogos."
+      "Empresa (localidad) agrupada por organización."
      ]
     ]
    },
@@ -9953,8 +10329,8 @@
      [
       "Carga",
       "Lista",
-      "12 · {hoy} · DTE_recibidos.xlsx",
-      "Elige una carga anterior."
+      "12 · {hoy} · DTE_emitidos.xlsx",
+      "Elige una carga anterior de facturas emitidas."
      ],
      [
       "Nueva carga",
@@ -9965,28 +10341,28 @@
      [
       "Pasos",
       "Indicador",
-      "1 Cargar archivo · 2 Revisar y clasificar · 3 Generar facturas",
+      "1 Cargar archivo · 2 Revisar el detalle contable · 3 Generar póliza",
       "Paso en que va la carga."
      ],
      [
-      "Estado",
-      "Indicador",
-      "Cargada",
-      "Cargada o Generada."
+      "Instrucciones",
+      "Enlace",
+      "",
+      "Despliega los pasos en la pantalla."
      ]
     ]
    },
    {
-    "grupo": "Archivo y destino",
+    "grupo": "Archivo y póliza",
     "filas": [
      [
       "Archivo SAT",
       "Indicador",
-      "DTE_recibidos.xlsx · 46 facturas",
+      "DTE_emitidos.xlsx · 3 facturas",
       "Archivo cargado, fecha y usuario."
      ],
      [
-      "Cargar archivo / Cargar otro archivo",
+      "Cargar archivo / Otro archivo",
       "Archivo",
       ".xls, .xlsx, .csv",
       "Lee el archivo de la SAT."
@@ -9995,82 +10371,53 @@
       "Reversar carga",
       "Botón",
       "",
-      "Elimina la carga (si no tiene facturas generadas)."
+      "Elimina la carga (si no tiene póliza vigente)."
      ],
      [
-      "Destino de las facturas",
-      "Lista",
-      "Ingreso de compras",
-      "Ingreso de compras o Caja chica."
-     ],
-     [
-      "Caja",
-      "Lista",
-      "01 · Caja chica oficina",
-      "Caja chica (destino Caja chica)."
-     ],
-     [
-      "Subcaja",
-      "Lista",
-      "Subcaja 46",
-      "Período de la caja no liquidado."
-     ],
-     [
-      "Año / Mes",
-      "Campo",
-      "2026 · Noviembre",
-      "De la subcaja (solo lectura)."
-     ],
-     [
-      "Instrucciones",
-      "Enlace",
-      "",
-      "Despliega los pasos para preparar el archivo."
+      "Póliza de la carga",
+      "Indicador",
+      "PD 11-58 de {anio} · Q 8,766.80",
+      "Partida generada o «Sin generar»."
      ]
     ]
    },
    {
-    "grupo": "Indicadores",
+    "grupo": "Franja y filtros de la tabla",
     "filas": [
+     [
+      "Todas / Detalle editado / Anuladas",
+      "Pestaña",
+      "Detalle editado 1",
+      "Filtra las filas."
+     ],
      [
       "Documentos",
       "Indicador",
-      "46 + 2 anuladas",
+      "3 + 1 anul.",
       "Facturas vigentes y anuladas."
      ],
      [
       "Total vigente",
       "Monto",
-      "Q 58,430.00",
-      "Suma del gran total vigente."
+      "Q 8,766.80",
+      "Gran total de las vigentes."
      ],
      [
       "IVA",
       "Monto",
-      "Q 6,260.36",
+      "Q 939.30",
       "IVA de las vigentes."
      ],
      [
-      "Sin clasificar o sin cuenta / Generadas",
+      "Póliza",
       "Indicador",
-      "3",
-      "Pendientes de clasificar o generadas."
-     ]
-    ]
-   },
-   {
-    "grupo": "Filtros de la tabla",
-    "filas": [
-     [
-      "Todas / Pendientes / Sin clasificar / Generadas / Anuladas / Con aviso",
-      "Pestaña",
-      "Pendientes 12",
-      "Filtra las filas (muestra cuántas hay)."
+      "Pendiente",
+      "Pendiente o PD mes-número."
      ],
      [
       "Buscar",
       "Campo",
-      "Proveedor, NIT, serie o número",
+      "Cliente, NIT, serie o número",
       "Busca en la tabla."
      ]
     ]
@@ -10081,107 +10428,166 @@
      [
       "Documento",
       "Columna",
-      "FACT A1B2 · 3344 · 05/11/2026",
+      "FACT A1B2C3D4 · 1520 · 03/11/{anio}",
       "Tipo DTE, serie, número y fecha."
      ],
      [
-      "Emisor",
+      "Cliente",
       "Columna",
-      "{proveedor} · NIT 1234567-8",
-      "Proveedor y establecimiento."
+      "{cliente} · NIT",
+      "Receptor de la factura."
      ],
      [
       "Total / IVA",
-      "Columna",
-      "Q 4,480.00 · Q 480.00",
-      "Gran total e IVA."
+      "Monto",
+      "716.80 · 76.80",
+      "Gran total e IVA (con la moneda si no es GTQ)."
      ],
      [
-      "Clasificación",
-      "Lista",
-      "BIEN · Bienes",
-      "Clasificación de compras (se propone al mismo NIT)."
-     ],
-     [
-      "Cuenta contable",
-      "Campo",
-      "1.1.3.01",
-      "Cuenta de movimiento (se propone al mismo NIT)."
+      "Detalle",
+      "Indicador",
+      "Propuesto",
+      "Propuesto, Editado o «No entra en la póliza» (anulada)."
      ],
      [
       "Estado",
-      "Columna",
-      "Lista",
-      "Pendiente, Lista, Aviso, Compra/Caja o Anulada; «Ver» abre la compra."
-     ],
-     [
-      "Detalle (fila desplegada)",
       "Indicador",
-      "Documento · Emisor · Receptor y certificador · Impuestos especiales",
-      "Todos los datos del archivo."
-     ],
-     [
-      "Observaciones",
-      "Campo",
-      "Compra de papelería",
-      "Descripción de la compra."
+      "Pendiente",
+      "Pendiente, En póliza o Anulada."
      ]
     ]
    },
    {
-    "grupo": "Botones de generación",
+    "grupo": "Detalle contable (fila desplegada)",
     "filas": [
      [
-      "Reversar facturas",
-      "Botón",
-      "",
-      "Quita las compras o documentos generados (sin partida, pagos ni subcaja liquidada)."
+      "Marca",
+      "Indicador",
+      "Propuesta del sistema",
+      "Propuesta del sistema o Editado; «Cambios sin guardar» mientras se edita."
      ],
      [
-      "Generar facturas",
+      "Línea / Cuenta / Nombre cuenta",
+      "Campo",
+      "4.1.1.01 · Ventas",
+      "Cuenta de movimiento del catálogo."
+     ],
+     [
+      "Débito / Crédito",
+      "Número",
+      "640.00",
+      "Una línea lleva débito o crédito; al escribir uno se borra el otro."
+     ],
+     [
+      "Centro de costo",
+      "Lista",
+      "01 · Ventas",
+      "Centro de costo (opcional)."
+     ],
+     [
+      "Total",
+      "Indicador",
+      "Cuadra",
+      "Sumas y «Cuadra» o «Diferencia Q …»."
+     ],
+     [
+      "Línea",
       "Botón",
       "",
-      "Crea las compras o documentos de caja de las facturas listas."
+      "Agrega una línea con la diferencia que falta."
+     ],
+     [
+      "Volver a la propuesta",
+      "Botón",
+      "",
+      "Descarta el detalle editado."
+     ],
+     [
+      "Guardar detalle",
+      "Botón",
+      "",
+      "Guarda el detalle de la factura."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "Venta de noviembre",
+      "Descripción de la venta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pie",
+    "filas": [
+     [
+      "Resumen",
+      "Indicador",
+      "3 facturas vigentes para la póliza (1 con detalle editado)",
+      "Lo que entra en la póliza."
+     ],
+     [
+      "Fecha de la póliza",
+      "Fecha",
+      "30/11/{anio}",
+      "Propone el último día del mes de las facturas."
+     ],
+     [
+      "Reversar póliza",
+      "Botón",
+      "",
+      "Anula la partida para corregir."
+     ],
+     [
+      "Generar póliza",
+      "Botón",
+      "",
+      "Crea la partida con el detalle de las facturas vigentes."
      ]
     ]
    }
   ],
   "parametros": [
    [
-    "Destino de las facturas",
-    "Ingreso de compras, Caja chica",
-    "Ingreso de compras",
-    "Compras con su detalle contable (cuenta, IVA por cobrar, cuenta por pagar) o documentos de la subcaja."
+    "Tipo de carga",
+    "Facturas emitidas (Ventas)",
+    "Facturas emitidas",
+    "En Facturación/Ventas solo se ven las cargas de ventas; las recibidas están en Compras."
    ],
    [
-    "Caja / Subcaja",
-    "Cajas activas · subcajas no liquidadas",
-    "—",
-    "Obligatorias para el destino Caja chica."
+    "Detalle contable",
+    "Propuesta del sistema, Editado",
+    "Propuesta del sistema",
+    "Clientes al debe; ventas e IVA débito al haber."
    ],
    [
-    "Filtro de la tabla",
-    "Todas, Pendientes, Sin clasificar, Generadas, Anuladas, Con aviso",
-    "Todas",
-    "Qué filas se ven."
+    "Cuadre",
+    "Débito = Crédito",
+    "Obligatorio",
+    "Si una factura no cuadra o no tiene cuenta, la póliza no se genera."
    ],
    [
-    "Catálogo Clasificación compras",
-    "Siglas del catálogo",
-    "—",
-    "Columna «Clasificación» del archivo."
+    "Fecha de la póliza",
+    "Fecha",
+    "Último día del mes",
+    "Fecha de la partida."
    ],
    [
-    "Catálogo de cuentas",
-    "Cuentas de movimiento",
-    "—",
-    "Columna «Cuenta» del archivo."
-   ],
-   [
-    "Facturas anuladas y notas",
-    "No se generan",
+    "Facturas anuladas",
+    "No entran",
     "",
-    "Solo se generan las facturas vigentes."
+    "No llevan detalle contable."
+   ],
+   [
+    "Edición",
+    "Mientras la carga no tenga póliza vigente",
+    "",
+    "Con póliza, primero «Reversar póliza»."
+   ],
+   [
+    "Script 459",
+    "Instalado en Supabase",
+    "—",
+    "Sin él no se lee ni guarda el detalle contable."
    ]
   ]
  },
@@ -10244,7 +10650,8 @@
     "Q 350.10",
     "Q 3,267.60",
     ""
-   ]
+   ],
+   "nota": "IVA = total − total ÷ 1.12: 716.80 → 76.80; 2,450.00 → 262.50; 100.80 → 10.80."
   },
   "voz": "Operaciones SAT de noviembre: ochenta y dos facturas certificadas, una anulada y una pendiente de certificar.",
   "elementos": [
@@ -10507,7 +10914,8 @@
     "Total",
     "Q 3,636.00",
     "Q 2,436.00"
-   ]
+   ],
+   "nota": "Los saldos incluyen IVA: Q 2,436.00 = base Q 2,175.00 + IVA Q 261.00."
   },
   "voz": "Cuentas por cobrar de octubre: saldo pendiente de dos mil cuatrocientos treinta y seis quetzales; {cliente} tiene cuarenta y cinco días de mora.",
   "elementos": [
@@ -10771,7 +11179,8 @@
     "Q 64,100.00",
     "Q 3,152.80"
    ],
-   "titulo": "Ejemplo · Formato PDF · RESUMIDO"
+   "titulo": "Ejemplo · Formato PDF · RESUMIDO",
+   "nota": "Los valores incluyen IVA: Q 64,100.00 = base Q 57,232.14 + IVA Q 6,867.86."
   },
   "voz": "Consolidado general: veinte facturas por sesenta y cuatro mil cien quetzales con un saldo pendiente de tres mil ciento cincuenta y dos quetzales con ochenta.",
   "elementos": [
@@ -11015,7 +11424,8 @@
    "totales": [
     "Total",
     "Q 3,152.80"
-   ]
+   ],
+   "nota": "Saldo con IVA: Q 3,152.80 = base Q 2,815.00 + IVA Q 337.80."
   },
   "voz": "Saldo por cobrar al corte: tres mil ciento cincuenta y dos quetzales con ochenta centavos entre dos clientes.",
   "elementos": [
@@ -11332,7 +11742,8 @@
     "Q 716.80",
     "Q 3,450.00",
     "Q 716.80"
-   ]
+   ],
+   "nota": "FE-7082 de Q 716.80 = base Q 640.00 + IVA Q 76.80."
   },
   "voz": "Estado de cuenta de {cliente}: saldo anterior tres mil cuatrocientos cincuenta quetzales, pagó con el recibo A mil cuarenta y cinco y su saldo actual es de setecientos dieciséis quetzales con ochenta centavos, aún no vencido.",
   "elementos": [
@@ -11660,7 +12071,8 @@
     "Q 0.00",
     "Q 0.00",
     "Q 3,152.80"
-   ]
+   ],
+   "nota": "Saldo total con IVA: Q 3,152.80 = base Q 2,815.00 + IVA Q 337.80."
   },
   "voz": "Antigüedad de saldos: setecientos dieciséis quetzales vigentes, mil doscientos de uno a treinta días y mil doscientos treinta y seis de treinta y uno a sesenta días. No hay saldos de más de noventa días.",
   "elementos": [
@@ -11912,6 +12324,8 @@
     "Mes",
     "Facturas",
     "Valor Q",
+    "Base sin IVA",
+    "IVA",
     "% del total"
    ],
    "filas": [
@@ -11919,12 +12333,16 @@
      "Septiembre {anio}",
      "96",
      "Q 123,424.00",
+     "Q 110,200.00",
+     "Q 13,224.00",
      "48.2 %"
     ],
     [
      "Octubre {anio}",
      "104",
      "Q 132,876.80",
+     "Q 118,640.00",
+     "Q 14,236.80",
      "51.8 %"
     ]
    ],
@@ -11932,6 +12350,8 @@
     "Total del período",
     "200",
     "Q 256,300.80",
+    "Q 228,840.00",
+    "Q 27,460.80",
     "100.0 %"
    ]
   },
@@ -12175,7 +12595,8 @@
      "Q 18,900.00",
      "15.9 %"
     ]
-   ]
+   ],
+   "nota": "Valores con IVA: Q 45,200.00 = base Q 40,357.14 + IVA Q 4,842.86."
   },
   "voz": "Ventas por cliente: {cliente} es el principal con el treinta y ocho por ciento de las ventas.",
   "elementos": [
@@ -12463,7 +12884,8 @@
     "Q 0.00",
     "Q 0.00",
     "Q 3,152.80"
-   ]
+   ],
+   "nota": "Saldo con IVA: Q 3,152.80 = base Q 2,815.00 + IVA Q 337.80."
   },
   "voz": "Cuentas por cobrar al día de hoy: tres mil ciento cincuenta y dos quetzales con ochenta centavos; el sesenta y uno por ciento ya está vencido.",
   "elementos": [
@@ -12708,7 +13130,8 @@
      "610",
      "Q 23,180.00"
     ]
-   ]
+   ],
+   "nota": "Ventas con IVA: Q 55,800.00 = base Q 49,821.43 + IVA Q 5,978.57."
   },
   "voz": "El producto más vendido del período es {producto}, con mil doscientas cuarenta unidades y cincuenta y cinco mil ochocientos quetzales.",
   "elementos": [
@@ -12939,7 +13362,8 @@
      "",
      "✔"
     ]
-   ]
+   ],
+   "nota": "Los montos de los reportes incluyen IVA; por ejemplo, ventas de Q 132,876.80 = base Q 118,640.00 + IVA Q 14,236.80."
   },
   "voz": "Reportes gerenciales de {empresa}. Uno: ventas por período, octubre cerró con ciento dieciocho mil seiscientos cuarenta quetzales. Dos: cuentas por cobrar, tres mil ciento cincuenta y dos quetzales pendientes, el sesenta y uno por ciento vencido.",
   "elementos": [
@@ -13499,7 +13923,8 @@
     "589.28",
     "5,500.00",
     ""
-   ]
+   ],
+   "nota": "IVA = total − total ÷ 1.12: 1,000.00 → 107.14; 5,000.00 → 535.71; −500.00 → −53.57."
   },
   "voz": "Facturas FEL anteriores de {empresa}: tres documentos por cinco mil quinientos quetzales, con quinientos ochenta y nueve quetzales de IVA."
  },
@@ -13692,8 +14117,369 @@
     "4,840.00",
     "2,072.14",
     "19,340.00"
-   ]
+   ],
+   "nota": "Total = bienes + servicios (con IVA); IVA = total − total ÷ 1.12: 11,500.00 → 1,232.14; 7,840.00 → 840.00."
   },
   "voz": "Libro de ventas anterior de {empresa}: ciento once documentos por diecinueve mil trescientos cuarenta quetzales, con dos mil setenta y dos quetzales de IVA."
+ },
+ "carga-xml-fel": {
+  "puntos": [
+   "Carga las facturas electrónicas FEL desde sus archivos XML (los que se descargan del certificador o se reciben por correo), sin el archivo de la SAT: se sueltan muchos .xml juntos o un .zip con hasta 3,000 documentos.",
+   "Pasos guiados: 1 Subir XML o ZIP, 2 Validar, 3 Guardar. En Facturación/Ventas abre en «Facturas emitidas» (el NIT de {empresa} debe venir como emisor); la pestaña «Facturas recibidas» es la misma carga de Compras (NIT de la empresa como receptor).",
+   "Valida que cada documento esté certificado, que sea de la empresa, que no venga repetido, cuáles ya estaban cargados (se actualizan) y que el total cuadre con el detalle; un XML de anulación marca su factura como anulada.",
+   "Guarda las facturas en la misma carga que Carga Facturas SAT (con el detalle de productos de cada una), donde se contabilizan con la póliza de la carga."
+  ],
+  "pasos": [
+   "Entra a Facturación/Ventas › Procesos › Procesos › Carga XML FEL y elige la «Empresa» ({empresa}); arriba a la derecha revisa la marca «NIT empresa»: se toma de Integraciones SAT › Catálogos › Emisor › Datos del emisor.",
+   "Deja activa la pestaña «Facturas emitidas» (para facturas de proveedores usa «Facturas recibidas»; al cambiar de pestaña se limpia el lote).",
+   "Paso 1 «Subir XML o ZIP»: arrastra los archivos a la zona «Arrastra aquí los XML de las facturas» o haz clic para elegirlos (varios .xml a la vez o un .zip). Un PDF no sirve: no trae los datos de la factura.",
+   "Paso 2 «Validar»: revisa los indicadores «Listas para guardar», «Total vigente», «IVA», «Período» (fecha de la primera a la última factura) y «Rechazadas».",
+   "Usa las pestañas «Todas», «Listas», «Para revisar» y «Rechazadas» o escribe en el buscador el cliente, NIT, serie, número o nombre del archivo.",
+   "Lee la columna «Validación» de cada fila: Nueva, Se actualiza (ya estaba cargada), Revisar (el total no cuadra con el detalle o viene en otra moneda), Anulación, Repetida o Rechazada con su motivo.",
+   "Despliega una factura con la flecha para ver Documento (autorización, emisión, tipo, moneda), Emisor, Receptor y certificador, Impuestos especiales y el «Detalle de productos y servicios» con su gran total.",
+   "Si te faltan archivos, presiona de nuevo la zona («Agregar más archivos al lote»): se suman al lote y se vuelven a validar.",
+   "Paso 3: presiona «Guardar n facturas» (o «Guardar anulaciones» si solo traes XML de anulación de facturas ya cargadas). Las rechazadas no se guardan.",
+   "Al terminar aparece «Carga … guardada» con cuántas son nuevas, actualizadas y anuladas, y el botón «Ver en Facturas FEL anteriores».",
+   "Para contabilizarlas entra a Facturación/Ventas › Procesos › Procesos › Carga Facturas SAT, elige la carga y genera su póliza.",
+   "Presiona «Nuevo lote» para empezar otra carga."
+  ],
+  "nota": "Un XML repetido se toma una sola vez y una factura ya cargada se actualiza sin perder su detalle contable editado.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Lote de 4 XML de facturas emitidas · noviembre {anio}",
+   "columnas": [
+    "Documento",
+    "Cliente",
+    "Archivo",
+    "Productos",
+    "Total",
+    "IVA",
+    "Validación"
+   ],
+   "filas": [
+    [
+     "FACT A1B2C3D4 · 1520 · 03/11/{anio}",
+     "{cliente}",
+     "FACT_1520.xml",
+     "2",
+     "716.80",
+     "76.80",
+     "Nueva"
+    ],
+    [
+     "FACT A1B2C3D4 · 1521 · 05/11/{anio}",
+     "Farmacia Central · NIT 7654321-0",
+     "FACT_1521.xml",
+     "1",
+     "2,450.00",
+     "262.50",
+     "Nueva"
+    ],
+    [
+     "FACT A1B2C3D4 · 1515 · 28/10/{anio}",
+     "Comercial San José · NIT 2345678-9",
+     "FACT_1515.xml",
+     "3",
+     "5,600.00",
+     "600.00",
+     "Se actualiza"
+    ],
+    [
+     "—",
+     "",
+     "FACT_1520 (1).xml",
+     "",
+     "",
+     "",
+     "Repetida · ya viene en FACT_1520.xml"
+    ]
+   ],
+   "totales": [
+    "3 listas para guardar",
+    "",
+    "",
+    "",
+    "8,766.80",
+    "939.30",
+    "1 rechazada"
+   ],
+   "nota": "Cada total incluye IVA: base = total ÷ 1.12 e IVA = total − base. 716.80 = 640.00 + 76.80; 2,450.00 = 2,187.50 + 262.50; 5,600.00 = 5,000.00 + 600.00. Total vigente 8,766.80 = 7,827.50 + 939.30."
+  },
+  "resultado": {
+   "titulo": "Resultado · Detalle de productos de la factura FACT A1B2C3D4 · 1520",
+   "puntos": [
+    "Se guardan 3 facturas (2 nuevas y 1 actualizada) en una carga de facturas emitidas; la repetida no se guarda."
+   ],
+   "columnas": [
+    "#",
+    "Tipo",
+    "Descripción",
+    "Cantidad",
+    "Precio unitario",
+    "Impuestos (IVA)",
+    "Total"
+   ],
+   "filas": [
+    [
+     "1",
+     "Bien",
+     "{producto}",
+     "10",
+     "50.40",
+     "54.00",
+     "504.00"
+    ],
+    [
+     "2",
+     "Bien",
+     "Jarabe 120 ml",
+     "5",
+     "42.56",
+     "22.80",
+     "212.80"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Gran total",
+    "15",
+    "",
+    "76.80",
+    "716.80"
+   ],
+   "nota": "Base 640.00 (450.00 + 190.00) + IVA 76.80 = 716.80; el total cuadra con el detalle."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Organización / Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa cuyas facturas se cargan; toma su NIT de Datos del emisor."
+     ]
+    ]
+   },
+   {
+    "grupo": "Encabezado",
+    "filas": [
+     [
+      "Lote",
+      "Indicador",
+      "Lote de 4 archivos",
+      "Nuevo lote, Lote de n archivos o Lote guardado."
+     ],
+     [
+      "NIT empresa",
+      "Indicador",
+      "1234567-8",
+      "NIT (o CUI) con el que se validan las facturas."
+     ],
+     [
+      "Facturas recibidas / Facturas emitidas",
+      "Pestaña",
+      "Facturas emitidas",
+      "Tipo de carga; al cambiar se limpia el lote."
+     ],
+     [
+      "Nuevo lote",
+      "Botón",
+      "",
+      "Limpia el lote para empezar otro."
+     ],
+     [
+      "Pasos",
+      "Indicador",
+      "1 Subir XML o ZIP · 2 Validar · 3 Guardar",
+      "Paso en que va la carga."
+     ]
+    ]
+   },
+   {
+    "grupo": "Zona de archivos",
+    "filas": [
+     [
+      "Arrastra aquí los XML de las facturas / Agregar más archivos al lote",
+      "Archivo",
+      ".xml o .zip",
+      "Varios XML a la vez o un .zip, hasta 3,000 documentos."
+     ],
+     [
+      "Reglas",
+      "Indicador",
+      "Solo certificados · repetidas una vez · se actualizan · anulaciones · detalle de productos",
+      "Lo que valida la carga."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Listas para guardar",
+      "Indicador",
+      "3 de 4",
+      "Documentos válidos del lote."
+     ],
+     [
+      "Total vigente",
+      "Monto",
+      "Q 8,766.80",
+      "Gran total de las válidas no anuladas."
+     ],
+     [
+      "IVA",
+      "Monto",
+      "Q 939.30",
+      "IVA de las válidas no anuladas."
+     ],
+     [
+      "Período",
+      "Indicador",
+      "28/10/{anio} al 05/11/{anio}",
+      "Fecha de emisión menor y mayor."
+     ],
+     [
+      "Rechazadas",
+      "Indicador",
+      "1 · 0 anulaciones",
+      "Rechazadas o repetidas y XML de anulación."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla del lote",
+    "filas": [
+     [
+      "Todas / Listas / Para revisar / Rechazadas",
+      "Pestaña",
+      "Listas 3",
+      "Filtra las filas (muestra cuántas hay)."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "Cliente, NIT, serie, número o archivo",
+      "Busca en el lote."
+     ],
+     [
+      "Documento",
+      "Columna",
+      "FACT A1B2C3D4 · 1520 · 03/11/{anio}",
+      "Tipo DTE, serie, número y fecha (o «Anulación»)."
+     ],
+     [
+      "Cliente",
+      "Columna",
+      "{cliente} · NIT",
+      "Receptor de la factura (en recibidas: Emisor)."
+     ],
+     [
+      "Archivo",
+      "Columna",
+      "FACT_1520.xml",
+      "Archivo (o .zip › archivo) de donde salió."
+     ],
+     [
+      "Productos",
+      "Columna",
+      "2",
+      "Líneas del detalle de la factura."
+     ],
+     [
+      "Total / IVA",
+      "Monto",
+      "716.80 · 76.80",
+      "Gran total e IVA del XML."
+     ],
+     [
+      "Validación",
+      "Indicador",
+      "Nueva",
+      "Nueva, Se actualiza, Revisar, Anulación, Repetida, Rechazada o Anulada, con su motivo."
+     ],
+     [
+      "Detalle (fila desplegada)",
+      "Indicador",
+      "Documento · Emisor · Receptor y certificador · Impuestos especiales · Detalle de productos y servicios",
+      "Datos completos del XML."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pie",
+    "filas": [
+     [
+      "Resumen",
+      "Indicador",
+      "Se guardarán 3 facturas (2 nuevas, 1 se actualizan); 1 rechazada no se guarda.",
+      "Lo que hará el guardado."
+     ],
+     [
+      "Guardar n facturas / Guardar anulaciones",
+      "Botón",
+      "",
+      "Guarda la carga (o solo marca anuladas las facturas ya cargadas)."
+     ],
+     [
+      "Ver en Facturas FEL anteriores",
+      "Enlace",
+      "",
+      "Aparece al guardar."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Tipo de carga",
+    "Facturas emitidas, Facturas recibidas",
+    "Facturas emitidas",
+    "Emitidas: el NIT de la empresa es el emisor; recibidas: es el receptor (o el CUI registrado en Datos del emisor)."
+   ],
+   [
+    "Archivos",
+    ".xml (GTDocumento o GTAnulacionDocumento), .zip",
+    "—",
+    "Hasta 3,000 documentos por lote; PDF y otros formatos se rechazan."
+   ],
+   [
+    "Certificación",
+    "Con número de autorización",
+    "Obligatoria",
+    "Sin autorización de la SAT el documento se rechaza."
+   ],
+   [
+    "Repetidas",
+    "Misma autorización en el lote",
+    "Se toma una vez",
+    "La segunda queda «Repetida»."
+   ],
+   [
+    "Ya cargadas",
+    "Misma autorización en una carga anterior",
+    "Se actualiza",
+    "No se duplica ni pierde lo clasificado."
+   ],
+   [
+    "Cuadre del total",
+    "Diferencia mayor a Q 0.05",
+    "Aviso «Revisar»",
+    "El gran total no coincide con la suma del detalle; se puede guardar."
+   ],
+   [
+    "Moneda",
+    "GTQ u otra",
+    "GTQ",
+    "En otra moneda avisa revisar el tipo de cambio."
+   ],
+   [
+    "XML de anulación",
+    "Del lote o de una factura ya cargada",
+    "—",
+    "La factura queda anulada; si no existe, se rechaza."
+   ]
+  ]
  }
 }

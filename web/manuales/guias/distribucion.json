@@ -1,0 +1,4240 @@
+{
+ "dr-zonas": {
+  "puntos": [
+   "Territorio de distribución de {empresa} dividido por departamento, municipio y zonas o colonias, cada una con su color en el mapa.",
+   "Las rutas y los puntos de entrega se agrupan por zona; el filtro «Todas las zonas» del Diseño de rutas usa este catálogo.",
+   "«Generar zonas de Guatemala» crea de una vez 22 zonas: 6 sectores de la capital (las 22 zonas de la ciudad) y 16 municipios del área metropolitana."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Zonas y sectores y elige la «Empresa» ({empresa}).",
+   "Si el catálogo está vacío, la ficha se abre sola con la zona sugerida «Ciudad de Guatemala» (departamento y municipio Guatemala).",
+   "Para crear todo el departamento presiona «Generar zonas de Guatemala», revisa el mensaje (cuántas se crean y cuáles ya existían) y confirma.",
+   "Para una zona propia presiona «Nuevo»: el «Código» se propone (Z01, Z02…); escribe el «Nombre».",
+   "Elige el «Departamento» y luego el «Municipio» (la lista de municipios cambia con el departamento).",
+   "Escribe las «Zonas / colonias» que abarca (por ejemplo «1, 4, 7 · Col. El Naranjo») y elige el «Color en el mapa».",
+   "Agrega «Observaciones» si hace falta, deja marcada «Activa» y presiona «Guardar».",
+   "Para dejar de usar una zona desmarca «Activa»; con «Mostrar» INACTIVOS o TODOS la vuelves a ver.",
+   "Presiona «PDF» o «Excel» para sacar el listado."
+  ],
+  "nota": "Las zonas generadas no se duplican: si ya existe el código (GC01…, AM-OCC1…) se deja como está. Si un municipio no está en el catálogo de Geografía, el aviso lo indica.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) dueña del catálogo; al cambiarla se recarga la lista."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "GC02",
+      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "ACTIVOS",
+      "ACTIVOS, INACTIVOS o TODOS."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre la ficha en blanco con el código siguiente propuesto (solo con permiso de edición de catálogos)."
+     ],
+     [
+      "Generar zonas de Guatemala",
+      "Botón",
+      "",
+      "Crea los 6 sectores de la capital y los 16 municipios del departamento de Guatemala que aún no existan."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Saca la lista visible (con el filtro aplicado) con el encabezado de la empresa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas de la lista",
+    "filas": [
+     [
+      "Código",
+      "Columna",
+      "GC02",
+      "Código de la zona."
+     ],
+     [
+      "Zona",
+      "Columna",
+      "CAPITAL · CENTRO SUR Y FINANCIERO",
+      "Nombre con el punto de su color."
+     ],
+     [
+      "Departamento / Municipio",
+      "Columna",
+      "GUATEMALA · GUATEMALA",
+      "Ubicación geográfica."
+     ],
+     [
+      "Zonas",
+      "Columna",
+      "ZONAS 4, 9, 10, 13, 14",
+      "Zonas o colonias que abarca."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha",
+    "filas": [
+     [
+      "Código *",
+      "Campo",
+      "GC02",
+      "Hasta 12 caracteres; no se repite en la empresa."
+     ],
+     [
+      "Nombre *",
+      "Campo",
+      "CAPITAL · CENTRO SUR Y FINANCIERO",
+      "Hasta 80 caracteres; se guarda en mayúsculas."
+     ],
+     [
+      "Departamento",
+      "Lista",
+      "GUATEMALA",
+      "Del catálogo de Geografía."
+     ],
+     [
+      "Municipio",
+      "Lista",
+      "GUATEMALA",
+      "Municipios del departamento elegido."
+     ],
+     [
+      "Zonas / colonias",
+      "Campo",
+      "ZONAS 4, 9, 10, 13, 14",
+      "Texto libre de hasta 120 caracteres."
+     ],
+     [
+      "Color en el mapa",
+      "Color",
+      "#0e9f6e",
+      "Color con que se distingue la zona."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "SECTOR FINANCIERO Y COMERCIAL",
+      "Notas de la zona."
+     ],
+     [
+      "Activa",
+      "Casilla",
+      "Sí",
+      "Solo las activas se usan en rutas y puntos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de la ficha",
+    "filas": [
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "Borra el registro tras confirmar; si ya tiene movimientos, el sistema pide marcarlo inactivo."
+     ],
+     [
+      "Cancelar",
+      "Botón",
+      "",
+      "Descarta el registro nuevo."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda la ficha; avisa «Ya existe un registro con ese código» si el código se repite."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Sectores de la capital",
+    "GC01 a GC06",
+    "22 zonas de la ciudad",
+    "GC01 zonas 1-3, GC02 4, 9, 10, 13, 14, GC03 5, 15, 16, GC04 6, 17, 18, 24, 25, GC05 7, 8, 11, 19 y GC06 12, 21 (no existen las zonas 20, 22 ni 23)."
+   ],
+   [
+    "Municipios metropolitanos",
+    "AM-OCC, AM-SUR, AM-ORI, AM-NOR",
+    "16 municipios",
+    "Cada municipio queda como una zona «TODO EL MUNICIPIO» de su sector."
+   ],
+   [
+    "Zona sugerida",
+    "Ciudad de Guatemala",
+    "Catálogo vacío",
+    "Se propone con departamento y municipio Guatemala; se puede cambiar."
+   ],
+   [
+    "Permiso",
+    "Edición de catálogos",
+    "—",
+    "Sin ese permiso la ficha se ve pero no se cambia."
+   ]
+  ],
+  "campos": [
+   [
+    "Código",
+    "GC02",
+    "Código del sector."
+   ],
+   [
+    "Nombre",
+    "CAPITAL · CENTRO SUR Y FINANCIERO",
+    "Nombre que verán rutas y puntos."
+   ],
+   [
+    "Departamento / Municipio",
+    "GUATEMALA / GUATEMALA",
+    "Ubicación geográfica."
+   ],
+   [
+    "Zonas / colonias",
+    "ZONAS 4, 9, 10, 13, 14",
+    "Zonas que abarca."
+   ],
+   [
+    "Color en el mapa",
+    "Verde #0e9f6e",
+    "Distingue la zona."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · zonas generadas para {empresa}",
+   "columnas": [
+    "Código",
+    "Zona",
+    "Departamento",
+    "Municipio",
+    "Zonas"
+   ],
+   "filas": [
+    [
+     "GC01",
+     "CAPITAL · CENTRO HISTÓRICO",
+     "GUATEMALA",
+     "GUATEMALA",
+     "ZONAS 1, 2, 3"
+    ],
+    [
+     "GC02",
+     "CAPITAL · CENTRO SUR Y FINANCIERO",
+     "GUATEMALA",
+     "GUATEMALA",
+     "ZONAS 4, 9, 10, 13, 14"
+    ],
+    [
+     "AM-OCC1",
+     "MIXCO (OCCIDENTE)",
+     "GUATEMALA",
+     "MIXCO",
+     "TODO EL MUNICIPIO"
+    ],
+    [
+     "AM-SUR1",
+     "VILLA NUEVA (SUR)",
+     "GUATEMALA",
+     "VILLA NUEVA",
+     "TODO EL MUNICIPIO"
+    ]
+   ],
+   "nota": "«Generar zonas de Guatemala» crea 22 filas como estas (6 de la capital y 16 municipales)."
+  }
+ },
+ "dr-vehiculos": {
+  "puntos": [
+   "Vehículos de distribución de {empresa}: placa, tipo, marca, capacidad, combustible, rendimiento, kilometraje, seguro y tarjeta de circulación.",
+   "Cada vehículo tiene su bodega móvil: si no se elige, al guardar se crea sola como «VEHÍCULO + placa». El despacho traslada ahí lo cargado y el cierre regresa lo no entregado.",
+   "Las fechas de seguro y circulación se ven en ámbar si vencen en menos de 30 días y en rojo si ya vencieron."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Vehículos y elige la «Empresa» ({empresa}).",
+   "Revisa los indicadores: Vehículos, Activos, En taller y Documentos por vencer.",
+   "Presiona «Nuevo»: se proponen el código (V01, V02…), tipo CAMIÓN, combustible DIÉSEL y estado ACTIVO.",
+   "Escribe la «Placa *» (por ejemplo C-482BKL), «Marca», «Modelo», «Año» y «Color».",
+   "Escribe la «Capacidad (kg)» y «(m³)», elige el «Combustible» y escribe el «Rendimiento (km/galón)» de la ficha técnica.",
+   "Escribe el «Kilometraje actual» y el «Próximo servicio (km)».",
+   "Deja vacía la «Bodega móvil» para que se cree sola, o elige una bodega existente.",
+   "Llena «Aseguradora», «Póliza», «Seguro vence», «Tarjeta de circulación vence» y el «Dispositivo GPS / celular».",
+   "Deja el «Estado» en ACTIVO (o TALLER mientras está en reparación) y presiona «Guardar»."
+  ],
+  "nota": "El cierre de cada viaje actualiza el «Kilometraje actual» con el km final (si es mayor). Un vehículo INACTIVO ya no se ofrece en rutas ni viajes.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) dueña del catálogo; al cambiarla se recarga la lista."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "GC02",
+      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "ACTIVOS",
+      "ACTIVOS, INACTIVOS o TODOS."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre la ficha en blanco con el código siguiente propuesto (solo con permiso de edición de catálogos)."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Saca la lista visible (con el filtro aplicado) con el encabezado de la empresa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Vehículos",
+      "Indicador",
+      "3",
+      "Total del catálogo."
+     ],
+     [
+      "Activos",
+      "Indicador",
+      "2",
+      "Estado ACTIVO."
+     ],
+     [
+      "En taller",
+      "Indicador",
+      "1",
+      "Estado TALLER (se resalta)."
+     ],
+     [
+      "Documentos por vencer",
+      "Indicador",
+      "1",
+      "Seguro o circulación que vence en menos de 30 días."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas de la lista",
+    "filas": [
+     [
+      "Código / Placa / Tipo",
+      "Columna",
+      "V01 · C-482BKL · CAMIÓN",
+      "Identificación."
+     ],
+     [
+      "Marca / modelo",
+      "Columna",
+      "ISUZU NPR 2021",
+      "Marca, modelo y año."
+     ],
+     [
+      "Capacidad",
+      "Columna",
+      "4,500 kg",
+      "Capacidad de carga."
+     ],
+     [
+      "Km",
+      "Columna",
+      "45,210",
+      "Kilometraje actual."
+     ],
+     [
+      "Seguro / Circulación",
+      "Columna",
+      "15/01/{anio}",
+      "Vencimientos (ámbar < 30 días, rojo vencido)."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "ACTIVO",
+      "ACTIVO, TALLER o INACTIVO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha",
+    "filas": [
+     [
+      "Código * / Placa *",
+      "Campo",
+      "V01 / C-482BKL",
+      "Obligatorios."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "CAMIÓN",
+      "CAMIÓN, PANEL, PICKUP, FURGÓN, MOTOCICLETA u OTRO."
+     ],
+     [
+      "Marca / Modelo / Año / Color",
+      "Campo",
+      "ISUZU · NPR · 2021 · BLANCO",
+      "El año debe estar entre 1950 y 2100."
+     ],
+     [
+      "Capacidad (kg) / (m³)",
+      "Número",
+      "4500 / 18",
+      "Se muestra en Carga y despacho."
+     ],
+     [
+      "Combustible",
+      "Lista",
+      "DIÉSEL",
+      "DIÉSEL, GASOLINA, GAS o ELÉCTRICO."
+     ],
+     [
+      "Rendimiento (km/galón)",
+      "Número",
+      "12",
+      "Se compara con el real en el reporte de kilómetros."
+     ],
+     [
+      "Kilometraje actual / Próximo servicio (km)",
+      "Número",
+      "45210 / 50000",
+      "Odómetro y siguiente servicio."
+     ],
+     [
+      "Bodega móvil",
+      "Lista",
+      "07 · VEHÍCULO C-482BKL",
+      "Vacía: se crea sola al guardar."
+     ],
+     [
+      "Aseguradora / Póliza / Seguro vence",
+      "Campo",
+      "ASEGURADORA EJEMPLO · AU-55821 · 15/01/{anio}",
+      "Datos del seguro."
+     ],
+     [
+      "Tarjeta de circulación vence",
+      "Fecha",
+      "31/12/{anio}",
+      "Vencimiento de la circulación."
+     ],
+     [
+      "Dispositivo GPS / celular",
+      "Campo",
+      "CELULAR PILOTO V01",
+      "Referencia del equipo que reporta la posición."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "ACTIVO",
+      "ACTIVO, TALLER o INACTIVO."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "LLANTAS NUEVAS EN NOVIEMBRE",
+      "Notas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de la ficha",
+    "filas": [
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "Borra el registro tras confirmar; si ya tiene movimientos, el sistema pide marcarlo inactivo."
+     ],
+     [
+      "Cancelar",
+      "Botón",
+      "",
+      "Descarta el registro nuevo."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda la ficha; avisa «Ya existe un registro con ese código» si el código se repite."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Bodega móvil",
+    "Una bodega por vehículo",
+    "Se crea «VEHÍCULO + placa»",
+    "Recibe el traslado del despacho y devuelve lo no entregado al cierre."
+   ],
+   [
+    "Estado",
+    "ACTIVO / TALLER / INACTIVO",
+    "ACTIVO",
+    "TALLER cuenta como activo en la lista; INACTIVO no se ofrece en rutas ni viajes."
+   ],
+   [
+    "Alerta de documentos",
+    "Menos de 30 días",
+    "—",
+    "Seguro y circulación en ámbar; vencidos en rojo."
+   ],
+   [
+    "Kilometraje",
+    "Actualizado al cerrar el viaje",
+    "—",
+    "Toma el km final si es mayor que el actual."
+   ]
+  ],
+  "campos": [
+   [
+    "Código / Placa",
+    "V01 · C-482BKL",
+    "Identificación del vehículo."
+   ],
+   [
+    "Tipo / Marca",
+    "CAMIÓN · ISUZU NPR 2021",
+    "Descripción."
+   ],
+   [
+    "Capacidad",
+    "4,500 kg · 18 m³",
+    "Carga máxima."
+   ],
+   [
+    "Rendimiento",
+    "12 km/galón (DIÉSEL)",
+    "Dato de la ficha técnica."
+   ],
+   [
+    "Bodega móvil",
+    "07 · VEHÍCULO C-482BKL",
+    "Creada sola al guardar."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · flota de {empresa}",
+   "columnas": [
+    "Código",
+    "Placa",
+    "Tipo",
+    "Marca / modelo",
+    "Capacidad",
+    "Km",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "V01",
+     "C-482BKL",
+     "CAMIÓN",
+     "ISUZU NPR 2021",
+     "4,500 kg",
+     "45,210",
+     "ACTIVO"
+    ],
+    [
+     "V02",
+     "P-915DFG",
+     "PANEL",
+     "TOYOTA HIACE 2020",
+     "1,200 kg",
+     "88,430",
+     "ACTIVO"
+    ],
+    [
+     "V03",
+     "C-733HJK",
+     "CAMIÓN",
+     "HINO 300 2019",
+     "5,000 kg",
+     "120,050",
+     "TALLER"
+    ]
+   ]
+  }
+ },
+ "dr-ruteros": {
+  "puntos": [
+   "Personal de los vehículos: pilotos, ayudantes, vendedores y supervisores, con su licencia, teléfono, vehículo asignado y comisión.",
+   "Cada rutero se liga a su «Usuario del sistema»: al entrar desde el celular a «Entregas (celular)» ve solo los viajes donde es piloto o ayudante.",
+   "Puede ligarse al «Empleado (Nóminas)»; si el DPI está vacío se toma del empleado. La licencia en ámbar vence en menos de 30 días."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Ruteros y pilotos y elige la «Empresa» ({empresa}).",
+   "Presiona «Nuevo»: se proponen el código (R01, R02…) y el rol PILOTO.",
+   "Escribe el «Nombre completo *» y elige el «Rol»: PILOTO, AYUDANTE, VENDEDOR o SUPERVISOR.",
+   "Si trabaja en planilla, elígelo en «Empleado (Nóminas)» (empleados activos de la empresa).",
+   "Elige su «Usuario del sistema»: sin él no verá sus viajes en el celular.",
+   "Escribe «DPI» y «Teléfono»; elige el «Tipo de licencia» y escribe el «No. de licencia» y «Licencia vence».",
+   "Elige el «Vehículo asignado» y escribe la «Comisión (%)» sobre lo cobrado en efectivo.",
+   "Deja marcada «Activo» y presiona «Guardar»."
+  ],
+  "nota": "Solo los ruteros activos se ofrecen como piloto o ayudante en las rutas y los viajes.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) dueña del catálogo; al cambiarla se recarga la lista."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "GC02",
+      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "ACTIVOS",
+      "ACTIVOS, INACTIVOS o TODOS."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre la ficha en blanco con el código siguiente propuesto (solo con permiso de edición de catálogos)."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Saca la lista visible (con el filtro aplicado) con el encabezado de la empresa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas de la lista",
+    "filas": [
+     [
+      "Código / Nombre / Rol",
+      "Columna",
+      "R01 · CARLOS MÉNDEZ ROSALES · PILOTO",
+      "Identificación."
+     ],
+     [
+      "Teléfono",
+      "Columna",
+      "5521-4478",
+      "Teléfono del rutero."
+     ],
+     [
+      "Licencia / Vence",
+      "Columna",
+      "B · 2589741630101 · 20/03/{anio}",
+      "Tipo, número y vencimiento."
+     ],
+     [
+      "Vehículo",
+      "Columna",
+      "C-482BKL",
+      "Placa del vehículo asignado."
+     ],
+     [
+      "Usuario",
+      "Columna",
+      "CMENDEZ",
+      "Usuario ligado; «—» si no tiene."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha",
+    "filas": [
+     [
+      "Código * / Nombre completo *",
+      "Campo",
+      "R01 · CARLOS MÉNDEZ ROSALES",
+      "Obligatorios."
+     ],
+     [
+      "Rol",
+      "Lista",
+      "PILOTO",
+      "PILOTO, AYUDANTE, VENDEDOR o SUPERVISOR."
+     ],
+     [
+      "Empleado (Nóminas)",
+      "Lista",
+      "015 · CARLOS MÉNDEZ ROSALES",
+      "Empleados activos de la empresa."
+     ],
+     [
+      "Usuario del sistema",
+      "Lista",
+      "CMENDEZ · CARLOS MÉNDEZ",
+      "Define qué viajes ve en el celular."
+     ],
+     [
+      "DPI / Teléfono",
+      "Campo",
+      "2589 74163 0101 · 5521-4478",
+      "Si el DPI está vacío se toma del empleado."
+     ],
+     [
+      "Tipo de licencia",
+      "Lista",
+      "B · hasta 3.5 t",
+      "A transporte pesado, B hasta 3.5 t, C livianos, M motocicleta, E maquinaria."
+     ],
+     [
+      "No. de licencia / Licencia vence",
+      "Campo",
+      "2589741630101 · 20/03/{anio}",
+      "Ámbar si vence en menos de 30 días."
+     ],
+     [
+      "Vehículo asignado",
+      "Lista",
+      "V01 · C-482BKL",
+      "Vehículo habitual."
+     ],
+     [
+      "Comisión (%)",
+      "Número",
+      "1",
+      "Se calcula sobre el efectivo cobrado en Productividad por rutero."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Sí",
+      "Solo los activos se asignan a viajes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de la ficha",
+    "filas": [
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "Borra el registro tras confirmar; si ya tiene movimientos, el sistema pide marcarlo inactivo."
+     ],
+     [
+      "Cancelar",
+      "Botón",
+      "",
+      "Descarta el registro nuevo."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda la ficha; avisa «Ya existe un registro con ese código» si el código se repite."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Usuario del sistema",
+    "Un usuario por rutero",
+    "Vacío",
+    "Sin usuario, el celular muestra «Tu usuario no está ligado a un rutero»."
+   ],
+   [
+    "Rol",
+    "PILOTO / AYUDANTE / VENDEDOR / SUPERVISOR",
+    "PILOTO",
+    "Informativo; en el viaje se elige quién es piloto y quién ayudante."
+   ],
+   [
+    "Comisión (%)",
+    "Porcentaje",
+    "0",
+    "Comisión = efectivo cobrado × % ÷ 100."
+   ],
+   [
+    "Alerta de licencia",
+    "Menos de 30 días",
+    "—",
+    "Ámbar por vencer, rojo vencida."
+   ]
+  ],
+  "campos": [
+   [
+    "Rutero",
+    "R01 · CARLOS MÉNDEZ ROSALES",
+    "Piloto."
+   ],
+   [
+    "Usuario",
+    "CMENDEZ",
+    "Ve sus viajes en el celular."
+   ],
+   [
+    "Licencia",
+    "B · vence 20/03/{anio}",
+    "Tipo y vencimiento."
+   ],
+   [
+    "Vehículo",
+    "V01 · C-482BKL",
+    "Asignado."
+   ],
+   [
+    "Comisión",
+    "1 %",
+    "Sobre lo cobrado en efectivo."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · ruteros de {empresa}",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "Rol",
+    "Licencia",
+    "Vehículo",
+    "Usuario"
+   ],
+   "filas": [
+    [
+     "R01",
+     "CARLOS MÉNDEZ ROSALES",
+     "PILOTO",
+     "B",
+     "C-482BKL",
+     "CMENDEZ"
+    ],
+    [
+     "R02",
+     "JOSÉ LUIS AJQUÍ",
+     "AYUDANTE",
+     "",
+     "C-482BKL",
+     "JAJQUI"
+    ],
+    [
+     "R03",
+     "MARVIN ESTRADA",
+     "PILOTO",
+     "B",
+     "P-915DFG",
+     "MESTRADA"
+    ]
+   ],
+   "nota": "Nombres ficticios."
+  }
+ },
+ "dr-puntos": {
+  "puntos": [
+   "Lugares donde se entrega a cada cliente (un cliente puede tener varios), con dirección, referencia, zona, contacto, horario de recepción y minutos de servicio.",
+   "La ubicación se toma con el celular en el lugar («Tomar ubicación aquí») o con un clic en el mapa; sin ubicación, la ruta los coloca al final ordenados por zona.",
+   "Cualquier usuario activo puede georreferenciar (también el rutero); la primera entrega a un punto sin ubicación lo deja ubicado si el GPS tiene precisión de 60 m o mejor."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Puntos de entrega y georreferencia y elige la «Empresa» ({empresa}).",
+   "La primera vez presiona «Desde clientes» y confirma: crea un punto por cada cliente activo que aún no tiene, con su dirección, contacto y teléfono.",
+   "Revisa los indicadores: Puntos de entrega, Georreferenciados y Sin ubicación.",
+   "Para uno nuevo presiona «Nuevo», elige el «Cliente» y escribe el «Nombre del punto *» (si lo dejas vacío toma el nombre del cliente).",
+   "Escribe «Dirección», «Referencia» (por ejemplo «Frente al parque, portón verde»), el «Departamento», el «Municipio» y la «Zona».",
+   "Elige la «Zona de distribución» del catálogo de Zonas y sectores.",
+   "En el lugar, presiona «Tomar ubicación aquí»: se llenan «Latitud» y «Longitud» con la precisión en metros (si el punto ya existe, se guarda de una vez).",
+   "O haz clic en el mapa donde está el negocio: aparece el marcador y el aviso «Ubicación marcada en el mapa: pulsa Guardar».",
+   "Escribe «Contacto», «Teléfono», «Recibe desde», «Recibe hasta» y los «Minutos de servicio» (por omisión 10).",
+   "Presiona «Guardar»."
+  ],
+  "nota": "Latitud y longitud van juntas: escribe ambas o deja ambas vacías. El navegador debe tener permiso de ubicación.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) dueña del catálogo; al cambiarla se recarga la lista."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "GC02",
+      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "ACTIVOS",
+      "ACTIVOS, INACTIVOS o TODOS."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre la ficha en blanco con el código siguiente propuesto (solo con permiso de edición de catálogos)."
+     ],
+     [
+      "Desde clientes",
+      "Botón",
+      "",
+      "Crea un punto de entrega por cada cliente activo que aún no tiene."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Saca la lista visible (con el filtro aplicado) con el encabezado de la empresa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Puntos de entrega",
+      "Indicador",
+      "120",
+      "Total del catálogo."
+     ],
+     [
+      "Georreferenciados",
+      "Indicador",
+      "104 de 120",
+      "Con latitud y longitud."
+     ],
+     [
+      "Sin ubicación",
+      "Indicador",
+      "16",
+      "Faltan por ubicar (se resalta)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas de la lista",
+    "filas": [
+     [
+      "Cliente / punto",
+      "Columna",
+      "TIENDA LA BENDICIÓN",
+      "Nombre del punto."
+     ],
+     [
+      "Dirección",
+      "Columna",
+      "12 CALLE 3-45",
+      "Dirección."
+     ],
+     [
+      "Municipio / Zona",
+      "Columna",
+      "GUATEMALA · CAPITAL · CENTRO SUR",
+      "Ubicación."
+     ],
+     [
+      "GPS",
+      "Columna",
+      "±8 m",
+      "Precisión de la ubicación o «falta»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha",
+    "filas": [
+     [
+      "Cliente",
+      "Lista",
+      "C-0101 · TIENDA LA BENDICIÓN",
+      "Cliente de Facturación; liga la parada con sus facturas."
+     ],
+     [
+      "Nombre del punto *",
+      "Campo",
+      "TIENDA LA BENDICIÓN",
+      "Obligatorio."
+     ],
+     [
+      "Dirección / Referencia",
+      "Campo",
+      "12 CALLE 3-45 · PORTÓN VERDE",
+      "Cómo llegar."
+     ],
+     [
+      "Departamento / Municipio / Zona",
+      "Lista",
+      "GUATEMALA · GUATEMALA · 10",
+      "Ubicación geográfica."
+     ],
+     [
+      "Zona de distribución",
+      "Lista",
+      "GC02 · CAPITAL · CENTRO SUR Y FINANCIERO",
+      "Agrupa el punto en las rutas."
+     ],
+     [
+      "Latitud / Longitud",
+      "Número",
+      "14.6011230 / -90.5098760",
+      "Coordenadas del punto."
+     ],
+     [
+      "Contacto / Teléfono",
+      "Campo",
+      "ENCARGADA · 2333-1020",
+      "Para llamar desde el celular."
+     ],
+     [
+      "Recibe desde / hasta",
+      "Hora",
+      "08:00 / 17:00",
+      "Horario de recepción."
+     ],
+     [
+      "Minutos de servicio",
+      "Número",
+      "10",
+      "Tiempo en la parada; suma al tiempo estimado de la ruta."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Sí",
+      "Solo los activos se agregan a rutas."
+     ],
+     [
+      "Tomar ubicación aquí",
+      "Botón",
+      "",
+      "Toma la posición del dispositivo con su precisión."
+     ],
+     [
+      "Mapa",
+      "Mapa",
+      "",
+      "Clic para marcar el lugar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de la ficha",
+    "filas": [
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "Borra el registro tras confirmar; si ya tiene movimientos, el sistema pide marcarlo inactivo."
+     ],
+     [
+      "Cancelar",
+      "Botón",
+      "",
+      "Descarta el registro nuevo."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda la ficha; avisa «Ya existe un registro con ese código» si el código se repite."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Precisión de la georreferencia",
+    "Metros (±)",
+    "—",
+    "Se guarda con la fecha y el usuario que ubicó el punto."
+   ],
+   [
+    "Georreferencia en la entrega",
+    "Precisión ≤ 60 m",
+    "—",
+    "Si el punto no tenía ubicación, la entrega la deja guardada."
+   ],
+   [
+    "Minutos de servicio",
+    "Número",
+    "10",
+    "Suman al tiempo estimado de la ruta."
+   ],
+   [
+    "Permiso",
+    "Cualquier usuario activo",
+    "—",
+    "Los puntos los mantiene también el rutero."
+   ]
+  ],
+  "campos": [
+   [
+    "Punto",
+    "TIENDA LA BENDICIÓN",
+    "Ligado al cliente."
+   ],
+   [
+    "Dirección",
+    "12 CALLE 3-45, ZONA 10",
+    "Con referencia."
+   ],
+   [
+    "Zona de distribución",
+    "GC02",
+    "Sector de la capital."
+   ],
+   [
+    "GPS",
+    "14.6011230, -90.5098760 (±8 m)",
+    "Tomado en el lugar."
+   ],
+   [
+    "Horario",
+    "08:00 a 17:00 · 10 min",
+    "Recepción y servicio."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · puntos de la ruta Zona 10-14",
+   "columnas": [
+    "Cliente / punto",
+    "Dirección",
+    "Municipio",
+    "Zona",
+    "GPS"
+   ],
+   "filas": [
+    [
+     "TIENDA LA BENDICIÓN",
+     "12 CALLE 3-45, ZONA 10",
+     "GUATEMALA",
+     "GC02",
+     "±8 m"
+    ],
+    [
+     "ABARROTERÍA EL SEMBRADOR",
+     "7A AVENIDA 14-20, ZONA 9",
+     "GUATEMALA",
+     "GC02",
+     "±12 m"
+    ],
+    [
+     "SUPERTIENDA DOÑA MARY",
+     "20 CALLE 10-15, ZONA 10",
+     "GUATEMALA",
+     "GC02",
+     "±6 m"
+    ],
+    [
+     "DEPÓSITO SAN JUDAS",
+     "6A AVENIDA 2-30, ZONA 14",
+     "GUATEMALA",
+     "GC02",
+     "±15 m"
+    ],
+    [
+     "MINISÚPER LA ESQUINA",
+     "4A CALLE 5-10, ZONA 13",
+     "GUATEMALA",
+     "GC02",
+     "falta"
+    ]
+   ],
+   "nota": "Negocios ficticios."
+  }
+ },
+ "dr-rutas": {
+  "puntos": [
+   "Diseño de cada ruta: bodega de salida, vehículo, piloto, ayudante, días de visita, hora de salida y paradas (puntos de entrega) en orden, dibujadas en el mapa.",
+   "«Optimizar recorrido» ordena las paradas para recorrer la menor distancia (vecino más cercano desde la bodega y mejora 2-opt) y muestra el ahorro en km.",
+   "Distancia estimada = distancia en línea recta × 1.35 (rodeo por calles); tiempo = distancia a 25 km/h + los minutos de servicio de cada parada."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Operación › Diseño de rutas y elige la «Empresa» ({empresa}).",
+   "Elige una ruta en «Ruta» o presiona «Nueva ruta» (código propuesto R01, R02…).",
+   "Escribe «Código *» y «Nombre *» (por ejemplo ZONA 10-14 MAÑANA) y elige la «Zona».",
+   "Elige la «Bodega de salida *» (las bodegas móviles de los vehículos no aparecen), el «Vehículo», el «Piloto» y el «Ayudante».",
+   "Marca los «Días de visita» (Lun a Dom), la «Hora de salida» y el «Color»; deja marcadas «Regresa a la bodega» y «Activa».",
+   "Si la bodega aparece «(sin ubicar)», presiona «Ubicar la bodega» y haz clic en el mapa donde está.",
+   "Agrega paradas desde la lista de la derecha: filtra con «Todas las zonas» o «Buscar cliente…» y toca cada punto, o presiona «Todos» para agregar los filtrados.",
+   "Ordena con las flechas subir y bajar, quita con la X, o presiona «Optimizar recorrido».",
+   "Revisa Paradas, Distancia estimada, Tiempo estimado, Sin ubicación y Ahorro de la optimización.",
+   "Presiona «Guardar ruta»; con «PDF» o «Excel» sacas el recorrido con km por tramo y hora estimada de llegada."
+  ],
+  "nota": "Para optimizar se necesitan al menos dos paradas con ubicación; las que no tienen GPS van al final ordenadas por zona. Una ruta con viajes no se elimina: márcala inactiva.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de las rutas."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "R01 · ZONA 10-14 MAÑANA",
+      "Ruta que se ve y edita."
+     ],
+     [
+      "Nueva ruta",
+      "Botón",
+      "",
+      "Abre una ruta en blanco (solo con permiso de edición de catálogos)."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Recorrido con km por tramo, km acumulados y llegada estimada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Encabezado de la ruta",
+    "filas": [
+     [
+      "Código * / Nombre *",
+      "Campo",
+      "R01 · ZONA 10-14 MAÑANA",
+      "Obligatorios; el código no se repite."
+     ],
+     [
+      "Zona",
+      "Lista",
+      "GC02 · CAPITAL · CENTRO SUR Y FINANCIERO",
+      "Zona principal."
+     ],
+     [
+      "Bodega de salida *",
+      "Lista",
+      "01 · BODEGA CENTRAL",
+      "De donde sale la carga; «(sin ubicar)» si no tiene GPS."
+     ],
+     [
+      "Vehículo / Piloto / Ayudante",
+      "Lista",
+      "V01 · C-482BKL · CARLOS MÉNDEZ · JOSÉ LUIS AJQUÍ",
+      "Se copian al viaje del día."
+     ],
+     [
+      "Días de visita",
+      "Casilla",
+      "Lun, Mié, Vie",
+      "Días en que «Generar viajes del día» crea su viaje."
+     ],
+     [
+      "Hora de salida",
+      "Hora",
+      "07:00",
+      "Base de la llegada estimada."
+     ],
+     [
+      "Color",
+      "Color",
+      "#2f6fd6",
+      "Color de la línea en el mapa."
+     ],
+     [
+      "Regresa a la bodega / Activa",
+      "Casilla",
+      "Sí / Sí",
+      "Suma el regreso a la distancia; solo las activas generan viajes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Paradas",
+      "Indicador",
+      "5",
+      "Puntos de la ruta."
+     ],
+     [
+      "Distancia estimada",
+      "Indicador",
+      "18.40 km",
+      "Bodega → paradas → bodega por calles."
+     ],
+     [
+      "Tiempo estimado",
+      "Indicador",
+      "1 h 34 min",
+      "Manejo a 25 km/h más servicio."
+     ],
+     [
+      "Sin ubicación",
+      "Indicador",
+      "0",
+      "Paradas sin GPS."
+     ],
+     [
+      "Ahorro de la optimización",
+      "Indicador",
+      "3.25 km",
+      "Aparece después de optimizar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Mapa y paradas",
+    "filas": [
+     [
+      "Mapa",
+      "Mapa",
+      "",
+      "Bodega (B), paradas numeradas y la línea del recorrido."
+     ],
+     [
+      "Optimizar recorrido",
+      "Botón",
+      "",
+      "Ordena para la menor distancia."
+     ],
+     [
+      "Ubicar la bodega",
+      "Botón",
+      "",
+      "Clic en el mapa para guardar la ubicación de la bodega."
+     ],
+     [
+      "Subir / Bajar / Quitar",
+      "Botón",
+      "",
+      "Cambian el orden o quitan la parada."
+     ],
+     [
+      "Todas las zonas / Buscar cliente…",
+      "Lista",
+      "GC02",
+      "Filtran los puntos libres."
+     ],
+     [
+      "Todos",
+      "Botón",
+      "",
+      "Agrega todos los puntos filtrados."
+     ],
+     [
+      "Eliminar ruta / Cancelar / Guardar ruta",
+      "Botón",
+      "",
+      "Acciones de la ruta."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Factor de rodeo",
+    "1.35",
+    "1.35",
+    "Convierte la línea recta en distancia por calles."
+   ],
+   [
+    "Velocidad promedio",
+    "25 km/h",
+    "25",
+    "Velocidad urbana para el tiempo estimado."
+   ],
+   [
+    "Minutos de servicio",
+    "Del punto de entrega",
+    "10",
+    "Se suman por cada parada."
+   ],
+   [
+    "Regresa a la bodega",
+    "Sí / No",
+    "Sí",
+    "Incluye el último tramo hasta la bodega."
+   ],
+   [
+    "Optimización",
+    "Vecino más cercano + 2-opt",
+    "—",
+    "Hasta 200 vueltas de mejora; requiere dos paradas con GPS."
+   ]
+  ],
+  "campos": [
+   [
+    "Ruta",
+    "R01 · ZONA 10-14 MAÑANA",
+    "Color azul."
+   ],
+   [
+    "Salida",
+    "01 · BODEGA CENTRAL a las 07:00",
+    "Lunes, miércoles y viernes."
+   ],
+   [
+    "Vehículo y personal",
+    "C-482BKL · CARLOS MÉNDEZ · JOSÉ LUIS AJQUÍ",
+    "Se copian al viaje."
+   ],
+   [
+    "Medidas",
+    "5 paradas · 18.40 km · 1 h 34 min",
+    "Tras optimizar: 3.25 km menos."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · recorrido de la ruta R01 (PDF)",
+   "columnas": [
+    "No.",
+    "Cliente / punto",
+    "Zona",
+    "Km tramo",
+    "Km acum.",
+    "Llegada est."
+   ],
+   "filas": [
+    [
+     "1",
+     "TIENDA LA BENDICIÓN",
+     "10",
+     "4.10",
+     "4.10",
+     "07:10"
+    ],
+    [
+     "2",
+     "ABARROTERÍA EL SEMBRADOR",
+     "9",
+     "1.20",
+     "5.30",
+     "07:23"
+    ],
+    [
+     "3",
+     "SUPERTIENDA DOÑA MARY",
+     "10",
+     "2.35",
+     "7.65",
+     "07:38"
+    ],
+    [
+     "4",
+     "DEPÓSITO SAN JUDAS",
+     "14",
+     "1.80",
+     "9.45",
+     "07:53"
+    ],
+    [
+     "5",
+     "MINISÚPER LA ESQUINA",
+     "13",
+     "3.05",
+     "12.50",
+     "08:10"
+    ]
+   ],
+   "nota": "Los 5.90 km del regreso a la bodega completan los 18.40 km. Llegada = salida + km ÷ 25 km/h + 10 min de servicio en cada parada anterior."
+  }
+ },
+ "dr-planificacion": {
+  "puntos": [
+   "Viajes del día: uno por cada ruta activa que sale ese día de la semana, o viajes sin ruta. Cada viaje tiene número correlativo por empresa.",
+   "A cada parada se le agregan las facturas o los productos que se entregan, el documento o pedido, la forma de pago y lo que se debe cobrar.",
+   "«Calcular carga» suma por producto lo de todas las paradas y lo deja como «Pedido» en Carga y despacho."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Operación › Planificación del día y elige la «Empresa» ({empresa}) y la «Fecha».",
+   "Lee la guía: dice cuántas rutas están programadas ese día y cuáles no tienen viaje.",
+   "Presiona «Generar viajes del día»: crea un viaje por cada ruta faltante con su vehículo, bodega, piloto, ayudante, km inicial y las paradas en el orden de la ruta.",
+   "Si necesitas un viaje extra, presiona «Viaje sin ruta» y agrégale paradas.",
+   "Toca el viaje en la tabla y revisa «Vehículo *», «Bodega de salida *», «Piloto», «Ayudante» y «Observaciones».",
+   "Presiona «Traer facturas de los clientes»: agrega a cada parada las facturas de su cliente de los últimos 7 días que no van en otro viaje.",
+   "O en cada parada escribe el «No. de factura» (o serie-número) y Enter, o agrega productos sueltos en «Agregar producto (código o nombre)» y Enter (cada Enter suma 1).",
+   "Ajusta las cantidades, el «Documento / pedido», la forma de pago y «Cobrar Q» de cada parada.",
+   "Agrega paradas con «Agregar parada: cliente o punto de entrega» y Enter, o quítalas con la X.",
+   "Presiona «Guardar» y luego «Calcular carga»; sigue en «Carga y despacho»."
+  ],
+  "nota": "Una factura de contado deja la parada en EFECTIVO con el total a cobrar; una al crédito la deja en CRÉDITO con 0. El viaje solo se edita en estado Planificado o Cargando; «Anular viaje» pide el motivo.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Día que se planifica."
+     ],
+     [
+      "Generar viajes del día",
+      "Botón",
+      "",
+      "Un viaje por cada ruta activa del día de la semana que aún no lo tiene."
+     ],
+     [
+      "Viaje sin ruta",
+      "Botón",
+      "",
+      "Viaje con el primer vehículo activo y la primera bodega; luego se cambian."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla de viajes",
+    "filas": [
+     [
+      "No.",
+      "Columna",
+      "125",
+      "Número correlativo del viaje."
+     ],
+     [
+      "Ruta / Vehículo / Piloto / Ayudante",
+      "Columna",
+      "ZONA 10-14 MAÑANA · C-482BKL",
+      "Datos del viaje."
+     ],
+     [
+      "Paradas",
+      "Columna",
+      "5",
+      "Del viaje abierto."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Planificado",
+      "Planificado, Cargando, En ruta, Cerrado o Anulado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Viaje",
+    "filas": [
+     [
+      "Vehículo * / Bodega de salida *",
+      "Lista",
+      "V01 · C-482BKL / 01 · BODEGA CENTRAL",
+      "Obligatorios."
+     ],
+     [
+      "Piloto / Ayudante",
+      "Lista",
+      "CARLOS MÉNDEZ / JOSÉ LUIS AJQUÍ",
+      "Ruteros activos."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "SALIR ANTES POR CIERRE DE CALLE",
+      "Hasta 200 caracteres."
+     ],
+     [
+      "Anular viaje",
+      "Botón",
+      "",
+      "Pide el motivo y deja el viaje ANULADO."
+     ],
+     [
+      "Traer facturas de los clientes",
+      "Botón",
+      "",
+      "Facturas de los últimos 7 días de los clientes de las paradas."
+     ],
+     [
+      "Calcular carga",
+      "Botón",
+      "",
+      "Guarda y suma lo pedido por producto."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda el viaje, las paradas y las cantidades."
+     ]
+    ]
+   },
+   {
+    "grupo": "Cada parada",
+    "filas": [
+     [
+      "Documento / pedido",
+      "Campo",
+      "FACT A-1520",
+      "Se llena solo al agregar una factura."
+     ],
+     [
+      "Forma de pago",
+      "Lista",
+      "EFECTIVO",
+      "CRÉDITO, EFECTIVO, CHEQUE, TRANSFERENCIA o TARJETA."
+     ],
+     [
+      "Cobrar Q",
+      "Número",
+      "1,250.00",
+      "Lo que el rutero debe cobrar."
+     ],
+     [
+      "Productos",
+      "Columna",
+      "ACE-001 · ACEITE VEGETAL 1 L · 12",
+      "Marca «factura» si vienen de una factura."
+     ],
+     [
+      "Agregar producto (código o nombre)",
+      "Campo",
+      "ACE-001",
+      "Enter agrega 1 o suma 1 al producto suelto."
+     ],
+     [
+      "No. de factura",
+      "Campo",
+      "A-1520",
+      "Enter trae las líneas de la factura con inventario."
+     ],
+     [
+      "Quitar parada / producto",
+      "Botón",
+      "",
+      "La X de cada parada o producto."
+     ],
+     [
+      "Agregar parada",
+      "Campo",
+      "MINISÚPER LA ESQUINA",
+      "Punto de entrega de la lista + Enter."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Día de la semana",
+    "Lun a Dom",
+    "Según la fecha",
+    "Solo las rutas activas con ese día generan viaje."
+   ],
+   [
+    "Facturas a traer",
+    "Últimos 7 días, no anuladas",
+    "—",
+    "De los clientes de las paradas y que no estén ya en un viaje."
+   ],
+   [
+    "Forma de pago de la factura",
+    "CONTADO → EFECTIVO; otra → CRÉDITO",
+    "—",
+    "Contado deja «Cobrar Q» con el total de las facturas."
+   ],
+   [
+    "Estados editables",
+    "PLANIFICADO / CARGANDO",
+    "PLANIFICADO",
+    "En ruta, cerrado o anulado ya no se cambia."
+   ],
+   [
+    "Km inicial",
+    "Kilometraje actual del vehículo",
+    "—",
+    "Se copia al crear el viaje."
+   ]
+  ],
+  "campos": [
+   [
+    "Viaje",
+    "No. 125 · {hoy}",
+    "Ruta R01 · ZONA 10-14 MAÑANA."
+   ],
+   [
+    "Vehículo y bodega",
+    "V01 · C-482BKL · 01 · BODEGA CENTRAL",
+    "Copiados de la ruta."
+   ],
+   [
+    "Personal",
+    "CARLOS MÉNDEZ ROSALES · JOSÉ LUIS AJQUÍ",
+    "Piloto y ayudante."
+   ],
+   [
+    "Paradas",
+    "5 (4 con factura y 1 con pedido)",
+    "En el orden de la ruta."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · paradas del viaje 125",
+   "columnas": [
+    "#",
+    "Cliente",
+    "Documento",
+    "Pago",
+    "Cobrar Q",
+    "Productos (unidades)"
+   ],
+   "filas": [
+    [
+     "1",
+     "TIENDA LA BENDICIÓN",
+     "FACT A-1520",
+     "EFECTIVO",
+     "1,250.00",
+     "72"
+    ],
+    [
+     "2",
+     "ABARROTERÍA EL SEMBRADOR",
+     "FACT A-1521",
+     "CRÉDITO",
+     "0.00",
+     "72"
+    ],
+    [
+     "3",
+     "SUPERTIENDA DOÑA MARY",
+     "FACT A-1522",
+     "EFECTIVO",
+     "860.00",
+     "38"
+    ],
+    [
+     "4",
+     "DEPÓSITO SAN JUDAS",
+     "FACT A-1523",
+     "EFECTIVO",
+     "540.00",
+     "42"
+    ],
+    [
+     "5",
+     "MINISÚPER LA ESQUINA",
+     "PED-88",
+     "EFECTIVO",
+     "420.00",
+     "54"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total (5 paradas)",
+    "",
+    "",
+    "3,070.00",
+    "278"
+   ],
+   "nota": "«Calcular carga» deja 5 productos con 278 unidades pedidas: aceite 48, arroz 100, azúcar 40, frijol 60 y harina 30."
+  }
+ },
+ "dr-carga": {
+  "puntos": [
+   "Carga del vehículo con el lector de código de barras: cada lectura suma 1 a «Cargado» y se compara con lo «Pedido» y con la existencia de la bodega de salida.",
+   "«Despachar» crea y opera en Inventarios el traslado de la bodega de salida a la bodega móvil del vehículo con lo cargado; el viaje pasa a «En ruta».",
+   "«Manifiesto de carga» imprime lo pedido y cargado con su costo y firmas de bodega, piloto y supervisor."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Operación › Carga y despacho y elige la «Empresa» ({empresa}) y la «Fecha».",
+   "Elige el «Viaje»: aparece el primero sin cerrar del día.",
+   "Revisa el encabezado (ruta, vehículo, bodega, piloto) y los indicadores Productos, Pedido, Cargado y Faltan por cargar.",
+   "Con el cursor en la barra «Escanee cada producto que sube al vehículo», escanea cada unidad: suena un tono y aparece «cargado X de Y».",
+   "Si un producto no estaba pedido se agrega con la marca «no pedido»; si cargas más de lo pedido o más de la existencia, el mensaje lo advierte.",
+   "Corrige a mano «Cargado» o escribe el «Lote» en la fila; o presiona «Cargar todo lo pedido» si se cargó completo.",
+   "Escribe el «Km de salida» del odómetro.",
+   "Presiona «Despachar» y confirma; si la bodega no alcanza, el sistema pregunta si despachas de todas formas (la bodega queda en negativo).",
+   "Elige el formato y presiona «Manifiesto de carga» para firmarlo con el piloto.",
+   "Si hubo un error y aún no hay entregas, «Revertir despacho» anula el traslado y la carga vuelve a la bodega."
+  ],
+  "nota": "Al cargar el primer producto el viaje pasa de Planificado a Cargando. Solo se despacha con al menos un producto cargado.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa / Fecha",
+      "Lista",
+      "{empresa} · {hoy}",
+      "Viajes del día (no anulados)."
+     ],
+     [
+      "Viaje",
+      "Lista",
+      "No. 125 · ZONA 10-14 MAÑANA · C-482BKL · Cargando",
+      "Viaje a cargar."
+     ],
+     [
+      "Formato",
+      "Lista",
+      "PDF",
+      "PDF o EXCEL del manifiesto."
+     ],
+     [
+      "Manifiesto de carga",
+      "Botón",
+      "",
+      "Imprime la carga con totales y firmas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Encabezado e indicadores",
+    "filas": [
+     [
+      "Km de salida",
+      "Número",
+      "45210.0",
+      "Odómetro al salir; se propone el km actual del vehículo."
+     ],
+     [
+      "Cargar todo lo pedido",
+      "Botón",
+      "",
+      "Iguala Cargado a Pedido en todas las filas."
+     ],
+     [
+      "Despachar",
+      "Botón",
+      "",
+      "Traslado bodega → vehículo y viaje En ruta."
+     ],
+     [
+      "Revertir despacho",
+      "Botón",
+      "",
+      "Solo en ruta y sin entregas registradas."
+     ],
+     [
+      "Productos / Pedido / Cargado",
+      "Indicador",
+      "5 · 278 · 278 · 100 %",
+      "Avance de la carga."
+     ],
+     [
+      "Faltan por cargar",
+      "Indicador",
+      "0",
+      "Filas con cargado menor que pedido."
+     ],
+     [
+      "Sin existencia suficiente",
+      "Indicador",
+      "1",
+      "Aparece si se carga más de lo que hay en la bodega."
+     ],
+     [
+      "Capacidad",
+      "Indicador",
+      "4,500 kg",
+      "Del vehículo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla de carga",
+    "filas": [
+     [
+      "Lector",
+      "Campo",
+      "7401234500011",
+      "Código de barras o código del producto + Enter."
+     ],
+     [
+      "Código / Producto",
+      "Columna",
+      "ACE-001 · ACEITE VEGETAL 1 L",
+      "Con su código de barras."
+     ],
+     [
+      "Lote",
+      "Campo",
+      "L2412",
+      "Lote cargado."
+     ],
+     [
+      "Pedido / Cargado",
+      "Número",
+      "48 / 48",
+      "Cargado se edita a mano."
+     ],
+     [
+      "Falta",
+      "Columna",
+      "✓",
+      "Rojo si falta, ámbar si sobra."
+     ],
+     [
+      "Existencia en bodega",
+      "Columna",
+      "320",
+      "Existencia en la bodega de salida."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Quita la fila."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Estados",
+    "PLANIFICADO → CARGANDO → EN RUTA",
+    "—",
+    "Se carga en Planificado o Cargando; despachar deja En ruta."
+   ],
+   [
+    "Existencia",
+    "Bodega de salida",
+    "—",
+    "Si no alcanza, despachar pide confirmar y la bodega puede quedar negativa."
+   ],
+   [
+    "Traslado",
+    "Bodega de salida → bodega móvil",
+    "—",
+    "Documento TRASLADO «DESPACHO VIAJE n · RUTA …» operado en Inventarios."
+   ],
+   [
+    "Costo",
+    "Precio de costo del producto",
+    "—",
+    "Valoriza el traslado y el manifiesto."
+   ]
+  ],
+  "campos": [
+   [
+    "Viaje",
+    "No. 125 · {hoy}",
+    "Ruta ZONA 10-14 MAÑANA."
+   ],
+   [
+    "Vehículo",
+    "V01 · C-482BKL",
+    "Bodega móvil 07."
+   ],
+   [
+    "Km de salida",
+    "45,210.0",
+    "Odómetro."
+   ],
+   [
+    "Traslado",
+    "No. 342 · BODEGA CENTRAL → VEHÍCULO C-482BKL",
+    "Creado al despachar."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · manifiesto de carga del viaje 125",
+   "columnas": [
+    "Código",
+    "Producto",
+    "Pedido",
+    "Cargado",
+    "Diferencia",
+    "Costo",
+    "Valor cargado"
+   ],
+   "filas": [
+    [
+     "ACE-001",
+     "ACEITE VEGETAL 1 L",
+     "48",
+     "48",
+     "0",
+     "14.50",
+     "696.00"
+    ],
+    [
+     "ARR-002",
+     "ARROZ BLANCO 1 LB",
+     "100",
+     "100",
+     "0",
+     "4.25",
+     "425.00"
+    ],
+    [
+     "AZU-003",
+     "AZÚCAR 5 LB",
+     "40",
+     "40",
+     "0",
+     "19.00",
+     "760.00"
+    ],
+    [
+     "FRI-004",
+     "FRIJOL NEGRO 1 LB",
+     "60",
+     "60",
+     "0",
+     "7.80",
+     "468.00"
+    ],
+    [
+     "HAR-005",
+     "HARINA DE MAÍZ 1 LB",
+     "30",
+     "30",
+     "0",
+     "5.40",
+     "162.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "278",
+    "278",
+    "",
+    "",
+    "2,511.00"
+   ],
+   "nota": "En PDF lleva las firmas Entregó (bodega), Recibió (piloto) y Vo. Bo. supervisor."
+  }
+ },
+ "dr-entregas": {
+  "puntos": [
+   "Pantalla para el celular del rutero: sus viajes en ruta con las paradas en orden, navegación con Google Maps o Waze, llamada al cliente, entrega escaneando, cobro, foto y firma.",
+   "Al confirmar se guarda la posición GPS de la entrega y a qué distancia quedó del punto registrado; mientras la pantalla está abierta se guarda la posición del vehículo cada minuto o al moverse más de 150 m.",
+   "El rutero ve solo los viajes donde su usuario es piloto o ayudante; quien tiene permiso de edición de catálogos ve todos y elige el viaje."
+  ],
+  "pasos": [
+   "En el celular entra a Distribución y Rutas › Registros › Operación › Entregas (celular) y permite el acceso a la ubicación.",
+   "Si tienes varios viajes en ruta, elige el «Viaje»; arriba ves el avance (paradas hechas) y el efectivo cobrado.",
+   "Toca la parada pendiente (se abre sola la primera) y presiona «Maps» o «Waze» para navegar, o «Llamar» al cliente.",
+   "Si el cliente no tiene ubicación, en el lugar presiona «Guardar ubicación del cliente».",
+   "Escanea en «Escanee lo que entrega» cada unidad entregada, o ajusta «Entrega» con − y + (por omisión se propone lo pedido).",
+   "Elige el «Resultado»: Entregada completa, Entrega parcial o Rechazada / no recibió; para parcial o rechazo elige el «Motivo».",
+   "Revisa la «Forma de pago» y escribe «Cobrado Q».",
+   "Escribe «Recibió (nombre)» y «Observaciones», toma la «Foto» y pide la firma del cliente en el recuadro.",
+   "Presiona «Confirmar entrega»: la parada cambia de color y se abre la siguiente."
+  ],
+  "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica.",
+  "elementos": [
+   {
+    "grupo": "Encabezado",
+    "filas": [
+     [
+      "Viaje",
+      "Lista",
+      "No. 125 · C-482BKL · CARLOS MÉNDEZ",
+      "Solo si hay varios viajes en ruta."
+     ],
+     [
+      "GPS",
+      "Indicador",
+      "GPS ±9 m",
+      "Precisión actual o «Sin GPS»."
+     ],
+     [
+      "Avance",
+      "Indicador",
+      "3 de 5 paradas",
+      "Paradas hechas."
+     ],
+     [
+      "Efectivo",
+      "Indicador",
+      "Q 1,978.00",
+      "Efectivo de las paradas hechas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Parada abierta",
+    "filas": [
+     [
+      "Maps / Waze",
+      "Botón",
+      "",
+      "Navegación al punto (si tiene ubicación)."
+     ],
+     [
+      "Guardar ubicación del cliente",
+      "Botón",
+      "",
+      "Georreferencia el punto con el celular."
+     ],
+     [
+      "Llamar",
+      "Botón",
+      "",
+      "Llama al teléfono del punto."
+     ],
+     [
+      "Documento",
+      "Texto",
+      "FACT A-1522",
+      "Documento de la parada."
+     ],
+     [
+      "Lector",
+      "Campo",
+      "7401234500035",
+      "La primera lectura de un producto empieza en 0 y cada lectura suma 1."
+     ],
+     [
+      "Producto / Pedido / Entrega",
+      "Columna",
+      "AZÚCAR 5 LB · 12 · 6",
+      "Con botones − y +."
+     ],
+     [
+      "Resultado",
+      "Lista",
+      "Entrega parcial",
+      "Entregada completa, Entrega parcial o Rechazada / no recibió."
+     ],
+     [
+      "Motivo",
+      "Lista",
+      "PRODUCTO DAÑADO",
+      "Cliente cerrado, no tiene dinero, no hizo el pedido, producto dañado o equivocado, precio no acordado, dirección no encontrada, fuera de horario u otro."
+     ],
+     [
+      "Forma de pago",
+      "Lista",
+      "EFECTIVO",
+      "EFECTIVO, CRÉDITO, CHEQUE, TRANSFERENCIA o TARJETA."
+     ],
+     [
+      "Cobrado Q",
+      "Número",
+      "728.00",
+      "Lo cobrado en la parada."
+     ],
+     [
+      "Recibió (nombre) / Observaciones",
+      "Campo",
+      "MARÍA LÓPEZ · 6 BOLSAS ROTAS",
+      "Quién recibió."
+     ],
+     [
+      "Foto",
+      "Botón",
+      "",
+      "Cámara del celular; se reduce a 1280 px."
+     ],
+     [
+      "Firma del cliente",
+      "Campo",
+      "",
+      "Recuadro para firmar; el borrador la limpia."
+     ],
+     [
+      "Confirmar entrega",
+      "Botón",
+      "",
+      "Guarda resultado, cantidades, cobro, GPS, foto y firma."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Viajes visibles",
+    "EN RUTA donde el usuario es piloto o ayudante",
+    "—",
+    "El viaje aparece cuando bodega lo despacha."
+   ],
+   [
+    "Rastreo del vehículo",
+    "Cada 60 s o > 150 m",
+    "—",
+    "Solo mientras la pantalla está abierta."
+   ],
+   [
+    "Distancia al punto",
+    "Alerta > 300 m",
+    "—",
+    "Se guarda en metros y se ve en el cierre."
+   ],
+   [
+    "Georreferencia automática",
+    "Precisión ≤ 60 m",
+    "—",
+    "Primera entrega a un punto sin ubicación."
+   ],
+   [
+    "Evidencia",
+    "Foto JPEG y firma PNG",
+    "—",
+    "Se guardan en el almacenamiento «distribucion» de Supabase."
+   ]
+  ],
+  "campos": [
+   [
+    "Parada",
+    "3 · SUPERTIENDA DOÑA MARY",
+    "FACT A-1522."
+   ],
+   [
+    "Resultado",
+    "Parcial · PRODUCTO DAÑADO",
+    "Azúcar: pedido 12, entregado 6."
+   ],
+   [
+    "Cobro",
+    "EFECTIVO Q 728.00",
+    "Q 860.00 menos 6 × Q 22.00."
+   ],
+   [
+    "Evidencia",
+    "Foto, firma y GPS ±9 m a 14 m del punto",
+    "Hora 07:41."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · resultado de las entregas del viaje 125",
+   "columnas": [
+    "#",
+    "Cliente",
+    "Resultado",
+    "Motivo",
+    "Pago",
+    "Cobrado Q"
+   ],
+   "filas": [
+    [
+     "1",
+     "TIENDA LA BENDICIÓN",
+     "Entregada",
+     "",
+     "EFECTIVO",
+     "1,250.00"
+    ],
+    [
+     "2",
+     "ABARROTERÍA EL SEMBRADOR",
+     "Entregada",
+     "",
+     "CRÉDITO",
+     "0.00"
+    ],
+    [
+     "3",
+     "SUPERTIENDA DOÑA MARY",
+     "Parcial",
+     "PRODUCTO DAÑADO",
+     "EFECTIVO",
+     "728.00"
+    ],
+    [
+     "4",
+     "DEPÓSITO SAN JUDAS",
+     "Rechazada",
+     "CLIENTE CERRADO",
+     "EFECTIVO",
+     "0.00"
+    ],
+    [
+     "5",
+     "MINISÚPER LA ESQUINA",
+     "Entregada",
+     "",
+     "EFECTIVO",
+     "420.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "Efectivo cobrado",
+    "",
+    "",
+    "",
+    "2,398.00"
+   ]
+  }
+ },
+ "dr-cierre": {
+  "puntos": [
+   "Cierre de cada viaje despachado: lo entregado, parcial, rechazado y no visitado; el efectivo cobrado contra el recibido en caja; kilometraje, combustible y viáticos.",
+   "Al cerrar, las paradas pendientes quedan «No visitada», lo no entregado y lo entregado con factura regresan a la bodega de salida (traslado) y lo entregado sin factura sale del vehículo (ajuste «ENTREGA EN RUTA»).",
+   "El lector permite contar lo que regresa del vehículo para verificar la devolución antes de cerrar."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Cierre › Cierre diario de rutas, elige la «Empresa» ({empresa}) y la «Fecha».",
+   "Si aparece el aviso rojo de viajes de días anteriores sin cerrar, ciérralos primero cambiando la fecha.",
+   "Toca el viaje en la tabla (se abre el primero en ruta) y revisa Entregadas, Parciales, Rechazadas, Pendientes, Efectividad y Efectivo a liquidar.",
+   "Escanea en «Escanee lo que regresa del vehículo» cada unidad devuelta: la columna «Contado» se pone verde si cuadra con «Debe regresar» y roja si no.",
+   "Revisa la tabla de paradas con hora, distancia al punto, pago, cobrado y la foto o firma (íconos).",
+   "En «Liquidación del rutero» escribe el «Efectivo recibido en caja *» (0 si no entregó efectivo): la «Diferencia» muestra faltante o sobrante.",
+   "Escribe el «Km final», «Combustible (galones)», «Combustible (Q)», «Viáticos (Q)» y «Observaciones».",
+   "Deja marcada la casilla de dar salida a lo entregado sin factura (desmárcala solo si eso se facturará después).",
+   "Presiona «Cerrar ruta», lee el resumen (paradas no visitadas, efectivo, diferencia) y confirma.",
+   "Elige el formato y presiona «Liquidación» para imprimir el acta con firmas del piloto, caja y bodega."
+  ],
+  "nota": "No se cierra si hay productos con más entregado que cargado ni si el km final es menor que el inicial. «Reabrir» (con motivo) revierte y anula la devolución y la salida en Inventarios y deja el viaje en ruta.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa / Fecha",
+      "Lista",
+      "{empresa} · {hoy}",
+      "Viajes en ruta o cerrados de la fecha."
+     ],
+     [
+      "Formato",
+      "Lista",
+      "PDF",
+      "PDF o EXCEL del acta."
+     ],
+     [
+      "Liquidación",
+      "Botón",
+      "",
+      "Acta del viaje con paradas, productos y firmas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Viajes e indicadores",
+    "filas": [
+     [
+      "No. / Ruta / Vehículo / Piloto / Estado",
+      "Columna",
+      "125 · ZONA 10-14 MAÑANA · En ruta",
+      "Viajes del día."
+     ],
+     [
+      "Diferencia",
+      "Columna",
+      "-20.00",
+      "De los viajes cerrados (rojo si falta)."
+     ],
+     [
+      "Entregadas / Parciales / Rechazadas",
+      "Indicador",
+      "3 de 5 · 1 · 1",
+      "Resultado de las paradas."
+     ],
+     [
+      "Pendientes / No visitadas",
+      "Indicador",
+      "0",
+      "Pendientes antes de cerrar; no visitadas después."
+     ],
+     [
+      "Efectividad",
+      "Indicador",
+      "80 %",
+      "(Entregadas + parciales) ÷ paradas."
+     ],
+     [
+      "Efectivo a liquidar",
+      "Indicador",
+      "Q 2,398.00",
+      "Cobros en EFECTIVO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Productos",
+    "filas": [
+     [
+      "Lector",
+      "Campo",
+      "7401234500011",
+      "Cuenta lo que regresa."
+     ],
+     [
+      "Producto / Cargado / Entregado",
+      "Columna",
+      "ACEITE VEGETAL 1 L · 48 · 36",
+      "Por producto."
+     ],
+     [
+      "Debe regresar / Devuelto",
+      "Columna",
+      "12",
+      "Cargado − entregado."
+     ],
+     [
+      "Contado",
+      "Columna",
+      "12",
+      "Lo escaneado; verde si cuadra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Liquidación del rutero",
+    "filas": [
+     [
+      "Efectivo cobrado / Cheques / Transferencias / tarjeta / Al crédito",
+      "Texto",
+      "Q 2,398.00 · 0.00 · 0.00 · 0.00",
+      "Cobros por forma de pago."
+     ],
+     [
+      "Efectivo recibido en caja *",
+      "Número",
+      "2,378.00",
+      "Lo que entregó el piloto."
+     ],
+     [
+      "Diferencia",
+      "Indicador",
+      "Q -20.00 faltante",
+      "Recibido − cobrado."
+     ],
+     [
+      "Km inicial / Km final",
+      "Número",
+      "45,210.0 / 45,268.5",
+      "El final actualiza el vehículo."
+     ],
+     [
+      "Combustible (galones) / (Q)",
+      "Número",
+      "5.20 / 160.00",
+      "Consumo del viaje."
+     ],
+     [
+      "Viáticos (Q)",
+      "Número",
+      "75.00",
+      "Gastos de alimentación."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "FALTANTE DESCONTADO EN PLANILLA",
+      "Notas del cierre."
+     ],
+     [
+      "Dar salida del vehículo a lo entregado sin factura",
+      "Casilla",
+      "Sí",
+      "Lo facturado ya salió del inventario con la factura."
+     ],
+     [
+      "Cerrar ruta / Reabrir",
+      "Botón",
+      "",
+      "Cierra o reabre con motivo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paradas",
+    "filas": [
+     [
+      "# / Cliente / Documento / Resultado / Motivo",
+      "Columna",
+      "3 · SUPERTIENDA DOÑA MARY · Parcial",
+      "Resultado de cada parada."
+     ],
+     [
+      "Hora / A (m)",
+      "Columna",
+      "07:41 · 14",
+      "Hora de la entrega y distancia al punto (ámbar > 300 m)."
+     ],
+     [
+      "Pago / Cobrado",
+      "Columna",
+      "EFECTIVO · 728.00",
+      "Cobro registrado."
+     ],
+     [
+      "Evidencia",
+      "Botón",
+      "",
+      "Abre la foto o la firma por 5 minutos."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Efectivo esperado",
+    "Suma de cobros en EFECTIVO",
+    "—",
+    "Diferencia = recibido − esperado (negativa = faltante)."
+   ],
+   [
+    "Paradas pendientes",
+    "Quedan NO VISITADA",
+    "Motivo «NO SE VISITÓ»",
+    "Al confirmar el cierre."
+   ],
+   [
+    "Regreso a bodega",
+    "TRASLADO vehículo → bodega de salida",
+    "—",
+    "Lo devuelto más lo entregado con factura."
+   ],
+   [
+    "Salida por entregas",
+    "AJUSTE PRODUCTO (disminuir)",
+    "Motivo ENTREGA EN RUTA",
+    "Lo entregado sin factura; el motivo se crea si no existe."
+   ],
+   [
+    "Dar salida sin factura",
+    "Sí / No",
+    "Sí",
+    "Con No, todo lo cargado regresa a la bodega."
+   ],
+   [
+    "Kilometraje",
+    "Km final ≥ km inicial",
+    "—",
+    "Actualiza el kilometraje actual del vehículo."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del cierre · viaje 125",
+   "puntos": [
+    "El viaje queda CERRADO con Cerró (usuario y hora), efectivo esperado Q 2,398.00, recibido Q 2,378.00 y diferencia Q -20.00 (faltante).",
+    "Traslado 343 VEHÍCULO C-482BKL → BODEGA CENTRAL con 224 unidades: 48 devueltas y 176 entregadas con factura (ya descargadas por las facturas).",
+    "Ajuste 58 «ENTREGAS SIN FACTURA VIAJE 125» por las 54 unidades del pedido PED-88; el vehículo queda en 45,268.5 km (58.5 km recorridos)."
+   ],
+   "columnas": [
+    "Producto",
+    "Cargado",
+    "Entregado",
+    "Devuelto",
+    "Costo",
+    "Valor devuelto"
+   ],
+   "filas": [
+    [
+     "ACEITE VEGETAL 1 L",
+     "48",
+     "36",
+     "12",
+     "14.50",
+     "174.00"
+    ],
+    [
+     "ARROZ BLANCO 1 LB",
+     "100",
+     "80",
+     "20",
+     "4.25",
+     "85.00"
+    ],
+    [
+     "AZÚCAR 5 LB",
+     "40",
+     "34",
+     "6",
+     "19.00",
+     "114.00"
+    ],
+    [
+     "FRIJOL NEGRO 1 LB",
+     "60",
+     "50",
+     "10",
+     "7.80",
+     "78.00"
+    ],
+    [
+     "HARINA DE MAÍZ 1 LB",
+     "30",
+     "30",
+     "0",
+     "5.40",
+     "0.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "278",
+    "230",
+    "48",
+    "",
+    "451.00"
+   ],
+   "nota": "Efectividad 80 %: 3 entregadas y 1 parcial de 5 paradas. Efectivo = 1,250.00 + 728.00 + 420.00."
+  }
+ },
+ "dr-mapa": {
+  "puntos": [
+   "Mapa con los viajes del día (cargando, en ruta o cerrados): última posición de cada vehículo con su placa, el recorrido GPS (línea punteada) y cada parada con el color de su estado.",
+   "Gris pendiente, verde entregada, naranja parcial y rojo rechazada o no visitada; al tocar un marcador se ve el cliente, la hora y el motivo.",
+   "La lista lateral muestra por viaje la ruta, el estado, la placa y el piloto, el avance y hace cuántos minutos llegó la última señal GPS."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Seguimiento › Mapa en vivo y elige la «Empresa» ({empresa}).",
+   "Deja la «Fecha» de hoy: el mapa se actualiza solo cada 30 segundos.",
+   "Revisa la lista: «3 de 5 paradas · GPS hace 2 min»; «(sin señal)» indica más de 15 minutos sin posición de un viaje en ruta.",
+   "Toca un camión para ver placa, hora de la posición y velocidad; toca una parada para ver su estado.",
+   "Presiona «Actualizar» para refrescar en el momento.",
+   "Cambia la «Fecha» para revisar el recorrido de un día anterior (sin actualización automática)."
+  ],
+  "nota": "El recorrido se registra solo mientras el rutero tiene abierta «Entregas (celular)». Las entregas se dibujan donde se confirmaron (GPS de la entrega).",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Día que se muestra."
+     ],
+     [
+      "Actualizado",
+      "Texto",
+      "Actualizado 10:42 · cada 30 s",
+      "Hora de la última lectura."
+     ],
+     [
+      "Actualizar",
+      "Botón",
+      "",
+      "Vuelve a leer posiciones y paradas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Mapa",
+    "filas": [
+     [
+      "Camión",
+      "Mapa",
+      "C-482BKL",
+      "Última posición, hora y velocidad."
+     ],
+     [
+      "Recorrido",
+      "Mapa",
+      "",
+      "Línea punteada con el color de la ruta."
+     ],
+     [
+      "Paradas",
+      "Mapa",
+      "1 a 5",
+      "Número y color del estado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Lista de viajes",
+    "filas": [
+     [
+      "Ruta y estado",
+      "Texto",
+      "ZONA 10-14 MAÑANA · En ruta",
+      "Con el color de la ruta."
+     ],
+     [
+      "Placa · piloto",
+      "Texto",
+      "C-482BKL · CARLOS MÉNDEZ ROSALES",
+      "Vehículo y piloto."
+     ],
+     [
+      "Avance",
+      "Indicador",
+      "3 de 5 paradas · GPS hace 2 min",
+      "Barra de progreso y última señal."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Actualización automática",
+    "Cada 30 s",
+    "Solo con la fecha de hoy",
+    "Otras fechas se refrescan con «Actualizar»."
+   ],
+   [
+    "Viajes",
+    "CARGANDO / EN RUTA / CERRADO",
+    "—",
+    "Planificados y anulados no se dibujan."
+   ],
+   [
+    "Sin señal",
+    "Más de 15 min",
+    "—",
+    "Se marca en ámbar en viajes en ruta."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · lista del mapa en vivo",
+   "columnas": [
+    "Ruta",
+    "Estado",
+    "Placa · piloto",
+    "Avance",
+    "Última señal"
+   ],
+   "filas": [
+    [
+     "ZONA 10-14 MAÑANA",
+     "En ruta",
+     "C-482BKL · CARLOS MÉNDEZ ROSALES",
+     "3 de 5",
+     "hace 2 min"
+    ],
+    [
+     "MIXCO - VILLA NUEVA",
+     "En ruta",
+     "P-915DFG · MARVIN ESTRADA",
+     "2 de 6",
+     "hace 18 min (sin señal)"
+    ],
+    [
+     "CARRETERA A EL SALVADOR",
+     "Cerrado",
+     "C-733HJK · EDGAR PÉREZ",
+     "4 de 4",
+     "hace 95 min"
+    ]
+   ]
+  },
+  "voz": "Dos viajes van en ruta; el de Mixco y Villa Nueva lleva dieciocho minutos sin señal de GPS."
+ },
+ "dr-tablero": {
+  "puntos": [
+   "Avance del día por viaje con indicadores de viajes, entregas, efectividad, kilómetros y efectivo cobrado.",
+   "Para los viajes en ruta de hoy compara el avance real con el esperado según la hora de salida y el tiempo estimado de la ruta: más de 20 minutos de diferencia se marca «Atraso».",
+   "Gráficas de los últimos 7 días: efectividad de entrega por ruta y motivos de no entrega."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Seguimiento › Tablero de distribución y elige la «Empresa» ({empresa}).",
+   "Elige la «Fecha» (hoy por omisión).",
+   "Revisa los indicadores: Viajes, En ruta, Entregas, Efectividad, Km recorridos y Efectivo cobrado.",
+   "Revisa la tabla: avance de cada viaje y su estado («En ruta · a tiempo», «Atraso N min» o el estado del viaje).",
+   "Revisa las gráficas de efectividad por ruta y de motivos de no entrega para corregir rutas o clientes.",
+   "Presiona «Actualizar» para recalcular."
+  ],
+  "nota": "Efectividad = (entregadas + parciales) ÷ paradas ya visitadas. Km recorridos solo cuenta los viajes con km inicial y final.",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa / Fecha",
+      "Lista",
+      "{empresa} · {hoy}",
+      "Día del tablero."
+     ],
+     [
+      "Actualizar",
+      "Botón",
+      "",
+      "Recalcula."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Viajes / En ruta",
+      "Indicador",
+      "3 / 2",
+      "Viajes no anulados del día."
+     ],
+     [
+      "Entregas",
+      "Indicador",
+      "9 / 15",
+      "Paradas visitadas ÷ total."
+     ],
+     [
+      "Efectividad",
+      "Indicador",
+      "88.9 %",
+      "Entregadas y parciales ÷ visitadas."
+     ],
+     [
+      "Km recorridos",
+      "Indicador",
+      "64",
+      "Km final − km inicial."
+     ],
+     [
+      "Efectivo cobrado",
+      "Indicador",
+      "Q 3,870.00",
+      "Cobros en efectivo de paradas entregadas o parciales."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla y gráficas",
+    "filas": [
+     [
+      "No. / Ruta / Vehículo / Piloto",
+      "Columna",
+      "126 · MIXCO - VILLA NUEVA",
+      "Datos del viaje."
+     ],
+     [
+      "Avance",
+      "Columna",
+      "2 / 6",
+      "Con barra de progreso."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Atraso 35 min",
+      "Atraso si pasa de 20 minutos."
+     ],
+     [
+      "Efectividad de entrega por ruta · últimos 7 días (%)",
+      "Gráfica",
+      "",
+      "Barras por ruta."
+     ],
+     [
+      "Motivos de no entrega · últimos 7 días",
+      "Gráfica",
+      "",
+      "Barras por motivo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Atraso",
+    "> 20 min",
+    "—",
+    "Esperado = minutos desde la salida ÷ tiempo estimado; real = paradas hechas ÷ paradas."
+   ],
+   [
+    "Período de gráficas",
+    "Últimos 7 días",
+    "Hasta la fecha elegida",
+    "Viajes no anulados."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · tablero del día",
+   "columnas": [
+    "No.",
+    "Ruta",
+    "Vehículo",
+    "Piloto",
+    "Avance",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "125",
+     "ZONA 10-14 MAÑANA",
+     "C-482BKL",
+     "CARLOS MÉNDEZ ROSALES",
+     "3 / 5",
+     "En ruta · a tiempo"
+    ],
+    [
+     "126",
+     "MIXCO - VILLA NUEVA",
+     "P-915DFG",
+     "MARVIN ESTRADA",
+     "2 / 6",
+     "Atraso 35 min"
+    ],
+    [
+     "127",
+     "CARRETERA A EL SALVADOR",
+     "C-733HJK",
+     "EDGAR PÉREZ",
+     "4 / 4",
+     "Cerrado"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total",
+    "",
+    "",
+    "9 / 15",
+    ""
+   ],
+   "nota": "Efectividad 88.9 %: 8 de las 9 paradas visitadas fueron entregadas o parciales."
+  },
+  "voz": "Van nueve de quince entregas con ochenta y ocho punto nueve por ciento de efectividad; la ruta Mixco Villa Nueva lleva treinta y cinco minutos de atraso."
+ },
+ "dr-rep-hoja-ruta": {
+  "puntos": [
+   "Hoja de un viaje: paradas en orden con el documento, los productos y cantidades, la forma de pago, lo que se cobra, el estado y una columna para firma o sello.",
+   "Se imprime antes de salir para que el piloto la lleve y la entregue firmada en la liquidación."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Hoja de ruta y elige la «Empresa» ({empresa}).",
+   "Elige la «Fecha» (hoy por omisión): se cargan los viajes no anulados de ese día.",
+   "Elige el «Viaje».",
+   "Revisa los indicadores Paradas y A cobrar en efectivo y la tabla.",
+   "Presiona «PDF» (con firmas Piloto, Despachó y Recibió liquidación) o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Día del viaje."
+     ],
+     [
+      "Viaje",
+      "Lista",
+      "No. 125 · ZONA 10-14 MAÑANA · C-482BKL",
+      "Viaje a imprimir."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Salida con ruta, vehículo, piloto y ayudante en el encabezado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores y columnas",
+    "filas": [
+     [
+      "Paradas",
+      "Indicador",
+      "5",
+      "Paradas del viaje."
+     ],
+     [
+      "A cobrar en efectivo",
+      "Indicador",
+      "Q 3,070.00",
+      "Suma de «Cobrar Q» en EFECTIVO."
+     ],
+     [
+      "# / Cliente / Documento",
+      "Columna",
+      "1 · TIENDA LA BENDICIÓN · FACT A-1520",
+      "En el orden del viaje."
+     ],
+     [
+      "Productos",
+      "Columna",
+      "12 ACEITE VEGETAL 1 L; 25 ARROZ BLANCO 1 LB…",
+      "Cantidad y producto."
+     ],
+     [
+      "Pago / Cobrar Q / Estado",
+      "Columna",
+      "EFECTIVO · 1,250.00 · Pendiente",
+      "Cobro y estado."
+     ],
+     [
+      "Firma / sello",
+      "Columna",
+      "",
+      "Espacio para el cliente."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Viaje",
+    "Uno del día elegido",
+    "El primero",
+    "Los anulados no aparecen."
+   ],
+   [
+    "Firmas del PDF",
+    "Piloto, Despachó, Recibió liquidación",
+    "—",
+    "Al pie del reporte."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Hoja de ruta · Viaje No. 125",
+   "columnas": [
+    "#",
+    "Cliente",
+    "Documento",
+    "Pago",
+    "Cobrar Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "1",
+     "TIENDA LA BENDICIÓN",
+     "FACT A-1520",
+     "EFECTIVO",
+     "1,250.00",
+     "Pendiente"
+    ],
+    [
+     "2",
+     "ABARROTERÍA EL SEMBRADOR",
+     "FACT A-1521",
+     "CRÉDITO",
+     "0.00",
+     "Pendiente"
+    ],
+    [
+     "3",
+     "SUPERTIENDA DOÑA MARY",
+     "FACT A-1522",
+     "EFECTIVO",
+     "860.00",
+     "Pendiente"
+    ],
+    [
+     "4",
+     "DEPÓSITO SAN JUDAS",
+     "FACT A-1523",
+     "EFECTIVO",
+     "540.00",
+     "Pendiente"
+    ],
+    [
+     "5",
+     "MINISÚPER LA ESQUINA",
+     "PED-88",
+     "EFECTIVO",
+     "420.00",
+     "Pendiente"
+    ]
+   ],
+   "totales": [
+    "",
+    "A cobrar en efectivo",
+    "",
+    "",
+    "3,070.00",
+    ""
+   ],
+   "nota": "La columna Productos (omitida aquí) lista, por ejemplo, «12 ACEITE VEGETAL 1 L; 25 ARROZ BLANCO 1 LB; 10 AZÚCAR 5 LB; 15 FRIJOL NEGRO 1 LB; 10 HARINA DE MAÍZ 1 LB»."
+  },
+  "voz": "El viaje ciento veinticinco tiene cinco paradas y tres mil setenta quetzales por cobrar en efectivo."
+ },
+ "dr-rep-carga": {
+  "puntos": [
+   "Suma por producto de todos los viajes del período: pedido, cargado, entregado y devuelto, con el porcentaje de devolución y el valor cargado al costo.",
+   "Gráficas de los productos más cargados y de los que más se devuelven (15 de cada uno)."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Manifiesto de carga del período y elige la «Empresa» ({empresa}).",
+   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
+   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
+   "La tabla se ordena del producto más cargado al menos cargado.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+  ],
+  "nota": "Entregado y devuelto se llenan al cerrar cada viaje; los viajes aún en ruta muestran 0 en esas columnas.",
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/12/{anio}",
+      "Inicio del período; por omisión el día 1 del mes."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período; por omisión hoy."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "Todos",
+      "Todas las rutas o una."
+     ],
+     [
+      "Vehículo",
+      "Lista",
+      "Todos",
+      "Todos los vehículos o uno (código · placa)."
+     ],
+     [
+      "Rutero",
+      "Lista",
+      "Todos",
+      "Viajes donde la persona fue piloto o ayudante."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con los parámetros y las gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte con las gráficas como imagen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas y gráficas",
+    "filas": [
+     [
+      "Producto",
+      "Columna",
+      "ARR-002 · ARROZ BLANCO 1 LB",
+      "Código y nombre."
+     ],
+     [
+      "Pedido / Cargado / Entregado / Devuelto",
+      "Columna",
+      "1,200 · 1,200 · 1,130 · 70",
+      "Unidades del período."
+     ],
+     [
+      "% devolución",
+      "Columna",
+      "5.8 %",
+      "Devuelto ÷ cargado."
+     ],
+     [
+      "Valor cargado",
+      "Columna",
+      "5,100.00",
+      "Cargado × costo unitario."
+     ],
+     [
+      "Productos más cargados",
+      "Gráfica",
+      "",
+      "Top 15 en unidades."
+     ],
+     [
+      "Productos con más devolución",
+      "Gráfica",
+      "",
+      "Top 15 devueltos."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Desde / Hasta",
+    "Del 1 del mes a hoy",
+    "Toma los viajes con fecha en el rango."
+   ],
+   [
+    "Viajes anulados",
+    "Se excluyen siempre",
+    "—",
+    "Un viaje ANULADO no aparece en ningún reporte."
+   ],
+   [
+    "Ruta / Vehículo / Rutero",
+    "Todos o uno",
+    "Todos",
+    "Filtran los viajes; el rutero cuenta como piloto o como ayudante."
+   ],
+   [
+    "Cambio de un parámetro",
+    "Automático",
+    "—",
+    "La vista previa se recalcula sola; no hay botón Consultar."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · manifiesto de carga de diciembre",
+   "columnas": [
+    "Producto",
+    "Pedido",
+    "Cargado",
+    "Entregado",
+    "Devuelto",
+    "% devolución",
+    "Valor cargado"
+   ],
+   "filas": [
+    [
+     "ARR-002 · ARROZ BLANCO 1 LB",
+     "1,200",
+     "1,200",
+     "1,130",
+     "70",
+     "5.8 %",
+     "5,100.00"
+    ],
+    [
+     "FRI-004 · FRIJOL NEGRO 1 LB",
+     "900",
+     "900",
+     "850",
+     "50",
+     "5.6 %",
+     "7,020.00"
+    ],
+    [
+     "ACE-001 · ACEITE VEGETAL 1 L",
+     "720",
+     "720",
+     "684",
+     "36",
+     "5.0 %",
+     "10,440.00"
+    ],
+    [
+     "AZU-003 · AZÚCAR 5 LB",
+     "600",
+     "590",
+     "560",
+     "30",
+     "5.1 %",
+     "11,210.00"
+    ],
+    [
+     "HAR-005 · HARINA DE MAÍZ 1 LB",
+     "450",
+     "450",
+     "450",
+     "0",
+     "0.0 %",
+     "2,430.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "3,870",
+    "3,860",
+    "3,674",
+    "186",
+    "4.8 %",
+    "36,200.00"
+   ],
+   "nota": "Del azúcar se cargaron 10 unidades menos de lo pedido por falta de existencia."
+  },
+  "voz": "En el período se cargaron tres mil ochocientas sesenta unidades y se devolvió el cuatro punto ocho por ciento; el arroz es el producto más cargado."
+ },
+ "dr-rep-entregas": {
+  "puntos": [
+   "Visitas del período agrupadas por cliente, ruta o fecha: entregadas, parciales, rechazadas, no visitadas, efectividad y lo cobrado.",
+   "La gráfica muestra la efectividad de entrega de los 20 primeros grupos."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Entregas por cliente y ruta y elige la «Empresa» ({empresa}).",
+   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
+   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
+   "En «Agrupar por» elige Cliente, Ruta o Fecha.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+  ],
+  "nota": "Efectividad = (entregadas + parciales) ÷ visitas. Cobrado suma las paradas entregadas o parciales en cualquier forma de pago.",
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/12/{anio}",
+      "Inicio del período; por omisión el día 1 del mes."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período; por omisión hoy."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "Todos",
+      "Todas las rutas o una."
+     ],
+     [
+      "Vehículo",
+      "Lista",
+      "Todos",
+      "Todos los vehículos o uno (código · placa)."
+     ],
+     [
+      "Rutero",
+      "Lista",
+      "Todos",
+      "Viajes donde la persona fue piloto o ayudante."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Cliente",
+      "Cliente (punto de entrega), Ruta o Fecha."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con los parámetros y las gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte con las gráficas como imagen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores y columnas",
+    "filas": [
+     [
+      "Visitas / Efectividad / Viajes",
+      "Indicador",
+      "262 · 94.3 % · 64",
+      "La efectividad se resalta desde 95 %."
+     ],
+     [
+      "Cliente / Ruta / Fecha",
+      "Columna",
+      "ZONA 10-14 MAÑANA",
+      "Grupo elegido."
+     ],
+     [
+      "Visitas / Entregadas / Parciales / Rechazadas / No visitadas",
+      "Columna",
+      "110 · 96 · 6 · 5 · 3",
+      "Paradas por resultado."
+     ],
+     [
+      "Efectividad",
+      "Columna",
+      "92.7 %",
+      "Por grupo."
+     ],
+     [
+      "Cobrado Q",
+      "Columna",
+      "48,350.00",
+      "Cobros del grupo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Desde / Hasta",
+    "Del 1 del mes a hoy",
+    "Toma los viajes con fecha en el rango."
+   ],
+   [
+    "Viajes anulados",
+    "Se excluyen siempre",
+    "—",
+    "Un viaje ANULADO no aparece en ningún reporte."
+   ],
+   [
+    "Ruta / Vehículo / Rutero",
+    "Todos o uno",
+    "Todos",
+    "Filtran los viajes; el rutero cuenta como piloto o como ayudante."
+   ],
+   [
+    "Cambio de un parámetro",
+    "Automático",
+    "—",
+    "La vista previa se recalcula sola; no hay botón Consultar."
+   ],
+   [
+    "Orden",
+    "Por visitas (descendente)",
+    "—",
+    "Agrupado por fecha conserva el orden de las fechas."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · entregas por ruta del mes",
+   "columnas": [
+    "Ruta",
+    "Visitas",
+    "Entregadas",
+    "Parciales",
+    "Rechazadas",
+    "No visitadas",
+    "Efectividad",
+    "Cobrado Q"
+   ],
+   "filas": [
+    [
+     "ZONA 10-14 MAÑANA",
+     "110",
+     "96",
+     "6",
+     "5",
+     "3",
+     "92.7 %",
+     "48,350.00"
+    ],
+    [
+     "MIXCO - VILLA NUEVA",
+     "88",
+     "80",
+     "3",
+     "2",
+     "3",
+     "94.3 %",
+     "39,120.00"
+    ],
+    [
+     "CARRETERA A EL SALVADOR",
+     "64",
+     "60",
+     "2",
+     "1",
+     "1",
+     "96.9 %",
+     "30,480.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "262",
+    "236",
+    "11",
+    "8",
+    "7",
+    "94.3 %",
+    "117,950.00"
+   ]
+  },
+  "voz": "En el mes hubo doscientas sesenta y dos visitas con noventa y cuatro punto tres por ciento de efectividad; la ruta Carretera a El Salvador es la más efectiva."
+ },
+ "dr-rep-devoluciones": {
+  "puntos": [
+   "Cada parada parcial, rechazada o no visitada del período con su fecha, viaje, ruta, cliente, documento, motivo y lo que no se entregó.",
+   "Gráfica de no entregas por motivo para atacar las causas (cliente cerrado, producto dañado, sin dinero…)."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Devoluciones y no entregas y elige la «Empresa» ({empresa}).",
+   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
+   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
+   "Revisa en «No entregado» la cantidad y el producto que regresó de cada parada.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+  ],
+  "nota": "Las paradas que quedaron pendientes al cerrar aparecen como «No visitada» con el motivo «NO SE VISITÓ».",
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/12/{anio}",
+      "Inicio del período; por omisión el día 1 del mes."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período; por omisión hoy."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "Todos",
+      "Todas las rutas o una."
+     ],
+     [
+      "Vehículo",
+      "Lista",
+      "Todos",
+      "Todos los vehículos o uno (código · placa)."
+     ],
+     [
+      "Rutero",
+      "Lista",
+      "Todos",
+      "Viajes donde la persona fue piloto o ayudante."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con los parámetros y las gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte con las gráficas como imagen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores y columnas",
+    "filas": [
+     [
+      "Visitas con problema / Rechazadas / Parciales / No visitadas",
+      "Indicador",
+      "3 · 1 · 1 · 1",
+      "Conteo del período."
+     ],
+     [
+      "Fecha / Viaje / Ruta",
+      "Columna",
+      "{hoy} · 125 · ZONA 10-14 MAÑANA",
+      "Datos del viaje."
+     ],
+     [
+      "Cliente / Documento",
+      "Columna",
+      "DEPÓSITO SAN JUDAS · FACT A-1523",
+      "Parada."
+     ],
+     [
+      "Resultado / Motivo",
+      "Columna",
+      "Rechazada · CLIENTE CERRADO",
+      "Resultado y causa."
+     ],
+     [
+      "No entregado",
+      "Columna",
+      "12 ACEITE VEGETAL 1 L; 20 ARROZ BLANCO 1 LB…",
+      "Pedido − entregado por producto."
+     ],
+     [
+      "No entregas por motivo",
+      "Gráfica",
+      "",
+      "Barras por motivo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Desde / Hasta",
+    "Del 1 del mes a hoy",
+    "Toma los viajes con fecha en el rango."
+   ],
+   [
+    "Viajes anulados",
+    "Se excluyen siempre",
+    "—",
+    "Un viaje ANULADO no aparece en ningún reporte."
+   ],
+   [
+    "Ruta / Vehículo / Rutero",
+    "Todos o uno",
+    "Todos",
+    "Filtran los viajes; el rutero cuenta como piloto o como ayudante."
+   ],
+   [
+    "Cambio de un parámetro",
+    "Automático",
+    "—",
+    "La vista previa se recalcula sola; no hay botón Consultar."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · devoluciones y no entregas",
+   "columnas": [
+    "Fecha",
+    "Viaje",
+    "Ruta",
+    "Cliente",
+    "Resultado",
+    "Motivo",
+    "No entregado"
+   ],
+   "filas": [
+    [
+     "18/12/{anio}",
+     "118",
+     "MIXCO - VILLA NUEVA",
+     "TIENDA EL ROSARIO",
+     "No visitada",
+     "NO SE VISITÓ",
+     "24 ARROZ BLANCO 1 LB"
+    ],
+    [
+     "{hoy}",
+     "125",
+     "ZONA 10-14 MAÑANA",
+     "SUPERTIENDA DOÑA MARY",
+     "Parcial",
+     "PRODUCTO DAÑADO",
+     "6 AZÚCAR 5 LB"
+    ],
+    [
+     "{hoy}",
+     "125",
+     "ZONA 10-14 MAÑANA",
+     "DEPÓSITO SAN JUDAS",
+     "Rechazada",
+     "CLIENTE CERRADO",
+     "12 ACEITE VEGETAL 1 L; 20 ARROZ BLANCO 1 LB; 10 FRIJOL NEGRO 1 LB"
+    ]
+   ],
+   "nota": "Indicadores: 3 visitas con problema, 1 rechazada, 1 parcial y 1 no visitada."
+  },
+  "voz": "Hubo tres visitas con problema: una rechazada por cliente cerrado, una parcial por producto dañado y una no visitada."
+ },
+ "dr-rep-vehiculos": {
+  "puntos": [
+   "Por vehículo: viajes, kilómetros recorridos, galones, rendimiento real contra el de la ficha, gasto de combustible, costo por kilómetro y viáticos.",
+   "Gráficas de kilómetros por vehículo y de costo de combustible por km."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Kilómetros y combustible por vehículo y elige la «Empresa» ({empresa}).",
+   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
+   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
+   "Compara «Km/galón real» con «Km/galón ficha»: un rendimiento muy bajo indica fallas mecánicas o consumos que revisar.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+  ],
+  "nota": "Los km salen de km final − km inicial de cada viaje (los que no tienen ambos cuentan 0); galones, combustible y viáticos se escriben en el cierre.",
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/12/{anio}",
+      "Inicio del período; por omisión el día 1 del mes."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período; por omisión hoy."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "Todos",
+      "Todas las rutas o una."
+     ],
+     [
+      "Vehículo",
+      "Lista",
+      "Todos",
+      "Todos los vehículos o uno (código · placa)."
+     ],
+     [
+      "Rutero",
+      "Lista",
+      "Todos",
+      "Viajes donde la persona fue piloto o ayudante."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con los parámetros y las gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte con las gráficas como imagen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores y columnas",
+    "filas": [
+     [
+      "Km recorridos / Combustible / Costo por km",
+      "Indicador",
+      "2,227 · Q 4,928.00 · Q 2.21",
+      "Totales del período."
+     ],
+     [
+      "Vehículo",
+      "Columna",
+      "V01 · C-482BKL",
+      "Código y placa."
+     ],
+     [
+      "Viajes / Km / Galones",
+      "Columna",
+      "22 · 1,287 · 108",
+      "Uso del vehículo."
+     ],
+     [
+      "Km/galón real / ficha",
+      "Columna",
+      "11.92 / 12",
+      "Km ÷ galones contra la ficha."
+     ],
+     [
+      "Combustible Q / Q por km",
+      "Columna",
+      "3,326.40 / 2.58",
+      "Gasto y costo por km."
+     ],
+     [
+      "Viáticos Q",
+      "Columna",
+      "1,650.00",
+      "Viáticos de los viajes."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Desde / Hasta",
+    "Del 1 del mes a hoy",
+    "Toma los viajes con fecha en el rango."
+   ],
+   [
+    "Viajes anulados",
+    "Se excluyen siempre",
+    "—",
+    "Un viaje ANULADO no aparece en ningún reporte."
+   ],
+   [
+    "Ruta / Vehículo / Rutero",
+    "Todos o uno",
+    "Todos",
+    "Filtran los viajes; el rutero cuenta como piloto o como ayudante."
+   ],
+   [
+    "Cambio de un parámetro",
+    "Automático",
+    "—",
+    "La vista previa se recalcula sola; no hay botón Consultar."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · kilómetros y combustible de diciembre",
+   "columnas": [
+    "Vehículo",
+    "Viajes",
+    "Km",
+    "Galones",
+    "Km/galón real",
+    "Km/galón ficha",
+    "Combustible Q",
+    "Q por km",
+    "Viáticos Q"
+   ],
+   "filas": [
+    [
+     "V01 · C-482BKL",
+     "22",
+     "1,287",
+     "108",
+     "11.92",
+     "12",
+     "3,326.40",
+     "2.58",
+     "1,650.00"
+    ],
+    [
+     "V02 · P-915DFG",
+     "20",
+     "940",
+     "52",
+     "18.08",
+     "20",
+     "1,601.60",
+     "1.70",
+     "1,000.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "42",
+    "2,227",
+    "160",
+    "13.92",
+    "",
+    "4,928.00",
+    "2.21",
+    "2,650.00"
+   ],
+   "nota": "Combustible a Q 30.80 por galón. Rendimiento total = 2,227 ÷ 160; costo por km = 4,928.00 ÷ 2,227."
+  },
+  "voz": "La flota recorrió dos mil doscientos veintisiete kilómetros con un costo de dos quetzales con veintiún centavos por kilómetro."
+ },
+ "dr-rep-ruteros": {
+  "puntos": [
+   "Por rutero (piloto o ayudante): viajes, visitas, entregas, efectividad, entregas por viaje, efectivo cobrado, diferencias de caja y comisión.",
+   "Gráfica de entregas por rutero con su efectividad."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Productividad por rutero y elige la «Empresa» ({empresa}).",
+   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
+   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
+   "La tabla se ordena del rutero con más entregas al de menos; las diferencias de caja solo se cargan al piloto de viajes cerrados.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+  ],
+  "nota": "Comisión = efectivo cobrado × «Comisión (%)» de la ficha del rutero ÷ 100. Las entregas cuentan entregadas y parciales.",
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/12/{anio}",
+      "Inicio del período; por omisión el día 1 del mes."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período; por omisión hoy."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "Todos",
+      "Todas las rutas o una."
+     ],
+     [
+      "Vehículo",
+      "Lista",
+      "Todos",
+      "Todos los vehículos o uno (código · placa)."
+     ],
+     [
+      "Rutero",
+      "Lista",
+      "Todos",
+      "Viajes donde la persona fue piloto o ayudante."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con los parámetros y las gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte con las gráficas como imagen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Rutero / Rol",
+      "Columna",
+      "CARLOS MÉNDEZ ROSALES · PILOTO",
+      "Del catálogo de ruteros."
+     ],
+     [
+      "Viajes / Visitas / Entregas",
+      "Columna",
+      "22 · 110 · 102",
+      "Productividad."
+     ],
+     [
+      "Efectividad / Entregas por viaje",
+      "Columna",
+      "92.7 % · 4.64",
+      "Entregas ÷ visitas y ÷ viajes."
+     ],
+     [
+      "Cobrado Q",
+      "Columna",
+      "48,350.00",
+      "Efectivo de paradas entregadas o parciales."
+     ],
+     [
+      "Diferencias caja Q",
+      "Columna",
+      "-45.00",
+      "Suma de diferencias de sus viajes cerrados como piloto."
+     ],
+     [
+      "Comisión Q",
+      "Columna",
+      "483.50",
+      "Cobrado × % de comisión."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Desde / Hasta",
+    "Del 1 del mes a hoy",
+    "Toma los viajes con fecha en el rango."
+   ],
+   [
+    "Viajes anulados",
+    "Se excluyen siempre",
+    "—",
+    "Un viaje ANULADO no aparece en ningún reporte."
+   ],
+   [
+    "Ruta / Vehículo / Rutero",
+    "Todos o uno",
+    "Todos",
+    "Filtran los viajes; el rutero cuenta como piloto o como ayudante."
+   ],
+   [
+    "Cambio de un parámetro",
+    "Automático",
+    "—",
+    "La vista previa se recalcula sola; no hay botón Consultar."
+   ],
+   [
+    "Comisión (%)",
+    "Ficha del rutero",
+    "0",
+    "Base: efectivo cobrado."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · productividad por rutero de diciembre",
+   "columnas": [
+    "Rutero",
+    "Rol",
+    "Viajes",
+    "Visitas",
+    "Entregas",
+    "Efectividad",
+    "Entregas por viaje",
+    "Cobrado Q",
+    "Diferencias caja Q",
+    "Comisión Q"
+   ],
+   "filas": [
+    [
+     "CARLOS MÉNDEZ ROSALES",
+     "PILOTO",
+     "22",
+     "110",
+     "102",
+     "92.7 %",
+     "4.64",
+     "48,350.00",
+     "-45.00",
+     "483.50"
+    ],
+    [
+     "JOSÉ LUIS AJQUÍ",
+     "AYUDANTE",
+     "22",
+     "110",
+     "102",
+     "92.7 %",
+     "4.64",
+     "48,350.00",
+     "0.00",
+     "241.75"
+    ],
+    [
+     "MARVIN ESTRADA",
+     "PILOTO",
+     "20",
+     "88",
+     "83",
+     "94.3 %",
+     "4.15",
+     "39,120.00",
+     "0.00",
+     "391.20"
+    ]
+   ],
+   "nota": "Comisiones: 1 % para los pilotos y 0.5 % para el ayudante. Este reporte no lleva renglón de total porque el piloto y el ayudante comparten los mismos viajes. Nombres ficticios."
+  },
+  "voz": "Carlos Méndez y su ayudante lideran con ciento dos entregas; Marvin Estrada tiene la mejor efectividad con noventa y cuatro punto tres por ciento."
+ },
+ "dr-rep-liquidacion": {
+  "puntos": [
+   "Por cada viaje cerrado del período: efectivo esperado (cobros en efectivo), efectivo recibido en caja y la diferencia, con quién cerró.",
+   "Los viajes con faltante se resaltan; el indicador «Sin cerrar» avisa de viajes aún en ruta.",
+   "Gráfica de efectivo esperado contra recibido por día."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Liquidación diaria y elige la «Empresa» ({empresa}).",
+   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
+   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
+   "Revisa los faltantes (en rojo) y el indicador «Sin cerrar».",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+  ],
+  "nota": "Solo entran los viajes CERRADOS; una diferencia negativa es faltante del rutero y una positiva sobrante.",
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/12/{anio}",
+      "Inicio del período; por omisión el día 1 del mes."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período; por omisión hoy."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "Todos",
+      "Todas las rutas o una."
+     ],
+     [
+      "Vehículo",
+      "Lista",
+      "Todos",
+      "Todos los vehículos o uno (código · placa)."
+     ],
+     [
+      "Rutero",
+      "Lista",
+      "Todos",
+      "Viajes donde la persona fue piloto o ayudante."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con los parámetros y las gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte con las gráficas como imagen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores y columnas",
+    "filas": [
+     [
+      "Viajes liquidados / Efectivo esperado",
+      "Indicador",
+      "3 · Q 6,353.50",
+      "Viajes cerrados."
+     ],
+     [
+      "Diferencia neta / Sin cerrar",
+      "Indicador",
+      "Q 5.00 · 0",
+      "Se resaltan si hay faltante o viajes abiertos."
+     ],
+     [
+      "Fecha / Viaje / Ruta / Vehículo / Piloto",
+      "Columna",
+      "{hoy} · 125 · ZONA 10-14 MAÑANA",
+      "Datos del viaje."
+     ],
+     [
+      "Esperado Q / Recibido Q / Diferencia Q",
+      "Columna",
+      "2,398.00 · 2,378.00 · -20.00",
+      "Liquidación."
+     ],
+     [
+      "Cerró",
+      "Columna",
+      "ACASTRO",
+      "Usuario que cerró."
+     ],
+     [
+      "Efectivo esperado contra recibido por día",
+      "Gráfica",
+      "",
+      "Columnas por día."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Desde / Hasta",
+    "Del 1 del mes a hoy",
+    "Toma los viajes con fecha en el rango."
+   ],
+   [
+    "Viajes anulados",
+    "Se excluyen siempre",
+    "—",
+    "Un viaje ANULADO no aparece en ningún reporte."
+   ],
+   [
+    "Ruta / Vehículo / Rutero",
+    "Todos o uno",
+    "Todos",
+    "Filtran los viajes; el rutero cuenta como piloto o como ayudante."
+   ],
+   [
+    "Cambio de un parámetro",
+    "Automático",
+    "—",
+    "La vista previa se recalcula sola; no hay botón Consultar."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · liquidación diaria",
+   "columnas": [
+    "Fecha",
+    "Viaje",
+    "Ruta",
+    "Vehículo",
+    "Piloto",
+    "Esperado Q",
+    "Recibido Q",
+    "Diferencia Q",
+    "Cerró"
+   ],
+   "filas": [
+    [
+     "19/12/{anio}",
+     "124",
+     "ZONA 10-14 MAÑANA",
+     "C-482BKL",
+     "CARLOS MÉNDEZ ROSALES",
+     "2,110.00",
+     "2,135.00",
+     "25.00",
+     "ACASTRO"
+    ],
+    [
+     "{hoy}",
+     "125",
+     "ZONA 10-14 MAÑANA",
+     "C-482BKL",
+     "CARLOS MÉNDEZ ROSALES",
+     "2,398.00",
+     "2,378.00",
+     "-20.00",
+     "ACASTRO"
+    ],
+    [
+     "{hoy}",
+     "126",
+     "MIXCO - VILLA NUEVA",
+     "P-915DFG",
+     "MARVIN ESTRADA",
+     "1,845.50",
+     "1,845.50",
+     "0.00",
+     "ACASTRO"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "",
+    "6,353.50",
+    "6,358.50",
+    "5.00",
+    ""
+   ]
+  },
+  "voz": "Se liquidaron tres viajes con seis mil trescientos cincuenta y tres quetzales con cincuenta esperados; la diferencia neta es un sobrante de cinco quetzales."
+ }
+}

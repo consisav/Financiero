@@ -2572,7 +2572,34 @@
     "Sin permiso los campos quedan de solo lectura."
    ]
   ],
-  "notaElementos": "Los antecedentes aparecen después de crear el paciente."
+  "notaElementos": "Los antecedentes aparecen después de crear el paciente.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Paciente y su historial de consultas",
+   "columnas": [
+    "Fecha",
+    "Médico",
+    "Motivo",
+    "Diagnóstico",
+    "Plan"
+   ],
+   "filas": [
+    [
+     "04/11/{anio}",
+     "Dra. Paola Méndez",
+     "Fiebre y tos de 3 días",
+     "J06.9 Infección aguda de las vías respiratorias superiores",
+     "Acetaminofén jarabe, control en 5 días"
+    ],
+    [
+     "09/11/{anio}",
+     "Dra. Paola Méndez",
+     "Control",
+     "J06.9 Infección aguda de las vías respiratorias superiores",
+     "Alta; esquema de vacunación al día"
+    ]
+   ],
+   "nota": "A la izquierda la lista muestra Exp. 2310, Paciente SOFÍA HERNÁNDEZ y Edad 3; al elegirla se abren sus antecedentes, este historial y sus paquetes."
+  }
  },
  "cli-agenda": {
   "puntos": [
@@ -3906,7 +3933,49 @@
     "—",
     "Muestra los 300 documentos más recientes."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Documentos emitidos",
+   "columnas": [
+    "No.",
+    "Fecha",
+    "Tipo",
+    "Paciente",
+    "Médico",
+    "Días",
+    "Destino"
+   ],
+   "filas": [
+    [
+     "204",
+     "17/11/{anio}",
+     "INCAPACIDAD",
+     "JORGE LUIS ESTRADA",
+     "Dr. Mario Pérez",
+     "3",
+     ""
+    ],
+    [
+     "205",
+     "17/11/{anio}",
+     "REFERENCIA",
+     "SOFÍA HERNÁNDEZ",
+     "Dra. Paola Méndez",
+     "",
+     "NEUMOLOGÍA PEDIÁTRICA"
+    ],
+    [
+     "206",
+     "18/11/{anio}",
+     "CONSTANCIA DE ASISTENCIA",
+     "MARTA JULIA PÉREZ SOTO",
+     "Dr. Mario Pérez",
+     "",
+     ""
+    ]
+   ],
+   "nota": "Texto propuesto para la incapacidad: «Se hace constar que JORGE LUIS ESTRADA requiere reposo médico por 3 día(s), del 17/11/{anio} al 19/11/{anio}, por motivo de gastroenteritis»."
+  }
  },
  "cli-cobro": {
   "puntos": [
@@ -4658,7 +4727,44 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de estudios de imagen",
+   "columnas": [
+    "No.",
+    "Fecha",
+    "Paciente",
+    "Estudio",
+    "Radiólogo",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "318",
+     "14/11/{anio} 09:40",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "Ultrasonido abdominal",
+     "Dr. Jorge Cano",
+     "INFORMADO"
+    ],
+    [
+     "319",
+     "14/11/{anio} 10:15",
+     "LUIS FERNANDO AJÚ TZOC",
+     "Rayos X de tórax PA",
+     "Dr. Jorge Cano",
+     "PENDIENTE"
+    ],
+    [
+     "320",
+     "14/11/{anio} 11:30",
+     "MARTA JULIA PÉREZ SOTO",
+     "Mamografía bilateral",
+     "Dra. Lucía Morales",
+     "ENTREGADO"
+    ]
+   ],
+   "nota": "Los indicadores de arriba cuentan Estudios (3), Pendientes de informe (1) e Informados (2: informados y entregados)."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -5502,7 +5608,44 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de consentimientos",
+   "columnas": [
+    "No.",
+    "Fecha",
+    "Paciente",
+    "Tipo",
+    "Procedimiento",
+    "Firmante"
+   ],
+   "filas": [
+    [
+     "85",
+     "13/11/{anio}",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "QUIRÚRGICO",
+     "Colecistectomía laparoscópica",
+     "ANA MARÍA GARCÍA LÓPEZ"
+    ],
+    [
+     "86",
+     "13/11/{anio}",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "ANESTÉSICO",
+     "Colecistectomía laparoscópica",
+     "ANA MARÍA GARCÍA LÓPEZ"
+    ],
+    [
+     "87",
+     "14/11/{anio}",
+     "JOSÉ ANTONIO RAMÍREZ",
+     "TRANSFUSIÓN",
+     "",
+     "CARMEN RAMÍREZ (HIJA)"
+    ]
+   ],
+   "nota": "Cada consentimiento toma su número correlativo al registrarlo; con el registro abierto, «Imprimir» saca el formato para firma."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -6081,7 +6224,62 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de cartas de garantía",
+   "columnas": [
+    "No.",
+    "Solicitada",
+    "Paciente",
+    "Aseguradora",
+    "Procedimiento",
+    "Solicitado Q",
+    "Autorizado Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "142",
+     "12/11/{anio}",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "Seguros El Roble",
+     "Colecistectomía laparoscópica",
+     "18,500.00",
+     "16,650.00",
+     "AUTORIZADA"
+    ],
+    [
+     "143",
+     "13/11/{anio}",
+     "CARLOS ESTUARDO MÉNDEZ",
+     "Aseguradora Los Volcanes",
+     "Artroscopía de rodilla",
+     "24,000.00",
+     "",
+     "SOLICITADA"
+    ],
+    [
+     "144",
+     "14/11/{anio}",
+     "MARTA JULIA PÉREZ SOTO",
+     "Seguros El Roble",
+     "Histerectomía abdominal",
+     "21,300.00",
+     "15,000.00",
+     "PARCIAL"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "",
+    "Total",
+    "63,800.00",
+    "31,650.00",
+    ""
+   ],
+   "nota": "Indicadores: Solicitudes 3, Pendientes 1 (SOLICITADA) y Autorizado Q 31,650.00."
+  },
   "elementos": [
    {
     "grupo": "Filtros",

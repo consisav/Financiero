@@ -286,7 +286,37 @@
     "Según el perfil del usuario",
     "Sin permiso de edición no aparecen los botones de registro y los campos se muestran bloqueados."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Lista de pacientes",
+   "columnas": [
+    "Exp.",
+    "Paciente",
+    "DPI",
+    "Aseguradora"
+   ],
+   "filas": [
+    [
+     "1520",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "2456 78901 0101",
+     "Seguros El Roble"
+    ],
+    [
+     "1521",
+     "LUIS FERNANDO AJÚ TZOC",
+     "3012 45678 0901",
+     "PARTICULAR"
+    ],
+    [
+     "1522",
+     "MARTA JULIA PÉREZ SOTO",
+     "1987 65432 0108",
+     "Aseguradora Los Volcanes"
+    ]
+   ],
+   "nota": "Nombres y apellidos se guardan en mayúsculas. Los indicadores muestran Pacientes (3), Con seguro (2) y Particulares (1); la exportación agrega Teléfono y Estado."
+  }
  },
  "hos-medicos": {
   "puntos": [
@@ -4213,7 +4243,48 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Notas de la admisión",
+   "columnas": [
+    "Fecha",
+    "Admisión",
+    "Tipo",
+    "Turno",
+    "Signos",
+    "Balance ml",
+    "Nota"
+   ],
+   "filas": [
+    [
+     "14/11/{anio} 07:30",
+     "Adm. 412 · ANA MARÍA GARCÍA LÓPEZ",
+     "ENFERMERÍA",
+     "MAÑANA",
+     "PA 120/80 · FC 78 · T 36.8",
+     "300",
+     "Paciente estable, tolera dieta líquida"
+    ],
+    [
+     "14/11/{anio} 09:10",
+     "Adm. 412 · ANA MARÍA GARCÍA LÓPEZ",
+     "EVOLUCIÓN",
+     "MAÑANA",
+     "PA 118/76 · FC 80 · T 37.0",
+     "",
+     "Primer día postoperatorio, herida limpia"
+    ],
+    [
+     "14/11/{anio} 19:20",
+     "Adm. 412 · ANA MARÍA GARCÍA LÓPEZ",
+     "ENFERMERÍA",
+     "NOCHE",
+     "PA 124/82 · FC 96 · T 38.6",
+     "-150",
+     "Fiebre; se avisa al médico de turno"
+    ]
+   ],
+   "nota": "Indicadores: Notas 3, Evoluciones 1, Enfermería 2 y Con alerta de signos 1 (temperatura de 38.5 o más, o saturación menor de 92 %)."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -5192,7 +5263,44 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de estudios de imagen",
+   "columnas": [
+    "No.",
+    "Fecha",
+    "Paciente",
+    "Estudio",
+    "Radiólogo",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "318",
+     "14/11/{anio} 09:40",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "Ultrasonido abdominal",
+     "Dr. Jorge Cano",
+     "INFORMADO"
+    ],
+    [
+     "319",
+     "14/11/{anio} 10:15",
+     "LUIS FERNANDO AJÚ TZOC",
+     "Rayos X de tórax PA",
+     "Dr. Jorge Cano",
+     "PENDIENTE"
+    ],
+    [
+     "320",
+     "14/11/{anio} 11:30",
+     "MARTA JULIA PÉREZ SOTO",
+     "Mamografía bilateral",
+     "Dra. Lucía Morales",
+     "ENTREGADO"
+    ]
+   ],
+   "nota": "Los indicadores de arriba cuentan Estudios (3), Pendientes de informe (1) e Informados (2: informados y entregados)."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -5483,7 +5591,42 @@
     "Gasas e instrumental."
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de cirugías",
+   "columnas": [
+    "No.",
+    "Fecha",
+    "Paciente",
+    "Procedimiento",
+    "Cirujano",
+    "Duración (min)",
+    "Lista OMS",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "233",
+     "13/11/{anio}",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "Colecistectomía laparoscópica",
+     "Dr. Ricardo Solís",
+     "75",
+     "18/18",
+     "TERMINADA"
+    ],
+    [
+     "234",
+     "14/11/{anio}",
+     "CARLOS ESTUARDO MÉNDEZ",
+     "Artroscopía de rodilla",
+     "Dr. Andrés Castillo",
+     "",
+     "7/18",
+     "EN CURSO"
+    ]
+   ],
+   "nota": "La duración se calcula de la incisión al cierre; «Lista OMS» cuenta los puntos marcados de los 18 de la cirugía segura (entrada, pausa y salida)."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -5828,7 +5971,7 @@
    [
     "Tipo de parto",
     "Eutócico",
-    "Eutócico o cesárea."
+    "Eutócico, distócico, cesárea o instrumentado."
    ],
    [
     "Semanas de gestación",
@@ -5846,7 +5989,45 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de nacimientos",
+   "columnas": [
+    "No.",
+    "Nacimiento",
+    "Madre",
+    "Tipo",
+    "SG",
+    "Sexo",
+    "Peso g",
+    "APGAR",
+    "RN"
+   ],
+   "filas": [
+    [
+     "61",
+     "13/11/{anio} 04:35",
+     "SANDRA ELIZABETH COJ",
+     "EUTÓCICO",
+     "39",
+     "F",
+     "3,250",
+     "8/9",
+     "VIVO"
+    ],
+    [
+     "62",
+     "14/11/{anio} 11:20",
+     "MARÍA JOSÉ HERRERA",
+     "CESÁREA",
+     "36",
+     "M",
+     "2,380",
+     "7/8",
+     "VIVO"
+    ]
+   ],
+   "nota": "Indicadores: Nacimientos 2, Cesáreas 50 %, Bajo peso (< 2,500 g) 1 y Prematuros (< 37 SG) 1."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -6185,7 +6366,44 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de consentimientos",
+   "columnas": [
+    "No.",
+    "Fecha",
+    "Paciente",
+    "Tipo",
+    "Procedimiento",
+    "Firmante"
+   ],
+   "filas": [
+    [
+     "85",
+     "13/11/{anio}",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "QUIRÚRGICO",
+     "Colecistectomía laparoscópica",
+     "ANA MARÍA GARCÍA LÓPEZ"
+    ],
+    [
+     "86",
+     "13/11/{anio}",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "ANESTÉSICO",
+     "Colecistectomía laparoscópica",
+     "ANA MARÍA GARCÍA LÓPEZ"
+    ],
+    [
+     "87",
+     "14/11/{anio}",
+     "JOSÉ ANTONIO RAMÍREZ",
+     "TRANSFUSIÓN",
+     "",
+     "CARMEN RAMÍREZ (HIJA)"
+    ]
+   ],
+   "nota": "Cada consentimiento toma su número correlativo al registrarlo; con el registro abierto, «Imprimir» saca el formato para firma."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -6447,7 +6665,30 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de epicrisis",
+   "columnas": [
+    "Admisión",
+    "Dx egreso",
+    "Condición",
+    "Médico"
+   ],
+   "filas": [
+    [
+     "Adm. 412 · ANA MARÍA GARCÍA LÓPEZ",
+     "K80.2 Colelitiasis resuelta",
+     "MEJORADO",
+     "Dr. Ricardo Solís"
+    ],
+    [
+     "Adm. 409 · JOSÉ ANTONIO RAMÍREZ",
+     "J18.9 Neumonía no especificada",
+     "CURADO",
+     "Dra. Paola Méndez"
+    ]
+   ],
+   "nota": "Hay una epicrisis por admisión; la Auditoría de cuenta médica avisa cuando una admisión egresada no la tiene."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -6691,7 +6932,36 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de defunciones",
+   "columnas": [
+    "No.",
+    "Fecha",
+    "Paciente",
+    "Causa básica",
+    "< 48 h",
+    "Certificado"
+   ],
+   "filas": [
+    [
+     "7",
+     "10/11/{anio} 03:15",
+     "JUAN JOSÉ CHUB POP",
+     "K65.0 Peritonitis aguda",
+     "No",
+     "CD-{anio}-0045"
+    ],
+    [
+     "8",
+     "12/11/{anio} 22:40",
+     "ROSA AMELIA TUT",
+     "I21.9 Infarto agudo de miocardio",
+     "Sí",
+     "CD-{anio}-0046"
+    ]
+   ],
+   "nota": "Indicadores: Defunciones 2, Antes de 48 h 1 (cuenta en la mortalidad bruta) y Después de 48 h 1 (mortalidad neta)."
+  },
   "elementos": [
    {
     "grupo": "Filtros",
@@ -7294,7 +7564,62 @@
     ""
    ]
   ],
-  "ejemplo": null,
+  "ejemplo": {
+   "titulo": "Ejemplo · Listado de cartas de garantía",
+   "columnas": [
+    "No.",
+    "Solicitada",
+    "Paciente",
+    "Aseguradora",
+    "Procedimiento",
+    "Solicitado Q",
+    "Autorizado Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "142",
+     "12/11/{anio}",
+     "ANA MARÍA GARCÍA LÓPEZ",
+     "Seguros El Roble",
+     "Colecistectomía laparoscópica",
+     "18,500.00",
+     "16,650.00",
+     "AUTORIZADA"
+    ],
+    [
+     "143",
+     "13/11/{anio}",
+     "CARLOS ESTUARDO MÉNDEZ",
+     "Aseguradora Los Volcanes",
+     "Artroscopía de rodilla",
+     "24,000.00",
+     "",
+     "SOLICITADA"
+    ],
+    [
+     "144",
+     "14/11/{anio}",
+     "MARTA JULIA PÉREZ SOTO",
+     "Seguros El Roble",
+     "Histerectomía abdominal",
+     "21,300.00",
+     "15,000.00",
+     "PARCIAL"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "",
+    "Total",
+    "63,800.00",
+    "31,650.00",
+    ""
+   ],
+   "nota": "Indicadores: Solicitudes 3, Pendientes 1 (SOLICITADA) y Autorizado Q 31,650.00."
+  },
   "elementos": [
    {
     "grupo": "Filtros",

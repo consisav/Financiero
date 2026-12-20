@@ -1410,27 +1410,32 @@
  },
  "af-altas": {
   "puntos": [
-   "Ficha de cada activo fijo: identificación, ubicación y responsable, factura FEL, costo sin IVA, depreciación contable y fiscal, saldo inicial de activos migrados y etiqueta con código de barras.",
-   "Puede tomar los datos de una compra registrada y generar la partida del alta."
+   "Lista y ficha de los activos fijos en una sola vista: a la izquierda los indicadores, el lector de código de barras, el filtro por tipo y la lista; a la derecha la ficha con identificación, adquisición (factura FEL y costo sin IVA), saldo inicial, depreciación contable y fiscal, fotografía y movimientos.",
+   "Puede tomar los datos de una compra registrada, generar la partida del alta, imprimir las etiquetas con código de barras y sacar el «Reporte de depreciaciones» en Excel con la póliza del mes."
   ],
   "pasos": [
    "Entra a Activos fijos › Registros › Movimientos de activos › Altas de activos y elige la «Empresa» ({empresa}).",
-   "Arriba usa el buscador (código, descripción, serie, placa…) y «Mostrar»: VIGENTES, DADOS DE BAJA o TODOS; a la izquierda ves los indicadores Activos, Costo y Valor en libros y la lista.",
+   "Arriba usa el buscador (código, código de barras, descripción, serie, placa, marca o modelo) y «Mostrar»: VIGENTES, DADOS DE BAJA o TODOS.",
+   "A la izquierda revisa los indicadores «Activos», «Costo» y «Valor en libros», filtra con los botones de tipo («Todos» o el código de cada tipo con su cantidad) y haz clic en un activo: su ficha se abre a la derecha en la misma vista.",
+   "Para encontrar un activo por su etiqueta, haz clic en «Lector de código de barras» y escanéala (o escribe el código y presiona Enter): busca por código, código de barras propio, serie o placa y abre la ficha, aunque esté en otro filtro.",
    "Presiona «Nuevo activo» (si no hay ubicaciones o responsables te avisa que los registres primero en Catálogos).",
    "Opcional: en «Tomar de una compra registrada» elige una compra ACTIVA del último año; llena fechas, NIT, proveedor, serie y número de factura, IVA y costo sin IVA. Revisa el costo si la factura trae otros artículos.",
-   "En «Datos generales» elige el «Tipo *» (propone método, porcentajes, vida, inicio, «Se deprecia» y el residual), escribe la «Descripción *», marca, modelo, serie/chasis, placa y color, y elige «Ubicación *», «Responsable *», «Centro de costo» y «Estado».",
-   "En «Adquisición» escribe la «Fecha de compra *» y el «Inicio de uso *» (no puede ser antes de la compra), el proveedor, la factura FEL, el «Costo sin IVA *», el «IVA (crédito fiscal)» y «Flete, instalación y otros»; el «Costo depreciable» se suma solo.",
-   "En «Depreciación» revisa el método, el % contable y la vida útil (se recalculan entre sí), el valor residual, el «% fiscal anual (máx. art. 28)», el inicio de la depreciación y «Se deprecia».",
-   "Si el activo viene de otro sistema, abre «Saldo inicial» y escribe la fecha, la depreciación acumulada contable y fiscal y los meses ya depreciados; el sistema deprecia desde el mes siguiente sobre lo que falta.",
+   "En «Identificación» elige el «Tipo *» (propone método, porcentajes, vida, inicio, «Se deprecia» y el residual), escribe la «Descripción *», «Marca», «Modelo», «Serie / chasis», «Placa» y «Color», y elige «Estado», «Ubicación *», «Responsable *» y «Centro de costo».",
+   "Si el bien ya trae una etiqueta propia, escanéala en «Código de barras» (opcional; el Enter del lector no envía la ficha). Si lo dejas vacío, la etiqueta usa el código del activo; la vista previa muestra el código de barras que se imprimirá.",
+   "En «Adquisición» escribe la «Fecha de compra *» y el «Inicio de uso *» (no puede ser antes de la compra), el proveedor, el NIT, la «Factura FEL · serie» y «· número», el «Costo sin IVA *», el «IVA (crédito fiscal)» y «Flete, instalación y otros»; el «Costo depreciable» se suma solo.",
+   "En «Depreciación» revisa el «Método», el «% contable» y la «Vida (meses)» (se recalculan entre sí: vida = 1200 ÷ %), el «% fiscal (ISR)», el «Residual», el «Inicio» (Mes siguiente o Mismo mes) y «Se deprecia».",
+   "Si el activo viene de otro sistema, en «Saldo inicial» escribe «Saldo al», «Meses depreciados», «Dep. acumulada contable» y «Dep. acumulada fiscal»; el sistema deprecia desde el mes siguiente sobre lo que falta.",
    "Marca «Generar la partida del alta» solo si la compra no se contabilizó en Compras: debe activo e IVA crédito, haber proveedores.",
-   "Presiona «Dar de alta». Validaciones: tipo, descripción, ubicación y responsable, fechas, costo mayor que cero, vida de al menos 1 mes, residual menor que el costo, % fiscal dentro del art. 28, saldo inicial con fecha y serie no repetida.",
-   "El código se asigna solo (prefijo del tipo + correlativo de 4 dígitos, p. ej. VEH-0003) y se muestra la ficha con el cuadro «Depreciación al cierre de…», la barra de vida útil y el historial.",
-   "Para modificar, elige el activo, cambia los datos y presiona «Guardar cambios»; con depreciación aplicada ya no se cambian costo, fecha de uso ni saldo inicial.",
-   "Imprime la etiqueta con código de barras con «Etiqueta» (un activo) o «Etiquetas» (todos los de la lista).",
-   "«Eliminar» solo aparece si el activo no tiene depreciación, traslados, revaluaciones ni bajas; anula también su partida de alta.",
-   "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», pide al administrador que instale el módulo."
+   "Presiona «Dar de alta». Validaciones: tipo, descripción, ubicación y responsable, fechas, costo mayor que cero, vida de al menos 1 mes, residual menor que el costo, % fiscal dentro del art. 28, saldo inicial con fecha, serie no repetida y código de barras que no sea de otro activo.",
+   "El código se asigna solo (prefijo del tipo + correlativo de 4 dígitos, p. ej. VEH-0003). La ficha muestra «Costo depreciable», «Dep. acumulada» al último mes aplicado, «Valor en libros», «Cuota» del mes siguiente, «% anual · método» y «Vida útil» (meses consumidos de la vida con su barra), el cuadro contable contra fiscal, la gráfica de la depreciación del año por mes (aplicada y proyectada) y los «Movimientos» (bajas, revaluaciones y traslados).",
+   "En «Fotografía» presiona «Adjuntar fotografía» o arrastra una imagen JPG, PNG o WEBP (las fotos grandes se reducen a 1600 px). La foto aparece también en la banda; haz clic en ella para verla en grande, «Cambiar» la reemplaza y la papelera la quita.",
+   "Para modificar, elige el activo, cambia los datos y presiona «Guardar cambios»; con depreciación aplicada ya no se cambian costo, fecha de uso ni saldo inicial. Un activo DADO DE BAJA ya no se modifica.",
+   "Imprime la etiqueta con código de barras con «Etiqueta» (en la banda o junto al código de barras) o las de todos los activos de la lista con «Etiquetas».",
+   "Para el cuadro anual elige «Reporte al mes» (por omisión el último mes aplicado) y presiona «Reporte de depreciaciones»: descarga un Excel con la hoja «Depreciaciones» (activos por tipo con fecha, factura, proveedor, valor, cuota mensual, acumulada al 31-12 del año anterior, cada mes del año, acumulada y libros, con totales por tipo y general) y la hoja «Poliza» (gasto contra depreciación acumulada por tipo del mes).",
+   "La papelera de la banda («Eliminar el activo») solo aparece si el activo no tiene depreciación, traslados, revaluaciones ni bajas; borra la ficha y la foto y anula su partida de alta.",
+   "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», el 421 (fotografía) o el 422 (código de barras), pide al administrador que lo ejecute."
   ],
-  "nota": "El costo del activo va sin IVA: el IVA de la factura es crédito fiscal (Decreto 27-92) y no forma parte de la base depreciable.",
+  "nota": "El costo del activo va sin IVA: el IVA de la factura es crédito fiscal (Decreto 27-92) y no forma parte de la base depreciable. Si el mes del reporte aún no tiene la depreciación aplicada, la hoja «Poliza» muestra la cuota calculada y lo indica.",
   "elementos": [
    {
     "grupo": "Encabezado",
@@ -1445,13 +1450,25 @@
       "Código, descripción, serie, placa…",
       "Campo",
       "HILUX",
-      "Busca en código, descripción, serie, placa, marca y modelo."
+      "Busca en código, código de barras, descripción, serie, placa, marca y modelo."
      ],
      [
       "Mostrar",
       "Lista",
       "VIGENTES",
       "VIGENTES, DADOS DE BAJA o TODOS."
+     ],
+     [
+      "Reporte al mes",
+      "Mes",
+      "11/2026",
+      "Mes de corte del reporte; por omisión el último mes aplicado."
+     ],
+     [
+      "Reporte de depreciaciones",
+      "Botón",
+      "",
+      "Excel con la depreciación de cada mes del año por activo y tipo, la acumulada, el valor en libros y la póliza del mes."
      ],
      [
       "Etiquetas",
@@ -1474,7 +1491,7 @@
       "Activos",
       "Indicador",
       "48",
-      "Activos de la lista."
+      "Activos de la lista (con el filtro de tipo)."
      ],
      [
       "Costo",
@@ -1486,18 +1503,71 @@
       "Valor en libros",
       "Indicador",
       "Q 371,350.00",
-      "Costo menos depreciación acumulada."
+      "Costo menos depreciación acumulada al último mes aplicado."
      ],
      [
-      "Código / Activo / Costo / Estado",
+      "Lector de código de barras",
+      "Campo",
+      "CMP-0002",
+      "Escanea la etiqueta o escribe el código y Enter: abre la ficha del activo."
+     ],
+     [
+      "Todos / VEH / CMP / MOB…",
+      "Botón",
+      "CMP 5",
+      "Filtra la lista por tipo de activo."
+     ],
+     [
+      "Código · descripción / Tipo / Costo / Estado",
       "Columna",
-      "VEH-0001 · EN USO",
+      "VEH-0001 · PICKUP · 180,000.00 · EN USO",
       "Haz clic en la fila para abrir la ficha."
      ]
     ]
    },
    {
-    "grupo": "Datos generales",
+    "grupo": "Banda e indicadores de la ficha",
+    "filas": [
+     [
+      "Fotografía o ícono",
+      "Botón",
+      "",
+      "Foto del activo (clic para verla en grande) o el ícono de su tipo."
+     ],
+     [
+      "Código · descripción",
+      "Texto",
+      "CMP-0002 · LAPTOP DELL LATITUDE 5440",
+      "Con tipo, marca y modelo, serie, placa, ubicación, responsable y estado."
+     ],
+     [
+      "Etiqueta / Eliminar / Dar de alta o Guardar cambios",
+      "Botón",
+      "",
+      "Imprime la etiqueta, elimina (sin movimientos) y guarda."
+     ],
+     [
+      "Costo depreciable / Dep. acumulada / Valor en libros / Cuota del mes",
+      "Indicador",
+      "8,035.71 · 223.21 · 7,812.50 · 223.21",
+      "Situación al último mes aplicado y cuota del mes siguiente."
+     ],
+     [
+      "% anual · método",
+      "Indicador",
+      "33.33 % · Línea recta",
+      "Porcentaje anual de la línea recta y método."
+     ],
+     [
+      "Vida útil",
+      "Indicador",
+      "1 / 36 meses",
+      "Meses consumidos de la vida con su barra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Identificación",
     "filas": [
      [
       "Código",
@@ -1524,7 +1594,7 @@
       "Identificación."
      ],
      [
-      "No. de serie / chasis",
+      "Serie / chasis",
       "Campo",
       "MR0HA3CD5P0123456",
       "No puede repetirse en otro activo vigente."
@@ -1534,6 +1604,12 @@
       "Campo",
       "P-123ABC · BLANCO",
       "Identificación."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "EN USO",
+      "EN USO, EN BODEGA o EN REPARACIÓN."
      ],
      [
       "Ubicación *",
@@ -1554,10 +1630,22 @@
       "Centro de costo vigente."
      ],
      [
-      "Estado",
-      "Lista",
-      "EN USO",
-      "EN USO, EN BODEGA o EN REPARACIÓN."
+      "Código de barras",
+      "Campo",
+      "7501234567890",
+      "Opcional: etiqueta propia escaneada; no puede ser de otro activo. Vacío = el código del activo."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "ASIGNADO A VENTAS",
+      "Texto libre."
+     ],
+     [
+      "Vista del código de barras",
+      "Indicador",
+      "CMP-0002 · código del activo · etiqueta",
+      "Code 39 que se imprimirá, con el botón «Etiqueta»."
      ]
     ]
    },
@@ -1583,7 +1671,7 @@
       "No puede ser antes de la compra."
      ],
      [
-      "NIT del proveedor / Proveedor",
+      "Proveedor / NIT",
       "Campo",
       "{proveedor}",
       "Datos de la factura."
@@ -1617,53 +1705,12 @@
       "Texto",
       "160,714.29",
       "Costo sin IVA + gastos adicionales."
-     ]
-    ]
-   },
-   {
-    "grupo": "Depreciación",
-    "filas": [
-     [
-      "Método contable",
-      "Lista",
-      "Línea recta",
-      "Método de la cuota contable."
      ],
      [
-      "% contable anual",
-      "Número",
-      "20.00",
-      "Recalcula la vida."
-     ],
-     [
-      "Vida útil (meses)",
-      "Número",
-      "60",
-      "Recalcula el %."
-     ],
-     [
-      "Valor residual contable",
-      "Número",
-      "16,071.43",
-      "Se propone con el residual % del tipo; debe ser menor que el costo."
-     ],
-     [
-      "% fiscal anual (máx. art. 28)",
-      "Número",
-      "20.00",
-      "No pasa del tope legal."
-     ],
-     [
-      "Inicio de la depreciación",
-      "Lista",
-      "Mes siguiente al inicio de uso",
-      "Primer mes con cuota."
-     ],
-     [
-      "Se deprecia",
+      "Generar la partida del alta",
       "Casilla",
-      "Sí",
-      "Desmarcado no se deprecia."
+      "No",
+      "Partida PD: debe activo e IVA crédito, haber proveedores (solo en el alta)."
      ]
     ]
    },
@@ -1671,81 +1718,104 @@
     "grupo": "Saldo inicial",
     "filas": [
      [
-      "Saldo a la fecha",
+      "Saldo al",
       "Fecha",
       "31/12/2025",
       "Fecha del saldo traído de otro sistema."
      ],
      [
-      "Depreciación acumulada contable",
-      "Número",
-      "45,000.00",
-      "No mayor que el costo."
-     ],
-     [
-      "Depreciación acumulada fiscal",
-      "Número",
-      "45,000.00",
-      "No mayor que el costo."
-     ],
-     [
-      "Meses ya depreciados",
+      "Meses depreciados",
       "Número",
       "18",
       "Meses consumidos de la vida útil."
+     ],
+     [
+      "Dep. acumulada contable",
+      "Número",
+      "45,000.00",
+      "No mayor que el costo."
+     ],
+     [
+      "Dep. acumulada fiscal",
+      "Número",
+      "45,000.00",
+      "No mayor que el costo."
      ]
     ]
    },
    {
-    "grupo": "Pie de la ficha",
+    "grupo": "Depreciación",
     "filas": [
      [
-      "Observaciones",
-      "Campo",
-      "ASIGNADO A VENTAS",
-      "Texto libre."
+      "Método",
+      "Lista",
+      "Línea recta",
+      "Método de la cuota contable."
      ],
      [
-      "Generar la partida del alta",
+      "% contable / Vida (meses)",
+      "Número",
+      "20.00 · 60",
+      "Se recalculan entre sí (vida = 1200 ÷ %)."
+     ],
+     [
+      "% fiscal (ISR)",
+      "Número",
+      "20.00",
+      "No pasa del tope del art. 28."
+     ],
+     [
+      "Residual",
+      "Número",
+      "16,071.43",
+      "Se propone con el residual % del tipo; debe ser menor que el costo."
+     ],
+     [
+      "Inicio",
+      "Lista",
+      "Mes siguiente",
+      "Mes siguiente o Mismo mes del inicio de uso."
+     ],
+     [
+      "Se deprecia",
       "Casilla",
-      "No",
-      "Partida PD: debe activo e IVA crédito, haber proveedores."
+      "Sí",
+      "Desmarcado no se deprecia (terrenos)."
      ],
      [
-      "Dar de alta / Guardar cambios",
-      "Botón",
-      "",
-      "Valida y guarda."
-     ],
-     [
-      "Etiqueta",
-      "Botón",
-      "",
-      "Imprime la etiqueta del activo."
-     ],
-     [
-      "Eliminar",
-      "Botón",
-      "",
-      "Solo sin movimientos; anula la partida de alta."
-     ],
-     [
-      "Depreciación al cierre de…",
+      "Cuadro Contable / Fiscal (ISR)",
       "Tabla",
-      "Contable / Fiscal (ISR)",
-      "Base, % anual, cuota del mes siguiente, acumulada y valor en libros."
+      "Acumulada · Cuota · Valor en libros · Termina",
+      "Avisa si el % contable es mayor que el fiscal (no deducible)."
      ],
      [
-      "Vida útil",
-      "Indicador",
-      "22 de 60 meses · 37 %",
-      "Avance y mes en que termina de depreciarse."
+      "Depreciación del año por mes",
+      "Gráfica",
+      "Del año: Q 223.21",
+      "Barras por mes: aplicada y proyectada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Fotografía y movimientos",
+    "filas": [
+     [
+      "Adjuntar fotografía",
+      "Botón",
+      "",
+      "Clic o arrastra una imagen JPG, PNG o WEBP; se reduce a 1600 px."
      ],
      [
-      "Historial",
-      "Tabla",
-      "Traslado 3",
-      "Bajas, revaluaciones, traslados y las últimas 12 depreciaciones."
+      "Cambiar / Quitar",
+      "Botón",
+      "",
+      "Reemplaza la foto o la borra (pide confirmación)."
+     ],
+     [
+      "Movimientos",
+      "Lista",
+      "Traslado 3 · a BODEGA CENTRAL",
+      "Bajas, revaluaciones y traslados del activo con fecha, monto y estado."
      ]
     ]
    }
@@ -1760,6 +1830,11 @@
     "Descripción *",
     "LAPTOP DELL LATITUDE 5440",
     "Nombre claro del bien."
+   ],
+   [
+    "Código de barras",
+    "(vacío)",
+    "Opcional; vacío = la etiqueta usa el código del activo."
    ],
    [
     "Ubicación * / Responsable *",
@@ -1795,6 +1870,11 @@
     "Generar la partida del alta",
     "Sí",
     "Solo si la compra no se contabilizó."
+   ],
+   [
+    "Fotografía",
+    "laptop.jpg",
+    "Imagen del bien."
    ]
   ],
   "ejemplo": {
@@ -1805,8 +1885,8 @@
    ],
    "filas": [
     [
-     "Código",
-     "CMP-0002"
+     "Código / código de barras",
+     "CMP-0002 (la etiqueta usa el código del activo)"
     ],
     [
      "Tipo",
@@ -1845,15 +1925,23 @@
      "33.33 %"
     ],
     [
-     "Cuota mensual (desde diciembre)",
-     "223.21"
+     "Cuota contable mensual (desde diciembre)",
+     "8,035.71 ÷ 36 = 223.21"
+    ],
+    [
+     "Cuota fiscal mensual",
+     "8,035.71 × 33.33 % ÷ 12 = 223.19"
+    ],
+    [
+     "Al 31/12/2026",
+     "Dep. acumulada 223.21 · valor en libros 7,812.50"
     ],
     [
      "Partida del alta",
      "Debe Activo 8,035.71 + IVA crédito 964.29 · Haber Proveedores 9,000.00"
     ]
    ],
-   "nota": "Cuota en línea recta: 8,035.71 ÷ 36 = 223.21 al mes, a partir del mes siguiente al inicio de uso."
+   "nota": "IVA = 9,000.00 − 9,000.00 ÷ 1.12 = 964.29. Línea recta: 8,035.71 ÷ 36 = 223.21 al mes desde el mes siguiente al inicio de uso; 8,035.71 − 223.21 = 7,812.50 de valor en libros. La diferencia de 0.02 con la fiscal es gasto no deducible."
   }
  },
  "af-bajas": {
@@ -2126,7 +2214,7 @@
      "102,200.00"
     ]
    ],
-   "nota": "Valor en libros 96,000.00 − 27,200.00 = 68,800.00; venta 75,000.00 → ganancia 6,200.00."
+   "nota": "Costo 96,000.00 al 20 % anual = 1,600.00 al mes × 17 meses = 27,200.00 de depreciación acumulada; valor en libros 96,000.00 − 27,200.00 = 68,800.00; venta 75,000.00 − 68,800.00 = ganancia 6,200.00."
   }
  },
  "af-traslados": {
@@ -2571,7 +2659,7 @@
      "150,000.00"
     ]
    ],
-   "nota": "Libros 850,000.00, avalúo 1,000,000.00: superávit 150,000.00; la nueva cuota contable reparte el valor revaluado en los 300 meses restantes."
+   "nota": "Libros 850,000.00, avalúo 1,000,000.00: superávit 1,000,000.00 − 850,000.00 = 150,000.00. Desde el mes siguiente la cuota contable es 1,000,000.00 ÷ 300 meses = 3,333.33 (sin residual); la fiscal sigue sobre el costo original."
   }
  },
  "af-depreciacion": {
@@ -2592,6 +2680,7 @@
    "Se guarda la depreciación del mes con una línea por activo (cuota contable y fiscal, acumulada y valor en libros) y, si se pidió, la partida PD aprobada en Contabilidad.",
    "Ya aplicado, el mes muestra quién y cuándo lo aplicó. Si es el último mes y no está cerrado aparece «Reversar»: pide el motivo, anula la partida y marca la depreciación como REVERSADA.",
    "Exporta la vista con «PDF» o «Excel» (incluye la gráfica de depreciación contable por tipo).",
+   "Para el cuadro anual por activo con la póliza del mes en Excel usa Registros › Altas de activos › «Reporte de depreciaciones» (elige el «Reporte al mes»).",
    "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», pide al administrador que instale el módulo."
   ],
   "nota": "La depreciación fiscal no va a la partida: se guarda para la conciliación del ISR y el reporte de Depreciación acumulada.",
@@ -2878,7 +2967,7 @@
      "500.12"
     ]
    ],
-   "nota": "Partida: debe gasto por depreciación 9,350.00 · haber depreciación acumulada 9,350.00. Los 500.12 son gasto no deducible del ISR."
+   "nota": "Partida: debe gasto por depreciación 9,350.00 · haber depreciación acumulada 9,350.00. Los 500.12 son gasto no deducible del ISR. Ejemplo de línea recta: VEH-0001 con base 180,000.00 al 20 % anual = 180,000.00 × 20 % ÷ 12 = 3,000.00 al mes; acumulada 63,000.00 + 3,000.00 = 66,000.00 y libros 180,000.00 − 66,000.00 = 114,000.00."
   }
  },
  "af-cierre": {

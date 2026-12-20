@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Activos fijos",
  "resumen": "Tipos de activo con los porcentajes de la Ley del ISR, altas, bajas, traslados y revaluaciones, depreciación mensual contable y fiscal con su partida, cierre mensual y reportes con PDF, Excel y gráficas.",
  "nombresTablas": {
@@ -62,7 +62,9 @@
     "En Adquisición elige una compra ya registrada (llena proveedor, factura, costo e IVA) o escríbelos.",
     "Si el activo viene de otro sistema, abre «Saldo inicial» y escribe la fecha, la depreciación acumulada contable y fiscal y los meses ya depreciados.",
     "Marca «Generar la partida del alta» solo si la compra no se contabilizó en Compras.",
-    "Presiona «Dar de alta»: el código se asigna con el prefijo del tipo. Imprime la «Etiqueta» con código de barras y pégala en el activo."
+    "Presiona «Dar de alta»: el código se asigna con el prefijo del tipo. Imprime la «Etiqueta» con código de barras y pégala en el activo.",
+    "Adjunta la «Fotografía» del bien; si ya trae una etiqueta propia, escanéala en «Código de barras».",
+    "Para encontrar un activo, escanea su etiqueta en «Lector de código de barras»: la ficha se abre en la misma vista."
    ]
   },
   {
@@ -74,7 +76,9 @@
     "Revisa los indicadores: activos que deprecian, depreciación contable, fiscal y la parte no deducible.",
     "Cambia la vista a «Detalle por activo» para ver la cuota, la acumulada y el valor en libros de cada uno.",
     "Revisa la partida de la derecha: debe por gasto de cada tipo y haber por la depreciación acumulada.",
-    "Presiona «Aplicar y generar partida». Si te equivocaste, «Reversar» anula la partida del último mes aplicado."
+    "Presiona «Aplicar y generar partida». Si te equivocaste, «Reversar» anula la partida del último mes aplicado.",
+    "Ejemplo en línea recta: un vehículo de Q 180,000.00 al 20 % anual deprecia 180,000.00 × 20 % ÷ 12 = Q 3,000.00 al mes.",
+    "Para el cuadro anual en Excel con la póliza del mes usa Altas de activos › «Reporte de depreciaciones»."
    ]
   },
   {
@@ -120,7 +124,8 @@
     "Usa un % contable igual al fiscal si no necesitas dos depreciaciones distintas: así no hay gasto no deducible.",
     "Aplica la depreciación y cierra cada mes antes de la declaración del ISR trimestral.",
     "Cuadra el valor en libros del inventario de activos con el saldo de las cuentas contables al cierre de cada mes.",
-    "Haz una toma física al menos una vez al año con el reporte «Activos por ubicación» y actualiza las tarjetas de responsabilidad."
+    "Haz una toma física al menos una vez al año con el reporte «Activos por ubicación» y actualiza las tarjetas de responsabilidad.",
+    "Cada mes, después de aplicar la depreciación, saca el «Reporte de depreciaciones» y compara su hoja «Poliza» con la partida de Contabilidad."
    ]
   },
   {
@@ -147,6 +152,8 @@
   { "tema": "Cierre", "p": "¿Qué impide el cierre de un mes?", "r": "Un mes cerrado ya no acepta altas, bajas, traslados, revaluaciones ni depreciación con fecha de ese mes. Para corregir, reabre el último mes cerrado escribiendo el motivo." },
   { "tema": "Cierre", "p": "¿Cómo cuadro los activos con la contabilidad?", "r": "El valor en libros total del «Inventario de activos» a fin de mes debe ser igual al saldo de las cuentas de activo menos las de depreciación acumulada. Si no cuadra, revisa altas sin partida (compras que no se contabilizaron como activo) o partidas manuales en esas cuentas." },
   { "tema": "Control", "p": "¿Para qué sirve la tarjeta de responsabilidad?", "r": "Es el documento que firma cada persona con los activos que tiene bajo su custodia. Se imprime en Reportes › Activos por ubicación › «Tarjetas de responsabilidad» y se actualiza con cada traslado." },
-  { "tema": "Control", "p": "¿Cómo hago la toma física de activos?", "r": "Imprime «Activos por ubicación», recorre cada lugar y marca los activos encontrados con su etiqueta de código de barras. Los faltantes se investigan y, si no aparecen, se dan de baja por robo o pérdida con su documento." }
+  { "tema": "Control", "p": "¿Cómo hago la toma física de activos?", "r": "Imprime «Activos por ubicación», recorre cada lugar y marca los activos encontrados con su etiqueta de código de barras. Los faltantes se investigan y, si no aparecen, se dan de baja por robo o pérdida con su documento." },
+  { "tema": "Control", "p": "¿Puedo buscar un activo con el lector de código de barras?", "r": "Sí. En Altas de activos haz clic en «Lector de código de barras» y escanea la etiqueta (o escribe el código y Enter): busca por código del activo, código de barras propio, serie o placa y abre su ficha. Si el bien trae su propia etiqueta, escanéala en el campo «Código de barras» de la ficha." },
+  { "tema": "Reportes", "p": "¿Qué trae el «Reporte de depreciaciones»?", "r": "Un Excel al mes elegido: por tipo de activo, cada activo con fecha, factura, proveedor, valor, cuota mensual (valor × % contable ÷ 12), acumulada al 31-12 del año anterior, la depreciación aplicada de cada mes del año, la acumulada y el valor en libros; y una hoja «Poliza» con el gasto contra la depreciación acumulada por tipo del mes." }
  ]
 }

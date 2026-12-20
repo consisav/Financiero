@@ -146,28 +146,42 @@
    "Se eligen al crear un presupuesto y una proyección de flujo."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Escenarios y su efecto en un mes",
    "columnas": [
     "Escenario",
     "Factor ingresos",
-    "Factor egresos"
+    "Factor egresos",
+    "Ingresos del mes",
+    "Egresos del mes",
+    "Resultado"
    ],
    "filas": [
     [
-     "Base",
+     "BASE",
      "1.00",
-     "1.00"
+     "1.00",
+     "Q 100,000.00",
+     "Q 85,000.00",
+     "Q 15,000.00"
     ],
     [
-     "Optimista",
+     "OPTIMISTA",
      "1.10",
-     "1.05"
+     "1.00",
+     "Q 110,000.00",
+     "Q 85,000.00",
+     "Q 25,000.00"
     ],
     [
-     "Conservador",
+     "CONSERVADOR",
      "0.90",
-     "1.00"
+     "1.05",
+     "Q 90,000.00",
+     "Q 89,250.00",
+     "Q 750.00"
     ]
-   ]
+   ],
+   "nota": "El factor multiplica los ingresos y los egresos base. Los factores de este ejemplo son ilustrativos: ajústalos a la empresa."
   },
   "elementos": [
    {
@@ -440,8 +454,10 @@
    "Genera «PDF» o «Excel» con firmas de Elaboró, Revisó y Aprobó."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Presupuesto por rubro y mes",
    "columnas": [
     "Rubro",
+    "Supuesto",
     "Ene",
     "Feb",
     "Mar",
@@ -450,6 +466,7 @@
    "filas": [
     [
      "101 Ventas",
+     "Ventas {anio} + 8 %",
      "Q 100,000.00",
      "Q 95,000.00",
      "Q 105,000.00",
@@ -457,12 +474,22 @@
     ],
     [
      "201 Sueldos",
+     "12 personas, sin aumento",
      "Q 30,000.00",
      "Q 30,000.00",
      "Q 30,000.00",
      "Q 360,000.00"
+    ],
+    [
+     "305 Energía",
+     "Promedio del año + 5 %",
+     "Q 2,500.00",
+     "Q 2,500.00",
+     "Q 2,500.00",
+     "Q 30,000.00"
     ]
-   ]
+   ],
+   "nota": "Si escribes Q 30,000.00 en «Anual», el sistema lo reparte en 12 meses de Q 2,500.00; también puedes llenar mes por mes."
   },
   "elementos": [
    {
@@ -729,22 +756,34 @@
    "Genera «PDF» o «Excel» con firmas."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Traslado entre rubros",
    "columnas": [
     "Tipo",
     "Origen",
     "Destino",
     "Mes",
-    "Monto"
+    "Monto",
+    "Estado"
    ],
    "filas": [
     [
-     "Traslado",
+     "TRASLADO",
      "305 Energía",
      "306 Mantenimiento",
      "Noviembre",
-     "Q 5,000.00"
+     "Q 5,000.00",
+     "Aplicada"
+    ],
+    [
+     "AMPLIACIÓN",
+     "",
+     "101 Ventas",
+     "Diciembre",
+     "Q 20,000.00",
+     "Registrada"
     ]
-   ]
+   ],
+   "nota": "Al «Aplicar» el traslado, Energía de noviembre baja de Q 10,000.00 a Q 5,000.00 y Mantenimiento sube de Q 3,000.00 a Q 8,000.00; el total del presupuesto no cambia. La ampliación aumenta el total cuando se aplica."
   },
   "elementos": [
    {
@@ -929,12 +968,14 @@
    "Genera «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Proyección semanal con saldo mínimo Q 100,000.00",
    "columnas": [
     "Semana",
     "Saldo inicial",
     "Cobros",
     "Pagos",
-    "Saldo final"
+    "Saldo final",
+    "Alerta"
    ],
    "filas": [
     [
@@ -942,18 +983,29 @@
      "Q 198,325.40",
      "Q 25,000.00",
      "Q 60,000.00",
-     "Q 163,325.40"
+     "Q 163,325.40",
+     ""
     ],
     [
      "2",
      "Q 163,325.40",
      "Q 18,000.00",
      "Q 95,000.00",
-     "Q 86,325.40"
+     "Q 86,325.40",
+     "Bajo el mínimo"
+    ],
+    [
+     "3",
+     "Q 86,325.40",
+     "Q 42,000.00",
+     "Q 20,000.00",
+     "Q 108,325.40",
+     ""
     ]
-   ]
+   ],
+   "nota": "La semana 2 queda Q 13,674.60 bajo el mínimo (pago de planilla e impuestos): adelanta cobros o mueve pagos antes de aprobar la proyección."
   },
-  "voz": "Proyección de flujo: el saldo baja a ochenta y seis mil trescientos veinticinco quetzales en la semana dos, todavía sobre el mínimo.",
+  "voz": "Proyección semanal: se inicia con ciento noventa y ocho mil trescientos veinticinco quetzales con cuarenta centavos. En la semana dos el saldo baja a ochenta y seis mil trescientos veinticinco quetzales, por debajo del mínimo de cien mil. En la semana tres se recupera a ciento ocho mil trescientos veinticinco quetzales.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -1211,10 +1263,15 @@
   ],
   "pasos": [
    "Entra a Presupuesto y Flujo › Procesos › Presupuesto › Aprobación de presupuestos y elige la «Empresa» ({empresa}).",
-   "Elige el «Estado» (por omisión EN REVISIÓN) y el «Presupuesto».",
-   "Revisa los datos, los indicadores y el resumen por grupo y trimestre.",
-   "Presiona «Aprobar» o «Devolver» con observaciones; quien lo elaboró no puede aprobarlo (salvo el Super Administrador).",
-   "Al terminar el año presiona «Cerrar»; «Anular» lo deja sin efecto pidiendo el motivo."
+   "En «Estado» deja EN REVISIÓN (los que envió quien los formuló) o elige APROBADO, EN EJECUCIÓN, MODIFICADO, FORMULACIÓN, CERRADO o TODOS.",
+   "En «Presupuesto» elige el presupuesto (año · número · versión · tipo).",
+   "Revisa los datos: tipo, escenario, quién lo elaboró y quién lo envió a revisión con su fecha.",
+   "Revisa los indicadores «Ingresos», «Egresos e inversiones», «Resultado presupuestado» y «Margen», y el resumen por grupo y trimestre con su gráfica de egresos.",
+   "Si fuiste tú quien lo elaboró, el aviso de segregación de funciones indica que debe aprobarlo otra persona (salvo el Super Administrador).",
+   "Si está correcto presiona «Aprobar» y confirma: desde ese momento solo cambia con Modificaciones presupuestarias.",
+   "Si hay que corregir presiona «Devolver» y escribe las observaciones: el presupuesto regresa a FORMULACIÓN para que quien lo elaboró lo corrija y lo envíe de nuevo.",
+   "Al terminar el año presiona «Cerrar» en un presupuesto aprobado, en ejecución o modificado: ya no se modifica ni se recalcula.",
+   "«Anular» pide el motivo y deja el presupuesto sin efecto."
   ],
   "elementos": [
    {
@@ -1364,7 +1421,97 @@
     "",
     "Quien elaboró no puede aprobar, salvo el Super Administrador."
    ]
-  ]
+  ],
+  "nota": "Aprobar, devolver, cerrar y anular lo hace un usuario que edita catálogos; los demás solo consultan.",
+  "resultado": {
+   "titulo": "Ejemplo · Resumen por grupo y trimestre del presupuesto {anio}",
+   "puntos": [
+    "Ingresos Q 1,200,000.00 · Egresos e inversiones Q 1,050,000.00 · Resultado presupuestado Q 150,000.00 · Margen 12.5 %."
+   ],
+   "columnas": [
+    "Grupo",
+    "Rubros",
+    "Trimestre 1",
+    "Trimestre 2",
+    "Trimestre 3",
+    "Trimestre 4",
+    "Total anual",
+    "% del total"
+   ],
+   "filas": [
+    [
+     "INGRESOS",
+     "2",
+     "Q 300,000.00",
+     "Q 290,000.00",
+     "Q 295,000.00",
+     "Q 315,000.00",
+     "Q 1,200,000.00",
+     "100.0 %"
+    ],
+    [
+     "GASTOS DE PERSONAL",
+     "4",
+     "Q 120,000.00",
+     "Q 120,000.00",
+     "Q 120,000.00",
+     "Q 180,000.00",
+     "Q 540,000.00",
+     "51.4 %"
+    ],
+    [
+     "GASTOS ADMINISTRATIVOS",
+     "6",
+     "Q 75,000.00",
+     "Q 75,000.00",
+     "Q 75,000.00",
+     "Q 75,000.00",
+     "Q 300,000.00",
+     "28.6 %"
+    ],
+    [
+     "GASTOS FINANCIEROS",
+     "1",
+     "Q 7,500.00",
+     "Q 7,500.00",
+     "Q 7,500.00",
+     "Q 7,500.00",
+     "Q 30,000.00",
+     "2.9 %"
+    ],
+    [
+     "IMPUESTOS",
+     "2",
+     "Q 30,000.00",
+     "Q 30,000.00",
+     "Q 30,000.00",
+     "Q 30,000.00",
+     "Q 120,000.00",
+     "11.4 %"
+    ],
+    [
+     "INVERSIONES",
+     "1",
+     "Q 60,000.00",
+     "Q 0.00",
+     "Q 0.00",
+     "Q 0.00",
+     "Q 60,000.00",
+     "5.7 %"
+    ]
+   ],
+   "totales": [
+    "Resultado (ingresos − egresos)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Q 150,000.00",
+    ""
+   ],
+   "nota": "El % de cada grupo de egresos es sobre el total de egresos e inversiones. El cuarto trimestre de personal incluye el aguinaldo."
+  }
  },
  "ejecucion-presupuestaria": {
   "puntos": [
@@ -1540,7 +1687,8 @@
     "Mes actual",
     "Define el mes y el acumulado."
    ]
-  ]
+  ],
+  "nota": "Semáforo: en ingresos verde desde 95 % y ámbar desde 80 %; en egresos verde hasta 100 % y ámbar hasta 110 %; fuera de eso, rojo. Calcula la ejecución después de cerrar el mes contable."
  },
  "presupuesto-vs-ejecutado-pf": {
   "puntos": [
@@ -1555,31 +1703,52 @@
    "Presiona «PDF» o «Excel» (con firmas de Elaboró y Revisó)."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Acumulado a octubre",
    "columnas": [
     "Rubro",
     "Presupuestado",
     "Ejecutado",
     "Variación",
-    "%"
+    "% ejecución",
+    "Semáforo"
    ],
    "filas": [
     [
-     "Ventas",
+     "101 Ventas",
      "Q 1,000,000.00",
      "Q 1,050,400.00",
      "Q 50,400.00",
-     "105%"
+     "105.0 %",
+     "En meta"
     ],
     [
-     "Energía",
+     "201 Sueldos",
+     "Q 300,000.00",
+     "Q 300,000.00",
+     "Q 0.00",
+     "100.0 %",
+     "En meta"
+    ],
+    [
+     "305 Energía",
+     "Q 25,000.00",
+     "Q 28,750.00",
+     "Q 3,750.00",
+     "115.0 %",
+     "Fuera de meta"
+    ],
+    [
+     "306 Mantenimiento",
      "Q 30,000.00",
-     "Q 34,500.00",
-     "Q 4,500.00",
-     "115%"
+     "Q 31,800.00",
+     "Q 1,800.00",
+     "106.0 %",
+     "Atención"
     ]
-   ]
+   ],
+   "nota": "Variación = ejecutado − presupuestado. En egresos una variación positiva es gasto de más; en ingresos es venta de más. Explica en el comité toda variación mayor al 10 %."
   },
-  "voz": "Presupuesto contra ejecutado a octubre: las ventas superan lo presupuestado en cinco por ciento; energía está excedida quince por ciento.",
+  "voz": "Presupuesto contra ejecutado a octubre: las ventas llevan el ciento cinco por ciento, en meta. Energía va en ciento quince por ciento, fuera de meta, con tres mil setecientos cincuenta quetzales de más. Mantenimiento está en atención con ciento seis por ciento.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -1754,17 +1923,18 @@
    "Presiona «PDF» o «Excel» (con firmas del representante legal y el contador)."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Método indirecto, enero a octubre",
    "columnas": [
     "Concepto",
     "Valor"
    ],
    "filas": [
     [
-     "Utilidad neta",
+     "Utilidad neta del período",
      "Q 17,000.00"
     ],
     [
-     "(+) Depreciaciones",
+     "(+) Depreciaciones y amortizaciones",
      "Q 24,000.00"
     ],
     [
@@ -1772,22 +1942,35 @@
      "Q -12,000.00"
     ],
     [
-     "Flujo de operación",
+     "Flujo neto de actividades de operación",
      "Q 29,000.00"
     ],
     [
-     "Flujo de inversión",
+     "(−) Compra de mobiliario y equipo",
      "Q -15,000.00"
     ],
     [
-     "Flujo de financiamiento",
+     "Flujo neto de actividades de inversión",
+     "Q -15,000.00"
+    ],
+    [
+     "Flujo neto de actividades de financiamiento",
      "Q 0.00"
+    ],
+    [
+     "Aumento neto de efectivo",
+     "Q 14,000.00"
+    ],
+    [
+     "Efectivo al inicio (caja y bancos al 1 de enero)",
+     "Q 134,325.40"
     ]
    ],
    "totales": [
-    "Aumento neto de efectivo",
-    "Q 14,000.00"
-   ]
+    "Efectivo al final (caja y bancos)",
+    "Q 148,325.40"
+   ],
+   "nota": "La «Comprobación con bancos» dice «Cuadra» porque el efectivo al final es igual al saldo contable de caja y bancos a la fecha de corte."
   },
   "voz": "Estado de flujo de efectivo: la operación generó veintinueve mil quetzales, se invirtieron quince mil y el efectivo aumentó catorce mil quetzales.",
   "elementos": [
@@ -1941,24 +2124,67 @@
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Primeras tres semanas",
    "columnas": [
-    "Semana",
-    "Cobros proy.",
-    "Cobros reales",
-    "Pagos proy.",
-    "Pagos reales"
+    "Período",
+    "Entradas proyectadas",
+    "Entradas reales",
+    "Variación",
+    "Salidas proyectadas",
+    "Salidas reales",
+    "Variación",
+    "Saldo proyectado",
+    "Saldo real"
    ],
    "filas": [
     [
-     "1",
+     "Semana 1",
      "Q 25,000.00",
      "Q 22,400.00",
+     "Q -2,600.00",
      "Q 60,000.00",
-     "Q 58,100.00"
+     "Q 58,100.00",
+     "Q -1,900.00",
+     "Q 163,325.40",
+     "Q 162,625.40"
+    ],
+    [
+     "Semana 2",
+     "Q 18,000.00",
+     "Q 21,500.00",
+     "Q 3,500.00",
+     "Q 95,000.00",
+     "Q 96,200.00",
+     "Q 1,200.00",
+     "Q 86,325.40",
+     "Q 87,925.40"
+    ],
+    [
+     "Semana 3",
+     "Q 42,000.00",
+     "Q 39,000.00",
+     "Q -3,000.00",
+     "Q 20,000.00",
+     "Q 18,500.00",
+     "Q -1,500.00",
+     "Q 108,325.40",
+     "Q 108,425.40"
     ]
-   ]
+   ],
+   "totales": [
+    "Total",
+    "Q 85,000.00",
+    "Q 82,900.00",
+    "Q -2,100.00",
+    "Q 175,000.00",
+    "Q 172,800.00",
+    "Q -2,200.00",
+    "Q 108,325.40",
+    "Q 108,425.40"
+   ],
+   "nota": "Lo real son los movimientos de caja y bancos de cada período; ambas columnas parten del saldo inicial de Q 198,325.40."
   },
-  "voz": "En la semana uno se cobró dos mil seiscientos quetzales menos de lo proyectado.",
+  "voz": "Flujo proyectado contra real en tres semanas: entraron ochenta y dos mil novecientos quetzales contra ochenta y cinco mil proyectados, y salieron ciento setenta y dos mil ochocientos contra ciento setenta y cinco mil. El saldo real termina cien quetzales arriba de lo proyectado.",
   "elementos": [
    {
     "grupo": "Filtros",

@@ -598,18 +598,20 @@
  },
  "productos-y-servicios": {
   "puntos": [
-   "Artículos de {empresa}: clasificación y tipo, código y código de barras, marca, principio activo, unidad, presentación, proveedor principal, costo en Q y US$, bodega, mínimo y máximo, ubicación (estante, fila, bloque), precios e imagen."
+   "Definición de artículos (el mismo catálogo de Facturación e Inventarios): clasificación y tipo, proveedor, presentación, medida, punto mínimo, costo, ubicación, bodega, precios e imagen.",
+   "Cada artículo tiene código de barras: el del fabricante o el interno de la empresa (EAN-13 que empieza con 2, único entre empresas). Lo leen el lector de compras, ventas y toma física, y se imprime en etiquetas."
   ],
   "pasos": [
    "Entra a Compras › Catálogos › Generales › Productos y servicios y elige la «Empresa» ({empresa}).",
    "Filtra por «Estado» y «Clasificación» o busca el artículo por nombre, código o código de barras; o presiona «Nuevo artículo».",
-   "En «Artículo» escribe el «Nombre *», el «Código producto», el «Código de barras», «Marca» y «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
-   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal» (con el botón … se abre la lista de valores).",
+   "En «Artículo» escribe el «Nombre *», el «Código producto», «Marca» y «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
+   "Escanea o escribe el «Código de barras» del fabricante; si lo dejas vacío en un artículo nuevo, al guardar se asigna el código interno de la empresa (en uno existente usa «Interno»).",
+   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal» (el botón «…» abre la lista de valores).",
    "En «Costo y existencias» escribe el «Precio costo Q», elige la «Bodega», marca «Punto mínimo» con su «Mínimo» y «Máximo» y escribe «Estante», «Fila» y «Bloque».",
    "En la pestaña «Precios» revisa el precio calculado de cada tipo de precio o escribe el «Precio del producto».",
-   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo.",
-   "En «Imagen» presiona «Elegir imagen» (PNG, JPG o WebP de hasta 5 MB).",
+   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo; en «Imagen» presiona «Elegir imagen» (PNG, JPG o WebP de hasta 5 MB).",
    "Presiona «Crear artículo» o «Guardar».",
+   "«Etiqueta» imprime la del artículo; «Etiquetas» imprime las de la lista y «Generar códigos» asigna el código interno a los artículos que no tienen.",
    "Elige el «Formato» (PDF o EXCEL) y presiona «Imprimir» para sacar el listado de artículos."
   ],
   "campos": [
@@ -688,6 +690,18 @@
       "Botón",
       "",
       "Abre la ficha en blanco (solo con permiso de edición)."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Imprime etiquetas con código de barras (tres por fila: empresa, código, nombre y número de artículo) de los artículos de la lista, respetando la búsqueda."
+     ],
+     [
+      "Generar códigos",
+      "Botón",
+      "",
+      "Genera el código de barras interno a los artículos de la empresa que no tienen; los que ya tienen no cambian (administradores)."
      ]
     ]
    },
@@ -809,8 +823,26 @@
      [
       "Código de barras",
       "Campo",
-      "7401234567890",
-      "Código de barras; no puede repetirse."
+      "2000300201051",
+      "Código del fabricante (EAN-13, UPC-A) o el interno de la empresa; se puede escanear y se guarda en mayúsculas. Vacío en un artículo nuevo: al guardar se asigna el interno."
+     ],
+     [
+      "Vista del código",
+      "Indicador",
+      "2000300201051 · EAN-13 interno",
+      "Dibuja el código y dice su tipo (EAN-13 interno, EAN-13, UPC-A o Code 39); avisa si un EAN-13 trae mal el dígito verificador."
+     ],
+     [
+      "Interno",
+      "Botón",
+      "",
+      "Pone el código interno de la empresa (2 + organización + localidad + artículo + verificador); presiona «Guardar» para conservarlo (administradores)."
+     ],
+     [
+      "Etiqueta",
+      "Botón",
+      "",
+      "Imprime la etiqueta del artículo con su código de barras."
      ],
      [
       "Marca",
@@ -991,27 +1023,70 @@
     "PNG, JPG o WebP hasta 5 MB",
     "Sin imagen",
     "Se guarda al guardar el artículo."
+   ],
+   [
+    "Código de barras interno",
+    "EAN-13: 2 + organización + localidad + artículo + verificador",
+    "Se asigna al crear el artículo sin código",
+    "Único entre empresas; «Generar códigos» lo pone a los que no tienen."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Artículos con costo, código de barras y precios",
+   "columnas": [
+    "Artículo",
+    "Nombre",
+    "Código de barras",
+    "Medida",
+    "Costo Q",
+    "PÚBLICO",
+    "MAYORISTA"
+   ],
+   "filas": [
+    [
+     "105",
+     "{producto}",
+     "2000300201051",
+     "Caja",
+     "Q 32.15",
+     "Q 45.01",
+     "Q 38.18"
+    ],
+    [
+     "106",
+     "Jarabe 120 ml",
+     "7401234001253",
+     "Frasco",
+     "Q 26.50",
+     "Q 37.10",
+     "Q 31.47"
+    ]
+   ],
+   "nota": "PÚBLICO = costo × 1.40 (40 % de utilidad); MAYORISTA = costo × 1.25 × 0.95 (25 % de utilidad y 5 % de descuento): 32.15 × 1.25 × 0.95 = 38.18."
+  }
  },
  "carga-facturas-sat": {
   "puntos": [
-   "Carga el archivo de facturas recibidas descargado del portal de la SAT (.xls, .xlsx o .csv) con las columnas «Clasificación» y «Cuenta», y genera las compras o los documentos de caja chica.",
-   "Pasos guiados: 1 Cargar, 2 Revisar (clasificación, cuenta y observaciones por fila), 3 Generar."
+   "Carga el archivo de facturas recibidas del portal de la SAT (.xls, .xlsx o .csv de «Consulta de DTE») con las columnas «Clasificación» y «Cuenta», y genera las compras o los documentos de caja chica.",
+   "Pantalla compacta: arriba el título, los pasos (1 Cargar archivo, 2 Revisar y clasificar, 3 Generar facturas) y la carga; luego el archivo, el destino (Compras o Caja chica) y las instrucciones; los indicadores van junto a los filtros y la tabla ocupa el resto del alto con encabezado fijo.",
+   "Cada factura desplegada muestra su «Detalle contable»: el sistema lo propone (gasto o inventario, IVA y proveedor) y se puede cambiar por factura; una factura con detalle que no cuadra no se genera."
   ],
   "pasos": [
-   "Entra a Compras › Procesos › Carga Facturas SAT y elige la «Empresa» ({empresa}).",
-   "Descarga de «Consulta de DTE» en la Agencia Virtual de la SAT las facturas recibidas (.xls, .xlsx o .csv) sin cambiar sus columnas; si quieres, agrega al final «Clasificación» (siglas) y «Cuenta» (contable).",
-   "Presiona «Cargar archivo» y elígelo; una factura ya cargada (misma autorización) solo se actualiza.",
-   "Revisa los indicadores (documentos, total vigente, IVA, sin clasificar) y filtra con Todas, Pendientes, Sin clasificar, Generadas, Anuladas o Con aviso.",
-   "En cada fila elige la «Clasificación» y la «Cuenta contable» y escribe las observaciones (se proponen para las demás pendientes del mismo NIT).",
-   "Elige el «Destino de las facturas»: «Ingreso de compras» o «Caja chica» con su «Caja» y «Subcaja» (el año y el mes salen de la subcaja).",
-   "Presiona «Generar facturas»: se crean las compras con su detalle contable o los documentos de la subcaja; las anuladas y las notas no se generan.",
-   "Si te equivocaste usa «Reversar facturas» (sin partida, pagos ni subcaja liquidada) y luego «Reversar carga»; «Nueva carga» empieza otra."
+   "Entra a Compras › Procesos › Procesos › Carga Facturas SAT y elige la «Empresa» ({empresa}).",
+   "Descarga de «Consulta de DTE» en la Agencia Virtual de la SAT las facturas recibidas sin cambiar sus columnas; si quieres, agrega al final «Clasificación» (siglas) y «Cuenta» (contable).",
+   "Presiona «Cargar archivo» (u «Otro archivo» si la carga ya tiene uno) y elígelo; una factura ya cargada (misma autorización) solo se actualiza.",
+   "Revisa los indicadores (Documentos, Total vigente, IVA y Sin clasificar o sin cuenta) y filtra con Todas, Pendientes, Sin clasificar, Detalle editado, Generadas, Anuladas o Con aviso; «Buscar» encuentra por proveedor, NIT, serie o número.",
+   "En cada fila elige la «Clasificación» y la «Cuenta contable» (se proponen para las demás pendientes del mismo NIT).",
+   "Para clasificar varias a la vez márcalas (o todas con la casilla del encabezado), elige «Clasificación…» y «Cuenta contable…» y presiona «Aplicar a seleccionadas».",
+   "Despliega una factura para ver su «Detalle contable»: cambia cuenta, «Débito», «Crédito» o «Centro de costo», agrega con «Línea» o quita líneas y presiona «Guardar detalle» cuando diga «Cuadra»; «Volver a la propuesta» descarta lo editado.",
+   "Elige el «Destino»: «Compras» o «Caja chica» con su «Caja» y «Subcaja» (el período sale de la subcaja).",
+   "Presiona «Generar facturas»: se crean las compras con su detalle contable (el guardado o el propuesto) o los documentos de la subcaja; las anuladas, las notas y las que no cuadran no se generan.",
+   "Si te equivocaste usa «Reversar facturas» (sin partida, pagos ni subcaja liquidada) y luego «Reversar» la carga; «Nueva carga» empieza otra."
   ],
   "resultado": {
+   "titulo": "Resultado · Facturas generadas de la carga",
    "columnas": [
-    "Autorización",
+    "Documento",
     "Emisor",
     "Total",
     "Clasificación",
@@ -1020,21 +1095,29 @@
    ],
    "filas": [
     [
-     "A1B2-3344",
+     "FACT · A1B2-3344",
      "Gasolinera El Sol",
      "Q 300.00",
      "COMB",
      "6.1.2.05",
-     "Caja 01 · 46"
+     "Caja 01 · documento 46"
     ],
     [
-     "F-4521",
+     "FACT · A-4521",
      "{proveedor}",
-     "Q 4,480.00",
+     "Q 4,491.20",
      "BIEN",
      "1.1.3.01",
-     "Compra C-0981"
+     "Compra 981"
     ]
+   ],
+   "totales": [
+    "2 facturas",
+    "",
+    "Q 4,791.20",
+    "",
+    "",
+    ""
    ]
   },
   "elementos": [
@@ -1088,16 +1171,16 @@
       "Archivo cargado, cantidad, fecha y usuario."
      ],
      [
-      "Cargar archivo / Cargar otro archivo",
+      "Cargar archivo / Otro archivo",
       "Archivo",
       ".xls, .xlsx o .csv",
-      "Lee el archivo de facturas recibidas."
+      "Lee el archivo de facturas recibidas; «Otro archivo» aparece cuando la carga ya tiene uno."
      ],
      [
-      "Reversar carga",
+      "Reversar",
       "Botón",
       "",
-      "Quita la carga (primero hay que reversar las facturas generadas)."
+      "Quita la carga; se habilita cuando no tiene facturas generadas (primero «Reversar facturas»)."
      ],
      [
       "Instrucciones",
@@ -1108,18 +1191,18 @@
     ]
    },
    {
-    "grupo": "Destino de las facturas",
+    "grupo": "Destino",
     "filas": [
      [
-      "Ingreso de compras",
-      "Casilla",
-      "Sí",
-      "Cada factura se registra como compra con su detalle contable."
+      "Compras",
+      "Opción",
+      "Elegida",
+      "Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar."
      ],
      [
       "Caja chica",
-      "Casilla",
-      "No",
+      "Opción",
+      "",
       "Las facturas se registran como documentos de una subcaja."
      ],
      [
@@ -1135,10 +1218,10 @@
       "Periodo de la caja (no liquidado)."
      ],
      [
-      "Año / Mes",
+      "Período",
       "Indicador",
-      "{anio} · Noviembre",
-      "De la subcaja elegida."
+      "Noviembre {anio}",
+      "Mes y año de la subcaja elegida."
      ]
     ]
    },
@@ -1175,10 +1258,10 @@
     "grupo": "Revisión",
     "filas": [
      [
-      "Todas / Pendientes / Sin clasificar / Generadas / Anuladas / Con aviso",
+      "Todas / Pendientes / Sin clasificar / Detalle editado / Generadas / Anuladas / Con aviso",
       "Pestaña",
       "Pendientes 12",
-      "Filtros de la tabla."
+      "Filtros de la tabla; solo aparecen los que tienen facturas."
      ],
      [
       "Buscar",
@@ -1201,13 +1284,13 @@
      [
       "Total",
       "Columna",
-      "4,480.00",
+      "4,491.20",
       "Gran total."
      ],
      [
       "IVA",
       "Columna",
-      "480.00",
+      "481.20",
       "IVA."
      ],
      [
@@ -1237,6 +1320,106 @@
     ]
    },
    {
+    "grupo": "Selección masiva",
+    "filas": [
+     [
+      "Marcar (casilla de cada fila / del encabezado)",
+      "Casilla",
+      "5 seleccionadas",
+      "Marca las facturas por clasificar a las que se dará la misma clasificación y cuenta."
+     ],
+     [
+      "Clasificación…",
+      "Lista",
+      "SERV · Servicios",
+      "Clasificación para las seleccionadas."
+     ],
+     [
+      "Cuenta contable…",
+      "Campo",
+      "6.1.2.10",
+      "Cuenta para las seleccionadas."
+     ],
+     [
+      "Aplicar a seleccionadas",
+      "Botón",
+      "",
+      "Pone la clasificación y la cuenta en las facturas marcadas."
+     ],
+     [
+      "Quitar selección",
+      "Botón",
+      "",
+      "Desmarca todas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle contable de la factura (fila desplegada)",
+    "filas": [
+     [
+      "Marca de origen",
+      "Indicador",
+      "Propuesta del sistema",
+      "Propuesta del sistema, Editado (guardado) o De la compra generada."
+     ],
+     [
+      "Cambios sin guardar",
+      "Indicador",
+      "",
+      "Aparece al cambiar una línea."
+     ],
+     [
+      "Línea / Cuenta / Nombre cuenta",
+      "Columna",
+      "1 · 1.1.3.01 · Inventario de mercaderías",
+      "Cuenta de movimiento de cada línea."
+     ],
+     [
+      "Débito / Crédito",
+      "Monto",
+      "4,010.00 · 0.00",
+      "Montos de la línea; no pueden ser negativos."
+     ],
+     [
+      "Centro de costo",
+      "Lista",
+      "01 · Administración",
+      "Centro de costo opcional de la línea."
+     ],
+     [
+      "Total / Cuadra · Diferencia Q",
+      "Indicador",
+      "Cuadra",
+      "Suma de débitos y créditos; la factura con diferencia no se genera."
+     ],
+     [
+      "Línea",
+      "Botón",
+      "",
+      "Agrega una línea."
+     ],
+     [
+      "Quitar línea",
+      "Botón",
+      "",
+      "Elimina la línea."
+     ],
+     [
+      "Volver a la propuesta",
+      "Botón",
+      "",
+      "Descarta el detalle editado y usa el que propone el sistema."
+     ],
+     [
+      "Guardar detalle",
+      "Botón",
+      "",
+      "Guarda el detalle de la factura; avisa si no cuadra."
+     ]
+    ]
+   },
+   {
     "grupo": "Generar",
     "filas": [
      [
@@ -1262,9 +1445,9 @@
   ],
   "parametros": [
    [
-    "Destino de las facturas",
-    "Ingreso de compras / Caja chica",
-    "Ingreso de compras",
+    "Destino",
+    "Compras / Caja chica",
+    "Compras",
     "Define si se crean compras o documentos de una subcaja; no se cambia después de generar."
    ],
    [
@@ -1281,7 +1464,7 @@
    ],
    [
     "Filtro de revisión",
-    "Todas, Pendientes, Sin clasificar, Generadas, Anuladas, Con aviso",
+    "Todas, Pendientes, Sin clasificar, Detalle editado, Generadas, Anuladas, Con aviso",
     "Todas",
     "Facturas que muestra la tabla."
    ],
@@ -1290,8 +1473,61 @@
     ".xls / .xlsx / .csv",
     "—",
     "Las columnas se reconocen por su nombre; las desconocidas se guardan como extras."
+   ],
+   [
+    "Detalle contable por factura",
+    "Propuesto / Editado",
+    "Propuesto",
+    "El guardado se usa al generar la compra y debe cuadrar; sin guardar se usa la propuesta (cuenta de la factura, IVA y proveedor)."
    ]
-  ]
+  ],
+  "nota": "En Facturación/Ventas la misma pantalla trabaja con las facturas emitidas y las contabiliza en una sola póliza por carga («Generar póliza» / «Reversar póliza»).",
+  "ejemplo": {
+   "titulo": "Ejemplo · Detalle contable de la factura A-4521",
+   "columnas": [
+    "Línea",
+    "Cuenta",
+    "Nombre cuenta",
+    "Débito",
+    "Crédito",
+    "Centro de costo"
+   ],
+   "filas": [
+    [
+     "1",
+     "1.1.3.01",
+     "Inventario de mercaderías",
+     "4,010.00",
+     "",
+     ""
+    ],
+    [
+     "2",
+     "1.1.4.01",
+     "IVA por cobrar",
+     "481.20",
+     "",
+     ""
+    ],
+    [
+     "3",
+     "2.1.1.01",
+     "Proveedores",
+     "",
+     "4,491.20",
+     ""
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Total · Cuadra",
+    "4,491.20",
+    "4,491.20",
+    ""
+   ],
+   "nota": "Base 4,491.20 ÷ 1.12 = 4,010.00 e IVA 481.20. Códigos de cuenta ilustrativos."
+  }
  },
  "clasificaciones-compra": {
   "puntos": [
@@ -1744,7 +1980,34 @@
     "Empresa conectada",
     "Cada empresa guarda sus propios parámetros."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Avisos que salen con los parámetros",
+   "columnas": [
+    "Evento",
+    "Orden",
+    "Total",
+    "Se avisa a",
+    "Encargado"
+   ],
+   "filas": [
+    [
+     "Orden cotizada",
+     "OC-0152",
+     "Q 4,010.00",
+     "compras@empresa.com, gerencia@empresa.com",
+     "Encargado de compras"
+    ],
+    [
+     "Orden autorizada",
+     "OC-0152",
+     "Q 3,367.00",
+     "bodega@empresa.com",
+     "Encargado de bodega (recibe)"
+    ]
+   ],
+   "nota": "El total autorizado (Q 3,367.00) es el de las cantidades aprobadas en Autorizaciones compras."
+  }
  },
  "proveedores": {
   "puntos": [
@@ -2210,7 +2473,45 @@
     "PDF",
     "Salida de «Imprimir listado»."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Proveedores y condiciones de crédito",
+   "columnas": [
+    "Código",
+    "Proveedor",
+    "Días crédito",
+    "Forma de pago",
+    "Compras del mes",
+    "Saldo por pagar"
+   ],
+   "filas": [
+    [
+     "105",
+     "{proveedor}",
+     "30",
+     "Cheque",
+     "Q 4,491.20",
+     "Q 4,131.12"
+    ],
+    [
+     "112",
+     "Distribuidora Norte, S.A.",
+     "15",
+     "Transferencia",
+     "Q 2,800.00",
+     "Q 1,400.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "Q 7,291.20",
+    "Q 5,531.12"
+   ],
+   "nota": "El saldo de {proveedor} es la compra A-4521 (Q 4,491.20) menos su nota de crédito (Q 360.08)."
+  }
  },
  "bodegas": {
   "puntos": [
@@ -3378,7 +3679,45 @@
     "INGRESADA",
     "Solo las ingresadas o rechazadas se modifican; solo las autorizadas o recibidas parcialmente se reciben."
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Autorización de la OC-0152",
+   "columnas": [
+    "Producto",
+    "Existencia",
+    "Cant. solicita",
+    "Cant. aprueba",
+    "Precio unitario",
+    "Total aprobado"
+   ],
+   "filas": [
+    [
+     "{producto}",
+     "18",
+     "100",
+     "80",
+     "Q 32.15",
+     "Q 2,572.00"
+    ],
+    [
+     "Jarabe 120 ml",
+     "12",
+     "30",
+     "30",
+     "Q 26.50",
+     "Q 795.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "130",
+    "110",
+    "",
+    "Q 3,367.00"
+   ],
+   "nota": "La orden pasa de Q 4,010.00 solicitados a Q 3,367.00 aprobados: 80 × 32.15 + 30 × 26.50."
+  }
  },
  "autorizar-ordenes": {
   "puntos": [
@@ -4220,7 +4559,40 @@
     ]
    }
   ],
-  "notaElementos": "Mientras la opción está en desarrollo, todos los campos de la recepción (lote, vencimiento, cantidad, costo) están en Órdenes de compra."
+  "notaElementos": "Mientras la opción está en desarrollo, todos los campos de la recepción (lote, vencimiento, cantidad, costo) están en Órdenes de compra.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Recepción parcial de la OC-0150 (en Órdenes de compra)",
+   "columnas": [
+    "Producto",
+    "Lote",
+    "Pedido",
+    "Recibido",
+    "Pendiente",
+    "Costo unitario",
+    "Costo recibido"
+   ],
+   "filas": [
+    [
+     "Guantes de nitrilo caja x 100",
+     "G7781",
+     "40",
+     "20",
+     "20",
+     "Q 70.00",
+     "Q 1,400.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "40",
+    "20",
+    "20",
+    "",
+    "Q 1,400.00"
+   ],
+   "nota": "La orden de Q 2,800.00 queda PARCIAL: recibido Q 1,400.00 y por recibir Q 1,400.00 (Consulta de Órdenes)."
+  }
  },
  "notas-de-credito-proveedores": {
   "puntos": [
@@ -4250,24 +4622,51 @@
     ]
    }
   ],
-  "notaElementos": "Los campos de la nota (tipo, autorización, proveedor, factura de referencia, detalle y contabilidad) están en Notas crédito compras."
+  "notaElementos": "Los campos de la nota (tipo, autorización, proveedor, factura de referencia, detalle y contabilidad) están en Notas crédito compras.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Nota de crédito por devolución sobre la factura A-4521 (en Notas crédito compras)",
+   "columnas": [
+    "Producto",
+    "Lote",
+    "Cantidad",
+    "Costo unitario",
+    "Base",
+    "IVA",
+    "Total nota"
+   ],
+   "filas": [
+    [
+     "{producto}",
+     "L2406",
+     "10",
+     "Q 32.15",
+     "Q 321.50",
+     "Q 38.58",
+     "Q 360.08"
+    ]
+   ],
+   "nota": "Al «Descargar» la nota, el saldo de la compra baja de Q 4,491.20 a Q 4,131.12 y salen 10 unidades de la bodega."
+  }
  },
  "facturas-compra": {
   "puntos": [
-   "Ingreso completo de la compra: documento (tipo, presentación, serie, número, fecha, días de crédito y fecha de pago), proveedor (trae NIT, régimen, días de crédito, forma de pago, bodega y transacción), clasificación fiscal, totales, desglose fiscal (combustibles con IDP, exento, no deducibles, IVA e ISR especial, INGUAT, ITP, IVA importación, DAI, cuenta ajena) y retención.",
-   "Pestañas según el tipo de compra: de bienes (Artículos, Abonos, Contabilidad…) o varias (Compras varias, Detalle contable, Doctos. a liquidar…), más Otras funciones e integración, Órdenes de compra y Listado."
+   "Ingreso completo de la compra en una sola pantalla: a la izquierda los totales (moneda, cambio, descuentos, subtotal, total, base, IVA y saldo) y cuatro paletas plegables —Proveedor, Documento, Desglose fiscal y Retención— que, cerradas, muestran un resumen; a la derecha el detalle ocupa todo el alto.",
+   "Pestañas según la clasificación: de bienes (Artículos, Abonos, Contabilidad…) o varias (Compras varias, Detalle contable, Doctos. a liquidar…), más Otras funciones e integración, Órdenes de compra y Listado.",
+   "En Artículos, el lector de código de barras y el buscador agregan el producto con su último costo; si ya está en la compra, cada lectura le suma 1. Un código que no existe entra como línea amarilla para crear el producto."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Ingreso de compras y elige la «Empresa» ({empresa}).",
-   "Presiona «Nueva».",
-   "Escribe el «Proveedor *» (código, NIT o nombre, ej. {proveedor}): se llenan régimen, días de crédito, forma de pago, bodega y transacción.",
-   "Elige el «Tipo de documento», el mes de «Presentación» y el «Año», y escribe «# Serie», «# Documento *» y «Fecha *».",
-   "Revisa «Días de crédito» y «Fecha de pago» (o marca «Pago inmediato») y marca «Original recibida» si ya tienes la factura física.",
-   "Elige «Bodega», «Régimen ISR», «Clasificación», «Tipo de operación», «Rubro» y escribe la «Descripción»; ajusta «Moneda» y «Cambio» si aplica.",
-   "Escribe el «Total *» y los «Descuentos»; si aplica, llena el desglose fiscal (galones, exento, G. N. D., INGUAT…) y la «Retención» (formulario, valor y fecha).",
-   "Si es de bienes, en «Artículos» agrega cada producto con cantidad, costo, lote y vencimiento (o elige la «Compra inv.» de una orden, o «Cargar detalle Excel»); si no, en «Compras varias» agrega líneas con «Línea» o usa «Usar el detalle como total».",
-   "En «Detalle contable» / «Contabilidad» revisa la «Transacción» y la «Cuenta por pagar (proveedor)» y presiona «Contabilizar».",
-   "En «Otras funciones, integración» elige la «Forma de pago», el beneficiario y las cuentas de pago.",
+   "Presiona «Nueva»: se abre la paleta «Proveedor».",
+   "Escribe el «Proveedor *» (código, NIT o nombre, ej. {proveedor}): se llenan régimen, días de crédito, forma de pago, bodega y transacción; revisa «Bodega», «Régimen ISR», «Clasificación», «Tipo de operación», «Rubro» y «Descripción».",
+   "Abre la paleta «Documento»: elige «Tipo de documento», «Presentación» y «Año» y escribe «# Serie», «# Documento *» y «Fecha *».",
+   "En la misma paleta revisa «Días de crédito» y «Fecha de pago» (o marca «Pago inmediato») y marca «Original recibida» si ya tienes la factura física.",
+   "En los totales de arriba ajusta «Moneda» y «Cambio» si aplica y escribe el «Total *» y los «Descuentos».",
+   "Si aplica, abre «Desglose fiscal» (galones, exento, G. N. D., INGUAT, DAI…) y «Retención» (marca «¿Retención?» y escribe formulario, valor y fecha).",
+   "Si es de bienes, en «Artículos» escanea cada producto en la barra «Escanee para agregar el artículo (repetir suma 1)» o búscalo en «Buscar artículo por nombre o código…»: entra con cantidad 1 y su último costo; cada lectura repetida le suma 1.",
+   "Completa en cada línea la cantidad, el costo unitario, el descuento y el lote con su vencimiento (o la serie); también puedes elegir la «Compra inv.» de una orden o usar «Cargar detalle Excel». La X quita la línea.",
+   "Si una lectura sale como línea amarilla «No existe», presiona «Crear producto» en esa línea, escribe el nombre y luego su costo.",
+   "Si no es de bienes, en «Compras varias» agrega líneas con «Línea» o usa «Usar el detalle como total».",
+   "En «Detalle contable» / «Contabilidad» revisa la «Transacción» y la «Cuenta por pagar (proveedor)» y presiona «Contabilizar»; en «Otras funciones, integración» elige la «Forma de pago» y las cuentas de pago.",
    "Presiona «Registrar compra»; luego «Cargar inventario» (bienes), «Contraseña» de pago y «Generar partida».",
    "La compra queda por pagar en Caja y Bancos (botón «Pagar»); «Anular compra» la deja sin efecto si no tiene pagos."
   ],
@@ -4338,7 +4737,8 @@
     "130",
     "Subtotal",
     "Q 4,010.00"
-   ]
+   ],
+   "nota": "100 × Q 32.15 + 30 × Q 26.50 = Q 4,010.00; con IVA de 12 % (Q 481.20) el total de la factura es Q 4,491.20."
   },
   "resultado": {
    "titulo": "Resultado · Partida de la compra C-0981",
@@ -4454,7 +4854,36 @@
     ]
    },
    {
-    "grupo": "Documento",
+    "grupo": "Paletas del encabezado (resumen cerradas)",
+    "filas": [
+     [
+      "Proveedor",
+      "Paleta",
+      "{proveedor}",
+      "Proveedor, bodega, régimen ISR, clasificación, tipo de operación, rubro y descripción; cerrada muestra el proveedor."
+     ],
+     [
+      "Documento",
+      "Paleta",
+      "A-4521 · 02/11/{anio} · Crédito 30 días",
+      "Tipo, presentación, serie, número, fecha, crédito y fecha de pago; cerrada muestra documento, fecha y condición de pago."
+     ],
+     [
+      "Desglose fiscal",
+      "Paleta",
+      "Sin desglose especial",
+      "Combustibles, exento, G. N. D., impuestos especiales, INGUAT, ITP, cuenta ajena, IVA importación y DAI; cerrada dice cuántos valores tiene."
+     ],
+     [
+      "Retención",
+      "Paleta",
+      "Sin retención",
+      "Formulario, valor y fecha de la retención; cerrada muestra si la lleva."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paleta Documento",
     "filas": [
      [
       "Tipo de documento",
@@ -4531,7 +4960,7 @@
     ]
    },
    {
-    "grupo": "Proveedor y clasificación",
+    "grupo": "Paleta Proveedor",
     "filas": [
      [
       "Proveedor *",
@@ -4578,7 +5007,7 @@
     ]
    },
    {
-    "grupo": "Totales",
+    "grupo": "Totales (arriba de las paletas)",
     "filas": [
      [
       "Moneda / Cambio",
@@ -4625,7 +5054,7 @@
     ]
    },
    {
-    "grupo": "Desglose fiscal",
+    "grupo": "Paleta Desglose fiscal",
     "filas": [
      [
       "Súper / Regular / Diésel (gal)",
@@ -4696,7 +5125,7 @@
     ]
    },
    {
-    "grupo": "Retención",
+    "grupo": "Paleta Retención",
     "filas": [
      [
       "¿Retención?",
@@ -4778,6 +5207,47 @@
     ]
    },
    {
+    "grupo": "Artículos: lector y buscador",
+    "filas": [
+     [
+      "Escanee para agregar el artículo (repetir suma 1)",
+      "Lector",
+      "7401234001253",
+      "Barra del lector de código de barras: busca por código de barras, código de producto o código interno; agrega el artículo con su último costo o le suma 1 si ya está (sin serie). Pita al leer."
+     ],
+     [
+      "Buscar artículo por nombre o código…",
+      "Campo",
+      "{codigoProducto}",
+      "Agrega el producto elegido de la lista; si ya está en la compra le suma 1 en su fila y el cursor queda listo para el siguiente."
+     ],
+     [
+      "Línea amarilla «No existe»",
+      "Indicador",
+      "No existe · Crear producto",
+      "Código leído que no está en el catálogo; leerlo otra vez suma 1 a esa línea."
+     ],
+     [
+      "Crear producto (en la línea)",
+      "Botón",
+      "",
+      "Pide el nombre, crea el producto con ese código de barras y lo liga a la línea para escribir su costo (administradores)."
+     ],
+     [
+      "Quitar (X)",
+      "Botón",
+      "",
+      "Elimina la línea de artículo, de detalle o contable."
+     ],
+     [
+      "Total productos",
+      "Indicador",
+      "2",
+      "Cantidad de líneas de artículos de la compra."
+     ]
+    ]
+   },
+   {
     "grupo": "Botones de las pestañas",
     "filas": [
      [
@@ -4791,12 +5261,6 @@
       "Botón",
       "",
       "Copia el subtotal del detalle al Total."
-     ],
-     [
-      "Agregar artículo (código o nombre)…",
-      "Campo",
-      "{codigoProducto}",
-      "Agrega un producto activo."
      ],
      [
       "Cargar inventario",
@@ -5010,8 +5474,15 @@
     "Anulada, mes cerrado o con partida",
     "—",
     "Impide modificar la compra."
+   ],
+   [
+    "Lector de código de barras",
+    "Código de barras › código de producto › código interno",
+    "—",
+    "Orden en que se busca el producto leído; el lector debe trabajar en modo teclado y enviar Enter."
    ]
-  ]
+  ],
+  "nota": "Una compra registrada abre con las paletas plegadas para dejar más líneas a la vista; «Modificar» abre de nuevo la paleta Proveedor."
  },
  "consultar-compras": {
   "puntos": [
@@ -5539,7 +6010,7 @@
      [
       "Pendiente",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo pendiente de la compra."
      ],
      [
@@ -5617,8 +6088,8 @@
     [
      "Saldo compra C-0981",
      "Q 4,491.20",
-     "Q 321.50",
-     "Q 4,169.70"
+     "Q 360.08",
+     "Q 4,131.12"
     ],
     [
      "Existencia {producto}",
@@ -5626,7 +6097,8 @@
      "−10",
      "108"
     ]
-   ]
+   ],
+   "nota": "Devolución de 10 unidades a Q 32.15 = Q 321.50 más IVA Q 38.58: la nota es de Q 360.08 y el saldo de la compra baja de Q 4,491.20 a Q 4,131.12."
   },
   "elementos": [
    {
@@ -5724,7 +6196,7 @@
      [
       "Valor / Valor MI",
       "Indicador",
-      "321.50 · 41.48",
+      "360.08 · 46.46",
       "Valor de la nota y su equivalente en dólares."
      ],
      [
@@ -5940,7 +6412,7 @@
      [
       "#, Cuenta, Nombre, Concepto, Debe, Haber",
       "Columna",
-      "2.1.1.01 · Proveedores · 321.50",
+      "2.1.1.01 · Proveedores · 360.08",
       "Líneas de la póliza."
      ]
     ]
@@ -5993,7 +6465,7 @@
      [
       "Valor",
       "Columna",
-      "321.50",
+      "360.08",
       "Valor de la nota."
      ],
      [
@@ -6781,7 +7253,8 @@
  "kardex-productos": {
   "puntos": [
    "Movimientos de inventario de cada producto por bodega: entradas, salidas, existencia y costo, con su documento interno y físico.",
-   "El diseño depende del tipo de venta de la empresa: medicamentos y perecederos (por lote, fabricación, vencimiento y costo promedio, entre fechas) o no perecederos (existencia por serie)."
+   "El diseño depende del tipo de venta de la empresa: medicamentos y perecederos (por lote, fabricación, vencimiento y costo promedio, entre fechas) o no perecederos (existencia por serie).",
+   "Incluye las entradas de las pólizas de importación ingresadas a bodega (con la DUCA como documento físico y su costo liquidado) y las salidas de exportaciones; si después se liquida un recibo de gastos de la póliza, el costo de esas entradas se actualiza."
   ],
   "pasos": [
    "Entra a Compras › Mantenimientos › Inventarios › Kardex de Productos y elige la «Empresa» ({empresa}).",
@@ -6792,38 +7265,56 @@
    "Elige PDF o EXCEL y presiona «Imprimir»."
   ],
   "reporte": {
-   "titulo": "Ejemplo · Kardex de {producto}",
+   "titulo": "Ejemplo · Kardex de {producto} en {bodega}",
    "columnas": [
     "Fecha",
-    "Documento",
-    "Lote",
-    "Entrada",
-    "Salida",
-    "Existencia",
-    "Costo prom."
+    "Movimiento",
+    "Docto. físico",
+    "Cant. ingreso",
+    "Cant. salida",
+    "Exist. producto",
+    "Costo unitario",
+    "Costo promedio",
+    "Costo total"
    ],
    "filas": [
     [
+     "01/11/{anio}",
+     "Saldo anterior",
+     "",
+     "",
+     "",
+     "18",
+     "",
+     "Q 31.50",
+     "Q 567.00"
+    ],
+    [
      "02/11/{anio}",
-     "Compra C-0981",
-     "L2406",
+     "INGRESO - COMPRA",
+     "A-4521",
      "100",
      "",
      "118",
-     "Q 32.15"
+     "Q 32.15",
+     "Q 32.05",
+     "Q 3,782.00"
     ],
     [
-     "{hoy}",
-     "Factura FE-7082",
-     "L2406",
+     "10/11/{anio}",
+     "SALIDA - FACTURA",
+     "FEL-7082",
      "",
      "10",
      "108",
-     "Q 32.15"
+     "Q 32.05",
+     "Q 32.05",
+     "Q 3,461.49"
     ]
-   ]
+   ],
+   "nota": "Promedio ponderado: (18 × 31.50 + 100 × 32.15) ÷ 118 = 3,782.00 ÷ 118 = Q 32.05; la factura sale a ese promedio y quedan 108 × 32.0508 = Q 3,461.49. En pantalla los movimientos van del más reciente al más antiguo."
   },
-  "voz": "Kardex de {producto}: entraron cien unidades con la compra C novecientos ochenta y uno y salieron diez con la factura siete mil ochenta y dos. Existencia actual: ciento ocho.",
+  "voz": "Kardex de {producto}: existencia de ciento ocho unidades, costo promedio de treinta y dos quetzales con cinco centavos y costo total de tres mil cuatrocientos sesenta y un quetzales con cuarenta y nueve centavos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -7346,14 +7837,23 @@
      "REGISTRADA"
     ],
     [
-     "15/11/{anio}",
+     "28/10/{anio}",
      "FACT",
      "B-889",
      "Servicios Técnicos, S.A.",
-     "144.64",
-     "1,350.00",
+     "198.21",
+     "1,850.00",
      "SIN REGISTRAR"
     ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "Total",
+    "679.41",
+    "6,341.20",
+    ""
    ]
   },
   "voz": "Operaciones SAT de compras: hay dos documentos recibidos en la SAT que aún no están registrados, por mil trescientos cincuenta quetzales.",
@@ -7622,7 +8122,7 @@
      "0",
      "{proveedor}",
      "4,491.20",
-     "4,169.70"
+     "4,131.12"
     ],
     [
      "960",
@@ -7641,10 +8141,10 @@
     "",
     "",
     "7,291.20",
-    "5,569.70"
+    "5,531.12"
    ]
   },
-  "voz": "Cuentas por pagar de noviembre: cinco mil quinientos sesenta y nueve quetzales con setenta pendientes; una compra con quince días de mora.",
+  "voz": "Cuentas por pagar de noviembre: cinco mil quinientos treinta y un quetzales con doce centavos pendientes; una compra con quince días de mora.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -7805,7 +8305,7 @@
      [
       "Saldo",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo pendiente en quetzales."
      ]
     ]
@@ -7816,7 +8316,7 @@
      [
       "n documento(s) · Total",
       "Indicador",
-      "6 documento(s) · 22,400.00 · 5,569.70",
+      "6 documento(s) · 22,400.00 · 5,531.12",
       "Cantidad de compras y suma de valor y saldo."
      ]
     ]
@@ -7903,7 +8403,7 @@
      "0",
      "{proveedor}",
      "4,491.20",
-     "4,169.70"
+     "4,131.12"
     ],
     [
      "955",
@@ -7922,10 +8422,10 @@
     "",
     "",
     "7,691.20",
-    "4,169.70"
+    "4,131.12"
    ]
   },
-  "voz": "Consolidado de cuentas por pagar: veintidós mil cuatrocientos quetzales comprados a {proveedor} con un saldo de cuatro mil ciento sesenta y nueve quetzales.",
+  "voz": "Consolidado de cuentas por pagar: veintidós mil cuatrocientos quetzales comprados a {proveedor} con un saldo de cuatro mil ciento treinta y un quetzales con doce centavos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -8075,7 +8575,7 @@
      [
       "Saldo Q",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo pendiente en quetzales."
      ]
     ]
@@ -8086,7 +8586,7 @@
      [
       "n documento(s) · Total",
       "Indicador",
-      "6 documento(s) · 22,400.00 · 4,169.70",
+      "6 documento(s) · 22,400.00 · 4,131.12",
       "Suma de valor y saldo del rango."
      ],
      [
@@ -8171,7 +8671,7 @@
      "3",
      "0",
      "Q 8,400.00",
-     "Q 4,169.70"
+     "Q 4,131.12"
     ],
     [
      "112",
@@ -8188,10 +8688,10 @@
     "4",
     "",
     "Q 11,200.00",
-    "Q 5,569.70"
+    "Q 5,531.12"
    ]
   },
-  "voz": "Saldo por pagar al corte: cinco mil quinientos sesenta y nueve quetzales con setenta centavos.",
+  "voz": "Saldo por pagar al corte: cinco mil quinientos treinta y un quetzales con doce centavos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -8335,7 +8835,7 @@
      [
       "Saldo Q",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo a la fecha final en quetzales."
      ],
      [
@@ -8394,7 +8894,7 @@
      [
       "Saldo Q",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Suma del saldo."
      ]
     ]
@@ -8405,7 +8905,7 @@
      [
       "n documento(s) · Total",
       "Indicador",
-      "4 documento(s) · 11,200.00 · 5,569.70",
+      "4 documento(s) · 11,200.00 · 5,531.12",
       "Totales en quetzales y en moneda extranjera."
      ]
     ]
@@ -8502,12 +9002,12 @@
      "{hoy}",
      "Nota NC prov.",
      "",
-     "Q 321.50",
-     "Q 4,169.70"
+     "Q 360.08",
+     "Q 4,131.12"
     ]
    ]
   },
-  "voz": "Estado de cuenta de {proveedor}: se le deben cuatro mil ciento sesenta y nueve quetzales con setenta centavos, aún no vencidos.",
+  "voz": "Estado de cuenta de {proveedor}: se le deben cuatro mil ciento treinta y un quetzales con doce centavos, aún no vencidos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -8615,13 +9115,13 @@
      [
       "Abonos",
       "Indicador",
-      "Q 321.50",
+      "Q 360.08",
       "Pagos, anticipos y notas del periodo."
      ],
      [
       "Saldo al …",
       "Indicador",
-      "Q 4,169.70",
+      "Q 4,131.12",
       "Saldo a la fecha final."
      ],
      [
@@ -8680,13 +9180,13 @@
      [
       "Abonos",
       "Columna",
-      "321.50",
+      "360.08",
       "Pagos del periodo."
      ],
      [
       "Saldo final",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo a la fecha final."
      ],
      [
@@ -9330,10 +9830,10 @@
    "filas": [
     [
      "{proveedor}",
-     "Q 4,169.70",
+     "Q 4,131.12",
      "",
      "",
-     "Q 4,169.70"
+     "Q 4,131.12"
     ],
     [
      "Distribuidora Norte",
@@ -9345,13 +9845,13 @@
    ],
    "totales": [
     "Total",
-    "Q 4,169.70",
+    "Q 4,131.12",
     "Q 1,400.00",
     "",
-    "Q 5,569.70"
+    "Q 5,531.12"
    ]
   },
-  "voz": "Cuentas por pagar: cinco mil quinientos sesenta y nueve quetzales; mil cuatrocientos ya vencidos de uno a treinta días.",
+  "voz": "Cuentas por pagar: cinco mil quinientos treinta y un quetzales con doce centavos; mil cuatrocientos ya vencidos de uno a treinta días.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -9418,7 +9918,7 @@
      [
       "Saldo total",
       "Indicador",
-      "Q 5,569.70",
+      "Q 5,531.12",
       "Total por pagar."
      ],
      [
@@ -9459,13 +9959,13 @@
      [
       "No vencido / 1 a 30 / 31 a 60 / 61 a 90 / Más de 90",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo por antigüedad desde el vencimiento."
      ],
      [
       "Saldo Q",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo total del proveedor."
      ]
     ]
@@ -9506,7 +10006,7 @@
      [
       "Saldo Q",
       "Columna",
-      "4,169.70",
+      "4,131.12",
       "Saldo al corte."
      ]
     ]

@@ -1,7 +1,7 @@
 {
- "version": "2026.11d",
+ "version": "2026.12a",
  "titulo": "Manual del módulo Integraciones SAT",
- "resumen": "FEL, documentos recibidos, conciliación, liquidación de impuestos, calendario fiscal y libros.",
+ "resumen": "FEL, documentos emitidos y recibidos, obtención de facturas de la SAT (compras y ventas), retenciones del período, conciliación, liquidación de IVA, ISR e ISO, calendario fiscal y libros.",
  "nombresTablas": {},
  "diapositivas": [
   {
@@ -12,23 +12,34 @@
   {
    "tipo": "concepto",
    "titulo": "El ciclo fiscal del mes",
-   "subtitulo": "Emitir › Recibir › Conciliar › Liquidar › Cerrar",
+   "subtitulo": "Emitir › Obtener › Retenciones › Conciliar › Liquidar › Cerrar",
    "pasos": [
     "Emitir y certificar en FEL todas las facturas y notas del mes (DTE emitidos sin pendientes).",
-    "Cargar el archivo de facturas recibidas del portal de la SAT (Carga Facturas SAT).",
-    "Conciliar: lo que está en la SAT contra lo registrado en compras; corregir diferencias.",
-    "Liquidar el IVA (débito − crédito − retenciones − remanente), el ISR y el ISO.",
-    "Presentar en Declaraguate y registrar la presentación en el Calendario fiscal.",
-    "Cerrar el período fiscal: el mes queda bloqueado."
+    "Obtener de la SAT las facturas del mes: Obtener Facturas Compras (recibidas) y Obtener Facturas Ventas (emitidas), con la descarga guiada de la Agencia Virtual; el detalle de cada factura se ve al hacer clic y se completa con su XML FEL.",
+    "Revisar las Retenciones del período: las efectuadas a proveedores (se enteran a la SAT) y las recibidas de clientes (cargando el archivo de constancias si faltan).",
+    "Conciliar: lo que está en la SAT contra lo registrado en compras y ventas; corregir diferencias.",
+    "Liquidar: IVA (remanente anterior, débito − crédito − retenciones), ISR mensual o ISR anual (pago trimestral) e ISO, según el régimen.",
+    "Presentar en Declaraguate, registrar la presentación en el Calendario fiscal y cerrar el período: el mes queda bloqueado."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "IVA del mes con un ejemplo",
+   "subtitulo": "Base = total ÷ 1.12 · IVA = total − base",
+   "pasos": [
+    "Ventas con IVA Q 125,430.00: base Q 111,991.07 y débito fiscal Q 13,438.93.",
+    "Compras con IVA Q 92,300.00: base Q 82,410.71 y crédito fiscal Q 9,889.29.",
+    "Retenciones de IVA recibidas de clientes: Q 150.00 (25 % del IVA de una factura de Q 5,600.00).",
+    "IVA a pagar = 13,438.93 − 9,889.29 − 150.00 − remanente 0.00 = Q 3,399.64."
    ]
   },
   {
    "tipo": "consejos",
    "titulo": "Buenas prácticas",
    "puntos": [
-    "Registra primero los Datos del emisor con su régimen correcto.",
-    "Concilia antes de liquidar: una factura de compra sin registrar es crédito fiscal perdido.",
-    "Archiva las constancias de retención recibidas: se restan del IVA a pagar.",
+    "Registra primero los Datos del emisor con su régimen de IVA e ISR y si es agente de retención.",
+    "Obtén cada mes las facturas de la SAT y concilia antes de liquidar: una factura de compra sin registrar es crédito fiscal perdido.",
+    "Carga las constancias de retención en Retenciones del período: las recibidas se restan del IVA a pagar y las efectuadas vencen a los 10 (ISR) y 15 (IVA) días hábiles.",
     "Revisa el Calendario fiscal cada semana.",
     "Cierra cada período después de presentar la declaración."
    ]

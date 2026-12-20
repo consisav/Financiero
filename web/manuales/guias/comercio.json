@@ -1,29 +1,42 @@
 {
  "com-agentes": {
   "puntos": [
-   "Agentes aduanales con su licencia, contacto y honorario."
+   "Agentes aduanales autorizados por la SAT con su licencia, contacto y honorario de referencia.",
+   "Cada empresa tiene su propio catálogo; los agentes se eligen en el encabezado de las pólizas de importación y de las exportaciones."
   ],
   "pasos": [
    "Entra a Import. y export. › Catálogos › Aduanas › Agentes aduanales y elige la «Empresa» ({empresa}).",
-   "Presiona «Nuevo»: se agrega una fila con el siguiente código y el nombre NUEVO AGENTE.",
-   "Escribe o cambia los datos directamente en la fila; cada cambio se guarda al salir de la casilla (en mayúsculas).",
-   "Llena nombre, NIT, licencia, teléfono, correo y honorario %; marca «Activo».",
-   "La papelera quita el agente; «PDF» o «Excel» sacan el catálogo.",
-   "Los agentes se eligen en las pólizas de importación y las exportaciones."
+   "Presiona «Nuevo» (solo administradores): se agrega una fila con el siguiente código y el nombre NUEVO AGENTE.",
+   "Escribe en la misma fila el «Nombre», el «NIT», la «Licencia», el «Teléfono» y el «Correo»; cada casilla se guarda al salir de ella y el texto queda en mayúsculas.",
+   "Escribe el «Honorario %» de referencia que cobra el agente y deja marcada la casilla «Activo».",
+   "Para dar de baja un agente que ya se usó, desmarca «Activo»; la papelera solo elimina los que no están en uso.",
+   "Presiona «PDF» o «Excel» para sacar el catálogo."
   ],
   "ejemplo": {
    "columnas": [
-    "Agente",
+    "Código",
+    "Nombre",
+    "NIT",
     "Licencia",
-    "Contacto",
-    "Honorario"
+    "Honorario %",
+    "Activo"
    ],
    "filas": [
     [
-     "Agencia Aduanal del Pacífico",
+     "1",
+     "AGENCIA ADUANAL DEL PACÍFICO",
+     "1234567-8",
      "AA-1234",
-     "Luis Gómez",
-     "Q 1,500.00"
+     "1.5",
+     "Sí"
+    ],
+    [
+     "2",
+     "DESPACHOS ADUANEROS LA AURORA",
+     "7654321-0",
+     "AA-2087",
+     "1.25",
+     "Sí"
     ]
    ]
   },
@@ -46,7 +59,7 @@
       "Nuevo",
       "Botón",
       "",
-      "Agrega un agente (administrador)."
+      "Agrega un agente con el siguiente código (administrador)."
      ],
      [
       "PDF",
@@ -69,55 +82,43 @@
       "Código",
       "Número",
       "1",
-      "Código del agente."
+      "Correlativo del agente."
      ],
      [
       "Nombre",
       "Campo",
       "AGENCIA ADUANAL DEL PACÍFICO",
-      "Nombre del agente."
+      "Razón social del agente."
      ],
      [
-      "NIT",
+      "NIT / Licencia",
       "Campo",
-      "1234567-8",
-      "NIT del agente."
+      "1234567-8 · AA-1234",
+      "NIT y número de licencia de agente aduanero."
      ],
      [
-      "Licencia",
+      "Teléfono / Correo",
       "Campo",
-      "AA-1234",
-      "Licencia autorizada por la SAT."
-     ],
-     [
-      "Teléfono",
-      "Campo",
-      "2222-0000",
-      "Teléfono de contacto."
-     ],
-     [
-      "Correo",
-      "Campo",
-      "agente@ejemplo.com",
-      "Correo de contacto."
+      "2200-0000 · despachos@agencia.com.gt",
+      "Contacto."
      ],
      [
       "Honorario %",
       "Número",
       "1.5",
-      "Honorario de referencia."
+      "Porcentaje de referencia del honorario."
      ],
      [
       "Activo",
       "Casilla",
       "Sí",
-      "Solo los activos se usan."
+      "Solo los activos se usan en las operaciones nuevas."
      ],
      [
-      "Quitar",
+      "Quitar (papelera)",
       "Botón",
       "",
-      "Elimina el registro; si está en uso, desmarca Activo en su lugar."
+      "Pide confirmar «¿Quitar el registro?» y lo elimina; si está en uso avisa «Está en uso: márcalo inactivo»."
      ]
     ]
    }
@@ -127,57 +128,59 @@
     "Activo",
     "Sí · No",
     "Sí",
-    "Los inactivos se conservan para el historial."
+    "Los agentes inactivos dejan de proponerse."
+   ],
+   [
+    "Honorario %",
+    "Porcentaje",
+    "0",
+    "Es de referencia: el gasto real del agente se registra con su factura en la pestaña Gastos de la póliza."
    ]
   ]
  },
  "com-aduanas": {
   "puntos": [
-   "Aduanas marítimas, terrestres, aérea, express e internas de Guatemala."
+   "Aduanas de Guatemala clasificadas por tipo: marítimas, terrestres, aérea, express e internas.",
+   "Es un catálogo general (igual para todas las empresas); se usa en el encabezado de las pólizas, en las exportaciones, en los Parámetros generales y en el reporte Tributos de aduana."
   ],
   "pasos": [
-   "Entra a Import. y export. › Catálogos › Aduanas › Aduanas y elige la «Empresa» ({empresa}).",
-   "Revisa el catálogo de aduanas de Guatemala (es general para todas las empresas).",
-   "Un administrador puede cambiar en la fila el nombre, el tipo, la ubicación y si está activa; se guarda al salir de la casilla.",
-   "La papelera quita la aduana si no está en uso.",
-   "«PDF» o «Excel» sacan el catálogo."
+   "Entra a Import. y export. › Catálogos › Aduanas › Aduanas.",
+   "Revisa el catálogo: código, nombre, tipo, ubicación y si está activa.",
+   "Un administrador puede cambiar en la fila el «Nombre», el «Tipo», la «Ubicación» y la casilla «Activa»; cada cambio se guarda al salir de la casilla.",
+   "El código no se cambia: al procesar una DUCA la aduana de ingreso o de destino se busca por ese código.",
+   "Desmarca «Activa» para que una aduana deje de elegirse; la papelera solo elimina las que no están en uso.",
+   "Presiona «PDF» o «Excel» para sacar el catálogo."
   ],
   "ejemplo": {
    "columnas": [
     "Código",
     "Aduana",
-    "Tipo"
+    "Tipo",
+    "Ubicación"
    ],
    "filas": [
     [
-     "01",
-     "Puerto Quetzal",
-     "Marítima"
+     "GT01",
+     "PUERTO QUETZAL",
+     "MARÍTIMA",
+     "ESCUINTLA"
     ],
     [
-     "05",
-     "Aeropuerto La Aurora",
-     "Aérea"
+     "GT05",
+     "AÉREA LA AURORA",
+     "AÉREA",
+     "GUATEMALA"
     ],
     [
-     "10",
-     "Pedro de Alvarado",
-     "Terrestre"
+     "GT10",
+     "PEDRO DE ALVARADO",
+     "TERRESTRE",
+     "JUTIAPA"
     ]
-   ]
+   ],
+   "nota": "Códigos de ejemplo: usa los del catálogo instalado."
   },
   "elementos": [
-   {
-    "grupo": "Filtros",
-    "filas": [
-     [
-      "Empresa",
-      "Lista",
-      "{empresa}",
-      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
-     ]
-    ]
-   },
    {
     "grupo": "Botones",
     "filas": [
@@ -201,7 +204,7 @@
      [
       "Código",
       "Columna",
-      "01",
+      "GT01",
       "Código de la aduana (no se cambia)."
      ],
      [
@@ -226,13 +229,13 @@
       "Activa",
       "Casilla",
       "Sí",
-      "Solo las activas se eligen."
+      "Solo las activas se eligen en Parámetros generales."
      ],
      [
-      "Quitar",
+      "Quitar (papelera)",
       "Botón",
       "",
-      "Elimina el registro; si está en uso, desmarca Activo en su lugar."
+      "Pide confirmar «¿Quitar el registro?» y lo elimina; si está en uso avisa «Está en uso: márcalo inactivo»."
      ]
     ]
    }
@@ -248,56 +251,205 @@
     "Activa",
     "Sí · No",
     "Sí",
-    "Las inactivas no se eligen en pólizas."
+    "Las inactivas no aparecen en «Aduana por defecto» de los Parámetros generales."
    ]
-  ]
+  ],
+  "notaElementos": "Esta pantalla no tiene botón «Nuevo»: el catálogo de aduanas viene instalado con el módulo."
+ },
+ "com-tipos-documento": {
+  "puntos": [
+   "Catálogo de los tipos de documento de comercio exterior (factura comercial, conocimiento de embarque, certificado de origen, permisos…), clasificados por operación.",
+   "Es la lista de valores de los documentos adjuntos: los de IMPORTACIÓN y AMBAS se eligen en la pestaña Adjuntos de la póliza de importación; los de EXPORTACIÓN y AMBAS, en los documentos adjuntos de la exportación.",
+   "Es un catálogo general, igual para todas las empresas."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Catálogos › Aduanas › Tipos de documento.",
+   "Revisa los tipos existentes con su «Código», «Operación», «Tipo de documento» y la casilla «Activo».",
+   "Para agregar uno presiona «Nuevo» (solo administradores): aparece una fila con el siguiente código, operación IMPORTACIÓN y el nombre «Nuevo tipo de documento».",
+   "En esa fila elige la «Operación» (IMPORTACIÓN, EXPORTACIÓN o AMBAS) y escribe el nombre en «Tipo de documento»; se guarda al salir de la casilla y respeta mayúsculas y minúsculas.",
+   "Usa AMBAS para documentos que sirven en las dos operaciones, como el certificado de origen o un certificado fitosanitario.",
+   "Cuando un tipo ya no se use, desmarca «Activo»: deja de ofrecerse en los adjuntos nuevos, pero los documentos ya adjuntados lo conservan.",
+   "La papelera elimina un tipo que nunca se usó; si ya se usó, el sistema avisa «Está en uso: márcalo inactivo».",
+   "Presiona «PDF» o «Excel» para sacar el catálogo.",
+   "Desde la pestaña Adjuntos de la póliza, el enlace «catálogo» junto a «Tipo de documento» abre esta pantalla."
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo del catálogo",
+   "columnas": [
+    "Código",
+    "Operación",
+    "Tipo de documento",
+    "Activo"
+   ],
+   "filas": [
+    [
+     "1",
+     "IMPORTACIÓN",
+     "Factura comercial del proveedor",
+     "Sí"
+    ],
+    [
+     "2",
+     "IMPORTACIÓN",
+     "Conocimiento de embarque (BL)",
+     "Sí"
+    ],
+    [
+     "3",
+     "IMPORTACIÓN",
+     "Póliza de seguro de transporte",
+     "Sí"
+    ],
+    [
+     "4",
+     "AMBAS",
+     "Certificado de origen",
+     "Sí"
+    ],
+    [
+     "5",
+     "EXPORTACIÓN",
+     "Factura de exportación",
+     "Sí"
+    ],
+    [
+     "6",
+     "AMBAS",
+     "Certificado fitosanitario",
+     "No"
+    ]
+   ],
+   "nota": "En la póliza de importación se ofrecen los tipos 1 a 4 (el 6 está inactivo); en la exportación, el 4 y el 5."
+  },
+  "elementos": [
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega un tipo con el siguiente código, operación IMPORTACIÓN y nombre «Nuevo tipo de documento» (administrador)."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado o reporte en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la misma información en Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del listado",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "4",
+      "Correlativo del tipo de documento."
+     ],
+     [
+      "Operación",
+      "Lista",
+      "AMBAS",
+      "IMPORTACIÓN, EXPORTACIÓN o AMBAS: define en qué adjuntos aparece."
+     ],
+     [
+      "Tipo de documento",
+      "Campo",
+      "Certificado de origen",
+      "Nombre que se ve en la lista de los adjuntos (se guarda tal como se escribe)."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Sí",
+      "Solo los activos se ofrecen al adjuntar."
+     ],
+     [
+      "Quitar (papelera)",
+      "Botón",
+      "",
+      "Pide confirmar «¿Quitar el registro?» y lo elimina; si está en uso avisa «Está en uso: márcalo inactivo»."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Operación",
+    "IMPORTACIÓN · EXPORTACIÓN · AMBAS",
+    "IMPORTACIÓN",
+    "IMPORTACIÓN y AMBAS aparecen en la póliza de importación; EXPORTACIÓN y AMBAS en la exportación."
+   ],
+   [
+    "Activo",
+    "Sí · No",
+    "Sí",
+    "Un tipo inactivo ya no se elige, pero los adjuntos que lo tienen lo siguen mostrando."
+   ]
+  ],
+  "notaParametros": "Si el catálogo aún no existe en la base, la pantalla pide ejecutar el script 458 y los adjuntos piden escribir la descripción a mano."
  },
  "com-incoterms": {
   "puntos": [
-   "Incoterms 2020 con quién paga el flete y el seguro."
+   "Incoterms 2020 agrupados (E, F, C y D) con quién paga el flete y el seguro internacional.",
+   "Define qué se suma al valor FOB para llegar al CIF en la póliza y si el flete queda a cargo del exportador en el costeo de exportaciones."
   ],
   "pasos": [
-   "Entra a Import. y export. › Catálogos › Aduanas › Incoterms y elige la «Empresa» ({empresa}).",
-   "Consulta los Incoterms 2020 agrupados por grupo, con quién paga el flete y el seguro.",
-   "El catálogo es solo de consulta; el Incoterm se elige en cada póliza y exportación.",
-   "«PDF» o «Excel» sacan el catálogo."
+   "Entra a Import. y export. › Catálogos › Aduanas › Incoterms.",
+   "Consulta cada término con su «Grupo», «Flete del comprador», «Seguro del comprador» y la «Descripción».",
+   "El catálogo es solo de consulta; el Incoterm se elige en el encabezado de cada póliza y de cada exportación (al procesar la DUCA se toma el de la casilla 30).",
+   "Si en una póliza el Incoterm indica que el vendedor paga el flete y aun así escribes un flete, la póliza avisa «Con este Incoterm el flete lo paga el vendedor: revisa que no se sume dos veces».",
+   "Presiona «PDF» o «Excel» para sacar el catálogo."
   ],
   "ejemplo": {
    "columnas": [
     "Incoterm",
-    "Flete",
-    "Seguro"
+    "Grupo",
+    "Flete del comprador",
+    "Seguro del comprador"
    ],
    "filas": [
     [
+     "EXW",
+     "E",
+     "Sí",
+     "Sí"
+    ],
+    [
      "FOB",
-     "Comprador",
-     "Comprador"
+     "F",
+     "Sí",
+     "Sí"
+    ],
+    [
+     "CFR",
+     "C",
+     "No",
+     "Sí"
     ],
     [
      "CIF",
-     "Vendedor",
-     "Vendedor"
+     "C",
+     "No",
+     "No"
     ],
     [
-     "EXW",
-     "Comprador",
-     "Comprador"
+     "DDP",
+     "D",
+     "No",
+     "No"
     ]
    ]
   },
   "elementos": [
-   {
-    "grupo": "Filtros",
-    "filas": [
-     [
-      "Empresa",
-      "Lista",
-      "{empresa}",
-      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
-     ]
-    ]
-   },
    {
     "grupo": "Botones",
     "filas": [
@@ -328,7 +480,7 @@
       "Nombre",
       "Columna",
       "Free On Board",
-      "Nombre."
+      "Nombre del término."
      ],
      [
       "Grupo",
@@ -340,7 +492,7 @@
       "Flete del comprador",
       "Columna",
       "Sí",
-      "Si el comprador paga el flete."
+      "Si el comprador (importador) paga el flete internacional."
      ],
      [
       "Seguro del comprador",
@@ -351,8 +503,8 @@
      [
       "Descripción",
       "Columna",
-      "El vendedor entrega a bordo",
-      "Explicación."
+      "El vendedor entrega la mercancía a bordo",
+      "Explicación del término."
      ]
     ]
    }
@@ -362,48 +514,290 @@
     "Flete / Seguro del comprador",
     "Sí · No",
     "",
-    "Define qué se suma al FOB para llegar al CIF; la póliza avisa si se suma un flete que paga el vendedor."
+    "En la importación: si es Sí, el flete y el seguro se suman al FOB para el CIF. En la exportación: si es No, el flete y el seguro quedan a cargo del exportador en el costeo."
    ]
   ]
  },
- "com-partidas": {
+ "com-parametros": {
   "puntos": [
-   "Partidas del SAC con su DAI e IVA."
+   "Parámetros de importación y exportación de cada empresa: gastos operativos, rentabilidad, descuento máximo, prorrateo, seguro presunto, valores por defecto de exportación, IVA, fuente del tipo de cambio, aduana y decimales del costo.",
+   "Incluye una simulación del precio de un producto importado que se recalcula mientras cambias los porcentajes.",
+   "La pestaña Precios de la póliza de importación toma de aquí los «Gastos operativos %» (columna «% Adm») y la «Rentabilidad %» (columna «% Rent»)."
   ],
   "pasos": [
-   "Entra a Import. y export. › Catálogos › Aranceles y transporte › Partidas arancelarias y elige la «Empresa» ({empresa}).",
-   "Presiona «Cargar partidas frecuentes» para traer las más usadas.",
-   "Presiona «Nuevo»: se agrega la fila NUEVA PARTIDA con un código 0000.00.nn.",
-   "Escribe la «Partida SAC», la «Descripción», el «DAI %», el «IVA %» y las observaciones; se guarda al salir de la casilla.",
-   "Verifica las tasas vigentes en el arancel de la SAT; la papelera quita la partida."
+   "Entra a Import. y export. › Catálogos › Aduanas › Parámetros generales y elige la «Empresa» ({empresa}).",
+   "Si la empresa aún no tiene parámetros, el aviso dice «Aún no se han guardado: se muestran los valores iniciales» (porcentajes en 0, IVA de importación 12 %, Incoterm FOB, moneda USD, tipo de cambio Banguat y 4 decimales).",
+   "En la tarjeta «Importación» escribe los «Gastos operativos %» (sobre el costo liquidado), la «Rentabilidad %» y el «Descuento máximo %», y elige cómo se calcula la rentabilidad: «Sobre el costo» o «Sobre la venta».",
+   "En la misma tarjeta elige el «Prorrateo por defecto» (Valor FOB, Peso o Cantidad) y el «Seguro presunto %» para cuando no hay póliza de seguro.",
+   "En la tarjeta «Exportación» escribe los «Gastos de operación %» y la «Rentabilidad esperada %», y elige el «Incoterm por defecto», la «Moneda por defecto» y si la empresa es «Exportador calificado» (Decreto 29-89 / 65-89).",
+   "En la tarjeta «Guatemala» revisa el «IVA importación %» (12), el «IVA exportación %» (0, exenta), la fuente del «Tipo de cambio» (Banguat del día o Manual), la «Aduana por defecto» y los «Decimales costo unitario» (4 o 2).",
+   "Escribe un valor en «Costo unitario liquidado» de la simulación y revisa el costo con gastos operativos, el precio sugerido, el precio mínimo con el descuento máximo, la utilidad y el margen.",
+   "Presiona «Guardar» (solo administradores). Si cambias de empresa con cambios sin guardar, el sistema pregunta «Hay cambios sin guardar. ¿Cambiar de empresa?»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Simulación del precio (gastos operativos 10 %, rentabilidad 25 % sobre el costo, descuento máximo 10 %)",
    "columnas": [
-    "Partida",
-    "Descripción",
-    "DAI",
-    "IVA"
+    "Concepto",
+    "Cálculo",
+    "Valor"
    ],
    "filas": [
     [
-     "3004.90.99",
-     "Medicamentos",
-     "0 %",
-     "12 %"
+     "Costo unitario liquidado",
+     "Dato",
+     "Q 1,000.00"
+    ],
+    [
+     "Costo con gastos operativos (10 %)",
+     "1,000.00 × 1.10",
+     "Q 1,100.00"
+    ],
+    [
+     "Precio sugerido (rentabilidad 25 % sobre el costo)",
+     "1,100.00 × 1.25",
+     "Q 1,375.00"
+    ],
+    [
+     "Precio mínimo (descuento máximo 10 %)",
+     "1,375.00 × 0.90",
+     "Q 1,237.50"
+    ],
+    [
+     "Utilidad al precio mínimo",
+     "1,237.50 − 1,100.00",
+     "Q 137.50"
+    ],
+    [
+     "Margen al precio mínimo",
+     "137.50 ÷ 1,237.50",
+     "11.1 %"
+    ]
+   ],
+   "nota": "Con la rentabilidad «Sobre la venta» el precio sugerido sería 1,100.00 ÷ (1 − 0.25) = Q 1,466.67."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda los parámetros de la empresa (administrador); los demás usuarios los ven en solo lectura."
+     ]
+    ]
+   },
+   {
+    "grupo": "Importación",
+    "filas": [
+     [
+      "Gastos operativos %",
+      "Número",
+      "10",
+      "Sobre el costo liquidado; en la pestaña Precios de la póliza es el «% Adm»."
+     ],
+     [
+      "Rentabilidad %",
+      "Número",
+      "25",
+      "Hasta 1000 %; en la pestaña Precios es el «% Rent»."
+     ],
+     [
+      "Descuento máximo %",
+      "Número",
+      "10",
+      "Tope de descuento sobre el precio con rentabilidad (simulación)."
+     ],
+     [
+      "Rentabilidad calculada",
+      "Lista",
+      "Sobre el costo",
+      "Sobre el costo o Sobre la venta (en la simulación)."
+     ],
+     [
+      "Prorrateo por defecto",
+      "Lista",
+      "Valor FOB",
+      "Valor FOB, Peso o Cantidad."
+     ],
+     [
+      "Seguro presunto %",
+      "Número",
+      "1.5",
+      "Para importaciones sin póliza de seguro."
+     ]
+    ]
+   },
+   {
+    "grupo": "Exportación",
+    "filas": [
+     [
+      "Gastos de operación %",
+      "Número",
+      "5",
+      "Porcentaje de gastos de operación de la exportación."
+     ],
+     [
+      "Rentabilidad esperada %",
+      "Número",
+      "20",
+      "Meta de rentabilidad de las exportaciones."
+     ],
+     [
+      "Incoterm por defecto",
+      "Lista",
+      "FOB",
+      "EXW, FCA, FOB, CFR, CIF, CPT, CIP, DAP o DDP."
+     ],
+     [
+      "Moneda por defecto",
+      "Lista",
+      "USD",
+      "USD, GTQ o EUR."
+     ],
+     [
+      "Exportador calificado",
+      "Lista",
+      "No",
+      "Sí o No (Decreto 29-89 / 65-89)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Guatemala",
+    "filas": [
+     [
+      "IVA importación %",
+      "Número",
+      "12",
+      "Tasa del IVA de importación."
+     ],
+     [
+      "IVA exportación %",
+      "Número",
+      "0",
+      "Exportación exenta según la Ley del IVA."
+     ],
+     [
+      "Tipo de cambio",
+      "Lista",
+      "Banguat del día",
+      "Banguat del día o Manual."
+     ],
+     [
+      "Aduana por defecto",
+      "Lista",
+      "PUERTO QUETZAL",
+      "Aduanas activas del catálogo."
+     ],
+     [
+      "Decimales costo unitario",
+      "Lista",
+      "4",
+      "4 o 2."
+     ]
+    ]
+   },
+   {
+    "grupo": "Simulación",
+    "filas": [
+     [
+      "Costo unitario liquidado",
+      "Número",
+      "1,000.00",
+      "Costo con el que se simula (no se guarda)."
+     ],
+     [
+      "Resultados",
+      "Indicador",
+      "Q 1,375.00 · Q 1,237.50 · 11.1 %",
+      "Costo con gastos, precio sugerido, precio mínimo, utilidad y margen; en rojo si se vende con pérdida."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Rentabilidad calculada",
+    "COSTO · VENTA",
+    "COSTO",
+    "Sobre el costo: precio = costo con gastos × (1 + %). Sobre la venta: precio = costo con gastos ÷ (1 − %); debe ser menor de 100 %."
+   ],
+   [
+    "Gastos operativos % / Rentabilidad %",
+    "0 a 100 · 0 a 1000",
+    "0",
+    "Se usan en la pestaña Precios de la póliza: valor con administración = costo × (1 + % Adm); valor con rentabilidad = valor con administración × (1 + % Rent)."
+   ],
+   [
+    "Descuento máximo %",
+    "0 a 100",
+    "0",
+    "Si el precio mínimo queda bajo el costo con gastos, la simulación avisa «Con este descuento máximo se vende con pérdida»."
+   ],
+   [
+    "Alcance",
+    "Por empresa",
+    "",
+    "Cada empresa (localidad) guarda sus propios parámetros."
+   ]
+  ],
+  "notaParametros": "Si falta el script 519 en Supabase, la pantalla lo indica y la pestaña Precios toma los porcentajes como 0 %."
+ },
+ "com-partidas": {
+  "puntos": [
+   "Partidas del Sistema Arancelario Centroamericano (SAC) de la empresa con su DAI e IVA.",
+   "Cada línea de la póliza lleva su partida: el DAI de la línea es CIF × DAI % y el IVA de importación es (CIF + DAI) × IVA %."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Catálogos › Aranceles y transporte › Partidas arancelarias y elige la «Empresa» ({empresa}).",
+   "Si el catálogo está vacío presiona «Cargar partidas frecuentes» para traer las más usadas (las pantallas de comercio también las cargan solas la primera vez).",
+   "Para agregar una presiona «Nuevo»: se crea la fila NUEVA PARTIDA con un código 0000.00.nn.",
+   "Escribe en la fila la «Partida SAC», la «Descripción», el «DAI %», el «IVA %» y las «Observaciones»; cada casilla se guarda al salir de ella.",
+   "Verifica las tasas vigentes en el arancel publicado por la SAT antes de liquidar pólizas.",
+   "Al aplicar o procesar una DUCA, las partidas que no existan se crean solas con el DAI y el IVA de la DUCA y la observación «Creada desde la DUCA …»: revísalas aquí.",
+   "Desmarca «Activa» para retirar una partida en uso; la papelera solo elimina las que no se usan.",
+   "Presiona «PDF» o «Excel» para sacar el catálogo."
+  ],
+  "ejemplo": {
+   "columnas": [
+    "Partida SAC",
+    "Descripción",
+    "DAI %",
+    "IVA %"
+   ],
+   "filas": [
+    [
+     "8467.21.00",
+     "TALADROS ELÉCTRICOS DE MANO",
+     "5",
+     "12"
+    ],
+    [
+     "8207.50.00",
+     "BROCAS Y ÚTILES PARA TALADRAR",
+     "10",
+     "12"
     ],
     [
      "8471.30.00",
-     "Computadoras portátiles",
-     "0 %",
-     "12 %"
-    ],
-    [
-     "9403.30.00",
-     "Muebles de oficina",
-     "10 %",
-     "12 %"
+     "COMPUTADORAS PORTÁTILES",
+     "0",
+     "12"
     ]
-   ]
+   ],
+   "nota": "Tasas de ejemplo para la guía; confirma siempre las vigentes."
   },
   "elementos": [
    {
@@ -430,7 +824,7 @@
       "Cargar partidas frecuentes",
       "Botón",
       "",
-      "Carga el catálogo base de partidas de la empresa."
+      "Carga el catálogo base de partidas de la empresa (administrador)."
      ],
      [
       "PDF",
@@ -452,19 +846,19 @@
      [
       "Partida SAC",
       "Campo",
-      "8471.30.00",
+      "8467.21.00",
       "Código del Sistema Arancelario Centroamericano."
      ],
      [
       "Descripción",
       "Campo",
-      "COMPUTADORAS PORTÁTILES",
+      "TALADROS ELÉCTRICOS DE MANO",
       "Mercancía."
      ],
      [
       "DAI %",
       "Número",
-      "0",
+      "5",
       "Derecho arancelario a la importación."
      ],
      [
@@ -476,7 +870,7 @@
      [
       "Observaciones",
       "Campo",
-      "",
+      "Creada desde la DUCA 26GT0045871",
       "Notas."
      ],
      [
@@ -486,10 +880,10 @@
       "Solo las activas se eligen."
      ],
      [
-      "Quitar",
+      "Quitar (papelera)",
       "Botón",
       "",
-      "Elimina el registro; si está en uso, desmarca Activo en su lugar."
+      "Pide confirmar «¿Quitar el registro?» y lo elimina; si está en uso avisa «Está en uso: márcalo inactivo»."
      ]
     ]
    }
@@ -498,45 +892,55 @@
    [
     "DAI %",
     "Porcentaje",
-    "",
+    "0",
     "DAI = CIF × DAI % de la partida de cada línea."
    ],
    [
     "IVA %",
     "Porcentaje",
     "12",
-    "IVA de importación = (CIF + DAI) × IVA %; es crédito fiscal."
+    "IVA de importación = (CIF + DAI) × IVA %; es crédito fiscal, no costo."
    ]
   ],
-  "notaParametros": "Si la empresa no tiene partidas, las pantallas de comercio cargan las frecuentes automáticamente."
+  "notaParametros": "Una línea sin partida se costea con DAI 0 % e IVA 12 %."
  },
  "com-transportistas": {
   "puntos": [
-   "Navieras, aerolíneas, transportistas terrestres y couriers."
+   "Navieras, aerolíneas, transportistas terrestres y couriers de la empresa.",
+   "Se eligen en el encabezado de la póliza de importación, en la exportación y en los embarques."
   ],
   "pasos": [
    "Entra a Import. y export. › Catálogos › Aranceles y transporte › Navieras y transportistas y elige la «Empresa» ({empresa}).",
    "Presiona «Nuevo»: se agrega la fila NUEVO TRANSPORTISTA con el siguiente código.",
-   "Escribe o cambia los datos directamente en la fila; cada cambio se guarda al salir de la casilla (en mayúsculas).",
-   "Elige el «Tipo» (NAVIERA, AÉREA, TERRESTRE o COURIER) y llena contacto, teléfono y correo.",
-   "La papelera quita el transportista; se eligen en pólizas, exportaciones y embarques."
+   "Escribe el «Nombre», elige el «Tipo» (NAVIERA, AÉREA, TERRESTRE o COURIER) y escribe «Contacto», «Teléfono» y «Correo»; cada casilla se guarda al salir de ella.",
+   "Deja marcada la casilla «Activo»; desmárcala para retirar uno que ya se usó (la papelera solo elimina los que no están en uso).",
+   "Presiona «PDF» o «Excel» para sacar el catálogo."
   ],
   "ejemplo": {
    "columnas": [
-    "Transportista",
+    "Código",
+    "Nombre",
     "Tipo",
     "Contacto"
    ],
    "filas": [
     [
-     "Naviera Atlántico",
-     "Marítimo",
-     "operaciones@naviera.com"
+     "1",
+     "NAVIERA DEL ATLÁNTICO",
+     "NAVIERA",
+     "ANA PÉREZ"
     ],
     [
-     "Courier Express",
-     "Courier",
-     "2222-3333"
+     "2",
+     "CARGA AÉREA CENTROAMERICANA",
+     "AÉREA",
+     "JORGE LÓPEZ"
+    ],
+    [
+     "3",
+     "TRANSPORTES EL QUETZAL",
+     "TERRESTRE",
+     "MARIO DÍAZ"
     ]
    ]
   },
@@ -582,13 +986,13 @@
       "Código",
       "Número",
       "1",
-      "Código."
+      "Correlativo."
      ],
      [
       "Nombre",
       "Campo",
       "NAVIERA DEL ATLÁNTICO",
-      "Nombre."
+      "Razón social."
      ],
      [
       "Tipo",
@@ -597,34 +1001,22 @@
       "NAVIERA, AÉREA, TERRESTRE o COURIER."
      ],
      [
-      "Contacto",
+      "Contacto / Teléfono / Correo",
       "Campo",
-      "ENCARGADO DE TRÁFICO",
-      "Persona de contacto."
-     ],
-     [
-      "Teléfono",
-      "Campo",
-      "2222-0000",
-      "Teléfono."
-     ],
-     [
-      "Correo",
-      "Campo",
-      "trafico@ejemplo.com",
-      "Correo."
+      "ANA PÉREZ · 2300-0000",
+      "Datos de contacto."
      ],
      [
       "Activo",
       "Casilla",
       "Sí",
-      "Solo los activos se eligen."
+      "Solo los activos se usan en las operaciones nuevas."
      ],
      [
-      "Quitar",
+      "Quitar (papelera)",
       "Botón",
       "",
-      "Elimina el registro; si está en uso, desmarca Activo en su lugar."
+      "Pide confirmar «¿Quitar el registro?» y lo elimina; si está en uso avisa «Está en uso: márcalo inactivo»."
      ]
     ]
    }
@@ -640,83 +1032,229 @@
     "Activo",
     "Sí · No",
     "Sí",
-    "Los inactivos no se eligen."
+    "Retira el transportista sin borrar su historial."
    ]
   ]
  },
  "com-polizas": {
   "puntos": [
-   "Pólizas de importación (DUCA) con productos, FOB, flete, seguro, partidas y gastos locales; costeo, liquidación e ingreso a bodega.",
-   "Costeo: (FOB + flete + seguro) × tipo de cambio = CIF; DAI = CIF × % partida; IVA importación = (CIF + DAI) × 12 % (crédito fiscal); costo = CIF + DAI + gastos sin IVA."
+   "Póliza de importación (DUCA) de principio a fin: encabezado completo de la DUCA, PDF de la DUCA y sus etapas aduaneras, productos, gastos locales con su factura FEL, recibos provisionales, documentos adjuntos, costeo, precios sugeridos, liquidación, ingreso a bodega, reversa y anulación.",
+   "Ciclo: Registrar › Liquidar › Ingresar a bodega, con los estados REGISTRADA › LIQUIDADA › INGRESADA (o ANULADA). Solo en REGISTRADA se cambian el encabezado y los productos.",
+   "Costeo: (FOB + flete + seguro) × tipo de cambio = CIF; DAI = CIF × % de la partida; IVA de importación = (CIF + DAI) × 12 % (crédito fiscal, no es costo); costo = CIF + DAI + gastos locales sin IVA; unitario = costo ÷ cantidad.",
+   "La pantalla tiene la cabecera con las acciones, los indicadores, el panel lateral de la DUCA (PDF y etapas) y las pestañas Encabezado, Costeo, DUCA, Mercancías, Documentos, Revisión, Gastos, Adjuntos y Precios (DUCA, Mercancías, Documentos y Revisión aparecen cuando la DUCA ya está procesada)."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Pólizas de importación y elige la «Empresa» ({empresa}).",
-   "Elige el «Año», el «Estado» y la «Póliza», o presiona «Nueva póliza».",
-   "En el encabezado llena «Tipo de DUCA», «Número de DUCA», «Fecha», «Llegada a bodega», «Proveedor del exterior *», «Factura del exterior» y «País de origen».",
-   "Elige «Incoterm», «Moneda», «Tipo de cambio», «Aduana», «Agente aduanal» y «Transportista»; escribe BL o guía y contenedor.",
-   "Escribe el «Flete internacional (moneda)» y el «Seguro (moneda)», elige el «Prorrateo» y la «Bodega de ingreso».",
-   "Presiona «Crear póliza» (o «Guardar encabezado» al cambiarla).",
-   "Agrega cada producto: producto, descripción, partida, cantidad, peso kg, FOB, lote y vence; presiona «Agregar producto».",
-   "Agrega cada gasto local: tipo, proveedor, documento, monto sin IVA, IVA y «Va al costo»; presiona «Agregar gasto».",
-   "Revisa el costeo por producto; toca una línea o un gasto para quitarlo.",
-   "Presiona «Liquidar» y luego «Ingresar a bodega»; «Anular» pide el motivo.",
-   "Genera «PDF» o «Excel» de la liquidación con firmas."
+   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Pólizas de importación y elige la «Empresa» ({empresa}).",
+   "Elige el «Año», el «Estado» (TODAS, REGISTRADA, LIQUIDADA, INGRESADA o ANULADA) y la «Póliza» que quieres trabajar.",
+   "Para una póliza nueva presiona «Nueva póliza» (administrador): a la izquierda aparece el recuadro DUCA y a la derecha el encabezado con la fecha de hoy, DUCA-D, Incoterm FOB, moneda USD, tipo de cambio 7.70 y prorrateo por valor FOB.",
+   "En «Adjuntar el PDF de la DUCA» haz clic o arrastra el PDF que entrega el agente aduanal (PDF con texto, máximo 15 MB); «Ver» lo abre, «Cambiar» lo reemplaza y la papelera lo quita.",
+   "Revisa el PDF y presiona «Confirmar DUCA»; luego presiona «Procesar DUCA».",
+   "Al procesar, el sistema llena el encabezado con lo que dice la DUCA (tipo y número, fecha de aceptación, proveedor —el del catálogo si coincide—, facturas, país, Incoterm, USD, tasa de cambio, BL, flete, seguro y aduana) y muestra el resumen con las pestañas Mercancías, Documentos y Revisión.",
+   "Abre «Revisión» y confirma que todo esté en verde: valor de transacción, valor en aduana, DAI e IVA contra la liquidación general, valor en aduana = transacción + transporte + seguro + otros gastos, DAI e IVA de cada línea con la tasa y total de tributos. Si hay diferencias, revisa la DUCA con el agente.",
+   "Completa en el encabezado lo que la DUCA no trae: «Llegada a bodega», «Agente aduanal», «Transportista», «Contenedor», «Prorrateo», «Bodega de ingreso» y «Observaciones». El «Proveedor del exterior *» es obligatorio.",
+   "Presiona «Crear póliza»: se guardan el PDF, la DUCA procesada y sus mercancías como productos de la póliza; las partidas que no existan se crean con el DAI y el IVA de la DUCA. También puedes crear la póliza sin DUCA llenando el encabezado a mano.",
+   "En la pestaña «Encabezado» revisa el encabezado completo de la DUCA (casillas 1 a 34 y 55): Declaración, Exportador / proveedor, Importador / destinatario, Declarante, Aduanas y países, Transporte y Valores, con las facturas y las observaciones al pie.",
+   "Debajo, en «Datos de la póliza» (abierto y editable mientras esté REGISTRADA), corrige lo necesario y presiona «Guardar encabezado».",
+   "Si la póliza se creó sin DUCA, adjunta el PDF en el panel lateral «DUCA», presiona «Confirmar DUCA» y «Procesar DUCA»; para cambiar un PDF confirmado primero quita la confirmación con la flecha.",
+   "En la pestaña «DUCA» revisa los indicadores (valor de transacción $, transporte + seguro $, valor en aduana $ y Q, DAI Q, IVA Q, total de tributos Q); «Excel» descarga la DUCA y «Aplicar a la póliza» copia el encabezado y reemplaza los productos de la póliza con las mercancías de la DUCA (pide confirmar y avisa si hay otros gastos que registrar).",
+   "En las pestañas «Mercancías» y «Documentos» consulta las líneas de la DUCA (partida, cantidad, valores, DAI, IVA) y los documentos que declara (factura, BL, certificados).",
+   "En el panel lateral, sección «Etapas de la DUCA», elige en «Registrar etapa» la siguiente (Elaborada › Transmitida › Aceptada › Tributos pagados › Selectivo › Verificación si es rojo › Levante › Retirada), escribe la «Fecha» y una «Nota» y presiona «Registrar».",
+   "En la etapa Selectivo elige el «Resultado del selectivo»: Verde (levante sin revisión) o Rojo (verificación física y documental). Si la DUCA procesada ya trae fecha de aceptación, el botón «Registrar hasta «Aceptada»» registra de una vez Elaborada, Transmitida y Aceptada.",
+   "Cuando corresponda registra las etapas alternas: «Rechazada» (regresa a Elaborada), «Retenida / en liberación» (se libera con el Levante) o «Anulada». La flecha del «Historial de etapas» quita la última etapa registrada.",
+   "En la pestaña «Costeo», mientras esté REGISTRADA, agrega productos a mano: «Producto» (nombre o código del catálogo), «Descripción», «Partida», «Cantidad», «Peso kg», «FOB (moneda)», «Lote» y «Vence»; presiona «Agregar producto» (cantidad y FOB son obligatorios).",
+   "Revisa la barra «Composición del costo» y la tabla de costeo con su total; en REGISTRADA, un clic en una fila pregunta «¿Quitar el producto de la póliza?».",
+   "En la pestaña «Gastos» arrastra las facturas de los gastos en el país o presiona «Elegir archivos»: XML FEL, ZIP, PDF o foto (JPG, PNG). El XML trae todos los datos; el PDF o la foto se interpretan (código QR, texto u OCR) y se confirman con las compras descargadas de la SAT.",
+   "En la «Revisión» corrige por factura el NIT del emisor, el número, el «Tipo de gasto» propuesto, el monto «Sin IVA Q», el «IVA Q» y la casilla «Costo»; las facturas en dólares se convierten con el tipo de cambio de la póliza y las que ya están registradas aparecen como «Ya en póliza …».",
+   "Si las facturas ya se descargaron de la SAT, presiona «Buscar en compras SAT», ajusta «Desde» y «Hasta» (30 días antes y 90 después de la fecha de la póliza), filtra en «Buscar», márcalas y presiona «Pasar a la revisión».",
+   "Presiona «Registrar N gasto(s) · total Q …»: se valida el NIT (dígito verificador y que no sea el de la empresa), los proveedores que no existen se crean en el catálogo y se guardan el XML y el PDF de cada factura. «Descartar» limpia la revisión.",
+   "Para un gasto sin factura electrónica usa «Gasto manual» (solo en REGISTRADA): «Tipo», «Proveedor», «Documento», «Monto sin IVA Q», «IVA Q» y «Va al costo»; presiona «Agregar gasto».",
+   "En el listado de gastos usa los íconos para ver el XML o el PDF, el ojo para ver los artículos de la factura y el «Reparto de este gasto» por producto, y la papelera para quitarlo.",
+   "Revisa el bloque «Prorrateo de la columna Gastos»: cuánto le toca a cada producto de cada factura, con el indicador «Cuadra al centavo».",
+   "Si la póliza tiene pagos sin factura, el bloque «Recibos de la DUCA» los muestra; «Registrar recibo» o «Ver recibos» abre Recibos de gastos con esta póliza. Sus gastos aparecen como «Recibo N · Provisional» hasta que se liquidan con la factura.",
+   "Si cargaste las facturas en la póliza equivocada, presiona «Mover a otra póliza», elige una póliza REGISTRADA y presiona «Mover» (no se permite si hay gastos de recibos).",
+   "En una póliza LIQUIDADA también se registran o quitan gastos: el sistema muestra el costo anterior y el nuevo y pide confirmar antes de recalcular; si la póliza ya tiene partida contable, primero hay que anularla. En INGRESADA los gastos ya no cambian.",
+   "En la pestaña «Adjuntos» escribe el «No.», elige el «Tipo de documento» del catálogo, elige el PDF (máximo 15 MB) y presiona «Adjuntar»; en la tabla se puede cambiar el numeral o el tipo, ver, reemplazar o quitar cada PDF.",
+   "En la pestaña «Precios» revisa el precio de venta sugerido de cada producto con el % de gastos de administración y el % de rentabilidad de Parámetros generales.",
+   "Presiona «Liquidar»: el sistema muestra CIF, DAI, IVA, gastos y costo total y pide confirmar; la póliza pasa a LIQUIDADA con el costo guardado en cada línea.",
+   "Presiona «Ingresar a bodega»: en la ventana elige la «Bodega de ingreso» (por omisión la de la póliza o la bodega 1) y marca «1. Documentos completos» y «2. Gastos completos».",
+   "En «3. Productos a ingresar al inventario» vincula cada línea en «Producto del inventario»: la varita indica que se asoció automáticamente por la descripción (revísalo), la cadena que ya estaba vinculado y la alerta que no tiene producto y no entrará.",
+   "Revisa la columna de cada tipo de precio de Ventas y corrige el precio si hace falta; presiona «Cargar al inventario costos y precios» y confirma (si la DUCA no tiene levante, el sistema lo advierte). La póliza pasa a INGRESADA, los productos entran al kardex al costo y los precios quedan en Ventas › Precios.",
+   "Para deshacer presiona «Reversar», elige «Solo el ingreso a bodega» (vuelve a LIQUIDADA) o «Todos los procesos» (vuelve a REGISTRADA), escribe el «Motivo de la reversión» y presiona «Reversar».",
+   "Para dejar sin efecto una póliza REGISTRADA o LIQUIDADA presiona «Anular» y escribe el motivo.",
+   "Presiona «PDF» o «Excel» para sacar la liquidación de la póliza con firmas Elaboró, Revisó y Autorizó y la gráfica de composición del costo."
   ],
   "campos": [
    [
-    "Póliza / DUCA",
-    "4-2026-12345",
-    "Número de la DUCA."
+    "Tipo / Número de DUCA",
+    "DUCA-D · 26GT0045871",
+    "Tipo y número de la declaración (casillas 1 y 2)."
+   ],
+   [
+    "Fecha / Llegada a bodega",
+    "05/12/{anio} · 09/12/{anio}",
+    "Fecha de aceptación y de llegada."
    ],
    [
     "Proveedor del exterior *",
-    "Global Supplies Inc.",
-    "Vendedor extranjero."
+    "PACIFIC TOOLS INC.",
+    "Del catálogo de proveedores; obligatorio."
    ],
    [
-    "Incoterm",
-    "FOB",
-    "Quién paga flete y seguro."
+    "Factura del exterior / País de origen",
+    "INV-88213 · ESTADOS UNIDOS",
+    "Factura comercial y país."
    ],
    [
-    "Moneda / cambio",
-    "US$ · 7.75",
-    "Moneda de la factura."
+    "Incoterm / Moneda / Tipo de cambio",
+    "FOB · USD · 7.700000",
+    "Con FOB el comprador paga flete y seguro."
    ],
    [
-    "Prorrateo",
-    "Valor FOB",
-    "Cómo se reparten flete, seguro y gastos."
+    "Aduana / Agente / Transportista",
+    "PUERTO QUETZAL · AGENCIA ADUANAL DEL PACÍFICO · NAVIERA DEL ATLÁNTICO",
+    "Catálogos de comercio."
+   ],
+   [
+    "BL / Contenedor",
+    "MSCU7781234 · TGHU8899001",
+    "Documento de transporte y contenedor."
+   ],
+   [
+    "Flete / Seguro (moneda)",
+    "600.00 · 100.00",
+    "Se prorratean entre los productos."
+   ],
+   [
+    "Prorrateo / Bodega de ingreso",
+    "Por valor FOB · 01 · BODEGA CENTRAL",
+    "Base del reparto y bodega destino."
+   ],
+   [
+    "Productos",
+    "TALADRO INALÁMBRICO 20 V: 100 u, FOB 3,000.00, partida DAI 5 % · JUEGO DE BROCAS 10 PIEZAS: 200 u, FOB 1,000.00, DAI 10 %",
+    "Mercancías de la DUCA."
+   ],
+   [
+    "Gastos locales (sin IVA)",
+    "Agente aduanal 1,500.00 · Almacenaje 800.00 · Transporte interno 1,200.00",
+    "Facturas FEL al costo; su IVA (420.00) es crédito fiscal."
    ]
   ],
-  "resultado": {
-   "titulo": "Resultado · Costeo de la póliza (100 unidades)",
+  "ejemplo": {
+   "titulo": "Ejemplo · Pestaña Precios (gastos de administración 10 %, rentabilidad 25 %)",
    "columnas": [
-    "Concepto",
-    "Valor"
+    "Producto",
+    "Cant.",
+    "Costos CIF+DAI",
+    "Gastos",
+    "Costo total",
+    "Adm. 10 %",
+    "Valor c/adm.",
+    "Rent. 25 %",
+    "Valor c/rent.",
+    "Precio venta unit."
    ],
    "filas": [
     [
-     "FOB US$ 1,000 + flete 150 + seguro 20 = US$ 1,170 × 7.75 (CIF)",
-     "Q 9,067.50"
+     "TALADRO INALÁMBRICO 20 V",
+     "100",
+     "28,499.63",
+     "2,625.00",
+     "31,124.63",
+     "3,112.46",
+     "34,237.09",
+     "8,559.27",
+     "42,796.36",
+     "427.96"
     ],
     [
-     "DAI 10 %",
-     "Q 906.75"
-    ],
-    [
-     "Gastos locales sin IVA",
-     "Q 800.00"
-    ],
-    [
-     "IVA importación (crédito fiscal, no es costo)",
-     "Q 1,196.91"
+     "JUEGO DE BROCAS 10 PIEZAS",
+     "200",
+     "9,952.25",
+     "875.00",
+     "10,827.25",
+     "1,082.72",
+     "11,909.97",
+     "2,977.49",
+     "14,887.46",
+     "74.44"
     ]
    ],
    "totales": [
-    "Costo total · unitario Q 107.74",
-    "Q 10,774.25"
-   ]
+    "Total · 2 producto(s)",
+    "300",
+    "38,451.88",
+    "3,500.00",
+    "41,951.88",
+    "4,195.18",
+    "46,147.06",
+    "11,536.76",
+    "57,683.82",
+    "502.40"
+   ],
+   "nota": "Al ingresar a bodega con los tipos NORMAL (base), MAYORISTA (utilidad 20 %) y OFERTA (95 % de NORMAL): taladro 427.96 · 373.50 (311.2463 × 1.20) · 406.57 (427.96 × 0.95)."
+  },
+  "resultado": {
+   "titulo": "Resultado · Costeo de la póliza No. 12 (FOB US$ 4,000.00, flete 600.00, seguro 100.00, cambio 7.70, prorrateo por valor FOB)",
+   "puntos": [
+    "Participación por valor FOB: taladros 3,000 ÷ 4,000 = 75 %; brocas 25 %. Flete Q 4,620.00 y seguro Q 770.00 se reparten 75/25.",
+    "Gastos locales Q 3,500.00 (agente 1,500 + almacenaje 800 + transporte 1,200) se reparten igual: 2,625.00 y 875.00."
+   ],
+   "columnas": [
+    "Producto",
+    "Cant.",
+    "FOB Q",
+    "Flete Q",
+    "Seguro Q",
+    "CIF Q",
+    "DAI Q",
+    "IVA Q (crédito)",
+    "Gastos Q",
+    "Costo Q",
+    "Unitario Q"
+   ],
+   "filas": [
+    [
+     "TALADRO INALÁMBRICO 20 V",
+     "100",
+     "23,100.00",
+     "3,465.00",
+     "577.50",
+     "27,142.50",
+     "1,357.13 (5 %)",
+     "3,419.96",
+     "2,625.00",
+     "31,124.63",
+     "311.2463"
+    ],
+    [
+     "JUEGO DE BROCAS 10 PIEZAS",
+     "200",
+     "7,700.00",
+     "1,155.00",
+     "192.50",
+     "9,047.50",
+     "904.75 (10 %)",
+     "1,194.27",
+     "875.00",
+     "10,827.25",
+     "54.1363"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "300",
+    "30,800.00",
+    "4,620.00",
+    "770.00",
+    "36,190.00",
+    "2,261.88",
+    "4,614.23",
+    "3,500.00",
+    "41,951.88",
+    ""
+   ],
+   "nota": "Costo sobre FOB: 41,951.88 ÷ 30,800.00 − 1 = +36.2 %. El IVA de importación (Q 4,614.23) y el de los gastos (Q 420.00) son crédito fiscal."
   },
   "elementos": [
    {
@@ -743,8 +1281,8 @@
      [
       "Póliza",
       "Lista",
-      "No. 12 · 26GT0001234 · {proveedor} · REGISTRADA",
-      "Pólizas del año y estado."
+      "No. 12 · 26GT0045871 · PACIFIC TOOLS INC. · REGISTRADA",
+      "Pólizas del año y del estado elegidos (la más reciente primero)."
      ]
     ]
    },
@@ -755,108 +1293,19 @@
       "Nueva póliza",
       "Botón",
       "",
-      "Abre el encabezado en blanco (administrador)."
+      "Abre la DUCA y el encabezado en blanco (administrador)."
      ],
      [
       "PDF",
       "Botón",
       "",
-      "Genera el listado o reporte en PDF con el encabezado de la empresa."
+      "Liquidación de la póliza con firmas y gráfica de composición del costo."
      ],
      [
       "Excel",
       "Botón",
       "",
-      "Descarga la misma información en Excel."
-     ]
-    ]
-   },
-   {
-    "grupo": "Encabezado de la póliza",
-    "filas": [
-     [
-      "Tipo de DUCA",
-      "Lista",
-      "DUCA-D",
-      "DUCA-D, DUCA-F o DUCA-T."
-     ],
-     [
-      "Número de DUCA",
-      "Campo",
-      "26GT0001234",
-      "Número de la declaración."
-     ],
-     [
-      "Fecha / Llegada a bodega",
-      "Fecha",
-      "{hoy} · 20/11/2026",
-      "Fecha de la póliza y de llegada."
-     ],
-     [
-      "Proveedor del exterior *",
-      "Campo",
-      "{proveedor}",
-      "Con lista de proveedores; obligatorio."
-     ],
-     [
-      "Factura del exterior / País de origen",
-      "Campo",
-      "INV-4521 · ESTADOS UNIDOS",
-      "Documento y origen."
-     ],
-     [
-      "Incoterm",
-      "Lista",
-      "FOB · Free On Board",
-      "Término de comercio."
-     ],
-     [
-      "Moneda / Tipo de cambio",
-      "Lista",
-      "USD · 7.700000",
-      "Moneda de la factura y su cambio."
-     ],
-     [
-      "Aduana / Agente aduanal / Transportista",
-      "Lista",
-      "PUERTO QUETZAL",
-      "Catálogos de comercio."
-     ],
-     [
-      "BL / guía aérea / carta de porte · Contenedor",
-      "Campo",
-      "MSCU1234567",
-      "Documento de transporte."
-     ],
-     [
-      "Flete internacional (moneda) / Seguro (moneda)",
-      "Monto",
-      "1,200.00 / 150.00",
-      "Se prorratean entre los productos."
-     ],
-     [
-      "Prorrateo",
-      "Lista",
-      "Por valor FOB",
-      "Por valor FOB, Por peso o Por cantidad."
-     ],
-     [
-      "Bodega de ingreso",
-      "Lista",
-      "{bodega}",
-      "Bodega donde entra el producto."
-     ],
-     [
-      "Observaciones",
-      "Campo",
-      "",
-      "Notas."
-     ],
-     [
-      "Cancelar / Crear póliza / Guardar encabezado",
-      "Botón",
-      "",
-      "Guarda el encabezado (solo en REGISTRADA)."
+      "La misma liquidación en Excel."
      ]
     ]
    },
@@ -867,37 +1316,49 @@
       "Póliza de importación",
       "Indicador",
       "No. 12 · REGISTRADA",
-      "Número y estado."
+      "Número y estado de la póliza."
      ],
      [
-      "DUCA / Proveedor / Aduana / Incoterm / Elaboró / Liquidó / Ingresó",
+      "DUCA / Proveedor / Aduana / Incoterm",
+      "Texto",
+      "DUCA-D 26GT0045871 · PACIFIC TOOLS INC.",
+      "Datos principales de la póliza."
+     ],
+     [
+      "Elaboró / Liquidó / Ingresó a bodega",
       "Texto",
       "{usuario}",
-      "Datos y trazabilidad."
-     ],
-     [
-      "Liquidar",
-      "Botón",
-      "",
-      "Guarda el costeo y pasa a LIQUIDADA."
-     ],
-     [
-      "Ingresar a bodega",
-      "Botón",
-      "",
-      "Ingresa los productos con su costo unitario."
-     ],
-     [
-      "Anular",
-      "Botón",
-      "",
-      "Anula una póliza registrada o liquidada con motivo."
+      "Trazabilidad de quién hizo cada proceso; si está anulada se ve el motivo."
      ],
      [
       "Ciclo",
       "Indicador",
       "Registrar › Liquidar › Ingresar a bodega",
-      "Paso actual."
+      "Paso en el que va la póliza."
+     ],
+     [
+      "Liquidar",
+      "Botón",
+      "",
+      "Guarda el costeo y pasa a LIQUIDADA (en REGISTRADA, administrador)."
+     ],
+     [
+      "Ingresar a bodega",
+      "Botón",
+      "",
+      "Abre la ventana de ingreso a bodega con confirmaciones, costos y precios (en LIQUIDADA)."
+     ],
+     [
+      "Reversar",
+      "Botón",
+      "",
+      "Deshace el ingreso a bodega y/o la liquidación con motivo (en LIQUIDADA o INGRESADA)."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Anula la póliza con motivo (en REGISTRADA o LIQUIDADA)."
      ]
     ]
    },
@@ -907,120 +1368,527 @@
      [
       "Valor CIF",
       "Indicador",
-      "Q 98,560.00",
+      "Q 36,190.00",
       "FOB + flete + seguro en quetzales."
      ],
      [
       "DAI",
       "Indicador",
-      "Q 9,856.00",
-      "Derechos arancelarios."
+      "Q 2,261.88",
+      "Derechos arancelarios de todas las líneas."
      ],
      [
       "IVA importación (crédito)",
       "Indicador",
-      "Q 13,009.92",
-      "No es costo."
+      "Q 4,614.23",
+      "Crédito fiscal: no forma parte del costo."
      ],
      [
       "Gastos al costo",
       "Indicador",
-      "Q 4,500.00",
-      "Gastos locales sin IVA."
+      "Q 3,500.00",
+      "Gastos locales sin IVA marcados «al costo»."
      ],
      [
       "Costo total",
       "Indicador",
-      "Q 112,916.00",
-      "CIF + DAI + gastos."
+      "Q 41,951.88",
+      "CIF + DAI + gastos al costo."
      ],
      [
       "Costo sobre FOB",
       "Indicador",
-      "+24.6 %",
-      "Recargo del costo sobre el FOB."
+      "+36.2 %",
+      "Recargo del costo total sobre el valor FOB en quetzales."
      ]
     ]
    },
    {
-    "grupo": "Detalle / Líneas",
+    "grupo": "Pestañas",
     "filas": [
      [
-      "Producto",
-      "Campo",
-      "{producto} — {codigoProducto}",
-      "Producto del catálogo (nombre o código)."
+      "Encabezado",
+      "Pestaña",
+      "",
+      "Encabezado completo de la DUCA y los «Datos de la póliza» (editables en REGISTRADA)."
      ],
      [
-      "Descripción / Partida",
+      "Costeo",
+      "Pestaña",
+      "2",
+      "Agregar producto, composición del costo y tabla de costeo."
+     ],
+     [
+      "DUCA",
+      "Pestaña",
+      "",
+      "Resumen de la DUCA procesada, «Excel» y «Aplicar a la póliza»."
+     ],
+     [
+      "Mercancías",
+      "Pestaña",
+      "2",
+      "Líneas de la DUCA con partida, valores, DAI, IVA y total."
+     ],
+     [
+      "Documentos",
+      "Pestaña",
+      "3",
+      "Documentos que declara la DUCA (código, número, fecha, emisor, monto)."
+     ],
+     [
+      "Revisión",
+      "Pestaña",
+      "✓",
+      "Cuadres de la DUCA; en rojo la cantidad de diferencias."
+     ],
+     [
+      "Gastos",
+      "Pestaña",
+      "3",
+      "Facturas de gastos locales, recibos y prorrateo."
+     ],
+     [
+      "Adjuntos",
+      "Pestaña",
+      "4",
+      "Documentos PDF de la importación con numeral y tipo."
+     ],
+     [
+      "Precios",
+      "Pestaña",
+      "",
+      "Precio de venta sugerido por producto."
+     ]
+    ]
+   },
+   {
+    "grupo": "Panel DUCA",
+    "filas": [
+     [
+      "Adjuntar el PDF de la DUCA",
+      "Archivo",
+      "DUCA_26GT0045871.pdf",
+      "Clic o arrastrar; solo PDF hasta 15 MB."
+     ],
+     [
+      "Ver / Cambiar / Quitar",
+      "Botón",
+      "",
+      "Abre, reemplaza o borra el PDF (Cambiar y Quitar solo antes de confirmar)."
+     ],
+     [
+      "Confirmar DUCA / Quitar la confirmación",
+      "Botón",
+      "Confirmada por {usuario}",
+      "La DUCA confirmada ya se puede procesar."
+     ],
+     [
+      "Procesar DUCA / Procesar de nuevo",
+      "Botón",
+      "",
+      "Lee el PDF: encabezado, mercancías, documentos, tributos y cuadres."
+     ],
+     [
+      "Registrar etapa",
+      "Lista",
+      "Tributos pagados",
+      "Siguiente etapa y alternas (Rechazada, Retenida, Anulada)."
+     ],
+     [
+      "Resultado del selectivo",
+      "Lista",
+      "Verde · levante sin revisión",
+      "Solo en la etapa Selectivo; con Rojo se agrega Verificación."
+     ],
+     [
+      "Fecha / Nota",
+      "Fecha",
+      "{hoy} · Boleta 445512",
+      "No puede ser futura ni anterior a la última etapa."
+     ],
+     [
+      "Registrar / Registrar hasta «Aceptada»",
+      "Botón",
+      "",
+      "Guarda la etapa; el segundo registra Elaborada, Transmitida y Aceptada con la fecha de la DUCA."
+     ],
+     [
+      "Avisos",
+      "Texto",
+      "3 día(s) desde la aceptación sin levante",
+      "Sugerencias, plazo de la casilla 14 y estado del selectivo."
+     ],
+     [
+      "Historial de etapas",
+      "Tabla",
+      "",
+      "Fecha, etapa, nota y usuario; la flecha quita la última."
+     ]
+    ]
+   },
+   {
+    "grupo": "Datos de la póliza (Encabezado)",
+    "filas": [
+     [
+      "Tipo de DUCA / Número de DUCA",
+      "Lista",
+      "DUCA-D · 26GT0045871",
+      "DUCA-D, DUCA-F o DUCA-T."
+     ],
+     [
+      "Fecha / Llegada a bodega",
+      "Fecha",
+      "05/12/{anio}",
+      "Fecha de la póliza (define el año) y de llegada."
+     ],
+     [
+      "Proveedor del exterior *",
       "Campo",
-      "8471.30.00 (0 %)",
-      "Descripción y partida arancelaria."
+      "PACIFIC TOOLS INC.",
+      "Con lista del catálogo; obligatorio."
+     ],
+     [
+      "Factura del exterior / País de origen",
+      "Campo",
+      "INV-88213 · ESTADOS UNIDOS",
+      "Documento y origen."
+     ],
+     [
+      "Incoterm / Moneda / Tipo de cambio",
+      "Lista",
+      "FOB · USD · 7.700000",
+      "Término, moneda de la factura y cambio (6 decimales)."
+     ],
+     [
+      "Aduana / Agente aduanal / Transportista",
+      "Lista",
+      "PUERTO QUETZAL",
+      "Catálogos de comercio."
+     ],
+     [
+      "BL / guía aérea / carta de porte · Contenedor",
+      "Campo",
+      "MSCU7781234",
+      "Documento de transporte."
+     ],
+     [
+      "Flete internacional (moneda) / Seguro (moneda)",
+      "Número",
+      "600.00 · 100.00",
+      "Se prorratean entre los productos."
+     ],
+     [
+      "Prorrateo",
+      "Lista",
+      "Por valor FOB",
+      "Por valor FOB, Por peso o Por cantidad."
+     ],
+     [
+      "Bodega de ingreso / Observaciones",
+      "Lista",
+      "01 · BODEGA CENTRAL",
+      "Bodega propuesta para el ingreso y notas."
+     ],
+     [
+      "Crear póliza / Guardar encabezado / Cancelar",
+      "Botón",
+      "",
+      "Guarda el encabezado (solo en REGISTRADA)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Costeo",
+    "filas": [
+     [
+      "Producto / Descripción / Partida",
+      "Campo",
+      "TALADRO INALÁMBRICO 20 V — TAL-020",
+      "Producto del catálogo (nombre o código) y su partida."
      ],
      [
       "Cantidad / Peso kg / FOB (moneda)",
       "Número",
-      "100 · 250 · 9,000.00",
-      "Base del prorrateo y del costeo."
+      "100 · 250 · 3,000.00",
+      "Base del costeo y del prorrateo."
      ],
      [
       "Lote / Vence",
       "Campo",
-      "L-2611 · 30/11/2028",
+      "L-2612 · 31/12/2028",
       "Lote y vencimiento."
      ],
      [
       "Agregar producto",
       "Botón",
       "",
-      "Agrega la línea."
+      "Agrega la línea (REGISTRADA)."
      ],
      [
-      "Columnas del costeo",
+      "# / Producto",
       "Columna",
-      "FOB Q · Flete Q · Seguro Q · CIF Q · DAI % · DAI Q · IVA Q · Gastos Q · Costo Q · Unitario Q",
-      "Costo por producto y total."
+      "1 · TALADRO INALÁMBRICO 20 V · TAL-020 · 8467.21.00",
+      "Línea, descripción, código del producto y partida."
+     ],
+     [
+      "Cantidad / FOB (moneda) / FOB Q",
+      "Columna",
+      "100 · 3,000.00 · 23,100.00",
+      "Valor de origen y su conversión con el tipo de cambio."
+     ],
+     [
+      "Flete Q / Seguro Q",
+      "Columna",
+      "3,465.00 · 577.50",
+      "Prorrateados según el método de la póliza, al centavo."
+     ],
+     [
+      "CIF Q",
+      "Columna",
+      "27,142.50",
+      "FOB + flete + seguro."
+     ],
+     [
+      "DAI Q",
+      "Columna",
+      "1,357.13 (5 %)",
+      "CIF × DAI % de la partida."
+     ],
+     [
+      "IVA Q crédito",
+      "Columna",
+      "3,419.96",
+      "(CIF + DAI) × IVA % de la partida; no es costo."
+     ],
+     [
+      "Gastos Q",
+      "Columna",
+      "2,625.00",
+      "Gastos locales al costo prorrateados."
+     ],
+     [
+      "Costo Q / Unitario Q",
+      "Columna",
+      "31,124.63 · 311.25",
+      "Costo de la línea y costo por unidad (4 decimales en el PDF y en el Excel)."
      ],
      [
       "Composición del costo",
       "Gráfica",
-      "",
-      "FOB, flete, seguro, DAI y gastos con su %."
+      "FOB 73.4 % · Flete 11.0 % · Seguro 1.8 % · DAI 5.4 % · Gastos 8.3 %",
+      "Barra con la participación de cada elemento en el costo total."
      ]
     ]
    },
    {
-    "grupo": "Gastos locales de la importación",
+    "grupo": "Gastos",
     "filas": [
      [
-      "Tipo",
-      "Lista",
-      "AGENTE ADUANAL",
-      "AGENTE ADUANAL, ALMACENAJE, TRANSPORTE INTERNO, MANEJO Y ESTIBA, FLETE LOCAL, SEGURO LOCAL, TRÁMITES u OTROS."
+      "Zona de carga / Elegir archivos",
+      "Archivo",
+      "XML, ZIP, PDF, JPG o PNG",
+      "Lee las facturas FEL de los gastos en el país."
      ],
      [
-      "Proveedor / Documento",
-      "Campo",
-      "{proveedor} · A-1234",
-      "Quién factura el gasto."
-     ],
-     [
-      "Monto sin IVA Q / IVA Q",
-      "Monto",
-      "1,500.00 / 180.00",
-      "El IVA no va al costo."
-     ],
-     [
-      "Va al costo",
-      "Casilla",
-      "Sí",
-      "Si se prorratea al costo."
-     ],
-     [
-      "Agregar gasto",
+      "Buscar en compras SAT",
       "Botón",
       "",
-      "Agrega el gasto."
+      "Facturas descargadas de la SAT en las fechas de la póliza que aún no son gasto."
+     ],
+     [
+      "Gasto manual",
+      "Botón",
+      "",
+      "Formulario de gasto sin archivo (solo REGISTRADA)."
+     ],
+     [
+      "Mover a otra póliza",
+      "Botón",
+      "",
+      "Pasa todos los gastos a otra póliza REGISTRADA."
+     ],
+     [
+      "Revisión: Emisor / NIT / Factura / Fecha",
+      "Columna",
+      "ALMACENADORA PORTUARIA · 9876543-2 · A-77812",
+      "Proveedor del catálogo por NIT o «Nuevo proveedor»."
+     ],
+     [
+      "Revisión: Tipo de gasto",
+      "Lista",
+      "ALMACENAJE",
+      "AGENTE ADUANAL, ALMACENAJE, TRANSPORTE INTERNO, MANEJO Y ESTIBA, FLETE LOCAL, SEGURO LOCAL, TRÁMITES u OTROS (propuesto por el emisor y la descripción)."
+     ],
+     [
+      "Revisión: Sin IVA Q / IVA Q / Total Q / Costo",
+      "Número",
+      "800.00 · 96.00 · 896.00 · Sí",
+      "Montos en quetzales; «Costo» indica si va al costo."
+     ],
+     [
+      "Revisión: Estado",
+      "Indicador",
+      "Confirmada SAT",
+      "Nueva, Confirmada SAT, Leída · revisa, Sin datos · escríbelos, Ya en póliza …, Repetida o error."
+     ],
+     [
+      "Agregar / Descartar / Registrar N gasto(s)",
+      "Botón",
+      "Registrar 3 gasto(s) · total Q 3,920.00",
+      "Agrega más archivos, limpia la revisión o registra las marcadas."
+     ],
+     [
+      "Listado: Tipo / Proveedor / Documento / Fecha / Monto Q / IVA Q / Total Q / Costo",
+      "Columna",
+      "AGENTE ADUANAL · AGENCIA ADUANAL DEL PACÍFICO · A-1520 · 1,500.00",
+      "Gastos registrados; los de recibo pendiente dicen «Recibo N · Provisional»."
+     ],
+     [
+      "Detalle",
+      "Botón",
+      "",
+      "Ver XML, ver PDF o foto, ver artículos y reparto, quitar."
+     ],
+     [
+      "Recibos de la DUCA",
+      "Tarjeta",
+      "Recibo 1 · Q 400.00 · Pendiente de factura",
+      "Recibos de la póliza; «Ver recibos» o «Registrar recibo»."
+     ],
+     [
+      "Prorrateo de la columna Gastos",
+      "Tabla",
+      "Cuadra al centavo",
+      "Reparto de cada factura al costo entre los productos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Adjuntos",
+    "filas": [
+     [
+      "No.",
+      "Número",
+      "1",
+      "Numeral del documento (no se repite)."
+     ],
+     [
+      "Tipo de documento",
+      "Lista",
+      "Factura comercial del proveedor",
+      "Tipos de IMPORTACIÓN y AMBAS del catálogo."
+     ],
+     [
+      "Elegir el PDF / Adjuntar",
+      "Archivo",
+      "factura_INV-88213.pdf",
+      "PDF hasta 15 MB."
+     ],
+     [
+      "Ver / Reemplazar / Quitar",
+      "Botón",
+      "",
+      "Abre, cambia o borra el PDF (quitar no se puede deshacer)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Precios",
+    "filas": [
+     [
+      "Costos CIF+DAI / Gastos / Costo total",
+      "Columna",
+      "28,499.63 · 2,625.00 · 31,124.63",
+      "Base del precio."
+     ],
+     [
+      "% Adm / Adm. / Valor c/adm.",
+      "Columna",
+      "10 · 3,112.46 · 34,237.09",
+      "Gastos de administración sobre el costo total."
+     ],
+     [
+      "% Rent / Rent. / Valor c/rent.",
+      "Columna",
+      "25 · 8,559.27 · 42,796.36",
+      "Rentabilidad sobre el valor con administración."
+     ],
+     [
+      "Precio venta unit.",
+      "Columna",
+      "427.96",
+      "Valor con rentabilidad ÷ cantidad; el inventario entra al costo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ingreso a bodega",
+    "filas": [
+     [
+      "Bodega de ingreso",
+      "Lista",
+      "BODEGA CENTRAL",
+      "Bodega donde entra la mercadería."
+     ],
+     [
+      "1. Documentos completos / 2. Gastos completos",
+      "Casilla",
+      "Marcadas",
+      "Confirmaciones obligatorias; muestran documentos, adjuntos, facturas y gastos al costo."
+     ],
+     [
+      "Producto del inventario",
+      "Campo",
+      "TALADRO INALÁMBRICO 20 V — TAL-020",
+      "Vínculo de cada línea; sin producto la línea no entra."
+     ],
+     [
+      "Cant. / Costo total / Costo unitario / Precio sugerido",
+      "Columna",
+      "100 · 31,124.63 · 311.25 · 427.96",
+      "Datos del costeo y de la pestaña Precios."
+     ],
+     [
+      "Columnas de tipos de precio",
+      "Número",
+      "NORMAL 427.96 · MAYORISTA 373.50",
+      "Un precio por tipo activo de Ventas; editable."
+     ],
+     [
+      "Cargar al inventario costos y precios",
+      "Botón",
+      "",
+      "Ingresa al kardex y guarda los precios (se habilita con las dos confirmaciones y la bodega)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Reversar",
+    "filas": [
+     [
+      "Solo el ingreso a bodega",
+      "Casilla",
+      "",
+      "Quita las entradas del kardex; vuelve a LIQUIDADA (solo si está INGRESADA)."
+     ],
+     [
+      "Todos los procesos",
+      "Casilla",
+      "Marcada",
+      "Deshace ingreso y liquidación; vuelve a REGISTRADA."
+     ],
+     [
+      "Motivo de la reversión",
+      "Campo",
+      "Faltaba una factura de gastos",
+      "Obligatorio."
+     ],
+     [
+      "Reversar",
+      "Botón",
+      "",
+      "Ejecuta la reversa con confirmación."
      ]
     ]
    }
@@ -1030,70 +1898,179 @@
     "Prorrateo",
     "VALOR (FOB) · PESO · CANTIDAD",
     "VALOR",
-    "Reparte flete, seguro y gastos entre los productos."
+    "Reparte flete, seguro y gastos locales entre los productos, al centavo (los centavos del redondeo van a las líneas con mayor fracción)."
    ],
    [
     "Tipo de cambio",
     "Número (6 decimales)",
     "7.7",
-    "Convierte FOB, flete y seguro a quetzales."
+    "Convierte FOB, flete y seguro a quetzales; al procesar la DUCA se toma su tasa (casilla 31)."
    ],
    [
     "Incoterm",
     "Incoterms 2020",
     "FOB",
-    "Si el vendedor paga el flete, avisa para no sumarlo dos veces."
+    "Si el vendedor paga el flete y se escribe un flete, la póliza avisa para no sumarlo dos veces."
    ],
    [
     "DAI % / IVA % (partida)",
     "Porcentajes de la partida",
-    "IVA 12",
+    "DAI 0 · IVA 12",
     "DAI = CIF × DAI %; IVA = (CIF + DAI) × IVA %."
    ],
    [
     "Va al costo",
     "Sí · No",
     "Sí",
-    "Solo los gastos marcados suman al costo."
+    "Solo los gastos marcados suman al costo; su IVA nunca es costo."
    ],
    [
     "Estado",
     "REGISTRADA · LIQUIDADA · INGRESADA · ANULADA",
     "REGISTRADA",
-    "Solo en REGISTRADA se edita la póliza."
+    "REGISTRADA: todo editable. LIQUIDADA: solo gastos (recalcula). INGRESADA: solo consulta y recibos."
+   ],
+   [
+    "Tipos de precio",
+    "Ventas › Catálogos › Tipos de precio",
+    "",
+    "Con % de utilidad: costo unitario × (1 + %) × (1 − descuento). Sin %: precio sugerido × proporción con el tipo base (mediana de los precios ya registrados)."
+   ],
+   [
+    "Reversar hasta",
+    "LIQUIDADA · REGISTRADA",
+    "REGISTRADA",
+    "Si la póliza tiene partida contable vigente hay que anularla primero; los precios guardados en Ventas no se borran."
    ]
-  ]
+  ],
+  "notaElementos": "Solo los administradores ven los botones de edición; los demás usuarios consultan la póliza."
  },
- "com-exportaciones": {
+ "com-recibos": {
   "puntos": [
-   "Exportaciones con cliente, destino, Incoterm, productos y valor en quetzales."
+   "Pagos a proveedores de una póliza (DUCA) que todavía no envían su factura: el recibo guarda proveedor, NIT, fecha y hora, quien lo procesa, forma y referencia del pago, el comprobante (boleta de depósito o transferencia) y el detalle de los gastos.",
+   "El recibo se numera desde 1 dentro de cada póliza. Su detalle «al costo» entra a la póliza como gasto PROVISIONAL; al llegar la factura, «Liquidar con factura» la adjunta (XML FEL, PDF o foto) y sustituye el costo provisional por la base de la factura sin IVA.",
+   "En una póliza LIQUIDADA el costo se recalcula al registrar, modificar, liquidar o anular un recibo; si ya está INGRESADA también se actualiza el costo de sus entradas en el kardex.",
+   "Estados del recibo: PENDIENTE (de factura) › LIQUIDADO, o ANULADO."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones y elige la «Empresa» ({empresa}).",
-   "Elige el «Año» y la «Exportación», o presiona «Nueva exportación».",
-   "Llena «DUCA de exportación», «Fecha», «Cliente del exterior *» y «País de destino *».",
-   "Elige «Incoterm», «Moneda» y «Tipo de cambio»; escribe la «Factura de exportación».",
-   "Elige «Aduana de salida», «Agente aduanal», «Transportista»; escribe BL o guía, flete, seguro y observaciones; presiona «Guardar».",
-   "Agrega cada línea: «Producto o descripción», «Partida», «Cantidad», «Peso kg» y «Valor (moneda)»; presiona «Agregar».",
-   "Toca una línea para quitarla; los totales se recalculan solos.",
-   "Al salir la mercadería presiona «Marcar despachada»; «Anular» la deja sin efecto.",
-   "Genera «PDF» o «Excel»."
+   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Recibos de gastos y elige la «Empresa» ({empresa}). También llegas desde la pestaña Gastos de la póliza con «Registrar recibo» o «Ver recibos»: la póliza ya viene elegida.",
+   "Elige el «Año», la «Póliza / DUCA» (no se muestran las anuladas) y el «Estado» (Todos, Pendiente de factura, Liquidado o Anulado).",
+   "Revisa el resumen: póliza y estado, cantidad y total de recibos y cuántos siguen pendientes de factura con su monto provisional al costo.",
+   "Presiona «Nuevo recibo» (administrador; la póliza debe estar REGISTRADA, LIQUIDADA o INGRESADA). El formulario muestra el número que tendrá el recibo.",
+   "En «Proveedor» escribe o elige el proveedor del catálogo (nombre — código); al elegirlo se llena el «NIT del proveedor». Si no está en el catálogo, escribe el nombre y el NIT.",
+   "Revisa la «Fecha y hora» (por omisión ahora); «Procesa» muestra tu usuario.",
+   "Elige la «Forma de pago» (TRANSFERENCIA, DEPÓSITO, CHEQUE, EFECTIVO o TARJETA) y escribe la «Referencia del pago» (número de boleta o transferencia).",
+   "En «Comprobante de pago» elige el PDF o la foto de la boleta o transferencia y escribe las «Observaciones» si hace falta.",
+   "En el detalle elige el «Tipo de gasto», escribe el «Detalle» y el «Monto Q», y deja marcada «Al costo» si el gasto forma parte del costo de la importación.",
+   "Presiona «Agregar gasto» para otra línea; la «x» quita una línea. El «Total del recibo / pago» se suma solo.",
+   "Presiona «Guardar recibo» y confirma; si la póliza ya está liquidada, la confirmación muestra el costo total anterior y el nuevo (provisional). Si falta un monto, el sistema marca la casilla y no guarda.",
+   "Para corregir un recibo PENDIENTE elígelo en la lista y presiona «Modificar»: cambia los datos o el detalle (el número no cambia) y presiona «Guardar cambios».",
+   "Si el comprobante no se subió al guardar, adjúntalo o reemplázalo con el clip junto a «Comprobante de pago»; el ícono abre el archivo.",
+   "Cuando llegue la factura, abre el recibo y en «Liquidar con factura» arrastra o elige el XML FEL, el PDF o la foto de la factura (es obligatorio adjuntarla): se leen la serie, el número, la autorización, la fecha, el NIT del emisor, el total y el IVA. Si el NIT de la factura no es el del recibo, el sistema lo advierte.",
+   "Revisa y corrige «Serie», «Número», «Autorización», «Fecha», «NIT emisor», «Total factura Q» e «IVA Q» (el IVA debe ser menor que el total).",
+   "Presiona «Liquidar recibo con la factura» y confirma: la base sin IVA se reparte entre los gastos del recibo en proporción a sus montos, sustituye el costo provisional y se muestra la diferencia; en una póliza liquidada se recalcula su costo y, si está ingresada, el del kardex.",
+   "Para dejar sin efecto un recibo PENDIENTE presiona «Anular» y escribe el motivo; se quita su costo provisional (en una póliza liquidada se pide confirmar el costo nuevo).",
+   "Un recibo LIQUIDADO muestra la factura con su autorización, quién liquidó y los íconos para ver el XML y el PDF; un recibo ANULADO muestra quién lo anuló, cuándo y el motivo."
+  ],
+  "campos": [
+   [
+    "Póliza / DUCA",
+    "No. 12 · 26GT0045871 · PACIFIC TOOLS INC. · LIQUIDADA",
+    "Póliza del pago."
+   ],
+   [
+    "Proveedor / NIT",
+    "MONTACARGAS Y ESTIBA DEL SUR — 58 · 1234567-8",
+    "Proveedor que cobró sin factura."
+   ],
+   [
+    "Fecha y hora / Procesa",
+    "10/12/{anio} 15:40 · {usuario}",
+    "Momento del pago y usuario."
+   ],
+   [
+    "Forma de pago / Referencia",
+    "TRANSFERENCIA · TRF-0099812",
+    "Cómo se pagó."
+   ],
+   [
+    "Comprobante de pago",
+    "transferencia_0099812.pdf",
+    "Boleta o comprobante."
+   ],
+   [
+    "Detalle",
+    "MANEJO Y ESTIBA · Descarga del contenedor · Q 300.00 · al costo / TRÁMITES · Gestión de permiso · Q 100.00 · al costo",
+    "Total del recibo Q 400.00."
+   ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Del recibo provisional a la factura",
    "columnas": [
-    "Producto",
-    "Cantidad",
-    "Valor US$",
-    "Valor Q"
+    "Momento",
+    "Gasto del recibo en la póliza",
+    "Costo total de la póliza No. 12"
    ],
    "filas": [
     [
-     "Café oro 46 kg",
-     "100",
-     "US$ 18,000.00",
-     "Q 139,500.00"
+     "Antes del recibo (póliza liquidada)",
+     "—",
+     "Q 41,951.88"
+    ],
+    [
+     "Recibo 1 registrado (PENDIENTE)",
+     "Q 400.00 provisional (300.00 + 100.00)",
+     "Q 42,351.88"
+    ],
+    [
+     "Factura A-1234567: total Q 459.20, IVA Q 49.20",
+     "Base Q 410.00 (+10.00): 307.50 + 102.50; IVA 36.90 + 12.30 crédito",
+     "Q 42,361.88"
     ]
-   ]
+   ],
+   "nota": "La base de la factura (459.20 − 49.20 = 410.00) se reparte 75 % / 25 % como el detalle del recibo (300 / 400 y 100 / 400)."
+  },
+  "resultado": {
+   "titulo": "Resultado · Recibo 1 liquidado",
+   "puntos": [
+    "El recibo pasa a LIQUIDADO con la factura, su autorización y los archivos XML y PDF.",
+    "En la pestaña Gastos de la póliza el documento cambia de «Recibo 1 · Provisional» al número de la factura con la leyenda «Liquidó recibo 1»."
+   ],
+   "columnas": [
+    "#",
+    "Tipo de gasto",
+    "Detalle",
+    "Provisional Q",
+    "Factura sin IVA Q",
+    "IVA Q"
+   ],
+   "filas": [
+    [
+     "1",
+     "MANEJO Y ESTIBA",
+     "Descarga del contenedor",
+     "300.00",
+     "307.50",
+     "36.90"
+    ],
+    [
+     "2",
+     "TRÁMITES",
+     "Gestión de permiso",
+     "100.00",
+     "102.50",
+     "12.30"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total",
+    "",
+    "400.00",
+    "410.00",
+    "49.20"
+   ],
+   "nota": "Si la póliza ya estaba INGRESADA, el kardex de los productos se actualiza con el costo nuevo."
   },
   "elementos": [
    {
@@ -1109,12 +2086,1381 @@
       "Año",
       "Número",
       "{anio}",
-      "Año de la exportación."
+      "Año de la fecha de la póliza."
+     ],
+     [
+      "Póliza / DUCA",
+      "Lista",
+      "No. 12 · 26GT0045871 · PACIFIC TOOLS INC. · LIQUIDADA",
+      "Pólizas no anuladas del año."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Todos",
+      "Todos, Pendiente de factura, Liquidado o Anulado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Nuevo recibo",
+      "Botón",
+      "",
+      "Abre el formulario (administrador, póliza REGISTRADA, LIQUIDADA o INGRESADA)."
+     ],
+     [
+      "Modificar",
+      "Botón",
+      "",
+      "Edita un recibo PENDIENTE."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Anula un recibo PENDIENTE con motivo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Resumen y lista",
+    "filas": [
+     [
+      "Resumen",
+      "Indicador",
+      "1 recibo(s) · Q 400.00 · 1 pendiente(s) de factura",
+      "Totales de la póliza; «solo consulta» si la póliza no es editable."
+     ],
+     [
+      "Lista de recibos",
+      "Lista",
+      "Pendiente de factura · Recibo 1 · MONTACARGAS Y ESTIBA DEL SUR · Q 400.00",
+      "Estado, número, proveedor, total, fecha y hora y factura."
+     ]
+    ]
+   },
+   {
+    "grupo": "Nuevo recibo",
+    "filas": [
+     [
+      "Proveedor / NIT del proveedor",
+      "Campo",
+      "MONTACARGAS Y ESTIBA DEL SUR — 58",
+      "Del catálogo (llena el NIT) o escrito."
+     ],
+     [
+      "Fecha y hora / Procesa",
+      "Fecha",
+      "10/12/{anio} 15:40 · {usuario}",
+      "Fecha y hora del pago; usuario que procesa."
+     ],
+     [
+      "Forma de pago",
+      "Lista",
+      "TRANSFERENCIA",
+      "TRANSFERENCIA, DEPÓSITO, CHEQUE, EFECTIVO o TARJETA."
+     ],
+     [
+      "Referencia del pago",
+      "Campo",
+      "TRF-0099812",
+      "Número de boleta o transferencia."
+     ],
+     [
+      "Comprobante de pago / Reemplazar comprobante",
+      "Archivo",
+      "PDF, JPG, PNG",
+      "Boleta de depósito o transferencia."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "",
+      "Notas (hasta 300 caracteres)."
+     ],
+     [
+      "Tipo de gasto / Detalle / Monto Q / Al costo",
+      "Columna",
+      "MANEJO Y ESTIBA · Descarga · 300.00 · Sí",
+      "Detalle del pago."
+     ],
+     [
+      "Agregar gasto / Quitar la línea",
+      "Botón",
+      "",
+      "Agrega o quita líneas del detalle."
+     ],
+     [
+      "Total del recibo / pago",
+      "Indicador",
+      "400.00",
+      "Suma del detalle."
+     ],
+     [
+      "Cancelar / Guardar recibo / Guardar cambios",
+      "Botón",
+      "",
+      "Guarda con confirmación del costo provisional."
+     ]
+    ]
+   },
+   {
+    "grupo": "Liquidar con factura",
+    "filas": [
+     [
+      "Zona de la factura",
+      "Archivo",
+      "XML FEL, PDF o foto",
+      "Lee los datos de la factura del proveedor."
+     ],
+     [
+      "Serie / Número / Autorización",
+      "Campo",
+      "A · 1234567 · 7C1D…",
+      "Datos de la factura."
+     ],
+     [
+      "Fecha / NIT emisor",
+      "Campo",
+      "15/12/{anio} · 1234567-8",
+      "Fecha y NIT (avisa si no coincide con el recibo)."
+     ],
+     [
+      "Total factura Q / IVA Q",
+      "Número",
+      "459.20 · 49.20",
+      "El IVA debe ser menor que el total."
+     ],
+     [
+      "Liquidar recibo con la factura",
+      "Botón",
+      "",
+      "Sustituye el costo provisional y recalcula."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Estado de la póliza",
+    "REGISTRADA · LIQUIDADA · INGRESADA",
+    "",
+    "REGISTRADA: el costo se calcula al liquidar. LIQUIDADA: recalcula el costo. INGRESADA: recalcula y actualiza el kardex."
+   ],
+   [
+    "Al costo",
+    "Sí · No",
+    "Sí",
+    "Solo los gastos al costo se prorratean en los productos."
+   ],
+   [
+    "Reparto de la factura",
+    "Proporcional al monto de cada gasto",
+    "",
+    "Base sin IVA e IVA de la factura se reparten al centavo entre las líneas del recibo."
+   ],
+   [
+    "Número del recibo",
+    "Correlativo por póliza",
+    "1",
+    "No cambia al modificar el recibo."
+   ]
+  ],
+  "notaParametros": "Los gastos de recibos no se pueden mover a otra póliza: si el recibo se registró en la póliza equivocada, anúlalo y regístralo en la correcta."
+ },
+ "com-liquidacion": {
+  "puntos": [
+   "Pantalla «Costeo de importaciones»: la misma póliza de importación vista para revisar y cerrar su costo (CIF, DAI, IVA y gastos prorrateados por valor, peso o cantidad) y el costo unitario de cada producto.",
+   "Abre con todas las pólizas del año (Estado TODAS), no tiene el botón «Nueva póliza» y en la pestaña Costeo agrega, debajo de la tabla, el «Prorrateo de la columna Gastos»: cuánto le toca a cada producto de cada factura de gastos.",
+   "Desde aquí también se liquida, se ingresa a bodega, se reversa y se anula, con las mismas pestañas de la póliza (Encabezado, Costeo, DUCA, Mercancías, Documentos, Revisión, Gastos, Adjuntos y Precios)."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Costeo y elige la «Empresa» ({empresa}).",
+   "Elige el «Año», el «Estado» (por omisión TODAS; usa REGISTRADA para ver las pendientes de liquidar) y la «Póliza».",
+   "Revisa los indicadores: Valor CIF, DAI, IVA importación (crédito), Gastos al costo, Costo total y Costo sobre FOB; si aparece el aviso del Incoterm, revisa que el flete no se sume dos veces.",
+   "En la pestaña «Costeo» revisa la barra «Composición del costo» (FOB, flete, seguro, DAI y gastos con su porcentaje) y la leyenda con el método de prorrateo y el tipo de cambio.",
+   "Revisa la tabla por producto: FOB en moneda y en quetzales, flete, seguro, CIF, DAI con su porcentaje, IVA (crédito), gastos, costo y unitario, con el total de la póliza.",
+   "Debajo revisa «Prorrateo de la columna Gastos»: la participación de cada producto, la columna de cada factura al costo (hasta cinco; las demás se juntan en «Otras»), el total de gastos, el costo total y el unitario; confirma el indicador «Cuadra al centavo».",
+   "Si falta un gasto, ve a la pestaña «Gastos» y regístralo con su factura (o un recibo provisional en Recibos de gastos); si la póliza está REGISTRADA corrige productos o encabezado en sus pestañas.",
+   "Revisa la pestaña «Precios» con el precio de venta sugerido de cada producto.",
+   "Presiona «Liquidar» y confirma el resumen (CIF, DAI, IVA, gastos y costo total): la póliza pasa a LIQUIDADA y el costo queda guardado en cada línea.",
+   "Con la póliza LIQUIDADA presiona «Ingresar a bodega», elige la bodega, marca «1. Documentos completos» y «2. Gastos completos», vincula los productos, revisa los precios por tipo y presiona «Cargar al inventario costos y precios».",
+   "Si hay que corregir algo ya liquidado o ingresado, presiona «Reversar», elige hasta dónde, escribe el motivo y presiona «Reversar»; «Anular» deja sin efecto una póliza REGISTRADA o LIQUIDADA.",
+   "Presiona «PDF» o «Excel» para sacar la liquidación con firmas y la gráfica de composición del costo."
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Prorrateo de la columna Gastos (por valor FOB)",
+   "columnas": [
+    "#",
+    "Producto",
+    "Participación",
+    "AGENCIA ADUANAL DEL PACÍFICO",
+    "ALMACENADORA PORTUARIA",
+    "TRANSPORTES EL QUETZAL",
+    "Gastos Q",
+    "Costo total Q",
+    "Unitario Q"
+   ],
+   "filas": [
+    [
+     "1",
+     "TALADRO INALÁMBRICO 20 V",
+     "75.0 %",
+     "1,125.00",
+     "600.00",
+     "900.00",
+     "2,625.00",
+     "31,124.63",
+     "311.25"
+    ],
+    [
+     "2",
+     "JUEGO DE BROCAS 10 PIEZAS",
+     "25.0 %",
+     "375.00",
+     "200.00",
+     "300.00",
+     "875.00",
+     "10,827.25",
+     "54.14"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total · 2 producto(s)",
+    "100 %",
+    "1,500.00",
+    "800.00",
+    "1,200.00",
+    "3,500.00",
+    "41,951.88",
+    "38,451.88"
+   ],
+   "nota": "La última celda del total es el costo total sin gastos (CIF + DAI). Al pasar el cursor por el unitario se ve el unitario sin gastos: taladro Q 285.00, brocas Q 49.76."
+  },
+  "resultado": {
+   "titulo": "Resultado · Liquidación de la póliza No. 12",
+   "puntos": [
+    "El IVA de importación no suma al costo: se registra como crédito fiscal.",
+    "Al liquidar, la póliza pasa a LIQUIDADA y queda lista para «Ingresar a bodega» y para su partida en Integración contable."
+   ],
+   "columnas": [
+    "Concepto",
+    "Cálculo",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Valor FOB",
+     "US$ 4,000.00 × 7.70",
+     "Q 30,800.00"
+    ],
+    [
+     "Flete internacional",
+     "US$ 600.00 × 7.70",
+     "Q 4,620.00"
+    ],
+    [
+     "Seguro",
+     "US$ 100.00 × 7.70",
+     "Q 770.00"
+    ],
+    [
+     "Valor CIF",
+     "FOB + flete + seguro",
+     "Q 36,190.00"
+    ],
+    [
+     "DAI",
+     "27,142.50 × 5 % + 9,047.50 × 10 %",
+     "Q 2,261.88"
+    ],
+    [
+     "Gastos locales al costo",
+     "1,500.00 + 800.00 + 1,200.00",
+     "Q 3,500.00"
+    ],
+    [
+     "IVA de importación (crédito fiscal)",
+     "(36,190.00 + 2,261.88) × 12 %, por línea",
+     "Q 4,614.23"
+    ],
+    [
+     "Costo unitario",
+     "Taladro 31,124.63 ÷ 100 · Brocas 10,827.25 ÷ 200",
+     "Q 311.2463 · Q 54.1363"
+    ]
+   ],
+   "totales": [
+    "Costo total · +36.2 % sobre FOB",
+    "CIF + DAI + gastos",
+    "Q 41,951.88"
+   ],
+   "nota": "Si después se registra un gasto en la póliza LIQUIDADA, el sistema recalcula este costo previa confirmación."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de la fecha de la póliza."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "TODAS",
+      "TODAS, REGISTRADA, LIQUIDADA, INGRESADA o ANULADA."
+     ],
+     [
+      "Póliza",
+      "Lista",
+      "No. 12 · 26GT0045871 · PACIFIC TOOLS INC. · REGISTRADA",
+      "Pólizas del año y del estado elegidos (la más reciente primero)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado o reporte en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la misma información en Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Cabecera y acciones",
+    "filas": [
+     [
+      "Póliza de importación",
+      "Indicador",
+      "No. 12 · REGISTRADA",
+      "Número y estado de la póliza."
+     ],
+     [
+      "DUCA / Proveedor / Aduana / Incoterm",
+      "Texto",
+      "DUCA-D 26GT0045871 · PACIFIC TOOLS INC.",
+      "Datos principales de la póliza."
+     ],
+     [
+      "Elaboró / Liquidó / Ingresó a bodega",
+      "Texto",
+      "{usuario}",
+      "Trazabilidad de quién hizo cada proceso; si está anulada se ve el motivo."
+     ],
+     [
+      "Ciclo",
+      "Indicador",
+      "Registrar › Liquidar › Ingresar a bodega",
+      "Paso en el que va la póliza."
+     ],
+     [
+      "Liquidar",
+      "Botón",
+      "",
+      "Guarda el costeo y pasa a LIQUIDADA (en REGISTRADA, administrador)."
+     ],
+     [
+      "Ingresar a bodega",
+      "Botón",
+      "",
+      "Abre la ventana de ingreso a bodega con confirmaciones, costos y precios (en LIQUIDADA)."
+     ],
+     [
+      "Reversar",
+      "Botón",
+      "",
+      "Deshace el ingreso a bodega y/o la liquidación con motivo (en LIQUIDADA o INGRESADA)."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Anula la póliza con motivo (en REGISTRADA o LIQUIDADA)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Valor CIF",
+      "Indicador",
+      "Q 36,190.00",
+      "FOB + flete + seguro en quetzales."
+     ],
+     [
+      "DAI",
+      "Indicador",
+      "Q 2,261.88",
+      "Derechos arancelarios de todas las líneas."
+     ],
+     [
+      "IVA importación (crédito)",
+      "Indicador",
+      "Q 4,614.23",
+      "Crédito fiscal: no forma parte del costo."
+     ],
+     [
+      "Gastos al costo",
+      "Indicador",
+      "Q 3,500.00",
+      "Gastos locales sin IVA marcados «al costo»."
+     ],
+     [
+      "Costo total",
+      "Indicador",
+      "Q 41,951.88",
+      "CIF + DAI + gastos al costo."
+     ],
+     [
+      "Costo sobre FOB",
+      "Indicador",
+      "+36.2 %",
+      "Recargo del costo total sobre el valor FOB en quetzales."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del costeo",
+    "filas": [
+     [
+      "# / Producto",
+      "Columna",
+      "1 · TALADRO INALÁMBRICO 20 V · TAL-020 · 8467.21.00",
+      "Línea, descripción, código del producto y partida."
+     ],
+     [
+      "Cantidad / FOB (moneda) / FOB Q",
+      "Columna",
+      "100 · 3,000.00 · 23,100.00",
+      "Valor de origen y su conversión con el tipo de cambio."
+     ],
+     [
+      "Flete Q / Seguro Q",
+      "Columna",
+      "3,465.00 · 577.50",
+      "Prorrateados según el método de la póliza, al centavo."
+     ],
+     [
+      "CIF Q",
+      "Columna",
+      "27,142.50",
+      "FOB + flete + seguro."
+     ],
+     [
+      "DAI Q",
+      "Columna",
+      "1,357.13 (5 %)",
+      "CIF × DAI % de la partida."
+     ],
+     [
+      "IVA Q crédito",
+      "Columna",
+      "3,419.96",
+      "(CIF + DAI) × IVA % de la partida; no es costo."
+     ],
+     [
+      "Gastos Q",
+      "Columna",
+      "2,625.00",
+      "Gastos locales al costo prorrateados."
+     ],
+     [
+      "Costo Q / Unitario Q",
+      "Columna",
+      "31,124.63 · 311.25",
+      "Costo de la línea y costo por unidad (4 decimales en el PDF y en el Excel)."
+     ],
+     [
+      "Composición del costo",
+      "Gráfica",
+      "FOB 73.4 % · Flete 11.0 % · Seguro 1.8 % · DAI 5.4 % · Gastos 8.3 %",
+      "Barra con la participación de cada elemento en el costo total."
+     ]
+    ]
+   },
+   {
+    "grupo": "Prorrateo de la columna Gastos",
+    "filas": [
+     [
+      "Por … · igual que flete y seguro",
+      "Indicador",
+      "Por valor FOB",
+      "Método de prorrateo de la póliza."
+     ],
+     [
+      "N factura(s) al costo",
+      "Indicador",
+      "3 factura(s) al costo · Q 3,500.00",
+      "Facturas que suman a la columna Gastos."
+     ],
+     [
+      "Vista previa",
+      "Indicador",
+      "Vista previa: 1 en revisión",
+      "Facturas aún en revisión en la pestaña Gastos (se aplican al registrarlas)."
+     ],
+     [
+      "Cuadra al centavo / Diferencia",
+      "Indicador",
+      "Cuadra al centavo",
+      "Compara lo repartido con el total de las facturas."
+     ],
+     [
+      "Participación",
+      "Columna",
+      "75.0 %",
+      "Peso de cada producto en el prorrateo."
+     ],
+     [
+      "Columna por factura",
+      "Columna",
+      "1,125.00",
+      "Parte de cada factura (hasta 5 columnas; el resto en «Otras»)."
+     ],
+     [
+      "Gastos Q / Costo total Q / Unitario Q",
+      "Columna",
+      "2,625.00 · 31,124.63 · 311.25",
+      "Totales del producto con los gastos."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Estado",
+    "TODAS · REGISTRADA · LIQUIDADA · INGRESADA · ANULADA",
+    "TODAS",
+    "La pantalla abre con todas las pólizas del año."
+   ],
+   [
+    "Prorrateo (de la póliza)",
+    "VALOR · PESO · CANTIDAD",
+    "VALOR",
+    "Misma base para flete, seguro y gastos locales."
+   ],
+   [
+    "Gastos al costo",
+    "Facturas y recibos marcados «al costo»",
+    "",
+    "Los recibos pendientes entran con su monto provisional hasta liquidarlos con la factura."
+   ],
+   [
+    "Bodega de ingreso",
+    "Bodegas de la empresa",
+    "Bodega de la póliza o la 1",
+    "Se elige en la ventana de ingreso a bodega."
+   ]
+  ],
+  "notaElementos": "Es la misma pantalla de Pólizas de importación, con el título «Costeo de importaciones», sin «Nueva póliza» y con el prorrateo de los gastos en la pestaña Costeo."
+ },
+ "com-imp-inventario": {
+  "puntos": [
+   "Bandeja de las pólizas LIQUIDADAS e INGRESADAS del año para ingresarlas a la bodega al costo unitario liquidado (CIF + DAI + gastos).",
+   "Solo entran las líneas que tienen producto del inventario: aquí se vinculan las que falten, se elige la bodega y se consulta el movimiento de kardex de cada línea ya ingresada.",
+   "Para guardar también los precios por tipo de precio, usa «Ingresar a bodega» desde la póliza (Pólizas de importación o Costeo)."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
+   "Elige el «Año» y en «Mostrar» elige POR INGRESAR (liquidadas), INGRESADAS o TODAS.",
+   "Revisa los indicadores: pólizas por ingresar con su costo, ingresadas en el año, líneas sin producto y unidades ingresadas.",
+   "En la lista de la izquierda haz clic en una póliza para ver su detalle a la derecha (DUCA, proveedor, fecha de liquidación y etapa de la DUCA).",
+   "Elige la «Bodega de ingreso».",
+   "En cada línea escribe o elige el producto del inventario en «Vincular producto…»; las líneas en rojo no tienen producto y no entrarán.",
+   "Presiona «Guardar» para guardar la bodega y los vínculos sin ingresar todavía.",
+   "Presiona «Ingresar a bodega» y confirma la cantidad de productos, la bodega y el costo; si la DUCA aún no tiene levante, el sistema lo advierte antes.",
+   "La póliza pasa a INGRESADA: en su detalle la columna «Kardex» muestra la fecha del movimiento de cada línea.",
+   "Presiona «PDF» o «Excel» para sacar la lista de pólizas."
+  ],
+  "resultado": {
+   "titulo": "Resultado · Ingreso de la póliza No. 12 a BODEGA CENTRAL",
+   "puntos": [
+    "Entran 300 unidades por Q 41,951.88; cada producto queda en el kardex con su costo unitario liquidado."
+   ],
+   "columnas": [
+    "#",
+    "Producto",
+    "Cantidad",
+    "Costo unit. Q",
+    "Costo Q",
+    "Kardex"
+   ],
+   "filas": [
+    [
+     "1",
+     "TALADRO INALÁMBRICO 20 V — TAL-020",
+     "100",
+     "311.25",
+     "31,124.63",
+     "✓ {hoy}"
+    ],
+    [
+     "2",
+     "JUEGO DE BROCAS 10 PIEZAS — BRO-010",
+     "200",
+     "54.14",
+     "10,827.25",
+     "✓ {hoy}"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total",
+    "300",
+    "",
+    "41,951.88",
+    ""
+   ],
+   "nota": "Si después llega una factura de un recibo provisional, el costo del kardex se actualiza al liquidarlo."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de la fecha de la póliza."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "POR INGRESAR",
+      "POR INGRESAR (LIQUIDADA), INGRESADAS o TODAS."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado de la izquierda en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el mismo listado en Excel."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda bodega y vínculos de productos."
+     ],
+     [
+      "Ingresar a bodega",
+      "Botón",
+      "",
+      "Ingresa la póliza al kardex (administrador)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Por ingresar",
+      "Indicador",
+      "1 · Q 41,951.88",
+      "Pólizas liquidadas pendientes y su costo."
+     ],
+     [
+      "Ingresadas en el año",
+      "Indicador",
+      "4 · Q 186,420.50",
+      "Pólizas ya en bodega."
+     ],
+     [
+      "Líneas sin producto",
+      "Indicador",
+      "0",
+      "Líneas de pólizas por ingresar sin vínculo."
+     ],
+     [
+      "Unidades ingresadas",
+      "Indicador",
+      "1,250",
+      "Cantidad ingresada en el año."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del listado",
+    "filas": [
+     [
+      "Póliza / DUCA / Proveedor",
+      "Columna",
+      "12 · 26GT0045871 · PACIFIC TOOLS INC.",
+      "Identificación."
+     ],
+     [
+      "Bodega",
+      "Columna",
+      "BODEGA CENTRAL",
+      "Bodega de ingreso de la póliza."
+     ],
+     [
+      "Con producto",
+      "Columna",
+      "2 / 2",
+      "Líneas vinculadas del total."
+     ],
+     [
+      "Costo Q / Estado",
+      "Columna",
+      "41,951.88 · LIQUIDADA",
+      "Costo liquidado y estado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle",
+    "filas": [
+     [
+      "Bodega de ingreso",
+      "Lista",
+      "BODEGA CENTRAL",
+      "Bodega donde entra la mercadería."
+     ],
+     [
+      "Producto",
+      "Campo",
+      "TALADRO INALÁMBRICO 20 V — TAL-020",
+      "Producto del inventario de la línea (debajo, la descripción de la DUCA)."
+     ],
+     [
+      "Cantidad / Costo unit. Q / Costo Q",
+      "Columna",
+      "100 · 311.25 · 31,124.63",
+      "Costo liquidado."
+     ],
+     [
+      "Kardex",
+      "Columna",
+      "✓ {hoy}",
+      "Fecha del movimiento de entrada (solo INGRESADA)."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Estado",
+    "LIQUIDADA · INGRESADA",
+    "",
+    "Solo las liquidadas se ingresan; las ingresadas se consultan."
+   ],
+   [
+    "Costo de entrada",
+    "Costo unitario liquidado",
+    "",
+    "CIF + DAI + gastos al costo ÷ cantidad."
+   ],
+   [
+    "Levante de la DUCA",
+    "LEVANTE · RETIRADA",
+    "",
+    "Si la DUCA está en otra etapa, el sistema advierte antes de ingresar."
+   ]
+  ],
+  "notaParametros": "Para deshacer un ingreso usa «Reversar» en la póliza."
+ },
+ "com-imp-rentabilidad": {
+  "puntos": [
+   "Ventas netas del período de cada producto importado contra su costo de importación: utilidad, margen y recargo sobre el costo.",
+   "El costo unitario es el promedio de todas las pólizas INGRESADAS a bodega del producto; las ventas son las facturas no anuladas del período sin IVA (las exentas se toman completas)."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Rentabilidad y elige la «Empresa» ({empresa}).",
+   "Elige «Desde» y «Hasta» (por omisión del 1 de enero a hoy) y marca o desmarca «Gráficas».",
+   "Revisa los indicadores: productos importados, ventas netas, costo de lo vendido, utilidad bruta, margen, productos con pérdida y sin ventas.",
+   "Revisa la tabla ordenada de mayor a menor utilidad; las filas con pérdida se resaltan.",
+   "Revisa la gráfica «Utilidad bruta por producto importado (Q, 10 mayores)».",
+   "Presiona «PDF» o «Excel»."
+  ],
+  "reporte": {
+   "columnas": [
+    "Producto",
+    "Última póliza",
+    "Importado",
+    "Costo unit.",
+    "Vendido",
+    "Precio prom.",
+    "Ventas netas",
+    "Costo vendido",
+    "Utilidad",
+    "Margen",
+    "Recargo"
+   ],
+   "filas": [
+    [
+     "TALADRO INALÁMBRICO 20 V",
+     "12 · 05/12/{anio}",
+     "100",
+     "311.25",
+     "60",
+     "428.57",
+     "25,714.29",
+     "18,674.78",
+     "7,039.51",
+     "27.4 %",
+     "37.7 %"
+    ],
+    [
+     "JUEGO DE BROCAS 10 PIEZAS",
+     "12 · 05/12/{anio}",
+     "200",
+     "54.14",
+     "150",
+     "75.00",
+     "11,250.00",
+     "8,120.44",
+     "3,129.56",
+     "27.8 %",
+     "38.5 %"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "300",
+    "",
+    "210",
+    "",
+    "36,964.29",
+    "26,795.22",
+    "10,169.07",
+    "27.5 %",
+    ""
+   ],
+   "nota": "Taladro vendido a Q 480.00 con IVA: neto 480.00 ÷ 1.12 = 428.57; costo vendido 60 × 311.2463 = 18,674.78; margen = utilidad ÷ ventas netas."
+  },
+  "voz": "Rentabilidad de importaciones: el taladro inalámbrico dejó siete mil treinta y nueve quetzales de utilidad, con un margen del veintisiete por ciento.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "01/01/{anio} – {hoy}",
+      "Rango de fechas; por omisión del 1 de enero a hoy."
+     ],
+     [
+      "Gráficas",
+      "Casilla",
+      "Marcada",
+      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado o reporte en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la misma información en Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Productos importados",
+      "Indicador",
+      "2",
+      "Productos con pólizas ingresadas."
+     ],
+     [
+      "Ventas netas Q / Costo de lo vendido Q",
+      "Indicador",
+      "36,964.29 · 26,795.22",
+      "Ventas sin IVA y su costo."
+     ],
+     [
+      "Utilidad bruta Q / Margen",
+      "Indicador",
+      "10,169.07 · 27.5 %",
+      "Ventas netas − costo vendido."
+     ],
+     [
+      "Con pérdida / Sin ventas",
+      "Indicador",
+      "0 · 0",
+      "Productos a revisar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del reporte",
+    "filas": [
+     [
+      "Producto / Última póliza",
+      "Columna",
+      "TALADRO INALÁMBRICO 20 V · 12 · 05/12/{anio}",
+      "Producto y su póliza más reciente."
+     ],
+     [
+      "Importado / Costo unit. Q",
+      "Columna",
+      "100 · 311.25",
+      "Unidades importadas y costo promedio."
+     ],
+     [
+      "Vendido / Precio prom. Q / Ventas netas Q",
+      "Columna",
+      "60 · 428.57 · 25,714.29",
+      "Ventas del período sin IVA."
+     ],
+     [
+      "Costo vendido Q / Utilidad Q",
+      "Columna",
+      "18,674.78 · 7,039.51",
+      "Vendido × costo unitario."
+     ],
+     [
+      "Margen / Recargo s/costo",
+      "Columna",
+      "27.4 % · 37.7 %",
+      "Utilidad ÷ ventas; (precio − costo) ÷ costo."
+     ],
+     [
+      "Utilidad bruta por producto importado",
+      "Gráfica",
+      "",
+      "Barras de los 10 productos con más utilidad."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Costo",
+    "Promedio de pólizas INGRESADAS",
+    "",
+    "Suma del costo ÷ suma de unidades de todas las pólizas ingresadas del producto."
+   ],
+   [
+    "Ventas",
+    "Facturas de venta no anuladas",
+    "",
+    "Total ÷ 1.12 (o total si la factura es exenta) en el período."
+   ],
+   [
+    "Gráficas",
+    "Sí · No",
+    "Sí",
+    "Incluye o quita la gráfica de la pantalla y de las salidas."
+   ]
+  ]
+ },
+ "com-imp-contable": {
+  "puntos": [
+   "Partida contable de cada póliza LIQUIDADA o INGRESADA, separada por elementos: valor FOB, flete, seguro, DAI y cada factura de gastos locales al inventario al costo; el IVA de la DUCA y el de los gastos como crédito fiscal.",
+   "Al haber: el proveedor del exterior (FOB), los acreedores del flete, del seguro y de cada gasto (con su IVA) y los tributos de aduana por pagar (DAI + IVA).",
+   "Las cuentas salen de Contabilidad › Cuentas de integración (INVENTARIO, IVA_CREDITO, COM_PROVEEDORES_EXTERIOR, COM_TRIBUTOS_ADUANA y COM_ACREEDORES_COMEX; si faltan las de comercio se usa la de cuentas por pagar)."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Integración contable y elige la «Empresa» ({empresa}).",
+   "Elige el «Año» y en «Mostrar» elige PENDIENTES, CONTABILIZADAS o TODAS.",
+   "Revisa los indicadores: pólizas pendientes de contabilizar y contabilizadas con su costo, IVA de importación (crédito) y DAI del año.",
+   "Haz clic en una póliza de la lista para ver a la derecha su CIF, DAI, gastos y la partida propuesta.",
+   "Revisa la «Fecha de la partida» (por omisión la del ingreso a bodega o la de liquidación) y la «Descripción».",
+   "Revisa cada línea: si una cuenta sale en rojo, escríbela (con la lista de cuentas de la empresa) o configúrala en Contabilidad › Cuentas de integración.",
+   "Confirma que Debe y Haber cuadren y presiona «Generar partida»: se crea la partida en Contabilidad y la póliza aparece en CONTABILIZADAS con el número de su partida.",
+   "Si hay que corregir, presiona «Anular partida» y escribe el motivo; después puedes reversar la póliza o volver a generar la partida.",
+   "Presiona «PDF» o «Excel» para sacar la lista de pólizas."
+  ],
+  "resultado": {
+   "titulo": "Resultado · Partida de la póliza No. 12",
+   "puntos": [
+    "La suma del inventario (30,800.00 + 4,620.00 + 770.00 + 2,261.88 + 3,500.00 = 41,951.88) es el costo de la póliza."
+   ],
+   "columnas": [
+    "Cuenta",
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "Inventarios",
+     "Valor FOB · póliza 12",
+     "30,800.00",
+     ""
+    ],
+    [
+     "Inventarios",
+     "Flete internacional · póliza 12",
+     "4,620.00",
+     ""
+    ],
+    [
+     "Inventarios",
+     "Seguro · póliza 12",
+     "770.00",
+     ""
+    ],
+    [
+     "Inventarios",
+     "DAI · póliza 12",
+     "2,261.88",
+     ""
+    ],
+    [
+     "Inventarios",
+     "Gasto local · AGENCIA ADUANAL DEL PACÍFICO · A-1520",
+     "1,500.00",
+     ""
+    ],
+    [
+     "Inventarios",
+     "Gasto local · ALMACENADORA PORTUARIA · B-77812",
+     "800.00",
+     ""
+    ],
+    [
+     "Inventarios",
+     "Gasto local · TRANSPORTES EL QUETZAL · C-4410",
+     "1,200.00",
+     ""
+    ],
+    [
+     "IVA crédito fiscal",
+     "IVA de importación · DUCA 26GT0045871",
+     "4,614.23",
+     ""
+    ],
+    [
+     "IVA crédito fiscal",
+     "IVA de las facturas de gastos locales",
+     "420.00",
+     ""
+    ],
+    [
+     "Proveedores del exterior",
+     "PACIFIC TOOLS INC. · valor FOB",
+     "",
+     "30,800.00"
+    ],
+    [
+     "Acreedores de comercio exterior",
+     "Flete internacional · póliza 12",
+     "",
+     "4,620.00"
+    ],
+    [
+     "Acreedores de comercio exterior",
+     "Seguro · póliza 12",
+     "",
+     "770.00"
+    ],
+    [
+     "DAI e IVA de importación por pagar",
+     "DAI 2,261.88 + IVA 4,614.23 · DUCA 26GT0045871",
+     "",
+     "6,876.11"
+    ],
+    [
+     "Acreedores de comercio exterior",
+     "AGENCIA ADUANAL DEL PACÍFICO · A-1520",
+     "",
+     "1,680.00"
+    ],
+    [
+     "Acreedores de comercio exterior",
+     "ALMACENADORA PORTUARIA · B-77812",
+     "",
+     "896.00"
+    ],
+    [
+     "Acreedores de comercio exterior",
+     "TRANSPORTES EL QUETZAL · C-4410",
+     "",
+     "1,344.00"
+    ]
+   ],
+   "totales": [
+    "Totales",
+    "",
+    "46,986.11",
+    "46,986.11"
+   ],
+   "nota": "Si el FOB, el flete y el seguro guardados no cuadran con el CIF, la partida usa una sola línea «Valor CIF»; una diferencia de redondeo de hasta Q 1.00 se ajusta en la línea del FOB."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de la fecha de la póliza."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "PENDIENTES",
+      "PENDIENTES, CONTABILIZADAS o TODAS."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado de la izquierda en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el mismo listado en Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Pendientes de contabilizar",
+      "Indicador",
+      "1 · Q 41,951.88",
+      "Pólizas sin partida vigente."
+     ],
+     [
+      "Contabilizadas",
+      "Indicador",
+      "4 · Q 186,420.50",
+      "Pólizas con partida."
+     ],
+     [
+      "IVA importación (crédito) / DAI del año",
+      "Indicador",
+      "Q 4,614.23 · Q 2,261.88",
+      "Totales del año."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del listado",
+    "filas": [
+     [
+      "Póliza / Fecha / Proveedor",
+      "Columna",
+      "12 · 05/12/{anio} · PACIFIC TOOLS INC.",
+      "Identificación."
+     ],
+     [
+      "Costo Q / IVA Q",
+      "Columna",
+      "41,951.88 · 4,614.23",
+      "Costo y crédito fiscal."
+     ],
+     [
+      "Partida",
+      "Columna",
+      "Pendiente",
+      "Número y mes de la partida o Pendiente."
+     ]
+    ]
+   },
+   {
+    "grupo": "Partida",
+    "filas": [
+     [
+      "Fecha de la partida",
+      "Fecha",
+      "{hoy}",
+      "Por omisión la fecha de ingreso a bodega o de liquidación."
+     ],
+     [
+      "Descripción",
+      "Campo",
+      "Importación póliza 12 · DUCA 26GT0045871 · PACIFIC TOOLS INC.",
+      "Descripción propuesta; se puede cambiar."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "1.1.4.01",
+      "Sale de Contabilidad › Cuentas de integración; en rojo si falta: escríbela o configúrala."
+     ],
+     [
+      "Concepto / Debe / Haber",
+      "Columna",
+      "Valor FOB · póliza 12 · 30,800.00",
+      "Líneas de la partida con sus totales («no cuadra» en rojo si no cuadran)."
+     ],
+     [
+      "Generar partida",
+      "Botón",
+      "",
+      "Crea la partida en Contabilidad, ya aprobada (administrador)."
+     ],
+     [
+      "Partida No. … / Anular partida",
+      "Botón",
+      "Partida No. 245 · 12/{anio}",
+      "Partida generada; «Anular partida» pide el motivo y la deja pendiente otra vez."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Cuentas de integración",
+    "INVENTARIO · IVA_CREDITO · COM_PROVEEDORES_EXTERIOR (o CXP) · COM_TRIBUTOS_ADUANA · COM_ACREEDORES_COMEX (o CXP)",
+    "",
+    "Cuentas que propone la partida."
+   ],
+   [
+    "Gastos que entran",
+    "Gastos «al costo» con monto",
+    "",
+    "Cada factura es una línea de inventario y otra de acreedor con su IVA."
+   ],
+   [
+    "Estado de las pólizas",
+    "LIQUIDADA · INGRESADA",
+    "",
+    "Solo las pólizas liquidadas o ingresadas tienen partida."
+   ]
+  ],
+  "notaParametros": "Con partida vigente la póliza ya no admite gastos nuevos ni reversa: anula primero la partida."
+ },
+ "com-exportaciones": {
+  "puntos": [
+   "Exportaciones con cliente, país de destino, Incoterm, moneda, tipo de cambio, aduana de salida, agente, transportista, productos y valor en quetzales.",
+   "Valor total = FOB de las líneas + flete + seguro; valor en quetzales = valor total × tipo de cambio.",
+   "Cada exportación tiene sus documentos adjuntos en PDF (tipos de EXPORTACIÓN y AMBAS del catálogo). Estados: REGISTRADA › DESPACHADA, o ANULADA."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Exportaciones y elige la «Empresa» ({empresa}).",
+   "Elige el «Año» y la «Exportación», o presiona «Nueva exportación» (administrador).",
+   "Llena «DUCA de exportación», «Fecha», «Cliente del exterior *» y «País de destino *» (los dos con asterisco son obligatorios).",
+   "Elige «Incoterm», «Moneda» y «Tipo de cambio» y escribe la «Factura de exportación».",
+   "Elige «Aduana de salida», «Agente aduanal» y «Transportista»; escribe «BL / guía», «Flete (moneda)», «Seguro (moneda)» y «Observaciones».",
+   "Presiona «Guardar»: la exportación queda REGISTRADA con su número y el valor total se recalcula.",
+   "Agrega cada línea: «Producto o descripción» (del catálogo o texto libre), «Partida», «Cantidad», «Peso kg» y «Valor (moneda)»; presiona «Agregar».",
+   "Haz clic en una línea para quitarla; el total FOB y el valor en quetzales se recalculan solos.",
+   "En «Documentos adjuntos» escribe el «No.», elige el «Tipo de documento», elige el PDF (máximo 15 MB) y presiona «Adjuntar»; en la tabla puedes ver, reemplazar o quitar cada PDF.",
+   "Cuando la mercadería salga presiona «Marcar despachada»; «Anular» la deja sin efecto (ambos piden confirmar y solo están en REGISTRADA).",
+   "Continúa con Costeo, Integración con inventarios e Integración contable de exportaciones.",
+   "Presiona «PDF» o «Excel» para sacar la exportación con sus líneas."
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · Exportación No. 7 (CIF, US$ × 7.70)",
+   "columnas": [
+    "#",
+    "Descripción",
+    "Partida",
+    "Cantidad",
+    "Peso kg",
+    "Valor USD",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "1",
+     "CAFÉ ORO EN SACO DE 46 KG",
+     "0901.11.00",
+     "100",
+     "4,600",
+     "18,000.00",
+     "138,600.00"
+    ]
+   ],
+   "totales": [
+    "Total FOB",
+    "",
+    "",
+    "",
+    "",
+    "18,000.00",
+    "138,600.00"
+   ],
+   "nota": "Con flete US$ 400.00 y seguro US$ 50.00, el valor total es US$ 18,450.00 · Q 142,065.00."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de la fecha de la exportación."
      ],
      [
       "Exportación",
       "Lista",
-      "No. 7 · {cliente} · EL SALVADOR · REGISTRADA",
+      "No. 7 · DISTRIBUIDORA CENTROAMERICANA · EL SALVADOR · REGISTRADA",
       "Exportaciones del año."
      ]
     ]
@@ -1146,45 +3492,33 @@
     "grupo": "Datos de la exportación",
     "filas": [
      [
-      "DUCA de exportación",
+      "DUCA de exportación / Fecha",
       "Campo",
-      "26GT0005678",
-      "Número de la DUCA."
+      "26GT0051234 · {hoy}",
+      "Número de la DUCA y fecha."
      ],
      [
-      "Fecha",
-      "Fecha",
-      "{hoy}",
-      "Fecha de la exportación."
-     ],
-     [
-      "Cliente del exterior *",
+      "Cliente del exterior * / País de destino *",
       "Campo",
-      "{cliente}",
-      "Obligatorio."
-     ],
-     [
-      "País de destino *",
-      "Campo",
-      "EL SALVADOR",
-      "Obligatorio."
+      "DISTRIBUIDORA CENTROAMERICANA · EL SALVADOR",
+      "Obligatorios."
      ],
      [
       "Incoterm / Moneda / Tipo de cambio",
       "Lista",
-      "FOB · USD · 7.700000",
+      "CIF · USD · 7.700000",
       "Condiciones de la venta."
      ],
      [
       "Factura de exportación",
       "Campo",
       "FEXP-000045",
-      "Factura emitida."
+      "Factura emitida al cliente."
      ],
      [
       "Aduana de salida / Agente aduanal / Transportista",
       "Lista",
-      "PEDRO DE ALVARADO",
+      "PUERTO SANTO TOMÁS",
       "Catálogos de comercio."
      ],
      [
@@ -1195,15 +3529,9 @@
      ],
      [
       "Flete (moneda) / Seguro (moneda)",
-      "Monto",
-      "300.00 / 50.00",
+      "Número",
+      "400.00 · 50.00",
       "Se suman al FOB para el valor total."
-     ],
-     [
-      "Observaciones",
-      "Campo",
-      "",
-      "Notas."
      ],
      [
       "Cancelar / Guardar",
@@ -1225,7 +3553,7 @@
      [
       "Cliente / Destino / DUCA / Valor total",
       "Texto",
-      "12,350.00 · Q 95,095.00",
+      "18,450.00 · Q 142,065.00",
       "Resumen."
      ],
      [
@@ -1248,13 +3576,13 @@
      [
       "Producto o descripción",
       "Campo",
-      "{producto} — {codigoProducto}",
+      "CAFÉ ORO EN SACO DE 46 KG — CAF-046",
       "Producto del catálogo o texto libre."
      ],
      [
       "Partida / Cantidad / Peso kg / Valor (moneda)",
       "Número",
-      "0901.11.00 · 500 · 600 · 12,000.00",
+      "0901.11.00 · 100 · 4,600 · 18,000.00",
       "Datos de la línea."
      ],
      [
@@ -1270,6 +3598,29 @@
       "Detalle y total FOB."
      ]
     ]
+   },
+   {
+    "grupo": "Documentos adjuntos",
+    "filas": [
+     [
+      "No. / Tipo de documento",
+      "Lista",
+      "1 · Factura de exportación",
+      "Tipos de EXPORTACIÓN y AMBAS del catálogo."
+     ],
+     [
+      "Elegir el PDF / Adjuntar",
+      "Archivo",
+      "fexp_000045.pdf",
+      "PDF hasta 15 MB."
+     ],
+     [
+      "Ver / Reemplazar / Quitar",
+      "Botón",
+      "",
+      "Abre, cambia o borra el PDF."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -1283,7 +3634,7 @@
     "Valor total",
     "FOB + flete + seguro",
     "",
-    "Se recalcula al guardar o cambiar líneas."
+    "Se recalcula al guardar o al cambiar líneas."
    ],
    [
     "Estado",
@@ -1293,20 +3644,823 @@
    ]
   ]
  },
+ "com-exp-costeo": {
+  "puntos": [
+   "Costo de cada exportación: mercadería al costo + gastos de exportación + flete y seguro internacional cuando el Incoterm los pone a cargo del vendedor (CFR, CIF, CPT, CIP, DAP, DPU, DDP).",
+   "Utilidad = valor exportado en quetzales − mercadería − gastos − flete y seguro a cargo; margen = utilidad ÷ valor exportado.",
+   "Si la exportación no se ha costeado, la mercadería se estima con el costo actual del producto."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Costeo y elige la «Empresa» ({empresa}).",
+   "Elige el «Año» y en «Mostrar» elige TODAS, SIN COSTEAR o COSTEADAS.",
+   "Revisa los indicadores: exportaciones, valor exportado, costo total, utilidad, margen y cuántas faltan por costear.",
+   "Haz clic en una exportación de la lista para ver su costeo a la derecha.",
+   "En «Mercadería» revisa o corrige el «Costo unit. Q» de cada línea (propone el costo actual del producto); si ya salió de bodega, el costo queda fijado por la salida.",
+   "Revisa «Flete y seguro a cargo del exportador (Q)»: con un Incoterm a cargo del vendedor se propone (flete + seguro) × tipo de cambio, salvo que ya registraste esos gastos.",
+   "Registra cada gasto de exportación: «Tipo», «Proveedor», «Documento», «Monto sin IVA Q» e «IVA Q» (si lo dejas vacío se propone el 12 %); presiona «Agregar». La papelera quita un gasto.",
+   "Presiona «Guardar costeo»: se guardan el costo de la mercadería, los gastos y el flete a cargo, con quién costeó y cuándo.",
+   "Presiona «PDF» o «Excel» para sacar la lista de exportaciones con su costo y utilidad."
+  ],
+  "resultado": {
+   "titulo": "Resultado · Costeo de la exportación No. 7 (CIF a El Salvador)",
+   "columnas": [
+    "Concepto",
+    "Cálculo",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Valor exportado",
+     "(18,000.00 + 400.00 + 50.00) × 7.70",
+     "Q 142,065.00"
+    ],
+    [
+     "Mercadería",
+     "100 sacos × Q 1,050.00",
+     "Q 105,000.00"
+    ],
+    [
+     "Gastos de exportación",
+     "Agente 1,200.00 + flete interno 2,500.00 + certificados 350.00",
+     "Q 4,050.00"
+    ],
+    [
+     "Flete y seguro a cargo (CIF)",
+     "(400.00 + 50.00) × 7.70",
+     "Q 3,465.00"
+    ],
+    [
+     "Margen",
+     "29,550.00 ÷ 142,065.00",
+     "20.8 %"
+    ]
+   ],
+   "totales": [
+    "Utilidad",
+    "142,065.00 − 105,000.00 − 4,050.00 − 3,465.00",
+    "Q 29,550.00"
+   ],
+   "nota": "El IVA de los gastos (Q 486.00) no es costo: va a la partida como crédito fiscal."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de la fecha de la exportación."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "TODAS",
+      "TODAS, SIN COSTEAR o COSTEADAS."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado de la izquierda en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el mismo listado en Excel."
+     ],
+     [
+      "Guardar costeo",
+      "Botón",
+      "",
+      "Guarda el costeo (administrador)."
+     ],
+     [
+      "Agregar",
+      "Botón",
+      "",
+      "Agrega un gasto de exportación."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Exportaciones / Valor exportado Q",
+      "Indicador",
+      "2 · 219,835.00",
+      "Exportaciones no anuladas del año."
+     ],
+     [
+      "Costo total Q / Utilidad Q / Margen",
+      "Indicador",
+      "175,715.00 · 44,120.00 · 20.1 %",
+      "Mercadería + gastos + fletes a cargo."
+     ],
+     [
+      "Sin costear",
+      "Indicador",
+      "1",
+      "Exportaciones sin costeo guardado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del listado",
+    "filas": [
+     [
+      "No. / Fecha / Cliente / Destino / Valor Q",
+      "Columna",
+      "7 · {hoy} · DISTRIBUIDORA CENTROAMERICANA · EL SALVADOR · 142,065.00",
+      "Identificación."
+     ],
+     [
+      "Costo Q / Utilidad Q / Costeo",
+      "Columna",
+      "112,515.00 · 29,550.00 · Guardado",
+      "Resultado y si el costeo está guardado o pendiente."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle",
+    "filas": [
+     [
+      "Cabecera",
+      "Texto",
+      "No. 7 · DISTRIBUIDORA CENTROAMERICANA · EL SALVADOR · CIF",
+      "Exportación, estado, cliente, destino, Incoterm y fecha."
+     ],
+     [
+      "Mercadería / Gastos / Flete y seguro a cargo / Utilidad / Margen",
+      "Indicador",
+      "Q 105,000.00 · Q 4,050.00 · Q 3,465.00 · Q 29,550.00 · 20.8 %",
+      "Resumen del costeo."
+     ],
+     [
+      "Producto / Cantidad / Venta Q",
+      "Columna",
+      "CAFÉ ORO EN SACO DE 46 KG · 100 · 138,600.00",
+      "Línea y su valor en quetzales (el total incluye flete y seguro)."
+     ],
+     [
+      "Costo unit. Q / Costo Q",
+      "Número",
+      "1,050.0000 · 105,000.00",
+      "Costo editable hasta la salida de bodega."
+     ],
+     [
+      "Flete y seguro a cargo del exportador (Q)",
+      "Número",
+      "3,465.00",
+      "Propuesto según el Incoterm."
+     ],
+     [
+      "Gastos: Tipo",
+      "Lista",
+      "FLETE INTERNO",
+      "AGENTE ADUANAL, FLETE INTERNO, FLETE INTERNACIONAL, SEGURO, ALMACENAJE, CERTIFICADOS Y PERMISOS, TRÁMITES u OTROS."
+     ],
+     [
+      "Gastos: Proveedor / Documento / Monto sin IVA Q / IVA Q",
+      "Campo",
+      "TRANSPORTES EL QUETZAL · C-5120 · 2,500.00 · 300.00",
+      "Datos del gasto."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Flete a cargo",
+    "Según el Incoterm",
+    "",
+    "Si el comprador no paga el flete (Incoterm del grupo C o D) y no hay gastos de FLETE INTERNACIONAL o SEGURO, se propone (flete + seguro) × tipo de cambio."
+   ],
+   [
+    "Costo de la mercadería",
+    "Costo del costeo o costo actual del producto",
+    "",
+    "Al dar salida de bodega el costo queda fijo."
+   ],
+   [
+    "IVA de gastos",
+    "12 % propuesto",
+    "",
+    "Es crédito fiscal, no costo."
+   ]
+  ]
+ },
+ "com-exp-inventario": {
+  "puntos": [
+   "Salida de bodega de la mercadería exportada al costo de cada línea (el del costeo o, si no se ha costeado, el costo actual del producto), con la existencia de la bodega elegida.",
+   "Los movimientos quedan en el kardex con origen EXPORTACIÓN; la salida se puede revertir."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
+   "Elige el «Año» y en «Mostrar» elige POR SALIR, CON SALIDA o TODAS.",
+   "Revisa los indicadores: por salir de bodega, con salida, costo de lo exportado y líneas sin producto.",
+   "Haz clic en una exportación de la lista.",
+   "Elige la «Bodega de salida»: la columna «Existencia» se recalcula y sale en rojo si no alcanza.",
+   "Vincula cada línea a su producto en «Vincular producto…» y presiona «Guardar productos».",
+   "Presiona «Dar salida de bodega» y confirma: se registran las salidas en el kardex al costo de cada línea.",
+   "Si te equivocaste, presiona «Revertir salida» y confirma: se quitan sus movimientos del kardex.",
+   "Presiona «PDF» o «Excel» para sacar la lista."
+  ],
+  "resultado": {
+   "titulo": "Resultado · Salida de la exportación No. 7 de BODEGA CENTRAL",
+   "columnas": [
+    "#",
+    "Producto",
+    "Cantidad",
+    "Existencia",
+    "Costo unit. Q",
+    "Costo Q"
+   ],
+   "filas": [
+    [
+     "1",
+     "CAFÉ ORO EN SACO DE 46 KG — CAF-046",
+     "100",
+     "180",
+     "1,050.00",
+     "105,000.00"
+    ]
+   ],
+   "nota": "Después de la salida quedan 80 sacos en la bodega y la exportación pasa a CON SALIDA con la fecha y el usuario."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de la fecha de la exportación."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "POR SALIR",
+      "POR SALIR, CON SALIDA o TODAS."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado de la izquierda en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el mismo listado en Excel."
+     ],
+     [
+      "Guardar productos",
+      "Botón",
+      "",
+      "Guarda los vínculos de producto."
+     ],
+     [
+      "Dar salida de bodega",
+      "Botón",
+      "",
+      "Registra la salida en el kardex (administrador)."
+     ],
+     [
+      "Revertir salida",
+      "Botón",
+      "",
+      "Quita los movimientos de la salida."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Por salir de bodega / Con salida",
+      "Indicador",
+      "1 · 1",
+      "Exportaciones sin y con salida."
+     ],
+     [
+      "Costo de lo exportado Q",
+      "Indicador",
+      "105,000.00",
+      "Costo de las que ya salieron."
+     ],
+     [
+      "Líneas sin producto",
+      "Indicador",
+      "0",
+      "Líneas por vincular."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del listado",
+    "filas": [
+     [
+      "No. / Fecha / Cliente / Destino / Valor Q",
+      "Columna",
+      "7 · {hoy} · DISTRIBUIDORA CENTROAMERICANA",
+      "Identificación."
+     ],
+     [
+      "Bodega / Salida",
+      "Columna",
+      "BODEGA CENTRAL · {hoy}",
+      "Bodega y fecha de salida (Pendiente si no ha salido)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle",
+    "filas": [
+     [
+      "Cabecera",
+      "Texto",
+      "No. 7 · DISTRIBUIDORA CENTROAMERICANA · EL SALVADOR · CIF",
+      "Exportación, estado, cliente, destino, Incoterm y fecha."
+     ],
+     [
+      "Bodega de salida",
+      "Lista",
+      "BODEGA CENTRAL",
+      "Bodega de donde sale la mercadería."
+     ],
+     [
+      "Producto",
+      "Campo",
+      "CAFÉ ORO EN SACO DE 46 KG — CAF-046",
+      "Producto del inventario."
+     ],
+     [
+      "Cantidad / Existencia",
+      "Columna",
+      "100 · 180",
+      "Existencia en rojo si es insuficiente."
+     ],
+     [
+      "Costo unit. Q / Costo Q",
+      "Columna",
+      "1,050.00 · 105,000.00",
+      "Costo de la salida."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Costo de salida",
+    "Costo del costeo o costo actual del producto",
+    "",
+    "Queda fijo en la exportación al dar la salida."
+   ],
+   [
+    "Origen del kardex",
+    "EXPORTACIÓN",
+    "",
+    "Identifica los movimientos de la salida."
+   ]
+  ]
+ },
+ "com-exp-rentabilidad": {
+  "puntos": [
+   "Utilidad y margen de las exportaciones del período agrupadas por exportación, país, cliente o producto.",
+   "Utilidad = valor exportado − costo de la mercadería − gastos de exportación − flete y seguro a cargo. Las marcadas con * usan el costo actual del producto porque no se han costeado."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Rentabilidad y elige la «Empresa» ({empresa}).",
+   "Elige «Desde» y «Hasta», el criterio en «Agrupar por» (EXPORTACIÓN, PAÍS, CLIENTE o PRODUCTO) y marca o desmarca «Gráficas».",
+   "Revisa los indicadores: exportaciones, valor exportado, costo de la mercadería, gastos y fletes, utilidad y margen.",
+   "Revisa la tabla ordenada de mayor a menor utilidad; las filas con pérdida se resaltan y las de costo estimado llevan *.",
+   "Revisa la gráfica de utilidad por el criterio elegido (12 mayores).",
+   "Presiona «PDF» o «Excel»."
+  ],
+  "reporte": {
+   "titulo": "Ejemplo del reporte · por país",
+   "columnas": [
+    "País de destino",
+    "Exportaciones",
+    "Valor exportado",
+    "Costo mercadería",
+    "Gastos y fletes",
+    "Utilidad",
+    "Margen",
+    "Participación"
+   ],
+   "filas": [
+    [
+     "EL SALVADOR",
+     "1",
+     "142,065.00",
+     "105,000.00",
+     "7,515.00",
+     "29,550.00",
+     "20.8 %",
+     "64.6 %"
+    ],
+    [
+     "HONDURAS *",
+     "1",
+     "77,770.00",
+     "60,000.00",
+     "3,200.00",
+     "14,570.00",
+     "18.7 %",
+     "35.4 %"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "2",
+    "219,835.00",
+    "165,000.00",
+    "10,715.00",
+    "44,120.00",
+    "20.1 %",
+    "100.0 %"
+   ],
+   "nota": "Gastos y fletes de El Salvador: gastos 4,050.00 + flete y seguro a cargo 3,465.00."
+  },
+  "voz": "Rentabilidad de exportaciones: El Salvador dejó veintinueve mil quinientos cincuenta quetzales de utilidad, con un margen del veinte punto ocho por ciento.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "01/01/{anio} – {hoy}",
+      "Rango de fechas; por omisión del 1 de enero a hoy."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "PAÍS",
+      "EXPORTACIÓN, PAÍS, CLIENTE o PRODUCTO."
+     ],
+     [
+      "Gráficas",
+      "Casilla",
+      "Marcada",
+      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado o reporte en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la misma información en Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Exportaciones / Valor exportado Q",
+      "Indicador",
+      "2 · 219,835.00",
+      "Del período (sin anuladas)."
+     ],
+     [
+      "Costo mercadería Q / Gastos y fletes Q",
+      "Indicador",
+      "165,000.00 · 10,715.00",
+      "Costos."
+     ],
+     [
+      "Utilidad Q / Margen",
+      "Indicador",
+      "44,120.00 · 20.1 %",
+      "Resultado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del reporte",
+    "filas": [
+     [
+      "Exportación / País / Cliente / Producto",
+      "Columna",
+      "EL SALVADOR",
+      "Según «Agrupar por»; * si el costo es estimado."
+     ],
+     [
+      "Exportaciones",
+      "Columna",
+      "1",
+      "Cantidad (no aparece al agrupar por producto)."
+     ],
+     [
+      "Valor exportado Q / Costo mercadería Q / Gastos y fletes Q",
+      "Columna",
+      "142,065.00 · 105,000.00 · 7,515.00",
+      "Venta y costos."
+     ],
+     [
+      "Utilidad Q / Margen / Participación",
+      "Columna",
+      "29,550.00 · 20.8 % · 64.6 %",
+      "Resultado y peso en el valor exportado."
+     ],
+     [
+      "Utilidad por …",
+      "Gráfica",
+      "",
+      "Barras de los 12 grupos con más utilidad."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Agrupar por",
+    "EXPORTACIÓN · PAÍS · CLIENTE · PRODUCTO",
+    "EXPORTACIÓN",
+    "Por producto, la venta, los gastos y los fletes se reparten según el valor de cada línea."
+   ],
+   [
+    "Gráficas",
+    "Sí · No",
+    "Sí",
+    "Incluye o quita la gráfica."
+   ]
+  ]
+ },
+ "com-exp-contable": {
+  "puntos": [
+   "Partida de cada exportación: clientes del exterior contra ventas de exportación (tasa cero de IVA); costo de ventas contra inventario cuando ya salió de bodega; gastos, fletes y seguros de exportación con su IVA contra acreedores.",
+   "Cuentas de integración: COM_CLIENTES_EXTERIOR (o CXC), COM_VENTAS_EXPORTACION, COM_COSTO_EXPORTACION, INVENTARIO, COM_GASTOS_EXPORTACION, IVA_CREDITO y COM_ACREEDORES_COMEX (o CXP)."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Integración contable y elige la «Empresa» ({empresa}).",
+   "Elige el «Año» y en «Mostrar» elige PENDIENTES, CONTABILIZADAS o TODAS.",
+   "Revisa los indicadores: pendientes de contabilizar, contabilizadas y sin salida de bodega.",
+   "Haz clic en una exportación; si aún no salió de bodega, el aviso indica que la partida no llevará el costo de ventas: da la salida primero en Integración con inventarios.",
+   "Revisa la «Fecha de la partida» (la de la exportación), la «Descripción» y las cuentas; escribe las que falten o configúralas en Contabilidad › Cuentas de integración.",
+   "Confirma que cuadre y presiona «Generar partida».",
+   "Si hay que corregir, presiona «Anular partida» y escribe el motivo.",
+   "Presiona «PDF» o «Excel» para sacar la lista."
+  ],
+  "resultado": {
+   "titulo": "Resultado · Partida de la exportación No. 7",
+   "columnas": [
+    "Cuenta",
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "Clientes del exterior",
+     "DISTRIBUIDORA CENTROAMERICANA · exportación 7",
+     "142,065.00",
+     ""
+    ],
+    [
+     "Ventas de exportación",
+     "Exportación 7 a EL SALVADOR",
+     "",
+     "142,065.00"
+    ],
+    [
+     "Costo de ventas de exportación",
+     "Costo de la mercadería exportada",
+     "105,000.00",
+     ""
+    ],
+    [
+     "Inventarios",
+     "Salida de bodega por exportación",
+     "",
+     "105,000.00"
+    ],
+    [
+     "Gastos de exportación",
+     "Gastos, fletes y seguros de exportación",
+     "7,515.00",
+     ""
+    ],
+    [
+     "IVA crédito fiscal",
+     "IVA de gastos de exportación",
+     "486.00",
+     ""
+    ],
+    [
+     "Acreedores de comercio exterior",
+     "Gastos de exportación por pagar",
+     "",
+     "8,001.00"
+    ]
+   ],
+   "totales": [
+    "Totales",
+    "",
+    "255,066.00",
+    "255,066.00"
+   ]
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de la fecha de la exportación."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "PENDIENTES",
+      "PENDIENTES, CONTABILIZADAS o TODAS."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el listado de la izquierda en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el mismo listado en Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Pendientes de contabilizar",
+      "Indicador",
+      "1 · Q 142,065.00",
+      "Sin partida vigente."
+     ],
+     [
+      "Contabilizadas",
+      "Indicador",
+      "1 · Q 77,770.00",
+      "Con partida."
+     ],
+     [
+      "Sin salida de bodega",
+      "Indicador",
+      "0",
+      "Pendientes cuya partida no llevaría costo de ventas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del listado",
+    "filas": [
+     [
+      "No. / Fecha / Cliente / Destino / Valor Q",
+      "Columna",
+      "7 · {hoy} · DISTRIBUIDORA CENTROAMERICANA · EL SALVADOR · 142,065.00",
+      "Identificación."
+     ],
+     [
+      "Partida",
+      "Columna",
+      "Pendiente",
+      "Número y mes de la partida o Pendiente."
+     ]
+    ]
+   },
+   {
+    "grupo": "Partida",
+    "filas": [
+     [
+      "Fecha de la partida",
+      "Fecha",
+      "{hoy}",
+      "Por omisión la fecha de la exportación."
+     ],
+     [
+      "Descripción",
+      "Campo",
+      "Exportación 7 · DUCA 26GT0051234 · DISTRIBUIDORA CENTROAMERICANA · EL SALVADOR",
+      "Descripción propuesta; se puede cambiar."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "1.1.4.01",
+      "Sale de Contabilidad › Cuentas de integración; en rojo si falta: escríbela o configúrala."
+     ],
+     [
+      "Concepto / Debe / Haber",
+      "Columna",
+      "Exportación 7 a EL SALVADOR · 142,065.00",
+      "Líneas de la partida con sus totales («no cuadra» en rojo si no cuadran)."
+     ],
+     [
+      "Generar partida",
+      "Botón",
+      "",
+      "Crea la partida en Contabilidad, ya aprobada (administrador)."
+     ],
+     [
+      "Partida No. … / Anular partida",
+      "Botón",
+      "Partida No. 245 · 12/{anio}",
+      "Partida generada; «Anular partida» pide el motivo y la deja pendiente otra vez."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Costo de ventas",
+    "Solo con salida de bodega",
+    "",
+    "Sin salida, la partida lleva la venta y los gastos."
+   ],
+   [
+    "Gastos y fletes",
+    "Gastos + flete y seguro a cargo",
+    "",
+    "Van a Gastos de exportación; su IVA a crédito fiscal."
+   ]
+  ]
+ },
  "com-embarques": {
   "puntos": [
-   "Seguimiento de embarques con estado, ETA y bitácora de eventos."
+   "Seguimiento de embarques de importación y exportación con transportista, BL, contenedor, ruta, fecha de embarque, ETA, estado y bitácora de eventos."
   ],
   "pasos": [
    "Entra a Import. y export. › Registros › Comercio exterior › Embarques y elige la «Empresa» ({empresa}).",
    "Elige «Mostrar»: ACTIVOS, ENTREGADOS o TODOS.",
-   "Para registrar uno elige «Tipo», «Póliza / exportación», «Transportista» y escribe «BL / guía», «Contenedor», «Origen», «Destino», «Fecha de embarque» y «ETA».",
-   "Presiona «Registrar embarque»: queda PROGRAMADO, o EN TRÁNSITO si tiene fecha de embarque.",
-   "Toca un embarque para avanzarlo al siguiente estado y escribe la nota del evento en su bitácora.",
-   "Revisa los indicadores, en especial los de ETA vencida; genera «PDF» o «Excel»."
+   "Para registrar uno (administrador) elige «Tipo», «Póliza / exportación» y «Transportista» y escribe «BL / guía», «Contenedor», «Origen», «Destino», «Fecha de embarque» y «ETA».",
+   "Presiona «Registrar embarque»: queda PROGRAMADO, o EN TRÁNSITO si tiene fecha de embarque, con su primer evento en la bitácora.",
+   "Haz clic en un embarque para avanzarlo al siguiente estado y escribe la nota del evento; al pasar a EN PUERTO se registra la fecha de llegada.",
+   "Revisa los indicadores, en especial «Con ETA vencida»; presiona «PDF» o «Excel»."
   ],
   "ejemplo": {
    "columnas": [
+    "No.",
+    "Documento",
     "BL",
     "Contenedor",
     "Origen",
@@ -1315,11 +4469,13 @@
    ],
    "filas": [
     [
-     "MSCU1234567",
+     "8",
+     "Póliza 12",
+     "MSCU7781234",
      "TGHU8899001",
-     "Shanghái",
-     "05/12/{anio}",
-     "EN TRÁNSITO"
+     "LONG BEACH",
+     "03/12/{anio}",
+     "EN ADUANA"
     ]
    ]
   },
@@ -1399,8 +4555,8 @@
      [
       "Póliza / exportación",
       "Lista",
-      "Póliza 12 · {proveedor}",
-      "Documento relacionado."
+      "Póliza 12 · PACIFIC TOOLS INC.",
+      "Documento relacionado (no anulado)."
      ],
      [
       "Transportista",
@@ -1411,19 +4567,19 @@
      [
       "BL / guía · Contenedor",
       "Campo",
-      "MSCU1234567",
+      "MSCU7781234 · TGHU8899001",
       "Documento y contenedor."
      ],
      [
       "Origen / Destino",
       "Campo",
-      "MIAMI · PUERTO QUETZAL",
+      "LONG BEACH · PUERTO QUETZAL",
       "Puertos."
      ],
      [
       "Fecha de embarque / ETA",
       "Fecha",
-      "10/11/2026 · 24/11/2026",
+      "18/11/{anio} · 03/12/{anio}",
       "Salida y llegada estimada."
      ],
      [
@@ -1444,7 +4600,7 @@
       "Identificación."
      ],
      [
-      "Transportista / BL / Contenedor",
+      "Transportista / BL / guía / Contenedor",
       "Columna",
       "NAVIERA DEL ATLÁNTICO",
       "Transporte."
@@ -1452,25 +4608,25 @@
      [
       "Origen / Destino",
       "Columna",
-      "MIAMI · PUERTO QUETZAL",
+      "LONG BEACH · PUERTO QUETZAL",
       "Ruta."
      ],
      [
       "Embarque / ETA",
       "Columna",
-      "10/11/2026 · 24/11/2026",
+      "18/11/{anio} · 03/12/{anio}",
       "Fechas."
      ],
      [
       "Estado",
       "Columna",
-      "EN TRÁNSITO",
+      "EN ADUANA",
       "PROGRAMADO, EN TRÁNSITO, EN PUERTO, EN ADUANA, LIBERADO o ENTREGADO."
      ],
      [
       "Último evento",
       "Columna",
-      "2026-11-10 · EN TRÁNSITO · Zarpe",
+      "{anio}-12-04 · EN ADUANA · Selectivo verde",
       "Último registro de la bitácora."
      ]
     ]
@@ -1491,222 +4647,55 @@
    ]
   ]
  },
- "com-liquidacion": {
-  "puntos": [
-   "Bandeja de pólizas por liquidar: costo CIF, DAI, IVA y gastos prorrateados; ingreso a la bodega."
-  ],
-  "pasos": [
-   "Entra a Import. y export. › Procesos › Importaciones › Liquidación de pólizas y elige la «Empresa» ({empresa}).",
-   "Elige el «Año» y el «Estado» (por omisión REGISTRADA, las pendientes de liquidar) y la «Póliza».",
-   "Revisa el encabezado, el costeo por producto y los gastos locales; corrige lo que haga falta mientras esté REGISTRADA.",
-   "Presiona «Liquidar»: confirma CIF, DAI, IVA, gastos y costo total.",
-   "Con la póliza LIQUIDADA presiona «Ingresar a bodega»: los productos entran con su costo unitario.",
-   "Genera «PDF» o «Excel» de la liquidación con firmas."
-  ],
-  "resultado": {
-   "columnas": [
-    "Póliza",
-    "CIF",
-    "DAI",
-    "Gastos",
-    "Costo"
-   ],
-   "filas": [
-    [
-     "4-2026-12345",
-     "Q 9,067.50",
-     "Q 906.75",
-     "Q 800.00",
-     "Q 10,774.25"
-    ]
-   ]
-  },
-  "elementos": [
-   {
-    "grupo": "Filtros",
-    "filas": [
-     [
-      "Empresa",
-      "Lista",
-      "{empresa}",
-      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
-     ],
-     [
-      "Año",
-      "Número",
-      "{anio}",
-      "Año de la póliza."
-     ],
-     [
-      "Estado",
-      "Lista",
-      "REGISTRADA",
-      "TODAS, REGISTRADA, LIQUIDADA, INGRESADA o ANULADA."
-     ],
-     [
-      "Póliza",
-      "Lista",
-      "No. 12 · 26GT0001234 · {proveedor} · REGISTRADA",
-      "Pólizas por liquidar."
-     ]
-    ]
-   },
-   {
-    "grupo": "Botones",
-    "filas": [
-     [
-      "PDF",
-      "Botón",
-      "",
-      "Genera el listado o reporte en PDF con el encabezado de la empresa."
-     ],
-     [
-      "Excel",
-      "Botón",
-      "",
-      "Descarga la misma información en Excel."
-     ],
-     [
-      "Liquidar",
-      "Botón",
-      "",
-      "Guarda el costeo (administrador)."
-     ],
-     [
-      "Ingresar a bodega",
-      "Botón",
-      "",
-      "Ingresa los productos a la bodega de ingreso."
-     ],
-     [
-      "Anular",
-      "Botón",
-      "",
-      "Anula con motivo."
-     ]
-    ]
-   },
-   {
-    "grupo": "Indicadores",
-    "filas": [
-     [
-      "Valor CIF / DAI / IVA importación (crédito)",
-      "Indicador",
-      "Q 98,560.00 / Q 9,856.00 / Q 13,009.92",
-      "Tributos y base."
-     ],
-     [
-      "Gastos al costo / Costo total",
-      "Indicador",
-      "Q 4,500.00 / Q 112,916.00",
-      "Costo de la importación."
-     ],
-     [
-      "Costo sobre FOB",
-      "Indicador",
-      "+24.6 %",
-      "Recargo."
-     ]
-    ]
-   },
-   {
-    "grupo": "Columnas del costeo",
-    "filas": [
-     [
-      "# / Código / Descripción / Partida",
-      "Columna",
-      "1 · {codigoProducto} · {producto} · 8471.30.00",
-      "Producto."
-     ],
-     [
-      "Cantidad / FOB moneda / FOB Q",
-      "Columna",
-      "100 · 9,000.00 · 69,300.00",
-      "Valor de origen."
-     ],
-     [
-      "Flete Q / Seguro Q / CIF Q",
-      "Columna",
-      "9,240.00 · 1,155.00 · 79,695.00",
-      "Prorrateados."
-     ],
-     [
-      "DAI % / DAI Q / IVA Q",
-      "Columna",
-      "10.0 % · 7,969.50 · 10,519.74",
-      "Tributos."
-     ],
-     [
-      "Gastos Q / Costo Q / Unitario Q",
-      "Columna",
-      "3,600.00 · 91,264.50 · 912.645",
-      "Costo final."
-     ]
-    ]
-   }
-  ],
-  "parametros": [
-   [
-    "Estado",
-    "TODAS · REGISTRADA · LIQUIDADA · INGRESADA · ANULADA",
-    "REGISTRADA",
-    "La bandeja abre en las pendientes de liquidar."
-   ],
-   [
-    "Prorrateo (de la póliza)",
-    "VALOR · PESO · CANTIDAD",
-    "VALOR",
-    "Reparte flete, seguro y gastos."
-   ],
-   [
-    "Bodega de ingreso",
-    "Bodegas de la empresa",
-    "",
-    "Bodega donde entran los productos al ingresar."
-   ]
-  ],
-  "notaElementos": "Es la misma pantalla de Pólizas de importación, abierta en las pólizas REGISTRADAS y sin el botón «Nueva póliza»."
- },
  "com-importaciones-periodo": {
   "puntos": [
-   "Pólizas liquidadas por mes con CIF, DAI, IVA, gastos y costo."
+   "Pólizas LIQUIDADAS e INGRESADAS del período agrupadas por mes con CIF, DAI, IVA, gastos y costo, con subtotal por mes y total."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Importaciones por período y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta» (por omisión del 1 de enero a hoy).",
    "Marca o desmarca «Gráficas».",
-   "Revisa las pólizas liquidadas agrupadas por mes con su subtotal y el total.",
+   "Revisa las pólizas agrupadas por mes con su subtotal y el total del período.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
    "columnas": [
-    "Mes",
-    "Pólizas",
+    "Fecha",
+    "Póliza / DUCA",
+    "Proveedor",
+    "Aduana",
     "CIF",
     "DAI",
     "IVA",
+    "Gastos",
     "Costo"
    ],
    "filas": [
     [
-     "Octubre",
-     "3",
-     "Q 45,200.00",
-     "Q 2,150.00",
-     "Q 5,682.00",
-     "Q 49,800.00"
-    ],
-    [
-     "Noviembre",
-     "1",
-     "Q 9,067.50",
-     "Q 906.75",
-     "Q 1,196.91",
-     "Q 10,774.25"
+     "05/12/{anio}",
+     "12 · 26GT0045871",
+     "PACIFIC TOOLS INC.",
+     "PUERTO QUETZAL",
+     "36,190.00",
+     "2,261.88",
+     "4,614.23",
+     "3,500.00",
+     "41,951.88"
     ]
+   ],
+   "totales": [
+    "Subtotal diciembre",
+    "",
+    "",
+    "",
+    "36,190.00",
+    "2,261.88",
+    "4,614.23",
+    "3,500.00",
+    "41,951.88"
    ]
   },
-  "voz": "Importaciones de noviembre: una póliza con un costo de diez mil setecientos setenta y cuatro quetzales.",
+  "voz": "Importaciones de diciembre: una póliza con un costo de cuarenta y un mil novecientos cincuenta y un quetzales con ochenta y ocho centavos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -1720,7 +4709,7 @@
      [
       "Desde / Hasta",
       "Fecha",
-      "01/01/2026 – 17/11/2026",
+      "01/01/{anio} – {hoy}",
       "Rango de fechas de las pólizas o exportaciones; por omisión del 1 de enero a hoy."
      ],
      [
@@ -1752,39 +4741,33 @@
     "grupo": "Columnas del reporte",
     "filas": [
      [
-      "Fecha",
+      "Fecha / Póliza / DUCA",
       "Columna",
-      "05/11/2026",
-      "Fecha de la póliza."
-     ],
-     [
-      "Póliza / DUCA",
-      "Columna",
-      "12 · 26GT0001234",
-      "Número y DUCA."
+      "05/12/{anio} · 12 · 26GT0045871",
+      "Fecha, número y DUCA."
      ],
      [
       "Proveedor / Aduana",
       "Columna",
-      "{proveedor} · PUERTO QUETZAL",
-      "Origen."
+      "PACIFIC TOOLS INC. · PUERTO QUETZAL",
+      "Origen (SIN ADUANA si no se indicó)."
      ],
      [
       "CIF Q / DAI Q / IVA Q",
       "Columna",
-      "98,560.00 / 9,856.00 / 13,009.92",
+      "36,190.00 · 2,261.88 · 4,614.23",
       "Base y tributos."
      ],
      [
       "Gastos Q / Costo Q",
       "Columna",
-      "4,500.00 / 112,916.00",
+      "3,500.00 · 41,951.88",
       "Costo."
      ],
      [
       "Estado",
       "Columna",
-      "INGRESADA",
+      "LIQUIDADA",
       "LIQUIDADA o INGRESADA."
      ],
      [
@@ -1813,12 +4796,12 @@
  },
  "com-costo-poliza": {
   "puntos": [
-   "Costo de cada producto por póliza: FOB, flete y seguro, DAI, gastos, unitario y recargo."
+   "Costo de cada producto por póliza liquidada o ingresada: FOB, flete y seguro, DAI, gastos, costo, unitario y recargo sobre el FOB."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Costo por póliza y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta».",
-   "Revisa cada póliza liquidada con sus productos y el total de la póliza.",
+   "Revisa cada póliza con sus productos y el total de la póliza.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -1829,23 +4812,47 @@
     "Flete y seguro",
     "DAI",
     "Gastos",
+    "Costo",
     "Unitario",
     "Recargo"
    ],
    "filas": [
     [
-     "Equipo X",
+     "TALADRO INALÁMBRICO 20 V",
      "100",
-     "Q 7,750.00",
-     "Q 1,317.50",
-     "Q 906.75",
-     "Q 800.00",
-     "Q 107.74",
-     "39.0%"
+     "23,100.00",
+     "4,042.50",
+     "1,357.13",
+     "2,625.00",
+     "31,124.63",
+     "311.2463",
+     "34.7 %"
+    ],
+    [
+     "JUEGO DE BROCAS 10 PIEZAS",
+     "200",
+     "7,700.00",
+     "1,347.50",
+     "904.75",
+     "875.00",
+     "10,827.25",
+     "54.1363",
+     "40.6 %"
     ]
+   ],
+   "totales": [
+    "Total de la póliza",
+    "",
+    "30,800.00",
+    "5,390.00",
+    "2,261.88",
+    "3,500.00",
+    "41,951.88",
+    "",
+    ""
    ]
   },
-  "voz": "Costo por póliza: el equipo X cuesta ciento siete quetzales con setenta y cuatro por unidad, un recargo del treinta y nueve por ciento sobre el FOB.",
+  "voz": "Costo por póliza: el taladro inalámbrico cuesta trescientos once quetzales con veinticinco por unidad, un recargo del treinta y cuatro punto siete por ciento sobre el FOB.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -1859,7 +4866,7 @@
      [
       "Desde / Hasta",
       "Fecha",
-      "01/01/2026 – 17/11/2026",
+      "01/01/{anio} – {hoy}",
       "Rango de fechas de las pólizas o exportaciones; por omisión del 1 de enero a hoy."
      ],
      [
@@ -1893,37 +4900,37 @@
      [
       "Póliza (grupo)",
       "Columna",
-      "Póliza 12 · 26GT0001234 · {proveedor} · 05/11/2026",
+      "Póliza 12 · 26GT0045871 · PACIFIC TOOLS INC. · 05/12/{anio}",
       "Encabezado de cada póliza."
      ],
      [
       "Producto / Cantidad",
       "Columna",
-      "{producto} · 100",
+      "TALADRO INALÁMBRICO 20 V · 100",
       "Línea de la póliza."
      ],
      [
       "FOB Q / Flete y seguro Q",
       "Columna",
-      "69,300.00 / 10,395.00",
+      "23,100.00 · 4,042.50",
       "Valor y transporte."
      ],
      [
       "DAI Q / Gastos Q / Costo Q",
       "Columna",
-      "7,969.50 / 3,600.00 / 91,264.50",
+      "1,357.13 · 2,625.00 · 31,124.63",
       "Costo."
      ],
      [
       "Unitario Q",
       "Columna",
-      "912.645",
+      "311.2463",
       "Costo unitario (4 decimales)."
      ],
      [
       "Recargo sobre FOB",
       "Columna",
-      "31.7 %",
+      "34.7 %",
       "Costo ÷ FOB − 1."
      ]
     ]
@@ -1940,38 +4947,48 @@
  },
  "com-exportaciones-destino": {
   "puntos": [
-   "Exportaciones por país con su participación."
+   "Exportaciones no anuladas del período por país de destino con su valor FOB, su valor en quetzales y su participación."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Exportaciones por destino y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta».",
    "Marca o desmarca «Gráficas».",
-   "Revisa por país la cantidad, el valor y la participación.",
+   "Revisa los países ordenados de mayor a menor valor y el total.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
    "columnas": [
     "País",
     "Exportaciones",
+    "Valor FOB (moneda)",
     "Valor Q",
-    "Participación"
+    "%"
    ],
    "filas": [
     [
-     "Estados Unidos",
-     "4",
-     "Q 520,000.00",
-     "68%"
+     "EL SALVADOR",
+     "1",
+     "18,000.00",
+     "142,065.00",
+     "64.6 %"
     ],
     [
-     "El Salvador",
-     "6",
-     "Q 245,000.00",
-     "32%"
+     "HONDURAS",
+     "1",
+     "10,000.00",
+     "77,770.00",
+     "35.4 %"
     ]
+   ],
+   "totales": [
+    "Total",
+    "2",
+    "28,000.00",
+    "219,835.00",
+    "100.0 %"
    ]
   },
-  "voz": "Exportaciones: Estados Unidos es el principal destino con el sesenta y ocho por ciento.",
+  "voz": "Exportaciones por destino: El Salvador concentra el sesenta y cuatro punto seis por ciento del valor exportado.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -1985,7 +5002,7 @@
      [
       "Desde / Hasta",
       "Fecha",
-      "01/01/2026 – 17/11/2026",
+      "01/01/{anio} – {hoy}",
       "Rango de fechas de las pólizas o exportaciones; por omisión del 1 de enero a hoy."
      ],
      [
@@ -2025,25 +5042,25 @@
      [
       "Exportaciones",
       "Columna",
-      "6",
+      "1",
       "Cantidad."
      ],
      [
       "Valor FOB (moneda)",
       "Columna",
-      "72,000.00",
-      "Valor FOB."
+      "18,000.00",
+      "FOB de las líneas."
      ],
      [
       "Valor Q",
       "Columna",
-      "554,400.00",
-      "Valor total en quetzales."
+      "142,065.00",
+      "Valor total (FOB + flete + seguro) en quetzales."
      ],
      [
       "%",
       "Columna",
-      "45.2 %",
+      "64.6 %",
       "Participación."
      ],
      [
@@ -2058,9 +5075,9 @@
   "parametros": [
    [
     "Estado de las exportaciones",
-    "Todas menos ANULADA",
+    "REGISTRADA · DESPACHADA",
     "",
-    "Entran las registradas y despachadas."
+    "Se excluyen las anuladas."
    ],
    [
     "Gráficas",
@@ -2072,32 +5089,47 @@
  },
  "com-tributos-aduana": {
   "puntos": [
-   "DAI e IVA de importación por mes y aduana (crédito fiscal)."
+   "DAI e IVA de importación por mes y aduana de las pólizas liquidadas o ingresadas; el IVA de importación es crédito fiscal del período."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Tributos de aduana y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta».",
    "Marca o desmarca «Gráficas».",
-   "Revisa el DAI y el IVA de importación por mes y aduana; el IVA es crédito fiscal del período.",
+   "Revisa el CIF, el DAI y el IVA por mes y aduana con el total de tributos.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
    "columnas": [
     "Mes",
     "Aduana",
+    "Pólizas",
+    "CIF",
     "DAI",
-    "IVA"
+    "IVA",
+    "Total tributos"
    ],
    "filas": [
     [
-     "Noviembre",
-     "Puerto Quetzal",
-     "Q 906.75",
-     "Q 1,196.91"
+     "Diciembre {anio}",
+     "PUERTO QUETZAL",
+     "1",
+     "36,190.00",
+     "2,261.88",
+     "4,614.23",
+     "6,876.11"
     ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "1",
+    "36,190.00",
+    "2,261.88",
+    "4,614.23",
+    "6,876.11"
    ]
   },
-  "voz": "Tributos de aduana de noviembre: novecientos seis quetzales de DAI y mil ciento noventa y seis de IVA, que es crédito fiscal.",
+  "voz": "Tributos de aduana de diciembre: dos mil doscientos sesenta y un quetzales de DAI y cuatro mil seiscientos catorce de IVA, que es crédito fiscal.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -2111,7 +5143,7 @@
      [
       "Desde / Hasta",
       "Fecha",
-      "01/01/2026 – 17/11/2026",
+      "01/01/{anio} – {hoy}",
       "Rango de fechas de las pólizas o exportaciones; por omisión del 1 de enero a hoy."
      ],
      [
@@ -2143,34 +5175,28 @@
     "grupo": "Columnas del reporte",
     "filas": [
      [
-      "Mes",
+      "Mes / Aduana",
       "Columna",
-      "Noviembre 2026",
-      "Mes."
-     ],
-     [
-      "Aduana",
-      "Columna",
-      "PUERTO QUETZAL",
-      "Aduana (SIN ADUANA si no se indicó)."
+      "Diciembre {anio} · PUERTO QUETZAL",
+      "SIN ADUANA si no se indicó."
      ],
      [
       "Pólizas",
       "Columna",
-      "3",
+      "1",
       "Cantidad."
      ],
      [
       "CIF Q / DAI Q / IVA Q",
       "Columna",
-      "250,000.00 / 18,500.00 / 32,220.00",
+      "36,190.00 · 2,261.88 · 4,614.23",
       "Base y tributos."
      ],
      [
       "Total tributos Q",
       "Columna",
-      "50,720.00",
-      "DAI + IVA."
+      "6,876.11",
+      "DAI + IVA; debe coincidir con el total de tributos de la DUCA (casilla 34.4)."
      ],
      [
       "Tributos por aduana",
