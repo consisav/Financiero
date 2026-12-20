@@ -9515,3 +9515,11 @@ tr.abierta td { background: var(--acento-fondo); }
 .cpr-nota { font-size: 11.5px; color: var(--tenue); }
 .cg-mover { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border: 1px solid #c7d7f0; background: #f2f7fe; border-radius: 8px; font-size: 12.5px; }
 .cg-mover select { height: 30px; min-width: 320px; border: 1px solid var(--borde); border-radius: 6px; padding: 0 6px; }
+
+/* Póliza · barra de pestañas sin scroll: pestañas compactas sin ícono y, si aún no cabe, pasa a una segunda línea */
+.cxp-trabajo > .du-tabs { flex-wrap: wrap; overflow: visible; row-gap: 2px; }
+.cxp-trabajo .du-tab { padding: 6px 7px 7px; font-size: 12.5px; gap: 4px; }
+.cxp-trabajo .du-tab > .ti { display: none; }
+.cxp-trabajo .du-tab .du-cuenta { margin-left: 2px; }
+.cxp-trabajo .du-tabs-der { margin-left: auto; flex-wrap: nowrap; }
+.cxp-trabajo .du-tabs-der .boton { height: 30px; font-size: 12.5px; }
