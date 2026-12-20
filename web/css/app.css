@@ -9506,3 +9506,9 @@ tr.abierta td { background: var(--acento-fondo); }
 .cpr-tabla th small { white-space: nowrap; }
 .cpr-tabla td.cpr-pct { text-align: center; }
 .cpr-cab small { font-size: 11px; }
+
+/* Costeo · prorrateo de los gastos internos debajo de la tabla */
+.cxp-trabajo .du-panel:has(> .cxc-pro) > .du-tabla { flex: 0 1 auto; }
+.cxc-pro { flex: 0 0 auto; margin-top: 6px; }
+.cxc-pro .cg-pro { border-top: 1px dashed var(--borde); }
+.cxc-sin { margin: 4px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--fondo); color: var(--tenue); font-size: 12.5px; }

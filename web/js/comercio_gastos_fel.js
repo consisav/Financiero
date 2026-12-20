@@ -437,7 +437,9 @@
     // Al cambiar de póliza se descarta la revisión pendiente.
     let polId = null;
     function html() { const id = poliza()?.id ?? null; if (id !== polId) { polId = id; rev = []; sat = null; ver = null; manual = false; } if (ctx.sel.loc && provLoc !== ctx.sel.loc) cargarProvs().then(pintarTab).catch(() => {}); return `<div class="cg-tab">${vista()}</div>`; }
-    return { html, click, change };
+    // Bloque del prorrateo solo, para mostrarlo en la pestaña Costeo.
+    const prorrateo = () => (gastos().some((x) => x.al_costo) ? vistaProrrateo() : '');
+    return { html, click, change, prorrateo };
   }
   window.COM_GASTOS = { controlador };
 })();
