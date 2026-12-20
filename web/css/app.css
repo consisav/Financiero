@@ -9444,3 +9444,7 @@ tr.abierta td { background: var(--acento-fondo); }
 .cg-pc { display: flex; align-items: center; gap: 6px; } .cg-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--acento-fondo); overflow: hidden; } .cg-bar i { display: block; height: 100%; background: var(--acento); margin: 0 !important; }
 .cg-sub { display: block; font-size: 11.5px; color: var(--tenue); text-transform: uppercase; letter-spacing: .02em; margin: 2px 0 4px; }
 .cg-det-i .cg-art + .cg-sub { margin-top: 10px; }
+.cg-emi { line-height: 1.25; } .cg-emi .cg-pv-n { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-pv { display: flex; align-items: center; gap: 6px; margin-top: 3px; flex-wrap: wrap; } .cg-nit-t { font-size: 11.5px; color: var(--tenue); }
+.cg-t input.cg-nit { width: 110px; padding: 2px 6px; font-size: 12px; } .cg-t input.cg-nit.mal { border-color: #dc2626; background: #fef2f2; }
+.cg-pv-c { display: block; font-size: 11.5px; color: var(--tenue); }

@@ -17,6 +17,14 @@
   const dia = (f) => { if (!f) return '—'; const s = String(f).slice(0, 10).split('-'); return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : f; };
   const falta514 = (e) => /autorizacion|numero_factura|xml_ruta|extras|origen|registrado_/.test(e?.message || '') && /column|columna|schema/i.test(e?.message || '');
   const VALE = ['NUEVA', 'PDF', 'LEIDA'];
+  // NIT de Guatemala: sin guiones ni espacios; dígito verificador módulo 11 («K» cuando da 10).
+  const nitNormal = (n) => String(n || '').toUpperCase().replace(/[^0-9K]/g, '');
+  function nitValido(n) {
+    const s = nitNormal(n); if (s.length < 2) return false;
+    const c = s.slice(0, -1); if (!/^\d+$/.test(c)) return false;
+    let suma = 0; for (let i = 0; i < c.length; i++) suma += Number(c[c.length - 1 - i]) * (i + 2);
+    const r = (11 - (suma % 11)) % 11; return s.slice(-1) === (r === 10 ? 'K' : String(r));
+  }
   const proponer = (x) => { const t = sinAcento(`${x.nombre_emisor} ${(x.items || []).map((i) => i.descripcion).join(' ')}`); return (REGLAS.find(([re]) => re.test(t)) || [0, 'OTROS'])[1]; };
 
   function controlador({ ctx, cont, poliza, gastos, recargar, costeo }) {
@@ -36,6 +44,18 @@
       if (e) throw (falta515(e) ? new Error('Falta ejecutar en Supabase el script 515 (gastos en pólizas liquidadas).') : e);
       return true;
     }
+    // Proveedores de la empresa por NIT: el emisor de cada factura se liga a un proveedor real del catálogo.
+    let provs = null, provLoc = null;
+    async function cargarProvs(forzar) {
+      if (provs && provLoc === ctx.sel.loc && !forzar) return;
+      const { data } = await window.UI.todo(sb.from('proveedores').select('id, codigo, nombre_comercial, nit, estado').eq('localidad_id', ctx.sel.loc).order('id'));
+      provs = { nit: new Map(), id: new Map() }; provLoc = ctx.sel.loc;
+      (data || []).forEach((v) => { provs.id.set(v.id, v); const k = nitNormal(v.nit); if (k && (!provs.nit.has(k) || v.estado === 'ACTIVO' && provs.nit.get(k).estado !== 'ACTIVO')) provs.nit.set(k, v); });
+    }
+    const nitDe = (r) => (r.nit != null ? r.nit : r.x?.nit_emisor || '');
+    const provDe = (r) => provs?.nit.get(nitNormal(nitDe(r))) || null;
+    const nombreDe = (r) => ((['PDF', 'LEIDA'].includes(r.estado) ? r.proveedor : r.x?.nombre_emisor) || '').trim().toUpperCase();
+    const falta517 = (e) => /com_proveedor_por_nit|proveedor_id/.test(e?.message || '');
     const tc = () => Number(poliza()?.tipo_cambio) || 1;
     const aviso = (t) => window.FIN.aviso(t);
     const error = (e) => (falta514(e) ? 'Falta ejecutar en Supabase el script 514 (gastos con factura).' : window.UI.traducirError(e));
@@ -69,6 +89,7 @@
       const otros = lista.filter((f) => !/\.(xml|zip|pdf|jpe?g|png|webp)$/i.test(f.name));
       ocupado = true; pintarTab();
       try {
+        await cargarProvs(true);
         const leidos = xmls.length ? await window.CARGA_XML_FEL.leerArchivos(xmls) : [];
         const usados = new Set();
         leidos.forEach((x) => {
@@ -124,7 +145,25 @@
       if (!xs.length) return aviso('Marca las facturas que vas a registrar.');
       const sinMonto = xs.find((r) => !(r2(r.monto) > 0));
       if (sinMonto) return aviso(`Escribe el monto de ${sinMonto.x.archivo || sinMonto.x.nombre_emisor}.`);
-      ocupado = true; pintarTab();
+      const malNit = xs.find((r) => !nitValido(nitDe(r)));
+      if (malNit) return aviso(`Revisa el NIT del emisor de ${malNit.x.archivo || malNit.x.nombre_emisor || 'la factura'}: ${nitDe(malNit) ? 'no pasa la validación del dígito verificador' : 'escríbelo'}.`);
+      const sinNombre = xs.find((r) => !provDe(r) && !nombreDe(r));
+      if (sinNombre) return aviso(`Escribe el nombre del proveedor con NIT ${nitNormal(nitDe(sinNombre))}.`);
+      ocupado = true; avance = 'Validando los proveedores…'; pintarTab();
+      // Proveedores que no existen: se crean en el catálogo con su NIT validado (y el nombre de la SAT si lo tiene).
+      let nuevosProv = 0;
+      try {
+        await cargarProvs(true);
+        for (const r of xs) {
+          if (provDe(r)) continue;
+          const { data, error: e } = await sb.rpc('com_proveedor_por_nit', { p_loc: ctx.sel.loc, p_nit: nitNormal(nitDe(r)), p_nombre: nombreDe(r) });
+          if (e) throw (falta517(e) ? new Error('Falta ejecutar en Supabase el script 517 (proveedores de los gastos).') : e);
+          const v = (data || [])[0]; if (!v) continue;
+          if (v.nuevo) nuevosProv += 1;
+          provs.nit.set(nitNormal(v.nit), { id: v.id, codigo: v.codigo, nombre_comercial: v.nombre_comercial, nit: v.nit, estado: 'ACTIVO' }); provs.id.set(v.id, provs.nit.get(nitNormal(v.nit)));
+        }
+      } catch (e) { ocupado = false; avance = ''; aviso(window.UI.traducirError(e)); return pintarTab(); }
+      avance = '';
       let ok = 0; const errores = [], listos = [], subidos = [];
       for (const [i, r] of xs.entries()) {
         const mios = [];
@@ -134,9 +173,9 @@
           const x = r.x;
           const doc = ['PDF', 'LEIDA'].includes(r.estado) ? (r.documento || null) : [x.serie, x.numero].filter(Boolean).join('-') || null;
           const reg = {
-            poliza_id: poliza().id, tipo: r.tipo, proveedor: (['PDF', 'LEIDA'].includes(r.estado) ? r.proveedor : x.nombre_emisor)?.trim().toUpperCase() || null, documento: doc,
+            poliza_id: poliza().id, tipo: r.tipo, proveedor_id: provDe(r)?.id || null, proveedor: provDe(r)?.nombre_comercial || nombreDe(r) || null, documento: doc,
             fecha: x.fecha_emision ? String(x.fecha_emision).slice(0, 10) : new Date().toISOString().slice(0, 10), monto_q: r2(r.monto), iva_q: r2(r.iva), al_costo: r.costo,
-            nit: x.nit_emisor || null, autorizacion: x.numero_autorizacion || null, serie: x.serie || null, numero_factura: x.numero || null, moneda: x.moneda || 'GTQ',
+            nit: nitNormal(nitDe(r)) || null, autorizacion: x.numero_autorizacion || null, serie: x.serie || null, numero_factura: x.numero || null, moneda: x.moneda || 'GTQ',
             total_factura: x.gran_total != null ? r2(x.gran_total) : null, origen: r.origen,
             extras: { productos: x.items || [], establecimiento: x.nombre_establecimiento || null, certificador: x.nombre_certificador || null, tipo_dte: x.tipo_dte || null, tipo_cambio: r.usd ? tc() : null, carga_sat_linea_id: r.satId || null },
             xml_ruta: xmlRuta, xml_nombre: r.xml?.name || null, pdf_ruta: pdfRuta, pdf_nombre: r.pdf?.name || null, registrado_por: yo()
@@ -159,7 +198,8 @@
       }
       rev = rev.filter((r) => !r.hecho);
       ocupado = false;
-      aviso(errores.length ? `Se registraron ${ok} gasto(s). No se pudo: ${errores.slice(0, 2).join(' · ')}` : `Se registraron ${ok} gasto(s) de la póliza${liquidada() ? ' y se recalculó su costo' : ''}.`);
+      const np = nuevosProv ? ` Se agregaron ${nuevosProv} proveedor(es) nuevo(s) al catálogo.` : '';
+      aviso((errores.length ? `Se registraron ${ok} gasto(s). No se pudo: ${errores.slice(0, 2).join(' · ')}` : `Se registraron ${ok} gasto(s) de la póliza${liquidada() ? ' y se recalculó su costo' : ''}.`) + np);
       await recargar();
     }
 
@@ -209,6 +249,16 @@
         ${sat.cargando ? '<p class="vacio">Leyendo las compras de la SAT…</p>' : `<div class="cg-scroll"><table class="cg-t"><thead><tr><th class="cg-c"></th><th>Emisor</th><th>Factura</th><th>Fecha</th><th class="num">Total</th><th class="num">IVA</th></tr></thead><tbody>
         ${xs.map((x) => `<tr><td class="cg-c"><input type="checkbox" data-cg-sat-x="${x.id}" ${x.marcada ? 'checked' : ''} aria-label="Elegir"></td><td title="${esc(x.nit_emisor || '')}">${esc(x.nombre_emisor || '')}</td><td>${esc([x.serie, x.numero].filter(Boolean).join('-'))}</td><td>${dia(x.fecha_emision)}</td><td class="num">${x.moneda && x.moneda !== 'GTQ' ? 'US$ ' : ''}${m2(x.gran_total)}</td><td class="num">${m2(x.iva)}</td></tr>`).join('') || '<tr><td colspan="6" class="tk-vacio">No hay compras de la SAT sin registrar en esas fechas.</td></tr>'}</tbody></table></div>`}</div>`;
     }
+    // Emisor en la revisión: proveedor del catálogo (por NIT) o «Nuevo proveedor» que se crea al registrar.
+    function vistaEmisor(r, vale, aMano) {
+      const x = r.x || {}, nit = nitDe(r), ok = nitValido(nit), pv = ok ? provDe(r) : null;
+      const nombre = pv ? `<b class="cg-pv-n">${esc(pv.nombre_comercial)}</b>` : aMano ? `<input class="cg-in" data-cg-r="proveedor" value="${esc(r.proveedor || '')}" placeholder="Nombre del proveedor">` : `<b class="cg-pv-n">${esc(x.nombre_emisor || x.archivo || '')}</b>`;
+      const campoNit = vale && (aMano || !ok) ? `<input class="cg-in cg-nit ${ok ? '' : 'mal'}" data-cg-r="nit" value="${esc(nit)}" placeholder="NIT" aria-label="NIT del emisor">` : `<span class="cg-nit-t">NIT ${esc(nitNormal(nit))}</span>`;
+      const chip = !vale ? '' : pv ? `<span class="cg-chip ok" title="Proveedor ${esc(String(pv.codigo))} del catálogo de la empresa"><i class="ti ti-truck" aria-hidden="true"></i> Proveedor ${esc(String(pv.codigo))}</span>`
+        : ok ? `<span class="cg-chip az" title="NIT válido (dígito verificador)${x.nombrePorNit || ['XML', 'SAT'].includes(r.origen) || r.leida === 'SAT' ? ' · nombre según la SAT' : ''}. Se agrega al catálogo de proveedores al registrar."><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo proveedor</span>`
+        : `<span class="cg-chip ro"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${nit ? 'NIT no válido' : 'Falta el NIT'}</span>`;
+      return `${nombre}<span class="cg-pv">${campoNit}${chip}</span>`;
+    }
     function vistaRev() {
       if (!rev.length) return '';
       const marcadas = rev.filter((r) => r.sel && VALE.includes(r.estado));
@@ -217,7 +267,7 @@
         const vale = VALE.includes(r.estado), x = r.x || {}, aMano = ['PDF', 'LEIDA'].includes(r.estado);
         const arch = [r.xml || r.origen === 'XML' ? '<i class="ti ti-file-code" title="XML" aria-hidden="true"></i>' : '', r.pdf ? `<i class="ti ti-${/\.pdf$/i.test(r.pdf.name) ? 'file-type-pdf' : 'photo'}" title="${esc(r.pdf.name)}" aria-hidden="true"></i>` : '', r.origen === 'SAT' ? '<i class="ti ti-cloud-download" title="De la SAT" aria-hidden="true"></i>' : ''].join('');
         return `<tr class="${vale ? '' : 'cg-off'}" data-cg-i="${i}"><td class="cg-c"><input type="checkbox" data-cg-r="sel" ${r.sel ? 'checked' : ''} ${vale ? '' : 'disabled'} aria-label="Incluir"></td>
-          <td title="${esc(`${x.nombre_emisor || ''}${x.nit_emisor ? ` · NIT ${x.nit_emisor}` : ''}\n${x.archivo || ''}`)}">${aMano ? `<input class="cg-in" data-cg-r="proveedor" value="${esc(r.proveedor || '')}" placeholder="Proveedor">` : esc(x.nombre_emisor || x.archivo || '')}</td>
+          <td class="cg-emi" title="${esc(x.archivo || '')}">${vistaEmisor(r, vale, aMano)}</td>
           <td>${aMano ? `<input class="cg-in" data-cg-r="documento" value="${esc(r.documento || '')}">` : esc([x.serie, x.numero].filter(Boolean).join('-'))} ${arch}</td>
           <td>${dia(x.fecha_emision)}</td>
           <td>${vale ? `<select data-cg-r="tipo" aria-label="Tipo de gasto">${TIPOS.map((t) => `<option ${t === r.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '—'}</td>
@@ -241,7 +291,7 @@
         const fac = g.autorizacion ? [g.serie, g.numero_factura].filter(Boolean).join('-') || g.documento : g.documento;
         const det = ver === g.id ? `<tr class="cg-items"><td colspan="9"><div class="cg-det"><div class="cg-det-i">${repartoGasto(g)}${items.length ? '<b class="cg-sub">Artículos de la factura</b>' : ''}${items.length ? `<table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${it.linea || k + 1}</td><td><span class="cg-bs">${it.tipo === 'Servicio' ? 'S' : 'B'}</span> ${esc(it.descripcion || '')}</td><td class="num">${Number(it.cantidad || 0).toLocaleString('es-GT')}</td><td class="num">${m2(it.precio_unitario)}</td><td class="num">${m2(it.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="cg-nota">Este gasto no tiene artículos: se registró a mano o desde un PDF.</p>'}
           ${g.autorizacion ? `<p class="cg-nota">Autorización ${esc(g.autorizacion)}${g.nit ? ` · NIT ${esc(g.nit)}` : ''}${g.total_factura != null ? ` · Total factura ${g.moneda && g.moneda !== 'GTQ' ? 'US$' : 'Q'} ${m2(g.total_factura)}` : ''}${g.registrado_por ? ` · Registró ${esc(g.registrado_por)}` : ''}</p>` : ''}</div>${g.pdf_ruta || g.xml_ruta ? `<div class="cg-prev" data-cg-prev="${g.id}"><span class="cg-nota">Cargando el archivo…</span></div>` : '<div class="cg-prev"><span class="cg-nota">Este gasto no tiene archivo adjunto.</span></div>'}</div></td></tr>` : '';
-        return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(g.nit ? `NIT ${g.nit}` : '')}">${esc(g.proveedor || '')}</td><td>${esc(fac || '')}</td><td>${dia(g.fecha)}</td>
+        return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(g.nit ? `NIT ${g.nit}` : '')}">${esc(provs?.id.get(g.proveedor_id)?.nombre_comercial || g.proveedor || '')}${g.proveedor_id ? `<small class="cg-pv-c"><i class="ti ti-truck" aria-hidden="true"></i> ${esc(String(provs?.id.get(g.proveedor_id)?.codigo ?? ''))} · NIT ${esc(g.nit || '')}</small>` : g.nit ? `<small class="cg-pv-c">NIT ${esc(g.nit)} · sin proveedor</small>` : ''}</td><td>${esc(fac || '')}</td><td>${dia(g.fecha)}</td>
           <td class="num">${m2(g.monto_q)}</td><td class="num">${m2(g.iva_q)}</td><td class="num cg-tot" title="${esc(g.total_factura != null && g.moneda && g.moneda !== 'GTQ' ? `Factura en US$ ${m2(g.total_factura)}` : '')}"><b>${m2(r2(g.monto_q) + r2(g.iva_q))}</b></td><td>${g.al_costo ? 'Sí' : 'No'}</td>
           <td class="cg-acc">${g.xml_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.xml_ruta)}" title="Ver el XML"><i class="ti ti-file-code" aria-hidden="true"></i></button>` : ''}${g.pdf_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.pdf_ruta)}" title="Ver ${esc(g.pdf_nombre || 'la factura')}"><i class="ti ti-${/\.pdf$/i.test(g.pdf_ruta) ? 'file-type-pdf' : 'photo'}" aria-hidden="true"></i></button>` : ''}
             <button type="button" class="cg-b ${ver === g.id ? 'on' : ''}" data-cg="ver" title="Ver el detalle"><i class="ti ti-eye${ver === g.id ? '-off' : ''}" aria-hidden="true"></i></button>
@@ -352,7 +402,8 @@
       if (k === 'sel' || k === 'costo') r[k === 'sel' ? 'sel' : 'costo'] = t.checked;
       else if (k === 'monto' || k === 'iva') r[k] = r2(t.value);
       else r[k] = t.value;
-      if (k === 'sel' || k === 'monto') pintarTab();
+      if (k === 'nit') r.nit = nitNormal(t.value);
+      if (k === 'sel' || k === 'monto' || k === 'nit') pintarTab();
       return true;
     }
     // Arrastrar y soltar sobre la zona de carga.
@@ -362,7 +413,7 @@
 
     // Al cambiar de póliza se descarta la revisión pendiente.
     let polId = null;
-    function html() { const id = poliza()?.id ?? null; if (id !== polId) { polId = id; rev = []; sat = null; ver = null; manual = false; } return `<div class="cg-tab">${vista()}</div>`; }
+    function html() { const id = poliza()?.id ?? null; if (id !== polId) { polId = id; rev = []; sat = null; ver = null; manual = false; } if (ctx.sel.loc && provLoc !== ctx.sel.loc) cargarProvs().then(pintarTab).catch(() => {}); return `<div class="cg-tab">${vista()}</div>`; }
     return { html, click, change };
   }
   window.COM_GASTOS = { controlador };
