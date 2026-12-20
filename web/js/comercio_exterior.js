@@ -237,7 +237,7 @@
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     // Gastos locales con su factura (XML FEL / PDF / compras SAT): comercio_gastos_fel.js, script 514.
-    const GL = window.COM_GASTOS.controlador({ ctx, cont, poliza: () => (nueva ? null : actual), gastos: () => gastos, recargar: () => { D.estado.tab = 'gastos'; return cargar(); } });
+    const GL = window.COM_GASTOS.controlador({ ctx, cont, poliza: () => (nueva ? null : actual), gastos: () => gastos, recargar: () => { D.estado.tab = 'gastos'; return cargar(); }, costeo: (gs) => { const C = costear(actual, lineas, gs, B); return { lineas: C.lineas, tot: C.tot }; } });
     const AX = adjuntosDoc({ ctx, cont, tabla: 'com_poliza_adjuntos', fk: 'poliza_id', operacion: 'IMPORTACIÓN', carpeta: 'poliza', script: '457', registro: () => (nueva ? null : actual), recargar: () => { D.estado.tab = 'adjuntos'; return cargar(); } });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {

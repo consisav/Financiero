@@ -1,7 +1,8 @@
 // Importaciones · pestaña Gastos de la póliza: facturas de los gastos locales (agente aduanal, almacenaje,
 // transporte…). Se arrastran los XML FEL (o un .zip, y sus PDF), se revisan y se registran en lote como
 // gastos de la póliza, con sus artículos y sus archivos (script 514). También se pueden tomar de las
-// compras descargadas de la SAT. Solo en pólizas REGISTRADAS: liquidada, el costo ya no cambia.
+// compras descargadas de la SAT. En una póliza LIQUIDADA el costo se recalcula al registrar o quitar
+// gastos (script 515); ya ingresada a bodega o con partida contable, no cambia.
 (function () {
   const { esc } = window.UI;
   const BUCKET = 'comercio-exterior';
@@ -17,11 +18,23 @@
   const falta514 = (e) => /autorizacion|numero_factura|xml_ruta|extras|origen|registrado_/.test(e?.message || '') && /column|columna|schema/i.test(e?.message || '');
   const proponer = (x) => { const t = sinAcento(`${x.nombre_emisor} ${(x.items || []).map((i) => i.descripcion).join(' ')}`); return (REGLAS.find(([re]) => re.test(t)) || [0, 'OTROS'])[1]; };
 
-  function controlador({ ctx, cont, poliza, gastos, recargar }) {
+  function controlador({ ctx, cont, poliza, gastos, recargar, costeo }) {
     const { sb } = ctx;
     let rev = [], ocupado = false, ver = null, manual = false, sat = null;
     const yo = () => String(window.FIN.perfil?.()?.usuario || window.FIN.perfil?.()?.nombre || '').toUpperCase() || null;
-    const editable = () => ctx.admin && poliza()?.estado === 'REGISTRADA';
+    const liquidada = () => poliza()?.estado === 'LIQUIDADA';
+    const editable = () => ctx.admin && ['REGISTRADA', 'LIQUIDADA'].includes(poliza()?.estado);
+    const falta515 = (e) => /com_gastos_actualizar/.test(e?.message || '');
+    const q = (n) => `Q ${m2(n)}`;
+    // Póliza liquidada: gastos y costo cambian juntos en la base (script 515), con confirmación del costo nuevo.
+    async function actualizarLiquidada(nuevos, quitar) {
+      const p = poliza(), quedan = gastos().filter((g) => !quitar.includes(g.id)).concat(nuevos);
+      const C = costeo(quedan);
+      if (!confirm(`La póliza ${p.numero} está liquidada: su costo se recalcula.\n\nGastos al costo ${q(p.gastos_q)} → ${q(C.tot.gastos_q)}\nCosto total ${q(p.costo_total_q)} → ${q(C.tot.costo_total_q)}\n\n¿Continuar?`)) return false;
+      const { error: e } = await sb.rpc('com_gastos_actualizar', { p_poliza: p.id, p_nuevos: nuevos, p_quitar: quitar, p_lineas: C.lineas, p_totales: C.tot });
+      if (e) throw (falta515(e) ? new Error('Falta ejecutar en Supabase el script 515 (gastos en pólizas liquidadas).') : e);
+      return true;
+    }
     const tc = () => Number(poliza()?.tipo_cambio) || 1;
     const aviso = (t) => window.FIN.aviso(t);
     const error = (e) => (falta514(e) ? 'Falta ejecutar en Supabase el script 514 (gastos con factura).' : window.UI.traducirError(e));
@@ -49,7 +62,7 @@
       });
     }
     async function leer(files) {
-      if (!editable()) return aviso('Los gastos solo se agregan a una póliza REGISTRADA.');
+      if (!editable()) return aviso('Los gastos solo se agregan a una póliza registrada o liquidada.');
       if (!window.CARGA_XML_FEL) return aviso('No se cargó el lector de XML FEL.');
       const lista = [...files], xmls = lista.filter((f) => /\.(xml|zip)$/i.test(f.name)), pdfs = lista.filter((f) => /\.pdf$/i.test(f.name));
       const otros = lista.filter((f) => !/\.(xml|zip|pdf)$/i.test(f.name));
@@ -82,33 +95,41 @@
       const sinMonto = xs.find((r) => !(r2(r.monto) > 0));
       if (sinMonto) return aviso(`Escribe el monto de ${sinMonto.x.archivo || sinMonto.x.nombre_emisor}.`);
       ocupado = true; pintarTab();
-      let ok = 0; const errores = [];
+      let ok = 0; const errores = [], listos = [], subidos = [];
       for (const [i, r] of xs.entries()) {
-        const subidos = [];
+        const mios = [];
         try {
-          const xmlRuta = r.xml ? await subir(r.xml, i, 'xml') : null; if (xmlRuta) subidos.push(xmlRuta);
-          const pdfRuta = r.pdf ? await subir(r.pdf, i, 'pdf') : null; if (pdfRuta) subidos.push(pdfRuta);
+          const xmlRuta = r.xml ? await subir(r.xml, i, 'xml') : null; if (xmlRuta) mios.push(xmlRuta);
+          const pdfRuta = r.pdf ? await subir(r.pdf, i, 'pdf') : null; if (pdfRuta) mios.push(pdfRuta);
           const x = r.x;
           const doc = r.estado === 'PDF' ? (r.documento || null) : [x.serie, x.numero].filter(Boolean).join('-') || null;
-          const { error: e } = await sb.from('com_gastos').insert({
+          const reg = {
             poliza_id: poliza().id, tipo: r.tipo, proveedor: (r.estado === 'PDF' ? r.proveedor : x.nombre_emisor)?.trim().toUpperCase() || null, documento: doc,
             fecha: x.fecha_emision ? String(x.fecha_emision).slice(0, 10) : new Date().toISOString().slice(0, 10), monto_q: r2(r.monto), iva_q: r2(r.iva), al_costo: r.costo,
             nit: x.nit_emisor || null, autorizacion: x.numero_autorizacion || null, serie: x.serie || null, numero_factura: x.numero || null, moneda: x.moneda || 'GTQ',
             total_factura: x.gran_total != null ? r2(x.gran_total) : null, origen: r.origen,
             extras: { productos: x.items || [], establecimiento: x.nombre_establecimiento || null, certificador: x.nombre_certificador || null, tipo_dte: x.tipo_dte || null, tipo_cambio: r.usd ? tc() : null, carga_sat_linea_id: r.satId || null },
             xml_ruta: xmlRuta, xml_nombre: r.xml?.name || null, pdf_ruta: pdfRuta, pdf_nombre: r.pdf?.name || null, registrado_por: yo()
-          });
+          };
+          if (liquidada()) { listos.push([r, reg]); subidos.push(...mios); continue; }
+          const { error: e } = await sb.from('com_gastos').insert(reg);
           if (e) throw e;
           ok += 1; r.hecho = true;
         } catch (e) {
-          if (subidos.length) await sb.storage.from(BUCKET).remove(subidos);
+          if (mios.length) await sb.storage.from(BUCKET).remove(mios);
           errores.push(`${r.x.nombre_emisor || r.x.archivo}: ${error(e)}`);
           if (falta514(e)) break;
         }
       }
+      if (listos.length) {
+        try {
+          if (await actualizarLiquidada(listos.map(([, reg]) => reg), [])) { ok = listos.length; listos.forEach(([r]) => { r.hecho = true; }); }
+          else { if (subidos.length) await sb.storage.from(BUCKET).remove(subidos); ocupado = false; return pintarTab(); }
+        } catch (e) { if (subidos.length) await sb.storage.from(BUCKET).remove(subidos); errores.push(error(e)); }
+      }
       rev = rev.filter((r) => !r.hecho);
       ocupado = false;
-      aviso(errores.length ? `Se registraron ${ok} gasto(s). No se pudo: ${errores.slice(0, 2).join(' · ')}` : `Se registraron ${ok} gasto(s) de la póliza.`);
+      aviso(errores.length ? `Se registraron ${ok} gasto(s). No se pudo: ${errores.slice(0, 2).join(' · ')}` : `Se registraron ${ok} gasto(s) de la póliza${liquidada() ? ' y se recalculó su costo' : ''}.`);
       await recargar();
     }
 
@@ -206,9 +227,9 @@
     function vista() {
       const ed = editable(), p = poliza(), gs = gastos();
       const cab = `<div class="cg-cab"><b><i class="ti ti-receipt" aria-hidden="true"></i> Gastos locales</b><span class="cg-chip">${gs.length} registrado(s) · Q ${m2(gs.filter((g) => g.al_costo).reduce((t, g) => t + Number(g.monto_q || 0), 0))} al costo</span>
-        ${ed ? `<span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button><button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button></span>` : ''}</div>`;
-      if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: para agregar gastos o adjuntar sus facturas, primero revierte la liquidación (el costo cambia).</p>` : ''}${vistaLista()}`;
-      return `${cab}${manual ? vistaManual() : ''}
+        ${ed ? `<span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button>${liquidada() ? '' : `<button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button>`}</span>` : ''}</div>`;
+      if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}`;
+      return `${cab}${liquidada() ? '<p class="cg-aviso cg-info"><i class="ti ti-calculator" aria-hidden="true"></i> Póliza liquidada: al registrar o quitar gastos se recalcula su costo (se pide confirmar el costo nuevo). Si ya tiene partida contable, primero hay que anularla.</p>' : ''}${manual && !liquidada() ? vistaManual() : ''}
         <label class="cg-drop ${ocupado ? 'ocupado' : ''}"><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? 'Trabajando…' : 'Arrastra aquí las facturas de los gastos en el país'}</b><small>XML FEL, PDF o un ZIP con varias. Del XML se leen emisor, número, fecha, monto, IVA y artículos; el PDF con el mismo nombre se le adjunta.</small></span>
           <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf" data-cg-archivos hidden></label>
         ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}`;
@@ -232,9 +253,14 @@
         const r = await sb.storage.from(BUCKET).createSignedUrl(b.dataset.ruta, 600);
         if (r.error) { if (w) w.close(); aviso(window.UI.traducirError(r.error)); } else if (w) w.location = r.data.signedUrl; else window.open(r.data.signedUrl, '_blank');
       } else if (a === 'quitar') {
-        const g = gastos().find((x) => x.id === gid); if (!g || !confirm(`¿Quitar el gasto ${g.proveedor || g.tipo} de Q ${m2(g.monto_q)}?`)) return true;
-        const { error: e2 } = await sb.from('com_gastos').delete().eq('id', gid);
-        if (e2) { aviso(window.UI.traducirError(e2)); return true; }
+        const g = gastos().find((x) => x.id === gid); if (!g) return true;
+        if (liquidada()) {
+          try { if (!(await actualizarLiquidada([], [gid]))) return true; } catch (e3) { aviso(error(e3)); return true; }
+        } else {
+          if (!confirm(`¿Quitar el gasto ${g.proveedor || g.tipo} de Q ${m2(g.monto_q)}?`)) return true;
+          const { error: e2 } = await sb.from('com_gastos').delete().eq('id', gid);
+          if (e2) { aviso(window.UI.traducirError(e2)); return true; }
+        }
         const rutas = [g.xml_ruta, g.pdf_ruta].filter(Boolean); if (rutas.length) await sb.storage.from(BUCKET).remove(rutas);
         await recargar();
       }
