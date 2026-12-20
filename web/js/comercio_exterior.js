@@ -247,7 +247,7 @@
     const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: 'Import. y export. · Importaciones' });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: 'TODAS' };
-    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false, ingreso = null;
+    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false, ingreso = null, reversa = null;
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     // Gastos locales con su factura (XML FEL / PDF / compras SAT): comercio_gastos_fel.js, script 514.
@@ -267,6 +267,7 @@
       lista0 = (await qy).data || [];
       actual = lista0.find((p) => p.id === id) || (nueva ? null : lista0[0]) || null;
       if (ingreso && actual?.id !== ingreso.poliza) ingreso = null;
+      if (reversa && actual?.id !== reversa.poliza) reversa = null;
       if (actual) { const [l, g] = await Promise.all([sb.from('com_poliza_lineas').select('*').eq('poliza_id', actual.id).order('linea'), sb.from('com_gastos').select('*').eq('poliza_id', actual.id).order('id')]); lineas = l.data || []; gastos = g.data || []; } else { lineas = []; gastos = []; }
       await AX.cargar();
       await D.cargar();
@@ -418,6 +419,38 @@
       window.FIN.aviso(fallo ? `${ing.data} producto(s) ingresados a la bodega, pero los precios no se guardaron: ${window.UI.traducirError(fallo)}` : `${ing.data} producto(s) ingresados a la bodega · ${nP} precio(s) guardados`);
       return cargar();
     }
+    // ---------- Reversar: deshace el ingreso a bodega (vuelve a LIQUIDADA) o todos los procesos (vuelve a REGISTRADA). Script 520. ----------
+    function vistaReversa() {
+      const p = actual, ing = p.estado === 'INGRESADA';
+      const op = (v, t, d, on, dis) => `<label class="crv-op ${dis ? 'crv-dis' : ''}"><input type="radio" name="rev_hasta" value="${v}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><span><b>${t}</b><small>${d}</small></span></label>`;
+      return `<div class="modal-velo cin-velo"><form class="modal crv" role="dialog" aria-modal="true" aria-label="Reversar póliza" novalidate>
+        <header class="modal-cab"><h2><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar póliza No. ${p.numero}</h2><button type="button" class="icono-boton" data-accion="rev-x" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+        <div class="modal-cuerpo">
+          <p class="crv-est">Estado actual: ${marca(p.estado)}</p>
+          ${op('LIQUIDADA', 'Solo el ingreso a bodega', ing ? 'Quita del kardex las entradas de la póliza y la regresa a «Liquidada».' : 'Disponible cuando la póliza ya está «Ingresada».', false, !ing)}
+          ${op('REGISTRADA', 'Todos los procesos', 'Vuelve a «Registrada»: se pueden editar productos, gastos y DUCA, y liquidar de nuevo.', true, false)}
+          <div class="crv-se">Se deshace:
+            <ul class="crv-l crv-lL"><li>Los movimientos de entrada al kardex de la bodega</li><li>Estado «Ingresada» → «Liquidada»</li></ul>
+            <ul class="crv-l crv-lR">${ing ? '<li>Los movimientos de entrada al kardex de la bodega</li>' : ''}<li>La liquidación (la póliza se vuelve a costear al liquidar)</li><li>Estado → «Registrada» (queda editable)</li></ul></div>
+          <p class="crv-av"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Si la póliza tiene partida contable vigente, primero hay que anularla. Los precios guardados en Ventas no se borran.</p>
+          <label class="campo"><span>Motivo de la reversión</span><input name="rev_motivo" maxlength="300" placeholder="Ej.: faltaba una factura de gastos" autocomplete="off"></label>
+        </div>
+        <footer class="modal-pie cin-pie"><div class="cin-pie-t"><p class="modal-error cin-err crv-err" role="alert"></p></div><button type="button" class="boton secundario-sm" data-accion="rev-x">Cancelar</button><button type="button" class="boton primario-sm rp-peligro" data-accion="rev-ok"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button></footer>
+      </form></div>`;
+    }
+    async function hacerReversa() {
+      const fm = cont.querySelector('.crv'), err = fm.querySelector('.crv-err'), p = actual;
+      const hasta = fm.querySelector('[name=rev_hasta]:checked')?.value, motivo = fm.elements.rev_motivo.value.trim();
+      if (!hasta) { err.textContent = 'Elige hasta dónde reversar.'; return; }
+      if (!motivo) { err.textContent = 'Escribe el motivo de la reversión.'; fm.elements.rev_motivo.focus(); return; }
+      if (!confirm(`¿Reversar la póliza ${p.numero} a «${hasta === 'REGISTRADA' ? 'Registrada' : 'Liquidada'}»?`)) return;
+      const btn = fm.querySelector('[data-accion="rev-ok"]'); btn.disabled = true; err.textContent = '';
+      const { data, error } = await sb.rpc('com_reversar_poliza', { p_id: p.id, p_hasta: hasta, p_motivo: motivo });
+      if (error) { btn.disabled = false; err.textContent = /com_reversar_poliza|schema cache|function/i.test(error.message || '') && !/partida|permiso|motivo|no ha ingresado|no hay procesos/i.test(error.message || '') ? 'Falta ejecutar en Supabase el script 520 (reversar pólizas).' : window.UI.traducirError(error); return; }
+      reversa = null;
+      window.FIN.aviso(`Póliza ${p.numero} reversada a «${hasta === 'REGISTRADA' ? 'Registrada' : 'Liquidada'}»${data?.movimientos ? ` · ${data.movimientos} movimiento(s) quitados del kardex` : ''}`);
+      return cargar();
+    }
     function vistaPrecios(C) {
       const P = B.parametros, { e, g, rs } = preciosDe(C), m = (v) => fmt.monto(num(v));
       const aviso = B.falta519 ? 'Falta ejecutar en Supabase el script 519 (parámetros de importaciones y exportaciones).'
@@ -462,17 +495,17 @@
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico cxp">
         <section class="pr-cab"><div class="pr-id"><small>Póliza de importación</small><b>No. ${p.numero}</b>${marca(p.estado)}</div>
           <div class="pr-datos"><span><small>${esc(p.tipo_duca)}</small>${esc(p.duca || 'sin número')}</span><span><small>Proveedor</small>${esc(p.proveedor_nombre)}</span><span><small>Aduana</small>${esc(B.aduanas.find((x) => x.id === p.aduana_id)?.nombre || '—')}</span><span><small>Incoterm</small>${esc(p.incoterm || '—')}</span><span><small>Elaboró</small>${esc(p.usuario || '')}</span>${p.liquidada_por ? `<span><small>Liquidó</small>${esc(p.liquidada_por)}</span>` : ''}${p.ingresada_por ? `<span><small>Ingresó a bodega</small>${esc(p.ingresada_por)}</span>` : ''}${p.motivo_anulacion ? `<span class="pc-rojo"><small>Anulada</small>${esc(p.motivo_anulacion)}</span>` : ''}</div>
-          <ol class="pf-ciclo cxp-ciclo">${['Registrar', 'Liquidar', 'Ingresar a bodega'].map((t, i) => { const k = { REGISTRADA: 0, LIQUIDADA: 1, INGRESADA: 3 }[p.estado] ?? 0; return `<li class="${i < k ? 'hecho' : i === k ? 'actual' : ''}">${t}</li>`; }).join('')}</ol><div class="pr-acc">${ctx.admin && p.estado === 'REGISTRADA' ? '<button type="button" class="boton primario-sm" data-accion="liquidar"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidar</button>' : ''}${ctx.admin && p.estado === 'LIQUIDADA' ? '<button type="button" class="boton primario-sm" data-accion="ingresar"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ingresar a bodega</button>' : ''}${ctx.admin && ['REGISTRADA', 'LIQUIDADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
+          <ol class="pf-ciclo cxp-ciclo">${['Registrar', 'Liquidar', 'Ingresar a bodega'].map((t, i) => { const k = { REGISTRADA: 0, LIQUIDADA: 1, INGRESADA: 3 }[p.estado] ?? 0; return `<li class="${i < k ? 'hecho' : i === k ? 'actual' : ''}">${t}</li>`; }).join('')}</ol><div class="pr-acc">${ctx.admin && p.estado === 'REGISTRADA' ? '<button type="button" class="boton primario-sm" data-accion="liquidar"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidar</button>' : ''}${ctx.admin && p.estado === 'LIQUIDADA' ? '<button type="button" class="boton primario-sm" data-accion="ingresar"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ingresar a bodega</button>' : ''}${ctx.admin && ['LIQUIDADA', 'INGRESADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="reversar" title="Deshacer el ingreso a bodega y/o la liquidación"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button>' : ''}${ctx.admin && ['REGISTRADA', 'LIQUIDADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
         <div class="cxp-fila"><div class="ec-kpis cxp-kpis">${kpi('Valor CIF', q(C.tot.cif_q))}${kpi('DAI', q(C.tot.dai_q))}${kpi('IVA importación (crédito)', q(C.tot.iva_q))}${kpi('Gastos al costo', q(C.tot.gastos_q))}${kpi('Costo total', q(C.tot.costo_total_q), 'ec-fin')}${kpi('Costo sobre FOB', C.tot.fob_q ? `+${(((C.tot.costo_total_q / C.tot.fob_q) - 1) * 100).toFixed(1)} %` : '—')}</div>${inc && !inc.flete_comprador && num(p.flete_moneda) ? '<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Con este Incoterm el flete lo paga el vendedor: revisa que no se sume dos veces.</p>' : ''}</div>
         <div class="cxp-cuerpo"><aside class="cxp-lado">${D.lado()}</aside>
-          <div class="du-datos cxp-trabajo"><div class="du-tabs" role="tablist">${pest.map((o) => D.tabBtn(T, o)).join('')}${P ? P.herr : ''}</div>${pest.map((o) => D.tabPan(T, o)).join('')}</div></div></div>${ingreso && p.estado === 'LIQUIDADA' ? vistaIngreso(C) : ''}`;
+          <div class="du-datos cxp-trabajo"><div class="du-tabs" role="tablist">${pest.map((o) => D.tabBtn(T, o)).join('')}${P ? P.herr : ''}</div>${pest.map((o) => D.tabPan(T, o)).join('')}</div></div></div>${ingreso && p.estado === 'LIQUIDADA' ? vistaIngreso(C) : ''}${reversa && ['LIQUIDADA', 'INGRESADA'].includes(p.estado) ? vistaReversa() : ''}`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     const leerEnc = (el) => ({ tipo_duca: el.tipo_duca.value, duca: el.duca.value.trim() || null, fecha: el.fecha.value, fecha_llegada: el.fecha_llegada.value || null, proveedor_nombre: el.proveedor_nombre.value.trim().toUpperCase(), factura_exterior: el.factura_exterior.value.trim() || null, pais_origen: el.pais_origen.value.trim().toUpperCase() || null,
       incoterm: el.incoterm.value || null, moneda_id: Number(el.moneda_id.value) || null, tipo_cambio: num(el.tipo_cambio.value) || 1, aduana_id: Number(el.aduana_id.value) || null, agente_id: Number(el.agente_id.value) || null, transportista_id: Number(el.transportista_id.value) || null,
       documento_transporte: el.documento_transporte.value.trim() || null, contenedor: el.contenedor.value.trim() || null, flete_moneda: num(el.flete_moneda.value), seguro_moneda: num(el.seguro_moneda.value), metodo_prorrateo: el.metodo_prorrateo.value, bodega_id: Number(el.bodega_id.value) || null, observaciones: el.observaciones.value.trim() || null,
       proveedor_id: B.proveedores.find((x) => x.nombre_comercial === el.proveedor_nombre.value.trim())?.id || null });
-    cont.addEventListener('change', (e) => { if (e.target.closest('.cin')) { if (e.target.classList.contains('cin-prod')) e.target.classList.toggle('cxi-falta', !e.target.value.trim()); return ingListo(); } if (GL.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
+    cont.addEventListener('change', (e) => { if (e.target.closest('.crv')) return; if (e.target.closest('.cin')) { if (e.target.classList.contains('cin-prod')) e.target.classList.toggle('cxi-falta', !e.target.value.trim()); return ingListo(); } if (GL.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
     cont.addEventListener('submit', async (e) => {
       if (e.target.matches('.du-etapa-form')) return D.submit(e);
       if (e.target.matches('.cxa-form')) return AX.submit(e);
@@ -509,6 +542,9 @@
       if (a === 'cancelar') { nueva = false; D.limpiar(); return cargar(); }
       if (a === 'liquidar') { const C = costear(actual, lineas, gastos, B); if (!lineas.length) return window.FIN.aviso('Agrega los productos'); if (!confirm(`¿Liquidar la póliza ${actual.numero}?\n\nCIF ${q(C.tot.cif_q)} · DAI ${q(C.tot.dai_q)} · IVA ${q(C.tot.iva_q)} · gastos ${q(C.tot.gastos_q)}\nCosto total ${q(C.tot.costo_total_q)}`)) return; const { error } = await sb.rpc('com_liquidar_poliza', { p_id: actual.id, p_lineas: C.lineas, p_totales: C.tot }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Póliza liquidada'); return cargar(); }
       if (a === 'ingresar') return abrirIngreso();
+      if (a === 'reversar') { reversa = { poliza: actual.id }; return pintar(); }
+      if (a === 'rev-x') { reversa = null; return pintar(); }
+      if (a === 'rev-ok') return hacerReversa();
       if (a === 'ing-x') { ingreso = null; return pintar(); }
       if (a === 'ing-ok') return cargarIngreso();
       if (a === 'anular') { const m = prompt('Motivo de la anulación:'); if (!m) return; const { error } = await sb.rpc('com_anular_poliza', { p_id: actual.id, p_motivo: m }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); return cargar(); }

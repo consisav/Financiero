@@ -1,4 +1,4 @@
--- 518 · Verificación de los scripts de estructura recientes (455 a 519). SOLO LEE, no cambia nada.
+-- 518 · Verificación de los scripts de estructura recientes (455 a 520). SOLO LEE, no cambia nada.
 -- Cada fila dice si el script quedó aplicado (APLICADO) o si falta ejecutarlo (FALTA). Los lotes de datos
 -- se verifican con sus propios scripts: 494 (lote del 02 al 14-12) y 511 (lote del 15 al 18-12).
 with c (script, que, ok) as (values
@@ -22,6 +22,7 @@ with c (script, que, ok) as (values
   (517, 'com_gastos_actualizar guarda el proveedor', coalesce((select pg_get_functiondef('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)'::regprocedure) like '%proveedor_id%'
        where to_regprocedure('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)') is not null), false)),
   (517, 'Prueba del NIT: 4567890-1 válido y 3344556 no válido', case when to_regprocedure('public.nit_valido(text)') is not null then public.nit_valido('4567890-1') and not public.nit_valido('3344556') else false end),
-  (519, 'Tabla com_parametros (parámetros de importaciones y exportaciones)', to_regclass('public.com_parametros') is not null)
+  (519, 'Tabla com_parametros (parámetros de importaciones y exportaciones)', to_regclass('public.com_parametros') is not null),
+  (520, 'Función com_reversar_poliza (reversar procesos de la póliza)', to_regprocedure('public.com_reversar_poliza(bigint, text, text)') is not null)
 )
 select case when ok then 'APLICADO' else 'FALTA' end as estado, script, que as verificacion from c order by ok, script;
