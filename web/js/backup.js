@@ -95,6 +95,8 @@
     let carpeta = null;      // carpeta elegida (File System Access)
     let trabajando = false;
     let comprimirArchivo = true;
+    // Tarjetas de configuración: resumidas; se abren con «Editar» para cambiarlas.
+    const abierta = { alcance: false, prog: false, destino: !leerLocal('fin.backup.ruta') };
     const guardado = leerLocal('fin.backup.contenido');
     const contenido = { app: guardado === 'app' || guardado === 'todo', bd: guardado !== 'app' };
     const CONTENIDOS = [
@@ -182,6 +184,48 @@
           <p class="bu-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Al guardar se toma el alcance elegido a la izquierda.</p>` : '<p class="bu-nota">Solo el Super Administrador cambia la programación.</p>'}`;
     }
 
+    const chipB = (t, cls = '') => `<span class="bu-chip ${cls}">${t}</span>`;
+    const botonAbrir = (k) => `<button type="button" class="bu-abrir" data-bu-abrir="${k}" aria-expanded="${abierta[k]}">${abierta[k] ? '<i class="ti ti-chevron-up" aria-hidden="true"></i> Cerrar' : `<i class="ti ti-pencil" aria-hidden="true"></i> ${k === 'destino' ? 'Cambiar' : 'Editar'}`}</button>`;
+    function frecuenciaTxt(p) {
+      if (!p) return '';
+      const dia = DIAS[Number(p.dia_semana) - 1] || '';
+      return p.frecuencia === 'SEMANAL' ? `Semanal · ${dia}` : p.frecuencia === 'MENSUAL' ? `Mensual · ${(SEMANAS.find(([v]) => v === Number(p.semana_mes)) || [0, ''])[1]} ${dia.toLowerCase()}` : 'Diaria';
+    }
+    function resumenAlcance() {
+      const o = sel.org ? org(sel.org) : null, l = sel.loc ? loc(sel.loc) : null;
+      const que = CONTENIDOS.filter((c) => c.k !== 'todo' && contenido[c.k]).map((c) => chipB(`<i class="ti ${c.icono}" aria-hidden="true"></i> ${c.nombre}`, 'az'));
+      return `<div class="bu-res">${chipB(esc(o ? `${o.codigo ?? ''} · ${o.nombre}` : 'Todas las organizaciones'))}${chipB(esc(l ? `${l.codigo || ''} · ${l.nombre_comercial || ''}` : sel.org ? 'Todas sus localidades' : 'Todas las localidades'))}
+        ${que.join('') || chipB('Nada marcado', 'ma')}${puedeComprimir && comprimirArchivo ? chipB('<i class="ti ti-file-zip" aria-hidden="true"></i> Comprimido') : ''}</div>`;
+    }
+    function resumenProg() {
+      if (programacion === undefined) return '<div class="bu-res"><span class="bu-nota bu-aviso">Falta instalar el script 109 (backup automático).</span></div>';
+      const p = programacion;
+      return `<div class="bu-res">${p?.activo ? chipB(`<i class="ti ti-circle-check" aria-hidden="true"></i> Activo · ${frecuenciaTxt(p)} · ${esc(String(p.hora || '').slice(0, 5))}`, 'ok') : chipB('Sin programar', 'ma')}
+        <span class="bu-dato">Próximo <b>${p?.activo && p?.proximo ? esc(fechaHora(p.proximo)) : '—'}</b></span>
+        <span class="bu-dato">Último <b>${p?.ultimo ? esc(fechaHora(p.ultimo)) : '—'}</b> ${p?.ultimo ? resultado({ estado: p.ultimo_estado, detalle: p.ultimo_detalle }) : ''}</span></div>`;
+    }
+    function resumenDestino() {
+      const ruta = leerLocal('fin.backup.ruta');
+      return `<div class="bu-res"><b class="bu-ruta" title="${esc(ruta)}">${ruta ? esc(ruta) : 'Sin ruta: el archivo se descarga'}</b>
+        <span class="bu-dato">${puedeCarpeta ? (carpeta ? `<i class="ti ti-folder-check" aria-hidden="true"></i> Carpeta <b>${esc(carpeta.name)}</b> · ${permiso === 'granted' ? 'permiso concedido' : 'pedirá permiso'}${!coincide() ? ' · <span class="bu-aviso">no coincide con la ruta</span>' : ''}` : 'Sin carpeta elegida') : 'El navegador descarga el archivo'}</span></div>`;
+    }
+    function indicadores() {
+      if (!historial || !historial.length) return '';
+      const ok = historial.filter((r) => r.estado !== 'ERROR').length, u = historial[0];
+      const k = (t, v, cls = '') => `<div class="bu-kpi ${cls}"><span>${t}</span><b>${v}</b></div>`;
+      return `<div class="bu-kpis">${k('Backups en el historial', historial.length)}${k('Exitosos', ok, 'ok')}${k('Con error', historial.length - ok, historial.length - ok ? 'ro' : '')}
+        ${k('Último', esc(fechaHora(u.fecha)))}${k('Tamaño del último', tamano(Number(u.bytes)))}${k('Registros del último', Number(u.registros || 0).toLocaleString('es-GT'))}</div>`;
+    }
+    // El historial usa todo el alto que queda en la pantalla.
+    function ajustarHistorial() {
+      const t = cont.querySelector('.bu-tabla'); if (!t || !t.isConnected) return;
+      const libre = window.innerHeight - t.getBoundingClientRect().top - 22;
+      t.style.maxHeight = `${Math.max(180, libre)}px`;
+      const sobra = document.documentElement.scrollHeight - window.innerHeight;
+      if (sobra > 0) t.style.maxHeight = `${Math.max(180, libre - sobra)}px`;
+    }
+    window.addEventListener('resize', () => ajustarHistorial());
+
     function pintar() {
       const locs = localidades.filter((l) => !sel.org || String(l.organizacion_id) === sel.org);
       if (sel.loc && !locs.some((l) => String(l.id) === sel.loc)) sel.loc = admin ? '' : sel.loc;
@@ -202,7 +246,8 @@
 
             <div class="bu-tarjetas">
               <section class="bm-bloque">
-                <h3 class="ta-col-titulo"><i class="ti ti-building" aria-hidden="true"></i> Alcance y contenido</h3>
+                <h3 class="ta-col-titulo"><i class="ti ti-building" aria-hidden="true"></i> Alcance y contenido ${botonAbrir('alcance')}</h3>
+                ${resumenAlcance()}<div class="bu-edit" ${abierta.alcance ? '' : 'hidden'}>
                 <label class="campo"><span>Organización</span><select name="org" ${admin && contenido.bd ? '' : 'disabled'}>
                   ${admin ? `<option value="" ${sel.org ? '' : 'selected'}>Todas las organizaciones</option>` : ''}
                   ${organizaciones.filter((o) => admin || String(o.id) === sel.org).map((o) => `<option value="${o.id}" ${String(o.id) === sel.org ? 'selected' : ''}>${o.codigo} · ${esc(o.nombre)}</option>`).join('')}</select></label>
@@ -215,15 +260,16 @@
                 <div class="bu-formato">${puedeComprimir ? `<label class="pc-check"><input type="checkbox" name="comprimir" ${comprimirArchivo ? 'checked' : ''}> Comprimir</label>` : ''}
                   <small>${contenido.bd ? `Base de datos: SQL${puedeComprimir && comprimirArchivo ? ' (.sql.gz)' : ' (.sql)'}` : ''}${contenido.app && contenido.bd ? ' · ' : ''}${contenido.app ? `Aplicativo: JSON${puedeComprimir && comprimirArchivo ? ' (.json.gz)' : ''}` : ''}</small></div>
                 <p class="bu-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${!contenido.bd ? 'El aplicativo es el mismo para todas las organizaciones.' : admin ? 'Las tablas generales (monedas, bancos, países, roles…) se incluyen siempre.' : 'Solo los administradores respaldan otras organizaciones.'}</p>
-              </section>
+              </div></section>
 
               <section class="bm-bloque bu-prog">
-                <h3 class="ta-col-titulo"><i class="ti ti-calendar-time" aria-hidden="true"></i> Programación automática</h3>
-                ${bloqueProgramacion()}
+                <h3 class="ta-col-titulo"><i class="ti ti-calendar-time" aria-hidden="true"></i> Programación automática ${botonAbrir('prog')}</h3>
+                ${resumenProg()}<div class="bu-edit" ${abierta.prog ? '' : 'hidden'}>${bloqueProgramacion()}</div>
               </section>
 
               <section class="bm-bloque">
-                <h3 class="ta-col-titulo"><i class="ti ti-folder" aria-hidden="true"></i> Destino</h3>
+                <h3 class="ta-col-titulo"><i class="ti ti-folder" aria-hidden="true"></i> Destino ${botonAbrir('destino')}</h3>
+                ${resumenDestino()}<div class="bu-edit" ${abierta.destino ? '' : 'hidden'}>
                 <label class="campo"><span>Directorio o ruta (computadora o servidor)</span><input name="ruta" value="${esc(leerLocal('fin.backup.ruta'))}" placeholder="Ej. D:\\Respaldos\\Financiero o \\\\SERVIDOR\\Respaldos" maxlength="300"></label>
                 ${puedeCarpeta ? `<div class="bu-carpeta">
                     <button type="button" class="boton secundario-sm" data-carpeta><i class="ti ti-folder-open" aria-hidden="true"></i> ${carpeta ? 'Cambiar carpeta' : 'Elegir carpeta…'}</button>
@@ -231,7 +277,7 @@
                   ${carpeta && !coincide() ? `<p class="bu-nota bu-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> La carpeta elegida (<b>${esc(carpeta.name)}</b>) no coincide con la ruta: pulsa «Cambiar carpeta» y busca ${esc(leerLocal('fin.backup.ruta'))}.</p>` : ''}`
                   : '<p class="bu-nota"><i class="ti ti-download" aria-hidden="true"></i> Este navegador no permite elegir la carpeta: el archivo se descarga. En Chrome o Edge se guarda directo en la carpeta.</p>'}
                 <p class="bu-nota"><i class="ti ti-refresh" aria-hidden="true"></i> Los backups automáticos se copian aquí al abrir la app en esta computadora.</p>
-              </section>
+              </div></section>
             </div>
 
             <section class="bu-progreso" data-progreso hidden>
@@ -239,17 +285,19 @@
               <span data-estado></span>
             </section>
 
+            ${indicadores()}
             <section class="bm-bloque bu-historial">
               <h3 class="ta-col-titulo"><i class="ti ti-history" aria-hidden="true"></i> Historial de backups <small>manuales y automáticos, con su resultado</small></h3>
               ${historial === null ? '<p class="vacio">Falta instalar el script 49 (backup) en Supabase.</p>' : `
               <div class="pc-lineas bu-tabla"><table>
-                <thead><tr><th>Fecha y hora</th><th>Origen</th><th>Contenido</th><th>Usuario</th><th>Organización</th><th>Localidad</th><th>Archivo</th><th>Ruta</th><th class="num">Tablas</th><th class="num">Registros</th><th class="num">Tamaño</th><th>Resultado</th></tr></thead>
-                <tbody>${historial.map((r) => `<tr class="${r.estado === 'ERROR' ? 'bu-fila-error' : ''}"><td>${esc(fechaHora(r.fecha))}</td><td>${r.origen === 'AUTOMÁTICO' ? '<span class="pc-tipo">Automático</span>' : 'Manual'}</td><td>${tipoArchivo(r.archivo)}</td><td>${esc(r.usuario || '')}</td><td>${esc(r.organizacion_id ? `${org(r.organizacion_id)?.codigo ?? ''} · ${org(r.organizacion_id)?.nombre || ''}` : 'TODAS')}</td><td>${esc(r.localidad_id ? `${loc(r.localidad_id)?.codigo || ''} · ${loc(r.localidad_id)?.nombre_comercial || ''}` : 'TODAS')}</td><td class="fuerte">${esc(r.archivo)}</td><td>${esc(r.ruta || '')}</td><td class="num">${r.tablas}</td><td class="num">${Number(r.registros).toLocaleString('es-GT')}</td><td class="num">${tamano(Number(r.bytes))}</td><td>${resultado(r)}</td></tr>`).join('')
-                  || '<tr><td colspan="12" class="tk-vacio"><i class="ti ti-database" aria-hidden="true"></i>Todavía no se ha generado ningún backup.</td></tr>'}</tbody>
+                <thead><tr><th>Fecha y hora</th><th>Origen</th><th>Contenido</th><th>Usuario</th><th>Archivo</th><th>Ruta</th><th class="num">Tablas</th><th class="num">Registros</th><th class="num">Tamaño</th><th>Resultado</th></tr></thead>
+                <tbody>${historial.map((r) => `<tr class="${r.estado === 'ERROR' ? 'bu-fila-error' : ''}"><td>${esc(fechaHora(r.fecha))}</td><td>${r.origen === 'AUTOMÁTICO' ? '<span class="pc-tipo">Automático</span>' : 'Manual'}</td><td>${tipoArchivo(r.archivo)}</td><td>${esc(r.usuario || '')}</td><td class="fuerte" title="${esc(`${r.archivo}\nOrganización: ${r.organizacion_id ? `${org(r.organizacion_id)?.codigo ?? ''} · ${org(r.organizacion_id)?.nombre || ''}` : 'Todas'}\nLocalidad: ${r.localidad_id ? `${loc(r.localidad_id)?.codigo || ''} · ${loc(r.localidad_id)?.nombre_comercial || ''}` : 'Todas'}`)}">${r.organizacion_id ? `<span class="bu-alc">${esc(`${org(r.organizacion_id)?.codigo ?? ''}${r.localidad_id ? ` · ${loc(r.localidad_id)?.codigo || ''}` : ''}`)}</span>` : ''}${esc(r.archivo)}</td><td>${esc(r.ruta || '')}</td><td class="num">${r.tablas}</td><td class="num">${Number(r.registros).toLocaleString('es-GT')}</td><td class="num">${tamano(Number(r.bytes))}</td><td>${resultado(r)}</td></tr>`).join('')
+                  || '<tr><td colspan="10" class="tk-vacio"><i class="ti ti-database" aria-hidden="true"></i>Todavía no se ha generado ningún backup.</td></tr>'}</tbody>
               </table></div>`}
             </section>
           </form>
         </div>`;
+      setTimeout(ajustarHistorial, 0);
     }
 
     const progreso = (pct, txt) => {
@@ -455,6 +503,8 @@
     cont.addEventListener('input', (e) => { if (e.target.name === 'ruta') guardarLocal('fin.backup.ruta', e.target.value.trim()); });
     cont.addEventListener('click', async (e) => {
       const error = () => cont.querySelector('.modal-error');
+      const ab = e.target.closest('[data-bu-abrir]');
+      if (ab) { const k = ab.dataset.buAbrir; abierta[k] = !abierta[k]; return pintar(); }
       if (e.target.closest('[data-guardar-prog]')) {
         const p = { activo: false, frecuencia: 'DIARIA', dia_semana: 5, semana_mes: 1, hora: '22:00', ...(programacion || {}), ...prog };
         if (!p.hora) { error().textContent = 'Indica la hora de ejecución del backup automático.'; return; }
@@ -462,7 +512,7 @@
         const { error: e1 } = await sb.from('backup_programacion').update({ activo: !!p.activo, frecuencia: p.frecuencia, dia_semana: p.frecuencia === 'DIARIA' ? null : Number(p.dia_semana),
           semana_mes: p.frecuencia === 'MENSUAL' ? Number(p.semana_mes || 1) : null, hora: p.hora, organizacion_id: sel.org ? Number(sel.org) : null, localidad_id: sel.loc ? Number(sel.loc) : null }).eq('id', 1);
         if (e1) { error().textContent = window.UI.traducirError(e1); return; }
-        Object.keys(prog).forEach((k) => delete prog[k]);
+        Object.keys(prog).forEach((k) => delete prog[k]); abierta.prog = false;
         await cargarHistorial(); pintar();
         window.FIN.aviso(programacion?.activo ? `Backup automático programado · próximo ${fechaHora(programacion.proximo)}` : 'Backup automático desactivado');
         return;
