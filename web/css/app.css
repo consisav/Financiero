@@ -9584,3 +9584,61 @@ tr.abierta td { background: var(--acento-fondo); }
 .crv:has([value="LIQUIDADA"]:checked) .crv-lR, .crv:has([value="REGISTRADA"]:checked) .crv-lL { display: none; }
 .crv-av { font-size: 12px; color: var(--alerta, #b45309); margin: 8px 0 10px; display: flex; gap: 6px; }
 .crv .campo { display: grid; gap: 4px; }
+
+/* Importaciones · Recibos de gastos (script 521) */
+.crc-cuerpo { display: flex; flex-direction: column; gap: 10px; }
+.crc-res { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 13px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); }
+.crc-res span { display: inline-flex; align-items: center; gap: 6px; }
+.crc-pe { color: var(--alerta, #b45309); }
+.crc-lock { color: var(--tenue); margin-left: auto; }
+.crc-grid { display: grid; grid-template-columns: minmax(230px, 280px) 1fr; gap: 12px; align-items: start; }
+.crc-lista { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow: auto; }
+.crc-it { text-align: left; border: 1px solid var(--borde); border-radius: 10px; padding: 8px 10px; background: var(--panel); color: var(--texto); font: inherit; cursor: pointer; display: block; }
+.crc-it:hover { border-color: var(--acento); }
+.crc-it.on { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 7%, transparent); }
+.crc-it b { font-size: 13.5px; font-weight: 600; }
+.crc-it small { display: block; font-size: 11.5px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crc-it .crc-est { float: right; }
+.crc-est { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--fondo); color: var(--tenue); }
+.crc-est.pe { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #b45309; }
+.crc-est.li { background: color-mix(in srgb, #10b981 16%, transparent); color: #047857; }
+.crc-est.an { background: color-mix(in srgb, #ef4444 14%, transparent); color: #b91c1c; }
+.crc-det { border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; background: var(--panel); min-width: 0; }
+.crc-t { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 10px; flex-wrap: wrap; }
+.crc-t small { font-size: 12px; font-weight: 400; color: var(--tenue); }
+.crc-t-acc { margin-left: auto; display: inline-flex; gap: 6px; }
+.crc-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-bottom: 10px; font-size: 13px; }
+.crc-datos small { display: block; font-size: 11px; color: var(--tenue); text-transform: uppercase; letter-spacing: .02em; }
+.crc-comp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.crc-comp small { flex-basis: 100%; }
+.crc-tenue { color: var(--tenue); }
+.crc-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 10px; }
+.crc-campos .campo { margin: 0; }
+.crc-campos-f { grid-template-columns: 90px 140px minmax(0, 2fr) 150px 130px 130px 110px; }
+.crc-tdet table { font-size: 12.5px; }
+.crc-tdet input, .crc-tdet select { width: 100%; height: 28px; font-size: 12.5px; padding: 0 6px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); color: var(--texto); }
+.crc-tdet input[type="number"] { text-align: right; }
+.crc-tdet input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--acento); }
+.crc-tdet .crc-w-t { width: 190px; } .crc-tdet .crc-w-m { width: 130px; } .crc-tdet .crc-w-c { width: 70px; } .crc-tdet .crc-w-x { width: 36px; }
+.crc-c { text-align: center; }
+.crc-total { font-weight: 700; }
+.crc-nota { font-size: 12px; color: var(--tenue); margin: 8px 0; display: flex; gap: 6px; }
+.crc-err:empty { display: none; }
+.crc-acc { display: flex; justify-content: flex-end; gap: 8px; }
+.crc-box { display: flex; align-items: center; gap: 10px; border: 1px dashed var(--borde); border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 13px; }
+.crc-box small { display: block; font-size: 12px; color: var(--tenue); }
+.crc-box.ok { border-style: solid; border-color: color-mix(in srgb, #10b981 45%, var(--borde)); }
+.crc-box.an { border-style: solid; border-color: color-mix(in srgb, #ef4444 40%, var(--borde)); }
+.crc-ver { margin-left: auto; display: inline-flex; gap: 4px; }
+.crc-liq { border: 1px solid color-mix(in srgb, var(--acento) 35%, var(--borde)); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.crc-liq-t { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13.5px; flex-wrap: wrap; }
+.crc-liq-t small { color: var(--tenue); font-size: 12px; }
+.crc-drop { margin-bottom: 10px; }
+.cg-rec { display: inline-block; margin-left: 4px; font-size: 10.5px; font-weight: 600; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, #10b981 14%, transparent); color: #047857; }
+.cg-rec.pv { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #b45309; }
+.cg-recs { margin-top: 12px; }
+.cg-cab-r { margin-bottom: 6px; }
+.cg-est { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.cg-est.pe { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #b45309; }
+.cg-est.li { background: color-mix(in srgb, #10b981 16%, transparent); color: #047857; }
+@media (max-width: 1100px) { .crc-grid { grid-template-columns: 1fr; } .crc-campos, .crc-campos-f, .crc-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

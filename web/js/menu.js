@@ -981,6 +981,7 @@ window.MODULOS = [
         { subgrupo: 'Comercio exterior', icono: 'ti-world', pantallas: [
           { subgrupo: 'Importaciones', icono: 'ti-file-import', pantallas: [
             { id: 'com-polizas', nombre: 'Pólizas de importación', icono: 'ti-file-import', descripcion: 'DUCA con productos, FOB, flete, seguro, partidas y gastos locales; PDF de la DUCA, etapas aduaneras y liquidación.' },
+            { id: 'com-recibos', nombre: 'Recibos de gastos', icono: 'ti-receipt-2', descripcion: 'Pagos a proveedores de una póliza que aún no envían su factura: detalle de gastos, comprobante de pago y liquidación con la factura (actualiza el costo y el kardex).' },
             { id: 'com-liquidacion', nombre: 'Costeo', icono: 'ti-calculator', descripcion: 'Costeo de las pólizas: CIF, DAI, IVA y gastos prorrateados por valor, peso o cantidad; costo unitario de cada producto.' },
             { id: 'com-imp-inventario', nombre: 'Integración con inventarios', icono: 'ti-building-warehouse', descripcion: 'Ingreso a bodega de las pólizas liquidadas al costo liquidado, con vínculo de productos y su kardex.' },
             { id: 'com-imp-rentabilidad', nombre: 'Rentabilidad', icono: 'ti-chart-arrows-vertical', descripcion: 'Ventas netas de cada producto importado contra su costo de importación: utilidad, margen y recargo.' },

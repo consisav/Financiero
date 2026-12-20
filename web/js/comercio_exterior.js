@@ -247,7 +247,7 @@
     const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: 'Import. y export. · Importaciones' });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: 'TODAS' };
-    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false, ingreso = null, reversa = null;
+    let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false, ingreso = null, reversa = null, recibos = null;
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     // Gastos locales con su factura (XML FEL / PDF / compras SAT): comercio_gastos_fel.js, script 514.
@@ -256,7 +256,7 @@
       return { lineas: C.lineas, tot: C.tot, metodo: actual.metodo_prorrateo || 'VALOR', moneda: ctx.moneda(actual.moneda_id)?.iso || 'ME',
         productos: lineas.map((l, i) => ({ id: l.id, linea: l.linea, descripcion: l.descripcion, cantidad: num(l.cantidad), base: P.bases[i], parte: P.partes[i] })),
         reparto: (monto) => repartir(monto, P.partes) };
-    } });
+    }, recibos: () => recibos });
     const AX = adjuntosDoc({ ctx, cont, tabla: 'com_poliza_adjuntos', fk: 'poliza_id', operacion: 'IMPORTACIÓN', carpeta: 'poliza', script: '457', registro: () => (nueva ? null : actual), recargar: () => { D.estado.tab = 'adjuntos'; return cargar(); } });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -269,6 +269,7 @@
       if (ingreso && actual?.id !== ingreso.poliza) ingreso = null;
       if (reversa && actual?.id !== reversa.poliza) reversa = null;
       if (actual) { const [l, g] = await Promise.all([sb.from('com_poliza_lineas').select('*').eq('poliza_id', actual.id).order('linea'), sb.from('com_gastos').select('*').eq('poliza_id', actual.id).order('id')]); lineas = l.data || []; gastos = g.data || []; } else { lineas = []; gastos = []; }
+      recibos = null; if (actual) { const rc = await sb.from('com_recibos').select('id, numero, proveedor_nombre, fecha, total, estado, factura_serie, factura_numero').eq('poliza_id', actual.id).order('numero'); recibos = rc.error ? null : rc.data || []; }
       await AX.cargar();
       await D.cargar();
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Estado</span><select name="estado">${['TODAS', 'REGISTRADA', 'LIQUIDADA', 'INGRESADA', 'ANULADA'].map((x) => `<option ${f.estado === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
@@ -555,7 +556,7 @@
   }
   if (window.COM_DUCA) window.COM_DUCA._exportar = exportar;
   // Utilidades para las pantallas de integración (comercio_integracion.js).
-  window.COM_EXT = { baseComercio, tabla, exportar, marca, kpi, leerTodo, botonesExp, empresaDe, faltaScript, etqProd, col, q, r2, r4, num, sum, MES, M3, G };
+  window.COM_EXT = { baseComercio, costear, participacion, repartir, tabla, exportar, marca, kpi, leerTodo, botonesExp, empresaDe, faltaScript, etqProd, col, q, r2, r4, num, sum, MES, M3, G };
   window.PANTALLAS['com-polizas'] = (cont) => polizas(cont, 'REG');
   window.PANTALLAS['com-liquidacion'] = (cont) => polizas(cont, 'LIQ');
 

@@ -27,7 +27,7 @@
   }
   const proponer = (x) => { const t = sinAcento(`${x.nombre_emisor} ${(x.items || []).map((i) => i.descripcion).join(' ')}`); return (REGLAS.find(([re]) => re.test(t)) || [0, 'OTROS'])[1]; };
 
-  function controlador({ ctx, cont, poliza, gastos, recargar, costeo }) {
+  function controlador({ ctx, cont, poliza, gastos, recargar, costeo, recibos }) {
     const { sb } = ctx;
     let rev = [], avance = '', ocupado = false, ver = null, manual = false, sat = null, mover = null;
     const yo = () => String(window.FIN.perfil?.()?.usuario || window.FIN.perfil?.()?.nombre || '').toUpperCase() || null;
@@ -294,6 +294,17 @@
         <div class="cg-scroll"><table class="cg-t cg-revt"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w6"><col class="cg-w9"><col class="cg-w6"><col class="cg-w6"><col class="cg-w6"><col class="cg-wk"><col class="cg-w7"><col class="cg-wa"></colgroup>
         <thead><tr><th class="cg-c"></th><th>Emisor</th><th>NIT</th><th>Factura</th><th>Fecha</th><th>Tipo de gasto</th><th class="num">Sin IVA Q</th><th class="num">IVA Q</th><th class="num">Total Q</th><th class="cg-c">Costo</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></div>`;
     }
+    // Gastos que vienen de un recibo (script 521): provisionales hasta que el recibo se liquida con su factura.
+    const provisional = (g) => g.origen === 'RECIBO' && g.extras?.provisional === true;
+    const marcaRecibo = (g) => (g.origen === 'RECIBO' ? ` <span class="cg-rec ${provisional(g) ? 'pv' : ''}" title="${provisional(g) ? 'Costo provisional del recibo: se sustituye al liquidarlo con la factura' : 'Factura que liquidó el recibo'}">Recibo ${esc(String(g.extras?.recibo_numero ?? ''))}${provisional(g) ? ' · provisional' : ''}</span>` : '');
+    function vistaRecibos() {
+      const rs = recibos ? recibos() : null; if (!rs) return '';
+      const pend = rs.filter((r) => r.estado === 'PENDIENTE'), vig = rs.filter((r) => r.estado !== 'ANULADO');
+      const filas = vig.map((r) => `<tr><td>${r.numero}</td><td>${esc(r.proveedor_nombre)}</td><td>${esc(String(r.fecha || '').slice(0, 10).split('-').reverse().join('/'))}</td><td class="num">${m2(r.total)}</td><td><span class="cg-est ${r.estado === 'PENDIENTE' ? 'pe' : 'li'}">${r.estado === 'PENDIENTE' ? 'Pendiente de factura' : 'Liquidado'}</span></td><td>${r.factura_numero ? esc([r.factura_serie, r.factura_numero].filter(Boolean).join('-')) : '—'}</td></tr>`).join('');
+      return `<div class="cg-recs"><div class="cg-cab cg-cab-r"><b><i class="ti ti-receipt-2" aria-hidden="true"></i> Recibos de la DUCA</b><span class="cg-chip">${vig.length} recibo(s)${pend.length ? ` · ${pend.length} pendiente(s) de factura` : ''} · Q ${m2(vig.reduce((t, r) => t + Number(r.total || 0), 0))}</span>
+        <span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="recibos" title="Registrar recibos o liquidarlos con su factura"><i class="ti ti-receipt-2" aria-hidden="true"></i> ${vig.length ? 'Ver recibos' : 'Registrar recibo'}</button></span></div>
+        ${vig.length ? `<div class="cg-scroll"><table class="cg-t cg-lista"><thead><tr><th>Recibo</th><th>Proveedor</th><th>Fecha</th><th class="num">Total Q</th><th>Estado</th><th>Factura</th></tr></thead><tbody>${filas}</tbody></table></div>` : '<p class="cg-vacio"><i class="ti ti-receipt-off" aria-hidden="true"></i> Sin recibos de gastos para esta póliza.</p>'}</div>`;
+    }
     function vistaLista() {
       const gs = gastos(), ed = editable();
       const tot = (k, s) => r2(gs.filter((g) => !s || g.al_costo).reduce((t, g) => t + Number(g[k] || 0), 0));
@@ -302,11 +313,11 @@
         const fac = g.autorizacion ? [g.serie, g.numero_factura].filter(Boolean).join('-') || g.documento : g.documento;
         const det = ver === g.id ? `<tr class="cg-items"><td colspan="9"><div class="cg-det"><div class="cg-det-i">${repartoGasto(g)}${items.length ? '<b class="cg-sub">Artículos de la factura</b>' : ''}${items.length ? `<table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${it.linea || k + 1}</td><td><span class="cg-bs">${it.tipo === 'Servicio' ? 'S' : 'B'}</span> ${esc(it.descripcion || '')}</td><td class="num">${Number(it.cantidad || 0).toLocaleString('es-GT')}</td><td class="num">${m2(it.precio_unitario)}</td><td class="num">${m2(it.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="cg-nota">Este gasto no tiene artículos: se registró a mano o desde un PDF.</p>'}
           ${g.autorizacion ? `<p class="cg-nota">Autorización ${esc(g.autorizacion)}${g.nit ? ` · NIT ${esc(g.nit)}` : ''}${g.total_factura != null ? ` · Total factura ${g.moneda && g.moneda !== 'GTQ' ? 'US$' : 'Q'} ${m2(g.total_factura)}` : ''}${g.registrado_por ? ` · Registró ${esc(g.registrado_por)}` : ''}</p>` : ''}</div>${g.pdf_ruta || g.xml_ruta ? `<div class="cg-prev" data-cg-prev="${g.id}"><span class="cg-nota">Cargando el archivo…</span></div>` : '<div class="cg-prev"><span class="cg-nota">Este gasto no tiene archivo adjunto.</span></div>'}</div></td></tr>` : '';
-        return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(`${provs?.id.get(g.proveedor_id)?.nombre_comercial || g.proveedor || ''}${g.nit ? ` · NIT ${g.nit}` : ''}`)}">${esc(provs?.id.get(g.proveedor_id)?.nombre_comercial || g.proveedor || '')}${g.proveedor_id ? ` <span class="cg-pv-c" title="Proveedor ${esc(String(provs?.id.get(g.proveedor_id)?.codigo ?? ''))} · NIT ${esc(g.nit || '')}"><i class="ti ti-truck" aria-hidden="true"></i>${esc(String(provs?.id.get(g.proveedor_id)?.codigo ?? ''))}</span>` : g.nit ? ' <span class="cg-pv-c" title="Sin proveedor del catálogo">NIT ' + esc(g.nit) + '</span>' : ''}</td><td>${esc(fac || '')}</td><td>${dia(g.fecha)}</td>
+        return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(`${provs?.id.get(g.proveedor_id)?.nombre_comercial || g.proveedor || ''}${g.nit ? ` · NIT ${g.nit}` : ''}`)}">${esc(provs?.id.get(g.proveedor_id)?.nombre_comercial || g.proveedor || '')}${g.proveedor_id ? ` <span class="cg-pv-c" title="Proveedor ${esc(String(provs?.id.get(g.proveedor_id)?.codigo ?? ''))} · NIT ${esc(g.nit || '')}"><i class="ti ti-truck" aria-hidden="true"></i>${esc(String(provs?.id.get(g.proveedor_id)?.codigo ?? ''))}</span>` : g.nit ? ' <span class="cg-pv-c" title="Sin proveedor del catálogo">NIT ' + esc(g.nit) + '</span>' : ''}</td><td>${esc(fac || '')}${marcaRecibo(g)}</td><td>${dia(g.fecha)}</td>
           <td class="num">${m2(g.monto_q)}</td><td class="num">${m2(g.iva_q)}</td><td class="num cg-tot" title="${esc(g.total_factura != null && g.moneda && g.moneda !== 'GTQ' ? `Factura en US$ ${m2(g.total_factura)}` : '')}"><b>${m2(r2(g.monto_q) + r2(g.iva_q))}</b></td><td>${g.al_costo ? 'Sí' : 'No'}</td>
           <td class="cg-acc">${g.xml_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.xml_ruta)}" title="Ver el XML"><i class="ti ti-file-code" aria-hidden="true"></i></button>` : ''}${g.pdf_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.pdf_ruta)}" title="Ver ${esc(g.pdf_nombre || 'la factura')}"><i class="ti ti-${/\.pdf$/i.test(g.pdf_ruta) ? 'file-type-pdf' : 'photo'}" aria-hidden="true"></i></button>` : ''}
             <button type="button" class="cg-b ${ver === g.id ? 'on' : ''}" data-cg="ver" title="Ver el detalle"><i class="ti ti-eye${ver === g.id ? '-off' : ''}" aria-hidden="true"></i></button>
-            ${ed ? '<button type="button" class="cg-b ro" data-cg="quitar" title="Quitar el gasto"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>${det}`;
+            ${ed && !provisional(g) ? '<button type="button" class="cg-b ro" data-cg="quitar" title="Quitar el gasto"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>${det}`;
       }).join('');
       if (!gs.length) return rev.length ? '' : '<p class="cg-vacio"><i class="ti ti-receipt-off" aria-hidden="true"></i> Sin gastos locales registrados.</p>';
       return `<div class="cg-scroll cg-scroll-l"><table class="cg-t cg-lista"><colgroup><col class="cg-w10"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w8"><col class="cg-w7"><col class="cg-w8"><col class="cg-w5"><col class="cg-wd"></colgroup>
@@ -367,11 +378,11 @@
       const ed = editable(), p = poliza(), gs = gastos();
       const cab = `<div class="cg-cab"><b><i class="ti ti-receipt" aria-hidden="true"></i> Gastos locales</b><span class="cg-chip">${gs.length} registrado(s) · Q ${m2(gs.filter((g) => g.al_costo).reduce((t, g) => t + Number(g.monto_q || 0), 0))} al costo</span>${ed && liquidada() ? '<span class="cg-chip az" title="Póliza liquidada: al registrar o quitar gastos se recalcula su costo (se pide confirmar el costo nuevo). Si ya tiene partida contable, primero hay que anularla."><i class="ti ti-calculator" aria-hidden="true"></i> Liquidada: recalcula el costo</span>' : ''}
         ${ed ? `<span class="cg-cab-b">${gs.length ? `<button type="button" class="boton secundario-sm" data-cg="mover" title="Pasar los gastos registrados a otra póliza registrada"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Mover a otra póliza</button>` : ''}<button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button>${liquidada() ? '' : `<button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button>`}</span>` : ''}</div>`;
-      if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}${vistaProrrateo()}`;
+      if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}${vistaRecibos()}${vistaProrrateo()}`;
       return `${cab}${manual && !liquidada() ? vistaManual() : ''}
         ${rev.length && !ocupado ? '' : `<label class="cg-drop ${ocupado ? 'ocupado' : ''}" title="XML FEL, PDF, fotos (JPG, PNG) o un ZIP. El XML trae todos los datos; el PDF o la foto se interpretan (código QR, texto y OCR) y se confirman con las compras de la SAT. Revisa los montos leídos."><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? esc(avance || 'Trabajando…') : 'Arrastra aquí las facturas de los gastos en el país'}</b>${ocupado ? '' : '<small>XML FEL, PDF, foto o ZIP: se leen y se confirman con la SAT.</small>'}</span>
           <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>`}
-        ${mover ? vistaMover() : ''}${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}${vistaProrrateo()}`;
+        ${mover ? vistaMover() : ''}${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}${vistaRecibos()}${vistaProrrateo()}`;
     }
     // Vista previa del archivo de un gasto registrado (enlace firmado del bucket privado).
     async function vistaPrevia(g) {
@@ -399,6 +410,7 @@
     const CAMPOS_GASTO = ['tipo', 'proveedor', 'documento', 'fecha', 'monto_q', 'iva_q', 'al_costo', 'nit', 'autorizacion', 'serie', 'numero_factura', 'moneda', 'total_factura', 'origen', 'extras', 'xml_ruta', 'xml_nombre', 'pdf_ruta', 'pdf_nombre', 'proveedor_id'];
     async function moverGastos() {
       const p = poliza(), d = mover?.lista.find((x) => x.id === mover.destino), gs = gastos(); if (!d || !gs.length) return;
+      if (gs.some((g) => g.origen === 'RECIBO')) return aviso('Esta póliza tiene gastos de recibos: los recibos pertenecen a su DUCA y no se mueven. Anula el recibo y regístralo en la otra póliza.');
       const C = costeo([]), liq = liquidada();
       if (!confirm(`¿Mover los ${gs.length} gasto(s) de la póliza ${p.numero} a la póliza ${d.numero}?${liq ? `
 
@@ -423,6 +435,7 @@ La póliza ${d.numero} los tomará en su costeo.`)) return;
       const b = e.target.closest('[data-cg]'); if (!b) return false;
       const a = b.dataset.cg, i = Number(b.closest('[data-cg-i]')?.dataset.cgI), gid = Number(b.closest('[data-cg-g]')?.dataset.cgG);
       if (a === 'manual') { manual = !manual; pintarTab(); }
+      else if (a === 'recibos') { try { sessionStorage.setItem('com-recibos-poliza', String(poliza()?.id || '')); } catch (_) {} location.hash = `#/${location.hash.split('/')[1] || 'comercio'}/com-recibos`; }
       else if (a === 'mover') { if (mover) { mover = null; pintarTab(); } else await abrirMover(); }
       else if (a === 'mover-x') { mover = null; pintarTab(); }
       else if (a === 'mover-ok') await moverGastos();
