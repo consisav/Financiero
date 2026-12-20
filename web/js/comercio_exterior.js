@@ -318,7 +318,17 @@
       return { e, g, rs };
     }
     // ---------- Ingreso a bodega: confirmaciones, resumen de costos y precios por tipo de precio de Ventas ----------
-    const precioTipo = (t, cu, pu) => { const u = num(t.pct_utilidad), dsc = num(t.pct_descuento); return r2(u ? cu * (1 + u / 100) * (1 - dsc / 100) : pu * (1 - dsc / 100)); };
+    // Precio por tipo: con % de utilidad, sobre el costo unitario; sin él, el precio sugerido × la proporción que ese tipo guarda
+    // con el tipo base (el primero, p. ej. NORMAL) en los precios ya registrados de la empresa (mediana: OFERTA 95 %, PREFERENCIAL 90 %…).
+    const precioTipo = (t, cu, pu) => { const u = num(t.pct_utilidad), dsc = num(t.pct_descuento), k = ingreso?.ratio?.[t.id] ?? 1; return r2(u ? cu * (1 + u / 100) * (1 - dsc / 100) : pu * k * (1 - dsc / 100)); };
+    const mediana = (xs) => { const v = [...xs].sort((a, b) => a - b), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+    function proporciones(tipos, precios) {
+      const base = tipos[0]; if (!base) return {};
+      const porProd = new Map(); precios.forEach((x) => { if (num(x.precio) > 0 && x.estado !== 'INACTIVO') { if (!porProd.has(x.producto_id)) porProd.set(x.producto_id, {}); porProd.get(x.producto_id)[x.tipo_precio_id] = num(x.precio); } });
+      const out = { [base.id]: 1 };
+      tipos.slice(1).forEach((t) => { const rs = [...porProd.values()].filter((m) => m[base.id] && m[t.id]).map((m) => m[t.id] / m[base.id]); const k = mediana(rs); out[t.id] = k ? Math.round(k * 10000) / 10000 : 1; out[`n${t.id}`] = rs.length; });
+      return out;
+    }
     // Asociación automática: el producto del inventario cuyo código aparece en la descripción, o cuyo nombre coincide
     // (todas o casi todas sus palabras están en la descripción de la DUCA). Solo si hay un único mejor candidato.
     const normTxt = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
@@ -344,7 +354,7 @@
       const filas = rs.map(({ l, d, pu, cant }) => { const cu = d / cant, pv = B.productos.find((x) => x.id === l.producto_id), au = pv ? null : productoAuto(l.descripcion), pr = pv || au;
         return `<tr data-ing="${l.id}"><td class="cxc-n">${l.linea}</td><td class="cin-pp"><span class="cin-desc" title="DUCA: ${esc(l.descripcion)}">${esc(l.descripcion)}</span></td><td class="cin-pi"><span class="cin-ic">${au ? '<i class="ti ti-wand cin-auto" title="Asociado automáticamente por la descripción: revísalo antes de cargar" aria-label="automático"></i>' : pr ? '<i class="ti ti-link" title="Ya vinculado en la póliza" aria-label="vinculado"></i>' : '<i class="ti ti-alert-circle cin-no" title="Sin producto: no entrará al inventario" aria-label="sin producto"></i>'}</span><input class="cin-prod ${pr ? '' : 'cxi-falta'} ${au ? 'cin-sug' : ''}" list="com-prods-ing" value="${esc(pr ? etqProd(pr) : '')}" placeholder="Vincular producto del inventario…" title="${esc(pr ? etqProd(pr) : '')}" aria-label="Producto del inventario de la línea ${l.linea}"></td>
           <td class="num">${cant.toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num cxc-f">${m(d)}</td><td class="num">${m(cu)}</td><td class="num cxc-u">${m(pu)}</td>
-          ${TP.map((t) => `<td class="num cin-tp"><input type="number" step="0.01" min="0" data-tp="${t.id}" value="${precioTipo(t, cu, pu).toFixed(2)}" aria-label="Precio ${esc(t.nombre)} de la línea ${l.linea}"></td>`).join('')}</tr>`; }).join('');
+          ${TP.map((t) => `<td class="num cin-tp"><input type="number" step="0.01" min="0" data-tp="${t.id}" value="${precioTipo(t, cu, pu).toFixed(2)}" title="${pr && I.actuales[`${pr.id}|${t.id}`] ? `Precio actual: Q ${m(I.actuales[`${pr.id}|${t.id}`])}` : 'Sin precio actual'}" aria-label="Precio ${esc(t.nombre)} de la línea ${l.linea}"></td>`).join('')}</tr>`; }).join('');
       const nAuto = (filas.match(/cin-auto"/g) || []).length, nFalta = (filas.match(/cin-prod cxi-falta/g) || []).length;
       const sinTipos = I.faltaTipos ? '<p class="cpr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> No se pudieron leer los tipos de precio de Ventas.</p>'
         : !TP.length ? '<p class="cpr-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> La empresa no tiene tipos de precio activos en Ventas › Catálogos: solo se cargará el costo.</p>' : '';
@@ -356,7 +366,7 @@
             <label class="cin-ck"><input type="checkbox" name="ing_gastos"><span><b>2. Gastos completos</b><small>Se ingresaron todos los gastos · ${gastos.length} factura(s) · ${q(C.tot.gastos_q)} al costo</small></span></label></div>
           <div class="cin-t"><b>3. Productos a ingresar al inventario</b>${nAuto ? `<span class="cin-auto-n"><i class="ti ti-wand" aria-hidden="true"></i> ${nAuto} asociado(s) automáticamente · revísalos</span>` : ''}${nFalta ? `<span class="cin-falta-n"><i class="ti ti-alert-circle" aria-hidden="true"></i> ${nFalta} sin asociar</span>` : ''}${D.avisoIngreso() ? `<span class="cin-lev" title="${esc(D.avisoIngreso())}"><i class="ti ti-alert-triangle" aria-hidden="true"></i> DUCA sin levante</span>` : ''}</div>${sinTipos}
           <div class="du-tabla cxc-tabla cin-tabla"><table><colgroup><col class="cin-c-n"><col class="cin-c-d"><col class="cin-c-p"><col span="${4 + TP.length}"></colgroup><thead><tr><th>#</th><th>Descripción en la DUCA</th><th>Producto del inventario</th><th class="num">Cant.</th><th class="num">Costo<small>total</small></th><th class="num">Costo<small>unitario</small></th><th class="num" title="Precio de venta sugerido de la pestaña Precios">Precio<small>sugerido</small></th>
-            ${TP.map((t) => `<th class="num cin-tp" title="${esc(t.nombre)}${num(t.pct_utilidad) ? ` · utilidad ${num(t.pct_utilidad)} %` : ' · sin % de utilidad: parte del precio sugerido'}${num(t.pct_descuento) ? ` · descuento ${num(t.pct_descuento)} %` : ''}">${esc(t.nombre)}<small>${num(t.pct_utilidad) ? `${num(t.pct_utilidad)} %` : 'sugerido'}</small></th>`).join('')}</tr></thead>
+            ${TP.map((t, i) => `<th class="num cin-tp" title="${esc(t.nombre)}${num(t.pct_utilidad) ? ` · utilidad ${num(t.pct_utilidad)} % sobre el costo` : i === 0 ? ' · tipo base: precio de venta sugerido' : ` · precio sugerido × ${(num(I.ratio[t.id]) * 100).toLocaleString('es-GT', { maximumFractionDigits: 1 })} % (proporción con ${esc(TP[0].nombre)} en ${num(I.ratio[`n${t.id}`])} producto(s) con precio)`}${num(t.pct_descuento) ? ` · descuento ${num(t.pct_descuento)} %` : ''}">${esc(t.nombre)}<small>${num(t.pct_utilidad) ? `utilidad ${num(t.pct_utilidad)} %` : i === 0 ? 'base · sugerido' : `${(num(I.ratio[t.id]) * 100).toLocaleString('es-GT', { maximumFractionDigits: 1 })} % de ${esc(TP[0].nombre.toLowerCase())}`}</small></th>`).join('')}</tr></thead>
             <tbody>${filas}</tbody>
             <tfoot><tr><td colspan="3">Total · ${rs.length} producto(s)</td><td class="num">${sum(rs.map((r) => r.cant)).toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num">${m(sum(rs.map((r) => r.d)))}</td><td></td><td class="num cxc-u">${m(sum(rs.map((r) => r.pu)))}</td>${TP.map(() => '<td class="cin-tp"></td>').join('')}</tr></tfoot></table></div>
           <datalist id="com-prods-ing">${B.productos.map((x) => `<option value="${esc(etqProd(x))}"></option>`).join('')}</datalist>
@@ -367,7 +377,10 @@
     const ingListo = () => { const fm = cont.querySelector('.cin'); if (!fm) return; const ok = fm.elements.ing_docs.checked && fm.elements.ing_gastos.checked && !!fm.elements.ing_bodega.value; fm.querySelector('[data-accion="ing-ok"]').disabled = !ok; fm.querySelector('.cin-err').textContent = ok ? '' : 'Marca las dos confirmaciones y elige la bodega.'; };
     async function abrirIngreso() {
       const r = await sb.from('tipos_precio').select('id, codigo, nombre, pct_utilidad, pct_descuento, activo').eq('localidad_id', ctx.sel.loc).order('codigo');
-      ingreso = { poliza: actual.id, tipos: (r.data || []).filter((t) => t.activo !== false), faltaTipos: !!r.error, bodega: actual.bodega_id || B.bodegas[0]?.id || null }; // por defecto la bodega 1 (primera por código); se puede cambiar en la lista
+      const tipos = (r.data || []).filter((t) => t.activo !== false);
+      const pp = tipos.length ? await leerTodo(() => sb.from('producto_precios').select('producto_id, tipo_precio_id, precio, estado').eq('localidad_id', ctx.sel.loc).order('id')).catch(() => []) : [];
+      const actuales = {}; pp.forEach((x) => { if (num(x.precio) > 0) actuales[`${x.producto_id}|${x.tipo_precio_id}`] = num(x.precio); });
+      ingreso = { poliza: actual.id, tipos, ratio: proporciones(tipos, pp), actuales, faltaTipos: !!r.error, bodega: actual.bodega_id || B.bodegas[0]?.id || null }; // por defecto la bodega 1 (primera por código); se puede cambiar en la lista
       pintar(); ingListo();
     }
     async function cargarIngreso() {
