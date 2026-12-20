@@ -367,7 +367,7 @@
     const ingListo = () => { const fm = cont.querySelector('.cin'); if (!fm) return; const ok = fm.elements.ing_docs.checked && fm.elements.ing_gastos.checked && !!fm.elements.ing_bodega.value; fm.querySelector('[data-accion="ing-ok"]').disabled = !ok; fm.querySelector('.cin-err').textContent = ok ? '' : 'Marca las dos confirmaciones y elige la bodega.'; };
     async function abrirIngreso() {
       const r = await sb.from('tipos_precio').select('id, codigo, nombre, pct_utilidad, pct_descuento, activo').eq('localidad_id', ctx.sel.loc).order('codigo');
-      ingreso = { poliza: actual.id, tipos: (r.data || []).filter((t) => t.activo !== false), faltaTipos: !!r.error, bodega: actual.bodega_id };
+      ingreso = { poliza: actual.id, tipos: (r.data || []).filter((t) => t.activo !== false), faltaTipos: !!r.error, bodega: actual.bodega_id || B.bodegas[0]?.id || null }; // por defecto la bodega 1 (primera por código); se puede cambiar en la lista
       pintar(); ingListo();
     }
     async function cargarIngreso() {
