@@ -28,7 +28,7 @@
     const f = { bodega: '', buscar: '', conExistencia: true, verSel: false };
     let productos = [], bodegas = [], existencias = new Map(), tipos = [], precios = new Map(), cat = { clas: [], tipos: [], medidas: [], pres: [] };
     let sel = new Map(); // producto_id → cantidad por unidad
-    let modo = 'NUEVO', destino = null, armados = [], recetas = new Map(), ocupado = false, listo = null, verHist = false;
+    let modo = 'NUEVO', destino = null, armados = [], recetas = new Map(), ocupado = false, listo = null, verHist = false, verMas = false;
     const d = { nombre: '', codigo_producto: '', clasificacion_id: '', tipo_producto_id: '', tipo_medida_id: '', presentacion_id: '', cantidad: 1, fecha: fmt.hoy(), observaciones: '' };
     let precioManual = {};
     let costos = new Map(), actCostos = true, foto = null, fotoUrl = '';
@@ -116,9 +116,9 @@
 
     // ---------- Detalle (columna derecha) ----------
     const opt = (xs, v) => `<option value="">—</option>${xs.map((x) => `<option value="${x.id}" ${String(v) === String(x.id) ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}`;
-    function tarjetaProducto(p, extra = '') {
+    function tarjetaProducto(p, extra = '', compacta = false) {
       const bc = String(p.codigo_barras || '').trim();
-      return `<div class="arm-pcard">${miniFoto(p.imagen_ruta, p.id)}<div class="arm-pcard-i"><b>${esc(p.nombre)}</b><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''} · existencia en ${esc(bodega()?.nombre || 'la bodega')}: <b>${cant(exis(p.id))}</b> · costo Q ${m2(p.precio_costo)}</small>${extra}</div>
+      return `<div class="arm-pcard${compacta ? ' compacta' : ''}">${compacta ? '' : miniFoto(p.imagen_ruta, p.id)}<div class="arm-pcard-i"><b>${esc(p.nombre)}</b><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''} · existencia en ${esc(bodega()?.nombre || 'la bodega')}: <b>${cant(exis(p.id))}</b> · costo Q ${m2(p.precio_costo)}</small>${extra}</div>
         <div class="arm-bc">${bc ? `${barras(bc, 34)}<span>${esc(bc.toUpperCase())}</span><button type="button" class="boton secundario-sm" data-etiqueta="${p.id}" title="Imprimir etiquetas con el código de barras"><i class="ti ti-printer" aria-hidden="true"></i> Etiqueta</button>` : '<small class="tk-tenue">Sin código de barras: genéralo en Productos y servicios.</small>'}</div></div>`;
     }
     function miniFoto(ruta, pid) {
@@ -143,43 +143,53 @@
       const c = coincidencia(), igualNuevo = modo === 'NUEVO' && c?.tipo === 'IGUAL';
       const nombre = modo === 'NUEVO' ? d.nombre.trim() : destino?.nombre || '';
       const filas = cs.map((x, i) => `<tr data-comp="${x.id}" class="${x.falta ? 'arm-falta' : ''}"><td class="num tk-tenue">${i + 1}</td>
-          <td class="arm-nom"><b title="${esc(x.p.nombre)}">${esc(x.p.nombre)}</b><small>${x.p.codigo}${x.p.codigo_producto ? ` · ${esc(x.p.codigo_producto)}` : ''}</small></td>
+          <td class="arm-cnom" title="${esc(x.p.nombre)}"><b>${esc(x.p.nombre)}</b><small>${x.p.codigo}${x.p.codigo_producto ? ` · ${esc(x.p.codigo_producto)}` : ''}</small></td>
           <td class="num"><input type="number" step="any" min="0.0001" value="${x.cu}" data-cu="${x.id}" aria-label="Cantidad por unidad de ${esc(x.p.nombre)}"></td><td class="num fuerte">${cant(x.tot)}</td>
           <td class="num ${x.falta ? 'arm-rojo' : ''}" title="${x.falta ? 'No alcanza la existencia de la bodega' : ''}">${x.falta ? '<i class="ti ti-alert-triangle" aria-hidden="true"></i> ' : ''}${cant(x.ex)}</td>
           <td class="num"><input type="number" step="0.01" min="0" value="${r4(x.c)}" data-cc="${x.id}" class="${x.cambio ? 'arm-cambio' : x.c <= 0 ? 'arm-cero' : ''}" title="${x.cambio ? `Costo del catálogo: Q ${m2(x.p.precio_costo)}` : 'Costo unitario del componente (se puede corregir)'}" aria-label="Costo unitario de ${esc(x.p.nombre)}"></td><td class="num fuerte">${m2(x.costo)}</td><td class="arm-x"><button type="button" class="icono-boton" data-quitar="${x.id}" title="Quitar del armado"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`).join('');
       const tps = tipos.map((t) => { const s = sugerido(t, cs), v = precioDe(t, cs), ac = actual(t), mg = cu > 0 && v > 0 ? ((v / cu) - 1) * 100 : null;
-        return `<div class="arm-tp"><span class="arm-tp-n" title="${esc(t.nombre)}">${esc(t.nombre)}</span>
+        const ayuda = `${ac != null ? `Precio actual ${m2(ac)} · ` : ''}Suma de componentes ${m2(s.valor)}${s.falta.length && cs.length ? ` · sin precio en este tipo: ${s.falta.map((x) => x.p.nombre).join(', ')}` : ''}`;
+        return `<label class="arm-tp" title="${esc(ayuda)}"><span class="arm-tp-n">${esc(t.nombre)}${s.falta.length && cs.length ? ' <i class="ti ti-alert-circle arm-rojo" aria-hidden="true"></i>' : ''}</span>
           <input type="number" step="0.01" min="0" value="${num(v).toFixed(2)}" data-tp="${t.id}" aria-label="Precio ${esc(t.nombre)}">
-          <small>${ac != null ? `Actual ${m2(ac)} · ` : ''}Suma ${m2(s.valor)}${s.falta.length && cs.length ? ` · <span class="arm-rojo" title="${esc(s.falta.map((x) => x.p.nombre).join(', '))}">${s.falta.length} sin precio</span>` : ''}</small>
-          <em class="${mg != null && mg < 0 ? 'arm-rojo' : ''}">${mg == null ? '—' : `${mg.toFixed(1)} %`}</em></div>`; }).join('');
+          <em class="${mg != null && mg < 0 ? 'arm-rojo' : ''}">${mg == null ? '—' : `${mg.toFixed(1)} %`}</em></label>`; }).join('');
       const puede = cs.length && n > 0 && !faltan.length && (modo === 'NUEVO' ? nombre && !igualNuevo : destino) && f.bodega;
-      const form = modo === 'NUEVO'
-        ? `<label class="campo arm-s2"><span>Nombre del producto nuevo</span><input name="nombre" value="${esc(d.nombre)}" maxlength="200" placeholder="Ej.: KIT HORNO ROTATIVO H20 CON QUEMADOR" autocomplete="off"></label>
-          <label class="campo"><span>Código producto</span><input name="codigo_producto" value="${esc(d.codigo_producto)}" maxlength="40" autocomplete="off"></label>
-          <label class="campo"><span>Unidades a armar</span><input type="number" name="cantidad" step="any" min="0.0001" value="${d.cantidad}"></label>
-          <label class="campo"><span>Clasificación</span><select name="clasificacion_id">${opt(cat.clas, d.clasificacion_id)}</select></label>
+      const nomCat = (xs, v) => xs.find((x) => String(x.id) === String(v))?.nombre;
+      const resumen = modo === 'NUEVO'
+        ? [nomCat(cat.clas, d.clasificacion_id), nomCat(cat.tipos, d.tipo_producto_id), nomCat(cat.medidas, d.tipo_medida_id), nomCat(cat.pres, d.presentacion_id), d.observaciones.trim()].filter(Boolean)
+        : [d.observaciones.trim()].filter(Boolean);
+      const fotoCampo = modo === 'NUEVO' || destino ? `<label class="arm-foto" title="${foto ? 'Cambiar la fotografía' : 'Adjuntar la fotografía del producto armado'}">${foto ? `<img src="${fotoUrl}" alt="Fotografía elegida">` : modo === 'EXISTE' && destino?.imagen_ruta ? `<img data-ruta="${esc(destino.imagen_ruta)}" alt="Fotografía actual"${urls.get(destino.imagen_ruta) ? ` src="${urls.get(destino.imagen_ruta)}"` : ''}>` : '<i class="ti ti-camera-plus" aria-hidden="true"></i><small>Foto</small>'}${ctx.admin ? '<input type="file" accept="image/png,image/jpeg,image/webp" data-foto hidden>' : ''}</label>` : '';
+      const principal = modo === 'NUEVO'
+        ? `<label class="campo arm-g-nom"><span>Nombre del producto nuevo</span><input name="nombre" value="${esc(d.nombre)}" maxlength="200" placeholder="Ej.: KIT HORNO ROTATIVO H20 CON QUEMADOR" autocomplete="off"></label>
+          <label class="campo"><span>Código producto</span><input name="codigo_producto" value="${esc(d.codigo_producto)}" maxlength="40" autocomplete="off"></label>`
+        : `<label class="campo arm-g-nom"><span>Producto a armar</span><input name="destino" list="arm-prods" value="${esc(destino ? etq(destino) : '')}" placeholder="Código o nombre del producto" autocomplete="off"></label><datalist id="arm-prods">${productos.filter((p) => !sel.has(p.id)).map((p) => `<option value="${esc(etq(p))}"></option>`).join('')}</datalist>`;
+      const mas = modo === 'NUEVO'
+        ? `<label class="campo"><span>Clasificación</span><select name="clasificacion_id">${opt(cat.clas, d.clasificacion_id)}</select></label>
           <label class="campo"><span>Tipo</span><select name="tipo_producto_id">${opt(cat.tipos, d.tipo_producto_id)}</select></label>
           <label class="campo"><span>Medida</span><select name="tipo_medida_id">${opt(cat.medidas, d.tipo_medida_id)}</select></label>
           <label class="campo"><span>Presentación</span><select name="presentacion_id">${opt(cat.pres, d.presentacion_id)}</select></label>
-          <label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${d.fecha}"></label>
-          <label class="campo arm-s3"><span>Observaciones</span><input name="observaciones" value="${esc(d.observaciones)}" maxlength="300" autocomplete="off"></label>`
-        : `<label class="campo arm-s2"><span>Producto a armar</span><input name="destino" list="arm-prods" value="${esc(destino ? etq(destino) : '')}" placeholder="Código o nombre del producto" autocomplete="off"></label><datalist id="arm-prods">${productos.filter((p) => !sel.has(p.id)).map((p) => `<option value="${esc(etq(p))}"></option>`).join('')}</datalist>
-          <label class="campo"><span>Unidades a armar</span><input type="number" name="cantidad" step="any" min="0.0001" value="${d.cantidad}"></label>
-          <label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${d.fecha}"></label>
-          ${destino ? `<div class="arm-sf">${tarjetaProducto(destino, recetas.has(destino.id) ? `<small>Componentes registrados en el armado No. ${recetas.get(destino.id).a.numero}${firma([...sel]) === recetas.get(destino.id).firma ? ' · <b class="arm-verde">coinciden con los marcados</b>' : ` · <button type="button" class="arm-link" data-receta="${destino.id}">cargar sus componentes</button>`}</small>` : '')}</div>` : ''}
-          <label class="campo arm-sf"><span>Observaciones</span><input name="observaciones" value="${esc(d.observaciones)}" maxlength="300" autocomplete="off"></label>`;
+          <label class="campo arm-g-obs"><span>Observaciones</span><input name="observaciones" value="${esc(d.observaciones)}" maxlength="300" autocomplete="off"></label>`
+        : `<label class="campo arm-g-all"><span>Observaciones</span><input name="observaciones" value="${esc(d.observaciones)}" maxlength="300" autocomplete="off"></label>`;
       return `${listo ? vistaListo() : ''}
         <div class="arm-dcab"><b><i class="ti ti-puzzle" aria-hidden="true"></i> Producto armado</b>
           <div class="arm-seg" role="radiogroup" aria-label="Producto"><button type="button" role="radio" aria-checked="${modo === 'NUEVO'}" class="${modo === 'NUEVO' ? 'on' : ''}" data-modo="NUEVO"><i class="ti ti-plus" aria-hidden="true"></i> Producto nuevo</button><button type="button" role="radio" aria-checked="${modo === 'EXISTE'}" class="${modo === 'EXISTE' ? 'on' : ''}" data-modo="EXISTE"><i class="ti ti-package" aria-hidden="true"></i> Producto existente</button></div></div>
         ${vistaCoincide(c)}
-        <div class="arm-fila"><div class="arm-form">${form}</div>${modo === 'NUEVO' || destino ? `<div class="arm-fotoform"><span>Fotografía</span><label class="arm-foto grande" title="Adjuntar la fotografía del producto armado">${foto ? `<img src="${fotoUrl}" alt="Fotografía elegida">` : modo === 'EXISTE' && destino?.imagen_ruta ? `<img data-ruta="${esc(destino.imagen_ruta)}" alt="Fotografía actual"${urls.get(destino.imagen_ruta) ? ` src="${urls.get(destino.imagen_ruta)}"` : ''}>` : '<i class="ti ti-photo-plus" aria-hidden="true"></i><small>Adjuntar</small>'}${ctx.admin ? '<input type="file" accept="image/png,image/jpeg,image/webp" data-foto hidden>' : ''}</label>${foto ? '<button type="button" class="arm-link" data-accion="quitar-foto">Quitar</button>' : ''}</div>` : ''}</div>
-        <div class="arm-kpis"><span><small>Componentes</small><b>${cs.length}</b></span><span><small>Unidades</small><b>${cant(n)}</b></span><span><small>Costo del armado</small><b>Q ${m2(tot)}</b></span><span class="arm-kpi-cu"><small>Costo unitario</small><b>Q ${m2(cu)}</b></span></div>
+        <div class="arm-prod">
+          ${fotoCampo}
+          <div class="arm-g">${principal}
+            <label class="campo arm-g-n"><span>Unidades</span><input type="number" name="cantidad" step="any" min="0.0001" value="${d.cantidad}"></label>
+            <label class="campo arm-g-f"><span>Fecha</span><input type="date" name="fecha" value="${d.fecha}"></label>
+            <button type="button" class="arm-mas ${verMas ? 'on' : ''}" data-accion="mas" aria-expanded="${verMas}" title="${verMas ? 'Ocultar' : 'Mostrar'} ${modo === 'NUEVO' ? 'clasificación, tipo, medida, presentación y observaciones' : 'observaciones'}"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i><i class="ti ti-chevron-${verMas ? 'up' : 'down'}" aria-hidden="true"></i></button>
+            ${verMas ? `<div class="arm-g-mas">${mas}</div>` : `<button type="button" class="arm-resumen" data-accion="mas">${resumen.length ? resumen.map((x) => `<span>${esc(x)}</span>`).join('') : `<em>${modo === 'NUEVO' ? 'Clasificación, tipo, medida, presentación y observaciones (opcionales)' : 'Agregar observaciones'}</em>`}</button>`}
+          </div>
+        </div>
+        ${modo === 'EXISTE' && destino ? tarjetaProducto(destino, recetas.has(destino.id) ? `<small>Componentes del armado No. ${recetas.get(destino.id).a.numero}${firma([...sel]) === recetas.get(destino.id).firma ? ' · <b class="arm-verde">coinciden con los marcados</b>' : ` · <button type="button" class="arm-link" data-receta="${destino.id}">cargar sus componentes</button>`}</small>` : '', true) : ''}
         <div class="arm-comp pc-lineas"><table><colgroup><col class="arm-c-n"><col><col class="arm-c-q"><col class="arm-c-t"><col class="arm-c-t"><col class="arm-c-c"><col class="arm-c-m"><col class="arm-c-x"></colgroup>
-          <thead><tr><th class="num">#</th><th>Componente</th><th class="num">Por unidad</th><th class="num">Total</th><th class="num">Existencia</th><th class="num">Costo unit.</th><th class="num">Costo total</th><th></th></tr></thead>
-          <tbody>${filas || '<tr><td colspan="8" class="tk-vacio arm-guia"><i class="ti ti-hand-click" aria-hidden="true"></i> Marca a la izquierda los productos que forman el producto armado.</td></tr>'}</tbody></table></div>
-        ${cs.some((x) => x.cambio) ? `<label class="arm-actc"><input type="checkbox" data-actc ${actCostos ? 'checked' : ''}> Guardar los costos corregidos (${cs.filter((x) => x.cambio).length}) en el catálogo de cada componente</label>` : ''}
-        ${tipos.length ? `<div class="arm-precios"><b class="arm-sub">Precios de venta por unidad</b><div class="arm-tps">${tps}</div></div>` : '<p class="arm-nota">La empresa no tiene tipos de precio activos: solo se cargará el costo.</p>'}
-        <div class="arm-pie"><ol class="arm-pasos"><li><b>1</b> ${modo === 'NUEVO' ? 'Crea el producto con su código de barras' : 'Actualiza el costo'}</li><li><b>2</b> Despacha ${cs.length} componente(s)</li><li><b>3</b> Ingresa ${cant(n)} a Q ${m2(cu)}</li><li><b>4</b> Guarda ${tipos.length} precio(s)</li></ol>
+          <thead><tr><th class="num">#</th><th>Componentes <span class="arm-cnt">${cs.length}</span></th><th class="num">Por unidad</th><th class="num">Total</th><th class="num">Existencia</th><th class="num">Costo unit.</th><th class="num">Costo total</th><th></th></tr></thead>
+          <tbody>${filas || '<tr><td colspan="8" class="tk-vacio arm-guia"><i class="ti ti-hand-click" aria-hidden="true"></i> Marca a la izquierda los productos que forman el producto armado.</td></tr>'}</tbody>
+          <tfoot><tr><td colspan="3">${cs.some((x) => x.cambio) ? `<label class="arm-actc"><input type="checkbox" data-actc ${actCostos ? 'checked' : ''}> Guardar ${cs.filter((x) => x.cambio).length} costo(s) corregido(s) en el catálogo</label>` : ''}</td><td colspan="3" class="num">Costo del armado · ${cant(n)} u.</td><td class="num fuerte">${m2(tot)}</td><td></td></tr>
+            <tr class="arm-cu"><td colspan="6" class="num">Costo unitario del producto armado</td><td class="num">Q ${m2(cu)}</td><td></td></tr></tfoot></table></div>
+        ${tipos.length ? `<div class="arm-precios"><span class="arm-sub">Precio de venta<br>por unidad</span><div class="arm-tps">${tps}</div></div>` : '<p class="arm-nota">La empresa no tiene tipos de precio activos: solo se cargará el costo.</p>'}
+        <div class="arm-pie"><ol class="arm-pasos"><li><b>1</b> ${modo === 'NUEVO' ? 'Crea el producto con código de barras' : 'Actualiza el costo'}</li><li><b>2</b> Despacha ${cs.length} componente(s)</li><li><b>3</b> Ingresa ${cant(n)} a Q ${m2(cu)}</li><li><b>4</b> Guarda ${tipos.length} precio(s)</li></ol>
           <p class="modal-error arm-err" role="alert">${faltan.length ? `No alcanza la existencia de ${faltan.length} componente(s).` : igualNuevo ? 'Ya existe un producto armado igual: usa «Usar este producto».' : ''}</p>
           ${ctx.admin ? `<button type="button" class="boton primario-sm arm-go" data-accion="armar" ${puede && !ocupado ? '' : 'disabled'}><i class="ti ti-${ocupado ? 'loader-2' : 'puzzle'}" aria-hidden="true"></i> ${modo === 'EXISTE' ? 'Confirmar ingreso y despacho' : 'Armar producto'}</button>` : ''}</div>`;
     }
@@ -341,6 +351,7 @@
       if (a === 'limpiar') { sel = new Map(); repintarLista(); return repintarDetalle(); }
       if (a === 'listo-x') { listo = null; return repintarDetalle(); }
       if (a === 'quitar-foto') { quitarFoto(); return repintarDetalle(); }
+      if (a === 'mas') { verMas = !verMas; repintarDetalle(); if (verMas) ctx.pDet.querySelector('.arm-g-mas select, .arm-g-mas input')?.focus(); return; }
     });
     cont.addEventListener('keydown', (e) => { const tr = e.target.closest?.('tr[data-prod]'); if (tr && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); alternar(Number(tr.dataset.prod)); } });
     iniciar();
