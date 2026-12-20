@@ -9662,11 +9662,15 @@ tr.abierta td { background: var(--acento-fondo); }
 .cg-rc:hover { border-color: var(--acento); }
 .cg-rc-n { grid-area: n; font-weight: 700; } .cg-rc-p { grid-area: p; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cg-rc-m { grid-area: m; font-weight: 700; }
 .cg-rc-e { grid-area: e; font-size: 11px; color: var(--tenue); }
+.cg-fc { grid-template-areas: "n p m" "e e e" "b b b"; border-left-color: #3b82f6; cursor: default; }
+.cg-fc.sa { border-left-color: #94a3b8; }
+.cg-fc-b { grid-area: b; display: flex; gap: 4px; justify-content: flex-end; margin-top: 3px; }
+.cg-fc-b .cg-b { width: auto; padding: 0 7px; gap: 3px; font-size: 11px; }
 .cg-rc.pe .cg-rc-e { color: #b45309; }
 .cg-lista { min-width: 860px; }
 .cg-lista .gl-t { width: 120px; } .cg-lista .gl-p { width: auto; min-width: 180px; } .cg-lista .gl-d { width: 128px; } .cg-lista .gl-f { width: 82px; }
 .cg-lista .gl-m { width: 92px; } .cg-lista .gl-i { width: 78px; } .cg-lista .gl-c { width: 48px; } .cg-lista .gl-a { width: 96px; }
-.cg-lista .gl-t { width: 132px; } .cg-lista .gl-f { width: 90px; } .cg-lista .gl-a { width: 90px; } .cg-lista .gl-d { width: 124px; }
+.cg-lista .gl-t { width: 132px; } .cg-lista .gl-f { width: 90px; } .cg-lista .gl-a { width: 130px; } .cg-lista .gl-d { width: 124px; }
 .cg-lista td.cg-wr .cg-rec { white-space: nowrap; }
 
 /* Póliza · Encabezado completo de la DUCA, compacto y sin scroll */
