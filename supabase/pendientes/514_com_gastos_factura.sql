@@ -24,7 +24,7 @@ comment on column public.com_gastos.origen is 'MANUAL, XML (archivo FEL) o SAT (
 create unique index if not exists com_gastos_autorizacion_uq on public.com_gastos (upper(autorizacion)) where autorizacion is not null;
 
 -- El bucket privado de comercio exterior acepta también el XML de la factura.
-update storage.buckets set allowed_mime_types = array['application/pdf', 'text/xml', 'application/xml']
+update storage.buckets set allowed_mime_types = array['application/pdf', 'text/xml', 'application/xml', 'image/jpeg', 'image/png', 'image/webp']
  where id = 'comercio-exterior';
 
 notify pgrst, 'reload schema';

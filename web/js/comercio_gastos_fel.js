@@ -146,7 +146,7 @@
     async function subir(file, i, ext) {
       const ruta = `${ctx.sel.loc}/poliza-${poliza().id}/gasto-${Date.now()}-${i}.${ext}`;
       const up = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: ext === 'xml' ? 'text/xml' : file.type || 'application/pdf', upsert: false });
-      if (up.error) throw up.error;
+      if (up.error) throw (/mime type .* not supported/i.test(up.error.message || '') ? new Error(`El almacenamiento todavía no acepta archivos ${ext.toUpperCase()}: ejecuta en Supabase el script 516 (fotos de facturas) y vuelve a registrar.`) : up.error);
       return ruta;
     }
     async function registrar() {
@@ -196,7 +196,7 @@
         } catch (e) {
           if (mios.length) await sb.storage.from(BUCKET).remove(mios);
           errores.push(`${r.x.nombre_emisor || r.x.archivo}: ${error(e)}`);
-          if (falta514(e)) break;
+          if (falta514(e) || /script 516/.test(e?.message || '')) break;
         }
       }
       if (listos.length) {
