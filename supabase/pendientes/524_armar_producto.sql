@@ -51,13 +51,20 @@ grant select on public.inv_armados, public.inv_armado_lineas to authenticated;
 alter table public.inventario_movimientos add column if not exists armado_id bigint;
 create index if not exists inventario_movimientos_armado on public.inventario_movimientos (armado_id) where armado_id is not null;
 do $$
-declare v_def text; v_vals text[];
+declare v_def text; v_vals text[]; v_arr text;
 begin
   select pg_get_constraintdef(c.oid) into v_def from pg_constraint c
   where c.conrelid = 'public.inventario_movimientos'::regclass and c.conname = 'inventario_movimientos_origen_check';
-  if v_def is null or v_def like '%''ARMADO''%' then return; end if;
-  select array_agg(distinct m[1]) into v_vals from regexp_matches(v_def, '''([^'']+)''', 'g') as m;
-  v_vals := array_append(v_vals, 'ARMADO');
+  if v_def is null then return; end if;
+  -- La restricción puede venir como ARRAY['A'::text, 'B'::text] o como un solo literal '{A,B,"C D"}'::text[].
+  v_arr := substring(v_def from '''(\{[^'']*\})''');
+  if v_arr is not null then v_vals := v_arr::text[];
+  else select array_agg(distinct m[1]) into v_vals from regexp_matches(v_def, '''([^'']+)''', 'g') as m;
+  end if;
+  if 'ARMADO' = any (v_vals) then return; end if;
+  -- Se conservan además los orígenes que ya tengan los movimientos, para que ninguna fila quede fuera.
+  select array_agg(distinct x order by x) into v_vals
+    from unnest(v_vals || array['ARMADO'] || array(select distinct origen from public.inventario_movimientos where origen is not null)) x;
   execute 'alter table public.inventario_movimientos drop constraint inventario_movimientos_origen_check';
   execute format('alter table public.inventario_movimientos add constraint inventario_movimientos_origen_check check (origen = any (%L::text[]))', v_vals);
 end;
