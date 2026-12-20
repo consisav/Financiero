@@ -1,0 +1,26 @@
+-- 518 · Verificación de los scripts de estructura recientes (455 a 517). SOLO LEE, no cambia nada.
+-- Cada fila dice si el script quedó aplicado (APLICADO) o si falta ejecutarlo (FALTA). Los lotes de datos
+-- se verifican con sus propios scripts: 494 (lote del 02 al 14-12) y 511 (lote del 15 al 18-12).
+with c (script, que, ok) as (values
+  (455, 'Tabla com_ducas', to_regclass('public.com_ducas') is not null),
+  (456, 'Columna com_exportaciones.bodega_id', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'com_exportaciones' and column_name = 'bodega_id')),
+  (457, 'Tabla com_poliza_adjuntos', to_regclass('public.com_poliza_adjuntos') is not null),
+  (458, 'Tabla com_tipos_documento', to_regclass('public.com_tipos_documento') is not null),
+  (459, 'Tabla carga_sat_detalle', to_regclass('public.carga_sat_detalle') is not null),
+  (460, 'Tabla banco_estados_cuenta', to_regclass('public.banco_estados_cuenta') is not null),
+  (481, 'Tabla compras_inventario_anteriores', to_regclass('public.compras_inventario_anteriores') is not null),
+  (488, 'Columna factura_venta_pagos.origen_anterior', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'factura_venta_pagos' and column_name = 'origen_anterior')),
+  (493, 'Tabla factura_venta_liquidaciones', to_regclass('public.factura_venta_liquidaciones') is not null),
+  (512, 'Tabla sat_retenciones_cargadas', to_regclass('public.sat_retenciones_cargadas') is not null),
+  (513, 'Función backup_automatico_parte', to_regprocedure('public.backup_automatico_parte(bigint, bigint, integer)') is not null),
+  (514, 'Gastos con factura (com_gastos.autorizacion, extras, pdf_ruta)', (select count(*) = 3 from information_schema.columns where table_schema = 'public' and table_name = 'com_gastos' and column_name in ('autorizacion', 'extras', 'pdf_ruta'))),
+  (514, 'Bucket comercio-exterior acepta XML', exists (select 1 from storage.buckets where id = 'comercio-exterior' and 'text/xml' = any (allowed_mime_types))),
+  (515, 'Función com_gastos_actualizar', to_regprocedure('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)') is not null),
+  (516, 'Bucket comercio-exterior acepta fotos (JPG, PNG)', exists (select 1 from storage.buckets where id = 'comercio-exterior' and 'image/jpeg' = any (allowed_mime_types) and 'image/png' = any (allowed_mime_types))),
+  (517, 'Columna com_gastos.proveedor_id', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'com_gastos' and column_name = 'proveedor_id')),
+  (517, 'Funciones nit_valido y com_proveedor_por_nit', to_regprocedure('public.nit_valido(text)') is not null and to_regprocedure('public.com_proveedor_por_nit(bigint, text, text)') is not null),
+  (517, 'com_gastos_actualizar guarda el proveedor', coalesce((select pg_get_functiondef('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)'::regprocedure) like '%proveedor_id%'
+       where to_regprocedure('public.com_gastos_actualizar(bigint, jsonb, bigint[], jsonb, jsonb)') is not null), false)),
+  (517, 'Prueba del NIT: 4567890-1 válido y 3344556 no válido', case when to_regprocedure('public.nit_valido(text)') is not null then public.nit_valido('4567890-1') and not public.nit_valido('3344556') else false end)
+)
+select case when ok then 'APLICADO' else 'FALTA' end as estado, script, que as verificacion from c order by ok, script;
