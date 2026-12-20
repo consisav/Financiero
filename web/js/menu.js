@@ -969,7 +969,8 @@ window.MODULOS = [
           { id: 'com-agentes', nombre: 'Agentes aduanales', icono: 'ti-id', descripcion: 'Agentes aduanales con su licencia, contacto y honorario.' },
           { id: 'com-aduanas', nombre: 'Aduanas', icono: 'ti-building-community', descripcion: 'Aduanas marítimas, terrestres, aérea, express e internas de Guatemala.' },
           { id: 'com-tipos-documento', nombre: 'Tipos de documento', icono: 'ti-files', descripcion: 'Tipos de documento de importación y exportación: lista de valores de los documentos adjuntos.' },
-          { id: 'com-incoterms', nombre: 'Incoterms', icono: 'ti-world-share', descripcion: 'Incoterms 2020 con quién paga el flete y el seguro.' }
+          { id: 'com-incoterms', nombre: 'Incoterms', icono: 'ti-world-share', descripcion: 'Incoterms 2020 con quién paga el flete y el seguro.' },
+          { id: 'com-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Parámetros de importación y exportación por empresa: gastos operativos, rentabilidad, descuento máximo, IVA, tipo de cambio y aduana.' }
         ] },
         { subgrupo: 'Aranceles y transporte', icono: 'ti-barcode', pantallas: [
           { id: 'com-partidas', nombre: 'Partidas arancelarias', icono: 'ti-barcode', descripcion: 'Partidas del SAC con su DAI e IVA.' },
