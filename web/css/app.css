@@ -9353,3 +9353,10 @@ tr.abierta td { background: var(--acento-fondo); }
 .sf-d-bs { display: inline-block; width: 15px; height: 15px; line-height: 15px; text-align: center; border-radius: 4px; background: #ede8fb; color: #5b3cc4; font-size: 9.5px; font-weight: 700; margin-right: 5px; vertical-align: 1px; }
 .sf-d-lista .sf-d-art th:nth-child(n+3), .sf-d-lista .sf-d-art td:nth-child(n+3) { width: 64px; }
 .sf-d-lista .sf-d-art th:last-child, .sf-d-lista .sf-d-art td:last-child { width: 74px; }
+/* Obtener Facturas: columna Detalle con botón para abrir el panel de la factura. */
+.sf-ajusta .c-ver { width: 64px; }
+.sf-ajusta th.sf-c-ver, .sf-ajusta td.sf-c-ver { text-align: center; padding-left: 4px; padding-right: 4px; }
+.sf-ver { width: 30px; height: 24px; border: 1px solid #ddd6fe; border-radius: 7px; background: #faf8ff; color: #6d4bd8; cursor: pointer; display: inline-grid; place-items: center; font-size: 15px; }
+.sf-ver:hover { background: #ede8fb; border-color: #a78bfa; }
+.sf-ver.on { background: #6d4bd8; border-color: #6d4bd8; color: #fff; }
+.sf-cuerpo.con-det .sf-ajusta .c-est { width: 170px; }
