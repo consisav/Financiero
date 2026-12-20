@@ -35,10 +35,24 @@
   }
   async function lienzoImagen(file) {
     const bmp = await createImageBitmap(file);
-    const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    const k = Math.min(2.5, 2400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
     return c;
+  }
+  // Copia en gris con el contraste estirado: las fotos con sombra o poca luz se leen mejor.
+  function realzar(c) {
+    const d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
+    const g = d.getContext('2d'); g.drawImage(c, 0, 0);
+    const im = g.getImageData(0, 0, d.width, d.height), px = im.data, hist = new Array(256).fill(0);
+    for (let i = 0; i < px.length; i += 4) { const v = Math.round(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114); px[i] = v; hist[v] += 1; }
+    const n = px.length / 4; let a = 0, lo = 0, hi = 255;
+    for (let v = 0; v < 256; v++) { a += hist[v]; if (a > n * 0.02) { lo = v; break; } }
+    a = 0; for (let v = 255; v >= 0; v--) { a += hist[v]; if (a > n * 0.02) { hi = v; break; } }
+    const k = 255 / Math.max(1, hi - lo);
+    for (let i = 0; i < px.length; i += 4) { const v = Math.max(0, Math.min(255, (px[i] - lo) * k)); px[i] = px[i + 1] = px[i + 2] = v; }
+    g.putImageData(im, 0, 0);
+    return d;
   }
   // El QR se busca en la hoja completa y, si no aparece, por cuadrantes (en una foto suele quedar pequeño).
   async function leerQr(c) {
@@ -84,8 +98,11 @@
     x.moneda = /US\$|USD|DOLAR/.test(U) ? 'USD' : 'GTQ';
     // Total: el QR trae el monto; si no, el mayor monto de los renglones de «TOTAL» (sin «SUBTOTAL»).
     const qMonto = num((Q.match(/monto=([\d.,]+)/i) || [])[1]);
-    const tot = lineas.filter((l) => /TOTAL/.test(l) && !/SUB\s?TOTAL|TOTAL\s*(DE\s*)?(DESCUENTO|IMPUESTO|ITEMS|ARTICULOS|PRODUCTOS|UNIDADES)/.test(l)).flatMap(montos);
-    x.gran_total = r2(qMonto || (tot.length ? Math.max(...tot) : 0)) || null;
+    // OCR suele leer «T0TAL»; sin renglón de total se toma el mayor monto del documento (marcado para revisar).
+    const tot = lineas.filter((l) => /T[O0]TAL|GRAN\s*T|A PAGAR/.test(l) && !/SUB\s?T[O0]TAL|T[O0]TAL\s*(DE\s*)?(DESCUENTO|IMPUESTO|ITEMS|ARTICULOS|PRODUCTOS|UNIDADES)/.test(l)).flatMap(montos);
+    const todos = lineas.flatMap(montos).filter((n) => n < 1e8);
+    x.gran_total = r2(qMonto || (tot.length ? Math.max(...tot) : todos.length ? Math.max(...todos) : 0)) || null;
+    if (!qMonto && !tot.length && x.gran_total) x.totalSupuesto = true;
     const ivas = lineas.filter((l) => /\bIVA\b/.test(l) && !/AFILIACION|SUJETO|REGIMEN|GENERAL/.test(l)).flatMap(montos).filter((n) => x.gran_total && n > 0 && n < x.gran_total * 0.2);
     if (ivas.length) x.iva = r2(Math.max(...ivas));
     else if (x.gran_total) { x.iva = r2(x.gran_total / 1.12 * 0.12); x.ivaEstimado = true; }
@@ -98,8 +115,13 @@
     let texto = '', lienzo = null, comoOcr = false;
     if (esPdf) { const h = await hojaPdf(file); texto = h.texto; lienzo = h.lienzo; }
     else lienzo = await lienzoImagen(file);
-    let qr = null; try { qr = await leerQr(lienzo); } catch { /* sin QR */ }
-    if (!esPdf || texto.replace(/\s/g, '').length < 40) { avance?.(`Leyendo ${file.name}…`); texto = await ocr(lienzo, avance); comoOcr = true; }
+    const claro = realzar(lienzo);
+    let qr = null; try { qr = (await leerQr(lienzo)) || (await leerQr(claro)); } catch { /* sin QR */ }
+    if (!esPdf || texto.replace(/\s/g, '').length < 40) {
+      avance?.(`Leyendo ${file.name}…`); texto = await ocr(claro, avance); comoOcr = true;
+      // Sin total con la copia realzada: se prueba con la original.
+      if (!analizar(texto, qr).gran_total) { const t2 = await ocr(lienzo, avance); if (analizar(t2, qr).gran_total) texto = t2; }
+    }
     const x = analizar(texto, qr);
     return { ...x, archivo: file.name, ocr: comoOcr, texto: texto.slice(0, 4000), items: [] };
   }

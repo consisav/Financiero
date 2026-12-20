@@ -104,6 +104,12 @@
         if (s0) { const r = fila({ ...s0, items: s0.extras?.productos || [], archivo: f.name }, 'PDF', { pdf: f }); r.satId = s0.id; r.leida = 'SAT'; if (s0.anulada) { r.estado = 'ERROR'; r.sel = false; r.motivo = 'La SAT la reporta anulada.'; } return r; }
       }
       if (!x.gran_total) return { ...vacia, x: { ...vacia.x, ...x }, motivo: 'No se encontraron los montos: escríbelos.' };
+      if (x.nit_emisor) {
+        const n1 = await sb.from('carga_sat_lineas').select('nombre_emisor').eq('localidad_id', ctx.sel.loc).eq('nit_emisor', x.nit_emisor).limit(1);
+        let nombre = n1.data?.[0]?.nombre_emisor;
+        if (!nombre) { const n2 = await sb.from('com_gastos').select('proveedor').eq('nit', x.nit_emisor).not('proveedor', 'is', null).limit(1); nombre = n2.data?.[0]?.proveedor; }
+        if (nombre) { x.nombre_emisor = nombre; x.nombrePorNit = true; }
+      }
       const r = fila(x, 'PDF', { pdf: f });
       return { ...r, estado: 'LEIDA', proveedor: x.nombre_emisor || '', documento: [x.serie, x.numero].filter(Boolean).join('-') || base(f.name).toUpperCase() };
     }
@@ -217,14 +223,15 @@
           <td>${vale ? `<select data-cg-r="tipo" aria-label="Tipo de gasto">${TIPOS.map((t) => `<option ${t === r.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '—'}</td>
           <td class="num">${vale ? `<input type="number" step="0.01" min="0" class="cg-in cg-num" data-cg-r="monto" value="${r2(r.monto) || ''}" aria-label="Monto sin IVA">` : m2(r.monto)}${r.usd ? `<small>US$ × ${tc()}</small>` : ''}</td>
           <td class="num">${vale ? `<input type="number" step="0.01" min="0" class="cg-in cg-num" data-cg-r="iva" value="${r2(r.iva)}" aria-label="IVA">` : m2(r.iva)}</td>
+          <td class="num cg-tot"><b>${m2(r2(r.monto) + r2(r.iva))}</b>${r.usd && x.gran_total ? `<small>US$ ${m2(x.gran_total)}</small>` : x.totalSupuesto ? '<small class="cg-aviso-t">revisa el total</small>' : ''}</td>
           <td class="cg-c"><input type="checkbox" data-cg-r="costo" ${r.costo ? 'checked' : ''} ${vale ? '' : 'disabled'} aria-label="Va al costo"></td>
-          <td>${est(r)}</td><td class="cg-c"><button type="button" class="cg-b" data-cg="rev-quitar" aria-label="Quitar de la revisión"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`;
+          <td>${est(r)}</td><td class="cg-c cg-nw">${r.pdf || r.xml ? '<button type="button" class="cg-b" data-cg="rev-ver" title="Ver el archivo"><i class="ti ti-eye" aria-hidden="true"></i></button>' : ''}<button type="button" class="cg-b" data-cg="rev-quitar" aria-label="Quitar de la revisión"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`;
       }).join('');
       return `<div class="cg-rev"><div class="cg-rev-cab"><b>Revisión · ${rev.length} archivo(s)</b><span>El tipo se propone por el emisor y la descripción; puedes cambiarlo.</span>
         <button type="button" class="boton secundario-sm" data-cg="rev-limpiar">Descartar</button>
-        <button type="button" class="boton primario-sm" data-cg="registrar" ${ocupado ? 'disabled' : ''}><i class="ti ti-check" aria-hidden="true"></i> Registrar ${marcadas.length} gasto(s) · Q ${m2(marcadas.reduce((t, r) => t + r2(r.monto), 0))}</button></div>
-        <div class="cg-scroll"><table class="cg-t"><colgroup><col class="cg-wc"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w10"><col class="cg-w7"><col class="cg-w6"><col class="cg-w5"><col class="cg-w9"><col class="cg-wc"></colgroup>
-        <thead><tr><th class="cg-c"></th><th>Emisor</th><th>Factura</th><th>Fecha</th><th>Tipo de gasto</th><th class="num">Sin IVA Q</th><th class="num">IVA Q</th><th class="cg-c">Costo</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></div>`;
+        <button type="button" class="boton primario-sm" data-cg="registrar" ${ocupado ? 'disabled' : ''}><i class="ti ti-check" aria-hidden="true"></i> Registrar ${marcadas.length} gasto(s) · total Q ${m2(marcadas.reduce((t, r) => t + r2(r.monto) + r2(r.iva), 0))}</button></div>
+        <div class="cg-scroll"><table class="cg-t"><colgroup><col class="cg-wc"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w10"><col class="cg-w7"><col class="cg-w6"><col class="cg-w7"><col class="cg-w5"><col class="cg-w9"><col class="cg-w5"></colgroup>
+        <thead><tr><th class="cg-c"></th><th>Emisor</th><th>Factura</th><th>Fecha</th><th>Tipo de gasto</th><th class="num">Sin IVA Q</th><th class="num">IVA Q</th><th class="num">Total Q</th><th class="cg-c">Costo</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></div>`;
     }
     function vistaLista() {
       const gs = gastos(), ed = editable();
@@ -232,18 +239,18 @@
       const filas = gs.map((g) => {
         const items = g.extras?.productos || [];
         const fac = g.autorizacion ? [g.serie, g.numero_factura].filter(Boolean).join('-') || g.documento : g.documento;
-        const det = ver === g.id ? `<tr class="cg-items"><td colspan="8">${items.length ? `<table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${it.linea || k + 1}</td><td><span class="cg-bs">${it.tipo === 'Servicio' ? 'S' : 'B'}</span> ${esc(it.descripcion || '')}</td><td class="num">${Number(it.cantidad || 0).toLocaleString('es-GT')}</td><td class="num">${m2(it.precio_unitario)}</td><td class="num">${m2(it.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="cg-nota">Este gasto no tiene artículos: se registró a mano o desde un PDF.</p>'}
-          ${g.autorizacion ? `<p class="cg-nota">Autorización ${esc(g.autorizacion)}${g.nit ? ` · NIT ${esc(g.nit)}` : ''}${g.total_factura != null ? ` · Total factura ${g.moneda && g.moneda !== 'GTQ' ? 'US$' : 'Q'} ${m2(g.total_factura)}` : ''}${g.registrado_por ? ` · Registró ${esc(g.registrado_por)}` : ''}</p>` : ''}</td></tr>` : '';
+        const det = ver === g.id ? `<tr class="cg-items"><td colspan="9"><div class="cg-det"><div class="cg-det-i">${items.length ? `<table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${it.linea || k + 1}</td><td><span class="cg-bs">${it.tipo === 'Servicio' ? 'S' : 'B'}</span> ${esc(it.descripcion || '')}</td><td class="num">${Number(it.cantidad || 0).toLocaleString('es-GT')}</td><td class="num">${m2(it.precio_unitario)}</td><td class="num">${m2(it.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="cg-nota">Este gasto no tiene artículos: se registró a mano o desde un PDF.</p>'}
+          ${g.autorizacion ? `<p class="cg-nota">Autorización ${esc(g.autorizacion)}${g.nit ? ` · NIT ${esc(g.nit)}` : ''}${g.total_factura != null ? ` · Total factura ${g.moneda && g.moneda !== 'GTQ' ? 'US$' : 'Q'} ${m2(g.total_factura)}` : ''}${g.registrado_por ? ` · Registró ${esc(g.registrado_por)}` : ''}</p>` : ''}</div>${g.pdf_ruta || g.xml_ruta ? `<div class="cg-prev" data-cg-prev="${g.id}"><span class="cg-nota">Cargando el archivo…</span></div>` : '<div class="cg-prev"><span class="cg-nota">Este gasto no tiene archivo adjunto.</span></div>'}</div></td></tr>` : '';
         return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(g.nit ? `NIT ${g.nit}` : '')}">${esc(g.proveedor || '')}</td><td>${esc(fac || '')}</td><td>${dia(g.fecha)}</td>
-          <td class="num">${m2(g.monto_q)}</td><td class="num">${m2(g.iva_q)}</td><td>${g.al_costo ? 'Sí' : 'No'}</td>
+          <td class="num">${m2(g.monto_q)}</td><td class="num">${m2(g.iva_q)}</td><td class="num cg-tot" title="${esc(g.total_factura != null && g.moneda && g.moneda !== 'GTQ' ? `Factura en US$ ${m2(g.total_factura)}` : '')}"><b>${m2(r2(g.monto_q) + r2(g.iva_q))}</b></td><td>${g.al_costo ? 'Sí' : 'No'}</td>
           <td class="cg-acc">${g.xml_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.xml_ruta)}" title="Ver el XML"><i class="ti ti-file-code" aria-hidden="true"></i></button>` : ''}${g.pdf_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.pdf_ruta)}" title="Ver ${esc(g.pdf_nombre || 'la factura')}"><i class="ti ti-${/\.pdf$/i.test(g.pdf_ruta) ? 'file-type-pdf' : 'photo'}" aria-hidden="true"></i></button>` : ''}
             <button type="button" class="cg-b ${ver === g.id ? 'on' : ''}" data-cg="ver" title="Ver el detalle"><i class="ti ti-eye${ver === g.id ? '-off' : ''}" aria-hidden="true"></i></button>
             ${ed ? '<button type="button" class="cg-b ro" data-cg="quitar" title="Quitar el gasto"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>${det}`;
       }).join('');
-      return `<div class="cg-scroll"><table class="cg-t cg-lista"><colgroup><col class="cg-w10"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w8"><col class="cg-w7"><col class="cg-w5"><col class="cg-wd"></colgroup>
-        <thead><tr><th>Tipo</th><th>Proveedor</th><th>Factura</th><th>Fecha</th><th class="num">Monto Q</th><th class="num">IVA Q</th><th>Al costo</th><th class="cg-acc">Detalle</th></tr></thead>
-        <tbody>${filas || '<tr><td colspan="8" class="tk-vacio">Sin gastos locales.</td></tr>'}</tbody>
-        ${gs.length ? `<tfoot><tr><td colspan="4">Total · ${gs.length} gasto(s) · al costo Q ${m2(tot('monto_q', true))}</td><td class="num">${m2(tot('monto_q'))}</td><td class="num">${m2(tot('iva_q'))}</td><td colspan="2"></td></tr></tfoot>` : ''}</table></div>`;
+      return `<div class="cg-scroll cg-scroll-l"><table class="cg-t cg-lista"><colgroup><col class="cg-w10"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w8"><col class="cg-w7"><col class="cg-w8"><col class="cg-w5"><col class="cg-wd"></colgroup>
+        <thead><tr><th>Tipo</th><th>Proveedor</th><th>Factura</th><th>Fecha</th><th class="num">Monto Q</th><th class="num">IVA Q</th><th class="num">Total Q</th><th>Al costo</th><th class="cg-acc">Detalle</th></tr></thead>
+        <tbody>${filas || '<tr><td colspan="9" class="tk-vacio">Sin gastos locales.</td></tr>'}</tbody>
+        ${gs.length ? `<tfoot><tr><td colspan="4">Total · ${gs.length} gasto(s) · al costo Q ${m2(tot('monto_q', true))}</td><td class="num">${m2(tot('monto_q'))}</td><td class="num">${m2(tot('iva_q'))}</td><td class="num">${m2(tot('monto_q') + tot('iva_q'))}</td><td colspan="2"></td></tr></tfoot>` : ''}</table></div>`;
     }
     function vistaManual() {
       return `<form class="pf-modform com-gas" novalidate><label class="campo"><span>Tipo</span><select name="tipo">${TIPOS.map((x) => `<option>${x}</option>`).join('')}</select></label><label class="campo"><span>Proveedor</span><input name="proveedor"></label><label class="campo"><span>Documento</span><input name="documento"></label><label class="campo"><span>Monto sin IVA Q</span><input type="number" name="monto" step="0.01" min="0"></label><label class="campo"><span>IVA Q</span><input type="number" name="iva" step="0.01" min="0" value="0"></label><label class="pc-check"><input type="checkbox" name="costo" checked> Va al costo</label><button type="submit" class="boton secundario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar gasto</button></form>`;
@@ -258,6 +265,15 @@
           <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>
         ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}`;
     }
+    // Vista previa del archivo de un gasto registrado (enlace firmado del bucket privado).
+    async function vistaPrevia(g) {
+      const caja = cont.querySelector(`[data-cg-prev="${g?.id}"]`); if (!g || !caja) return;
+      const ruta = g.pdf_ruta || g.xml_ruta, r = await sb.storage.from(BUCKET).createSignedUrl(ruta, 600);
+      if (r.error) { caja.innerHTML = `<span class="cg-nota">No se pudo abrir el archivo: ${esc(window.UI.traducirError(r.error))}</span>`; return; }
+      const u = r.data.signedUrl, nombre = esc(g.pdf_nombre || g.xml_nombre || 'archivo');
+      const abrir = `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(ruta)}" title="Abrir en otra pestaña"><i class="ti ti-external-link" aria-hidden="true"></i></button>`;
+      caja.innerHTML = `<div class="cg-prev-cab"><i class="ti ti-paperclip" aria-hidden="true"></i> ${nombre} ${abrir}</div>${/\.(jpe?g|png|webp)$/i.test(ruta) ? `<img src="${u}" alt="Factura ${nombre}">` : /\.pdf$/i.test(ruta) ? `<iframe src="${u}" title="Factura ${nombre}"></iframe>` : '<span class="cg-nota">XML de la factura: ábrelo con el botón.</span>'}`;
+    }
     function pintarTab() { const t = cont.querySelector('.cg-tab'); if (t) t.innerHTML = vista(); }
 
     // ---------- Eventos ----------
@@ -271,7 +287,8 @@
       else if (a === 'rev-quitar') { rev.splice(i, 1); pintarTab(); }
       else if (a === 'rev-limpiar') { rev = []; pintarTab(); }
       else if (a === 'registrar') { if (!ocupado) await registrar(); }
-      else if (a === 'ver') { ver = ver === gid ? null : gid; pintarTab(); }
+      else if (a === 'ver') { ver = ver === gid ? null : gid; pintarTab(); if (ver) vistaPrevia(gastos().find((g) => g.id === ver)); }
+      else if (a === 'rev-ver') { const r = rev[i], f = r?.pdf || r?.xml; if (f) { const u = URL.createObjectURL(f); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); } }
       else if (a === 'abrir') {
         const w = window.open('', '_blank');
         const r = await sb.storage.from(BUCKET).createSignedUrl(b.dataset.ruta, 600);
