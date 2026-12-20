@@ -691,10 +691,10 @@
           const ruta = `${ctx.sel.loc}/${pid}/${Date.now()}-${limpio}`;
           const up = await sb.storage.from(BUCKET).upload(ruta, imagen.nuevo, { contentType: imagen.nuevo.type });
           if (up.error) avisoImg = ' (no se pudo subir la imagen)';
-          else { await sb.from('productos').update({ imagen_ruta: ruta, imagen_nombre: imagen.nuevo.name, imagen_tipo: imagen.nuevo.type }).eq('id', pid); if (actual?.imagen_ruta) await sb.storage.from(BUCKET).remove([actual.imagen_ruta]); }
+          else { await sb.from('productos').update({ imagen_ruta: ruta, imagen_nombre: imagen.nuevo.name, imagen_tipo: imagen.nuevo.type }).eq('id', pid); if (actual?.imagen_ruta && !actual.imagen_ruta.includes('/poliza-')) await sb.storage.from(BUCKET).remove([actual.imagen_ruta]); }
         } else if (imagen.quitar && actual?.imagen_ruta) {
           await sb.from('productos').update({ imagen_ruta: null, imagen_nombre: null, imagen_tipo: null }).eq('id', pid);
-          await sb.storage.from(BUCKET).remove([actual.imagen_ruta]);
+          if (!actual.imagen_ruta.includes('/poliza-')) await sb.storage.from(BUCKET).remove([actual.imagen_ruta]);
         }
         window.FIN.aviso(`${actual ? 'Artículo guardado' : 'Artículo creado'}${avisoImg}${fijoSin ? ` · falta el precio fijo de ${fijoSin.nombre}` : ''}`);
         nuevo = false;

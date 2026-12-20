@@ -9706,3 +9706,22 @@ tr.abierta td { background: var(--acento-fondo); }
 @media (max-width: 1350px) { .ed-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ed-r.ed-b.ed-l2 dd { font-weight: 700; font-size: 11.5px; }
 .ed-2c .ed-r { grid-template-columns: max-content minmax(0, 1fr); gap: 10px; }
+
+/* Importaciones · foto de cada producto importado (script 523) */
+.cxf-c { width: 58px; }
+.cxf-th { text-align: center !important; }
+td.cxf-cel { text-align: center; padding: 3px 4px !important; }
+.cxf { position: relative; display: inline-flex; width: 46px; height: 40px; border-radius: 7px; align-items: center; justify-content: center; vertical-align: middle; }
+.cxf-vacia { border: 1.5px dashed #94a3b8; color: #64748b; cursor: pointer; background: #f8fafc; font-size: 18px; }
+.cxf-vacia:hover { border-color: var(--acento); color: var(--acento); background: #eff6ff; }
+.cxf-no { color: #cbd5e1; font-size: 16px; }
+.cxf-img { width: 46px; height: 40px; padding: 0; border: 1px solid var(--borde); border-radius: 7px; overflow: hidden; background: #f1f5f9; cursor: zoom-in; }
+.cxf-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cxf-mini { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 1px solid var(--borde); display: none; align-items: center; justify-content: center; font-size: 11px; color: var(--acento); cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.cxf-mini { right: -6px; bottom: -5px; } .cxf-x { right: -6px; top: -5px; bottom: auto; color: #dc2626; }
+.cxf:hover .cxf-mini, .cxf:focus-within .cxf-mini { display: inline-flex; }
+.cxf-velo { display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.cxf-grande { position: relative; margin: 0; background: #fff; border-radius: 12px; padding: 10px; max-width: min(92vw, 900px); box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.cxf-grande img { display: block; max-width: 100%; max-height: 78vh; border-radius: 8px; margin: 0 auto; }
+.cxf-grande figcaption { font-size: 13px; color: var(--tenue); padding: 8px 4px 0; }
+.cxf-grande .icono-boton { position: absolute; top: 6px; right: 6px; background: #fff; }
