@@ -377,6 +377,7 @@ window.MODULOS = [
             { id: 'tipos-de-precio', nombre: 'Tipos de precio', icono: 'ti-currency-dollar', descripcion: 'Listas de precio: % de utilidad, % de descuento, factor y estado.' },
             { id: 'presentaciones-productos', nombre: 'Presentación productos', icono: 'ti-box', descripcion: 'Presentaciones en que vienen los productos.', separador: true },
             { id: 'productos-y-servicios', nombre: 'Productos y servicios', icono: 'ti-package', descripcion: 'Definición de artículos: clasificación y tipo, proveedor, presentación, medida, punto mínimo, costo, ubicación, bodega, precios e imagen.' },
+            { id: 'armar-producto', nombre: 'Armar producto', icono: 'ti-puzzle', descripcion: 'Une varios productos del inventario en un producto nuevo: lo crea, saca los componentes de la bodega, ingresa el armado al costo de sus componentes y arma sus precios por tipo de precio.' },
             { id: 'precios-de-venta', nombre: 'Precios de venta', icono: 'ti-tags', descripcion: 'Precio de cada producto en cada tipo de precio: fecha, margen sobre el costo, precio sugerido, vigencia y lista de precios en PDF o Excel.' }
           ]
         }

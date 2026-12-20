@@ -1940,6 +1940,213 @@
    "nota": "Base = precio ÷ 1.12; IVA = precio − base. El margen se calcula sobre el costo: (50.40 − 36.00) ÷ 36.00 = 40.0 %."
   }
  },
+ "armar-producto": {
+  "puntos": [
+   "Une varios productos del inventario en un producto nuevo (un kit o conjunto) en una sola operación.",
+   "Crea el producto (o usa uno que ya existe), saca los componentes de la bodega y ingresa el producto armado al costo de sus componentes.",
+   "Propone los precios de venta de cada tipo de precio con la suma de los precios de sus componentes."
+  ],
+  "pasos": [
+   "Entra a Facturación/Ventas › Catálogos › Productos › Armar producto y elige la empresa.",
+   "Elige la «Bodega» de donde salen los componentes y a donde entra el producto armado.",
+   "Escribe en el buscador el código, código de barras o nombre del producto; «Solo con existencia» muestra solo lo que hay en la bodega.",
+   "Marca con un clic cada producto que forma el producto nuevo; quedan en verde y pasan a «Componentes».",
+   "En «Producto armado» elige «Crear producto nuevo» y escribe su nombre, código, clasificación, tipo, medida y presentación, o elige «Armar un producto que ya existe».",
+   "Escribe las «Unidades a armar» y, en cada componente, la «Cant. por unidad» (cuántas piezas lleva cada unidad armada).",
+   "Revisa la existencia: si un componente no alcanza en la bodega, su fila se marca en rojo y no se puede armar.",
+   "Revisa el «Costo del armado» y el «Costo unitario del producto armado» (suma de cantidad × costo de cada componente).",
+   "Revisa los «Precios de venta por unidad»: cada uno propone la suma de los precios de los componentes en ese tipo; corrígelo si hace falta y mira el margen.",
+   "Presiona «Armar producto» y confirma: se crea el producto, salen los componentes (SALIDA - DESPACHO ARMADO), entra el armado (INGRESO - ARMADO DE PRODUCTO) y se guardan sus precios.",
+   "El armado queda en «Armados registrados» con su número; «Anular» devuelve los componentes a la bodega y saca el producto armado, si todavía hay existencia de él."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Buscar producto",
+      "Campo",
+      "HORNO",
+      "Filtra por código, código de barras o nombre."
+     ],
+     [
+      "Bodega",
+      "Lista",
+      "1 · BODEGA CENTRAL",
+      "Bodega de salida de los componentes y de ingreso del armado."
+     ],
+     [
+      "Solo con existencia",
+      "Casilla",
+      "Marcada",
+      "Oculta los productos sin existencia en la bodega."
+     ],
+     [
+      "Solo marcados",
+      "Casilla",
+      "Sin marcar",
+      "Muestra solo los productos marcados."
+     ]
+    ]
+   },
+   {
+    "grupo": "Producto armado",
+    "filas": [
+     [
+      "Crear producto nuevo / Armar un producto que ya existe",
+      "Opción",
+      "Crear producto nuevo",
+      "Crea el artículo en el catálogo o usa uno ya creado."
+     ],
+     [
+      "Nombre del producto nuevo",
+      "Campo",
+      "KIT HORNO H20 COMPLETO",
+      "Nombre del artículo que se crea."
+     ],
+     [
+      "Unidades a armar",
+      "Número",
+      "2",
+      "Unidades del producto armado que entran a la bodega."
+     ],
+     [
+      "Cant. por unidad",
+      "Número",
+      "2",
+      "Piezas del componente en cada unidad armada."
+     ],
+     [
+      "Precio",
+      "Número",
+      "74,366.89",
+      "Precio de venta por unidad en cada tipo de precio."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Armar producto",
+      "Botón",
+      "—",
+      "Hace las cuatro operaciones en una sola transacción."
+     ],
+     [
+      "Limpiar",
+      "Botón",
+      "—",
+      "Quita todas las marcas."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "—",
+      "Revierte un armado vigente con su motivo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Costo de cada componente",
+    "Precio de costo del producto",
+    "—",
+    "Base del costo del producto armado."
+   ],
+   [
+    "Precio sugerido",
+    "Suma de precios de componentes",
+    "—",
+    "Se puede corregir antes de armar."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Kit de horno armado con 3 componentes (2 unidades)",
+   "columnas": [
+    "Componente",
+    "Cant. por unidad",
+    "Cant. total",
+    "Costo unit. Q",
+    "Costo total Q"
+   ],
+   "filas": [
+    [
+     "HORNO ROTATIVO H20",
+     "1",
+     "2",
+     "45,921.90",
+     "91,843.80"
+    ],
+    [
+     "PARTE DE HORNO H20 (CARRO)",
+     "2",
+     "4",
+     "2,041.45",
+     "8,165.80"
+    ],
+    [
+     "KIT QUEMADOR MAX-40",
+     "1",
+     "2",
+     "6,333.74",
+     "12,667.48"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "112,677.08"
+   ],
+   "nota": "Costo unitario del kit = 112,677.08 ÷ 2 = Q 56,338.54. Precio NORMAL propuesto = 60,616.91 + 2 × 2,694.72 + 8,360.54 = Q 74,366.89 (margen 32.0 %)."
+  },
+  "resultado": {
+   "titulo": "Lo que registra el armado No. 2",
+   "puntos": [
+    "Producto nuevo KIT HORNO H20 COMPLETO con costo Q 56,338.54.",
+    "Kardex de cada componente: SALIDA - DESPACHO ARMADO 2.",
+    "Kardex del kit: INGRESO - ARMADO DE PRODUCTO, 2 unidades a Q 56,338.54.",
+    "Precios del kit en NORMAL, PRECIO OFERTA y PREFERENCIAL."
+   ],
+   "columnas": [
+    "Movimiento",
+    "Producto",
+    "Cantidad",
+    "Costo Q"
+   ],
+   "filas": [
+    [
+     "SALIDA - DESPACHO ARMADO",
+     "HORNO ROTATIVO H20",
+     "-2",
+     "91,843.80"
+    ],
+    [
+     "SALIDA - DESPACHO ARMADO",
+     "PARTE DE HORNO H20 (CARRO)",
+     "-4",
+     "8,165.80"
+    ],
+    [
+     "SALIDA - DESPACHO ARMADO",
+     "KIT QUEMADOR MAX-40",
+     "-2",
+     "12,667.48"
+    ],
+    [
+     "INGRESO - ARMADO DE PRODUCTO",
+     "KIT HORNO H20 COMPLETO",
+     "2",
+     "112,677.08"
+    ]
+   ],
+   "nota": "El valor del inventario no cambia: lo que sale en componentes entra en el producto armado."
+  },
+  "nota": "Requiere el script 524 en Supabase."
+ },
  "precios-de-venta": {
   "puntos": [
    "Precio de cada producto en cada tipo de precio: fecha, precio, margen sobre el costo, precio sugerido y vigencia; lista de precios en PDF o Excel."
