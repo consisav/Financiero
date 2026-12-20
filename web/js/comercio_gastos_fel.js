@@ -16,11 +16,12 @@
   const base = (n) => String(n || '').split(/[\\/›]/).pop().trim().replace(/\.[^.]+$/, '').toLowerCase();
   const dia = (f) => { if (!f) return '—'; const s = String(f).slice(0, 10).split('-'); return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : f; };
   const falta514 = (e) => /autorizacion|numero_factura|xml_ruta|extras|origen|registrado_/.test(e?.message || '') && /column|columna|schema/i.test(e?.message || '');
+  const VALE = ['NUEVA', 'PDF', 'LEIDA'];
   const proponer = (x) => { const t = sinAcento(`${x.nombre_emisor} ${(x.items || []).map((i) => i.descripcion).join(' ')}`); return (REGLAS.find(([re]) => re.test(t)) || [0, 'OTROS'])[1]; };
 
   function controlador({ ctx, cont, poliza, gastos, recargar, costeo }) {
     const { sb } = ctx;
-    let rev = [], ocupado = false, ver = null, manual = false, sat = null;
+    let rev = [], avance = '', ocupado = false, ver = null, manual = false, sat = null;
     const yo = () => String(window.FIN.perfil?.()?.usuario || window.FIN.perfil?.()?.nombre || '').toUpperCase() || null;
     const liquidada = () => poliza()?.estado === 'LIQUIDADA';
     const editable = () => ctx.admin && ['REGISTRADA', 'LIQUIDADA'].includes(poliza()?.estado);
@@ -64,8 +65,8 @@
     async function leer(files) {
       if (!editable()) return aviso('Los gastos solo se agregan a una póliza registrada o liquidada.');
       if (!window.CARGA_XML_FEL) return aviso('No se cargó el lector de XML FEL.');
-      const lista = [...files], xmls = lista.filter((f) => /\.(xml|zip)$/i.test(f.name)), pdfs = lista.filter((f) => /\.pdf$/i.test(f.name));
-      const otros = lista.filter((f) => !/\.(xml|zip|pdf)$/i.test(f.name));
+      const lista = [...files], xmls = lista.filter((f) => /\.(xml|zip)$/i.test(f.name)), pdfs = lista.filter((f) => /\.(pdf|jpe?g|png|webp)$/i.test(f.name));
+      const otros = lista.filter((f) => !/\.(xml|zip|pdf|jpe?g|png|webp)$/i.test(f.name));
       ocupado = true; pintarTab();
       try {
         const leidos = xmls.length ? await window.CARGA_XML_FEL.leerArchivos(xmls) : [];
@@ -77,20 +78,43 @@
           if (pdf) usados.add(pdf);
           rev.push(fila(x, 'XML', { xml, pdf }));
         });
-        pdfs.filter((f) => !usados.has(f)).forEach((f) => rev.push({ sel: true, origen: 'PDF', x: { nombre_emisor: '', archivo: f.name, items: [] }, pdf: f, tipo: 'OTROS', costo: true, monto: 0, iva: 0, estado: 'PDF', documento: base(f.name).toUpperCase() }));
-        otros.forEach((f) => rev.push({ sel: false, estado: 'ERROR', x: { archivo: f.name }, motivo: 'Solo se aceptan XML, ZIP o PDF.' }));
+        // PDF o foto sin su XML: se interpreta (QR, texto u OCR) y se completa con la compra descargada de la SAT.
+        const solos = pdfs.filter((f) => !usados.has(f));
+        for (const [k, f] of solos.entries()) {
+          avance = `Interpretando ${k + 1} de ${solos.length}: ${f.name}`; pintarTab();
+          rev.push(await interpretar(f));
+        }
+        avance = '';
+        otros.forEach((f) => rev.push({ sel: false, estado: 'ERROR', x: { archivo: f.name }, motivo: 'Solo se aceptan XML, ZIP, PDF o fotos (JPG, PNG).' }));
         await marcarDuplicadas();
       } catch (e) { aviso(window.UI.traducirError(e)); }
       ocupado = false; pintarTab();
     }
+    // Lee un PDF o una foto de factura. Con la autorización busca la factura en las compras de la SAT de la empresa.
+    async function interpretar(f) {
+      const vacia = { sel: true, origen: 'PDF', x: { nombre_emisor: '', archivo: f.name, items: [] }, pdf: f, tipo: 'OTROS', costo: true, monto: 0, iva: 0, estado: 'PDF', documento: base(f.name).toUpperCase() };
+      if (!window.LECTOR_FACTURA) return vacia;
+      let x;
+      try { x = await window.LECTOR_FACTURA.leer(f, (t) => { avance = t; pintarTab(); }); }
+      catch (e) { return { ...vacia, motivo: e?.message || 'No se pudo leer el archivo.' }; }
+      if (x.numero_autorizacion) {
+        const { data } = await sb.from('carga_sat_lineas').select('id, fecha_emision, numero_autorizacion, serie, numero, nit_emisor, nombre_emisor, moneda, gran_total, iva, extras, anulada')
+          .eq('localidad_id', ctx.sel.loc).in('numero_autorizacion', [x.numero_autorizacion, x.numero_autorizacion.toLowerCase()]).limit(1);
+        const s0 = (data || [])[0];
+        if (s0) { const r = fila({ ...s0, items: s0.extras?.productos || [], archivo: f.name }, 'PDF', { pdf: f }); r.satId = s0.id; r.leida = 'SAT'; if (s0.anulada) { r.estado = 'ERROR'; r.sel = false; r.motivo = 'La SAT la reporta anulada.'; } return r; }
+      }
+      if (!x.gran_total) return { ...vacia, x: { ...vacia.x, ...x }, motivo: 'No se encontraron los montos: escríbelos.' };
+      const r = fila(x, 'PDF', { pdf: f });
+      return { ...r, estado: 'LEIDA', proveedor: x.nombre_emisor || '', documento: [x.serie, x.numero].filter(Boolean).join('-') || base(f.name).toUpperCase() };
+    }
     async function subir(file, i, ext) {
       const ruta = `${ctx.sel.loc}/poliza-${poliza().id}/gasto-${Date.now()}-${i}.${ext}`;
-      const up = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: ext === 'pdf' ? 'application/pdf' : 'text/xml', upsert: false });
+      const up = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: ext === 'xml' ? 'text/xml' : file.type || 'application/pdf', upsert: false });
       if (up.error) throw up.error;
       return ruta;
     }
     async function registrar() {
-      const xs = rev.filter((r) => r.sel && ['NUEVA', 'PDF'].includes(r.estado));
+      const xs = rev.filter((r) => r.sel && VALE.includes(r.estado));
       if (!xs.length) return aviso('Marca las facturas que vas a registrar.');
       const sinMonto = xs.find((r) => !(r2(r.monto) > 0));
       if (sinMonto) return aviso(`Escribe el monto de ${sinMonto.x.archivo || sinMonto.x.nombre_emisor}.`);
@@ -100,11 +124,11 @@
         const mios = [];
         try {
           const xmlRuta = r.xml ? await subir(r.xml, i, 'xml') : null; if (xmlRuta) mios.push(xmlRuta);
-          const pdfRuta = r.pdf ? await subir(r.pdf, i, 'pdf') : null; if (pdfRuta) mios.push(pdfRuta);
+          const pdfRuta = r.pdf ? await subir(r.pdf, i, (r.pdf.name.match(/\.([a-z0-9]+)$/i)?.[1] || 'pdf').toLowerCase()) : null; if (pdfRuta) mios.push(pdfRuta);
           const x = r.x;
-          const doc = r.estado === 'PDF' ? (r.documento || null) : [x.serie, x.numero].filter(Boolean).join('-') || null;
+          const doc = ['PDF', 'LEIDA'].includes(r.estado) ? (r.documento || null) : [x.serie, x.numero].filter(Boolean).join('-') || null;
           const reg = {
-            poliza_id: poliza().id, tipo: r.tipo, proveedor: (r.estado === 'PDF' ? r.proveedor : x.nombre_emisor)?.trim().toUpperCase() || null, documento: doc,
+            poliza_id: poliza().id, tipo: r.tipo, proveedor: (['PDF', 'LEIDA'].includes(r.estado) ? r.proveedor : x.nombre_emisor)?.trim().toUpperCase() || null, documento: doc,
             fecha: x.fecha_emision ? String(x.fecha_emision).slice(0, 10) : new Date().toISOString().slice(0, 10), monto_q: r2(r.monto), iva_q: r2(r.iva), al_costo: r.costo,
             nit: x.nit_emisor || null, autorizacion: x.numero_autorizacion || null, serie: x.serie || null, numero_factura: x.numero || null, moneda: x.moneda || 'GTQ',
             total_factura: x.gran_total != null ? r2(x.gran_total) : null, origen: r.origen,
@@ -181,14 +205,14 @@
     }
     function vistaRev() {
       if (!rev.length) return '';
-      const marcadas = rev.filter((r) => r.sel && ['NUEVA', 'PDF'].includes(r.estado));
-      const est = (r) => ({ NUEVA: '<span class="cg-chip ok">Nueva</span>', PDF: '<span class="cg-chip am">PDF · escribe el monto</span>', YA: `<span class="cg-chip am">Ya en ${esc(r.ya)}</span>`, REPETIDA: '<span class="cg-chip am">Repetida</span>', ERROR: `<span class="cg-chip ro" title="${esc(r.motivo || '')}">${esc(r.motivo || 'Error')}</span>` })[r.estado];
+      const marcadas = rev.filter((r) => r.sel && VALE.includes(r.estado));
+      const est = (r) => ({ NUEVA: r.leida === 'SAT' ? '<span class="cg-chip ok" title="Leída del archivo y confirmada con la compra descargada de la SAT">Confirmada SAT</span>' : '<span class="cg-chip ok">Nueva</span>', LEIDA: `<span class="cg-chip az" title="${esc(`Leída ${r.x?.ocr ? 'con OCR de la imagen' : 'del texto del PDF'}${r.x?.fuente?.includes('QR') ? ' y su código QR' : ''}${r.x?.ivaEstimado ? '. El IVA se calculó (12 %).' : ''}`)}">Leída · revisa</span>`, PDF: `<span class="cg-chip am" title="${esc(r.motivo || '')}">Sin datos · escríbelos</span>`, YA: `<span class="cg-chip am">Ya en ${esc(r.ya)}</span>`, REPETIDA: '<span class="cg-chip am">Repetida</span>', ERROR: `<span class="cg-chip ro" title="${esc(r.motivo || '')}">${esc(r.motivo || 'Error')}</span>` })[r.estado];
       const filas = rev.map((r, i) => {
-        const vale = ['NUEVA', 'PDF'].includes(r.estado), x = r.x || {};
-        const arch = [r.xml || r.origen === 'XML' ? '<i class="ti ti-file-code" title="XML" aria-hidden="true"></i>' : '', r.pdf ? '<i class="ti ti-file-type-pdf" title="PDF" aria-hidden="true"></i>' : '', r.origen === 'SAT' ? '<i class="ti ti-cloud-download" title="De la SAT" aria-hidden="true"></i>' : ''].join('');
+        const vale = VALE.includes(r.estado), x = r.x || {}, aMano = ['PDF', 'LEIDA'].includes(r.estado);
+        const arch = [r.xml || r.origen === 'XML' ? '<i class="ti ti-file-code" title="XML" aria-hidden="true"></i>' : '', r.pdf ? `<i class="ti ti-${/\.pdf$/i.test(r.pdf.name) ? 'file-type-pdf' : 'photo'}" title="${esc(r.pdf.name)}" aria-hidden="true"></i>` : '', r.origen === 'SAT' ? '<i class="ti ti-cloud-download" title="De la SAT" aria-hidden="true"></i>' : ''].join('');
         return `<tr class="${vale ? '' : 'cg-off'}" data-cg-i="${i}"><td class="cg-c"><input type="checkbox" data-cg-r="sel" ${r.sel ? 'checked' : ''} ${vale ? '' : 'disabled'} aria-label="Incluir"></td>
-          <td title="${esc(`${x.nombre_emisor || ''}${x.nit_emisor ? ` · NIT ${x.nit_emisor}` : ''}\n${x.archivo || ''}`)}">${r.estado === 'PDF' ? `<input class="cg-in" data-cg-r="proveedor" value="${esc(r.proveedor || '')}" placeholder="Proveedor">` : esc(x.nombre_emisor || x.archivo || '')}</td>
-          <td>${r.estado === 'PDF' ? `<input class="cg-in" data-cg-r="documento" value="${esc(r.documento || '')}">` : esc([x.serie, x.numero].filter(Boolean).join('-'))} ${arch}</td>
+          <td title="${esc(`${x.nombre_emisor || ''}${x.nit_emisor ? ` · NIT ${x.nit_emisor}` : ''}\n${x.archivo || ''}`)}">${aMano ? `<input class="cg-in" data-cg-r="proveedor" value="${esc(r.proveedor || '')}" placeholder="Proveedor">` : esc(x.nombre_emisor || x.archivo || '')}</td>
+          <td>${aMano ? `<input class="cg-in" data-cg-r="documento" value="${esc(r.documento || '')}">` : esc([x.serie, x.numero].filter(Boolean).join('-'))} ${arch}</td>
           <td>${dia(x.fecha_emision)}</td>
           <td>${vale ? `<select data-cg-r="tipo" aria-label="Tipo de gasto">${TIPOS.map((t) => `<option ${t === r.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '—'}</td>
           <td class="num">${vale ? `<input type="number" step="0.01" min="0" class="cg-in cg-num" data-cg-r="monto" value="${r2(r.monto) || ''}" aria-label="Monto sin IVA">` : m2(r.monto)}${r.usd ? `<small>US$ × ${tc()}</small>` : ''}</td>
@@ -212,7 +236,7 @@
           ${g.autorizacion ? `<p class="cg-nota">Autorización ${esc(g.autorizacion)}${g.nit ? ` · NIT ${esc(g.nit)}` : ''}${g.total_factura != null ? ` · Total factura ${g.moneda && g.moneda !== 'GTQ' ? 'US$' : 'Q'} ${m2(g.total_factura)}` : ''}${g.registrado_por ? ` · Registró ${esc(g.registrado_por)}` : ''}</p>` : ''}</td></tr>` : '';
         return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(g.nit ? `NIT ${g.nit}` : '')}">${esc(g.proveedor || '')}</td><td>${esc(fac || '')}</td><td>${dia(g.fecha)}</td>
           <td class="num">${m2(g.monto_q)}</td><td class="num">${m2(g.iva_q)}</td><td>${g.al_costo ? 'Sí' : 'No'}</td>
-          <td class="cg-acc">${g.xml_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.xml_ruta)}" title="Ver el XML"><i class="ti ti-file-code" aria-hidden="true"></i></button>` : ''}${g.pdf_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.pdf_ruta)}" title="Ver el PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></button>` : ''}
+          <td class="cg-acc">${g.xml_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.xml_ruta)}" title="Ver el XML"><i class="ti ti-file-code" aria-hidden="true"></i></button>` : ''}${g.pdf_ruta ? `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(g.pdf_ruta)}" title="Ver ${esc(g.pdf_nombre || 'la factura')}"><i class="ti ti-${/\.pdf$/i.test(g.pdf_ruta) ? 'file-type-pdf' : 'photo'}" aria-hidden="true"></i></button>` : ''}
             <button type="button" class="cg-b ${ver === g.id ? 'on' : ''}" data-cg="ver" title="Ver el detalle"><i class="ti ti-eye${ver === g.id ? '-off' : ''}" aria-hidden="true"></i></button>
             ${ed ? '<button type="button" class="cg-b ro" data-cg="quitar" title="Quitar el gasto"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>${det}`;
       }).join('');
@@ -230,8 +254,8 @@
         ${ed ? `<span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button>${liquidada() ? '' : `<button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button>`}</span>` : ''}</div>`;
       if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}`;
       return `${cab}${liquidada() ? '<p class="cg-aviso cg-info"><i class="ti ti-calculator" aria-hidden="true"></i> Póliza liquidada: al registrar o quitar gastos se recalcula su costo (se pide confirmar el costo nuevo). Si ya tiene partida contable, primero hay que anularla.</p>' : ''}${manual && !liquidada() ? vistaManual() : ''}
-        <label class="cg-drop ${ocupado ? 'ocupado' : ''}"><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? 'Trabajando…' : 'Arrastra aquí las facturas de los gastos en el país'}</b><small>XML FEL, PDF o un ZIP con varias. Del XML se leen emisor, número, fecha, monto, IVA y artículos; el PDF con el mismo nombre se le adjunta.</small></span>
-          <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf" data-cg-archivos hidden></label>
+        <label class="cg-drop ${ocupado ? 'ocupado' : ''}"><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? esc(avance || 'Trabajando…') : 'Arrastra aquí las facturas de los gastos en el país'}</b><small>XML FEL, PDF, fotos (JPG, PNG) o un ZIP. El XML trae todos los datos; el PDF o la foto se interpretan (código QR, texto y OCR) y se confirman con las compras de la SAT. Revisa los montos leídos.</small></span>
+          <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>
         ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}`;
     }
     function pintarTab() { const t = cont.querySelector('.cg-tab'); if (t) t.innerHTML = vista(); }
