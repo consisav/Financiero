@@ -29,7 +29,7 @@
 
   function controlador({ ctx, cont, poliza, gastos, recargar, costeo }) {
     const { sb } = ctx;
-    let rev = [], avance = '', ocupado = false, ver = null, manual = false, sat = null;
+    let rev = [], avance = '', ocupado = false, ver = null, manual = false, sat = null, mover = null;
     const yo = () => String(window.FIN.perfil?.()?.usuario || window.FIN.perfil?.()?.nombre || '').toUpperCase() || null;
     const liquidada = () => poliza()?.estado === 'LIQUIDADA';
     const editable = () => ctx.admin && ['REGISTRADA', 'LIQUIDADA'].includes(poliza()?.estado);
@@ -366,12 +366,12 @@
     function vista() {
       const ed = editable(), p = poliza(), gs = gastos();
       const cab = `<div class="cg-cab"><b><i class="ti ti-receipt" aria-hidden="true"></i> Gastos locales</b><span class="cg-chip">${gs.length} registrado(s) · Q ${m2(gs.filter((g) => g.al_costo).reduce((t, g) => t + Number(g.monto_q || 0), 0))} al costo</span>${ed && liquidada() ? '<span class="cg-chip az" title="Póliza liquidada: al registrar o quitar gastos se recalcula su costo (se pide confirmar el costo nuevo). Si ya tiene partida contable, primero hay que anularla."><i class="ti ti-calculator" aria-hidden="true"></i> Liquidada: recalcula el costo</span>' : ''}
-        ${ed ? `<span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button>${liquidada() ? '' : `<button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button>`}</span>` : ''}</div>`;
+        ${ed ? `<span class="cg-cab-b">${gs.length ? `<button type="button" class="boton secundario-sm" data-cg="mover" title="Pasar los gastos registrados a otra póliza registrada"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Mover a otra póliza</button>` : ''}<button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button>${liquidada() ? '' : `<button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button>`}</span>` : ''}</div>`;
       if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}${vistaProrrateo()}`;
       return `${cab}${manual && !liquidada() ? vistaManual() : ''}
         ${rev.length && !ocupado ? '' : `<label class="cg-drop ${ocupado ? 'ocupado' : ''}" title="XML FEL, PDF, fotos (JPG, PNG) o un ZIP. El XML trae todos los datos; el PDF o la foto se interpretan (código QR, texto y OCR) y se confirman con las compras de la SAT. Revisa los montos leídos."><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? esc(avance || 'Trabajando…') : 'Arrastra aquí las facturas de los gastos en el país'}</b>${ocupado ? '' : '<small>XML FEL, PDF, foto o ZIP: se leen y se confirman con la SAT.</small>'}</span>
           <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>`}
-        ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}${vistaProrrateo()}`;
+        ${mover ? vistaMover() : ''}${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}${vistaProrrateo()}`;
     }
     // Vista previa del archivo de un gasto registrado (enlace firmado del bucket privado).
     async function vistaPrevia(g) {
@@ -382,6 +382,40 @@
       const abrir = `<button type="button" class="cg-b" data-cg="abrir" data-ruta="${esc(ruta)}" title="Abrir en otra pestaña"><i class="ti ti-external-link" aria-hidden="true"></i></button>`;
       caja.innerHTML = `<div class="cg-prev-cab"><i class="ti ti-paperclip" aria-hidden="true"></i> ${nombre} ${abrir}</div>${/\.(jpe?g|png|webp)$/i.test(ruta) ? `<img src="${u}" alt="Factura ${nombre}">` : /\.pdf$/i.test(ruta) ? `<iframe src="${u}" title="Factura ${nombre}"></iframe>` : '<span class="cg-nota">XML de la factura: ábrelo con el botón.</span>'}`;
     }
+    // Mover los gastos registrados a otra póliza REGISTRADA de la empresa (facturas cargadas en la póliza equivocada).
+    function vistaMover() {
+      const gs = gastos(), tot = gs.reduce((t, g) => t + Number(g.monto_q || 0), 0);
+      if (!mover.lista.length) return `<div class="cg-mover"><i class="ti ti-info-circle" aria-hidden="true"></i> No hay otra póliza registrada de esta empresa a la cual mover los gastos. <button type="button" class="cg-b" data-cg="mover-x" title="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>`;
+      return `<div class="cg-mover"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Mover los ${gs.length} gasto(s) · Q ${m2(tot)} a la póliza
+        <select data-cg-mover>${mover.lista.map((x) => `<option value="${x.id}" ${mover.destino === x.id ? 'selected' : ''}>No. ${x.numero} · ${esc(x.duca || 'sin DUCA')} · ${esc(x.proveedor_nombre || '')}</option>`).join('')}</select>
+        <button type="button" class="boton primario-sm" data-cg="mover-ok"><i class="ti ti-check" aria-hidden="true"></i> Mover</button><button type="button" class="boton secundario-sm" data-cg="mover-x">Cancelar</button></div>`;
+    }
+    async function abrirMover() {
+      const p = poliza();
+      const { data, error: e } = await sb.from('com_polizas').select('id, numero, duca, proveedor_nombre, estado').eq('localidad_id', ctx.sel.loc).eq('estado', 'REGISTRADA').neq('id', p.id).order('numero', { ascending: false });
+      if (e) return aviso(window.UI.traducirError(e));
+      mover = { lista: data || [], destino: data?.[0]?.id ?? null }; pintarTab();
+    }
+    const CAMPOS_GASTO = ['tipo', 'proveedor', 'documento', 'fecha', 'monto_q', 'iva_q', 'al_costo', 'nit', 'autorizacion', 'serie', 'numero_factura', 'moneda', 'total_factura', 'origen', 'extras', 'xml_ruta', 'xml_nombre', 'pdf_ruta', 'pdf_nombre', 'proveedor_id'];
+    async function moverGastos() {
+      const p = poliza(), d = mover?.lista.find((x) => x.id === mover.destino), gs = gastos(); if (!d || !gs.length) return;
+      const C = costeo([]), liq = liquidada();
+      if (!confirm(`¿Mover los ${gs.length} gasto(s) de la póliza ${p.numero} a la póliza ${d.numero}?${liq ? `
+
+La póliza ${p.numero} está liquidada: su costo se recalcula sin gastos.
+Costo total ${q(p.costo_total_q)} → ${q(C.tot.costo_total_q)}` : ''}
+
+La póliza ${d.numero} los tomará en su costeo.`)) return;
+      const nuevos = gs.map((g) => Object.fromEntries(CAMPOS_GASTO.map((k) => [k, k === 'extras' ? g[k] || {} : g[k] ?? null])));
+      // Primero se agregan en la póliza destino y después se quitan de esta: si algo falla, no se pierde ninguna factura.
+      const r1 = await sb.rpc('com_gastos_actualizar', { p_poliza: d.id, p_nuevos: nuevos, p_quitar: [], p_lineas: [], p_totales: {} });
+      if (r1.error) return aviso(error(r1.error));
+      const r2_ = await sb.rpc('com_gastos_actualizar', { p_poliza: p.id, p_nuevos: [], p_quitar: gs.map((g) => g.id), p_lineas: C.lineas, p_totales: C.tot });
+      if (r2_.error) return aviso(`Los gastos se copiaron a la póliza ${d.numero}, pero no se pudieron quitar de la póliza ${p.numero}: ${error(r2_.error)} Quítalos aquí para no duplicarlos.`);
+      mover = null;
+      aviso(`Se movieron ${gs.length} gasto(s) a la póliza ${d.numero}.${liq ? ` La póliza ${p.numero} se recalculó.` : ''}`);
+      await recargar();
+    }
     function pintarTab() { const t = cont.querySelector('.cg-tab'); if (t) t.innerHTML = vista(); }
 
     // ---------- Eventos ----------
@@ -389,6 +423,9 @@
       const b = e.target.closest('[data-cg]'); if (!b) return false;
       const a = b.dataset.cg, i = Number(b.closest('[data-cg-i]')?.dataset.cgI), gid = Number(b.closest('[data-cg-g]')?.dataset.cgG);
       if (a === 'manual') { manual = !manual; pintarTab(); }
+      else if (a === 'mover') { if (mover) { mover = null; pintarTab(); } else await abrirMover(); }
+      else if (a === 'mover-x') { mover = null; pintarTab(); }
+      else if (a === 'mover-ok') await moverGastos();
       else if (a === 'sat') { if (sat) { sat = null; pintarTab(); } else await buscarSat(); }
       else if (a === 'sat-cerrar') { sat = null; pintarTab(); }
       else if (a === 'sat-agregar') { agregarSat(); await marcarDuplicadas(); pintarTab(); }
@@ -417,6 +454,7 @@
     }
     function change(e) {
       const t = e.target;
+      if (t.matches('[data-cg-mover]')) { if (mover) mover.destino = Number(t.value); return true; }
       if (t.matches('[data-cg-archivos]')) { if (t.files?.length) leer(t.files); t.value = ''; return true; }
       if (t.matches('[data-cg-sat-x]')) { const x = sat?.lista.find((s) => s.id === Number(t.dataset.cgSatX)); if (x) x.marcada = t.checked; return true; }
       if (t.matches('[data-cg-sat]')) { if (!sat) return true; sat[t.dataset.cgSat] = t.value; if (t.dataset.cgSat === 'filtro') pintarTab(); else cargarSat(); return true; }
@@ -436,7 +474,7 @@
 
     // Al cambiar de póliza se descarta la revisión pendiente.
     let polId = null;
-    function html() { const id = poliza()?.id ?? null; if (id !== polId) { polId = id; rev = []; sat = null; ver = null; manual = false; } if (ctx.sel.loc && provLoc !== ctx.sel.loc) cargarProvs().then(pintarTab).catch(() => {}); return `<div class="cg-tab">${vista()}</div>`; }
+    function html() { const id = poliza()?.id ?? null; if (id !== polId) { polId = id; rev = []; sat = null; ver = null; manual = false; mover = null; } if (ctx.sel.loc && provLoc !== ctx.sel.loc) cargarProvs().then(pintarTab).catch(() => {}); return `<div class="cg-tab">${vista()}</div>`; }
     // Bloque del prorrateo solo, para mostrarlo en la pestaña Costeo.
     const prorrateo = () => (gastos().some((x) => x.al_costo) ? vistaProrrateo() : '');
     return { html, click, change, prorrateo };
