@@ -9642,3 +9642,5 @@ tr.abierta td { background: var(--acento-fondo); }
 .cg-est.pe { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #b45309; }
 .cg-est.li { background: color-mix(in srgb, #10b981 16%, transparent); color: #047857; }
 @media (max-width: 1100px) { .crc-grid { grid-template-columns: 1fr; } .crc-campos, .crc-campos-f, .crc-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.crc-tdet input.crc-falta { border-color: #dc2626; box-shadow: 0 0 0 2px color-mix(in srgb, #dc2626 25%, transparent); }
+.crc-tdet input::placeholder { color: var(--tenue); opacity: .7; font-style: italic; }

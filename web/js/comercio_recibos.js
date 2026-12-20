@@ -76,7 +76,7 @@
       window.CUENTAS_XLSX?.ajustarAlto?.(cont);
     }
     const filaDet = (d = {}) => `<tr class="crc-dl"><td><select name="d_tipo">${TIPOS.map((t) => `<option ${d.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td><input name="d_desc" value="${esc(d.descripcion || '')}" placeholder="Detalle del gasto" maxlength="200"></td>
-      <td class="num"><input name="d_monto" type="number" step="0.01" min="0" value="${d.monto ?? ''}" placeholder="0.00"></td><td class="crc-c"><input name="d_costo" type="checkbox" ${d.al_costo === false ? '' : 'checked'} aria-label="Al costo"></td><td><button type="button" class="cg-b ro" data-rc="quitar-l" title="Quitar la línea">${ico('ti-x')}</button></td></tr>`;
+      <td class="num"><input name="d_monto" type="number" step="0.01" min="0" value="${d.monto ?? ''}" placeholder="Monto" required></td><td class="crc-c"><input name="d_costo" type="checkbox" ${d.al_costo === false ? '' : 'checked'} aria-label="Al costo"></td><td><button type="button" class="cg-b ro" data-rc="quitar-l" title="Quitar la línea">${ico('ti-x')}</button></td></tr>`;
     function vistaNuevo() {
       const p = pol();
       return `<form class="crc-form" novalidate><div class="crc-t">${ico('ti-receipt-2')} Nuevo recibo · póliza No. ${p.numero}<small>Número ${(Math.max(0, ...recibos.map((r) => r.numero)) || 0) + 1} (se confirma al guardar)</small></div>
@@ -157,7 +157,8 @@
       const t = el.proveedor.value.trim(), pv = provs.find((x) => `${x.nombre_comercial} — ${x.codigo}` === t || String(x.codigo) === t || x.nombre_comercial === t.toUpperCase());
       const det = [...fm.querySelectorAll('tr.crc-dl')].map((tr) => ({ tipo: tr.querySelector('[name=d_tipo]').value, descripcion: tr.querySelector('[name=d_desc]').value.trim(), monto: r2(num(tr.querySelector('[name=d_monto]').value)), al_costo: tr.querySelector('[name=d_costo]').checked }));
       if (!t) { err.textContent = 'Elige el proveedor.'; return el.proveedor.focus(); }
-      const malo = det.findIndex((d) => !(d.monto > 0)); if (malo >= 0) { err.textContent = `Escribe el monto del gasto ${malo + 1}.`; return; }
+      fm.querySelectorAll('.crc-falta').forEach((x) => x.classList.remove('crc-falta'));
+      const malo = det.findIndex((d) => !(d.monto > 0)); if (malo >= 0) { const i = fm.querySelectorAll('[name=d_monto]')[malo]; i.classList.add('crc-falta'); i.focus(); err.textContent = `Falta el monto del gasto ${malo + 1} (${det[malo].tipo}): escríbelo en la columna «Monto Q» antes de guardar.`; return; }
       const total = r2(det.reduce((s, d) => s + d.monto, 0));
       const nuevos = det.map((d, i) => ({ id: -1 - i, al_costo: d.al_costo, monto_q: d.monto, iva_q: 0 }));
       const c = costeo([...gastosPol, ...nuevos]);
@@ -232,7 +233,7 @@
     }
     const totalForm = () => { const fm = cont.querySelector('.crc-form'); if (!fm) return; fm.querySelector('.crc-total').textContent = m2([...fm.querySelectorAll('[name=d_monto]')].reduce((s, i) => s + num(i.value), 0)); };
 
-    cont.addEventListener('input', (e) => { if (e.target.name === 'd_monto') totalForm(); });
+    cont.addEventListener('input', (e) => { if (e.target.name === 'd_monto') { e.target.classList.remove('crc-falta'); totalForm(); } });
     cont.addEventListener('change', (e) => {
       const t = e.target;
       if (t.matches('[data-rc-fac]')) { if (t.files.length) leerFactura(t.files); return; }
