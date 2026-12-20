@@ -61,15 +61,29 @@
   const etqProd = (p) => `${p.nombre} — ${p.codigo_producto || p.codigo}`;
 
   // ---------- Costeo ----------
+  // Reparte un total entre las líneas según su participación, al centavo: los centavos que sobran del redondeo
+  // van a las líneas con mayor fracción, así la suma de las líneas es exactamente el total.
+  function repartir(total, partes) {
+    const cents = Math.round((Number(total) || 0) * 100), crudo = partes.map((s) => s * cents), piso = crudo.map(Math.floor);
+    let resto = cents - sum(piso);
+    crudo.map((c, i) => [c - piso[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (resto > 0) { piso[i] += 1; resto -= 1; } });
+    return piso.map((c) => c / 100);
+  }
+  // Participación de cada línea en el prorrateo de la póliza (valor FOB, peso o cantidad).
+  function participacion(p, lineas) {
+    const base = (l) => (p.metodo_prorrateo === 'PESO' ? num(l.peso) : p.metodo_prorrateo === 'CANTIDAD' ? num(l.cantidad) : num(l.fob_moneda));
+    const bs = lineas.map(base), tb = sum(bs);
+    return { bases: bs, partes: tb ? bs.map((b) => b / tb) : lineas.map(() => 1 / (lineas.length || 1)) };
+  }
   function costear(p, lineas, gastos, B) {
     const k = num(p.tipo_cambio) || 1;
-    const base = (l) => (p.metodo_prorrateo === 'PESO' ? num(l.peso) : p.metodo_prorrateo === 'CANTIDAD' ? num(l.cantidad) : num(l.fob_moneda));
-    const tb = sum(lineas.map(base)) || 1;
+    const { partes } = participacion(p, lineas);
     const gTot = sum(gastos.filter((g) => g.al_costo).map((g) => g.monto_q));
-    const ls = lineas.map((l) => {
-      const sh = base(l) / tb, pa = B.partidas.find((x) => x.id === l.partida_id);
-      const fob = num(l.fob_moneda) * k, flete = num(p.flete_moneda) * k * sh, seguro = num(p.seguro_moneda) * k * sh, cif = fob + flete + seguro;
-      const daiPct = num(pa?.dai), dai = cif * daiPct / 100, iva = (cif + dai) * (pa ? num(pa.iva) : 12) / 100, gastosL = gTot * sh, costo = cif + dai + gastosL;
+    const fleteL = repartir(num(p.flete_moneda) * k, partes), seguroL = repartir(num(p.seguro_moneda) * k, partes), gastosA = repartir(gTot, partes);
+    const ls = lineas.map((l, i) => {
+      const pa = B.partidas.find((x) => x.id === l.partida_id);
+      const fob = r2(num(l.fob_moneda) * k), flete = fleteL[i], seguro = seguroL[i], cif = r2(fob + flete + seguro);
+      const daiPct = num(pa?.dai), dai = r2(cif * daiPct / 100), iva = r2((cif + dai) * (pa ? num(pa.iva) : 12) / 100), gastosL = gastosA[i], costo = r2(cif + dai + gastosL);
       return { id: l.id, fob_q: r2(fob), flete_q: r2(flete), seguro_q: r2(seguro), cif_q: r2(cif), dai_pct: daiPct, dai_q: r2(dai), iva_q: r2(iva), gastos_q: r2(gastosL), costo_total_q: r2(costo), costo_unitario_q: r4(costo / (num(l.cantidad) || 1)) };
     });
     const S = (key) => r2(sum(ls.map((x) => x[key])));
@@ -237,7 +251,12 @@
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
     // Gastos locales con su factura (XML FEL / PDF / compras SAT): comercio_gastos_fel.js, script 514.
-    const GL = window.COM_GASTOS.controlador({ ctx, cont, poliza: () => (nueva ? null : actual), gastos: () => gastos, recargar: () => { D.estado.tab = 'gastos'; return cargar(); }, costeo: (gs) => { const C = costear(actual, lineas, gs, B); return { lineas: C.lineas, tot: C.tot }; } });
+    const GL = window.COM_GASTOS.controlador({ ctx, cont, poliza: () => (nueva ? null : actual), gastos: () => gastos, recargar: () => { D.estado.tab = 'gastos'; return cargar(); }, costeo: (gs) => {
+      const C = costear(actual, lineas, gs, B), P = participacion(actual, lineas);
+      return { lineas: C.lineas, tot: C.tot, metodo: actual.metodo_prorrateo || 'VALOR', moneda: ctx.moneda(actual.moneda_id)?.iso || 'ME',
+        productos: lineas.map((l, i) => ({ id: l.id, linea: l.linea, descripcion: l.descripcion, cantidad: num(l.cantidad), base: P.bases[i], parte: P.partes[i] })),
+        reparto: (monto) => repartir(monto, P.partes) };
+    } });
     const AX = adjuntosDoc({ ctx, cont, tabla: 'com_poliza_adjuntos', fk: 'poliza_id', operacion: 'IMPORTACIÓN', carpeta: 'poliza', script: '457', registro: () => (nueva ? null : actual), recargar: () => { D.estado.tab = 'adjuntos'; return cargar(); } });
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {

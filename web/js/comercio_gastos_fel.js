@@ -239,7 +239,7 @@
       const filas = gs.map((g) => {
         const items = g.extras?.productos || [];
         const fac = g.autorizacion ? [g.serie, g.numero_factura].filter(Boolean).join('-') || g.documento : g.documento;
-        const det = ver === g.id ? `<tr class="cg-items"><td colspan="9"><div class="cg-det"><div class="cg-det-i">${items.length ? `<table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${it.linea || k + 1}</td><td><span class="cg-bs">${it.tipo === 'Servicio' ? 'S' : 'B'}</span> ${esc(it.descripcion || '')}</td><td class="num">${Number(it.cantidad || 0).toLocaleString('es-GT')}</td><td class="num">${m2(it.precio_unitario)}</td><td class="num">${m2(it.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="cg-nota">Este gasto no tiene artículos: se registró a mano o desde un PDF.</p>'}
+        const det = ver === g.id ? `<tr class="cg-items"><td colspan="9"><div class="cg-det"><div class="cg-det-i">${repartoGasto(g)}${items.length ? '<b class="cg-sub">Artículos de la factura</b>' : ''}${items.length ? `<table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${it.linea || k + 1}</td><td><span class="cg-bs">${it.tipo === 'Servicio' ? 'S' : 'B'}</span> ${esc(it.descripcion || '')}</td><td class="num">${Number(it.cantidad || 0).toLocaleString('es-GT')}</td><td class="num">${m2(it.precio_unitario)}</td><td class="num">${m2(it.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="cg-nota">Este gasto no tiene artículos: se registró a mano o desde un PDF.</p>'}
           ${g.autorizacion ? `<p class="cg-nota">Autorización ${esc(g.autorizacion)}${g.nit ? ` · NIT ${esc(g.nit)}` : ''}${g.total_factura != null ? ` · Total factura ${g.moneda && g.moneda !== 'GTQ' ? 'US$' : 'Q'} ${m2(g.total_factura)}` : ''}${g.registrado_por ? ` · Registró ${esc(g.registrado_por)}` : ''}</p>` : ''}</div>${g.pdf_ruta || g.xml_ruta ? `<div class="cg-prev" data-cg-prev="${g.id}"><span class="cg-nota">Cargando el archivo…</span></div>` : '<div class="cg-prev"><span class="cg-nota">Este gasto no tiene archivo adjunto.</span></div>'}</div></td></tr>` : '';
         return `<tr data-cg-g="${g.id}" class="${ver === g.id ? 'cg-sel' : ''}"><td>${esc(g.tipo)}</td><td title="${esc(g.nit ? `NIT ${g.nit}` : '')}">${esc(g.proveedor || '')}</td><td>${esc(fac || '')}</td><td>${dia(g.fecha)}</td>
           <td class="num">${m2(g.monto_q)}</td><td class="num">${m2(g.iva_q)}</td><td class="num cg-tot" title="${esc(g.total_factura != null && g.moneda && g.moneda !== 'GTQ' ? `Factura en US$ ${m2(g.total_factura)}` : '')}"><b>${m2(r2(g.monto_q) + r2(g.iva_q))}</b></td><td>${g.al_costo ? 'Sí' : 'No'}</td>
@@ -252,6 +252,41 @@
         <tbody>${filas || '<tr><td colspan="9" class="tk-vacio">Sin gastos locales.</td></tr>'}</tbody>
         ${gs.length ? `<tfoot><tr><td colspan="4">Total · ${gs.length} gasto(s) · al costo Q ${m2(tot('monto_q', true))}</td><td class="num">${m2(tot('monto_q'))}</td><td class="num">${m2(tot('iva_q'))}</td><td class="num">${m2(tot('monto_q') + tot('iva_q'))}</td><td colspan="2"></td></tr></tfoot>` : ''}</table></div>`;
     }
+    // Prorrateo de los gastos al costo en los productos (misma base que el flete y el seguro de la póliza).
+    const METODO = { VALOR: 'valor FOB', PESO: 'peso', CANTIDAD: 'cantidad' };
+    function vistaProrrateo() {
+      if (!costeo) return '';
+      let C, C0;
+      try { C = costeo(gastos()); C0 = costeo([]); } catch { return ''; }
+      if (!C.productos?.length) return '';
+      const gs = gastos().filter((g) => g.al_costo), total = r2(gs.reduce((t, g) => t + Number(g.monto_q || 0), 0));
+      const asignado = r2(C.lineas.reduce((t, l) => t + Number(l.gastos_q || 0), 0)), cuadra = Math.abs(asignado - total) < 0.005;
+      const iva = r2(gastos().reduce((t, g) => t + Number(g.iva_q || 0), 0));
+      const fb = (n) => (C.metodo === 'VALOR' ? m2(n) : Number(n || 0).toLocaleString('es-GT', { maximumFractionDigits: 3 }));
+      const u = (v, q) => (q ? m2(Number(v || 0)) : '—');
+      const filas = C.productos.map((pr, i) => {
+        const l = C.lineas[i], l0 = C0.lineas[i], pc = (pr.parte * 100);
+        return `<tr><td>${pr.linea ?? i + 1}</td><td title="${esc(pr.descripcion || '')}">${esc(pr.descripcion || '')}</td><td class="num">${fb(pr.base)}</td>
+          <td><span class="cg-pc"><span class="cg-bar"><i style="width:${Math.min(100, pc).toFixed(1)}%"></i></span>${pc.toFixed(1)} %</span></td>
+          <td class="num"><b>${m2(l.gastos_q)}</b></td><td class="num">${m2(l.costo_total_q)}</td><td class="num">${u(l0?.costo_unitario_q, pr.cantidad)}</td><td class="num cg-tot"><b>${u(l.costo_unitario_q, pr.cantidad)}</b></td></tr>`;
+      }).join('');
+      return `<div class="cg-pro"><div class="cg-cab"><b><i class="ti ti-arrows-split" aria-hidden="true"></i> Prorrateo de los gastos en los productos</b>
+        <span class="cg-chip">Por ${esc(METODO[C.metodo] || String(C.metodo).toLowerCase())} · igual que flete y seguro</span>
+        <span class="cg-chip">Q ${m2(total)} al costo · IVA Q ${m2(iva)} como crédito fiscal</span>
+        <span class="cg-cuadre ${cuadra ? 'ok' : 'ro'}"><i class="ti ti-${cuadra ? 'circle-check' : 'alert-triangle'}" aria-hidden="true"></i> ${cuadra ? 'Cuadra al centavo' : `Diferencia Q ${m2(total - asignado)}`}</span></div>
+        <div class="cg-scroll cg-scroll-l"><table class="cg-t"><colgroup><col class="cg-wc"><col><col class="cg-w7"><col class="cg-w8"><col class="cg-w7"><col class="cg-w8"><col class="cg-w8"><col class="cg-w8"></colgroup>
+        <thead><tr><th>#</th><th>Producto</th><th class="num">Base ${C.metodo === 'VALOR' ? `FOB ${esc(C.moneda)}` : esc(METODO[C.metodo] || '')}</th><th>Participación</th><th class="num">Gastos Q</th><th class="num">Costo Q</th><th class="num">Unitario sin gastos</th><th class="num">Unitario con gastos</th></tr></thead>
+        <tbody>${filas}</tbody>
+        <tfoot><tr><td colspan="2">Total · ${C.productos.length} producto(s)</td><td class="num">${fb(C.productos.reduce((t, x) => t + Number(x.base || 0), 0))}</td><td>100 %</td><td class="num">${m2(asignado)}</td><td class="num">${m2(C.tot.costo_total_q)}</td><td class="num" colspan="2">sin gastos Q ${m2(C0.tot.costo_total_q)}</td></tr></tfoot></table></div></div>`;
+    }
+    // Cuánto de un gasto le tocó a cada producto.
+    function repartoGasto(g) {
+      if (!costeo || !g.al_costo) return g.al_costo ? '' : '<p class="cg-nota">Este gasto no va al costo: no se prorratea.</p>';
+      let C; try { C = costeo(gastos()); } catch { return ''; }
+      if (!C.productos?.length) return '';
+      const rs = C.reparto(Number(g.monto_q || 0));
+      return `<b class="cg-sub">Reparto de este gasto · Q ${m2(g.monto_q)}</b><table class="cg-t cg-art"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"></colgroup><thead><tr><th>#</th><th>Producto</th><th class="num">%</th><th class="num">Q</th></tr></thead><tbody>${C.productos.map((pr, i) => `<tr><td>${pr.linea ?? i + 1}</td><td>${esc(pr.descripcion || '')}</td><td class="num">${(pr.parte * 100).toFixed(1)}</td><td class="num">${m2(rs[i])}</td></tr>`).join('')}</tbody></table>`;
+    }
     function vistaManual() {
       return `<form class="pf-modform com-gas" novalidate><label class="campo"><span>Tipo</span><select name="tipo">${TIPOS.map((x) => `<option>${x}</option>`).join('')}</select></label><label class="campo"><span>Proveedor</span><input name="proveedor"></label><label class="campo"><span>Documento</span><input name="documento"></label><label class="campo"><span>Monto sin IVA Q</span><input type="number" name="monto" step="0.01" min="0"></label><label class="campo"><span>IVA Q</span><input type="number" name="iva" step="0.01" min="0" value="0"></label><label class="pc-check"><input type="checkbox" name="costo" checked> Va al costo</label><button type="submit" class="boton secundario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar gasto</button></form>`;
     }
@@ -259,11 +294,11 @@
       const ed = editable(), p = poliza(), gs = gastos();
       const cab = `<div class="cg-cab"><b><i class="ti ti-receipt" aria-hidden="true"></i> Gastos locales</b><span class="cg-chip">${gs.length} registrado(s) · Q ${m2(gs.filter((g) => g.al_costo).reduce((t, g) => t + Number(g.monto_q || 0), 0))} al costo</span>
         ${ed ? `<span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button>${liquidada() ? '' : `<button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button>`}</span>` : ''}</div>`;
-      if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}`;
+      if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}${vistaProrrateo()}`;
       return `${cab}${liquidada() ? '<p class="cg-aviso cg-info"><i class="ti ti-calculator" aria-hidden="true"></i> Póliza liquidada: al registrar o quitar gastos se recalcula su costo (se pide confirmar el costo nuevo). Si ya tiene partida contable, primero hay que anularla.</p>' : ''}${manual && !liquidada() ? vistaManual() : ''}
         <label class="cg-drop ${ocupado ? 'ocupado' : ''}"><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? esc(avance || 'Trabajando…') : 'Arrastra aquí las facturas de los gastos en el país'}</b><small>XML FEL, PDF, fotos (JPG, PNG) o un ZIP. El XML trae todos los datos; el PDF o la foto se interpretan (código QR, texto y OCR) y se confirman con las compras de la SAT. Revisa los montos leídos.</small></span>
           <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>
-        ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}`;
+        ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}${vistaProrrateo()}`;
     }
     // Vista previa del archivo de un gasto registrado (enlace firmado del bucket privado).
     async function vistaPrevia(g) {
