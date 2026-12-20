@@ -319,13 +319,33 @@
     }
     // ---------- Ingreso a bodega: confirmaciones, resumen de costos y precios por tipo de precio de Ventas ----------
     const precioTipo = (t, cu, pu) => { const u = num(t.pct_utilidad), dsc = num(t.pct_descuento); return r2(u ? cu * (1 + u / 100) * (1 - dsc / 100) : pu * (1 - dsc / 100)); };
+    // Asociación automática: el producto del inventario cuyo código aparece en la descripción, o cuyo nombre coincide
+    // (todas o casi todas sus palabras están en la descripción de la DUCA). Solo si hay un único mejor candidato.
+    const normTxt = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'CON', 'PARA', 'POR', 'Y', 'EN', 'A', 'AL', 'SIN', 'UN', 'UNA']);
+    const palabras = (t) => normTxt(t).split(' ').filter((w) => w && !VACIAS.has(w));
+    function productoAuto(desc) {
+      const d = normTxt(desc); if (!d) return null;
+      const dw = new Set(palabras(desc)), cods = [];
+      const cand = B.productos.map((p) => {
+        const n = normTxt(p.nombre), c = normTxt(p.codigo_producto);
+        if (n && n === d) return { p, s: 3 };
+        if (c && c.length >= 4 && ` ${d} `.includes(` ${c} `)) { cods.push(p); return { p, s: 2.5 }; }
+        const pw = palabras(p.nombre); if (pw.length < 2) return { p, s: 0 };
+        const hit = pw.filter((w) => dw.has(w)).length, f = hit / pw.length;
+        return { p, s: f >= 0.75 ? f + Math.min(hit, 12) / 100 : 0 };
+      }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+      if (!cand.length || (cand[1] && cand[1].s === cand[0].s)) return null;
+      return cand[0].p;
+    }
     function vistaIngreso(C) {
       const p = actual, I = ingreso, { rs } = preciosDe(C), m = (v) => fmt.monto(num(v)), TP = I.tipos;
       const P = D.pestanas(), nDoc = num(P?.tabs.find((o) => o.k === 'documentos')?.n), nAdj = num(AX.n());
-      const filas = rs.map(({ l, d, pu, cant }) => { const cu = d / cant, pr = B.productos.find((x) => x.id === l.producto_id);
-        return `<tr data-ing="${l.id}"><td class="cxc-n">${l.linea}</td><td class="cxc-p"><div title="${esc(l.descripcion)}">${esc(l.descripcion)}</div><input class="cin-prod ${pr ? '' : 'cxi-falta'}" list="com-prods-ing" value="${esc(pr ? etqProd(pr) : '')}" placeholder="Vincular producto del inventario…" aria-label="Producto del inventario de la línea ${l.linea}"></td>
+      const filas = rs.map(({ l, d, pu, cant }) => { const cu = d / cant, pv = B.productos.find((x) => x.id === l.producto_id), au = pv ? null : productoAuto(l.descripcion), pr = pv || au;
+        return `<tr data-ing="${l.id}"><td class="cxc-n">${l.linea}</td><td class="cxc-p"><div title="${esc(l.descripcion)}">${esc(l.descripcion)}${au ? ' <small class="cin-auto" title="Asociado automáticamente por la descripción: revísalo antes de cargar">automático</small>' : ''}</div><input class="cin-prod ${pr ? '' : 'cxi-falta'} ${au ? 'cin-sug' : ''}" list="com-prods-ing" value="${esc(pr ? etqProd(pr) : '')}" placeholder="Vincular producto del inventario…" aria-label="Producto del inventario de la línea ${l.linea}"></td>
           <td class="num">${cant.toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td><td class="num cxc-f">${m(d)}</td><td class="num">${m(cu)}</td><td class="num cxc-u">${m(pu)}</td>
           ${TP.map((t) => `<td class="num cin-tp"><input type="number" step="0.01" min="0" data-tp="${t.id}" value="${precioTipo(t, cu, pu).toFixed(2)}" aria-label="Precio ${esc(t.nombre)} de la línea ${l.linea}"></td>`).join('')}</tr>`; }).join('');
+      const nAuto = (filas.match(/class="cin-auto"/g) || []).length, nFalta = (filas.match(/cin-prod cxi-falta/g) || []).length;
       const sinTipos = I.faltaTipos ? '<p class="cpr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> No se pudieron leer los tipos de precio de Ventas.</p>'
         : !TP.length ? '<p class="cpr-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> La empresa no tiene tipos de precio activos en Ventas › Catálogos: solo se cargará el costo.</p>' : '';
       return `<div class="modal-velo cin-velo"><form class="modal cin" role="dialog" aria-modal="true" aria-label="Ingreso a bodega" novalidate>
@@ -335,7 +355,7 @@
             ${D.avisoIngreso() ? `<p class="cin-lev"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(D.avisoIngreso())}</p>` : ''}</div>
           <label class="cin-ck"><input type="checkbox" name="ing_docs"> <span><b>1.</b> Confirmo que se ingresaron todos los documentos relacionados a la importación</span><small>Documentos ${nDoc} · Adjuntos ${nAdj}</small></label>
           <label class="cin-ck"><input type="checkbox" name="ing_gastos"> <span><b>2.</b> Confirmo que se ingresaron todos los gastos</span><small>${gastos.length} factura(s) · ${q(C.tot.gastos_q)} al costo</small></label>
-          <h3 class="cin-t"><b>3.</b> Resumen de productos a ingresar al inventario</h3>${sinTipos}
+          <h3 class="cin-t"><b>3.</b> Resumen de productos a ingresar al inventario${nAuto ? `<small class="cin-auto-n"><i class="ti ti-wand" aria-hidden="true"></i> ${nAuto} producto(s) asociados automáticamente · revísalos${nFalta ? ` · ${nFalta} sin asociar` : ''}</small>` : nFalta ? `<small class="cin-auto-n cin-falta-n">${nFalta} sin asociar</small>` : ''}</h3>${sinTipos}
           <div class="du-tabla cxc-tabla cin-tabla"><table><thead><tr><th>#</th><th>Producto</th><th class="num">Cant.</th><th class="num">Costo<small>total</small></th><th class="num">Costo<small>unitario</small></th><th class="num" title="Precio de venta sugerido de la pestaña Precios">Precio<small>sugerido</small></th>
             ${TP.map((t) => `<th class="num cin-tp" title="${esc(t.nombre)}${num(t.pct_utilidad) ? ` · utilidad ${num(t.pct_utilidad)} %` : ' · sin % de utilidad: parte del precio sugerido'}${num(t.pct_descuento) ? ` · descuento ${num(t.pct_descuento)} %` : ''}">${esc(t.nombre)}<small>${num(t.pct_utilidad) ? `${num(t.pct_utilidad)} %` : 'sugerido'}</small></th>`).join('')}</tr></thead>
             <tbody>${filas}</tbody>
@@ -442,7 +462,7 @@
       incoterm: el.incoterm.value || null, moneda_id: Number(el.moneda_id.value) || null, tipo_cambio: num(el.tipo_cambio.value) || 1, aduana_id: Number(el.aduana_id.value) || null, agente_id: Number(el.agente_id.value) || null, transportista_id: Number(el.transportista_id.value) || null,
       documento_transporte: el.documento_transporte.value.trim() || null, contenedor: el.contenedor.value.trim() || null, flete_moneda: num(el.flete_moneda.value), seguro_moneda: num(el.seguro_moneda.value), metodo_prorrateo: el.metodo_prorrateo.value, bodega_id: Number(el.bodega_id.value) || null, observaciones: el.observaciones.value.trim() || null,
       proveedor_id: B.proveedores.find((x) => x.nombre_comercial === el.proveedor_nombre.value.trim())?.id || null });
-    cont.addEventListener('change', (e) => { if (e.target.closest('.cin')) return ingListo(); if (GL.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
+    cont.addEventListener('change', (e) => { if (e.target.closest('.cin')) { if (e.target.classList.contains('cin-prod')) e.target.classList.toggle('cxi-falta', !e.target.value.trim()); return ingListo(); } if (GL.change(e)) return; if (AX.change(e)) return; if (D.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; const n = e.target.name; if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (n === 'estado') { f.estado = e.target.value; return cargar(null); } if (n === 'pol') { nueva = false; return cargar(Number(e.target.value)); } });
     cont.addEventListener('submit', async (e) => {
       if (e.target.matches('.du-etapa-form')) return D.submit(e);
       if (e.target.matches('.cxa-form')) return AX.submit(e);

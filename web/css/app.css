@@ -9548,3 +9548,7 @@ tr.abierta td { background: var(--acento-fondo); }
 .cin-err:empty { display: none; }
 .cin-pie .boton[disabled] { opacity: .5; cursor: not-allowed; }
 .cin-velo { padding: 3vh 16px; }
+.cin-auto { display: inline-block; font-size: 10px; font-weight: 600; color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, transparent); border-radius: 6px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
+.cin-prod.cin-sug { border-color: var(--acento); }
+.cin-auto-n { margin-left: 10px; font-size: 12px; font-weight: 500; color: var(--acento); }
+.cin-falta-n { color: var(--peligro, #dc2626); }
