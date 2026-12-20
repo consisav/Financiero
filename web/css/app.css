@@ -9460,3 +9460,15 @@ tr.abierta td { background: var(--acento-fondo); }
 .cg-cab .boton { height: 28px; } .cg-lista .cg-b { width: 24px; height: 22px; }
 .fin-version { position: fixed; right: 18px; bottom: 18px; z-index: 9999; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 10px; background: #0f2a4a; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 13.5px; }
 .fin-version i { font-size: 18px; }
+/* Revisión en una línea y prorrateo por factura. */
+.cg-emi-l { display: flex; align-items: center; gap: 6px; min-width: 0; } .cg-emi-l .cg-pv-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .cg-emi-l .cg-in { flex: 1; min-width: 0; }
+.cg-pv-m { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px; }
+.cg-pv-m i { margin: 0 !important; color: inherit !important; font-size: 12px; }
+.cg-pv-m.ok { background: #dcfce7; color: #166534; } .cg-pv-m.az { background: var(--acento-fondo); color: var(--acento); } .cg-pv-m.ro { background: #fee2e2; color: #b91c1c; }
+.cg-revt input.cg-nit { width: 100%; }
+.cg-matriz th.cg-fn, .cg-matriz td.cg-fn { background: color-mix(in srgb, var(--acento-fondo) 55%, transparent); color: var(--acento); font-style: italic; }
+.cg-matriz th { text-overflow: ellipsis; overflow: hidden; }
+.cg-wk { width: 50px; } .cg-wa { width: 60px; }
+.cg-revt .cg-in, .cg-revt select { height: 24px; } .cg-revt td { padding: 2px 5px; }
+.cg-rev.sobre { outline: 2px dashed var(--acento); outline-offset: 2px; }
+.cg-mas { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }

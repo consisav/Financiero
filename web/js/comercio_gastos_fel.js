@@ -52,6 +52,15 @@
       provs = { nit: new Map(), id: new Map() }; provLoc = ctx.sel.loc;
       (data || []).forEach((v) => { provs.id.set(v.id, v); const k = nitNormal(v.nit); if (k && (!provs.nit.has(k) || v.estado === 'ACTIVO' && provs.nit.get(k).estado !== 'ACTIVO')) provs.nit.set(k, v); });
     }
+    let propios = null;
+    async function cargarPropios() {
+      if (propios?.loc === ctx.sel.loc) return propios;
+      const { data } = await sb.from('sat_emisores').select('nit, nombre_emisor').eq('localidad_id', ctx.sel.loc).maybeSingle();
+      const l = ctx.localidad?.(ctx.sel.loc);
+      propios = { loc: ctx.sel.loc, nit: data?.nit || l?.nit || '', nombre: data?.nombre_emisor || l?.nombre_comercial || '' };
+      return propios;
+    }
+    const esPropio = (n) => !!propios?.nit && nitNormal(n) === nitNormal(propios.nit);
     const nitDe = (r) => (r.nit != null ? r.nit : r.x?.nit_emisor || '');
     const provDe = (r) => provs?.nit.get(nitNormal(nitDe(r))) || null;
     const nombreDe = (r) => ((['PDF', 'LEIDA'].includes(r.estado) ? r.proveedor : r.x?.nombre_emisor) || '').trim().toUpperCase();
@@ -89,7 +98,7 @@
       const otros = lista.filter((f) => !/\.(xml|zip|pdf|jpe?g|png|webp)$/i.test(f.name));
       ocupado = true; pintarTab();
       try {
-        await cargarProvs(true);
+        await cargarProvs(true); await cargarPropios().catch(() => null);
         const leidos = xmls.length ? await window.CARGA_XML_FEL.leerArchivos(xmls) : [];
         const usados = new Set();
         leidos.forEach((x) => {
@@ -116,7 +125,7 @@
       const vacia = { sel: true, origen: 'PDF', x: { nombre_emisor: '', archivo: f.name, items: [] }, pdf: f, tipo: 'OTROS', costo: true, monto: 0, iva: 0, estado: 'PDF', documento: base(f.name).toUpperCase() };
       if (!window.LECTOR_FACTURA) return vacia;
       let x;
-      try { x = await window.LECTOR_FACTURA.leer(f, (t) => { avance = t; pintarTab(); }); }
+      try { x = await window.LECTOR_FACTURA.leer(f, (t) => { avance = t; pintarTab(); }, propios || {}); }
       catch (e) { return { ...vacia, motivo: e?.message || 'No se pudo leer el archivo.' }; }
       if (x.numero_autorizacion) {
         const { data } = await sb.from('carga_sat_lineas').select('id, fecha_emision, numero_autorizacion, serie, numero, nit_emisor, nombre_emisor, moneda, gran_total, iva, extras, anulada')
@@ -145,8 +154,8 @@
       if (!xs.length) return aviso('Marca las facturas que vas a registrar.');
       const sinMonto = xs.find((r) => !(r2(r.monto) > 0));
       if (sinMonto) return aviso(`Escribe el monto de ${sinMonto.x.archivo || sinMonto.x.nombre_emisor}.`);
-      const malNit = xs.find((r) => !nitValido(nitDe(r)));
-      if (malNit) return aviso(`Revisa el NIT del emisor de ${malNit.x.archivo || malNit.x.nombre_emisor || 'la factura'}: ${nitDe(malNit) ? 'no pasa la validación del dígito verificador' : 'escríbelo'}.`);
+      const malNit = xs.find((r) => !nitValido(nitDe(r)) || esPropio(nitDe(r)));
+      if (malNit) return aviso(`Revisa el NIT del emisor de ${malNit.x.archivo || malNit.x.nombre_emisor || 'la factura'}: ${esPropio(nitDe(malNit)) ? 'es el NIT de la empresa (el receptor), escribe el del proveedor' : nitDe(malNit) ? 'no pasa la validación del dígito verificador' : 'escríbelo'}.`);
       const sinNombre = xs.find((r) => !provDe(r) && !nombreDe(r));
       if (sinNombre) return aviso(`Escribe el nombre del proveedor con NIT ${nitNormal(nitDe(sinNombre))}.`);
       ocupado = true; avance = 'Validando los proveedores…'; pintarTab();
@@ -250,14 +259,15 @@
         ${xs.map((x) => `<tr><td class="cg-c"><input type="checkbox" data-cg-sat-x="${x.id}" ${x.marcada ? 'checked' : ''} aria-label="Elegir"></td><td title="${esc(x.nit_emisor || '')}">${esc(x.nombre_emisor || '')}</td><td>${esc([x.serie, x.numero].filter(Boolean).join('-'))}</td><td>${dia(x.fecha_emision)}</td><td class="num">${x.moneda && x.moneda !== 'GTQ' ? 'US$ ' : ''}${m2(x.gran_total)}</td><td class="num">${m2(x.iva)}</td></tr>`).join('') || '<tr><td colspan="6" class="tk-vacio">No hay compras de la SAT sin registrar en esas fechas.</td></tr>'}</tbody></table></div>`}</div>`;
     }
     // Emisor en la revisión: proveedor del catálogo (por NIT) o «Nuevo proveedor» que se crea al registrar.
+    // Emisor en la revisión: proveedor del catálogo (por NIT) o «Nuevo proveedor» que se crea al registrar.
     function vistaEmisor(r, vale, aMano) {
-      const x = r.x || {}, nit = nitDe(r), ok = nitValido(nit), pv = ok ? provDe(r) : null;
-      const nombre = pv ? `<b class="cg-pv-n">${esc(pv.nombre_comercial)}</b>` : aMano ? `<input class="cg-in" data-cg-r="proveedor" value="${esc(r.proveedor || '')}" placeholder="Nombre del proveedor">` : `<b class="cg-pv-n">${esc(x.nombre_emisor || x.archivo || '')}</b>`;
-      const campoNit = vale && (aMano || !ok) ? `<input class="cg-in cg-nit ${ok ? '' : 'mal'}" data-cg-r="nit" value="${esc(nit)}" placeholder="NIT" aria-label="NIT del emisor">` : `<span class="cg-nit-t">NIT ${esc(nitNormal(nit))}</span>`;
-      const chip = !vale ? '' : pv ? `<span class="cg-chip ok" title="Proveedor ${esc(String(pv.codigo))} del catálogo de la empresa"><i class="ti ti-truck" aria-hidden="true"></i> Proveedor ${esc(String(pv.codigo))}</span>`
-        : ok ? `<span class="cg-chip az" title="NIT válido (dígito verificador)${x.nombrePorNit || ['XML', 'SAT'].includes(r.origen) || r.leida === 'SAT' ? ' · nombre según la SAT' : ''}. Se agrega al catálogo de proveedores al registrar."><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo proveedor</span>`
-        : `<span class="cg-chip ro"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${nit ? 'NIT no válido' : 'Falta el NIT'}</span>`;
-      return `${nombre}<span class="cg-pv">${campoNit}${chip}</span>`;
+      const x = r.x || {}, nit = nitDe(r), propio = esPropio(nit), ok = nitValido(nit) && !propio, pv = ok ? provDe(r) : null;
+      const marca = !vale ? '' : pv ? `<span class="cg-pv-m ok" title="Proveedor ${esc(String(pv.codigo))} del catálogo de la empresa"><i class="ti ti-truck" aria-hidden="true"></i>${esc(String(pv.codigo))}</span>`
+        : ok ? `<span class="cg-pv-m az" title="Nuevo proveedor: NIT válido (dígito verificador)${x.nombrePorNit || ['XML', 'SAT'].includes(r.origen) || r.leida === 'SAT' ? ', nombre según la SAT' : ''}. Se agrega al catálogo al registrar."><i class="ti ti-user-plus" aria-hidden="true"></i>Nuevo</span>`
+        : `<span class="cg-pv-m ro" title="${propio ? 'Es el NIT de la empresa (el receptor): escribe el NIT del proveedor' : nit ? 'El NIT no pasa la validación del dígito verificador' : 'Falta el NIT del emisor'}"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${propio ? 'Empresa' : nit ? 'NIT' : 'Falta'}</span>`;
+      const nombre = pv ? `<span class="cg-pv-n" title="${esc(pv.nombre_comercial)}">${esc(pv.nombre_comercial)}</span>` : aMano ? `<input class="cg-in" data-cg-r="proveedor" value="${esc(r.proveedor || '')}" placeholder="Nombre del proveedor">` : `<span class="cg-pv-n" title="${esc(x.nombre_emisor || '')}">${esc(x.nombre_emisor || x.archivo || '')}</span>`;
+      const campoNit = vale ? `<input class="cg-in cg-nit ${ok ? '' : 'mal'}" data-cg-r="nit" value="${esc(nit)}" placeholder="NIT" aria-label="NIT del emisor">` : esc(nitNormal(nit));
+      return [`<span class="cg-emi-l">${nombre}${marca}</span>`, campoNit];
     }
     function vistaRev() {
       if (!rev.length) return '';
@@ -267,7 +277,7 @@
         const vale = VALE.includes(r.estado), x = r.x || {}, aMano = ['PDF', 'LEIDA'].includes(r.estado);
         const arch = [r.xml || r.origen === 'XML' ? '<i class="ti ti-file-code" title="XML" aria-hidden="true"></i>' : '', r.pdf ? `<i class="ti ti-${/\.pdf$/i.test(r.pdf.name) ? 'file-type-pdf' : 'photo'}" title="${esc(r.pdf.name)}" aria-hidden="true"></i>` : '', r.origen === 'SAT' ? '<i class="ti ti-cloud-download" title="De la SAT" aria-hidden="true"></i>' : ''].join('');
         return `<tr class="${vale ? '' : 'cg-off'}" data-cg-i="${i}"><td class="cg-c"><input type="checkbox" data-cg-r="sel" ${r.sel ? 'checked' : ''} ${vale ? '' : 'disabled'} aria-label="Incluir"></td>
-          <td class="cg-emi" title="${esc(x.archivo || '')}">${vistaEmisor(r, vale, aMano)}</td>
+          ${(() => { const [e1, e2] = vistaEmisor(r, vale, aMano); return `<td class="cg-emi" title="${esc(x.archivo || '')}">${e1}</td><td>${e2}</td>`; })()}
           <td>${aMano ? `<input class="cg-in" data-cg-r="documento" value="${esc(r.documento || '')}">` : esc([x.serie, x.numero].filter(Boolean).join('-'))} ${arch}</td>
           <td>${dia(x.fecha_emision)}</td>
           <td>${vale ? `<select data-cg-r="tipo" aria-label="Tipo de gasto">${TIPOS.map((t) => `<option ${t === r.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '—'}</td>
@@ -278,10 +288,11 @@
           <td>${est(r)}</td><td class="cg-c cg-nw">${r.pdf || r.xml ? '<button type="button" class="cg-b" data-cg="rev-ver" title="Ver el archivo"><i class="ti ti-eye" aria-hidden="true"></i></button>' : ''}<button type="button" class="cg-b" data-cg="rev-quitar" aria-label="Quitar de la revisión"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`;
       }).join('');
       return `<div class="cg-rev"><div class="cg-rev-cab"><b>Revisión · ${rev.length} archivo(s)</b><span>El tipo se propone por el emisor y la descripción; puedes cambiarlo.</span>
+        <label class="boton secundario-sm cg-mas" title="Agregar más facturas (también puedes arrastrarlas aquí)"><i class="ti ti-paperclip" aria-hidden="true"></i> Agregar<input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>
         <button type="button" class="boton secundario-sm" data-cg="rev-limpiar">Descartar</button>
         <button type="button" class="boton primario-sm" data-cg="registrar" ${ocupado ? 'disabled' : ''}><i class="ti ti-check" aria-hidden="true"></i> Registrar ${marcadas.length} gasto(s) · total Q ${m2(marcadas.reduce((t, r) => t + r2(r.monto) + r2(r.iva), 0))}</button></div>
-        <div class="cg-scroll"><table class="cg-t"><colgroup><col class="cg-wc"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w10"><col class="cg-w7"><col class="cg-w6"><col class="cg-w7"><col class="cg-w5"><col class="cg-w9"><col class="cg-w5"></colgroup>
-        <thead><tr><th class="cg-c"></th><th>Emisor</th><th>Factura</th><th>Fecha</th><th>Tipo de gasto</th><th class="num">Sin IVA Q</th><th class="num">IVA Q</th><th class="num">Total Q</th><th class="cg-c">Costo</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></div>`;
+        <div class="cg-scroll"><table class="cg-t cg-revt"><colgroup><col class="cg-wc"><col><col class="cg-w6"><col class="cg-w7"><col class="cg-w6"><col class="cg-w9"><col class="cg-w6"><col class="cg-w6"><col class="cg-w6"><col class="cg-wk"><col class="cg-w7"><col class="cg-wa"></colgroup>
+        <thead><tr><th class="cg-c"></th><th>Emisor</th><th>NIT</th><th>Factura</th><th>Fecha</th><th>Tipo de gasto</th><th class="num">Sin IVA Q</th><th class="num">IVA Q</th><th class="num">Total Q</th><th class="cg-c">Costo</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></div>`;
     }
     function vistaLista() {
       const gs = gastos(), ed = editable();
@@ -297,7 +308,7 @@
             <button type="button" class="cg-b ${ver === g.id ? 'on' : ''}" data-cg="ver" title="Ver el detalle"><i class="ti ti-eye${ver === g.id ? '-off' : ''}" aria-hidden="true"></i></button>
             ${ed ? '<button type="button" class="cg-b ro" data-cg="quitar" title="Quitar el gasto"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>${det}`;
       }).join('');
-      if (!gs.length) return '<p class="cg-vacio"><i class="ti ti-receipt-off" aria-hidden="true"></i> Sin gastos locales registrados.</p>';
+      if (!gs.length) return rev.length ? '' : '<p class="cg-vacio"><i class="ti ti-receipt-off" aria-hidden="true"></i> Sin gastos locales registrados.</p>';
       return `<div class="cg-scroll cg-scroll-l"><table class="cg-t cg-lista"><colgroup><col class="cg-w10"><col><col class="cg-w8"><col class="cg-w6"><col class="cg-w8"><col class="cg-w7"><col class="cg-w8"><col class="cg-w5"><col class="cg-wd"></colgroup>
         <thead><tr><th>Tipo</th><th>Proveedor</th><th>Factura</th><th>Fecha</th><th class="num">Monto Q</th><th class="num">IVA Q</th><th class="num">Total Q</th><th>Al costo</th><th class="cg-acc">Detalle</th></tr></thead>
         <tbody>${filas || '<tr><td colspan="9" class="tk-vacio">Sin gastos locales.</td></tr>'}</tbody>
@@ -307,28 +318,39 @@
     const METODO = { VALOR: 'valor FOB', PESO: 'peso', CANTIDAD: 'cantidad' };
     function vistaProrrateo() {
       if (!costeo) return '';
+      // Facturas que van a la columna Gastos: las registradas al costo y las marcadas en la revisión (vista previa).
+      const corto = (t) => String(t || '').replace(/,?\s*(S\.?\s?A\.?|SOCIEDAD ANONIMA|LIMITADA|LTDA\.?)\s*$/i, '').trim();
+      const fs = [
+        ...gastos().filter((g) => g.al_costo).map((g) => ({ nombre: provs?.id.get(g.proveedor_id)?.nombre_comercial || g.proveedor || g.tipo, doc: g.autorizacion ? [g.serie, g.numero_factura].filter(Boolean).join('-') : g.documento, tipo: g.tipo, monto: r2(g.monto_q), nueva: false })),
+        ...rev.filter((r) => r.sel && r.costo && VALE.includes(r.estado) && r2(r.monto) > 0).map((r) => ({ nombre: provDe(r)?.nombre_comercial || nombreDe(r) || r.x?.archivo, doc: ['PDF', 'LEIDA'].includes(r.estado) ? r.documento : [r.x?.serie, r.x?.numero].filter(Boolean).join('-'), tipo: r.tipo, monto: r2(r.monto), nueva: true }))];
       let C, C0;
-      try { C = costeo(gastos()); C0 = costeo([]); } catch { return ''; }
+      try { C = costeo(fs.map((f) => ({ monto_q: f.monto, al_costo: true }))); C0 = costeo([]); } catch { return ''; }
       if (!C.productos?.length) return '';
-      const gs = gastos().filter((g) => g.al_costo), total = r2(gs.reduce((t, g) => t + Number(g.monto_q || 0), 0));
-      const asignado = r2(C.lineas.reduce((t, l) => t + Number(l.gastos_q || 0), 0)), cuadra = Math.abs(asignado - total) < 0.005;
-      const iva = r2(gastos().reduce((t, g) => t + Number(g.iva_q || 0), 0));
-      const fb = (n) => (C.metodo === 'VALOR' ? m2(n) : Number(n || 0).toLocaleString('es-GT', { maximumFractionDigits: 3 }));
-      const u = (v, q) => (q ? m2(Number(v || 0)) : '—');
+      const reps = fs.map((f) => C.reparto(f.monto));
+      // Más de 5 facturas: las primeras 4 y el resto junto.
+      const MAX = 5, cols = fs.length <= MAX ? fs.map((f, k) => ({ ...f, vals: reps[k] }))
+        : [...fs.slice(0, MAX - 1).map((f, k) => ({ ...f, vals: reps[k] })), { nombre: `Otras ${fs.length - MAX + 1}`, doc: '', tipo: '', monto: r2(fs.slice(MAX - 1).reduce((t, f) => t + f.monto, 0)), nueva: fs.slice(MAX - 1).some((f) => f.nueva), vals: C.productos.map((_, i) => r2(reps.slice(MAX - 1).reduce((t, v) => t + v[i], 0))) }];
+      const total = r2(fs.reduce((t, f) => t + f.monto, 0)), asignado = r2(C.lineas.reduce((t, l) => t + Number(l.gastos_q || 0), 0)), cuadra = Math.abs(asignado - total) < 0.005;
+      const nuevas = fs.filter((f) => f.nueva).length;
       const filas = C.productos.map((pr, i) => {
-        const l = C.lineas[i], l0 = C0.lineas[i], pc = (pr.parte * 100);
-        return `<tr><td>${pr.linea ?? i + 1}</td><td title="${esc(pr.descripcion || '')}">${esc(pr.descripcion || '')}</td><td class="num">${fb(pr.base)}</td>
+        const l = C.lineas[i], l0 = C0.lineas[i], pc = pr.parte * 100;
+        return `<tr><td>${pr.linea ?? i + 1}</td><td title="${esc(pr.descripcion || '')}">${esc(pr.descripcion || '')}</td>
           <td><span class="cg-pc"><span class="cg-bar"><i style="width:${Math.min(100, pc).toFixed(1)}%"></i></span>${pc.toFixed(1)} %</span></td>
-          <td class="num"><b>${m2(l.gastos_q)}</b></td><td class="num">${m2(l.costo_total_q)}</td><td class="num">${u(l0?.costo_unitario_q, pr.cantidad)}</td><td class="num cg-tot"><b>${u(l.costo_unitario_q, pr.cantidad)}</b></td></tr>`;
+          ${cols.map((c) => `<td class="num ${c.nueva ? 'cg-fn' : ''}">${c.vals[i] ? m2(c.vals[i]) : '—'}</td>`).join('')}
+          <td class="num cg-tot"><b>${m2(l.gastos_q)}</b></td><td class="num">${m2(l.costo_total_q)}</td>
+          <td class="num" title="Sin gastos Q ${m2(l0?.costo_unitario_q)}">${pr.cantidad ? m2(l.costo_unitario_q) : '—'}</td></tr>`;
       }).join('');
-      return `<div class="cg-pro"><div class="cg-cab"><b><i class="ti ti-arrows-split" aria-hidden="true"></i> Prorrateo de los gastos en los productos</b>
+      const cab = cols.map((c) => `<th class="num ${c.nueva ? 'cg-fn' : ''}" title="${esc(`${c.nombre || ''}${c.doc ? ` · ${c.doc}` : ''}${c.tipo ? ` · ${c.tipo}` : ''} · Q ${m2(c.monto)}${c.nueva ? ' · en revisión: se aplica al registrar' : ''}`)}">${esc(corto(c.nombre).slice(0, 16) || '—')}</th>`).join('');
+      return `<div class="cg-pro"><div class="cg-cab"><b><i class="ti ti-arrows-split" aria-hidden="true"></i> Prorrateo de la columna Gastos</b>
         <span class="cg-chip">Por ${esc(METODO[C.metodo] || String(C.metodo).toLowerCase())} · igual que flete y seguro</span>
-        <span class="cg-chip">Q ${m2(total)} al costo · IVA Q ${m2(iva)} como crédito fiscal</span>
+        <span class="cg-chip">${fs.length} factura(s) al costo · Q ${m2(total)}</span>
+        ${nuevas ? `<span class="cg-chip az cg-fn-c" title="Las facturas en revisión se muestran como vista previa; se aplican al costo al registrarlas."><i class="ti ti-eye" aria-hidden="true"></i> Vista previa: ${nuevas} en revisión</span>` : ''}
         <span class="cg-cuadre ${cuadra ? 'ok' : 'ro'}"><i class="ti ti-${cuadra ? 'circle-check' : 'alert-triangle'}" aria-hidden="true"></i> ${cuadra ? 'Cuadra al centavo' : `Diferencia Q ${m2(total - asignado)}`}</span></div>
-        <div class="cg-scroll cg-scroll-l"><table class="cg-t"><colgroup><col class="cg-wc"><col><col class="cg-w7"><col class="cg-w8"><col class="cg-w7"><col class="cg-w8"><col class="cg-w8"><col class="cg-w8"></colgroup>
-        <thead><tr><th>#</th><th>Producto</th><th class="num">Base ${C.metodo === 'VALOR' ? `FOB ${esc(C.moneda)}` : esc(METODO[C.metodo] || '')}</th><th>Participación</th><th class="num">Gastos Q</th><th class="num">Costo Q</th><th class="num" title="Costo unitario sin los gastos locales">Unit. sin gastos</th><th class="num" title="Costo unitario con los gastos locales">Unit. con gastos</th></tr></thead>
+        ${fs.length ? '' : '<p class="cg-vacio">Aún no hay facturas al costo: al cargarlas, aquí se ve cuánto le toca a cada producto.</p>'}
+        <div class="cg-scroll cg-scroll-l"><table class="cg-t cg-matriz"><colgroup><col class="cg-wc"><col><col class="cg-w8">${cols.map(() => '<col class="cg-w7">').join('')}<col class="cg-w7"><col class="cg-w8"><col class="cg-w7"></colgroup>
+        <thead><tr><th>#</th><th>Producto</th><th>Participación</th>${cab}<th class="num">Gastos Q</th><th class="num">Costo total Q</th><th class="num" title="Costo unitario con los gastos">Unitario Q</th></tr></thead>
         <tbody>${filas}</tbody>
-        <tfoot><tr><td colspan="2">Total · ${C.productos.length} producto(s)</td><td class="num">${fb(C.productos.reduce((t, x) => t + Number(x.base || 0), 0))}</td><td>100 %</td><td class="num">${m2(asignado)}</td><td class="num">${m2(C.tot.costo_total_q)}</td><td class="num" colspan="2">sin gastos Q ${m2(C0.tot.costo_total_q)}</td></tr></tfoot></table></div></div>`;
+        <tfoot><tr><td colspan="2">Total · ${C.productos.length} producto(s)</td><td>100 %</td>${cols.map((c) => `<td class="num ${c.nueva ? 'cg-fn' : ''}">${m2(c.monto)}</td>`).join('')}<td class="num">${m2(asignado)}</td><td class="num">${m2(C.tot.costo_total_q)}</td><td class="num" title="Costo total sin gastos">${m2(C0.tot.costo_total_q)}</td></tr></tfoot></table></div></div>`;
     }
     // Cuánto de un gasto le tocó a cada producto.
     function repartoGasto(g) {
@@ -347,8 +369,8 @@
         ${ed ? `<span class="cg-cab-b"><button type="button" class="boton secundario-sm" data-cg="sat"><i class="ti ti-search" aria-hidden="true"></i> Buscar en compras SAT</button>${liquidada() ? '' : `<button type="button" class="boton secundario-sm ${manual ? 'on' : ''}" data-cg="manual"><i class="ti ti-pencil" aria-hidden="true"></i> Gasto manual</button>`}</span>` : ''}</div>`;
       if (!ed) return `${cab}${p && ctx.admin ? `<p class="cg-aviso"><i class="ti ti-lock" aria-hidden="true"></i> La póliza está ${esc(String(p.estado || '').toLowerCase())}: ${p.estado === 'INGRESADA' ? 'sus productos ya entraron a la bodega con el costo liquidado, así que sus gastos ya no cambian.' : 'sus gastos ya no cambian.'}</p>` : ''}${vistaLista()}${vistaProrrateo()}`;
       return `${cab}${manual && !liquidada() ? vistaManual() : ''}
-        <label class="cg-drop ${ocupado ? 'ocupado' : ''}" title="XML FEL, PDF, fotos (JPG, PNG) o un ZIP. El XML trae todos los datos; el PDF o la foto se interpretan (código QR, texto y OCR) y se confirman con las compras de la SAT. Revisa los montos leídos."><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? esc(avance || 'Trabajando…') : 'Arrastra aquí las facturas de los gastos en el país'}</b>${ocupado ? '' : '<small>XML FEL, PDF, foto o ZIP: se leen y se confirman con la SAT.</small>'}</span>
-          <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>
+        ${rev.length && !ocupado ? '' : `<label class="cg-drop ${ocupado ? 'ocupado' : ''}" title="XML FEL, PDF, fotos (JPG, PNG) o un ZIP. El XML trae todos los datos; el PDF o la foto se interpretan (código QR, texto y OCR) y se confirman con las compras de la SAT. Revisa los montos leídos."><i class="ti ti-${ocupado ? 'loader-2' : 'cloud-upload'}" aria-hidden="true"></i><span><b>${ocupado ? esc(avance || 'Trabajando…') : 'Arrastra aquí las facturas de los gastos en el país'}</b>${ocupado ? '' : '<small>XML FEL, PDF, foto o ZIP: se leen y se confirman con la SAT.</small>'}</span>
+          <span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span><input type="file" multiple accept=".xml,.zip,.pdf,.jpg,.jpeg,.png,.webp" data-cg-archivos hidden></label>`}
         ${sat ? vistaSat() : ''}${vistaRev()}${vistaLista()}${vistaProrrateo()}`;
     }
     // Vista previa del archivo de un gasto registrado (enlace firmado del bucket privado).
@@ -408,9 +430,9 @@
       return true;
     }
     // Arrastrar y soltar sobre la zona de carga.
-    cont.addEventListener('dragover', (e) => { const z = e.target.closest?.('.cg-drop'); if (!z) return; e.preventDefault(); z.classList.add('sobre'); });
-    cont.addEventListener('dragleave', (e) => { const z = e.target.closest?.('.cg-drop'); if (z) z.classList.remove('sobre'); });
-    cont.addEventListener('drop', (e) => { const z = e.target.closest?.('.cg-drop'); if (!z) return; e.preventDefault(); z.classList.remove('sobre'); if (e.dataTransfer?.files?.length) leer(e.dataTransfer.files); });
+    cont.addEventListener('dragover', (e) => { const z = e.target.closest?.('.cg-drop, .cg-rev'); if (!z) return; e.preventDefault(); z.classList.add('sobre'); });
+    cont.addEventListener('dragleave', (e) => { const z = e.target.closest?.('.cg-drop, .cg-rev'); if (z) z.classList.remove('sobre'); });
+    cont.addEventListener('drop', (e) => { const z = e.target.closest?.('.cg-drop, .cg-rev'); if (!z) return; e.preventDefault(); z.classList.remove('sobre'); if (e.dataTransfer?.files?.length) leer(e.dataTransfer.files); });
 
     // Al cambiar de póliza se descarta la revisión pendiente.
     let polId = null;

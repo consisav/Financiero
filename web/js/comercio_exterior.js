@@ -78,8 +78,7 @@
   function costear(p, lineas, gastos, B) {
     const k = num(p.tipo_cambio) || 1;
     const { partes } = participacion(p, lineas);
-    const gTot = sum(gastos.filter((g) => g.al_costo).map((g) => g.monto_q));
-    const fleteL = repartir(num(p.flete_moneda) * k, partes), seguroL = repartir(num(p.seguro_moneda) * k, partes), gastosA = repartir(gTot, partes);
+        const fleteL = repartir(num(p.flete_moneda) * k, partes), seguroL = repartir(num(p.seguro_moneda) * k, partes), gastosA = gastos.filter((g) => g.al_costo).map((g) => repartir(num(g.monto_q), partes)).reduce((t, v) => t.map((x, i) => Math.round((x + v[i]) * 100) / 100), partes.map(() => 0));
     const ls = lineas.map((l, i) => {
       const pa = B.partidas.find((x) => x.id === l.partida_id);
       const fob = r2(num(l.fob_moneda) * k), flete = fleteL[i], seguro = seguroL[i], cif = r2(fob + flete + seguro);

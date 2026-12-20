@@ -74,7 +74,8 @@
   const MONTO = /(?:Q|US\$|\$)?\s*(\d{1,3}(?:[,\s]\d{3})*(?:\.\d{2})|\d+\.\d{2})/g;
   const montos = (l) => [...l.matchAll(MONTO)].map((m) => num(m[1].replace(/\s/g, ''))).filter((n) => n != null);
   const AUT = /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/;
-  function analizar(texto, qr) {
+  // propios: NIT y nombre de la empresa que recibe la factura (no son del emisor).
+  function analizar(texto, qr, propios = {}) {
     const U = sinAcento(texto), lineas = U.split(/\n+/).map((l) => l.trim()).filter(Boolean);
     const Q = String(qr || '');
     // OCR: los ceros suelen leerse como «O» dentro de la autorización.
@@ -87,11 +88,24 @@
       x.serie = (U.match(/SERIE[:\s#]*([A-Z0-9]{1,10})/) || [])[1] || null;
       x.numero = (U.match(/(?:NUMERO|NO\.)\s*(?:DE\s*)?(?:DTE|FACTURA|DOCUMENTO)?[:\s#]*(\d{3,12})/) || [])[1] || null;
     }
-    const nit = (re) => ((U.match(re) || [])[1] || '').replace(/[^0-9K]/g, '') || null;
-    x.nit_emisor = ((Q.match(/emisor=([0-9Kk-]+)/i) || [])[1] || '').replace(/[^0-9K]/gi, '').toUpperCase() || nit(/NIT\s*(?:DEL\s*)?EMISOR[:\s]*([0-9]{3,12}-?[0-9K])/) || nit(/NIT[:\s.]*([0-9]{3,12}-?[0-9K])\b/);
-    // Emisor: el renglón de letras antes del primer «NIT» (el encabezado de la factura).
-    const iNit = lineas.findIndex((l) => /\bNIT\b/.test(l));
-    const cand = lineas.slice(0, iNit > 0 ? iNit : 6).filter((l) => /[A-Z]{3}/.test(l) && !/FACTURA|DOCUMENTO TRIBUTARIO|ELECTRONIC|DTE|SERIE|NUMERO|AUTORIZACION|FECHA|CERTIFICADOR|SUJETO|CONTRIBUYENTE|PEQUENO/.test(l));
+    const limpio = (n) => String(n || '').toUpperCase().replace(/[^0-9K]/g, '');
+    const propio = limpio(propios.nit), nomPropio = sinAcento(propios.nombre || '').replace(/[^A-Z]/g, '').slice(0, 10);
+    const esPropio = (n) => !!propio && limpio(n) === propio;
+    // NIT de cada renglón, en orden; el del receptor (la empresa) se descarta.
+    const nits = [];
+    // Acepta «NIT», «N.I.T.», «NIT Emisor», «NIT del vendedor» y el número con o sin guion o espacios.
+    lineas.forEach((l, i) => { for (const m of l.replace(/N\.\s?I\.\s?T\.?/g, 'NIT').matchAll(/NIT\s*(?:DEL\s*)?(EMISOR|RECEPTOR|CLIENTE|COMPRADOR|VENDEDOR)?[:\s.#]*([0-9]{3,12}\s?-?\s?[0-9K])(?![0-9])/g)) nits.push({ i, nit: limpio(m[2]), rol: m[1] || '' }); });
+    // Sin NIT de la empresa configurado: el NIT junto al nombre de la empresa también es del receptor.
+    const conNombre = (i) => !!nomPropio && [lineas[i], lineas[i - 1]].some((l) => l && l.replace(/[^A-Z]/g, '').includes(nomPropio));
+    nits.forEach((n) => { if (!n.rol && conNombre(n.i)) n.rol = 'RECEPTOR'; });
+    const qrNit = limpio((Q.match(/emisor=([0-9Kk-]+)/i) || [])[1]);
+    const elegido = (qrNit && !esPropio(qrNit) ? nits.find((n) => n.nit === qrNit) || { i: -1, nit: qrNit } : null)
+      || nits.find((n) => /EMISOR|VENDEDOR/.test(n.rol) && !esPropio(n.nit)) || nits.find((n) => !/RECEPTOR|CLIENTE|COMPRADOR/.test(n.rol) && !esPropio(n.nit)) || null;
+    x.nit_emisor = elegido?.nit || null;
+    // Emisor: el renglón de letras antes de su NIT (después del NIT anterior), sin el nombre de la empresa.
+    const iNit = elegido && elegido.i >= 0 ? elegido.i : lineas.findIndex((l) => /\bNIT\b/.test(l));
+    const desde = elegido && elegido.i >= 0 ? Math.max(0, ...nits.filter((n) => n.i < elegido.i).map((n) => n.i + 1)) : 0;
+    const cand = lineas.slice(desde, iNit > 0 ? iNit : 6).filter((l) => /[A-Z]{3}/.test(l) && !/FACTURA|DOCUMENTO TRIBUTARIO|ELECTRONIC|DTE|SERIE|NUMERO|AUTORIZACION|FECHA|CERTIFICADOR|SUJETO|CONTRIBUYENTE|PEQUENO|RECEPTOR|CLIENTE|NOMBRE DEL COMPRADOR/.test(l) && !(nomPropio && l.replace(/[^A-Z]/g, '').startsWith(nomPropio)));
     x.nombre_emisor = (cand.find((l) => /S\.?\s?A\.?|LIMITADA|LTDA|SOCIEDAD|AGENCIA|ALMACEN|TRANSPORT/.test(l)) || cand[0] || '').replace(/^NOMBRE( COMERCIAL)?[:\s]*/, '').slice(0, 120) || null;
     const f = U.match(/(\d{4})-(\d{2})-(\d{2})/) || (() => { const m = U.match(/\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})\b/); return m ? [m[0], m[3], m[2].padStart(2, '0'), m[1].padStart(2, '0')] : null; })();
     x.fecha_emision = f ? `${f[1]}-${f[2]}-${f[3]}` : null;
@@ -110,7 +124,7 @@
     return x;
   }
 
-  async function leer(file, avance) {
+  async function leer(file, avance, propios = {}) {
     const esPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
     let texto = '', lienzo = null, comoOcr = false;
     if (esPdf) { const h = await hojaPdf(file); texto = h.texto; lienzo = h.lienzo; }
@@ -120,9 +134,9 @@
     if (!esPdf || texto.replace(/\s/g, '').length < 40) {
       avance?.(`Leyendo ${file.name}…`); texto = await ocr(claro, avance); comoOcr = true;
       // Sin total con la copia realzada: se prueba con la original.
-      if (!analizar(texto, qr).gran_total) { const t2 = await ocr(lienzo, avance); if (analizar(t2, qr).gran_total) texto = t2; }
+      if (!analizar(texto, qr, propios).gran_total) { const t2 = await ocr(lienzo, avance); if (analizar(t2, qr, propios).gran_total) texto = t2; }
     }
-    const x = analizar(texto, qr);
+    const x = analizar(texto, qr, propios);
     return { ...x, archivo: file.name, ocr: comoOcr, texto: texto.slice(0, 4000), items: [] };
   }
   window.LECTOR_FACTURA = { leer, analizar };
