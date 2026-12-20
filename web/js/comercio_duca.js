@@ -204,8 +204,20 @@
   const diasEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
   const esAlterna = (k) => !!ALTERNAS[k];
 
-  function controlador({ ctx, cont, base, poliza, lineas, recargar }) {
+  function controlador({ ctx, cont, base, poliza, lineas, recargar, op = {} }) {
     const { sb } = ctx;
+    // op: la misma DUCA para una exportación (fk exportacion_id, carpeta, etapas de salida y cómo se aplica al documento).
+    const FK = op.fk || 'poliza_id', CARPETA = op.carpeta || 'poliza', DOC = op.doc || 'póliza', EXP = !!op.exportacion;
+    const NOM_EXP = { LEVANTE: ['Autorización de embarque', 'La aduana autoriza la salida de la mercancía del país.'], RETIRADA: ['Embarcada', 'Mercancía embarcada hacia el destino: despacho cerrado.'] };
+    const flujo = (s) => flujoBase(s).filter((e) => !EXP || e.k !== 'PAGADA').map((e) => (EXP && NOM_EXP[e.k] ? { ...e, t: NOM_EXP[e.k][0], d: NOM_EXP[e.k][1] } : e));
+    const nombreEtapa = (k) => (EXP && NOM_EXP[k] ? NOM_EXP[k][0] : nombreBase(k));
+    function siguiente(etapa, selectivo) {
+      if (etapa === 'RECHAZADA') return 'ELABORADA';
+      if (etapa === 'RETENIDA') return 'LEVANTE';
+      if (etapa === 'ANULADA' || etapa === 'RETIRADA') return null;
+      const f = flujo(selectivo), i = f.findIndex((e) => e.k === etapa);
+      return i < 0 ? f.find((e) => orden(e.k) > orden(etapa))?.k || null : f[i + 1]?.k || null;
+    }
     const st = { duca: null, etapas: [], error: '', abierto: false, ocupado: '', archivos: new Map(), borrador: null };
     const repintar = () => { const s = cont.querySelector('.du-duca'); if (s) s.outerHTML = html(!!poliza() && s.classList.contains('du-lado')); ajustar(); };
     // Póliza nueva con DUCA: la DUCA a la izquierda y el encabezado a la derecha, ocupando la pantalla.
@@ -216,7 +228,7 @@
     async function cargar() {
       const p = poliza(); st.duca = null; st.etapas = []; st.error = '';
       if (!p) return;
-      const r = await sb.from('com_ducas').select('*').eq('poliza_id', p.id).maybeSingle();
+      const r = await sb.from('com_ducas').select('*').eq(FK, p.id).maybeSingle();
       if (r.error) { st.error = errTxt(r.error); return; }
       st.duca = r.data || null;
       if (st.duca) { const e = await sb.from('com_duca_etapas').select('*').eq('duca_id', st.duca.id).order('fecha').order('id'); st.etapas = e.data || []; }
@@ -256,7 +268,7 @@
       const resumen = `<div class="du-resumen"><div class="ec-kpis du-kpis">${kp('Valor de transacción $', m2(v.transaccion))}${kp('Transporte + seguro $', m2(v.transporte + v.seguro + v.otros))}${kp('Valor en aduana $', m2(v.aduana))}${kp('Valor en aduana Q', m2(v.aduana * (v.tasa || 0)))}${kp('DAI Q', m2(tg('DAI')))}${kp('IVA Q', m2(tg('IVA')))}${kp('Total tributos Q', m2(x.total_tributos), 'ec-fin')}</div><div class="du-g">${g('Exportador / proveedor', `${x.exportador.nombre} · ${x.exportador.pais}`)}${g('Importador', `${x.importador.nombre} · ${x.importador.tipo_id} ${x.importador.identificacion}`)}${g('Declarante (agente aduanal)', `${x.declarante.codigo} · ${x.declarante.nombre}`)}${g('Correlativo del agente', x.correlativo)}
           ${g('Régimen · modalidad · clase', [x.regimen, x.modalidad, x.clase].filter(Boolean).join(' · '))}${g('Aduana de ingreso / destino', [x.aduana_ingreso, x.aduana_destino].filter(Boolean).join(' / '))}${g('Embarque → desembarque', `${x.lugar_embarque || '—'} → ${x.lugar_desembarque || '—'}`)}${g('Transporte · carga', [x.modo_transporte, x.unidad?.contenedores].filter(Boolean).join(' · '))}
           ${g('País de procedencia', x.pais_procedencia)}${g('Depósito / zona franca', x.deposito)}${g('Incoterm · tasa de cambio', `${v.incoterm || '—'} · ${v.tasa || '—'}`)}${g('Peso bruto / neto (kg)', `${m2(v.peso_bruto)} / ${m2(v.peso_neto)}`)}</div></div>`;
-      const herr = `<span class="du-tabs-der"><span class="${malos.length ? 'pc-rojo' : 'du-ok'}"><i class="ti ${malos.length ? 'ti-alert-triangle' : 'ti-circle-check'}" aria-hidden="true"></i> ${malos.length ? `${malos.length} diferencia(s)` : 'Cuadra con sus totales'}</span>${btn('excel', 'ti-file-spreadsheet', 'Excel')}${p.nueva ? '' : ed ? btn('aplicar', 'ti-arrow-bar-to-down', 'Aplicar a la póliza', 'primario-sm', 'title="Llena el encabezado y los productos de la póliza con los datos de la DUCA"') : !p.nueva && p.estado && p.estado !== 'REGISTRADA' ? `<span class="du-nota">La póliza está ${String(p.estado).toLowerCase()}: los datos ya no se aplican.</span>` : ''}</span>`;
+      const herr = `<span class="du-tabs-der"><span class="${malos.length ? 'pc-rojo' : 'du-ok'}"><i class="ti ${malos.length ? 'ti-alert-triangle' : 'ti-circle-check'}" aria-hidden="true"></i> ${malos.length ? `${malos.length} diferencia(s)` : 'Cuadra con sus totales'}</span>${btn('excel', 'ti-file-spreadsheet', 'Excel')}${p.nueva ? '' : ed ? btn('aplicar', 'ti-arrow-bar-to-down', `Aplicar a la ${DOC}`, 'primario-sm', `title="Llena el encabezado y los productos de la ${DOC} con los datos de la DUCA"`) : !p.nueva && p.estado && p.estado !== 'REGISTRADA' ? `<span class="du-nota">La ${DOC} está ${String(p.estado).toLowerCase()}: los datos ya no se aplican.</span>` : ''}</span>`;
       const tabs = [
         { k: 'mercancias', t: '<i class="ti ti-package" aria-hidden="true"></i> Mercancías', n: x.lineas.length, html: `<div class="du-tabla"><table><thead><tr><th>#</th><th>Partida</th><th>Descripción</th><th class="num">Cantidad</th><th>U.M.</th><th class="num du-op">Peso neto</th><th class="num">Valor $</th><th class="num du-op">Transporte $</th><th class="num du-op">Seguro $</th><th class="num">Aduana $</th><th class="num">DAI %</th><th class="num">DAI Q</th><th class="num">IVA Q</th><th class="num">Total Q</th></tr></thead>
           <tbody>${x.lineas.map((l) => `<tr><td>${l.linea}</td><td>${esc(l.partida)}</td><td class="du-desc" title="${esc(l.descripcion)}">${esc(l.descripcion)}</td><td class="num">${m2(l.cantidad)}</td><td>${esc(l.unidad)}</td><td class="num du-op">${m2(l.peso_neto)}</td><td class="num">${m2(l.valor)}</td><td class="num du-op">${m2(l.transporte)}</td><td class="num du-op">${m2(l.seguro)}</td><td class="num">${m2(l.aduana)}</td><td class="num">${trib(l, 'DAI')?.tasa ?? '—'}</td><td class="num">${m2(trib(l, 'DAI')?.total || 0)}</td><td class="num">${m2(trib(l, 'IVA')?.total || 0)}</td><td class="num fuerte">${m2(l.total)}</td></tr>`).join('')}</tbody>
@@ -289,10 +301,10 @@
       if (act === 'RECHAZADA') av.push('<li class="pc-rojo"><i class="ti ti-x" aria-hidden="true"></i> Declaración rechazada: el agente la corrige y la vuelve a transmitir (regresa a «Elaborada»).</li>');
       if (act === 'ANULADA') av.push('<li class="pc-rojo"><i class="ti ti-ban" aria-hidden="true"></i> DUCA anulada.</li>');
       const acep = d.fecha_aceptacion || ult('ACEPTADA')?.fecha;
-      if (acep && iB >= orden('ACEPTADA') && iB < orden('LEVANTE') && !['ANULADA', 'RECHAZADA'].includes(act)) av.push(`<li><i class="ti ti-clock" aria-hidden="true"></i> ${diasEntre(acep, hoy)} día(s) desde la aceptación sin levante.</li>`);
+      if (acep && iB >= orden('ACEPTADA') && iB < orden('LEVANTE') && !['ANULADA', 'RECHAZADA'].includes(act)) av.push(`<li><i class="ti ti-clock" aria-hidden="true"></i> ${diasEntre(acep, hoy)} día(s) desde la aceptación sin ${EXP ? 'autorización de embarque' : 'levante'}.</li>`);
       const vence = d.fecha_vencimiento;
       if (vence && iB < orden('RETIRADA') && act !== 'ANULADA') { const n = diasEntre(hoy, vence); av.push(`<li class="${n <= 5 ? 'pc-rojo' : ''}"><i class="ti ti-calendar-due" aria-hidden="true"></i> ${n < 0 ? `Plazo de la DUCA (casilla 14) vencido hace ${-n} día(s)` : `Plazo de la DUCA (casilla 14) vence en ${n} día(s)`} · ${dia(vence)}.</li>`); }
-      if (act === 'LEVANTE') av.push('<li><i class="ti ti-truck" aria-hidden="true"></i> Con el levante ya se puede retirar la mercancía e ingresarla a la bodega.</li>');
+      if (act === 'LEVANTE') av.push(EXP ? '<li><i class="ti ti-ship" aria-hidden="true"></i> Con la autorización de embarque la mercancía ya puede salir de la bodega y embarcarse.</li>' : '<li><i class="ti ti-truck" aria-hidden="true"></i> Con el levante ya se puede retirar la mercancía e ingresarla a la bodega.</li>');
       const opciones = [sig, ...(['TRANSMITIDA', 'ACEPTADA'].includes(act) ? ['RECHAZADA'] : []), ...(iB >= orden('SELECTIVO') && !['RETIRADA', 'RETENIDA', 'LEVANTE'].includes(act) ? ['RETENIDA'] : []), ...(!['RETIRADA', 'ANULADA'].includes(act) ? ['ANULADA'] : [])].filter((k, i, a) => k && a.indexOf(k) === i);
       const form = ed && opciones.length ? `<form class="du-etapa-form" novalidate><label class="campo"><span>Registrar etapa</span><select name="etapa">${opciones.map((k) => `<option value="${k}">${k === sig && act === 'RETENIDA' ? 'Liberada · ' : ''}${esc(nombreEtapa(k))}</option>`).join('')}</select></label>
           <label class="campo du-sel-campo" ${sig === 'SELECTIVO' ? '' : 'hidden'}><span>Resultado del selectivo</span><select name="selectivo"><option value="VERDE">Verde · levante sin revisión</option><option value="ROJO">Rojo · verificación física y documental</option></select></label>
@@ -306,7 +318,7 @@
     // ---------- Acciones ----------
     async function asegurar() {
       if (st.duca) return st.duca;
-      const r = await sb.from('com_ducas').insert({ poliza_id: poliza().id }).select('*').single();
+      const r = await sb.from('com_ducas').insert({ [FK]: poliza().id }).select('*').single();
       if (r.error) throw r.error; st.duca = r.data; return st.duca;
     }
     async function subir(file) {
@@ -315,7 +327,7 @@
       if (file.size > 15728640) return window.FIN.aviso('El PDF pasa de 15 MB');
       if (!poliza()) { st.borrador = { file, buffer: await file.arrayBuffer(), confirmada: false, datos: null }; window.FIN.aviso('DUCA adjuntada: revísala con «Ver» y confírmala'); return repintar(); }
       try {
-        const d = await asegurar(), p = poliza(), ruta = `${ctx.sel.loc}/poliza-${p.id}/duca-${Date.now()}.pdf`;
+        const d = await asegurar(), p = poliza(), ruta = `${ctx.sel.loc}/${CARPETA}-${p.id}/duca-${Date.now()}.pdf`;
         window.FIN.aviso('Subiendo la DUCA…');
         const up = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: 'application/pdf', upsert: true }); if (up.error) throw up.error;
         const r = await sb.from('com_ducas').update({ pdf_ruta: ruta, pdf_nombre: file.name, pdf_tamano: file.size, pdf_subido_por: yo(), pdf_subido_en: new Date().toISOString(), confirmada_por: null, confirmada_en: null }).eq('id', d.id).select('*').single();
@@ -387,6 +399,7 @@
     }
     async function aplicar() {
       const p = poliza(), x = st.duca?.datos, actuales = lineas(); if (!p || !x) return;
+      if (op.aplicar) return op.aplicar(x);
       if (p.estado !== 'REGISTRADA') return window.FIN.aviso('La póliza ya no está registrada');
       const { v, nuevas, prov, bl, enc } = deDuca(x, p);
       const msg = [`¿Aplicar la DUCA ${x.numero} a la póliza ${p.numero}?`, '',
@@ -434,20 +447,20 @@
     function htmlNueva() {
       const b = st.borrador, x = b?.datos;
       const entrada = '<input type="file" accept="application/pdf" data-duca-archivo hidden>';
-      const adj = !b ? `<button type="button" class="du-soltar" data-duca="elegir"><i class="ti ti-file-upload" aria-hidden="true"></i><span><b>Adjuntar el PDF de la DUCA</b><small>Haz clic o arrastra aquí el PDF: al procesarlo se llena la póliza con sus datos y productos</small></span></button>${entrada}`
-        : `<div class="du-adj"><span class="du-archivo"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><span><b>${esc(b.file.name)}</b><small>${Math.max(1, Math.round(b.file.size / 1024))} KB · se guarda al crear la póliza</small></span></span>
+      const adj = !b ? `<button type="button" class="du-soltar" data-duca="elegir"><i class="ti ti-file-upload" aria-hidden="true"></i><span><b>Adjuntar el PDF de la DUCA</b><small>Haz clic o arrastra aquí el PDF: al procesarlo se llena la ${DOC} con sus datos y productos</small></span></button>${entrada}`
+        : `<div class="du-adj"><span class="du-archivo"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><span><b>${esc(b.file.name)}</b><small>${Math.max(1, Math.round(b.file.size / 1024))} KB · se guarda al crear la ${DOC}</small></span></span>
           ${btn('ver', 'ti-eye', 'Ver')}${!b.confirmada ? btn('elegir', 'ti-refresh', 'Cambiar') : ''}${btn('quitar', 'ti-trash', '', 'secundario-sm rp-peligro', 'title="Quitar el PDF" aria-label="Quitar el PDF"')}
           <span class="du-adj-der">${b.confirmada ? `<span class="du-ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Confirmada por ${esc(yo() || '—')}</span>${btn('desconfirmar', 'ti-arrow-back-up', '', 'secundario-sm', 'title="Quitar la confirmación" aria-label="Quitar la confirmación"')}${btn('procesar', 'ti-sparkles', x ? 'Procesar de nuevo' : 'Procesar DUCA', x ? 'secundario-sm' : 'primario-sm')}` : btn('confirmar', 'ti-circle-check', 'Confirmar DUCA', 'primario-sm')}</span>${entrada}</div>`;
       const ocup = st.ocupado ? `<p class="du-nota du-ocupado"><i class="ti ti-loader-2 du-gira" aria-hidden="true"></i> ${esc(st.ocupado)}</p>` : '';
       return `<section class="du-duca"><div class="du-cab"><b><i class="ti ti-file-certificate" aria-hidden="true"></i> DUCA${x?.numero ? ` ${esc(x.numero)}` : ''}</b>${x ? `<small>${esc(x.tipo)} · aceptada ${dia(x.fecha_aceptacion)}</small>` : ''}</div>
         <div class="du-paso"><span class="du-n">1</span><div class="du-cuerpo">${adj}${ocup}</div></div>
         ${x ? `<div class="du-paso"><span class="du-n">2</span><div class="du-cuerpo">${vistaDatos(x, { nueva: true })}</div></div>` : ''}
-        <p class="du-nota du-pie"><i class="ti ti-route" aria-hidden="true"></i> Las etapas de la DUCA (aceptada, pago, selectivo, levante…) se registran después de crear la póliza.</p></section>`;
+        <p class="du-nota du-pie"><i class="ti ti-route" aria-hidden="true"></i> Las etapas de la DUCA (${EXP ? 'aceptada, selectivo, autorización de embarque…' : 'aceptada, pago, selectivo, levante…'}) se registran después de crear la ${DOC}.</p></section>`;
     }
     // Llena el encabezado de la póliza nueva con lo que dice la DUCA.
     function llenarForm(x) {
-      const fm = cont.querySelector('form.com-enc'); if (!fm) return;
-      const { enc } = deDuca(x);
+      const fm = cont.querySelector(op.form || 'form.com-enc'); if (!fm) return;
+      const enc = op.encabezado ? op.encabezado(x) : deDuca(x).enc;
       Object.entries(enc).forEach(([k, v]) => { const c = fm.elements[k]; if (!c || v == null || v === '') return; c.value = v; c.classList.add('du-lleno'); });
     }
     async function procesarBorrador() {
@@ -464,22 +477,22 @@
     // Recién creada la póliza: guarda el PDF, la DUCA procesada y sus productos.
     async function trasCrear(id) {
       const b = st.borrador; st.borrador = null; if (!b) return;
-      const ruta = `${ctx.sel.loc}/poliza-${id}/duca-${Date.now()}.pdf`;
+      const ruta = `${ctx.sel.loc}/${CARPETA}-${id}/duca-${Date.now()}.pdf`;
       try {
         const up = await sb.storage.from(BUCKET).upload(ruta, b.file, { contentType: 'application/pdf', upsert: true }); if (up.error) throw up.error;
         const ahora = new Date().toISOString(), x = b.datos;
-        const r = await sb.from('com_ducas').insert({ poliza_id: id, pdf_ruta: ruta, pdf_nombre: b.file.name, pdf_tamano: b.file.size, pdf_subido_por: yo(), pdf_subido_en: ahora,
+        const r = await sb.from('com_ducas').insert({ [FK]: id, pdf_ruta: ruta, pdf_nombre: b.file.name, pdf_tamano: b.file.size, pdf_subido_por: yo(), pdf_subido_en: ahora,
           ...(b.confirmada ? { confirmada_por: yo(), confirmada_en: ahora } : {}),
           ...(x ? { datos: x, procesada_por: yo(), procesada_en: ahora, fecha_aceptacion: x.fecha_aceptacion, fecha_vencimiento: x.fecha_vencimiento } : {}) });
         if (r.error) { await sb.storage.from(BUCKET).remove([ruta]); throw r.error; }
         st.archivos.set(ruta, b.buffer);
-        if (x) await guardarLineas(id, x, false);
-        window.FIN.aviso(x ? `Póliza creada con la DUCA: PDF guardado y ${x.lineas.length} producto(s)` : 'Póliza creada con el PDF de la DUCA');
-      } catch (e) { window.FIN.aviso(`La póliza se creó, pero no se guardó la DUCA: ${errTxt(e)}`); }
+        if (x) await (op.guardarLineas ? op.guardarLineas(id, x, false) : guardarLineas(id, x, false));
+        window.FIN.aviso(x ? `${DOC[0].toUpperCase()}${DOC.slice(1)} creada con la DUCA: PDF guardado y ${x.lineas.length} producto(s)` : `${DOC[0].toUpperCase()}${DOC.slice(1)} creada con el PDF de la DUCA`);
+      } catch (e) { window.FIN.aviso(`La ${DOC} se creó, pero no se guardó la DUCA: ${errTxt(e)}`); }
     }
     const limpiar = () => { st.borrador = null; st.ocupado = ''; };
     // Aviso al ingresar a bodega si la DUCA aún no tiene levante.
-    const avisoIngreso = () => { const d = st.duca; return d && !['LEVANTE', 'RETIRADA'].includes(d.etapa) ? `La DUCA está en «${nombreEtapa(d.etapa)}» y todavía no tiene levante de la aduana.` : ''; };
+    const avisoIngreso = () => { const d = st.duca; return d && !['LEVANTE', 'RETIRADA'].includes(d.etapa) ? `La DUCA está en «${nombreEtapa(d.etapa)}» y todavía no tiene ${EXP ? 'autorización de embarque' : 'levante'} de la aduana.` : ''; };
 
     // ---------- Eventos (los reenvía la pantalla de pólizas) ----------
     async function click(e) {
@@ -536,5 +549,6 @@
     return { lado: () => html(true), pestanas, tabBtn, tabPan, cargar, html, click, change, submit, avisoIngreso, trasCrear, limpiar, ajustar, estado: st };
   }
 
+  const flujoBase = flujo, nombreBase = nombreEtapa;
   window.COM_DUCA = { controlador, leerHojas, analizar, leer: async (buf) => analizar(await leerHojas(buf)), validar, ETAPAS, ALTERNAS, flujo, siguiente, orden, nombreEtapa, fechaIso };
 })();

@@ -2126,13 +2126,25 @@
  },
  "com-exportaciones": {
   "puntos": [
-   "Exportaciones con su valor en moneda y en quetzales."
+   "Misma estructura que la póliza de importación: encabezado con flujo Registrar › Costear › Despachar de bodega, indicadores, panel de la DUCA a la izquierda y pestañas de trabajo.",
+   "Indicadores: venta (valor total × tipo de cambio), costo del inventario, gastos de exportación, flete y seguro a cargo del exportador (según el Incoterm), costo total y utilidad con su margen.",
+   "DUCA de exportación: se adjunta el PDF, se confirma, se procesa y «Aplicar a la exportación» llena el encabezado y los productos. Etapas: elaborada, transmitida, aceptada, selectivo, autorización de embarque y embarcada.",
+   "Pestañas: Encabezado, Productos (foto, existencia, costo, venta, gastos, utilidad, margen y etiqueta), Costeo y margen, DUCA, Gastos (facturas XML FEL / PDF o manuales), Cobros del cliente y Adjuntos.",
+   "Despacho de bodega: confirma documentos y gastos, elige la bodega y vincula los productos; sale del kardex como «SALIDA - DESPACHO EXPORTACIÓN» y queda DESPACHADA. «Reversar» (con motivo) deshace el despacho o todo el proceso; «Anular» solo antes del despacho."
   ],
   "pasos": [
-   "Abre Import. y export. › Registros › Comercio exterior › Exportaciones y elige {empresa}.",
-   "Presiona «Nueva exportación»: DUCA, fecha, cliente del exterior, país de destino, Incoterm, moneda, tipo de cambio y factura de exportación.",
-   "Agrega los productos con su partida, cantidad, peso y valor.",
-   "Presiona «Marcar despachada» cuando salga del país; imprime en PDF o Excel."
+   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Exportaciones y elige la «Empresa» ({empresa}), el «Año», el «Estado» y la «Exportación».",
+   "Presiona «Nueva exportación» (administrador). Si tienes la DUCA, arrástrala al panel «DUCA», confírmala y presiona «Procesar DUCA»: el encabezado se llena solo.",
+   "Revisa «Cliente del exterior *», «País de destino *», «Incoterm», «Moneda», «Tipo de cambio», aduana, agente, transportista, BL, flete, seguro y «Bodega de salida»; presiona «Crear exportación».",
+   "En la pestaña «Productos» agrega cada producto del inventario con su cantidad, peso y valor, o usa «Aplicar a la exportación» de la DUCA. Toma la foto con el ícono de la cámara.",
+   "Corrige el «Costo unit. Q» si hace falta (en amarillo se ve el costo del inventario). La existencia en rojo indica que la bodega no alcanza.",
+   "En «Gastos» arrastra las facturas (XML FEL, ZIP, PDF o foto), revisa proveedor, tipo, monto e IVA y presiona «Registrar gasto(s)»; o usa «Gasto manual».",
+   "Revisa la pestaña «Costeo y margen» y presiona «Costear»: se fijan los costos, los gastos y el flete a cargo.",
+   "Presiona «Despachar de bodega», marca «Documentos completos» y «Gastos completos», elige la bodega, revisa los productos e imprime las etiquetas si las necesitas; presiona «Despachar de bodega».",
+   "Registra las etapas de la DUCA en el panel izquierdo hasta «Embarcada», y en «Cobros» cada pago del cliente con su tipo de cambio y comprobante (se ve el saldo y el diferencial cambiario).",
+   "En «Adjuntos» guarda la factura de exportación, el BL, el certificado de origen y los demás documentos en PDF.",
+   "Si hay que corregir, presiona «Reversar», elige «Solo el despacho de bodega» o «Todos los procesos» y escribe el motivo. «Anular» pide el motivo y solo está antes del despacho.",
+   "Presiona «PDF» o «Excel» para sacar la exportación con su venta, costo, gastos, utilidad y margen por producto."
   ]
  },
  "com-embarques": {

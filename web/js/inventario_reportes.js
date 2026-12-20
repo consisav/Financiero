@@ -29,6 +29,7 @@
       case 'NOTA': return c < 0 ? 'SALIDA - NOTA DE CRÉDITO' : 'INGRESO - NOTA';
       case 'CONSIGNACIÓN': return c > 0 ? 'INGRESO - CONSIGNACIÓN' : 'SALIDA - DEVOLUCIÓN CONSIGNACIÓN';
       case 'TRASLADO': return c > 0 ? 'INGRESO - TRASLADO' : 'SALIDA - TRASLADO';
+      case 'EXPORTACIÓN': return c > 0 ? 'INGRESO - REVERSIÓN EXPORTACIÓN' : 'SALIDA - DESPACHO EXPORTACIÓN';
       case 'ARMADO': return c > 0 ? 'INGRESO - ARMADO DE PRODUCTO' : 'SALIDA - DESPACHO UNIFICACIÓN PRODUCTO';
     }
     if (dt === 'DEVOLUCIÓN') return c > 0 ? 'INGRESO - REINGRESO' : 'SALIDA - DEVOLUCIÓN';

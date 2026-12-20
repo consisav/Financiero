@@ -671,87 +671,12 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
   }
   if (window.COM_DUCA) window.COM_DUCA._exportar = exportar;
   // Utilidades para las pantallas de integración (comercio_integracion.js).
-  window.COM_EXT = { baseComercio, costear, participacion, repartir, tabla, exportar, marca, kpi, leerTodo, botonesExp, empresaDe, faltaScript, etqProd, col, q, r2, r4, num, sum, MES, M3, G };
+  window.COM_EXT = { adjuntosDoc, baseComercio, costear, participacion, repartir, tabla, exportar, marca, kpi, leerTodo, botonesExp, empresaDe, faltaScript, etqProd, col, q, r2, r4, num, sum, MES, M3, G };
   window.PANTALLAS['com-polizas'] = (cont) => polizas(cont, 'REG');
   window.PANTALLAS['com-liquidacion'] = (cont) => polizas(cont, 'LIQ');
 
   // ===================== Exportaciones =====================
-  window.PANTALLAS['com-exportaciones'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Exportaciones', icono: 'ti-file-export', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Import. y export. · Exportaciones' });
-    const { sb } = ctx;
-    const f = { anio: new Date().getFullYear() };
-    let B = null, ls0 = [], actual = null, lineas = [], nueva = false;
-    const AX = adjuntosDoc({ ctx, cont, tabla: 'com_exportacion_adjuntos', fk: 'exportacion_id', operacion: 'EXPORTACIÓN', carpeta: 'exportacion', script: '458', registro: () => (nueva ? null : actual), recargar: () => cargar() });
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
-    async function cargar(id = actual?.id) {
-      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-export'); return; }
-      try { B = await baseComercio(ctx); } catch (e) { return faltaScript(ctx, e); }
-      ls0 = (await sb.from('com_exportaciones').select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false })).data || [];
-      actual = ls0.find((x) => x.id === id) || (nueva ? null : ls0[0]) || null;
-      lineas = actual ? (await sb.from('com_exportacion_lineas').select('*').eq('exportacion_id', actual.id).order('linea')).data || [] : [];
-      await AX.cargar();
-      ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}"></label><label class="campo"><span>Exportación</span><select name="exp">${ls0.map((x) => `<option value="${x.id}" ${actual?.id === x.id ? 'selected' : ''}>No. ${x.numero} · ${esc(x.cliente_nombre)} · ${esc(x.pais_destino)} · ${x.estado}</option>`).join('') || '<option value="">Sin exportaciones</option>'}</select></label>`,
-        `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva exportación</button>' : ''}${botonesExp}`);
-      pintar();
-    }
-    const opt = (lst, sel, val, txt) => `<option value="">—</option>${lst.map((x) => `<option value="${x[val]}" ${String(sel ?? '') === String(x[val]) ? 'selected' : ''}>${esc(txt(x))}</option>`).join('')}`;
-    function form(x) {
-      const v = x || { fecha: fmt.hoy(), incoterm: 'FOB', tipo_cambio: 7.7, moneda_id: ctx.monedas.find((m) => m.iso === 'USD')?.id };
-      const ed = ctx.admin && (!x || x.estado === 'REGISTRADA'), dis = ed ? '' : 'disabled';
-      const t = (k, l, c = '') => `<label class="campo ${c}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis}></label>`;
-      const n = (k, l, st = '0.01') => `<label class="campo"><span>${l}</span><input type="number" step="${st}" name="${k}" value="${v[k] ?? ''}" ${dis}></label>`;
-      return `<form class="com-exp" novalidate><div class="sat-g">${t('duca', 'DUCA de exportación')}<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${v.fecha || ''}" ${dis}></label>${t('cliente_nombre', 'Cliente del exterior *', 'sat-ancho')}${t('pais_destino', 'País de destino *')}
-        <label class="campo"><span>Incoterm</span><select name="incoterm" ${dis}>${opt(B.incoterms, v.incoterm, 'codigo', (i) => `${i.codigo} · ${i.nombre}`)}</select></label><label class="campo"><span>Moneda</span><select name="moneda_id" ${dis}>${opt(ctx.monedas, v.moneda_id, 'id', (m) => m.iso)}</select></label>${n('tipo_cambio', 'Tipo de cambio', '0.000001')}${t('factura', 'Factura de exportación')}
-        <label class="campo"><span>Aduana de salida</span><select name="aduana_id" ${dis}>${opt(B.aduanas, v.aduana_id, 'id', (a) => a.nombre)}</select></label><label class="campo"><span>Agente aduanal</span><select name="agente_id" ${dis}>${opt(B.agentes, v.agente_id, 'id', (a) => a.nombre)}</select></label><label class="campo"><span>Transportista</span><select name="transportista_id" ${dis}>${opt(B.transportistas, v.transportista_id, 'id', (a) => a.nombre)}</select></label>${t('documento_transporte', 'BL / guía')}
-        ${n('flete', 'Flete (moneda)')}${n('seguro', 'Seguro (moneda)')}${t('observaciones', 'Observaciones', 'sat-ancho')}</div>
-        <p class="modal-error tk-error" role="alert"></p>${ed ? `<div class="pr-nueva-acc">${x ? '' : '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>'}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}</form>`;
-    }
-    const cfg = () => { const x = actual, mon = ctx.moneda(x.moneda_id)?.iso || ''; return { titulo: `Exportación No. ${x.numero}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Exportacion', archivo: `exportacion_${x.numero}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Cliente: ${x.cliente_nombre}`, `Destino: ${x.pais_destino}`, `Incoterm ${x.incoterm || ''} · ${mon} × ${x.tipo_cambio}`, `Estado: ${x.estado}`],
-      columnas: [col('#', 'entero', 5), col('Descripción', 'texto', 40), col('Partida', 'texto', 12), col('Cantidad', 'numero', 10), col('Peso kg', 'numero', 10), col(`Valor ${mon}`, 'monto', 14), col('Valor Q', 'monto', 14)],
-      filas: [...lineas.map((l) => ({ valores: [l.linea, l.descripcion, B.partidas.find((p) => p.id === l.partida_id)?.codigo || '', num(l.cantidad), num(l.peso), r2(l.valor), r2(num(l.valor) * num(x.tipo_cambio))], attr: `data-l="${l.id}"` })), { valores: ['Total FOB', '', '', '', '', r2(sum(lineas.map((l) => l.valor))), r2(sum(lineas.map((l) => l.valor)) * num(x.tipo_cambio))], tipo: 'total' }] }; };
-    async function totalizar() { const fob = sum(lineas.map((l) => l.valor)); const tot = fob + num(actual.flete) + num(actual.seguro); await sb.from('com_exportaciones').update({ valor_fob: r2(fob), valor_total: r2(tot), valor_q: r2(tot * num(actual.tipo_cambio)) }).eq('id', actual.id); }
-    function pintar() {
-      if (nueva) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Nueva exportación</div>${form(null)}</div>`; return; }
-      const x = actual; if (!x) { ctx.pDet.innerHTML = '<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-file-export" aria-hidden="true"></i> No hay exportaciones en el año.</p></div>'; return; }
-      const ed = ctx.admin && x.estado === 'REGISTRADA';
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><section class="pr-cab"><div class="pr-id"><small>Exportación</small><b>No. ${x.numero}</b>${marca(x.estado)}</div><div class="pr-datos"><span><small>Cliente</small>${esc(x.cliente_nombre)}</span><span><small>Destino</small>${esc(x.pais_destino)}</span><span><small>DUCA</small>${esc(x.duca || '—')}</span><span><small>Valor total</small>${fmt.monto(x.valor_total)} · ${q(x.valor_q)}</span></div>
-        <div class="pr-acc">${ed ? '<button type="button" class="boton primario-sm" data-accion="despachar"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Marcar despachada</button><button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
-        <details ${ed ? 'open' : ''} class="com-det"><summary>Datos de la exportación</summary>${form(x)}</details>
-        ${ed ? `<form class="pf-modform com-elin" novalidate><label class="campo sat-ancho"><span>Producto o descripción</span><input name="descripcion" list="com-prods2"></label><label class="campo"><span>Partida</span><select name="partida">${opt(B.partidas, '', 'id', (p) => p.codigo)}</select></label><label class="campo"><span>Cantidad</span><input type="number" name="cantidad" step="any"></label><label class="campo"><span>Peso kg</span><input type="number" name="peso" step="any" value="0"></label><label class="campo"><span>Valor (moneda)</span><input type="number" name="valor" step="0.01"></label><button type="submit" class="boton primario-sm"><i class="ti ti-plus" aria-hidden="true"></i> Agregar</button></form><datalist id="com-prods2">${B.productos.map((p) => `<option value="${esc(etqProd(p))}"></option>`).join('')}</datalist>` : ''}
-        ${tabla(cfg(), false)}
-        <section class="cxa-sec"><h3 class="cxa-tit"><i class="ti ti-paperclip" aria-hidden="true"></i> Documentos adjuntos${AX.n() ? ` <span>${AX.n()}</span>` : ''}</h3>${AX.vista()}</section></div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
-    }
-    cont.addEventListener('change', (e) => { if (AX.change(e)) return; const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); if (!e.target.closest('.bk-filtros')) return; if (e.target.name === 'anio') { f.anio = Number(e.target.value) || f.anio; return cargar(null); } if (e.target.name === 'exp') { nueva = false; return cargar(Number(e.target.value)); } });
-    cont.addEventListener('submit', async (e) => {
-      if (e.target.matches('.cxa-form')) return AX.submit(e);
-      e.preventDefault(); const el = e.target.elements;
-      if (e.target.matches('.com-exp')) {
-        const v = { duca: el.duca.value.trim() || null, fecha: el.fecha.value, cliente_nombre: el.cliente_nombre.value.trim().toUpperCase(), pais_destino: el.pais_destino.value.trim().toUpperCase(), incoterm: el.incoterm.value || null, moneda_id: Number(el.moneda_id.value) || null, tipo_cambio: num(el.tipo_cambio.value) || 1, factura: el.factura.value.trim() || null, aduana_id: Number(el.aduana_id.value) || null, agente_id: Number(el.agente_id.value) || null, transportista_id: Number(el.transportista_id.value) || null, documento_transporte: el.documento_transporte.value.trim() || null, flete: num(el.flete.value), seguro: num(el.seguro.value), observaciones: el.observaciones.value.trim() || null };
-        if (!v.cliente_nombre || !v.pais_destino) { e.target.querySelector('.modal-error').textContent = 'Escribe el cliente y el país de destino.'; return; }
-        const r = nueva ? await sb.from('com_exportaciones').insert({ ...v, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0 }).select('id').single() : await sb.from('com_exportaciones').update(v).eq('id', actual.id).select('id').single();
-        if (r.error) { e.target.querySelector('.modal-error').textContent = window.UI.traducirError(r.error); return; }
-        nueva = false; await cargar(r.data.id); await totalizar(); return cargar(r.data.id);
-      }
-      if (e.target.matches('.com-elin')) {
-        const t = el.descripcion.value.trim(); const pr = B.productos.find((p) => etqProd(p) === t);
-        if (!num(el.cantidad.value)) return window.FIN.aviso('Escribe la cantidad');
-        const { error } = await sb.from('com_exportacion_lineas').insert({ exportacion_id: actual.id, linea: lineas.length + 1, producto_id: pr?.id || null, descripcion: (pr?.nombre || t || 'PRODUCTO').toUpperCase(), partida_id: Number(el.partida.value) || null, cantidad: num(el.cantidad.value), peso: num(el.peso.value), valor: num(el.valor.value) });
-        if (error) return window.FIN.aviso(window.UI.traducirError(error));
-        await cargar(); await totalizar(); return cargar();
-      }
-    });
-    cont.addEventListener('click', async (e) => {
-      if (e.target.closest('[data-adj]')) return AX.click(e);
-      const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfg(), ex.dataset.exp, false) : null;
-      const a = e.target.closest('[data-accion]')?.dataset.accion;
-      if (a === 'nueva') { nueva = true; actual = null; return pintar(); }
-      if (a === 'cancelar') { nueva = false; return cargar(); }
-      if (a === 'despachar' || a === 'anular') { if (!confirm(a === 'despachar' ? '¿Marcar la exportación como despachada?' : '¿Anular la exportación?')) return; await sb.from('com_exportaciones').update({ estado: a === 'despachar' ? 'DESPACHADA' : 'ANULADA' }).eq('id', actual.id); return cargar(); }
-      const tr = e.target.closest('tr[data-l]'); if (tr && ctx.admin && actual?.estado === 'REGISTRADA') { if (!confirm('¿Quitar la línea?')) return; await sb.from('com_exportacion_lineas').delete().eq('id', Number(tr.dataset.l)); await cargar(); await totalizar(); return cargar(); }
-    });
-    iniciar();
-  };
+  // Exportaciones: comercio_exportaciones.js (script 527).
 
   // ===================== Embarques =====================
   window.PANTALLAS['com-embarques'] = function (cont) {

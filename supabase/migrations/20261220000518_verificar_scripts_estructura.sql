@@ -1,4 +1,4 @@
--- 518 · Verificación de los scripts de estructura recientes (455 a 526). SOLO LEE, no cambia nada.
+-- 518 · Verificación de los scripts de estructura recientes (455 a 527). SOLO LEE, no cambia nada.
 -- Cada fila dice si el script quedó aplicado (APLICADO) o si falta ejecutarlo (FALTA). Los lotes de datos
 -- se verifican con sus propios scripts: 494 (lote del 02 al 14-12) y 511 (lote del 15 al 18-12).
 with c (script, que, ok) as (values
@@ -32,6 +32,7 @@ with c (script, que, ok) as (values
   (523, 'Fotografías de productos importados (com_linea_foto y com_fotos_a_productos)', to_regprocedure('public.com_linea_foto(bigint, text)') is not null and to_regprocedure('public.com_fotos_a_productos(bigint)') is not null),
   (524, 'Armar producto (inv_armar_producto, inv_armados y origen ARMADO)', to_regprocedure('public.inv_armar_producto(jsonb)') is not null and to_regclass('public.inv_armados') is not null),
   (525, 'Armar producto con costos editables (inv_armar_producto con actualizar_costos)', coalesce(position('actualizar_costos' in pg_get_functiondef(to_regprocedure('public.inv_armar_producto(jsonb)'))), 0) > 0),
-  (526, 'Despacho Unificación Producto (texto del despacho de inv_armar_producto)', coalesce(position('UNIFICACIÓN PRODUCTO' in pg_get_functiondef(to_regprocedure('public.inv_armar_producto(jsonb)'))), 0) > 0)
+  (526, 'Despacho Unificación Producto (texto del despacho de inv_armar_producto)', coalesce(position('UNIFICACIÓN PRODUCTO' in pg_get_functiondef(to_regprocedure('public.inv_armar_producto(jsonb)'))), 0) > 0),
+  (527, 'Exportaciones completas (cobros, reversar y anular exportaciones)', to_regclass('public.com_exportacion_cobros') is not null and to_regprocedure('public.com_reversar_exportacion(bigint, text, text)') is not null and to_regprocedure('public.com_costear_exportacion(bigint, jsonb, numeric)') is not null)
 )
 select case when ok then 'APLICADO' else 'FALTA' end as estado, script, que as verificacion from c order by ok, script;

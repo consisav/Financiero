@@ -38,6 +38,7 @@
     if (m.origen === 'CONSIGNACIÓN') return m.c > 0 ? [5, 'INGRESO - CONSIGNACIÓN'] : [6, 'SALIDA - DEVOLUCIÓN CONSIGNACIÓN'];
     if (m.origen === 'DESPACHO') return [8, 'SALIDA - FACTURA'];
     if (m.origen === 'TRASLADO') return [9, m.c > 0 ? 'INGRESO - TRASLADO' : 'SALIDA - TRASLADO'];
+    if (m.origen === 'EXPORTACIÓN') return [14, m.c > 0 ? 'INGRESO - REVERSIÓN EXPORTACIÓN' : 'SALIDA - DESPACHO EXPORTACIÓN'];
     if (m.origen === 'ARMADO') return [13, m.c > 0 ? 'INGRESO - ARMADO DE PRODUCTO' : 'SALIDA - DESPACHO UNIFICACIÓN PRODUCTO'];
     if (m.doc?.tipo === 'DEVOLUCIÓN') return [12, m.c > 0 ? 'INGRESO - REINGRESO' : 'SALIDA - DEVOLUCIÓN'];
     if (m.doc?.tipo === 'AJUSTE LOTE') return [11, m.c > 0 ? 'INGRESO - AJUSTE DE LOTE' : 'SALIDA - AJUSTE DE LOTE'];
