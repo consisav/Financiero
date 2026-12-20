@@ -103,7 +103,7 @@
       if (llave === cargado && !archivo) return pintar();
       ctx.pDet.innerHTML = '<p class="vacio">Leyendo las facturas del período…</p>';
       try {
-        guardadas = await leerTodo(() => sb.from(T.tabla).select('id, carga_id, fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, caja_documento_id, generado')
+        guardadas = await leerTodo(() => sb.from(T.tabla).select('id, carga_id, fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, moneda, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, caja_documento_id, generado')
           .eq('localidad_id', ctx.sel.loc).gte('fecha_emision', `${desde()}T00:00:00-06:00`).lte('fecha_emision', `${hasta()}T23:59:59-06:00`).order('fecha_emision').order('id'));
         cargado = llave;
       } catch (e) {
@@ -222,12 +222,18 @@
       return { v, bloquea, soloDpi };
     }
 
+    // Moneda de la factura: quetzales (GTQ o sin moneda) o dólares (cualquier otra, normalmente USD).
+    const enDolares = (x) => { const m = String(x.moneda || '').trim().toUpperCase(); return !!m && m !== 'GTQ' && m !== 'Q'; };
+    const sumaM = (ls, d, c) => ls.reduce((t, x) => t + (enDolares(x) === d ? Number(x[c] || 0) : 0), 0);
+    // Columnas Total Q, IVA Q, Total US$ e IVA US$: cada factura llena solo las de su moneda.
+    const montosM = (x) => (enDolares(x) ? [null, null, r2(x.gran_total), r2(x.iva)] : [r2(x.gran_total), r2(x.iva), null, null]);
+    const COLS_M = [{ titulo: 'Total Q', ancho: 14, tipo: 'monto' }, { titulo: 'IVA Q', ancho: 12, tipo: 'monto' }, { titulo: 'Total US$', ancho: 14, tipo: 'monto' }, { titulo: 'IVA US$', ancho: 12, tipo: 'monto' }];
     function resumen(ls) {
       const vig = ls.filter((x) => x.est !== 'ANULADA');
       const c = (e) => ls.filter((x) => x.est === e);
       const sin = ls.filter((x) => x.est === 'NUEVA' || x.est === 'CARGADA');
-      return { total: ls.length, prov: new Set(ls.map((x) => nitN(x[T.otro]))).size, nuevas: c('NUEVA').length, reg: c('REGISTRADA').length, sin: sin.length, sinQ: sin.reduce((t, x) => t + Number(x.gran_total || 0), 0), anu: c('ANULADA').length,
-        totalQ: vig.reduce((t, x) => t + Number(x.gran_total || 0), 0), iva: vig.reduce((t, x) => t + Number(x.iva || 0), 0) };
+      return { total: ls.length, prov: new Set(ls.map((x) => nitN(x[T.otro]))).size, nuevas: c('NUEVA').length, reg: c('REGISTRADA').length, sin: sin.length, sinQ: sumaM(sin, false, 'gran_total'), sinD: sumaM(sin, true, 'gran_total'), anu: c('ANULADA').length,
+        totalQ: sumaM(vig, false, 'gran_total'), iva: sumaM(vig, false, 'iva'), totalD: sumaM(vig, true, 'gran_total'), ivaD: sumaM(vig, true, 'iva'), nD: vig.filter(enDolares).length, nQ: vig.length - vig.filter(enDolares).length };
     }
     const visibles = () => filas.filter((x) => f.ver === 'TODAS' || (f.ver === 'SIN' ? ['NUEVA', 'CARGADA'].includes(x.est) : x.est === f.ver));
     const chip = (cls, ic, t) => `<span class="sf-chip ${cls}"><i class="ti ${ic}" aria-hidden="true"></i> ${esc(t)}</span>`;
@@ -278,17 +284,18 @@
           ${kpi('', 'ti-files', archivo ? 'Facturas en el archivo' : 'Facturas del período', R.total, `de ${R.prov} ${T.contrapartes}`)}
           ${kpi('az', 'ti-sparkles', 'Nuevas', R.nuevas, archivo ? 'se agregan' : 'sin guardar')}
           ${kpi('ok', 'ti-circle-check', T.enSistema, R.reg, `${pctTxt(R.reg, R.total - R.anu)} registradas`)}
-          ${kpi('', 'ti-clock', T.sinTxt, R.sin, `Q ${fmt.monto(R.sinQ)}`)}
+          ${kpi('', 'ti-clock', T.sinTxt, R.sin, `Q ${fmt.monto(R.sinQ)}${R.sinD ? ` · US$ ${fmt.monto(R.sinD)}` : ''}`)}
           ${kpi('ro', 'ti-ban', 'Anuladas', R.anu, 'no generan crédito')}
-          ${kpi('', 'ti-receipt-tax', 'Total · IVA', `Q ${fmt.monto(R.totalQ)}`, `IVA Q ${fmt.monto(R.iva)}`)}
+          ${kpi('mq', 'ti-cash', `Total quetzales · ${R.nQ}`, `Q ${fmt.monto(R.totalQ)}`, `IVA Q ${fmt.monto(R.iva)}`)}
+          ${kpi('md', 'ti-currency-dollar', `Total dólares · ${R.nD}`, `US$ ${fmt.monto(R.totalD)}`, `IVA US$ ${fmt.monto(R.ivaD)}`)}
         </div>
         <section class="sf-lista">
           <div class="sf-cab"><h3>${archivo ? 'Facturas obtenidas' : 'Facturas guardadas'} · ${esc(periodo())}</h3>
             <div class="sf-tabs">${tab('TODAS', 'Todas', R.total)}${tab('SIN', T.sinTxt, R.sin)}${tab('REGISTRADA', T.enSistema, R.reg)}${tab('ANULADA', 'Anuladas', R.anu)}</div>
             <div class="sf-exp"><button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button></div></div>
-          <div class="pc-lineas sf-tabla">${filas.length ? `<table class="tk-tabla sf-ajusta"><colgroup><col class="c-fec"><col class="c-tip"><col class="c-ser"><col class="c-aut"><col class="c-nit"><col><col class="c-mon"><col class="c-iva"><col class="c-est"></colgroup><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie · Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n">Gran total</th><th class="n">IVA</th><th>Estado en el sistema</th></tr></thead>
-            <tbody>${ls.map((x) => { const [c, i, t] = ESTADOS[x.est]; return `<tr class="${x.est === 'ANULADA' ? 'sf-anu' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td title="${esc([x.serie, x.numero].filter(Boolean).join(' · '))}">${esc([x.serie, x.numero].filter(Boolean).join(' · '))}</td><td title="${esc(x.numero_autorizacion)}">${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td title="${esc(x[T.otroNombre] || '')}">${esc(x[T.otroNombre] || '')}</td><td class="n">${fmt.monto(x.gran_total)}</td><td class="n">${fmt.monto(x.iva)}</td><td>${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : x.est === 'ANULADA' && x.fecha_anulacion ? `Anulada ${ddmm(diaLocal(x.fecha_anulacion))}` : t)}</td></tr>`; }).join('') || '<tr><td colspan="9" class="vacio">Ninguna factura con ese filtro.</td></tr>'}</tbody>
-            <tfoot><tr><td colspan="6">${R.total} facturas${R.anu ? ` · ${R.anu} anuladas excluidas del total` : ''}</td><td class="n">${fmt.monto(R.totalQ)}</td><td class="n">${fmt.monto(R.iva)}</td><td></td></tr></tfoot></table>`
+          <div class="pc-lineas sf-tabla">${filas.length ? `<table class="tk-tabla sf-ajusta"><colgroup><col class="c-fec"><col class="c-tip"><col class="c-ser"><col class="c-aut"><col class="c-nit"><col><col class="c-mon"><col class="c-iva"><col class="c-mon"><col class="c-iva"><col class="c-est"></colgroup><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie · Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n sf-q">Total Q</th><th class="n sf-q">IVA Q</th><th class="n sf-d">Total US$</th><th class="n sf-d">IVA US$</th><th>Estado en el sistema</th></tr></thead>
+            <tbody>${ls.map((x) => { const [c, i, t] = ESTADOS[x.est]; return `<tr class="${x.est === 'ANULADA' ? 'sf-anu' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td title="${esc([x.serie, x.numero].filter(Boolean).join(' · '))}">${esc([x.serie, x.numero].filter(Boolean).join(' · '))}</td><td title="${esc(x.numero_autorizacion)}">${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td title="${esc(x[T.otroNombre] || '')}">${esc(x[T.otroNombre] || '')}</td>${enDolares(x) ? `<td class="n sf-q sf-vac">—</td><td class="n sf-q sf-vac">—</td><td class="n sf-d" title="${esc(x.moneda)}">${fmt.monto(x.gran_total)}</td><td class="n sf-d">${fmt.monto(x.iva)}</td>` : `<td class="n sf-q">${fmt.monto(x.gran_total)}</td><td class="n sf-q">${fmt.monto(x.iva)}</td><td class="n sf-d sf-vac">—</td><td class="n sf-d sf-vac">—</td>`}<td>${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : x.est === 'ANULADA' && x.fecha_anulacion ? `Anulada ${ddmm(diaLocal(x.fecha_anulacion))}` : t)}</td></tr>`; }).join('') || '<tr><td colspan="11" class="vacio">Ninguna factura con ese filtro.</td></tr>'}</tbody>
+            <tfoot><tr><td colspan="6">${R.total} facturas${R.anu ? ` · ${R.anu} anuladas excluidas del total` : ''}</td><td class="n sf-q">${fmt.monto(R.totalQ)}</td><td class="n sf-q">${fmt.monto(R.iva)}</td><td class="n sf-d">${fmt.monto(R.totalD)}</td><td class="n sf-d">${fmt.monto(R.ivaD)}</td><td></td></tr></tfoot></table>`
             : `<div class="tk-vacio"><i class="ti ti-cloud-download" aria-hidden="true"></i>No hay facturas de ${esc(periodo())}. Sigue los tres pasos para obtenerlas de la SAT.</div>`}</div>
           <div class="sf-pie"><p><i class="ti ti-info-circle" aria-hidden="true"></i> ${archivo ? 'Se guardan con todas las columnas del archivo de la SAT (receptor, certificador, moneda e impuestos especiales).' : `Las facturas guardadas alimentan ${T.alimenta}.`}</p>
             <div class="sf-acc">${archivo ? `<button type="button" class="boton secundario-sm" data-accion="descartar"><i class="ti ti-x" aria-hidden="true"></i> Descartar</button>
@@ -348,13 +355,13 @@
       if (!r) return;
       if (!window.REPORTE_XLSX) return window.FIN.aviso('No se pudo generar el Excel');
       try {
-        const ls = await leerTodo(() => sb.from(T.tabla).select('fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, generado').eq('carga_id', r.c.id).order('fecha_emision').order('id'));
+        const ls = await leerTodo(() => sb.from(T.tabla).select('fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, moneda, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, generado').eq('carga_id', r.c.id).order('fecha_emision').order('id'));
         const est = (x) => (anulada(x) ? 'Anulada' : x.generado || x.compra_id ? T.enSistema : 'Sin registrar');
         const vig = ls.filter((x) => !anulada(x));
         const columnas = [{ titulo: 'Fecha', ancho: 11, tipo: 'texto' }, { titulo: 'Tipo', ancho: 7, tipo: 'texto' }, { titulo: 'Serie', ancho: 12, tipo: 'texto' }, { titulo: 'Número', ancho: 13, tipo: 'texto' }, { titulo: 'Autorización', ancho: 38, tipo: 'texto' },
-          { titulo: T.otroNitTxt, ancho: 13, tipo: 'texto' }, { titulo: T.otroTxt, ancho: 38, tipo: 'texto' }, { titulo: 'Gran total', ancho: 14, tipo: 'monto' }, { titulo: 'IVA', ancho: 13, tipo: 'monto' }, { titulo: 'Estado', ancho: 18, tipo: 'texto' }];
-        const filasX = ls.map((x) => ({ valores: [ddmm(diaLocal(x.fecha_emision)), x.tipo_dte || '', x.serie || '', x.numero || '', x.numero_autorizacion || '', x[T.otro] || '', x[T.otroNombre] || '', r2(x.gran_total), r2(x.iva), est(x)] }));
-        filasX.push({ tipo: 'total', valores: [`Total (${ls.length} facturas${ls.length - vig.length ? `, sin ${ls.length - vig.length} anuladas` : ''})`, '', '', '', '', '', '', r2(vig.reduce((t, x) => t + Number(x.gran_total || 0), 0)), r2(vig.reduce((t, x) => t + Number(x.iva || 0), 0)), ''] });
+          { titulo: T.otroNitTxt, ancho: 13, tipo: 'texto' }, { titulo: T.otroTxt, ancho: 38, tipo: 'texto' }, ...COLS_M, { titulo: 'Estado', ancho: 18, tipo: 'texto' }];
+        const filasX = ls.map((x) => ({ valores: [ddmm(diaLocal(x.fecha_emision)), x.tipo_dte || '', x.serie || '', x.numero || '', x.numero_autorizacion || '', x[T.otro] || '', x[T.otroNombre] || '', ...montosM(x), est(x)] }));
+        filasX.push({ tipo: 'total', valores: [`Total (${ls.length} facturas${ls.length - vig.length ? `, sin ${ls.length - vig.length} anuladas` : ''})`, '', '', '', '', '', '', r2(sumaM(vig, false, 'gran_total')), r2(sumaM(vig, false, 'iva')), r2(sumaM(vig, true, 'gran_total')), r2(sumaM(vig, true, 'iva')), ''] });
         const num = r.c.numero ?? r.c.id;
         await window.REPORTE_XLSX.generar({ titulo: `${T.rep} · carga ${num}`, parametros: [`Empresa: ${empresaTxt()}`, `${T.propioTxt}: ${nit || '—'}`, `Carga: ${num}${r.c.archivo ? ` · ${r.c.archivo}` : ''}`, 'Todas las facturas de la carga'],
           orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Facturas de la carga', archivo: `${T.archivo}_carga_${num}`, columnas, filas: filasX, autofiltro: true });
@@ -402,21 +409,21 @@ Si después vuelves a subir el archivo, NO generes otra vez esas facturas en Car
     function pdf() {
       const ls = visibles(); if (!ls.length) return window.FIN.aviso('No hay facturas que imprimir');
       const R = resumen(ls);
-      imprimir(titulo(), `<style>.kp{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 8px;font-size:11px}.kp b{display:block;font-size:13px}tr.t td{border-top:1px solid #333;font-weight:bold}tr.a td{color:#888;text-decoration:line-through}</style>
+      imprimir(titulo(), `<style>.kp{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 8px;font-size:11px}.kp b{display:block;font-size:13px}tr.t td{border-top:1px solid #333;font-weight:bold}tr.a td{color:#888;text-decoration:line-through}td.q,th.q{background:#f0f7ea}td.d,th.d{background:#eaf2fb}</style>
         <h1>${esc(titulo())}</h1><h2>${esc(parametros().join(' · '))}</h2>
-        <div class="kp">${[['Facturas', R.total], [T.enSistema, R.reg], [T.sinTxt, `${R.sin} · Q ${fmt.monto(R.sinQ)}`], ['Anuladas', R.anu], ['Total', `Q ${fmt.monto(R.totalQ)}`], ['IVA', `Q ${fmt.monto(R.iva)}`]].map(([t, v]) => `<div>${esc(t)}<b>${esc(String(v))}</b></div>`).join('')}</div>
-        <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie</th><th>Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n">Gran total</th><th class="n">IVA</th><th>Estado</th></tr></thead><tbody>
-        ${ls.map((x) => `<tr class="${x.est === 'ANULADA' ? 'a' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td>${esc(x.serie || '')}</td><td>${esc(x.numero || '')}</td><td>${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td>${esc(x[T.otroNombre] || '')}</td><td class="n">${fmt.monto(x.gran_total)}</td><td class="n">${fmt.monto(x.iva)}</td><td>${esc(estadoTxt(x))}</td></tr>`).join('')}
-        <tr class="t"><td colspan="7">Total (${R.total} facturas${R.anu ? `, sin ${R.anu} anuladas` : ''})</td><td class="n">${fmt.monto(R.totalQ)}</td><td class="n">${fmt.monto(R.iva)}</td><td></td></tr></tbody></table>`, { locId: ctx.sel.loc, horizontal: true });
+        <div class="kp">${[['Facturas', R.total], [T.enSistema, R.reg], [T.sinTxt, `${R.sin} · Q ${fmt.monto(R.sinQ)}`], ['Anuladas', R.anu], ['Total quetzales', `Q ${fmt.monto(R.totalQ)} · IVA Q ${fmt.monto(R.iva)}`], ['Total dólares', `US$ ${fmt.monto(R.totalD)} · IVA US$ ${fmt.monto(R.ivaD)}`]].map(([t, v]) => `<div>${esc(t)}<b>${esc(String(v))}</b></div>`).join('')}</div>
+        <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie</th><th>Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n q">Total Q</th><th class="n q">IVA Q</th><th class="n d">Total US$</th><th class="n d">IVA US$</th><th>Estado</th></tr></thead><tbody>
+        ${ls.map((x) => `<tr class="${x.est === 'ANULADA' ? 'a' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td>${esc(x.serie || '')}</td><td>${esc(x.numero || '')}</td><td>${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td>${esc(x[T.otroNombre] || '')}</td>${montosM(x).map((v, i) => `<td class="n ${i < 2 ? 'q' : 'd'}">${v === null ? '' : fmt.monto(v)}</td>`).join('')}<td>${esc(estadoTxt(x))}</td></tr>`).join('')}
+        <tr class="t"><td colspan="7">Total (${R.total} facturas${R.anu ? `, sin ${R.anu} anuladas` : ''})</td><td class="n q">${fmt.monto(R.totalQ)}</td><td class="n q">${fmt.monto(R.iva)}</td><td class="n d">${fmt.monto(R.totalD)}</td><td class="n d">${fmt.monto(R.ivaD)}</td><td></td></tr></tbody></table>`, { locId: ctx.sel.loc, horizontal: true });
     }
     function excel() {
       const ls = visibles(); if (!ls.length) return window.FIN.aviso('No hay facturas que exportar');
       if (!window.REPORTE_XLSX) return window.FIN.aviso('No se pudo generar el Excel');
       const R = resumen(ls);
       const columnas = [{ titulo: 'Fecha', ancho: 11, tipo: 'texto' }, { titulo: 'Tipo', ancho: 7, tipo: 'texto' }, { titulo: 'Serie', ancho: 12, tipo: 'texto' }, { titulo: 'Número', ancho: 13, tipo: 'texto' }, { titulo: 'Autorización', ancho: 38, tipo: 'texto' },
-        { titulo: T.otroNitTxt, ancho: 13, tipo: 'texto' }, { titulo: T.otroTxt, ancho: 38, tipo: 'texto' }, { titulo: 'Gran total', ancho: 14, tipo: 'monto' }, { titulo: 'IVA', ancho: 13, tipo: 'monto' }, { titulo: 'Estado', ancho: 24, tipo: 'texto' }];
-      const filasX = ls.map((x) => ({ valores: [ddmm(x.fecha), x.tipo_dte || '', x.serie || '', x.numero || '', x.numero_autorizacion || '', x[T.otro] || '', x[T.otroNombre] || '', r2(x.gran_total), r2(x.iva), estadoTxt(x)], resaltar: x.est === 'NUEVA' || x.est === 'CARGADA' ? 1 : 0 }));
-      filasX.push({ tipo: 'total', valores: [`Total (${R.total} facturas${R.anu ? `, sin ${R.anu} anuladas` : ''})`, '', '', '', '', '', '', r2(R.totalQ), r2(R.iva), ''] });
+        { titulo: T.otroNitTxt, ancho: 13, tipo: 'texto' }, { titulo: T.otroTxt, ancho: 38, tipo: 'texto' }, ...COLS_M, { titulo: 'Estado', ancho: 24, tipo: 'texto' }];
+      const filasX = ls.map((x) => ({ valores: [ddmm(x.fecha), x.tipo_dte || '', x.serie || '', x.numero || '', x.numero_autorizacion || '', x[T.otro] || '', x[T.otroNombre] || '', ...montosM(x), estadoTxt(x)], resaltar: x.est === 'NUEVA' || x.est === 'CARGADA' ? 1 : 0 }));
+      filasX.push({ tipo: 'total', valores: [`Total (${R.total} facturas${R.anu ? `, sin ${R.anu} anuladas` : ''})`, '', '', '', '', '', '', r2(R.totalQ), r2(R.iva), r2(R.totalD), r2(R.ivaD), ''] });
       return Promise.resolve(window.REPORTE_XLSX.generar({ titulo: titulo(), parametros: parametros(), orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Facturas SAT', archivo: `${T.archivo}_${nitN(nit) || 'empresa'}_${f.anio}${dos(f.mes)}`, columnas, filas: filasX, autofiltro: true }))
         .catch((er) => window.FIN.aviso(er.message || 'No se pudo generar el Excel'));
     }

@@ -9273,3 +9273,14 @@ tr.abierta td { background: var(--acento-fondo); }
 .sr-barra { padding: 6px 10px; border-color: var(--borde); }
 .sr-barra .sf-drop { padding: 0 12px; font-size: 13px; font-weight: 600; }
 .sr-barra .sf-drop .ti-upload { font-size: 15px; }
+/* Obtener Facturas: columnas por moneda (quetzales en verde, dólares en azul). */
+.sf-kpis { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.sf-kpi.mq { background: #f3f9ee; border-color: #c6e2b0; } .sf-kpi.mq b { color: #27500a; }
+.sf-kpi.md { background: #eef5fc; border-color: #b5d4f4; } .sf-kpi.md b { color: #0c447c; }
+.sf-ajusta th.sf-q { background: #eaf3de; color: #27500a; } .sf-ajusta th.sf-d { background: #e6f1fb; color: #0c447c; }
+.sf-ajusta td.sf-q { background: #f6fbf2; color: #27500a; } .sf-ajusta td.sf-d { background: #f2f8fd; color: #0c447c; }
+.sf-ajusta td.sf-vac { color: #b4b2a9; }
+.sf-ajusta tfoot td.sf-q { background: #eaf3de; } .sf-ajusta tfoot td.sf-d { background: #e6f1fb; }
+.sf-ajusta .c-mon { width: 96px; } .sf-ajusta .c-iva { width: 80px; } .sf-ajusta .c-est { width: 190px; }
+@media (max-width: 1400px) { .sf-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sf-kpi b { white-space: nowrap; } .sf-kpis-mini .sf-kpi { grid-template-columns: auto minmax(0, 1fr); }
