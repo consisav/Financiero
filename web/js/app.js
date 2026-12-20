@@ -752,4 +752,28 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', rutear);
+  // Versión nueva publicada: GitHub Pages deja la página en caché unos minutos. Se compara la página
+  // publicada con la cargada y, si cambió, se ofrece actualizar con un clic.
+  (function vigilarVersion() {
+    const marcas = (t) => (t.match(/.(?:js|css)?v=[0-9a-z]+/gi) || []).sort().join('|');
+    const actual = marcas([...document.querySelectorAll('script[src], link[href]')].map((e) => e.getAttribute('src') || e.getAttribute('href')).join(' '));
+    let avisada = false;
+    async function revisar() {
+      if (avisada || !actual) return;
+      try {
+        const r = await fetch(`${location.pathname}?nueva=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) return;
+        if (marcas(await r.text()) === actual) return;
+        avisada = true;
+        const b = document.createElement('div');
+        b.className = 'fin-version'; b.setAttribute('role', 'status');
+        b.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i><span>Hay una versión nueva del sistema.</span><button type="button" class="boton primario-sm">Actualizar</button>';
+        b.querySelector('button').addEventListener('click', () => location.reload());
+        document.body.appendChild(b);
+      } catch { /* sin conexión: se intenta después */ }
+    }
+    setInterval(revisar, 3 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
+    setTimeout(revisar, 20000);
+  })();
 })();

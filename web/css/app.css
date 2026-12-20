@@ -9458,3 +9458,5 @@ tr.abierta td { background: var(--acento-fondo); }
 .cg-lista .cg-pv-c { display: inline; font-size: 11px; margin-left: 4px; color: var(--tenue); } .cg-lista .cg-pv-c i { margin: 0 2px 0 0; }
 .cg-drop .boton { height: 26px; padding: 0 10px; font-size: 12.5px; }
 .cg-cab .boton { height: 28px; } .cg-lista .cg-b { width: 24px; height: 22px; }
+.fin-version { position: fixed; right: 18px; bottom: 18px; z-index: 9999; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 10px; background: #0f2a4a; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 13.5px; }
+.fin-version i { font-size: 18px; }
