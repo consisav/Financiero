@@ -246,7 +246,7 @@
   function polizas(cont, modo) {
     const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: 'Import. y export. · Importaciones' });
     const { sb } = ctx;
-    const f = { anio: new Date().getFullYear(), estado: modo === 'LIQ' ? 'REGISTRADA' : 'TODAS' };
+    const f = { anio: new Date().getFullYear(), estado: 'TODAS' };
     let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false;
     // DUCA de la póliza (script 455): PDF adjunto, confirmación, contenido procesado y etapas aduaneras.
     const D = window.COM_DUCA.controlador({ ctx, cont, base: () => B, poliza: () => (nueva ? null : actual), lineas: () => lineas, recargar: (soloPintar) => (soloPintar ? pintar() : cargar()) });
