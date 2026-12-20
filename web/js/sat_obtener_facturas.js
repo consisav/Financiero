@@ -230,7 +230,7 @@
     const montosM = (x) => (enDolares(x) ? [null, null, r2(x.gran_total), r2(x.iva)] : [r2(x.gran_total), r2(x.iva), null, null]);
     const COLS_M = [{ titulo: 'Total Q', ancho: 14, tipo: 'monto' }, { titulo: 'IVA Q', ancho: 12, tipo: 'monto' }, { titulo: 'Total US$', ancho: 14, tipo: 'monto' }, { titulo: 'IVA US$', ancho: 12, tipo: 'monto' }];
     // ---------- Detalle de una factura (panel a la derecha) ----------
-    let detSel = null; const detCache = new Map();
+    let detSel = null, detTab = null; const detCache = new Map();
     const ESPECIALES = [['petroleo', 'Petróleo'], ['turismo_hospedaje', 'Turismo hospedaje'], ['turismo_pasaje', 'Turismo pasaje'], ['timbre_prensa', 'Timbre de prensa'], ['bomberos', 'Bomberos'], ['tasa_municipal', 'Tasa municipal'], ['bebidas_alcohol', 'Bebidas alcohólicas'], ['bebidas_no_alcohol', 'Bebidas no alcohólicas'], ['tabaco', 'Tabaco'], ['cemento', 'Cemento'], ['tarifa_portuaria', 'Tarifa portuaria']];
     const conCuenta = (r) => ({ cod: r.cuentas?.codigo || '', nom: r.cuentas?.nombre || (r.cuenta_id ? `Cuenta ${r.cuenta_id}` : ''), debe: Number(r.debe || 0), haber: Number(r.haber || 0) });
     async function cargarDetalle(x) {
@@ -281,32 +281,42 @@
       const x = filas.find((r) => r.numero_autorizacion === detSel); if (!x) return '';
       const d = detCache.get(detSel), fl = d?.f || x, sim = enDolares(fl) ? 'US$' : 'Q';
       const fh = (v) => (v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala', dateStyle: 'short', timeStyle: 'short' }) : '');
-      const dato = (t, v) => (v == null || v === '' ? '' : `<div class="sf-d-r"><span>${esc(t)}</span><b title="${esc(String(v))}">${esc(String(v))}</b></div>`);
+      const dato = (t, v, ancho) => (v == null || v === '' ? '' : `<div class="sf-d-r ${ancho ? 'sf-d-ancho' : ''}"><span>${esc(t)}</span><b title="${esc(String(v))}">${esc(String(v))}</b></div>`);
       const [c, i, t] = ESTADOS[x.est];
       const esp = ESPECIALES.filter(([k]) => Number(fl[k]));
-      const cargando = '<p class="sf-d-nota">Leyendo…</p>';
+      const base = Number(fl.gran_total || 0) - Number(fl.iva || 0) - esp.reduce((a, [k]) => a + Number(fl[k] || 0), 0);
+      const reg = !d ? 'Leyendo…' : d.reg ? [d.reg.t, d.reg.ic === 'ti-cash-register' ? d.reg.sub : ''].filter(Boolean).join(' · ') : anulada(fl) ? 'Anulada' : 'Sin registrar';
+      const tot = (tt, v) => `<div><span>${esc(tt)}</span><b>${sim} ${fmt.monto(v)}</b></div>`;
+      // Bloque B: pestañas de detalle contable y artículos (abre en la que tenga datos).
+      const nI = d ? d.items.length : 0, nC = d ? d.cont.length : 0;
+      const tab = detTab || (nI ? 'items' : 'cont');
+      const pest = (k, tt, n, ic) => `<button type="button" class="sf-d-tab ${tab === k ? 'on' : ''}" data-det-tab="${k}"><i class="ti ${ic}" aria-hidden="true"></i> ${tt} <small>${d ? n : '…'}</small></button>`;
       const sumD = d ? d.cont.reduce((a, r) => a + r.debe, 0) : 0, sumH = d ? d.cont.reduce((a, r) => a + r.haber, 0) : 0;
+      let cuerpo;
+      if (!d) cuerpo = '<p class="sf-d-nota">Leyendo el detalle…</p>';
+      else if (tab === 'cont') {
+        cuerpo = d.aviso ? `<p class="sf-d-nota sf-d-mal">${esc(d.aviso)}</p>`
+          : !nC ? `<p class="sf-d-nota">${anulada(fl) ? 'Anulada: no lleva detalle contable.' : fl.id ? 'Sin detalle contable.' : 'Se calcula al guardar las facturas.'}</p>`
+          : `<table class="sf-d-t"><thead><tr><th class="sf-d-num">#</th><th>Cuenta</th><th class="n">Débito</th><th class="n">Crédito</th></tr></thead><tbody>${d.cont.map((r, j) => `<tr><td class="sf-d-num">${j + 1}</td><td title="${esc(`${r.cod} ${r.nom}`)}"><b>${esc(r.cod)}</b> ${esc(r.nom)}</td><td class="n">${r.debe ? fmt.monto(r.debe) : ''}</td><td class="n">${r.haber ? fmt.monto(r.haber) : ''}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td></td><td>Sumas${Math.abs(sumD - sumH) > 0.004 ? ' <span class="sf-d-mal">· no cuadra</span>' : ''}</td><td class="n">${fmt.monto(sumD)}</td><td class="n">${fmt.monto(sumH)}</td></tr></tfoot></table>`;
+      } else {
+        cuerpo = !nI ? `<p class="sf-d-nota">${d.reg ? (d.reg.ic === 'ti-cash-register' ? `Documento de caja chica${d.reg.nota ? `: ${esc(d.reg.nota)}` : ''}. No lleva artículos.` : 'Sin artículos registrados.') : `El archivo de la SAT no trae los artículos: aparecen cuando la factura se registra en ${ventas ? 'ventas' : 'compras'}.`}</p>`
+          : `<table class="sf-d-t"><thead><tr><th class="sf-d-num">#</th><th>Descripción</th><th class="n">Cantidad</th><th class="n">Total</th></tr></thead><tbody>${d.items.map((r, j) => `<tr><td class="sf-d-num">${j + 1}</td><td title="${esc(r.d || '')}">${esc(r.d || '')}</td><td class="n">${fmt.monto(r.c)}</td><td class="n">${fmt.monto(r.v)}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td></td><td>Total</td><td></td><td class="n">${fmt.monto(d.items.reduce((a, r) => a + Number(r.v || 0), 0))}</td></tr></tfoot></table>`;
+      }
       return `<div class="sf-d-cab"><div><h4>${esc(fl.tipo_dte || '')} ${esc([fl.serie, fl.numero].filter(Boolean).join(' · '))}</h4>
-          <p>${esc(fl[T.otroNombre] || '')}${fl[T.otro] ? ` · NIT ${esc(fl[T.otro])}` : ''}</p></div>
+          <p title="${esc(fl[T.otroNombre] || '')}">${esc(fl[T.otroNombre] || '')}${fl[T.otro] ? ` · NIT ${esc(fl[T.otro])}` : ''}</p></div>
           <button type="button" class="sf-d-x" data-accion="det-cerrar" aria-label="Cerrar el detalle"><i class="ti ti-x" aria-hidden="true"></i></button></div>
-        <div class="sf-d-est">${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : t)}<span class="sf-d-mon ${enDolares(fl) ? 'd' : 'q'}">${esc(fl.moneda || 'GTQ')}</span></div>
-        <section class="sf-d-g"><h5><i class="ti ti-file-certificate" aria-hidden="true"></i> Documento SAT</h5>
-          ${dato('Autorización', fl.numero_autorizacion)}${dato('Emisión', fh(fl.fecha_emision) || ddmm(x.fecha))}${dato('Estado SAT', fl.estado)}${anulada(fl) ? dato('Anulación', fh(fl.fecha_anulacion) || 'Sí') : ''}
-          ${dato('Establecimiento', [fl.codigo_establecimiento, fl.nombre_establecimiento].filter(Boolean).join(' · '))}${dato('Clasificación emisor', fl.clasificacion_emisor)}
-          ${ventas ? dato('Emisor', [fl.nit_emisor, fl.nombre_emisor].filter(Boolean).join(' · ')) : dato('Receptor', [fl.id_receptor, fl.nombre_receptor].filter(Boolean).join(' · '))}
-          ${dato('Certificador', [fl.nit_certificador, fl.nombre_certificador].filter(Boolean).join(' · '))}${dato('Exportación', fl.exportacion)}</section>
-        <section class="sf-d-g"><h5><i class="ti ti-coins" aria-hidden="true"></i> Montos</h5>
-          ${dato('Gran total', `${sim} ${fmt.monto(fl.gran_total)}`)}${dato('IVA', `${sim} ${fmt.monto(fl.iva)}`)}
-          ${esp.map(([k, n]) => dato(n, `${sim} ${fmt.monto(fl[k])}`)).join('') || '<p class="sf-d-nota">Sin impuestos especiales.</p>'}</section>
-        <section class="sf-d-g"><h5><i class="ti ti-building-store" aria-hidden="true"></i> Registro en el sistema</h5>
-          ${!d ? cargando : !d.reg ? `<p class="sf-d-nota">${anulada(fl) ? 'Anulada: no se registra.' : `Sin registrar en ${ventas ? 'ventas' : 'compras'}.`}</p>`
-            : `<div class="sf-d-r"><span><i class="ti ${d.reg.ic}" aria-hidden="true"></i> ${esc(d.reg.t)}</span><b>${esc(d.reg.sub || '')}</b></div>${d.reg.nota ? `<p class="sf-d-nota">${esc(d.reg.nota)}</p>` : ''}
-              ${d.items.length ? `<table class="sf-d-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Total</th></tr></thead><tbody>${d.items.map((r) => `<tr><td title="${esc(r.d || '')}">${esc(r.d || '')}</td><td class="n">${fmt.monto(r.c)}</td><td class="n">${fmt.monto(r.v)}</td></tr>`).join('')}</tbody></table>` : d.reg.sub && !d.reg.nota && (d.reg.ic !== 'ti-cash-register') ? '<p class="sf-d-nota">Sin artículos registrados.</p>' : ''}`}</section>
-        <section class="sf-d-g"><h5><i class="ti ti-book-2" aria-hidden="true"></i> Detalle contable${d?.contOrigen ? ` <small>${esc(d.contOrigen)}</small>` : ''}</h5>
-          ${!d ? cargando : d.aviso ? `<p class="sf-d-nota sf-d-mal">${esc(d.aviso)}</p>` : !d.cont.length ? `<p class="sf-d-nota">${anulada(fl) ? 'Anulada: no lleva detalle contable.' : fl.id ? 'Sin detalle contable.' : 'Se calcula al guardar las facturas.'}</p>`
-            : `<table class="sf-d-t"><thead><tr><th>Cuenta</th><th class="n">Débito</th><th class="n">Crédito</th></tr></thead><tbody>${d.cont.map((r) => `<tr><td title="${esc(`${r.cod} ${r.nom}`)}"><b>${esc(r.cod)}</b> ${esc(r.nom)}</td><td class="n">${r.debe ? fmt.monto(r.debe) : ''}</td><td class="n">${r.haber ? fmt.monto(r.haber) : ''}</td></tr>`).join('')}</tbody>
-              <tfoot><tr><td>Sumas</td><td class="n">${fmt.monto(sumD)}</td><td class="n">${fmt.monto(sumH)}</td></tr></tfoot></table>`}</section>
-        ${fl.observaciones ? `<section class="sf-d-g"><h5><i class="ti ti-notes" aria-hidden="true"></i> Observaciones</h5><p class="sf-d-nota">${esc(fl.observaciones)}</p></section>` : ''}`;
+        <section class="sf-d-blq sf-d-a"><h5><i class="ti ti-file-certificate" aria-hidden="true"></i> Registro de la factura <span class="sf-d-est">${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : t)}<span class="sf-d-mon ${enDolares(fl) ? 'd' : 'q'}">${esc(fl.moneda || 'GTQ')}</span></span></h5>
+          <div class="sf-d-grid">${dato('Emisión', fh(fl.fecha_emision) || ddmm(x.fecha))}${dato('Estado SAT', fl.estado)}
+            ${dato('Establecimiento', [fl.codigo_establecimiento, fl.nombre_establecimiento].filter(Boolean).join(' · '))}${dato('Certificador', fl.nombre_certificador || fl.nit_certificador)}
+            ${ventas ? dato('Emisor', fl.nit_emisor) : dato('Receptor', fl.id_receptor)}${dato('Registro', reg)}
+            ${anulada(fl) ? dato('Anulación', fh(fl.fecha_anulacion) || 'Sí') : ''}${esp.map(([k, n]) => dato(n, `${sim} ${fmt.monto(fl[k])}`)).join('')}
+            ${dato('Autorización', fl.numero_autorizacion, true)}${fl.observaciones ? dato('Observaciones', fl.observaciones, true) : ''}</div>
+          <div class="sf-d-tot ${enDolares(fl) ? 'd' : 'q'}">${tot('Gran total', fl.gran_total)}${tot('IVA', fl.iva)}${tot(esp.length ? 'Base (sin IVA ni especiales)' : 'Base', base)}</div></section>
+        <section class="sf-d-blq sf-d-b"><h5><i class="ti ti-list-details" aria-hidden="true"></i> Detalle de la factura ${tab === 'cont' && d?.contOrigen ? `<small>${esc(d.contOrigen)}</small>` : ''}</h5>
+          <div class="sf-d-tabs">${pest('cont', 'Detalle contable', nC, 'ti-book-2')}${pest('items', ventas ? 'Líneas' : 'Artículos', nI, 'ti-package')}</div>
+          <div class="sf-d-lista">${cuerpo}</div></section>`;
     }
     function resumen(ls) {
       const vig = ls.filter((x) => x.est !== 'ANULADA');
@@ -524,8 +534,9 @@ Si después vuelves a subir el archivo, NO generes otra vez esas facturas en Car
     });
     cont.addEventListener('click', async (e) => {
       const fila = e.target.closest('tr[data-aut]');
-      if (fila && fila.dataset.aut) { const k = fila.dataset.aut; detSel = detSel === k ? null : k; pintar(); if (detSel) cargarDetalle(filas.find((x) => x.numero_autorizacion === k)); return; }
+      if (fila && fila.dataset.aut) { const k = fila.dataset.aut; detSel = detSel === k ? null : k; detTab = null; pintar(); if (detSel) cargarDetalle(filas.find((x) => x.numero_autorizacion === k)); return; }
       if (e.target.closest('[data-accion="det-cerrar"]')) { detSel = null; return pintar(); }
+      const dt = e.target.closest('[data-det-tab]'); if (dt) { detTab = dt.dataset.detTab; const as = cont.querySelector('.sf-det'); if (as) as.innerHTML = detHtml(); return; }
       const v = e.target.closest('[data-ver]'); if (v) { f.ver = v.dataset.ver; return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'abrir') { pasos.abrir = true; setTimeout(pintar, 0); return; }
