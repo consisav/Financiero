@@ -87,9 +87,9 @@
       const puede = ctx.admin && !b.restaurada_en && b.poliza_id;
       const dato = (t, v) => `<span><small>${t}</small>${v}</span>`;
       const cab = `<header class="cbr-cab"><div class="cbr-id"><small>Registro No. ${b.id}</small><b>${b.accion === 'REVERSIÓN' ? 'Reversión' : 'Restauración'}</b><span class="cbr-niv ${nivCls(b)}">${esc(NIVEL[b.nivel] || b.nivel || '')}</span></div>
-        <div class="cbr-datos">${dato('Póliza · DUCA', `No. ${b.poliza_numero ?? '—'} · ${esc(b.duca || 'sin DUCA')}`)}${dato('Proveedor', esc(b.proveedor || '—'))}${dato('Usuario · fecha y hora', `${esc(b.usuario || '—')} · ${fh(b.fecha)}`)}${dato('Estado', `${esc((b.estado_antes || '').toLowerCase())} → ${esc((b.estado_despues || '').toLowerCase())}`)}
+        <div class="cbr-datos">${dato('Póliza · DUCA', `No. ${b.poliza_numero ?? '—'} · ${esc(b.duca || b.foto?.ducas?.[0]?.datos?.numero || 'sin número de DUCA')}`)}${dato('Proveedor', esc(b.proveedor || '—'))}${dato('Usuario · fecha y hora', `${esc(b.usuario || '—')} · ${fh(b.fecha)}`)}${dato('Estado', `${esc((b.estado_antes || '').toLowerCase())} → ${esc((b.estado_despues || '').toLowerCase())}`)}
           <span class="cbr-mot"><small>Motivo</small>${esc(b.motivo || '—')}${b.restaurada_motivo ? ` <i>· Restauración: ${esc(b.restaurada_motivo)}</i>` : ''}</span></div>
-        <div class="cbr-acc">${b.restaurada_en ? `<span class="cbr-rest">${ico('ti-circle-check')} Restaurada<small>${fh(b.restaurada_en)} · ${esc(b.restaurada_por || '')}</small></span>` : puede ? `<button type="button" class="boton primario-sm" data-acc="restaurar">${ico('ti-restore')} Restaurar este estado</button>` : ''}</div></header>`;
+        <div class="cbr-acc">${b.restaurada_en ? `<span class="cbr-rest">${ico('ti-circle-check')} Restaurada<small>${fh(b.restaurada_en)} · ${esc(b.restaurada_por || '')}</small></span>` : puede ? `<button type="button" class="boton primario-sm" data-acc="restaurar">${ico('ti-restore')} Restaurar DUCA a estado original</button>` : ''}</div></header>`;
       const partes = `<div class="cbr-partes"><b>${b.accion === 'REVERSIÓN' ? 'Se quitó' : 'Se reemplazó'}</b>${(b.partes || []).length ? b.partes.map((x) => `<span class="cbr-parte" title="${esc(x.detalle || '')}">${ico(PI[x.parte] || 'ti-point')} ${esc(x.parte)}${num(x.cantidad) > 1 ? ` <em>${x.cantidad}</em>` : ''}</span>`).join('') : '<span class="cbr-parte nada">Nada (la póliza estaba en blanco)</span>'}</div>`;
       const kp = (t, v, c = '') => `<div class="cbr-v6 ${c}"><small>${t}</small><b>${v}</b></div>`;
       const TABS = [['duca', 'ti-file-certificate', 'DUCA', du ? 1 : 0], ['lineas', 'ti-package', 'Mercancías', ls.length], ['gastos', 'ti-receipt', 'Gastos', gs.length], ['recibos', 'ti-receipt-2', 'Recibos', rc.length], ['adjuntos', 'ti-paperclip', 'Adjuntos', ad.length]];
@@ -117,7 +117,7 @@
         <div class="cbr-pan" role="tabpanel">${panel[tab]()}</div></section>`;
       return `${cab}${partes}${foto}`;
     }
-    const PI = { Kardex: 'ti-building-warehouse', Liquidación: 'ti-calculator', DUCA: 'ti-file-certificate', Mercancías: 'ti-package', Gastos: 'ti-receipt', Recibos: 'ti-receipt-2', Adjuntos: 'ti-paperclip' };
+    const PI = { Kardex: 'ti-building-warehouse', Liquidación: 'ti-calculator', DUCA: 'ti-file-certificate', Mercancías: 'ti-package', Gastos: 'ti-receipt', Recibos: 'ti-receipt-2', Adjuntos: 'ti-paperclip', 'Datos relacionados': 'ti-link' };
 
     async function verArchivo(bucket, ruta) {
       const w = window.open('', '_blank');
@@ -127,7 +127,7 @@
     async function restaurar() {
       const b = regs.find((x) => x.id === sel); if (!b) return;
       const p = b.foto?.poliza || {};
-      const motivo = prompt(`Restaurar la póliza ${b.poliza_numero} al estado del ${fh(b.fecha)} («${(p.estado || '').toLowerCase()}»): vuelven su liquidación, kardex, DUCA, mercancías, gastos, recibos y adjuntos tal como estaban.\nLo que tenga ahora la póliza se reemplaza (queda en esta bitácora y se puede volver a restaurar).\n\nMotivo de la restauración:`, '');
+      const motivo = prompt(`Restaurar la póliza ${b.poliza_numero} al estado del ${fh(b.fecha)} («${(p.estado || '').toLowerCase()}»): la DUCA vuelve a su estado original con su PDF, contenido procesado y etapas, y con ella la liquidación, el kardex, las mercancías con fotos, los gastos, los recibos, los adjuntos y sus datos relacionados, tal como estaban.\nLo que tenga ahora la póliza se reemplaza (queda en esta bitácora y se puede volver a restaurar).\n\nMotivo de la restauración:`, '');
       if (motivo == null) return; if (!motivo.trim()) return window.FIN.aviso('Escribe el motivo de la restauración');
       const c = prompt(`Para confirmar, escribe el número de la póliza (${b.poliza_numero}):`, ''); if (c == null) return;
       if (String(c).trim() !== String(b.poliza_numero)) return window.FIN.aviso('El número no coincide: no se restauró');
