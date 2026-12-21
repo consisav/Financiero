@@ -83,7 +83,7 @@
       const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
       const yaV = new Set(retenciones.map((x) => k(x.constancia)).filter(Boolean)), yaC = new Set(compras.map((c) => k(c.formulario)).filter(Boolean));
       r.forEach((x) => {
-        const c = { id: x.id, lote: x.lote, cargada: true, fecha: x.fecha, tipo: x.tipo, constancia: x.constancia || '', nit: x.nit || '', nombre: x.nombre || '', serie: x.serie || '', numero: x.numero || '', base: num(x.base), monto: num(x.monto), pct: num(x.porcentaje), archivo: x.archivo || '', detalle: Array.isArray(x.detalle) ? x.detalle : [], ruta: x.archivo_ruta || '' };
+        const c = { id: x.id, lote: x.lote, cargada: true, fecha: x.fecha, tipo: x.tipo, constancia: x.constancia || '', nit: x.nit || '', nombre: x.nombre || '', serie: x.serie || '', numero: x.numero || '', base: num(x.base), monto: num(x.monto), pct: num(x.porcentaje), archivo: x.archivo || '', detalle: Array.isArray(x.detalle) ? x.detalle : [], ruta: x.archivo_ruta || '', periodo: x.periodo || '' };
         if (x.sentido === 'VENTAS') { if (!yaV.has(k(c.constancia)) || !c.constancia) retenciones.push({ ...c, documento: docsTxt(c.detalle) || [c.serie, c.numero].filter(Boolean).join('-'), clase: 'Archivo' }); }
         else if (!yaC.has(k(c.constancia)) || !c.constancia) retCompras.push(c);
       });
@@ -352,7 +352,7 @@
     const ctx = montar(cont, { titulo: 'Liquidación de impuestos', icono: 'ti-calculator', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2', grupo: 'Integraciones SAT · Procesos' });
     const { sb } = ctx;
     const h = new Date(); h.setMonth(h.getMonth() - 1);
-    const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, imp: { IVA: true, ISRM: true, ISRA: true, ISO: true }, opcionIsr: 'CIERRE' };
+    const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, imp: { IVA: true, ISRM: true, ISRA: true, ISO: true, RET: true }, opcionIsr: 'CIERRE' };
     let L = null, periodos = [], D = null, remOrigen = '';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     // Remanente de crédito fiscal que viene de los meses anteriores: el del último período cerrado y, si después hay meses
@@ -369,7 +369,7 @@
       for (let i = desde; i < cur; i++) {
         const k = ym(i);
         const dm = { em: Dm.em, ventas: Dm.ventas.filter((x) => String(x.fecha).slice(0, 7) === k), notas: Dm.notas.filter((x) => String(x.fecha).slice(0, 7) === k),
-          compras: Dm.compras.filter((x) => String(x.periodo).slice(0, 7) === k), retenciones: Dm.retenciones.filter((x) => String(x.fecha).slice(0, 7) === k) };
+          compras: Dm.compras.filter((x) => String(x.periodo).slice(0, 7) === k), retenciones: Dm.retenciones.filter((x) => String(x.periodo || x.fecha).slice(0, 7) === k) };
         rem = num(liquidar(dm, rem, Math.floor(i / 12), (i % 12) + 1).remanente_siguiente);
       }
       const n = cur - desde;
@@ -377,7 +377,7 @@
         : `Calculado de ${nom(desde)} a ${nom(cur - 1)} (sin períodos cerrados antes)` };
     }
     // Impuestos a calcular (IVA, ISR, ISO): se recuerdan entre visitas.
-    const IMP = ['IVA', 'ISRM', 'ISRA', 'ISO'], NOMBRE = { IVA: 'IVA', ISRM: 'ISR mensual', ISRA: 'ISR anual', ISO: 'ISO' };
+    const IMP = ['IVA', 'ISRM', 'ISRA', 'ISO', 'RET'], NOMBRE = { IVA: 'IVA', ISRM: 'ISR mensual', ISRA: 'ISR anual', ISO: 'ISO', RET: 'Retenciones' };
     try { const x = JSON.parse(sessionStorage.getItem('sat-liquidacion') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-liquidacion'); } } catch { /* sin almacenamiento */ }
     try { const x = JSON.parse(localStorage.getItem('sat-liq-imp') || 'null'); if (x && typeof x === 'object') { if ('ISR' in x && !('ISRM' in x)) x.ISRM = x.ISRA = x.ISR; IMP.forEach((k) => { if (k in x) f.imp[k] = !!x[k]; }); } } catch { /* sin almacenamiento */ }
     let T = null; // cálculo de ISR e ISO del período
@@ -456,13 +456,13 @@
           filas: [g('Remanente de meses anteriores'), r(cerrado ? 'Guardado al cerrar el período' : remOrigen || 'Remanente del período anterior', V.remanente_anterior),
             g('Débitos (ventas)'), r('Ventas y servicios gravados', V.ventas_gravadas), r('Ventas exentas', V.ventas_exentas), r('Débito fiscal', V.debito_fiscal, 's'),
             g('Créditos (compras)'), r('Compras y servicios gravados', V.compras_gravadas), r('Crédito fiscal', V.credito_fiscal, 's'),
-            g('Determinación'), r('Débito fiscal', V.debito_fiscal), r('(−) Crédito fiscal', -V.credito_fiscal), r('(−) Retenciones de IVA recibidas', -V.retenciones_iva), r('(−) Remanente meses anteriores', -V.remanente_anterior),
+            g('Determinación'), r('Débito fiscal', V.debito_fiscal), r('(−) Crédito fiscal', -V.credito_fiscal), r(`(−) Retenciones de IVA recibidas${D ? ` (${D.retenciones.filter((x) => x.tipo === 'IVA').length})` : ''}`, -V.retenciones_iva), r('(−) Remanente meses anteriores', -V.remanente_anterior),
             r('Remanente para el período siguiente', V.remanente_siguiente, 's')] });
       }
       const tri = (k) => `${M3[(k - 1) * 3].toLowerCase()}–${M3[k * 3 - 1].toLowerCase()}`;
       const IM = T?.isrm;
       if (f.imp.ISRM && IM) out.push({ clave: 'ISRM', cls: 'isr', icono: 'ti-calendar-month', nombre: 'ISR mensual · régimen simplificado', sub: 'Mensual · SAT-1311 · 5 % / 7 %', vence: IM.vence, total: IM.pagar, pie: 'ISR MENSUAL A PAGAR', comparativo: IM.comparativo,
-        filas: [g(`Ingresos de ${M}`), r('Ingresos del mes (sin IVA)', IM.base), g('Determinación'), r('5 % sobre los primeros Q 30,000', IM.t1), r('7 % sobre el excedente', IM.t2), r('(−) ISR retenido por los clientes', -IM.ret)],
+        filas: [g(`Ingresos de ${M}`), r('Ingresos del mes (sin IVA)', IM.base), g('Determinación'), r('5 % sobre los primeros Q 30,000', IM.t1), r('7 % sobre el excedente', IM.t2), r(`(−) ISR retenido por los clientes${D ? ` (${D.retenciones.filter((x) => x.tipo === 'ISR').length})` : ''}`, -IM.ret)],
         nota: `${IM.comparativo ? 'Comparativo: el emisor está en el régimen sobre utilidades, este monto no se paga ni suma al total. ' : ''}Sobre los ingresos de actividades lucrativas del mes (Decreto 10-2012, art. 44).` });
       const IA = T?.isra;
       if (f.imp.ISRA && IA) {
@@ -485,6 +485,16 @@
           filas: [g(`Base (cierre del año anterior, ${f.anio - 1})`), r('Activo neto total', S.activo), r('Ingresos brutos', S.ingresos), r('1/4 del activo neto', S.b1), r('1/4 de los ingresos brutos', S.b2), r('Base trimestral: la mayor', S.base, 's'),
             g('Determinación'), r('Cuota trimestral (1 % de la base)', S.cuota), r('ISO del año (4 cuotas)', S.anual)],
           nota: 'Se paga en 4 cuotas trimestrales y es acreditable al ISR del mismo año. No aplica en los primeros 4 trimestres de operaciones.' });
+      }
+      // Retenciones efectuadas como agente (a proveedores): en las facturas de compra del mes y en las constancias cargadas.
+      if (f.imp.RET && D) {
+        const car = D.retCompras || [], tc = (t) => sum(car.filter((x) => x.tipo === t).map((x) => x.monto));
+        const isrF = sum(D.compras.map((c) => c.retIsr || 0)), ivaF = sum(D.compras.map((c) => c.retIva || 0)), isrC = tc('ISR'), ivaC = tc('IVA');
+        const vIsr = nHabiles(aM, mM, 10), vIva = nHabiles(aM, mM, 15), n = (t) => car.filter((x) => x.tipo === t).length;
+        out.push({ clave: 'RET', cls: 'ret', icono: 'ti-receipt-refund', nombre: 'Retenciones efectuadas · compras', sub: 'A proveedores · ISR retenido y RetenIVA', vence: vIsr, pie: 'RETENCIONES A ENTERAR', total: isrF + ivaF + isrC + ivaC,
+          filas: [g(`ISR retenido · vence ${ddmm(vIsr)}`), r('En facturas de compra del mes', isrF), r(`Constancias cargadas (${n('ISR')})`, isrC), r('ISR a enterar', isrF + isrC, 's'),
+            g(`IVA retenido (RetenIVA) · vence ${ddmm(vIva)}`), r('En facturas de compra del mes', ivaF), r(`Constancias cargadas (${n('IVA')})`, ivaC), r('IVA a enterar', ivaF + ivaC, 's')],
+          nota: `${D.em?.agente_retencion_iva ? '' : 'El emisor no está registrado como agente de retención del IVA. '}Lo retenido a proveedores no es gasto: se entera a la SAT con su constancia. Las retenciones que te hicieron los clientes se restan en el IVA y en el ISR mensual.` });
       }
       return { bloques: out, V, cerrado, p };
     }
@@ -520,6 +530,7 @@
         de('ISRM') ? kp(`ISR mensual · ${MES[f.mes - 1].toLowerCase()}${de('ISRM').comparativo ? ' (comparativo)' : ''}`, de('ISRM'), de('ISRM').comparativo ? 'sl-k-comp' : '') : '',
         de('ISRA') && !de('ISRA').error ? kp(`ISR anual · pago T${T.t}${T.isra?.parcial ? ' a la fecha' : ''}${de('ISRA').comparativo ? ' (comparativo)' : ''}`, de('ISRA'), de('ISRA').comparativo ? 'sl-k-comp' : '') : '',
         de('ISO') && !de('ISO').error ? kp(`ISO cuota T${T.t}`, de('ISO')) : '',
+        de('RET') ? kp('Retenciones a enterar', de('RET')) : '',
         bs.filter((b) => !b.comparativo && !b.error).length > 1 ? `<div class="ec-kpi sl-total"><small>Total impuestos del período</small><b>${q(sum(bs.filter((b) => !b.comparativo && !b.error).map((b) => b.total)))}</b><em>${bs.filter((b) => !b.comparativo && !b.error).map((b) => NOMBRE[b.clave]).join(' + ')}</em></div>` : ''].filter(Boolean);
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico sl-form">
         <section class="pr-cab"><div class="pr-id"><small>Período fiscal</small><b>${MES[f.mes - 1]} ${f.anio}</b>${marca(c.cerrado ? 'PRESENTADA' : 'PENDIENTE').replace(/>[^<]+</, `>${c.cerrado ? 'CERRADO' : c.p?.estado === 'REABIERTO' ? 'REABIERTO' : 'ABIERTO'}<`)}</div>
