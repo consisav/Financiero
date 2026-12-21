@@ -761,6 +761,8 @@
     const marcas = (t) => (t.match(/.(?:js|css)?v=[0-9a-z]+/gi) || []).sort().join('|');
     const actual = marcas([...document.querySelectorAll('script[src], link[href]')].map((e) => e.getAttribute('src') || e.getAttribute('href')).join(' '));
     let avisada = false;
+    // Tras «Actualizar» se quita el ?act= de la barra de direcciones.
+    if (/[?&]act=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     async function revisar() {
       if (avisada || !actual) return;
       try {
@@ -771,7 +773,8 @@
         const b = document.createElement('div');
         b.className = 'fin-version'; b.setAttribute('role', 'status');
         b.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i><span>Hay una versión nueva del sistema.</span><button type="button" class="boton primario-sm">Actualizar</button>';
-        b.querySelector('button').addEventListener('click', () => location.reload());
+        // location.reload() (y F5) vuelven a recibir la copia en caché: se pide la página con una dirección nueva.
+        b.querySelector('button').addEventListener('click', () => location.replace(`${location.pathname}?act=${Date.now()}${location.hash}`));
         document.body.appendChild(b);
       } catch { /* sin conexión: se intenta después */ }
     }
