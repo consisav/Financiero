@@ -12,7 +12,7 @@
     { k: 'facturacion', t: 'Facturación', ayuda: 'Responsable de recibir y registrar las facturas.' }
   ];
   const CAMPOS = ['encargado_compras', 'usuario_compras_id', 'encargado_pedidos', 'usuario_pedidos_id', 'encargado_facturacion', 'usuario_facturacion_id',
-    'recibe_traslados', 'transaccion_ventas_id', 'avisos_cotizado', 'avisos_autorizado'];
+    'recibe_traslados', 'transaccion_ventas_id', 'transaccion_compras_id', 'avisos_cotizado', 'avisos_autorizado'];
   const correoValido = (c) => /^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(c);
 
   let elegida = null;
@@ -64,12 +64,13 @@
       `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.usuario || '—')} · ${esc(x.nombre || '')}</option>`).join('');
     // Ventas primero, luego las demás transacciones de la empresa.
     const esVentas = (x) => /VENT|FAC/i.test(`${x.modulo || ''}`);
-    const opcTransacciones = (sel) => {
+    const esCompras = (x) => /COMP|GAST|CAJA/i.test(`${x.modulo || ''} ${x.descripcion || ''}`);
+    const opcTransacciones = (sel, primero = esVentas, rotulo = 'Ventas') => {
       const fila = (x) => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.descripcion)} · ${x.numero}</option>`;
       const orden = transacciones.slice().sort((a, b) => String(a.descripcion || '').localeCompare(String(b.descripcion || ''), 'es'));
-      const v = orden.filter(esVentas), o = orden.filter((x) => !esVentas(x));
+      const v = orden.filter(primero), o = orden.filter((x) => !primero(x));
       return '<option value="">— Sin transacción —</option>'
-        + (v.length ? `<optgroup label="Ventas">${v.map(fila).join('')}</optgroup>` : '')
+        + (v.length ? `<optgroup label="${rotulo}">${v.map(fila).join('')}</optgroup>` : '')
         + (o.length ? `<optgroup label="${v.length ? 'Otras transacciones' : 'Transacciones de la empresa'}">${o.map(fila).join('')}</optgroup>` : '');
     };
     const dis = ed ? '' : 'disabled';
@@ -117,6 +118,8 @@
               <input type="text" data-k="recibe_traslados" value="${esc(valorDe('recibe_traslados'))}" maxlength="80" placeholder="Nombre de quien recibe" ${dis}></label>
             <label class="campo"><span>Transacción principal de ventas</span>
               <select data-k="transaccion_ventas_id" ${dis}>${opcTransacciones(datos.transaccion_ventas_id)}</select></label>
+            <label class="campo" title="Contabiliza las facturas de la Carga SAT de compras cuyo proveedor no tiene transacción ni compras anteriores"><span>Transacción de compras · Carga SAT</span>
+              <select data-k="transaccion_compras_id" ${dis}>${opcTransacciones(datos.transaccion_compras_id, esCompras, 'Compras y gastos')}</select></label>
             <p class="pcm-nota">${transacciones.length ? `${transacciones.length} transacciones contables de la empresa.` : 'La empresa aún no tiene transacciones contables (Contabilidad › Catálogos › Objetos contables).'}</p>
           </section>
           <section class="pcm-bloque">
@@ -140,7 +143,7 @@
     panel.addEventListener('input', (e) => {
       const k = e.target.dataset.k;
       if (!k) return;
-      datos[k] = e.target.value === '' ? null : k === 'transaccion_ventas_id' ? Number(e.target.value) : e.target.value;
+      datos[k] = e.target.value === '' ? null : /^transaccion_/.test(k) ? Number(e.target.value) : e.target.value;
       // Al elegir el usuario, si el encargado está vacío se llena con su nombre.
       const m = k.match(/^usuario_(\w+)_id$/);
       if (m && e.target.value && !datos[`encargado_${m[1]}`]) {
@@ -170,7 +173,7 @@
       const res = guardado
         ? await sb.from('parametros_compras').update(fila).eq('id', guardado.id).select().single()
         : await sb.from('parametros_compras').insert(fila).select().single();
-      if (res.error) { a.disabled = false; err.textContent = window.UI.traducirError(res.error); return; }
+      if (res.error) { a.disabled = false; err.textContent = /transaccion_compras_id/.test(res.error.message || '') ? 'Falta ejecutar en Supabase el script 536 (contabilización de la Carga SAT con las transacciones).' : window.UI.traducirError(res.error); return; }
       guardado = res.data;
       datos = { ...vacio, ...guardado };
       pintar();
