@@ -276,6 +276,7 @@
                 <button type="submit" class="boton primario-sm" data-generar><i class="ti ti-database-export" aria-hidden="true"></i> Generar backup ahora</button></div>
             </header>
             <p class="modal-error tk-error" role="alert"></p>
+            ${panelFallo()}
             ${pendientes.length ? `<p class="tk-aviso bu-pendientes"><i class="ti ti-cloud-download" aria-hidden="true"></i> ${pendientes.length === 1 ? 'Hay 1 backup automático' : `Hay ${pendientes.length} backups automáticos`} del servidor por copiar a la carpeta${carpeta ? ` <b>${esc(carpeta.name)}</b>` : ''}.
               ${puedeCarpeta ? '<button type="button" class="boton primario-sm" data-copiar><i class="ti ti-copy" aria-hidden="true"></i> Copiar a la carpeta</button>' : '<button type="button" class="boton primario-sm" data-copiar><i class="ti ti-download" aria-hidden="true"></i> Descargar</button>'}</p>` : ''}
 
@@ -419,14 +420,73 @@
       return `${lineas.join('\n')}\n`;
     }
 
-    async function generar(form) {
+    // Backup manual por partes: la base se guarda en varios archivos .sql de hasta PARTE_MAX (cada uno se restaura solo,
+    // en orden: parte01, parte02…). Cada parte se escribe en cuanto se llena, así el navegador nunca acumula toda la base.
+    // Si algo falla, el avance queda guardado (reanudar) y «Continuar backup» sigue desde donde se detuvo sin repetir las
+    // partes ya guardadas; el aviso dice la causa y qué hacer.
+    const PARTE_MAX = 25 * 1048576;
+    let reanudar = null;   // avance del último backup que no terminó
+    let fallo = null;      // { tabla, mensaje, causa, pasos }
+
+    // Causa del error y cómo proceder, en palabras del usuario.
+    function explicar(err, tabla) {
+      const m = String(err?.message || err || '');
+      const t = tabla ? ` en la tabla «${tabla}»` : '';
+      const seguir = 'Pulsa «Continuar backup»: sigue desde donde se detuvo, sin repetir las partes que ya se guardaron.';
+      if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') return { causa: 'El navegador quitó el permiso para escribir en la carpeta de destino.', pasos: ['Pulsa «Continuar backup» y acepta el permiso de la carpeta cuando el navegador lo pida.', 'Si no lo pide, abre «Destino», pulsa «Cambiar carpeta», elige la misma carpeta y vuelve a pulsar «Continuar backup».'] };
+      if (err?.name === 'QuotaExceededError' || /quota|no space|espacio/i.test(m)) return { causa: 'No hay espacio suficiente en el disco de la carpeta de destino.', pasos: ['Libera espacio en ese disco o elige otra carpeta en «Destino › Cambiar carpeta».', seguir] };
+      if (err?.name === 'NotFoundError' || err?.name === 'InvalidStateError') return { causa: 'La carpeta de destino ya no está disponible (se movió, se desconectó la unidad o la red).', pasos: ['Revisa que la unidad o la carpeta compartida esté conectada, o elige otra en «Destino › Cambiar carpeta».', seguir] };
+      if (/failed to fetch|networkerror|network|load failed|err_/i.test(m)) return { causa: `Se perdió la conexión con Supabase${t}.`, pasos: ['Revisa la conexión a internet.', seguir] };
+      if (/jwt|token|401|not authenticated|sesi[oó]n/i.test(m)) return { causa: 'La sesión expiró mientras se generaba el backup.', pasos: ['Inicia sesión de nuevo en otra pestaña sin cerrar esta.', seguir] };
+      if (/statement timeout|canceling statement|tiempo de espera/i.test(m)) return { causa: `La base de datos tardó demasiado en responder${t}, aun leyendo pocos registros a la vez (puede estar ocupada).`, pasos: ['Espera unos minutos.', seguir, 'Si se repite, revisa que el script 528 esté aplicado o genera el backup por organización.'] };
+      if (/exceeds the maximum|out of memory|too large|memory/i.test(m)) return { causa: `Hay registros demasiado grandes${t} para leerlos juntos.`, pasos: [seguir + ' Leerá de menos en menos registros.', 'Si se repite, envía este detalle a soporte.'] };
+      if (/administrador|permitido/i.test(m)) return { causa: 'Tu usuario no puede respaldar ese alcance.', pasos: ['Elige tu organización y localidad en «Alcance y contenido», o pide el backup a un administrador.'] };
+      return { causa: `Ocurrió un error inesperado${t}.`, pasos: [seguir, 'Si se repite, envía este detalle a soporte.'] };
+    }
+
+    function panelFallo() {
+      if (!fallo) return '';
+      const r = reanudar;
+      return `<section class="bu-fallo" role="alert">
+        <h4><i class="ti ti-alert-triangle" aria-hidden="true"></i> El backup no terminó</h4>
+        <p><b>Causa:</b> ${esc(fallo.causa)}</p>
+        ${r ? `<p><b>Avance:</b> ${r.hechos.length} parte(s) guardada(s) · ${r.leidas.toLocaleString('es-GT')} de ${r.total.toLocaleString('es-GT')} registros · se detuvo en la tabla <b>${esc(fallo.tabla || '—')}</b> (${r.idx + 1} de ${r.tablas.length}).</p>` : ''}
+        <p><b>Cómo proceder:</b></p><ol>${fallo.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+        <details><summary>Detalle técnico</summary><pre>${esc(fallo.mensaje)}</pre></details>
+        <div class="bu-fallo-acc">${r ? '<button type="button" class="boton primario-sm" data-continuar><i class="ti ti-player-play" aria-hidden="true"></i> Continuar backup</button>' : ''}
+          <button type="button" class="boton secundario-sm" data-descartar><i class="ti ti-x" aria-hidden="true"></i> ${r ? 'Descartar y empezar de nuevo' : 'Cerrar'}</button></div>
+      </section>`;
+    }
+
+    async function guardarArchivo(nombre, blob) {
+      if (carpeta) {
+        const h = await carpeta.getFileHandle(nombre, { create: true });
+        const w = await h.createWritable();
+        await w.write(blob);
+        await w.close();
+        return coincide() ? leerLocal('fin.backup.ruta') || carpeta.name : carpeta.name;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = nombre;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      await new Promise((r) => setTimeout(r, 700));
+      return leerLocal('fin.backup.ruta') || 'Descargas';
+    }
+
+    async function generar(form, continuar = false) {
       if (trabajando) return;
       const error = form.querySelector('.modal-error');
       error.textContent = '';
-      const pOrg = sel.org ? Number(sel.org) : null;
-      const pLoc = sel.loc ? Number(sel.loc) : null;
+      if (!continuar) { reanudar = null; fallo = null; cont.querySelector('.bu-fallo')?.remove(); }
+      const R0 = continuar ? reanudar : null;
+      const pOrg = R0 ? R0.pOrg : sel.org ? Number(sel.org) : null;
+      const pLoc = R0 ? R0.pLoc : sel.loc ? Number(sel.loc) : null;
       if (!admin && (pOrg !== yo.organizacion_id || pLoc !== yo.localidad_id)) { error.textContent = 'Solo puedes respaldar tu organización y tu localidad.'; return; }
-      if (!contenido.app && !contenido.bd) { error.textContent = 'Marca qué deseas respaldar: aplicativo, base de datos o todo.'; return; }
+      if (!R0 && !contenido.app && !contenido.bd) { error.textContent = 'Marca qué deseas respaldar: aplicativo, base de datos o todo.'; return; }
       const ruta = form.elements.ruta.value.trim();
       if (!ruta && !carpeta) { error.textContent = 'Escribe el directorio o la ruta donde se alojará el backup.'; return; }
       guardarLocal('fin.backup.ruta', ruta);
@@ -444,112 +504,131 @@
           return;
         }
       }
-      const comprimir = !!form.elements.comprimir?.checked;
-      const boton = form.querySelector('[data-generar]');
       trabajando = true;
-      boton.disabled = true;
-      const inicio = new Date();
+      cont.querySelectorAll('[data-generar], [data-continuar]').forEach((b) => { b.disabled = true; });
+      cont.querySelector('.bu-fallo')?.remove();
+      let R = R0;
+      if (R) { R.tam = POR_PAGINA; R.techo = POR_PAGINA; }   // al continuar se vuelve a intentar con páginas normales
       try {
-        const o = pOrg ? org(pOrg) : null;
-        const l = pLoc ? loc(pLoc) : null;
-        const alcance = `${o ? `org${o.codigo}` : 'TODAS'}_${l ? `loc${l.codigo}` : 'TODAS'}`;
-        const gz = comprimir ? '.gz' : '';
-        const archivos = [];
-        // a) Base de datos: respaldo SQL leído de Supabase.
-        if (contenido.bd) {
-          const tope = contenido.app ? 80 : 92;
-          progreso(1, 'Conectando con Supabase: revisando las tablas…');
-          const r1 = await sb.rpc('respaldo_tablas', { p_org: pOrg, p_loc: pLoc });
-          if (r1.error) throw r1.error;
-          // respaldos_automaticos guarda dentro los backups automáticos (cientos de MB por fila): leerla cortaba el backup.
-          const tablas = (r1.data || []).filter((t) => t.tabla !== 'respaldos_automaticos');
-          const total = tablas.reduce((t, x) => t + Number(x.filas), 0) || 1;
-          let leidas = 0, porLlave = true;
-          // Cada página leída se convierte de inmediato en SQL y se guarda como parte (Blob): así no se acumulan
-          // millones de registros en la memoria del navegador (con bases grandes la pestaña dejaba de responder).
-          const partes = [new Blob([cabeceraSql(inicio, o, l, tablas, ruta)])];
-          for (const t of tablas) {
-            const rc = Number(t.filas) ? await sb.rpc('respaldo_columnas', { p_tabla: t.tabla }) : { data: null };
-            const columnas = rc.error ? null : rc.data;
-            let deTabla = 0;
-            partes.push(`\n-- ${t.tabla}: ${Number(t.filas).toLocaleString('en-US')} registros${t.general ? ' (tabla general)' : ''}\n`);
-            // Por la llave primaria (script 528): cada página empieza después de la última leída y no recorre las anteriores.
-            // Si una página falla (tiempo o tamaño), se reintenta con menos registros antes de dar error.
-            let desde = 0, despues = null, tam = POR_PAGINA, techo = POR_PAGINA;
-            while (deTabla < Number(t.filas)) {
-              let data;
-              if (porLlave) {
-                const { data: d, error: e2 } = await sb.rpc('respaldo_pagina', { p_tabla: t.tabla, p_org: pOrg, p_loc: pLoc, p_despues: despues, p_desde: desde, p_cantidad: tam });
-                if (e2 && /respaldo_pagina/.test(e2.message || '') && /function|schema cache/i.test(e2.message || '')) { porLlave = false; continue; }
-                if (e2) { if (tam > 20) { techo = tam - 1; tam = Math.max(20, Math.floor(tam / 5)); continue; } throw new Error(`Tabla ${t.tabla}: ${e2.message}`); }
-                data = d.filas || [];
-                if (d.llave) despues = d.ultimo; else desde += data.length;
-              } else {
-                const { data: d, error: e2 } = await sb.rpc('respaldo_datos', { p_tabla: t.tabla, p_org: pOrg, p_loc: pLoc, p_desde: desde, p_cantidad: tam });
-                if (e2) { if (tam > 20) { techo = tam - 1; tam = Math.max(20, Math.floor(tam / 5)); continue; } throw new Error(`Tabla ${t.tabla}: ${e2.message}`); }
-                data = d || [];
-                desde += data.length;
-              }
-              const sqlPag = insertLineas(t.tabla, data, columnas);
-              if (sqlPag) partes.push(new Blob([sqlPag]));
-              deTabla += data.length;
-              leidas += data.length;
-              progreso(2 + leidas / total * (tope - 2), `Supabase · leyendo <b>${esc(t.tabla)}</b> · ${leidas.toLocaleString('es-GT')} de ${total.toLocaleString('es-GT')} registros`);
-              if (data.length < tam) break;
-              if (tam < techo) tam = Math.min(techo, tam * 2);
-            }
-            if (!deTabla) partes.push(`-- ${t.tabla}: sin registros\n`);
+        if (!R) {
+          const inicio = new Date();
+          const o = pOrg ? org(pOrg) : null;
+          const l = pLoc ? loc(pLoc) : null;
+          R = reanudar = {
+            pOrg, pLoc, inicio, o, l, ruta, comprimir: !!form.elements.comprimir?.checked, bd: contenido.bd, conBd: contenido.bd, app: contenido.app,
+            alcance: `${o ? `org${o.codigo}` : 'TODAS'}_${l ? `loc${l.codigo}` : 'TODAS'}`,
+            tablas: null, total: 1, idx: 0, desde: 0, despues: null, tam: POR_PAGINA, techo: POR_PAGINA, deTabla: 0,
+            leidas: 0, porLlave: true, parte: 0, buffer: [], bytes: 0, regParte: 0, tablasParte: new Set(), hechos: [], appHecho: false
+          };
+        }
+        const gz = R.comprimir ? '.gz' : '';
+        const tope = R.app ? 80 : 92;   // la base llega hasta aquí; el aplicativo, de ahí a 92
+        // Cierra la parte actual: cabecera + contenido + cierre, se escribe y queda en el historial.
+        const cerrarParte = async () => {
+          if (!R.buffer.length) return;
+          const num = R.parte + 1;   // el número se confirma solo cuando la parte quedó escrita
+          const nombre = `backup_bd_${R.alcance}_${sello(R.inicio)}_parte${String(num).padStart(2, '0')}.sql${gz}`;
+          const cab = cabeceraSql(R.inicio, R.o, R.l, R.tablas, R.ruta).replace('\nbegin;', `\n-- Parte ${num}: restaurar las partes en orden (parte01, parte02…).\nbegin;`);
+          progreso(2 + R.leidas / R.total * (tope - 2), `Guardando <b>${esc(nombre)}</b>…`);
+          const blob = await empacar([cab, ...R.buffer, '\nset session_replication_role = origin;\ncommit;\n'], 'application/sql', R.comprimir);
+          const destino = await guardarArchivo(nombre, blob);
+          R.parte = num;
+          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: R.tablasParte.size, registros: R.regParte, bytes: blob.size });
+          R.hechos.push(`<b>${esc(nombre)}</b> · ${R.tablasParte.size} tablas · ${R.regParte.toLocaleString('es-GT')} registros · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
+          R.buffer = []; R.bytes = 0; R.regParte = 0; R.tablasParte = new Set();
+        };
+        const agregar = (txt, tabla) => {
+          if (!txt) return;
+          if (R.bytes + txt.length > PARTE_MAX && R.buffer.length) return true;   // hay que cerrar la parte antes
+          R.buffer.push(new Blob([txt])); R.bytes += txt.length; if (tabla) R.tablasParte.add(tabla);
+          return false;
+        };
+        // a) Base de datos: respaldo SQL leído de Supabase, por partes.
+        if (R.bd) {
+          if (!R.tablas) {
+            progreso(1, 'Conectando con Supabase: revisando las tablas…');
+            const r1 = await sb.rpc('respaldo_tablas', { p_org: R.pOrg, p_loc: R.pLoc });
+            if (r1.error) throw r1.error;
+            // respaldos_automaticos guarda dentro los backups automáticos (cientos de MB por fila): leerla cortaba el backup.
+            R.tablas = (r1.data || []).filter((t) => t.tabla !== 'respaldos_automaticos' && t.tabla !== 'respaldos_automaticos_partes');
+            R.total = R.tablas.reduce((t, x) => t + Number(x.filas), 0) || 1;
           }
-          partes.push('\nset session_replication_role = origin;\ncommit;\n');
-          archivos.push({ nombre: `backup_bd_${alcance}_${sello(inicio)}.sql${gz}`, blob: await empacar(partes, 'application/sql', comprimir), tablas: tablas.length, registros: leidas, que: `${tablas.length} tablas · ${leidas.toLocaleString('es-GT')} registros` });
+          while (R.idx < R.tablas.length) {
+            const t = R.tablas[R.idx];
+            R.tablaActual = t.tabla;
+            if (!R.columnas || R.columnas.tabla !== t.tabla) {
+              const rc = Number(t.filas) ? await sb.rpc('respaldo_columnas', { p_tabla: t.tabla }) : { data: null };
+              R.columnas = { tabla: t.tabla, cols: rc.error ? null : rc.data };
+            }
+            if (R.deTabla === 0 && R.desde === 0 && R.despues === null) {
+              const enc = `\n-- ${t.tabla}: ${Number(t.filas).toLocaleString('en-US')} registros${t.general ? ' (tabla general)' : ''}\n`;
+              if (agregar(enc, t.tabla)) { await cerrarParte(); agregar(enc, t.tabla); }
+            }
+            let fin = !Number(t.filas);
+            while (!fin && R.deTabla < Number(t.filas)) {
+              let data;
+              // Por la llave primaria (script 528); si una página falla (tiempo o tamaño), se reintenta con menos registros.
+              const { data: d, error: e2 } = R.porLlave
+                ? await sb.rpc('respaldo_pagina', { p_tabla: t.tabla, p_org: R.pOrg, p_loc: R.pLoc, p_despues: R.despues, p_desde: R.desde, p_cantidad: R.tam })
+                : await sb.rpc('respaldo_datos', { p_tabla: t.tabla, p_org: R.pOrg, p_loc: R.pLoc, p_desde: R.desde, p_cantidad: R.tam });
+              if (e2 && R.porLlave && /respaldo_pagina/.test(e2.message || '') && /function|schema cache/i.test(e2.message || '')) { R.porLlave = false; continue; }
+              if (e2) { if (R.tam > 20) { R.techo = R.tam - 1; R.tam = Math.max(20, Math.floor(R.tam / 5)); continue; } throw e2; }
+              // La posición siguiente se guarda solo después de agregar la página (si falla al guardar, se vuelve a leer).
+              let sigDespues = R.despues, sigDesde = R.desde;
+              if (R.porLlave) { data = d.filas || []; if (d.llave) sigDespues = d.ultimo; else sigDesde += data.length; } else { data = d || []; sigDesde += data.length; }
+              const sqlPag = insertLineas(t.tabla, data, R.columnas.cols);
+              if (agregar(sqlPag, t.tabla)) { await cerrarParte(); agregar(`\n-- ${t.tabla} (continuación)\n` + sqlPag, t.tabla); }
+              R.despues = sigDespues; R.desde = sigDesde;
+              R.deTabla += data.length; R.leidas += data.length; R.regParte += data.length;
+              progreso(2 + R.leidas / R.total * (tope - 2), `Supabase · leyendo <b>${esc(t.tabla)}</b> · ${R.leidas.toLocaleString('es-GT')} de ${R.total.toLocaleString('es-GT')} registros · parte ${R.parte + 1}`);
+              if (data.length < R.tam) fin = true;
+              else if (R.tam < R.techo) R.tam = Math.min(R.techo, R.tam * 2);
+            }
+            if (!R.deTabla) agregar(`-- ${t.tabla}: sin registros\n`, t.tabla);
+            R.idx += 1; R.desde = 0; R.despues = null; R.deTabla = 0; R.tam = POR_PAGINA; R.techo = POR_PAGINA;
+          }
+          R.tablaActual = null;
+          await cerrarParte();
+          R.bd = false;
         }
         // b) Aplicativo: JSON comprimido con los archivos de la página.
-        if (contenido.app) {
-          const desde = contenido.bd ? 80 : 0;
-          const aplicativo = await leerAplicativo(desde, contenido.bd ? 92 : 92);
+        if (R.app && !R.appHecho) {
+          R.tablaActual = null;
+          const desde = R.conBd ? 80 : 0;
+          const aplicativo = await leerAplicativo(desde, 92);
           const respaldo = {
-            sistema: 'Financiero CONSISAV', formato: 1, contenido: 'APLICATIVO', generado: inicio.toISOString(), generado_local: fechaHora(inicio),
-            usuario: (yo.usuario || '').toUpperCase(), ruta: ruta || null, aplicativo
+            sistema: 'Financiero CONSISAV', formato: 1, contenido: 'APLICATIVO', generado: R.inicio.toISOString(), generado_local: fechaHora(R.inicio),
+            usuario: (yo.usuario || '').toUpperCase(), ruta: R.ruta || null, aplicativo
           };
           const n = Object.keys(aplicativo.archivos).length;
-          archivos.push({ nombre: `backup_aplicativo_${sello(inicio)}.json${gz}`, blob: await empacar(JSON.stringify(respaldo), 'application/json', comprimir), tablas: 0, registros: 0, que: `${n} archivos del aplicativo` });
+          const nombre = `backup_aplicativo_${sello(R.inicio)}.json${gz}`;
+          progreso(95, `Guardando <b>${esc(nombre)}</b>…`);
+          const blob = await empacar(JSON.stringify(respaldo), 'application/json', R.comprimir);
+          const destino = await guardarArchivo(nombre, blob);
+          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size });
+          R.hechos.push(`<b>${esc(nombre)}</b> · ${n} archivos del aplicativo · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
+          R.appHecho = true;
         }
-        let destino = ruta;
-        const hechos = [];
-        for (const [i, x] of archivos.entries()) {
-          progreso(94 + i * 3, `Guardando <b>${esc(x.nombre)}</b>…`);
-          if (carpeta) {
-            const archivo = await carpeta.getFileHandle(x.nombre, { create: true });
-            const w = await archivo.createWritable();
-            await w.write(x.blob);
-            await w.close();
-            destino = coincide() ? ruta || carpeta.name : carpeta.name;
-          } else {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(x.blob);
-            a.download = x.nombre;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-            if (i < archivos.length - 1) await new Promise((r) => setTimeout(r, 700));
-          }
-          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: pOrg, localidad_id: pLoc, archivo: x.nombre, ruta: destino || null, tablas: x.tablas, registros: x.registros, bytes: x.blob.size });
-          hechos.push(`<b>${esc(x.nombre)}</b> · ${x.que} · ${tamano(x.blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
-        }
+        reanudar = null; fallo = null;
         await cargarHistorial();
         pintar();
-        progreso(100, `<i class="ti ti-circle-check" aria-hidden="true"></i> ${archivos.length > 1 ? 'Se generaron dos archivos' : 'Backup generado'}${carpeta ? ` en la carpeta ${esc(carpeta.name)}` : ' (descargado)'}:<br>${hechos.join('<br>')}`);
-        window.FIN.aviso(archivos.length > 1 ? 'Backups generados' : 'Backup generado');
+        progreso(100, `<i class="ti ti-circle-check" aria-hidden="true"></i> Backup completo${carpeta ? ` en la carpeta ${esc(carpeta.name)}` : ' (descargado)'} · ${R.hechos.length} archivo(s)${R.parte > 1 ? ` · la base quedó en ${R.parte} partes: restaurarlas en orden` : ''}:<br>${R.hechos.join('<br>')}`);
+        window.FIN.aviso(`Backup completo · ${R.hechos.length} archivo(s)`);
       } catch (err) {
-        const msg = err?.name === 'NotAllowedError' ? 'El navegador no dio permiso para escribir en la carpeta: elígela de nuevo.' : /respaldo_/.test(err?.message || '') && /function|schema cache/.test(err?.message || '') ? 'Falta instalar el script 49 (backup) en Supabase.' : window.UI.traducirError(err);
-        progreso(0, '');
-        cont.querySelector('[data-progreso]').hidden = true;
-        cont.querySelector('.modal-error').textContent = msg;
+        const tabla = R?.tablaActual || null;
+        const mensaje = `${tabla ? `Tabla ${tabla}: ` : ''}${err?.message || err}${err?.details ? ` · ${err.details}` : ''}${err?.hint ? ` · ${err.hint}` : ''}`;
+        fallo = { tabla, mensaje, ...explicar(err, tabla) };
+        // Queda en el historial como ERROR, con la causa y el avance.
+        await sb.from('respaldos').insert({ organizacion_id: pOrg, localidad_id: pLoc, archivo: `backup_bd_${R?.alcance || 'TODAS_TODAS'}_${sello(R?.inicio || new Date())} (incompleto)`,
+          ruta: R?.ruta || null, tablas: R?.idx || 0, registros: R?.leidas || 0, bytes: 0, estado: 'ERROR',
+          detalle: `${fallo.causa}\n${R ? `Avance: ${R.hechos.length} parte(s) guardada(s), ${R.leidas} registros.\n` : ''}Cómo proceder: ${fallo.pasos.join(' ')}\nDetalle: ${mensaje}` });
+        await cargarHistorial();
+        pintar();
+        window.FIN.aviso('El backup no terminó: revisa la causa y cómo continuar');
+        cont.querySelector('.bu-fallo')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       } finally {
         trabajando = false;
-        const b = cont.querySelector('[data-generar]');
-        if (b) b.disabled = false;
+        cont.querySelectorAll('[data-generar], [data-continuar]').forEach((b) => { b.disabled = false; });
       }
     }
 
@@ -573,6 +652,8 @@
     cont.addEventListener('input', (e) => { if (e.target.name === 'ruta') guardarLocal('fin.backup.ruta', e.target.value.trim()); });
     cont.addEventListener('click', async (e) => {
       const error = () => cont.querySelector('.modal-error');
+      if (e.target.closest('[data-continuar]')) return generar(cont.querySelector('.bu-form'), true);
+      if (e.target.closest('[data-descartar]')) { reanudar = null; fallo = null; return pintar(); }
       const ab = e.target.closest('[data-bu-abrir]');
       if (ab) { const k = ab.dataset.buAbrir; abierta[k] = !abierta[k]; return pintar(); }
       if (e.target.closest('[data-guardar-prog]')) {
