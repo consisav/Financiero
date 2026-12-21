@@ -51,6 +51,8 @@
   // (clave «total»); se comprueba que se llame FINANCIERO.
   const RUTA_TOTAL = 'D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO';
   const NOMBRE_TOTAL = 'FINANCIERO';
+  const diaCarpeta = (f) => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guatemala', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(f)); const v = (t) => p.find((x) => x.type === t).value; return `${v('day')}${v('month')}${v('year')}`; };
+  const carpetaDia = (tipo, f) => `BK_${tipo}_${diaCarpeta(f)}`;   // tipo: BDD (Supabase) o APL (GitHub)
   const esSuper = () => { const p = window.FIN.perfil?.(); return !!(window.FIN.esAdmin?.() && p?.rol_id === 'superadministrador'); };
   const ultimaCarpeta = (ruta) => (ruta || '').replace(/[\\/]+$/, '').split(/[\\/]/).pop().replace(/:$/, '');
 
@@ -93,7 +95,7 @@
   }
   async function copiarPendientes({ pedir = false, soloPequenos = false, carpetaDada = null } = {}) {
     const sb = window.FIN.sb;
-    const { data: lista0, error } = await pendientesAuto(sb, 'id, archivo, bytes');
+    const { data: lista0, error } = await pendientesAuto(sb, 'id, archivo, bytes, inicio');
     const lista = (lista0 || []).filter((x) => !soloPequenos || Number(x.bytes || 0) <= AUTO_MAX);
     if (error || !lista.length) return 0;
     // Super Administrador: a la carpeta fija de los backups totales (D:\BACKUP CLOUDE\TOTAL\FINANCIERO).
@@ -113,14 +115,18 @@
       if (!blob0) continue;
       const nombre = x.archivo + (comprimir ? '.gz' : '');
       const blob = comprimir ? await new Response(blob0.stream().pipeThrough(new CompressionStream('gzip'))).blob() : blob0;
+      let rutaX = ruta;
       if (carpeta) {
-        const h = await carpeta.getFileHandle(nombre, { create: true });
+        // Super Administrador: en la carpeta del día del backup (BK_BDD_DDMMAAAA) dentro de FINANCIERO.
+        let dir = carpeta;
+        if (sup && carpeta.name.toLowerCase() === NOMBRE_TOTAL.toLowerCase()) { const sub = carpetaDia('BDD', x.inicio || Date.now()); dir = await carpeta.getDirectoryHandle(sub, { create: true }); rutaX = `${RUTA_TOTAL}\\${sub}`; }
+        const h = await dir.getFileHandle(nombre, { create: true });
         const w = await h.createWritable(); await w.write(blob); await w.close();
       } else {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       }
-      await sb.rpc('backup_copiado', { p_id: x.id, p_ruta: carpeta ? ruta : 'Descargas' });
+      await sb.rpc('backup_copiado', { p_id: x.id, p_ruta: carpeta ? rutaX : 'Descargas' });
       n += 1;
     }
     return n;
@@ -400,7 +406,7 @@
               <section class="bm-bloque">
                 <h3 class="ta-col-titulo"><i class="ti ti-folder" aria-hidden="true"></i> Destino ${botonAbrir('destino')}</h3>
                 ${resumenDestino()}<div class="bu-edit" ${abierta.destino ? '' : 'hidden'}>
-                <label class="campo"><span>Directorio o ruta (computadora o servidor)</span>${esTotal() ? '<p class="bu-nota bu-fija"><i class="ti ti-lock" aria-hidden="true"></i> Backup total del Super Administrador (toda la base y todo el aplicativo): se guarda siempre en <b>' + esc(RUTA_TOTAL) + '</b>, también los automáticos.</p>' : ''}<input name="ruta" ${esTotal() ? 'readonly' : ''} value="${esc(rutaActual())}" placeholder="Ej. D:\\Respaldos\\Financiero o \\\\SERVIDOR\\Respaldos" maxlength="300"></label>
+                <label class="campo"><span>Directorio o ruta (computadora o servidor)</span>${esTotal() ? '<p class="bu-nota bu-fija"><i class="ti ti-lock" aria-hidden="true"></i> Backup total del Super Administrador (toda la base y todo el aplicativo): se guarda siempre en <b>' + esc(RUTA_TOTAL) + '</b>, también los automáticos, en la carpeta del día: <b>BK_BDD_' + diaCarpeta(Date.now()) + '</b> (base de datos) y <b>BK_APL_' + diaCarpeta(Date.now()) + '</b> (aplicativo).</p>' : ''}<input name="ruta" ${esTotal() ? 'readonly' : ''} value="${esc(rutaActual())}" placeholder="Ej. D:\\Respaldos\\Financiero o \\\\SERVIDOR\\Respaldos" maxlength="300"></label>
                 ${puedeCarpeta ? `<div class="bu-carpeta">
                     <button type="button" class="boton secundario-sm" data-carpeta><i class="ti ti-folder-open" aria-hidden="true"></i> ${carpeta ? 'Cambiar carpeta' : 'Elegir carpeta…'}</button>
                     <span>${carpeta ? `<i class="ti ti-folder-check" aria-hidden="true"></i> Se guarda en la carpeta <b>${esc(carpeta.name)}</b>${permiso === 'granted' ? ' · permiso concedido' : ' · el navegador pedirá permiso'}.` : 'Elige la carpeta de la ruta (también una carpeta compartida del servidor).'}</span></div>
@@ -552,13 +558,17 @@
       </section>`;
     }
 
-    async function guardarArchivo(nombre, blob) {
+    async function guardarArchivo(nombre, blob, tipo, fecha) {
       if (carpeta) {
-        const h = await carpeta.getFileHandle(nombre, { create: true });
+        // Backup total del Super Administrador: carpeta del día BK_BDD_DDMMAAAA o BK_APL_DDMMAAAA dentro de FINANCIERO.
+        let dir = carpeta, sub = '';
+        if (esTotal() && tipo && carpeta.name.toLowerCase() === NOMBRE_TOTAL.toLowerCase()) { sub = carpetaDia(tipo, fecha || Date.now()); dir = await carpeta.getDirectoryHandle(sub, { create: true }); }
+        const h = await dir.getFileHandle(nombre, { create: true });
         const w = await h.createWritable();
         await w.write(blob);
         await w.close();
-        return coincide() ? rutaActual() || carpeta.name : carpeta.name;
+        const base = coincide() ? rutaActual() || carpeta.name : carpeta.name;
+        return sub ? `${base}\\${sub}` : base;
       }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -627,7 +637,7 @@
           const cab = cabeceraSql(R.inicio, R.o, R.l, R.tablas, R.ruta).replace('\nbegin;', `\n-- Parte ${num}: restaurar las partes en orden (parte01, parte02…).\nbegin;`);
           progreso(2 + R.leidas / R.total * (tope - 2), `Guardando <b>${esc(nombre)}</b>…`);
           const blob = await empacar([cab, ...R.buffer, '\nset session_replication_role = origin;\ncommit;\n'], 'application/sql', R.comprimir);
-          const destino = await guardarArchivo(nombre, blob);
+          const destino = await guardarArchivo(nombre, blob, 'BDD', R.inicio);
           R.parte = num;
           const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: R.tablasParte.size, registros: R.regParte, bytes: blob.size });
           R.hechos.push(`<b>${esc(nombre)}</b> · ${R.tablasParte.size} tablas · ${R.regParte.toLocaleString('es-GT')} registros · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
@@ -705,7 +715,7 @@
             progreso(93, `Armando <b>${esc(nombre)}</b>…`);
             const blob = await armarZip(archivos, R.inicio);
             progreso(95, `Guardando <b>${esc(nombre)}</b>…`);
-            const destino = await guardarArchivo(nombre, blob);
+            const destino = await guardarArchivo(nombre, blob, 'APL', R.inicio);
             const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size });
             R.hechos.push(`<b>${esc(nombre)}</b> · repositorio de GitHub · ${repo.archivos.length} archivos · commit ${esc(repo.commit.slice(0, 7))} · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
             R.appHecho = true;
@@ -723,7 +733,7 @@
           const nombre = `backup_aplicativo_${sello(R.inicio)}.json${gz}`;
           progreso(95, `Guardando <b>${esc(nombre)}</b>…`);
           const blob = await empacar(JSON.stringify(respaldo), 'application/json', R.comprimir);
-          const destino = await guardarArchivo(nombre, blob);
+          const destino = await guardarArchivo(nombre, blob, 'APL', R.inicio);
           const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size });
           R.hechos.push(`<b>${esc(nombre)}</b> · ${n} archivos publicados de la página (GitHub no respondió${avisoRepo ? ': ' + esc(avisoRepo) : ''}) · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
           R.appHecho = true;
