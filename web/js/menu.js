@@ -1009,7 +1009,8 @@ window.MODULOS = [
           { id: 'com-importaciones-periodo', nombre: 'Importaciones por período', icono: 'ti-calendar-stats', descripcion: 'Pólizas liquidadas por mes con CIF, DAI, IVA, gastos y costo. PDF y Excel.' },
           { id: 'com-costo-poliza', nombre: 'Costo por póliza', icono: 'ti-receipt', descripcion: 'Costo de cada producto por póliza: FOB, flete y seguro, DAI, gastos, unitario y recargo. PDF y Excel.' },
           { id: 'com-exportaciones-destino', nombre: 'Exportaciones por destino', icono: 'ti-world', descripcion: 'Exportaciones por país con su participación. PDF y Excel.' },
-          { id: 'com-tributos-aduana', nombre: 'Tributos de aduana', icono: 'ti-receipt-tax', descripcion: 'DAI e IVA de importación por mes y aduana (crédito fiscal). PDF y Excel.' }
+          { id: 'com-tributos-aduana', nombre: 'Tributos de aduana', icono: 'ti-receipt-tax', descripcion: 'DAI e IVA de importación por mes y aduana (crédito fiscal). PDF y Excel.' },
+          { id: 'com-recibos-pendientes', nombre: 'Recibos pendientes de factura', icono: 'ti-receipt-2', descripcion: 'Recibos de gastos pagados sin factura, por póliza y DUCA: fecha de emisión, proveedor, NIT, detalle, pago, valor y días pendientes. PDF y Excel.' }
         ] }
       ]
     },

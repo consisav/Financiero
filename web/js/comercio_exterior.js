@@ -722,19 +722,50 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
   };
 
   // ===================== Reportes =====================
-  const DEF = { 'com-importaciones-periodo': 'Importaciones por período', 'com-costo-poliza': 'Costo por póliza', 'com-exportaciones-destino': 'Exportaciones por destino', 'com-tributos-aduana': 'Tributos de aduana' };
+  const DEF = { 'com-importaciones-periodo': 'Importaciones por período', 'com-costo-poliza': 'Costo por póliza', 'com-exportaciones-destino': 'Exportaciones por destino', 'com-tributos-aduana': 'Tributos de aduana', 'com-recibos-pendientes': 'Recibos pendientes de factura' };
   function reporte(cont, id) {
     const ctx = montar(cont, { titulo: DEF[id], icono: 'ti-report', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Import. y export. · Reportes' });
     const { sb } = ctx;
-    const f = { desde: `${new Date().getFullYear()}-01-01`, hasta: fmt.hoy(), graficas: true };
+    const REC = id === 'com-recibos-pendientes';
+    const f = { desde: REC ? '' : `${new Date().getFullYear()}-01-01`, hasta: fmt.hoy(), graficas: true, estado: 'PENDIENTE' };
     let B = null, cfg = null;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-report'); return; }
-      ctx.filtros(`<label class="campo"><span>Desde</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo"><span>Hasta</span><input type="date" name="hasta" value="${f.hasta}"></label><label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>`, botonesExp);
+      ctx.filtros(`<label class="campo"><span>Desde</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo"><span>Hasta</span><input type="date" name="hasta" value="${f.hasta}"></label>${REC ? `<label class="campo"><span>Estado</span><select name="estado">${[['PENDIENTE', 'Pendientes de factura'], ['LIQUIDADO', 'Liquidados con factura'], ['TODOS', 'Todos (sin anulados)']].map(([v, t]) => `<option value="${v}" ${f.estado === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>`, botonesExp);
       try {
         B = await baseComercio(ctx);
-        if (id === 'com-exportaciones-destino') {
+        if (REC) {
+          // Recibos de gastos (pagos sin factura) agrupados por póliza / DUCA, con su detalle, pago y antigüedad.
+          let qy = sb.from('com_recibos').select('*').eq('localidad_id', ctx.sel.loc).lte('fecha', `${f.hasta}T23:59:59-06:00`).order('fecha');
+          qy = f.estado === 'TODOS' ? qy.neq('estado', 'ANULADO') : qy.eq('estado', f.estado);
+          if (f.desde) qy = qy.gte('fecha', `${f.desde}T00:00:00-06:00`);
+          const rq = await qy; if (rq.error) throw rq.error; const rs = rq.data || [];
+          const rid = rs.map((r) => r.id), pid = [...new Set(rs.map((r) => r.poliza_id))];
+          const ls = rid.length ? await leerTodo(() => sb.from('com_recibo_lineas').select('*').in('recibo_id', rid).order('linea')) : [];
+          const ps = pid.length ? (await sb.from('com_polizas').select('id, numero, duca, fecha, proveedor_nombre, estado, aduana_id').in('id', pid)).data || [] : [];
+          const ad = (i) => B.aduanas.find((a) => a.id === i)?.nombre || '';
+          const dia = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guatemala' }).format(new Date(t));
+          const hoy = new Date(`${fmt.hoy()}T00:00:00`), dias = (r) => Math.max(0, Math.round((hoy - new Date(`${dia(r.fecha)}T00:00:00`)) / 864e5));
+          const det = (r) => ls.filter((l) => l.recibo_id === r.id).map((l) => `${l.tipo}${l.descripcion ? ` (${l.descripcion})` : ''}: ${q(l.monto)}${l.al_costo ? '' : ' · no al costo'}`).join(' · ');
+          const fac = (r) => r.estado === 'LIQUIDADO' ? [[r.factura_serie, r.factura_numero].filter(Boolean).join('-'), r.factura_fecha ? fmt.fechaDia(r.factura_fecha) : ''].filter(Boolean).join(' · ') : 'Pendiente';
+          const filas = [];
+          ps.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || a.numero - b.numero).forEach((p) => {
+            const xs = rs.filter((r) => r.poliza_id === p.id).sort((a, b) => a.numero - b.numero);
+            filas.push({ valores: [`Póliza ${p.numero} · DUCA ${p.duca || 'sin número'} · ${p.proveedor_nombre || ''} · ${fmt.fechaDia(p.fecha)}${ad(p.aduana_id) ? ` · ${ad(p.aduana_id)}` : ''} · ${p.estado}`], tipo: 'grupo', combinar: true });
+            xs.forEach((r) => filas.push({ valores: [r.numero, fmt.fechaDia(dia(r.fecha)), r.proveedor_nombre, r.nit || '', det(r), [r.forma_pago, r.referencia_pago].filter(Boolean).join(' · '), r2(r.total), r.estado === 'PENDIENTE' ? dias(r) : '', fac(r), r.creado_por_nombre || r.usuario || '', r.observaciones || ''] }));
+            filas.push({ valores: [`Total póliza ${p.numero} (${xs.length} recibo${xs.length === 1 ? '' : 's'})`, '', '', '', '', '', r2(sum(xs.map((r) => r.total))), '', '', '', ''], tipo: 'subtotal' });
+          });
+          if (rs.length) filas.push({ valores: [`Total (${rs.length} recibo${rs.length === 1 ? "" : "s"} en ${ps.length} póliza${ps.length === 1 ? "" : "s"})`, '', '', '', '', '', r2(sum(rs.map((r) => r.total))), '', '', '', ''], tipo: 'total' });
+          const porProv = [...rs.reduce((m, r) => m.set(r.proveedor_nombre, (m.get(r.proveedor_nombre) || 0) + num(r.total)), new Map())].map(([k, v]) => ({ etiqueta: k, valor: v, texto: q(v) })).sort((a, b) => b.valor - a.valor);
+          const tramos = [['0 a 30 días', 0, 30], ['31 a 60 días', 31, 60], ['61 a 90 días', 61, 90], ['Más de 90 días', 91, 1e9]].map(([t, a, b]) => { const v = sum(rs.filter((r) => r.estado === 'PENDIENTE' && dias(r) >= a && dias(r) <= b).map((r) => r.total)); return { etiqueta: t, valor: v, texto: q(v) }; });
+          const est = { PENDIENTE: 'Pendientes de factura', LIQUIDADO: 'Liquidados con factura', TODOS: 'Todos (sin anulados)' }[f.estado];
+          cfg = { titulo: DEF[id], orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Recibos', archivo: `recibos_${f.estado.toLowerCase()}_${f.hasta}`,
+            parametros: [`Empresa: ${empresaDe(ctx)}`, f.desde ? `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}` : `Hasta el ${fmt.fechaDia(f.hasta)}`, est],
+            columnas: [col('Recibo', 'entero', 8), col('Fecha emisión', 'texto', 11), col('Proveedor', 'texto', 26), col('NIT', 'texto', 11), col('Detalle del gasto', 'texto', 40), col('Pago', 'texto', 18), col('Valor Q', 'monto', 13), col('Días pendiente', 'entero', 9), col('Factura', 'texto', 16), col('Registrado por', 'texto', 14), col('Observaciones', 'texto', 24)],
+            filas: rs.length ? filas : [], vacio: f.estado === 'PENDIENTE' ? 'No hay recibos pendientes de factura.' : 'No hay recibos con ese filtro.',
+            graficas: rs.length ? [G().barras('Valor por proveedor (Q)', porProv), ...(f.estado === 'LIQUIDADO' ? [] : [G().barras('Antigüedad de los pendientes (Q)', tramos)])] : [] };
+        } else if (id === 'com-exportaciones-destino') {
           const xs = (await sb.from('com_exportaciones').select('*').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').gte('fecha', f.desde).lte('fecha', f.hasta)).data || [];
           const g = new Map(); xs.forEach((x) => { const a = g.get(x.pais_destino) || []; a.push(x); g.set(x.pais_destino, a); });
           const tot = sum(xs.map((x) => x.valor_q));
@@ -769,7 +800,7 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">${esc(cfg.titulo)} · ${esc(cfg.parametros.join(' · '))}</div>${tabla(cfg, f.graficas)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); const n = e.target.name; if (['desde', 'hasta'].includes(n)) { f[n] = e.target.value || f[n]; return cargar(); } if (n === 'graficas') { f.graficas = e.target.checked; return cargar(); } });
+    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); const n = e.target.name; if (['desde', 'hasta'].includes(n)) { f[n] = e.target.value || (REC && n === 'desde' ? '' : f[n]); return cargar(); } if (n === 'estado') { f.estado = e.target.value; return cargar(); } if (n === 'graficas') { f.graficas = e.target.checked; return cargar(); } });
     cont.addEventListener('click', (e) => { const ex = e.target.closest('[data-exp]'); if (ex) exportar(cfg, ex.dataset.exp, f.graficas); });
     iniciar();
   }
