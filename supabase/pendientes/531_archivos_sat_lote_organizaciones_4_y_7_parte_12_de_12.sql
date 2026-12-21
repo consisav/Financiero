@@ -1,7 +1,8 @@
 -- Script 531 · parte 12 de 12: archivos y facturas del lote (las tablas mig531_* las llenan las partes 2 a 11). Al final borra las tablas de carga.
+-- Si una parte de datos se ejecutó dos veces, las filas repetidas se toman una sola vez.
 create temp table t531_emp on commit drop as
-  select o.codigo::text as org, l.correlativo::text as loc, o.id as org_id, l.id as loc_id
-  from public.organizaciones o join public.localidades l on l.organizacion_id = o.id where o.codigo::text in ('4', '7');
+  select distinct on (o.codigo::text, l.correlativo::text) o.codigo::text as org, l.correlativo::text as loc, o.id as org_id, l.id as loc_id
+  from public.organizaciones o join public.localidades l on l.organizacion_id = o.id where o.codigo::text in ('4', '7') order by o.codigo::text, l.correlativo::text, l.id;
 
 -- ---------- Archivos ----------
 create temp table t531_a on commit drop as
@@ -10,7 +11,7 @@ create temp table t531_a on commit drop as
       where c.localidad_id = e.loc_id and c.codigo::text = a.caja and p.numero::text = a.subcaja limit 1) as periodo_id,
     (select min(x.id) from public.partidas x where x.localidad_id = e.loc_id and x.anio::text = a.pol_anio and x.mes::text = a.pol_mes
        and x.numero::text = a.poliza and x.transaccion_anterior = a.pol_trans::int and x.estado <> 'ANULADA' having count(*) = 1) as partida_id
-  from mig531_archivos a left join t531_emp e on e.org = a.org and e.loc = a.loc;
+  from (select distinct * from mig531_archivos) a left join t531_emp e on e.org = a.org and e.loc = a.loc;
 
 create temp table t531_r (n int, organizacion text, que text, cantidad bigint) on commit drop;
 insert into t531_r select 0, 'org ' || org, 'Empresas que no existen (omitidas): LOCALIDAD ' || loc, count(*) from t531_a where loc_id is null group by org, loc;
@@ -50,7 +51,7 @@ insert into t531_r select 5, 'org ' || org, 'Archivos de ventas cuya póliza no 
 -- ---------- Facturas ----------
 create temp table t531_l on commit drop as
   select m.*, e.loc_id, c.id as carga_id
-  from mig531_lineas m
+  from (select distinct * from mig531_lineas) m
   join t531_emp e on e.org = m.org and e.loc = m.loc
   join public.cargas_sat c on c.localidad_id = e.loc_id and c.tipo_carga = m.tipo and c.archivo_anterior = m.archivo::int;
 
@@ -135,7 +136,7 @@ from public.carga_sat_ventas_lineas d join public.cargas_sat c on c.id = d.carga
 
 -- Sin filas cargadas no se sigue (faltó ejecutar las partes de datos).
 do $$ begin
-  if (select count(*) from public.mig531_lineas) <> 4830 or (select count(*) from public.mig531_archivos) <> 481 then
+  if (select count(*) from (select distinct * from public.mig531_lineas) x) <> 4830 or (select count(*) from (select distinct * from public.mig531_archivos) x) <> 481 then
     raise exception 'Faltan datos: se esperaban 481 archivos y 4830 facturas en las tablas de carga. Ejecuta de nuevo desde la parte 1.';
   end if;
 end $$;
