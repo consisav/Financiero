@@ -44,7 +44,9 @@
     function nombreAuto(cs) {
       if (!cs.length) return '';
       const xs = [...cs].sort((a, b) => (r4(b.c * b.cu) - r4(a.c * a.cu)) || String(a.p.nombre).trim().toUpperCase().localeCompare(String(b.p.nombre).trim().toUpperCase()) || a.id - b.id);
-      const base = ('KIT ' + xs.map((x) => `${r4(x.cu) !== 1 ? `${qtxt(x.cu)} ` : ''}${String(x.p.nombre).trim().toUpperCase()}`).join(' + ')).slice(0, 190);
+      const largo = ('KIT ' + xs.map((x) => `${r4(x.cu) !== 1 ? `${qtxt(x.cu)} ` : ''}${String(x.p.nombre).trim().toUpperCase()}`).join(' + '));
+      // Más de 190 caracteres: se corta en la última palabra completa (igual que el script 535).
+      const base = largo.length > 190 ? largo.slice(0, 191).replace(/\s+\S*$/, '').replace(/[\s+]+$/, '') : largo;
       const usados = new Set(productos.map((p) => String(p.nombre || '').trim().toUpperCase()));
       let nom = base, k = 1; while (usados.has(nom)) { k += 1; nom = `${base} (${k})`; }
       return nom;
@@ -191,16 +193,17 @@
         : [d.observaciones.trim()].filter(Boolean);
       const fotoCampo = modo === 'NUEVO' || destino ? `<label class="arm-foto" title="${foto ? 'Cambiar la fotografía' : 'Adjuntar la fotografía del producto armado'}">${foto ? `<img src="${fotoUrl}" alt="Fotografía elegida">` : modo === 'EXISTE' && destino?.imagen_ruta ? `<img data-ruta="${esc(destino.imagen_ruta)}" alt="Fotografía actual"${urls.get(destino.imagen_ruta) ? ` src="${urls.get(destino.imagen_ruta)}"` : ''}>` : '<i class="ti ti-camera-plus" aria-hidden="true"></i><small>Foto</small>'}${ctx.admin ? '<input type="file" accept="image/png,image/jpeg,image/webp" data-foto hidden>' : ''}</label>` : '';
       const principal = modo === 'NUEVO'
-        ? `<label class="campo arm-g-nom"><span>Nombre del producto <i class="ti ti-lock arm-candado" title="Automático" aria-hidden="true"></i></span><textarea rows="2" readonly tabindex="-1" class="arm-auto" placeholder="Se forma con los componentes marcados" title="Automático: KIT + los componentes marcados (se confirma al grabar)">${esc(auto.nombre)}</textarea></label>
-          <label class="campo"><span>Código producto <i class="ti ti-lock arm-candado" title="Automático" aria-hidden="true"></i></span><input value="${esc(auto.codigo)}" readonly tabindex="-1" class="arm-auto" title="Automático: ARM- + número de artículo (se confirma al grabar)"></label>`
+        ? `<div class="arm-ficha"><div class="arm-ficha-t"><i class="ti ti-lock" aria-hidden="true"></i> Nombre del producto <em>automático · se forma con los componentes</em></div>
+          <div class="arm-ficha-n${auto.nombre ? '' : ' vacio'}">${auto.nombre ? esc(auto.nombre) : 'Marca a la izquierda los componentes: el nombre se forma solo.'}</div>
+          <div class="arm-ficha-c"><span title="Código de producto automático: ARM- + número de artículo (se confirma al grabar)"><small>Código producto</small><b>${esc(auto.codigo)}</b></span><span title="Código de barras EAN-13 interno de la empresa (se confirma al grabar)"><small>Código de barras</small><b>${auto.barras ? `${barras(auto.barras, 22)}${esc(auto.barras)}` : 'Se genera al grabar'}</b></span></div></div>`
         : `<label class="campo arm-g-nom"><span>Producto a armar</span><input name="destino" list="arm-prods" value="${esc(destino ? etq(destino) : '')}" placeholder="Código o nombre del producto" autocomplete="off"></label><datalist id="arm-prods">${productos.filter((p) => !sel.has(p.id)).map((p) => `<option value="${esc(etq(p))}"></option>`).join('')}</datalist>`;
       const mas = modo === 'NUEVO'
         ? `<label class="campo"><span>Clasificación</span><select name="clasificacion_id">${opt(cat.clas, d.clasificacion_id)}</select></label>
           <label class="campo"><span>Tipo</span><select name="tipo_producto_id">${opt(cat.tipos, d.tipo_producto_id)}</select></label>
           <label class="campo"><span>Medida</span><select name="tipo_medida_id">${opt(cat.medidas, d.tipo_medida_id)}</select></label>
           <label class="campo"><span>Presentación</span><select name="presentacion_id">${opt(cat.pres, d.presentacion_id)}</select></label>
-          <label class="campo arm-g-obs"><span>Observaciones</span><input name="observaciones" value="${esc(d.observaciones)}" maxlength="300" autocomplete="off"></label>`
-        : `<label class="campo arm-g-all"><span>Observaciones</span><input name="observaciones" value="${esc(d.observaciones)}" maxlength="300" autocomplete="off"></label>`;
+          <label class="campo arm-g-all arm-g-obs"><span>Observaciones</span><textarea name="observaciones" rows="2" maxlength="300" placeholder="Detalle del armado, accesorios incluidos, uso o destino del producto…">${esc(d.observaciones)}</textarea></label>`
+        : `<label class="campo arm-g-all arm-g-obs"><span>Observaciones</span><textarea name="observaciones" rows="2" maxlength="300" placeholder="Detalle del armado, accesorios incluidos, uso o destino del producto…">${esc(d.observaciones)}</textarea></label>`;
       return `${listo ? vistaListo() : ''}
         <div class="arm-dcab"><b><i class="ti ti-puzzle" aria-hidden="true"></i> Producto armado</b>
           <div class="arm-seg" role="radiogroup" aria-label="Producto"><button type="button" role="radio" aria-checked="${modo === 'NUEVO'}" class="${modo === 'NUEVO' ? 'on' : ''}" data-modo="NUEVO"><i class="ti ti-plus" aria-hidden="true"></i> Producto nuevo</button><button type="button" role="radio" aria-checked="${modo === 'EXISTE'}" class="${modo === 'EXISTE' ? 'on' : ''}" data-modo="EXISTE"><i class="ti ti-package" aria-hidden="true"></i> Producto existente</button></div></div>
@@ -210,7 +213,7 @@
           ${fotoCampo}
           <div class="arm-g">${principal}
             <label class="campo arm-g-n"><span>Unidades</span><input type="number" name="cantidad" step="any" min="0.0001" value="${d.cantidad}"></label>
-            ${modo === 'NUEVO' ? `<label class="campo arm-g-f"><span>Código de barras <i class="ti ti-lock arm-candado" title="Automático" aria-hidden="true"></i></span><input value="${esc(auto.barras || 'Se genera al grabar')}" readonly tabindex="-1" class="arm-auto" title="Automático: código EAN-13 interno de la empresa (se confirma al grabar)"></label>` : ''}
+
             <div class="arm-g-mas">${mas}</div>
           </div>
         </div>
