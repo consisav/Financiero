@@ -9975,3 +9975,24 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .bu-fallo-acc { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 
 .sr-est small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
+
+/* Ver la transacción contable junto a su lista */
+.trx-ver-caja { display: flex; gap: 4px; align-items: stretch; min-width: 0; }
+.trx-ver-caja > select { flex: 1; min-width: 0; }
+.trx-ver { flex: none; width: 30px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel, #fff); color: var(--primario, #1d4ed8); cursor: pointer; display: grid; place-items: center; font-size: 15px; }
+.trx-ver:hover:not(:disabled) { background: #eff6ff; }
+.trx-ver:disabled { color: var(--texto-suave); opacity: .45; cursor: default; }
+.trx-visor { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.trx-visor-caja { background: var(--panel, #fff); border-radius: 12px; width: min(960px, 100%); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+.trx-visor-caja header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--borde); }
+.trx-visor-caja header small { display: block; font-size: 11px; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; }
+.trx-visor-caja header b { font-size: 15px; }
+.trx-visor-caja header span { display: flex; gap: 8px; flex-shrink: 0; }
+.trx-datos { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 16px; border-bottom: 1px solid var(--borde); font-size: 13px; }
+.trx-datos small { display: block; font-size: 10.5px; color: var(--texto-suave); text-transform: uppercase; }
+.trx-tabla { overflow: auto; padding: 0 16px 14px; }
+.trx-tabla table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.trx-tabla th { position: sticky; top: 0; background: var(--panel, #fff); text-align: left; font-size: 11px; color: var(--texto-suave); text-transform: uppercase; padding: 8px 6px; border-bottom: 1px solid var(--borde); }
+.trx-tabla td { padding: 6px; border-bottom: 1px solid var(--borde); }
+.trx-tabla .num { text-align: right; }
+.trx-tabla .trx-dh { font-weight: 600; }
