@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Importaciones y exportaciones",
  "resumen": "Pólizas con la DUCA y sus etapas, gastos con factura FEL y recibos provisionales, costeo, precios, ingreso a bodega y reversa, exportaciones, integración con inventarios y contabilidad.",
  "nombresTablas": {},
@@ -55,7 +55,8 @@
     "Sus gastos al costo entran a la póliza como costo PROVISIONAL (41,951.88 → 42,351.88).",
     "Mientras esté PENDIENTE el recibo se puede modificar o anular con motivo.",
     "Al llegar la factura, «Liquidar recibo con la factura» la adjunta (XML, PDF o foto) y sustituye el costo provisional por la base sin IVA, repartida entre sus gastos (459.20 − 49.20 = 410.00 → 42,361.88).",
-    "Si la póliza ya está liquidada se recalcula su costo; si está ingresada, también el kardex."
+    "Si la póliza ya está liquidada se recalcula su costo; si está ingresada, también el kardex.",
+    "El reporte «Recibos pendientes de factura» reúne por póliza y DUCA los recibos sin factura con sus días pendientes y su antigüedad."
    ]
   },
   {
@@ -79,7 +80,8 @@
     "La exportación registra cliente, destino, Incoterm, productos y documentos; su valor = FOB + flete + seguro.",
     "Costeo: mercadería al costo + gastos + flete y seguro a cargo del vendedor según el Incoterm; utilidad y margen.",
     "Integración con inventarios: salida de bodega al costo, con existencia por bodega y opción de revertir.",
-    "Integración contable: la partida de cada póliza (inventario por elemento e IVA crédito contra proveedor del exterior, acreedores y tributos) y de cada exportación, con las cuentas de integración."
+    "Integración contable: la partida de cada póliza (inventario por elemento e IVA crédito contra proveedor del exterior, acreedores y tributos) y de cada exportación, con las cuentas de integración.",
+    "Costeo, Integración con inventarios, Rentabilidad e Integración contable están en Import. y export. › Procesos › Importaciones y › Exportaciones."
    ]
   },
   {
@@ -100,6 +102,242 @@
    "tipo": "cierre",
    "titulo": "¡Listo para importar y exportar!",
    "subtitulo": "Consulta este manual en Import. y export. › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Catálogos y parámetros",
+   "p": "¿Qué debo configurar antes de registrar la primera póliza?",
+   "r": "Los Parámetros generales de la empresa (gastos operativos, rentabilidad, prorrateo por defecto, IVA y aduana), las Partidas arancelarias con su DAI e IVA, los Agentes aduanales y las Navieras y transportistas. Para las partidas contables configura además las Cuentas de integración en Contabilidad. Las aduanas, los Incoterms y los tipos de documento ya vienen instalados.",
+   "pantalla": "com-parametros"
+  },
+  {
+   "tema": "Catálogos y parámetros",
+   "p": "¿Por qué no veo los botones «Nuevo», «Guardar» o la papelera en los catálogos?",
+   "r": "En todo el módulo solo los usuarios con rol administrador o superadministrador crean, editan, liquidan, ingresan, reversan y anulan; los demás consultan y sacan PDF o Excel. El acceso al módulo y a cada opción se da en Administración › Roles módulos.",
+   "pantalla": "com-agentes"
+  },
+  {
+   "tema": "Catálogos y parámetros",
+   "p": "¿Puedo borrar un agente, transportista o partida que ya usé?",
+   "r": "No: la papelera solo elimina registros que no están en uso; si ya se usó, el sistema avisa «Está en uso: márcalo inactivo». Desmarca la casilla «Activo» (o «Activa») y deja de proponerse sin perder el historial.",
+   "pantalla": "com-partidas"
+  },
+  {
+   "tema": "Catálogos y parámetros",
+   "p": "¿De dónde salen las partidas arancelarias que no creé?",
+   "r": "Al aplicar o procesar una DUCA, las partidas que no existen se crean solas con el DAI y el IVA que trae la DUCA y la observación «Creada desde la DUCA …». Revísalas en Catálogos › Aranceles y transporte › Partidas arancelarias. «Cargar partidas frecuentes» trae el catálogo base si está vacío.",
+   "pantalla": "com-partidas"
+  },
+  {
+   "tema": "Catálogos y parámetros",
+   "p": "¿Para qué sirve el Incoterm en la póliza?",
+   "r": "Indica quién paga el flete y el seguro internacional. En la importación, si el comprador los paga (FOB, EXW…) se suman al FOB para el CIF; si con el Incoterm los paga el vendedor y aun así escribes un flete, la póliza avisa «Con este Incoterm el flete lo paga el vendedor: revisa que no se sume dos veces». En la exportación, con los Incoterms C y D el flete y el seguro quedan a cargo del exportador en el costeo.",
+   "pantalla": "com-incoterms"
+  },
+  {
+   "tema": "Catálogos y parámetros",
+   "p": "¿Cómo agrego un tipo de documento para los adjuntos?",
+   "r": "En Catálogos › Aduanas › Tipos de documento presiona «Nuevo», elige la operación (IMPORTACIÓN, EXPORTACIÓN o AMBAS) y escribe el nombre. Los de IMPORTACIÓN y AMBAS aparecen en la pestaña Adjuntos de la póliza; los de EXPORTACIÓN y AMBAS, en la exportación. Para retirar uno desmarca «Activo».",
+   "pantalla": "com-tipos-documento"
+  },
+  {
+   "tema": "Costeo de importaciones",
+   "p": "¿Cómo calcula el sistema el costo de una importación?",
+   "r": "CIF = (FOB + flete + seguro) × tipo de cambio; DAI = CIF × DAI % de la partida de cada línea; costo = CIF + DAI + gastos locales al costo sin IVA; unitario = costo de la línea ÷ cantidad. Flete, seguro y gastos se prorratean por valor FOB, peso o cantidad según la póliza, cuadrando al centavo.",
+   "pantalla": "com-liquidacion"
+  },
+  {
+   "tema": "Costeo de importaciones",
+   "p": "¿El IVA de importación forma parte del costo?",
+   "r": "No. El IVA de importación = (CIF + DAI) × IVA % de la partida (12 %) es crédito fiscal y se muestra aparte («IVA importación (crédito)»); tampoco el IVA de las facturas de gastos es costo. En la partida contable va a la cuenta IVA_CREDITO.",
+   "pantalla": "com-liquidacion"
+  },
+  {
+   "tema": "Costeo de importaciones",
+   "p": "¿Qué hace el sistema con una línea sin partida arancelaria?",
+   "r": "La costea con DAI 0 % e IVA 12 %. Asigna la partida correcta en la pestaña Costeo (o aplicando la DUCA) antes de liquidar.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Costeo de importaciones",
+   "p": "¿Dónde reviso cuánto le tocó a cada producto de cada factura de gastos?",
+   "r": "En Import. y export. › Procesos › Importaciones › Costeo, pestaña Costeo: debajo de la tabla está el «Prorrateo de la columna Gastos» con la participación de cada producto, una columna por factura (hasta cinco; las demás en «Otras») y el indicador «Cuadra al centavo».",
+   "pantalla": "com-liquidacion"
+  },
+  {
+   "tema": "Costeo de importaciones",
+   "p": "¿Cómo se calcula el precio de venta sugerido de la pestaña Precios?",
+   "r": "Costo total de la línea × (1 + % de gastos de administración) = valor con administración; × (1 + % de rentabilidad) = valor con rentabilidad; ÷ cantidad = precio de venta unitario. Los porcentajes salen de Parámetros generales («Gastos operativos %» y «Rentabilidad %»); sin parámetros guardados se toman como 0 %. El inventario siempre entra al costo.",
+   "pantalla": "com-parametros"
+  },
+  {
+   "tema": "DUCA",
+   "p": "¿Cómo cargo la DUCA en la póliza?",
+   "r": "En el panel «DUCA» adjunta el PDF que entrega el agente (PDF con texto, máximo 15 MB), revísalo con «Ver», presiona «Confirmar DUCA» y luego «Procesar DUCA». En una póliza nueva llena el encabezado y «Crear póliza» guarda los productos; en una existente, «Aplicar a la póliza» copia el encabezado y reemplaza los productos.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "DUCA",
+   "p": "¿Qué revisa la pestaña Revisión de la DUCA?",
+   "r": "Que cuadren el valor de transacción, el valor en aduana (transacción + transporte + seguro + otros), el DAI y el IVA de cada línea con su tasa y el total de tributos contra la liquidación general. Debe quedar en verde antes de liquidar; si hay diferencias, revísalas con el agente aduanal.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "DUCA",
+   "p": "¿Cómo registro el selectivo y el levante?",
+   "r": "En «Etapas de la DUCA» del panel lateral registra en orden Elaborada › Transmitida › Aceptada › Tributos pagados › Selectivo › Verificación (solo si es rojo) › Levante › Retirada, con fecha y nota. En Selectivo eliges Verde o Rojo. La flecha del historial quita la última etapa. Si ingresas a bodega sin levante, el sistema lo advierte.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "DUCA",
+   "p": "¿Por qué ya no puedo cambiar el PDF de la DUCA?",
+   "r": "Porque está confirmado: «Cambiar» y «Quitar» solo funcionan antes de confirmar. Quita la confirmación con la flecha, reemplaza el PDF y vuelve a confirmar y procesar.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Gastos y recibos",
+   "p": "¿Cómo registro los gastos locales de la importación?",
+   "r": "En la pestaña Gastos de la póliza arrastra los XML FEL, ZIP, PDF o fotos de las facturas, o usa «Buscar en compras SAT» para traer las descargadas. En la revisión corrige NIT, tipo de gasto, monto sin IVA, IVA y la casilla «Costo», y presiona «Registrar N gasto(s)». Para un gasto sin factura electrónica usa «Gasto manual» (solo en REGISTRADA).",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Gastos y recibos",
+   "p": "¿Puedo agregar gastos a una póliza ya liquidada?",
+   "r": "Sí: el sistema muestra el costo anterior y el nuevo y pide confirmar antes de recalcular. Si la póliza ya tiene partida contable vigente, primero hay que anularla. En una póliza INGRESADA los gastos ya no cambian (solo los recibos, que actualizan el kardex al liquidarse).",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Gastos y recibos",
+   "p": "¿Cargué las facturas en la póliza equivocada, cómo las paso?",
+   "r": "En la pestaña Gastos presiona «Mover a otra póliza», elige una póliza REGISTRADA y presiona «Mover». No se permite si la póliza tiene gastos de recibos: esos recibos se anulan y se registran en la póliza correcta.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Gastos y recibos",
+   "p": "¿Qué es un recibo de gastos?",
+   "r": "El registro de un pago a un proveedor de la póliza que todavía no envía su factura: proveedor, NIT, fecha y hora, forma y referencia del pago, comprobante y el detalle de gastos. Sus gastos «al costo» entran a la póliza como costo PROVISIONAL («Recibo N · Provisional») hasta que llega la factura.",
+   "pantalla": "com-recibos"
+  },
+  {
+   "tema": "Gastos y recibos",
+   "p": "¿Qué pasa cuando liquido un recibo con su factura?",
+   "r": "Adjuntas la factura (XML, PDF o foto; es obligatoria), se leen serie, número, autorización, NIT, total e IVA, y la base sin IVA se reparte entre los gastos del recibo en proporción a sus montos, sustituyendo el costo provisional. Si la póliza está LIQUIDADA se recalcula su costo y, si está INGRESADA, también el del kardex. El recibo pasa a LIQUIDADO.",
+   "pantalla": "com-recibos"
+  },
+  {
+   "tema": "Gastos y recibos",
+   "p": "¿Puedo modificar o anular un recibo?",
+   "r": "Solo mientras esté PENDIENTE: «Modificar» cambia datos y detalle (el número no cambia) y «Anular» pide el motivo y quita su costo provisional; en una póliza liquidada se confirma el costo nuevo. Un recibo LIQUIDADO ya no se modifica.",
+   "pantalla": "com-recibos"
+  },
+  {
+   "tema": "Gastos y recibos",
+   "p": "¿Cómo sé qué recibos siguen sin factura y desde cuándo?",
+   "r": "En Import. y export. › Reportes y gráficas › Reportes › Recibos pendientes de factura. Con «Desde» vacío trae todos hasta la fecha «Hasta», agrupados por póliza y DUCA, con los días pendientes contados a hoy y las gráficas por proveedor y por antigüedad (0-30, 31-60, 61-90 y más de 90 días). El estado puede ser Pendientes, Liquidados o Todos (sin anulados).",
+   "pantalla": "com-recibos-pendientes"
+  },
+  {
+   "tema": "Liquidación e ingreso a bodega",
+   "p": "¿Cuál es el ciclo de una póliza?",
+   "r": "REGISTRADA (todo editable) › LIQUIDADA (costo guardado; solo se agregan gastos y recibos) › INGRESADA (mercadería en el kardex). También puede quedar ANULADA. Se trabaja en Registros › Pólizas de importación o en Procesos › Importaciones › Costeo, que es la misma póliza sin el botón «Nueva póliza».",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Liquidación e ingreso a bodega",
+   "p": "¿Cómo ingreso la mercadería a la bodega?",
+   "r": "Con la póliza LIQUIDADA presiona «Ingresar a bodega», elige la bodega, marca «1. Documentos completos» y «2. Gastos completos», vincula cada línea con su producto del inventario (la varita indica asociación automática: revísala), revisa los precios por tipo y presiona «Cargar al inventario costos y precios». Las líneas sin producto no entran.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Liquidación e ingreso a bodega",
+   "p": "¿A qué costo entra la mercadería al kardex?",
+   "r": "Al costo unitario liquidado de cada línea (CIF + DAI + gastos al costo ÷ cantidad). Si después se liquida un recibo con su factura, el costo de esas entradas del kardex se actualiza.",
+   "pantalla": "com-imp-inventario"
+  },
+  {
+   "tema": "Liquidación e ingreso a bodega",
+   "p": "¿Qué diferencia hay entre ingresar desde la póliza y desde Integración con inventarios?",
+   "r": "Integración con inventarios (Procesos › Importaciones) es una bandeja de las pólizas LIQUIDADAS e INGRESADAS del año para elegir bodega, vincular productos e ingresar al kardex. Desde la póliza, «Ingresar a bodega» además guarda los precios por tipo de precio en Ventas › Precios.",
+   "pantalla": "com-imp-inventario"
+  },
+  {
+   "tema": "Liquidación e ingreso a bodega",
+   "p": "¿Cómo corrijo una póliza ya liquidada o ingresada?",
+   "r": "Presiona «Reversar»: «Solo el ingreso a bodega» quita las entradas del kardex y la regresa a LIQUIDADA; «Todos los procesos» la regresa a REGISTRADA para editarla y liquidarla de nuevo. El motivo es obligatorio. Si tiene partida contable vigente, anúlala primero; los precios guardados en Ventas no se borran.",
+   "pantalla": "com-liquidacion"
+  },
+  {
+   "tema": "Liquidación e ingreso a bodega",
+   "p": "¿Cuándo se puede anular una póliza?",
+   "r": "Solo en REGISTRADA o LIQUIDADA, con «Anular» y un motivo. Una póliza INGRESADA primero se reversa.",
+   "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Integración contable",
+   "p": "¿Qué partida genera una póliza de importación?",
+   "r": "Al debe, inventario por cada elemento (FOB, flete, seguro, DAI y cada factura de gastos al costo) e IVA crédito; al haber, el proveedor del exterior, los acreedores del flete, seguro y gastos (con su IVA) y los tributos de aduana por pagar (DAI + IVA). Se genera en Procesos › Importaciones › Integración contable, solo para pólizas LIQUIDADAS o INGRESADAS.",
+   "pantalla": "com-imp-contable"
+  },
+  {
+   "tema": "Integración contable",
+   "p": "¿De dónde toma las cuentas la integración contable?",
+   "r": "De Contabilidad › Cuentas de integración: INVENTARIO, IVA_CREDITO, COM_PROVEEDORES_EXTERIOR, COM_TRIBUTOS_ADUANA y COM_ACREEDORES_COMEX (si faltan las de comercio se usa la de cuentas por pagar); para exportaciones COM_CLIENTES_EXTERIOR, COM_VENTAS_EXPORTACION, COM_COSTO_EXPORTACION y COM_GASTOS_EXPORTACION. Si falta una cuenta, la partida la marca en rojo y puedes escribirla ahí mismo.",
+   "pantalla": "com-imp-contable"
+  },
+  {
+   "tema": "Integración contable",
+   "p": "¿Cómo anulo la partida de una póliza o exportación?",
+   "r": "En la Integración contable de importaciones o de exportaciones elige el documento y presiona «Anular partida» con su motivo. Es necesario antes de reversar la póliza o de registrarle gastos nuevos.",
+   "pantalla": "com-imp-contable"
+  },
+  {
+   "tema": "Exportaciones",
+   "p": "¿Cuál es el ciclo de una exportación?",
+   "r": "Se registra (cliente, destino, Incoterm, productos, gastos y DUCA de exportación), se costea con «Costear» y se despacha de bodega con «Despachar de bodega»: sale del kardex y queda DESPACHADA. «Reversar» deshace el despacho o todo el proceso con motivo; «Anular» solo existe antes del despacho.",
+   "pantalla": "com-exportaciones"
+  },
+  {
+   "tema": "Exportaciones",
+   "p": "¿Cómo se calcula la utilidad de una exportación?",
+   "r": "Utilidad = valor exportado en quetzales − costo de la mercadería − gastos de exportación − flete y seguro a cargo del exportador según el Incoterm; margen = utilidad ÷ valor exportado. Si no se ha costeado, la mercadería se estima con el costo actual del producto (en Rentabilidad se marca con *).",
+   "pantalla": "com-exp-costeo"
+  },
+  {
+   "tema": "Exportaciones",
+   "p": "¿Las exportaciones pagan IVA?",
+   "r": "No: la exportación es exenta (IVA de exportación 0 % en Parámetros generales) y la partida registra la venta a tasa cero. El IVA de los gastos de exportación sí es crédito fiscal.",
+   "pantalla": "com-exp-contable"
+  },
+  {
+   "tema": "Exportaciones",
+   "p": "¿Dónde registro los pagos del cliente del exterior?",
+   "r": "En la pestaña Cobros de la exportación: cada pago con su tipo de cambio y comprobante; se ven el saldo y el diferencial cambiario.",
+   "pantalla": "com-exportaciones"
+  },
+  {
+   "tema": "Embarques y reportes",
+   "p": "¿Cómo doy seguimiento a un contenedor?",
+   "r": "En Registros › Comercio exterior › Embarques registra el embarque con su póliza o exportación, transportista, BL, contenedor, ruta, fecha de embarque y ETA. Cada clic (administrador) lo avanza: PROGRAMADO › EN TRÁNSITO › EN PUERTO › EN ADUANA › LIBERADO › ENTREGADO, con una nota en la bitácora. El indicador «Con ETA vencida» marca los atrasados.",
+   "pantalla": "com-embarques"
+  },
+  {
+   "tema": "Embarques y reportes",
+   "p": "¿Qué pólizas salen en los reportes de importaciones?",
+   "r": "Importaciones por período, Costo por póliza y Tributos de aduana toman solo las pólizas LIQUIDADAS o INGRESADAS cuya fecha está entre «Desde» y «Hasta» (por omisión del 1 de enero a hoy). Las REGISTRADAS y ANULADAS no salen.",
+   "pantalla": "com-importaciones-periodo"
+  },
+  {
+   "tema": "Embarques y reportes",
+   "p": "¿Dónde veo el DAI y el IVA pagados en aduana para el crédito fiscal?",
+   "r": "En Reportes › Tributos de aduana: CIF, DAI, IVA y total de tributos por mes y aduana. El total de cada póliza debe coincidir con el total de tributos de la DUCA (casilla 34.4).",
+   "pantalla": "com-tributos-aduana"
+  },
+  {
+   "tema": "Embarques y reportes",
+   "p": "¿Cómo saco la liquidación de una póliza firmada?",
+   "r": "Abre la póliza en Pólizas de importación o en Costeo y presiona «PDF» o «Excel»: sale la liquidación por producto con FOB, flete, seguro, CIF, DAI, IVA, gastos, costo y unitario, la gráfica de composición del costo y las firmas Elaboró, Revisó y Autorizó.",
+   "pantalla": "com-polizas"
   }
  ]
 }

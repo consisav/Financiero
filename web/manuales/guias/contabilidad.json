@@ -1108,6 +1108,12 @@
     "Tres letras",
     "Vacío",
     "Se guarda en mayúsculas; USD identifica al dólar en los avisos."
+   ],
+   [
+    "Permiso de edición de catálogos",
+    "Administrador / Super Administrador; los demás consultan",
+    "Según el rol del usuario",
+    "Solo el administrador o el Super Administrador ven «Tasa cambio actual», «+ Moneda», «+ Tipo de cambio», el lápiz y los botones de la actualización automática; los demás solo consultan."
    ]
   ]
  },
@@ -1360,6 +1366,12 @@
     "grupo": "Copiar de otra empresa",
     "filas": [
      [
+      "Copiar tipos de cuenta de otra empresa",
+      "Ventana",
+      "",
+      "Formulario que se abre con «Copiar de otra empresa»; al guardar avisa cuántos tipos copió o que la empresa ya los tiene todos."
+     ],
+     [
       "Empresa de origen",
       "Lista",
       "1 · 02 · {empresa}",
@@ -1416,6 +1428,12 @@
     "Cualquier otra empresa activa",
     "Una empresa de la misma organización",
     "Solo copia los tipos cuyo código no existe en la empresa destino."
+   ],
+   [
+    "Permiso de edición de catálogos",
+    "Administrador / Super Administrador; los demás consultan",
+    "Según el rol del usuario",
+    "Solo el administrador o el Super Administrador ven los botones para crear y el lápiz para modificar; los demás solo consultan."
    ]
   ]
  },
@@ -1871,12 +1889,18 @@
     "Versión, Vigente del, Vigente al, Activa",
     "Siguiente número, hoy, vacío, Sí",
     "«Vigente al» no puede ser anterior a «Vigente del»; no se repite el número en la localidad."
+   ],
+   [
+    "Permiso de edición de catálogos",
+    "Administrador / Super Administrador; los demás consultan",
+    "Según el rol del usuario",
+    "Solo el administrador o el Super Administrador ven los botones para crear y el lápiz para modificar; los demás solo consultan."
    ]
   ]
  },
  "centros-costo": {
   "puntos": [
-   "Centros de costo de la organización en niveles (área, departamento, unidad): permiten ver ingresos y gastos por área.",
+   "Centros de costo de cada empresa (localidad) por versión del catálogo, en niveles (área, departamento, unidad): permiten ver ingresos y gastos por área.",
    "Se asignan en cada línea de partida, depósito, cheque y caja."
   ],
   "pasos": [
@@ -2260,13 +2284,19 @@
     "Versión, Vigente del, Vigente al, Activa",
     "Siguiente número, hoy, vacío, Sí",
     "«Vigente al» no puede ser anterior a «Vigente del»."
+   ],
+   [
+    "Permiso de edición de catálogos",
+    "Administrador / Super Administrador; los demás consultan",
+    "Según el rol del usuario",
+    "Solo el administrador o el Super Administrador ven los botones para crear y el lápiz para modificar; los demás solo consultan."
    ]
   ]
  },
  "tipos-de-partida": {
   "puntos": [
-   "Clasificación de las partidas del libro diario (apertura, operación, ajuste, provisión, cierre…) con sus siglas.",
-   "Las siglas identifican las partidas automáticas del cierre: PDC diferencial cambiario, PRV reversión, PCR cierre de resultados, PCE cierre, PA apertura."
+   "Clasificación de las partidas del libro diario en cuatro clases (APERTURA, OPERACIÓN, AJUSTE y CIERRE) con su código y sus siglas; el catálogo es común a todas las empresas.",
+   "Las siglas identifican las partidas automáticas de los procesos de cierre: PDC diferencial cambiario, PPR y PEV provisiones y estimaciones, PRV reversión, PDA amortización de diferidos, PCR cierre de resultados, PCE cierre y PA apertura."
   ],
   "pasos": [
    "Entra a Contabilidad › Catálogos › Cuentas y CC › Tipos de partida (el catálogo es común a todas las empresas).",
@@ -2274,7 +2304,8 @@
    "Revisa el «Tipo» propuesto y escribe las «Siglas» (ej. PD) y el «Nombre» (Partida de diario).",
    "Elige la «Clasificación» (APERTURA, OPERACIÓN, AJUSTE o CIERRE) y, si quieres, una «Descripción».",
    "Guarda; el tipo aparece en «Tipo de partida» al registrar partidas y en los filtros de consulta.",
-   "Para cambiarlo presiona el lápiz de la fila, corrige y guarda; desmarca «Activo» para retirarlo."
+   "Para cambiarlo presiona el lápiz de la fila, corrige y guarda; desmarca «Activo» para retirarlo (no se borra: las partidas ya registradas lo conservan).",
+   "Solo el administrador o el Super Administrador ven «+ Tipo de partida» y el lápiz; los demás usuarios solo consultan."
   ],
   "ejemplo": {
    "titulo": "Ejemplo · Tipos de partida",
@@ -2448,21 +2479,28 @@
     "Sí / No",
     "Sí",
     "Los inactivos no se ofrecen en partidas nuevas."
+   ],
+   [
+    "Permiso de edición de catálogos",
+    "Administrador / Super Administrador; los demás consultan",
+    "Según el rol del usuario",
+    "Solo el administrador o el Super Administrador ven los botones para crear y el lápiz para modificar; los demás solo consultan."
    ]
   ]
  },
  "rubros-presupuesto": {
   "puntos": [
    "Rubros que se presupuestan, por grupo: ingresos, personal, gastos financieros, administrativos, impuestos e inversiones.",
-   "Se usan en Registros › Presupuesto y en el reporte Presupuesto vs. ejecutado."
+   "Se usan en Registros › Presupuestos › Presupuesto, en el reporte Presupuesto vs. ejecutado y en el módulo Presupuesto y flujo (rubros y cuentas contables, formulación y ejecución)."
   ],
   "pasos": [
    "Entra a Contabilidad › Catálogos › Cuentas y CC › Rubros de presupuesto (el catálogo es común a todas las empresas).",
    "Presiona «+ Rubro».",
-   "Elige el «Grupo» (ej. GASTOS DE PERSONAL) y revisa el «Código» propuesto.",
+   "Elige el «Grupo» (ej. GASTOS DE PERSONAL) y revisa el «Código»: se propone el siguiente de GASTOS ADMINISTRATIVOS (grupo por omisión); si eliges otro grupo, corrige el código al siguiente de ese grupo.",
    "Escribe el nombre en «Rubro» (ej. Sueldos y salarios) y elige la «Naturaleza» (INGRESO, EGRESO o INVERSIÓN).",
    "Guarda; el rubro aparece al armar el presupuesto en Registros › Presupuesto.",
-   "Para corregirlo presiona el lápiz de la fila; desmarca «Activo» para retirarlo."
+   "Para corregirlo presiona el lápiz de la fila; desmarca «Activo» para retirarlo.",
+   "Solo el administrador o el Super Administrador ven «+ Rubro» y el lápiz; los demás usuarios solo consultan."
   ],
   "ejemplo": {
    "titulo": "Ejemplo · Rubros",
@@ -2604,14 +2642,20 @@
    [
     "Código",
     "Número",
-    "Siguiente del grupo",
-    "Correlativo dentro del grupo."
+    "Siguiente de GASTOS ADMINISTRATIVOS",
+    "Correlativo dentro del grupo; se propone al abrir el formulario con el grupo por omisión, así que ajústalo si cambias de grupo."
    ],
    [
     "Activo",
     "Sí / No",
     "Sí",
     "Los inactivos no se presupuestan."
+   ],
+   [
+    "Permiso de edición de catálogos",
+    "Administrador / Super Administrador; los demás consultan",
+    "Según el rol del usuario",
+    "Solo el administrador o el Super Administrador ven los botones para crear y el lápiz para modificar; los demás solo consultan."
    ]
   ]
  },
@@ -3417,7 +3461,7 @@
       "Disponibles",
       "Columna",
       "188",
-      "Calculado: folio final menos el último usado."
+      "Calculado: folio final menos el último usado (si aún no se usa ninguno, folio final menos folio inicial + 1); nunca menor que cero."
      ],
      [
       "Activo",
@@ -5045,7 +5089,7 @@
    "En la pestaña «Detalle contable», por cada línea escribe el código de la cuenta de movimiento (se llena el nombre), el «Concepto», el valor en «Debe» o en «Haber» (no en ambos) y el «Centro de costo»; «Agregar línea» o Enter en la última línea agrega otra.",
    "Revisa los totales: debe decir «Cuadrada»; si no, el sistema muestra la diferencia en el debe o en el haber.",
    "En la pestaña «Soporte y justificación» escribe la «Justificación».",
-   "Presiona «Registrar partida»: toma su número del mes y anual (ej. 11-45, anual 312) y queda «Por aprobar».",
+   "Presiona «Registrar partida»: toma su número del mes y anual (ej. 11-45, anual 312) y queda «Por aprobar». Se puede guardar descuadrada para terminarla después, pero no se aprueba hasta que cuadre.",
    "Marca «Aprobada» (requiere que esté cuadrada) y, cuando corresponda, «Definitiva»: ya no se podrá modificar, anular ni eliminar.",
    "Para corregir usa «Modificar» y «Guardar cambios» (o «Cancelar»); «Replicar» crea una copia nueva; «Anular» pide el motivo; «Imprimir» o «Generar Excel» sacan la póliza general o por centro de costo."
   ],
@@ -5541,6 +5585,12 @@
     "Número del mes y número anual",
     "Siguiente disponible",
     "Se asignan al registrar; «Obtener» los muestra antes."
+   ],
+   [
+    "Validaciones al registrar",
+    "Tipo de partida, descripción y al menos una línea con cuenta de movimiento y monto en el debe o en el haber (no en ambos)",
+    "—",
+    "Si falta algo el sistema indica qué línea revisar. Una partida descuadrada sí se puede registrar, pero no se puede aprobar hasta que debe y haber sean iguales."
    ],
    [
     "Aprobada / Definitiva",
@@ -7985,10 +8035,13 @@
   ],
   "pasos": [
    "Entra a Contabilidad › Procesos › Revisión Preliminar › Reversión de provisiones.",
-   "Elige la empresa, el año y el mes de las provisiones.",
-   "Revisa las partidas de provisión: partida, descripción, monto, estado y si ya tiene reversión.",
-   "Marca las que se revierten y presiona «Revertir seleccionadas».",
-   "Se crea una partida PRV con el día 1 del mes siguiente y las cuentas invertidas."
+   "Elige la «Empresa», el «Año» y el «Mes» de las provisiones (por omisión el mes anterior).",
+   "Revisa los indicadores (provisiones, revertidas, pendientes y monto pendiente) y cada partida PPR o PEV: partida, descripción, monto, estado y reversión.",
+   "Las pendientes vienen marcadas: desmarca las que no quieras revertir.",
+   "Presiona «Revertir seleccionadas» y confirma (solo administrador).",
+   "Por cada una se crea, aprobada, una partida PRV en el mes siguiente con las cuentas invertidas (el debe pasa al haber y viceversa) y el concepto «Reversión: …».",
+   "Lo ya revertido aparece REVERTIDA con su partida PRV y no se repite; si el mes siguiente está cerrado el aviso muestra el error.",
+   "Exporta la lista con «PDF» o «Excel»."
   ],
   "resultado": {
    "titulo": "Resultado · Reversión",
@@ -8179,6 +8232,7 @@
    "Revisa cada transacción: #Trans, descripción, aplica póliza, documentos, valor y estado.",
    "Usa «Marcar» / «Desmarcar» o las casillas para elegir las transacciones.",
    "Presiona «Generar pólizas» y confirma: se crea una póliza integrada por transacción y los documentos quedan con su partida.",
+   "Solo se procesan las transacciones marcadas de la pestaña del módulo que estás viendo; para otro módulo cambia de pestaña y repite.",
    "Revisa la sección «Avisos».",
    "Si algo salió mal marca la transacción generada y presiona «Reversar»: la póliza se anula y los documentos vuelven a pendientes (solo mientras el mes no tenga cierre definitivo)."
   ],
@@ -8422,6 +8476,12 @@
     "Administrador",
     "—",
     "Solo un administrador genera o reversa pólizas."
+   ],
+   [
+    "Transacciones procesadas",
+    "Las marcadas de la pestaña visible",
+    "—",
+    "«Generar pólizas» solo toma las marcadas con documentos pendientes; «Reversar» solo las marcadas con póliza generada."
    ]
   ]
  },
@@ -8598,6 +8658,18 @@
     "ABIERTO / CERRADO",
     "ABIERTO",
     "El Cierre Anual Fiscal cierra los doce meses."
+   ],
+   [
+    "Mes anterior",
+    "Cerrado / abierto",
+    "—",
+    "Cierre Mensual no exige que el mes anterior esté cerrado; la Revisión previa al cierre sí lo marca como PENDIENTE."
+   ],
+   [
+    "Motivo de reapertura",
+    "Texto libre",
+    "—",
+    "Se guarda con el usuario, la fecha y la hora y aparece en la Bitácora de cierres; el pie de la tarjeta muestra «Reabierto por …» hasta que se vuelve a cerrar."
    ]
   ]
  },
@@ -8762,6 +8834,12 @@
       "Botón",
       "Reabrir el ejercicio 2025",
       "Pide el motivo y anula las partidas del cierre (solo Super Administrador, con el ejercicio cerrado)."
+     ],
+     [
+      "Cerrado por … el …",
+      "Texto",
+      "Cerrado por {usuario} el 15/01/{anio}",
+      "Con el ejercicio cerrado, los usuarios que no son Super Administrador ven quién y cuándo lo cerró en lugar del botón «Reabrir»."
      ]
     ]
    },
@@ -8913,6 +8991,12 @@
     "Solo Super Administrador, con motivo",
     "—",
     "Anula las partidas del cierre."
+   ],
+   [
+    "Validación al cerrar",
+    "En el servidor",
+    "—",
+    "Resuelve antes los requisitos en rojo (el botón lo recuerda al pasar el cursor); si el proceso no puede cerrar, muestra el error y no registra las partidas."
    ]
   ]
  },
@@ -9704,53 +9788,190 @@
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
-   "titulo": "Ejemplo · Centro 01.01 Gerencia",
+   "titulo": "Ejemplo · Centro 01 Administración (detallado por cuenta)",
    "columnas": [
+    "#",
     "Cuenta",
     "Tipo",
     "Documento",
     "Fecha doc.",
     "Póliza",
+    "Centro",
+    "Saldo anterior",
     "Debe",
     "Haber",
     "Saldo actual",
+    "Descripción",
     "Transac."
    ],
    "filas": [
     [
+     "Centro de costo 01.01 · Gerencia",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "   Cuenta 6.1.3.01 · Alquileres",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "Saldo anterior",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Q 10,000.00",
+     "",
+     ""
+    ],
+    [
+     "1",
      "6.1.3.01",
      "POL",
      "Partida 11-46",
      "01/11/{anio}",
      "PD 11-46",
+     "01.01",
+     "Q 10,000.00",
      "Q 5,000.00",
      "",
-     "Q 5,000.00",
+     "Q 15,000.00",
+     "Alquiler oficina noviembre",
      ""
     ],
     [
+     "",
+     "",
+     "",
+     "",
+     "Total cuenta 6.1.3.01",
+     "",
+     "",
+     "Q 10,000.00",
+     "Q 5,000.00",
+     "Q 0.00",
+     "Q 15,000.00",
+     "",
+     ""
+    ],
+    [
+     "   Cuenta 6.1.2.05 · Gastos de caja chica",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "Saldo anterior",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Q 0.00",
+     "",
+     ""
+    ],
+    [
+     "2",
      "6.1.2.05",
      "CAJ",
      "Caja 46",
      "08/11/{anio}",
      "PD 11-52",
+     "01.01",
+     "Q 0.00",
      "Q 269.79",
      "",
      "Q 269.79",
+     "Liquidación caja chica",
      "{transaccion}"
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "Total cuenta 6.1.2.05",
+     "",
+     "",
+     "Q 0.00",
+     "Q 269.79",
+     "Q 0.00",
+     "Q 269.79",
+     "",
+     ""
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "Total centro 01.01",
+     "",
+     "",
+     "",
+     "Q 5,269.79",
+     "Q 0.00",
+     "",
+     "",
+     ""
     ]
    ],
    "totales": [
-    "Total centro 01.01",
     "",
+    "",
+    "",
+    "",
+    "Total de los centros de costo",
     "",
     "",
     "",
     "Q 5,269.79",
     "Q 0.00",
     "",
+    "",
     ""
-   ]
+   ],
+   "nota": "Debajo del total sale el «Resumen por tipo de documento» (POL 1 mov. Q 5,000.00; CAJ 1 mov. Q 269.79)."
   },
   "voz": "El centro de costo Gerencia suma cinco mil doscientos sesenta y nueve quetzales con setenta y nueve centavos en noviembre.",
   "elementos": [
@@ -11171,7 +11392,7 @@
     "Q 17,000.00"
    ]
   },
-  "voz": "Mayor de la cuenta alquileres: saldo inicial cincuenta mil quetzales, cargos por cinco mil y saldo final de cincuenta y cinco mil quetzales.",
+  "voz": "Mayor de la cuenta alquileres: saldo inicial doce mil quetzales, cargos por cinco mil y saldo final de diecisiete mil quetzales.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -11555,7 +11776,7 @@
    ],
    "nota": "Los totales suman solo las cuentas de nivel 1. El saldo inicial es la apertura del año (Q 2,450,800.00 = Q 820,400.00 + Q 1,630,400.00) y la utilidad del período es Q 1,050,400.00 − Q 620,000.00 − Q 413,400.00 = Q 17,000.00, la misma del Balance general y del Estado de resultados."
   },
-  "voz": "Balanza de comprobación de {empresa}: cargos y abonos por quinientos trece mil seiscientos quetzales. La balanza cuadra.",
+  "voz": "Balanza de comprobación de {empresa} de enero a octubre: movimiento de cinco millones seiscientos noventa y un mil quetzales al debe y al haber, y saldos finales deudores y acreedores de tres millones quinientos dieciséis mil quinientos. La balanza cuadra.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -11903,7 +12124,7 @@
    ],
    "nota": "Extracto. Los totales coinciden con la partida de apertura (PA) de {anio} y con el patrimonio al 31/12/2025 del Estado de cambios en el patrimonio."
   },
-  "voz": "Libro de inventarios y balances del ejercicio dos mil veinticinco: caja y bancos ciento noventa y ocho mil trescientos veinticinco quetzales; cuentas por cobrar ochenta y cuatro mil doscientos.",
+  "voz": "Libro de inventarios y balances del ejercicio dos mil veinticinco: activo de dos millones cuatrocientos cincuenta mil ochocientos quetzales, igual al pasivo más el patrimonio; caja y bancos ciento ochenta y cinco mil seiscientos cuarenta quetzales con veinticinco centavos.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -11957,13 +12178,13 @@
      [
       "Activo",
       "Indicador",
-      "Q 2,483,100.00",
+      "Q 2,450,800.00",
       "Total de las clases deudoras."
      ],
      [
       "Pasivo + patrimonio",
       "Indicador",
-      "Q 2,483,100.00",
+      "Q 2,450,800.00",
       "Total de las clases acreedoras con resultados no trasladados."
      ],
      [
@@ -11998,13 +12219,13 @@
      [
       "Nivel N … Nivel 2",
       "Columna",
-      "Q 198,325.40",
+      "Q 185,640.25",
       "Una columna por cada nivel presente (todas las cuentas con saldo); cada cuenta lleva su saldo en la columna de su nivel."
      ],
      [
       "Total Q",
       "Columna",
-      "Q 2,483,100.00",
+      "Q 2,450,800.00",
       "Saldo de cada clase (nivel 1), TOTAL de clase, TOTAL PASIVO Y PATRIMONIO y UTILIDAD (PÉRDIDA) NETA DEL EJERCICIO."
      ],
      [
@@ -13345,7 +13566,7 @@
     "Q 17,000.00"
    ]
   },
-  "voz": "Resultados por centro de costo: ventas genera todos los ingresos y una utilidad de ochocientos ochenta y dos mil quetzales; administración tiene doscientos cuarenta y cinco mil quetzales de gastos.",
+  "voz": "Resultados por centro de costo: Ventas genera todos los ingresos y una utilidad de doscientos sesenta y dos mil quetzales; Administración tiene doscientos cuarenta y cinco mil quetzales de gastos. El resultado total es una utilidad de diecisiete mil quetzales.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -14131,15 +14352,22 @@
      "Ajuste de depreciación"
     ],
     [
-     "06/11/{anio} 09:05",
-     "Octubre {anio}",
-     "Cierre de mes",
+     "01/11/{anio} 08:30",
+     "Noviembre {anio}",
+     "Partida automática (reversión)",
      "{usuario}",
-     "Reabierto después"
+     "No. 1 · Q 3,200.00 · Reversión de PPR-110/10-{anio}: Provisión energía octubre"
+    ],
+    [
+     "31/10/{anio} 17:05",
+     "Octubre {anio}",
+     "Partida automática (recurrente)",
+     "{usuario}",
+     "No. 46 · Q 5,000.00 · ALQUILER MENSUAL DE OFICINAS · Octubre {anio}"
     ]
    ]
   },
-  "voz": "Bitácora de cierres: octubre se cerró, se reabrió el ocho de noviembre por un ajuste de depreciación y se volvió a cerrar el nueve.",
+  "voz": "Bitácora de cierres de {anio}: octubre se reabrió el ocho de noviembre por un ajuste de depreciación y se volvió a cerrar el nueve; además se generaron la partida recurrente de alquiler y la reversión de la provisión de energía.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -14292,6 +14520,12 @@
     "Cierre de mes · Cierre del ejercicio · Partidas generadas",
     "—",
     "Reúne los registros de los tres procesos; las partidas anuladas se marcan «(anulada)»."
+   ],
+   [
+    "Historial por mes",
+    "Último cierre y última reapertura",
+    "—",
+    "Cada mes guarda la fecha de su último cierre y de su última reapertura (con su motivo); si se cerró, reabrió y volvió a cerrar, aparece el cierre vigente y la reapertura. El Detalle del cierre dice «Vigente» o «Reabierto después»."
    ]
   ]
  },

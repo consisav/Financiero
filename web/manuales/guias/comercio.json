@@ -1070,7 +1070,7 @@
    "Para un gasto sin factura electrónica usa «Gasto manual» (solo en REGISTRADA): «Tipo», «Proveedor», «Documento», «Monto sin IVA Q», «IVA Q» y «Va al costo»; presiona «Agregar gasto».",
    "En el listado de gastos usa los íconos para ver el XML o el PDF, el ojo para ver los artículos de la factura y el «Reparto de este gasto» por producto, y la papelera para quitarlo.",
    "Revisa el bloque «Prorrateo de la columna Gastos»: cuánto le toca a cada producto de cada factura, con el indicador «Cuadra al centavo».",
-   "Si la póliza tiene pagos sin factura, el bloque «Recibos de la DUCA» los muestra; «Registrar recibo» o «Ver recibos» abre Recibos de gastos con esta póliza. Sus gastos aparecen como «Recibo N · Provisional» hasta que se liquidan con la factura.",
+   "Si la póliza tiene pagos sin factura, el bloque «Recibos de la DUCA» los muestra; «Registrar recibo» o «Ver recibos» abre Recibos de gastos con esta póliza. Sus gastos aparecen como «Recibo N · Provisional» hasta que se liquidan con la factura. El reporte «Recibos pendientes de factura» los reúne de todas las pólizas.",
    "Si cargaste las facturas en la póliza equivocada, presiona «Mover a otra póliza», elige una póliza REGISTRADA y presiona «Mover» (no se permite si hay gastos de recibos).",
    "En una póliza LIQUIDADA también se registran o quitan gastos: el sistema muestra el costo anterior y el nuevo y pide confirmar antes de recalcular; si la póliza ya tiene partida contable, primero hay que anularla. En INGRESADA los gastos ya no cambian.",
    "En la pestaña «Adjuntos» escribe el «No.», elige el «Tipo de documento» del catálogo, elige el PDF (máximo 15 MB) y presiona «Adjuntar»; en la tabla se puede cambiar el numeral o el tipo, ver, reemplazar o quitar cada PDF.",
@@ -1970,7 +1970,8 @@
    "Revisa y corrige «Serie», «Número», «Autorización», «Fecha», «NIT emisor», «Total factura Q» e «IVA Q» (el IVA debe ser menor que el total).",
    "Presiona «Liquidar recibo con la factura» y confirma: la base sin IVA se reparte entre los gastos del recibo en proporción a sus montos, sustituye el costo provisional y se muestra la diferencia; en una póliza liquidada se recalcula su costo y, si está ingresada, el del kardex.",
    "Para dejar sin efecto un recibo PENDIENTE presiona «Anular» y escribe el motivo; se quita su costo provisional (en una póliza liquidada se pide confirmar el costo nuevo).",
-   "Un recibo LIQUIDADO muestra la factura con su autorización, quién liquidó y los íconos para ver el XML y el PDF; un recibo ANULADO muestra quién lo anuló, cuándo y el motivo."
+   "Un recibo LIQUIDADO muestra la factura con su autorización, quién liquidó y los íconos para ver el XML y el PDF; un recibo ANULADO muestra quién lo anuló, cuándo y el motivo.",
+   "Para ver todos los recibos que siguen sin factura, con sus días pendientes y su antigüedad, usa Import. y export. › Reportes y gráficas › Reportes › Recibos pendientes de factura."
   ],
   "campos": [
    [
@@ -4456,7 +4457,7 @@
    "Elige «Mostrar»: ACTIVOS, ENTREGADOS o TODOS.",
    "Para registrar uno (administrador) elige «Tipo», «Póliza / exportación» y «Transportista» y escribe «BL / guía», «Contenedor», «Origen», «Destino», «Fecha de embarque» y «ETA».",
    "Presiona «Registrar embarque»: queda PROGRAMADO, o EN TRÁNSITO si tiene fecha de embarque, con su primer evento en la bitácora.",
-   "Haz clic en un embarque para avanzarlo al siguiente estado y escribe la nota del evento; al pasar a EN PUERTO se registra la fecha de llegada.",
+   "Haz clic en un embarque (administrador) para avanzarlo al siguiente estado y escribe la nota del evento; al pasar a EN PUERTO se registra la fecha de llegada. Si ya está ENTREGADO el sistema avisa «El embarque ya fue entregado».",
    "Revisa los indicadores, en especial «Con ETA vencida»; presiona «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -4647,7 +4648,38 @@
     "PROGRAMADO",
     "Cada clic avanza un estado; EN PUERTO registra la fecha de llegada."
    ]
-  ]
+  ],
+  "notaElementos": "El formulario «Registrar embarque» y el avance de estados solo están para los administradores; los demás usuarios consultan la lista y la sacan en PDF o Excel. Los estados solo avanzan: no hay retroceso.",
+  "resultado": {
+   "titulo": "Resultado · Bitácora del embarque 8 (póliza 12)",
+   "columnas": [
+    "Fecha",
+    "Estado",
+    "Nota",
+    "Usuario"
+   ],
+   "filas": [
+    [
+     "18/11/{anio}",
+     "EN TRÁNSITO",
+     "Registro del embarque",
+     "{usuario}"
+    ],
+    [
+     "02/12/{anio}",
+     "EN PUERTO",
+     "Arribo a Puerto Quetzal",
+     "{usuario}"
+    ],
+    [
+     "04/12/{anio}",
+     "EN ADUANA",
+     "Selectivo verde",
+     "{usuario}"
+    ]
+   ],
+   "nota": "La columna «Último evento» del listado muestra el último renglón de la bitácora."
+  }
  },
  "com-importaciones-periodo": {
   "puntos": [
@@ -4793,6 +4825,12 @@
     "Sí · No",
     "Sí",
     "Incluye o quita las gráficas de la pantalla y de las salidas."
+   ],
+   [
+    "Desde / Hasta",
+    "Fechas",
+    "1 de enero a hoy",
+    "Filtra por la fecha de la póliza; una póliza REGISTRADA o ANULADA no sale aunque esté en el período."
    ]
   ]
  },
@@ -4944,6 +4982,12 @@
     "LIQUIDADA · INGRESADA",
     "",
     "Solo entran las pólizas ya liquidadas o ingresadas a bodega."
+   ],
+   [
+    "Desde / Hasta",
+    "Fechas",
+    "1 de enero a hoy",
+    "Filtra por la fecha de la póliza; una póliza REGISTRADA o ANULADA no sale aunque esté en el período."
    ]
   ]
  },
@@ -5086,6 +5130,12 @@
     "Sí · No",
     "Sí",
     "Incluye o quita las gráficas de la pantalla y de las salidas."
+   ],
+   [
+    "Desde / Hasta",
+    "Fechas",
+    "1 de enero a hoy",
+    "Filtra por la fecha de la exportación."
    ]
   ]
  },
@@ -5221,7 +5271,355 @@
     "Sí · No",
     "Sí",
     "Incluye o quita las gráficas de la pantalla y de las salidas."
+   ],
+   [
+    "Desde / Hasta",
+    "Fechas",
+    "1 de enero a hoy",
+    "Filtra por la fecha de la póliza; una póliza REGISTRADA o ANULADA no sale aunque esté en el período."
    ]
   ]
+ },
+ "com-recibos-pendientes": {
+  "puntos": [
+   "Recibos de gastos (pagos a proveedores de una póliza que todavía no envían su factura) agrupados por póliza y DUCA, con la fecha de emisión, el proveedor y su NIT, el detalle de cada gasto, la forma y referencia del pago, el valor y los días que lleva pendiente de factura.",
+   "Sirve para cobrar a los proveedores las facturas que faltan y para saber cuánto del costo de las pólizas sigue siendo PROVISIONAL: un recibo pendiente entra al costo con su monto y se sustituye por la base sin IVA de la factura al liquidarlo en Recibos de gastos.",
+   "Cada póliza abre con un renglón de grupo (póliza, DUCA, proveedor del exterior, fecha, aduana y estado de la póliza), sigue con sus recibos y cierra con su total; al final va el total general.",
+   "Incluye las gráficas «Valor por proveedor (Q)» y «Antigüedad de los pendientes (Q)» en tramos de 0 a 30, 31 a 60, 61 a 90 y más de 90 días, y sale en PDF y en Excel."
+  ],
+  "pasos": [
+   "Entra a Import. y export. › Reportes y gráficas › Reportes › Recibos pendientes de factura y elige la «Empresa» ({empresa}).",
+   "Deja «Desde» vacío para ver todos los recibos hasta la fecha de corte, o escribe una fecha para ver solo los emitidos desde ese día; si borras la fecha, el reporte vuelve a tomar todos.",
+   "Elige «Hasta» (por omisión hoy, {hoy}): entran los recibos emitidos hasta ese día.",
+   "Elige el «Estado»: «Pendientes de factura» (por omisión), «Liquidados con factura» o «Todos (sin anulados)». Los recibos ANULADOS nunca salen.",
+   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel.",
+   "Revisa la banda superior con el título, la empresa, el período y el estado elegidos.",
+   "Revisa cada póliza: su renglón de grupo, sus recibos ordenados por número y el renglón «Total póliza N (n recibos)». Al final está el «Total (n recibos en n pólizas)».",
+   "En «Detalle del gasto» se ve cada línea del recibo con su tipo, descripción y monto; las que no forman parte del costo dicen «no al costo».",
+   "Revisa «Días pendiente»: días desde la emisión del recibo hasta hoy (no hasta la fecha «Hasta»). En los recibos liquidados queda en blanco y la columna «Factura» muestra la serie, el número y la fecha de la factura.",
+   "Revisa las gráficas: quién concentra los pagos sin factura y cuánto pasa de 30, 60 o 90 días. Con «Liquidados con factura» solo sale la gráfica por proveedor.",
+   "Pide la factura a cada proveedor y, cuando llegue, liquídala en Import. y export. › Registros › Comercio exterior › Importaciones › Recibos de gastos con «Liquidar recibo con la factura»: el recibo sale de este reporte.",
+   "Presiona «PDF» o «Excel» para sacar el reporte con el encabezado de la empresa y las gráficas si están marcadas."
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · Recibos pendientes de factura de {empresa} hasta el 20/12/{anio} (Desde vacío)",
+   "columnas": [
+    "Recibo",
+    "Fecha emisión",
+    "Proveedor",
+    "NIT",
+    "Detalle del gasto",
+    "Pago",
+    "Valor Q",
+    "Días pendiente",
+    "Factura",
+    "Registrado por",
+    "Observaciones"
+   ],
+   "filas": [
+    [
+     "Póliza 9 · DUCA 26GT0051230 · ORIENT SUPPLY CO. · 02/09/{anio} · SANTO TOMÁS DE CASTILLA · INGRESADA",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "1",
+     "08/09/{anio}",
+     "TRANSPORTES EL QUETZAL",
+     "3456789-0",
+     "TRANSPORTE INTERNO (Flete Santo Tomás – bodega): Q 1,800.00",
+     "CHEQUE · 004512",
+     "1,800.00",
+     "103",
+     "Pendiente",
+     "{usuario}",
+     "Factura ofrecida para fin de mes"
+    ],
+    [
+     "Total póliza 9 (1 recibo)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "1,800.00",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Póliza 12 · DUCA 26GT0045871 · PACIFIC TOOLS INC. · 05/12/{anio} · PUERTO QUETZAL · LIQUIDADA",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "1",
+     "10/12/{anio}",
+     "MONTACARGAS Y ESTIBA DEL SUR",
+     "1234567-8",
+     "MANEJO Y ESTIBA (Descarga del contenedor): Q 300.00 · TRÁMITES (Gestión de permiso): Q 100.00",
+     "TRANSFERENCIA · TRF-0099812",
+     "400.00",
+     "10",
+     "Pendiente",
+     "{usuario}",
+     ""
+    ],
+    [
+     "2",
+     "12/12/{anio}",
+     "SERVICIOS PORTUARIOS DEL SUR",
+     "2345678-9",
+     "OTROS (Fumigación del contenedor): Q 250.00 · no al costo",
+     "EFECTIVO",
+     "250.00",
+     "8",
+     "Pendiente",
+     "{usuario}",
+     "Pago en ventanilla"
+    ],
+    [
+     "Total póliza 12 (2 recibos)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "650.00",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "totales": [
+    "Total (3 recibos en 2 pólizas)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "2,450.00",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "nota": "Días contados a un «hoy» de ejemplo del 20/12/{anio}. Gráficas: por proveedor TRANSPORTES EL QUETZAL Q 1,800.00, MONTACARGAS Y ESTIBA DEL SUR Q 400.00 y SERVICIOS PORTUARIOS DEL SUR Q 250.00; antigüedad 0 a 30 días Q 650.00, 31 a 60 Q 0.00, 61 a 90 Q 0.00 y más de 90 días Q 1,800.00."
+  },
+  "resultado": {
+   "titulo": "Resultado · Con el estado «Liquidados con factura»",
+   "puntos": [
+    "Salen solo los recibos ya liquidados: «Días pendiente» queda en blanco y «Factura» muestra la serie y el número con la fecha de la factura.",
+    "La gráfica de antigüedad no sale; la de proveedores sí."
+   ],
+   "columnas": [
+    "Recibo",
+    "Fecha emisión",
+    "Proveedor",
+    "Valor Q",
+    "Días pendiente",
+    "Factura"
+   ],
+   "filas": [
+    [
+     "1",
+     "15/10/{anio}",
+     "MONTACARGAS Y ESTIBA DEL SUR",
+     "520.00",
+     "",
+     "A-1234567 · 22/10/{anio}"
+    ]
+   ],
+   "nota": "«Valor Q» es el total pagado con el recibo; el costo que quedó en la póliza es la base sin IVA de la factura (se ve en la pestaña Gastos de la póliza y en Recibos de gastos)."
+  },
+  "voz": "Recibos pendientes de factura: tres recibos en dos pólizas por dos mil cuatrocientos cincuenta quetzales; el de Transportes El Quetzal lleva ciento tres días sin factura.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "vacío",
+      "Vacío = todos los recibos hasta «Hasta»; con fecha, solo los emitidos desde ese día."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fecha de corte de la emisión del recibo; por omisión hoy."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Pendientes de factura",
+      "Pendientes de factura, Liquidados con factura o Todos (sin anulados)."
+     ],
+     [
+      "Gráficas",
+      "Casilla",
+      "Marcada",
+      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera el reporte en PDF con el encabezado de la empresa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la misma información en Excel (hoja «Recibos»)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del reporte",
+    "filas": [
+     [
+      "Póliza (grupo)",
+      "Renglón",
+      "Póliza 12 · DUCA 26GT0045871 · PACIFIC TOOLS INC. · 05/12/{anio} · PUERTO QUETZAL · LIQUIDADA",
+      "Número, DUCA («sin número» si no tiene), proveedor del exterior, fecha, aduana y estado de la póliza."
+     ],
+     [
+      "Recibo",
+      "Columna",
+      "1",
+      "Número del recibo dentro de su póliza."
+     ],
+     [
+      "Fecha emisión",
+      "Columna",
+      "10/12/{anio}",
+      "Fecha del pago (hora de Guatemala)."
+     ],
+     [
+      "Proveedor / NIT",
+      "Columna",
+      "MONTACARGAS Y ESTIBA DEL SUR · 1234567-8",
+      "Quien cobró sin factura."
+     ],
+     [
+      "Detalle del gasto",
+      "Columna",
+      "MANEJO Y ESTIBA (Descarga del contenedor): Q 300.00",
+      "Tipo, descripción y monto de cada línea; «no al costo» si no suma al costo."
+     ],
+     [
+      "Pago",
+      "Columna",
+      "TRANSFERENCIA · TRF-0099812",
+      "Forma de pago y referencia."
+     ],
+     [
+      "Valor Q",
+      "Columna",
+      "400.00",
+      "Total del recibo."
+     ],
+     [
+      "Días pendiente",
+      "Columna",
+      "10",
+      "Días desde la emisión hasta hoy; solo en los pendientes."
+     ],
+     [
+      "Factura",
+      "Columna",
+      "Pendiente · A-1234567 · 22/10/{anio}",
+      "«Pendiente» o la serie-número y la fecha de la factura con que se liquidó."
+     ],
+     [
+      "Registrado por / Observaciones",
+      "Columna",
+      "{usuario}",
+      "Usuario que registró el recibo y sus notas."
+     ],
+     [
+      "Total póliza / Total",
+      "Renglón",
+      "650.00 · 2,450.00",
+      "Suma por póliza con la cantidad de recibos y total general."
+     ],
+     [
+      "Valor por proveedor (Q)",
+      "Gráfica",
+      "",
+      "Barras por proveedor de mayor a menor."
+     ],
+     [
+      "Antigüedad de los pendientes (Q)",
+      "Gráfica",
+      "",
+      "Pendientes en tramos de 0-30, 31-60, 61-90 y más de 90 días (no sale con «Liquidados con factura»)."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Estado",
+    "PENDIENTE · LIQUIDADO · TODOS",
+    "PENDIENTE",
+    "Pendientes de factura, liquidados con factura o todos menos los anulados."
+   ],
+   [
+    "Desde",
+    "Fecha o vacío",
+    "Vacío",
+    "Vacío trae todos los recibos desde el primero; útil para ver toda la antigüedad."
+   ],
+   [
+    "Hasta",
+    "Fecha",
+    "Hoy",
+    "Corta por la fecha de emisión del recibo."
+   ],
+   [
+    "Días pendiente",
+    "Días a hoy",
+    "",
+    "Se cuentan hasta la fecha de hoy, aunque «Hasta» sea anterior."
+   ],
+   [
+    "Gráficas",
+    "Sí · No",
+    "Sí",
+    "Incluye o quita las gráficas de la pantalla y de las salidas."
+   ]
+  ],
+  "notaParametros": "Si no hay recibos con el filtro, el reporte dice «No hay recibos pendientes de factura» (o «No hay recibos con ese filtro»). Si falta el script de recibos en Supabase, la pantalla lo indica."
  }
 }

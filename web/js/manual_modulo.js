@@ -173,6 +173,11 @@
       dia({ tipo: 'grupo', titulo: g.grupo, subtitulo: `${m.corto} › ${g.grupo}`, puntos: [...g.subgrupos.map((s) => `${s.subgrupo}: ${s.pantallas.map((p) => p.nombre).join(', ')}`), ...(g.opciones.length ? [`En desarrollo: ${g.opciones.join(', ')}`] : [])] });
       pants.forEach((p) => {
         if (vistos.has(p.id)) return; vistos.add(p.id);
+        const desde = d.length;
+        opcion(p);
+        if (window.PANTALLAS?.[p.id]) d.slice(desde).forEach((s) => { s.pantalla = p.id; });
+      });
+      function opcion(p) {
         const gu = guias[p.id] || {};
         const ruta = p.ruta.replace(/ · /g, ' › ');
         const sub = ruta === g.grupo ? `${m.corto} › ${g.grupo}` : `${m.corto} › ${g.grupo} › ${ruta}`;
@@ -201,7 +206,7 @@
           puntos: (gu.resultado.puntos || []).map((t) => llenar(t, v)), ejemplo: tablaEj(gu.resultado, v), nota: llenar(gu.resultado.nota || '', v) });
         if (gu.reporte) dia({ tipo: 'reporte', titulo: llenar(gu.reporte.titulo || `Ejemplo del reporte · ${p.nombre}`, v), subtitulo: sub,
           puntos: (gu.reporte.puntos || []).map((t) => llenar(t, v)), ejemplo: tablaEj(gu.reporte, v), voz: llenar(gu.voz || '', v), nota: llenar(gu.reporte.nota || '', v) });
-      });
+      }
       if (g.opciones.length) dia({ tipo: 'desarrollo', titulo: `${g.grupo}: opciones en desarrollo`, subtitulo: `${m.corto} › ${g.grupo}`, puntos: g.opciones.map((o) => `${o}: ${llenar(guias[`${m.id}|${o}`] || 'opción planificada; todavía no tiene pantalla. Al tocarla, el sistema avisa «en construcción».', v)}`) });
     });
     Object.entries(datos).filter(([t]) => !(escrito?.sinEjemplos || []).includes(t)).forEach(([t, x]) => dia({ tipo: 'ejemplo', titulo: `Información actual: ${escrito?.nombresTablas?.[t] || nombreTabla(t)}`, subtitulo: `${x.total} registro(s) en el sistema · ${v.empresa}`, ejemplo: { titulo: '', columnas: x.columnas, filas: x.filas } }));
@@ -283,10 +288,17 @@
           ${tablaPar}
           ${ej}
           ${voz}
+          ${s.pantalla && !estado.imprimiendo ? irPantalla(s.pantalla, estado.m) : ''}
           ${s.vista ? `<figure class="mm-vista-fig"><figcaption><i class="ti ti-photo" aria-hidden="true"></i> Pantalla «${esc(s.titulo)}» con la información de ${esc(estado.v?.empresa || 'la empresa')}</figcaption>${estado.imprimiendo ? '<p class="mm-vista-nota">La pantalla en vivo se ve en el visor del manual.</p>' : `<div class="mm-vista" data-vista="${esc(s.vista)}" inert></div>`}</figure>` : ''}
         </div>
         <footer>${s.nota ? `<span class="mm-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(s.nota)}</span>` : '<span></span>'}<span>${esc(estado.m.corto)} · ${n} / ${total}</span></footer>
       </article>`;
+  }
+  // «Ir a la pantalla»: abre la opción del ejemplo; en operación si el rol puede modificar el módulo, si no en consulta.
+  function irPantalla(id, m) {
+    const opera = window.FIN.puedeEditarModulo?.(m.id);
+    return `<div class="mm-ir"><span><i class="ti ${opera ? 'ti-pencil' : 'ti-eye'}" aria-hidden="true"></i> ${opera ? 'Tu rol puede <b>operar</b> esta opción: registrar, modificar y procesar.' : 'Tu rol tiene esta opción en <b>modo consulta</b>: puedes ver la información y sacar reportes, sin modificar.'}</span>
+      <button type="button" class="boton primario-sm" data-mm-pantalla="${esc(id)}"><i class="ti ti-external-link" aria-hidden="true"></i> ${opera ? 'Ir a la pantalla para operar' : 'Ir a la pantalla en consulta'}</button></div>`;
   }
   function pintar() {
     const { manual, i, origen } = estado;
@@ -372,6 +384,8 @@
     document.addEventListener('keydown', teclas);
     fondo.addEventListener('click', (e) => {
       if (e.target === fondo) return cerrar();
+      const irP = e.target.closest('[data-mm-pantalla]');
+      if (irP) { const mod = estado?.m; cerrar(); location.hash = `#/${mod.id}/${irP.dataset.mmPantalla}`; return; }
       const irA = e.target.closest('[data-ir]');
       if (irA) return ir(Number(irA.dataset.ir));
       const a = e.target.closest('[data-mm]')?.dataset.mm;

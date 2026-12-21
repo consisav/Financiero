@@ -1013,7 +1013,7 @@
   window.PANTALLAS['cli-rep-cartera'] = (cont) => reporte(cont, { titulo: 'Cartera de aseguradoras y honorarios', icono: 'ti-shield-heart', archivo: 'cartera_aseguradoras', f: { desde: '2000-01-01' },
     leer: async (ctx, f) => { const [c, r, h] = await Promise.all([leerTodo(() => ctx.sb.from('cli_cobros').select('id, fecha, aseguradora_id, parte_aseguradora, reclamo_id').eq('localidad_id', ctx.sel.loc).eq('estado', 'PAGADO').gt('parte_aseguradora', 0).lte('fecha', f.hasta).order('id')),
       ctx.sb.from('cli_reclamos').select('*').eq('localidad_id', ctx.sel.loc), ctx.sb.from('cli_honorarios').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'CALCULADA')]); return { c, r: r.data || [], h: h.data || [] }; },
-    construir: (f, B, D) => {
+    construir: (f, B, D, ctx) => {
       const BANDAS = [['0-30', 0, 30], ['31-60', 31, 60], ['61-90', 61, 90], ['Más de 90', 91, 99999]];
       const dias = (d) => Math.max(0, Math.round((new Date(`${f.hasta}T12:00:00`) - new Date(`${d}T12:00:00`)) / 864e5));
       const porA = new Map(); const sumar = (id, d, v, tipo) => { const a = porA.get(id) || { sin: 0, b: BANDAS.map(() => 0) }; if (tipo === 'sin') a.sin += v; const i = BANDAS.findIndex(([, x, y]) => dias(d) >= x && dias(d) <= y); a.b[i] += v; porA.set(id, a); };
@@ -1026,7 +1026,7 @@
       filas.push({ valores: ['Honorarios médicos liquidados por pagar'], tipo: 'grupo', combinar: true });
       D.h.forEach((x) => filas.push({ valores: [`${nomMed(B, x.medico_id)} · liquidación ${x.numero}`, '', '', '', '', '', r2(x.liquido)] }));
       filas.push({ valores: ['Total honorarios por pagar', '', '', '', '', '', r2(sum(D.h.map((x) => x.liquido)))], tipo: 'total' });
-      return { parametros: undefined, extra: [`Saldos al ${fmt.fechaDia(f.hasta)}`], kpis: [['Por cobrar aseguradoras', q(sum(tb)), 'ec-alerta'], ['Sin reclamar', q(sum([...porA.values()].map((a) => a.sin)))], ['Más de 90 días', q(tb[3]), tb[3] ? 'ec-alerta' : ''], ['Honorarios por pagar', q(sum(D.h.map((x) => x.liquido)))]],
+      return { parametros: [`Empresa: ${empresaDe(ctx)}`, `Saldos al ${fmt.fechaDia(f.hasta)}`], kpis: [['Por cobrar aseguradoras', q(sum(tb)), 'ec-alerta'], ['Sin reclamar', q(sum([...porA.values()].map((a) => a.sin)))], ['Más de 90 días', q(tb[3]), tb[3] ? 'ec-alerta' : ''], ['Honorarios por pagar', q(sum(D.h.map((x) => x.liquido)))]],
         columnas: [col('Aseguradora / médico', 'texto', 34), col('Sin reclamar', 'monto', 12), ...BANDAS.map(([t]) => col(`${t} días`, 'monto', 12)), col('Total Q', 'monto', 13)], filas,
         graficas: [G().barras('Cartera por antigüedad (Q)', BANDAS.map(([t], i) => ({ etiqueta: `${t} días`, valor: tb[i], texto: q(tb[i]) })), G().COLORES.NARANJA)] };
     } });

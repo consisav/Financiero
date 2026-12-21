@@ -31,7 +31,7 @@
       "Buscar",
       "Campo",
       "GC02",
-      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+      "Filtra la lista mientras escribes (código, nombre, municipio o zonas)."
      ],
      [
       "Mostrar",
@@ -291,8 +291,8 @@
      [
       "Buscar",
       "Campo",
-      "GC02",
-      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+      "C-482BKL",
+      "Filtra la lista mientras escribes (código, placa, marca o modelo)."
      ],
      [
       "Mostrar",
@@ -502,7 +502,7 @@
     "Estado",
     "ACTIVO / TALLER / INACTIVO",
     "ACTIVO",
-    "TALLER cuenta como activo en la lista; INACTIVO no se ofrece en rutas ni viajes."
+    "TALLER cuenta como activo en la lista y sigue apareciendo en rutas y viajes; INACTIVO ya no se ofrece."
    ],
    [
     "Alerta de documentos",
@@ -515,6 +515,12 @@
     "Actualizado al cerrar el viaje",
     "—",
     "Toma el km final si es mayor que el actual."
+   ],
+   [
+    "Permiso",
+    "Administrador o superadministrador (edición de catálogos)",
+    "—",
+    "Sin ese permiso la ficha se ve pero no se cambia; el estado TALLER es informativo (solo INACTIVO deja de ofrecerse en rutas y viajes)."
    ]
   ],
   "campos": [
@@ -616,8 +622,8 @@
      [
       "Buscar",
       "Campo",
-      "GC02",
-      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+      "MÉNDEZ",
+      "Filtra la lista mientras escribes (código, nombre, rol o DPI)."
      ],
      [
       "Mostrar",
@@ -699,7 +705,7 @@
       "Usuario del sistema",
       "Lista",
       "CMENDEZ · CARLOS MÉNDEZ",
-      "Define qué viajes ve en el celular."
+      "Usuarios del sistema; define qué viajes ve en «Entregas (celular)». No necesita ser administrador."
      ],
      [
       "DPI / Teléfono",
@@ -787,6 +793,12 @@
     "Menos de 30 días",
     "—",
     "Ámbar por vencer, rojo vencida."
+   ],
+   [
+    "Permiso",
+    "Administrador o superadministrador (edición de catálogos)",
+    "—",
+    "Crea y cambia ruteros; el rutero solo necesita un usuario activo para usar «Entregas (celular)»."
    ]
   ],
   "campos": [
@@ -887,8 +899,8 @@
      [
       "Buscar",
       "Campo",
-      "GC02",
-      "Filtra la lista mientras escribes (código, nombre y otros datos de la fila)."
+      "BENDICIÓN",
+      "Filtra la lista mientras escribes (nombre del punto, dirección, zona o contacto)."
      ],
      [
       "Mostrar",
@@ -900,13 +912,13 @@
       "Nuevo",
       "Botón",
       "",
-      "Abre la ficha en blanco con el código siguiente propuesto (solo con permiso de edición de catálogos)."
+      "Abre la ficha en blanco con departamento y municipio Guatemala, 10 minutos de servicio y «Activo» marcado (cualquier usuario activo)."
      ],
      [
       "Desde clientes",
       "Botón",
       "",
-      "Crea un punto de entrega por cada cliente activo que aún no tiene."
+      "Crea un punto de entrega por cada cliente no inactivo que aún no tiene, con su dirección, departamento, municipio, contacto y teléfono."
      ],
      [
       "PDF / Excel",
@@ -1064,7 +1076,7 @@
       "Guardar",
       "Botón",
       "",
-      "Guarda la ficha; avisa «Ya existe un registro con ese código» si el código se repite."
+      "Guarda la ficha; si cambió la latitud o la longitud registra quién y cuándo ubicó el punto."
      ]
     ]
    }
@@ -1175,7 +1187,8 @@
   "puntos": [
    "Diseño de cada ruta: bodega de salida, vehículo, piloto, ayudante, días de visita, hora de salida y paradas (puntos de entrega) en orden, dibujadas en el mapa.",
    "«Optimizar recorrido» ordena las paradas para recorrer la menor distancia (vecino más cercano desde la bodega y mejora 2-opt) y muestra el ahorro en km.",
-   "Distancia estimada = distancia en línea recta × 1.35 (rodeo por calles); tiempo = distancia a 25 km/h + los minutos de servicio de cada parada."
+   "Distancia estimada = distancia en línea recta × 1.35 (rodeo por calles); tiempo = distancia a 25 km/h + los minutos de servicio de cada parada.",
+   "Al guardar quedan grabados la distancia y el tiempo estimados: el Tablero de distribución usa ese tiempo para calcular los atrasos de los viajes."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Registros › Operación › Diseño de rutas y elige la «Empresa» ({empresa}).",
@@ -1189,7 +1202,7 @@
    "Revisa Paradas, Distancia estimada, Tiempo estimado, Sin ubicación y Ahorro de la optimización.",
    "Presiona «Guardar ruta»; con «PDF» o «Excel» sacas el recorrido con km por tramo y hora estimada de llegada."
   ],
-  "nota": "Para optimizar se necesitan al menos dos paradas con ubicación; las que no tienen GPS van al final ordenadas por zona. Una ruta con viajes no se elimina: márcala inactiva.",
+  "nota": "Para optimizar se necesitan al menos dos paradas con ubicación; las que no tienen GPS van al final ordenadas por zona. Si la bodega no tiene ubicación se optimiza desde la primera parada (ubícala para un resultado exacto). Los cambios de la ruta no modifican los viajes ya generados. Una ruta con viajes no se elimina: márcala inactiva.",
   "elementos": [
    {
     "grupo": "Barra superior",
@@ -1338,8 +1351,8 @@
      [
       "Todas las zonas / Buscar cliente…",
       "Lista",
-      "GC02",
-      "Filtran los puntos libres."
+      "CAPITAL · CENTRO SUR Y FINANCIERO",
+      "Filtran los puntos libres por zona de distribución o por nombre, dirección y zona."
      ],
      [
       "Todos",
@@ -1386,6 +1399,12 @@
     "Vecino más cercano + 2-opt",
     "—",
     "Hasta 200 vueltas de mejora; requiere dos paradas con GPS."
+   ],
+   [
+    "Permiso",
+    "Administrador o superadministrador (edición de catálogos)",
+    "—",
+    "Sin ese permiso la ruta se ve (y se imprime) pero no se cambia."
    ]
   ],
   "campos": [
@@ -1633,7 +1652,7 @@
       "Quitar parada / producto",
       "Botón",
       "",
-      "La X de cada parada o producto."
+      "La X de cada parada (pide confirmar) o de cada producto."
      ],
      [
       "Agregar parada",
@@ -1674,6 +1693,18 @@
     "Kilometraje actual del vehículo",
     "—",
     "Se copia al crear el viaje."
+   ],
+   [
+    "Permiso",
+    "Administrador o superadministrador (edición de catálogos)",
+    "—",
+    "Generar viajes, viaje sin ruta, paradas, facturas, carga y anulación."
+   ],
+   [
+    "Paradas del viaje",
+    "Copia de la ruta al generar",
+    "—",
+    "Cambiar después la ruta no cambia el viaje; para rehacerlo anúlalo y vuelve a «Generar viajes del día»."
    ]
   ],
   "campos": [
@@ -1779,7 +1810,7 @@
    "Elige el formato y presiona «Manifiesto de carga» para firmarlo con el piloto.",
    "Si hubo un error y aún no hay entregas, «Revertir despacho» anula el traslado y la carga vuelve a la bodega."
   ],
-  "nota": "Al cargar el primer producto el viaje pasa de Planificado a Cargando. Solo se despacha con al menos un producto cargado.",
+  "nota": "Al cargar el primer producto el viaje pasa de Planificado a Cargando. Solo se despacha con al menos un producto cargado; el «Km de salida» se guarda al despachar. Un viaje despachado ya no se modifica en esta pantalla: «Revertir despacho» solo funciona mientras no haya entregas registradas.",
   "elementos": [
    {
     "grupo": "Barra superior",
@@ -1935,6 +1966,18 @@
     "Precio de costo del producto",
     "—",
     "Valoriza el traslado y el manifiesto."
+   ],
+   [
+    "Permiso",
+    "Administrador o superadministrador (edición de catálogos)",
+    "—",
+    "Cargar, despachar y revertir el despacho."
+   ],
+   [
+    "Lote",
+    "Texto libre",
+    "Vacío",
+    "Un producto puede ir en varias filas con distinto lote; el lote pasa al traslado de Inventarios."
    ]
   ],
   "campos": [
@@ -2046,7 +2089,7 @@
    "Escribe «Recibió (nombre)» y «Observaciones», toma la «Foto» y pide la firma del cliente en el recuadro.",
    "Presiona «Confirmar entrega»: la parada cambia de color y se abre la siguiente."
   ],
-  "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica.",
+  "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica. Registra como «Rechazada / no recibió» (con su motivo) las paradas que no pudiste atender: si quedan pendientes, al cerrar pasan a «No visitada» y su cobro en EFECTIVO planificado se suma al efectivo esperado.",
   "elementos": [
    {
     "grupo": "Encabezado",
@@ -2196,7 +2239,25 @@
     "Evidencia",
     "Foto JPEG y firma PNG",
     "—",
-    "Se guardan en el almacenamiento «distribucion» de Supabase."
+    "Se guardan en el almacenamiento privado «distribucion» (hasta 5 MB por archivo) y se ven desde el Cierre diario."
+   ],
+   [
+    "Permiso",
+    "Cualquier usuario activo ligado a un rutero",
+    "—",
+    "El administrador ve todos los viajes en ruta y elige el viaje."
+   ],
+   [
+    "Corrección",
+    "Mientras el viaje está En ruta",
+    "—",
+    "Toca la parada ya confirmada, corrige y presiona «Confirmar entrega» otra vez."
+   ],
+   [
+    "Conexión",
+    "Internet necesario",
+    "—",
+    "Cada confirmación se guarda en el momento; sin conexión el botón muestra el error y la parada sigue abierta."
    ]
   ],
   "campos": [
@@ -2301,7 +2362,7 @@
    "Presiona «Cerrar ruta», lee el resumen (paradas no visitadas, efectivo, diferencia) y confirma.",
    "Elige el formato y presiona «Liquidación» para imprimir el acta con firmas del piloto, caja y bodega."
   ],
-  "nota": "No se cierra si hay productos con más entregado que cargado ni si el km final es menor que el inicial. «Reabrir» (con motivo) revierte y anula la devolución y la salida en Inventarios y deja el viaje en ruta.",
+  "nota": "No se cierra si hay productos con más entregado que cargado ni si el km final es menor que el inicial. Antes de cerrar, registra en «Entregas (celular)» las paradas no atendidas como rechazadas: las pendientes quedan «No visitada» pero su cobro en EFECTIVO sigue contando en el esperado. «Reabrir» (con motivo) revierte y anula la devolución y la salida en Inventarios y deja el viaje en ruta.",
   "elementos": [
    {
     "grupo": "Barra superior",
@@ -2363,7 +2424,7 @@
       "Efectivo a liquidar",
       "Indicador",
       "Q 2,398.00",
-      "Cobros en EFECTIVO."
+      "Cobros en EFECTIVO de las paradas no rechazadas (incluye lo planificado de las pendientes)."
      ]
     ]
    },
@@ -2488,9 +2549,9 @@
   "parametros": [
    [
     "Efectivo esperado",
-    "Suma de cobros en EFECTIVO",
+    "Suma de «Cobrado» en EFECTIVO de las paradas",
     "—",
-    "Diferencia = recibido − esperado (negativa = faltante)."
+    "Incluye lo planificado de las paradas que quedan No visitadas; diferencia = recibido − esperado (negativa = faltante)."
    ],
    [
     "Paradas pendientes",
@@ -2521,6 +2582,12 @@
     "Km final ≥ km inicial",
     "—",
     "Actualiza el kilometraje actual del vehículo."
+   ],
+   [
+    "Permiso",
+    "Administrador o superadministrador (edición de catálogos)",
+    "—",
+    "Cerrar y reabrir viajes."
    ]
   ],
   "resultado": {
@@ -2752,7 +2819,7 @@
    "Revisa las gráficas de efectividad por ruta y de motivos de no entrega para corregir rutas o clientes.",
    "Presiona «Actualizar» para recalcular."
   ],
-  "nota": "Efectividad = (entregadas + parciales) ÷ paradas ya visitadas. Km recorridos solo cuenta los viajes con km inicial y final.",
+  "nota": "Efectividad = (entregadas + parciales) ÷ paradas con resultado (entregadas, parciales, rechazadas y no visitadas). Km recorridos solo cuenta los viajes con km inicial y final. El atraso solo se calcula con la fecha de hoy y para rutas guardadas con su tiempo estimado.",
   "elementos": [
    {
     "grupo": "Barra superior",
@@ -2784,13 +2851,13 @@
       "Entregas",
       "Indicador",
       "9 / 15",
-      "Paradas visitadas ÷ total."
+      "Paradas con resultado (ya no pendientes) ÷ total."
      ],
      [
       "Efectividad",
       "Indicador",
       "88.9 %",
-      "Entregadas y parciales ÷ visitadas."
+      "Entregadas y parciales ÷ paradas con resultado."
      ],
      [
       "Km recorridos",
@@ -2802,7 +2869,7 @@
       "Efectivo cobrado",
       "Indicador",
       "Q 3,870.00",
-      "Cobros en efectivo de paradas entregadas o parciales."
+      "«Cobrado» en EFECTIVO de las paradas que ya no están pendientes, sin las rechazadas."
      ]
     ]
    },
@@ -3064,7 +3131,8 @@
    ],
    "nota": "La columna Productos (omitida aquí) lista, por ejemplo, «12 ACEITE VEGETAL 1 L; 25 ARROZ BLANCO 1 LB; 10 AZÚCAR 5 LB; 15 FRIJOL NEGRO 1 LB; 10 HARINA DE MAÍZ 1 LB»."
   },
-  "voz": "El viaje ciento veinticinco tiene cinco paradas y tres mil setenta quetzales por cobrar en efectivo."
+  "voz": "El viaje ciento veinticinco tiene cinco paradas y tres mil setenta quetzales por cobrar en efectivo.",
+  "nota": "«Productos» muestra lo pedido en cada parada (no lo entregado) y «Estado» el resultado registrado hasta ese momento. Al cambiar la «Fecha» se recarga la lista de viajes de ese día."
  },
  "dr-rep-carga": {
   "puntos": [
@@ -3482,7 +3550,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "Revisa en «No entregado» la cantidad y el producto que regresó de cada parada.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Revisa la vista previa: indicadores arriba (si los hay), la tabla y las gráficas al final (este reporte no lleva renglón «Total»).",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Las paradas que quedaron pendientes al cerrar aparecen como «No visitada» con el motivo «NO SE VISITÓ».",
@@ -3850,7 +3918,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "La tabla se ordena del rutero con más entregas al de menos; las diferencias de caja solo se cargan al piloto de viajes cerrados.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Revisa la vista previa: indicadores arriba (si los hay), la tabla y las gráficas al final (este reporte no lleva renglón «Total»).",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Comisión = efectivo cobrado × «Comisión (%)» de la ficha del rutero ÷ 100. Las entregas cuentan entregadas y parciales.",
@@ -3945,7 +4013,7 @@
       "Comisión Q",
       "Columna",
       "483.50",
-      "Cobrado × % de comisión."
+      "Cobrado × «Comisión (%)» de la ficha ÷ 100 (piloto y ayudante cada uno con su porcentaje)."
      ]
     ]
    }
@@ -4052,7 +4120,7 @@
    "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
-  "nota": "Solo entran los viajes CERRADOS; una diferencia negativa es faltante del rutero y una positiva sobrante.",
+  "nota": "Solo entran los viajes CERRADOS; una diferencia negativa es faltante del rutero y una positiva sobrante. El esperado es el que se calculó al cerrar (cobros en EFECTIVO de las paradas, incluidas las no visitadas); si un viaje se reabre y se vuelve a cerrar, se recalcula.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",

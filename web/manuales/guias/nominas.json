@@ -2418,7 +2418,7 @@
    "Antes de calcular la ORDINARIA revisa en Registros las novedades del mes (horas extra, horas de asueto, ausencias, ingresos, descuentos, ajuste de ISR), los préstamos activos, las suspensiones IGSS, los embargos y los descuentos fijos de cada ficha.",
    "Presiona «Calcular planilla». Entran los empleados que no están de BAJA o cuya fecha de baja cae en el mes; por cada uno se calculan días, salario, horas extra, bonificación, otros ingresos, IGSS, ISR, préstamos, otros descuentos (con embargos), líquido y cuota patronal.",
    "Si la planilla del período ya está CALCULADA, el sistema pregunta «¿Recalcular la planilla?» y reemplaza sus líneas con las novedades actuales; si ya está APROBADA o PAGADA avisa que debes anularla para recalcular.",
-   "Revisa la cabecera (número, período, fecha de pago, Elaboró), los indicadores (Empleados, Total ingresos, Descuentos, Líquido a pagar, IGSS lab. + patr., ISR retenido) y la tabla agrupada por unidad organizacional con subtotales y total.",
+   "Revisa la cabecera (número, período, fecha de pago, Elaboró; por ejemplo, la {planilla}) y el avance del ciclo Calcular › Aprobar › Pagar › Contabilizar, los indicadores (Empleados, Total ingresos, Descuentos, Líquido a pagar, IGSS lab. + patr., ISR retenido) y la tabla agrupada por unidad organizacional con subtotales y total.",
    "Otro usuario con permiso presiona «Aprobar»: si lo intenta quien calculó, el sistema responde «Segregación de funciones: quien calculó la planilla no puede aprobarla» (solo el Super Administrador puede hacerlo). No se aprueba una planilla sin empleados.",
    "Con la planilla APROBADA genera el archivo para el banco en Procesos › Cierre y pagos › Pago bancario y, una vez pagados los empleados, presiona «Registrar pago».",
    "Al registrar el pago se rebaja la cuota de cada préstamo activo (saldo − mínimo entre cuota y saldo; si llega a cero queda PAGADO; en una LIQUIDACIÓN los préstamos quedan cancelados con saldo cero), se rebaja el saldo de los embargos con tope, las novedades del mes quedan amarradas a la planilla y, si es de LIQUIDACIÓN, el empleado pasa a BAJA.",
@@ -8724,9 +8724,9 @@
    "La Semana Santa se calcula sola cada año y el 30 de junio se traslada a lunes según el Decreto 19-2018. Es la misma pantalla que Mantenimientos › Días de asueto."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Días feriados y no hábiles; los asuetos nacionales son comunes a todas las empresas y los locales son de la empresa elegida ({empresa}).",
+   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Días feriados y no hábiles (es la misma pantalla que Mantenimientos › Tablas legales › Días de asueto) y elige la «Empresa» ({empresa}); los asuetos nacionales son comunes a todas las empresas y los locales son de la empresa elegida ({empresa}).",
    "Escribe el «Año» que quieres trabajar.",
-   "Presiona «Generar asuetos nacionales»: agrega los que falten del año (Año Nuevo, Jueves, Viernes y Sábado Santo, 1 de mayo, 30 de junio, 15 de septiembre, 20 de octubre, 1 de noviembre, 24 y 31 de diciembre medio día y 25 de diciembre).",
+   "Presiona «Generar asuetos nacionales»: agrega los que falten del año; si ya estaban todos sale «Los asuetos nacionales de {anio} ya están registrados» (Año Nuevo, Jueves, Viernes y Sábado Santo, 1 de mayo, Día del Ejército (30 de junio, que se goza en lunes según el Decreto 19-2018: si cae martes o miércoles, el lunes anterior; de jueves a domingo, el lunes siguiente), 15 de septiembre, 20 de octubre, 1 de noviembre, 24 y 31 de diciembre medio día y 25 de diciembre).",
    "Revisa los indicadores: año, asuetos, días completos (los medios días cuentan 0.5) y cuántos caen en día hábil.",
    "Para la fiesta del municipio presiona «Nuevo»: se agrega FIESTA LOCAL de tipo LOCAL el 15 de agosto del año, ligada a la empresa.",
    "Cambia la «Fecha» y el nombre del «Asueto»; la columna «Día» muestra el día de la semana.",
@@ -13527,7 +13527,7 @@
   ],
   "pasos": [
    "Entra a Nóminas › Procesos › Cierre y pagos › Pago bancario y elige la «Empresa» ({empresa}).",
-   "Elige el «Año» y la «Planilla aprobada o pagada» (número, tipo, mes, quincena y estado).",
+   "Elige el «Año» y la «Planilla aprobada o pagada» (número, tipo, mes, quincena y estado), por ejemplo la {planilla}.",
    "Revisa los indicadores: un total por banco con el número de empleados, «SIN CUENTA» en alerta y «Total a acreditar».",
    "En «Banco» elige Todos, un banco (de Catálogos › Bancos para el pago o de las fichas) o «Sin cuenta (cheque o efectivo)».",
    "Revisa la tabla: Código, Empleado, DPI, Banco, Tipo de cuenta, Cuenta y Líquido Q; los empleados sin cuenta se resaltan. Solo salen los líquidos mayores que cero.",

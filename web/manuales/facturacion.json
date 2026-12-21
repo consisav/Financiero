@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Facturación y ventas",
  "resumen": "Clientes, productos con código de barras, facturas FEL, recibos, notas electrónicas, despachos verificados con lector, ventas inteligentes, carga de facturas emitidas (archivo SAT y XML FEL) con su póliza, cuentas por cobrar y reportes con PDF, Excel y gráficas.",
  "nombresTablas": {
@@ -212,6 +212,246 @@
    "tipo": "cierre",
    "titulo": "¡Listo para vender!",
    "subtitulo": "Consulta este manual en Facturación/Ventas › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Facturas",
+   "p": "¿Cómo emito una factura electrónica (FEL)?",
+   "r": "En Registros › Facturas › Facturas Ventas usa «Nueva», elige el cliente, agrega los productos o servicios y guarda: la factura queda FACTURADA con su número interno. Después usa «Certificar factura» para enviarla a COFIDI; si sale bien el sistema muestra la serie, el número de DTE y la autorización de la SAT.",
+   "pantalla": "facturas-ventas"
+  },
+  {
+   "tema": "Facturas",
+   "p": "¿Qué revisa el sistema al guardar una factura?",
+   "r": "Que tenga nombre del cliente, al menos un producto o servicio, que cada línea tenga descripción y cantidad mayor que cero y que las líneas del detalle contable usen cuentas de movimiento válidas. «Validar factura» revisa además el NIT, el vendedor, la bodega, que el total coincida con las líneas y que la partida cuadre con el total.",
+   "pantalla": "facturas-ventas"
+  },
+  {
+   "tema": "Facturas",
+   "p": "¿Puedo modificar una factura ya certificada?",
+   "r": "No. «Modificar» solo aparece para administradores mientras la factura está FACTURADA y sin certificar. Si una factura certificada tiene un error, anúlala en Anulación de Documentos DTE y emite una nueva (puedes usar «Duplicar documento»), o corrige el saldo con una nota de crédito o de débito.",
+   "pantalla": "facturas-ventas"
+  },
+  {
+   "tema": "FEL",
+   "p": "La certificación no respondió, ¿la vuelvo a enviar?",
+   "r": "Sí, con el mismo botón «Certificar factura». Si el envío anterior quedó sin respuesta, el sistema primero consulta en COFIDI si ya se certificó y solo reenvía si no existe; así no se duplica el DTE. Si el error persiste, revisa el mensaje «No se certificó la factura: …».",
+   "pantalla": "facturas-ventas"
+  },
+  {
+   "tema": "FEL",
+   "p": "Sale «La conexión con COFIDI de este establecimiento no está configurada o activa», ¿qué hago?",
+   "r": "Falta la conexión del certificador de la empresa. Un administrador debe activarla con su URL en Integraciones SAT › Mantenimientos › Conexión del certificador, y las credenciales deben estar como secretos de la empresa en Supabase."
+  },
+  {
+   "tema": "FEL",
+   "p": "¿Dónde veo qué facturas están pendientes de certificar?",
+   "r": "En Consulta de Facturas con el estado SIN CERTIFICAR, o en Procesos › Operaciones SAT, donde las facturas sin autorización salen como PENDIENTE y resaltadas.",
+   "pantalla": "consulta-de-facturas"
+  },
+  {
+   "tema": "Anulaciones",
+   "p": "¿Cómo anulo una factura o una nota?",
+   "r": "En Registros › Notas electrónicas › Anulación de Documentos DTE, solo un administrador y con un motivo obligatorio. Si el documento está certificado, primero se anula en la SAT por medio de COFIDI; si COFIDI lo rechaza, no se anula. La factura anulada queda con saldo cero y su inventario regresa a la bodega.",
+   "pantalla": "anulacion-de-documentos-dte"
+  },
+  {
+   "tema": "Anulaciones",
+   "p": "Anulé una factura por error de datos, ¿tengo que digitarla otra vez?",
+   "r": "No. En Anulación de Documentos DTE, «Duplicar documento» crea una factura nueva FACTURADA y sin certificar, con fecha de hoy, copiando el encabezado, las líneas y la partida de la anulada. Corrígela y certifícala.",
+   "pantalla": "anulacion-de-documentos-dte"
+  },
+  {
+   "tema": "Anulaciones",
+   "p": "¿Se puede anular una factura que ya tiene pagos?",
+   "r": "La pantalla avisa en rojo que la factura «tiene pagos». Lo recomendable es anular primero el recibo que la pagó (en Recibos) para que el cobro no quede aplicado a una factura anulada, y después anular la factura.",
+   "pantalla": "anulacion-de-documentos-dte"
+  },
+  {
+   "tema": "Notas de crédito",
+   "p": "¿Cuándo uso nota de crédito, de débito o de abono?",
+   "r": "Crédito: descuentos o devoluciones que bajan el saldo de la factura. Débito: cargos adicionales (intereses, correcciones) que suben el saldo. Abono: devoluciones o ajustes a favor del cliente que bajan el saldo. Todas se emiten desde la factura FACTURADA con Procedimientos › «Emitir nota» y se certifican en FEL.",
+   "pantalla": "notas-de-credito-electronicas"
+  },
+  {
+   "tema": "Notas de crédito",
+   "p": "Sale «La nota es mayor que el saldo de la factura», ¿por qué?",
+   "r": "Las notas de crédito y de abono no pueden pasar del saldo pendiente de la factura. Si el exceso es un saldo a favor del cliente, marca «¿Asignar saldo a favor a otro documento?». La nota de débito no tiene ese límite.",
+   "pantalla": "notas-de-credito-electronicas"
+  },
+  {
+   "tema": "Notas de crédito",
+   "p": "¿La devolución regresa los productos al inventario?",
+   "r": "Sí, cuando el ajuste es DEVOLUCIÓN, la línea tiene «Inv.» marcado y se indica la bodega destino: entra en el kárdex como «INGRESO - DEVOLUCIÓN CLIENTE». Los descuentos y las notas de débito solo cambian el valor, no la existencia.",
+   "pantalla": "notas-de-credito-electronicas"
+  },
+  {
+   "tema": "Notas de crédito",
+   "p": "¿Puedo modificar una nota ya certificada?",
+   "r": "No. Solo una nota EMITIDA (sin certificar) se modifica. Una nota certificada se anula en Anulación de Documentos DTE y, al anularla, deja de afectar el saldo de su factura.",
+   "pantalla": "notas-de-credito-electronicas"
+  },
+  {
+   "tema": "Cobros",
+   "p": "¿Cómo registro el cobro de una factura?",
+   "r": "En Registros › Recibos › Recibos usa «Nuevo», elige el cliente, el valor y la forma de pago, y con «Asignar facturas» trae las facturas FACTURADAS con saldo (de la más antigua a la más reciente) para indicar el abono de cada una. También puedes entrar desde la factura con Pagos › «Registrar recibo».",
+   "pantalla": "recibos"
+  },
+  {
+   "tema": "Cobros",
+   "p": "Sale «El abono a la factura … es mayor que su saldo», ¿qué hago?",
+   "r": "El abono de cada factura no puede pasar de su saldo, y la suma de abonos más gastos administrativos no puede pasar del valor del recibo. Baja el abono o deja el excedente como saldo disponible del recibo.",
+   "pantalla": "recibos"
+  },
+  {
+   "tema": "Cobros",
+   "p": "¿Cómo anulo un recibo?",
+   "r": "Con «Anular» en el recibo, escribiendo el motivo (solo administradores). El recibo queda ANULADO con usuario y fecha, y sus facturas recuperan el saldo. «Eliminar» borra el recibo y sus pagos sin posibilidad de deshacer: úsalo solo para errores de captura.",
+   "pantalla": "recibos"
+  },
+  {
+   "tema": "Cobros",
+   "p": "¿El recibo genera partida contable o IVA?",
+   "r": "No. El recibo registra los pagos que bajan el saldo de las facturas; no genera partida ni IVA. La retención marcada en el recibo se guarda y se imprime como información.",
+   "pantalla": "recibos"
+  },
+  {
+   "tema": "Retenciones",
+   "p": "El cliente me retuvo IVA, ¿cómo lo registro?",
+   "r": "En Mantenimientos › Ventas › Retenciones registra la constancia (serie RET): tipo IVA o ISR, % de retención (25 % por omisión en IVA) y las facturas a las que se aplica. El saldo de la factura baja por el «Valor abono»; la retención de IVA recibida se resta del IVA a pagar en la liquidación del módulo Integraciones SAT.",
+   "pantalla": "retenciones"
+  },
+  {
+   "tema": "Retenciones",
+   "p": "¿Cómo se calcula el valor retenido de IVA?",
+   "r": "Valor retenido = abonos ÷ 1.12 × 0.12 × % de retención. Ejemplo: factura de Q 5,600.00 → IVA Q 600.00 × 25 % = Q 150.00.",
+   "pantalla": "retenciones"
+  },
+  {
+   "tema": "Retenciones",
+   "p": "¿Cómo registro una exención de IVA de un cliente?",
+   "r": "En Mantenimientos › Ventas › Exenciones (serie EXE), con la constancia del cliente: el abono es el IVA exento y la factura queda por cobrar sin ese IVA.",
+   "pantalla": "exenciones"
+  },
+  {
+   "tema": "Clientes",
+   "p": "Al guardar un cliente sale que el NIT no es válido, ¿qué significa?",
+   "r": "El NIT se valida con el dígito verificador (módulo 11; puede terminar en K). Si no pasa, el sistema pregunta si deseas guardarlo de todos modos. El CUI debe tener 13 dígitos, y no se permite repetir el mismo documento en dos clientes de la empresa.",
+   "pantalla": "clientes"
+  },
+  {
+   "tema": "Clientes",
+   "p": "¿Cómo cambio el límite de crédito de un cliente?",
+   "r": "Con «Modificar crédito» en la ficha del cliente (solo administradores), escribiendo el motivo. El cambio queda en la pestaña Historial de crédito con fecha, usuario, valor anterior, nuevo y motivo.",
+   "pantalla": "clientes"
+  },
+  {
+   "tema": "Clientes",
+   "p": "¿Cómo facturo a consumidor final?",
+   "r": "Usa el documento «CF» (consumidor final) en el cliente. Para montos altos la SAT exige identificar al comprador con NIT o CUI.",
+   "pantalla": "clientes"
+  },
+  {
+   "tema": "Productos y precios",
+   "p": "¿Cómo se calcula el precio sugerido?",
+   "r": "Precio sugerido = costo × (1 + % utilidad) × (1 − % descuento) del tipo de precio. No se calcula si el producto no tiene costo o si la utilidad es 0. El margen se muestra en rojo cuando el precio queda por debajo del costo.",
+   "pantalla": "precios-de-venta"
+  },
+  {
+   "tema": "Productos y precios",
+   "p": "¿Puedo borrar un producto, una medida o un tipo de precio?",
+   "r": "No se eliminan: se desmarca «Activo» para que ya no se use, así se conserva el historial de las facturas que lo usaron.",
+   "pantalla": "productos-y-servicios"
+  },
+  {
+   "tema": "Productos y precios",
+   "p": "¿Cómo armo un producto con otros del inventario?",
+   "r": "En Catálogos › Productos › Armar producto: elige los componentes y las unidades a armar. El sistema saca los componentes de la bodega, ingresa el armado al costo de sus componentes y guarda sus precios por tipo de precio. Solo se puede anular si aún no se han vendido ni movido unidades del armado.",
+   "pantalla": "armar-producto"
+  },
+  {
+   "tema": "Inventario",
+   "p": "¿Por qué la factura no descargó el inventario?",
+   "r": "Solo descargan las líneas con «Inv.» marcado y si la factura tiene bodega; sin bodega avisa «La factura no tiene bodega: no descarga inventario.». El lote sugerido es el que vence primero con existencia.",
+   "pantalla": "facturas-ventas"
+  },
+  {
+   "tema": "Ventas inteligentes",
+   "p": "¿Qué estados tiene una venta de Generar Ventas?",
+   "r": "GENERADA → CONFIRMADA → FACTURA PRELIMINAR → FACTURADA, y ELIMINADA (con motivo). Solo una venta GENERADA se edita; «Modificar» regresa una CONFIRMADA o FACTURA PRELIMINAR a GENERADA. Al confirmar se exige precio en todos los productos.",
+   "pantalla": "generar-ventas"
+  },
+  {
+   "tema": "Envíos y despachos",
+   "p": "¿El envío de productos descarga el inventario?",
+   "r": "No. El envío no mueve inventario ni contabilidad: todo se genera con la factura. «Generar factura» abre Facturas Ventas ya llena y, al guardarla, el envío pasa a OPERADO.",
+   "pantalla": "envios-productos"
+  },
+  {
+   "tema": "Envíos y despachos",
+   "p": "¿Cómo registro la entrega de una factura?",
+   "r": "En Mantenimientos › Ventas › Despachos: el despacho va PENDIENTE → DESPACHADO → ENTREGADO, con guía, mensajero y lector de códigos (avisa si un producto no va en la factura o si sobra). Una entrega ENTREGADA ya no se modifica.",
+   "pantalla": "despachos"
+  },
+  {
+   "tema": "Envíos y despachos",
+   "p": "¿Para qué sirve la contraseña de cobro?",
+   "r": "Registra que el cliente recibió las facturas: cada factura recibe su contraseña «C-n» y la fecha estimada de cobro (días de crédito), que usan los reportes de cuentas por cobrar. No mueve saldos.",
+   "pantalla": "contrasenas-cobros"
+  },
+  {
+   "tema": "Cuentas por cobrar",
+   "p": "¿Cómo saco el estado de cuenta de un cliente?",
+   "r": "En Procesos › Cuentas x Cobrar › Estado de cuenta clientes: elige el cliente (o todos) y el rango de fechas. Muestra saldo anterior, facturas, notas, retenciones, cobros, saldo final y antigüedad, en PDF o Excel, resumido o detallado.",
+   "pantalla": "cxc-estado"
+  },
+  {
+   "tema": "Cuentas por cobrar",
+   "p": "¿Cómo veo el saldo de los clientes a una fecha pasada?",
+   "r": "Con CXC por periodo o Antigüedad de Saldos, indicando «Saldo al»: el sistema reconstruye el saldo a esa fecha. El Consolidado CXC mensual y el general muestran el saldo actual de cada factura y la mora hasta hoy.",
+   "pantalla": "cxc-periodo"
+  },
+  {
+   "tema": "Cuentas por cobrar",
+   "p": "¿Cómo se calcula la mora?",
+   "r": "Desde la fecha estimada de cobro: la de la contraseña de cobro o, si no hay, la fecha de emisión más los días de crédito. Solo cuentan las facturas con saldo; las anuladas no entran en ningún reporte de cuentas por cobrar.",
+   "pantalla": "cxc-antiguedad"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Los reportes de ventas incluyen el IVA?",
+   "r": "Sí. Ventas por período, Ventas por cliente y la Gráfica de ventas usan el total de la factura con IVA, convertido a quetzales con el tipo de cambio de la factura; las anuladas no se suman. La base y el IVA del mes están en el Libro de ventas de Integraciones SAT.",
+   "pantalla": "ventas-por-periodo"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Puedo recibir reportes automáticamente?",
+   "r": "Sí, en Reportes Gerenciales: configura el reporte, la periodicidad (diaria, semanal, quincenal o mensual) y los usuarios. Se genera cuando uno de los usuarios marcados tiene la sesión abierta; WhatsApp y correo abren el mensaje con el resumen y el archivo se adjunta desde descargas.",
+   "pantalla": "reportes-gerenciales"
+  },
+  {
+   "tema": "Carga SAT",
+   "p": "¿Cómo cargo las facturas emitidas desde el portal de la SAT?",
+   "r": "En Procesos › Carga XML FEL sube los XML (sueltos o en un .zip, hasta 3,000 documentos): valida certificación, NIT de la empresa, repetidas y anulaciones. También puedes cargar el archivo de facturas de la SAT en Carga Facturas SAT y generar la póliza de la carga.",
+   "pantalla": "carga-xml-fel"
+  },
+  {
+   "tema": "Carga SAT",
+   "p": "Carga XML FEL rechaza todo con «La empresa no tiene NIT en Datos del emisor», ¿qué hago?",
+   "r": "Registra el NIT de la empresa en Integraciones SAT › Catálogos › Datos del emisor y vuelve a cargar los archivos.",
+   "pantalla": "carga-xml-fel"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Por qué no veo los botones Nuevo, Modificar o Anular?",
+   "r": "Registrar, modificar, anular y cambiar crédito es solo para usuarios con rol de administrador o superadministrador; los demás usuarios consultan e imprimen. Generar Ventas y Consulta de Ventas no requieren rol de administrador."
+  },
+  {
+   "tema": "Correlativos",
+   "p": "¿De dónde sale el número interno de la factura?",
+   "r": "De Catálogos › Ventas › Correlativo - DTE: guarda el último número usado; la siguiente factura toma FE-(n+1) y la siguiente nota de crédito NC-(n+1). El número de DTE y la serie los asigna la SAT al certificar.",
+   "pantalla": "correlativo-dte"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Administración",
  "resumen": "Usuarios y claves, módulos y roles con sus permisos, geografía, organizaciones y localidades, acceso a sistemas, datos de personas, tickets, backup y reportes administrativos.",
  "nombresTablas": {
@@ -105,10 +105,11 @@
    "subtitulo": "Procesos › Procesos › Backup",
    "pasos": [
     "Revisa las tarjetas resumidas: «Editar» abre Alcance y contenido o la Programación automática y «Cambiar» abre el Destino.",
-    "Elige la organización y la localidad («Todas» solo para administradores) y qué respaldar: Base de datos, Aplicativo o Todo.",
-    "Indica la carpeta o ruta de destino; en Chrome y Edge el archivo se guarda ahí, no en Descargas.",
-    "Presiona «Generar backup ahora»: se arma por partes y el historial registra tablas, registros, tamaño y resultado.",
-    "Los automáticos de hasta 25 MB se copian solos al abrir la app; los demás, con «Copiar a la carpeta».",
+    "Elige la organización y la localidad («Todas» solo para administradores) y qué respaldar: Base de datos, Aplicativo (zip del repositorio de GitHub) o Todo.",
+    "Indica la carpeta o ruta de destino; en Chrome y Edge los archivos se guardan ahí, no en Descargas.",
+    "Presiona «Generar backup ahora»: la base se guarda por partes (backup_bd_<alcance>_<sello>_parteNN.sql.gz) que se restauran en orden.",
+    "Si falla, el aviso dice la causa y cómo proceder: «Continuar backup» sigue sin repetir lo guardado o «Descartar y empezar de nuevo».",
+    "Super Administrador: «Generar backup total» guarda base y aplicativo en la carpeta FINANCIERO, en BK_BDD_DDMMAAAA y BK_APL_DDMMAAAA del día; los automáticos del servidor se copian al abrir la app.",
     "Guarda los respaldos fuera de la computadora (disco externo o nube)."
    ]
   },
@@ -140,6 +141,200 @@
    "tipo": "cierre",
    "titulo": "¡Sistema listo!",
    "subtitulo": "Consulta este manual en Administración › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Usuarios",
+   "p": "¿Cómo se crea un usuario nuevo?",
+   "r": "En Catálogos › Usuarios › Usuarios: los migrados del sistema anterior aparecen «Por crear» y se crean escribiendo su correo y presionando «Crear»; los demás se crean con «Nuevo usuario». Después se le genera la clave en Generar clave.",
+   "pantalla": "usuarios"
+  },
+  {
+   "tema": "Usuarios",
+   "p": "¿Cómo se forma el código de usuario?",
+   "r": "Iniciales de los nombres + primer apellido (Juan Carlos Tut → JCtut). Las partículas (de, del, la, san…) se unen al apellido y, si el código ya existe, se agrega 2, 3…",
+   "pantalla": "generar-usuario"
+  },
+  {
+   "tema": "Usuarios",
+   "p": "¿Cómo restablezco la clave de un usuario?",
+   "r": "En Catálogos › Usuarios › Generar clave: genera una clave temporal que se muestra una sola vez y vence hoy; con «Pedir que la cambie al entrar» marcado, el usuario crea una clave propia al entrar. Comunícasela en persona. También puedes usar «Enviar cambio de clave» desde Usuarios.",
+   "pantalla": "generar-usuario"
+  },
+  {
+   "tema": "Usuarios",
+   "p": "¿Cada cuánto vence la clave?",
+   "r": "Cuando el usuario cambia su clave, el vencimiento se renueva a 90 días. Al pasar la fecha se marca «Clave vencida» y se le pide cambiarla al entrar.",
+   "pantalla": "generar-usuario"
+  },
+  {
+   "tema": "Usuarios",
+   "p": "¿Puedo eliminar a un usuario que ya no trabaja en la empresa?",
+   "r": "Desactívalo (desmarca «Activo»): ya no podrá entrar y se conserva su historial. Solo el Super Administrador Global puede eliminar usuarios, nunca a sí mismo ni a otro Global; si el usuario tiene movimientos se desactiva en su lugar.",
+   "pantalla": "usuarios"
+  },
+  {
+   "tema": "Usuarios",
+   "p": "¿Por qué no veo a todos los usuarios?",
+   "r": "Cada administrador ve solo los usuarios de su organización; al abrir, la lista muestra los de la organización de la empresa activa. Solo el Super Administrador Global puede elegir otra organización o «Todas».",
+   "pantalla": "usuarios"
+  },
+  {
+   "tema": "Usuarios",
+   "p": "¿Qué hace el Super Administrador de la organización?",
+   "r": "Tiene acceso total a todas las empresas de su organización. Solo puede haber uno por organización y el rol en cada empresa solo lo cambia un Super Administrador.",
+   "pantalla": "usuarios"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Cómo doy permiso a un usuario para una pantalla?",
+   "r": "En Catálogos › Módulos › Roles módulos asigna al usuario un rol y marca en la matriz del rol Ver, Crear, Modificar, Anular o Imprimir para cada pantalla. Los atajos «Acceso total», «Solo consulta» y «Quitar todo» aplican al módulo o a todo el sistema.",
+   "pantalla": "roles-modulos"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Puedo dar a un usuario un permiso distinto al de su rol?",
+   "r": "Sí: en Roles módulos cambia al modo «Accesos de usuario»; los cambios quedan como excepciones de ese usuario y, si igualan al rol, vuelven a heredarse.",
+   "pantalla": "roles-modulos"
+  },
+  {
+   "tema": "Permisos",
+   "p": "Un usuario no ve un módulo completo en el menú, ¿por qué?",
+   "r": "Revisa Acceso Sistemas: el Super Administrador Global define los módulos de cada organización y localidad (la localidad sin configuración propia usa la de su organización). Después revisa los permisos de su rol en Roles módulos.",
+   "pantalla": "acceso-sistemas"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Qué significa «Acceso total» en un rol?",
+   "r": "Da todos los permisos en todas las pantallas, también en las que se agreguen después; mientras está marcado, la matriz del rol no se edita.",
+   "pantalla": "roles-modulos"
+  },
+  {
+   "tema": "Organizaciones",
+   "p": "¿Quién crea organizaciones y localidades?",
+   "r": "Solo el Super Administrador Global crea organizaciones («+ Organización»); los demás ven solo la suya y sus localidades.",
+   "pantalla": "organizaciones"
+  },
+  {
+   "tema": "Organizaciones",
+   "p": "¿Para qué sirven las siglas de la localidad?",
+   "r": "Son el prefijo de los correlativos de documentos de esa empresa. El logo y el eslogan, propios o heredados de la organización, se imprimen en sus reportes y documentos.",
+   "pantalla": "organizaciones"
+  },
+  {
+   "tema": "Organizaciones",
+   "p": "¿Qué controla «Venta de productos»?",
+   "r": "Define los controles de inventario de la localidad: Medicamentos, Productos perecederos o No perecederos activan controles como lote, vencimiento y registro sanitario.",
+   "pantalla": "organizaciones"
+  },
+  {
+   "tema": "Organizaciones",
+   "p": "No aparece un municipio al registrar una dirección, ¿qué hago?",
+   "r": "Revisa Catálogos › Parámetros › Geografía: el municipio debe existir bajo su departamento y estar activo; los inactivos no se ofrecen en las demás pantallas.",
+   "pantalla": "geografia"
+  },
+  {
+   "tema": "Personas",
+   "p": "¿Cómo evito personas duplicadas?",
+   "r": "Busca a la persona en Datos Personas antes de crearla. El sistema avisa duplicados: un DPI repetido impide guardar y un NIT repetido pide confirmación. En Consulta Personas el filtro «Posibles duplicados» lista las que comparten DPI, NIT (excepto CF) o nombre completo.",
+   "pantalla": "consulta-personas"
+  },
+  {
+   "tema": "Personas",
+   "p": "¿Cómo valida el sistema el DPI y el NIT?",
+   "r": "El DPI (CUI) se valida con su dígito verificador y de él salen el departamento y el municipio; el NIT se valida con el módulo 11 (o CF para consumidor final).",
+   "pantalla": "datos-personas"
+  },
+  {
+   "tema": "Personas",
+   "p": "¿Por qué no puedo cambiar el nombre o el DPI de una persona?",
+   "r": "Porque está ligada a otros registros (empleados, clientes, proveedores, pacientes, médicos, facturas o usuarios): en ese caso no se cambian tipo, nombres, apellidos, DPI, NIT ni fecha de nacimiento, ni se puede eliminar. Puedes desactivarla.",
+   "pantalla": "datos-personas"
+  },
+  {
+   "tema": "Personas",
+   "p": "Abro una persona y no puedo escribir, ¿por qué?",
+   "r": "Una persona guardada se abre en modo consulta: presiona «Modificar» para habilitar los cambios y «Guardar» o «Cancelar» para volver a consulta.",
+   "pantalla": "datos-personas"
+  },
+  {
+   "tema": "Tickets",
+   "p": "¿Cuál es el ciclo de un ticket?",
+   "r": "Se crea en Generación (REGISTRADO), se asigna al responsable con fecha estimada en Asignación, se da seguimiento a su avance y procesos en Seguimiento (EN PROCESO, EN PRUEBAS, RESUELTO) y se cierra en Cierre (CERRADO). Visualización General muestra todos.",
+   "pantalla": "tickets-generacion"
+  },
+  {
+   "tema": "Tickets",
+   "p": "¿Quién puede modificar o cerrar un ticket?",
+   "r": "Quien lo creó, el recurso asignado o un administrador; los demás lo ven en solo consulta.",
+   "pantalla": "tickets-cierre"
+  },
+  {
+   "tema": "Tickets",
+   "p": "¿Qué diferencia hay entre reasignar y modificar la asignación?",
+   "r": "Reasignar crea una asignación nueva (queda el historial de la anterior); Modificar asignación corrige la asignación vigente.",
+   "pantalla": "tickets-asignacion"
+  },
+  {
+   "tema": "Tickets",
+   "p": "¿Cuándo un ticket aparece vencido?",
+   "r": "Cuando su entrega estimada es anterior a hoy y todavía no está resuelto: se marca en rojo y se cuenta en «vencidos».",
+   "pantalla": "tickets-seguimiento"
+  },
+  {
+   "tema": "Tickets",
+   "p": "¿Qué archivos puedo adjuntar al cerrar un ticket?",
+   "r": "Archivos de prueba (imágenes, PDF u otros) de hasta 10 MB cada uno, con el tipo de pruebas o cierre: pruebas de usuario, técnicas o integrales, cierre administrativo o cierre sin solución.",
+   "pantalla": "tickets-cierre"
+  },
+  {
+   "tema": "Tickets",
+   "p": "¿Cómo veo solo los tickets de un responsable?",
+   "r": "En Visualización General elige el «Usuario asignado» (o «Sin asignar»): la tabla, los totales, las gráficas y la impresión muestran solo sus tickets.",
+   "pantalla": "tickets-visualizacion"
+  },
+  {
+   "tema": "Backup",
+   "p": "¿Cómo genero un backup?",
+   "r": "En Procesos › Procesos › Backup elige el alcance (organización y localidad), qué respaldar (Base de datos, Aplicativo o Todo) y la carpeta de destino, y presiona «Generar backup ahora». En Chrome o Edge se guarda en la carpeta elegida; en otros navegadores se descarga.",
+   "pantalla": "backup"
+  },
+  {
+   "tema": "Backup",
+   "p": "¿Por qué el backup de la base quedó en varios archivos?",
+   "r": "La base se guarda por partes de hasta 25 MB: backup_bd_<alcance>_<sello>_parteNN.sql.gz (parte01, parte02…). Así el navegador no se congela con bases grandes. Para restaurar, ejecuta las partes en orden.",
+   "pantalla": "backup"
+  },
+  {
+   "tema": "Backup",
+   "p": "El backup se detuvo con un error, ¿perdí lo avanzado?",
+   "r": "No: el recuadro «El backup no terminó» muestra la causa, el avance y cómo proceder. Corrige la causa (conexión, espacio, permiso de la carpeta o sesión) y presiona «Continuar backup»: sigue desde donde se detuvo sin repetir las partes guardadas. «Descartar y empezar de nuevo» borra ese avance.",
+   "pantalla": "backup"
+  },
+  {
+   "tema": "Backup",
+   "p": "¿Qué incluye el backup total?",
+   "r": "Solo el Super Administrador lo genera con «Generar backup total»: toda la base de datos (Supabase) y todo el aplicativo (zip del repositorio de GitHub) de todas las organizaciones, en la carpeta FINANCIERO, dentro de las subcarpetas del día BK_BDD_DDMMAAAA (base de datos) y BK_APL_DDMMAAAA (aplicativo).",
+   "pantalla": "backup"
+  },
+  {
+   "tema": "Backup",
+   "p": "¿Cómo funcionan los backups automáticos?",
+   "r": "El Super Administrador programa la frecuencia (diaria, semanal o mensual) y la hora. El servidor los genera por partes aunque nadie esté conectado y, al abrir la aplicación, se copian a la carpeta de destino (los de hasta 25 MB solos; los demás con «Copiar a la carpeta»). «Probar ahora» lo verifica.",
+   "pantalla": "backup"
+  },
+  {
+   "tema": "Backup",
+   "p": "¿Cómo sé si los backups están funcionando?",
+   "r": "Revisa los indicadores del historial: «Con error» debe estar en cero y «Último» debe tener la fecha esperada. Cada error guarda su causa y cómo proceder. Guarda copias fuera de la computadora (disco externo o nube).",
+   "pantalla": "backup"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo reviso quién tiene acceso a qué?",
+   "r": "Con los reportes de Reportes y gráficas: Roles módulos (roles con usuarios, opciones y permisos), Módulos y sub módulos (opciones con los usuarios que tienen acceso) y Listado de usuarios. Salen en PDF o Excel según el «Formato».",
+   "pantalla": "reporte-roles"
   }
  ]
 }

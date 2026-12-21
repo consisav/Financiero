@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Compras",
  "resumen": "Proveedores, órdenes de compra, ingreso de compras de bienes y servicios con lector de código de barras, carga de facturas SAT y XML FEL, notas, anticipos, consignación, contraseñas de pago, cuentas por pagar, kardex, costos y precios de proveedores.",
  "nombresTablas": {
@@ -362,6 +362,245 @@
    "tipo": "cierre",
    "titulo": "¡Listo para comprar!",
    "subtitulo": "Consulta este manual en Compras › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Proveedores",
+   "p": "¿Qué datos son obligatorios para crear un proveedor?",
+   "r": "En Catálogos › Proveedores › Proveedores presiona «Nuevo proveedor». Solo son obligatorios el «Nombre comercial» y el «Concepto de gastos»; el código se asigna solo. Si dejas vacío el «Nombre fiscal (SAT)» se usa el comercial, y si dejas vacío «Emisión de docs.» se usa el fiscal.",
+   "pantalla": "proveedores"
+  },
+  {
+   "tema": "Proveedores",
+   "p": "¿Para qué sirven los días de crédito del proveedor?",
+   "r": "Se proponen al registrar sus compras (fecha de pago = fecha del documento + días), en las órdenes de compra y en las contraseñas de pago (fecha estimada de pago). La antigüedad de saldos los usa cuando una compra no tiene fecha de vencimiento. Opciones: INMEDIATO, 8, 15, 30, 45, 60, 90 o 120 días.",
+   "pantalla": "proveedores"
+  },
+  {
+   "tema": "Proveedores",
+   "p": "¿Cómo reparto el gasto de un proveedor en varias cuentas?",
+   "r": "En la ficha marca «Varias cuentas» (bloque Contable y pago), presiona el botón «Varias cuentas» y agrega con «Cuenta» cada línea con cuenta, centro de costo y %. Los porcentajes deben sumar 100 %. En Ingreso de compras, «Contabilizar» sin transacción reparte el subtotal con esos porcentajes.",
+   "pantalla": "proveedores"
+  },
+  {
+   "tema": "Proveedores",
+   "p": "¿Por qué no me deja guardar un proveedor que se paga por transferencia?",
+   "r": "Con la forma de pago «Transf.» el sistema exige la «Cuenta bancaria» del proveedor («Para pagar por transferencia escribe la cuenta bancaria del proveedor»). Llena también Banco, Tipo cuenta y Titular para que la transferencia salga completa.",
+   "pantalla": "proveedores"
+  },
+  {
+   "tema": "Órdenes de compra",
+   "p": "¿Cuál es el recorrido de una orden de compra?",
+   "r": "Solicitudes de compra («Generar orden»: EN AUTORIZACIÓN) → Autorizaciones compras («Aprobar orden»: AUTORIZADA) → Órdenes de compra (ingreso con «Aplicar inventario»: RECIBIDA PARCIAL o RECIBIDA). Rechazar la deja RECHAZADA y se puede anular con motivo mientras no esté recibida.",
+   "pantalla": "solicitudes-de-compra"
+  },
+  {
+   "tema": "Órdenes de compra",
+   "p": "¿El autorizador puede aprobar menos de lo pedido?",
+   "r": "Sí. En Autorizaciones compras escribe la «Cant. aprueba» de cada producto y marca «Aprueba»; solo las líneas marcadas suman al total aprobado y son las que después se pueden recibir. Las órdenes pendientes se ven en Aprobación órdenes con su botón «Ver».",
+   "pantalla": "autorizaciones-de-compras"
+  },
+  {
+   "tema": "Órdenes de compra",
+   "p": "¿A quién avisa el sistema cuando una orden cambia de estado?",
+   "r": "A los correos de Catálogos › Generales › Parámetros módulo: «Orden cotizada» y «Orden autorizada» (varios correos separados por coma). Cada empresa tiene sus propios parámetros.",
+   "pantalla": "parametros-compras"
+  },
+  {
+   "tema": "Órdenes de compra",
+   "p": "¿Cómo sé qué falta por recibir de las órdenes?",
+   "r": "En Consulta de Órdenes elige el estado POR RECIBIR (autorizadas y recibidas parciales): la columna «Por recibir» da el saldo de cada orden y el detalle muestra Solicitado, Aprobado, Recibido y Saldo por producto, con sus ingresos.",
+   "pantalla": "consulta-de-ordenes"
+  },
+  {
+   "tema": "Órdenes de compra",
+   "p": "Recepción de mercadería dice «en construcción», ¿dónde recibo lo que llegó?",
+   "r": "En Registros › Compras › Órdenes de compra › Órdenes de compra: «Nuevo», elige la orden autorizada, «Cargar saldos», escribe cantidad, lote y vencimiento, «Guardar» y «Aplicar inventario». Con «Generar factura» marcada y el documento del proveedor también se crea la compra.",
+   "pantalla": "ordenes-de-compra"
+  },
+  {
+   "tema": "Ingreso de compras",
+   "p": "¿Cómo registro una factura de compra?",
+   "r": "En Procesar Compras › Ingreso de compras presiona «Nueva», elige el proveedor (trae régimen, días, bodega y transacción), llena la paleta Documento (tipo, serie, número y fecha), escribe el «Total *», agrega los artículos o las compras varias, «Contabilizar» y «Registrar compra». Luego «Cargar inventario» si es de bienes y «Generar partida».",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "Ingreso de compras",
+   "p": "¿Cuándo uso la pestaña Artículos y cuándo Compras varias?",
+   "r": "Lo decide la clasificación de la compra: si es de bienes que entran al inventario (clasificación con «Aplica inventarios») se trabaja en Artículos con producto, lote, vencimiento y costo; si es un servicio o gasto se usa Compras varias con descripción y monto.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "Ingreso de compras",
+   "p": "¿Por qué no puedo modificar una compra?",
+   "r": "Una compra se bloquea si está anulada, si su mes está cerrado o si ya generó su partida contable; el aviso dice cuál es el motivo. En Consultar Compras el estado MODIFICABLES lista las que todavía se pueden corregir.",
+   "pantalla": "consultar-compras"
+  },
+  {
+   "tema": "Ingreso de compras",
+   "p": "¿Cómo anulo una compra?",
+   "r": "Con «Anular compra» (pestaña Otras funciones, integración) en Ingreso de compras: el botón solo aparece si la compra está activa y no tiene pagos. Si ya cargó artículos al inventario, primero presiona «Revertir carga» en la pestaña Artículos.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "Ingreso de compras",
+   "p": "¿Cómo registro una compra en dólares?",
+   "r": "En los totales de arriba elige la «Moneda» y escribe el «Cambio». Los montos de la compra quedan en la moneda de origen y la contabilidad y los reportes de cuentas por pagar los convierten a quetzales con el tipo de cambio de esa compra.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "IVA y retenciones",
+   "p": "¿Cómo calcula el sistema el IVA de una compra?",
+   "r": "Primero obtiene el monto afecto: total − exento − IDP − INGUAT − turismo ITP − no deducibles − DAI − cuenta ajena − IVA de importación. Con tipo de documento Normal el IVA es afecto × 12 ÷ 112 y la base es afecto − IVA. Ejemplo: Q 4,491.20 → IVA Q 481.20 y base Q 4,010.00. Con «Sin IVA» o una clasificación sin «Aplicar IVA», el IVA es cero.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "IVA y retenciones",
+   "p": "¿Cómo registro la factura de un pequeño contribuyente?",
+   "r": "Esa factura no da crédito fiscal: usa una clasificación con «Aplicar IVA» desmarcado (por ejemplo «Pequeño contribuyente», en Clasificación compras) o un tipo de documento con cálculo «Sin IVA». La compra queda con IVA Q 0.00 y todo el total como base.",
+   "pantalla": "clasificaciones-compra"
+  },
+  {
+   "tema": "IVA y retenciones",
+   "p": "¿Cómo se registra el IVA de una importación (DUCA)?",
+   "r": "Usa un tipo de documento con cálculo «De importación» (Tipo documento) y escribe en la paleta Desglose fiscal el «IVA importación» y el «DAI (arancel)» de la póliza: el IVA de la compra es el de la póliza, no se extrae del total.",
+   "pantalla": "tipos-documento-compra"
+  },
+  {
+   "tema": "IVA y retenciones",
+   "p": "¿Cómo registro la retención de IVA o ISR que le hago al proveedor?",
+   "r": "Marca «Efectuar retención» en la ficha del proveedor. En la compra abre la paleta Retención, marca «¿Retención?» y escribe el «# Formulario», el «Valor» y la «Fecha» de la constancia (el valor se escribe, no se calcula). «Contabilizar» sin transacción deja la cuenta por pagar en total − retención y lleva la retención a la cuenta cuyo nombre contiene «RETENCIÓN»; la retención no puede pasar del total.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "IVA y retenciones",
+   "p": "¿Cómo se registran las facturas de combustible?",
+   "r": "En la paleta Desglose fiscal escribe los galones de Súper, Regular y Diésel: el IDP se calcula con las tarifas de Parámetros generales y se resta del monto afecto antes de sacar el IVA.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "Notas de crédito",
+   "p": "¿Cómo registro una nota de crédito de un proveedor?",
+   "r": "En Procesar Compras › Notas crédito compras: «Nueva», tipo NOTA DE CRÉDITO, autorización, serie, número y fecha, el proveedor y la «Compra» de referencia, el tipo de ajuste, el detalle («Traer de la factura» o «Concepto»), «Contabilizar», «Guardar» y «Descargar». La opción «Notas de crédito de proveedores» del grupo Órdenes de compra todavía está en construcción.",
+   "pantalla": "notas-credito-compras"
+  },
+  {
+   "tema": "Notas de crédito",
+   "p": "¿Por qué las notas de crédito del archivo de la SAT no se generaron como compras?",
+   "r": "Carga Facturas SAT solo genera compras con las facturas vigentes; las notas, las anuladas y las que no cuadran no se generan. Registra cada nota de crédito en Notas crédito compras ligándola a su factura.",
+   "pantalla": "carga-facturas-sat"
+  },
+  {
+   "tema": "Cuentas por pagar y pagos",
+   "p": "¿Dónde se pagan las compras?",
+   "r": "En Caja y Bancos, con Generación cheques o Generación transferencias (el botón «Pagar» de Ingreso de compras te lleva). Al pagar baja el saldo de la compra; cuando llega a cero queda Pagada.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "Cuentas por pagar y pagos",
+   "p": "¿Qué es una contraseña de pago?",
+   "r": "Es el comprobante que se entrega al proveedor cuando se le reciben sus facturas: lleva los documentos recibidos y la fecha estimada de pago. Se registra, se «Autoriza», se imprime con «Imprimir contraseña» y se liquida cuando sus compras ya están pagadas («Liquidar contraseñas» liquida todas las que ya lo están).",
+   "pantalla": "contrasenas-pago"
+  },
+  {
+   "tema": "Cuentas por pagar y pagos",
+   "p": "¿Cómo aplico un anticipo que ya le pagué al proveedor?",
+   "r": "En Regularización anticipos: «Nueva», la cuenta de anticipo y la cuenta a operar, «Obtener documentos» (cheques y notas de débito con saldo), «Agregar compra» por cada compra que se liquida, «Registrar» y «Procesar». La póliza sale con la fecha final: debe cuenta a operar, haber cuenta de anticipo.",
+   "pantalla": "regularizacion-anticipos"
+  },
+  {
+   "tema": "Cuentas por pagar y pagos",
+   "p": "¿Qué reporte uso para programar los pagos?",
+   "r": "Antigüedad de saldos: muestra lo que vence en los próximos 7 días, el saldo vencido por tramos y alerta los proveedores con más de 120 días de mora. También sirve Consolidado CXP mensual con el tipo de fecha ESTIMADA PAGO.",
+   "pantalla": "cxp-antiguedad"
+  },
+  {
+   "tema": "Cuentas por pagar y pagos",
+   "p": "¿Cómo saco el estado de cuenta de un proveedor?",
+   "r": "En Cuentas x Pagar › Estado de cuenta proveedores elige el rango de fechas y el proveedor (vacío = todos): muestra saldo anterior, compras, pagos, saldo final y antigüedad, detallado o resumido, en PDF o Excel.",
+   "pantalla": "cxp-estado"
+  },
+  {
+   "tema": "Cuentas por pagar y pagos",
+   "p": "¿Por qué el saldo de una compra en «CXP por periodo» es distinto del que veo en el Consolidado CXP mensual?",
+   "r": "El Consolidado mensual y el general muestran el saldo pendiente actual. «CXP por periodo» reconstruye el saldo a la «Fecha final»: al valor de la compra le resta solo los abonos registrados hasta esa fecha, y cuenta la mora hasta esa fecha en lugar de hoy.",
+   "pantalla": "cxp-periodo"
+  },
+  {
+   "tema": "Cuentas por pagar y pagos",
+   "p": "¿Por qué los días de mora de Antigüedad de saldos no coinciden con el reporte de Cuentas por pagar?",
+   "r": "Si la compra no tiene fecha de vencimiento, Antigüedad de saldos la calcula con la fecha del documento más los días de crédito del proveedor (y lo avisa en las alertas), mientras que el reporte de Cuentas por pagar la cuenta desde la fecha del documento. Además, Antigüedad permite contar los días desde la fecha del documento y usa tramos hasta más de 180 días.",
+   "pantalla": "cxp-antiguedad"
+  },
+  {
+   "tema": "Carga SAT y FEL",
+   "p": "¿Cómo cargo las facturas recibidas que trae la SAT?",
+   "r": "Descarga de la Agencia Virtual («Consulta de DTE») las facturas recibidas en .xls, .xlsx o .csv y súbelas en Procesos › Carga Facturas SAT. Clasifica cada factura y su cuenta, revisa su detalle contable, elige el destino (Compras o Caja chica) y presiona «Generar facturas».",
+   "pantalla": "carga-facturas-sat"
+  },
+  {
+   "tema": "Carga SAT y FEL",
+   "p": "¿Puedo cargar las facturas con el PDF?",
+   "r": "No: el PDF no trae los datos certificados. Usa el XML de la factura (sueltos o en un .zip, hasta 3,000 documentos) en Carga XML FEL; se valida la certificación, que el NIT de la empresa venga como receptor, las repetidas y las anulaciones, y luego se clasifican en Carga Facturas SAT.",
+   "pantalla": "carga-xml-fel"
+  },
+  {
+   "tema": "Carga SAT y FEL",
+   "p": "¿Cómo compruebo que mis compras coinciden con lo que reporta la SAT?",
+   "r": "En Procesos › Operaciones SAT elige año y mes: cada compra sale REGISTRADA o SIN REGISTRAR según coincidan NIT, serie y número con un DTE vigente del archivo cargado, y al final se listan los DTE de la SAT que aún no están en compras.",
+   "pantalla": "operaciones-sat-compras"
+  },
+  {
+   "tema": "Carga SAT y FEL",
+   "p": "¿Qué pasa si vuelvo a cargar un archivo de la SAT con facturas que ya había cargado?",
+   "r": "Las facturas con el mismo número de autorización en la empresa no se duplican: solo se actualizan sus datos y conservan la clasificación y la cuenta que ya les habías puesto.",
+   "pantalla": "carga-facturas-sat"
+  },
+  {
+   "tema": "Carga SAT y FEL",
+   "p": "En Operaciones SAT, ¿qué significa que una compra diga «SIN REGISTRAR»?",
+   "r": "Que su NIT, serie y número no coinciden con ningún DTE vigente del último archivo de facturas recibidas cargado en Carga Facturas SAT. Revisa que el archivo del mes esté cargado y completo, y que la compra tenga bien escritos el NIT, la serie y el número. El indicador «Sin registrar» es lo contrario: DTE de la SAT que no tienen compra ni documento de caja chica.",
+   "pantalla": "operaciones-sat-compras"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Dónde veo los movimientos y el costo de un producto?",
+   "r": "En Mantenimientos › Inventarios › Kardex de Productos: entradas, salidas, existencia y costo por bodega con su documento de origen; en medicamentos y perecederos también lote y vencimiento.",
+   "pantalla": "kardex-productos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo comparo los precios de mis proveedores?",
+   "r": "En Mantenimientos › Precios › Listas de precios de proveedores: sin proveedor muestra el ranking general; con un proveedor, su último precio y promedio por producto contra el mejor precio de los demás, su posición y el ahorro posible.",
+   "pantalla": "precios-proveedores"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Qué reporte me da lo comprado a cada proveedor en el año?",
+   "r": "Reportes y gráficas › Compras por proveedor: total y participación de cada proveedor en el rango de fechas (resumido) o sus documentos (detallado), en PDF o Excel. Solo cuenta compras activas, convertidas a quetzales.",
+   "pantalla": "compras-por-proveedor"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo se calcula el costo promedio en el Kardex de Productos?",
+   "r": "Es un promedio ponderado en orden cronológico: cada entrada suma su cantidad por su costo unitario y recalcula el promedio (valor total ÷ existencia); las salidas no cambian el promedio, solo bajan la existencia y el costo total. Con «Fecha inicial» se ve la fila «Saldo al … (antes de la fecha inicial)» con la existencia de partida.",
+   "pantalla": "kardex-productos"
+  },
+  {
+   "tema": "Permisos y errores comunes",
+   "p": "¿Por qué no veo los botones Nueva, Agregar, Modificar o Guardar?",
+   "r": "Las pantallas de compras solo se editan con rol administrador o superadministrador; los demás usuarios las ven en consulta. Pide el cambio de rol en Administración."
+  },
+  {
+   "tema": "Permisos y errores comunes",
+   "p": "¿Qué significa «… no es una cuenta de movimiento»?",
+   "r": "La cuenta escrita no existe en el catálogo vigente de la empresa o es una cuenta mayor. Elige una cuenta de detalle (de movimiento) de la lista; pasa lo mismo con los centros de costo."
+  },
+  {
+   "tema": "Permisos y errores comunes",
+   "p": "¿Por qué no aparecen los proveedores, productos o bodegas de otra empresa?",
+   "r": "Cada empresa (localidad) tiene sus propios proveedores, productos, bodegas y correlativos. Cambia la «Empresa» en la pantalla; solo Clasificación compras y Tipo documento son tablas generales para todas."
   }
  ]
 }

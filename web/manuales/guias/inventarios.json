@@ -13,17 +13,19 @@
   ],
   "ejemplo": {
    "columnas": [
-    "No.",
+    "Clasificación",
     "Descripción",
     "Siglas",
-    "Libro de compras",
-    "IVA"
+    "Libro compras",
+    "IVA",
+    "Inventarios"
    ],
    "filas": [
     [
      "1",
      "Bienes",
      "BIEN",
+     "Sí",
      "Sí",
      "Sí"
     ],
@@ -32,23 +34,27 @@
      "Servicios",
      "SERV",
      "Sí",
-     "Sí"
+     "Sí",
+     "No"
     ],
     [
      "3",
      "Combustibles",
      "COMB",
      "Sí",
-     "Sí"
+     "Sí",
+     "No"
     ],
     [
      "4",
      "Pequeño contribuyente",
      "PEQ",
      "Sí",
-     "No"
+     "No",
+     "Sí"
     ]
-   ]
+   ],
+   "nota": "Solo las compras de una clasificación con «Aplica inventarios» cargan sus artículos a la bodega y salen en Inventarios › Registros › Movimientos › Entradas."
   },
   "elementos": [
    {
@@ -163,28 +169,39 @@
   ],
   "ejemplo": {
    "columnas": [
-    "No.",
-    "Tipo",
-    "Cálculo IVA",
-    "Recibo"
+    "Tipo documento",
+    "Descripción",
+    "Cálculo del IVA",
+    "Es recibo",
+    "Activo"
    ],
    "filas": [
     [
      "1",
      "Factura electrónica",
-     "Incluido 12 %",
-     "No"
+     "Normal (incluido)",
+     "No",
+     "Sí"
     ],
     [
      "2",
      "Factura especial",
-     "Retiene IVA",
-     "No"
+     "Normal (incluido)",
+     "No",
+     "Sí"
     ],
     [
      "3",
      "Recibo",
      "Sin IVA",
+     "Sí",
+     "Sí"
+    ],
+    [
+     "4",
+     "DUCA",
+     "De importación",
+     "No",
      "Sí"
     ]
    ]
@@ -284,21 +301,30 @@
   ],
   "ejemplo": {
    "columnas": [
-    "Código",
-    "Descripción"
+    "Tipo",
+    "Descripción",
+    "Activo"
    ],
    "filas": [
     [
-     "UN",
-     "Unidad"
+     "1",
+     "Unidad",
+     "Sí"
     ],
     [
-     "CJ",
-     "Caja"
+     "2",
+     "Caja",
+     "Sí"
     ],
     [
-     "FR",
-     "Frasco"
+     "3",
+     "Frasco",
+     "Sí"
+    ],
+    [
+     "4",
+     "Kilogramo",
+     "No"
     ]
    ]
   },
@@ -356,7 +382,27 @@
     ]
    }
   ],
-  "notaElementos": "Con muchas medidas la lista se reparte en hasta tres columnas para verlas sin desplazarse."
+  "notaElementos": "Con muchas medidas la lista se reparte en hasta tres columnas para verlas sin desplazarse.",
+  "parametros": [
+   [
+    "Catálogo por empresa",
+    "Una lista por localidad",
+    "Empresa elegida",
+    "Cada empresa tiene su propio catálogo; es el mismo que usan Compras y Facturación/Ventas."
+   ],
+   [
+    "Activo",
+    "Marcada / desmarcada",
+    "Marcada",
+    "Las medidas inactivas dejan de ofrecerse en la ficha de los productos."
+   ],
+   [
+    "Medida por omisión",
+    "La activa que empieza con «UNIDAD»",
+    "Automática",
+    "Se propone al crear un artículo nuevo en Productos y servicios."
+   ]
+  ]
  },
  "clasificaciones-y-tipos": {
   "puntos": [
@@ -579,17 +625,25 @@
   ],
   "ejemplo": {
    "columnas": [
-    "Código",
-    "Presentación"
+    "#",
+    "Descripción",
+    "Activo"
    ],
    "filas": [
     [
      "1",
-     "Caja x 10 tabletas"
+     "Caja x 10 tabletas",
+     "Sí"
     ],
     [
      "2",
-     "Frasco 120 ml"
+     "Frasco 120 ml",
+     "Sí"
+    ],
+    [
+     "3",
+     "Sin presentación",
+     "Sí"
     ]
    ]
   },
@@ -646,6 +700,26 @@
      ]
     ]
    }
+  ],
+  "parametros": [
+   [
+    "Catálogo por empresa",
+    "Una lista por localidad",
+    "Empresa elegida",
+    "Es el mismo catálogo que usan Compras y Facturación/Ventas."
+   ],
+   [
+    "Activo",
+    "Marcada / desmarcada",
+    "Marcada",
+    "Las presentaciones inactivas dejan de ofrecerse en la ficha del producto."
+   ],
+   [
+    "Presentación por omisión",
+    "La activa llamada «Sin presentación» (o la primera activa)",
+    "Automática",
+    "Se propone al crear un artículo nuevo."
+   ]
   ]
  },
  "tipos-de-precio": {
@@ -661,29 +735,42 @@
    "Presiona «Guardar cambios (n)»; con factor Normal el precio = costo × (1 + % utilidad) × (1 − % descuento)."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Tipos de precio de {empresa}",
    "columnas": [
-    "Código",
-    "Tipo de precio",
-    "% utilidad",
-    "% descuento",
-    "Estado"
+    "Tipo precio",
+    "Descripción",
+    "% Utilidad",
+    "% Descuento",
+    "Factor precios",
+    "Activo"
    ],
    "filas": [
     [
      "1",
      "PÚBLICO",
-     "40 %",
-     "0 %",
-     "Activo"
+     "40.00",
+     "0.00",
+     "Normal (sobre costo)",
+     "Sí"
     ],
     [
      "2",
      "MAYORISTA",
-     "25 %",
-     "5 %",
-     "Activo"
+     "25.00",
+     "5.00",
+     "Normal (sobre costo)",
+     "Sí"
+    ],
+    [
+     "3",
+     "PRECIO OFERTA",
+     "0.00",
+     "0.00",
+     "Precio fijo",
+     "Sí"
     ]
-   ]
+   ],
+   "nota": "Con costo Q 32.15: PÚBLICO = 32.15 × 1.40 = Q 45.01; MAYORISTA = 32.15 × 1.25 × 0.95 = Q 38.18; PRECIO OFERTA se escribe en cada producto (pestaña Precios)."
   },
   "elementos": [
    {
@@ -2441,8 +2528,9 @@
  },
  "entradas": {
   "puntos": [
-   "Productos que ingresan por compras y por ajustes de compras (notas de proveedores; la devolución al proveedor resta).",
-   "Vistas: detalle, por producto, por proveedor y por documento.",
+   "Productos que ingresan por compras activas y por ajustes de compras (notas de proveedores operadas; la nota de crédito por devolución al proveedor resta).",
+   "Vistas: detalle (líneas), por producto, por proveedor y por documento; el PDF y el Excel salen con la vista y los parámetros elegidos.",
+   "Los documentos en otra moneda se valúan en quetzales con el tipo de cambio de cada compra o nota.",
    "Muestra las entradas por compras y por notas de proveedores; las pólizas de importación ingresadas a bodega no salen aquí: se consultan en el Kardex y en Importaciones y exportaciones › Procesos › Importaciones › Integración con inventarios."
   ],
   "pasos": [
@@ -2456,40 +2544,58 @@
    "Presiona «PDF» o «Excel»; «Regresar» vuelve a la pantalla anterior."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Entradas del 01/{mes}/{anio} al {hoy} (vista Detalle)",
    "columnas": [
     "Fecha",
+    "Tipo",
+    "No.",
     "Documento",
     "Proveedor",
     "Producto",
+    "Lote",
     "Cantidad",
-    "Valor"
+    "Costo unit.",
+    "Valor Q"
    ],
    "filas": [
     [
-     "02/11/{anio}",
-     "Compra C-0981",
+     "02/{mes}/{anio}",
+     "Compra",
+     "{compra}",
+     "A-4521",
      "{proveedor}",
      "{producto}",
+     "L2406",
      "100",
-     "Q 3,215.00"
+     "32.15",
+     "3,215.00"
     ],
     [
      "{hoy}",
-     "NC proveedor",
+     "N. crédito (devolución)",
+     "58",
+     "NC-0112",
      "{proveedor}",
      "{producto}",
+     "L2406",
      "-10",
-     "Q -321.50"
+     "32.15",
+     "-321.50"
     ]
    ],
    "totales": [
+    "Total · 2 línea(s)",
     "",
     "",
     "",
-    "Total",
+    "",
+    "",
+    "",
     "90",
-    "Q 2,893.50"
-   ]
+    "",
+    "2,893.50"
+   ],
+   "nota": "La devolución al proveedor resta cantidad y valor; la nota de débito solo suma valor a las entradas."
   },
   "voz": "Entradas del período: noventa unidades netas por dos mil ochocientos noventa y tres quetzales con cincuenta centavos.",
   "elementos": [
@@ -2758,52 +2864,71 @@
  },
  "salidas": {
   "puntos": [
-   "Productos que salen por ventas (facturas vigentes) y ajustes de ventas (notas; la devolución del cliente resta, los descuentos solo ajustan el valor)."
+   "Productos que salen por ventas (facturas no anuladas) y ajustes de ventas (notas de clientes no anuladas): la devolución del cliente resta cantidad y valor; el descuento y la nota de débito solo cambian el valor (cantidad 0).",
+   "Vistas: detalle (líneas), por producto, por cliente y por documento; el PDF y el Excel salen con la vista y los parámetros elegidos.",
+   "El valor es el de venta (precio de la factura), no el costo: el costo de las salidas se consulta en el Kardex con costos y en Rotación."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Movimientos › Salidas y elige la «Empresa» ({empresa}).",
-   "Escribe «Fecha inicial» y «Fecha final».",
-   "Escribe el «Cliente» o déjalo vacío para todos.",
-   "Agrega los «Productos» a consultar (vacío = todos).",
+   "Escribe «Fecha inicial» y «Fecha final» (por omisión, del día 1 del mes a hoy).",
+   "Escribe el «Cliente» (código, documento o nombre) o déjalo vacío para todos.",
+   "En «Productos» agrega uno o varios (código, código de barras o nombre); «Todos» los quita.",
    "Elige la «Bodega» y el «Tipo documento» (ventas, ajustes de ventas o todos).",
    "Elige la «Vista»: detalle, por producto, por cliente o por documento.",
-   "Revisa los indicadores y el detalle.",
-   "Presiona «PDF» o «Excel»."
+   "Revisa los indicadores y el detalle; el total sale al pie.",
+   "Presiona «PDF» o «Excel»; «Regresar» vuelve a la pantalla anterior."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Salidas del 01/{mes}/{anio} al {hoy} (vista Detalle)",
    "columnas": [
     "Fecha",
+    "Tipo",
+    "No.",
     "Documento",
     "Cliente",
     "Producto",
+    "Lote",
     "Cantidad",
-    "Valor"
+    "Precio unit.",
+    "Valor Q"
    ],
    "filas": [
     [
      "{hoy}",
-     "FE-7082",
+     "Factura",
+     "{factura}",
+     "FEL-7082",
      "{cliente}",
      "{producto}",
+     "L2406",
      "10",
-     "Q 450.00"
+     "45.00",
+     "450.00"
     ],
     [
      "{hoy}",
+     "N. crédito (devolución)",
+     "215",
      "NC-215",
      "{cliente}",
      "{producto}",
+     "L2406",
      "-2",
-     "Q -90.00"
+     "45.00",
+     "-90.00"
     ]
    ],
    "totales": [
+    "Total · 2 línea(s)",
     "",
     "",
     "",
-    "Total",
+    "",
+    "",
+    "",
     "8",
-    "Q 360.00"
+    "",
+    "360.00"
    ]
   },
   "voz": "Salidas del período: ocho unidades netas por trescientos sesenta quetzales.",
@@ -3073,7 +3198,8 @@
  },
  "vencimiento-productos": {
   "puntos": [
-   "Productos vencidos y por vencer (3, 6, 12 o 18 meses) por bodega, con lote, vencimiento, fabricación, días para vencer, existencia del lote, costo y valor."
+   "Productos vencidos y por vencer (3, 6, 12 o 18 meses) por bodega, con lote, vencimiento, fabricación, días para vencer, existencia del lote, costo y valor.",
+   "Solo aparecen los lotes con fecha de vencimiento; para corregir un vencimiento mal escrito usa Ajustes al inventario por lotes."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Movimientos › Vencimiento de productos y elige la «Empresa» ({empresa}).",
@@ -3309,12 +3435,14 @@
     "{hoy}",
     "Los días y la clasificación se calculan a la fecha de hoy."
    ]
-  ]
+  ],
+  "nota": "La existencia por lote sale de todos los movimientos de inventario (compras, ventas, notas, traslados, ajustes y tomas físicas); un lote sin fecha de vencimiento no aparece en esta pantalla."
  },
  "traslados-entre-bodegas": {
   "puntos": [
    "Traslado de productos de una bodega a otra con el mismo lote y vencimiento; filtros de estado y fechas, pestañas Productos y Listado de traslados.",
-   "Estados: REGISTRADO (se modifica) → OPERADO («Operar traslado» mueve el inventario); «Revertir traslado» lo deshace; «Anular traslado» con motivo."
+   "Estados: REGISTRADO (se modifica) → OPERADO («Operar traslado» mueve el inventario); «Revertir traslado» lo deshace; «Anular traslado» con motivo.",
+   "El traslado no cambia el costo promedio de la empresa: sale y entra al mismo costo; en el kardex queda SALIDA - TRASLADO en la bodega origen e INGRESO - TRASLADO en la destino."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Traslados y ajustes › Traslados entre bodegas y elige la «Empresa» ({empresa}).",
@@ -3329,22 +3457,42 @@
   "ejemplo": {
    "titulo": "Ejemplo · Traslado de {bodega} a Sala de ventas",
    "columnas": [
-    "Producto",
+    "ID",
+    "Código producto",
+    "Nombre producto",
     "Lote",
     "Vence",
-    "Cantidad",
-    "Costo",
-    "Valor"
+    "Exist. origen",
+    "Cantidad"
    ],
    "filas": [
     [
+     "1024",
+     "{codigoProducto}",
      "{producto}",
      "L2406",
-     "06/2028",
-     "20",
-     "Q 32.15",
-     "Q 643.00"
+     "30/06/2028",
+     "108",
+     "20"
+    ],
+    [
+     "1187",
+     "JRB-120",
+     "Jarabe 120 ml",
+     "J1180",
+     "31/01/2027",
+     "42",
+     "12"
     ]
+   ],
+   "totales": [
+    "2 producto(s)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "32"
    ]
   },
   "resultado": {
@@ -3668,37 +3816,61 @@
     "PDF",
     "Salida de «Imprimir»."
    ]
-  ]
+  ],
+  "nota": "Solo los usuarios con rol administrador o superadministrador ven «Nuevo», «Modificar», operar, revertir y anular; los demás consultan e imprimen. Los documentos del sistema anterior muestran «Sistema anterior» en lugar de revertir."
  },
  "ajustes-por-lotes": {
   "puntos": [
-   "Cambia el lote (fabricación y vencimiento) de una cantidad de producto en la bodega, con su motivo y costo."
+   "Cambia el lote (fabricación y vencimiento) de una cantidad de producto en la bodega, con su motivo y costo.",
+   "No cambia la existencia total del producto ni su costo promedio: la cantidad sale del lote inicial (SALIDA - AJUSTE DE LOTE) y entra al nuevo lote (INGRESO - AJUSTE DE LOTE).",
+   "Estados: REGISTRADO → OPERADO con «Procesar ajuste»; «Revertir ajuste» deshace el movimiento y «Anular ajuste» cancela un documento registrado con su motivo."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Traslados y ajustes › Ajustes al inventario por lotes y elige la «Empresa» ({empresa}).",
-   "Presiona «Nuevo» y elige la «Bodega *» y el «Motivo ajuste *» («+» crea uno).",
-   "En «Agregar producto» busca el artículo; elige el «Lote inicial» con su fabricación y vencimiento.",
-   "Escribe el «Nuevo lote» con su fabricación y vencimiento, la «Cantidad» y el «Costo unit.».",
-   "Escribe las «Observaciones» y presiona «Registrar».",
-   "Presiona «Procesar ajuste» y confirma.",
-   "Imprime con «Imprimir»; «Revertir ajuste» o «Anular ajuste» si hace falta."
+   "Presiona «Nuevo», revisa la «Fecha» y elige la «Bodega *» y el «Motivo ajuste *» (se propone el que contiene LOTE; «+» crea uno).",
+   "En «Agregar producto» busca el artículo (código, código de barras o nombre); se propone el lote que vence primero.",
+   "Elige el «Lote inicial» de la lista (muestra existencia y vencimiento) y revisa su fabricación, vencimiento y «Exist.».",
+   "Escribe el «Nuevo lote» (obligatorio) con su fabricación y vencimiento, la «Cantidad» y el «Costo unit.».",
+   "Escribe las «Observaciones» y presiona «Registrar» (queda REGISTRADO); «Modificar» permite corregirlo.",
+   "Presiona «Procesar ajuste» y confirma; si el lote inicial no tiene existencia suficiente, el sistema avisa y pide confirmación.",
+   "Imprime con «Imprimir» (PDF o EXCEL); «Revertir ajuste» (operado) o «Anular ajuste» (registrado) si hace falta."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Corrección de lote en {bodega}",
    "columnas": [
     "Producto",
-    "Lote anterior",
-    "Lote nuevo",
-    "Vence nuevo",
-    "Cantidad"
+    "Nombre producto",
+    "Lote inicial",
+    "Vencimiento",
+    "Nuevo lote",
+    "Vencimiento (nuevo)",
+    "Cantidad",
+    "Costo unit.",
+    "Costo total"
    ],
    "filas": [
     [
+     "{codigoProducto}",
      "{producto}",
      "L2406",
+     "30/06/2027",
      "L2406B",
-     "06/2028",
-     "12"
+     "30/06/2028",
+     "12",
+     "32.15",
+     "385.80"
     ]
+   ],
+   "totales": [
+    "1 producto(s)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "12",
+    "Total",
+    "385.80"
    ]
   },
   "elementos": [
@@ -4009,11 +4181,41 @@
     "PDF",
     "Salida de «Imprimir»."
    ]
-  ]
+  ],
+  "nota": "Solo los usuarios con rol administrador o superadministrador ven «Nuevo», «Modificar», operar, revertir y anular; los demás consultan e imprimen. Los documentos del sistema anterior muestran «Sistema anterior» en lugar de revertir.",
+  "resultado": {
+   "titulo": "Resultado en el kardex de {producto}",
+   "columnas": [
+    "Movimiento",
+    "Lote",
+    "Cantidad",
+    "Exist. lote",
+    "Exist. producto"
+   ],
+   "filas": [
+    [
+     "SALIDA - AJUSTE DE LOTE",
+     "L2406",
+     "-12",
+     "76",
+     "108"
+    ],
+    [
+     "INGRESO - AJUSTE DE LOTE",
+     "L2406B",
+     "12",
+     "12",
+     "108"
+    ]
+   ],
+   "nota": "La existencia del producto sigue en 108 y el costo promedio no cambia; solo se mueven las unidades de un lote a otro."
+  }
  },
  "ajustes-por-producto": {
   "puntos": [
-   "Añade o disminuye existencias de una bodega con su motivo, justificación, lote y costo."
+   "Añade o disminuye existencias de una bodega con su motivo, justificación, lote, fechas y costo (mermas, roturas, sobrantes, consumo interno…).",
+   "Estados: REGISTRADO → OPERADO con «Aplicar ajuste»; «Revertir ajuste» deshace el movimiento y «Anular ajuste» cancela un documento registrado con su motivo.",
+   "En el kardex queda INGRESO - AJUSTE (añadir) o SALIDA - AJUSTE (disminuir); el ajuste que añade con costo entra al costo promedio."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Traslados y ajustes › Ajustes al inventario por producto y elige la «Empresa» ({empresa}).",
@@ -4365,12 +4567,34 @@
     "PDF",
     "Salida de «Imprimir»."
    ]
-  ]
+  ],
+  "nota": "Solo los usuarios con rol administrador o superadministrador ven «Nuevo», «Modificar», operar, revertir y anular; los demás consultan e imprimen. Los documentos del sistema anterior muestran «Sistema anterior» en lugar de revertir.",
+  "resultado": {
+   "titulo": "Resultado en el kardex de {producto} ({bodega})",
+   "columnas": [
+    "Movimiento",
+    "Lote",
+    "Cantidad",
+    "Costo unitario",
+    "Exist. producto"
+   ],
+   "filas": [
+    [
+     "SALIDA - AJUSTE",
+     "L2406",
+     "-3",
+     "32.15",
+     "105"
+    ]
+   ],
+   "nota": "Antes del ajuste había 108 unidades; el ajuste por merma deja 105."
+  }
  },
  "devoluciones-reingresos": {
   "puntos": [
    "Notas por devolución (sale producto) o reingreso (entra producto): tipo de nota, compra de ingreso, referencia y justificación.",
-   "Estados: REGISTRADO → OPERADO con «Aplicar a inventario»; «Revertir aplicación» lo deshace y «Anular nota» la cancela con motivo."
+   "Estados: REGISTRADO → OPERADO con «Aplicar a inventario»; «Revertir aplicación» lo deshace y «Anular nota» la cancela con motivo.",
+   "En el kardex queda SALIDA - DEVOLUCIÓN (devolución) o INGRESO - REINGRESO (reingreso). Las notas de crédito y débito de proveedores y clientes se registran en Compras y en Facturación/Ventas y mueven el inventario por su cuenta."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Traslados y ajustes › Devoluciones y reingresos y elige la «Empresa» ({empresa}).",
@@ -4382,20 +4606,37 @@
    "Imprime la nota con «Imprimir»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Devolución a {proveedor} de la compra {compra}",
    "columnas": [
     "Producto",
+    "Nombre producto",
     "Lote",
+    "Vencimiento",
     "Cantidad",
-    "Referencia"
+    "Costo unit.",
+    "Costo total"
    ],
    "filas": [
     [
+     "{codigoProducto}",
      "{producto}",
      "L2406",
+     "30/06/2028",
      "4",
-     "C-0981"
+     "32.15",
+     "128.60"
     ]
-   ]
+   ],
+   "totales": [
+    "1 producto(s)",
+    "",
+    "",
+    "",
+    "4",
+    "Total",
+    "128.60"
+   ],
+   "nota": "Movimiento: Devolución · Compra ingreso: {compra} · Referencia: ND-0045 · Justificación: Producto con empaque defectuoso."
   },
   "elementos": [
    {
@@ -4487,13 +4728,13 @@
       "Bodega *",
       "Lista",
       "{bodega}",
-      "Bodega del ajuste."
+      "Bodega de donde sale o a donde vuelve el producto."
      ],
      [
       "Tipo nota *",
       "Lista",
       "DEVOLUCIÓN A PROVEEDOR",
-      "Tipo de nota; «+» agrega uno nuevo."
+      "Motivo del catálogo de motivos de ajuste (se propone el que empieza con DEVOLUCIÓN); «+» agrega uno nuevo."
      ],
      [
       "Movimiento",
@@ -4650,8 +4891,8 @@
      [
       "Bodega / Motivo",
       "Columna",
-      "{bodega} · MERMA",
-      "Bodega y motivo."
+      "{bodega} · DEVOLUCIÓN A PROVEEDOR",
+      "Bodega y tipo de nota."
      ],
      [
       "Movimiento",
@@ -4729,7 +4970,8 @@
     "PDF",
     "Salida de «Imprimir»."
    ]
-  ]
+  ],
+  "nota": "Solo los usuarios con rol administrador o superadministrador ven «Nuevo», «Modificar», operar, revertir y anular; los demás consultan e imprimen. Los documentos del sistema anterior muestran «Sistema anterior» en lugar de revertir."
  },
  "kardex-con-costos": {
   "puntos": [
@@ -4746,9 +4988,9 @@
    "Elige el formato (PDF o EXCEL) y presiona «Imprimir»."
   ],
   "reporte": {
-   "titulo": "Ejemplo · Kardex con costos de {producto}",
+   "titulo": "Ejemplo · Kardex con costos de {producto} en {bodega}",
    "columnas": [
-    "Fecha",
+    "Fecha movto.",
     "Movimiento",
     "Docto. físico",
     "Cant. ingreso",
@@ -4762,54 +5004,54 @@
    "filas": [
     [
      "01/11/{anio}",
-     "Saldo anterior",
+     "Saldo al 01/11/{anio} (antes de la fecha inicial)",
      "",
      "",
      "",
      "18",
      "",
      "",
-     "Q 31.50",
-     "Q 567.00"
+     "",
+     ""
     ],
     [
-     "02/11/{anio}",
+     "02/11/{anio} 09:15",
      "INGRESO - COMPRA",
      "A-4521",
      "100",
      "",
      "118",
-     "Q 32.15",
-     "Q 3,215.00",
-     "Q 32.05",
-     "Q 3,782.00"
+     "32.15",
+     "3,215.00",
+     "32.05",
+     "3,782.00"
     ],
     [
-     "10/11/{anio}",
+     "10/11/{anio} 16:40",
      "SALIDA - FACTURA",
      "FEL-7082",
      "",
-     "10",
+     "-10",
      "108",
-     "Q 32.05",
-     "Q -320.51",
-     "Q 32.05",
-     "Q 3,461.49"
+     "32.05",
+     "-320.51",
+     "32.05",
+     "3,461.49"
     ],
     [
-     "05/12/{anio}",
-     "Entrada de póliza de importación",
+     "05/12/{anio} 11:00",
+     "INGRESO (póliza de importación)",
      "DUCA GT-25-0412",
      "50",
      "",
      "158",
-     "Q 30.80",
-     "Q 1,540.00",
-     "Q 31.66",
-     "Q 5,001.49"
+     "30.80",
+     "1,540.00",
+     "31.66",
+     "5,001.49"
     ]
    ],
-   "nota": "(567.00 + 3,215.00) ÷ 118 = Q 32.05; salen 10 × 32.0508 = Q 320.51; la póliza entra a su costo liquidado: (3,461.49 + 1,540.00) ÷ 158 = Q 31.66. En pantalla los movimientos van del más reciente al más antiguo."
+   "nota": "Antes del 01/11 había 18 unidades a Q 31.50 (Q 567.00): (567.00 + 3,215.00) ÷ 118 = Q 32.05; salen 10 × 32.0508 = Q 320.51; la póliza entra a su costo liquidado: (3,461.49 + 1,540.00) ÷ 158 = Q 31.66. En pantalla los movimientos van del más reciente al más antiguo."
   },
   "voz": "Kardex con costos de {producto}: ciento cincuenta y ocho unidades, costo promedio de treinta y un quetzales con sesenta y seis centavos y costo total de cinco mil un quetzales con cuarenta y nueve centavos.",
   "elementos": [
@@ -4855,7 +5097,7 @@
       "Fecha inicial",
       "Fecha",
       "01/01/{anio}",
-      "Desde cuándo se listan movimientos; vacía = desde el inicio."
+      "Desde cuándo se listan movimientos; vacía (por omisión) = desde el primer movimiento."
      ],
      [
       "Fecha final",
@@ -4959,14 +5201,14 @@
      [
       "Mov.",
       "Columna",
-      "1",
+      "2",
       "Código del tipo de movimiento."
      ],
      [
       "Movimiento",
       "Columna",
-      "Ingreso de compras",
-      "Tipo de movimiento: verde entradas, rojo salidas."
+      "INGRESO - COMPRA",
+      "Tipo de movimiento (INGRESO - COMPRA, SALIDA - FACTURA, INGRESO - TRASLADO, SALIDA - AJUSTE…): verde entradas, rojo salidas."
      ],
      [
       "Docto. interno",
@@ -5105,12 +5347,13 @@
     "Cada entrada recalcula el promedio; las salidas salen al promedio vigente."
    ]
   ],
-  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total. Las entradas de pólizas de importación se reconocen por la DUCA en «Docto. físico» y la observación «IMPORTACIÓN n · proveedor»."
+  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total. Las entradas de pólizas de importación se reconocen por la DUCA en «Docto. físico» y la observación «IMPORTACIÓN n · proveedor». El costo promedio del kardex se calcula con los movimientos que se ven (la bodega elegida o todas), desde el primer movimiento del producto; por eso, con una sola bodega puede diferir del costo promedio de la empresa que usan Recalcular costo promedio y los reportes de Valuación y Rotación (que no toman en cuenta traslados ni cambios de lote)."
  },
  "kardex-sin-costos": {
   "puntos": [
    "Movimientos de cada producto en bodega con lote, fabricación, vencimiento y existencias por lote y producto.",
-   "Incluye las entradas de pólizas de importación ingresadas a bodega (con su lote y vencimiento, y la DUCA como documento físico) y las salidas de exportaciones."
+   "Incluye las entradas de pólizas de importación ingresadas a bodega (con su lote y vencimiento, y la DUCA como documento físico) y las salidas de exportaciones.",
+   "Es el mismo kardex que «Kardex con costos» sin las columnas de costo: sirve para revisar lotes, vencimientos y existencias sin mostrar valores."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex › Movimiento de Kardex › Kardex sin costos y elige la «Empresa» ({empresa}).",
@@ -5120,35 +5363,43 @@
    "Elige PDF o EXCEL y presiona «Imprimir»."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Kardex sin costos de {producto} en {bodega}",
    "columnas": [
-    "Fecha",
-    "Documento",
+    "Fecha movto.",
+    "Movimiento",
+    "Docto. físico",
+    "Vencimiento",
     "Lote",
-    "Vence",
-    "Entrada",
-    "Salida",
-    "Exist. lote"
+    "Cant. ingreso",
+    "Cant. salida",
+    "Exist. lote",
+    "Exist. producto"
    ],
    "filas": [
     [
-     "02/11/{anio}",
-     "C-0981",
+     "02/11/{anio} 09:15",
+     "INGRESO - COMPRA",
+     "A-4521",
+     "30/06/2028",
      "L2406",
-     "06/2028",
      "100",
      "",
-     "100"
+     "100",
+     "118"
     ],
     [
-     "{hoy}",
-     "FE-7082",
+     "{hoy} 16:40",
+     "SALIDA - FACTURA",
+     "FEL-7082",
+     "30/06/2028",
      "L2406",
-     "06/2028",
      "",
-     "10",
-     "90"
+     "-10",
+     "90",
+     "108"
     ]
-   ]
+   ],
+   "nota": "Antes del 02/11 había 18 unidades de otro lote; el lote L2406 queda con 90 y el producto con 108."
   },
   "voz": "Del lote L dos cuatro cero seis quedan noventa unidades.",
   "elementos": [
@@ -5194,7 +5445,7 @@
       "Fecha inicial",
       "Fecha",
       "01/01/{anio}",
-      "Desde cuándo se listan movimientos; vacía = desde el inicio."
+      "Desde cuándo se listan movimientos; vacía (por omisión) = desde el primer movimiento."
      ],
      [
       "Fecha final",
@@ -5292,13 +5543,13 @@
      [
       "Mov.",
       "Columna",
-      "1",
+      "2",
       "Código del tipo de movimiento."
      ],
      [
       "Movimiento",
       "Columna",
-      "Ingreso de compras",
+      "INGRESO - COMPRA",
       "Tipo de movimiento: verde entradas, rojo salidas."
      ],
      [
@@ -5413,7 +5664,8 @@
  "analisis-costos-local": {
   "puntos": [
    "Compras de cada producto en el periodo con su costo unitario, descuentos y comparativo gráfico entre compras.",
-   "Al lado: descuentos, bonificaciones prorrateadas, notas de crédito, promedio de compras, costo neto promedio, último, mínimo, máximo y la diferencia contra el costo del catálogo."
+   "Al lado: descuentos, bonificaciones prorrateadas, notas de crédito, promedio de compras, costo neto promedio, último, mínimo, máximo y la diferencia contra el costo del catálogo.",
+   "Solo cuenta compras activas del periodo; las compras en otra moneda se convierten a quetzales con su tipo de cambio."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex › Análisis de Costos › Análisis de costos local y elige la «Empresa» ({empresa}).",
@@ -5425,36 +5677,46 @@
    "Presiona «Imprimir»."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Análisis de costos de {producto} (compras del 01/01/{anio} al {hoy})",
    "columnas": [
     "Compra",
+    "Documento",
+    "Fecha",
+    "Proveedor",
     "Cantidad",
-    "Costo unit.",
     "Descuento",
-    "Costo neto"
+    "Costo unitario"
    ],
    "filas": [
     [
-     "C-0981",
+     "{compra}",
+     "A-4521",
+     "{hoy}",
+     "{proveedor}",
      "100",
-     "Q 32.15",
-     "Q 0.00",
-     "Q 32.15"
+     "0.00",
+     "32.15"
     ],
     [
-     "C-0940",
+     "940",
+     "A-4388",
+     "15/08/{anio}",
+     "{proveedor}",
      "80",
-     "Q 33.00",
-     "Q 1.00",
-     "Q 32.00"
+     "80.00",
+     "32.00"
     ]
    ],
    "totales": [
-    "Promedio",
+    "Promedio compras",
+    "",
+    "",
+    "",
     "180",
-    "",
-    "",
-    "Q 32.08"
-   ]
+    "80.00",
+    "32.08"
+   ],
+   "nota": "(3,215.00 + 2,560.00) ÷ 180 = Q 32.08. El costo neto promedio resta además las bonificaciones prorrateadas y las notas de crédito operadas del periodo."
   },
   "voz": "Costo neto promedio de {producto} en compras locales: treinta y dos quetzales con ocho centavos.",
   "elementos": [
@@ -6093,7 +6355,7 @@
       "Guardar",
       "Botón",
       "",
-      "Graba los mínimos y máximos cambiados en el catálogo."
+      "Graba los mínimos y máximos cambiados en la ficha del producto (solo administradores); no acepta un mínimo mayor que el máximo."
      ],
      [
       "PDF / Excel",
@@ -6241,11 +6503,13 @@
     "—",
     "Al guardar se actualiza también la casilla «Punto mínimo» de la ficha."
    ]
-  ]
+  ],
+  "nota": "Los mínimos y máximos son del producto (los mismos de la ficha en Productos y servicios); la bodega solo cambia la existencia contra la que se comparan."
  },
  "costos": {
   "puntos": [
-   "Costo del catálogo contra el último costo y el promedio ponderado de compras, con la diferencia; actualización del costo."
+   "Costo del catálogo contra el último costo y el promedio ponderado de compras, con la diferencia; actualización del costo.",
+   "Usa solo compras activas del periodo (no el kardex) y lista los productos activos; «Aplicar a los visibles» y los botones «Últ.» y «Prom.» solo marcan cambios: el costo del catálogo cambia al presionar «Guardar»."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Control de inventario › Costos y elige la «Empresa» ({empresa}).",
@@ -6257,24 +6521,39 @@
    "Genera «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Costos de productos (compras del último año)",
    "columnas": [
     "Producto",
     "Costo catálogo",
     "Último costo",
-    "Promedio",
+    "Fecha",
+    "Costo promedio",
+    "Compras",
     "Diferencia"
    ],
    "filas": [
     [
      "{producto}",
-     "Q 31.50",
-     "Q 32.15",
-     "Q 32.08",
-     "Q 0.58"
+     "31.50",
+     "32.15",
+     "{hoy}",
+     "32.08",
+     "4",
+     "+1.8 %"
+    ],
+    [
+     "Jarabe 120 ml",
+     "25.00",
+     "27.10",
+     "05/12/{anio}",
+     "26.74",
+     "2",
+     "+7.0 %"
     ]
-   ]
+   ],
+   "nota": "La diferencia es (costo promedio − costo catálogo) ÷ costo catálogo; pasa a rojo arriba de 5 %, como el jarabe."
   },
-  "voz": "El costo de catálogo de {producto} está cincuenta y ocho centavos debajo del promedio de compras.",
+  "voz": "El costo de catálogo de {producto} está uno punto ocho por ciento debajo del promedio de compras.",
   "elementos": [
    {
     "grupo": "Parámetros",
@@ -6808,7 +7087,7 @@
     "Documento a imprimir",
     "Hoja de conteo / Acta de toma física",
     "Hoja en conteo, Acta al cerrar",
-    "La hoja trae columnas para conteo y recuento; el acta trae diferencias y firmas."
+    "La hoja trae columnas para conteo y recuento y 8 renglones en blanco para productos encontrados; el acta trae diferencias, nota y firmas (en PDF)."
    ],
    [
     "Formato",
@@ -6834,7 +7113,8 @@
     "suma 1",
     "Cuánto suma cada lectura del código de barras al conteo."
    ]
-  ]
+  ],
+  "nota": "Con conteo ciego en curso no se imprime el acta (lleva existencias y diferencias): imprime la hoja de conteo. Solo los administradores abren, cuentan, cierran y anulan tomas; una toma cerrada o anulada ya no se modifica."
  },
  "recalcular-costo-promedio": {
   "puntos": [
@@ -7022,8 +7302,8 @@
      [
       "Último aplicado",
       "Columna",
-      "{hoy} · {usuario}",
-      "Historial: último costo aplicado."
+      "32.08 · {hoy} · {usuario}",
+      "Historial: último costo aplicado, su fecha de corte y quién lo aplicó."
      ]
     ]
    }
@@ -7053,7 +7333,8 @@
     "—",
     "Salida del reporte."
    ]
-  ]
+  ],
+  "nota": "Aplicar solo cambia el costo del catálogo de los productos marcados (queda el historial); no modifica los movimientos ya registrados. Solo los administradores ven «Aplicar a los marcados»."
  },
  "cierre-de-inventario": {
   "puntos": [
@@ -7210,7 +7491,56 @@
     "—",
     "Solo si los meses posteriores están abiertos."
    ]
-  ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · Libro de inventarios · Noviembre {anio}",
+   "columnas": [
+    "Código",
+    "Producto",
+    "Existencia",
+    "Costo unitario",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "Bodega 1 · {bodega}",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{codigoProducto}",
+     "{producto}",
+     "108",
+     "32.05",
+     "3,461.49"
+    ],
+    [
+     "JRB-120",
+     "Jarabe 120 ml",
+     "30",
+     "26.50",
+     "795.00"
+    ],
+    [
+     "Subtotal (2)",
+     "",
+     "138",
+     "",
+     "4,256.49"
+    ]
+   ],
+   "totales": [
+    "Total del inventario al 30/11/{anio}",
+    "",
+    "138",
+    "",
+    "4,256.49"
+   ],
+   "nota": "El libro sale agrupado por bodega, con la valuación al costo promedio ponderado y espacio para las firmas del representante legal y del contador."
+  },
+  "nota": "Solo los administradores cierran y reabren meses; un mes se puede cerrar cuando ya terminó. Los demás usuarios consultan e imprimen el libro."
  },
  "existencias-inventario": {
   "puntos": [
@@ -7420,10 +7750,10 @@
     "Solo con existencia o también en cero."
    ],
    [
-    "Costo",
-    "Promedio ponderado perpetuo de la empresa",
+    "Fuente",
+    "Movimientos de inventario hasta la fecha",
     "—",
-    "Los traslados entre bodegas y los cambios de lote no lo mueven."
+    "La existencia se suma por bodega, producto y lote; no depende de cierres ni del catálogo."
    ]
   ],
   "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo."
@@ -7441,26 +7771,84 @@
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Kardex por producto del 01/01/{anio} al {hoy}",
    "columnas": [
-    "Producto",
-    "Saldo inicial",
-    "Entradas",
-    "Salidas",
+    "Fecha",
+    "Tipo de movimiento",
+    "Documento",
+    "Bodega",
+    "Lote",
+    "Entrada",
+    "Salida",
     "Saldo",
-    "Costo prom."
+    "Costo unitario",
+    "Valor saldo"
    ],
    "filas": [
     [
-     "{producto}",
+     "{codigoProducto} · {producto}",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "01/01/{anio}",
+     "SALDO INICIAL",
+     "",
+     "",
+     "",
+     "",
+     "",
      "40",
-     "480",
-     "409",
+     "31.50",
+     "1,260.00"
+    ],
+    [
+     "02/11/{anio}",
+     "INGRESO - COMPRA",
+     "A-4521",
+     "1",
+     "L2406",
+     "100",
+     "",
+     "140",
+     "32.15",
+     "4,475.00"
+    ],
+    [
+     "{hoy}",
+     "SALIDA - FACTURA",
+     "FEL-7082",
+     "1",
+     "L2406",
+     "",
+     "29",
      "111",
-     "Q 32.08"
+     "31.96",
+     "3,548.04"
     ]
-   ]
+   ],
+   "totales": [
+    "Totales (2 movimiento(s))",
+    "",
+    "",
+    "",
+    "",
+    "100",
+    "29",
+    "111",
+    "31.96",
+    "3,548.04"
+   ],
+   "nota": "(1,260.00 + 3,215.00) ÷ 140 = Q 31.96; la salida sale a ese promedio y el saldo de 111 unidades vale 111 × 31.9643 = Q 3,548.04."
   },
-  "voz": "Kardex anual de {producto}: entraron cuatrocientas ochenta unidades, salieron cuatrocientas nueve y quedan ciento once.",
+  "voz": "Kardex de {producto} en el año: saldo inicial de cuarenta unidades, entraron cien, salieron veintinueve y quedan ciento once, con valor de tres mil quinientos cuarenta y ocho quetzales con cuatro centavos.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -8077,5 +8465,387 @@
    ]
   ],
   "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo."
+ },
+ "armar-producto": {
+  "puntos": [
+   "Une varios productos de una bodega en un producto armado (kit o conjunto) en una sola operación: crea el producto (o usa uno que ya existe), despacha los componentes e ingresa el armado al costo de sus componentes.",
+   "Propone el precio de venta de cada tipo de precio activo con la suma de los precios de sus componentes y muestra el margen sobre el costo.",
+   "Si los productos marcados, con sus cantidades, ya forman un producto armado, avisa «Este producto ya existe» y ofrece «Usar este producto» para no repetirlo en el catálogo.",
+   "En el kardex quedan SALIDA - DESPACHO UNIFICACIÓN PRODUCTO en cada componente e INGRESO - ARMADO DE PRODUCTO en el producto armado; el valor del inventario no cambia."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Catálogos › Productos › Armar producto y elige la «Empresa» ({empresa}).",
+   "Elige la «Bodega» ({bodega}): de ella salen los componentes y a ella entra el producto armado.",
+   "Busca en «Buscar: código, código de barras o nombre…»; «Con existencia» muestra solo lo que hay en la bodega y «Marcados» solo lo que ya elegiste.",
+   "Haz clic en cada producto que forma el armado: pasa a la tabla «Componentes» (la «x» de la fila lo quita y «Limpiar» quita todas las marcas).",
+   "Si aparece «Este producto ya existe», presiona «Usar este producto»: se elige el producto armado con esos componentes y solo se confirma el ingreso y el despacho.",
+   "En «Producto armado» elige «Producto nuevo» (escribe «Nombre del producto nuevo», «Código producto», «Clasificación», «Tipo», «Medida», «Presentación» y «Observaciones») o «Producto existente» (escribe el «Producto a armar»).",
+   "Escribe las «Unidades» a armar, la «Fecha» y, en cada componente, la cantidad «Por unidad»; la columna «Total» se calcula sola.",
+   "Revisa la «Existencia»: si un componente no alcanza en la bodega su fila queda en rojo y no se puede armar.",
+   "Corrige el «Costo unit.» de un componente si no es el correcto (por ejemplo, si está en 0.00); con la casilla «Guardar n costo(s) corregido(s) en el catálogo» ese costo queda también en la ficha del componente.",
+   "En «Foto» adjunta la fotografía del producto armado (PNG, JPG o WEBP de hasta 5 MB).",
+   "Revisa el «Costo del armado», el «Costo unitario del producto armado» y el «Precio de venta por unidad» de cada tipo de precio con su margen; corrígelo si hace falta.",
+   "Presiona «Armar producto» (o «Confirmar ingreso y despacho» con un producto existente) y confirma los cuatro pasos: producto, despacho de componentes, ingreso del armado y precios.",
+   "El armado queda en «Armados registrados» con su número; el ícono de código de barras imprime las etiquetas y el ícono de anular lo revierte con motivo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Productos de la bodega (izquierda)",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "01 · {empresa}",
+      "Empresa (localidad) cuyo inventario se usa; agrupada por organización."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "{codigoProducto}",
+      "Filtra por código, código de barras o nombre."
+     ],
+     [
+      "Bodega",
+      "Lista",
+      "1 · {bodega}",
+      "Bodega de salida de los componentes y de ingreso del armado."
+     ],
+     [
+      "Con existencia",
+      "Botón",
+      "Activo",
+      "Muestra solo los productos con existencia en la bodega (activo al abrir)."
+     ],
+     [
+      "Marcados",
+      "Botón",
+      "—",
+      "Muestra solo los productos marcados."
+     ],
+     [
+      "Limpiar",
+      "Botón",
+      "",
+      "Quita todas las marcas."
+     ],
+     [
+      "Código / Producto / Exist. / Costo",
+      "Columna",
+      "{codigoProducto} · {producto} · 25 · 32.15",
+      "Producto con su existencia en la bodega y su costo; clic lo marca como componente."
+     ]
+    ]
+   },
+   {
+    "grupo": "Producto armado",
+    "filas": [
+     [
+      "Producto nuevo / Producto existente",
+      "Opción",
+      "Producto nuevo",
+      "Crea el artículo en el catálogo (con código de barras interno) o usa uno ya creado y actualiza su costo."
+     ],
+     [
+      "Usuario / Fecha / Hora",
+      "Indicador",
+      "{usuario} · {hoy} · 10:15",
+      "Quién y cuándo registra el armado."
+     ],
+     [
+      "Ingreso al inventario / Salida de componentes",
+      "Indicador",
+      "Ingreso Armado de Producto · Despacho Unificación Producto",
+      "Movimientos que se graban en el kardex."
+     ],
+     [
+      "Nombre del producto nuevo",
+      "Texto",
+      "KIT HORNO H20 COMPLETO",
+      "Nombre del artículo que se crea."
+     ],
+     [
+      "Código producto",
+      "Texto",
+      "KIT-H20",
+      "Código del artículo nuevo."
+     ],
+     [
+      "Producto a armar",
+      "Campo",
+      "{producto}",
+      "Con «Producto existente»: el artículo que recibe el ingreso."
+     ],
+     [
+      "Unidades",
+      "Número",
+      "2",
+      "Unidades del producto armado que entran a la bodega."
+     ],
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Fecha de los movimientos del armado."
+     ],
+     [
+      "Clasificación / Tipo / Medida / Presentación",
+      "Lista",
+      "Equipos · Kit · Unidad · Sin presentación",
+      "Datos del artículo nuevo."
+     ],
+     [
+      "Observaciones",
+      "Texto",
+      "Kit para venta por licitación",
+      "Nota del armado."
+     ],
+     [
+      "Foto",
+      "Imagen",
+      "",
+      "Fotografía del producto armado (PNG, JPG o WEBP, hasta 5 MB)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Componentes",
+    "filas": [
+     [
+      "Componentes",
+      "Columna",
+      "{producto}",
+      "Nombre, número de artículo y código del componente."
+     ],
+     [
+      "Por unidad",
+      "Número",
+      "2",
+      "Piezas del componente en cada unidad armada."
+     ],
+     [
+      "Total",
+      "Columna",
+      "4",
+      "Por unidad × unidades a armar."
+     ],
+     [
+      "Existencia",
+      "Columna",
+      "25",
+      "Existencia en la bodega; en rojo si no alcanza."
+     ],
+     [
+      "Costo unit.",
+      "Número",
+      "32.15",
+      "Costo del componente (del catálogo; se puede corregir y queda resaltado)."
+     ],
+     [
+      "Costo total",
+      "Columna",
+      "128.60",
+      "Total × costo unitario."
+     ],
+     [
+      "Guardar n costo(s) corregido(s) en el catálogo",
+      "Casilla",
+      "Sí",
+      "Aparece al corregir un costo; marcada, el costo corregido queda en la ficha del componente."
+     ],
+     [
+      "Costo del armado / Costo unitario del producto armado",
+      "Indicador",
+      "Q 112,677.08 · Q 56,338.54",
+      "Suma de costos y su valor por unidad armada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Precios y botones",
+    "filas": [
+     [
+      "Precio de venta por unidad",
+      "Número",
+      "NORMAL 74,366.89 · 32.0 %",
+      "Un precio por tipo de precio activo con el margen sobre el costo unitario; se propone con la suma de los componentes."
+     ],
+     [
+      "Armar producto / Confirmar ingreso y despacho",
+      "Botón",
+      "",
+      "Hace las cuatro operaciones en una sola transacción (solo administradores)."
+     ],
+     [
+      "Etiqueta",
+      "Botón",
+      "",
+      "Pide cuántas etiquetas y las imprime con el código de barras del producto armado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Armados registrados",
+    "filas": [
+     [
+      "No. / Fecha y hora / Usuario",
+      "Columna",
+      "2 · {hoy} 10:15 · {usuario}",
+      "Número y registro del armado."
+     ],
+     [
+      "Producto armado / Bodega",
+      "Columna",
+      "KIT HORNO H20 COMPLETO · {bodega}",
+      "Producto que ingresó («Producto creado en este armado» si fue nuevo)."
+     ],
+     [
+      "Unidades / Comp. / Costo unit. / Costo total",
+      "Columna",
+      "2 · 3 · 56,338.54 · 112,677.08",
+      "Cantidades y costos del armado."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Vigente",
+      "Vigente o Anulado."
+     ],
+     [
+      "Imprimir etiquetas",
+      "Botón",
+      "",
+      "Etiquetas del producto armado."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Devuelve los componentes a la bodega y saca el producto armado, con motivo; el producto y sus precios se conservan."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Costo de cada componente",
+    "Costo del catálogo / corregido",
+    "Costo del catálogo",
+    "Base del costo del producto armado."
+   ],
+   [
+    "Guardar costos corregidos",
+    "Marcada / desmarcada",
+    "Marcada",
+    "Lleva al catálogo los costos corregidos de los componentes."
+   ],
+   [
+    "Precio sugerido",
+    "Suma de precios de los componentes × cantidad por unidad",
+    "—",
+    "Se puede corregir antes de armar; si un componente no tiene precio en ese tipo, se avisa."
+   ],
+   [
+    "Existencia de componentes",
+    "Debe alcanzar en la bodega",
+    "—",
+    "Si falta existencia no se puede armar."
+   ],
+   [
+    "Producto existente",
+    "Uno del catálogo",
+    "—",
+    "Se actualiza su costo con el del armado y se guardan sus precios."
+   ],
+   [
+    "Anulación",
+    "Con motivo",
+    "—",
+    "Revierte los movimientos del kardex del armado."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Kit de horno armado con 3 componentes (2 unidades)",
+   "columnas": [
+    "Componente",
+    "Por unidad",
+    "Total",
+    "Costo unit. Q",
+    "Costo total Q"
+   ],
+   "filas": [
+    [
+     "HORNO ROTATIVO H20",
+     "1",
+     "2",
+     "45,921.90",
+     "91,843.80"
+    ],
+    [
+     "PARTE DE HORNO H20 (CARRO)",
+     "2",
+     "4",
+     "2,041.45",
+     "8,165.80"
+    ],
+    [
+     "KIT QUEMADOR MAX-40",
+     "1",
+     "2",
+     "6,333.74",
+     "12,667.48"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "112,677.08"
+   ],
+   "nota": "Costo unitario del kit = 112,677.08 ÷ 2 = Q 56,338.54. Precio NORMAL propuesto = 60,616.91 + 2 × 2,694.72 + 8,360.54 = Q 74,366.89 (margen 32.0 %)."
+  },
+  "resultado": {
+   "titulo": "Lo que registra el armado No. 2 en {bodega}",
+   "puntos": [
+    "Producto nuevo KIT HORNO H20 COMPLETO con costo Q 56,338.54 y código de barras interno.",
+    "Kardex de cada componente: SALIDA - DESPACHO UNIFICACIÓN PRODUCTO.",
+    "Kardex del kit: INGRESO - ARMADO DE PRODUCTO, 2 unidades a Q 56,338.54.",
+    "Precios del kit en cada tipo de precio activo."
+   ],
+   "columnas": [
+    "Movimiento",
+    "Producto",
+    "Cantidad",
+    "Costo Q"
+   ],
+   "filas": [
+    [
+     "SALIDA - DESPACHO UNIFICACIÓN PRODUCTO",
+     "HORNO ROTATIVO H20",
+     "-2",
+     "91,843.80"
+    ],
+    [
+     "SALIDA - DESPACHO UNIFICACIÓN PRODUCTO",
+     "PARTE DE HORNO H20 (CARRO)",
+     "-4",
+     "8,165.80"
+    ],
+    [
+     "SALIDA - DESPACHO UNIFICACIÓN PRODUCTO",
+     "KIT QUEMADOR MAX-40",
+     "-2",
+     "12,667.48"
+    ],
+    [
+     "INGRESO - ARMADO DE PRODUCTO",
+     "KIT HORNO H20 COMPLETO",
+     "2",
+     "112,677.08"
+    ]
+   ],
+   "nota": "El valor del inventario no cambia: lo que sale en componentes entra en el producto armado."
+  },
+  "nota": "Requiere los scripts 524 y 525 en Supabase. Solo los administradores arman, anulan y cambian la fotografía; los demás usuarios consultan."
  }
 }

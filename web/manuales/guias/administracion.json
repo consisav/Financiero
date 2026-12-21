@@ -2885,20 +2885,25 @@
  },
  "backup": {
   "puntos": [
-   "Respaldo de la información por organización y localidad en un archivo: Base de datos (SQL), Aplicativo (archivos de la página) o Todo.",
-   "Tres tarjetas resumidas (Alcance y contenido, Programación automática y Destino) que se abren con «Editar» o «Cambiar»; indicadores del historial y el historial de respaldos a todo el alto de la pantalla.",
-   "El respaldo se arma por partes y los automáticos se copian por partes: con bases grandes la pantalla ya no se congela."
+   "Respaldo de la información por organización y localidad: Base de datos (archivos SQL leídos de Supabase), Aplicativo (el repositorio completo de GitHub en un .zip) o Todo.",
+   "La base de datos se guarda por partes: archivos backup_bd_<alcance>_<sello>_parteNN.sql.gz de hasta 25 MB cada uno (parte01, parte02…), que se restauran en orden. Cada parte se escribe en cuanto se llena, así el navegador no se congela con bases grandes.",
+   "Si el backup no termina, el recuadro «El backup no terminó» muestra la causa, el avance (partes guardadas, registros y la tabla donde se detuvo) y cómo proceder; «Continuar backup» sigue desde donde se detuvo sin repetir las partes ya guardadas y «Descartar y empezar de nuevo» borra ese avance. El intento queda en el historial como Error con su detalle.",
+   "El Super Administrador tiene además «Generar backup total»: toda la base de datos (Supabase) y todo el aplicativo (zip del repositorio de GitHub) de todas las organizaciones y localidades, guardado siempre en la carpeta FINANCIERO (D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO), dentro de subcarpetas del día: BK_BDD_DDMMAAAA (base de datos) y BK_APL_DDMMAAAA (aplicativo).",
+   "Los backups automáticos los genera el servidor (Supabase) por partes a la hora programada, aunque nadie esté conectado; al abrir la aplicación se copian a la carpeta de destino (los del Super Administrador, a FINANCIERO › BK_BDD_DDMMAAAA).",
+   "Tres tarjetas resumidas (Alcance y contenido, Programación automática y Destino) que se abren con «Editar» o «Cambiar»; abajo los indicadores y el historial de los últimos 60 respaldos."
   ],
   "pasos": [
    "Entra a Administración › Procesos › Procesos › Backup.",
-   "Revisa el resumen de «Alcance y contenido» (organización, localidad, qué respalda y si va comprimido); para cambiarlo presiona «Editar».",
-   "Elige la «Organización» y la «Localidad (empresa)» («Todas» solo administradores); en «Respaldar» marca Aplicativo, Base de datos o Todo y «Comprimir» si quieres el archivo .gz. Presiona «Cerrar» para volver al resumen.",
-   "En «Destino» presiona «Cambiar» (la primera vez, sin ruta, ya está abierta): escribe el «Directorio o ruta» y presiona «Elegir carpeta…»; en Chrome o Edge el navegador pide permiso una vez y lo recuerda (en otros navegadores el archivo se descarga).",
-   "Presiona «Generar backup ahora»: la barra muestra el avance tabla por tabla y el historial registra tablas, registros, tamaño y resultado.",
-   "Para respaldos automáticos (solo Super Administrador) presiona «Editar» en «Programación automática», marca «Backup automático», elige Diaria, Semanal o Mensual, «Semana del mes», «Día de la semana» y «Hora de ejecución» y presiona «Guardar programación» (la tarjeta vuelve al resumen); «Probar ahora» lo verifica.",
-   "Al abrir la app, a un administrador con permiso de carpeta se le copian solos los backups automáticos de hasta 25 MB. Los demás pendientes se copian con «Copiar a la carpeta» (o «Descargar»); el botón muestra «Copiando…» mientras trabaja.",
-   "Revisa los indicadores (Backups en el historial, Exitosos, Con error, Último, Tamaño del último y Registros del último) y el historial; pasa el puntero sobre el archivo para ver su organización y localidad.",
-   "«Backups en Supabase» abre los respaldos del proyecto en el panel de Supabase."
+   "Revisa el resumen de «Alcance y contenido»; para cambiarlo presiona «Editar»: elige la «Organización» y la «Localidad (empresa)» («Todas» solo administradores; los demás respaldan solo su organización y localidad) y en «Respaldar» marca Aplicativo, Base de datos o Todo; deja «Comprimir» marcado para generar archivos .gz. Presiona «Cerrar» para volver al resumen.",
+   "En «Destino» presiona «Cambiar» (la primera vez, sin ruta, ya está abierta): escribe el «Directorio o ruta (computadora o servidor)», por ejemplo D:\\Respaldos\\Financiero, y presiona «Elegir carpeta…». En Chrome o Edge el navegador pide permiso una vez y recuerda la carpeta; en otros navegadores los archivos se descargan.",
+   "Presiona «Generar backup ahora»: la barra muestra el avance tabla por tabla y la parte que se está escribiendo. Al terminar dice «Backup completo» con la lista de archivos (si la base quedó en varias partes, avisa que se restauran en orden) y el historial registra cada archivo.",
+   "Si aparece «El backup no terminó», lee la causa y los pasos (por ejemplo, conectar de nuevo la unidad, liberar espacio, aceptar el permiso de la carpeta o iniciar sesión en otra pestaña) y presiona «Continuar backup»; si prefieres empezar desde cero, presiona «Descartar y empezar de nuevo».",
+   "Super Administrador: presiona «Generar backup total». La primera vez elige la carpeta FINANCIERO dentro de D:\\BACKUP CLOUDE\\TOTAL (si eliges otra, avisa y no continúa); la base de datos queda en BK_BDD_DDMMAAAA y el zip del repositorio de GitHub en BK_APL_DDMMAAAA del día. Si GitHub no responde, respalda los archivos publicados de la página en un .json.",
+   "Para respaldos automáticos (solo Super Administrador) presiona «Editar» en «Programación automática», marca «Backup automático», elige Diaria, Semanal o Mensual, «Semana del mes», «Día de la semana» y «Hora de ejecución» y presiona «Guardar programación» (toma el alcance elegido en «Alcance y contenido»). «Probar ahora» inicia el automático en el servidor: lo genera por partes en unos minutos y aparece en el historial.",
+   "Al abrir la app, a un administrador con permiso de carpeta se le copian solos los backups automáticos pendientes (hasta 25 MB; al Super Administrador, todos, a la carpeta FINANCIERO). Los demás pendientes se copian con «Copiar a la carpeta» (o «Descargar» en navegadores sin carpetas); el botón muestra «Copiando…» mientras trabaja.",
+   "Revisa los indicadores (Backups en el historial, Exitosos, Con error, Último, Tamaño del último y Registros del último) y el historial; pasa el puntero sobre el archivo para ver su organización y localidad. «Con error» debe quedar en cero.",
+   "«Backups en Supabase» abre los respaldos del proyecto en el panel de Supabase (visible con Base de datos marcada).",
+   "Para restaurar la base, ejecuta las partes en orden (parte01, parte02…) en el SQL Editor de Supabase; para el aplicativo, descomprime el zip y súbelo al repositorio (trae un BACKUP_INFO.txt con el commit y la fecha)."
   ],
   "resultado": {
    "titulo": "Ejemplo · Historial de respaldos",
@@ -2908,6 +2913,7 @@
     "Contenido",
     "Usuario",
     "Archivo",
+    "Ruta",
     "Tablas",
     "Registros",
     "Tamaño",
@@ -2919,39 +2925,67 @@
      "Automático",
      "Base de datos",
      "",
-     "backup_bd_TODAS_TODAS_…_220000.sql",
+     "backup_bd_TODAS_TODAS_…_220000_auto.sql",
+     "D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO\\BK_BDD_…",
      "186",
      "412,880",
      "38.4 MB",
      "Exitoso"
     ],
     [
-     "14/11/{anio} 10:15",
+     "{hoy} 10:15",
      "Manual",
      "Base de datos",
-     "JPEREZ",
-     "01 · EMP1 backup_bd_org01_locEMP1_…_101500.sql.gz",
-     "186",
-     "98,120",
-     "6.9 MB",
+     "{usuario}",
+     "backup_bd_TODAS_TODAS_…_101500_parte01.sql.gz",
+     "D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO\\BK_BDD_…",
+     "120",
+     "250,400",
+     "24.8 MB",
      "Exitoso"
     ],
     [
-     "13/11/{anio} 18:02",
+     "{hoy} 10:15",
+     "Manual",
+     "Base de datos",
+     "{usuario}",
+     "backup_bd_TODAS_TODAS_…_101500_parte02.sql.gz",
+     "D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO\\BK_BDD_…",
+     "66",
+     "162,480",
+     "13.6 MB",
+     "Exitoso"
+    ],
+    [
+     "{hoy} 10:15",
      "Manual",
      "Aplicativo",
-     "JPEREZ",
-     "backup_aplicativo_…_180200.json.gz",
+     "{usuario}",
+     "backup_aplicativo_github_…_101500_a1b2c3d.zip",
+     "D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO\\BK_APL_…",
      "0",
      "0",
-     "2.1 MB",
+     "9.2 MB",
      "Exitoso"
+    ],
+    [
+     "14/11/{anio} 18:02",
+     "Manual",
+     "Base de datos",
+     "{usuario}",
+     "backup_bd_org01_locEMP1_…_180200 (incompleto)",
+     "D:\\Respaldos\\Financiero",
+     "42",
+     "61,300",
+     "0 B",
+     "Error"
     ]
    ],
    "puntos": [
-    "Indicadores: Backups en el historial 3 · Exitosos 3 · Con error 0 · Último {hoy} 22:00 · Tamaño del último 38.4 MB · Registros del último 412,880."
+    "Indicadores: Backups en el historial 5 · Exitosos 4 · Con error 1 · Último {hoy} 22:00 · Tamaño del último 38.4 MB · Registros del último 412,880.",
+    "La fila con Error es un intento que no terminó: su detalle dice la causa, el avance y cómo proceder; se completó después con «Continuar backup» o con un backup nuevo."
    ],
-   "nota": "La etiqueta antes del archivo indica el código de la organización y de la localidad; sin etiqueta, el respaldo es de todas."
+   "nota": "El backup total del Super Administrador separa cada día en BK_BDD_DDMMAAAA (base de datos de Supabase) y BK_APL_DDMMAAAA (aplicativo de GitHub) dentro de la carpeta FINANCIERO."
   },
   "elementos": [
    {
@@ -2961,31 +2995,72 @@
       "Permiso",
       "Indicador",
       "Administrador: puede respaldar todas",
-      "Alcance que permite tu rol."
+      "Alcance que permite tu rol (Super administrador: todas las organizaciones y localidades; demás: «Solo tu organización y localidad»)."
      ],
      [
       "Usuario · fecha y hora",
       "Texto",
-      "JPEREZ · {hoy} 10:15",
-      "Quién genera el respaldo."
+      "{usuario} · {hoy} 10:15",
+      "Quién genera el respaldo; la hora corre en pantalla."
      ],
      [
       "Backups en Supabase",
       "Enlace",
       "",
-      "Abre los respaldos del proyecto en Supabase (con Base de datos marcada)."
+      "Abre los respaldos del proyecto en el panel de Supabase (con Base de datos marcada)."
+     ],
+     [
+      "Generar backup total",
+      "Botón",
+      "",
+      "Solo Super Administrador: toda la base (Supabase) y todo el aplicativo (zip de GitHub) a la carpeta FINANCIERO, en BK_BDD_DDMMAAAA y BK_APL_DDMMAAAA."
      ],
      [
       "Generar backup ahora",
       "Botón",
       "",
-      "Genera el respaldo y lo guarda en la carpeta o lo descarga."
+      "Genera el respaldo del alcance elegido y lo guarda en la carpeta o lo descarga."
      ],
      [
       "Aviso de pendientes",
       "Indicador",
-      "Hay 2 backups automáticos por copiar",
-      "Backups automáticos del servidor aún no copiados; «Copiar a la carpeta» o «Descargar» (muestra «Copiando…» mientras trabaja)."
+      "Hay 2 backups automáticos del servidor por copiar a la carpeta",
+      "Backups automáticos aún no copiados; «Copiar a la carpeta» o «Descargar» (muestra «Copiando…» mientras trabaja)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Avance y errores",
+    "filas": [
+     [
+      "Barra de avance",
+      "Indicador",
+      "Supabase · leyendo partidas · 120,000 de 412,880 registros · parte 2",
+      "Tabla, registros leídos y parte que se está escribiendo."
+     ],
+     [
+      "Backup completo",
+      "Mensaje",
+      "Backup completo en la carpeta FINANCIERO · 3 archivo(s)",
+      "Lista de archivos generados; si la base quedó en varias partes recuerda restaurarlas en orden."
+     ],
+     [
+      "El backup no terminó",
+      "Recuadro",
+      "Causa: Se perdió la conexión con Supabase en la tabla «partidas_detalle».",
+      "Causa, avance (partes guardadas, registros y tabla donde se detuvo), cómo proceder y el detalle técnico."
+     ],
+     [
+      "Continuar backup",
+      "Botón",
+      "",
+      "Sigue desde donde se detuvo sin repetir las partes ya guardadas."
+     ],
+     [
+      "Descartar y empezar de nuevo / Cerrar",
+      "Botón",
+      "",
+      "Borra el avance pendiente y cierra el recuadro."
      ]
     ]
    },
@@ -3014,13 +3089,13 @@
       "Aplicativo",
       "Casilla",
       "☐",
-      "Página, estilos y programas (JSON)."
+      "Repositorio de GitHub en un .zip (páginas, programas, scripts de Supabase y manuales)."
      ],
      [
       "Base de datos",
       "Casilla",
       "✓",
-      "Tablas y registros (SQL)."
+      "Tablas y registros en archivos SQL por partes."
      ],
      [
       "Todo",
@@ -3032,7 +3107,7 @@
       "Comprimir",
       "Casilla",
       "✓",
-      "Genera .sql.gz o .json.gz (si el navegador lo permite)."
+      "Genera .sql.gz (si el navegador lo permite)."
      ]
     ]
    },
@@ -3043,7 +3118,7 @@
       "Resumen y «Editar» / «Cerrar»",
       "Indicador",
       "Activo · Diaria · 22:00 · Próximo {hoy} 22:00 · Último … Exitoso",
-      "Estado, frecuencia y hora, próximo y último backup; «Editar» abre la programación."
+      "Estado, frecuencia y hora, próximo y último backup."
      ],
      [
       "Backup automático activo/inactivo",
@@ -3052,14 +3127,8 @@
       "Activa la programación (solo Super Administrador)."
      ],
      [
-      "Estado",
-      "Indicador",
-      "Programado",
-      "Programado o Sin programar."
-     ],
-     [
       "Diaria / Semanal / Mensual",
-      "Lista",
+      "Opciones",
       "Diaria",
       "Frecuencia."
      ],
@@ -3077,33 +3146,27 @@
      ],
      [
       "Hora de ejecución",
-      "Texto",
+      "Hora",
       "22:00",
       "Hora en que el servidor lo genera."
      ],
      [
-      "Próximo backup / Último backup",
-      "Fecha",
-      "{hoy} 22:00",
-      "Siguiente ejecución y resultado de la última."
-     ],
-     [
       "Qué respalda",
       "Texto",
-      "Base de datos · Todas las organizaciones",
-      "Alcance programado."
+      "Base de datos · Todas las organizaciones · todas las localidades",
+      "Alcance programado; el servidor lo genera por partes y se copia a la carpeta al abrir la app."
      ],
      [
       "Guardar programación",
       "Botón",
       "",
-      "Guarda la programación con el alcance elegido."
+      "Guarda la programación con el alcance elegido en «Alcance y contenido»."
      ],
      [
       "Probar ahora",
       "Botón",
       "",
-      "Genera el backup automático en el servidor para comprobarlo."
+      "Inicia el backup automático en el servidor; aparece en el historial en unos minutos."
      ]
     ]
    },
@@ -3114,19 +3177,19 @@
       "Resumen y «Cambiar» / «Cerrar»",
       "Indicador",
       "D:\\Respaldos\\Financiero · Carpeta Financiero · permiso concedido",
-      "Ruta, carpeta elegida y si hay permiso o no coincide; abierta al inicio si aún no hay ruta."
+      "Ruta, carpeta elegida y si hay permiso o no coincide."
      ],
      [
       "Directorio o ruta (computadora o servidor)",
       "Campo",
       "D:\\Respaldos\\Financiero",
-      "Carpeta destino; se recuerda en esta computadora."
+      "Carpeta destino; se recuerda en esta computadora. En el backup total queda fija en D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO."
      ],
      [
       "Elegir carpeta… / Cambiar carpeta",
       "Botón",
       "",
-      "Elige la carpeta (Chrome o Edge); avisa si no coincide con la ruta."
+      "Elige la carpeta (Chrome o Edge); en el backup total debe llamarse FINANCIERO."
      ]
     ]
    },
@@ -3136,19 +3199,19 @@
      [
       "Backups en el historial",
       "Indicador",
-      "3",
+      "5",
       "Respaldos listados (los 60 más recientes)."
      ],
      [
       "Exitosos",
       "Indicador",
-      "3",
+      "4",
       "Respaldos sin error."
      ],
      [
       "Con error",
       "Indicador",
-      "0",
+      "1",
       "Se resalta si hay alguno."
      ],
      [
@@ -3177,7 +3240,7 @@
      [
       "Fecha y hora",
       "Columna",
-      "{hoy} 23:00",
+      "{hoy} 22:00",
       "Momento del respaldo."
      ],
      [
@@ -3190,49 +3253,49 @@
       "Contenido",
       "Columna",
       "Base de datos",
-      "Tipo de archivo."
+      "Base de datos, Aplicativo o Todo."
      ],
      [
       "Usuario",
       "Columna",
-      "JPEREZ",
+      "{usuario}",
       "Quién lo generó."
      ],
      [
       "Archivo",
       "Columna",
-      "01 · EMP1 backup_bd_org01_locEMP1_….sql.gz",
-      "Nombre del archivo con la etiqueta de organización y localidad (sin etiqueta: todas); al pasar el puntero muestra ambas."
+      "01 · EMP1 backup_bd_org01_locEMP1_…_parte01.sql.gz",
+      "Nombre del archivo (cada parte es una fila) con la etiqueta de organización y localidad; al pasar el puntero muestra ambas."
      ],
      [
       "Ruta",
       "Columna",
-      "D:\\Respaldos",
+      "D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO\\BK_BDD_…",
       "Dónde se guardó."
      ],
      [
       "Tablas",
       "Columna",
-      "186",
-      "Tablas respaldadas."
+      "120",
+      "Tablas incluidas."
      ],
      [
       "Registros",
       "Columna",
-      "412,880",
+      "250,400",
       "Registros respaldados."
      ],
      [
       "Tamaño",
       "Columna",
-      "38.4 MB",
+      "24.8 MB",
       "Tamaño del archivo."
      ],
      [
       "Resultado",
       "Columna",
       "Exitoso",
-      "Exitoso o Error (con detalle)."
+      "Exitoso o Error (con la causa, el avance y cómo proceder)."
      ]
     ]
    }
@@ -3242,19 +3305,37 @@
     "Respaldar",
     "Aplicativo, Base de datos, Todo",
     "Base de datos",
-    "Define el contenido del archivo."
+    "Define qué archivos se generan."
    ],
    [
     "Comprimir",
     "Marcado / desmarcado",
-    "Según la última elección",
-    "Archivo .gz más pequeño."
+    "Marcado",
+    "Archivos .gz más pequeños."
+   ],
+   [
+    "Tamaño de cada parte",
+    "Hasta 25 MB",
+    "—",
+    "La base se divide en backup_bd_<alcance>_<sello>_parteNN; se restauran en orden."
+   ],
+   [
+    "Reanudar",
+    "Continuar backup / Descartar y empezar de nuevo",
+    "—",
+    "Tras un error, continuar no repite las partes ya guardadas."
+   ],
+   [
+    "Backup total",
+    "Solo Super Administrador",
+    "—",
+    "Toda la base y todo el aplicativo de todas las organizaciones a D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO, en BK_BDD_DDMMAAAA y BK_APL_DDMMAAAA."
    ],
    [
     "Frecuencia",
     "Diaria, Semanal, Mensual",
     "Diaria",
-    "Cada cuánto genera el servidor el respaldo."
+    "Cada cuánto genera el servidor el respaldo automático."
    ],
    [
     "Semana del mes",
@@ -3272,19 +3353,19 @@
     "Hora de ejecución",
     "Hora",
     "22:00",
-    "Hora del servidor."
+    "Hora de Guatemala en que el servidor lo genera por partes."
    ],
    [
     "Alcance según rol",
     "Super Administrador y administradores: todas; demás: su organización y localidad",
-    "—",
+    "Super Administrador: todas",
     "Limita la organización y localidad elegibles."
    ],
    [
     "Copia automática al abrir la app",
-    "Backups automáticos de hasta 25 MB",
+    "Administradores con permiso de la carpeta",
     "—",
-    "Solo administradores con permiso de la carpeta; los mayores se copian con «Copiar a la carpeta»."
+    "Copia los automáticos pendientes de hasta 25 MB (el Super Administrador, todos, a FINANCIERO › BK_BDD_DDMMAAAA); los demás con «Copiar a la carpeta»."
    ]
   ]
  },

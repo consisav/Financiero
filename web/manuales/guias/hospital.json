@@ -1,45 +1,55 @@
 {
  "hos-pacientes": {
   "puntos": [
-   "Expediente del paciente: datos personales, fecha de nacimiento, género, alergias, contacto de emergencia, aseguradora y estado.",
-   "El mismo paciente se usa en Hospital y en Clínicas."
+   "Expediente del paciente: datos personales, DPI y NIT, fecha de nacimiento, género, tipo de sangre, alergias, contacto de emergencia, aseguradora con su póliza y estado (ACTIVO, INACTIVO o FALLECIDO).",
+   "El mismo paciente se usa en Hospital y en Clínicas; el número de expediente es correlativo y lo asigna el sistema al guardar."
   ],
   "pasos": [
    "Entra a Hospital › Catálogos › Pacientes y médicos › Pacientes y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Escribe en «Expediente, nombre, DPI…» para buscar al paciente y haz clic en su fila para abrir la ficha.",
-   "Si no existe presiona «Nuevo paciente».",
+   "Si no existe presiona «Nuevo paciente»: se abre la ficha en blanco a la derecha del listado.",
    "Escribe «Nombres *», «Apellidos *», «DPI (CUI)», «NIT», «Fecha de nacimiento» y «Género».",
    "Escribe «Teléfono», «Correo», «Dirección», «Tipo de sangre» y las «Alergias».",
    "Escribe el «Contacto de emergencia» y su «Teléfono de emergencia».",
    "Elige la «Aseguradora» (o deja Particular) y escribe la «Póliza / carné»; en un paciente existente puedes cambiar el «Estado».",
-   "Presiona «Guardar»: el expediente toma su número correlativo.",
+   "Presiona «Guardar»: si faltan nombres o apellidos el sistema lo indica; al guardar un paciente nuevo toma el siguiente número de expediente y queda seleccionado.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
    [
-    "Nombre",
-    "Ana María García",
-    "Nombre completo."
+    "Nombres *",
+    "ANA MARÍA",
+    "Obligatorio; se guarda en mayúsculas."
+   ],
+   [
+    "Apellidos *",
+    "GARCÍA LÓPEZ",
+    "Obligatorio; se guarda en mayúsculas."
    ],
    [
     "Fecha de nacimiento",
     "12/04/1988",
-    "Calcula la edad."
+    "Sirve para calcular la edad en documentos y reportes."
    ],
    [
     "Género",
     "Femenino",
-    ""
+    "Masculino o Femenino."
    ],
    [
     "Alergias",
-    "Penicilina",
-    "Alerta en órdenes y kardex."
+    "PENICILINA",
+    "Se muestran en rojo en la Cuenta del paciente y en Órdenes médicas y farmacia."
    ],
    [
     "Aseguradora",
-    "Seguros El Roble",
-    "Para cartas de garantía y reclamos."
+    "SEGUROS EJEMPLO, S.A.",
+    "Se propone en la admisión para dividir la cuenta al egresar; vacío = Particular."
+   ],
+   [
+    "Póliza / carné",
+    "POL-00123",
+    "Número de póliza que se copia a la admisión."
    ]
   ],
   "elementos": [
@@ -300,7 +310,7 @@
      "1520",
      "ANA MARÍA GARCÍA LÓPEZ",
      "2456 78901 0101",
-     "Seguros El Roble"
+     "SEGUROS EJEMPLO, S.A."
     ],
     [
      "1521",
@@ -312,7 +322,7 @@
      "1522",
      "MARTA JULIA PÉREZ SOTO",
      "1987 65432 0108",
-     "Aseguradora Los Volcanes"
+     "ASEGURADORA MODELO, S.A."
     ]
    ],
    "nota": "Nombres y apellidos se guardan en mayúsculas. Los indicadores muestran Pacientes (3), Con seguro (2) y Particulares (1); la exportación agrega Teléfono y Estado."
@@ -326,38 +336,56 @@
   "pasos": [
    "Entra a Hospital › Catálogos › Pacientes y médicos › Médicos y especialidades y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "En «Catálogo» elige la sección que vas a trabajar.",
-   "Presiona «Nuevo»: se agrega «DR. NUEVO MÉDICO» o «NUEVA ESPECIALIDAD» con el siguiente código.",
+   "Presiona «Nuevo»: se agrega «DR. NUEVO MÉDICO» (o «NUEVA ESPECIALIDAD») con el siguiente código numérico.",
    "Escribe o elige los datos directamente en las celdas de la fila; cada cambio se guarda al salir de la celda (no hay botón «Guardar»).",
    "Desmarca «Activo» (o «Activa») para dar de baja sin perder la historia; la papelera quita una fila que no está en uso.",
    "Exporta la sección con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Médicos de {empresa}",
    "columnas": [
     "Código",
     "Nombre",
     "Colegiado",
     "Especialidad",
+    "Tipo",
     "% hospital",
-    "% ret. ISR"
+    "% ret. ISR",
+    "Activo"
    ],
    "filas": [
     [
-     "M01",
-     "Dr. Luis Méndez",
+     "1",
+     "DR. LUIS MÉNDEZ",
      "12345",
-     "Cirugía general",
-     "20 %",
-     "5 %"
+     "CIRUGÍA GENERAL",
+     "STAFF",
+     "20",
+     "5",
+     "Sí"
     ],
     [
-     "M02",
-     "Dra. Sofía Ruiz",
+     "2",
+     "DRA. SOFÍA RUIZ",
      "23456",
-     "Anestesiología",
-     "15 %",
-     "5 %"
+     "ANESTESIOLOGÍA",
+     "EXTERNO",
+     "15",
+     "5",
+     "Sí"
+    ],
+    [
+     "3",
+     "DR. PEDRO SOTO",
+     "34567",
+     "MEDICINA INTERNA",
+     "RESIDENTE",
+     "0",
+     "0",
+     "Sí"
     ]
-   ]
+   ],
+   "nota": "Con 20 % de hospital y 5 % de retención, Q 10,000.00 de honorarios se liquidan así: participación Q 2,000.00, retención 5 % de Q 8,000.00 = Q 400.00 y líquido Q 7,600.00."
   },
   "elementos": [
    {
@@ -542,32 +570,46 @@
    "Exporta la sección con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Camas",
    "columnas": [
     "Cama",
     "Área",
     "Habitación",
     "Tipo",
     "Tarifa diaria Q",
-    "Estado"
+    "Estado",
+    "Activa"
    ],
    "filas": [
     [
      "201-A",
-     "Encamamiento",
+     "ENCAMAMIENTO",
      "201",
-     "Privada",
-     "Q 850.00",
-     "Ocupada"
+     "PRIVADA",
+     "850.00",
+     "OCUPADA",
+     "Sí"
     ],
     [
      "201-B",
-     "Encamamiento",
+     "ENCAMAMIENTO",
      "201",
-     "Privada",
-     "Q 850.00",
-     "Libre"
+     "SEMIPRIVADA",
+     "650.00",
+     "DISPONIBLE",
+     "Sí"
+    ],
+    [
+     "UCI-1",
+     "INTENSIVO",
+     "UCI",
+     "INTENSIVO",
+     "2,500.00",
+     "LIMPIEZA",
+     "Sí"
     ]
-   ]
+   ],
+   "nota": "Los indicadores muestran Camas (3), Disponibles (1), Ocupadas (1) y En limpieza (1). La admisión ocupa la cama y el egreso la pasa a limpieza; desde el Censo se deja disponible."
   },
   "elementos": [
    {
@@ -763,8 +805,8 @@
  },
  "hos-servicios": {
   "puntos": [
-   "Procedimientos, laboratorio, imagenología, honorarios, quirófano e insumos con su precio.",
-   "Secciones: Servicios. Cada sección es una lista editable."
+   "Servicios que se cargan a la cuenta del paciente con su precio de lista: habitación, procedimientos, laboratorio, imagenología, honorarios, medicamentos, insumos, quirófano y otros.",
+   "Una sola sección editable: cada cambio de celda se guarda al instante."
   ],
   "pasos": [
    "Entra a Hospital › Catálogos › Instalaciones y tarifas › Servicios y tarifas y elige la organización ({organizacion}) y la localidad ({empresa}).",
@@ -774,32 +816,45 @@
    "Exporta la sección con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Servicios y tarifas",
    "columnas": [
     "Código",
     "Servicio",
     "Tipo",
-    "Precio Q"
+    "Precio Q",
+    "Activo"
    ],
    "filas": [
     [
      "LAB01",
-     "Hematología completa",
-     "Laboratorio",
-     "Q 85.00"
+     "HEMATOLOGÍA COMPLETA",
+     "LABORATORIO",
+     "85.00",
+     "Sí"
     ],
     [
      "IMG03",
-     "Rayos X de tórax",
-     "Imagen",
-     "Q 250.00"
+     "RAYOS X DE TÓRAX",
+     "IMAGENOLOGÍA",
+     "250.00",
+     "Sí"
     ],
     [
      "QX01",
-     "Sala de operaciones (hora)",
-     "Quirófano",
-     "Q 1,200.00"
+     "SALA DE OPERACIONES (HORA)",
+     "QUIRÓFANO",
+     "1,200.00",
+     "Sí"
+    ],
+    [
+     "HON01",
+     "HONORARIOS DE CIRUJANO",
+     "HONORARIO",
+     "6,000.00",
+     "Sí"
     ]
-   ]
+   ],
+   "nota": "Los servicios de tipo HONORARIO exigen elegir el médico al cargarlos y son la base de la Liquidación de honorarios."
   },
   "elementos": [
    {
@@ -918,22 +973,37 @@
    "Exporta la sección con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Aseguradoras",
    "columnas": [
+    "Código",
     "Aseguradora",
     "NIT",
     "Deducible Q",
     "Coaseguro %",
-    "Días crédito"
+    "Días crédito",
+    "Activa"
    ],
    "filas": [
     [
-     "Seguros El Roble",
+     "1",
+     "SEGUROS EJEMPLO, S.A.",
      "1234567-8",
-     "Q 1,000.00",
-     "20 %",
-     "45"
+     "1,000.00",
+     "20",
+     "45",
+     "Sí"
+    ],
+    [
+     "2",
+     "ASEGURADORA MODELO, S.A.",
+     "7654321-0",
+     "1,500.00",
+     "10",
+     "30",
+     "Sí"
     ]
-   ]
+   ],
+   "nota": "Cuenta de Q 20,000.00 con SEGUROS EJEMPLO: paciente = Q 1,000.00 de deducible + 20 % de Q 19,000.00 (Q 3,800.00) = Q 4,800.00; aseguradora = Q 15,200.00."
   },
   "elementos": [
    {
@@ -1740,7 +1810,7 @@
    ],
    "filas": [
     [
-     "Seguros El Roble",
+     "Seguros Ejemplo",
      "Oro",
      "Q 1,000.00",
      "10 %",
@@ -2491,55 +2561,72 @@
   "pasos": [
    "Entra a Hospital › Registros › Atención › Admisión y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "En «Estado» deja ABIERTA para ver los pacientes internados.",
-   "Elige el «Paciente *» (o créalo en Pacientes).",
+   "En «Paciente *» elige de la lista (expediente · nombre) o escribe el número de expediente; solo se ofrecen pacientes ACTIVOS (si no existe, créalo en Catálogos › Pacientes).",
    "Elige el «Tipo» (emergencia, consulta externa, hospitalización, ambulatoria).",
-   "Elige el «Médico tratante» y la «Cama» libre.",
-   "Si tiene seguro elige la «Aseguradora» (y luego tramita la carta de garantía).",
+   "Elige el «Médico tratante» y la «Cama» (solo aparecen las camas activas y DISPONIBLES con su tipo y tarifa diaria); deja «Sin cama» para emergencias o consulta sin internamiento.",
+   "Elige la «Aseguradora» o deja «Según el paciente» para tomar la de su ficha (también se copia la póliza); luego tramita la carta de garantía.",
    "Escribe el «Diagnóstico de ingreso».",
-   "Presiona «Admitir»: la cama pasa a ocupada y se abre la cuenta."
+   "Presiona «Admitir»: la admisión toma su número correlativo, la cama pasa a OCUPADA, se abre la cuenta y el sistema avisa que registres los cargos en Cuenta del paciente."
   ],
   "campos": [
    [
     "Paciente *",
-    "Ana María García",
-    "Paciente que ingresa."
+    "1025 · ANA MARÍA GARCÍA LÓPEZ",
+    "Paciente activo que ingresa."
    ],
    [
     "Tipo",
-    "Hospitalización",
+    "HOSPITALIZACIÓN",
     "Forma de ingreso."
    ],
    [
     "Médico tratante",
-    "Dr. Luis Méndez",
-    "Responsable."
+    "DR. LUIS MÉNDEZ",
+    "Responsable de la atención."
    ],
    [
     "Cama",
-    "201-A",
-    "Cama asignada."
+    "201-A · PRIVADA · Q 850.00/día",
+    "Cama asignada; su tarifa es el día-cama."
+   ],
+   [
+    "Aseguradora",
+    "Según el paciente",
+    "Define cómo se divide la cuenta al egresar."
    ],
    [
     "Diagnóstico de ingreso",
-    "Colelitiasis",
+    "COLELITIASIS",
     "Motivo del ingreso."
    ]
   ],
   "resultado": {
+   "titulo": "Resultado · Admisión registrada en {empresa}",
    "columnas": [
-    "Admisión",
+    "No.",
+    "Ingreso",
     "Paciente",
+    "Tipo",
     "Cama",
+    "Médico",
+    "Aseguradora",
+    "Cargos Q",
     "Estado"
    ],
    "filas": [
     [
-     "ADM-0412",
-     "Ana María García",
+     "412",
+     "{hoy} 08:30",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "HOSPITALIZACIÓN",
      "201-A",
+     "DR. LUIS MÉNDEZ",
+     "SEGUROS EJEMPLO, S.A.",
+     "0.00",
      "ABIERTA"
     ]
-   ]
+   ],
+   "nota": "La cama 201-A deja de ofrecerse en la admisión y el indicador «Pacientes internados» sube en uno."
   },
   "elementos": [
    {
@@ -2747,32 +2834,33 @@
  },
  "hos-citas": {
   "puntos": [
-   "Agenda diaria por médico con el estado de cada cita (programada, confirmada, atendida, no asistió)."
+   "Agenda diaria del hospital por médico con el estado de cada cita: PROGRAMADA, CONFIRMADA, ATENDIDA, NO ASISTIÓ o CANCELADA.",
+   "La cita se registra en la fecha elegida en el filtro; el sistema avisa si el médico ya tiene otra cita a la misma hora."
   ],
   "pasos": [
    "Entra a Hospital › Registros › Atención › Citas y agenda médica y elige la organización ({organizacion}) y la localidad ({empresa}).",
-   "Elige la «Fecha» y, si quieres, el «Médico» para ver su agenda del día.",
-   "En el formulario escribe el «Paciente *» (expediente o nombre) y elige el «Médico».",
+   "Elige la «Fecha» (la cita se agenda en ese día) y, si quieres, el «Médico» para ver solo su agenda.",
+   "En el formulario elige el «Paciente *» de la lista (expediente · nombre) y el «Médico».",
    "Escribe la «Hora», la «Duración min» y el «Motivo».",
-   "Presiona «Agendar»: si el médico ya tiene cita a esa hora el sistema pide confirmar.",
-   "Haz clic en una cita para cambiar su estado (CONFIRMADA, ATENDIDA, NO ASISTIÓ o CANCELADA).",
+   "Presiona «Agendar»: la cita queda PROGRAMADA; si el médico ya tiene una cita activa a esa hora el sistema pide confirmar.",
+   "Haz clic en una cita y escribe el nuevo estado (CONFIRMADA, ATENDIDA, NO ASISTIÓ o CANCELADA); el sistema propone ATENDIDA.",
    "Exporta la agenda con «PDF» o «Excel»."
   ],
   "campos": [
    [
-    "Fecha / Hora",
+    "Fecha (filtro) / Hora",
     "{hoy} · 09:00",
-    "Cuándo."
+    "Día y hora de la cita."
    ],
    [
     "Médico",
-    "Dr. Luis Méndez",
+    "DR. LUIS MÉNDEZ",
     "Agenda del médico."
    ],
    [
     "Paciente *",
-    "Ana María García",
-    ""
+    "1025 · ANA MARÍA GARCÍA LÓPEZ",
+    "Se elige de la lista de pacientes registrados."
    ],
    [
     "Duración min",
@@ -2781,31 +2869,47 @@
    ],
    [
     "Motivo",
-    "Control postoperatorio",
-    ""
+    "CONTROL POSTOPERATORIO",
+    "Motivo de la consulta."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Agenda del {hoy}",
    "columnas": [
     "Hora",
     "Paciente",
+    "Teléfono",
+    "Médico",
     "Motivo",
     "Estado"
    ],
    "filas": [
     [
      "09:00",
-     "Ana María García",
-     "Control postoperatorio",
-     "Confirmada"
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "5555-0101",
+     "DR. LUIS MÉNDEZ",
+     "CONTROL POSTOPERATORIO",
+     "CONFIRMADA"
     ],
     [
      "09:30",
-     "Pedro Gómez",
-     "Primera consulta",
-     "Programada"
+     "1031 · PEDRO GÓMEZ ROJAS",
+     "5555-0202",
+     "DR. LUIS MÉNDEZ",
+     "PRIMERA CONSULTA",
+     "PROGRAMADA"
+    ],
+    [
+     "10:00",
+     "1040 · MARTA PÉREZ SOTO",
+     "5555-0303",
+     "DR. LUIS MÉNDEZ",
+     "RESULTADOS",
+     "NO ASISTIÓ"
     ]
-   ]
+   ],
+   "nota": "Indicadores: Citas del día 3, Atendidas 0, Pendientes 2 y No asistió 1."
   },
   "elementos": [
    {
@@ -2995,64 +3099,128 @@
  },
  "hos-cuenta": {
   "puntos": [
-   "Cargos del paciente (servicios, honorarios, días-cama, farmacia), anticipos y estado de cuenta."
+   "Cargos del paciente (servicios, honorarios, días-cama, farmacia), anticipos y pagos, y estado de cuenta imprimible con firmas.",
+   "Solo las cuentas ABIERTAS admiten cargos; las ABIERTAS y EGRESADAS admiten pagos; las FACTURADAS son de consulta."
   ],
   "pasos": [
    "Entra a Hospital › Registros › Atención › Cuenta del paciente y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "En «Admisión» elige la cuenta (abierta, egresada o facturada): arriba ves paciente, tipo, cama, médico, aseguradora y alergias.",
    "Para un cargo elige el «Servicio» (el «Precio Q» se llena con el de lista), la «Cantidad» y la «Fecha»; en honorarios elige el «Médico (honorarios)».",
-   "Presiona «Cargar»; para quitar un cargo haz clic en su fila (solo en cuentas abiertas).",
+   "Presiona «Cargar»; para quitar un cargo haz clic en su fila del estado de cuenta y confirma (solo en cuentas abiertas).",
    "Para un pago elige «Pago» (anticipo, abono, pago final o devolución), la «Forma», escribe el «Monto Q» y la «Referencia».",
    "Presiona «Registrar pago».",
    "Revisa el estado de cuenta: cargos por tipo con subtotales, pagos y saldo del paciente.",
    "Imprime el estado de cuenta con «PDF» o descárgalo con «Excel»."
   ],
   "ejemplo": {
-   "titulo": "Ejemplo · Estado de cuenta ADM-0412",
+   "titulo": "Ejemplo · Estado de cuenta · Admisión 412",
    "columnas": [
     "Fecha",
-    "Concepto",
+    "Descripción",
+    "Médico",
     "Cantidad",
-    "Cargo",
-    "Pago"
+    "Precio Q",
+    "Total Q"
    ],
    "filas": [
     [
-     "15/11/{anio}",
-     "Día-cama privada",
-     "2",
-     "Q 1,700.00",
+     "HABITACIÓN",
+     "",
+     "",
+     "",
+     "",
      ""
     ],
     [
      "15/11/{anio}",
-     "Hematología completa",
+     "HABITACIÓN PRIVADA (DÍA-CAMA)",
+     "",
+     "2",
+     "850.00",
+     "1,700.00"
+    ],
+    [
+     "Subtotal habitación",
+     "",
+     "",
+     "",
+     "",
+     "1,700.00"
+    ],
+    [
+     "LABORATORIO",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "15/11/{anio}",
+     "HEMATOLOGÍA COMPLETA",
+     "",
      "1",
-     "Q 85.00",
+     "85.00",
+     "85.00"
+    ],
+    [
+     "Subtotal laboratorio",
+     "",
+     "",
+     "",
+     "",
+     "85.00"
+    ],
+    [
+     "HONORARIO",
+     "",
+     "",
+     "",
+     "",
      ""
     ],
     [
      "16/11/{anio}",
-     "Honorarios Dr. Luis Méndez",
+     "HONORARIOS DE CIRUJANO",
+     "DR. LUIS MÉNDEZ",
      "1",
-     "Q 6,000.00",
-     ""
+     "6,000.00",
+     "6,000.00"
     ],
     [
-     "15/11/{anio}",
-     "Anticipo (tarjeta)",
+     "Subtotal honorario",
      "",
      "",
-     "Q 3,000.00"
+     "",
+     "",
+     "6,000.00"
+    ],
+    [
+     "TOTAL DE CARGOS",
+     "",
+     "",
+     "",
+     "",
+     "7,785.00"
+    ],
+    [
+     "(−) Anticipos y pagos",
+     "",
+     "",
+     "",
+     "",
+     "-3,000.00"
     ]
    ],
    "totales": [
+    "SALDO A CARGO DEL PACIENTE",
     "",
-    "Saldo",
     "",
-    "Q 7,785.00",
-    "Q 3,000.00"
-   ]
+    "",
+    "",
+    "4,785.00"
+   ],
+   "nota": "Cuenta abierta: el saldo es el total de cargos menos los pagos. Al egresar se agregan las filas «Parte de la aseguradora» y «Parte del paciente (deducible + coaseguro)» y el saldo pasa a ser la parte del paciente menos los pagos."
   },
   "elementos": [
    {
@@ -3365,35 +3533,69 @@
  },
  "hos-ordenes": {
   "puntos": [
-   "Órdenes médicas y despacho de medicamentos e insumos desde la bodega (farmacia) a la cuenta del paciente."
+   "Órdenes médicas de la admisión abierta y despacho de medicamentos e insumos desde la bodega (farmacia) a la cuenta del paciente.",
+   "Un producto de inventario se despacha con bodega, lote y precio; un servicio del catálogo se carga con su precio de lista; una orden de texto libre (dieta, cuidados) solo se marca REALIZADA."
   ],
   "pasos": [
    "Entra a Hospital › Registros › Atención › Órdenes médicas y farmacia y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "En «Admisión» elige la cuenta abierta del paciente (revisa las alergias en rojo).",
-   "Elige el «Tipo» de orden y escribe o elige el «Medicamento, insumo o servicio».",
+   "Elige el «Tipo» de orden y en «Medicamento, insumo o servicio» elige de la lista un producto activo (nombre — código) o un servicio (código · nombre); también puedes escribir texto libre.",
    "Escribe la «Cantidad», elige el «Médico» y escribe las «Indicaciones» (dosis, vía y frecuencia).",
    "Presiona «Registrar orden»: queda PENDIENTE.",
-   "Para despachar un medicamento o insumo haz clic en la orden pendiente: escribe la bodega, el lote y el precio de venta; sale del inventario y se carga a la cuenta.",
-   "Si la orden es un servicio, al tocarla se carga a la cuenta con su precio de lista y queda REALIZADA.",
+   "Para despachar un medicamento o insumo haz clic en la orden PENDIENTE: escribe el código de la bodega, el lote (vacío si no aplica) y el precio de venta por unidad; sale del inventario, se carga a la cuenta y queda DESPACHADA.",
+   "Si la orden es un servicio, al tocarla se carga a la cuenta con su precio de lista y queda REALIZADA; si es texto libre (sin producto ni servicio) solo se marca REALIZADA sin cargo.",
    "Exporta las órdenes con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Órdenes de la admisión 412",
    "columnas": [
-    "Orden",
-    "Medicamento",
+    "Fecha",
+    "Tipo",
+    "Descripción",
     "Cantidad",
     "Indicaciones",
+    "Médico",
     "Estado"
    ],
    "filas": [
     [
-     "OR-1180",
-     "Ceftriaxona 1 g",
+     "{hoy} 09:15",
+     "MEDICAMENTO",
+     "CEFTRIAXONA 1 G",
      "3",
-     "1 g IV cada 24 h",
-     "Despachada"
+     "1 G IV CADA 24 HORAS",
+     "DR. LUIS MÉNDEZ",
+     "DESPACHADA"
+    ],
+    [
+     "{hoy} 09:20",
+     "LABORATORIO",
+     "HEMATOLOGÍA COMPLETA",
+     "1",
+     "EN AYUNAS",
+     "DR. LUIS MÉNDEZ",
+     "REALIZADA"
+    ],
+    [
+     "{hoy} 09:25",
+     "DIETA",
+     "DIETA BLANDA",
+     "1",
+     "A PARTIR DEL ALMUERZO",
+     "DR. LUIS MÉNDEZ",
+     "REALIZADA"
+    ],
+    [
+     "{hoy} 14:00",
+     "MEDICAMENTO",
+     "{producto}",
+     "2",
+     "CADA 8 HORAS",
+     "DR. LUIS MÉNDEZ",
+     "PENDIENTE"
     ]
-   ]
+   ],
+   "nota": "La ceftriaxona salió de la bodega {bodega} y se cargó a la cuenta; la hematología se cargó al precio de lista; la dieta no genera cargo."
   },
   "elementos": [
    {
@@ -3572,6 +3774,12 @@
     "Con permiso / solo consulta",
     "Según el perfil del usuario",
     "Sin permiso de edición no aparecen los botones de registro y los campos se muestran bloqueados."
+   ],
+   [
+    "Orden de texto libre",
+    "Sin producto ni servicio enlazado",
+    "—",
+    "Al tocarla queda REALIZADA sin cargo ni salida de inventario: elige el producto de la lista para que se despache."
    ]
   ]
  },
@@ -3583,56 +3791,77 @@
    "Entra a Hospital › Registros › Atención › Programación de quirófanos y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Ajusta «Desde» / «Hasta» para ver la programación (por omisión hoy y los próximos 7 días).",
    "En el formulario escribe la «Sala», la «Fecha», la «Hora» y la «Duración min».",
-   "Escribe el «Paciente *» y elige el «Cirujano» y el «Anestesiólogo».",
+   "Elige el «Paciente *» de la lista (expediente · nombre) y el «Cirujano» y el «Anestesiólogo».",
    "Escribe el «Procedimiento *».",
-   "Presiona «Programar»: si la sala ya está ocupada en ese horario el sistema pide confirmar; si el paciente tiene admisión abierta se enlaza.",
+   "Presiona «Programar»: si la sala ya tiene una cirugía no cancelada que se traslapa en ese horario el sistema pide confirmar; si el paciente tiene admisión abierta, la cirugía se enlaza a ella.",
    "Haz clic en una cirugía para marcarla EN CURSO, REALIZADA o CANCELADA.",
    "Exporta la programación con «PDF» o «Excel»."
   ],
   "campos": [
    [
     "Sala",
-    "SOP-1",
-    ""
+    "SALA 1",
+    "Se guarda en mayúsculas."
    ],
    [
     "Fecha / Hora",
     "18/11/{anio} · 07:00",
-    ""
+    "Inicio de la cirugía."
    ],
    [
     "Duración min",
     "120",
-    ""
+    "Para detectar traslapes y sumar horas de sala."
    ],
    [
     "Paciente *",
-    "Ana María García",
-    ""
+    "1025 · ANA MARÍA GARCÍA LÓPEZ",
+    "Paciente registrado."
    ],
    [
     "Procedimiento *",
-    "Colecistectomía laparoscópica",
-    ""
+    "COLECISTECTOMÍA LAPAROSCÓPICA",
+    "Se guarda en mayúsculas."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Programación de quirófanos",
    "columnas": [
+    "Fecha",
     "Hora",
     "Sala",
     "Paciente",
     "Procedimiento",
-    "Cirujano"
+    "Cirujano",
+    "Anestesiólogo",
+    "Min",
+    "Estado"
    ],
    "filas": [
     [
+     "18/11/{anio}",
      "07:00",
-     "SOP-1",
-     "Ana María García",
-     "Colecistectomía laparoscópica",
-     "Dr. Luis Méndez"
+     "SALA 1",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "COLECISTECTOMÍA LAPAROSCÓPICA",
+     "DR. LUIS MÉNDEZ",
+     "DRA. SOFÍA RUIZ",
+     "120",
+     "PROGRAMADA"
+    ],
+    [
+     "18/11/{anio}",
+     "10:00",
+     "SALA 1",
+     "1031 · PEDRO GÓMEZ ROJAS",
+     "HERNIOPLASTIA INGUINAL",
+     "DR. LUIS MÉNDEZ",
+     "DRA. SOFÍA RUIZ",
+     "90",
+     "PROGRAMADA"
     ]
-   ]
+   ],
+   "nota": "Si se intenta programar otra cirugía en SALA 1 a las 08:00 del mismo día, el sistema avisa del traslape (07:00 a 09:00)."
   },
   "elementos": [
    {
@@ -3852,65 +4081,90 @@
  },
  "hos-triaje": {
   "puntos": [
-   "Clasificación por prioridad, tiempos de espera, atención, diagnóstico y destino del paciente de emergencia."
+   "Clasificación del paciente que llega a emergencia en cinco niveles de prioridad (1 ROJO a 5 AZUL), cada uno con su tiempo máximo de espera; se registran signos vitales, Glasgow, dolor, el médico que atiende, el diagnóstico y el destino.",
+   "El listado calcula la espera (llegada a inicio de atención) y resalta a los pacientes que superan la espera máxima de su prioridad sin haber sido atendidos. Si el destino es HOSPITALIZACIÓN se abre la admisión desde aquí."
   ],
   "pasos": [
    "Entra a Hospital › Registros › Atención clínica › Emergencia y triaje y elige la organización ({organizacion}) y la localidad ({empresa}).",
-   "Ajusta «Desde» / «Hasta» o escribe en «Buscar» para encontrar un registro; haz clic en una fila para abrirlo.",
-   "Presiona «Nuevo» para abrir el formulario en blanco.",
-   "Escribe el «Paciente (si está registrado)» o el «Nombre provisional (paciente no identificado)» y la «Llegada».",
-   "Elige la «Prioridad» y escribe el «Motivo de consulta».",
+   "Ajusta «Desde» / «Hasta» (por omisión los últimos 7 días) o escribe en «Buscar» para encontrar un registro; haz clic en una fila para abrirlo.",
+   "Presiona «Nuevo»: el formulario propone la «Llegada» con la fecha y hora actuales y la prioridad 3 · AMARILLO.",
+   "Elige el «Paciente (si está registrado)»; si llega sin identificar escribe el «Nombre provisional (paciente no identificado)» (uno de los dos es obligatorio).",
+   "Elige la «Prioridad» según la valoración y escribe el «Motivo de consulta *».",
    "Registra «Presión arterial», «Frec. cardíaca», «Temperatura °C», «Saturación %», «Glasgow (3-15)» y «Dolor (0-10)».",
-   "Al atender elige el «Médico que atiende» y escribe el «Inicio de atención», el «Diagnóstico», el «Destino» y la «Salida de emergencia».",
-   "Si el destino es HOSPITALIZACIÓN, con el registro guardado presiona «Abrir admisión».",
-   "Presiona «Registrar»: el registro toma su número correlativo; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
+   "Presiona «Registrar»: el triaje toma su número correlativo y queda PENDIENTE en el listado hasta que se atienda.",
+   "Al atender elige el «Médico que atiende» y escribe el «Inicio de atención» (con él se calcula la espera), el «Diagnóstico», el «Destino» y la «Salida de emergencia»; presiona «Guardar».",
+   "Si el destino es HOSPITALIZACIÓN y el paciente está registrado, presiona «Abrir admisión»: se crea una admisión de tipo EMERGENCIA con el médico y el diagnóstico (o el motivo); luego asígnale cama en Registros › Atención › Admisión.",
+   "Con el registro abierto, «Imprimir» saca la hoja de emergencia con signos, diagnóstico y destino para la firma del médico.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
    [
     "Paciente / Nombre provisional",
-    "Paciente no identificado 1",
-    "Si llega sin identificar."
+    "MASCULINO DESCONOCIDO 1",
+    "Paciente del expediente o, si no está identificado, un nombre provisional."
    ],
    [
     "Prioridad",
-    "II · Naranja",
-    "Escala de triaje."
+    "2 · NARANJA · EMERGENCIA (espera máx. 10 min)",
+    "Nivel de triaje; fija la espera máxima."
    ],
    [
     "Signos",
     "PA 150/95 · FC 110 · T 38.5 · SpO₂ 94 %",
-    ""
+    "Signos vitales de llegada."
    ],
    [
     "Glasgow / Dolor",
     "15 · 7",
-    ""
+    "Escala de coma (3-15) y de dolor (0-10)."
    ],
    [
     "Destino",
-    "Hospitalización",
-    "Alta, observación, ingreso, traslado."
+    "HOSPITALIZACIÓN",
+    "ALTA, OBSERVACIÓN, HOSPITALIZACIÓN, CIRUGÍA, REFERENCIA, FALLECIDO o FUGA."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Listado de emergencia del día",
    "columnas": [
     "No.",
+    "Llegada",
     "Paciente",
     "Prioridad",
+    "Motivo",
     "Espera (min)",
     "Destino"
    ],
    "filas": [
     [
-     "E-0981",
-     "Paciente no identificado 1",
-     "II",
+     "318",
+     "{hoy} 14:05",
+     "MASCULINO DESCONOCIDO 1",
+     "2 · NARANJA · EMERGENCIA",
+     "POLITRAUMATISMO",
      "8",
-     "Hospitalización"
+     "HOSPITALIZACIÓN"
+    ],
+    [
+     "319",
+     "{hoy} 14:20",
+     "1025 · PACIENTE DE EJEMPLO",
+     "3 · AMARILLO · URGENCIA",
+     "DOLOR ABDOMINAL",
+     "35",
+     "OBSERVACIÓN"
+    ],
+    [
+     "320",
+     "{hoy} 15:10",
+     "1031 · PACIENTE DE EJEMPLO 2",
+     "4 · VERDE · MENOS URGENTE",
+     "FIEBRE",
+     "",
+     "PENDIENTE"
     ]
-   ]
+   ],
+   "nota": "Indicadores: Pacientes 3, Sin atender 1, Espera promedio 22 min y Hospitalizados 1. La fila 320 se resalta si pasan más de 120 minutos sin «Inicio de atención»."
   },
   "elementos": [
    {
@@ -4181,6 +4435,12 @@
     "HOSPITALIZACIÓN habilita «Abrir admisión»."
    ],
    [
+    "Paciente o nombre provisional",
+    "Paciente del expediente / texto libre",
+    "—",
+    "Uno de los dos es obligatorio; «Abrir admisión» solo aparece con paciente registrado y sin admisión ya abierta."
+   ],
+   [
     "Período por omisión",
     "Desde / Hasta",
     "Últimos 7 día(s)",
@@ -4202,7 +4462,8 @@
  },
  "hos-notas": {
   "puntos": [
-   "Notas por turno con signos vitales, glucosa, ingesta y excreta (balance), dieta, interconsultas y la nota del médico o enfermería."
+   "Notas por turno de cada paciente internado: evolución médica, nota de enfermería, interconsulta o nutrición, con signos vitales, glucosa, ingesta y excreta (el listado calcula el balance) y la dieta indicada.",
+   "Solo se eligen admisiones ABIERTAS; las notas con temperatura de 38.5 °C o más o saturación menor de 92 % se resaltan y se cuentan en «Con alerta de signos»."
   ],
   "pasos": [
    "Entra a Hospital › Registros › Atención clínica › Notas de evolución y enfermería y elige la organización ({organizacion}) y la localidad ({empresa}).",
@@ -4213,14 +4474,14 @@
    "Escribe «Ingesta ml» y «Excreta ml» (el listado calcula el balance) y elige la «Dieta».",
    "Escribe la «Nota *» y el «Responsable».",
    "Presiona «Registrar»; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
+   "Con la nota abierta, «Imprimir» saca la ficha de la nota con todos sus datos para el expediente.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
    [
     "Admisión",
-    "ADM-0412",
-    ""
+    "Adm. 412 · 1025 · PACIENTE DE EJEMPLO",
+    "Admisión abierta del paciente internado."
    ],
    [
     "Tipo / Turno",
@@ -4563,66 +4824,84 @@
  },
  "hos-kardex": {
   "puntos": [
-   "Dosis programadas y administradas por paciente con responsable; las dosis vencidas sin administrar salen resaltadas."
+   "Programación y administración de cada dosis por paciente internado: medicamento, dosis, vía, hora programada, estado (PROGRAMADA, ADMINISTRADA, OMITIDA o SUSPENDIDA), responsable y observación.",
+   "Las dosis PROGRAMADAS con más de 30 minutos de atraso se resaltan y se cuentan en «Vencidas sin administrar». «Programar siguientes» crea de una vez las dosis del horario (cada N horas)."
   ],
   "pasos": [
    "Entra a Hospital › Registros › Atención clínica › Kardex de medicamentos y elige la organización ({organizacion}) y la localidad ({empresa}).",
-   "Ajusta «Desde» / «Hasta» o escribe en «Buscar» para encontrar un registro; haz clic en una fila para abrirlo.",
-   "Presiona «Nuevo» para abrir el formulario en blanco.",
-   "Elige la «Admisión *» y escribe el «Medicamento *», la «Dosis» y la «Vía».",
-   "Escribe la «Hora programada»; el «Estado» inicia en PROGRAMADA.",
-   "Al dar el medicamento abre la dosis y presiona «Administrada»; escribe el «Responsable» y la «Observación» si aplica.",
-   "Para repetir la dosis presiona «Programar siguientes» e indica cada cuántas horas y cuántas dosis más.",
-   "Presiona «Registrar»; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
-   "Exporta el listado con «PDF» o «Excel»."
+   "Ajusta «Desde» / «Hasta» (por omisión los últimos 2 días, por hora programada) o escribe en «Buscar»; haz clic en una fila para abrirla.",
+   "Presiona «Nuevo»: propone la hora actual, estado PROGRAMADA y vía ORAL.",
+   "Elige la «Admisión *» (solo admisiones abiertas) y escribe el «Medicamento *», la «Dosis» y la «Vía».",
+   "Escribe la «Hora programada» y presiona «Registrar».",
+   "Con la dosis abierta presiona «Programar siguientes»: indica cada cuántas horas (propone 8) y cuántas dosis más (propone 3); se crean copiando medicamento, dosis y vía a partir de la hora programada.",
+   "Al dar el medicamento abre la dosis, escribe el «Responsable» y la «Observación» y presiona «Guardar»; luego presiona «Administrada» para cambiarla a ADMINISTRADA.",
+   "Si no se dio, cambia el «Estado» a OMITIDA o SUSPENDIDA, explica en «Observación» y presiona «Guardar».",
+   "Con la dosis abierta, «Imprimir» saca su ficha.",
+   "Exporta el listado con «PDF» o «Excel» (por ejemplo, el kardex del turno)."
   ],
   "campos": [
    [
     "Medicamento",
-    "Ceftriaxona 1 g",
-    ""
+    "CEFTRIAXONA 1 G",
+    "Nombre y presentación."
    ],
    [
     "Dosis / Vía",
-    "1 g · IV",
+    "1 G · INTRAVENOSA",
     ""
    ],
    [
     "Hora programada",
-    "08:00",
-    ""
+    "{hoy} 08:00",
+    "Fecha y hora de la dosis."
    ],
    [
     "Responsable",
-    "Enf. Carmen López",
-    ""
+    "ENF. DE TURNO",
+    "Quien administra."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Kardex del turno",
    "columnas": [
     "Programada",
+    "Admisión",
     "Medicamento",
     "Dosis / vía",
+    "Estado",
     "Administrada",
     "Responsable"
    ],
    "filas": [
     [
-     "08:00",
-     "Ceftriaxona 1 g",
-     "1 g IV",
-     "08:05",
-     "Enf. Carmen López"
+     "{hoy} 08:00",
+     "Adm. 512 · PACIENTE DE EJEMPLO",
+     "CEFTRIAXONA 1 G",
+     "1 G · INTRAVENOSA",
+     "ADMINISTRADA",
+     "{hoy} 08:05",
+     "ENF. DE TURNO"
     ],
     [
-     "14:00",
-     "Ketorolaco 30 mg",
-     "30 mg IV",
-     "VENCIDA",
+     "{hoy} 14:00",
+     "Adm. 512 · PACIENTE DE EJEMPLO",
+     "KETOROLACO 30 MG",
+     "30 MG · INTRAVENOSA",
+     "PROGRAMADA",
+     "",
+     ""
+    ],
+    [
+     "{hoy} 16:00",
+     "Adm. 512 · PACIENTE DE EJEMPLO",
+     "CEFTRIAXONA 1 G",
+     "1 G · INTRAVENOSA",
+     "PROGRAMADA",
+     "",
      ""
     ]
-   ]
+   ],
+   "nota": "Si a las 14:31 la dosis de las 14:00 sigue PROGRAMADA, la fila se resalta y suma en «Vencidas sin administrar»."
   },
   "elementos": [
    {
@@ -4691,13 +4970,13 @@
       "Administrada",
       "Botón",
       "",
-      "Marca la dosis programada como ADMINISTRADA."
+      "Aparece en una dosis PROGRAMADA ya registrada: la cambia a ADMINISTRADA (guarda antes el responsable)."
      ],
      [
       "Programar siguientes",
       "Botón",
       "",
-      "Crea las dosis siguientes cada N horas."
+      "Aparece en una dosis PROGRAMADA: crea las N dosis siguientes cada tantas horas, con el mismo medicamento, dosis y vía."
      ],
      [
       "Cerrar",
@@ -4880,34 +5159,35 @@
    "Presiona «Nuevo» y elige el «Paciente», el «Origen», la «Admisión» y el «Médico que solicita»; escribe la «Toma de muestra».",
    "Presiona «Registrar»: la orden toma su número correlativo y se habilita «Pruebas y resultados».",
    "En «Prueba o perfil» elige la prueba (un perfil agrega todas sus pruebas) y presiona «Agregar».",
-   "Escribe cada «Resultado» en la tabla: se compara con la referencia y marca la «Alerta» (normal, bajo, alto o crítico).",
+   "Escribe cada «Resultado» en la tabla: se guarda al salir de la celda y se compara con los valores de referencia y críticos del catálogo para marcar la «Alerta» (NORMAL, BAJO, ALTO o CRÍTICO).",
    "Cambia el «Estado» a VALIDADO o ENTREGADO, escribe «Validado por (químico biólogo)» y la «Entrega» y presiona «Guardar».",
-   "Con la orden abierta, «Imprimir» saca el informe de laboratorio.",
+   "Con la orden abierta, «Imprimir» saca el informe de laboratorio con valores, referencias y alertas, firmado por quien validó.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
    [
     "Paciente",
-    "Ana María García",
-    ""
+    "1025 · PACIENTE DE EJEMPLO",
+    "Paciente del expediente (obligatorio)."
    ],
    [
     "Origen",
-    "Hospitalización",
-    "Externo, consulta, emergencia."
+    "HOSPITAL",
+    "CLÍNICA, HOSPITAL, EMERGENCIA o EXTERNO."
    ],
    [
     "Prueba o perfil",
-    "Química básica",
-    ""
+    "PERFIL · QB · Química básica",
+    "Un perfil agrega todas sus pruebas."
    ],
    [
     "Validado por",
-    "QB. Marta Díaz",
-    "Químico biólogo."
+    "QB. RESPONSABLE DEL LABORATORIO",
+    "Químico biólogo que firma el informe."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Pruebas y resultados de la orden",
    "columnas": [
     "Prueba",
     "Resultado",
@@ -4917,20 +5197,28 @@
    ],
    "filas": [
     [
-     "Glucosa",
+     "GLU · Glucosa en ayunas",
      "182",
      "mg/dL",
-     "70–100",
+     "70 – 100",
      "ALTO"
     ],
     [
-     "Hemoglobina",
+     "HB · Hemoglobina",
      "13.4",
      "g/dL",
-     "12–16",
-     ""
+     "12 – 16",
+     "NORMAL"
+    ],
+    [
+     "K · Potasio",
+     "6.8",
+     "mEq/L",
+     "3.5 – 5.1",
+     "CRÍTICO"
     ]
-   ]
+   ],
+   "nota": "El potasio supera el límite «Crítico >» del catálogo: la alerta CRÍTICO avisa para llamar de inmediato al médico que solicita. El informe impreso resalta los valores que no son normales."
   },
   "elementos": [
    {
@@ -6330,7 +6618,8 @@
  },
  "med-consentimientos": {
   "puntos": [
-   "Consentimientos quirúrgicos, anestésicos, de transfusión u hospitalización para firma."
+   "Consentimiento del paciente o su representante: quirúrgico, anestésico, de transfusión, de procedimiento, de alta voluntaria o de hospitalización, con los riesgos y alternativas explicados.",
+   "El documento impreso redacta la declaración («Yo, … en calidad de … de …, declaro que el Dr(a). … me explicó…») y deja las líneas de firma del firmante, del médico y del testigo."
   ],
   "pasos": [
    "Entra a Hospital › Registros › Documentos clínicos › Consentimientos informados y elige la organización ({organizacion}) y la localidad ({empresa}).",
@@ -6341,7 +6630,7 @@
    "Escribe la «Firma (paciente o representante) *», el «Parentesco», el «DPI del firmante» y el «Testigo».",
    "Revisa la «Fecha» y, si aplica, elige la «Admisión».",
    "Presiona «Registrar»: el registro toma su número correlativo; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
+   "Con el consentimiento abierto, «Imprimir» saca la declaración redactada para recoger las firmas del firmante, el médico y el testigo.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
@@ -6635,12 +6924,12 @@
    "Entra a Hospital › Registros › Documentos clínicos › Epicrisis y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Ajusta «Desde» / «Hasta» o escribe en «Buscar» para encontrar un registro; haz clic en una fila para abrirlo.",
    "Presiona «Nuevo» para abrir el formulario en blanco.",
-   "Elige la «Admisión *»: se proponen el diagnóstico de ingreso y el médico tratante.",
+   "Elige la «Admisión *» (aparecen también las egresadas): se proponen el diagnóstico de ingreso y el médico tratante de la admisión.",
    "Escribe «Motivo de ingreso», «Diagnóstico de ingreso», «Resumen de la evolución» y «Procedimientos realizados».",
    "Escribe «Diagnóstico de egreso», «CIE-10 de egreso» y elige la «Condición al egreso».",
    "Escribe «Tratamiento al egreso», «Recomendaciones», «Control (cita)» y elige el «Médico tratante».",
    "Presiona «Registrar»; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
+   "Con la epicrisis abierta, «Imprimir» saca el resumen de egreso (ingreso, evolución, diagnósticos, tratamiento, recomendaciones y control) con la firma del médico tratante, para el paciente y su médico.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
@@ -6905,9 +7194,9 @@
    "Elige el «Paciente» y la «Admisión» y escribe la «Fecha y hora».",
    "Escribe «Causa directa», «Causa intermedia», «Causa básica CIE-10» y «Causa básica *»; agrega otras condiciones contribuyentes.",
    "Marca «Falleció antes de 48 horas del ingreso» y «Necropsia» si aplican.",
-   "Elige el «Médico que certifica» y escribe el «No. de certificado»; al registrar, el paciente queda FALLECIDO.",
+   "Elige el «Médico que certifica» y escribe el «No. de certificado»; al registrar (o guardar) la defunción, el paciente queda en estado FALLECIDO en su expediente.",
    "Presiona «Registrar»: el registro toma su número correlativo; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
+   "Con el registro abierto, «Imprimir» saca la ficha de la defunción con la cadena de causas y el certificado.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
@@ -7228,35 +7517,37 @@
    "Ajusta el «Detalle» (una línea por concepto: descripción; valor): el «Total Q» se recalcula.",
    "Cambia el «Estado» a ACEPTADA o RECHAZADA según la respuesta del paciente.",
    "Presiona «Registrar»: el registro toma su número correlativo; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
+   "Con la cotización abierta, «Imprimir» saca el presupuesto con la empresa, la fecha, «Válida hasta», el detalle y el total (precios en quetzales, IVA incluido).",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
    [
     "A nombre de",
-    "Ana María García",
-    ""
+    "PACIENTE DE EJEMPLO",
+    "Se llena al elegir el paciente; obligatorio."
    ],
    [
     "Paquete quirúrgico",
-    "Colecistectomía laparoscópica",
-    ""
+    "PAQUETE COLECISTECTOMÍA · Q 18,500.00",
+    "Propone procedimiento, detalle y total."
    ],
    [
     "Vigencia (días)",
     "15",
-    ""
+    "Calcula la fecha «Vence»."
    ],
    [
     "Total Q",
-    "Q 18,500.00",
-    ""
+    "18,500.00",
+    "Suma de los valores del detalle."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Cotización de {empresa}",
    "columnas": [
     "No.",
-    "Paciente",
+    "Fecha",
+    "A nombre de",
     "Paquete / procedimiento",
     "Total Q",
     "Vence",
@@ -7264,14 +7555,25 @@
    ],
    "filas": [
     [
-     "COT-0088",
-     "Ana María García",
-     "Colecistectomía laparoscópica",
-     "Q 18,500.00",
-     "30/11/{anio}",
+     "88",
+     "{hoy}",
+     "PACIENTE DE EJEMPLO",
+     "PAQUETE COLECISTECTOMÍA",
+     "18,500.00",
+     "(fecha + 15 días)",
+     "EMITIDA"
+    ],
+    [
+     "87",
+     "01/11/{anio}",
+     "PACIENTE DE EJEMPLO 2",
+     "PAQUETE CESÁREA",
+     "14,300.00",
+     "16/11/{anio}",
      "ACEPTADA"
     ]
-   ]
+   ],
+   "nota": "Detalle propuesto por el paquete: «Paquete PAQUETE COLECISTECTOMÍA; 18500», «Incluye: …; 0» y «Excluye: …; 0». Una EMITIDA cuya fecha de vencimiento ya pasó se muestra VENCIDA."
   },
   "elementos": [
    {
@@ -7539,13 +7841,13 @@
    "Cuando responda la aseguradora escribe el «No. de autorización», el «Monto autorizado Q» y «Vence».",
    "Actualiza el «Estado» (autorizada, parcial, rechazada, vencida o utilizada).",
    "Presiona «Registrar»: el registro toma su número correlativo; si lo editas después presiona «Guardar».",
-   "Con el registro abierto, «Imprimir» saca el documento para firma.",
+   "Con la carta abierta, «Imprimir» saca la ficha de la solicitud con todos sus datos (aseguradora, plan, montos, autorización y vencimiento).",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
    [
     "Aseguradora / Plan",
-    "Seguros El Roble · Oro",
+    "Seguros Ejemplo · Oro",
     ""
    ],
    [
@@ -7581,7 +7883,7 @@
      "142",
      "12/11/{anio}",
      "ANA MARÍA GARCÍA LÓPEZ",
-     "Seguros El Roble",
+     "Seguros Ejemplo",
      "Colecistectomía laparoscópica",
      "18,500.00",
      "16,650.00",
@@ -7591,7 +7893,7 @@
      "143",
      "13/11/{anio}",
      "CARLOS ESTUARDO MÉNDEZ",
-     "Aseguradora Los Volcanes",
+     "Aseguradora Modelo",
      "Artroscopía de rodilla",
      "24,000.00",
      "",
@@ -7601,7 +7903,7 @@
      "144",
      "14/11/{anio}",
      "MARTA JULIA PÉREZ SOTO",
-     "Seguros El Roble",
+     "Seguros Ejemplo",
      "Histerectomía abdominal",
      "21,300.00",
      "15,000.00",
@@ -7898,37 +8200,59 @@
    "Entra a Hospital › Procesos › Hospital › Censo diario y día-cama y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Revisa los indicadores: camas, ocupadas, disponibles, en limpieza y % de ocupación (en alerta arriba de 85 %).",
    "Revisa el mapa de camas: cada cama muestra su código y el apellido del paciente o su estado.",
-   "Toca una cama en limpieza o mantenimiento para cambiar su estado a DISPONIBLE, LIMPIEZA o MANTENIMIENTO.",
-   "Presiona «Cargar día-cama a hoy»: a cada paciente internado se cargan los días de habitación pendientes con la tarifa de su cama.",
+   "Toca una cama que no esté ocupada (disponible, en limpieza o en mantenimiento) y escribe su nuevo estado: DISPONIBLE, LIMPIEZA o MANTENIMIENTO; una cama OCUPADA solo se libera con el egreso.",
+   "Presiona «Cargar día-cama a hoy»: a cada paciente internado se cargan los días de habitación pendientes con la tarifa de su cama y el sistema informa cuántos días-cama cargó (no duplica los días ya cargados).",
    "Revisa el censo por cama y exporta con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Resultado · Censo hospitalario · {hoy}",
    "columnas": [
     "Área",
-    "Camas",
-    "Ocupadas",
-    "Libres",
-    "Ocupación",
-    "Día-cama cargado"
+    "Cama",
+    "Tipo",
+    "Estado",
+    "Paciente",
+    "Ingreso",
+    "Días",
+    "Médico",
+    "Cargos Q"
    ],
    "filas": [
     [
-     "Encamamiento",
-     "20",
-     "15",
-     "5",
-     "75%",
-     "Q 12,750.00"
+     "ENCAMAMIENTO",
+     "201-A",
+     "PRIVADA",
+     "OCUPADA",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "15/11/{anio} 08:30",
+     "2",
+     "DR. LUIS MÉNDEZ",
+     "7,785.00"
     ],
     [
-     "Intensivo",
-     "6",
-     "4",
-     "2",
-     "67%",
-     "Q 10,000.00"
+     "ENCAMAMIENTO",
+     "201-B",
+     "SEMIPRIVADA",
+     "DISPONIBLE",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "INTENSIVO",
+     "UCI-1",
+     "INTENSIVO",
+     "LIMPIEZA",
+     "",
+     "",
+     "",
+     "",
+     ""
     ]
-   ]
+   ],
+   "nota": "Al presionar «Cargar día-cama a hoy» el aviso dice, por ejemplo, «1 día(s)-cama cargado(s)» y la cuenta de la admisión sube Q 850.00."
   },
   "elementos": [
    {
@@ -8106,12 +8430,12 @@
    "Entra a Hospital › Procesos › Hospital › Egreso y facturación y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "En «Mostrar» elige «Por egresar» para ver las admisiones abiertas.",
    "Toca la admisión y escribe el tipo de egreso (ALTA MÉDICA, ALTA VOLUNTARIA, TRASLADO o DEFUNCIÓN) y el diagnóstico de egreso.",
-   "El sistema carga los días-cama pendientes, libera la cama y divide la cuenta: paciente = deducible + coaseguro; aseguradora = el resto; se genera el reclamo a la aseguradora.",
-   "En «Mostrar» elige «Por facturar», emite las facturas FEL y toca la admisión para escribir el número de la factura al paciente y, si hay parte de aseguradora, el de la factura a la aseguradora.",
+   "El sistema carga los días-cama pendientes, libera la cama (pasa a LIMPIEZA) y divide la cuenta: paciente = deducible + coaseguro % sobre el excedente; aseguradora = el resto; si hay parte de aseguradora se genera su reclamo. Un aviso muestra el total, la parte de cada uno y el saldo del paciente.",
+   "En «Mostrar» elige «Por facturar», emite las facturas FEL en Facturación › Facturas Ventas con el estado de cuenta y toca la admisión para escribir el número de la factura al paciente y, si hay parte de aseguradora, el de la factura a la aseguradora: la admisión queda FACTURADA.",
    "En «Facturadas» consulta las admisiones cerradas y exporta con «PDF» o «Excel»."
   ],
   "resultado": {
-   "titulo": "Ejemplo · Distribución de la cuenta Q 20,000.00",
+   "titulo": "Ejemplo · Distribución de una cuenta de Q 20,000.00 (deducible Q 1,000.00, coaseguro 20 %)",
    "columnas": [
     "Concepto",
     "Paciente",
@@ -8124,21 +8448,22 @@
      ""
     ],
     [
-     "Coaseguro 10 % de Q 19,000.00",
-     "Q 1,900.00",
+     "Coaseguro 20 % de Q 19,000.00",
+     "Q 3,800.00",
      ""
     ],
     [
-     "Resto",
+     "Resto a cargo de la aseguradora (reclamo)",
      "",
-     "Q 17,100.00"
+     "Q 15,200.00"
     ]
    ],
    "totales": [
     "Total",
-    "Q 2,900.00",
-    "Q 17,100.00"
-   ]
+    "Q 4,800.00",
+    "Q 15,200.00"
+   ],
+   "nota": "Si el paciente pagó Q 3,000.00 de anticipo, su saldo al egresar es Q 1,800.00. Un paciente PARTICULAR paga el total de la cuenta y no se genera reclamo."
   },
   "elementos": [
    {
@@ -8345,28 +8670,30 @@
   "pasos": [
    "Entra a Hospital › Procesos › Hospital › Liquidación de honorarios y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Elige «Desde» y «Hasta» (por omisión el mes en curso).",
-   "En «Pendientes de liquidar del período» revisa por médico los honorarios, el % hospital y el % de retención de ISR.",
-   "Toca el médico y confirma: se crea la liquidación CALCULADA (líquido = honorarios − participación del hospital − retención de ISR).",
+   "En «Pendientes de liquidar del período» revisa por médico los honorarios (cargos de tipo HONORARIO aún no liquidados, de admisiones no anuladas), el % hospital y el % de retención de ISR.",
+   "Toca el médico y confirma: se crea la liquidación CALCULADA con los honorarios del período (participación = honorarios × % hospital; retención = % ISR sobre lo que corresponde al médico; líquido = honorarios − participación − retención).",
    "Cuando pagues, toca la liquidación calculada y escribe el cheque o la transferencia: queda PAGADA.",
    "Exporta las liquidaciones con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Ejemplo · Liquidación de honorarios",
    "columnas": [
     "Médico",
-    "Honorarios",
-    "% hospital",
-    "Ret. ISR 5 %",
-    "Neto"
+    "Bruto Q",
+    "Participación hospital 20 %",
+    "Retención ISR 5 %",
+    "Líquido Q"
    ],
    "filas": [
     [
-     "Dr. Luis Méndez",
-     "Q 6,000.00",
-     "Q 1,200.00",
-     "Q 300.00",
-     "Q 4,500.00"
+     "DR. LUIS MÉNDEZ",
+     "6,000.00",
+     "1,200.00",
+     "240.00",
+     "4,560.00"
     ]
-   ]
+   ],
+   "nota": "La retención se calcula sobre la parte del médico: 5 % de (6,000.00 − 1,200.00) = 240.00. Al pagarla con cheque o transferencia la liquidación queda PAGADA."
   },
   "elementos": [
    {
@@ -8539,6 +8866,12 @@
     "Con permiso / solo consulta",
     "Según el perfil del usuario",
     "Sin permiso de edición no aparecen los botones de registro y los campos se muestran bloqueados."
+   ],
+   [
+    "Cargos sin médico",
+    "Honorarios con médico vacío",
+    "—",
+    "Aparecen como «(sin médico)» y no se pueden liquidar: asigna el médico en el cargo."
    ]
   ]
  },
@@ -8549,32 +8882,57 @@
   "pasos": [
    "Entra a Hospital › Procesos › Hospital › Reclamos a aseguradoras y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "En «Mostrar» elige PENDIENTES (presentado, en revisión, aprobado o parcial) o TODOS.",
-   "Toca un reclamo y escribe su nuevo estado: EN REVISIÓN, APROBADO (con el monto aprobado), PAGADO o PARCIAL (con el monto pagado acumulado) o RECHAZADO (con el motivo).",
+   "Toca un reclamo y escribe su nuevo estado (el sistema propone EN REVISIÓN si está PRESENTADO, o PAGADO): APROBADO pide el monto aprobado; PAGADO o PARCIAL piden el monto pagado acumulado y fijan la fecha de pago en hoy; RECHAZADO pide el motivo.",
    "Revisa los indicadores: pendientes, por cobrar y con más de 90 días (resaltados).",
    "Las diferencias se registran como glosas en Preautorizaciones y glosas.",
    "Exporta con «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Reclamos a aseguradoras",
    "columnas": [
-    "Reclamo",
-    "Paciente",
+    "No.",
+    "Fecha",
     "Aseguradora",
-    "Reclamado",
-    "Aprobado",
+    "Admisión",
+    "Paciente",
+    "Reclamado Q",
+    "Aprobado Q",
+    "Pagado Q",
+    "Pendiente Q",
+    "Días",
     "Estado"
    ],
    "filas": [
     [
-     "REC-0221",
-     "Ana María García",
-     "Seguros El Roble",
-     "Q 17,100.00",
-     "Q 16,650.00",
+     "221",
+     "28/10/{anio}",
+     "SEGUROS EJEMPLO, S.A.",
+     "412",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "15,200.00",
+     "14,750.00",
+     "0.00",
+     "14,750.00",
+     "20",
      "APROBADO"
+    ],
+    [
+     "198",
+     "15/07/{anio}",
+     "ASEGURADORA MODELO, S.A.",
+     "380",
+     "1031 · PEDRO GÓMEZ ROJAS",
+     "8,400.00",
+     "",
+     "0.00",
+     "8,400.00",
+     "125",
+     "EN REVISIÓN"
     ]
-   ]
+   ],
+   "nota": "El reclamo 198 tiene más de 90 días y se resalta. La diferencia de Q 450.00 del reclamo 221 se registra como glosa en Preautorizaciones y glosas."
   },
-  "voz": "Reclamos: uno aprobado por dieciséis mil seiscientos cincuenta quetzales; hay una glosa de cuatrocientos cincuenta.",
+  "voz": "Reclamos: uno aprobado por catorce mil setecientos cincuenta quetzales con una glosa de cuatrocientos cincuenta, y uno en revisión con más de noventa días.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -8745,33 +9103,90 @@
    "Imprime el cierre con «PDF» (firmas de cajero y supervisor) y deposítalo en Depósito de cierres de caja."
   ],
   "resultado": {
+   "titulo": "Resultado · Cierre de caja hospitalaria · {hoy}",
    "columnas": [
-    "Forma de pago",
-    "Pagos",
-    "Monto"
+    "Admisión",
+    "Paciente",
+    "Tipo",
+    "Forma",
+    "Referencia",
+    "Monto Q"
    ],
    "filas": [
     [
-     "Efectivo",
-     "12",
-     "Q 4,850.00"
+     "412",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "ANTICIPO",
+     "TARJETA",
+     "AUT-778812",
+     "3,000.00"
     ],
     [
-     "Tarjeta",
-     "8",
-     "Q 9,300.00"
+     "398",
+     "1031 · PEDRO GÓMEZ ROJAS",
+     "PAGO FINAL",
+     "EFECTIVO",
+     "",
+     "1,850.00"
     ],
     [
-     "Cheque",
-     "1",
-     "Q 2,900.00"
+     "405",
+     "1040 · MARTA PÉREZ SOTO",
+     "DEVOLUCIÓN",
+     "EFECTIVO",
+     "",
+     "-200.00"
+    ],
+    [
+     "Total efectivo",
+     "",
+     "",
+     "",
+     "",
+     "1,650.00"
+    ],
+    [
+     "Total tarjeta",
+     "",
+     "",
+     "",
+     "",
+     "3,000.00"
+    ],
+    [
+     "Total transferencia",
+     "",
+     "",
+     "",
+     "",
+     "0.00"
+    ],
+    [
+     "Total cheque",
+     "",
+     "",
+     "",
+     "",
+     "0.00"
+    ],
+    [
+     "Total depósito",
+     "",
+     "",
+     "",
+     "",
+     "0.00"
     ]
    ],
    "totales": [
-    "Total del día",
-    "21",
-    "Q 17,050.00"
-   ]
+    "TOTAL DEL DÍA",
+    "",
+    "",
+    "",
+    "",
+    "4,650.00"
+   ],
+   "nota": "Al cerrar, el cajero {usuario} cuenta Q 1,650.00 en efectivo: la diferencia es Q 0.00. El PDF lleva «Cerrada por {usuario}» y las firmas de cajero y supervisor."
   },
   "elementos": [
    {
@@ -8912,9 +9327,9 @@
    ],
    [
     "Un cierre por día",
-    "Sí",
+    "Uno por fecha y empresa",
     "—",
-    "Con el día cerrado ya no aparece «Cerrar caja»."
+    "El cierre incluye todos los pagos del día de la empresa; con el día cerrado ya no aparece «Cerrar caja»."
    ],
    [
     "Permiso de edición",
@@ -8926,38 +9341,83 @@
  },
  "hos-kits-paquetes": {
   "puntos": [
-   "Aplica paquetes quirúrgicos a la cuenta, carga kits de insumos con salida de inventario y registra devoluciones de farmacia."
+   "Aplica paquetes quirúrgicos a precio cerrado, carga kits de insumos con salida de inventario y registra devoluciones de farmacia en la cuenta de una admisión abierta.",
+   "El paquete separa los honorarios del cirujano y del anestesiólogo para su liquidación; la devolución regresa a la bodega lo no utilizado y descuenta la cuenta. Los cargos sin precio (salvo el día-cama) se resaltan."
   ],
   "pasos": [
    "Entra a Hospital › Procesos › Cuenta del paciente › Kits, paquetes y devoluciones y elige la organización ({organizacion}) y la localidad ({empresa}).",
-   "Elige la «Admisión abierta»: ves la «Cuenta del paciente».",
-   "Para un paquete elige el «Paquete quirúrgico», el «Cirujano» y el «Anestesiólogo» y presiona «Aplicar paquete»: se cobra el precio cerrado.",
-   "Para un kit elige el «Kit» y la «Bodega (farmacia)» y presiona «Cargar kit»: salen los artículos del inventario a la cuenta.",
-   "Para devolver un artículo no usado presiona «Devolver»: regresa a la bodega y se acredita."
+   "Elige la «Admisión abierta»: abajo ves la «Cuenta del paciente» con sus cargos y los indicadores (cargos, total, paquete y devoluciones).",
+   "Para un paquete elige el «Paquete quirúrgico», el «Cirujano» y el «Anestesiólogo» y presiona «Aplicar paquete»: se carga el precio cerrado y el aviso muestra el monto. Solo se aplica un paquete por admisión (después el botón queda deshabilitado).",
+   "Para un kit elige el «Kit» y la «Bodega (farmacia)» y presiona «Cargar kit»: los artículos del kit se cargan a la cuenta y los que tienen producto salen de esa bodega ({bodega}). Con «Sin descargar inventario» solo se cargan a la cuenta.",
+   "Para devolver un medicamento o insumo no usado presiona «Devolver (n)» en su fila (solo cargos de FARMACIA con saldo), escribe la cantidad y el motivo (se propone NO UTILIZADO): regresa a la bodega y se acredita a la cuenta.",
+   "Revisa los cargos resaltados (sin precio) antes de pasar a Auditoría de cuenta médica y a Egreso.",
+   "Imprime la cuenta con «PDF» o descárgala con «Excel»."
   ],
   "resultado": {
+   "titulo": "Cuenta del paciente · Adm. 512",
    "columnas": [
-    "Concepto",
-    "Cantidad",
-    "Valor"
+    "Fecha",
+    "Tipo",
+    "Descripción",
+    "Médico",
+    "Cant.",
+    "Precio",
+    "Total",
+    "Origen"
    ],
    "filas": [
     [
-     "Paquete colecistectomía",
+     "{hoy}",
+     "PROCEDIMIENTO",
+     "PAQUETE COLECISTECTOMÍA LAPAROSCÓPICA",
+     "",
      "1",
-     "Q 18,500.00"
+     "14,300.00",
+     "14,300.00",
+     "PAQUETE"
     ],
     [
-     "Kit laparoscopía (12 artículos)",
+     "{hoy}",
+     "HONORARIO",
+     "HONORARIO CIRUJANO (PAQUETE)",
+     "DR. CARLOS PÉREZ",
      "1",
-     "incluido"
+     "0.00",
+     "0.00",
+     "PAQUETE"
     ],
     [
-     "Devolución gasas",
-     "-2",
-     "Q -24.00"
+     "{hoy}",
+     "INSUMO",
+     "GUANTES ESTÉRILES 7½",
+     "",
+     "4",
+     "15.00",
+     "60.00",
+     "FARMACIA"
+    ],
+    [
+     "{hoy}",
+     "INSUMO",
+     "DEVOLUCIÓN: GUANTES ESTÉRILES 7½",
+     "",
+     "1",
+     "-15.00",
+     "-15.00",
+     "FARMACIA"
     ]
-   ]
+   ],
+   "totales": [
+    "Total de la cuenta",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "14,345.00",
+    ""
+   ],
+   "nota": "Las filas y orígenes dependen de cómo esté definido el paquete en Procedimientos, paquetes y kits; el ejemplo es ilustrativo."
   },
   "elementos": [
    {
@@ -9170,26 +9630,52 @@
    "Entra a Hospital › Procesos › Cuenta del paciente › Auditoría de cuenta médica y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "La auditoría revisa automáticamente las cuentas abiertas, egresadas y las facturadas de los últimos 60 días.",
    "Revisa los indicadores y cada hallazgo con su número de casos y detalle.",
-   "Toca una cuenta para abrirla en Kits, paquetes y devoluciones y corrige el hallazgo en la cuenta o en el registro clínico correspondiente.",
+   "Toca una fila de la cuenta para ir a Kits, paquetes y devoluciones; allí elige esa admisión en «Admisión abierta» y corrige el hallazgo (o corrígelo en Censo, Órdenes médicas, Kardex, Epicrisis, Cartas de garantía o Facturación de cuentas, según el caso).",
    "Presiona «Auditar» para volver a revisar hasta que no queden hallazgos; luego pasa a Facturación de cuentas.",
    "Imprime la auditoría con «PDF» (firmas del auditor y del jefe de facturación) o descárgala en «Excel»."
   ],
   "resultado": {
+   "titulo": "Auditoría de cuenta médica · al {hoy}",
    "columnas": [
+    "Admisión",
+    "Estado",
+    "Total cuenta",
     "Hallazgo",
-    "Cargo",
-    "Acción"
+    "Casos",
+    "Detalle"
    ],
    "filas": [
     [
-     "Duplicado",
-     "Hematología completa (2)",
-     "Quitar uno"
+     "Adm. 512 · 1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "ABIERTA",
+     "12,480.00",
+     "Cargos sin precio",
+     "1",
+     "GASAS ESTÉRILES"
     ],
     [
-     "Sin administrar",
-     "Ketorolaco 30 mg",
-     "Devolver o registrar en kardex"
+     "",
+     "",
+     "",
+     "Medicamentos despachados sin registro de administración",
+     "2",
+     "5 despachados, 3 administrados en kardex"
+    ],
+    [
+     "Adm. 509 · 1019 · JOSÉ LUIS RAMÍREZ",
+     "EGRESADA",
+     "8,950.00",
+     "Egreso sin epicrisis",
+     "1",
+     ""
+    ],
+    [
+     "Adm. 507 · 1011 · MARTA SOFÍA LÓPEZ",
+     "FACTURADA",
+     "4,300.00",
+     "Sin hallazgos",
+     "0",
+     ""
     ]
    ]
   },
@@ -9307,6 +9793,12 @@
     "Cuentas que se auditan."
    ],
    [
+    "Facturadas incluidas",
+    "Por fecha de ingreso",
+    "Últimos 60 días",
+    "Las FACTURADAS más antiguas ya no se revisan."
+   ],
+   [
     "Hallazgos revisados",
     "Cargos sin precio, posibles duplicados, días-cama sin cargar, medicamentos sin orden, despachados sin administración en kardex, honorarios sin médico, cuenta que excede la carta de garantía, asegurado sin carta, egreso sin epicrisis, parte del paciente o de la aseguradora sin facturar",
     "Todos",
@@ -9322,37 +9814,55 @@
  },
  "med-facturacion": {
   "puntos": [
-   "Factura la cuenta al paciente (contado) y a la aseguradora (crédito) en Facturación/Ventas, lista para certificar."
+   "Factura la cuenta al paciente (contado) y a la aseguradora (crédito) en Facturación/Ventas, lista para certificar el DTE.",
+   "Origen HOSPITAL: admisiones EGRESADAS o FACTURADAS (últimas 300); solo se facturan cuentas egresadas. Origen CLÍNICA: cobros PAGADOS de servicios de los últimos 90 días; la parte de la aseguradora se cobra con el reclamo."
   ],
   "pasos": [
    "Entra a Hospital › Procesos › Cuenta del paciente › Facturación de cuentas y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Elige el «Origen» (HOSPITAL o CLÍNICA) y en «Mostrar» deja «Por facturar» o elige «Todas».",
    "Revisa por cuenta el total, la parte del paciente y la parte de la aseguradora.",
-   "Presiona «Facturar» en la columna del destinatario y escribe el NIT (vacío usa el registrado o CF).",
+   "Presiona «Facturar» en la columna «Factura paciente» o «Factura aseguradora» y escribe el NIT (vacío usa el registrado o CF; «Cancelar» no factura).",
    "Se crea la factura interna en Facturación/Ventas (paciente al contado, aseguradora al crédito); el botón cambia a «Ver».",
    "Certifica el DTE de cada factura en Facturas Ventas."
   ],
   "resultado": {
+   "titulo": "Facturación de cuentas · Hospital",
    "columnas": [
-    "Factura",
-    "Cliente",
-    "Pago",
-    "Total"
+    "Admisión",
+    "Fecha",
+    "Paciente",
+    "Aseguradora",
+    "Total",
+    "Paciente Q",
+    "Factura paciente",
+    "Aseguradora Q",
+    "Factura aseguradora"
    ],
    "filas": [
     [
-     "FE-7090",
-     "Ana María García",
-     "Contado",
-     "Q 2,900.00"
+     "512",
+     "{hoy}",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "SEGUROS EJEMPLO, S.A.",
+     "12,480.00",
+     "3,700.00",
+     "Facturar",
+     "8,780.00",
+     "Facturar"
     ],
     [
-     "FE-7091",
-     "Seguros El Roble",
-     "Crédito 45 días",
-     "Q 17,100.00"
+     "509",
+     "{hoy}",
+     "1019 · JOSÉ LUIS RAMÍREZ",
+     "Particular",
+     "8,950.00",
+     "8,950.00",
+     "Ver",
+     "0.00",
+     ""
     ]
-   ]
+   ],
+   "nota": "Al facturar aparece el aviso «Factura interna N por Q … creada: certifica el DTE en Facturas Ventas»."
   },
   "elementos": [
    {
@@ -9905,20 +10415,40 @@
    "Revisa en «Registradas» las estimaciones y castigos con su partida y exporta con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Cuentas incobrables · saldos con 90 días o más",
    "columnas": [
+    "Origen",
+    "Documento",
     "Deudor",
-    "Antigüedad",
-    "Saldo",
-    "Acción"
+    "Fecha",
+    "Días",
+    "Saldo Q",
+    "Estimado Q",
+    "Castigado Q"
    ],
    "filas": [
     [
-     "Pedro Gómez",
-     "240 días",
-     "Q 1,350.00",
-     "Estimada"
+     "CUENTA HOSPITALARIA",
+     "Admisión 412",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "20/07/{anio}",
+     "150",
+     "3,500.00",
+     "3,500.00",
+     "0.00"
+    ],
+    [
+     "RECLAMO CLÍNICA",
+     "Reclamo 88",
+     "SEGUROS EJEMPLO, S.A.",
+     "15/05/{anio}",
+     "216",
+     "1,350.00",
+     "0.00",
+     "0.00"
     ]
-   ]
+   ],
+   "nota": "«Estimar» genera la partida PEV (gasto contra estimación) y «Castigar» la PAJ (estimación contra la cuenta por cobrar); ambas quedan en «Registradas»."
   },
   "elementos": [
    {
@@ -10148,24 +10678,54 @@
    "Descarga el detalle con «Excel» si lo necesitas."
   ],
   "reporte": {
+   "titulo": "Reposición de botiquines de piso",
    "columnas": [
-    "Área",
-    "Medicamento",
+    "Medicamento / insumo",
     "Consumo",
-    "Existencia",
-    "A reponer"
+    "Promedio diario",
+    "Reponer",
+    "Controlado"
    ],
    "filas": [
     [
-     "Encamamiento",
-     "Ketorolaco 30 mg",
+     "ENCAMAMIENTO",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "CEFTRIAXONA 1 G",
+     "28",
+     "3.5",
+     "11",
+     ""
+    ],
+    [
+     "KETOROLACO 30 MG",
      "40",
-     "10",
-     "30"
+     "5",
+     "15",
+     ""
+    ],
+    [
+     "INTENSIVO",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "MORFINA 10 MG",
+     "6",
+     "0.75",
+     "3",
+     "Sí"
     ]
-   ]
+   ],
+   "nota": "Las filas en mayúscula sin cifras son el área (según la cama del paciente; sin cama: SIN CAMA ASIGNADA). Reponer = el mayor entre promedio diario × días de cobertura (redondeado hacia arriba) y el stock mínimo del formulario."
   },
-  "voz": "Reposición de botiquines: encamamiento necesita treinta ampollas de ketorolaco.",
+  "voz": "Reposición de botiquines: encamamiento necesita quince ampollas de ketorolaco para tres días.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -10290,6 +10850,12 @@
     "Desde / Hasta",
     "Últimos 7 días",
     "Consumo que se analiza."
+   ],
+   [
+    "Permiso",
+    "Consulta",
+    "—",
+    "Es un reporte: no modifica el inventario; el traslado a cada piso se hace en Inventarios."
    ]
   ]
  },
@@ -10299,29 +10865,58 @@
   ],
   "pasos": [
    "Entra a Hospital › Procesos › Farmacia y servicios › Libro de medicamentos controlados y elige la organización ({organizacion}) y la localidad ({empresa}).",
+   "Verifica que cada psicotrópico, estupefaciente o precursor esté marcado como controlado y enlazado a su producto en Catálogos › Recursos del hospital › Formulario, dietas, salas y personal (si no, el libro sale vacío).",
    "Elige «Desde» y «Hasta» (por omisión el mes en curso) y el «Folio inicial».",
    "Revisa cada medicamento controlado: saldo inicial, entradas, salidas con el paciente y el médico que prescribe, y saldo final.",
    "Imprime el libro en PDF (firmas del químico farmacéutico regente y del director médico) o descárgalo en Excel."
   ],
   "reporte": {
+   "titulo": "Libro de control de medicamentos controlados",
    "columnas": [
     "Fecha",
-    "Medicamento",
-    "Entrada",
-    "Salida",
-    "Existencia",
-    "Paciente",
-    "Médico"
+    "Documento",
+    "Paciente / detalle",
+    "Médico que prescribe",
+    "Entradas",
+    "Salidas",
+    "Existencia"
    ],
    "filas": [
     [
+     "MORFINA 10 MG · ESTUPEFACIENTE",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "01/11/{anio}",
+     "SALDO INICIAL",
+     "",
+     "",
+     "",
+     "",
+     "20"
+    ],
+    [
      "15/11/{anio}",
-     "Morfina 10 mg",
+     "DESPACHO 1520",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "DR. CARLOS PÉREZ",
      "",
      "2",
-     "18",
-     "Ana María García",
-     "Dr. Luis Méndez"
+     "18"
+    ],
+    [
+     "",
+     "SALDO FINAL",
+     "",
+     "",
+     "0",
+     "2",
+     "18"
     ]
    ]
   },
@@ -10473,24 +11068,43 @@
    "Con el ciclo abierto, «Imprimir» saca su registro; exporta el listado con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ciclo de esterilización No. 88",
    "columnas": [
-    "Ciclo",
+    "No.",
+    "Fecha",
+    "Equipo",
     "Método",
     "T °C",
     "Min.",
     "Químico",
-    "Biológico"
+    "Biológico",
+    "Estado"
    ],
    "filas": [
     [
-     "C-0441",
-     "Vapor",
+     "88",
+     "{hoy} 06:00",
+     "AUTOCLAVE 1",
+     "VAPOR",
      "134",
      "18",
-     "Pasa",
-     "Pasa"
+     "VIRÓ",
+     "NEGATIVO",
+     "AUTORIZADA"
+    ],
+    [
+     "89",
+     "{hoy} 09:30",
+     "AUTOCLAVE 1",
+     "VAPOR",
+     "134",
+     "18",
+     "VIRÓ",
+     "POSITIVO",
+     "RECHAZADA"
     ]
-   ]
+   ],
+   "nota": "El ciclo 89 se resalta por el biológico positivo: sus paquetes se reprocesan en otro ciclo."
   },
   "elementos": [
    {
@@ -11186,38 +11800,74 @@
    "Exporta la partida con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Partida diaria del hospital del {hoy}",
    "columnas": [
-    "Cuenta",
     "Concepto",
+    "Clave",
+    "Cuenta",
+    "Centro de costo",
     "Debe",
     "Haber"
    ],
    "filas": [
     [
-     "1.1.1.01",
-     "Caja hospital",
-     "Q 17,050.00",
-     ""
-    ],
-    [
-     "1.1.2.03",
-     "Aseguradoras por cobrar",
-     "Q 17,100.00",
-     ""
-    ],
-    [
-     "4.1.3.01",
-     "Ingresos hospitalarios",
+     "Cargos del día a cuentas de pacientes",
+     "HOS_CUENTAS_PACIENTES",
+     "{cuenta}",
      "",
-     "Q 34,150.00"
+     "19,040.00",
+     ""
+    ],
+    [
+     "Ingresos habitacion",
+     "HOS_INGRESO_HABITACION",
+     "4.1.1.01",
+     "ENCAMAMIENTO",
+     "",
+     "8,000.00"
+    ],
+    [
+     "Ingresos farmacia",
+     "HOS_INGRESO_FARMACIA",
+     "4.1.1.02",
+     "ENCAMAMIENTO",
+     "",
+     "9,000.00"
+    ],
+    [
+     "IVA débito fiscal",
+     "IVA_DEBITO",
+     "2.1.4.01",
+     "",
+     "",
+     "2,040.00"
+    ],
+    [
+     "Costo de medicamentos e insumos despachados",
+     "HOS_COSTO_FARMACIA",
+     "5.1.1.01",
+     "",
+     "5,400.00",
+     ""
+    ],
+    [
+     "Salida de inventario de farmacia",
+     "INVENTARIO",
+     "1.1.5.01",
+     "",
+     "",
+     "5,400.00"
     ]
    ],
    "totales": [
-    "",
     "Totales",
-    "Q 34,150.00",
-    "Q 34,150.00"
-   ]
+    "",
+    "",
+    "",
+    "24,440.00",
+    "24,440.00"
+   ],
+   "nota": "Los cargos y pagos del mismo día se netean por cuenta y centro: si hubo pagos, la cuenta de pacientes muestra el neto. Al generar aparece «Partida PI-N generada y aprobada»."
   },
   "elementos": [
    {
@@ -11400,20 +12050,37 @@
    "Exporta los cierres con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Cierres de caja · hospital",
    "columnas": [
-    "Cierre",
+    "Fecha",
+    "Cajero",
     "Efectivo",
     "Cheques",
+    "Tarjeta / transferencia",
+    "A depositar",
     "Depósito"
    ],
    "filas": [
     [
      "{hoy}",
-     "Q 4,850.00",
-     "Q 2,900.00",
-     "100246001"
+     "{usuario}",
+     "4,850.00",
+     "2,900.00",
+     "3,200.00",
+     "7,750.00",
+     "PENDIENTE"
+    ],
+    [
+     "16/11/{anio}",
+     "{usuario}",
+     "5,100.00",
+     "0.00",
+     "2,450.00",
+     "5,100.00",
+     "Boleta 3381"
     ]
-   ]
+   ],
+   "nota": "Al presionar «Registrar depósito» aparece «Depósito de Q 7,750.00 registrado en Caja y Bancos: procésalo allí para su partida»; el cierre queda con su boleta."
   },
   "elementos": [
    {
@@ -11583,26 +12250,42 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Censo y ocupación · {empresa}",
    "columnas": [
     "Área",
+    "Camas",
+    "Ocupadas hoy",
+    "Días-cama ocupados",
     "Días-cama disponibles",
-    "Ocupados",
-    "Ocupación"
+    "% ocupación"
    ],
    "filas": [
     [
-     "Encamamiento",
-     "600",
+     "ENCAMAMIENTO",
+     "20",
+     "15",
      "462",
-     "77%"
+     "600",
+     "77.0 %"
     ],
     [
-     "Intensivo",
-     "180",
+     "INTENSIVO",
+     "6",
+     "4",
      "126",
-     "70%"
+     "180",
+     "70.0 %"
     ]
-   ]
+   ],
+   "totales": [
+    "Total",
+    "26",
+    "19",
+    "588",
+    "780",
+    "75.4 %"
+   ],
+   "nota": "Período de 30 días: días-cama disponibles = camas activas × días del período."
   },
   "voz": "Ocupación del mes: encamamiento setenta y siete por ciento e intensivo setenta por ciento.",
   "elementos": [
@@ -11761,28 +12444,52 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Ingresos por servicio y médico",
    "columnas": [
-    "Servicio",
-    "Cargos",
+    "Concepto",
     "Ingresos Q",
     "%"
    ],
    "filas": [
     [
-     "Día-cama",
-     "588",
-     "Q 499,800.00",
-     "38%"
+     "Por tipo de servicio",
+     "",
+     ""
     ],
     [
-     "Quirófano",
-     "64",
-     "Q 230,400.00",
-     "18%"
+     "HABITACIÓN",
+     "499,800.00",
+     "38.0 %"
+    ],
+    [
+     "QUIRÓFANO",
+     "230,400.00",
+     "17.5 %"
+    ],
+    [
+     "HONORARIO",
+     "210,000.00",
+     "16.0 %"
+    ],
+    [
+     "Total",
+     "1,315,000.00",
+     "100.0 %"
+    ],
+    [
+     "Por médico (cargos asignados)",
+     "",
+     ""
+    ],
+    [
+     "DR. LUIS MÉNDEZ",
+     "96,500.00",
+     "7.3 %"
     ]
-   ]
+   ],
+   "nota": "Se basa en los cargos a la cuenta por su fecha (no en las facturas) y excluye las admisiones anuladas."
   },
-  "voz": "Ingresos por servicio: el día-cama aporta el treinta y ocho por ciento.",
+  "voz": "Ingresos por servicio: la habitación aporta el treinta y ocho por ciento.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -11916,29 +12623,63 @@
   "pasos": [
    "Entra a Hospital › Reportes y gráficas › Reportes › Cuentas abiertas de pacientes y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "El reporte se calcula al día de hoy (no tiene rango de fechas).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "La casilla «Gráficas» no agrega gráficas en este reporte (es solo tabla).",
    "Revisa las cuentas abiertas y egresadas con cargos, pagos y saldo; las egresadas con saldo se resaltan.",
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Cuentas abiertas de pacientes al {hoy}",
    "columnas": [
-    "Admisión",
+    "No.",
     "Paciente",
+    "Tipo",
+    "Cama",
     "Días",
-    "Cargos",
-    "Pagos",
-    "Saldo"
+    "Aseguradora",
+    "Cargos Q",
+    "Pagos Q",
+    "Saldo Q",
+    "Estado"
    ],
    "filas": [
     [
-     "ADM-0412",
-     "Ana María García",
+     "412",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "HOSPITALIZACIÓN",
+     "201-A",
      "2",
-     "Q 7,785.00",
-     "Q 3,000.00",
-     "Q 4,785.00"
+     "PARTICULAR",
+     "7,785.00",
+     "3,000.00",
+     "4,785.00",
+     "ABIERTA"
+    ],
+    [
+     "398",
+     "1031 · PEDRO GÓMEZ ROJAS",
+     "CIRUGÍA AMBULATORIA",
+     "",
+     "1",
+     "SEGUROS EJEMPLO, S.A.",
+     "20,000.00",
+     "3,000.00",
+     "1,800.00",
+     "EGRESADA"
     ]
-   ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "27,785.00",
+    "6,000.00",
+    "6,585.00",
+    ""
+   ],
+   "nota": "En las egresadas el saldo es la parte del paciente menos sus pagos (la parte de la aseguradora va al reclamo); las egresadas con saldo se resaltan."
   },
   "voz": "Hay una cuenta abierta con saldo de cuatro mil setecientos ochenta y cinco quetzales.",
   "elementos": [
@@ -12092,26 +12833,47 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Cartera de aseguradoras al {hoy}",
    "columnas": [
     "Aseguradora",
-    "0-30",
-    "31-60",
-    "61-90",
-    "+90",
-    "Total"
+    "Reclamos",
+    "0-30 días",
+    "31-60 días",
+    "61-90 días",
+    "Más de 90 días",
+    "Saldo Q"
    ],
    "filas": [
     [
-     "Seguros El Roble",
-     "Q 16,650.00",
-     "Q 0.00",
-     "Q 0.00",
-     "Q 0.00",
-     "Q 16,650.00"
+     "SEGUROS EJEMPLO, S.A.",
+     "1",
+     "14,750.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "14,750.00"
+    ],
+    [
+     "ASEGURADORA MODELO, S.A.",
+     "1",
+     "0.00",
+     "0.00",
+     "0.00",
+     "8,400.00",
+     "8,400.00"
     ]
+   ],
+   "totales": [
+    "Total",
+    "2",
+    "14,750.00",
+    "0.00",
+    "0.00",
+    "8,400.00",
+    "23,150.00"
    ]
   },
-  "voz": "Cartera de aseguradoras: dieciséis mil seiscientos cincuenta quetzales, todo de cero a treinta días.",
+  "voz": "Cartera de aseguradoras: veintitrés mil ciento cincuenta quetzales, de los que ocho mil cuatrocientos tienen más de noventa días.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -12262,30 +13024,54 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Ejemplo · Indicadores hospitalarios",
    "columnas": [
     "Indicador",
-    "Valor"
+    "Resultado",
+    "Fórmula",
+    "Referencia"
    ],
    "filas": [
     [
-     "% ocupación",
-     "75.4%"
+     "% de ocupación",
+     "75.4 %",
+     "Días-cama ocupados ÷ días-cama disponibles",
+     "75 % – 85 %"
     ],
     [
-     "Estancia promedio",
-     "3.2 días"
+     "Promedio de días de estancia",
+     "3.20 días",
+     "Días de estancia de los egresos ÷ egresos",
+     "3 – 5 días"
     ],
     [
      "Giro de cama",
-     "7.1"
+     "7.10 veces",
+     "Egresos ÷ camas",
+     ""
     ],
     [
-     "Mortalidad neta",
-     "0.8%"
+     "Intervalo de sustitución",
+     "1.05 días",
+     "Días-cama vacíos ÷ egresos",
+     "< 1 día"
+    ],
+    [
+     "Ingreso promedio por egreso",
+     "Q 9,850.00",
+     "Cargos de los egresos ÷ egresos",
+     ""
+    ],
+    [
+     "Tasa de mortalidad",
+     "0.8 %",
+     "Defunciones ÷ egresos",
+     "< 3 %"
     ]
-   ]
+   ],
+   "nota": "También muestra Admisiones del período, Egresos del período y % de pacientes con seguro."
   },
-  "voz": "Indicadores: ocupación setenta y cinco por ciento, estancia promedio de tres punto dos días y mortalidad neta de cero punto ocho por ciento.",
+  "voz": "Indicadores: ocupación setenta y cinco por ciento, estancia promedio de tres punto dos días y mortalidad de cero punto ocho por ciento.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -12421,6 +13207,12 @@
     "Casilla",
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
+   ],
+   [
+    "Estancia",
+    "Solo egresos con cama",
+    "Mínimo 1 día",
+    "Un egreso el mismo día de ingreso cuenta como 1 día."
    ]
   ]
  },
@@ -12644,22 +13436,66 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Mortalidad hospitalaria",
    "columnas": [
-    "Mes",
+    "Período / causa",
     "Egresos",
-    "Fallecidos",
-    "Bruta",
-    "Neta"
+    "Defunciones",
+    "Después de 48 h",
+    "Tasa bruta",
+    "Tasa neta"
    ],
    "filas": [
     [
-     "Octubre",
+     "Por mes",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Octubre {anio}",
      "245",
      "3",
-     "1.2%",
-     "0.8%"
+     "2",
+     "1.2 %",
+     "0.8 %"
+    ],
+    [
+     "Noviembre {anio}",
+     "238",
+     "2",
+     "2",
+     "0.8 %",
+     "0.8 %"
+    ],
+    [
+     "Total",
+     "483",
+     "5",
+     "4",
+     "1.0 %",
+     "0.8 %"
+    ],
+    [
+     "Por causa básica",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "J18.9 NEUMONÍA, NO ESPECIFICADA",
+     "",
+     "2",
+     "",
+     "40.0 %",
+     ""
     ]
-   ]
+   ],
+   "nota": "En la sección por causa básica la columna «Tasa bruta» muestra el porcentaje de las defunciones del período."
   },
   "voz": "Mortalidad de octubre: bruta uno punto dos por ciento y neta cero punto ocho.",
   "elementos": [
@@ -13028,31 +13864,52 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Emergencia y triaje",
    "columnas": [
     "Prioridad",
     "Pacientes",
-    "Espera prom.",
-    "Meta",
-    "Cumple"
+    "Meta (min)",
+    "Espera prom. (min)",
+    "Dentro de meta",
+    "Alta",
+    "Observación",
+    "Hospitalización"
    ],
    "filas": [
     [
-     "II Naranja",
+     "2 · Naranja · emergencia",
      "45",
-     "9 min",
-     "10 min",
-     "Sí"
+     "10",
+     "9",
+     "82.2 %",
+     "20",
+     "10",
+     "15"
     ],
     [
-     "III Amarillo",
+     "3 · Amarillo · urgencia",
      "120",
-     "38 min",
-     "30 min",
-     "No"
+     "60",
+     "72",
+     "61.7 %",
+     "85",
+     "20",
+     "15"
+    ],
+    [
+     "Total",
+     "165",
+     "",
+     "55",
+     "66.7 %",
+     "105",
+     "30",
+     "30"
     ]
-   ]
+   ],
+   "nota": "El reporte trae además las columnas Cirugía, Referencia, Fallecido y Fuga. La prioridad 3 se resalta porque su espera promedio supera la meta."
   },
-  "voz": "Emergencia: la prioridad tres esperó treinta y ocho minutos, sobre la meta de treinta.",
+  "voz": "Emergencia: la prioridad tres esperó setenta y dos minutos en promedio, sobre la meta de sesenta.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -13216,24 +14073,51 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Cirugías y uso de salas · agrupado por cirujano",
    "columnas": [
     "Cirujano",
     "Cirugías",
-    "Minutos prom.",
+    "Urgencias",
+    "Duración prom. (min)",
+    "Horas de sala",
     "Complicaciones",
+    "Suspendidas",
     "Lista OMS completa"
    ],
    "filas": [
     [
-     "Dr. Luis Méndez",
+     "DR. CARLOS PÉREZ",
      "22",
+     "4",
      "95",
+     "48.5",
      "1",
-     "100%"
+     "0",
+     "100.0 %"
+    ],
+    [
+     "DRA. LAURA MÉNDEZ",
+     "15",
+     "2",
+     "70",
+     "27.0",
+     "0",
+     "1",
+     "93.3 %"
+    ],
+    [
+     "Total",
+     "37",
+     "6",
+     "85",
+     "75.5",
+     "1",
+     "1",
+     "97.3 %"
     ]
    ]
   },
-  "voz": "El doctor Luis Méndez realizó veintidós cirugías con la lista de verificación completa.",
+  "voz": "El doctor Carlos Pérez realizó veintidós cirugías, todas con la lista de verificación completa.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -13414,28 +14298,67 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Laboratorio e imagen",
    "columnas": [
-    "Área",
-    "Pruebas",
-    "Críticos",
-    "Entrega prom."
+    "Área / modalidad",
+    "Prueba / estudio",
+    "Cantidad",
+    "Fuera de rango",
+    "Críticos / pendientes"
    ],
    "filas": [
     [
-     "Química",
-     "1,240",
-     "14",
-     "3.5 h"
+     "Laboratorio",
+     "",
+     "",
+     "",
+     ""
     ],
     [
-     "Hematología",
+     "QUÍMICA",
+     "Glucosa en ayunas",
+     "1,240",
+     "310",
+     "6"
+    ],
+    [
+     "HEMATOLOGÍA",
+     "Hematología completa",
      "980",
-     "6",
-     "2.0 h"
+     "220",
+     "2"
+    ],
+    [
+     "Total laboratorio",
+     "",
+     "2,220",
+     "530",
+     "8"
+    ],
+    [
+     "Imagen",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "ULTRASONIDO",
+     "Ultrasonido abdominal",
+     "120",
+     "",
+     "3 pendientes"
+    ],
+    [
+     "Total imagen",
+     "",
+     "120",
+     "",
+     ""
     ]
    ]
   },
-  "voz": "Laboratorio: dos mil doscientas veinte pruebas y veinte resultados críticos en el mes.",
+  "voz": "Laboratorio: dos mil doscientas veinte pruebas con ocho resultados críticos; imagen: tres estudios pendientes de informe.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -13599,22 +14522,42 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Consumo de farmacia · agrupado por producto",
    "columnas": [
     "Producto",
-    "Despachado",
+    "Cantidad",
     "Venta Q",
     "Costo Q",
-    "Margen"
+    "Margen Q",
+    "Margen %"
    ],
    "filas": [
     [
-     "Ceftriaxona 1 g",
+     "CEFTRIAXONA 1 G",
      "310",
-     "Q 15,500.00",
-     "Q 6,200.00",
-     "60%"
+     "15,500.00",
+     "6,200.00",
+     "9,300.00",
+     "60.0 %"
+    ],
+    [
+     "SOLUCIÓN SALINA 0.9 % 1000 ML",
+     "520",
+     "9,360.00",
+     "5,720.00",
+     "3,640.00",
+     "38.9 %"
+    ],
+    [
+     "Total",
+     "830",
+     "24,860.00",
+     "11,920.00",
+     "12,940.00",
+     "52.1 %"
     ]
-   ]
+   ],
+   "nota": "La cantidad es neta de devoluciones y el costo es el costo unitario del movimiento de inventario de cada despacho; las filas con costo mayor que la venta se resaltan."
   },
   "voz": "Consumo de farmacia: la ceftriaxona generó quince mil quinientos quetzales con sesenta por ciento de margen.",
   "elementos": [
@@ -13785,24 +14728,68 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Rentabilidad por servicio",
    "columnas": [
-    "Línea",
-    "Ingresos",
-    "Costo directo",
-    "Contribución",
-    "%"
+    "Línea de servicio",
+    "Ingresos Q",
+    "Costo directo Q",
+    "Contribución Q",
+    "Margen %"
    ],
    "filas": [
     [
-     "Cirugía",
-     "Q 420,000.00",
-     "Q 210,000.00",
-     "Q 210,000.00",
-     "50%"
+     "Clínica",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Consultas",
+     "185,000.00",
+     "92,500.00",
+     "92,500.00",
+     "50.0 %"
+    ],
+    [
+     "Hospital",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Farmacia e insumos",
+     "420,000.00",
+     "252,000.00",
+     "168,000.00",
+     "40.0 %"
+    ],
+    [
+     "Honorarios médicos",
+     "150,000.00",
+     "135,000.00",
+     "15,000.00",
+     "10.0 %"
+    ],
+    [
+     "Procedimientos y quirófano",
+     "420,000.00",
+     "0.00",
+     "420,000.00",
+     "100.0 %"
+    ],
+    [
+     "Total",
+     "1,175,000.00",
+     "479,500.00",
+     "695,500.00",
+     "59.2 %"
     ]
-   ]
+   ],
+   "nota": "El costo directo solo incluye el costo de inventario despachado y los honorarios trasladados al médico; no incluye personal ni gastos generales."
   },
-  "voz": "La línea de cirugía contribuye con el cincuenta por ciento de sus ingresos.",
+  "voz": "La línea de farmacia e insumos contribuye con el cuarenta por ciento de sus ingresos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -13929,7 +14916,7 @@
   "parametros": [
    [
     "Costo de honorarios",
-    "Hospital: cargo menos participación; Clínica: bruto menos participación",
+    "Hospital: cargos de HONORARIO menos la participación del hospital en las liquidaciones; Clínica: bruto menos participación de la clínica (costo de Consultas)",
     "—",
     "Cálculo del costo directo."
    ],
@@ -13959,26 +14946,54 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Facturación y cartera por aseguradora",
    "columnas": [
     "Aseguradora",
+    "Reclamos",
     "Reclamado",
     "Aprobado",
     "Pagado",
     "Glosas",
+    "% glosa",
+    "0-30",
+    "31-60",
+    "61-90",
+    "> 90",
     "Saldo"
    ],
    "filas": [
     [
-     "Seguros El Roble",
-     "Q 17,100.00",
-     "Q 16,650.00",
-     "Q 0.00",
-     "Q 450.00",
-     "Q 16,650.00"
+     "SEGUROS EJEMPLO, S.A.",
+     "12",
+     "17,100.00",
+     "16,650.00",
+     "0.00",
+     "450.00",
+     "2.6 %",
+     "16,650.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "16,650.00"
+    ],
+    [
+     "ASEGURADORA MODELO, S.A.",
+     "5",
+     "8,400.00",
+     "8,400.00",
+     "6,000.00",
+     "0.00",
+     "0.0 %",
+     "0.00",
+     "0.00",
+     "0.00",
+     "2,400.00",
+     "2,400.00"
     ]
-   ]
+   ],
+   "nota": "La segunda fila se resalta por tener saldo de más de 90 días. Glosas = glosas registradas en Preautorizaciones y glosas + glosa anotada en los reclamos de la clínica."
   },
-  "voz": "Seguros El Roble debe dieciséis mil seiscientos cincuenta quetzales y glosó cuatrocientos cincuenta.",
+  "voz": "Seguros Ejemplo debe dieciséis mil seiscientos cincuenta quetzales y glosó cuatrocientos cincuenta.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -14160,27 +15175,61 @@
   "pasos": [
    "Entra a Hospital › Reportes y gráficas › Reportes financieros › Retenciones de ISR a médicos y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Ajusta «Desde» / «Hasta» (por omisión el día 1 del mes a hoy).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "La casilla «Gráficas» aparece, pero este reporte no tiene gráficas: no cambia el resultado.",
    "Revisa por médico NIT, colegiado, liquidaciones, honorarios, participación, base, ISR retenido y líquido; los médicos sin NIT se resaltan.",
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Retenciones de ISR a médicos",
    "columnas": [
     "Médico",
     "NIT",
-    "Honorarios",
-    "ISR retenido"
+    "Colegiado",
+    "Liquidaciones",
+    "Honorarios Q",
+    "Participación Q",
+    "Base Q",
+    "ISR retenido Q",
+    "Líquido Q"
    ],
    "filas": [
     [
-     "Dr. Luis Méndez",
-     "5678901-2",
-     "Q 6,000.00",
-     "Q 300.00"
+     "DR. CARLOS PÉREZ",
+     "1234567-8",
+     "12345",
+     "2",
+     "6,000.00",
+     "1,800.00",
+     "4,200.00",
+     "210.00",
+     "3,990.00"
+    ],
+    [
+     "DRA. LAURA MÉNDEZ",
+     "",
+     "23456",
+     "1",
+     "2,000.00",
+     "400.00",
+     "1,600.00",
+     "80.00",
+     "1,520.00"
+    ],
+    [
+     "Total",
+     "",
+     "",
+     "3",
+     "8,000.00",
+     "2,200.00",
+     "5,800.00",
+     "290.00",
+     "5,510.00"
     ]
-   ]
+   ],
+   "nota": "La segunda fila se resalta porque el médico no tiene NIT en el catálogo. El PDF lleva las firmas del Contador y del Agente de retención."
   },
-  "voz": "Retenciones de ISR a médicos del mes: trescientos quetzales.",
+  "voz": "Retenciones de ISR a médicos del mes: doscientos noventa quetzales sobre una base de cinco mil ochocientos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -14336,7 +15385,8 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "nota": "Este reporte no tiene gráficas. Para declarar las retenciones elige el mes completo; los médicos sin NIT deben completarse en Médicos y especialidades."
  },
  "hos-rep-personal": {
   "puntos": [
@@ -14350,24 +15400,44 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Personal por área y turno",
    "columnas": [
-    "Área",
-    "Mañana",
-    "Tarde",
-    "Noche",
-    "Total"
+    "Nombre",
+    "Cargo",
+    "Turno",
+    "Registro",
+    "Nómina",
+    "Salario base Q"
    ],
    "filas": [
     [
-     "Encamamiento",
-     "6",
-     "5",
-     "4",
-     "15"
+     "ENCAMAMIENTO",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{empleado}",
+     "ENFERMERA(O) PROFESIONAL",
+     "MAÑANA",
+     "ENF-1234",
+     "Empleado 87",
+     "{salario}"
+    ],
+    [
+     "MARÍA PÉREZ",
+     "ENFERMERA(O) AUXILIAR",
+     "NOCHE",
+     "ENF-2210",
+     "",
+     ""
     ]
-   ]
+   ],
+   "nota": "La fila en mayúscula sin cifras es el área. Solo los enlazados a un empleado de Nóminas muestran «Nómina» y salario base."
   },
-  "voz": "Encamamiento tiene quince personas en los tres turnos.",
+  "voz": "Personal por área: encamamiento tiene personal en los turnos de mañana y noche.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -14536,34 +15606,56 @@
    "Presiona «PDF» o «Excel» para imprimir o descargar el reporte."
   ],
   "reporte": {
+   "titulo": "Tablero gerencial",
    "columnas": [
     "Indicador",
-    "Mes",
-    "Meta",
-    "Estado"
+    "Valor"
    ],
    "filas": [
     [
-     "Ocupación",
-     "75.4%",
-     "80%",
-     "Amarillo"
+     "Hospital",
+     ""
     ],
     [
-     "Ingreso por paciente-día",
-     "Q 2,140.00",
-     "Q 2,000.00",
-     "Verde"
+     "Camas habilitadas",
+     "40"
     ],
     [
-     "Cartera +60 días",
-     "Q 0.00",
-     "Q 0.00",
-     "Verde"
+     "Porcentaje de ocupación",
+     "75.4 %"
+    ],
+    [
+     "Promedio de estancia (días)",
+     "3.2"
+    ],
+    [
+     "Ingreso por paciente-día (Q)",
+     "Q 2,140.00"
+    ],
+    [
+     "Clínica",
+     ""
+    ],
+    [
+     "Consultas",
+     "8,450"
+    ],
+    [
+     "Ausentismo a citas",
+     "8.3 %"
+    ],
+    [
+     "Finanzas",
+     ""
+    ],
+    [
+     "Cartera pendiente de aseguradoras (Q)",
+     "Q 96,400.00"
     ]
-   ]
+   ],
+   "nota": "El tablero no maneja metas ni semáforos: compara los valores entre períodos. La ocupación usa los cargos de día-cama, por lo que depende de cargar el día-cama diario en el Censo."
   },
-  "voz": "Tablero gerencial: ocupación setenta y cinco por ciento, debajo de la meta de ochenta; ingreso por paciente día de dos mil ciento cuarenta quetzales.",
+  "voz": "Tablero gerencial: ocupación de setenta y cinco punto cuatro por ciento; ingreso por paciente día de dos mil ciento cuarenta quetzales.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -14699,6 +15791,12 @@
     "Casilla",
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
+   ],
+   [
+    "Ausentismo",
+    "Citas NO ASISTIÓ ÷ citas del período",
+    "—",
+    "Indicador de la clínica."
    ]
   ]
  }

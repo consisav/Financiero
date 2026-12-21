@@ -1,32 +1,44 @@
 {
  "sat-emisor": {
   "puntos": [
-   "Datos del emisor de {empresa} ante la SAT: NIT, nombre como en el RTU, nombre comercial, régimen de IVA e ISR, % IVA, agente retenedor y certificador FEL (sin claves)."
+   "Datos del emisor de {empresa} ante la SAT: NIT, CUI (DPI) si es persona individual, nombre como en el RTU, nombre comercial, régimen de IVA e ISR, % IVA, agente retenedor y certificador FEL (sin claves).",
+   "El régimen define los cálculos de Liquidación de impuestos, Cálculo de impuestos del régimen y Calendario fiscal; el nombre, el NIT y el nombre comercial salen en la representación impresa de cada factura."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Catálogos › Emisor › Datos del emisor y elige la «Empresa» ({empresa}).",
-   "Si la banda dice «sin registrar», los campos vienen propuestos con los datos de la empresa: revísalos.",
-   "Escribe el «NIT *» y el «Nombre del emisor (como en el RTU) *», y el «Nombre comercial».",
+   "Si la banda dice «sin registrar», los campos vienen propuestos con los datos de la empresa (régimen GENERAL, UTILIDADES, 12 %, agente de ISR marcado y certificador COFIDI): revísalos.",
+   "Escribe el «NIT *» y, si la empresa es una persona individual, el «CUI (DPI) · persona individual» (13 dígitos).",
+   "Escribe el «Nombre del emisor (como en el RTU) *» y el «Nombre comercial».",
    "Elige el «Régimen de IVA» (GENERAL, PEQUEÑO CONTRIBUYENTE o EXENTO), el «Régimen de ISR» (UTILIDADES o SIMPLIFICADO) y el «% IVA».",
    "Marca si es «Agente de retención del IVA», «Agente de retención del ISR» o «Contribuyente especial».",
    "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador» y el «Correo de notificaciones». Las claves no se guardan aquí.",
-   "Presiona «Guardar» (solo administradores)."
+   "Presiona «Guardar» (solo administradores; los demás ven los campos sin poder cambiarlos). Sale el aviso «Datos del emisor guardados»."
   ],
   "campos": [
    [
     "NIT *",
     "1234567-8",
-    "NIT de la empresa."
+    "NIT de la empresa; se guarda sin guiones (1234567-8 → 12345678)."
+   ],
+   [
+    "CUI (DPI) · persona individual",
+    "1234567890101",
+    "DPI del propietario si las facturas llegan a su nombre; 13 dígitos."
+   ],
+   [
+    "Nombre del emisor (como en el RTU) *",
+    "EMPRESA DEMO, S.A.",
+    "Razón social exacta del RTU."
    ],
    [
     "Régimen de IVA",
-    "General",
-    "Define frases y cálculo."
+    "GENERAL",
+    "Define frases y cálculo del IVA."
    ],
    [
     "Régimen de ISR",
-    "Sobre utilidades",
-    "Pagos trimestrales."
+    "UTILIDADES",
+    "Pagos trimestrales o ISR mensual simplificado."
    ],
    [
     "Certificador FEL",
@@ -53,13 +65,19 @@
       "NIT *",
       "Campo",
       "1234567-8",
-      "NIT del emisor ante la SAT; se guarda sin guiones ni espacios."
+      "NIT del emisor ante la SAT; se guarda en mayúsculas, solo con dígitos y K (sin guiones ni espacios)."
+     ],
+     [
+      "CUI (DPI) · persona individual",
+      "Campo",
+      "1234567890101",
+      "DPI del propietario cuando la empresa es persona individual: con él también se reconocen como de esta empresa las facturas que llegan a su nombre. Debe tener 13 dígitos."
      ],
      [
       "Nombre del emisor (como en el RTU) *",
       "Campo",
       "{empresa}, S.A.",
-      "Razón social tal como aparece en el RTU; va en cada DTE."
+      "Razón social tal como aparece en el RTU; se guarda en mayúsculas y va en cada DTE."
      ],
      [
       "Nombre comercial",
@@ -107,7 +125,7 @@
       "Certificador FEL",
       "Campo",
       "COFIDI",
-      "Certificador con el que se certifican los DTE."
+      "Certificador con el que se certifican los DTE; si se deja vacío se guarda COFIDI."
      ],
      [
       "NIT del certificador",
@@ -119,7 +137,7 @@
       "Usuario del certificador",
       "Campo",
       "{usuario}",
-      "Usuario de referencia; la clave y el token viven en los secretos del servidor."
+      "Usuario de referencia; la clave, el token y el requestor viven en los secretos del servidor, nunca en la aplicación."
      ],
      [
       "Correo de notificaciones",
@@ -137,6 +155,12 @@
       "Indicador",
       "Emisor ante la SAT · sin registrar",
       "Muestra la empresa y avisa cuando todavía no hay datos guardados."
+     ],
+     [
+      "Mensaje de error",
+      "Texto",
+      "El NIT y el nombre del emisor son obligatorios.",
+      "Aparece bajo el formulario cuando falta un dato o el CUI no tiene 13 dígitos («El CUI (DPI) lleva 13 dígitos.»)."
      ]
     ]
    },
@@ -147,7 +171,7 @@
       "Guardar",
       "Botón",
       "",
-      "Guarda los datos del emisor de la empresa (solo administradores); valida NIT y nombre."
+      "Guarda los datos del emisor de la empresa (solo administradores; a los demás no les aparece); valida NIT, nombre y CUI."
      ]
     ]
    }
@@ -169,7 +193,7 @@
     "% IVA",
     "Porcentaje",
     "12",
-    "Tasa para calcular el IVA en libros, liquidación y resumen."
+    "Tasa para separar el IVA en libros, liquidación y resumen; si se deja vacío o en 0 se guarda 12."
    ],
    [
     "Agente de retención del IVA",
@@ -216,32 +240,47 @@
     ]
    ],
    "nota": "Régimen general: base = total ÷ 1.12 e IVA = total − base."
-  }
+  },
+  "nota": "La clave y el token del certificador no se guardan en la aplicación: se configuran como secretos del servidor (ver Mantenimientos › FEL › Conexión del certificador)."
  },
  "sat-establecimientos": {
   "puntos": [
-   "Establecimientos registrados en el RTU con su código SAT; cada DTE se emite desde un establecimiento."
+   "Establecimientos registrados en el RTU con su código SAT; cada DTE se emite desde un establecimiento.",
+   "El primer establecimiento por código (el de menor número) es el que se usa para la dirección en la representación impresa de las facturas."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Catálogos › Emisor › Establecimientos y elige la «Empresa» ({empresa}).",
-   "Presiona «Nuevo»: se agrega una fila con el siguiente código SAT y el nombre ESTABLECIMIENTO.",
-   "Escribe en la fila el «Código SAT», el «Nombre», la «Dirección», el «Municipio» y el «Departamento».",
+   "Presiona «Nuevo» (solo administradores): se agrega una fila con el siguiente código SAT y el nombre ESTABLECIMIENTO.",
+   "Escribe en la fila el «Código SAT» tal como está en el RTU, el «Nombre», la «Dirección», el «Municipio» y el «Departamento».",
    "Marca o desmarca «Activo».",
-   "Cada cambio se guarda al salir de la casilla; usa «PDF» o «Excel» para sacar el listado."
+   "Cada cambio se guarda al salir de la casilla (en mayúsculas); si algo falla sale el aviso con el motivo y la tabla se vuelve a leer.",
+   "Usa «PDF» o «Excel» para sacar el listado."
   ],
   "ejemplo": {
    "columnas": [
     "Código SAT",
-    "Nombre comercial",
+    "Nombre",
     "Dirección",
-    "Localidad"
+    "Municipio",
+    "Departamento",
+    "Activo"
    ],
    "filas": [
     [
      "1",
      "{empresa}",
-     "Zona 10, Guatemala",
-     "{empresa}"
+     "6A AVENIDA 10-20 ZONA 1",
+     "GUATEMALA",
+     "GUATEMALA",
+     "Sí"
+    ],
+    [
+     "2",
+     "SUCURSAL ZONA 10",
+     "12 CALLE 3-45 ZONA 10",
+     "GUATEMALA",
+     "GUATEMALA",
+     "Sí"
     ]
    ],
    "nota": "Cada DTE lleva el código del establecimiento: la factura FE-7082 de Q 716.80 (base Q 640.00 + IVA Q 76.80) se certifica con el código 1."
@@ -328,19 +367,20 @@
     "Activo",
     "Sí · No",
     "Sí",
-    "Solo los establecimientos activos se usan al emitir."
+    "Indica si el establecimiento sigue en uso; desmarcarlo no borra los documentos ya emitidos."
    ]
   ],
-  "notaElementos": "Los textos se guardan en mayúsculas al salir de cada casilla."
+  "notaElementos": "Los textos se guardan en mayúsculas al salir de cada casilla. Los usuarios que no son administradores ven la tabla sin poder editarla."
  },
  "sat-tipos-dte": {
   "puntos": [
-   "Documentos tributarios electrónicos (FACT, FCAM, FPEQ, FESP, NCRE, NDEB, NABN, RECI) y su efecto en el IVA."
+   "Documentos tributarios electrónicos (FACT, FCAM, FPEQ, FESP, NCRE, NDEB, NABN, RECI) y su efecto en el IVA.",
+   "Es un catálogo general de la SAT (el mismo para todas las empresas); solo la casilla «Activo» se puede cambiar y solo un administrador."
   ],
   "pasos": [
-   "Entra a Integraciones SAT › Catálogos › FEL › Tipos de DTE y elige la «Empresa» ({empresa}).",
-   "Revisa cada tipo con su código, nombre, uso, efecto en el IVA y descripción.",
-   "Marca o desmarca «Activo» en los tipos que usa la empresa; el cambio se guarda solo.",
+   "Entra a Integraciones SAT › Catálogos › FEL › Tipos de DTE.",
+   "Revisa cada tipo con su código, nombre, uso, efecto en el IVA y descripción (ordenados por uso y código).",
+   "Marca o desmarca «Activo» en los tipos que se usan; el cambio se guarda solo y aplica a todas las empresas.",
    "Usa «PDF» o «Excel» para sacar el catálogo."
   ],
   "ejemplo": {
@@ -405,7 +445,7 @@
       "Empresa",
       "Lista",
       "{empresa}",
-      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+      "Se muestra como en todas las pantallas, pero el catálogo de tipos de DTE es general: no cambia con la empresa."
      ]
     ]
    },
@@ -451,7 +491,7 @@
       "Efecto IVA",
       "Columna",
       "1",
-      "+1 suma al débito, −1 lo resta, 0 no afecta el IVA."
+      "1 suma al débito, −1 lo resta, 0 no afecta el IVA (se muestra el número tal cual)."
      ],
      [
       "Descripción",
@@ -463,7 +503,7 @@
       "Activo",
       "Casilla",
       "Sí",
-      "Indica si el tipo se usa (solo administradores lo cambian)."
+      "Indica si el tipo se usa; solo administradores lo cambian y el cambio es para todas las empresas."
      ]
     ]
    }
@@ -479,20 +519,23 @@
     "Activo",
     "Sí · No",
     "Sí",
-    "Los tipos inactivos no se ofrecen al emitir."
+    "Marca los tipos en uso; es un dato del catálogo general."
    ]
-  ]
+  ],
+  "nota": "En los libros y la liquidación, FPEQ, FCAP, RECI y RDON no llevan IVA; las notas de crédito y abono restan y las de débito suman."
  },
  "sat-frases": {
   "puntos": [
-   "Frases que exige la SAT en los DTE según el régimen; se marcan las que aplican a la empresa."
+   "Frases que exige la SAT en los DTE según el régimen; se marcan las que aplican a la empresa.",
+   "El catálogo de frases es general; lo que se marca por empresa es si cada frase le aplica."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Catálogos › FEL › Frases y escenarios y elige la «Empresa» ({empresa}).",
    "Revisa arriba las tarjetas de los tipos de frase con su descripción.",
-   "Revisa cada frase con su tipo, escenario, descripción y texto en el DTE.",
-   "Marca la casilla «Aplica a {empresa}» en las frases que corresponden a su régimen; se guarda al marcar.",
-   "Las frases marcadas se agregan solas a cada DTE de la empresa."
+   "Revisa cada frase con su tipo, escenario, descripción y texto en el DTE (ordenadas por tipo y escenario).",
+   "Marca la casilla «Aplica a …» (lleva el código y nombre de la empresa) en las frases que corresponden a su régimen; se guarda al marcar o desmarcar (solo administradores).",
+   "En la factura va una frase por tipo; las de exención (tipo 4) solo se agregan cuando el documento va exento o es de exportación.",
+   "Usa «PDF» o «Excel» para sacar el catálogo (sin la columna «Aplica»)."
   ],
   "ejemplo": {
    "columnas": [
@@ -510,6 +553,11 @@
      "2",
      "1",
      "Agente de retención del IVA"
+    ],
+    [
+     "4",
+     "1",
+     "Exenta del IVA (exportación)"
     ]
    ],
    "nota": "Las frases no cambian el IVA: una factura de Q 1,120.00 lleva base Q 1,000.00 e IVA Q 120.00; solo con una frase de exención el IVA es Q 0.00."
@@ -522,7 +570,7 @@
       "Empresa",
       "Lista",
       "{empresa}",
-      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+      "Empresa para la que se marcan las frases en la columna «Aplica a …»; el catálogo de frases es el mismo para todas."
      ]
     ]
    },
@@ -591,7 +639,7 @@
       "Aplica a {empresa}",
       "Casilla",
       "Sí",
-      "Marca la frase para la empresa elegida (solo administradores)."
+      "Marca la frase para la empresa elegida (solo administradores); se guarda al instante."
      ]
     ]
    }
@@ -601,7 +649,7 @@
     "Aplica a la empresa",
     "Sí · No",
     "No",
-    "Las frases marcadas se agregan a cada DTE que emite la empresa."
+    "Las frases marcadas salen en los DTE de la empresa: una por tipo y las de exención (tipo 4) solo en documentos exentos o de exportación."
    ]
   ]
  },
@@ -619,26 +667,50 @@
   ],
   "reporte": {
    "columnas": [
-    "DTE",
     "Fecha",
-    "Receptor",
     "Tipo",
+    "No. interno",
+    "Serie",
+    "Número DTE",
+    "NIT receptor",
+    "Receptor",
+    "Moneda",
     "Total",
     "IVA",
-    "Estado"
+    "Estado",
+    "ID anterior"
    ],
    "filas": [
     [
-     "A1B2-0045",
-     "15/09/2025",
-     "{cliente}",
+     "15/09/2026 10:32",
      "FACT",
-     "Q 2,450.00",
-     "Q 262.50",
-     "Certificado"
+     "000123",
+     "A1B2C3D4",
+     "123456789",
+     "CF",
+     "{cliente}",
+     "GTQ",
+     "2,450.00",
+     "262.50",
+     "CERTIFICADO",
+     "45871"
+    ],
+    [
+     "16/09/2026 08:15",
+     "FACT",
+     "000124",
+     "",
+     "",
+     "1234567-8",
+     "CLIENTE DEMO, S.A.",
+     "GTQ",
+     "560.00",
+     "60.00",
+     "ERROR",
+     "45872"
     ]
    ],
-   "nota": "Base Q 2,187.50 (2,450.00 ÷ 1.12) + IVA Q 262.50."
+   "nota": "Base Q 2,187.50 (2,450.00 ÷ 1.12) + IVA Q 262.50. Las filas con ERROR se resaltan."
   },
   "voz": "Documentos FEL migrados: el DTE A uno B dos cero cero cuarenta y cinco está certificado por dos mil cuatrocientos cincuenta quetzales.",
   "elementos": [
@@ -789,7 +861,7 @@
       "General y resultado",
       "Pestaña",
       "",
-      "Tipo, montos, serie, número, autorización, certificación, resultado, motivo de error y documento en el sistema."
+      "Tipo, montos, serie, número, autorización, certificación, resultado, resultado del proceso, motivo de error, estado y la factura o nota del sistema enlazada."
      ],
      [
       "Emisor y receptor",
@@ -868,40 +940,49 @@
     "Período de emisión consultado."
    ]
   ],
-  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos. Es solo consulta: son documentos certificados."
+  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos. Es solo consulta: son documentos certificados. Cada pestaña muestra cuántos registros tiene. Si falta la tabla sale «Falta instalar el script 164 (historial FEL) en Supabase.»"
  },
  "sat-mant-ids": {
   "puntos": [
    "ID reservados en el sistema anterior con su estado y el DTE que lo usó."
   ],
   "pasos": [
-   "Entra a Integraciones SAT › Mantenimientos › FEL › IDs FEL y elige la «Empresa» ({empresa}).",
-   "Filtra por «Estado» y por «Uso» (Con DTE o Sin DTE).",
+   "Entra a Integraciones SAT › Mantenimientos › FEL › IDs FEL y elige la «Empresa» ({empresa}); se listan los ID de toda su organización.",
+   "Filtra por «Estado» (la lista trae los estados que existen en los datos) y por «Uso» (Con DTE o Sin DTE).",
    "Busca un ID o un No. interno.",
-   "Toca un ID con DTE para abrir su documento en Documentos FEL (DTE).",
+   "Toca un ID con DTE para abrir su documento en Mantenimientos › FEL › Documentos FEL (DTE), aunque esté fuera del rango de fechas.",
    "Genera «PDF» o «Excel»."
   ],
   "reporte": {
    "columnas": [
     "ID FEL",
     "Estado",
-    "DTE"
+    "Tipo",
+    "No. interno",
+    "Fecha del DTE",
+    "Total"
    ],
    "filas": [
     [
      "10045",
      "USADO",
-     "A1B2-0045"
+     "FACT",
+     "000123",
+     "15/09/2026 10:32",
+     "2,450.00"
     ],
     [
      "10046",
-     "LIBRE",
+     "RESERVADO",
+     "",
+     "",
+     "",
      ""
     ]
    ],
-   "nota": "El ID 10045 lo usó el DTE A1B2-0045 de Q 2,450.00 (base Q 2,187.50 + IVA Q 262.50)."
+   "nota": "El ID 10045 lo usó la factura 000123 de Q 2,450.00 (base Q 2,187.50 + IVA Q 262.50); el 10046 no tiene DTE. Los estados son los que traía el sistema anterior."
   },
-  "voz": "Hay un ID FEL libre sin usar.",
+  "voz": "Hay un ID FEL reservado sin DTE.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -1032,15 +1113,16 @@
  },
  "sat-mant-frases": {
   "puntos": [
-   "Tipos de frase FEL con sus escenarios, texto en el DTE y si es exento de IVA (administrador)."
+   "Tipos de frase FEL con sus escenarios, texto en el DTE y si es exento de IVA (administrador).",
+   "Es el catálogo general de frases (el mismo para todas las empresas); lo que aplica a cada empresa se marca en Catálogos › FEL › Frases y escenarios."
   ],
   "pasos": [
-   "Entra a Integraciones SAT › Mantenimientos › FEL › Tipos de frase y escenarios y elige la «Empresa» ({empresa}).",
-   "Toca un tipo de frase en la tabla de la izquierda para ver sus escenarios a la derecha.",
-   "Presiona «Tipo» para agregar un tipo de frase nuevo o «Escenario» para agregar uno al tipo elegido.",
+   "Entra a Integraciones SAT › Mantenimientos › FEL › Tipos de frase y escenarios.",
+   "Toca un tipo de frase en la tabla «Tipos de frase» para ver sus escenarios en «Escenarios del tipo …».",
+   "Presiona «Tipo» para agregar un tipo nuevo (NUEVO TIPO DE FRASE con el siguiente código) o «Escenario» para agregar uno al tipo elegido (NUEVO ESCENARIO con el siguiente número).",
    "Escribe el nombre y la descripción del tipo, y la descripción y el «Texto en el DTE» del escenario.",
    "Marca «Exento de IVA» si el escenario corresponde a una exención y «Activo» en el tipo.",
-   "Cada cambio se guarda al salir de la casilla; «PDF» o «Excel» sacan el catálogo completo."
+   "Cada cambio se guarda al salir de la casilla; «PDF» o «Excel» sacan el catálogo completo agrupado por tipo."
   ],
   "elementos": [
    {
@@ -1050,7 +1132,18 @@
       "Empresa",
       "Lista",
       "{empresa}",
-      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+      "Se muestra como en todas las pantallas, pero este catálogo es general: no cambia con la empresa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Resumen",
+      "Texto",
+      "8 tipos · 42 escenarios",
+      "Cantidad de tipos y escenarios; a los administradores les recuerda que los cambios se guardan al salir de cada casilla."
      ]
     ]
    },
@@ -1182,17 +1275,19 @@
     ]
    ],
    "nota": "Gravada: base = total ÷ 1.12 e IVA = total − base. Exenta: todo el total es base exenta."
-  }
+  },
+  "notaElementos": "Solo los administradores ven los botones y editan; el nombre del tipo se guarda en mayúsculas y las descripciones y textos se respetan como se escriben. Si se presiona «Escenario» sin tipo elegido sale «Elige primero el tipo de frase»."
  },
  "sat-mant-tipos-doc": {
   "puntos": [
    "Códigos de documento del sistema anterior con su tipo de DTE."
   ],
   "pasos": [
-   "Entra a Integraciones SAT › Mantenimientos › FEL › Tipos de documento FEL y elige la «Empresa» ({empresa}).",
-   "Presiona «Nuevo»: se agrega una fila con el siguiente código, tipo FACT y descripción NUEVO TIPO DE DOCUMENTO.",
-   "Escribe el «Código» del sistema anterior, elige el «Tipo DTE» y escribe la «Descripción».",
-   "Cada cambio se guarda al salir de la casilla; «PDF» o «Excel» sacan el catálogo."
+   "Entra a Integraciones SAT › Mantenimientos › FEL › Tipos de documento FEL y elige la «Empresa» ({empresa}); el catálogo es de su organización.",
+   "Presiona «Nuevo» (administrador): se agrega una fila con el siguiente código, tipo FACT y descripción NUEVO TIPO DE DOCUMENTO.",
+   "Escribe el «Código» del sistema anterior, elige el «Tipo DTE» y escribe la «Descripción» (se guarda en mayúsculas).",
+   "Cada cambio se guarda al salir de la casilla; si falla sale el aviso y la tabla se vuelve a leer.",
+   "«PDF» o «Excel» sacan el catálogo."
   ],
   "ejemplo": {
    "columnas": [
@@ -1282,15 +1377,17 @@
  },
  "sat-mant-conexion": {
   "puntos": [
-   "Ambiente (pruebas o producción), URL e identificadores del web service del certificador; nunca usuario ni contraseña."
+   "Ambiente (pruebas o producción), URL e identificadores del web service del certificador de {empresa}; nunca usuario ni contraseña.",
+   "Sin una conexión activa con URL no se puede certificar, anular ni consultar en línea: el envío falla con «La conexión con COFIDI de este establecimiento no está configurada o activa»."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Mantenimientos › FEL › Conexión del certificador y elige la «Empresa» ({empresa}).",
+   "Si la banda dice «sin conexión registrada», los campos vienen con los valores por omisión (PRUEBAS, SYSTEM_REQUEST, POST_DOCUMENT_SAT, VOID_DOCUMENT, prefijo COFIDI).",
    "Elige el «Ambiente» (Pruebas o Producción).",
    "Escribe la «URL del web service (RequestTransaction)» y, si el certificador la exige, la «SOAP Action».",
    "Revisa la «Transacción», los identificadores para certificar, anular y consultar, y el «Prefijo de los secretos».",
-   "Marca «Conexión activa» (exige la URL) y presiona «Guardar».",
-   "El usuario, la contraseña y el requestor se configuran como secretos del servidor, no en esta pantalla."
+   "Marca «Conexión activa» y presiona «Guardar» (administrador). Si está activa sin URL sale «Para activar la conexión indica la URL del web service»; al guardar sale «Conexión guardada».",
+   "El usuario y el requestor se crean como secretos del servidor por empresa y ambiente, no en esta pantalla."
   ],
   "elementos": [
    {
@@ -1347,7 +1444,7 @@
       "Transacción de consulta",
       "Campo",
       "",
-      "Transacción para consultar un documento."
+      "Transacción para consultar un documento; si está vacía se usa la «Transacción»."
      ],
      [
       "Identificador de consulta (validación)",
@@ -1359,7 +1456,7 @@
       "Prefijo de los secretos",
       "Campo",
       "COFIDI",
-      "Prefijo de los secretos del servidor (<prefijo>_REQUESTOR y <prefijo>_USUARIO)."
+      "Prefijo de los secretos del servidor: <prefijo>_REQUESTOR_<AMBIENTE>_<código de empresa> y <prefijo>_USUARIO_<AMBIENTE>_<código de empresa> (el guion del código va como _)."
      ],
      [
       "Conexión activa",
@@ -1403,7 +1500,7 @@
     "Ambiente",
     "PRUEBAS · PRODUCCION",
     "PRUEBAS",
-    "Define si los documentos se certifican en pruebas o con validez fiscal."
+    "Pruebas o Producción; cada ambiente usa sus propios secretos y nunca se mezclan."
    ],
    [
     "Conexión activa",
@@ -1421,7 +1518,7 @@
     "Prefijo de los secretos",
     "Texto",
     "COFIDI",
-    "Nombre con que el servidor busca el usuario y el requestor."
+    "Con él el servidor busca el requestor y el usuario de la empresa en el ambiente elegido; vacío = COFIDI."
    ]
   ],
   "ejemplo": {
@@ -1446,63 +1543,97 @@
     [
      "Respuesta",
      "Número de autorización, serie y número DTE"
+    ],
+    [
+     "Secretos de la empresa 3-01 en pruebas",
+     "COFIDI_REQUESTOR_PRUEBAS_3_01 y COFIDI_USUARIO_PRUEBAS_3_01"
     ]
    ],
-   "nota": "La conexión no guarda usuario ni contraseña."
+   "nota": "La conexión no guarda usuario ni contraseña. El envío espera hasta 60 segundos; si no hay respuesta, usa la consulta antes de volver a certificar."
   }
  },
  "dte-emitidos": {
   "puntos": [
-   "Bandeja de facturas y notas del período: certificadas, pendientes de certificar y anuladas."
+   "Bandeja de facturas y notas de venta del período con su estado ante la SAT: CERTIFICADO (tiene autorización), PENDIENTE (sin autorización) o ANULADO.",
+   "Es solo consulta: los pendientes se certifican desde la factura o la nota en Facturación y ventas."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Registros › Documentos › DTE emitidos y elige la «Empresa» ({empresa}).",
    "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas con «Desde» y «Hasta»).",
    "Elige el «Estado» (TODOS, CERTIFICADO, PENDIENTE o ANULADO).",
    "Revisa los indicadores y los pendientes resaltados.",
-   "Certifica los pendientes desde Facturación/Ventas › Facturas Ventas o Notas con «Certificar».",
-   "Genera «PDF» o «Excel»."
+   "Certifica los pendientes en Facturación y ventas › Registros › Facturas › Facturas Ventas con «Certificar factura» (o en la nota correspondiente).",
+   "Genera «PDF» o «Excel»; la banda lleva la empresa, el NIT del emisor y el período."
   ],
   "reporte": {
    "columnas": [
-    "Documento",
     "Fecha",
-    "Cliente",
     "Tipo",
-    "Total",
-    "IVA",
-    "Estado"
+    "Serie",
+    "Número DTE",
+    "Autorización",
+    "NIT",
+    "Receptor",
+    "Total Q",
+    "IVA Q",
+    "Estado",
+    "Certificación"
    ],
    "filas": [
     [
-     "FE-7082",
-     "{hoy}",
-     "{cliente}",
+     "2026-11-05",
      "FACT",
-     "Q 716.80",
-     "Q 76.80",
-     "CERTIFICADO"
+     "A1B2C3D4",
+     "123456789",
+     "A1B2C3D4…",
+     "CF",
+     "{cliente}",
+     "716.80",
+     "76.80",
+     "CERTIFICADO",
+     "05/11/2026 10:35"
     ],
     [
-     "FE-7083",
-     "{hoy}",
-     "Farmacia Central",
+     "2026-11-06",
      "FACT",
-     "Q 1,250.00",
-     "Q 133.93",
-     "PENDIENTE"
+     "",
+     "FE-7083",
+     "",
+     "1234567-8",
+     "CLIENTE DEMO, S.A.",
+     "1,250.00",
+     "133.93",
+     "PENDIENTE",
+     ""
+    ],
+    [
+     "2026-11-07",
+     "NCRE",
+     "B9C8D7E6",
+     "223344556",
+     "B9C8D7E6…",
+     "CF",
+     "{cliente}",
+     "-112.00",
+     "-12.00",
+     "CERTIFICADO",
+     "07/11/2026 09:10"
     ]
    ],
    "totales": [
-    "2 documentos",
+    "3 documentos",
     "",
     "",
     "",
-    "Q 1,966.80",
-    "Q 210.73",
+    "",
+    "",
+    "",
+    "1,854.80",
+    "198.73",
+    "",
     ""
    ],
-   "nota": "IVA = total − total ÷ 1.12: 1,250.00 ÷ 1.12 = 1,116.07; IVA 133.93."
+   "nota": "IVA = total − total ÷ 1.12: 1,250.00 ÷ 1.12 = 1,116.07; IVA 133.93. Las notas de crédito restan; los anulados salen con total e IVA en 0."
   },
   "voz": "DTE emitidos: un documento pendiente de certificar por mil doscientos cincuenta quetzales.",
   "elementos": [
@@ -1549,7 +1680,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Muestra u oculta las gráficas; este registro no tiene gráficas propias, así que el PDF y el Excel salen solo con la tabla."
      ]
     ]
    },
@@ -1577,31 +1708,31 @@
       "Documentos",
       "Indicador",
       "342",
-      "Facturas y notas que cumplen el filtro."
+      "Facturas y notas que cumplen el filtro de estado."
      ],
      [
       "Certificados",
       "Indicador",
       "335",
-      "Con autorización de la SAT."
+      "Con autorización de la SAT (todo el período)."
      ],
      [
       "Pendientes",
       "Indicador",
       "5",
-      "Sin certificar; se resaltan."
+      "Sin autorización; se resaltan en la tabla."
      ],
      [
       "Anulados",
       "Indicador",
       "2",
-      "Documentos anulados."
+      "Documentos anulados del período."
      ],
      [
       "IVA débito",
       "Indicador",
       "Q 48,210.36",
-      "IVA de los documentos del período."
+      "IVA de todos los documentos del período (notas de crédito restan)."
      ]
     ]
    },
@@ -1618,31 +1749,43 @@
       "Tipo",
       "Columna",
       "FACT",
-      "Tipo de DTE."
+      "FACT, FCAM, NCRE, NDEB, NABN… (las notas sin tipo DTE salen como NCRE, NDEB o NABN)."
      ],
      [
-      "Serie / Número DTE",
+      "Serie",
       "Columna",
-      "A1B2C3D4 · 123456789",
-      "Serie y número de la SAT."
+      "A1B2C3D4",
+      "Serie asignada por la SAT."
+     ],
+     [
+      "Número DTE",
+      "Columna",
+      "123456789",
+      "Número DTE; si aún no tiene, el número interno."
      ],
      [
       "Autorización",
       "Columna",
       "A1B2C3D4…",
-      "Inicio del número de autorización."
+      "Primeros 8 caracteres del número de autorización."
      ],
      [
-      "NIT / Receptor",
+      "NIT",
       "Columna",
-      "CF · {cliente}",
-      "Cliente del documento."
+      "CF",
+      "NIT del receptor."
+     ],
+     [
+      "Receptor",
+      "Columna",
+      "{cliente}",
+      "Nombre del cliente."
      ],
      [
       "Total Q / IVA Q",
       "Columna",
       "1,120.00 / 120.00",
-      "Valor en quetzales e IVA."
+      "En quetzales (otra moneda × tipo de cambio)."
      ],
      [
       "Estado",
@@ -1683,8 +1826,15 @@
     "Tipo de cambio del documento",
     "GTQ",
     "Los documentos en otra moneda se convierten a quetzales con su tipo de cambio."
+   ],
+   [
+    "Tipos sin IVA",
+    "FPEQ · FCAP · RECI · RDON · exentos",
+    "—",
+    "Estos documentos se muestran con IVA 0."
    ]
-  ]
+  ],
+  "nota": "Cuando hay pendientes aparece el aviso «Los pendientes se certifican desde Facturación/Ventas › Facturas Ventas (o Notas) con «Certificar»». Sin documentos sale «No hay DTE emitidos en el período.»"
  },
  "sat-historial-fel": {
   "puntos": [
@@ -1702,40 +1852,60 @@
   ],
   "reporte": {
    "columnas": [
-    "DTE",
     "Fecha",
+    "Tipo",
+    "No. interno",
+    "Serie",
+    "Número DTE",
+    "NIT receptor",
     "Receptor",
     "Total",
     "IVA",
-    "Documento enlazado"
+    "Estado",
+    "Documento"
    ],
    "filas": [
     [
-     "A1B2-0045",
-     "15/09/2025",
+     "15/09/2026 10:32",
+     "FACT",
+     "000123",
+     "A1B2C3D4",
+     "123456789",
+     "CF",
      "{cliente}",
-     "Q 2,450.00",
-     "Q 262.50",
-     "FE-6890"
+     "2,450.00",
+     "262.50",
+     "CERTIFICADO",
+     "Factura"
     ],
     [
-     "A1B2-0046",
-     "15/09/2025",
-     "Farmacia Central",
-     "Q 820.00",
-     "Q 87.86",
-     "Sin documento"
+     "15/09/2026 11:05",
+     "FACT",
+     "000124",
+     "A1B2C3D4",
+     "123456790",
+     "1234567-8",
+     "CLIENTE DEMO, S.A.",
+     "820.00",
+     "87.86",
+     "CERTIFICADO",
+     "SIN DOCUMENTO"
     ]
    ],
    "totales": [
     "",
     "",
+    "",
+    "",
+    "",
+    "",
     "Total",
-    "Q 3,270.00",
-    "Q 350.36",
+    "3,270.00",
+    "350.36",
+    "",
     ""
    ],
-   "nota": "IVA = total − total ÷ 1.12: 820.00 ÷ 1.12 = 732.14; IVA 87.86."
+   "nota": "IVA = total − total ÷ 1.12: 820.00 ÷ 1.12 = 732.14; IVA 87.86. La fila SIN DOCUMENTO se resalta."
   },
   "voz": "Historial FEL: un DTE sin factura enlazada; se puede crear con el botón crear la factura.",
   "elementos": [
@@ -1787,7 +1957,7 @@
       "Enlazar documentos",
       "Botón",
       "",
-      "Relaciona los DTE con sus facturas y notas e informa cuántos quedaron sin documento (administrador)."
+      "Relaciona los DTE de toda la organización con sus facturas y notas y avisa «Enlazados: N facturas y N notas · sin documento: N» (administrador)."
      ],
      [
       "PDF",
@@ -1922,7 +2092,7 @@
       "Crear la factura",
       "Botón",
       "",
-      "Crea en Facturas Ventas la factura de un FACT o FCAM certificado sin documento (administrador)."
+      "Crea en Facturas Ventas la factura de un FACT o FCAM certificado sin documento, previa confirmación; avisa «Factura interna N creada por Q …» (administrador)."
      ],
      [
       "Imprimir DTE",
@@ -1950,7 +2120,7 @@
     "Documento",
     "Todos · Sin factura ni nota · Enlazados",
     "Todos",
-    "Encuentra los certificados que aún no tienen documento en el sistema."
+    "«Sin factura ni nota» muestra solo los certificados sin documento en el sistema; «Enlazados», los que ya tienen factura o nota."
    ],
    [
     "Tipo",
@@ -1967,7 +2137,7 @@
   ],
   "pasos": [
    "Entra a Integraciones SAT › Registros › Documentos › DTE recibidos y elige la «Empresa» ({empresa}).",
-   "Carga antes las facturas recibidas del mes en Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras (o en Compras › Procesos › Carga Facturas SAT o Carga XML FEL).",
+   "Carga antes las facturas recibidas del mes en Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras, o en Compras › Procesos › Carga Facturas SAT con el archivo del portal de la SAT.",
    "Elige el «Período» (Un mes o Rango de fechas).",
    "Revisa los indicadores y los DTE «SIN REGISTRAR» resaltados.",
    "Registra los pendientes en Compras para no perder el crédito fiscal.",
@@ -1975,42 +2145,54 @@
   ],
   "reporte": {
    "columnas": [
-    "Autorización",
-    "Emisor",
     "Fecha",
-    "Total",
-    "IVA",
-    "En compras"
+    "Tipo",
+    "Serie",
+    "Número",
+    "NIT emisor",
+    "Emisor",
+    "Total Q",
+    "IVA Q",
+    "Estado"
    ],
    "filas": [
     [
-     "F-4521",
+     "2026-11-02",
+     "FACT",
+     "B7F1A2C3",
+     "987654321",
+     "1234567-8",
      "{proveedor}",
-     "02/11/{anio}",
-     "Q 4,491.20",
-     "Q 481.20",
-     "C-0981"
+     "4,491.20",
+     "481.20",
+     "REGISTRADA"
     ],
     [
-     "F-4600",
-     "Telefonía, S.A.",
-     "05/11/{anio}",
-     "Q 450.00",
-     "Q 48.21",
-     "Pendiente"
+     "2026-11-05",
+     "FACT",
+     "C4D5E6F7",
+     "112233445",
+     "7654321-0",
+     "PROVEEDOR DEMO, S.A.",
+     "450.00",
+     "48.21",
+     "SIN REGISTRAR"
     ]
    ],
    "totales": [
     "",
-    "Total",
     "",
-    "Q 4,941.20",
-    "Q 529.41",
+    "",
+    "",
+    "",
+    "Total",
+    "4,941.20",
+    "529.41",
     ""
    ],
    "nota": "IVA = total − total ÷ 1.12: 4,491.20 → base 4,010.00 + IVA 481.20; 450.00 → base 401.79 + IVA 48.21."
   },
-  "voz": "DTE recibidos: una factura de telefonía por cuatrocientos cincuenta quetzales aún no está registrada en compras.",
+  "voz": "DTE recibidos: una factura por cuatrocientos cincuenta quetzales aún no está registrada en compras.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -2049,7 +2231,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Muestra u oculta las gráficas; este registro no tiene gráficas propias, así que el PDF y el Excel salen solo con la tabla."
      ]
     ]
    },
@@ -2083,7 +2265,7 @@
       "Registrados",
       "Indicador",
       "180",
-      "Ya ligados a una compra o caja chica."
+      "Ya ligados a una compra, a un documento de caja chica o generados desde la carga."
      ],
      [
       "Sin registrar",
@@ -2115,22 +2297,34 @@
       "Tipo de DTE."
      ],
      [
-      "Serie / Número",
+      "Serie",
       "Columna",
-      "B7F1A2C3 · 987654321",
-      "Serie y número."
+      "B7F1A2C3",
+      "Serie del DTE."
      ],
      [
-      "NIT emisor / Emisor",
+      "Número",
       "Columna",
-      "1234567-8 · {proveedor}",
-      "Proveedor."
+      "987654321",
+      "Número del DTE."
+     ],
+     [
+      "NIT emisor",
+      "Columna",
+      "1234567-8",
+      "NIT del proveedor."
+     ],
+     [
+      "Emisor",
+      "Columna",
+      "{proveedor}",
+      "Nombre del proveedor."
      ],
      [
       "Total Q / IVA Q",
       "Columna",
       "560.00 / 60.00",
-      "Montos."
+      "Montos según la SAT."
      ],
      [
       "Estado",
@@ -2154,7 +2348,8 @@
     "",
     "REGISTRADA si ya tiene compra, documento de caja o se generó; los sin registrar se resaltan."
    ]
-  ]
+  ],
+  "nota": "Sin datos sale «No hay DTE recibidos del período: cárgalos en Compras › Procesos › Carga Facturas SAT con el archivo del portal de la SAT.» Los anulados no suman al IVA."
  },
  "constancias-retencion": {
   "puntos": [
@@ -2169,31 +2364,52 @@
    "Genera «PDF» o «Excel»; las retenciones de IVA recibidas se restan en la liquidación del IVA."
   ],
   "reporte": {
+   "titulo": "Recibidas de clientes",
    "columnas": [
-    "Constancia",
-    "Tercero",
+    "Fecha",
     "Tipo",
-    "Documento",
-    "Total factura",
-    "IVA factura",
-    "% ret.",
-    "Valor"
+    "Origen",
+    "Recibo",
+    "Constancia",
+    "Cliente",
+    "%",
+    "Monto Q"
    ],
    "filas": [
     [
-     "RET-55410",
-     "Comercial San José",
+     "05/11/2026",
      "IVA",
-     "FE-7080",
-     "Q 5,600.00",
-     "Q 600.00",
-     "25 %",
-     "Q 150.00"
+     "Constancia",
+     "R-001245",
+     "2026-000345",
+     "{cliente}",
+     "25.0 %",
+     "150.00"
+    ],
+    [
+     "12/11/2026",
+     "ISR",
+     "En recibo",
+     "R-001260",
+     "",
+     "CLIENTE DEMO, S.A.",
+     "5.0 %",
+     "250.00"
     ]
    ],
-   "nota": "FE-7080: base Q 5,000.00 (5,600.00 ÷ 1.12) e IVA Q 600.00; 25 % del IVA = Q 150.00, que resta en la liquidación del IVA."
+   "totales": [
+    "Total (2)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "400.00"
+   ],
+   "nota": "Factura de Q 5,600.00: base 5,000.00 (5,600.00 ÷ 1.12) e IVA 600.00; 25 % del IVA = Q 150.00, que resta en la liquidación del IVA. ISR 5 % sobre base 5,000.00 = Q 250.00."
   },
-  "voz": "Constancias de retención del mes: una de IVA recibida de Comercial San José por ciento cincuenta quetzales.",
+  "voz": "Constancias de retención del mes: una de IVA por ciento cincuenta quetzales y una de ISR por doscientos cincuenta.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -2244,7 +2460,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Muestra u oculta las gráficas; este registro no tiene gráficas propias, así que el PDF y el Excel salen solo con la tabla."
      ]
     ]
    },
@@ -2272,19 +2488,19 @@
       "Constancias / Retenciones",
       "Indicador",
       "14",
-      "Cantidad de retenciones."
+      "Cantidad de retenciones (recibidas o emitidas)."
      ],
      [
       "IVA retenido",
       "Indicador",
       "Q 3,450.00",
-      "IVA retenido (recibidas o a proveedores)."
+      "Recibidas: IVA que retuvieron los clientes. Emitidas: «IVA retenido a proveedores»."
      ],
      [
       "ISR retenido",
       "Indicador",
       "Q 1,280.00",
-      "ISR retenido (recibidas o a proveedores)."
+      "Recibidas: ISR que retuvieron los clientes. Emitidas: «ISR retenido a proveedores»."
      ]
     ]
    },
@@ -2295,7 +2511,7 @@
       "Fecha / Tipo / Origen",
       "Columna",
       "05/11/2026 · IVA · Constancia",
-      "Origen: Constancia o En recibo."
+      "Origen: Constancia (recibo de retención), En recibo (retención dentro del recibo de cobro) o Archivo (cargada desde un archivo en Retenciones del período)."
      ],
      [
       "Recibo / Constancia",
@@ -2358,7 +2574,7 @@
     "Retenciones",
     "Recibidas de clientes · Emitidas a proveedores",
     "Recibidas de clientes",
-    "Recibidas salen de los recibos y retenciones de Facturación; emitidas, de las compras con retención."
+    "Recibidas salen de los recibos no anulados y retenciones de Facturación y de los archivos cargados; emitidas, de las compras activas con retención según su período de presentación."
    ],
    [
     "Tipo",
@@ -2366,50 +2582,101 @@
     "TODAS",
     "Limita al impuesto retenido."
    ]
-  ]
+  ],
+  "nota": "Sin datos: «No hay retenciones recibidas en el período (se registran en Facturación › Recibos o Retenciones).» o «No hay retenciones emitidas en el período.»"
  },
  "conciliacion-fiscal": {
   "puntos": [
-   "DTE de la SAT contra compras registradas, montos distintos y ventas sin certificar."
+   "Cruza los DTE recibidos que trae el archivo de la SAT con las compras registradas del período (por NIT + serie + número) y lista cuatro diferencias: en la SAT sin registrar, registradas sin DTE en la SAT, montos distintos y ventas propias sin certificar.",
+   "Solo se comparan las compras ACTIVAS de tipo factura (FACTURA o electrónica) por su período de presentación; los DTE anulados en la SAT no cuentan."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Conciliación fiscal y elige la «Empresa» ({empresa}).",
-   "Carga antes las facturas recibidas del mes en Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras (o en Compras › Procesos › Carga Facturas SAT o Carga XML FEL).",
-   "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas).",
-   "Revisa los indicadores y las secciones: en la SAT sin registrar, registradas sin DTE en la SAT, montos distintos y ventas sin certificar.",
-   "Corrige cada diferencia en su módulo según la columna «Acción».",
-   "Genera «PDF» o «Excel»."
+   "Carga antes las facturas recibidas del mes en Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras (o en Compras › Procesos › Carga Facturas SAT); sin ese archivo el indicador «Sin DTE en la SAT» muestra — y aparece el aviso para cargarlo.",
+   "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas con «Desde» y «Hasta»).",
+   "Revisa los indicadores y las cuatro secciones; cada sección muestra en su título cuántos documentos tiene (en pantalla y en el reporte se listan hasta 500 por sección).",
+   "Corrige cada diferencia según la columna «Acción»: «Registrar en Ingreso de compras», «Verificar el DTE en la SAT», «Diferencia …» (revisar el valor de la compra) o «Certificar en Facturación».",
+   "Marca o desmarca «Gráficas» y genera «PDF» o «Excel»; vuelve a consultar hasta que las secciones queden en cero."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Conciliación fiscal · Noviembre {anio}",
    "columnas": [
-    "Diferencia",
-    "Documentos",
-    "Monto",
-    "IVA"
+    "Fecha",
+    "Documento",
+    "NIT",
+    "Nombre",
+    "Valor Q",
+    "IVA / SAT Q",
+    "Acción"
    ],
    "filas": [
     [
-     "DTE recibidos sin compra",
-     "1",
-     "Q 450.00",
-     "Q 48.21"
+     "EN LA SAT Y NO REGISTRADAS EN COMPRAS (SE PIERDE EL CRÉDITO FISCAL) (1)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
     ],
     [
-     "Ventas sin certificar",
-     "1",
-     "Q 1,250.00",
-     "Q 133.93"
+     "05/11/{anio}",
+     "B7F1A2C3-987654321",
+     "1234567-8",
+     "{proveedor}",
+     "450.00",
+     "48.21",
+     "Registrar en Ingreso de compras"
     ],
     [
-     "Montos distintos",
-     "0",
-     "Q 0.00",
-     "Q 0.00"
+     "REGISTRADAS EN COMPRAS Y NO EN EL ARCHIVO DE LA SAT (0)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "CON MONTO DISTINTO ENTRE LA SAT Y COMPRAS (1)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "10/11/{anio}",
+     "A1B2C3D4-123456",
+     "7654321-0",
+     "PROVEEDOR DEMO, S.A.",
+     "1,130.00",
+     "1,120.00",
+     "Diferencia 10.00"
+    ],
+    [
+     "VENTAS PENDIENTES DE CERTIFICAR (1)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "28/11/{anio}",
+     "-N-15",
+     "CF",
+     "{cliente}",
+     "1,250.00",
+     "133.93",
+     "Certificar en Facturación"
     ]
    ],
-   "nota": "El crédito fiscal que se perdería sin registrar la compra es Q 48.21 (450.00 − 450.00 ÷ 1.12)."
+   "nota": "Crédito fiscal que se pierde sin registrar la compra: 450.00 − 450.00 ÷ 1.12 = 48.21. En «montos distintos» la columna Valor Q es el total de la compra y «IVA / SAT Q» el total según la SAT; solo se reportan diferencias mayores a Q 0.05."
   },
-  "voz": "Conciliación fiscal de noviembre: una compra sin registrar y una venta sin certificar.",
+  "voz": "Conciliación fiscal de noviembre: una compra sin registrar, una con monto distinto y una venta sin certificar.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -2482,7 +2749,7 @@
       "Sin registrar",
       "Indicador",
       "6",
-      "En la SAT y no en compras."
+      "DTE de la SAT sin compra con el mismo NIT, serie y número y sin compra o caja chica generada; en alerta si hay."
      ],
      [
       "Sin DTE en la SAT",
@@ -2549,16 +2816,22 @@
       "Serie y número."
      ],
      [
-      "NIT / Nombre",
+      "NIT",
       "Columna",
-      "1234567-8 · {proveedor}",
+      "1234567-8",
+      "NIT del proveedor o del cliente."
+     ],
+     [
+      "Nombre",
+      "Columna",
+      "{proveedor}",
       "Proveedor o cliente."
      ],
      [
       "Valor Q",
       "Columna",
       "560.00",
-      "Valor del documento."
+      "Total del DTE de la SAT; en montos distintos, el total de la compra registrada."
      ],
      [
       "IVA / SAT Q",
@@ -2570,7 +2843,7 @@
       "Acción",
       "Columna",
       "Registrar en Ingreso de compras",
-      "Qué hacer con la diferencia."
+      "Qué hacer: registrar la compra, verificar el DTE, revisar la diferencia o certificar la venta."
      ]
     ]
    }
@@ -2593,6 +2866,18 @@
     "NIT + serie + número",
     "",
     "Llave con que se comparan los DTE de la SAT con las compras."
+   ],
+   [
+    "Compras que se comparan",
+    "ACTIVAS de tipo FACTURA o electrónica",
+    "",
+    "Por su período de presentación; otras clases de documento no entran al cruce."
+   ],
+   [
+    "Filas por sección",
+    "Hasta 500",
+    "500",
+    "El título de la sección muestra el total aunque se listen 500."
    ]
   ]
  },
@@ -2600,7 +2885,8 @@
   "puntos": [
    "Cálculo de referencia para Declaraguate del mes de {empresa}, en columnas que se eligen en «Impuestos a calcular»: IVA (SAT-2237, o 5 % si es pequeño contribuyente), ISR mensual del régimen simplificado (SAT-1311, 5 % / 7 %), ISR anual sobre utilidades (pago trimestral SAT-1361 y estimado anual SAT-1411) e ISO (SAT-1608, 1 %).",
    "El IVA parte del remanente de meses anteriores (el del último período cerrado, calculado mes a mes si hay meses sin cerrar) antes del débito fiscal. Lo marcado «Comparativo» es del otro régimen de ISR y no suma al total.",
-   "Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes."
+   "Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes.",
+   "El pago trimestral de ISR resta la cuota de ISO del trimestre; en el estimado anual se restan los pagos trimestrales anteriores registrados como presentados en el Calendario fiscal (si no hay, los calculados) y el ISO acreditable; el ISO que exceda el ISR se muestra como «ISO no acreditable: se deduce como gasto»."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Liquidación de impuestos y elige la «Empresa» ({empresa}).",
@@ -2869,6 +3155,18 @@
     "ABIERTO · CERRADO · REABIERTO",
     "ABIERTO",
     "Cerrado muestra lo guardado y bloquea los documentos del mes."
+   ],
+   [
+    "Cerrar período",
+    "Administrador · mes terminado · abierto",
+    "",
+    "El botón solo aparece cuando ya pasó el último día del mes; pide confirmar el IVA a pagar y el remanente y responde «Período fiscal cerrado»."
+   ],
+   [
+    "ISO",
+    "Régimen sobre utilidades",
+    "",
+    "Con ISR simplificado la columna muestra «No aplica»; tampoco aplica en los primeros 4 trimestres de operaciones."
    ]
   ],
   "ejemplo": {
@@ -2901,19 +3199,22 @@
     "Q 13,399.64"
    ],
    "nota": "Ingresos del mes sin IVA 111,991.07 = 125,430.00 ÷ 1.12. Montos ilustrativos."
-  }
+  },
+  "nota": "Si desmarcas todos los impuestos aparece «Marca al menos un impuesto en «Impuestos a calcular».». Al cerrar, las facturas, notas y compras del mes ya no se pueden modificar; para corregirlas un superadministrador debe «Reabrir» con el motivo (por ejemplo, rectificación de la declaración). Si falta la base de datos aparece «Falta instalar el script 154 (Integraciones SAT) en Supabase.»."
  },
  "impuestos-regimen": {
   "puntos": [
-   "Cálculo de cada obligación del calendario según el régimen: IVA, pequeño contribuyente, ISR mensual o trimestral, ISO."
+   "Una tarjeta por cada obligación que vence por el mes elegido según el régimen de Datos del emisor: IVA general o pequeño contribuyente, Libros (Asiste Libros), ISR simplificado mensual, retenciones de ISR e IVA, ISR trimestral e ISO (marzo, junio, septiembre y diciembre) e ISR anual (diciembre).",
+   "Cada tarjeta muestra su formulario, vencimiento, estado, detalle del cálculo y monto a pagar, y permite registrar la presentación en Declaraguate."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Cálculo de impuestos del régimen y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes del período» (por omisión el mes anterior); desde el Calendario fiscal llega con la obligación resaltada.",
-   "En «ISR trimestral» elige Cierre contable parcial o Renta estimada (8 % de ingresos).",
-   "Revisa cada tarjeta: obligación, formulario, vencimiento, estado, detalle del cálculo y monto a pagar.",
-   "Presenta en Declaraguate y presiona «Registrar presentación»: número de acceso y monto pagado.",
-   "Genera «PDF» o «Excel» con todas las obligaciones."
+   "En «ISR trimestral» elige «Cierre contable parcial» (25 % de la utilidad del trimestre) o «Renta estimada (8 % de ingresos)».",
+   "Revisa cada tarjeta: obligación, formulario, vencimiento, estado, detalle del cálculo y «A pagar».",
+   "Si falta alguna retención presiona «Retenciones»: abre Retenciones del período del mismo mes.",
+   "Presenta en Declaraguate y presiona «Registrar presentación» (administrador): escribe el número de acceso y confirma el monto pagado (propone el calculado).",
+   "Genera «PDF» o «Excel» con todas las obligaciones y las firmas del contador y del representante legal."
   ],
   "resultado": {
    "columnas": [
@@ -2934,9 +3235,15 @@
      "Q 85,000.00",
      "25 %",
      "Q 21,250.00"
+    ],
+    [
+     "Libros de compras y ventas (Asiste Libros)",
+     "Documentos del mes",
+     "—",
+     "Q 0.00"
     ]
    ],
-   "nota": "Ventas con IVA Q 125,430.00 ÷ 1.12 = 111,991.07; débito 13,438.93. Compras Q 92,300.00 ÷ 1.12 = 82,410.71; crédito 9,889.29."
+   "nota": "Ventas con IVA Q 125,430.00 ÷ 1.12 = 111,991.07; débito 13,438.93. Compras Q 92,300.00 ÷ 1.12 = 82,410.71; crédito 9,889.29. El remanente anterior se toma solo si el mes anterior está CERRADO en Liquidación de impuestos."
   },
   "elementos": [
    {
@@ -2972,10 +3279,16 @@
     "grupo": "Botones",
     "filas": [
      [
+      "Retenciones",
+      "Botón",
+      "",
+      "Abre Retenciones del período del mismo mes."
+     ],
+     [
       "PDF",
       "Botón",
       "",
-      "Genera el listado en PDF con el encabezado de la empresa."
+      "Genera las obligaciones en PDF con encabezado y firmas."
      ],
      [
       "Excel",
@@ -3046,6 +3359,12 @@
       "Botón",
       "",
       "Pide número de acceso y monto pagado (administrador)."
+     ],
+     [
+      "Presentada el …",
+      "Texto",
+      "{hoy} · 123456789 · Q 3,399.64",
+      "Fecha, número de acceso y monto cuando ya se registró la presentación."
      ]
     ]
    }
@@ -3080,8 +3399,27 @@
     "Mes 12",
     "",
     "En diciembre se calcula el ISR anual menos pagos trimestrales e ISO registrados."
+   ],
+   [
+    "Obligaciones del mes",
+    "Según régimen y agente de retención",
+    "",
+    "IVA (SAT-2237) o IVA pequeño (SAT-2046) y Libros cada mes; ISR simplificado (SAT-1311) si aplica; retenciones de ISR (Declaraguate) y de IVA (RetenIVA) si es agente; ISR trimestral (SAT-1361) e ISO (SAT-1608) al cierre de cada trimestre; ISR anual (SAT-1411) en diciembre."
+   ],
+   [
+    "Remanente de IVA",
+    "Del mes anterior cerrado",
+    "0",
+    "Si el mes anterior no está cerrado se toma 0; para el arrastre completo usa Liquidación de impuestos."
+   ],
+   [
+    "Estado de la tarjeta",
+    "PRESENTADA · VENCIDA · PRÓXIMA · PENDIENTE",
+    "",
+    "PRÓXIMA si vence en 10 días o menos; el indicador «Pendientes» se pone en alerta si alguna ya venció."
    ]
-  ]
+  ],
+  "nota": "Este ISR trimestral no resta el ISO; el ISR anual resta los pagos trimestrales y el ISO registrados como presentados. Los cálculos son de referencia: la declaración se presenta en Declaraguate."
  },
  "calendario-fiscal": {
   "puntos": [
@@ -3089,44 +3427,71 @@
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Calendario fiscal y elige la «Empresa» ({empresa}).",
-   "Elige el «Año» y en «Mostrar» TODAS, PENDIENTES, VENCIDAS o PRESENTADAS.",
-   "Revisa cada obligación con su vencimiento (días hábiles, sin asuetos), estado y plazo.",
-   "Toca una obligación para abrir su cálculo en Cálculo de impuestos del régimen y registrar ahí la presentación.",
-   "Con Alt + clic un administrador registra la presentación directamente (número de acceso y monto) o la quita si ya estaba.",
-   "Genera «PDF» o «Excel»."
+   "Elige el «Año» y en «Mostrar» TODAS, PENDIENTES (incluye las PRÓXIMAS), VENCIDAS o PRESENTADAS.",
+   "Revisa cada obligación con su vencimiento (días hábiles de lunes a viernes, sin asuetos), estado y plazo.",
+   "Toca una obligación para abrir su cálculo en Cálculo de impuestos del régimen (las anuales abren diciembre) y registrar ahí la presentación.",
+   "Con Alt + clic un administrador registra la presentación directamente (número de acceso y monto) o, si ya estaba, confirma «¿Quitar el registro de presentación de «…»?».",
+   "Genera «PDF» o «Excel» (sin gráficas)."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Calendario fiscal {anio}",
    "columnas": [
-    "Obligación",
-    "Período",
     "Vence",
-    "Monto",
-    "Estado"
+    "Obligación",
+    "Formulario",
+    "Período",
+    "Estado",
+    "Presentación / plazo",
+    "Monto Q"
    ],
    "filas": [
     [
-     "IVA mensual",
-     "Noviembre",
-     "31/12/{anio}",
-     "Q 3,399.64",
-     "Pendiente"
-    ],
-    [
-     "ISR trimestral",
-     "Oct–Dic",
-     "31/01",
-     "—",
-     "Pendiente"
-    ],
-    [
-     "IVA mensual",
-     "Octubre",
      "30/11/{anio}",
-     "Q 3,556.80",
-     "Presentada"
+     "IVA régimen general",
+     "SAT-2237",
+     "Octubre {anio}",
+     "PRESENTADA",
+     "{hoy} · 123456789",
+     "3,556.80"
+    ],
+    [
+     "13/11/{anio}",
+     "Retenciones de ISR efectuadas",
+     "Declaraguate",
+     "Octubre {anio}",
+     "PRESENTADA",
+     "{hoy} · 987654321",
+     "1,500.00"
+    ],
+    [
+     "31/12/{anio}",
+     "IVA régimen general",
+     "SAT-2237",
+     "Noviembre {anio}",
+     "PRÓXIMA",
+     "faltan 8 día(s)",
+     ""
+    ],
+    [
+     "31/12/{anio}",
+     "Libros de compras y ventas (Asiste Libros)",
+     "Asiste Libros",
+     "Noviembre {anio}",
+     "PRÓXIMA",
+     "faltan 8 día(s)",
+     ""
+    ],
+    [
+     "31/03",
+     "ISR anual (declaración jurada y estados financieros)",
+     "SAT-1411",
+     "Año {anio}",
+     "PENDIENTE",
+     "faltan 98 día(s)",
+     ""
     ]
    ],
-   "nota": "IVA de octubre: débito 14,236.80 − crédito 10,680.00 = 3,556.80; noviembre: 13,438.93 − 9,889.29 − 150.00 = 3,399.64."
+   "nota": "IVA de octubre: débito 14,236.80 − crédito 10,680.00 = 3,556.80. El monto solo aparece cuando se registró la presentación; las vencidas sin presentar se resaltan."
   },
   "voz": "Calendario fiscal: el IVA de noviembre vence el treinta y uno de diciembre; el de octubre ya está presentado.",
   "elementos": [
@@ -3271,8 +3636,21 @@
     "10 días",
     "10",
     "Una obligación pendiente que vence en 10 días o menos se marca PRÓXIMA."
+   ],
+   [
+    "Obligaciones",
+    "Según Datos del emisor",
+    "",
+    "IVA y Libros cada mes (último día hábil del mes siguiente); ISR simplificado y retenciones de ISR (día hábil 10); RetenIVA (día hábil 15); ISR trimestral (día hábil 10) e ISO (último día hábil) al cierre de cada trimestre; ISR anual al último día hábil de marzo del año siguiente."
+   ],
+   [
+    "Permisos",
+    "Administrador",
+    "",
+    "Solo un administrador registra o quita una presentación con Alt + clic."
    ]
-  ]
+  ],
+  "nota": "El calendario lista el ISO en cada trimestre aunque el ISR sea simplificado; en ese caso la Liquidación de impuestos indica que no aplica. Verifica los asuetos en el calendario oficial de la SAT."
  },
  "libro-ventas": {
   "puntos": [
@@ -3283,39 +3661,73 @@
    "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas con «Desde» y «Hasta»).",
    "Marca o desmarca «Gráficas».",
    "Revisa los indicadores, el detalle y el total del libro.",
-   "Presiona «PDF» (con firmas del contador y del representante legal) o «Excel» para Asiste Libros."
+   "Presiona «PDF» (con firmas del contador registrado y del representante legal) o «Excel» (base para preparar el libro que se sube en Asiste Libros)."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Libro de ventas y servicios · Noviembre {anio}",
    "columnas": [
     "Fecha",
-    "Documento",
-    "Cliente",
+    "Tipo",
+    "Serie",
+    "Número",
     "NIT",
-    "Gravado",
-    "Exento",
-    "IVA"
+    "Cliente",
+    "Gravado Q",
+    "Exento Q",
+    "IVA débito Q",
+    "Total Q"
    ],
    "filas": [
     [
      "{hoy}",
-     "FE-7082",
-     "{cliente}",
+     "FACT",
+     "A1B2C3D4",
+     "7082",
      "1234567-8",
-     "Q 640.00",
-     "Q 0.00",
-     "Q 76.80"
+     "{cliente}",
+     "640.00",
+     "0.00",
+     "76.80",
+     "716.80"
+    ],
+    [
+     "{hoy}",
+     "FACT",
+     "A1B2C3D4",
+     "7083",
+     "CF",
+     "ANULADA",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00"
+    ],
+    [
+     "{hoy}",
+     "NCRE",
+     "A1B2C3D4",
+     "115",
+     "1234567-8",
+     "{cliente}",
+     "-100.00",
+     "0.00",
+     "-12.00",
+     "-112.00"
     ]
    ],
    "totales": [
+    "Total (342 documentos)",
     "",
     "",
-    "Totales del mes",
     "",
-    "Q 111,991.07",
-    "Q 0.00",
-    "Q 13,438.93"
+    "",
+    "",
+    "111,991.07",
+    "0.00",
+    "13,438.93",
+    "125,430.00"
    ],
-   "nota": "FE-7082 de Q 716.80: gravado 640.00 (716.80 ÷ 1.12) e IVA 76.80. Mes: Q 125,430.00 = 111,991.07 + 13,438.93."
+   "nota": "FACT 7082 de Q 716.80: gravado 716.80 ÷ 1.12 = 640.00 e IVA 76.80. La anulada queda con montos en cero y la nota de crédito resta. Mes: Q 125,430.00 = 111,991.07 + 13,438.93."
   },
   "voz": "Libro de ventas de noviembre: ventas gravadas de ciento once mil novecientos noventa y un quetzales e IVA débito de trece mil cuatrocientos treinta y ocho quetzales.",
   "elementos": [
@@ -3410,22 +3822,28 @@
     "grupo": "Columnas del reporte",
     "filas": [
      [
-      "Fecha / Tipo",
+      "Fecha",
       "Columna",
-      "05/11/2026 · FACT",
-      "Emisión y tipo de DTE."
+      "05/11/2026",
+      "Fecha de emisión."
+     ],
+     [
+      "Tipo",
+      "Columna",
+      "FACT",
+      "Tipo de DTE (FACT, FCAM, FPEQ, NCRE, NDEB, NABN…)."
      ],
      [
       "Serie / Número",
       "Columna",
       "A1B2C3D4 · 123456789",
-      "Documento."
+      "Serie y número del DTE (o el número interno si no se certificó)."
      ],
      [
       "NIT / Cliente",
       "Columna",
       "CF · {cliente}",
-      "Cliente; ANULADA si el documento se anuló."
+      "Cliente; dice ANULADA si el documento se anuló."
      ],
      [
       "Gravado Q / Exento Q",
@@ -3437,10 +3855,16 @@
       "IVA débito Q / Total Q",
       "Columna",
       "120.00 / 1,120.00",
-      "IVA y total."
+      "IVA y total en quetzales."
      ],
      [
-      "Ventas por día",
+      "Total (n documentos)",
+      "Fila",
+      "Total (342 documentos)",
+      "Suma del libro."
+     ],
+     [
+      "Ventas por día (Q)",
       "Gráfica",
       "",
       "Columnas con el total vendido por día."
@@ -3472,6 +3896,24 @@
     "Restan",
     "",
     "Las notas de crédito y abono restan del libro; las de débito suman."
+   ],
+   [
+    "Anuladas",
+    "ANULADA",
+    "",
+    "Aparecen en el libro con valor cero."
+   ],
+   [
+    "Sin IVA",
+    "FPEQ · FCAP · RECI · RDON · exentas",
+    "",
+    "Estos documentos no generan IVA débito."
+   ],
+   [
+    "Moneda",
+    "Quetzales u otra",
+    "",
+    "Los documentos en otra moneda se convierten con su tipo de cambio."
    ]
   ]
  },
@@ -3481,35 +3923,74 @@
   ],
   "pasos": [
    "Entra a Integraciones SAT › Reportes y gráficas › Libros › Libro de compras y elige la «Empresa» ({empresa}).",
-   "Elige el «Período»: las compras se toman por su período de presentación (año y mes).",
+   "Elige el «Período»: las compras se toman por su período de presentación (año y mes); con «Rango de fechas» entran los meses completos entre «Desde» y «Hasta».",
    "Marca o desmarca «Gráficas».",
-   "Revisa bienes, servicios, combustibles, exento e IVA crédito, y el total.",
-   "Presiona «PDF» (con firmas) o «Excel»."
+   "Revisa bienes, servicios, combustibles (IDP), exento e IVA crédito, y el total.",
+   "Presiona «PDF» (con firmas del contador registrado y del representante legal) o «Excel» (base para Asiste Libros)."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · Libro de compras y servicios · Noviembre {anio}",
    "columnas": [
     "Fecha",
-    "Documento",
+    "Tipo",
+    "Serie",
+    "Número",
+    "NIT",
     "Proveedor",
-    "Bienes",
-    "Servicios",
-    "Combustibles",
-    "IVA"
+    "Bienes Q",
+    "Servicios Q",
+    "Combustibles IDP Q",
+    "Exento Q",
+    "IVA crédito Q",
+    "Total Q"
    ],
    "filas": [
     [
      "02/11/{anio}",
-     "A-4521",
+     "FACTURA",
+     "B7F1A2C3",
+     "4521",
+     "1234567-8",
      "{proveedor}",
-     "Q 4,010.00",
-     "",
-     "",
-     "Q 481.20"
+     "4,010.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "481.20",
+     "4,491.20"
+    ],
+    [
+     "08/11/{anio}",
+     "FACTURA",
+     "C4D5E6F7",
+     "889",
+     "7654321-0",
+     "PROVEEDOR DEMO, S.A.",
+     "0.00",
+     "1,000.00",
+     "0.00",
+     "0.00",
+     "120.00",
+     "1,120.00"
     ]
    ],
-   "nota": "A-4521 de Q 4,491.20: bienes 4,010.00 (4,491.20 ÷ 1.12) e IVA 481.20."
+   "totales": [
+    "Total (2 documentos)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "4,010.00",
+    "1,000.00",
+    "0.00",
+    "0.00",
+    "601.20",
+    "5,611.20"
+   ],
+   "nota": "Base = total − IVA − exento − IDP: 4,491.20 − 481.20 = 4,010.00 (bienes). La segunda compra está clasificada como servicio y va a la columna Servicios."
   },
-  "voz": "Libro de compras de noviembre: crédito fiscal de cuatrocientos ochenta y un quetzales con veinte centavos en compras de bienes.",
+  "voz": "Libro de compras de noviembre: dos documentos con crédito fiscal de seiscientos un quetzales con veinte centavos.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -3676,6 +4157,12 @@
     "ACTIVA",
     "ACTIVA",
     "Solo entran las compras activas."
+   ],
+   [
+    "Moneda",
+    "Quetzales u otra",
+    "",
+    "Las compras en otra moneda se convierten con su tipo de cambio."
    ]
   ]
  },
@@ -3696,7 +4183,10 @@
     "Débito",
     "Crédito",
     "Retenciones",
-    "A pagar"
+    "Remanente ant.",
+    "A pagar",
+    "Remanente sig.",
+    "Estado"
    ],
    "filas": [
     [
@@ -3704,22 +4194,31 @@
      "Q 14,236.80",
      "Q 10,680.00",
      "Q 0.00",
-     "Q 3,556.80"
+     "Q 0.00",
+     "Q 3,556.80",
+     "Q 0.00",
+     "Cerrado"
     ],
     [
      "Noviembre",
      "Q 13,438.93",
      "Q 9,889.29",
      "Q 150.00",
-     "Q 3,399.64"
+     "Q 0.00",
+     "Q 3,399.64",
+     "Q 0.00",
+     "Calculado"
     ]
    ],
    "totales": [
-    "Total",
+    "Total del año",
     "Q 27,675.73",
     "Q 20,569.29",
     "Q 150.00",
-    "Q 6,956.44"
+    "",
+    "Q 6,956.44",
+    "",
+    ""
    ],
    "nota": "IVA débito − IVA crédito − retenciones = IVA a pagar. Octubre: ventas Q 132,876.80 (base 118,640.00) y compras Q 99,680.00 (base 89,000.00). Noviembre: ventas Q 125,430.00 y compras Q 92,300.00."
   },
@@ -3872,6 +4371,18 @@
     "Porcentaje",
     "12",
     "Tasa con la que se separa el IVA de los documentos que no lo traen registrado."
+   ],
+   [
+    "Remanente de enero",
+    "0 o el guardado",
+    "0",
+    "El cálculo del año empieza en enero con remanente 0; si enero está cerrado usa lo guardado y los meses siguientes arrastran el remanente."
+   ],
+   [
+    "Meses mostrados",
+    "Enero al mes actual",
+    "",
+    "En el año en curso no aparecen los meses que aún no empiezan."
    ]
   ]
  },
@@ -3887,32 +4398,48 @@
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Ejemplo del reporte · DTE por estado · Noviembre {anio}",
    "columnas": [
-    "Tipo",
-    "Estado",
-    "Documentos",
-    "Valor",
-    "IVA"
+    "Tipo DTE",
+    "Certificados",
+    "Pendientes",
+    "Anulados",
+    "Total",
+    "Valor Q",
+    "IVA Q"
    ],
    "filas": [
     [
      "FACT",
-     "CERTIFICADO",
      "82",
-     "Q 125,430.00",
-     "Q 13,438.93"
+     "1",
+     "1",
+     "84",
+     "126,680.00",
+     "13,572.86"
     ],
     [
-     "FACT",
-     "PENDIENTE",
-     "1",
-     "Q 1,250.00",
-     "Q 133.93"
+     "NCRE",
+     "2",
+     "0",
+     "0",
+     "2",
+     "-560.00",
+     "-60.00"
     ]
    ],
-   "nota": "IVA = valor − valor ÷ 1.12: 125,430.00 → 13,438.93; 1,250.00 → 133.93."
+   "totales": [
+    "Total",
+    "84",
+    "1",
+    "1",
+    "86",
+    "126,120.00",
+    "13,512.86"
+   ],
+   "nota": "IVA = valor − valor ÷ 1.12: facturas 126,680.00 (125,430.00 certificadas + 1,250.00 pendiente) → 13,572.86. Las anuladas cuentan como documento con valor cero y las notas de crédito restan."
   },
-  "voz": "DTE por estado: ochenta y dos facturas certificadas y una pendiente.",
+  "voz": "DTE por estado: ochenta y dos facturas certificadas, una pendiente y una anulada.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -4061,8 +4588,15 @@
     "CERTIFICADO · PENDIENTE · ANULADO",
     "",
     "Certificado si tiene autorización; pendiente si no; anulado si el documento se anuló."
+   ],
+   [
+    "Anulados",
+    "Valor cero",
+    "",
+    "Se cuentan en la columna Anulados pero no suman valor ni IVA."
    ]
-  ]
+  ],
+  "nota": "Los pendientes se certifican en Facturación y ventas (Facturas o Notas); para verlos uno por uno usa Integraciones SAT › Registros › DTE emitidos con el filtro «Estado»."
  },
  "obtener-facturas-sat": {
   "puntos": [
@@ -4089,7 +4623,7 @@
    "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial.",
    "Con facturas guardadas, la descarga guiada queda en una sola barra arriba. Para quitar una carga presiona «Revertir carga», descarga su «Excel» de respaldo y presiona «Revertir» (si ya generó compras o caja chica, esos documentos se quedan y no debes generarlos otra vez)."
   ],
-  "nota": "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras; las anuladas no suman al total ni generan crédito fiscal.",
+  "nota": "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras; las anuladas no suman al total ni generan crédito fiscal. Mensajes comunes: «Al archivo le faltan columnas de la SAT: …» (no es la consulta de DTE recibidos), «El archivo no trae facturas debajo de los encabezados.» y «El archivo es de otro receptor (…): no corresponde al NIT …» (el guardado se bloquea).",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -4243,8 +4777,8 @@
      [
       "Autorización",
       "Columna",
-      "A1B2C3D4-A9B8…",
-      "Número de autorización (recortado)."
+      "A1B2C3D4-A9B8-4C7D-…",
+      "Número de autorización completo (si no cabe, pasa el mouse para verlo)."
      ],
      [
       "NIT emisor",
@@ -4255,7 +4789,7 @@
      [
       "Emisor",
       "Columna",
-      "DISTRIBUIDORA EL SOL",
+      "PROVEEDOR DEMO, S.A.",
       ""
      ],
      [
@@ -4274,7 +4808,7 @@
       "Estado en el sistema",
       "Columna",
       "Compra 1532",
-      "Registrada, ya cargada, nueva o anulada."
+      "Compra 1532 (o Caja chica) si ya está registrada; Ya cargada · sin registrar; Nueva · sin registrar; Anulada con su fecha."
      ],
      [
       "Detalle",
@@ -4309,7 +4843,7 @@
       "PDF",
       "Botón",
       "",
-      "Imprime la lista filtrada."
+      "Imprime la lista de la pestaña elegida, horizontal, con sus totales."
      ],
      [
       "Excel",
@@ -4420,32 +4954,46 @@
     "GTQ (o sin moneda) · otra (US$)",
     "GTQ",
     "Cada factura llena solo las columnas de su moneda."
+   ],
+   [
+    "Cruce con compras",
+    "Compra ligada · NIT + serie + número",
+    "",
+    "Una factura está «Ya en compras» si tiene compra o documento de caja chica generado, o si existe una compra con el mismo NIT, serie y número (sin ceros a la izquierda)."
+   ],
+   [
+    "Año",
+    "2019 al año actual",
+    "Año del mes anterior",
+    "Un año fuera de ese rango no se acepta."
    ]
   ],
   "reporte": {
    "titulo": "Ejemplo del reporte · Facturas de compras obtenidas de la SAT · Noviembre {anio}",
    "puntos": [
-    "Filtro: Todas."
+    "Filtro: Todas. El PDF separa la serie y el número, lleva la autorización completa y tacha las anuladas; el Excel resalta las nuevas y las ya cargadas sin registrar."
    ],
    "columnas": [
     "Fecha",
     "Tipo",
-    "Serie · Número",
+    "Serie",
+    "Número",
     "NIT emisor",
     "Emisor",
     "Total Q",
     "IVA Q",
     "Total US$",
     "IVA US$",
-    "Estado en el sistema"
+    "Estado"
    ],
    "filas": [
     [
      "03/11/{anio}",
      "FACT",
-     "A1B2C3D4 · 2847561234",
+     "A1B2C3D4",
+     "2847561234",
      "12345678",
-     "DISTRIBUIDORA EL SOL",
+     "PROVEEDOR DEMO, S.A.",
      "1,120.00",
      "120.00",
      "—",
@@ -4455,7 +5003,8 @@
     [
      "12/11/{anio}",
      "FACT",
-     "E4F5A6B7 · 3344556677",
+     "E4F5A6B7",
+     "3344556677",
      "76543210",
      "{proveedor}",
      "33,600.00",
@@ -4467,9 +5016,10 @@
     [
      "15/11/{anio}",
      "FACT",
-     "B9C8D7E6 · 1122334400",
+     "B9C8D7E6",
+     "1122334400",
      "98765432",
-     "SOFTWARE GLOBAL",
+     "PROVEEDOR DEL EXTERIOR",
      "—",
      "—",
      "1,680.00",
@@ -4479,9 +5029,10 @@
     [
      "20/11/{anio}",
      "FCAM",
-     "F8A9B0C1 · 7788990011",
+     "F8A9B0C1",
+     "7788990011",
      "45678901",
-     "FERRETERÍA LA UNIÓN",
+     "FERRETERÍA DEMO",
      "2,240.00",
      "240.00",
      "—",
@@ -4491,6 +5042,7 @@
    ],
    "totales": [
     "Total (4 facturas, sin 1 anuladas)",
+    "",
     "",
     "",
     "",
@@ -4520,7 +5072,7 @@
    "Paso 2 «Descargar DTE emitidos»: en la Agencia Virtual ve a Consulta de DTE › Emitidos, usa las fechas del mes (presiona «Copiar fechas» para copiarlas) y descarga el resultado en Excel o CSV.",
    "Paso 3 «Subir el archivo»: arrastra el archivo (.xlsx, .xls o .csv) a la zona o haz clic para elegirlo.",
    "Revisa las validaciones: archivo y filas, NIT emisor que coincide (si es de otro NIT se bloquea el guardado), facturas fuera del mes (se guardan en su propio mes) y las que ya estaban cargadas (se actualizan, no se duplican).",
-   "Si el emisor viene con un CUI (DPI), regístralo en Integraciones SAT › Datos del emisor y vuelve a cargar el archivo.",
+   "Si el emisor viene con un CUI (DPI) en lugar del NIT, la validación lo indica: regístralo en Integraciones SAT › Catálogos › Datos del emisor y vuelve a subir el archivo (aquí no aparece el botón para registrarlo; ese botón solo existe en Obtener Facturas Compras).",
    "Revisa los indicadores: Facturas en el archivo (o del período), Nuevas, Ya en ventas, No están en ventas (con su monto), Anuladas, «Total quetzales» y «Total dólares» con su IVA.",
    "Usa las pestañas Todas, No están en ventas, Ya en ventas y Anuladas; cada factura muestra su «Estado en el sistema»: la factura o nota de venta que le corresponde, Ya cargada · sin registrar, Nueva · no está en ventas o Anulada.",
    "Haz clic en una factura (o en su botón de la columna «Detalle») para ver a la derecha el «Registro de la factura» y las pestañas «Detalle contable» (propuesto, editado en Carga Facturas SAT o de la póliza) y «Líneas».",
@@ -4530,7 +5082,7 @@
    "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial.",
    "Con facturas guardadas, la descarga guiada queda en una sola barra arriba. Para quitar una carga presiona «Revertir carga», descarga su «Excel» de respaldo y presiona «Revertir» (si tiene póliza vigente, primero revérsala)."
   ],
-  "nota": "Las facturas guardadas alimentan Facturas FEL anteriores y la comparación con las ventas del sistema; las anuladas no suman al total.",
+  "nota": "Las facturas guardadas alimentan Facturas FEL anteriores y la comparación con las ventas del sistema; las anuladas no suman al total. Si aparece «Falta ejecutar en Supabase el script 398 (permisos de las facturas de ventas de la SAT).», pide al administrador que lo instale. Una carga con póliza vigente muestra «Con póliza PD mes-número» y su botón «Revertir» queda deshabilitado.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -4678,8 +5230,8 @@
      [
       "Autorización",
       "Columna",
-      "A1B2C3D4-A9B8…",
-      "Número de autorización (recortado)."
+      "A1B2C3D4-A9B8-4C7D-…",
+      "Número de autorización completo (si no cabe, pasa el mouse para verlo)."
      ],
      [
       "NIT cliente",
@@ -4690,7 +5242,7 @@
      [
       "Cliente",
       "Columna",
-      "CONSTRUCTORA DEL VALLE, S.A.",
+      "{cliente}",
       ""
      ],
      [
@@ -4709,7 +5261,7 @@
       "Estado en el sistema",
       "Columna",
       "Factura 245",
-      "Registrada, ya cargada, nueva o anulada."
+      "Factura 245 o Nota 12 si está en ventas; Ya cargada · sin registrar; Nueva · no está en ventas; Anulada con su fecha."
      ],
      [
       "Detalle",
@@ -4744,7 +5296,7 @@
       "PDF",
       "Botón",
       "",
-      "Imprime la lista filtrada."
+      "Imprime la lista de la pestaña elegida, horizontal, con sus totales."
      ],
      [
       "Excel",
@@ -4855,32 +5407,46 @@
     "GTQ (o sin moneda) · otra (US$)",
     "GTQ",
     "Cada factura llena solo las columnas de su moneda."
+   ],
+   [
+    "Cruce con ventas",
+    "Autorización · serie + número de DTE",
+    "",
+    "Una factura está «Ya en ventas» si hay una factura o nota de venta del sistema con la misma autorización o con la misma serie y número de DTE."
+   ],
+   [
+    "Año",
+    "2019 al año actual",
+    "Año del mes anterior",
+    "Un año fuera de ese rango no se acepta."
    ]
   ],
   "reporte": {
    "titulo": "Ejemplo del reporte · Facturas de ventas obtenidas de la SAT · Noviembre {anio}",
    "puntos": [
-    "Filtro: Todas."
+    "Filtro: Todas. El PDF separa la serie y el número, lleva la autorización completa y tacha las anuladas; el Excel resalta las nuevas y las ya cargadas sin registrar."
    ],
    "columnas": [
     "Fecha",
     "Tipo",
-    "Serie · Número",
+    "Serie",
+    "Número",
     "NIT cliente",
     "Cliente",
     "Total Q",
     "IVA Q",
     "Total US$",
     "IVA US$",
-    "Estado en el sistema"
+    "Estado"
    ],
    "filas": [
     [
      "03/11/{anio}",
      "FACT",
-     "B7C8D9E0 · 1122334455",
+     "B7C8D9E0",
+     "1122334455",
      "12345678",
-     "CONSTRUCTORA DEL VALLE, S.A.",
+     "{cliente}",
      "1,120.00",
      "120.00",
      "—",
@@ -4890,9 +5456,10 @@
     [
      "12/11/{anio}",
      "FACT",
-     "C1D2E3F4 · 5566778899",
+     "C1D2E3F4",
+     "5566778899",
      "87654321",
-     "COMERCIAL SAN JOSÉ",
+     "CLIENTE DEMO, S.A.",
      "33,600.00",
      "3,600.00",
      "—",
@@ -4902,9 +5469,10 @@
     [
      "15/11/{anio}",
      "FACT",
-     "C1D2E3F4 · 5566778900",
+     "C1D2E3F4",
+     "5566778900",
      "EXPORT",
-     "IMPORTADORA CENTROAMERICANA",
+     "CLIENTE DEL EXTERIOR",
      "—",
      "—",
      "1,680.00",
@@ -4914,7 +5482,8 @@
     [
      "20/11/{anio}",
      "FACT",
-     "D5E6F7A8 · 9988776655",
+     "D5E6F7A8",
+     "9988776655",
      "CF",
      "CONSUMIDOR FINAL",
      "2,240.00",
@@ -4926,6 +5495,7 @@
    ],
    "totales": [
     "Total (4 facturas, sin 1 anuladas)",
+    "",
     "",
     "",
     "",
@@ -4952,7 +5522,7 @@
    "Elige el «Tipo de retención»: «IVA e ISR», «IVA» o «ISR».",
    "Revisa el encabezado: NIT, si la empresa es «Agente de retención» (ISR, IVA o No), «Régimen ISR» y cuántos documentos hay de compras y de ventas.",
    "Revisa los indicadores: «Compras · ISR retenido» y «Compras · IVA retenido» con su vencimiento, «Ventas · ISR retenido» (acreditable al ISR), «Ventas · IVA retenido» (resta en la liquidación del IVA) y «A enterar a la SAT (compras)».",
-   "Si faltan retenciones, usa la «Descarga guiada»: paso 1 «Abrir Agencia Virtual» (consulta de constancias de RetenIVA y Retenciones ISR, emitidas y recibidas; entras con tu usuario, que no se guarda aquí).",
+   "Si faltan retenciones, un administrador usa la «Descarga guiada» (solo la ven los administradores): paso 1 «Abrir Agencia Virtual» (consulta de constancias de RetenIVA y Retenciones ISR, emitidas y recibidas; entras con tu usuario, que no se guarda aquí).",
    "Paso 2 «Copiar fechas»: copia el rango del mes (ej. 01/11/{anio} - 30/11/{anio}) para pegarlo en la consulta y descarga el resultado en Excel o CSV.",
    "Paso 3 «Subir archivo»: arrastra o elige el archivo. Si todas las filas se reconocen, el sistema pregunta si las carga al período; con «Cancelar» abre la revisión.",
    "En «Revisar archivo» marca o desmarca cada fila, elige el «Sentido» (Compras o Ventas) y el «Impuesto» (IVA o ISR) de las que no lo traen, o usa «Asignar a todas»; el «Estado» indica NUEVA, OTRO MES, YA CARGADA, REPETIDA o REGISTRADA (las tres últimas no se cargan).",
@@ -4960,7 +5530,7 @@
    "Revisa las dos columnas «Compras · retenciones efectuadas» y «Ventas · retenciones recibidas» con su TOTAL RETENIDO (ISR e IVA).",
    "Presiona «Liquidación» para ir a la Liquidación de impuestos del mismo mes, o genera «PDF» o «Excel» (con gráfica de barras)."
   ],
-  "nota": "La descarga en línea con el certificador («Descargar de la SAT · COFIDI») está pendiente; por ahora se usa la descarga guiada. Requiere el script 512 en Supabase para cargar archivos.",
+  "nota": "La descarga en línea con el certificador («Descargar de la SAT · COFIDI») está pendiente; por ahora se usa la descarga guiada. Requiere el script 512 en Supabase para cargar archivos. Si el archivo no tiene una columna de monto retenido aparece «No se encontraron retenciones en el archivo: debe tener una columna con el monto retenido y otras como constancia, fecha o NIT.».",
   "reporte": {
    "titulo": "Ejemplo del reporte · Retenciones del período · Noviembre {anio}",
    "puntos": [
@@ -5039,7 +5609,7 @@
      "RET-55410",
      "FE-7080",
      "2345678-9",
-     "Comercial San José",
+     "{cliente}",
      "5,000.00",
      "150.00",
      "Recibo"
@@ -5050,7 +5620,7 @@
      "ISR-77810",
      "FE-7081",
      "7654321-0",
-     "Farmacia Central",
+     "CLIENTE DEMO, S.A.",
      "2,187.50",
      "109.38",
      "Archivo"
@@ -5200,7 +5770,7 @@
       "Abrir Agencia Virtual",
       "Enlace",
       "1",
-      "Consulta de constancias en el portal de la SAT."
+      "Consulta de constancias (RetenIVA y Retenciones ISR) en el portal de la SAT; la barra solo aparece a administradores."
      ],
      [
       "Copiar fechas",
@@ -5353,6 +5923,18 @@
     "Instalado en Supabase",
     "—",
     "Necesario para adjuntar y cargar archivos."
+   ],
+   [
+    "Permisos",
+    "Administrador",
+    "",
+    "Solo un administrador ve la descarga guiada, sube archivos y puede «Revertir» una carga; los demás solo consultan y exportan."
+   ],
+   [
+    "Revertir",
+    "Por archivo (lote)",
+    "",
+    "Pide confirmar «¿Revertir la carga …?» y quita todas las retenciones de ese archivo del período."
    ]
   ]
  }

@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Distribución y Rutas",
  "resumen": "Zonas, vehículos, ruteros y puntos de entrega georreferenciados; diseño de rutas óptimas, planificación del día, carga con lector, entregas desde el celular con GPS, foto y firma, cierre y liquidación diaria, mapa en vivo y reportes.",
  "nombresTablas": {
@@ -100,48 +100,241 @@
  "preguntas": [
   {
    "tema": "Catálogos",
-   "p": "¿Por qué el rutero no ve sus viajes en el celular?",
-   "r": "Su ficha en «Ruteros y pilotos» debe tener el «Usuario del sistema» con el que entra, y el viaje debe estar despachado (En ruta) con él como piloto o ayudante."
+   "p": "¿Cómo creo de una vez las zonas de Guatemala?",
+   "r": "En «Zonas y sectores» presiona «Generar zonas de Guatemala»: crea 6 sectores de la capital (GC01 a GC06, con sus 22 zonas) y 16 municipios del área metropolitana (AM-OCC, AM-SUR, AM-ORI y AM-NOR). Las que ya existen por código no se tocan y el aviso dice qué municipios no encontró en el catálogo de Geografía.",
+   "pantalla": "dr-zonas"
   },
   {
    "tema": "Catálogos",
+   "p": "¿Qué es la bodega móvil del vehículo?",
+   "r": "Es la bodega donde queda el inventario mientras va en ruta. Si en la ficha del vehículo dejas vacía la «Bodega móvil», al guardar se crea sola como «VEHÍCULO + placa». El despacho traslada ahí lo cargado y el cierre regresa lo no entregado; por eso esas bodegas no aparecen como bodega de salida en rutas ni viajes.",
+   "pantalla": "dr-vehiculos"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Cómo se actualiza el kilometraje del vehículo?",
+   "r": "Al crear el viaje se copia el «Kilometraje actual» como km inicial (se corrige en «Km de salida» antes de despachar). Al cerrar el viaje, el «Km final» actualiza el kilometraje del vehículo si es mayor que el que tenía.",
+   "pantalla": "dr-vehiculos"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Un vehículo en TALLER deja de salir en las rutas?",
+   "r": "No. TALLER es informativo: el vehículo sigue apareciendo en rutas y viajes (solo INACTIVO se oculta). Mientras esté en reparación, cambia el «Vehículo» de la ruta o del viaje del día.",
+   "pantalla": "dr-vehiculos"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Por qué el rutero no ve sus viajes en el celular?",
+   "r": "Su ficha en «Ruteros y pilotos» debe tener el «Usuario del sistema» con el que entra (si no, verá «Tu usuario no está ligado a un rutero») y el viaje debe estar despachado (En ruta) con él como piloto o ayudante. Los viajes planificados o en carga no aparecen.",
+   "pantalla": "dr-ruteros"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Por qué no puedo eliminar una zona, vehículo, rutero o ruta?",
+   "r": "Si ya se usó en puntos, rutas o viajes, el sistema no lo borra y pide marcarlo inactivo: desmarca «Activo» (o pon el vehículo en INACTIVO). Con «Mostrar» INACTIVOS o TODOS lo vuelves a ver."
+  },
+  {
+   "tema": "Georreferencia",
+   "p": "¿Cómo creo los puntos de entrega sin escribirlos uno por uno?",
+   "r": "En «Puntos de entrega y georreferencia» presiona «Desde clientes»: crea un punto por cada cliente no inactivo que aún no tiene, con su dirección, departamento, municipio, contacto y teléfono. Después solo falta ubicarlos en el mapa.",
+   "pantalla": "dr-puntos"
+  },
+  {
+   "tema": "Georreferencia",
    "p": "¿Cómo ubico a un cliente sin ir al lugar?",
-   "r": "En «Puntos de entrega y georreferencia» abre el punto, haz clic en el mapa donde está el negocio y presiona «Guardar». También queda ubicado solo en la primera entrega si el GPS tiene precisión de 60 m o mejor."
+   "r": "En «Puntos de entrega y georreferencia» abre el punto, haz clic en el mapa donde está el negocio y presiona «Guardar». También queda ubicado solo en la primera entrega si el GPS tiene precisión de 60 m o mejor.",
+   "pantalla": "dr-puntos"
+  },
+  {
+   "tema": "Georreferencia",
+   "p": "¿Cómo guarda el rutero la ubicación de un cliente desde el lugar?",
+   "r": "En «Entregas (celular)», si el punto no tiene ubicación, la parada muestra «Guardar ubicación del cliente»: toma la posición del celular con su precisión y la guarda de una vez. En la ficha del punto, «Tomar ubicación aquí» hace lo mismo. Cualquier usuario activo puede georreferenciar.",
+   "pantalla": "dr-entregas"
   },
   {
    "tema": "Rutas",
    "p": "¿Cómo se calcula la distancia y el tiempo de una ruta?",
-   "r": "La distancia en línea recta entre paradas por 1.35 (rodeo de calles), incluido el regreso a la bodega si está marcado. El tiempo es esa distancia a 25 km/h más los minutos de servicio de cada parada (10 por omisión)."
+   "r": "La distancia en línea recta entre paradas por 1.35 (rodeo de calles), incluido el regreso a la bodega si está marcado. El tiempo es esa distancia a 25 km/h más los minutos de servicio de cada parada (10 por omisión).",
+   "pantalla": "dr-rutas"
+  },
+  {
+   "tema": "Rutas",
+   "p": "¿Cómo funciona «Optimizar recorrido»?",
+   "r": "Ordena las paradas con ubicación por el vecino más cercano desde la bodega y luego las mejora invirtiendo tramos (2-opt) mientras el recorrido se acorte. Las paradas sin GPS quedan al final ordenadas por zona. Necesita al menos dos paradas con ubicación; muestra el ahorro en km y debes presionar «Guardar ruta».",
+   "pantalla": "dr-rutas"
+  },
+  {
+   "tema": "Rutas",
+   "p": "¿La optimización toma en cuenta el tráfico o el sentido de las calles?",
+   "r": "No. Usa la distancia geográfica con el factor de rodeo de 1.35; no consulta tráfico, sentidos de vía ni horarios de recepción. Si conoces un orden mejor, ajústalo con las flechas subir y bajar antes de guardar.",
+   "pantalla": "dr-rutas"
+  },
+  {
+   "tema": "Rutas",
+   "p": "Si cambio una ruta, ¿se cambian los viajes ya generados?",
+   "r": "No. Al generar el viaje se copian las paradas, el vehículo, la bodega y el personal de la ruta. Para aplicar los cambios a un viaje aún Planificado o Cargando, anúlalo en «Planificación del día» y vuelve a presionar «Generar viajes del día».",
+   "pantalla": "dr-planificacion"
   },
   {
    "tema": "Planificación",
    "p": "¿Por qué una ruta no generó su viaje?",
-   "r": "Debe estar activa, tener marcado el día de la semana de la fecha y tener vehículo y bodega de salida. Si ya tiene un viaje no anulado ese día, no se repite."
+   "r": "Debe estar activa, tener marcado el día de la semana de la fecha y tener vehículo y bodega de salida (el aviso dice «La ruta … no tiene vehículo o bodega de salida»). Si ya tiene un viaje no anulado ese día, no se repite.",
+   "pantalla": "dr-planificacion"
+  },
+  {
+   "tema": "Planificación",
+   "p": "¿Cómo agrego las facturas a las paradas?",
+   "r": "Presiona «Traer facturas de los clientes» para agregar a cada parada las facturas no anuladas de su cliente de los últimos 7 días que aún no van en otro viaje, o escribe el número (o serie-número) en «No. de factura» y Enter. Se agregan las líneas con inventario; la factura de contado deja la parada en EFECTIVO con su total y la de crédito en CRÉDITO con 0.",
+   "pantalla": "dr-planificacion"
+  },
+  {
+   "tema": "Planificación",
+   "p": "¿Por qué «Traer facturas» no encontró nada?",
+   "r": "Revisa que el punto de entrega esté ligado a un cliente, que la factura sea de los 7 días anteriores a la fecha del viaje, que no esté anulada ni ya asignada a otro viaje y que la parada no tenga ya una factura. Si hay dos facturas con el mismo número, escribe serie-número.",
+   "pantalla": "dr-planificacion"
+  },
+  {
+   "tema": "Planificación",
+   "p": "¿Puedo despachar mercadería sin factura, por ejemplo un pedido?",
+   "r": "Sí. En la parada escribe el «Documento / pedido» y agrega los productos en «Agregar producto (código o nombre)» (cada Enter suma 1). Al cerrar el viaje, lo entregado sin factura sale del vehículo con un ajuste «ENTREGA EN RUTA».",
+   "pantalla": "dr-planificacion"
+  },
+  {
+   "tema": "Planificación",
+   "p": "¿Cómo hago un viaje extra que no está en ninguna ruta?",
+   "r": "Presiona «Viaje sin ruta»: se crea con el primer vehículo activo y la primera bodega de salida. Cámbialos si hace falta y agrega las paradas en «Agregar parada: cliente o punto de entrega».",
+   "pantalla": "dr-planificacion"
+  },
+  {
+   "tema": "Planificación",
+   "p": "¿Cómo anulo un viaje?",
+   "r": "Abre el viaje en «Planificación del día» y presiona «Anular viaje»; pide el motivo. Solo se anula en Planificado o Cargando: si ya se despachó, primero usa «Revertir despacho» en Carga y despacho.",
+   "pantalla": "dr-planificacion"
+  },
+  {
+   "tema": "Carga",
+   "p": "¿Cómo cargo el vehículo con el lector de código de barras?",
+   "r": "En «Carga y despacho» elige el viaje y escanea cada unidad en la barra del lector: cada lectura suma 1 a «Cargado» y suena un tono. Si el producto no estaba pedido se agrega marcado «no pedido»; si pasas lo pedido o la existencia de la bodega el mensaje lo advierte. También puedes escribir «Cargado» a mano o usar «Cargar todo lo pedido».",
+   "pantalla": "dr-carga"
+  },
+  {
+   "tema": "Carga",
+   "p": "¿Qué pasa en Inventarios al despachar?",
+   "r": "Se crea y se opera un TRASLADO de la bodega de salida a la bodega móvil del vehículo con lo cargado, valorizado al costo, con la descripción «DESPACHO VIAJE n · RUTA …». El viaje pasa a En ruta.",
+   "pantalla": "dr-carga"
   },
   {
    "tema": "Carga",
    "p": "¿Qué pasa si la bodega no tiene existencia suficiente al despachar?",
-   "r": "El sistema muestra los productos que faltan y pregunta si despachas de todas formas; si aceptas, la bodega de salida queda en negativo hasta que ingrese la mercadería."
+   "r": "El sistema muestra los productos que faltan y pregunta si despachas de todas formas; si aceptas, la bodega de salida queda en negativo hasta que ingrese la mercadería.",
+   "pantalla": "dr-carga"
   },
   {
    "tema": "Carga",
    "p": "¿Puedo corregir un despacho?",
-   "r": "Sí, con «Revertir despacho» en Carga y despacho, mientras el viaje no tenga entregas registradas: el traslado se anula y el viaje vuelve a Cargando."
+   "r": "Sí, con «Revertir despacho» en Carga y despacho, mientras el viaje no tenga entregas registradas: el traslado se anula y el viaje vuelve a Cargando.",
+   "pantalla": "dr-carga"
+  },
+  {
+   "tema": "Entregas",
+   "p": "¿Cómo registro una entrega parcial o un rechazo?",
+   "r": "En la parada ajusta «Entrega» de cada producto (o escanea lo que entregas), elige el «Resultado» y el «Motivo». Si marcas «Entregada completa» pero entregas menos de lo pedido, queda como parcial y pide motivo. Una rechazada no puede llevar productos entregados y su cobro queda en 0.",
+   "pantalla": "dr-entregas"
+  },
+  {
+   "tema": "Entregas",
+   "p": "¿Cómo corrijo una entrega ya confirmada?",
+   "r": "Mientras el viaje esté En ruta, toca la parada en «Entregas (celular)», corrige cantidades, resultado o cobro y presiona «Confirmar entrega» otra vez. Si el viaje ya se cerró, primero hay que reabrirlo en el Cierre diario.",
+   "pantalla": "dr-entregas"
+  },
+  {
+   "tema": "Entregas",
+   "p": "¿Cómo se registran los cobros con cheque o transferencia?",
+   "r": "En la parada elige la «Forma de pago» (EFECTIVO, CRÉDITO, CHEQUE, TRANSFERENCIA o TARJETA) y escribe «Cobrado Q». Solo el EFECTIVO entra al efectivo que el rutero debe entregar en caja; cheques y transferencias o tarjeta se muestran aparte en la liquidación del cierre.",
+   "pantalla": "dr-entregas"
+  },
+  {
+   "tema": "Entregas",
+   "p": "¿Qué pasa si el celular no tiene GPS o señal?",
+   "r": "Si no se obtiene la ubicación, la entrega se guarda sin posición y el aviso dice «(sin ubicación GPS)». Para guardar sí se necesita internet: la pantalla no trabaja sin conexión, así que confirma la entrega cuando tengas datos.",
+   "pantalla": "dr-entregas"
+  },
+  {
+   "tema": "Entregas",
+   "p": "¿Dónde veo la foto, la firma y la posición de cada entrega?",
+   "r": "En el «Cierre diario de rutas», tabla Paradas: la hora, la distancia en metros al punto registrado (ámbar si pasa de 300 m) y los íconos de foto y firma, que abren la imagen durante 5 minutos. En el Mapa en vivo las entregas se dibujan donde se confirmaron.",
+   "pantalla": "dr-cierre"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Qué pasa con lo que no se entregó?",
+   "r": "Al cerrar, lo devuelto regresa de la bodega móvil a la bodega de salida con un TRASLADO «REGRESO VIAJE n». La columna «Debe regresar» lo muestra antes de cerrar y puedes contarlo con el lector para verificar la devolución.",
+   "pantalla": "dr-cierre"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Por qué lo entregado con factura también regresa a la bodega en el cierre?",
+   "r": "Porque la factura ya descargó esa mercadería de su bodega en Inventarios. Para no descontarla dos veces, el cierre la regresa contablemente a la bodega de salida junto con lo devuelto; solo lo entregado sin factura sale del vehículo con el ajuste «ENTREGA EN RUTA».",
+   "pantalla": "dr-cierre"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Para qué sirve la casilla «Dar salida del vehículo a lo entregado sin factura»?",
+   "r": "Marcada (por omisión), lo entregado sin factura sale del inventario con un ajuste de disminución «ENTREGAS SIN FACTURA VIAJE n». Desmárcala solo si eso se va a facturar después: entonces todo lo cargado regresa a la bodega de salida.",
+   "pantalla": "dr-cierre"
   },
   {
    "tema": "Cierre",
    "p": "¿Cómo se calcula el faltante del rutero?",
-   "r": "Efectivo recibido en caja menos la suma de lo cobrado en las paradas con forma de pago EFECTIVO. Un resultado negativo es faltante y uno positivo sobrante."
+   "r": "Efectivo recibido en caja menos el efectivo esperado: la suma de «Cobrado» de las paradas con forma de pago EFECTIVO. Un resultado negativo es faltante y uno positivo sobrante. Ojo: las paradas que quedan pendientes (pasan a No visitada) conservan su cobro planificado en el esperado; regístralas antes como rechazadas en Entregas.",
+   "pantalla": "dr-cierre"
   },
   {
    "tema": "Cierre",
    "p": "¿Por qué no me deja cerrar el viaje?",
-   "r": "Revisa que el efectivo recibido esté escrito (0 si no hubo), que ningún producto tenga más entregado que cargado y que el km final no sea menor que el inicial."
+   "r": "Revisa que el efectivo recibido esté escrito (0 si no hubo), que ningún producto tenga más entregado que cargado y que el km final no sea menor que el inicial. Además, cerrar requiere ser administrador.",
+   "pantalla": "dr-cierre"
   },
   {
    "tema": "Cierre",
    "p": "¿Cómo corrijo un viaje ya cerrado?",
-   "r": "Presiona «Reabrir» en el Cierre diario y escribe el motivo: se revierten la devolución y la salida en Inventarios y el viaje vuelve a En ruta para corregir y cerrar de nuevo."
+   "r": "Presiona «Reabrir» en el Cierre diario y escribe el motivo: se revierten la devolución y la salida en Inventarios y el viaje vuelve a En ruta para corregir y cerrar de nuevo.",
+   "pantalla": "dr-cierre"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Qué hago con viajes de días anteriores que quedaron sin cerrar?",
+   "r": "El Cierre diario los avisa en rojo con su número y fecha. Cambia la «Fecha» a la del viaje, revísalo y ciérralo; mientras siguen En ruta, la Liquidación diaria los cuenta en «Sin cerrar».",
+   "pantalla": "dr-cierre"
+  },
+  {
+   "tema": "Seguimiento",
+   "p": "¿Por qué un vehículo aparece «(sin señal)» en el mapa?",
+   "r": "Lleva más de 15 minutos sin enviar posición. El recorrido solo se registra mientras el rutero tiene abierta «Entregas (celular)» con permiso de ubicación (cada minuto o al moverse más de 150 m); si cierra la pantalla o apaga el GPS, deja de reportar.",
+   "pantalla": "dr-mapa"
+  },
+  {
+   "tema": "Seguimiento",
+   "p": "¿Cómo calcula el Tablero un atraso?",
+   "r": "Para los viajes en ruta de hoy compara el avance esperado (minutos desde el despacho ÷ tiempo estimado guardado en la ruta) con el real (paradas hechas ÷ paradas). Si la diferencia pasa de 20 minutos muestra «Atraso N min».",
+   "pantalla": "dr-tablero"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Quién puede hacer cada cosa en Distribución?",
+   "r": "Los usuarios administrador o superadministrador crean zonas, vehículos, ruteros y rutas, planifican, cargan, despachan, cierran y reabren viajes. Cualquier usuario activo puede mantener los puntos de entrega y, si está ligado a un rutero, registrar sus entregas en el celular. El acceso al módulo se copió de los permisos de Inventarios."
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo calculo la comisión de los ruteros?",
+   "r": "Escribe la «Comisión (%)» en la ficha de cada rutero. «Productividad por rutero» la calcula sobre el efectivo cobrado en las paradas entregadas o parciales de sus viajes (como piloto o ayudante) y muestra las diferencias de caja de los viajes cerrados como piloto.",
+   "pantalla": "dr-rep-ruteros"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo reviso el rendimiento de combustible de cada vehículo?",
+   "r": "En «Kilómetros y combustible por vehículo» compara «Km/galón real» (km recorridos ÷ galones del cierre) con «Km/galón ficha». Los km salen de km final − km inicial de cada viaje, así que escribe el km final y los galones en cada cierre.",
+   "pantalla": "dr-rep-vehiculos"
   }
  ]
 }

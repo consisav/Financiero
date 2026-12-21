@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Presupuesto y Flujo de efectivo",
  "resumen": "Formulación, aprobación, modificaciones y ejecución del presupuesto; proyección y estado de flujo de efectivo; indicadores.",
  "nombresTablas": {},
@@ -71,6 +71,164 @@
    "tipo": "cierre",
    "titulo": "¡Listo para planear!",
    "subtitulo": "Consulta este manual en Presupuesto y Flujo › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Catálogos",
+   "p": "¿Qué debo configurar antes de formular un presupuesto?",
+   "r": "Los Rubros de presupuesto, sus cuentas contables en Rubros y cuentas contables (de ellas sale lo ejecutado) y los Escenarios (base, optimista y conservador) con sus factores.",
+   "pantalla": "rubros-cuentas"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "Al crear un rubro, ¿qué código propone?",
+   "r": "Propone el siguiente código de GASTOS ADMINISTRATIVOS, que es el grupo por omisión. Si eliges otro grupo, corrige el código al siguiente de ese grupo.",
+   "pantalla": "rubros-presupuesto"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Puedo vincular una cuenta mayor a un rubro?",
+   "r": "Sí: una cuenta mayor suma todas sus sub-cuentas en la ejecución. Las cuentas se validan contra la versión activa más reciente del catálogo de la empresa.",
+   "pantalla": "rubros-cuentas"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Para qué sirven los factores del escenario?",
+   "r": "Multiplican el total de entradas (factor ingresos) y de salidas (factor egresos) de cada período del flujo. 1 significa sin cambio; por ejemplo, 0.90 en ingresos simula un 10 % menos de cobros.",
+   "pantalla": "escenarios-presupuesto"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Qué significa el origen de un rubro de flujo?",
+   "r": "MANUAL se escribe a mano; COBROS y PAGOS se llenan automáticamente desde las cuentas por cobrar y por pagar con «Cargar cobros y pagos». La actividad (operación, inversión o financiamiento) sigue la NIC 7.",
+   "pantalla": "rubros-de-flujo"
+  },
+  {
+   "tema": "Formulación",
+   "p": "¿Cómo creo el presupuesto del año siguiente a partir del actual?",
+   "r": "En Formulación del presupuesto crea uno nuevo y marca «Copiar los rubros y montos del presupuesto elegido (con % de ajuste)»: los montos se multiplican por (1 + %/100).",
+   "pantalla": "formulacion-presupuesto"
+  },
+  {
+   "tema": "Formulación",
+   "p": "¿Cómo reparto un monto anual en los doce meses?",
+   "r": "Con el reparto anual: divide el monto en 12 meses iguales y el último mes absorbe la diferencia de centavos.",
+   "pantalla": "formulacion-presupuesto"
+  },
+  {
+   "tema": "Formulación",
+   "p": "¿Por qué ya no puedo cambiar los montos del presupuesto?",
+   "r": "Solo se editan en estado FORMULACIÓN. Al enviarlo a revisión queda bloqueado hasta que lo devuelvan; uno aprobado se cambia con Modificaciones presupuestarias o creando una «Nueva versión».",
+   "pantalla": "formulacion-presupuesto"
+  },
+  {
+   "tema": "Formulación",
+   "p": "¿Qué es una nueva versión del presupuesto?",
+   "r": "Una copia en FORMULACIÓN del presupuesto ya enviado o aprobado, con el número de versión siguiente (v2, v3…), para reformularlo sin perder el anterior. La crea un administrador.",
+   "pantalla": "formulacion-presupuesto"
+  },
+  {
+   "tema": "Aprobación",
+   "p": "¿Quién aprueba un presupuesto?",
+   "r": "Un usuario administrador distinto de quien lo elaboró (segregación de funciones); solo el Super Administrador puede aprobar uno que él mismo elaboró. Los demás usuarios solo consultan.",
+   "pantalla": "aprobacion-presupuesto"
+  },
+  {
+   "tema": "Aprobación",
+   "p": "¿Cuáles son los estados del presupuesto?",
+   "r": "FORMULACIÓN → EN REVISIÓN → APROBADO → EN EJECUCIÓN → CERRADO; MODIFICADO indica que se le aplicaron modificaciones y ANULADO que se anuló. En Aprobación de presupuestos se aprueba, devuelve, cierra o anula.",
+   "pantalla": "aprobacion-presupuesto"
+  },
+  {
+   "tema": "Aprobación",
+   "p": "¿Qué hago si el presupuesto tiene errores en revisión?",
+   "r": "El aprobador presiona «Devolver» y escribe las observaciones para corregirlo: el presupuesto regresa a FORMULACIÓN para corregirlo y volver a enviarlo a revisión.",
+   "pantalla": "aprobacion-presupuesto"
+  },
+  {
+   "tema": "Modificaciones",
+   "p": "¿Cómo cambio un presupuesto ya aprobado?",
+   "r": "Registra en Modificaciones presupuestarias un TRASLADO (entre rubros), una AMPLIACIÓN (aumenta el total) o una REDUCCIÓN, con su justificación, y presiona «Aplicar». Solo las modificaciones aplicadas cambian el presupuesto.",
+   "pantalla": "modificaciones-presupuestarias"
+  },
+  {
+   "tema": "Modificaciones",
+   "p": "¿En qué estados se registran modificaciones?",
+   "r": "Solo en presupuestos APROBADO, EN EJECUCIÓN o MODIFICADO. Una modificación registrada por error se anula antes de aplicarla.",
+   "pantalla": "modificaciones-presupuestarias"
+  },
+  {
+   "tema": "Ejecución",
+   "p": "¿De dónde sale lo ejecutado?",
+   "r": "«Calcular ejecución» toma las partidas contables vigentes del año en las cuentas vinculadas a cada rubro (Catálogos › Rubros y cuentas contables). Un rubro sin cuentas vinculadas queda en cero.",
+   "pantalla": "ejecucion-presupuestaria"
+  },
+  {
+   "tema": "Ejecución",
+   "p": "¿Cuándo debo calcular la ejecución?",
+   "r": "Después de cerrar el mes contable, para que las cifras ya no cambien. Puedes recalcularla las veces que necesites mientras el presupuesto no esté CERRADO.",
+   "pantalla": "ejecucion-presupuestaria"
+  },
+  {
+   "tema": "Ejecución",
+   "p": "¿Cómo se lee el semáforo?",
+   "r": "En ingresos: verde desde 95 % de ejecución y ámbar desde 80 %. En egresos: verde hasta 100 % y ámbar hasta 110 %. Fuera de esos rangos el rubro queda en rojo y la fila se resalta.",
+   "pantalla": "presupuesto-vs-ejecutado-pf"
+  },
+  {
+   "tema": "Flujo de efectivo",
+   "p": "¿Cómo proyecto el flujo de las próximas semanas?",
+   "r": "En Proyección de flujo crea una proyección SEMANAL (13 semanas) o MENSUAL (12 meses), elige el escenario y el saldo mínimo de caja, presiona «Cargar cobros y pagos» y completa los rubros manuales.",
+   "pantalla": "proyeccion-de-flujo"
+  },
+  {
+   "tema": "Flujo de efectivo",
+   "p": "¿Qué significa un período en déficit?",
+   "r": "Que el saldo final proyectado de ese período es menor que el saldo mínimo de caja indicado en la proyección: se marca para anticipar financiamiento o mover pagos.",
+   "pantalla": "proyeccion-de-flujo"
+  },
+  {
+   "tema": "Flujo de efectivo",
+   "p": "¿Puedo cambiar una proyección aprobada?",
+   "r": "No: solo en BORRADOR se editan saldos y montos. Crea una nueva proyección o anula la anterior.",
+   "pantalla": "proyeccion-de-flujo"
+  },
+  {
+   "tema": "Flujo de efectivo",
+   "p": "¿Cómo se arma el Estado de flujo de efectivo?",
+   "r": "Por el método indirecto de la NIC 7: parte del resultado del período y suma las variaciones del balance clasificadas en operación (capital de trabajo), inversión (activo no corriente) y financiamiento (pasivo no corriente y patrimonio). Excluye las partidas de cierre (PCE) y apertura (PA).",
+   "pantalla": "estado-flujo-efectivo"
+  },
+  {
+   "tema": "Flujo de efectivo",
+   "p": "¿Qué indica «Comprobación con bancos»?",
+   "r": "Compara la variación del efectivo del estado con el movimiento real de caja y bancos. Si hay diferencia, revisa la clasificación de las cuentas en el catálogo y sus tipos.",
+   "pantalla": "estado-flujo-efectivo"
+  },
+  {
+   "tema": "Flujo de efectivo",
+   "p": "¿Cómo comparo lo proyectado con lo real?",
+   "r": "En Flujo proyectado vs. real: lo real son los movimientos de las cuentas de caja y bancos (débitos = entradas, créditos = salidas) en cada período; lo proyectado incluye los factores del escenario.",
+   "pantalla": "flujo-proyectado-vs-real"
+  },
+  {
+   "tema": "Indicadores",
+   "p": "¿Qué referencias usan los indicadores financieros?",
+   "r": "Verde con liquidez ≥ 1.5, prueba ácida ≥ 1.0, liquidez inmediata ≥ 0.2, endeudamiento ≤ 60 %, autonomía ≥ 40 %, margen ≥ 10 %, ROA ≥ 5 %, ROE ≥ 12 % y días de cobro ≤ 45; hay un rango ámbar antes del rojo. El resultado se toma del 1 de enero a la fecha de corte.",
+   "pantalla": "indicadores-financieros"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Puedo exportar los reportes?",
+   "r": "Sí: Presupuesto vs. ejecutado, Estado de flujo de efectivo, Flujo proyectado vs. real e Indicadores financieros salen en PDF y Excel; la casilla «Gráficas» incluye o quita las gráficas de la pantalla y de las salidas.",
+   "pantalla": "presupuesto-vs-ejecutado-pf"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo veo lo ejecutado mes por mes?",
+   "r": "En Presupuesto vs. ejecutado cambia la «Vista» a «Ejecutado por mes»; la vista «Mes y acumulado» muestra el mes de corte, el acumulado, la variación y el % de ejecución.",
+   "pantalla": "presupuesto-vs-ejecutado-pf"
   }
  ]
 }

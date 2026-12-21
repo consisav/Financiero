@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Clínicas médicas",
  "resumen": "Consulta externa: médicos y horarios, consultorios, servicios y tarifas, CIE-10, expediente, agenda, recepción, consulta, recetas, órdenes, constancias, vacunación y controles, cobros, paquetes, caja, honorarios, reclamos e integración contable.",
  "nombresTablas": {
@@ -44,6 +44,229 @@
    "tipo": "cierre",
    "titulo": "¡Listo para atender!",
    "subtitulo": "Consulta este manual en Clínicas Médicas › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Agenda",
+   "p": "¿Por qué no aparecen espacios libres para un médico?",
+   "r": "Los espacios salen de los horarios activos del médico para ese día de la semana, partidos según «Min. por cita». Si no tiene horarios, regístralos en Catálogos › Médicos, especialidades y horarios.",
+   "pantalla": "cli-medicos"
+  },
+  {
+   "tema": "Agenda",
+   "p": "¿Cómo agendo una cita?",
+   "r": "En Agenda de citas elige el médico y la fecha, toca un espacio libre, elige el paciente de la lista (expediente · nombre), el servicio y el motivo, y guarda: la cita queda PROGRAMADA. Un espacio solo aparece si no choca con otra cita del médico; las CANCELADAS y NO ASISTIÓ lo liberan.",
+   "pantalla": "cli-agenda"
+  },
+  {
+   "tema": "Agenda",
+   "p": "¿Qué estados tiene una cita?",
+   "r": "PROGRAMADA al agendar; CONFIRMADA, EN ESPERA (al marcar «Llegó»), EN CONSULTA (al «Pasar»), ATENDIDA (al cerrar la consulta), CANCELADA (pide motivo) o NO ASISTIÓ.",
+   "pantalla": "cli-agenda"
+  },
+  {
+   "tema": "Agenda",
+   "p": "El paciente no aparece al agendar, ¿qué hago?",
+   "r": "Créalo en Registros › Pacientes y expediente clínico con «Nuevo paciente»; el número de expediente se asigna solo. Los pacientes fallecidos no aparecen en la agenda.",
+   "pantalla": "cli-expediente"
+  },
+  {
+   "tema": "Confirmación de citas",
+   "p": "¿Cómo confirmo las citas de mañana?",
+   "r": "En Confirmación de citas y lista de espera se muestran por omisión las citas de mañana. «Confirmó» las pasa a CONFIRMADA y «Canceló» pide el motivo y libera el espacio; si hay pacientes en la lista de espera, el sistema avisa.",
+   "pantalla": "cli-confirmacion"
+  },
+  {
+   "tema": "Confirmación de citas",
+   "p": "¿Cómo funciona la lista de espera?",
+   "r": "Registra al paciente con la especialidad o el médico (o «Cualquiera»), su preferencia y la prioridad NORMAL, PREFERENTE o URGENTE (las urgentes se resaltan). «Agendar» la marca AGENDADO y abre la agenda; «Descartar» la marca DESCARTADO.",
+   "pantalla": "cli-confirmacion"
+  },
+  {
+   "tema": "Confirmación de citas",
+   "p": "¿Cómo marco a los pacientes que no llegaron?",
+   "r": "En Confirmación de citas, «Marcar no asistió (n)» pasa a NO ASISTIÓ las citas de días anteriores que seguían PROGRAMADAS o CONFIRMADAS. Eso alimenta el ausentismo de los indicadores, que alerta arriba de 15 %.",
+   "pantalla": "cli-confirmacion"
+  },
+  {
+   "tema": "Recepción",
+   "p": "¿Cómo registro la llegada y los signos vitales?",
+   "r": "En Recepción y signos vitales (citas de hoy) presiona «Llegó»: la cita pasa a EN ESPERA y se abre el formulario de peso, talla, presión, frecuencias, temperatura, saturación, glucosa y motivo. «Guardar signos» o «Pasar» los guardan en la consulta; el IMC se calcula solo.",
+   "pantalla": "cli-recepcion"
+  },
+  {
+   "tema": "Recepción",
+   "p": "¿Cómo se mide el tiempo de espera?",
+   "r": "Desde la llegada («Llegó») hasta el inicio de la consulta («Pasar»), o hasta ahora si sigue en sala. La espera promedio de la pantalla es la de quienes siguen esperando.",
+   "pantalla": "cli-recepcion"
+  },
+  {
+   "tema": "Expediente",
+   "p": "¿Dónde registro las alergias y antecedentes del paciente?",
+   "r": "En Pacientes y expediente clínico, con el paciente abierto, completa los «Antecedentes» y presiona «Guardar cambios». Las alergias salen en rojo al abrir la consulta.",
+   "pantalla": "cli-expediente"
+  },
+  {
+   "tema": "Expediente",
+   "p": "¿Cómo imprimo la historia clínica?",
+   "r": "En Pacientes y expediente clínico abre al paciente y presiona «Historia clínica». El historial en pantalla muestra hasta 50 consultas.",
+   "pantalla": "cli-expediente"
+  },
+  {
+   "tema": "Expediente",
+   "p": "¿Los pacientes de la clínica son los mismos del hospital?",
+   "r": "Sí: pacientes, médicos, especialidades y aseguradoras se comparten con el módulo de Administración hospitalaria, así el expediente es uno solo.",
+   "pantalla": "cli-expediente"
+  },
+  {
+   "tema": "Consulta",
+   "p": "¿Cómo atiendo una consulta sin cita?",
+   "r": "En Consulta médica presiona «Consulta sin cita» y escribe el número de expediente del paciente.",
+   "pantalla": "cli-consulta"
+  },
+  {
+   "tema": "Consulta",
+   "p": "¿Cómo registro los diagnósticos?",
+   "r": "En la consulta agrega los diagnósticos del catálogo CIE-10 activo; el primero queda como PRINCIPAL. La condición NUEVO o SUBSECUENTE alimenta los casos nuevos del reporte de morbilidad.",
+   "pantalla": "cli-consulta"
+  },
+  {
+   "tema": "Consulta",
+   "p": "¿Cómo hago e imprimo una receta?",
+   "r": "En la consulta agrega el medicamento del vademécum (se proponen la dosis habitual y la vía) y las indicaciones. «Imprimir receta» incluye diagnóstico, indicaciones, próxima cita y la firma del médico con su colegiado.",
+   "pantalla": "cli-consulta"
+  },
+  {
+   "tema": "Consulta",
+   "p": "¿Puedo modificar una consulta cerrada?",
+   "r": "No. Al cerrarla (pide confirmación) queda CERRADA y la cita ATENDIDA; solo se edita una consulta ABIERTA. Ciérrala el mismo día con su diagnóstico principal.",
+   "pantalla": "cli-consulta"
+  },
+  {
+   "tema": "Consulta",
+   "p": "¿Cómo envío a un paciente de la consulta al hospital?",
+   "r": "Con el traslado a hospitalización de la consulta: crea en el hospital una admisión tipo HOSPITALIZACIÓN con médico, diagnósticos y aseguradora. La cama se asigna en Admisión del hospital; la consulta no se cierra sola.",
+   "pantalla": "cli-consulta"
+  },
+  {
+   "tema": "Órdenes y documentos",
+   "p": "¿Cómo registro el resultado de una orden de laboratorio o imagen?",
+   "r": "Las órdenes se crean en la consulta. En Órdenes y resultados marca «Realizada» y luego «Resultado», que la deja CON RESULTADO con la fecha de hoy. Por omisión se ven las pendientes de los últimos 30 días.",
+   "pantalla": "cli-ordenes"
+  },
+  {
+   "tema": "Órdenes y documentos",
+   "p": "¿Cómo emito una incapacidad o constancia?",
+   "r": "En Constancias y referencias elige el tipo (certificado, incapacidad, referencia o constancia de asistencia): se numera sola al emitir y se imprime con firma y colegiado. Se reimprime desde el listado; no se anula: si hay un error, emite otra.",
+   "pantalla": "cli-documentos"
+  },
+  {
+   "tema": "Cobro",
+   "p": "¿Cómo cobro una consulta?",
+   "r": "En Cobro de consulta toca al paciente en «Atendidos sin cobrar» (carga la cobertura, el servicio y el médico de la cita), revisa las líneas, elige la forma de pago (efectivo, tarjeta, transferencia o cheque) y el NIT (o CF), y registra el cobro: el recibo se imprime solo.",
+   "pantalla": "cli-cobro"
+  },
+  {
+   "tema": "Cobro",
+   "p": "¿Cómo se calcula lo que paga el paciente asegurado?",
+   "r": "Si la aseguradora tiene tarifa pactada para el servicio, el paciente paga el copago × cantidad (sin pasar del total); si no, paga el precio particular × coaseguro %. La aseguradora paga el resto, que se cobra con el reclamo.",
+   "pantalla": "cli-cobro"
+  },
+  {
+   "tema": "Cobro",
+   "p": "¿El cobro emite la factura electrónica?",
+   "r": "No. El campo «Factura (DTE)» solo guarda el número para imprimirlo en el recibo. La factura del paciente se genera en Facturación de cuentas (cobros PAGADOS de los últimos 90 días) y se certifica en Facturación › Facturas Ventas; la parte de la aseguradora va en el reclamo.",
+   "pantalla": "med-facturacion"
+  },
+  {
+   "tema": "Cobro",
+   "p": "¿Cómo anulo un cobro?",
+   "r": "Con «Anular» en el cobro PAGADO; pide el motivo. Solo se puede si el cobro todavía no entró en un cierre de caja.",
+   "pantalla": "cli-cobro"
+  },
+  {
+   "tema": "Cobro",
+   "p": "¿Cómo se descargan los insumos del inventario?",
+   "r": "Si el servicio tiene un producto (tipo INSUMO o cantidad de insumo mayor que cero), al cobrar se elige la bodega ({bodega}) de la que sale; con «Sin descargar» no se mueve el inventario.",
+   "pantalla": "cli-cobro"
+  },
+  {
+   "tema": "Paquetes",
+   "p": "¿Cómo vendo un paquete o membresía?",
+   "r": "Defínelo en Catálogos › Servicios, tarifas y paquetes (servicio de cada sesión, número de sesiones, precio y vigencia en días) y véndelo en Procesos › Paquetes y membresías: se cobra completo y queda como ingreso diferido.",
+   "pantalla": "cli-paquetes"
+  },
+  {
+   "tema": "Paquetes",
+   "p": "¿Cómo uso una sesión de un paquete?",
+   "r": "En Cobro de consulta, en la línea elige el paquete ACTIVO del paciente en la columna «Paquete» (muestra las sesiones disponibles): la línea va a Q 0.00 y se reconoce como ingreso precio ÷ sesiones. Los paquetes que vencen en menos de 15 días se resaltan.",
+   "pantalla": "cli-paquetes"
+  },
+  {
+   "tema": "Seguros",
+   "p": "¿Cómo presento el reclamo a la aseguradora?",
+   "r": "En Reclamos a aseguradoras, «Generar reclamo» agrupa por aseguradora los cobros PAGADOS del período con parte de aseguradora y sin reclamo; nace PRESENTADO. Luego anota Aprobado, Glosa y Pagado en la fila y cambia el estado (EN REVISIÓN, APROBADO, PARCIAL, PAGADO o RECHAZADO).",
+   "pantalla": "cli-reclamos"
+  },
+  {
+   "tema": "Seguros",
+   "p": "¿Dónde configuro el copago y coaseguro de una aseguradora?",
+   "r": "En Catálogos › Servicios, tarifas y paquetes, sección de tarifas por aseguradora (tarifa pactada, copago y coaseguro); los planes con deducible, tope anual y preautorización se registran en Planes, convenios y referentes.",
+   "pantalla": "cli-servicios"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Cómo cierro mi caja?",
+   "r": "En Cierre de caja diario cada cajero presiona «Cerrar mi caja» con sus cobros PAGADOS del día y escribe el «Efectivo contado Q»; la diferencia queda en el historial y se resalta si no es cero. Después deposita el efectivo y los cheques en Depósito de cierres de caja.",
+   "pantalla": "cli-caja"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Cómo deposito el cierre de caja?",
+   "r": "En Depósito de cierres de caja marca los cierres pendientes, elige la cuenta bancaria ({cuentaBancaria}), la fecha y la boleta: se crea el depósito en Caja y Bancos, donde se procesa su partida y se concilia. Tarjetas y transferencias entran directo al banco.",
+   "pantalla": "med-depositos"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Cómo se genera la partida contable de la clínica?",
+   "r": "En Integración contable genera la partida diaria (tipo PI, origen CLÍNICA, ya aprobada): debe a caja, bancos y cuentas por cobrar a aseguradoras; haber a ingresos netos de IVA por consultas, procedimientos, laboratorio e imagen, otros e ingreso diferido, más el IVA débito. Las cuentas se configuran en Contabilidad › Cuentas de integración; si falta alguna, no se genera.",
+   "pantalla": "cli-contabilidad"
+  },
+  {
+   "tema": "Honorarios médicos",
+   "p": "¿Cómo se liquidan los honorarios de los médicos?",
+   "r": "En Liquidación de honorarios entran los cobros PAGADOS de servicios con honorario y médico, aún sin liquidar (incluidas las sesiones de paquete usadas): clínica = bruto × % de participación; ISR = (bruto − clínica) × % de retención; líquido = bruto − clínica − ISR. Queda CALCULADA y pasa a PAGADA al anotar la referencia del pago.",
+   "pantalla": "cli-honorarios"
+  },
+  {
+   "tema": "Honorarios médicos",
+   "p": "¿Qué porcentajes usa un médico nuevo?",
+   "r": "Por omisión 30 % de participación de la clínica y 5 % de retención de ISR; cámbialos en Catálogos › Médicos, especialidades y horarios.",
+   "pantalla": "cli-medicos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Qué reporte muestra las enfermedades más atendidas?",
+   "r": "Morbilidad CIE-10: los primeros 10, 20, 50 o todos los diagnósticos del período, por sexo y grupos de edad (0-4, 5-14, 15-44, 45-64 y 65+), sin consultas anuladas.",
+   "pantalla": "cli-rep-morbilidad"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Por qué los ingresos del reporte no incluyen la venta de paquetes?",
+   "r": "Ingresos por servicio, médico y forma de pago cuenta las sesiones usadas, no la venta del paquete (que es ingreso diferido). Se agrupa por servicio, tipo, médico, forma de pago, cobertura o mes; los cobros sin aseguradora salen como «Particular».",
+   "pantalla": "cli-rep-ingresos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo se calcula la ocupación de consultorios?",
+   "r": "Horas con citas ÷ horas disponibles según los horarios activos de cada consultorio, sin contar citas canceladas ni de no asistió; alerta con menos de 40 %.",
+   "pantalla": "cli-rep-ocupacion"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Por qué no veo «Nueva cita», el formulario de cobro o «Cerrar mi caja»?",
+   "r": "Tu rol solo tiene permiso de consulta en esa pantalla: puedes ver y exportar, pero no aparecen los botones de acción. El administrador asigna crear, modificar, anular e imprimir por pantalla en Administración › Catálogos › Módulos › Roles módulos."
   }
  ]
 }

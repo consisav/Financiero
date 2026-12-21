@@ -136,89 +136,274 @@
  ],
  "preguntas": [
   {
+   "tema": "Empleados",
+   "p": "¿Cómo doy de alta a un empleado nuevo?",
+   "r": "Primero crea la persona en Catálogos › Personal › Catálogo de personas (nombres, DPI, NIT, nacimiento, dirección). Luego, en Empleados presiona «Nuevo empleado», elige la «Persona», el tipo de empleado, la unidad organizacional, el cargo, la jornada, la fecha de ingreso y, en la pestaña «Cuentas/Confidencial», el salario y la bonificación incentivo; presiona «Guardar». El sistema propone el siguiente código, el salario mínimo de los Parámetros, Q 250.00 de bonificación y 15 días de vacaciones.",
+   "pantalla": "nom-empleados"
+  },
+  {
+   "tema": "Empleados",
+   "p": "¿Dónde corrijo el nombre, el DPI o la dirección de un empleado?",
+   "r": "En Catálogos › Personal › Catálogo de personas: los datos personales (nombres, DPI, NIT, nacimiento, sexo, dirección, estado civil, escolaridad) se copian de la persona al empleado cada vez que guardas su ficha. Corrígelos en la persona y vuelve a guardar la ficha del empleado.",
+   "pantalla": "nom-personas"
+  },
+  {
+   "tema": "Empleados",
+   "p": "¿Cómo cambio el salario, el puesto o la jornada de un empleado?",
+   "r": "Con una acción de personal: «Nueva acción», tipo AUMENTO DE SALARIO, CAMBIO DE PUESTO, TRASLADO o CAMBIO DE JORNADA, la fecha «Vigente desde», el valor nuevo, el motivo y quién autorizó. Al «Aprobar y aplicar» la ficha cambia y queda el antes y el después en el historial. Un aumento no puede bajar el salario y el salario no puede quedar abajo del mínimo de los Parámetros.",
+   "pantalla": "nom-acciones"
+  },
+  {
+   "tema": "Empleados",
+   "p": "¿Cómo le asigno un descuento o una bonificación fija a un empleado?",
+   "r": "En la ficha del empleado, pestañas «Descuentos» o «Bonificaciones», asigna el concepto con «Todos» o «Selectivos…» y escribe un porcentaje del salario del período o un valor mensual (en planilla quincenal se toma la mitad). Marca «Suspender» si un mes no debe aplicarse. Se calculan solos en cada planilla ordinaria.",
+   "pantalla": "nom-empleados"
+  },
+  {
+   "tema": "Empleados",
+   "p": "¿Cómo reingreso a un ex-empleado?",
+   "r": "Registra una acción de personal de tipo REINGRESO con la nueva fecha de ingreso, el salario, el puesto y la unidad organizacional, y presiona «Aprobar y aplicar»: la ficha vuelve a ACTIVO, se borra la fecha de baja y se conserva su historial. Si solo necesitas corregir el estado de varios empleados a la vez, usa Procesos › Cambio de estado a empleados.",
+   "pantalla": "nom-acciones"
+  },
+  {
    "tema": "Planilla",
    "p": "¿Cómo se calcula la hora extra?",
-   "r": "Salario ordinario ÷ 30 ÷ horas por día de la jornada del empleado × 1.5 (Código de Trabajo art. 121). Las horas trabajadas en un día de asueto se registran como «HORAS ASUETO» y se pagan al doble (art. 128)."
+   "r": "Salario base ÷ 30 ÷ horas por día de la jornada del empleado (DIURNA 8, MIXTA 7, NOCTURNA 6, o las del catálogo de Jornadas) × 1.5 (Código de Trabajo art. 121). Las horas trabajadas en un día de asueto se registran como «HORAS ASUETO» y se pagan al doble (art. 128). Ejemplo con salario de Q 4,000.00 en jornada diurna: 4,000 ÷ 30 ÷ 8 = Q 16.67 la hora; la hora extra vale Q 25.00.",
+   "pantalla": "nom-novedades"
   },
   {
    "tema": "Planilla",
    "p": "¿Qué cuotas de IGSS usa la planilla?",
-   "r": "La fila vigente de Mantenimientos › Cuotas IGSS, INTECAP e IRTRA: 4.83 % laboral y 12.67 % patronal (10.67 % IGSS + 1 % INTECAP + 1 % IRTRA). Si no hay filas, usa los Parámetros de nómina."
+   "r": "La fila vigente de Mantenimientos › Cuotas IGSS, INTECAP e IRTRA: 4.83 % laboral y 12.67 % patronal (10.67 % IGSS + 1 % INTECAP + 1 % IRTRA), sobre el salario, las horas extra y los ingresos marcados «Afecto IGSS». Si no hay filas vigentes, usa los Parámetros de nómina.",
+   "pantalla": "nom-cuotas-igss"
   },
   {
    "tema": "Planilla",
    "p": "¿Cómo se calcula el ISR de cada mes?",
-   "r": "Se proyecta el salario afecto del año, se resta la deducción personal de Q 48,000 y las cuotas IGSS, y se aplica 5 % hasta Q 300,000 de renta imponible y 7 % sobre el excedente (Decreto 10-2012, arts. 72 y 73). El resultado se divide entre 12. La tabla del año está en Mantenimientos."
+   "r": "Se proyecta a un año la renta afecta del período (salario, horas extra e ingresos marcados «Afecto ISR»), se restan la deducción personal de Q 48,000 y las cuotas IGSS del año, y se aplica 5 % hasta Q 300,000 de renta imponible y 7 % sobre el excedente (Decreto 10-2012, arts. 72 y 73). El impuesto anual se divide entre 12 (o entre 24 en planilla quincenal). La tabla del año está en Mantenimientos › Tabla de ISR de asalariados.",
+   "pantalla": "nom-isr-tabla"
   },
   {
    "tema": "Planilla",
    "p": "¿La bonificación incentivo paga IGSS o ISR?",
-   "r": "No paga IGSS ni cuenta para prestaciones (Decreto 37-2001). El ISR mensual de la planilla se calcula sobre el salario, las horas extra y los conceptos marcados «afecto ISR»; la bonificación incentivo no entra en esa base."
+   "r": "No paga IGSS ni cuenta para indemnización, aguinaldo ni Bono 14 (Decreto 37-2001). El ISR mensual de la planilla se calcula sobre el salario, las horas extra y los conceptos marcados «Afecto ISR»; la bonificación incentivo no entra en esa base.",
+   "pantalla": "nom-parametros"
   },
   {
-   "tema": "Registros",
+   "tema": "Planilla",
+   "p": "¿Cómo calculo una planilla quincenal?",
+   "r": "En Catálogos › Parámetros de nómina elige la «Frecuencia de pago» QUINCENAL. Desde entonces Novedades y Planillas piden la «Quincena» (1.ª o 2.ª): cada quincena paga la mitad del salario y de la bonificación proporcional a los días, y el ISR se proyecta con el ingreso de la quincena.",
+   "pantalla": "nom-planilla"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Por qué un empleado no aparece en la planilla?",
+   "r": "Entran los empleados que no están de BAJA (o cuya fecha de baja cae en el mes) y cuya fecha de ingreso es anterior al fin del período. Revisa en la ficha el estado, la fecha de ingreso y la de baja. Si lo agregaste después de calcular, presiona otra vez «Calcular planilla» (solo mientras esté CALCULADA).",
+   "pantalla": "nom-planilla"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Cómo corrijo una planilla ya calculada?",
+   "r": "Si está CALCULADA, corrige las novedades o la ficha y presiona «Calcular planilla»: el sistema pregunta «¿Recalcular la planilla?» y reemplaza sus líneas. Si está APROBADA, presiona «Anular» con el motivo y vuelve a calcularla. Una planilla PAGADA no se anula: revierte su partida y registra la diferencia en la planilla siguiente o en una de ajuste.",
+   "pantalla": "nom-planilla"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Por qué no puedo aprobar la planilla que calculé?",
+   "r": "Por segregación de funciones: quien calcula una planilla no puede aprobarla; debe hacerlo otro usuario con permiso (solo el Super Administrador queda exento). Lo mismo aplica a liquidaciones, Bono 14, aguinaldo y nóminas de comisiones.",
+   "pantalla": "nom-planilla"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Cómo se contabiliza la planilla?",
+   "r": "Con la planilla APROBADA o PAGADA presiona «Generar partida»: se crea en Contabilidad la partida con las cuentas de gasto y de pasivo de Catálogos › Parámetros de nómina (sueldos, bonificación, cuota patronal, IGSS, ISR, préstamos, otros descuentos y sueldos por pagar). La cabecera muestra «Partida generada».",
+   "pantalla": "nom-planilla"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Cómo pago la planilla por transferencia bancaria?",
+   "r": "Con la planilla APROBADA entra a Procesos › Cierre y pagos › Pago bancario, elige la planilla y el banco y presiona «Archivo para el banco»: descarga el archivo (Excel, CSV o TXT según Bancos para el pago) para la banca electrónica. Los empleados «SIN CUENTA» se pagan con cheque o efectivo. Después regresa a Planillas y presiona «Registrar pago».",
+   "pantalla": "nom-pago-banco"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Cómo imprimo las boletas de pago?",
+   "r": "En Reportes › Boletas de pago elige el año y la planilla y presiona «PDF»: sale una boleta por empleado, dos por hoja carta, con ingresos, descuentos, líquido en letras y firma de recibido (Código de Trabajo art. 102). Filtra por un empleado si necesitas reimprimir una sola.",
+   "pantalla": "nom-boletas"
+  },
+  {
+   "tema": "Novedades y permisos",
+   "p": "¿Cómo registro horas extra, ausencias u otros ingresos del mes?",
+   "r": "En Registros › Novedades del período elige el año y el mes, el empleado y la clase: HORAS EXTRA u HORAS ASUETO (horas), AUSENCIA o SUSPENSIÓN IGSS (días, admite medios) e INGRESO o DESCUENTO (concepto y monto). Regístralas antes de calcular la planilla; si las agregas después, recalcúlala.",
+   "pantalla": "nom-novedades"
+  },
+  {
+   "tema": "Novedades y permisos",
+   "p": "¿Cómo registro un permiso con o sin goce de salario?",
+   "r": "Para uno o pocos días registra en Novedades del período una AUSENCIA con los días: se rebajan del salario del mes (salario ÷ 30 × días). Para un permiso largo registra en Suspensiones IGSS y licencias una LICENCIA SIN GOCE con sus fechas: los días se rebajan solos en cada planilla que toque. Un permiso con goce se registra como LICENCIA CON GOCE: queda documentado y no rebaja nada del salario; no lo registres como AUSENCIA.",
+   "pantalla": "nom-suspensiones"
+  },
+  {
+   "tema": "Novedades y permisos",
    "p": "¿Qué pasa con los días de una suspensión del IGSS?",
-   "r": "Los días que no paga la empresa se rebajan solos del salario del mes. El IGSS paga el subsidio según su reglamento. Si la empresa paga los primeros días, escríbelos en «Días que paga la empresa». Las licencias con goce no rebajan nada."
+   "r": "Registra la suspensión (ENFERMEDAD, MATERNIDAD o ACCIDENTE) con el certificado del IGSS. Los días que no paga la empresa se rebajan solos del salario de cada mes que toca la suspensión; el IGSS paga el subsidio según su reglamento. Si la empresa paga los primeros días, escríbelos en «Días que paga la empresa». En MATERNIDAD el sistema propone 84 días.",
+   "pantalla": "nom-suspensiones"
   },
   {
-   "tema": "Registros",
+   "tema": "Préstamos y descuentos",
+   "p": "¿Cómo registro un préstamo o anticipo a un empleado?",
+   "r": "En Registros › Anticipos y préstamos elige el empleado, el tipo (PRÉSTAMO o ANTICIPO), la fecha, el monto y el número de cuotas: la cuota se calcula como monto ÷ cuotas y el préstamo queda ACTIVO. Cada planilla ordinaria descuenta la cuota (o el saldo, si es menor) y al registrar el pago de la planilla el saldo baja; en cero queda PAGADO.",
+   "pantalla": "nom-prestamos"
+  },
+  {
+   "tema": "Préstamos y descuentos",
+   "p": "¿Qué pasa con el saldo del préstamo si el empleado se retira?",
+   "r": "La liquidación descuenta el saldo completo de sus préstamos activos y, al registrar el pago de la liquidación, quedan con saldo cero y estado PAGADO. Si el líquido no alcanza, la liquidación no se guarda con líquido negativo: registra la diferencia como cuenta por cobrar. El reporte Vacaciones y préstamos pendientes resalta los préstamos de empleados dados de baja.",
+   "pantalla": "nom-liq-persona"
+  },
+  {
+   "tema": "Préstamos y descuentos",
    "p": "¿Cuánto se puede embargar del salario?",
-   "r": "Por pensión alimenticia hasta 50 % del salario; por otras deudas lo que indique la resolución dentro de los límites de los arts. 96 y 97 del Código de Trabajo. El sistema nunca descuenta más del tope ni más de lo disponible después de IGSS, ISR y préstamos."
+   "r": "Por pensión alimenticia hasta 50 % de lo devengado; por otros embargos el sistema sugiere un tope de 10 % y acepta lo que indique la resolución del juez (Código de Trabajo arts. 96 y 97). El descuento se calcula solo en cada planilla ordinaria y nunca pasa del tope, del saldo ni de lo disponible después de IGSS, ISR, préstamos y otros descuentos. Regístralo en Registros › Embargos judiciales con juzgado, expediente, beneficiario, forma (monto fijo o %), valor, tope y, si el juez fijó una cantidad total, el «Monto total a descontar»; usa «Finalizar» cuando se levante.",
+   "pantalla": "nom-embargos"
   },
   {
-   "tema": "Registros",
-   "p": "¿Por qué usar Acciones de personal y no cambiar la ficha?",
-   "r": "Porque la acción guarda el antes y el después, la fecha de vigencia, el motivo y quién autorizó; sirve de respaldo ante el Ministerio de Trabajo. Se puede anular la última acción aplicada y la ficha regresa a los datos anteriores."
+   "tema": "Bono 14 y aguinaldo",
+   "p": "¿Cómo se calcula el Bono 14?",
+   "r": "Equivale a un salario ordinario por año laborado del 1 de julio del año anterior al 30 de junio (Decreto 42-92), proporcional si laboró menos. En Liquidación Bono 14 el sistema suma los salarios de esos 12 meses (de las planillas ordinarias, o estimados con el salario base si falta alguna) y los divide entre 12. Se paga en la primera quincena de julio y no lleva IGSS ni ISR.",
+   "pantalla": "nom-liq-bono14"
   },
   {
-   "tema": "Registros",
-   "p": "¿Cómo se calcula la comisión de una orden de trabajo?",
-   "r": "Total de la orden × % de comisión ÷ 100: con 5 %, una orden de Q 1,850.00 da Q 92.50. El % se puede cambiar por orden y el valor corregirse a mano. Solo las órdenes marcadas «Pagar» entran al corte; al aprobarlo quedan bloqueadas."
+   "tema": "Bono 14 y aguinaldo",
+   "p": "¿Cómo se calcula el aguinaldo?",
+   "r": "Un salario ordinario por año laborado del 1 de diciembre del año anterior al 30 de noviembre (Decreto 76-78), proporcional si laboró menos: en Liquidación Aguinaldo es la suma de los salarios de esos 12 meses ÷ 12. Se paga el 50 % en la primera quincena de diciembre y el 50 % en la segunda quincena de enero, o completo en diciembre; si ya pagaste un anticipo, regístralo como descuento.",
+   "pantalla": "nom-liq-aguinaldo"
   },
   {
-   "tema": "Registros",
-   "p": "¿Qué descuentos lleva la nómina de comisiones?",
-   "r": "IGSS laboral 4.83 % sobre la comisión (y la cuota patronal de 12.67 % en la partida). El ISR solo si el tipo de planilla de clase COMISIONES lo tiene marcado; además las operaciones del tipo (porcentaje de la comisión o valor fijo). Ejemplo: comisión Q 262.50 − IGSS Q 12.68 = líquido Q 249.82."
+   "tema": "Bono 14 y aguinaldo",
+   "p": "¿Qué diferencia hay entre calcular el Bono 14 en Planillas o en Liquidación Bono 14?",
+   "r": "En Planillas, el tipo BONO 14 (o AGUINALDO) paga salario base × días laborados en el período legal ÷ 365. Liquidación Bono 14 y Liquidación Aguinaldo usan el promedio de los salarios mes a mes, permiten descuentos por empleado e imprimen finiquito, salarios por mes y acreditación. Usa una sola de las dos para no pagar doble.",
+   "pantalla": "nom-liq-bono14"
   },
   {
-   "tema": "Mantenimientos",
-   "p": "¿Qué hago cuando cambia el salario mínimo?",
-   "r": "Agrega en Salarios mínimos las filas del nuevo año con el número de Acuerdo Gubernativo y actualiza el salario mínimo de los Parámetros. Las acciones de personal no permiten un salario abajo del mínimo de los parámetros."
+   "tema": "Vacaciones",
+   "p": "¿Cuántos días de vacaciones le corresponden a un empleado?",
+   "r": "Mínimo 15 días hábiles por año de servicio continuo (Código de Trabajo art. 130). El sistema usa los «Días de vacaciones» de la ficha del empleado (15 si está vacío) y en el año en curso los calcula en proporción al tiempo laborado.",
+   "pantalla": "nom-vacaciones"
   },
   {
-   "tema": "Mantenimientos",
-   "p": "¿Cómo se calculan los asuetos de Semana Santa?",
-   "r": "«Generar asuetos nacionales» calcula el Domingo de Pascua del año y marca jueves, viernes y sábado santos. Agrega con «Nuevo» la fiesta del municipio (tipo LOCAL)."
+   "tema": "Vacaciones",
+   "p": "¿Cómo registro las vacaciones que goza un empleado?",
+   "r": "En Registros › Vacaciones elige el empleado, las fechas «Desde» y «Hasta», el período (por ejemplo 2025-2026) y presiona «Registrar goce»; los días hábiles se cuentan solos de lunes a viernes (si hay un asueto en el rango, escríbelos a mano). También se registran desde la ficha del empleado, pestaña Vacaciones.",
+   "pantalla": "nom-vacaciones"
   },
   {
-   "tema": "Procesos",
-   "p": "¿Para qué sirve la provisión de prestaciones?",
-   "r": "Reserva cada mes el gasto de indemnización (9.72 %), aguinaldo (8.33 %), Bono 14 (8.33 %) y vacaciones (4.17 %) contra un pasivo. Así julio y diciembre no golpean los resultados. Las cuentas y porcentajes están en Parámetros de nómina."
+   "tema": "Vacaciones",
+   "p": "¿Cómo pago las vacaciones?",
+   "r": "En Procesos › Liquidación de vacaciones elige el empleado, la fecha de salida y los días hábiles: el sistema calcula el último día y el retorno saltando fines de semana y asuetos, y paga con el promedio de salarios ordinario, extraordinario y de bonificación de los últimos 3 meses o del último año (art. 134). Presiona «Calcular» y luego «Registrar pago».",
+   "pantalla": "nom-liq-vacaciones"
   },
   {
-   "tema": "Procesos",
-   "p": "¿Qué hace el ajuste anual de ISR?",
-   "r": "Recalcula el ISR del año con todo lo devengado y lo compara con lo retenido. Crea en diciembre una novedad «AJUSTE ISR»: si falta, se retiene; si se retuvo de más, se devuelve como ingreso en la planilla de diciembre."
-  },
-  {
-   "tema": "Procesos",
-   "p": "¿Qué impide el cierre de nómina?",
-   "r": "Un mes cerrado no acepta novedades, planillas nuevas, acciones de personal, suspensiones ni provisiones con fecha de ese mes. Para corregir, reábrelo con el motivo; queda en la bitácora."
-  },
-  {
-   "tema": "Reportes",
-   "p": "¿Qué contiene el Informe del Empleador?",
-   "r": "Un renglón por trabajador del año con sexo, nacionalidad, DPI, nacimiento, escolaridad, pueblo, idioma, puesto, jornada, fechas de ingreso y baja, días laborados y lo devengado (salario, horas extra, aguinaldo, Bono 14, vacaciones, indemnización y bonificación). Los renglones en amarillo tienen datos incompletos en la ficha."
-  },
-  {
-   "tema": "Reportes",
+   "tema": "Vacaciones",
    "p": "¿Cómo se calculan las vacaciones pendientes?",
-   "r": "15 días hábiles por cada año de servicio (art. 130), proporcional en el año en curso, menos los días gozados registrados. El valor usa el salario diario (salario ÷ 30)."
+   "r": "Días ganados = años de servicio × días de vacaciones por año de la ficha (15 si está vacío), menos los días gozados registrados que no estén anulados. El valor usa el salario diario (salario base ÷ 30). Los empleados con más de 30 días pendientes salen resaltados: no se compensan en dinero mientras dure la relación laboral, salvo al terminarla.",
+   "pantalla": "nom-pendientes"
   },
   {
-   "tema": "Reportes",
+   "tema": "Liquidaciones e indemnización",
+   "p": "¿Cómo se calcula la indemnización?",
+   "r": "Solo se paga si el motivo de baja tiene marcado «Indemniza» (por omisión, DESPIDO INJUSTIFICADO; Código de Trabajo art. 82). En Liquidación por persona = (promedio de los últimos 6 meses de salario ordinario y extraordinario + 1/6 por aguinaldo + 1/6 por Bono 14) × días laborados ÷ 365. Liquidación laboral usa el salario base en lugar del promedio.",
+   "pantalla": "nom-liq-persona"
+  },
+  {
+   "tema": "Liquidaciones e indemnización",
+   "p": "¿Qué recibe un empleado que renuncia?",
+   "r": "No recibe indemnización, pero sí el salario y la bonificación pendientes del mes, el aguinaldo y el Bono 14 proporcionales a los días desde su último período y las vacaciones no gozadas (como máximo de los últimos 5 años, art. 136), menos IGSS laboral sobre el salario pendiente y el saldo de sus préstamos.",
+   "pantalla": "nom-liq-persona"
+  },
+  {
+   "tema": "Liquidaciones e indemnización",
+   "p": "¿Qué diferencia hay entre Liquidación laboral y Liquidación por persona?",
+   "r": "Liquidación laboral es el cálculo rápido con el salario base y guarda una planilla LIQUIDACIÓN que se aprueba y paga en Planillas. Liquidación por persona detalla cada operación con su período, días y promedio de salarios de las planillas, permite otros ingresos y descuentos, y tiene su propio flujo (Calcular y guardar, Aprobar, Registrar pago, Póliza contable) con finiquito, detalle de salarios y constancia de ex-empleado. En ambas el empleado pasa a BAJA al registrar el pago de la liquidación.",
+   "pantalla": "nom-liq-persona"
+  },
+  {
+   "tema": "IGSS y planilla electrónica",
    "p": "¿Qué necesito para el archivo de la planilla electrónica del IGSS?",
-   "r": "Una sola vez: los datos de la banda «Planilla electrónica del IGSS» en Parámetros de nómina, el código de ocupación de cada puesto y, en cada empleado, la afiliación, la condición laboral y el tiempo de contrato. Después, en Reportes › Planilla del IGSS presiona «Archivo IGSS»; si falta algún dato, el reporte lo indica."
+   "r": "Una sola vez: los datos de la banda «Planilla electrónica del IGSS» en Parámetros de nómina (número patronal, actividad, centro de trabajo), el código de ocupación de 4 dígitos de cada puesto y, en cada empleado, la afiliación, la condición laboral y el tiempo de contrato. Después, en Reportes › Planilla del IGSS genera primero el «Archivo de pruebas» y luego el «Archivo IGSS (.TXT)»; si falta algún dato, el reporte lo indica y resalta la fila.",
+   "pantalla": "nom-planilla-igss"
+  },
+  {
+   "tema": "IGSS y planilla electrónica",
+   "p": "¿Cuándo se paga la cuota del IGSS?",
+   "r": "La planilla del mes se carga en el portal del IGSS y se paga a más tardar el día 20 del mes siguiente. El reporte Planilla del IGSS muestra la cuota laboral (4.83 %), la patronal (12.67 %: IGSS 10.67 %, INTECAP 1 %, IRTRA 1 %), el total a pagar y los suspendidos del mes.",
+   "pantalla": "nom-planilla-igss"
+  },
+  {
+   "tema": "ISR",
+   "p": "¿Qué hace el ajuste anual de ISR?",
+   "r": "Recalcula el ISR del año con todo lo devengado en planillas aprobadas o pagadas (proyectando diciembre si aún no tiene planilla) y lo compara con lo retenido. «Generar ajustes en diciembre» crea una novedad «AJUSTE ISR» por empleado con diferencia mayor de Q 0.50: si falta, se retiene en la planilla de diciembre; si se retuvo de más, se devuelve como ingreso no afecto.",
+   "pantalla": "nom-ajuste-isr"
+  },
+  {
+   "tema": "ISR",
+   "p": "¿Cómo cuadro las retenciones de ISR que declaro a la SAT?",
+   "r": "En Reportes › Retenciones de ISR elige el rango de meses: muestra por empleado la renta afecta, el IGSS laboral y el ISR retenido de cada mes, con totales. Úsalo para cuadrar el entero mensual de retenciones y preparar las constancias de fin de año.",
+   "pantalla": "nom-retenciones-isr"
+  },
+  {
+   "tema": "ISR",
+   "p": "¿Cómo le doy al empleado su constancia de retención de ISR?",
+   "r": "En Reportes › Personal › Constancias elige «Constancia de retención de ISR», el empleado y el año, y presiona «Imprimir constancia»: indica NIT, ingresos, cuotas laborales del IGSS e ISR retenido del año con el detalle mensual (art. 78, Decreto 10-2012).",
+   "pantalla": "nom-constancias"
+  },
+  {
+   "tema": "Tablas legales",
+   "p": "¿Qué hago cuando cambia el salario mínimo?",
+   "r": "Agrega en Mantenimientos › Salarios mínimos las filas del nuevo año (o tráelas con «Actualizar en línea») con el número de Acuerdo Gubernativo, y actualiza el «Salario mínimo mensual Q» de los Parámetros de nómina. La ficha avisa si un salario queda abajo del mínimo y las acciones de personal no lo permiten; los aumentos se registran con acciones de personal.",
+   "pantalla": "nom-salarios-minimos"
+  },
+  {
+   "tema": "Tablas legales",
+   "p": "¿Cómo se calculan los asuetos?",
+   "r": "«Generar asuetos nacionales» agrega los del año: Año Nuevo, Jueves, Viernes y Sábado Santo (calculados desde el Domingo de Pascua), 1 de mayo, Día del Ejército (trasladado a lunes según el Decreto 19-2018), 15 de septiembre, 20 de octubre, 1 de noviembre, 24 y 31 de diciembre (medio día) y 25 de diciembre. Agrega con «Nuevo» la fiesta del municipio (tipo LOCAL).",
+   "pantalla": "nom-asuetos"
+  },
+  {
+   "tema": "Cierre y provisiones",
+   "p": "¿Para qué sirve la provisión de prestaciones?",
+   "r": "Reserva cada mes, sobre el salario base, el gasto de indemnización (9.72 %), aguinaldo (8.33 %), Bono 14 (8.33 %) y vacaciones (4.17 %) contra un pasivo, para que julio y diciembre no golpeen los resultados. «Aplicar y contabilizar» genera la partida; las cuentas y porcentajes están en Parámetros de nómina.",
+   "pantalla": "nom-provision"
+  },
+  {
+   "tema": "Cierre y provisiones",
+   "p": "¿Qué impide el cierre de nómina?",
+   "r": "Un mes cerrado no acepta novedades, planillas nuevas, acciones de personal, suspensiones ni provisiones con fecha de ese mes. Antes de cerrar revisa la lista «Revisión antes de cerrar». Para corregir, presiona «Reabrir» con el motivo; queda en la bitácora.",
+   "pantalla": "nom-cierre"
+  },
+  {
+   "tema": "Reportes y constancias",
+   "p": "¿Cómo hago una constancia de trabajo o de ingresos?",
+   "r": "En Reportes › Personal › Constancias elige «Constancia de trabajo» (puesto, unidad, jornada, fecha de ingreso, salario en letras y bonificación) o «Constancia de ingresos» (devengado del año con detalle mensual), el empleado y el año, y presiona «Imprimir constancia». La carta sale fechada y con la firma de Recursos Humanos.",
+   "pantalla": "nom-constancias"
+  },
+  {
+   "tema": "Reportes y constancias",
+   "p": "¿Qué contiene el Informe del Empleador?",
+   "r": "Un renglón por trabajador del año con sexo, nacionalidad, DPI, nacimiento, escolaridad, pueblo, idioma, puesto, jornada, fechas de ingreso y baja, días laborados y lo devengado (salario, horas extra, aguinaldo, Bono 14, vacaciones, indemnización y bonificación). Se presenta al Ministerio de Trabajo en los dos primeros meses del año; los renglones resaltados tienen datos incompletos en la ficha.",
+   "pantalla": "nom-informe-empleador"
+  },
+  {
+   "tema": "Comisiones",
+   "p": "¿Cómo se calcula la comisión de una orden de trabajo?",
+   "r": "Total de la orden × % de comisión ÷ 100: con 5 %, una orden de Q 1,850.00 da Q 92.50. El % se puede cambiar por orden y el valor corregirse a mano. Solo las órdenes marcadas «Pagar» entran al corte; al aprobarlo quedan bloqueadas.",
+   "pantalla": "nom-comisiones-ot"
+  },
+  {
+   "tema": "Comisiones",
+   "p": "¿Qué descuentos lleva la nómina de comisiones?",
+   "r": "IGSS laboral 4.83 % sobre la comisión (y la cuota patronal de 12.67 % en la partida). El ISR solo si el tipo de planilla de clase COMISIONES lo tiene marcado; además las operaciones del tipo (porcentaje de la comisión o valor fijo). Ejemplo: comisión Q 262.50 − IGSS Q 12.68 = líquido Q 249.82.",
+   "pantalla": "nom-comisiones-ot"
   }
  ]
 }

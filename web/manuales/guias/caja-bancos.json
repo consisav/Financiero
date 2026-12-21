@@ -59,7 +59,7 @@
    ],
    [
     "Depositó",
-    "Juan Pérez",
+    "Mensajero de {cliente}",
     "Persona que llevó el dinero al banco."
    ],
    [
@@ -668,7 +668,7 @@
    "Usa el buscador para encontrar por número, cliente o depositante, o descripción.",
    "Haz clic en un depósito: abajo aparecen su detalle contable (cuentas, centro, debe, haber) y sus facturas o recibos.",
    "Presiona «Consultar» (última columna) o «Ver en Depósitos multimoneda» para abrirlo y modificarlo, anularlo o generar la partida.",
-   "Presiona «Generar Excel» y elige Resumido o Detallado: se descarga el archivo con el encabezado de la empresa y los mismos filtros."
+   "Presiona «Generar Excel» y elige «Resumido» (el listado) o «Detallado» (cada depósito con las líneas de su detalle contable): se descarga el archivo .xlsx con el logo y el encabezado de la empresa, los mismos filtros, la búsqueda y el orden de la pantalla."
   ],
   "nota": "Los depósitos SIN PARTIDA no están en la contabilidad: genérales la partida antes del cierre del mes.",
   "reporte": {
@@ -692,7 +692,7 @@
      "{cliente} · Pago FE-7074 FE-7075",
      "{cuentaBancaria}",
      "Q 3,450.00",
-     "Conciliado",
+     "Vigente · Conciliado",
      "2"
     ],
     [
@@ -701,7 +701,7 @@
      "CLIENTES VARIOS · Ventas de contado semana 4",
      "{cuentaBancaria}",
      "Q 12,780.50",
-     "Activo",
+     "Vigente",
      "9"
     ],
     [
@@ -710,8 +710,8 @@
      "{cliente} · Anticipo pedido 315",
      "{cuentaBancaria}",
      "Q 5,000.00",
-     "Sin partida",
-     "0"
+     "Vigente · Sin partida",
+     "—"
     ],
     [
      "100245102",
@@ -720,7 +720,7 @@
      "{cuentaBancaria}",
      "Q 1,200.00",
      "Anulado",
-     "0"
+     "—"
     ]
    ],
    "totales": [
@@ -732,7 +732,7 @@
     "1 anulado",
     ""
    ],
-   "nota": "En Excel detallado cada depósito lleva debajo sus líneas contables y sus facturas o recibos."
+   "nota": "Los totales suman solo los vigentes, en quetzales. En el Excel detallado cada depósito lleva debajo las líneas de su detalle contable; sus facturas y recibos se ven en la pantalla al hacer clic en el depósito."
   },
   "voz": "Consulta de depósitos de {empresa}, del uno al treinta y uno de octubre: tres depósitos vigentes por veintiún mil doscientos treinta quetzales con cincuenta centavos. Un depósito anulado. Uno conciliado y dos sin conciliar. Un depósito sin partida contable por cinco mil quetzales.",
   "elementos": [
@@ -923,14 +923,14 @@
      [
       "Resumido",
       "Archivo",
-      "depósitos.xlsx",
+      "depositos_resumido_EMP1_….xlsx",
       "Depósito, folio, fecha, cuenta bancaria, cliente o depositante, descripción, moneda, valor, valor Q, estado, conciliado y partida."
      ],
      [
       "Detallado",
       "Archivo",
-      "depósitos.xlsx",
-      "Cada depósito con su detalle contable."
+      "depositos_detallado_EMP1_….xlsx",
+      "Cada depósito con las líneas de su detalle contable (cuenta, nombre, centro, debe y haber)."
      ]
     ]
    }
@@ -977,18 +977,18 @@
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Cuentas bancarias.",
    "Elige la «Empresa» ({empresa}, agrupada por organización); cada localidad tiene su propio catálogo de bancos y cuentas.",
-   "Si el banco no existe, presiona «Banco», escribe su código, nombre, siglas y costo de transferencias y guarda: aparece en «Bancos de la empresa».",
+   "Si el banco no existe, presiona «Banco» (solo administradores), escribe su «Código», «Nombre», «Siglas» y «Costo de transferencias», deja marcado «Activo» y guarda: aparece en «Bancos de la empresa» (el nombre y las siglas se guardan en mayúsculas).",
    "Haz clic en el banco: a la derecha se ven los indicadores y la lista de sus cuentas con saldo mínimo, saldo actual y moneda.",
    "Presiona «Nueva cuenta»: se abre la ficha «Nueva cuenta bancaria».",
    "Escribe la «Cuenta bancaria *» (el número exacto del banco, ej. 0990012345) y el «Nombre *» con que se verá en las listas.",
    "Elige la «Moneda». Los documentos de la cuenta se registran en esa moneda y se convierten a quetzales.",
    "Escribe el «Saldo inicial», la fecha «Saldo inicial al» y el «Saldo mínimo» que no debe bajar la cuenta; deja marcada «Cuenta activa».",
-   "En «Cuenta contable» elige la cuenta de movimiento del catálogo contable; es la que va al Debe en los depósitos y al Haber en los cheques.",
+   "En «Cuenta contable» escribe o elige el código de una cuenta de movimiento del catálogo contable de la empresa; debajo aparece su nombre (si es una cuenta que agrupa a otras o no existe, lo avisa en rojo). Es la que va al Debe en los depósitos y al Haber en los cheques.",
    "Si la cuenta emite cheques, llena la «Chequera»: «Cheque inicial», «Cheque final», «Utilizados» y «Mínimo»; escribe el «Formato de cheque (reporte)».",
-   "Guarda la ficha: la cuenta aparece en la lista del banco con su saldo actual.",
-   "Para cambiar datos selecciona la cuenta, corrige y guarda. «Eliminar» solo se permite si la cuenta no tiene documentos; si ya los tiene, desmarca «Cuenta activa»."
+   "Presiona «Crear cuenta» (en una cuenta existente, «Guardar cambios»): la cuenta aparece en la lista del banco con su saldo actual. Si el número ya existe en ese banco, el sistema avisa «Esa cuenta bancaria ya existe en este banco».",
+   "Para cambiar datos haz clic en la cuenta, corrige y presiona «Guardar cambios». «Eliminar» solo se permite si la cuenta no tiene documentos; si ya los tiene, el sistema pide desactivarla: desmarca «Cuenta activa»."
   ],
-  "nota": "Al terminar una chequera, actualiza «Cheque inicial» y «Cheque final» con la nueva y pon «Utilizados» en 0.",
+  "nota": "Al terminar una chequera, actualiza «Cheque inicial» y «Cheque final» con la nueva y pon «Utilizados» en 0. Solo los administradores crean o modifican bancos y cuentas; los demás usuarios ven la pantalla en consulta.",
   "campos": [
    [
     "Banco",
@@ -1049,19 +1049,19 @@
     [
      "0990012345",
      "Monetaria operaciones",
-     "Q 10,000.00",
+     "10,000.00",
      "Q 148,325.40",
-     "Quetzales"
+     "✓"
     ],
     [
      "0990067890",
      "Monetaria dólares",
-     "US$ 2,000.00",
-     "US$ 15,420.00",
-     "Dólares"
+     "2,000.00",
+     "$ 15,420.00",
+     "☐"
     ]
    ],
-   "nota": "El saldo actual = saldo inicial + depósitos y notas de crédito − cheques y notas de débito."
+   "nota": "El saldo actual = saldo inicial + depósitos y notas de crédito − cheques y notas de débito; sale en rojo si está bajo el saldo mínimo. «Moneda local» marcada indica que la cuenta es en quetzales."
   },
   "elementos": [
    {
@@ -1077,7 +1077,7 @@
       "Banco",
       "Botón",
       "",
-      "Crea un banco (solo administradores)."
+      "Crea un banco en el catálogo de la empresa (solo administradores)."
      ]
     ]
    },
@@ -1100,7 +1100,7 @@
       "Lápiz",
       "Botón",
       "",
-      "Modifica el banco."
+      "Modifica el banco (solo administradores)."
      ]
     ]
    },
@@ -1157,14 +1157,14 @@
      [
       "Saldo actual",
       "Columna",
-      "148,325.40",
-      "Saldo inicial más créditos menos débitos."
+      "Q 148,325.40",
+      "Saldo inicial más créditos menos débitos, con el símbolo de su moneda; en rojo si está bajo el mínimo."
      ],
      [
       "Moneda local",
       "Columna",
-      "Quetzales",
-      "Moneda de la cuenta."
+      "✓",
+      "Marcada si la cuenta es en quetzales (moneda local)."
      ]
     ]
    },
@@ -1215,9 +1215,9 @@
      ],
      [
       "Cuenta contable",
-      "Lista",
+      "Campo con lista",
       "1.1.1.02",
-      "Cuenta de movimiento del catálogo."
+      "Código de una cuenta de movimiento del catálogo; muestra su nombre debajo."
      ],
      [
       "Formato de cheque (reporte)",
@@ -1275,13 +1275,13 @@
       "Eliminar",
       "Botón",
       "",
-      "Borra la cuenta si no tiene documentos."
+      "Borra la cuenta si no tiene documentos (solo en una cuenta ya creada)."
      ],
      [
-      "Guardar",
+      "Crear cuenta / Guardar cambios",
       "Botón",
       "",
-      "Guarda la ficha."
+      "Guarda la ficha nueva o los cambios (administradores)."
      ]
     ]
    },
@@ -2246,7 +2246,7 @@
       "Beneficiario",
       "Campo",
       "A quién se pagó o transfirió",
-      "Dato de quien hizo la operación."
+      "A quién se pagó o transfirió."
      ],
      [
       "Descripción",
@@ -2612,7 +2612,7 @@
    "Usa el buscador por número, cliente o proveedor, o descripción.",
    "Haz clic en una nota (marcada NC o ND) para ver su detalle contable y documentos.",
    "Ábrela con «Consultar» o «Ver en Notas de …» para modificarla o anularla.",
-   "Presiona «Generar Excel» (resumido o detallado)."
+   "Presiona «Generar Excel» y elige «Resumido» (el listado) o «Detallado» (cada nota con las líneas de su detalle contable); el archivo lleva el encabezado de la empresa y los filtros de la pantalla, incluido el «Tipo»."
   ],
   "reporte": {
    "titulo": "Ejemplo del reporte · Notas de noviembre",
@@ -2632,29 +2632,29 @@
      "12/11/{anio}",
      "{cliente} · Transferencia pago FE-7080",
      "Q 8,900.00",
-     "Activo"
+     "Vigente · Sin partida"
     ],
     [
      "ND TRF-90321",
      "10/11/{anio}",
      "{proveedor} · Pago factura 4521",
      "Q 4,480.00",
-     "Conciliado"
+     "Vigente · Conciliado"
     ],
     [
      "ND 000781",
      "05/11/{anio}",
      "Banco · Comisión manejo de cuenta",
      "Q 75.00",
-     "Sin partida"
+     "Vigente · Partida 11-0231"
     ]
    ],
    "totales": [
-    "Crédito Q 8,900.00 (1)",
+    "Q 8,900.00 crédito (1)",
     "",
-    "Débito Q 4,555.00 (2)",
+    "Q 4,555.00 débito (2)",
     "",
-    ""
+    "0 anuladas"
    ]
   },
   "voz": "Consulta de notas de {empresa}, del uno al quince de noviembre: una nota de crédito por ocho mil novecientos quetzales y dos notas de débito por cuatro mil quinientos cincuenta y cinco quetzales. Una nota conciliada y una sin partida contable.",
@@ -2813,12 +2813,12 @@
       "Consultar",
       "Botón",
       "",
-      "Abre el nota en Notas de crédito o Notas de débito."
+      "Abre la nota en Notas de crédito o Notas de débito."
      ]
     ]
    },
    {
-    "grupo": "Detalle del nota",
+    "grupo": "Detalle de la nota",
     "filas": [
      [
       "Fecha / Valor / Estado / Partida / Operador",
@@ -2848,7 +2848,7 @@
       "Facturas, recibos y compras",
       "Columna",
       "Tipo · Documento · Fecha · Cliente / prov. · Valor · Aplicado",
-      "Documentos del nota."
+      "Documentos de la nota."
      ]
     ]
    },
@@ -2858,13 +2858,13 @@
      [
       "Resumido",
       "Archivo",
-      "notas.xlsx",
+      "notas_resumido_EMP1_….xlsx",
       "Tipo · nota, folio, fecha, cuenta bancaria, cliente o proveedor, descripción, moneda, valor, valor Q, estado, conciliado y partida."
      ],
      [
       "Detallado",
       "Archivo",
-      "notas.xlsx",
+      "notas_detallado_EMP1_….xlsx",
       "Cada nota con su detalle contable."
      ]
     ]
@@ -2921,17 +2921,17 @@
    "Elige la «Empresa» ({empresa}), el «Año» y el «Mes» a conciliar.",
    "En «Cuentas · mes año» haz clic en la tarjeta de la cuenta (ej. {cuentaBancaria}); cada tarjeta dice si está Sin generar, Abierta o Cerrada.",
    "Atajo: si cargaste el estado de cuenta del mes en Procesos › Carga Estado de Cuenta Bancario y presionaste «Aplicar a la conciliación», la conciliación ya tiene el «Saldo según banco» y los documentos del banco marcados como conciliados; solo revisa los que quedaron en circulación.",
-   "Escribe el «Saldo según banco» del estado de cuenta, la «Fecha» y las «Observaciones»; presiona «Generar conciliación» (la primera vez) y adjunta la imagen o PDF del estado de cuenta.",
-   "En la pestaña «Movimientos» marca la casilla «Conciliado» de cada depósito, nota o cheque que aparece en el estado de cuenta; usa los chips (En circulación, Del mes, Conciliados, Todos), la lista «Conciliar» y la búsqueda para encontrarlos.",
+   "Escribe el «Saldo según banco» del estado de cuenta (la primera vez se propone el saldo del sistema a fin de mes), la «Fecha» y las «Observaciones», y presiona «Generar conciliación». Después adjunta en «Control» la imagen o el PDF del estado de cuenta.",
+   "En la pestaña «Movimientos» marca la casilla «Conciliado» de cada depósito, nota o cheque que aparece en el estado de cuenta: cada marca se guarda de inmediato en el documento. Con la conciliación ya generada, primero presiona «Modificar» para habilitar las casillas. Usa los chips (En circulación, Del mes, Conciliados, Todos), la lista «Conciliar», la búsqueda y «Ver N más» para encontrarlos.",
    "Lo que no marques queda en circulación (por ejemplo cheques entregados que el proveedor aún no cobra).",
    "Revisa la ecuación: saldo según banco + ingresos en circulación − egresos en circulación = saldo ajustado, que debe igualar al «Contable Q»; el resultado dice «Cuadra» o la «Diferencia».",
    "Si hay diferencia, anótala en la pestaña «Diferencias» con «Agregar»: descripción, valor real y valor contable; registra lo que falte (por ejemplo una nota de débito por comisión).",
-   "Presiona «Guardar cambios».",
+   "Presiona «Guardar cambios» para guardar el saldo según banco, la fecha, las observaciones y las diferencias.",
    "Cuando cuadre presiona «Cerrar conciliación»: el mes queda bloqueado.",
    "Para corregir un mes cerrado usa «Reversar cierre», luego «Modificar», corrige y vuelve a cerrar.",
    "Imprime con «Imprimir en PDF» o descarga «Generar Excel» con la conciliación y sus movimientos."
   ],
-  "nota": "Concilia en orden: un mes no debe cerrarse si el anterior de la misma cuenta está abierto. Todas las conciliaciones del mes deben estar cerradas para poder hacer el Cierre mensual de bancos.",
+  "nota": "Concilia en orden: un mes no debe cerrarse si el anterior de la misma cuenta está abierto. Los documentos sin conciliar de meses anteriores aparecen marcados «anterior» porque siguen en circulación. Todas las conciliaciones del mes deben estar cerradas para poder hacer el Cierre mensual de bancos.",
   "campos": [
    [
     "Año / Mes",
@@ -3104,7 +3104,7 @@
       "Saldo según banco",
       "Monto",
       "141,870.40",
-      "Del estado de cuenta; en otra moneda muestra su valor en Q al cambio."
+      "Del estado de cuenta (al inicio se propone el saldo del sistema); en otra moneda muestra su valor en Q al cambio."
      ],
      [
       "Ingresos en circulación",
@@ -3239,7 +3239,7 @@
       "Conciliado",
       "Casilla",
       "✓",
-      "Marca lo que aparece en el estado de cuenta."
+      "Marca lo que aparece en el estado de cuenta; se guarda al instante (habilitada al generar o con «Modificar»)."
      ],
      [
       "Tipo",
@@ -3797,7 +3797,7 @@
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Consulta de Disponibilidad.",
    "Elige la «Empresa» ({empresa}).",
-   "En «Generadas desde» y «Hasta» elige el rango (por omisión del 1 de enero a hoy).",
+   "En «Generadas desde» y «Hasta» elige el rango (por omisión desde la primera generación de la empresa hasta hoy; si no hay generaciones, desde el 1 de enero).",
    "Filtra por «Banco» o por quién la «Generó»; usa la búsqueda por correlativo, usuario, banco o cuenta.",
    "En la lista «Generaciones» haz clic en un correlativo.",
    "Revisa el tablero guardado: indicadores, cuentas por banco, integración y síntesis de la organización (no se recalcula).",
@@ -3812,7 +3812,7 @@
     "Disponibilidad al",
     "Banco · cuenta",
     "Generó",
-    "Total disponible Q"
+    "Disponible Q"
    ],
    "filas": [
     [
@@ -3860,7 +3860,7 @@
       "Generadas desde",
       "Fecha",
       "01/01/{anio}",
-      "Inicio del rango de generación."
+      "Por omisión, la fecha de la primera generación de la empresa."
      ],
      [
       "Hasta",
@@ -4220,8 +4220,8 @@
    [
     "Generadas desde / Hasta",
     "Rango de fechas",
-    "01/01/{anio} – {hoy}",
-    "Filtra por fecha de generación."
+    "Primera generación de la empresa – {hoy}",
+    "Filtra por fecha de generación (sin generaciones, desde el 1 de enero)."
    ],
    [
     "Banco",
@@ -4623,7 +4623,7 @@
   ],
   "pasos": [
    "Entra a Caja y Bancos › Cheques › Solicitud de cheques y elige la «Empresa» ({empresa}).",
-   "Presiona «Nueva»: se abre «Nueva solicitud de cheque».",
+   "Al entrar se abre «Nueva solicitud de cheque» en la pestaña «Solicitar cheque»; si estás viendo una requisición, presiona «Nueva».",
    "Elige el «Tipo de solicitud *» (ANTICIPOS, PAGO A PROVEEDORES, REEMBOLSO, VIÁTICOS, PLANILLA, CAJA CHICA u OTROS) y escribe el «# Formulario» si usan formulario físico.",
    "Escribe la «Fecha *», elige la «Moneda» y el «Valor cambio», y el «Monto *»; se muestra el monto en quetzales.",
    "En «Beneficiario» escribe el código y nombre del «Proveedor» (ej. {proveedor}) o del «Empleado», y el «Beneficiario (a favor de) *»: es el nombre que saldrá impreso en el cheque.",
@@ -4631,7 +4631,7 @@
    "Escribe la «Descripción general del pago *» (ej. Pago factura 4521 compra de insumos) y las «Observaciones».",
    "Presiona «Solicitar cheque»: queda PENDIENTE y recibe su número de requisición; con ese número se da seguimiento.",
    "El aprobador abre la solicitud y presiona «Aprobar» o «Rechazar» (o «Regresar a pendiente» para que la corrijan).",
-   "Mientras esté PENDIENTE se puede «Modificar» y «Guardar cambios», o «Anular».",
+   "Mientras esté PENDIENTE, el administrador o quien la creó puede «Modificar» y «Guardar cambios». Un administrador puede «Anular» (con su motivo) una solicitud PENDIENTE, APROBADA o RECHAZADA.",
    "Con la solicitud APROBADA presiona «Emitir cheque»: abre Emisión de cheques con la solicitud ya elegida.",
    "En el «Listado de solicitudes» filtra por tipo, estado y fechas; «Imprimir» saca la requisición."
   ],
@@ -4697,7 +4697,7 @@
      "00044",
      "10/11/{anio}",
      "VIÁTICOS",
-     "Juan Pérez",
+     "{empleado}",
      "Q 600.00",
      "EMITIDA",
      "1012"
@@ -4876,7 +4876,7 @@
      [
       "Nombre del empleado",
       "Campo",
-      "Juan Pérez",
+      "{empleado}",
       "Nombre."
      ],
      [
@@ -4940,7 +4940,7 @@
      [
       "Aprobó / Rechazó",
       "Texto",
-      "Juan Pérez",
+      "{usuario}",
       "Quién la resolvió."
      ],
      [
@@ -5086,7 +5086,7 @@
    [
     "Fecha inicial / Fecha final",
     "Rango",
-    "Mes actual",
+    "Del 1 del mes a hoy",
     "Filtra el listado."
    ],
    [
@@ -5095,7 +5095,8 @@
     "—",
     "Define los botones visibles."
    ]
-  ]
+  ],
+  "nota": "Las solicitudes APROBADAS aparecen en la lista «Solicitud» de Emisión de cheques; al elegir una, el cheque toma su beneficiario, monto, moneda, cambio y descripción, y al registrarlo la solicitud pasa a EMITIDA con el número del cheque."
  },
  "emision-de-cheques": {
   "puntos": [
@@ -5107,7 +5108,7 @@
    "Entra a Caja y Bancos › Cheques › Emisión de cheques y elige {empresa}.",
    "Presiona «Nuevo»: el «Siguiente cheque» muestra el número que tomará de la chequera y «Cheques disp.» cuántos quedan.",
    "Elige la «Cuenta bancaria *» (ej. {cuentaBancaria}) y la «Fecha *».",
-   "Si viene de una solicitud, elígela en «Solicitud»: se llenan beneficiario, monto y descripción.",
+   "Si viene de una solicitud, elígela en «Solicitud» (solo salen las APROBADAS): se llenan beneficiario («A favor de»), valor, moneda, cambio y descripción.",
    "Escribe el «Valor *» y revisa la moneda y el cambio.",
    "Marca «Proveedor de productos» o «de servicios», escribe código y nombre del proveedor (ej. {proveedor}), «A favor de» (nombre impreso) y la «Descripción» del pago.",
    "Marca «No negociable» si solo se puede depositar a la cuenta del beneficiario; «CXC» si el cheque genera una cuenta por cobrar; «Firmado» cuando ya tenga firmas.",
@@ -5117,7 +5118,7 @@
    "Elige en la lista «Cheque y voucher», «Solo cheque» o «Solo voucher» y presiona «Imprimir»: el valor sale en letras (ej. CUATRO MIL CUATROCIENTOS OCHENTA QUETZALES CON 00/100).",
    "Presiona «Generar partida» para la póliza; si hubo un error, «Anular» con su motivo (el número queda anulado)."
   ],
-  "nota": "Cuando «Cheques disp.» llega al mínimo de la chequera sale en rojo: pide una chequera nueva al banco. Con el mes cerrado en Caja y Bancos › Procesos › Cierre mensual no se registran, modifican, anulan ni eliminan documentos con fecha de ese mes (conciliarlos, imprimirlos y generar su partida sí); el sistema avisa «El mes … de bancos está cerrado».",
+  "nota": "Cuando «Cheques disp.» llega al mínimo de la chequera sale en rojo: pide una chequera nueva al banco. Con el mes cerrado en Caja y Bancos › Procesos › Cierre mensual no se registran, modifican, anulan ni eliminan documentos con fecha de ese mes (conciliarlos, imprimirlos y generar su partida sí); el sistema avisa «El mes … de bancos está cerrado». Un cheque no se elimina: si hubo un error, anúlalo con su motivo.",
   "campos": [
    [
     "Cuenta bancaria *",
@@ -5753,7 +5754,7 @@
    "Lee los totales: monto de los vigentes, anulados, conciliados, sin conciliar y sin partida.",
    "Haz clic en un cheque para ver su detalle contable y las compras pagadas.",
    "Con «Consultar» (última columna) o «Ver en Emisión de cheques» ábrelo en Emisión de cheques.",
-   "Presiona «Generar Excel» (resumido o detallado)."
+   "Presiona «Generar Excel» y elige «Resumido» o «Detallado» (cada cheque con las líneas de su detalle contable); el archivo lleva el encabezado de la empresa y los filtros, incluido el beneficiario."
   ],
   "reporte": {
    "titulo": "Ejemplo del reporte · Cheques de octubre y noviembre",
@@ -5771,34 +5772,35 @@
      "{hoy}",
      "{proveedor} · Pago factura 4521",
      "Q 4,480.00",
-     "Activo",
+     "Vigente · Sin partida",
      "1"
     ],
     [
      "1012",
      "10/11/{anio}",
-     "Juan Pérez · Viáticos",
+     "{empleado} · Viáticos",
      "Q 600.00",
-     "Conciliado",
-     "0"
+     "Vigente · Conciliado",
+     "—"
     ],
     [
      "1011",
      "28/10/{anio}",
-     "Anulado por error de impresión",
-     "Q 0.00",
+     "{proveedor} · Error de impresión",
+     "Q 1,200.00",
      "Anulado",
-     "0"
+     "—"
     ]
    ],
    "totales": [
-    "Vigentes (2)",
+    "Q 5,080.00 vigentes (2)",
     "",
     "",
-    "Q 5,080.00",
+    "",
     "1 anulado",
     ""
-   ]
+   ],
+   "nota": "El valor de un cheque anulado no suma en los vigentes; su motivo de anulación aparece en el concepto del detalle."
   },
   "voz": "Consulta de cheques de {empresa}, del uno de octubre a hoy: dos cheques vigentes por cinco mil ochenta quetzales y un cheque anulado. Uno conciliado y uno pendiente de cobro.",
   "elementos": [
@@ -5995,13 +5997,13 @@
      [
       "Resumido",
       "Archivo",
-      "cheques.xlsx",
+      "cheques_resumido_EMP1_….xlsx",
       "Cheque, folio, fecha, cuenta bancaria, a favor de, descripción, moneda, valor, valor Q, estado, conciliado y partida."
      ],
      [
       "Detallado",
       "Archivo",
-      "cheques.xlsx",
+      "cheques_detallado_EMP1_….xlsx",
       "Cada cheque con su detalle contable."
      ]
     ]
@@ -6054,8 +6056,9 @@
    "Haz clic en una compra para revisar abajo sus notas de crédito, descuentos y su detalle contable.",
    "En el panel de generación elige la cuenta bancaria, la fecha de los cheques y la «Transacción» del pago.",
    "Elige si se hace un cheque por proveedor (agrupa sus facturas) o uno por factura, y escribe la «Descripción».",
-   "Presiona generar: se crean los cheques con su número de chequera, se liquidan las compras y se genera la partida de cada uno; los mensajes del proceso aparecen abajo.",
+   "Presiona «Generar cheques» y confirma: se crean los cheques con su número de chequera, se liquidan las compras y, si está marcada «Generar partida contable», se genera la partida de cada uno; los resultados aparecen en «Mensajes».",
    "Presiona «Imprimir relación» para la lista de cheques generados.",
+   "Con «Abrir Emisión de cheques» revisa los cheques generados.",
    "Imprime cada cheque desde Emisión de cheques (cheque y voucher)."
   ],
   "resultado": {
@@ -6077,7 +6080,7 @@
     ],
     [
      "1015",
-     "Servicios Técnicos, S.A.",
+     "EMPRESA DEMO, S.A.",
      "FAC 889",
      "11-0053",
      "Q 1,850.00"
@@ -6454,7 +6457,8 @@
     "—",
     "Asigna los números; no deja generar más cheques que los disponibles."
    ]
-  ]
+  ],
+  "nota": "Antes de generar, el sistema pide confirmar la cantidad y el total; si el saldo de la cuenta quedaría bajo su saldo mínimo lo advierte, pero no lo impide. Si la chequera no tiene suficientes cheques disponibles, o la cuenta no tiene chequera, no se generan. Solo los administradores generan pagos."
  },
  "generacion-transferencias": {
   "puntos": [
@@ -6467,7 +6471,7 @@
    "Revisa que cada proveedor tenga «Banco destino» y «Cuenta destino» (se configuran en el catálogo de proveedores).",
    "Marca «Generar» en las compras a pagar.",
    "Elige la cuenta bancaria origen, la fecha, la «Transacción», el «Tipo de cambio» y escribe la «Referencia del lote» (ej. LOTE-{anio}-11-01) y la «Descripción».",
-   "Presiona generar: se crea una nota de débito por proveedor con la referencia del lote, se liquidan sus compras y se genera la partida.",
+   "Presiona «Generar transferencias» y confirma: se crea una nota de débito por proveedor (o por factura) con la referencia del lote, se liquidan sus compras y, si está marcada «Generar partida contable», se genera la partida; los resultados aparecen en «Mensajes».",
    "Presiona «Descargar lote (CSV)» y súbelo a la banca en línea.",
    "Imprime la relación con «Imprimir relación»."
   ],
@@ -6490,7 +6494,7 @@
     ],
     [
      "LOTE-{anio}-11-01",
-     "Servicios Técnicos, S.A.",
+     "EMPRESA DEMO, S.A.",
      "BAM",
      "3010098877",
      "Q 1,850.00"
@@ -6772,7 +6776,7 @@
       "Un transferencia por proveedor",
       "Casilla",
       "✓",
-      "Agrupa las facturas de cada proveedor en un transferencia; desmarcada, uno por factura."
+      "Agrupa las facturas de cada proveedor en una transferencia; desmarcada, una por factura."
      ],
      [
       "Generar partida contable",
@@ -6813,7 +6817,7 @@
       "Imprimir relación",
       "Botón",
       "",
-      "Relación de transferencias generados: banco y cuenta destino, facturas pagadas, partida y valor."
+      "Relación de transferencias generadas: banco y cuenta destino, facturas pagadas, partida y valor."
      ],
      [
       "Descargar lote (CSV)",
@@ -6847,7 +6851,7 @@
     "Un transferencia por proveedor",
     "Marcado / desmarcado",
     "Marcado",
-    "Marcado agrupa por proveedor; desmarcado, un transferencia por factura."
+    "Marcado agrupa por proveedor; desmarcado, una transferencia por factura."
    ],
    [
     "Generar partida contable",
@@ -6873,7 +6877,8 @@
     "—",
     "Sin cuenta destino la compra no se puede marcar."
    ]
-  ]
+  ],
+  "nota": "Antes de generar, el sistema pide confirmar la cantidad y el total; si el saldo de la cuenta quedaría bajo su saldo mínimo lo advierte, pero no lo impide. Una compra sin cuenta destino del proveedor no se puede marcar. Solo los administradores generan pagos."
  },
  "facturas-de-compra": {
   "puntos": [
@@ -6914,7 +6919,7 @@
      "975",
      "Factura B-889",
      "28/10/{anio}",
-     "Servicios Técnicos, S.A.",
+     "EMPRESA DEMO, S.A.",
      "Q 1,850.00",
      "Q 1,850.00"
     ]
@@ -6949,7 +6954,7 @@
       "Ingreso desde",
       "Fecha",
       "01/10/{anio}",
-      "Por omisión el 1 del mes anterior."
+      "Por omisión el 1 del mes anterior (en enero, el 1 de enero)."
      ],
      [
       "Ingreso hasta",
@@ -7050,6 +7055,12 @@
       "Fecha",
       "02/12/{anio}",
       "En rojo si venció con saldo."
+     ],
+     [
+      "No. compra",
+      "Indicador",
+      "Automático",
+      "Número correlativo que asigna el sistema al registrar."
      ]
     ]
    },
@@ -7389,7 +7400,8 @@
     "Pendiente de pago",
     "Se calcula con lo pagado y el neto."
    ]
-  ]
+  ],
+  "nota": "Neto = Valor total − Bonificaciones − Notas de crédito − Descuentos ND; Pendiente liq. = Neto − Pagado. Una compra con pagos ya no se anula, y la forma de pago (Cheque o Transferencia) define en qué generación aparece."
  },
  "definicion-cajas": {
   "puntos": [
@@ -7405,7 +7417,7 @@
    "Indica la «Cuenta principal (haber)», el «Centro de costo» y el «Centro alterno».",
    "Escribe el «Monto asignado» (fondo fijo, ej. Q 5,000.00) y elige la «Cuenta bancaria de reintegro» (de donde sale el cheque o nota de reposición); indica las cuentas «IVA por cobrar (debe)» y «Retenciones (haber)».",
    "En «Vinculación de cuentas» marca «Carga masiva» y «Verifica liquidación» si aplican e indica la «Cuenta de la caja», la «Cuenta de anticipo» y la «Cuenta de migración».",
-   "En «Tipos de gasto» presiona «Agregar» por cada tipo (combustible, papelería, mensajería…) y escribe su cuenta contable; «Cargar cuentas» trae las cuentas que ya usan los documentos de la caja.",
+   "En «Tipos de gasto» presiona «Agregar» por cada tipo (combustible, papelería, mensajería…) y escribe su cuenta contable; en una caja ya creada, «Cargar cuentas» trae las cuentas de gasto que ya usan los documentos de la caja.",
    "Presiona «Crear caja» (o «Guardar cambios»); imprime el listado con «Imprimir en PDF» o «Generar Excel»."
   ],
   "campos": [
@@ -7683,7 +7695,7 @@
       "Cargar cuentas",
       "Botón",
       "",
-      "Trae las cuentas de gasto que usan los documentos de la caja."
+      "Trae las cuentas de gasto que usan los documentos de la caja (solo en una caja ya creada)."
      ],
      [
       "Agregar",
@@ -7813,7 +7825,7 @@
      "Gastos de representación (no deducible)"
     ]
    ],
-   "nota": "Caja 1 · Caja chica administración · responsable Ana López · fondo Q 5,000.00 · cuenta principal 1.1.1.01 Caja chica · reintegro desde {cuentaBancaria}. Códigos ilustrativos."
+   "nota": "Caja 1 · Caja chica administración · responsable {empleado} · fondo Q 5,000.00 · cuenta principal 1.1.1.01 Caja chica · reintegro desde {cuentaBancaria}. Códigos ilustrativos."
   }
  },
  "cajas-chicas": {
@@ -7825,8 +7837,8 @@
   "pasos": [
    "Entra a Caja y Bancos › Cajas › Cajas chicas, elige la «Empresa» ({empresa}) y en «Cajas» Activas o Todas.",
    "En «Selección de caja a operar» haz clic en la caja (ej. {caja}): ves su fondo asignado, subcaja actual, fondos entregados, total gastos y disponible. Presiona «Ir a detalle».",
-   "Si no existe la subcaja del mes, escribe «Año» y «Mes» y presiona «Crear subcaja»; «Cambiar mes» pasa la subcaja elegida a otro mes y «Actualizar fecha» aplica la «F. presentación» a la subcaja y sus documentos.",
-   "Elige la subcaja en la lista «Subcajas» (el botón de información muestra solo las que tienen documentos o detalle contable).",
+   "Si no existe la subcaja del mes, en «Crear nueva subcaja» escribe «Año» y «Mes» y presiona «Crear subcaja»; «Cambiar mes» pasa la subcaja elegida a otro mes y «Actualizar fecha» aplica la «F. presentación» a la subcaja y sus documentos.",
+   "Elige la subcaja en la lista «Subcajas» (el botón «Con info.» muestra solo las que tienen documentos o detalle contable; las flechas pasan de página).",
    "En la pestaña «Documentos» presiona «Nuevo» y llena «Serie», «Documento *», «Fecha *», «Tipo», «F. presentación», «NIT», «Código», «Proveedor *», «Moneda», «Clasificación» y «Total factura *».",
    "En «Desglose fiscal» escribe exento, INGUAT, timbre, no deducible y galones; el sistema calcula IDP, base, IVA, afecto y a pagar. Si aplica, marca «Retención» y escribe el «Valor ret.».",
    "Escribe la «Justificación», la «Cuenta de gasto», la «Cuenta no deducible» y el «Centro de costo»; deja marcada «Contable» y presiona «Agregar» (o «Guardar»).",
@@ -7849,7 +7861,7 @@
    ],
    [
     "Proveedor *",
-    "Gasolinera El Sol",
+    "{proveedor}",
     "Emisor del documento."
    ],
    [
@@ -7881,7 +7893,7 @@
    "filas": [
     [
      "A1B2-3344",
-     "Gasolinera El Sol",
+     "{proveedor}",
      "Q 300.00",
      "Q 18.00",
      "Q 251.79",
@@ -7889,7 +7901,7 @@
     ],
     [
      "F-1020",
-     "Librería Central",
+     "EMPRESA DEMO, S.A.",
      "Q 112.00",
      "Q 0.00",
      "Q 100.00",
@@ -8110,7 +8122,7 @@
     "grupo": "Subcajas",
     "filas": [
      [
-      "Solo con información",
+      "Con info.",
       "Botón",
       "",
       "Muestra solo las subcajas con documentos o detalle contable."
@@ -8419,7 +8431,7 @@
       "IDP",
       "Monto",
       "47.00",
-      "Calculado."
+      "Galones × la tarifa de IDP de Contabilidad › Parámetros generales."
      ],
      [
       "% IVA",
@@ -8585,7 +8597,8 @@
     "Todas · rango · subcajas",
     "Definen el contenido del PDF o Excel."
    ]
-  ]
+  ],
+  "nota": "Los documentos FACTURA PEQUEÑO CONTRIBUYENTE, RECIBO y OTRO no llevan IVA. El IVA se calcula sobre el afecto (total − exento − IDP − INGUAT − timbre − no deducible) con el «% IVA» incluido; el IDP usa las tarifas por galón de Contabilidad › Parámetros generales."
  },
  "liquidacion-cajas-chicas": {
   "puntos": [
@@ -8598,7 +8611,7 @@
    "Revisa los totales (por liquidar, en gastos, por reembolsar, marcadas) y cada subcaja: mes, total gastos, anticipo y adelanto con su cuenta, y «Por liquidar».",
    "Marca la casilla «Liquidar» de las subcajas (o la del encabezado para todas); al elegir una ves la «Caja elegida».",
    "En «Ejecutar la liquidación de las subcajas marcadas» elige «Nota de liquidación» o «Cheque de liquidación», la «Cuenta bancaria», la «Nota física» o el «No. cheque» y la «Fecha»; revisa el total de gastos y el total a liquidar.",
-   "Presiona «Liquidar N subcajas y generar pólizas»: cada subcaja queda LIQUIDADA con su póliza.",
+   "Escribe la «Nota física» o el «No. cheque» (obligatorio) y presiona «Liquidar N subcajas y generar pólizas»; confirma el mensaje: cada subcaja queda LIQUIDADA con su póliza y sus documentos ya no se pueden modificar. El aviso indica las subcajas, el total y las pólizas generadas.",
    "Imprime el listado con «Imprimir en PDF» o «Generar Excel»."
   ],
   "resultado": {
@@ -8810,6 +8823,12 @@
       "Texto",
       "{usuario} · Nota 554",
       "Si ya está liquidada."
+     ],
+     [
+      "Abrir en Cajas chicas",
+      "Botón",
+      "",
+      "Abre la caja elegida en Cajas chicas para revisar sus documentos."
      ]
     ]
    },
@@ -8903,7 +8922,8 @@
     "—",
     "Define la póliza de cada subcaja."
    ]
-  ]
+  ],
+  "nota": "Solo un administrador liquida las cajas chicas. Por omisión se propone la «Cuenta bancaria de reintegro» de la caja (Definición de Cajas). Para corregir una subcaja liquidada, reábrela con «Reabrir caja» en Cajas chicas."
  },
  "carga-estado-cuenta": {
   "puntos": [

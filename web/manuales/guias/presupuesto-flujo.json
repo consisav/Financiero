@@ -2489,10 +2489,11 @@
    "Entra a Presupuesto y Flujo › Catálogos › Presupuesto › Rubros de presupuesto (el catálogo es general, no se elige empresa).",
    "Usa el buscador para encontrar un rubro o un grupo.",
    "Presiona «+ Rubro» para uno nuevo o el lápiz de una fila para modificarlo.",
-   "Escribe el «Código» (se propone el siguiente del grupo) y el «Rubro» (ej. SUELDOS Y SALARIOS).",
-   "Elige el «Grupo» (ej. GASTOS DE PERSONAL) y la «Naturaleza» (INGRESO, EGRESO o INVERSIÓN).",
+   "Elige el «Grupo» (ej. GASTOS DE PERSONAL) y revisa el «Código»: se propone el siguiente de GASTOS ADMINISTRATIVOS (grupo por omisión); si eliges otro grupo, corrígelo al siguiente de ese grupo. Escribe el «Rubro» (ej. SUELDOS Y SALARIOS).",
+   "Elige la «Naturaleza» (INGRESO, EGRESO o INVERSIÓN).",
    "Marca «Activo» y presiona «Guardar».",
-   "Vincula sus cuentas contables en Catálogos › Rubros y cuentas contables para calcular lo ejecutado."
+   "Vincula sus cuentas contables en Catálogos › Rubros y cuentas contables para calcular lo ejecutado.",
+   "Solo el administrador o el Super Administrador ven «+ Rubro» y el lápiz; los demás usuarios solo consultan."
   ],
   "ejemplo": {
    "titulo": "Ejemplo · Rubros",
@@ -2590,7 +2591,7 @@
       "Código *",
       "Número",
       "201",
-      "Código del rubro; se propone el siguiente del grupo."
+      "Código del rubro; se propone el siguiente de GASTOS ADMINISTRATIVOS: ajústalo si eliges otro grupo."
      ],
      [
       "Rubro *",
@@ -2643,6 +2644,18 @@
     "Sí · No",
     "Sí",
     "Los inactivos no se pueden agregar a un presupuesto ni vincular a cuentas."
+   ],
+   [
+    "Código",
+    "Número",
+    "Siguiente de GASTOS ADMINISTRATIVOS",
+    "Correlativo dentro del grupo; se propone con el grupo por omisión, así que ajústalo si cambias de grupo."
+   ],
+   [
+    "Permiso de edición",
+    "Administrador / Super Administrador; los demás consultan",
+    "Según el rol",
+    "Solo ellos ven «+ Rubro» y el lápiz."
    ]
   ]
  }

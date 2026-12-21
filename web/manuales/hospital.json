@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Hospital",
  "resumen": "Pacientes, admisión, atención clínica (triaje, notas, kardex, quirófano y partos), apoyo diagnóstico, cuenta del paciente, farmacia, egreso, aseguradoras, honorarios, caja e integración contable.",
  "nombresTablas": {},
@@ -41,6 +41,229 @@
    "tipo": "cierre",
    "titulo": "¡Listo para atender!",
    "subtitulo": "Consulta este manual en Hospital › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Admisión",
+   "p": "¿Cómo admito a un paciente?",
+   "r": "En Registros › Admisión elige el paciente (de la lista o por su número de expediente; solo aparecen los ACTIVOS), el tipo, el médico tratante, la cama, la aseguradora y el diagnóstico de ingreso, y presiona «Admitir». La admisión toma su número correlativo, la cama pasa a OCUPADA y se abre la cuenta del paciente.",
+   "pantalla": "hos-admision"
+  },
+  {
+   "tema": "Admisión",
+   "p": "El paciente no aparece en la lista de admisión, ¿qué hago?",
+   "r": "Solo se ofrecen pacientes ACTIVOS. Si no existe, créalo en Catálogos › Pacientes con nombres, apellidos, DPI, fecha de nacimiento, aseguradora y póliza; si está inactivo, actívalo en su ficha.",
+   "pantalla": "hos-pacientes"
+  },
+  {
+   "tema": "Admisión",
+   "p": "¿Puedo admitir sin asignar cama?",
+   "r": "Sí: deja «Sin cama» para emergencias, consulta externa o procedimientos ambulatorios. Solo aparecen las camas activas y DISPONIBLES; las que están en LIMPIEZA o MANTENIMIENTO se liberan tocándolas en el Censo diario.",
+   "pantalla": "hos-admision"
+  },
+  {
+   "tema": "Admisión",
+   "p": "¿De dónde toma la aseguradora la admisión?",
+   "r": "Si dejas «Según el paciente», toma la aseguradora y la póliza registradas en la ficha del paciente. Puedes elegir otra al admitir; un paciente sin aseguradora queda como particular.",
+   "pantalla": "hos-admision"
+  },
+  {
+   "tema": "Emergencia",
+   "p": "¿Cómo funcionan las prioridades del triaje?",
+   "r": "Hay cinco niveles con su espera máxima: 1 ROJO (inmediato), 2 NARANJA (10 min), 3 AMARILLO (60 min), 4 VERDE (120 min) y 5 AZUL (240 min). «Nuevo» propone la prioridad 3 y la hora actual; si pasa la espera máxima sin «Inicio de atención», la fila se resalta.",
+   "pantalla": "hos-triaje"
+  },
+  {
+   "tema": "Emergencia",
+   "p": "¿Cómo registro a un paciente de emergencia sin identificar?",
+   "r": "En Emergencia y triaje escribe un «Nombre provisional» en lugar del paciente; el motivo de consulta es obligatorio. Cuando se identifique, regístralo en Pacientes y elígelo en el triaje.",
+   "pantalla": "hos-triaje"
+  },
+  {
+   "tema": "Emergencia",
+   "p": "¿Cómo paso a hospitalización a un paciente de emergencia?",
+   "r": "Pon el destino HOSPITALIZACIÓN: con el paciente registrado y sin admisión aparece «Abrir admisión», que crea una admisión tipo EMERGENCIA con el médico y el diagnóstico. La cama se asigna después en Admisión.",
+   "pantalla": "hos-triaje"
+  },
+  {
+   "tema": "Citas",
+   "p": "¿Qué estados tiene una cita del hospital?",
+   "r": "PROGRAMADA, CONFIRMADA, ATENDIDA, NO ASISTIÓ y CANCELADA. La cita se registra en la fecha del filtro y el sistema avisa si el médico ya tiene otra cita activa a la misma hora.",
+   "pantalla": "hos-citas"
+  },
+  {
+   "tema": "Cuenta del paciente",
+   "p": "¿Cómo cargo un servicio o un honorario a la cuenta?",
+   "r": "En Cuenta del paciente elige la admisión ABIERTA, el servicio (el precio de lista se propone y se puede cambiar), la cantidad y la fecha, y presiona «Cargar». Un servicio de tipo HONORARIO exige elegir el médico.",
+   "pantalla": "hos-cuenta"
+  },
+  {
+   "tema": "Cuenta del paciente",
+   "p": "¿Cómo quito un cargo equivocado?",
+   "r": "Haz clic en la fila del cargo en el estado de cuenta y confirma. Solo se puede mientras la cuenta está ABIERTA; un medicamento no usado se devuelve en Kits, paquetes y devoluciones.",
+   "pantalla": "hos-cuenta"
+  },
+  {
+   "tema": "Cuenta del paciente",
+   "p": "¿Cómo registro un anticipo del paciente?",
+   "r": "En Cuenta del paciente elige «Pago» ANTICIPO, la forma (efectivo, tarjeta, transferencia, cheque o depósito), el monto y la referencia, y presiona «Registrar pago». Los pagos se aceptan en cuentas ABIERTAS y EGRESADAS y entran al cierre de caja de su fecha; DEVOLUCIÓN resta.",
+   "pantalla": "hos-cuenta"
+  },
+  {
+   "tema": "Cuenta del paciente",
+   "p": "¿Cómo se calcula el saldo del paciente?",
+   "r": "Con la cuenta abierta: total de cargos − pagos. Después del egreso: parte del paciente (deducible + coaseguro) − pagos; la parte de la aseguradora se cobra con el reclamo.",
+   "pantalla": "hos-cuenta"
+  },
+  {
+   "tema": "Cuenta del paciente",
+   "p": "¿Cómo se carga el día-cama?",
+   "r": "En el Censo diario presiona «Cargar día-cama a hoy»: a cada admisión abierta con cama se le cargan los días pendientes con la tarifa diaria de su cama. El egreso también carga los días pendientes. Hazlo a diario para que la ocupación y los indicadores salgan correctos.",
+   "pantalla": "hos-censo"
+  },
+  {
+   "tema": "Cuenta del paciente",
+   "p": "¿Cómo aplico un paquete quirúrgico o un kit?",
+   "r": "En Procesos › Kits, paquetes y devoluciones elige la admisión ABIERTA. «Aplicar paquete» carga el precio cerrado (solo uno por admisión) y separa los honorarios del cirujano y del anestesiólogo; «Cargar kit» carga sus artículos y descarga de la bodega elegida los que tienen producto.",
+   "pantalla": "hos-kits-paquetes"
+  },
+  {
+   "tema": "Farmacia",
+   "p": "¿Cómo despacho medicamentos a un paciente internado?",
+   "r": "Desde Órdenes médicas y farmacia, en una admisión ABIERTA: elige la orden de producto, la bodega ({bodega}), el lote y el precio. El medicamento sale del inventario, se carga a la cuenta y la orden queda DESPACHADA. El precio propuesto es el del servicio enlazado o el costo × 1.30.",
+   "pantalla": "hos-ordenes"
+  },
+  {
+   "tema": "Farmacia",
+   "p": "¿Cómo devuelvo un medicamento que no se usó?",
+   "r": "En Kits, paquetes y devoluciones, sobre un cargo de origen FARMACIA, presiona devolver, indica la cantidad y el motivo (se propone NO UTILIZADO). El producto regresa a la bodega y se crea un cargo negativo «DEVOLUCIÓN».",
+   "pantalla": "hos-kits-paquetes"
+  },
+  {
+   "tema": "Farmacia",
+   "p": "¿Cómo se lleva el libro de medicamentos controlados?",
+   "r": "Marca los medicamentos como controlados y enlázalos a su producto en Formulario, dietas, salas y personal. El libro muestra saldo inicial, entradas, salidas con paciente y médico y existencia, con folio inicial configurable y firmas del químico farmacéutico regente y del director médico.",
+   "pantalla": "far-controlados"
+  },
+  {
+   "tema": "Farmacia",
+   "p": "¿Qué calcula Botiquines de piso?",
+   "r": "El consumo neto (despachos − devoluciones) por área en los últimos días (7 por omisión) y la cantidad a reponer: el mayor entre promedio diario × días de cobertura y el stock mínimo. Es un reporte; no mueve inventario.",
+   "pantalla": "far-botiquines"
+  },
+  {
+   "tema": "Atención clínica",
+   "p": "¿Cómo registro la administración de un medicamento en el kardex?",
+   "r": "En Kardex de medicamentos escribe el responsable y presiona «Guardar»; luego «Administrada» cambia el estado. Una dosis PROGRAMADA con más de 30 minutos de atraso se resalta; «Programar siguientes» propone dosis cada 8 horas.",
+   "pantalla": "hos-kardex"
+  },
+  {
+   "tema": "Atención clínica",
+   "p": "¿Qué exige la hoja quirúrgica para terminarla?",
+   "r": "Los 18 puntos de la lista de verificación de la OMS (entrada, pausa y salida) y el conteo de gasas completo; solo así pasa a TERMINADA. La duración se mide de la incisión al cierre.",
+   "pantalla": "hos-hoja-quirurgica"
+  },
+  {
+   "tema": "Atención clínica",
+   "p": "¿Qué pasa al registrar una defunción?",
+   "r": "El paciente queda FALLECIDO. La casilla «antes de 48 h» separa la mortalidad bruta de la neta en el reporte de mortalidad. Al egresarlo usa el tipo DEFUNCIÓN.",
+   "pantalla": "hos-defunciones"
+  },
+  {
+   "tema": "Seguros",
+   "p": "¿Cuándo debo pedir la carta de garantía?",
+   "r": "Antes de una cirugía programada o al admitir a un asegurado. Regístrala en Cartas de garantía (SOLICITADA, AUTORIZADA, PARCIAL, RECHAZADA, VENCIDA o UTILIZADA); las solicitadas con más de 3 días se resaltan y la Auditoría de cuenta avisa si la cuenta excede la carta o si no hay carta.",
+   "pantalla": "med-garantias"
+  },
+  {
+   "tema": "Seguros",
+   "p": "¿Cómo se divide la cuenta entre la aseguradora y el paciente?",
+   "r": "Al egresar: paciente = deducible + coaseguro % × (total − deducible); aseguradora = el resto. Ejemplo: cuenta de Q 20,000 con deducible Q 1,000 y coaseguro 20 % → paciente Q 4,800 y aseguradora Q 15,200. El deducible y el coaseguro se configuran en Planes, convenios y referentes.",
+   "pantalla": "hos-egreso"
+  },
+  {
+   "tema": "Seguros",
+   "p": "¿Cómo doy seguimiento a un reclamo?",
+   "r": "Los reclamos se generan solos al egresar a un asegurado. En Reclamos a aseguradoras cambia el estado: PRESENTADO, EN REVISIÓN, APROBADO (pide el monto aprobado), PARCIAL o PAGADO (piden el pagado) o RECHAZADO (pide el motivo). Pendiente = aprobado (o reclamado) − pagado; los de más de 90 días se resaltan.",
+   "pantalla": "hos-reclamos"
+  },
+  {
+   "tema": "Seguros",
+   "p": "¿Dónde registro una glosa de la aseguradora?",
+   "r": "En Preautorizaciones y glosas: estados RECIBIDA, APELADA, ACEPTADA, RECUPERADA y COBRADA AL PACIENTE. Las RECIBIDAS con más de 15 días se resaltan y el indicador de recuperación es recuperado ÷ glosado.",
+   "pantalla": "med-glosas"
+  },
+  {
+   "tema": "Egreso y facturación",
+   "p": "¿Qué reviso antes de egresar y facturar?",
+   "r": "Pasa la Auditoría de cuenta médica: avisa cargos sin precio, posibles duplicados, días-cama sin cargar, medicamentos sin orden o sin administrar en kardex, honorarios sin médico, cuenta mayor que la carta de garantía y egresos sin epicrisis.",
+   "pantalla": "hos-auditoria-cuenta"
+  },
+  {
+   "tema": "Egreso y facturación",
+   "p": "¿Cómo egreso a un paciente?",
+   "r": "En Egreso y facturación, «Por egresar», toca la admisión, indica el tipo (ALTA MÉDICA, ALTA VOLUNTARIA, TRASLADO o DEFUNCIÓN) y el diagnóstico de egreso. Se cargan los días-cama pendientes, la cama pasa a LIMPIEZA, se divide la cuenta y, si hay parte de aseguradora, se genera el reclamo.",
+   "pantalla": "hos-egreso"
+  },
+  {
+   "tema": "Egreso y facturación",
+   "p": "¿Cómo facturo la cuenta egresada?",
+   "r": "En Facturación de cuentas cada admisión EGRESADA genera una factura al paciente (contado) y otra a la aseguradora (crédito, queda en sus cuentas por cobrar); pide el NIT (vacío usa el registrado o CF). El DTE se certifica en Facturación › Facturas Ventas y la admisión queda FACTURADA.",
+   "pantalla": "med-facturacion"
+  },
+  {
+   "tema": "Egreso y facturación",
+   "p": "¿Qué hago con una cuenta que el paciente no pagará?",
+   "r": "En Cuentas incobrables elige la antigüedad mínima (90 días por omisión): «Estimar» genera la partida de estimación y «Castigar» da de baja la cuenta contra la estimación. Requiere las cuentas ESTIMACION_INCOBRABLES y GASTO_INCOBRABLES en Contabilidad › Cuentas de integración.",
+   "pantalla": "med-incobrables"
+  },
+  {
+   "tema": "Honorarios médicos",
+   "p": "¿Cómo se liquidan los honorarios médicos?",
+   "r": "En Liquidación de honorarios se toman los cargos tipo HONORARIO no liquidados del período, por médico: participación del hospital = bruto × % hospital; ISR = % de retención × (bruto − participación); líquido = bruto − participación − ISR. La liquidación queda CALCULADA y pasa a PAGADA al anotar el cheque o la transferencia.",
+   "pantalla": "hos-honorarios"
+  },
+  {
+   "tema": "Honorarios médicos",
+   "p": "¿Dónde configuro el porcentaje del hospital y la retención de un médico?",
+   "r": "En Catálogos › Médicos y especialidades, en la fila del médico. Los honorarios cargados sin médico salen como «(sin médico)» y no se liquidan.",
+   "pantalla": "hos-medicos"
+  },
+  {
+   "tema": "Honorarios médicos",
+   "p": "¿Dónde veo las retenciones de ISR para la SAT?",
+   "r": "En Reportes › Retenciones de ISR a médicos: base = honorarios − participación, por la fecha «hasta» de cada liquidación. Se resaltan los médicos sin NIT y el PDF lleva las firmas del contador y del agente de retención.",
+   "pantalla": "med-rep-retenciones"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Cómo cierro la caja del hospital?",
+   "r": "En Cierre de caja hospitalaria elige la fecha: muestra todos los pagos del día por forma. «Cerrar caja» pide el efectivo contado y guarda la diferencia (contado − sistema). Hay un cierre por fecha y empresa; luego deposita el efectivo y los cheques en Depósito de cierres de caja.",
+   "pantalla": "hos-caja"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Cómo se genera la partida contable del hospital?",
+   "r": "En Integración contable del hospital genera una partida PI por día (por omisión, ayer), con ingresos netos de IVA por línea de servicio y centro de costo según el área de la cama. Si falta alguna cuenta sale «SIN CONFIGURAR» y no se genera; para rehacer un día, anula antes su partida.",
+   "pantalla": "hos-contabilidad"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Por qué la ocupación sale baja en los indicadores?",
+   "r": "La ocupación = días-cama cargados ÷ (camas activas × días). Si no se carga el día-cama a diario desde el Censo, la ocupación del Tablero gerencial y de los Indicadores hospitalarios sale menor a la real.",
+   "pantalla": "hos-rep-indicadores"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Qué muestra la cartera de aseguradoras?",
+   "r": "Los reclamos PRESENTADO, EN REVISIÓN, APROBADO y PARCIAL por antigüedad (0-30, 31-60, 61-90 y más de 90 días) desde la fecha del reclamo, con su saldo pendiente.",
+   "pantalla": "hos-rep-cartera"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Por qué no veo los botones para cargar, egresar o cerrar caja?",
+   "r": "Tu rol solo tiene permiso de consulta en esa pantalla: puedes ver y exportar a PDF o Excel, pero no aparecen formularios ni botones de registro. El administrador asigna crear, modificar, anular e imprimir por pantalla en Administración › Catálogos › Módulos › Roles módulos."
   }
  ]
 }

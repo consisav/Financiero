@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Integraciones SAT",
  "resumen": "FEL, documentos emitidos y recibidos, obtención de facturas de la SAT (compras y ventas), retenciones del período, conciliación, liquidación de IVA, ISR e ISO, calendario fiscal y libros.",
  "nombresTablas": {},
@@ -48,6 +48,187 @@
    "tipo": "cierre",
    "titulo": "¡Listo para cumplir con la SAT!",
    "subtitulo": "Consulta este manual en Integraciones SAT › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Configuración",
+   "p": "¿Qué debo configurar antes de emitir facturas FEL?",
+   "r": "1) Datos del emisor: NIT, nombre, régimen de IVA e ISR y si es agente de retención. 2) Establecimientos con su código de la SAT. 3) Frases y escenarios de la empresa. 4) Conexión del certificador (COFIDI) activa con su URL y las credenciales como secretos en Supabase.",
+   "pantalla": "sat-emisor"
+  },
+  {
+   "tema": "Configuración",
+   "p": "¿Por qué no me deja guardar los Datos del emisor?",
+   "r": "El NIT y el nombre son obligatorios y el CUI (si es persona individual) debe tener 13 dígitos. Solo los administradores ven «Guardar». Si dejas el % de IVA vacío o en 0, se guarda 12 %.",
+   "pantalla": "sat-emisor"
+  },
+  {
+   "tema": "Configuración",
+   "p": "¿Dónde se guardan el usuario y la llave del certificador?",
+   "r": "Nunca en tablas: son secretos de las Edge Functions de Supabase, por empresa y ambiente (prefijo_REQUESTOR_AMBIENTE_empresa y prefijo_USUARIO_AMBIENTE_empresa). En Conexión del certificador solo se indican la URL, el ambiente y si la conexión está activa.",
+   "pantalla": "sat-mant-conexion"
+  },
+  {
+   "tema": "Configuración",
+   "p": "¿Qué frases lleva cada factura?",
+   "r": "Las frases marcadas para la empresa en Catálogos › FEL › Frases y escenarios: va una frase por tipo, y las de exención (tipo 4) solo cuando el documento es exento o de exportación. Las marcas se guardan al instante.",
+   "pantalla": "sat-frases"
+  },
+  {
+   "tema": "Configuración",
+   "p": "Si cambio un tipo de DTE o una frase en Mantenimientos, ¿afecta a otras empresas?",
+   "r": "Sí. Los tipos de DTE y el catálogo de tipos de frase y escenarios son generales para todas las empresas; solo un administrador debe cambiarlos.",
+   "pantalla": "sat-mant-frases"
+  },
+  {
+   "tema": "FEL",
+   "p": "¿Qué estados tiene un DTE emitido?",
+   "r": "CERTIFICADO si tiene número de autorización de la SAT, PENDIENTE si no lo tiene y ANULADO si la factura o nota está anulada. Los anulados suman 0 y las notas de crédito y de abono restan.",
+   "pantalla": "dte-emitidos"
+  },
+  {
+   "tema": "FEL",
+   "p": "¿Cómo certifico los DTE pendientes?",
+   "r": "Desde Facturación y ventas › Registros › Facturas › Facturas Ventas, con «Certificar factura» en cada factura FACTURADA sin certificar (las notas, con «Certificar nota»). DTE emitidos y DTE por estado sirven para encontrar los pendientes.",
+   "pantalla": "dte-emitidos"
+  },
+  {
+   "tema": "FEL",
+   "p": "Sale «No hubo respuesta de COFIDI», ¿se certificó o no?",
+   "r": "No lo sabe todavía: usa «Consultar en COFIDI» antes de volver a certificar. Al reintentar, el sistema consulta primero si el DTE ya existe para no certificarlo dos veces.",
+   "pantalla": "dte-emitidos"
+  },
+  {
+   "tema": "FEL",
+   "p": "¿Qué es el Historial FEL?",
+   "r": "Los DTE certificados de la organización (incluidos los del sistema anterior), con su autorización y el documento interno ligado. «Enlazar documentos» relaciona los DTE con sus facturas y notas, y «Crear la factura» genera la factura interna de un DTE certificado que no tiene documento (solo administradores).",
+   "pantalla": "sat-historial-fel"
+  },
+  {
+   "tema": "Facturas SAT",
+   "p": "¿Cómo obtengo las facturas de compra que me emitieron?",
+   "r": "En Procesos › Facturas SAT › Obtener Facturas Compras: descarga el archivo desde la Agencia Virtual con la guía de la pantalla y cárgalo. Las facturas ya cargadas se actualizan por número de autorización sin duplicarse, y se cruzan con las compras por compra ligada o NIT + serie + número.",
+   "pantalla": "obtener-facturas-sat"
+  },
+  {
+   "tema": "Facturas SAT",
+   "p": "Al cargar el archivo de la SAT el botón «Guardar» queda bloqueado, ¿por qué?",
+   "r": "El NIT receptor del archivo no coincide con el NIT de la empresa en Datos del emisor: revisa que descargaste el archivo de la empresa correcta.",
+   "pantalla": "obtener-facturas-sat"
+  },
+  {
+   "tema": "Facturas SAT",
+   "p": "¿Puedo revertir una carga de facturas?",
+   "r": "Sí, con «Revertir carga» (solo administrador). Si la carga ya generó compras o caja chica, el sistema avisa y esos documentos se mantienen. En ventas, una carga con póliza vigente no se revierte: primero se reversa la póliza.",
+   "pantalla": "obtener-facturas-ventas-sat"
+  },
+  {
+   "tema": "Facturas SAT",
+   "p": "¿Qué significa SIN REGISTRAR en DTE recibidos?",
+   "r": "Que la factura recibida está en la SAT pero no está ligada a una compra ni a caja chica. Regístrala: una factura de compra sin registrar es crédito fiscal que no se toma en la liquidación.",
+   "pantalla": "dte-recibidos"
+  },
+  {
+   "tema": "Retenciones",
+   "p": "¿Cómo cargo las constancias de retención que me hicieron los clientes?",
+   "r": "En Procesos › Impuestos › Retenciones del período, en recibidas, sube el archivo de constancias. Cada fila queda NUEVA, OTRO MES, YA CARGADA, REPETIDA o REGISTRADA; las tres últimas no se cargan. Cada archivo es un lote que un administrador puede revertir completo.",
+   "pantalla": "retenciones-periodo"
+  },
+  {
+   "tema": "Retenciones",
+   "p": "¿Cuándo vencen las retenciones que efectué a proveedores?",
+   "r": "Las de ISR, dentro de los 10 días hábiles del mes siguiente; las de IVA (RetenIVA, solo agentes de retención), dentro de 15 días hábiles. El Calendario fiscal las incluye si en Datos del emisor la empresa está marcada como agente de retención.",
+   "pantalla": "retenciones-periodo"
+  },
+  {
+   "tema": "Retenciones",
+   "p": "¿Las retenciones de IVA recibidas bajan el IVA a pagar?",
+   "r": "Sí. En la Liquidación de impuestos se restan del IVA del mes: IVA a pagar = débito − crédito − retenciones de IVA recibidas − remanente anterior.",
+   "pantalla": "liquidacion-impuestos"
+  },
+  {
+   "tema": "Constancias",
+   "p": "¿De dónde salen las constancias de retención?",
+   "r": "Las recibidas, de los recibos de retención no anulados y de los archivos cargados (origen Constancia, En recibo o Archivo). Las emitidas, de las compras activas con retención según su período de presentación.",
+   "pantalla": "constancias-retencion"
+  },
+  {
+   "tema": "IVA",
+   "p": "¿Cómo se calcula el IVA del mes?",
+   "r": "Base = total ÷ 1.12 e IVA = total − base. IVA a pagar = débito fiscal (ventas) − crédito fiscal (compras) − retenciones de IVA recibidas − remanente anterior. Nunca es negativo: si sale menor que cero, la diferencia pasa como remanente al mes siguiente.",
+   "pantalla": "liquidacion-impuestos"
+  },
+  {
+   "tema": "IVA",
+   "p": "¿Cómo paga IVA un pequeño contribuyente?",
+   "r": "5 % sobre el total de las facturas del mes, sin crédito fiscal ni remanente. Se define con el régimen de IVA en Datos del emisor.",
+   "pantalla": "liquidacion-impuestos"
+  },
+  {
+   "tema": "IVA",
+   "p": "¿De dónde toma el remanente del mes anterior?",
+   "r": "Del último período CERRADO; los meses posteriores sin cerrar se recalculan uno por uno. En el Resumen de IVA el año arranca en enero con remanente 0. Por eso conviene cerrar cada mes después de presentar.",
+   "pantalla": "resumen-iva"
+  },
+  {
+   "tema": "ISR e ISO",
+   "p": "¿Cómo se calcula el ISR mensual del régimen simplificado?",
+   "r": "5 % sobre los ingresos hasta Q 30,000 y 7 % sobre el excedente, menos el ISR que retuvieron los clientes. Vence el día hábil 10 del mes siguiente.",
+   "pantalla": "liquidacion-impuestos"
+  },
+  {
+   "tema": "ISR e ISO",
+   "p": "¿Cómo se calcula el ISR trimestral sobre utilidades?",
+   "r": "25 % de la utilidad del trimestre (o 25 % del 8 % de los ingresos, si se usa esa opción), menos el ISO acreditable. En la liquidación anual se restan los pagos trimestrales y el ISO presentados.",
+   "pantalla": "liquidacion-impuestos"
+  },
+  {
+   "tema": "ISR e ISO",
+   "p": "¿Cómo se calcula el ISO?",
+   "r": "1 % sobre la mayor base entre ¼ del activo neto y ¼ de los ingresos brutos del año anterior, pagado por trimestre. No aplica con ISR simplificado.",
+   "pantalla": "liquidacion-impuestos"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Cómo cierro el período fiscal y qué bloquea?",
+   "r": "En Liquidación de impuestos, con «Cerrar período» (solo administrador, con el mes ya terminado). Guarda la liquidación con el IVA a pagar y el remanente, y bloquea las facturas, notas y compras de ese mes. Solo un superadministrador puede reabrirlo, indicando el motivo.",
+   "pantalla": "liquidacion-impuestos"
+  },
+  {
+   "tema": "Calendario",
+   "p": "¿Cuándo vence cada impuesto?",
+   "r": "En días hábiles (lunes a viernes): IVA, libros e ISO, el último día hábil del mes siguiente; ISR simplificado, retenciones de ISR e ISR trimestral, el día hábil 10; RetenIVA, el día hábil 15; ISR anual, el último día hábil de marzo del año siguiente. Una obligación sale como PRÓXIMA si vence en 10 días o menos.",
+   "pantalla": "calendario-fiscal"
+  },
+  {
+   "tema": "Calendario",
+   "p": "¿Cómo marco una declaración como presentada?",
+   "r": "En el Calendario fiscal, con Alt + clic sobre la obligación (solo administrador): registra el número de acceso y el monto pagado. Un clic normal abre el Cálculo de impuestos del régimen.",
+   "pantalla": "calendario-fiscal"
+  },
+  {
+   "tema": "Libros",
+   "p": "¿Qué incluye el Libro de ventas?",
+   "r": "Facturas y notas del mes con base, IVA y total; las anuladas salen con valor 0 y cliente «ANULADA», las notas de crédito y de abono restan, y la moneda extranjera se convierte con su tipo de cambio. FPEQ, FCAP, RECI, RDON y los exentos no generan IVA. El Excel sirve de base para Asiste Libros.",
+   "pantalla": "libro-ventas"
+  },
+  {
+   "tema": "Libros",
+   "p": "¿Qué compras entran en el Libro de compras?",
+   "r": "Solo las compras ACTIVAS del período de presentación elegido, separadas en bienes y servicios (servicios si la clasificación contiene «SERVIC»). La base es total − IVA − exento − IDP.",
+   "pantalla": "libro-compras"
+  },
+  {
+   "tema": "Conciliación",
+   "p": "¿Para qué sirve la Conciliación fiscal?",
+   "r": "Compara lo que está en la SAT con lo registrado en compras y ventas (por NIT + serie + número): muestra lo que falta en el sistema, lo que falta en la SAT y las diferencias de monto mayores a Q 0.05. Corrígelo antes de liquidar.",
+   "pantalla": "conciliacion-fiscal"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Quién puede cerrar períodos, revertir cargas o cambiar la configuración FEL?",
+   "r": "Los administradores: Guardar en Datos del emisor, la conexión del certificador, revertir cargas, registrar presentaciones y cerrar períodos. Reabrir un período cerrado es solo del superadministrador. Los demás usuarios consultan e imprimen."
   }
  ]
 }

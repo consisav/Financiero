@@ -36,7 +36,10 @@
     // Empresas (localidades) a las que entra el usuario; null = todas.
     empresas: () => empresas,
     // Debe coincidir con public.puede_editar_catalogos() en Supabase
-    puedeEditarCatalogos: () => !!perfil && perfil.activo && ['superadministrador', 'administrador'].includes(perfil.rol_id)
+    puedeEditarCatalogos: () => !!perfil && perfil.activo && ['superadministrador', 'administrador'].includes(perfil.rol_id),
+    // Permiso del rol en un módulo (Ayuda: «Ir a la pantalla» en modo consulta u operación).
+    puedeVerModulo: (id) => !!permisos[id]?.puede_ver,
+    puedeEditarModulo: (id) => !!permisos[id]?.puede_editar
   };
 
   // Indicadores del panel: datos reales de la empresa conectada; se recalculan cada minuto mientras el panel está abierto.

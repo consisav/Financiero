@@ -8,8 +8,8 @@
    "Entra a Clínicas Médicas › Catálogos › Personal y pacientes › Médicos, especialidades y horarios y elige la «Empresa» ({empresa}).",
    "En «Catálogo» elige Médicos, Horarios de atención o Especialidades.",
    "Usa «Buscar…» para ubicar un registro; la tabla muestra hasta 600 filas.",
-   "Presiona «Nuevo»: se agrega una fila con valores propuestos (si pide un código, escríbelo en el cuadro que aparece).",
-   "Corrige la fila directamente en la tabla: cada celda se guarda al salir de ella, no hay botón «Guardar».",
+   "Presiona «Nuevo»: se agrega de inmediato una fila con valores propuestos que luego corriges en la misma tabla. En Horarios de atención primero debe existir al menos un médico (si no, avisa «Primero registra un médico»).",
+   "Corrige la fila directamente en la tabla: cada celda se guarda al salir de ella, no hay botón «Guardar»; los indicadores se recalculan al instante.",
    "En Horarios registra un bloque por médico, día y consultorio: la agenda arma los espacios libres con «Desde», «Hasta» y «Min. por cita».",
    "Desmarca «Activo» para dar de baja sin perder la historia; el basurero elimina el registro solo si no se ha usado.",
    "Exporta la sección con «PDF» o «Excel»."
@@ -289,7 +289,13 @@
     "Permiso de edición de catálogos",
     "Con permiso / sin permiso",
     "Según el rol del usuario",
-    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni los botones de guardar y las celdas no se pueden editar."
+    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni el basurero y las celdas no se pueden editar."
+   ],
+   [
+    "Duración de la cita (Min. por cita)",
+    "Minutos",
+    "20 (al crear)",
+    "Cada bloque se divide en espacios de esta duración; un espacio solo se ofrece si cabe completo antes de «Hasta» y no choca con otra cita del médico."
    ]
   ],
   "notaElementos": "Médicos, especialidades y aseguradoras se comparten con el módulo Hospital. Las celdas se editan directamente en la tabla y cada cambio se guarda al salir de la celda (no hay botón «Guardar»); los textos se guardan en mayúsculas."
@@ -302,7 +308,7 @@
   "pasos": [
    "Entra a Clínicas Médicas › Catálogos › Clínica › Clínicas y consultorios y elige la «Empresa» ({empresa}).",
    "Usa «Buscar…» para ubicar un registro; la tabla muestra hasta 600 filas.",
-   "Presiona «Nuevo»: se agrega una fila con valores propuestos (si pide un código, escríbelo en el cuadro que aparece).",
+   "Presiona «Nuevo»: se agrega de inmediato una fila con valores propuestos que luego corriges en la misma tabla.",
    "Corrige la fila directamente en la tabla: cada celda se guarda al salir de ella, no hay botón «Guardar».",
    "Escribe la «Sede / clínica», la «Especialidad» y el «Equipo» del consultorio.",
    "Desmarca «Activo» para dar de baja sin perder la historia; el basurero elimina el registro solo si no se ha usado.",
@@ -312,26 +318,27 @@
    "columnas": [
     "Código",
     "Consultorio",
-    "Sede",
+    "Sede / clínica",
     "Especialidad",
     "Equipo"
    ],
    "filas": [
     [
-     "C-1",
-     "Consultorio 1",
-     "Zona 10",
-     "Medicina interna",
-     "Electrocardiógrafo"
+     "1",
+     "CONSULTORIO 1",
+     "SEDE CENTRAL",
+     "MEDICINA INTERNA",
+     "CAMILLA, ELECTROCARDIÓGRAFO"
     ],
     [
-     "C-2",
-     "Consultorio 2",
-     "Zona 10",
-     "Pediatría",
-     "Báscula pediátrica"
+     "2",
+     "CONSULTORIO 2",
+     "SEDE CENTRAL",
+     "PEDIATRÍA",
+     "BÁSCULA PEDIÁTRICA, NEBULIZADOR"
     ]
-   ]
+   ],
+   "nota": "Ejemplo de consultorios de {empresa}; el código es el correlativo que propone «Nuevo»."
   },
   "elementos": [
    {
@@ -417,7 +424,7 @@
       "Activo",
       "Casilla",
       "Sí",
-      "Inactivo ya no se ofrece en agenda ni horarios."
+      "Marca si el consultorio sigue en uso. Las listas de Horarios y Agenda muestran todos los consultorios registrados, así que no asignes uno inactivo."
      ]
     ]
    }
@@ -427,7 +434,7 @@
     "Activo",
     "Sí / No",
     "Sí",
-    "Solo los registros activos se ofrecen en las demás pantallas; desmarcar da de baja sin perder la historia."
+    "Indica si el consultorio está en uso; desmarcarlo lo da de baja sin perder la historia (para quitarlo de las listas elimínalo con el basurero si nunca se usó)."
    ],
    [
     "Sede / clínica",
@@ -439,7 +446,7 @@
     "Permiso de edición de catálogos",
     "Con permiso / sin permiso",
     "Según el rol del usuario",
-    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni los botones de guardar y las celdas no se pueden editar."
+    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni el basurero y las celdas no se pueden editar."
    ]
   ],
   "notaElementos": "Las celdas se editan directamente en la tabla y cada cambio se guarda al salir de la celda (no hay botón «Guardar»); los textos se guardan en mayúsculas."
@@ -453,36 +460,53 @@
    "Entra a Clínicas Médicas › Catálogos › Clínica › Servicios, tarifas y paquetes y elige la «Empresa» ({empresa}).",
    "En «Catálogo» elige Servicios, Tarifas por aseguradora, Aseguradoras o Paquetes y membresías.",
    "Usa «Buscar…» para ubicar un registro; la tabla muestra hasta 600 filas.",
-   "Presiona «Nuevo»: se agrega una fila con valores propuestos (si pide un código, escríbelo en el cuadro que aparece).",
+   "Presiona «Nuevo»: se agrega de inmediato una fila con valores propuestos que luego corriges en la misma tabla. En Tarifas por aseguradora primero debe existir una aseguradora (si no, avisa «Primero registra una aseguradora»).",
    "Corrige la fila directamente en la tabla: cada celda se guarda al salir de ella, no hay botón «Guardar».",
    "En Tarifas registra el precio pactado y el copago fijo por aseguradora y servicio; sin tarifa se usa el precio particular y el coaseguro %.",
    "Desmarca «Activo» para dar de baja sin perder la historia; el basurero elimina el registro solo si no se ha usado.",
    "Exporta la sección con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Servicios y tarifa de una aseguradora",
    "columnas": [
+    "Código",
     "Servicio",
     "Tipo",
     "Precio Q",
     "Honorario",
-    "Copago Seguros El Roble"
+    "Tarifa aseguradora Q",
+    "Copago Q"
    ],
    "filas": [
     [
-     "Consulta pediatría",
-     "Consulta",
-     "Q 350.00",
-     "Q 250.00",
-     "Q 100.00"
+     "SRV-1",
+     "CONSULTA GENERAL",
+     "CONSULTA",
+     "250.00",
+     "Sí",
+     "220.00",
+     "50.00"
     ],
     [
-     "Nebulización",
-     "Procedimiento",
-     "Q 120.00",
-     "Q 0.00",
-     "Q 40.00"
+     "SRV-2",
+     "CONSULTA PEDIATRÍA",
+     "CONSULTA",
+     "350.00",
+     "Sí",
+     "300.00",
+     "100.00"
+    ],
+    [
+     "SRV-8",
+     "NEBULIZACIÓN",
+     "PROCEDIMIENTO",
+     "120.00",
+     "No",
+     "—",
+     "—"
     ]
-   ]
+   ],
+   "nota": "Con tarifa el paciente asegurado paga el copago (Q 100.00 en la consulta de pediatría) y la aseguradora el resto (Q 200.00). La nebulización no tiene tarifa: el paciente paga el coaseguro % de la aseguradora sobre Q 120.00."
   },
   "elementos": [
    {
@@ -591,7 +615,7 @@
       "Producto (insumo)",
       "Número",
       "1508",
-      "Id del producto de inventario que se descarga al cobrar."
+      "Número (id) del producto de inventario que se descarga al cobrar; en el cobro aparece «Bodega (insumo)» si el servicio es de tipo INSUMO o tiene «Cant. insumo» mayor que cero."
      ],
      [
       "Cant. insumo",
@@ -603,7 +627,7 @@
       "Activo",
       "Casilla",
       "Sí",
-      "Solo los activos se ofrecen en cita, consulta y cobro."
+      "Solo los activos se ofrecen en cita, órdenes de la consulta y cobro (los de tipo PAQUETE no se cobran como línea: se venden en Paquetes y membresías)."
      ]
     ]
    },
@@ -613,7 +637,7 @@
      [
       "Aseguradora",
       "Lista",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Aseguradora con precio pactado."
      ],
      [
@@ -632,7 +656,7 @@
       "Copago Q",
       "Número",
       "50.00",
-      "Monto fijo que paga el paciente; el resto va a la aseguradora."
+      "Monto fijo por unidad que paga el paciente (nunca más que el precio); el resto va a la aseguradora."
      ]
     ]
    },
@@ -648,7 +672,7 @@
      [
       "Aseguradora",
       "Texto",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Nombre (compartida con Hospital)."
      ],
      [
@@ -685,7 +709,7 @@
       "Activa",
       "Casilla",
       "Sí",
-      "Disponible en pacientes, citas y cobro."
+      "Indica si el convenio está vigente; las listas de Cobertura muestran las aseguradoras registradas."
      ]
     ]
    },
@@ -796,7 +820,13 @@
     "Permiso de edición de catálogos",
     "Con permiso / sin permiso",
     "Según el rol del usuario",
-    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni los botones de guardar y las celdas no se pueden editar."
+    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni el basurero y las celdas no se pueden editar."
+   ],
+   [
+    "Alcance de las tarifas",
+    "Por servicio de la empresa",
+    "—",
+    "Las tarifas se listan para los servicios de la empresa elegida; si cambias el precio particular, la tarifa pactada no cambia."
    ]
   ],
   "notaElementos": "Las celdas se editan directamente en la tabla y cada cambio se guarda al salir de la celda (no hay botón «Guardar»); los textos se guardan en mayúsculas."
@@ -808,12 +838,11 @@
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Catálogos › Clínico › Diagnósticos CIE-10 y elige la «Empresa» ({empresa}).",
-   "Usa «Buscar…» para ubicar un registro; la tabla muestra hasta 600 filas.",
-   "Presiona «Nuevo»: se agrega una fila con valores propuestos (si pide un código, escríbelo en el cuadro que aparece).",
-   "Corrige la fila directamente en la tabla: cada celda se guarda al salir de ella, no hay botón «Guardar».",
-   "Al presionar «Nuevo» escribe el código CIE-10 (por ejemplo K35.8) y después corrige la «Descripción» y el «Capítulo».",
-   "Desmarca «Activo» para dar de baja sin perder la historia; el basurero elimina el registro solo si no se ha usado.",
-   "Exporta la sección con «PDF» o «Excel»."
+   "Usa «Buscar…» para ubicar un código o una palabra de la descripción; la tabla muestra hasta 600 filas.",
+   "Presiona «Nuevo» y escribe el código CIE-10 en el cuadro que aparece (por ejemplo K35.8): se crea la fila con «Descripción del diagnóstico».",
+   "Corrige en la misma tabla la «Descripción» y el «Capítulo»: cada celda se guarda al salir de ella, no hay botón «Guardar».",
+   "Desmarca «Activo» para que el código ya no se ofrezca en la consulta; el basurero elimina el registro solo si no se ha usado.",
+   "Exporta el catálogo con «PDF» o «Excel»."
   ],
   "ejemplo": {
    "columnas": [
@@ -945,7 +974,7 @@
     "Permiso de edición de catálogos",
     "Con permiso / sin permiso",
     "Según el rol del usuario",
-    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni los botones de guardar y las celdas no se pueden editar."
+    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni el basurero y las celdas no se pueden editar."
    ]
   ],
   "notaElementos": "Las celdas se editan directamente y se guardan al salir de la celda."
@@ -959,7 +988,7 @@
    "Entra a Clínicas Médicas › Catálogos › Clínico › Medicamentos y plantillas y elige la «Empresa» ({empresa}).",
    "En «Catálogo» elige Vademécum o Plantillas clínicas.",
    "Usa «Buscar…» para ubicar un registro; la tabla muestra hasta 600 filas.",
-   "Presiona «Nuevo»: se agrega una fila con valores propuestos (si pide un código, escríbelo en el cuadro que aparece).",
+   "Presiona «Nuevo»: se agrega de inmediato una fila con valores propuestos que luego corriges en la misma tabla.",
    "Corrige la fila directamente en la tabla: cada celda se guarda al salir de ella, no hay botón «Guardar».",
    "En Plantillas escribe el texto guía de «Historia», «Examen físico» y «Plan» (se respetan mayúsculas y saltos de línea).",
    "Desmarca «Activo» para dar de baja sin perder la historia; el basurero elimina el registro solo si no se ha usado.",
@@ -975,20 +1004,21 @@
    ],
    "filas": [
     [
-     "Amoxicilina",
-     "Suspensión",
-     "250 mg/5 ml",
-     "Oral",
-     "50 mg/kg/día c/8 h"
+     "AMOXICILINA",
+     "SUSPENSIÓN",
+     "250 MG/5 ML",
+     "ORAL",
+     "5 ML CADA 8 HORAS POR 7 DÍAS"
     ],
     [
-     "Losartán",
-     "Tableta",
-     "50 mg",
-     "Oral",
-     "50 mg c/24 h"
+     "LOSARTÁN",
+     "TABLETAS",
+     "50 MG",
+     "ORAL",
+     "1 TABLETA CADA 24 HORAS"
     ]
-   ]
+   ],
+   "nota": "Al recetar AMOXICILINA 250 MG/5 ML SUSPENSIÓN, la consulta llena «Dosis» con la dosis habitual y «Vía» con ORAL."
   },
   "elementos": [
    {
@@ -1155,7 +1185,7 @@
     "Permiso de edición de catálogos",
     "Con permiso / sin permiso",
     "Según el rol del usuario",
-    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni los botones de guardar y las celdas no se pueden editar."
+    "Sin permiso la pantalla es de solo consulta: no aparecen «Nuevo» ni el basurero y las celdas no se pueden editar."
    ]
   ],
   "notaElementos": "Vademécum: textos en mayúsculas. Plantillas: se respeta el texto tal como se escribe. Cada celda se guarda al salir de ella."
@@ -1825,7 +1855,7 @@
    ],
    "filas": [
     [
-     "Seguros El Roble",
+     "Seguros Ejemplo",
      "Oro",
      "Q 1,000.00",
      "10 %",
@@ -1893,7 +1923,7 @@
      [
       "Aseguradora",
       "Lista",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO",
       "Aseguradora del plan."
      ],
      [
@@ -2082,15 +2112,17 @@
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Catálogos › Procedimientos y apoyo › Esquema de vacunación y elige la «Empresa» ({empresa}).",
-   "Usa «Buscar…» para ubicar un registro; la tabla muestra hasta 600 filas.",
-   "Presiona «Nuevo»: se agrega una fila con valores propuestos (si pide un código, escríbelo en el cuadro que aparece).",
-   "Corrige la fila directamente en la tabla: cada celda se guarda al salir de ella, no hay botón «Guardar».",
-   "Al presionar «Nuevo» escribe el código de la vacuna; luego completa «Dosis», «Edad (meses)», «Vía» y «Precio Q».",
-   "Desmarca «Activo» para dar de baja sin perder la historia; el basurero elimina el registro solo si no se ha usado.",
-   "Exporta la sección con «PDF» o «Excel»."
+   "Usa «Buscar…» para ubicar una vacuna; la tabla se ordena por «Edad (meses)» y muestra hasta 600 filas.",
+   "Presiona «Nuevo» y escribe el código de la vacuna en el cuadro que aparece: se agrega la fila «NUEVA VACUNA» con dosis ÚNICA.",
+   "Completa en la misma tabla «Vacuna», «Dosis», «Edad (meses)», «Vía», «Producto» (id del producto de inventario) y «Precio Q»: cada celda se guarda al salir de ella, no hay botón «Guardar».",
+   "Registra una fila por cada dosis del esquema (PRIMERA, SEGUNDA, REFUERZO…) con su edad recomendada.",
+   "Desmarca «Activa» para dar de baja sin perder la historia; el basurero elimina el registro solo si no se ha usado.",
+   "Exporta el esquema con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Esquema de vacunación",
    "columnas": [
+    "Código",
     "Vacuna",
     "Dosis",
     "Edad (meses)",
@@ -2099,20 +2131,31 @@
    ],
    "filas": [
     [
-     "Pentavalente",
-     "1",
-     "2",
-     "IM",
-     "Q 250.00"
+     "BCG",
+     "BCG",
+     "ÚNICA",
+     "0",
+     "INTRADÉRMICA",
+     "150.00"
     ],
     [
+     "PENTA-1",
+     "PENTAVALENTE",
+     "PRIMERA",
+     "2",
+     "INTRAMUSCULAR",
+     "250.00"
+    ],
+    [
+     "SPR-1",
      "SPR",
-     "1",
+     "PRIMERA",
      "12",
-     "SC",
-     "Q 300.00"
+     "SUBCUTÁNEA",
+     "300.00"
     ]
-   ]
+   ],
+   "nota": "Referencia del esquema nacional: ajústalo a la norma vigente del MSPAS. Solo las vacunas activas se ofrecen en Registros › Programas y documentos › Vacunación."
   },
   "elementos": [
    {
@@ -2255,24 +2298,24 @@
   ],
   "campos": [
    [
-    "Nombre",
-    "Sofía Hernández",
-    ""
+    "Nombres / Apellidos",
+    "SOFÍA / HERNÁNDEZ",
+    "Obligatorios; sin ellos avisa «Escribe nombres y apellidos»."
    ],
    [
     "Fecha de nacimiento",
     "03/02/2022",
-    "Edad para dosis pediátricas."
+    "Calcula la edad que se ve en la lista, la consulta, la receta y la morbilidad."
    ],
    [
     "Aseguradora",
-    "Seguros El Roble",
-    "Copagos y reclamos."
+    "Particular o la aseguradora del paciente",
+    "Se propone como cobertura en la cita y en el cobro."
    ],
    [
     "Alergias",
-    "Ninguna conocida",
-    ""
+    "PENICILINA",
+    "Se muestra en rojo al abrir la consulta; si está vacío la historia clínica imprime «Ninguna conocida»."
    ]
   ],
   "elementos": [
@@ -2306,7 +2349,7 @@
       "Historia clínica",
       "Botón",
       "",
-      "Imprime los datos, antecedentes y consultas del paciente abierto."
+      "Aparece con un paciente abierto. Imprime datos, alergias, antecedentes personales, familiares, quirúrgicos, medicamentos crónicos y las consultas con su plan."
      ],
      [
       "Crear paciente / Guardar cambios",
@@ -2318,7 +2361,7 @@
       "Agendar cita",
       "Enlace",
       "",
-      "Abre la Agenda de citas."
+      "Enlace (con permiso de edición) que abre la Agenda de citas para darle cita al paciente."
      ]
     ]
    },
@@ -2394,7 +2437,7 @@
       "Correo",
       "Campo",
       "paciente@correo.com",
-      "Correo (se guarda en minúsculas tal como se escribe)."
+      "Correo electrónico; es el único dato personal que se guarda tal como se escribe (no se pasa a mayúsculas)."
      ],
      [
       "Dirección",
@@ -2549,7 +2592,7 @@
    ],
    [
     "Aseguradora",
-    "Particular / aseguradoras activas",
+    "Particular / aseguradoras registradas",
     "Particular",
     "Se propone como cobertura en la cita y en el cobro."
    ],
@@ -2557,7 +2600,7 @@
     "Estado del paciente",
     "ACTIVO / FALLECIDO",
     "ACTIVO",
-    "Los fallecidos no aparecen en las listas para agendar, cobrar o emitir documentos."
+    "Los fallecidos siguen en el expediente pero no aparecen en las listas para agendar, cobrar o emitir documentos."
    ],
    [
     "Mayúsculas",
@@ -2570,9 +2613,15 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso los campos quedan de solo lectura."
+   ],
+   [
+    "Historial",
+    "Últimas 50 consultas",
+    "—",
+    "El historial muestra hasta 50 consultas, de la más reciente a la más antigua."
    ]
   ],
-  "notaElementos": "Los antecedentes aparecen después de crear el paciente.",
+  "notaElementos": "Los antecedentes aparecen después de crear el paciente y se guardan con «Guardar cambios». Los pacientes se comparten con el módulo Hospital.",
   "ejemplo": {
    "titulo": "Ejemplo · Paciente y su historial de consultas",
    "columnas": [
@@ -2605,42 +2654,50 @@
   "puntos": [
    "Citas del día por médico con hora, paciente, servicio, consultorio, cobertura y estado.",
    "Espacios libres calculados con los horarios de los médicos: un clic en el espacio propone la cita.",
-   "Desde la cita se cambia el estado: confirmada, en espera, cancelada (con motivo) o no asistió."
+   "Desde la cita se cambia el estado: confirmada, en espera, cancelada (con motivo) o no asistió.",
+   "Para evitar traslapes agenda sobre un espacio libre: la lista solo ofrece horas que caben en el horario del médico y no chocan con otra cita suya (las canceladas y las de no asistió liberan el espacio)."
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Registros › Atención › Agenda de citas y elige la «Empresa» ({empresa}).",
    "Elige la «Fecha» (o usa «Día anterior» / «Día siguiente») y el «Médico» (o Todos).",
    "Revisa las citas del día y, abajo, los «Espacios libres según los horarios».",
    "Haz clic en un espacio libre o presiona «Nueva cita».",
-   "Escribe el «Paciente *» (expediente o nombre de la lista), el «Médico *», «Fecha», «Hora», «Minutos», «Consultorio», «Servicio», «Cobertura» y «Motivo».",
+   "Escribe el «Paciente *» y elígelo de la lista (expediente · nombre); completa «Médico *», «Fecha», «Hora», «Minutos», «Consultorio», «Servicio», «Cobertura» y «Motivo». Si el paciente no existe créalo antes en Pacientes y expediente clínico.",
    "Presiona «Agendar»: la cita queda PROGRAMADA.",
-   "Haz clic en una cita para modificarla («Guardar») o cambiar su estado con «Confirmada», «En espera», «Cancelada» o «No asistió».",
+   "Haz clic en una cita para modificarla («Guardar») o cambiar su estado con «Confirmada», «En espera», «Cancelada» (pide el motivo) o «No asistió»; «Cerrar» oculta el formulario.",
    "Exporta la agenda del día con «PDF» o «Excel»."
   ],
   "ejemplo": {
    "columnas": [
     "Hora",
+    "Médico",
     "Paciente",
     "Servicio",
+    "Consultorio",
     "Cobertura",
     "Estado"
    ],
    "filas": [
     [
      "08:00",
-     "Sofía Hernández",
-     "Consulta pediatría",
-     "Seguros El Roble",
-     "Confirmada"
+     "DRA. PEDIATRA",
+     "2310 · SOFÍA HERNÁNDEZ",
+     "CONSULTA PEDIATRÍA",
+     "CONSULTORIO 2",
+     "SEGUROS ASEGURADORA A",
+     "CONFIRMADA"
     ],
     [
      "08:20",
-     "Diego Ramos",
-     "Consulta pediatría",
+     "DRA. PEDIATRA",
+     "2311 · DIEGO RAMOS (primera vez)",
+     "CONSULTA PEDIATRÍA",
+     "CONSULTORIO 2",
      "Particular",
-     "Programada"
+     "PROGRAMADA"
     ]
-   ]
+   ],
+   "nota": "Debajo aparecen como espacios libres 08:40, 09:00… de la misma médica según su horario de lunes de 08:00 a 12:00 cada 20 minutos."
   },
   "elementos": [
    {
@@ -2737,7 +2794,7 @@
       "Paciente *",
       "Campo",
       "1024 · ANA LÓPEZ PÉREZ",
-      "Paciente buscado por expediente, nombre o DPI en la lista de pacientes de Pacientes y expediente clínico."
+      "Paciente elegido de la lista (expediente · nombre; no incluye fallecidos). Si no se elige de la lista avisa «Elige el paciente de la lista (o créalo en Pacientes y expediente)»."
      ],
      [
       "Médico *",
@@ -2797,7 +2854,7 @@
       "Confirmada / En espera / Cancelada / No asistió",
       "Botón",
       "",
-      "Cambian el estado (al cancelar pide el motivo)."
+      "Solo en una cita ya guardada; muestran los estados distintos al actual. Cancelada pide el motivo de cancelación."
      ],
      [
       "Cerrar",
@@ -2861,7 +2918,7 @@
       "Espacio libre",
       "Botón",
       "10:00 · DRA. ANA",
-      "Hora y médico disponibles (hasta 80); abre la cita prellenada."
+      "Hora y médico disponibles (se muestran hasta 80); abre la cita prellenada con médico, hora, duración, consultorio del horario y el servicio de consulta."
      ]
     ]
    }
@@ -2896,6 +2953,12 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso no aparece «Nueva cita»."
+   ],
+   [
+    "Espacios libres",
+    "Calculados",
+    "—",
+    "Se generan con los bloques activos del día de la semana; un espacio se descarta si choca con una cita del médico que no esté CANCELADA ni NO ASISTIÓ."
    ]
   ]
  },
@@ -2908,8 +2971,8 @@
   "pasos": [
    "Entra a Clínicas Médicas › Registros › Atención › Recepción y signos vitales y elige la «Empresa» ({empresa}).",
    "Revisa las citas de hoy; usa «Actualizar» para refrescar la sala de espera.",
-   "Cuando el paciente llega presiona «Llegó»: la cita pasa a EN ESPERA y empieza a contar la espera.",
-   "Presiona «Signos» y escribe peso, talla, presión, frecuencias, temperatura, saturación, glucosa y el «Motivo de consulta».",
+   "Cuando el paciente llega presiona «Llegó»: la cita pasa a EN ESPERA, empieza a contar la espera y se abre de una vez el formulario de signos.",
+   "Escribe peso, talla, presión, frecuencias, temperatura, saturación, glucosa y el «Motivo de consulta» (si ya lo cerraste, ábrelo con «Signos»).",
    "Presiona «Guardar signos»: el aviso muestra el IMC.",
    "Cuando el médico lo llame presiona «Pasar»: se abre la consulta y la cita queda EN CONSULTA.",
    "Con el enlace «Consulta» vas a la consulta médica del paciente."
@@ -2918,21 +2981,33 @@
    "columnas": [
     "Hora",
     "Paciente",
-    "Peso",
-    "Talla",
-    "T °C",
+    "Médico",
+    "Llegó",
+    "Espera",
+    "Signos",
     "Estado"
    ],
    "filas": [
     [
      "08:00",
-     "Sofía Hernández",
-     "14.2 kg",
-     "96 cm",
-     "38.1",
-     "En consulta"
+     "2310 · SOFÍA HERNÁNDEZ",
+     "DRA. PEDIATRA",
+     "07:52",
+     "12 min",
+     "Sí",
+     "EN CONSULTA"
+    ],
+    [
+     "08:20",
+     "2311 · DIEGO RAMOS",
+     "DRA. PEDIATRA",
+     "08:15",
+     "9 min",
+     "",
+     "EN ESPERA"
     ]
-   ]
+   ],
+   "nota": "Signos de Sofía: peso 14.2 kg, talla 96 cm, temperatura 38.1 °C → al guardar el aviso dice «Signos guardados · IMC 15.4»."
   },
   "elementos": [
    {
@@ -3147,6 +3222,12 @@
     "peso ÷ (talla en m)²",
     "—",
     "Se informa al guardar y se alerta en la consulta si es menor de 18.5 o de 30 en adelante."
+   ],
+   [
+    "Consulta",
+    "Se crea sola",
+    "—",
+    "«Guardar signos» o «Pasar» crean la consulta de la cita si aún no existe (con el médico y el motivo de la cita); no se duplica."
    ]
   ]
  },
@@ -3158,14 +3239,14 @@
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Registros › Atención › Consulta médica y elige la «Empresa» ({empresa}).",
-   "Elige la «Fecha» y el «Médico»; haz clic en la consulta del paciente (o «Consulta sin cita» y escribe el expediente).",
+   "Elige la «Fecha» y el «Médico»; haz clic en la consulta del paciente en la lista (llegan desde Recepción con «Pasar»). Para un paciente sin cita usa «Consulta sin cita» y escribe su número de expediente.",
    "Revisa la alerta de alergias, los signos vitales y las consultas anteriores.",
    "Elige una «Plantilla» para precargar historia, examen físico y plan (solo llena lo vacío).",
    "Escribe «S · Motivo de consulta», «S · Historia de la enfermedad actual», «O · Examen físico», «P · Plan», «Indicaciones al paciente» y «Próxima cita».",
    "En «Agregar diagnóstico» elige el CIE-10, su «Tipo» y «Condición» y presiona «Agregar» (el primero queda PRINCIPAL).",
    "En la receta elige el «Medicamento» (propone dosis y vía), completa «Frecuencia», «Duración», «Cantidad» y presiona «Agregar».",
    "En «Ordenar» elige el examen o escribe la interconsulta / referencia y presiona «Agregar».",
-   "Presiona «Guardar»; al terminar «Cerrar consulta» (ya no se podrá modificar y la cita queda atendida).",
+   "Presiona «Guardar»; al terminar «Cerrar consulta» y confirma: se guarda la nota, la consulta queda CERRADA (ya no se puede modificar) y la cita pasa a ATENDIDA.",
    "Usa «Imprimir receta», «Imprimir órdenes», «Ir a cobro», «Constancia» o «Trasladar a hospitalización»."
   ],
   "ejemplo": {
@@ -3175,24 +3256,28 @@
     "Dosis",
     "Frecuencia",
     "Duración",
+    "Vía",
     "Cantidad"
    ],
    "filas": [
     [
-     "Amoxicilina 250 mg/5 ml",
-     "5 ml",
-     "Cada 8 h",
-     "7 días",
-     "1 frasco"
+     "AMOXICILINA 250 MG/5 ML SUSPENSIÓN",
+     "5 ML",
+     "CADA 8 HORAS",
+     "7 DÍAS",
+     "ORAL",
+     "1 FRASCO"
     ],
     [
-     "Acetaminofén 160 mg/5 ml",
-     "6 ml",
-     "Cada 6 h si fiebre",
-     "3 días",
-     "1 frasco"
+     "ACETAMINOFÉN 160 MG/5 ML JARABE",
+     "6 ML",
+     "CADA 6 HORAS SI HAY FIEBRE",
+     "3 DÍAS",
+     "ORAL",
+     "1 FRASCO"
     ]
-   ]
+   ],
+   "nota": "La receta impresa lleva el diagnóstico (J06.9), las indicaciones, la próxima cita y la firma con el colegiado del médico."
   },
   "campos": [
    [
@@ -3242,7 +3327,7 @@
       "Consulta sin cita",
       "Botón",
       "",
-      "Pide el expediente y abre una consulta nueva con el médico filtrado (o el primero activo)."
+      "Pide el número de expediente y abre una consulta nueva de hoy con el médico filtrado (o el primero activo). Requiere permiso de edición."
      ]
     ]
    },
@@ -3481,7 +3566,7 @@
       "Imprimir órdenes",
       "Botón",
       "",
-      "Orden de exámenes y procedimientos."
+      "Orden de exámenes y procedimientos; si la consulta no tiene órdenes avisa «La consulta no tiene órdenes»."
      ],
      [
       "Ir a cobro",
@@ -3499,7 +3584,18 @@
       "Trasladar a hospitalización",
       "Botón",
       "",
-      "Abre la admisión en el módulo Hospital con los diagnósticos."
+      "Pide confirmación y abre en Hospital una admisión tipo HOSPITALIZACIÓN con el médico, los diagnósticos y la aseguradora del paciente; la cama se asigna en Admisión. No cierra la consulta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Consultas anteriores",
+    "filas": [
+     [
+      "Consultas anteriores",
+      "Texto",
+      "04/11/{anio}: FIEBRE Y TOS — J06.9",
+      "Las últimas 5 consultas del paciente con su motivo y códigos CIE-10."
      ]
     ]
    }
@@ -3534,6 +3630,18 @@
     "Admisión tipo HOSPITALIZACIÓN",
     "—",
     "Crea la admisión con médico, diagnósticos y aseguradora del paciente; la cama se asigna en Hospital."
+   ],
+   [
+    "Plantilla",
+    "Plantillas activas",
+    "—",
+    "Solo aparece si hay plantillas activas y la consulta está ABIERTA; llena historia, examen físico y plan solo si están vacíos."
+   ],
+   [
+    "Diagnóstico fuera del catálogo",
+    "—",
+    "—",
+    "Si el código no está en el CIE-10 activo avisa que lo elijas de la lista o lo agregues en Catálogos › Diagnósticos CIE-10."
    ]
   ]
  },
@@ -3552,17 +3660,35 @@
   ],
   "ejemplo": {
    "columnas": [
-    "Orden",
+    "Consulta",
+    "Fecha",
     "Paciente",
-    "Estudio",
-    "Estado"
+    "Médico",
+    "Tipo",
+    "Examen",
+    "Estado",
+    "Resultado"
    ],
    "filas": [
     [
-     "ORD-221",
-     "Sofía Hernández",
-     "Hematología completa",
-     "Con resultado"
+     "358",
+     "10/11/{anio}",
+     "2310 · SOFÍA HERNÁNDEZ",
+     "DRA. PEDIATRA",
+     "LABORATORIO",
+     "HEMATOLOGÍA COMPLETA",
+     "CON RESULTADO",
+     "HB 12.1 G/DL, LEUCOCITOS 11,200"
+    ],
+    [
+     "361",
+     "10/11/{anio}",
+     "1024 · PACIENTE EJEMPLO",
+     "DR. INTERNISTA",
+     "INTERCONSULTA",
+     "INTERCONSULTA A CARDIOLOGÍA",
+     "PENDIENTE",
+     ""
     ]
    ]
   },
@@ -3609,7 +3735,7 @@
       "Resultado",
       "Botón",
       "",
-      "Pide el resultado en texto y deja la orden CON RESULTADO."
+      "En toda orden que aún no tiene resultado: pide el resultado en texto, lo guarda con la fecha de hoy y deja la orden CON RESULTADO."
      ],
      [
       "Realizada",
@@ -3714,6 +3840,12 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso no aparecen «Resultado» ni «Realizada»."
+   ],
+   [
+    "Origen de las órdenes",
+    "Consulta médica",
+    "—",
+    "Las órdenes se crean en la consulta («Ordenar» o interconsulta); aquí solo se da seguimiento y resultado. El resultado se ve en la consulta del paciente."
    ]
   ]
  },
@@ -3734,18 +3866,23 @@
   "campos": [
    [
     "Tipo",
-    "Incapacidad",
-    ""
+    "INCAPACIDAD",
+    "CERTIFICADO MÉDICO, INCAPACIDAD, REFERENCIA o CONSTANCIA DE ASISTENCIA."
    ],
    [
     "Días",
     "3",
-    ""
+    "Días de reposo (solo incapacidad)."
    ],
    [
     "Desde / Hasta",
-    "17/11 · 19/11/{anio}",
-    ""
+    "17/11/{anio} · 19/11/{anio}",
+    "Período de la incapacidad; «Desde» se propone con la fecha de hoy."
+   ],
+   [
+    "Destino (referencia)",
+    "NEUMOLOGÍA PEDIÁTRICA",
+    "Especialidad o centro al que se refiere (solo referencia)."
    ]
   ],
   "elementos": [
@@ -3802,7 +3939,7 @@
       "Médico",
       "Lista",
       "DRA. ANA LÓPEZ",
-      "Firma el documento."
+      "Médico activo que firma; se imprime con su colegiado."
      ],
      [
       "Días",
@@ -3844,7 +3981,7 @@
       "Proponer texto",
       "Botón",
       "",
-      "Arma el texto según el tipo y los datos."
+      "Arma el texto según el tipo con el nombre del paciente, días, fechas, destino y diagnóstico (pide elegir antes el paciente)."
      ],
      [
       "Emitir",
@@ -3932,6 +4069,18 @@
     "Últimos 300",
     "—",
     "Muestra los 300 documentos más recientes."
+   ],
+   [
+    "Texto propuesto",
+    "Según el tipo",
+    "—",
+    "Certificado: buen estado de salud; Incapacidad: reposo por días y fechas; Referencia: destino y diagnóstico; Constancia de asistencia: asistió a consulta en la fecha de hoy."
+   ],
+   [
+    "Corrección",
+    "Sin anulación en pantalla",
+    "—",
+    "El documento emitido no se modifica; si hubo un error emite uno nuevo (el número siguiente)."
    ]
   ],
   "ejemplo": {
@@ -3986,28 +4135,58 @@
   "pasos": [
    "Entra a Clínicas Médicas › Registros › Caja › Cobro de consulta y elige la «Empresa» ({empresa}).",
    "Elige la «Fecha»; arriba aparecen los «Atendidos sin cobrar»: haz clic en uno para cargar su cita.",
-   "O escribe el «Paciente» en el formulario para un cobro sin cita.",
+   "O escribe el «Paciente» en el formulario para un cobro sin cita y agrega sus servicios con «Agregar servicio».",
    "Revisa la «Cobertura» (Particular o aseguradora con su coaseguro %).",
    "Ajusta las líneas: «Servicio», «Médico», «Paquete» (si usa una sesión), «Cant.» y «Bodega (insumo)»; usa «Agregar servicio» para más líneas.",
    "Elige la «Forma de pago», escribe la «Referencia», el «NIT», el «Nombre factura» y la «Factura (DTE)» si ya existe.",
-   "Presiona «Cobrar Q …»: se registra el cobro y se imprime el recibo.",
-   "Reimprime con el botón de impresora o «Anular» (pide motivo) mientras la caja no esté cerrada."
+   "Presiona «Cobrar Q …» (el monto es la parte del paciente): se registra el cobro, el aviso muestra la parte del paciente y la de la aseguradora y se imprime el recibo.",
+   "Reimprime con el botón de impresora; «Anular» (pide motivo) solo aparece en cobros PAGADOS que aún no están en un cierre de caja."
   ],
   "resultado": {
+   "titulo": "Ejemplo · Cobro con aseguradora",
    "columnas": [
     "Servicio",
+    "Médico",
+    "Cant.",
     "Precio",
-    "Copago paciente",
-    "A la aseguradora"
+    "Paciente",
+    "Aseguradora"
    ],
    "filas": [
     [
-     "Consulta pediatría",
-     "Q 350.00",
-     "Q 100.00",
-     "Q 250.00"
+     "CONSULTA PEDIATRÍA (tarifa con copago Q 100.00)",
+     "DRA. PEDIATRA",
+     "1",
+     "350.00",
+     "100.00",
+     "250.00"
+    ],
+    [
+     "NEBULIZACIÓN (sin tarifa, coaseguro 20 %)",
+     "DRA. PEDIATRA",
+     "1",
+     "120.00",
+     "24.00",
+     "96.00"
+    ],
+    [
+     "CONSULTA DE CONTROL (sesión de paquete)",
+     "DRA. PEDIATRA",
+     "1",
+     "250.00",
+     "0.00",
+     "0.00"
     ]
-   ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "124.00",
+    "346.00"
+   ],
+   "nota": "El botón dice «Cobrar Q 124.00»; los Q 346.00 de la aseguradora se cobran con el reclamo. La sesión del paquete no se cobra porque ya se pagó al vender el paquete."
   },
   "elementos": [
    {
@@ -4091,7 +4270,7 @@
      [
       "Cobertura",
       "Lista",
-      "SEGUROS EL ROBLE (coaseguro 20 %)",
+      "SEGUROS EJEMPLO, S.A. (coaseguro 20 %)",
       "Particular o aseguradora."
      ],
      [
@@ -4122,7 +4301,7 @@
       "Factura (DTE)",
       "Campo",
       "FE-1250",
-      "Número de factura, si ya se emitió."
+      "Número de la factura electrónica emitida para este cobro; se guarda en el cobro y se imprime en el recibo."
      ]
     ]
    },
@@ -4175,7 +4354,7 @@
       "Bodega (insumo)",
       "Lista",
       "Sin descargar",
-      "Solo si el servicio tiene producto: bodega de la que se descarga."
+      "Aparece si el servicio tiene producto de inventario (tipo INSUMO o «Cant. insumo» mayor que cero): elige la bodega de la que se descarga; «Sin descargar» no mueve inventario."
      ],
      [
       "Quitar (basurero)",
@@ -4238,7 +4417,7 @@
      [
       "Cobertura",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Cobertura."
      ],
      [
@@ -4328,6 +4507,18 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso solo se consulta el listado."
+   ],
+   [
+    "Cálculo de la parte del paciente",
+    "Por línea",
+    "—",
+    "Particular: paga todo. Con tarifa: copago × cantidad (sin pasar del total). Sin tarifa: total × coaseguro % de la aseguradora. La aseguradora paga el resto."
+   ],
+   [
+    "Atendidos sin cobrar",
+    "Citas ATENDIDA o EN CONSULTA de la fecha",
+    "—",
+    "Aparecen hasta que tienen un cobro PAGADO; al elegir uno se cargan la cobertura de la cita y la línea con su servicio y médico."
    ]
   ]
  },
@@ -4352,26 +4543,27 @@
   "campos": [
    [
     "Paciente",
-    "Ana María García",
-    ""
+    "1025 · PACIENTE DE EJEMPLO",
+    "Paciente del expediente (obligatorio)."
    ],
    [
     "Origen",
-    "Hospitalización",
-    "Externo, consulta, emergencia."
+    "HOSPITAL",
+    "CLÍNICA, HOSPITAL, EMERGENCIA o EXTERNO."
    ],
    [
     "Prueba o perfil",
-    "Química básica",
-    ""
+    "PERFIL · QB · Química básica",
+    "Un perfil agrega todas sus pruebas."
    ],
    [
     "Validado por",
-    "QB. Marta Díaz",
-    "Químico biólogo."
+    "QB. RESPONSABLE DEL LABORATORIO",
+    "Químico biólogo que firma el informe."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Pruebas y resultados de la orden",
    "columnas": [
     "Prueba",
     "Resultado",
@@ -4381,20 +4573,28 @@
    ],
    "filas": [
     [
-     "Glucosa",
+     "GLU · Glucosa en ayunas",
      "182",
      "mg/dL",
-     "70–100",
+     "70 – 100",
      "ALTO"
     ],
     [
-     "Hemoglobina",
+     "HB · Hemoglobina",
      "13.4",
      "g/dL",
-     "12–16",
-     ""
+     "12 – 16",
+     "NORMAL"
+    ],
+    [
+     "K · Potasio",
+     "6.8",
+     "mEq/L",
+     "3.5 – 5.1",
+     "CRÍTICO"
     ]
-   ]
+   ],
+   "nota": "El potasio supera el límite «Crítico >» del catálogo: la alerta CRÍTICO avisa para llamar de inmediato al médico que solicita. El informe impreso resalta los valores que no son normales."
   },
   "elementos": [
    {
@@ -5889,29 +6089,31 @@
   "campos": [
    [
     "A nombre de",
-    "Ana María García",
-    ""
+    "PACIENTE DE EJEMPLO",
+    "Se llena al elegir el paciente; obligatorio."
    ],
    [
     "Paquete quirúrgico",
-    "Colecistectomía laparoscópica",
-    ""
+    "PAQUETE COLECISTECTOMÍA · Q 18,500.00",
+    "Propone procedimiento, detalle y total."
    ],
    [
     "Vigencia (días)",
     "15",
-    ""
+    "Calcula la fecha «Vence»."
    ],
    [
     "Total Q",
-    "Q 18,500.00",
-    ""
+    "18,500.00",
+    "Suma de los valores del detalle."
    ]
   ],
   "ejemplo": {
+   "titulo": "Ejemplo · Cotización de {empresa}",
    "columnas": [
     "No.",
-    "Paciente",
+    "Fecha",
+    "A nombre de",
     "Paquete / procedimiento",
     "Total Q",
     "Vence",
@@ -5919,14 +6121,25 @@
    ],
    "filas": [
     [
-     "COT-0088",
-     "Ana María García",
-     "Colecistectomía laparoscópica",
-     "Q 18,500.00",
-     "30/11/{anio}",
+     "88",
+     "{hoy}",
+     "PACIENTE DE EJEMPLO",
+     "PAQUETE COLECISTECTOMÍA",
+     "18,500.00",
+     "(fecha + 15 días)",
+     "EMITIDA"
+    ],
+    [
+     "87",
+     "01/11/{anio}",
+     "PACIENTE DE EJEMPLO 2",
+     "PAQUETE CESÁREA",
+     "14,300.00",
+     "16/11/{anio}",
      "ACEPTADA"
     ]
-   ]
+   ],
+   "nota": "Detalle propuesto por el paquete: «Paquete PAQUETE COLECISTECTOMÍA; 18500», «Incluye: …; 0» y «Excluye: …; 0». Una EMITIDA cuya fecha de vencimiento ya pasó se muestra VENCIDA."
   },
   "elementos": [
    {
@@ -6070,7 +6283,7 @@
      [
       "Aseguradora",
       "Lista",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO",
       "Aseguradora del paciente."
      ],
      [
@@ -6199,13 +6412,13 @@
    "Escribe la fecha «Solicitada» y el «Monto solicitado Q».",
    "Cuando responda la aseguradora escribe «No. de autorización», «Monto autorizado Q» y «Vence», y cambia el «Estado».",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
-   "«Imprimir» saca la carta con sus datos.",
+   "Con la carta abierta, «Imprimir» saca la ficha de la solicitud con todos sus datos.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
    [
     "Aseguradora / Plan",
-    "Seguros El Roble · Oro",
+    "Seguros Ejemplo · Oro",
     ""
    ],
    [
@@ -6241,7 +6454,7 @@
      "142",
      "12/11/{anio}",
      "ANA MARÍA GARCÍA LÓPEZ",
-     "Seguros El Roble",
+     "Seguros Ejemplo",
      "Colecistectomía laparoscópica",
      "18,500.00",
      "16,650.00",
@@ -6251,7 +6464,7 @@
      "143",
      "13/11/{anio}",
      "CARLOS ESTUARDO MÉNDEZ",
-     "Aseguradora Los Volcanes",
+     "Aseguradora Modelo",
      "Artroscopía de rodilla",
      "24,000.00",
      "",
@@ -6261,7 +6474,7 @@
      "144",
      "14/11/{anio}",
      "MARTA JULIA PÉREZ SOTO",
-     "Seguros El Roble",
+     "Seguros Ejemplo",
      "Histerectomía abdominal",
      "21,300.00",
      "15,000.00",
@@ -6392,13 +6605,13 @@
      [
       "Aseguradora *",
       "Lista",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO",
       "Aseguradora."
      ],
      [
       "Plan",
       "Lista",
-      "SEGUROS EL ROBLE · PLAN ORO",
+      "SEGUROS EJEMPLO · PLAN ORO",
       "Plan del catálogo de convenios."
      ],
      [
@@ -6487,7 +6700,7 @@
      [
       "Aseguradora",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO",
       "Aseguradora."
      ],
      [
@@ -6557,31 +6770,43 @@
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Procesos › Clínica › Confirmación de citas y lista de espera y elige la «Empresa» ({empresa}).",
-   "En «Citas del» elige la fecha (por omisión mañana).",
-   "Llama a cada paciente y presiona «Confirmó» o «Canceló» (pide el motivo); al cancelar avisa si hay lista de espera.",
-   "Presiona «Agregar a lista de espera» y escribe «Paciente», «Especialidad», «Médico», «Preferencia» y «Prioridad»; presiona «Agregar».",
-   "En la lista de espera usa «Agendar» (marca AGENDADO y abre la agenda) o «Descartar».",
-   "Presiona «Marcar no asistió (n)» para cerrar las citas pasadas que quedaron programadas o confirmadas.",
-   "Exporta las citas por confirmar con «PDF» o «Excel»."
+   "En «Citas del» elige la fecha (por omisión mañana); la tabla muestra la hora, el paciente con su teléfono del expediente, el médico, el motivo y el estado.",
+   "Llama a cada paciente PROGRAMADO y presiona «Confirmó» (pasa a CONFIRMADA) o «Canceló» (escribe el motivo de la cancelación y pasa a CANCELADA).",
+   "Si cancelas y hay pacientes en espera, el sistema avisa «Cita cancelada: hay pacientes en lista de espera para ese espacio»: ofrécele el espacio al de mayor prioridad.",
+   "Para anotar a alguien en espera presiona «Agregar a lista de espera», escribe «Paciente», «Especialidad», «Médico» (o Cualquiera), «Preferencia» y «Prioridad» y presiona «Agregar».",
+   "En la lista de espera presiona «Agendar» (marca AGENDADO y abre la Agenda de citas para darle la cita) o «Descartar» (marca DESCARTADO).",
+   "Si aparece «Marcar no asistió (n)», presiónalo y confirma: las citas de días anteriores que quedaron PROGRAMADAS o CONFIRMADAS pasan a NO ASISTIÓ.",
+   "Exporta las citas por confirmar con «PDF» o «Excel» (por ejemplo, para la lista de llamadas de recepción)."
   ],
   "ejemplo": {
+   "titulo": "Citas por confirmar de mañana en {empresa}",
    "columnas": [
     "Hora",
     "Paciente",
-    "Estado"
+    "Teléfono",
+    "Médico",
+    "Estado",
+    "Acción"
    ],
    "filas": [
     [
      "08:00",
-     "Sofía Hernández",
+     "1024 · PACIENTE DE EJEMPLO UNO",
+     "5555-1234",
+     "DRA. MÉDICO GENERAL",
+     "PROGRAMADA → CONFIRMADA",
      "Confirmó"
     ],
     [
      "08:20",
-     "Diego Ramos",
-     "Canceló → lista de espera"
+     "1030 · PACIENTE DE EJEMPLO DOS",
+     "5555-4321",
+     "DRA. MÉDICO GENERAL",
+     "PROGRAMADA → CANCELADA",
+     "Canceló (motivo: viaje) → se ofrece a la lista de espera"
     ]
-   ]
+   ],
+   "nota": "Los botones «Confirmó» y «Canceló» solo aparecen en las citas PROGRAMADAS."
   },
   "elementos": [
    {
@@ -6825,6 +7050,18 @@
     "Citas antes de hoy en PROGRAMADA o CONFIRMADA",
     "—",
     "Se cierran en bloque y cuentan para el ausentismo de los reportes."
+   ],
+   [
+    "Motivo de cancelación",
+    "Texto libre",
+    "Vacío",
+    "Se guarda en la cita al presionar «Canceló»."
+   ],
+   [
+    "Permiso de edición",
+    "Con permiso / solo lectura",
+    "Según el rol",
+    "Sin permiso no aparecen «Agregar a lista de espera», «Marcar no asistió», «Confirmó», «Canceló», «Agendar» ni «Descartar»; solo se consulta y exporta."
    ]
   ]
  },
@@ -6834,30 +7071,41 @@
    "Control de sesiones usadas, monto reconocido, saldo por reconocer, vencimiento y estado; se resaltan los que vencen en menos de 15 días."
   ],
   "pasos": [
+   "Registra antes los paquetes en Clínicas Médicas › Catálogos › Servicios, tarifas y paquetes (servicio de cada sesión, sesiones, precio y vigencia en días).",
    "Entra a Clínicas Médicas › Procesos › Clínica › Paquetes y membresías y elige la «Empresa» ({empresa}).",
-   "En «Vender paquete» escribe el «Paciente» y elige el «Paquete».",
-   "Elige la «Forma de pago» y escribe la «Referencia» y la «Factura» si ya se emitió.",
-   "Presiona «Vender»: el paquete queda ACTIVO y su monto como ingreso diferido.",
-   "Cada sesión se usa en Cobro de consulta, columna «Paquete», y reconoce su parte del ingreso.",
-   "Revisa sesiones, montos y vencimientos en el listado; expórtalo con «PDF» o «Excel»."
+   "En «Vender paquete» escribe el «Paciente» y elige el «Paquete» (la lista muestra nombre, sesiones y precio de los paquetes activos).",
+   "Elige la «Forma de pago» y escribe la «Referencia» (voucher, transferencia o cheque) y la «Factura» si ya se emitió.",
+   "Presiona «Vender»: el paquete queda ACTIVO, se cobra completo y su monto queda como ingreso diferido.",
+   "Cada sesión se usa en Registros › Caja › Cobro de consulta: en la línea del servicio elige en la columna «Paquete» el «No. n (x disp.)»; esa línea no se cobra al paciente y reconoce su parte del ingreso.",
+   "Revisa sesiones usadas, monto reconocido, saldo por reconocer y vencimientos (se resaltan los que vencen en menos de 15 días); exporta con «PDF» o «Excel»."
   ],
   "ejemplo": {
+   "titulo": "Paquete vendido en {empresa}",
    "columnas": [
+    "No.",
+    "Fecha",
     "Paciente",
     "Paquete",
     "Sesiones",
-    "Usadas",
-    "Vence"
+    "Monto Q",
+    "Reconocido Q",
+    "Por reconocer Q",
+    "Estado"
    ],
    "filas": [
     [
-     "Diego Ramos",
-     "Terapia respiratoria x 10",
-     "10",
-     "3",
-     "15/02/2026"
+     "41",
+     "{hoy}",
+     "1024 · PACIENTE DE EJEMPLO",
+     "TERAPIA RESPIRATORIA X 10",
+     "3 de 10",
+     "1,500.00",
+     "450.00",
+     "1,050.00",
+     "ACTIVO"
     ]
-   ]
+   ],
+   "nota": "Cada sesión reconoce Q 150.00 (precio ÷ sesiones)."
   },
   "elementos": [
    {
@@ -7048,39 +7296,64 @@
     "CLI_INGRESO_DIFERIDO",
     "—",
     "La venta va al ingreso diferido y cada sesión lo traslada al ingreso por consultas."
+   ],
+   [
+    "Mensaje sin paquetes",
+    "—",
+    "—",
+    "Si no hay paquetes activos, «Vender» pide registrarlos en Catálogos › Servicios, tarifas y paquetes."
+   ],
+   [
+    "Permiso de edición",
+    "Con permiso / solo lectura",
+    "Según el rol",
+    "Sin permiso no aparece el formulario «Vender paquete»; solo se consulta y exporta."
    ]
   ]
  },
  "cli-caja": {
   "puntos": [
-   "Cobros pagados del día que aún no tienen cierre, separados por forma de pago.",
+   "Cobros PAGADOS de la fecha que aún no tienen cierre, separados por forma de pago (efectivo, tarjeta y transferencia en indicadores; el total incluye cheques).",
    "Cada cajero cierra sus cobros: registra el efectivo contado y queda la diferencia; historial de los últimos 60 cierres."
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Procesos › Clínica › Cierre de caja diario y elige la «Empresa» ({empresa}).",
-   "Elige la «Fecha» de los cobros a cerrar.",
-   "Revisa los indicadores por forma de pago y los cajeros con cobros pendientes.",
-   "Cuenta el efectivo y escríbelo en «Efectivo contado Q»; agrega «Observaciones».",
-   "Presiona «Cerrar mi caja»: se cierran tus cobros y se registra la diferencia.",
-   "Revisa el historial (las diferencias se resaltan) y deposita el efectivo en Procesos › Integración financiera › Depósito de cierres de caja."
+   "Elige la «Fecha» de los cobros a cerrar (por omisión hoy).",
+   "Revisa los indicadores por forma de pago y, en la nota, los cajeros que tienen cobros pendientes de cierre.",
+   "Cuenta el efectivo físico y escríbelo en «Efectivo contado Q»; agrega «Observaciones» si hay novedades.",
+   "Presiona «Cerrar mi caja»: se cierran tus cobros de esa fecha y aparece «Caja cerrada: n cobro(s) por Q …».",
+   "Revisa el historial de cierres (las filas con diferencia se resaltan) y expórtalo con «PDF» (firmas Cajero y Revisado por) o «Excel».",
+   "Deposita el efectivo y los cheques en Clínicas Médicas › Procesos › Integración financiera › Depósito de cierres de caja."
   ],
   "resultado": {
+   "titulo": "Cierre de caja de {usuario} en {empresa}",
    "columnas": [
+    "Fecha",
     "Cajero",
+    "Cobros",
     "Efectivo",
     "Tarjeta",
+    "Transferencia",
+    "Cheque",
+    "Total",
     "Contado",
     "Diferencia"
    ],
    "filas": [
     [
+     "{hoy}",
      "{usuario}",
-     "Q 1,450.00",
-     "Q 2,100.00",
-     "Q 1,450.00",
-     "Q 0.00"
+     "18",
+     "1,450.00",
+     "2,100.00",
+     "700.00",
+     "0.00",
+     "4,250.00",
+     "1,450.00",
+     "0.00"
     ]
-   ]
+   ],
+   "nota": "Si se contaran Q 1,440.00 la diferencia sería −10.00 y la fila se resaltaría."
   },
   "elementos": [
    {
@@ -7259,6 +7532,18 @@
     "Cajero, Revisado por",
     "—",
     "Se imprimen al pie del historial."
+   ],
+   [
+    "Anulación de cobros",
+    "Cobro sin cierre / con cierre",
+    "—",
+    "En Cobro de consulta solo se pueden anular cobros PAGADOS que aún no están en un cierre."
+   ],
+   [
+    "Permiso de edición",
+    "Con permiso / solo lectura",
+    "Según el rol",
+    "Sin permiso, o sin cobros pendientes, no aparecen «Efectivo contado Q» ni «Cerrar mi caja»."
    ]
   ]
  },
@@ -7268,30 +7553,33 @@
    "Se descuenta la participación de la clínica (% del médico) y la retención de ISR sobre el resto; «Liquidar» crea la liquidación y «Pagada» registra la referencia del pago."
   ],
   "pasos": [
+   "Revisa en Clínicas Médicas › Catálogos › Médicos, especialidades y horarios el % de participación de la clínica y el % de retención de ISR de cada médico, y en Servicios cuáles llevan honorario.",
    "Entra a Clínicas Médicas › Procesos › Clínica › Liquidación de honorarios y elige la «Empresa» ({empresa}).",
-   "Elige «Desde» y «Hasta» (por omisión el mes en curso).",
-   "Revisa por médico el bruto, la parte de la clínica, la retención de ISR y el líquido.",
-   "Presiona «Liquidar» en el médico: se crea la liquidación CALCULADA con sus cobros.",
-   "Al pagar presiona «Pagada» y escribe la referencia (cheque o transferencia).",
-   "Exporta el historial de liquidaciones con «PDF» o «Excel»."
+   "Elige «Desde» y «Hasta» (por omisión del primer día del mes a hoy).",
+   "Revisa en la tabla de pendientes, por médico, el «Bruto Q», la parte de la «Clínica Q», la «Ret. ISR Q» y el «Líquido Q».",
+   "Presiona «Liquidar» en el médico: se crea la liquidación CALCULADA con sus cobros del período y esas líneas ya no vuelven a salir como pendientes.",
+   "Al pagarle presiona «Pagada» y escribe la referencia (cheque o transferencia): queda PAGADA con la fecha de hoy y la referencia se muestra en la fila.",
+   "Exporta el historial de liquidaciones con «PDF» (firmas Elaborado por y Médico) o «Excel»."
   ],
   "resultado": {
+   "titulo": "Liquidación de honorarios de {mes} en {empresa}",
    "columnas": [
     "Médico",
-    "Bruto",
-    "Clínica",
-    "Ret. ISR",
-    "Líquido"
+    "Bruto Q",
+    "Clínica Q",
+    "Ret. ISR Q",
+    "Líquido Q"
    ],
    "filas": [
     [
-     "Dra. Elena Paz",
-     "Q 5,000.00",
-     "Q 1,500.00",
-     "Q 175.00",
-     "Q 3,325.00"
+     "DRA. MÉDICO DE EJEMPLO",
+     "5,000.00",
+     "1,500.00",
+     "175.00",
+     "3,325.00"
     ]
-   ]
+   ],
+   "nota": "Clínica 30 % de 5,000.00 = 1,500.00; ISR 5 % de 3,500.00 = 175.00; líquido 5,000.00 − 1,500.00 − 175.00 = 3,325.00."
   },
   "elementos": [
    {
@@ -7472,6 +7760,12 @@
   ],
   "parametros": [
    [
+    "Líneas que entran",
+    "Cobros PAGADOS de servicios con médico y sin liquidar",
+    "—",
+    "La venta de un paquete no entra; sí las sesiones de paquete reconocidas (columna reconocido)."
+   ],
+   [
     "Período",
     "Desde / Hasta",
     "Mes en curso hasta hoy",
@@ -7500,6 +7794,12 @@
     "Elaborado por, Médico",
     "—",
     "Se imprimen al pie."
+   ],
+   [
+    "Permiso de edición",
+    "Con permiso / solo lectura",
+    "Según el rol",
+    "Sin permiso no aparecen «Liquidar» ni «Pagada»."
    ]
   ]
  },
@@ -7510,29 +7810,52 @@
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Procesos › Clínica › Reclamos a aseguradoras y elige la «Empresa» ({empresa}).",
-   "Elige «Desde» y «Hasta» (por omisión el mes en curso).",
-   "Revisa por aseguradora los cobros y el monto por reclamar.",
-   "Presiona «Generar reclamo»: se crea el reclamo PRESENTADO con esos cobros.",
-   "Al recibir respuesta escribe en la fila «Aprobado», «Glosa» y «Pagado» (cada celda se guarda al salir) y cambia el «Estado».",
-   "Revisa el «Saldo» y exporta con «PDF» o «Excel»."
+   "Elige «Desde» y «Hasta» (por omisión del primer día del mes a hoy).",
+   "Revisa en «Por reclamar», por aseguradora, la cantidad de cobros y el monto de la parte de la aseguradora (cobros PAGADOS aún sin reclamo).",
+   "Presiona «Generar reclamo»: se crea el reclamo PRESENTADO con esos cobros, que ya no vuelven a salir por reclamar.",
+   "Al recibir la respuesta escribe en la fila «Aprobado», «Glosa» (lo no reconocido) y «Pagado»; cada celda se guarda al salir de ella y «Pagado» registra la fecha de pago.",
+   "Cambia el «Estado» a mano (EN REVISIÓN, APROBADO, PARCIAL, PAGADO o RECHAZADO): el sistema no lo cambia solo.",
+   "Revisa el «Saldo» (aprobado, o reclamado si no hay aprobado, menos pagado) y exporta con «PDF» o «Excel»."
   ],
   "reporte": {
+   "titulo": "Reclamos a aseguradoras de {empresa}",
    "columnas": [
+    "No.",
     "Aseguradora",
     "Cobros",
     "Reclamado",
+    "Aprobado",
+    "Glosa",
+    "Pagado",
+    "Saldo",
     "Estado"
    ],
    "filas": [
     [
-     "Seguros El Roble",
+     "9",
+     "ASEGURADORA DE EJEMPLO",
      "18",
-     "Q 4,500.00",
+     "4,500.00",
+     "4,050.00",
+     "450.00",
+     "4,050.00",
+     "0.00",
+     "PAGADO"
+    ],
+    [
+     "10",
+     "ASEGURADORA DE EJEMPLO",
+     "12",
+     "3,000.00",
+     "",
+     "0.00",
+     "0.00",
+     "3,000.00",
      "PRESENTADO"
     ]
    ]
   },
-  "voz": "Reclamo a Seguros El Roble por cuatro mil quinientos quetzales presentado.",
+  "voz": "Reclamo número diez por tres mil quetzales presentado a la aseguradora.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -7609,7 +7932,7 @@
      [
       "Aseguradora",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Aseguradora."
      ],
      [
@@ -7644,7 +7967,7 @@
      [
       "Aseguradora",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Aseguradora."
      ],
      [
@@ -7731,47 +8054,68 @@
    "Cuadre de auxiliares contra contabilidad: cuentas por cobrar a aseguradoras, honorarios por pagar e ingreso diferido de paquetes."
   ],
   "pasos": [
+   "Configura antes las cuentas en Contabilidad › Catálogos › Cuentas de integración (CLI_CAJA, CLI_BANCOS, ASEGURADORAS_CXC, ingresos de la clínica, CLI_INGRESO_DIFERIDO, IVA_DEBITO y HONORARIOS_POR_PAGAR).",
    "Entra a Clínicas Médicas › Procesos › Integración contable › Integración contable y elige la «Empresa» ({empresa}).",
    "Elige el «Día» (no admite fechas futuras).",
-   "Revisa los conceptos, su clave y la cuenta asignada; las filas «SIN CONFIGURAR» se resaltan.",
-   "Si faltan cuentas configúralas en Contabilidad › Catálogos › Cuentas de integración.",
-   "Verifica que el indicador «Cuadre» diga «Cuadra».",
-   "Presiona «Generar partida del día» y confirma: se crea y aprueba la partida PI.",
-   "Revisa la sección «Auxiliares contra contabilidad» (se resaltan las diferencias) y exporta con «PDF» o «Excel»."
+   "Revisa los conceptos, su clave y la cuenta asignada; las filas «SIN CONFIGURAR» se resaltan y la nota roja lista las claves que faltan.",
+   "Verifica que el indicador «Cuadre» diga «Cuadra» y que «Por contabilizar» tenga cobros.",
+   "Presiona «Generar partida del día» y confirma: se crea y aprueba la partida PI con origen CLÍNICA («Partida PI-n generada y aprobada») y esos cobros ya no vuelven a contabilizarse.",
+   "Revisa la sección «Auxiliares contra contabilidad» (se resaltan las diferencias entre el saldo contable y el auxiliar) y exporta con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Partida de ingresos de la clínica del {hoy}",
    "columnas": [
     "Concepto",
+    "Clave",
+    "Cuenta",
     "Debe",
     "Haber"
    ],
    "filas": [
     [
-     "Caja clínica",
-     "Q 3,550.00",
+     "Efectivo cobrado",
+     "CLI_CAJA",
+     "{cuenta}",
+     "2,550.00",
      ""
     ],
     [
-     "Cuentas por cobrar aseguradoras",
-     "Q 4,500.00",
+     "Tarjeta, transferencia y cheque",
+     "CLI_BANCOS",
+     "{cuenta}",
+     "1,000.00",
      ""
     ],
     [
-     "Ingresos por consultas",
-     "",
-     "Q 7,187.50"
+     "Parte de aseguradoras",
+     "ASEGURADORAS_CXC",
+     "{cuenta}",
+     "4,500.00",
+     ""
     ],
     [
-     "IVA por pagar",
+     "Ingresos consultas",
+     "CLI_INGRESO_CONSULTAS",
+     "{cuenta}",
      "",
-     "Q 862.50"
+     "7,187.50"
+    ],
+    [
+     "IVA débito fiscal",
+     "IVA_DEBITO",
+     "{cuenta}",
+     "",
+     "862.50"
     ]
    ],
    "totales": [
     "Totales",
-    "Q 8,050.00",
-    "Q 8,050.00"
-   ]
+    "",
+    "",
+    "8,050.00",
+    "8,050.00"
+   ],
+   "nota": "Ingresos brutos Q 8,050.00 ÷ 1.12 = Q 7,187.50 netos; la diferencia es el IVA."
   },
   "elementos": [
    {
@@ -7932,6 +8276,24 @@
     "CONSULTA/RECONSULTA, PROCEDIMIENTO, LABORATORIO/IMAGEN, PAQUETE, otros",
     "—",
     "Define la cuenta de ingreso de cada línea."
+   ],
+   [
+    "Sesiones de paquetes usadas",
+    "Monto reconocido ÷ 1.12",
+    "—",
+    "Debe a CLI_INGRESO_DIFERIDO y haber a CLI_INGRESO_CONSULTAS («Ingreso reconocido de paquetes»)."
+   ],
+   [
+    "Mensajes al generar",
+    "Sin cobros / cuentas faltantes",
+    "—",
+    "Si no hay cobros por contabilizar o falta una cuenta, la partida no se genera y se indica la causa."
+   ],
+   [
+    "Permiso de edición",
+    "Con permiso / solo lectura",
+    "Según el rol",
+    "Sin permiso no aparece «Generar partida del día»."
    ]
   ],
   "notaElementos": "En pantalla el título es «Integración contable de la clínica»."
@@ -7951,26 +8313,43 @@
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Facturación de cuentas · Clínica",
    "columnas": [
-    "Factura",
-    "Cliente",
-    "Pago",
-    "Total"
+    "Cobro",
+    "Fecha",
+    "Paciente",
+    "Aseguradora",
+    "Total",
+    "Paciente Q",
+    "Factura paciente",
+    "Aseguradora Q",
+    "Factura aseguradora"
    ],
    "filas": [
     [
-     "FE-7090",
-     "Ana María García",
-     "Contado",
-     "Q 2,900.00"
+     "2045",
+     "{hoy}",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "SEGUROS EJEMPLO, S.A.",
+     "450.00",
+     "90.00",
+     "Facturar",
+     "360.00",
+     "Va en el reclamo"
     ],
     [
-     "FE-7091",
-     "Seguros El Roble",
-     "Crédito 45 días",
-     "Q 17,100.00"
+     "2044",
+     "{hoy}",
+     "1019 · JOSÉ LUIS RAMÍREZ",
+     "Particular",
+     "350.00",
+     "350.00",
+     "Ver",
+     "0.00",
+     ""
     ]
-   ]
+   ],
+   "nota": "Al facturar aparece el aviso «Factura interna N por Q … creada: certifica el DTE en Facturas Ventas»."
   },
   "elementos": [
    {
@@ -8240,7 +8619,7 @@
      [
       "No. / Paciente / Aseguradora / Procedimiento",
       "Columna",
-      "22 · 1024 · ANA LÓPEZ PÉREZ · SEGUROS EL ROBLE",
+      "22 · 1024 · ANA LÓPEZ PÉREZ · SEGUROS EJEMPLO, S.A.",
       "Cartas SOLICITADAS o por vencer."
      ],
      [
@@ -8304,7 +8683,7 @@
      [
       "Aseguradora *",
       "Lista",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Aseguradora."
      ],
      [
@@ -8387,7 +8766,7 @@
      [
       "Aseguradora",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Aseguradora."
      ],
      [
@@ -8488,20 +8867,40 @@
    "Revisa la sección «Registradas» con su partida y exporta con «PDF» o «Excel»."
   ],
   "resultado": {
+   "titulo": "Cuentas incobrables · saldos con 90 días o más",
    "columnas": [
+    "Origen",
+    "Documento",
     "Deudor",
-    "Antigüedad",
-    "Saldo",
-    "Acción"
+    "Fecha",
+    "Días",
+    "Saldo Q",
+    "Estimado Q",
+    "Castigado Q"
    ],
    "filas": [
     [
-     "Pedro Gómez",
-     "240 días",
-     "Q 1,350.00",
-     "Estimada"
+     "CUENTA HOSPITALARIA",
+     "Admisión 412",
+     "1025 · ANA MARÍA GARCÍA LÓPEZ",
+     "20/07/{anio}",
+     "150",
+     "3,500.00",
+     "3,500.00",
+     "0.00"
+    ],
+    [
+     "RECLAMO CLÍNICA",
+     "Reclamo 88",
+     "SEGUROS EJEMPLO, S.A.",
+     "15/05/{anio}",
+     "216",
+     "1,350.00",
+     "0.00",
+     "0.00"
     ]
-   ]
+   ],
+   "nota": "«Estimar» genera la partida PEV (gasto contra estimación) y «Castigar» la PAJ (estimación contra la cuenta por cobrar); ambas quedan en «Registradas»."
   },
   "elementos": [
    {
@@ -8585,7 +8984,7 @@
      [
       "Deudor",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Paciente o aseguradora."
      ],
      [
@@ -8638,7 +9037,7 @@
      [
       "No. / Fecha / Tipo / Origen / Deudor",
       "Columna",
-      "3 · {hoy} · ESTIMACIÓN · RECLAMO CLÍNICA · SEGUROS EL ROBLE",
+      "3 · {hoy} · ESTIMACIÓN · RECLAMO CLÍNICA · SEGUROS EJEMPLO, S.A.",
       "Registro."
      ],
      [
@@ -9014,20 +9413,37 @@
    "Presiona «Registrar depósito»: se crea el depósito en Caja y Bancos; procésalo allí para su partida."
   ],
   "resultado": {
+   "titulo": "Cierres de caja · clínica",
    "columnas": [
-    "Cierre",
+    "Fecha",
+    "Cajero",
     "Efectivo",
     "Cheques",
+    "Tarjeta / transferencia",
+    "A depositar",
     "Depósito"
    ],
    "filas": [
     [
      "{hoy}",
-     "Q 4,850.00",
-     "Q 2,900.00",
-     "100246001"
+     "{usuario}",
+     "4,850.00",
+     "2,900.00",
+     "3,200.00",
+     "7,750.00",
+     "PENDIENTE"
+    ],
+    [
+     "16/11/{anio}",
+     "{usuario}",
+     "5,100.00",
+     "0.00",
+     "2,450.00",
+     "5,100.00",
+     "Boleta 3381"
     ]
-   ]
+   ],
+   "nota": "Al presionar «Registrar depósito» aparece «Depósito de Q 7,750.00 registrado en Caja y Bancos: procésalo allí para su partida»; el cierre queda con su boleta."
   },
   "elementos": [
    {
@@ -9200,27 +9616,41 @@
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Agenda y productividad por médico y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
-   "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Revisa los indicadores de arriba, la tabla (ordenada por consultas atendidas, con la fila «Total») y la gráfica.",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
+   "titulo": "Agenda y productividad por médico",
+   "puntos": [
+    "Empresa: {empresa}",
+    "Del 01/01/{anio} al {hoy}"
+   ],
    "columnas": [
     "Médico",
     "Citas",
     "Atendidas",
     "No asistió",
-    "Ausentismo"
+    "Canceladas",
+    "Ausentismo",
+    "Espera (min)",
+    "Duración (min)",
+    "Ingresos Q",
+    "Por consulta Q"
    ],
    "filas": [
     [
-     "Dra. Elena Paz",
+     "DRA. MÉDICO DE EJEMPLO",
      "96",
      "88",
      "8",
-     "8.3 %"
+     "0",
+     "8.3 %",
+     "14",
+     "18",
+     "30,800.00",
+     "350.00"
     ]
-   ],
-   "titulo": "Agenda y productividad por médico"
+   ]
   },
   "voz": "La doctora Elena Paz atendió ochenta y ocho de noventa y seis citas.",
   "elementos": [
@@ -9394,6 +9824,12 @@
     "Marcada / desmarcada",
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+   ],
+   [
+    "Espera y duración",
+    "Minutos",
+    "—",
+    "Espera: de la llegada (Recepción) al inicio de la consulta; duración: del inicio al fin; solo citas ATENDIDAS con horas registradas."
    ]
   ]
  },
@@ -9407,28 +9843,39 @@
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "En «Primeros» elige cuántos diagnósticos mostrar (10, 20, 50 o Todos).",
    "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
-   "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Revisa los indicadores de arriba, la tabla ordenada de más a menos casos y la gráfica.",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
+   "titulo": "Morbilidad CIE-10",
+   "puntos": [
+    "Empresa: {empresa}",
+    "Del 01/01/{anio} al {hoy}"
+   ],
    "columnas": [
+    "#",
     "CIE-10",
     "Diagnóstico",
     "Casos",
-    "%"
+    "%",
+    "Nuevos"
    ],
    "filas": [
     [
+     "1",
      "J06.9",
-     "Infección respiratoria aguda",
+     "Infección aguda de las vías respiratorias superiores",
      "64",
-     "22%"
+     "22.0 %",
+     "50"
     ],
     [
+     "2",
      "A09",
-     "Diarrea y gastroenteritis",
+     "Diarrea y gastroenteritis de presunto origen infeccioso",
      "31",
-     "11%"
+     "10.7 %",
+     "27"
     ]
    ]
   },
@@ -9621,25 +10068,52 @@
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
+   "titulo": "Ingresos por servicio, médico y forma de pago",
+   "puntos": [
+    "Empresa: {empresa}",
+    "Del 01/01/{anio} al {hoy}",
+    "Agrupado por servicio"
+   ],
    "columnas": [
-    "Servicio",
+    "Concepto",
     "Cantidad",
-    "Ingresos Q"
+    "Pacientes Q",
+    "Aseguradoras Q",
+    "Paquetes Q",
+    "Total Q",
+    "%"
    ],
    "filas": [
     [
-     "Consulta pediatría",
+     "CONSULTA PEDIATRÍA",
      "88",
-     "Q 30,800.00"
+     "24,640.00",
+     "6,160.00",
+     "0.00",
+     "30,800.00",
+     "86.5 %"
     ],
     [
-     "Nebulización",
+     "NEBULIZACIÓN",
      "40",
-     "Q 4,800.00"
+     "3,600.00",
+     "0.00",
+     "1,200.00",
+     "4,800.00",
+     "13.5 %"
     ]
+   ],
+   "totales": [
+    "Total",
+    "128",
+    "28,240.00",
+    "6,160.00",
+    "1,200.00",
+    "35,600.00",
+    "100.0 %"
    ]
   },
-  "voz": "Ingresos del mes: la consulta de pediatría aporta treinta mil ochocientos quetzales.",
+  "voz": "Ingresos del período: treinta y cinco mil seiscientos quetzales; la consulta de pediatría aporta el ochenta y seis por ciento.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -9805,6 +10279,12 @@
     "Marcada / desmarcada",
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+   ],
+   [
+    "Cobertura",
+    "Aseguradora o «Particular»",
+    "—",
+    "Los cobros sin aseguradora se agrupan como «Particular»."
    ]
   ]
  },
@@ -10017,7 +10497,7 @@
    ],
    "filas": [
     [
-     "Seguros El Roble",
+     "SEGUROS EJEMPLO, S.A.",
      "Q 4,500.00",
      "Q 4,500.00",
      "Q 1,200.00",
@@ -10109,7 +10589,7 @@
      [
       "Aseguradora / médico",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Aseguradora o médico con liquidación."
      ],
      [
@@ -10192,6 +10672,12 @@
     "Marcada / desmarcada",
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+   ],
+   [
+    "Sin reclamar",
+    "Cobros con parte de aseguradora sin reclamo",
+    "—",
+    "Se incluyen también en su banda de antigüedad, por eso forman parte del «Total Q»."
    ]
   ]
  },
@@ -10204,7 +10690,7 @@
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Indicadores de la clínica y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
-   "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Revisa los indicadores de arriba, la tabla de doce indicadores con su base de cálculo y la gráfica de consultas por mes.",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -10358,6 +10844,12 @@
     "Marcada / desmarcada",
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+   ],
+   [
+    "Ingresos y ticket promedio",
+    "Pacientes + aseguradoras + paquetes reconocidos",
+    "—",
+    "La venta de paquetes no se cuenta; el ticket es ingresos ÷ cobros distintos."
    ]
   ]
  },
@@ -10399,7 +10891,7 @@
    ],
    "titulo": "Laboratorio e imagen"
   },
-  "voz": "Laboratorio: dos mil doscientas veinte pruebas y veinte resultados críticos en el mes.",
+  "voz": "Laboratorio: cuatrocientas veinte glucosas con seis resultados críticos; imagen: tres ultrasonidos pendientes de informe.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -10752,26 +11244,54 @@
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
+   "titulo": "Facturación y cartera por aseguradora",
    "columnas": [
     "Aseguradora",
+    "Reclamos",
     "Reclamado",
     "Aprobado",
     "Pagado",
     "Glosas",
+    "% glosa",
+    "0-30",
+    "31-60",
+    "61-90",
+    "> 90",
     "Saldo"
    ],
    "filas": [
     [
-     "Seguros El Roble",
-     "Q 17,100.00",
-     "Q 16,650.00",
-     "Q 0.00",
-     "Q 450.00",
-     "Q 16,650.00"
+     "SEGUROS EJEMPLO, S.A.",
+     "12",
+     "17,100.00",
+     "16,650.00",
+     "0.00",
+     "450.00",
+     "2.6 %",
+     "16,650.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "16,650.00"
+    ],
+    [
+     "ASEGURADORA MODELO, S.A.",
+     "5",
+     "8,400.00",
+     "8,400.00",
+     "6,000.00",
+     "0.00",
+     "0.0 %",
+     "0.00",
+     "0.00",
+     "0.00",
+     "2,400.00",
+     "2,400.00"
     ]
-   ]
+   ],
+   "nota": "La segunda fila se resalta por tener saldo de más de 90 días. Glosas = glosas registradas en Preautorizaciones y glosas + glosa anotada en los reclamos de la clínica."
   },
-  "voz": "Seguros El Roble debe dieciséis mil seiscientos cincuenta quetzales y glosó cuatrocientos cincuenta.",
+  "voz": "Seguros Ejemplo debe dieciséis mil seiscientos cincuenta quetzales y glosó cuatrocientos cincuenta.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",
@@ -10860,7 +11380,7 @@
      [
       "Aseguradora",
       "Columna",
-      "SEGUROS EL ROBLE",
+      "SEGUROS EJEMPLO, S.A.",
       "Aseguradora."
      ],
      [
@@ -10955,30 +11475,60 @@
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes financieros y gerenciales › Retenciones de ISR a médicos y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "Por omisión el período es el mes en curso; para la declaración elige el mes completo.",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
-   "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Revisa los indicadores de arriba, la tabla con sus totales (los médicos sin NIT se resaltan).",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
+   "titulo": "Retenciones de ISR a médicos",
    "columnas": [
     "Médico",
     "NIT",
+    "Colegiado",
+    "Liquidaciones",
     "Honorarios Q",
+    "Participación Q",
     "Base Q",
-    "ISR retenido Q"
+    "ISR retenido Q",
+    "Líquido Q"
    ],
    "filas": [
     [
-     "Dr. Luis Méndez",
-     "5678901-2",
-     "Q 6,000.00",
-     "Q 4,200.00",
-     "Q 210.00"
+     "DR. CARLOS PÉREZ",
+     "1234567-8",
+     "12345",
+     "2",
+     "6,000.00",
+     "1,800.00",
+     "4,200.00",
+     "210.00",
+     "3,990.00"
+    ],
+    [
+     "DRA. LAURA MÉNDEZ",
+     "",
+     "23456",
+     "1",
+     "2,000.00",
+     "400.00",
+     "1,600.00",
+     "80.00",
+     "1,520.00"
+    ],
+    [
+     "Total",
+     "",
+     "",
+     "3",
+     "8,000.00",
+     "2,200.00",
+     "5,800.00",
+     "290.00",
+     "5,510.00"
     ]
    ],
-   "titulo": "Retenciones de ISR a médicos"
+   "nota": "La segunda fila se resalta porque el médico no tiene NIT en el catálogo. El PDF lleva las firmas del Contador y del Agente de retención."
   },
-  "voz": "Retenciones de ISR a médicos del mes: trescientos quetzales.",
+  "voz": "Retenciones de ISR a médicos del mes: doscientos noventa quetzales sobre una base de cinco mil ochocientos.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",

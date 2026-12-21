@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Caja y Bancos",
  "resumen": "Cuentas bancarias, depósitos, notas de crédito y débito, cheques, pagos automáticos a proveedores, conciliación, carga del estado de cuenta, cierre mensual, disponibilidad y cajas chicas.",
  "nombresTablas": {
@@ -184,6 +184,247 @@
    "tipo": "cierre",
    "titulo": "¡Listo para operar!",
    "subtitulo": "Consulta este manual en Caja y Bancos › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Cuentas bancarias",
+   "p": "¿Cómo se calcula el saldo actual de una cuenta bancaria?",
+   "r": "Saldo inicial (con su fecha «Saldo inicial al») + depósitos y notas de crédito − cheques y notas de débito vigentes; los anulados no cuentan y no importa si están conciliados. Sale en la moneda de la cuenta y en rojo si está bajo su «Saldo mínimo». El «Saldo total» del banco lo convierte a quetzales con el último tipo de cambio de venta.",
+   "pantalla": "cuentas-bancarias"
+  },
+  {
+   "tema": "Cuentas bancarias",
+   "p": "¿Por qué no puedo eliminar una cuenta bancaria?",
+   "r": "Solo se elimina una cuenta que no tiene documentos. Si ya tiene depósitos, notas o cheques, el sistema avisa que la desactives: desmarca «Cuenta activa» y guarda. Las cuentas inactivas ya no se ofrecen en los documentos nuevos, pero conservan su historial.",
+   "pantalla": "cuentas-bancarias"
+  },
+  {
+   "tema": "Cuentas bancarias",
+   "p": "¿Cómo registro una chequera nueva?",
+   "r": "En la ficha de la cuenta, en «Chequera», escribe el «Cheque inicial» y el «Cheque final» de la nueva chequera, pon «Utilizados» en 0 y el «Mínimo» de aviso; guarda. «No. cheques» y «Disponibles» se calculan solos y «Disponibles» se resalta al llegar al mínimo.",
+   "pantalla": "cuentas-bancarias"
+  },
+  {
+   "tema": "Cuentas bancarias",
+   "p": "¿Por qué no aparecen los bancos o las cuentas de otra empresa?",
+   "r": "Cada empresa (localidad) tiene su propio catálogo de bancos y cuentas. Cambia la «Empresa» arriba; solo aparecen las empresas a las que tu usuario tiene acceso según su rol por empresa.",
+   "pantalla": "cuentas-bancarias"
+  },
+  {
+   "tema": "Cuentas bancarias",
+   "p": "¿Qué cuenta contable debo poner en la cuenta bancaria?",
+   "r": "Una cuenta de movimiento (que no agrupe a otras) del catálogo contable vigente de la empresa, por ejemplo la de Bancos. Es la que va al Debe en los depósitos y notas de crédito y al Haber en los cheques y notas de débito, y la que da el «Contable Q» de la conciliación.",
+   "pantalla": "cuentas-bancarias"
+  },
+  {
+   "tema": "Depósitos y notas",
+   "p": "¿Cuándo uso un depósito y cuándo una nota de crédito?",
+   "r": "El depósito es dinero que entra con boleta del banco (efectivo o cheques depositados). La nota de crédito es dinero que el banco acredita sin boleta: transferencias recibidas, intereses o abonos que solo aparecen en el estado de cuenta.",
+   "pantalla": "notas-credito"
+  },
+  {
+   "tema": "Depósitos y notas",
+   "p": "¿Cómo registro un depósito en dólares?",
+   "r": "Elige la cuenta en dólares; la «Moneda» y el «Cambio» se proponen con la moneda de la cuenta y su último tipo de cambio de venta (Contabilidad › Catálogos › Parámetros › Tipos de cambio). Escribe el «Valor *» en dólares: el valor en quetzales (Valor × Cambio) se ve al lado y es el que va a la partida y a los saldos en Q.",
+   "pantalla": "depositos"
+  },
+  {
+   "tema": "Depósitos y notas",
+   "p": "¿Qué hace el botón «Contabilizar»?",
+   "r": "Arma el detalle contable con las cuentas de la «Transacción» elegida: las líneas TOTAL llevan el valor en quetzales, SUBTOTAL el valor sin IVA (÷ 1.12) e IMPUESTO el IVA; las de RETENCIÓN y OTRO quedan en cero para que las completes. Si una cuenta de la transacción no existe en el catálogo, la línea queda pendiente y debes corregirla antes de registrar.",
+   "pantalla": "depositos"
+  },
+  {
+   "tema": "Depósitos y notas",
+   "p": "¿Puedo cambiar un depósito que ya tiene partida?",
+   "r": "Con partida ya no cambian la cuenta, la fecha ni el valor, y el documento no se elimina. Puedes «Modificar» los demás datos o «Anular» el depósito con su motivo y registrarlo de nuevo.",
+   "pantalla": "depositos"
+  },
+  {
+   "tema": "Depósitos y notas",
+   "p": "¿Quién puede eliminar un depósito o una nota?",
+   "r": "Solo el Super Administrador, y únicamente si el documento no tiene partida. Los demás documentos se anulan con su motivo: quedan tachados, fuera de los saldos y con quién y cuándo los anuló. Los cheques nunca se eliminan.",
+   "pantalla": "notas-debito"
+  },
+  {
+   "tema": "Depósitos y notas",
+   "p": "¿Dónde busco los depósitos o notas que ya registré?",
+   "r": "Depósitos multimoneda y Notas de crédito/débito son pantallas de ingreso: usa el botón «Consulta», que abre Consulta de Depósitos Monetarios o Consulta de Notas. Ahí filtras por cuenta, fechas, estado y orden, ves el detalle contable y con «Consultar» vuelves a abrir el documento.",
+   "pantalla": "consulta-de-depositos"
+  },
+  {
+   "tema": "Depósitos y notas",
+   "p": "¿Cómo registro las comisiones, el ISR sobre intereses o los intereses del banco?",
+   "r": "Las comisiones, impuestos y cargos van como nota de débito con su transacción de gastos bancarios; los intereses, como nota de crédito. Si cargas el estado de cuenta, puedes registrarlos desde cada línea «Solo en el banco» con «Resolver» › «Registrar como nota…»: la nota queda con su partida y ya conciliada.",
+   "pantalla": "carga-estado-cuenta"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿De dónde sale el número del cheque?",
+   "r": "De la chequera de la cuenta bancaria: el siguiente número es «Cheque inicial» + «Utilizados». Al registrar el cheque toma ese número y la chequera suma uno a «Utilizados». Si la cuenta no tiene chequera, la franja dice «Sin chequera»: defínela en Cuentas bancarias.",
+   "pantalla": "emision-de-cheques"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Por qué ya no puedo cambiar el valor o el beneficiario de un cheque?",
+   "r": "Porque ya se imprimió: un cheque impreso conserva su valor y su «A favor de». Si está mal, anúlalo con su motivo y emite uno nuevo.",
+   "pantalla": "emision-de-cheques"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Cómo emito un cheque a partir de una solicitud?",
+   "r": "La solicitud debe estar APROBADA. Desde Solicitud de cheques presiona «Emitir cheque», o en Emisión de cheques elígela en la lista «Solicitud»: se llenan el beneficiario, el valor, la moneda, el cambio y la descripción. Al registrar el cheque la solicitud pasa a EMITIDA.",
+   "pantalla": "solicitud-de-cheques"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Qué significan «No negociable», «CXC» y «Firmado»?",
+   "r": "«No negociable»: el cheque solo se deposita en la cuenta del beneficiario. «CXC»: el cheque genera una cuenta por cobrar (por ejemplo, un anticipo). «Firmado»: el cheque ya tiene sus firmas.",
+   "pantalla": "emision-de-cheques"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Cómo anulo un cheque mal emitido?",
+   "r": "Ábrelo en Emisión de cheques y presiona «Anular»; escribe el motivo. El número queda anulado, sale fuera de los saldos y en Consulta de Cheques aparece como «Anulado» con su motivo. Un cheque no se elimina.",
+   "pantalla": "emision-de-cheques"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Cómo pago varias facturas de compra a la vez?",
+   "r": "En Generación cheques marca la casilla «Generar» de las compras (o «Marcar» para todas), elige la cuenta, la fecha y la transacción y deja marcada «Un cheque por proveedor» para agrupar sus facturas (desmarcada, un cheque por factura). «Generar cheques» crea los cheques con su número de chequera, liquida las compras y genera la partida.",
+   "pantalla": "generacion-cheques"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Por qué no puedo marcar una compra en Generación cheques o transferencias?",
+   "r": "La casilla «Generar» se deshabilita cuando falta un dato para pagar; al pasar el cursor se ve el motivo (en transferencias, por ejemplo, la cuenta destino del proveedor). Revisa también el filtro «Forma de pago»: por omisión solo salen las compras con esa forma de pago.",
+   "pantalla": "generacion-cheques"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Dónde se registran las facturas de compra que se pagan con cheque o transferencia?",
+   "r": "En Cheques › Facturas de compra por pagar: documento, proveedor, importe, rebajas, forma de pago y detalle contable. Neto = valor total − bonificaciones − notas de crédito − descuentos ND, y pendiente = neto − pagado. Con «Pagar» se abre la generación según su forma de pago.",
+   "pantalla": "facturas-de-compra"
+  },
+  {
+   "tema": "Transferencias",
+   "p": "¿Cómo envío las transferencias al banco?",
+   "r": "Genera las transferencias en Generación transferencias con una «Referencia del lote» (hasta 12 caracteres) y presiona «Descargar lote (CSV)»: sube ese archivo a la banca en línea. Cada transferencia queda registrada como nota de débito con la referencia del lote; se revisa con «Abrir Notas de débito» o en Consulta de Notas.",
+   "pantalla": "generacion-transferencias"
+  },
+  {
+   "tema": "Conciliación bancaria",
+   "p": "¿Cómo se comprueba que la conciliación cuadra?",
+   "r": "Saldo según banco + ingresos en circulación (depósitos y notas de crédito sin conciliar) − egresos en circulación (cheques y notas de débito sin conciliar) = saldo ajustado, que debe ser igual al «Contable Q» (partidas de la cuenta contable hasta el mes). Si la diferencia es cero, dice «Cuadra».",
+   "pantalla": "conciliacion-bancaria"
+  },
+  {
+   "tema": "Conciliación bancaria",
+   "p": "¿Por qué no puedo marcar la casilla «Conciliado»?",
+   "r": "Las casillas se habilitan en una conciliación sin generar o después de presionar «Modificar». Si la conciliación está «Cerrada», primero un administrador debe usar «Reversar cierre». Cada marca se guarda al instante en el documento.",
+   "pantalla": "conciliacion-bancaria"
+  },
+  {
+   "tema": "Conciliación bancaria",
+   "p": "¿Qué hago si la conciliación no cuadra?",
+   "r": "Busca en el estado de cuenta lo que falta en el sistema (comisiones, intereses, ISR, transferencias) y regístralo como nota de débito o de crédito; revisa documentos mal marcados. Lo que no se pueda corregir anótalo en la pestaña «Diferencias» con su valor real y contable.",
+   "pantalla": "conciliacion-bancaria"
+  },
+  {
+   "tema": "Conciliación bancaria",
+   "p": "¿Cómo concilio más rápido con el estado de cuenta del banco?",
+   "r": "En Procesos › Carga Estado de Cuenta Bancario carga el Excel o CSV del mes: el sistema cruza cada línea con los depósitos, cheques y notas. Resuelve las líneas «Por revisar» y presiona «Aplicar a la conciliación»: los documentos enlazados quedan conciliados y el saldo del banco pasa a la conciliación del mes.",
+   "pantalla": "carga-estado-cuenta"
+  },
+  {
+   "tema": "Conciliación bancaria",
+   "p": "¿Qué formatos de estado de cuenta acepta la carga?",
+   "r": "Excel (.xls, .xlsx) o CSV de Banco Industrial, Banrural, G&T Continental, BAM u otro banco, con columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo (o Monto y tipo). Si tu banco usa otros encabezados, descarga la «Plantilla» del formato genérico y copia ahí los movimientos.",
+   "pantalla": "carga-estado-cuenta"
+  },
+  {
+   "tema": "Disponibilidad",
+   "p": "¿Qué diferencia hay entre Disponibilidad bancaria y Disponibilidad integrada?",
+   "r": "Disponibilidad bancaria es un proceso de una empresa (banco y cuenta a elegir) a una fecha de corte: cada generación se guarda con su correlativo SIGLAS-AÑO-MES-NÚMERO y se consulta después. Disponibilidad integrada es una consulta en línea de todas las cuentas activas de todas las localidades de la organización, en quetzales y contra sus saldos mínimos; no guarda nada.",
+   "pantalla": "disponibilidad-integrada"
+  },
+  {
+   "tema": "Disponibilidad",
+   "p": "¿Cómo veo una disponibilidad que se generó días atrás?",
+   "r": "En Consulta de Disponibilidad filtra por fechas de generación, banco o usuario y haz clic en el correlativo: se ve el tablero tal como quedó ese día (no se recalcula) y lo puedes imprimir en PDF o Excel.",
+   "pantalla": "consulta-de-disponibilidad"
+  },
+  {
+   "tema": "Caja chica",
+   "p": "¿Cómo creo una caja chica nueva?",
+   "r": "En Cajas › Definición de Cajas presiona «Nueva caja» y define nombre, responsable, tipo de movimiento, modalidad, moneda, transacción, usuario que liquida, cuenta principal, centro de costo, monto asignado y cuenta bancaria de reintegro; agrega sus tipos de gasto con su cuenta y presiona «Crear caja».",
+   "pantalla": "definicion-cajas"
+  },
+  {
+   "tema": "Caja chica",
+   "p": "¿Cómo calcula el sistema el IVA de un documento de caja chica?",
+   "r": "Afecto = total − exento − IDP − INGUAT − timbre − no deducible; el IVA es el afecto × % IVA ÷ (100 + % IVA) y la base es el afecto menos el IVA. Las facturas de pequeño contribuyente, los recibos y «OTRO» no llevan IVA. El IDP se calcula con los galones por las tarifas de Contabilidad › Parámetros generales.",
+   "pantalla": "cajas-chicas"
+  },
+  {
+   "tema": "Caja chica",
+   "p": "¿Cómo se liquida y reembolsa una caja chica?",
+   "r": "Una subcaja se liquida en Cajas chicas con «Cerrar caja», o varias a la vez en Liquidación de Cajas Chicas: márcalas, elige nota o cheque de liquidación, la cuenta bancaria, el número y la fecha, y presiona «Liquidar N subcajas y generar pólizas». Cada subcaja queda LIQUIDADA con su póliza.",
+   "pantalla": "liquidacion-cajas-chicas"
+  },
+  {
+   "tema": "Caja chica",
+   "p": "¿Cómo corrijo un documento de una subcaja ya liquidada?",
+   "r": "Un administrador abre la subcaja en Cajas chicas y presiona «Reabrir caja»; corrige, reconstruye el detalle contable y vuelve a «Cerrar caja».",
+   "pantalla": "cajas-chicas"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Qué bloquea el cierre mensual de bancos?",
+   "r": "Con el mes cerrado no se registran, modifican, anulan ni eliminan depósitos, notas ni cheques con fecha de ese mes, y la conciliación tampoco cambia; sí se pueden conciliar, imprimir y generar su partida. El sistema avisa «El mes … de bancos está cerrado».",
+   "pantalla": "cierre-mensual-bancos"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Por qué el botón para cerrar el mes está desactivado?",
+   "r": "Porque alguna cuenta no tiene su conciliación del mes cerrada. La tabla la marca «Falta conciliar» o «Cerrar la conciliación»: haz clic en el aviso, cierra esa conciliación en Conciliación bancaria y vuelve al Cierre mensual.",
+   "pantalla": "cierre-mensual-bancos"
+  },
+  {
+   "tema": "Cierre",
+   "p": "¿Cómo reabro un mes de bancos cerrado?",
+   "r": "Un administrador presiona «Reabrir mes» y escribe el motivo; queda registrado quién, cuándo y por qué. Solo se reabre el último mes cerrado (de más reciente a más antiguo).",
+   "pantalla": "cierre-mensual-bancos"
+  },
+  {
+   "tema": "Permisos y errores comunes",
+   "p": "¿Por qué no veo los botones «Nuevo», «Modificar» o «Anular»?",
+   "r": "Registrar, modificar, anular, conciliar, generar pagos, liquidar cajas y cerrar meses es para usuarios con rol Administrador o Super Administrador; los demás ven las pantallas en consulta. Eliminar un depósito o nota sin partida es solo del Super Administrador."
+  },
+  {
+   "tema": "Permisos y errores comunes",
+   "p": "¿Qué hago con el aviso «La transacción no tiene cuentas»?",
+   "r": "La transacción elegida no tiene definidas sus cuentas contables. Defínelas en Objetos contables · Transacciones o elige otra transacción, y vuelve a presionar «Contabilizar».",
+   "pantalla": "depositos"
+  },
+  {
+   "tema": "Permisos y errores comunes",
+   "p": "¿Qué significa «Hay líneas del detalle contable sin una cuenta de movimiento válida»?",
+   "r": "Una línea tiene un código que no existe en el catálogo de la empresa o que agrupa a otras cuentas. Corrige el código con una cuenta de movimiento o quita la línea; el documento no se registra hasta que todas las líneas sean válidas.",
+   "pantalla": "depositos"
+  },
+  {
+   "tema": "IVA y retenciones",
+   "p": "¿Cómo registro una retención al pagar con cheque o nota de débito?",
+   "r": "Usa una transacción que tenga una línea con operación RETENCIÓN. Al presionar «Contabilizar» esa línea queda en cero: escribe el valor retenido y ajusta las demás líneas hasta que los «Totales» de Debe y Haber cuadren antes de registrar.",
+   "pantalla": "emision-de-cheques"
+  },
+  {
+   "tema": "IVA y retenciones",
+   "p": "¿Cómo registro una retención en un documento de caja chica?",
+   "r": "En el documento marca «Retención» y escribe el «Valor ret.»: el campo «A pagar» queda como total menos la retención. La retención aparece en los reportes de documentos de la subcaja.",
+   "pantalla": "cajas-chicas"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "version": "2026.12a",
+ "version": "2026.12b",
  "titulo": "Manual del módulo Inventarios",
  "resumen": "Movimientos, traslados y ajustes, Kardex y costos (incluidas las pólizas de importación), toma física con lector de código de barras, costo promedio, cierre mensual y reportes con PDF, Excel y gráficas.",
  "nombresTablas": {
@@ -450,6 +450,248 @@
    "tipo": "cierre",
    "titulo": "¡Listo para administrar el inventario!",
    "subtitulo": "Consulta este manual en Inventarios › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Kardex",
+   "p": "¿Qué diferencia hay entre Kardex con costos, Kardex sin costos y Kardex por producto?",
+   "r": "Kardex con costos y Kardex sin costos (Mantenimientos › Kardex) muestran los movimientos de un producto en una bodega o en todas, con lote, fabricación, vencimiento y existencias; el primero agrega costo unitario, costo del movimiento, costo promedio y costo total. Kardex por producto (Reportes) lista del 1 de enero a la fecha de corte uno o todos los productos de la empresa con saldo inicial, entradas, salidas, saldo y valor, en PDF o Excel con gráficas.",
+   "pantalla": "kardex-con-costos"
+  },
+  {
+   "tema": "Kardex",
+   "p": "¿Por qué el costo promedio del kardex no coincide con el de Valuación de inventario?",
+   "r": "El Kardex con costos calcula el promedio con los movimientos que se ven: la bodega elegida o todas las bodegas, incluidas las entradas por traslado. Valuación, Rotación, Kardex por producto y Recalcular costo promedio usan el promedio ponderado de toda la empresa sin contar traslados ni cambios de lote. Para comparar, en el kardex elige «Todas las bodegas».",
+   "pantalla": "kardex-con-costos"
+  },
+  {
+   "tema": "Kardex",
+   "p": "¿Qué significa la fila «Saldo al …» del kardex?",
+   "r": "Es la existencia que tenía el producto antes de la «Fecha inicial». Si dejas la fecha inicial vacía (así abre la pantalla), el kardex muestra todos los movimientos desde el primero y no aparece esa fila.",
+   "pantalla": "kardex-sin-costos"
+  },
+  {
+   "tema": "Kardex",
+   "p": "¿Por qué mi kardex no tiene fechas ni lotes y dice «Productos en bodega»?",
+   "r": "Porque la empresa tiene tipo de venta «Productos no perecederos». Ese diseño muestra la existencia por serie (Serie, Existencia serie y Exist. total) sin rango de fechas ni costos. Las empresas de medicamentos, perecederos o sin tipo definido ven el diseño con lote, fabricación, vencimiento y fechas.",
+   "pantalla": "kardex-sin-costos"
+  },
+  {
+   "tema": "Costo promedio",
+   "p": "¿Cómo calcula el sistema el costo de los productos?",
+   "r": "Con el promedio ponderado perpetuo (Decreto 10-2012, art. 55): cada entrada con costo suma su valor y recalcula el promedio, y las salidas salen al promedio vigente. Los traslados entre bodegas y los cambios de lote no mueven el costo de la empresa. Las pólizas de importación entran con su costo liquidado.",
+   "pantalla": "recalcular-costo-promedio"
+  },
+  {
+   "tema": "Costo promedio",
+   "p": "¿Qué hace «Recalcular costo promedio»? ¿Cambia el kardex?",
+   "r": "Calcula el promedio ponderado de cada producto con los movimientos hasta la «Fecha de corte» y lo compara con el costo del catálogo. Al presionar «Aplicar a los marcados» solo cambia el costo del catálogo de los productos marcados y deja el historial («Último aplicado»); los movimientos ya registrados no se modifican.",
+   "pantalla": "recalcular-costo-promedio"
+  },
+  {
+   "tema": "Costo promedio",
+   "p": "¿Cuándo conviene recalcular el costo promedio?",
+   "r": "Después de ingresar una póliza de importación o de liquidar sus gastos, cuando «Mostrar: con diferencia mayor a 1 %» lista productos, y antes de cerrar el mes. El cierre de inventario también recalcula el costo promedio antes de guardar los saldos.",
+   "pantalla": "recalcular-costo-promedio"
+  },
+  {
+   "tema": "Costo promedio",
+   "p": "¿Qué diferencia hay entre la pantalla Costos y Recalcular costo promedio?",
+   "r": "Costos compara el costo del catálogo con el último costo y el promedio de las compras activas de un periodo (por omisión el último año) y permite corregirlo a mano o con «Últ.» / «Prom.». Recalcular costo promedio usa todos los movimientos de inventario (compras, ventas, ajustes, pólizas) hasta una fecha de corte. En ambas pantallas el costo del catálogo cambia solo al guardar o aplicar.",
+   "pantalla": "costos"
+  },
+  {
+   "tema": "Costo promedio",
+   "p": "Usé «Aplicar a los visibles» en Costos, ¿ya se guardaron los costos?",
+   "r": "No. «Aplicar a los visibles» y los botones «Últ.» y «Prom.» solo marcan los cambios (el indicador «Cambios sin guardar» los cuenta). Presiona «Guardar» y confirma para actualizar el costo del catálogo.",
+   "pantalla": "costos"
+  },
+  {
+   "tema": "Toma física",
+   "p": "¿Cómo hago un inventario físico de una bodega?",
+   "r": "En Procesos › Toma física presiona «Nueva toma física», elige la bodega, la fecha de corte, el responsable y si el conteo es ciego, y presiona «Abrir toma física»: el sistema guarda la fotografía de existencias por producto y lote. Imprime la hoja de conteo, registra el «Conteo físico» de cada línea (se guarda solo) y al terminar presiona «Cerrar y ajustar».",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Toma física",
+   "p": "¿Qué es el conteo ciego?",
+   "r": "Es la opción, marcada por omisión, que oculta la existencia del sistema, las diferencias y sus valores mientras se cuenta, para que el conteo no se influya. La hoja de conteo sale sin la columna Sistema y el acta con diferencias se imprime hasta cerrar la toma.",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Toma física",
+   "p": "¿Puedo seguir vendiendo o recibiendo mercadería durante la toma física?",
+   "r": "No conviene: la toma compara el conteo con la fotografía de existencias a la fecha de corte y el sistema indica que durante el conteo no deben registrarse movimientos en esa bodega. Programa el conteo con la bodega detenida o al cierre del día.",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Toma física",
+   "p": "¿Cómo cuento con lector de código de barras?",
+   "r": "Con la toma en conteo, escanea en la barra «Escanee un producto para contarlo». En «Cada lectura» elige «suma 1» (cada lectura suma una unidad) o «pide cantidad» (pregunta cuántas se contaron). El conteo se suma al primer lote pendiente del producto; corrige el lote en la línea si era otro.",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Toma física",
+   "p": "Encontré un producto que no está en la lista de la toma, ¿qué hago?",
+   "r": "Si lo escaneas, sale un aviso rojo con «Agregarlo a la toma y contarlo». Sin lector, escríbelo en «Producto encontrado que no está en la lista…», escribe su lote y presiona «Agregar». Entra con existencia de sistema 0 y marca «agregado», así que al cerrar genera un sobrante.",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Toma física",
+   "p": "¿Qué pasa al presionar «Cerrar y ajustar»?",
+   "r": "La toma queda cerrada y ya no se puede cambiar el conteo. Los productos sin contar se toman iguales al sistema (no generan ajuste) y las diferencias se ajustan automáticamente con la fecha de corte y el motivo «TOMA FÍSICA»: sobrantes como entrada y faltantes como salida, valuados al costo de cada línea.",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Toma física",
+   "p": "¿Por qué no puedo imprimir el acta de toma física?",
+   "r": "Porque la toma tiene conteo ciego y sigue en conteo: el acta lleva existencias y diferencias. Imprime la «Hoja de conteo» y, al cerrar la toma, el «Acta de toma física» con las firmas del responsable, el encargado de bodega y el contador o auditor.",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Toma física",
+   "p": "¿Puedo anular una toma física?",
+   "r": "Sí, mientras está «En conteo»: presiona «Anular» y escribe el motivo; no genera ajustes. Una toma cerrada ya no se anula: si hubo un error, corrígelo con un ajuste al inventario por producto.",
+   "pantalla": "toma-fisica"
+  },
+  {
+   "tema": "Ajustes y traslados",
+   "p": "¿Qué diferencia hay entre registrar y operar un traslado o un ajuste?",
+   "r": "«Registrar» guarda el documento en estado REGISTRADO, que todavía se puede modificar y no mueve el inventario. «Operar traslado», «Procesar ajuste», «Aplicar ajuste» o «Aplicar a inventario» lo pasan a OPERADO y graban los movimientos en el kardex.",
+   "pantalla": "ajustes-por-producto"
+  },
+  {
+   "tema": "Ajustes y traslados",
+   "p": "¿Cómo corrijo un ajuste o un traslado que ya operé?",
+   "r": "Ábrelo en la pestaña del listado y presiona «Revertir ajuste» o «Revertir traslado»: se deshace su movimiento de inventario. «Anular» solo está disponible para documentos REGISTRADOS (sin operar) y pide el motivo. Los documentos que vienen del sistema anterior muestran «Sistema anterior» y no se revierten aquí.",
+   "pantalla": "ajustes-por-producto"
+  },
+  {
+   "tema": "Ajustes y traslados",
+   "p": "¿Cómo registro una merma, rotura o consumo interno?",
+   "r": "En Ajustes al inventario por producto presiona «Nuevo», elige la bodega, el motivo (por ejemplo MERMA; «+» crea uno nuevo) y en «Movimiento» elige «Disminuir». Agrega los productos con su lote, cantidad y costo, escribe la justificación, presiona «Registrar» y luego «Aplicar ajuste».",
+   "pantalla": "ajustes-por-producto"
+  },
+  {
+   "tema": "Ajustes y traslados",
+   "p": "¿Cómo corrijo un lote o una fecha de vencimiento mal digitada?",
+   "r": "Con Ajustes al inventario por lotes: elige el «Lote inicial», escribe el «Nuevo lote» con su fabricación y vencimiento y la cantidad, y presiona «Procesar ajuste». Sale del lote inicial y entra al nuevo; la existencia total y el costo promedio del producto no cambian.",
+   "pantalla": "ajustes-por-lotes"
+  },
+  {
+   "tema": "Ajustes y traslados",
+   "p": "¿Un traslado entre bodegas cambia el costo del producto?",
+   "r": "No. El traslado sale de la bodega origen y entra a la destino con el mismo lote, vencimiento y costo; el costo promedio de la empresa no cambia. En el kardex queda SALIDA - TRASLADO en el origen e INGRESO - TRASLADO en el destino.",
+   "pantalla": "traslados-entre-bodegas"
+  },
+  {
+   "tema": "Ajustes y traslados",
+   "p": "¿Qué pasa si la bodega no tiene existencia suficiente al operar?",
+   "r": "Al operar se revisa la existencia de cada lote; si no alcanza, el sistema muestra el detalle y pregunta si quieres operar de todas formas. Si confirmas, esos lotes quedan con existencia negativa; lo recomendable es cancelar, registrar primero la entrada pendiente o elegir otro lote.",
+   "pantalla": "traslados-entre-bodegas"
+  },
+  {
+   "tema": "Devoluciones",
+   "p": "¿Cuándo uso Devoluciones y reingresos y cuándo una nota de crédito?",
+   "r": "Las notas de crédito y débito de proveedores (Compras) y de clientes (Facturación/Ventas) son documentos tributarios y mueven el inventario por su cuenta; salen en Entradas y Salidas. Devoluciones y reingresos es una nota interna de inventario para sacar producto (Devolución) o volver a cargarlo (Reingreso), con su tipo de nota, compra de ingreso y referencia.",
+   "pantalla": "devoluciones-reingresos"
+  },
+  {
+   "tema": "Devoluciones",
+   "p": "¿Por qué no aparece la compra que escribí en «Compra ingreso»?",
+   "r": "Solo se pueden referenciar compras activas de la empresa: escribe el número de compra y elígelo de la lista. Si el número no existe o la compra está anulada, al guardar aparece «Esa compra de ingreso no existe en la empresa». El campo es opcional.",
+   "pantalla": "devoluciones-reingresos"
+  },
+  {
+   "tema": "Lotes y vencimientos",
+   "p": "¿Cómo veo los productos vencidos o por vencer?",
+   "r": "En Registros › Movimientos › Vencimiento de productos elige la pestaña «Vencidos» o «Por vencer» 3, 6, 12 o 18 meses; cada pestaña indica cuántos lotes tiene. Filtra por bodega o busca por código, nombre o lote y saca el PDF o el Excel para programar devoluciones o promociones.",
+   "pantalla": "vencimiento-productos"
+  },
+  {
+   "tema": "Lotes y vencimientos",
+   "p": "¿Por qué un lote no aparece en Vencimiento de productos?",
+   "r": "Porque no tiene fecha de vencimiento registrada en sus entradas, porque ya no tiene existencia (marca «Incluir lotes sin existencia» para verlo) o porque su vencimiento está fuera del plazo de la pestaña elegida.",
+   "pantalla": "vencimiento-productos"
+  },
+  {
+   "tema": "Cierre de inventario",
+   "p": "¿Qué hace el cierre de inventario?",
+   "r": "Guarda los saldos por producto y bodega del mes, valuados al costo del catálogo después de recalcular el costo promedio, y desde ese momento no se aceptan movimientos con fecha de ese mes o anterior. El cierre de diciembre es el inventario anual del libro de inventarios (Código de Comercio, art. 368).",
+   "pantalla": "cierre-de-inventario"
+  },
+  {
+   "tema": "Cierre de inventario",
+   "p": "¿Puedo cerrar un mes si el anterior está abierto o si el mes no ha terminado?",
+   "r": "El botón «Cerrar» solo aparece en los meses que ya terminaron. Si el mes anterior no está cerrado, el sistema lo advierte en la confirmación; lo recomendable es cerrar los meses en orden.",
+   "pantalla": "cierre-de-inventario"
+  },
+  {
+   "tema": "Cierre de inventario",
+   "p": "Necesito registrar un documento con fecha de un mes cerrado, ¿qué hago?",
+   "r": "Un administrador debe reabrir el mes con «Reabrir» y escribir el motivo; solo se puede reabrir si los meses posteriores están abiertos. Registra el documento y vuelve a cerrar el mes para guardar los saldos corregidos.",
+   "pantalla": "cierre-de-inventario"
+  },
+  {
+   "tema": "Cierre de inventario",
+   "p": "¿Dónde imprimo el libro de inventarios?",
+   "r": "En Procesos › Cierre de inventario elige el año y el «Formato del libro» (PDF o EXCEL) y presiona «Libro» en la tarjeta de un mes cerrado: sale por bodega con código, producto, existencia, costo unitario y valor, el total del inventario y las firmas del representante legal y del contador.",
+   "pantalla": "cierre-de-inventario"
+  },
+  {
+   "tema": "Mínimos y existencias",
+   "p": "¿Cómo se calcula la cantidad a pedir en Mínimos y máximos?",
+   "r": "Cuando el producto está «Bajo mínimo» o «Sin existencia», a pedir = máximo − existencia (si no tiene máximo, mínimo − existencia); el valor a pedir es esa cantidad por el costo del catálogo. Los productos sin mínimo ni máximo salen como «Sin definir».",
+   "pantalla": "minimos-y-maximos"
+  },
+  {
+   "tema": "Mínimos y existencias",
+   "p": "¿Dónde defino los mínimos y máximos de los productos?",
+   "r": "Escríbelos en las columnas «Mínimo» y «Máximo» de Mínimos y máximos y presiona «Guardar» (las filas cambiadas se resaltan), o en la ficha del producto en Productos y servicios. Son del producto: la bodega elegida solo cambia la existencia contra la que se comparan.",
+   "pantalla": "minimos-y-maximos"
+  },
+  {
+   "tema": "Mínimos y existencias",
+   "p": "¿Por qué un producto tiene existencia negativa?",
+   "r": "Porque se registró una salida (venta, traslado o ajuste) sin existencia suficiente en ese lote o bodega, por ejemplo al confirmar «Operar de todas formas» o al facturar antes de ingresar la compra. En Existencias se resalta y en Valuación se cuenta como «Con existencia negativa (no valuados)». Corrígelo registrando la entrada pendiente o con un ajuste por producto o por lotes.",
+   "pantalla": "existencias-inventario"
+  },
+  {
+   "tema": "Mínimos y existencias",
+   "p": "¿Cómo consulto la existencia a una fecha pasada?",
+   "r": "En Reportes › Existencias escribe la fecha en «A la fecha»: la existencia se calcula con los movimientos hasta ese día, por bodega, producto y lote. Elige un producto o déjalo vacío para todos y marca «Incluir en cero» si necesitas los lotes agotados.",
+   "pantalla": "existencias-inventario"
+  },
+  {
+   "tema": "Entradas y salidas",
+   "p": "¿Por qué una compra no aparece en Entradas?",
+   "r": "Entradas solo toma compras activas y notas de proveedores operadas dentro del rango de fechas, en líneas con producto del catálogo. No aparecen las compras anuladas, los servicios sin producto ni las pólizas de importación, que se consultan en el Kardex. Revisa también los filtros de proveedor, bodega, tipo y productos.",
+   "pantalla": "entradas"
+  },
+  {
+   "tema": "Entradas y salidas",
+   "p": "¿Por qué en Salidas una nota de crédito tiene cantidad 0?",
+   "r": "Porque solo la nota por devolución regresa producto y resta cantidad. Los descuentos y las notas de débito cambian el valor de las ventas pero no la cantidad de producto que salió.",
+   "pantalla": "salidas"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Por qué no veo los botones «Nuevo», «Operar», «Guardar» o «Cerrar»?",
+   "r": "Crear, modificar, operar, revertir y anular documentos, abrir y cerrar tomas físicas, aplicar costos, guardar mínimos y máximos y cerrar o reabrir meses es solo para usuarios con rol administrador o superadministrador. Los demás usuarios con acceso al módulo consultan e imprimen. El acceso a cada pantalla se asigna en «Roles módulos» del módulo Administración.",
+   "pantalla": "traslados-entre-bodegas"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo saco un reporte en PDF o Excel?",
+   "r": "Elige los parámetros (empresa, fechas o fecha de corte, producto, bodega…) y presiona «PDF» o «Excel»; en los documentos usa «Imprimir» con el formato elegido. El reporte sale con los mismos parámetros de la pantalla. En los Reportes de inventario la vista previa muestra hasta 1,500 renglones, pero el PDF y el Excel llevan todo, con las gráficas si «Gráficas» está marcada (en Excel como imagen).",
+   "pantalla": "valuacion-de-inventario"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo se clasifica la rotación de inventario?",
+   "r": "Rotación = costo de las salidas ÷ inventario promedio ((inicial + final) ÷ 2) del 1 de enero a la fecha de corte; días de inventario = días del período ÷ rotación. Alta hasta 30 días, media hasta 90, baja más de 90 y «Sin movimiento» si no tuvo salidas. Las dos últimas se resaltan y alimentan la gráfica de valor inmovilizado.",
+   "pantalla": "rotacion-de-inventario"
   }
  ]
 }
