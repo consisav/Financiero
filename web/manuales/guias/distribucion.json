@@ -2089,7 +2089,7 @@
    "Escribe «Recibió (nombre)» y «Observaciones», toma la «Foto» y pide la firma del cliente en el recuadro.",
    "Presiona «Confirmar entrega»: la parada cambia de color y se abre la siguiente."
   ],
-  "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica. Registra como «Rechazada / no recibió» (con su motivo) las paradas que no pudiste atender: si quedan pendientes, al cerrar pasan a «No visitada» y su cobro en EFECTIVO planificado se suma al efectivo esperado.",
+  "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica. Registra como «Rechazada / no recibió» (con su motivo) las paradas que no pudiste atender; si quedan pendientes, al cerrar pasan a «No visitada». En ambos casos su cobro no cuenta en el efectivo esperado.",
   "elementos": [
    {
     "grupo": "Encabezado",
@@ -2362,7 +2362,7 @@
    "Presiona «Cerrar ruta», lee el resumen (paradas no visitadas, efectivo, diferencia) y confirma.",
    "Elige el formato y presiona «Liquidación» para imprimir el acta con firmas del piloto, caja y bodega."
   ],
-  "nota": "No se cierra si hay productos con más entregado que cargado ni si el km final es menor que el inicial. Antes de cerrar, registra en «Entregas (celular)» las paradas no atendidas como rechazadas: las pendientes quedan «No visitada» pero su cobro en EFECTIVO sigue contando en el esperado. «Reabrir» (con motivo) revierte y anula la devolución y la salida en Inventarios y deja el viaje en ruta.",
+  "nota": "No se cierra si hay productos con más entregado que cargado ni si el km final es menor que el inicial. Las paradas pendientes quedan «No visitada» y, como las rechazadas, no cuentan en el efectivo esperado: solo cuenta lo cobrado en paradas entregadas o parciales. «Reabrir» (con motivo) revierte y anula la devolución y la salida en Inventarios y deja el viaje en ruta.",
   "elementos": [
    {
     "grupo": "Barra superior",
@@ -2424,7 +2424,7 @@
       "Efectivo a liquidar",
       "Indicador",
       "Q 2,398.00",
-      "Cobros en EFECTIVO de las paradas no rechazadas (incluye lo planificado de las pendientes)."
+      "Cobros en EFECTIVO de las paradas entregadas o parciales (no cuenta las pendientes, rechazadas ni no visitadas)."
      ]
     ]
    },
@@ -2551,7 +2551,7 @@
     "Efectivo esperado",
     "Suma de «Cobrado» en EFECTIVO de las paradas",
     "—",
-    "Incluye lo planificado de las paradas que quedan No visitadas; diferencia = recibido − esperado (negativa = faltante)."
+    "Solo cuenta las paradas entregadas o parciales; diferencia = recibido − esperado (negativa = faltante)."
    ],
    [
     "Paradas pendientes",
@@ -4120,7 +4120,7 @@
    "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
-  "nota": "Solo entran los viajes CERRADOS; una diferencia negativa es faltante del rutero y una positiva sobrante. El esperado es el que se calculó al cerrar (cobros en EFECTIVO de las paradas, incluidas las no visitadas); si un viaje se reabre y se vuelve a cerrar, se recalcula.",
+  "nota": "Solo entran los viajes CERRADOS; una diferencia negativa es faltante del rutero y una positiva sobrante. El esperado es el que se calculó al cerrar (cobros en EFECTIVO de las paradas entregadas o parciales); si un viaje se reabre y se vuelve a cerrar, se recalcula.",
   "elementos": [
    {
     "grupo": "Parámetros del reporte",

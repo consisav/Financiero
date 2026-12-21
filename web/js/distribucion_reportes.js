@@ -106,7 +106,7 @@
       } catch (e) { return falta(ctx, e); }
       const ps = det.paradas, hechas = ps.filter((p) => p.estado !== 'PENDIENTE'), ok = ps.filter((p) => ['ENTREGADA', 'PARCIAL'].includes(p.estado));
       const kmDia = viajes.reduce((t, v) => t + (v.km_final != null && v.km_inicial != null ? num(v.km_final) - num(v.km_inicial) : 0), 0);
-      const cobrado = ps.filter((p) => p.forma_pago === 'EFECTIVO' && p.estado !== 'PENDIENTE' && p.estado !== 'RECHAZADA').reduce((t, p) => t + num(p.cobro_valor), 0);
+      const cobrado = ps.filter((p) => p.forma_pago === 'EFECTIVO' && ['ENTREGADA', 'PARCIAL'].includes(p.estado)).reduce((t, p) => t + num(p.cobro_valor), 0);
       const ahora = new Date();
       const fila = (v) => { const pv = ps.filter((p) => p.viaje_id === v.id), h = pv.filter((p) => p.estado !== 'PENDIENTE').length, r = rutas.find((x) => x.id === v.ruta_id);
         // Atraso: avance real contra el esperado según la hora de salida y el tiempo estimado de la ruta.

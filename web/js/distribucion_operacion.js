@@ -612,7 +612,8 @@
     }
     function totales() {
       const est = (e) => paradas.filter((p) => p.estado === e).length;
-      const cobro = (fp) => r2(paradas.filter((p) => p.forma_pago === fp && !['RECHAZADA', 'NO VISITADA'].includes(p.estado)).reduce((t, p) => t + num(p.cobro_valor), 0));
+      // Solo lo cobrado en paradas entregadas o parciales (igual que dr_cerrar_viaje): las pendientes quedan «no visitada» al cerrar.
+      const cobro = (fp) => r2(paradas.filter((p) => p.forma_pago === fp && ['ENTREGADA', 'PARCIAL'].includes(p.estado)).reduce((t, p) => t + num(p.cobro_valor), 0));
       return { ent: est('ENTREGADA'), par: est('PARCIAL'), rec: est('RECHAZADA'), pen: est('PENDIENTE') + est('NO VISITADA'), efectivo: cobro('EFECTIVO'), cheque: cobro('CHEQUE'), transf: cobro('TRANSFERENCIA'), tarjeta: cobro('TARJETA'), credito: cobro('CRÉDITO') };
     }
     function pintar() {

@@ -286,7 +286,7 @@
   {
    "tema": "Cierre",
    "p": "¿Cómo se calcula el faltante del rutero?",
-   "r": "Efectivo recibido en caja menos el efectivo esperado: la suma de «Cobrado» de las paradas con forma de pago EFECTIVO. Un resultado negativo es faltante y uno positivo sobrante. Ojo: las paradas que quedan pendientes (pasan a No visitada) conservan su cobro planificado en el esperado; regístralas antes como rechazadas en Entregas.",
+   "r": "Efectivo recibido en caja menos el efectivo esperado: la suma de «Cobrado» de las paradas entregadas o parciales con forma de pago EFECTIVO. Un resultado negativo es faltante y uno positivo sobrante. Las paradas rechazadas y las que quedan pendientes (pasan a No visitada) no cuentan en el esperado.",
    "pantalla": "dr-cierre"
   },
   {
