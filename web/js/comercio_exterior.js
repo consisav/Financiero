@@ -577,7 +577,7 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
     // Al cambiar el producto vinculado de una línea, su botón de etiqueta se activa según el código de barras del nuevo producto.
     cont.addEventListener('input', (e) => { if (!e.target.matches?.('.cin .cin-prod')) return; const tr = e.target.closest('tr[data-ing]'), b = tr?.querySelector('[data-accion="ing-etq"]'), p = productoFila(tr); if (!b) return; b.disabled = !p?.codigo_barras; b.title = p?.codigo_barras ? `Imprimir etiquetas · ${p.codigo_barras}` : p ? 'El producto no tiene código de barras: genéralo en Ventas › Productos y servicios' : 'Vincula el producto para imprimir su etiqueta'; });
     // El aviso del motivo se borra en cuanto se escribe.
-    cont.addEventListener('input', (e) => { if (e.target.name === 'rev_motivo') { const er = cont.querySelector('.crv-err'); if (er) er.textContent = ''; } });
+    cont.addEventListener('input', (e) => { if (e.target.name === 'rev_motivo' || e.target.name === 'rev_conf') { const er = cont.querySelector('.crv-err'); if (er) er.textContent = ''; } });
     const ingListo = () => { const fm = cont.querySelector('.cin'); if (!fm) return; const ok = fm.elements.ing_docs.checked && fm.elements.ing_gastos.checked && !!fm.elements.ing_bodega.value; fm.querySelector('[data-accion="ing-ok"]').disabled = !ok; fm.querySelector('.cin-err').textContent = ok ? '' : 'Marca las dos confirmaciones y elige la bodega.'; };
     async function abrirIngreso() {
       const r = await sb.from('tipos_precio').select('id, codigo, nombre, pct_utilidad, pct_descuento, activo').eq('localidad_id', ctx.sel.loc).order('codigo');
@@ -641,6 +641,7 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
             <ul class="crv-l crv-lB">${ing ? '<li>Los movimientos de entrada al kardex de la bodega</li>' : ''}${reg ? '' : '<li>La liquidación y su costo</li>'}<li><b>La DUCA</b>: su PDF, el contenido procesado (documentos y mercancías de la DUCA) y sus etapas</li><li><b>${nL} mercancía(s)</b> con sus fotos</li><li><b>${nG} gasto(s)</b> con sus facturas y los recibos de la póliza</li><li><b>${nA} documento(s) adjunto(s)</b> con sus PDF</li><li>Estado → «Registrada», en blanco</li></ul></div>
           <p class="crv-av"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Si la póliza tiene partida contable vigente, primero hay que anularla. Los precios guardados en Ventas no se borran.<span class="crv-avB"> Cómo estaba la póliza queda en Mantenimientos › Bitácora de reversiones, desde donde se puede restaurar.</span></p>
           <label class="campo"><span>Motivo de la reversión</span><input name="rev_motivo" maxlength="300" placeholder="Ej.: faltaba una factura de gastos" autocomplete="off"></label>
+          <label class="campo crv-conf"><span>Para confirmar «Póliza en blanco», escribe el número de la póliza (${p.numero})</span><input name="rev_conf" inputmode="numeric" maxlength="12" placeholder="${p.numero}" autocomplete="off"></label>
         </div>
         <footer class="modal-pie cin-pie"><div class="cin-pie-t"><p class="modal-error cin-err crv-err" role="alert"></p></div><button type="button" class="boton secundario-sm" data-accion="rev-x">Cancelar</button><button type="button" class="boton primario-sm rp-peligro" data-accion="rev-ok"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button></footer>
       </form></div>`;
@@ -652,8 +653,9 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
       if (!motivo) { err.textContent = 'Escribe el motivo de la reversión.'; fm.elements.rev_motivo.focus(); return; }
       const blanco = hasta === 'EN BLANCO', destino = hasta === 'LIQUIDADA' ? 'Liquidada' : 'Registrada';
       if (blanco) {
-        const r = prompt(`Se borrará TODO lo de la póliza ${p.numero}: la DUCA (PDF, contenido y etapas), ${lineas.length} mercancía(s) con sus fotos, ${gastos.length} gasto(s) con sus facturas y recibos, y ${num(AX.n())} documento(s) adjunto(s). La imagen de la póliza queda en la Bitácora de reversiones y se puede restaurar desde allí.\n\nPara confirmar, escribe el número de la póliza (${p.numero}):`, '');
-        if (r == null) return; if (String(r).trim() !== String(p.numero)) { err.textContent = 'El número no coincide: no se reversó.'; return; }
+        const c = fm.elements.rev_conf, n = String(c?.value || '').trim();
+        if (n !== String(p.numero)) { err.textContent = n ? `El número escrito (${n}) no es el de la póliza (${p.numero}): no se reversó.` : `Escribe el número de la póliza (${p.numero}) en «Para confirmar».`; c?.focus(); return; }
+        if (!confirm(`¿Dejar en blanco la póliza ${p.numero}? Se guarda primero en la Bitácora de reversiones (se puede restaurar desde allí) y luego se quita la DUCA, ${lineas.length} mercancía(s), ${gastos.length} gasto(s) con sus recibos y ${num(AX.n())} adjunto(s).`)) return;
       } else if (!confirm(`¿Reversar la póliza ${p.numero} a «${destino}»?`)) return;
       const btn = fm.querySelector('[data-accion="rev-ok"]'); btn.disabled = true; err.textContent = '';
       const { data, error } = await sb.rpc('com_reversar_poliza', { p_id: p.id, p_hasta: hasta, p_motivo: motivo });
