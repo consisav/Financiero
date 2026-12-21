@@ -127,6 +127,71 @@
   }
   window.BACKUP_AUTO = { copiarPendientes, pendientesAuto };
 
+  // ---------- Aplicativo: el repositorio completo de GitHub en un .zip ----------
+  // Lista los archivos de la rama main (una consulta a la API) y descarga cada uno de raw.githubusercontent.com
+  // (ambos permiten leerse desde la app). El .zip se arma en el navegador, comprimido archivo por archivo.
+  const REPO = 'consisav/Financiero', RAMA = 'main';
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function desinflar(b) {
+    if (typeof window.CompressionStream !== 'function') return null;
+    try { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch { return null; }
+  }
+  // archivos: [{ ruta, datos: Uint8Array }] → Blob .zip (UTF-8, deflate cuando reduce el tamaño).
+  async function armarZip(archivos, fecha = new Date()) {
+    const enc = new TextEncoder(), partes = [], central = [];
+    const hora = (fecha.getHours() << 11) | (fecha.getMinutes() << 5) | Math.floor(fecha.getSeconds() / 2);
+    const dia = ((fecha.getFullYear() - 1980) << 9) | ((fecha.getMonth() + 1) << 5) | fecha.getDate();
+    let pos = 0;
+    for (const a of archivos) {
+      const nombre = enc.encode(a.ruta), crc = crc32(a.datos);
+      const comp = await desinflar(a.datos);
+      const usar = comp && comp.length < a.datos.length ? comp : a.datos, metodo = usar === a.datos ? 0 : 8;
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, metodo, true);
+      h.setUint16(10, hora, true); h.setUint16(12, dia, true); h.setUint32(14, crc, true); h.setUint32(18, usar.length, true);
+      h.setUint32(22, a.datos.length, true); h.setUint16(26, nombre.length, true); h.setUint16(28, 0, true);
+      partes.push(h.buffer, nombre, usar);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, metodo, true);
+      c.setUint16(12, hora, true); c.setUint16(14, dia, true); c.setUint32(16, crc, true); c.setUint32(20, usar.length, true); c.setUint32(24, a.datos.length, true);
+      c.setUint16(28, nombre.length, true); c.setUint32(42, pos, true);
+      central.push(c.buffer, nombre);
+      pos += 30 + nombre.length + usar.length;
+    }
+    const tamCentral = central.reduce((t, x) => t + x.byteLength, 0);
+    const fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, tamCentral, true); fin.setUint32(16, pos, true);
+    return new Blob([...partes, ...central, fin.buffer], { type: 'application/zip' });
+  }
+  // Lee el repositorio: { commit, archivos }. avance(n, total, ruta) informa el progreso.
+  async function leerRepositorio(avance) {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/git/trees/${RAMA}?recursive=1`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(r.status === 403 ? 'GitHub limitó las consultas por ahora (403): intenta de nuevo en unos minutos.' : `No se pudo leer el repositorio de GitHub (HTTP ${r.status}).`);
+    const arbol = await r.json();
+    const commit = arbol.sha || '';
+    const lista = (arbol.tree || []).filter((x) => x.type === 'blob');
+    const archivos = new Array(lista.length);
+    let n = 0;
+    const bajar = async (i) => {
+      const x = lista[i];
+      for (let intento = 1; ; intento++) {
+        try {
+          const q = await fetch(`https://raw.githubusercontent.com/${REPO}/${commit || RAMA}/${x.path.split('/').map(encodeURIComponent).join('/')}`, { cache: 'no-store' });
+          if (!q.ok) throw new Error(`HTTP ${q.status}`);
+          archivos[i] = { ruta: x.path, datos: new Uint8Array(await q.arrayBuffer()) };
+          break;
+        } catch (e) { if (intento >= 3) throw new Error(`No se pudo descargar ${x.path} de GitHub: ${e.message}`); await new Promise((ok) => setTimeout(ok, 800 * intento)); }
+      }
+      n += 1; avance?.(n, lista.length, x.path);
+    };
+    // 6 descargas a la vez.
+    let sig = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => { while (sig < lista.length) await bajar(sig++); }));
+    return { commit, archivos };
+  }
+
   window.PANTALLAS = window.PANTALLAS || {};
   window.PANTALLAS.backup = function (cont) {
     const sb = window.FIN.sb;
@@ -157,7 +222,7 @@
     const guardado = leerLocal('fin.backup.contenido');
     const contenido = { app: guardado === 'app' || guardado === 'todo', bd: guardado !== 'app' };
     const CONTENIDOS = [
-      { k: 'app', icono: 'ti-code', nombre: 'Aplicativo', nota: 'Página, estilos y programas' },
+      { k: 'app', icono: 'ti-brand-github', nombre: 'Aplicativo', nota: 'Repositorio de GitHub (.zip)' },
       { k: 'bd', icono: 'ti-database', nombre: 'Base de datos', nota: 'Tablas y registros' },
       { k: 'todo', icono: 'ti-stack-2', nombre: 'Todo', nota: 'Aplicativo y base de datos' }
     ];
@@ -301,7 +366,8 @@
               <div class="tk-marcas">${superadmin ? '<span class="pc-marca definitiva"><i class="ti ti-shield-check" aria-hidden="true"></i> Super administrador: todas las organizaciones y localidades</span>' : admin ? '<span class="pc-marca definitiva"><i class="ti ti-shield-check" aria-hidden="true"></i> Administrador: puede respaldar todas</span>' : '<span class="pc-marca pendiente">Solo tu organización y localidad</span>'}
                 <span class="bu-usuario"><i class="ti ti-user" aria-hidden="true"></i> ${esc((yo.usuario || '').toUpperCase())} · <b data-reloj>${esc(fechaHora(new Date()))}</b></span></div>
               <div class="tk-titulo-acciones">${contenido.bd ? `<a class="boton secundario-sm" href="${panelBackups}" target="_blank" rel="noopener" title="Respaldos del proyecto en el panel de Supabase"><i class="ti ti-external-link" aria-hidden="true"></i> Backups en Supabase</a>` : ''}
-                <button type="submit" class="boton primario-sm" data-generar><i class="ti ti-database-export" aria-hidden="true"></i> Generar backup ahora</button></div>
+                ${superadmin ? '<button type="button" class="boton primario-sm" data-total title="Toda la base de datos (Supabase) y todo el aplicativo (GitHub), de todas las organizaciones y localidades, a D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO"><i class="ti ti-stack-2" aria-hidden="true"></i> Generar backup total</button>' : ''}
+                <button type="submit" class="${superadmin ? 'boton secundario-sm' : 'boton primario-sm'}" data-generar><i class="ti ti-database-export" aria-hidden="true"></i> Generar backup ahora</button></div>
             </header>
             <p class="modal-error tk-error" role="alert"></p>
             ${panelFallo()}
@@ -535,7 +601,7 @@
         }
       }
       trabajando = true;
-      cont.querySelectorAll('[data-generar], [data-continuar]').forEach((b) => { b.disabled = true; });
+      cont.querySelectorAll('[data-generar], [data-continuar], [data-total]').forEach((b) => { b.disabled = true; });
       cont.querySelector('.bu-fallo')?.remove();
       let R = R0;
       if (R) { R.tam = POR_PAGINA; R.techo = POR_PAGINA; }   // al continuar se vuelve a intentar con páginas normales
@@ -621,9 +687,32 @@
           await cerrarParte();
           R.bd = false;
         }
-        // b) Aplicativo: JSON comprimido con los archivos de la página.
+        let avisoRepo = '';
+        // b) Aplicativo: el repositorio completo de GitHub en .zip (páginas, programas, scripts de Supabase, manuales…).
         if (R.app && !R.appHecho) {
           R.tablaActual = null;
+          const desde = R.conBd ? 80 : 0;
+          let repo = null;
+          try {
+            repo = await leerRepositorio((n, total, ruta) => progreso(desde + n / total * (92 - desde), `GitHub · descargando <b>${esc(ruta)}</b> · ${n} de ${total} archivos`));
+          } catch (e) { avisoRepo = e.message; }
+          if (repo) {
+            const info = [`Backup del aplicativo · Financiero CONSISAV`, `Repositorio: https://github.com/${REPO} (rama ${RAMA})`, `Commit: ${repo.commit}`,
+              `Generado: ${fechaHora(R.inicio)} (hora de Guatemala) · usuario ${(yo.usuario || '').toUpperCase()}`, `Archivos: ${repo.archivos.length}`,
+              'Restaurar: descomprimir y subir el contenido al repositorio (o publicar la carpeta web en GitHub Pages).'].join('\r\n');
+            const archivos = [{ ruta: 'BACKUP_INFO.txt', datos: new TextEncoder().encode(info) }, ...repo.archivos];
+            const nombre = `backup_aplicativo_github_${sello(R.inicio)}_${repo.commit.slice(0, 7)}.zip`;
+            progreso(93, `Armando <b>${esc(nombre)}</b>…`);
+            const blob = await armarZip(archivos, R.inicio);
+            progreso(95, `Guardando <b>${esc(nombre)}</b>…`);
+            const destino = await guardarArchivo(nombre, blob);
+            const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size });
+            R.hechos.push(`<b>${esc(nombre)}</b> · repositorio de GitHub · ${repo.archivos.length} archivos · commit ${esc(repo.commit.slice(0, 7))} · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
+            R.appHecho = true;
+          }
+        }
+        if (R.app && !R.appHecho) {
+          // Sin GitHub: los archivos que publica la página (JSON), para no quedar sin respaldo del aplicativo.
           const desde = R.conBd ? 80 : 0;
           const aplicativo = await leerAplicativo(desde, 92);
           const respaldo = {
@@ -636,7 +725,7 @@
           const blob = await empacar(JSON.stringify(respaldo), 'application/json', R.comprimir);
           const destino = await guardarArchivo(nombre, blob);
           const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size });
-          R.hechos.push(`<b>${esc(nombre)}</b> · ${n} archivos del aplicativo · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
+          R.hechos.push(`<b>${esc(nombre)}</b> · ${n} archivos publicados de la página (GitHub no respondió${avisoRepo ? ': ' + esc(avisoRepo) : ''}) · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
           R.appHecho = true;
         }
         reanudar = null; fallo = null;
@@ -658,7 +747,7 @@
         cont.querySelector('.bu-fallo')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       } finally {
         trabajando = false;
-        cont.querySelectorAll('[data-generar], [data-continuar]').forEach((b) => { b.disabled = false; });
+        cont.querySelectorAll('[data-generar], [data-continuar], [data-total]').forEach((b) => { b.disabled = false; });
       }
     }
 
@@ -683,6 +772,12 @@
     cont.addEventListener('click', async (e) => {
       const error = () => cont.querySelector('.modal-error');
       if (e.target.closest('[data-continuar]')) return generar(cont.querySelector('.bu-form'), true);
+      if (e.target.closest('[data-total]')) {
+        // Backup total: todas las organizaciones y localidades, base de datos y aplicativo, a la carpeta fija.
+        sel.org = ''; sel.loc = ''; contenido.app = true; contenido.bd = true; guardarLocal('fin.backup.contenido', 'todo');
+        await usarCarpeta(); pintar();
+        return generar(cont.querySelector('.bu-form'));
+      }
       if (e.target.closest('[data-descartar]')) { reanudar = null; fallo = null; return pintar(); }
       const ab = e.target.closest('[data-bu-abrir]');
       if (ab) { const k = ab.dataset.buAbrir; abierta[k] = !abierta[k]; return pintar(); }
