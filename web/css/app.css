@@ -9973,3 +9973,5 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .bu-fallo ol { margin: 2px 0 6px 18px; padding: 0; }
 .bu-fallo pre { white-space: pre-wrap; font-size: 11px; margin: 4px 0 0; }
 .bu-fallo-acc { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+.sr-est small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }

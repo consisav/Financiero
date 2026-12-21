@@ -749,6 +749,19 @@
     if (x.detalle.length > 1) { x.serie = ''; x.numero = ''; } // varios documentos: van en el detalle
     if (x.detalle.length === 1 && !x.numero) { x.serie = x.serie || x.detalle[0].serie; x.numero = x.detalle[0].numero; }
     x.detalleDif = x.detalle.length && x.monto ? r2(dSum('monto') - x.monto) : 0;
+    // Constancia anulada por el agente retenedor: se marca, con la fecha de anulación si el PDF la trae.
+    const ANU = (l) => (/\bANULAD[AO]S?\b|\bANULACION\b|\bA ?N ?U ?L ?A ?D ?[AO]\b/.test(l) || /\bANULAD[AO]\b/.test(l.replace(/\s+/g, ''))) && !/(PUEDE|PODRA|DEBERA|SERA)N? (SER )?ANULAD/.test(l);
+    const iA = L.findIndex(ANU);
+    x.anulada = iA >= 0;
+    if (x.anulada) {
+      const iF = L.findIndex((l) => /ANULACION|ANULAD[AO]\s+(EL|CON FECHA|EN FECHA)/.test(l));
+      let fa = '';
+      for (const k of iF >= 0 ? [iF, iF + 1, iF + 2] : [iA]) {
+        const l = L[k] || '', m = l.match(FECHA) || l.match(/\b(\d{1,2})\s+(\d{1,2})\s+(\d{4})\b/);
+        if (m) { fa = m[1] && m[3] && !m[0].includes('/') && !m[0].includes('-') ? `${m[1]}/${m[2]}/${m[3]}` : m[0]; break; }
+      }
+      x.fechaAnulacion = fa ? fechaCel(fa, {}) : null;
+    }
     x.revisar = ['constancia', 'fecha', 'nit', 'monto'].filter((k) => !x[k]);
     return x;
   }
@@ -767,7 +780,7 @@
       if (nueva) partes.push(t); else partes[partes.length - 1] += '\n' + t;
       if (num) numAnt = num;
     });
-    const out = partes.map((t) => (/RETEN/.test(SIN(t)) ? constanciaDeTexto(t, nitPropio, partes.length === 1 ? file.name : '') : null)).filter((x) => x && (x.monto > 0 || x.nit));
+    const out = partes.map((t) => (/RETEN|ANULAD|ANULACION/.test(SIN(t)) ? constanciaDeTexto(t, nitPropio, partes.length === 1 ? file.name : '') : null)).filter((x) => x && (x.monto > 0 || x.nit || x.anulada));
     if (!out.length) throw new Error(`«${file.name}» no parece una constancia de retención: no se encontró el monto retenido ni el NIT.`);
     return out.map((x) => ({ ...x, archivo: file.name }));
   }
@@ -844,18 +857,20 @@
     const filaDet = (det, n) => (det?.length > 1 ? `<tr class="sr-det-fila" hidden><td colspan="${n}">${tablaDetalle(det)}</td></tr>` : '');
     const td = (v, cls = '') => `<td class="${cls}" title="${esc(v)}">${esc(v)}</td>`, mt = (v) => `<td class="num">${fmt.monto(v)}</td>`;
     const tp = (t, x) => `<td><span class="sr-tp sr-${t.toLowerCase()}">${t}</span>${x?.ruta ? `<button type="button" class="sr-ver" data-ver-arch="${esc(x.ruta)}" data-nombre="${esc(x.archivo || '')}" title="Ver el PDF de la constancia" aria-label="Ver el PDF de la constancia"><i class="ti ti-eye" aria-hidden="true"></i></button>` : x?.cargada ? '<i class="ti ti-paperclip sr-arch" title="Cargada desde archivo" aria-label="Cargada desde archivo"></i>' : ''}</td>`;
+    // Aviso de una constancia anulada: número, fecha de anulación y, si ya estaba cargada, dónde.
+    const textoAnulada = (x) => `Constancia ${x.constancia || 'sin número'}${x.nombre ? ` de ${x.nombre}` : ''} ANULADA por el agente retenedor${x.fechaAnulacion ? ` el ${fmt.fechaDia(x.fechaAnulacion)}` : ' (el PDF no indica la fecha de anulación)'}: no se carga.${x.cargadaEn ? ` Ya estaba cargada${x.cargadaEn.archivo ? ` con el archivo «${x.cargadaEn.archivo}»` : ''}${x.cargadaEn.periodo ? ` en ${MES[Number(String(x.cargadaEn.periodo).slice(5, 7)) - 1] || ''} ${String(x.cargadaEn.periodo).slice(0, 4)}` : ''}: revierte ese archivo para quitarla de la liquidación.` : ''}`;
     // Revisión del archivo adjunto antes de cargarlo.
     function panelRevision() {
       const ok = rev.filas.filter((x) => x.incluir), cnt = (s) => ok.filter((x) => x.sentido === s).length, sinDef = rev.filas.filter((x) => x.incluir && (!x.sentido || !x.tipo || (x.pdf && !(x.monto > 0)))).length, pdfs = ok.filter((x) => x.pdf).length;
       const inp = (i, k, v, tipo = 'text', cls = '') => `<td class="${cls}"><input class="sr-inp ${['constancia', 'fecha', 'nit', 'monto'].includes(k) && !v ? 'sr-falta' : ''}" type="${tipo}" ${tipo === 'number' ? 'step="0.01" min="0"' : ''} data-rev-pdf="${i}" data-campo="${k}" value="${esc(v ?? '')}" title="Leído del PDF: corrígelo si hace falta" aria-label="${k}"></td>`;
       const sel = (i, k, ops) => `<select data-rev="${i}" data-campo="${k}" class="${rev.filas[i][k] ? '' : 'sr-falta'}"><option value="">—</option>${ops.map(([v, t]) => `<option value="${v}" ${rev.filas[i][k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-      const filas = rev.filas.map((x, i) => `<tr class="${x.incluir ? '' : 'sr-excl'}"><td><input type="checkbox" data-incluir="${i}" ${x.incluir ? 'checked' : ''} ${['YA CARGADA', 'OTRA EMPRESA'].includes(x.estado) ? 'disabled' : ''} aria-label="Incluir">${x.fileObj ? `<button type="button" class="sr-ver" data-ver-rev="${i}" title="Ver el PDF de la constancia" aria-label="Ver el PDF de la constancia"><i class="ti ti-eye" aria-hidden="true"></i></button>` : ''}</td><td>${sel(i, 'sentido', [['COMPRAS', 'Compras'], ['VENTAS', 'Ventas']])}</td><td>${sel(i, 'tipo', [['IVA', 'IVA'], ['ISR', 'ISR']])}</td>
+      const filas = rev.filas.map((x, i) => `<tr class="${x.incluir ? '' : 'sr-excl'}"><td><input type="checkbox" data-incluir="${i}" ${x.incluir ? 'checked' : ''} ${['YA CARGADA', 'OTRA EMPRESA', 'ANULADA'].includes(x.estado) ? 'disabled' : ''} aria-label="Incluir">${x.fileObj ? `<button type="button" class="sr-ver" data-ver-rev="${i}" title="Ver el PDF de la constancia" aria-label="Ver el PDF de la constancia"><i class="ti ti-eye" aria-hidden="true"></i></button>` : ''}</td><td>${sel(i, 'sentido', [['COMPRAS', 'Compras'], ['VENTAS', 'Ventas']])}</td><td>${sel(i, 'tipo', [['IVA', 'IVA'], ['ISR', 'ISR']])}</td>
         ${x.pdf ? `${inp(i, 'constancia', x.constancia)}${inp(i, 'fecha', x.fecha, 'date')}${inp(i, 'nit', x.nit)}${inp(i, 'nombre', x.nombre, 'text', 'sr-nom')}${inp(i, 'factura', [x.serie, x.numero].filter(Boolean).join('-'))}${inp(i, 'base', x.base || '', 'number')}${inp(i, 'monto', x.monto || '', 'number')}`
-          : `${td(x.constancia || '—')}${td(x.fecha ? fmt.fechaDia(x.fecha) : '—')}${td(x.nit)}${td(x.nombre, 'sr-nom')}${td([x.serie, x.numero].filter(Boolean).join('-'))}${mt(x.base)}${mt(x.monto)}`}<td>${x.estado ? `<span class="sr-est sr-est-${x.estado === 'NUEVA' ? 'ok' : x.estado === 'OTRO MES' ? 'aviso' : 'no'}">${x.estado}</span>` : ''}</td></tr>${x.detalle?.length ? `<tr class="sr-det-fila ${x.incluir ? '' : 'sr-excl'}"><td></td><td colspan="10"><b>Detalle de retenciones · ${x.detalle.length}</b>${x.detalleDif ? ` <span class="pc-rojo">el detalle suma ${q(x.detalleDif + x.monto)} y el total es ${q(x.monto)}</span>` : ''}${tablaDetalle(x.detalle)}</td></tr>` : ''}`).join('');
+          : `${td(x.constancia || '—')}${td(x.fecha ? fmt.fechaDia(x.fecha) : '—')}${td(x.nit)}${td(x.nombre, 'sr-nom')}${td([x.serie, x.numero].filter(Boolean).join('-'))}${mt(x.base)}${mt(x.monto)}`}<td>${x.estado ? `<span class="sr-est sr-est-${x.estado === 'NUEVA' ? 'ok' : x.estado === 'OTRO MES' ? 'aviso' : 'no'}" ${x.anulada ? `title="${esc(textoAnulada(x))}"` : ''}>${x.estado}${x.anulada ? `<small>${x.fechaAnulacion ? fmt.fechaDia(x.fechaAnulacion) : 'sin fecha'}</small>` : ''}</span>` : ''}</td></tr>${x.detalle?.length ? `<tr class="sr-det-fila ${x.incluir ? '' : 'sr-excl'}"><td></td><td colspan="10"><b>Detalle de retenciones · ${x.detalle.length}</b>${x.detalleDif ? ` <span class="pc-rojo">el detalle suma ${q(x.detalleDif + x.monto)} y el total es ${q(x.monto)}</span>` : ''}${tablaDetalle(x.detalle)}</td></tr>` : ''}`).join('');
       return `<section class="sl-col sr-rev"><header><span class="sl-ic"><i class="ti ti-paperclip" aria-hidden="true"></i></span><div><b>Revisar archivo · ${esc(rev.archivo)}</b><small>${rev.filas.length} retenciones leídas · se cargan al período ${MES[f.mes - 1]} ${f.anio}</small></div>
           <div class="sr-todas"><span>Asignar a todas:</span><button type="button" class="sat-chip" data-todas="sentido:COMPRAS">Compras</button><button type="button" class="sat-chip" data-todas="sentido:VENTAS">Ventas</button><button type="button" class="sat-chip" data-todas="tipo:IVA">IVA</button><button type="button" class="sat-chip" data-todas="tipo:ISR">ISR</button></div></header>
         <div class="sl-lin">${tablaRet([[''], ['Sentido'], ['Impuesto'], ['Constancia'], ['Fecha'], ['NIT'], ['Proveedor / cliente'], ['Factura'], ['Base', 1], ['Retenido', 1], ['Estado']], [filas], '')}</div>
-        <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido, impuesto o monto retenido: complétalos antes de cargar.</b> ` : ''}${rev.filas.some((x) => x.ajena) ? `<b class="pc-rojo">${rev.filas.filter((x) => x.ajena).length} de otra empresa: el NIT de la constancia (${esc([...new Set(rev.filas.filter((x) => x.ajena).map((x) => x.nitRetenido).filter(Boolean))].join(', ') || 'otro')}) no es el de la empresa elegida (${esc(D.em?.nit || 'sin NIT')}). Cámbiate a la empresa de la constancia para cargarla.</b> ` : ''}${pdfs ? `${pdfs} leída${pdfs > 1 ? 's' : ''} de PDF: revisa los datos (los campos en rojo no se encontraron; <i class="ti ti-eye" aria-hidden="true"></i> abre el PDF). ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
+        <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido, impuesto o monto retenido: complétalos antes de cargar.</b> ` : ''}${rev.filas.some((x) => x.anulada) ? `<b class="pc-rojo">${esc(rev.filas.filter((x) => x.anulada).map(textoAnulada).join(' · '))}</b> ` : ''}${rev.filas.some((x) => x.ajena) ? `<b class="pc-rojo">${rev.filas.filter((x) => x.ajena).length} de otra empresa: el NIT de la constancia (${esc([...new Set(rev.filas.filter((x) => x.ajena).map((x) => x.nitRetenido).filter(Boolean))].join(', ') || 'otro')}) no es el de la empresa elegida (${esc(D.em?.nit || 'sin NIT')}). Cámbiate a la empresa de la constancia para cargarla.</b> ` : ''}${pdfs ? `${pdfs} leída${pdfs > 1 ? 's' : ''} de PDF: revisa los datos (los campos en rojo no se encontraron; <i class="ti ti-eye" aria-hidden="true"></i> abre el PDF). ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
           <span class="sr-acc"><button type="button" class="boton secundario-sm" data-accion="cancelar-rev">Cancelar</button><button type="button" class="boton primario-sm" data-accion="cargar-rev" ${!ok.length || sinDef || ocupado ? 'disabled' : ''}><i class="ti ti-upload" aria-hidden="true"></i> Cargar ${ok.length} retenciones · ${q(sum(ok.map((x) => x.monto)))}</button></span></footer>
         ${pdfs ? `<details class="sr-texto"><summary>Ver el texto leído del PDF</summary><pre>${esc([...new Set(rev.filas.filter((x) => x.pdf).map((x) => `── ${x.archivo} ──\n${x.texto || ''}`))].join('\n\n'))}</pre></details>` : ''}</section>`;
     }
@@ -906,17 +921,20 @@
       const file = { name: files.length === 1 ? files[0].name : `${files.length} archivos (${files.map((x) => x.name).join(', ')})`.slice(0, 200) };
       // Constancias ya cargadas (en cualquier período) o ya registradas en compras y recibos.
       const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-      const cs = [...new Set(filas.map((x) => x.constancia).filter(Boolean))], ya = new Set();
-      for (let i = 0; i < cs.length; i += 200) { const r = await sb.from('sat_retenciones_cargadas').select('sentido, tipo, constancia').eq('localidad_id', ctx.sel.loc).in('constancia', cs.slice(i, i + 200)); (r.data || []).forEach((x) => ya.add(`${x.sentido}|${x.tipo}|${k(x.constancia)}`)); }
+      const cs = [...new Set(filas.map((x) => x.constancia).filter(Boolean))], ya = new Set(), yaNum = new Map();
+      for (let i = 0; i < cs.length; i += 200) { const r = await sb.from('sat_retenciones_cargadas').select('sentido, tipo, constancia, archivo, periodo').eq('localidad_id', ctx.sel.loc).in('constancia', cs.slice(i, i + 200)); (r.data || []).forEach((x) => { ya.add(`${x.sentido}|${x.tipo}|${k(x.constancia)}`); yaNum.set(k(x.constancia), x); }); }
       const reg = new Set([...D.compras.map((c) => k(c.formulario)), ...D.retenciones.filter((x) => !x.cargada).map((x) => k(x.constancia))].filter(Boolean));
       const mes = iniMes(f.anio, f.mes).slice(0, 7);
       rev = { archivo: file.name, filas: filas.map((x) => ({ ...x, incluir: true })) };
       const estado = () => { const vistos = new Set(); rev.filas.forEach((x) => {
         const c = `${x.sentido}|${x.tipo}|${k(x.constancia)}`;
-        x.estado = x.ajena ? 'OTRA EMPRESA' : x.constancia && ya.has(c) ? 'YA CARGADA' : x.constancia && vistos.has(c) ? 'REPETIDA' : x.constancia && reg.has(k(x.constancia)) ? 'REGISTRADA' : x.fecha && x.fecha.slice(0, 7) !== mes ? 'OTRO MES' : 'NUEVA';
+        if (x.anulada) x.cargadaEn = x.constancia ? yaNum.get(k(x.constancia)) || null : null;
+        x.estado = x.anulada ? 'ANULADA' : x.ajena ? 'OTRA EMPRESA' : x.constancia && ya.has(c) ? 'YA CARGADA' : x.constancia && vistos.has(c) ? 'REPETIDA' : x.constancia && reg.has(k(x.constancia)) ? 'REGISTRADA' : x.fecha && x.fecha.slice(0, 7) !== mes ? 'OTRO MES' : 'NUEVA';
         if (x.constancia) vistos.add(c);
       }); };
-      estado(); rev.filas.forEach((x) => { if (['YA CARGADA', 'REPETIDA', 'REGISTRADA', 'OTRA EMPRESA'].includes(x.estado)) x.incluir = false; });
+      estado(); rev.filas.forEach((x) => { if (['YA CARGADA', 'REPETIDA', 'REGISTRADA', 'OTRA EMPRESA', 'ANULADA'].includes(x.estado)) x.incluir = false; });
+      const anuladas = rev.filas.filter((x) => x.anulada);
+      if (anuladas.length) window.FIN.aviso(anuladas.map(textoAnulada).join(' · '));
       rev.estado = estado;
       const ok = rev.filas.filter((x) => x.incluir), listos = ok.length && ok.every((x) => x.sentido && x.tipo && !x.pdf);
       if (listos) {
