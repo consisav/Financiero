@@ -126,7 +126,7 @@
 
   // ===================== IMPORTACIONES · Integración con inventarios =====================
   window.PANTALLAS['com-imp-inventario'] = (cont) => bandeja(cont, {
-    titulo: 'Integración con inventarios · Importaciones', icono: 'ti-building-warehouse', grupo: 'Import. y export. · Importaciones',
+    titulo: 'Integración con inventarios · Importaciones', icono: 'ti-building-warehouse', grupo: 'Import. y export. · Procesos · Importaciones',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'POR INGRESAR' }),
     filtros: (f) => anioF(f) + verF(f, ['POR INGRESAR', 'INGRESADAS', 'TODAS']),
     guia: 'Las pólizas liquidadas entran a la bodega al costo unitario liquidado (CIF + DAI + gastos). Solo entran las líneas con producto: vincula las que falten.',
@@ -194,7 +194,7 @@
   }
   const neto = (v) => (v.facturas_venta?.exento_iva ? num(v.total) : num(v.total) / 1.12);
   window.PANTALLAS['com-imp-rentabilidad'] = (cont) => bandeja(cont, {
-    titulo: 'Rentabilidad de importaciones', icono: 'ti-chart-arrows-vertical', grupo: 'Import. y export. · Importaciones', soloLista: true, graficas: true,
+    titulo: 'Rentabilidad de importaciones', icono: 'ti-chart-arrows-vertical', grupo: 'Import. y export. · Procesos · Importaciones', soloLista: true, graficas: true,
     f0: () => ({ desde: `${new Date().getFullYear()}-01-01`, hasta: fmt.hoy(), graficas: true }),
     filtros: (f) => periodoF(f) + graficasF(f),
     guia: 'Ventas netas (sin IVA) del período de cada producto importado contra su costo de importación promedio (pólizas ingresadas a bodega). Margen = utilidad ÷ ventas netas.',
@@ -263,7 +263,7 @@
     return [...D, ...H].filter((l) => l.debe || l.haber);
   }
   window.PANTALLAS['com-imp-contable'] = (cont) => bandeja(cont, {
-    titulo: 'Integración contable · Importaciones', icono: 'ti-file-invoice', grupo: 'Import. y export. · Importaciones',
+    titulo: 'Integración contable · Importaciones', icono: 'ti-file-invoice', grupo: 'Import. y export. · Procesos · Importaciones',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'PENDIENTES' }),
     filtros: (f) => anioF(f) + verF(f, ['PENDIENTES', 'CONTABILIZADAS', 'TODAS']),
     guia: 'Partida de cada póliza liquidada, separada por elementos: valor FOB, flete, seguro, DAI y cada factura de gastos locales al inventario al costo; el IVA de la DUCA y el de los gastos como crédito fiscal; contra el proveedor del exterior, los acreedores del flete, el seguro y los gastos, y los tributos de aduana.',
@@ -334,7 +334,7 @@
   // ===================== EXPORTACIONES · Costeo =====================
   const TIPOS_GASTO = ['AGENTE ADUANAL', 'FLETE INTERNO', 'FLETE INTERNACIONAL', 'SEGURO', 'ALMACENAJE', 'CERTIFICADOS Y PERMISOS', 'TRÁMITES', 'OTROS'];
   window.PANTALLAS['com-exp-costeo'] = (cont) => bandeja(cont, {
-    titulo: 'Costeo de exportaciones', icono: 'ti-calculator', grupo: 'Import. y export. · Exportaciones',
+    titulo: 'Costeo de exportaciones', icono: 'ti-calculator', grupo: 'Import. y export. · Procesos · Exportaciones',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'TODAS' }),
     filtros: (f) => anioF(f) + verF(f, ['TODAS', 'SIN COSTEAR', 'COSTEADAS']),
     guia: 'Costo de la exportación = mercadería al costo + gastos de exportación + flete y seguro internacional cuando el Incoterm los pone a cargo del vendedor (CFR, CIF, CPT, CIP, DAP, DPU, DDP).',
@@ -386,7 +386,7 @@
 
   // ===================== EXPORTACIONES · Integración con inventarios =====================
   window.PANTALLAS['com-exp-inventario'] = (cont) => bandeja(cont, {
-    titulo: 'Integración con inventarios · Exportaciones', icono: 'ti-building-warehouse', grupo: 'Import. y export. · Exportaciones',
+    titulo: 'Integración con inventarios · Exportaciones', icono: 'ti-building-warehouse', grupo: 'Import. y export. · Procesos · Exportaciones',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'POR SALIR' }),
     filtros: (f) => anioF(f) + verF(f, ['POR SALIR', 'CON SALIDA', 'TODAS']),
     guia: 'La mercadería exportada sale de la bodega al costo de cada línea (el del costeo o, si no se ha costeado, el costo actual del producto) y queda en el kardex con origen EXPORTACIÓN.',
@@ -434,7 +434,7 @@
 
   // ===================== EXPORTACIONES · Rentabilidad =====================
   window.PANTALLAS['com-exp-rentabilidad'] = (cont) => bandeja(cont, {
-    titulo: 'Rentabilidad de exportaciones', icono: 'ti-chart-arrows-vertical', grupo: 'Import. y export. · Exportaciones', soloLista: true, graficas: true,
+    titulo: 'Rentabilidad de exportaciones', icono: 'ti-chart-arrows-vertical', grupo: 'Import. y export. · Procesos · Exportaciones', soloLista: true, graficas: true,
     f0: () => ({ desde: `${new Date().getFullYear()}-01-01`, hasta: fmt.hoy(), por: 'EXPORTACIÓN', graficas: true }),
     filtros: (f) => periodoF(f) + `<label class="campo"><span>Agrupar por</span><select name="por">${['EXPORTACIÓN', 'PAÍS', 'CLIENTE', 'PRODUCTO'].map((o) => `<option ${f.por === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` + graficasF(f),
     recargarCon: ['desde', 'hasta'],
@@ -476,7 +476,7 @@
     return ls.filter((l) => l.debe || l.haber);
   }
   window.PANTALLAS['com-exp-contable'] = (cont) => bandeja(cont, {
-    titulo: 'Integración contable · Exportaciones', icono: 'ti-file-invoice', grupo: 'Import. y export. · Exportaciones',
+    titulo: 'Integración contable · Exportaciones', icono: 'ti-file-invoice', grupo: 'Import. y export. · Procesos · Exportaciones',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'PENDIENTES' }),
     filtros: (f) => anioF(f) + verF(f, ['PENDIENTES', 'CONTABILIZADAS', 'TODAS']),
     guia: 'Partida de cada exportación: cliente del exterior contra ventas de exportación (tasa cero de IVA); costo de ventas contra inventario cuando ya salió de bodega; y los gastos de exportación con su IVA.',

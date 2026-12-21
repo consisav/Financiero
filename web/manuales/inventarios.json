@@ -217,7 +217,7 @@
   {
    "tipo": "pasos",
    "titulo": "Entradas de pólizas de importación",
-   "subtitulo": "Importaciones y exportaciones › Registros › Comercio exterior › Importaciones › Integración con inventarios",
+   "subtitulo": "Importaciones y exportaciones › Procesos › Importaciones › Integración con inventarios",
    "pasos": [
     "La póliza debe estar «Liquidada»: su costo unitario en quetzales incluye CIF, DAI y los gastos prorrateados.",
     "Elige la «Bodega de ingreso» y liga cada línea de la póliza con su «Producto del inventario» (el sistema propone el producto; revísalo); presiona «Guardar».",

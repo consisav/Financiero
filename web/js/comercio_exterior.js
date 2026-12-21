@@ -244,7 +244,7 @@
 
   // ===================== Pólizas de importación (registro y liquidación) =====================
   function polizas(cont, modo) {
-    const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: 'Import. y export. · Importaciones' });
+    const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: modo === 'LIQ' ? 'Import. y export. · Procesos · Importaciones' : 'Import. y export. · Importaciones' });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: 'TODAS' };
     let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false, ingreso = null, reversa = null, recibos = null;

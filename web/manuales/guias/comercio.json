@@ -2278,7 +2278,7 @@
    "Desde aquí también se liquida, se ingresa a bodega, se reversa y se anula, con las mismas pestañas de la póliza (Encabezado, Costeo, DUCA, Mercancías, Documentos, Revisión, Gastos, Adjuntos y Precios)."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Costeo y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Importaciones › Costeo y elige la «Empresa» ({empresa}).",
    "Elige el «Año», el «Estado» (por omisión TODAS; usa REGISTRADA para ver las pendientes de liquidar) y la «Póliza».",
    "Revisa los indicadores: Valor CIF, DAI, IVA importación (crédito), Gastos al costo, Costo total y Costo sobre FOB; si aparece el aviso del Incoterm, revisa que el flete no se sume dos veces.",
    "En la pestaña «Costeo» revisa la barra «Composición del costo» (FOB, flete, seguro, DAI y gastos con su porcentaje) y la leyenda con el método de prorrateo y el tipo de cambio.",
@@ -2684,7 +2684,7 @@
    "Para guardar también los precios por tipo de precio, usa «Ingresar a bodega» desde la póliza (Pólizas de importación o Costeo)."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Importaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige POR INGRESAR (liquidadas), INGRESADAS o TODAS.",
    "Revisa los indicadores: pólizas por ingresar con su costo, ingresadas en el año, líneas sin producto y unidades ingresadas.",
    "En la lista de la izquierda haz clic en una póliza para ver su detalle a la derecha (DUCA, proveedor, fecha de liquidación y etapa de la DUCA).",
@@ -2905,7 +2905,7 @@
    "El costo unitario es el promedio de todas las pólizas INGRESADAS a bodega del producto; las ventas son las facturas no anuladas del período sin IVA (las exentas se toman completas)."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Rentabilidad y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Importaciones › Rentabilidad y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta» (por omisión del 1 de enero a hoy) y marca o desmarca «Gráficas».",
    "Revisa los indicadores: productos importados, ventas netas, costo de lo vendido, utilidad bruta, margen, productos con pérdida y sin ventas.",
    "Revisa la tabla ordenada de mayor a menor utilidad; las filas con pérdida se resaltan.",
@@ -3110,7 +3110,7 @@
    "Las cuentas salen de Contabilidad › Cuentas de integración (INVENTARIO, IVA_CREDITO, COM_PROVEEDORES_EXTERIOR, COM_TRIBUTOS_ADUANA y COM_ACREEDORES_COMEX; si faltan las de comercio se usa la de cuentas por pagar)."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Integración contable y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Importaciones › Integración contable y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige PENDIENTES, CONTABILIZADAS o TODAS.",
    "Revisa los indicadores: pólizas pendientes de contabilizar y contabilizadas con su costo, IVA de importación (crédito) y DAI del año.",
    "Haz clic en una póliza de la lista para ver a la derecha su CIF, DAI, gastos y la partida propuesta.",
@@ -3653,7 +3653,7 @@
    "Si la exportación no se ha costeado, la mercadería se estima con el costo actual del producto."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Costeo y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Exportaciones › Costeo y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige TODAS, SIN COSTEAR o COSTEADAS.",
    "Revisa los indicadores: exportaciones, valor exportado, costo total, utilidad, margen y cuántas faltan por costear.",
    "Haz clic en una exportación de la lista para ver su costeo a la derecha.",
@@ -3872,7 +3872,7 @@
    "Los movimientos quedan en el kardex con origen EXPORTACIÓN; la salida se puede revertir."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Exportaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige POR SALIR, CON SALIDA o TODAS.",
    "Revisa los indicadores: por salir de bodega, con salida, costo de lo exportado y líneas sin producto.",
    "Haz clic en una exportación de la lista.",
@@ -4060,7 +4060,7 @@
    "Utilidad = valor exportado − costo de la mercadería − gastos de exportación − flete y seguro a cargo. Las marcadas con * usan el costo actual del producto porque no se han costeado."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Rentabilidad y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Exportaciones › Rentabilidad y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta», el criterio en «Agrupar por» (EXPORTACIÓN, PAÍS, CLIENTE o PRODUCTO) y marca o desmarca «Gráficas».",
    "Revisa los indicadores: exportaciones, valor exportado, costo de la mercadería, gastos y fletes, utilidad y margen.",
    "Revisa la tabla ordenada de mayor a menor utilidad; las filas con pérdida se resaltan y las de costo estimado llevan *.",
@@ -4241,7 +4241,7 @@
    "Cuentas de integración: COM_CLIENTES_EXTERIOR (o CXC), COM_VENTAS_EXPORTACION, COM_COSTO_EXPORTACION, INVENTARIO, COM_GASTOS_EXPORTACION, IVA_CREDITO y COM_ACREEDORES_COMEX (o CXP)."
   ],
   "pasos": [
-   "Entra a Import. y export. › Registros › Comercio exterior › Exportaciones › Integración contable y elige la «Empresa» ({empresa}).",
+   "Entra a Import. y export. › Procesos › Exportaciones › Integración contable y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige PENDIENTES, CONTABILIZADAS o TODAS.",
    "Revisa los indicadores: pendientes de contabilizar, contabilizadas y sin salida de bodega.",
    "Haz clic en una exportación; si aún no salió de bodega, el aviso indica que la partida no llevará el costo de ventas: da la salida primero en Integración con inventarios.",

@@ -2443,7 +2443,7 @@
   "puntos": [
    "Productos que ingresan por compras y por ajustes de compras (notas de proveedores; la devolución al proveedor resta).",
    "Vistas: detalle, por producto, por proveedor y por documento.",
-   "Muestra las entradas por compras y por notas de proveedores; las pólizas de importación ingresadas a bodega no salen aquí: se consultan en el Kardex y en Importaciones y exportaciones › Registros › Comercio exterior › Importaciones › Integración con inventarios."
+   "Muestra las entradas por compras y por notas de proveedores; las pólizas de importación ingresadas a bodega no salen aquí: se consultan en el Kardex y en Importaciones y exportaciones › Procesos › Importaciones › Integración con inventarios."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Movimientos › Entradas y elige la «Empresa» ({empresa}).",
