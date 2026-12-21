@@ -164,11 +164,7 @@
     const quien = () => String(ctx.yo?.usuario || ctx.yo?.nombre || '').toUpperCase() || '—';
     const horaAhora = () => new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false });
     function vistaRegistro() {
-      return `<div class="arm-reg"><span><i class="ti ti-user" aria-hidden="true"></i><small>Usuario</small><b>${esc(quien())}</b></span>
-        <span><i class="ti ti-calendar" aria-hidden="true"></i><small>Fecha</small><b>${fmt.fechaDia(fmt.hoy())}</b></span>
-        <span><i class="ti ti-clock" aria-hidden="true"></i><small>Hora</small><b data-hora>${horaAhora()}</b></span>
-        <span class="arm-reg-mov ent"><i class="ti ti-arrow-bar-to-down" aria-hidden="true"></i><small>Ingreso al inventario</small><b>Ingreso Armado de Producto</b></span>
-        <span class="arm-reg-mov sal"><i class="ti ti-arrow-bar-up" aria-hidden="true"></i><small>Salida de componentes</small><b>Despacho Unificación Producto</b></span></div>`;
+      return `<div class="arm-reg" title="Usuario, fecha y hora del armado: automáticos (la hora es la del momento de grabar)"><span><i class="ti ti-user" aria-hidden="true"></i><b>${esc(quien())}</b><i class="ti ti-calendar" aria-hidden="true"></i><b>${fmt.fechaDia(fmt.hoy())}</b><i class="ti ti-clock" aria-hidden="true"></i><b data-hora>${horaAhora()}</b></span></div>`;
     }
     setInterval(() => { if (!cont.isConnected) return; const h = cont.querySelector('[data-hora]'); if (h) h.textContent = horaAhora(); }, 20000);
     function vistaDetalle() {
@@ -193,7 +189,7 @@
         : [d.observaciones.trim()].filter(Boolean);
       const fotoCampo = modo === 'NUEVO' || destino ? `<label class="arm-foto" title="${foto ? 'Cambiar la fotografía' : 'Adjuntar la fotografía del producto armado'}">${foto ? `<img src="${fotoUrl}" alt="Fotografía elegida">` : modo === 'EXISTE' && destino?.imagen_ruta ? `<img data-ruta="${esc(destino.imagen_ruta)}" alt="Fotografía actual"${urls.get(destino.imagen_ruta) ? ` src="${urls.get(destino.imagen_ruta)}"` : ''}>` : '<i class="ti ti-camera-plus" aria-hidden="true"></i><small>Foto</small>'}${ctx.admin ? '<input type="file" accept="image/png,image/jpeg,image/webp" data-foto hidden>' : ''}</label>` : '';
       const principal = modo === 'NUEVO'
-        ? `<div class="arm-ficha"><div class="arm-ficha-t"><i class="ti ti-lock" aria-hidden="true"></i> Nombre del producto <em>automático · se forma con los componentes</em></div>
+        ? `<div class="arm-ficha">${fotoCampo}<div class="arm-ficha-t"><i class="ti ti-lock" aria-hidden="true"></i> Nombre del producto <em>automático · se forma con los componentes</em></div>
           <div class="arm-ficha-n${auto.nombre ? '' : ' vacio'}">${auto.nombre ? esc(auto.nombre) : 'Marca a la izquierda los componentes: el nombre se forma solo.'}</div>
           <div class="arm-ficha-c"><span title="Código de producto automático: ARM- + número de artículo (se confirma al grabar)"><small>Código producto</small><b>${esc(auto.codigo)}</b></span><span title="Código de barras EAN-13 interno de la empresa (se confirma al grabar)"><small>Código de barras</small><b>${auto.barras ? `${barras(auto.barras, 22)}${esc(auto.barras)}` : 'Se genera al grabar'}</b></span></div></div>`
         : `<label class="campo arm-g-nom"><span>Producto a armar</span><input name="destino" list="arm-prods" value="${esc(destino ? etq(destino) : '')}" placeholder="Código o nombre del producto" autocomplete="off"></label><datalist id="arm-prods">${productos.filter((p) => !sel.has(p.id)).map((p) => `<option value="${esc(etq(p))}"></option>`).join('')}</datalist>`;
@@ -202,15 +198,14 @@
           <label class="campo"><span>Tipo</span><select name="tipo_producto_id">${opt(cat.tipos, d.tipo_producto_id)}</select></label>
           <label class="campo"><span>Medida</span><select name="tipo_medida_id">${opt(cat.medidas, d.tipo_medida_id)}</select></label>
           <label class="campo"><span>Presentación</span><select name="presentacion_id">${opt(cat.pres, d.presentacion_id)}</select></label>
-          <label class="campo arm-g-all arm-g-obs"><span>Observaciones</span><textarea name="observaciones" rows="2" maxlength="300" placeholder="Detalle del armado, accesorios incluidos, uso o destino del producto…">${esc(d.observaciones)}</textarea></label>`
-        : `<label class="campo arm-g-all arm-g-obs"><span>Observaciones</span><textarea name="observaciones" rows="2" maxlength="300" placeholder="Detalle del armado, accesorios incluidos, uso o destino del producto…">${esc(d.observaciones)}</textarea></label>`;
+          <label class="campo arm-g-all arm-g-obs"><span>Observaciones</span><textarea name="observaciones" rows="1" maxlength="300" placeholder="Detalle del armado, accesorios incluidos, uso o destino del producto…">${esc(d.observaciones)}</textarea></label>`
+        : `<label class="campo arm-g-all arm-g-obs"><span>Observaciones</span><textarea name="observaciones" rows="1" maxlength="300" placeholder="Detalle del armado, accesorios incluidos, uso o destino del producto…">${esc(d.observaciones)}</textarea></label>`;
       return `${listo ? vistaListo() : ''}
-        <div class="arm-dcab"><b><i class="ti ti-puzzle" aria-hidden="true"></i> Producto armado</b>
+        <div class="arm-dcab"><b><i class="ti ti-puzzle" aria-hidden="true"></i> Producto armado</b>${vistaRegistro()}
           <div class="arm-seg" role="radiogroup" aria-label="Producto"><button type="button" role="radio" aria-checked="${modo === 'NUEVO'}" class="${modo === 'NUEVO' ? 'on' : ''}" data-modo="NUEVO"><i class="ti ti-plus" aria-hidden="true"></i> Producto nuevo</button><button type="button" role="radio" aria-checked="${modo === 'EXISTE'}" class="${modo === 'EXISTE' ? 'on' : ''}" data-modo="EXISTE"><i class="ti ti-package" aria-hidden="true"></i> Producto existente</button></div></div>
-        ${vistaRegistro()}
         ${vistaCoincide(c)}
         <div class="arm-prod">
-          ${fotoCampo}
+          ${modo === 'NUEVO' ? '' : fotoCampo}
           <div class="arm-g">${principal}
             <label class="campo arm-g-n"><span>Unidades</span><input type="number" name="cantidad" step="any" min="0.0001" value="${d.cantidad}"></label>
 
@@ -221,10 +216,9 @@
         <div class="arm-comp pc-lineas"><table><colgroup><col class="arm-c-n"><col><col class="arm-c-q"><col class="arm-c-t"><col class="arm-c-t"><col class="arm-c-c"><col class="arm-c-m"><col class="arm-c-x"></colgroup>
           <thead><tr><th class="num">#</th><th>Componentes <span class="arm-cnt">${cs.length}</span></th><th class="num">Por unidad</th><th class="num">Total</th><th class="num">Existencia</th><th class="num">Costo unit.</th><th class="num">Costo total</th><th></th></tr></thead>
           <tbody>${filas || '<tr><td colspan="8" class="tk-vacio arm-guia"><i class="ti ti-hand-click" aria-hidden="true"></i> Marca a la izquierda los productos que forman el producto armado.</td></tr>'}</tbody>
-          <tfoot><tr><td colspan="3">${cs.some((x) => x.cambio) ? `<label class="arm-actc"><input type="checkbox" data-actc ${actCostos ? 'checked' : ''}> Guardar ${cs.filter((x) => x.cambio).length} costo(s) corregido(s) en el catálogo</label>` : ''}</td><td colspan="3" class="num">Costo del armado · ${cant(n)} u.</td><td class="num fuerte">${m2(tot)}</td><td></td></tr>
-            <tr class="arm-cu"><td colspan="6" class="num">Costo unitario del producto armado</td><td class="num">Q ${m2(cu)}</td><td></td></tr></tfoot></table></div>
+          <tfoot><tr><td colspan="2">${cs.some((x) => x.cambio) ? `<label class="arm-actc"><input type="checkbox" data-actc ${actCostos ? 'checked' : ''}> Guardar ${cs.filter((x) => x.cambio).length} costo(s) corregido(s) en el catálogo</label>` : ''}</td><td colspan="6" class="num arm-tot"><span>Costo del armado · ${cant(n)} u. <b>${m2(tot)}</b></span><span class="arm-tot-cu">Costo unitario <b>Q ${m2(cu)}</b></span></td></tr></tfoot></table></div>
         ${tipos.length ? `<div class="arm-precios"><span class="arm-sub">Precio de venta<br>por unidad</span><div class="arm-tps">${tps}</div></div>` : '<p class="arm-nota">La empresa no tiene tipos de precio activos: solo se cargará el costo.</p>'}
-        <div class="arm-pie"><ol class="arm-pasos"><li><b>1</b> ${modo === 'NUEVO' ? 'Crea el producto con código de barras' : 'Actualiza el costo'}</li><li><b>2</b> Despacha ${cs.length} componente(s)</li><li><b>3</b> Ingresa ${cant(n)} a Q ${m2(cu)}</li><li><b>4</b> Guarda ${tipos.length} precio(s)</li></ol>
+        <div class="arm-pie"><ol class="arm-pasos"><li><b>1</b> ${modo === 'NUEVO' ? 'Crea el producto' : 'Actualiza el costo'}</li><li class="sal" title="Despacho Unificación Producto: salida de los ${cs.length} componente(s) del inventario"><b>2</b> Despacho Unificación (${cs.length})</li><li class="ent" title="Ingreso Armado de Producto: entran ${cant(n)} unidad(es) a Q ${m2(cu)} c/u"><b>3</b> Ingreso Armado (${cant(n)} u.)</li><li><b>4</b> ${tipos.length} precio(s)</li></ol>
           <p class="modal-error arm-err" role="alert">${faltan.length ? `No alcanza la existencia de ${faltan.length} componente(s).` : igualNuevo ? 'Ya existe un producto armado igual: usa «Usar este producto».' : ''}</p>
           ${ctx.admin ? `<button type="button" class="boton primario-sm arm-go" data-accion="armar" ${puede && !ocupado ? '' : 'disabled'}><i class="ti ti-${ocupado ? 'loader-2' : 'puzzle'}" aria-hidden="true"></i> ${modo === 'EXISTE' ? 'Confirmar ingreso y despacho' : 'Armar producto'}</button>` : ''}</div>`;
     }
