@@ -639,7 +639,7 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
             <ul class="crv-l crv-lL"><li>Los movimientos de entrada al kardex de la bodega</li><li>Estado «Ingresada» → «Liquidada»</li></ul>
             <ul class="crv-l crv-lR">${ing ? '<li>Los movimientos de entrada al kardex de la bodega</li>' : ''}<li>La liquidación (la póliza se vuelve a costear al liquidar)</li><li>Estado → «Registrada» (queda editable)</li></ul>
             <ul class="crv-l crv-lB">${ing ? '<li>Los movimientos de entrada al kardex de la bodega</li>' : ''}${reg ? '' : '<li>La liquidación y su costo</li>'}<li><b>La DUCA</b>: su PDF, el contenido procesado (documentos y mercancías de la DUCA) y sus etapas</li><li><b>${nL} mercancía(s)</b> con sus fotos</li><li><b>${nG} gasto(s)</b> con sus facturas y los recibos de la póliza</li><li><b>${nA} documento(s) adjunto(s)</b> con sus PDF</li><li>Estado → «Registrada», en blanco</li></ul></div>
-          <p class="crv-av"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Si la póliza tiene partida contable vigente, primero hay que anularla. Los precios guardados en Ventas no se borran.<span class="crv-avB"> «Póliza en blanco» borra los archivos y no se puede deshacer.</span></p>
+          <p class="crv-av"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Si la póliza tiene partida contable vigente, primero hay que anularla. Los precios guardados en Ventas no se borran.<span class="crv-avB"> Cómo estaba la póliza queda en Mantenimientos › Bitácora de reversiones, desde donde se puede restaurar.</span></p>
           <label class="campo"><span>Motivo de la reversión</span><input name="rev_motivo" maxlength="300" placeholder="Ej.: faltaba una factura de gastos" autocomplete="off"></label>
         </div>
         <footer class="modal-pie cin-pie"><div class="cin-pie-t"><p class="modal-error cin-err crv-err" role="alert"></p></div><button type="button" class="boton secundario-sm" data-accion="rev-x">Cancelar</button><button type="button" class="boton primario-sm rp-peligro" data-accion="rev-ok"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button></footer>
@@ -652,7 +652,7 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
       if (!motivo) { err.textContent = 'Escribe el motivo de la reversión.'; fm.elements.rev_motivo.focus(); return; }
       const blanco = hasta === 'EN BLANCO', destino = hasta === 'LIQUIDADA' ? 'Liquidada' : 'Registrada';
       if (blanco) {
-        const r = prompt(`Se borrará TODO lo de la póliza ${p.numero}: la DUCA (PDF, contenido y etapas), ${lineas.length} mercancía(s) con sus fotos, ${gastos.length} gasto(s) con sus facturas y recibos, y ${num(AX.n())} documento(s) adjunto(s). No se puede deshacer.\n\nPara confirmar, escribe el número de la póliza (${p.numero}):`, '');
+        const r = prompt(`Se borrará TODO lo de la póliza ${p.numero}: la DUCA (PDF, contenido y etapas), ${lineas.length} mercancía(s) con sus fotos, ${gastos.length} gasto(s) con sus facturas y recibos, y ${num(AX.n())} documento(s) adjunto(s). La imagen de la póliza queda en la Bitácora de reversiones y se puede restaurar desde allí.\n\nPara confirmar, escribe el número de la póliza (${p.numero}):`, '');
         if (r == null) return; if (String(r).trim() !== String(p.numero)) { err.textContent = 'El número no coincide: no se reversó.'; return; }
       } else if (!confirm(`¿Reversar la póliza ${p.numero} a «${destino}»?`)) return;
       const btn = fm.querySelector('[data-accion="rev-ok"]'); btn.disabled = true; err.textContent = '';
@@ -667,8 +667,8 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
         D.limpiar?.(); D.estado.tab = 'encabezado';
       }
       reversa = null;
-      window.FIN.aviso(blanco ? `Póliza ${p.numero} en blanco: se borraron la DUCA, las mercancías, los gastos y los adjuntos${data?.movimientos ? ` · ${data.movimientos} movimiento(s) quitados del kardex` : ''}${nArch ? ` · ${nArch} archivo(s)` : ''}`
-        : `Póliza ${p.numero} reversada a «${destino}»${data?.movimientos ? ` · ${data.movimientos} movimiento(s) quitados del kardex` : ''}`);
+      window.FIN.aviso(blanco ? `Póliza ${p.numero} en blanco: se borraron la DUCA, las mercancías, los gastos y los adjuntos${data?.movimientos ? ` · ${data.movimientos} movimiento(s) quitados del kardex` : ''}${nArch ? ` · ${nArch} archivo(s)` : ''}${data?.bitacora ? ` · bitácora No. ${data.bitacora}` : ''}`
+        : `Póliza ${p.numero} reversada a «${destino}»${data?.movimientos ? ` · ${data.movimientos} movimiento(s) quitados del kardex` : ''}${data?.bitacora ? ` · bitácora No. ${data.bitacora}` : ''}`);
       return cargar();
     }
     function vistaPrecios(C) {

@@ -1012,6 +1012,11 @@ window.MODULOS = [
           { id: 'com-tributos-aduana', nombre: 'Tributos de aduana', icono: 'ti-receipt-tax', descripcion: 'DAI e IVA de importación por mes y aduana (crédito fiscal). PDF y Excel.' },
           { id: 'com-recibos-pendientes', nombre: 'Recibos pendientes de factura', icono: 'ti-receipt-2', descripcion: 'Recibos de gastos pagados sin factura, por póliza y DUCA: fecha de emisión, proveedor, NIT, detalle, pago, valor y días pendientes. PDF y Excel.' }
         ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Importaciones', icono: 'ti-file-import', pantallas: [
+          { id: 'com-bitacora-reversiones', nombre: 'Bitácora de reversiones', icono: 'ti-history', descripcion: 'Reversiones y eliminaciones de pólizas: DUCA, partes quitadas, usuario, fecha y hora y motivo, con la imagen de cómo estaba la póliza y la opción de restaurarla con sus cálculos y documentos.' }
+        ] }
       ]
     },
     opciones: {
