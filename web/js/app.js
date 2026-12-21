@@ -759,7 +759,11 @@
   // publicada con la cargada y, si cambió, se ofrece actualizar con un clic.
   (function vigilarVersion() {
     const marcas = (t) => (t.match(/.(?:js|css)?v=[0-9a-z]+/gi) || []).sort().join('|');
-    const actual = marcas([...document.querySelectorAll('script[src], link[href]')].map((e) => e.getAttribute('src') || e.getAttribute('href')).join(' '));
+    // Las marcas de la página cargada se toman cuando el documento terminó de leerse: app.js va a mitad de la
+    // página y, si se tomaran al ejecutarse, faltarían los scripts de después y el aviso saldría siempre.
+    let actual = '';
+    const tomar = () => { actual = marcas([...document.querySelectorAll('script[src], link[href]')].map((e) => e.getAttribute('src') || e.getAttribute('href')).join(' ')); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tomar, { once: true }); else tomar();
     let avisada = false;
     // Tras «Actualizar» se quita el ?act= de la barra de direcciones.
     if (/[?&]act=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
