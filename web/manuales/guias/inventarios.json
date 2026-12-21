@@ -8479,7 +8479,7 @@
    "Busca en «Buscar: código, código de barras o nombre…»; «Con existencia» muestra solo lo que hay en la bodega y «Marcados» solo lo que ya elegiste.",
    "Haz clic en cada producto que forma el armado: pasa a la tabla «Componentes» (la «x» de la fila lo quita y «Limpiar» quita todas las marcas).",
    "Si aparece «Este producto ya existe», presiona «Usar este producto»: se elige el producto armado con esos componentes y solo se confirma el ingreso y el despacho.",
-   "En «Producto armado» elige «Producto nuevo» (escribe «Nombre del producto nuevo», «Código producto», «Clasificación», «Tipo», «Medida», «Presentación» y «Observaciones») o «Producto existente» (escribe el «Producto a armar»).",
+   "En «Producto armado» elige «Producto nuevo» (el nombre —KIT + los componentes—, el «Código producto» ARM- + artículo, el código de barras, el usuario, la fecha y la hora son automáticos y no se pueden cambiar; solo eliges «Clasificación», «Tipo», «Medida», «Presentación» y escribes «Observaciones») o «Producto existente» (escribe el «Producto a armar»).",
    "Escribe las «Unidades» a armar, la «Fecha» y, en cada componente, la cantidad «Por unidad»; la columna «Total» se calcula sola.",
    "Revisa la «Existencia»: si un componente no alcanza en la bodega su fila queda en rojo y no se puede armar.",
    "Corrige el «Costo unit.» de un componente si no es el correcto (por ejemplo, si está en 0.00); con la casilla «Guardar n costo(s) corregido(s) en el catálogo» ese costo queda también en la ficha del componente.",

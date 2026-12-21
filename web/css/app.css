@@ -9996,3 +9996,9 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .trx-tabla td { padding: 6px; border-bottom: 1px solid var(--borde); }
 .trx-tabla .num { text-align: right; }
 .trx-tabla .trx-dh { font-weight: 600; }
+/* Armar producto · datos automáticos (nombre, código de producto, código de barras): solo lectura */
+.arm-g input.arm-auto { background: #f1f5f9; color: #0f172a; font-weight: 600; cursor: default; border-style: dashed; }
+.arm-g input.arm-auto:focus { outline: none; box-shadow: none; }
+.arm-candado { font-size: 11px; color: #64748b; vertical-align: -1px; }
+.arm-g textarea.arm-auto { resize: none; font: inherit; font-size: 12px; line-height: 1.3; padding: 5px 8px; border: 1px dashed #cbd5e1; border-radius: 8px; width: 100%; min-height: 0; background: #f1f5f9; color: #0f172a; font-weight: 600; cursor: default; }
+.arm-g textarea.arm-auto:focus { outline: none; }

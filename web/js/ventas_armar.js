@@ -38,6 +38,26 @@
     const exis = (id) => existencias.get(`${id}|${f.bodega}`) || 0;
     const etq = (p) => `${p.codigo} · ${p.codigo_producto ? `${p.codigo_producto} · ` : ''}${p.nombre}`;
     const bodega = () => bodegas.find((b) => String(b.id) === f.bodega);
+    // Producto nuevo: nombre, código de producto y código de barras automáticos (el usuario no los define).
+    // Son la vista previa; al grabar los asigna la base de datos con la misma regla (script 534).
+    const qtxt = (v) => String(r4(v));
+    function nombreAuto(cs) {
+      if (!cs.length) return '';
+      const xs = [...cs].sort((a, b) => (r4(b.c * b.cu) - r4(a.c * a.cu)) || String(a.p.nombre).trim().toUpperCase().localeCompare(String(b.p.nombre).trim().toUpperCase()) || a.id - b.id);
+      const base = ('KIT ' + xs.map((x) => `${r4(x.cu) !== 1 ? `${qtxt(x.cu)} ` : ''}${String(x.p.nombre).trim().toUpperCase()}`).join(' + ')).slice(0, 190);
+      const usados = new Set(productos.map((p) => String(p.nombre || '').trim().toUpperCase()));
+      let nom = base, k = 1; while (usados.has(nom)) { k += 1; nom = `${base} (${k})`; }
+      return nom;
+    }
+    const sigArticulo = () => productos.reduce((m, p) => Math.max(m, num(p.codigo)), 0) + 1;
+    function barrasAuto(codigo) {
+      // Prefijo interno de la empresa (2 + organización + localidad) tomado de los códigos ya generados.
+      const p = productos.find((x) => /^2\d{12}$/.test(String(x.codigo_barras || '')) && String(x.codigo_barras).slice(5, 12) === String(x.codigo).padStart(7, '0'));
+      if (!p) return '';
+      const b = String(p.codigo_barras).slice(0, 5) + String(codigo).slice(-7).padStart(7, '0');
+      const s = [...b].reduce((t, c, i) => t + Number(c) * (i % 2 ? 3 : 1), 0);
+      return b + ((10 - (s % 10)) % 10);
+    }
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; ctx.filtros(''); await cargar(); }
     async function cargar() {
@@ -127,8 +147,8 @@
     }
     function vistaListo() {
       const p = prod(listo.producto_id); if (!p) return '';
-      return `<div class="arm-listo"><div class="arm-listo-t"><i class="ti ti-circle-check" aria-hidden="true"></i><div><b>Armado No. ${listo.numero} registrado</b><small>${esc(listo.usuario)} · ${fmt.fechaDia(listo.fecha)} ${listo.hora} · ${listo.producto_nuevo ? 'Se creó el producto, ' : ''}${listo.componentes} componente(s) en Despacho Unificación Producto · ingresaron ${cant(listo.cantidad)} unidad(es) a Q ${m2(listo.costo_unitario)} c/u</small></div>
-        <button type="button" class="icono-boton" data-accion="listo-x" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>${tarjetaProducto(p)}</div>`;
+      return `<div class="arm-listo"><div class="arm-listo-t"><i class="ti ti-circle-check" aria-hidden="true"></i><div><b>Armado No. ${listo.numero} registrado</b><small>${esc(listo.usuario)} · ${fmt.fechaDia(listo.fecha)} ${listo.hora} · ${listo.producto_nuevo ? `Se creó el producto ${esc(p.codigo_producto || '')} · ${esc(p.codigo_barras || '')}, ` : ''}${listo.componentes} componente(s) en Despacho Unificación Producto · ingresaron ${cant(listo.cantidad)} unidad(es) a Q ${m2(listo.costo_unitario)} c/u</small></div>
+        ${String(p.codigo_barras || '').trim() ? `<button type="button" class="boton primario-sm" data-etiqueta="${p.id}" data-directo title="Imprime una etiqueta por cada unidad armada"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir ${Math.max(1, Math.round(num(listo.cantidad)))} etiqueta(s)</button>` : ''}<button type="button" class="icono-boton" data-accion="listo-x" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>${tarjetaProducto(p)}</div>`;
     }
     function vistaCoincide(c) {
       if (!c?.p || (modo === 'EXISTE' && destino?.id === c.p.id)) return '';
@@ -143,7 +163,7 @@
     const horaAhora = () => new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', hour12: false });
     function vistaRegistro() {
       return `<div class="arm-reg"><span><i class="ti ti-user" aria-hidden="true"></i><small>Usuario</small><b>${esc(quien())}</b></span>
-        <span><i class="ti ti-calendar" aria-hidden="true"></i><small>Fecha</small><b>${d.fecha ? fmt.fechaDia(d.fecha) : '—'}</b></span>
+        <span><i class="ti ti-calendar" aria-hidden="true"></i><small>Fecha</small><b>${fmt.fechaDia(fmt.hoy())}</b></span>
         <span><i class="ti ti-clock" aria-hidden="true"></i><small>Hora</small><b data-hora>${horaAhora()}</b></span>
         <span class="arm-reg-mov ent"><i class="ti ti-arrow-bar-to-down" aria-hidden="true"></i><small>Ingreso al inventario</small><b>Ingreso Armado de Producto</b></span>
         <span class="arm-reg-mov sal"><i class="ti ti-arrow-bar-up" aria-hidden="true"></i><small>Salida de componentes</small><b>Despacho Unificación Producto</b></span></div>`;
@@ -152,7 +172,8 @@
     function vistaDetalle() {
       const cs = componentes(), tot = r2(cs.reduce((s, x) => s + x.costo, 0)), n = num(d.cantidad), cu = n > 0 ? r4(tot / n) : 0, faltan = cs.filter((x) => x.falta);
       const c = coincidencia(), igualNuevo = modo === 'NUEVO' && c?.tipo === 'IGUAL';
-      const nombre = modo === 'NUEVO' ? d.nombre.trim() : destino?.nombre || '';
+      const art = sigArticulo(), auto = { nombre: nombreAuto(cs), codigo: `ARM-${art}`, barras: barrasAuto(art) };
+      const nombre = modo === 'NUEVO' ? auto.nombre : destino?.nombre || '';
       const filas = cs.map((x, i) => `<tr data-comp="${x.id}" class="${x.falta ? 'arm-falta' : ''}"><td class="num tk-tenue">${i + 1}</td>
           <td class="arm-cnom" title="${esc(x.p.nombre)}"><b>${esc(x.p.nombre)}</b><small>${x.p.codigo}${x.p.codigo_producto ? ` · ${esc(x.p.codigo_producto)}` : ''}</small></td>
           <td class="num"><input type="number" step="any" min="0.0001" value="${x.cu}" data-cu="${x.id}" aria-label="Cantidad por unidad de ${esc(x.p.nombre)}"></td><td class="num fuerte">${cant(x.tot)}</td>
@@ -170,8 +191,8 @@
         : [d.observaciones.trim()].filter(Boolean);
       const fotoCampo = modo === 'NUEVO' || destino ? `<label class="arm-foto" title="${foto ? 'Cambiar la fotografía' : 'Adjuntar la fotografía del producto armado'}">${foto ? `<img src="${fotoUrl}" alt="Fotografía elegida">` : modo === 'EXISTE' && destino?.imagen_ruta ? `<img data-ruta="${esc(destino.imagen_ruta)}" alt="Fotografía actual"${urls.get(destino.imagen_ruta) ? ` src="${urls.get(destino.imagen_ruta)}"` : ''}>` : '<i class="ti ti-camera-plus" aria-hidden="true"></i><small>Foto</small>'}${ctx.admin ? '<input type="file" accept="image/png,image/jpeg,image/webp" data-foto hidden>' : ''}</label>` : '';
       const principal = modo === 'NUEVO'
-        ? `<label class="campo arm-g-nom"><span>Nombre del producto nuevo</span><input name="nombre" value="${esc(d.nombre)}" maxlength="200" placeholder="Ej.: KIT HORNO ROTATIVO H20 CON QUEMADOR" autocomplete="off"></label>
-          <label class="campo"><span>Código producto</span><input name="codigo_producto" value="${esc(d.codigo_producto)}" maxlength="40" autocomplete="off"></label>`
+        ? `<label class="campo arm-g-nom"><span>Nombre del producto <i class="ti ti-lock arm-candado" title="Automático" aria-hidden="true"></i></span><textarea rows="2" readonly tabindex="-1" class="arm-auto" placeholder="Se forma con los componentes marcados" title="Automático: KIT + los componentes marcados (se confirma al grabar)">${esc(auto.nombre)}</textarea></label>
+          <label class="campo"><span>Código producto <i class="ti ti-lock arm-candado" title="Automático" aria-hidden="true"></i></span><input value="${esc(auto.codigo)}" readonly tabindex="-1" class="arm-auto" title="Automático: ARM- + número de artículo (se confirma al grabar)"></label>`
         : `<label class="campo arm-g-nom"><span>Producto a armar</span><input name="destino" list="arm-prods" value="${esc(destino ? etq(destino) : '')}" placeholder="Código o nombre del producto" autocomplete="off"></label><datalist id="arm-prods">${productos.filter((p) => !sel.has(p.id)).map((p) => `<option value="${esc(etq(p))}"></option>`).join('')}</datalist>`;
       const mas = modo === 'NUEVO'
         ? `<label class="campo"><span>Clasificación</span><select name="clasificacion_id">${opt(cat.clas, d.clasificacion_id)}</select></label>
@@ -189,7 +210,7 @@
           ${fotoCampo}
           <div class="arm-g">${principal}
             <label class="campo arm-g-n"><span>Unidades</span><input type="number" name="cantidad" step="any" min="0.0001" value="${d.cantidad}"></label>
-            <label class="campo arm-g-f"><span>Fecha</span><input type="date" name="fecha" value="${d.fecha}"></label>
+            ${modo === 'NUEVO' ? `<label class="campo arm-g-f"><span>Código de barras <i class="ti ti-lock arm-candado" title="Automático" aria-hidden="true"></i></span><input value="${esc(auto.barras || 'Se genera al grabar')}" readonly tabindex="-1" class="arm-auto" title="Automático: código EAN-13 interno de la empresa (se confirma al grabar)"></label>` : ''}
             <div class="arm-g-mas">${mas}</div>
           </div>
         </div>
@@ -271,12 +292,12 @@
     }
     function alternar(id) { listo = null; if (sel.has(id)) sel.delete(id); else { sel.set(id, 1); if (destino?.id === id) destino = null; } repintarLista(); repintarDetalle(); }
 
-    function etiquetas(id) {
+    function etiquetas(id, directo) {
       const p = prod(id); if (!p) return;
       const bc = String(p.codigo_barras || '').trim().toUpperCase();
       if (!bc) return window.FIN.aviso('El producto no tiene código de barras: genéralo en Productos y servicios');
       const sug = listo?.producto_id === id ? num(listo.cantidad) : 1;
-      const r = prompt(`Etiquetas de «${p.nombre}» (${bc}).\n\n¿Cuántas etiquetas?`, String(Math.max(1, Math.round(sug))));
+      const r = directo ? sug : prompt(`Etiquetas de «${p.nombre}» (${bc}).\n\n¿Cuántas etiquetas?`, String(Math.max(1, Math.round(sug))));
       const n = Math.min(500, Math.max(0, Math.round(num(r)))); if (!n) return;
       const emp = ctx.localidad?.(ctx.sel.loc);
       imprimir('Etiquetas de código de barras', `<h1>Etiquetas de código de barras</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${esc(p.nombre)} · ${n} etiqueta(s)</h2>
@@ -287,19 +308,20 @@
       const cs = componentes(), n = num(d.cantidad);
       if (!cs.length || !(n > 0)) return;
       const tot = r2(cs.reduce((s, x) => s + x.costo, 0)), cu = r4(tot / n);
-      const nombre = modo === 'NUEVO' ? d.nombre.trim().toUpperCase() : destino?.nombre;
+      const art = sigArticulo(), nombre = modo === 'NUEVO' ? nombreAuto(cs) : destino?.nombre;
+      d.fecha = fmt.hoy();
       const pr = tipos.map((t) => ({ tipo_precio_id: t.id, precio: r2(precioDe(t, cs)) }));
       const det = cs.map((x) => `   · ${cant(x.tot)} × ${x.p.nombre}`).join('\n');
       if (!confirm(`¿${modo === 'EXISTE' ? 'Confirmar el ingreso de' : 'Armar'} ${cant(n)} unidad(es) de «${nombre}» en ${bodega()?.nombre}?\n\n1. ${modo === 'NUEVO' ? 'Se crea el producto nuevo' : 'Se actualiza el costo del producto'} (costo unitario Q ${m2(cu)})\n2. Despacho de ${cs.length} componente(s) por Q ${m2(tot)}:\n${det}\n3. Ingreso del producto armado por Q ${m2(tot)}\n4. Se guardan ${pr.length} precio(s) de venta`)) return;
       ocupado = true; repintarDetalle();
       const datos = { localidad_id: ctx.sel.loc, bodega_id: Number(f.bodega), fecha: d.fecha, cantidad: n, observaciones: d.observaciones,
-        ...(modo === 'NUEVO' ? { producto: { nombre: d.nombre, codigo_producto: d.codigo_producto, clasificacion_id: d.clasificacion_id, tipo_producto_id: d.tipo_producto_id, tipo_medida_id: d.tipo_medida_id, presentacion_id: d.presentacion_id } } : { producto_id: destino.id }),
+        ...(modo === 'NUEVO' ? { producto: { nombre, codigo_producto: `ARM-${art}`, clasificacion_id: d.clasificacion_id, tipo_producto_id: d.tipo_producto_id, tipo_medida_id: d.tipo_medida_id, presentacion_id: d.presentacion_id } } : { producto_id: destino.id }),
         componentes: cs.map((x) => ({ producto_id: x.id, cantidad: x.cu, costo: r4(x.c) })), actualizar_costos: actCostos && cs.some((x) => x.cambio), precios: pr };
       const r = await sb.rpc('inv_armar_producto', { p_datos: datos });
       ocupado = false;
       if (r.error) { repintarDetalle(); const e = ctx.pDet.querySelector('.arm-err'); if (e) e.textContent = faltaScript(r.error) ? AVISO_SCRIPT : window.UI.traducirError(r.error); return; }
       const x = r.data || {};
-      listo = { ...x, cantidad: n, usuario: quien(), hora: horaAhora(), fecha: d.fecha };
+      listo = { ...x, cantidad: n, usuario: x.usuario || quien(), hora: horaAhora(), fecha: x.fecha || d.fecha };
       if (foto && x.producto_id) { const ok = await subirFoto(x.producto_id, foto); if (!ok) window.FIN.aviso('El armado quedó registrado, pero no se pudo subir la fotografía: adjúntala de nuevo en la tarjeta del producto.'); }
       window.FIN.aviso(`Armado ${x.numero}: ${x.producto_nuevo ? 'producto creado, ' : ''}${x.componentes} componente(s) despachados · ingresaron ${cant(n)} unidad(es)`);
       sel = new Map(); destino = null; modo = 'NUEVO'; precioManual = {}; costos = new Map(); quitarFoto(); Object.assign(d, { nombre: '', codigo_producto: '', cantidad: 1, observaciones: '' });
@@ -352,7 +374,7 @@
       const tr = e.target.closest('tr[data-prod]'); if (tr) return alternar(Number(tr.dataset.prod));
       const q = e.target.closest('[data-quitar]'); if (q) { sel.delete(Number(q.dataset.quitar)); costos.delete(Number(q.dataset.quitar)); repintarLista(); return repintarDetalle(); }
       const an = e.target.closest('[data-anular]'); if (an) return anular(Number(an.dataset.anular));
-      const et = e.target.closest('[data-etiqueta]'); if (et) return etiquetas(Number(et.dataset.etiqueta));
+      const et = e.target.closest('[data-etiqueta]'); if (et) return etiquetas(Number(et.dataset.etiqueta), et.hasAttribute('data-directo'));
       const ch = e.target.closest('[data-chip]'); if (ch) { f[ch.dataset.chip] = !f[ch.dataset.chip]; ch.classList.toggle('on', f[ch.dataset.chip]); return repintarLista(); }
       const md = e.target.closest('[data-modo]'); if (md) { modo = md.dataset.modo; precioManual = {}; return repintarDetalle(); }
       const us = e.target.closest('[data-usar]'); if (us) { const p = prod(Number(us.dataset.usar)); if (p) { modo = 'EXISTE'; destino = p; precioManual = {}; } return repintarDetalle(); }
