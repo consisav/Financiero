@@ -613,57 +613,84 @@
   const SIN = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
   const montoTxt = (s) => { const t = String(s || '').replace(/[^\d.,]/g, ''); if (!t) return null; const n = Number(/,\d{2}$/.test(t) && !/\.\d{2}$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
   const montosDe = (l) => [...String(l).replace(/\d{1,2}(?:\.\d+)?\s*%/g, ' ').matchAll(/(?:Q|US\$|\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+\.\d{1,2}|\d+)(?![\d/-])/g)].map((m) => montoTxt(m[1])).filter((n) => n != null);
-  function constanciaDeTexto(texto, nitPropio) {
+  // Montos con forma de dinero (Q, o con centavos); los números largos sin decimales (constancias, autorizaciones) no cuentan.
+  const dinero = (l) => [...String(l).replace(/\d{1,2}(?:\.\d+)?\s*%/g, ' ').matchAll(/(Q|US\$|\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+\.\d{1,2}|\d+)(?![\d/-])/g)]
+    .filter((m) => m[1] || /[.,]\d{2}$/.test(m[2])).map((m) => montoTxt(m[2])).filter((n) => n != null);
+  function constanciaDeTexto(texto, nitPropio, nombreArchivo) {
     const U = SIN(texto).replace(/N\.\s?I\.\s?T\.?/g, 'NIT'), L = U.split(/\n+/).map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const linea = (re) => L.findIndex((l) => re.test(l));
-    // Valor del rótulo: lo que sigue en el mismo renglón o, si está vacío, el renglón siguiente.
-    const valor = (re, forma) => { for (let i = 0; i < L.length; i++) { const m = L[i].match(re); if (!m) continue; const resto = L[i].slice(m.index + m[0].length).replace(/^[\s:#.-]+/, ''); const v = (resto.match(forma) || (L[i + 1] || '').match(forma) || [])[0]; if (v) return v.trim(); } return ''; };
-    const x = { pdf: true };
-    const titulo = L.find((l) => /CONSTANCIA|RETENCION/.test(l) && /RENTA|\bISR\b|VALOR AGREGADO|\bIVA\b/.test(l)) || U;
-    x.tipo = /RENTA|\bISR\b/.test(titulo) ? 'ISR' : /VALOR AGREGADO|\bIVA\b|RETENIVA/.test(titulo) ? 'IVA' : '';
-    x.constancia = valor(/(?:NO\.?|NUMERO|NUM\.?|CORRELATIVO)\s*(?:DE\s*(?:LA\s*)?)?CONSTANCIA|CONSTANCIA\s*(?:NO\.?|NUMERO|#)/, /[A-Z0-9][A-Z0-9-]{2,40}/)
-      || valor(/NUMERO DE AUTORIZACION|AUTORIZACION/, /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/);
-    const f = valor(/FECHA\s*(?:DE\s*)?(?:EMISION|LA CONSTANCIA|CONSTANCIA|RETENCION|CERTIFICACION)?/, /\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/) || (U.match(/\d{4}-\d{2}-\d{2}|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{4}\b/) || [])[0];
+    const FECHA = /\d{4}-\d{2}-\d{2}|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/;
+    // Valor de un rótulo: lo que sigue en el renglón o, si está vacío, el renglón siguiente (o el anterior, en tablas centradas).
+    const valor = (re, forma, atras) => { for (let i = 0; i < L.length; i++) { const m = L[i].match(re); if (!m) continue; const resto = L[i].slice(m.index + m[0].length).replace(/^[\s:#.-]+/, '');
+      const v = (resto.match(forma) || (L[i + 1] || '').match(forma) || (atras ? (L[i - 1] || '').match(forma) : null) || [])[0]; if (v) return v.trim(); } return ''; };
+    const x = { pdf: true, texto };
+    // Secciones: «Identificación del agente retenedor», «… del contribuyente retenido / proveedor», «Detalle».
+    const titulo = (l) => !/\d/.test(l) && l.length < 80;
+    const secDe = (l) => (/AGENTE|RETENEDOR|QUIEN RETIENE/.test(l) ? 'AGENTE' : /RETENIDO|PROVEEDOR|BENEFICIARIO|SUJETO|VENDEDOR|EMISOR DE LA FACTURA/.test(l) ? 'RETENIDO' : /DETALLE|DOCUMENTO|FACTURA|LIQUIDACION/.test(l) ? 'DOC' : '');
+    let sec = ''; const secs = L.map((l) => { if (titulo(l) && /IDENTIFICACION|DATOS|DETALLE|INFORMACION/.test(l)) sec = secDe(l) || sec; return sec; });
+    const enc = L.find((l) => /CONSTANCIA/.test(l) && /RETEN/.test(l)) || '';
+    const todo = (enc + ' ' + U);
+    x.tipo = /RENTA|\bISR\b|RETENISR/.test(enc) ? 'ISR' : /VALOR AGREGADO|\bIVA\b|RETENIVA/.test(enc) ? 'IVA' : /RENTA|\bISR\b/.test(todo) && !/\bIVA\b|VALOR AGREGADO/.test(todo) ? 'ISR' : /\bIVA\b|VALOR AGREGADO|TARJETAS DE CREDITO|IMPORTE NETO DEL BIEN/.test(todo) ? 'IVA' : '';
+    x.constancia = valor(/(?:NO\.?|NUMERO|NUM\.?|CORRELATIVO)\s*(?:DE\s*(?:LA\s*)?)?CONSTANCIA(?:\s*DE\s*RETENCION)?|CONSTANCIA\s*(?:NO\.?|NUMERO|#)/, /\b(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{3,40}\b/, true)
+      || valor(/NUMERO DE AUTORIZACION|AUTORIZACION/, /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/)
+      || (String(nombreArchivo || '').match(/\d{8,}/) || [''])[0];
+    const f = valor(/FECHA\s*(?:DE\s*)?(?:EMISION|LA CONSTANCIA|CONSTANCIA|RETENCION|CERTIFICACION)?/, FECHA, true) || (U.match(FECHA) || [])[0];
     x.fecha = f ? fechaCel(f, {}) : null;
-    // NIT de cada renglón con su papel (por el rótulo del renglón o del anterior).
-    const papel = (t) => (/AGENTE|RETENEDOR|EMISOR DE LA CONSTANCIA|QUIEN RETIENE/.test(t) ? 'AGENTE' : /RETENIDO|PROVEEDOR|CONTRIBUYENTE|VENDEDOR|BENEFICIARIO|SUJETO/.test(t) ? 'RETENIDO' : '');
+    // NIT: en el renglón del rótulo o, si el rótulo «NIT» quedó solo, en el renglón vecino. Su papel sale del rótulo o de la sección.
+    const papel = (t) => (/AGENTE|RETENEDOR|QUIEN RETIENE/.test(t) ? 'AGENTE' : /RETENIDO|PROVEEDOR|VENDEDOR|BENEFICIARIO|SUJETO/.test(t) ? 'RETENIDO' : '');
+    const NITV = /([0-9]{3,12}\s?-?\s?[0-9K])(?![0-9])/;
     const nits = [];
-    L.forEach((l, i) => { for (const m of l.matchAll(/NIT[^0-9]{0,40}?([0-9]{3,12}\s?-?\s?[0-9K])(?![0-9])/g)) nits.push({ i, nit: nitN(m[1]), rol: papel(l.slice(0, m.index + m[0].length)) || papel(L[i - 1] || '') }); });
+    L.forEach((l, i) => {
+      let hubo = false;
+      for (const m of l.matchAll(/\bNIT\b[^0-9]{0,40}?([0-9]{3,12}\s?-?\s?[0-9K])(?![0-9])/g)) { hubo = true; nits.push({ i, nit: nitN(m[1]), rol: papel(l.slice(0, m.index)) || secs[i] || papel(L[i - 1] || '') }); }
+      if (!hubo && /\bNIT\b/.test(l)) { const j = [i + 1, i - 1].find((k) => L[k] && !/\bNIT\b/.test(L[k]) && NITV.test(L[k].replace(FECHA, ''))); if (j != null) nits.push({ i: j, nit: nitN(L[j].replace(FECHA, '').match(NITV)[1]), rol: papel(l) || secs[i] || papel(L[i - 1] || '') }); }
+    });
     const propio = nitN(nitPropio), mio = nits.find((n) => propio && n.nit === propio), otro = nits.find((n) => n.nit && n.nit !== propio);
-    const rolMio = mio?.rol || (otro?.rol === 'AGENTE' ? 'RETENIDO' : otro?.rol === 'RETENIDO' ? 'AGENTE' : '');
-    x.sentido = mio ? (rolMio === 'AGENTE' ? 'COMPRAS' : rolMio === 'RETENIDO' ? 'VENTAS' : '') : '';
+    const rolOtro = otro?.rol || '', rolMio = mio?.rol || (rolOtro === 'AGENTE' ? 'RETENIDO' : rolOtro === 'RETENIDO' ? 'AGENTE' : '');
+    x.sentido = rolMio === 'AGENTE' ? 'COMPRAS' : rolMio === 'RETENIDO' ? 'VENTAS' : !mio && rolOtro === 'AGENTE' ? 'VENTAS' : !mio && rolOtro === 'RETENIDO' ? 'COMPRAS' : '';
     x.nit = otro?.nit || '';
-    if (otro) { // Nombre: el texto del renglón del NIT (sin el NIT) o el renglón de «Nombre» más cercano.
-      const cerca = [otro.i, otro.i + 1, otro.i - 1].map((i) => L[i] || '').map((l) => l.replace(/.*?(NOMBRE|RAZON SOCIAL)[^:]*:?/, '$1:').match(/(?:NOMBRE|RAZON SOCIAL)[^:]*:\s*([A-Z0-9 ,.&'-]{3,})/)).find(Boolean);
-      x.nombre = (cerca ? cerca[1] : '').replace(/\s*NIT.*$/, '').trim().slice(0, 150);
+    if (otro) { // Nombre: «Nombre / Razón social / Contribuyente» en el renglón del NIT o vecinos (nombres de dos renglones incluidos).
+      const ROT = /(?:NOMBRE|RAZON SOCIAL|CONTRIBUYENTE|DENOMINACION)[^:A-Z0-9]*:?\s*/;
+      const limpio = (t) => t.replace(/\bNIT\b.*$/, '').replace(/[^A-Z0-9 ,.&'()-]/g, ' ').replace(/\s+/g, ' ').trim();
+      const letras = (t) => t && !/\d{3,}|\bNIT\b|IDENTIFICACION|TIPO AGENTE|UNIDAD|:/.test(t) && /[A-Z]{3,}/.test(t);
+      let nom = '';
+      for (const k of [otro.i, otro.i - 1, otro.i + 1]) { const l = L[k] || '', m = l.match(ROT); if (!m) continue; nom = limpio(l.slice(m.index + m[0].length));
+        if (!nom || nom.length < 4) { const pre = letras(L[k - 1]) && secs[k - 1] === secs[k] && !ROT.test(L[k - 1]) ? limpio(L[k - 1]) : '', pos = letras(L[k + 1]) ? limpio(L[k + 1]) : ''; nom = [pre, nom, pos].filter(Boolean).join(' '); }
+        else if (letras(L[k + 1]) && !ROT.test(L[k + 1]) && !/TIPO|UNIDAD/.test(L[k + 1])) nom += ' ' + limpio(L[k + 1]);
+        break; }
+      x.nombre = nom.trim().slice(0, 150);
     }
-    x.autorizacion = (L.filter((l) => /FACTURA|DOCUMENTO|DTE/.test(l)).join(' ').match(/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/) || [''])[0];
-    x.serie = valor(/SERIE(?:\s*DE\s*(?:LA\s*)?FACTURA)?/, /[A-Z0-9]{1,12}/);
-    x.numero = valor(/(?:NO\.?|NUMERO)\s*(?:DE\s*(?:LA\s*)?)?(?:FACTURA|DOCUMENTO|DTE)|(?:FACTURA|DOCUMENTO)\s*(?:DTE\s*)?(?:NO\.?|NUMERO|#)/, /\d{1,12}/);
-    if (x.serie === x.constancia) x.serie = '';
-    // Monto de un rótulo (por prioridad): el último del renglón o el primero del siguiente; se omiten renglones de NIT, datos y nombres.
-    const ultimo = (res, ex) => {
-      for (const re of res) for (let i = 0; i < L.length; i++) {
-        if (!re.test(L[i]) || (ex && ex.test(L[i])) || /\bNIT\b|DATOS|NOMBRE/.test(L[i])) continue;
-        const ms = montosDe(L[i].replace(/\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/g, ''));
-        const v = ms.length ? ms[ms.length - 1] : /\bNIT\b/.test(L[i + 1] || '') ? null : montosDe(L[i + 1] || '')[0];
-        if (v != null) return v;
-      }
-      return null;
-    };
-    x.monto = ultimo([/(TOTAL|MONTO|VALOR|IMPORTE|IMPUESTO)\s*(DE LA\s*)?(RETENID|RETENCION)/, /RETENIDO|A RETENER|RETENCION/], /%|PORCENTAJE|TASA/) ?? 0;
-    x.base = ultimo([/BASE|(MONTO|VALOR|TOTAL|IMPORTE)\s*(TOTAL\s*)?(DE\s*(LA\s*)?)?(FACTURA|DOCUMENTO|OPERACION|COMPRA|VENTA)|GRAVAD/], /RETENID|RETENCION|%/) ?? 0;
-    const pct = (U.match(/(\d{1,2}(?:\.\d+)?)\s*%/) || [])[1];
+    x.autorizacion = (L.filter((l) => /FACTURA|DOCUMENTO|DTE|AUTORIZACION/.test(l)).join(' ').match(/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/) || [''])[0];
+    x.serie = valor(/\bSERIE(?:\s*DE\s*(?:LA\s*)?(?:FACTURA|DOCUMENTO))?/, /\b[A-Z0-9]{1,12}\b/);
+    x.numero = valor(/(?:NO\.?|NUMERO)\s*(?:DE\s*(?:LA\s*)?)?(?:FACTURA|DOCUMENTO|DTE|LIQUIDACION)|(?:FACTURA|DOCUMENTO|LIQUIDACION)\s*(?:DTE\s*)?(?:NO\.?|NUMERO|#)/, /\d{1,20}/);
+    if (x.serie === x.constancia || /^(DE|LA|NO)$/.test(x.serie)) x.serie = '';
+    // Detalle: renglón con porcentaje y dos montos (base y retención); TOTAL: el total retenido.
+    const det = L.map((l) => ({ l, ms: dinero(l.replace(FECHA, '')) })).filter((d) => /%/.test(d.l) && d.ms.length >= 2);
+    const totalRet = (() => { for (let i = 0; i < L.length; i++) { if (!/^TOTAL\b/.test(L[i]) || /FACTURA|DOCUMENTO|VENTA|COMPRA|IMPORTE|BIEN/.test(L[i])) continue; const ms = dinero(L[i]); const v = ms.length ? ms[ms.length - 1] : dinero(L[i + 1] || '')[0]; if (v != null) return v; } return null; })();
+    const ultimo = (res, ex) => { for (const re of res) for (let i = 0; i < L.length; i++) {
+      if (!re.test(L[i]) || (ex && ex.test(L[i])) || /\bNIT\b|DATOS|NOMBRE/.test(L[i])) continue;
+      const ms = dinero(L[i].replace(FECHA, '')); const v = ms.length ? ms[ms.length - 1] : /\bNIT\b/.test(L[i + 1] || '') ? null : dinero(L[i + 1] || '')[0];
+      if (v != null) return v; } return null; };
+    x.monto = totalRet ?? (det.length ? det.reduce((a, d) => a + d.ms[d.ms.length - 1], 0) : null)
+      ?? ultimo([/(TOTAL|MONTO|VALOR|IMPORTE|IMPUESTO)\s*(DE LA\s*)?(RETENID|RETENCION)/, /RETENIDO|A RETENER|RETENCION/], /%|PORCENTAJE|TASA/) ?? 0;
+    x.base = (det.length ? det.reduce((a, d) => a + d.ms[d.ms.length - 2], 0) : null)
+      ?? ultimo([/BASE|IMPORTE NETO|(MONTO|VALOR|TOTAL|IMPORTE)\s*(TOTAL\s*)?(DE\s*(LA\s*)?)?(FACTURA|DOCUMENTO|OPERACION|COMPRA|VENTA|BIEN)|GRAVAD/], /RETENID|RETENCION|%/) ?? 0;
+    const pct = ((det[0]?.l || U).match(/(\d{1,2}(?:\.\d+)?)\s*%/) || [])[1];
     x.porcentaje = pct ? Number(pct) : null;
     x.monto = Math.abs(r2(x.monto)); x.base = Math.abs(r2(x.base));
+    if (x.base && x.monto > x.base) x.monto = 0; // un retenido mayor que la base es un número mal leído
     x.revisar = ['constancia', 'fecha', 'nit', 'monto'].filter((k) => !x[k]);
     return x;
   }
+  // Un PDF puede traer varias constancias (una tras otra) o una constancia en varias hojas: se separan por su encabezado
+  // y una hoja sin encabezado se une a la anterior.
   async function leerConstanciasPdf(file, nitPropio, avance) {
     if (!window.LECTOR_FACTURA?.paginas) throw new Error('El lector de PDF no está disponible: actualiza la página.');
-    const hojas = await window.LECTOR_FACTURA.paginas(file, avance);
-    const out = hojas.map((t) => (/RETEN/.test(SIN(t)) ? constanciaDeTexto(t, nitPropio) : null)).filter((x) => x && (x.monto > 0 || x.constancia));
-    if (!out.length) throw new Error(`«${file.name}» no parece una constancia de retención: no se encontró el monto retenido ni el número de constancia.`);
+    const hojas = await window.LECTOR_FACTURA.paginas(file, avance), partes = [];
+    const enc = (t) => SIN(t).split('\n').some((l) => /^\s*(CONSTANCIA\s+(DE\s+)?RETENCION|RETENCION\s+(DEL|DE)\s+(IVA|ISR|IMPUESTO))/.test(l));
+    const cerrada = (t) => /\n\s*TOTAL\b/.test('\n' + SIN(t));
+    hojas.forEach((t) => { if (!partes.length || (enc(t) && cerrada(partes[partes.length - 1]))) partes.push(t); else partes[partes.length - 1] += '\n' + t; });
+    const out = partes.map((t) => (/RETEN/.test(SIN(t)) ? constanciaDeTexto(t, nitPropio, partes.length === 1 ? file.name : '') : null)).filter((x) => x && (x.monto > 0 || x.nit));
+    if (!out.length) throw new Error(`«${file.name}» no parece una constancia de retención: no se encontró el monto retenido ni el NIT.`);
     return out.map((x) => ({ ...x, archivo: file.name }));
   }
   const PORTAL_SAT_RET = 'https://portal.sat.gob.gt/portal/';
@@ -737,7 +764,8 @@
           <div class="sr-todas"><span>Asignar a todas:</span><button type="button" class="sat-chip" data-todas="sentido:COMPRAS">Compras</button><button type="button" class="sat-chip" data-todas="sentido:VENTAS">Ventas</button><button type="button" class="sat-chip" data-todas="tipo:IVA">IVA</button><button type="button" class="sat-chip" data-todas="tipo:ISR">ISR</button></div></header>
         <div class="sl-lin">${tablaRet([[''], ['Sentido'], ['Impuesto'], ['Constancia'], ['Fecha'], ['NIT'], ['Proveedor / cliente'], ['Factura'], ['Base', 1], ['Retenido', 1], ['Estado']], [filas], '')}</div>
         <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido, impuesto o monto retenido: complétalos antes de cargar.</b> ` : ''}${pdfs ? `${pdfs} leída${pdfs > 1 ? 's' : ''} de PDF: revisa los datos (los campos en rojo no se encontraron). ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
-          <span class="sr-acc"><button type="button" class="boton secundario-sm" data-accion="cancelar-rev">Cancelar</button><button type="button" class="boton primario-sm" data-accion="cargar-rev" ${!ok.length || sinDef || ocupado ? 'disabled' : ''}><i class="ti ti-upload" aria-hidden="true"></i> Cargar ${ok.length} retenciones · ${q(sum(ok.map((x) => x.monto)))}</button></span></footer></section>`;
+          <span class="sr-acc"><button type="button" class="boton secundario-sm" data-accion="cancelar-rev">Cancelar</button><button type="button" class="boton primario-sm" data-accion="cargar-rev" ${!ok.length || sinDef || ocupado ? 'disabled' : ''}><i class="ti ti-upload" aria-hidden="true"></i> Cargar ${ok.length} retenciones · ${q(sum(ok.map((x) => x.monto)))}</button></span></footer>
+        ${pdfs ? `<details class="sr-texto"><summary>Ver el texto leído del PDF</summary><pre>${esc([...new Set(rev.filas.filter((x) => x.pdf).map((x) => `── ${x.archivo} ──\n${x.texto || ''}`))].join('\n\n'))}</pre></details>` : ''}</section>`;
     }
     function pintar() {
       R = armar();

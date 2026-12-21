@@ -147,9 +147,10 @@
     const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, out = [];
     for (let n = 1; n <= Math.min(doc.numPages, 200); n++) {
       const pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
-      const items = tc.items.filter((i) => i.str.trim()).map((i) => ({ s: i.str, x: i.transform[4], y: v1.height - i.transform[5] })).sort((a, b) => a.y - b.y || a.x - b.x);
+      // Celdas de una misma fila de tabla quedan en un renglón aunque estén centradas a distinta altura (tolerancia: media letra).
+      const items = tc.items.filter((i) => i.str.trim()).map((i) => ({ s: i.str, x: i.transform[4], y: v1.height - i.transform[5], h: Math.abs(i.transform[3]) || i.height || 10 })).sort((a, b) => a.y - b.y || a.x - b.x);
       const lineas = [];
-      items.forEach((i) => { const l = lineas[lineas.length - 1]; if (l && Math.abs(l.y - i.y) < 3) l.p.push(i); else lineas.push({ y: i.y, p: [i] }); });
+      items.forEach((i) => { const l = lineas[lineas.length - 1]; if (l && Math.abs(l.y - i.y) < Math.max(3, Math.min(l.h, i.h) * 0.45) && !l.p.some((p) => Math.abs(p.x - i.x) < 2)) l.p.push(i); else lineas.push({ y: i.y, h: i.h, p: [i] }); });
       let texto = lineas.map((l) => l.p.sort((a, b) => a.x - b.x).map((i) => i.s).join(' ')).join('\n');
       if (texto.replace(/\s/g, '').length < 40) {
         avance?.(`Leyendo la hoja ${n} de ${file.name}…`);
