@@ -444,9 +444,10 @@
           progreso(1, 'Conectando con Supabase: revisando las tablas…');
           const r1 = await sb.rpc('respaldo_tablas', { p_org: pOrg, p_loc: pLoc });
           if (r1.error) throw r1.error;
-          const tablas = r1.data;
+          // respaldos_automaticos guarda dentro los backups automáticos (cientos de MB por fila): leerla cortaba el backup.
+          const tablas = (r1.data || []).filter((t) => t.tabla !== 'respaldos_automaticos');
           const total = tablas.reduce((t, x) => t + Number(x.filas), 0) || 1;
-          let leidas = 0;
+          let leidas = 0, porLlave = true;
           // Cada página leída se convierte de inmediato en SQL y se guarda como parte (Blob): así no se acumulan
           // millones de registros en la memoria del navegador (con bases grandes la pestaña dejaba de responder).
           const partes = [new Blob([cabeceraSql(inicio, o, l, tablas, ruta)])];
@@ -455,15 +456,30 @@
             const columnas = rc.error ? null : rc.data;
             let deTabla = 0;
             partes.push(`\n-- ${t.tabla}: ${Number(t.filas).toLocaleString('en-US')} registros${t.general ? ' (tabla general)' : ''}\n`);
-            for (let desde = 0; desde < Number(t.filas); desde += POR_PAGINA) {
-              const { data, error: e2 } = await sb.rpc('respaldo_datos', { p_tabla: t.tabla, p_org: pOrg, p_loc: pLoc, p_desde: desde, p_cantidad: POR_PAGINA });
-              if (e2) throw e2;
+            // Por la llave primaria (script 528): cada página empieza después de la última leída y no recorre las anteriores.
+            // Si una página falla (tiempo o tamaño), se reintenta con menos registros antes de dar error.
+            let desde = 0, despues = null, tam = POR_PAGINA, techo = POR_PAGINA;
+            while (deTabla < Number(t.filas)) {
+              let data;
+              if (porLlave) {
+                const { data: d, error: e2 } = await sb.rpc('respaldo_pagina', { p_tabla: t.tabla, p_org: pOrg, p_loc: pLoc, p_despues: despues, p_desde: desde, p_cantidad: tam });
+                if (e2 && /respaldo_pagina/.test(e2.message || '') && /function|schema cache/i.test(e2.message || '')) { porLlave = false; continue; }
+                if (e2) { if (tam > 20) { techo = tam - 1; tam = Math.max(20, Math.floor(tam / 5)); continue; } throw new Error(`Tabla ${t.tabla}: ${e2.message}`); }
+                data = d.filas || [];
+                if (d.llave) despues = d.ultimo; else desde += data.length;
+              } else {
+                const { data: d, error: e2 } = await sb.rpc('respaldo_datos', { p_tabla: t.tabla, p_org: pOrg, p_loc: pLoc, p_desde: desde, p_cantidad: tam });
+                if (e2) { if (tam > 20) { techo = tam - 1; tam = Math.max(20, Math.floor(tam / 5)); continue; } throw new Error(`Tabla ${t.tabla}: ${e2.message}`); }
+                data = d || [];
+                desde += data.length;
+              }
               const sqlPag = insertLineas(t.tabla, data, columnas);
               if (sqlPag) partes.push(new Blob([sqlPag]));
               deTabla += data.length;
               leidas += data.length;
               progreso(2 + leidas / total * (tope - 2), `Supabase · leyendo <b>${esc(t.tabla)}</b> · ${leidas.toLocaleString('es-GT')} de ${total.toLocaleString('es-GT')} registros`);
-              if (data.length < POR_PAGINA) break;
+              if (data.length < tam) break;
+              if (tam < techo) tam = Math.min(techo, tam * 2);
             }
             if (!deTabla) partes.push(`-- ${t.tabla}: sin registros\n`);
           }
