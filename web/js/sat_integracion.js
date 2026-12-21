@@ -83,7 +83,7 @@
       const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
       const yaV = new Set(retenciones.map((x) => k(x.constancia)).filter(Boolean)), yaC = new Set(compras.map((c) => k(c.formulario)).filter(Boolean));
       r.forEach((x) => {
-        const c = { id: x.id, lote: x.lote, cargada: true, fecha: x.fecha, tipo: x.tipo, constancia: x.constancia || '', nit: x.nit || '', nombre: x.nombre || '', serie: x.serie || '', numero: x.numero || '', base: num(x.base), monto: num(x.monto), pct: num(x.porcentaje), archivo: x.archivo || '', detalle: Array.isArray(x.detalle) ? x.detalle : [] };
+        const c = { id: x.id, lote: x.lote, cargada: true, fecha: x.fecha, tipo: x.tipo, constancia: x.constancia || '', nit: x.nit || '', nombre: x.nombre || '', serie: x.serie || '', numero: x.numero || '', base: num(x.base), monto: num(x.monto), pct: num(x.porcentaje), archivo: x.archivo || '', detalle: Array.isArray(x.detalle) ? x.detalle : [], ruta: x.archivo_ruta || '' };
         if (x.sentido === 'VENTAS') { if (!yaV.has(k(c.constancia)) || !c.constancia) retenciones.push({ ...c, documento: docsTxt(c.detalle) || [c.serie, c.numero].filter(Boolean).join('-'), clase: 'Archivo' }); }
         else if (!yaC.has(k(c.constancia)) || !c.constancia) retCompras.push(c);
       });
@@ -663,7 +663,10 @@
       for (const m of l.matchAll(/\bNIT\b[^0-9]{0,40}?([0-9]{3,12}\s?-?\s?[0-9K])(?![0-9])/g)) { hubo = true; nits.push({ i, nit: nitN(m[1]), rol: papel(l.slice(0, m.index)) || secs[i] || papel(L[i - 1] || '') }); }
       if (!hubo && /\bNIT\b/.test(l)) { const j = [i + 1, i - 1].find((k) => L[k] && !/\bNIT\b/.test(L[k]) && NITV.test(L[k].replace(FECHA, ''))); if (j != null) nits.push({ i: j, nit: nitN(L[j].replace(FECHA, '').match(NITV)[1]), rol: papel(l) || secs[i] || (secs[i] ? '' : papel(L[i - 1] || '')) }); }
     });
-    const propio = nitN(nitPropio), mio = nits.find((n) => propio && n.nit === propio), otro = nits.find((n) => n.nit && n.nit !== propio);
+    const propio = nitN(nitPropio), mio = nits.find((n) => propio && n.nit === propio), otro = nits.find((n) => n.nit && n.nit !== propio && (mio || n.rol !== 'RETENIDO')) || nits.find((n) => n.nit && n.nit !== propio);
+    // Ningún NIT de la constancia es el de la empresa: es de otra empresa (se avisa y no se carga sin revisarla).
+    x.ajena = !!(propio && nits.length && !mio);
+    x.nitRetenido = (nits.find((n) => n.rol === 'RETENIDO') || {}).nit || '';
     const rolOtro = otro?.rol || '', rolMio = mio?.rol || (rolOtro === 'AGENTE' ? 'RETENIDO' : rolOtro === 'RETENIDO' ? 'AGENTE' : '');
     x.sentido = rolMio === 'AGENTE' ? 'COMPRAS' : rolMio === 'RETENIDO' ? 'VENTAS' : !mio && rolOtro === 'AGENTE' ? 'VENTAS' : !mio && rolOtro === 'RETENIDO' ? 'COMPRAS' : '';
     x.nit = otro?.nit || '';
@@ -673,6 +676,7 @@
       const letras = (t) => t && !/\d{3,}|\bNIT\b|IDENTIFICACION|TIPO AGENTE|UNIDAD|:/.test(t) && /[A-Z]{3,}/.test(t);
       let nom = '';
       for (const k of [otro.i, otro.i - 1, otro.i + 1]) { const l = L[k] || '', m = l.match(ROT); if (!m) continue; nom = limpio(l.slice(m.index + m[0].length));
+        if (/RAZON|DENOMINACION|NOMBRE/.test(nom)) nom = letras(L[k + 1]) ? limpio(L[k + 1].replace(/^\d[\d-]*K?\s+/, '')) : '';
         if (!nom || nom.length < 4) { const pre = letras(L[k - 1]) && secs[k - 1] === secs[k] && !ROT.test(L[k - 1]) ? limpio(L[k - 1]) : '', pos = letras(L[k + 1]) ? limpio(L[k + 1]) : ''; nom = [pre, nom, pos].filter(Boolean).join(' '); }
         else if (letras(L[k + 1]) && !ROT.test(L[k + 1]) && !/TIPO|UNIDAD/.test(L[k + 1])) nom += ' ' + limpio(L[k + 1]);
         break; }
@@ -732,6 +736,17 @@
     const out = partes.map((t) => (/RETEN/.test(SIN(t)) ? constanciaDeTexto(t, nitPropio, partes.length === 1 ? file.name : '') : null)).filter((x) => x && (x.monto > 0 || x.nit));
     if (!out.length) throw new Error(`«${file.name}» no parece una constancia de retención: no se encontró el monto retenido ni el NIT.`);
     return out.map((x) => ({ ...x, archivo: file.name }));
+  }
+  function verArchivo(url, nombre, tipo, local) {
+    document.querySelector('.sr-visor')?.remove();
+    const v = document.createElement('div'); v.className = 'sr-visor'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', `Constancia ${nombre || ''}`);
+    const img = /^image\//.test(tipo || '');
+    v.innerHTML = `<div class="sr-visor-caja"><header><b><i class="ti ti-file-type-pdf" aria-hidden="true"></i> ${esc(nombre || 'Constancia')}</b><span><a class="boton secundario-sm" href="${esc(url)}" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i> Abrir aparte</a><button type="button" class="boton secundario-sm" data-cerrar-visor><i class="ti ti-x" aria-hidden="true"></i> Cerrar</button></span></header>` +
+      `${img ? `<div class="sr-visor-img"><img src="${esc(url)}" alt="Constancia ${esc(nombre || '')}"></div>` : `<iframe src="${esc(url)}" title="Constancia ${esc(nombre || '')}"></iframe>`}</div>`;
+    const cerrar = () => { v.remove(); document.removeEventListener('keydown', tecla); if (local) setTimeout(() => URL.revokeObjectURL(url), 60000); };
+    const tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+    v.addEventListener('click', (e) => { if (e.target === v || e.target.closest('[data-cerrar-visor]')) cerrar(); });
+    document.addEventListener('keydown', tecla); document.body.appendChild(v); v.querySelector('[data-cerrar-visor]').focus();
   }
   const PORTAL_SAT_RET = 'https://portal.sat.gob.gt/portal/';
   window.PANTALLAS['retenciones-periodo'] = function (cont) {
@@ -794,19 +809,19 @@
     const celDoc = (v, det) => (det?.length > 1 ? `<td class="sr-doc-det"><button type="button" data-ver-det title="Ver el detalle de retenciones"><i class="ti ti-chevron-down" aria-hidden="true"></i> ${esc(v)}</button></td>` : td(v));
     const filaDet = (det, n) => (det?.length > 1 ? `<tr class="sr-det-fila" hidden><td colspan="${n}">${tablaDetalle(det)}</td></tr>` : '');
     const td = (v, cls = '') => `<td class="${cls}" title="${esc(v)}">${esc(v)}</td>`, mt = (v) => `<td class="num">${fmt.monto(v)}</td>`;
-    const tp = (t, x) => `<td><span class="sr-tp sr-${t.toLowerCase()}">${t}</span>${x?.cargada ? '<i class="ti ti-paperclip sr-arch" title="Cargada desde archivo" aria-label="Cargada desde archivo"></i>' : ''}</td>`;
+    const tp = (t, x) => `<td><span class="sr-tp sr-${t.toLowerCase()}">${t}</span>${x?.ruta ? `<button type="button" class="sr-ver" data-ver-arch="${esc(x.ruta)}" data-nombre="${esc(x.archivo || '')}" title="Ver el PDF de la constancia" aria-label="Ver el PDF de la constancia"><i class="ti ti-eye" aria-hidden="true"></i></button>` : x?.cargada ? '<i class="ti ti-paperclip sr-arch" title="Cargada desde archivo" aria-label="Cargada desde archivo"></i>' : ''}</td>`;
     // Revisión del archivo adjunto antes de cargarlo.
     function panelRevision() {
       const ok = rev.filas.filter((x) => x.incluir), cnt = (s) => ok.filter((x) => x.sentido === s).length, sinDef = rev.filas.filter((x) => x.incluir && (!x.sentido || !x.tipo || (x.pdf && !(x.monto > 0)))).length, pdfs = ok.filter((x) => x.pdf).length;
       const inp = (i, k, v, tipo = 'text', cls = '') => `<td class="${cls}"><input class="sr-inp ${['constancia', 'fecha', 'nit', 'monto'].includes(k) && !v ? 'sr-falta' : ''}" type="${tipo}" ${tipo === 'number' ? 'step="0.01" min="0"' : ''} data-rev-pdf="${i}" data-campo="${k}" value="${esc(v ?? '')}" title="Leído del PDF: corrígelo si hace falta" aria-label="${k}"></td>`;
       const sel = (i, k, ops) => `<select data-rev="${i}" data-campo="${k}" class="${rev.filas[i][k] ? '' : 'sr-falta'}"><option value="">—</option>${ops.map(([v, t]) => `<option value="${v}" ${rev.filas[i][k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-      const filas = rev.filas.map((x, i) => `<tr class="${x.incluir ? '' : 'sr-excl'}"><td><input type="checkbox" data-incluir="${i}" ${x.incluir ? 'checked' : ''} ${x.estado === 'YA CARGADA' ? 'disabled' : ''} aria-label="Incluir"></td><td>${sel(i, 'sentido', [['COMPRAS', 'Compras'], ['VENTAS', 'Ventas']])}</td><td>${sel(i, 'tipo', [['IVA', 'IVA'], ['ISR', 'ISR']])}</td>
+      const filas = rev.filas.map((x, i) => `<tr class="${x.incluir ? '' : 'sr-excl'}"><td><input type="checkbox" data-incluir="${i}" ${x.incluir ? 'checked' : ''} ${['YA CARGADA', 'OTRA EMPRESA'].includes(x.estado) ? 'disabled' : ''} aria-label="Incluir">${x.fileObj ? `<button type="button" class="sr-ver" data-ver-rev="${i}" title="Ver el PDF de la constancia" aria-label="Ver el PDF de la constancia"><i class="ti ti-eye" aria-hidden="true"></i></button>` : ''}</td><td>${sel(i, 'sentido', [['COMPRAS', 'Compras'], ['VENTAS', 'Ventas']])}</td><td>${sel(i, 'tipo', [['IVA', 'IVA'], ['ISR', 'ISR']])}</td>
         ${x.pdf ? `${inp(i, 'constancia', x.constancia)}${inp(i, 'fecha', x.fecha, 'date')}${inp(i, 'nit', x.nit)}${inp(i, 'nombre', x.nombre, 'text', 'sr-nom')}${inp(i, 'factura', [x.serie, x.numero].filter(Boolean).join('-'))}${inp(i, 'base', x.base || '', 'number')}${inp(i, 'monto', x.monto || '', 'number')}`
           : `${td(x.constancia || '—')}${td(x.fecha ? fmt.fechaDia(x.fecha) : '—')}${td(x.nit)}${td(x.nombre, 'sr-nom')}${td([x.serie, x.numero].filter(Boolean).join('-'))}${mt(x.base)}${mt(x.monto)}`}<td>${x.estado ? `<span class="sr-est sr-est-${x.estado === 'NUEVA' ? 'ok' : x.estado === 'OTRO MES' ? 'aviso' : 'no'}">${x.estado}</span>` : ''}</td></tr>${x.detalle?.length ? `<tr class="sr-det-fila ${x.incluir ? '' : 'sr-excl'}"><td></td><td colspan="10"><b>Detalle de retenciones · ${x.detalle.length}</b>${x.detalleDif ? ` <span class="pc-rojo">el detalle suma ${q(x.detalleDif + x.monto)} y el total es ${q(x.monto)}</span>` : ''}${tablaDetalle(x.detalle)}</td></tr>` : ''}`).join('');
       return `<section class="sl-col sr-rev"><header><span class="sl-ic"><i class="ti ti-paperclip" aria-hidden="true"></i></span><div><b>Revisar archivo · ${esc(rev.archivo)}</b><small>${rev.filas.length} retenciones leídas · se cargan al período ${MES[f.mes - 1]} ${f.anio}</small></div>
           <div class="sr-todas"><span>Asignar a todas:</span><button type="button" class="sat-chip" data-todas="sentido:COMPRAS">Compras</button><button type="button" class="sat-chip" data-todas="sentido:VENTAS">Ventas</button><button type="button" class="sat-chip" data-todas="tipo:IVA">IVA</button><button type="button" class="sat-chip" data-todas="tipo:ISR">ISR</button></div></header>
         <div class="sl-lin">${tablaRet([[''], ['Sentido'], ['Impuesto'], ['Constancia'], ['Fecha'], ['NIT'], ['Proveedor / cliente'], ['Factura'], ['Base', 1], ['Retenido', 1], ['Estado']], [filas], '')}</div>
-        <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido, impuesto o monto retenido: complétalos antes de cargar.</b> ` : ''}${pdfs ? `${pdfs} leída${pdfs > 1 ? 's' : ''} de PDF: revisa los datos (los campos en rojo no se encontraron). ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
+        <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido, impuesto o monto retenido: complétalos antes de cargar.</b> ` : ''}${rev.filas.some((x) => x.ajena) ? `<b class="pc-rojo">${rev.filas.filter((x) => x.ajena).length} de otra empresa: el NIT de la constancia (${esc([...new Set(rev.filas.filter((x) => x.ajena).map((x) => x.nitRetenido).filter(Boolean))].join(', ') || 'otro')}) no es el de la empresa elegida (${esc(D.em?.nit || 'sin NIT')}). Cámbiate a la empresa de la constancia para cargarla.</b> ` : ''}${pdfs ? `${pdfs} leída${pdfs > 1 ? 's' : ''} de PDF: revisa los datos (los campos en rojo no se encontraron; <i class="ti ti-eye" aria-hidden="true"></i> abre el PDF). ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
           <span class="sr-acc"><button type="button" class="boton secundario-sm" data-accion="cancelar-rev">Cancelar</button><button type="button" class="boton primario-sm" data-accion="cargar-rev" ${!ok.length || sinDef || ocupado ? 'disabled' : ''}><i class="ti ti-upload" aria-hidden="true"></i> Cargar ${ok.length} retenciones · ${q(sum(ok.map((x) => x.monto)))}</button></span></footer>
         ${pdfs ? `<details class="sr-texto"><summary>Ver el texto leído del PDF</summary><pre>${esc([...new Set(rev.filas.filter((x) => x.pdf).map((x) => `── ${x.archivo} ──\n${x.texto || ''}`))].join('\n\n'))}</pre></details>` : ''}</section>`;
     }
@@ -847,7 +862,7 @@
       ocupado = true; pintar();
       for (const fl of files) {
         try {
-          if (/\.(pdf|jpe?g|png)$/i.test(fl.name) || /^image\/|pdf/.test(fl.type)) filas.push(...await leerConstanciasPdf(fl, D.em?.nit, (t) => window.FIN.aviso(t)));
+          if (/\.(pdf|jpe?g|png)$/i.test(fl.name) || /^image\/|pdf/.test(fl.type)) filas.push(...(await leerConstanciasPdf(fl, D.em?.nit, (t) => window.FIN.aviso(t))).map((x) => ({ ...x, fileObj: fl })));
           else filas.push(...(await leerRetenciones(fl, D.em?.nit)).map((x) => ({ ...x, archivo: fl.name })));
         } catch (e) { fallos.push(e.message || `No se pudo leer «${fl.name}»`); }
       }
@@ -864,10 +879,10 @@
       rev = { archivo: file.name, filas: filas.map((x) => ({ ...x, incluir: true })) };
       const estado = () => { const vistos = new Set(); rev.filas.forEach((x) => {
         const c = `${x.sentido}|${x.tipo}|${k(x.constancia)}`;
-        x.estado = x.constancia && ya.has(c) ? 'YA CARGADA' : x.constancia && vistos.has(c) ? 'REPETIDA' : x.constancia && reg.has(k(x.constancia)) ? 'REGISTRADA' : x.fecha && x.fecha.slice(0, 7) !== mes ? 'OTRO MES' : 'NUEVA';
+        x.estado = x.ajena ? 'OTRA EMPRESA' : x.constancia && ya.has(c) ? 'YA CARGADA' : x.constancia && vistos.has(c) ? 'REPETIDA' : x.constancia && reg.has(k(x.constancia)) ? 'REGISTRADA' : x.fecha && x.fecha.slice(0, 7) !== mes ? 'OTRO MES' : 'NUEVA';
         if (x.constancia) vistos.add(c);
       }); };
-      estado(); rev.filas.forEach((x) => { if (['YA CARGADA', 'REPETIDA', 'REGISTRADA'].includes(x.estado)) x.incluir = false; });
+      estado(); rev.filas.forEach((x) => { if (['YA CARGADA', 'REPETIDA', 'REGISTRADA', 'OTRA EMPRESA'].includes(x.estado)) x.incluir = false; });
       rev.estado = estado;
       const ok = rev.filas.filter((x) => x.incluir), listos = ok.length && ok.every((x) => x.sentido && x.tipo && !x.pdf);
       if (listos) {
@@ -887,16 +902,25 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       ocupado = true;
       const lote = crypto.randomUUID(), per = iniMes(f.anio, f.mes);
       const compra = (x) => (x.sentido !== 'COMPRAS' ? null : D.compras.find((c) => nitN(c.nit) === nitN(x.nit) && soloDig(c.documento) && soloDig(c.documento) === soloDig(x.numero))?.id || null);
+      // PDF o foto de cada constancia al bucket privado (script 533); sin el bucket se carga igual, sin el archivo.
+      const rutas = new Map(); let sinArchivo = false;
+      for (const fl of [...new Set(ok.map((x) => x.fileObj).filter(Boolean))]) {
+        const ruta = `${ctx.sel.org}/${ctx.sel.loc}/${per.slice(0, 7)}/${lote}/${fl.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_').slice(-120)}`;
+        const { error } = await sb.storage.from('sat-retenciones').upload(ruta, fl, { contentType: fl.type || undefined, upsert: true }).catch((e) => ({ error: e }));
+        if (error) sinArchivo = true; else rutas.set(fl, ruta);
+      }
       const regs = ok.map((x) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, periodo: per, sentido: x.sentido, tipo: x.tipo, constancia: x.constancia || null, fecha: x.fecha, nit: x.nit || null, nombre: x.nombre || null,
-        serie: x.serie || null, numero: x.numero || null, autorizacion: x.autorizacion || null, base: r2(x.base), porcentaje: x.porcentaje, monto: r2(x.monto), ...(x.detalle?.length ? { detalle: x.detalle.map(({ doc, ...d }) => ({ ...d, doc })) } : {}), compra_id: compra(x), lote, archivo: (rev.filas.length && new Set(ok.map((y) => y.archivo)).size === 1 ? ok[0].archivo : rev.archivo) || rev.archivo }));
+        serie: x.serie || null, numero: x.numero || null, autorizacion: x.autorizacion || null, base: r2(x.base), porcentaje: x.porcentaje, monto: r2(x.monto), ...(x.detalle?.length ? { detalle: x.detalle.map(({ doc, ...d }) => ({ ...d, doc })) } : {}), ...(rutas.get(x.fileObj) ? { archivo_ruta: rutas.get(x.fileObj) } : {}), compra_id: compra(x), lote, archivo: (rev.filas.length && new Set(ok.map((y) => y.archivo)).size === 1 ? ok[0].archivo : rev.archivo) || rev.archivo }));
       try {
         let sinDetalle = false;
         for (let i = 0; i < regs.length; i += 500) {
           let { error } = await sb.from('sat_retenciones_cargadas').insert(regs.slice(i, i + 500));
+          if (error && /archivo_ruta/.test(error.message || '')) { sinArchivo = true; regs.forEach((r) => delete r.archivo_ruta); ({ error } = await sb.from('sat_retenciones_cargadas').insert(regs.slice(i, i + 500))); }
           if (error && /detalle/.test(error.message || '')) { sinDetalle = true; regs.forEach((r) => delete r.detalle); ({ error } = await sb.from('sat_retenciones_cargadas').insert(regs.slice(i, i + 500))); }
           if (error) throw error;
         }
-        if (sinDetalle) setTimeout(() => window.FIN.aviso('Se cargaron sin el detalle de retenciones: falta ejecutar en Supabase el script 532.'), 2500);
+        const faltan = [sinDetalle ? 'el detalle de retenciones (script 532)' : '', sinArchivo && rutas.size === 0 ? 'el PDF de la constancia (script 533)' : ''].filter(Boolean);
+        if (faltan.length) setTimeout(() => window.FIN.aviso(`Se cargaron sin ${faltan.join(' ni ')}: falta ejecutarlo en Supabase.`), 2500);
       } catch (e) { ocupado = false; await sb.from('sat_retenciones_cargadas').delete().eq('lote', lote); return window.FIN.aviso(window.UI.traducirError(e)); }
       ocupado = false; window.FIN.aviso(`${regs.length} retenciones cargadas`); await cargar();
     }
@@ -911,6 +935,10 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['anio', 'mes'].includes(e.target.name)) { f[e.target.name] = Number(e.target.value) || f[e.target.name]; return cargar(); }
     });
     cont.addEventListener('click', async (e) => {
+      const vr = e.target.closest('[data-ver-rev]');
+      if (vr) { const x = rev?.filas[Number(vr.dataset.verRev)]; if (x?.fileObj) verArchivo(URL.createObjectURL(x.fileObj), x.fileObj.name, x.fileObj.type, true); return; }
+      const va = e.target.closest('[data-ver-arch]');
+      if (va) { const { data, error } = await sb.storage.from('sat-retenciones').createSignedUrl(va.dataset.verArch, 600); if (error || !data?.signedUrl) return window.FIN.aviso('No se pudo abrir el archivo de la constancia.'); verArchivo(data.signedUrl, va.dataset.nombre, /\.(jpe?g|png)$/i.test(va.dataset.verArch) ? 'image/' : 'application/pdf'); return; }
       const vd = e.target.closest('[data-ver-det]');
       if (vd) { const fd = vd.closest('tr').nextElementSibling; if (fd?.classList.contains('sr-det-fila')) { fd.hidden = !fd.hidden; vd.classList.toggle('abierto', !fd.hidden); } return; }
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgR(), ex.dataset.exp);
@@ -919,7 +947,10 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const bm = e.target.closest('[data-mes]'); if (bm) { f.mes = Number(bm.dataset.mes); return cargar(); }
       const br = e.target.closest('[data-revertir]');
       if (br) { const l = lotes.find((x) => x.lote === br.dataset.revertir); if (!l || !confirm(`¿Revertir la carga «${l.archivo}»?\n\nSe quitan sus ${l.n} retenciones (${q(l.total)}) del período ${MES[f.mes - 1]} ${f.anio}.`)) return;
-        const { error } = await sb.from('sat_retenciones_cargadas').delete().eq('lote', l.lote).eq('localidad_id', ctx.sel.loc); if (error) return window.FIN.aviso(window.UI.traducirError(error)); window.FIN.aviso('Carga revertida'); return cargar(); }
+        const rs = await sb.from('sat_retenciones_cargadas').select('archivo_ruta').eq('lote', l.lote).eq('localidad_id', ctx.sel.loc);
+        const { error } = await sb.from('sat_retenciones_cargadas').delete().eq('lote', l.lote).eq('localidad_id', ctx.sel.loc); if (error) return window.FIN.aviso(window.UI.traducirError(error));
+        const rutasL = [...new Set((rs.data || []).map((r) => r.archivo_ruta).filter(Boolean))]; if (rutasL.length) await sb.storage.from('sat-retenciones').remove(rutasL);
+        window.FIN.aviso('Carga revertida'); return cargar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'abrir') { pasos.abrir = true; setTimeout(pintar, 0); return; }
       if (a === 'fechas') { const t = fechasTxt(); try { await navigator.clipboard.writeText(t); window.FIN.aviso(`Fechas copiadas: ${t}`); } catch { window.FIN.aviso(`Fechas: ${t}`); } pasos.fechas = true; return pintar(); }
