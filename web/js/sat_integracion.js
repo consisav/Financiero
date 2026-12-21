@@ -606,6 +606,66 @@
     if (!out.length) throw new Error('No se encontraron retenciones en el archivo: debe tener una columna con el monto retenido y otras como constancia, fecha o NIT.');
     return out;
   }
+  // ---------- Constancias en PDF (o foto) ----------
+  // Cada hoja con un monto retenido es una constancia. Los datos se buscan por su rótulo (con o sin tilde, «No.»/«Número»,
+  // «Agente de retención»/«Retenedor», «Retenido»/«Proveedor»/«Contribuyente»…); lo que no se encuentre queda en blanco
+  // para completarlo en la revisión. El sentido sale del NIT de la empresa: agente → compras; retenido → ventas.
+  const SIN = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const montoTxt = (s) => { const t = String(s || '').replace(/[^\d.,]/g, ''); if (!t) return null; const n = Number(/,\d{2}$/.test(t) && !/\.\d{2}$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
+  const montosDe = (l) => [...String(l).replace(/\d{1,2}(?:\.\d+)?\s*%/g, ' ').matchAll(/(?:Q|US\$|\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+\.\d{1,2}|\d+)(?![\d/-])/g)].map((m) => montoTxt(m[1])).filter((n) => n != null);
+  function constanciaDeTexto(texto, nitPropio) {
+    const U = SIN(texto).replace(/N\.\s?I\.\s?T\.?/g, 'NIT'), L = U.split(/\n+/).map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const linea = (re) => L.findIndex((l) => re.test(l));
+    // Valor del rótulo: lo que sigue en el mismo renglón o, si está vacío, el renglón siguiente.
+    const valor = (re, forma) => { for (let i = 0; i < L.length; i++) { const m = L[i].match(re); if (!m) continue; const resto = L[i].slice(m.index + m[0].length).replace(/^[\s:#.-]+/, ''); const v = (resto.match(forma) || (L[i + 1] || '').match(forma) || [])[0]; if (v) return v.trim(); } return ''; };
+    const x = { pdf: true };
+    const titulo = L.find((l) => /CONSTANCIA|RETENCION/.test(l) && /RENTA|\bISR\b|VALOR AGREGADO|\bIVA\b/.test(l)) || U;
+    x.tipo = /RENTA|\bISR\b/.test(titulo) ? 'ISR' : /VALOR AGREGADO|\bIVA\b|RETENIVA/.test(titulo) ? 'IVA' : '';
+    x.constancia = valor(/(?:NO\.?|NUMERO|NUM\.?|CORRELATIVO)\s*(?:DE\s*(?:LA\s*)?)?CONSTANCIA|CONSTANCIA\s*(?:NO\.?|NUMERO|#)/, /[A-Z0-9][A-Z0-9-]{2,40}/)
+      || valor(/NUMERO DE AUTORIZACION|AUTORIZACION/, /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/);
+    const f = valor(/FECHA\s*(?:DE\s*)?(?:EMISION|LA CONSTANCIA|CONSTANCIA|RETENCION|CERTIFICACION)?/, /\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/) || (U.match(/\d{4}-\d{2}-\d{2}|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{4}\b/) || [])[0];
+    x.fecha = f ? fechaCel(f, {}) : null;
+    // NIT de cada renglón con su papel (por el rótulo del renglón o del anterior).
+    const papel = (t) => (/AGENTE|RETENEDOR|EMISOR DE LA CONSTANCIA|QUIEN RETIENE/.test(t) ? 'AGENTE' : /RETENIDO|PROVEEDOR|CONTRIBUYENTE|VENDEDOR|BENEFICIARIO|SUJETO/.test(t) ? 'RETENIDO' : '');
+    const nits = [];
+    L.forEach((l, i) => { for (const m of l.matchAll(/NIT[^0-9]{0,40}?([0-9]{3,12}\s?-?\s?[0-9K])(?![0-9])/g)) nits.push({ i, nit: nitN(m[1]), rol: papel(l.slice(0, m.index + m[0].length)) || papel(L[i - 1] || '') }); });
+    const propio = nitN(nitPropio), mio = nits.find((n) => propio && n.nit === propio), otro = nits.find((n) => n.nit && n.nit !== propio);
+    const rolMio = mio?.rol || (otro?.rol === 'AGENTE' ? 'RETENIDO' : otro?.rol === 'RETENIDO' ? 'AGENTE' : '');
+    x.sentido = mio ? (rolMio === 'AGENTE' ? 'COMPRAS' : rolMio === 'RETENIDO' ? 'VENTAS' : '') : '';
+    x.nit = otro?.nit || '';
+    if (otro) { // Nombre: el texto del renglón del NIT (sin el NIT) o el renglón de «Nombre» más cercano.
+      const cerca = [otro.i, otro.i + 1, otro.i - 1].map((i) => L[i] || '').map((l) => l.replace(/.*?(NOMBRE|RAZON SOCIAL)[^:]*:?/, '$1:').match(/(?:NOMBRE|RAZON SOCIAL)[^:]*:\s*([A-Z0-9 ,.&'-]{3,})/)).find(Boolean);
+      x.nombre = (cerca ? cerca[1] : '').replace(/\s*NIT.*$/, '').trim().slice(0, 150);
+    }
+    x.autorizacion = (L.filter((l) => /FACTURA|DOCUMENTO|DTE/.test(l)).join(' ').match(/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/) || [''])[0];
+    x.serie = valor(/SERIE(?:\s*DE\s*(?:LA\s*)?FACTURA)?/, /[A-Z0-9]{1,12}/);
+    x.numero = valor(/(?:NO\.?|NUMERO)\s*(?:DE\s*(?:LA\s*)?)?(?:FACTURA|DOCUMENTO|DTE)|(?:FACTURA|DOCUMENTO)\s*(?:DTE\s*)?(?:NO\.?|NUMERO|#)/, /\d{1,12}/);
+    if (x.serie === x.constancia) x.serie = '';
+    // Monto de un rótulo (por prioridad): el último del renglón o el primero del siguiente; se omiten renglones de NIT, datos y nombres.
+    const ultimo = (res, ex) => {
+      for (const re of res) for (let i = 0; i < L.length; i++) {
+        if (!re.test(L[i]) || (ex && ex.test(L[i])) || /\bNIT\b|DATOS|NOMBRE/.test(L[i])) continue;
+        const ms = montosDe(L[i].replace(/\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/g, ''));
+        const v = ms.length ? ms[ms.length - 1] : /\bNIT\b/.test(L[i + 1] || '') ? null : montosDe(L[i + 1] || '')[0];
+        if (v != null) return v;
+      }
+      return null;
+    };
+    x.monto = ultimo([/(TOTAL|MONTO|VALOR|IMPORTE|IMPUESTO)\s*(DE LA\s*)?(RETENID|RETENCION)/, /RETENIDO|A RETENER|RETENCION/], /%|PORCENTAJE|TASA/) ?? 0;
+    x.base = ultimo([/BASE|(MONTO|VALOR|TOTAL|IMPORTE)\s*(TOTAL\s*)?(DE\s*(LA\s*)?)?(FACTURA|DOCUMENTO|OPERACION|COMPRA|VENTA)|GRAVAD/], /RETENID|RETENCION|%/) ?? 0;
+    const pct = (U.match(/(\d{1,2}(?:\.\d+)?)\s*%/) || [])[1];
+    x.porcentaje = pct ? Number(pct) : null;
+    x.monto = Math.abs(r2(x.monto)); x.base = Math.abs(r2(x.base));
+    x.revisar = ['constancia', 'fecha', 'nit', 'monto'].filter((k) => !x[k]);
+    return x;
+  }
+  async function leerConstanciasPdf(file, nitPropio, avance) {
+    if (!window.LECTOR_FACTURA?.paginas) throw new Error('El lector de PDF no está disponible: actualiza la página.');
+    const hojas = await window.LECTOR_FACTURA.paginas(file, avance);
+    const out = hojas.map((t) => (/RETEN/.test(SIN(t)) ? constanciaDeTexto(t, nitPropio) : null)).filter((x) => x && (x.monto > 0 || x.constancia));
+    if (!out.length) throw new Error(`«${file.name}» no parece una constancia de retención: no se encontró el monto retenido ni el número de constancia.`);
+    return out.map((x) => ({ ...x, archivo: file.name }));
+  }
   const PORTAL_SAT_RET = 'https://portal.sat.gob.gt/portal/';
   window.PANTALLAS['retenciones-periodo'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Retenciones del período', icono: 'ti-receipt-refund', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2 sat-ret', grupo: 'Integraciones SAT · Procesos' });
@@ -667,14 +727,16 @@
     const tp = (t, x) => `<td><span class="sr-tp sr-${t.toLowerCase()}">${t}</span>${x?.cargada ? '<i class="ti ti-paperclip sr-arch" title="Cargada desde archivo" aria-label="Cargada desde archivo"></i>' : ''}</td>`;
     // Revisión del archivo adjunto antes de cargarlo.
     function panelRevision() {
-      const ok = rev.filas.filter((x) => x.incluir), cnt = (s) => ok.filter((x) => x.sentido === s).length, sinDef = rev.filas.filter((x) => x.incluir && (!x.sentido || !x.tipo)).length;
+      const ok = rev.filas.filter((x) => x.incluir), cnt = (s) => ok.filter((x) => x.sentido === s).length, sinDef = rev.filas.filter((x) => x.incluir && (!x.sentido || !x.tipo || (x.pdf && !(x.monto > 0)))).length, pdfs = ok.filter((x) => x.pdf).length;
+      const inp = (i, k, v, tipo = 'text', cls = '') => `<td class="${cls}"><input class="sr-inp ${['constancia', 'fecha', 'nit', 'monto'].includes(k) && !v ? 'sr-falta' : ''}" type="${tipo}" ${tipo === 'number' ? 'step="0.01" min="0"' : ''} data-rev-pdf="${i}" data-campo="${k}" value="${esc(v ?? '')}" title="Leído del PDF: corrígelo si hace falta" aria-label="${k}"></td>`;
       const sel = (i, k, ops) => `<select data-rev="${i}" data-campo="${k}" class="${rev.filas[i][k] ? '' : 'sr-falta'}"><option value="">—</option>${ops.map(([v, t]) => `<option value="${v}" ${rev.filas[i][k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
       const filas = rev.filas.map((x, i) => `<tr class="${x.incluir ? '' : 'sr-excl'}"><td><input type="checkbox" data-incluir="${i}" ${x.incluir ? 'checked' : ''} ${x.estado === 'YA CARGADA' ? 'disabled' : ''} aria-label="Incluir"></td><td>${sel(i, 'sentido', [['COMPRAS', 'Compras'], ['VENTAS', 'Ventas']])}</td><td>${sel(i, 'tipo', [['IVA', 'IVA'], ['ISR', 'ISR']])}</td>
-        ${td(x.constancia || '—')}${td(x.fecha ? fmt.fechaDia(x.fecha) : '—')}${td(x.nit)}${td(x.nombre, 'sr-nom')}${td([x.serie, x.numero].filter(Boolean).join('-'))}${mt(x.base)}${mt(x.monto)}<td>${x.estado ? `<span class="sr-est sr-est-${x.estado === 'NUEVA' ? 'ok' : x.estado === 'OTRO MES' ? 'aviso' : 'no'}">${x.estado}</span>` : ''}</td></tr>`).join('');
+        ${x.pdf ? `${inp(i, 'constancia', x.constancia)}${inp(i, 'fecha', x.fecha, 'date')}${inp(i, 'nit', x.nit)}${inp(i, 'nombre', x.nombre, 'text', 'sr-nom')}${inp(i, 'factura', [x.serie, x.numero].filter(Boolean).join('-'))}${inp(i, 'base', x.base || '', 'number')}${inp(i, 'monto', x.monto || '', 'number')}`
+          : `${td(x.constancia || '—')}${td(x.fecha ? fmt.fechaDia(x.fecha) : '—')}${td(x.nit)}${td(x.nombre, 'sr-nom')}${td([x.serie, x.numero].filter(Boolean).join('-'))}${mt(x.base)}${mt(x.monto)}`}<td>${x.estado ? `<span class="sr-est sr-est-${x.estado === 'NUEVA' ? 'ok' : x.estado === 'OTRO MES' ? 'aviso' : 'no'}">${x.estado}</span>` : ''}</td></tr>`).join('');
       return `<section class="sl-col sr-rev"><header><span class="sl-ic"><i class="ti ti-paperclip" aria-hidden="true"></i></span><div><b>Revisar archivo · ${esc(rev.archivo)}</b><small>${rev.filas.length} retenciones leídas · se cargan al período ${MES[f.mes - 1]} ${f.anio}</small></div>
           <div class="sr-todas"><span>Asignar a todas:</span><button type="button" class="sat-chip" data-todas="sentido:COMPRAS">Compras</button><button type="button" class="sat-chip" data-todas="sentido:VENTAS">Ventas</button><button type="button" class="sat-chip" data-todas="tipo:IVA">IVA</button><button type="button" class="sat-chip" data-todas="tipo:ISR">ISR</button></div></header>
         <div class="sl-lin">${tablaRet([[''], ['Sentido'], ['Impuesto'], ['Constancia'], ['Fecha'], ['NIT'], ['Proveedor / cliente'], ['Factura'], ['Base', 1], ['Retenido', 1], ['Estado']], [filas], '')}</div>
-        <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido o impuesto: elígelos antes de cargar.</b> ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
+        <footer><span>${ok.length} por cargar · ${cnt('COMPRAS')} de compras · ${cnt('VENTAS')} de ventas<small>${sinDef ? `<b class="pc-rojo">${sinDef} sin sentido, impuesto o monto retenido: complétalos antes de cargar.</b> ` : ''}${pdfs ? `${pdfs} leída${pdfs > 1 ? 's' : ''} de PDF: revisa los datos (los campos en rojo no se encontraron). ` : ''}El sentido se toma del NIT de la empresa (agente o retenido); las ya cargadas no se repiten.</small></span>
           <span class="sr-acc"><button type="button" class="boton secundario-sm" data-accion="cancelar-rev">Cancelar</button><button type="button" class="boton primario-sm" data-accion="cargar-rev" ${!ok.length || sinDef || ocupado ? 'disabled' : ''}><i class="ti ti-upload" aria-hidden="true"></i> Cargar ${ok.length} retenciones · ${q(sum(ok.map((x) => x.monto)))}</button></span></footer></section>`;
     }
     function pintar() {
@@ -695,7 +757,7 @@
         ${rev || !ctx.admin ? '' : `<div class="sf-barra sr-barra"><span class="sf-barra-t"><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada</span>
           <a class="sf-pill ${pasos.abrir ? 'hecho' : ''}" href="${PORTAL_SAT_RET}" target="_blank" rel="noopener" data-accion="abrir" title="Agencia Virtual de la SAT › Retenciones (RetenIVA y Retenciones ISR) › Consulta de constancias, emitidas y recibidas"><span class="sf-n">${pasos.abrir ? '<i class="ti ti-check" aria-hidden="true"></i>' : 1}</span> Abrir Agencia Virtual <small>consulta de constancias</small></a>
           <button type="button" class="sf-pill ${pasos.fechas ? 'hecho' : ''}" data-accion="fechas" title="Copia las fechas del período para pegarlas en la consulta de constancias"><span class="sf-n">${pasos.fechas ? '<i class="ti ti-check" aria-hidden="true"></i>' : 2}</span> Copiar fechas <small>${fechasTxt()}</small></button>
-          <label class="sf-pill sf-drop sf-drop-mini ${ocupado ? 'ocupado' : ''}" title="Arrastra aquí o elige el Excel o CSV descargado (constancias emitidas o recibidas, de IVA o ISR)"><input type="file" accept=".xlsx,.xls,.csv,.txt" hidden data-archivo><span class="sf-n">3</span><i class="ti ti-upload" aria-hidden="true"></i> Subir archivo <small>Excel o CSV</small></label>
+          <label class="sf-pill sf-drop sf-drop-mini ${ocupado ? 'ocupado' : ''}" title="Arrastra aquí o elige el Excel o CSV descargado, o las constancias en PDF (o foto), emitidas o recibidas, de IVA o ISR. Puedes elegir varias a la vez."><input type="file" accept=".xlsx,.xls,.csv,.txt,.pdf,.jpg,.jpeg,.png" multiple hidden data-archivo><span class="sf-n">3</span><i class="ti ti-upload" aria-hidden="true"></i> Subir archivo <small>Excel, CSV o PDF</small></label>
           <span class="sf-barra-esp"></span>
           <button type="button" class="sf-pill" disabled title="Descarga automática con el web service del certificador, cuando esté disponible"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar de la SAT <small>COFIDI · próximamente</small></button></div>`}
         ${rev ? panelRevision() : `${barraLotes}<section class="sl-cols" style="--n:2">
@@ -707,12 +769,21 @@
         <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Compras: el ISR retenido se entera a la SAT dentro de los 10 días hábiles del mes siguiente y el IVA retenido (agentes de retención) por RetenIVA dentro de 15 días hábiles. Ventas: el IVA retenido por clientes resta en la liquidación del IVA y el ISR retenido se acredita al ISR. <i class="ti ti-paperclip" aria-hidden="true"></i> = cargada desde archivo.</p></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
-    async function adjuntar(file) {
+    async function adjuntar(lista) {
       if (D.falta512) return window.FIN.aviso('Falta ejecutar en Supabase el script 512 (sat_retenciones_cargadas).');
-      let filas;
+      const files = [...(lista?.length != null ? lista : [lista])].filter(Boolean); if (!files.length) return;
+      let filas = []; const fallos = [];
       ocupado = true; pintar();
-      try { filas = await leerRetenciones(file, D.em?.nit); } catch (e) { ocupado = false; pintar(); return window.FIN.aviso(e.message || 'No se pudo leer el archivo'); }
+      for (const fl of files) {
+        try {
+          if (/\.(pdf|jpe?g|png)$/i.test(fl.name) || /^image\/|pdf/.test(fl.type)) filas.push(...await leerConstanciasPdf(fl, D.em?.nit, (t) => window.FIN.aviso(t)));
+          else filas.push(...(await leerRetenciones(fl, D.em?.nit)).map((x) => ({ ...x, archivo: fl.name })));
+        } catch (e) { fallos.push(e.message || `No se pudo leer «${fl.name}»`); }
+      }
       ocupado = false;
+      if (!filas.length) { pintar(); return window.FIN.aviso(fallos.join(' · ') || 'No se pudo leer el archivo'); }
+      if (fallos.length) window.FIN.aviso(fallos.join(' · '));
+      const file = { name: files.length === 1 ? files[0].name : `${files.length} archivos (${files.map((x) => x.name).join(', ')})`.slice(0, 200) };
       // Constancias ya cargadas (en cualquier período) o ya registradas en compras y recibos.
       const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
       const cs = [...new Set(filas.map((x) => x.constancia).filter(Boolean))], ya = new Set();
@@ -727,7 +798,7 @@
       }); };
       estado(); rev.filas.forEach((x) => { if (['YA CARGADA', 'REPETIDA', 'REGISTRADA'].includes(x.estado)) x.incluir = false; });
       rev.estado = estado;
-      const ok = rev.filas.filter((x) => x.incluir), listos = ok.length && ok.every((x) => x.sentido && x.tipo);
+      const ok = rev.filas.filter((x) => x.incluir), listos = ok.length && ok.every((x) => x.sentido && x.tipo && !x.pdf);
       if (listos) {
         const n = (s) => ok.filter((x) => x.sentido === s).length, otro = ok.filter((x) => x.estado === 'OTRO MES').length, fuera = rev.filas.length - ok.length;
         if (confirm(`Se reconocieron ${ok.length} retenciones de «${file.name}»: ${n('COMPRAS')} de compras y ${n('VENTAS')} de ventas, por ${q(sum(ok.map((x) => x.monto)))}.${otro ? `
@@ -746,14 +817,18 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const lote = crypto.randomUUID(), per = iniMes(f.anio, f.mes);
       const compra = (x) => (x.sentido !== 'COMPRAS' ? null : D.compras.find((c) => nitN(c.nit) === nitN(x.nit) && soloDig(c.documento) && soloDig(c.documento) === soloDig(x.numero))?.id || null);
       const regs = ok.map((x) => ({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, periodo: per, sentido: x.sentido, tipo: x.tipo, constancia: x.constancia || null, fecha: x.fecha, nit: x.nit || null, nombre: x.nombre || null,
-        serie: x.serie || null, numero: x.numero || null, autorizacion: x.autorizacion || null, base: r2(x.base), porcentaje: x.porcentaje, monto: r2(x.monto), compra_id: compra(x), lote, archivo: rev.archivo }));
+        serie: x.serie || null, numero: x.numero || null, autorizacion: x.autorizacion || null, base: r2(x.base), porcentaje: x.porcentaje, monto: r2(x.monto), compra_id: compra(x), lote, archivo: (rev.filas.length && new Set(ok.map((y) => y.archivo)).size === 1 ? ok[0].archivo : rev.archivo) || rev.archivo }));
       try {
         for (let i = 0; i < regs.length; i += 500) { const { error } = await sb.from('sat_retenciones_cargadas').insert(regs.slice(i, i + 500)); if (error) throw error; }
       } catch (e) { ocupado = false; await sb.from('sat_retenciones_cargadas').delete().eq('lote', lote); return window.FIN.aviso(window.UI.traducirError(e)); }
       ocupado = false; window.FIN.aviso(`${regs.length} retenciones cargadas`); await cargar();
     }
     cont.addEventListener('change', (e) => {
-      if (e.target.matches('[data-archivo]')) { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) adjuntar(fl); return; }
+      if (e.target.matches('[data-archivo]')) { const fl = [...(e.target.files || [])]; e.target.value = ''; if (fl.length) adjuntar(fl); return; }
+      if (e.target.matches('[data-rev-pdf]')) { const x = rev.filas[Number(e.target.dataset.revPdf)], k = e.target.dataset.campo, v = e.target.value.trim();
+        if (k === 'factura') { const m = v.match(/^(.*)-([^-]*)$/); x.serie = m ? m[1].trim() : ''; x.numero = m ? m[2].trim() : v; }
+        else if (k === 'base' || k === 'monto') x[k] = Math.abs(r2(Number(v) || 0)); else if (k === 'nit') x.nit = v.toUpperCase().replace(/[^0-9K]/g, ''); else x[k] = k === 'nombre' ? v.toUpperCase() : v || null;
+        rev.estado(); return pintar(); }
       if (e.target.matches('[data-incluir]')) { rev.filas[Number(e.target.dataset.incluir)].incluir = e.target.checked; return pintar(); }
       if (e.target.matches('[data-rev]')) { rev.filas[Number(e.target.dataset.rev)][e.target.dataset.campo] = e.target.value; rev.estado(); return pintar(); }
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['anio', 'mes'].includes(e.target.name)) { f[e.target.name] = Number(e.target.value) || f[e.target.name]; return cargar(); }
@@ -775,7 +850,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
     });
     cont.addEventListener('dragover', (e) => { const d = e.target.closest('.sr-barra .sf-drop'); if (!d) return; e.preventDefault(); d.classList.add('sobre'); });
     cont.addEventListener('dragleave', (e) => { const d = e.target.closest('.sr-barra .sf-drop'); if (d) d.classList.remove('sobre'); });
-    cont.addEventListener('drop', (e) => { const d = e.target.closest('.sr-barra .sf-drop'); if (!d) return; e.preventDefault(); const fl = e.dataTransfer.files[0]; if (fl && !ocupado) adjuntar(fl); });
+    cont.addEventListener('drop', (e) => { const d = e.target.closest('.sr-barra .sf-drop'); if (!d) return; e.preventDefault(); const fl = [...e.dataTransfer.files]; if (fl.length && !ocupado) adjuntar(fl); });
     iniciar();
   };
 

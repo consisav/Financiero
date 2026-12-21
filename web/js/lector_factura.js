@@ -139,5 +139,29 @@
     const x = analizar(texto, qr, propios);
     return { ...x, archivo: file.name, ocr: comoOcr, texto: texto.slice(0, 4000), items: [] };
   }
-  window.LECTOR_FACTURA = { leer, analizar };
+  // Texto de cada hoja de un PDF (o de una foto), con OCR en las hojas escaneadas. Lo usan otros lectores (constancias).
+  async function paginas(file, avance) {
+    const esPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+    if (!esPdf) { avance?.(`Leyendo ${file.name}…`); return [await ocr(realzar(await lienzoImagen(file)), avance)]; }
+    const lib = await cargarPdfjs();
+    const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, out = [];
+    for (let n = 1; n <= Math.min(doc.numPages, 200); n++) {
+      const pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
+      const items = tc.items.filter((i) => i.str.trim()).map((i) => ({ s: i.str, x: i.transform[4], y: v1.height - i.transform[5] })).sort((a, b) => a.y - b.y || a.x - b.x);
+      const lineas = [];
+      items.forEach((i) => { const l = lineas[lineas.length - 1]; if (l && Math.abs(l.y - i.y) < 3) l.p.push(i); else lineas.push({ y: i.y, p: [i] }); });
+      let texto = lineas.map((l) => l.p.sort((a, b) => a.x - b.x).map((i) => i.s).join(' ')).join('\n');
+      if (texto.replace(/\s/g, '').length < 40) {
+        avance?.(`Leyendo la hoja ${n} de ${file.name}…`);
+        const escala = Math.min(3, 2200 / Math.max(v1.width, v1.height)), vp = pg.getViewport({ scale: escala }), c = document.createElement('canvas');
+        c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: g, viewport: vp }).promise;
+        texto = await ocr(realzar(c), avance);
+      }
+      out.push(texto);
+    }
+    return out;
+  }
+  window.LECTOR_FACTURA = { leer, analizar, paginas };
 })();

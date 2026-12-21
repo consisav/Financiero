@@ -137,6 +137,12 @@
   },
   {
    "tema": "Retenciones",
+   "p": "¿Puedo cargar una constancia de retención en PDF?",
+   "r": "Sí. En Retenciones del período, paso 3 «Subir archivo», elige uno o varios PDF (o fotos) de constancias de IVA o ISR. El sistema lee cada constancia (número, fecha, impuesto, NIT y nombre, factura, base, porcentaje y monto retenido), decide si es de compras o de ventas por el NIT de la empresa y la muestra en «Revisar archivo», donde puedes corregir cualquier dato antes de «Cargar». Los campos en rojo son los que no encontró.",
+   "pantalla": "retenciones-periodo"
+  },
+  {
+   "tema": "Retenciones",
    "p": "¿Cuándo vencen las retenciones que efectué a proveedores?",
    "r": "Las de ISR, dentro de los 10 días hábiles del mes siguiente; las de IVA (RetenIVA, solo agentes de retención), dentro de 15 días hábiles. El Calendario fiscal las incluye si en Datos del emisor la empresa está marcada como agente de retención.",
    "pantalla": "retenciones-periodo"
