@@ -1,4 +1,4 @@
--- Script 531 · parte 3 de 3: archivos y facturas del lote (las tablas mig531_* las llena la parte 2, en la misma transacción).
+-- Script 531 · parte 12 de 12: archivos y facturas del lote (las tablas mig531_* las llenan las partes 2 a 11). Al final borra las tablas de carga.
 create temp table t531_emp on commit drop as
   select o.codigo::text as org, l.correlativo::text as loc, o.id as org_id, l.id as loc_id
   from public.organizaciones o join public.localidades l on l.organizacion_id = o.id where o.codigo::text in ('4', '7');
@@ -133,4 +133,12 @@ from public.carga_sat_lineas d join public.cargas_sat c on c.id = d.carga_id joi
 insert into t531_r select 22, 'org ' || e.org, 'TOTAL facturas emitidas en archivos migrados', count(*)
 from public.carga_sat_ventas_lineas d join public.cargas_sat c on c.id = d.carga_id join t531_emp e on e.loc_id = c.localidad_id group by e.org;
 
+-- Sin filas cargadas no se sigue (faltó ejecutar las partes de datos).
+do $$ begin
+  if (select count(*) from public.mig531_lineas) <> 4830 or (select count(*) from public.mig531_archivos) <> 481 then
+    raise exception 'Faltan datos: se esperaban 481 archivos y 4830 facturas en las tablas de carga. Ejecuta de nuevo desde la parte 1.';
+  end if;
+end $$;
+drop table public.mig531_lineas;
+drop table public.mig531_archivos;
 select n, organizacion, que, cantidad from t531_r where cantidad > 0 or n in (6, 10) order by n, organizacion, que;

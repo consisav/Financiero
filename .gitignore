@@ -332,4 +332,6 @@ supabase/pendientes/510_*.sql
 supabase/pendientes/511_*.sql
 
 # Script 531: lote de archivos SAT de las organizaciones 4 y 7 (la parte 2 trae nombres y NIT)
-supabase/pendientes/531_archivos_sat_lote_organizaciones_4_y_7_parte_2_de_3.sql
+supabase/pendientes/531_archivos_sat_lote_organizaciones_4_y_7_parte_*.sql
+!supabase/pendientes/531_archivos_sat_lote_organizaciones_4_y_7_parte_1_de_*.sql
+!supabase/pendientes/531_archivos_sat_lote_organizaciones_4_y_7_parte_12_de_12.sql
