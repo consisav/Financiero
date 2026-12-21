@@ -157,14 +157,21 @@
       const p = st.d.ps.find((x) => x.id === st.sel), B = st.B, xs = st.d.ls.filter((l) => l.poliza_id === p.id), ed = ctx.admin && p.estado === 'LIQUIDADA';
       const du = st.d.du.find((x) => x.poliza_id === p.id), sinLev = du && !['LEVANTE', 'RETIRADA'].includes(du.etapa);
       const mov = (l) => st.d.mv.find((m) => m.importacion_linea_id === l.id);
-      const sinProd = xs.filter((l) => !l.producto_id).length;
-      const cab = `<section class="pr-cab"><div class="pr-id"><small>Póliza de importación</small><b>No. ${p.numero}</b>${X().marca(p.estado)}</div><div class="pr-datos"><span><small>DUCA</small>${esc(p.duca || '—')}</span><span><small>Proveedor</small>${esc(p.proveedor_nombre)}</span><span><small>Liquidada</small>${dia(p.liquidada_en)}</span>${p.estado === 'INGRESADA' ? `<span><small>Ingresada</small>${dia(p.ingresada_en)} · ${esc(p.ingresada_por || '')}</span>` : ''}${du ? `<span><small>Etapa DUCA</small>${esc(window.COM_DUCA?.nombreEtapa?.(du.etapa) || du.etapa)}</span>` : ''}</div></section>`;
-      const filas = xs.map((l) => `<tr><td>${l.linea}</td><td>${ed ? `<input class="cxi-prod ${l.producto_id ? '' : 'cxi-falta'}" data-linea="${l.id}" list="cxi-prods" value="${esc(nomProd(B, l.producto_id))}" placeholder="Vincular producto…">` : esc(nomProd(B, l.producto_id) || '— sin producto (no entra) —')}<small class="cxi-cn">${esc(l.descripcion)}</small></td>${td(fmt.monto(l.cantidad).replace('.00', ''), 1)}${td(fmt.monto(l.costo_unitario_q), 1)}${td(fmt.monto(l.costo_total_q), 1)}${p.estado === 'INGRESADA' ? td(mov(l) ? `${ico('ti-check')} ${dia(mov(l).fecha)}` : '—', 0, mov(l) ? 'du-ok' : '') : ''}</tr>`);
-      const tabla = mini([{ t: '#' }, { t: 'Producto' }, { t: 'Cantidad', n: 1 }, { t: 'Costo unit. Q', n: 1 }, { t: 'Costo Q', n: 1 }, ...(p.estado === 'INGRESADA' ? [{ t: 'Kardex' }] : [])], filas, `<tr><td colspan="4">Total</td>${td(fmt.monto(sum(xs.map((l) => l.costo_total_q))), 1)}${p.estado === 'INGRESADA' ? '<td></td>' : ''}</tr>`);
+      // Producto de cada línea: el ya vinculado o, si no tiene, el que se asocia automáticamente por la descripción de la DUCA.
+      const auto = (l) => (ed && !l.producto_id ? X().productoAutoDe?.(l.descripcion, B.productos) || null : null);
+      const vis = xs.map((l) => ({ l, au: auto(l) }));
+      const nAuto = vis.filter((v) => v.au).length, sinProd = vis.filter((v) => !v.l.producto_id && !v.au).length;
+      const cab =`<section class="pr-cab"><div class="pr-id"><small>Póliza de importación</small><b>No. ${p.numero}</b>${X().marca(p.estado)}</div><div class="pr-datos"><span><small>DUCA</small>${esc(p.duca || '—')}</span><span><small>Proveedor</small>${esc(p.proveedor_nombre)}</span><span><small>Liquidada</small>${dia(p.liquidada_en)}</span>${p.estado === 'INGRESADA' ? `<span><small>Ingresada</small>${dia(p.ingresada_en)} · ${esc(p.ingresada_por || '')}</span>` : ''}${du ? `<span><small>Etapa DUCA</small>${esc(window.COM_DUCA?.nombreEtapa?.(du.etapa) || du.etapa)}</span>` : ''}</div></section>`;
+      const icono = (l, au) => (au ? '<i class="ti ti-wand cin-auto" title="Asociado automáticamente por la descripción de la DUCA: confirma que corresponde" aria-label="automático"></i>'
+        : l.producto_id ? '<i class="ti ti-link" title="Vinculado en la póliza" aria-label="vinculado"></i>' : '<i class="ti ti-alert-circle cin-no" title="Sin producto: no entrará al inventario" aria-label="sin producto"></i>');
+      const filas = vis.map(({ l, au }) => { const pr = au || B.productos.find((x) => x.id === l.producto_id);
+        return `<tr data-cxl="${l.id}"><td>${l.linea}</td><td class="cin-pi cxi-pp">${ed ? `<span class="cin-ic">${icono(l, au)}</span><input class="cxi-prod ${pr ? '' : 'cxi-falta'} ${au ? 'cin-sug' : ''}" data-linea="${l.id}" list="cxi-prods" value="${esc(pr ? X().etqProd(pr) : '')}" title="${esc(pr ? X().etqProd(pr) : '')}" placeholder="Vincular producto del inventario…" aria-label="Producto del inventario de la línea ${l.linea}">` : esc(nomProd(B, l.producto_id) || '— sin producto (no entra) —')}<small class="cxi-cn" title="Descripción en la DUCA">${esc(l.descripcion)}</small></td>
+          ${ed ? `<td class="cxi-ok"><label title="Confirma que el producto del inventario corresponde a esta línea de la DUCA"><input type="checkbox" class="cxi-conf" ${l.producto_id ? 'checked' : ''} ${pr ? '' : 'disabled'} aria-label="Confirmar el producto de la línea ${l.linea}"></label></td>` : ''}${td(fmt.monto(l.cantidad).replace('.00', ''), 1)}${td(fmt.monto(l.costo_unitario_q), 1)}${td(fmt.monto(l.costo_total_q), 1)}${p.estado === 'INGRESADA' ? td(mov(l) ? `${ico('ti-check')} ${dia(mov(l).fecha)}` : '—', 0, mov(l) ? 'du-ok' : '') : ''}</tr>`; });
+      const tabla = mini([{ t: '#' }, { t: 'Producto del inventario <small class="cxi-cn">y descripción en la DUCA</small>' }, ...(ed ? [{ t: '<label class="cxi-ok-t" title="Confirmar todos los productos asociados"><input type="checkbox" class="cxi-conf-todos" aria-label="Confirmar todos"> Corresponde</label>' }] : []), { t: 'Cantidad', n: 1 }, { t: 'Costo unit. Q', n: 1 }, { t: 'Costo Q', n: 1 }, ...(p.estado === 'INGRESADA' ? [{ t: 'Kardex' }] : [])], filas, `<tr><td colspan="${ed ? 5 : 4}">Total · ${xs.length} línea(s)</td>${td(fmt.monto(sum(xs.map((l) => l.costo_total_q))), 1)}${p.estado === 'INGRESADA' ? '<td></td>' : ''}</tr>`, ed ? 'cxi-vinc' : '');
       if (!ed) return `${cab}${tabla}`;
       return `${cab}<form class="cxi-ingreso" novalidate><div class="cxi-fila"><label class="campo"><span>Bodega de ingreso</span><select name="bodega"><option value="">— Elige la bodega —</option>${B.bodegas.map((b) => `<option value="${b.id}" ${p.bodega_id === b.id ? 'selected' : ''}>${esc(b.nombre)}</option>`).join('')}</select></label>
         <span class="cxi-acc"><button type="button" class="boton secundario-sm" data-acc="preparar">${ico('ti-device-floppy')} Guardar</button><button type="button" class="boton primario-sm" data-acc="ingresar">${ico('ti-building-warehouse')} Ingresar a bodega</button></span></div>
-        ${sinProd ? `<p class="pr-guia pc-rojo">${ico('ti-alert-triangle')} ${sinProd} línea(s) sin producto: no entrarán al inventario.</p>` : ''}${sinLev ? `<p class="pr-guia">${ico('ti-alert-triangle')} La DUCA está en «${esc(window.COM_DUCA?.nombreEtapa?.(du.etapa) || du.etapa)}»: todavía no tiene levante de la aduana.</p>` : ''}
+        ${nAuto ? `<p class="pr-guia cxi-auto-g">${ico('ti-wand')} ${nAuto} producto(s) asociado(s) automáticamente por la descripción de la DUCA: revisa cada uno y marca «Corresponde» antes de guardar.</p>` : ''}${sinProd ? `<p class="pr-guia pc-rojo">${ico('ti-alert-triangle')} ${sinProd} línea(s) sin producto: no entrarán al inventario.</p>` : ''}${sinLev ? `<p class="pr-guia">${ico('ti-alert-triangle')} La DUCA está en «${esc(window.COM_DUCA?.nombreEtapa?.(du.etapa) || du.etapa)}»: todavía no tiene levante de la aduana.</p>` : ''}
         ${tabla}${datalistProd(B, 'cxi-prods')}</form>`;
     },
     async accion(a, b, ctx, st, cargar) {
@@ -173,15 +180,31 @@
       const bod = Number(fm.elements.bodega.value) || null;
       const vinc = [...fm.querySelectorAll('.cxi-prod')].map((i) => { const l = st.d.ls.find((x) => x.id === Number(i.dataset.linea)), pr = prodDe(st.B, i.value); return { linea_id: l.id, producto_id: pr?.id || null, antes: l.producto_id, texto: i.value.trim() }; });
       const malo = vinc.find((v) => v.texto && !v.producto_id); if (malo) return window.FIN.aviso(`No se encontró el producto «${malo.texto}»`);
+      // Antes de guardar, cada producto vinculado debe estar confirmado («Corresponde») contra su línea de la DUCA.
+      const sinConf = [...fm.querySelectorAll('tr[data-cxl]')].filter((tr) => { const v = vinc.find((x) => x.linea_id === Number(tr.dataset.cxl)); return v?.producto_id && !tr.querySelector('.cxi-conf')?.checked; })
+        .map((tr) => st.d.ls.find((x) => x.id === Number(tr.dataset.cxl))?.linea);
+      if (sinConf.length) { fm.querySelectorAll('tr[data-cxl]').forEach((tr) => tr.classList.toggle('cxi-pend', sinConf.includes(st.d.ls.find((x) => x.id === Number(tr.dataset.cxl))?.linea))); return window.FIN.aviso(`Confirma que el producto corresponde en la(s) línea(s) ${sinConf.join(', ')} (casilla «Corresponde»)`); }
       const cambios = vinc.filter((v) => v.producto_id !== v.antes);
+      const conProd = vinc.filter((v) => v.producto_id).length;
+      if (a === 'ingresar') { if (!bod) return window.FIN.aviso('Elige la bodega de ingreso'); if (!conProd) return window.FIN.aviso('Vincula al menos un producto'); }
+      if (a === 'preparar' && cambios.length && !confirm(`¿Guardar ${cambios.length} vínculo(s) de producto de la póliza ${p.numero}?\n\n${cambios.map((v) => `Línea ${st.d.ls.find((x) => x.id === v.linea_id)?.linea}: ${v.producto_id ? nomProd(st.B, v.producto_id) : '— sin producto —'}`).join('\n')}`)) return;
       if (bod !== p.bodega_id || cambios.length) { const { error } = await ctx.sb.rpc('com_preparar_ingreso', { p_id: p.id, p_bodega: bod, p_vinculos: cambios.map(({ linea_id, producto_id }) => ({ linea_id, producto_id })) }); if (error) throw error; }
       if (a === 'preparar') { window.FIN.aviso('Póliza preparada para el ingreso'); return cargar(); }
-      if (!bod) return window.FIN.aviso('Elige la bodega de ingreso');
-      const conProd = vinc.filter((v) => v.producto_id).length; if (!conProd) return window.FIN.aviso('Vincula al menos un producto');
-      const du = st.d.du.find((x) => x.poliza_id === p.id), aviso = du && !['LEVANTE', 'RETIRADA'].includes(du.etapa) ? 'La DUCA todavía no tiene levante de la aduana.\n\n' : '';
-      if (!confirm(`${aviso}¿Ingresar ${conProd} producto(s) de la póliza ${p.numero} a ${st.B.bodegas.find((x) => x.id === bod)?.nombre} por ${q(sum(st.d.ls.filter((l) => l.poliza_id === p.id && vinc.find((v) => v.linea_id === l.id)?.producto_id).map((l) => l.costo_total_q)))}?`)) return cargar();
-      const { data, error } = await ctx.sb.rpc('com_ingresar_inventario', { p_id: p.id }); if (error) throw error;
-      window.FIN.aviso(`${data} producto(s) ingresados a la bodega`); return cargar();
+      // Ingresar: abre la póliza en Registros › Pólizas de importación con el ingreso a bodega (confirmaciones, foto,
+      // etiquetas de código de barras y precios de venta por tipo de precio).
+      try { sessionStorage.setItem('com-ingreso-poliza', String(p.id)); } catch (_) { /* sin sessionStorage */ }
+      location.hash = `#/${location.hash.split('/')[1] || 'comercio'}/com-polizas`;
+    },
+    cambio(e) {
+      const t = e.target, fm = t.closest('.cxi-ingreso'); if (!fm) return;
+      if (t.matches('.cxi-conf-todos')) { fm.querySelectorAll('.cxi-conf:not(:disabled)').forEach((c) => { c.checked = t.checked; c.closest('tr')?.classList.remove('cxi-pend'); }); return; }
+      if (t.matches('.cxi-conf')) { t.closest('tr')?.classList.remove('cxi-pend'); return; }
+      if (t.matches('.cxi-prod')) { // al cambiar el producto hay que volver a confirmarlo
+        const tr = t.closest('tr'), c = tr?.querySelector('.cxi-conf'), ic = tr?.querySelector('.cin-ic'), v = t.value.trim();
+        t.classList.toggle('cxi-falta', !v); t.classList.remove('cin-sug'); t.title = v;
+        if (c) { c.checked = false; c.disabled = !v; }
+        if (ic) ic.innerHTML = v ? '<i class="ti ti-pencil" title="Cambiado: confirma que corresponde" aria-label="cambiado"></i>' : '<i class="ti ti-alert-circle cin-no" title="Sin producto: no entrará al inventario" aria-label="sin producto"></i>';
+      }
     }
   });
 

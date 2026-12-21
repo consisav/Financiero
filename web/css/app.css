@@ -10055,3 +10055,14 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .arm-pasos { flex-wrap: nowrap; } .arm-pasos li { white-space: nowrap; }
 .arm-tot { white-space: nowrap; }
 .sf-d-t td.sf-d-sin { color: #b91c1c; font-style: italic; } .sf-d-t td.sf-d-sin i { vertical-align: -1px; }
+
+/* Integración con inventarios · Importaciones: vínculo con asociación automática y confirmación por línea */
+.cxi-vinc .cxi-pp { display: grid; grid-template-columns: 18px 1fr; align-items: center; column-gap: 4px; }
+.cxi-vinc .cxi-pp .cxi-cn { grid-column: 2; }
+.cxi-vinc .cxi-prod.cin-sug { border-color: color-mix(in srgb, var(--acento) 60%, var(--borde)); background: color-mix(in srgb, var(--acento) 5%, #fff); }
+.cxi-vinc td.cxi-ok { text-align: center; width: 92px; }
+.cxi-vinc td.cxi-ok input, .cxi-ok-t input { width: 16px; height: 16px; accent-color: var(--acento); cursor: pointer; }
+.cxi-ok-t { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; }
+.cxi-vinc tr.cxi-pend td { background: #fff7ed; }
+.cxi-vinc tr.cxi-pend td.cxi-ok { box-shadow: inset 0 0 0 2px #f59e0b; border-radius: 6px; }
+.cxi-auto-g { color: var(--acento); }

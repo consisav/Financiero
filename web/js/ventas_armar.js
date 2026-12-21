@@ -32,6 +32,19 @@
     const d = { nombre: '', codigo_producto: '', clasificacion_id: '', tipo_producto_id: '', tipo_medida_id: '', presentacion_id: '', cantidad: 1, fecha: fmt.hoy(), observaciones: '' };
     let precioManual = {};
     let costos = new Map(), actCostos = true, foto = null, fotoUrl = '';
+    // Costo real de los productos sin costo en el catálogo: el de la última toma física o, si no, la última entrada al kardex con costo.
+    let costoReal = new Map(), param = null, ratio = {};
+    const costoBase = (id) => { const p = prod(id), c = num(p?.precio_costo); return c > 0 ? c : num(costoReal.get(id)?.c); };
+    async function cargarCostos() {
+      const ids = [...sel.keys()].filter((id) => num(prod(id)?.precio_costo) <= 0 && !costoReal.has(id)); if (!ids.length) return;
+      ids.forEach((id) => costoReal.set(id, { c: 0, fuente: '' }));
+      const [tf, mv] = await Promise.all([
+        sb.from('toma_fisica_lineas').select('producto_id, costo_unitario, id').in('producto_id', ids).gt('costo_unitario', 0).order('id', { ascending: false }).limit(500),
+        sb.from('inventario_movimientos').select('producto_id, costo_unitario, fecha, id').eq('localidad_id', ctx.sel.loc).in('producto_id', ids).gt('cantidad', 0).gt('costo_unitario', 0).order('fecha', { ascending: false }).order('id', { ascending: false }).limit(500)]);
+      ids.forEach((id) => { const t = (tf.data || []).find((x) => x.producto_id === id), m = (mv.data || []).find((x) => x.producto_id === id);
+        costoReal.set(id, t ? { c: num(t.costo_unitario), fuente: 'toma física' } : m ? { c: num(m.costo_unitario), fuente: `kardex ${fmt.fechaDia(String(m.fecha).slice(0, 10))}` } : { c: 0, fuente: '' }); });
+      repintarDetalle();
+    }
     const urls = new Map(); // ruta de imagen → URL firmada
     const BUCKET = 'productos';
     const prod = (id) => productos.find((p) => p.id === id);
@@ -79,6 +92,14 @@
       tipos = (tp.data || []).filter((t) => t.activo !== false);
       precios = new Map(); (pp.data || []).forEach((x) => { if (x.estado !== 'INACTIVO' && num(x.precio) > 0) precios.set(`${x.producto_id}|${x.tipo_precio_id}`, num(x.precio)); });
       cat = { clas: c1.data || [], tipos: c2.data || [], medidas: c3.data || [], pres: c4.data || [] };
+      // Definiciones de precio ya existentes: rentabilidad de los parámetros generales y la proporción de cada tipo con el tipo base.
+      const pm = await sb.from('com_parametros').select('imp_gastos_operativos_pct, imp_rentabilidad_pct').eq('localidad_id', loc).maybeSingle();
+      param = pm.error ? null : pm.data || null;
+      ratio = {}; const b0 = tipos[0];
+      if (b0) { const por = new Map(); precios.forEach((v, k) => { const [pid, tid] = k.split('|'); if (!por.has(pid)) por.set(pid, {}); por.get(pid)[tid] = v; });
+        tipos.slice(1).forEach((t) => { const rs = [...por.values()].filter((m) => m[b0.id] && m[t.id]).map((m) => m[t.id] / m[b0.id]).sort((a, b) => a - b), n = rs.length;
+          ratio[t.id] = n ? (n % 2 ? rs[(n - 1) / 2] : (rs[n / 2 - 1] + rs[n / 2]) / 2) : 1; }); }
+      costoReal = new Map();
       if (!bodegas.some((x) => String(x.id) === f.bodega)) f.bodega = String((bodegas.find((x) => /PRINCIPAL/i.test(x.nombre)) || bodegas.find((x) => x.tipo !== 'SUB-BODEGA' && !x.bodega_mayor_id) || bodegas[0])?.id || '');
       sel = new Map([...sel].filter(([id]) => prod(id)));
       if (destino) destino = prod(destino.id) || null;
@@ -97,13 +118,26 @@
     // ---------- Cálculos ----------
     function componentes() {
       const n = Math.max(0, num(d.cantidad));
-      return [...sel].map(([id, cu]) => { const p = prod(id), c = costos.has(id) ? num(costos.get(id)) : num(p?.precio_costo), tot = r4(num(cu) * n);
-        return { p, id, cu: num(cu), tot, c, cambio: costos.has(id) && r4(costos.get(id)) !== r4(p?.precio_costo), costo: r2(tot * c), ex: exis(id), falta: tot > exis(id) + 1e-9 }; }).filter((x) => x.p);
+      return [...sel].map(([id, cu]) => { const p = prod(id), c = costos.has(id) ? num(costos.get(id)) : costoBase(id), tot = r4(num(cu) * n);
+        const real = num(p?.precio_costo) <= 0 && costoBase(id) > 0 ? costoReal.get(id) : null;
+        return { p, id, cu: num(cu), tot, c, real, cambio: r4(c) !== r4(p?.precio_costo) && (costos.has(id) || !!real), costo: r2(tot * c), ex: exis(id), falta: tot > exis(id) + 1e-9 }; }).filter((x) => x.p);
+    }
+    // Precio de un componente en un tipo: el registrado en Ventas › Precios o, si no tiene, el de las definiciones existentes:
+    // % de utilidad del tipo sobre el costo; el tipo base, con los % de administración y rentabilidad de los parámetros generales;
+    // los demás tipos, el precio base × la proporción que guardan con él en los precios ya registrados (− descuento del tipo).
+    function precioComp(t, x) {
+      const ya = precios.get(`${x.id}|${t.id}`); if (ya) return { v: ya, def: false };
+      const u = num(t.pct_utilidad), dsc = num(t.pct_descuento);
+      if (u) return { v: x.c * (1 + u / 100) * (1 - dsc / 100), def: true };
+      const b0 = tipos[0];
+      if (t.id === b0?.id) { const e = num(param?.imp_gastos_operativos_pct), g = num(param?.imp_rentabilidad_pct); return { v: e || g ? x.c * (1 + e / 100) * (1 + g / 100) * (1 - dsc / 100) : 0, def: true }; }
+      const base = b0 ? precioComp(b0, x).v : 0;
+      return { v: base * num(ratio[t.id] ?? 1) * (1 - dsc / 100), def: true };
     }
     function sugerido(t, cs) {
       // Precio de cada unidad armada en el tipo: suma de (cantidad por unidad × precio del componente en ese tipo).
-      const falta = cs.filter((x) => !precios.has(`${x.id}|${t.id}`));
-      return { valor: r2(cs.reduce((s, x) => s + x.cu * (precios.get(`${x.id}|${t.id}`) || 0), 0)), falta };
+      const ps = cs.map((x) => ({ x, ...precioComp(t, x) }));
+      return { valor: r2(ps.reduce((s, y) => s + y.x.cu * y.v, 0)), falta: ps.filter((y) => !(y.v > 0)).map((y) => y.x), def: ps.filter((y) => y.def && y.v > 0).map((y) => y.x) };
     }
     const actual = (t) => (modo === 'EXISTE' && destino ? precios.get(`${destino.id}|${t.id}`) : undefined);
     const precioDe = (t, cs) => precioManual[t.id] ?? actual(t) ?? sugerido(t, cs).valor;
@@ -168,6 +202,7 @@
     }
     setInterval(() => { if (!cont.isConnected) return; const h = cont.querySelector('[data-hora]'); if (h) h.textContent = horaAhora(); }, 20000);
     function vistaDetalle() {
+      if ([...sel.keys()].some((id) => num(prod(id)?.precio_costo) <= 0 && !costoReal.has(id))) setTimeout(cargarCostos);
       const cs = componentes(), tot = r2(cs.reduce((s, x) => s + x.costo, 0)), n = num(d.cantidad), cu = n > 0 ? r4(tot / n) : 0, faltan = cs.filter((x) => x.falta);
       const c = coincidencia(), igualNuevo = modo === 'NUEVO' && c?.tipo === 'IGUAL';
       const art = sigArticulo(), auto = { nombre: nombreAuto(cs), codigo: `ARM-${art}`, barras: barrasAuto(art) };
@@ -176,9 +211,9 @@
           <td class="arm-cnom" title="${esc(x.p.nombre)}"><b>${esc(x.p.nombre)}</b><small>${x.p.codigo}${x.p.codigo_producto ? ` · ${esc(x.p.codigo_producto)}` : ''}</small></td>
           <td class="num"><input type="number" step="any" min="0.0001" value="${x.cu}" data-cu="${x.id}" aria-label="Cantidad por unidad de ${esc(x.p.nombre)}"></td><td class="num fuerte">${cant(x.tot)}</td>
           <td class="num ${x.falta ? 'arm-rojo' : ''}" title="${x.falta ? 'No alcanza la existencia de la bodega' : ''}">${x.falta ? '<i class="ti ti-alert-triangle" aria-hidden="true"></i> ' : ''}${cant(x.ex)}</td>
-          <td class="num"><input type="number" step="0.01" min="0" value="${r4(x.c)}" data-cc="${x.id}" class="${x.cambio ? 'arm-cambio' : x.c <= 0 ? 'arm-cero' : ''}" title="${x.cambio ? `Costo del catálogo: Q ${m2(x.p.precio_costo)}` : 'Costo unitario del componente (se puede corregir)'}" aria-label="Costo unitario de ${esc(x.p.nombre)}"></td><td class="num fuerte">${m2(x.costo)}</td><td class="arm-x"><button type="button" class="icono-boton" data-quitar="${x.id}" title="Quitar del armado"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`).join('');
+          <td class="num"><input type="number" step="0.01" min="0" value="${r4(x.c)}" data-cc="${x.id}" class="${x.cambio ? 'arm-cambio' : x.c <= 0 ? 'arm-cero' : ''}" title="${x.real && !costos.has(x.id) ? `Costo real según ${x.real.fuente} (el catálogo lo tiene en Q ${m2(x.p.precio_costo)})` : x.cambio ? `Costo del catálogo: Q ${m2(x.p.precio_costo)}` : 'Costo unitario del componente (se puede corregir)'}" aria-label="Costo unitario de ${esc(x.p.nombre)}"></td><td class="num fuerte">${m2(x.costo)}</td><td class="arm-x"><button type="button" class="icono-boton" data-quitar="${x.id}" title="Quitar del armado"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>`).join('');
       const tps = tipos.map((t) => { const s = sugerido(t, cs), v = precioDe(t, cs), ac = actual(t), mg = cu > 0 && v > 0 ? ((v / cu) - 1) * 100 : null;
-        const ayuda = `${ac != null ? `Precio actual ${m2(ac)} · ` : ''}Suma de componentes ${m2(s.valor)}${s.falta.length && cs.length ? ` · sin precio en este tipo: ${s.falta.map((x) => x.p.nombre).join(', ')}` : ''}`;
+        const ayuda = `${ac != null ? `Precio actual ${m2(ac)} · ` : ''}Suma de componentes ${m2(s.valor)}${s.def.length ? ` · calculado con las definiciones de precio (sin precio registrado): ${s.def.map((x) => x.p.nombre).join(', ')}` : ''}${s.falta.length && cs.length ? ` · sin precio ni definición en este tipo: ${s.falta.map((x) => x.p.nombre).join(', ')}` : ''}`;
         return `<label class="arm-tp" title="${esc(ayuda)}"><span class="arm-tp-n">${esc(t.nombre)}${s.falta.length && cs.length ? ' <i class="ti ti-alert-circle arm-rojo" aria-hidden="true"></i>' : ''}</span>
           <input type="number" step="0.01" min="0" value="${num(v).toFixed(2)}" data-tp="${t.id}" aria-label="Precio ${esc(t.nombre)}">
           <em class="${mg != null && mg < 0 ? 'arm-rojo' : ''}">${mg == null ? '—' : `${mg.toFixed(1)} %`}</em></label>`; }).join('');

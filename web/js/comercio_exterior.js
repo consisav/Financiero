@@ -60,6 +60,26 @@
     return { aduanas: ad.data || [], incoterms: inc.data || [], agentes: ag.data || [], partidas: pa.data || [], transportistas: tr.data || [], productos: pr, bodegas: bo.data || [], proveedores: pv, parametros: pm.error ? null : pm.data || null, falta519: !!pm.error };
   }
   const etqProd = (p) => `${p.nombre} — ${p.codigo_producto || p.codigo}`;
+  // Asociación automática: el producto del inventario cuyo código aparece en la descripción, o cuyo nombre coincide
+  // (todas o casi todas sus palabras están en la descripción de la DUCA). Solo si hay un único mejor candidato.
+  // La usan el ingreso a bodega de Pólizas y la Integración con inventarios.
+  const normTxt = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+  const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'CON', 'PARA', 'POR', 'Y', 'EN', 'A', 'AL', 'SIN', 'UN', 'UNA']);
+  const palabras = (t) => normTxt(t).split(' ').filter((w) => w && !VACIAS.has(w));
+  function productoAutoDe(desc, productos) {
+    const d = normTxt(desc); if (!d) return null;
+    const dw = new Set(palabras(desc));
+    const cand = (productos || []).map((p) => {
+      const n = normTxt(p.nombre), c = normTxt(p.codigo_producto);
+      if (n && n === d) return { p, s: 3 };
+      if (c && c.length >= 4 && ` ${d} `.includes(` ${c} `)) return { p, s: 2.5 };
+      const pw = palabras(p.nombre); if (pw.length < 2) return { p, s: 0 };
+      const hit = pw.filter((w) => dw.has(w)).length, f = hit / pw.length;
+      return { p, s: f >= 0.75 ? f + Math.min(hit, 12) / 100 : 0 };
+    }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+    if (!cand.length || (cand[1] && cand[1].s === cand[0].s)) return null;
+    return cand[0].p;
+  }
 
   // ---------- Costeo ----------
   // Reparte un total entre las líneas según su participación, al centavo: los centavos que sobran del redondeo
@@ -258,7 +278,14 @@
         reparto: (monto) => repartir(monto, P.partes) };
     }, recibos: () => recibos });
     const AX = adjuntosDoc({ ctx, cont, tabla: 'com_poliza_adjuntos', fk: 'poliza_id', operacion: 'IMPORTACIÓN', carpeta: 'poliza', script: '457', registro: () => (nueva ? null : actual), recargar: () => { D.estado.tab = 'adjuntos'; return cargar(); } });
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function iniciar() {
+      if (!(await ctx.cargarBase())) return;
+      // Viene de Integración con inventarios › «Ingresar a bodega»: abre esa póliza con el ingreso (precios, fotos y etiquetas).
+      let pid = null; try { pid = Number(sessionStorage.getItem('com-ingreso-poliza')) || null; sessionStorage.removeItem('com-ingreso-poliza'); } catch (_) { /* sin sessionStorage */ }
+      if (pid && ctx.sel.loc) { const r = await sb.from('com_polizas').select('fecha').eq('id', pid).maybeSingle(); if (r.data?.fecha) { f.anio = Number(String(r.data.fecha).slice(0, 4)); f.estado = 'TODAS'; } }
+      await cargar(pid || undefined);
+      if (pid && actual?.id === pid && actual.estado === 'LIQUIDADA' && ctx.admin) await abrirIngreso();
+    }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-import'); return; }
       try { B = await baseComercio(ctx); } catch (e) { return faltaScript(ctx, e); }
@@ -412,25 +439,7 @@
       tipos.slice(1).forEach((t) => { const rs = [...porProd.values()].filter((m) => m[base.id] && m[t.id]).map((m) => m[t.id] / m[base.id]); const k = mediana(rs); out[t.id] = k ? Math.round(k * 10000) / 10000 : 1; out[`n${t.id}`] = rs.length; });
       return out;
     }
-    // Asociación automática: el producto del inventario cuyo código aparece en la descripción, o cuyo nombre coincide
-    // (todas o casi todas sus palabras están en la descripción de la DUCA). Solo si hay un único mejor candidato.
-    const normTxt = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-    const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'CON', 'PARA', 'POR', 'Y', 'EN', 'A', 'AL', 'SIN', 'UN', 'UNA']);
-    const palabras = (t) => normTxt(t).split(' ').filter((w) => w && !VACIAS.has(w));
-    function productoAuto(desc) {
-      const d = normTxt(desc); if (!d) return null;
-      const dw = new Set(palabras(desc)), cods = [];
-      const cand = B.productos.map((p) => {
-        const n = normTxt(p.nombre), c = normTxt(p.codigo_producto);
-        if (n && n === d) return { p, s: 3 };
-        if (c && c.length >= 4 && ` ${d} `.includes(` ${c} `)) { cods.push(p); return { p, s: 2.5 }; }
-        const pw = palabras(p.nombre); if (pw.length < 2) return { p, s: 0 };
-        const hit = pw.filter((w) => dw.has(w)).length, f = hit / pw.length;
-        return { p, s: f >= 0.75 ? f + Math.min(hit, 12) / 100 : 0 };
-      }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
-      if (!cand.length || (cand[1] && cand[1].s === cand[0].s)) return null;
-      return cand[0].p;
-    }
+    const productoAuto = (desc) => productoAutoDe(desc, B.productos);
     function vistaIngreso(C) {
       const p = actual, I = ingreso, { rs } = preciosDe(C), m = (v) => fmt.monto(num(v)), TP = I.tipos;
       const P = D.pestanas(), nDoc = num(P?.tabs.find((o) => o.k === 'documentos')?.n), nAdj = num(AX.n());
@@ -671,7 +680,7 @@ ${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` :
   }
   if (window.COM_DUCA) window.COM_DUCA._exportar = exportar;
   // Utilidades para las pantallas de integración (comercio_integracion.js).
-  window.COM_EXT = { adjuntosDoc, baseComercio, costear, participacion, repartir, tabla, exportar, marca, kpi, leerTodo, botonesExp, empresaDe, faltaScript, etqProd, col, q, r2, r4, num, sum, MES, M3, G };
+  window.COM_EXT = { productoAutoDe, adjuntosDoc, baseComercio, costear, participacion, repartir, tabla, exportar, marca, kpi, leerTodo, botonesExp, empresaDe, faltaScript, etqProd, col, q, r2, r4, num, sum, MES, M3, G };
   window.PANTALLAS['com-polizas'] = (cont) => polizas(cont, 'REG');
   window.PANTALLAS['com-liquidacion'] = (cont) => polizas(cont, 'LIQ');
 
