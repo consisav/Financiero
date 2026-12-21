@@ -32,16 +32,26 @@
       const r = indexedDB.open('fin-backup', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('carpeta');
       r.onsuccess = () => {
-        const t = r.result.transaction('carpeta', modo);
-        const q = fn(t.objectStore('carpeta'));
-        t.oncomplete = () => { r.result.close(); ok(q.result ?? null); };
-        t.onerror = () => { r.result.close(); ok(null); };
+        // Si no se puede guardar o leer (por ejemplo, el navegador no deja guardar la carpeta), se sigue sin recordarla.
+        try {
+          const t = r.result.transaction('carpeta', modo);
+          const q = fn(t.objectStore('carpeta'));
+          t.oncomplete = () => { r.result.close(); ok(q.result ?? null); };
+          t.onerror = () => { r.result.close(); ok(null); };
+          t.onabort = () => { r.result.close(); ok(null); };
+        } catch { r.result.close(); ok(null); }
       };
       r.onerror = () => ok(null);
     } catch { ok(null); }
   });
-  const leerCarpeta = () => almacen('readonly', (st) => st.get('destino'));
-  const guardarCarpeta = (h) => almacen('readwrite', (st) => st.put(h, 'destino'));
+  const leerCarpeta = (clave = 'destino') => almacen('readonly', (st) => st.get(clave));
+  const guardarCarpeta = (h, clave = 'destino') => almacen('readwrite', (st) => st.put(h, clave));
+  // Los backups de toda la base y todo el aplicativo que genera el Super Administrador (manuales y automáticos) van
+  // siempre a esta carpeta. El navegador no deja escribir en una ruta escrita: la carpeta se elige una vez y se recuerda
+  // (clave «total»); se comprueba que se llame FINANCIERO.
+  const RUTA_TOTAL = 'D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO';
+  const NOMBRE_TOTAL = 'FINANCIERO';
+  const esSuper = () => { const p = window.FIN.perfil?.(); return !!(window.FIN.esAdmin?.() && p?.rol_id === 'superadministrador'); };
   const ultimaCarpeta = (ruta) => (ruta || '').replace(/[\\/]+$/, '').split(/[\\/]/).pop().replace(/:$/, '');
 
   // Copia a la carpeta (o descarga) los backups automáticos exitosos que aún no se copiaron. Con pedir=false
@@ -81,19 +91,22 @@
     if (!r.error) return r;
     return sb.from('respaldos_automaticos').select(campos).eq('estado', 'EXITOSO').is('copiado_en', null).not('contenido', 'is', null).order('inicio');
   }
-  async function copiarPendientes({ pedir = false, soloPequenos = false } = {}) {
+  async function copiarPendientes({ pedir = false, soloPequenos = false, carpetaDada = null } = {}) {
     const sb = window.FIN.sb;
     const { data: lista0, error } = await pendientesAuto(sb, 'id, archivo, bytes');
     const lista = (lista0 || []).filter((x) => !soloPequenos || Number(x.bytes || 0) <= AUTO_MAX);
     if (error || !lista.length) return 0;
-    const carpeta = typeof window.showDirectoryPicker === 'function' ? await leerCarpeta() : null;
+    // Super Administrador: a la carpeta fija de los backups totales (D:\BACKUP CLOUDE\TOTAL\FINANCIERO).
+    const sup = esSuper();
+    const carpeta = carpetaDada || (typeof window.showDirectoryPicker === 'function' ? (sup ? await leerCarpeta('total') : await leerCarpeta()) : null);
+    if (sup && !carpeta && !pedir) return 0;
     if (carpeta) {
       let p = await carpeta.queryPermission({ mode: 'readwrite' });
       if (p !== 'granted' && pedir) p = await carpeta.requestPermission({ mode: 'readwrite' });
       if (p !== 'granted') return 0;
     } else if (!pedir) return 0;
     const comprimir = typeof window.CompressionStream === 'function';
-    const ruta = leerLocal('fin.backup.ruta') || carpeta?.name || 'Descargas';
+    const ruta = sup && carpeta ? RUTA_TOTAL : leerLocal('fin.backup.ruta') || carpeta?.name || 'Descargas';
     let n = 0;
     for (const x of lista) {
       const blob0 = await contenidoAutomatico(sb, x);
@@ -127,7 +140,16 @@
     let pendientes = [];       // backups automáticos por copiar a la carpeta
     let permiso = 'prompt';    // permiso del navegador sobre la carpeta
     const prog = {};           // cambios de la programación aún sin guardar
-    let carpeta = null;      // carpeta elegida (File System Access)
+    let carpeta = null;      // carpeta en uso (File System Access): la normal o la fija del backup total
+    let carpetaNormal = null, carpetaTotal = null;
+    // Backup total: Super Administrador con todas las organizaciones y todas las localidades.
+    const esTotal = () => superadmin && !sel.org && !sel.loc;
+    const rutaActual = () => esTotal() ? RUTA_TOTAL : leerLocal('fin.backup.ruta');
+    const usarCarpeta = async () => {
+      carpeta = esTotal() ? carpetaTotal : carpetaNormal;
+      permiso = 'prompt';
+      if (carpeta) { try { permiso = await carpeta.queryPermission({ mode: 'readwrite' }); } catch { permiso = 'prompt'; } }
+    };
     let trabajando = false;
     let comprimirArchivo = true;
     // Tarjetas de configuración: resumidas; se abren con «Editar» para cambiarlas.
@@ -151,10 +173,16 @@
 
     const org = (id) => organizaciones.find((o) => String(o.id) === String(id));
     const loc = (id) => localidades.find((l) => String(l.id) === String(id));
-    const coincide = () => { const r = ultimaCarpeta(leerLocal('fin.backup.ruta')); return !r || !carpeta || r.toLowerCase() === carpeta.name.toLowerCase(); };
+    const coincide = () => { const r = ultimaCarpeta(rutaActual()); return !r || !carpeta || r.toLowerCase() === carpeta.name.toLowerCase(); };
     const elegirCarpeta = async () => {
-      carpeta = await window.showDirectoryPicker({ id: 'fin-backup', mode: 'readwrite', ...(carpeta ? { startIn: carpeta } : {}) });
-      await guardarCarpeta(carpeta);
+      const total = esTotal();
+      const h = await window.showDirectoryPicker({ id: total ? 'fin-backup-total' : 'fin-backup', mode: 'readwrite', ...(carpeta ? { startIn: carpeta } : {}) });
+      if (total && h.name.toLowerCase() !== NOMBRE_TOTAL.toLowerCase()) {
+        const e = new Error(`El backup total del Super Administrador va siempre a ${RUTA_TOTAL}: elegiste la carpeta «${h.name}». Elige la carpeta ${NOMBRE_TOTAL} dentro de D:\\BACKUP CLOUDE\\TOTAL.`);
+        e.name = 'CarpetaIncorrecta'; throw e;
+      }
+      if (total) { carpetaTotal = h; await guardarCarpeta(h, 'total'); } else { carpetaNormal = h; await guardarCarpeta(h); }
+      carpeta = h;
     };
 
     async function iniciar() {
@@ -163,8 +191,8 @@
         sb.from('localidades').select('id, codigo, nombre_comercial, organizacion_id').order('organizacion_id').order('correlativo')
       ]);
       organizaciones = o.data || [];
-      if (puedeCarpeta) carpeta = await leerCarpeta();
-      if (carpeta) { try { permiso = await carpeta.queryPermission({ mode: 'readwrite' }); } catch { permiso = 'prompt'; } }
+      if (puedeCarpeta) { carpetaNormal = await leerCarpeta(); carpetaTotal = await leerCarpeta('total'); }
+      await usarCarpeta();
       localidades = l.data || [];
       if (!admin && (!yo.organizacion_id || !yo.localidad_id)) {
         cont.innerHTML = '<section class="panel"><p class="vacio">Tu usuario no tiene organización y localidad asignadas: pide a un administrador que las asigne para poder generar un backup.</p></section>';
@@ -240,7 +268,7 @@
         <span class="bu-dato">Último <b>${p?.ultimo ? esc(fechaHora(p.ultimo)) : '—'}</b> ${p?.ultimo ? resultado({ estado: p.ultimo_estado, detalle: p.ultimo_detalle }) : ''}</span></div>`;
     }
     function resumenDestino() {
-      const ruta = leerLocal('fin.backup.ruta');
+      const ruta = rutaActual();
       return `<div class="bu-res"><b class="bu-ruta" title="${esc(ruta)}">${ruta ? esc(ruta) : 'Sin ruta: el archivo se descarga'}</b>
         <span class="bu-dato">${puedeCarpeta ? (carpeta ? `<i class="ti ti-folder-check" aria-hidden="true"></i> Carpeta <b>${esc(carpeta.name)}</b> · ${permiso === 'granted' ? 'permiso concedido' : 'pedirá permiso'}${!coincide() ? ' · <span class="bu-aviso">no coincide con la ruta</span>' : ''}` : 'Sin carpeta elegida') : 'El navegador descarga el archivo'}</span></div>`;
     }
@@ -306,11 +334,11 @@
               <section class="bm-bloque">
                 <h3 class="ta-col-titulo"><i class="ti ti-folder" aria-hidden="true"></i> Destino ${botonAbrir('destino')}</h3>
                 ${resumenDestino()}<div class="bu-edit" ${abierta.destino ? '' : 'hidden'}>
-                <label class="campo"><span>Directorio o ruta (computadora o servidor)</span><input name="ruta" value="${esc(leerLocal('fin.backup.ruta'))}" placeholder="Ej. D:\\Respaldos\\Financiero o \\\\SERVIDOR\\Respaldos" maxlength="300"></label>
+                <label class="campo"><span>Directorio o ruta (computadora o servidor)</span>${esTotal() ? '<p class="bu-nota bu-fija"><i class="ti ti-lock" aria-hidden="true"></i> Backup total del Super Administrador (toda la base y todo el aplicativo): se guarda siempre en <b>' + esc(RUTA_TOTAL) + '</b>, también los automáticos.</p>' : ''}<input name="ruta" ${esTotal() ? 'readonly' : ''} value="${esc(rutaActual())}" placeholder="Ej. D:\\Respaldos\\Financiero o \\\\SERVIDOR\\Respaldos" maxlength="300"></label>
                 ${puedeCarpeta ? `<div class="bu-carpeta">
                     <button type="button" class="boton secundario-sm" data-carpeta><i class="ti ti-folder-open" aria-hidden="true"></i> ${carpeta ? 'Cambiar carpeta' : 'Elegir carpeta…'}</button>
                     <span>${carpeta ? `<i class="ti ti-folder-check" aria-hidden="true"></i> Se guarda en la carpeta <b>${esc(carpeta.name)}</b>${permiso === 'granted' ? ' · permiso concedido' : ' · el navegador pedirá permiso'}.` : 'Elige la carpeta de la ruta (también una carpeta compartida del servidor).'}</span></div>
-                  ${carpeta && !coincide() ? `<p class="bu-nota bu-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> La carpeta elegida (<b>${esc(carpeta.name)}</b>) no coincide con la ruta: pulsa «Cambiar carpeta» y busca ${esc(leerLocal('fin.backup.ruta'))}.</p>` : ''}`
+                  ${carpeta && !coincide() ? `<p class="bu-nota bu-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> La carpeta elegida (<b>${esc(carpeta.name)}</b>) no coincide con la ruta: pulsa «Cambiar carpeta» y busca ${esc(rutaActual())}.</p>` : ''}`
                   : '<p class="bu-nota"><i class="ti ti-download" aria-hidden="true"></i> Este navegador no permite elegir la carpeta: el archivo se descarga. En Chrome o Edge se guarda directo en la carpeta.</p>'}
                 <p class="bu-nota"><i class="ti ti-refresh" aria-hidden="true"></i> Los backups automáticos se copian aquí al abrir la app en esta computadora.</p>
               </div></section>
@@ -464,7 +492,7 @@
         const w = await h.createWritable();
         await w.write(blob);
         await w.close();
-        return coincide() ? leerLocal('fin.backup.ruta') || carpeta.name : carpeta.name;
+        return coincide() ? rutaActual() || carpeta.name : carpeta.name;
       }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -474,7 +502,7 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       await new Promise((r) => setTimeout(r, 700));
-      return leerLocal('fin.backup.ruta') || 'Descargas';
+      return rutaActual() || 'Descargas';
     }
 
     async function generar(form, continuar = false) {
@@ -487,9 +515,10 @@
       const pLoc = R0 ? R0.pLoc : sel.loc ? Number(sel.loc) : null;
       if (!admin && (pOrg !== yo.organizacion_id || pLoc !== yo.localidad_id)) { error.textContent = 'Solo puedes respaldar tu organización y tu localidad.'; return; }
       if (!R0 && !contenido.app && !contenido.bd) { error.textContent = 'Marca qué deseas respaldar: aplicativo, base de datos o todo.'; return; }
-      const ruta = form.elements.ruta.value.trim();
+      const ruta = esTotal() ? RUTA_TOTAL : form.elements.ruta.value.trim();
       if (!ruta && !carpeta) { error.textContent = 'Escribe el directorio o la ruta donde se alojará el backup.'; return; }
-      guardarLocal('fin.backup.ruta', ruta);
+      if (!esTotal()) guardarLocal('fin.backup.ruta', ruta);
+      if (puedeCarpeta && esTotal() && carpeta && carpeta.name.toLowerCase() !== NOMBRE_TOTAL.toLowerCase()) { carpetaTotal = null; carpeta = null; }
       if (puedeCarpeta) {
         // Con el clic todavía vigente: elegir la carpeta o renovar el permiso antes de leer datos.
         try {
@@ -499,8 +528,9 @@
             return;
           }
         } catch (err) {
-          if (err?.name !== 'AbortError') { carpeta = null; pintar(); }
-          cont.querySelector('.modal-error').textContent = err?.name === 'AbortError' ? 'Elige la carpeta de destino: ahí se guardará el backup.' : 'No se pudo abrir la carpeta de destino: elígela de nuevo.';
+          if (err?.name !== 'AbortError' && err?.name !== 'CarpetaIncorrecta') { carpeta = null; pintar(); }
+          cont.querySelector('.modal-error').textContent = err?.name === 'CarpetaIncorrecta' ? err.message
+            : err?.name === 'AbortError' ? (esTotal() ? `Elige la carpeta ${RUTA_TOTAL}: ahí se guarda el backup total.` : 'Elige la carpeta de destino: ahí se guardará el backup.') : 'No se pudo abrir la carpeta de destino: elígela de nuevo.';
           return;
         }
       }
@@ -633,8 +663,8 @@
     }
 
     cont.addEventListener('change', (e) => {
-      if (e.target.name === 'org') { sel.org = e.target.value; sel.loc = ''; return pintar(); }
-      if (e.target.name === 'loc') { sel.loc = e.target.value; return pintar(); }
+      if (e.target.name === 'org') { sel.org = e.target.value; sel.loc = ''; return usarCarpeta().then(pintar); }
+      if (e.target.name === 'loc') { sel.loc = e.target.value; return usarCarpeta().then(pintar); }
       if (e.target.name === 'comprimir') { comprimirArchivo = e.target.checked; return pintar(); }
       if (e.target.name === 'p_activo') { prog.activo = e.target.checked; return pintar(); }
       if (e.target.name === 'p_frecuencia') { prog.frecuencia = e.target.value; return pintar(); }
@@ -683,11 +713,15 @@
         if (bc.disabled) return;
         bc.disabled = true; bc.innerHTML = '<i class="ti ti-loader-2" aria-hidden="true"></i> Copiando…';
         try {
-          const n = await copiarPendientes({ pedir: true });
+          if (superadmin && puedeCarpeta && !carpetaTotal) {
+            const antes = { ...sel }; sel.org = ''; sel.loc = '';
+            try { await elegirCarpeta(); } finally { Object.assign(sel, antes); await usarCarpeta(); }
+          }
+          const n = await copiarPendientes({ pedir: true, carpetaDada: superadmin ? carpetaTotal : null });
           if (carpeta) { try { permiso = await carpeta.queryPermission({ mode: 'readwrite' }); } catch { /* sin permiso */ } }
           await cargarHistorial(); pintar();
           window.FIN.aviso(n ? (n === 1 ? 'Se copió 1 backup automático' : `Se copiaron ${n} backups automáticos`) : 'No se copió ningún backup: revisa el permiso de la carpeta');
-        } catch (err) { error().textContent = err?.name === 'NotAllowedError' ? 'El navegador no dio permiso para escribir en la carpeta.' : window.UI.traducirError(err); }
+        } catch (err) { error().textContent = err?.name === 'CarpetaIncorrecta' ? err.message : err?.name === 'AbortError' ? `Elige la carpeta ${RUTA_TOTAL} para copiar los backups.` : err?.name === 'NotAllowedError' ? 'El navegador no dio permiso para escribir en la carpeta.' : window.UI.traducirError(err); }
         return;
       }
       if (!e.target.closest('[data-carpeta]')) return;
@@ -695,9 +729,10 @@
         await elegirCarpeta();
         permiso = 'granted';
         const ruta = cont.querySelector('[name=ruta]');
-        if (ruta && !ruta.value.trim()) guardarLocal('fin.backup.ruta', carpeta.name);
+        if (!esTotal() && ruta && !ruta.value.trim()) guardarLocal('fin.backup.ruta', carpeta.name);
         pintar();
       } catch (err) {
+        if (err?.name === 'CarpetaIncorrecta') { pintar(); cont.querySelector('.modal-error').textContent = err.message; return; }
         if (err?.name !== 'AbortError') window.FIN.aviso('No se pudo abrir la carpeta');
       }
     });
