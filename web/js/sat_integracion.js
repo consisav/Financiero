@@ -625,15 +625,25 @@
     const x = { pdf: true, texto };
     // Secciones: «Identificación del agente retenedor», «… del contribuyente retenido / proveedor», «Detalle».
     const titulo = (l) => !/\d/.test(l) && l.length < 80;
-    const secDe = (l) => (/AGENTE|RETENEDOR|QUIEN RETIENE/.test(l) ? 'AGENTE' : /RETENIDO|PROVEEDOR|BENEFICIARIO|SUJETO|VENDEDOR|EMISOR DE LA FACTURA/.test(l) ? 'RETENIDO' : /DETALLE|DOCUMENTO|FACTURA|LIQUIDACION/.test(l) ? 'DOC' : '');
-    let sec = ''; const secs = L.map((l) => { if (titulo(l) && /IDENTIFICACION|DATOS|DETALLE|INFORMACION/.test(l)) sec = secDe(l) || sec; return sec; });
+    // «El suscrito agente retenedor efectuó retención a:» abre la sección del RETENIDO (se revisa antes que «agente»).
+    const secDe = (l) => (/RETENCION A\b|EFECTUO (LA )?RETENCION|SE (LE )?RETUVO|RETENIDO|PROVEEDOR|BENEFICIARIO|SUJETO|VENDEDOR|EMISOR DE LA FACTURA/.test(l) ? 'RETENIDO' : /AGENTE|RETENEDOR|QUIEN RETIENE/.test(l) ? 'AGENTE' : /DETALLE|DOCUMENTO|FACTURA|LIQUIDACION/.test(l) ? 'DOC' : '');
+    let sec = ''; const secs = L.map((l) => { if (titulo(l) && /IDENTIFICACION|DATOS|DETALLE|INFORMACION|SUSCRITO|EFECTUO|RETENCION A\b/.test(l)) sec = secDe(l) || sec; return sec; });
     const enc = L.find((l) => /CONSTANCIA/.test(l) && /RETEN/.test(l)) || '';
     const todo = (enc + ' ' + U);
     x.tipo = /RENTA|\bISR\b|RETENISR/.test(enc) ? 'ISR' : /VALOR AGREGADO|\bIVA\b|RETENIVA/.test(enc) ? 'IVA' : /RENTA|\bISR\b/.test(todo) && !/\bIVA\b|VALOR AGREGADO/.test(todo) ? 'ISR' : /\bIVA\b|VALOR AGREGADO|TARJETAS DE CREDITO|IMPORTE NETO DEL BIEN/.test(todo) ? 'IVA' : '';
     x.constancia = valor(/(?:NO\.?|NUMERO|NUM\.?|CORRELATIVO)\s*(?:DE\s*(?:LA\s*)?)?CONSTANCIA(?:\s*DE\s*RETENCION)?|CONSTANCIA\s*(?:NO\.?|NUMERO|#)/, /\b(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{3,40}\b/, true)
       || valor(/NUMERO DE AUTORIZACION|AUTORIZACION/, /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/)
+      || (() => { // «Número de / Constancia» en dos renglones, con el número centrado entre ambos.
+        for (let i = 0; i < L.length; i++) {
+          if (!/(NUMERO|NO\.?) DE$|^CONSTANCIA$|(NUMERO|NO\.?) DE\s*CONSTANCIA/.test(L[i])) continue;
+          for (const k of [i, i + 1, i - 1, i + 2]) { const m = (L[k] || '').replace(/\bNIT\b.*$/, '').match(/(?:^|\s)(\d{8,20})(?:\s|$)/); if (m) return m[1]; }
+        }
+        return ''; })()
       || (String(nombreArchivo || '').match(/\d{8,}/) || [''])[0];
-    const f = valor(/FECHA\s*(?:DE\s*)?(?:EMISION|LA CONSTANCIA|CONSTANCIA|RETENCION|CERTIFICACION)?/, FECHA, true) || (U.match(FECHA) || [])[0];
+    // Fecha en columnas «Día | Mes | Año» con los números en el renglón siguiente.
+    const dma = (() => { const i = L.findIndex((l) => /\bDIA\b.*\bMES\b.*\bANO\b/.test(l)); if (i < 0) return '';
+      for (const k of [i + 1, i + 2]) { const m = (L[k] || '').match(/\b(\d{1,2})\s+(\d{1,2})\s+(\d{4})\b/); if (m) return `${m[1]}/${m[2]}/${m[3]}`; } return ''; })();
+    const f = dma || valor(/FECHA\s*(?:DE\s*)?(?:EMISION|LA CONSTANCIA|CONSTANCIA|RETENCION|CERTIFICACION)?(?:\s*DE\s*LA\s*CONSTANCIA)?/, FECHA, true) || (U.match(FECHA) || [])[0];
     x.fecha = f ? fechaCel(f, {}) : null;
     // NIT: en el renglón del rótulo o, si el rótulo «NIT» quedó solo, en el renglón vecino. Su papel sale del rótulo o de la sección.
     const papel = (t) => (/AGENTE|RETENEDOR|QUIEN RETIENE/.test(t) ? 'AGENTE' : /RETENIDO|PROVEEDOR|VENDEDOR|BENEFICIARIO|SUJETO/.test(t) ? 'RETENIDO' : '');
@@ -642,7 +652,7 @@
     L.forEach((l, i) => {
       let hubo = false;
       for (const m of l.matchAll(/\bNIT\b[^0-9]{0,40}?([0-9]{3,12}\s?-?\s?[0-9K])(?![0-9])/g)) { hubo = true; nits.push({ i, nit: nitN(m[1]), rol: papel(l.slice(0, m.index)) || secs[i] || papel(L[i - 1] || '') }); }
-      if (!hubo && /\bNIT\b/.test(l)) { const j = [i + 1, i - 1].find((k) => L[k] && !/\bNIT\b/.test(L[k]) && NITV.test(L[k].replace(FECHA, ''))); if (j != null) nits.push({ i: j, nit: nitN(L[j].replace(FECHA, '').match(NITV)[1]), rol: papel(l) || secs[i] || papel(L[i - 1] || '') }); }
+      if (!hubo && /\bNIT\b/.test(l)) { const j = [i + 1, i - 1].find((k) => L[k] && !/\bNIT\b/.test(L[k]) && NITV.test(L[k].replace(FECHA, ''))); if (j != null) nits.push({ i: j, nit: nitN(L[j].replace(FECHA, '').match(NITV)[1]), rol: papel(l) || secs[i] || (secs[i] ? '' : papel(L[i - 1] || '')) }); }
     });
     const propio = nitN(nitPropio), mio = nits.find((n) => propio && n.nit === propio), otro = nits.find((n) => n.nit && n.nit !== propio);
     const rolOtro = otro?.rol || '', rolMio = mio?.rol || (rolOtro === 'AGENTE' ? 'RETENIDO' : rolOtro === 'RETENIDO' ? 'AGENTE' : '');
