@@ -91,6 +91,27 @@
     return { em, tasa, ventas, notas, compras, retenciones, retCompras, falta512 };
   }
 
+  // Remanente de crédito fiscal que viene de los meses anteriores: el del último período cerrado y, si después hay meses
+  // sin cerrar, se calcula mes a mes con su liquidación. Sin períodos cerrados, desde 12 meses atrás.
+  async function remanenteDe(ctx, periodos, anio, mes) {
+    const idx = (a, m) => a * 12 + m - 1, cur = idx(anio, mes);
+    const ult = (periodos || []).filter((p) => p.estado === 'CERRADO' && idx(p.anio, p.mes) < cur).sort((a, b) => idx(a.anio, a.mes) - idx(b.anio, b.mes)).pop();
+    let rem = ult ? num(ult.remanente_siguiente) : 0;
+    const desde = Math.max(ult ? idx(ult.anio, ult.mes) + 1 : cur - 12, cur - 36);
+    const nom = (i) => `${MES[i % 12]} ${Math.floor(i / 12)}`;
+    if (desde >= cur) return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (período cerrado)` : 'Sin remanente de meses anteriores' };
+    const ym = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+    const Dm = await datosFiscales(ctx, iniMes(Math.floor(desde / 12), (desde % 12) + 1), finMes(Math.floor((cur - 1) / 12), ((cur - 1) % 12) + 1));
+    for (let i = desde; i < cur; i++) {
+      const k = ym(i);
+      const dm = { em: Dm.em, ventas: Dm.ventas.filter((x) => String(x.fecha).slice(0, 7) === k), notas: Dm.notas.filter((x) => String(x.fecha).slice(0, 7) === k),
+        compras: Dm.compras.filter((x) => String(x.periodo).slice(0, 7) === k), retenciones: Dm.retenciones.filter((x) => String(x.periodo || x.fecha).slice(0, 7) === k) };
+      rem = num(liquidar(dm, rem, Math.floor(i / 12), (i % 12) + 1).remanente_siguiente);
+    }
+    const n = cur - desde;
+    return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (cerrado) y ${n} mes${n > 1 ? 'es' : ''} sin cerrar calculado${n > 1 ? 's' : ''} (${nom(desde)} a ${nom(cur - 1)})`
+      : `Calculado de ${nom(desde)} a ${nom(cur - 1)} (sin períodos cerrados antes)` };
+  }
   // ---------- Liquidación (IVA, ISR, ISO) ----------
   function liquidar(D, remanenteAnterior, anio, mes) {
     const docs = [...D.ventas, ...D.notas];
@@ -357,7 +378,9 @@
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     // Remanente de crédito fiscal que viene de los meses anteriores: el del último período cerrado y, si después hay meses
     // sin cerrar, se calcula mes a mes con su liquidación (como el resumen anual). Sin períodos cerrados, desde 12 meses atrás.
-    async function remanenteAnterior() {
+    async function remanenteAnterior() { return remanenteDe(ctx, periodos, f.anio, f.mes); }
+    // (el cálculo está en remanenteDe, fuera de la pantalla, para usarlo también en Cálculo de impuestos del régimen)
+    async function remanenteViejo() {
       const idx = (a, m) => a * 12 + m - 1, cur = idx(f.anio, f.mes);
       const ult = periodos.filter((p) => p.estado === 'CERRADO' && idx(p.anio, p.mes) < cur).sort((a, b) => idx(a.anio, a.mes) - idx(b.anio, b.mes)).pop();
       let rem = ult ? num(ult.remanente_siguiente) : 0;
@@ -1121,8 +1144,12 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const obl = obligaciones(em, f.anio).filter((o) => o.periodo === f.mes || (o.clave === 'ISR-A' && f.mes === 12));
       const [D, pr, per] = await Promise.all([datosFiscales(ctx, a, b), sb.from('sat_obligaciones_presentadas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio), sb.from('sat_periodos_fiscales').select('*').eq('localidad_id', ctx.sel.loc)]);
       pres = pr.data || [];
-      const ant = (per.data || []).find((p) => p.anio * 12 + p.mes === f.anio * 12 + f.mes - 1 && p.estado === 'CERRADO');
-      const L = liquidar(D, num(ant?.remanente_siguiente), f.anio, f.mes);
+      const ant = (per.data || []).find((p) => p.anio === f.anio && p.mes === f.mes && p.estado === 'CERRADO');
+      const ra = ant ? { rem: num(ant.remanente_anterior) } : await remanenteDe(ctx, per.data || [], f.anio, f.mes);
+      const L = liquidar(D, ra.rem, f.anio, f.mes);
+      // RetenIVA: si hay IVA retenido a proveedores aunque el emisor no esté marcado como agente, también se muestra.
+      const ivaRetProv = sum(D.compras.map((c) => c.retIva || 0)) + sum((D.retCompras || []).filter((x) => x.tipo === 'IVA').map((x) => x.monto));
+      if (ivaRetProv > 0 && !obl.some((o) => o.clave === 'RET-IVA')) { const [a2, m2] = sig(f.anio, f.mes); obl.push({ clave: 'RET-IVA', nombre: 'Retenciones de IVA (agente retenedor)', formulario: 'RetenIVA', periodo: f.mes, vence: nHabiles(a2, m2, 15) }); }
       const fila = (t, v, tipo, nota) => ({ valores: [t, nota || '', typeof v === 'number' ? r2(v) : v], tipo });
       const ventasNetas = sum([...D.ventas, ...D.notas].map((d) => d.gravado + d.exento));
       let conta = null, contaAnt = null;
@@ -1136,10 +1163,10 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const pagado = (clave) => sum(pres.filter((p) => p.obligacion === clave).map((p) => p.monto));
       secciones = obl.map((o) => {
         let filas = [], total = 0, nota = '';
-        if (o.clave === 'IVA') { filas = [fila('Débito fiscal (IVA de ventas y notas)', L.debito_fiscal), fila('(−) Crédito fiscal (IVA de compras del período)', -L.credito_fiscal), fila('(−) Retenciones de IVA recibidas', -L.retenciones_iva), fila('(−) Remanente del período anterior', -L.remanente_anterior), fila('Remanente para el período siguiente', L.remanente_siguiente, 'subtotal')]; total = L.iva_a_pagar; nota = 'Liquidación del mes; se presenta junto con el detalle de Asiste Libros.'; }
+        if (o.clave === 'IVA') { filas = [fila('Débito fiscal (IVA de ventas y notas)', L.debito_fiscal), fila('(−) Crédito fiscal (IVA de compras del período)', -L.credito_fiscal), fila(`(−) Retenciones de IVA recibidas (${D.retenciones.filter((x) => x.tipo === 'IVA').length})`, -L.retenciones_iva), fila('(−) Remanente del período anterior', -L.remanente_anterior), fila('Remanente para el período siguiente', L.remanente_siguiente, 'subtotal')]; total = L.iva_a_pagar; nota = 'Liquidación del mes; se presenta junto con el detalle de Asiste Libros.'; }
         else if (o.clave === 'IVA-PEQ') { filas = [fila('Ingresos del mes', ventasNetas), fila('Tasa del régimen', '5 %')]; total = ventasNetas * 0.05; nota = 'Pequeño contribuyente: 5 % sobre los ingresos brutos, sin crédito fiscal.'; }
-        else if (o.clave === 'LIBROS') { filas = [fila('Documentos de venta', D.ventas.length + D.notas.length), fila('Ventas: total del libro', sum([...D.ventas, ...D.notas].map((d) => d.total))), fila('Documentos de compra', D.compras.length), fila('Compras: total del libro', sum(D.compras.map((c) => c.total)))]; total = 0; nota = 'Sin pago: genera el Libro de ventas y el Libro de compras (Reportes) y súbelos en Asiste Libros.'; }
-        else if (o.clave === 'ISR-M') { const base = ventasNetas, tramo1 = Math.min(base, 30000) * 0.05, tramo2 = Math.max(0, base - 30000) * 0.07; filas = [fila('Ingresos del mes (sin IVA)', base), fila('5 % sobre los primeros Q 30,000', tramo1), fila('7 % sobre el excedente', tramo2), fila('(−) ISR retenido por los clientes', -L.retenciones_isr)]; total = Math.max(0, tramo1 + tramo2 - L.retenciones_isr); nota = 'Régimen opcional simplificado sobre ingresos de actividades lucrativas (Decreto 10-2012, art. 44).'; }
+        else if (o.clave === 'LIBROS') { filas = [fila('Documentos de venta', String(D.ventas.length + D.notas.length)), fila('Ventas: total del libro', sum([...D.ventas, ...D.notas].map((d) => d.total))), fila('Documentos de compra', String(D.compras.length)), fila('Compras: total del libro', sum(D.compras.map((c) => c.total)))]; total = 0; nota = 'Sin pago: genera el Libro de ventas y el Libro de compras (Reportes) y súbelos en Asiste Libros.'; }
+        else if (o.clave === 'ISR-M') { const base = ventasNetas, tramo1 = Math.min(base, 30000) * 0.05, tramo2 = Math.max(0, base - 30000) * 0.07; filas = [fila('Ingresos del mes (sin IVA)', base), fila('5 % sobre los primeros Q 30,000', tramo1), fila('7 % sobre el excedente', tramo2), fila(`(−) ISR retenido por los clientes (${D.retenciones.filter((x) => x.tipo === 'ISR').length})`, -L.retenciones_isr)]; total = Math.max(0, tramo1 + tramo2 - L.retenciones_isr); nota = 'Régimen opcional simplificado sobre ingresos de actividades lucrativas (Decreto 10-2012, art. 44).'; }
         else if (o.clave === 'RET-ISR') { const prov = sum(D.compras.map((c) => c.retIsr)) + sum((D.retCompras || []).filter((x) => x.tipo === 'ISR').map((x) => x.monto)); filas = [fila('ISR retenido a proveedores (facturas del mes y constancias cargadas)', prov)]; total = prov; nota = 'Retenciones efectuadas como agente; el ISR de asalariados sale de las planillas pagadas en Nóminas.'; }
         else if (o.clave === 'RET-IVA') { const prov = sum(D.compras.map((c) => c.retIva)) + sum((D.retCompras || []).filter((x) => x.tipo === 'IVA').map((x) => x.monto)); filas = [fila('IVA retenido a proveedores (constancias emitidas y cargadas)', prov)]; total = prov; nota = 'Agente de retención del IVA: se entera mediante RetenIVA.'; }
         else if (o.clave === 'ISR-T') {
