@@ -10126,3 +10126,10 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
   .cxi-lin .cxi-dsub { display: block; padding-left: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cxi-lin td { height: auto; }
 }
+
+/* Adjuntos de comercio exterior: varios PDF a la vez y tipo pendiente */
+.cxa-tabla.cxa-sobre { outline: 2px dashed var(--acento); outline-offset: -4px; background: var(--acento-fondo); }
+.cxa-tabla tr.cxa-pend td { background: #fffaf0; }
+.cxa-tabla tr.cxa-pend select.cxa-edit { border-color: #f5c46b; background: #fff; color: #9a5b00; }
+.cxa-pend-g { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #9a5b00; }
+.cxa-pend-g .boton { margin-left: auto; }

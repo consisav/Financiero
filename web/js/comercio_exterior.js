@@ -174,24 +174,25 @@
     const tipoDe = (id) => tipos.find((x) => x.id === id);
     function selTipo(a, cls) {
       const ops = tipos.filter((t) => t.activo || t.id === a?.tipo_documento_id);
-      const ini = !a ? '<option value="">— Elige el tipo de documento —</option>' : !a.tipo_documento_id ? `<option value="" selected>${esc(a.descripcion)}</option>` : '';
+      const ini = !a ? '<option value="">— Detectar automáticamente —</option>' : !a.tipo_documento_id ? `<option value="" selected>⚠ Pendiente de tipo · ${esc(a.descripcion)}</option>` : '';
       return `<select name="tipo" class="${cls}" aria-label="Tipo de documento">${ini}${ops.map((t) => `<option value="${t.id}" ${a?.tipo_documento_id === t.id ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select>`;
     }
     function vista() {
       if (falta) return `<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${msgFalta}</p>`;
       const ed = ctx.admin, sig = filas.reduce((m, a) => Math.max(m, a.numero), 0) + 1;
       const celTipo = (a) => (!ed ? esc(tipoDe(a.tipo_documento_id)?.nombre || a.descripcion) : sinTipos ? `<input class="cxa-edit cxa-txt" name="descripcion" value="${esc(a.descripcion)}" aria-label="Descripción del documento">` : selTipo(a, 'cxa-edit cxa-txt'));
-      const rows = filas.map((a) => `<tr data-a="${a.id}"><td class="cxa-n">${ed ? `<input type="number" min="1" class="cxa-edit cxa-num" name="numero" value="${a.numero}" aria-label="Numeral">` : a.numero}</td>
+      const rows = filas.map((a) => `<tr data-a="${a.id}" class="${!sinTipos && !a.tipo_documento_id ? 'cxa-pend' : ''}"><td class="cxa-n">${ed ? `<input type="number" min="1" class="cxa-edit cxa-num" name="numero" value="${a.numero}" aria-label="Numeral">` : a.numero}</td>
         <td>${celTipo(a)}</td>
         <td>${a.pdf_ruta ? `<span class="du-archivo cxa-pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><span><b title="${esc(a.pdf_nombre || '')}">${esc(a.pdf_nombre || 'documento.pdf')}</b><small>${a.pdf_tamano ? `${Math.max(1, Math.round(a.pdf_tamano / 1024))} KB · ` : ''}${esc(a.pdf_subido_por || '—')} · ${dia(a.pdf_subido_en)}</small></span></span>` : '<span class="du-nota">Sin PDF</span>'}</td>
         <td class="cxa-acc">${a.pdf_ruta ? '<button type="button" class="boton secundario-sm" data-adj="ver"><i class="ti ti-eye" aria-hidden="true"></i> Ver</button>' : ''}${ed ? `<button type="button" class="boton secundario-sm" data-adj="cambiar" title="${a.pdf_ruta ? 'Reemplazar el PDF' : 'Adjuntar el PDF'}" aria-label="${a.pdf_ruta ? 'Reemplazar el PDF' : 'Adjuntar el PDF'}"><i class="ti ${a.pdf_ruta ? 'ti-refresh' : 'ti-paperclip'}" aria-hidden="true"></i></button><button type="button" class="boton secundario-sm rp-peligro" data-adj="quitar" title="Quitar el documento" aria-label="Quitar el documento"><i class="ti ti-trash" aria-hidden="true"></i></button>` : ''}</td></tr>`).join('');
       const cat = ctx.admin ? '<a class="cxa-cat" href="#/comercio/com-tipos-documento" title="Catálogo de tipos de documento"><i class="ti ti-settings" aria-hidden="true"></i> catálogo</a>' : '';
       const campoTipo = sinTipos ? '<input name="descripcion" placeholder="Descripción del documento" autocomplete="off">' : selTipo(null, '');
       const guia = sinTipos ? '<p class="pr-guia cxa-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Ejecuta en Supabase el script 458 para elegir el tipo de documento del catálogo.</p>'
+        : filas.some((a) => !a.tipo_documento_id) && ed ? `<p class="pr-guia cxa-guia cxa-pend-g"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${filas.filter((a) => !a.tipo_documento_id).length} documento(s) pendiente(s) de tipo: elígelo en la lista o detéctalo de nuevo después de actualizar el catálogo. <button type="button" class="boton secundario-sm" data-adj=\"detectar\"><i class="ti ti-wand" aria-hidden="true"></i> Detectar tipo</button></p>`
         : !tipos.some((t) => t.activo) ? `<p class="pr-guia cxa-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> No hay tipos de documento de ${operacion.toLowerCase()}: agrégalos en Catálogos › Tipos de documento.</p>` : '';
       return `${ed ? `${guia}<form class="cxa-form" novalidate><label class="campo cxa-no"><span>No.</span><input type="number" min="1" name="numero" value="${sig}"></label><label class="campo cxa-desc"><span>Tipo de documento ${cat}</span>${campoTipo}</label>
-        <label class="cxa-archivo"><input type="file" accept="application/pdf" name="archivo"><i class="ti ti-file-upload" aria-hidden="true"></i><span><b>Elegir el PDF</b><small>o arrástralo aquí · máximo 15 MB</small></span></label><button type="submit" class="boton primario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntar</button></form>` : ''}
-        <div class="du-tabla cxa-tabla"><table><thead><tr><th>No.</th><th>Tipo de documento</th><th>Adjunto PDF</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="tk-vacio">Sin documentos adjuntos.</td></tr>'}</tbody></table></div>
+        <label class="cxa-archivo" title="Uno o varios PDF: el tipo de cada documento se detecta por su nombre y contenido"><input type="file" accept="application/pdf" name="archivo" multiple><i class="ti ti-files" aria-hidden="true"></i><span><b>Elegir los PDF</b><small>o arrástralos aquí (uno o varios) · máx. 15 MB c/u</small></span></label><button type="submit" class="boton primario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntar</button></form>` : ''}
+        <div class="du-tabla cxa-tabla"><table><thead><tr><th>No.</th><th>Tipo de documento</th><th>Adjunto PDF</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="4" class="tk-vacio">Sin documentos adjuntos.${ed ? ' Arrastra aquí uno o varios PDF.' : ''}</td></tr>`}</tbody></table></div>
         <input type="file" accept="application/pdf" data-adj-archivo hidden>`;
     }
     async function subir(file) {
@@ -199,24 +200,92 @@
       const up = await sb.storage.from(ADJ_BUCKET).upload(ruta, file, { contentType: 'application/pdf', upsert: false }); if (up.error) throw up.error;
       return { pdf_ruta: ruta, pdf_nombre: file.name, pdf_tamano: file.size, pdf_subido_por: yo(), pdf_subido_en: new Date().toISOString() };
     }
+    // ---------- Tipo de documento inteligente: por el nombre del archivo y el texto del PDF contra el catálogo ----------
+    // Cada palabra del tipo (con sus sinónimos) cuenta si aparece en el nombre del archivo (1) o en el texto (0.6).
+    // Se asigna solo si el mejor tipo cubre al menos 2/3 de sus palabras y se distingue del segundo; si no, queda pendiente.
+    const SIN = { DUCA: ['DUCA'], DVA: ['DVA', 'DECLARACION DEL VALOR', 'DECLARACION DE VALOR', 'VALOR EN ADUANA'], FACTURA: ['FACTURA', 'DTE', 'INVOICE', 'FEL'],
+      EMPAQUE: ['EMPAQUE', 'PACKING'], CONOCIMIENTO: ['CONOCIMIENTO', 'BILL OF LADING', 'BL'], EMBARQUE: ['EMBARQUE', 'LADING', 'BL', 'GUIA AEREA', 'AWB'],
+      GUIA: ['GUIA', 'AWB', 'WAYBILL'], ORIGEN: ['ORIGEN', 'ORIGIN'], CONSTANCIA: ['CONSTANCIA', 'COMPROBANTE', 'BOLETA'], PAGOS: ['PAGO', 'PAGOS', 'PAGADO', 'BANCO'],
+      ADUANALES: ['ADUANAL', 'ADUANALES', 'ADUANA'], TRAMITES: ['TRAMITE', 'TRAMITES', 'AGENTE ADUANAL', 'HONORARIOS'], COMERCIAL: ['COMERCIAL', 'COMMERCIAL'],
+      FITOSANITARIO: ['FITOSANITARIO', 'PHYTOSANITARY'], RESUMIDA: ['RESUMIDA', 'RESUMEN'], DETALLADA: ['DETALLADA', 'DETALLE'], CERTIFICADO: ['CERTIFICADO', 'CERTIFICATE'],
+      LISTA: ['LISTA', 'LIST'], DECLARACION: ['DECLARACION'], COMPLETA: ['COMPLETA'], EXPORTACION: ['EXPORTACION', 'EXPORT'] };
+    const NADA = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'Y', 'O', 'EN', 'A', 'AL', 'POR', 'PARA', 'SIN', 'CON', 'FIRMA']);
+    const nrm = (t) => ` ${String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim()} `;
+    const esta = (H, w) => H.includes(` ${w} `) || (w.length >= 6 && H.includes(` ${w.slice(0, w.length - 1)}`));
+    function clasificar(nombre, texto) {
+      const F = nrm(String(nombre || '').replace(/\.pdf$/i, '')), T = nrm(texto).slice(0, 20000), FT = F + T;
+      const firma = /FIRMAD|CON FIRMA|FIRMA ELECTRONICA|FIRMA DIGITAL|CERTIFICADO DIGITAL/.test(FT), sinFirma = / SIN FIRMA /.test(FT);
+      const rs = tipos.filter((t) => t.activo).map((t) => {
+        const N = nrm(t.nombre), ws = N.trim().split(' ').filter((w) => w && !NADA.has(w)); if (!ws.length) return { t, s: 0 };
+        let s = ws.reduce((a, w) => { const alt = SIN[w] || [w]; return a + (alt.some((x) => esta(F, x)) ? 1 : alt.some((x) => esta(T, x)) ? 0.6 : 0); }, 0) / ws.length;
+        if (/ FIRMA /.test(N)) { const con = / CON FIRMA /.test(N); s += firma ? (con ? 0.3 : -0.3) : sinFirma ? (con ? -0.3 : 0.3) : 0; }
+        if (/ EXPORTACION /.test(N) !== (operacion === 'EXPORTACIÓN') && t.operacion === 'AMBAS') s -= 0.1;
+        return { t, s };
+      }).sort((a, b) => b.s - a.s);
+      const [a, b] = rs; return a && a.s >= 0.66 && (!b || a.s - b.s >= 0.15) ? a.t : null;
+    }
+    async function textoPdf(file) {
+      try { const hs = await Promise.race([window.COM_DUCA.leerHojas(await file.arrayBuffer()), new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), 15000))]);
+        return hs.slice(0, 3).map((h) => h.map((i) => i.s).join(' ')).join(' '); } catch (_) { return ''; }
+    }
+    const detectar = async (file) => (sinTipos ? null : clasificar(file.name, await textoPdf(file)));
+    // Varios PDF a la vez (elegidos o arrastrados): numerales seguidos y tipo detectado; los que no se reconocen quedan pendientes.
+    async function subirVarios(lista) {
+      const fs = [...lista], malos = fs.filter((f) => pdfMal(f)), oks = fs.filter((f) => !pdfMal(f));
+      if (!oks.length) return window.FIN.aviso(malos.length ? `${malos.length} archivo(s) no son PDF o pasan de 15 MB` : 'Elige los PDF');
+      let n = filas.reduce((m, a) => Math.max(m, a.numero), 0), ok = 0, conTipo = 0;
+      for (const [i, f] of oks.entries()) {
+        window.FIN.aviso(`Adjuntando ${i + 1} de ${oks.length}: ${f.name}…`);
+        let pdf = null;
+        try {
+          const tp = await detectar(f); pdf = await subir(f); n += 1;
+          const r = await sb.from(tabla).insert({ [fk]: registro().id, numero: n, descripcion: tp?.nombre || f.name.replace(/\.pdf$/i, '').slice(0, 200), ...(sinTipos ? {} : { tipo_documento_id: tp?.id || null }), ...pdf });
+          if (r.error) throw r.error; ok += 1; if (tp) conTipo += 1;
+        } catch (er) { if (pdf) await sb.storage.from(ADJ_BUCKET).remove([pdf.pdf_ruta]); window.FIN.aviso(err(er)); break; }
+      }
+      const pend = ok - conTipo;
+      window.FIN.aviso(`${ok} documento(s) adjuntado(s)${sinTipos ? '' : ` · ${conTipo} con tipo detectado${pend ? ` · ${pend} pendiente(s) de tipo: elígelo en la lista` : ''}`}${malos.length ? ` · ${malos.length} no son PDF o pasan de 15 MB` : ''}`);
+      return recargar();
+    }
+    // Vuelve a detectar el tipo de los pendientes (p. ej. después de agregar tipos al catálogo).
+    async function detectarPendientes() {
+      const ps = filas.filter((a) => !a.tipo_documento_id && a.pdf_ruta); if (!ps.length) return;
+      window.FIN.aviso(`Revisando ${ps.length} documento(s)…`); let n = 0;
+      for (const a of ps) {
+        try { const d = await sb.storage.from(ADJ_BUCKET).download(a.pdf_ruta); if (d.error) throw d.error;
+          const tp = clasificar(a.pdf_nombre || a.descripcion, await textoPdf(d.data)); if (!tp) continue;
+          const r = await sb.from(tabla).update({ tipo_documento_id: tp.id, descripcion: tp.nombre }).eq('id', a.id); if (r.error) throw r.error; n += 1;
+        } catch (er) { window.FIN.aviso(err(er)); return recargar(); }
+      }
+      window.FIN.aviso(n ? `${n} de ${ps.length} documento(s) con tipo detectado` : 'No se reconoció el tipo: elígelo en la lista o agrega el tipo en el catálogo');
+      if (n) recargar();
+    }
+    cont.addEventListener('dragover', (e) => { const z = e.target.closest?.('.cxa-tabla'); if (!z || !ctx.admin || !registro()) return; e.preventDefault(); z.classList.add('cxa-sobre'); });
+    cont.addEventListener('dragleave', (e) => { const z = e.target.closest?.('.cxa-tabla'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('cxa-sobre'); });
+    cont.addEventListener('drop', (e) => { const z = e.target.closest?.('.cxa-tabla'); if (!z || !ctx.admin || !registro()) return; e.preventDefault(); z.classList.remove('cxa-sobre'); if (e.dataTransfer?.files?.length) subirVarios(e.dataTransfer.files); });
     const fila = (t) => filas.find((x) => x.id === Number(t.closest('tr[data-a]')?.dataset.a));
     return {
       cargar, vista, n: () => (falta ? null : filas.length),
       async submit(e) {
         e.preventDefault(); const el = e.target.elements, n = Math.trunc(Number(el.numero.value)), file = el.archivo.files[0];
-        const tid = sinTipos ? null : Number(el.tipo.value) || null, d = sinTipos ? el.descripcion.value.trim() : tipoDe(tid)?.nombre || '';
+        if (el.archivo.files.length > 1) return subirVarios(el.archivo.files);
+        // Sin tipo elegido: se detecta; si no se reconoce, el documento queda pendiente de tipo.
+        let tid = sinTipos ? null : Number(el.tipo.value) || null;
+        if (!sinTipos && !tid && file && !pdfMal(file)) tid = (await detectar(file))?.id || null;
+        const d = sinTipos ? el.descripcion.value.trim() : tipoDe(tid)?.nombre || (file ? file.name.replace(/\.pdf$/i, '').slice(0, 200) : '');
         if (!(n > 0)) return window.FIN.aviso('Indica el numeral del documento');
-        if (!d) return window.FIN.aviso(sinTipos ? 'Escribe la descripción del documento' : 'Elige el tipo de documento');
+        if (!d) return window.FIN.aviso(sinTipos ? 'Escribe la descripción del documento' : 'Elige el PDF del documento');
         if (filas.some((a) => a.numero === n)) return window.FIN.aviso(`Ya hay un documento con el No. ${n}`);
         const m = pdfMal(file); if (m) return window.FIN.aviso(m);
         let pdf = null;
         try {
           window.FIN.aviso('Subiendo el documento…'); pdf = await subir(file);
           const r = await sb.from(tabla).insert({ [fk]: registro().id, numero: n, descripcion: d, ...(sinTipos ? {} : { tipo_documento_id: tid }), ...pdf }); if (r.error) throw r.error;
-          window.FIN.aviso(`Documento No. ${n} adjuntado`); return recargar();
+          window.FIN.aviso(`Documento No. ${n} adjuntado${!sinTipos && !tid ? ' · pendiente de tipo: elígelo en la lista' : ''}`); return recargar();
         } catch (er) { if (pdf) await sb.storage.from(ADJ_BUCKET).remove([pdf.pdf_ruta]); window.FIN.aviso(err(er)); }
       },
       async click(e) {
+        if (e.target.closest('[data-adj="detectar"]')) return detectarPendientes();
         const b = e.target.closest('[data-adj]'), a = fila(b); if (!a) return;
         if (b.dataset.adj === 'ver') {
           const w = window.open('', '_blank');
@@ -232,7 +301,18 @@
       },
       change(e) {
         const t = e.target;
-        if (t.matches('.cxa-form input[name="archivo"]')) { const lb = t.closest('.cxa-archivo'), fl = t.files[0]; lb.classList.toggle('cxa-lleno', !!fl); lb.querySelector('b').textContent = fl ? fl.name : 'Elegir el PDF'; lb.querySelector('small').textContent = fl ? `${Math.max(1, Math.round(fl.size / 1024))} KB` : 'o arrástralo aquí · máximo 15 MB'; return true; }
+        if (t.matches('.cxa-form input[name="archivo"]')) {
+          // Varios PDF: se adjuntan de una vez. Uno: se muestra y se propone su tipo en la lista.
+          if (t.files.length > 1) { const fs = [...t.files]; t.value = ''; subirVarios(fs); return true; }
+          const lb = t.closest('.cxa-archivo'), fl = t.files[0], kb = fl ? `${Math.max(1, Math.round(fl.size / 1024))} KB` : '';
+          lb.classList.toggle('cxa-lleno', !!fl); lb.querySelector('b').textContent = fl ? fl.name : 'Elegir los PDF'; lb.querySelector('small').textContent = fl ? kb : 'o arrástralos aquí (uno o varios) · máx. 15 MB c/u';
+          const sel = t.form.elements.tipo;
+          if (fl && sel && !sel.value && !pdfMal(fl)) {
+            lb.querySelector('small').textContent = `${kb} · detectando el tipo…`;
+            detectar(fl).then((tp) => { if (t.files[0] !== fl) return; if (tp && !sel.value) sel.value = String(tp.id); lb.querySelector('small').textContent = `${kb} · ${tp ? `tipo detectado: ${tp.nombre}` : 'tipo no reconocido: elígelo o quedará pendiente'}`; });
+          }
+          return true;
+        }
         if (t.matches('.cxa-form select, .cxa-form input')) return true;
         if (t.matches('[data-adj-archivo]')) {
           const fl = t.files[0], a = filas.find((x) => x.id === cambiar); t.value = ''; cambiar = null; if (!a || !fl) return true;
