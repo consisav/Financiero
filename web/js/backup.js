@@ -52,6 +52,15 @@
   const AUTO_MAX = 25 * 1048576;
   async function contenidoAutomatico(sb, x) {
     const partes = [];
+    if (Number(x.partes) > 0) {
+      // Backup generado por partes en el servidor (script 529): cada parte se lee y se guarda aparte.
+      for (let i = 0; i <= Number(x.partes); i++) {
+        const { data, error } = await sb.rpc('backup_automatico_trozo', { p_id: x.id, p_orden: i });
+        if (error) return null;
+        if (data) partes.push(new Blob([data]));
+      }
+      return partes.length ? new Blob(partes, { type: 'application/sql' }) : null;
+    }
     for (let desde = 0; ; desde += PARTE) {
       const { data, error } = await sb.rpc('backup_automatico_parte', { p_id: x.id, p_desde: desde, p_largo: PARTE });
       if (error) {
@@ -66,9 +75,15 @@
     }
     return partes.length ? new Blob(partes, { type: 'application/sql' }) : null;
   }
+  async function pendientesAuto(sb, campos) {
+    const base = () => sb.from('respaldos_automaticos').select(campos + ', partes').eq('estado', 'EXITOSO').is('copiado_en', null).or('contenido.not.is.null,partes.gt.0').order('inicio');
+    const r = await base();
+    if (!r.error) return r;
+    return sb.from('respaldos_automaticos').select(campos).eq('estado', 'EXITOSO').is('copiado_en', null).not('contenido', 'is', null).order('inicio');
+  }
   async function copiarPendientes({ pedir = false, soloPequenos = false } = {}) {
     const sb = window.FIN.sb;
-    const { data: lista0, error } = await sb.from('respaldos_automaticos').select('id, archivo, bytes').eq('estado', 'EXITOSO').is('copiado_en', null).not('contenido', 'is', null).order('inicio');
+    const { data: lista0, error } = await pendientesAuto(sb, 'id, archivo, bytes');
     const lista = (lista0 || []).filter((x) => !soloPequenos || Number(x.bytes || 0) <= AUTO_MAX);
     if (error || !lista.length) return 0;
     const carpeta = typeof window.showDirectoryPicker === 'function' ? await leerCarpeta() : null;
@@ -97,7 +112,7 @@
     }
     return n;
   }
-  window.BACKUP_AUTO = { copiarPendientes };
+  window.BACKUP_AUTO = { copiarPendientes, pendientesAuto };
 
   window.PANTALLAS = window.PANTALLAS || {};
   window.PANTALLAS.backup = function (cont) {
@@ -163,7 +178,7 @@
       const [h, p, a] = await Promise.all([
         sb.from('respaldos').select('*').order('fecha', { ascending: false }).limit(60),
         sb.from('backup_programacion').select('*').eq('id', 1).maybeSingle(),
-        sb.from('respaldos_automaticos').select('id, inicio, estado, archivo, bytes, detalle').eq('estado', 'EXITOSO').is('copiado_en', null).not('contenido', 'is', null).order('inicio')
+        pendientesAuto(sb, 'id, inicio, estado, archivo, bytes, detalle')
       ]);
       historial = h.error ? null : h.data || [];
       programacion = p.error ? undefined : p.data || null;
@@ -172,7 +187,9 @@
 
     const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
     const SEMANAS = [[1, 'Primer'], [2, 'Segundo'], [3, 'Tercer'], [4, 'Cuarto'], [5, 'Último']];
-    const resultado = (r) => r.estado === 'ERROR'
+    const resultado = (r) => r.estado === 'EN PROCESO'
+      ? `<span class="pc-marca pendiente" title="${esc(r.detalle || '')}">En proceso</span>${r.detalle ? ` <small class="bu-proceso">${esc(r.detalle)}</small>` : ''}`
+      : r.estado === 'ERROR'
       ? (r.detalle ? `<details class="bu-det"><summary><span class="pc-marca anulada">Error</span> <small class="bu-error">ver detalle</small></summary><pre>${esc(r.detalle)}</pre></details>` : '<span class="pc-marca anulada">Error</span>')
       : `<span class="pc-marca aprobada">Exitoso</span>`;
 
@@ -194,7 +211,7 @@
         </div>
         <dl class="bu-prog-datos">
           <div class="bm-dato"><dt>Próximo backup</dt><dd><b>${programacion?.activo && programacion?.proximo ? esc(fechaHora(programacion.proximo)) : '—'}</b></dd></div>
-          <div class="bm-dato"><dt>Último backup</dt><dd>${programacion?.ultimo ? `<b>${esc(fechaHora(programacion.ultimo))}</b> ${resultado({ estado: programacion.ultimo_estado, detalle: programacion.ultimo_estado === 'ERROR' ? programacion.ultimo_detalle : '' })}` : '<b>—</b>'}</dd></div>
+          <div class="bm-dato"><dt>Último backup</dt><dd>${programacion?.ultimo ? `<b>${esc(fechaHora(programacion.ultimo))}</b> ${resultado({ estado: programacion.ultimo_estado, detalle: ['ERROR', 'EN PROCESO'].includes(programacion.ultimo_estado) ? programacion.ultimo_detalle : '' })}` : '<b>—</b>'}</dd></div>
           <div class="bm-dato bu-c2"><dt>Qué respalda</dt><dd><small>Base de datos · ${esc(alcance)}. Lo genera el servidor (Supabase) a la hora indicada, aunque nadie esté conectado, y se copia a la carpeta al abrir la app en esta computadora.</small></dd></div>
         </dl>
         ${superadmin ? `<div class="bu-prog-acc"><button type="button" class="boton primario-sm" data-guardar-prog><i class="ti ti-calendar-check" aria-hidden="true"></i> Guardar programación</button>
@@ -572,12 +589,12 @@
       }
       if (e.target.closest('[data-probar]')) {
         const b = e.target.closest('[data-probar]'); b.disabled = true;
-        progreso(30, 'Generando el backup automático en el servidor…');
+        progreso(30, 'Iniciando el backup automático en el servidor…');
         const { data, error: e2 } = await sb.rpc('probar_backup_programado');
         cont.querySelector('[data-progreso]').hidden = true;
         if (e2) { b.disabled = false; error().textContent = window.UI.traducirError(e2); return; }
         await cargarHistorial(); pintar();
-        window.FIN.aviso(data === 'EXITOSO' ? 'Backup automático de prueba: exitoso' : 'El backup automático de prueba tuvo un error: mira el detalle en el historial');
+        window.FIN.aviso(data === 'EN PROCESO' ? 'Backup automático iniciado: el servidor lo genera por partes en unos minutos y aparecerá en el historial' : data === 'EXITOSO' ? 'Backup automático de prueba: exitoso' : 'El backup automático de prueba tuvo un error: mira el detalle en el historial');
         return;
       }
       const bc = e.target.closest('[data-copiar]');

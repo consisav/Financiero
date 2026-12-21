@@ -9929,3 +9929,6 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .cxe-ckpis .cxe-saldo b { color: #b45309; }
 .cxe-cob .cxe-comp input { font-size: 12px; }
 .cxe-desp .cin-tabla td.cxe-neg { background: #fef2f2; }
+
+/* Backup automático en proceso */
+.bu-proceso { color: var(--texto-2, #64748b); font-size: 12px; }
