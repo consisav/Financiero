@@ -10066,3 +10066,63 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .cxi-vinc tr.cxi-pend td { background: #fff7ed; }
 .cxi-vinc tr.cxi-pend td.cxi-ok { box-shadow: inset 0 0 0 2px #f59e0b; border-radius: 6px; }
 .cxi-auto-g { color: var(--acento); }
+
+/* Integración con inventarios · Importaciones: todo en una pantalla (lista arriba, detalle abajo, un renglón por línea) */
+.cxi-imp { height: calc(100vh - 230px); min-height: 520px; gap: 6px; }
+.cxi-imp .cxi-kpis { gap: 6px; }
+.cxi-imp .cxi-kpis .ec-kpi { padding: 4px 10px; }
+.cxi-imp .cxi-kpis .ec-kpi b { font-size: 15px; }
+.cxi-imp .cxi-guia { font-size: 12px; }
+.cxi-imp .cxi-g { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+.cxi-imp .cxi-lista { max-height: 118px; overflow: auto; border: 1px solid var(--borde); border-radius: 8px; }
+.cxi-imp .cxi-lista table { font-size: 12.5px; }
+.cxi-imp .cxi-lista td, .cxi-imp .cxi-lista th { padding-top: 3px; padding-bottom: 3px; }
+.cxi-imp .cxi-det { overflow: hidden; padding: 8px 10px; gap: 6px; }
+.cxi-imp .cxi-det .pr-cab { padding: 4px 12px; flex: none; }
+.cxi-imp .cxi-det .pr-id { flex-direction: row; align-items: center; gap: 8px; }
+.cxi-imp .cxi-det .pr-id b { font-size: 16px; }
+.cxi-imp .cxi-det .pr-datos { flex-wrap: nowrap; overflow: hidden; }
+.cxi-imp .cxi-det .pr-datos span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cxi-imp .cxi-det > .cxi-tabla, .cxi-imp .cxi-ingreso { flex: 1; min-height: 0; }
+.cxi-imp .cxi-ingreso { gap: 6px; }
+.cxi-imp .cxi-ingreso > .cxi-tabla { flex: 1; min-height: 0; }
+.cxi-barra { display: flex; align-items: end; gap: 10px; flex: none; }
+.cxi-barra .cxi-bod { margin: 0; min-width: 220px; max-width: 300px; }
+.cxi-barra .cxi-bod select { height: 32px; }
+.cxi-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding-bottom: 4px; }
+.cxi-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--borde); white-space: nowrap; }
+.cxi-chip.ac { color: var(--acento); border-color: color-mix(in srgb, var(--acento) 35%, var(--borde)); background: color-mix(in srgb, var(--acento) 6%, #fff); }
+.cxi-chip.ro { color: #b42318; border-color: #f3c3bd; background: #fff5f4; }
+.cxi-chip.am { color: #9a5b00; border-color: #f5d49a; background: #fffaf0; }
+.cxi-barra .cxi-acc { padding-bottom: 1px; }
+.cxi-lin table { table-layout: fixed; }
+.cxi-lin th:nth-child(1), .cxi-lin td.cxi-n { width: 30px; color: var(--tenue); }
+.cxi-lin th:nth-child(2) { width: 38%; }
+.cxi-lin td.cxi-duca { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--texto-suave, #475467); }
+.cxi-lin td.cxi-pp { display: table-cell; }
+.cxi-lin td.cxi-pp .cin-ic { display: inline-flex; width: 18px; justify-content: center; vertical-align: middle; }
+.cxi-lin td.cxi-pp .cxi-prod { width: calc(100% - 22px); min-width: 0; height: 27px; vertical-align: middle; }
+.cxi-lin .cxi-pv { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cxi-lin.cxi-vinc th:nth-child(4), .cxi-lin.cxi-vinc td.cxi-ok { width: 104px; text-align: center; }
+.cxi-lin th.num, .cxi-lin td.num { width: 96px; }
+.cxi-lin th:nth-last-child(3) { width: 64px; }
+.cxi-lin td { height: 34px; }
+.cxi-lin tbody tr:hover td { background: color-mix(in srgb, var(--acento) 4%, transparent); }
+.cxi-lin tfoot td { position: sticky; bottom: 0; }
+@media (max-width: 1300px) { .cxi-imp .cxi-lista { max-height: 118px; } .cxi-lin th:nth-child(2) { width: 34%; } }
+@media (max-width: 1300px) {
+  .cxi-barra { flex-wrap: wrap; }
+  .cxi-barra .cxi-chips { order: 3; flex-basis: 100%; padding: 0; }
+  .cxi-lin th:nth-child(2) { width: 30%; }
+  .cxi-lin th.num, .cxi-lin td.num { width: 80px; }
+  .cxi-lin th:nth-last-child(3) { width: 46px; }
+  .cxi-lin.cxi-vinc th:nth-child(4), .cxi-lin.cxi-vinc td.cxi-ok { width: 74px; }
+  .cxi-ok-t { font-size: 10.5px; gap: 3px; }
+  .cxi-imp .cxi-det .pr-datos { flex-wrap: wrap; }
+}
+.cxi-lin .cxi-dsub { display: none; }
+@media (max-width: 1300px) {
+  .cxi-lin th:nth-child(2), .cxi-lin td.cxi-duca, .cxi-lin td.cxi-fh { display: none; }
+  .cxi-lin .cxi-dsub { display: block; padding-left: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cxi-lin td { height: auto; }
+}
