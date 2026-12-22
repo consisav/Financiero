@@ -335,3 +335,12 @@ supabase/pendientes/511_*.sql
 supabase/pendientes/531_archivos_sat_lote_organizaciones_4_y_7_parte_*.sql
 !supabase/pendientes/531_archivos_sat_lote_organizaciones_4_y_7_parte_1_de_*.sql
 !supabase/pendientes/531_archivos_sat_lote_organizaciones_4_y_7_parte_12_de_12.sql
+
+# Proveedores y liquidaciones de compras de las organizaciones 5 y 6 (Cooperativa-Consorcio: nombres, NIT y cuentas bancarias): solo local.
+supabase/pendientes/546_proveedores_parte_*.sql
+supabase/pendientes/550_liquidaciones_compras_parte_*.sql
+# Centros de costo, compras, detalle y detalle contable de las organizaciones 5 y 6 (Cooperativa-Consorcio): datos del cliente, solo local.
+supabase/pendientes/545_centros_costo_organizaciones_5_y_6.sql
+supabase/pendientes/547_compras_parte_*.sql
+supabase/pendientes/548_compras_detalle_parte_*.sql
+supabase/pendientes/549_compras_contable_parte_*.sql
