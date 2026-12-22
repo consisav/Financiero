@@ -170,16 +170,17 @@
       return filas.filter((x) => (f.estado === 'TODOS' || (f.estado === 'ACTIVOS') === activo(x)) && (!q || (op.buscar ? op.buscar(x, B) : `${x.codigo} ${x.nombre}`).toLowerCase().includes(q))); };
     function control(c, x) {
       const v = x?.[c.k] ?? c.def ?? '', dis = ed() && !(c.fijo && x?.id) ? '' : 'disabled', req = c.req ? 'required' : '';
-      if (c.tipo === 'select') { const ops = c.opciones(B, x); return `<select name="${c.k}" ${dis} ${req}>${c.vacio !== false ? '<option value=""></option>' : ''}${ops.map(([val, tx]) => `<option value="${esc(String(val))}" ${String(v) === String(val) ? 'selected' : ''}>${esc(tx)}</option>`).join('')}</select>`; }
+      if (c.tipo === 'select') { const ops = c.opciones(B, x); return `<select name="${c.k}" ${dis} ${req}>${c.vacio !== false ? `<option value="">${esc(c.vacioTexto || '')}</option>` : ''}${ops.map(([val, tx]) => `<option value="${esc(String(val))}" ${String(v) === String(val) ? 'selected' : ''}>${esc(tx)}</option>`).join('')}</select>`; }
       if (c.tipo === 'check') return `<input type="checkbox" name="${c.k}" ${(x ? x[c.k] : c.def) ? 'checked' : ''} ${dis}>`;
       if (c.tipo === 'area') return `<textarea name="${c.k}" rows="2" maxlength="${c.max || 500}" ${dis}>${esc(v)}</textarea>`;
       const t = { numero: 'type="number" step="any"', fecha: 'type="date"', hora: 'type="time"', color: 'type="color"' }[c.tipo] || 'type="text"';
       const vv = c.tipo === 'hora' ? String(v).slice(0, 5) : v;
       return `<input name="${c.k}" ${t} value="${esc(String(vv))}" ${c.max ? `maxlength="${c.max}"` : ''} ${c.ph ? `placeholder="${esc(c.ph)}"` : ''} ${dis} ${req}>`;
     }
+    const campo = (c, x) => `<label class="campo ${c.ancho || ''}${c.tipo === 'check' ? ' pc-check' : ''}"${c.ayuda && op.secciones ? ` title="${esc(c.ayuda)}"` : ''}>${c.tipo === 'check' ? `${control(c, x)} ${c.t}` : `<span>${c.t}${c.req ? ' *' : ''}</span>${control(c, x)}`}${c.ayuda && !op.secciones ? `<small class="tk-tenue">${c.ayuda}</small>` : ''}</label>`;
     function pintar() {
       const ls = visibles(), x = nuevo ? (op.nuevo ? op.nuevo(B, filas) : {}) : actual;
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-cat-c">
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-cat-c${op.secciones ? ' dr-cat-secc' : ''}">
         <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>
         ${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
         <div class="dr-cat-g">
@@ -187,8 +188,9 @@
             <tbody>${ls.map((y) => `<tr data-id="${y.id}" class="dr-fila${y.id === actual?.id && !nuevo ? ' actual' : ''}${activo(y) ? '' : ' dr-inactivo'}">${op.columnas.map(([, fn, cls]) => `<td class="${cls || ''}">${fn(y, B)}</td>`).join('')}</tr>`).join('')
               || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : nuevo && op.sugerirVacio ? op.sugerirVacio : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>
           <form class="dr-ficha" novalidate>${x ? `
-            <div class="cl-banda">${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</div>
-            <div class="dr-campos">${op.campos.map((c) => `<label class="campo ${c.ancho || ''}${c.tipo === 'check' ? ' pc-check' : ''}">${c.tipo === 'check' ? `${control(c, x)} ${c.t}` : `<span>${c.t}${c.req ? ' *' : ''}</span>${control(c, x)}`}${c.ayuda ? `<small class="tk-tenue">${c.ayuda}</small>` : ''}</label>`).join('')}</div>
+            <div class="cl-banda">${op.secciones ? `<i class="ti ${op.icono}" aria-hidden="true"></i>` : ''}<span>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</span>${op.chip ? op.chip(x) : ''}</div>
+            ${op.secciones ? op.secciones.map((g) => `<fieldset class="dr-sec"><legend><i class="ti ${g.icono}" aria-hidden="true"></i> ${g.t}</legend><div class="dr-sec-g">${g.campos.map((k) => (typeof k === 'function' ? k(x, B) : campo(op.campos.find((c) => c.k === k), x))).join('')}</div></fieldset>`).join('')
+              : `<div class="dr-campos">${op.campos.map((c) => campo(c, x)).join('')}</div>`}
             ${op.extraFicha ? op.extraFicha(x, B, ed(), nuevo) : ''}
             <p class="modal-error tk-error" role="alert"></p>
             ${ed() ? `<div class="dr-ficha-acc">${!nuevo && op.quitar !== false ? '<button type="button" class="boton secundario-sm" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>' : ''}${op.acciones && !nuevo ? op.acciones(x, B, ed()) : ''}
@@ -356,11 +358,24 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
       { k: 'capacidad_kg', t: 'Capacidad (kg)', tipo: 'numero' }, { k: 'capacidad_m3', t: 'Capacidad (m³)', tipo: 'numero' },
       { k: 'combustible', t: 'Combustible', tipo: 'select', texto: true, vacio: false, opciones: () => ['DIÉSEL', 'GASOLINA', 'GAS', 'ELÉCTRICO'].map((x) => [x, x]) },
       { k: 'rendimiento_km_galon', t: 'Rendimiento (km/galón)', tipo: 'numero' }, { k: 'km_actual', t: 'Kilometraje actual', tipo: 'numero' }, { k: 'proximo_servicio_km', t: 'Próximo servicio (km)', tipo: 'numero', nulo: true },
-      { k: 'bodega_id', t: 'Bodega móvil', tipo: 'select', opciones: (B) => B.bodegas.map((b) => [b.id, `${b.codigo} · ${b.nombre}`]), ayuda: 'Vacía: se crea sola al guardar.', ancho: 'dr-2' },
-      { k: 'seguro_aseguradora', t: 'Aseguradora', max: 60 }, { k: 'seguro_poliza', t: 'Póliza', max: 40 }, { k: 'seguro_vence', t: 'Seguro vence', tipo: 'fecha' }, { k: 'circulacion_vence', t: 'Tarjeta de circulación vence', tipo: 'fecha' },
+      { k: 'bodega_id', t: 'Bodega móvil', tipo: 'select', opciones: (B) => B.bodegas.map((b) => [b.id, `${b.codigo} · ${b.nombre}`]), vacioTexto: 'Automática', ayuda: 'Vacía: se crea sola al guardar, como «VEHÍCULO + placa».' },
+      { k: 'seguro_aseguradora', t: 'Aseguradora', max: 60 }, { k: 'seguro_poliza', t: 'Póliza', max: 40 }, { k: 'seguro_vence', t: 'Seguro vence', tipo: 'fecha' }, { k: 'circulacion_vence', t: 'Tarjeta circulación vence', tipo: 'fecha' },
       { k: 'gps_dispositivo', t: 'Dispositivo GPS / celular', max: 60 },
       { k: 'estado', t: 'Estado', tipo: 'select', texto: true, vacio: false, opciones: () => ['ACTIVO', 'TALLER', 'INACTIVO'].map((x) => [x, x]) },
-      { k: 'observaciones', t: 'Observaciones', tipo: 'area', ancho: 'dr-3' }],
+      { k: 'observaciones', t: 'Observaciones', tipo: 'area', ancho: 'dr-2' }],
+    // Ficha por secciones a 4 columnas: todos los datos a la vista sin desplazarse.
+    chip: (x) => `<span class="dr-chip dr-chip-${String(x.estado || 'ACTIVO').toLowerCase()}">${esc(x.estado || 'ACTIVO')}</span>`,
+    secciones: [
+      { t: 'Identificación', icono: 'ti-id', campos: ['codigo', 'placa', 'tipo', 'estado', 'marca', 'modelo', 'anio', 'color'] },
+      { t: 'Capacidad y consumo', icono: 'ti-package', campos: ['capacidad_kg', 'capacidad_m3', 'combustible', 'rendimiento_km_galon'] },
+      { t: 'Kilometraje y mantenimiento', icono: 'ti-gauge', campos: ['km_actual', 'proximo_servicio_km', (x) => {
+        const act = num(x.km_actual), prox = num(x.proximo_servicio_km), falta = prox - act;
+        if (!prox) return '<div class="campo dr-2 dr-km"><span>Faltan para el servicio</span><p class="tk-tenue">Escribe el próximo servicio para ver cuánto falta.</p></div>';
+        const pct = Math.max(0, Math.min(100, prox ? (act / prox) * 100 : 0)), cls = falta <= 0 ? ' dr-km-vencido' : falta < 1000 ? ' dr-km-pronto' : '';
+        return `<div class="campo dr-2 dr-km${cls}"><span>Faltan para el servicio</span><div class="dr-km-b"><div class="dr-km-barra"><b style="width:${pct.toFixed(0)}%"></b></div><strong>${falta <= 0 ? `Vencido hace ${cant(-falta)} km` : `${cant(falta)} km`}</strong></div></div>`;
+      }] },
+      { t: 'Seguro y documentos', icono: 'ti-shield-check', campos: ['seguro_aseguradora', 'seguro_poliza', 'seguro_vence', 'circulacion_vence'] },
+      { t: 'Bodega móvil y rastreo', icono: 'ti-building-warehouse', campos: ['bodega_id', 'gps_dispositivo', 'observaciones'] }],
     antes: (d) => { if (d.anio != null && (d.anio < 1950 || d.anio > 2100)) throw new Error('Revisa el año del vehículo.'); }
   });
 
