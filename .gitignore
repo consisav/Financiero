@@ -351,3 +351,29 @@ supabase/pendientes/551_fel_consisav_parte_*.sql
 
 # Clonador: registros locales de la copia de archivos.
 herramientas/clonar/*.log
+
+# Segundo lote de Cooperativa-Consorcio (organizaciones 5 y 6): parámetros, catálogo, bancos, cajas, tesorería, compras, SAT y partidas. Datos del cliente: solo local.
+supabase/pendientes/553_parametros*.sql
+supabase/pendientes/554_catalogo_contable*.sql
+supabase/pendientes/555_cuentas_bancarias*.sql
+supabase/pendientes/556_vendedores*.sql
+supabase/pendientes/557_catalogos_inventario*.sql
+supabase/pendientes/558_catalogos_inventario_2*.sql
+supabase/pendientes/559_personas*.sql
+supabase/pendientes/560_cajas*.sql
+supabase/pendientes/561_documentos_cajas*.sql
+supabase/pendientes/562_cheques*.sql
+supabase/pendientes/563_depositos*.sql
+supabase/pendientes/564_notas_bancarias*.sql
+supabase/pendientes/565_conciliaciones*.sql
+supabase/pendientes/566_compras_notas*.sql
+supabase/pendientes/567_compras_cheques*.sql
+supabase/pendientes/568_facturas_venta*.sql
+supabase/pendientes/569_catalogos_y_cargas_sat*.sql
+supabase/pendientes/570_detalle_cargas_sat*.sql
+supabase/pendientes/571_ventas_sat_migradas*.sql
+supabase/pendientes/572_catalogos_partidas*.sql
+supabase/pendientes/573_partidas*.sql
+supabase/pendientes/574_saldos_cierre*.sql
+supabase/pendientes/575_cierres*.sql
+supabase/pendientes/576_movimientos_centros_costo*.sql
