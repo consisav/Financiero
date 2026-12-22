@@ -1,6 +1,5 @@
 -- Scripts 545 a 550 · Organizaciones 5 y 6 (Cooperativa-Consorcio): estructura que crean los scripts (columnas del sistema anterior e índices).
 -- Los scripts con los datos quedan en supabase/pendientes (los de proveedores y liquidaciones, solo locales). Cada uno vuelve a crear esta estructura si falta.
-create table if not exists public.tipos_cierre (
 alter table public.centros_costo add column if not exists nivel_anterior integer;
 alter table public.centros_costo add column if not exists integracion_anterior text;
 alter table public.centros_costo add column if not exists estado_anterior text;
@@ -8,7 +7,6 @@ alter table public.centros_costo add column if not exists creado_al_migrar boole
 alter table public.centros_costo add column if not exists tipo_cuenta_id bigint references public.tipos_cuenta (id) on delete set null;
 alter table public.centros_costo add column if not exists tipo_cuenta_anterior integer;
 alter table public.centros_costo add column if not exists proyecto_anterior integer;
-create table if not exists public.centros_cuentas (
 create index if not exists centros_cuentas_centro_idx on public.centros_cuentas (centro_id);
 create index if not exists centros_cuentas_cuenta_idx on public.centros_cuentas (cuenta_id);
 alter table public.tipos_cierre enable row level security;
