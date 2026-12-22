@@ -10210,3 +10210,4 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 .cbr-etapas small { color: var(--tenue); } .cbr-etapas i { color: var(--tenue); font-size: 11.5px; }
 .cbr-nada { margin: 10px 2px; color: var(--tenue); font-size: 12.5px; }
 @media (max-width: 1400px) { .cbr-lyt { grid-template-columns: 215px minmax(0, 1fr); } .cbr-v6 { padding: 4px 8px; } .cbr-v6 b { font-size: 13px; } .cbr-foto-t > small { display: none; } .cbr-fila { gap: 10px; font-size: 11.5px; } .cbr-k b { font-size: 16px; } .cbr-k > .ti { width: 28px; height: 28px; font-size: 17px; } .cbr-cab { gap: 10px; } .cbr-id { padding-right: 10px; } }
+.du-rev li.du-aviso { color: #9a6700; }

@@ -30,7 +30,7 @@
   const esEtq = (i) => ETQ.test(i.s) || (i.sz <= 6.6 && FIJO.test(i.s)) || /^(5[78]|59|6[012])\./.test(i.s);
   const numero = (t) => { const v = Number(String(t ?? '').replace(/,/g, '').trim()); return Number.isFinite(v) ? v : 0; };
   const fechaIso = (t) => { const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(t || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
-  const unir = (xs) => xs.sort((a, b) => a.y - b.y || a.x - b.x).map((i) => i.s).join(' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim();
+  const unir = (xs) => xs.sort((a, b) => a.y - b.y || a.x - b.x).reduce((t, i, k, l) => (k && i.y > l[k - 1].y + 2 && /[a-záéíóúñ]$/.test(l[k - 1].s) && /^[a-záéíóúñ]/.test(i.s) ? t + i.s : `${t} ${i.s}`), '').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim();
 
   function hojaAnalizable(items) {
     const etq = items.filter(esEtq), val = items.filter((i) => !esEtq(i));
@@ -88,7 +88,7 @@
   }
 
   const DOC_TIPO = { 380: 'Factura comercial', 705: 'Conocimiento de embarque', 714: 'Conocimiento de embarque (hijo)', 740: 'Guía aérea', 741: 'Guía aérea (hija)', 785: 'Manifiesto de carga', 861: 'Certificado de origen', 934: 'Esta declaración' };
-  const AUTORIDAD = { PROV: 'Proveedor', NAVI: 'Naviera / transportista', SATA: 'SAT · Aduanas' };
+  const AUTORIDAD = { PROV: 'Proveedor', PREX: 'Proveedor del exterior', NAVI: 'Naviera / transportista', SATA: 'SAT · Aduanas', ALMF: 'Almacén fiscal', AGEN: 'Agente aduanal', MAGA: 'MAGA', MSPA: 'Ministerio de Salud' };
   function documentosDe(H) {
     const col = H.anclas.filter((a) => /^54\.\d/.test(a.s)).sort((a, b) => a.x - b.x);
     if (!col.length) return [];
@@ -97,7 +97,7 @@
     const X = { 3: x(3), 4: x(4), 5: x(5), 6: x(6), 7: x(7), 8: x(8) };
     const enCol = (i, n) => X[n] != null && i.x >= X[n] - 8 && (X[n + 1] == null || i.x < X[n + 1] - 8 || n === 8);
     return H.filas(H.val.filter((v) => v.y > a541.y + 8 && v.y < fin - 1))
-      .filter((r) => r.items.length >= 3 && /^\d{3}$/.test(r.items[0].s) && Math.abs(r.items[0].x - a541.x) < 12)
+      .filter((r) => r.items.length >= 3 && /^\d{1,4}$/.test(r.items[0].s) && Math.abs(r.items[0].x - a541.x) < 12)
       .map((r) => {
         const it = r.items, cod = Number(it[0].s), aut = it.find((i) => enCol(i, 7))?.s || '';
         return { codigo: cod, tipo: DOC_TIPO[cod] || `Documento ${cod}`, numero: it[1]?.s || '', fecha: fechaIso(it.find((i) => enCol(i, 3))?.s), vence: fechaIso(it.find((i) => enCol(i, 4))?.s),
@@ -148,7 +148,7 @@
     const tg = (t) => d.tributos.find((x) => x.tipo === t)?.total || 0;
     const v = d.valores, out = [];
     const ok = (cond, texto) => out.push({ ok: !!cond, texto });
-    if (!d.numero) ok(false, 'No se encontró el número de DUCA');
+    if (!d.numero) out.push({ ok: !!d.correlativo, aviso: !!d.correlativo, texto: d.correlativo ? `Sin número de DUCA ni fecha de aceptación: la DUCA aún no ha sido aceptada (correlativo ${d.correlativo}). Al procesar la DUCA aceptada se completan.` : 'No se encontró el número de DUCA' });
     if (!d.lineas.length) ok(false, 'No se encontraron las mercancías (líneas)');
     if (d.lineas.length) {
       ok(cerca(s('valor'), v.transaccion), `Valor de transacción: líneas ${s('valor').toFixed(2)} · total ${v.transaccion.toFixed(2)}`);
@@ -275,7 +275,7 @@
           <tfoot><tr><td colspan="5">Totales</td><td class="num du-op">${m2(v.peso_neto)}</td><td class="num">${m2(v.transaccion)}</td><td class="num du-op">${m2(v.transporte)}</td><td class="num du-op">${m2(v.seguro)}</td><td class="num">${m2(v.aduana)}</td><td></td><td class="num">${m2(tg('DAI'))}</td><td class="num">${m2(tg('IVA'))}</td><td class="num">${m2(x.total_tributos)}</td></tr></tfoot></table></div>` },
         { k: 'documentos', t: '<i class="ti ti-files" aria-hidden="true"></i> Documentos', n: x.documentos.length, html: `<div class="du-tabla"><table><thead><tr><th>Código</th><th>Documento</th><th>Número</th><th>Fecha</th><th>Líneas</th><th>Emisor</th><th class="num">Monto</th></tr></thead>
           <tbody>${x.documentos.map((a) => `<tr><td>${a.codigo}</td><td>${esc(a.tipo)}</td><td>${esc(a.numero)}</td><td>${dia(a.fecha)}</td><td>${esc(a.lineas)}</td><td>${esc(a.autoridad_nombre)}</td><td class="num">${a.monto ? m2(a.monto) : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="tk-vacio">Sin documentos.</td></tr>'}</tbody></table></div>` },
-        { k: 'revision', t: '<i class="ti ti-checklist" aria-hidden="true"></i> Revisión', n: malos.length ? malos.length + ' ✗' : '✓', cls: malos.length ? 'mal' : 'bien', html: `<div class="du-dos"><div><ul class="du-rev">${ok.map((a) => `<li class="${a.ok ? 'du-ok' : 'pc-rojo'}"><i class="ti ${a.ok ? 'ti-check' : 'ti-x'}" aria-hidden="true"></i> ${esc(a.texto)}</li>`).join('')}</ul>
+        { k: 'revision', t: '<i class="ti ti-checklist" aria-hidden="true"></i> Revisión', n: malos.length ? malos.length + ' ✗' : '✓', cls: malos.length ? 'mal' : 'bien', html: `<div class="du-dos"><div><ul class="du-rev">${ok.map((a) => `<li class="${a.aviso ? 'du-aviso' : a.ok ? 'du-ok' : 'pc-rojo'}"><i class="ti ${a.aviso ? 'ti-info-circle' : a.ok ? 'ti-check' : 'ti-x'}" aria-hidden="true"></i> ${esc(a.texto)}</li>`).join('')}</ul>
           ${x.observaciones ? `<b class="du-sub">Observaciones</b><p class="du-obs">${esc(x.observaciones)}</p>` : ''}</div></div>` }];
       return { resumen, herr, tabs };
     }
@@ -366,6 +366,23 @@
     }
     // Aplica la DUCA a la póliza: encabezado (DUCA, proveedor, Incoterm, tasa, flete, seguro, BL) y los productos con su partida.
     // Lo que la DUCA aporta a la póliza: encabezado, partidas por crear y líneas.
+    // Aduana del catálogo: por código o por el nombre que corresponde al código SAT (GTPRQPQ = Puerto Quetzal…).
+    const ADUANA_CLAVE = [[/PRQ|PQZ|QTZ/, 'QUETZAL'], [/PBR|BRR/, 'BARRIOS'], [/STC|STO|SAN?TO/, 'SANTO TOM'], [/ACG|CEN/, 'CENTRAL'], [/AUR|AER|GUAAA/, 'A[EÉ]RE|AURORA'], [/TCU|TEC/, 'TEC[UÚ]N'], [/PDA|PEA/, 'PEDRO'], [/MEL/, 'MELCHOR'], [/MES/, 'MESILLA'], [/CAR/, 'CARMEN'], [/AGC|AGU/, 'AGUA CALIENTE'], [/VNU|VLN/, 'VALLE NUEVO'], [/SCR/, 'CRIST[OÓ]BAL'], [/EXP|EXR/, 'EXPRESS'], [/ZOL/, 'ZOLIC']];
+    function aduanaDe(B, x) {
+      const cods = [x.aduana_ingreso, x.aduana_destino, x.aduana_registro].filter(Boolean).map((c) => String(c).toUpperCase());
+      for (const c of cods) {
+        const a = B.aduanas.find((y) => String(y.codigo || '').toUpperCase() === c); if (a) return a;
+        const k = ADUANA_CLAVE.find(([re]) => re.test(c.replace(/^GT/, '')));
+        const b = k && B.aduanas.find((y) => new RegExp(k[1], 'i').test(y.nombre || '')); if (b) return b;
+      }
+      return null;
+    }
+    // Agente aduanal del catálogo: por código de declarante, NIT o nombre.
+    function agenteDe(B, x) {
+      const d = x.declarante || {}, n = (t) => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return (B.agentes || []).find((a) => (d.codigo && String(a.codigo ?? '') === String(d.codigo)) || (d.codigo && n(a.licencia) === n(d.codigo)) || (d.identificacion && n(a.nit) === n(d.identificacion))
+        || (d.nombre && n(a.nombre).length > 5 && n(a.nombre) === n(d.nombre))) || null;
+    }
     function deDuca(x, p = {}) {
       const B = base(), v = x.valores;
       const partidaDe = (cod) => { const d = digitos(cod); return B.partidas.find((a) => digitos(a.codigo) === d) || B.partidas.find((a) => digitos(a.codigo).length >= 8 && d.startsWith(digitos(a.codigo))); };
@@ -379,7 +396,7 @@
         factura_exterior: facturas.join(', ') || p.factura_exterior, pais_origen: x.exportador.pais || x.pais_procedencia || p.pais_origen,
         incoterm: B.incoterms.some((a) => a.codigo === v.incoterm) ? v.incoterm : p.incoterm, moneda_id: usd?.id || p.moneda_id, tipo_cambio: v.tasa || p.tipo_cambio,
         documento_transporte: bl?.numero || p.documento_transporte, flete_moneda: v.transporte, seguro_moneda: v.seguro,
-        aduana_id: B.aduanas.find((a) => [x.aduana_ingreso, x.aduana_destino].includes(a.codigo))?.id || p.aduana_id };
+        aduana_id: aduanaDe(B, x)?.id || p.aduana_id, agente_id: agenteDe(B, x)?.id || p.agente_id };
       return { B, v, partidaDe, nuevas, prov, bl, enc };
     }
     // Crea las partidas que faltan y guarda los productos de la DUCA como líneas de la póliza (reemplaza las que tenga).
@@ -389,7 +406,7 @@
       for (const cod of nuevas) {
         const l = x.lineas.find((a) => a.partida === cod), dai = l.tributos.find((a) => a.tipo === 'DAI')?.tasa || 0, iva = l.tributos.find((a) => a.tipo === 'IVA')?.tasa || 12, d = digitos(cod);
         const codigo = d.length >= 8 ? [d.slice(0, 4), d.slice(4, 6), d.slice(6, 8), d.slice(8)].filter(Boolean).join('.') : cod;
-        r = await sb.from('com_partidas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, codigo, descripcion: (l.descripcion || codigo).slice(0, 120), dai, iva, observaciones: `Creada desde la DUCA ${x.numero}` }).select('*').single();
+        r = await sb.from('com_partidas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, codigo, descripcion: (l.descripcion || codigo).slice(0, 120), dai, iva, observaciones: `Creada desde la DUCA ${x.numero || x.correlativo}` }).select('*').single();
         if (r.error) throw r.error; B.partidas.push(r.data);
       }
       if (borrar) { r = await sb.from('com_poliza_lineas').delete().eq('poliza_id', polizaId); if (r.error) throw r.error; }
@@ -402,8 +419,9 @@
       if (op.aplicar) return op.aplicar(x);
       if (p.estado !== 'REGISTRADA') return window.FIN.aviso('La póliza ya no está registrada');
       const { v, nuevas, prov, bl, enc } = deDuca(x, p);
-      const msg = [`¿Aplicar la DUCA ${x.numero} a la póliza ${p.numero}?`, '',
-        `Encabezado: ${x.tipo} ${x.numero}, fecha ${dia(x.fecha_aceptacion)}, proveedor ${x.exportador.nombre}${prov ? ' (del catálogo)' : ''}, Incoterm ${v.incoterm}, tasa ${v.tasa}, flete $ ${m2(v.transporte)}, seguro $ ${m2(v.seguro)}${bl ? `, BL ${bl.numero}` : ''}.`,
+      const ref = x.numero || `correlativo ${x.correlativo}`, ad = aduanaDe(base(), x), ag = agenteDe(base(), x);
+      const msg = [`¿Aplicar la DUCA ${ref} a la póliza ${p.numero}?`, '',
+        `Encabezado: ${x.tipo} ${ref}, fecha ${x.fecha_aceptacion ? dia(x.fecha_aceptacion) : 'sin aceptar'}, aduana ${ad ? ad.nombre : `${x.aduana_destino || x.aduana_ingreso || '—'} (no está en el catálogo)`}, agente ${ag ? ag.nombre : `${x.declarante?.nombre || '—'} (no está en el catálogo)`}, proveedor ${x.exportador.nombre}${prov ? ' (del catálogo)' : ''}, Incoterm ${v.incoterm}, tasa ${v.tasa}, flete $ ${m2(v.transporte)}, seguro $ ${m2(v.seguro)}${bl ? `, BL ${bl.numero}` : ''}.`,
         `Productos: ${x.lineas.length} línea(s) por $ ${m2(v.transaccion)}${actuales.length ? `; reemplazan las ${actuales.length} línea(s) que tiene ahora` : ''}.`,
         nuevas.length ? `Partidas nuevas en el catálogo: ${nuevas.join(', ')} (con el DAI y el IVA de la DUCA).` : 'Todas las partidas ya están en el catálogo.',
         v.otros ? `Otros gastos de la DUCA ($ ${m2(v.otros)}): regístralos en los gastos locales.` : ''].filter((a) => a !== '').join('\n');
