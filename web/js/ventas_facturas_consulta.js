@@ -23,7 +23,9 @@
       const [y, m] = fmt.hoy().split('-').map(Number); const k = y * 12 + (m - 1) - (String(org?.codigo) === '2' ? 2 : 0);
       return `${Math.floor(k / 12)}-${String(k % 12 + 1).padStart(2, '0')}-01`;
     };
-    const f = { cliente: '', vendedor: '', pago: '', desde: primeroDelMes(), hasta: fmt.hoy(), estado: 'TODAS', buscar: '', orden: 'fecha', dir: 'desc' };
+    // Fecha final por omisión: el último día del mes en curso.
+    const finDelMes = () => { const [y, m] = fmt.hoy().split('-').map(Number); return `${y}-${String(m).padStart(2, '0')}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`; };
+    const f = { cliente: '', vendedor: '', pago: '', desde: primeroDelMes(), hasta: finDelMes(), estado: 'TODAS', buscar: '', orden: 'fecha', dir: 'desc' };
     let facturas = [], vendedores = [], sel = null, consulta = 0, rango = null;
     let detalle = { lineas: [], conta: [], pagos: [] };
 
@@ -52,8 +54,8 @@
       const loc = ctx.sel.loc || 0;
       const v = await sb.from('vendedores').select('id, codigo, nombre').eq('localidad_id', loc).order('codigo');
       vendedores = v.data || [];
-      // Fecha inicial por omisión: el primer día del mes en curso (cada vez que se abre la pantalla o se cambia de empresa).
-      f.desde = primeroDelMes(); f.hasta = fmt.hoy();
+      // Fechas por omisión: del primer al último día del mes en curso (cada vez que se abre la pantalla o se cambia de empresa).
+      f.desde = primeroDelMes(); f.hasta = finDelMes();
       f.vendedor = '';
       pintarFiltros();
       await consultar();
@@ -278,7 +280,7 @@
     cont.addEventListener('click', (e) => {
       const q = e.target.closest('[data-consultar]');
       if (q) { location.hash = `#/facturacion/facturas-ventas/${q.dataset.consultar}`; return; }
-      if (e.target.closest('[data-ver-todos]') && rango) { f.desde = rango.desde; f.hasta = fmt.hoy(); sel = null; pintarFiltros(); return consultar(); }
+      if (e.target.closest('[data-ver-todos]') && rango) { f.desde = rango.desde; f.hasta = finDelMes(); sel = null; pintarFiltros(); return consultar(); }
       const th = e.target.closest('[data-ordenar]');
       if (th) { const campo = th.dataset.ordenar; f.dir = f.orden === campo && f.dir === 'desc' ? 'asc' : 'desc'; f.orden = campo; const o = ctx.pFil.querySelector('[name=orden]'); if (o) o.value = `${f.orden}:${f.dir}`; return pintarMaestro(); }
       const tr = e.target.closest('tr[data-factura]');
