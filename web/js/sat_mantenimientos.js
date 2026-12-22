@@ -294,4 +294,95 @@
     });
     iniciar();
   };
+
+  // ===================== 6. Errores FEL =====================
+  // Bitácora de envíos a COFIDI (sat_fel_procesos, migración 166): cada certificación, anulación o consulta queda registrada
+  // con su estado, el código HTTP, el motivo del error, la respuesta del certificador y el XML enviado. Solo consulta.
+  const EST_ERR = { ERROR: 'anulada', RECHAZADO: 'anulada', ENVIADO: 'pendiente', PREPARADO: 'pendiente', CERTIFICADO: 'aprobada', ANULADO: 'aprobada', ENCONTRADO: 'aprobada' };
+  const marcaErr = (e) => `<span class="pc-marca ${EST_ERR[e] || ''}">${esc(e === 'ENVIADO' ? 'SIN RESPUESTA' : e || '')}</span>`;
+  const PROC = { CERTIFICAR: 'Certificar', ANULAR: 'Anular', CONSULTAR: 'Consultar' };
+  // Motivo legible: el registrado, si no la pista de COFIDI, si no el código HTTP.
+  const motivoDe = (p) => p.motivo_error || p.hint || (p.estado === 'ENVIADO' ? 'Se envió y no hubo respuesta de COFIDI. Usa «Consultar en COFIDI» antes de volver a certificar.' : p.http_status && p.http_status !== 200 ? `COFIDI respondió HTTP ${p.http_status}.` : '');
+  const fmtXml = (t) => { const s = String(t || '').trim(); if (!s.startsWith('<')) return s; let n = 0; return s.replace(/>\s*</g, '>\n<').split('\n').map((l) => { if (/^<\//.test(l)) n = Math.max(0, n - 1); const r = '  '.repeat(n) + l; if (/^<[^!?/][^>]*[^/]>$/.test(l) && !/<\/[^>]+>$/.test(l)) n++; return r; }).join('\n'); };
+
+  window.PANTALLAS['sat-mant-errores'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Errores FEL', icono: 'ti-alert-triangle', clase: 'bk-movimientos bm-solo cx-rep pr-rep sm-fel', grupo: GRUPO });
+    const { sb } = ctx;
+    const f = { desde: mesAnterior(), hasta: hoy(), estado: 'ERRORES', proceso: '', buscar: '' };
+    let filas = [], sel = null, pest = 'error', cfg = null;
+    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    function filtros() {
+      const s = (n, l, ops) => `<label class="campo"><span>${l}</span><select name="${n}">${ops.map(([v, t]) => `<option value="${v}" ${f[n] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+      ctx.filtros(`<label class="campo"><span>Desde</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo"><span>Hasta</span><input type="date" name="hasta" value="${f.hasta}"></label>
+        ${s('estado', 'Estado', [['ERRORES', 'Errores y rechazos'], ['ERROR', 'Error'], ['RECHAZADO', 'Rechazado'], ['ENVIADO', 'Sin respuesta'], ['', 'Todos los envíos']])}${s('proceso', 'Proceso', [['', 'Todos'], ...Object.entries(PROC)])}
+        <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(f.buscar)}" placeholder="No. interno, NIT, motivo, usuario"></label>`, `<button type="button" class="boton secundario-sm" data-accion="refrescar"><i class="ti ti-refresh" aria-hidden="true"></i> Actualizar</button>${botonesExp}`);
+    }
+    async function cargar() {
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-alert-triangle'); return; }
+      filtros(); ctx.pDet.innerHTML = '<p class="vacio">Leyendo la bitácora de COFIDI…</p>';
+      try {
+        filas = await leerTodo(() => { let x = sb.from('sat_fel_procesos').select('id, proceso, origen, factura_venta_id, nota_venta_id, tipo_dte, no_interno, nit_emisor, gran_total, motivo, estado, http_status, resultado, hint, motivo_error, autorizacion, serie, numero_dte, creado_por_nombre, creado_en, enviado_en, respondido_en')
+          .eq('localidad_id', ctx.sel.loc).gte('creado_en', `${f.desde}T00:00:00-06:00`).lte('creado_en', `${f.hasta}T23:59:59-06:00`);
+          if (f.estado === 'ERRORES') x = x.in('estado', ['ERROR', 'RECHAZADO', 'ENVIADO']); else if (f.estado) x = x.eq('estado', f.estado);
+          if (f.proceso) x = x.eq('proceso', f.proceso);
+          return x.order('creado_en', { ascending: false }).order('id', { ascending: false }); });
+      } catch (e) { return faltaScript(ctx, e, '166 (FEL en línea con COFIDI)'); }
+      if (sel && !filas.some((p) => p.id === sel.id)) sel = null;
+      pintar();
+    }
+    const vis = () => filas.filter((p) => !f.buscar || `${p.no_interno} ${p.nit_emisor} ${motivoDe(p)} ${p.creado_por_nombre} ${p.tipo_dte} ${p.id}`.toLowerCase().includes(f.buscar.toLowerCase()));
+    function pintar() {
+      const vs = vis();
+      const errores = vs.filter((p) => p.estado === 'ERROR').length, rech = vs.filter((p) => p.estado === 'RECHAZADO').length, sinResp = vs.filter((p) => p.estado === 'ENVIADO').length;
+      cfg = { titulo: 'Errores FEL', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Errores FEL', archivo: `errores_fel_${f.hasta}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, `${vs.length} envíos`],
+        columnas: [col('Fecha', 'texto', 15), col('Proceso', 'texto', 10), col('Documento', 'texto', 9), col('Tipo', 'texto', 6), col('No. interno', 'texto', 11), col('Total', 'monto', 12), col('Estado', 'texto', 12), col('HTTP', 'texto', 6), col('Motivo del error', 'texto', 60), col('Usuario', 'texto', 18)],
+        filas: vs.map((p) => ({ id: p.id, valores: [fh(p.creado_en), PROC[p.proceso] || p.proceso, p.origen === 'NOTA' ? 'Nota' : 'Factura', p.tipo_dte || '', p.no_interno || '', r2(p.gran_total), p.estado, p.http_status ? String(p.http_status) : '', motivoDe(p), p.creado_por_nombre || ''] })) };
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ci-compacto">
+        <div class="ci-barra"><div class="ci-tit"><b>Errores FEL</b> <span>${esc(cfg.parametros.slice(1).join(' · '))}</span> <i class="ti ti-info-circle" title="Bitácora de envíos al certificador COFIDI: certificaciones, anulaciones y consultas. Elige un envío para ver el motivo, la respuesta de COFIDI y el XML enviado. Solo consulta." aria-hidden="true"></i></div>
+          <div class="ci-kpis"><span class="ci-k"><small>Errores</small> <b>${errores}</b></span><span class="ci-k"><small>Rechazados</small> <b>${rech}</b></span><span class="ci-k"><small>Sin respuesta</small> <b>${sinResp}</b></span><span class="ci-k ec-fin"><small>Envíos</small> <b>${vs.length}</b></span></div></div>
+        ${sel ? detalle() : ''}
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla sm-lista"><table><thead><tr>${cfg.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>
+        ${cfg.filas.slice(0, 600).map((r) => `<tr data-proc="${r.id}" class="${r.id === sel?.id ? 'cr-n2' : ''}${['ERROR', 'RECHAZADO'].includes(r.valores[6]) ? ' pr-alerta' : ''}" style="cursor:pointer">${r.valores.map((v, i) => (i === 6 ? `<td>${marcaErr(v)}</td>` : i === 5 ? `<td class="num">${fmt.monto(v)}</td>` : i === 8 ? `<td class="sm-motivo" title="${esc(v)}">${esc(v)}</td>` : `<td>${esc(String(v))}</td>`)).join('')}</tr>`).join('') || `<tr><td colspan="${cfg.columnas.length}" class="tk-vacio">${f.estado === 'ERRORES' ? 'Sin errores de COFIDI en el período.' : 'Sin envíos en el período.'}</td></tr>`}
+        ${cfg.filas.length > 600 ? `<tr><td colspan="${cfg.columnas.length}" class="tk-vacio">Se muestran 600 de ${cfg.filas.length}: el PDF y el Excel llevan todos.</td></tr>` : ''}</tbody></table></div></div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont);
+    }
+    function detalle() {
+      const p = sel;
+      const pre = (t, vacio) => (t ? `<div class="sm-pre-acc"><button type="button" class="boton secundario-sm" data-copiar><i class="ti ti-copy" aria-hidden="true"></i> Copiar</button></div><pre class="sm-pre">${esc(fmtXml(t))}</pre>` : `<p class="vacio sm-vacio">${vacio}</p>`);
+      const cuerpo = {
+        error: () => `<p class="cp-aviso sm-nota"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(motivoDe(p) || 'Sin motivo registrado.')}</p>
+          ${ficha([['Proceso', PROC[p.proceso] || p.proceso], ['Documento', `${p.origen === 'NOTA' ? 'Nota' : 'Factura'} ${p.no_interno || ''}`], ['Tipo DTE', p.tipo_dte ? `${p.tipo_dte} · ${TIPOS[p.tipo_dte] || ''}` : ''], ['NIT emisor', p.nit_emisor], ['Total', fmt.monto(p.gran_total)], ['Motivo de anulación', p.motivo],
+            ['Estado', p.estado], ['Código HTTP', p.http_status], ['Resultado de COFIDI', p.resultado], ['Pista de COFIDI', p.hint !== p.motivo_error ? p.hint : ''], ['Autorización', p.autorizacion], ['Serie', p.serie], ['Número DTE', p.numero_dte],
+            ['Preparado', fh(p.creado_en)], ['Enviado', fh(p.enviado_en)], ['Respondido', fh(p.respondido_en)], ['Usuario', p.creado_por_nombre], ['No. de envío', p.id]])}`,
+        respuesta: () => (p._det ? pre(p._det.respuesta, 'COFIDI no devolvió respuesta (sin conexión, tiempo agotado o error antes de enviar).') : '<p class="vacio">Leyendo…</p>'),
+        xml: () => (p._det ? pre(p._det.xml_dte, 'No se generó el XML (el error ocurrió al prepararlo).') : '<p class="vacio">Leyendo…</p>')
+      };
+      const P = [['error', 'Error'], ['respuesta', 'Respuesta de COFIDI'], ['xml', 'XML enviado']];
+      return `<section class="sm-det"><div class="sm-det-cab"><b>${esc(PROC[p.proceso] || p.proceso)} · ${esc(p.tipo_dte || '')} ${esc(p.no_interno || '')}</b> ${fh(p.creado_en)} ${marcaErr(p.estado)}
+          <span class="sm-acc"><button type="button" class="boton secundario-sm" data-accion="cerrar"><i class="ti ti-x" aria-hidden="true"></i> Cerrar</button></span></div>
+        <div class="sm-pest" role="tablist">${P.map(([k, t]) => `<button type="button" role="tab" aria-selected="${pest === k}" class="${pest === k ? 'activo' : ''}" data-pest="${k}">${esc(t)}</button>`).join('')}</div>
+        <div class="sm-cuerpo">${cuerpo[pest]()}</div></section>`;
+    }
+    async function abrir(id) {
+      sel = filas.find((p) => p.id === id); if (!sel) return;
+      pintar(); cont.querySelector('.sm-det')?.scrollIntoView({ block: 'nearest' });
+      if (!sel._det) {
+        const { data, error } = await sb.from('sat_fel_procesos').select('respuesta, xml_dte').eq('id', id).single();
+        if (error) return window.FIN.aviso(window.UI.traducirError(error));
+        if (sel?.id === id) { sel._det = data; pintar(); }
+      }
+    }
+    cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { f.buscar = e.target.value; pintar(); const i = cont.querySelector('[data-buscar]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } });
+    cont.addEventListener('change', (e) => { const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { sel = null; return cargar(); } const n = e.target.name; if (['desde', 'hasta', 'estado', 'proceso'].includes(n)) { f[n] = e.target.value; sel = null; cargar(); } });
+    cont.addEventListener('click', async (e) => {
+      const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg, ex.dataset.exp);
+      const cp = e.target.closest('[data-copiar]'); if (cp) { try { await navigator.clipboard.writeText(cp.closest('.sm-cuerpo').querySelector('pre').textContent); window.FIN.aviso('Copiado'); } catch (_) { window.FIN.aviso('No se pudo copiar'); } return; }
+      const pe = e.target.closest('[data-pest]'); if (pe) { pest = pe.dataset.pest; return pintar(); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion;
+      if (a === 'refrescar') return cargar();
+      if (a === 'cerrar') { sel = null; return pintar(); }
+      const tr = e.target.closest('tr[data-proc]'); if (tr) { pest = 'error'; abrir(Number(tr.dataset.proc)); }
+    });
+    iniciar();
+  };
 })();

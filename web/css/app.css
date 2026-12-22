@@ -10302,3 +10302,8 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
   .dr-cat-secc .dr-ficha .dr-ficha-acc { padding-top: 6px; }
 }
 @media (max-width: 700px) { .dr-sec-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Integraciones SAT · Errores FEL: motivo en una línea y respuesta / XML de COFIDI. */
+.sm-fel td.sm-motivo { max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-pre-acc { display: flex; justify-content: flex-end; }
+.sm-pre { margin: 0; max-height: 360px; overflow: auto; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo, #f6f8fb); font: 11.5px/1.45 Consolas, 'Courier New', monospace; white-space: pre-wrap; word-break: break-all; }

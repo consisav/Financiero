@@ -767,7 +767,8 @@ window.MODULOS = [
           { id: 'sat-mant-ids', nombre: 'IDs FEL', icono: 'ti-id', descripcion: 'ID reservados en el sistema anterior con su estado y el DTE que lo usó.' },
           { id: 'sat-mant-frases', nombre: 'Tipos de frase y escenarios', icono: 'ti-quote', descripcion: 'Tipos de frase FEL con sus escenarios, texto en el DTE y si es exento de IVA.' },
           { id: 'sat-mant-tipos-doc', nombre: 'Tipos de documento FEL', icono: 'ti-files', descripcion: 'Códigos de documento del sistema anterior con su tipo de DTE.' },
-          { id: 'sat-mant-conexion', nombre: 'Conexión del certificador', icono: 'ti-plug-connected', descripcion: 'Ambiente, URL e identificadores del web service del certificador; sin usuario ni contraseña.' }
+          { id: 'sat-mant-conexion', nombre: 'Conexión del certificador', icono: 'ti-plug-connected', descripcion: 'Ambiente, URL e identificadores del web service del certificador; sin usuario ni contraseña.' },
+          { id: 'sat-mant-errores', nombre: 'Errores FEL', icono: 'ti-alert-triangle', descripcion: 'Errores y rechazos de COFIDI al certificar, anular o consultar DTE, con el motivo, la respuesta del certificador y el XML enviado.' }
         ] }
       ],
       registros: [
