@@ -119,6 +119,15 @@
       if (i == null) i = filaSiguiente != null && lineas[filaSiguiente] && lineaVacia(lineas[filaSiguiente]) ? filaSiguiente : lineas.findIndex(lineaVacia);
       if (i < 0) { lineas.push(nuevaLinea()); i = lineas.length - 1; }
       const p = porCodigoProd(codigo) || L.buscar(productos, codigo);
+      // Texto que no es un código (sin dígitos o con espacios): es la descripción de un servicio o producto escrita en el código.
+      const txt = String(codigo || '').trim();
+      if (!p && txt && (!/\d/.test(txt) || /\s/.test(txt))) {
+        const x = lineas[i]; x.producto_id = null; x.producto_codigo = null; x.inventario = false;
+        x.descripcion = [x.descripcion, txt.toUpperCase()].filter((y) => String(y || '').trim()).join(' ');
+        lineaSel = i; repintar();
+        const d = ctx.pDet.querySelector(`tr[data-linea="${i}"] [data-l=descripcion]`); if (d) { d.focus(); d.setSelectionRange(d.value.length, d.value.length); }
+        return;
+      }
       if (!p || p.estado !== 'ACTIVO') {
         L.pitar(false); repintar();
         L.mensaje(ctx.pDet, p ? `${p.nombre} está inactivo` : `El código ${L.limpio(codigo)} no existe en el catálogo de productos`, 'error');
@@ -466,21 +475,21 @@
           <section class="bm-pestanas">
             <div class="bm-tabs-barra">
               <div class="rp-pestanas" role="tablist">${PESTANAS.map(([k, t, i]) => `<button type="button" role="tab" data-pestana="${k}" class="${pestana === k ? 'activa' : ''}" aria-selected="${pestana === k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}${k === 'DETALLE' ? ` <b>${lineas.length}</b>` : k === 'PAGOS' && pagos.length ? ` <b>${pagos.length}</b>` : ''}</button>`).join('')}</div>
-              <span class="vf-tab-acc">${pestana === 'CONTABLE' ? (() => { const t = v.transaccion_anterior != null ? transacciones.find((x) => Number(x.numero) === Number(v.transaccion_anterior)) : null; return `<span class="vf-transaccion" title="Transacción contable"><span class="vf-tr-rotulo">Transacción</span><b class="vf-tr-num">${v.transaccion_anterior != null ? esc(String(v.transaccion_anterior)) : '—'}</b><span class="vf-tr-desc">${esc(t?.descripcion || (v.transaccion_anterior != null ? 'Transacción del sistema anterior' : 'Sin transacción contable'))}</span><span class="vf-tr-cuadre" data-cuadre></span></span>`; })() : ''}${ed && pestana === 'DETALLE' ? '<button type="button" class="boton secundario-sm" data-accion="linea"><i class="ti ti-plus" aria-hidden="true"></i> Producto</button>' : ''}${ed && pestana === 'CONTABLE' ? '<button type="button" class="boton secundario-sm" data-accion="conta"><i class="ti ti-plus" aria-hidden="true"></i> Línea contable</button>' : ''}${pestana === 'PAGOS' && f && conRecibos && f.estado === 'FACTURADA' && Number(f.saldo) > 0 ? `<a class="boton secundario-sm" href="#/facturacion/recibos/factura-${f.id}" title="Nuevo recibo con esta factura"><i class="ti ti-receipt-2" aria-hidden="true"></i> Registrar recibo</a>` : ''}${ctx.admin && pestana === 'PAGOS' && (ed || puede) ? '<button type="button" class="boton secundario-sm" data-accion="pago"><i class="ti ti-plus" aria-hidden="true"></i> Pago manual</button>' : ''}</span>
+              <span class="vf-tab-acc">${pestana === 'CONTABLE' ? (() => { const t = v.transaccion_anterior != null ? transacciones.find((x) => Number(x.numero) === Number(v.transaccion_anterior)) : null; return `<span class="vf-transaccion" title="Transacción contable"><span class="vf-tr-rotulo">Transacción</span><b class="vf-tr-num">${v.transaccion_anterior != null ? esc(String(v.transaccion_anterior)) : '—'}</b><span class="vf-tr-desc">${esc(t?.descripcion || (v.transaccion_anterior != null ? 'Transacción del sistema anterior' : 'Sin transacción contable'))}</span><span class="vf-tr-cuadre" data-cuadre></span></span>`; })() : ''}${ed && pestana === 'DETALLE' ? '<button type="button" class="boton secundario-sm" data-accion="linea"><i class="ti ti-plus" aria-hidden="true"></i> Producto</button><button type="button" class="boton secundario-sm" data-accion="linea-servicio" title="Agrega una línea de servicio: se describe a mano y no descarga inventario"><i class="ti ti-plus" aria-hidden="true"></i> Servicio</button>' : ''}${ed && pestana === 'CONTABLE' ? '<button type="button" class="boton secundario-sm" data-accion="conta"><i class="ti ti-plus" aria-hidden="true"></i> Línea contable</button>' : ''}${pestana === 'PAGOS' && f && conRecibos && f.estado === 'FACTURADA' && Number(f.saldo) > 0 ? `<a class="boton secundario-sm" href="#/facturacion/recibos/factura-${f.id}" title="Nuevo recibo con esta factura"><i class="ti ti-receipt-2" aria-hidden="true"></i> Registrar recibo</a>` : ''}${ctx.admin && pestana === 'PAGOS' && (ed || puede) ? '<button type="button" class="boton secundario-sm" data-accion="pago"><i class="ti ti-plus" aria-hidden="true"></i> Pago manual</button>' : ''}</span>
             </div>
             <div class="bm-panel" data-panel="DETALLE" ${pestana === 'DETALLE' ? '' : 'hidden'}>
               <div class="vf-detalle">
                 ${ed ? window.LECTOR.barra({ placeholder: 'Escanee para vender (repetir suma 1)' }) : ''}
-                <div class="pc-lineas"><table class="vf-lineas"><thead><tr><th class="pc-n">#</th><th class="vf-c-prod">Producto</th><th>Descripción</th><th class="vf-c-tipo">Bien / servicio</th><th class="num vf-c-num">Cantidad</th><th class="num vf-c-num">Precio Q</th><th class="num vf-c-num">Total Q</th><th class="num vf-c-num">Precio MI</th><th class="num vf-c-num">Total MI</th><th class="vf-c-chk" title="Descarga del inventario">Inv.</th><th class="vf-c-chk" title="C.P.A.">CPA</th><th class="vf-c-fecha">Fecha comp.</th><th class="pq-x"></th></tr></thead>
+                <div class="pc-lineas"><table class="vf-lineas"><thead><tr><th class="pc-n">#</th><th class="vf-c-prod">Código</th><th class="vf-c-desc">Descripción del producto o servicio</th><th class="vf-c-tipo">Bien / servicio</th><th class="num vf-c-num">Cantidad</th><th class="num vf-c-num">Precio Q</th><th class="num vf-c-num">Total Q</th><th class="num vf-c-num">Precio MI</th><th class="num vf-c-num">Total MI</th><th class="vf-c-chk" title="Descarga del inventario">Inv.</th><th class="vf-c-chk" title="C.P.A.">CPA</th><th class="vf-c-fecha">Fecha comp.</th><th class="pq-x"></th></tr></thead>
                   <tbody>${lineas.map((x, i) => filaLinea(x, i, ed, tc)).join('') || '<tr><td colspan="13" class="tk-vacio">Sin productos.</td></tr>'}</tbody>
                   <tfoot><tr><td colspan="4">Totales</td><td class="num" data-calc="cant">${fmt.monto(lineas.reduce((t, x) => t + Number(x.cantidad || 0), 0))}</td><td></td><td class="num" data-calc="tq">${fmt.monto(total)}</td><td></td><td class="num" data-calc="tmi">${fmt.monto(total / tc)}</td><td colspan="4"></td></tr></tfoot></table></div>
                 <aside class="vf-lado vfd-lado" aria-label="Datos de la línea">${l ? `
                 <small>Línea ${lineaSel + 1}</small>
                 <label class="campo"><span>Unidad de medida</span><input data-lado="unidad_medida" value="${esc(l.unidad_medida || '')}" maxlength="60" ${dis}></label>
-                <label class="campo"><span>Lote</span><input data-lado="lote" list="vf-lotes" value="${esc(l.lote || '')}" maxlength="40" placeholder="Lote del inventario" ${dis}></label>
+                ${l.tipo === 'SERVICIO' ? '<p class="vf-serv-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Servicio: no lleva lote, registro sanitario ni vencimiento, y no descarga inventario.</p>' : `<label class="campo"><span>Lote</span><input data-lado="lote" list="vf-lotes" value="${esc(l.lote || '')}" maxlength="40" placeholder="Lote del inventario" ${dis}></label>
                 <label class="campo"><span>Registro sanitario</span><input data-lado="registro_sanitario" value="${esc(l.registro_sanitario || '')}" maxlength="60" ${dis}></label>
                 <label class="campo"><span>Fecha de vencimiento</span><input type="date" data-lado="fecha_vencimiento" value="${esc(l.fecha_vencimiento || '')}" ${dis}></label>
-                <label class="campo"><span>Fecha de fabricación</span><input type="date" data-lado="fecha_fabricacion" value="${esc(l.fecha_fabricacion || '')}" ${dis}></label>` : '<small>Sin línea</small>'}</aside>
+                <label class="campo"><span>Fecha de fabricación</span><input type="date" data-lado="fecha_fabricacion" value="${esc(l.fecha_fabricacion || '')}" ${dis}></label>`}` : '<small>Sin línea</small>'}</aside>
               </div>
               <datalist id="vf-lotes"></datalist><datalist id="vf-productos">${productos.filter((p) => p.estado !== 'INACTIVO').map((p) => `<option value="${esc(p.nombre)} — ${p.codigo}"></option>`).join('')}</datalist>
             </div>
@@ -697,15 +706,15 @@
       const tq = Number(x.cantidad || 0) * Number(x.precio || 0);
       return `<tr data-linea="${i}" class="${i === lineaSel ? 'actual' : ''}">
         <td class="pc-n">${i + 1}</td>
-        <td><div class="lov-campo"><input list="vf-productos" data-l="producto" value="${esc(x.producto_codigo != null ? String(x.producto_codigo) : '')}" placeholder="${ed ? 'Código' : ''}" aria-label="Producto de la línea ${i + 1}" ${dis}>${ed ? `<button type="button" class="icono-boton lov-btn" data-accion="lov-producto" data-lov-linea="${i}" title="Lista de productos" aria-label="Lista de productos de la línea ${i + 1}"><i class="ti ti-dots" aria-hidden="true"></i></button>` : ''}</div></td>
-        <td><input data-l="descripcion" value="${esc(x.descripcion || '')}" maxlength="300" ${dis}></td>
+        <td><div class="lov-campo"><input list="vf-productos" data-l="producto" value="${esc(x.producto_codigo != null ? String(x.producto_codigo) : '')}" placeholder="${ed ? (x.tipo === 'SERVICIO' ? 'Opcional' : 'Código') : ''}" aria-label="Código del producto de la línea ${i + 1}" ${dis}>${ed ? `<button type="button" class="icono-boton lov-btn" data-accion="lov-producto" data-lov-linea="${i}" title="Lista de productos" aria-label="Lista de productos de la línea ${i + 1}"><i class="ti ti-dots" aria-hidden="true"></i></button>` : ''}</div></td>
+        <td class="vf-c-desc"><textarea data-l="descripcion" rows="${x.tipo === 'SERVICIO' || String(x.descripcion || '').length > 60 ? 2 : 1}" maxlength="300" placeholder="${ed ? (x.tipo === 'SERVICIO' ? 'Describe el servicio que se factura' : 'Descripción del producto o servicio') : ''}" aria-label="Descripción de la línea ${i + 1}" ${dis}>${esc(x.descripcion || '')}</textarea></td>
         <td><select data-l="tipo" ${dis}>${['BIEN', 'SERVICIO'].map((y) => `<option ${x.tipo === y ? 'selected' : ''}>${y}</option>`).join('')}</select></td>
         <td class="num"><input type="number" step="any" min="0" data-l="cantidad" value="${esc(String(x.cantidad ?? ''))}" ${dis}></td>
         <td class="num"><input type="number" step="any" min="0" data-l="precio" value="${esc(String(x.precio ?? ''))}" ${dis}></td>
         <td class="num fuerte" data-tq>${fmt.monto(tq)}</td>
         <td class="num tk-tenue" data-pmi>${fmt.monto(Number(x.precio || 0) / tc)}</td>
         <td class="num tk-tenue" data-tmi>${fmt.monto(tq / tc)}</td>
-        <td class="vf-c-chk"><input type="checkbox" data-l="inventario" ${x.inventario ? 'checked' : ''} ${dis} aria-label="Descarga del inventario"></td>
+        <td class="vf-c-chk">${x.tipo === 'BIEN' && x.producto_id ? `<input type="checkbox" data-l="inventario" ${x.inventario ? 'checked' : ''} ${dis} aria-label="Descarga del inventario">` : `<span class="tk-tenue" title="${x.tipo === 'SERVICIO' ? 'Los servicios no descargan inventario' : 'Sin producto del catálogo: no descarga inventario'}">—</span>`}</td>
         <td class="vf-c-chk"><input type="checkbox" data-l="cpa" ${x.cpa ? 'checked' : ''} ${dis} aria-label="C.P.A."></td>
         <td><input type="date" data-l="fecha_compromiso" value="${esc(x.fecha_compromiso || '')}" ${dis}></td>
         <td class="pq-x">${ed ? `<button type="button" class="icono-boton" data-quitar-linea="${i}" aria-label="Quitar la línea ${i + 1}"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</td></tr>`;
@@ -739,7 +748,7 @@
         const x = lineas[Number(tr.dataset.linea)]; if (!x) return;
         const v = (k) => tr.querySelector(`[data-l=${k}]`);
         x.descripcion = v('descripcion').value; x.tipo = v('tipo').value; x.cantidad = Number(v('cantidad').value) || 0; x.precio = Number(v('precio').value) || 0;
-        x.inventario = v('inventario').checked; x.cpa = v('cpa').checked; x.fecha_compromiso = v('fecha_compromiso').value;
+        x.inventario = x.tipo === 'BIEN' && !!x.producto_id && !!v('inventario')?.checked; x.cpa = v('cpa').checked; x.fecha_compromiso = v('fecha_compromiso').value;
       });
       ctx.pDet.querySelectorAll('[data-lado]').forEach((inp) => { const x = lineas[lineaSel]; if (x) x[inp.dataset.lado] = inp.value; });
       ctx.pDet.querySelectorAll('tr[data-conta]').forEach((tr) => {
@@ -797,7 +806,7 @@
       const ls = lineas.filter((x) => x.descripcion.trim() || x.producto_id);
       if (!ls.length) { ir('DETALLE'); error.textContent = 'Agrega al menos un producto o servicio.'; return; }
       const mala = ls.findIndex((x) => !x.descripcion.trim() || !(x.cantidad > 0));
-      if (mala >= 0) { ir('DETALLE'); error.textContent = `Revisa la línea ${lineas.indexOf(ls[mala]) + 1}: necesita descripción y cantidad mayor que cero.`; return; }
+      if (mala >= 0) { ir('DETALLE'); error.textContent = `Revisa la línea ${lineas.indexOf(ls[mala]) + 1}: ${!ls[mala].descripcion.trim() ? 'escribe la descripción del producto o servicio' : 'la cantidad debe ser mayor que cero'}.`; ctx.pDet.querySelector(`tr[data-linea="${lineas.indexOf(ls[mala])}"] [data-l=${!ls[mala].descripcion.trim() ? 'descripcion' : 'cantidad'}]`)?.focus(); return; }
       const cs = conta.filter((x) => x.codigo || x.debe || x.haber);
       if (cs.some((x) => !x.cuenta_id)) { ir('CONTABLE'); error.textContent = 'Hay líneas del detalle contable sin una cuenta de movimiento válida.'; return; }
       const ps = pagos.filter((x) => !x.recibo_id && x.valor > 0);
@@ -816,7 +825,7 @@
           id = r.data.id;
         }
         const r1 = await sb.from('factura_venta_lineas').insert(ls.map((x, i) => ({ factura_id: id, linea: i + 1, producto_id: x.producto_id, producto_codigo: x.producto_codigo, descripcion: x.descripcion, tipo: x.tipo,
-          cantidad: x.cantidad, precio: x.precio, inventario: x.inventario, cpa: x.cpa, fecha_compromiso: x.fecha_compromiso || null, unidad_medida: x.unidad_medida || null, lote: x.lote || null,
+          cantidad: x.cantidad, precio: x.precio, inventario: x.tipo === 'BIEN' && !!x.producto_id && !!x.inventario, cpa: x.cpa, fecha_compromiso: x.fecha_compromiso || null, unidad_medida: x.unidad_medida || null, lote: x.lote || null,
           registro_sanitario: x.registro_sanitario || null, fecha_vencimiento: x.fecha_vencimiento || null, fecha_fabricacion: x.fecha_fabricacion || null })));
         if (r1.error) throw r1.error;
         if (cs.length) { const r2 = await sb.from('factura_venta_contable').insert(cs.map((x, i) => ({ factura_id: id, linea: i + 1, cuenta_id: x.cuenta_id, centro_id: x.centro_id, concepto: x.concepto || null, debe: x.debe, haber: x.haber, debe_mi: miConta(x, 'debe', Number(h.tipo_cambio || 1) || 1), haber_mi: miConta(x, 'haber', Number(h.tipo_cambio || 1) || 1) }))); if (r2.error) throw r2.error; }
@@ -915,6 +924,7 @@
       if (['consumidor_final', 'agente_retenedor', 'retencion_isr'].includes(n)) return repintar();
       if (n === 'tipo_precio_id') { leerTablas(); const tp = Number(e.target.value) || null; lineas.forEach((x) => { if (x.producto_id && tp) { const p = precioDe(x.producto_id, tp); if (p) x.precio = p; } }); return repintar(); }
       if (n === 'moneda_id') form.elements.tipo_cambio.value = ctx.moneda(Number(e.target.value))?.iso === 'GTQ' ? form.elements.tipo_cambio.value : ctx.moneda(Number(e.target.value))?.cambio || 1;
+      if (e.target.matches('tr[data-linea] [data-l=tipo]')) { leerTablas(); const x = lineas[Number(e.target.closest('tr').dataset.linea)]; if (x && x.tipo === 'SERVICIO') x.inventario = false; else if (x && x.producto_id) x.inventario = true; return repintar(); }
       const prod = e.target.closest('[data-l=producto]');
       if (prod && prod.dataset.leido) return;
       if (prod) {
@@ -922,8 +932,13 @@
         const tr = prod.closest('tr'); const x = lineas[Number(tr.dataset.linea)];
         const p = porCodigoProd(prod.value) || window.LECTOR.buscar(productos, prod.value);
         if (p) { llenarLinea(x, p, Number(form.elements.tipo_precio_id.value) || null); lineaSel = Number(tr.dataset.linea); return ponerLote(x).then(() => repintar()); }
-        x.producto_id = null; x.producto_codigo = Number(prod.value) || null;
-        return repintar();
+        x.producto_id = null; x.inventario = false;
+        const txt = prod.value.trim();
+        if (txt && !/^d+$/.test(txt)) { x.producto_codigo = null; x.descripcion = [x.descripcion, txt.toUpperCase()].filter((y) => String(y || '').trim()).join(' '); if (!String(x.descripcion).trim()) x.descripcion = txt.toUpperCase(); }
+        else x.producto_codigo = Number(txt) || null;
+        repintar();
+        if (txt && !/^d+$/.test(txt)) { const d = ctx.pDet.querySelector(`tr[data-linea="${tr.dataset.linea}"] [data-l=descripcion]`); if (d) { d.focus(); d.setSelectionRange(d.value.length, d.value.length); } }
+        return;
       }
       if (e.target.closest('[data-c=cuenta], [data-c=centro]')) { leerTablas(); return repintar(); }
       totalizar();
@@ -946,13 +961,14 @@
       const l = lineas[lineaSel]; const dis = editable() ? '' : 'disabled';
       if (lado && l) lado.innerHTML = `<small>Línea ${lineaSel + 1}</small>
         <label class="campo"><span>Unidad de medida</span><input data-lado="unidad_medida" value="${esc(l.unidad_medida || '')}" maxlength="60" ${dis}></label>
-        <label class="campo"><span>Lote</span><input data-lado="lote" list="vf-lotes" value="${esc(l.lote || '')}" maxlength="40" placeholder="Lote del inventario" ${dis}></label>
+        ${l.tipo === 'SERVICIO' ? '<p class="vf-serv-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Servicio: no lleva lote, registro sanitario ni vencimiento, y no descarga inventario.</p>' : `<label class="campo"><span>Lote</span><input data-lado="lote" list="vf-lotes" value="${esc(l.lote || '')}" maxlength="40" placeholder="Lote del inventario" ${dis}></label>
         <label class="campo"><span>Registro sanitario</span><input data-lado="registro_sanitario" value="${esc(l.registro_sanitario || '')}" maxlength="60" ${dis}></label>
         <label class="campo"><span>Fecha de vencimiento</span><input type="date" data-lado="fecha_vencimiento" value="${esc(l.fecha_vencimiento || '')}" ${dis}></label>
-        <label class="campo"><span>Fecha de fabricación</span><input type="date" data-lado="fecha_fabricacion" value="${esc(l.fecha_fabricacion || '')}" ${dis}></label>`;
+        <label class="campo"><span>Fecha de fabricación</span><input type="date" data-lado="fecha_fabricacion" value="${esc(l.fecha_fabricacion || '')}" ${dis}></label>`}`;
       listaLotes(l);
     });
     cont.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && e.target.matches('tr[data-linea] [data-l=descripcion]')) { e.preventDefault(); e.target.closest('tr').querySelector('[data-l=cantidad]')?.select(); return; }
       if (e.key === 'Enter' && e.target.matches('tr[data-linea] [data-l=producto]')) { e.preventDefault(); const c = e.target.value; if (!c.trim()) return; e.target.dataset.leido = '1'; e.target.value = ''; const i = lecturasPend ? null : Number(e.target.closest('tr').dataset.linea); lecturasPend++; enCola(() => leerEnFila(i, c).finally(() => { lecturasPend--; })); return; }
       if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); }
     });
@@ -984,6 +1000,7 @@
       if (a === 'modificar') { modificando = true; return repintar(); }
       if (a === 'cancelar') return abrir(actual);
       if (a === 'ot-quitar') { otSel = null; return repintar(); }
+      if (a === 'linea-servicio') { leerTablas(); const v0 = lineas.findIndex((y) => lineaVacia(y)); if (v0 >= 0) lineas.splice(v0, 1); lineas.push({ ...nuevaLinea(), tipo: 'SERVICIO', inventario: false }); lineaSel = lineas.length - 1; repintar(); return ctx.pDet.querySelector(`tr[data-linea="${lineaSel}"] [data-l=descripcion]`)?.focus(); }
       if (a === 'linea') { leerTablas(); lineas.push(nuevaLinea()); lineaSel = lineas.length - 1; repintar(); return ctx.pDet.querySelector(`tr[data-linea="${lineaSel}"] [data-l=producto]`)?.focus(); }
       if (a === 'conta') { leerTablas(); conta.push({ cuenta_id: null, centro_id: null, concepto: '', debe: 0, haber: 0 }); return repintar(); }
       if (a === 'pago') { leerTablas(); pagos.push({ fecha: fmt.hoy(), forma: 'EFECTIVO', documento: '', banco: '', valor: 0 }); return repintar(); }
