@@ -2881,7 +2881,95 @@
     "—",
     "Se marca en la lista y en el detalle."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "EMP1 · {empresa}",
+    "Empresa y organización de la consulta."
+   ],
+   [
+    "Tipo de persona",
+    "Cliente",
+    "Limita a un tipo (cliente, paciente, empleado…) o Todos."
+   ],
+   [
+    "Estado",
+    "ACTIVAS",
+    "TODAS, ACTIVAS o INACTIVAS."
+   ],
+   [
+    "Documento",
+    "Posibles duplicados",
+    "Todos, Con DPI, Sin DPI, Con NIT, Sin NIT o Posibles duplicados."
+   ],
+   [
+    "Registradas en",
+    "Toda la organización",
+    "Toda la organización ({organizacion}) o solo esta empresa."
+   ],
+   [
+    "Ordenar por",
+    "Nombre A-Z",
+    "Código, nombre, ingreso o nacimiento."
+   ],
+   [
+    "Buscar",
+    "1234567-8",
+    "Nombre, DPI, NIT, código o teléfono."
+   ],
+   [
+    "Ver ficha",
+    "Botón",
+    "Abre la persona en Datos Personas para corregirla o inactivarla."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Consulta Personas",
+   "columnas": [
+    "Tipo",
+    "Código",
+    "Nombre",
+    "DPI",
+    "NIT",
+    "Coincide en"
+   ],
+   "filas": [
+    [
+     "Persona",
+     "1001",
+     "Juan Pérez",
+     "2456 78901 0101",
+     "1234567-8",
+     "(persona elegida)"
+    ],
+    [
+     "Persona",
+     "1002",
+     "JUAN PEREZ",
+     "—",
+     "1234567-8",
+     "NIT"
+    ],
+    [
+     "Persona",
+     "1187",
+     "Juan Antonio Pérez",
+     "2456 78901 0101",
+     "—",
+     "DPI"
+    ],
+    [
+     "Cliente",
+     "C-0458",
+     "JUAN PÉREZ",
+     "—",
+     "1234567-8",
+     "NIT"
+    ]
+   ],
+   "nota": "Es la tabla «Posibles duplicados y clientes asociados» de la persona 1001. Antes de crear otra ficha, corrige o inactiva las duplicadas en Datos Personas y deja una sola con DPI y NIT."
+  }
  },
  "backup": {
   "puntos": [
@@ -3596,7 +3684,36 @@
     "PDF",
     "Define si «Imprimir» abre la impresión o descarga el archivo."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Organizaciones y localidades",
+   "tipo": "barras",
+   "unidad": "localidades",
+   "series": [
+    [
+     "{organizacion} · localidades",
+     4
+    ],
+    [
+     "ORGANIZACIÓN DEMO · localidades",
+     2
+    ],
+    [
+     "Localidades activas",
+     5
+    ],
+    [
+     "Localidades inactivas",
+     1
+    ]
+   ],
+   "puntos": [
+    "Muestra cuántas localidades tiene cada organización y cuántas están activas.",
+    "La suma por organización es el indicador «Localidades»: 6.",
+    "Una localidad inactiva no aparece en las listas de empresa; revisa que no tenga usuarios activos asignados."
+   ],
+   "nota": ""
+  }
  },
  "reporte-modulos": {
   "puntos": [
@@ -3792,7 +3909,44 @@
     "PDF",
     "Define si «Imprimir» abre la impresión o descarga el archivo."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Módulos y sub módulos",
+   "tipo": "barras",
+   "unidad": "opciones",
+   "series": [
+    [
+     "Contabilidad",
+     38
+    ],
+    [
+     "Caja y Bancos",
+     34
+    ],
+    [
+     "Facturación",
+     30
+    ],
+    [
+     "Nóminas",
+     28
+    ],
+    [
+     "Inventarios",
+     26
+    ],
+    [
+     "Compras",
+     24
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la cantidad de opciones (pantallas) de cada módulo.",
+    "Los módulos con más opciones requieren más cuidado al armar los roles.",
+    "Compárala con «Usuarios con acceso» para ver qué módulos usa más la empresa."
+   ],
+   "nota": "Extracto de los 6 módulos con más opciones de los 14 del sistema."
+  }
  },
  "reporte-roles": {
   "puntos": [
@@ -4031,7 +4185,44 @@
     "PDF",
     "Define si «Imprimir» abre la impresión o descarga el archivo."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Roles módulos",
+   "tipo": "barras",
+   "unidad": "usuarios",
+   "series": [
+    [
+     "Vendedor",
+     5
+    ],
+    [
+     "Bodeguero",
+     4
+    ],
+    [
+     "Contador",
+     3
+    ],
+    [
+     "Cajero",
+     2
+    ],
+    [
+     "Administrador",
+     2
+    ],
+    [
+     "Consulta",
+     2
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la cantidad de usuarios asignados al rol.",
+    "La suma es el indicador «Asignaciones»: 18 en 6 roles.",
+    "Un rol con muchos usuarios y permisos amplios (crear, modificar) es el primero que conviene revisar."
+   ],
+   "nota": ""
+  }
  },
  "reporte-usuarios": {
   "puntos": [
@@ -4267,7 +4458,36 @@
     "PDF",
     "Define si «Imprimir» abre la impresión o descarga el archivo."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Listado de usuarios",
+   "tipo": "barras",
+   "unidad": "usuarios",
+   "series": [
+    [
+     "Activos",
+     21
+    ],
+    [
+     "Inactivos",
+     3
+    ],
+    [
+     "{empresa}",
+     14
+    ],
+    [
+     "Otras localidades",
+     10
+    ]
+   ],
+   "puntos": [
+    "Las dos primeras barras dividen los usuarios por estado; las dos últimas por localidad.",
+    "Activos + inactivos = 24, el indicador «Usuarios».",
+    "Inactiva a tiempo a quien ya no labora en la empresa y revisa que cada usuario activo tenga rol."
+   ],
+   "nota": ""
+  }
  },
  "tickets-generacion": {
   "puntos": [
@@ -5262,7 +5482,102 @@
     "—",
     "Se marca en rojo y se cuenta en «vencidos»."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Organización",
+    "01 · {organizacion}",
+    "Organización de los tickets."
+   ],
+   [
+    "Localidad",
+    "Todas",
+    "Una localidad o todas."
+   ],
+   [
+    "Fecha inicial / Fecha final",
+    "01/{mes}/{anio} · {hoy}",
+    "Rango de fechas de los tickets."
+   ],
+   [
+    "Módulo",
+    "Caja y Bancos",
+    "Módulo del requerimiento o Todos."
+   ],
+   [
+    "Prioridad",
+    "2. Urgente",
+    "Filtra por prioridad."
+   ],
+   [
+    "Estado",
+    "4. EN PROCESO",
+    "Filtra por estado del ticket."
+   ],
+   [
+    "Ticket",
+    "T-0128",
+    "Ticket elegido en la lista para ver su seguimiento."
+   ],
+   [
+    "Observación",
+    "Se revisaron los extractos de octubre",
+    "Avance del trabajo; máximo 1,000 caracteres. Fecha y usuario ({usuario}) se graban solos."
+   ],
+   [
+    "Agregar observación",
+    "Botón",
+    "Guarda la observación en el historial del ticket."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Seguimiento",
+   "columnas": [
+    "#",
+    "Proceso u observación",
+    "Estado",
+    "Responsable",
+    "Fecha"
+   ],
+   "filas": [
+    [
+     "1",
+     "Revisar extractos bancarios de octubre",
+     "FINALIZADO",
+     "MLopez",
+     "13/11/{anio}"
+    ],
+    [
+     "2",
+     "Identificar movimientos sin partida",
+     "FINALIZADO",
+     "MLopez",
+     "14/11/{anio}"
+    ],
+    [
+     "3",
+     "Contabilizar notas de débito pendientes",
+     "EN PROCESO",
+     "MLopez",
+     "18/11/{anio}"
+    ],
+    [
+     "4",
+     "Validar conciliación con el usuario",
+     "PENDIENTE",
+     "JPerez",
+     "20/11/{anio}"
+    ],
+    [
+     "Obs.",
+     "Se revisaron los extractos de octubre; faltan 2 notas de débito por cargos bancarios",
+     "",
+     "{usuario}",
+     "14/11/{anio} 16:20"
+    ]
+   ],
+   "nota": "Ticket T-0128 «No cuadra la conciliación»: avance 2 de 4 procesos finalizados, entrega estimada 20/11/{anio} (En plazo)."
+  }
  },
  "tickets-cierre": {
   "puntos": [
@@ -5857,6 +6172,94 @@
     "PDF",
     "Salida de «Imprimir»."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Localidad",
+    "{empresa}",
+    "Una localidad o Todas."
+   ],
+   [
+    "Fecha inicial / Fecha final",
+    "01/{mes}/{anio} · {hoy}",
+    "Rango de fechas de los tickets."
+   ],
+   [
+    "Módulo",
+    "Todos",
+    "Todos, general o un módulo."
+   ],
+   [
+    "Prioridad",
+    "Todas",
+    "Filtra por prioridad."
+   ],
+   [
+    "Estado",
+    "Todos",
+    "Filtra por estado."
+   ],
+   [
+    "Usuario asignado",
+    "María López",
+    "Todos, Sin asignar o un usuario."
+   ],
+   [
+    "Ordenar por / Orden",
+    "Tiempo transcurrido · Descendente",
+    "Orden de la tabla."
+   ],
+   [
+    "Buscar",
+    "conciliación",
+    "Filtra por ticket, requerimiento o usuario."
+   ],
+   [
+    "Formato",
+    "PDF",
+    "PDF (tabla y gráficas) o EXCEL (.csv) al presionar «Imprimir»."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Visualización General",
+   "columnas": [
+    "Recurso asignado",
+    "Tickets",
+    "Abiertos",
+    "Cerrados",
+    "Vencidos"
+   ],
+   "filas": [
+    [
+     "MLopez",
+     "5",
+     "3",
+     "2",
+     "1"
+    ],
+    [
+     "JPerez",
+     "3",
+     "2",
+     "1",
+     "1"
+    ],
+    [
+     "Sin asignar",
+     "4",
+     "4",
+     "0",
+     "0"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "12",
+    "9",
+    "3",
+    "2"
+   ],
+   "nota": "Resume la gráfica «Tickets asignados por usuario»: 8 de 12 tickets asignados. Los 4 sin asignar deben pasar por Tickets › Asignación."
+  }
  }
 }

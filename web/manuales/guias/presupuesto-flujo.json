@@ -1255,7 +1255,123 @@
     "BORRADOR",
     "Solo en borrador se editan saldos y montos."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Empresa de la proyección."
+   ],
+   [
+    "Nombre *",
+    "Flujo 13 semanas desde 23/11/{anio}",
+    "Nombre con que se identifica la proyección."
+   ],
+   [
+    "Tipo",
+    "Semanal (13 semanas)",
+    "Semanal (13 semanas) o Mensual (12 meses)."
+   ],
+   [
+    "Fecha de inicio",
+    "23/11/{anio}",
+    "Primer día del horizonte; por omisión el próximo lunes."
+   ],
+   [
+    "Escenario",
+    "ESCENARIO BASE",
+    "Aplica sus factores a entradas y salidas."
+   ],
+   [
+    "Saldo mínimo de caja Q",
+    "Q 100,000.00",
+    "Umbral bajo el cual el período sale en rojo con aviso de déficit."
+   ],
+   [
+    "Saldo inicial",
+    "Q 198,325.40",
+    "Saldo de caja y bancos al día anterior al inicio («Saldo de bancos» lo propone)."
+   ],
+   [
+    "Monto del período (rubro manual)",
+    "Q 45,000.00",
+    "Planilla, impuestos o préstamos de cada semana; se guarda al salir de la celda."
+   ],
+   [
+    "Estado",
+    "BORRADOR",
+    "BORRADOR (editable), APROBADA o ANULADA."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Proyección de flujo",
+   "columnas": [
+    "Concepto",
+    "S1",
+    "S2",
+    "S3",
+    "Total"
+   ],
+   "filas": [
+    [
+     "Saldo inicial",
+     "Q 198,325.40",
+     "Q 163,325.40",
+     "Q 86,325.40",
+     ""
+    ],
+    [
+     "(+) COBROS A CLIENTES · automático",
+     "Q 25,000.00",
+     "Q 18,000.00",
+     "Q 42,000.00",
+     "Q 85,000.00"
+    ],
+    [
+     "(−) PAGOS A PROVEEDORES · automático",
+     "Q 45,000.00",
+     "Q 30,000.00",
+     "Q 20,000.00",
+     "Q 95,000.00"
+    ],
+    [
+     "(−) PLANILLA E IGSS · manual",
+     "Q 15,000.00",
+     "Q 45,000.00",
+     "Q 0.00",
+     "Q 60,000.00"
+    ],
+    [
+     "(−) IMPUESTOS (IVA e ISR) · manual",
+     "Q 0.00",
+     "Q 20,000.00",
+     "Q 0.00",
+     "Q 20,000.00"
+    ],
+    [
+     "Flujo neto",
+     "Q -35,000.00",
+     "Q -77,000.00",
+     "Q 22,000.00",
+     "Q -90,000.00"
+    ],
+    [
+     "Saldo final",
+     "Q 163,325.40",
+     "Q 86,325.40",
+     "Q 108,325.40",
+     ""
+    ]
+   ],
+   "totales": [
+    "Entradas / salidas de las 3 semanas",
+    "",
+    "",
+    "",
+    "Q 85,000.00 / Q 175,000.00"
+   ],
+   "nota": "Primeras tres semanas de la proyección. La S2 queda Q 13,674.60 bajo el mínimo de Q 100,000.00 por la planilla y los impuestos: adelanta cobros o mueve pagos antes de presionar «Aprobar»."
+  }
  },
  "aprobacion-presupuesto": {
   "puntos": [
@@ -1908,7 +2024,36 @@
     "Mes actual",
     "Define el mes y el acumulado."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Presupuesto vs. ejecutado",
+   "tipo": "barras",
+   "unidad": "%",
+   "series": [
+    [
+     "101 Ventas",
+     105
+    ],
+    [
+     "201 Sueldos",
+     100
+    ],
+    [
+     "305 Energía",
+     115
+    ],
+    [
+     "306 Mantenimiento",
+     106
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el % de ejecución acumulado a octubre de cada rubro.",
+    "En ingresos pasar de 100 % es bueno; en egresos es gasto de más: Energía (115.0 %) está fuera de meta.",
+    "Explica en el comité toda variación mayor al 10 % y ajusta el presupuesto de los meses restantes si hace falta."
+   ],
+   "nota": "En el reporte salen «Presupuestado vs. ejecutado por grupo» e «Ingresos presupuestados vs. ejecutados por mes (Q)»."
+  }
  },
  "estado-flujo-efectivo": {
   "puntos": [
@@ -2110,7 +2255,44 @@
     "Sí",
     "Incluye o quita las gráficas de la pantalla y de las salidas."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Estado de flujo de efectivo",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Actividades de operación",
+     29000
+    ],
+    [
+     "Actividades de inversión (salida)",
+     15000
+    ],
+    [
+     "Actividades de financiamiento",
+     0
+    ],
+    [
+     "Aumento neto de efectivo",
+     14000
+    ],
+    [
+     "Efectivo al inicio",
+     134325.4
+    ],
+    [
+     "Efectivo al final",
+     148325.4
+    ]
+   ],
+   "puntos": [
+    "Muestra de dónde vino y a dónde fue el efectivo de enero a octubre.",
+    "La operación generó Q 29,000.00 y la inversión consumió Q 15,000.00: el efectivo aumentó Q 14,000.00.",
+    "Efectivo al final (Q 148,325.40) = inicio (Q 134,325.40) + aumento (Q 14,000.00), igual al saldo de caja y bancos."
+   ],
+   "nota": "En el reporte la gráfica es «Flujo por actividad (Q)»; la inversión se dibuja en valor absoluto."
+  }
  },
  "flujo-proyectado-vs-real": {
   "puntos": [
@@ -2310,7 +2492,44 @@
     "Sí",
     "Incluye o quita las gráficas de la pantalla y de las salidas."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Flujo proyectado vs. real",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "S1 · entradas proyectadas",
+     25000
+    ],
+    [
+     "S1 · entradas reales",
+     22400
+    ],
+    [
+     "S2 · entradas proyectadas",
+     18000
+    ],
+    [
+     "S2 · entradas reales",
+     21500
+    ],
+    [
+     "S3 · entradas proyectadas",
+     42000
+    ],
+    [
+     "S3 · entradas reales",
+     39000
+    ]
+   ],
+   "puntos": [
+    "Compara, semana a semana, lo que se esperaba cobrar con lo que entró a caja y bancos.",
+    "En las tres semanas entraron Q 82,900.00 de Q 85,000.00 proyectados (Q 2,100.00 menos).",
+    "Si lo real queda abajo varias semanas seguidas, ajusta los supuestos de cobro de la siguiente proyección."
+   ],
+   "nota": "En el reporte salen «Entradas proyectadas vs. reales (Q)» y «Salidas proyectadas vs. reales (Q)»."
+  }
  },
  "indicadores-financieros": {
   "puntos": [
@@ -2478,7 +2697,40 @@
     "Sí",
     "Incluye o quita las gráficas de la pantalla y de las salidas."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Indicadores financieros",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Activo corriente",
+     1097000
+    ],
+    [
+     "Pasivo corriente",
+     457000
+    ],
+    [
+     "Inventarios",
+     365600
+    ],
+    [
+     "Efectivo",
+     198325.4
+    ],
+    [
+     "Capital de trabajo",
+     640000
+    ]
+   ],
+   "puntos": [
+    "Muestra las bases de los indicadores de liquidez.",
+    "Liquidez corriente = Q 1,097,000.00 ÷ Q 457,000.00 = 2.4; prueba ácida = (Q 1,097,000.00 − Q 365,600.00) ÷ Q 457,000.00 = 1.6.",
+    "Capital de trabajo = activo corriente − pasivo corriente = Q 640,000.00: hay holgura para cubrir las deudas de corto plazo."
+   ],
+   "nota": "En el reporte la gráfica es «Estructura: activo corriente, pasivo corriente y efectivo (Q)»."
+  }
  },
  "rubros-presupuesto": {
   "puntos": [

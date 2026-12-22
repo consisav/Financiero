@@ -2841,7 +2841,120 @@
     "Solo el administrador ve los botones de acción y edita; los demás solo consultan y exportan."
    ]
   ],
-  "notaElementos": "El ejercicio se cierra en Cierre Anual Fiscal y cada mes en Cierre Mensual; esta pantalla solo los consulta y abre años nuevos."
+  "notaElementos": "El ejercicio se cierra en Cierre Anual Fiscal y cada mes en Cierre Mensual; esta pantalla solo los consulta y abre años nuevos.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Empresa cuyos ejercicios y meses se muestran."
+   ],
+   [
+    "Año (Abrir ejercicio)",
+    "{anio}",
+    "Año que se registra como ejercicio ABIERTO; avisa si ya existe (solo administrador)."
+   ],
+   [
+    "Ejercicio",
+    "ABIERTO",
+    "Estado del año: ABIERTO o CERRADO (se cierra en Procesos › Cierre Anual Fiscal)."
+   ],
+   [
+    "Ene … Dic",
+    "✓ 118",
+    "✓ = mes cerrado y número de partidas vigentes; «·» = sin partidas."
+   ],
+   [
+    "Partidas",
+    "1,284",
+    "Partidas vigentes del año."
+   ],
+   [
+    "Resultado Q",
+    "Q 312,400.00",
+    "Resultado registrado al cerrar el ejercicio; vacío mientras está abierto."
+   ],
+   [
+    "Cerrado por",
+    "{usuario} 05/01/{anio}",
+    "Usuario y fecha del cierre del ejercicio."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Ejercicios y períodos contables",
+   "columnas": [
+    "Mes",
+    "Estado del mes",
+    "Partidas vigentes"
+   ],
+   "filas": [
+    [
+     "Enero",
+     "Cerrado ✓",
+     "102"
+    ],
+    [
+     "Febrero",
+     "Cerrado ✓",
+     "98"
+    ],
+    [
+     "Marzo",
+     "Cerrado ✓",
+     "110"
+    ],
+    [
+     "Abril",
+     "Cerrado ✓",
+     "104"
+    ],
+    [
+     "Mayo",
+     "Cerrado ✓",
+     "115"
+    ],
+    [
+     "Junio",
+     "Cerrado ✓",
+     "108"
+    ],
+    [
+     "Julio",
+     "Cerrado ✓",
+     "112"
+    ],
+    [
+     "Agosto",
+     "Cerrado ✓",
+     "109"
+    ],
+    [
+     "Septiembre",
+     "Cerrado ✓",
+     "106"
+    ],
+    [
+     "Octubre",
+     "Cerrado ✓",
+     "131"
+    ],
+    [
+     "Noviembre",
+     "Abierto",
+     "118"
+    ],
+    [
+     "Diciembre",
+     "Abierto",
+     "71"
+    ]
+   ],
+   "totales": [
+    "Ejercicio {anio} · ABIERTO",
+    "10 meses cerrados",
+    "1,284"
+   ],
+   "nota": "Es el detalle por mes de la fila {anio}. Cuando se cierren noviembre y diciembre en Cierre Mensual podrás cerrar el ejercicio en Cierre Anual Fiscal y se llenará «Resultado Q»."
+  }
  },
  "con-cuentas-integracion": {
   "puntos": [
@@ -4858,7 +4971,97 @@
     "—",
     "Deshace solo la última replicación aplicada a la empresa elegida."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Organización fuente",
+    "1 · {organizacion}",
+    "Organización de la empresa que tiene la nomenclatura modelo."
+   ],
+   [
+    "Empresa fuente",
+    "01 · {empresa}",
+    "Empresa cuya versión activa de la nomenclatura se copia."
+   ],
+   [
+    "Organización destino",
+    "1 · {organizacion}",
+    "Organización de las empresas que recibirán la nomenclatura."
+   ],
+   [
+    "De la empresa No.",
+    "02",
+    "Primera empresa del rango destino."
+   ],
+   [
+    "A la empresa No.",
+    "05",
+    "Última empresa del rango destino; la empresa fuente se omite."
+   ],
+   [
+    "Solo cuentas madres",
+    "Sin marcar",
+    "Marcada, copia solo las cuentas que tienen subcuentas."
+   ],
+   [
+    "Replicar parámetros",
+    "Botón",
+    "Copia además año y mes actual, cierres, períodos y meses contables."
+   ],
+   [
+    "Eliminar replicación · Empresa",
+    "03",
+    "Empresa a la que se le quita la nomenclatura o los parámetros replicados."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Nomenclatura",
+   "columnas": [
+    "Empresa destino",
+    "Versión anterior",
+    "Versión nueva",
+    "Cuentas copiadas",
+    "Cuentas madres"
+   ],
+   "filas": [
+    [
+     "02",
+     "v1",
+     "v2",
+     "412",
+     "120"
+    ],
+    [
+     "03",
+     "v1",
+     "v2",
+     "412",
+     "120"
+    ],
+    [
+     "04",
+     "—",
+     "v1",
+     "412",
+     "120"
+    ],
+    [
+     "05",
+     "—",
+     "v1",
+     "412",
+     "120"
+    ]
+   ],
+   "totales": [
+    "4 empresas destino",
+    "",
+    "",
+    "1,648",
+    "480"
+   ],
+   "nota": "Cada empresa destino recibe una versión nueva que queda activa; la anterior se conserva. Revisa el resultado en «Mensajes»."
+  }
  },
  "replicacion-centros": {
   "puntos": [
@@ -5071,7 +5274,97 @@
     "—",
     "Deshace solo la última replicación aplicada a la empresa elegida."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Organización fuente",
+    "1 · {organizacion}",
+    "Organización de la empresa que tiene el catálogo modelo."
+   ],
+   [
+    "Empresa fuente",
+    "01 · {empresa}",
+    "Empresa cuyo catálogo activo de centros de costo se copia."
+   ],
+   [
+    "Organización destino",
+    "1 · {organizacion}",
+    "Organización de las empresas destino."
+   ],
+   [
+    "De la empresa No.",
+    "02",
+    "Primera empresa del rango destino."
+   ],
+   [
+    "A la empresa No.",
+    "05",
+    "Última empresa del rango destino; la fuente se omite."
+   ],
+   [
+    "Solo centros mayores",
+    "Sin marcar",
+    "Marcada, copia solo los centros que agrupan a otros."
+   ],
+   [
+    "Replicar parámetros",
+    "Botón",
+    "Copia «Incluir centros de costo» de Parámetros generales."
+   ],
+   [
+    "Eliminar replicación · Empresa",
+    "03",
+    "Empresa a la que se le quitan los centros o los parámetros replicados."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Centros de costos",
+   "columnas": [
+    "Empresa destino",
+    "Versión anterior",
+    "Versión nueva",
+    "Centros copiados",
+    "Centros mayores"
+   ],
+   "filas": [
+    [
+     "02",
+     "v1",
+     "v2",
+     "18",
+     "4"
+    ],
+    [
+     "03",
+     "—",
+     "v1",
+     "18",
+     "4"
+    ],
+    [
+     "04",
+     "—",
+     "v1",
+     "18",
+     "4"
+    ],
+    [
+     "05",
+     "—",
+     "v1",
+     "18",
+     "4"
+    ]
+   ],
+   "totales": [
+    "4 empresas destino",
+    "",
+    "",
+    "72",
+    "16"
+   ],
+   "nota": "Después de replicar revisa los centros en Cuentas y CC › Centros de costos de cada empresa destino."
+  }
  },
  "partidas-contables": {
   "puntos": [
@@ -6005,7 +6298,100 @@
     "Resumido",
     "Detallado agrega las líneas contables de cada partida."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Empresa (localidad) cuyas partidas consultas."
+   ],
+   [
+    "Tipo de partida",
+    "PD · Partida de diario",
+    "Limita la lista a un tipo; «Todos» muestra todos."
+   ],
+   [
+    "Clasificación",
+    "PARTIDA DEL MES",
+    "Partida del mes, de apertura, de ajuste o de cierre."
+   ],
+   [
+    "Fecha inicial",
+    "01/09/{anio}",
+    "Desde qué fecha se listan las partidas."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Hasta qué fecha se listan."
+   ],
+   [
+    "Estado",
+    "POR APROBAR",
+    "Todas, vigentes, por aprobar, aprobadas, definitivas, anuladas o descuadradas."
+   ],
+   [
+    "Ordenar por",
+    "Fecha ↓",
+    "Orden de la lista por fecha, número o valor."
+   ],
+   [
+    "Buscar",
+    "aires",
+    "Filtra por partida, número anual, descripción, usuario, origen o tipo."
+   ],
+   [
+    "Formato de salida",
+    "Detallado",
+    "Al imprimir en PDF o generar Excel: Resumido (una fila por partida) o Detallado (con sus líneas)."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Consulta de Partidas",
+   "columnas": [
+    "Cuenta",
+    "Nombre de la cuenta",
+    "Centro",
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "6.1.5.03",
+     "Mantenimiento y reparaciones",
+     "01.01",
+     "Mantenimiento de aires acondicionados",
+     "Q 5,000.00",
+     ""
+    ],
+    [
+     "1.1.6.01",
+     "IVA crédito fiscal",
+     "",
+     "IVA 12 % factura de {proveedor}",
+     "Q 600.00",
+     ""
+    ],
+    [
+     "2.1.1.01",
+     "Proveedores",
+     "",
+     "Factura de {proveedor} por pagar",
+     "",
+     "Q 5,600.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total de la partida 11-45",
+    "",
+    "",
+    "Q 5,600.00",
+    "Q 5,600.00"
+   ],
+   "nota": "Es el detalle que aparece abajo al hacer clic en la partida 11-45 (estado Por aprobar). Para aprobarla presiona «Ver en Partidas contables»."
+  }
  },
  "presupuesto": {
   "puntos": [
@@ -7137,7 +7523,103 @@
     "Solo el administrador ve los botones de acción y edita; los demás solo consultan y exportan."
    ]
   ],
-  "notaElementos": "PDF y Excel exportan la conciliación cuando hay pares conciliados; si no, el listado de pares."
+  "notaElementos": "PDF y Excel exportan la conciliación cuando hay pares conciliados; si no, el listado de pares.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Empresa de la organización ({organizacion}) cuyos pares se mantienen."
+   ],
+   [
+    "Descripción",
+    "SERVICIOS ADMINISTRATIVOS",
+    "Nombre del par de cuentas recíprocas."
+   ],
+   [
+    "Localidad A",
+    "01 · {empresa}",
+    "Empresa que registra la cuenta por cobrar."
+   ],
+   [
+    "Cuenta A",
+    "1.1.3.06",
+    "Cuenta por cobrar intercompañía de la localidad A."
+   ],
+   [
+    "Localidad B",
+    "02 · SUCURSAL",
+    "Empresa que registra la cuenta recíproca por pagar."
+   ],
+   [
+    "Cuenta B",
+    "2.1.3.06",
+    "Cuenta por pagar intercompañía de la localidad B."
+   ],
+   [
+    "Activo",
+    "Sí",
+    "Solo los pares activos con ambas cuentas entran en la conciliación."
+   ],
+   [
+    "Conciliar al",
+    "30/11/{anio}",
+    "Fecha de corte de la conciliación (no acepta fechas futuras)."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Cuentas intercompañía",
+   "columnas": [
+    "Localidad",
+    "Cuenta",
+    "Nombre de la cuenta",
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "01 · {empresa}",
+     "1.1.3.06",
+     "Cuentas por cobrar intercompañía",
+     "Servicios administrativos a la sucursal",
+     "Q 12,500.00",
+     ""
+    ],
+    [
+     "01 · {empresa}",
+     "4.2.1.01",
+     "Ingresos por servicios",
+     "Servicios administrativos a la sucursal",
+     "",
+     "Q 12,500.00"
+    ],
+    [
+     "02 · SUCURSAL",
+     "6.1.6.01",
+     "Servicios administrativos",
+     "Cargo de la oficina central",
+     "Q 11,900.00",
+     ""
+    ],
+    [
+     "02 · SUCURSAL",
+     "2.1.3.06",
+     "Cuentas por pagar intercompañía",
+     "Cargo de la oficina central",
+     "",
+     "Q 11,900.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "Total de las dos partidas",
+    "Q 24,400.00",
+    "Q 24,400.00"
+   ],
+   "nota": "Cada empresa cuadra su partida, pero los saldos del par no se compensan: Q 12,500.00 contra Q −11,900.00 dejan la DIFERENCIA de Q 600.00. Al registrar la sucursal el cargo pendiente de Q 600.00, el par queda en CUADRA."
+  }
  },
  "con-revision-cierre": {
   "puntos": [
@@ -7338,7 +7820,50 @@
     "Un ejercicio cerrado da por cerrados sus doce meses."
    ]
   ],
-  "notaElementos": "Verificaciones: mes anterior cerrado, estado del mes, partidas descuadradas, sin aprobar, con menos de dos líneas, movimiento en cuentas que agrupan, movimientos bancarios, compras, facturas y planillas sin partida, recurrentes, cuotas de diferidos, reversión de provisiones e integraciones."
+  "notaElementos": "Verificaciones: mes anterior cerrado, estado del mes, partidas descuadradas, sin aprobar, con menos de dos líneas, movimiento en cuentas que agrupan, movimientos bancarios, compras, facturas y planillas sin partida, recurrentes, cuotas de diferidos, reversión de provisiones e integraciones.",
+  "resultado": {
+   "titulo": "Resultado del proceso · Revisión previa al cierre",
+   "puntos": [
+    "La revisión no modifica datos: lee el período elegido y deja un diagnóstico de las verificaciones con su estado (OK, PENDIENTE, ALERTA o INFORMATIVO).",
+    "Se actualizan los indicadores «Verificaciones», «Correctas», «Pendientes», «Alertas» y «Listo para cerrar».",
+    "Cada alerta o pendiente lleva en «Detalle» los números de partida o documentos que la causan; al resolverlos y volver a la revisión, el estado cambia a OK.",
+    "«Listo para cerrar» queda en Sí cuando no hay alertas y el mes anterior está cerrado; entonces puedes continuar en Contabilidad › Procesos › Cierre Mensual.",
+    "El PDF o el Excel queda como respaldo de la revisión, con las firmas de Contador y Revisado por."
+   ],
+   "columnas": [
+    "Indicador",
+    "Primera revisión",
+    "Después de corregir"
+   ],
+   "filas": [
+    [
+     "Verificaciones",
+     "14",
+     "14"
+    ],
+    [
+     "Correctas",
+     "11",
+     "14"
+    ],
+    [
+     "Pendientes",
+     "2",
+     "0"
+    ],
+    [
+     "Alertas",
+     "1",
+     "0"
+    ],
+    [
+     "Listo para cerrar",
+     "No",
+     "Sí"
+    ]
+   ],
+   "nota": "En el ejemplo se aprobó la partida 11-45 (la alerta) y se contabilizó el movimiento bancario sin partida (un pendiente); al volver a revisar noviembre todas las verificaciones quedaron en OK."
+  }
  },
  "con-mayorizacion": {
   "puntos": [
@@ -9248,7 +9773,47 @@
     "",
     "Si hay más filas, avisa: acorta el período o elige una cuenta."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Integración por cuenta",
+   "puntos": [
+    "Genera la integración de la cuenta: saldo anterior, cada partida del período con su saldo corrido y los totales; no modifica partidas ni saldos.",
+    "Sin cuenta elegida, el resultado agrupa todas las cuentas con movimiento y muestra cuántas son en el indicador «Cuentas».",
+    "El «Saldo actual» debe coincidir con el saldo de la cuenta en Libros contables › Libro mayor y en la Balanza de comprobación a la misma fecha.",
+    "Con «PDF» o «Excel» queda el respaldo de la integración para el expediente del cierre."
+   ],
+   "columnas": [
+    "Concepto",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Cuenta",
+     "{cuenta}"
+    ],
+    [
+     "Saldo anterior",
+     "Q 12,000.00"
+    ],
+    [
+     "Debe del período",
+     "Q 5,000.00"
+    ],
+    [
+     "Haber del período",
+     "Q 0.00"
+    ],
+    [
+     "Saldo actual",
+     "Q 17,000.00"
+    ],
+    [
+     "Partidas",
+     "1"
+    ]
+   ],
+   "nota": "Saldo actual = saldo anterior + debe − haber: Q 12,000.00 + Q 5,000.00 − Q 0.00 = Q 17,000.00."
+  }
  },
  "con-int-movimientos": {
   "puntos": [
@@ -9770,7 +10335,43 @@
     "Los montos se presentan en moneda local."
    ]
   ],
-  "notaElementos": "La casilla «Ver» funciona en ambas presentaciones; el documento se incluye en el PDF y el Excel solo en «Detallado por cuenta»."
+  "notaElementos": "La casilla «Ver» funciona en ambas presentaciones; el documento se incluye en el PDF y el Excel solo en «Detallado por cuenta».",
+  "resultado": {
+   "titulo": "Resultado del proceso · Integración de movimientos contables",
+   "puntos": [
+    "Genera el listado de movimientos de la cuenta con el documento que los originó (depósito, cheque, factura, caja, partida manual…) y su saldo corrido; no modifica datos.",
+    "Solo salen los tipos de documento marcados en «Módulos a desglosar»; el indicador «Movimientos» dice cuántos se ven de los leídos.",
+    "En «Resumido por documento» queda un renglón por documento agrupado por tipo, útil para cuadrar contra cada módulo.",
+    "Las líneas marcadas con «Ver» salen en el PDF o el Excel con su documento de origen debajo."
+   ],
+   "columnas": [
+    "Tipo de documento",
+    "Movimientos",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "DEP · Depósito",
+     "1",
+     "Q 3,450.00",
+     "Q 0.00"
+    ],
+    [
+     "CHQ · Cheque",
+     "1",
+     "Q 0.00",
+     "Q 4,480.00"
+    ]
+   ],
+   "totales": [
+    "Total del período",
+    "2",
+    "Q 3,450.00",
+    "Q 4,480.00"
+   ],
+   "nota": "Saldo actual = Q 25,300.00 + Q 3,450.00 − Q 4,480.00 = Q 24,270.00, el mismo del libro mayor de la cuenta {cuenta}."
+  }
  },
  "con-int-centro": {
   "puntos": [
@@ -10414,7 +11015,43 @@
     "Quetzales",
     "Los montos se presentan en moneda local."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Integración de movimientos por centro de costo",
+   "puntos": [
+    "Genera, por cada centro de costo (y sus subcentros), las cuentas con movimiento, sus documentos de origen y los totales por cuenta y por centro; no modifica datos.",
+    "Al final queda el «Resumen por tipo de documento» con la cantidad de movimientos y el monto de cada tipo.",
+    "Los movimientos sin centro no aparecen aquí: revísalos en Integración de movimientos contables o en Resultados por centro de costo («Sin centro»).",
+    "El PDF o el Excel sirve de soporte para el informe de gastos por área."
+   ],
+   "columnas": [
+    "Tipo de documento",
+    "Movimientos",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "POL · Partida contable",
+     "1",
+     "Q 5,000.00",
+     "Q 0.00"
+    ],
+    [
+     "CAJ · Caja chica",
+     "1",
+     "Q 269.79",
+     "Q 0.00"
+    ]
+   ],
+   "totales": [
+    "Total centro 01.01 · Gerencia",
+    "2",
+    "Q 5,269.79",
+    "Q 0.00"
+   ],
+   "nota": "El total del centro (Q 5,269.79) es la suma de las cuentas 6.1.3.01 Alquileres (Q 5,000.00) y 6.1.2.05 Gastos de caja chica (Q 269.79)."
+  }
  },
  "con-integraciones": {
   "puntos": [
@@ -10718,7 +11355,54 @@
     "—",
     "Existencias valuadas a costo promedio ponderado a la fecha."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Integraciones contables",
+   "puntos": [
+    "Compara, a la fecha «Al», el saldo de cada cuenta de control con el saldo de su auxiliar (bancos, clientes, proveedores, inventarios, IVA y sueldos) y marca CUADRA o DIFERENCIA.",
+    "El proceso no genera partidas: la diferencia se corrige contabilizando el documento pendiente desde su módulo o con una partida de ajuste en Contabilidad › Registros › Partidas › Partidas contables.",
+    "Después de corregir, vuelve a ejecutar la integración: la fila debe quedar en CUADRA con diferencia Q 0.00.",
+    "El PDF (con firmas) o el Excel queda como soporte del cierre mensual."
+   ],
+   "columnas": [
+    "Cuenta",
+    "Nombre de la cuenta",
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "4.1.2.01",
+     "Devoluciones y rebajas sobre ventas",
+     "Nota de crédito a {cliente} sin partida",
+     "Q 535.71",
+     ""
+    ],
+    [
+     "2.1.4.01",
+     "IVA débito fiscal",
+     "IVA 12 % de la nota de crédito",
+     "Q 64.29",
+     ""
+    ],
+    [
+     "1.1.2.01",
+     "Clientes",
+     "Nota de crédito a {cliente} sin partida",
+     "",
+     "Q 600.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total de la partida de ajuste",
+    "",
+    "Q 600.00",
+    "Q 600.00"
+   ],
+   "nota": "La diferencia de Q 600.00 en Cuentas por cobrar era una nota de crédito registrada en Facturación sin partida. Con el ajuste la cuenta 1.1.2.01 baja de Q 84,200.00 a Q 83,600.00, igual al auxiliar, y la integración queda en CUADRA."
+  }
  },
  "con-analisis-cuenta": {
   "puntos": [
@@ -10988,7 +11672,47 @@
     "—",
     "Al agrupar por centro, las líneas sin centro van en «Sin centro de costo»."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Análisis de cuenta",
+   "puntos": [
+    "Genera el análisis de la cuenta (y sus subcuentas) con el saldo inicial, los movimientos agrupados según «Agrupar por» y el saldo final; no modifica datos.",
+    "En «Detallado» cada grupo lleva sus movimientos con fecha, partida y concepto, y un subtotal.",
+    "El saldo final debe coincidir con el saldo de la cuenta en la Balanza de comprobación a la fecha «Al».",
+    "Sirve para explicar la composición de un saldo en auditoría o en el comité financiero."
+   ],
+   "columnas": [
+    "Concepto",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Cuenta",
+     "6.1.3.01 · Alquileres"
+    ],
+    [
+     "Saldo inicial",
+     "Q 2,000.00"
+    ],
+    [
+     "Debe del período",
+     "Q 15,000.00"
+    ],
+    [
+     "Haber del período",
+     "Q 0.00"
+    ],
+    [
+     "Saldo final",
+     "Q 17,000.00"
+    ],
+    [
+     "Grupos (meses)",
+     "3"
+    ]
+   ],
+   "nota": "Saldo final = Q 2,000.00 + Q 15,000.00 − Q 0.00 = Q 17,000.00: tres cuotas de alquiler de Q 5,000.00 (septiembre, octubre y noviembre)."
+  }
  },
  "libro-diario": {
   "puntos": [
@@ -11340,7 +12064,44 @@
     "Si el reporte es más largo, la pantalla muestra los primeros 2,000; el PDF y el Excel llevan el reporte completo."
    ]
   ],
-  "notaElementos": "El PDF del libro diario no lleva líneas de firma."
+  "notaElementos": "El PDF del libro diario no lleva líneas de firma.",
+  "grafica": {
+   "titulo": "Gráfica · Libro diario",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Junio",
+     268900
+    ],
+    [
+     "Julio",
+     295300
+    ],
+    [
+     "Agosto",
+     281750
+    ],
+    [
+     "Septiembre",
+     300120
+    ],
+    [
+     "Octubre",
+     334860
+    ],
+    [
+     "Noviembre",
+     312400
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el total del debe de las partidas del mes (igual al haber, porque cada partida cuadra).",
+    "Un mes mucho más alto suele indicar partidas de ajuste, reclasificaciones o cierres; revísalo antes de cerrar el período.",
+    "Noviembre coincide con el indicador «Total debe» del ejemplo: Q 312,400.00."
+   ],
+   "nota": "En pantalla la gráfica sale con la casilla «Gráficas» marcada: «Movimiento del libro diario por mes (debe, Q)»."
+  }
  },
  "libro-mayor": {
   "puntos": [
@@ -11665,7 +12426,44 @@
     "—",
     "Excluye las partidas de cierre (PCE) y apertura (PA) del ejercicio."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Libro mayor",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "1.1.1.02 Banco cuenta monetaria",
+     96450
+    ],
+    [
+     "2.1.1.01 Proveedores",
+     61200
+    ],
+    [
+     "1.1.2.01 Clientes",
+     58300
+    ],
+    [
+     "4.1.1.01 Ventas de productos",
+     52800
+    ],
+    [
+     "2.1.4.01 IVA débito fiscal",
+     6336
+    ],
+    [
+     "6.1.3.01 Alquileres",
+     5000
+    ]
+   ],
+   "puntos": [
+    "Muestra las cuentas con mayor movimiento del período (debe + haber).",
+    "Las cuentas de bancos, clientes y proveedores suelen encabezar la lista; una cuenta de gasto arriba merece revisión.",
+    "Usa el mayor de cada cuenta para explicar su movimiento: 6.1.3.01 Alquileres movió Q 5,000.00 y cerró en Q 17,000.00."
+   ],
+   "nota": "Corresponde a la gráfica «Cuentas con mayor movimiento en el período (debe + haber)» del reporte."
+  }
  },
  "balanza-de-comprobacion": {
   "puntos": [
@@ -12014,7 +12812,48 @@
     "—",
     "Siempre excluye las partidas de cierre (PCE) y apertura (PA) del ejercicio."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Balanza de comprobación",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Activo · debe",
+     3412600
+    ],
+    [
+     "Activo · haber",
+     3380300
+    ],
+    [
+     "Pasivo · debe",
+     1245000
+    ],
+    [
+     "Pasivo · haber",
+     1260300
+    ],
+    [
+     "Ingresos · haber",
+     1050400
+    ],
+    [
+     "Costos · debe",
+     620000
+    ],
+    [
+     "Gastos · debe",
+     413400
+    ]
+   ],
+   "puntos": [
+    "Compara el movimiento del período por clase de cuenta (nivel 1).",
+    "La suma de las barras de debe (Q 5,691,000.00) es igual a la de haber (Q 5,691,000.00): la balanza cuadra.",
+    "Ingresos − costos − gastos = Q 17,000.00, la utilidad del período."
+   ],
+   "nota": "En el reporte se ve como «Movimiento del período por clase de cuenta (Q)», con debe y haber lado a lado."
+  }
  },
  "libro-inventarios-balances": {
   "puntos": [
@@ -12310,7 +13149,43 @@
     "La sección de resultados excluye la partida PCR; el inventario excluye las partidas PCE y PA."
    ]
   ],
-  "notaElementos": "Este reporte no trae gráficas aunque la casilla esté marcada."
+  "notaElementos": "Este reporte no trae gráficas aunque la casilla esté marcada.",
+  "grafica": {
+   "titulo": "Gráfica · Libro de inventarios y balances",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Activo total",
+     2450800
+    ],
+    [
+     "Activo corriente",
+     980300
+    ],
+    [
+     "Activo no corriente",
+     1470500
+    ],
+    [
+     "Caja y bancos",
+     185640.25
+    ],
+    [
+     "Pasivo",
+     820400
+    ],
+    [
+     "Patrimonio",
+     1630400
+    ]
+   ],
+   "puntos": [
+    "Muestra la composición del inventario al 31/12/2025.",
+    "Activo (Q 2,450,800.00) = pasivo (Q 820,400.00) + patrimonio (Q 1,630,400.00).",
+    "Ayuda a verificar que el inventario coincide con la partida de apertura del año siguiente."
+   ]
+  }
  },
  "balance-general": {
   "puntos": [
@@ -12635,7 +13510,40 @@
     "—",
     "Excluye las partidas de cierre (PCE) y apertura (PA) del ejercicio."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Balance general",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Activo",
+     2483100
+    ],
+    [
+     "Activo corriente",
+     1012600
+    ],
+    [
+     "Activo no corriente",
+     1470500
+    ],
+    [
+     "Pasivo",
+     835700
+    ],
+    [
+     "Patrimonio (con resultado)",
+     1647400
+    ]
+   ],
+   "puntos": [
+    "Muestra la estructura financiera al 31/10/{anio}.",
+    "El activo se financia con pasivo (33.7 %) y patrimonio (66.3 %); un pasivo que crece más que el activo indica mayor endeudamiento.",
+    "Activo Q 2,483,100.00 = pasivo Q 835,700.00 + patrimonio Q 1,647,400.00."
+   ],
+   "nota": "En el reporte salen «Estructura financiera (Q)» y «Principales rubros (nivel 2)»."
+  }
  },
  "estado-de-resultados": {
   "puntos": [
@@ -12988,7 +13896,40 @@
     "—",
     "El % se calcula sobre la primera sección de ingresos (ventas netas)."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Estado de resultados",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Ingresos",
+     1050400
+    ],
+    [
+     "Costos",
+     620000
+    ],
+    [
+     "Utilidad bruta",
+     430400
+    ],
+    [
+     "Gastos de operación",
+     413400
+    ],
+    [
+     "Utilidad neta",
+     17000
+    ]
+   ],
+   "puntos": [
+    "Compara ingresos, costos y gastos del período enero–octubre.",
+    "Los costos son el 59.0 % de las ventas y los gastos el 39.4 %: el margen neto es de solo 1.6 %.",
+    "Ayuda a decidir dónde recortar: una reducción del 5 % en gastos de operación (Q 20,670.00) más que duplicaría la utilidad."
+   ],
+   "nota": "En el reporte salen «Ingresos y gastos por mes (Q)» y «Composición de costos y gastos»."
+  }
  },
  "estado-cambios-patrimonio": {
   "puntos": [
@@ -13215,7 +14156,36 @@
     "—",
     "Clases de naturaleza acreedora con PATRIMONIO o CAPITAL en el nombre o tipo; sus cuentas de nivel 2 forman las columnas."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Estado de cambios en el patrimonio",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Capital social",
+     1000000
+    ],
+    [
+     "Reserva legal",
+     55620
+    ],
+    [
+     "Utilidades acumuladas",
+     574780
+    ],
+    [
+     "Resultado no cerrado",
+     0
+    ]
+   ],
+   "puntos": [
+    "Muestra el patrimonio al 31/12/2025 por componente.",
+    "La suma de las barras es el patrimonio final: Q 1,630,400.00.",
+    "La reserva legal creció Q 15,620.00 (5 % del resultado de Q 312,400.00)."
+   ],
+   "nota": "Corresponde a la gráfica «Patrimonio final por componente (Q)»."
+  }
  },
  "estados-comparativos": {
   "puntos": [
@@ -13499,7 +14469,52 @@
     "El estado de resultados se calcula del 1 de enero a cada fecha sin la partida PCR."
    ]
   ],
-  "notaElementos": "Este comparativo no usa columnas escalonadas: muestra las dos fechas en columnas fijas."
+  "notaElementos": "Este comparativo no usa columnas escalonadas: muestra las dos fechas en columnas fijas.",
+  "grafica": {
+   "titulo": "Gráfica · Estados financieros comparativos",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Ingresos actual",
+     1050400
+    ],
+    [
+     "Ingresos 2025",
+     980000
+    ],
+    [
+     "Costos actual",
+     620000
+    ],
+    [
+     "Costos 2025",
+     577500
+    ],
+    [
+     "Gastos actual",
+     413400
+    ],
+    [
+     "Gastos 2025",
+     390000
+    ],
+    [
+     "Utilidad actual",
+     17000
+    ],
+    [
+     "Utilidad 2025",
+     12500
+    ]
+   ],
+   "puntos": [
+    "Pone lado a lado cada total de {anio} y de 2025 al 31/10.",
+    "Los ingresos crecieron 7.2 % y los costos 7.4 %: el margen bruto se mantiene.",
+    "La utilidad creció Q 4,500.00 (36.0 %) porque los gastos crecieron menos (6.0 %)."
+   ],
+   "nota": "En el reporte se ve como «Totales comparados (Q)»."
+  }
  },
  "resultados-centro-costo": {
   "puntos": [
@@ -13750,7 +14765,40 @@
     "—",
     "Excluye la partida PCR."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Resultados por centro de costo",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "02 Ventas · ingresos",
+     1050400
+    ],
+    [
+     "02 Ventas · costos y gastos",
+     788400
+    ],
+    [
+     "02 Ventas · resultado",
+     262000
+    ],
+    [
+     "01 Administración · gastos",
+     245000
+    ],
+    [
+     "Resultado total",
+     17000
+    ]
+   ],
+   "puntos": [
+    "Compara lo que genera y consume cada centro de costo.",
+    "Ventas deja Q 262,000.00 que cubren los Q 245,000.00 de gastos de Administración; el resultado total es Q 17,000.00.",
+    "Si «Sin centro» tuviera monto, asigna esos movimientos a un centro antes de presentar el informe."
+   ],
+   "nota": "En el reporte la gráfica es «Resultado por centro de costo (Q)»."
+  }
  },
  "presupuesto-vs-ejecutado": {
   "puntos": [
@@ -14018,7 +15066,36 @@
     "Resalta los rubros que superan el 105 % de lo presupuestado."
    ]
   ],
-  "notaElementos": "Este reporte no tiene «Alcance» ni «Solo aprobadas»: se calcula siempre por empresa desde Contabilidad › Registros › Presupuesto."
+  "notaElementos": "Este reporte no tiene «Alcance» ni «Solo aprobadas»: se calcula siempre por empresa desde Contabilidad › Registros › Presupuesto.",
+  "grafica": {
+   "titulo": "Gráfica · Presupuesto vs. ejecutado",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Ingresos · presupuestado",
+     1200000
+    ],
+    [
+     "Ingresos · ejecutado",
+     1050400
+    ],
+    [
+     "Gastos · presupuestado",
+     360000
+    ],
+    [
+     "Gastos · ejecutado",
+     300000
+    ]
+   ],
+   "puntos": [
+    "Compara por grupo lo presupuestado contra lo ejecutado en {anio}.",
+    "Los ingresos van al 87.5 % y los gastos al 83.3 % del presupuesto.",
+    "Una ejecución de ingresos por debajo de la de gastos es señal de alerta para el resto del año."
+   ],
+   "nota": "En el reporte la gráfica es «Presupuestado vs. ejecutado por grupo (Q)»."
+  }
  },
  "rep-integraciones": {
   "puntos": [
@@ -14313,7 +15390,44 @@
     "Existencias valuadas a costo promedio ponderado a la fecha."
    ]
   ],
-  "notaElementos": "Es la misma pantalla que Procesos › Integraciones contables, publicada en el menú de reportes."
+  "notaElementos": "Es la misma pantalla que Procesos › Integraciones contables, publicada en el menú de reportes.",
+  "grafica": {
+   "titulo": "Gráfica · Integraciones contables",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Bancos · contable",
+     198325.4
+    ],
+    [
+     "Bancos · auxiliar",
+     198325.4
+    ],
+    [
+     "CxC clientes · contable",
+     84200
+    ],
+    [
+     "CxC clientes · auxiliar",
+     83600
+    ],
+    [
+     "CxP proveedores · contable",
+     46330
+    ],
+    [
+     "CxP proveedores · auxiliar",
+     46330
+    ]
+   ],
+   "puntos": [
+    "Cada integración tiene dos barras: saldo contable y saldo del auxiliar.",
+    "Si las dos barras miden lo mismo la integración cuadra; en Cuentas por cobrar hay Q 600.00 de diferencia.",
+    "Resuelve las diferencias antes de cerrar el mes en Cierre Mensual."
+   ],
+   "nota": "En el reporte la gráfica es «Saldo contable vs. auxiliar (Q)»."
+  }
  },
  "bitacora-cierres": {
   "puntos": [
@@ -14527,7 +15641,40 @@
     "—",
     "Cada mes guarda la fecha de su último cierre y de su última reapertura (con su motivo); si se cerró, reabrió y volvió a cerrar, aparece el cierre vigente y la reapertura. El Detalle del cierre dice «Vigente» o «Reabierto después»."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Bitácora de cierres",
+   "tipo": "barras",
+   "unidad": "eventos",
+   "series": [
+    [
+     "Cierre de mes",
+     10
+    ],
+    [
+     "Reapertura de mes",
+     1
+    ],
+    [
+     "Partida automática (recurrente)",
+     4
+    ],
+    [
+     "Partida automática (reversión)",
+     2
+    ],
+    [
+     "Partida automática (diferencial cambiario)",
+     1
+    ]
+   ],
+   "puntos": [
+    "Cuenta los eventos de la bitácora por tipo en el año.",
+    "La suma es el indicador «Eventos»: 18.",
+    "Las reaperturas deben ser pocas y estar justificadas en «Detalle»; varias en el mismo mes indican cierres apresurados."
+   ],
+   "nota": "En el reporte la gráfica es «Eventos por tipo»."
+  }
  },
  "sintesis-cierres": {
   "puntos": [
@@ -14803,7 +15950,43 @@
     "",
     "Solo consulta: cierres migrados del sistema anterior."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Síntesis por cuenta",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Activo · saldo anterior",
+     2150000
+    ],
+    [
+     "Activo · débitos",
+     400000
+    ],
+    [
+     "Activo · créditos",
+     250000
+    ],
+    [
+     "Activo · saldo actual",
+     2300000
+    ],
+    [
+     "Activo corriente · saldo anterior",
+     900000
+    ],
+    [
+     "Activo corriente · saldo actual",
+     980000
+    ]
+   ],
+   "puntos": [
+    "Muestra cómo cambió el saldo de cada cuenta en el cierre de diciembre 2024.",
+    "Saldo actual = saldo anterior + débitos − créditos: Q 2,150,000.00 + Q 400,000.00 − Q 250,000.00 = Q 2,300,000.00.",
+    "Sirve para comparar el saldo guardado en el cierre con la balanza del mismo mes."
+   ]
+  }
  },
  "sintesis-centros": {
   "puntos": [
@@ -15111,6 +16294,42 @@
     "",
     "Solo consulta: cierres migrados del sistema anterior."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Síntesis por centro de costo",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "01.01 Gerencia · saldo del mes",
+     35000
+    ],
+    [
+     "01.02 Contabilidad · saldo del mes",
+     25000
+    ],
+    [
+     "01 Administración · saldo del mes",
+     60000
+    ],
+    [
+     "01.01 Gerencia · saldo actual",
+     345000
+    ],
+    [
+     "01.02 Contabilidad · saldo actual",
+     235000
+    ],
+    [
+     "01 Administración · saldo actual",
+     580000
+    ]
+   ],
+   "puntos": [
+    "Compara el saldo del mes y el saldo acumulado de cada centro en el cierre de noviembre 2024.",
+    "El centro mayor 01 suma a sus subcentros: Q 35,000.00 + Q 25,000.00 = Q 60,000.00 en el mes.",
+    "Ayuda a ver qué área consume más dentro de cada centro mayor."
+   ]
+  }
  }
 }

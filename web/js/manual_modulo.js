@@ -22,7 +22,7 @@
   // Generación con IA desde el visor (Edge Function con clave de Anthropic): apagada; los manuales
   // escritos viven en web/manuales/<módulo>.json y se completan con ejemplos de la información actual.
   const CON_IA = false;
-  const TIPO_ICONO = { elementos: 'ti-layout-list', parametros: 'ti-adjustments', registro: 'ti-forms', resultado: 'ti-notebook', reporte: 'ti-report-analytics', portada: 'ti-book', indice: 'ti-list', concepto: 'ti-route', pantalla: 'ti-app-window', pasos: 'ti-list-numbers', ejemplo: 'ti-table', consejos: 'ti-bulb', cierre: 'ti-flag', grupo: 'ti-folders', opcion: 'ti-app-window', desarrollo: 'ti-hourglass' };
+  const TIPO_ICONO = { elementos: 'ti-layout-list', parametros: 'ti-adjustments', registro: 'ti-forms', resultado: 'ti-notebook', reporte: 'ti-report-analytics', portada: 'ti-book', indice: 'ti-list', concepto: 'ti-route', pantalla: 'ti-app-window', pasos: 'ti-list-numbers', ejemplo: 'ti-table', consejos: 'ti-bulb', cierre: 'ti-flag', grupo: 'ti-folders', opcion: 'ti-app-window', desarrollo: 'ti-hourglass', faq: 'ti-help-circle', grafica: 'ti-chart-bar' };
 
   async function ejemplos(sb, loc) {
     const m = window.MANUAL._modulo;
@@ -159,22 +159,36 @@
 
   // Manual completo: portada, índice, conceptos, cada grupo del menú con cada opción (pantalla en vivo y paso a
   // paso), las opciones en desarrollo, la información actual, consejos y cierre.
+  // Cada diapositiva lleva su lugar en el menú del manual: sección (grupo del menú del módulo), subgrupo, opción y
+  // página (pestaña). Así el visor muestra la misma barra de menús del sistema y las pestañas de cada opción.
   function completo(m, estructura, escrito, guias, datos, v) {
     const d = [], vistos = new Set();
     const vacio = { titulo: '', columnas: [], filas: [] };
-    const dia = (o) => d.push({ subtitulo: '', puntos: [], pasos: [], ejemplo: vacio, nota: '', ...o });
+    let ctx = {};
+    const dia = (o, pag) => d.push({ subtitulo: '', puntos: [], pasos: [], ejemplo: vacio, nota: '', ...o, ...ctx, pag: pag || o.titulo });
     const esc0 = escrito?.diapositivas || [];
+    const preguntas = (escrito?.preguntas || []).map((x) => ({ ...x, p: llenar(x.p, v), r: llenar(x.r, v) }));
+    const secciones = [{ id: 'intro', nombre: 'Introducción', icono: 'ti-book' }];
+    // Introducción: portada, contenido, conceptos, información actual y buenas prácticas.
+    ctx = { sec: 'intro', sub: 'Presentación', op: 'intro|inicio', opNombre: 'Inicio' };
     const port = esc0.find((x) => x.tipo === 'portada');
-    dia({ tipo: 'portada', titulo: port?.titulo || `Módulo ${m.nombre}`, subtitulo: port?.subtitulo || m.descripcion || '', nota: `Manual opción por opción con ejemplos de ${v.empresa} · ${v.organizacion}` });
-    dia({ tipo: 'indice', titulo: 'Contenido', puntos: estructura.map((g) => `${g.grupo}: ${[...g.subgrupos.flatMap((s) => s.pantallas.map((p) => p.nombre)), ...g.opciones].filter((x, i, a) => a.indexOf(x) === i).join(', ')}`) });
-    esc0.filter((x) => x.tipo === 'concepto').forEach((x) => dia({ ...x, pasos: (x.pasos || []).map((t) => llenar(t, v)), puntos: (x.puntos || []).map((t) => llenar(t, v)) }));
+    dia({ tipo: 'portada', titulo: port?.titulo || `Módulo ${m.nombre}`, subtitulo: port?.subtitulo || m.descripcion || '', nota: `Manual opción por opción con ejemplos de ${v.empresa} · ${v.organizacion}` }, 'Portada');
+    dia({ tipo: 'indice', titulo: 'Contenido', puntos: estructura.map((g) => `${g.grupo}: ${[...g.subgrupos.flatMap((s) => s.pantallas.map((p) => p.nombre)), ...g.opciones].filter((x, i, a) => a.indexOf(x) === i).join(', ')}`) }, 'Contenido');
+    const conceptos = esc0.filter((x) => x.tipo === 'concepto');
+    ctx = { sec: 'intro', sub: 'Conceptos', op: 'intro|conceptos', opNombre: 'Conceptos del módulo' };
+    conceptos.forEach((x) => dia({ ...x, pasos: (x.pasos || []).map((t) => llenar(t, v)), puntos: (x.puntos || []).map((t) => llenar(t, v)) }));
     estructura.forEach((g) => {
-      const pants = g.subgrupos.flatMap((s) => s.pantallas);
-      dia({ tipo: 'grupo', titulo: g.grupo, subtitulo: `${m.corto} › ${g.grupo}`, puntos: [...g.subgrupos.map((s) => `${s.subgrupo}: ${s.pantallas.map((p) => p.nombre).join(', ')}`), ...(g.opciones.length ? [`En desarrollo: ${g.opciones.join(', ')}`] : [])] });
-      pants.forEach((p) => {
+      secciones.push({ id: g.id, nombre: g.grupo, icono: g.icono || TIPO_ICONO.grupo });
+      ctx = { sec: g.id, sub: 'General', op: `${g.id}|general`, opNombre: `Vista general de ${g.grupo}` };
+      dia({ tipo: 'grupo', titulo: g.grupo, subtitulo: `${m.corto} › ${g.grupo}`, puntos: [...g.subgrupos.map((s) => `${s.subgrupo}: ${s.pantallas.map((p) => p.nombre).join(', ')}`), ...(g.opciones.length ? [`En desarrollo: ${g.opciones.join(', ')}`] : [])] }, 'Vista general');
+      g.subgrupos.flatMap((s) => s.pantallas).forEach((p) => {
         if (vistos.has(p.id)) return; vistos.add(p.id);
+        ctx = { sec: g.id, sub: p.ruta.replace(/ · /g, ' › '), op: p.id, opNombre: p.nombre };
         const desde = d.length;
         opcion(p);
+        // Preguntas frecuentes de esta opción, como su última pestaña.
+        const faq = preguntas.filter((x) => x.pantalla === p.id);
+        if (faq.length) dia({ tipo: 'faq', titulo: `Preguntas frecuentes · ${p.nombre}`, subtitulo: `${m.corto} › ${g.grupo}${ctx.sub !== g.grupo ? ` › ${ctx.sub}` : ""}`, faq }, `Preguntas (${faq.length})`);
         if (window.PANTALLAS?.[p.id]) d.slice(desde).forEach((s) => { s.pantalla = p.id; });
       });
       function opcion(p) {
@@ -188,33 +202,50 @@
         dia({ tipo: 'opcion', titulo: p.nombre, subtitulo: sub, vista: window.PANTALLAS?.[p.id] ? p.id : '',
           puntos: (gu.puntos || [p.descripcion]).filter(Boolean).map((t) => llenar(t, v)),
           pasos: detallada ? [] : pasos,
-          nota: llenar(detallada ? gu.notaPantalla || '' : gu.nota || '', v) });
+          nota: llenar(detallada ? gu.notaPantalla || '' : gu.nota || '', v) }, window.PANTALLAS?.[p.id] ? 'Pantalla en vivo' : 'La opción');
         if (!detallada) return;
-        dia({ tipo: 'pasos', titulo: `Paso a paso · ${p.nombre}`, subtitulo: sub, pasos, nota: llenar(gu.nota || '', v) });
+        dia({ tipo: 'pasos', titulo: `Paso a paso · ${p.nombre}`, subtitulo: sub, pasos, nota: llenar(gu.nota || '', v) }, 'Paso a paso');
         // Elementos (filtros, campos, botones, columnas…) y parámetros: tablas repartidas en varias diapositivas si son largas.
         if (gu.elementos?.length) {
           const filas = gu.elementos.flatMap((gr) => [{ grupo: llenar(gr.grupo || '', v) }, ...(gr.filas || []).map((x) => x.map((t) => llenar(String(t ?? ''), v)))]);
-          partir(filas, POR_DIA).forEach((tr, k, todas) => dia({ tipo: 'elementos', titulo: `Elementos${todas.length > 1 ? ` (${k + 1}/${todas.length})` : ''} · ${p.nombre}`, subtitulo: sub, elementos: tr, nota: k === 0 ? llenar(gu.notaElementos || '', v) : '' }));
+          partir(filas, POR_DIA).forEach((tr, k, todas) => dia({ tipo: 'elementos', titulo: `Elementos${todas.length > 1 ? ` (${k + 1}/${todas.length})` : ''} · ${p.nombre}`, subtitulo: sub, elementos: tr, nota: k === 0 ? llenar(gu.notaElementos || '', v) : '' }, `Elementos${todas.length > 1 ? ` ${k + 1}/${todas.length}` : ''}`));
         }
         if (gu.parametros?.length) {
           const filas = gu.parametros.map((x) => x.map((t) => llenar(String(t ?? ''), v)));
-          partir(filas, POR_DIA).forEach((tr, k, todas) => dia({ tipo: 'parametros', titulo: `Parámetros${todas.length > 1 ? ` (${k + 1}/${todas.length})` : ''} · ${p.nombre}`, subtitulo: sub, parametros: tr, nota: k === 0 ? llenar(gu.notaParametros || '', v) : '' }));
+          partir(filas, POR_DIA).forEach((tr, k, todas) => dia({ tipo: 'parametros', titulo: `Parámetros${todas.length > 1 ? ` (${k + 1}/${todas.length})` : ''} · ${p.nombre}`, subtitulo: sub, parametros: tr, nota: k === 0 ? llenar(gu.notaParametros || '', v) : '' }, `Parámetros${todas.length > 1 ? ` ${k + 1}/${todas.length}` : ''}`));
         }
         if (gu.campos || gu.ejemplo) dia({ tipo: 'registro', titulo: gu.ejemplo?.titulo ? llenar(gu.ejemplo.titulo, v) : `Ejemplo de registro · ${p.nombre}`, subtitulo: sub,
-          campos: (gu.campos || []).map((f) => f.map((t) => llenar(t, v))), ejemplo: tablaEj(gu.ejemplo, v), nota: llenar(gu.ejemplo?.nota || '', v) });
+          campos: (gu.campos || []).map((f) => f.map((t) => llenar(t, v))), ejemplo: tablaEj(gu.ejemplo, v), nota: llenar(gu.ejemplo?.nota || '', v) }, g.id === 'catalogos' ? 'Ejemplo del catálogo' : 'Ejemplo de registro');
         if (gu.resultado) dia({ tipo: 'resultado', titulo: llenar(gu.resultado.titulo || `Resultado del proceso · ${p.nombre}`, v), subtitulo: sub,
-          puntos: (gu.resultado.puntos || []).map((t) => llenar(t, v)), ejemplo: tablaEj(gu.resultado, v), nota: llenar(gu.resultado.nota || '', v) });
+          puntos: (gu.resultado.puntos || []).map((t) => llenar(t, v)), ejemplo: tablaEj(gu.resultado, v), nota: llenar(gu.resultado.nota || '', v) }, 'Resultado');
         if (gu.reporte) dia({ tipo: 'reporte', titulo: llenar(gu.reporte.titulo || `Ejemplo del reporte · ${p.nombre}`, v), subtitulo: sub,
-          puntos: (gu.reporte.puntos || []).map((t) => llenar(t, v)), ejemplo: tablaEj(gu.reporte, v), voz: llenar(gu.voz || '', v), nota: llenar(gu.reporte.nota || '', v) });
+          puntos: (gu.reporte.puntos || []).map((t) => llenar(t, v)), ejemplo: tablaEj(gu.reporte, v), voz: llenar(gu.voz || '', v), nota: llenar(gu.reporte.nota || '', v) }, 'Ejemplo del reporte');
+        if (gu.grafica) dia({ tipo: 'grafica', titulo: llenar(gu.grafica.titulo || `Gráfica · ${p.nombre}`, v), subtitulo: sub,
+          puntos: (gu.grafica.puntos || []).map((t) => llenar(t, v)), grafica: { tipo: gu.grafica.tipo || 'barras', series: (gu.grafica.series || []).map(([e, n]) => [llenar(e, v), Number(n) || 0]), unidad: gu.grafica.unidad || '' }, nota: llenar(gu.grafica.nota || '', v) }, 'Gráfica');
       }
-      if (g.opciones.length) dia({ tipo: 'desarrollo', titulo: `${g.grupo}: opciones en desarrollo`, subtitulo: `${m.corto} › ${g.grupo}`, puntos: g.opciones.map((o) => `${o}: ${llenar(guias[`${m.id}|${o}`] || 'opción planificada; todavía no tiene pantalla. Al tocarla, el sistema avisa «en construcción».', v)}`) });
+      if (g.opciones.length) {
+        ctx = { sec: g.id, sub: 'En desarrollo', op: `${g.id}|desarrollo`, opNombre: 'Opciones en desarrollo' };
+        dia({ tipo: 'desarrollo', titulo: `${g.grupo}: opciones en desarrollo`, subtitulo: `${m.corto} › ${g.grupo}`, puntos: g.opciones.map((o) => `${o}: ${llenar(guias[`${m.id}|${o}`] || 'opción planificada; todavía no tiene pantalla. Al tocarla, el sistema avisa «en construcción».', v)}`) }, 'En desarrollo');
+      }
     });
-    Object.entries(datos).filter(([t]) => !(escrito?.sinEjemplos || []).includes(t)).forEach(([t, x]) => dia({ tipo: 'ejemplo', titulo: `Información actual: ${escrito?.nombresTablas?.[t] || nombreTabla(t)}`, subtitulo: `${x.total} registro(s) en el sistema · ${v.empresa}`, ejemplo: { titulo: '', columnas: x.columnas, filas: x.filas } }));
+    ctx = { sec: 'intro', sub: 'Información y prácticas', op: 'intro|datos', opNombre: 'Información actual' };
+    Object.entries(datos).filter(([t]) => !(escrito?.sinEjemplos || []).includes(t)).forEach(([t, x]) => dia({ tipo: 'ejemplo', titulo: `Información actual: ${escrito?.nombresTablas?.[t] || nombreTabla(t)}`, subtitulo: `${x.total} registro(s) en el sistema · ${v.empresa}`, ejemplo: { titulo: '', columnas: x.columnas, filas: x.filas } }, escrito?.nombresTablas?.[t] || nombreTabla(t)));
+    ctx = { sec: 'intro', sub: 'Información y prácticas', op: 'intro|practicas', opNombre: 'Buenas prácticas' };
     const cons = esc0.find((x) => x.tipo === 'consejos');
-    dia(cons ? { ...cons, puntos: (cons.puntos || []).map((t) => llenar(t, v)) } : { tipo: 'consejos', titulo: 'Buenas prácticas', puntos: ['Los campos con * son obligatorios.', 'Los documentos procesados no se modifican: revierte o anula primero.', 'Cada empresa (localidad) tiene sus propios catálogos y correlativos.'] });
+    dia(cons ? { ...cons, puntos: (cons.puntos || []).map((t) => llenar(t, v)) } : { tipo: 'consejos', titulo: 'Buenas prácticas', puntos: ['Los campos con * son obligatorios.', 'Los documentos procesados no se modifican: revierte o anula primero.', 'Cada empresa (localidad) tiene sus propios catálogos y correlativos.'] }, 'Buenas prácticas');
     const fin = esc0.find((x) => x.tipo === 'cierre');
-    dia(fin || { tipo: 'cierre', titulo: '¡Listo para operar!', subtitulo: `Consulta este manual en ${m.corto} › Ayuda › Manual del módulo` });
-    return { titulo: escrito?.titulo || `Manual del módulo ${m.nombre}`, resumen: escrito?.resumen || m.descripcion || '', diapositivas: d };
+    dia(fin || { tipo: 'cierre', titulo: '¡Listo para operar!', subtitulo: `Consulta este manual en ${m.corto} › Ayuda › Manual del módulo` }, 'Cierre');
+    // Preguntas frecuentes: una opción por tema, de 8 en 8 preguntas por página.
+    if (preguntas.length) {
+      secciones.push({ id: 'faq', nombre: 'Preguntas frecuentes', icono: 'ti-help-circle' });
+      const temas = [...new Set(preguntas.map((x) => x.tema || 'General'))];
+      temas.forEach((t) => {
+        ctx = { sec: 'faq', sub: 'Temas', op: `faq|${t}`, opNombre: t };
+        const ps = preguntas.filter((x) => (x.tema || 'General') === t);
+        for (let k = 0; k < ps.length; k += 8) dia({ tipo: 'faq', titulo: `Preguntas frecuentes · ${t}`, subtitulo: `${m.corto} › Ayuda › Preguntas frecuentes`, faq: ps.slice(k, k + 8) }, ps.length > 8 ? `Página ${k / 8 + 1}` : 'Preguntas');
+      });
+    }
+    return { titulo: escrito?.titulo || `Manual del módulo ${m.nombre}`, resumen: escrito?.resumen || m.descripcion || '', diapositivas: d, secciones };
   }
 
   // Pantalla en vivo dentro de la diapositiva: la misma pantalla del sistema con la empresa activa, reducida y sin
@@ -265,11 +296,13 @@
   function cerrar() { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.querySelector('.mm-fondo')?.remove(); document.removeEventListener('keydown', teclas); estado = null; }
   function teclas(e) {
     if (!estado) return;
-    if (e.key === 'Escape') cerrar();
+    if (e.target.closest?.('.mm-buscar')) return;
+    if (e.key === 'Escape') { if (document.querySelector('.mm-panel:not([hidden])')) return cerrarPaneles(); return cerrar(); }
+    if (e.target.matches?.('input, textarea, select')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') ir(estado.i + 1);
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') ir(estado.i - 1);
   }
-  function ir(i) { if (!estado) return; estado.i = Math.max(0, Math.min(estado.manual.diapositivas.length - 1, i)); pintar(); }
+  function ir(i, resaltar = null) { if (!estado) return; estado.i = Math.max(0, Math.min(estado.manual.diapositivas.length - 1, i)); estado.resaltar = resaltar; pintar(); }
   function diapositiva(s, n, total) {
     // Montos (Q 1,234.56 o 1,234.56) alineados a la derecha.
     const td = (v) => `<td class="${/^-?(Q|US\$|\$)?\s?-?[\d,]+\.\d{2}$/.test(String(v).trim()) ? 'mm-num' : ''}">${esc(v)}</td>`;
@@ -277,6 +310,12 @@
     const campos = s.campos?.length ? `<div class="mm-tabla mm-campos"><table><thead><tr><th>Campo</th><th>Ejemplo</th><th>Qué se escribe o para qué sirve</th></tr></thead><tbody>${s.campos.map(([c, e, x]) => `<tr><td><b>${esc(c)}</b></td><td class="mm-valor">${esc(e || '')}</td><td>${esc(x || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
     const tablaElem = s.elementos?.length ? `<div class="mm-tabla mm-elementos"><table><thead><tr><th>Elemento</th><th>Tipo</th><th>Ejemplo</th><th>Para qué sirve</th></tr></thead><tbody>${s.elementos.map((f) => f.grupo !== undefined ? `<tr class="mm-grupo"><td colspan="4">${esc(f.grupo)}</td></tr>` : `<tr><td><b>${esc(f[0])}</b></td><td class="mm-tipo-el">${esc(f[1] || '')}</td><td class="mm-valor">${esc(f[2] || '')}</td><td>${esc(f[3] || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
     const tablaPar = s.parametros?.length ? `<div class="mm-tabla mm-parametros"><table><thead><tr><th>Parámetro</th><th>Valores posibles</th><th>Por omisión</th><th>Efecto</th></tr></thead><tbody>${s.parametros.map(([a, b, c, d2]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b || '')}</td><td class="mm-valor">${esc(c || '')}</td><td>${esc(d2 || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+    // Preguntas frecuentes: desplegables (abiertas al imprimir; la primera abierta en el visor).
+    const faq = s.faq?.length ? `<div class="mm-faq">${s.faq.map((x, k) => `<details ${estado.imprimiendo || k === 0 ? 'open' : ''}><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p>${x.pantalla && x.pantalla !== s.pantalla && !estado.imprimiendo && estado.mapa?.op[x.pantalla] ? `<button type="button" class="mm-faq-ir" data-ir="${estado.mapa.op[x.pantalla].paginas[0]}"><i class="ti ti-arrow-right" aria-hidden="true"></i> Ver la opción «${esc(estado.mapa.op[x.pantalla].nombre)}» en el manual</button>` : ''}</details>`).join('')}</div>` : '';
+    // Gráfica de ejemplo del reporte: barras horizontales finas con su valor (un solo color, texto en tinta normal).
+    const fmt = (n, u) => `${u === 'Q' ? 'Q ' : ''}${Number(n).toLocaleString('es-GT', { minimumFractionDigits: u === 'Q' ? 2 : 0, maximumFractionDigits: 2 })}${u && u !== 'Q' ? ` ${u}` : ''}`;
+    const maxG = s.grafica?.series?.length ? Math.max(...s.grafica.series.map(([, n]) => Math.abs(n)), 1) : 1;
+    const graf = s.grafica?.series?.length ? `<div class="mm-grafica" role="img" aria-label="${esc(s.titulo)}">${s.grafica.series.map(([e, n]) => `<div class="mm-barra-g" title="${esc(e)}: ${esc(fmt(n, s.grafica.unidad))}"><span class="mm-bg-et">${esc(e)}</span><span class="mm-bg-pista"><span class="mm-bg-valor" style="width:${Math.max(1, (Math.abs(n) / maxG) * 100).toFixed(1)}%"></span></span><span class="mm-bg-num">${esc(fmt(n, s.grafica.unidad))}</span></div>`).join('')}</div>` : '';
     const voz = s.voz ? `<div class="mm-voz"><span class="mm-voz-ico"><i class="ti ti-volume" aria-hidden="true"></i></span><div><small>Ejemplo de la lectura en voz del reporte</small><p>«${esc(s.voz)}»</p></div>${estado.imprimiendo ? '' : '<button type="button" class="boton primario-sm" data-mm="voz"><i class="ti ti-player-play" aria-hidden="true"></i> Escuchar</button>'}</div>` : '';
     return `<article class="mm-dia mm-t-${esc(s.tipo)}">
         <header><span class="mm-tipo"><i class="ti ${TIPO_ICONO[s.tipo] || 'ti-point'}" aria-hidden="true"></i></span><div><h2>${esc(s.titulo)}</h2>${s.subtitulo ? `<p>${esc(s.subtitulo)}</p>` : ''}</div></header>
@@ -287,6 +326,8 @@
           ${tablaElem}
           ${tablaPar}
           ${ej}
+          ${graf}
+          ${faq}
           ${voz}
           ${s.pantalla && !estado.imprimiendo ? irPantalla(s.pantalla, estado.m) : ''}
           ${s.vista ? `<figure class="mm-vista-fig"><figcaption><i class="ti ti-photo" aria-hidden="true"></i> Pantalla «${esc(s.titulo)}» con la información de ${esc(estado.v?.empresa || 'la empresa')}</figcaption>${estado.imprimiendo ? '<p class="mm-vista-nota">La pantalla en vivo se ve en el visor del manual.</p>' : `<div class="mm-vista" data-vista="${esc(s.vista)}" inert></div>`}</figure>` : ''}
@@ -300,29 +341,149 @@
     return `<div class="mm-ir"><span><i class="ti ${opera ? 'ti-pencil' : 'ti-eye'}" aria-hidden="true"></i> ${opera ? 'Tu rol puede <b>operar</b> esta opción: registrar, modificar y procesar.' : 'Tu rol tiene esta opción en <b>modo consulta</b>: puedes ver la información y sacar reportes, sin modificar.'}</span>
       <button type="button" class="boton primario-sm" data-mm-pantalla="${esc(id)}"><i class="ti ti-external-link" aria-hidden="true"></i> ${opera ? 'Ir a la pantalla para operar' : 'Ir a la pantalla en consulta'}</button></div>`;
   }
+  // Mapa del manual: secciones (barra de menús) › subgrupos › opciones › páginas (pestañas).
+  function mapear(manual) {
+    const op = {}, secs = (manual.secciones || []).map((s) => ({ ...s, subs: [], paginas: 0 }));
+    manual.diapositivas.forEach((s, k) => {
+      const sec = secs.find((x) => x.id === s.sec);
+      if (!sec) return;
+      sec.paginas++;
+      let o = op[s.op];
+      if (!o) {
+        o = op[s.op] = { clave: s.op, nombre: s.opNombre, sec: sec.id, sub: s.sub, paginas: [] };
+        let sb = sec.subs.find((x) => x.nombre === s.sub);
+        if (!sb) sec.subs.push(sb = { nombre: s.sub, ops: [] });
+        sb.ops.push(s.op);
+      }
+      o.paginas.push(k);
+    });
+    return { secs, op };
+  }
+  // Texto sin tildes ni mayúsculas, del mismo largo que el original (para buscar y resaltar en el mismo lugar).
+  const plano = (t) => Array.from(String(t || ''), (c) => (c.normalize('NFD').replace(/[\u0300-\u036f]/g, '') || c)[0].toLowerCase()).join('');
+  function textoDe(s) {
+    return [s.titulo, s.subtitulo, ...(s.puntos || []), ...(s.pasos || []), ...(s.campos || []).flat(), ...(s.elementos || []).flatMap((f) => (f.grupo !== undefined ? [f.grupo] : f)),
+      ...(s.parametros || []).flat(), ...(s.ejemplo?.columnas || []), ...(s.ejemplo?.filas || []).flat(), ...(s.faq || []).flatMap((x) => [x.p, x.r]),
+      ...(s.grafica?.series || []).map((x) => x[0]), s.voz, s.nota].filter(Boolean).join(' · ');
+  }
+  // Raíces de las palabras buscadas: «liquidar» también encuentra «liquidación» y «recibo», «recibos».
+  const raices = (q) => plano(q).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 2).map((w) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 3)) : w));
+  // Texto con las raíces encontradas dentro de <mark>.
+  function marcar(raw, rs) {
+    const n = plano(raw), marcas = new Array(raw.length).fill(false);
+    rs.forEach((r) => { let p = n.indexOf(r); while (p >= 0) { for (let k = p; k < p + r.length; k++) marcas[k] = true; p = n.indexOf(r, p + r.length); } });
+    let html = '', dentro = false;
+    Array.from(raw).forEach((c, k) => { if (marcas[k] !== dentro) { html += marcas[k] ? '<mark>' : '</mark>'; dentro = marcas[k]; } html += esc(c); });
+    return html + (dentro ? '</mark>' : '');
+  }
+  function buscar(q) {
+    const rs = raices(q);
+    if (!rs.length) return [];
+    const { manual, indice, mapa } = estado;
+    const out = [];
+    indice.forEach((t, k) => {
+      const n = plano(t);
+      if (!rs.every((r) => n.includes(r))) return;
+      const s = manual.diapositivas[k], tt = plano(`${s.titulo} ${s.opNombre}`);
+      // Primero la opción cuyo nombre tiene las palabras (su página principal y el paso a paso), luego el resto.
+      const enNombre = rs.every((r) => plano(s.opNombre).includes(r));
+      const puntos = rs.reduce((a, r) => a + (tt.includes(r) ? 10 : 0) + Math.min(n.split(r).length - 1, 8), 0) + (enNombre ? 30 : 0)
+        + ({ opcion: 8, pasos: 6, faq: 5, registro: 4, resultado: 4, reporte: 4, concepto: 6 }[s.tipo] || 0);
+      // Extracto del contenido (sin repetir el título ni la ruta) alrededor de la primera palabra encontrada.
+      const cab = [s.titulo, s.subtitulo].filter(Boolean).join(' · ');
+      const cuerpo = t.startsWith(cab) && t.length > cab.length + 3 ? t.slice(cab.length + 3) : t, nc = plano(cuerpo);
+      const pos = rs.map((r) => nc.indexOf(r)).filter((x) => x >= 0);
+      const p = pos.length ? Math.min(...pos) : 0;
+      const ini = Math.max(0, p - 50), trozo = cuerpo.slice(ini, ini + 170);
+      const sec = mapa.secs.find((x) => x.id === s.sec);
+      out.push({ k, op: s.op, puntos, ruta: [sec?.nombre, s.sub !== 'General' ? s.sub : '', s.opNombre, s.pag].filter(Boolean).join(' › '), titulo: marcar(s.titulo, rs), trozo: `${ini ? '…' : ''}${marcar(trozo, rs)}${ini + 170 < cuerpo.length ? '…' : ''}` });
+    });
+    // Hasta 3 resultados por opción para que se vean más opciones distintas.
+    const cuenta = {};
+    return out.sort((a, b) => b.puntos - a.puntos || a.k - b.k).filter((r) => (cuenta[r.op] = (cuenta[r.op] || 0) + 1) <= 3).slice(0, 40);
+  }
+  function pintarResultados() {
+    const caja = document.querySelector('.mm-res');
+    if (!caja) return;
+    const q = estado.q.trim();
+    if (!q) { caja.hidden = true; return; }
+    const res = estado.resultados = buscar(q);
+    estado.sel = Math.min(estado.sel || 0, Math.max(0, res.length - 1));
+    caja.hidden = false;
+    caja.innerHTML = `<div class="mm-res-cab">${res.length ? `${res.length === 40 ? 'Primeros 40' : res.length} resultado(s) para «${esc(q)}» · Enter abre el elegido · ↑↓ para moverte` : `Sin resultados para «${esc(q)}». Prueba con otra palabra o menos palabras.`}</div>
+      ${res.map((r, j) => `<button type="button" data-res="${r.k}" class="${j === estado.sel ? 'sel' : ''}"><span class="mm-res-ruta">${esc(r.ruta)}</span><b>${r.titulo}</b><small>${r.trozo}</small></button>`).join('')}`;
+    caja.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
+  }
+  function abrirResultado(k) {
+    const rs = raices(estado.q);
+    document.querySelector('.mm-res')?.setAttribute('hidden', '');
+    ir(k, rs);
+  }
+  // Resalta en la página las palabras buscadas, abre la pregunta que las tiene y la muestra.
+  function resaltar(fondo, rs) {
+    const dia = fondo.querySelector('.mm-dia');
+    if (!dia || !rs?.length) return;
+    const nodos = [], w = document.createTreeWalker(dia, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('.mm-vista, button, script') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    while (w.nextNode()) nodos.push(w.currentNode);
+    nodos.forEach((n) => {
+      const t = n.nodeValue, p = plano(t);
+      if (!rs.some((r) => p.includes(r))) return;
+      const span = document.createElement('span');
+      span.innerHTML = marcar(t, rs);
+      n.replaceWith(...span.childNodes);
+    });
+    const primera = dia.querySelector('mark');
+    if (!primera) return;
+    dia.querySelectorAll('.mm-faq details').forEach((x) => { x.open = !!x.querySelector('mark'); });
+    primera.scrollIntoView({ block: 'center' });
+  }
+  function cerrarPaneles() {
+    document.querySelectorAll('.mm-panel').forEach((p) => { p.hidden = true; });
+    document.querySelectorAll('.mm-menu-boton.abierto').forEach((b) => { b.classList.remove('abierto'); b.setAttribute('aria-expanded', 'false'); });
+  }
   function pintar() {
-    const { manual, i, origen } = estado;
-    const ds = manual.diapositivas;
+    const { manual, i, origen, mapa, m } = estado;
+    const ds = manual.diapositivas, s = ds[i];
     const fondo = document.querySelector('.mm-fondo');
+    const o = mapa.op[s.op] || { nombre: s.titulo, paginas: [i] };
+    const sec = mapa.secs.find((x) => x.id === s.sec);
+    const enOp = o.paginas.indexOf(i);
+    // Pestañas de la opción: las páginas seguidas de una misma parte (Elementos 1/9…9/9) van en una sola pestaña.
+    const pestanas = [];
+    o.paginas.forEach((k) => { const nombre = String(ds[k].pag || '').replace(/ \d+\/\d+$/, ''); const u = pestanas[pestanas.length - 1]; if (u && u.nombre === nombre) u.ks.push(k); else pestanas.push({ nombre, ks: [k] }); });
+    const menu = mapa.secs.map((x) => `<div class="mm-menu-item">
+        <button type="button" class="mm-menu-boton ${x.id === s.sec ? 'actual' : ''}" data-sec="${esc(x.id)}" aria-expanded="false"><i class="ti ${esc(x.icono)}" aria-hidden="true"></i>${esc(x.nombre)}<i class="ti ti-chevron-down flecha" aria-hidden="true"></i></button>
+        <div class="mm-panel" hidden>${x.subs.map((sb) => `${x.subs.length > 1 || sb.nombre !== 'General' ? `<h6>${esc(sb.nombre)}</h6>` : ''}${sb.ops.map((k) => { const op = mapa.op[k]; return `<button type="button" data-ir="${op.paginas[0]}" class="${k === s.op ? 'on' : ''}"><span>${esc(op.nombre)}</span><small>${op.paginas.length} pág.</small></button>`; }).join('')}`).join('')}</div>
+      </div>`).join('');
     fondo.innerHTML = `<div class="mm-visor" role="dialog" aria-modal="true" aria-label="${esc(manual.titulo)}">
         <div class="mm-barra">
-          <div class="mm-titulo"><i class="ti ti-presentation" aria-hidden="true"></i><div><b>${esc(manual.titulo)}</b><small>${origen === 'IA' ? `Generado con IA (${esc(estado.modelo || 'Claude')}) · ${esc(estado.fecha || '')}` : origen === 'COMPLETO' ? `Manual opción por opción · ${esc(estado.v?.empresa || '')} · pantallas en vivo` : origen === 'GUIA' ? `Manual del módulo · versión ${esc(estado.version || '')} · con ejemplos de la información actual` : 'Manual automático'}</small></div></div>
+          <div class="mm-titulo"><i class="ti ti-presentation" aria-hidden="true"></i><div><b>${esc(manual.titulo)}</b><small>${origen === 'COMPLETO' ? `${esc(estado.v?.empresa || '')} · ${ds.length} páginas · pantallas en vivo` : 'Manual automático'}</small></div></div>
+          <div class="mm-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" value="${esc(estado.q || '')}" placeholder="Buscar un tema en el manual: una opción, un campo, un proceso, una pregunta…" aria-label="Buscar en el manual" autocomplete="off"><div class="mm-res" hidden></div></div>
           <div class="mm-acc">
             ${CON_IA && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-mm="ia"><i class="ti ti-sparkles" aria-hidden="true"></i> ${origen === 'IA' ? 'Regenerar con IA' : 'Generar con IA'}</button>` : ''}
             <button type="button" class="boton secundario-sm" data-mm="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir / PDF</button>
             <button type="button" class="icono-boton" data-mm="cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button>
           </div>
         </div>
-        <div class="mm-cuerpo-visor">
-          <nav class="mm-indice">${ds.map((s, k) => `<button type="button" data-ir="${k}" class="${k === i ? 'actual' : ''}"><span>${k + 1}</span><i class="ti ${TIPO_ICONO[s.tipo] || 'ti-point'}" aria-hidden="true"></i>${esc(s.titulo)}</button>`).join('')}</nav>
-          <div class="mm-escena">${diapositiva(ds[i], i + 1, ds.length)}
-            <div class="mm-nav"><button type="button" class="boton secundario-sm" data-ir="${i - 1}" ${i ? '' : 'disabled'}><i class="ti ti-chevron-left" aria-hidden="true"></i> Anterior</button><span>${i + 1} de ${ds.length}</span><button type="button" class="boton primario-sm" data-ir="${i + 1}" ${i < ds.length - 1 ? '' : 'disabled'}>Siguiente <i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>
-          </div>
+        <nav class="mm-menu" aria-label="Menú del manual">${menu}</nav>
+        <div class="mm-migas"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(m.corto)} › ${esc(sec?.nombre || '')}${s.sub && s.sub !== 'General' ? ` › ${esc(s.sub)}` : ''} › <b>${esc(o.nombre)}</b></div>
+        ${pestanas.length > 1 ? `<div class="mm-pestanas" role="tablist">${pestanas.map((t) => { const on = t.ks.includes(i); return `<button type="button" role="tab" aria-selected="${on}" data-ir="${on ? i : t.ks[0]}" class="${on ? 'on' : ''}"><i class="ti ${TIPO_ICONO[ds[t.ks[0]].tipo] || 'ti-point'}" aria-hidden="true"></i>${esc(t.nombre)}${t.ks.length > 1 ? ` <small>${on ? `${t.ks.indexOf(i) + 1}/${t.ks.length}` : `(${t.ks.length})`}</small>` : ''}</button>`; }).join('')}</div>` : ''}
+        <div class="mm-escena">${diapositiva(s, i + 1, ds.length)}
+          <div class="mm-nav"><button type="button" class="boton secundario-sm" data-ir="${i - 1}" ${i ? '' : 'disabled'}><i class="ti ti-chevron-left" aria-hidden="true"></i> Anterior</button><span><b>${esc(o.nombre)}</b> · página ${enOp + 1} de ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} de ${ds.length}</span><button type="button" class="boton primario-sm" data-ir="${i + 1}" ${i < ds.length - 1 ? '' : 'disabled'}>Siguiente <i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>
         </div>
         <p class="mm-estado" data-estado></p>
       </div>`;
-    fondo.querySelector('.mm-indice .actual')?.scrollIntoView({ block: 'nearest' });
+    const inp = fondo.querySelector('.mm-buscar input');
+    inp.addEventListener('input', () => { estado.q = inp.value; estado.sel = 0; pintarResultados(); });
+    inp.addEventListener('focus', () => { if (estado.q?.trim()) pintarResultados(); });
+    inp.addEventListener('keydown', (e) => {
+      const n = estado.resultados?.length || 0;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!n) return; estado.sel = (estado.sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; pintarResultados(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (n) abrirResultado(estado.resultados[estado.sel || 0].k); }
+      else if (e.key === 'Escape') { e.preventDefault(); if (inp.value) { inp.value = estado.q = ''; pintarResultados(); } else inp.blur(); }
+    });
     montarVista(fondo);
+    if (estado.resaltar) resaltar(fondo, estado.resaltar);
   }
   function imprimirManual() {
     const { manual } = estado;
@@ -343,6 +504,8 @@
       footer{display:flex;justify-content:space-between;color:#666;font-size:11px;border-top:1px solid #ddd;padding-top:6px}.mm-t-portada h2{font-size:34px}
       .mm-pasos-2{columns:2;column-gap:10mm}.mm-pasos-2 li{break-inside:avoid;font-size:13px;margin:3px 0}.mm-num{text-align:right}tfoot td{font-weight:700;background:#f3f6fa}
       .mm-voz{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px 12px;border:1px solid #c9d6e6;border-radius:8px;background:#f5f9ff}.mm-voz small{color:#555}.mm-voz p{margin:2px 0 0;font-style:italic}.mm-voz-ico{font-size:22px;color:#1f5fa8}
+      .mm-faq details{margin:4px 0;padding:4px 8px;border:1px solid #ddd;border-radius:6px}.mm-faq summary{font-weight:700}.mm-faq p{margin:3px 0}mark{background:none}
+      .mm-grafica{margin-top:8px}.mm-barra-g{display:grid;grid-template-columns:30% 1fr 110px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.mm-bg-pista{height:10px;background:#eef2f6;border-radius:3px}.mm-bg-valor{display:block;height:100%;background:#1f5fa8;border-radius:0 3px 3px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mm-bg-num{text-align:right;font-weight:700}
       </style></head><body>${paginas}</body></html>`);
     v.document.close();
     setTimeout(imprimirYa, 900);
@@ -384,6 +547,12 @@
     document.addEventListener('keydown', teclas);
     fondo.addEventListener('click', (e) => {
       if (e.target === fondo) return cerrar();
+      const res = e.target.closest('[data-res]');
+      if (res) return abrirResultado(Number(res.dataset.res));
+      if (!e.target.closest('.mm-buscar')) document.querySelector('.mm-res')?.setAttribute('hidden', '');
+      const secB = e.target.closest('[data-sec]');
+      if (secB) { const p = secB.nextElementSibling, abrirP = p.hidden; cerrarPaneles(); if (abrirP) { p.hidden = false; secB.classList.add('abierto'); secB.setAttribute('aria-expanded', 'true'); } return; }
+      if (!e.target.closest('.mm-panel')) cerrarPaneles();
       const irP = e.target.closest('[data-mm-pantalla]');
       if (irP) { const mod = estado?.m; cerrar(); location.hash = `#/${mod.id}/${irP.dataset.mmPantalla}`; return; }
       const irA = e.target.closest('[data-ir]');
@@ -400,7 +569,8 @@
     // Guías detalladas del módulo (manuales/guias/<módulo>.json) sobre las guías breves comunes.
     const [datos, escrito, guias, detalladas, v] = await Promise.all([ejemplos(sb, window.BANCOS?.seleccion?.loc || window.FIN.perfil()?.localidad_id), leer(`manuales/${m.id}.json`), leer('manuales/guias.json'), leer(`manuales/guias/${m.id}.json`), valores(sb)]);
     if (!document.body.contains(fondo)) return;
-    estado = { m, estructura, v, manual: completo(m, estructura, escrito, { ...(guias || {}), ...(detalladas || {}) }, datos, v), origen: 'COMPLETO', version: escrito?.version, i: 0 };
+    const manual = completo(m, estructura, escrito, { ...(guias || {}), ...(detalladas || {}) }, datos, v);
+    estado = { m, estructura, v, manual, mapa: mapear(manual), indice: manual.diapositivas.map(textoDe), q: '', sel: 0, origen: 'COMPLETO', version: escrito?.version, i: 0 };
     if (document.body.contains(fondo)) pintar();
   }
   window.MANUAL = { abrir, _modulo: null };

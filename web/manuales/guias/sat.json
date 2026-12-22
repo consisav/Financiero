@@ -379,9 +379,14 @@
   ],
   "pasos": [
    "Entra a Integraciones SAT › Catálogos › FEL › Tipos de DTE.",
-   "Revisa cada tipo con su código, nombre, uso, efecto en el IVA y descripción (ordenados por uso y código).",
-   "Marca o desmarca «Activo» en los tipos que se usan; el cambio se guarda solo y aplica a todas las empresas.",
-   "Usa «PDF» o «Excel» para sacar el catálogo."
+   "Elige la «Empresa» ({empresa}) solo como referencia: el catálogo es general de la SAT y es el mismo para todas las empresas.",
+   "Lee la guía de la parte superior: el «Efecto IVA» +1 suma al débito, −1 lo resta y 0 no tiene efecto.",
+   "Revisa cada tipo con su «Código», «Nombre», «Uso», «Efecto IVA» y «Descripción»; la lista viene ordenada por uso y código.",
+   "Identifica los tipos que usa {empresa}: por lo general FACT (o FPEQ en pequeño contribuyente), FCAM para ventas al crédito, NCRE y NDEB para ajustes y RECI para recibos.",
+   "Si eres administrador, marca la casilla «Activo» de los tipos que se usan y desmarca los que no; el cambio se guarda solo al hacer clic (no hay botón Guardar) y aplica a todas las empresas.",
+   "Si aparece un mensaje de error, el cambio no se guardó: la lista se vuelve a cargar con el valor anterior.",
+   "Los usuarios que no son administradores ven las casillas deshabilitadas: pueden consultar el catálogo pero no cambiarlo.",
+   "Presiona «PDF» o «Excel» para sacar el catálogo con todas sus columnas."
   ],
   "ejemplo": {
    "columnas": [
@@ -940,7 +945,113 @@
     "Período de emisión consultado."
    ]
   ],
-  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos. Es solo consulta: son documentos certificados. Cada pestaña muestra cuántos registros tiene. Si falta la tabla sale «Falta instalar el script 164 (historial FEL) en Supabase.»"
+  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos. Es solo consulta: son documentos certificados. Cada pestaña muestra cuántos registros tiene. Si falta la tabla sale «Falta instalar el script 164 (historial FEL) en Supabase.»",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Empresa cuyos DTE del sistema anterior se consultan."
+   ],
+   [
+    "Desde / Hasta",
+    "01/09/{anio} – 30/09/{anio}",
+    "Rango de fecha de emisión."
+   ],
+   [
+    "Tipo",
+    "FACT · Factura",
+    "Tipo de DTE o todos."
+   ],
+   [
+    "Estado",
+    "Certificados vigentes",
+    "Certificados vigentes, anulados, con error, etc."
+   ],
+   [
+    "Buscar",
+    "000123",
+    "No. interno, NIT, receptor o autorización."
+   ],
+   [
+    "DTE elegido",
+    "FACT 000123 · A1B2C3D4-123456789",
+    "Abre el detalle con sus pestañas."
+   ],
+   [
+    "General y resultado",
+    "CERTIFICADO · 15/09/{anio} 10:32",
+    "Estado, fechas y resultado de la certificación."
+   ],
+   [
+    "Emisor y receptor",
+    "CF · {cliente}",
+    "NIT, nombre, establecimiento y dirección."
+   ],
+   [
+    "Ítems e impuestos",
+    "2 líneas · IVA Q 262.50",
+    "Bienes o servicios con precio, descuento e IVA."
+   ],
+   [
+    "ID FEL",
+    "10045",
+    "Identificador reservado que usó el DTE."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Ítems e impuestos del DTE FACT 000123",
+   "columnas": [
+    "#",
+    "Tipo",
+    "Cantidad",
+    "Unidad",
+    "Descripción",
+    "Precio",
+    "Descuento",
+    "Gravable",
+    "IVA",
+    "Total"
+   ],
+   "filas": [
+    [
+     "1",
+     "B",
+     "2",
+     "UNI",
+     "{producto}",
+     "700.00",
+     "0.00",
+     "1,250.00",
+     "150.00",
+     "1,400.00"
+    ],
+    [
+     "2",
+     "S",
+     "1",
+     "UNI",
+     "SERVICIO DE INSTALACIÓN",
+     "1,050.00",
+     "0.00",
+     "937.50",
+     "112.50",
+     "1,050.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "",
+    "Total GTQ",
+    "",
+    "0.00",
+    "2,187.50",
+    "262.50",
+    "2,450.00"
+   ],
+   "nota": "Gravable = total ÷ 1.12 (1,400.00 ÷ 1.12 = 1,250.00) e IVA = total − gravable. Es solo consulta: los DTE del sistema anterior no se modifican; «Imprimir» saca su representación."
+  }
  },
  "sat-mant-ids": {
   "puntos": [
@@ -1109,7 +1220,97 @@
     "Filtra por el estado del ID."
    ]
   ],
-  "notaElementos": "Los ID son de la organización de la empresa elegida; en pantalla se muestran 800, el PDF y el Excel llevan todos."
+  "notaElementos": "Los ID son de la organización de la empresa elegida; en pantalla se muestran 800, el PDF y el Excel llevan todos.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Se listan los ID de toda su organización."
+   ],
+   [
+    "Estado",
+    "RESERVADO",
+    "Estados que traen los datos del sistema anterior."
+   ],
+   [
+    "Uso",
+    "Sin DTE",
+    "Con DTE o Sin DTE."
+   ],
+   [
+    "Buscar",
+    "10046",
+    "ID FEL o No. interno."
+   ],
+   [
+    "ID FEL",
+    "10045",
+    "Identificador reservado para certificar."
+   ],
+   [
+    "Tipo / No. interno",
+    "FACT · 000123",
+    "DTE que usó el ID."
+   ],
+   [
+    "Fecha del DTE / Total",
+    "15/09/{anio} 10:32 · 2,450.00",
+    "Datos del documento enlazado."
+   ],
+   [
+    "Salida",
+    "PDF o Excel",
+    "Listado con los mismos filtros."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · IDs FEL de la organización por tipo",
+   "columnas": [
+    "Tipo",
+    "Estado",
+    "IDs",
+    "Con DTE",
+    "Sin DTE"
+   ],
+   "filas": [
+    [
+     "FACT",
+     "USADO",
+     "1,240",
+     "1,240",
+     "0"
+    ],
+    [
+     "NCRE",
+     "USADO",
+     "38",
+     "38",
+     "0"
+    ],
+    [
+     "NDEB",
+     "USADO",
+     "20",
+     "20",
+     "0"
+    ],
+    [
+     "—",
+     "RESERVADO",
+     "22",
+     "0",
+     "22"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "1,320",
+    "1,298",
+    "22"
+   ],
+   "nota": "Los 22 ID reservados no se usaron en ningún DTE (por ejemplo el 10046). Toca un ID con DTE para abrir su documento en Documentos FEL (DTE)."
+  }
  },
  "sat-mant-frases": {
   "puntos": [
@@ -1834,7 +2035,105 @@
     "Estos documentos se muestran con IVA 0."
    ]
   ],
-  "nota": "Cuando hay pendientes aparece el aviso «Los pendientes se certifican desde Facturación/Ventas › Facturas Ventas (o Notas) con «Certificar»». Sin documentos sale «No hay DTE emitidos en el período.»"
+  "nota": "Cuando hay pendientes aparece el aviso «Los pendientes se certifican desde Facturación/Ventas › Facturas Ventas (o Notas) con «Certificar»». Sin documentos sale «No hay DTE emitidos en el período.»",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Emisor cuyos documentos de venta se revisan."
+   ],
+   [
+    "Período",
+    "Un mes",
+    "Un mes (Año y Mes) o Rango de fechas (Desde y Hasta)."
+   ],
+   [
+    "Año / Mes",
+    "{anio} · Noviembre",
+    "Mes que se revisa antes de declarar."
+   ],
+   [
+    "Estado",
+    "PENDIENTE",
+    "TODOS, CERTIFICADO, PENDIENTE o ANULADO."
+   ],
+   [
+    "Gráficas",
+    "Marcada",
+    "Agrega las gráficas al PDF y al Excel."
+   ],
+   [
+    "Autorización",
+    "A1B2C3D4…",
+    "Número de autorización de la SAT; vacío en los pendientes."
+   ],
+   [
+    "Certificación",
+    "05/11/{anio} 10:35",
+    "Fecha y hora en que el certificador autorizó el DTE."
+   ],
+   [
+    "Salida",
+    "PDF / Excel",
+    "La banda lleva la empresa, el NIT del emisor y el período."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Documentos PENDIENTES de certificar · Noviembre {anio}",
+   "columnas": [
+    "Fecha",
+    "Tipo",
+    "Número",
+    "NIT",
+    "Receptor",
+    "Total Q",
+    "IVA Q",
+    "Dónde se certifica"
+   ],
+   "filas": [
+    [
+     "06/11/{anio}",
+     "FACT",
+     "FE-7083",
+     "1234567-8",
+     "CLIENTE DEMO, S.A.",
+     "1,250.00",
+     "133.93",
+     "Facturas Ventas · «Certificar factura»"
+    ],
+    [
+     "18/11/{anio}",
+     "FACT",
+     "FE-7101",
+     "CF",
+     "{cliente}",
+     "336.00",
+     "36.00",
+     "Facturas Ventas · «Certificar factura»"
+    ],
+    [
+     "25/11/{anio}",
+     "NCRE",
+     "NC-118",
+     "1234567-8",
+     "CLIENTE DEMO, S.A.",
+     "-224.00",
+     "-24.00",
+     "Notas de crédito · «Certificar»"
+    ]
+   ],
+   "totales": [
+    "3 pendientes",
+    "",
+    "",
+    "",
+    "",
+    "1,362.00",
+    "145.93",
+    ""
+   ],
+   "nota": "Un pendiente no tiene autorización de la SAT y no vale como documento tributario: certifícalo antes de cerrar el mes. IVA = total − total ÷ 1.12 (336.00 ÷ 1.12 = 300.00; IVA 36.00)."
+  }
  },
  "sat-historial-fel": {
   "puntos": [
@@ -2129,7 +2428,100 @@
     "Limita a un tipo de DTE."
    ]
   ],
-  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos."
+  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Empresa cuyos DTE certificados se consultan."
+   ],
+   [
+    "Desde / Hasta",
+    "01/09/{anio} – 30/09/{anio}",
+    "Rango de fecha de certificación."
+   ],
+   [
+    "Tipo",
+    "FACT · Factura",
+    "Tipo de DTE o todos."
+   ],
+   [
+    "Resultado",
+    "Certificados",
+    "Certificados, anulados o con error."
+   ],
+   [
+    "Documento",
+    "Sin factura ni nota",
+    "Muestra los DTE sin documento enlazado."
+   ],
+   [
+    "Buscar",
+    "000124",
+    "No. interno, NIT, nombre o autorización."
+   ],
+   [
+    "DTE elegido",
+    "FACT 000124 · SIN DOCUMENTO",
+    "Abre receptor, autorización, líneas, frases, abonos y adendas."
+   ],
+   [
+    "Crear la factura",
+    "Factura de venta",
+    "Crea el documento de un FACT o FCAM certificado que no lo tiene."
+   ],
+   [
+    "Enlazar documentos",
+    "Administrador",
+    "Vuelve a relacionar los DTE con sus facturas y notas de venta."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Líneas del DTE FACT 000124 (sin documento)",
+   "columnas": [
+    "#",
+    "B/S",
+    "Cantidad",
+    "Unidad",
+    "Descripción",
+    "Precio",
+    "IVA",
+    "Total"
+   ],
+   "filas": [
+    [
+     "1",
+     "B",
+     "2",
+     "UNI",
+     "{producto}",
+     "250.00",
+     "53.57",
+     "500.00"
+    ],
+    [
+     "2",
+     "B",
+     "4",
+     "UNI",
+     "BOLSA DE EMPAQUE",
+     "80.00",
+     "34.29",
+     "320.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "",
+    "Total",
+    "",
+    "87.86",
+    "820.00"
+   ],
+   "nota": "Receptor 1234567-8 · CLIENTE DEMO, S.A., autorización A1B2C3D4-123456790. Como el DTE está certificado y no tiene factura en el sistema, presiona «Crear la factura»; después «Ver factura» abre el documento enlazado."
+  }
  },
  "dte-recibidos": {
   "puntos": [
@@ -2349,7 +2741,105 @@
     "REGISTRADA si ya tiene compra, documento de caja o se generó; los sin registrar se resaltan."
    ]
   ],
-  "nota": "Sin datos sale «No hay DTE recibidos del período: cárgalos en Compras › Procesos › Carga Facturas SAT con el archivo del portal de la SAT.» Los anulados no suman al IVA."
+  "nota": "Sin datos sale «No hay DTE recibidos del período: cárgalos en Compras › Procesos › Carga Facturas SAT con el archivo del portal de la SAT.» Los anulados no suman al IVA.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Receptor de las facturas."
+   ],
+   [
+    "Período",
+    "Un mes",
+    "Un mes o Rango de fechas."
+   ],
+   [
+    "Año / Mes",
+    "{anio} · Noviembre",
+    "Mes cargado desde el archivo de la SAT."
+   ],
+   [
+    "Gráficas",
+    "Marcada",
+    "Agrega las gráficas al PDF y al Excel."
+   ],
+   [
+    "Serie / Número",
+    "C4D5E6F7 · 112233445",
+    "Datos del DTE del proveedor."
+   ],
+   [
+    "NIT emisor / Emisor",
+    "7654321-0 · PROVEEDOR DEMO, S.A.",
+    "Proveedor que emitió la factura."
+   ],
+   [
+    "Estado",
+    "SIN REGISTRAR",
+    "Calculado: REGISTRADA si hay compra con el mismo NIT, serie y número."
+   ],
+   [
+    "Salida",
+    "PDF / Excel",
+    "Listado con los SIN REGISTRAR resaltados."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · DTE recibidos SIN REGISTRAR · Noviembre {anio}",
+   "columnas": [
+    "Fecha",
+    "Tipo",
+    "Serie",
+    "Número",
+    "NIT emisor",
+    "Emisor",
+    "Total Q",
+    "IVA Q"
+   ],
+   "filas": [
+    [
+     "05/11/{anio}",
+     "FACT",
+     "C4D5E6F7",
+     "112233445",
+     "7654321-0",
+     "PROVEEDOR DEMO, S.A.",
+     "450.00",
+     "48.21"
+    ],
+    [
+     "14/11/{anio}",
+     "FACT",
+     "D1E2F3A4",
+     "556677889",
+     "1234567-8",
+     "{proveedor}",
+     "1,120.00",
+     "120.00"
+    ],
+    [
+     "21/11/{anio}",
+     "FACT",
+     "E5F6A7B8",
+     "998877665",
+     "2345678-9",
+     "SERVICIOS DEMO, S.A.",
+     "2,240.00",
+     "240.00"
+    ]
+   ],
+   "totales": [
+    "3 sin registrar",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "3,810.00",
+    "408.21"
+   ],
+   "nota": "Q 408.21 de crédito fiscal que no entra al IVA del mes mientras estas facturas no se registren en Compras › Ingreso de compras (o en caja chica)."
+  }
  },
  "constancias-retencion": {
   "puntos": [
@@ -2583,7 +3073,95 @@
     "Limita al impuesto retenido."
    ]
   ],
-  "nota": "Sin datos: «No hay retenciones recibidas en el período (se registran en Facturación › Recibos o Retenciones).» o «No hay retenciones emitidas en el período.»"
+  "nota": "Sin datos: «No hay retenciones recibidas en el período (se registran en Facturación › Recibos o Retenciones).» o «No hay retenciones emitidas en el período.»",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Empresa agente o sujeta de retención."
+   ],
+   [
+    "Período",
+    "Un mes",
+    "Un mes o Rango de fechas."
+   ],
+   [
+    "Año / Mes",
+    "{anio} · Noviembre",
+    "Mes de las constancias."
+   ],
+   [
+    "Retenciones",
+    "Emitidas a proveedores",
+    "Recibidas de clientes o Emitidas a proveedores."
+   ],
+   [
+    "Tipo",
+    "TODAS",
+    "TODAS, IVA o ISR."
+   ],
+   [
+    "Constancia",
+    "2026-000121",
+    "Número de la constancia de retención."
+   ],
+   [
+    "Factura",
+    "A-1234",
+    "Documento al que se aplicó la retención."
+   ],
+   [
+    "Base Q / Retenido Q",
+    "10,000.00 · 500.00",
+    "Base de cálculo y monto retenido."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Retenciones emitidas a proveedores · Noviembre {anio}",
+   "columnas": [
+    "Fecha",
+    "Tipo",
+    "Constancia",
+    "Factura",
+    "NIT",
+    "Proveedor",
+    "Base Q",
+    "Retenido Q"
+   ],
+   "filas": [
+    [
+     "05/11/{anio}",
+     "ISR",
+     "2026-000121",
+     "A-1234",
+     "1234567-8",
+     "{proveedor}",
+     "10,000.00",
+     "500.00"
+    ],
+    [
+     "12/11/{anio}",
+     "IVA",
+     "RIVA-55120",
+     "E4F5-3344556677",
+     "7654321-0",
+     "PROVEEDOR DEMO, S.A.",
+     "30,000.00",
+     "540.00"
+    ]
+   ],
+   "totales": [
+    "Total (2)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "40,000.00",
+    "1,040.00"
+   ],
+   "nota": "ISR: factura de Q 11,200.00 → base 10,000.00 × 5 % = 500.00. IVA: factura de Q 33,600.00 → IVA 3,600.00 × 15 % = 540.00. Estas retenciones se enteran a la SAT; las recibidas de clientes se restan en la liquidación."
+  }
  },
  "conciliacion-fiscal": {
   "puntos": [
@@ -2879,7 +3457,60 @@
     "500",
     "El título de la sección muestra el total aunque se listen 500."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Conciliación fiscal · Noviembre {anio}",
+   "puntos": [
+    "Se listan las cuatro secciones de diferencias con su cantidad en el título y la «Acción» para corregir cada documento.",
+    "No se modifica ningún registro: las correcciones se hacen en Ingreso de compras o en Facturación, y la conciliación se vuelve a consultar hasta quedar en cero.",
+    "Se generan el PDF y el Excel con las secciones y, si está marcada «Gráficas», sus gráficas."
+   ],
+   "columnas": [
+    "Sección",
+    "Documentos",
+    "Valor Q",
+    "Efecto fiscal",
+    "Acción"
+   ],
+   "filas": [
+    [
+     "En la SAT y no registradas en compras",
+     "1",
+     "450.00",
+     "Crédito fiscal sin aprovechar Q 48.21",
+     "Registrar en Ingreso de compras"
+    ],
+    [
+     "Registradas en compras y no en el archivo de la SAT",
+     "0",
+     "0.00",
+     "—",
+     "—"
+    ],
+    [
+     "Con monto distinto entre la SAT y compras",
+     "1",
+     "1,130.00 vs. 1,120.00",
+     "Diferencia Q 10.00 (IVA Q 1.07)",
+     "Revisar el valor de la compra"
+    ],
+    [
+     "Ventas pendientes de certificar",
+     "1",
+     "1,250.00",
+     "IVA débito Q 133.93 sin DTE",
+     "Certificar en Facturación"
+    ]
+   ],
+   "totales": [
+    "Diferencias por corregir",
+    "3",
+    "",
+    "",
+    ""
+   ],
+   "nota": "Diferencia de monto: 10.00 − 10.00 ÷ 1.12 = 1.07 de IVA. Solo se reportan diferencias mayores a Q 0.05."
+  }
  },
  "liquidacion-impuestos": {
   "puntos": [
@@ -3651,7 +4282,45 @@
     "Solo un administrador registra o quita una presentación con Alt + clic."
    ]
   ],
-  "nota": "El calendario lista el ISO en cada trimestre aunque el ISR sea simplificado; en ese caso la Liquidación de impuestos indica que no aplica. Verifica los asuetos en el calendario oficial de la SAT."
+  "nota": "El calendario lista el ISO en cada trimestre aunque el ISR sea simplificado; en ese caso la Liquidación de impuestos indica que no aplica. Verifica los asuetos en el calendario oficial de la SAT.",
+  "resultado": {
+   "titulo": "Resultado del proceso · Registro de la presentación del IVA de octubre {anio}",
+   "puntos": [
+    "La obligación «IVA régimen general · Octubre {anio}» pasa de PRÓXIMA a PRESENTADA con el número de acceso y el monto pagado.",
+    "Los indicadores se actualizan: Presentadas 38 → 39 y Próximas (10 días) 2 → 1.",
+    "El PDF y el Excel del calendario muestran la fecha de presentación y el número de acceso en la columna «Presentación / plazo»."
+   ],
+   "columnas": [
+    "Obligación",
+    "Formulario",
+    "Período",
+    "Estado antes",
+    "Estado después",
+    "Presentación / plazo",
+    "Monto Q"
+   ],
+   "filas": [
+    [
+     "IVA régimen general",
+     "SAT-2237",
+     "Octubre {anio}",
+     "PRÓXIMA · faltan 8 día(s)",
+     "PRESENTADA",
+     "{hoy} · 123456789",
+     "3,556.80"
+    ],
+    [
+     "Libros de compras y ventas (Asiste Libros)",
+     "Asiste Libros",
+     "Octubre {anio}",
+     "PRÓXIMA",
+     "PRÓXIMA",
+     "faltan 8 día(s)",
+     ""
+    ]
+   ],
+   "nota": "IVA de octubre: débito 14,236.80 − crédito 10,680.00 = 3,556.80. Para quitar un registro hecho por error, un administrador usa Alt + clic sobre la obligación y confirma «¿Quitar el registro de presentación…?»."
+  }
  },
  "libro-ventas": {
   "puntos": [
@@ -3916,7 +4585,44 @@
     "",
     "Los documentos en otra moneda se convierten con su tipo de cambio."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Ventas por día (Q) · primera semana y media de noviembre {anio}",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "03/11",
+     18450
+    ],
+    [
+     "04/11",
+     21300.5
+    ],
+    [
+     "05/11",
+     16780
+    ],
+    [
+     "06/11",
+     24910.3
+    ],
+    [
+     "07/11",
+     19620
+    ],
+    [
+     "10/11",
+     22369.2
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el total de ventas del día (gravado + exento + IVA, menos notas de crédito); las anuladas no suman.",
+    "Un día sin barra o muy bajo puede indicar facturas pendientes de certificar o no registradas: compáralo con DTE emitidos.",
+    "Úsala para revisar que el libro esté completo antes de subirlo a Asiste Libros."
+   ],
+   "nota": "Se muestran seis días hábiles del mes; el libro completo de noviembre suma Q 125,430.00 (gravado 111,991.07 + IVA 13,438.93)."
+  }
  },
  "libro-compras": {
   "puntos": [
@@ -4165,7 +4871,44 @@
     "",
     "Las compras en otra moneda se convierten con su tipo de cambio."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Proveedores con mayor compra (Q) · Noviembre {anio}",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "{proveedor}",
+     38450
+    ],
+    [
+     "PROVEEDOR DEMO, S.A.",
+     29120
+    ],
+    [
+     "SERVICIOS DEMO, S.A.",
+     18640
+    ],
+    [
+     "COMBUSTIBLES DEMO",
+     12300
+    ],
+    [
+     "DISTRIBUIDORA DEMO, S.A.",
+     9880
+    ],
+    [
+     "Otros proveedores",
+     33800
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el total del libro (bienes, servicios, combustibles, exento e IVA) de las compras de ese proveedor en el período de presentación.",
+    "Los proveedores grandes son los primeros que hay que cruzar contra el archivo de la SAT: una factura suya sin registrar pierde mucho crédito fiscal.",
+    "En combustibles el IDP va aparte y no genera IVA: revisa que estén clasificadas como combustible."
+   ],
+   "nota": "Total de las barras Q 142,190.00. Los nombres son de ejemplo; el reporte muestra los proveedores de mayor compra de {empresa}."
+  }
  },
  "resumen-iva": {
   "puntos": [
@@ -4385,7 +5128,44 @@
     "",
     "En el año en curso no aparecen los meses que aún no empiezan."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · IVA a pagar por mes (Q) · {anio}",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Junio",
+     3120.4
+    ],
+    [
+     "Julio",
+     2980.75
+    ],
+    [
+     "Agosto",
+     3410.2
+    ],
+    [
+     "Septiembre",
+     3205.6
+    ],
+    [
+     "Octubre",
+     3556.8
+    ],
+    [
+     "Noviembre",
+     3399.64
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el IVA a pagar del mes: débito − crédito − retenciones (− remanente del mes anterior).",
+    "Un mes con barra en cero tiene remanente de crédito que pasa al mes siguiente; revisa la columna «Remanente sig.».",
+    "Úsala para prever el pago del IVA de cada mes en el flujo de caja; los meses cerrados toman lo guardado en la liquidación."
+   ],
+   "nota": "Octubre: 14,236.80 − 10,680.00 − 0.00 = 3,556.80. Noviembre: 13,438.93 − 9,889.29 − 150.00 = 3,399.64. La otra gráfica del reporte compara débito contra crédito por mes."
+  }
  },
  "dte-por-estado": {
   "puntos": [
@@ -4597,7 +5377,40 @@
     "Se cuentan en la columna Anulados pero no suman valor ni IVA."
    ]
   ],
-  "nota": "Los pendientes se certifican en Facturación y ventas (Facturas o Notas); para verlos uno por uno usa Integraciones SAT › Registros › DTE emitidos con el filtro «Estado»."
+  "nota": "Los pendientes se certifican en Facturación y ventas (Facturas o Notas); para verlos uno por uno usa Integraciones SAT › Registros › DTE emitidos con el filtro «Estado».",
+  "grafica": {
+   "titulo": "Gráfica · Documentos por tipo y estado · Noviembre {anio}",
+   "tipo": "barras",
+   "unidad": "docs.",
+   "series": [
+    [
+     "FACT · certificados",
+     82
+    ],
+    [
+     "FACT · pendientes",
+     1
+    ],
+    [
+     "FACT · anulados",
+     1
+    ],
+    [
+     "NCRE · certificados",
+     2
+    ],
+    [
+     "NDEB · certificados",
+     0
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la cantidad de documentos de ese tipo y estado de certificación en el período.",
+    "Las barras de pendientes deben quedar en cero antes de cerrar el mes: certifícalos en Facturación y ventas.",
+    "Muchas anulaciones o notas de crédito pueden indicar errores de facturación que conviene revisar con el equipo de ventas."
+   ],
+   "nota": "Total 86 documentos, igual al ejemplo del reporte (84 certificados, 1 pendiente, 1 anulado). La gráfica «Valor por tipo de DTE» muestra los montos."
+  }
  },
  "obtener-facturas-sat": {
   "puntos": [
@@ -5056,7 +5869,59 @@
    ],
    "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00. IVA = total − total ÷ 1.12: 1,120.00 → 120.00; 33,600.00 → 3,600.00; US$ 1,680.00 → US$ 180.00."
   },
-  "voz": "En noviembre la SAT registra cuatro facturas recibidas: tres vigentes por treinta y cuatro mil setecientos veinte quetzales y mil seiscientos ochenta dólares, y una de treinta y tres mil seiscientos quetzales todavía no está registrada en compras."
+  "voz": "En noviembre la SAT registra cuatro facturas recibidas: tres vigentes por treinta y cuatro mil setecientos veinte quetzales y mil seiscientos ochenta dólares, y una de treinta y tres mil seiscientos quetzales todavía no está registrada en compras.",
+  "resultado": {
+   "titulo": "Resultado del proceso · Facturas de compras obtenidas de la SAT · Noviembre {anio}",
+   "puntos": [
+    "Queda guardada la carga 12 (dte_recibidos_noviembre.xlsx) con 4 facturas del mes, sin duplicar las que ya estaban cargadas.",
+    "Cada factura queda con su «Estado en el sistema»: la compra que le corresponde, Nueva · sin registrar o Anulada.",
+    "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras.",
+    "Las nuevas quedan listas para «Generar compras en Carga Facturas SAT»; la carga se puede quitar con «Revertir carga» (con su Excel de respaldo)."
+   ],
+   "columnas": [
+    "Resultado",
+    "Facturas",
+    "Total Q",
+    "IVA Q",
+    "Total US$",
+    "IVA US$"
+   ],
+   "filas": [
+    [
+     "Ya en compras (Compra 1532 y 1540)",
+     "2",
+     "1,120.00",
+     "120.00",
+     "1,680.00",
+     "180.00"
+    ],
+    [
+     "Nueva · sin registrar",
+     "1",
+     "33,600.00",
+     "3,600.00",
+     "—",
+     "—"
+    ],
+    [
+     "Anulada (no suma ni da crédito fiscal)",
+     "1",
+     "(2,240.00)",
+     "(240.00)",
+     "—",
+     "—"
+    ]
+   ],
+   "totales": [
+    "Total (4 facturas, sin 1 anulada)",
+    "4",
+    "34,720.00",
+    "3,720.00",
+    "1,680.00",
+    "180.00"
+   ],
+   "nota": "La factura nueva de {proveedor} por Q 33,600.00 trae Q 3,600.00 de crédito fiscal (33,600.00 − 33,600.00 ÷ 1.12): regístrala antes de declarar el IVA de noviembre."
+  }
  },
  "obtener-facturas-ventas-sat": {
   "puntos": [
@@ -5509,7 +6374,59 @@
    ],
    "nota": "La anulada no suma: 1,120.00 + 33,600.00 = 34,720.00. IVA = total − total ÷ 1.12: 1,120.00 → 120.00; 33,600.00 → 3,600.00; US$ 1,680.00 → US$ 180.00."
   },
-  "voz": "En noviembre la SAT registra cuatro facturas emitidas: tres vigentes por treinta y cuatro mil setecientos veinte quetzales y mil seiscientos ochenta dólares, y una de treinta y tres mil seiscientos quetzales todavía no está en las ventas del sistema."
+  "voz": "En noviembre la SAT registra cuatro facturas emitidas: tres vigentes por treinta y cuatro mil setecientos veinte quetzales y mil seiscientos ochenta dólares, y una de treinta y tres mil seiscientos quetzales todavía no está en las ventas del sistema.",
+  "resultado": {
+   "titulo": "Resultado del proceso · Facturas de ventas obtenidas de la SAT · Noviembre {anio}",
+   "puntos": [
+    "Queda guardada la carga 12 (dte_emitidos_noviembre.xlsx) con 4 facturas emitidas del mes, sin duplicar las ya cargadas.",
+    "Cada factura queda con su «Estado en el sistema»: la factura de venta que le corresponde, Nueva · no está en ventas o Anulada.",
+    "Las facturas guardadas alimentan Facturas FEL anteriores y la comparación con las ventas del sistema; continúa con «Ver Facturas FEL anteriores».",
+    "Si después se genera su póliza, la carga muestra «Con póliza PD mes-número» y no se puede revertir hasta reversar la póliza."
+   ],
+   "columnas": [
+    "Resultado",
+    "Facturas",
+    "Total Q",
+    "IVA Q",
+    "Total US$",
+    "IVA US$"
+   ],
+   "filas": [
+    [
+     "Ya en ventas (Factura 245 y 246)",
+     "2",
+     "1,120.00",
+     "120.00",
+     "1,680.00",
+     "180.00"
+    ],
+    [
+     "Nueva · no está en ventas",
+     "1",
+     "33,600.00",
+     "3,600.00",
+     "—",
+     "—"
+    ],
+    [
+     "Anulada (no suma)",
+     "1",
+     "(2,240.00)",
+     "(240.00)",
+     "—",
+     "—"
+    ]
+   ],
+   "totales": [
+    "Total (4 facturas, sin 1 anulada)",
+    "4",
+    "34,720.00",
+    "3,720.00",
+    "1,680.00",
+    "180.00"
+   ],
+   "nota": "La factura de CLIENTE DEMO, S.A. por Q 33,600.00 está certificada en la SAT pero no en las ventas del sistema: su IVA débito de Q 3,600.00 debe declararse igual."
+  }
  },
  "retenciones-periodo": {
   "puntos": [
@@ -5939,6 +6856,45 @@
     "",
     "Pide confirmar «¿Revertir la carga …?» y quita todas las retenciones de ese archivo del período."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Retenciones del período · Noviembre {anio}",
+   "puntos": [
+    "Las retenciones cargadas desde el archivo quedan en el período con la marca de clip, y la barra «Archivos cargados al período» muestra constancias_nov.xlsx · 2 retenciones · Q 649.38.",
+    "Las filas YA CARGADA, REPETIDA o REGISTRADA no se cargan otra vez, y las constancias ANULADAS u OTRA EMPRESA se omiten.",
+    "Los totales alimentan la Liquidación de impuestos del mismo mes: lo de compras se entera a la SAT y lo de ventas se acredita."
+   ],
+   "columnas": [
+    "Concepto",
+    "ISR Q",
+    "IVA Q",
+    "Total Q",
+    "Vencimiento"
+   ],
+   "filas": [
+    [
+     "Compras · retenciones efectuadas (a enterar a la SAT)",
+     "1,500.00",
+     "540.00",
+     "2,040.00",
+     "ISR: 10 días hábiles del mes siguiente · IVA: 15 días hábiles"
+    ],
+    [
+     "Ventas · retenciones recibidas (acreditables)",
+     "109.38",
+     "150.00",
+     "259.38",
+     "ISR acreditable al ISR · IVA resta en la liquidación del IVA"
+    ]
+   ],
+   "totales": [
+    "Total retenido",
+    "1,609.38",
+    "690.00",
+    "2,299.38",
+    ""
+   ],
+   "nota": "De lo cargado desde el archivo: IVA 540.00 (compras) + ISR 109.38 (ventas) = 649.38. Un administrador puede revertir el archivo desde la barra si se cargó por error."
+  }
  }
 }

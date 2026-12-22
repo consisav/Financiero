@@ -966,7 +966,92 @@
     "—",
     "Los totales se muestran en quetzales."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "EMP1 · {empresa}",
+    "Localidad cuyos depósitos se consultan."
+   ],
+   [
+    "Cuenta bancaria",
+    "{cuentaBancaria}",
+    "Una cuenta o «Todas»; limita la lista y el Excel."
+   ],
+   [
+    "Fecha inicial",
+    "01/10/{anio}",
+    "Primer día del período que quieres revisar."
+   ],
+   [
+    "Fecha final",
+    "31/10/{anio}",
+    "Último día del período (no mayor que hoy)."
+   ],
+   [
+    "Estado",
+    "SIN PARTIDA",
+    "TODOS, VIGENTES, ANULADOS, CONCILIADOS, SIN CONCILIAR o SIN PARTIDA."
+   ],
+   [
+    "Ordenar por",
+    "Fecha ↓",
+    "Orden de la lista y del Excel; también con clic en el encabezado."
+   ],
+   [
+    "Buscar",
+    "100245390",
+    "Número, cliente o depositante, o descripción."
+   ],
+   [
+    "Depósito elegido",
+    "100245390 · Q 5,000.00",
+    "Al hacer clic en la fila se ve abajo su detalle contable y sus documentos."
+   ],
+   [
+    "Generar Excel",
+    "Detallado",
+    "Resumido (una fila por depósito) o Detallado (con sus líneas contables)."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Detalle del depósito 100245390",
+   "columnas": [
+    "Línea",
+    "Cuenta",
+    "Nombre",
+    "Centro",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "1",
+     "1.1.1.02",
+     "Bancos · {cuentaBancaria}",
+     "01",
+     "Q 5,000.00",
+     ""
+    ],
+    [
+     "2",
+     "2.1.3.01",
+     "Anticipos de clientes · {cliente}",
+     "01",
+     "",
+     "Q 5,000.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Totales · Cuadra",
+    "",
+    "Q 5,000.00",
+    "Q 5,000.00"
+   ],
+   "nota": "El depósito del 15/10/{anio} (anticipo del pedido 315) está Vigente pero SIN PARTIDA: el detalle cuadra, pero no está en la contabilidad hasta que presiones «Ver en Depósitos multimoneda» › «Generar partida»."
+  }
  },
  "cuentas-bancarias": {
   "puntos": [
@@ -2907,7 +2992,92 @@
     "—",
     "Los totales se muestran en quetzales."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "EMP1 · {empresa}",
+    "Localidad cuyas notas se consultan."
+   ],
+   [
+    "Cuenta bancaria",
+    "Todas",
+    "Una cuenta o todas."
+   ],
+   [
+    "Tipo de nota",
+    "Notas de débito",
+    "Todas, Notas de crédito o Notas de débito."
+   ],
+   [
+    "Fecha inicial",
+    "01/11/{anio}",
+    "Por omisión el 1 del mes anterior."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Fin del rango."
+   ],
+   [
+    "Estado",
+    "SIN CONCILIAR",
+    "TODOS, VIGENTES, ANULADOS, CONCILIADOS, SIN CONCILIAR o SIN PARTIDA."
+   ],
+   [
+    "Ordenar por",
+    "Valor ↓",
+    "Fecha, número o valor, ascendente o descendente."
+   ],
+   [
+    "Buscar",
+    "TRF-90321",
+    "Número, cliente o proveedor, o descripción."
+   ],
+   [
+    "Nota elegida",
+    "ND TRF-90321 · Q 4,480.00",
+    "Abajo aparecen su detalle contable y las compras que liquida."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Nota de débito TRF-90321 (pago a proveedor)",
+   "columnas": [
+    "Línea",
+    "Cuenta",
+    "Nombre",
+    "Centro",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "1",
+     "2.1.1.01",
+     "Proveedores · {proveedor}",
+     "01",
+     "Q 4,480.00",
+     ""
+    ],
+    [
+     "2",
+     "1.1.1.02",
+     "Bancos · {cuentaBancaria}",
+     "01",
+     "",
+     "Q 4,480.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Totales · Cuadra",
+    "",
+    "Q 4,480.00",
+    "Q 4,480.00"
+   ],
+   "nota": "En «Facturas, recibos y compras» la nota muestra la compra 981 · Factura A-4521 de {proveedor} por Q 4,480.00, aplicado Q 4,480.00. Una nota de crédito tiene el movimiento contrario: el banco va al Debe."
+  }
  },
  "conciliacion-bancaria": {
   "puntos": [
@@ -3787,7 +3957,104 @@
     "—",
     "Convierte los saldos a quetzales."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "EMP1 · {empresa}",
+    "Empresa cuyas cuentas se calculan."
+   ],
+   [
+    "Banco",
+    "Todos los bancos",
+    "Un banco o todos."
+   ],
+   [
+    "Cuenta bancaria",
+    "Todas las cuentas",
+    "Una cuenta o todas las del banco elegido."
+   ],
+   [
+    "Disponibilidad al",
+    "{hoy}",
+    "Fecha de corte; no puede ser futura."
+   ],
+   [
+    "Generar disponibilidad",
+    "EMP-{anio}-11-0004",
+    "Calcula y guarda la generación con su correlativo, usuario y hora."
+   ],
+   [
+    "Saldo mínimo",
+    "Q 10,000.00",
+    "Viene de Cuentas bancarias; la cuenta bajo su mínimo se resalta."
+   ],
+   [
+    "Tipo de cambio",
+    "7.75",
+    "Convierte a quetzales las cuentas en dólares para el «Disponible Q»."
+   ],
+   [
+    "Nivel del reporte",
+    "Detallada",
+    "Resumida, Detallada o Total, para el PDF o el Excel."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Integración de la cuenta {cuentaBancaria} al {hoy}",
+   "columnas": [
+    "Concepto",
+    "Doc.",
+    "Conciliado",
+    "En circulación",
+    "Total"
+   ],
+   "filas": [
+    [
+     "Saldo inicial",
+     "",
+     "",
+     "",
+     "Q 125,000.00"
+    ],
+    [
+     "+ Depósitos",
+     "14",
+     "Q 52,400.00",
+     "Q 0.00",
+     "Q 52,400.00"
+    ],
+    [
+     "+ Notas de crédito",
+     "3",
+     "Q 5,800.00",
+     "Q 0.00",
+     "Q 5,800.00"
+    ],
+    [
+     "− Cheques",
+     "12",
+     "Q 28,419.60",
+     "Q 6,455.00",
+     "Q 34,874.60"
+    ],
+    [
+     "− Notas de débito",
+     "0",
+     "Q 0.00",
+     "Q 0.00",
+     "Q 0.00"
+    ]
+   ],
+   "totales": [
+    "= Saldo (libros)",
+    "29",
+    "",
+    "Q 6,455.00",
+    "Q 148,325.40"
+   ],
+   "nota": "125,000.00 + 52,400.00 + 5,800.00 − 34,874.60 = 148,325.40. Estimado en banco = saldo en libros + cheques en circulación = 148,325.40 + 6,455.00 = Q 154,780.40. Disponible Q = 148,325.40 (sobre su mínimo de Q 10,000.00)."
+  }
  },
  "consulta-de-disponibilidad": {
   "puntos": [
@@ -4241,7 +4508,109 @@
     "Resumida",
     "Resumida: cuentas y resumen por empresa; Detallada: más la integración y los documentos en circulación; Total: más síntesis, por banco y consolidado."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "EMP1 · {empresa}",
+    "Empresa cuyo histórico se revisa."
+   ],
+   [
+    "Generadas desde",
+    "01/11/{anio}",
+    "Inicio del rango de fechas de generación."
+   ],
+   [
+    "Hasta",
+    "{hoy}",
+    "Fin del rango."
+   ],
+   [
+    "Banco",
+    "Todos",
+    "Filtra las generaciones de un banco."
+   ],
+   [
+    "Generó",
+    "{usuario}",
+    "Usuario que generó la disponibilidad."
+   ],
+   [
+    "Buscar",
+    "0004",
+    "Correlativo, usuario, banco o cuenta."
+   ],
+   [
+    "Generación elegida",
+    "EMP-{anio}-11-0004",
+    "Abre el tablero tal como quedó ese día (no se recalcula)."
+   ],
+   [
+    "Nivel del reporte",
+    "Resumida",
+    "Resumida, Detallada o Total para el PDF o Excel de la generación."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Generación EMP-{anio}-11-0004 (guardada)",
+   "columnas": [
+    "Cuenta bancaria",
+    "Moneda",
+    "Saldo (libros)",
+    "En circulación",
+    "Estimado en banco",
+    "Mínimo",
+    "Disponible Q"
+   ],
+   "filas": [
+    [
+     "{cuentaBancaria}",
+     "Quetzales",
+     "Q 148,325.40",
+     "Q 6,455.00",
+     "Q 154,780.40",
+     "Q 10,000.00",
+     "Q 148,325.40"
+    ],
+    [
+     "0990034567 · Ahorro reserva",
+     "Quetzales",
+     "Q 50,000.00",
+     "Q 0.00",
+     "Q 50,000.00",
+     "Q 60,000.00",
+     "Q 50,000.00"
+    ],
+    [
+     "0880011122 · Dólares",
+     "Dólares",
+     "US$ 8,500.00",
+     "US$ 0.00",
+     "US$ 8,500.00",
+     "US$ 1,000.00",
+     "Q 65,875.00"
+    ],
+    [
+     "0770055500 · Planillas",
+     "Quetzales",
+     "Q −455.00",
+     "Q 0.00",
+     "Q −455.00",
+     "Q 0.00",
+     "Q −455.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "Q 6,455.00",
+    "",
+    "",
+    "Q 263,745.40"
+   ],
+   "nota": "Generada el {hoy} a las 08:30 por {usuario}. Dólares: 8,500.00 × 7.75 = Q 65,875.00. La cuenta de ahorro está bajo su mínimo (1 de 4). Los datos no cambian aunque después se registren documentos con fecha anterior: genera otra disponibilidad para ver el saldo actualizado."
+  }
  },
  "disponibilidad-integrada": {
   "puntos": [
@@ -4613,7 +4982,135 @@
     "Resumen",
     "Detalle agrega la integración y las operaciones de cada cuenta (PDF horizontal)."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa (consolida su organización)",
+    "EMP1 · {empresa}",
+    "Cualquier empresa de {organizacion}; se toman todas sus localidades."
+   ],
+   [
+    "Saldos al",
+    "{hoy}",
+    "Fecha de corte; los saldos se recalculan al cambiarla."
+   ],
+   [
+    "Pestaña",
+    "Por banco",
+    "Cuentas bancarias, Por localidad o Por banco."
+   ],
+   [
+    "Banco elegido",
+    "Banco Industrial",
+    "Muestra la «Integración del saldo» de sus cuentas."
+   ],
+   [
+    "Cuenta elegida",
+    "{cuentaBancaria}",
+    "Lista abajo sus operaciones con el saldo acumulado."
+   ],
+   [
+    "Resumen / Detalle",
+    "Detalle",
+    "Contenido del PDF o del Excel."
+   ],
+   [
+    "Imprimir PDF",
+    "Con gráficas",
+    "El detalle sale en hoja horizontal."
+   ],
+   [
+    "Generar Excel",
+    "disponibilidad_integrada.xlsx",
+    "Mismos datos para trabajarlos en hoja electrónica."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Operaciones de la cuenta {cuentaBancaria}",
+   "columnas": [
+    "Fecha",
+    "Tipo",
+    "Número",
+    "Cliente, proveedor o descripción",
+    "Ingreso",
+    "Egreso",
+    "Saldo",
+    "Conciliado"
+   ],
+   "filas": [
+    [
+     "01/11/{anio}",
+     "",
+     "",
+     "Saldo anterior",
+     "",
+     "",
+     "Q 145,875.40",
+     ""
+    ],
+    [
+     "05/11/{anio}",
+     "DP",
+     "100245871",
+     "{cliente}",
+     "Q 3,450.00",
+     "",
+     "Q 149,325.40",
+     "✓"
+    ],
+    [
+     "08/11/{anio}",
+     "CH",
+     "1012",
+     "{empleado} · Viáticos",
+     "",
+     "Q 600.00",
+     "Q 148,725.40",
+     "✓"
+    ],
+    [
+     "10/11/{anio}",
+     "ND",
+     "TRF-90321",
+     "{proveedor} · Pago factura 4521",
+     "",
+     "Q 4,480.00",
+     "Q 144,245.40",
+     ""
+    ],
+    [
+     "12/11/{anio}",
+     "NC",
+     "ACH-558120",
+     "{cliente} · Pago FE-7080",
+     "Q 8,900.00",
+     "",
+     "Q 153,145.40",
+     ""
+    ],
+    [
+     "{hoy}",
+     "CH",
+     "1014",
+     "{proveedor}",
+     "",
+     "Q 4,820.00",
+     "Q 148,325.40",
+     ""
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "Movimientos",
+    "Q 12,350.00",
+    "Q 9,900.00",
+    "Q 148,325.40",
+    ""
+   ],
+   "nota": "145,875.40 + 12,350.00 − 9,900.00 = 148,325.40, el mismo saldo de la pestaña «Cuentas bancarias». Si no coincidieran, junto al saldo aparecería «≠»."
+  }
  },
  "solicitud-de-cheques": {
   "puntos": [
@@ -6040,7 +6537,92 @@
     "—",
     "Los totales se muestran en quetzales."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "EMP1 · {empresa}",
+    "Localidad cuyos cheques se consultan."
+   ],
+   [
+    "Cuenta bancaria",
+    "{cuentaBancaria}",
+    "Una cuenta o «Todas»."
+   ],
+   [
+    "Fecha inicial",
+    "01/10/{anio}",
+    "Por omisión el 1 del mes anterior."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Fin del rango."
+   ],
+   [
+    "Beneficiario o proveedor",
+    "{proveedor}",
+    "Parte del nombre o el código."
+   ],
+   [
+    "Estado",
+    "VIGENTES",
+    "TODOS, VIGENTES, ANULADOS, CONCILIADOS, SIN CONCILIAR o SIN PARTIDA."
+   ],
+   [
+    "Ordenar por",
+    "Número ↓",
+    "Número, fecha o valor."
+   ],
+   [
+    "Buscar",
+    "1013",
+    "Número, a favor de o descripción."
+   ],
+   [
+    "Cheque elegido",
+    "1013 · Q 4,480.00",
+    "Abajo se ven su detalle contable y las compras que pagó."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Detalle del cheque 1013",
+   "columnas": [
+    "Línea",
+    "Cuenta",
+    "Nombre",
+    "Centro",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "1",
+     "2.1.1.01",
+     "Proveedores · {proveedor}",
+     "01",
+     "Q 4,480.00",
+     ""
+    ],
+    [
+     "2",
+     "1.1.1.02",
+     "Bancos · {cuentaBancaria}",
+     "01",
+     "",
+     "Q 4,480.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Totales · Cuadra",
+    "",
+    "Q 4,480.00",
+    "Q 4,480.00"
+   ],
+   "nota": "En «Compras y facturas pagadas» aparece la compra 981 · Factura A-4521 del 02/11/{anio}, total compra Q 4,480.00, liquidado Q 4,480.00. El cheque está Vigente · Sin partida: ábrelo con «Ver en Emisión de cheques» para generarla."
+  }
  },
  "generacion-cheques": {
   "puntos": [
@@ -6458,7 +7040,118 @@
     "Asigna los números; no deja generar más cheques que los disponibles."
    ]
   ],
-  "nota": "Antes de generar, el sistema pide confirmar la cantidad y el total; si el saldo de la cuenta quedaría bajo su saldo mínimo lo advierte, pero no lo impide. Si la chequera no tiene suficientes cheques disponibles, o la cuenta no tiene chequera, no se generan. Solo los administradores generan pagos."
+  "nota": "Antes de generar, el sistema pide confirmar la cantidad y el total; si el saldo de la cuenta quedaría bajo su saldo mínimo lo advierte, pero no lo impide. Si la chequera no tiene suficientes cheques disponibles, o la cuenta no tiene chequera, no se generan. Solo los administradores generan pagos.",
+  "campos": [
+   [
+    "Documento",
+    "Ambos",
+    "Facturas, recibos o ambos."
+   ],
+   [
+    "Proveedor",
+    "P001 · {proveedor}",
+    "Código o nombre; vacío trae todos."
+   ],
+   [
+    "Ingreso desde / hasta",
+    "01/{mes}/{anio} – {hoy}",
+    "Rango de fecha de ingreso de las compras."
+   ],
+   [
+    "Generar",
+    "✓ en 3 compras",
+    "Casilla de cada compra a pagar; «Marcar» las elige todas."
+   ],
+   [
+    "Cuenta bancaria",
+    "{cuentaBancaria}",
+    "Cuenta y chequera de donde salen los cheques."
+   ],
+   [
+    "Fecha del cheque",
+    "{hoy}",
+    "Fecha de los cheques y de sus partidas."
+   ],
+   [
+    "Chequera",
+    "Sig. 1013 · 488 disponibles",
+    "Número que tomará el primer cheque."
+   ],
+   [
+    "Transacción",
+    "30 · Pago a proveedores",
+    "Define la contrapartida contable del pago."
+   ],
+   [
+    "Descripción",
+    "Pago semanal",
+    "Concepto que llevan los cheques."
+   ],
+   [
+    "Un cheque por proveedor",
+    "✓",
+    "Agrupa las facturas de un proveedor en un solo cheque."
+   ],
+   [
+    "Generar partida contable",
+    "✓",
+    "Crea la póliza de cada cheque al generarlo."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Compras marcadas para pagar con cheque",
+   "columnas": [
+    "Documento",
+    "Compra",
+    "Proveedor",
+    "Vence",
+    "Pendiente liq.",
+    "Cheque"
+   ],
+   "filas": [
+    [
+     "Factura A-4521",
+     "1045",
+     "P001 {proveedor}",
+     "05/12/{anio}",
+     "Q 4,480.00",
+     "1013"
+    ],
+    [
+     "Factura A-4530",
+     "1050",
+     "P001 {proveedor}",
+     "10/12/{anio}",
+     "Q 2,320.00",
+     "1013"
+    ],
+    [
+     "Factura B-889",
+     "1052",
+     "P014 PROVEEDOR DEMO, S.A.",
+     "28/11/{anio}",
+     "Q 3,600.00",
+     "1014"
+    ],
+    [
+     "Recibo R-120",
+     "1055",
+     "P020 SERVICIOS DEMO, S.A.",
+     "30/11/{anio}",
+     "Q 1,900.00",
+     "1015"
+    ]
+   ],
+   "totales": [
+    "4 compras",
+    "",
+    "3 cheques",
+    "",
+    "Q 12,300.00",
+    ""
+   ],
+   "nota": "Con «Un cheque por proveedor» las dos facturas de {proveedor} van en el cheque 1013 por Q 6,800.00. Saldo después = saldo de la cuenta − Q 12,300.00; si quedara bajo el mínimo el sistema lo advierte."
+  }
  },
  "generacion-transferencias": {
   "puntos": [
@@ -6878,7 +7571,110 @@
     "Sin cuenta destino la compra no se puede marcar."
    ]
   ],
-  "nota": "Antes de generar, el sistema pide confirmar la cantidad y el total; si el saldo de la cuenta quedaría bajo su saldo mínimo lo advierte, pero no lo impide. Una compra sin cuenta destino del proveedor no se puede marcar. Solo los administradores generan pagos."
+  "nota": "Antes de generar, el sistema pide confirmar la cantidad y el total; si el saldo de la cuenta quedaría bajo su saldo mínimo lo advierte, pero no lo impide. Una compra sin cuenta destino del proveedor no se puede marcar. Solo los administradores generan pagos.",
+  "campos": [
+   [
+    "Documento",
+    "Facturas",
+    "Facturas, recibos o ambos."
+   ],
+   [
+    "Proveedor",
+    "Código o nombre",
+    "Vacío trae todos los proveedores con forma de pago transferencia."
+   ],
+   [
+    "Ingreso desde / hasta",
+    "01/{mes}/{anio} – {hoy}",
+    "Rango de ingreso de las compras."
+   ],
+   [
+    "Banco destino / Cuenta destino",
+    "Banco Industrial · 0990055555",
+    "Datos del proveedor (catálogo de proveedores); sin ellos no se puede marcar."
+   ],
+   [
+    "Cuenta de origen",
+    "{cuentaBancaria}",
+    "Cuenta de {empresa} que paga."
+   ],
+   [
+    "Fecha de la transferencia",
+    "{hoy}",
+    "Fecha de las notas de débito y sus partidas."
+   ],
+   [
+    "Referencia del lote",
+    "LOTE-{anio}-11-01",
+    "Identifica el lote en las notas y en el CSV."
+   ],
+   [
+    "Transacción",
+    "31 · Transferencias a proveedores",
+    "Contrapartida contable del pago."
+   ],
+   [
+    "Tipo de cambio",
+    "7.75",
+    "Para compras en dólares."
+   ],
+   [
+    "Descripción",
+    "Pago quincenal",
+    "Concepto de las notas de débito."
+   ],
+   [
+    "Generar partida contable",
+    "✓",
+    "Genera la póliza de cada nota."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Lote LOTE-{anio}-11-01",
+   "columnas": [
+    "Proveedor",
+    "Banco destino",
+    "Cuenta destino",
+    "Documentos",
+    "Valor",
+    "Nota de débito"
+   ],
+   "filas": [
+    [
+     "P001 {proveedor}",
+     "Banco Industrial",
+     "0990055555",
+     "A-4521, A-4530",
+     "Q 6,800.00",
+     "TRF-LOTE-01-1"
+    ],
+    [
+     "P014 PROVEEDOR DEMO, S.A.",
+     "Banrural",
+     "3445012345",
+     "B-889",
+     "Q 3,600.00",
+     "TRF-LOTE-01-2"
+    ],
+    [
+     "P020 SERVICIOS DEMO, S.A.",
+     "BAM",
+     "9010023456",
+     "C-77",
+     "Q 1,900.00",
+     "TRF-LOTE-01-3"
+    ]
+   ],
+   "totales": [
+    "3 transferencias",
+    "",
+    "",
+    "4 compras",
+    "Q 12,300.00",
+    ""
+   ],
+   "nota": "Cada nota de débito liquida sus compras y genera su partida (Debe Proveedores, Haber Bancos). «Descargar lote (CSV)» entrega lote_LOTE-{anio}-11-01.csv con banco, cuenta, beneficiario y monto para subirlo a la banca en línea."
+  }
  },
  "facturas-de-compra": {
   "puntos": [
@@ -7401,7 +8197,110 @@
     "Se calcula con lo pagado y el neto."
    ]
   ],
-  "nota": "Neto = Valor total − Bonificaciones − Notas de crédito − Descuentos ND; Pendiente liq. = Neto − Pagado. Una compra con pagos ya no se anula, y la forma de pago (Cheque o Transferencia) define en qué generación aparece."
+  "nota": "Neto = Valor total − Bonificaciones − Notas de crédito − Descuentos ND; Pendiente liq. = Neto − Pagado. Una compra con pagos ya no se anula, y la forma de pago (Cheque o Transferencia) define en qué generación aparece.",
+  "campos": [
+   [
+    "Documento",
+    "FACTURA",
+    "FACTURA o RECIBO."
+   ],
+   [
+    "Serie / Número *",
+    "A · 4521",
+    "Tal como viene en el documento del proveedor."
+   ],
+   [
+    "Fecha documento / Fecha ingreso",
+    "02/11/{anio} · 02/11/{anio}",
+    "Emisión y registro en el sistema."
+   ],
+   [
+    "Vencimiento",
+    "02/12/{anio}",
+    "Fecha en que se debe pagar; la usan las generaciones y los reportes de mora."
+   ],
+   [
+    "Nombre del proveedor *",
+    "{proveedor}",
+    "Proveedor al que se le debe; NIT 1234567-8."
+   ],
+   [
+    "Moneda / Valor cambio",
+    "Quetzales · 1.00",
+    "En dólares, el tipo de cambio de la compra."
+   ],
+   [
+    "Valor total *",
+    "Q 4,480.00",
+    "Total de la factura con IVA."
+   ],
+   [
+    "Bonificaciones / Notas de crédito / Descuentos ND",
+    "Q 0.00",
+    "Rebajan el neto a pagar."
+   ],
+   [
+    "Forma de pago",
+    "Cheque",
+    "Cheque o Transferencia; define en qué generación aparece."
+   ],
+   [
+    "Transacción / Cuenta por pagar",
+    "Compras locales · 2.1.1.01",
+    "Arman el detalle contable con «Contabilizar»."
+   ],
+   [
+    "Descripción",
+    "Compra de insumos",
+    "Concepto de la compra y de su partida."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Compra 981 · Factura A-4521",
+   "columnas": [
+    "Línea",
+    "Cuenta",
+    "Nombre de la cuenta",
+    "Debe",
+    "Haber",
+    "Centro"
+   ],
+   "filas": [
+    [
+     "1",
+     "5.1.01",
+     "Compras",
+     "Q 4,000.00",
+     "",
+     "01"
+    ],
+    [
+     "2",
+     "1.1.5.01",
+     "IVA por cobrar (crédito fiscal)",
+     "Q 480.00",
+     "",
+     "01"
+    ],
+    [
+     "3",
+     "2.1.1.01",
+     "Proveedores · {proveedor}",
+     "",
+     "Q 4,480.00",
+     "01"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Totales",
+    "Q 4,480.00",
+    "Q 4,480.00",
+    ""
+   ],
+   "nota": "Base 4,480.00 ÷ 1.12 = 4,000.00 e IVA 480.00. Neto = 4,480.00 − 0.00 = Q 4,480.00; pagado 0.00; pendiente liq. Q 4,480.00 (Pendiente de pago)."
+  }
  },
  "definicion-cajas": {
   "puntos": [
@@ -8923,7 +9822,96 @@
     "Define la póliza de cada subcaja."
    ]
   ],
-  "nota": "Solo un administrador liquida las cajas chicas. Por omisión se propone la «Cuenta bancaria de reintegro» de la caja (Definición de Cajas). Para corregir una subcaja liquidada, reábrela con «Reabrir caja» en Cajas chicas."
+  "nota": "Solo un administrador liquida las cajas chicas. Por omisión se propone la «Cuenta bancaria de reintegro» de la caja (Definición de Cajas). Para corregir una subcaja liquidada, reábrela con «Reabrir caja» en Cajas chicas.",
+  "campos": [
+   [
+    "Caja",
+    "3 · Caja chica administración",
+    "Una caja o «Todas las cajas»."
+   ],
+   [
+    "Subcajas",
+    "Por liquidar",
+    "Por liquidar, Liquidadas o Todas."
+   ],
+   [
+    "Liquidar",
+    "✓ en 2 subcajas",
+    "Casilla de cada subcaja a liquidar."
+   ],
+   [
+    "Nota de liquidación / Cheque de liquidación",
+    "Nota de liquidación",
+    "Documento bancario con que se reembolsa."
+   ],
+   [
+    "Cuenta bancaria",
+    "{cuentaBancaria}",
+    "Se propone la cuenta de reintegro de la caja."
+   ],
+   [
+    "Nota física / No. cheque",
+    "554",
+    "Obligatorio: número del documento bancario."
+   ],
+   [
+    "Fecha",
+    "{hoy}",
+    "Fecha de la liquidación y de las pólizas."
+   ],
+   [
+    "Total gastos",
+    "Q 6,200.00",
+    "Suma de los gastos de las subcajas marcadas."
+   ],
+   [
+    "Total a liquidar (reembolso)",
+    "Q 1,450.00",
+    "Gastos − anticipos − adelantos."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Subcajas marcadas para liquidar",
+   "columnas": [
+    "Caja",
+    "Subcaja",
+    "Mes",
+    "Total gastos",
+    "Anticipo",
+    "Adelanto",
+    "Por liquidar"
+   ],
+   "filas": [
+    [
+     "3 · Caja chica administración",
+     "12",
+     "NOVIEMBRE {anio}",
+     "Q 3,750.00",
+     "Q 3,000.00",
+     "Q 0.00",
+     "Q 750.00"
+    ],
+    [
+     "4 · Caja chica ventas",
+     "8",
+     "NOVIEMBRE {anio}",
+     "Q 2,450.00",
+     "Q 1,000.00",
+     "Q 750.00",
+     "Q 700.00"
+    ]
+   ],
+   "totales": [
+    "2 subcajas",
+    "",
+    "",
+    "Q 6,200.00",
+    "Q 4,000.00",
+    "Q 750.00",
+    "Q 1,450.00"
+   ],
+   "nota": "Por liquidar = total gastos − anticipo − adelanto (3,750.00 − 3,000.00 = 750.00). Al presionar «Liquidar 2 subcajas y generar pólizas» cada subcaja queda LIQUIDADA con la nota 554 y su póliza (Debe gastos e IVA de sus facturas, Haber anticipo y banco por el reembolso)."
+  }
  },
  "carga-estado-cuenta": {
   "puntos": [

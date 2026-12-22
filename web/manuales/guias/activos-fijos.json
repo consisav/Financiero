@@ -3785,7 +3785,44 @@
    ],
    "nota": "Valor en libros = costo − depreciación acumulada."
   },
-  "voz": "Inventario de activos de {empresa} al {hoy}: tres activos con costo de doscientos ochenta y cinco mil quetzales, depreciación acumulada de noventa y ocho mil cuatrocientos cincuenta y valor en libros de ciento ochenta y seis mil quinientos cincuenta quetzales."
+  "voz": "Inventario de activos de {empresa} al {hoy}: tres activos con costo de doscientos ochenta y cinco mil quetzales, depreciación acumulada de noventa y ocho mil cuatrocientos cincuenta y valor en libros de ciento ochenta y seis mil quinientos cincuenta quetzales.",
+  "grafica": {
+   "titulo": "Gráfica · Inventario de activos",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Equipo de computación · costo",
+     9000
+    ],
+    [
+     "Equipo de computación · dep. acumulada",
+     5250
+    ],
+    [
+     "Equipo de computación · valor en libros",
+     3750
+    ],
+    [
+     "Vehículos · costo",
+     276000
+    ],
+    [
+     "Vehículos · dep. acumulada",
+     93200
+    ],
+    [
+     "Vehículos · valor en libros",
+     182800
+    ]
+   ],
+   "puntos": [
+    "Compara por tipo de activo el costo, la depreciación acumulada y el valor en libros.",
+    "El equipo de computación está depreciado en 58.3 % y los vehículos en 33.8 %: planifica primero el reemplazo de las computadoras.",
+    "Valor en libros total = Q 285,000.00 − Q 98,450.00 = Q 186,550.00."
+   ],
+   "nota": "En el reporte salen «Valor en libros por tipo de activo» y «Costo contra depreciación acumulada (%) por tipo»."
+  }
  },
  "af-dep-acumulada": {
   "puntos": [
@@ -4046,7 +4083,44 @@
    ],
    "nota": "El torno se deprecia al 25 % contable y al 20 % fiscal: 5,500.00 no son deducibles en el año."
   },
-  "voz": "En {anio} la depreciación contable fue de sesenta mil quinientos quetzales y la fiscal deducible de cincuenta y cinco mil; cinco mil quinientos quetzales no son deducibles para el ISR."
+  "voz": "En {anio} la depreciación contable fue de sesenta mil quinientos quetzales y la fiscal deducible de cincuenta y cinco mil; cinco mil quinientos quetzales no son deducibles para el ISR.",
+  "grafica": {
+   "titulo": "Gráfica · Depreciación acumulada",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Torno industrial · contable",
+     27500
+    ],
+    [
+     "Torno industrial · fiscal",
+     22000
+    ],
+    [
+     "Pickup Toyota Hilux · contable",
+     33000
+    ],
+    [
+     "Pickup Toyota Hilux · fiscal",
+     33000
+    ],
+    [
+     "Total · contable",
+     60500
+    ],
+    [
+     "Total · fiscal",
+     55000
+    ]
+   ],
+   "puntos": [
+    "Compara la depreciación del año contable contra la fiscal de cada activo.",
+    "Donde la barra contable supera a la fiscal hay gasto no deducible: Q 5,500.00 en el torno.",
+    "Usa la diferencia para la conciliación contable-fiscal de la declaración anual del ISR."
+   ],
+   "nota": "En vista mensual el reporte muestra «Depreciación por mes: contable contra fiscal»."
+  }
  },
  "af-por-ubicacion": {
   "puntos": [
@@ -4313,6 +4387,42 @@
     ""
    ]
   },
-  "voz": "En {ubicacion} hay dos activos a cargo de María López, con costo de doce mil seiscientos quetzales y valor en libros de cinco mil setecientos noventa quetzales."
+  "voz": "En {ubicacion} hay dos activos a cargo de María López, con costo de doce mil seiscientos quetzales y valor en libros de cinco mil setecientos noventa quetzales.",
+  "grafica": {
+   "titulo": "Gráfica · Activos por ubicación",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "CMP-0001 Laptop · costo",
+     9000
+    ],
+    [
+     "CMP-0001 Laptop · valor en libros",
+     3750
+    ],
+    [
+     "MOB-0004 Escritorio · costo",
+     3600
+    ],
+    [
+     "MOB-0004 Escritorio · valor en libros",
+     2040
+    ],
+    [
+     "Subtotal {ubicacion} · costo",
+     12600
+    ],
+    [
+     "Subtotal {ubicacion} · valor en libros",
+     5790
+    ]
+   ],
+   "puntos": [
+    "Muestra el costo y el valor en libros de los activos de {ubicacion}.",
+    "Con varias ubicaciones, la gráfica del reporte «Activos por ubicación (cantidad)» dibuja una barra por ubicación con su cantidad de activos.",
+    "Úsala para planificar la toma física y confirmar que cada activo tenga responsable."
+   ]
+  }
  }
 }

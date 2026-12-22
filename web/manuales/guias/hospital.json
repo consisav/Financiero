@@ -9088,7 +9088,55 @@
     "Según el perfil del usuario",
     "Sin permiso de edición no aparecen los botones de registro y los campos se muestran bloqueados."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Reclamos a aseguradoras",
+   "puntos": [
+    "Cada cambio de estado queda grabado en el reclamo: APROBADO guarda el monto aprobado; PAGADO o PARCIAL guardan el pagado acumulado y la fecha de pago de hoy; RECHAZADO guarda el motivo.",
+    "El «Pendiente Q» se recalcula (aprobado, o reclamado si no hay aprobado, menos pagado) y los indicadores «Reclamos pendientes», «Por cobrar» y «Más de 90 días» se actualizan.",
+    "Los reclamos PAGADOS o RECHAZADOS salen de la vista PENDIENTES y de la Cartera de aseguradoras.",
+    "La diferencia entre lo reclamado y lo aprobado queda para registrarse como glosa en Preautorizaciones y glosas."
+   ],
+   "columnas": [
+    "Reclamo",
+    "Estado antes",
+    "Estado después",
+    "Reclamado Q",
+    "Aprobado Q",
+    "Pagado Q",
+    "Pendiente Q"
+   ],
+   "filas": [
+    [
+     "221 · SEGUROS EJEMPLO, S.A.",
+     "PRESENTADO",
+     "APROBADO",
+     "15,200.00",
+     "14,750.00",
+     "0.00",
+     "14,750.00"
+    ],
+    [
+     "221 · SEGUROS EJEMPLO, S.A.",
+     "APROBADO",
+     "PAGADO",
+     "15,200.00",
+     "14,750.00",
+     "14,750.00",
+     "0.00"
+    ],
+    [
+     "198 · ASEGURADORA MODELO, S.A.",
+     "EN REVISIÓN",
+     "PARCIAL",
+     "8,400.00",
+     "8,400.00",
+     "6,000.00",
+     "2,400.00"
+    ]
+   ],
+   "nota": "Por cobrar antes: Q 23,150.00 (14,750.00 + 8,400.00); después: Q 2,400.00. La glosa de Q 450.00 del reclamo 221 (15,200.00 − 14,750.00) se registra en Preautorizaciones y glosas. El cobro recibido se deposita en Caja y bancos."
+  }
  },
  "hos-caja": {
   "puntos": [
@@ -10400,7 +10448,59 @@
     "Según el perfil del usuario",
     "Sin permiso de edición no aparecen los botones de registro y los campos se muestran bloqueados."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Preautorizaciones y glosas",
+   "puntos": [
+    "Queda registrada la glosa con su número correlativo, ligada a la aseguradora, al reclamo y al paciente.",
+    "Al apelar, la glosa pasa de RECIBIDA a APELADA con la fecha y el argumento de la apelación.",
+    "Al resolverse, el «Monto recuperado Q» se suma al indicador «Recuperado» y cambias el estado a RECUPERADA; lo que no se recupera queda ACEPTADA (pérdida) o COBRADA AL PACIENTE.",
+    "Los indicadores «Monto glosado», «Recuperado» y «% de recuperación» se recalculan; la glosa se refleja en la columna «Glosas» de Facturación y cartera por aseguradora."
+   ],
+   "columnas": [
+    "Momento",
+    "Estado",
+    "Glosado Q",
+    "Recuperado Q",
+    "Pérdida Q",
+    "Fecha"
+   ],
+   "filas": [
+    [
+     "Al registrar la glosa 18",
+     "RECIBIDA",
+     "450.00",
+     "0.00",
+     "450.00",
+     "17/11/{anio}"
+    ],
+    [
+     "Al presentar la apelación",
+     "APELADA",
+     "450.00",
+     "0.00",
+     "450.00",
+     "19/11/{anio}"
+    ],
+    [
+     "Al recibir la respuesta",
+     "RECUPERADA",
+     "450.00",
+     "300.00",
+     "150.00",
+     "05/12/{anio}"
+    ]
+   ],
+   "totales": [
+    "Glosa 18 · SEGUROS EJEMPLO, S.A.",
+    "",
+    "450.00",
+    "300.00",
+    "150.00",
+    ""
+   ],
+   "nota": "Recuperación de la glosa = 300.00 ÷ 450.00 = 66.7 %. Los Q 150.00 no recuperados se aceptan como pérdida o se cobran al paciente: registra esa parte como otra glosa en estado ACEPTADA o COBRADA AL PACIENTE para que el reporte muestre el destino de cada quetzal."
+  }
  },
  "med-incobrables": {
   "puntos": [
@@ -10857,7 +10957,63 @@
     "—",
     "Es un reporte: no modifica el inventario; el traslado a cada piso se hace en Inventarios."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Botiquines de piso",
+   "puntos": [
+    "Se obtiene la lista de reposición por área con el consumo neto del período, el promedio diario y la cantidad a reponer para los días de cobertura.",
+    "El proceso no mueve inventario: el PDF con las firmas del jefe de enfermería y de farmacia es la orden para que farmacia prepare el traslado a cada piso.",
+    "Los controlados quedan marcados para que su salida se anote además en el Libro de medicamentos controlados."
+   ],
+   "columnas": [
+    "Área",
+    "Medicamento / insumo",
+    "Consumo (7 días)",
+    "Promedio diario",
+    "Cobertura",
+    "Stock mínimo",
+    "Reponer"
+   ],
+   "filas": [
+    [
+     "ENCAMAMIENTO",
+     "CEFTRIAXONA 1 G",
+     "28",
+     "4.0",
+     "3 días",
+     "10",
+     "12"
+    ],
+    [
+     "ENCAMAMIENTO",
+     "KETOROLACO 30 MG",
+     "40",
+     "5.7",
+     "3 días",
+     "15",
+     "18"
+    ],
+    [
+     "INTENSIVO",
+     "MORFINA 10 MG",
+     "6",
+     "0.9",
+     "3 días",
+     "3",
+     "3"
+    ],
+    [
+     "EMERGENCIA",
+     "SOLUCIÓN SALINA 0.9 % 1000 ML",
+     "35",
+     "5.0",
+     "3 días",
+     "20",
+     "20"
+    ]
+   ],
+   "nota": "Reponer = el mayor entre promedio diario × días de cobertura (redondeado hacia arriba) y el stock mínimo. Ejemplo: ketorolaco 40 ÷ 7 = 5.71 × 3 = 17.1 → 18, mayor que el mínimo de 15. El traslado real se registra en Inventarios (traslado entre bodegas) al surtir el botiquín."
+  }
  },
  "far-controlados": {
   "puntos": [
@@ -11052,7 +11208,63 @@
     "Mes en curso",
     "Movimientos del libro; los anteriores forman el saldo inicial."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Libro de medicamentos controlados",
+   "puntos": [
+    "Se genera el libro foliado del período: por cada controlado, saldo inicial, cada entrada y salida con el paciente y el médico que prescribe, y saldo final.",
+    "El folio inicial elegido numera las hojas del PDF para continuar el libro del mes anterior.",
+    "El proceso solo lee el kardex: la existencia final debe coincidir con el Kardex del producto y con el conteo físico del armario de controlados."
+   ],
+   "columnas": [
+    "Medicamento",
+    "Saldo inicial",
+    "Entradas",
+    "Salidas",
+    "Saldo final",
+    "Conteo físico",
+    "Diferencia"
+   ],
+   "filas": [
+    [
+     "MORFINA 10 MG · ESTUPEFACIENTE",
+     "20",
+     "0",
+     "2",
+     "18",
+     "18",
+     "0"
+    ],
+    [
+     "MIDAZOLAM 5 MG · PSICOTRÓPICO",
+     "30",
+     "50",
+     "12",
+     "68",
+     "68",
+     "0"
+    ],
+    [
+     "FENTANILO 0.1 MG · ESTUPEFACIENTE",
+     "15",
+     "0",
+     "4",
+     "11",
+     "11",
+     "0"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "65",
+    "50",
+    "18",
+    "97",
+    "97",
+    "0"
+   ],
+   "nota": "Saldo final = saldo inicial + entradas − salidas (morfina: 20 + 0 − 2 = 18). Si hay diferencia contra el conteo, revisa los despachos y devoluciones del período antes de firmar el libro (químico farmacéutico regente y director médico)."
+  }
  },
  "ceye-esterilizacion": {
   "puntos": [
@@ -11090,7 +11302,7 @@
      "18",
      "VIRÓ",
      "NEGATIVO",
-     "AUTORIZADA"
+     "LIBERADO"
     ],
     [
      "89",
@@ -11425,8 +11637,8 @@
      [
       "Estado",
       "Columna",
-      "AUTORIZADA",
-      "Marca AUTORIZADA (liberado), RECHAZADA o EN CURSO."
+      "LIBERADO",
+      "Marca LIBERADO (liberado), RECHAZADA o EN CURSO."
      ]
     ]
    }
@@ -11468,7 +11680,64 @@
     "Según el perfil del usuario",
     "Sin permiso de edición no aparecen los botones de registro y los campos se muestran bloqueados."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Esterilización (CEYE)",
+   "puntos": [
+    "Queda registrado el ciclo con su número, equipo, método, temperatura, presión, minutos, indicadores y operador.",
+    "Cada paquete agregado queda con su lote (ciclo + fecha), vencimiento según la vigencia del catálogo y área de destino.",
+    "Al cambiar el estado a LIBERADO los paquetes quedan disponibles; con RECHAZADO (biológico positivo) deben reprocesarse.",
+    "Los paquetes del ciclo aparecen en «Paquetes que vencen en 7 días» cuando se acerque su vencimiento."
+   ],
+   "columnas": [
+    "Ciclo",
+    "Paquete",
+    "Cantidad",
+    "Lote",
+    "Vence",
+    "Destino (área)",
+    "Estado del ciclo"
+   ],
+   "filas": [
+    [
+     "88",
+     "EQUIPO DE CESÁREA",
+     "2",
+     "C88-20261117",
+     "17/12/{anio}",
+     "SALA DE OPERACIONES",
+     "LIBERADO"
+    ],
+    [
+     "88",
+     "EQUIPO DE PARTO",
+     "3",
+     "C88-20261117",
+     "17/12/{anio}",
+     "LABOR Y PARTOS",
+     "LIBERADO"
+    ],
+    [
+     "88",
+     "EQUIPO DE CURACIÓN",
+     "10",
+     "C88-20261117",
+     "17/12/{anio}",
+     "ENCAMAMIENTO",
+     "LIBERADO"
+    ]
+   ],
+   "totales": [
+    "Total ciclo 88",
+    "",
+    "15",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "nota": "Ciclo 88: AUTOCLAVE 1 · VAPOR · 134 °C · 2.1 bar · 18 min · químico VIRÓ · biológico NEGATIVO. Indicadores después de liberar: Ciclos 40 → 41, Liberados 37 → 38."
+  }
  },
  "med-mantenimiento": {
   "puntos": [
@@ -11747,8 +12016,8 @@
      [
       "Estado",
       "Columna",
-      "TERMINADA",
-      "Marca TERMINADA (realizado), ANULADA (cancelado) o PENDIENTE."
+      "REALIZADO",
+      "Marca REALIZADO (realizado), ANULADA (cancelado) o PENDIENTE."
      ]
     ]
    }
@@ -11784,7 +12053,74 @@
     "Según el perfil del usuario",
     "Sin permiso de edición no aparecen los botones de registro y los campos se muestran bloqueados."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Mantenimiento de equipo médico",
+   "puntos": [
+    "Queda registrado el servicio con su número correlativo, el equipo, su código de activo fijo, el área y el tipo.",
+    "Al escribir «Realizado» y cambiar el estado a REALIZADO, el servicio deja de contar como vencido y su costo se suma al indicador «Costo».",
+    "El «Próximo servicio» queda programado y aparece en el listado cuando llegue su fecha.",
+    "Si se marcó «Equipo fuera de servicio», el equipo cuenta en el indicador hasta que se registre su reparación."
+   ],
+   "columnas": [
+    "No.",
+    "Equipo",
+    "Activo",
+    "Tipo",
+    "Programado",
+    "Realizado",
+    "Costo Q",
+    "Estado",
+    "Próximo servicio"
+   ],
+   "filas": [
+    [
+     "54",
+     "MONITOR DE SIGNOS VITALES",
+     "AF-0231",
+     "PREVENTIVO",
+     "17/11/{anio}",
+     "19/11/{anio}",
+     "850.00",
+     "REALIZADO",
+     "17/05/2027"
+    ],
+    [
+     "55",
+     "BOMBA DE INFUSIÓN",
+     "AF-0244",
+     "CORRECTIVO",
+     "20/11/{anio}",
+     "21/11/{anio}",
+     "1,200.00",
+     "REALIZADO",
+     ""
+    ],
+    [
+     "56",
+     "DESFIBRILADOR",
+     "AF-0198",
+     "CALIBRACIÓN",
+     "25/11/{anio}",
+     "",
+     "0.00",
+     "PROGRAMADO",
+     ""
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "2,050.00",
+    "",
+    ""
+   ],
+   "nota": "Indicadores después de registrar: Servicios 36 → 39, Costo Q 18,750.00 → Q 20,800.00. El costo es informativo: la factura del proveedor se registra en Compras y, si mejora el equipo, en Activos fijos."
+  }
  },
  "hos-contabilidad": {
   "puntos": [
@@ -12430,7 +12766,40 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Censo y ocupación",
+   "tipo": "barras",
+   "unidad": "%",
+   "series": [
+    [
+     "ENCAMAMIENTO",
+     77
+    ],
+    [
+     "INTENSIVO",
+     70
+    ],
+    [
+     "PEDIATRÍA",
+     64
+    ],
+    [
+     "MATERNIDAD",
+     81
+    ],
+    [
+     "OBSERVACIÓN",
+     58
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el % de ocupación del área en el período (días-cama ocupados ÷ días-cama disponibles).",
+    "Áreas arriba de 85 % están saturadas (riesgo de no tener cama al admitir); áreas bajo 60 % pueden ceder camas o personal.",
+    "Compara con el mes anterior para planificar turnos de enfermería y mantenimiento de camas."
+   ],
+   "nota": "Ocupación total del ejemplo: 75.4 %; la referencia sana para un hospital privado es 75 % – 85 %."
+  }
  },
  "hos-rep-ingresos": {
   "puntos": [
@@ -12614,7 +12983,44 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Ingresos por servicio y médico",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "HABITACIÓN",
+     499800
+    ],
+    [
+     "QUIRÓFANO",
+     230400
+    ],
+    [
+     "HONORARIO",
+     210000
+    ],
+    [
+     "FARMACIA",
+     198500
+    ],
+    [
+     "LABORATORIO",
+     102300
+    ],
+    [
+     "IMAGEN",
+     74000
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el total de cargos del período por tipo de servicio.",
+    "Muestra qué servicios sostienen los ingresos; una caída en quirófano o laboratorio suele anticipar menos admisiones.",
+    "Usa la segunda gráfica (médicos con más ingresos) para ver de qué médicos depende la producción."
+   ],
+   "nota": "Suma del ejemplo: Q 1,315,000.00, igual al total de la tabla."
+  }
  },
  "hos-rep-cuentas": {
   "puntos": [
@@ -12819,7 +13225,36 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Cuentas abiertas de pacientes",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "HOSPITALIZACIÓN",
+     34600
+    ],
+    [
+     "CIRUGÍA AMBULATORIA",
+     12800
+    ],
+    [
+     "EMERGENCIA",
+     7300
+    ],
+    [
+     "OBSERVACIÓN",
+     4200
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el saldo por cobrar a pacientes agrupado por tipo de admisión.",
+    "Las hospitalizaciones acumulan más saldo: pide depósitos o abonos a los pacientes particulares con más días de estancia (columna «Días»).",
+    "Las egresadas con saldo deben cobrarse antes de cerrar el mes."
+   ],
+   "nota": "Suma de las barras: Q 58,900.00 = indicador «Saldo por cobrar a pacientes»."
+  }
  },
  "hos-rep-cartera": {
   "puntos": [
@@ -13010,7 +13445,36 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Cartera de aseguradoras",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "0-30 días",
+     61200
+    ],
+    [
+     "31-60 días",
+     18600
+    ],
+    [
+     "61-90 días",
+     8400
+    ],
+    [
+     "Más de 90 días",
+     8200
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el saldo pendiente de los reclamos según su antigüedad.",
+    "Lo sano es que casi todo esté en 0-30 días; la barra de más de 90 días es la que más riesgo tiene de no cobrarse.",
+    "Da seguimiento por aseguradora en Reclamos a aseguradoras a todo lo que pase de 60 días."
+   ],
+   "nota": "Suma de las barras: Q 96,400.00 = indicador «Cartera de aseguradoras»."
+  }
  },
  "hos-rep-indicadores": {
   "puntos": [
@@ -13214,7 +13678,36 @@
     "Mínimo 1 día",
     "Un egreso el mismo día de ingreso cuenta como 1 día."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Indicadores hospitalarios",
+   "tipo": "barras",
+   "unidad": "pacientes",
+   "series": [
+    [
+     "Semana 1",
+     21
+    ],
+    [
+     "Semana 2",
+     24
+    ],
+    [
+     "Semana 3",
+     19
+    ],
+    [
+     "Semana 4",
+     22
+    ]
+   ],
+   "puntos": [
+    "Cada barra son los egresos de la semana; la pantalla muestra además las admisiones por día.",
+    "Si las admisiones superan a los egresos varias semanas seguidas, la ocupación y la estancia van a subir.",
+    "Compara el promedio de estancia (3.20 días) y el intervalo de sustitución con su referencia para detectar camas ociosas o egresos demorados."
+   ],
+   "nota": "Suma del ejemplo: 86 egresos = indicador «Egresos»."
+  }
  },
  "med-rep-egresos": {
   "puntos": [
@@ -13422,7 +13915,44 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Morbilidad de egresos y estancia",
+   "tipo": "barras",
+   "unidad": "pacientes",
+   "series": [
+    [
+     "K80 Colelitiasis",
+     18
+    ],
+    [
+     "J18 Neumonía",
+     12
+    ],
+    [
+     "O80 Parto único espontáneo",
+     26
+    ],
+    [
+     "O82 Cesárea",
+     14
+    ],
+    [
+     "K35 Apendicitis aguda",
+     10
+    ],
+    [
+     "N39 Infección urinaria",
+     9
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el número de egresos con ese diagnóstico principal CIE-10.",
+    "Los diagnósticos más frecuentes orientan la compra de medicamentos, kits y paquetes quirúrgicos.",
+    "Cruza con la columna «Estancia prom.» para encontrar diagnósticos con estancias largas que encarecen la cuenta."
+   ],
+   "nota": "Se grafican los principales diagnósticos de egreso del período."
+  }
  },
  "med-rep-mortalidad": {
   "puntos": [
@@ -13646,7 +14176,36 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Mortalidad hospitalaria",
+   "tipo": "barras",
+   "unidad": "pacientes",
+   "series": [
+    [
+     "Agosto",
+     1
+    ],
+    [
+     "Septiembre",
+     2
+    ],
+    [
+     "Octubre",
+     3
+    ],
+    [
+     "Noviembre",
+     2
+    ]
+   ],
+   "puntos": [
+    "Cada barra son las defunciones del mes.",
+    "Relaciona cada barra con los egresos del mes: la tasa bruta de octubre es 3 ÷ 245 = 1.2 %.",
+    "Un aumento sostenido debe revisarse por causa básica en el comité de calidad."
+   ],
+   "nota": "La tasa neta solo cuenta las defunciones después de 48 horas de ingreso."
+  }
  },
  "med-rep-obstetricia": {
   "puntos": [
@@ -13850,7 +14409,40 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Partos y cesáreas",
+   "tipo": "barras",
+   "unidad": "pacientes",
+   "series": [
+    [
+     "Julio",
+     33
+    ],
+    [
+     "Agosto",
+     36
+    ],
+    [
+     "Septiembre",
+     35
+    ],
+    [
+     "Octubre",
+     42
+    ],
+    [
+     "Noviembre",
+     34
+    ]
+   ],
+   "puntos": [
+    "Cada barra son los nacimientos del mes.",
+    "Compara con el % de cesárea de la tabla: un aumento de cesáreas sin aumento de nacimientos merece revisión clínica.",
+    "Los meses altos ayudan a planificar personal de labor y partos y existencias de kits obstétricos."
+   ],
+   "nota": "Suma de los 5 meses: 180 nacimientos."
+  }
  },
  "med-rep-emergencia": {
   "puntos": [
@@ -14058,7 +14650,40 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Emergencia y triaje",
+   "tipo": "barras",
+   "unidad": "pacientes",
+   "series": [
+    [
+     "1 · Rojo · reanimación",
+     12
+    ],
+    [
+     "2 · Naranja · emergencia",
+     45
+    ],
+    [
+     "3 · Amarillo · urgencia",
+     120
+    ],
+    [
+     "4 · Verde · menos urgente",
+     310
+    ],
+    [
+     "5 · Azul · no urgente",
+     95
+    ]
+   ],
+   "puntos": [
+    "Cada barra son los pacientes atendidos en emergencia por prioridad de triaje.",
+    "Muchos verdes y azules indican consultas que podrían derivarse a la clínica externa.",
+    "Revisa en la tabla qué prioridad supera su meta de espera para reforzar personal en esos horarios."
+   ],
+   "nota": "Ejemplo de un período corto; las prioridades siguen el sistema de triaje de 5 niveles."
+  }
  },
  "med-rep-cirugias": {
   "puntos": [
@@ -14284,7 +14909,40 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Cirugías y uso de salas",
+   "tipo": "barras",
+   "unidad": "cirugías",
+   "series": [
+    [
+     "DR. CIRUJANO DEMO",
+     22
+    ],
+    [
+     "DRA. MÉDICA DEMO",
+     15
+    ],
+    [
+     "DR. MÉDICO DEMO",
+     12
+    ],
+    [
+     "DRA. GINECÓLOGA DEMO",
+     18
+    ],
+    [
+     "DR. TRAUMATÓLOGO DEMO",
+     9
+    ]
+   ],
+   "puntos": [
+    "Cada barra son las cirugías realizadas por cirujano (o por procedimiento, sala o anestesia según la agrupación elegida).",
+    "Con las horas de sala ayuda a repartir los turnos de quirófano.",
+    "Revisa a los cirujanos con suspendidas o con lista OMS incompleta."
+   ],
+   "nota": "Suma del ejemplo: 76 cirugías."
+  }
  },
  "med-rep-apoyo": {
   "puntos": [
@@ -14507,7 +15165,40 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Laboratorio e imagen",
+   "tipo": "barras",
+   "unidad": "pruebas",
+   "series": [
+    [
+     "QUÍMICA",
+     1240
+    ],
+    [
+     "HEMATOLOGÍA",
+     980
+    ],
+    [
+     "URIANÁLISIS",
+     610
+    ],
+    [
+     "MICROBIOLOGÍA",
+     240
+    ],
+    [
+     "INMUNOLOGÍA",
+     320
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la cantidad de pruebas de laboratorio por área en el período.",
+    "Las áreas con más volumen son las primeras en necesitar reactivos y mantenimiento de equipo.",
+    "Compara con los críticos y el tiempo de entrega para detectar cuellos de botella."
+   ],
+   "nota": "Las pruebas de imagen se ven en la sección Imagen de la tabla."
+  }
  },
  "med-rep-farmacia": {
   "puntos": [
@@ -14714,7 +15405,40 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Consumo de farmacia",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "CEFTRIAXONA 1 G",
+     15500
+    ],
+    [
+     "SOLUCIÓN SALINA 0.9 % 1000 ML",
+     9360
+    ],
+    [
+     "OMEPRAZOL 40 MG IV",
+     7800
+    ],
+    [
+     "KETOROLACO 30 MG",
+     6400
+    ],
+    [
+     "ENOXAPARINA 40 MG",
+     5950
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la venta del período por producto despachado a pacientes.",
+    "Los productos con más venta deben tener mínimos y máximos bien definidos en Inventarios.",
+    "Compara con el margen de la tabla: un producto con mucha venta y margen bajo puede necesitar revisión de precio."
+   ],
+   "nota": "Muestra los principales por venta; el total de farmacia es el indicador «Venta de farmacia»."
+  }
  },
  "med-rep-rentabilidad": {
   "puntos": [
@@ -14932,7 +15656,36 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Rentabilidad por servicio",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Consultas",
+     92500
+    ],
+    [
+     "Farmacia e insumos",
+     168000
+    ],
+    [
+     "Honorarios médicos",
+     15000
+    ],
+    [
+     "Procedimientos y quirófano",
+     420000
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la contribución de la línea de servicio (ingresos menos costo directo).",
+    "Las líneas con barra baja o negativa consumen recursos sin cubrir gastos generales.",
+    "Sirve para decidir precios, convenios con aseguradoras y en qué servicios invertir."
+   ],
+   "nota": "Suma de las barras: Q 695,500.00 = contribución total de la tabla."
+  }
  },
  "med-rep-aseguradoras": {
   "puntos": [
@@ -15166,7 +15919,40 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Facturación y cartera por aseguradora",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "SEGUROS EJEMPLO, S.A.",
+     16650
+    ],
+    [
+     "ASEGURADORA MODELO, S.A.",
+     2400
+    ],
+    [
+     "SEGUROS DEMO, S.A.",
+     38500
+    ],
+    [
+     "ASEGURADORA PRUEBA, S.A.",
+     24100
+    ],
+    [
+     "SEGUROS MUESTRA, S.A.",
+     14750
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el saldo pendiente de cobro de una aseguradora al corte (aprobado, o reclamado si no hay aprobado, menos pagado).",
+    "Las barras más altas indican dónde concentrar la gestión de cobro; compáralas con la columna «> 90» para priorizar las que tienen saldo antiguo.",
+    "Si una aseguradora tiene saldo alto y además un % de glosa elevado, revisa las preautorizaciones y la documentación que se envía con los reclamos."
+   ],
+   "nota": "La suma de las barras (Q 96,400.00) es el indicador «Saldo pendiente»."
+  }
  },
  "med-rep-retenciones": {
   "puntos": [
@@ -15386,7 +16172,44 @@
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
   ],
-  "nota": "Este reporte no tiene gráficas. Para declarar las retenciones elige el mes completo; los médicos sin NIT deben completarse en Médicos y especialidades."
+  "nota": "Este reporte no tiene gráficas. Para declarar las retenciones elige el mes completo; los médicos sin NIT deben completarse en Médicos y especialidades.",
+  "grafica": {
+   "titulo": "Gráfica · Retenciones de ISR a médicos",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "DR. MÉDICO DEMO",
+     210
+    ],
+    [
+     "DRA. MÉDICA DEMO",
+     80
+    ],
+    [
+     "DR. CIRUJANO DEMO",
+     1450
+    ],
+    [
+     "DRA. PEDIATRA DEMO",
+     920
+    ],
+    [
+     "DR. ANESTESIÓLOGO DEMO",
+     760
+    ],
+    [
+     "DRA. GINECÓLOGA DEMO",
+     640
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el ISR retenido a un médico en el período (base × 5 % o el porcentaje de su régimen).",
+    "Sirve para cuadrar el total con la declaración de retenciones a la SAT y con las constancias que se entregan a cada médico.",
+    "Revisa primero los médicos sin NIT (resaltados en la tabla): sin NIT no se puede emitir la constancia de retención."
+   ],
+   "nota": "Se muestran los médicos con mayor retención; la suma de todos los médicos del reporte coincide con el indicador «ISR retenido» (Q 10,500.00) y con el ISR retenido por pagar en Contabilidad."
+  }
  },
  "hos-rep-personal": {
   "puntos": [
@@ -15592,7 +16415,36 @@
     "Marcada",
     "Muestra u oculta las gráficas bajo la tabla; también decide si se incluyen en el PDF y el Excel."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Personal por área y turno",
+   "tipo": "barras",
+   "unidad": "personas",
+   "series": [
+    [
+     "MAÑANA",
+     24
+    ],
+    [
+     "TARDE",
+     20
+    ],
+    [
+     "NOCHE",
+     16
+    ],
+    [
+     "ROTATIVO",
+     4
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el personal asignado a cada turno.",
+    "Compara con la ocupación por área: el turno de noche suele quedar corto cuando sube el censo.",
+    "Revisa al personal sin enlace a Nóminas para que su salario se considere en los costos."
+   ],
+   "nota": "Suma de las barras: 64 = indicador «Personal»."
+  }
  },
  "med-tablero": {
   "puntos": [
@@ -15798,6 +16650,39 @@
     "—",
     "Indicador de la clínica."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Tablero gerencial",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Julio",
+     1180000
+    ],
+    [
+     "Agosto",
+     1225000
+    ],
+    [
+     "Septiembre",
+     1198000
+    ],
+    [
+     "Octubre",
+     1290000
+    ],
+    [
+     "Noviembre",
+     1227000
+    ]
+   ],
+   "puntos": [
+    "Cada barra son los ingresos del mes (hospital y clínica); la segunda gráfica muestra la ocupación por mes.",
+    "Compara meses: si los ingresos bajan con la misma ocupación, revisa tarifas, convenios y cargos no registrados.",
+    "Úsalo en la reunión mensual de gerencia junto con la cartera de aseguradoras."
+   ],
+   "nota": "Suma de los 5 meses: Q 6,120,000.00 = indicador «Ingresos»."
+  }
  }
 }

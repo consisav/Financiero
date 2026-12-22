@@ -619,9 +619,14 @@
   ],
   "pasos": [
    "Entra a Inventarios › Catálogos › Productos › Presentación productos.",
-   "Elige la «Empresa» ({empresa}).",
-   "Presiona «Agregar» y escribe la «Descripción *» (ej. Caja x 10 tabletas).",
-   "Presiona «Guardar cambios (n)»; la presentación se elige en la ficha del producto."
+   "Elige la «Empresa» ({empresa}): se muestra su catálogo de presentaciones en tres columnas.",
+   "Escribe en «Buscar…» (número o descripción) para revisar que la presentación no exista ya.",
+   "Presiona «Agregar»: aparece una fila nueva con el siguiente número en «#».",
+   "Escribe la «Descripción *» con la forma en que viene el producto (ej. Caja x 10 tabletas, Frasco 120 ml, Blíster x 12); no puede repetirse.",
+   "Para corregir una presentación existente cambia su descripción en la misma fila; el botón muestra cuántas filas cambiaste en «Guardar cambios (n)».",
+   "Desmarca «Activo» en las presentaciones que ya no se usan: no se borran, para no afectar los productos que ya las tienen, pero dejan de ofrecerse.",
+   "Presiona «Guardar cambios (n)»: el sistema avisa si una fila no tiene descripción o si está repetida.",
+   "Abre la ficha del producto en Inventarios › Catálogos › Productos y elige la presentación en su campo."
   ],
   "ejemplo": {
    "columnas": [
@@ -2860,7 +2865,121 @@
     "—",
     "Los documentos en otra moneda se valúan en quetzales."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Fecha inicial",
+    "01/{mes}/{anio}",
+    "Inicio del rango; por omisión el día 1 del mes actual."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Fin del rango; por omisión hoy."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Uno (código, NIT o nombre) o vacío para TODOS."
+   ],
+   [
+    "Productos",
+    "{codigoProducto}",
+    "Uno o varios productos como etiquetas; «Todos» los quita."
+   ],
+   [
+    "Bodega",
+    "{bodega}",
+    "Una bodega o TODAS."
+   ],
+   [
+    "Tipo documento",
+    "TODOS",
+    "COMPRAS, AJUSTES DE COMPRAS (notas de proveedores) o TODOS."
+   ],
+   [
+    "Vista",
+    "POR DOCUMENTO",
+    "DETALLE (LÍNEAS), POR PRODUCTO, POR PROVEEDOR o POR DOCUMENTO; el PDF y el Excel salen con esta vista."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Entradas (vista por documento)",
+   "columnas": [
+    "Tipo",
+    "No.",
+    "Documento",
+    "Proveedor",
+    "Producto",
+    "Lote",
+    "Cantidad",
+    "Costo unit.",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "Compra",
+     "{compra}",
+     "A-4521",
+     "{proveedor}",
+     "{producto}",
+     "L2406",
+     "100",
+     "32.15",
+     "3,215.00"
+    ],
+    [
+     "Compra",
+     "{compra}",
+     "A-4521",
+     "{proveedor}",
+     "Jarabe 120 ml",
+     "J1180",
+     "60",
+     "26.50",
+     "1,590.00"
+    ],
+    [
+     "N. débito",
+     "12",
+     "ND-0045",
+     "{proveedor}",
+     "{producto}",
+     "L2406",
+     "0",
+     "",
+     "150.00"
+    ],
+    [
+     "N. crédito (devolución)",
+     "58",
+     "NC-0112",
+     "{proveedor}",
+     "{producto}",
+     "L2406",
+     "-10",
+     "32.15",
+     "-321.50"
+    ]
+   ],
+   "totales": [
+    "Total · 4 línea(s)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "150",
+    "",
+    "4,633.50"
+   ],
+   "nota": "La compra suma 4,805.00 (3,215.00 + 1,590.00); la nota de débito por flete solo suma valor (cantidad 0) y la devolución al proveedor resta 10 × 32.15 = 321.50. Total 4,805.00 + 150.00 − 321.50 = Q 4,633.50."
+  }
  },
  "salidas": {
   "puntos": [
@@ -3194,7 +3313,121 @@
     "—",
     "Solo la devolución cambia la cantidad; descuentos y débitos ajustan el valor."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Fecha inicial",
+    "01/{mes}/{anio}",
+    "Inicio del rango; por omisión el día 1 del mes actual."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Fin del rango; por omisión hoy."
+   ],
+   [
+    "Cliente",
+    "{cliente}",
+    "Uno (código, documento o nombre) o vacío para TODOS."
+   ],
+   [
+    "Productos",
+    "{codigoProducto}",
+    "Uno o varios productos (código, código de barras o nombre); «Todos» los quita."
+   ],
+   [
+    "Bodega",
+    "{bodega}",
+    "Una bodega o TODAS."
+   ],
+   [
+    "Tipo documento",
+    "TODOS",
+    "VENTAS (FACTURAS), AJUSTES DE VENTAS (notas de clientes) o TODOS."
+   ],
+   [
+    "Vista",
+    "POR DOCUMENTO",
+    "DETALLE (LÍNEAS), POR PRODUCTO, POR CLIENTE o POR DOCUMENTO."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Salidas (vista por documento)",
+   "columnas": [
+    "Tipo",
+    "No.",
+    "Documento",
+    "Cliente",
+    "Producto",
+    "Lote",
+    "Cantidad",
+    "Precio unit.",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "Factura",
+     "{factura}",
+     "FEL-7082",
+     "{cliente}",
+     "{producto}",
+     "L2406",
+     "10",
+     "45.00",
+     "450.00"
+    ],
+    [
+     "Factura",
+     "{factura}",
+     "FEL-7082",
+     "{cliente}",
+     "Jarabe 120 ml",
+     "J1180",
+     "3",
+     "38.00",
+     "114.00"
+    ],
+    [
+     "N. crédito (devolución)",
+     "215",
+     "NC-215",
+     "{cliente}",
+     "{producto}",
+     "L2406",
+     "-2",
+     "45.00",
+     "-90.00"
+    ],
+    [
+     "N. crédito (descuento)",
+     "216",
+     "NC-216",
+     "{cliente}",
+     "{producto}",
+     "L2406",
+     "0",
+     "",
+     "-25.00"
+    ]
+   ],
+   "totales": [
+    "Total · 4 línea(s)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "11",
+    "",
+    "449.00"
+   ],
+   "nota": "La factura suma 564.00 (450.00 + 114.00); la devolución del cliente resta 2 unidades y 90.00; el descuento solo resta valor. Total 564.00 − 90.00 − 25.00 = Q 449.00 a precio de venta (el costo se ve en el Kardex con costos)."
+  }
  },
  "vencimiento-productos": {
   "puntos": [
@@ -3436,7 +3669,105 @@
     "Los días y la clasificación se calculan a la fecha de hoy."
    ]
   ],
-  "nota": "La existencia por lote sale de todos los movimientos de inventario (compras, ventas, notas, traslados, ajustes y tomas físicas); un lote sin fecha de vencimiento no aparece en esta pantalla."
+  "nota": "La existencia por lote sale de todos los movimientos de inventario (compras, ventas, notas, traslados, ajustes y tomas físicas); un lote sin fecha de vencimiento no aparece en esta pantalla.",
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Pestaña",
+    "Por vencer 6 meses",
+    "«Vencidos» o «Por vencer» 3, 6, 12 o 18 meses; cada una muestra cuántos lotes tiene."
+   ],
+   [
+    "Bodega",
+    "TODAS (4 lote(s))",
+    "Una bodega o TODAS, con el número de lotes de la pestaña."
+   ],
+   [
+    "Buscar",
+    "Jarabe",
+    "Código, nombre o lote."
+   ],
+   [
+    "Incluir lotes sin existencia",
+    "No",
+    "Muestra también los lotes agotados."
+   ],
+   [
+    "Formato",
+    "PDF",
+    "«PDF» o «Excel» con la pestaña elegida."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Vencimiento de productos (por vencer 6 meses)",
+   "columnas": [
+    "Producto",
+    "Bodega",
+    "Lote",
+    "Vencimiento",
+    "Vence en",
+    "Existencia lote",
+    "Costo unitario",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Jarabe 120 ml",
+     "{bodega}",
+     "J1180",
+     "31/01/2027",
+     "75 día(s)",
+     "42",
+     "26.50",
+     "1,113.00"
+    ],
+    [
+     "Crema 30 g",
+     "{bodega}",
+     "C1002",
+     "28/02/2027",
+     "103 día(s)",
+     "20",
+     "14.00",
+     "280.00"
+    ],
+    [
+     "{producto}",
+     "Sala de ventas",
+     "L2311",
+     "30/04/2027",
+     "164 día(s)",
+     "15",
+     "32.15",
+     "482.25"
+    ],
+    [
+     "Suero oral 500 ml",
+     "{bodega}",
+     "S0450",
+     "15/05/2027",
+     "179 día(s)",
+     "30",
+     "9.75",
+     "292.50"
+    ]
+   ],
+   "totales": [
+    "Total · 4 lote(s)",
+    "",
+    "",
+    "",
+    "",
+    "107",
+    "",
+    "2,167.75"
+   ],
+   "nota": "Contado desde el 17/11/2026. El jarabe vence en 90 días o menos y se resalta: conviene devolverlo al proveedor o promoverlo. Valor = existencia × costo (42 × 26.50 = 1,113.00)."
+  }
  },
  "traslados-entre-bodegas": {
   "puntos": [
@@ -5347,7 +5678,139 @@
     "Cada entrada recalcula el promedio; las salidas salen al promedio vigente."
    ]
   ],
-  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total. Las entradas de pólizas de importación se reconocen por la DUCA en «Docto. físico» y la observación «IMPORTACIÓN n · proveedor». El costo promedio del kardex se calcula con los movimientos que se ven (la bodega elegida o todas), desde el primer movimiento del producto; por eso, con una sola bodega puede diferir del costo promedio de la empresa que usan Recalcular costo promedio y los reportes de Valuación y Rotación (que no toman en cuenta traslados ni cambios de lote)."
+  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total. Las entradas de pólizas de importación se reconocen por la DUCA en «Docto. físico» y la observación «IMPORTACIÓN n · proveedor». El costo promedio del kardex se calcula con los movimientos que se ven (la bodega elegida o todas), desde el primer movimiento del producto; por eso, con una sola bodega puede diferir del costo promedio de la empresa que usan Recalcular costo promedio y los reportes de Valuación y Rotación (que no toman en cuenta traslados ni cambios de lote).",
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Buscar producto",
+    "{codigoProducto}",
+    "Código, código de barras, nombre o principio activo; «Subir» / «Bajar» recorre el catálogo."
+   ],
+   [
+    "Bodega",
+    "{bodega}",
+    "Bodega del kardex; por omisión la principal."
+   ],
+   [
+    "Bodega seleccionada / Todas las bodegas",
+    "Bodega seleccionada",
+    "Kardex de una bodega o de todas."
+   ],
+   [
+    "Fecha inicial",
+    "01/11/{anio}",
+    "Desde cuándo se listan movimientos; lo anterior se resume en «Saldo al …»."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Hasta cuándo; por omisión hoy."
+   ],
+   [
+    "Inactivos",
+    "No",
+    "Incluye productos inactivos en el catálogo."
+   ],
+   [
+    "Formato",
+    "PDF",
+    "PDF o EXCEL; se genera con «Imprimir»."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Kardex con costos de {producto}",
+   "columnas": [
+    "Fecha movto.",
+    "Movimiento",
+    "Docto. físico",
+    "Cant. ingreso",
+    "Cant. salida",
+    "Exist. producto",
+    "Costo unitario",
+    "Costo movimiento",
+    "Costo promedio",
+    "Costo total"
+   ],
+   "filas": [
+    [
+     "01/11/{anio}",
+     "Saldo al 01/11/{anio}",
+     "",
+     "",
+     "",
+     "18",
+     "31.50",
+     "",
+     "31.50",
+     "567.00"
+    ],
+    [
+     "02/11/{anio} 09:15",
+     "INGRESO - COMPRA",
+     "A-4521",
+     "100",
+     "",
+     "118",
+     "32.15",
+     "3,215.00",
+     "32.05",
+     "3,782.00"
+    ],
+    [
+     "10/11/{anio} 16:40",
+     "SALIDA - FACTURA",
+     "FEL-7082",
+     "",
+     "-10",
+     "108",
+     "32.05",
+     "-320.51",
+     "32.05",
+     "3,461.49"
+    ],
+    [
+     "12/11/{anio} 08:30",
+     "SALIDA - TRASLADO",
+     "TR-0031",
+     "",
+     "-20",
+     "88",
+     "32.05",
+     "-641.02",
+     "32.05",
+     "2,820.47"
+    ],
+    [
+     "14/11/{anio} 17:05",
+     "SALIDA - AJUSTE",
+     "AJ-0007",
+     "",
+     "-1",
+     "87",
+     "32.05",
+     "-32.05",
+     "32.05",
+     "2,788.42"
+    ]
+   ],
+   "totales": [
+    "Totales",
+    "",
+    "",
+    "100",
+    "-31",
+    "87",
+    "",
+    "",
+    "32.05",
+    "2,788.42"
+   ],
+   "nota": "Promedio ponderado: (567.00 + 3,215.00) ÷ 118 = 32.0508; las salidas salen a ese promedio (10 × 32.0508 = 320.51; 20 × 32.0508 = 641.02). Existencia final 18 + 100 − 31 = 87 y costo total 87 × 32.0508 = Q 2,788.42."
+  }
  },
  "kardex-sin-costos": {
   "puntos": [
@@ -5659,7 +6122,132 @@
     "No perecederos: diseño «Productos en bodega» con existencia por serie y sin costos."
    ]
   ],
-  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total."
+  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total.",
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Buscar producto",
+    "{codigoProducto}",
+    "Código, código de barras, nombre o principio activo; «Subir» / «Bajar» recorre el catálogo."
+   ],
+   [
+    "Bodega",
+    "{bodega}",
+    "Bodega del kardex; por omisión la principal."
+   ],
+   [
+    "Bodega seleccionada / Todas las bodegas",
+    "Bodega seleccionada",
+    "Kardex de una bodega o de todas (agrega la columna Bodega)."
+   ],
+   [
+    "Fecha inicial",
+    "01/11/{anio}",
+    "Desde cuándo se listan movimientos."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Hasta cuándo; por omisión hoy."
+   ],
+   [
+    "Inactivos",
+    "No",
+    "Incluye productos inactivos en el catálogo."
+   ],
+   [
+    "Formato",
+    "PDF",
+    "PDF o EXCEL; se genera con «Imprimir»."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Kardex sin costos de {producto}",
+   "columnas": [
+    "Fecha movto.",
+    "Movimiento",
+    "Docto. físico",
+    "Lote",
+    "Vencimiento",
+    "Cant. ingreso",
+    "Cant. salida",
+    "Exist. lote",
+    "Exist. producto"
+   ],
+   "filas": [
+    [
+     "01/11/{anio}",
+     "Saldo al 01/11/{anio}",
+     "",
+     "L2311",
+     "30/04/2027",
+     "",
+     "",
+     "18",
+     "18"
+    ],
+    [
+     "02/11/{anio} 09:15",
+     "INGRESO - COMPRA",
+     "A-4521",
+     "L2406",
+     "30/06/2028",
+     "100",
+     "",
+     "100",
+     "118"
+    ],
+    [
+     "10/11/{anio} 16:40",
+     "SALIDA - FACTURA",
+     "FEL-7082",
+     "L2311",
+     "30/04/2027",
+     "",
+     "-10",
+     "8",
+     "108"
+    ],
+    [
+     "12/11/{anio} 08:30",
+     "SALIDA - TRASLADO",
+     "TR-0031",
+     "L2406",
+     "30/06/2028",
+     "",
+     "-20",
+     "80",
+     "88"
+    ],
+    [
+     "14/11/{anio} 17:05",
+     "SALIDA - AJUSTE",
+     "AJ-0007",
+     "L2311",
+     "30/04/2027",
+     "",
+     "-1",
+     "7",
+     "87"
+    ]
+   ],
+   "totales": [
+    "Totales",
+    "",
+    "",
+    "",
+    "",
+    "100",
+    "-31",
+    "",
+    "87"
+   ],
+   "nota": "El producto queda con 87 unidades: 7 del lote L2311 (vence primero) y 80 del lote L2406. «Exist. lote» es el saldo del lote del movimiento y «Exist. producto» el saldo total."
+  }
  },
  "analisis-costos-local": {
   "puntos": [
@@ -5952,7 +6540,110 @@
     "5 %",
     "Marca en rojo cuando el promedio se aleja del costo del catálogo."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Compras desde",
+    "01/01/{anio}",
+    "Inicio del periodo de compras."
+   ],
+   [
+    "Compras hasta",
+    "{hoy}",
+    "Fin del periodo."
+   ],
+   [
+    "Buscar producto",
+    "{producto}",
+    "Código, nombre o principio activo."
+   ],
+   [
+    "Incluir inactivos",
+    "No",
+    "Incluye productos inactivos en el catálogo."
+   ],
+   [
+    "Producto elegido",
+    "1024 · {codigoProducto} · {producto}",
+    "Al hacer clic se listan sus compras del periodo."
+   ],
+   [
+    "Precio costo catálogo",
+    "Q 31.50",
+    "Costo de la ficha del producto contra el que se compara el promedio."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Análisis de costos local de {producto}",
+   "columnas": [
+    "Compra",
+    "Documento",
+    "Fecha",
+    "Proveedor",
+    "Cantidad",
+    "Descuento",
+    "Costo unitario",
+    "Total Q"
+   ],
+   "filas": [
+    [
+     "{compra}",
+     "A-4521",
+     "{hoy}",
+     "{proveedor}",
+     "100",
+     "0.00",
+     "32.15",
+     "3,215.00"
+    ],
+    [
+     "940",
+     "A-4388",
+     "15/08/{anio}",
+     "{proveedor}",
+     "80",
+     "80.00",
+     "32.00",
+     "2,560.00"
+    ],
+    [
+     "902",
+     "A-4210",
+     "10/05/{anio}",
+     "{proveedor}",
+     "60",
+     "0.00",
+     "31.50",
+     "1,890.00"
+    ],
+    [
+     "875",
+     "A-4102",
+     "20/02/{anio}",
+     "{proveedor}",
+     "40",
+     "0.00",
+     "33.00",
+     "1,320.00"
+    ]
+   ],
+   "totales": [
+    "Promedio compras",
+    "",
+    "",
+    "",
+    "280",
+    "80.00",
+    "32.09",
+    "8,985.00"
+   ],
+   "nota": "Promedio = 8,985.00 ÷ 280 = Q 32.09 (verde el mínimo 31.50, rojo el máximo 33.00). Con bonificaciones 120.00 y notas de crédito 64.30: costo neto (8,985.00 − 120.00 − 64.30) ÷ 280 = Q 31.43. Contra el catálogo (31.50) el promedio está +1.9 %."
+  }
  },
  "analisis-costo-importacion": {
   "puntos": [
@@ -6253,7 +6944,99 @@
     "Convierte entre quetzales y dólares."
    ]
   ],
-  "notaParametros": "Los gastos extras escritos sirven para el análisis y los reportes; no modifican la compra."
+  "notaParametros": "Los gastos extras escritos sirven para el análisis y los reportes; no modifican la compra.",
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Fecha inicial / Fecha final",
+    "17/11/2025 – {hoy}",
+    "Rango de compras; por omisión el último año."
+   ],
+   [
+    "Compras en",
+    "DÓLARES (IMPORTACIONES)",
+    "Solo compras en dólares o todas las monedas."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Uno o TODOS."
+   ],
+   [
+    "Documento o producto",
+    "F-8890",
+    "Documento, descripción, código o nombre de producto."
+   ],
+   [
+    "Gastos extras GTQ",
+    "1,067.50",
+    "Flete, seguro y aduana en quetzales; se prorratean por valor entre las líneas."
+   ],
+   [
+    "Gastos extras USD",
+    "137.12",
+    "Los mismos gastos en dólares al tipo de cambio de la compra."
+   ],
+   [
+    "Formato / Moneda / Incluir gastos",
+    "PDF · QUETZALES · Sí",
+    "Opciones de los reportes Detallado, Resumido y Consolidado."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Análisis costo importación (compra {compra})",
+   "columnas": [
+    "Producto",
+    "Cantidad",
+    "C/U USD",
+    "T. cambio",
+    "C/U GTQ",
+    "Total GTQ",
+    "Gasto x unidad",
+    "C/U con gasto",
+    "Total con gastos"
+   ],
+   "filas": [
+    [
+     "Equipo X",
+     "10",
+     "120.00",
+     "7.785",
+     "934.20",
+     "9,342.00",
+     "85.40",
+     "1,019.60",
+     "10,196.00"
+    ],
+    [
+     "Repuesto Y",
+     "20",
+     "15.00",
+     "7.785",
+     "116.78",
+     "2,335.50",
+     "10.68",
+     "127.45",
+     "2,549.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "30",
+    "",
+    "",
+    "",
+    "11,677.50",
+    "",
+    "",
+    "12,745.00"
+   ],
+   "nota": "% gasto = 1,067.50 ÷ 11,677.50 = 9.14 %. Equipo X: 9,342.00 × 9.14 % = 854.00 ÷ 10 = 85.40 por unidad; Repuesto Y: 2,335.50 × 9.14 % = 213.50 ÷ 20 = 10.675. Total con gastos 11,677.50 + 1,067.50 = Q 12,745.00."
+  }
  },
  "minimos-y-maximos": {
   "puntos": [
@@ -6504,7 +7287,125 @@
     "Al guardar se actualiza también la casilla «Punto mínimo» de la ficha."
    ]
   ],
-  "nota": "Los mínimos y máximos son del producto (los mismos de la ficha en Productos y servicios); la bodega solo cambia la existencia contra la que se comparan."
+  "nota": "Los mínimos y máximos son del producto (los mismos de la ficha en Productos y servicios); la bodega solo cambia la existencia contra la que se comparan.",
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Bodega",
+    "{bodega}",
+    "Existencia de una bodega o de TODAS."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Proveedor principal del producto; vacío = TODOS."
+   ],
+   [
+    "Clasificación",
+    "Medicamentos",
+    "Clasificación de productos o TODAS."
+   ],
+   [
+    "Estado",
+    "TODOS",
+    "TODOS, BAJO MÍNIMO, SIN EXISTENCIA, SOBRE MÁXIMO, NORMAL o SIN DEFINIR."
+   ],
+   [
+    "Producto",
+    "",
+    "Código, código de barras o nombre; vacío = todos."
+   ],
+   [
+    "Mínimo",
+    "15",
+    "Punto mínimo del producto (editable en la tabla)."
+   ],
+   [
+    "Máximo",
+    "60",
+    "Punto máximo del producto (editable en la tabla); se graba con «Guardar»."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Mínimos y máximos",
+   "columnas": [
+    "Producto",
+    "Existencia",
+    "Mínimo",
+    "Máximo",
+    "Estado",
+    "A pedir",
+    "Costo",
+    "Valor a pedir"
+   ],
+   "filas": [
+    [
+     "Jarabe 120 ml",
+     "12",
+     "15",
+     "60",
+     "Bajo mínimo",
+     "48",
+     "26.50",
+     "1,272.00"
+    ],
+    [
+     "Crema 30 g",
+     "0",
+     "10",
+     "40",
+     "Sin existencia",
+     "40",
+     "14.00",
+     "560.00"
+    ],
+    [
+     "{producto}",
+     "108",
+     "20",
+     "200",
+     "Normal",
+     "0",
+     "32.15",
+     "0.00"
+    ],
+    [
+     "Suero oral 500 ml",
+     "250",
+     "30",
+     "120",
+     "Sobre máximo",
+     "0",
+     "9.75",
+     "0.00"
+    ],
+    [
+     "Alcohol en gel 500 ml",
+     "35",
+     "",
+     "",
+     "Sin definir",
+     "0",
+     "17.50",
+     "0.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "",
+    "88",
+    "",
+    "1,832.00"
+   ],
+   "nota": "A pedir = máximo − existencia cuando está bajo mínimo o sin existencia (60 − 12 = 48). El suero sobre máximo indica sobrecompra; al alcohol en gel le faltan sus puntos: escríbelos en la tabla y presiona «Guardar»."
+  }
  },
  "costos": {
   "puntos": [
@@ -6745,7 +7646,100 @@
     "5 %",
     "Marca en rojo y alimenta el indicador."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "01 · {empresa}",
+    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+   ],
+   [
+    "Compras desde / Compras hasta",
+    "17/11/2025 – {hoy}",
+    "Periodo de compras; por omisión el último año."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Uno o TODOS."
+   ],
+   [
+    "Clasificación",
+    "TODAS",
+    "Clasificación de productos."
+   ],
+   [
+    "Mostrar",
+    "TODOS",
+    "TODOS, DIFERENCIA MAYOR A 5 %, SIN COSTO EN CATÁLOGO o CON COMPRAS EN EL PERIODO."
+   ],
+   [
+    "Producto",
+    "",
+    "Código o nombre; vacío = todos."
+   ],
+   [
+    "Actualizar costo con",
+    "Costo promedio",
+    "Último costo o Costo promedio para «Aplicar a los visibles»."
+   ],
+   [
+    "Costo catálogo",
+    "26.7400",
+    "Costo de la ficha (editable); también con los botones «Últ.» y «Prom.» de la fila."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Costos",
+   "columnas": [
+    "Producto",
+    "Costo catálogo",
+    "Último costo",
+    "Costo promedio",
+    "Compras",
+    "Diferencia",
+    "Costo nuevo"
+   ],
+   "filas": [
+    [
+     "{producto}",
+     "31.50",
+     "32.15",
+     "32.08",
+     "4",
+     "+1.8 %",
+     "31.50"
+    ],
+    [
+     "Jarabe 120 ml",
+     "25.00",
+     "27.10",
+     "26.74",
+     "2",
+     "+7.0 %",
+     "26.74 (Prom.)"
+    ],
+    [
+     "Crema 30 g",
+     "14.00",
+     "13.60",
+     "13.80",
+     "3",
+     "-1.4 %",
+     "14.00"
+    ],
+    [
+     "Suero oral 500 ml",
+     "0.00",
+     "9.75",
+     "9.75",
+     "1",
+     "Sin costo",
+     "9.75 (Últ.)"
+    ]
+   ],
+   "nota": "Diferencia = (promedio − catálogo) ÷ catálogo: jarabe (26.74 − 25.00) ÷ 25.00 = +7.0 %, en rojo por pasar de 5 %. Con «Prom.» y «Últ.» se marcan 2 cambios («Cambios sin guardar» = 2); el costo del catálogo cambia solo al presionar «Guardar» y confirmar."
+  }
  },
  "toma-fisica": {
   "puntos": [
@@ -7756,7 +8750,32 @@
     "La existencia se suma por bodega, producto y lote; no depende de cierres ni del catálogo."
    ]
   ],
-  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo."
+  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo.",
+  "grafica": {
+   "titulo": "Gráfica · Existencias",
+   "tipo": "barras",
+   "unidad": "unid.",
+   "series": [
+    [
+     "{bodega}",
+     12850
+    ],
+    [
+     "Sala de ventas",
+     4320
+    ],
+    [
+     "Bodega de devoluciones",
+     1250
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la existencia total en unidades de cada bodega a la fecha elegida.",
+    "Una bodega de devoluciones alta indica producto que debe regresarse al proveedor o darse de baja.",
+    "La segunda gráfica (productos con mayor existencia) ayuda a detectar sobreinventario."
+   ],
+   "nota": "Suma de las barras: 18,420 unidades = indicador «Existencia total»."
+  }
  },
  "kardex-por-producto": {
   "puntos": [
@@ -8022,7 +9041,36 @@
     "Los traslados entre bodegas y los cambios de lote no lo mueven."
    ]
   ],
-  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo."
+  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo.",
+  "grafica": {
+   "titulo": "Gráfica · Kardex por producto",
+   "tipo": "barras",
+   "unidad": "unid.",
+   "series": [
+    [
+     "Saldo inicial 01/01",
+     40
+    ],
+    [
+     "Entradas",
+     100
+    ],
+    [
+     "Salidas",
+     29
+    ],
+    [
+     "Saldo final",
+     111
+    ]
+   ],
+   "puntos": [
+    "Muestra el movimiento del producto {producto} en el período: saldo inicial, entradas, salidas y saldo final.",
+    "Saldo final = saldo inicial + entradas − salidas (40 + 100 − 29 = 111).",
+    "Con varios productos la pantalla grafica entradas y salidas por mes para ver la estacionalidad."
+   ],
+   "nota": "El saldo de 111 unidades vale Q 3,548.04 al costo promedio de Q 31.96."
+  }
  },
  "valuacion-de-inventario": {
   "puntos": [
@@ -8225,7 +9273,44 @@
     "Los traslados entre bodegas y los cambios de lote no lo mueven."
    ]
   ],
-  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo."
+  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo.",
+  "grafica": {
+   "titulo": "Gráfica · Valuación de inventario",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Equipo X",
+     10196
+    ],
+    [
+     "Oxímetro de pulso",
+     8450
+    ],
+    [
+     "Glucómetro",
+     6980
+    ],
+    [
+     "Alcohol en gel 500 ml",
+     4870
+    ],
+    [
+     "{producto}",
+     3560.88
+    ],
+    [
+     "Jarabe 120 ml",
+     1272
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el valor del producto a la fecha (existencia × costo promedio ponderado).",
+    "Pocos productos suelen concentrar la mayor parte del valor (clase A del ABC): cuéntalos con más frecuencia.",
+    "Compara el total con el saldo de la cuenta de inventarios en Contabilidad."
+   ],
+   "nota": "Se grafican los productos de mayor valor; el total del inventario del ejemplo es Q 284,300.00."
+  }
  },
  "rotacion-de-inventario": {
   "puntos": [
@@ -8464,7 +9549,36 @@
     "Los traslados entre bodegas y los cambios de lote no lo mueven."
    ]
   ],
-  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo."
+  "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo.",
+  "grafica": {
+   "titulo": "Gráfica · Rotación",
+   "tipo": "barras",
+   "unidad": "productos",
+   "series": [
+    [
+     "ALTA",
+     120
+    ],
+    [
+     "MEDIA",
+     80
+    ],
+    [
+     "BAJA",
+     45
+    ],
+    [
+     "SIN MOVIMIENTO",
+     30
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el número de productos en cada clasificación de rotación (alta ≤ 30 días, media ≤ 90, baja > 90).",
+    "Los productos de rotación baja y sin movimiento inmovilizan dinero: revisa sus mínimos y máximos y evita recomprarlos.",
+    "La gráfica de valor inmovilizado indica cuáles liquidar o promover primero."
+   ],
+   "nota": "Suma de las barras: 275 productos con los parámetros del reporte."
+  }
  },
  "armar-producto": {
   "puntos": [

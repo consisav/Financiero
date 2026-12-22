@@ -2803,7 +2803,44 @@
     ]
    ]
   },
-  "voz": "Dos viajes van en ruta; el de Mixco y Villa Nueva lleva dieciocho minutos sin señal de GPS."
+  "voz": "Dos viajes van en ruta; el de Mixco y Villa Nueva lleva dieciocho minutos sin señal de GPS.",
+  "grafica": {
+   "titulo": "Gráfica · Mapa en vivo",
+   "tipo": "barras",
+   "unidad": "paradas",
+   "series": [
+    [
+     "ZONA 10-14 MAÑANA · visitadas",
+     3
+    ],
+    [
+     "ZONA 10-14 MAÑANA · pendientes",
+     2
+    ],
+    [
+     "MIXCO - VILLA NUEVA · visitadas",
+     2
+    ],
+    [
+     "MIXCO - VILLA NUEVA · pendientes",
+     4
+    ],
+    [
+     "CARRETERA A EL SALVADOR · visitadas",
+     4
+    ],
+    [
+     "CARRETERA A EL SALVADOR · pendientes",
+     0
+    ]
+   ],
+   "puntos": [
+    "Muestra el avance de cada viaje del día: paradas visitadas y pendientes.",
+    "MIXCO - VILLA NUEVA lleva 2 de 6 y no envía señal hace 18 min: llama al piloto.",
+    "Reasigna paradas a la ruta que va adelantada si otra no alcanzará a terminar."
+   ],
+   "nota": ""
+  }
  },
  "dr-tablero": {
   "puntos": [
@@ -2969,7 +3006,36 @@
    ],
    "nota": "Efectividad 88.9 %: 8 de las 9 paradas visitadas fueron entregadas o parciales."
   },
-  "voz": "Van nueve de quince entregas con ochenta y ocho punto nueve por ciento de efectividad; la ruta Mixco Villa Nueva lleva treinta y cinco minutos de atraso."
+  "voz": "Van nueve de quince entregas con ochenta y ocho punto nueve por ciento de efectividad; la ruta Mixco Villa Nueva lleva treinta y cinco minutos de atraso.",
+  "grafica": {
+   "titulo": "Gráfica · Tablero de distribución",
+   "tipo": "barras",
+   "unidad": "%",
+   "series": [
+    [
+     "ZONA 10-14 MAÑANA",
+     91.5
+    ],
+    [
+     "MIXCO - VILLA NUEVA",
+     87
+    ],
+    [
+     "CARRETERA A EL SALVADOR",
+     95.2
+    ],
+    [
+     "Promedio de las rutas",
+     91.2
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la efectividad de entrega de la ruta en los últimos 7 días (entregadas y parciales ÷ visitas).",
+    "MIXCO - VILLA NUEVA está por debajo del promedio: revisa sus motivos de no entrega.",
+    "Úsala junto a «Motivos de no entrega · últimos 7 días» del tablero."
+   ],
+   "nota": "Corresponde a «Efectividad de entrega por ruta · últimos 7 días (%)»."
+  }
  },
  "dr-rep-hoja-ruta": {
   "puntos": [
@@ -3132,7 +3198,39 @@
    "nota": "La columna Productos (omitida aquí) lista, por ejemplo, «12 ACEITE VEGETAL 1 L; 25 ARROZ BLANCO 1 LB; 10 AZÚCAR 5 LB; 15 FRIJOL NEGRO 1 LB; 10 HARINA DE MAÍZ 1 LB»."
   },
   "voz": "El viaje ciento veinticinco tiene cinco paradas y tres mil setenta quetzales por cobrar en efectivo.",
-  "nota": "«Productos» muestra lo pedido en cada parada (no lo entregado) y «Estado» el resultado registrado hasta ese momento. Al cambiar la «Fecha» se recarga la lista de viajes de ese día."
+  "nota": "«Productos» muestra lo pedido en cada parada (no lo entregado) y «Estado» el resultado registrado hasta ese momento. Al cambiar la «Fecha» se recarga la lista de viajes de ese día.",
+  "grafica": {
+   "titulo": "Gráfica · Hoja de ruta",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "1 · TIENDA LA BENDICIÓN",
+     1250
+    ],
+    [
+     "2 · ABARROTERÍA EL SEMBRADOR",
+     0
+    ],
+    [
+     "3 · SUPERTIENDA DOÑA MARY",
+     860
+    ],
+    [
+     "4 · DEPÓSITO SAN JUDAS",
+     540
+    ],
+    [
+     "5 · MINISÚPER LA ESQUINA",
+     420
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el efectivo a cobrar en la parada del viaje No. 125.",
+    "La suma es Q 3,070.00, lo que el piloto debe entregar en la liquidación.",
+    "Las paradas al crédito salen en cero: no cobran efectivo pero deben firmar la factura."
+   ]
+  }
  },
  "dr-rep-carga": {
   "puntos": [
@@ -3339,7 +3437,40 @@
    ],
    "nota": "Del azúcar se cargaron 10 unidades menos de lo pedido por falta de existencia."
   },
-  "voz": "En el período se cargaron tres mil ochocientas sesenta unidades y se devolvió el cuatro punto ocho por ciento; el arroz es el producto más cargado."
+  "voz": "En el período se cargaron tres mil ochocientas sesenta unidades y se devolvió el cuatro punto ocho por ciento; el arroz es el producto más cargado.",
+  "grafica": {
+   "titulo": "Gráfica · Manifiesto de carga del período",
+   "tipo": "barras",
+   "unidad": "unid.",
+   "series": [
+    [
+     "ARROZ BLANCO 1 LB",
+     1200
+    ],
+    [
+     "FRIJOL NEGRO 1 LB",
+     900
+    ],
+    [
+     "ACEITE VEGETAL 1 L",
+     720
+    ],
+    [
+     "AZÚCAR 5 LB",
+     590
+    ],
+    [
+     "HARINA DE MAÍZ 1 LB",
+     450
+    ]
+   ],
+   "puntos": [
+    "Muestra los productos más cargados del período en unidades.",
+    "Con el «% devolución» de la tabla ves qué productos regresan más (arroz 5.8 %).",
+    "Ayuda a planificar existencias y espacio en los vehículos."
+   ],
+   "nota": "En el reporte salen «Productos más cargados (unidades)» y «Productos con más devolución (unidades)»."
+  }
  },
  "dr-rep-entregas": {
   "puntos": [
@@ -3538,7 +3669,36 @@
     "117,950.00"
    ]
   },
-  "voz": "En el mes hubo doscientas sesenta y dos visitas con noventa y cuatro punto tres por ciento de efectividad; la ruta Carretera a El Salvador es la más efectiva."
+  "voz": "En el mes hubo doscientas sesenta y dos visitas con noventa y cuatro punto tres por ciento de efectividad; la ruta Carretera a El Salvador es la más efectiva.",
+  "grafica": {
+   "titulo": "Gráfica · Entregas por cliente y ruta",
+   "tipo": "barras",
+   "unidad": "%",
+   "series": [
+    [
+     "ZONA 10-14 MAÑANA",
+     92.7
+    ],
+    [
+     "MIXCO - VILLA NUEVA",
+     94.3
+    ],
+    [
+     "CARRETERA A EL SALVADOR",
+     96.9
+    ],
+    [
+     "Total del mes",
+     94.3
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la efectividad de la ruta: (entregadas + parciales) ÷ visitas.",
+    "ZONA 10-14 MAÑANA tiene la menor efectividad (102 de 110) y 5 rechazos.",
+    "Revisa en Devoluciones y no entregas los motivos de esa ruta."
+   ],
+   "nota": "En el reporte la gráfica es «Efectividad de entrega por ruta (%)» (o por cliente)."
+  }
  },
  "dr-rep-devoluciones": {
   "puntos": [
@@ -3718,7 +3878,36 @@
    ],
    "nota": "Indicadores: 3 visitas con problema, 1 rechazada, 1 parcial y 1 no visitada."
   },
-  "voz": "Hubo tres visitas con problema: una rechazada por cliente cerrado, una parcial por producto dañado y una no visitada."
+  "voz": "Hubo tres visitas con problema: una rechazada por cliente cerrado, una parcial por producto dañado y una no visitada.",
+  "grafica": {
+   "titulo": "Gráfica · Devoluciones y no entregas",
+   "tipo": "barras",
+   "unidad": "unid.",
+   "series": [
+    [
+     "ARROZ BLANCO 1 LB",
+     44
+    ],
+    [
+     "ACEITE VEGETAL 1 L",
+     12
+    ],
+    [
+     "FRIJOL NEGRO 1 LB",
+     10
+    ],
+    [
+     "AZÚCAR 5 LB",
+     6
+    ]
+   ],
+   "puntos": [
+    "Suma las unidades no entregadas por producto en las visitas con problema.",
+    "El arroz acumula 44 unidades entre la visita no realizada y el rechazo.",
+    "Con la gráfica «No entregas por motivo» del reporte decide si el problema es de ruta (no visitada), del cliente (cerrado) o de producto (dañado)."
+   ],
+   "nota": ""
+  }
  },
  "dr-rep-vehiculos": {
   "puntos": [
@@ -3906,7 +4095,36 @@
    ],
    "nota": "Combustible a Q 30.80 por galón. Rendimiento total = 2,227 ÷ 160; costo por km = 4,928.00 ÷ 2,227."
   },
-  "voz": "La flota recorrió dos mil doscientos veintisiete kilómetros con un costo de dos quetzales con veintiún centavos por kilómetro."
+  "voz": "La flota recorrió dos mil doscientos veintisiete kilómetros con un costo de dos quetzales con veintiún centavos por kilómetro.",
+  "grafica": {
+   "titulo": "Gráfica · Kilómetros y combustible por vehículo",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "C-482BKL · combustible",
+     3326.4
+    ],
+    [
+     "C-482BKL · viáticos",
+     1650
+    ],
+    [
+     "P-915DFG · combustible",
+     1601.6
+    ],
+    [
+     "P-915DFG · viáticos",
+     1000
+    ]
+   ],
+   "puntos": [
+    "Compara el gasto de combustible y viáticos de cada vehículo en diciembre.",
+    "C-482BKL gasta Q 2.58 por km contra Q 1.70 del P-915DFG y rinde menos que su ficha (11.92 contra 12 km/galón).",
+    "Un rendimiento real muy por debajo de la ficha sugiere mantenimiento o revisar el consumo."
+   ],
+   "nota": "En el reporte salen «Kilómetros recorridos por vehículo» y «Costo de combustible por km (Q)»."
+  }
  },
  "dr-rep-ruteros": {
   "puntos": [
@@ -4104,7 +4322,44 @@
    ],
    "nota": "Comisiones: 1 % para los pilotos y 0.5 % para el ayudante. Este reporte no lleva renglón de total porque el piloto y el ayudante comparten los mismos viajes. Nombres ficticios."
   },
-  "voz": "Carlos Méndez y su ayudante lideran con ciento dos entregas; Marvin Estrada tiene la mejor efectividad con noventa y cuatro punto tres por ciento."
+  "voz": "Carlos Méndez y su ayudante lideran con ciento dos entregas; Marvin Estrada tiene la mejor efectividad con noventa y cuatro punto tres por ciento.",
+  "grafica": {
+   "titulo": "Gráfica · Productividad por rutero",
+   "tipo": "barras",
+   "unidad": "",
+   "series": [
+    [
+     "CARLOS MÉNDEZ ROSALES · visitas",
+     110
+    ],
+    [
+     "CARLOS MÉNDEZ ROSALES · entregas",
+     102
+    ],
+    [
+     "JOSÉ LUIS AJQUÍ · visitas",
+     110
+    ],
+    [
+     "JOSÉ LUIS AJQUÍ · entregas",
+     102
+    ],
+    [
+     "MARVIN ESTRADA · visitas",
+     88
+    ],
+    [
+     "MARVIN ESTRADA · entregas",
+     83
+    ]
+   ],
+   "puntos": [
+    "Compara visitas contra entregas de cada rutero en diciembre.",
+    "MARVIN ESTRADA tiene menos visitas pero la mejor efectividad (94.3 %).",
+    "Úsala con «Diferencias caja Q» y «Comisión Q» para la evaluación del mes."
+   ],
+   "nota": "En el reporte la gráfica es «Entregas por rutero». Nombres ficticios."
+  }
  },
  "dr-rep-liquidacion": {
   "puntos": [
@@ -4303,6 +4558,43 @@
     ""
    ]
   },
-  "voz": "Se liquidaron tres viajes con seis mil trescientos cincuenta y tres quetzales con cincuenta esperados; la diferencia neta es un sobrante de cinco quetzales."
+  "voz": "Se liquidaron tres viajes con seis mil trescientos cincuenta y tres quetzales con cincuenta esperados; la diferencia neta es un sobrante de cinco quetzales.",
+  "grafica": {
+   "titulo": "Gráfica · Liquidación diaria",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Viaje 124 · esperado",
+     2110
+    ],
+    [
+     "Viaje 124 · recibido",
+     2135
+    ],
+    [
+     "Viaje 125 · esperado",
+     2398
+    ],
+    [
+     "Viaje 125 · recibido",
+     2378
+    ],
+    [
+     "Viaje 126 · esperado",
+     1845.5
+    ],
+    [
+     "Viaje 126 · recibido",
+     1845.5
+    ]
+   ],
+   "puntos": [
+    "Compara el efectivo esperado contra el recibido en cada liquidación.",
+    "El viaje 125 entregó Q 20.00 menos (faltante) y el 124 Q 25.00 más (sobrante); la diferencia neta es Q 5.00.",
+    "Investiga todo faltante con el piloto antes de cerrar el día."
+   ],
+   "nota": "En el reporte la gráfica es «Efectivo esperado contra recibido por día»."
+  }
  }
 }

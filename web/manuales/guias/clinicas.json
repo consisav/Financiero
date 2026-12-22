@@ -4520,7 +4520,125 @@
     "—",
     "Aparecen hasta que tienen un cobro PAGADO; al elegir uno se cargan la cobertura de la cita y la línea con su servicio y médico."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Fecha",
+    "{hoy}",
+    "Día del cobro; arriba muestra los «Atendidos sin cobrar» de ese día."
+   ],
+   [
+    "Paciente",
+    "1024 · PACIENTE DEMO",
+    "Se elige de los atendidos sin cobrar o se escribe (expediente o nombre) para un cobro sin cita."
+   ],
+   [
+    "Cobertura",
+    "SEGUROS EJEMPLO, S.A. (coaseguro 20 %)",
+    "Particular o aseguradora; con aseguradora usa su tarifa y divide cada línea entre paciente y aseguradora."
+   ],
+   [
+    "Servicio",
+    "SRV-1 · CONSULTA GENERAL",
+    "Servicio activo del catálogo; el precio sale de la tarifa de la aseguradora o del precio particular."
+   ],
+   [
+    "Médico",
+    "DR. MÉDICO DEMO",
+    "Médico al que se acredita el honorario de la línea."
+   ],
+   [
+    "Paquete",
+    "No. 41 (3 disp.)",
+    "Sesión de un paquete comprado por el paciente: esa línea no se cobra y reconoce su parte del ingreso diferido."
+   ],
+   [
+    "Cant.",
+    "1",
+    "Cantidad del servicio."
+   ],
+   [
+    "Bodega (insumo)",
+    "{bodega}",
+    "Solo en servicios con producto de inventario: descarga el insumo de esa bodega; «Sin descargar» no mueve inventario."
+   ],
+   [
+    "Forma de pago",
+    "TARJETA",
+    "EFECTIVO, TARJETA, TRANSFERENCIA o CHEQUE; se usa en el Cierre de caja."
+   ],
+   [
+    "Referencia",
+    "VOUCHER 004512",
+    "Número de voucher, transferencia o cheque."
+   ],
+   [
+    "NIT / Nombre factura",
+    "CF · PACIENTE DEMO",
+    "Datos para la factura electrónica."
+   ],
+   [
+    "Factura (DTE)",
+    "FE-1250",
+    "Número de la factura emitida para este cobro, si ya existe."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Cobro de consulta",
+   "columnas": [
+    "Servicio",
+    "Médico",
+    "Paquete",
+    "Cant.",
+    "Precio",
+    "Paciente",
+    "Aseguradora",
+    "Bodega (insumo)"
+   ],
+   "filas": [
+    [
+     "SRV-1 · CONSULTA GENERAL",
+     "DR. MÉDICO DEMO",
+     "No",
+     "1",
+     "350.00",
+     "70.00",
+     "280.00",
+     ""
+    ],
+    [
+     "SRV-8 · NEBULIZACIÓN",
+     "DR. MÉDICO DEMO",
+     "No",
+     "2",
+     "75.00",
+     "30.00",
+     "120.00",
+     "{bodega}"
+    ],
+    [
+     "SRV-12 · CONTROL DE PRESIÓN",
+     "DR. MÉDICO DEMO",
+     "No. 41 (3 disp.)",
+     "1",
+     "200.00",
+     "0.00",
+     "0.00",
+     ""
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "",
+    "100.00",
+    "400.00",
+    ""
+   ],
+   "nota": "Cobertura SEGUROS EJEMPLO, S.A. con coaseguro 20 %: el paciente paga 20 % (350.00 × 20 % = 70.00; 150.00 × 20 % = 30.00) y la aseguradora el resto, que se cobra con el reclamo. La sesión del paquete muestra su precio pero no se cobra (paciente y aseguradora en 0.00). El botón queda «Cobrar Q 100.00» y al registrar se imprime el recibo."
+  }
  },
  "med-resultados-lab": {
   "puntos": [
@@ -7063,7 +7181,61 @@
     "Según el rol",
     "Sin permiso no aparecen «Agregar a lista de espera», «Marcar no asistió», «Confirmó», «Canceló», «Agendar» ni «Descartar»; solo se consulta y exporta."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Confirmación de citas y lista de espera",
+   "puntos": [
+    "Las citas confirmadas pasan de PROGRAMADA a CONFIRMADA y las canceladas a CANCELADA con su motivo; el espacio cancelado queda libre en la Agenda de citas.",
+    "Los pacientes anotados quedan EN ESPERA; al presionar «Agendar» pasan a AGENDADO y al «Descartar» a DESCARTADO.",
+    "«Marcar no asistió» pasa a NO ASISTIÓ las citas de días anteriores que seguían PROGRAMADAS o CONFIRMADAS; cuentan como ausentismo en Agenda y productividad por médico.",
+    "Los indicadores «Por confirmar», «Confirmadas», «Lista de espera» y «Citas pasadas sin cerrar» se recalculan."
+   ],
+   "columnas": [
+    "Indicador",
+    "Antes",
+    "Después",
+    "Motivo del cambio"
+   ],
+   "filas": [
+    [
+     "Citas del día siguiente",
+     "26",
+     "26",
+     "Las canceladas siguen en la lista con su estado."
+    ],
+    [
+     "Por confirmar (PROGRAMADA)",
+     "11",
+     "0",
+     "9 confirmaron y 2 cancelaron."
+    ],
+    [
+     "Confirmadas",
+     "15",
+     "24",
+     "15 + 9 confirmadas por teléfono."
+    ],
+    [
+     "Canceladas",
+     "0",
+     "2",
+     "Motivo escrito por recepción."
+    ],
+    [
+     "Lista de espera (EN ESPERA)",
+     "4",
+     "3",
+     "Un paciente agendado en un espacio cancelado."
+    ],
+    [
+     "Citas pasadas sin cerrar",
+     "3",
+     "0",
+     "Marcadas NO ASISTIÓ."
+    ]
+   ],
+   "nota": "Al cancelar con pacientes en espera, el sistema avisa «Cita cancelada: hay pacientes en lista de espera para ese espacio»; ofrécelo primero al de prioridad URGENTE."
+  }
  },
  "cli-paquetes": {
   "puntos": [
@@ -7309,7 +7481,51 @@
     "Según el rol",
     "Sin permiso no aparece el formulario «Vender paquete»; solo se consulta y exporta."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Paquetes y membresías",
+   "puntos": [
+    "Queda la venta ACTIVA con su número correlativo, el paciente, el paquete, las sesiones, el monto, la forma de pago y el vencimiento según la vigencia del catálogo.",
+    "Todo el monto queda como ingreso diferido («Por reconocer Q»); no se cuenta como ingreso hasta que se usan las sesiones.",
+    "Cada sesión usada en Cobro de consulta reconoce monto ÷ sesiones; al usar todas pasa a AGOTADO y al pasar la fecha a VENCIDO.",
+    "La partida diaria de ingresos de la clínica lleva la venta al haber de ingreso diferido (neto de IVA) y cada sesión a ingresos."
+   ],
+   "columnas": [
+    "Momento",
+    "Sesiones",
+    "Monto Q",
+    "Reconocido Q",
+    "Por reconocer Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "Venta del paquete No. 41",
+     "0 de 4",
+     "800.00",
+     "0.00",
+     "800.00",
+     "ACTIVO"
+    ],
+    [
+     "Primera sesión usada",
+     "1 de 4",
+     "800.00",
+     "200.00",
+     "600.00",
+     "ACTIVO"
+    ],
+    [
+     "Cuarta sesión usada",
+     "4 de 4",
+     "800.00",
+     "800.00",
+     "0.00",
+     "AGOTADO"
+    ]
+   ],
+   "nota": "PAQUETE DE CONTROL · 4 sesiones · Q 800.00: cada sesión reconoce 800.00 ÷ 4 = Q 200.00. Partida de la venta: debe caja o bancos Q 800.00 · haber ingreso diferido Q 714.29 e IVA débito Q 85.71 (800.00 ÷ 1.12)."
+  }
  },
  "cli-caja": {
   "puntos": [
@@ -8046,7 +8262,69 @@
     "Según el rol",
     "Sin permiso no se generan reclamos ni se editan montos."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Reclamos a aseguradoras",
+   "puntos": [
+    "«Generar reclamo» crea un reclamo PRESENTADO por aseguradora con todos los cobros PAGADOS del período con parte de aseguradora sin reclamar.",
+    "Esos cobros quedan ligados al reclamo y ya no aparecen en «Por reclamar».",
+    "Al escribir «Aprobado», «Glosa» y «Pagado» se guarda cada celda; «Pagado» registra la fecha de pago y el «Saldo» se recalcula.",
+    "El estado se cambia a mano; los saldos alimentan la Cartera de aseguradoras y honorarios."
+   ],
+   "columnas": [
+    "Paso",
+    "Cobros",
+    "Reclamado",
+    "Aprobado",
+    "Glosa",
+    "Pagado",
+    "Saldo",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "Por reclamar (antes de generar)",
+     "18",
+     "4,500.00",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Reclamo 9 generado",
+     "18",
+     "4,500.00",
+     "",
+     "0.00",
+     "0.00",
+     "4,500.00",
+     "PRESENTADO"
+    ],
+    [
+     "Respuesta de la aseguradora",
+     "18",
+     "4,500.00",
+     "4,050.00",
+     "450.00",
+     "0.00",
+     "4,050.00",
+     "APROBADO"
+    ],
+    [
+     "Pago recibido",
+     "18",
+     "4,500.00",
+     "4,050.00",
+     "450.00",
+     "4,050.00",
+     "0.00",
+     "PAGADO"
+    ]
+   ],
+   "nota": "Saldo = aprobado (o reclamado si no hay aprobado) − pagado. La glosa de Q 450.00 se suma al indicador «Glosas» y se puede apelar en Preautorizaciones y glosas."
+  }
  },
  "cli-contabilidad": {
   "puntos": [
@@ -8851,7 +9129,59 @@
     "Según el rol",
     "Sin permiso no aparecen «Nuevo» ni «Registrar / Guardar» y los campos quedan deshabilitados."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Preautorizaciones y glosas",
+   "puntos": [
+    "Queda registrada la glosa con su número correlativo, ligada a la aseguradora, al reclamo y al paciente.",
+    "Al apelar, la glosa pasa de RECIBIDA a APELADA con la fecha y el argumento de la apelación.",
+    "Al resolverse, el «Monto recuperado Q» se suma al indicador «Recuperado» y cambias el estado a RECUPERADA; lo que no se recupera queda ACEPTADA (pérdida) o COBRADA AL PACIENTE.",
+    "Los indicadores «Monto glosado», «Recuperado» y «% de recuperación» se recalculan; la glosa se refleja en la columna «Glosas» de Facturación y cartera por aseguradora."
+   ],
+   "columnas": [
+    "Momento",
+    "Estado",
+    "Glosado Q",
+    "Recuperado Q",
+    "Pérdida Q",
+    "Fecha"
+   ],
+   "filas": [
+    [
+     "Al registrar la glosa 18",
+     "RECIBIDA",
+     "450.00",
+     "0.00",
+     "450.00",
+     "17/11/{anio}"
+    ],
+    [
+     "Al presentar la apelación",
+     "APELADA",
+     "450.00",
+     "0.00",
+     "450.00",
+     "19/11/{anio}"
+    ],
+    [
+     "Al recibir la respuesta",
+     "RECUPERADA",
+     "450.00",
+     "300.00",
+     "150.00",
+     "05/12/{anio}"
+    ]
+   ],
+   "totales": [
+    "Glosa 18 · SEGUROS EJEMPLO, S.A.",
+    "",
+    "450.00",
+    "300.00",
+    "150.00",
+    ""
+   ],
+   "nota": "Recuperación de la glosa = 300.00 ÷ 450.00 = 66.7 %. Los Q 150.00 no recuperados se aceptan como pérdida o se cobran al paciente: registra esa parte como otra glosa en estado ACEPTADA o COBRADA AL PACIENTE para que el reporte muestre el destino de cada quetzal."
+  }
  },
  "med-incobrables": {
   "puntos": [
@@ -9355,7 +9685,7 @@
       "Estado",
       "Columna",
       "PENDIENTE",
-      "REALIZADO se muestra TERMINADA, CANCELADO como ANULADA y el resto PENDIENTE."
+      "REALIZADO se muestra REALIZADO, CANCELADO como ANULADA y el resto PENDIENTE."
      ]
     ]
    }
@@ -9397,7 +9727,74 @@
     "Según el rol",
     "Sin permiso no aparecen «Nuevo» ni «Registrar / Guardar» y los campos quedan deshabilitados."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Mantenimiento de equipo médico",
+   "puntos": [
+    "Queda registrado el servicio con su número correlativo, el equipo, su código de activo fijo, el área y el tipo.",
+    "Al escribir «Realizado» y cambiar el estado a REALIZADO, el servicio deja de contar como vencido y su costo se suma al indicador «Costo».",
+    "El «Próximo servicio» queda programado y aparece en el listado cuando llegue su fecha.",
+    "Si se marcó «Equipo fuera de servicio», el equipo cuenta en el indicador hasta que se registre su reparación."
+   ],
+   "columnas": [
+    "No.",
+    "Equipo",
+    "Activo",
+    "Tipo",
+    "Programado",
+    "Realizado",
+    "Costo Q",
+    "Estado",
+    "Próximo servicio"
+   ],
+   "filas": [
+    [
+     "54",
+     "MONITOR DE SIGNOS VITALES",
+     "AF-0231",
+     "PREVENTIVO",
+     "17/11/{anio}",
+     "19/11/{anio}",
+     "850.00",
+     "REALIZADO",
+     "17/05/2027"
+    ],
+    [
+     "55",
+     "BOMBA DE INFUSIÓN",
+     "AF-0244",
+     "CORRECTIVO",
+     "20/11/{anio}",
+     "21/11/{anio}",
+     "1,200.00",
+     "REALIZADO",
+     ""
+    ],
+    [
+     "56",
+     "DESFIBRILADOR",
+     "AF-0198",
+     "CALIBRACIÓN",
+     "25/11/{anio}",
+     "",
+     "0.00",
+     "PROGRAMADO",
+     ""
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "2,050.00",
+    "",
+    ""
+   ],
+   "nota": "Indicadores después de registrar: Servicios 36 → 39, Costo Q 18,750.00 → Q 20,800.00. El costo es informativo: la factura del proveedor se registra en Compras y, si mejora el equipo, en Activos fijos."
+  }
  },
  "med-depositos": {
   "puntos": [
@@ -9831,7 +10228,40 @@
     "—",
     "Espera: de la llegada (Recepción) al inicio de la consulta; duración: del inicio al fin; solo citas ATENDIDAS con horas registradas."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Agenda y productividad por médico",
+   "tipo": "barras",
+   "unidad": "consultas",
+   "series": [
+    [
+     "DRA. MÉDICO DE EJEMPLO",
+     88
+    ],
+    [
+     "DR. MÉDICO DEMO",
+     132
+    ],
+    [
+     "DRA. PEDIATRA DEMO",
+     115
+    ],
+    [
+     "DR. INTERNISTA DEMO",
+     74
+    ],
+    [
+     "DRA. GINECÓLOGA DEMO",
+     96
+    ]
+   ],
+   "puntos": [
+    "Cada barra son las consultas atendidas por el médico en el período.",
+    "Compara con las citas y el ausentismo de la tabla: un médico con muchas citas y pocas atendidas tiene ausentismo alto (se resalta arriba de 15 %).",
+    "Ayuda a ajustar horarios, cupos por hora y recordatorios de confirmación."
+   ],
+   "nota": "Las consultas atendidas excluyen las citas canceladas y las de no asistió."
+  }
  },
  "cli-rep-morbilidad": {
   "puntos": [
@@ -10052,7 +10482,44 @@
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Morbilidad CIE-10",
+   "tipo": "barras",
+   "unidad": "casos",
+   "series": [
+    [
+     "J06.9",
+     64
+    ],
+    [
+     "A09",
+     31
+    ],
+    [
+     "I10",
+     27
+    ],
+    [
+     "E11.9",
+     22
+    ],
+    [
+     "N39.0",
+     18
+    ],
+    [
+     "K29.7",
+     15
+    ]
+   ],
+   "puntos": [
+    "Cada barra son los casos del diagnóstico CIE-10 en las consultas no anuladas.",
+    "Los diagnósticos frecuentes orientan campañas, compras de medicamentos y paquetes de control.",
+    "Compara con los casos nuevos de la tabla para separar enfermedad nueva de controles."
+   ],
+   "nota": "J06.9 infección respiratoria aguda superior, A09 diarrea, I10 hipertensión, E11.9 diabetes tipo 2, N39.0 infección urinaria, K29.7 gastritis."
+  }
  },
  "cli-rep-ingresos": {
   "puntos": [
@@ -10286,7 +10753,40 @@
     "—",
     "Los cobros sin aseguradora se agrupan como «Particular»."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Ingresos por servicio, médico y forma de pago",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "CONSULTA PEDIATRÍA",
+     30800
+    ],
+    [
+     "NEBULIZACIÓN",
+     4800
+    ],
+    [
+     "CONSULTA GENERAL",
+     22400
+    ],
+    [
+     "ULTRASONIDO",
+     15600
+    ],
+    [
+     "LABORATORIO",
+     9800
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el ingreso total del concepto (paciente + aseguradora + sesiones de paquetes reconocidas).",
+    "Cambia la agrupación (servicio, médico, forma de pago, cobertura o mes) para ver de dónde vienen los ingresos.",
+    "La venta de paquetes no aparece: es anticipo y se reconoce al usar cada sesión."
+   ],
+   "nota": "Las dos primeras barras coinciden con las filas del ejemplo (Q 35,600.00)."
+  }
  },
  "cli-rep-ocupacion": {
   "puntos": [
@@ -10472,7 +10972,40 @@
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Ocupación de consultorios",
+   "tipo": "barras",
+   "unidad": "%",
+   "series": [
+    [
+     "C-1",
+     73.8
+    ],
+    [
+     "C-2",
+     82.5
+    ],
+    [
+     "C-3",
+     46.2
+    ],
+    [
+     "C-4",
+     35
+    ],
+    [
+     "Sin consultorio",
+     12
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el % de ocupación del consultorio (horas citadas ÷ horas disponibles según los horarios de los médicos).",
+    "Los consultorios bajo 40 % se resaltan: puedes reasignar médicos o alquilar horas.",
+    "La barra «Sin consultorio» indica citas a las que falta asignar consultorio."
+   ],
+   "nota": "C-1: 118 ÷ 160 = 73.8 %; C-2: 132 ÷ 160 = 82.5 %."
+  }
  },
  "cli-rep-cartera": {
   "puntos": [
@@ -10679,7 +11212,36 @@
     "—",
     "Se incluyen también en su banda de antigüedad, por eso forman parte del «Total Q»."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Cartera de aseguradoras y honorarios",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Sin reclamar",
+     4500
+    ],
+    [
+     "0-30 días",
+     7800
+    ],
+    [
+     "31-60 días",
+     2200
+    ],
+    [
+     "Más de 90 días",
+     1200
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el saldo de la cartera de aseguradoras según su antigüedad; «Sin reclamar» son cobros aún sin reclamo.",
+    "Genera cuanto antes los reclamos de la barra «Sin reclamar» para no atrasar el cobro.",
+    "Da seguimiento a la barra de más de 90 días en Reclamos a aseguradoras."
+   ],
+   "nota": "Suma de las barras: Q 15,700.00 = indicador «Por cobrar aseguradoras»."
+  }
  },
  "cli-rep-indicadores": {
   "puntos": [
@@ -10851,7 +11413,40 @@
     "—",
     "La venta de paquetes no se cuenta; el ticket es ingresos ÷ cobros distintos."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Indicadores de la clínica",
+   "tipo": "barras",
+   "unidad": "consultas",
+   "series": [
+    [
+     "Julio",
+     790
+    ],
+    [
+     "Agosto",
+     820
+    ],
+    [
+     "Septiembre",
+     805
+    ],
+    [
+     "Octubre",
+     880
+    ],
+    [
+     "Noviembre",
+     825
+    ]
+   ],
+   "puntos": [
+    "Cada barra son las consultas del mes.",
+    "Compara con el ausentismo y el ticket promedio para saber si el crecimiento viene de más pacientes o de mayor valor por consulta.",
+    "Una caída de consultas con el mismo número de médicos indica capacidad ociosa."
+   ],
+   "nota": "Suma de los 5 meses: 4,120 = indicador «Consultas»."
+  }
  },
  "med-rep-apoyo": {
   "puntos": [
@@ -11046,7 +11641,40 @@
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Laboratorio e imagen",
+   "tipo": "barras",
+   "unidad": "pruebas",
+   "series": [
+    [
+     "QUÍMICA",
+     420
+    ],
+    [
+     "HEMATOLOGÍA",
+     380
+    ],
+    [
+     "URIANÁLISIS",
+     260
+    ],
+    [
+     "INMUNOLOGÍA",
+     110
+    ],
+    [
+     "MICROBIOLOGÍA",
+     60
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la cantidad de pruebas de laboratorio por área en el período.",
+    "Las áreas con más volumen marcan la compra de reactivos.",
+    "Revisa los críticos y el tiempo de entrega (3.1 h) para cumplir con los médicos tratantes."
+   ],
+   "nota": "Las pruebas de imagen se ven en la sección Imagen de la tabla (380 estudios)."
+  }
  },
  "med-rep-rentabilidad": {
   "puntos": [
@@ -11228,7 +11856,40 @@
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Rentabilidad por servicio",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Procedimientos y quirófano",
+     210000
+    ],
+    [
+     "Consultas",
+     185000
+    ],
+    [
+     "Farmacia e insumos",
+     168000
+    ],
+    [
+     "Laboratorio e imagen",
+     62000
+    ],
+    [
+     "Honorarios médicos",
+     15000
+    ]
+   ],
+   "puntos": [
+    "Cada barra es la contribución de la línea (ingresos menos costo de inventario y honorarios trasladados al médico).",
+    "Las líneas con barra baja o negativa (se resaltan) no cubren su costo directo.",
+    "Sirve para negociar tarifas con aseguradoras y decidir en qué servicios crecer."
+   ],
+   "nota": "Suma de las barras: Q 640,000.00 = indicador «Contribución»."
+  }
  },
  "med-rep-aseguradoras": {
   "puntos": [
@@ -11464,7 +12125,40 @@
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Facturación y cartera por aseguradora",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "SEGUROS EJEMPLO, S.A.",
+     16650
+    ],
+    [
+     "ASEGURADORA MODELO, S.A.",
+     2400
+    ],
+    [
+     "SEGUROS DEMO, S.A.",
+     38500
+    ],
+    [
+     "ASEGURADORA PRUEBA, S.A.",
+     24100
+    ],
+    [
+     "SEGUROS MUESTRA, S.A.",
+     14750
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el saldo pendiente de cobro de una aseguradora al corte (aprobado, o reclamado si no hay aprobado, menos pagado).",
+    "Las barras más altas indican dónde concentrar la gestión de cobro; compáralas con la columna «> 90» para priorizar las que tienen saldo antiguo.",
+    "Si una aseguradora tiene saldo alto y además un % de glosa elevado, revisa las preautorizaciones y la documentación que se envía con los reclamos."
+   ],
+   "nota": "La suma de las barras (Q 96,400.00) es el indicador «Saldo pendiente»."
+  }
  },
  "med-rep-retenciones": {
   "puntos": [
@@ -11685,7 +12379,44 @@
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
    ]
   ],
-  "notaElementos": "Este reporte no tiene gráficas; la casilla «Gráficas» no cambia el resultado."
+  "notaElementos": "Este reporte no tiene gráficas; la casilla «Gráficas» no cambia el resultado.",
+  "grafica": {
+   "titulo": "Gráfica · Retenciones de ISR a médicos",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "DR. MÉDICO DEMO",
+     210
+    ],
+    [
+     "DRA. MÉDICA DEMO",
+     80
+    ],
+    [
+     "DR. CIRUJANO DEMO",
+     1450
+    ],
+    [
+     "DRA. PEDIATRA DEMO",
+     920
+    ],
+    [
+     "DR. ANESTESIÓLOGO DEMO",
+     760
+    ],
+    [
+     "DRA. GINECÓLOGA DEMO",
+     640
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el ISR retenido a un médico en el período (base × 5 % o el porcentaje de su régimen).",
+    "Sirve para cuadrar el total con la declaración de retenciones a la SAT y con las constancias que se entregan a cada médico.",
+    "Revisa primero los médicos sin NIT (resaltados en la tabla): sin NIT no se puede emitir la constancia de retención."
+   ],
+   "nota": "Se muestran los médicos con mayor retención; la suma de todos los médicos del reporte coincide con el indicador «ISR retenido» (Q 10,500.00) y con el ISR retenido por pagar en Contabilidad."
+  }
  },
  "med-tablero": {
   "puntos": [
@@ -11857,6 +12588,39 @@
     "Marcada",
     "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Tablero gerencial",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Julio",
+     545000
+    ],
+    [
+     "Agosto",
+     570000
+    ],
+    [
+     "Septiembre",
+     558000
+    ],
+    [
+     "Octubre",
+     602000
+    ],
+    [
+     "Noviembre",
+     575000
+    ]
+   ],
+   "puntos": [
+    "Cada barra son los ingresos del mes (hospital y clínica); la segunda gráfica muestra la ocupación por mes.",
+    "Compara meses: si los ingresos bajan con igual número de consultas, revisa tarifas y cobros sin registrar.",
+    "Úsalo en la reunión mensual de gerencia junto con la cartera de aseguradoras (Q 140,000.00)."
+   ],
+   "nota": "Suma de los 5 meses: Q 2,850,000.00 = indicador «Ingresos»."
+  }
  }
 }

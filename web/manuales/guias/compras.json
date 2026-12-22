@@ -334,10 +334,16 @@
    "Catálogo propio de cada empresa y compartido con Facturación e Inventarios; al crear un artículo se propone la presentación activa llamada «Sin presentación» (o la primera activa)."
   ],
   "pasos": [
-   "Entra a Compras › Catálogos › Generales › Presentaciones y elige la «Empresa» ({empresa}).",
-   "Presiona «Agregar» y escribe la «Descripción *» (ej. Caja x 10 tabletas).",
-   "Desmarca «Activo» para retirar una presentación sin borrarla; usa «Buscar…» para encontrarla.",
-   "Presiona «Guardar cambios (n)»; la presentación se elige en la ficha del producto."
+   "Entra a Compras › Catálogos › Generales › Presentaciones (es el mismo catálogo de Facturación e Inventarios).",
+   "En «Empresa» elige la localidad ({empresa}): cada empresa tiene su propia lista de presentaciones.",
+   "Revisa la lista: la columna «#» es el código que asigna el sistema y las inactivas se ven atenuadas; con muchas presentaciones la tabla se reparte en varias columnas.",
+   "Escribe en «Buscar…» parte del nombre (ej. Frasco) para encontrar una presentación antes de crear otra igual.",
+   "Presiona «Agregar»: aparece una fila marcada «Nuevo» al final de la lista.",
+   "Escribe la «Descripción *» tal como quieres verla en la ficha del producto (ej. Caja x 10 tabletas); es obligatoria y no puede repetirse.",
+   "Para corregir una existente, cambia su descripción directamente en la fila; la fila queda marcada como cambiada.",
+   "Desmarca «Activo» para retirar una presentación que ya no se usa sin borrarla (deja de ofrecerse en las fichas).",
+   "Presiona «Guardar cambios (n)», donde n es la cantidad de filas nuevas o modificadas; el aviso confirma «n cambio(s) guardado(s)».",
+   "Si cambias de empresa con cambios sin guardar, el sistema pregunta si quieres descartarlos; responde «Cancelar» y guarda primero."
   ],
   "ejemplo": {
    "columnas": [
@@ -3783,10 +3789,16 @@
    "Es la bandeja del autorizador: solo muestra las órdenes EN AUTORIZACIÓN de la empresa, de la más reciente a la más antigua; la aprobación se hace en Autorizaciones compras."
   ],
   "pasos": [
-   "Entra a Compras › Registros › Compras › Órdenes de compra › Aprobación órdenes y elige la «Empresa» ({empresa}).",
-   "Revisa las órdenes en estado EN AUTORIZACIÓN con su proveedor, usuario y total.",
-   "Presiona «Actualizar» para volver a consultar.",
-   "Presiona «Ver» en la orden: se abre en Autorizaciones compras para aprobarla, devolverla o rechazarla."
+   "Entra a Compras › Registros › Compras › Órdenes de compra › Aprobación órdenes.",
+   "En «Empresa» elige la localidad ({empresa}); se listan solo las órdenes en estado EN AUTORIZACIÓN (EAU), de la más reciente a la más antigua.",
+   "Revisa en cada fila el folio, el «Cod. orden», el proveedor, la fecha, quién la ingresó («Usr. ingresa») y el total solicitado.",
+   "Presiona «Actualizar» si otro usuario acaba de enviar una orden a autorización.",
+   "Presiona «Ver» en la orden que vas a revisar: se abre en Autorizaciones compras en solo lectura.",
+   "En cada producto revisa la existencia, la «Cant. solicita» y lo que está «En tránsito» de otras órdenes.",
+   "Deja marcada la casilla «Aprueba» de los productos que autorizas y escribe la «Cant. aprueba» (no puede ser mayor que lo solicitado); desmarca los que no se compran.",
+   "Presiona «Aprobar orden»: la orden pasa a AUTORIZADA con el total aprobado y queda lista para recibirse en Órdenes de compra.",
+   "Si hay que corregirla, presiona «Devolver» y escribe el motivo: regresa a quien la ingresó. Para negarla presiona «Rechazar» y escribe el motivo.",
+   "Vuelve a Aprobación órdenes: la orden ya no aparece en la bandeja."
   ],
   "reporte": {
    "titulo": "Órdenes en espera de autorización",
@@ -3910,7 +3922,104 @@
     "Fijo",
     "Solo se listan las órdenes que esperan autorización, de la más reciente a la más antigua."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Localidad cuyas órdenes en autorización se listan."
+   ],
+   [
+    "Orden / Cod. orden",
+    "152 · OC-0152",
+    "Folio interno y número de la orden; «Ver» la abre en Autorizaciones compras."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Proveedor al que se le comprará."
+   ],
+   [
+    "Usr. ingresa",
+    "{usuario}",
+    "Quien ingresó la orden y la envió a autorización."
+   ],
+   [
+    "Aprueba",
+    "✓",
+    "Marca los productos que se autorizan."
+   ],
+   [
+    "Cant. aprueba",
+    "10",
+    "Cantidad autorizada; no puede pasar de la solicitada."
+   ],
+   [
+    "Precio unitario",
+    "Q 53.00",
+    "Precio de la orden (solo lectura en la autorización)."
+   ],
+   [
+    "Observaciones al proveedor",
+    "Entregar en {bodega}",
+    "Texto que sale en la orden impresa."
+   ],
+   [
+    "Aprobar orden / Devolver / Rechazar",
+    "Aprobar orden",
+    "Acción del autorizador; devolver y rechazar piden el motivo."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Autorización de la orden OC-0152",
+   "columnas": [
+    "#",
+    "Código",
+    "Nombre",
+    "Existencia",
+    "Cant. solicita",
+    "En tránsito",
+    "Cant. aprueba",
+    "Precio unitario",
+    "Total"
+   ],
+   "filas": [
+    [
+     "1",
+     "{codigoProducto}",
+     "{producto}",
+     "18",
+     "100",
+     "0",
+     "100",
+     "32.15",
+     "3,215.00"
+    ],
+    [
+     "2",
+     "GL-100",
+     "GUANTES DE LÁTEX CAJA X 100",
+     "12",
+     "15",
+     "5",
+     "10",
+     "53.00",
+     "530.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Total aprobado",
+    "",
+    "115",
+    "",
+    "110",
+    "",
+    "Q 3,745.00"
+   ],
+   "nota": "Solicitado: 100 × 32.15 + 15 × 53.00 = Q 4,010.00 (el total que muestra la bandeja). Como ya hay 5 cajas de guantes en tránsito se aprueban 10: 3,215.00 + 530.00 = Q 3,745.00."
+  }
  },
  "ordenes-de-compra": {
   "puntos": [
@@ -4618,7 +4727,104 @@
     "1.00 en quetzales",
     "Los totales del encabezado se expresan en quetzales."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Localidad cuyas órdenes se consultan."
+   ],
+   [
+    "Proveedor",
+    "PROVEEDOR DEMO, S.A.",
+    "Código, NIT o nombre; vacío = Todos."
+   ],
+   [
+    "Bodega",
+    "{bodega}",
+    "Bodega de destino o Todas."
+   ],
+   [
+    "Fecha inicial / Fecha final",
+    "01/10/{anio} – {hoy}",
+    "Rango de fecha de las órdenes."
+   ],
+   [
+    "Estado",
+    "POR RECIBIR",
+    "POR RECIBIR junta AUTORIZADA y RECIBIDA PARCIAL."
+   ],
+   [
+    "Ordenar por",
+    "Folio ↓",
+    "Orden de la lista y del reporte."
+   ],
+   [
+    "Buscar",
+    "OC-0150",
+    "Folio, número, proveedor o usuario."
+   ],
+   [
+    "Orden elegida",
+    "OC-0150 · RECIBIDA PARCIAL",
+    "Abajo se ven sus productos y sus ingresos; «Recibir» abre Órdenes de compra."
+   ],
+   [
+    "Salida",
+    "Con productos",
+    "Resumido o Con productos, en PDF o Excel."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Productos de la orden OC-0150",
+   "columnas": [
+    "Línea",
+    "Código",
+    "Producto",
+    "Solicitado",
+    "Aprobado",
+    "Recibido",
+    "Saldo",
+    "Precio",
+    "Total"
+   ],
+   "filas": [
+    [
+     "1",
+     "{codigoProducto}",
+     "{producto}",
+     "50",
+     "50",
+     "25",
+     "25",
+     "28.00",
+     "1,400.00"
+    ],
+    [
+     "2",
+     "JR-05",
+     "JERINGA 5 ML CAJA X 100",
+     "20",
+     "20",
+     "10",
+     "10",
+     "70.00",
+     "1,400.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Total",
+    "70",
+    "70",
+    "35",
+    "35",
+    "",
+    "Q 2,800.00"
+   ],
+   "nota": "Recibido: 25 × 28.00 + 10 × 70.00 = Q 1,400.00 (ingreso 55 · Factura B-1180); por recibir Q 1,400.00. Cuando el saldo llegue a cero la orden pasa a RECIBIDA."
+  }
  },
  "recepcion-de-mercaderia": {
   "puntos": [
@@ -6115,7 +6321,104 @@
     "Según Contabilidad",
     "Las compras de un mes cerrado no se modifican."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Localidad cuyas compras se consultan."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Código, NIT o nombre; vacío = Todos."
+   ],
+   [
+    "Fecha inicial / Fecha final",
+    "01/11/{anio} – {hoy}",
+    "Rango de fecha de las compras."
+   ],
+   [
+    "Clasificación",
+    "Bienes",
+    "Clasificación de compra o Todas."
+   ],
+   [
+    "Estado",
+    "TODAS",
+    "Filtra por estado de pago y contabilización."
+   ],
+   [
+    "Ordenar por",
+    "Fecha ↓",
+    "Orden de la lista y del Excel."
+   ],
+   [
+    "Buscar",
+    "4521",
+    "Compra, documento, proveedor o NIT."
+   ],
+   [
+    "Compra elegida",
+    "981 · A-4521",
+    "Abajo se ven sus artículos y su detalle contable."
+   ],
+   [
+    "Generar Excel",
+    "Detallado con artículos",
+    "Resumido, Detallado con artículos, Detallado contable o ambos."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Artículos de la compra 981 (Factura A-4521)",
+   "columnas": [
+    "Línea",
+    "Código",
+    "Producto",
+    "Lote / serie",
+    "Vence",
+    "Cantidad",
+    "Costo unitario",
+    "Descuento",
+    "Total"
+   ],
+   "filas": [
+    [
+     "1",
+     "{codigoProducto}",
+     "{producto}",
+     "L2406",
+     "30/06/2028",
+     "100",
+     "32.15",
+     "0.00",
+     "3,215.00"
+    ],
+    [
+     "2",
+     "GL-100",
+     "GUANTES DE LÁTEX CAJA X 100",
+     "",
+     "",
+     "15",
+     "53.00",
+     "0.00",
+     "795.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "Base",
+    "",
+    "",
+    "115",
+    "",
+    "0.00",
+    "Q 4,010.00"
+   ],
+   "nota": "Base 4,010.00 + IVA 12 % 481.20 = total Q 4,491.20. Detalle contable: Debe 1.1.3.01 Inventario 4,010.00 y 1.1.5.01 IVA por cobrar 481.20; Haber 2.1.1.01 Proveedores 4,491.20 (cuadra)."
+  }
  },
  "regularizacion-anticipos": {
   "puntos": [
@@ -6428,7 +6731,103 @@
     "Solo las vigentes se modifican, procesan o anulan; las operadas se reversan."
    ]
   ],
-  "nota": "La diferencia entre anticipos y documentos a liquidar se muestra en rojo junto al «Valor total»; haz que cuadren antes de procesar. Mensajes: «El valor a liquidar de la compra … pasa de su saldo pendiente» y «El anticipo … solo tiene … disponibles»."
+  "nota": "La diferencia entre anticipos y documentos a liquidar se muestra en rojo junto al «Valor total»; haz que cuadren antes de procesar. Mensajes: «El valor a liquidar de la compra … pasa de su saldo pendiente» y «El anticipo … solo tiene … disponibles».",
+  "campos": [
+   [
+    "Fecha inicial * / Fecha final *",
+    "01/11/{anio} – 30/11/{anio}",
+    "Rango en que se buscan los anticipos; la póliza lleva la fecha final."
+   ],
+   [
+    "Cuenta anticipo *",
+    "1.1.4.02 · Anticipos a proveedores",
+    "Cuenta donde se cargaron los cheques o notas de débito del anticipo."
+   ],
+   [
+    "Tipo",
+    "CTA POR PAGAR",
+    "Tipo de operación de la regularización."
+   ],
+   [
+    "Cuenta a operar *",
+    "2.1.1.01 · Proveedores",
+    "Cuenta que se rebaja; distinta de la de anticipo."
+   ],
+   [
+    "Obtener documentos",
+    "2 anticipos",
+    "Trae los cheques y notas de débito con saldo en la cuenta de anticipo."
+   ],
+   [
+    "Agregar compra",
+    "981 · A-4521",
+    "Compra por pagar que se liquida con el anticipo."
+   ],
+   [
+    "Valor liquidar",
+    "Q 2,000.00",
+    "No puede pasar del saldo pendiente de la compra ni de lo disponible del anticipo."
+   ],
+   [
+    "Observaciones",
+    "Liquidación anticipos noviembre",
+    "Concepto de la regularización y de su póliza."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Regularización 12 de noviembre",
+   "columnas": [
+    "Lado",
+    "Tipo docto.",
+    "No. documento",
+    "Fecha",
+    "Proveedor / descripción",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "Anticipos",
+     "CHEQUE",
+     "0998",
+     "05/11/{anio}",
+     "{proveedor} · Anticipo",
+     "2,000.00"
+    ],
+    [
+     "Anticipos",
+     "NOTA DE DÉBITO",
+     "TRF-90410",
+     "08/11/{anio}",
+     "PROVEEDOR DEMO, S.A. · Anticipo",
+     "1,000.00"
+    ],
+    [
+     "A liquidar",
+     "COMPRA",
+     "981 · A-4521",
+     "02/11/{anio}",
+     "{proveedor} · pendiente 4,131.12",
+     "2,000.00"
+    ],
+    [
+     "A liquidar",
+     "COMPRA",
+     "990 · B-1201",
+     "12/11/{anio}",
+     "PROVEEDOR DEMO, S.A. · pendiente 1,850.00",
+     "1,000.00"
+    ]
+   ],
+   "totales": [
+    "Anticipos Q 3,000.00",
+    "",
+    "",
+    "",
+    "A liquidar Q 3,000.00 · diferencia 0.00",
+    ""
+   ],
+   "nota": "Con los totales cuadrados, «Procesar» genera la póliza al 30/11/{anio}: Debe 2.1.1.01 Proveedores Q 3,000.00 · Haber 1.1.4.02 Anticipos a proveedores Q 3,000.00. La compra 981 queda con saldo Q 2,131.12 y la 990 con Q 850.00."
+  }
  },
  "notas-credito-compras": {
   "puntos": [
@@ -6889,7 +7288,105 @@
     "Quetzales · 1.00",
     "Convierte los valores a quetzales y a moneda extranjera."
    ]
-  ]
+  ],
+  "campos": [
+   [
+    "Tipo",
+    "NOTA DE CRÉDITO",
+    "NOTA DE CRÉDITO rebaja la compra; NOTA DE DÉBITO la aumenta."
+   ],
+   [
+    "Número de autorización",
+    "A1B2C3D4-…",
+    "Autorización FEL del DTE del proveedor."
+   ],
+   [
+    "Serie / Número * / Fecha *",
+    "NC · 1234 · {hoy}",
+    "Datos del documento del proveedor."
+   ],
+   [
+    "Moneda / Valor cambio",
+    "Quetzales · 1.00",
+    "En dólares, el tipo de cambio de la nota."
+   ],
+   [
+    "Proveedor *",
+    "{proveedor}",
+    "Proveedor que emitió la nota (NIT 1234567-8)."
+   ],
+   [
+    "Compra",
+    "981 · A-4521",
+    "Factura de referencia; muestra su saldo (Q 4,491.20)."
+   ],
+   [
+    "Motivo de ajuste",
+    "Producto dañado",
+    "Explicación que sale en la nota impresa."
+   ],
+   [
+    "Tipo de ajuste",
+    "DEVOLUCIÓN",
+    "DEVOLUCIÓN, DESCUENTO, BONIFICACIÓN, AJUSTE DE PRECIO u OTRO."
+   ],
+   [
+    "Bodega destino",
+    "{bodega}",
+    "De dónde sale el producto devuelto."
+   ],
+   [
+    "Detalle nota",
+    "{producto} · 10 × 32.15 · lote L2406",
+    "Línea traída con «Traer de la factura»; Inv = Sí mueve el inventario."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Detalle contable de la nota de crédito NC-1234",
+   "columnas": [
+    "#",
+    "Cuenta",
+    "Nombre",
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "1",
+     "2.1.1.01",
+     "Proveedores",
+     "{proveedor} · NC-1234",
+     "360.08",
+     ""
+    ],
+    [
+     "2",
+     "1.1.3.01",
+     "Inventario",
+     "Devolución {producto} lote L2406",
+     "",
+     "321.50"
+    ],
+    [
+     "3",
+     "1.1.5.01",
+     "IVA por cobrar",
+     "IVA de la devolución",
+     "",
+     "38.58"
+    ]
+   ],
+   "totales": [
+    "",
+    "",
+    "",
+    "Totales",
+    "360.08",
+    "360.08"
+   ],
+   "nota": "Detalle nota: 10 × 32.15 = 321.50 + IVA 12 % 38.58 = Q 360.08. Al presionar «Descargar» salen 10 unidades de {bodega}, se genera la póliza y el saldo de la compra 981 baja de 4,491.20 a 4,131.12."
+  }
  },
  "productos-consignacion": {
   "puntos": [
@@ -8030,7 +8527,87 @@
     "Salida de «Imprimir»."
    ]
   ],
-  "nota": "Tipos de movimiento: INGRESO - ORDEN DE COMPRA, INGRESO - COMPRA, SALIDA - NOTA DE CRÉDITO, INGRESO - NOTA DE DÉBITO, INGRESO/SALIDA - CONSIGNACIÓN, SALIDA - FACTURA, INGRESO - DEVOLUCIÓN CLIENTE, INGRESO/SALIDA - TRASLADO, AJUSTE, AJUSTE DE LOTE, REINGRESO/DEVOLUCIÓN, ARMADO DE PRODUCTO y EXPORTACIÓN. Una fecha de vencimiento ya pasada sale en rojo."
+  "nota": "Tipos de movimiento: INGRESO - ORDEN DE COMPRA, INGRESO - COMPRA, SALIDA - NOTA DE CRÉDITO, INGRESO - NOTA DE DÉBITO, INGRESO/SALIDA - CONSIGNACIÓN, SALIDA - FACTURA, INGRESO - DEVOLUCIÓN CLIENTE, INGRESO/SALIDA - TRASLADO, AJUSTE, AJUSTE DE LOTE, REINGRESO/DEVOLUCIÓN, ARMADO DE PRODUCTO y EXPORTACIÓN. Una fecha de vencimiento ya pasada sale en rojo.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Su tipo de venta define el diseño del kardex."
+   ],
+   [
+    "Buscar producto",
+    "{codigoProducto}",
+    "Código, código de barras, nombre o principio activo."
+   ],
+   [
+    "Bodega",
+    "{bodega}",
+    "Bodega del kardex; «Todas las bodegas» agrega la columna Bodega."
+   ],
+   [
+    "Fecha inicial",
+    "01/11/{anio}",
+    "Lo anterior sale como «Saldo al … (antes de la fecha inicial)»."
+   ],
+   [
+    "Fecha final",
+    "{hoy}",
+    "Último día de movimientos."
+   ],
+   [
+    "Inactivos",
+    "No",
+    "Incluye productos inactivos en el catálogo."
+   ],
+   [
+    "Formato",
+    "PDF",
+    "PDF o EXCEL para «Imprimir»."
+   ],
+   [
+    "Resumen",
+    "100 · 10 · 108",
+    "Entradas, salidas y existencia del periodo, con costo promedio Q 32.05."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Existencia por lote de {producto} en {bodega}",
+   "columnas": [
+    "Lote",
+    "Fabricación",
+    "Vencimiento",
+    "Entradas",
+    "Salidas",
+    "Existencia"
+   ],
+   "filas": [
+    [
+     "L2312",
+     "01/12/2025",
+     "31/12/2026",
+     "18",
+     "10",
+     "8"
+    ],
+    [
+     "L2406",
+     "01/06/2026",
+     "30/06/2028",
+     "100",
+     "0",
+     "100"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "118",
+    "10",
+    "108"
+   ],
+   "nota": "Las 18 unidades del lote L2312 son el saldo anterior al 01/11/{anio}; la factura FEL-7082 descargó 10 de ese lote. Una fecha de vencimiento ya pasada sale en rojo. Costo total 108 × 32.05 = Q 3,461.49 (promedio ponderado)."
+  }
  },
  "analisis-costos": {
   "puntos": [
@@ -8280,7 +8857,95 @@
     "Las anuladas no se toman en cuenta."
    ]
   ],
-  "nota": "La misma pantalla está en Inventarios › Mantenimientos › Kardex › Análisis de Costos › Análisis de costos local."
+  "nota": "La misma pantalla está en Inventarios › Mantenimientos › Kardex › Análisis de Costos › Análisis de costos local.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Localidad cuyas compras se analizan."
+   ],
+   [
+    "Compras desde / Compras hasta",
+    "01/01/{anio} – {hoy}",
+    "Rango de fecha de documento de las compras."
+   ],
+   [
+    "Buscar",
+    "{codigoProducto}",
+    "Código, nombre o principio activo del producto."
+   ],
+   [
+    "Incluir inactivos",
+    "No",
+    "Muestra productos inactivos en el catálogo."
+   ],
+   [
+    "Producto elegido",
+    "{producto} · 2 compras",
+    "Lista sus compras de la más reciente a la más antigua."
+   ],
+   [
+    "Precio costo catálogo",
+    "Q 32.15",
+    "Costo de la ficha del producto contra el que se compara."
+   ],
+   [
+    "Promedio compras",
+    "Q 32.53",
+    "Comprado ÷ cantidad."
+   ],
+   [
+    "Costo neto promedio",
+    "Q 32.11",
+    "Restando bonificaciones y notas de crédito."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Costo neto de {producto} por compra",
+   "columnas": [
+    "Compra",
+    "Documento",
+    "Cantidad",
+    "Comprado Q",
+    "Bonificación",
+    "Notas crédito",
+    "Costo neto Q",
+    "Neto unitario"
+   ],
+   "filas": [
+    [
+     "981",
+     "A-4521",
+     "100",
+     "3,215.00",
+     "0.00",
+     "75.00",
+     "3,140.00",
+     "31.40"
+    ],
+    [
+     "940",
+     "B-1180",
+     "80",
+     "2,640.00",
+     "0.00",
+     "0.00",
+     "2,640.00",
+     "33.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "180",
+    "5,855.00",
+    "0.00",
+    "75.00",
+    "5,780.00",
+    "32.11"
+   ],
+   "nota": "Costo neto promedio = 5,780.00 ÷ 180 = Q 32.11, 0.1 % bajo el precio costo del catálogo (Q 32.15). El promedio de compras sin notas (Q 32.53) está +1.2 % sobre el catálogo; la diferencia sale en rojo solo cuando pasa de 5 %."
+  }
  },
  "operaciones-sat-compras": {
   "puntos": [
@@ -8595,7 +9260,51 @@
     "Fijo",
     "Una compra está REGISTRADA si su NIT, serie y número coinciden con un DTE vigente del archivo."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Operaciones SAT de compras · Noviembre {anio}",
+   "puntos": [
+    "Cada compra del mes queda marcada en la columna «En la SAT»: 54 REGISTRADA y 2 SIN REGISTRAR (resaltadas), según el cruce NIT + serie + número con el archivo de DTE recibidos.",
+    "Se lista la sección «DTE en la SAT sin registrar en compras (2)» por Q 1,570.00: crédito fiscal de Q 168.21 que se pierde si no se registran.",
+    "Las retenciones emitidas a proveedores (2 constancias por Q 1,250.00) se muestran aparte y no suman al total de operaciones.",
+    "Se generan el PDF y el Excel con las secciones, los totales y, si está marcada «Gráficas», las de operaciones e IVA por tipo de documento."
+   ],
+   "columnas": [
+    "Sección",
+    "Documentos",
+    "Gravado Q",
+    "Exento / IDP Q",
+    "IVA Q",
+    "Total Q"
+   ],
+   "filas": [
+    [
+     "Compras y servicios del período",
+     "56",
+     "87,000.00",
+     "220.00",
+     "10,440.00",
+     "97,660.00"
+    ],
+    [
+     "Notas de crédito y débito de proveedores (ajustes)",
+     "2",
+     "-500.00",
+     "0.00",
+     "-60.00",
+     "-560.00"
+    ]
+   ],
+   "totales": [
+    "Total de operaciones de compra del mes",
+    "58",
+    "86,500.00",
+    "220.00",
+    "10,380.00",
+    "97,100.00"
+   ],
+   "nota": "Total = gravado + exento/IDP + IVA (87,000.00 + 220.00 + 10,440.00 = 97,660.00). DTE sin registrar: 1,570.00 ÷ 1.12 = 1,401.79 de base y 168.21 de IVA. Registra esas compras en Ingreso de compras y presiona «Actualizar» hasta que la sección quede en cero."
+  }
  },
  "cxp-mensual": {
   "puntos": [
@@ -8896,7 +9605,50 @@
     "Los valores en moneda extranjera se convierten a quetzales con el tipo de cambio de cada compra."
    ]
   ],
-  "nota": "«Est. cuenta» usa el mes elegido como periodo (lo anterior al día 1 queda como saldo anterior) y, antes de generarlo, pregunta si resumido o detallado y en PDF o Excel; con «Saldo?» CON SALDO incluye solo proveedores con saldo, con las demás opciones los que tienen movimiento o saldo."
+  "nota": "«Est. cuenta» usa el mes elegido como periodo (lo anterior al día 1 queda como saldo anterior) y, antes de generarlo, pregunta si resumido o detallado y en PDF o Excel; con «Saldo?» CON SALDO incluye solo proveedores con saldo, con las demás opciones los que tienen movimiento o saldo.",
+  "resultado": {
+   "titulo": "Resultado del proceso · Consolidado CXP mensual · NOVIEMBRE {anio}",
+   "puntos": [
+    "Queda el listado de las compras ACTIVAS con saldo del mes, con su fecha estimada de pago y los días de mora calculados a hoy.",
+    "Con «Imprimir» o «Generar Excel» se descarga el formato elegido: LISTADO, RESUMIDO (por proveedor), DETALLADO o POR PERIODO.",
+    "«Est. cuenta» genera el estado de cuenta del proveedor (o de todos) tomando noviembre como periodo; lo anterior al 01/11/{anio} sale como saldo anterior."
+   ],
+   "columnas": [
+    "Prov.",
+    "Nombre proveedor",
+    "Documentos",
+    "Valor total",
+    "Saldo",
+    "Mayor mora"
+   ],
+   "filas": [
+    [
+     "105",
+     "{proveedor}",
+     "1",
+     "4,491.20",
+     "4,131.12",
+     "0"
+    ],
+    [
+     "112",
+     "PROVEEDOR DEMO, S.A.",
+     "1",
+     "2,800.00",
+     "1,400.00",
+     "15"
+    ]
+   ],
+   "totales": [
+    "2 proveedor(es) · Total",
+    "",
+    "2",
+    "7,291.20",
+    "5,531.12",
+    ""
+   ],
+   "nota": "Es el formato RESUMIDO del mismo mes del ejemplo del reporte. La consulta no modifica las compras: el saldo baja solo al registrar pagos (cheques, transferencias o notas)."
+  }
  },
  "cxp-general": {
   "puntos": [
@@ -9183,7 +9935,42 @@
     "1.00 en quetzales",
     "Los valores en moneda extranjera se convierten a quetzales con el tipo de cambio de cada compra."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Consolidado general · 01/01/{anio} al {hoy}",
+   "puntos": [
+    "Queda el listado de las compras ACTIVAS del rango, con valor y saldo en quetzales y los días de mora a hoy.",
+    "Si el rango inicial no tenía documentos, «Fecha inicio» se amplía al 1 de enero del año del último documento y se muestra el aviso.",
+    "Se descarga el PDF o el Excel en el formato elegido y, con «Est. cuenta», el estado de cuenta con el mismo rango de fechas."
+   ],
+   "columnas": [
+    "Prov.",
+    "Nombre proveedor",
+    "Documentos",
+    "Valor total Q",
+    "Pagado Q",
+    "Saldo Q"
+   ],
+   "filas": [
+    [
+     "105",
+     "{proveedor}",
+     "2",
+     "7,691.20",
+     "3,560.08",
+     "4,131.12"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "2",
+    "7,691.20",
+    "3,560.08",
+    "4,131.12"
+   ],
+   "nota": "Pagado = valor − saldo: la compra 955 (Q 3,200.00) está pagada completa y la 981 tiene un abono de Q 360.08 (4,491.20 − 360.08 = 4,131.12)."
+  }
  },
  "cxp-periodo": {
   "puntos": [
@@ -9511,7 +10298,66 @@
     "1.00 en quetzales",
     "Los valores en moneda extranjera se convierten a quetzales con el tipo de cambio de cada compra."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · CXP por periodo · saldo al 30/11/{anio}",
+   "puntos": [
+    "Se reconstruye el saldo de cada compra del «Año pago» a la «Fecha final»: valor menos los abonos registrados hasta ese día.",
+    "Los abonos posteriores al corte no se restan, por eso una compra pagada después aparece con saldo.",
+    "Con «Resumen» queda un renglón por proveedor ordenado por saldo; se imprime en PDF o Excel y se puede sacar el estado de cuenta del 1 de enero a la fecha final."
+   ],
+   "columnas": [
+    "Compra",
+    "Proveedor",
+    "Valor total Q",
+    "Abonos hasta la fecha final",
+    "Abonos posteriores (no cuentan)",
+    "Saldo Q al corte"
+   ],
+   "filas": [
+    [
+     "955",
+     "{proveedor}",
+     "3,200.00",
+     "3,200.00",
+     "0.00",
+     "0.00"
+    ],
+    [
+     "970",
+     "{proveedor}",
+     "708.80",
+     "708.80",
+     "0.00",
+     "0.00"
+    ],
+    [
+     "981",
+     "{proveedor}",
+     "4,491.20",
+     "360.08",
+     "0.00",
+     "4,131.12"
+    ],
+    [
+     "960",
+     "PROVEEDOR DEMO, S.A.",
+     "2,800.00",
+     "1,400.00",
+     "1,400.00",
+     "1,400.00"
+    ]
+   ],
+   "totales": [
+    "4 documento(s) · Total",
+    "",
+    "11,200.00",
+    "5,668.88",
+    "1,400.00",
+    "5,531.12"
+   ],
+   "nota": "La compra 960 se terminó de pagar el 05/12/{anio}; al 30/11/{anio} todavía debía Q 1,400.00. Saldo = 11,200.00 − 5,668.88 = 5,531.12."
+  }
  },
  "cxp-estado": {
   "puntos": [
@@ -9923,7 +10769,62 @@
     "1.00 en quetzales",
     "Las compras en moneda extranjera se convierten a quetzales."
    ]
-  ]
+  ],
+  "resultado": {
+   "titulo": "Resultado del proceso · Estado de cuenta de todos los proveedores · 01/11/{anio} al 30/11/{anio}",
+   "puntos": [
+    "Se genera el estado de cuenta (PDF o Excel, detallado o resumido) con saldo anterior, cargos, abonos, saldo final y lo vencido de cada proveedor.",
+    "Cada proveedor trae los documentos pendientes antes de la fecha inicial, sus movimientos del periodo con saldo acumulado y la antigüedad del saldo.",
+    "No se modifica ningún documento: es una fotografía de las cuentas por pagar al 30/11/{anio}."
+   ],
+   "columnas": [
+    "Prov.",
+    "Nombre",
+    "Saldo anterior",
+    "Cargos",
+    "Abonos",
+    "Saldo final",
+    "Por vencer",
+    "1 a 30",
+    "Vencido"
+   ],
+   "filas": [
+    [
+     "105",
+     "{proveedor}",
+     "0.00",
+     "4,491.20",
+     "360.08",
+     "4,131.12",
+     "4,131.12",
+     "0.00",
+     "0.00"
+    ],
+    [
+     "112",
+     "PROVEEDOR DEMO, S.A.",
+     "2,800.00",
+     "0.00",
+     "1,400.00",
+     "1,400.00",
+     "0.00",
+     "1,400.00",
+     "1,400.00"
+    ]
+   ],
+   "totales": [
+    "2 proveedores",
+    "",
+    "2,800.00",
+    "4,491.20",
+    "1,760.08",
+    "5,531.12",
+    "4,131.12",
+    "1,400.00",
+    "1,400.00"
+   ],
+   "nota": "Saldo final = saldo anterior + cargos − abonos: 2,800.00 + 4,491.20 − 1,760.08 = 5,531.12. Vencido 1,400.00 = 25 % del saldo."
+  }
  },
  "compras-por-periodo": {
   "puntos": [
@@ -10190,7 +11091,44 @@
     "Resumido",
     "Resumido agrupa; detallado lista cada documento con subtotales."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Compras por mes (Q) · 01/06/{anio} al 30/11/{anio}",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Junio",
+     64800
+    ],
+    [
+     "Julio",
+     71250
+    ],
+    [
+     "Agosto",
+     58900
+    ],
+    [
+     "Septiembre",
+     80400
+    ],
+    [
+     "Octubre",
+     92300
+    ],
+    [
+     "Noviembre",
+     38900
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el valor en quetzales de las compras ACTIVAS del mes (por fecha de documento); un mes sin compras sale en cero.",
+    "Octubre es el mes más alto (Q 92,300.00): revisa si fue una compra extraordinaria o reposición de temporada antes de repetirla.",
+    "Compara la tendencia con las ventas del mismo período para ajustar los pedidos y el flujo de pagos a proveedores."
+   ],
+   "nota": "Total del período Q 406,550.00. Octubre y noviembre coinciden con el ejemplo del reporte (Q 92,300.00 y Q 38,900.00); noviembre fue el mes con menos compras."
+  }
  },
  "compras-por-proveedor": {
   "puntos": [
@@ -10479,7 +11417,48 @@
     "Código ↑",
     "Orden de la lista de proveedores y de las filas."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Proveedores principales (Q)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "{proveedor}",
+     30100
+    ],
+    [
+     "PROVEEDOR DEMO, S.A.",
+     22400
+    ],
+    [
+     "SERVICIOS DEMO, S.A.",
+     15700
+    ],
+    [
+     "DISTRIBUIDORA DEMO, S.A.",
+     12300
+    ],
+    [
+     "FERRETERÍA DEMO",
+     9800
+    ],
+    [
+     "TRANSPORTES DEMO",
+     7200
+    ],
+    [
+     "Otros 18 proveedores",
+     33700
+    ]
+   ],
+   "puntos": [
+    "Las barras ordenan a los proveedores por valor comprado en el período; el reporte muestra los 10 principales con su porcentaje.",
+    "Los dos primeros concentran el 40.0 % de las compras (Q 52,500.00 de Q 131,200.00): son los que más conviene negociar.",
+    "Si un solo proveedor pasa de un tercio del total, evalúa tener un proveedor alterno para no depender de él."
+   ],
+   "nota": "Suma de las barras = Q 131,200.00, el total del ejemplo del reporte ({proveedor} 22.9 %, PROVEEDOR DEMO, S.A. 17.1 %)."
+  }
  },
  "reporte-cuentas-por-pagar": {
   "puntos": [
@@ -10763,7 +11742,40 @@
     "Saldos en otra moneda se convierten con el tipo de cambio de cada compra."
    ]
   ],
-  "nota": "A diferencia de Antigüedad de saldos, este reporte no suma los días de crédito del proveedor a las compras sin fecha de vencimiento: las cuenta desde la fecha del documento."
+  "nota": "A diferencia de Antigüedad de saldos, este reporte no suma los días de crédito del proveedor a las compras sin fecha de vencimiento: las cuenta desde la fecha del documento.",
+  "grafica": {
+   "titulo": "Gráfica · Antigüedad de saldos (Q) · Saldo al {hoy}",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "No vencido",
+     4131.12
+    ],
+    [
+     "1 a 30",
+     1400
+    ],
+    [
+     "31 a 60",
+     0
+    ],
+    [
+     "61 a 90",
+     0
+    ],
+    [
+     "Más de 90",
+     0
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el saldo por pagar que cae en ese tramo de días de mora a la fecha «Saldo al».",
+    "La mayor parte (Q 4,131.12, 74.7 %) aún no vence; lo vencido son Q 1,400.00 de 1 a 30 días.",
+    "Paga primero los tramos de la derecha: un saldo en «Más de 90» puede afectar el crédito con el proveedor."
+   ],
+   "nota": "Total Q 5,531.12, igual al ejemplo del reporte. La segunda gráfica del reporte muestra los 10 proveedores con mayor saldo."
+  }
  },
  "grafica-de-compras": {
   "puntos": [
@@ -10977,7 +11989,44 @@
     "Fijo",
     "Las compras en otra moneda se convierten con su tipo de cambio."
    ]
-  ]
+  ],
+  "grafica": {
+   "titulo": "Gráfica · Productos principales (Q) · 01/10/{anio} al 30/11/{anio}",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "{producto}",
+     12217
+    ],
+    [
+     "GUANTES DE LÁTEX CAJA X 100",
+     8480
+    ],
+    [
+     "JERINGA 5 ML CAJA X 100",
+     6300
+    ],
+    [
+     "ALCOHOL GEL 1 LITRO",
+     4950
+    ],
+    [
+     "MASCARILLA CAJA X 50",
+     3720
+    ],
+    [
+     "GASA ESTÉRIL 10X10",
+     2880
+    ]
+   ],
+   "puntos": [
+    "Muestra los productos con mayor valor comprado (de las líneas de artículos); solo aparece con «Todos los productos».",
+    "{producto} es el de mayor compra (Q 12,217.00 · 380 u.): conviene negociar precio por volumen o un contrato con el proveedor.",
+    "Junto a esta gráfica salen «Compras por mes (Q)» y «Proveedores principales (10)» con el mismo período."
+   ],
+   "nota": "Se muestran 6 de los 10 productos principales. Los valores son en quetzales al tipo de cambio de cada compra."
+  }
  },
  "carga-xml-fel": {
   "puntos": [
@@ -11604,7 +12653,63 @@
    ],
    "nota": "Vencido 10,500.00 (41.6 %); {proveedor} tiene 2,800.00 con más de 90 días."
   },
-  "voz": "Al {hoy} se deben veinticinco mil doscientos cincuenta quetzales a proveedores; diez mil quinientos están vencidos, el cuarenta y uno punto seis por ciento."
+  "voz": "Al {hoy} se deben veinticinco mil doscientos cincuenta quetzales a proveedores; diez mil quinientos están vencidos, el cuarenta y uno punto seis por ciento.",
+  "resultado": {
+   "titulo": "Resultado del proceso · Antigüedad de saldos · Consolidado por tipo de proveedor al {hoy}",
+   "puntos": [
+    "Queda el saldo de cada proveedor repartido en tramos de mora, ordenado por lo vencido, con alertas de lo que vence en 7 días y de los saldos de más de 120 días.",
+    "Al final se arma el «Consolidado general (quetzales)» por tipo de proveedor (y por empresa si el alcance es TODAS), con el % de cada tramo.",
+    "Se descargan el PDF horizontal con gráficas y el Excel con el consolidado y las alertas."
+   ],
+   "columnas": [
+    "Tipo de proveedor",
+    "Proveedores",
+    "Por vencer",
+    "1-30",
+    "31-90",
+    "91-120",
+    "Total"
+   ],
+   "filas": [
+    [
+     "Proveedor de productos",
+     "2",
+     "6,500.00",
+     "7,700.00",
+     "0.00",
+     "2,800.00",
+     "17,000.00"
+    ],
+    [
+     "Proveedor de servicios",
+     "1",
+     "8,250.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "8,250.00"
+    ],
+    [
+     "% del total",
+     "",
+     "58.4 %",
+     "30.5 %",
+     "0.0 %",
+     "11.1 %",
+     "100.0 %"
+    ]
+   ],
+   "totales": [
+    "Total general",
+    "3",
+    "14,750.00",
+    "7,700.00",
+    "0.00",
+    "2,800.00",
+    "25,250.00"
+   ],
+   "nota": "Vencido = 7,700.00 + 2,800.00 = 10,500.00 (41.6 % de 25,250.00). Programa primero los Q 2,800.00 de más de 90 días de {proveedor}."
+  }
  },
  "precios-proveedores": {
   "puntos": [
@@ -11950,6 +13055,91 @@
    ],
    "nota": "Cemento: 400 bolsas compradas × (81.75 − 79.00) = 1,100.00 de ahorro posible."
   },
-  "voz": "Con {proveedor} se podrían ahorrar mil cien quetzales: el cemento se le compró a ochenta y uno con setenta y cinco en promedio y otro proveedor lo vende a setenta y nueve."
+  "voz": "Con {proveedor} se podrían ahorrar mil cien quetzales: el cemento se le compró a ochenta y uno con setenta y cinco en promedio y otro proveedor lo vende a setenta y nueve.",
+  "campos": [
+   [
+    "Empresa",
+    "{empresa}",
+    "Localidad cuyas compras se comparan."
+   ],
+   [
+    "Compras desde / Hasta",
+    "01/01/{anio} – {hoy}",
+    "Periodo del que se sacan los precios."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Vacío muestra el ranking general."
+   ],
+   [
+    "Clasificación",
+    "TODAS",
+    "Clasificación del producto."
+   ],
+   [
+    "Mostrar",
+    "DONDE NO ES EL MÁS BARATO",
+    "TODOS LOS PRODUCTOS, DONDE NO ES EL MÁS BARATO o CON OTROS PROVEEDORES."
+   ],
+   [
+    "Último precio / Promedio",
+    "Q 82.50 · Q 81.75",
+    "Por unidad, en quetzales y con descuento."
+   ],
+   [
+    "Mejor precio / Mejor proveedor",
+    "Q 79.00 · PROVEEDOR DEMO, S.A.",
+    "Precio más bajo de otro proveedor en el periodo."
+   ],
+   [
+    "Posición",
+    "2 de 3 · +4.4%",
+    "Lugar del proveedor y cuánto más caro está."
+   ],
+   [
+    "Ahorro posible",
+    "Q 1,100.00",
+    "Cantidad comprada × (promedio − mejor precio)."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Comparativo del producto 1001 · CEMENTO GRIS 42.5 KG",
+   "columnas": [
+    "Proveedor",
+    "Último precio",
+    "Fecha",
+    "Promedio",
+    "Cantidad comprada",
+    "Posición"
+   ],
+   "filas": [
+    [
+     "PROVEEDOR DEMO, S.A.",
+     "Q 79.00",
+     "18/11/{anio}",
+     "Q 79.00",
+     "250",
+     "1 de 3"
+    ],
+    [
+     "{proveedor}",
+     "Q 82.50",
+     "20/11/{anio}",
+     "Q 81.75",
+     "400",
+     "2 de 3 · +4.4%"
+    ],
+    [
+     "DISTRIBUIDORA DEMO, S.A.",
+     "Q 84.00",
+     "02/10/{anio}",
+     "Q 84.00",
+     "60",
+     "3 de 3 · +6.3%"
+    ]
+   ],
+   "nota": "Posición: 82.50 ÷ 79.00 = +4.4 %; 84.00 ÷ 79.00 = +6.3 %. Ahorro posible con {proveedor}: 400 × (81.75 − 79.00) = Q 1,100.00. Úsalo para negociar el precio o comprar al mejor proveedor."
+  }
  }
 }

@@ -3492,7 +3492,52 @@
    ],
    "nota": "Firmas del PDF: Elaboró, Revisó y Autorizó. La bonificación incentivo (Decreto 37-2001) no está afecta a cuotas del IGSS ni a prestaciones laborales."
   },
-  "voz": "Planilla ordinaria de noviembre: tres empleados, total devengado de dieciséis mil ochocientos quetzales, descuentos de mil doscientos ochenta y ocho quetzales con noventa y seis centavos, líquido a pagar de quince mil quinientos once quetzales con cuatro centavos y cuota patronal de dos mil treinta y tres quetzales con cincuenta y cuatro centavos."
+  "voz": "Planilla ordinaria de noviembre: tres empleados, total devengado de dieciséis mil ochocientos quetzales, descuentos de mil doscientos ochenta y ocho quetzales con noventa y seis centavos, líquido a pagar de quince mil quinientos once quetzales con cuatro centavos y cuota patronal de dos mil treinta y tres quetzales con cincuenta y cuatro centavos.",
+  "grafica": {
+   "titulo": "Gráfica · Planilla del período (composición del devengado y los descuentos)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Salario ordinario",
+     15500
+    ],
+    [
+     "Horas extra",
+     200
+    ],
+    [
+     "Bonif. incentivo",
+     750
+    ],
+    [
+     "Otros ingresos",
+     350
+    ],
+    [
+     "IGSS laboral",
+     775.22
+    ],
+    [
+     "ISR",
+     163.74
+    ],
+    [
+     "Préstamos",
+     300
+    ],
+    [
+     "Otros desc.",
+     50
+    ]
+   ],
+   "puntos": [
+    "Las primeras cuatro barras forman el total devengado (Q 16,800.00) y las otras cuatro los descuentos (Q 1,288.96).",
+    "Si las horas extra o los otros ingresos crecen mes a mes, revisa la carga de trabajo o las comisiones antes de aprobar la planilla.",
+    "La gráfica «Líquido por unidad organizacional (Q)» del mismo reporte muestra ADMINISTRACIÓN Q 10,997.32 y VENTAS Q 4,513.72."
+   ],
+   "nota": "Líquido = 16,800.00 − 1,288.96 = Q 15,511.04, igual al total general del reporte."
+  }
  },
  "nom-boletas": {
   "puntos": [
@@ -3902,7 +3947,39 @@
    ],
    "nota": "Boleta de 101: Salario ordinario 6,500.00 + Bonificación incentivo 250.00 = Total devengado 6,750.00; IGSS laboral 313.95 + ISR asalariados 109.30 = Total descuentos 423.25; Líquido a recibir Q 6,326.75."
   },
-  "voz": "Boletas de la planilla once de noviembre: tres boletas, devengado de dieciséis mil ochocientos quetzales y líquido a pagar de quince mil quinientos once quetzales con cuatro centavos."
+  "voz": "Boletas de la planilla once de noviembre: tres boletas, devengado de dieciséis mil ochocientos quetzales y líquido a pagar de quince mil quinientos once quetzales con cuatro centavos.",
+  "grafica": {
+   "titulo": "Gráfica · Boletas de pago (boleta del empleado 101)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Salario ordinario",
+     6500
+    ],
+    [
+     "Bonificación incentivo",
+     250
+    ],
+    [
+     "IGSS laboral",
+     313.95
+    ],
+    [
+     "ISR asalariados",
+     109.3
+    ],
+    [
+     "Líquido a recibir",
+     6326.75
+    ]
+   ],
+   "puntos": [
+    "Muestra de dónde sale el líquido de una boleta: ingresos menos descuentos.",
+    "Sirve para explicarle al empleado su boleta: 6,500.00 + 250.00 − 313.95 − 109.30 = 6,326.75."
+   ],
+   "nota": "La pantalla de este reporte no dibuja gráficas: esta es una gráfica ilustrativa hecha con los datos del ejemplo para ayudar a leerlo."
+  }
  },
  "nom-planilla-igss": {
   "puntos": [
@@ -4227,7 +4304,36 @@
     "2,275.00"
    ]
   },
-  "voz": "Planilla del IGSS de {empresa}: dos afiliados, trece mil quetzales de sueldos devengados y dos mil doscientos setenta y cinco quetzales de cuotas a pagar."
+  "voz": "Planilla del IGSS de {empresa}: dos afiliados, trece mil quetzales de sueldos devengados y dos mil doscientos setenta y cinco quetzales de cuotas a pagar.",
+  "grafica": {
+   "titulo": "Gráfica · Planilla del IGSS (cuotas del mes)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Cuota laboral 4.83 %",
+     627.9
+    ],
+    [
+     "IGSS patronal 10.67 %",
+     1387.1
+    ],
+    [
+     "INTECAP 1 %",
+     130
+    ],
+    [
+     "IRTRA 1 %",
+     130
+    ]
+   ],
+   "puntos": [
+    "Cada barra es una parte del pago al IGSS sobre el sueldo devengado de Q 13,000.00.",
+    "La cuota laboral se descuenta al empleado; las otras tres las paga la empresa (12.67 %).",
+    "El total es lo que se paga con la planilla electrónica antes de la fecha límite sin recargo."
+   ],
+   "nota": "627.90 + 1,387.10 + 130.00 + 130.00 = Q 2,275.00, igual al total de cuotas del reporte. En pantalla el reporte agrupa las cuotas por unidad organizacional."
+  }
  },
  "nom-retenciones-isr": {
   "puntos": [
@@ -4541,7 +4647,40 @@
    ],
    "nota": "Cada mes se enteran Q 163.74 a la SAT; el total retenido del período es Q 491.22."
   },
-  "voz": "Retenciones de ISR de septiembre a noviembre: tres asalariados, renta afecta de cuarenta y ocho mil ciento cincuenta quetzales e ISR retenido de cuatrocientos noventa y un quetzales con veintidós centavos, un promedio de ciento sesenta y tres quetzales con setenta y cuatro centavos al mes."
+  "voz": "Retenciones de ISR de septiembre a noviembre: tres asalariados, renta afecta de cuarenta y ocho mil ciento cincuenta quetzales e ISR retenido de cuatrocientos noventa y un quetzales con veintidós centavos, un promedio de ciento sesenta y tres quetzales con setenta y cuatro centavos al mes.",
+  "grafica": {
+   "titulo": "Gráfica · Retenciones de ISR por mes",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Jul",
+     163.74
+    ],
+    [
+     "Ago",
+     163.74
+    ],
+    [
+     "Sep",
+     163.74
+    ],
+    [
+     "Oct",
+     163.74
+    ],
+    [
+     "Nov",
+     163.74
+    ]
+   ],
+   "puntos": [
+    "Cada barra es el ISR retenido a los asalariados en el mes, que se entera a la SAT el mes siguiente.",
+    "Barras iguales indican salarios estables; un salto señala un aumento, un bono afecto o un empleado nuevo: revisa la proyección anual.",
+    "Compara cada barra con el formulario SAT-1331 presentado."
+   ],
+   "nota": "Septiembre a noviembre son los del ejemplo (Q 163.74 cada mes); julio y agosto ilustran un rango más amplio."
+  }
  },
  "nom-libro-salarios": {
   "puntos": [
@@ -4956,7 +5095,43 @@
    ],
    "nota": "Otras deducciones de cada mes: ISR 16.51 + otros descuentos 50.00 = 66.51. Líquido = salario total 4,200.00 + bonificación 250.00 + otros ingresos 350.00 − deducciones 286.28."
   },
-  "voz": "Libro de salarios de octubre a noviembre: un trabajador, salario devengado de ocho mil cuatrocientos quetzales, bonificación de quinientos quetzales, deducciones de quinientos setenta y dos quetzales con cincuenta y seis centavos y líquido pagado de nueve mil veintisiete quetzales con cuarenta y cuatro centavos."
+  "voz": "Libro de salarios de octubre a noviembre: un trabajador, salario devengado de ocho mil cuatrocientos quetzales, bonificación de quinientos quetzales, deducciones de quinientos setenta y dos quetzales con cincuenta y seis centavos y líquido pagado de nueve mil veintisiete quetzales con cuarenta y cuatro centavos.",
+  "grafica": {
+   "titulo": "Gráfica · Libro de salarios (empleado 201, octubre a noviembre)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Salario ordinario",
+     8000
+    ],
+    [
+     "Salario extraord.",
+     400
+    ],
+    [
+     "Bonif. Dto. 37-2001",
+     500
+    ],
+    [
+     "Otros ingresos",
+     700
+    ],
+    [
+     "Total deducc.",
+     572.56
+    ],
+    [
+     "Líquido recibido",
+     9027.44
+    ]
+   ],
+   "puntos": [
+    "Resume el período del trabajador: lo que devengó, lo que se le descontó y lo que recibió.",
+    "Úsala para revisar que el líquido del libro cuadre con las boletas firmadas."
+   ],
+   "nota": "8,000.00 + 400.00 + 500.00 + 700.00 − 572.56 = 9,027.44. La pantalla de este reporte no dibuja gráficas: esta es una gráfica ilustrativa hecha con los datos del ejemplo para ayudar a leerlo."
+  }
  },
  "nom-costo-personal": {
   "puntos": [
@@ -5293,7 +5468,44 @@
    ],
    "nota": "Sueldos ordinarios de VENTAS: salario 4,000.00 + otros ingresos 350.00. Provisión: (4,000.00 + 200.00) × 30.55 % = 1,283.10."
   },
-  "voz": "Costo de personal de noviembre: tres empleados con un costo total de veintitrés mil seiscientos veintinueve quetzales con ochenta y nueve centavos, siete mil ochocientos setenta y seis quetzales con sesenta y tres centavos por empleado; Administración representa el setenta y uno punto ocho por ciento."
+  "voz": "Costo de personal de noviembre: tres empleados con un costo total de veintitrés mil seiscientos veintinueve quetzales con ochenta y nueve centavos, siete mil ochocientos setenta y seis quetzales con sesenta y tres centavos por empleado; Administración representa el setenta y uno punto ocho por ciento.",
+  "grafica": {
+   "titulo": "Gráfica · Costo de personal (composición, noviembre)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Sueldos ordinarios",
+     15850
+    ],
+    [
+     "Horas extra",
+     200
+    ],
+    [
+     "Bonif. incentivo",
+     750
+    ],
+    [
+     "Prestaciones pagadas",
+     0
+    ],
+    [
+     "Cuota patronal",
+     2033.54
+    ],
+    [
+     "Provisión prestaciones",
+     4796.35
+    ]
+   ],
+   "puntos": [
+    "Muestra qué parte del costo es salario y qué parte son cargas: cuota patronal y provisión de prestaciones suman el 40.7 % sobre los salarios.",
+    "Úsala para presupuestar una plaza nueva: el costo real es mucho mayor que el salario.",
+    "El reporte también trae «Costo de personal por mes (Q)» y «Costo por unidad organizacional (Q)» (ADMINISTRACIÓN Q 16,970.30 y VENTAS Q 6,659.59)."
+   ],
+   "nota": "Suma Q 23,629.89, igual al costo total del reporte."
+  }
  },
  "nom-provision-prestaciones": {
   "puntos": [
@@ -5669,7 +5881,35 @@
    ],
    "nota": "102 ingresó en junio: su acumulado es 1,527.50 × 6 meses = 9,165.00; los demás acumulan 11 meses."
   },
-  "voz": "Provisión de prestaciones de noviembre: tres empleados, provisión del mes de cuatro mil setecientos treinta y cinco quetzales con veinticinco centavos y acumulado del año de cuarenta y cuatro mil cuatrocientos cincuenta quetzales con veinticinco centavos."
+  "voz": "Provisión de prestaciones de noviembre: tres empleados, provisión del mes de cuatro mil setecientos treinta y cinco quetzales con veinticinco centavos y acumulado del año de cuarenta y cuatro mil cuatrocientos cincuenta quetzales con veinticinco centavos.",
+  "grafica": {
+   "titulo": "Gráfica · Provisión del mes por concepto",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Indemnización 9.72 %",
+     1506.6
+    ],
+    [
+     "Aguinaldo 8.33 %",
+     1291.15
+    ],
+    [
+     "Bono 14 8.33 %",
+     1291.15
+    ],
+    [
+     "Vacaciones 4.17 %",
+     646.35
+    ]
+   ],
+   "puntos": [
+    "Cada barra es lo que se reserva este mes para cada prestación sobre el salario base de Q 15,500.00.",
+    "Asegura que el aguinaldo (diciembre) y el Bono 14 (julio) estén cubiertos sin afectar la caja del mes en que se pagan."
+   ],
+   "nota": "Suma Q 4,735.25 = provisión del mes del reporte (30.55 % de 15,500.00); es el monto de la partida de provisión."
+  }
  },
  "nom-personas": {
   "puntos": [
@@ -14356,7 +14596,40 @@
    ],
    "nota": "Costo = total devengado + cuota patronal de las planillas aprobadas y pagadas del año."
   },
-  "voz": "Tablero de personal dos mil veintiséis: nueve empleados activos, dos altas y dos bajas, rotación del veintidós punto dos por ciento, salario promedio de cinco mil cincuenta y cinco quetzales con cincuenta y seis centavos y costo de personal de quinientos sesenta y siete mil quetzales."
+  "voz": "Tablero de personal dos mil veintiséis: nueve empleados activos, dos altas y dos bajas, rotación del veintidós punto dos por ciento, salario promedio de cinco mil cincuenta y cinco quetzales con cincuenta y seis centavos y costo de personal de quinientos sesenta y siete mil quetzales.",
+  "grafica": {
+   "titulo": "Gráfica · Tablero de personal (antigüedad del personal activo)",
+   "tipo": "barras",
+   "unidad": "",
+   "series": [
+    [
+     "Menos de 1 año",
+     2
+    ],
+    [
+     "1 a 3 años",
+     3
+    ],
+    [
+     "3 a 5 años",
+     2
+    ],
+    [
+     "5 a 10 años",
+     2
+    ],
+    [
+     "Más de 10 años",
+     0
+    ]
+   ],
+   "puntos": [
+    "Cada barra cuenta los empleados activos en ese rango de antigüedad.",
+    "Muchos empleados con menos de un año indican rotación alta; muchos con más de 5 años elevan el pasivo de indemnización.",
+    "El tablero también grafica el costo por mes y los empleados por unidad (ADMINISTRACIÓN 4, VENTAS 3 y BODEGA 2)."
+   ],
+   "nota": "Suma 9 empleados, igual al total del tablero."
+  }
  },
  "nom-informe-empleador": {
   "puntos": [
@@ -14825,7 +15098,47 @@
    ],
    "nota": "Bonificación y otros de 201: bonificación 3,000.00 + comisiones 4,200.00 = 7,200.00."
   },
-  "voz": "Informe del Empleador dos mil veinticinco: dos trabajadores, una mujer y un hombre, con un total devengado de ciento cincuenta y nueve mil seiscientos quetzales y ninguna ficha incompleta."
+  "voz": "Informe del Empleador dos mil veinticinco: dos trabajadores, una mujer y un hombre, con un total devengado de ciento cincuenta y nueve mil seiscientos quetzales y ninguna ficha incompleta.",
+  "grafica": {
+   "titulo": "Gráfica · Informe del Empleador 2025 (composición del total devengado)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Salario ordinario",
+     126000
+    ],
+    [
+     "Horas extra",
+     2400
+    ],
+    [
+     "Aguinaldo",
+     10500
+    ],
+    [
+     "Bono 14",
+     10500
+    ],
+    [
+     "Vacaciones",
+     0
+    ],
+    [
+     "Indemnización",
+     0
+    ],
+    [
+     "Bonificación y otros",
+     10200
+    ]
+   ],
+   "puntos": [
+    "Muestra cómo se forma lo pagado en el año a los trabajadores que se informan al Ministerio de Trabajo.",
+    "Úsala para cuadrar el informe con la contabilidad de sueldos y prestaciones del año."
+   ],
+   "nota": "Suma Q 159,600.00, igual al total devengado del ejemplo. La pantalla de este reporte no dibuja gráficas: esta es una gráfica ilustrativa hecha con los datos del ejemplo para ayudar a leerlo."
+  }
  },
  "nom-constancias": {
   "puntos": [
@@ -15104,7 +15417,47 @@
    ],
    "nota": "La carta dice: devengó durante el año 2025 la suma total de Q 94,000.00 (noventa y cuatro mil quetzales), según el detalle mensual."
   },
-  "voz": "Constancia de ingresos dos mil veinticinco: la empleada devengó noventa y cuatro mil quetzales, con cuotas laborales al IGSS de tres mil setecientos sesenta y siete quetzales con cuarenta centavos e ISR retenido de mil trescientos once quetzales con sesenta centavos."
+  "voz": "Constancia de ingresos dos mil veinticinco: la empleada devengó noventa y cuatro mil quetzales, con cuotas laborales al IGSS de tres mil setecientos sesenta y siete quetzales con cuarenta centavos e ISR retenido de mil trescientos once quetzales con sesenta centavos.",
+  "grafica": {
+   "titulo": "Gráfica · Constancia de ingresos 2025 (devengado por mes, junio a diciembre)",
+   "tipo": "barras",
+   "unidad": "Q",
+   "series": [
+    [
+     "Junio",
+     6750
+    ],
+    [
+     "Julio",
+     13250
+    ],
+    [
+     "Agosto",
+     6750
+    ],
+    [
+     "Septiembre",
+     6750
+    ],
+    [
+     "Octubre",
+     6750
+    ],
+    [
+     "Noviembre",
+     6750
+    ],
+    [
+     "Diciembre",
+     13250
+    ]
+   ],
+   "puntos": [
+    "Cada barra es lo devengado en el mes; julio y diciembre suben por el Bono 14 y el aguinaldo.",
+    "Ayuda a explicar al banco o a la SAT por qué hay meses con ingresos mayores."
+   ],
+   "nota": "Meses de junio a diciembre del ejemplo; el año completo suma Q 94,000.00. La pantalla de este reporte no dibuja gráficas: esta es una gráfica ilustrativa hecha con los datos del ejemplo para ayudar a leerlo."
+  }
  },
  "nom-pendientes": {
   "puntos": [
@@ -15573,6 +15926,31 @@
    ],
    "nota": "Valor = días pendientes × salario mensual ÷ 30. Al terminar la relación laboral se pagan hasta 5 años de vacaciones no gozadas (art. 136 CT)."
   },
-  "voz": "Vacaciones pendientes al once de diciembre: cuarenta y siete punto ochenta y cinco días por gozar con un valor de nueve mil cuarenta y cinco quetzales; además hay un préstamo activo con saldo de mil quinientos quetzales."
+  "voz": "Vacaciones pendientes al once de diciembre: cuarenta y siete punto ochenta y cinco días por gozar con un valor de nueve mil cuarenta y cinco quetzales; además hay un préstamo activo con saldo de mil quinientos quetzales.",
+  "grafica": {
+   "titulo": "Gráfica · Vacaciones pendientes (días por empleado)",
+   "tipo": "barras",
+   "unidad": "días",
+   "series": [
+    [
+     "ANA LUCÍA GARCÍA RAMÍREZ",
+     28.8
+    ],
+    [
+     "JOSÉ ANTONIO PÉREZ LÓPEZ",
+     11.1
+    ],
+    [
+     "MARÍA JOSÉ LÓPEZ CASTILLO",
+     7.95
+    ]
+   ],
+   "puntos": [
+    "Cada barra son los días de vacaciones que el empleado tiene pendientes de gozar; la pantalla muestra los 15 con más días.",
+    "Programa primero las vacaciones de quien tiene más días acumulados: es pasivo laboral (aquí Q 6,240.00 de ANA LUCÍA).",
+    "En la vista de préstamos la gráfica cambia a «Saldo por empleado (Q)» (MARÍA JOSÉ LÓPEZ CASTILLO Q 1,500.00)."
+   ],
+   "nota": "Suma 47.85 días, igual al total del reporte (valor Q 9,045.00)."
+  }
  }
 }

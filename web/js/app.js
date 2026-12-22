@@ -712,7 +712,7 @@
   const contiene = (s, actual) => !!actual && hojas(s).some((h) => h.p === actual);
   // Grupos, subgrupos y pantallas del módulo con su descripción (para el manual del módulo).
   const estructuraModulo = (m) => gruposDe(m).filter((g) => g.id !== 'ayuda').map((g) => ({
-    id: g.id, grupo: g.nombre, opciones: (m.opciones || {})[g.id] || [],
+    id: g.id, grupo: g.nombre, icono: g.icono || '', opciones: (m.opciones || {})[g.id] || [],
     subgrupos: subgruposDe(m, g.id).map((s) => ({ subgrupo: s.subgrupo, pantallas: hojas(s).map((h) => ({ id: h.p.id, nombre: h.p.nombre, descripcion: h.p.descripcion || '', ruta: h.ruta })) }))
   })).filter((g) => g.subgrupos.length || g.opciones.length);
 
