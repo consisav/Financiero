@@ -4,14 +4,18 @@
 with o as (select id, codigo from public.organizaciones where codigo in (5, 6)),
 l as (select l.id, o.codigo from public.localidades l join o on o.id = l.organizacion_id),
 x (script, contenido, org, n) as (
-  select '549', 'Compras: líneas contables con cuenta', l.codigo, count(cl.id) from l left join public.compras c on c.localidad_id = l.id left join public.compra_lineas cl on cl.compra_id = c.id and cl.cuenta_id is not null group by 3
+  select '547', 'Compras', l.codigo, count(c.id) from l left join public.compras c on c.localidad_id = l.id group by 3
+  union all select '549', 'Compras: líneas contables con cuenta', l.codigo, count(cl.id) from l left join public.compras c on c.localidad_id = l.id left join public.compra_lineas cl on cl.compra_id = c.id and cl.cuenta_id is not null group by 3
   union all select '553', 'Parámetros generales', l.codigo, count(p.id) from l left join public.parametros_generales p on p.localidad_id = l.id group by 3
   union all select '553', 'Tipos de cuenta', l.codigo, count(t.id) from l left join public.tipos_cuenta t on t.localidad_id = l.id group by 3
   union all select '554', 'Cuentas contables', l.codigo, count(c.id) from l left join public.catalogos_cuentas k on k.localidad_id = l.id left join public.cuentas c on c.catalogo_id = k.id group by 3
   union all select '554', 'Transacciones contables', l.codigo, count(t.id) from l left join public.transacciones_contables t on t.localidad_id = l.id group by 3
   union all select '555', 'Cuentas bancarias', l.codigo, count(cb.id) from l left join public.cuentas_bancarias cb on cb.localidad_id = l.id group by 3
   union all select '556', 'Vendedores', l.codigo, count(v.id) from l left join public.vendedores v on v.localidad_id = l.id group by 3
-  union all select '557-558', 'Productos migrados', l.codigo, count(p.id) from l left join public.productos p on p.localidad_id = l.id and p.origen_anterior is not null group by 3
+  union all select '557', 'Tipos de medida', l.codigo, count(t.id) from l left join public.tipos_medida t on t.localidad_id = l.id group by 3
+  union all select '557', 'Presentaciones de producto', l.codigo, count(t.id) from l left join public.presentaciones_producto t on t.localidad_id = l.id group by 3
+  union all select '558', 'Clasificaciones de producto', l.codigo, count(t.id) from l left join public.clasificaciones_producto t on t.localidad_id = l.id group by 3
+  union all select '558', 'Motivos de ajuste', o.codigo, count(t.id) from o left join public.motivos_ajuste t on t.organizacion_id = o.id group by 3
   union all select '559', 'Personas', l.codigo, count(p.id) from l left join public.personas p on p.localidad_id = l.id group by 3
   union all select '560', 'Cajas chicas', l.codigo, count(c.id) from l left join public.cajas_chicas c on c.localidad_id = l.id group by 3
   union all select '561', 'Documentos de caja', l.codigo, count(d.id) from l left join public.caja_periodos p on p.localidad_id = l.id left join public.caja_documentos d on d.periodo_id = p.id group by 3
