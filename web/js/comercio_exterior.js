@@ -190,8 +190,7 @@
       const guia = sinTipos ? '<p class="pr-guia cxa-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Ejecuta en Supabase el script 458 para elegir el tipo de documento del catálogo.</p>'
         : filas.some((a) => !a.tipo_documento_id) && ed ? `<p class="pr-guia cxa-guia cxa-pend-g"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${filas.filter((a) => !a.tipo_documento_id).length} documento(s) pendiente(s) de tipo: elígelo en la lista o detéctalo de nuevo después de actualizar el catálogo. <button type="button" class="boton secundario-sm" data-adj=\"detectar\"><i class="ti ti-wand" aria-hidden="true"></i> Detectar tipo</button></p>`
         : !tipos.some((t) => t.activo) ? `<p class="pr-guia cxa-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> No hay tipos de documento de ${operacion.toLowerCase()}: agrégalos en Catálogos › Tipos de documento.</p>` : '';
-      return `${ed ? `${guia}<form class="cxa-form" novalidate><label class="campo cxa-no"><span>No.</span><input type="number" min="1" name="numero" value="${sig}"></label><label class="campo cxa-desc"><span>Tipo de documento ${cat}</span>${campoTipo}</label>
-        <label class="cxa-archivo" title="Uno o varios PDF: el tipo de cada documento se detecta por su nombre y contenido"><input type="file" accept="application/pdf" name="archivo" multiple><i class="ti ti-files" aria-hidden="true"></i><span><b>Elegir los PDF</b><small>o arrástralos aquí (uno o varios) · máx. 15 MB c/u</small></span></label><button type="submit" class="boton primario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Adjuntar</button></form>` : ''}
+      return `${ed ? `${guia}<label class="cg-drop cxa-drop" title="Uno o varios PDF (máx. 15 MB c/u). Se numeran en orden y el tipo de cada documento se detecta por su nombre y su contenido; si no se reconoce queda pendiente de tipo para elegirlo en la lista."><input type="file" accept="application/pdf" multiple data-adj-varios hidden><i class="ti ti-cloud-upload" aria-hidden="true"></i><span><b>Arrastra aquí los documentos de la póliza</b><small>PDF, uno o varios: se numeran solos y se detecta su tipo.${cat ? ` · ${cat}` : ''}</small></span><span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> Elegir archivos</span></label>` : ''}
         <div class="du-tabla cxa-tabla"><table><thead><tr><th>No.</th><th>Tipo de documento</th><th>Adjunto PDF</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="4" class="tk-vacio">Sin documentos adjuntos.${ed ? ' Arrastra aquí uno o varios PDF.' : ''}</td></tr>`}</tbody></table></div>
         <input type="file" accept="application/pdf" data-adj-archivo hidden>`;
     }
@@ -260,9 +259,9 @@
       window.FIN.aviso(n ? `${n} de ${ps.length} documento(s) con tipo detectado` : 'No se reconoció el tipo: elígelo en la lista o agrega el tipo en el catálogo');
       if (n) recargar();
     }
-    cont.addEventListener('dragover', (e) => { const z = e.target.closest?.('.cxa-tabla'); if (!z || !ctx.admin || !registro()) return; e.preventDefault(); z.classList.add('cxa-sobre'); });
-    cont.addEventListener('dragleave', (e) => { const z = e.target.closest?.('.cxa-tabla'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('cxa-sobre'); });
-    cont.addEventListener('drop', (e) => { const z = e.target.closest?.('.cxa-tabla'); if (!z || !ctx.admin || !registro()) return; e.preventDefault(); z.classList.remove('cxa-sobre'); if (e.dataTransfer?.files?.length) subirVarios(e.dataTransfer.files); });
+    cont.addEventListener('dragover', (e) => { const z = e.target.closest?.('.cxa-tabla, .cxa-drop'); if (!z || !ctx.admin || !registro()) return; e.preventDefault(); z.classList.add('cxa-sobre'); });
+    cont.addEventListener('dragleave', (e) => { const z = e.target.closest?.('.cxa-tabla, .cxa-drop'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('cxa-sobre'); });
+    cont.addEventListener('drop', (e) => { const z = e.target.closest?.('.cxa-tabla, .cxa-drop'); if (!z || !ctx.admin || !registro()) return; e.preventDefault(); z.classList.remove('cxa-sobre'); if (e.dataTransfer?.files?.length) subirVarios(e.dataTransfer.files); });
     const fila = (t) => filas.find((x) => x.id === Number(t.closest('tr[data-a]')?.dataset.a));
     return {
       cargar, vista, n: () => (falta ? null : filas.length),
@@ -301,6 +300,7 @@
       },
       change(e) {
         const t = e.target;
+        if (t.matches('[data-adj-varios]')) { const fs = [...t.files]; t.value = ''; if (fs.length) subirVarios(fs); return true; }
         if (t.matches('.cxa-form input[name="archivo"]')) {
           // Varios PDF: se adjuntan de una vez. Uno: se muestra y se propone su tipo en la lista.
           if (t.files.length > 1) { const fs = [...t.files]; t.value = ''; subirVarios(fs); return true; }
