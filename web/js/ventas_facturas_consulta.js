@@ -59,6 +59,8 @@
       f.vendedor = '';
       pintarFiltros();
       await consultar();
+      // Si el mes en curso no tiene facturas, se muestran todas (desde la primera de la empresa hasta fin de mes).
+      if (!facturas.length && rango) { f.desde = rango.desde; sel = null; pintarFiltros(); await consultar(); }
     }
     async function consultar(id = sel?.id) {
       const loc = ctx.sel.loc;
