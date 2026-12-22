@@ -344,3 +344,7 @@ supabase/pendientes/545_centros_costo_organizaciones_5_y_6.sql
 supabase/pendientes/547_compras_parte_*.sql
 supabase/pendientes/548_compras_detalle_parte_*.sql
 supabase/pendientes/549_compras_contable_parte_*.sql
+
+# Lote FEL de Consisav (organización 10) del 27-11 al 21-12-2026: clientes y facturas, solo local (la parte 0 es estructura y catálogos).
+supabase/pendientes/551_fel_consisav_parte_*.sql
+!supabase/pendientes/551_fel_consisav_parte_0_de_*.sql
