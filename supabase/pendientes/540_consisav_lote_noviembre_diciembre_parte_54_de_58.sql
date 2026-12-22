@@ -165,9 +165,11 @@ revoke all on public.mig540_resultado from anon, authenticated;
 -- Empresas del lote: organización del sistema anterior (org) y su LOCALIDAD (loc) → empresa del sistema, por su código anterior (13-n a 17-n).
 drop table if exists public.mig540_emp;
 create table public.mig540_emp as
-  select (split_part(l.localidad_anterior, '-', 1)::int - 5)::text as org, split_part(l.localidad_anterior, '-', 2)::int::text as loc, o.id as org_id, min(l.id) as loc_id, count(*) as empresas
+  -- La LOCALIDAD sale de empresa_anterior (el número del sistema anterior): el código anterior de las empresas de 3 dígitos quedó cortado
+  -- (la 205 quedó como 13-20, igual que la 20), por eso de localidad_anterior solo se toma la organización.
+  select (split_part(l.localidad_anterior, '-', 1)::int - 5)::text as org, l.empresa_anterior::int::text as loc, o.id as org_id, min(l.id) as loc_id, count(*) as empresas
   from public.localidades l join public.organizaciones o on o.id = l.organizacion_id
-  where l.localidad_anterior ~ '^1[3-7]-[0-9]+$' and o.codigo::text = (split_part(l.localidad_anterior, '-', 1)::int - 5)::text
+  where l.localidad_anterior ~ '^1[3-7]-[0-9]+$' and l.empresa_anterior ~ '^[0-9]+$' and o.codigo::text = (split_part(l.localidad_anterior, '-', 1)::int - 5)::text
   group by 1, 2, 3;
 alter table public.mig540_emp enable row level security;
 revoke all on public.mig540_emp from anon, authenticated;
@@ -175,7 +177,7 @@ do $$
 declare v_dup text;
 begin
   if not exists (select 1 from public.mig540_emp) then
-    raise exception 'No encuentro las empresas de Consisav trasladadas (localidades.localidad_anterior 13-n a 17-n en las organizaciones 8 a 12). Ejecuta antes los scripts 332 a 343.';
+    raise exception 'No encuentro las empresas de Consisav trasladadas (localidades.localidad_anterior 13-n a 17-n y empresa_anterior en las organizaciones 8 a 12). Ejecuta antes los scripts 332 a 343.';
   end if;
   select string_agg(format('%s-%s (%s empresas)', org, loc, empresas), ', ') into v_dup from public.mig540_emp where empresas > 1;
   if v_dup is not null then raise notice 'Códigos anteriores repetidos (se usa la primera empresa): %', v_dup; end if;

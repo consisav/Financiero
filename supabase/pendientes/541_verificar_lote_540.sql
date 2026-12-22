@@ -717,9 +717,9 @@ insert into v541_ar values
 
 -- Empresas del lote (mismo criterio de las partes del 540).
 create temp table v541_emp as
-  select (split_part(l.localidad_anterior, '-', 1)::int - 5)::text as org, split_part(l.localidad_anterior, '-', 2)::int::text as loc, o.id as org_id, min(l.id) as loc_id, count(*) as empresas
+  select (split_part(l.localidad_anterior, '-', 1)::int - 5)::text as org, l.empresa_anterior::int::text as loc, o.id as org_id, min(l.id) as loc_id, count(*) as empresas
   from public.localidades l join public.organizaciones o on o.id = l.organizacion_id
-  where l.localidad_anterior ~ '^1[3-7]-[0-9]+$' and o.codigo::text = (split_part(l.localidad_anterior, '-', 1)::int - 5)::text
+  where l.localidad_anterior ~ '^1[3-7]-[0-9]+$' and l.empresa_anterior ~ '^[0-9]+$' and o.codigo::text = (split_part(l.localidad_anterior, '-', 1)::int - 5)::text
   group by 1, 2, 3;
 
 -- 1. Tablas de carga: si todavía existen, la parte 58 no se ejecutó; se revisa qué partes de datos les faltan.
@@ -744,7 +744,7 @@ $$;
 
 -- 2. Registros de empresas que no existen en el sistema (el lote los omite).
 insert into v541_r
-select 3, 'org ' || x.org, 'Registros de una empresa que no existe (LOCALIDAD ' || x.loc || ' del sistema anterior): omitidos por el lote', count(*), 0, 'Para migrarlos hay que crear la empresa con localidad_anterior ' || (x.org::int + 5) || '-' || lpad(x.loc, 2, '0')
+select 3, 'org ' || x.org, 'Registros de una empresa que no existe (LOCALIDAD ' || x.loc || ' del sistema anterior): omitidos por el lote', count(*), 0, 'Para migrarlos hay que crear la empresa en la organización ' || x.org || ' con empresa_anterior ' || x.loc || ' y localidad_anterior ' || (x.org::int + 5) || '-' || x.loc
 from (select org, loc from v541_cg, unnest(compras) union all select org, loc from v541_vr union all select org, loc from v541_pr union all select org, loc from v541_ar) x
 where not exists (select 1 from v541_emp e where e.org = x.org and e.loc = x.loc)
 group by x.org, x.loc;

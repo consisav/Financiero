@@ -2,7 +2,7 @@
 --   Mismo proceso de los scripts 326 (partidas), 328 (proveedores, compras y detalle contable), 329 (libro de ventas) y 330/531 (archivos SAT),
 --   solo con los registros de este lote. Organizaciones del sistema anterior → organizaciones del sistema (después de los traslados del 30-11-2026):
 --     CONSISAV-8 → 8, CONSISAV-9 → 9, CONSISAV-11 → 11, CONSISAV-12 → 12. Cada empresa se busca por su código anterior (localidades.localidad_anterior):
---     LOCALIDAD n de CONSISAV-8 = 13-n, de CONSISAV-9 = 14-n, de CONSISAV-11 = 16-n y de CONSISAV-12 = 17-n.
+--     LOCALIDAD n de CONSISAV-8 = empresa con localidad_anterior 13-… y empresa_anterior n (CONSISAV-9 = 14-…, CONSISAV-11 = 16-…, CONSISAV-12 = 17-…).
 --   Archivos:
 --     ACT_PROVEEDORES: 38 proveedores nuevos de la lista de Consisav (proveedores_anteriores).
 --     ACT_COMPRAS: 7340 compras (organización 8: 2111, 9: 1685, 11: 3544); 142 con valor cero o negativo van a compras_anteriores_sin_valor;
@@ -191,9 +191,11 @@ revoke all on public.mig540_resultado from anon, authenticated;
 -- Empresas del lote: organización del sistema anterior (org) y su LOCALIDAD (loc) → empresa del sistema, por su código anterior (13-n a 17-n).
 drop table if exists public.mig540_emp;
 create table public.mig540_emp as
-  select (split_part(l.localidad_anterior, '-', 1)::int - 5)::text as org, split_part(l.localidad_anterior, '-', 2)::int::text as loc, o.id as org_id, min(l.id) as loc_id, count(*) as empresas
+  -- La LOCALIDAD sale de empresa_anterior (el número del sistema anterior): el código anterior de las empresas de 3 dígitos quedó cortado
+  -- (la 205 quedó como 13-20, igual que la 20), por eso de localidad_anterior solo se toma la organización.
+  select (split_part(l.localidad_anterior, '-', 1)::int - 5)::text as org, l.empresa_anterior::int::text as loc, o.id as org_id, min(l.id) as loc_id, count(*) as empresas
   from public.localidades l join public.organizaciones o on o.id = l.organizacion_id
-  where l.localidad_anterior ~ '^1[3-7]-[0-9]+$' and o.codigo::text = (split_part(l.localidad_anterior, '-', 1)::int - 5)::text
+  where l.localidad_anterior ~ '^1[3-7]-[0-9]+$' and l.empresa_anterior ~ '^[0-9]+$' and o.codigo::text = (split_part(l.localidad_anterior, '-', 1)::int - 5)::text
   group by 1, 2, 3;
 alter table public.mig540_emp enable row level security;
 revoke all on public.mig540_emp from anon, authenticated;
@@ -201,7 +203,7 @@ do $$
 declare v_dup text;
 begin
   if not exists (select 1 from public.mig540_emp) then
-    raise exception 'No encuentro las empresas de Consisav trasladadas (localidades.localidad_anterior 13-n a 17-n en las organizaciones 8 a 12). Ejecuta antes los scripts 332 a 343.';
+    raise exception 'No encuentro las empresas de Consisav trasladadas (localidades.localidad_anterior 13-n a 17-n y empresa_anterior en las organizaciones 8 a 12). Ejecuta antes los scripts 332 a 343.';
   end if;
   select string_agg(format('%s-%s (%s empresas)', org, loc, empresas), ', ') into v_dup from public.mig540_emp where empresas > 1;
   if v_dup is not null then raise notice 'Códigos anteriores repetidos (se usa la primera empresa): %', v_dup; end if;
