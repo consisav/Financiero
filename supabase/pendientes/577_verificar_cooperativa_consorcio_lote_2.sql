@@ -14,7 +14,6 @@ x (script, contenido, org, n) as (
   union all select '556', 'Vendedores', l.codigo, count(v.id) from l left join public.vendedores v on v.localidad_id = l.id group by 3
   union all select '557', 'Tipos de medida', l.codigo, count(t.id) from l left join public.tipos_medida t on t.localidad_id = l.id group by 3
   union all select '557', 'Presentaciones de producto', l.codigo, count(t.id) from l left join public.presentaciones_producto t on t.localidad_id = l.id group by 3
-  union all select '558', 'Clasificaciones de producto', l.codigo, count(t.id) from l left join public.clasificaciones_producto t on t.localidad_id = l.id group by 3
   union all select '558', 'Motivos de ajuste', o.codigo, count(t.id) from o left join public.motivos_ajuste t on t.organizacion_id = o.id group by 3
   union all select '559', 'Personas', l.codigo, count(p.id) from l left join public.personas p on p.localidad_id = l.id group by 3
   union all select '560', 'Cajas chicas', l.codigo, count(c.id) from l left join public.cajas_chicas c on c.localidad_id = l.id group by 3
