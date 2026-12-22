@@ -1,4 +1,5 @@
--- Script 540 · parte 58 de 58: proceso de resumen (sin datos: se sube al repositorio). Ejecutar después de la parte 57.
+-- Script 540 · parte 58 de 58: proceso de resumen (sin datos: se sube al repositorio). Ejecutar después de las partes de datos (2 a 53).
+-- Se puede ejecutar de nuevo: lo que ya existe se actualiza.
 -- Resumen del lote y borrado de las tablas de carga.
 insert into public.mig540_resultado
 select 90, 'org ' || o.codigo, 'TOTAL compras migradas de Consisav en la organización', count(*)

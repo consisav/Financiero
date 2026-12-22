@@ -12,18 +12,19 @@
 --     CON_POLIZAS: 22 pólizas y CON_DETALLE_POLIZAS: 72 líneas (organización 12: 22).
 --     CON_ARCHIVOS_FACTURAS: 51 archivos de facturas recibidas y CON_DETALLE_ARCHIVOS_FAC: 7346 facturas (18 repetidas en otro archivo).
 --     CON_ARCHIVOS_FAC_VENTAS: 50 archivos de facturas emitidas y CON_DETALLE_ARCHIVOS_VEN: 8000 facturas (0 repetidas en otro archivo).
---   Reglas del lote (lo ya migrado no se pierde):
---     · Compras: las nuevas se agregan con su número (COMPRA); las que ya estaban migradas solo completan sus datos del sistema anterior (póliza, archivo,
---       presentación, etc.); su documento, proveedor, valor y estado no se cambian. Un documento que ya tiene otra compra vigente lleva « (MIGRADA)» o « (n)».
---       Las compras registradas en el sistema con números del archivo pasan después del último.
---     · Detalle contable: se carga en las compras nuevas y en las ya migradas sin detalle o con detalle reconstruido por el sistema.
---     · Proveedores: en cada empresa se crean los que usan sus compras y no existen; los que ya existen no se cambian.
---     · Libro de ventas, documentos y pólizas migradas: se agregan o actualizan (son del sistema anterior). Una póliza registrada en el sistema con el mismo
---       número no se toca y se informa.
---     · Archivos SAT: los archivos y facturas nuevos se agregan; lo ya cargado solo completa lo vacío (puede estar clasificado o generado en compras).
---   Partes: 1 estructura y tablas de carga; 2 a 53 datos (CONTIENEN NOMBRES Y NIT: no se suben al repositorio); 54 a 58 proceso
+--   Reglas del lote (lo que ya existe se actualiza, sin romper lo que depende de ello):
+--     · Compras: las nuevas se agregan con su número (COMPRA); las que ya estaban migradas se actualizan con el archivo. Si ya tienen pagos
+--       (liquidaciones, cheques o notas) o su partida en el sistema, conservan valor, exento, estado, documento y proveedor y se informa.
+--       Un documento que ya tiene otra compra vigente lleva « (MIGRADA)» o « (n)». Las compras registradas en el sistema con números del archivo pasan después del último.
+--     · Detalle contable: se carga o actualiza en las compras sin partida cuyo detalle es del sistema anterior o reconstruido; el escrito en el sistema no se toca.
+--     · Proveedores: se crean los que faltan; los migrados se actualizan y los registrados en el sistema solo completan lo vacío.
+--     · Libro de ventas, documentos y pólizas migradas: se agregan o actualizan (las líneas migradas que ya no vienen se quitan). Una póliza registrada
+--       en el sistema con el mismo número no se toca y se informa.
+--     · Archivos SAT: los nuevos se agregan y los que ya estaban se actualizan; las facturas ya generadas en compras o caja chica conservan montos y clasificación.
+--   Partes: 1 estructura; 2 a 53 datos (CONTIENEN NOMBRES Y NIT: no se suben al repositorio); 54 a 58 proceso
 --   (compras, ventas, partidas, archivos SAT y resumen; la última borra las tablas de carga).
---   Ejecutar: ejecutar.ps1 540 (todas las partes en una sola transacción: si algo falla no queda nada). Se puede ejecutar de nuevo: no duplica.
+--   Cada parte se puede ejecutar sola y de nuevo (no duplica): las de datos crean su tabla de carga; las de proceso traen la estructura que necesitan.
+--   Ejecutar: ejecutar.ps1 540, o cada parte en el SQL Editor en orden (las de datos en cualquier orden, antes de las de proceso).
 -- Parte 1 de 58: estructura, empresas del lote y tablas de carga (sin datos de personas ni de empresas).
 set lock_timeout = '20s';
 
@@ -128,28 +129,64 @@ alter table public.carga_sat_ventas_lineas add column if not exists otras_cargas
 create unique index if not exists cargas_sat_archivo_anterior_tipo on public.cargas_sat (localidad_id, tipo_carga, archivo_anterior) where archivo_anterior is not null;
 alter table public.ventas_libro_documentos_anteriores add column if not exists iva numeric(18, 2);
 
--- Tablas de carga (texto). Esta parte las vacía, para poder empezar de nuevo; la última parte las borra.
-create table if not exists public.mig540_proveedores (proveedor text, nombre text, nit text, telefonos text, contacto text, direccion text, fax text, descripcion_general text, tipo_proveedor text, origen text, critico text, nombre_comercial text, efectuar_retencion text, nombre_emision text, cuenta_bancaria text, banco text, estado text, cod_anterior text, pendiente_revisar text, mostrar text, dias_credito text, fecha_bk text);
-create table if not exists public.mig540_compras (org text, loc text, compra text, documento text, documento_ant text, fecha_doc text, fecha_doc_ant text, proveedor text, valor text, descripcion text, tipo_trx text, usuario text, fecha_ingreso text, estado text, usuario_anula text, fecha_anula text, moneda_int text, valor_cambio text, fecha_modifica text, anio text, mes text, poliza text, clasif text, pct_iva text, usuario_modifica text, serie text, sucursal text, nit text, tipo_docto text, gal_super text, gal_regular text, gal_diesel text, exento text, fecha_pres text, archivo text, migrada_sat text, cuenta_con text);
-create table if not exists public.mig540_detalle (org text, loc text, compra text, linea text, cuenta text, debito text, credito text);
-create table if not exists public.mig540_ventas (org text, loc text, fecha text, serie text, tipo_docto text, docto_inicial text, docto_final text, total_doctos text, servicios text, productos text, exentos text, neto text, iva text, total text, cuadrado text, tipo_transaccion text, proveedor text, nit text, exportaciones text, sucursal text, anio_poliza text, mes_poliza text, poliza text, nombre_proveedor text, tipo_documento text, tipo_docto2 text, estado text, valor_retencion text, archivo text, migrada_sat text, fecha_ant text);
-create table if not exists public.mig540_ventas_docs (org text, loc text, fecha text, serie text, tipo_docto text, documento text, servicios text, productos text, exentos text, exportaciones text, serie_electronica text, iva text, fuera_rango text, fecha_ant text);
-create table if not exists public.mig540_polizas (pid text, org text, loc text, anio text, mes text, numero text, anual text, fecha text, descripcion text, estado text, modulo text, tipo text, usuario text, aprobada text, fecha_aprob text, usuario_aprob text, clasif text, transaccion text, moneda_int text, cambio text, documento text, corr_aux text, siglas text, clasificacion text);
-create table if not exists public.mig540_polizas_lineas (pid text, linea text, codigo text, debito text, credito text, debito_mi text, credito_mi text, fecha_cierre text, clasif text, cambio text);
-create table if not exists public.mig540_archivos (tipo text, org text, loc text, archivo text, nombre text, fecha text, usuario text, caja text, subcaja text, columnas_ad text, generadas text, preferencia text, sucursal text, pol_mes text, pol_anio text, pol_trans text, poliza text, pol_usuario text, pol_fecha text);
-create table if not exists public.mig540_sat_lineas (tipo text, org text, loc text, archivo text, linea text, orden_excel text, fecha_emision text, fecha_ant text, otras text, autorizacion text, tipo_dte text, serie text, numero text, nit text, nombre_emisor text, clas_emisor text, exportacion text, cod_estab text, nombre_estab text, id_receptor text, nombre_receptor text, nit_cert text, nombre_cert text, estado text, moneda text, gran_total text, iva text, anulada text, fecha_anulada text, petroleo text, turismo_hosp text, turismo_pasaje text, timbre text, bomberos text, tasa_municipal text, bebidas_alcohol text, tabaco text, cemento text, bebidas_no_alcohol text, tarifa_portuaria text, clasificacion text, cuenta text, centro_costo text, observaciones text);
-truncate public.mig540_proveedores, public.mig540_compras, public.mig540_detalle, public.mig540_ventas, public.mig540_ventas_docs, public.mig540_polizas, public.mig540_polizas_lineas, public.mig540_archivos, public.mig540_sat_lineas;
+-- Tablas de carga (texto): cada fila con su número; volver a ejecutar una parte actualiza sus filas. La última parte las borra.
+create table if not exists public.mig540_proveedores (fila int, proveedor text, nombre text, nit text, telefonos text, contacto text, direccion text, fax text, descripcion_general text, tipo_proveedor text, origen text, critico text, nombre_comercial text, efectuar_retencion text, nombre_emision text, cuenta_bancaria text, banco text, estado text, cod_anterior text, pendiente_revisar text, mostrar text, dias_credito text, fecha_bk text);
+alter table public.mig540_proveedores add column if not exists fila int;
+delete from public.mig540_proveedores where fila is null;
+create unique index if not exists mig540_proveedores_fila_uk on public.mig540_proveedores (fila);
+alter table public.mig540_proveedores enable row level security;
+revoke all on public.mig540_proveedores from anon, authenticated;
+create table if not exists public.mig540_compras (fila int, org text, loc text, compra text, documento text, documento_ant text, fecha_doc text, fecha_doc_ant text, proveedor text, valor text, descripcion text, tipo_trx text, usuario text, fecha_ingreso text, estado text, usuario_anula text, fecha_anula text, moneda_int text, valor_cambio text, fecha_modifica text, anio text, mes text, poliza text, clasif text, pct_iva text, usuario_modifica text, serie text, sucursal text, nit text, tipo_docto text, gal_super text, gal_regular text, gal_diesel text, exento text, fecha_pres text, archivo text, migrada_sat text, cuenta_con text);
+alter table public.mig540_compras add column if not exists fila int;
+delete from public.mig540_compras where fila is null;
+create unique index if not exists mig540_compras_fila_uk on public.mig540_compras (fila);
+alter table public.mig540_compras enable row level security;
+revoke all on public.mig540_compras from anon, authenticated;
+create table if not exists public.mig540_detalle (fila int, org text, loc text, compra text, linea text, cuenta text, debito text, credito text);
+alter table public.mig540_detalle add column if not exists fila int;
+delete from public.mig540_detalle where fila is null;
+create unique index if not exists mig540_detalle_fila_uk on public.mig540_detalle (fila);
+alter table public.mig540_detalle enable row level security;
+revoke all on public.mig540_detalle from anon, authenticated;
+create table if not exists public.mig540_ventas (fila int, org text, loc text, fecha text, serie text, tipo_docto text, docto_inicial text, docto_final text, total_doctos text, servicios text, productos text, exentos text, neto text, iva text, total text, cuadrado text, tipo_transaccion text, proveedor text, nit text, exportaciones text, sucursal text, anio_poliza text, mes_poliza text, poliza text, nombre_proveedor text, tipo_documento text, tipo_docto2 text, estado text, valor_retencion text, archivo text, migrada_sat text, fecha_ant text);
+alter table public.mig540_ventas add column if not exists fila int;
+delete from public.mig540_ventas where fila is null;
+create unique index if not exists mig540_ventas_fila_uk on public.mig540_ventas (fila);
+alter table public.mig540_ventas enable row level security;
+revoke all on public.mig540_ventas from anon, authenticated;
+create table if not exists public.mig540_ventas_docs (fila int, org text, loc text, fecha text, serie text, tipo_docto text, documento text, servicios text, productos text, exentos text, exportaciones text, serie_electronica text, iva text, fuera_rango text, fecha_ant text);
+alter table public.mig540_ventas_docs add column if not exists fila int;
+delete from public.mig540_ventas_docs where fila is null;
+create unique index if not exists mig540_ventas_docs_fila_uk on public.mig540_ventas_docs (fila);
+alter table public.mig540_ventas_docs enable row level security;
+revoke all on public.mig540_ventas_docs from anon, authenticated;
+create table if not exists public.mig540_polizas (fila int, pid text, org text, loc text, anio text, mes text, numero text, anual text, fecha text, descripcion text, estado text, modulo text, tipo text, usuario text, aprobada text, fecha_aprob text, usuario_aprob text, clasif text, transaccion text, moneda_int text, cambio text, documento text, corr_aux text, siglas text, clasificacion text);
+alter table public.mig540_polizas add column if not exists fila int;
+delete from public.mig540_polizas where fila is null;
+create unique index if not exists mig540_polizas_fila_uk on public.mig540_polizas (fila);
+alter table public.mig540_polizas enable row level security;
+revoke all on public.mig540_polizas from anon, authenticated;
+create table if not exists public.mig540_polizas_lineas (fila int, pid text, linea text, codigo text, debito text, credito text, debito_mi text, credito_mi text, fecha_cierre text, clasif text, cambio text);
+alter table public.mig540_polizas_lineas add column if not exists fila int;
+delete from public.mig540_polizas_lineas where fila is null;
+create unique index if not exists mig540_polizas_lineas_fila_uk on public.mig540_polizas_lineas (fila);
+alter table public.mig540_polizas_lineas enable row level security;
+revoke all on public.mig540_polizas_lineas from anon, authenticated;
+create table if not exists public.mig540_archivos (fila int, tipo text, org text, loc text, archivo text, nombre text, fecha text, usuario text, caja text, subcaja text, columnas_ad text, generadas text, preferencia text, sucursal text, pol_mes text, pol_anio text, pol_trans text, poliza text, pol_usuario text, pol_fecha text);
+alter table public.mig540_archivos add column if not exists fila int;
+delete from public.mig540_archivos where fila is null;
+create unique index if not exists mig540_archivos_fila_uk on public.mig540_archivos (fila);
+alter table public.mig540_archivos enable row level security;
+revoke all on public.mig540_archivos from anon, authenticated;
+create table if not exists public.mig540_sat_lineas (fila int, tipo text, org text, loc text, archivo text, linea text, orden_excel text, fecha_emision text, fecha_ant text, otras text, autorizacion text, tipo_dte text, serie text, numero text, nit text, nombre_emisor text, clas_emisor text, exportacion text, cod_estab text, nombre_estab text, id_receptor text, nombre_receptor text, nit_cert text, nombre_cert text, estado text, moneda text, gran_total text, iva text, anulada text, fecha_anulada text, petroleo text, turismo_hosp text, turismo_pasaje text, timbre text, bomberos text, tasa_municipal text, bebidas_alcohol text, tabaco text, cemento text, bebidas_no_alcohol text, tarifa_portuaria text, clasificacion text, cuenta text, centro_costo text, observaciones text);
+alter table public.mig540_sat_lineas add column if not exists fila int;
+delete from public.mig540_sat_lineas where fila is null;
+create unique index if not exists mig540_sat_lineas_fila_uk on public.mig540_sat_lineas (fila);
+alter table public.mig540_sat_lineas enable row level security;
+revoke all on public.mig540_sat_lineas from anon, authenticated;
 create table if not exists public.mig540_resultado (n int, organizacion text, que text, cantidad bigint);
-truncate public.mig540_resultado;
-do $$
-declare t text;
-begin
-  foreach t in array array['mig540_proveedores', 'mig540_compras', 'mig540_detalle', 'mig540_ventas', 'mig540_ventas_docs', 'mig540_polizas', 'mig540_polizas_lineas', 'mig540_archivos', 'mig540_sat_lineas', 'mig540_resultado'] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on public.%I from anon, authenticated', t);
-  end loop;
-end;
-$$;
+alter table public.mig540_resultado enable row level security;
+revoke all on public.mig540_resultado from anon, authenticated;
 
 -- Empresas del lote: organización del sistema anterior (org) y su LOCALIDAD (loc) → empresa del sistema, por su código anterior (13-n a 17-n).
 drop table if exists public.mig540_emp;

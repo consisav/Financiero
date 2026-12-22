@@ -1,4 +1,188 @@
--- Script 540 · parte 54 de 58: proceso de compras (sin datos: se sube al repositorio). Ejecutar después de la parte 53.
+-- Script 540 · parte 54 de 58: proceso de compras (sin datos: se sube al repositorio). Ejecutar después de las partes de datos (2 a 53).
+-- Se puede ejecutar de nuevo: lo que ya existe se actualiza.
+set lock_timeout = '20s';
+
+-- Columnas de los scripts 326, 328, 329, 330 y 531 (ya existen; por si falta alguna).
+alter table public.localidades add column if not exists localidad_anterior text;
+alter table public.compras add column if not exists origen_anterior text;
+alter table public.compras add column if not exists compra_anterior integer;
+alter table public.compras add column if not exists sucursal_anterior text;
+alter table public.compras add column if not exists archivo_anterior integer;
+alter table public.compras add column if not exists migrada_sat boolean;
+alter table public.compras add column if not exists revisada_anterior text;
+alter table public.compras add column if not exists tipo_documento_anterior text;
+alter table public.compras add column if not exists tipo_docto_anterior integer;
+alter table public.compras add column if not exists clasificacion_anterior integer;
+alter table public.compras add column if not exists moneda_integracion integer;
+alter table public.compras add column if not exists fecha_presentacion_anterior date;
+alter table public.compras add column if not exists transaccion_tipo_anterior text;
+alter table public.compras add column if not exists forma_pago_anterior text;
+alter table public.compras add column if not exists galones_super_anterior numeric;
+alter table public.compras add column if not exists galones_regular_anterior numeric;
+alter table public.compras add column if not exists galones_diesel_anterior numeric;
+alter table public.compras add column if not exists modulo_factura integer;
+alter table public.compras add column if not exists usuario_modifica_anterior text;
+alter table public.compras add column if not exists fecha_modifica_anterior date;
+alter table public.compras add column if not exists tipo_compra_anterior text;
+alter table public.compras add column if not exists poliza_anio integer;
+alter table public.compras add column if not exists poliza_mes integer;
+alter table public.compras add column if not exists poliza_numero integer;
+alter table public.compras add column if not exists pct_iva numeric;
+alter table public.compras add column if not exists valor_cambio_anterior numeric;
+alter table public.compras add column if not exists documento_anterior text;
+alter table public.compras add column if not exists proveedor_anterior integer;
+alter table public.compras add column if not exists transaccion_anterior integer;
+alter table public.compras add column if not exists fecha_ingreso_anterior timestamp;
+alter table public.compras add column if not exists usuario_anula_anterior text;
+alter table public.compras add column if not exists fecha_anula_anterior timestamp;
+alter table public.compras add column if not exists exento_anterior numeric;
+alter table public.compras add column if not exists fecha_documento_anterior text;
+alter table public.compras add column if not exists cuenta_contable_anterior text;
+create unique index if not exists compras_origen_anterior_uk on public.compras (localidad_id, origen_anterior, compra_anterior) where origen_anterior is not null;
+alter table public.proveedores add column if not exists codigo_sistema_anterior text;
+alter table public.proveedores add column if not exists nit_anterior text;
+alter table public.proveedores add column if not exists fax text;
+alter table public.proveedores add column if not exists origen text;
+alter table public.proveedores add column if not exists mostrar boolean;
+alter table public.proveedores add column if not exists banco_anterior integer;
+alter table public.proveedores add column if not exists tipo_anterior integer;
+alter table public.proveedores add column if not exists proveedor_anterior integer;
+alter table public.proveedores add column if not exists origen_anterior text;
+alter table public.proveedores add column if not exists fecha_respaldo_anterior timestamp;
+alter table public.compra_lineas add column if not exists cuenta_codigo_anterior text;
+alter table public.compra_lineas add column if not exists debe_anterior numeric(18, 2);
+alter table public.compra_lineas add column if not exists haber_anterior numeric(18, 2);
+alter table public.compra_lineas add column if not exists reconstruida boolean not null default false;
+alter table public.partidas add column if not exists origen_anterior text;
+alter table public.partidas add column if not exists estado_anterior text;
+alter table public.partidas add column if not exists modulo_anterior integer;
+alter table public.partidas add column if not exists tipo_anterior text;
+alter table public.partidas add column if not exists aprobada_anterior text;
+alter table public.partidas add column if not exists clasificacion_anterior text;
+alter table public.partidas add column if not exists transaccion_anterior integer;
+alter table public.partidas add column if not exists transaccion_id bigint references public.transacciones_contables (id) on delete set null;
+alter table public.partidas add column if not exists moneda_integracion integer;
+alter table public.partidas add column if not exists valor_cambio_anterior numeric(18, 6);
+alter table public.partidas add column if not exists numero_anual_anterior integer;
+alter table public.partidas add column if not exists documento_anterior text;
+alter table public.partidas add column if not exists correlativo_auxiliar_anterior integer;
+alter table public.partida_lineas add column if not exists debe_mi numeric(18, 2);
+alter table public.partida_lineas add column if not exists haber_mi numeric(18, 2);
+alter table public.partida_lineas add column if not exists cuenta_codigo_anterior text;
+alter table public.partida_lineas add column if not exists debito_anterior numeric(18, 2);
+alter table public.partida_lineas add column if not exists credito_anterior numeric(18, 2);
+alter table public.partida_lineas add column if not exists origen_anterior text;
+alter table public.partida_lineas add column if not exists fecha_cierre_anterior date;
+alter table public.partida_lineas add column if not exists clasificacion_anterior text;
+alter table public.partida_lineas add column if not exists valor_cambio_anterior numeric(18, 6);
+alter table public.cargas_sat add column if not exists archivo_anterior integer;
+alter table public.cargas_sat add column if not exists usuario_anterior text;
+alter table public.cargas_sat add column if not exists fecha_anterior timestamp;
+alter table public.cargas_sat add column if not exists columnas_ad_anterior text;
+alter table public.cargas_sat add column if not exists origen_anterior text;
+alter table public.cargas_sat add column if not exists tipo_carga text not null default 'COMPRAS';
+alter table public.cargas_sat add column if not exists facturas_generadas boolean;
+alter table public.cargas_sat add column if not exists caja_anterior integer;
+alter table public.cargas_sat add column if not exists subcaja_anterior integer;
+alter table public.cargas_sat add column if not exists preferencia_letra_anterior text;
+alter table public.cargas_sat add column if not exists sucursal_anterior text;
+alter table public.carga_sat_lineas add column if not exists centro_costo_anterior text;
+alter table public.carga_sat_lineas add column if not exists orden_excel_anterior integer;
+alter table public.carga_sat_ventas_lineas add column if not exists orden_excel_anterior integer;
+alter table public.cargas_sat add column if not exists poliza_anio_anterior integer;
+alter table public.cargas_sat add column if not exists poliza_mes_anterior integer;
+alter table public.cargas_sat add column if not exists poliza_transaccion_anterior integer;
+alter table public.cargas_sat add column if not exists poliza_numero_anterior integer;
+alter table public.cargas_sat add column if not exists poliza_usuario_anterior text;
+alter table public.cargas_sat add column if not exists poliza_fecha_anterior timestamp;
+alter table public.carga_sat_lineas add column if not exists fecha_emision_anterior text;
+alter table public.carga_sat_lineas add column if not exists otras_cargas_anterior text;
+alter table public.carga_sat_ventas_lineas add column if not exists centro_costo_anterior text;
+alter table public.carga_sat_ventas_lineas add column if not exists fecha_emision_anterior text;
+alter table public.carga_sat_ventas_lineas add column if not exists otras_cargas_anterior text;
+create unique index if not exists cargas_sat_archivo_anterior_tipo on public.cargas_sat (localidad_id, tipo_carga, archivo_anterior) where archivo_anterior is not null;
+alter table public.ventas_libro_documentos_anteriores add column if not exists iva numeric(18, 2);
+
+-- Tablas de carga (texto): cada fila con su número; volver a ejecutar una parte actualiza sus filas. La última parte las borra.
+create table if not exists public.mig540_proveedores (fila int, proveedor text, nombre text, nit text, telefonos text, contacto text, direccion text, fax text, descripcion_general text, tipo_proveedor text, origen text, critico text, nombre_comercial text, efectuar_retencion text, nombre_emision text, cuenta_bancaria text, banco text, estado text, cod_anterior text, pendiente_revisar text, mostrar text, dias_credito text, fecha_bk text);
+alter table public.mig540_proveedores add column if not exists fila int;
+delete from public.mig540_proveedores where fila is null;
+create unique index if not exists mig540_proveedores_fila_uk on public.mig540_proveedores (fila);
+alter table public.mig540_proveedores enable row level security;
+revoke all on public.mig540_proveedores from anon, authenticated;
+create table if not exists public.mig540_compras (fila int, org text, loc text, compra text, documento text, documento_ant text, fecha_doc text, fecha_doc_ant text, proveedor text, valor text, descripcion text, tipo_trx text, usuario text, fecha_ingreso text, estado text, usuario_anula text, fecha_anula text, moneda_int text, valor_cambio text, fecha_modifica text, anio text, mes text, poliza text, clasif text, pct_iva text, usuario_modifica text, serie text, sucursal text, nit text, tipo_docto text, gal_super text, gal_regular text, gal_diesel text, exento text, fecha_pres text, archivo text, migrada_sat text, cuenta_con text);
+alter table public.mig540_compras add column if not exists fila int;
+delete from public.mig540_compras where fila is null;
+create unique index if not exists mig540_compras_fila_uk on public.mig540_compras (fila);
+alter table public.mig540_compras enable row level security;
+revoke all on public.mig540_compras from anon, authenticated;
+create table if not exists public.mig540_detalle (fila int, org text, loc text, compra text, linea text, cuenta text, debito text, credito text);
+alter table public.mig540_detalle add column if not exists fila int;
+delete from public.mig540_detalle where fila is null;
+create unique index if not exists mig540_detalle_fila_uk on public.mig540_detalle (fila);
+alter table public.mig540_detalle enable row level security;
+revoke all on public.mig540_detalle from anon, authenticated;
+create table if not exists public.mig540_ventas (fila int, org text, loc text, fecha text, serie text, tipo_docto text, docto_inicial text, docto_final text, total_doctos text, servicios text, productos text, exentos text, neto text, iva text, total text, cuadrado text, tipo_transaccion text, proveedor text, nit text, exportaciones text, sucursal text, anio_poliza text, mes_poliza text, poliza text, nombre_proveedor text, tipo_documento text, tipo_docto2 text, estado text, valor_retencion text, archivo text, migrada_sat text, fecha_ant text);
+alter table public.mig540_ventas add column if not exists fila int;
+delete from public.mig540_ventas where fila is null;
+create unique index if not exists mig540_ventas_fila_uk on public.mig540_ventas (fila);
+alter table public.mig540_ventas enable row level security;
+revoke all on public.mig540_ventas from anon, authenticated;
+create table if not exists public.mig540_ventas_docs (fila int, org text, loc text, fecha text, serie text, tipo_docto text, documento text, servicios text, productos text, exentos text, exportaciones text, serie_electronica text, iva text, fuera_rango text, fecha_ant text);
+alter table public.mig540_ventas_docs add column if not exists fila int;
+delete from public.mig540_ventas_docs where fila is null;
+create unique index if not exists mig540_ventas_docs_fila_uk on public.mig540_ventas_docs (fila);
+alter table public.mig540_ventas_docs enable row level security;
+revoke all on public.mig540_ventas_docs from anon, authenticated;
+create table if not exists public.mig540_polizas (fila int, pid text, org text, loc text, anio text, mes text, numero text, anual text, fecha text, descripcion text, estado text, modulo text, tipo text, usuario text, aprobada text, fecha_aprob text, usuario_aprob text, clasif text, transaccion text, moneda_int text, cambio text, documento text, corr_aux text, siglas text, clasificacion text);
+alter table public.mig540_polizas add column if not exists fila int;
+delete from public.mig540_polizas where fila is null;
+create unique index if not exists mig540_polizas_fila_uk on public.mig540_polizas (fila);
+alter table public.mig540_polizas enable row level security;
+revoke all on public.mig540_polizas from anon, authenticated;
+create table if not exists public.mig540_polizas_lineas (fila int, pid text, linea text, codigo text, debito text, credito text, debito_mi text, credito_mi text, fecha_cierre text, clasif text, cambio text);
+alter table public.mig540_polizas_lineas add column if not exists fila int;
+delete from public.mig540_polizas_lineas where fila is null;
+create unique index if not exists mig540_polizas_lineas_fila_uk on public.mig540_polizas_lineas (fila);
+alter table public.mig540_polizas_lineas enable row level security;
+revoke all on public.mig540_polizas_lineas from anon, authenticated;
+create table if not exists public.mig540_archivos (fila int, tipo text, org text, loc text, archivo text, nombre text, fecha text, usuario text, caja text, subcaja text, columnas_ad text, generadas text, preferencia text, sucursal text, pol_mes text, pol_anio text, pol_trans text, poliza text, pol_usuario text, pol_fecha text);
+alter table public.mig540_archivos add column if not exists fila int;
+delete from public.mig540_archivos where fila is null;
+create unique index if not exists mig540_archivos_fila_uk on public.mig540_archivos (fila);
+alter table public.mig540_archivos enable row level security;
+revoke all on public.mig540_archivos from anon, authenticated;
+create table if not exists public.mig540_sat_lineas (fila int, tipo text, org text, loc text, archivo text, linea text, orden_excel text, fecha_emision text, fecha_ant text, otras text, autorizacion text, tipo_dte text, serie text, numero text, nit text, nombre_emisor text, clas_emisor text, exportacion text, cod_estab text, nombre_estab text, id_receptor text, nombre_receptor text, nit_cert text, nombre_cert text, estado text, moneda text, gran_total text, iva text, anulada text, fecha_anulada text, petroleo text, turismo_hosp text, turismo_pasaje text, timbre text, bomberos text, tasa_municipal text, bebidas_alcohol text, tabaco text, cemento text, bebidas_no_alcohol text, tarifa_portuaria text, clasificacion text, cuenta text, centro_costo text, observaciones text);
+alter table public.mig540_sat_lineas add column if not exists fila int;
+delete from public.mig540_sat_lineas where fila is null;
+create unique index if not exists mig540_sat_lineas_fila_uk on public.mig540_sat_lineas (fila);
+alter table public.mig540_sat_lineas enable row level security;
+revoke all on public.mig540_sat_lineas from anon, authenticated;
+create table if not exists public.mig540_resultado (n int, organizacion text, que text, cantidad bigint);
+alter table public.mig540_resultado enable row level security;
+revoke all on public.mig540_resultado from anon, authenticated;
+
+-- Empresas del lote: organización del sistema anterior (org) y su LOCALIDAD (loc) → empresa del sistema, por su código anterior (13-n a 17-n).
+drop table if exists public.mig540_emp;
+create table public.mig540_emp as
+  select (split_part(l.localidad_anterior, '-', 1)::int - 5)::text as org, split_part(l.localidad_anterior, '-', 2)::int::text as loc, o.id as org_id, min(l.id) as loc_id, count(*) as empresas
+  from public.localidades l join public.organizaciones o on o.id = l.organizacion_id
+  where l.localidad_anterior ~ '^1[3-7]-[0-9]+$' and o.codigo::text = (split_part(l.localidad_anterior, '-', 1)::int - 5)::text
+  group by 1, 2, 3;
+alter table public.mig540_emp enable row level security;
+revoke all on public.mig540_emp from anon, authenticated;
+do $$
+declare v_dup text;
+begin
+  if not exists (select 1 from public.mig540_emp) then
+    raise exception 'No encuentro las empresas de Consisav trasladadas (localidades.localidad_anterior 13-n a 17-n en las organizaciones 8 a 12). Ejecuta antes los scripts 332 a 343.';
+  end if;
+  select string_agg(format('%s-%s (%s empresas)', org, loc, empresas), ', ') into v_dup from public.mig540_emp where empresas > 1;
+  if v_dup is not null then raise notice 'Códigos anteriores repetidos (se usa la primera empresa): %', v_dup; end if;
+end;
+$$;
+
+delete from public.mig540_resultado where n between 0 and 29;
 -- Proveedores, compras y detalle contable de compras (reglas del script 328, solo agrega o completa).
 set lock_timeout = '20s';
 do $$
@@ -6,7 +190,7 @@ declare t text; n bigint; e bigint;
 begin
   for t, e in select * from (values ('mig540_proveedores', 38), ('mig540_compras', 7340), ('mig540_detalle', 15614), ('mig540_ventas', 535), ('mig540_ventas_docs', 530), ('mig540_polizas', 22), ('mig540_polizas_lineas', 72), ('mig540_archivos', 101), ('mig540_sat_lineas', 15328)) as x(t, e) loop
     execute format('select count(*) from public.%I', t) into n;
-    if n <> e then raise exception 'Faltan datos en %: hay % filas y se esperaban %. Ejecuta de nuevo desde la parte 1.', t, n, e; end if;
+    if n <> e then raise exception 'Faltan datos en %: hay % filas y se esperaban %. Ejecuta las partes de datos que falten (cada parte se puede ejecutar de nuevo sin duplicar).', t, n, e; end if;
   end loop;
 end;
 $$;
@@ -68,6 +252,39 @@ select 1, 'org ' || o.codigo, 'Proveedores nuevos en sus empresas', count(*) fro
 union all
 select 1, 'org ' || o.codigo, 'Proveedores nuevos con NIT inválido o repetido (queda en nit_anterior)', count(*) filter (where sin_nit) from i join public.organizaciones o on o.id = i.organizacion_id group by o.codigo;
 
+-- Proveedores que ya existen en la empresa: los migrados toman los datos del archivo; los registrados en el sistema solo completan lo vacío.
+-- El NIT solo cambia si el del archivo es válido y ningún otro proveedor de la empresa lo usa.
+with a as (
+  select distinct on (p.id) p.id, p.origen_anterior = 'MIGRADO' as migrado, x.*,
+    case when x.nit ~ '^([0-9]{1,12}-?[0-9K]|CF|C/F)$' and regexp_replace(x.nit, '[^1-9K]', '', 'g') <> ''
+          and (x.nit in ('CF', 'C/F') or not exists (select 1 from public.proveedores o where o.localidad_id = p.localidad_id and o.nit = x.nit and o.id <> p.id)) then x.nit end as nit_ok
+  from (select distinct org, loc, proveedor::int as codigo from public.mig540_compras) u
+  join public.mig540_emp e on e.org = u.org and e.loc = u.loc
+  join public.proveedores p on p.localidad_id = e.loc_id and p.codigo = u.codigo
+  join public.proveedores_anteriores x on x.sistema = 'CONSISAV' and x.codigo = u.codigo
+  order by p.id),
+u as (
+  update public.proveedores p set
+    nombre_fiscal = case when a.migrado then coalesce(a.nombre, p.nombre_fiscal) else coalesce(p.nombre_fiscal, a.nombre) end,
+    nombre_emision = case when a.migrado then coalesce(a.nombre_emision, p.nombre_emision) else coalesce(p.nombre_emision, a.nombre_emision) end,
+    direccion = case when a.migrado then coalesce(a.direccion, p.direccion) else coalesce(p.direccion, a.direccion) end,
+    telefonos = case when a.migrado then coalesce(a.telefonos, p.telefonos) else coalesce(p.telefonos, a.telefonos) end,
+    contacto = case when a.migrado then coalesce(a.contacto, p.contacto) else coalesce(p.contacto, a.contacto) end,
+    fax = case when a.migrado then coalesce(a.fax, p.fax) else coalesce(p.fax, a.fax) end,
+    nit = case when a.migrado then coalesce(a.nit_ok, p.nit) else coalesce(p.nit, a.nit_ok) end,
+    nit_anterior = coalesce(a.nit, p.nit_anterior),
+    dias_credito = case when a.migrado then coalesce(a.dias_credito, p.dias_credito) else p.dias_credito end,
+    efectuar_retencion = case when a.migrado then coalesce(a.efectuar_retencion, p.efectuar_retencion) else p.efectuar_retencion end,
+    estado = case when a.migrado then case a.estado when 'I' then 'INACTIVO' when 'B' then 'BLOQUEADO' else 'ACTIVO' end else p.estado end,
+    cuenta_bancaria = coalesce(p.cuenta_bancaria, a.cuenta_bancaria), banco_anterior = coalesce(a.banco, p.banco_anterior),
+    codigo_sistema_anterior = coalesce(a.codigo_sistema_anterior, p.codigo_sistema_anterior), fecha_respaldo_anterior = coalesce(a.fecha_respaldo, p.fecha_respaldo_anterior),
+    proveedor_anterior = coalesce(p.proveedor_anterior, a.codigo)
+  from a where p.id = a.id
+  returning p.organizacion_id, a.migrado)
+insert into public.mig540_resultado
+select 1, 'org ' || o.codigo, 'Proveedores que ya existían (los migrados se actualizaron; los del sistema solo completaron lo vacío)', count(*)
+from u join public.organizaciones o on o.id = u.organizacion_id group by o.codigo;
+
 -- ---------- Compras ----------
 -- Carga de datos históricos: los períodos fiscales cerrados no la bloquean.
 select set_config('fin.migracion', 'si', true);
@@ -104,8 +321,16 @@ with i as (
     c.nit, c.valor, c.exento_ant, c.tipo_docto, c.td_id, c.clasif, c.cl_id, c.estado, c.descripcion, c.usuario, c.fecha_ingreso, c.tipo_trx, c.moneda_int, c.valor_cambio, c.anio, c.mes,
     c.poliza, c.pct_iva, c.sucursal, c.archivo, c.migrada_sat, c.fecha_pres, c.cuenta_con, c.gs, c.gr, c.gd, c.usuario_anula, c.fecha_anula, c.usuario_modifica, c.fecha_modifica
   from t540_c c where not (c.valor > 0) and c.ex_id is null
-  on conflict (localidad_id, compra) do update set poliza_anio = excluded.poliza_anio, poliza_mes = excluded.poliza_mes, poliza_numero = excluded.poliza_numero,
-    archivo = excluded.archivo, migrada_sat = excluded.migrada_sat, fecha_presentacion = excluded.fecha_presentacion
+  on conflict (localidad_id, compra) do update set documento = excluded.documento, serie = excluded.serie, fecha_documento = excluded.fecha_documento,
+    fecha_documento_anterior = excluded.fecha_documento_anterior, proveedor_codigo = excluded.proveedor_codigo, proveedor_id = excluded.proveedor_id, nit = excluded.nit,
+    valor_total = excluded.valor_total, exento = excluded.exento, tipo_docto_anterior = excluded.tipo_docto_anterior, tipo_documento_id = excluded.tipo_documento_id,
+    clasificacion_anterior = excluded.clasificacion_anterior, clasificacion_id = excluded.clasificacion_id, estado = excluded.estado, descripcion = excluded.descripcion,
+    usuario = excluded.usuario, fecha_ingreso = excluded.fecha_ingreso, transaccion_anterior = excluded.transaccion_anterior, moneda_integracion = excluded.moneda_integracion,
+    valor_cambio = excluded.valor_cambio, poliza_anio = excluded.poliza_anio, poliza_mes = excluded.poliza_mes, poliza_numero = excluded.poliza_numero, pct_iva = excluded.pct_iva,
+    sucursal = excluded.sucursal, archivo = excluded.archivo, migrada_sat = excluded.migrada_sat, fecha_presentacion = excluded.fecha_presentacion,
+    cuenta_contable_anterior = excluded.cuenta_contable_anterior, galones_super = excluded.galones_super, galones_regular = excluded.galones_regular,
+    galones_diesel = excluded.galones_diesel, usuario_anula = excluded.usuario_anula, fecha_anula = excluded.fecha_anula, usuario_modifica = excluded.usuario_modifica,
+    fecha_modifica = excluded.fecha_modifica
   returning organizacion_id)
 insert into public.mig540_resultado select 2, 'org ' || o.codigo, 'Compras con valor cero o negativo (en compras_anteriores_sin_valor)', count(*)
 from i join public.organizaciones o on o.id = i.organizacion_id group by o.codigo;
@@ -186,19 +411,65 @@ union all
 select 5, 'org ' || o.codigo, 'Compras nuevas cuyo documento ya tenía otra compra vigente (llevan « (MIGRADA)» o « (n)»)', count(*) filter (where cambiado)
 from x join public.organizaciones o on o.id = x.organizacion_id group by o.codigo;
 
--- Compras que ya estaban migradas: solo se completan sus datos del sistema anterior.
+-- Compras que ya estaban migradas: se actualizan con el archivo. Si ya tienen pagos (liquidaciones o cheques/notas) o su partida contable en el
+-- sistema, conservan valor, exento, estado, documento y proveedor para no descuadrar saldos ni partidas; todo lo demás se actualiza.
+alter table t540_c add column bloqueada boolean not null default false, add column doc_libre boolean not null default true;
+update t540_c t set bloqueada = true from public.compras c where c.id = t.ex_id and c.partida_id is not null;
+do $$
+declare t text;
+begin
+  foreach t in array array['compra_liquidaciones', 'compra_documentos_banco'] loop
+    if to_regclass('public.' || t) is not null then
+      execute format('update t540_c x set bloqueada = true where x.ex_id in (select compra_id from public.%I)', t);
+    end if;
+  end loop;
+end;
+$$;
+-- El documento solo cambia si ninguna otra compra vigente de la empresa tiene ese mismo documento del mismo proveedor.
+update t540_c t set doc_libre = false
+where t.ex_id is not null and exists (select 1 from public.compras x where x.localidad_id = t.loc_id and x.id <> t.ex_id and x.estado = 'ACTIVA'
+  and x.tipo_documento = t.tipo_doc and upper(coalesce(x.proveedor_codigo, x.proveedor_nombre)) = t.proveedor::text and upper(coalesce(x.serie, '')) = coalesce(t.serie, '')
+  and upper(x.documento) = t.documento);
 with u as (
-  update public.compras c set poliza_anio = t.anio, poliza_mes = t.mes, poliza_numero = t.poliza, archivo_anterior = t.archivo, migrada_sat = t.migrada_sat,
+  update public.compras c set
+    -- Datos que mueven saldos y partidas: solo en compras sin pagos ni partida.
+    valor_total = case when t.bloqueada or not (t.valor > 0) then c.valor_total else t.valor end,
+    exento = case when t.bloqueada then c.exento else t.exento end,
+    galones_super = case when t.bloqueada then c.galones_super when t.gal_cero then 0 else t.gs end,
+    galones_regular = case when t.bloqueada then c.galones_regular when t.gal_cero then 0 else t.gr end,
+    galones_diesel = case when t.bloqueada then c.galones_diesel when t.gal_cero then 0 else t.gd end,
+    estado = case when t.bloqueada then c.estado when t.estado = 'A' then 'ANULADA' else 'ACTIVA' end,
+    anulado_por = case when t.bloqueada then c.anulado_por when t.estado = 'A' then coalesce(t.usuario_anula, 'SISTEMA ANTERIOR') end,
+    anulado_en = case when t.bloqueada then c.anulado_en when t.estado = 'A' then coalesce(t.fecha_anula, t.fecha_ingreso) at time zone 'America/Guatemala' end,
+    motivo_anulacion = case when t.bloqueada then c.motivo_anulacion when t.estado = 'A' then 'ANULADA EN EL SISTEMA ANTERIOR' end,
+    documento = case when t.bloqueada or not t.doc_libre then c.documento else t.documento end,
+    serie = case when t.bloqueada or not t.doc_libre then c.serie else t.serie end,
+    proveedor_id = case when t.bloqueada then c.proveedor_id else coalesce(p.id, c.proveedor_id) end,
+    proveedor_codigo = case when t.bloqueada then c.proveedor_codigo else t.proveedor::text end,
+    proveedor_nombre = case when t.bloqueada or p.id is null then c.proveedor_nombre else upper(coalesce(nullif(trim(p.nombre_emision), ''), p.nombre_comercial)) end,
+    nit = case when t.bloqueada then c.nit else coalesce(t.nit, c.nit) end,
+    -- Datos informativos: siempre.
+    tipo_documento = case when t.bloqueada then c.tipo_documento else t.tipo_doc end, tipo_documento_id = coalesce(t.td_id, c.tipo_documento_id),
+    fecha_documento = coalesce(t.fecha_doc, c.fecha_documento), descripcion = coalesce(t.descripcion, c.descripcion),
+    transaccion_id = coalesce((select x.id from public.transacciones_contables x where x.localidad_id = t.loc_id and x.numero = t.tipo_trx), c.transaccion_id),
+    clasificacion_id = coalesce(t.cl_id, c.clasificacion_id), pct_iva = coalesce(t.pct_iva, c.pct_iva),
+    mes_presentacion = coalesce(extract(month from t.fecha_pres)::int, c.mes_presentacion), anio_presentacion = coalesce(extract(year from t.fecha_pres)::int, c.anio_presentacion),
+    poliza_anio = t.anio, poliza_mes = t.mes, poliza_numero = t.poliza, archivo_anterior = t.archivo, migrada_sat = t.migrada_sat,
     fecha_presentacion_anterior = t.fecha_pres, usuario_modifica_anterior = t.usuario_modifica, fecha_modifica_anterior = t.fecha_modifica,
     cuenta_contable_anterior = t.cuenta_con, sucursal_anterior = t.sucursal, clasificacion_anterior = t.clasif, transaccion_anterior = t.tipo_trx,
-    mes_presentacion = coalesce(c.mes_presentacion, extract(month from t.fecha_pres)::int), anio_presentacion = coalesce(c.anio_presentacion, extract(year from t.fecha_pres)::int),
-    clasificacion_id = coalesce(c.clasificacion_id, t.cl_id)
-  from t540_c t where c.id = t.ex_id
-  returning c.organizacion_id, (c.valor_total <> t.valor or upper(c.documento) not like t.documento || '%') as distinta)
+    valor_cambio_anterior = t.valor_cambio, proveedor_anterior = t.proveedor, fecha_ingreso_anterior = t.fecha_ingreso, usuario_anula_anterior = t.usuario_anula,
+    fecha_anula_anterior = t.fecha_anula, exento_anterior = case when t.exento <> t.exento_ant then t.exento_ant end, fecha_documento_anterior = t.fecha_doc_ant,
+    tipo_docto_anterior = t.tipo_docto, moneda_integracion = t.moneda_int, documento_anterior = coalesce(t.documento_ant, c.documento_anterior)
+  from t540_c t left join public.proveedores p on p.localidad_id = t.loc_id and p.codigo = t.proveedor
+  where c.id = t.ex_id
+  returning c.organizacion_id, t.bloqueada and (t.valor <> c.valor_total or t.estado = 'A') as distinta, not t.doc_libre as doc_ocupado)
 insert into public.mig540_resultado
-select 6, 'org ' || o.codigo, 'Compras que ya estaban migradas (se completaron sus datos del sistema anterior)', count(*) from u join public.organizaciones o on o.id = u.organizacion_id group by o.codigo
+select 6, 'org ' || o.codigo, 'Compras que ya estaban migradas (actualizadas con el archivo)', count(*) from u join public.organizaciones o on o.id = u.organizacion_id group by o.codigo
 union all
-select 7, 'org ' || o.codigo, 'Compras ya migradas con otro valor o documento en el archivo (no se cambiaron)', count(*) filter (where distinta)
+select 7, 'org ' || o.codigo, 'Compras ya migradas con pagos o partida y otro valor o estado en el archivo (conservan valor y estado)', count(*) filter (where distinta)
+from u join public.organizaciones o on o.id = u.organizacion_id group by o.codigo
+union all
+select 7, 'org ' || o.codigo, 'Compras ya migradas cuyo documento del archivo ya lo tiene otra compra vigente (conservan su documento)', count(*) filter (where doc_ocupado)
 from u join public.organizaciones o on o.id = u.organizacion_id group by o.codigo;
 alter table public.compras enable trigger compras_preparar;
 
@@ -214,22 +485,26 @@ create temp table t540_d on commit drop as
   left join public.compras c on c.localidad_id = e.loc_id and c.origen_anterior = 'VARIAS' and c.compra_anterior = d.compra::int;
 alter table t540_d add column dd numeric, add column hh numeric, add column cargar boolean;
 update t540_d set dd = greatest(coalesce(debito, 0), 0) + greatest(-coalesce(credito, 0), 0), hh = greatest(coalesce(credito, 0), 0) + greatest(-coalesce(debito, 0), 0);
--- Se carga en las compras sin detalle o con detalle reconstruido por el sistema (ese se reemplaza).
+-- Se carga (y actualiza) en las compras sin partida contable cuyo detalle es reconstruido por el sistema o vino de una migración anterior;
+-- el detalle escrito en el sistema no se toca.
 update t540_d d set cargar = d.compra_id is not null
-  and not exists (select 1 from public.compra_lineas l where l.compra_id = d.compra_id and not l.reconstruida);
+  and not exists (select 1 from public.compras c where c.id = d.compra_id and c.partida_id is not null)
+  and not exists (select 1 from public.compra_lineas l where l.compra_id = d.compra_id and not l.reconstruida and l.cuenta_codigo_anterior is null);
 alter table public.compra_lineas disable trigger compra_lineas_validar;
-delete from public.compra_lineas l where l.reconstruida and l.compra_id in (select compra_id from t540_d where cargar);
+delete from public.compra_lineas l where l.compra_id in (select compra_id from t540_d where cargar)
+  and (l.reconstruida or not exists (select 1 from t540_d d where d.cargar and d.compra_id = l.compra_id and d.linea = l.linea and d.cuenta_id is not null and round(d.dd - d.hh, 2) <> 0));
 with x as (
   insert into public.compra_lineas (compra_id, linea, cuenta_id, debe, haber, cuenta_codigo_anterior, debe_anterior, haber_anterior)
   select compra_id, linea, cuenta_id, round(greatest(dd - hh, 0), 2), round(greatest(hh - dd, 0), 2), cuenta, debito, credito
   from t540_d where cargar and cuenta_id is not null and round(dd - hh, 2) <> 0
-  on conflict (compra_id, linea) do nothing
+  on conflict (compra_id, linea) do update set cuenta_id = excluded.cuenta_id, debe = excluded.debe, haber = excluded.haber,
+    cuenta_codigo_anterior = excluded.cuenta_codigo_anterior, debe_anterior = excluded.debe_anterior, haber_anterior = excluded.haber_anterior
   returning compra_id)
-insert into public.mig540_resultado select 8, 'org ' || o.codigo, 'Líneas del detalle contable de compras nuevas', count(*)
+insert into public.mig540_resultado select 8, 'org ' || o.codigo, 'Líneas del detalle contable de compras cargadas o actualizadas', count(*)
 from x join public.compras c on c.id = x.compra_id join public.organizaciones o on o.id = c.organizacion_id group by o.codigo;
 alter table public.compra_lineas enable trigger compra_lineas_validar;
 insert into public.mig540_resultado
-select 9, 'org ' || org, 'Líneas de detalle de compras que ya tenían detalle en el sistema (no se cambiaron)', count(*) from t540_d where compra_id is not null and not cargar group by org
+select 9, 'org ' || org, 'Líneas de detalle de compras con detalle escrito en el sistema o con partida (no se cambiaron)', count(*) from t540_d where compra_id is not null and not cargar group by org
 union all select 9, 'org ' || org, 'Líneas de detalle de compras sin valor (no se migran)', count(*) from t540_d where compra_id is null group by org
 union all select 9, 'org ' || org, 'Líneas de detalle en cero (omitidas)', count(*) from t540_d where cargar and round(dd - hh, 2) = 0 group by org
 union all select 9, 'org ' || org, 'Líneas de detalle con una cuenta que no está en el catálogo (omitidas): ' || string_agg(distinct cuenta, ', '), count(*)
