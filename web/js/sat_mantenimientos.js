@@ -303,12 +303,69 @@
   const PROC = { CERTIFICAR: 'Certificar', ANULAR: 'Anular', CONSULTAR: 'Consultar' };
   // Motivo legible: el registrado, si no la pista de COFIDI, si no el código HTTP.
   const motivoDe = (p) => p.motivo_error || p.hint || (p.estado === 'ENVIADO' ? 'Se envió y no hubo respuesta de COFIDI. Usa «Consultar en COFIDI» antes de volver a certificar.' : p.http_status && p.http_status !== 200 ? `COFIDI respondió HTTP ${p.http_status}.` : '');
+  // De quién depende la solución: reglas sobre el texto del error (motivo, pista y, en el detalle, la respuesta de COFIDI).
+  // El orden importa: la primera regla que coincide decide. «Fallo la ejecución del comando» sin más pistas es una falla del certificador.
+  const RESP = {
+    USUARIO: { t: 'Usuario', i: 'ti-user', c: 'u' }, CLIENTE: { t: 'Cliente', i: 'ti-id-badge-2', c: 'cl' }, PROVEEDOR: { t: 'Proveedor', i: 'ti-truck', c: 'p' },
+    CERTIFICADOR: { t: 'Certificador', i: 'ti-server', c: 'ce' }, SAT: { t: 'SAT', i: 'ti-building-bank', c: 's' }, CONFIG: { t: 'Configuración', i: 'ti-settings', c: 'cf' },
+    CONEXION: { t: 'Conexión', i: 'ti-wifi-off', c: 'cx' }, REVISAR: { t: 'Por revisar', i: 'ti-help-circle', c: 'r' }
+  };
+  const REGLAS = [
+    [/fetch failed|error sending request|getaddrinfo|dns error|network|econn|connection (refused|reset|closed)|socket|tls|ssl/, 'CONEXION', 'No se pudo comunicar con el certificador.',
+      ['Revisa la conexión a internet.', 'Usa «Consultar en COFIDI» antes de reintentar, por si el documento sí llegó.']],
+    [/timeout|timed out|tiempo (de espera )?agotado|aborted/, 'CERTIFICADOR', 'El certificador tardó demasiado en responder.',
+      ['Usa «Consultar en COFIDI» para saber si quedó certificado.', 'Si no aparece, vuelve a certificar.']],
+    [/http 40[13]|credencial|contrasena|password|usuario o (clave|contrasena)|no autorizado|unauthori|token|requestor|llave|autentica/, 'CONFIG', 'Las credenciales del emisor ante COFIDI no son válidas.',
+      ['Revisa usuario, llave y requestor en Mantenimientos FEL · Conexión COFIDI.', 'Confirma con COFIDI que el emisor esté activo.']],
+    [/http 5\d\d|service unavailable|servicio no disponible|internal server|bad gateway|en mantenimiento/, 'CERTIFICADOR', 'El servicio del certificador no está disponible.',
+      ['Espera unos minutos y vuelve a intentar.', 'Si persiste, repórtalo a COFIDI con el número de envío.']],
+    [/contingencia|servicio de (la )?sat|sat no disponible|validador de (la )?sat/, 'SAT', 'El servicio de la SAT no está disponible o no validó el documento.',
+      ['Espera y vuelve a intentar.', 'Si la SAT declaró contingencia, emite el documento en contingencia.']],
+    [/establecimiento|afiliacion|regimen|emisor (no|inactivo|bloqueado)|nit (del )?emisor|firma|certificado digital|frase/, 'CONFIG', 'Los datos del emisor no coinciden con su registro en la SAT (establecimiento, afiliación, régimen o frases).',
+      ['Revisa establecimiento, afiliación IVA y frases en Mantenimientos FEL.', 'Compáralos con el RTU del emisor en la SAT.']],
+    [/proveedor|vendedor|factura especial|fesp/, 'PROVEEDOR', 'Los datos del proveedor (factura especial) no son válidos en la SAT.',
+      ['Verifica el NIT o CUI del proveedor en la SAT.', 'Corrige los datos y vuelve a certificar.']],
+    [/receptor|comprador|\bcui\b|\bdpi\b|id ?receptor|nit[^.]{0,40}(invalido|no existe|no valido|inactivo|no vigente|no registrado)|\brtu\b|correo/, 'CLIENTE', 'Los datos del receptor (NIT, CUI o nombre) no son válidos en la SAT.',
+      ['Verifica el NIT del cliente en el portal de la SAT.', 'Corrígelo en el documento o usa CF si el monto lo permite.', 'Vuelve a certificar.']],
+    [/duplicad|ya (existe|fue|se encuentra|esta) (certificad|registrad|emitid|procesad)|numero de acceso|correlativo|no\.? interno/, 'USUARIO', 'El documento ya se había certificado o su número interno está repetido.',
+      ['Usa «Consultar en COFIDI» para recuperar la autorización.', 'No vuelvas a certificar para no duplicarlo.']],
+    [/anulad|anulaci|anular|plazo/, 'USUARIO', 'La anulación no es válida (plazo vencido, motivo o documento ya anulado).',
+      ['Revisa la fecha límite de anulación y el motivo.', 'Si ya está anulado, consulta en COFIDI.']],
+    [/\bsat\b/, 'SAT', 'La SAT no validó el documento.', ['Revisa la respuesta del certificador para ver la regla de la SAT.', 'Corrige y vuelve a certificar.']],
+    [/fecha|monto|total|\biva\b|impuesto|cantidad|precio|descuento|descripcion|\bitems?\b|moneda|tipo de cambio|esquema|schema|formato|requerido|obligatorio|longitud|campo|escenario|complemento|redondeo|decimal/, 'USUARIO',
+      'Hay datos del documento que no cumplen las reglas de la SAT (montos, impuestos, fechas o campos obligatorios).',
+      ['Revisa en «Respuesta del certificador» el campo señalado.', 'Corrige el documento y vuelve a certificar.']],
+    [/fallo la ejecucion del comando|error interno|exception|excepcion/, 'CERTIFICADOR', 'El certificador no pudo procesar la solicitud (falla interna de COFIDI).',
+      ['Revisa la respuesta del certificador: si señala un dato del documento, corrígelo.', 'Si no, repórtalo a COFIDI con el número de envío y vuelve a intentar.']],
+    [/http \d+/, 'CERTIFICADOR', 'El certificador respondió con un código de error.', ['Vuelve a intentar en unos minutos.', 'Si persiste, repórtalo a COFIDI con el número de envío.']]
+  ];
+  const sinAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // Mensajes legibles de la respuesta de COFIDI: Description/Hint/Error y, si viene en base64, el XML de ResponseData decodificado.
+  function mensajesCofidi(t) {
+    const s = String(t || ''); if (!s) return [];
+    let todo = s;
+    for (const m of s.matchAll(/<(?:\w+:)?ResponseData\d>([^<]{8,})</g)) {
+      try { todo += '\n' + new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/\s/g, '')), (c) => c.charCodeAt(0))); } catch (_) { /* no era base64 */ }
+    }
+    const xs = [...todo.matchAll(/<(?:\w+:)?(Description|Descripcion|Hint|Error|ErrorMessage|Mensaje|Message|mensaje_error|desc_error)>([^<]+)</gi)].map((m) => m[2].trim()).filter(Boolean);
+    return [...new Set(xs)].slice(0, 8);
+  }
+  function clasificar(p, extra = '') {
+    if (p.estado === 'ENVIADO') return { k: 'CERTIFICADOR', diag: 'Se envió y COFIDI no respondió.', pasos: ['Usa «Consultar en COFIDI» antes de volver a certificar.', 'Si no aparece, vuelve a certificar.'] };
+    const http = p.http_status && p.http_status !== 200 ? ` http ${p.http_status}` : '';
+    const regla = (t) => (p.tipo_dte === 'FESP' && /nit|cui|vendedor|proveedor|receptor/.test(t) ? REGLAS[6] : REGLAS.find(([re]) => re.test(t)));
+    // Primero el motivo registrado; la respuesta completa (extra) solo afina cuando el motivo es genérico o no se reconoce.
+    let r = regla(sinAcento(`${p.motivo_error || ''} ${p.hint || ''}${http}`));
+    if (extra && (!r || REGLAS.indexOf(r) >= REGLAS.length - 2)) r = regla(sinAcento(extra)) || r;
+    return r ? { k: r[1], diag: r[2], pasos: r[3] } : { k: 'REVISAR', diag: 'Motivo no reconocido.', pasos: ['Revisa la respuesta del certificador y el XML enviado.'] };
+  }
+  const marcaResp = (k) => { const r = RESP[k] || RESP.REVISAR; return `<span class="ef-r ${r.c}"><i class="ti ${r.i}" aria-hidden="true"></i>${esc(r.t)}</span>`; };
   const fmtXml = (t) => { const s = String(t || '').trim(); if (!s.startsWith('<')) return s; let n = 0; return s.replace(/>\s*</g, '>\n<').split('\n').map((l) => { if (/^<\//.test(l)) n = Math.max(0, n - 1); const r = '  '.repeat(n) + l; if (/^<[^!?/][^>]*[^/]>$/.test(l) && !/<\/[^>]+>$/.test(l)) n++; return r; }).join('\n'); };
 
   window.PANTALLAS['sat-mant-errores'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Errores FEL', icono: 'ti-alert-triangle', clase: 'bk-movimientos bm-solo cx-rep pr-rep sm-fel', grupo: GRUPO });
     const { sb } = ctx;
-    const f = { desde: mesAnterior(), hasta: hoy(), estado: 'ERRORES', proceso: '', buscar: '' };
+    const f = { desde: mesAnterior(), hasta: hoy(), estado: 'ERRORES', proceso: '', buscar: '', resp: '' };
     let filas = [], sel = null, pest = 'error', cfg = null;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     function filtros() {
@@ -327,38 +384,60 @@
           if (f.proceso) x = x.eq('proceso', f.proceso);
           return x.order('creado_en', { ascending: false }).order('id', { ascending: false }); });
       } catch (e) { return faltaScript(ctx, e, '166 (FEL en línea con COFIDI)'); }
+      for (const p of filas) p._c = clasificar(p);
       if (sel && !filas.some((p) => p.id === sel.id)) sel = null;
       pintar();
     }
-    const vis = () => filas.filter((p) => !f.buscar || `${p.no_interno} ${p.nit_emisor} ${motivoDe(p)} ${p.creado_por_nombre} ${p.tipo_dte} ${p.id}`.toLowerCase().includes(f.buscar.toLowerCase()));
+    const vis = (conResp = true) => filas.filter((p) => (!conResp || !f.resp || p._c.k === f.resp)
+      && (!f.buscar || `${p.no_interno} ${p.nit_emisor} ${motivoDe(p)} ${p._c.diag} ${RESP[p._c.k].t} ${p.creado_por_nombre} ${p.tipo_dte} ${p.id}`.toLowerCase().includes(f.buscar.toLowerCase())));
+    const docDe = (p) => `${p.tipo_dte || (p.origen === 'NOTA' ? 'Nota' : 'Factura')} ${p.no_interno || ''}`.trim();
     function pintar() {
-      const vs = vis();
+      const todos = vis(false), vs = vis();
       const errores = vs.filter((p) => p.estado === 'ERROR').length, rech = vs.filter((p) => p.estado === 'RECHAZADO').length, sinResp = vs.filter((p) => p.estado === 'ENVIADO').length;
-      cfg = { titulo: 'Errores FEL', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Errores FEL', archivo: `errores_fel_${f.hasta}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, `${vs.length} envíos`],
-        columnas: [col('Fecha', 'texto', 15), col('Proceso', 'texto', 10), col('Documento', 'texto', 9), col('Tipo', 'texto', 6), col('No. interno', 'texto', 11), col('Total', 'monto', 12), col('Estado', 'texto', 12), col('HTTP', 'texto', 6), col('Motivo del error', 'texto', 60), col('Usuario', 'texto', 18)],
-        filas: vs.map((p) => ({ id: p.id, valores: [fh(p.creado_en), PROC[p.proceso] || p.proceso, p.origen === 'NOTA' ? 'Nota' : 'Factura', p.tipo_dte || '', p.no_interno || '', r2(p.gran_total), p.estado, p.http_status ? String(p.http_status) : '', motivoDe(p), p.creado_por_nombre || ''] })) };
+      // Contadores por responsable (sobre lo filtrado sin el responsable): sirven de filtro.
+      const cuenta = {}; for (const p of todos) cuenta[p._c.k] = (cuenta[p._c.k] || 0) + 1;
+      const chips = Object.entries(RESP).filter(([k]) => cuenta[k] || ['USUARIO', 'CLIENTE', 'PROVEEDOR', 'CERTIFICADOR', 'SAT'].includes(k) || f.resp === k)
+        .map(([k, r]) => `<button type="button" class="ef-r ${r.c}${f.resp === k ? ' activo' : ''}" data-resp="${k}" aria-pressed="${f.resp === k}" title="${f.resp === k ? 'Quitar el filtro' : `Ver solo los que dependen de: ${r.t}`}"><i class="ti ${r.i}" aria-hidden="true"></i>${esc(r.t)} <b>${cuenta[k] || 0}</b></button>`).join('');
+      cfg = { titulo: 'Errores FEL', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Errores FEL', archivo: `errores_fel_${f.hasta}`,
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, `${vs.length} envíos`, ...(f.resp ? [`Solución depende de: ${RESP[f.resp].t}`] : [])],
+        columnas: [col('Fecha', 'texto', 15), col('Proceso', 'texto', 10), col('Documento', 'texto', 9), col('Tipo', 'texto', 6), col('No. interno', 'texto', 11), col('Total', 'monto', 12), col('Estado', 'texto', 12), col('HTTP', 'texto', 6),
+          col('Diagnóstico', 'texto', 48), col('Motivo del certificador', 'texto', 60), col('Solución depende de', 'texto', 16), col('Usuario', 'texto', 18)],
+        filas: vs.map((p) => ({ id: p.id, valores: [fh(p.creado_en), PROC[p.proceso] || p.proceso, p.origen === 'NOTA' ? 'Nota' : 'Factura', p.tipo_dte || '', p.no_interno || '', r2(p.gran_total), p.estado, p.http_status ? String(p.http_status) : '',
+          p._c.diag, motivoDe(p), RESP[p._c.k].t, p.creado_por_nombre || ''] })) };
+      const vacio = f.resp ? `Sin errores que dependan de: ${RESP[f.resp].t}.` : f.estado === 'ERRORES' ? 'Sin errores de COFIDI en el período.' : 'Sin envíos en el período.';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ci-compacto">
-        <div class="ci-barra"><div class="ci-tit"><b>Errores FEL</b> <span>${esc(cfg.parametros.slice(1).join(' · '))}</span> <i class="ti ti-info-circle" title="Bitácora de envíos al certificador COFIDI: certificaciones, anulaciones y consultas. Elige un envío para ver el motivo, la respuesta de COFIDI y el XML enviado. Solo consulta." aria-hidden="true"></i></div>
+        <div class="ci-barra"><div class="ci-tit"><b>Errores FEL</b> <span>${esc(cfg.parametros.slice(1, 3).join(' · '))}</span> <i class="ti ti-info-circle" title="Bitácora de envíos al certificador COFIDI: certificaciones, anulaciones y consultas. Cada error se clasifica según de quién depende su solución. Elige un envío para ver el diagnóstico, qué hacer, la respuesta de COFIDI y el XML enviado. Solo consulta." aria-hidden="true"></i></div>
           <div class="ci-kpis"><span class="ci-k"><small>Errores</small> <b>${errores}</b></span><span class="ci-k"><small>Rechazados</small> <b>${rech}</b></span><span class="ci-k"><small>Sin respuesta</small> <b>${sinResp}</b></span><span class="ci-k ec-fin"><small>Envíos</small> <b>${vs.length}</b></span></div></div>
+        ${todos.length ? `<div class="ef-chips"><span>Solución depende de:</span>${chips}</div>` : ''}
         ${sel ? detalle() : ''}
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla sm-lista"><table><thead><tr>${cfg.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>
-        ${cfg.filas.slice(0, 600).map((r) => `<tr data-proc="${r.id}" class="${r.id === sel?.id ? 'cr-n2' : ''}${['ERROR', 'RECHAZADO'].includes(r.valores[6]) ? ' pr-alerta' : ''}" style="cursor:pointer">${r.valores.map((v, i) => (i === 6 ? `<td>${marcaErr(v)}</td>` : i === 5 ? `<td class="num">${fmt.monto(v)}</td>` : i === 8 ? `<td class="sm-motivo" title="${esc(v)}">${esc(v)}</td>` : `<td>${esc(String(v))}</td>`)).join('')}</tr>`).join('') || `<tr><td colspan="${cfg.columnas.length}" class="tk-vacio">${f.estado === 'ERRORES' ? 'Sin errores de COFIDI en el período.' : 'Sin envíos en el período.'}</td></tr>`}
-        ${cfg.filas.length > 600 ? `<tr><td colspan="${cfg.columnas.length}" class="tk-vacio">Se muestran 600 de ${cfg.filas.length}: el PDF y el Excel llevan todos.</td></tr>` : ''}</tbody></table></div></div>`;
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla sm-lista ef-tabla"><table><colgroup><col style="width:92px"><col style="width:118px"><col style="width:84px"><col style="width:104px"><col><col style="width:124px"><col style="width:130px"></colgroup>
+          <thead><tr><th>Fecha</th><th>Documento</th><th class="num">Total</th><th>Estado</th><th>Motivo del error</th><th>Solución depende de</th><th>Usuario</th></tr></thead><tbody>
+        ${vs.slice(0, 600).map((p) => { const orig = motivoDe(p); return `<tr data-proc="${p.id}" class="${p.id === sel?.id ? 'cr-n2' : ''}${['ERROR', 'RECHAZADO'].includes(p.estado) ? ' pr-alerta' : ''}" style="cursor:pointer">
+          <td>${fh(p.creado_en)}</td><td><b>${esc(docDe(p))}</b><small class="ef-proc">${esc(PROC[p.proceso] || p.proceso)}</small></td><td class="num">${fmt.monto(r2(p.gran_total))}</td><td>${marcaErr(p.estado)}</td>
+          <td class="ef-mot" title="${esc(orig)}"><span class="ef-diag">${esc(p._c.diag)}</span>${orig && orig !== p._c.diag ? `<small>${esc(orig)}</small>` : ''}</td>
+          <td>${marcaResp(p._c.k)}</td><td>${esc(p.creado_por_nombre || '')}</td></tr>`; }).join('') || `<tr><td colspan="7" class="tk-vacio">${vacio}</td></tr>`}
+        ${vs.length > 600 ? `<tr><td colspan="7" class="tk-vacio">Se muestran 600 de ${vs.length}: el PDF y el Excel llevan todos.</td></tr>` : ''}</tbody></table></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     function detalle() {
       const p = sel;
       const pre = (t, vacio) => (t ? `<div class="sm-pre-acc"><button type="button" class="boton secundario-sm" data-copiar><i class="ti ti-copy" aria-hidden="true"></i> Copiar</button></div><pre class="sm-pre">${esc(fmtXml(t))}</pre>` : `<p class="vacio sm-vacio">${vacio}</p>`);
+      const orig = motivoDe(p), msgs = (p._msgs || []).filter((m) => m !== orig);
       const cuerpo = {
-        error: () => `<p class="cp-aviso sm-nota"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(motivoDe(p) || 'Sin motivo registrado.')}</p>
-          ${ficha([['Proceso', PROC[p.proceso] || p.proceso], ['Documento', `${p.origen === 'NOTA' ? 'Nota' : 'Factura'} ${p.no_interno || ''}`], ['Tipo DTE', p.tipo_dte ? `${p.tipo_dte} · ${TIPOS[p.tipo_dte] || ''}` : ''], ['NIT emisor', p.nit_emisor], ['Total', fmt.monto(p.gran_total)], ['Motivo de anulación', p.motivo],
-            ['Estado', p.estado], ['Código HTTP', p.http_status], ['Resultado de COFIDI', p.resultado], ['Pista de COFIDI', p.hint !== p.motivo_error ? p.hint : ''], ['Autorización', p.autorizacion], ['Serie', p.serie], ['Número DTE', p.numero_dte],
-            ['Preparado', fh(p.creado_en)], ['Enviado', fh(p.enviado_en)], ['Respondido', fh(p.respondido_en)], ['Usuario', p.creado_por_nombre], ['No. de envío', p.id]])}`,
+        error: () => `<div class="ef-grid"><div>
+            <div class="ef-error"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(p._c.diag)}</div>
+            <p class="ef-sub">Qué hacer</p><ol class="ef-pasos">${p._c.pasos.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+            ${orig ? `<p class="ef-sub">Mensaje del certificador</p><p class="ef-orig">${esc(orig)}</p>` : ''}
+            ${msgs.length ? `<p class="ef-sub">Detalle de la respuesta</p><ul class="ef-msgs">${msgs.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : p._det ? '' : '<p class="vacio sm-vacio">Leyendo la respuesta…</p>'}
+          </div><div>${ficha([['Proceso', PROC[p.proceso] || p.proceso], ['Documento', `${p.origen === 'NOTA' ? 'Nota' : 'Factura'} ${p.no_interno || ''}`], ['Tipo DTE', p.tipo_dte ? `${p.tipo_dte} · ${TIPOS[p.tipo_dte] || ''}` : ''], ['NIT emisor', p.nit_emisor], ['Total', fmt.monto(p.gran_total)], ['Motivo de anulación', p.motivo],
+            ['Código HTTP', p.http_status], ['Resultado de COFIDI', p.resultado], ['Pista de COFIDI', p.hint !== p.motivo_error ? p.hint : ''], ['Autorización', p.autorizacion], ['Serie', p.serie], ['Número DTE', p.numero_dte],
+            ['Preparado', fh(p.creado_en)], ['Enviado', fh(p.enviado_en)], ['Respondido', fh(p.respondido_en)], ['Usuario', p.creado_por_nombre], ['No. de envío', p.id]])}</div></div>`,
         respuesta: () => (p._det ? pre(p._det.respuesta, 'COFIDI no devolvió respuesta (sin conexión, tiempo agotado o error antes de enviar).') : '<p class="vacio">Leyendo…</p>'),
         xml: () => (p._det ? pre(p._det.xml_dte, 'No se generó el XML (el error ocurrió al prepararlo).') : '<p class="vacio">Leyendo…</p>')
       };
-      const P = [['error', 'Error'], ['respuesta', 'Respuesta de COFIDI'], ['xml', 'XML enviado']];
-      return `<section class="sm-det"><div class="sm-det-cab"><b>${esc(PROC[p.proceso] || p.proceso)} · ${esc(p.tipo_dte || '')} ${esc(p.no_interno || '')}</b> ${fh(p.creado_en)} ${marcaErr(p.estado)}
+      const P = [['error', 'Diagnóstico'], ['respuesta', 'Respuesta del certificador'], ['xml', 'XML enviado']];
+      return `<section class="sm-det"><div class="sm-det-cab"><b>${esc(PROC[p.proceso] || p.proceso)} · ${esc(docDe(p))}</b> ${marcaErr(p.estado)} <span class="ef-solu">Solución: ${marcaResp(p._c.k)}</span>
+          <span class="ef-meta">${p.http_status ? `HTTP ${p.http_status} · ` : ''}envío ${p.id} · ${fh(p.creado_en)}</span>
           <span class="sm-acc"><button type="button" class="boton secundario-sm" data-accion="cerrar"><i class="ti ti-x" aria-hidden="true"></i> Cerrar</button></span></div>
         <div class="sm-pest" role="tablist">${P.map(([k, t]) => `<button type="button" role="tab" aria-selected="${pest === k}" class="${pest === k ? 'activo' : ''}" data-pest="${k}">${esc(t)}</button>`).join('')}</div>
         <div class="sm-cuerpo">${cuerpo[pest]()}</div></section>`;
@@ -369,7 +448,8 @@
       if (!sel._det) {
         const { data, error } = await sb.from('sat_fel_procesos').select('respuesta, xml_dte').eq('id', id).single();
         if (error) return window.FIN.aviso(window.UI.traducirError(error));
-        if (sel?.id === id) { sel._det = data; pintar(); }
+        // Con la respuesta completa se afina el diagnóstico (p. ej., «Fallo la ejecución del comando» trae el detalle en ResponseData).
+        if (sel?.id === id) { sel._det = data; sel._msgs = mensajesCofidi(data.respuesta); if (sel._msgs.length) sel._c = clasificar(sel, sel._msgs.join(' ')); pintar(); }
       }
     }
     cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { f.buscar = e.target.value; pintar(); const i = cont.querySelector('[data-buscar]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } });
@@ -378,6 +458,7 @@
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg, ex.dataset.exp);
       const cp = e.target.closest('[data-copiar]'); if (cp) { try { await navigator.clipboard.writeText(cp.closest('.sm-cuerpo').querySelector('pre').textContent); window.FIN.aviso('Copiado'); } catch (_) { window.FIN.aviso('No se pudo copiar'); } return; }
       const pe = e.target.closest('[data-pest]'); if (pe) { pest = pe.dataset.pest; return pintar(); }
+      const rp = e.target.closest('[data-resp]'); if (rp) { f.resp = f.resp === rp.dataset.resp ? '' : rp.dataset.resp; if (sel && f.resp && sel._c.k !== f.resp) sel = null; return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'refrescar') return cargar();
       if (a === 'cerrar') { sel = null; return pintar(); }

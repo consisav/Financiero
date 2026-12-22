@@ -10304,6 +10304,32 @@ td.cxf-cel { text-align: center; padding: 3px 4px !important; }
 @media (max-width: 700px) { .dr-sec-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Integraciones SAT · Errores FEL: motivo en una línea y respuesta / XML de COFIDI. */
-.sm-fel td.sm-motivo { max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Errores FEL: motivo amplio en dos líneas, responsable de la solución y diagnóstico. */
+.sm-fel .ef-tabla table { table-layout: fixed; width: 100%; }
+.sm-fel .ef-tabla td { vertical-align: top; padding: 5px 6px !important; }
+.sm-fel .ef-tabla td small { display: block; color: var(--suave); font-size: 11px; }
+.sm-fel td.ef-mot { white-space: normal; }
+.sm-fel td.ef-mot .ef-diag { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; font-weight: 600; }
+.sm-fel td.ef-mot small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.ef-r { --h: #8a94a6; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--h) 13%, var(--panel)); color: color-mix(in srgb, var(--h) 78%, var(--texto)); border: 1px solid color-mix(in srgb, var(--h) 30%, var(--panel)); }
+.ef-r.u { --h: #b26a00; } .ef-r.cl { --h: #0f7a5c; } .ef-r.p { --h: #b0306a; } .ef-r.ce { --h: #5b4bc4; } .ef-r.s { --h: #1d5fb4; } .ef-r.cf { --h: #6b6b62; } .ef-r.cx { --h: #c2410c; } .ef-r.r { --h: #8a94a6; }
+button.ef-r { cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 3px 10px; }
+button.ef-r b { font-weight: 700; margin-left: 2px; }
+button.ef-r:hover { border-color: var(--h); }
+button.ef-r.activo { background: var(--h); border-color: var(--h); color: #fff; }
+.ef-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--suave); }
+.ef-solu { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--suave); }
+.ef-meta { font-size: 11.5px; color: var(--suave); }
+.ef-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ef-error { border-left: 3px solid #c0392b; background: color-mix(in srgb, #c0392b 9%, var(--panel)); color: var(--texto); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
+.ef-error .ti { color: #c0392b; }
+.ef-sub { margin: 10px 0 3px; font-size: 12px; font-weight: 700; }
+.ef-pasos, .ef-msgs { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.6; }
+.ef-msgs { color: var(--suave); font-size: 12px; }
+.ef-orig { margin: 0; font-size: 12px; color: var(--suave); white-space: pre-wrap; word-break: break-word; }
+.sm-fel .sm-det .sm-cuerpo { max-height: 380px; }
+.ef-grid .sm-ficha { grid-template-columns: repeat(2, minmax(0, 1fr)); background: color-mix(in srgb, var(--acento) 4%, var(--panel)); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 10px; }
+@media (max-width: 800px) { .ef-grid { grid-template-columns: 1fr; } }
 .sm-pre-acc { display: flex; justify-content: flex-end; }
 .sm-pre { margin: 0; max-height: 360px; overflow: auto; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo, #f6f8fb); font: 11.5px/1.45 Consolas, 'Courier New', monospace; white-space: pre-wrap; word-break: break-all; }
