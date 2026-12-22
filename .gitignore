@@ -348,3 +348,6 @@ supabase/pendientes/549_compras_contable_parte_*.sql
 # Lote FEL de Consisav (organización 10) del 27-11 al 21-12-2026: clientes y facturas, solo local (la parte 0 es estructura y catálogos).
 supabase/pendientes/551_fel_consisav_parte_*.sql
 !supabase/pendientes/551_fel_consisav_parte_0_de_*.sql
+
+# Clonador: registros locales de la copia de archivos.
+herramientas/clonar/*.log
