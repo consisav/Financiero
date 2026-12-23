@@ -148,18 +148,25 @@
         : { activo: true, pais_id: (estado.orgs[0] || {}).pais_id };
       formulario({
         titulo: fila ? `Modificar organización · ${fila.codigo}` : 'Nueva organización',
+        subtitulo: fila ? fila.nombre : 'Grupo de empresas que comparten usuarios y catálogos',
+        columnas: 6,
+        ancho: true,
         valores,
         campos: [
-          { nombre: 'nombre', etiqueta: 'Organización', requerido: true, ancho: 'completo' },
-          { nombre: 'organizacion_anterior', etiqueta: 'Organización anterior', placeholder: 'Código en el sistema anterior (migración)' },
-          { nombre: 'representante_legal', etiqueta: 'Representante legal' },
-          { nombre: 'telefonos', etiqueta: 'Teléfonos', placeholder: '2219-3093' },
-          { nombre: 'correos', etiqueta: 'Correos', placeholder: 'contacto@empresa.com', ancho: 'completo' },
-          { nombre: 'direccion', etiqueta: 'Dirección', tipo: 'area', ancho: 'completo' },
-          ...camposUbicacion,
-          { nombre: 'activo', etiqueta: 'Activa', tipo: 'casilla' },
-          { nombre: 'logo', etiqueta: 'Logo', tipo: 'imagen' },
-          { nombre: 'eslogan', etiqueta: 'Eslogan', tipo: 'imagen' }
+          { nombre: 'activo', etiqueta: 'Activa', tipo: 'casilla', enCabecera: true },
+          { seccion: 'Identificación', icono: 'ti-id' },
+          { nombre: 'nombre', etiqueta: 'Organización', requerido: true, ancho: 6 },
+          { nombre: 'representante_legal', etiqueta: 'Representante legal', ancho: 4 },
+          { nombre: 'organizacion_anterior', etiqueta: 'Organización anterior', placeholder: 'Código de migración', ancho: 2 },
+          { seccion: 'Contacto', icono: 'ti-address-book' },
+          { nombre: 'telefonos', etiqueta: 'Teléfonos', placeholder: '2219-3093', ancho: 2 },
+          { nombre: 'correos', etiqueta: 'Correos', placeholder: 'contacto@empresa.com', ancho: 4 },
+          { seccion: 'Ubicación', icono: 'ti-map-pin' },
+          ...camposUbicacion.map((c) => ({ ...c, ancho: 2 })),
+          { nombre: 'direccion', etiqueta: 'Dirección', tipo: 'area', ancho: 6 },
+          { seccion: 'Imagen', icono: 'ti-photo', nota: 'Las localidades sin imagen propia usan estas.' },
+          { nombre: 'logo', etiqueta: 'Logo', tipo: 'imagen', ancho: 3 },
+          { nombre: 'eslogan', etiqueta: 'Eslogan', tipo: 'imagen', ancho: 3 }
         ],
         alPreparar: (form) => cascadaUbicacion(form, valores),
         alGuardar: async (d) => {
