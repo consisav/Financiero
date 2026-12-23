@@ -37,7 +37,8 @@ function nombreSecreto(prefijo: string, nombre: string, ambiente: string, empres
   return `${prefijo}_${nombre}_${String(ambiente || "PRODUCCION").toUpperCase()}_${String(empresa).replace(/-/g, "_")}`;
 }
 function secreto(nombre: string): string | undefined {
-  return Deno.env.get(nombre) || undefined;
+  // Sin espacios ni saltos de línea al inicio o al final (se cuelan al pegar el valor en Secrets).
+  return (Deno.env.get(nombre) || "").trim() || undefined;
 }
 
 Deno.serve(async (req) => {
@@ -98,6 +99,12 @@ Deno.serve(async (req) => {
     }
     const { data: res, error: e2 } = await admin.rpc("sat_fel_registrar_respuesta", { p_id: procesoId, p_http: status, p_respuesta: texto, p_error: status === 200 ? null : `COFIDI respondió HTTP ${status}.` });
     if (e2) return responder({ ok: false, error: e2.message, proceso: procesoId }, 500);
+    // Si COFIDI no reconoce el Requestor, se informa qué se envió (nunca el valor completo) para revisarlo en Secrets.
+    if (res && res.ok === false && /requestor/i.test(JSON.stringify(res))) {
+      let host = ""; try { host = new URL(cx.url).host; } catch { host = cx.url; }
+      const diag = `Se envió el secreto ${nReq} (termina en «${requestor.slice(-4)}», ${requestor.length} caracteres), ambiente ${cx.ambiente}, servidor ${host}, NIT emisor ${prep.nit_emisor}. Revisa que ese requestor sea el que COFIDI asignó a ese NIT para ese ambiente.`;
+      if (res.mensaje) res.mensaje = `${res.mensaje} · ${diag}`; else res.error = `${res.error || "COFIDI no reconoció el Requestor."} · ${diag}`;
+    }
     return responder(res);
   } catch (e) {
     if (procesoId) await admin.rpc("sat_fel_registrar_respuesta", { p_id: procesoId, p_http: null, p_respuesta: null, p_error: (e as Error).message });
