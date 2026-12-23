@@ -85,10 +85,18 @@ Deno.serve(async (req) => {
     const { data: loc } = await admin.from("localidades").select("codigo").eq("id", prep.localidad_id).maybeSingle();
     if (!loc?.codigo) return await falla("No se encontró la empresa del documento.");
     const pref = cx.secreto || "COFIDI";
-    const nReq = nombreSecreto(pref, "REQUESTOR", cx.ambiente, loc.codigo);
-    const nUsr = nombreSecreto(pref, "USUARIO", cx.ambiente, loc.codigo);
-    const requestor = secreto(nReq);
-    const user = secreto(nUsr);
+    let nReq = nombreSecreto(pref, "REQUESTOR", cx.ambiente, loc.codigo);
+    let nUsr = nombreSecreto(pref, "USUARIO", cx.ambiente, loc.codigo);
+    let requestor = secreto(nReq);
+    let user = secreto(nUsr);
+    // Solo en PRUEBAS: si la empresa no tiene los suyos, se usan los generales <prefijo>_REQUESTOR_PRUEBAS o <prefijo>_REQUESTOR
+    // (y _USUARIO). En PRODUCCION cada empresa usa siempre los suyos.
+    if ((!requestor || !user) && String(cx.ambiente || "").toUpperCase() === "PRUEBAS") {
+      for (const suf of ["_PRUEBAS", ""]) {
+        const r2 = secreto(`${pref}_REQUESTOR${suf}`), u2 = secreto(`${pref}_USUARIO${suf}`);
+        if (r2 && u2) { requestor = r2; user = u2; nReq = `${pref}_REQUESTOR${suf}`; nUsr = `${pref}_USUARIO${suf}`; break; }
+      }
+    }
     if (!requestor || !user) {
       const hay = nombresConPrefijo(pref);
       const falta = [!requestor ? nReq : null, !user ? nUsr : null].filter(Boolean).join(" y ");
