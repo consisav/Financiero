@@ -119,7 +119,7 @@
     ctx.cuentaPorCodigo = (cod, soloMovimiento) => ctx.cuentas.find((c) => c.codigo === cod && (!soloMovimiento || c.movimiento));
     ctx.botonesFila = (id, puede) => `
       <td class="tk-acciones">
-        <button type="button" class="tk-accion-btn" data-modificar="${id}"><i class="ti ${puede ? 'ti-pencil' : 'ti-eye'}" aria-hidden="true"></i> ${puede ? 'Modificar' : 'Ver'}</button>
+        <button type="button" class="tk-accion-btn" title="Modificar" data-modificar="${id}"><i class="ti ${puede ? 'ti-pencil' : 'ti-eye'}" aria-hidden="true"></i> ${puede ? 'Modificar' : 'Ver'}</button>
         <button type="button" class="tk-accion-btn peligro" data-eliminar="${id}" ${puede ? '' : 'disabled'} title="${puede ? 'Eliminar' : 'Solo un administrador'}"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>
       </td>`;
     return ctx;
@@ -439,31 +439,32 @@
 
     function pintarMaestro() {
       const q = buscar.trim().toLowerCase();
-      const filas = transacciones.filter((x) => !q || `${x.numero} ${x.descripcion} ${x.tipo_operacion || ''}`.toLowerCase().includes(q));
+      const sucTxt = (x) => { const s = x.sucursal_id && ctx.localidades.find((y) => y.id === x.sucursal_id); return s ? `${s.codigo} · ${s.nombre_comercial}` : ''; };
+      const filas = transacciones.filter((x) => !q || `${x.numero} ${x.descripcion} ${x.tipo_operacion || ''} ${sucTxt(x)}`.toLowerCase().includes(q));
+      const quien = (n, f) => n || f ? `<span class="tx-quien"><b>${esc(n || '—')}</b><small>${esc(fechaCorta(f))}</small></span>` : '<span class="tx-nada">—</span>';
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab tg-cab">
           <h2>Transacciones <small>${transacciones.length}</small></h2>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Buscar transacción…" value="${esc(buscar)}" aria-label="Buscar transacciones"></label>
           ${ctx.admin && seleccion.loc ? '<button type="button" class="boton primario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva transacción</button>' : ''}
         </header>
-        <div class="ta-tabla">
+        <div class="ta-tabla tx-lista">
           <table>
-            <thead><tr><th>#</th><th>Descripción</th><th>Estado</th><th>Aplica póliza</th><th>Tipo operación (migración doctos)</th><th class="num">Cuentas</th><th>Usr ingresa</th><th>Fecha ingresa</th><th>Usr modifica</th><th>Fecha modifica</th><th><span class="oculto">Acciones</span></th></tr></thead>
+            <thead><tr><th>#</th><th>Descripción</th><th>Sucursal</th><th>Estado</th><th class="tx-c" title="Aplica póliza">Póliza</th><th title="Tipo de operación (migración de documentos)">Tipo operación</th><th class="num">Cuentas</th><th>Ingresó</th><th>Modificó</th><th><span class="oculto">Acciones</span></th></tr></thead>
             <tbody>
               ${filas.map((x) => `
                 <tr class="${actual && actual.id === x.id ? 'actual' : ''}" data-fila="${x.id}" tabindex="0">
                   <td class="fuerte">${x.numero}</td>
-                  <td>${esc(x.descripcion)}</td>
+                  <td class="tx-desc" title="${esc(x.descripcion)}">${esc(x.descripcion)}</td>
+                  <td class="tx-suc" title="${esc(sucTxt(x))}">${esc(sucTxt(x)) || '<span class="tx-nada">La misma empresa</span>'}</td>
                   <td>${window.UI.estado(x.estado === 'ACTIVO')}</td>
-                  <td>${x.aplica_poliza ? '<i class="ti ti-square-check marca-si" aria-label="Sí"></i>' : '<i class="ti ti-square marca-no" aria-label="No"></i>'}</td>
+                  <td class="tx-c">${x.aplica_poliza ? '<i class="ti ti-square-check marca-si" aria-label="Sí"></i>' : '<i class="ti ti-square marca-no" aria-label="No"></i>'}</td>
                   <td>${esc(x.tipo_operacion || '')}</td>
                   <td class="num">${x.cuentas?.[0]?.count ?? 0}</td>
-                  <td>${esc(x.creado_por_nombre || '')}</td>
-                  <td>${esc(fechaCorta(x.creado_en))}</td>
-                  <td>${esc(x.modificado_por_nombre || '')}</td>
-                  <td>${esc(fechaCorta(x.modificado_en))}</td>
+                  <td>${quien(x.creado_por_nombre, x.creado_en)}</td>
+                  <td>${quien(x.modificado_por_nombre, x.modificado_en)}</td>
                   ${ctx.botonesFila(x.id, ctx.admin)}
-                </tr>`).join('') || `<tr><td colspan="11" class="tk-vacio"><i class="ti ti-arrows-exchange" aria-hidden="true"></i>${transacciones.length ? 'Ninguna transacción coincide con la búsqueda.' : 'Todavía no hay transacciones en esta localidad.'}</td></tr>`}
+                </tr>`).join('') || `<tr><td colspan="10" class="tk-vacio"><i class="ti ti-arrows-exchange" aria-hidden="true"></i>${transacciones.length ? 'Ninguna transacción coincide con la búsqueda.' : 'Todavía no hay transacciones en esta localidad.'}</td></tr>`}
             </tbody>
           </table>
         </div>`;
@@ -505,7 +506,8 @@
       if (!seleccion.loc) { ctx.pDet.innerHTML = '<div class="tk-vacio ta-elige"><i class="ti ti-building" aria-hidden="true"></i>Elige la organización y la localidad.</div>'; return; }
       // Código sugerido para una transacción nueva: el siguiente de la localidad.
       const sugerido = Math.max(1000, ...transacciones.map((t) => t.numero)) + 1;
-      const v = valores || (x ? { numero: x.numero, descripcion: x.descripcion, estado: x.estado, aplica_poliza: x.aplica_poliza, tipo_operacion: x.tipo_operacion || '' } : { numero: sugerido, descripcion: '', estado: 'ACTIVO', aplica_poliza: true, tipo_operacion: '' });
+      const v = valores || (x ? { numero: x.numero, descripcion: x.descripcion, estado: x.estado, aplica_poliza: x.aplica_poliza, tipo_operacion: x.tipo_operacion || '', sucursal_id: x.sucursal_id ?? null } : { numero: sugerido, descripcion: '', estado: 'ACTIVO', aplica_poliza: true, tipo_operacion: '', sucursal_id: null });
+      const sucursales = ctx.localidades.filter((y) => y.organizacion_id === seleccion.org);
       const dis = ctx.admin ? '' : 'disabled';
       ctx.pDet.innerHTML = `
         <form class="tk-form ta-form ot-form" novalidate>
@@ -519,11 +521,11 @@
           <div class="pc-encabezado ot-encabezado">
             <label class="campo ot-codigo"><span>Código *</span><input type="number" name="numero" min="1" step="1" value="${esc(String(v.numero ?? ''))}" ${dis} aria-label="Código de la transacción"></label>
             <label class="campo pc-desc"><span>Descripción *</span><input name="descripcion" value="${esc(v.descripcion)}" maxlength="150" placeholder="Ej. DEPÓSITOS VARIOS, NOTAS DE CRÉDITO…" ${dis}></label>
+            <label class="campo tx-sucursal" title="Empresa (sucursal) de la organización a la que aplica la transacción"><span>Sucursal</span><select name="sucursal_id" ${dis}><option value="">— La misma empresa —</option>${sucursales.map((y) => `<option value="${y.id}" ${y.id === v.sucursal_id ? 'selected' : ''}>${esc(y.codigo)} · ${esc(y.nombre_comercial)}</option>`).join('')}</select></label>
             <label class="campo"><span>Estado</span><select name="estado" ${dis}><option ${v.estado === 'ACTIVO' ? 'selected' : ''}>ACTIVO</option><option ${v.estado === 'INACTIVO' ? 'selected' : ''}>INACTIVO</option></select></label>
             <label class="pc-check ot-aplica"><input type="checkbox" name="aplica_poliza" ${v.aplica_poliza ? 'checked' : ''} ${dis}> Aplica póliza</label>
-            <label class="campo"><span>Tipo operación (migración doctos)</span><input name="tipo_operacion" value="${esc(v.tipo_operacion)}" maxlength="40" ${dis}></label>
-            <div class="ta-auto pc-auto"><span>Ingresó</span><b>${esc(x?.creado_por_nombre || '—')}</b><small>${esc(fechaCorta(x?.creado_en)) || '&nbsp;'}</small></div>
-            <div class="ta-auto pc-auto"><span>Modificó</span><b>${esc(x?.modificado_por_nombre || '—')}</b><small>${esc(fechaCorta(x?.modificado_en)) || '&nbsp;'}</small></div>
+            <label class="campo" title="Tipo de operación para la migración de documentos"><span>Tipo operación</span><input name="tipo_operacion" value="${esc(v.tipo_operacion)}" maxlength="40" ${dis}></label>
+            <div class="tx-audit"><div><span>Ingresó</span><b>${esc(x?.creado_por_nombre || '—')}</b><small>${esc(fechaCorta(x?.creado_en)) || '&nbsp;'}</small></div><div><span>Modificó</span><b>${esc(x?.modificado_por_nombre || '—')}</b><small>${esc(fechaCorta(x?.modificado_en)) || '&nbsp;'}</small></div></div>
           </div>
           <section class="pc-detalle">
             <div class="pc-detalle-cab">
@@ -545,7 +547,8 @@
     const leerEncabezado = (form) => ({
       numero: Number(form.elements.numero.value) || null,
       descripcion: form.elements.descripcion.value.trim(), estado: form.elements.estado.value,
-      aplica_poliza: form.elements.aplica_poliza.checked, tipo_operacion: form.elements.tipo_operacion.value.trim() || null
+      aplica_poliza: form.elements.aplica_poliza.checked, tipo_operacion: form.elements.tipo_operacion.value.trim() || null,
+      sucursal_id: form.elements.sucursal_id.value ? Number(form.elements.sucursal_id.value) : null
     });
 
     function leerLineas() {

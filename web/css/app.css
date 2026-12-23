@@ -1435,7 +1435,7 @@ span.tk-archivo { cursor: default; }
 
 /* ---------- Catálogos · Objetos contables (Definición de objetos y Transacciones) ---------- */
 .oc-espacio .ta-filtros { grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1.2fr) auto minmax(0, 1fr); }
-.oc-espacio .ta-cuerpo { grid-template-rows: minmax(150px, 34%) minmax(0, 1fr); }
+.oc-espacio .ta-cuerpo { grid-template-rows: minmax(150px, 42%) minmax(0, 1fr); }
 .oc-pestanas { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--fondo); align-self: end; }
 .oc-pestanas a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--suave); text-decoration: none; white-space: nowrap; }
 .oc-pestanas a.activa { background: var(--panel); color: var(--acento); box-shadow: 0 1px 3px rgba(15, 27, 45, .12); }
@@ -1456,7 +1456,24 @@ span.tk-archivo { cursor: default; }
 .oc-orden { width: 70px; }
 .oc-oper { width: 130px; }
 .oc-col { width: 140px; }
-.ot-encabezado { grid-template-columns: minmax(100px, .45fr) minmax(0, 2fr) minmax(120px, .6fr) auto minmax(0, 1fr) minmax(150px, .7fr) minmax(150px, .7fr); }
+.ot-encabezado { grid-template-columns: 90px minmax(0, 2fr) minmax(0, 1.4fr) 120px auto minmax(0, .9fr) minmax(250px, 1.1fr); }
+.tx-audit { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--borde); border-radius: 10px; overflow: hidden; align-self: stretch; }
+.tx-audit > div { display: flex; flex-direction: column; justify-content: center; gap: 1px; background: var(--fondo); padding: 5px 10px; min-width: 0; }
+.tx-audit span { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); }
+.tx-audit b { font-size: 13px; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-audit small { font-size: 11px; color: var(--tenue); }
+.tx-lista table { table-layout: fixed; }
+.tx-lista th, .tx-lista td { padding: 6px 9px; overflow: hidden; text-overflow: ellipsis; }
+.tx-lista th:nth-child(1) { width: 64px; } .tx-lista th:nth-child(3) { width: 240px; } .tx-lista th:nth-child(4) { width: 88px; } .tx-lista th:nth-child(5) { width: 62px; }
+.tx-lista th:nth-child(6) { width: 108px; } .tx-lista th:nth-child(7) { width: 70px; } .tx-lista th:nth-child(8), .tx-lista th:nth-child(9) { width: 158px; } .tx-lista th:nth-child(10) { width: 92px; }
+.tx-lista .tk-acciones { white-space: nowrap; }
+.tx-lista .tk-accion-btn { font-size: 0; padding: 5px 7px; gap: 0; }
+.tx-lista .tk-accion-btn .ti { font-size: 15px; }
+.tx-lista .tx-c { text-align: center; }
+.tx-quien { display: inline-flex; align-items: baseline; gap: 6px; }
+.tx-quien b { font-weight: 600; }
+.tx-quien small { font-size: 11.5px; color: var(--tenue); }
+.tx-nada { color: var(--tenue); }
 .ot-aplica { align-self: center; margin-top: 18px; }
 @media (max-width: 1500px) { .ot-encabezado { grid-template-columns: repeat(3, minmax(0, 1fr)); } .oc-espacio .ta-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1100px), (max-height: 620px) { .oc-grid { grid-template-columns: minmax(0, 1fr) !important; } }
