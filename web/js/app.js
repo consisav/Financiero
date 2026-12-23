@@ -288,6 +288,9 @@
       const desde = sb.__fromOriginal || sb.from.bind(sb);
       const l = await desde('localidades').select('id, codigo, nombre_comercial, organizacion_id, activo').eq('organizacion_id', perfil.organizacion_id).eq('activo', true).order('codigo');
       if (!l.error && l.data?.length) empresas = l.data.map((x) => ({ ...x, rol_id: 'superadministrador' }));
+      // Empresas de otras organizaciones con otro rol (script 579).
+      const otras = await sb.from('perfil_empresas').select('rol_id, localidad_id, localidades(id, codigo, nombre_comercial, organizacion_id, activo)').eq('perfil_id', perfil.id).eq('activo', true).neq('organizacion_id', perfil.organizacion_id);
+      if (empresas && !otras.error && otras.data?.length) empresas = empresas.concat(otras.data.filter((x) => x.localidades?.activo !== false).map((x) => ({ ...x.localidades, rol_id: x.rol_id })));
     }
     if (perfil.rol_id !== 'superadministrador') {
       const pe = await sb.from('perfil_empresas').select('rol_id, localidad_id, localidades(id, codigo, nombre_comercial, organizacion_id, activo)').eq('perfil_id', perfil.id).eq('activo', true);

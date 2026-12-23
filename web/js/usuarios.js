@@ -29,10 +29,10 @@
     // Eliminar usuarios: únicamente el Super Administrador Global (script 189), nunca a sí mismo ni a otro Global.
     const puedeEliminar = (u) => global && !!u && u.id !== yo.id && !u.es_global;
     // Acceso a empresas de otras organizaciones (script 578): un administrador da o quita acceso a empresas de su
-    // organización (el Global, a cualquiera); el Super Administrador de una organización no recibe empresas de otra.
-    const puedeDarAcceso = (u) => admin && !!u && !u.es_global && u.rol_id !== 'superadministrador' && u.activo !== false;
-    const puedeQuitarAcceso = (u, idLoc) => admin && !!u && !u.es_global && u.rol_id !== 'superadministrador' &&
-      (global || (loc(idLoc) || {}).organizacion_id === yo.organizacion_id);
+    // organización (el Global, a cualquiera). Las empresas en que el usuario es Super Administrador solo las quita el Global (script 579).
+    const puedeDarAcceso = (u) => admin && !!u && !u.es_global && u.activo !== false;
+    const puedeQuitarAcceso = (u, x) => admin && !!u && !u.es_global &&
+      (global || (x.rol_id !== 'superadministrador' && (loc(x.localidad_id) || {}).organizacion_id === yo.organizacion_id));
     const estado = { filas: [], sel: null, orgs: [], locs: [], filtroOrg: '', filtroLoc: '', buscar: '', firma: null, migrados: [], claveNueva: null };
 
     const [o, l] = await Promise.all([
@@ -172,7 +172,7 @@
               <div><dt>Empresa activa · rol</dt><dd>${u.organizacion_id ? `${(org(u.organizacion_id) || {}).codigo || ""} · ` : ''}${empresa(u.organizacion_id, u.localidad_id)} · ${esc(rol(u.rol_id, u))}</dd></div>
               <div><dt>Empresas y roles</dt><dd class="us-roles">${empresasDe(u).map((x) => {
                 const l = loc(x.localidad_id);
-                const quitar = empresasDe(u).length > 1 && puedeQuitarAcceso(u, x.localidad_id);
+                const quitar = empresasDe(u).length > 1 && puedeQuitarAcceso(u, x);
                 return `<span class="${x.localidad_id === u.localidad_principal_id ? 'principal' : ''}" title="${l ? esc(`${l.codigo} · ${l.nombre_comercial}`) : 'Empresa de otra organización'}${x.localidad_id === u.localidad_principal_id ? ' (principal)' : ''}">${esc(l ? l.codigo : 'Otra org.')} ${esc(rol(x.rol_id))}${quitar ? `<button type="button" class="us-quitar" data-accion="quitar-acceso" data-loc="${x.localidad_id}" title="Quitar el acceso a ${esc(l ? l.codigo : 'esta empresa')}" aria-label="Quitar el acceso a ${esc(l ? l.codigo : 'esta empresa')}">×</button>` : ''}</span>`;
               }).join('')}${puedeDarAcceso(u) ? '<button type="button" class="us-dar" data-accion="dar-acceso" title="Dar acceso a otra empresa u organización"><i class="ti ti-plus" aria-hidden="true"></i> Empresa</button>' : ''}</dd></div>
               <div><dt>Creado</dt><dd>${u.creado_en ? new Date(u.creado_en).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : '—'}</dd></div>
