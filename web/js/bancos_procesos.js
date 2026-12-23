@@ -115,7 +115,9 @@
     let cuentas = [], contables = [], ec = null, lineas = [], movs = [], abierta = null, ocupado = false, falta = false, cerrado = false;
     // Proveedores y clientes de la empresa (lista de valores) y la ventana de liquidación abierta.
     let terceros = { PROVEEDOR: [], CLIENTE: [] }, liq = null;
-    const tipoDe = (l) => (Number(l.debito) > 0 ? 'PROVEEDOR' : 'CLIENTE');
+    const natural = (l) => (Number(l.debito) > 0 ? 'PROVEEDOR' : 'CLIENTE');
+    const tipoDe = (l) => l.tercero_tipo || natural(l);
+    const ET_TIPO = { PROVEEDOR: 'Proveedor', CLIENTE: 'Cliente' };
     const terceroDe = (l) => { const t = tipoDe(l), id = t === 'PROVEEDOR' ? l.proveedor_id : l.cliente_id; return id ? terceros[t].find((x) => x.id === id) || null : null; };
     const etqTer = (x) => `${x.nombre} — ${x.codigo ?? ''}`;
     const buscarTer = (t, txt) => { const v = String(txt || '').trim(); if (!v) return null; const cod = v.includes(' — ') ? v.slice(v.lastIndexOf(' — ') + 3).trim() : null;
@@ -231,12 +233,10 @@
                  <button type="button" class="boton primario-sm" data-accion="aplicar" ${n.ENLAZADA ? '' : 'disabled'}><i class="ti ti-checks" aria-hidden="true"></i> Aplicar a la conciliación</button>`}` : ''}
           </div>
           <div class="pc-lineas bec-tabla">${f.vista === 'SISTEMA' ? tablaSistema(soloSistema, sim) : `<table>
-            <thead><tr><th>Fecha</th><th>Documento</th><th>Descripción</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>En el sistema</th><th class="bec-c-ter">Proveedor / Cliente</th><th class="bec-c-acc"></th></tr></thead>
-            <tbody>${vis.map((l) => fila(l, ed)).join('') || '<tr><td colspan="9" class="tk-vacio">No hay líneas con ese filtro.</td></tr>'}</tbody>
-            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="4"></td></tr></tfoot>` : ''}
+            <thead><tr><th>Fecha</th><th>Documento</th><th>Descripción</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>En el sistema</th><th class="bec-c-tt">Tipo</th><th class="bec-c-ter">Proveedor / Cliente</th><th class="bec-c-acc"></th></tr></thead>
+            <tbody>${vis.map((l) => fila(l, ed)).join('') || '<tr><td colspan="10" class="tk-vacio">No hay líneas con ese filtro.</td></tr>'}</tbody>
+            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="5"></td></tr></tfoot>` : ''}
           </table>`}</div>
-          <datalist id="bec-PROVEEDOR">${terceros.PROVEEDOR.map((x) => `<option value="${esc(etqTer(x))}">${esc(x.nit)}</option>`).join("")}</datalist>
-          <datalist id="bec-CLIENTE">${terceros.CLIENTE.map((x) => `<option value="${esc(etqTer(x))}">${esc(x.nit)}</option>`).join("")}</datalist>
           <datalist id="bec-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
         </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>`}
       </div>`;
@@ -249,11 +249,11 @@
       const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small>${x?.fecha_operacion ? `<small class="bec-reg"><i class="ti ti-circle-check" aria-hidden="true"></i> Registrado el ${diaLocal(x.fecha_operacion)}</small>` : ''}</span>`
         : l.estado === 'IGNORADA' ? '<span class="bec-chip gr"><i class="ti ti-eye-off" aria-hidden="true"></i> Ignorada</span>' : '<span class="bec-chip amb"><i class="ti ti-alert-circle" aria-hidden="true"></i> Solo en el banco</span>';
       const acc = !ed ? '' : l.estado === 'PENDIENTE'
-        ? `<button type="button" class="boton primario-sm" data-l="${l.id}" data-op="liquidar" title="${tipoDe(l) === 'PROVEEDOR' ? 'Pagar facturas de compra de uno o varios proveedores' : 'Cobrar facturas de venta de uno o varios clientes'}"><i class="ti ti-receipt-2" aria-hidden="true"></i> Liquidar</button><button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i> Resolver'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
+        ? `<button type="button" class="boton primario-sm" data-l="${l.id}" data-op="liquidar" title="${tipoDe(l) === 'PROVEEDOR' ? 'Liquidar facturas de compra de uno o varios proveedores' : 'Liquidar facturas de venta de uno o varios clientes'}"><i class="ti ti-receipt-2" aria-hidden="true"></i> Liquidar</button><button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i> Resolver'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
         : `<button type="button" class="icono-boton" data-l="${l.id}" data-op="soltar" title="${l.estado === 'IGNORADA' ? 'Volver a revisar' : 'Quitar el enlace'}"><i class="ti ${l.estado === 'IGNORADA' ? 'ti-eye' : 'ti-unlink'}" aria-hidden="true"></i></button>`;
       return `<tr class="bec-${l.estado.toLowerCase()} ${ab ? 'abierta' : ''}"><td>${fmt.fechaDia(l.fecha)}</td><td>${esc(l.documento || '')}</td><td class="bec-desc" title="${esc(l.descripcion || '')}">${desc2(l.descripcion)}</td>
         <td class="num bec-deb">${l.debito > 0 ? fmt.monto(l.debito) : ''}</td><td class="num bec-cre">${l.credito > 0 ? fmt.monto(l.credito) : ''}</td><td class="num bec-sal">${l.saldo != null ? fmt.monto(l.saldo) : ''}</td>
-        <td>${sis}</td><td class="bec-c-ter">${celdaTer(l, ed, x)}</td><td class="bec-c-acc">${acc}</td></tr>${ab ? `<tr class="bec-resolver"><td colspan="9">${resolver(l)}</td></tr>` : ''}`;
+        <td>${sis}</td><td class="bec-c-tt">${celdaTipo(l, ed)}</td><td class="bec-c-ter">${celdaTer(l, ed, x)}</td><td class="bec-c-acc">${acc}</td></tr>${ab ? `<tr class="bec-resolver"><td colspan="10">${resolver(l)}</td></tr>` : ''}`;
     }
     // Columna Proveedor / Cliente: la línea enlazada muestra el tercero del documento; la que solo está en el banco,
     // la lista de valores de proveedores (débitos) o de clientes (créditos).
@@ -262,9 +262,52 @@
       if (l.estado !== 'PENDIENTE') return '';
       const t = tipoDe(l), ter = terceroDe(l), et = t === 'PROVEEDOR' ? 'Proveedor' : 'Cliente';
       if (!ed) return ter ? `<span class="bec-ter-n">${esc(ter.nombre)}</span>` : '';
-      return `<div class="bec-ter"><span class="bec-tt ${t === 'PROVEEDOR' ? 'pv' : 'cl'}" title="${t === 'PROVEEDOR' ? 'Débito: pago a proveedores' : 'Crédito: cobro a clientes'}">${t === 'PROVEEDOR' ? 'Prov.' : 'Cli.'}</span>
-        <input data-tercero="${l.id}" list="bec-${t}" value="${ter ? esc(etqTer(ter)) : ''}" placeholder="Buscar ${et.toLowerCase()}…" aria-label="${et} de la línea" autocomplete="off"></div>`;
+      return `<div class="bec-ter"><i class="ti ti-search" aria-hidden="true"></i>
+        <input data-tercero="${l.id}" data-lov="${t}" value="${ter ? esc(etqTer(ter)) : ''}" placeholder="Buscar ${et.toLowerCase()}…" aria-label="${et} de la línea" autocomplete="off"></div>`;
     }
+
+    // Columna Tipo: si la línea es de un proveedor o de un cliente; define la lista de valores de la columna siguiente.
+    function celdaTipo(l, ed) {
+      if (l.estado === 'IGNORADA') return '';
+      const t = l.estado === 'ENLAZADA' ? l.tercero_tipo : tipoDe(l);
+      if (l.estado !== 'PENDIENTE' || !ed) return t ? `<span class="bec-tt ${t === 'PROVEEDOR' ? 'pv' : 'cl'}">${ET_TIPO[t]}</span>` : '';
+      return `<select class="bec-tsel ${t === 'PROVEEDOR' ? 'pv' : 'cl'}" data-ttipo="${l.id}" aria-label="Tipo de la línea">${Object.entries(ET_TIPO).map(([k, v]) => `<option value="${k}" ${t === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+    }
+
+    // ---------- Lista de valores de proveedores o clientes (nombre, código y NIT), como la del sistema anterior ----------
+    let lov = null;
+    function lovPanel() {
+      let p = document.getElementById('bec-lov');
+      if (!p) {
+        p = document.createElement('div'); p.id = 'bec-lov'; p.className = 'bec-lov'; p.setAttribute('role', 'listbox'); p.hidden = true; document.body.appendChild(p);
+        p.addEventListener('mousedown', (e) => { const o = e.target.closest('[data-i]'); e.preventDefault(); if (o) lovElegir(Number(o.dataset.i)); });
+      }
+      return p;
+    }
+    function lovMostrar(input) {
+      const tipo = input.dataset.lov, lista = terceros[tipo] || [], exacto = lista.some((x) => etqTer(x) === input.value), q = exacto ? '' : normal(input.value);
+      const todos = q ? lista.filter((x) => normal(`${x.nombre} ${x.codigo ?? ''} ${x.nit}`).includes(q)) : lista, items = todos.slice(0, 100);
+      lov = { input, tipo, items, idx: 0 };
+      const p = lovPanel(), r = input.getBoundingClientRect(), w = Math.max(r.width, 520), arriba = r.bottom + 340 > innerHeight && r.top > 340;
+      p.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`; p.style.width = `${w}px`;
+      p.style.top = arriba ? 'auto' : `${r.bottom + 3}px`; p.style.bottom = arriba ? `${innerHeight - r.top + 3}px` : 'auto';
+      p.innerHTML = `<div class="bec-lov-cab"><span>Nombre</span><span>${ET_TIPO[tipo]}</span><span>NIT</span></div><div class="bec-lov-l">${items.map((x, i) => `<div class="bec-lov-o ${i === 0 ? 'act' : ''}" data-i="${i}" role="option"><span>${esc(x.nombre)}</span><span>${esc(String(x.codigo ?? ''))}</span><span>${esc(x.nit)}</span></div>`).join('') || '<p class="bec-lov-vacio">Sin coincidencias</p>'}</div>
+        <div class="bec-lov-pie">${todos.length > items.length ? `${items.length} de ${todos.length} · escribe para filtrar` : `${todos.length} ${tipo === 'PROVEEDOR' ? (todos.length === 1 ? 'proveedor' : 'proveedores') : (todos.length === 1 ? 'cliente' : 'clientes')}`}</div>`;
+      p.hidden = false;
+    }
+    function lovMarcar(i) { if (!lov || !lov.items.length) return; lov.idx = (i + lov.items.length) % lov.items.length; const p = lovPanel(); p.querySelectorAll('.bec-lov-o').forEach((o, k) => o.classList.toggle('act', k === lov.idx)); p.querySelector('.bec-lov-o.act')?.scrollIntoView({ block: 'nearest' }); }
+    function lovCerrar() { const p = document.getElementById('bec-lov'); if (p) p.hidden = true; lov = null; }
+    function lovElegir(i) { const x = lov?.items[i]; if (!x) return; const inp = lov.input; inp.value = etqTer(x); lovCerrar(); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    cont.addEventListener('focusin', (e) => { if (e.target.dataset?.lov) { e.target.select?.(); lovMostrar(e.target); } });
+    cont.addEventListener('input', (e) => { if (e.target.dataset?.lov) lovMostrar(e.target); });
+    cont.addEventListener('focusout', (e) => { if (e.target.dataset?.lov) setTimeout(() => { if (lov?.input === e.target && document.activeElement !== e.target) lovCerrar(); }, 120); });
+    cont.addEventListener('keydown', (e) => {
+      if (!lov || e.target !== lov.input) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); lovMarcar(lov.idx + (e.key === 'ArrowDown' ? 1 : -1)); }
+      else if (e.key === 'Enter') { e.preventDefault(); lovElegir(lov.idx); }
+      else if (e.key === 'Escape') { e.stopImmediatePropagation(); lovCerrar(); }
+    });
+    cont.addEventListener('scroll', () => { if (lov) lovCerrar(); }, true);
 
     // ---------- Ventana de liquidación: un solo documento paga (o cobra) facturas de uno o varios proveedores (o clientes) ----------
     async function docsDe(t, ter) {
@@ -284,6 +327,7 @@
       return (data || []).map((v) => ({ id: v.id, doc: v.serie ? `${v.serie}-${v.numero_dte || ''}` : `Interna ${v.numero}`, sub: `Factura ${v.numero}`, fecha: String(v.fecha_emision || '').slice(0, 10), vence: v.fecha_cobro,
         total: Number(v.total), saldo: Number(v.saldo), otra: v.moneda_id !== ccb.moneda_id ? ctx.moneda(v.moneda_id)?.iso : '', cta: cta(v.saldo, v.moneda_id, v.tipo_cambio), sel: false, abono: 0 }));
     }
+    const liqMal = () => (liq.tipo === 'PROVEEDOR') !== (Number(liq.l.debito) > 0);
     const liqValor = () => q2(Number(liq.l.debito) || Number(liq.l.credito));
     const liqAplicado = () => q2(liq.grupos.reduce((t, g) => t + g.docs.reduce((u, d) => u + (d.sel ? Number(d.abono) || 0 : 0), 0), 0));
     // Reparte lo que falta de la línea entre las facturas sin marcar, de la más antigua a la más reciente.
@@ -311,7 +355,7 @@
       k.innerHTML = `<div><small>Línea del banco · ${liq.tipo === 'PROVEEDOR' ? 'débito' : 'crédito'}</small><b>${sim} ${fmt.monto(v)}</b></div>
         <div><small>Aplicado · ${n} factura${n === 1 ? '' : 's'} de ${nt} ${liq.tipo === 'PROVEEDOR' ? `proveedor${nt === 1 ? '' : 'es'}` : `cliente${nt === 1 ? '' : 's'}`}</small><b>${sim} ${fmt.monto(a)}</b></div>
         <div class="${Math.abs(dif) < 0.005 ? 'ok' : 'mal'}"><small>${dif < 0 ? 'Excede' : 'Por aplicar'}</small><b>${sim} ${fmt.monto(Math.abs(dif))}</b></div>`;
-      const b = cont.querySelector('[data-liq="crear"]'); if (b) b.disabled = liq.ocupado || !n || Math.abs(dif) >= 0.005;
+      const b = cont.querySelector('[data-liq="crear"]'); if (b) b.disabled = liq.ocupado || !n || Math.abs(dif) >= 0.005 || liqMal();
       liq.grupos.forEach((g, i) => { const s = cont.querySelector(`[data-liq-sub="${i}"]`); if (s) s.textContent = fmt.monto(g.docs.reduce((t, d) => t + (d.sel ? Number(d.abono) || 0 : 0), 0)); });
     }
     function pintarLiq() {
@@ -336,7 +380,8 @@
           <button type="button" class="icono-boton" data-liq="cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
         <div class="bec-liq-cuerpo">
           <div class="bec-liq-k"></div>
-          <div class="bec-liq-add"><label class="campo"><span>Agregar ${et}</span><input data-liq-add list="bec-${liq.tipo}" placeholder="Nombre o código del ${et}" autocomplete="off"></label>
+          ${liqMal() ? `<p class="bec-liq-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${prov ? 'La línea es un crédito del banco (entra dinero): un pago a proveedores sale del banco como débito. Si es un cobro, cambia el tipo de la línea a Cliente.' : 'La línea es un débito del banco (sale dinero): un cobro a clientes entra al banco como crédito. Si es un pago, cambia el tipo de la línea a Proveedor.'}</p>` : ''}
+          <div class="bec-liq-add"><label class="campo"><span>Agregar ${et}</span><input data-liq-add data-lov="${liq.tipo}" placeholder="Nombre o código del ${et}" autocomplete="off"></label>
             <p>Un solo documento puede liquidar facturas de varios ${et}es; por ejemplo, ${prov ? 'el pago de una tarjeta de crédito' : 'un depósito con cobros de varios clientes'}. Marca las facturas y ajusta el abono de cada una: la suma debe ser igual a la línea del banco.</p></div>
           <div class="bec-liq-grupos">${liq.grupos.map(grupo).join('') || `<p class="bec-nota bec-liq-vacio"><i class="ti ti-search" aria-hidden="true"></i> Agrega el ${et} para ver sus facturas pendientes.</p>`}</div>
           <label class="campo bec-liq-desc"><span>Descripción del documento</span><input data-liq-desc maxlength="250" value="${esc(liq.desc)}" placeholder="${prov ? 'PAGO' : 'COBRO'} y las facturas liquidadas"></label>
@@ -465,6 +510,14 @@
       if (t.name === 'formato') { f.formato = t.value; return; }
       if (t.dataset.accion === 'archivo') { const fl = t.files[0]; t.value = ''; if (fl) subir(fl); return; }
       if (t.name === 'saldo_final' && ec) { const r = await sb.from('banco_estados_cuenta').update({ saldo_final: q2(t.value) }).eq('id', ec.id); if (r.error) return error(r.error); ec.saldo_final = q2(t.value); return pintar(); }
+      if (t.dataset.ttipo) {
+        const l = lineas.find((x) => x.id === Number(t.dataset.ttipo)); if (!l) return;
+        const d = { tercero_tipo: t.value, proveedor_id: null, cliente_id: null };
+        const r = await sb.from("banco_ec_lineas").update(d).eq("id", l.id);
+        if (r.error) { t.value = tipoDe(l); return error(falta591(r.error) ? new Error(AVISO591) : r.error); }
+        Object.assign(l, d); pintar();
+        return ctx.pDet.querySelector(`[data-tercero="${l.id}"]`)?.focus();
+      }
       if (t.dataset.tercero) {
         const l = lineas.find((x) => x.id === Number(t.dataset.tercero)); if (!l) return;
         const tt = tipoDe(l), txt = t.value.trim(), ter = buscarTer(tt, txt), td = t.closest("td");

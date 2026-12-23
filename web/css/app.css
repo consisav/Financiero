@@ -10575,3 +10575,23 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .bec-liq-pie { margin-right: auto; color: var(--tenue); font-size: 12px; max-width: 520px; }
 .bec-liq .modal-error:empty { display: none; }
 .bec-liq .modal-error { margin: 0 20px; }
+.bec-tabla th.bec-c-tt, .bec-tabla td.bec-c-tt { width: 112px; min-width: 112px; }
+.bec-tsel { width: 100%; min-width: 102px; height: 26px; font-size: 12px; font-weight: 600; padding: 0 4px; border-radius: 7px; border: 1px solid var(--borde); cursor: pointer; }
+.bec-tsel.pv { background: var(--ambar-f); color: var(--ambar-t); border-color: color-mix(in srgb, var(--ambar-t) 30%, transparent); }
+.bec-tsel.cl { background: var(--azul-f); color: var(--azul-t); border-color: color-mix(in srgb, var(--azul-t) 30%, transparent); }
+.bec-ter { position: relative; }
+.bec-ter > i { position: absolute; left: 7px; font-size: 13px; color: var(--tenue); pointer-events: none; }
+.bec-ter input { padding-left: 24px; }
+.bec-lov { position: fixed; z-index: 90; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; box-shadow: 0 12px 32px rgba(5, 15, 30, .22); overflow: hidden; font-size: 12.5px; color: var(--texto); }
+.bec-lov-cab, .bec-lov-o { display: grid; grid-template-columns: minmax(0, 1fr) 80px 110px; gap: 10px; padding: 5px 12px; }
+.bec-lov-cab { background: var(--fondo); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); border-bottom: 1px solid var(--borde); }
+.bec-lov-cab span:nth-child(2), .bec-lov-o span:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
+.bec-lov-l { max-height: 280px; overflow-y: auto; }
+.bec-lov-o { cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); }
+.bec-lov-o span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bec-lov-o span:last-child { color: var(--tenue); }
+.bec-lov-o:hover { background: var(--fondo); }
+.bec-lov-o.act { background: var(--azul-f); color: var(--azul-t); }
+.bec-lov-vacio { margin: 0; padding: 12px; color: var(--tenue); text-align: center; }
+.bec-lov-pie { padding: 4px 12px; font-size: 11px; color: var(--tenue); border-top: 1px solid var(--borde); background: var(--fondo); }
+.bec-liq-aviso { margin: 0; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--ambar-f); color: var(--ambar-t); font-size: 12.5px; font-weight: 500; }
