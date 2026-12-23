@@ -5,6 +5,6 @@ window.I18N_EN = {"Personalizada":"Custom","Estados de cuenta (bancos)":"Bank st
   "— La misma empresa —": "— Same company —",
   "Tipo operación": "Operation type",
   "Tipo de operación (migración de documentos)": "Operation type (document migration)",
-  "Empresa (sucursal) de la organización a la que aplica la transacción": "Organization company (branch) the transaction applies to",
+  "Número de sucursal a la que aplica la transacción (1, 2, 3…)": "Branch number the transaction applies to (1, 2, 3…)","Número de sucursal": "Branch number","La sucursal debe ser un número entero mayor que cero (1, 2, 3…).": "The branch must be a whole number greater than zero (1, 2, 3…).",
   "Tipo de operación para la migración de documentos": "Operation type for document migration"
 };

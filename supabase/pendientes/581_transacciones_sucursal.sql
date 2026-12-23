@@ -1,25 +1,16 @@
--- 581 · Contabilidad › Objetos contables › Transacciones: sucursal a la que aplica la transacción.
--- sucursal_id es una empresa (localidad) de la misma organización que la transacción. Vacía = la misma empresa de la
--- transacción. Se puede ejecutar más de una vez.
+-- 581 · Contabilidad › Objetos contables › Transacciones: número de sucursal a la que aplica la transacción
+-- (1, 2, 3…, como en el sistema anterior). Vacío = no aplica a una sucursal en particular.
+-- Se puede ejecutar más de una vez; si ya se ejecutó la versión anterior (sucursal_id ligada a localidades), la quita.
 
-alter table public.transacciones_contables add column if not exists sucursal_id bigint references public.localidades(id) on delete set null;
-comment on column public.transacciones_contables.sucursal_id is 'Sucursal (empresa de la misma organización) a la que aplica la transacción; vacía = la misma empresa (script 581).';
-create index if not exists transacciones_contables_sucursal on public.transacciones_contables (sucursal_id) where sucursal_id is not null;
-
-create or replace function public.validar_sucursal_transaccion() returns trigger
-language plpgsql security definer set search_path = '' as $$
-begin
-  if new.sucursal_id is not null and not exists (
-       select 1 from public.localidades s join public.localidades t on t.organizacion_id = s.organizacion_id
-       where s.id = new.sucursal_id and t.id = new.localidad_id) then
-    raise exception 'La sucursal debe ser una empresa de la misma organización.';
-  end if;
-  return new;
-end;
-$$;
 drop trigger if exists transacciones_contables_sucursal on public.transacciones_contables;
-create trigger transacciones_contables_sucursal before insert or update of sucursal_id, localidad_id on public.transacciones_contables
-  for each row execute function public.validar_sucursal_transaccion();
+drop function if exists public.validar_sucursal_transaccion();
+drop index if exists public.transacciones_contables_sucursal;
+alter table public.transacciones_contables drop column if exists sucursal_id;
+
+alter table public.transacciones_contables add column if not exists sucursal integer;
+alter table public.transacciones_contables drop constraint if exists transacciones_contables_sucursal_positiva;
+alter table public.transacciones_contables add constraint transacciones_contables_sucursal_positiva check (sucursal is null or sucursal > 0);
+comment on column public.transacciones_contables.sucursal is 'Número de sucursal a la que aplica la transacción (1, 2, 3…); vacío = ninguna en particular (script 581).';
 
 notify pgrst, 'reload schema';
 select 'Sucursal de las transacciones (581) aplicada' as resultado;
