@@ -111,7 +111,7 @@
         (data || []).forEach((x) => { if (!hist.has(x.nit_emisor)) hist.set(x.nit_emisor, x); });
       }
       const { data: nueva, error: e1 } = await sb.from('cargas_sat').insert({ organizacion_id: org, localidad_id: loc, archivo, caja_periodo_id: cajaPeriodo, ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v != null)), ...(ventas ? { tipo_carga: 'VENTAS' } : {}) }).select('*').single();
-      if (e1) throw e1;
+      if (e1) throw /mes_contable|anio_contable/.test(e1.message) ? new Error('Falta ejecutar en Supabase el script 588_carga_sat_mes_anio.sql.') : e1;
       creada = nueva.id;
       const filas = datos.lineas.map((x, i) => {
         const nit = String(x.nit_emisor || '').toUpperCase().replace(/-/g, '');
@@ -260,7 +260,8 @@
     }
     // Carga nueva: propone el destino y la caja de los Parámetros de cargas; la sucursal y la transacción se piden antes de cargar el archivo.
     async function nuevoBorrador(t) {
-      borrador = {};
+      const hoy = new Date();
+      borrador = { anio_contable: hoy.getFullYear(), mes_contable: hoy.getMonth() + 1 };
       if (paramCarga?.destino === 'CAJA_CHICA') {
         borrador._destino = 'CAJA';
         if (paramCarga.caja_id && cajas.some((x) => x.id === paramCarga.caja_id)) { borrador._caja = String(paramCarga.caja_id); await leerPeriodos(paramCarga.caja_id); }
@@ -314,6 +315,8 @@
       const txSuc = cg.sucursal == null ? txs.filter((x) => x.id === cg.transaccion_id) : txsDe(cg.sucursal, cg.transaccion_id);
       const txGeneral = cg.sucursal != null && !txs.some((x) => x.sucursal === cg.sucursal);
       const fijo = !ed || gen > 0;
+      const mesAnio = cg.anio_contable && cg.mes_contable ? `${cg.anio_contable}-${String(cg.mes_contable).padStart(2, '0')}` : '';
+      const campoMes = `<label class="campo satc-mes" title="Año y mes a los que corresponde la carga"><span>Mes y año *</span><input type="month" data-accion="mes-anio" value="${mesAnio}" ${fijo ? 'disabled' : ''}></label>`;
       const vis = visibles();
       const visEd = vis.filter(editable);
       marcadas = new Set([...marcadas].filter((id) => lineas.some((l) => l.id === id && editable(l))));
@@ -346,12 +349,13 @@
               </div>
             </div>
             ${destinoCaja ? `<div class="satc-caja">
+              ${campoMes}
               <label class="campo satc-suc" title="Sucursal a la que pertenecen las facturas de la carga"><span>Sucursal *</span><input type="number" min="1" step="1" data-accion="sucursal" value="${cg.sucursal ?? ''}" placeholder="—" ${fijo ? 'disabled' : ''}></label>
               <label class="campo satc-tx" title="Transacciones de la sucursal (Contabilidad › Objetos contables › Transacciones)"><span>Transacción *</span><select data-accion="transaccion" ${fijo || cg.sucursal == null ? 'disabled' : ''}><option value="">${cg.sucursal == null ? 'Indica la sucursal' : txSuc.length ? (txGeneral ? 'Elige la transacción (generales)' : 'Elige la transacción') : 'Sin transacciones'}</option>${txSuc.map((x) => `<option value="${x.id}" ${cg.transaccion_id === x.id ? 'selected' : ''}>${esc(x.descripcion)} · ${x.numero}</option>`).join('')}</select></label>
               <label class="campo"><span>Caja</span><select data-accion="caja" ${fijo ? 'disabled' : ''}><option value="">Elige la caja</option>${cajas.map((x) => `<option value="${x.id}" ${String(cajaId) === String(x.id) ? 'selected' : ''}>${esc(String(x.codigo))} · ${esc(x.nombre || '')}</option>`).join('')}</select></label>
               <label class="campo" title="${per ? `Período: ${MESES[per.mes] || per.mes} ${per.anio}` : ''}"><span>Subcaja</span><select data-accion="subcaja" ${fijo || !cajaId ? 'disabled' : ''}><option value="">Elige la subcaja</option>${periodos.filter((x) => x.estado !== 'LIQUIDADA' || x.id === cg.caja_periodo_id).map((x) => `<option value="${x.id}" ${cg.caja_periodo_id === x.id ? 'selected' : ''}>Subcaja ${x.numero}</option>`).join('')}</select></label>
               <span class="satc-per"><small>Período</small><b>${per ? `${MESES[per.mes] || per.mes} ${per.anio}` : '—'}</b></span>
-            </div>` : '<p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>'}`}
+            </div>` : `<div class="satc-caja">${campoMes}</div><p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>`}`}
             <details class="satc-ayuda"><summary title="Instrucciones"><i class="ti ti-help-circle" aria-hidden="true"></i> Instrucciones</summary><ol>${V ? `
               <li>Descarga el archivo de facturas emitidas desde el portal de la SAT (.xls, .xlsx o .csv) sin cambiar sus columnas.</li>
               <li>Revisa la tabla: despliega una factura para ver su detalle contable (cuenta, débito, crédito y centro de costo). El sistema lo propone; puedes cambiar cuentas, montos y centro, agregar o quitar líneas y guardarlo.</li>
@@ -621,11 +625,12 @@
       if (faltan.length) { error.textContent = `Al archivo le faltan columnas de la SAT: ${faltan.join(', ')}.`; return; }
       // Carga nueva a caja chica en una empresa con transacciones por sucursal: primero la sucursal y la transacción.
       const cg = !V && !carga ? borrador : null;
+      if (cg && !(cg.anio_contable && cg.mes_contable)) { error.textContent = 'Indica el mes y año al que corresponde la carga antes de cargar el archivo.'; return; }
       if (cg && cg._destino === 'CAJA' && txs.length && (cg.sucursal == null || !cg.transaccion_id)) { error.textContent = 'Indica la sucursal y la transacción de la carga antes de cargar el archivo.'; return; }
       ocupado = true; pintar();
       try {
         const r = await guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: file.name, datos, cajaPeriodo: !V ? (carga ? (!lineas.length ? carga.caja_periodo_id : null) : borrador.caja_periodo_id || null) : null, tipo: TIPO, cuentas: contables,
-          extra: !V && !carga && borrador._destino === 'CAJA' ? { sucursal: borrador.sucursal ?? null, transaccion_id: borrador.transaccion_id ?? null } : {} });
+          extra: !V && !carga ? { anio_contable: borrador.anio_contable ?? null, mes_contable: borrador.mes_contable ?? null, ...(borrador._destino === 'CAJA' ? { sucursal: borrador.sucursal ?? null, transaccion_id: borrador.transaccion_id ?? null } : {}) } : {} });
         // Una carga vacía anterior (todas sus facturas pasaron a esta) se quita.
         if (carga && carga.id !== r.id && !lineas.length) await sb.from('cargas_sat').delete().eq('id', carga.id);
         ocupado = false;
@@ -727,7 +732,7 @@
       if (t.matches('[data-accion=fecha-poliza]')) { fechaPoliza = t.value; return; }
       if (t.matches('[data-accion=archivo]')) { const f = t.files?.[0]; if (f) subir(f); return; }
       if (t.matches('[data-accion=carga]')) return abrir(cargas.find((x) => x.id === Number(t.value)) || null);
-      if (t.name === 'sat-destino' && !V && !carga) { borrador = t.value === 'COMPRAS' ? {} : { ...borrador, _destino: 'CAJA' }; if (t.value === 'COMPRAS') periodos = []; return pintar(); }
+      if (t.name === 'sat-destino' && !V && !carga) { const ma = { anio_contable: borrador.anio_contable, mes_contable: borrador.mes_contable }; borrador = t.value === 'COMPRAS' ? ma : { ...borrador, _destino: 'CAJA' }; if (t.value === 'COMPRAS') periodos = []; return pintar(); }
       if (t.name === 'sat-destino' && carga) {
         if (t.value === 'COMPRAS') {
           const r = await sb.from('cargas_sat').update({ caja_periodo_id: null }).eq('id', carga.id);
@@ -735,6 +740,14 @@
           carga.caja_periodo_id = null; carga._destino = null; periodos = [];
         } else carga._destino = 'CAJA';
         return pintar();
+      }
+      if (t.matches('[data-accion=mes-anio]') && !V) {
+        const [a, m] = (t.value || '').split('-').map(Number);
+        const v = a && m ? { anio_contable: a, mes_contable: m } : { anio_contable: null, mes_contable: null };
+        if (!carga) { Object.assign(borrador, v); return; }
+        const r = await sb.from('cargas_sat').update(v).eq('id', carga.id);
+        if (r.error) { ctx.pDet.querySelector('.tk-error').textContent = /mes_contable|anio_contable/.test(r.error.message) ? 'Falta ejecutar en Supabase el script 588_carga_sat_mes_anio.sql.' : window.UI.traducirError(r.error); return; }
+        Object.assign(carga, v); return;
       }
       if (t.matches('[data-accion=sucursal]') && !V) {
         const n = t.value ? Number(t.value) : null;
