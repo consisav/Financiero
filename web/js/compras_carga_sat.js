@@ -308,7 +308,7 @@
     function pintar() {
       // Solo si el parámetro de la carga aplica varias cuentas contables: columnas de cuenta y valor de gasto 1 a 4 y diferencia, como en el sistema anterior.
       gridDist = !V && !!carga && !!(paramCarga?.varias_cuentas ?? paramCarga?.aplica_varias_cuentas);
-      COLS = V ? 8 : 9 + (gridDist ? DIST.length * 2 : 0);
+      COLS = V ? 8 : 9 + (gridDist ? DIST.length : 0);
       if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-import'); return; }
       const ed = ctx.admin;
       const p = paso();
@@ -402,9 +402,9 @@
               ${marcadas.size ? '<button type="button" class="boton secundario-sm" data-accion="limpiar-marcas"><i class="ti ti-x" aria-hidden="true"></i> Quitar selección</button>' : ''}
             </div>` : ''}
             <div class="pc-lineas sat-tabla ${V ? '' : 'satc-tc'} ${gridDist ? 'satc-dg' : ''}"><table>${gridDist ? colsDist() : ''}
-              <thead>${gridDist ? `<tr class="satc-dg-grupo"><th colspan="8"></th><th colspan="${DIST.length * 2}"><i class="ti ti-arrows-split" aria-hidden="true"></i> Distribución de los gastos por varias cuentas contables</th><th></th></tr>` : ''}<tr><th class="sat-c-sel">${ed && visEd.length ? `<input type="checkbox" data-marcar="todas" ${todasMarcadas ? 'checked' : ''} title="Marcar todas las facturas visibles por clasificar" aria-label="Marcar todas">` : ''}</th><th class="sat-c-x"></th><th>Documento</th><th>${V ? 'Cliente' : 'Emisor'}</th><th class="num">Total</th><th class="num">IVA</th>${V ? '<th class="sat-c-clas">Detalle contable</th>' : `<th class="sat-c-clas">Clasificación</th><th class="sat-c-cta">${gridDist ? 'Cuenta general' : 'Cuenta contable'}</th>${gridDist ? DIST.map(([, , tc, tv]) => `<th class="satc-dg-c" title="${tc}">${tc.replace('Cuenta gasto', 'Cuenta').replace('Cuenta diferencia', 'Cuenta dif.')}</th><th class="num satc-dg-v" title="${tv}">${tv.replace('Valor diferencia', 'Valor dif.')}</th>`).join('') : ''}`}<th class="sat-c-est">Estado</th></tr></thead>
+              <thead>${gridDist ? `<tr class="satc-dg-grupo"><th colspan="8"></th><th colspan="${DIST.length}"><i class="ti ti-arrows-split" aria-hidden="true"></i> Distribución de los gastos por varias cuentas contables</th><th></th></tr>` : ''}<tr><th class="sat-c-sel">${ed && visEd.length ? `<input type="checkbox" data-marcar="todas" ${todasMarcadas ? 'checked' : ''} title="Marcar todas las facturas visibles por clasificar" aria-label="Marcar todas">` : ''}</th><th class="sat-c-x"></th><th>Documento</th><th>${V ? 'Cliente' : 'Emisor'}</th><th class="num">Total</th><th class="num">IVA</th>${V ? '<th class="sat-c-clas">Detalle contable</th>' : `<th class="sat-c-clas">Clasificación</th><th class="sat-c-cta">${gridDist ? 'Cuenta general' : 'Cuenta contable'}</th>${gridDist ? DIST.map(([, , tc]) => `<th class="satc-dg-s" title="${tc} y su valor">${tc.replace('Cuenta gasto', 'Gasto').replace('Cuenta diferencia', 'Diferencia')}<small><span>Cuenta</span><span>Valor</span></small></th>`).join('') : ''}`}<th class="sat-c-est">Estado</th></tr></thead>
               <tbody>${vis.map(fila).join('') || `<tr><td colspan="${COLS}" class="tk-vacio">No hay facturas con ese filtro.</td></tr>`}</tbody>
-              ${vis.length ? `<tfoot><tr><td colspan="2"></td><td colspan="2">${vis.length} facturas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.gran_total || 0), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.iva || 0), 0))}</td>${gridDist ? `<td colspan="2"></td>${DIST.map(([, kv], i) => `<td></td><td class="num">${(() => { const s = fmt.redondear(vis.filter(vigente).reduce((t, l) => t + Number(celdasDist(l)[i].val || 0), 0)); return s ? fmt.monto(s) : ''; })()}</td>`).join('')}<td></td>` : `<td colspan="${COLS - 6}"></td>`}</tr></tfoot>` : ''}
+              ${vis.length ? `<tfoot><tr><td colspan="2"></td><td colspan="2">${vis.length} facturas</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.gran_total || 0), 0))}</td><td class="num">${fmt.monto(vis.reduce((t, l) => t + Number(l.iva || 0), 0))}</td>${gridDist ? `<td colspan="2"></td>${DIST.map(([, kv], i) => `<td class="num">${(() => { const s = fmt.redondear(vis.filter(vigente).reduce((t, l) => t + Number(celdasDist(l)[i].val || 0), 0)); return s ? fmt.monto(s) : ''; })()}</td>`).join('')}<td></td>` : `<td colspan="${COLS - 6}"></td>`}</tr></tfoot>` : ''}
             </table></div>
             <datalist id="sat-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
           </section>
@@ -607,12 +607,12 @@
     }
     // Cuentas y valores de la distribución a la vista en la fila: la general con el resto de la base y las cuentas 2, 3, 4 y diferencia.
     function colsDist() {
-      return `<colgroup><col style="width:28px"><col style="width:26px"><col style="width:10%"><col><col style="width:86px"><col style="width:72px"><col style="width:100px"><col style="width:140px">${DIST.map(() => '<col style="width:68px"><col style="width:70px">').join('')}<col style="width:84px"></colgroup>`;
+      return `<colgroup><col style="width:28px"><col style="width:26px"><col style="width:8.5%"><col><col style="width:88px"><col style="width:74px"><col style="width:96px"><col style="width:140px">${DIST.map(() => '<col style="width:134px">').join('')}<col style="width:84px"></colgroup>`;
     }
     // Las cinco parejas cuenta / valor de una factura: las guardadas o, si aún no se pasaron (scripts 589 y 590), las del sistema anterior.
     // Si la factura no tiene cuenta general, la cuenta de gasto 1 del sistema anterior es su cuenta contable y no se repite aquí.
     function celdasDist(l) {
-      if (conDist(l)) return DIST.map(([kc, kv]) => { const c = contable(l[kc]); return { cod: c?.codigo || '', nombre: c?.nombre || '', val: l[kv] != null && Number(l[kv]) ? Number(l[kv]) : null, ant: false }; });
+      if (conDist(l)) { const sinG = !contable(l.cuenta_id) && !l.cuenta_codigo; return DIST.map(([kc, kv], i) => { const c = contable(l[kc]); if (i === 0 && sinG && c) return { cod: '', nombre: '', val: null, ant: false, comoGeneral: true }; return { cod: c?.codigo || '', nombre: c?.nombre || '', val: l[kv] != null && Number(l[kv]) ? Number(l[kv]) : null, ant: false }; }); }
       const sinGral = !contable(l.cuenta_id) && !l.cuenta_codigo;
       return [1, 2, 3, 4, 5].map((n) => {
         const cod0 = String(l[`cuenta${n}_anterior`] ?? '').trim(), cod = cod0 === '0' ? '' : cod0, v = Number(l[`valor${n}_anterior`] || 0);
@@ -621,11 +621,13 @@
         return { cod, nombre: c?.nombre || '', val: v || null, ant: !!(cod || v) };
       });
     }
+    // Una celda por cuenta de gasto: código y valor en una línea y, debajo, el nombre de la cuenta.
     function tdDist(l, x, i, ed) {
-      const [kc, kv, tc] = DIST[i];
-      const tit = x.cod ? `${tc}: ${x.cod}${x.nombre ? ` · ${x.nombre}` : ''}${x.ant ? ' (sistema anterior: ejecuta los scripts 589 y 590)' : ''}` : tc;
-      if (!ed || !vigente(l)) return `<td class="satc-dg-c ${x.ant ? 'ant' : ''}" title="${esc(tit)}">${esc(x.cod)}</td><td class="num satc-dg-v ${x.ant ? 'ant' : ''}">${x.val ? fmt.monto(x.val) : ''}</td>`;
-      return `<td class="satc-dg-c"><input list="sat-cuentas" data-dist="${kc}" value="${esc(x.cod)}" title="${esc(tit)}" aria-label="${esc(tc)}"></td><td class="satc-dg-v"><input data-dist="${kv}" inputmode="decimal" value="${x.val ? Number(x.val).toFixed(2) : ''}" aria-label="${esc(DIST[i][3])}"></td>`;
+      const [kc, kv, tc, tv] = DIST[i];
+      const tit = x.cod ? `${tc}: ${x.cod}${x.nombre ? ` · ${x.nombre}` : ''}${x.ant ? ' (sistema anterior: ejecuta los scripts 589 y 590)' : ''}` : x.comoGeneral ? `${tc}: es la cuenta general de la factura` : tc;
+      const nom = x.cod ? `<small class="satc-dg-n" title="${esc(tit)}">${esc(x.nombre || 'Cuenta no encontrada en el catálogo')}</small>` : '';
+      if (!ed || !vigente(l) || x.comoGeneral) return `<td class="satc-dg-s ${x.ant ? 'ant' : ''} ${x.cod || x.val ? '' : 'vacia'}" title="${esc(tit)}"><div class="satc-dg-p"><span>${esc(x.cod)}</span><span class="num">${x.val ? fmt.monto(x.val) : ''}</span></div>${nom}</td>`;
+      return `<td class="satc-dg-s ${x.cod || x.val ? '' : 'vacia'}"><div class="satc-dg-p"><input list="sat-cuentas" data-dist="${kc}" value="${esc(x.cod)}" title="${esc(tit)}" aria-label="${esc(tc)}"><input data-dist="${kv}" inputmode="decimal" value="${x.val ? Number(x.val).toFixed(2) : ''}" aria-label="${esc(tv)}"></div>${nom}</td>`;
     }
     function filaDist(l, cc, ga) {
       const lst = distLista(l).filter((x) => !(ga && x.et === '1'));

@@ -10504,11 +10504,18 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .satc .satc-tc.satc-dg { font-size: 12px; }
 .satc .satc-dg .satc-dg-grupo th { text-align: center; font-size: 11px; color: var(--primario, #1d4ed8); border-bottom: 1px dashed var(--borde); padding: 2px 4px; }
 .satc .satc-dg .satc-dg-grupo th:first-child, .satc .satc-dg .satc-dg-grupo th:last-child { border-bottom: 0; }
-.satc .satc-dg th.satc-dg-c, .satc .satc-dg th.satc-dg-v { font-size: 10px; white-space: normal; line-height: 1.15; padding-left: 3px; padding-right: 3px; }
-.satc .satc-dg td.satc-dg-c, .satc .satc-dg td.satc-dg-v { padding: 2px 2px; font-variant-numeric: tabular-nums; }
-.satc .satc-dg td.satc-dg-c input, .satc .satc-dg td.satc-dg-v input { width: 100% !important; min-width: 0; padding: 3px 3px; font-size: 12px; border-color: color-mix(in srgb, var(--borde) 100%, #64748b 25%); }
-.satc .satc-dg td.satc-dg-v input { text-align: right; }
-.satc .satc-dg td.satc-dg-c:nth-of-type(odd), .satc .satc-dg td.satc-dg-v { background: color-mix(in srgb, var(--primario, #1d4ed8) 3%, transparent); }
+.satc .satc-dg th.satc-dg-s { padding: 2px 4px; font-size: 11px; text-align: center; border-left: 1px solid var(--borde); }
+.satc .satc-dg th.satc-dg-s small { display: grid; grid-template-columns: 62px 1fr; font-size: 9.5px; font-weight: 500; color: var(--suave); text-transform: none; letter-spacing: 0; }
+.satc .satc-dg th.satc-dg-s small span:last-child { text-align: right; }
+.satc .satc-dg td.satc-dg-s { padding: 3px 4px; border-left: 1px solid var(--borde); vertical-align: top; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--primario, #1d4ed8) 2.5%, transparent); }
+.satc .satc-dg .satc-dg-p { display: grid; grid-template-columns: 62px 1fr; gap: 3px; align-items: center; }
+.satc .satc-dg .satc-dg-p input { width: 100% !important; min-width: 0; padding: 2px 3px; font-size: 11.5px; height: 24px; border-color: color-mix(in srgb, var(--borde) 100%, #64748b 25%); }
+.satc .satc-dg .satc-dg-p input[data-dist^="valor"], .satc .satc-dg .satc-dg-p .num { text-align: right; }
+.satc .satc-dg .satc-dg-p span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+.satc .satc-dg .satc-dg-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 2px; font-size: 10px; line-height: 1.2; color: var(--suave); white-space: normal; overflow: hidden; word-break: break-word; max-width: 100%; text-transform: none; }
+.satc .satc-dg tfoot td { font-size: 11.5px; padding-left: 3px; padding-right: 3px; }
+.satc .satc-dg td.satc-dg-s.vacia .satc-dg-p input { opacity: .55; }
+.satc .satc-dg td.satc-dg-s.vacia .satc-dg-p input:focus { opacity: 1; }
 .satc .satc-dg td.ant { color: var(--suave); font-style: italic; }
 .satc .satc-dg .sat-c-cta input { width: 100% !important; }
 .satc .satc-dg .sat-c-cta small { max-width: 100% !important; }
