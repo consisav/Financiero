@@ -1,35 +1,44 @@
 -- 589 · Carga Facturas SAT: distribución en varias cuentas de las facturas migradas.
 -- El sistema anterior guardaba por factura CUENTA1..CUENTA5 con VALOR1..VALOR5 (script 570: cuenta1_anterior..valor5_anterior):
---   CUENTA1 = cuenta de gasto general, CUENTA2..CUENTA4 = cuentas de gasto 2, 3 y 4, CUENTA5 = cuenta de diferencia (puede ser negativa).
--- Parte 1: la diferencia puede ser negativa (redondeos del sistema anterior); las demás no.
--- Parte 2: la propuesta contable lleva un valor negativo al lado contrario y omite la cuenta general cuando la distribución cubre toda la base.
--- Parte 3: llena la distribución de las facturas migradas con las cuentas del catálogo vigente de su empresa, solo donde aún no tiene
---   ninguna (no toca lo editado en pantalla). La cuenta general se toma de CUENTA1 cuando la factura no trae cuenta.
+--   CUENTA2..CUENTA4 = cuentas de gasto 2, 3 y 4, CUENTA5 = cuenta de diferencia (puede ser negativa); CUENTA1 = cuenta de gasto 1 (script 590).
+-- Partes 1 a 3 (iguales a las del script 590): columnas de la cuenta de gasto 1, validación (la diferencia puede ser negativa por los redondeos
+--   del sistema anterior; las demás no) y propuesta contable (un valor negativo va al lado contrario; sin cuenta general si la distribución cubre la base).
+-- Parte 4: llena la distribución de las facturas migradas con las cuentas del catálogo vigente de su empresa, solo donde aún no tiene
+--   ninguna (no toca lo editado en pantalla). La cuenta general es la de la factura; la cuenta de gasto 1 la llena el script 590.
 -- Se puede ejecutar más de una vez.
 
--- Parte 1 · Validación
+-- Parte 1 · Columnas
+alter table public.carga_sat_lineas
+  add column if not exists cuenta1_id bigint references public.cuentas(id) on delete set null,
+  add column if not exists valor1 numeric(14,2);
+comment on column public.carga_sat_lineas.cuenta1_id is 'Cuenta de gasto 1 de la distribución (CUENTA1 del sistema anterior).';
+
+-- Parte 2 · Validación
 create or replace function public.validar_distribucion_carga_sat() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare v_id bigint;
 begin
-  foreach v_id in array array[new.cuenta2_id, new.cuenta3_id, new.cuenta4_id, new.cuenta_diferencia_id] loop
+  foreach v_id in array array[new.cuenta1_id, new.cuenta2_id, new.cuenta3_id, new.cuenta4_id, new.cuenta_diferencia_id] loop
     if v_id is not null and not exists (
          select 1 from public.cuentas x join public.catalogos_cuentas k on k.id = x.catalogo_id
          where x.id = v_id and k.localidad_id = new.localidad_id) then
       raise exception 'Las cuentas de la distribución deben ser del catálogo de la misma empresa.';
     end if;
   end loop;
-  if coalesce(new.valor2, 0) < 0 or coalesce(new.valor3, 0) < 0 or coalesce(new.valor4, 0) < 0 then
+  if coalesce(new.valor1, 0) < 0 or coalesce(new.valor2, 0) < 0 or coalesce(new.valor3, 0) < 0 or coalesce(new.valor4, 0) < 0 then
     raise exception 'Los valores de la distribución no pueden ser negativos (solo la diferencia).';
   end if;
-  if coalesce(new.valor2, 0) + coalesce(new.valor3, 0) + coalesce(new.valor4, 0) + coalesce(new.valor_diferencia, 0) > coalesce(new.gran_total, 0) then
+  if coalesce(new.valor1, 0) + coalesce(new.valor2, 0) + coalesce(new.valor3, 0) + coalesce(new.valor4, 0) + coalesce(new.valor_diferencia, 0) > coalesce(new.gran_total, 0) then
     raise exception 'La distribución pasa del total de la factura.';
   end if;
   return new;
 end;
 $$;
+drop trigger if exists carga_sat_lineas_distribucion on public.carga_sat_lineas;
+create trigger carga_sat_lineas_distribucion before insert or update of cuenta1_id, valor1, cuenta2_id, valor2, cuenta3_id, valor3, cuenta4_id, valor4, cuenta_diferencia_id, valor_diferencia
+  on public.carga_sat_lineas for each row execute function public.validar_distribucion_carga_sat();
 
--- Parte 2 · Propuesta contable
+-- Parte 3 · Propuesta contable
 create or replace function public.carga_sat_detalle_propuesto(p_tipo text, p_linea bigint)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -116,12 +125,12 @@ begin
       public.carga_sat_cuenta(c.localidad_id, 'CXP', 'PROVEEDORES VARIOS%', null, 'PROVEEDORES%'));
     v_cen_c := nullif(v_pa->>'centro_id', '')::bigint;
   end if;
-  -- Distribución de gastos (script 583): las cuentas 2, 3, 4 y diferencia llevan su valor; la cuenta general, el resto de la base.
-  for v_n in 1..4 loop
+  -- Distribución de gastos (scripts 583 y 590): las cuentas de gasto 1 a 4 y diferencia llevan su valor; la cuenta general, el resto de la base.
+  for v_n in 1..5 loop
     declare v_cta bigint; v_val numeric;
     begin
-      v_cta := case v_n when 1 then l.cuenta2_id when 2 then l.cuenta3_id when 3 then l.cuenta4_id else l.cuenta_diferencia_id end;
-      v_val := round(coalesce(case v_n when 1 then l.valor2 when 2 then l.valor3 when 3 then l.valor4 else l.valor_diferencia end, 0), 2);
+      v_cta := case v_n when 1 then l.cuenta1_id when 2 then l.cuenta2_id when 3 then l.cuenta3_id when 4 then l.cuenta4_id else l.cuenta_diferencia_id end;
+      v_val := round(coalesce(case v_n when 1 then l.valor1 when 2 then l.valor2 when 3 then l.valor3 when 4 then l.valor4 else l.valor_diferencia end, 0), 2);
       if v_cta is not null and v_val <> 0 then
         v_rep := v_rep + v_val;
         -- Un valor negativo (la diferencia del sistema anterior) va al lado contrario.
@@ -140,7 +149,7 @@ end;
 $$;
 grant execute on function public.carga_sat_detalle_propuesto(text, bigint) to authenticated;
 
--- Parte 3 · Distribución de las facturas migradas
+-- Parte 4 · Distribución de las facturas migradas
 with cta as (  -- Cuenta de cada código en los catálogos activos de la empresa (la de la versión más reciente).
   select distinct on (k.localidad_id, x.codigo) k.localidad_id, x.id, x.codigo
   from public.catalogos_cuentas k join public.cuentas x on x.catalogo_id = k.id
@@ -160,9 +169,8 @@ m as (
     left join cta c5 on c5.localidad_id = l.localidad_id and c5.codigo = nullif(nullif(trim(l.cuenta5_anterior), ''), '0')
   where l.cuenta2_id is null and l.cuenta3_id is null and l.cuenta4_id is null and l.cuenta_diferencia_id is null
     and (coalesce(l.valor2_anterior, 0) <> 0 or coalesce(l.valor3_anterior, 0) <> 0 or coalesce(l.valor4_anterior, 0) <> 0
-      or coalesce(l.valor5_anterior, 0) <> 0 or nullif(nullif(trim(l.cuenta1_anterior), ''), '0') is not null))
+      or coalesce(l.valor5_anterior, 0) <> 0))
 update public.carga_sat_lineas l set
-  cuenta_id = coalesce(l.cuenta_id, m.c1), cuenta_codigo = case when l.cuenta_id is null and m.c1 is not null then m.cod1 else l.cuenta_codigo end,
   cuenta2_id = case when m.v2 is not null then m.c2 end, valor2 = m.v2,
   cuenta3_id = case when m.v3 is not null then m.c3 end, valor3 = m.v3,
   cuenta4_id = case when m.v4 is not null then m.c4 end, valor4 = m.v4,

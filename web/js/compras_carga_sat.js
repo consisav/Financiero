@@ -26,11 +26,11 @@
     [/^turismo pasaje/, 'turismo_pasaje'], [/^timbre/, 'timbre_prensa'], [/^bomberos/, 'bomberos'], [/^tasa municipal/, 'tasa_municipal'],
     [/^bebidas no alcohol/, 'bebidas_no_alcohol'], [/^bebidas/, 'bebidas_alcohol'], [/^tabaco/, 'tabaco'], [/^cemento/, 'cemento'],
     [/^tarifa portuaria/, 'tarifa_portuaria'], [/^clasificacion/, 'clasificacion'],
-    [/^cuenta (de )?gastos? 2$/, 'cuenta2_codigo'], [/^cuenta (de )?gastos? 3$/, 'cuenta3_codigo'], [/^cuenta (de )?gastos? 4$/, 'cuenta4_codigo'], [/^cuenta (de )?diferencia/, 'cuenta_diferencia_codigo'],
-    [/^valor ?2$/, 'valor2'], [/^valor ?3$/, 'valor3'], [/^valor ?4$/, 'valor4'], [/^valor (de )?diferencia/, 'valor_diferencia'], [/^cuenta/, 'cuenta_codigo'], [/^observacion/, 'observaciones']
+    [/^cuenta (de )?gastos? 1$/, 'cuenta1_codigo'], [/^cuenta (de )?gastos? 2$/, 'cuenta2_codigo'], [/^cuenta (de )?gastos? 3$/, 'cuenta3_codigo'], [/^cuenta (de )?gastos? 4$/, 'cuenta4_codigo'], [/^cuenta (de )?(diferencia|gastos? 5$)/, 'cuenta_diferencia_codigo'],
+    [/^valor ?1$/, 'valor1'], [/^valor ?2$/, 'valor2'], [/^valor ?3$/, 'valor3'], [/^valor ?4$/, 'valor4'], [/^valor (de )?diferencia|^valor ?5$/, 'valor_diferencia'], [/^cuenta/, 'cuenta_codigo'], [/^observacion/, 'observaciones']
   ];
-  // Distribución de gastos por varias cuentas (script 583): cuenta y valor de gasto 2, 3, 4 y diferencia.
-  const DIST = [['cuenta2_id', 'valor2', 'Cuenta gasto 2', 'Valor 2'], ['cuenta3_id', 'valor3', 'Cuenta gasto 3', 'Valor 3'], ['cuenta4_id', 'valor4', 'Cuenta gasto 4', 'Valor 4'], ['cuenta_diferencia_id', 'valor_diferencia', 'Cuenta diferencia', 'Valor diferencia']];
+  // Distribución de gastos por varias cuentas (scripts 583 y 590): cuenta y valor de gasto 1, 2, 3, 4 y diferencia, como en el sistema anterior.
+  const DIST = [['cuenta1_id', 'valor1', 'Cuenta gasto 1', 'Valor 1'], ['cuenta2_id', 'valor2', 'Cuenta gasto 2', 'Valor 2'], ['cuenta3_id', 'valor3', 'Cuenta gasto 3', 'Valor 3'], ['cuenta4_id', 'valor4', 'Cuenta gasto 4', 'Valor 4'], ['cuenta_diferencia_id', 'valor_diferencia', 'Cuenta diferencia', 'Valor diferencia']];
   const NUMEROS = ['gran_total', 'iva', 'petroleo', 'turismo_hospedaje', 'turismo_pasaje', 'timbre_prensa', 'bomberos', 'tasa_municipal', 'bebidas_alcohol', 'tabaco', 'cemento', 'bebidas_no_alcohol', 'tarifa_portuaria'];
   const ESPECIALES = [['petroleo', 'Petróleo'], ['turismo_hospedaje', 'Turismo hospedaje'], ['turismo_pasaje', 'Turismo pasaje'], ['timbre_prensa', 'Timbre prensa'], ['bomberos', 'Bomberos'], ['tasa_municipal', 'Tasa municipal'], ['bebidas_alcohol', 'Bebidas alcohol'], ['bebidas_no_alcohol', 'Bebidas no alcohol'], ['tabaco', 'Tabaco'], ['cemento', 'Cemento'], ['tarifa_portuaria', 'Tarifa portuaria']];
   const normal = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -126,7 +126,7 @@
         r.observaciones = x.observaciones || pr?.observaciones || null;
         // Distribución que trae el archivo: el código se busca en el catálogo; si no existe, queda en Otras columnas.
         DIST.forEach(([kc, kv, tc]) => {
-          const cod = String(x[kc.replace('_id', '_codigo')] ?? '').trim();
+          const cod0 = String(x[kc.replace('_id', '_codigo')] ?? '').trim(), cod = cod0 === '0' ? '' : cod0; // «0» = sin cuenta, como en el sistema anterior.
           delete r[kc.replace('_id', '_codigo')];
           if (!cod && x[kv] == null) return;
           const c = cod && (cuentas.find((y) => y.codigo === cod) || cuentas.find((y) => y.codigo.replace(/\./g, '') === cod.replace(/\./g, '')));
@@ -592,7 +592,7 @@
     function filaDist(l, cc) {
       const base = fmt.redondear(Number(l.gran_total || 0) - Number(l.iva || 0));
       const rep = fmt.redondear(DIST.reduce((t, [, kv]) => t + Number(l[kv] || 0), 0));
-      const et = { cuenta2_id: '2', cuenta3_id: '3', cuenta4_id: '4', cuenta_diferencia_id: 'Dif.' };
+      const et = { cuenta1_id: '1', cuenta2_id: '2', cuenta3_id: '3', cuenta4_id: '4', cuenta_diferencia_id: 'Dif.' };
       const chip = (e, c, v, tit) => `<span class="sat-dist-chip" title="${esc(tit)}"><i>${e}</i> ${esc(c || '—')} <b>${fmt.monto(v)}</b></span>`;
       const resto = fmt.redondear(base - rep);
       return `<div class="sat-dist-fila">${resto ? chip('Gral.', cc?.codigo || l.cuenta_codigo, resto, `Cuenta general: ${cc ? `${cc.codigo} · ${cc.nombre}` : 'sin cuenta'}`) : ''}${DIST.filter(([kc, kv]) => Number(l[kv])).map(([kc, kv, tc]) => { const c = contable(l[kc]); return chip(et[kc], c?.codigo, Number(l[kv]), `${tc}: ${c ? `${c.codigo} · ${c.nombre}` : 'sin cuenta'}`); }).join('')}</div>`;
@@ -742,7 +742,7 @@
           if (rep > base) { err.textContent = `La distribución (Q ${fmt.monto(rep)}) pasa de la base de la factura (Q ${fmt.monto(base)}).`; t.value = ld[k] != null && Number(ld[k]) ? Number(ld[k]).toFixed(2) : ''; t.focus(); return; }
         }
         const r = await sb.from(TABLA).update({ [k]: val }).eq('id', ld.id);
-        if (r.error) { err.textContent = /cuenta2_id|valor2|cuenta3_id|valor3|cuenta4_id|valor4|diferencia/.test(r.error.message) && /column|columna|schema/i.test(r.error.message) ? 'Falta ejecutar en Supabase el script 583_carga_sat_varias_cuentas.sql.' : window.UI.traducirError(r.error); return; }
+        if (r.error) { err.textContent = /cuenta1_id|valor1/.test(r.error.message) && /column|columna|schema/i.test(r.error.message) ? 'Falta ejecutar en Supabase el script 590_carga_sat_cuenta_gasto_1.sql.' : /cuenta2_id|valor2|cuenta3_id|valor3|cuenta4_id|valor4|diferencia/.test(r.error.message) && /column|columna|schema/i.test(r.error.message) ? 'Falta ejecutar en Supabase el script 583_carga_sat_varias_cuentas.sql.' : window.UI.traducirError(r.error); return; }
         ld[k] = val; invalidarPropuesta([ld.id]); return pintar();
       }
       if (t.matches('[data-accion=fecha-poliza]')) { fechaPoliza = t.value; return; }
