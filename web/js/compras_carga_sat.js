@@ -209,7 +209,9 @@
       paramCarga = pcr?.error ? null : pcr?.data || null;
       txs = tr?.error ? [] : (tr?.data || []).filter((x) => x.estado !== 'INACTIVO');
       cargas = c.data || []; cajas = (k.data || []).filter((x) => x.activa !== false); contables = (cc || []).filter((x) => x.movimiento); centros = ce;
-      await abrir(cargas.find((x) => x.id === id) || cargas[0] || null);
+      // Carga pedida desde otra pantalla (Definición de Cajas o Parámetros de cargas).
+      let pedida = null; try { pedida = Number(sessionStorage.getItem('fin.carga-sat')) || null; sessionStorage.removeItem('fin.carga-sat'); } catch { /* sin almacenamiento */ }
+      await abrir(cargas.find((x) => x.id === (id || pedida)) || cargas[0] || null);
     }
     async function abrir(c) {
       const t = ++turno;

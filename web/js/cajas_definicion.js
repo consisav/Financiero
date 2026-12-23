@@ -22,6 +22,8 @@
     const f = { estado: 'TODAS' };
     let cajas = [], caja = null, nueva = false, contables = [], centros = [], cuentas = [], transacciones = [], usuarios = [], tipos = [], ultimo = new Map(), buscar = '';
     let sinScript = false;
+    // Cargas de facturas SAT aplicadas en la caja (script 587); null = falta el script.
+    let cargasSat = [], sinCargas = false;
 
     const contable = (id) => contables.find((x) => x.id === id);
     const centro = (id) => centros.find((x) => x.id === id);
@@ -79,8 +81,10 @@
       pintar();
     }
     async function cargarTipos() {
-      tipos = [];
+      tipos = []; cargasSat = []; sinCargas = false;
       if (!caja) return;
+      const cs = await sb.rpc('cargas_sat_por_caja', { p_loc: ctx.sel.loc, p_caja: caja.id });
+      if (cs.error) sinCargas = /cargas_sat_por_caja|schema cache|does not exist|function/i.test(cs.error.message); else cargasSat = cs.data || [];
       const { data, error } = await sb.from('caja_tipos_gasto').select('*').eq('caja_id', caja.id).order('orden');
       if (!error) tipos = (data || []).map((x) => ({ tipo_gasto: x.tipo_gasto, cuenta_id: x.cuenta_id }));
     }
@@ -168,6 +172,15 @@
                     <td>${ctx.admin ? `<button type="button" class="icono-boton" data-quitar-tipo="${i}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</td></tr>`; }).join('')
                     || `<tr><td colspan="4" class="tk-vacio">Sin tipos de gasto.${ctx.admin && c ? ' Usa «Cargar cuentas» o «Agregar».' : ''}</td></tr>`}</tbody></table></div>
               </section>
+              ${c ? `<section class="bm-bloque dc-cargas">
+                <h3 class="ta-col-titulo"><i class="ti ti-file-import" aria-hidden="true"></i> Cargas de facturas SAT aplicadas <small>${cargasSat.length}</small>
+                  <span class="dc-tipos-acc"><small class="dc-cargas-tot">${cargasSat.length ? `${cargasSat.reduce((a, x) => a + x.facturas, 0)} facturas · Q ${fmt.monto(cargasSat.reduce((a, x) => a + Number(x.total || 0), 0))}` : ''}</small></span></h3>
+                <div class="pc-lineas dc-cargas-tabla"><table><thead><tr><th class="num">Carga</th><th>Archivo · fecha</th><th>Subcajas</th><th class="num">Facturas</th><th class="num">Total</th><th></th></tr></thead>
+                  <tbody>${cargasSat.map((x) => `<tr><td class="num fuerte">${x.numero ?? ''}</td><td title="${esc(x.archivo || '')}"><span class="dc-cargas-arch">${esc(x.archivo || '')}</span><small>${esc(fmt.fechaDia(x.fecha))}</small></td>
+                    <td title="${x.asignada ? 'Subcaja asignada a la carga' : 'Subcajas donde están sus facturas'}">${esc(x.subcajas || '')}${x.asignada ? ' <i class="ti ti-link" aria-hidden="true"></i>' : ''}</td><td class="num">${x.facturas}</td><td class="num">${fmt.monto(x.total)}</td>
+                    <td><a class="rp-enlace" href="#/compras/carga-facturas-sat" data-accion="ver-carga" data-carga="${x.carga_id}" title="Abrir la carga en Compras › Carga Facturas SAT">Ver</a></td></tr>`).join('')
+                    || `<tr><td colspan="6" class="tk-vacio">${sinCargas ? 'Falta ejecutar en Supabase el script 587_cargas_sat_por_caja.sql.' : 'Ninguna carga de facturas SAT tiene facturas en esta caja.'}</td></tr>`}</tbody></table></div>
+              </section>` : ''}
               <section class="bm-bloque bm-control dc-control">
                 <h3 class="ta-col-titulo"><i class="ti ti-shield-check" aria-hidden="true"></i> Control</h3>
                 <dl>
@@ -323,6 +336,7 @@
       if (a === 'nueva') { caja = null; nueva = true; tipos = []; pintarLista(); return pintarFicha(); }
       if (a === 'cancelar') { nueva = false; return consultar(); }
       if (a === 'operar' && caja) guardarSesion('fin.caja', String(caja.id));
+      if (a === 'ver-carga') { guardarSesion('fin.carga-sat', ac.dataset.carga); return; }
       const form = ctx.pDet.querySelector('.dc-form');
       if (a === 'agregar-tipo' && form) { const x = leer(form); tipos.push({ tipo_gasto: '', cuenta_id: null }); pintarFicha({ ...(caja || {}), ...x.v, ...x.extra }); return ctx.pDet.querySelector('tr[data-tipo]:last-child [data-campo=tipo_gasto]')?.focus(); }
       if (a === 'cargar-cuentas' && form) return cargarCuentas(form);

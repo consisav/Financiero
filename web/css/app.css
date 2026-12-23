@@ -10468,3 +10468,21 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .satc .satc-tc .sat-c-cta input { width: 112px !important; } .satc .satc-tc .sat-c-cta small, .satc .satc-tc .sat-c-cta span + small { max-width: 120px !important; }
 .satc .satc-tc .sat-c-clas select { width: 100%; }
 .satc .satc-tc tfoot td { overflow: hidden; }
+/* Definición de Cajas · cargas SAT aplicadas (script 587) */
+.dc-cargas .ta-col-titulo { display: flex; align-items: center; gap: 8px; }
+.dc-cargas-tot { color: var(--suave); font-weight: 600; font-size: 12px; }
+.dc-cargas-tabla { max-height: 170px; overflow: auto; }
+.dc-cargas-tabla table { table-layout: fixed; width: 100%; }
+.dc-cargas-tabla th:nth-child(1) { width: 46px; } .dc-cargas-tabla th:nth-child(3) { width: 64px; } .dc-cargas-tabla th:nth-child(4) { width: 58px; }
+.dc-cargas-tabla th:nth-child(5) { width: 88px; } .dc-cargas-tabla th:nth-child(6) { width: 34px; }
+.dc-cargas-tabla td small { display: block; font-size: 11px; color: var(--suave); }
+.dc-cargas-tabla td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 3px; padding-bottom: 3px; }
+.dc-cargas-arch { display: block; overflow: hidden; text-overflow: ellipsis; }
+/* Parámetros de cargas · cajas chicas con cargas aplicadas */
+.pcg-cajas { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--borde); display: grid; gap: 5px; max-height: 190px; overflow: auto; }
+.pcg-cajas-t { font-size: 12px; font-weight: 700; color: var(--suave); display: inline-flex; gap: 5px; align-items: center; }
+.pcg-caja { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; padding: 5px 9px; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; color: var(--texto); background: var(--panel); }
+.pcg-caja:hover { border-color: var(--acento); background: var(--acento-fondo); }
+.pcg-caja b { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcg-caja small { grid-row: 2; font-size: 11.5px; color: var(--suave); }
+.pcg-caja i { grid-row: 1 / 3; grid-column: 2; align-self: center; color: var(--acento); }

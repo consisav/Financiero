@@ -49,7 +49,7 @@
     if (!empresas.some((x) => x.id === elegida)) elegida = empresas.some((x) => x.id === yo.localidad_id) ? yo.localidad_id : empresas[0]?.id || null;
     if (!elegida) { panel.innerHTML = '<p class="vacio">No tienes acceso a ninguna empresa.</p>'; return; }
 
-    let emp = null, guardado = null, heredado = null, variasGrupo = null, datos = { ...BASE }, cajas = [], transacciones = [], cuentas = [], centros = [];
+    let emp = null, guardado = null, heredado = null, variasGrupo = null, datos = { ...BASE }, cajasCargas = null, cajas = [], transacciones = [], cuentas = [], centros = [];
     async function cargar() {
       emp = empresas.find((x) => x.id === elegida);
       emp.org = orgs.find((x) => x.id === emp.organizacion_id);
@@ -78,7 +78,10 @@
       guardado = p.data || null;
       heredado = null; variasGrupo = null;
       // Parámetros efectivos: los heredados de otra empresa y el grupo que activa varias cuentas (script 584).
-      const h = await sb.rpc('parametros_carga_de', { p_loc: elegida });
+      const [h, cc] = await Promise.all([sb.rpc('parametros_carga_de', { p_loc: elegida }), sb.rpc('cargas_sat_por_caja', { p_loc: elegida })]);
+      // Cajas chicas con cargas aplicadas (script 587), agrupadas por caja.
+      cajasCargas = null;
+      if (!cc.error) { const m = new Map(); (cc.data || []).forEach((x) => { const g = m.get(x.caja_id) || { id: x.caja_id, codigo: x.caja, nombre: x.caja_nombre, cargas: 0, facturas: 0, total: 0 }; g.cargas++; g.facturas += x.facturas; g.total += Number(x.total || 0); m.set(x.caja_id, g); }); cajasCargas = [...m.values()]; }
       if (!h.error && h.data?.varias_cuentas && h.data.varias_cuentas_de && h.data.varias_cuentas_de !== elegida) variasGrupo = empresas.find((x) => x.id === h.data.varias_cuentas_de) || { codigo: '', nombre_comercial: 'otra empresa del grupo' };
       if (!guardado) {
         if (!h.error && h.data?.localidad_id && h.data.localidad_id !== elegida) heredado = empresas.find((x) => x.id === h.data.localidad_id) || { codigo: '', nombre_comercial: 'otra empresa de la organización' };
@@ -136,6 +139,10 @@
               `<option value="${x.id}" ${x.id === datos.caja_id ? 'selected' : ''}>${esc(String(x.codigo ?? ''))} · ${esc(x.nombre)}</option>`).join('')}</select></label>
               <p class="pcg-nota">La subcaja (período) se elige en cada carga. ${cajas.length ? '' : 'La empresa no tiene cajas chicas activas.'}</p>`
               : '<p class="pcg-nota">Cada factura se registra como compra con su cuenta por pagar.</p>'}
+            ${cajasCargas ? `<div class="pcg-cajas"><span class="pcg-cajas-t"><i class="ti ti-history" aria-hidden="true"></i> Cajas chicas con cargas aplicadas <small>${cajasCargas.length}</small></span>
+              ${cajasCargas.length ? cajasCargas.map((g) => `<a class="pcg-caja" href="#/caja-bancos/definicion-cajas" data-accion="ver-caja" data-caja="${g.id}" title="Ver la definición de la caja y sus cargas">
+                <b>Caja ${esc(String(g.codigo))} · ${esc(g.nombre || '')}</b><small>${g.cargas} ${g.cargas === 1 ? 'carga' : 'cargas'} · ${g.facturas} fact. · Q ${Number(g.total).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</small><i class="ti ti-chevron-right" aria-hidden="true"></i></a>`).join('')
+                : '<p class="pcg-nota">Ninguna carga de la empresa tiene facturas en una caja chica.</p>'}</div>` : ''}
           </section>
           <section class="pg-b">
             <h3><i class="ti ti-adjustments" aria-hidden="true"></i> Alcance</h3>
@@ -199,6 +206,12 @@
     panel.addEventListener('click', async (e) => {
       const a = e.target.closest('[data-accion]');
       if (!a) return;
+      if (a.dataset.accion === 'ver-caja') {
+        // Abre Definición de Cajas en esta empresa con la caja elegida.
+        try { sessionStorage.setItem('fin.caja', a.dataset.caja); } catch { /* sin almacenamiento */ }
+        const s = window.BANCOS?.seleccion; if (s) { s.loc = elegida; s.org = emp?.organizacion_id || s.org; }
+        return;
+      }
       if (a.dataset.accion === 'descartar') { datos = { ...BASE, ...(guardado || {}) }; panel.querySelector('.pcm-error').textContent = ''; pintar(); return; }
       if (a.dataset.accion !== 'guardar') return;
       const err = panel.querySelector('.pcm-error');
