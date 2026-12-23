@@ -9029,6 +9029,17 @@ select.cxa-edit.cxa-txt { width: auto; max-width: 100%; }
 .satc-seg input { margin: 0; accent-color: var(--acento); }
 .satc-caja { display: flex; align-items: flex-end; gap: 8px; }
 .satc-caja .campo { margin: 0; } .satc-caja .campo select { height: 30px; min-width: 170px; }
+.satc-caja .satc-suc input { height: 30px; width: 74px; text-align: center; font-weight: 700; }
+.satc-caja .satc-tx select { min-width: 0; width: 220px; }
+/* Caja chica con sucursal y transacción: botones del archivo solo con ícono, selectores más cortos y el período en la subcaja. */
+.satc-compacta { gap: 10px; }
+.satc-compacta .satc-archivo { padding-right: 10px; }
+.satc-compacta .satc-arch-txt { min-width: 120px; max-width: 190px; }
+.satc-compacta .satc-archivo .boton { font-size: 0; gap: 0; padding: 6px 8px; } .satc-compacta .satc-archivo .boton .ti { font-size: 16px; }
+.satc-compacta .satc-destino > .satc-r { display: none; }
+.satc-compacta .satc-caja .campo select { min-width: 0; } .satc-compacta .satc-caja [data-accion=caja] { width: 170px; } .satc-compacta .satc-caja [data-accion=subcaja] { width: 130px; }
+.satc-compacta .satc-caja .satc-suc input { width: 62px; }
+.satc-compacta .satc-archivo { flex-shrink: 0; } .satc-compacta .satc-arch-txt { min-width: 110px; max-width: 150px; } .satc-compacta .satc-per { display: none; }
 .satc-per { display: flex; flex-direction: column; line-height: 1.2; padding: 0 4px; } .satc-per small { font-size: 11px; color: var(--tenue); } .satc-per b { font-size: 13px; white-space: nowrap; }
 .satc-nota { margin: 0; font-size: 12px; color: var(--suave); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .satc-ayuda { margin-left: auto; font-size: 12.5px; }

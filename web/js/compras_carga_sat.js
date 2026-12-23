@@ -142,7 +142,7 @@
     const { sb } = ctx;
     // En Facturación/Ventas la pantalla trabaja con las cargas de facturas emitidas (póliza de la carga); en Compras, con las recibidas.
     const V = !!(m && m.id === 'facturacion'), TIPO = V ? 'VENTAS' : 'COMPRAS', TABLA = V ? 'carga_sat_ventas_lineas' : 'carga_sat_lineas';
-    let paramCarga = null, cargas = [], carga = null, lineas = [], clasif = [], contables = [], cajas = [], periodos = [], abiertas = new Set(), filtro = 'TODAS', buscar = '', ocupado = false;
+    let paramCarga = null, txs = [], cargas = [], carga = null, lineas = [], clasif = [], contables = [], cajas = [], periodos = [], abiertas = new Set(), filtro = 'TODAS', buscar = '', ocupado = false;
     // Detalle contable (script 459): guardado por factura, en edición por factura, centros de costo y póliza de la carga de ventas.
     let guardados = new Map(), edicion = new Map(), centros = [], poliza = null, falta459 = false, fechaPoliza = '';
     // Clasificación masiva: facturas marcadas y los valores elegidos en la barra.
@@ -176,16 +176,19 @@
       const t = ++turno;
       if (!ctx.sel.loc) { pintar(); return; }
       const loc = ctx.sel.loc;
-      const [c, k, cc, ce, pcr] = await Promise.all([
+      const [c, k, cc, ce, pcr, tr] = await Promise.all([
         sb.from('cargas_sat').select('*').eq('localidad_id', loc).eq('tipo_carga', TIPO).order('numero', { ascending: false }).limit(200),
         sb.from('cajas_chicas').select('id, codigo, nombre, activa').eq('localidad_id', loc).order('codigo'),
         ctx.cuentasContables(loc),
         leerCentros(loc),
         // Parámetros de cargas (script 580): destino y caja que se proponen en cada carga nueva.
-        V ? Promise.resolve({ data: null }) : sb.rpc('parametros_carga_de', { p_loc: loc })
+        V ? Promise.resolve({ data: null }) : sb.rpc('parametros_carga_de', { p_loc: loc }),
+        // Transacciones con número de sucursal (script 581): la carga a caja chica elige la de su sucursal.
+        V ? Promise.resolve({ data: [] }) : sb.from('transacciones_contables').select('id, numero, descripcion, estado, sucursal').eq('localidad_id', loc).order('numero')
       ]);
       if (t !== turno) return;
       paramCarga = pcr?.error ? null : pcr?.data || null;
+      txs = tr?.error ? [] : (tr?.data || []).filter((x) => x.estado !== 'INACTIVO');
       cargas = c.data || []; cajas = (k.data || []).filter((x) => x.activa !== false); contables = (cc || []).filter((x) => x.movimiento); centros = ce;
       await abrir(cargas.find((x) => x.id === id) || cargas[0] || null);
     }
@@ -265,6 +268,7 @@
       const per = periodos.find((x) => x.id === carga?.caja_periodo_id);
       const cajaId = per?.caja_id || carga?._caja || '';
       const destinoCaja = !!(carga && (carga.caja_periodo_id || carga._destino === 'CAJA'));
+      const txSuc = txs.filter((x) => carga?.sucursal != null && x.sucursal === carga.sucursal || x.id === carga?.transaccion_id);
       const fijo = !ed || !carga || gen > 0;
       const vis = visibles();
       const visEd = vis.filter(editable);
@@ -282,7 +286,7 @@
           </header>
           <p class="modal-error tk-error" role="alert"></p>
 
-          <section class="satc-banda">
+          <section class="satc-banda ${!V && destinoCaja ? 'satc-compacta' : ''}">
             <div class="satc-archivo">
               <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
               <div class="satc-arch-txt"><span class="satc-r">Archivo SAT</span><b title="${esc(carga?.archivo || '')}">${esc(carga?.archivo || 'Ningún archivo cargado')}</b><small>${carga ? `${lineas.length} facturas · ${esc(fmt.fechaDia ? fmt.fechaDia(carga.fecha) : carga.fecha)} · ${esc(carga.usuario || '')}` : '.xls, .xlsx o .csv de «Consulta de DTE» en la Agencia Virtual'}</small></div>
@@ -299,7 +303,9 @@
             </div>
             ${destinoCaja ? `<div class="satc-caja">
               <label class="campo"><span>Caja</span><select data-accion="caja" ${fijo ? 'disabled' : ''}><option value="">Elige la caja</option>${cajas.map((x) => `<option value="${x.id}" ${String(cajaId) === String(x.id) ? 'selected' : ''}>${esc(String(x.codigo))} · ${esc(x.nombre || '')}</option>`).join('')}</select></label>
-              <label class="campo"><span>Subcaja</span><select data-accion="subcaja" ${fijo || !cajaId ? 'disabled' : ''}><option value="">Elige la subcaja</option>${periodos.filter((x) => x.estado !== 'LIQUIDADA' || x.id === carga?.caja_periodo_id).map((x) => `<option value="${x.id}" ${carga?.caja_periodo_id === x.id ? 'selected' : ''}>Subcaja ${x.numero}</option>`).join('')}</select></label>
+              <label class="campo" title="${per ? `Período: ${MESES[per.mes] || per.mes} ${per.anio}` : ''}"><span>Subcaja</span><select data-accion="subcaja" ${fijo || !cajaId ? 'disabled' : ''}><option value="">Elige la subcaja</option>${periodos.filter((x) => x.estado !== 'LIQUIDADA' || x.id === carga?.caja_periodo_id).map((x) => `<option value="${x.id}" ${carga?.caja_periodo_id === x.id ? 'selected' : ''}>Subcaja ${x.numero}</option>`).join('')}</select></label>
+              ${txs.some((x) => x.sucursal != null) || carga?.sucursal != null ? `<label class="campo satc-suc" title="Sucursal a la que pertenecen las facturas de la carga"><span>Sucursal</span><input type="number" min="1" step="1" data-accion="sucursal" value="${carga?.sucursal ?? ''}" placeholder="—" ${fijo ? 'disabled' : ''}></label>
+              <label class="campo satc-tx" title="Transacciones de la sucursal (Contabilidad › Objetos contables › Transacciones)"><span>Transacción</span><select data-accion="transaccion" ${fijo || carga?.sucursal == null ? 'disabled' : ''}><option value="">${carga?.sucursal == null ? 'Indica la sucursal' : txSuc.length ? 'Elige la transacción' : 'Sin transacciones para la sucursal'}</option>${txSuc.map((x) => `<option value="${x.id}" ${carga?.transaccion_id === x.id ? 'selected' : ''}>${esc(x.descripcion)} · ${x.numero}</option>`).join('')}</select></label>` : ''}
               <span class="satc-per"><small>Período</small><b>${per ? `${MESES[per.mes] || per.mes} ${per.anio}` : '—'}</b></span>
             </div>` : '<p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>'}`}
             <details class="satc-ayuda"><summary title="Instrucciones"><i class="ti ti-help-circle" aria-hidden="true"></i> Instrucciones</summary><ol>${V ? `
@@ -627,6 +633,22 @@
         } else carga._destino = 'CAJA';
         return pintar();
       }
+      if (t.matches('[data-accion=sucursal]') && carga) {
+        const n = t.value ? Number(t.value) : null;
+        if (n != null && (!Number.isInteger(n) || n < 1)) { ctx.pDet.querySelector('.tk-error').textContent = 'La sucursal debe ser un número entero mayor que cero (1, 2, 3…).'; t.focus(); return; }
+        // Si la sucursal tiene una sola transacción, queda elegida.
+        const deSuc = txs.filter((x) => n != null && x.sucursal === n);
+        const tx = deSuc.some((x) => x.id === carga.transaccion_id) ? carga.transaccion_id : deSuc.length === 1 ? deSuc[0].id : null;
+        const r = await sb.from('cargas_sat').update({ sucursal: n, transaccion_id: tx }).eq('id', carga.id);
+        if (r.error) { ctx.pDet.querySelector('.tk-error').textContent = /sucursal|transaccion_id/.test(r.error.message) ? 'Falta ejecutar en Supabase el script 582_carga_sat_sucursal_transaccion.sql.' : window.UI.traducirError(r.error); return; }
+        carga.sucursal = n; carga.transaccion_id = tx; return pintar();
+      }
+      if (t.matches('[data-accion=transaccion]') && carga) {
+        const id = t.value ? Number(t.value) : null;
+        const r = await sb.from('cargas_sat').update({ transaccion_id: id }).eq('id', carga.id);
+        if (r.error) { ctx.pDet.querySelector('.tk-error').textContent = window.UI.traducirError(r.error); return; }
+        carga.transaccion_id = id; return pintar();
+      }
       if (t.matches('[data-accion=caja]') && carga) { carga._caja = t.value; await leerPeriodos(Number(t.value) || null); return pintar(); }
       if (t.matches('[data-accion=subcaja]') && carga) {
         const id = t.value ? Number(t.value) : null;
@@ -723,6 +745,7 @@
       if (b.dataset.accion === 'generar' || b.dataset.accion === 'reversar') {
         const gen = b.dataset.accion === 'generar';
         const per = periodos.find((x) => x.id === carga.caja_periodo_id);
+        if (gen && carga.caja_periodo_id && txs.some((x) => x.sucursal != null) && !carga.transaccion_id) { ctx.pDet.querySelector('.tk-error').textContent = 'Indica la sucursal y la transacción de la carga antes de generar las facturas.'; return; }
         if (!confirm(gen ? `¿Generar las facturas pendientes y clasificadas ${per ? `en la subcaja ${per.numero}` : 'como compras'}?` : '¿Reversar las facturas generadas por esta carga? Se quitan las compras o documentos de caja que no tengan partida, pagos ni liquidación.')) return;
         ocupado = true; pintar();
         const { data, error: er } = await sb.rpc(gen ? 'generar_facturas_sat' : 'reversar_facturas_sat', { p_carga: carga.id });
