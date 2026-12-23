@@ -249,6 +249,15 @@
       }
       pintar();
     }
+    // Transacciones de una sucursal (Objetos contables › Transacciones, script 581). Si ninguna tiene esa sucursal,
+    // se ofrecen las generales (sin sucursal), o todas si la empresa aún no numera sus transacciones por sucursal.
+    function txsDe(n, incluir) {
+      const deSuc = txs.filter((x) => x.sucursal === n);
+      const base = deSuc.length ? deSuc : txs.some((x) => x.sucursal == null) ? txs.filter((x) => x.sucursal == null) : txs;
+      const lista = base.concat(txs.filter((x) => x.id === incluir && !base.includes(x)));
+      const compras = (x) => /COMP|GAST|CAJA/i.test(x.descripcion || '') ? 0 : 1;
+      return lista.slice().sort((a, b) => compras(a) - compras(b) || String(a.descripcion || '').localeCompare(String(b.descripcion || ''), 'es'));
+    }
     // Carga nueva: propone el destino y la caja de los Parámetros de cargas; la sucursal y la transacción se piden antes de cargar el archivo.
     async function nuevoBorrador(t) {
       borrador = {};
@@ -302,8 +311,8 @@
       const per = periodos.find((x) => x.id === cg.caja_periodo_id);
       const cajaId = per?.caja_id || cg._caja || '';
       const destinoCaja = !!(cg.caja_periodo_id || cg._destino === 'CAJA');
-      const pideSuc = txs.some((x) => x.sucursal != null) || cg.sucursal != null;
-      const txSuc = txs.filter((x) => cg.sucursal != null && x.sucursal === cg.sucursal || x.id === cg.transaccion_id);
+      const txSuc = cg.sucursal == null ? txs.filter((x) => x.id === cg.transaccion_id) : txsDe(cg.sucursal, cg.transaccion_id);
+      const txGeneral = cg.sucursal != null && !txs.some((x) => x.sucursal === cg.sucursal);
       const fijo = !ed || gen > 0;
       const vis = visibles();
       const visEd = vis.filter(editable);
@@ -337,10 +346,10 @@
               </div>
             </div>
             ${destinoCaja ? `<div class="satc-caja">
+              <label class="campo satc-suc" title="Sucursal a la que pertenecen las facturas de la carga"><span>Sucursal *</span><input type="number" min="1" step="1" data-accion="sucursal" value="${cg.sucursal ?? ''}" placeholder="—" ${fijo ? 'disabled' : ''}></label>
+              <label class="campo satc-tx" title="Transacciones de la sucursal (Contabilidad › Objetos contables › Transacciones)"><span>Transacción *</span><select data-accion="transaccion" ${fijo || cg.sucursal == null ? 'disabled' : ''}><option value="">${cg.sucursal == null ? 'Indica la sucursal' : txSuc.length ? (txGeneral ? 'Elige la transacción (generales)' : 'Elige la transacción') : 'Sin transacciones'}</option>${txSuc.map((x) => `<option value="${x.id}" ${cg.transaccion_id === x.id ? 'selected' : ''}>${esc(x.descripcion)} · ${x.numero}</option>`).join('')}</select></label>
               <label class="campo"><span>Caja</span><select data-accion="caja" ${fijo ? 'disabled' : ''}><option value="">Elige la caja</option>${cajas.map((x) => `<option value="${x.id}" ${String(cajaId) === String(x.id) ? 'selected' : ''}>${esc(String(x.codigo))} · ${esc(x.nombre || '')}</option>`).join('')}</select></label>
               <label class="campo" title="${per ? `Período: ${MESES[per.mes] || per.mes} ${per.anio}` : ''}"><span>Subcaja</span><select data-accion="subcaja" ${fijo || !cajaId ? 'disabled' : ''}><option value="">Elige la subcaja</option>${periodos.filter((x) => x.estado !== 'LIQUIDADA' || x.id === cg.caja_periodo_id).map((x) => `<option value="${x.id}" ${cg.caja_periodo_id === x.id ? 'selected' : ''}>Subcaja ${x.numero}</option>`).join('')}</select></label>
-              ${pideSuc ? `<label class="campo satc-suc" title="Sucursal a la que pertenecen las facturas de la carga"><span>Sucursal</span><input type="number" min="1" step="1" data-accion="sucursal" value="${cg.sucursal ?? ''}" placeholder="—" ${fijo ? 'disabled' : ''}></label>
-              <label class="campo satc-tx" title="Transacciones de la sucursal (Contabilidad › Objetos contables › Transacciones)"><span>Transacción</span><select data-accion="transaccion" ${fijo || cg.sucursal == null ? 'disabled' : ''}><option value="">${cg.sucursal == null ? 'Indica la sucursal' : txSuc.length ? 'Elige la transacción' : 'Sin transacciones para la sucursal'}</option>${txSuc.map((x) => `<option value="${x.id}" ${cg.transaccion_id === x.id ? 'selected' : ''}>${esc(x.descripcion)} · ${x.numero}</option>`).join('')}</select></label>` : ''}
               <span class="satc-per"><small>Período</small><b>${per ? `${MESES[per.mes] || per.mes} ${per.anio}` : '—'}</b></span>
             </div>` : '<p class="satc-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada factura se registra como compra: cuenta de la factura (o la de gastos del proveedor), IVA por cobrar y cuenta por pagar.</p>'}`}
             <details class="satc-ayuda"><summary title="Instrucciones"><i class="ti ti-help-circle" aria-hidden="true"></i> Instrucciones</summary><ol>${V ? `
@@ -612,7 +621,7 @@
       if (faltan.length) { error.textContent = `Al archivo le faltan columnas de la SAT: ${faltan.join(', ')}.`; return; }
       // Carga nueva a caja chica en una empresa con transacciones por sucursal: primero la sucursal y la transacción.
       const cg = !V && !carga ? borrador : null;
-      if (cg && cg._destino === 'CAJA' && txs.some((x) => x.sucursal != null) && !cg.transaccion_id) { error.textContent = 'Indica la sucursal y la transacción de la carga antes de cargar el archivo.'; return; }
+      if (cg && cg._destino === 'CAJA' && txs.length && (cg.sucursal == null || !cg.transaccion_id)) { error.textContent = 'Indica la sucursal y la transacción de la carga antes de cargar el archivo.'; return; }
       ocupado = true; pintar();
       try {
         const r = await guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: file.name, datos, cajaPeriodo: !V ? (carga ? (!lineas.length ? carga.caja_periodo_id : null) : borrador.caja_periodo_id || null) : null, tipo: TIPO, cuentas: contables,
@@ -733,7 +742,7 @@
         ctx.pDet.querySelector('.tk-error').textContent = '';
         // Si la sucursal tiene una sola transacción, queda elegida.
         const cg = carga || borrador;
-        const deSuc = txs.filter((x) => n != null && x.sucursal === n);
+        const deSuc = n != null ? txsDe(n) : [];
         const tx = deSuc.some((x) => x.id === cg.transaccion_id) ? cg.transaccion_id : deSuc.length === 1 ? deSuc[0].id : null;
         if (!carga) { borrador.sucursal = n; borrador.transaccion_id = tx; return pintar(); }
         const r = await sb.from('cargas_sat').update({ sucursal: n, transaccion_id: tx }).eq('id', carga.id);
