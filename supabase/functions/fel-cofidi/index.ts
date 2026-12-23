@@ -36,9 +36,26 @@ function base64Utf8(texto: string): string {
 function nombreSecreto(prefijo: string, nombre: string, ambiente: string, empresa: string): string {
   return `${prefijo}_${nombre}_${String(ambiente || "PRODUCCION").toUpperCase()}_${String(empresa).replace(/-/g, "_")}`;
 }
+// Nombre normalizado: mayúsculas, cualquier separador como «_», PRUEBA = PRUEBAS (al escribirlo en Secrets se cuelan
+// guiones, espacios o minúsculas).
+function normalizar(n: string): string {
+  return n.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/_PRUEBA_/g, "_PRUEBAS_").replace(/^_+|_+$/g, "");
+}
 function secreto(nombre: string): string | undefined {
+  // Primero el nombre exacto; si no, uno que solo difiera en mayúsculas o separadores.
+  let v = Deno.env.get(nombre);
+  if (!v) {
+    const buscado = normalizar(nombre);
+    const k = Object.keys(Deno.env.toObject()).find((n) => normalizar(n) === buscado);
+    if (k) v = Deno.env.get(k);
+  }
   // Sin espacios ni saltos de línea al inicio o al final (se cuelan al pegar el valor en Secrets).
-  return (Deno.env.get(nombre) || "").trim() || undefined;
+  return (v || "").trim() || undefined;
+}
+// Nombres (nunca valores) de los secretos con el prefijo, para mostrar cuáles existen cuando falta uno.
+function nombresConPrefijo(prefijo: string): string[] {
+  const p = normalizar(prefijo) + "_";
+  return Object.keys(Deno.env.toObject()).filter((n) => normalizar(n).startsWith(p)).sort();
 }
 
 Deno.serve(async (req) => {
@@ -72,7 +89,12 @@ Deno.serve(async (req) => {
     const nUsr = nombreSecreto(pref, "USUARIO", cx.ambiente, loc.codigo);
     const requestor = secreto(nReq);
     const user = secreto(nUsr);
-    if (!requestor || !user) return await falla(`Faltan los secretos de la empresa ${loc.codigo} en ${cx.ambiente}: crea ${nReq} y ${nUsr} en Supabase (Edge Functions › Secrets).`);
+    if (!requestor || !user) {
+      const hay = nombresConPrefijo(pref);
+      const falta = [!requestor ? nReq : null, !user ? nUsr : null].filter(Boolean).join(" y ");
+      return await falla(`Faltan los secretos de la empresa ${loc.codigo} en ${cx.ambiente}: crea ${falta} en Supabase (Edge Functions › Secrets). `
+        + (hay.length ? `Secretos ${pref} que sí existen: ${hay.join(", ")}.` : `No existe ningún secreto que empiece con ${pref}_ en este proyecto.`));
+    }
 
     // Datos según el tipo de conexión del sistema anterior: 1 certificar (Data1 identificador, Data2 XML, Data3 no. interno),
     // 2 anular (Data1 identificador, Data2 XML), 3 consultar (Data1 no. interno).
