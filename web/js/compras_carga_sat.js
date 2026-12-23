@@ -322,7 +322,7 @@
       ctx.pDet.innerHTML = `
         <div class="tk-form ta-form bm-form vf-form sat-form satc">
           <header class="satc-cab">
-            <div class="satc-id"><small>Facturas ${V ? 'emitidas' : 'recibidas'} del portal SAT · ${esc(ctx.localidad(ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${carga ? `Carga ${carga.numero}` : 'Nueva carga'}${carga ? ` <span class="pc-marca ${carga.estado === 'GENERADA' ? 'definitiva' : 'pendiente'}">${carga.estado === 'GENERADA' ? (V ? 'Con póliza' : 'Generada') : 'Cargada'}</span>` : ''}</h2></div>
+            <div class="satc-id"><small>Facturas ${V ? 'emitidas' : 'recibidas'} del portal SAT · ${esc(ctx.localidad(ctx.sel.loc)?.codigo || '')} ${esc(ctx.localidad(ctx.sel.loc)?.nombre_comercial || '')}</small><h2>${carga ? `Carga ${carga.numero}` : 'Nueva carga'}${carga ? ` <span class="pc-marca ${carga.estado === 'GENERADA' ? 'definitiva' : 'pendiente'}">${carga.estado === 'GENERADA' ? (V ? 'Con póliza' : 'Generada') : 'Cargada'}</span>${marcaMigrada()}` : ''}</h2></div>
             <ol class="satc-pasos">${(V ? [['Cargar archivo'], ['Revisar el detalle contable'], ['Generar póliza']] : [['Cargar archivo'], ['Revisar y clasificar'], ['Generar facturas']]).map(([t, i], n) => `<li class="${p > n + 1 ? 'hecho' : p === n + 1 ? 'actual' : ''}"><b>${p > n + 1 ? '<i class="ti ti-check" aria-hidden="true"></i>' : n + 1}</b><span>${t}</span></li>`).join('<li class="satc-sep" aria-hidden="true"></li>')}</ol>
             <div class="satc-acc">
               ${cargas.length ? `<label class="campo sat-cargas"><span>Carga</span><select data-accion="carga">${!carga ? '<option value="">Nueva carga</option>' : ''}${cargas.map((x) => `<option value="${x.id}" ${carga?.id === x.id ? 'selected' : ''}>${x.numero} · ${esc(fmt.fechaDia ? fmt.fechaDia(x.fecha) : x.fecha)} · ${esc((x.archivo || '').slice(0, 40))}</option>`).join('')}</select></label>` : ''}
@@ -431,7 +431,7 @@
         <td class="num">${l.moneda && l.moneda !== 'GTQ' ? `<small>${esc(l.moneda)}</small>` : ''}${fmt.monto(l.gran_total)}</td>
         <td class="num">${fmt.monto(l.iva)}</td>
         <td class="sat-c-clas">${ed ? `<select data-c="clasificacion_id"><option value="">—</option>${clasif.map((x) => `<option value="${x.id}" ${l.clasificacion_id === x.id ? 'selected' : ''} title="${esc(x.nombre)}">${esc(sigla(x))} · ${esc(x.nombre)}</option>`).join('')}</select>` : `<span title="${esc(k?.nombre || '')}">${esc(k ? `${sigla(k)} · ${k.nombre}` : l.clasificacion || '')}</span>`}</td>
-        <td class="sat-c-cta">${ed ? `<input list="sat-cuentas" data-c="cuenta" value="${esc(cc ? cc.codigo : l.cuenta_codigo || '')}" placeholder="Cuenta del proveedor" title="${esc(cc?.nombre || '')}">` : `<span title="${esc(cc?.nombre || '')}">${esc(cc ? cc.codigo : l.cuenta_codigo || '')}</span>`}${cc ? `<small>${esc(cc.nombre)}</small>` : ''}</td>
+        <td class="sat-c-cta">${ed ? `<input list="sat-cuentas" data-c="cuenta" value="${esc(cc ? cc.codigo : l.cuenta_codigo || '')}" placeholder="Cuenta del proveedor" title="${esc(cc?.nombre || '')}">` : `<span title="${esc(cc?.nombre || '')}">${esc(cc ? cc.codigo : l.cuenta_codigo || '')}</span>`}${cc ? `<small>${esc(cc.nombre)}</small>` : ''}${conDist(l) ? filaDist(l, cc) : ''}</td>
         <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span>${(() => { const u = cajasCarga?.lineas?.find((x) => x.id === l.id); const s = u && cajasCarga.subcajas.find((x) => x.periodo_id === u.periodo_id); return s ? `<i class="ti ti-cash sat-dc-marca" title="En la caja ${esc(String(s.caja))} · subcaja ${s.numero} (${MESES[s.mes] || s.mes} ${s.anio})" aria-label="En caja chica"></i>` : ''; })()}${conDist(l) ? '<i class="ti ti-arrows-split sat-dc-marca" title="Gasto distribuido en varias cuentas" aria-label="Gasto distribuido en varias cuentas"></i>' : ''}${guardados.has(l.id) ? '<i class="ti ti-list-details sat-dc-marca" title="Con detalle contable editado" aria-label="Con detalle contable editado"></i>' : ''}${l.compra_id ? `<a href="#/compras/facturas-compra/${l.compra_id}" class="sat-enlace">Ver</a>` : ''}</td>
       </tr>${ab ? `<tr class="sat-detalle"><td colspan="2"></td><td colspan="${COLS - 2}">${detalle(l, ed)}</td></tr>` : ''}`;
     }
@@ -579,6 +579,24 @@
       pintar();
     }
 
+    // Datos con que la carga llegó del sistema anterior (script 569): mes contable, transacción, póliza, usuario y facturas generadas.
+    function marcaMigrada() {
+      if (carga?.origen_anterior !== 'MIGRADO') return '';
+      const d = [carga.mes_contable_anterior && carga.anio_contable_anterior ? `Mes contable ${MESES[carga.mes_contable_anterior] || carga.mes_contable_anterior} ${carga.anio_contable_anterior}` : '',
+        carga.transaccion_anterior ? `Transacción ${carga.transaccion_anterior}` : '', carga.poliza_anterior ? `Póliza ${carga.poliza_anterior}` : '',
+        carga.facturas_generadas != null ? `Facturas generadas: ${carga.facturas_generadas ? 'sí' : 'no'}` : '',
+        carga.usuario_anterior ? `Cargó ${carga.usuario_anterior}${carga.fecha_anterior ? ` el ${String(carga.fecha_anterior).slice(0, 10).split('-').reverse().join('/')}` : ''}` : ''].filter(Boolean);
+      return ` <span class="pc-marca satc-mig" title="${esc(['Migrada del sistema anterior', ...d].join(' · '))}"><i class="ti ti-database-import" aria-hidden="true"></i> Migrada${d.length ? ` · ${esc(d.slice(0, 2).join(' · '))}` : ''}</span>`;
+    }
+    // Cuentas y valores de la distribución a la vista en la fila: la general con el resto de la base y las cuentas 2, 3, 4 y diferencia.
+    function filaDist(l, cc) {
+      const base = fmt.redondear(Number(l.gran_total || 0) - Number(l.iva || 0));
+      const rep = fmt.redondear(DIST.reduce((t, [, kv]) => t + Number(l[kv] || 0), 0));
+      const et = { cuenta2_id: '2', cuenta3_id: '3', cuenta4_id: '4', cuenta_diferencia_id: 'Dif.' };
+      const chip = (e, c, v, tit) => `<span class="sat-dist-chip" title="${esc(tit)}"><i>${e}</i> ${esc(c || '—')} <b>${fmt.monto(v)}</b></span>`;
+      const resto = fmt.redondear(base - rep);
+      return `<div class="sat-dist-fila">${resto ? chip('Gral.', cc?.codigo || l.cuenta_codigo, resto, `Cuenta general: ${cc ? `${cc.codigo} · ${cc.nombre}` : 'sin cuenta'}`) : ''}${DIST.filter(([kc, kv]) => Number(l[kv])).map(([kc, kv, tc]) => { const c = contable(l[kc]); return chip(et[kc], c?.codigo, Number(l[kv]), `${tc}: ${c ? `${c.codigo} · ${c.nombre}` : 'sin cuenta'}`); }).join('')}</div>`;
+    }
     function bloqueDist(l, ed) {
       const base = fmt.redondear(Number(l.gran_total || 0) - Number(l.iva || 0));
       const rep = fmt.redondear(DIST.reduce((t, [, kv]) => t + Number(l[kv] || 0), 0));
@@ -717,7 +735,7 @@
           val = c ? c.id : null;
         } else {
           const n = t.value.trim() === '' ? null : Number(t.value.replace(/,/g, ''));
-          if (n != null && (!Number.isFinite(n) || n < 0)) { err.textContent = 'Escribe un valor mayor o igual a cero.'; t.focus(); return; }
+          if (n != null && (!Number.isFinite(n) || (n < 0 && k !== 'valor_diferencia'))) { err.textContent = k === 'valor_diferencia' ? 'Escribe un número.' : 'Escribe un valor mayor o igual a cero.'; t.focus(); return; }
           val = n == null ? null : fmt.redondear(n);
           const base = fmt.redondear(Number(ld.gran_total || 0) - Number(ld.iva || 0));
           const rep = fmt.redondear(DIST.reduce((s, [, kv]) => s + (kv === k ? Number(val || 0) : Number(ld[kv] || 0)), 0));
