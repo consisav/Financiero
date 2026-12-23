@@ -759,6 +759,9 @@ window.MODULOS = [
         { subgrupo: 'FEL', icono: 'ti-file-certificate', pantallas: [
           { id: 'sat-tipos-dte', nombre: 'Tipos de DTE', icono: 'ti-file-certificate', descripcion: 'Documentos tributarios electrónicos (FACT, FCAM, FPEQ, FESP, NCRE, NDEB, NABN, RECI) y su efecto en el IVA.' },
           { id: 'sat-frases', nombre: 'Frases y escenarios', icono: 'ti-quote', descripcion: 'Frases que exige la SAT en los DTE según el régimen; se marcan las que aplican a la empresa.' }
+        ] },
+        { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
+          { id: 'sat-parametros-cargas', nombre: 'Parámetros de cargas', icono: 'ti-file-import', descripcion: 'Destino de las facturas cargadas (caja chica o compras directas), si aplica a sucursales, la transacción contable y las cuentas que aplican.' }
         ] }
       ],
       mantenimientos: [

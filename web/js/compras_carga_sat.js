@@ -142,7 +142,7 @@
     const { sb } = ctx;
     // En Facturación/Ventas la pantalla trabaja con las cargas de facturas emitidas (póliza de la carga); en Compras, con las recibidas.
     const V = !!(m && m.id === 'facturacion'), TIPO = V ? 'VENTAS' : 'COMPRAS', TABLA = V ? 'carga_sat_ventas_lineas' : 'carga_sat_lineas';
-    let cargas = [], carga = null, lineas = [], clasif = [], contables = [], cajas = [], periodos = [], abiertas = new Set(), filtro = 'TODAS', buscar = '', ocupado = false;
+    let paramCarga = null, cargas = [], carga = null, lineas = [], clasif = [], contables = [], cajas = [], periodos = [], abiertas = new Set(), filtro = 'TODAS', buscar = '', ocupado = false;
     // Detalle contable (script 459): guardado por factura, en edición por factura, centros de costo y póliza de la carga de ventas.
     let guardados = new Map(), edicion = new Map(), centros = [], poliza = null, falta459 = false, fechaPoliza = '';
     // Clasificación masiva: facturas marcadas y los valores elegidos en la barra.
@@ -176,13 +176,16 @@
       const t = ++turno;
       if (!ctx.sel.loc) { pintar(); return; }
       const loc = ctx.sel.loc;
-      const [c, k, cc, ce] = await Promise.all([
+      const [c, k, cc, ce, pcr] = await Promise.all([
         sb.from('cargas_sat').select('*').eq('localidad_id', loc).eq('tipo_carga', TIPO).order('numero', { ascending: false }).limit(200),
         sb.from('cajas_chicas').select('id, codigo, nombre, activa').eq('localidad_id', loc).order('codigo'),
         ctx.cuentasContables(loc),
-        leerCentros(loc)
+        leerCentros(loc),
+        // Parámetros de cargas (script 580): destino y caja que se proponen en cada carga nueva.
+        V ? Promise.resolve({ data: null }) : sb.rpc('parametros_carga_de', { p_loc: loc })
       ]);
       if (t !== turno) return;
+      paramCarga = pcr?.error ? null : pcr?.data || null;
       cargas = c.data || []; cajas = (k.data || []).filter((x) => x.activa !== false); contables = (cc || []).filter((x) => x.movimiento); centros = ce;
       await abrir(cargas.find((x) => x.id === id) || cargas[0] || null);
     }
@@ -212,6 +215,11 @@
       carga = c; lineas = todas; periodos = pers; abiertas = new Set(); marcadas = new Set();
       guardados = new Map(); edicion = new Map(); poliza = pol; falta459 = sin459; fechaPoliza = '';
       dets.forEach((d) => { const id = d.compra_linea_id || d.venta_linea_id; if (!guardados.has(id)) guardados.set(id, []); guardados.get(id).push(d); });
+      // Carga sin subcaja ni facturas generadas: propone el destino y la caja de los Parámetros de cargas.
+      if (!V && c && !c.caja_periodo_id && c._destino === undefined && paramCarga?.destino === 'CAJA_CHICA' && !todas.some((l) => l.generado)) {
+        c._destino = 'CAJA';
+        if (paramCarga.caja_id && cajas.some((x) => x.id === paramCarga.caja_id)) { c._caja = String(paramCarga.caja_id); await leerPeriodos(paramCarga.caja_id); if (t !== turno) return; }
+      }
       pintar();
     }
     async function leerCentros(loc) {
