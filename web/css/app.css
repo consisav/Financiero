@@ -10445,3 +10445,26 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .pcg-alc > span { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--tenue); white-space: nowrap; }
 .pcg-alc .pcg-seg-sm { flex: 1; } .pcg-alc .pcg-seg-sm label b { font-size: 12.5px; padding: 5px 8px; white-space: nowrap; }
 .pcg-grupo { margin: -2px 0 8px; color: var(--acento); }
+/* Carga SAT · cajas donde se aplicó la carga (script 586) */
+.satc-cajas { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); min-width: 0; }
+.satc-cajas > .satc-r { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; color: var(--acento); font-weight: 700; }
+.satc-cajas-l { display: flex; gap: 8px; flex: 1; min-width: 0; overflow: hidden; }
+.satc-cj { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px; border: 1px solid var(--borde); border-radius: 999px; background: var(--panel); font-size: 12px; white-space: nowrap; min-width: 0; }
+.satc-cj.asig { border-color: var(--acento); background: var(--acento-fondo); }
+.satc-cj b { font-weight: 600; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+.satc-cj i { font-style: normal; color: var(--suave); } .satc-cj em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.satc-cj .rp-enlace { padding: 0; font-size: 12px; } .satc-cj-ok { color: var(--acento); font-weight: 600; }
+.satc-cj-nada { font-size: 12.5px; color: var(--suave); } .satc-cj-res { font-size: 12.5px; color: var(--suave); white-space: nowrap; } .satc-cj-res b { color: var(--texto); }
+/* Carga SAT de compras: todas las columnas a la vista, sin scroll horizontal */
+.satc .satc-tc { overflow-x: hidden; }
+.satc .satc-tc > table { table-layout: fixed; width: 100%; }
+.satc .satc-tc > table > thead th:nth-child(1) { width: 30px; } .satc .satc-tc > table > thead th:nth-child(2) { width: 28px; }
+.satc .satc-tc > table > thead th:nth-child(3) { width: 21%; } .satc .satc-tc > table > thead th:nth-child(5) { width: 92px; }
+.satc .satc-tc > table > thead th:nth-child(6) { width: 80px; } .satc .satc-tc > table > thead th:nth-child(7) { width: 150px; }
+.satc .satc-tc > table > thead th:nth-child(8) { width: 250px; } .satc .satc-tc > table > thead th:nth-child(9) { width: 118px; }
+.satc .satc-tc > table > tbody > tr:not(.sat-detalle) > td { overflow: hidden; text-overflow: ellipsis; }
+.satc .satc-tc > table > tbody > tr > td:nth-child(3) b, .satc .satc-tc > table > tbody > tr > td:nth-child(4) b { max-width: 60%; }
+.satc .satc-tc > table > tbody > tr > td:nth-child(3) small, .satc .satc-tc > table > tbody > tr > td:nth-child(4) small { max-width: 38%; }
+.satc .satc-tc .sat-c-cta input { width: 112px !important; } .satc .satc-tc .sat-c-cta small, .satc .satc-tc .sat-c-cta span + small { max-width: 120px !important; }
+.satc .satc-tc .sat-c-clas select { width: 100%; }
+.satc .satc-tc tfoot td { overflow: hidden; }
