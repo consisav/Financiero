@@ -25,8 +25,12 @@
     [/^iva/, 'iva'], [/^fecha (de )?anulacion/, 'fecha_anulacion'], [/anulad/, 'anulada'], [/^petroleo/, 'petroleo'], [/^turismo hospedaje/, 'turismo_hospedaje'],
     [/^turismo pasaje/, 'turismo_pasaje'], [/^timbre/, 'timbre_prensa'], [/^bomberos/, 'bomberos'], [/^tasa municipal/, 'tasa_municipal'],
     [/^bebidas no alcohol/, 'bebidas_no_alcohol'], [/^bebidas/, 'bebidas_alcohol'], [/^tabaco/, 'tabaco'], [/^cemento/, 'cemento'],
-    [/^tarifa portuaria/, 'tarifa_portuaria'], [/^clasificacion/, 'clasificacion'], [/^cuenta/, 'cuenta_codigo'], [/^observacion/, 'observaciones']
+    [/^tarifa portuaria/, 'tarifa_portuaria'], [/^clasificacion/, 'clasificacion'],
+    [/^cuenta (de )?gastos? 2$/, 'cuenta2_codigo'], [/^cuenta (de )?gastos? 3$/, 'cuenta3_codigo'], [/^cuenta (de )?gastos? 4$/, 'cuenta4_codigo'], [/^cuenta (de )?diferencia/, 'cuenta_diferencia_codigo'],
+    [/^valor ?2$/, 'valor2'], [/^valor ?3$/, 'valor3'], [/^valor ?4$/, 'valor4'], [/^valor (de )?diferencia/, 'valor_diferencia'], [/^cuenta/, 'cuenta_codigo'], [/^observacion/, 'observaciones']
   ];
+  // Distribución de gastos por varias cuentas (script 583): cuenta y valor de gasto 2, 3, 4 y diferencia.
+  const DIST = [['cuenta2_id', 'valor2', 'Cuenta gasto 2', 'Valor 2'], ['cuenta3_id', 'valor3', 'Cuenta gasto 3', 'Valor 3'], ['cuenta4_id', 'valor4', 'Cuenta gasto 4', 'Valor 4'], ['cuenta_diferencia_id', 'valor_diferencia', 'Cuenta diferencia', 'Valor diferencia']];
   const NUMEROS = ['gran_total', 'iva', 'petroleo', 'turismo_hospedaje', 'turismo_pasaje', 'timbre_prensa', 'bomberos', 'tasa_municipal', 'bebidas_alcohol', 'tabaco', 'cemento', 'bebidas_no_alcohol', 'tarifa_portuaria'];
   const ESPECIALES = [['petroleo', 'Petróleo'], ['turismo_hospedaje', 'Turismo hospedaje'], ['turismo_pasaje', 'Turismo pasaje'], ['timbre_prensa', 'Timbre prensa'], ['bomberos', 'Bomberos'], ['tasa_municipal', 'Tasa municipal'], ['bebidas_alcohol', 'Bebidas alcohol'], ['bebidas_no_alcohol', 'Bebidas no alcohol'], ['tabaco', 'Tabaco'], ['cemento', 'Cemento'], ['tarifa_portuaria', 'Tarifa portuaria']];
   const normal = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -88,7 +92,7 @@
   // Guarda las facturas leídas en una carga nueva (las que ya estaban, misma autorización, solo se actualizan sin perder lo
   // clasificado) y devuelve { id, filas, previas }. Si falla, la carga que quedó sin facturas se quita.
   // tipo VENTAS: facturas emitidas (cargas_sat.tipo_carga VENTAS y carga_sat_ventas_lineas, script 380), sin propuesta de clasificación.
-  async function guardar(sb, { org, loc, archivo, datos, cajaPeriodo = null, tipo = 'COMPRAS' }) {
+  async function guardar(sb, { org, loc, archivo, datos, cajaPeriodo = null, tipo = 'COMPRAS', cuentas = [] }) {
     const ventas = tipo === 'VENTAS', tabla = ventas ? 'carga_sat_ventas_lineas' : 'carga_sat_lineas';
     let creada = null;
     try {
@@ -120,6 +124,16 @@
         r.cuenta_codigo = conCta ? x.cuenta_codigo : null;
         r.cuenta_id = conCta ? null : pr?.cuenta_id || h?.cuenta_id || null;
         r.observaciones = x.observaciones || pr?.observaciones || null;
+        // Distribución que trae el archivo: el código se busca en el catálogo; si no existe, queda en Otras columnas.
+        DIST.forEach(([kc, kv, tc]) => {
+          const cod = String(x[kc.replace('_id', '_codigo')] ?? '').trim();
+          delete r[kc.replace('_id', '_codigo')];
+          if (!cod && x[kv] == null) return;
+          const c = cod && (cuentas.find((y) => y.codigo === cod) || cuentas.find((y) => y.codigo.replace(/\./g, '') === cod.replace(/\./g, '')));
+          if (cod && !c) { r.extras = { ...(r.extras || {}), [tc]: cod }; }
+          r[kc] = c ? c.id : null;
+          r[kv] = x[kv] == null || x[kv] === '' ? null : Number(x[kv]) || 0;
+        });
         return r;
       });
       const llaves = [...new Set(filas.flatMap((x) => Object.keys(x)))];
@@ -154,6 +168,9 @@
     const editable = (l) => !V && ctx.admin && !l.generado && vigente(l);
     const COLS = V ? 8 : 9;
     const polVig = () => !!(poliza && poliza.estado !== 'ANULADA');
+    // La distribución por varias cuentas se muestra en cargas a caja chica cuando los Parámetros de cargas la activan (o la factura ya la trae).
+    const conDist = (l) => DIST.some(([kc, kv]) => l[kc] || Number(l[kv]));
+    const distActiva = (l) => !V && !!carga && (carga.caja_periodo_id || carga._destino === 'CAJA') && (!!paramCarga?.aplica_varias_cuentas || conDist(l));
     // Lista para generar: clasificada y con cuenta (la de la fila o la del detalle contable editado).
     const lista = (l) => !!(l.clasificacion_id && (l.cuenta_id || guardados.has(l.id)));
     // El detalle se edita mientras la compra no se ha generado o, en ventas, mientras la carga no tiene póliza.
@@ -385,7 +402,7 @@
         <td class="num">${fmt.monto(l.iva)}</td>
         <td class="sat-c-clas">${ed ? `<select data-c="clasificacion_id"><option value="">—</option>${clasif.map((x) => `<option value="${x.id}" ${l.clasificacion_id === x.id ? 'selected' : ''} title="${esc(x.nombre)}">${esc(sigla(x))} · ${esc(x.nombre)}</option>`).join('')}</select>` : `<span title="${esc(k?.nombre || '')}">${esc(k ? `${sigla(k)} · ${k.nombre}` : l.clasificacion || '')}</span>`}</td>
         <td class="sat-c-cta">${ed ? `<input list="sat-cuentas" data-c="cuenta" value="${esc(cc ? cc.codigo : l.cuenta_codigo || '')}" placeholder="Cuenta del proveedor" title="${esc(cc?.nombre || '')}">` : `<span title="${esc(cc?.nombre || '')}">${esc(cc ? cc.codigo : l.cuenta_codigo || '')}</span>`}${cc ? `<small>${esc(cc.nombre)}</small>` : ''}</td>
-        <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span>${guardados.has(l.id) ? '<i class="ti ti-list-details sat-dc-marca" title="Con detalle contable editado" aria-label="Con detalle contable editado"></i>' : ''}${l.compra_id ? `<a href="#/compras/facturas-compra/${l.compra_id}" class="sat-enlace">Ver</a>` : ''}</td>
+        <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span>${conDist(l) ? '<i class="ti ti-arrows-split sat-dc-marca" title="Gasto distribuido en varias cuentas" aria-label="Gasto distribuido en varias cuentas"></i>' : ''}${guardados.has(l.id) ? '<i class="ti ti-list-details sat-dc-marca" title="Con detalle contable editado" aria-label="Con detalle contable editado"></i>' : ''}${l.compra_id ? `<a href="#/compras/facturas-compra/${l.compra_id}" class="sat-enlace">Ver</a>` : ''}</td>
       </tr>${ab ? `<tr class="sat-detalle"><td colspan="2"></td><td colspan="${COLS - 2}">${detalle(l, ed)}</td></tr>` : ''}`;
     }
     function diaDe(l) { return l.fecha_emision ? new Date(l.fecha_emision).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric' }) : ''; }
@@ -518,12 +535,28 @@
       pintar();
     }
 
+    function bloqueDist(l, ed) {
+      const base = fmt.redondear(Number(l.gran_total || 0) - Number(l.iva || 0));
+      const rep = fmt.redondear(DIST.reduce((t, [, kv]) => t + Number(l[kv] || 0), 0));
+      const gen = contable(l.cuenta_id);
+      return `<section class="sat-dist">
+        <h4><i class="ti ti-arrows-split" aria-hidden="true"></i> Distribución de los gastos por varias cuentas contables</h4>
+        <div class="sat-dist-g">
+          ${DIST.map(([kc, kv, tc, tv]) => { const c = contable(l[kc]); return `<div class="sat-dist-par">
+            <label class="campo"><span>${tc}</span><input list="sat-cuentas" data-dist="${kc}" value="${esc(c ? c.codigo : '')}" placeholder="Cuenta" title="${esc(c?.nombre || '')}" ${ed ? '' : 'disabled'}></label>
+            <label class="campo"><span>${tv}</span><input data-dist="${kv}" inputmode="decimal" value="${l[kv] != null && Number(l[kv]) ? Number(l[kv]).toFixed(2) : ''}" placeholder="0.00" ${ed ? '' : 'disabled'}></label>
+          </div>`; }).join('')}
+          <div class="sat-dist-resto ${rep > base ? 'mal' : ''}"><span>Cuenta general${gen ? ` · ${esc(gen.codigo)}` : ''}</span><b>Q ${fmt.monto(fmt.redondear(base - rep))}</b><small>Resto de la base Q ${fmt.monto(base)}</small></div>
+        </div>
+      </section>`;
+    }
     function detalle(l, ed) {
       const dato = (t, v) => `<div><span>${t}</span><b>${esc(v == null || v === '' ? '—' : String(v))}</b></div>`;
       const fh = (v) => v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala' }) : '';
       const esp = ESPECIALES.filter(([k]) => Number(l[k]));
       const extras = Object.entries(l.extras || {}).filter(([, v]) => v !== null && v !== '');
       return `<div class="sat-det">
+        ${distActiva(l) ? bloqueDist(l, ed) : ''}
         ${bloqueDC(l)}
         <div class="sat-det-g"><h4>Documento</h4>${dato('Autorización', l.numero_autorizacion)}${dato('Emisión', fh(l.fecha_emision))}${dato('Tipo', l.tipo_dte)}${dato('Estado', l.estado)}${dato('Anulada', l.anulada ? `Sí ${fh(l.fecha_anulacion)}` : 'No')}${dato('Moneda', l.moneda)}</div>
         <div class="sat-det-g"><h4>Emisor</h4>${dato('Clasificación emisor', l.clasificacion_emisor)}${dato('Exportación', l.exportacion)}${dato('Ubicación temporal', l.ubicacion_temporal)}${dato('Establecimiento', `${l.codigo_establecimiento || ''} ${l.nombre_establecimiento || ''}`.trim())}</div>
@@ -546,7 +579,7 @@
       if (faltan.length) { error.textContent = `Al archivo le faltan columnas de la SAT: ${faltan.join(', ')}.`; return; }
       ocupado = true; pintar();
       try {
-        const r = await guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: file.name, datos, cajaPeriodo: !V && carga && !lineas.length ? carga.caja_periodo_id : null, tipo: TIPO });
+        const r = await guardar(sb, { org: ctx.sel.org, loc: ctx.sel.loc, archivo: file.name, datos, cajaPeriodo: !V && carga && !lineas.length ? carga.caja_periodo_id : null, tipo: TIPO, cuentas: contables });
         // Una carga vacía anterior (todas sus facturas pasaron a esta) se quita.
         if (carga && carga.id !== r.id && !lineas.length) await sb.from('cargas_sat').delete().eq('id', carga.id);
         ocupado = false;
@@ -622,6 +655,29 @@
         return refrescarTotales(Number(b.dataset.dc));
       }
       if (t.dataset.dcc) return;
+      if (t.dataset.dist) {
+        const trd = t.closest('tr.sat-detalle')?.previousElementSibling;
+        const ld = trd && lineas.find((x) => x.id === Number(trd.dataset.l));
+        if (!ld) return;
+        const err = ctx.pDet.querySelector('.tk-error'); err.textContent = '';
+        const k = t.dataset.dist;
+        let val;
+        if (k.endsWith('_id')) {
+          const { v, c } = cuentaDe(t.value);
+          if (v && !c) { err.textContent = `La cuenta ${v} no es una cuenta de movimiento del catálogo de la empresa.`; t.focus(); return; }
+          val = c ? c.id : null;
+        } else {
+          const n = t.value.trim() === '' ? null : Number(t.value.replace(/,/g, ''));
+          if (n != null && (!Number.isFinite(n) || n < 0)) { err.textContent = 'Escribe un valor mayor o igual a cero.'; t.focus(); return; }
+          val = n == null ? null : fmt.redondear(n);
+          const base = fmt.redondear(Number(ld.gran_total || 0) - Number(ld.iva || 0));
+          const rep = fmt.redondear(DIST.reduce((s, [, kv]) => s + (kv === k ? Number(val || 0) : Number(ld[kv] || 0)), 0));
+          if (rep > base) { err.textContent = `La distribución (Q ${fmt.monto(rep)}) pasa de la base de la factura (Q ${fmt.monto(base)}).`; t.value = ld[k] != null && Number(ld[k]) ? Number(ld[k]).toFixed(2) : ''; t.focus(); return; }
+        }
+        const r = await sb.from(TABLA).update({ [k]: val }).eq('id', ld.id);
+        if (r.error) { err.textContent = /cuenta2_id|valor2|cuenta3_id|valor3|cuenta4_id|valor4|diferencia/.test(r.error.message) && /column|columna|schema/i.test(r.error.message) ? 'Falta ejecutar en Supabase el script 583_carga_sat_varias_cuentas.sql.' : window.UI.traducirError(r.error); return; }
+        ld[k] = val; invalidarPropuesta([ld.id]); return pintar();
+      }
       if (t.matches('[data-accion=fecha-poliza]')) { fechaPoliza = t.value; return; }
       if (t.matches('[data-accion=archivo]')) { const f = t.files?.[0]; if (f) subir(f); return; }
       if (t.matches('[data-accion=carga]')) return abrir(cargas.find((x) => x.id === Number(t.value)) || null);

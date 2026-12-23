@@ -7,7 +7,7 @@
 (function () {
   const { esc } = window.UI;
   const CAMPOS = ['destino', 'caja_id', 'aplica_sucursales', 'consultar_transaccion', 'transaccion_id', 'cuenta_gasto_id', 'cuenta_iva_id',
-    'cuenta_otros_impuestos_id', 'cuenta_proveedores_id', 'cuenta_caja_id', 'centro_costo_id'];
+    'cuenta_otros_impuestos_id', 'cuenta_proveedores_id', 'cuenta_caja_id', 'centro_costo_id', 'aplica_varias_cuentas'];
   const CUENTAS = [
     ['cuenta_gasto_id', 'Gasto / compra (subtotal)', 'Débito por la base de la factura.'],
     ['cuenta_iva_id', 'IVA crédito fiscal', 'Débito por el IVA de la factura.'],
@@ -16,7 +16,7 @@
     ['cuenta_caja_id', 'Caja chica (crédito)', 'Crédito por el total cuando la caja no tiene cuenta propia.', 'CAJA_CHICA']
   ];
   const BASE = { destino: 'COMPRAS', caja_id: null, aplica_sucursales: false, consultar_transaccion: true, transaccion_id: null, cuenta_gasto_id: null,
-    cuenta_iva_id: null, cuenta_otros_impuestos_id: null, cuenta_proveedores_id: null, cuenta_caja_id: null, centro_costo_id: null };
+    cuenta_iva_id: null, cuenta_otros_impuestos_id: null, cuenta_proveedores_id: null, cuenta_caja_id: null, centro_costo_id: null, aplica_varias_cuentas: false };
 
   async function todas(consulta) {
     const filas = [];
@@ -138,6 +138,7 @@
           <section class="pg-b">
             <h3><i class="ti ti-adjustments" aria-hidden="true"></i> Alcance</h3>
             ${interruptor('aplica_sucursales', 'Aplica a sucursales', 'Las demás empresas de la organización sin parámetros propios usan estos.')}
+            ${interruptor('aplica_varias_cuentas', 'Aplica varias cuentas contables', 'En la carga a caja chica, cada factura reparte el gasto en varias cuentas (gasto 2, 3, 4 y diferencia).')}
             ${interruptor('consultar_transaccion', 'Consultar la transacción contable', 'La transacción propone las cuentas; si está apagado, solo se usan las cuentas de la derecha.')}
             <label class="campo pcg-campo"><span>Transacción</span><select data-k="transaccion_id" ${dis || (datos.consultar_transaccion ? '' : 'disabled')}>${opcTx()}</select></label>
             <p class="pcg-nota">Orden: la transacción del proveedor, esta, la de la caja y la de Parámetros de compras.</p>
@@ -202,7 +203,7 @@
       const res = guardado
         ? await sb.from('parametros_cargas').update(fila).eq('id', guardado.id).select().single()
         : await sb.from('parametros_cargas').insert(fila).select().single();
-      if (res.error) { a.disabled = false; err.textContent = window.UI.traducirError(res.error); return; }
+      if (res.error) { a.disabled = false; err.textContent = /aplica_varias_cuentas/.test(res.error.message) ? 'Falta ejecutar en Supabase el script 583_carga_sat_varias_cuentas.sql.' : window.UI.traducirError(res.error); return; }
       guardado = res.data;
       heredado = null;
       datos = { ...BASE, ...guardado };
