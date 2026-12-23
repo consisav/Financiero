@@ -475,6 +475,13 @@
       lista = l.data || [];
       grupos = (o.data || []).map((x) => ({ o: x, locs: lista.filter((y) => y.organizacion_id === x.id) })).filter((g) => g.locs.length);
     }
+    // Empresas de varias organizaciones (script 578): agrupadas por organización.
+    if (!grupos && lista && new Set(lista.map((x) => x.organizacion_id)).size > 1) {
+      const desde = sb.__fromOriginal || sb.from.bind(sb);
+      const o = await desde('organizaciones').select('id, codigo, nombre').in('id', [...new Set(lista.map((x) => x.organizacion_id))]).order('codigo');
+      grupos = (o.data || []).map((x) => ({ o: x, locs: lista.filter((y) => y.organizacion_id === x.id) })).filter((g) => g.locs.length);
+      if (!grupos.length) grupos = null;
+    }
     if (!lista || lista.length < 2) return `<b title="${esc(nombre)}">${esc(nombre)}</b>`;
     const rolDe = (r) => (roles.find((x) => x.id === r) || {}).nombre || r;
     const opcion = (x) => `<option value="${x.id}" ${x.id === perfil.localidad_id ? 'selected' : ''}>${esc(x.nombre_comercial)} · ${esc(x.codigo)}${x.rol_id ? ` — ${esc(rolDe(x.rol_id))}` : ''}</option>`;

@@ -28,6 +28,11 @@
     const puedeModificar = (u) => admin && (global || ((u.rol_id !== 'superadministrador' || u.id === yo.id) && (!u.organizacion_id || u.organizacion_id === yo.organizacion_id)));
     // Eliminar usuarios: únicamente el Super Administrador Global (script 189), nunca a sí mismo ni a otro Global.
     const puedeEliminar = (u) => global && !!u && u.id !== yo.id && !u.es_global;
+    // Acceso a empresas de otras organizaciones (script 578): un administrador da o quita acceso a empresas de su
+    // organización (el Global, a cualquiera); el Super Administrador de una organización no recibe empresas de otra.
+    const puedeDarAcceso = (u) => admin && !!u && !u.es_global && u.rol_id !== 'superadministrador' && u.activo !== false;
+    const puedeQuitarAcceso = (u, idLoc) => admin && !!u && !u.es_global && u.rol_id !== 'superadministrador' &&
+      (global || (loc(idLoc) || {}).organizacion_id === yo.organizacion_id);
     const estado = { filas: [], sel: null, orgs: [], locs: [], filtroOrg: '', filtroLoc: '', buscar: '', firma: null, migrados: [], claveNueva: null };
 
     const [o, l] = await Promise.all([
@@ -69,7 +74,8 @@
     // Solo el Super Administrador Global ve usuarios de todas las organizaciones (y los que no tienen organización);
     // los demás, únicamente los de su organización.
     const deMiOrg = (u) => global || (!!yo.organizacion_id && (u.organizacion_id === yo.organizacion_id ||
-      (!u.organizacion_id && !!u.localidad_id && (loc(u.localidad_id) || {}).organizacion_id === yo.organizacion_id)));
+      (!u.organizacion_id && !!u.localidad_id && (loc(u.localidad_id) || {}).organizacion_id === yo.organizacion_id) ||
+      (!!estado.pe && estado.pe.some((x) => x.perfil_id === u.id && x.activo && orgDeLoc(x.localidad_id) === yo.organizacion_id))));
     // Usuario de una organización: su perfil es de ella o entra a alguna de sus empresas.
     const orgDeLoc = (id) => (loc(id) || {}).organizacion_id;
     const enOrg = (u) => !estado.filtroOrg || u.organizacion_id === Number(estado.filtroOrg) || orgDeLoc(u.localidad_id) === Number(estado.filtroOrg) ||
@@ -164,7 +170,11 @@
             </div>
             <dl class="us-ficha-datos">
               <div><dt>Empresa activa · rol</dt><dd>${u.organizacion_id ? `${(org(u.organizacion_id) || {}).codigo || ""} · ` : ''}${empresa(u.organizacion_id, u.localidad_id)} · ${esc(rol(u.rol_id, u))}</dd></div>
-              ${empresasDe(u).length > 1 ? `<div><dt>Empresas y roles</dt><dd class="us-roles">${empresasDe(u).map((x) => `<span class="${x.localidad_id === u.localidad_principal_id ? 'principal' : ''}" title="${x.localidad_id === u.localidad_principal_id ? 'Empresa principal' : ''}">${esc((loc(x.localidad_id) || {}).codigo || '')} ${esc(rol(x.rol_id))}</span>`).join('')}</dd></div>` : ''}
+              <div><dt>Empresas y roles</dt><dd class="us-roles">${empresasDe(u).map((x) => {
+                const l = loc(x.localidad_id);
+                const quitar = empresasDe(u).length > 1 && puedeQuitarAcceso(u, x.localidad_id);
+                return `<span class="${x.localidad_id === u.localidad_principal_id ? 'principal' : ''}" title="${l ? esc(`${l.codigo} · ${l.nombre_comercial}`) : 'Empresa de otra organización'}${x.localidad_id === u.localidad_principal_id ? ' (principal)' : ''}">${esc(l ? l.codigo : 'Otra org.')} ${esc(rol(x.rol_id))}${quitar ? `<button type="button" class="us-quitar" data-accion="quitar-acceso" data-loc="${x.localidad_id}" title="Quitar el acceso a ${esc(l ? l.codigo : 'esta empresa')}" aria-label="Quitar el acceso a ${esc(l ? l.codigo : 'esta empresa')}">×</button>` : ''}</span>`;
+              }).join('')}${puedeDarAcceso(u) ? '<button type="button" class="us-dar" data-accion="dar-acceso" title="Dar acceso a otra empresa u organización"><i class="ti ti-plus" aria-hidden="true"></i> Empresa</button>' : ''}</dd></div>
               <div><dt>Creado</dt><dd>${u.creado_en ? new Date(u.creado_en).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : '—'}</dd></div>
               <div><dt>Vence clave</dt><dd class="${vencida ? 'pc-rojo' : ''}">${fechaCorta(u.fecha_vence_clave) || '—'}</dd></div>
               <div><dt>Empleado</dt><dd>${esc(u.empleado) || '—'}</dd></div>
@@ -394,10 +404,58 @@
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) throw new Error('Escribe un correo válido.');
           const nombre = String(d.nombre || '').trim();
           const { data, error } = await sb.rpc('crear_usuario', { p_correo: correo, p_nombre: nombre, p_localidad: d.localidad_id, p_rol: d.rol_id, p_usuario: String(d.usuario || '').trim() || null });
+          if (error && /Ya existe (otro usuario con el código|un usuario con el correo)/.test(error.message || '') && d.rol_id !== 'superadministrador') {
+            // Ya está registrado (quizá en otra organización): es el mismo usuario, se le da acceso a esta empresa.
+            const l = loc(Number(d.localidad_id));
+            const texto = String(error.message).replace(/: usa otro correo\.?$/, '.');
+            if (!confirm(`${texto}\n\n¿Darle acceso a ese usuario en la empresa ${l ? `${l.codigo} · ${l.nombre_comercial}` : ''} con el rol ${rol(d.rol_id)}?\nSigue siendo el mismo usuario (mismo correo y clave) y elige la empresa al entrar.`)) throw new Error(texto);
+            const r = await sb.rpc('dar_acceso_usuario', { p_correo: correo, p_localidad: Number(d.localidad_id), p_rol: d.rol_id, p_usuario: String(d.usuario || '').trim() || null });
+            if (r.error) throw new Error(r.error.code === 'PGRST202' ? 'Falta ejecutar en Supabase el script 578 (usuarios en varias organizaciones).' : window.UI.traducirError(r.error));
+            window.FIN.aviso(`${r.data} ya tiene acceso a ${l ? l.codigo : 'la empresa'}`);
+            const ex = await sb.from('perfiles').select('id').eq('correo', correo).maybeSingle();
+            await cargar(ex.data?.id);
+            return;
+          }
           if (error) throw new Error(error.code === 'PGRST202' ? 'Falta ejecutar en Supabase el script 390 (crear usuarios).' : window.UI.traducirError(error));
           estado.claveNueva = { nombre, correo, clave: data };
           const nuevo = await sb.from('perfiles').select('id').eq('correo', correo).maybeSingle();
           await cargar(nuevo.data?.id);
+        }
+      });
+    }
+
+    // Dar acceso a un usuario ya registrado a otra empresa (de su organización o de otra), con su rol en ella (script 578).
+    function formAcceso(u) {
+      const tiene = new Set(empresasDe(u).map((x) => x.localidad_id));
+      const orgs = estado.orgs.filter((x) => global || x.id === yo.organizacion_id);
+      const rolesAcceso = roles.filter((r) => r.activo !== false && r.id !== 'superadministrador' && (r.id !== 'administrador' || superAdmin));
+      const orgIni = Number(estado.filtroOrg) || (orgs[0] || {}).id;
+      formulario({
+        titulo: `Dar acceso a ${u.usuario || u.nombre || u.correo}`,
+        valores: { organizacion_id: orgIni, rol_id: u.rol_id !== 'superadministrador' ? u.rol_id : '' },
+        campos: [
+          { nombre: 'organizacion_id', etiqueta: 'Organización', tipo: 'select-numero', requerido: true,
+            opciones: orgs.map((x) => ({ valor: x.id, texto: `${x.codigo} · ${x.nombre}` })) },
+          { nombre: 'localidad_id', etiqueta: 'Empresa', tipo: 'select-numero', requerido: true, opciones: [] },
+          { nombre: 'rol_id', etiqueta: 'Rol en esa empresa', tipo: 'select', requerido: true,
+            opciones: rolesAcceso.map((r) => ({ valor: r.id, texto: r.nombre })) }
+        ],
+        alPreparar: (form) => {
+          const selOrg = form.elements.organizacion_id;
+          const selLoc = form.elements.localidad_id;
+          const llenar = (idOrg) => {
+            const lista = estado.locs.filter((x) => x.organizacion_id === Number(idOrg));
+            selLoc.innerHTML = '<option value="">Seleccionar…</option>' + lista.map((x) =>
+              `<option value="${x.id}">${esc(x.codigo)} · ${esc(x.nombre_comercial)}${tiene.has(x.id) ? ' (ya tiene acceso: cambia su rol)' : ''}</option>`).join('');
+          };
+          llenar(orgIni);
+          selOrg.addEventListener('change', () => llenar(selOrg.value));
+        },
+        alGuardar: async (d) => {
+          const { data, error } = await sb.rpc('dar_acceso_usuario', { p_correo: u.correo, p_localidad: Number(d.localidad_id), p_rol: d.rol_id, p_usuario: u.usuario || null });
+          if (error) throw new Error(error.code === 'PGRST202' ? 'Falta ejecutar en Supabase el script 578 (usuarios en varias organizaciones).' : window.UI.traducirError(error));
+          window.FIN.aviso(`${data} ya tiene acceso a ${(loc(Number(d.localidad_id)) || {}).codigo || 'la empresa'}`);
+          await cargar(u.id);
         }
       });
     }
@@ -407,6 +465,17 @@
       if (accion) {
         const a = accion.dataset.accion;
         if (a === 'modificar') formUsuario(estado.sel);
+        if (a === 'dar-acceso') formAcceso(estado.sel);
+        if (a === 'quitar-acceso') {
+          const u = estado.sel; const idLoc = Number(accion.dataset.loc); const l = loc(idLoc);
+          if (!confirm(`¿Quitar a ${u.nombre || u.correo} el acceso a la empresa ${l ? `${l.codigo} · ${l.nombre_comercial}` : idLoc}?\n\nEl usuario no se elimina: conserva sus demás empresas.`)) return;
+          accion.disabled = true;
+          const { error } = await sb.rpc('quitar_acceso_usuario', { p_perfil: u.id, p_localidad: idLoc });
+          if (error) { accion.disabled = false; window.FIN.aviso(error.code === 'PGRST202' ? 'Falta ejecutar en Supabase el script 578 (usuarios en varias organizaciones).' : window.UI.traducirError(error)); return; }
+          window.FIN.aviso(`Acceso a ${l ? l.codigo : 'la empresa'} quitado`);
+          await cargar(u.id);
+          return;
+        }
         if (a === 'nuevo-usuario') formNuevo();
         if (a === 'actualizar') { await cargar(); window.FIN.aviso('Datos actualizados'); }
         if (a === 'cerrar-clave') { estado.claveNueva = null; pintar(); }
