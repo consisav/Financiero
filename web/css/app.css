@@ -10499,3 +10499,18 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .sat-dist-chip.ant { border-style: dashed; }
 .sat-dist-chip em { font-style: normal; color: var(--suave); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 .sat-ga { font-weight: 600; color: var(--texto); margin-left: 6px; }
+/* Carga SAT · distribución en columnas, como en el sistema anterior */
+.satc .satc-tc.satc-dg > table > thead th { width: auto !important; }
+.satc .satc-tc.satc-dg { font-size: 12px; }
+.satc .satc-dg .satc-dg-grupo th { text-align: center; font-size: 11px; color: var(--primario, #1d4ed8); border-bottom: 1px dashed var(--borde); padding: 2px 4px; }
+.satc .satc-dg .satc-dg-grupo th:first-child, .satc .satc-dg .satc-dg-grupo th:last-child { border-bottom: 0; }
+.satc .satc-dg th.satc-dg-c, .satc .satc-dg th.satc-dg-v { font-size: 10px; white-space: normal; line-height: 1.15; padding-left: 3px; padding-right: 3px; }
+.satc .satc-dg td.satc-dg-c, .satc .satc-dg td.satc-dg-v { padding: 2px 2px; font-variant-numeric: tabular-nums; }
+.satc .satc-dg td.satc-dg-c input, .satc .satc-dg td.satc-dg-v input { width: 100% !important; min-width: 0; padding: 3px 3px; font-size: 12px; border-color: color-mix(in srgb, var(--borde) 100%, #64748b 25%); }
+.satc .satc-dg td.satc-dg-v input { text-align: right; }
+.satc .satc-dg td.satc-dg-c:nth-of-type(odd), .satc .satc-dg td.satc-dg-v { background: color-mix(in srgb, var(--primario, #1d4ed8) 3%, transparent); }
+.satc .satc-dg td.ant { color: var(--suave); font-style: italic; }
+.satc .satc-dg .sat-c-cta input { width: 100% !important; }
+.satc .satc-dg .sat-c-cta small { max-width: 100% !important; }
+.satc .satc-dg td:nth-child(3) b, .satc .satc-dg td:nth-child(4) b { max-width: 100% !important; }
+.satc .satc-dg td:nth-child(3) small, .satc .satc-dg td:nth-child(4) small { display: block; max-width: 100% !important; }
