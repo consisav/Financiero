@@ -14,7 +14,8 @@
       anio_actual: anio, mes_actual: h.getMonth() + 1,
       inicio_periodo_actual: `${anio}-01-01`, fin_periodo_actual: `${anio}-12-31`,
       inicio_periodo_fiscal: `${anio}-01-01`, fin_periodo_fiscal: `${anio}-12-31`,
-      aplicar_iva: true, incluir_centros_costo: false, migracion_bancos: 'MANUAL',
+      aplicar_iva: true, incluir_centros_costo: false, incluir_sucursales: false, migracion_bancos: 'MANUAL',
+      migracion_compras_anterior: 'A', migracion_ventas_anterior: 'A',
       impuesto1: 12, nombre_impuesto1: 'IVA', impuesto2: 5, nombre_impuesto2: 'ISR',
       impuesto3: 0, nombre_impuesto3: 'OTRO', impuesto4: 10, nombre_impuesto4: 'INGUAT',
       idp_super: 4.7, idp_regular: 4.6, idp_diesel: 1.3,
@@ -65,6 +66,13 @@
   const mes = (n, p, et) => `<label class="campo-linea"><span>${et}</span><select name="${n}">${MESES.map((m, i) => `<option value="${i + 1}" ${p[n] === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`;
   const campoGrupo = ([n, et, tipo], p) => tipo === 'd' ? fecha(n, p, et)
     : tipo === 'n' ? numero(n, p, et) : tipo === 'i' ? numero(n, p, et, '1') : texto(n, p, et);
+  // Modo de migración como botones segmentados. Compras y ventas guardan el código del sistema anterior
+  // (A automática, P personalizada, M manual); bancos guarda MANUAL o AUTOMATICA.
+  const modo = (n, valor, titulo, opciones) => `
+    <div class="pg-modo" role="radiogroup" aria-label="${titulo}">
+      <span>${titulo}</span>
+      <div class="pg-seg">${opciones.map(([val, et]) => `<label><input type="radio" name="${n}" value="${val}" ${val === valor ? 'checked' : ''}><b>${et}</b></label>`).join('')}</div>
+    </div>`;
   const casilla = (n, p, et) => `<label class="casilla-linea"><input type="checkbox" name="${n}" ${p[n] ? 'checked' : ''}> ${et}</label>`;
 
   window.PANTALLAS = window.PANTALLAS || {};
@@ -138,7 +146,7 @@
               ${fecha('fin_periodo_actual', p, 'Fin período actual')}
               ${fecha('inicio_periodo_fiscal', p, 'Inicio período fiscal')}
               ${fecha('fin_periodo_fiscal', p, 'Fin período fiscal')}`)}
-            ${bloque('Impuestos · IDP · uso', 'ti-receipt-tax', `
+            ${bloque('Impuestos · IDP', 'ti-receipt-tax', `
               ${[1, 2, 3, 4].map((i) => `
                 <div class="pg-imp">
                   <span>Impuesto ${i}</span>
@@ -147,15 +155,6 @@
                 </div>`).join('')}
               <div class="pg-idp"><span>IDP</span>
                 ${[['idp_super', 'Súper'], ['idp_regular', 'Regular'], ['idp_diesel', 'Diésel']].map(([n, et]) => `<label>${et}<input type="number" step="0.01" min="0" name="${n}" value="${v(p[n])}"></label>`).join('')}
-              </div>
-              <div class="pg-uso">
-                ${casilla('aplicar_iva', p, 'Aplicar IVA')}
-                ${casilla('incluir_centros_costo', p, 'Centros de costo')}
-              </div>
-              <div class="pg-uso" role="radiogroup" aria-label="Modo de migración de estados de cuenta de bancos">
-                <span>Migración estados de cuenta</span>
-                <label><input type="radio" name="migracion_bancos" value="MANUAL" ${p.migracion_bancos !== 'AUTOMATICA' ? 'checked' : ''}> Manual</label>
-                <label><input type="radio" name="migracion_bancos" value="AUTOMATICA" ${p.migracion_bancos === 'AUTOMATICA' ? 'checked' : ''}> Automática</label>
               </div>`)}
             ${bloque('General', 'ti-building', `
               ${texto('nit', p, 'NIT', 'placeholder="8136624-8"')}
@@ -166,6 +165,17 @@
               ${numero('valor_cheques_autorizacion', p, 'Valor cheques a autorizar')}
               <label class="campo-linea"><span>Versión actual nomenclatura</span><input type="text" value="${estado.version || '—'}" readonly tabindex="-1"></label>`)}
             ${bloque('Nómina', 'ti-users', grupo('nomina'))}
+            ${bloque('Uso de pantallas · migración', 'ti-adjustments', `
+              <div class="pg-usos">
+                <div class="pg-casillas">
+                  ${casilla('aplicar_iva', p, 'Aplicar IVA')}
+                  ${casilla('incluir_centros_costo', p, 'Centros de costo')}
+                  ${casilla('incluir_sucursales', p, 'Sucursales')}
+                </div>
+                ${modo('migracion_bancos', p.migracion_bancos === 'AUTOMATICA' ? 'AUTOMATICA' : 'MANUAL', 'Estados de cuenta (bancos)', [['AUTOMATICA', 'Automática'], ['MANUAL', 'Manual']])}
+                ${modo('migracion_compras_anterior', p.migracion_compras_anterior || 'A', 'Compras', [['A', 'Automática'], ['P', 'Personalizada'], ...(p.migracion_compras_anterior === 'M' ? [['M', 'Manual']] : [])])}
+                ${modo('migracion_ventas_anterior', p.migracion_ventas_anterior || 'A', 'Ventas', [['A', 'Automática'], ['P', 'Personalizada'], ...(p.migracion_ventas_anterior === 'M' ? [['M', 'Manual']] : [])])}
+              </div>`, 'pg-uso-b')}
             ${bloque('Cuentas estados financieros', 'ti-report-money', grupo('cuentas'))}
             ${bloque('Retenciones', 'ti-receipt', grupo('retenciones'))}
             <div class="pg-ancho">
@@ -210,7 +220,10 @@
       [1, 2, 3, 4].forEach((i) => { d['nombre_impuesto' + i] = (form.elements['nombre_impuesto' + i].value.trim() || ['IVA', 'ISR', 'OTRO', 'INGUAT'][i - 1]).toUpperCase(); });
       d.aplicar_iva = form.elements.aplicar_iva.checked;
       d.incluir_centros_costo = form.elements.incluir_centros_costo.checked;
+      d.incluir_sucursales = form.elements.incluir_sucursales.checked;
       d.migracion_bancos = form.querySelector('[name=migracion_bancos]:checked').value;
+      d.migracion_compras_anterior = form.querySelector('[name=migracion_compras_anterior]:checked').value;
+      d.migracion_ventas_anterior = form.querySelector('[name=migracion_ventas_anterior]:checked').value;
       const firmantes = [...form.querySelectorAll('tr[data-fila]')].map((tr) => ({
         tipo: tr.querySelector('[name=tipo]').value,
         nombre: tr.querySelector('[name=nombre]').value.trim().toUpperCase() || null,
