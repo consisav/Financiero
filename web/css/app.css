@@ -10441,3 +10441,7 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .sat-dist-resto { display: flex; flex-direction: column; padding: 4px 10px; border-left: 3px solid var(--verde-t, #16a34a); background: var(--panel); border-radius: 6px; line-height: 1.25; }
 .sat-dist-resto span { font-size: 11px; color: var(--tenue); } .sat-dist-resto b { font-size: 14px; } .sat-dist-resto small { font-size: 11px; color: var(--tenue); }
 .sat-dist-resto.mal { border-left-color: var(--rojo, #dc2626); } .sat-dist-resto.mal b { color: var(--rojo, #dc2626); }
+.pcg-alc { display: flex; align-items: center; gap: 10px; margin: -2px 0 8px; padding-left: 2px; }
+.pcg-alc > span { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--tenue); white-space: nowrap; }
+.pcg-alc .pcg-seg-sm { flex: 1; } .pcg-alc .pcg-seg-sm label b { font-size: 12.5px; padding: 5px 8px; white-space: nowrap; }
+.pcg-grupo { margin: -2px 0 8px; color: var(--acento); }

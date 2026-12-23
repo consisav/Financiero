@@ -7,7 +7,7 @@
 (function () {
   const { esc } = window.UI;
   const CAMPOS = ['destino', 'caja_id', 'aplica_sucursales', 'consultar_transaccion', 'transaccion_id', 'cuenta_gasto_id', 'cuenta_iva_id',
-    'cuenta_otros_impuestos_id', 'cuenta_proveedores_id', 'cuenta_caja_id', 'centro_costo_id', 'aplica_varias_cuentas'];
+    'cuenta_otros_impuestos_id', 'cuenta_proveedores_id', 'cuenta_caja_id', 'centro_costo_id', 'aplica_varias_cuentas', 'varias_cuentas_alcance'];
   const CUENTAS = [
     ['cuenta_gasto_id', 'Gasto / compra (subtotal)', 'Débito por la base de la factura.'],
     ['cuenta_iva_id', 'IVA crédito fiscal', 'Débito por el IVA de la factura.'],
@@ -16,7 +16,7 @@
     ['cuenta_caja_id', 'Caja chica (crédito)', 'Crédito por el total cuando la caja no tiene cuenta propia.', 'CAJA_CHICA']
   ];
   const BASE = { destino: 'COMPRAS', caja_id: null, aplica_sucursales: false, consultar_transaccion: true, transaccion_id: null, cuenta_gasto_id: null,
-    cuenta_iva_id: null, cuenta_otros_impuestos_id: null, cuenta_proveedores_id: null, cuenta_caja_id: null, centro_costo_id: null, aplica_varias_cuentas: false };
+    cuenta_iva_id: null, cuenta_otros_impuestos_id: null, cuenta_proveedores_id: null, cuenta_caja_id: null, centro_costo_id: null, aplica_varias_cuentas: false, varias_cuentas_alcance: 'EMPRESA' };
 
   async function todas(consulta) {
     const filas = [];
@@ -49,7 +49,7 @@
     if (!empresas.some((x) => x.id === elegida)) elegida = empresas.some((x) => x.id === yo.localidad_id) ? yo.localidad_id : empresas[0]?.id || null;
     if (!elegida) { panel.innerHTML = '<p class="vacio">No tienes acceso a ninguna empresa.</p>'; return; }
 
-    let emp = null, guardado = null, heredado = null, datos = { ...BASE }, cajas = [], transacciones = [], cuentas = [], centros = [];
+    let emp = null, guardado = null, heredado = null, variasGrupo = null, datos = { ...BASE }, cajas = [], transacciones = [], cuentas = [], centros = [];
     async function cargar() {
       emp = empresas.find((x) => x.id === elegida);
       emp.org = orgs.find((x) => x.id === emp.organizacion_id);
@@ -76,9 +76,11 @@
       const padresC = new Set(ce.map((x) => x.centro_mayor_id).filter(Boolean));
       centros = ce.filter((x) => !padresC.has(x.id) && x.vigente !== false);
       guardado = p.data || null;
-      heredado = null;
+      heredado = null; variasGrupo = null;
+      // Parámetros efectivos: los heredados de otra empresa y el grupo que activa varias cuentas (script 584).
+      const h = await sb.rpc('parametros_carga_de', { p_loc: elegida });
+      if (!h.error && h.data?.varias_cuentas && h.data.varias_cuentas_de && h.data.varias_cuentas_de !== elegida) variasGrupo = empresas.find((x) => x.id === h.data.varias_cuentas_de) || { codigo: '', nombre_comercial: 'otra empresa del grupo' };
       if (!guardado) {
-        const h = await sb.rpc('parametros_carga_de', { p_loc: elegida });
         if (!h.error && h.data?.localidad_id && h.data.localidad_id !== elegida) heredado = empresas.find((x) => x.id === h.data.localidad_id) || { codigo: '', nombre_comercial: 'otra empresa de la organización' };
       }
       datos = { ...BASE, ...(guardado || {}) };
@@ -139,6 +141,10 @@
             <h3><i class="ti ti-adjustments" aria-hidden="true"></i> Alcance</h3>
             ${interruptor('aplica_sucursales', 'Aplica a sucursales', 'Las demás empresas de la organización sin parámetros propios usan estos.')}
             ${interruptor('aplica_varias_cuentas', 'Aplica varias cuentas contables', 'En la carga a caja chica, cada factura reparte el gasto en varias cuentas (gasto 2, 3, 4 y diferencia).')}
+            ${datos.aplica_varias_cuentas ? `<div class="pcg-alc"><span>Aplica a</span><div class="pg-seg pcg-seg pcg-seg-sm" role="radiogroup" aria-label="Alcance de varias cuentas contables">
+              <label title="Solo la empresa que se está definiendo"><input type="radio" name="pcg-varias" data-k="varias_cuentas_alcance" value="EMPRESA" ${datos.varias_cuentas_alcance !== 'GRUPO' ? 'checked' : ''} ${dis}><b><i class="ti ti-building" aria-hidden="true"></i> Esta empresa</b></label>
+              <label title="Todas las empresas de la organización, tengan o no parámetros propios"><input type="radio" name="pcg-varias" data-k="varias_cuentas_alcance" value="GRUPO" ${datos.varias_cuentas_alcance === 'GRUPO' ? 'checked' : ''} ${dis}><b><i class="ti ti-building-community" aria-hidden="true"></i> Todo el grupo corporativo</b></label>
+            </div></div>` : variasGrupo ? `<p class="pcg-nota pcg-grupo"><i class="ti ti-info-circle" aria-hidden="true"></i> Ya aplica a esta empresa por el grupo corporativo (parámetros de ${esc(`${variasGrupo.codigo || ''} ${variasGrupo.nombre_comercial || ''}`.trim())}).</p>` : ''}
             ${interruptor('consultar_transaccion', 'Consultar la transacción contable', 'La transacción propone las cuentas; si está apagado, solo se usan las cuentas de la derecha.')}
             <label class="campo pcg-campo"><span>Transacción</span><select data-k="transaccion_id" ${dis || (datos.consultar_transaccion ? '' : 'disabled')}>${opcTx()}</select></label>
             <p class="pcg-nota">Orden: la transacción del proveedor, esta, la de la caja y la de Parámetros de compras.</p>
@@ -185,9 +191,9 @@
       const k = t.dataset.k;
       if (!k) return;
       if (t.type === 'checkbox') datos[k] = t.checked;
-      else if (k === 'destino') datos[k] = t.value;
+      else if (k === 'destino' || k === 'varias_cuentas_alcance') datos[k] = t.value;
       else datos[k] = t.value === '' ? null : Number(t.value);
-      if (k === 'destino' || k === 'consultar_transaccion') return pintar();
+      if (k === 'destino' || k === 'consultar_transaccion' || k === 'aplica_varias_cuentas') return pintar();
       estadoBotones();
     });
     panel.addEventListener('click', async (e) => {
@@ -203,7 +209,7 @@
       const res = guardado
         ? await sb.from('parametros_cargas').update(fila).eq('id', guardado.id).select().single()
         : await sb.from('parametros_cargas').insert(fila).select().single();
-      if (res.error) { a.disabled = false; err.textContent = /aplica_varias_cuentas/.test(res.error.message) ? 'Falta ejecutar en Supabase el script 583_carga_sat_varias_cuentas.sql.' : window.UI.traducirError(res.error); return; }
+      if (res.error) { a.disabled = false; err.textContent = /varias_cuentas_alcance/.test(res.error.message) ? 'Falta ejecutar en Supabase el script 584_varias_cuentas_alcance.sql.' : /aplica_varias_cuentas/.test(res.error.message) ? 'Falta ejecutar en Supabase el script 583_carga_sat_varias_cuentas.sql.' : window.UI.traducirError(res.error); return; }
       guardado = res.data;
       heredado = null;
       datos = { ...BASE, ...guardado };

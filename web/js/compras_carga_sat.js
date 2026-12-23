@@ -170,7 +170,7 @@
     const polVig = () => !!(poliza && poliza.estado !== 'ANULADA');
     // La distribución por varias cuentas se muestra en cargas a caja chica cuando los Parámetros de cargas la activan (o la factura ya la trae).
     const conDist = (l) => DIST.some(([kc, kv]) => l[kc] || Number(l[kv]));
-    const distActiva = (l) => !V && !!carga && (carga.caja_periodo_id || carga._destino === 'CAJA') && (!!paramCarga?.aplica_varias_cuentas || conDist(l));
+    const distActiva = (l) => !V && !!carga && (carga.caja_periodo_id || carga._destino === 'CAJA') && (!!(paramCarga?.varias_cuentas ?? paramCarga?.aplica_varias_cuentas) || conDist(l));
     // Lista para generar: clasificada y con cuenta (la de la fila o la del detalle contable editado).
     const lista = (l) => !!(l.clasificacion_id && (l.cuenta_id || guardados.has(l.id)));
     // El detalle se edita mientras la compra no se ha generado o, en ventas, mientras la carga no tiene póliza.
