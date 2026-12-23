@@ -1,9 +1,9 @@
 -- 590 · Carga Facturas SAT: cuenta de gasto 1 de la distribución (como en el sistema anterior) y corrección del script 589.
 -- En el sistema anterior cada factura tiene la «Cuenta Gastos General» (CUENTA, la cuenta de la factura) y la distribución
 -- «Cuenta Gasto 1 / Valor 1», «Cuenta Gasto 2 / Valor 2», 3, 4 y la de diferencia (CUENTA1..CUENTA5 con VALOR1..VALOR5).
--- El script 589 tomó CUENTA1 como cuenta general: aquí pasa a «Cuenta gasto 1» con su valor, y la cuenta general vuelve a ser la de la factura.
+-- Si la factura no trae cuenta general (CUENTA en 0), la cuenta de gasto 1 es su cuenta contable; si trae otra, CUENTA1 / VALOR1 quedan como «Cuenta gasto 1».
 -- Parte 1: columnas cuenta1_id y valor1. Parte 2: validación. Parte 3: propuesta contable con las cinco cuentas.
--- Parte 4: corrige las facturas migradas. Se puede ejecutar más de una vez (antes o después del 589).
+-- Parte 4: aplica lo anterior a las facturas migradas sin generar. Se puede ejecutar más de una vez (antes o después del 589).
 
 -- Parte 1 · Columnas
 alter table public.carga_sat_lineas
@@ -147,28 +147,33 @@ end;
 $$;
 grant execute on function public.carga_sat_detalle_propuesto(text, bigint) to authenticated;
 
--- Parte 4 · Facturas migradas: la cuenta general que el 589 tomó de CUENTA1 se devuelve y CUENTA1 / VALOR1 pasan a la cuenta de gasto 1.
+-- Parte 4 · Facturas migradas (sin generar). Como en el sistema anterior:
+--   · sin cuenta general (la factura traía CUENTA en 0): la cuenta de gasto 1 es la cuenta contable de la factura;
+--   · con cuenta general distinta: CUENTA1 / VALOR1 pasan a la cuenta de gasto 1 de la distribución.
+-- 4a · Facturas sin cuenta general que ya tenían la cuenta de gasto 1 (versión anterior de este script): pasa a ser la general.
+update public.carga_sat_lineas l set cuenta_id = l.cuenta1_id, cuenta_codigo = x.codigo, cuenta1_id = null, valor1 = null
+from public.cuentas x
+where x.id = l.cuenta1_id and l.cuenta_id is null and not coalesce(l.generado, false);
+
+-- 4b · Desde lo que trajo el sistema anterior.
 with cta as (
   select distinct on (k.localidad_id, x.codigo) k.localidad_id, x.id, x.codigo
   from public.catalogos_cuentas k join public.cuentas x on x.catalogo_id = k.id
   where k.activo order by k.localidad_id, x.codigo, k.version desc),
 m as (
-  select l.id, c1.id as c1,
-    case when c1.id is not null then nullif(l.valor1_anterior, 0) end as v1,
-    -- El 589 puso la cuenta general desde CUENTA1 cuando la factura no traía cuenta: el código queda igual a CUENTA1.
-    (l.cuenta_id = c1.id and l.cuenta_codigo = trim(l.cuenta1_anterior)
-      and nullif(nullif(trim(coalesce(l.cuenta_codigo, '')), ''), '0') is not null
-      and coalesce(l.valor1_anterior, 0) <> 0) as quitar_general
+  select l.id, c1.id as c1, c1.codigo as cod1, case when c1.id is not null then nullif(l.valor1_anterior, 0) end as v1, l.cuenta_id is null as sin_general
   from public.carga_sat_lineas l
     join cta c1 on c1.localidad_id = l.localidad_id and c1.codigo = nullif(nullif(trim(l.cuenta1_anterior), ''), '0')
-  where l.cuenta1_id is null and l.valor1 is null and not coalesce(l.generado, false))
+  where l.cuenta1_id is null and l.valor1 is null and not coalesce(l.generado, false)
+    and (l.cuenta_id is null or l.cuenta_id <> c1.id))
 update public.carga_sat_lineas l set
-  cuenta1_id = case when m.v1 is not null then m.c1 end, valor1 = m.v1,
-  cuenta_id = case when m.quitar_general then null else l.cuenta_id end,
-  cuenta_codigo = case when m.quitar_general then null else l.cuenta_codigo end
+  cuenta_id = case when m.sin_general then m.c1 else l.cuenta_id end,
+  cuenta_codigo = case when m.sin_general then m.cod1 else l.cuenta_codigo end,
+  cuenta1_id = case when not m.sin_general and m.v1 is not null then m.c1 end,
+  valor1 = case when not m.sin_general then m.v1 end
 from m
-where l.id = m.id and (m.v1 is not null or m.quitar_general)
-  and coalesce(m.v1, 0) + coalesce(l.valor2, 0) + coalesce(l.valor3, 0) + coalesce(l.valor4, 0) + coalesce(l.valor_diferencia, 0) <= coalesce(l.gran_total, 0);
+where l.id = m.id and (m.sin_general or m.v1 is not null)
+  and (m.sin_general or coalesce(m.v1, 0) + coalesce(l.valor2, 0) + coalesce(l.valor3, 0) + coalesce(l.valor4, 0) + coalesce(l.valor_diferencia, 0) <= coalesce(l.gran_total, 0));
 
 notify pgrst, 'reload schema';
 select 'Cuenta de gasto 1 en la Carga SAT (590) aplicada' as resultado,

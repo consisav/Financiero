@@ -180,6 +180,7 @@
       return [1, 2, 3, 4, 5].map((n, i) => ({ n, i, cod: String(l[`cuenta${n}_anterior`] ?? '').trim(), val: Number(l[`valor${n}_anterior`] || 0) }))
         .filter((x) => x.val).map((x) => { const c = x.cod && x.cod !== '0' ? contables.find((y) => y.codigo === x.cod) : null; return { et: ET_DIST[x.i], cod: x.cod && x.cod !== '0' ? x.cod : '', nombre: c?.nombre, val: x.val, tc: DIST[x.i][2], ant: true }; });
     }
+    const generalDeGasto1 = (l) => { const x = distLista(l).find((y) => y.et === '1' && y.cod); if (!x) return null; const c = contables.find((y) => y.codigo === x.cod); return { ...x, nombre: c?.nombre || x.nombre }; };
     const verDist = (l) => !V && distLista(l).length > 0;
     const distActiva = (l) => !V && !!carga && (carga.caja_periodo_id || carga._destino === 'CAJA') && (!!(paramCarga?.varias_cuentas ?? paramCarga?.aplica_varias_cuentas) || conDist(l));
     // Lista para generar: clasificada y con cuenta (la de la fila o la del detalle contable editado).
@@ -429,7 +430,10 @@
     function fila(l) {
       if (V) return filaVenta(l);
       const ed = ctx.admin && !l.generado && vigente(l);
-      const k = clasificacion(l.clasificacion_id), cc = contable(l.cuenta_id);
+      const k = clasificacion(l.clasificacion_id), cc0 = contable(l.cuenta_id);
+      // Sin cuenta general: como en el sistema anterior, la cuenta de gasto 1 es la cuenta contable de la factura.
+      const ga = !cc0 && !l.cuenta_codigo && !V ? generalDeGasto1(l) : null;
+      const cc = cc0 || (ga ? { codigo: ga.cod, nombre: ga.nombre || '' } : null);
       const ab = abiertas.has(l.id);
       const est = !vigente(l) ? ['anulada', 'Anulada'] : l.generado ? ['definitiva', l.compra_id ? 'Compra' : 'Caja'] : l.resultado && !/^Reversada/.test(l.resultado) ? ['pendiente', 'Aviso'] : lista(l) ? ['aprobada', 'Lista'] : ['pendiente', 'Pendiente'];
       const dia = diaDe(l);
@@ -441,7 +445,7 @@
         <td class="num">${l.moneda && l.moneda !== 'GTQ' ? `<small>${esc(l.moneda)}</small>` : ''}${fmt.monto(l.gran_total)}</td>
         <td class="num">${fmt.monto(l.iva)}</td>
         <td class="sat-c-clas">${ed ? `<select data-c="clasificacion_id"><option value="">—</option>${clasif.map((x) => `<option value="${x.id}" ${l.clasificacion_id === x.id ? 'selected' : ''} title="${esc(x.nombre)}">${esc(sigla(x))} · ${esc(x.nombre)}</option>`).join('')}</select>` : `<span title="${esc(k?.nombre || '')}">${esc(k ? `${sigla(k)} · ${k.nombre}` : l.clasificacion || '')}</span>`}</td>
-        <td class="sat-c-cta">${ed ? `<input list="sat-cuentas" data-c="cuenta" value="${esc(cc ? cc.codigo : l.cuenta_codigo || '')}" placeholder="Cuenta del proveedor" title="${esc(cc?.nombre || '')}">` : `<span title="${esc(cc?.nombre || '')}">${esc(cc ? cc.codigo : l.cuenta_codigo || '')}</span>`}${cc ? `<small>${esc(cc.nombre)}</small>` : ''}${verDist(l) ? filaDist(l, cc) : ''}</td>
+        <td class="sat-c-cta">${ed ? `<input list="sat-cuentas" data-c="cuenta" value="${esc(cc ? cc.codigo : l.cuenta_codigo || '')}" placeholder="Cuenta del proveedor" title="${esc(cc?.nombre || '')}">` : `<span title="${esc(cc?.nombre || '')}">${esc(cc ? cc.codigo : l.cuenta_codigo || '')}</span>`}${cc ? `<small>${esc(cc.nombre)}</small>` : ''}${ga ? `<small class="sat-ga" title="Cuenta de gasto 1 del sistema anterior: ejecuta el script 590 para guardarla como cuenta de la factura">Q ${fmt.monto(ga.val)}</small>` : ''}${verDist(l) ? filaDist(l, cc0 || cc, ga) : ''}</td>
         <td class="sat-c-est"><span class="pc-marca ${est[0]}" title="${esc(l.resultado || '')}">${est[1]}</span>${(() => { const u = cajasCarga?.lineas?.find((x) => x.id === l.id); const s = u && cajasCarga.subcajas.find((x) => x.periodo_id === u.periodo_id); return s ? `<i class="ti ti-cash sat-dc-marca" title="En la caja ${esc(String(s.caja))} · subcaja ${s.numero} (${MESES[s.mes] || s.mes} ${s.anio})" aria-label="En caja chica"></i>` : ''; })()}${verDist(l) ? '<i class="ti ti-arrows-split sat-dc-marca" title="Gasto distribuido en varias cuentas" aria-label="Gasto distribuido en varias cuentas"></i>' : ''}${guardados.has(l.id) ? '<i class="ti ti-list-details sat-dc-marca" title="Con detalle contable editado" aria-label="Con detalle contable editado"></i>' : ''}${l.compra_id ? `<a href="#/compras/facturas-compra/${l.compra_id}" class="sat-enlace">Ver</a>` : ''}</td>
       </tr>${ab ? `<tr class="sat-detalle"><td colspan="2"></td><td colspan="${COLS - 2}">${detalle(l, ed)}</td></tr>` : ''}`;
     }
@@ -599,13 +603,14 @@
       return ` <span class="pc-marca satc-mig" title="${esc(['Migrada del sistema anterior', ...d].join(' · '))}"><i class="ti ti-database-import" aria-hidden="true"></i> Migrada${d.length ? ` · ${esc(d.slice(0, 2).join(' · '))}` : ''}</span>`;
     }
     // Cuentas y valores de la distribución a la vista en la fila: la general con el resto de la base y las cuentas 2, 3, 4 y diferencia.
-    function filaDist(l, cc) {
-      const lst = distLista(l);
+    function filaDist(l, cc, ga) {
+      const lst = distLista(l).filter((x) => !(ga && x.et === '1'));
+      if (!lst.length) return '';
       const base = fmt.redondear(Number(l.gran_total || 0) - Number(l.iva || 0));
       const resto = fmt.redondear(base - lst.reduce((t, x) => t + x.val, 0));
       const ant = lst.some((x) => x.ant);
-      const chip = (e, c, v, tit) => `<span class="sat-dist-chip ${ant ? 'ant' : ''}" title="${esc(tit)}"><i>${e}</i> ${esc(c || '—')} <b>${fmt.monto(v)}</b></span>`;
-      return `<div class="sat-dist-fila" title="${ant ? 'Distribución del sistema anterior: ejecuta los scripts 589 y 590 para usarla en la contabilización' : ''}">${resto && !ant ? chip('Gral.', cc?.codigo || l.cuenta_codigo, resto, `Cuenta general: ${cc ? `${cc.codigo} · ${cc.nombre}` : 'sin cuenta'}`) : ''}${lst.map((x) => chip(x.et, x.cod, x.val, `${x.tc}: ${x.cod ? `${x.cod}${x.nombre ? ` · ${x.nombre}` : ''}` : 'sin cuenta'}${x.ant ? ' (sistema anterior)' : ''}`)).join('')}</div>`;
+      const chip = (e, c, v, tit, nom) => `<span class="sat-dist-chip ${ant ? 'ant' : ''}" title="${esc(tit)}"><i>${e}</i> ${esc(c || '—')}${nom ? ` <em>${esc(nom)}</em>` : ''} <b>${fmt.monto(v)}</b></span>`;
+      return `<div class="sat-dist-fila" title="${ant ? 'Distribución del sistema anterior: ejecuta los scripts 589 y 590 para usarla en la contabilización' : ''}">${resto && !ant ? chip('Gral.', cc?.codigo || l.cuenta_codigo, resto, `Cuenta general: ${cc ? `${cc.codigo} · ${cc.nombre}` : 'sin cuenta'}`, cc?.nombre) : ''}${lst.map((x) => chip(x.et, x.cod, x.val, `${x.tc}: ${x.cod ? `${x.cod}${x.nombre ? ` · ${x.nombre}` : ''}` : 'sin cuenta'}${x.ant ? ' (sistema anterior)' : ''}`, x.nombre || contables.find((y) => y.codigo === x.cod)?.nombre)).join('')}</div>`;
     }
     function bloqueDist(l, ed) {
       const base = fmt.redondear(Number(l.gran_total || 0) - Number(l.iva || 0));

@@ -10497,3 +10497,5 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .satc-mig { background: var(--fondo); color: var(--suave); border: 1px solid var(--borde); font-weight: 600; }
 .satc .satc-tc > table > thead th:nth-child(8) { width: 300px; }
 .sat-dist-chip.ant { border-style: dashed; }
+.sat-dist-chip em { font-style: normal; color: var(--suave); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.sat-ga { font-weight: 600; color: var(--texto); margin-left: 6px; }
