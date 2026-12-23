@@ -772,7 +772,14 @@
         let val;
         if (k.endsWith('_id')) {
           const { v, c } = cuentaDe(t.value);
-          if (v && !c) { err.textContent = `La cuenta ${v} no es una cuenta de movimiento del catálogo de la empresa.`; t.focus(); return; }
+          if (v && !c) {
+            // Solo cuentas de movimiento del catálogo de la empresa de la carga: se rechaza y se devuelve la cuenta que tenía.
+            const msg = `La cuenta ${v} no existe como cuenta de movimiento en el catálogo de la empresa ${ctx.localidad(ctx.sel.loc)?.codigo || ''}`.trim() + '.';
+            err.textContent = msg; const prev = contable(ld[k]); t.value = prev ? prev.codigo : '';
+            t.classList.add('satc-invalida'); t.title = msg; t.setAttribute('aria-invalid', 'true'); t.closest('td')?.setAttribute('data-error', msg);
+            setTimeout(() => { t.classList.remove('satc-invalida'); t.removeAttribute('aria-invalid'); t.closest('td')?.removeAttribute('data-error'); }, 4000);
+            t.focus(); t.select?.(); return;
+          }
           val = c ? c.id : null;
         } else {
           const n = t.value.trim() === '' ? null : Number(t.value.replace(/,/g, ''));
@@ -851,7 +858,13 @@
         const v = t.value.includes(' — ') ? t.value.slice(t.value.lastIndexOf(' — ') + 3).trim() : t.value.trim();
         if (!v) return guardarLinea(l, { cuenta_id: null, cuenta_codigo: null }, false);
         const c = contables.find((x) => x.codigo === v) || contables.find((x) => x.codigo.replace(/\./g, '') === v.replace(/\./g, ''));
-        if (!c) { t.value = v; ctx.pDet.querySelector('.tk-error').textContent = `La cuenta ${v} no es una cuenta de movimiento del catálogo de la empresa.`; t.focus(); return; }
+        if (!c) {
+          const msg = `La cuenta ${v} no existe como cuenta de movimiento en el catálogo de la empresa ${ctx.localidad(ctx.sel.loc)?.codigo || ''}`.trim() + '.';
+          const prev = contable(l.cuenta_id); t.value = prev ? prev.codigo : l.cuenta_codigo || '';
+          ctx.pDet.querySelector('.tk-error').textContent = msg; t.classList.add('satc-invalida'); t.title = msg; t.setAttribute('aria-invalid', 'true');
+          setTimeout(() => { t.classList.remove('satc-invalida'); t.removeAttribute('aria-invalid'); }, 4000);
+          t.focus(); t.select?.(); return;
+        }
         ctx.pDet.querySelector('.tk-error').textContent = '';
         return guardarLinea(l, { cuenta_id: c.id, cuenta_codigo: c.codigo }, true);
       }

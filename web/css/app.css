@@ -10505,10 +10505,10 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .satc .satc-dg .satc-dg-grupo th { text-align: center; font-size: 11px; color: var(--primario, #1d4ed8); border-bottom: 1px dashed var(--borde); padding: 2px 4px; }
 .satc .satc-dg .satc-dg-grupo th:first-child, .satc .satc-dg .satc-dg-grupo th:last-child { border-bottom: 0; }
 .satc .satc-dg th.satc-dg-s { padding: 2px 4px; font-size: 11px; text-align: center; border-left: 1px solid var(--borde); }
-.satc .satc-dg th.satc-dg-s small { display: grid; grid-template-columns: 62px 1fr; font-size: 9.5px; font-weight: 500; color: var(--suave); text-transform: none; letter-spacing: 0; }
+.satc .satc-dg th.satc-dg-s small { display: grid; grid-template-columns: 66px 1fr; font-size: 9.5px; font-weight: 500; color: var(--suave); text-transform: none; letter-spacing: 0; }
 .satc .satc-dg th.satc-dg-s small span:last-child { text-align: right; }
 .satc .satc-dg td.satc-dg-s { padding: 3px 4px; border-left: 1px solid var(--borde); vertical-align: top; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--primario, #1d4ed8) 2.5%, transparent); }
-.satc .satc-dg .satc-dg-p { display: grid; grid-template-columns: 62px 1fr; gap: 3px; align-items: center; }
+.satc .satc-dg .satc-dg-p { display: grid; grid-template-columns: 66px 1fr; gap: 3px; align-items: center; }
 .satc .satc-dg .satc-dg-p input { width: 100% !important; min-width: 0; padding: 2px 3px; font-size: 11.5px; height: 24px; border-color: color-mix(in srgb, var(--borde) 100%, #64748b 25%); }
 .satc .satc-dg .satc-dg-p input[data-dist^="valor"], .satc .satc-dg .satc-dg-p .num { text-align: right; }
 .satc .satc-dg .satc-dg-p span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
@@ -10521,3 +10521,9 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .satc .satc-dg .sat-c-cta small { max-width: 100% !important; }
 .satc .satc-dg td:nth-child(3) b, .satc .satc-dg td:nth-child(4) b { max-width: 100% !important; }
 .satc .satc-dg td:nth-child(3) small, .satc .satc-dg td:nth-child(4) small { display: block; max-width: 100% !important; }
+.satc .satc-dg .satc-dg-p input::-webkit-calendar-picker-indicator { display: none !important; }
+.satc .satc-dg .satc-dg-p input { padding-right: 2px; }
+.satc .satc-dg td.satc-dg-s { position: relative; }
+.satc input.satc-invalida { border-color: var(--peligro, #dc2626) !important; background: color-mix(in srgb, var(--peligro, #dc2626) 8%, transparent); animation: satc-sacude .3s; }
+.satc .satc-dg td[data-error]::after { content: attr(data-error); position: absolute; left: 2px; right: 2px; top: 100%; z-index: 5; font-size: 10.5px; line-height: 1.25; padding: 4px 6px; border-radius: 6px; background: var(--peligro, #dc2626); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.15); white-space: normal; }
+@keyframes satc-sacude { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
