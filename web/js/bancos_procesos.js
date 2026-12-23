@@ -113,6 +113,16 @@
     const [a0, m0] = fmt.hoy().split('-').map(Number);
     const f = { anio: m0 === 1 ? a0 - 1 : a0, mes: m0 === 1 ? 12 : m0 - 1, cuenta: null, formato: 'BI', vista: 'TODAS', buscar: '' };
     let cuentas = [], contables = [], ec = null, lineas = [], movs = [], abierta = null, ocupado = false, falta = false, cerrado = false;
+    // Proveedores y clientes de la empresa (lista de valores) y la ventana de liquidación abierta.
+    let terceros = { PROVEEDOR: [], CLIENTE: [] }, liq = null;
+    const tipoDe = (l) => (Number(l.debito) > 0 ? 'PROVEEDOR' : 'CLIENTE');
+    const terceroDe = (l) => { const t = tipoDe(l), id = t === 'PROVEEDOR' ? l.proveedor_id : l.cliente_id; return id ? terceros[t].find((x) => x.id === id) || null : null; };
+    const etqTer = (x) => `${x.nombre} — ${x.codigo ?? ''}`;
+    const buscarTer = (t, txt) => { const v = String(txt || '').trim(); if (!v) return null; const cod = v.includes(' — ') ? v.slice(v.lastIndexOf(' — ') + 3).trim() : null;
+      return terceros[t].find((x) => etqTer(x) === v) || (cod && terceros[t].find((x) => String(x.codigo) === cod)) || terceros[t].find((x) => normal(x.nombre) === normal(v)) || terceros[t].find((x) => String(x.codigo) === v) || null; };
+    const diaLocal = (ts) => { if (!ts) return ''; const d = new Date(ts); return Number.isNaN(d.getTime()) ? fmt.fechaDia(ts) : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
+    const falta591 = (e) => /banco_ec_liquidar|tercero_tipo|proveedor_id|cliente_id/.test(e?.message || '');
+    const AVISO591 = 'Falta instalar el script 591 (proveedor o cliente y liquidación de facturas desde el estado de cuenta) en Supabase.';
     const cb = () => cuentas.find((x) => x.id === f.cuenta);
     const mov = (id) => movs.find((x) => x.id === id);
     const monedaCta = () => ctx.moneda(cb()?.moneda_id);
@@ -120,7 +130,12 @@
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargarEmpresa(); }
     async function cargarEmpresa() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-spreadsheet'); return; }
-      [cuentas, contables] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables()]);
+      const todo = async (tabla, cols) => { const out = []; for (let i = 0; ; i += 1000) { const { data, error } = await sb.from(tabla).select(cols).eq('localidad_id', ctx.sel.loc).order('id').range(i, i + 999); if (error || !data) break; out.push(...data); if (data.length < 1000) break; } return out; };
+      let pv, cl;
+      [cuentas, contables, pv, cl] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables(), todo('proveedores', 'id, codigo, nombre_comercial, nit'), todo('clientes', 'id, codigo, nombre, documento')]);
+      const orden = (a, b) => a.nombre.localeCompare(b.nombre);
+      terceros = { PROVEEDOR: pv.map((x) => ({ id: x.id, codigo: x.codigo, nombre: x.nombre_comercial || '', nit: x.nit || '' })).sort(orden),
+        CLIENTE: cl.map((x) => ({ id: x.id, codigo: x.codigo, nombre: x.nombre || '', nit: x.documento || '' })).sort(orden) };
       cuentas = cuentas.filter((x) => x.activo !== false);
       contables = contables.filter((x) => x.movimiento);
       if (!cuentas.some((x) => x.id === f.cuenta)) f.cuenta = cuentas[0]?.id || null;
@@ -132,7 +147,7 @@
       const fin = finMes(f.anio, f.mes);
       const [e, m, c] = await Promise.all([
         sb.from('banco_estados_cuenta').select('*').eq('cuenta_bancaria_id', f.cuenta).eq('anio', f.anio).eq('mes', f.mes).maybeSingle(),
-        sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado').eq('cuenta_bancaria_id', f.cuenta).eq('estado', 'ACTIVO').lte('fecha', sumaDias(fin, 5)).order('fecha').limit(3000),
+        sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado, fecha_operacion').eq('cuenta_bancaria_id', f.cuenta).eq('estado', 'ACTIVO').lte('fecha', sumaDias(fin, 5)).order('fecha').limit(3000),
         sb.from('bancos_cierres').select('estado').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('mes', f.mes).maybeSingle()
       ]);
       falta = falta460(e.error);
@@ -144,7 +159,7 @@
       const enl = new Set(lineas.map((l) => l.movimiento_id).filter(Boolean));
       movs = (m.data || []).filter((x) => !x.conciliado || enl.has(x.id));
       const faltan = [...enl].filter((id) => !movs.some((x) => x.id === id));
-      if (faltan.length) { const { data } = await sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado').in('id', faltan); movs.push(...(data || [])); }
+      if (faltan.length) { const { data } = await sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado, fecha_operacion').in('id', faltan); movs.push(...(data || [])); }
       pintar();
     }
     function filtros() {
@@ -216,10 +231,12 @@
                  <button type="button" class="boton primario-sm" data-accion="aplicar" ${n.ENLAZADA ? '' : 'disabled'}><i class="ti ti-checks" aria-hidden="true"></i> Aplicar a la conciliación</button>`}` : ''}
           </div>
           <div class="pc-lineas bec-tabla">${f.vista === 'SISTEMA' ? tablaSistema(soloSistema, sim) : `<table>
-            <thead><tr><th>Fecha</th><th>Documento</th><th>Descripción</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>En el sistema</th><th class="bec-c-acc"></th></tr></thead>
-            <tbody>${vis.map((l) => fila(l, ed)).join('') || '<tr><td colspan="8" class="tk-vacio">No hay líneas con ese filtro.</td></tr>'}</tbody>
-            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="3"></td></tr></tfoot>` : ''}
+            <thead><tr><th>Fecha</th><th>Documento</th><th>Descripción</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>En el sistema</th><th class="bec-c-ter">Proveedor / Cliente</th><th class="bec-c-acc"></th></tr></thead>
+            <tbody>${vis.map((l) => fila(l, ed)).join('') || '<tr><td colspan="9" class="tk-vacio">No hay líneas con ese filtro.</td></tr>'}</tbody>
+            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="4"></td></tr></tfoot>` : ''}
           </table>`}</div>
+          <datalist id="bec-PROVEEDOR">${terceros.PROVEEDOR.map((x) => `<option value="${esc(etqTer(x))}">${esc(x.nit)}</option>`).join("")}</datalist>
+          <datalist id="bec-CLIENTE">${terceros.CLIENTE.map((x) => `<option value="${esc(etqTer(x))}">${esc(x.nit)}</option>`).join("")}</datalist>
           <datalist id="bec-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
         </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>`}
       </div>`;
@@ -229,15 +246,162 @@
     const desc2 = (d) => { const s = String(d || ''), k = s.indexOf(' — '); return k < 0 ? `<span class="bec-d1">${esc(s)}</span>` : `<span class="bec-d1">${esc(s.slice(0, k))}</span><span class="bec-d2">${esc(s.slice(k + 3))}</span>`; };
     function fila(l, ed) {
       const x = mov(l.movimiento_id), ab = abierta === l.id;
-      const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small></span>`
+      const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small>${x?.fecha_operacion ? `<small class="bec-reg"><i class="ti ti-circle-check" aria-hidden="true"></i> Registrado el ${diaLocal(x.fecha_operacion)}</small>` : ''}</span>`
         : l.estado === 'IGNORADA' ? '<span class="bec-chip gr"><i class="ti ti-eye-off" aria-hidden="true"></i> Ignorada</span>' : '<span class="bec-chip amb"><i class="ti ti-alert-circle" aria-hidden="true"></i> Solo en el banco</span>';
       const acc = !ed ? '' : l.estado === 'PENDIENTE'
-        ? `<button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i> Resolver'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
+        ? `<button type="button" class="boton primario-sm" data-l="${l.id}" data-op="liquidar" title="${tipoDe(l) === 'PROVEEDOR' ? 'Pagar facturas de compra de uno o varios proveedores' : 'Cobrar facturas de venta de uno o varios clientes'}"><i class="ti ti-receipt-2" aria-hidden="true"></i> Liquidar</button><button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i> Resolver'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
         : `<button type="button" class="icono-boton" data-l="${l.id}" data-op="soltar" title="${l.estado === 'IGNORADA' ? 'Volver a revisar' : 'Quitar el enlace'}"><i class="ti ${l.estado === 'IGNORADA' ? 'ti-eye' : 'ti-unlink'}" aria-hidden="true"></i></button>`;
       return `<tr class="bec-${l.estado.toLowerCase()} ${ab ? 'abierta' : ''}"><td>${fmt.fechaDia(l.fecha)}</td><td>${esc(l.documento || '')}</td><td class="bec-desc" title="${esc(l.descripcion || '')}">${desc2(l.descripcion)}</td>
         <td class="num bec-deb">${l.debito > 0 ? fmt.monto(l.debito) : ''}</td><td class="num bec-cre">${l.credito > 0 ? fmt.monto(l.credito) : ''}</td><td class="num bec-sal">${l.saldo != null ? fmt.monto(l.saldo) : ''}</td>
-        <td>${sis}</td><td class="bec-c-acc">${acc}</td></tr>${ab ? `<tr class="bec-resolver"><td colspan="8">${resolver(l)}</td></tr>` : ''}`;
+        <td>${sis}</td><td class="bec-c-ter">${celdaTer(l, ed, x)}</td><td class="bec-c-acc">${acc}</td></tr>${ab ? `<tr class="bec-resolver"><td colspan="9">${resolver(l)}</td></tr>` : ''}`;
     }
+    // Columna Proveedor / Cliente: la línea enlazada muestra el tercero del documento; la que solo está en el banco,
+    // la lista de valores de proveedores (débitos) o de clientes (créditos).
+    function celdaTer(l, ed, x) {
+      if (l.estado === 'ENLAZADA') return x ? `<span class="bec-ter-n" title="${esc(x.tercero_nombre || x.deposito_por || '')}">${esc(x.tercero_nombre || x.deposito_por || '')}</span>` : '';
+      if (l.estado !== 'PENDIENTE') return '';
+      const t = tipoDe(l), ter = terceroDe(l), et = t === 'PROVEEDOR' ? 'Proveedor' : 'Cliente';
+      if (!ed) return ter ? `<span class="bec-ter-n">${esc(ter.nombre)}</span>` : '';
+      return `<div class="bec-ter"><span class="bec-tt ${t === 'PROVEEDOR' ? 'pv' : 'cl'}" title="${t === 'PROVEEDOR' ? 'Débito: pago a proveedores' : 'Crédito: cobro a clientes'}">${t === 'PROVEEDOR' ? 'Prov.' : 'Cli.'}</span>
+        <input data-tercero="${l.id}" list="bec-${t}" value="${ter ? esc(etqTer(ter)) : ''}" placeholder="Buscar ${et.toLowerCase()}…" aria-label="${et} de la línea" autocomplete="off"></div>`;
+    }
+
+    // ---------- Ventana de liquidación: un solo documento paga (o cobra) facturas de uno o varios proveedores (o clientes) ----------
+    async function docsDe(t, ter) {
+      const loc = ctx.sel.loc, ccb = cb(), iso = monedaCta()?.iso;
+      const cta = (saldo, m, tc) => (m === ccb.moneda_id ? q2(saldo) : iso === 'GTQ' ? q2(saldo * (Number(tc) || 1)) : null);
+      const filtro = (campo, cod) => `${campo}_id.eq.${ter.id}${ter.codigo != null && ter.codigo !== '' ? `,and(${campo}_id.is.null,${campo}_codigo.eq.${ter.codigo})` : ''}`;
+      if (t === 'PROVEEDOR') {
+        const { data, error } = await sb.from('compras_saldo').select('id, numero, tipo_documento, serie, documento, fecha_documento, fecha_vencimiento, neto, pendiente, moneda_id, tipo_cambio')
+          .eq('localidad_id', loc).eq('estado', 'ACTIVA').gt('pendiente', 0).or(filtro('proveedor')).order('fecha_documento').order('numero').limit(500);
+        if (error) throw error;
+        return (data || []).map((c) => ({ id: c.id, doc: `${c.tipo_documento ? `${c.tipo_documento} ` : ''}${c.serie ? `${c.serie}-` : ''}${c.documento || ''}`, sub: `Compra ${c.numero}`, fecha: c.fecha_documento, vence: c.fecha_vencimiento,
+          total: Number(c.neto), saldo: Number(c.pendiente), otra: c.moneda_id !== ccb.moneda_id ? ctx.moneda(c.moneda_id)?.iso : '', cta: cta(c.pendiente, c.moneda_id, c.tipo_cambio), sel: false, abono: 0 }));
+      }
+      const { data, error } = await sb.from('facturas_venta').select('id, numero, serie, numero_dte, fecha_emision, fecha_cobro, total, saldo, moneda_id, tipo_cambio')
+        .eq('localidad_id', loc).neq('estado', 'ANULADA').gt('saldo', 0).or(filtro('cliente')).order('fecha_emision').order('numero').limit(500);
+      if (error) throw error;
+      return (data || []).map((v) => ({ id: v.id, doc: v.serie ? `${v.serie}-${v.numero_dte || ''}` : `Interna ${v.numero}`, sub: `Factura ${v.numero}`, fecha: String(v.fecha_emision || '').slice(0, 10), vence: v.fecha_cobro,
+        total: Number(v.total), saldo: Number(v.saldo), otra: v.moneda_id !== ccb.moneda_id ? ctx.moneda(v.moneda_id)?.iso : '', cta: cta(v.saldo, v.moneda_id, v.tipo_cambio), sel: false, abono: 0 }));
+    }
+    const liqValor = () => q2(Number(liq.l.debito) || Number(liq.l.credito));
+    const liqAplicado = () => q2(liq.grupos.reduce((t, g) => t + g.docs.reduce((u, d) => u + (d.sel ? Number(d.abono) || 0 : 0), 0), 0));
+    // Reparte lo que falta de la línea entre las facturas sin marcar, de la más antigua a la más reciente.
+    function repartir(grupos) {
+      let resta = q2(liqValor() - liqAplicado());
+      grupos.forEach((g) => g.docs.forEach((d) => { if (resta <= 0 || d.sel || d.cta == null) return; d.sel = true; d.abono = Math.min(d.cta, resta); resta = q2(resta - d.abono); }));
+    }
+    async function abrirLiq(l, ter) {
+      liq = { l, tipo: tipoDe(l), grupos: [], desc: '', error: '', ocupado: false };
+      pintarLiq();
+      if (ter) await agregarGrupo(ter);
+      cont.querySelector('[data-liq-add]')?.focus();
+    }
+    async function agregarGrupo(ter) {
+      if (liq.grupos.some((g) => g.ter.id === ter.id)) { liq.error = `${ter.nombre} ya está en la lista.`; return pintarLiq(); }
+      const g = { ter, docs: [], cargando: true }; liq.grupos.push(g); liq.error = ''; pintarLiq();
+      try { g.docs = await docsDe(liq.tipo, ter); } catch (e) { liq.error = window.UI.traducirError(e); }
+      g.cargando = false; repartir([g]); pintarLiq();
+    }
+    function cerrarLiq() { liq = null; cont.querySelector('.bec-liq-velo')?.remove(); }
+    function totalesLiq() {
+      const v = liqValor(), a = liqAplicado(), dif = q2(v - a), sim = monedaCta()?.simbolo || 'Q';
+      const n = liq.grupos.reduce((t, g) => t + g.docs.filter((d) => d.sel).length, 0), nt = liq.grupos.filter((g) => g.docs.some((d) => d.sel)).length;
+      const k = cont.querySelector('.bec-liq-k'); if (!k) return;
+      k.innerHTML = `<div><small>Línea del banco · ${liq.tipo === 'PROVEEDOR' ? 'débito' : 'crédito'}</small><b>${sim} ${fmt.monto(v)}</b></div>
+        <div><small>Aplicado · ${n} factura${n === 1 ? '' : 's'} de ${nt} ${liq.tipo === 'PROVEEDOR' ? `proveedor${nt === 1 ? '' : 'es'}` : `cliente${nt === 1 ? '' : 's'}`}</small><b>${sim} ${fmt.monto(a)}</b></div>
+        <div class="${Math.abs(dif) < 0.005 ? 'ok' : 'mal'}"><small>${dif < 0 ? 'Excede' : 'Por aplicar'}</small><b>${sim} ${fmt.monto(Math.abs(dif))}</b></div>`;
+      const b = cont.querySelector('[data-liq="crear"]'); if (b) b.disabled = liq.ocupado || !n || Math.abs(dif) >= 0.005;
+      liq.grupos.forEach((g, i) => { const s = cont.querySelector(`[data-liq-sub="${i}"]`); if (s) s.textContent = fmt.monto(g.docs.reduce((t, d) => t + (d.sel ? Number(d.abono) || 0 : 0), 0)); });
+    }
+    function pintarLiq() {
+      if (!liq) return;
+      const l = liq.l, prov = liq.tipo === 'PROVEEDOR', et = prov ? 'proveedor' : 'cliente', sim = monedaCta()?.simbolo || 'Q';
+      let velo = cont.querySelector('.bec-liq-velo');
+      if (!velo) { velo = document.createElement('div'); velo.className = 'modal-velo bec-liq-velo'; cont.appendChild(velo); }
+      const grupo = (g, i) => `<section class="bec-liq-g">
+          <header><span class="bec-tt ${prov ? 'pv' : 'cl'}">${prov ? 'Prov.' : 'Cli.'}</span><b>${esc(g.ter.nombre)}</b><small>${esc(String(g.ter.codigo ?? ''))}${g.ter.nit ? ` · NIT ${esc(g.ter.nit)}` : ''}</small>
+            <span class="bec-esp"></span><small>${g.cargando ? '' : `${g.docs.length} pendiente${g.docs.length === 1 ? '' : 's'} · saldo ${sim} ${fmt.monto(g.docs.reduce((t, d) => t + (d.cta || 0), 0))} · aplicado ${sim} <b data-liq-sub="${i}"></b>`}</small>
+            <button type="button" class="icono-boton" data-liq="quitar" data-g="${i}" title="Quitar ${et}" aria-label="Quitar ${esc(g.ter.nombre)}"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+          ${g.cargando ? '<p class="bec-nota">Buscando sus facturas pendientes…</p>' : !g.docs.length ? `<p class="bec-nota">El ${et} no tiene facturas ${prov ? 'de compra' : 'de venta'} pendientes.</p>` : `<table>
+            <thead><tr><th class="bec-liq-ck"><input type="checkbox" data-liq-todas="${i}" ${g.docs.every((d) => d.sel || d.cta == null) ? 'checked' : ''} aria-label="Marcar todas"></th><th>Factura</th><th>Fecha</th><th>Vence</th><th class="num">Total</th><th class="num">Saldo</th><th class="num">Abono</th></tr></thead>
+            <tbody>${g.docs.map((d, j) => `<tr class="${d.sel ? 'sel' : ''}"><td class="bec-liq-ck"><input type="checkbox" data-liq-sel="${i}:${j}" ${d.sel ? 'checked' : ''} ${d.cta == null ? 'disabled title="En otra moneda que la cuenta"' : ''} aria-label="Liquidar ${esc(d.doc)}"></td>
+              <td><b>${esc(d.doc)}</b><small>${esc(d.sub)}${d.otra ? ` · ${esc(d.otra)}` : ''}</small></td><td>${fmt.fechaDia(d.fecha)}</td><td>${fmt.fechaDia(d.vence || '')}</td>
+              <td class="num">${fmt.monto(d.total)}</td><td class="num">${d.cta == null ? fmt.monto(d.saldo) : fmt.monto(d.cta)}</td>
+              <td class="num"><input type="number" step="0.01" min="0" data-liq-abono="${i}:${j}" value="${d.sel ? Number(d.abono).toFixed(2) : ''}" ${d.sel ? '' : 'disabled'} aria-label="Abono a ${esc(d.doc)}"></td></tr>`).join('')}</tbody></table>`}
+        </section>`;
+      velo.innerHTML = `<div class="modal bec-liq" role="dialog" aria-modal="true" aria-label="${prov ? 'Pagar facturas de compra' : 'Cobrar facturas de venta'}">
+        <header class="modal-cab"><div class="modal-titulo"><h2><i class="ti ti-receipt-2" aria-hidden="true"></i> ${prov ? 'Pagar facturas de compra con la línea del banco' : 'Cobrar facturas de venta con la línea del banco'}</h2>
+          <small>${fmt.fechaDia(l.fecha)}${l.documento ? ` · Doc. ${esc(l.documento)}` : ''} · ${esc(l.descripcion || '')}</small></div>
+          <button type="button" class="icono-boton" data-liq="cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+        <div class="bec-liq-cuerpo">
+          <div class="bec-liq-k"></div>
+          <div class="bec-liq-add"><label class="campo"><span>Agregar ${et}</span><input data-liq-add list="bec-${liq.tipo}" placeholder="Nombre o código del ${et}" autocomplete="off"></label>
+            <p>Un solo documento puede liquidar facturas de varios ${et}es; por ejemplo, ${prov ? 'el pago de una tarjeta de crédito' : 'un depósito con cobros de varios clientes'}. Marca las facturas y ajusta el abono de cada una: la suma debe ser igual a la línea del banco.</p></div>
+          <div class="bec-liq-grupos">${liq.grupos.map(grupo).join('') || `<p class="bec-nota bec-liq-vacio"><i class="ti ti-search" aria-hidden="true"></i> Agrega el ${et} para ver sus facturas pendientes.</p>`}</div>
+          <label class="campo bec-liq-desc"><span>Descripción del documento</span><input data-liq-desc maxlength="250" value="${esc(liq.desc)}" placeholder="${prov ? 'PAGO' : 'COBRO'} y las facturas liquidadas"></label>
+        </div>
+        <p class="modal-error" role="alert">${esc(liq.error || '')}</p>
+        <footer class="modal-pie"><small class="bec-liq-pie">Se crea ${prov ? 'la nota de débito (pago a proveedores) con la cuenta por pagar al debe y el banco al haber' : 'el depósito con el banco al debe y la cuenta por cobrar (CXC) al haber'}, con su partida, y queda conciliada con la línea.</small>
+          <button type="button" class="boton secundario-sm" data-liq="repartir" title="Reparte lo que falta entre las facturas sin marcar, de la más antigua a la más reciente"><i class="ti ti-arrows-split-2" aria-hidden="true"></i> Repartir</button>
+          <button type="button" class="boton secundario-sm" data-liq="cerrar">Cancelar</button>
+          <button type="button" class="boton primario-sm" data-liq="crear"><i class="ti ti-device-floppy" aria-hidden="true"></i> ${liq.ocupado ? 'Creando…' : prov ? 'Crear nota de débito y pagar' : 'Crear depósito y cobrar'}</button></footer>
+      </div>`;
+      totalesLiq();
+    }
+    async function crearLiq() {
+      const docs = liq.grupos.flatMap((g) => g.docs.filter((d) => d.sel && Number(d.abono) > 0).map((d) => ({ id: d.id, abono: q2(d.abono) })));
+      liq.ocupado = true; liq.error = ''; pintarLiq();
+      const r = await sb.rpc('banco_ec_liquidar', { p_linea: liq.l.id, p_tipo: liq.tipo, p_docs: docs, p_descripcion: liq.desc.trim() || null, p_tipo_cambio: Number(monedaCta()?.cambio) || 1 });
+      if (!liq) return;
+      liq.ocupado = false;
+      if (r.error) { liq.error = falta591(r.error) ? AVISO591 : window.UI.traducirError(r.error); return pintarLiq(); }
+      const d = r.data || {};
+      cerrarLiq();
+      window.FIN.aviso(`${TIPOS[d.tipo] || 'Documento'} ${d.folio} ${d.tipo === 'DEPOSITO' ? 'creado' : 'creada'}: ${d.terceros > 1 ? `${d.terceros} ${d.tipo === 'DEPOSITO' ? 'clientes' : 'proveedores'}` : d.tercero || ''} · ${d.documentos || ''}${d.partida ? ` · partida ${d.partida}` : ''}`);
+      if (d.aviso) setTimeout(() => window.FIN.aviso(d.aviso), 2500);
+      abierta = null; return cargar();
+    }
+    // Eventos de la ventana (van dentro de cont: la ventana se agrega a cont).
+    cont.addEventListener('click', (e) => {
+      if (!liq) return;
+      if (e.target.classList.contains('bec-liq-velo')) return cerrarLiq();
+      const b = e.target.closest('[data-liq]'); if (!b) return;
+      const a = b.dataset.liq;
+      if (a === 'cerrar') return cerrarLiq();
+      if (a === 'quitar') { liq.grupos.splice(Number(b.dataset.g), 1); return pintarLiq(); }
+      if (a === 'repartir') { repartir(liq.grupos); return pintarLiq(); }
+      if (a === 'crear' && !b.disabled) return crearLiq();
+    });
+    cont.addEventListener('change', (e) => {
+      if (!liq || !e.target.closest('.bec-liq-velo')) return;
+      const t = e.target;
+      if (t.matches('[data-liq-add]')) {
+        const ter = buscarTer(liq.tipo, t.value);
+        if (!ter) { liq.error = t.value.trim() ? `«${t.value.trim()}» no está en la lista de ${liq.tipo === 'PROVEEDOR' ? 'proveedores' : 'clientes'} de la empresa.` : ''; return pintarLiq(); }
+        return agregarGrupo(ter);
+      }
+      if (t.dataset.liqTodas != null) { const g = liq.grupos[Number(t.dataset.liqTodas)]; g.docs.forEach((d) => { if (d.cta == null) return; d.sel = t.checked; d.abono = t.checked ? d.cta : 0; }); return pintarLiq(); }
+      if (t.dataset.liqSel) {
+        const [i, j] = t.dataset.liqSel.split(':').map(Number), d = liq.grupos[i].docs[j];
+        d.sel = t.checked;
+        d.abono = t.checked ? Math.max(0, Math.min(d.cta, q2(liqValor() - liqAplicado()))) || d.cta : 0;
+        return pintarLiq();
+      }
+      if (t.dataset.liqAbono) {
+        const [i, j] = t.dataset.liqAbono.split(':').map(Number), d = liq.grupos[i].docs[j];
+        let v = q2(t.value); if (v > d.cta) { v = d.cta; liq.error = `El abono a ${d.doc} no puede pasar de su saldo (${fmt.monto(d.cta)}).`; } else liq.error = '';
+        if (v <= 0) { d.sel = false; d.abono = 0; } else d.abono = v;
+        return pintarLiq();
+      }
+    });
+    cont.addEventListener('input', (e) => {
+      if (!liq) return;
+      const t = e.target;
+      if (t.matches('[data-liq-desc]')) { liq.desc = t.value; return; }
+      if (t.dataset.liqAbono) { const [i, j] = t.dataset.liqAbono.split(':').map(Number); liq.grupos[i].docs[j].abono = Math.max(0, Number(t.value) || 0); totalesLiq(); }
+    });
+    cont.addEventListener('keydown', (e) => { if (liq && e.key === 'Escape') cerrarLiq(); });
     function resolver(l) {
       const cs = candidatos(l), nota = l.debito > 0 ? 'nota de débito' : 'nota de crédito', usd = monedaCta()?.iso && monedaCta().iso !== 'GTQ';
       return `<div class="bec-res">
@@ -301,6 +465,22 @@
       if (t.name === 'formato') { f.formato = t.value; return; }
       if (t.dataset.accion === 'archivo') { const fl = t.files[0]; t.value = ''; if (fl) subir(fl); return; }
       if (t.name === 'saldo_final' && ec) { const r = await sb.from('banco_estados_cuenta').update({ saldo_final: q2(t.value) }).eq('id', ec.id); if (r.error) return error(r.error); ec.saldo_final = q2(t.value); return pintar(); }
+      if (t.dataset.tercero) {
+        const l = lineas.find((x) => x.id === Number(t.dataset.tercero)); if (!l) return;
+        const tt = tipoDe(l), txt = t.value.trim(), ter = buscarTer(tt, txt), td = t.closest("td");
+        if (txt && !ter) {
+          const ant = terceroDe(l); t.value = ant ? etqTer(ant) : "";
+          error(new Error(`«${txt}» no está en la lista de ${tt === "PROVEEDOR" ? "proveedores" : "clientes"} de la empresa.`));
+          t.classList.add("satc-invalida"); if (td) { td.dataset.error = `No existe en ${tt === "PROVEEDOR" ? "proveedores" : "clientes"}`; setTimeout(() => { t.classList.remove("satc-invalida"); delete td.dataset.error; }, 4000); }
+          return;
+        }
+        const d = { tercero_tipo: ter ? tt : null, proveedor_id: tt === "PROVEEDOR" && ter ? ter.id : null, cliente_id: tt === "CLIENTE" && ter ? ter.id : null };
+        const r = await sb.from("banco_ec_lineas").update(d).eq("id", l.id);
+        if (r.error) return error(falta591(r.error) ? new Error(AVISO591) : r.error);
+        Object.assign(l, d);
+        if (ter) return abrirLiq(l, ter);
+        return;
+      }
       if (t.dataset.enlazar) {
         const id = Number(t.value); if (!id) return;
         const r = await sb.from('banco_ec_lineas').update({ movimiento_id: id, estado: 'ENLAZADA', automatica: false }).eq('id', Number(t.dataset.enlazar));
@@ -327,6 +507,7 @@
       const op = e.target.closest('[data-op]');
       if (op) {
         const id = Number(op.dataset.l);
+        if (op.dataset.op === 'liquidar') { const l = lineas.find((x) => x.id === id); return l && abrirLiq(l, terceroDe(l)); }
         if (op.dataset.op === 'abrir') { abierta = abierta === id ? null : id; return pintar(); }
         const d = op.dataset.op === 'ignorar' ? { estado: 'IGNORADA', movimiento_id: null } : { estado: 'PENDIENTE', movimiento_id: null, automatica: false };
         const r = await sb.from('banco_ec_lineas').update(d).eq('id', id); if (r.error) return error(r.error);

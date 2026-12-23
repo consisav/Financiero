@@ -10527,3 +10527,51 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .satc input.satc-invalida { border-color: var(--peligro, #dc2626) !important; background: color-mix(in srgb, var(--peligro, #dc2626) 8%, transparent); animation: satc-sacude .3s; }
 .satc .satc-dg td[data-error]::after { content: attr(data-error); position: absolute; left: 2px; right: 2px; top: 100%; z-index: 5; font-size: 10.5px; line-height: 1.25; padding: 4px 6px; border-radius: 6px; background: var(--peligro, #dc2626); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.15); white-space: normal; }
 @keyframes satc-sacude { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* Carga estado de cuenta · proveedor o cliente de la línea y ventana de liquidación (script 591) */
+.bec-tabla th.bec-c-ter, .bec-tabla td.bec-c-ter { width: 250px; max-width: 250px; position: relative; }
+.bec-ter { display: flex; align-items: center; gap: 5px; }
+.bec-ter input { flex: 1; min-width: 0; height: 26px; font-size: 12px; padding: 0 7px; border: 1px solid var(--borde); border-radius: 7px; background: var(--panel); color: var(--texto); }
+.bec-ter input::-webkit-calendar-picker-indicator { display: none !important; }
+.bec-ter input.satc-invalida { border-color: var(--peligro, #dc2626) !important; animation: satc-sacude .3s; }
+.bec-tabla td.bec-c-ter[data-error]::after { content: attr(data-error); position: absolute; left: 4px; right: 4px; top: 100%; z-index: 5; font-size: 10.5px; padding: 3px 6px; border-radius: 6px; background: var(--peligro, #dc2626); color: #fff; }
+.bec-tt { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; letter-spacing: .02em; }
+.bec-tt.pv { background: var(--ambar-f); color: var(--ambar-t); } .bec-tt.cl { background: var(--azul-f); color: var(--azul-t); }
+.bec-ter-n { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--suave, var(--tenue)); }
+.bec-mov { flex-wrap: wrap; row-gap: 0; }
+.bec-mov small.bec-reg { flex-basis: 100%; color: var(--verde-t); font-weight: 600; font-size: 11px; display: inline-flex; align-items: center; gap: 3px; }
+.bec-mov small.bec-reg i { font-size: 12px; }
+.bec-liq-velo { padding: 3vh 16px; z-index: 60; }
+.modal.bec-liq { max-width: 1080px; display: flex; flex-direction: column; max-height: 94vh; }
+.bec-liq .modal-titulo h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.bec-liq .modal-titulo small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 900px; }
+.bec-liq-cuerpo { display: flex; flex-direction: column; gap: 12px; padding: 14px 20px; overflow: auto; min-height: 0; flex: 1; }
+.bec-liq-k { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bec-liq-k > div { border: 1px solid var(--borde); border-radius: 11px; padding: 8px 14px; background: var(--fondo); }
+.bec-liq-k small { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); }
+.bec-liq-k b { font-size: 19px; font-variant-numeric: tabular-nums; }
+.bec-liq-k .ok { border-color: #b9e2cb; background: var(--verde-f); } .bec-liq-k .ok b { color: var(--verde-t); }
+.bec-liq-k .mal { border-color: #f3d7a6; background: var(--ambar-f); } .bec-liq-k .mal b { color: var(--ambar-t); }
+.bec-liq-add { display: grid; grid-template-columns: 380px 1fr; gap: 14px; align-items: end; }
+.bec-liq-add p { margin: 0; font-size: 12px; color: var(--tenue); line-height: 1.4; }
+.bec-liq-grupos { display: flex; flex-direction: column; gap: 10px; }
+.bec-liq-vacio { display: flex; align-items: center; gap: 6px; padding: 18px; border: 1px dashed var(--borde); border-radius: 11px; justify-content: center; }
+.bec-liq-g { border: 1px solid var(--borde); border-radius: 11px; overflow: hidden; }
+.bec-liq-g header { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--fondo); border-bottom: 1px solid var(--borde); font-size: 13px; }
+.bec-liq-g header small { color: var(--tenue); font-size: 12px; white-space: nowrap; }
+.bec-liq-g .bec-nota { padding: 10px 12px; }
+.bec-liq-g table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.bec-liq-g th, .bec-liq-g td { padding: 4px 10px; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: middle; }
+.bec-liq-g th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); font-weight: 600; }
+.bec-liq-g tr:last-child td { border-bottom: 0; }
+.bec-liq-g tr.sel td { background: color-mix(in srgb, var(--azul-f) 60%, transparent); }
+.bec-liq-g td b { font-weight: 600; margin-right: 6px; } .bec-liq-g td small { color: var(--tenue); font-size: 11.5px; }
+.bec-liq-g .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bec-liq-g .bec-liq-ck { width: 30px; }
+.bec-liq-g input[type=number] { width: 120px; height: 26px; text-align: right; font-size: 12.5px; border: 1px solid var(--borde); border-radius: 7px; padding: 0 6px; background: var(--panel); color: var(--texto); }
+.bec-liq-g input[type=number]:disabled { background: transparent; border-color: transparent; }
+.bec-liq-desc input { width: 100%; }
+.bec-liq .modal-pie { align-items: center; }
+.bec-liq-pie { margin-right: auto; color: var(--tenue); font-size: 12px; max-width: 520px; }
+.bec-liq .modal-error:empty { display: none; }
+.bec-liq .modal-error { margin: 0 20px; }
