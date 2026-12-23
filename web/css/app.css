@@ -10648,3 +10648,28 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .bec-tabla th.bec-c-tt, .bec-tabla td.bec-c-tt { width: 116px; min-width: 116px; }
 .bec-tsel { min-width: 100px; }
 .bec-tabla .bec-desc > * { max-width: min(340px, max(160px, calc(100vw - 1500px))); }
+/* Liquidación: valores sin factura, operación contable y estado de cada línea (script 592) */
+.bec-liq-cuerpo { height: min(44vh, 450px); min-height: 280px; }
+.bec-liq-nofac { margin: 0; padding: 12px 14px; display: flex; gap: 8px; align-items: center; color: var(--suave); font-size: 12.5px; background: var(--ambar-f); border-bottom: 1px solid var(--borde); }
+.bec-liq-nofac i { color: var(--ambar-t); font-size: 16px; }
+.bec-liq-sf { border-top: 1px solid var(--borde); background: var(--fondo); padding: 8px 14px 10px; display: grid; gap: 6px; flex: none; max-height: 45%; overflow-y: auto; }
+.bec-liq-sf header { display: flex; align-items: center; gap: 10px; }
+.bec-liq-sf header b { font-size: 12.5px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.bec-liq-sf header small { flex: 1; color: var(--tenue); font-size: 11.5px; line-height: 1.3; }
+.bec-liq-sfl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 130px 28px; gap: 8px; align-items: center; }
+.bec-liq-sfl input { height: 30px; border: 1px solid var(--borde); border-radius: 8px; padding: 0 8px; background: var(--panel); color: var(--texto); font-size: 12.5px; min-width: 0; }
+.bec-liq-sfl input[type=number] { text-align: right; font-variant-numeric: tabular-nums; }
+.bec-liq-sfl input::-webkit-calendar-picker-indicator { display: none !important; }
+.bec-liq-op { margin: 0 20px 8px; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+.bec-liq-op h3 { margin: 0; padding: 6px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); background: var(--fondo); border-bottom: 1px solid var(--borde); display: flex; align-items: center; gap: 6px; }
+.bec-liq-ptd { max-height: 150px; overflow-y: auto; }
+.bec-liq-ptd table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.bec-liq-ptd th, .bec-liq-ptd td { padding: 4px 14px; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--borde) 70%, transparent); white-space: nowrap; }
+.bec-liq-ptd th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+.bec-liq-ptd .num { text-align: right; font-variant-numeric: tabular-nums; width: 130px; }
+.bec-liq-ptd tfoot td { font-weight: 600; background: var(--fondo); border-bottom: 0; position: sticky; bottom: 0; }
+.bec-liq-ptd .bec-liq-cod { font-family: ui-monospace, Consolas, monospace; color: var(--suave); width: 150px; }
+.bec-liq-ptd .bec-liq-con { color: var(--tenue); }
+.bec-liq-ptd tr.falta td { color: var(--rojo-t, #b42318); background: var(--rojo-f, #fdecec); }
+.bec-liq-ptv { margin: 0; padding: 10px 14px; color: var(--tenue); font-size: 12.5px; }
+.bec-chip.rj { background: var(--rojo-f, #fdecec); color: var(--rojo-t, #b42318); }
