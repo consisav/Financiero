@@ -635,7 +635,25 @@ p.vacio { color: var(--tenue); }
   display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; overflow-y: auto;
 }
 .modal { width: 100%; max-width: 620px; background: var(--panel); border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
-.modal.ancho { max-width: 720px; }
+.modal.ancho { max-width: 760px; }
+.modal-titulo { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.modal-titulo small { font-size: 12.5px; color: var(--tenue); font-weight: 500; }
+.modal-interruptor { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--suave); cursor: pointer; margin-right: 10px; user-select: none; }
+.modal-interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.modal-interruptor .pista { width: 36px; height: 20px; border-radius: 999px; background: var(--borde); position: relative; transition: background .15s; }
+.modal-interruptor .pista::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.modal-interruptor input:checked + .pista { background: #16a34a; }
+.modal-interruptor input:checked + .pista::after { transform: translateX(16px); }
+.modal-interruptor input:focus-visible + .pista { box-shadow: 0 0 0 3px var(--acento-fondo); }
+.modal-cuerpo.rejilla-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 14px; padding-top: 6px; }
+.rejilla-6 > .campo { grid-column: span 3; }
+.rejilla-6 > .col-2 { grid-column: span 2; } .rejilla-6 > .col-3 { grid-column: span 3; } .rejilla-6 > .col-4 { grid-column: span 4; } .rejilla-6 > .col-6, .rejilla-6 > .completo { grid-column: 1 / -1; }
+.modal-seccion { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--borde); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--acento); }
+.modal-seccion:first-child { margin-top: 0; border-top: 0; padding-top: 8px; }
+.modal-seccion .ti { font-size: 17px; }
+.modal-seccion small { margin-left: auto; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--tenue); }
+.rejilla-6 .campo input, .rejilla-6 .campo select, .rejilla-6 .campo textarea { font-size: 14px; padding: 9px 11px; }
+@media (max-width: 640px) { .rejilla-6 > .campo { grid-column: 1 / -1 !important; } .modal-seccion small { display: none; } }
 .modal-cab { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--borde); }
 .modal-cab h2 { font-size: 17px; font-weight: 700; margin: 0; }
 .modal-cab .icono-boton { color: var(--suave); }

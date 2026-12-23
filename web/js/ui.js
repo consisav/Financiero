@@ -60,14 +60,16 @@
   // Un campo "imagen" recibe en valores la URL actual y entrega { archivo: File|null, quitar: boolean }.
   const IMAGEN_TIPOS = ['image/png', 'image/jpeg', 'image/webp'];
   const IMAGEN_MAX = 2 * 1024 * 1024;
-  function formulario({ titulo, campos, valores = {}, alGuardar, alPreparar, eliminar }) {
+  // Opcional: subtitulo bajo el título; columnas (p. ej. 6) para una rejilla donde cada campo ocupa `ancho` columnas;
+  // { seccion, icono, nota } en campos abre un bloque con título; una casilla con enCabecera va como interruptor en la cabecera.
+  function formulario({ titulo, subtitulo, columnas, ancho, campos, valores = {}, alGuardar, alPreparar, eliminar }) {
     const velo = document.createElement('div');
     velo.className = 'modal-velo';
     velo.innerHTML = `
-      <form class="modal" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
-        <header class="modal-cab"><h2>${esc(titulo)}</h2><button type="button" class="icono-boton" data-cerrar aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
-        <div class="modal-cuerpo">
-          ${campos.map((c) => campo(c, valores[c.nombre])).join('')}
+      <form class="modal${ancho ? ' ancho' : ''}" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
+        <header class="modal-cab"><div class="modal-titulo"><h2>${esc(titulo)}</h2>${subtitulo ? `<small>${esc(subtitulo)}</small>` : ''}</div>${campos.filter((c) => c.enCabecera).map((c) => interruptor(c, valores[c.nombre])).join('')}<button type="button" class="icono-boton" data-cerrar aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+        <div class="modal-cuerpo${columnas ? ` rejilla-${columnas}` : ''}">
+          ${campos.filter((c) => !c.enCabecera).map((c) => campo(c, valores[c.nombre])).join('')}
         </div>
         <p class="modal-error" role="alert"></p>
         <footer class="modal-pie">
@@ -117,6 +119,7 @@
       e.preventDefault();
       const datos = {};
       for (const c of campos) {
+        if (!c.nombre) continue;
         const el = form.elements[c.nombre];
         if (c.tipo === 'imagen') {
           const caja = form.querySelector(`[data-imagen="${c.nombre}"]`);
@@ -134,9 +137,14 @@
     });
   }
 
+  function interruptor(c, valor) {
+    return `<label class="modal-interruptor"><input type="checkbox" name="${c.nombre}" ${valor !== false ? 'checked' : ''}><span class="pista" aria-hidden="true"></span>${esc(c.etiqueta)}</label>`;
+  }
+
   function campo(c, valor) {
+    if (c.seccion) return `<div class="modal-seccion"><i class="ti ${esc(c.icono || 'ti-point')}" aria-hidden="true"></i><span>${esc(c.seccion)}</span>${c.nota ? `<small>${esc(c.nota)}</small>` : ''}</div>`;
     const req = c.requerido ? 'required' : '';
-    const ancho = c.ancho === 'completo' ? ' completo' : '';
+    const ancho = c.ancho === 'completo' ? ' completo' : typeof c.ancho === 'number' ? ` col-${c.ancho}` : '';
     if (c.tipo === 'casilla') {
       return `<label class="campo casilla${ancho}"><input type="checkbox" name="${c.nombre}" ${valor !== false ? 'checked' : ''}> ${esc(c.etiqueta)}</label>`;
     }

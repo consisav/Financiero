@@ -217,22 +217,29 @@
       const valores = fila ? { ...fila, logo: urlImagen(fila.logo_ruta), eslogan: urlImagen(fila.eslogan_ruta) }
         : { activo: true, pais_id: o.pais_id, departamento_id: o.departamento_id, municipio_id: o.municipio_id };
       formulario({
-        titulo: fila ? `Modificar localidad · ${fila.codigo}` : `Nueva localidad de ${o.codigo} · ${o.nombre}`,
+        titulo: fila ? `Modificar localidad · ${fila.codigo}` : 'Nueva localidad',
+        subtitulo: `${o.codigo} · ${o.nombre}`,
+        columnas: 6,
+        ancho: true,
         valores,
         campos: [
-          { nombre: 'nombre_comercial', etiqueta: 'Nombre comercial', requerido: true, ancho: 'completo' },
-          { nombre: 'razon_social', etiqueta: 'Razón social', ancho: 'completo' },
-          { nombre: 'siglas', etiqueta: 'Siglas', placeholder: 'MSA (se usan en los correlativos)' },
-          { nombre: 'empresa_anterior', etiqueta: 'Empresa anterior', placeholder: 'Código en el sistema anterior (migración)' },
-          { nombre: 'nit', etiqueta: 'NIT', placeholder: '1234567-8' },
-          { nombre: 'tipo_venta', etiqueta: 'Venta de productos', tipo: 'select', vacio: 'Sin definir', opciones: Object.entries(VENTA).map(([valor, texto]) => ({ valor, texto })) },
-          { nombre: 'telefonos', etiqueta: 'Teléfonos' },
-          { nombre: 'correos', etiqueta: 'Correos', ancho: 'completo' },
-          { nombre: 'direccion', etiqueta: 'Dirección', tipo: 'area', ancho: 'completo' },
-          ...camposUbicacion,
-          { nombre: 'activo', etiqueta: 'Activa', tipo: 'casilla' },
-          { nombre: 'logo', etiqueta: 'Logo de la localidad (sin logo se usa el de la organización)', tipo: 'imagen' },
-          { nombre: 'eslogan', etiqueta: 'Eslogan de la localidad (sin eslogan se usa el de la organización)', tipo: 'imagen' }
+          { nombre: 'activo', etiqueta: 'Activa', tipo: 'casilla', enCabecera: true },
+          { seccion: 'Identificación', icono: 'ti-id' },
+          { nombre: 'nombre_comercial', etiqueta: 'Nombre comercial', requerido: true, ancho: 4 },
+          { nombre: 'siglas', etiqueta: 'Siglas', placeholder: 'MSA', ancho: 2 },
+          { nombre: 'razon_social', etiqueta: 'Razón social', ancho: 6 },
+          { nombre: 'nit', etiqueta: 'NIT', placeholder: '1234567-8', ancho: 2 },
+          { nombre: 'tipo_venta', etiqueta: 'Venta de productos', tipo: 'select', vacio: 'Sin definir', opciones: Object.entries(VENTA).map(([valor, texto]) => ({ valor, texto })), ancho: 2 },
+          { nombre: 'empresa_anterior', etiqueta: 'Empresa anterior', placeholder: 'Código de migración', ancho: 2 },
+          { seccion: 'Contacto', icono: 'ti-address-book' },
+          { nombre: 'telefonos', etiqueta: 'Teléfonos', placeholder: '2222-3333', ancho: 2 },
+          { nombre: 'correos', etiqueta: 'Correos', placeholder: 'contabilidad@empresa.com', ancho: 4 },
+          { seccion: 'Ubicación', icono: 'ti-map-pin' },
+          ...camposUbicacion.map((c) => ({ ...c, ancho: 2 })),
+          { nombre: 'direccion', etiqueta: 'Dirección', tipo: 'area', ancho: 6 },
+          { seccion: 'Imagen', icono: 'ti-photo', nota: 'Si la localidad no tiene, se usa la de la organización.' },
+          { nombre: 'logo', etiqueta: 'Logo', tipo: 'imagen', ancho: 3 },
+          { nombre: 'eslogan', etiqueta: 'Eslogan', tipo: 'imagen', ancho: 3 }
         ],
         alPreparar: (form) => cascadaUbicacion(form, valores),
         alGuardar: async (d) => {
