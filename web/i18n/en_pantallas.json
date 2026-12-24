@@ -1753,5 +1753,9 @@
  "Punto de prueba creado: marca de nuevo desde el celular": "Test point created: check in again from the phone",
  "El enlace anterior deja de funcionar": "The previous link stops working",
  "Crea el enlace personal para marcar": "Creates the personal link for checking in",
- "Pone un cliente de prueba donde se hizo este marcaje": "Places a test customer where this check-in was made"
+ "Pone un cliente de prueba donde se hizo este marcaje": "Places a test customer where this check-in was made",
+ "Marcar y actualizar": "Check in and refresh",
+ "Buscando tu ubicación…": "Finding your location…",
+ "Falta instalar el script 621 en Supabase para marcar con tu usuario.": "Script 621 must be installed in Supabase to check in with your user.",
+ "Permite el acceso a tu ubicación en el navegador y toca el botón de nuevo.": "Allow access to your location in the browser and tap the button again."
 }

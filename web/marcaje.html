@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="referrer" content="no-referrer">
+  <meta name="referrer" content="strict-origin">
   <title>Marcaje de ubicación</title>
   <style>
     * { box-sizing: border-box; } [hidden] { display: none !important; }
@@ -15,6 +15,7 @@
     button:disabled { background: #7f9cc8; cursor: wait; } button:focus-visible { outline: 3px solid #0c2340; outline-offset: 3px; }
     .r { border-radius: 14px; padding: 14px 16px; background: #fff; border: 1px solid #d9e0ea; } .r b { display: block; font-size: 18px; }
     .ok { background: #e3f5ed; border-color: #a9dcc6; color: #14573f; } .mal { background: #fdeaea; border-color: #f0b9b9; color: #8d1f1f; } .av { background: #fdf3de; border-color: #ecd49b; color: #6e4a08; }
+    #mapa { height: 300px; margin-top: 14px; border-radius: 14px; border: 1px solid #d9e0ea; z-index: 0; }
     h2 { font-size: 15px; margin: 24px 0 6px; } ul { list-style: none; margin: 0; padding: 0; } li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #d9e0ea; font-size: 14px; } li span:last-child { margin-left: auto; text-align: right; }
     .n { font-size: 13px; color: #55637a; margin-top: 22px; }
   </style>
@@ -25,10 +26,12 @@
     <p class="s" id="sub">Cargando…</p>
     <button type="button" id="marcar" hidden>Marcar mi ubicación</button>
     <div id="res" class="r" role="status" aria-live="polite" hidden></div>
+    <div id="mapa" role="region" aria-label="Mapa de tu ubicación" hidden></div>
     <section id="hoy" hidden><h2>Mis marcajes de hoy</h2><ul id="lista"></ul></section>
     <p class="n" id="nota" hidden>Tu ubicación se guarda solo cuando tocas el botón. Este enlace es personal: no lo compartas.</p>
   </main>
   <script src="js/config.js"></script>
-  <script src="js/marcaje.js?v=20261224w"></script>
+  <script src="js/ubicar.js?v=20261224x"></script>
+  <script src="js/marcaje.js?v=20261224x"></script>
 </body>
 </html>

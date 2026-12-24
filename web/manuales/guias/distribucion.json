@@ -2682,7 +2682,8 @@
    "Usa «PDF» o «Excel» para imprimir el resultado de todas las personas del día.",
    "Para marcar con el celular: presiona «Marcajes del celular», elige la persona, escribe su número y presiona «Guardar celular».",
    "Presiona «Crear enlace» y luego «Enviar por WhatsApp» o «Copiar». El enlace completo solo se muestra en ese momento.",
-   "La persona abre el enlace, toca «Marcar mi ubicación» y permite el GPS. El marcaje aparece en la lista y en el mapa."
+   "La persona abre el enlace, toca «Marcar mi ubicación» y permite el GPS. El marcaje aparece en la lista y en el mapa.",
+   "Si entras al sistema desde tu celular, presiona «Marcar y actualizar»: guarda dónde estás con la hora actual, a tu nombre, y lo muestra en el mapa."
   ],
   "nota": "Solo se validan viajes cerrados. Un viaje validado no se procesa de nuevo hasta usar «Quitar validación». Las señales con precisión peor que 100 m no cuentan.",
   "elementos": [

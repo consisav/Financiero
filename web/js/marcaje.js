@@ -16,25 +16,37 @@
     if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('marcar').hidden = $('nota').hidden = $('hoy').hidden = true; return; }
     $('nombre').textContent = `Hola, ${d.nombre}`; $('sub').textContent = `Celular terminado en ${d.celular}`;
     $('marcar').hidden = $('nota').hidden = false; $('hoy').hidden = !d.marcajes.length;
+    dibujar(d.marcajes);
     $('lista').replaceChildren(...d.marcajes.map((m) => { const li = document.createElement('li'); li.append(nodo('b', hora(m.en)), nodo('span', m.cliente || 'Sin ruta'), nodo('span', `${T[m.resultado]?.[0] || m.resultado}${m.distancia != null ? ` · ${metros(m.distancia)}` : ''}`)); return li; }));
   }
-  // Toma la mejor lectura del GPS durante 12 segundos; termina antes si ya es buena (25 m o menos).
-  const ubicar = () => new Promise((si, no) => {
-    if (!navigator.geolocation) return no(new Error('Este teléfono no permite obtener la ubicación.'));
-    let mejor = null, error = null, fin = false, id = null;
-    const cerrar = () => { if (fin) return; fin = true; clearTimeout(reloj); navigator.geolocation.clearWatch(id); if (mejor) si(mejor); else no(error || new Error('No se recibió señal del GPS. Sal a un lugar abierto e inténtalo de nuevo.')); };
-    const reloj = setTimeout(cerrar, 12000);
-    id = navigator.geolocation.watchPosition((p) => { if (!mejor || p.coords.accuracy < mejor.accuracy) mejor = p.coords; if (mejor.accuracy <= 25) cerrar(); },
-      (e) => { if (e.code === 1) { error = new Error('Permite el acceso a tu ubicación en el navegador y toca el botón de nuevo.'); cerrar(); } }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
-  });
+  // Mapa con los marcajes de hoy; el último queda al centro con su hora.
+  const COLOR = { ok: '#1f9d74', mal: '#c92a2a', av: '#b7791f' };
+  let carga = null, mapa = null, capa = null;
+  const leaflet = () => carga || (carga = new Promise((si, no) => {
+    const b = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet', c = document.createElement('link'), s = document.createElement('script');
+    Object.assign(c, { rel: 'stylesheet', href: `${b}.css`, crossOrigin: 'anonymous', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' });
+    Object.assign(s, { src: `${b}.js`, crossOrigin: 'anonymous', integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=', onload: () => si(window.L), onerror: () => { carga = null; no(new Error('mapa')); } });
+    document.head.append(c, s);
+  }));
+  async function dibujar(ms) {
+    ms = ms.filter((m) => m.latitud != null && m.longitud != null); if (!ms.length) return;
+    const el = $('mapa'); el.hidden = false;
+    try {
+      const L = await leaflet();
+      if (!mapa) { mapa = L.map(el); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa); capa = L.layerGroup().addTo(mapa); }
+      const ll = (m) => [Number(m.latitud), Number(m.longitud)]; mapa.invalidateSize(); mapa.setView(ll(ms[0]), 17); capa.clearLayers();
+      [...ms].reverse().forEach((m) => { const c = L.circleMarker(ll(m), { radius: m === ms[0] ? 11 : 7, color: '#fff', weight: 3, fillColor: COLOR[T[m.resultado]?.[1]] || '#1d5fc2', fillOpacity: 1 }).bindPopup(`<b>${hora(m.en)}</b> · ${T[m.resultado]?.[0] || ''}`).addTo(capa); if (m === ms[0]) c.openPopup(); });
+    } catch (_) { if (!mapa) { el.hidden = true; } }
+  }
   $('marcar').addEventListener('click', async () => {
     const b = $('marcar'); b.disabled = true; b.textContent = 'Buscando tu ubicación…'; $('res').hidden = true;
     try {
-      const u = await ubicar(); b.textContent = 'Guardando…';
+      const u = await window.UBICAR(); b.textContent = 'Guardando…';
       const d = await llamar('dr_marcaje_registrar', { p_token: clave, p_latitud: u.latitude, p_longitud: u.longitude, p_precision: Math.round(u.accuracy * 10) / 10 }), t = T[d.resultado] || [d.resultado, 'av'];
       mostrar(t[1], `${hora(d.en)} · ${t[0]}`, d.cliente ? `${d.resultado === 'EN EL LUGAR' ? '' : 'Cliente más cercano: '}${d.cliente}, a ${metros(d.distancia)}` : 'No tienes un viaje en ruta en este momento.', d.resultado === 'GPS IMPRECISO' ? 'Sal a un lugar abierto y marca de nuevo.' : '', `Precisión del GPS: ±${Math.round(u.accuracy)} m`);
+      dibujar([{ ...d, latitud: u.latitude, longitud: u.longitude }]);
       if (navigator.vibrate) navigator.vibrate(120);
-      try { pintar(await llamar('dr_marcaje_datos', { p_token: clave })); } catch (_) { /* el marcaje ya quedó guardado */ }
+      try { pintar(await llamar('dr_marcaje_datos', { p_token: clave })); $('mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { /* el marcaje ya quedó guardado */ }
     } catch (e) { mostrar('mal', 'No se marcó', e.message); }
     b.disabled = false; b.textContent = 'Marcar mi ubicación';
   });
