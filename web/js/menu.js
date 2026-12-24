@@ -936,15 +936,13 @@ window.MODULOS = [
           { id: 'dr-rutas', nombre: 'Diseño de rutas', icono: 'ti-route', destacado: true, descripcion: 'Paradas de cada ruta en el mapa con el recorrido óptimo calculado, distancia y tiempo estimados y días de visita.' },
           { id: 'dr-planificacion', nombre: 'Planificación del día', icono: 'ti-calendar-event', descripcion: 'Viajes del día con sus paradas y las facturas o productos que se entregan a cada cliente; calcula la carga.', separador: true },
           { id: 'dr-carga', nombre: 'Carga y despacho', icono: 'ti-truck-loading', descripcion: 'Carga del vehículo con el lector de código de barras contra lo pedido y la existencia; el despacho traslada el inventario al vehículo.' },
-          { id: 'dr-entregas', nombre: 'Entregas (celular)', icono: 'ti-device-mobile', destacado: true, descripcion: 'Para el rutero: paradas en orden, navegación, entrega escaneando, cobro, foto, firma y posición GPS.' }
+          { id: 'dr-entregas', nombre: 'Entregas (celular)', icono: 'ti-device-mobile', destacado: true, descripcion: 'Para el rutero: paradas en orden, navegación, entrega escaneando, cobro, foto, firma y posición GPS.', separador: true },
+          { id: 'dr-geo', nombre: 'Geolocalización', icono: 'ti-map-pin-check', destacado: true, descripcion: 'Compara el GPS de cada persona con los clientes de su ruta: si estuvo en el lugar, a qué hora, a qué distancia y en qué orden; luego se valida.' }
         ] }
       ],
       procesos: [
         { subgrupo: 'Cierre', icono: 'ti-lock', pantallas: [
           { id: 'dr-cierre', nombre: 'Cierre diario de rutas', icono: 'ti-lock-check', descripcion: 'Entregado, devuelto y cobrado de cada viaje; efectivo recibido, kilometraje y combustible; regresa al inventario lo no entregado.' }
-        ] },
-        { subgrupo: 'Seguimiento', icono: 'ti-map-pin-check', pantallas: [
-          { id: 'dr-geo', nombre: 'Geolocalización', icono: 'ti-map-pin-check', destacado: true, descripcion: 'Compara el GPS de cada persona con los clientes de su ruta: si estuvo en el lugar, a qué hora, a qué distancia y en qué orden; luego se valida.' }
         ] }
       ],
       reportes: [

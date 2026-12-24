@@ -1770,5 +1770,9 @@
  "Modo demo quitado: cada usuario marca con su nombre": "Demo mode removed: each user checks in under their own name",
  "Cada usuario marcará con su propio nombre": "Each user will check in under their own name",
  "Los usuarios sin persona ligada marcarán con este nombre": "Users without a linked person will check in under this name",
- "Usuario que marcó": "User who checked in"
+ "Usuario que marcó": "User who checked in",
+ "Marcar entrada": "Check in",
+ "Marcar salida": "Check out",
+ "Distribución y Rutas · Registros": "Distribution and Routes · Records",
+ "Falta instalar el script 624 en Supabase para marcar entrada o salida.": "Script 624 must be installed in Supabase to check in or out."
 }
