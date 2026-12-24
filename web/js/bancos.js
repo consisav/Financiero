@@ -58,7 +58,8 @@
         sb.from('localidades').select('id, codigo, correlativo, nombre_comercial, organizacion_id').eq('activo', true).order('organizacion_id').order('correlativo'),
         sb.from('monedas').select('id, codigo, nombre, simbolo, iso').eq('activo', true).order('codigo'),
         sb.from('tipos_cambio').select('moneda_id, valor_venta, fecha').order('fecha', { ascending: false }).limit(200),
-        sb.from('bancos').select('*').order('codigo'),
+        // Cada empresa tiene su catálogo de bancos: juntos pasan de las 1,000 filas que da una consulta, por eso se leen por partes.
+        window.UI.todo(sb.from('bancos').select('*').order('codigo').order('id')),
         sb.from('cuentas_bancarias').select('id').limit(1)
       ]);
       if (b.error || prueba.error) {
@@ -128,7 +129,7 @@
       if (!loc) return [];
       const { data: k } = await sb.from('catalogos_cuentas').select('id').eq('localidad_id', loc).eq('activo', true).order('version', { ascending: false }).limit(1);
       if (!k?.[0]) return [];
-      const { data } = await sb.from('cuentas').select('id, codigo, nombre, cuenta_mayor_id, vigente').eq('catalogo_id', k[0].id).order('codigo');
+      const { data } = await window.UI.todo(sb.from('cuentas').select('id, codigo, nombre, cuenta_mayor_id, vigente').eq('catalogo_id', k[0].id).order('codigo').order('id'));
       const padres = new Set((data || []).map((c) => c.cuenta_mayor_id).filter(Boolean));
       return (data || []).map((c) => ({ ...c, movimiento: !padres.has(c.id) && c.vigente }));
     };
@@ -321,6 +322,7 @@
     let cuentas = [];       // cuentas bancarias de la localidad
     let saldos = {};        // saldo actual por cuenta
     let contables = [];
+    let asignadas = [];     // cuentas contables asignadas que no son de la versión vigente del catálogo
     let cuentaActual = null; // cuenta bancaria abierta (null = nueva)
 
     async function iniciar() {
@@ -331,6 +333,10 @@
 
     async function consultar() {
       [cuentas, contables] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables()]);
+      // La cuenta contable asignada puede ser de una versión anterior del catálogo: se lee aparte para mostrarla y no perderla al guardar.
+      asignadas = [];
+      const otras = [...new Set(cuentas.map((c) => c.cuenta_id).filter((id) => id && !contables.some((x) => x.id === id)))];
+      if (otras.length) asignadas = (await sb.from('cuentas').select('id, codigo, nombre').in('id', otras)).data || [];
       saldos = {};
       await Promise.all(cuentas.map(async (c) => {
         const { data } = await sb.rpc('saldo_cuenta_bancaria', { p_cuenta: c.id, p_hasta: ctx.fmt?.hoy?.() || hoy() });
@@ -399,7 +405,7 @@
       const base = ctx.monedaBase();
       const v = valores || (c ? { ...c } : { numero: '', nombre: '', moneda_id: base?.id, saldo_minimo: 0, saldo_inicial: 0, fecha_saldo_inicial: window.BANCOS.fmt.hoy(), cheque_inicial: '', cheque_final: '', cheques_utilizados: 0, minimo_cheques: 0, reporte: '', cuenta_id: null, activo: true });
       const dis = ctx.admin ? '' : 'disabled';
-      const cc = contables.find((x) => x.id === v.cuenta_id);
+      const cc = [...contables, ...asignadas].find((x) => x.id === v.cuenta_id);
       const nCheques = v.cheque_inicial && v.cheque_final ? Number(v.cheque_final) - Number(v.cheque_inicial) + 1 : 0;
       const disponibles = Math.max(0, nCheques - Number(v.cheques_utilizados || 0));
       const { monto } = window.BANCOS.fmt;
@@ -470,12 +476,16 @@
     function leer(form) {
       const el = form.elements;
       const num = (n) => el[n].value === '' ? null : Number(el[n].value);
-      const cc = contables.find((x) => x.codigo === el.cuenta.value.trim() && x.movimiento);
+      const codigo = el.cuenta.value.trim();
+      const anterior = cuentaActual?.cuenta_id ? [...contables, ...asignadas].find((x) => x.id === cuentaActual.cuenta_id) : null;
+      // Si no se cambió el código, se conserva la cuenta contable que ya tenía.
+      const cc = anterior && anterior.codigo === codigo ? anterior : contables.find((x) => x.codigo === codigo && x.movimiento);
+      const perdida = !!cuentaActual?.cuenta_id && !anterior && !codigo;
       return {
         numero: el.numero.value.trim(), nombre: el.nombre.value.trim(), moneda_id: Number(el.moneda_id.value),
         saldo_minimo: num('saldo_minimo') || 0, saldo_inicial: num('saldo_inicial') || 0, fecha_saldo_inicial: el.fecha_saldo_inicial.value || window.BANCOS.fmt.hoy(),
         cheque_inicial: num('cheque_inicial'), cheque_final: num('cheque_final'), cheques_utilizados: num('cheques_utilizados') || 0, minimo_cheques: num('minimo_cheques') || 0,
-        reporte: el.reporte.value.trim() || null, cuenta_id: cc ? cc.id : null, activo: el.activo.checked, _codigo: el.cuenta.value.trim()
+        reporte: el.reporte.value.trim() || null, cuenta_id: cc ? cc.id : perdida ? cuentaActual.cuenta_id : null, activo: el.activo.checked, _codigo: el.cuenta.value.trim()
       };
     }
 
@@ -510,7 +520,7 @@
           if (d.siglas) d.siglas = d.siglas.toUpperCase();
           const r = b ? await sb.from('bancos').update(d).eq('id', b.id) : await sb.from('bancos').insert({ ...d, localidad_id: seleccion.loc });
           if (r.error) throw /bancos_localidad_codigo_uk/.test(r.error.message) ? new Error('Ya existe un banco con ese código en la localidad.') : /bancos_localidad_nombre_uk/.test(r.error.message) ? new Error('Ya existe un banco con ese nombre en la localidad.') : r.error;
-          const { data } = await sb.from('bancos').select('*').order('codigo');
+          const { data } = await window.UI.todo(sb.from('bancos').select('*').order('codigo').order('id'));
           ctx.bancos = data || [];
           window.FIN.aviso('Banco guardado');
           pintarMaestro();

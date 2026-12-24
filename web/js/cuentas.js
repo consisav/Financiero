@@ -261,7 +261,7 @@
       tablaVersiones: 'catalogos_cuentas', nombreCatalogo: 'catálogo de cuentas', unidad: 'cuentas', icono: 'ti-list-tree',
       tituloImpresion: 'Catálogo de cuentas', script: '20261102000005_cuentas_por_localidad.sql',
       preparar: async (sb) => {
-        const { data, error } = await sb.from('tipos_cuenta').select('id, codigo, descripcion, activo, localidad_id').order('codigo');
+        const { data, error } = await window.UI.todo(sb.from('tipos_cuenta').select('id, codigo, descripcion, activo, localidad_id').order('codigo').order('id'));
         if (error) throw error;
         return { tipos: data };
       },
