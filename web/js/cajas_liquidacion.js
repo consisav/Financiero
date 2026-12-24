@@ -14,6 +14,7 @@
     const f = { caja: '', estado: 'PENDIENTES', buscar: '' };
     const ej = { tipo: 'NOTA', cuenta: '', numero: '', fecha: fmt.hoy() };
     let cajas = [], subcajas = [], cuentas = [], contables = [], transacciones = [], marcadas = new Set(), sel = null;
+    let docsLiq = new Map();   // documentos con que se liquidó cada subcaja (sistema anterior)
 
     const caja = (id) => cajas.find((c) => c.id === id);
     const cuentaB = (id) => cuentas.find((c) => c.id === id);
@@ -58,6 +59,9 @@
       const { data, error } = await q;
       if (error) { ctx.pMae.innerHTML = ctx.vacio(esc(error.message), 'ti-alert-triangle'); return; }
       subcajas = data || [];
+      docsLiq = new Map();
+      const dl = await window.UI.todo(sb.from('caja_liquidacion_documentos').select('id, caja_periodo_id, tipo_documento, cuenta_bancaria, documento, monto, tipo_aplicacion, movimiento_id').in('caja_id', ids).order('id'));
+      (dl.data || []).forEach((x) => docsLiq.set(x.caja_periodo_id, [...(docsLiq.get(x.caja_periodo_id) || []), x]));
       sel = subcajas.find((p) => p.id === sel?.id) || subcajas[0] || null;
       pintar();
     }
@@ -89,6 +93,16 @@
         </table></div>`;
     }
 
+    // Notas, cheques, depósitos o pólizas con que se liquidó la subcaja en el sistema anterior.
+    const TIPO_LIQ = { NOD: 'Nota de débito', NOC: 'Nota de crédito', CHQ: 'Cheque', DEP: 'Depósito', POL: 'Póliza' };
+    const RUTA_LIQ = { NOD: 'notas-debito', NOC: 'notas-credito', CHQ: 'emision-de-cheques', DEP: 'depositos' };
+    function pintarDocsLiq(p) {
+      const ds = docsLiq.get(p.id) || [];
+      if (!ds.length) return '';
+      return `<div class="lq-docs"><h4>Documentos de liquidación <small>${ds.length} · Q ${fmt.monto(ds.reduce((t, x) => t + Number(x.monto) * (x.tipo_aplicacion === 'R' ? -1 : 1), 0))}</small></h4>
+        <ul>${ds.map((x) => { const t = `${TIPO_LIQ[x.tipo_documento] || x.tipo_documento} ${x.documento ?? ''}`; return `<li><span title="${esc(x.cuenta_bancaria || '')}">${x.movimiento_id && RUTA_LIQ[x.tipo_documento] ? `<a href="#/caja-bancos/${RUTA_LIQ[x.tipo_documento]}/${x.movimiento_id}">${esc(t)}</a>` : esc(t)}${x.tipo_aplicacion === 'R' ? ' <small>reintegro</small>' : ''}</span><b>${fmt.monto(x.monto)}</b></li>`; }).join('')}</ul></div>`;
+    }
+
     function pintarEjecutar() {
       const p = sel;
       const c = p ? caja(p.caja_id) : null;
@@ -111,6 +125,7 @@
               <div class="bm-dato"><dt>Creación</dt><dd>${esc(p.usuario || '')} <small>${esc(fmt.fechaHora(p.creado_en))}</small></dd></div>
               ${p.estado === 'LIQUIDADA' ? `<div class="bm-dato"><dt>Liquidó</dt><dd>${esc(p.liquidado_por || '')} <small>${esc(fmt.fechaHora(p.liquidado_en))}</small></dd></div><div class="bm-dato"><dt>Liquidación</dt><dd>${p.liquidacion_nota ? `Nota ${esc(p.liquidacion_nota)}` : p.liquidacion_cheque ? `Cheque ${esc(p.liquidacion_cheque)}` : '—'} · ${fmt.monto(p.liquidacion_valor)}</dd></div>` : ''}
             </dl>
+            ${pintarDocsLiq(p)}
             <a class="boton secundario-sm" href="#/caja-bancos/cajas-chicas" data-abrir-caja="${c.id}"><i class="ti ti-arrow-right" aria-hidden="true"></i> Abrir en Cajas chicas</a>` : ctx.vacio('Elige una subcaja.', 'ti-cash-register')}
           </section>
           <section class="bm-bloque lq-ejecutar">

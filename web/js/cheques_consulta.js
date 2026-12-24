@@ -20,7 +20,7 @@
     'consulta-de-cheques': {
       tipos: ['CHEQUE'], titulo: 'Consulta de Cheques', grupo: 'Cheques', icono: 'ti-writing', plural: 'cheques', Plural: 'Cheques', uno: 'cheque', el: 'el cheque',
       numero: 'Cheque', quien: 'A favor de', etqTercero: 'Beneficiario o proveedor', colDocs: 'Compras', tituloDocs: 'Compras y facturas pagadas', colTercero: 'Proveedor',
-      sinDocs: 'El cheque no liquidó compras ni facturas.', ruta: () => 'emision-de-cheques', pantalla: 'Emisión de cheques', anulados: 'anulados', vigentes: 'vigentes'
+      sinDocs: 'El cheque no liquidó compras, facturas ni cajas chicas.', ruta: () => 'emision-de-cheques', pantalla: 'Emisión de cheques', anulados: 'anulados', vigentes: 'vigentes'
     },
     'consulta-de-depositos': {
       tipos: ['DEPOSITO'], titulo: 'Consulta de Depósitos Monetarios', grupo: 'Bancos', icono: 'ti-cash-banknote', plural: 'depósitos', Plural: 'Depósitos', uno: 'depósito', el: 'el depósito',
@@ -30,7 +30,7 @@
     'consulta-de-notas': {
       tipos: ['NOTA_CREDITO', 'NOTA_DEBITO'], titulo: 'Consulta de Notas', grupo: 'Bancos', icono: 'ti-file-invoice', plural: 'notas', Plural: 'Notas', uno: 'nota', el: 'la nota',
       numero: 'Nota', quien: 'Cliente o proveedor', etqTercero: 'Cliente o proveedor', colDocs: 'Docs.', tituloDocs: 'Facturas, recibos y compras', colTercero: 'Cliente / prov.',
-      sinDocs: 'La nota no tiene facturas, recibos ni compras.', ruta: (d) => TIPOS_NOTA[d.tipo]?.ruta || 'notas-credito', pantalla: 'su pantalla de notas', anulados: 'anuladas', vigentes: 'vigentes', conTipo: true
+      sinDocs: 'La nota no tiene facturas, recibos, compras ni cajas chicas.', ruta: (d) => TIPOS_NOTA[d.tipo]?.ruta || 'notas-credito', pantalla: 'su pantalla de notas', anulados: 'anuladas', vigentes: 'vigentes', conTipo: true
     }
   };
 
@@ -132,12 +132,16 @@
         (data || []).forEach((p) => { partidas[p.id] = p; });
       }
       for (let i = 0; i < ids.length; i += 300) {
-        const [a, b] = await Promise.all([
+        const [a, b, k, r] = await Promise.all([
           sb.from('compra_documentos_banco').select('movimiento_id').in('movimiento_id', ids.slice(i, i + 300)),
           cfg.tipos[0] === 'CHEQUE' ? sb.from('movimiento_documentos').select('movimiento_id').in('movimiento_id', ids.slice(i, i + 300)).not('compra_id', 'is', null)
-            : sb.from('movimiento_documentos').select('movimiento_id').in('movimiento_id', ids.slice(i, i + 300))
+            : sb.from('movimiento_documentos').select('movimiento_id').in('movimiento_id', ids.slice(i, i + 300)),
+          sb.from('caja_liquidacion_documentos').select('movimiento_id').in('movimiento_id', ids.slice(i, i + 300)),
+          sb.from('recibo_venta_documentos').select('movimiento_id').in('movimiento_id', ids.slice(i, i + 300))
         ]);
-        [...(a.error ? [] : a.data || []), ...(b.data || [])].forEach((x) => compras.set(x.movimiento_id, (compras.get(x.movimiento_id) || 0) + 1));
+        [...(a.data || []), ...(b.data || []), ...(k.data || [])].forEach((x) => compras.set(x.movimiento_id, (compras.get(x.movimiento_id) || 0) + 1));
+        // El recibo cuenta solo si el documento no trae ya sus facturas o recibos.
+        (r.data || []).forEach((x) => { if (!compras.has(x.movimiento_id)) compras.set(x.movimiento_id, 1); });
       }
       if (yo !== consulta) return;
       cheques = lista;
@@ -169,11 +173,14 @@
         ctx.pDet.innerHTML = ctx.vacio(`Cargando el detalle de ${cfg.el}…`, 'ti-loader-2');
         const [l, c, m] = await Promise.all([
           sb.from('movimiento_lineas').select('linea, debe, haber, cuentas(codigo, nombre, catalogos_cuentas(version)), centros_costo(codigo, nombre)').eq('movimiento_id', d.id).order('linea'),
-          sb.from('compra_documentos_banco').select('valor, liquidacion, compras(id, numero, serie, documento, fecha_documento, proveedor_nombre, valor_total, moneda_id)').eq('movimiento_id', d.id),
+          ctx.ligados(d.id),
           sb.from('movimiento_documentos').select('tipo, serie, numero, tercero, nombre, valor, abono, fecha, compra_id').eq('movimiento_id', d.id).order('id')
         ]);
         if (sel !== d) return;
-        detalle = { lineas: l.data || [], liquida: c.error ? [] : c.data || [], facturas: m.data || [] };
+        const docs = m.data || [];
+        // Los recibos que el documento ya trae en su detalle no se repiten; si ya hay facturas, el recibo no se suma otra vez.
+        const recibos = c.recibos.filter((x) => !docs.some((y) => y.tipo === 'RECIBO' && x.numeros.includes(String(y.numero)))).map((x) => ({ ...x, numero: x.doc, noSuma: docs.length > 0 }));
+        detalle = { lineas: l.data || [], liquida: c.compras, facturas: [...docs, ...c.cajas.map((x) => ({ ...x, numero: x.doc })), ...recibos] };
       }
       pintarDetalle();
       ctx.pMae.querySelectorAll('tr[data-cheque]').forEach((tr) => tr.classList.toggle('actual', !!d && tr.dataset.cheque === String(d.id)));
@@ -255,7 +262,7 @@
                   <td class="fuerte">${x.c ? x.c.numero : cfg.tipos[0] === 'CHEQUE' ? (x.compraId ? '—' : '') : `<span class="pc-tipo">${esc((x.tipo || '').toLowerCase())}</span>`}</td><td>${esc(x.c ? `${x.c.serie ? `${x.c.serie}-` : ''}${x.c.documento}` : x.doc || '')}</td><td>${esc(x.c ? fmt.fechaDia(x.c.fecha_documento) : x.fecha ? fmt.fechaDia(x.fecha) : '')}</td>
                   <td class="cc-nombre">${esc(x.c ? x.c.proveedor_nombre : x.nombre || '')}</td><td class="num">${x.c ? fmt.monto(x.c.valor_total) : cfg.tipos[0] === 'CHEQUE' ? '' : fmt.monto(x.total)}</td><td class="num fuerte">${fmt.monto(x.valor)}</td>
                   <td>${x.c ? `<a class="rp-enlace" href="#/compras/facturas-compra/${x.c.id}" title="Abrir la compra"><i class="ti ti-external-link" aria-hidden="true"></i></a>` : cfg.tipos[0] === 'CHEQUE' ? `<small class="tk-tenue">${esc(x.nota || '')}</small>` : ''}</td></tr>`).join('') || `<tr><td colspan="7" class="tk-vacio">${esc(cfg.sinDocs)}</td></tr>`}</tbody>
-                <tfoot><tr><td colspan="5">${cfg.tipos[0] === 'CHEQUE' ? 'Total liquidado' : 'Total aplicado'}</td><td class="num">${fmt.monto([...liquida, ...facturas].reduce((t, x) => t + Number(x.abono || x.valor || 0), 0))}</td><td></td></tr></tfoot></table></div>
+                <tfoot><tr><td colspan="5">${cfg.tipos[0] === 'CHEQUE' ? 'Total liquidado' : 'Total aplicado'}</td><td class="num">${fmt.monto([...liquida, ...facturas].reduce((t, x) => t + (x.noSuma ? 0 : Number(x.abono || x.valor || 0)), 0))}</td><td></td></tr></tfoot></table></div>
             </section>
           </div>
         </div>`;

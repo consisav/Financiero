@@ -130,6 +130,19 @@
       const uso = new Map((Array.isArray(ch?.data) ? ch.data : []).map((x) => [x.cuenta_id, x]));
       return (data || []).map((c) => uso.has(c.id) ? { ...c, cheques_utilizados: uso.get(c.id).utilizados, cheque_siguiente: uso.get(c.id).siguiente } : c);
     };
+    // Lo que se pagó o cobró con un documento bancario y está guardado en su propio módulo: compras, cajas chicas y recibos.
+    ctx.ligados = async (id) => {
+      const [c, k, r] = await Promise.all([
+        sb.from('compra_documentos_banco').select('valor, liquidacion, compras(id, numero, serie, documento, fecha_documento, proveedor_nombre, valor_total, moneda_id)').eq('movimiento_id', id).order('id'),
+        sb.from('caja_liquidacion_documentos').select('monto, tipo_aplicacion, caja_anterior, subcaja_anterior, anio_caja, mes_caja, cajas_chicas(codigo, nombre)').eq('movimiento_id', id).order('id'),
+        sb.from('recibo_venta_documentos').select('valor, fecha, recibos_venta(id, numero, serie, recibo_fisico, fecha, nombre, valor, estado)').eq('movimiento_id', id).order('id')
+      ]);
+      return {
+        compras: (c.data || []).filter((x) => x.compras),
+        cajas: (k.data || []).map((x) => ({ tipo: 'CAJA', doc: `Caja ${x.cajas_chicas?.codigo ?? x.caja_anterior} · subcaja ${x.subcaja_anterior}`, nombre: x.cajas_chicas?.nombre || '', fecha: '', valor: Number(x.monto) })),
+        recibos: (r.data || []).filter((x) => x.recibos_venta && x.recibos_venta.estado !== 'ANULADO').map((x) => ({ tipo: 'RECIBO', numeros: [x.recibos_venta.numero, x.recibos_venta.recibo_fisico].map(String), doc: [x.recibos_venta.serie, x.recibos_venta.recibo_fisico || x.recibos_venta.numero].filter(Boolean).join('-'), nombre: x.recibos_venta.nombre || '', fecha: x.recibos_venta.fecha || x.fecha, valor: Number(x.valor) }))
+      };
+    };
     // Siguiente cheque de la cuenta y cuántos quedan de ahí al final de la chequera.
     ctx.chequera = (cb) => {
       if (!cb || cb.cheque_inicial == null || cb.cheque_final == null) return null;

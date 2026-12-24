@@ -107,6 +107,7 @@
     const contable = (id) => contables.find((c) => c.id === id) || otrasCuentas.find((c) => c.id === id);
     let modificando = false;        // un documento guardado se edita solo después de «Modificar»
     let comprobanteNuevo = null;    // archivo elegido, se sube al guardar
+    let ligados = [];               // compras, cajas chicas y recibos ligados al documento abierto
     let quitarComprobante = false;  // quitar la imagen guardada al guardar
     const editable = () => ctx.admin && (!actual || (actual.estado === 'ACTIVO' && modificando));
     const contabilizado = () => !!actual?.partida_id;
@@ -216,8 +217,10 @@
       const ids = [...new Set(docs.map((d) => d.partida_id).filter(Boolean))];
       partidas = {};
       if (ids.length) {
-        const { data: ps } = await sb.from('partidas').select('id, mes, numero, estado').in('id', ids);
-        (ps || []).forEach((p) => { partidas[p.id] = p; });
+        for (let i = 0; i < ids.length; i += 300) {
+          const { data: ps } = await sb.from('partidas').select('id, mes, numero, estado').in('id', ids.slice(i, i + 300));
+          (ps || []).forEach((p) => { partidas[p.id] = p; });
+        }
       }
       if (actual && !docs.some((d) => d.id === actual.id)) actual = null;
       pintarMaestro();
@@ -277,11 +280,14 @@
       quitarComprobante = false;
       documentos = [];
       lineas = [];
+      ligados = [];
       if (d) {
-        const [a, b] = await Promise.all([
+        const [a, b, g] = await Promise.all([
           sb.from('movimiento_documentos').select('*').eq('movimiento_id', d.id).order('id'),
-          sb.from('movimiento_lineas').select('*').eq('movimiento_id', d.id).order('linea')
+          sb.from('movimiento_lineas').select('*').eq('movimiento_id', d.id).order('linea'),
+          ctx.ligados(d.id)
         ]);
+        ligados = [...g.compras.map((x) => ({ tipo: 'COMPRA', id: x.compras.id, doc: `${x.compras.numero} · ${x.compras.serie ? `${x.compras.serie}-` : ''}${x.compras.documento || ''}`, fecha: x.compras.fecha_documento, nombre: x.compras.proveedor_nombre || '', valor: Number(x.valor) })), ...g.cajas, ...g.recibos];
         documentos = (a.data || []).map((x) => ({ tipo: x.tipo, serie: x.serie || '', numero: x.numero, tercero: x.tercero || '', nombre: x.nombre || '', valor: Number(x.valor), abono: Number(x.abono || 0), fecha: x.fecha || '', estado: x.estado || '', contrato: x.contrato || '', compra_id: x.compra_id || null }));
         const faltan = [...new Set((b.data || []).map((x) => x.cuenta_id).filter((id) => id && !contable(id)))];
         if (faltan.length) {
@@ -297,8 +303,16 @@
     // Pestañas: detalle contable, una por tipo de documento y el listado del período.
     const pestanas = () => [
       { id: 'CONTABLE', texto: 'Detalle contable', icono: 'ti-list-details' },
-      ...cfg.documentos.map((t) => ({ id: t, texto: TITULO_DOC[t](cfg), icono: ICONO_DOC[t] }))
+      ...cfg.documentos.map((t) => ({ id: t, texto: TITULO_DOC[t](cfg), icono: ICONO_DOC[t] })),
+      ...(ligados.length ? [{ id: 'LIGADOS', texto: 'Compras, cajas y recibos', icono: 'ti-link' }] : [])
     ];
+    // Solo lectura: lo que otros módulos pagaron o cobraron con este documento.
+    const panelLigados = () => !ligados.length ? '' : `
+        <div class="bm-panel" data-panel="LIGADOS" ${pestana === 'LIGADOS' ? '' : 'hidden'}>
+          <div class="pc-lineas"><table><thead><tr><th>Tipo</th><th>Documento</th><th>Fecha</th><th>Proveedor, caja o cliente</th><th class="num">Valor</th><th></th></tr></thead>
+            <tbody>${ligados.map((x) => `<tr><td><span class="pc-tipo">${esc(x.tipo.toLowerCase())}</span></td><td class="fuerte">${esc(x.doc)}</td><td>${esc(x.fecha ? fmt.fechaDia(x.fecha) : '')}</td><td>${esc(x.nombre)}</td><td class="num">${fmt.monto(x.valor)}</td><td>${x.tipo === 'COMPRA' ? `<a class="rp-enlace" href="#/compras/facturas-compra/${x.id}" title="Abrir la compra"><i class="ti ti-external-link" aria-hidden="true"></i></a>` : ''}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td colspan="4">Total</td><td class="num">${fmt.monto(ligados.reduce((t, x) => t + x.valor, 0))}</td><td></td></tr></tfoot></table></div>
+        </div>`;
 
     // Encabezado de un documento nuevo.
     function valoresNuevos() {
@@ -324,7 +338,7 @@
       const tiposOperacion = [...new Set(transacciones.map((t) => t.tipo_operacion).filter(Boolean))];
       if (!pestanas().some((p) => p.id === pestana)) pestana = 'CONTABLE';
       varios = !!v.clientes_varios || v.tipo_tercero === 'CLIENTES VARIOS';
-      const cuenta = (tipo) => documentos.filter((x) => x.tipo === tipo).length;
+      const cuenta = (tipo) => tipo === 'LIGADOS' ? ligados.length : documentos.filter((x) => x.tipo === tipo).length;
       const marca = d ? (d.estado === 'ANULADO' ? '<span class="pc-marca anulada">Anulado</span>' : '<span class="pc-marca aprobada">Activo</span>') : '<span class="pc-marca pendiente">Sin registrar</span>';
       const dato = (etq, val, extra = '') => `<div class="bm-dato ${extra}"><dt>${etq}</dt><dd>${val || '<span class="tk-tenue">—</span>'}</dd></div>`;
       const puede = ctx.admin && d && d.estado === 'ACTIVO' && !modificando;
@@ -491,7 +505,7 @@
                 <tbody data-tabla="lineas">${lineas.map((l, i) => filaLinea(l, i, disC)).join('') || '<tr><td colspan="8" class="tk-vacio">Elige la transacción y presiona «Contabilizar».</td></tr>'}</tbody>
                 <tfoot><tr><td colspan="3" class="pc-totales-lbl">Totales</td><td class="num" data-total="debe"></td><td class="num" data-total="haber"></td><td colspan="2" data-cuadre></td><td></td></tr></tfoot></table></div>
             </div>
-            ${cfg.documentos.map((t) => panelDocumentos(t, dis)).join('')}
+            ${cfg.documentos.map((t) => panelDocumentos(t, dis)).join('')}${panelLigados()}
           </section>
           <datalist id="bm-cuentas">${contables.filter((c) => c.movimiento).map((c) => `<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</datalist>
           <datalist id="bm-centros">${centros.filter((c) => c.movimiento).map((c) => `<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</datalist>

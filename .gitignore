@@ -384,3 +384,5 @@ supabase/pendientes/595_*.sql
 supabase/pendientes/597_*.sql
 # 598: clientes de la organizacion 3 (nombres, NIT y direcciones): solo local.
 supabase/pendientes/598_*.sql
+# 600: operaciones de las cuentas bancarias de la organizacion 3 (numeros de cuenta): solo local.
+supabase/pendientes/600_*.sql

@@ -149,7 +149,7 @@
       const fin = finMes(f.anio, f.mes);
       const [e, m, c] = await Promise.all([
         sb.from('banco_estados_cuenta').select('*').eq('cuenta_bancaria_id', f.cuenta).eq('anio', f.anio).eq('mes', f.mes).maybeSingle(),
-        sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado, fecha_operacion').eq('cuenta_bancaria_id', f.cuenta).eq('estado', 'ACTIVO').lte('fecha', sumaDias(fin, 5)).order('fecha').limit(3000),
+        window.UI.todo(sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado, fecha_operacion').eq('cuenta_bancaria_id', f.cuenta).eq('estado', 'ACTIVO').eq('conciliado', false).lte('fecha', sumaDias(fin, 5)).order('fecha').order('id')),
         sb.from('bancos_cierres').select('estado').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('mes', f.mes).maybeSingle()
       ]);
       falta = falta460(e.error);
@@ -161,7 +161,7 @@
       const enl = new Set(lineas.map((l) => l.movimiento_id).filter(Boolean));
       movs = (m.data || []).filter((x) => !x.conciliado || enl.has(x.id));
       const faltan = [...enl].filter((id) => !movs.some((x) => x.id === id));
-      if (faltan.length) { const { data } = await sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado, fecha_operacion').in('id', faltan); movs.push(...(data || [])); }
+      for (let i = 0; i < faltan.length; i += 300) { const { data } = await sb.from('movimientos_bancarios').select('id, tipo, folio, numero_documento, fecha, valor_cuenta, descripcion, deposito_por, tercero_nombre, conciliado, estado, fecha_operacion').in('id', faltan.slice(i, i + 300)); movs.push(...(data || [])); }
       pintar();
     }
     function filtros() {
