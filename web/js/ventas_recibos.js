@@ -421,6 +421,7 @@
       if (d.error) return window.FIN.aviso(window.UI.traducirError(d.error));
       const r = await sb.from('recibos_venta').delete().eq('id', actual.id);
       if (r.error) return window.FIN.aviso(window.UI.traducirError(r.error));
+      if (documentos) await documentos.borrarArchivos(documentos.rutas());
       window.FIN.aviso('Recibo eliminado');
       listado = null;
       abrir(null);

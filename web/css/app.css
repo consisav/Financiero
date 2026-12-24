@@ -10716,10 +10716,11 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .vr-dp-docs td, .vr-dp-docs th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 6px; }
 .vr-dp-docs td input, .vr-dp-docs td select { width: 100%; min-width: 0; height: 28px; padding: 2px 6px; font-size: 12.5px; }
 .vr-dp-docs td.num input { text-align: right; }
-.vr-dp-docs .pc-n { width: 30px; } .vr-dp-docs .w-t { width: 126px; } .vr-dp-docs .w-f { width: 132px; } .vr-dp-docs .w-c { width: 200px; } .vr-dp-docs .w-n { width: 140px; }
+.vr-dp-docs .pc-n { width: 30px; } .vr-dp-docs .w-t { width: 126px; } .vr-dp-docs .w-f { width: 132px; } .vr-dp-docs .w-c { width: 180px; } .vr-dp-docs .w-j { width: 150px; } .vr-dp-docs .w-n { width: 140px; }
 .vr-dp-docs .w-v { width: 116px; } .vr-dp-docs .w-m { width: 96px; } .vr-dp-docs .w-q { width: 128px; } .vr-dp-docs .w-e { width: 238px; } .vr-dp-docs .w-a { width: 66px; }
 .vr-dp-docs .cq-ant { display: block; font-size: 10.5px; color: var(--tenue); }
 .vr-dp-docs a.bec-chip { text-decoration: none; max-width: 100%; }
+.vr-dp-adj .rd-doc { display: flex; } .vr-dp-adj .rd-ver { flex: 1; } .vr-dp-docs .vr-dp-adj input { height: 100%; }
 .vr-dp-acc .icono-boton { width: 26px; height: 26px; }
 .vr-dp-conta { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .vr-dp-trx { display: grid; grid-template-columns: minmax(200px, 420px) 220px; gap: 10px; }

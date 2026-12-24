@@ -1,6 +1,7 @@
 // Recibos · pestaña «Documento de pago» (script 593): los depósitos y transferencias con que se pagó el recibo.
 //   Cada fila es un documento (tipo, fecha, cuenta bancaria, número y valor en la moneda del recibo). «Contabilizar» crea su depósito o
 //   nota de crédito en Bancos con su partida (cuenta del banco al debe, cuentas por cobrar al haber); si ya está en Bancos, se enlaza.
+//   Cada documento puede llevar su comprobante (PDF o imagen, script 607), también después de contabilizado.
 //   La pantalla de Recibos (ventas_recibos.js) la usa con window.RECIBO_DOCUMENTOS(api):
 //     api = { ctx, recibo(), valores(), bloqueado(), recargar(), nombreRecibo(r) }.
 (function () {
@@ -11,11 +12,15 @@
   const RUTA_MOV = { DEPOSITO: 'depositos', NOTA_CREDITO: 'notas-credito' };
   const NOMBRE_MOV = { DEPOSITO: 'Depósito', NOTA_CREDITO: 'Nota de crédito' };
 
+  // Comprobantes: bucket privado «recibos-documentos».
+  const BUCKET = 'recibos-documentos', EXT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const revisar = (a) => !EXT[a.type] ? 'El documento debe ser PDF o imagen (JPG, PNG o WEBP).' : a.size > 10485760 ? 'El documento pesa más de 10 MB.' : '';
+
   window.RECIBO_DOCUMENTOS = function (api) {
     const { ctx } = api; const { sb } = ctx;
-    let docs = [], sucio = false, falta = false, locBase = null, ocupado = false;
+    let docs = [], sucio = false, falta = false, adjuntos = false, locBase = null, ocupado = false;
     let cuentas = [], contables = [], transacciones = [], todasTrx = [], cxc = '';
-    let contra = '', transaccion = '', partidas = new Map(), lineasMov = new Map();
+    let quitados = [], contra = '', transaccion = '', partidas = new Map(), lineasMov = new Map();
 
     const cuenta = (id) => cuentas.find((x) => x.id === Number(id));
     const contable = (id) => contables.find((x) => x.id === Number(id));
@@ -31,15 +36,17 @@
     async function base() {
       const loc = ctx.sel.loc;
       if (locBase === loc) return;
-      const [cb, co, tr, ci] = await Promise.all([ctx.cuentasBancarias(loc), ctx.cuentasContables(loc),
+      const [cb, co, tr, ci, ad] = await Promise.all([ctx.cuentasBancarias(loc), ctx.cuentasContables(loc),
         sb.from('transacciones_contables').select('id, numero, descripcion, aplica_poliza').eq('localidad_id', loc).eq('estado', 'ACTIVO').order('descripcion'),
-        sb.from('cuentas_integracion').select('cuenta_codigo').eq('localidad_id', loc).eq('clave', 'CXC').maybeSingle()]);
+        sb.from('cuentas_integracion').select('cuenta_codigo').eq('localidad_id', loc).eq('clave', 'CXC').maybeSingle(),
+        sb.from('recibo_venta_documentos').select('documento_ruta').limit(1)]);
       if (loc !== ctx.sel.loc) return;
+      adjuntos = !ad.error; // sin el script 607 no se muestra la columna del comprobante
       cuentas = cb; contables = co; todasTrx = tr.data || []; transacciones = todasTrx.filter((t) => t.aplica_poliza); cxc = ci.data?.cuenta_codigo || '';
       contra = ''; transaccion = ''; locBase = loc;
     }
     async function cargar(recibo) {
-      docs = []; sucio = false; partidas = new Map(); lineasMov = new Map();
+      docs = []; quitados = []; sucio = false; partidas = new Map(); lineasMov = new Map();
       if (!recibo) return;
       const { data, error } = await sb.from('recibo_venta_documentos').select('*, movimientos_bancarios(id, tipo, folio, estado, partida_id, valor)').eq('recibo_id', recibo.id).order('linea').order('id');
       falta = !!error && /recibo_venta_documentos/.test(error.message);
@@ -74,6 +81,64 @@
       });
     }
 
+    // ---------- Comprobantes ----------
+    const almacen = () => sb.storage.from(BUCKET);
+    const borrar = async (rutas) => { if (rutas.length) { try { await almacen().remove(rutas); } catch { /* el archivo suelto no estorba */ } } };
+    async function subir(d, archivo) {
+      const recibo = api.recibo(), org = recibo?.organizacion_id || ctx.sel.org, loc = recibo?.localidad_id || ctx.sel.loc;
+      const ruta = `${org}/${loc}/${d.recibo_id || recibo.id}/${d.id}-${Date.now()}.${EXT[archivo.type]}`;
+      const u = await almacen().upload(ruta, archivo, { contentType: archivo.type, upsert: false }); if (u.error) throw u.error;
+      const x = await sb.rpc('recibo_documento_adjuntar', { p_doc: d.id, p_ruta: ruta, p_nombre: archivo.name.slice(0, 200) });
+      if (x.error) { await borrar([ruta]); throw x.error; }
+      if (x.data) await borrar([x.data]);
+      return ruta;
+    }
+    async function adjuntar(i, archivo) {
+      const mal = revisar(archivo); if (mal) return window.FIN.aviso(mal);
+      leer();
+      const d = docs[i]; if (!d) return;
+      if (!d.id) { d.archivo = archivo; sucio = true; pintar(); return window.FIN.aviso('El comprobante se sube al guardar los documentos'); }
+      const ruta = await subir(d, archivo);
+      d.documento_ruta = ruta; d.documento_nombre = archivo.name.slice(0, 200);
+      pintar(); window.FIN.aviso('Documento guardado');
+    }
+    async function quitarAdjunto(i) {
+      leer();
+      const d = docs[i];
+      if (d.archivo) { d.archivo = null; return pintar(); }
+      if (!confirm('¿Quitar el comprobante? El archivo se borra y no se puede deshacer.')) return;
+      const x = await sb.rpc('recibo_documento_adjuntar', { p_doc: d.id, p_ruta: null });
+      if (x.error) return window.FIN.aviso(window.UI.traducirError(x.error));
+      await borrar([x.data].filter(Boolean));
+      d.documento_ruta = null; d.documento_nombre = null;
+      pintar(); window.FIN.aviso('Documento quitado');
+    }
+    async function ver(i) {
+      const d = docs[i], w = window.open('', '_blank'); // se abre antes de esperar el enlace para que el navegador no lo bloquee
+      let url = null;
+      if (d.archivo) url = URL.createObjectURL(d.archivo);
+      else { const x = await almacen().createSignedUrl(d.documento_ruta, 600); url = x.data?.signedUrl; }
+      if (!url) { if (w) w.close(); return window.FIN.aviso('No se pudo abrir el documento'); }
+      if (w) w.location = url; else window.FIN.aviso('El navegador bloqueó la ventana: permite las ventanas emergentes de este sitio.');
+    }
+    // Los comprobantes elegidos antes de guardar se suben cuando su documento ya tiene número interno (se guardan en el orden de la pantalla).
+    async function subirPendientes(id) {
+      if (!docs.some((d) => d.archivo)) return;
+      const { data, error } = await sb.from('recibo_venta_documentos').select('id, linea').eq('recibo_id', id).order('linea').order('id');
+      const mal = [];
+      for (const [i, d] of docs.entries()) {
+        if (!d.archivo) continue;
+        try { if (error || !data?.[i]) throw error || new Error(); await subir({ id: data[i].id, recibo_id: id }, d.archivo); d.archivo = null; } catch { mal.push(d.numero); }
+      }
+      if (mal.length) alert(`Los documentos de pago se guardaron, pero no se pudo subir el comprobante de: ${mal.join(', ')}. Adjúntalo de nuevo.`);
+    }
+    function celdaAdjunto(d, i) {
+      const hay = d.archivo || d.documento_ruta, nombre = d.archivo?.name || d.documento_nombre || 'Ver documento';
+      const elegir = (t, cls) => `<label class="rd-elegir ${cls}" title="${t} el comprobante: PDF o imagen, hasta 10 MB"><i class="ti ti-paperclip" aria-hidden="true"></i><span>${t}</span><input type="file" accept="${Object.keys(EXT).join(',')}" data-dp-adjunto="${i}" aria-label="${t} el comprobante"></label>`;
+      if (!hay) return puede() ? elegir('Adjuntar', 'rd-mini') : '<small class="cq-ant">Sin archivo</small>';
+      return `<span class="rd-doc"><button type="button" class="rd-ver" data-dp="ver" data-i="${i}" title="Ver ${esc(nombre)}${d.archivo ? ' (se sube al guardar)' : ''}"><i class="ti ${d.archivo ? 'ti-clock' : 'ti-file-check'}" aria-hidden="true"></i><span>${esc(nombre)}</span></button>${puede() ? `${elegir('Cambiar', 'rd-ico')}<button type="button" class="icono-boton" data-dp="quitar-adjunto" data-i="${i}" title="Quitar el comprobante" aria-label="Quitar el comprobante"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</span>`;
+    }
+
     // ---------- Pantalla ----------
     function estadoMov(d) {
       if (!d.mov) return '<span class="bec-chip amb">Por contabilizar</span>';
@@ -97,6 +162,7 @@
         ${base0 ? '' : `<td class="num">${ed ? `<input type="number" step="0.00001" min="0" data-d="tipo_cambio" value="${esc(String(d.tipo_cambio ?? 1))}" aria-label="Valor de cambio">` : esc(String(d.tipo_cambio))}</td>`}
         <td class="cc-nombre">${cel('descripcion', `<input data-d="descripcion" value="${esc(d.descripcion || '')}" maxlength="250" placeholder="La del recibo" aria-label="Descripción">`, d.descripcion)}</td>
         <td class="vr-dp-quien">${d.id ? `${esc(d.usuario || '')}<small class="cq-ant">${esc(fmt.fechaHora(d.fecha_operacion))}</small>` : '<small class="cq-ant">Sin guardar</small>'}</td>
+        ${adjuntos ? `<td class="vr-dp-adj">${celdaAdjunto(d, i)}</td>` : ''}
         <td>${estadoMov(d)}</td>
         <td class="vr-dp-acc">${ed ? `<button type="button" class="icono-boton" data-dp="enlazar" data-i="${i}" title="Enlazar con un documento que ya está en Bancos" aria-label="Enlazar"><i class="ti ti-link" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-dp="quitar" data-i="${i}" title="Quitar el documento" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button>`
           : puede() && d.enlazado ? `<button type="button" class="icono-boton" data-dp="desenlazar" data-i="${i}" title="Quitar el enlace con Bancos" aria-label="Quitar el enlace"><i class="ti ti-unlink" aria-hidden="true"></i></button>` : ''}</td></tr>`;
@@ -136,8 +202,8 @@
       const v = api.valores(), base0 = esBase(v), pend = puede() && (!docs.length || docs.some((d) => !vigente(d)));
       const c = porCodigo(contra || cxc);
       return `<div class="vr-dp">
-        <div class="pc-lineas vr-dp-docs"><table><thead><tr><th class="pc-n">#</th><th class="w-t">Tipo</th><th class="w-f">Fecha docto.</th><th class="w-c">Cuenta bancaria</th><th>Banco</th><th class="w-n">Número docto.</th><th class="num w-v">Valor</th>${base0 ? '' : '<th class="num w-m">Valor cambio</th>'}<th>Descripción</th><th class="w-q">Usuario · fecha opera.</th><th class="w-e">En Bancos</th><th class="w-a"></th></tr></thead>
-          <tbody>${docs.map((d, i) => fila(d, i, v)).join('') || `<tr><td colspan="${base0 ? 11 : 12}" class="tk-vacio">${puede() ? 'Agrega el depósito o la transferencia con que se pagó el recibo, o búscalo en Bancos si ya está registrado.' : 'El recibo no tiene documentos de pago.'}</td></tr>`}</tbody></table></div>
+        <div class="pc-lineas vr-dp-docs"><table><thead><tr><th class="pc-n">#</th><th class="w-t">Tipo</th><th class="w-f">Fecha docto.</th><th class="w-c">Cuenta bancaria</th><th>Banco</th><th class="w-n">Número docto.</th><th class="num w-v">Valor</th>${base0 ? '' : '<th class="num w-m">Valor cambio</th>'}<th>Descripción</th><th class="w-q">Usuario · fecha opera.</th>${adjuntos ? '<th class="w-j">Comprobante</th>' : ''}<th class="w-e">En Bancos</th><th class="w-a"></th></tr></thead>
+          <tbody>${docs.map((d, i) => fila(d, i, v)).join('') || `<tr><td colspan="${(base0 ? 11 : 12) + (adjuntos ? 1 : 0)}" class="tk-vacio">${puede() ? 'Agrega el depósito o la transferencia con que se pagó el recibo, o búscalo en Bancos si ya está registrado.' : 'El recibo no tiene documentos de pago.'}</td></tr>`}</tbody></table></div>
         <div class="vr-dp-conta">
           ${pend ? `<div class="vr-dp-trx">
             <label class="campo"><span>Transacción</span><select data-dp-campo="transaccion"><option value="">Sin transacción</option>${transacciones.map((t) => `<option value="${t.id}" ${String(t.id) === String(transaccion) ? 'selected' : ''}>${esc(String(t.numero ?? ''))} · ${esc(t.descripcion || '')}</option>`).join('')}</select></label>
@@ -173,6 +239,8 @@
       const { error } = await sb.rpc('recibo_documentos_guardar', { p_recibo: id, p_docs: paraGuardar() });
       if (error) return window.UI.traducirError(error);
       sucio = false;
+      if (adjuntos) { await subirPendientes(id); await borrar(quitados); }
+      quitados = [];
       return null;
     }
     async function guardarYPintar() {
@@ -275,14 +343,22 @@
       const a = b.dataset.dp, i = Number(b.dataset.i);
       if (ocupado) return true;
       if (a === 'agregar') { leer(); docs.push(nueva()); sucio = true; pintar(); ctx.pDet.querySelector(`tr[data-doc="${docs.length - 1}"] [data-d=tipo]`)?.focus(); return true; }
-      if (a === 'quitar') { leer(); docs.splice(i, 1); sucio = true; pintar(); return true; }
+      if (a === 'quitar') { leer(); const [d] = docs.splice(i, 1); if (d.documento_ruta) quitados.push(d.documento_ruta); sucio = true; pintar(); return true; }
       if (a === 'buscar') { buscar(); return true; }
       if (a === 'enlazar') { if (api.bloqueado()) window.FIN.aviso('Guarda primero el recibo'); else buscar(i); return true; }
-      const hacer = { guardar: async () => { if (await guardarYPintar()) window.FIN.aviso('Documentos de pago guardados'); }, contabilizar, desenlazar: () => desenlazar(i), pdf: () => reporte(false), excel: () => reporte(true) }[a];
+      const hacer = { guardar: async () => { if (await guardarYPintar()) window.FIN.aviso('Documentos de pago guardados'); }, contabilizar, desenlazar: () => desenlazar(i), ver: () => ver(i), 'quitar-adjunto': () => quitarAdjunto(i), pdf: () => reporte(false), excel: () => reporte(true) }[a];
       if (hacer) { ocupado = true; b.disabled = true; Promise.resolve(hacer()).catch((x) => window.FIN.aviso(window.UI.traducirError(x))).finally(() => { ocupado = false; if (b.isConnected) b.disabled = false; }); }
       return true;
     }
     function cambio2(e) {
+      const adj = e.target.dataset?.dpAdjunto;
+      if (adj !== undefined) {
+        const a = e.target.files?.[0];
+        if (!a || ocupado) { e.target.value = ''; return true; }
+        ocupado = true;
+        adjuntar(Number(adj), a).catch((x) => window.FIN.aviso(window.UI.traducirError(x))).finally(() => { ocupado = false; if (e.target.isConnected) e.target.value = ''; });
+        return true;
+      }
       const c = e.target.dataset?.dpCampo;
       if (c === 'contra') { contra = porCodigo(e.target.value)?.codigo === cxc ? '' : e.target.value.trim(); recalcular(); return true; }
       if (c === 'transaccion') {
@@ -300,7 +376,7 @@
       recalcular();
       return true;
     }
-    return { base, cargar, leer, guardar, panel, acciones, pintar, recalcular, clic, cambio: cambio2, n: () => docs.length, sucio: () => sucio, copia: () => docs.map((d) => ({ ...d })), poner: (l) => { docs = l; sucio = true; },
+    return { base, cargar, leer, guardar, panel, acciones, pintar, recalcular, clic, cambio: cambio2, n: () => docs.length, sucio: () => sucio, copia: () => docs.map((d) => ({ ...d })), poner: (l) => { docs = l; sucio = true; }, rutas: () => docs.map((d) => d.documento_ruta).filter(Boolean), borrarArchivos: borrar,
       contabilizados: () => docs.filter((d) => vigente(d) && !d.enlazado) };
   };
 })();
