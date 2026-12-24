@@ -2669,7 +2669,8 @@
   "puntos": [
    "Compara las señales GPS de cada persona de {empresa} con la ubicación de los clientes de su ruta y con el orden planificado.",
    "Una parada está «En el lugar» si hubo una señal dentro del radio permitido; «Fuera del lugar» si se marcó la entrega lejos del cliente; «Sin señal» si no hay GPS para comprobarla.",
-   "Al validar queda guardado quién revisó el viaje, cuándo y su observación."
+   "Al validar queda guardado quién revisó el viaje, cuándo y su observación.",
+   "«Marcajes del celular» permite que la persona marque su ubicación desde un enlace personal en su teléfono, sin usuario ni contraseña."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Procesos › Seguimiento › Geolocalización y elige la «Empresa» ({empresa}) y la «Fecha». Abre en el último día con viajes por validar.",
@@ -2678,7 +2679,10 @@
    "Toca a una persona de la lista: el mapa muestra la ruta planificada, su recorrido real y el radio de cada cliente.",
    "Revisa en la tabla la hora de llegada, cuánto estuvo, la distancia y el orden real (en rojo si cambió).",
    "Escribe la «Observación» (obligatoria si no cumplió la ruta) y presiona «Validar viaje».",
-   "Usa «PDF» o «Excel» para imprimir el resultado de todas las personas del día."
+   "Usa «PDF» o «Excel» para imprimir el resultado de todas las personas del día.",
+   "Para marcar con el celular: presiona «Marcajes del celular», elige la persona, escribe su número y presiona «Guardar celular».",
+   "Presiona «Crear enlace» y luego «Enviar por WhatsApp» o «Copiar». El enlace completo solo se muestra en ese momento.",
+   "La persona abre el enlace, toca «Marcar mi ubicación» y permite el GPS. El marcaje aparece en la lista y en el mapa."
   ],
   "nota": "Solo se validan viajes cerrados. Un viaje validado no se procesa de nuevo hasta usar «Quitar validación». Las señales con precisión peor que 100 m no cuentan.",
   "elementos": [
@@ -2737,6 +2741,35 @@
       "Botón",
       "",
       "Guarda la revisión o la abre de nuevo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Marcajes del celular",
+    "filas": [
+     [
+      "Guardar celular",
+      "Botón",
+      "+502 5555 0000",
+      "Registra el número de la persona. Si cambia, su enlace anterior se anula."
+     ],
+     [
+      "Crear enlace / Cambiar enlace",
+      "Botón",
+      "",
+      "Crea el enlace personal; el anterior deja de funcionar."
+     ],
+     [
+      "Anular enlace",
+      "Botón",
+      "",
+      "Úsalo si se pierde el teléfono: nadie podrá marcar con ese enlace."
+     ],
+     [
+      "Punto de prueba aquí",
+      "Botón",
+      "",
+      "Solo en viajes DEMO: pone un cliente de prueba donde se hizo el marcaje."
      ]
     ]
    }

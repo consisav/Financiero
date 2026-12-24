@@ -388,3 +388,5 @@ supabase/pendientes/598_*.sql
 supabase/pendientes/600_*.sql
 # 602: sucursales de la organizacion 6 (nombres del cliente): solo local.
 supabase/pendientes/602_*.sql
+# 620: celular de prueba para el marcaje (numero de telefono real): solo local.
+supabase/pendientes/620_*.sql

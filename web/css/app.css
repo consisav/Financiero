@@ -11124,3 +11124,5 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .dr-gl-pie { display: flex; align-items: flex-end; gap: 8px; flex: none; } .dr-gl-pie p { margin: 0; align-self: center; font-size: 13px; } .dr-gl-pie .campo { flex: 1 1 420px; max-width: 760px; margin: 0; }
 .dr-gl-r input { width: 130px; }
 @media (max-width: 900px) { .dr-gl-g { grid-template-columns: 1fr; } .dr-gl-g > .dr-vivo-l { max-height: 220px; } .dr-gl-d > .dr-gl-mapa { flex: none; height: 45vh; } .dr-gl-pie { flex-wrap: wrap; } }
+.dr-gl-reg { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding: 10px; border: 1px dashed var(--borde, #cfd8e5); border-radius: 8px; font-size: 13px; } .dr-gl-reg .campo { margin: 0; }
+.dr-gl-enl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border-radius: 8px; background: #e8f0fc; font-size: 13px; } .dr-gl-enl p { flex: 1 0 100%; margin: 0; } .dr-gl-enl input { flex: 1 1 300px; min-width: 0; }
