@@ -436,7 +436,7 @@
       ctx.filtros(`<label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Código, descripción, serie, placa…"></label>
         <label class="campo"><span>Mostrar</span><select name="estado">${opt([{ v: 'VIGENTES', t: 'VIGENTES' }, { v: 'BAJA', t: 'DADOS DE BAJA' }, { v: 'TODOS', t: 'TODOS' }], estado, 'v', (x) => x.t, null)}</select></label>
         <label class="campo"><span>Reporte al mes</span><input type="month" name="rep_mes" value="${repMes}"></label>`,
-        `${btn('rep-dep', 'ti-file-spreadsheet', 'Reporte de depreciaciones', 'title="Excel con los activos por tipo, la depreciación de cada mes del año, la acumulada, el valor en libros y la póliza del mes"')}${btn('etiquetas', 'ti-barcode', 'Etiquetas')}${btn('nuevo', 'ti-plus', 'Nuevo activo', '', 'primario-sm')}`);
+        `${btn('rep-dep', 'ti-file-spreadsheet', 'Reporte', 'title="Reporte de depreciaciones: Excel con los activos por tipo, la depreciación de cada mes del año, la acumulada, el valor en libros y la póliza del mes"')}${btn('etiquetas', 'ti-barcode', 'Etiquetas')}${ctx.admin ? btn('importar', 'ti-file-import', 'Importar', 'title="Lee el inventario de activos de un Excel, PDF o foto para darlos de alta"') : ''}${btn('nuevo', 'ti-plus', 'Nuevo activo', '', 'primario-sm')}`);
       try { [B, C] = await Promise.all([base(ctx), cuentas(ctx)]); } catch (e) { return falta(ctx, e); }
       if (!repMes) { const u = ultimaK(B); repMes = finMes(u >= 0 ? u : hoyK() - 1).slice(0, 7); const i = cont.querySelector('[name="rep_mes"]'); if (i) i.value = repMes; }
       actual = B.activos.find((a) => a.id === id) || null; H = actual ? await historial(actual.id) : null; pintar();
@@ -701,6 +701,7 @@
       const tf = e.target.closest('[data-tf]'); if (tf) { tipoF = Number(tf.dataset.tf) || null; return pintar(); }
       const tr = e.target.closest('tr[data-act]'); if (tr) { nuevo = false; actual = B.activos.find((x) => x.id === Number(tr.dataset.act)); H = await historial(actual.id); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
+      if (a === 'importar') return window.AF_IMPORTAR.abrir({ ctx, B, listo: () => cargar(null) });
       if (a === 'nuevo') { if (!B.ubicaciones.length || !B.responsables.length) window.FIN.aviso('Primero registra las ubicaciones y los responsables en Catálogos'); nuevo = true; actual = null; await cargarCompras(); return pintar(); }
       if (a === 'guardar') return guardar();
       if (a === 'foto') return cont.querySelector('[data-foto-in]')?.click();
