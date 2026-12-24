@@ -129,7 +129,14 @@
     async function refrescar() { try { await (vista === 'marcajes' ? leerMarcajes() : leerDia()); } catch (e) { return error(e); } if (vista === 'marcajes') pintarMarcajes(); else pintar(); }
 
     // ---------- Marcajes del celular (script 619) ----------
-    const COL_CEL = 'id, rutero_id, telefono, enlace_en, enlace_por, ultimo_en';
+    const COL_CEL = 'id, rutero_id, telefono, enlace_en, enlace_por, ultimo_en', codigo = (id) => String(B.ruteros.find((x) => x.id === id)?.codigo || '');
+    // La marca de la demo es del script 623: sin él, los celulares se leen igual.
+    const leerCels = async () => { const q = (c) => leer(sb.from('dr_celulares').select(c).eq('localidad_id', ctx.sel.loc).order('id')); try { return await q(`${COL_CEL}, demo`); } catch (e) { if (/demo/.test(e?.message || '')) return q(COL_CEL); throw e; } };
+    // A nombre de quién marca el usuario conectado: su persona ligada; si no tiene, la de la demo; si no hay demo, él mismo.
+    function porDefecto() {
+      const yo = window.FIN.perfil() || {}, r = B.ruteros.find((x) => x.perfil_id && x.perfil_id === yo.id && x.activo !== false), d = r ? null : cels.find((x) => x.demo && B.ruteros.some((y) => y.id === x.rutero_id && y.activo !== false)), id = r?.id || d?.rutero_id || null;
+      return { id, nombre: id ? quien(id) : String(yo.usuario || yo.nombre || 'tu usuario').toUpperCase(), tel: cels.find((x) => x.rutero_id === id)?.telefono || '' };
+    }
     const MARCA = { ...PARADA, 'SIN RUTA': ['Sin ruta', 'pendiente', AMBAR], 'GPS IMPRECISO': ['GPS impreciso', 'pendiente', AMBAR] };
     const quien = (id) => B.ruteros.find((x) => x.id === id)?.nombre || 'Persona';
     const tel = (t) => (/^502\d{8}$/.test(t || '') ? `+502 ${t.slice(3, 7)} ${t.slice(7)}` : `+${t || ''}`);
@@ -139,12 +146,13 @@
     }
     async function leerMarcajes() {
       const ini = new Date(`${f.fecha}T00:00:00-06:00`), fin = new Date(ini.getTime() + 86400000);
-      [cels, marcajes] = await Promise.all([leer(sb.from('dr_celulares').select(COL_CEL).eq('localidad_id', ctx.sel.loc).order('id')), leerTodo(() => sb.from('dr_marcajes').select('*').eq('localidad_id', ctx.sel.loc).gte('marcado_en', ini.toISOString()).lt('marcado_en', fin.toISOString()).order('marcado_en', { ascending: false }))]);
+      [cels, marcajes] = await Promise.all([leerCels(), leerTodo(() => sb.from('dr_marcajes').select('*').eq('localidad_id', ctx.sel.loc).gte('marcado_en', ini.toISOString()).lt('marcado_en', fin.toISOString()).order('marcado_en', { ascending: false }))]);
       const ids = [...new Set(marcajes.map((m) => m.punto_id).filter(Boolean))]; ptsM = new Map();
       if (ids.length) (await leer(sb.from('dr_puntos').select('id, nombre, latitud, longitud').in('id', ids.slice(0, 200)))).forEach((p) => ptsM.set(p.id, p));
       if (celSel && !cels.some((c) => c.rutero_id === celSel)) celSel = null;
     }
     const autor = (m) => (m.rutero_id ? quien(m.rutero_id) : m.usuario || 'Usuario');
+    const telDe = (m) => { const t = cels.find((x) => x.rutero_id === m.rutero_id)?.telefono; return t ? tel(t) : '—'; };
     // En el celular, «Marcar y actualizar» guarda dónde está quien tiene la sesión, con la hora actual, y lo muestra en el mapa.
     async function marcarYo(boton) {
       if (ocupado) return; ocupado = true;
@@ -170,18 +178,18 @@
       }, 15000);
     }
     function pintarMarcajes() {
-      const ms = delCel(), c = cels.find((x) => x.rutero_id === celSel), reg = ctx.pDet.querySelector('.dr-gl-reg'), antes = reg ? [reg.querySelector('select')?.value, reg.querySelector('input')?.value] : ['', ''];
+      const ms = delCel(), c = cels.find((x) => x.rutero_id === celSel), reg = ctx.pDet.querySelector('.dr-gl-reg'), antes = reg ? [reg.querySelector('select')?.value, reg.querySelector('input')?.value] : null, yo = porDefecto();
       const libres = B.ruteros.filter((r) => r.activo !== false);
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-gl-p"><div class="dr-gl-g"><aside class="dr-vivo-l">
           <div class="dr-vivo-v${celSel ? '' : ' elegido'}" role="button" tabindex="0" aria-pressed="${!celSel}" data-cel="0"><b>Todos los celulares</b><small>${marcajes.length} marcajes en la fecha</small></div>
-          ${cels.map((x) => { const n = marcajes.filter((m) => m.rutero_id === x.rutero_id).length, on = x.rutero_id === celSel; return `<div class="dr-vivo-v${on ? ' elegido' : ''}" role="button" tabindex="0" aria-pressed="${on}" data-cel="${x.rutero_id}"><b>${esc(quien(x.rutero_id))}</b><small>${esc(tel(x.telefono))} · ${n} marcajes</small><span class="dr-gl-m">${x.enlace_en ? '<span class="pc-marca aprobada">Enlace activo</span>' : '<span class="pc-marca pendiente">Sin enlace</span>'}</span></div>`; }).join('')}
+          ${cels.map((x) => { const n = marcajes.filter((m) => m.rutero_id === x.rutero_id).length, on = x.rutero_id === celSel; return `<div class="dr-vivo-v${on ? ' elegido' : ''}" role="button" tabindex="0" aria-pressed="${on}" data-cel="${x.rutero_id}"><b>${esc(quien(x.rutero_id))}</b><small>${esc(tel(x.telefono))} · ${n} marcajes</small><span class="dr-gl-m">${x.enlace_en ? '<span class="pc-marca aprobada">Enlace activo</span>' : '<span class="pc-marca pendiente">Sin enlace</span>'}${x.demo ? '<span class="pc-marca">Persona de la demo</span>' : ''}</span></div>`; }).join('')}
           ${ctx.admin ? `<div class="dr-gl-reg"><b>Registrar celular</b><label class="campo"><span>Persona</span><select name="cel_persona"><option value="">Elige…</option>${libres.map((r) => `<option value="${r.id}">${esc(r.nombre)}</option>`).join('')}</select></label><label class="campo"><span>Número de celular</span><input name="cel_tel" type="tel" maxlength="20" placeholder="+502 5555 0000" autocomplete="off"></label><button type="button" class="boton primario-sm" data-accion="cel-guardar"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar celular</button></div>` : ''}</aside>
-        <section class="dr-gl-d"><div class="dr-gl-t"><h3>${c ? `${esc(quien(c.rutero_id))} <small>${esc(tel(c.telefono))}</small>` : 'Marcajes del celular'}</h3><span class="dr-esp"></span>${c && ctx.admin ? `<button type="button" class="boton primario-sm" data-accion="cel-enlace" title="${c.enlace_en ? 'El enlace anterior deja de funcionar' : 'Crea el enlace personal para marcar'}"><i class="ti ti-link" aria-hidden="true"></i> ${c.enlace_en ? 'Cambiar enlace' : 'Crear enlace'}</button>${c.enlace_en ? '<button type="button" class="boton secundario-sm" data-accion="cel-anular"><i class="ti ti-link-off" aria-hidden="true"></i> Anular enlace</button>' : ''}` : ''}</div>
+        <section class="dr-gl-d"><div class="dr-gl-t"><h3>${c ? `${esc(quien(c.rutero_id))} <small>${esc(tel(c.telefono))}</small>` : 'Marcajes del celular'}</h3><span class="dr-esp"></span>${c && ctx.admin ? `<button type="button" class="boton primario-sm" data-accion="cel-enlace" title="${c.enlace_en ? 'El enlace anterior deja de funcionar' : 'Crea el enlace personal para marcar'}"><i class="ti ti-link" aria-hidden="true"></i> ${c.enlace_en ? 'Cambiar enlace' : 'Crear enlace'}</button>${c.enlace_en ? '<button type="button" class="boton secundario-sm" data-accion="cel-anular"><i class="ti ti-link-off" aria-hidden="true"></i> Anular enlace</button>' : ''}${/^DEMO-/.test(codigo(c.rutero_id)) && 'demo' in c ? `<button type="button" class="boton secundario-sm" data-accion="cel-demo" title="${c.demo ? 'Cada usuario marcará con su propio nombre' : 'Los usuarios sin persona ligada marcarán con este nombre'}"><i class="ti ti-user-check" aria-hidden="true"></i> ${c.demo ? 'Quitar de la demo' : 'Usar en la demo'}</button>` : ''}` : ''}</div>
           ${c && enlace?.id === c.id ? `<div class="dr-gl-enl"><p>Envía este enlace a la persona. Solo se muestra ahora; si lo pierdes, crea otro.</p><input readonly aria-label="Enlace personal" value="${esc(enlace.url)}"><button type="button" class="boton secundario-sm" data-accion="cel-copiar"><i class="ti ti-copy" aria-hidden="true"></i> Copiar</button><a class="boton primario-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(c.telefono)}?text=${encodeURIComponent(`Hola. Este es tu enlace personal para marcar tu ubicación: ${enlace.url}`)}"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp</a></div>` : ''}
-          ${enCelular || nota || !ms.length ? `<div class="dr-gl-nota${nota ? ' mal' : ''}" role="status"><span>${esc(nota || (ms.length ? 'Tu marcaje queda a tu nombre, con la hora actual.' : c ? 'Esta persona no tiene marcajes en la fecha: marca al tocar el botón dentro de su enlace.' : 'No hay marcajes en esta fecha.'))}</span>${enCelular ? '<button type="button" class="boton primario-sm" data-accion="actualizar"><i class="ti ti-map-pin" aria-hidden="true"></i> Marcar mi ubicación</button>' : ''}</div>` : ''}
+          ${enCelular || nota || !ms.length ? `<div class="dr-gl-nota${nota ? ' mal' : ''}" role="status"><span>${esc(nota || (enCelular ? `Marcarás como ${yo.nombre}${yo.tel ? ` · ${tel(yo.tel)}` : ' · sin celular asignado'}` : c ? 'Esta persona no tiene marcajes en la fecha: marca al tocar el botón dentro de su enlace.' : 'No hay marcajes en esta fecha.'))}</span>${enCelular ? '<button type="button" class="boton primario-sm" data-accion="actualizar"><i class="ti ti-map-pin" aria-hidden="true"></i> Marcar mi ubicación</button>' : ''}</div>` : ''}
           <div class="dr-mapa dr-gl-mapa"></div>
-          <div class="pc-lineas cx-tabla iv-tabla dr-gl-tabla"><table><thead><tr><th>Hora</th><th>Persona</th><th>Cliente más cercano</th><th class="num">Distancia</th><th class="num">Precisión</th><th>Resultado</th>${ctx.admin ? '<th></th>' : ''}</tr></thead><tbody>${ms.map((m) => `<tr><td>${esc(hora(m.marcado_en))}</td><td>${esc(autor(m))}</td><td>${esc(ptsM.get(m.punto_id)?.nombre || '—')}</td><td class="num">${metros(m.distancia_m)}</td><td class="num">${m.precision_m != null ? `±${Math.round(num(m.precision_m))} m` : '—'}</td><td>${marca(MARCA, m.resultado)}</td>${ctx.admin ? `<td>${m.resultado === 'FUERA DEL LUGAR' && /\(DEMO\)/.test(autor(m)) ? `<button type="button" class="boton secundario-sm" data-accion="cel-prueba" data-id="${m.id}" title="Pone un cliente de prueba donde se hizo este marcaje"><i class="ti ti-map-pin-plus" aria-hidden="true"></i> Punto de prueba aquí</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${ctx.admin ? 7 : 6}" class="tk-vacio">No hay marcajes en esta fecha.</td></tr>`}</tbody></table></div></section></div></div>`;
-      if (ctx.admin) { ctx.pDet.querySelector('[name=cel_persona]').value = antes[0] || ''; ctx.pDet.querySelector('[name=cel_tel]').value = antes[1] || ''; }
+          <div class="pc-lineas cx-tabla iv-tabla dr-gl-tabla"><table><thead><tr><th>Hora</th><th>Persona</th><th>Celular</th><th>Cliente más cercano</th><th class="num">Distancia</th><th class="num">Precisión</th><th>Resultado</th>${ctx.admin ? '<th></th>' : ''}</tr></thead><tbody>${ms.map((m) => `<tr><td>${esc(hora(m.marcado_en))}</td><td>${esc(autor(m))}${m.rutero_id && m.usuario ? ` <small class="tk-tenue" title="Usuario que marcó">(${esc(m.usuario)})</small>` : ''}</td><td>${esc(telDe(m))}</td><td>${esc(ptsM.get(m.punto_id)?.nombre || '—')}</td><td class="num">${metros(m.distancia_m)}</td><td class="num">${m.precision_m != null ? `±${Math.round(num(m.precision_m))} m` : '—'}</td><td>${marca(MARCA, m.resultado)}</td>${ctx.admin ? `<td>${m.resultado === 'FUERA DEL LUGAR' && /\(DEMO\)/.test(autor(m)) ? `<button type="button" class="boton secundario-sm" data-accion="cel-prueba" data-id="${m.id}" title="Pone un cliente de prueba donde se hizo este marcaje"><i class="ti ti-map-pin-plus" aria-hidden="true"></i> Punto de prueba aquí</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${ctx.admin ? 8 : 7}" class="tk-vacio">No hay marcajes en esta fecha.</td></tr>`}</tbody></table></div></section></div></div>`;
+      if (ctx.admin) { const p = antes?.[0] ? antes : [yo.id || '', yo.tel ? tel(yo.tel) : '']; ctx.pDet.querySelector('[name=cel_persona]').value = p[0]; ctx.pDet.querySelector('[name=cel_tel]').value = p[1] || ''; }
       window.CUENTAS_XLSX.ajustarAlto(cont); mapaMarcajes(ms);
     }
     async function mapaMarcajes(ms) {
@@ -217,6 +225,7 @@
       }
       if (a === 'cel-enlace') return rpc('dr_celular_enlace', { p_celular: c.id, p_anular: false }, () => 'Enlace creado', (d) => { enlace = { id: c.id, url: `${location.origin}${location.pathname.replace(/[^/]*$/, '')}marcaje.html?v=2#${d}` }; });
       if (a === 'cel-anular') return rpc('dr_celular_enlace', { p_celular: c.id, p_anular: true }, () => 'Enlace anulado', () => { enlace = null; });
+      if (a === 'cel-demo') return rpc('dr_celular_demo', { p_celular: c.id, p_activo: !c.demo }, (d) => (d ? 'Persona de la demo cambiada' : 'Modo demo quitado: cada usuario marca con su nombre'), () => ctx.pDet.querySelector('.dr-gl-reg')?.remove());
       if (a === 'cel-prueba') return rpc('dr_marcaje_punto_prueba', { p_marcaje: Number(el.dataset.id) }, () => 'Punto de prueba creado: marca de nuevo desde el celular');
       if (a === 'cel-copiar') navigator.clipboard.writeText(enlace.url).then(() => aviso('Enlace copiado'), () => { cont.querySelector('.dr-gl-enl input').select(); aviso('Copia el enlace seleccionado'); });
     }
@@ -248,6 +257,7 @@
     cont.addEventListener('change', (e) => {
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') { f.fecha = vista === 'marcajes' ? D.hoy() : ''; actual = null; celSel = null; enlace = null; return cargar(); }
+      if (e.target.name === 'cel_persona') { const t = cels.find((x) => x.rutero_id === Number(e.target.value))?.telefono; cont.querySelector('[name=cel_tel]').value = t ? tel(t) : ''; return; }
       if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); actual = null; return refrescar(); }
     });
     const elegir = (el) => { actual = viajes.find((v) => v.id === Number(el.dataset.viaje)) || actual; cont.querySelectorAll('.dr-vivo-v[data-viaje]').forEach((x) => { const on = x === el; x.classList.toggle('elegido', on); x.setAttribute('aria-pressed', on); }); detalle(); };

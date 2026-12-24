@@ -1762,5 +1762,13 @@
  "Tu marcaje queda a tu nombre, con la hora actual.": "Your check-in is saved under your name, with the current time.",
  "Esta persona no tiene marcajes en la fecha: marca al tocar el botón dentro de su enlace.": "This person has no check-ins on this date: they check in by tapping the button inside their link.",
  "Estás aquí": "You are here",
- "Último marcaje": "Last check-in"
+ "Último marcaje": "Last check-in",
+ "Persona de la demo": "Demo person",
+ "Usar en la demo": "Use in the demo",
+ "Quitar de la demo": "Remove from the demo",
+ "Persona de la demo cambiada": "Demo person changed",
+ "Modo demo quitado: cada usuario marca con su nombre": "Demo mode removed: each user checks in under their own name",
+ "Cada usuario marcará con su propio nombre": "Each user will check in under their own name",
+ "Los usuarios sin persona ligada marcarán con este nombre": "Users without a linked person will check in under this name",
+ "Usuario que marcó": "User who checked in"
 }

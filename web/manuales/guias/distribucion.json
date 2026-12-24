@@ -2683,7 +2683,7 @@
    "Para marcar con el celular: presiona «Marcajes del celular», elige la persona, escribe su número y presiona «Guardar celular».",
    "Presiona «Crear enlace» y luego «Enviar por WhatsApp» o «Copiar». El enlace completo solo se muestra en ese momento.",
    "La persona abre el enlace, toca «Marcar mi ubicación» y permite el GPS. El marcaje aparece en la lista y en el mapa.",
-   "Si entras al sistema desde tu celular, presiona «Marcar y actualizar»: guarda dónde estás con la hora actual, a tu nombre, y lo muestra en el mapa."
+   "Si entras al sistema desde tu celular, presiona «Marcar y actualizar»: guarda dónde estás con la hora actual y lo muestra en el mapa. Queda a nombre de la persona ligada a tu usuario, con su celular asignado."
   ],
   "nota": "Solo se validan viajes cerrados. Un viaje validado no se procesa de nuevo hasta usar «Quitar validación». Las señales con precisión peor que 100 m no cuentan.",
   "elementos": [
@@ -2771,6 +2771,12 @@
       "Botón",
       "",
       "Solo en viajes DEMO: pone un cliente de prueba donde se hizo el marcaje."
+     ],
+     [
+      "Usar en la demo / Quitar de la demo",
+      "Botón",
+      "",
+      "Los usuarios sin persona ligada marcan a nombre de esa persona DEMO; al quitarla, cada uno marca con su usuario."
      ]
     ]
    }
