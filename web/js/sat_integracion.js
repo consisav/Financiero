@@ -372,6 +372,115 @@
   }
   Object.keys(DEF).forEach((k) => { window.PANTALLAS[k] = (cont) => reporte(cont, k); });
 
+  // ---------- Detalle que integra cada rubro (Liquidación de impuestos y Cálculo de impuestos del régimen) ----------
+  // fd = { D: datos fiscales del mes, pasos: remanente mes a mes }
+  function detallesFiscales(fd) {
+    // Cada función devuelve { pista, nota, columnas, filas, total }: la pista se lee junto al rubro y el resto se abre al
+    // hacer clic. La columna del monto que integra el rubro es siempre la última; «total» debe dar lo mismo que el rubro.
+    const pl = (n, uno, varios) => `${n.toLocaleString('es-GT')} ${n === 1 ? uno : varios}`;
+    const TIPO_DOC = { FACT: 'Facturas', FCAM: 'Facturas cambiarias', FPEQ: 'Facturas de pequeño contribuyente', FESP: 'Facturas especiales', NCRE: 'Notas de crédito', NDEB: 'Notas de débito', NABN: 'Notas de abono' };
+    const porTipo = (ds) => [...ds.reduce((m, d) => m.set(d.tipo, [...(m.get(d.tipo) || []), d]), new Map())].sort(([a], [b]) => a.localeCompare(b));
+    // Grupos con su subtotal (si hay más de uno) y el total al final. medidas: cuántas columnas de monto lleva cada fila al final.
+    function agrupar(grupos, medidas, nCols) {
+      const filas = [], tot = Array(medidas).fill(0), relleno = Array(nCols - medidas - 1).fill('');
+      grupos.forEach(({ titulo, filas: fs }) => {
+        const st = Array(medidas).fill(0);
+        if (grupos.length > 1) filas.push({ tipo: 'grupo', combinar: true, valores: [titulo] });
+        fs.forEach((v) => { v.slice(-medidas).forEach((x, i) => { st[i] += num(x); tot[i] += num(x); }); filas.push({ valores: v.map((x, i) => (i >= v.length - medidas ? r2(x) : x)) }); });
+        if (grupos.length > 1) filas.push({ tipo: 'subtotal', valores: [`Subtotal (${fs.length})`, ...relleno, ...st.map(r2)] });
+      });
+      filas.push({ tipo: 'total', valores: [`Total (${sum(grupos.map((g) => g.filas.length))})`, ...relleno, ...tot.map(r2)] });
+      return { filas, total: tot[medidas - 1] };
+    }
+    const COLS_DOC = (quien) => [col('Fecha', 'texto', 11), col('Tipo', 'texto', 8), col('Serie', 'texto', 13), col('Número', 'texto', 14), col('NIT', 'texto', 13), col(quien, 'texto', 40)];
+    const orden = (a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.numero || a.documento).localeCompare(String(b.numero || b.documento));
+    // Ventas: facturas y notas del mes; medidas = [[título, campo]…], la última es la que integra el rubro.
+    function detVentas(medidas, nota) {
+      const campo = medidas[medidas.length - 1][1], ds = [...fd.D.ventas, ...fd.D.notas].filter((d) => !d.anulada && Math.abs(campo(d)) > 0.004).sort(orden);
+      const grupos = porTipo(ds).map(([t, l]) => ({ titulo: TIPO_DOC[t] ? `${TIPO_DOC[t]} (${t})` : t, filas: l.map((d) => [fmt.fechaDia(d.fecha), d.tipo, d.serie, d.numero, d.nit, d.nombre, ...medidas.map(([, g]) => g(d))]) }));
+      const nf = ds.filter((d) => d.clase === 'FACTURA').length, nn = ds.length - nf, anul = [...fd.D.ventas, ...fd.D.notas].filter((d) => d.anulada).length;
+      return { pista: [nf && pl(nf, 'factura', 'facturas'), nn && pl(nn, 'nota', 'notas')].filter(Boolean).join(' · '), nota: `${nota}${anul ? ` No se incluyen ${pl(anul, 'documento anulado', 'documentos anulados')}.` : ''}`,
+        columnas: [...COLS_DOC('Cliente'), ...medidas.map(([t]) => col(t, 'monto', 15))], ...agrupar(grupos, medidas.length, 6 + medidas.length) };
+    }
+    function detCompras(cs, medidas, grupos, nota, pista) {
+      const fila = (c) => [fmt.fechaDia(c.fecha), c.tipo, c.serie, c.documento, c.nit, c.nombre, ...medidas.map(([, g]) => g(c))];
+      return { pista: pista || pl(cs.length, 'compra', 'compras'), nota, columnas: [...COLS_DOC('Proveedor'), ...medidas.map(([t]) => col(t, 'monto', 15))],
+        ...agrupar(grupos.map(([titulo, es]) => ({ titulo, filas: cs.filter(es).sort(orden).map(fila) })).filter((g) => g.filas.length), medidas.length, 6 + medidas.length) };
+    }
+    const baseC = (c) => c.bienes + c.servicios, conIva = (c) => Math.abs(c.iva) > 0.004;
+    function detComprasGravadas() {
+      const cs = fd.D.compras.filter((c) => Math.abs(baseC(c)) > 0.004), sin = cs.filter((c) => !conIva(c));
+      return detCompras(cs, [['Bienes Q', (c) => c.bienes], ['Servicios Q', (c) => c.servicios], ['IVA Q', (c) => c.iva], ['Base sin IVA Q', baseC]],
+        [['Compras con IVA (generan crédito fiscal)', conIva], ['Compras sin IVA registrado (no generan crédito fiscal)', (c) => !conIva(c)]],
+        `Compras activas presentadas en el mes: total menos IVA, exento e IDP.${sin.length ? ` ${pl(sin.length, 'compra', 'compras')} por ${q(sum(sin.map(baseC)))} no ${sin.length === 1 ? 'tiene' : 'tienen'} IVA registrado, por eso el crédito fiscal no es el 12 % de este rubro.` : ''}`,
+        `${pl(cs.length, 'compra', 'compras')}${sin.length ? ` · ${sin.length} sin IVA` : ''}`);
+    }
+    const detCredito = () => detCompras(fd.D.compras.filter(conIva), [['Total Q', (c) => c.total], ['Base sin IVA Q', baseC], ['IVA crédito Q', (c) => c.iva]], [['Compras', () => true]], 'IVA registrado en las compras activas presentadas en el mes.', `IVA de ${pl(fd.D.compras.filter(conIva).length, 'compra', 'compras')}`);
+    function detRetenidas(tipo) { // las que hicieron los clientes
+      const rs = fd.D.retenciones.filter((x) => x.tipo === tipo).sort(orden), porClase = [...new Set(rs.map((x) => x.clase))];
+      return { pista: pl(rs.length, 'constancia', 'constancias'), nota: `Retenciones de ${tipo} que hicieron los clientes: registradas en los recibos de venta y cargadas desde archivo, sin repetir constancias.`,
+        columnas: [col('Fecha', 'texto', 11), col('Origen', 'texto', 12), col('Constancia', 'texto', 20), col('Documento', 'texto', 22), col('Cliente', 'texto', 40), col('% ret.', 'texto', 9), col('Retenido Q', 'monto', 15)],
+        ...agrupar(porClase.map((k) => ({ titulo: k, filas: rs.filter((x) => x.clase === k).map((x) => [x.fecha ? fmt.fechaDia(x.fecha) : '', x.clase, x.constancia, x.documento, x.nombre, x.pct ? `${x.pct} %` : '', x.monto]) })), 1, 7) };
+    }
+    const detRetFacturas = (campo) => { const cs = fd.D.compras.filter((x) => Math.abs(x[campo] || 0) > 0.004); return detCompras(cs, [['Total Q', (x) => x.total], ['Retenido Q', (x) => x[campo] || 0]], [['Compras', () => true]], 'Retención registrada en las facturas de compra presentadas en el mes.'); };
+    function detRetCargadas(tipo) {
+      const rs = (fd.D.retCompras || []).filter((x) => x.tipo === tipo).sort(orden);
+      return { pista: pl(rs.length, 'constancia', 'constancias'), nota: `Constancias de retención de ${tipo} a proveedores cargadas desde archivo que no están en las facturas de compra.`,
+        columnas: [col('Fecha', 'texto', 11), col('Constancia', 'texto', 20), col('Factura', 'texto', 22), col('NIT', 'texto', 13), col('Proveedor', 'texto', 40), col('Base Q', 'monto', 15), col('Retenido Q', 'monto', 15)],
+        ...agrupar([{ titulo: tipo, filas: rs.map((x) => [x.fecha ? fmt.fechaDia(x.fecha) : '', x.constancia, [x.serie, x.numero].filter(Boolean).join('-'), x.nit, x.nombre, x.base, x.monto]) }], 2, 7) };
+    }
+    function detRemanente() {
+      const u = fd.pasos[fd.pasos.length - 1];
+      return { pista: pl(fd.pasos.length, 'mes', 'meses'), nota: 'Cada mes: IVA crédito + retenciones + remanente anterior − IVA débito. Si sobra, es el remanente que pasa al mes siguiente; si falta, es el IVA a pagar y el remanente vuelve a cero.',
+        columnas: [col('Mes', 'texto', 26), col('Remanente anterior Q', 'monto', 16), col('Débito fiscal Q', 'monto', 15), col('Crédito fiscal Q', 'monto', 15), col('Retenciones IVA Q', 'monto', 15), col('IVA a pagar Q', 'monto', 15), col('Remanente siguiente Q', 'monto', 16)],
+        filas: [...fd.pasos.map((p) => ({ valores: [p.mes, p.anterior, p.debito, p.credito, p.ret, p.pagar, p.rem].map((x) => (typeof x === 'number' ? r2(x) : x)) })), { tipo: 'total', valores: ['Remanente que llega a este mes', '', '', '', '', '', r2(u?.rem)] }], total: num(u?.rem) };
+    }
+    // Rubro que sale de una operación: sus renglones y el resultado.
+    const detCalculo = (pista, nota, renglones, resultado, total) => ({ pista, nota, columnas: [col('Concepto', 'texto', 60), col('Q', 'monto', 18)],
+      filas: [...renglones.map(([t, v]) => ({ valores: [t, typeof v === 'number' ? r2(v) : v] })), { tipo: 'total', valores: [resultado, r2(total)] }], total });
+    // Rubro que sale de la contabilidad: cuentas con movimiento en los meses indicados (desde–hasta, AAAA-MM).
+    function detCuentas(ctas, clase, desde, hasta, nota) {
+      const cs = (ctas || []).filter((x) => x.clase === clase).map((x) => { const ms = Object.entries(x.meses).filter(([m]) => (!desde || m >= desde) && m <= hasta).map(([, v]) => v); return { ...x, n: sum(ms.map((v) => v.n)), monto: sum(ms.map((v) => v.monto)) }; }).filter((x) => Math.abs(x.monto) > 0.004);
+      return { pista: pl(cs.length, 'cuenta contable', 'cuentas contables'), nota, columnas: [col('Cuenta', 'texto', 20), col('Nombre', 'texto', 50), col('Movimientos', 'numero', 13), col('Monto Q', 'monto', 18)],
+        filas: [...cs.map((x) => ({ valores: [x.codigo, x.nombre, x.n, r2(x.monto)] })), { tipo: 'total', valores: [`Total (${cs.length})`, '', sum(cs.map((x) => x.n)), r2(sum(cs.map((x) => x.monto)))] }], total: sum(cs.map((x) => x.monto)) };
+    }
+    // Lo retenido a proveedores: en las facturas de compra del mes y en las constancias cargadas.
+    function detRetProveedores(tipo) {
+      const campo = tipo === 'IVA' ? 'retIva' : 'retIsr', cs = fd.D.compras.filter((x) => Math.abs(x[campo] || 0) > 0.004).sort(orden), rs = (fd.D.retCompras || []).filter((x) => x.tipo === tipo).sort(orden);
+      const dia = (v) => (v ? fmt.fechaDia(v) : '');
+      return { pista: [cs.length && pl(cs.length, 'factura', 'facturas'), rs.length && pl(rs.length, 'constancia', 'constancias')].filter(Boolean).join(' · '), nota: `Retenciones de ${tipo} registradas en las facturas de compra presentadas en el mes y constancias cargadas desde archivo, sin repetirlas.`,
+        columnas: [col('Fecha', 'texto', 11), col('Constancia', 'texto', 20), col('Factura', 'texto', 22), col('NIT', 'texto', 13), col('Proveedor', 'texto', 40), col('Retenido Q', 'monto', 15)],
+        ...agrupar([{ titulo: 'En facturas de compra del mes', filas: cs.map((x) => [dia(x.fecha), x.formulario, [x.serie, x.documento].filter(Boolean).join('-'), x.nit, x.nombre, x[campo]]) },
+          { titulo: 'Constancias cargadas', filas: rs.map((x) => [dia(x.fecha), x.constancia, [x.serie, x.numero].filter(Boolean).join('-'), x.nit, x.nombre, x.monto]) }].filter((g) => g.filas.length), 1, 6) };
+    }
+    const detLibroCompras = () => detCompras(fd.D.compras, [['Base sin IVA Q', baseC], ['Exento e IDP Q', (c) => c.total - baseC(c) - c.iva], ['IVA crédito Q', (c) => c.iva], ['Total Q', (c) => c.total]], [['Compras', () => true]], 'Compras activas presentadas en el mes, como salen en el Libro de compras.');
+    // Cuántos documentos hay de cada tipo.
+    function detConteo(ds, nota) {
+      const g = porTipo(ds), an = ds.filter((d) => d.anulada).length;
+      return { pista: g.map(([t, l]) => `${l.length} ${t}`).join(' · '), nota: `${nota}${an ? ` Se cuentan también ${pl(an, 'documento anulado', 'documentos anulados')}.` : ''}`, columnas: [col('Tipo de documento', 'texto', 44), col('Total Q', 'monto', 18), col('Documentos', 'entero', 14)],
+        filas: [...g.map(([t, l]) => ({ valores: [TIPO_DOC[t] ? `${TIPO_DOC[t]} (${t})` : t, r2(sum(l.map((d) => d.total))), l.length] })), { tipo: 'total', valores: ['Total', r2(sum(ds.map((d) => d.total))), ds.length] }], total: ds.length };
+    }
+    return { pl, detVentas, detComprasGravadas, detCredito, detRetenidas, detRetFacturas, detRetCargadas, detRetProveedores, detLibroCompras, detConteo, detRemanente, detCalculo, detCuentas };
+  }
+
+  // Ventana con el detalle de un rubro: qué documentos, cuentas o cálculo lo forman, y si cuadra con el rubro.
+  function abrirDetalle({ ctx, f, em, impuesto, rubro, v, det, cerrado, archivo, boton }) {
+    const conteo = typeof v === 'string'; // cantidad de documentos, no quetzales
+    const d = det(), valor = Math.abs(num(v)), dif = r2(valor - Math.abs(d.total)), nom = rubro.replace(/^\(−\)\s*/, ''), texto = conteo ? v : q(valor);
+    const aviso = Math.abs(dif) < 0.02 ? '' : cerrado ? `El rubro se guardó al cerrar el período. El detalle de hoy suma ${q(Math.abs(d.total))}: hay ${q(Math.abs(dif))} de diferencia por cambios posteriores al cierre.` : `El detalle suma ${q(Math.abs(d.total))} y el rubro es ${q(valor)}: diferencia de ${q(Math.abs(dif))}.`;
+    const cfg = { titulo: `${nom} · ${MES[f.mes - 1]} ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Detalle', archivo: `${archivo}_${f.anio}_${String(f.mes).padStart(2, '0')}_${nrm(nom).replace(/[^a-z0-9]+/g, '_').slice(0, 40)}`,
+      parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${em?.nit || '—'}`, impuesto, `Rubro: ${nom} ${texto}`, ...(aviso ? [aviso] : [])], columnas: d.columnas, filas: d.filas };
+    const n = d.columnas.length, celda = (v, k) => (typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${k.tipo === 'monto' ? fmt.monto(v) : v.toLocaleString('es-GT')}</td>` : `<td class="${k.tipo === 'texto' ? '' : 'num'}" title="${esc(String(v ?? ''))}">${esc(String(v ?? ''))}</td>`);
+    const m = document.createElement('div'); m.className = 'sl-modal';
+    m.innerHTML = `<div class="sl-modal-c sl-det ${n < 5 ? 'sl-det-c' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cfg.titulo)}">
+      <header><div><small>${esc(impuesto)} · ${MES[f.mes - 1]} ${f.anio}</small><h3>${esc(nom)}</h3></div><strong>${esc(texto)}</strong><div class="sl-det-acc"><button type="button" class="boton secundario-sm" data-sacar="PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-sacar="EXCEL"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button><button type="button" class="boton primario-sm" data-cerrar>Cerrar</button></div></header>
+      ${d.nota ? `<p class="sl-det-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> <span>${esc(d.nota)}</span></p>` : ''}${aviso ? `<p class="sl-det-nota sl-det-dif"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span>${esc(aviso)}</span></p>` : ''}
+      <div class="sl-det-t" tabindex="0"><table><thead><tr>${d.columnas.map((k) => `<th class="${k.tipo === 'texto' ? '' : 'num'}">${esc(k.titulo)}</th>`).join('')}</tr></thead><tbody>${d.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="sl-det-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo ? `sl-det-${r.tipo}` : ''}">${d.columnas.map((k, j) => celda(r.valores[j], k)).join('')}</tr>`)).join('')}</tbody></table></div></div>`;
+    const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); boton?.focus(); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+    m.addEventListener('click', (e) => { const s = e.target.closest('[data-sacar]'); if (s) return exportar(cfg, s.dataset.sacar); if (e.target === m || e.target.closest('[data-cerrar]')) cerrar(); });
+    document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-cerrar]').focus();
+  }
+
   // ===================== Liquidación de impuestos =====================
   window.PANTALLAS['liquidacion-impuestos'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Liquidación de impuestos', icono: 'ti-calculator', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2', grupo: 'Integraciones SAT · Procesos' });
@@ -452,76 +561,7 @@
       return out;
     }
     const actual = () => periodos.find((p) => p.anio === f.anio && p.mes === f.mes);
-    // ---------- Detalle que integra cada rubro ----------
-    // Cada función devuelve { pista, nota, columnas, filas, total }: la pista se lee junto al rubro y el resto se abre al
-    // hacer clic. La columna del monto que integra el rubro es siempre la última; «total» debe dar lo mismo que el rubro.
-    const pl = (n, uno, varios) => `${n.toLocaleString('es-GT')} ${n === 1 ? uno : varios}`;
-    const TIPO_DOC = { FACT: 'Facturas', FCAM: 'Facturas cambiarias', FPEQ: 'Facturas de pequeño contribuyente', FESP: 'Facturas especiales', NCRE: 'Notas de crédito', NDEB: 'Notas de débito', NABN: 'Notas de abono' };
-    const porTipo = (ds) => [...ds.reduce((m, d) => m.set(d.tipo, [...(m.get(d.tipo) || []), d]), new Map())].sort(([a], [b]) => a.localeCompare(b));
-    // Grupos con su subtotal (si hay más de uno) y el total al final. medidas: cuántas columnas de monto lleva cada fila al final.
-    function agrupar(grupos, medidas, nCols) {
-      const filas = [], tot = Array(medidas).fill(0), relleno = Array(nCols - medidas - 1).fill('');
-      grupos.forEach(({ titulo, filas: fs }) => {
-        const st = Array(medidas).fill(0);
-        if (grupos.length > 1) filas.push({ tipo: 'grupo', combinar: true, valores: [titulo] });
-        fs.forEach((v) => { v.slice(-medidas).forEach((x, i) => { st[i] += num(x); tot[i] += num(x); }); filas.push({ valores: v.map((x, i) => (i >= v.length - medidas ? r2(x) : x)) }); });
-        if (grupos.length > 1) filas.push({ tipo: 'subtotal', valores: [`Subtotal (${fs.length})`, ...relleno, ...st.map(r2)] });
-      });
-      filas.push({ tipo: 'total', valores: [`Total (${sum(grupos.map((g) => g.filas.length))})`, ...relleno, ...tot.map(r2)] });
-      return { filas, total: tot[medidas - 1] };
-    }
-    const COLS_DOC = (quien) => [col('Fecha', 'texto', 11), col('Tipo', 'texto', 8), col('Serie', 'texto', 13), col('Número', 'texto', 14), col('NIT', 'texto', 13), col(quien, 'texto', 40)];
-    const orden = (a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.numero || a.documento).localeCompare(String(b.numero || b.documento));
-    // Ventas: facturas y notas del mes; medidas = [[título, campo]…], la última es la que integra el rubro.
-    function detVentas(medidas, nota) {
-      const campo = medidas[medidas.length - 1][1], ds = [...D.ventas, ...D.notas].filter((d) => !d.anulada && Math.abs(campo(d)) > 0.004).sort(orden);
-      const grupos = porTipo(ds).map(([t, l]) => ({ titulo: TIPO_DOC[t] ? `${TIPO_DOC[t]} (${t})` : t, filas: l.map((d) => [fmt.fechaDia(d.fecha), d.tipo, d.serie, d.numero, d.nit, d.nombre, ...medidas.map(([, g]) => g(d))]) }));
-      const nf = ds.filter((d) => d.clase === 'FACTURA').length, nn = ds.length - nf, anul = [...D.ventas, ...D.notas].filter((d) => d.anulada).length;
-      return { pista: [nf && pl(nf, 'factura', 'facturas'), nn && pl(nn, 'nota', 'notas')].filter(Boolean).join(' · '), nota: `${nota}${anul ? ` No se incluyen ${pl(anul, 'documento anulado', 'documentos anulados')}.` : ''}`,
-        columnas: [...COLS_DOC('Cliente'), ...medidas.map(([t]) => col(t, 'monto', 15))], ...agrupar(grupos, medidas.length, 6 + medidas.length) };
-    }
-    function detCompras(cs, medidas, grupos, nota, pista) {
-      const fila = (c) => [fmt.fechaDia(c.fecha), c.tipo, c.serie, c.documento, c.nit, c.nombre, ...medidas.map(([, g]) => g(c))];
-      return { pista: pista || pl(cs.length, 'compra', 'compras'), nota, columnas: [...COLS_DOC('Proveedor'), ...medidas.map(([t]) => col(t, 'monto', 15))],
-        ...agrupar(grupos.map(([titulo, es]) => ({ titulo, filas: cs.filter(es).sort(orden).map(fila) })).filter((g) => g.filas.length), medidas.length, 6 + medidas.length) };
-    }
-    const baseC = (c) => c.bienes + c.servicios, conIva = (c) => Math.abs(c.iva) > 0.004;
-    function detComprasGravadas() {
-      const cs = D.compras.filter((c) => Math.abs(baseC(c)) > 0.004), sin = cs.filter((c) => !conIva(c));
-      return detCompras(cs, [['Bienes Q', (c) => c.bienes], ['Servicios Q', (c) => c.servicios], ['IVA Q', (c) => c.iva], ['Base sin IVA Q', baseC]],
-        [['Compras con IVA (generan crédito fiscal)', conIva], ['Compras sin IVA registrado (no generan crédito fiscal)', (c) => !conIva(c)]],
-        `Compras activas presentadas en el mes: total menos IVA, exento e IDP.${sin.length ? ` ${pl(sin.length, 'compra', 'compras')} por ${q(sum(sin.map(baseC)))} no ${sin.length === 1 ? 'tiene' : 'tienen'} IVA registrado, por eso el crédito fiscal no es el 12 % de este rubro.` : ''}`,
-        `${pl(cs.length, 'compra', 'compras')}${sin.length ? ` · ${sin.length} sin IVA` : ''}`);
-    }
-    const detCredito = () => detCompras(D.compras.filter(conIva), [['Total Q', (c) => c.total], ['Base sin IVA Q', baseC], ['IVA crédito Q', (c) => c.iva]], [['Compras', () => true]], 'IVA registrado en las compras activas presentadas en el mes.', `IVA de ${pl(D.compras.filter(conIva).length, 'compra', 'compras')}`);
-    function detRetenidas(tipo) { // las que hicieron los clientes
-      const rs = D.retenciones.filter((x) => x.tipo === tipo).sort(orden), porClase = [...new Set(rs.map((x) => x.clase))];
-      return { pista: pl(rs.length, 'constancia', 'constancias'), nota: `Retenciones de ${tipo} que hicieron los clientes: registradas en los recibos de venta y cargadas desde archivo, sin repetir constancias.`,
-        columnas: [col('Fecha', 'texto', 11), col('Origen', 'texto', 12), col('Constancia', 'texto', 20), col('Documento', 'texto', 22), col('Cliente', 'texto', 40), col('% ret.', 'texto', 9), col('Retenido Q', 'monto', 15)],
-        ...agrupar(porClase.map((k) => ({ titulo: k, filas: rs.filter((x) => x.clase === k).map((x) => [x.fecha ? fmt.fechaDia(x.fecha) : '', x.clase, x.constancia, x.documento, x.nombre, x.pct ? `${x.pct} %` : '', x.monto]) })), 1, 7) };
-    }
-    const detRetFacturas = (campo) => { const cs = D.compras.filter((x) => Math.abs(x[campo] || 0) > 0.004); return detCompras(cs, [['Total Q', (x) => x.total], ['Retenido Q', (x) => x[campo] || 0]], [['Compras', () => true]], 'Retención registrada en las facturas de compra presentadas en el mes.'); };
-    function detRetCargadas(tipo) {
-      const rs = (D.retCompras || []).filter((x) => x.tipo === tipo).sort(orden);
-      return { pista: pl(rs.length, 'constancia', 'constancias'), nota: `Constancias de retención de ${tipo} a proveedores cargadas desde archivo que no están en las facturas de compra.`,
-        columnas: [col('Fecha', 'texto', 11), col('Constancia', 'texto', 20), col('Factura', 'texto', 22), col('NIT', 'texto', 13), col('Proveedor', 'texto', 40), col('Base Q', 'monto', 15), col('Retenido Q', 'monto', 15)],
-        ...agrupar([{ titulo: tipo, filas: rs.map((x) => [x.fecha ? fmt.fechaDia(x.fecha) : '', x.constancia, [x.serie, x.numero].filter(Boolean).join('-'), x.nit, x.nombre, x.base, x.monto]) }], 2, 7) };
-    }
-    function detRemanente() {
-      const u = remPasos[remPasos.length - 1];
-      return { pista: pl(remPasos.length, 'mes', 'meses'), nota: 'Cada mes: IVA crédito + retenciones + remanente anterior − IVA débito. Si sobra, es el remanente que pasa al mes siguiente; si falta, es el IVA a pagar y el remanente vuelve a cero.',
-        columnas: [col('Mes', 'texto', 26), col('Remanente anterior Q', 'monto', 16), col('Débito fiscal Q', 'monto', 15), col('Crédito fiscal Q', 'monto', 15), col('Retenciones IVA Q', 'monto', 15), col('IVA a pagar Q', 'monto', 15), col('Remanente siguiente Q', 'monto', 16)],
-        filas: [...remPasos.map((p) => ({ valores: [p.mes, p.anterior, p.debito, p.credito, p.ret, p.pagar, p.rem].map((x) => (typeof x === 'number' ? r2(x) : x)) })), { tipo: 'total', valores: ['Remanente que llega a este mes', '', '', '', '', '', r2(u?.rem)] }], total: num(u?.rem) };
-    }
-    // Rubro que sale de una operación: sus renglones y el resultado.
-    const detCalculo = (pista, nota, renglones, resultado, total) => ({ pista, nota, columnas: [col('Concepto', 'texto', 60), col('Q', 'monto', 18)],
-      filas: [...renglones.map(([t, v]) => ({ valores: [t, typeof v === 'number' ? r2(v) : v] })), { tipo: 'total', valores: [resultado, r2(total)] }], total });
-    // Rubro que sale de la contabilidad: cuentas con movimiento en los meses indicados (desde–hasta, AAAA-MM).
-    function detCuentas(ctas, clase, desde, hasta, nota) {
-      const cs = (ctas || []).filter((x) => x.clase === clase).map((x) => { const ms = Object.entries(x.meses).filter(([m]) => (!desde || m >= desde) && m <= hasta).map(([, v]) => v); return { ...x, n: sum(ms.map((v) => v.n)), monto: sum(ms.map((v) => v.monto)) }; }).filter((x) => Math.abs(x.monto) > 0.004);
-      return { pista: pl(cs.length, 'cuenta contable', 'cuentas contables'), nota, columnas: [col('Cuenta', 'texto', 20), col('Nombre', 'texto', 50), col('Movimientos', 'numero', 13), col('Monto Q', 'monto', 18)],
-        filas: [...cs.map((x) => ({ valores: [x.codigo, x.nombre, x.n, r2(x.monto)] })), { tipo: 'total', valores: [`Total (${cs.length})`, '', sum(cs.map((x) => x.n)), r2(sum(cs.map((x) => x.monto)))] }], total: sum(cs.map((x) => x.monto)) };
-    }
+    const { pl, detVentas, detComprasGravadas, detCredito, detRetenidas, detRetFacturas, detRetCargadas, detRemanente, detCalculo, detCuentas } = detallesFiscales({ get D() { return D; }, get pasos() { return remPasos; } });
 
     // Renglones de cada impuesto: los usa la pantalla (una columna por impuesto) y el PDF / Excel.
     function bloques() {
@@ -644,23 +684,9 @@
         <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cálculo de referencia para Declaraguate según el régimen del emisor; el ISR anual y el ISO salen de la contabilidad; el ISR mensual, de las facturas del mes. Lo marcado «Comparativo» es del otro régimen y no suma al total. Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes.</p></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
-    // Ventana con el detalle de un rubro: qué documentos, cuentas o cálculo lo forman, y si cuadra con el rubro.
     function verDetalle(ref, boton) {
       const [clave, i] = ref.split(':'), b = vista.bloques.find((x) => x.clave === clave), x = i === 'T' ? { t: b.pie, v: b.total, det: b.det } : b?.filas[Number(i)];
-      if (!x?.det) return;
-      const d = x.det(), valor = Math.abs(num(x.v)), dif = r2(valor - Math.abs(d.total)), nom = x.t.replace(/^\(−\)\s*/, '');
-      const aviso = Math.abs(dif) < 0.02 ? '' : vista.cerrado && clave === 'IVA' ? `El rubro se guardó al cerrar el período. El detalle de hoy suma ${q(Math.abs(d.total))}: hay ${q(Math.abs(dif))} de diferencia por cambios posteriores al cierre.` : `El detalle suma ${q(Math.abs(d.total))} y el rubro es ${q(valor)}: diferencia de ${q(Math.abs(dif))}.`;
-      const cfg = { titulo: `${nom} · ${MES[f.mes - 1]} ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Detalle', archivo: `liquidacion_${f.anio}_${String(f.mes).padStart(2, '0')}_${nrm(nom).replace(/[^a-z0-9]+/g, '_').slice(0, 40)}`,
-        parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, b.nombre, `Rubro: ${nom} ${q(valor)}`, ...(aviso ? [aviso] : [])], columnas: d.columnas, filas: d.filas };
-      const n = d.columnas.length, celda = (v, k) => (typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${k.tipo === 'monto' ? fmt.monto(v) : v.toLocaleString('es-GT')}</td>` : `<td class="${k.tipo === 'texto' ? '' : 'num'}" title="${esc(String(v ?? ''))}">${esc(String(v ?? ''))}</td>`);
-      const m = document.createElement('div'); m.className = 'sl-modal';
-      m.innerHTML = `<div class="sl-modal-c sl-det ${n < 5 ? 'sl-det-c' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cfg.titulo)}">
-        <header><div><small>${esc(b.nombre)} · ${MES[f.mes - 1]} ${f.anio}</small><h3>${esc(nom)}</h3></div><strong>${q(valor)}</strong><div class="sl-det-acc"><button type="button" class="boton secundario-sm" data-sacar="PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-sacar="EXCEL"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button><button type="button" class="boton primario-sm" data-cerrar>Cerrar</button></div></header>
-        ${d.nota ? `<p class="sl-det-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> <span>${esc(d.nota)}</span></p>` : ''}${aviso ? `<p class="sl-det-nota sl-det-dif"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span>${esc(aviso)}</span></p>` : ''}
-        <div class="sl-det-t" tabindex="0"><table><thead><tr>${d.columnas.map((k) => `<th class="${k.tipo === 'texto' ? '' : 'num'}">${esc(k.titulo)}</th>`).join('')}</tr></thead><tbody>${d.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="sl-det-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo ? `sl-det-${r.tipo}` : ''}">${d.columnas.map((k, j) => celda(r.valores[j], k)).join('')}</tr>`)).join('')}</tbody></table></div></div>`;
-      const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); boton?.focus(); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
-      m.addEventListener('click', (e) => { const s = e.target.closest('[data-sacar]'); if (s) return exportar(cfg, s.dataset.sacar); if (e.target === m || e.target.closest('[data-cerrar]')) cerrar(); });
-      document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-cerrar]').focus();
+      if (x?.det) abrirDetalle({ ctx, f, em: D.em, impuesto: b.nombre, rubro: x.t, v: x.v, det: x.det, cerrado: vista.cerrado && clave === 'IVA', archivo: 'liquidacion', boton });
     }
     function graficas() {
       const c = cfgL(); if (!c.graficas.length) return window.FIN.aviso('Marca al menos un impuesto');
@@ -1264,12 +1290,19 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const [D, pr, per] = await Promise.all([datosFiscales(ctx, a, b), sb.from('sat_obligaciones_presentadas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio), sb.from('sat_periodos_fiscales').select('*').eq('localidad_id', ctx.sel.loc)]);
       pres = pr.data || [];
       const ant = (per.data || []).find((p) => p.anio === f.anio && p.mes === f.mes && p.estado === 'CERRADO');
-      const ra = ant ? { rem: num(ant.remanente_anterior) } : await remanenteDe(ctx, per.data || [], f.anio, f.mes);
+      const rd = await remanenteDe(ctx, per.data || [], f.anio, f.mes), ra = ant ? { ...rd, rem: num(ant.remanente_anterior) } : rd; // cerrado: el que se guardó
       const L = liquidar(D, ra.rem, f.anio, f.mes);
       // RetenIVA: si hay IVA retenido a proveedores aunque el emisor no esté marcado como agente, también se muestra.
       const ivaRetProv = sum(D.compras.map((c) => c.retIva || 0)) + sum((D.retCompras || []).filter((x) => x.tipo === 'IVA').map((x) => x.monto));
       if (ivaRetProv > 0 && !obl.some((o) => o.clave === 'RET-IVA')) { const [a2, m2] = sig(f.anio, f.mes); obl.push({ clave: 'RET-IVA', nombre: 'Retenciones de IVA (agente retenedor)', formulario: 'RetenIVA', periodo: f.mes, vence: nHabiles(a2, m2, 15) }); }
-      const fila = (t, v, tipo, nota) => ({ valores: [t, nota || '', typeof v === 'number' ? r2(v) : v], tipo });
+      // det: función con el detalle que integra el rubro; su resumen va en la columna «Detalle» del PDF y el Excel.
+      const fila = (t, v, tipo, det) => { const d = det && Math.abs(num(v)) > 0.004 ? det : null; return { valores: [t, d ? d().pista : '', typeof v === 'number' ? r2(v) : v], tipo, det: d }; };
+      const { pl, detVentas, detCredito, detRetenidas, detRetProveedores, detLibroCompras, detConteo, detRemanente, detCalculo, detCuentas } = detallesFiscales({ D, pasos: ra.pasos || [] });
+      const docsV = [...D.ventas, ...D.notas], ym = (a2, m2) => `${a2}-${String(m2).padStart(2, '0')}`;
+      const nC = 'Movimiento de las partidas contables del período, por cuenta (sin las de cierre).';
+      const detIngresos = () => detVentas([['Total Q', (d) => d.total], ['IVA Q', (d) => d.iva], ['Ingreso sin IVA Q', (d) => d.gravado + d.exento]], 'Facturas y notas emitidas en el mes, gravadas y exentas, sin IVA; las notas de crédito restan.');
+      const detIva = (t, n) => detCalculo('Débito − crédito − retenciones − remanente', n, [['Débito fiscal', L.debito_fiscal], ['(−) Crédito fiscal', -L.credito_fiscal], ['(−) Retenciones de IVA recibidas', -L.retenciones_iva], ['(−) Remanente meses anteriores', -L.remanente_anterior]], t, Math.abs(L.debito_fiscal - L.credito_fiscal - L.retenciones_iva - L.remanente_anterior));
+      const presentados = (clave, t) => () => { const l = pres.filter((p) => p.obligacion === clave); return detCalculo(pl(l.length, 'presentación', 'presentaciones'), 'Presentaciones registradas en el año.', l.map((p) => [`${MES[p.periodo - 1] || p.periodo}${p.numero_acceso ? ` · ${p.numero_acceso}` : ''}`, num(p.monto)]), t, sum(l.map((p) => p.monto))); };
       const ventasNetas = sum([...D.ventas, ...D.notas].map((d) => d.gravado + d.exento));
       let conta = null, contaAnt = null;
       const necesitaConta = obl.some((o) => ['ISR-T', 'ISO', 'ISR-A'].includes(o.clave));
@@ -1281,35 +1314,49 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       // Pagos de ISR trimestral e ISO del año ya registrados como presentados (acreditables en el anual).
       const pagado = (clave) => sum(pres.filter((p) => p.obligacion === clave).map((p) => p.monto));
       secciones = obl.map((o) => {
-        let filas = [], total = 0, nota = '';
-        if (o.clave === 'IVA') { filas = [fila('Débito fiscal (IVA de ventas y notas)', L.debito_fiscal), fila('(−) Crédito fiscal (IVA de compras del período)', -L.credito_fiscal), fila(`(−) Retenciones de IVA recibidas (${D.retenciones.filter((x) => x.tipo === 'IVA').length})`, -L.retenciones_iva), fila('(−) Remanente del período anterior', -L.remanente_anterior), fila('Remanente para el período siguiente', L.remanente_siguiente, 'subtotal')]; total = L.iva_a_pagar; nota = 'Liquidación del mes; se presenta junto con el detalle de Asiste Libros.'; }
-        else if (o.clave === 'IVA-PEQ') { filas = [fila('Ingresos del mes', ventasNetas), fila('Tasa del régimen', '5 %')]; total = ventasNetas * 0.05; nota = 'Pequeño contribuyente: 5 % sobre los ingresos brutos, sin crédito fiscal.'; }
-        else if (o.clave === 'LIBROS') { filas = [fila('Documentos de venta', String(D.ventas.length + D.notas.length)), fila('Ventas: total del libro', sum([...D.ventas, ...D.notas].map((d) => d.total))), fila('Documentos de compra', String(D.compras.length)), fila('Compras: total del libro', sum(D.compras.map((c) => c.total)))]; total = 0; nota = 'Sin pago: genera el Libro de ventas y el Libro de compras (Reportes) y súbelos en Asiste Libros.'; }
-        else if (o.clave === 'ISR-M') { const base = ventasNetas, tramo1 = Math.min(base, 30000) * 0.05, tramo2 = Math.max(0, base - 30000) * 0.07; filas = [fila('Ingresos del mes (sin IVA)', base), fila('5 % sobre los primeros Q 30,000', tramo1), fila('7 % sobre el excedente', tramo2), fila(`(−) ISR retenido por los clientes (${D.retenciones.filter((x) => x.tipo === 'ISR').length})`, -L.retenciones_isr)]; total = Math.max(0, tramo1 + tramo2 - L.retenciones_isr); nota = 'Régimen opcional simplificado sobre ingresos de actividades lucrativas (Decreto 10-2012, art. 44).'; }
-        else if (o.clave === 'RET-ISR') { const prov = sum(D.compras.map((c) => c.retIsr)) + sum((D.retCompras || []).filter((x) => x.tipo === 'ISR').map((x) => x.monto)); filas = [fila('ISR retenido a proveedores (facturas del mes y constancias cargadas)', prov)]; total = prov; nota = 'Retenciones efectuadas como agente; el ISR de asalariados sale de las planillas pagadas en Nóminas.'; }
-        else if (o.clave === 'RET-IVA') { const prov = sum(D.compras.map((c) => c.retIva)) + sum((D.retCompras || []).filter((x) => x.tipo === 'IVA').map((x) => x.monto)); filas = [fila('IVA retenido a proveedores (constancias emitidas y cargadas)', prov)]; total = prov; nota = 'Agente de retención del IVA: se entera mediante RetenIVA.'; }
+        let filas = [], total = 0, nota = '', det = null;
+        if (o.clave === 'IVA') { filas = [fila('Débito fiscal (IVA de ventas y notas)', L.debito_fiscal, '', () => detVentas([['Total Q', (d) => d.total], ['Gravado sin IVA Q', (d) => d.gravado], ['IVA débito Q', (d) => d.iva]], 'IVA de las facturas y notas emitidas en el mes; las notas de crédito restan.')), fila('(−) Crédito fiscal (IVA de compras del período)', -L.credito_fiscal, '', detCredito), fila(`(−) Retenciones de IVA recibidas (${D.retenciones.filter((x) => x.tipo === 'IVA').length})`, -L.retenciones_iva, '', () => detRetenidas('IVA')), fila('(−) Remanente del período anterior', -L.remanente_anterior, '', detRemanente), fila('Remanente para el período siguiente', L.remanente_siguiente, 'subtotal', () => detIva('Remanente para el período siguiente', 'Lo acreditable es mayor que el débito fiscal: la diferencia pasa al mes siguiente.'))]; total = L.iva_a_pagar; det = () => detIva('IVA a pagar', 'El débito fiscal es mayor que lo acreditable: la diferencia se paga.'); nota = 'Liquidación del mes; se presenta junto con el detalle de Asiste Libros.'; }
+        else if (o.clave === 'IVA-PEQ') { filas = [fila('Ingresos del mes', ventasNetas, '', detIngresos), fila('Tasa del régimen', '5 %')]; total = ventasNetas * 0.05; det = () => detCalculo('Ingresos × 5 %', 'Tarifa fija del pequeño contribuyente sobre los ingresos del mes.', [['Ingresos del mes', ventasNetas], ['Tasa', '5 %']], 'IVA a pagar', total); nota = 'Pequeño contribuyente: 5 % sobre los ingresos brutos, sin crédito fiscal.'; }
+        else if (o.clave === 'LIBROS') { filas = [fila('Documentos de venta', String(docsV.length), '', () => detConteo(docsV, 'Facturas y notas emitidas en el mes.')), fila('Ventas: total del libro', sum(docsV.map((d) => d.total)), '', () => detVentas([['Gravado Q', (d) => d.gravado], ['Exento Q', (d) => d.exento], ['IVA débito Q', (d) => d.iva], ['Total Q', (d) => d.total]], 'Facturas y notas del mes, como salen en el Libro de ventas.')), fila('Documentos de compra', String(D.compras.length), '', () => detConteo(D.compras, 'Compras activas presentadas en el mes.')), fila('Compras: total del libro', sum(D.compras.map((c) => c.total)), '', detLibroCompras)]; total = 0; nota = 'Sin pago: genera el Libro de ventas y el Libro de compras (Reportes) y súbelos en Asiste Libros.'; }
+        else if (o.clave === 'ISR-M') { const base = ventasNetas, tramo1 = Math.min(base, 30000) * 0.05, tramo2 = Math.max(0, base - 30000) * 0.07; filas = [fila('Ingresos del mes (sin IVA)', base, '', detIngresos), fila('5 % sobre los primeros Q 30,000', tramo1, '', () => detCalculo(`${q(Math.min(base, 30000))} × 5 %`, 'Primer tramo de la tarifa del régimen opcional simplificado.', [['Ingresos hasta Q 30,000', Math.min(base, 30000)], ['Tarifa', '5 %']], 'ISR del primer tramo', tramo1)), fila('7 % sobre el excedente', tramo2, '', () => detCalculo(`${q(base - 30000)} × 7 %`, 'Segundo tramo de la tarifa del régimen opcional simplificado.', [['Ingresos del mes', base], ['(−) Primer tramo', -30000], ['Excedente', base - 30000], ['Tarifa', '7 %']], 'ISR del excedente', tramo2)), fila(`(−) ISR retenido por los clientes (${D.retenciones.filter((x) => x.tipo === 'ISR').length})`, -L.retenciones_isr, '', () => detRetenidas('ISR'))]; total = Math.max(0, tramo1 + tramo2 - L.retenciones_isr); det = () => detCalculo('5 % + 7 % − retenido', 'Impuesto de los dos tramos menos lo que ya retuvieron los clientes.', [['5 % sobre los primeros Q 30,000', tramo1], ['7 % sobre el excedente', tramo2], ['(−) ISR retenido por los clientes', -L.retenciones_isr]], 'ISR mensual a pagar', total); nota = 'Régimen opcional simplificado sobre ingresos de actividades lucrativas (Decreto 10-2012, art. 44).'; }
+        else if (o.clave === 'RET-ISR') { const prov = sum(D.compras.map((c) => c.retIsr)) + sum((D.retCompras || []).filter((x) => x.tipo === 'ISR').map((x) => x.monto)); filas = [fila('ISR retenido a proveedores (facturas del mes y constancias cargadas)', prov, '', () => detRetProveedores('ISR'))]; total = prov; det = () => detRetProveedores('ISR'); nota = 'Retenciones efectuadas como agente; el ISR de asalariados sale de las planillas pagadas en Nóminas.'; }
+        else if (o.clave === 'RET-IVA') { const prov = sum(D.compras.map((c) => c.retIva)) + sum((D.retCompras || []).filter((x) => x.tipo === 'IVA').map((x) => x.monto)); filas = [fila('IVA retenido a proveedores (constancias emitidas y cargadas)', prov, '', () => detRetProveedores('IVA'))]; total = prov; det = () => detRetProveedores('IVA'); nota = 'Agente de retención del IVA: se entera mediante RetenIVA.'; }
         else if (o.clave === 'ISR-T') {
-          const t = Math.ceil(f.mes / 3);
-          if (f.opcionIsr === 'ESTIMADA') { const renta = conta.ingresos * 0.08; filas = [fila('Ingresos del trimestre T' + t + ' (contabilidad)', conta.ingresos), fila('Renta imponible estimada (8 %)', renta), fila('ISR 25 %', renta * 0.25)]; total = renta * 0.25; nota = 'Opción de renta imponible estimada: 8 % de los ingresos brutos del trimestre (art. 38).'; }
-          else { const ut = Math.max(0, conta.utilidad); filas = [fila('Ingresos del trimestre T' + t, conta.ingresos), fila('(−) Costos y gastos del trimestre', -conta.egresos), fila('Utilidad del trimestre (cierre contable parcial)', conta.utilidad, 'subtotal'), fila('ISR 25 % sobre la utilidad', ut * 0.25)]; total = ut * 0.25; nota = 'Opción de cierre contable parcial (art. 38); el ISO pagado puede acreditarse al ISR.'; }
+          // Solo los meses del trimestre: en diciembre la contabilidad se lee de todo el año (para el ISR anual).
+          const t = Math.ceil(f.mes / 3), delT = Object.entries(conta.meses).filter(([m]) => m >= ym(f.anio, (t - 1) * 3 + 1) && m <= ym(f.anio, f.mes)).map(([, x]) => x);
+          const T = { ingresos: sum(delT.map((x) => x.ingresos)), egresos: sum(delT.map((x) => x.egresos)) }; T.utilidad = T.ingresos - T.egresos;
+          const ct = (clase) => () => detCuentas(conta.ctas, clase, ym(f.anio, (t - 1) * 3 + 1), ym(f.anio, f.mes), nC);
+          const d25 = (base) => () => detCalculo('Renta × 25 %', '', [['Renta imponible del trimestre', base], ['Tarifa', '25 %']], 'ISR del trimestre', base * 0.25);
+          if (f.opcionIsr === 'ESTIMADA') { const renta = T.ingresos * 0.08; filas = [fila('Ingresos del trimestre T' + t + ' (contabilidad)', T.ingresos, '', ct('I')), fila('Renta imponible estimada (8 %)', renta, '', () => detCalculo('Ingresos × 8 %', 'Opción de renta imponible estimada (Decreto 10-2012, art. 38).', [['Ingresos del trimestre', T.ingresos], ['Porcentaje', '8 %']], 'Renta imponible estimada', renta)), fila('ISR 25 %', renta * 0.25, '', d25(renta))]; total = renta * 0.25; det = d25(renta); nota = 'Opción de renta imponible estimada: 8 % de los ingresos brutos del trimestre (art. 38).'; }
+          else { const ut = Math.max(0, T.utilidad); filas = [fila('Ingresos del trimestre T' + t, T.ingresos, '', ct('I')), fila('(−) Costos y gastos del trimestre', -T.egresos, '', ct('E')), fila('Utilidad del trimestre (cierre contable parcial)', T.utilidad, 'subtotal', () => detCalculo('Ingresos − costos y gastos', '', [['Ingresos del trimestre', T.ingresos], ['(−) Costos y gastos', -T.egresos]], 'Utilidad del trimestre', T.utilidad)), fila('ISR 25 % sobre la utilidad', ut * 0.25, '', d25(ut))]; total = ut * 0.25; det = d25(ut); nota = 'Opción de cierre contable parcial (art. 38); el ISO pagado puede acreditarse al ISR.'; }
         }
-        else if (o.clave === 'ISO') { const b1 = contaAnt.activo / 4, b2 = contaAnt.ingresos / 4, base = Math.max(b1, b2); filas = [fila('Activo neto al cierre del año anterior', contaAnt.activo), fila('Ingresos brutos del año anterior', contaAnt.ingresos), fila('Base trimestral: la mayor entre 1/4 del activo y 1/4 de los ingresos', base, 'subtotal'), fila('Cuota trimestral (1 % de la base)', base * 0.01), fila('ISO del año (4 cuotas)', base * 0.01 * 4)]; total = base * 0.01; nota = 'Ley del ISO (Decreto 73-2008): 1 % de la base, pagado en 4 cuotas; acreditable al ISR.'; }
-        else if (o.clave === 'ISR-A') { const ut = Math.max(0, conta.utilidad), isr = ut * 0.25, pt = pagado('ISR-T'), iso = pagado('ISO'); filas = [fila('Ingresos del año', conta.ingresos), fila('(−) Costos y gastos del año', -conta.egresos), fila('Renta imponible (utilidad contable; ajusta los gastos no deducibles)', conta.utilidad, 'subtotal'), fila('ISR 25 %', isr), fila('(−) Pagos trimestrales registrados', -pt), fila('(−) ISO acreditado registrado', -iso)]; total = Math.max(0, isr - pt - iso); nota = 'Declaración anual con estados financieros; antes de presentarla ajusta los gastos no deducibles y las rentas exentas.'; }
+        else if (o.clave === 'ISO') { const b1 = contaAnt.activo / 4, b2 = contaAnt.ingresos / 4, base = Math.max(b1, b2), y = f.anio - 1; det = () => detCalculo('1 % de la base', 'Cuota trimestral del ISO, calculada con el cierre del año anterior.', [['Base: la mayor', base], ['Tarifa', '1 %']], 'Cuota trimestral', base * 0.01);
+          filas = [fila('Activo neto al cierre del año anterior', contaAnt.activo, '', () => detCuentas(contaAnt.ctas, 'A', '', `${y}-12`, `Saldo de las cuentas de activo al 31/12/${y}, según la contabilidad.`)), fila('Ingresos brutos del año anterior', contaAnt.ingresos, '', () => detCuentas(contaAnt.ctas, 'I', `${y}-01`, `${y}-12`, `Ingresos contables del año ${y}, por cuenta (sin las partidas de cierre).`)),
+            fila('Base trimestral: la mayor entre 1/4 del activo y 1/4 de los ingresos', base, 'subtotal', () => detCalculo(b1 >= b2 ? 'La del activo neto' : 'La de los ingresos', 'Se toma la mayor de las dos (Decreto 73-2008, art. 7).', [['1/4 del activo neto', b1], ['1/4 de los ingresos brutos', b2]], 'Base trimestral', base)), fila('Cuota trimestral (1 % de la base)', base * 0.01, '', det), fila('ISO del año (4 cuotas)', base * 0.01 * 4, '', () => detCalculo('Cuota × 4', '', [['Cuota trimestral', base * 0.01], ['Cuotas', '4']], 'ISO del año', base * 0.04))]; total = base * 0.01; nota = 'Ley del ISO (Decreto 73-2008): 1 % de la base, pagado en 4 cuotas; acreditable al ISR.'; }
+        else if (o.clave === 'ISR-A') { const ut = Math.max(0, conta.utilidad), isr = ut * 0.25, pt = pagado('ISR-T'), iso = pagado('ISO'), ct = (clase) => () => detCuentas(conta.ctas, clase, ym(f.anio, 1), ym(f.anio, 12), nC);
+          filas = [fila('Ingresos del año', conta.ingresos, '', ct('I')), fila('(−) Costos y gastos del año', -conta.egresos, '', ct('E')), fila('Renta imponible (utilidad contable; ajusta los gastos no deducibles)', conta.utilidad, 'subtotal', () => detCalculo('Ingresos − costos y gastos', '', [['Ingresos del año', conta.ingresos], ['(−) Costos y gastos del año', -conta.egresos]], 'Utilidad del año', conta.utilidad)), fila('ISR 25 %', isr, '', () => detCalculo('Utilidad × 25 %', '', [['Renta imponible del año', ut], ['Tarifa', '25 %']], 'ISR anual', isr)), fila('(−) Pagos trimestrales registrados', -pt, '', presentados('ISR-T', 'Pagos trimestrales registrados')), fila('(−) ISO acreditado registrado', -iso, '', presentados('ISO', 'ISO acreditado registrado'))]; total = Math.max(0, isr - pt - iso); det = () => detCalculo('ISR − pagos − ISO', '', [['ISR 25 %', isr], ['(−) Pagos trimestrales registrados', -pt], ['(−) ISO acreditado registrado', -iso]], 'ISR anual a pagar', total); nota = 'Declaración anual con estados financieros; antes de presentarla ajusta los gastos no deducibles y las rentas exentas.'; }
         const p = pres.find((x) => x.obligacion === o.clave && x.periodo === o.periodo);
-        return { o, filas, total: r2(total), nota, p };
+        return { o, filas, total: r2(total), nota, p, cerrado: !!ant, det: total > 0.004 ? det : null };
       });
     }
     const cfgTodo = () => ({ titulo: 'Impuestos del régimen · ' + MES[f.mes - 1] + ' ' + f.anio, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Impuestos', archivo: 'impuestos_' + f.anio + '_' + f.mes, firmas: ['Contador registrado', 'Representante legal'],
       parametros: ['Empresa: ' + empresaDe(ctx), 'NIT: ' + (em?.nit || '—'), 'IVA ' + (em?.regimen_iva || 'GENERAL') + ' · ISR ' + (em?.regimen_isr || 'UTILIDADES')],
       columnas: [col('Concepto', 'texto', 56), col('Detalle', 'texto', 30), col('Q', 'monto', 16)],
       filas: secciones.flatMap((x) => [{ valores: [x.o.nombre + ' · ' + x.o.formulario + ' · vence ' + x.o.vence.toLocaleDateString('es-GT')], tipo: 'grupo', combinar: true }, ...x.filas, { valores: ['A PAGAR', x.p ? 'Presentada: ' + (x.p.numero_acceso || '') : '', x.total], tipo: 'total' }]) });
+    // Renglón de una obligación: con valor distinto de cero se abre el detalle que lo integra.
+    const ren = (cls, t, v, ref, pista) => { const val = typeof v === 'number' ? fmt.monto(v) : esc(String(v));
+      return ref ? `<tr class="${cls} sat-ver" data-det="${ref}" title="${esc(t)}: ver el detalle que integra este rubro"><td><button type="button">${esc(t)}</button>${pista ? `<small>${esc(pista)}</small>` : ''}</td><td class="num"><i class="ti ti-list-search" aria-hidden="true"></i>${val}</td></tr>` : `<tr class="${cls}"><td>${esc(t)}</td><td class="num">${val}</td></tr>`; };
+    function verDetalle(tr) {
+      const [i, j] = tr.dataset.det.split(':'), x = secciones[Number(i)], r = j === 'T' ? null : x.filas[Number(j)];
+      abrirDetalle({ ctx, f, em, impuesto: x.o.nombre, rubro: r ? r.valores[0] : 'A pagar', v: r ? r.valores[2] : x.total, det: r ? r.det : x.det, cerrado: x.cerrado && x.o.clave === 'IVA', archivo: 'impuestos', boton: tr.querySelector('button') });
+    }
     function pintar() {
       const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
       ctx.pDet.innerHTML = '<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Obligaciones de ' + MES[f.mes - 1] + ' ' + f.anio + ' · ' + esc(empresaDe(ctx)) + ' · IVA ' + esc(em?.regimen_iva || 'GENERAL (registra los Datos del emisor)') + ' · ISR ' + esc(em?.regimen_isr || 'UTILIDADES') + '</div>'
         + '<div class="ec-kpis">' + kpi('Obligaciones del período', secciones.length) + kpi('Total a pagar', q(sum(secciones.map((x) => x.total))), 'ec-fin') + kpi('Presentadas', secciones.filter((x) => x.p).length) + kpi('Pendientes', secciones.filter((x) => !x.p).length, secciones.some((x) => !x.p && x.o.vence < hoy) ? 'ec-alerta' : '') + '</div>'
-        + '<div class="sat-obl">' + secciones.map((x, i) => { const est = x.p ? 'PRESENTADA' : x.o.vence < hoy ? 'VENCIDA' : (x.o.vence - hoy) / 864e5 <= 10 ? 'PRÓXIMA' : 'PENDIENTE';
+        + '<div class="sat-obl' + (secciones.length > 4 ? ' sat-obl-n' : '') + '" style="--n:' + secciones.length + '">' + secciones.map((x, i) => { const est = x.p ? 'PRESENTADA' : x.o.vence < hoy ? 'VENCIDA' : (x.o.vence - hoy) / 864e5 <= 10 ? 'PRÓXIMA' : 'PENDIENTE';
           return '<section class="sat-obl-c' + (f.foco === x.o.clave ? ' foco' : '') + '" data-i="' + i + '"><header><div><b>' + esc(x.o.nombre) + '</b><small>' + esc(x.o.formulario) + ' · vence ' + x.o.vence.toLocaleDateString('es-GT') + '</small></div>' + marca(est) + '</header>'
-            + '<table>' + x.filas.map((r) => '<tr class="' + (r.tipo === 'subtotal' ? 'pr-s' : '') + '"><td>' + esc(r.valores[0]) + '</td><td class="num">' + (typeof r.valores[2] === 'number' ? fmt.monto(r.valores[2]) : esc(String(r.valores[2]))) + '</td></tr>').join('') + '<tr class="pr-t"><td>A pagar</td><td class="num">' + fmt.monto(x.total) + '</td></tr></table>'
+            + '<table>' + x.filas.map((r, j) => ren(r.tipo === 'subtotal' ? 'pr-s' : '', r.valores[0], r.valores[2], r.det && i + ':' + j, r.valores[1])).join('') + ren('pr-t', 'A pagar', x.total, x.det && i + ':T') + '</table>'
             + '<p class="tk-tenue">' + esc(x.nota) + '</p>'
             + (x.p ? '<p class="sat-pres"><i class="ti ti-circle-check"></i> Presentada el ' + fmt.fechaDia(x.p.fecha_presentacion) + ' · ' + esc(x.p.numero_acceso || '') + ' · ' + q(x.p.monto) + '</p>' : ctx.admin ? '<button type="button" class="boton secundario-sm" data-presentar="' + i + '"><i class="ti ti-send" aria-hidden="true"></i> Registrar presentación</button>' : '') + '</section>'; }).join('') + '</div>'
         + '<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cálculos de referencia con los documentos y la contabilidad registrados; la declaración se presenta en Declaraguate. Las obligaciones salen del régimen de Datos del emisor y del Calendario fiscal.</p></div>';
@@ -1320,6 +1367,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
     cont.addEventListener('click', async (e) => {
       if (e.target.closest('[data-ir-ret]')) { try { sessionStorage.setItem('sat-retenciones', JSON.stringify({ anio: f.anio, mes: f.mes })); } catch { /* sin almacenamiento */ } location.hash = '#/sat/retenciones-periodo'; return; }
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgTodo(), ex.dataset.exp, false);
+      const vd = e.target.closest('[data-det]'); if (vd) return verDetalle(vd);
       const b = e.target.closest('[data-presentar]'); if (!b) return;
       const x = secciones[Number(b.dataset.presentar)];
       const acceso = prompt('Presentación de «' + x.o.nombre + '».\nNúmero de acceso o formulario de Declaraguate:'); if (acceso == null) return;
