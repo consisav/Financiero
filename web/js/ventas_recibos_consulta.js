@@ -1,6 +1,6 @@
 // Facturación/Ventas · Registros · Consulta de Recibos: el mismo diseño de la Consulta de Facturas.
-//   Arriba los parámetros (empresa, cliente, vendedor, forma de pago, fechas —la inicial, por omisión, el primer
-//   día del mes en curso—, orden y estado) y la lista con sus totales; abajo el recibo elegido con las facturas que
+//   Arriba los parámetros (empresa, cliente, vendedor, forma de pago, fechas —por omisión, los últimos
+//   doce meses, para que se vean también los recibos migrados—, orden y estado) y la lista con sus totales; abajo el recibo elegido con las facturas que
 //   pagó. «Consultar» abre el recibo en Recibos. Reportes en PDF y Excel, resumidos o detallados.
 (function () {
   const { esc } = window.UI;
@@ -16,14 +16,12 @@
     const ctx = montar(cont, { titulo: 'Consulta de Recibos', icono: 'ti-file-search', clase: 'bk-movimientos bk-consultar cb-apilado bk-consulta-cheques cqc-con-tipo vfc-consulta vrc-consulta cq-fila', grupo: 'Ventas · Registros' });
     const { sb } = ctx;
     ctx.pFil.closest('.bk-espacio').style.setProperty('--cq-n', 7);
-    // Fecha inicial por omisión: el primer día del mes en curso (cada vez que se abre la pantalla).
-    // Fecha inicial por omisión: el primer día del mes en curso; en la organización 2, el de dos meses atrás.
-    const primeroDelMes = () => {
-      const org = ctx.organizaciones.find((o) => o.id === (ctx.localidad(ctx.sel.loc)?.organizacion_id ?? ctx.sel.org));
-      const [y, m] = fmt.hoy().split('-').map(Number); const k = y * 12 + (m - 1) - (String(org?.codigo) === '2' ? 2 : 0);
+    // Fecha inicial por omisión: el primer día del mes de hace doce meses (con el mes en curso solo se veían los recibos de este mes).
+    const inicioPorOmision = () => {
+      const [y, m] = fmt.hoy().split('-').map(Number); const k = y * 12 + (m - 1) - 12;
       return `${Math.floor(k / 12)}-${String(k % 12 + 1).padStart(2, '0')}-01`;
     };
-    const f = { cliente: '', vendedor: '', forma: '', periodo: 'RANGO', desde: primeroDelMes(), hasta: fmt.hoy(), estado: 'TODOS', buscar: '', orden: 'fecha', dir: 'desc' };
+    const f = { cliente: '', vendedor: '', forma: '', periodo: 'RANGO', desde: inicioPorOmision(), hasta: fmt.hoy(), estado: 'TODOS', buscar: '', orden: 'fecha', dir: 'desc' };
     let recibos = [], aplicado = new Map(), vendedores = [], clientes = [], sel = null, consulta = 0, rango = null, pagos = [];
 
     const nombre = (x) => [x.serie, x.recibo_fisico].filter((v) => v != null && v !== '').join('-') || `Interno ${x.numero}`;
@@ -75,7 +73,7 @@
       });
       clientes.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
       f.cliente = '';
-      f.desde = primeroDelMes(); f.hasta = fmt.hoy(); f.periodo = 'RANGO';
+      f.desde = inicioPorOmision(); f.hasta = fmt.hoy(); f.periodo = 'RANGO';
       f.vendedor = '';
       pintarFiltros();
       await consultar();
@@ -105,10 +103,15 @@
         if (yo !== consulta) return;
       }
       recibos = lista; aplicado = ap;
+      // Recibos de la empresa que quedan fuera de las fechas elegidas (con la misma forma de pago): se avisa y se pueden ver todos.
       rango = null;
-      if (!lista.length && !historia()) {
-        const a = await sb.from('recibos_venta').select('fecha', { count: 'exact' }).eq('localidad_id', loc).not('fecha', 'is', null).order('fecha').limit(1);
-        if (a.count) rango = { n: a.count, desde: String(a.data[0].fecha).slice(0, 10) };
+      if (!historia()) {
+        let a = sb.from('recibos_venta').select('id', { count: 'exact', head: true }).eq('localidad_id', loc);
+        if (f.vendedor) a = a.eq('vendedor_id', Number(f.vendedor));
+        if (f.forma) a = a.eq('forma', f.forma);
+        const { count } = await a;
+        if (yo !== consulta) return;
+        if (count > lista.length) rango = { n: count, fuera: count - lista.length };
       }
       sel = recibos.find((x) => x.id === id) || null;
       pintar();
@@ -158,6 +161,7 @@
             <span class="ta-total"><b>${filas.length - vivos.length}</b> anulados</span>
             <span class="ta-total"><b>${vivos.filter(asignado).length}</b> asignados</span>
             <span class="ta-total sin"><b>${vivos.filter((x) => x.situacion !== 'LIQUIDADO').length}</b> sin liquidar</span>
+            ${rango ? `<button type="button" class="ta-total vrc-fuera" data-ver-todos title="Ver toda la historia de recibos de la empresa"><b>${rango.fuera.toLocaleString('es-GT')}</b> fuera de estas fechas · Ver todos</button>` : ''}
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Número, serie, cliente, documento…" value="${esc(f.buscar)}" aria-label="Buscar recibos"></label>
         </header>

@@ -10731,3 +10731,7 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 @media (max-width: 900px) { .vdl .bk-filtros { grid-template-columns: 1fr 1fr !important; } .vdl .bk-filtros .ta-titulo, .vdl .bk-filtros .oc-extra { grid-column: 1 / -1; grid-row: auto; } .vdl .oc-extra { flex-wrap: wrap; } }
 
 .vdl-gira { display: inline-block; animation: vdl-gira 1s linear infinite; } @keyframes vdl-gira { to { transform: rotate(360deg); } }
+
+/* Consulta de Recibos: aviso de recibos fuera de las fechas elegidas */
+.ta-total.vrc-fuera { border: 1px solid var(--borde); cursor: pointer; font-family: inherit; white-space: nowrap; }
+.ta-total.vrc-fuera:hover, .ta-total.vrc-fuera:focus-visible { background: var(--verde-f); color: var(--verde-t); }

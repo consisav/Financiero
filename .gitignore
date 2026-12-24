@@ -377,3 +377,6 @@ supabase/pendientes/573_partidas*.sql
 supabase/pendientes/574_saldos_cierre*.sql
 supabase/pendientes/575_cierres*.sql
 supabase/pendientes/576_movimientos_centros_costo*.sql
+
+# 595: cuentas bancarias de la organizacion 3 y sus notas y depositos (numeros de cuenta, clientes y usuarios): solo local.
+supabase/pendientes/595_*.sql

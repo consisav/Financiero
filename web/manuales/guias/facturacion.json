@@ -5688,7 +5688,7 @@
    "Solo consulta: para modificar, anular o liquidar abre el recibo con «Consultar» o «Ver en Recibos». Los totales no cuentan los anulados."
   ],
   "pasos": [
-   "Entra a Facturación y ventas › Registros › Recibos › Consulta de Recibos y elige la «Empresa» ({empresa}, de {organizacion}); la lista carga sola del primer día del mes a hoy.",
+   "Entra a Facturación y ventas › Registros › Recibos › Consulta de Recibos y elige la «Empresa» ({empresa}, de {organizacion}); la lista carga sola los últimos doce meses; si hay recibos más antiguos, el botón «fuera de estas fechas · Ver todos» los muestra.",
    "Elige «Forma de pago», «Fechas» (rango o toda la historia), «Fecha inicial», «Fecha final», «Ordenar por» y «Estado».",
    "Si no hay recibos en el rango, el aviso dice cuántos tiene la empresa: «Ver todos» cambia a toda la historia.",
    "Escribe en el buscador número, serie, cliente o documento para filtrar la lista; clic en el título de Recibo, Fecha o Valor para ordenar.",
