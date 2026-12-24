@@ -8,7 +8,7 @@
 //   Cierre diario: lo entregado, devuelto y cobrado contra el efectivo recibido; regresa al inventario lo no entregado.
 (function () {
   const { esc } = window.UI;
-  const { montar, fmt } = window.BANCOS;
+  const { fmt } = window.BANCOS, { montar } = window.DR;
   const D = window.DR;
   const { num, r2, cant, kpi, horaGt, err, aviso, empresaDe, leerTodo, falta, conGps, pt, km, col, salida, marcaViaje, base, diaDe } = D;
   window.PANTALLAS = window.PANTALLAS || {};

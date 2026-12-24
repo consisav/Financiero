@@ -5,7 +5,19 @@
 //     + mejora 2-opt sobre la distancia geográfica), distancia y tiempo estimados.
 (function () {
   const { esc } = window.UI;
-  const { montar, fmt } = window.BANCOS;
+  const { fmt } = window.BANCOS;
+  // Igual que la de bancos, pero la pantalla nunca queda en blanco: título y «Cargando…» desde el inicio, y el error a la vista si la carga falla.
+  function montar(cont, op) {
+    const ctx = window.BANCOS.montar(cont, op), cargarBase = ctx.cargarBase;
+    ctx.pFil.innerHTML = `<div class="ta-titulo"><span class="tk-icono"><i class="ti ${op.icono}" aria-hidden="true"></i></span><div><small>${esc(op.grupo)}</small><h2>${esc(op.titulo)}</h2></div></div>`;
+    ctx.pDet.innerHTML = '<p class="vacio">Cargando…</p>';
+    ctx.cargarBase = async () => {
+      try { return await cargarBase(); } catch (e) {
+        ctx.pDet.innerHTML = `<section class="panel"><p class="vacio">No se pudo cargar la información: ${esc(err(e))}</p></section>`; return false;
+      }
+    };
+    return ctx;
+  }
   window.PANTALLAS = window.PANTALLAS || {};
 
   // ---------------- Utilidades comunes ----------------
@@ -137,7 +149,7 @@
     if (b.error) { const b2 = await sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo'); b.data = b2.data; }
     return { zonas: z.data || [], vehiculos: v.data || [], ruteros: r.data || [], bodegas: b.data || [], deptos: d.data || [], munis: m || [] };
   }
-  window.DR = { num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
+  window.DR = { montar, num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
 
   // ---------------- Catálogo genérico: lista + ficha ----------------
   // op: { titulo, icono, tabla, ayuda, orden, campos: [{ k, t, tipo, req, max, opciones(B, x), ancho, def, ayuda }], columnas: [[titulo, fn(x, B)]],

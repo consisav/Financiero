@@ -1683,5 +1683,7 @@
  "Km por GPS": "Km by GPS",
  "Velocidad máxima": "Top speed",
  "Kilómetros recorridos por rutero (GPS)": "Kilometers by driver (GPS)",
- "Velocidad máxima por rutero (km/h)": "Top speed by driver (km/h)"
+ "Velocidad máxima por rutero (km/h)": "Top speed by driver (km/h)",
+ "Cargando…": "Loading…",
+ "No hay viajes en esta fecha: elige otra en «Fecha».": "No trips on this date: choose another one under “Date”."
 }

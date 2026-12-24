@@ -6,7 +6,7 @@
 //   liquidación diaria de efectivo.
 (function () {
   const { esc } = window.UI;
-  const { montar, fmt } = window.BANCOS;
+  const { fmt } = window.BANCOS, { montar } = window.DR;
   const D = window.DR;
   const { num, r2, cant, kpi, horaGt, err, aviso, empresaDe, leerTodo, falta, conGps, col, salida, marcaViaje, base } = D;
   const G = () => window.GRAFICAS;
@@ -154,16 +154,25 @@
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep dr-rep', grupo: 'Distribución y Rutas · Reportes' });
     const { sb } = ctx;
     const h = D.hoy(), ini = `${h.slice(0, 8)}01`;
-    const f = { desde: op.unDia ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '' };
-    let B = null, rutas = [], prods = [], R = null, viajesDia = [];
+    const f = { desde: op.unDia || op.unViaje ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '' };
+    let B = null, rutas = [], prods = [], R = null, viajesDia = [], abre = true;
+    const delDia = async () => { const { data, error } = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.desde).neq('estado', 'ANULADO').order('numero'); if (error) throw error; return data || []; };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
       try {
         B = await base(ctx);
         rutas = (await sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo')).data || [];
-        if (op.productos) prods = await leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').eq('localidad_id', ctx.sel.loc).order('id'));
-        if (op.unViaje) viajesDia = ((await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.desde).neq('estado', 'ANULADO').order('numero')).data) || [];
+        if (op.unViaje) {
+          viajesDia = await delDia();
+          // Al abrir o cambiar de empresa, si hoy no hay viajes se muestra el último día que sí tiene.
+          if (abre && !viajesDia.length) {
+            const u = await sb.from('dr_viajes').select('fecha').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADO').order('fecha', { ascending: false }).limit(1);
+            if (u.error) throw u.error;
+            if (u.data?.length) { f.desde = String(u.data[0].fecha).slice(0, 10); viajesDia = await delDia(); }
+          }
+          abre = false;
+        }
       } catch (e) { ctx.filtros(''); return falta(ctx, e); }
       const sel = (n, t, lista, v) => `<label class="campo"><span>${t}</span><select name="${n}"><option value="">Todos</option>${lista.map(([id, tx]) => `<option value="${id}" ${String(v) === String(id) ? 'selected' : ''}>${esc(tx)}</option>`).join('')}</select></label>`;
       ctx.filtros(op.unViaje
@@ -189,6 +198,11 @@
           viajes = await leerTodo(q);
         }
         const det = await detalle(sb, viajes, { productos: op.productos, carga: op.carga });
+        // Solo los productos de estos viajes (no todo el catálogo de la empresa).
+        if (op.productos) {
+          const ids = [...new Set([...det.pprods, ...det.carga].map((x) => x.producto_id).filter(Boolean))]; prods = [];
+          for (let i = 0; i < ids.length; i += 200) prods.push(...await leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').in('id', ids.slice(i, i + 200)).order('id')));
+        }
         R = await op.calcular({ ctx, B, rutas, prods, viajes, det, f });
       } catch (e) { return falta(ctx, e); }
       const n = R.columnas.length;
@@ -196,7 +210,7 @@
       const gs = (R.graficas || []).filter(Boolean);
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${R.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead>
-        <tbody>${R.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : ''}">${r.valores.map((v, i) => celda(v, R.columnas[i])).join('')}</tr>`)).join('') || `<tr><td colspan="${n}" class="tk-vacio">Sin información en el período.</td></tr>`}</tbody></table></div>
+        <tbody>${R.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : ''}">${r.valores.map((v, i) => celda(v, R.columnas[i])).join('')}</tr>`)).join('') || `<tr><td colspan="${n}" class="tk-vacio">${op.unViaje ? 'No hay viajes en esta fecha: elige otra en «Fecha».' : 'Sin información en el período.'}</td></tr>`}</tbody></table></div>
         ${gs.length && R.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -210,7 +224,7 @@
     }
     cont.addEventListener('change', async (e) => {
       const cambio = ctx.cambioOrgLoc(e);
-      if (cambio === 'org' || cambio === 'loc') return cargar();
+      if (cambio === 'org' || cambio === 'loc') { if (op.unViaje) { abre = true; f.desde = h; f.viaje = ''; } return cargar(); }
       if (!e.target.closest('.bk-filtros') || !(e.target.name in f)) return;
       f[e.target.name] = e.target.value;
       if (op.unViaje && e.target.name === 'desde') { f.viaje = ''; return cargar(); }
