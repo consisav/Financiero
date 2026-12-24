@@ -1,8 +1,8 @@
 // Catálogos · Objetos contables, con dos pantallas (pestañas) por organización y localidad:
 //   Definición de objetos: maestro de objetos y, en el detalle, sus cuentas (cuentas x objeto) y
 //   sus transacciones (transacciones x objeto, con la cuenta bancaria).
-//   Transacciones: maestro de transacciones (plantillas de partida) y, en el detalle, su
-//   encabezado (estado, aplica póliza, tipo de operación) y sus cuentas (debe o haber, orden,
+//   Transacciones: a la izquierda la lista de transacciones (plantillas de partida) y a la derecha,
+//   a todo lo alto, la elegida: su encabezado (estado, aplica póliza, tipo de operación) y sus cuentas (debe o haber, orden,
 //   operación, centro de costo y columna para nóminas). Imprimir plantillas.
 (function () {
   const { esc } = window.UI;
@@ -13,7 +13,8 @@
   // La organización y localidad elegidas se conservan al cambiar de pestaña.
   const seleccion = { org: null, loc: null };
 
-  // Base común: parámetros (organización, localidad), pestañas, maestro arriba y detalle abajo.
+  // Base común: parámetros (organización, localidad), pestañas, maestro y detalle. En Definición de objetos el
+  // maestro va arriba y el detalle abajo; en Transacciones van lado a lado (clases tz-).
   function base(cont, pestana) {
     const sb = window.FIN.sb;
     const yo = window.FIN.perfil();
@@ -22,7 +23,15 @@
       cuentas: [], centros: [], catalogoId: null
     };
     if (!seleccion.org) { seleccion.org = yo.organizacion_id || null; seleccion.loc = yo.localidad_id || null; }
-    cont.innerHTML = `
+    const lado = pestana === 'transacciones';
+    cont.innerHTML = lado ? `
+      <div class="tz-espacio">
+        <section class="tz-panel tz-barra" id="oc-filtros"></section>
+        <div class="tz-cuerpo">
+          <section class="tz-panel" id="oc-maestro"></section>
+          <section class="tz-panel" id="oc-detalle"></section>
+        </div>
+      </div>` : `
       <div class="ta-espacio ta-apilado oc-espacio">
         <section class="ta-filtros oc-filtros" id="oc-filtros"></section>
         <div class="ta-cuerpo">
@@ -30,7 +39,7 @@
           <section class="tk-detalle ta-detalle" id="oc-detalle"></section>
         </div>
       </div>`;
-    ctx.espacio = cont.querySelector('.ta-espacio');
+    ctx.espacio = cont.querySelector('.ta-espacio, .tz-espacio');
     ctx.pFil = cont.querySelector('#oc-filtros');
     ctx.pMae = cont.querySelector('#oc-maestro');
     ctx.pDet = cont.querySelector('#oc-detalle');
@@ -38,10 +47,11 @@
     ctx.ajustarAlto = function () {
       if (!ctx.espacio.isConnected) return window.removeEventListener('resize', ctx.ajustarAlto);
       const arriba = ctx.espacio.getBoundingClientRect().top + window.scrollY;
-      const alto = Math.max(600, window.innerHeight - arriba - 16);
+      const minimo = lado ? 560 : 600;
+      const alto = Math.max(minimo, window.innerHeight - arriba - 16);
       ctx.espacio.style.setProperty('--tk-alto', `${alto}px`);
       const sobra = document.documentElement.scrollHeight - window.innerHeight;
-      if (sobra > 0 && alto - sobra >= 600) ctx.espacio.style.setProperty('--tk-alto', `${alto - sobra}px`);
+      if (sobra > 0 && alto - sobra >= minimo) ctx.espacio.style.setProperty('--tk-alto', `${alto - sobra}px`);
     };
     window.addEventListener('resize', ctx.ajustarAlto);
 
@@ -94,7 +104,8 @@
     ctx.pintarFiltros = function (extra = '') {
       const locs = ctx.localidades.filter((x) => x.organizacion_id === seleccion.org);
       ctx.pFil.innerHTML = `
-        <div class="ta-titulo"><span class="tk-icono"><i class="ti ti-box" aria-hidden="true"></i></span><div><small>Objetos contables</small><h2>${pestana === 'definicion' ? 'Definición de objetos' : 'Transacciones'}</h2></div></div>
+        ${lado ? '<h2><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Transacciones</h2>'
+          : '<div class="ta-titulo"><span class="tk-icono"><i class="ti ti-box" aria-hidden="true"></i></span><div><small>Objetos contables</small><h2>Definición de objetos</h2></div></div>'}
         <label class="campo"><span>Organización</span><select name="org">${ctx.organizaciones.map((o) => `<option value="${o.id}" ${seleccion.org === o.id ? 'selected' : ''}>${o.codigo} · ${esc(o.nombre)}</option>`).join('')}</select></label>
         <label class="campo"><span>Localidad</span><select name="loc">${locs.map((x) => `<option value="${x.id}" ${seleccion.loc === x.id ? 'selected' : ''}>${esc(x.codigo)} · ${esc(x.nombre_comercial)}</option>`).join('') || '<option value="">Sin localidades</option>'}</select></label>
         <nav class="oc-pestanas" aria-label="Objetos contables">
@@ -441,64 +452,81 @@
       const q = buscar.trim().toLowerCase();
       const sucTxt = (x) => x.sucursal != null ? String(x.sucursal) : '';
       const filas = transacciones.filter((x) => !q || `${x.numero} ${x.descripcion} ${x.tipo_operacion || ''} ${sucTxt(x)}`.toLowerCase().includes(q));
-      const quien = (n, f) => n || f ? `<span class="tx-quien"><b>${esc(n || '—')}</b><small>${esc(fechaCorta(f))}</small></span>` : '<span class="tx-nada">—</span>';
+      const desde = ctx.pMae.querySelector('.tz-tabla')?.scrollTop || 0;
       ctx.pMae.innerHTML = `
-        <header class="tk-bandeja-cab tg-cab">
-          <h2>Transacciones <small>${transacciones.length}</small></h2>
-          <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Buscar transacción…" value="${esc(buscar)}" aria-label="Buscar transacciones"></label>
-          ${ctx.admin && seleccion.loc ? '<button type="button" class="boton primario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva transacción</button>' : ''}
+        <header class="tz-cab">
+          <h3>Transacciones <small>${q ? `${filas.length} / ` : ''}${transacciones.length}</small></h3>
+          <label class="tz-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Buscar transacción…" value="${esc(buscar)}" aria-label="Buscar transacciones"></label>
+          ${ctx.admin && seleccion.loc ? '<button type="button" class="boton primario-sm" data-accion="nueva" title="Nueva transacción"><i class="ti ti-plus" aria-hidden="true"></i> Nueva</button>' : ''}
         </header>
-        <div class="ta-tabla tx-lista">
-          <table>
-            <thead><tr><th>#</th><th>Descripción</th><th class="num">Sucursal</th><th>Estado</th><th class="tx-c" title="Aplica póliza">Póliza</th><th title="Tipo de operación (migración de documentos)">Tipo operación</th><th class="num">Cuentas</th><th>Ingresó</th><th>Modificó</th><th><span class="oculto">Acciones</span></th></tr></thead>
+        <div class="tz-tabla">
+          <table class="tz-lista">
+            <colgroup><col class="a"><col><col class="b"><col class="c"><col class="d"><col class="e"><col class="f"></colgroup>
+            <thead><tr><th>#</th><th>Descripción</th><th class="tz-c" title="Sucursal">Suc.</th><th>Estado</th><th class="tz-c" title="Aplica póliza">Póliza</th><th title="Tipo de operación (migración de documentos)">Tipo oper.</th><th class="tz-n" title="Cuentas">Ctas.</th></tr></thead>
             <tbody>
               ${filas.map((x) => `
                 <tr class="${actual && actual.id === x.id ? 'actual' : ''}" data-fila="${x.id}" tabindex="0">
-                  <td class="fuerte">${x.numero}</td>
-                  <td class="tx-desc" title="${esc(x.descripcion)}">${esc(x.descripcion)}</td>
-                  <td class="tx-suc num">${esc(sucTxt(x)) || '<span class="tx-nada">—</span>'}</td>
-                  <td>${window.UI.estado(x.estado === 'ACTIVO')}</td>
-                  <td class="tx-c">${x.aplica_poliza ? '<i class="ti ti-square-check marca-si" aria-label="Sí"></i>' : '<i class="ti ti-square marca-no" aria-label="No"></i>'}</td>
-                  <td>${esc(x.tipo_operacion || '')}</td>
-                  <td class="num">${x.cuentas?.[0]?.count ?? 0}</td>
-                  <td>${quien(x.creado_por_nombre, x.creado_en)}</td>
-                  <td>${quien(x.modificado_por_nombre, x.modificado_en)}</td>
-                  ${ctx.botonesFila(x.id, ctx.admin)}
-                </tr>`).join('') || `<tr><td colspan="10" class="tk-vacio"><i class="ti ti-arrows-exchange" aria-hidden="true"></i>${transacciones.length ? 'Ninguna transacción coincide con la búsqueda.' : 'Todavía no hay transacciones en esta localidad.'}</td></tr>`}
+                  <td><b>${x.numero}</b></td>
+                  <td title="${esc(x.descripcion)}">${esc(x.descripcion)}</td>
+                  <td class="tz-c">${esc(sucTxt(x)) || '<span class="tz-nada">—</span>'}</td>
+                  <td><span class="tz-punto ${x.estado === 'ACTIVO' ? '' : 'inactiva'}"></span><span>${x.estado === 'ACTIVO' ? 'Activa' : 'Inactiva'}</span></td>
+                  <td class="tz-c">${x.aplica_poliza ? '<i class="ti ti-square-check marca-si" aria-label="Sí"></i>' : '<i class="ti ti-square marca-no" aria-label="No"></i>'}</td>
+                  <td title="${esc(x.tipo_operacion || '')}">${esc(x.tipo_operacion || '')}</td>
+                  <td class="tz-n">${x.cuentas?.[0]?.count ?? 0}</td>
+                </tr>`).join('') || `<tr class="tz-sin"><td colspan="7">${transacciones.length ? 'Ninguna transacción coincide con la búsqueda.' : 'Todavía no hay transacciones en esta localidad.'}</td></tr>`}
             </tbody>
           </table>
         </div>`;
+      ctx.pMae.querySelector('.tz-tabla').scrollTop = desde;
     }
 
+    let turno = 0; // si se elige otra transacción mientras carga la anterior, vale la última
     async function abrir(x) {
-      actual = x;
-      await ctx.usarVersion(x?.version_nomenclatura ?? null);
-      lineas = [];
+      const mio = ++turno;
+      let nuevas = [];
       if (x) {
         const { data } = await sb.from('transaccion_cuentas').select('*').eq('transaccion_id', x.id).order('linea');
-        lineas = (data || []).map((l) => ({ cuenta_id: l.cuenta_id, cuenta_codigo: l.cuenta_codigo || "", naturaleza: l.naturaleza, orden: l.orden, operacion: l.operacion, centro_id: l.centro_id, columna_nomina: l.columna_nomina || '' }));
+        nuevas = (data || []).map((l) => ({ cuenta_id: l.cuenta_id, cuenta_codigo: l.cuenta_codigo || "", naturaleza: l.naturaleza, orden: l.orden, operacion: l.operacion, centro_id: l.centro_id, columna_nomina: l.columna_nomina || '' }));
+        if (mio !== turno) return;
       }
-      if (!lineas.length) lineas = [nuevaLinea(1), { ...nuevaLinea(2), naturaleza: 'H' }];
+      await ctx.usarVersion(x?.version_nomenclatura ?? null);
+      if (mio !== turno) return;
+      actual = x;
+      lineas = nuevas.length ? nuevas : [nuevaLinea(1), { ...nuevaLinea(2), naturaleza: 'H' }];
       pintarDetalle();
-      ctx.pMae.querySelectorAll('tr[data-fila]').forEach((tr) => tr.classList.toggle('actual', !!x && tr.dataset.fila === String(x.id)));
+      ctx.pMae.querySelectorAll('tr[data-fila]').forEach((tr) => {
+        const es = !!x && tr.dataset.fila === String(x.id);
+        tr.classList.toggle('actual', es);
+        if (es) tr.scrollIntoView({ block: 'nearest' });
+      });
     }
 
     // Línea con un código que todavía no existe en el catálogo de la localidad.
-    const pendiente = '<span class="oc-pendiente" title="La línea se guarda con este código y se liga sola cuando la cuenta exista en el catálogo de la localidad"><i class="ti ti-clock-exclamation" aria-hidden="true"></i> Cuenta pendiente: no existe en el catálogo</span>';
+    const pendiente = '<span class="oc-pendiente" title="La línea se guarda con este código y se liga sola cuando la cuenta exista en el catálogo de la localidad"><i class="ti ti-clock-exclamation" aria-hidden="true"></i> Pendiente: no existe en el catálogo</span>';
     function filaLinea(l, i, dis) {
       const c = ctx.cuentas.find((x) => x.id === l.cuenta_id);
       const cc = ctx.centros.find((x) => x.id === l.centro_id);
+      const lado = (v, t) => `<label title="${t}"><input type="radio" name="dh${i}" value="${v}" ${l.naturaleza === v ? 'checked' : ''} ${dis} aria-label="${t}"><span>${v}</span></label>`;
       return `<tr data-linea="${i}">
-        <td class="pc-n">${i + 1}</td>
-        <td class="pc-cta"><input list="oc-cuentas-mov" data-campo="cuenta" value="${esc(c ? c.codigo : l.cuenta_codigo || '')}" placeholder="Código" ${dis} aria-label="Cuenta de la línea ${i + 1}"></td>
-        <td class="pc-nombre" data-nombre-cuenta>${c ? esc(c.nombre) : l.cuenta_codigo ? pendiente : ''}</td>
-        <td class="oc-dh"><label title="Debe"><input type="radio" name="dh${i}" value="D" ${l.naturaleza === 'D' ? 'checked' : ''} ${dis}> D</label><label title="Haber"><input type="radio" name="dh${i}" value="H" ${l.naturaleza === 'H' ? 'checked' : ''} ${dis}> H</label></td>
-        <td class="oc-orden"><input type="number" min="1" data-campo="orden" value="${l.orden ?? ''}" ${dis} aria-label="Orden de la línea ${i + 1}"></td>
-        <td class="oc-oper"><select data-campo="operacion" ${dis} aria-label="Operación de la línea ${i + 1}">${OPERACIONES.map((o) => `<option ${l.operacion === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
-        <td class="pc-cc"><input list="oc-centros" data-campo="centro" value="${esc(cc ? cc.codigo : '')}" placeholder="Código" ${dis} aria-label="Centro de costo de la línea ${i + 1}"></td>
-        <td class="pc-nombre" data-nombre-centro>${esc(cc ? cc.nombre : '')}</td>
-        <td class="oc-col"><input data-campo="columna" value="${esc(l.columna_nomina)}" maxlength="40" ${dis} aria-label="Columna para nóminas de la línea ${i + 1}"></td>
-        <td>${dis ? '' : `<button type="button" class="icono-boton" data-quitar-linea="${i}" aria-label="Quitar la línea ${i + 1}"><i class="ti ti-x" aria-hidden="true"></i></button>`}</td></tr>`;
+        <td class="tz-n tz-nada">${i + 1}</td>
+        <td><input list="oc-cuentas-mov" data-campo="cuenta" value="${esc(c ? c.codigo : l.cuenta_codigo || '')}" placeholder="Código" ${dis} aria-label="Cuenta de la línea ${i + 1}"></td>
+        <td data-nombre-cuenta title="${esc(c ? c.nombre : '')}">${c ? esc(c.nombre) : l.cuenta_codigo ? pendiente : ''}</td>
+        <td><span class="tz-dh">${lado('D', 'Debe')}${lado('H', 'Haber')}</span></td>
+        <td><input class="tz-c" type="number" min="1" data-campo="orden" value="${l.orden ?? ''}" ${dis} aria-label="Orden de la línea ${i + 1}"></td>
+        <td><select data-campo="operacion" ${dis} aria-label="Operación de la línea ${i + 1}">${OPERACIONES.map((o) => `<option ${l.operacion === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+        <td><input list="oc-centros" data-campo="centro" value="${esc(cc ? cc.codigo : '')}" placeholder="Código" ${dis} aria-label="Centro de costo de la línea ${i + 1}"></td>
+        <td data-nombre-centro title="${esc(cc ? cc.nombre : '')}">${esc(cc ? cc.nombre : '')}</td>
+        <td><input data-campo="columna" value="${esc(l.columna_nomina)}" maxlength="40" ${dis} aria-label="Columna para nóminas de la línea ${i + 1}"></td>
+        <td class="tz-c">${dis ? '' : `<button type="button" class="tz-quitar" data-quitar-linea="${i}" title="Quitar" aria-label="Quitar la línea ${i + 1}"><i class="ti ti-x" aria-hidden="true"></i></button>`}</td></tr>`;
+    }
+
+    // Cuántas cuentas tiene la transacción y cuántas van al debe y al haber.
+    function contarLineas() {
+      const con = lineas.filter((l) => l.cuenta_id || l.cuenta_codigo);
+      const pon = (k, n) => { const e = ctx.pDet.querySelector(`[data-cuenta-${k}]`); if (e) e.textContent = n; };
+      pon('todas', con.length);
+      pon('debe', con.filter((l) => l.naturaleza === 'D').length);
+      pon('haber', con.filter((l) => l.naturaleza === 'H').length);
     }
 
     function pintarDetalle(valores) {
@@ -508,39 +536,45 @@
       const sugerido = Math.max(1000, ...transacciones.map((t) => t.numero)) + 1;
       const v = valores || (x ? { numero: x.numero, descripcion: x.descripcion, estado: x.estado, aplica_poliza: x.aplica_poliza, tipo_operacion: x.tipo_operacion || '', sucursal: x.sucursal ?? '' } : { numero: sugerido, descripcion: '', estado: 'ACTIVO', aplica_poliza: true, tipo_operacion: '', sucursal: '' });
       const dis = ctx.admin ? '' : 'disabled';
+      const desde = valores ? ctx.pDet.querySelector('.tz-tabla')?.scrollTop || 0 : 0;
+      const quien = (t, n, f) => `<span><span>${t}</span> <b>${esc(n || '—')}</b> ${esc(fechaCorta(f))}</span>`;
       ctx.pDet.innerHTML = `
-        <form class="tk-form ta-form ot-form" novalidate>
-          <header class="tk-titulo">
-            <span class="tk-icono"><i class="ti ti-arrows-exchange" aria-hidden="true"></i></span>
-            <div class="tk-titulo-texto"><small>Transacción${ctx.version != null ? ` · catálogo versión ${ctx.version}` : ''}</small><h2>${x ? `Transacción ${x.numero}` : 'Nueva transacción'}</h2></div>
-            <div class="tk-titulo-acciones">${ctx.admin ? `<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> ${x ? 'Guardar cambios' : 'Crear transacción'}</button>` : ''}</div>
+        <form class="tz-form ot-form" novalidate>
+          <header class="tz-cab">
+            <h2 title="${esc(x ? x.descripcion : '')}">${x ? `<b>${x.numero}</b> · <span>${esc(x.descripcion)}</span>` : 'Nueva transacción'}</h2>
+            ${ctx.version != null ? `<small>Catálogo versión ${ctx.version}</small>` : ''}
+            ${ctx.admin ? `<div class="tz-acciones">
+              <button type="button" class="boton secundario-sm" data-accion="linea" title="Agregar línea"><i class="ti ti-plus" aria-hidden="true"></i> Línea</button>
+              ${x ? `<button type="button" class="boton secundario-sm tz-peligro" data-eliminar="${x.id}"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>` : ''}
+              <button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> ${x ? 'Guardar' : 'Crear'}</button>
+            </div>` : ''}
           </header>
-          <p class="modal-error tk-error" role="alert"></p>
-          ${!ctx.catalogoId ? '<p class="tk-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> La localidad no tiene un catálogo de cuentas activo.</p>' : ''}
-          <div class="pc-encabezado ot-encabezado">
-            <label class="campo ot-codigo"><span>Código *</span><input type="number" name="numero" min="1" step="1" value="${esc(String(v.numero ?? ''))}" ${dis} aria-label="Código de la transacción"></label>
-            <label class="campo pc-desc"><span>Descripción *</span><input name="descripcion" value="${esc(v.descripcion)}" maxlength="150" placeholder="Ej. DEPÓSITOS VARIOS, NOTAS DE CRÉDITO…" ${dis}></label>
-            <label class="campo tx-sucursal" title="Número de sucursal a la que aplica la transacción (1, 2, 3…)"><span>Sucursal</span><input type="number" name="sucursal" min="1" step="1" value="${esc(String(v.sucursal ?? ''))}" placeholder="—" ${dis} aria-label="Número de sucursal"></label>
-            <label class="campo"><span>Estado</span><select name="estado" ${dis}><option ${v.estado === 'ACTIVO' ? 'selected' : ''}>ACTIVO</option><option ${v.estado === 'INACTIVO' ? 'selected' : ''}>INACTIVO</option></select></label>
-            <label class="pc-check ot-aplica"><input type="checkbox" name="aplica_poliza" ${v.aplica_poliza ? 'checked' : ''} ${dis}> Aplica póliza</label>
-            <label class="campo" title="Tipo de operación para la migración de documentos"><span>Tipo operación</span><input name="tipo_operacion" value="${esc(v.tipo_operacion)}" maxlength="40" ${dis}></label>
-            <div class="tx-audit"><div><span>Ingresó</span><b>${esc(x?.creado_por_nombre || '—')}</b><small>${esc(fechaCorta(x?.creado_en)) || '&nbsp;'}</small></div><div><span>Modificó</span><b>${esc(x?.modificado_por_nombre || '—')}</b><small>${esc(fechaCorta(x?.modificado_en)) || '&nbsp;'}</small></div></div>
+          <p class="modal-error tz-error" role="alert"></p>
+          ${!ctx.catalogoId ? '<p class="tz-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> La localidad no tiene un catálogo de cuentas activo.</p>' : ''}
+          <div class="tz-campos">
+            <label><span>Código *</span><input type="number" name="numero" min="1" step="1" value="${esc(String(v.numero ?? ''))}" ${dis} aria-label="Código de la transacción"></label>
+            <label><span>Descripción *</span><input name="descripcion" value="${esc(v.descripcion)}" maxlength="150" placeholder="Ej. DEPÓSITOS VARIOS, NOTAS DE CRÉDITO…" ${dis}></label>
+            <label title="Número de sucursal a la que aplica la transacción (1, 2, 3…)"><span>Sucursal</span><input type="number" name="sucursal" min="1" step="1" value="${esc(String(v.sucursal ?? ''))}" placeholder="—" ${dis} aria-label="Número de sucursal"></label>
+            <label><span>Estado</span><select name="estado" ${dis}><option ${v.estado === 'ACTIVO' ? 'selected' : ''}>ACTIVO</option><option ${v.estado === 'INACTIVO' ? 'selected' : ''}>INACTIVO</option></select></label>
+            <label title="Tipo de operación para la migración de documentos"><span>Tipo operación</span><input name="tipo_operacion" value="${esc(v.tipo_operacion)}" maxlength="40" ${dis}></label>
+            <label class="tz-check"><input type="checkbox" name="aplica_poliza" ${v.aplica_poliza ? 'checked' : ''} ${dis}> Aplica póliza</label>
           </div>
-          <section class="pc-detalle">
-            <div class="pc-detalle-cab">
-              <h3 class="ta-col-titulo"><i class="ti ti-list-details" aria-hidden="true"></i> Cuentas x transacción</h3>
-              ${ctx.admin ? '<button type="button" class="rp-enlace" data-accion="linea"><i class="ti ti-plus" aria-hidden="true"></i> Agregar línea</button>' : ''}
-            </div>
-            <div class="pc-lineas">
-              <table>
-                <thead><tr><th class="pc-n">Línea</th><th class="pc-cta">Cuenta</th><th>Nombre</th><th>D / H</th><th>Orden</th><th>Operación</th><th class="pc-cc">Centro costo</th><th>Nombre centro</th><th>Columna (nóminas)</th><th></th></tr></thead>
-                <tbody>${lineas.map((l, i) => filaLinea(l, i, dis)).join('')}</tbody>
-              </table>
-            </div>
-            <datalist id="oc-cuentas-mov">${ctx.cuentas.filter((c) => c.movimiento).map((c) => `<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</datalist>
-            <datalist id="oc-centros">${ctx.centros.map((c) => `<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</datalist>
-          </section>
+          <div class="tz-tabla">
+            <table class="tz-lineas">
+              <colgroup><col class="a"><col class="b"><col><col class="c"><col class="d"><col class="e"><col class="f"><col class="g"><col class="h"><col class="i"></colgroup>
+              <thead><tr><th class="tz-n">#</th><th>Cuenta</th><th>Nombre de la cuenta</th><th title="Debe / Haber">D / H</th><th class="tz-c">Orden</th><th>Operación</th><th title="Centro de costo">Centro</th><th>Nombre centro</th><th title="Columna (nóminas)">Col. nóm.</th><th></th></tr></thead>
+              <tbody>${lineas.map((l, i) => filaLinea(l, i, dis)).join('')}</tbody>
+            </table>
+          </div>
+          <footer class="tz-pie">
+            <span><b data-cuenta-todas></b> <span>cuentas</span></span><span><span>Debe</span> <b data-cuenta-debe></b></span><span><span>Haber</span> <b data-cuenta-haber></b></span>
+            ${x ? `<div class="tz-aud">${quien('Ingresó', x.creado_por_nombre, x.creado_en)}${quien('Modificó', x.modificado_por_nombre, x.modificado_en)}</div>` : ''}
+          </footer>
+          <datalist id="oc-cuentas-mov">${ctx.cuentas.filter((c) => c.movimiento).map((c) => `<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</datalist>
+          <datalist id="oc-centros">${ctx.centros.map((c) => `<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</datalist>
         </form>`;
+      ctx.pDet.querySelector('.tz-tabla').scrollTop = desde;
+      contarLineas();
     }
 
     const leerEncabezado = (form) => ({
@@ -558,7 +592,9 @@
         const existe = ctx.cuentas.find((x) => x.codigo === cod);
         l.cuenta_id = c ? c.id : null;
         l.cuenta_codigo = cod;
-        tr.querySelector('[data-nombre-cuenta]').innerHTML = c ? esc(c.nombre) : existe ? '<span class="pc-error">Agrupa a otras cuentas: usa una cuenta de movimiento</span>' : cod ? pendiente : '';
+        const nom = tr.querySelector('[data-nombre-cuenta]');
+        nom.innerHTML = c ? esc(c.nombre) : existe ? '<span class="pc-error">Agrupa a otras cuentas: usa una cuenta de movimiento</span>' : cod ? pendiente : '';
+        nom.title = nom.textContent.trim();
         const codc = tr.querySelector('[data-campo=centro]').value.trim();
         const cc = ctx.centros.find((x) => x.codigo === codc);
         l.centro_id = cc ? cc.id : null;
@@ -568,6 +604,7 @@
         l.operacion = tr.querySelector('[data-campo=operacion]').value;
         l.columna_nomina = tr.querySelector('[data-campo=columna]').value.trim();
       });
+      contarLineas();
     }
 
     async function guardar(form) {
@@ -651,8 +688,6 @@
       if (e.target.closest('tr[data-linea]')) leerLineas();
     });
     cont.addEventListener('click', async (e) => {
-      const m = e.target.closest('[data-modificar]');
-      if (m) { await abrir(transacciones.find((x) => String(x.id) === m.dataset.modificar)); return ctx.pDet.querySelector('[name=descripcion]')?.focus(); }
       const el = e.target.closest('[data-eliminar]');
       if (el) {
         const x = transacciones.find((t) => String(t.id) === el.dataset.eliminar);
@@ -667,7 +702,7 @@
       if (fila) return abrir(transacciones.find((x) => String(x.id) === fila.dataset.fila));
       const ac = e.target.closest('[data-accion]');
       if (ac) {
-        if (ac.dataset.accion === 'nueva') return abrir(null);
+        if (ac.dataset.accion === 'nueva') { await abrir(null); return ctx.pDet.querySelector('[name=descripcion]')?.focus(); }
         if (ac.dataset.accion === 'imprimir') return imprimirPlantillas();
         if (ac.dataset.accion === 'linea') {
           leerLineas();
@@ -685,6 +720,17 @@
         if (!lineas.length) lineas.push(nuevaLinea(1));
         pintarDetalle({ ...v, tipo_operacion: v.tipo_operacion || '' });
       }
+    });
+    // Con las flechas se recorre la lista; Enter pasa a la descripción de la transacción.
+    cont.addEventListener('keydown', async (e) => {
+      const fila = e.target.closest('tr[data-fila]');
+      if (!fila || !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+      e.preventDefault();
+      const va = e.key === 'Enter' ? fila : e.key === 'ArrowDown' ? fila.nextElementSibling : fila.previousElementSibling;
+      if (!va) return;
+      va.focus();
+      await abrir(transacciones.find((x) => String(x.id) === va.dataset.fila));
+      if (e.key === 'Enter') ctx.pDet.querySelector('[name=descripcion]')?.focus();
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.ot-form')) { e.preventDefault(); guardar(e.target); } });
 

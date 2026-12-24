@@ -10820,3 +10820,89 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .bk-ctas button i { font-style: normal; color: var(--tenue); }
 .bk-ctas button:hover, .bk-ctas button.actual { border-color: var(--acento); color: var(--acento); }
 .bk-ctas button.inactiva { opacity: .55; }
+
+/* Objetos contables · Transacciones: lista a la izquierda y transacción elegida a la derecha, a todo lo alto. */
+.tz-espacio { --tk-alto: calc(100vh - 180px); height: var(--tk-alto); display: grid; grid-template-rows: 46px minmax(0, 1fr); gap: 10px; }
+.tz-cuerpo { display: grid; grid-template-columns: 656px minmax(0, 1fr); gap: 10px; min-height: 0; }
+.tz-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra); }
+.tz-barra { flex-direction: row; align-items: center; gap: 12px; padding: 0 14px; }
+.tz-barra h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; }
+.tz-barra h2 .ti { font-size: 20px; color: var(--acento); }
+.tz-barra .campo { flex: 0 1 300px; min-width: 0; margin: 0; }
+.tz-barra .campo > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tz-barra .campo select { width: 100%; height: 30px; padding: 0 8px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.tz-barra .oc-pestanas { margin-left: auto; flex: none; }
+.tz-barra .oc-extra { flex: none; margin: 0; padding: 0; align-self: center; display: flex; }
+.tz-barra .boton, .tz-cab .boton { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px; font-size: 12.5px; }
+.tz-cab { display: flex; align-items: center; gap: 8px; height: 40px; flex: none; padding: 0 12px; }
+.tz-cab h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--acento); white-space: nowrap; }
+.tz-cab h3 small, .tz-cab > small { font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--tenue); white-space: nowrap; }
+.tz-cab h2 { margin: 0; min-width: 0; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tz-buscar { margin-left: auto; display: flex; align-items: center; gap: 6px; width: 230px; height: 28px; padding: 0 9px; border: 1px solid var(--borde); border-radius: 8px; color: var(--tenue); }
+.tz-buscar:focus-within { border-color: var(--acento); }
+.tz-buscar input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 12.5px; color: var(--texto); }
+.tz-acciones { margin-left: auto; display: flex; gap: 6px; flex: none; }
+.tz-cab .tz-peligro { color: var(--error); } .tz-cab .tz-peligro:hover { border-color: var(--error); }
+.tz-tabla { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.tz-tabla table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
+.tz-tabla th { position: sticky; top: 0; z-index: 1; height: 23px; padding: 0 6px; background: var(--fondo); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: left; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tz-tabla td { height: 24px; padding: 0 6px; border-bottom: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tz-tabla .tz-c { text-align: center; } .tz-tabla .tz-n { text-align: right; font-variant-numeric: tabular-nums; } .tz-nada { color: var(--tenue); }
+.tz-lista .a { width: 48px; } .tz-lista .b { width: 44px; } .tz-lista .c { width: 72px; } .tz-lista .d { width: 56px; } .tz-lista .e { width: 86px; } .tz-lista .f { width: 48px; }
+.tz-lista tr[data-fila] { cursor: pointer; }
+.tz-lista tr[data-fila]:hover td { background: var(--fondo); }
+.tz-lista tr[data-fila]:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.tz-lista tr.actual td, .tz-lista tr.actual:hover td { background: var(--acento-fondo); }
+.tz-lista tr.actual td:first-child { box-shadow: inset 3px 0 0 var(--acento); }
+.tz-lista td .ti { font-size: 15px; vertical-align: -2px; }
+.tz-tabla .tz-sin td { height: 90px; text-align: center; color: var(--tenue); white-space: normal; }
+.tz-punto { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--ok); } .tz-punto.inactiva { background: var(--tenue); }
+.tz-form { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+.tz-error { flex: none; margin: 0 12px 7px; font-size: 13px; font-weight: 600; }
+.tz-aviso { flex: none; margin: 0 12px 7px; padding: 5px 10px; border-radius: 8px; font-size: 12.5px; background: var(--ambar-f); color: var(--ambar-t); }
+.tz-campos { flex: none; display: grid; grid-template-columns: 76px minmax(0, 1fr) 72px 106px 130px 116px; gap: 6px 10px; padding: 0 12px 9px; }
+.tz-campos label { min-width: 0; font-size: 11px; font-weight: 500; line-height: 15px; color: var(--suave); }
+.tz-campos label > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tz-campos label:not(.tz-check) > :is(input, select) { display: block; width: 100%; height: 29px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 7px; background: var(--panel); color: var(--texto); font: inherit; font-size: 13.5px; }
+.tz-campos label > :is(input, select):focus { outline: 0; border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento-fondo); }
+.tz-campos .tz-check { display: flex; align-items: center; gap: 6px; padding-top: 15px; font-size: 13px; font-weight: 600; color: var(--texto); white-space: nowrap; cursor: pointer; }
+.tz-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--ok); }
+.tz-lineas .a { width: 28px; } .tz-lineas .b { width: 118px; } .tz-lineas .c { width: 72px; } .tz-lineas .d { width: 50px; } .tz-lineas .e { width: 122px; } .tz-lineas .f { width: 68px; } .tz-lineas .g { width: 118px; } .tz-lineas .h { width: 84px; } .tz-lineas .i { width: 28px; }
+.tz-tabla .tz-lineas td { height: 27px; padding: 0 4px; }
+.tz-lineas td > :is(input, select) { width: 100%; height: 23px; padding: 0 5px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--texto); font: inherit; font-size: 12.5px; }
+.tz-lineas td > input[type=number], .tz-campos input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.tz-lineas input::-webkit-inner-spin-button, .tz-campos input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.tz-lineas td:not(:hover):not(:focus-within) > input::-webkit-calendar-picker-indicator { display: none !important; }
+.tz-lineas tr:hover td > :is(input, select):not(:disabled) { border-color: var(--borde); background: var(--panel); }
+.tz-lineas td > :is(input, select):focus { outline: 0; border-color: var(--acento) !important; background: var(--panel); box-shadow: 0 0 0 2px var(--acento-fondo); }
+.tz-lineas tr:hover td { background: var(--fondo); }
+.tz-lineas select:disabled, .tz-lineas input:disabled { opacity: 1; }
+.tz-lineas .oc-pendiente, .tz-lineas .pc-error { font-size: 11.5px; }
+.tz-dh { display: inline-flex; vertical-align: middle; overflow: hidden; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); }
+.tz-dh label { position: relative; cursor: pointer; }
+.tz-dh input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.tz-dh label:has(:disabled) { cursor: default; }
+.tz-dh span { display: block; padding: 0 9px; font-size: 11px; font-weight: 700; line-height: 20px; color: var(--tenue); }
+.tz-dh input[value=D]:checked + span { background: var(--azul-f); color: var(--azul-t); }
+.tz-dh input[value=H]:checked + span { background: var(--ambar-f); color: var(--ambar-t); }
+.tz-dh input:focus-visible + span { box-shadow: inset 0 0 0 2px var(--acento); border-radius: 5px; }
+.tz-quitar { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--tenue); cursor: pointer; display: inline-grid; place-items: center; }
+.tz-quitar:hover { color: var(--error); background: var(--panel); }
+.tz-pie { flex: none; display: flex; align-items: center; gap: 16px; height: 30px; padding: 0 12px; border-top: 1px solid var(--borde); font-size: 12px; color: var(--suave); white-space: nowrap; }
+.tz-pie b { color: var(--texto); }
+.tz-aud { margin-left: auto; display: flex; gap: 16px; min-width: 0; overflow: hidden; font-size: 11.5px; color: var(--tenue); } .tz-aud b { font-weight: 600; color: var(--suave); }
+@media (max-width: 1550px) {
+  .tz-cuerpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: 36% minmax(0, 1fr); }
+  .tz-lista .b { width: 60px; } .tz-lista .c { width: 100px; } .tz-lista .d { width: 70px; } .tz-lista .e { width: 160px; } .tz-lista .f { width: 60px; }
+}
+@media (max-width: 1100px) {
+  .tz-espacio { height: auto; grid-template-rows: none; }
+  .tz-barra { flex-wrap: wrap; padding: 8px 12px; } .tz-barra .oc-pestanas { margin-left: 0; }
+  .tz-cuerpo { grid-template-rows: none; } #oc-maestro.tz-panel { max-height: 340px; }
+  .tz-campos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tz-campos label:nth-child(2) { grid-column: span 3; }
+  .tz-cab, .tz-pie { height: auto; flex-wrap: wrap; padding-block: 7px; } .tz-tabla .tz-lineas { min-width: 860px; }
+}
+@media (max-width: 640px) {
+  .tz-campos { grid-template-columns: 1fr 1fr; } .tz-campos label:nth-child(2) { grid-column: 1 / -1; order: -1; }
+  .tz-tabla .tz-lista { min-width: 560px; } .tz-buscar { width: 100%; margin: 0; order: 3; } .tz-aud { flex-wrap: wrap; margin: 0; }
+}
