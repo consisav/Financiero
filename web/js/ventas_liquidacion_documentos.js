@@ -18,7 +18,8 @@
 
     const etiquetaCli = (c) => `${c.codigo ?? ''} · ${c.nombre}`;
     const elegido = () => clientes.find((c) => etiquetaCli(c) === f.nombre.trim());
-    const recibo = (x) => [x.recibo_serie, x.recibo_fisico].filter((v) => v != null && v !== '').join('-') || (x.recibo_numero != null ? `Interno ${x.recibo_numero}` : '');
+    // Sin número físico, la serie sola no lo identifica: se muestra su número interno.
+    const recibo = (x) => x.recibo_fisico != null && x.recibo_fisico !== '' ? [x.recibo_serie, x.recibo_fisico].filter(Boolean).join('-') : x.recibo_numero != null ? `Interno ${x.recibo_numero}` : (x.recibo_serie || '');
     // Como en el sistema anterior: el recibo está liquidado o su documento ya está en Bancos (script 594).
     const liquidada = (x) => x.liquidada ?? Number(x.saldo) <= 0.005;
     const porque = (x) => Number(x.saldo) > 0.005 ? `Saldo ${fmt.monto(x.saldo)}` : 'El recibo todavía no está liquidado';
@@ -70,13 +71,27 @@
     }
 
     // ---------- Tabla ----------
-    // Un documento por línea dentro de la celda; el de Bancos abre su pantalla y el que solo está anotado se marca.
-    function celdas(l, x, ruta) {
+    // Depósitos y transferencias comparten columnas: un documento por línea; el de Bancos abre su pantalla y el que solo está anotado se marca.
+    function celdas(x) {
+      const l = [...(x.depositos || []).map((d) => ({ ...d, tipo: 'Depósito', ruta: 'depositos', cl: 'd' })), ...(x.transferencias || []).map((d) => ({ ...d, tipo: 'Transferencia', ruta: 'notas-credito', cl: 't' }))];
+      if (!l.length) return '<td class="g1 vdl-sin" colspan="5">Sin documento de pago</td>';
       const linea = (html) => l.map((d) => `<div class="${d.en_bancos ? '' : 'vdl-an'}">${html(d)}</div>`).join('');
-      return `<td class="g1" title="${esc(junto(l, 'cuenta'))}">${linea((d) => esc(d.cuenta || ''))}</td>
-        <td title="${esc(junto(l, 'numero'))}">${linea((d) => d.mov ? `<a class="vf-p-link" href="#/caja-bancos/${ruta}/${d.mov}" title="Abrir en Bancos">${esc(d.numero || '')}</a>`
+      return `<td class="g1">${linea((d) => `<span class="vdl-tipo ${d.cl}">${d.tipo}</span>`)}</td>
+        <td title="${esc(junto(l, 'cuenta'))}">${linea((d) => esc(d.cuenta || ''))}</td>
+        <td title="${esc(junto(l, 'numero'))}">${linea((d) => d.mov ? `<a class="vf-p-link" href="#/caja-bancos/${d.ruta}/${d.mov}" title="${esc(d.numero || '')} · Abrir en Bancos">${esc(d.numero || '')}</a>`
           : x.recibo_id ? `<a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}-documento" title="Todavía no está en Bancos: contabilizar o enlazar desde el recibo">${esc(d.numero || '')}</a>` : `<span title="Todavía no está en Bancos">${esc(d.numero || '')}</span>`)}</td>
         <td>${linea((d) => esc(fmt.fechaDia(d.fecha)))}</td><td class="num">${linea((d) => fmt.monto(d.valor))}</td>`;
+    }
+    // El alto de las filas se reparte para que en la ventana quepa un número entero: la última siempre se ve completa.
+    const FILA = 32;
+    let medidor = null;
+    function ajustar() {
+      const caja = ctx.pDet.querySelector('.vdl-tabla');
+      if (!caja) return;
+      const cab = caja.querySelector('thead').offsetHeight, libre = caja.clientHeight - cab - caja.querySelector('tfoot').offsetHeight;
+      const caben = Math.floor(libre / FILA);
+      caja.style.setProperty('--vdl-cab', `${cab}px`);
+      caja.style.setProperty('--vdl-fila', `${caben > 0 ? libre / caben : FILA}px`);
     }
     function pintar() {
       const l = datos?.filas || [], n = datos?.n || 0;
@@ -92,19 +107,23 @@
             <span class="vdl-nota"><i class="vdl-an-m" aria-hidden="true"></i> Anotado: todavía no está en Bancos</span>
           </header>
           <div class="vdl-tabla"><table>
-            <colgroup><col class="c-r"><col class="c-f"><col class="c-v"><col class="c-c"><col class="c-n"><col class="c-f"><col class="c-v"><col class="c-c"><col class="c-n"><col class="c-f"><col class="c-v"><col class="c-fa"><col><col class="c-v"><col class="c-v"><col class="c-l"></colgroup>
-            <thead><tr class="vdl-g"><th colspan="3" class="r">Recibos</th><th colspan="4" class="d">Depósitos</th><th colspan="4" class="t">Transferencias</th><th colspan="5" class="f">Factura liquidada</th></tr>
-              <tr><th>Recibo</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Cuenta bancaria</th><th>Depósito</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Cuenta bancaria</th><th>Nota</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Factura</th><th>Cliente</th><th class="num">Total factura</th><th class="num">Abono</th><th class="c">Liquidada</th></tr></thead>
+            <colgroup><col class="c-r"><col class="c-f"><col class="c-v"><col class="c-t"><col class="c-c"><col class="c-n"><col class="c-f"><col class="c-v"><col class="c-fa"><col><col class="c-to"><col class="c-to"><col class="c-l"></colgroup>
+            <thead><tr class="vdl-g"><th colspan="3" class="r">Recibo</th><th colspan="5" class="d">Documento de pago</th><th colspan="5" class="f">Factura liquidada</th></tr>
+              <tr><th>Recibo</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Tipo</th><th>Cuenta bancaria</th><th># Documento</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Factura</th><th>Cliente</th><th class="num">Total factura</th><th class="num">Abono</th><th class="c">Liquidada</th></tr></thead>
             <tbody>${l.map((x) => `<tr>
               <td>${x.recibo_id ? `<a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}" title="Abrir el recibo">${esc(recibo(x))}</a>` : ''}</td><td>${x.recibo_id ? esc(fmt.fechaDia(x.recibo_fecha)) : ''}</td><td class="num">${x.recibo_id ? fmt.monto(x.recibo_valor) : ''}</td>
-              ${celdas(x.depositos, x, 'depositos')}${celdas(x.transferencias, x, 'notas-credito')}
+              ${celdas(x)}
               <td class="g1"><a class="vf-p-link" href="#/facturacion/facturas-ventas/${x.factura_id}" title="${esc(x.factura)} · abrir la factura">${esc(x.factura)}</a></td>
-              <td title="${esc([x.cliente_codigo, x.nombre].filter(Boolean).join(' · '))}">${esc(x.nombre || '')}</td>
+              <td title="${esc([x.cliente_codigo, x.nombre].filter(Boolean).join(' · '))}"><span class="vdl-cli">${esc(x.nombre || '')}</span></td>
               <td class="num">${fmt.monto(x.total)}</td><td class="num"><b>${fmt.monto(x.abono)}</b></td>
               <td class="c">${liquidada(x) ? '<i class="ti ti-square-check vdl-si" role="img" aria-label="Liquidada" title="Liquidada"></i>' : `<i class="ti ti-square vdl-no" role="img" aria-label="Pendiente" title="${porque(x)}"></i>`}</td></tr>`).join('')
-              || `<tr><td colspan="16" class="tk-vacio">${cargando ? '<i class="ti ti-loader-2 vdl-gira" aria-hidden="true"></i> Buscando los pagos…' : esc(error || 'No hay pagos de facturas con estos filtros.')}</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="13">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
+              || `<tr><td colspan="13" class="tk-vacio">${cargando ? '<i class="ti ti-loader-2 vdl-gira" aria-hidden="true"></i> Buscando los pagos…' : esc(error || 'No hay pagos de facturas con estos filtros.')}</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="10">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
         </div>`;
+      ajustar();
+      medidor?.disconnect();
+      medidor = new ResizeObserver(ajustar);
+      medidor.observe(ctx.pDet.querySelector('.vdl-tabla'));
     }
 
     // ---------- Reportes ----------
