@@ -247,7 +247,7 @@
                 ${dato('Proveedor', `${c.proveedor_codigo ? `<b>${esc(c.proveedor_codigo)}</b> ` : ''}${esc(c.proveedor_nombre)}`, 'bm-c2')}
                 ${dato('Usuario', esc(c.usuario || ''))}
                 ${dato('A favor de', esc(c.beneficiario || ''), 'bm-c2')}
-                ${dato('Neto · pagado', `${sim} ${fmt.monto(c.neto)} <small>pagado ${fmt.monto(c.pagado)}${c.ultimo_pago ? ` · ${esc(c.ultimo_pago)}` : ''}</small>`)}
+                ${dato('Neto · pagado', `${sim} ${fmt.monto(c.neto)} <small>pagado ${fmt.monto(c.pagado)}${Number(c.retenido) ? ` · retención ${fmt.monto(c.retenido)}` : ''}${c.ultimo_pago ? ` · ${esc(c.ultimo_pago)}` : ''}</small>`)}
               </dl>` : ctx.vacio('Elige una factura de la lista.', 'ti-file-invoice')}
             </section>
             <section class="bm-bloque bg-contable">

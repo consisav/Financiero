@@ -697,6 +697,7 @@
       const rec = x.recibo;
       const nrec = rec ? [rec.serie, rec.recibo_fisico].filter((y) => y != null && y !== '').join('-') || `Interno ${rec.numero}` : '';
       if (x.recibo_id) return `<tr data-pago="${i}" class="vf-p-recibo"><td><a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}" title="Abrir el recibo en Recibos"><i class="ti ti-receipt-2" aria-hidden="true"></i> ${esc(nrec || 'Recibo')}</a>${rec?.estado === 'ANULADO' ? ' <span class="pc-marca anulada">Anulado</span>' : ''}</td><td>${esc(fmt.fechaDia(x.fecha))}</td><td>${esc(x.forma || '')}</td><td>${esc(x.documento || '')}</td><td>${esc(x.banco || '')}</td><td class="num fuerte">${fmt.monto(x.valor)}</td><td></td></tr>`;
+      if (x.forma === 'RETENCIÓN') return `<tr data-pago="${i}" class="vf-p-recibo"><td><a class="vf-p-link" href="#/sat/retenciones-periodo" title="Se maneja en Integraciones SAT · Retenciones del período"><i class="ti ti-receipt-refund" aria-hidden="true"></i> Retención</a></td><td>${esc(fmt.fechaDia(x.fecha))}</td><td>Retención</td><td>${esc(x.documento || '')}</td><td></td><td class="num fuerte">${fmt.monto(x.valor)}</td><td></td></tr>`;
       const dp = editar ? '' : 'disabled';
       return `<tr data-pago="${i}"><td class="tk-tenue">Manual</td><td><input type="date" data-p="fecha" value="${esc(x.fecha || '')}" ${dp}></td><td><select data-p="forma" ${dp}>${FORMAS_PAGO.map((y) => `<option ${x.forma === y ? 'selected' : ''}>${y}</option>`).join('')}</select></td><td><input data-p="documento" value="${esc(x.documento || '')}" maxlength="40" ${dp}></td><td><input data-p="banco" value="${esc(x.banco || '')}" maxlength="60" ${dp}></td><td class="num"><input type="number" step="0.01" min="0" data-p="valor" value="${x.valor || ''}" ${dp}></td><td class="pq-x">${!dp ? `<button type="button" class="icono-boton" data-quitar-pago="${i}" aria-label="Quitar el pago"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</td></tr>`;
     }
@@ -809,7 +810,7 @@
       if (mala >= 0) { ir('DETALLE'); error.textContent = `Revisa la línea ${lineas.indexOf(ls[mala]) + 1}: ${!ls[mala].descripcion.trim() ? 'escribe la descripción del producto o servicio' : 'la cantidad debe ser mayor que cero'}.`; ctx.pDet.querySelector(`tr[data-linea="${lineas.indexOf(ls[mala])}"] [data-l=${!ls[mala].descripcion.trim() ? 'descripcion' : 'cantidad'}]`)?.focus(); return; }
       const cs = conta.filter((x) => x.codigo || x.debe || x.haber);
       if (cs.some((x) => !x.cuenta_id)) { ir('CONTABLE'); error.textContent = 'Hay líneas del detalle contable sin una cuenta de movimiento válida.'; return; }
-      const ps = pagos.filter((x) => !x.recibo_id && x.valor > 0);
+      const ps = pagos.filter((x) => !x.recibo_id && x.forma !== 'RETENCIÓN' && x.valor > 0);
       error.textContent = '';
       const boton = form.querySelector('[type=submit]');
       boton.disabled = true;
@@ -851,7 +852,7 @@
       if (conRecibos) q = q.is('recibo_id', null); // los de un recibo se manejan en Recibos
       const d = await q;
       if (d.error) return window.FIN.aviso(window.UI.traducirError(d.error));
-      const ps = pagos.filter((x) => !x.recibo_id && x.valor > 0);
+      const ps = pagos.filter((x) => !x.recibo_id && x.forma !== 'RETENCIÓN' && x.valor > 0);
       if (ps.length) { const r = await sb.from('factura_venta_pagos').insert(ps.map((x) => ({ factura_id: actual.id, fecha: x.fecha || fmt.hoy(), forma: x.forma, documento: x.documento || null, banco: x.banco || null, valor: x.valor, usuario: (ctx.yo.usuario || '').toUpperCase() }))); if (r.error) return window.FIN.aviso(window.UI.traducirError(r.error)); }
       window.FIN.aviso('Pagos guardados');
       const { data } = await sb.from('facturas_venta').select('*').eq('id', actual.id).single();

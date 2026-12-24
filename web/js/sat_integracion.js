@@ -80,8 +80,11 @@
     let retCompras = [], falta512 = false;
     if (op.retenciones !== false) {
       const r = await leerTodo(() => sb.from('sat_retenciones_cargadas').select('*').eq('localidad_id', loc).gte('periodo', `${desde.slice(0, 7)}-01`).lte('periodo', hasta).order('fecha').order('id')).catch(() => { falta512 = true; return []; });
+      // Compras con su constancia cargada y aplicada (script 609): vale la constancia, no lo registrado en la factura.
+      const conCons = await leerTodo(() => sb.from('sat_retencion_documentos').select('id, compra_id, sat_retenciones_cargadas(tipo)').eq('localidad_id', loc).not('compra_id', 'is', null).order('id')).catch(() => []);
+      if (conCons.length) { const porId = new Map(compras.map((c) => [c.id, c])); conCons.forEach((d) => { const c = porId.get(d.compra_id), t = d.sat_retenciones_cargadas?.tipo; if (c && t) c[t === 'ISR' ? 'retIsr' : 'retIva'] = 0; }); }
       const k = (x) => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-      const yaV = new Set(retenciones.map((x) => k(x.constancia)).filter(Boolean)), yaC = new Set(compras.map((c) => k(c.formulario)).filter(Boolean));
+      const yaV = new Set(retenciones.map((x) => k(x.constancia)).filter(Boolean)), yaC = new Set(compras.filter((c) => c.retIsr || c.retIva).map((c) => k(c.formulario)).filter(Boolean));
       r.forEach((x) => {
         const c = { id: x.id, lote: x.lote, cargada: true, fecha: x.fecha, tipo: x.tipo, constancia: x.constancia || '', nit: x.nit || '', nombre: x.nombre || '', serie: x.serie || '', numero: x.numero || '', base: num(x.base), monto: num(x.monto), pct: num(x.porcentaje), archivo: x.archivo || '', detalle: Array.isArray(x.detalle) ? x.detalle : [], ruta: x.archivo_ruta || '', periodo: x.periodo || '' };
         if (x.sentido === 'VENTAS') { if (!yaV.has(k(c.constancia)) || !c.constancia) retenciones.push({ ...c, documento: docsTxt(c.detalle) || [c.serie, c.numero].filter(Boolean).join('-'), clase: 'Archivo' }); }
@@ -926,7 +929,7 @@
     const h = new Date(); h.setMonth(h.getMonth() - 1);
     const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, tipo: 'TODAS' };
     try { const x = JSON.parse(sessionStorage.getItem('sat-retenciones') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-retenciones'); } } catch { /* sin almacenamiento */ }
-    let D = null, R = null, lotes = [], rev = null, ocupado = false;
+    let D = null, R = null, lotes = [], rev = null, ocupado = false, A = null; // A: a qué facturas se aplicó cada retención
     const pasos = { abrir: false, fechas: false };
     const fechasTxt = () => `${fmt.fechaDia(iniMes(f.anio, f.mes))} - ${fmt.fechaDia(finMes(f.anio, f.mes))}`;
     const ddmm = (d) => d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -946,13 +949,98 @@
           const m = new Map(); (r.data || []).forEach((x) => { const l = m.get(x.lote) || m.set(x.lote, { lote: x.lote, archivo: x.archivo, n: 0, total: 0, compras: 0, ventas: 0, en: x.creado_en, por: x.creado_por_nombre }).get(x.lote); l.n++; l.total += num(x.monto); l[x.sentido === 'COMPRAS' ? 'compras' : 'ventas']++; });
           lotes = [...m.values()];
         }
+        await leerAplicacion();
       } catch (e) { return faltaScript(ctx, e); }
       pintar();
+    }
+    // Aplicación de las retenciones a cuentas por pagar y por cobrar (script 609).
+    async function leerAplicacion() {
+      A = { falta: false, docs: new Map(), saldos: new Map() };
+      const prueba = await sb.from('sat_retencion_documentos').select('id').limit(1);
+      if (prueba.error) { A.falta = true; return; }
+      const ids = [...(D.retCompras || []), ...D.retenciones.filter((x) => x.cargada)].map((x) => x.id);
+      for (let i = 0; i < ids.length; i += 200) {
+        const { data, error } = await sb.from('sat_retencion_documentos').select('id, retencion_id, compra_id, factura_id, monto, compras(numero, serie, documento), facturas_venta(numero, serie, numero_dte), factura_venta_pagos(valor)').in('retencion_id', ids.slice(i, i + 200)).order('id');
+        if (error) throw error;
+        (data || []).forEach((d) => { if (!A.docs.has(d.retencion_id)) A.docs.set(d.retencion_id, []); A.docs.get(d.retencion_id).push(d); });
+      }
+      const cs = [...new Set([...D.compras.filter((c) => c.retIsr || c.retIva).map((c) => c.id), ...[...A.docs.values()].flat().map((d) => d.compra_id).filter(Boolean)])];
+      for (let i = 0; i < cs.length; i += 300) { const { data } = await sb.from('compras_saldo').select('id, retencion_total, retenido, pendiente').in('id', cs.slice(i, i + 300)); (data || []).forEach((c) => A.saldos.set(c.id, c)); }
+    }
+    const docApl = (d) => (d.compras ? [d.compras.serie, d.compras.documento].filter(Boolean).join('-') || `Compra ${d.compras.numero}` : d.facturas_venta ? [d.facturas_venta.serie, d.facturas_venta.numero_dte].filter(Boolean).join('-') || `Interna ${d.facturas_venta.numero}` : '');
+    const docsDe = (x) => (x.cargada ? (A?.docs.get(x.id) || []).map(docApl).join(', ') : '');
+    // Estado de la rebaja: { t: texto, c: color, n: explicación, abre: se puede elegir la factura }
+    function rebaja(x, sentido) {
+      if (!A || A.falta) return null;
+      const cxp = sentido === 'COMPRAS', cuenta = cxp ? 'la cuenta por pagar' : 'la cuenta por cobrar';
+      if (!x.cargada && !cxp) return { t: 'En recibo', c: '', n: 'Se maneja con su recibo en Facturación/Ventas' };
+      const ds = x.cargada ? A.docs.get(x.id) || [] : [];
+      if (x.cargada && !ds.length) return { t: 'Por aplicar', c: 'aviso', n: 'No se encontró su factura: elígela para rebajar el saldo', abre: true };
+      const comp = [...new Set(x.cargada ? ds.map((d) => d.compra_id) : [x.compraId])].map((i) => A.saldos.get(i)).filter(Boolean);
+      const val = cxp ? sum(comp.map((c) => num(c.retenido))) : sum(ds.flatMap((d) => [].concat(d.factura_venta_pagos || [])).map((p) => num(p.valor)));
+      const total = cxp ? sum(comp.map((c) => num(c.retencion_total))) : sum(ds.map((d) => num(d.monto)));
+      const en = ds.length ? ` · ${ds.map(docApl).join(', ')}` : '';
+      if (val < 0.005) return { t: 'Sin rebaja', c: '', n: `La factura ya no tenía saldo o ya tenía rebajada esta retención${en}`, abre: x.cargada };
+      return { t: val < total - 0.01 ? 'Parcial' : 'Rebajada', c: val < total - 0.01 ? 'aviso' : 'ok', n: `Rebajó ${fmt.monto(val)} de ${cuenta}${en}`, abre: x.cargada };
+    }
+    function celRebaja(x, sentido) {
+      const e = rebaja(x, sentido); if (!e) return '<td></td>';
+      const cls = `sr-est ${e.c ? `sr-est-${e.c}` : 'sr-est-gris'}`;
+      return `<td>${e.abre && ctx.admin ? `<button type="button" class="${cls} sr-apl" data-aplicar="${x.id}" title="${esc(e.n)}">${e.t}</button>` : `<span class="${cls}" title="${esc(e.n)}">${e.t}</span>`}</td>`;
+    }
+    // Ventana para elegir las facturas a las que se aplica una constancia.
+    async function abrirAplicar(id, boton) {
+      const x = [...(D.retCompras || []), ...D.retenciones].find((y) => y.cargada && y.id === id); if (!x) return;
+      const cxp = (D.retCompras || []).includes(x), hechos = A.docs.get(id) || [], sel = new Map(hechos.map((d) => [d.compra_id || d.factura_id, num(d.monto)]));
+      let lista = [], texto = '', turno = 0;
+      const m = document.createElement('div'); m.className = 'sl-modal';
+      m.innerHTML = `<div class="sl-modal-c sl-det sr-aplica" role="dialog" aria-modal="true" aria-label="Aplicar retención">
+        <header><div><small>Retención de ${esc(x.tipo)} · ${cxp ? 'cuentas por pagar' : 'cuentas por cobrar'}</small><h3>${esc([x.constancia || 'Sin número', x.nombre].filter(Boolean).join(' · '))}</h3></div><strong>${q(x.monto)}</strong></header>
+        <p class="sl-det-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> <span>Marca ${cxp ? 'la compra' : 'la factura'} que rebaja esta retención. Si son varias, reparte el monto. Se muestran ${cxp ? 'las del proveedor' : 'las del cliente'} (NIT ${esc(x.nit || '—')}); busca por número, serie o nombre para ver otras.</span></p>
+        <div class="sr-apl-b"><input type="search" data-buscar placeholder="Buscar número, serie, nombre o NIT…" aria-label="Buscar factura"></div>
+        <div class="sl-det-t" tabindex="0"></div>
+        <footer class="sr-apl-p"><span data-suma></span>${hechos.length ? '<button type="button" class="boton secundario-sm rp-peligro" data-m="quitar">Quitar aplicación</button>' : ''}<button type="button" class="boton secundario-sm" data-m="cerrar">Cancelar</button><button type="button" class="boton primario-sm" data-m="guardar"><i class="ti ti-check" aria-hidden="true"></i> Aplicar</button></footer></div>`;
+      const cuerpo = m.querySelector('.sl-det-t'), suma = () => r2(sum([...sel.values()]));
+      const pie = () => { const t = suma(), mal = t > r2(x.monto) + 0.005 || t <= 0; m.querySelector('[data-suma]').innerHTML = `Aplicado <b class="${t > r2(x.monto) + 0.005 ? 'pc-rojo' : ''}">${q(t)}</b> de ${q(x.monto)}`; m.querySelector('[data-m=guardar]').disabled = mal; };
+      const dibujar = () => { cuerpo.innerHTML = `<table><thead><tr><th></th><th>Factura</th><th>Fecha</th><th>${cxp ? 'Proveedor' : 'Cliente'}</th><th class="num">Total</th><th class="num">Saldo</th><th class="num">Aplicar Q</th></tr></thead><tbody>${lista.map((d) => `<tr><td><input type="checkbox" data-doc="${d.id}" ${sel.has(d.id) ? 'checked' : ''} aria-label="Elegir ${esc(d.doc)}"></td><td title="${esc(d.doc)}">${esc(d.doc)}</td><td>${esc(fmt.fechaDia(d.fecha))}</td><td title="${esc(d.nombre)}">${esc(d.nombre)}</td><td class="num">${d.sim}${fmt.monto(d.total)}</td><td class="num">${d.sim}${fmt.monto(d.saldo)}</td><td class="num">${sel.has(d.id) ? `<input type="number" step="0.01" min="0" data-monto="${d.id}" value="${sel.get(d.id)}" aria-label="Monto a aplicar">` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="sr-vacio">No hay facturas con esos datos. Busca por número o nombre.</td></tr>'}</tbody></table>`; pie(); };
+      const leer = async () => {
+        const t = ++turno, tabla = cxp ? 'compras_saldo' : 'facturas_venta', campos = cxp ? 'id, numero, serie, documento, fecha_documento, proveedor_nombre, nit, valor_total, pendiente, moneda_id' : 'id, numero, serie, numero_dte, fecha_emision, nombre, nit, total, saldo, moneda_id';
+        const consulta = () => { const y = sb.from(tabla).select(campos).eq('localidad_id', ctx.sel.loc); return cxp ? y.eq('estado', 'ACTIVA') : y.neq('estado', 'ANULADA'); };
+        const fechaC = cxp ? 'fecha_documento' : 'fecha_emision', nit = nitN(x.nit), b = texto.replace(/[,()%*"\\]/g, ' ').trim();
+        cuerpo.innerHTML = '<p class="vacio">Buscando facturas…</p>';
+        const partes = [];
+        if (sel.size) partes.push(consulta().in('id', [...sel.keys()]));
+        if (b) partes.push(consulta().or((cxp ? ['documento', 'serie', 'proveedor_nombre', 'nit'] : ['numero_dte', 'serie', 'nombre', 'nit']).map((c) => `${c}.ilike.%${b}%`).join(',')).order(fechaC, { ascending: false }).limit(100));
+        else if (nit) partes.push(consulta().in('nit', [...new Set([x.nit, nit, `${nit.slice(0, -1)}-${nit.slice(-1)}`])]).order(fechaC, { ascending: false }).limit(200));
+        const rs = await Promise.all(partes); if (t !== turno) return;
+        const mal = rs.find((y) => y.error); if (mal) { cuerpo.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(mal.error))}</p>`; return; }
+        const vistos = new Map(); rs.flatMap((y) => y.data || []).forEach((d) => vistos.set(d.id, d));
+        lista = [...vistos.values()].map((d) => ({ id: d.id, doc: [d.serie, cxp ? d.documento : d.numero_dte].filter(Boolean).join('-') || `${cxp ? 'Compra' : 'Interna'} ${d.numero}`, fecha: cxp ? d.fecha_documento : diaLocal(d.fecha_emision), nombre: (cxp ? d.proveedor_nombre : d.nombre) || '', total: num(cxp ? d.valor_total : d.total), saldo: num(cxp ? d.pendiente : d.saldo), sim: ctx.moneda(d.moneda_id)?.iso && ctx.moneda(d.moneda_id).iso !== 'GTQ' ? `${ctx.moneda(d.moneda_id).simbolo || '$'} ` : '' }))
+          .sort((a, c) => (sel.has(c.id) ? 1 : 0) - (sel.has(a.id) ? 1 : 0) || (c.saldo > 0 ? 1 : 0) - (a.saldo > 0 ? 1 : 0));
+        dibujar();
+      };
+      const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); boton?.isConnected && boton.focus(); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+      let espera; m.addEventListener('input', (e) => {
+        if (e.target.matches('[data-buscar]')) { texto = e.target.value; clearTimeout(espera); espera = setTimeout(leer, 350); }
+        if (e.target.matches('[data-monto]')) { sel.set(Number(e.target.dataset.monto), Math.max(0, r2(Number(e.target.value) || 0))); pie(); }
+      });
+      m.addEventListener('change', (e) => { if (!e.target.matches('[data-doc]')) return; const k = Number(e.target.dataset.doc); if (e.target.checked) sel.set(k, Math.max(0, r2(x.monto - suma()))); else sel.delete(k); dibujar(); });
+      m.addEventListener('click', async (e) => {
+        if (e.target === m) return cerrar();
+        const a = e.target.closest('[data-m]'); if (!a) return;
+        if (a.dataset.m === 'cerrar') return cerrar();
+        if (a.dataset.m === 'quitar' && !confirm('¿Quitar la aplicación de esta retención? El saldo de la factura vuelve a como estaba.')) return;
+        a.disabled = true;
+        const { error } = a.dataset.m === 'quitar' ? await sb.rpc('retencion_quitar', { p_retencion: id }) : await sb.rpc('retencion_aplicar', { p_retencion: id, p_docs: [...sel].filter(([, v]) => v > 0).map(([k, v]) => ({ id: k, monto: v })) });
+        if (error) { a.disabled = false; return window.FIN.aviso(window.UI.traducirError(error)); }
+        cerrar(); window.FIN.aviso(a.dataset.m === 'quitar' ? 'Aplicación quitada' : 'Retención aplicada'); await cargar();
+      });
+      document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-buscar]').focus(); pie(); await leer();
     }
     function armar() {
       const ok = (t) => f.tipo === 'TODAS' || f.tipo === t;
       const reg = D.compras.filter((c) => c.retIsr || c.retIva).flatMap((c) => [...(c.retIsr ? [{ tipo: 'ISR', monto: c.retIsr }] : []), ...(c.retIva ? [{ tipo: 'IVA', monto: c.retIva }] : [])]
-        .map((x) => ({ ...x, fecha: c.fechaRet || c.fecha, constancia: c.formulario, factura: `${c.serie}-${c.documento}`, nit: c.nit, nombre: c.nombre, base: c.bienes + c.servicios })));
+        .map((x) => ({ ...x, fecha: c.fechaRet || c.fecha, constancia: c.formulario, factura: `${c.serie}-${c.documento}`, nit: c.nit, nombre: c.nombre, base: c.bienes + c.servicios, compraId: c.id })));
       const car = (D.retCompras || []).map((x) => ({ ...x, factura: docsTxt(x.detalle) || [x.serie, x.numero].filter(Boolean).join('-') }));
       const compras = [...reg, ...car].filter((x) => ok(x.tipo)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
       const ventas = D.retenciones.filter((r) => ok(r.tipo)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
@@ -963,14 +1051,14 @@
     function cfgR() {
       const per = `${MES[f.mes - 1]} ${f.anio}`, filas = [];
       filas.push({ valores: [`COMPRAS · RETENCIONES EFECTUADAS A PROVEEDORES (${R.compras.length})`], tipo: 'grupo', combinar: true });
-      R.compras.forEach((x) => filas.push({ valores: [x.fecha ? fmt.fechaDia(x.fecha) : '', x.tipo, x.constancia || '', x.factura, x.nit, x.nombre, r2(x.base), r2(x.monto), x.cargada ? 'Archivo' : 'Compra'] }));
-      filas.push({ valores: ['Total retenido a proveedores', '', '', '', '', `ISR ${fmt.monto(R.cIsr)} · IVA ${fmt.monto(R.cIva)}`, '', r2(R.cIsr + R.cIva), ''], tipo: 'subtotal' });
+      R.compras.forEach((x) => filas.push({ valores: [x.fecha ? fmt.fechaDia(x.fecha) : '', x.tipo, x.constancia || '', x.factura, x.nit, x.nombre, r2(x.base), r2(x.monto), x.cargada ? 'Archivo' : 'Compra', rebaja(x, 'COMPRAS')?.t || ''] }));
+      filas.push({ valores: ['Total retenido a proveedores', '', '', '', '', `ISR ${fmt.monto(R.cIsr)} · IVA ${fmt.monto(R.cIva)}`, '', r2(R.cIsr + R.cIva), '', ''], tipo: 'subtotal' });
       filas.push({ valores: [`VENTAS · RETENCIONES RECIBIDAS DE CLIENTES (${R.ventas.length})`], tipo: 'grupo', combinar: true });
-      R.ventas.forEach((r) => filas.push({ valores: [r.fecha ? fmt.fechaDia(r.fecha) : '', r.tipo, r.constancia || '', r.documento, r.nit || '', r.nombre, r.base ? r2(r.base) : '', r2(r.monto), r.cargada ? 'Archivo' : 'Recibo'] }));
-      filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva), ''], tipo: 'subtotal' });
+      R.ventas.forEach((r) => filas.push({ valores: [r.fecha ? fmt.fechaDia(r.fecha) : '', r.tipo, r.constancia || '', r.documento, r.nit || '', r.nombre, r.base ? r2(r.base) : '', r2(r.monto), r.cargada ? 'Archivo' : 'Recibo', rebaja(r, 'VENTAS')?.t || ''] }));
+      filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva), '', ''], tipo: 'subtotal' });
       return { titulo: `Retenciones del período · ${per}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Retenciones', archivo: `retenciones_${f.anio}_${String(f.mes).padStart(2, '0')}`,
         parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Período: ${per}`, `Tipo: ${f.tipo === 'TODAS' ? 'IVA e ISR' : f.tipo}`],
-        columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 36), col('Base Q', 'monto', 13), col('Retenido Q', 'monto', 13), col('Origen', 'texto', 9)], filas,
+        columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 36), col('Base Q', 'monto', 13), col('Retenido Q', 'monto', 13), col('Origen', 'texto', 9), col('Saldo', 'texto', 11)], filas,
         graficas: [G().barras('Retenciones del período (Q)', [['Compras · ISR', R.cIsr], ['Compras · IVA', R.cIva], ['Ventas · ISR', R.vIsr], ['Ventas · IVA', R.vIva]].map(([e, v]) => ({ etiqueta: e, valor: r2(v), texto: q(v) })))] };
     }
     function tablaRet(cab, filas, vacio) {
@@ -1001,8 +1089,9 @@
     function pintar() {
       R = armar();
       const em = D.em || {};
-      const fc = R.compras.map((x) => `<tr>${td(x.fecha ? fmt.fechaDia(x.fecha) : '')}${tp(x.tipo, x)}${td(x.constancia || '—')}${celDoc(x.factura, x.detalle)}${td(x.nombre, 'sr-nom')}${mt(x.base)}${mt(x.monto)}</tr>${filaDet(x.detalle, 7)}`);
-      const fv = R.ventas.map((r) => `<tr>${td(r.fecha ? fmt.fechaDia(r.fecha) : '')}${tp(r.tipo, r)}${td(r.constancia || r.clase)}${celDoc(r.documento, r.detalle)}${td(r.nombre, 'sr-nom')}<td class="num">${r.pct ? `${r.pct} %` : ''}</td>${mt(r.monto)}</tr>${filaDet(r.detalle, 7)}`);
+      const fc = R.compras.map((x) => `<tr>${td(x.fecha ? fmt.fechaDia(x.fecha) : '')}${tp(x.tipo, x)}${td(x.constancia || '—')}${celDoc(x.factura || docsDe(x), x.detalle)}${td(x.nombre, 'sr-nom')}${mt(x.base)}${mt(x.monto)}${celRebaja(x, 'COMPRAS')}</tr>${filaDet(x.detalle, 8)}`);
+      const fv = R.ventas.map((r) => `<tr>${td(r.fecha ? fmt.fechaDia(r.fecha) : '')}${tp(r.tipo, r)}${td(r.constancia || r.clase)}${celDoc(r.documento || docsDe(r), r.detalle)}${td(r.nombre, 'sr-nom')}<td class="num">${r.pct ? `${r.pct} %` : ''}</td>${mt(r.monto)}${celRebaja(r, 'VENTAS')}</tr>${filaDet(r.detalle, 8)}`);
+      const porAplicar = (ls, s) => { const n = ls.filter((x) => rebaja(x, s)?.t === 'Por aplicar').length; return n ? ` · <b class="pc-rojo">${n} por aplicar</b>` : ''; };
       const pie = (isr, iva) => `<footer><span>TOTAL RETENIDO<small>ISR ${q(isr)} · IVA ${q(iva)}</small></span><b>${q(isr + iva)}</b></footer>`;
       const kp = (t, v, nota, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${q(v)}</b>${nota ? `<em>${nota}</em>` : ''}</div>`;
       const barraLotes = lotes.length ? `<div class="sr-lotes"><span><i class="ti ti-paperclip" aria-hidden="true"></i> Archivos cargados al período:</span>${lotes.map((l) => `<span class="sr-lote" title="${esc(`${l.por || ''} · ${l.en ? new Date(l.en).toLocaleString('es-GT') : ''}`)}"><b>${esc(l.archivo || 'archivo')}</b> ${l.n} retenciones (${l.compras} compras · ${l.ventas} ventas) · ${q(l.total)}${ctx.admin ? `<button type="button" class="sr-revertir" data-revertir="${l.lote}" title="Quitar todas las retenciones de este archivo"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir</button>` : ''}</span>`).join('')}</div>` : '';
@@ -1013,6 +1102,7 @@
         <div class="ec-kpis sl-kpis" style="--n:5">${kp('Compras · ISR retenido', R.cIsr, `entera vence ${ddmm(R.venceIsr)}`)}${kp('Compras · IVA retenido', R.cIva, em.agente_retencion_iva ? `RetenIVA vence ${ddmm(R.venceIva)}` : 'no es agente de IVA')}${kp('Ventas · ISR retenido', R.vIsr, 'acreditable al ISR')}${kp('Ventas · IVA retenido', R.vIva, 'resta en la liquidación del IVA', 'ec-fin')}
           <div class="ec-kpi sl-total"><small>A enterar a la SAT (compras)</small><b>${q(R.cIsr + R.cIva)}</b><em>ISR + IVA retenidos</em></div></div>
         ${D.falta512 && ctx.admin ? '<p class="pr-guia sr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Para adjuntar y cargar retenciones desde un archivo falta ejecutar en Supabase el script 512 (sat_retenciones_cargadas).</p>' : ''}
+        ${A?.falta && ctx.admin ? '<p class="pr-guia sr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Para rebajar las retenciones de las cuentas por pagar y por cobrar falta ejecutar en Supabase el script 609.</p>' : ''}
         ${rev || !ctx.admin ? '' : `<div class="sf-barra sr-barra"><span class="sf-barra-t"><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada</span>
           <a class="sf-pill ${pasos.abrir ? 'hecho' : ''}" href="${PORTAL_SAT_RET}" target="_blank" rel="noopener" data-accion="abrir" title="Agencia Virtual de la SAT › Retenciones (RetenIVA y Retenciones ISR) › Consulta de constancias, emitidas y recibidas"><span class="sf-n">${pasos.abrir ? '<i class="ti ti-check" aria-hidden="true"></i>' : 1}</span> Abrir Agencia Virtual <small>consulta de constancias</small></a>
           <button type="button" class="sf-pill ${pasos.fechas ? 'hecho' : ''}" data-accion="fechas" title="Copia las fechas del período para pegarlas en la consulta de constancias"><span class="sf-n">${pasos.fechas ? '<i class="ti ti-check" aria-hidden="true"></i>' : 2}</span> Copiar fechas <small>${fechasTxt()}</small></button>
@@ -1020,12 +1110,12 @@
           <span class="sf-barra-esp"></span>
           <button type="button" class="sf-pill" disabled title="Descarga automática con el web service del certificador, cuando esté disponible"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar de la SAT <small>COFIDI · próximamente</small></button></div>`}
         ${rev ? panelRevision() : `${barraLotes}<section class="sl-cols" style="--n:2">
-          <article class="sl-col sl-iva"><header><span class="sl-ic"><i class="ti ti-shopping-cart" aria-hidden="true"></i></span><div><b>Compras · retenciones efectuadas</b><small>A proveedores, por período de presentación · se enteran a la SAT</small></div></header>
-            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Factura'], ['Proveedor'], ['Base', 1], ['Retenido', 1]], fc, 'No hay retenciones efectuadas a proveedores en el período. Adjunta el archivo de constancias para cargarlas.')}</div>${pie(R.cIsr, R.cIva)}</article>
-          <article class="sl-col sl-iso"><header><span class="sl-ic"><i class="ti ti-file-invoice" aria-hidden="true"></i></span><div><b>Ventas · retenciones recibidas</b><small>De clientes (constancias, recibos y archivos) · se acreditan en la liquidación</small></div></header>
-            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Documento'], ['Cliente'], ['%', 1], ['Retenido', 1]], fv, 'No hay retenciones recibidas de clientes en el período. Adjunta el archivo de constancias para cargarlas.')}</div>${pie(R.vIsr, R.vIva)}</article>
+          <article class="sl-col sl-iva"><header><span class="sl-ic"><i class="ti ti-shopping-cart" aria-hidden="true"></i></span><div><b>Compras · retenciones efectuadas</b><small>A proveedores · rebajan la cuenta por pagar${porAplicar(R.compras, 'COMPRAS')}</small></div></header>
+            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Factura'], ['Proveedor'], ['Base', 1], ['Retenido', 1], ['Saldo']], fc, 'No hay retenciones efectuadas a proveedores en el período. Adjunta el archivo de constancias para cargarlas.')}</div>${pie(R.cIsr, R.cIva)}</article>
+          <article class="sl-col sl-iso"><header><span class="sl-ic"><i class="ti ti-file-invoice" aria-hidden="true"></i></span><div><b>Ventas · retenciones recibidas</b><small>De clientes · rebajan la cuenta por cobrar${porAplicar(R.ventas, 'VENTAS')}</small></div></header>
+            <div class="sl-lin">${tablaRet([['Fecha'], ['Tipo'], ['Constancia'], ['Documento'], ['Cliente'], ['%', 1], ['Retenido', 1], ['Saldo']], fv, 'No hay retenciones recibidas de clientes en el período. Adjunta el archivo de constancias para cargarlas.')}</div>${pie(R.vIsr, R.vIva)}</article>
         </section>`}
-        <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Compras: el ISR retenido se entera a la SAT dentro de los 10 días hábiles del mes siguiente y el IVA retenido (agentes de retención) por RetenIVA dentro de 15 días hábiles. Ventas: el IVA retenido por clientes resta en la liquidación del IVA y el ISR retenido se acredita al ISR. <i class="ti ti-paperclip" aria-hidden="true"></i> = cargada desde archivo.</p></div>`;
+        <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Compras: el ISR retenido se entera a la SAT dentro de los 10 días hábiles del mes siguiente y el IVA retenido (agentes de retención) por RetenIVA dentro de 15 días hábiles. Ventas: el IVA retenido por clientes resta en la liquidación del IVA y el ISR retenido se acredita al ISR. Saldo: indica si la retención ya rebajó la factura; en «Por aplicar» elige la factura. <i class="ti ti-paperclip" aria-hidden="true"></i> = cargada desde archivo.</p></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     async function adjuntar(lista) {
@@ -1098,7 +1188,9 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
         const faltan = [sinDetalle ? 'el detalle de retenciones (script 532)' : '', sinArchivo && rutas.size === 0 ? 'el PDF de la constancia (script 533)' : ''].filter(Boolean);
         if (faltan.length) setTimeout(() => window.FIN.aviso(`Se cargaron sin ${faltan.join(' ni ')}: falta ejecutarlo en Supabase.`), 2500);
       } catch (e) { ocupado = false; await sb.from('sat_retenciones_cargadas').delete().eq('lote', lote); return window.FIN.aviso(window.UI.traducirError(e)); }
-      ocupado = false; window.FIN.aviso(`${regs.length} retenciones cargadas`); await cargar();
+      ocupado = false; await cargar();
+      const mias = [...(D.retCompras || []), ...D.retenciones].filter((x) => x.lote === lote), sin = A?.falta ? 0 : mias.filter((x) => !A.docs.has(x.id)).length;
+      window.FIN.aviso(`${regs.length} retenciones cargadas${A?.falta ? '' : sin ? `: ${regs.length - sin} aplicadas a su factura y ${sin} por aplicar (elige la factura en la columna Saldo)` : ' y aplicadas a su factura'}`);
     }
     cont.addEventListener('change', (e) => {
       if (e.target.matches('[data-archivo]')) { const fl = [...(e.target.files || [])]; e.target.value = ''; if (fl.length) adjuntar(fl); return; }
@@ -1115,6 +1207,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       if (vr) { const x = rev?.filas[Number(vr.dataset.verRev)]; if (x?.fileObj) verArchivo(URL.createObjectURL(x.fileObj), x.fileObj.name, x.fileObj.type, true); return; }
       const va = e.target.closest('[data-ver-arch]');
       if (va) { const { data, error } = await sb.storage.from('sat-retenciones').createSignedUrl(va.dataset.verArch, 600); if (error || !data?.signedUrl) return window.FIN.aviso('No se pudo abrir el archivo de la constancia.'); verArchivo(data.signedUrl, va.dataset.nombre, /\.(jpe?g|png)$/i.test(va.dataset.verArch) ? 'image/' : 'application/pdf'); return; }
+      const ap = e.target.closest('[data-aplicar]'); if (ap) return abrirAplicar(Number(ap.dataset.aplicar), ap);
       const vd = e.target.closest('[data-ver-det]');
       if (vd) { const fd = vd.closest('tr').nextElementSibling; if (fd?.classList.contains('sr-det-fila')) { fd.hidden = !fd.hidden; vd.classList.toggle('abierto', !fd.hidden); } return; }
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgR(), ex.dataset.exp);
@@ -1122,7 +1215,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const bto = e.target.closest('[data-todas]'); if (bto && rev) { const [k, v] = bto.dataset.todas.split(':'); rev.filas.forEach((x) => { if (x.incluir || x.estado === 'NUEVA' || x.estado === 'OTRO MES') x[k] = v; }); rev.estado(); return pintar(); }
       const bm = e.target.closest('[data-mes]'); if (bm) { f.mes = Number(bm.dataset.mes); return cargar(); }
       const br = e.target.closest('[data-revertir]');
-      if (br) { const l = lotes.find((x) => x.lote === br.dataset.revertir); if (!l || !confirm(`¿Revertir la carga «${l.archivo}»?\n\nSe quitan sus ${l.n} retenciones (${q(l.total)}) del período ${MES[f.mes - 1]} ${f.anio}.`)) return;
+      if (br) { const l = lotes.find((x) => x.lote === br.dataset.revertir); if (!l || !confirm(`¿Revertir la carga «${l.archivo}»?\n\nSe quitan sus ${l.n} retenciones (${q(l.total)}) del período ${MES[f.mes - 1]} ${f.anio} y las facturas recuperan ese saldo.`)) return;
         const rs = await sb.from('sat_retenciones_cargadas').select('archivo_ruta').eq('lote', l.lote).eq('localidad_id', ctx.sel.loc);
         const { error } = await sb.from('sat_retenciones_cargadas').delete().eq('lote', l.lote).eq('localidad_id', ctx.sel.loc); if (error) return window.FIN.aviso(window.UI.traducirError(error));
         const rutasL = [...new Set((rs.data || []).map((r) => r.archivo_ruta).filter(Boolean))]; if (rutasL.length) await sb.storage.from('sat-retenciones').remove(rutasL);

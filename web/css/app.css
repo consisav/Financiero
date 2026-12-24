@@ -10981,3 +10981,13 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 
 .af-cat td.af-acc { white-space: nowrap; text-align: right; } .af-resp .pr-guia a { color: var(--acento); font-weight: 600; }
 .af-resp td select { width: 100%; min-width: 130px; max-width: 270px; } .af-resp td select[data-c="empleado_id"], .af-resp td select[data-c="puesto_id"] { min-width: 190px; } .af-resp td input[data-c="codigo"], .af-resp td input[data-c="telefono"] { width: 100px; min-width: 0 !important; }
+
+/* Retenciones: rebaja de cuentas por pagar y por cobrar */
+.sl-cols .sr-tabla th:nth-child(2) { width: 66px; } .sl-cols .sr-tabla th:nth-child(8) { width: 88px; } .sl-cols .sr-tabla th:nth-child(3), .sl-cols .sr-tabla th:nth-child(4) { width: 13%; }
+.sat-ret .sl-cols header small b { display: inline; font-size: inherit; }
+.sr-est-gris { background: color-mix(in srgb, var(--borde) 45%, transparent); color: var(--texto-suave, var(--suave)); }
+.sr-apl { border: 0; font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; } .sr-apl:hover { text-decoration: underline; }
+.sr-aplica { width: min(980px, 94vw) !important; } .sr-aplica .sl-det-t { min-height: 260px; }
+.sr-apl-b { padding: 8px 14px; border-bottom: 1px solid var(--borde); } .sr-apl-b input { width: 100%; height: 32px; border: 1px solid var(--borde); border-radius: 8px; padding: 0 10px; font: inherit; box-sizing: border-box; }
+.sr-aplica [data-monto] { width: 110px; height: 26px; text-align: right; border: 1px solid var(--borde); border-radius: 6px; padding: 0 6px; font: inherit; }
+.sr-apl-p { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--borde); } .sr-apl-p [data-suma] { margin-right: auto; }

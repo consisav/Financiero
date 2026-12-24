@@ -522,7 +522,7 @@
       const lista = cs || [];
       const { data: ab } = lista.length ? await sb.from('compra_abonos').select('compra_id, fecha, valor, origen, documento').in('compra_id', lista.map((c) => c.id)).lte('fecha', corte).order('fecha') : { data: [] };
       const mov = [...lista.map((c) => ({ fecha: c.fecha_documento, txt: `Compra ${c.numero} · ${docTxt(c)}`, vence: c.fecha_vencimiento, cargo: Number(c.neto) * aBase(c), abono: 0 })),
-        ...(ab || []).map((a) => { const c = lista.find((x) => x.id === a.compra_id); return { fecha: a.fecha, txt: `${a.origen === 'ANTICIPO' ? 'Anticipo' : a.origen === 'CHEQUE' ? 'Cheque' : 'Transferencia'} ${a.documento || ''} · compra ${c?.numero ?? ''}`, cargo: 0, abono: Number(a.valor) * (c ? aBase(c) : 1) }; })]
+        ...(ab || []).map((a) => { const c = lista.find((x) => x.id === a.compra_id); return { fecha: a.fecha, txt: `${a.origen === 'ANTICIPO' ? 'Anticipo' : a.origen === 'CHEQUE' ? 'Cheque' : a.origen === 'RETENCIÓN' ? 'Retención' : 'Transferencia'} ${a.documento || ''} · compra ${c?.numero ?? ''}`, cargo: 0, abono: Number(a.valor) * (c ? aBase(c) : 1) }; })]
         .sort((a, b) => a.fecha.localeCompare(b.fecha) || b.cargo - a.cargo);
       let s = 0;
       const filasEc = mov.map((x) => { s += x.cargo - x.abono; return `<tr><td>${esc(fmt.fechaDia(x.fecha))}</td><td>${esc(x.txt)}</td><td>${esc(fmt.fechaDia(x.vence || ''))}</td><td class="n">${x.cargo ? fmt.monto(x.cargo) : ''}</td><td class="n">${x.abono ? fmt.monto(x.abono) : ''}</td><td class="n">${fmt.monto(s)}</td></tr>`; }).join('');

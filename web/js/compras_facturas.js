@@ -340,7 +340,7 @@
                 <div class="cf-total"><dt>Total *</dt><dd><input type="number" step="0.01" min="0" name="valor_total" value="${esc(String(v.valor_total ?? ''))}" ${dis} aria-label="Total"></dd></div>
                 <div><dt>Base</dt><dd data-calc="base">${fmt.monto(k.base)}</dd></div>
                 <div class="cf-iva"><dt>IVA</dt><dd data-calc="iva">${fmt.monto(k.iva)}</dd></div>
-                <div class="cf-saldo"><dt>Saldo</dt><dd data-calc="saldo">${esc(sim)} ${fmt.monto(k.neto - pagado)}</dd></div>
+                <div class="cf-saldo"><dt>Saldo</dt><dd data-calc="saldo">${esc(sim)} ${fmt.monto(k.neto - pagado - retDe(v, k.neto))}</dd></div>
               </dl>
             </section>
               ${pal('PROV', 'ti-building-store', 'Proveedor', `
@@ -453,10 +453,11 @@
                   ${num('notas_credito', 'Notas de crédito')}${num('descuentos_nd', 'Descuentos ND')}
                   <div class="cc-calc"><span>Neto a pagar</span><b data-calc="neto">${esc(sim)} ${fmt.monto(k.neto)}</b></div>
                   <div class="cc-calc"><span>Pagado</span><b>${esc(sim)} ${fmt.monto(pagado)}</b></div>
+                  ${Number(c?.retenido) ? `<div class="cc-calc"><span>Retención</span><b>${esc(sim)} ${fmt.monto(c.retenido)}</b></div>` : ''}
                 </div>
                 <div class="pc-lineas"><table><thead><tr><th>Tipo</th><th>Número</th><th>Fecha</th><th>Cuenta</th><th>A favor de</th><th>Estado</th><th class="num">Abono</th><th class="num">Abono en la compra</th></tr></thead>
                   <tbody>${pagos.map((d) => { const m = d.movimientos_bancarios || {}; const cb = cuentas.find((x) => x.id === m.cuenta_bancaria_id); return `<tr class="${m.estado === 'ANULADO' ? 'pc-anulada' : ''}"><td>${m.tipo === 'CHEQUE' ? 'Cheque' : 'Transferencia'}</td><td class="fuerte">${esc(m.numero_documento || m.folio)}</td><td>${esc(fmt.fechaDia(m.fecha))}</td><td>${esc(cb ? cb.numero : '')}</td><td>${esc(m.deposito_por || '')}</td><td>${esc(m.estado || '')}</td><td class="num">${esc(simbolo(m.moneda_id))} ${fmt.monto(d.abono)}</td><td class="num">${esc(sim)} ${fmt.monto(d.abono_compra)}</td></tr>`; }).join('')
-                    + filasLiq() || '<tr><td colspan="8" class="tk-vacio">Sin pagos todavía: se paga en Caja y Bancos › Generación cheques o Generación transferencias.</td></tr>'}</tbody></table></div>
+                    + (Number(c?.retenido) ? `<tr><td>Retención</td><td class="fuerte">${esc(c.retencion_abono_documento || '')}</td><td>${esc(fmt.fechaDia(c.retencion_abono_fecha))}</td><td></td><td>SAT</td><td>APLICADA</td><td class="num"></td><td class="num">${esc(sim)} ${fmt.monto(c.retenido)}</td></tr>` : '') + filasLiq() || '<tr><td colspan="8" class="tk-vacio">Sin pagos todavía: se paga en Caja y Bancos › Generación cheques o Generación transferencias.</td></tr>'}</tbody></table></div>
                 ${abonosLiq.length ? `<p class="cc-ingreso"><i class="ti ti-info-circle" aria-hidden="true"></i> Los documentos «anterior» son la liquidación del sistema anterior (${abonosLiq.length}): se aplican al saldo hasta el neto de la compra.</p>` : ''}
               </div>
             </div>
@@ -655,15 +656,21 @@
       if (dup) ctx.pDet.querySelector('.modal-error').textContent = `Ese documento del proveedor ya está registrado en la compra ${dup.numero}.`;
     }
 
+    // Retención que rebaja el saldo (script 609): la guardada o, si se está cambiando, la escrita; nunca más que lo pendiente.
+    function retDe(v, neto) {
+      const val = (x) => (x?.retencion ? Number(x.retencion_valor || 0) : 0);
+      if (actual && (actual.retenido === undefined || val(v) === val(actual))) return Number(actual.retenido || 0);
+      return Math.max(0, Math.min(val(v), neto - Number(actual?.pagado || 0)));
+    }
     function actualizar(form) {
       const v = leer(form);
       const k = calcular(v);
       const sim = simbolo(v.moneda_id);
       const pon = (x, val, s = false) => { const b = form.querySelector(`[data-calc=${x}]`); if (b) b.textContent = `${s ? `${sim} ` : ''}${fmt.monto(val)}`; };
-      pon('idp', k.idp); pon('iva', k.iva); pon('base', k.base); pon('afecto', k.afecto); pon('neto', k.neto, true); pon('saldo', k.neto - (actual ? Number(actual.pagado) : 0), true);
+      pon('idp', k.idp); pon('iva', k.iva); pon('base', k.base); pon('afecto', k.afecto); pon('neto', k.neto, true); const sal = k.neto - (actual ? Number(actual.pagado) : 0) - retDe(v, k.neto); pon('saldo', sal, true);
       pon('subtotal', subtotal()); pon('subtotal2', subtotal());
       { const r = resumenCf(v); form.querySelectorAll('[data-pal-res]').forEach((e) => { e.textContent = r[e.dataset.palRes] || ''; }); }
-      { const ft = form.querySelector('[data-franja=total]'), fs = form.querySelector('[data-franja=saldo]'); if (ft) ft.textContent = `${sim} ${fmt.monto(v.valor_total || 0)}`; if (fs) fs.textContent = fmt.monto(k.neto - (actual ? Number(actual.pagado) : 0)); }
+      { const ft = form.querySelector('[data-franja=total]'), fs = form.querySelector('[data-franja=saldo]'); if (ft) ft.textContent = `${sim} ${fmt.monto(v.valor_total || 0)}`; if (fs) fs.textContent = fmt.monto(sal); }
       form.querySelector('[data-calc-caja=afecto]')?.classList.toggle('cc-mal', k.afecto < 0);
       if (!editable()) return;
       form.elements.inguat.disabled = !v.aplica_inguat;
@@ -686,6 +693,7 @@
       const ret = fmt.redondear(v.retencion_valor * cambio);
       const subtotalQ = fmt.redondear(total - iva);
       let aviso = '';
+      const cuentaRetencion = () => { const rs = contables.filter((x) => x.movimiento && /RETENCI/i.test(x.nombre)); return rs.find((x) => /ISR/i.test(x.nombre) && /PAGAR/i.test(x.nombre)) || rs.find((x) => /ISR/i.test(x.nombre)) || rs[0]; };
       // Activo fijo: el costo va a la cuenta de activos fijos de la integración contable, no a la de mercadería o gasto.
       let ctaActivo = null;
       if (esActivo(v)) {
@@ -697,6 +705,13 @@
         if (!data?.length) { error.textContent = 'La transacción no tiene cuentas: defínelas en Objetos contables · Transacciones.'; return; }
         const monto = (op) => op === 'TOTAL' ? total : op === 'SUBTOTAL' ? subtotalQ : op === 'IMPUESTO' ? iva : 0;
         lineas = data.map((t) => { const c = ctaActivo && t.operacion === 'SUBTOTAL' && t.naturaleza === 'D' ? ctaActivo : contable(t.cuenta_id); const m = monto(t.operacion); return { cuenta_id: c && c.movimiento ? c.id : null, codigo: c ? c.codigo : '', centro_id: t.centro_id || null, debe: t.naturaleza === 'D' ? m : 0, haber: t.naturaleza === 'H' ? m : 0 }; });
+        // La retención no se le debe al proveedor: sale de la cuenta por pagar y va a la cuenta de retenciones.
+        const iPagar = data.findIndex((t) => t.operacion === 'TOTAL' && t.naturaleza === 'H');
+        if (ret && iPagar >= 0 && !lineas.some((x) => /RETENCI/i.test(contable(x.cuenta_id)?.nombre || ''))) {
+          const retCta = cuentaRetencion();
+          if (retCta) { lineas[iPagar].haber = fmt.redondear(lineas[iPagar].haber - ret); lineas.push({ cuenta_id: retCta.id, codigo: retCta.codigo, centro_id: null, debe: 0, haber: ret }); }
+          else aviso = 'No hay una cuenta de retenciones en el catálogo: la retención quedó en la cuenta por pagar; ajústala con «Línea».';
+        }
       } else {
         const p = proveedor(v.proveedor_id);
         const gasto = ctaActivo || (p?.cuenta_gasto_id ? contable(p.cuenta_gasto_id) : null);
@@ -718,7 +733,7 @@
         if (iva) nuevas.push({ cuenta_id: ivaCta.id, codigo: ivaCta.codigo, centro_id: null, debe: iva, haber: 0 });
         nuevas.push({ cuenta_id: pagar.id, codigo: pagar.codigo, centro_id: null, debe: 0, haber: fmt.redondear(total - ret) });
         if (ret) {
-          const retCta = contables.find((x) => x.movimiento && /RETENCI/i.test(x.nombre));
+          const retCta = cuentaRetencion();
           if (!retCta) { aviso = 'No hay una cuenta de retenciones en el catálogo: la retención quedó en la cuenta por pagar; ajústala con «Línea».'; nuevas[nuevas.length - 1].haber = total; }
           else nuevas.push({ cuenta_id: retCta.id, codigo: retCta.codigo, centro_id: null, debe: 0, haber: ret });
         }

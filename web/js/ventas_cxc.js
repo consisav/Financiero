@@ -288,7 +288,7 @@
       const mov = [
         ...lista.map((x) => ({ fecha: diaLocal(x.fecha_emision), txt: `Factura ${docTxt(x)}`, vence: estimada(x), cargo: Number(x.total), abono: Number(x.monto_retencion_iva || 0) + Number(x.monto_retencion_isr || 0) })),
         ...notas.map((n) => ({ fecha: diaLocal(n.fecha_emision), txt: `Nota de ${n.tipo.toLowerCase()} ${n.serie ? `${n.serie}-${n.numero_dte || ''}` : n.numero} · factura ${docTxt(fac(n.factura_id) || {})}`, cargo: n.tipo === 'DÉBITO' ? Number(n.valor) : 0, abono: n.tipo === 'DÉBITO' ? 0 : Number(n.valor) })),
-        ...pagos.map((p) => ({ fecha: diaLocal(p.fecha), txt: `${p.recibos_venta ? `Recibo ${p.recibos_venta.serie || ''}-${p.recibos_venta.numero || ''}` : `Cobro ${p.forma || ''} ${p.documento || ''}`} · factura ${docTxt(fac(p.factura_id) || {})}`, cargo: 0, abono: Number(p.valor) }))
+        ...pagos.map((p) => ({ fecha: diaLocal(p.fecha), txt: `${p.recibos_venta ? `Recibo ${p.recibos_venta.serie || ''}-${p.recibos_venta.numero || ''}` : `${p.forma === 'RETENCIÓN' ? 'Retención' : `Cobro ${p.forma || ''}`} ${p.documento || ''}`} · factura ${docTxt(fac(p.factura_id) || {})}`, cargo: 0, abono: Number(p.valor) }))
       ].sort((a, b) => a.fecha.localeCompare(b.fecha) || b.cargo - a.cargo);
       let s = 0;
       const filasEc = mov.map((x) => { s += x.cargo - x.abono; return `<tr><td>${esc(fmt.fechaDia(x.fecha))}</td><td>${esc(x.txt)}</td><td>${esc(fmt.fechaDia(x.vence || ''))}</td><td class="n">${x.cargo ? fmt.monto(x.cargo) : ''}</td><td class="n">${x.abono ? fmt.monto(x.abono) : ''}</td><td class="n">${fmt.monto(s)}</td></tr>`; }).join('');

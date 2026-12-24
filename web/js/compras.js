@@ -203,7 +203,7 @@
               <div class="bc-saldos">
                 <div><span>Neto</span><b data-neto>${esc(sim)} ${fmt.monto(neto)}</b></div>
                 <div><span>Pagado</span><b>${esc(sim)} ${fmt.monto(pagado)}</b></div>
-                <div class="bc-pend"><span>Pendiente liq.</span><b data-pendiente>${esc(sim)} ${fmt.monto(neto - pagado)}</b></div>
+                <div class="bc-pend"><span>Pendiente liq.</span><b data-pendiente>${esc(sim)} ${fmt.monto(neto - pagado - Number(c?.retenido || 0))}</b></div>
               </div>
             </section>
             <section class="bm-bloque bc-pago">
@@ -318,7 +318,7 @@
       const neto = fmt.redondear(v.valor_total - v.bonificaciones - v.notas_credito - v.descuentos_nd);
       const sim = simbolo(v.moneda_id);
       form.querySelector('[data-neto]').textContent = `${sim} ${fmt.monto(neto)}`;
-      form.querySelector('[data-pendiente]').textContent = `${sim} ${fmt.monto(neto - (actual ? Number(actual.pagado) : 0))}`;
+      form.querySelector('[data-pendiente]').textContent = `${sim} ${fmt.monto(neto - (actual ? Number(actual.pagado) + Number(actual.retenido || 0) : 0))}`;
     }
 
     // Detalle contable desde la transacción, sobre el valor total en quetzales.
@@ -411,7 +411,7 @@
         <div class="cab">
           <div><b>Proveedor</b>${esc([c.proveedor_codigo, c.proveedor_nombre].filter(Boolean).join(' · '))}</div><div><b>NIT</b>${esc(c.nit || '')}</div><div><b>Fecha documento</b>${esc(fmt.fechaDia(c.fecha_documento))}</div><div><b>Fecha ingreso</b>${esc(fmt.fechaDia(c.fecha_ingreso))}</div>
           <div><b>Valor total</b>${esc(sim)} ${fmt.monto(c.valor_total)}</div><div><b>Bonificaciones</b>${fmt.monto(c.bonificaciones)}</div><div><b>Notas de crédito</b>${fmt.monto(c.notas_credito)}</div><div><b>Descuentos ND</b>${fmt.monto(c.descuentos_nd)}</div>
-          <div><b>Neto</b>${esc(sim)} ${fmt.monto(c.neto)}</div><div><b>Pagado</b>${fmt.monto(c.pagado)}</div><div><b>Pendiente</b>${fmt.monto(c.pendiente)}</div><div><b>Forma de pago</b>${esc(c.forma_pago)}</div>
+          <div><b>Neto</b>${esc(sim)} ${fmt.monto(c.neto)}</div><div><b>Pagado</b>${fmt.monto(c.pagado)}</div>${Number(c.retenido) ? `<div><b>Retención</b>${fmt.monto(c.retenido)}</div>` : ''}<div><b>Pendiente</b>${fmt.monto(c.pendiente)}</div><div><b>Forma de pago</b>${esc(c.forma_pago)}</div>
           <div style="grid-column:1/-1"><b>Descripción</b>${esc(c.descripcion || '')}</div></div>
         ${lineas.length ? `<h3>Detalle contable</h3><table><thead><tr><th>Cuenta</th><th>Nombre</th><th class="n">Debe</th><th class="n">Haber</th></tr></thead><tbody>${lineas.map((l) => { const k = contable(l.cuenta_id); return `<tr><td>${esc(k?.codigo || '')}</td><td>${esc(k?.nombre || '')}</td><td class="n">${l.debe ? fmt.monto(l.debe) : ''}</td><td class="n">${l.haber ? fmt.monto(l.haber) : ''}</td></tr>`; }).join('')}</tbody></table>` : ''}
         <div class="firmas"><div>Elaboró</div><div>Revisó</div><div>Autorizó</div></div>`);
