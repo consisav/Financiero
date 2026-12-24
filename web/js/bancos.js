@@ -122,8 +122,19 @@
     // Cuentas bancarias y cuentas contables de movimiento de la localidad.
     ctx.cuentasBancarias = async function (loc = seleccion.loc) {
       if (!loc) return [];
-      const { data } = await sb.from('cuentas_bancarias').select('*').eq('localidad_id', loc).order('banco_id').order('numero');
-      return data || [];
+      const [{ data }, ch] = await Promise.all([
+        sb.from('cuentas_bancarias').select('*').eq('localidad_id', loc).order('banco_id').order('numero'),
+        sb.rpc('chequeras_localidad', { p_localidad: loc })
+      ]);
+      // Chequera según los cheques emitidos (script 599); sin el script queda el contador guardado.
+      const uso = new Map((Array.isArray(ch?.data) ? ch.data : []).map((x) => [x.cuenta_id, x]));
+      return (data || []).map((c) => uso.has(c.id) ? { ...c, cheques_utilizados: uso.get(c.id).utilizados, cheque_siguiente: uso.get(c.id).siguiente } : c);
+    };
+    // Siguiente cheque de la cuenta y cuántos quedan de ahí al final de la chequera.
+    ctx.chequera = (cb) => {
+      if (!cb || cb.cheque_inicial == null || cb.cheque_final == null) return null;
+      const siguiente = Number(cb.cheque_siguiente ?? Number(cb.cheque_inicial) + Number(cb.cheques_utilizados || 0));
+      return { siguiente, disponibles: Math.max(0, Number(cb.cheque_final) - siguiente + 1), minimo: Number(cb.minimo_cheques || 0) };
     };
     ctx.cuentasContables = async function (loc = seleccion.loc) {
       if (!loc) return [];
@@ -458,7 +469,7 @@
                 <legend><i class="ti ti-writing" aria-hidden="true"></i> Chequera</legend>
                 <label class="campo"><span>Cheque inicial</span><input type="number" min="1" name="cheque_inicial" value="${v.cheque_inicial ?? ''}" ${dis}></label>
                 <label class="campo"><span>Cheque final</span><input type="number" min="1" name="cheque_final" value="${v.cheque_final ?? ''}" ${dis}></label>
-                <label class="campo"><span>Utilizados</span><input type="number" min="0" name="cheques_utilizados" value="${v.cheques_utilizados ?? 0}" ${dis}></label>
+                <div class="ta-auto" title="Cheques emitidos de esta chequera, activos y anulados"><span>Utilizados</span><b>${Number(v.cheques_utilizados || 0)}</b></div>
                 <label class="campo"><span>Mínimo</span><input type="number" min="0" name="minimo_cheques" value="${v.minimo_cheques ?? 0}" ${dis}></label>
                 <div class="ta-auto"><span>No. cheques</span><b data-ncheques>${nCheques}</b></div>
                 <div class="ta-auto ${disponibles <= Number(v.minimo_cheques || 0) && nCheques ? 'ts-alerta' : ''}"><span>Disponibles</span><b data-disponibles>${disponibles}</b></div>
@@ -484,7 +495,7 @@
       return {
         numero: el.numero.value.trim(), nombre: el.nombre.value.trim(), moneda_id: Number(el.moneda_id.value),
         saldo_minimo: num('saldo_minimo') || 0, saldo_inicial: num('saldo_inicial') || 0, fecha_saldo_inicial: el.fecha_saldo_inicial.value || window.BANCOS.fmt.hoy(),
-        cheque_inicial: num('cheque_inicial'), cheque_final: num('cheque_final'), cheques_utilizados: num('cheques_utilizados') || 0, minimo_cheques: num('minimo_cheques') || 0,
+        cheque_inicial: num('cheque_inicial'), cheque_final: num('cheque_final'), minimo_cheques: num('minimo_cheques') || 0,
         reporte: el.reporte.value.trim() || null, cuenta_id: cc ? cc.id : perdida ? cuentaActual.cuenta_id : null, activo: el.activo.checked, _codigo: el.cuenta.value.trim()
       };
     }
@@ -551,11 +562,11 @@
         const cc = contables.find((x) => x.codigo === e.target.value.trim());
         form.querySelector('[data-nombre-cuenta]').innerHTML = cc ? (cc.movimiento ? esc(cc.nombre) : '<span class="pc-error">Agrupa a otras cuentas: usa una de movimiento</span>') : e.target.value.trim() ? '<span class="pc-error">No existe en el catálogo</span>' : '';
       }
-      if (['cheque_inicial', 'cheque_final', 'cheques_utilizados', 'minimo_cheques'].includes(e.target.name)) {
+      if (['cheque_inicial', 'cheque_final', 'minimo_cheques'].includes(e.target.name)) {
         const d = leer(form);
         const n = d.cheque_inicial && d.cheque_final ? d.cheque_final - d.cheque_inicial + 1 : 0;
         form.querySelector('[data-ncheques]').textContent = Math.max(0, n);
-        form.querySelector('[data-disponibles]').textContent = Math.max(0, n - d.cheques_utilizados);
+        form.querySelector('[data-disponibles]').textContent = Math.max(0, n - Number(cuentaActual?.cheques_utilizados || 0));
       }
     });
     cont.addEventListener('click', async (e) => {

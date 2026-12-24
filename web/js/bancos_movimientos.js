@@ -111,11 +111,7 @@
     const editable = () => ctx.admin && (!actual || (actual.estado === 'ACTIVO' && modificando));
     const contabilizado = () => !!actual?.partida_id;
     // Chequera de la cuenta bancaria: número del siguiente cheque y cheques disponibles.
-    const chequera = (cb) => {
-      if (!cb || cb.cheque_inicial == null || cb.cheque_final == null) return null;
-      const siguiente = Number(cb.cheque_inicial) + Number(cb.cheques_utilizados || 0);
-      return { siguiente, disponibles: Math.max(0, Number(cb.cheque_final) - siguiente + 1), minimo: Number(cb.minimo_cheques || 0) };
-    };
+    const chequera = (cb) => ctx.chequera(cb);
     let modoCheque = 'ambos';      // impresión: cheque y voucher, solo cheque o solo voucher
 
     function pintarFiltros() {

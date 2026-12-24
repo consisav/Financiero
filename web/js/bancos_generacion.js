@@ -80,9 +80,7 @@
         return [...mapa.values()].sort((a, b) => a.proveedor.localeCompare(b.proveedor, 'es') || (a.clave < b.clave ? -1 : 1));
       }
       function chequera(cb = cuentaPago()) {
-        if (!cb || cb.cheque_inicial == null || cb.cheque_final == null) return null;
-        const siguiente = Number(cb.cheque_inicial) + Number(cb.cheques_utilizados || 0);
-        return { siguiente, disponibles: Math.max(0, Number(cb.cheque_final) - siguiente + 1) };
+        return ctx.chequera(cb);
       }
       // Número propuesto de cada compra marcada (cheque) o «Lote» (transferencia).
       function propuestos() {
