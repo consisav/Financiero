@@ -11135,3 +11135,12 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 }
 .dr-gl-nota { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 7px 10px; border-radius: 8px; background: #eef2f8; font-size: 13px; } .dr-gl-nota span { flex: 1 1 200px; } .dr-gl-nota.mal { background: #fdeaea; color: #8d1f1f; }
 .dr-gl .pc-marca.dr-gl-sal { background: #e3ecfb; color: #1d4f9e; }
+
+/* Tiempos de recorrido (script 625) */
+.dr-tr td.dr-tr-l { white-space: normal; line-height: 1.25; min-width: 230px; } .dr-tr .dr-gl-tabla th, .dr-tr .dr-gl-tabla td { padding: 4px 6px; } .dr-tr td.dr-tr-l b { display: block; font-weight: 600; } .dr-tr td.dr-tr-l small { color: var(--suave); }
+.dr-tr .dr-gl-d > .dr-gl-tabla { max-height: none; flex: 0 1 auto !important; } .dr-tr .dr-gl-tabla thead th { text-align: center; } .dr-tr .dr-gl-tabla thead th:nth-child(2) { text-align: left; }
+.dr-tr .dr-gl-t { flex-wrap: wrap; } .dr-tr-ok { color: #1f7a58; } .dr-tr-o { color: var(--suave); } .dr-tr-sig td { background: #eef4fd; } .dr-tr-n { margin: 0; font-size: 12px; color: var(--suave); }
+.dr-tr-i { display: flex; flex-direction: column; gap: 6px; min-height: 0; } .dr-tr-i h4 { margin: 4px 0 0; font-size: 14px; } .dr-tr-i p { margin: 0; } .dr-tr-i .dr-gl-tabla { max-height: 210px; overflow: auto; }
+.dr-tr-inc { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; } .dr-tr-inc .campo { margin: 0; flex: 1 1 130px; } .dr-tr-inc .campo.dr-tr-2 { flex: 2 1 260px; }
+.dr-p-t { display: block; font-size: 12px; color: #1d4f9e; } .dr-p-vuelta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 6px 10px; font-size: 12.5px; }
+@media (max-width: 900px) { .dr-tr .dr-gl-tabla table { min-width: 1080px; } .dr-tr-i .dr-gl-tabla { overflow-x: auto; } .dr-tr-i .dr-gl-tabla table { min-width: 820px; } }

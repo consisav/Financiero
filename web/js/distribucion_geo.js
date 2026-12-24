@@ -163,7 +163,7 @@
         const u = await window.UBICAR(); miPos = { lat: u.latitude, lng: u.longitude, hora: hora(new Date().toISOString()) }; boton.textContent = 'Guardando…';
         const { data, error: e } = await sb.rpc('dr_marcaje_usuario', { p_localidad: ctx.sel.loc, p_latitud: u.latitude, p_longitud: u.longitude, p_precision: Math.round(u.accuracy * 10) / 10, p_tipo: tipo });
         if (e) msj = nota = /dr_marcaje_usuario/.test(e.message || '') ? 'Falta instalar el script 624 en Supabase para marcar entrada o salida.' : err(e);
-        else { miPos = null; propio = data.id; celSel = null; enlace = null; f.fecha = D.hoy(); const i = cont.querySelector('[name=fecha]'); if (i) i.value = f.fecha; msj = `${TIPO[tipo][0]} marcada a las ${hora(data.en)}`; }
+        else { miPos = null; propio = data.id; celSel = null; enlace = null; f.fecha = D.hoy(); const i = cont.querySelector('[name=fecha]'); if (i) i.value = f.fecha; msj = `${TIPO[tipo][0]} marcada a las ${hora(data.en)}${data.siguiente?.llegada ? ` · Siguiente: ${data.siguiente.cliente}, llegada estimada ${hora(data.siguiente.llegada)}` : ''}`; }
       } catch (e) { msj = nota = err(e); }
       boton.disabled = false; boton.innerHTML = texto; ocupado = false;
       await refrescar(); aviso(msj);

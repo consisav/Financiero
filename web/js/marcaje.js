@@ -14,9 +14,9 @@
   }
   function mostrar(clase, titulo, ...lineas) { const e = $('res'); e.className = `r ${clase}`; e.replaceChildren(nodo('b', titulo), ...lineas.filter(Boolean).map((x) => nodo('div', x))); e.hidden = false; }
   function pintar(d) {
-    if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('botones').hidden = $('nota').hidden = $('hoy').hidden = true; return; }
+    if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('botones').hidden = $('aviso').hidden = $('nota').hidden = $('hoy').hidden = true; return; }
     $('nombre').textContent = `Hola, ${d.nombre}`; $('sub').textContent = `Celular terminado en ${d.celular}`;
-    $('botones').hidden = $('nota').hidden = false; $('hoy').hidden = !d.marcajes.length;
+    $('botones').hidden = $('aviso').hidden = $('nota').hidden = false; $('hoy').hidden = !d.marcajes.length;
     dibujar(d.marcajes);
     $('lista').replaceChildren(...d.marcajes.map((m) => { const li = document.createElement('li'); li.append(nodo('b', hora(m.en)), nodo('span', m.cliente || 'Sin ruta'), nodo('span', `${tipoDe(m)}${T[m.resultado]?.[0] || m.resultado}${m.distancia != null ? ` · ${metros(m.distancia)}` : ''}`)); return li; }));
   }
@@ -49,12 +49,17 @@
       const u = await window.UBICAR(); b.textContent = 'Guardando…';
       dibujar([{ latitud: u.latitude, longitud: u.longitude }]);
       const d = await llamar('dr_marcaje_registrar', { p_token: clave, p_latitud: u.latitude, p_longitud: u.longitude, p_precision: Math.round(u.accuracy * 10) / 10, p_tipo: tipo }), t = T[d.resultado] || [d.resultado, 'av'];
-      mostrar(t[1], `${hora(d.en)} · ${tipoDe(d)}${t[0]}`, d.cliente ? `${d.resultado === 'EN EL LUGAR' ? '' : 'Cliente más cercano: '}${d.cliente}, a ${metros(d.distancia)}` : 'No tienes un viaje en ruta en este momento.', d.resultado === 'GPS IMPRECISO' ? 'Sal a un lugar abierto y marca de nuevo.' : '', `Precisión del GPS: ±${Math.round(u.accuracy)} m`);
+      mostrar(t[1], `${hora(d.en)} · ${tipoDe(d)}${t[0]}`, d.cliente ? `${d.resultado === 'EN EL LUGAR' ? '' : 'Cliente más cercano: '}${d.cliente}, a ${metros(d.distancia)}` : 'No tienes un viaje en ruta en este momento.', d.resultado === 'GPS IMPRECISO' ? 'Sal a un lugar abierto y marca de nuevo.' : '', `Precisión del GPS: ±${Math.round(u.accuracy)} m`, d.siguiente?.llegada ? `Siguiente: ${d.siguiente.cliente}, llegada estimada ${hora(d.siguiente.llegada)}` : '');
       dibujar([{ ...d, latitud: u.latitude, longitud: u.longitude }]);
       if (navigator.vibrate) navigator.vibrate(120);
       try { pintar(await llamar('dr_marcaje_datos', { p_token: clave })); $('mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { /* el marcaje ya quedó guardado */ }
     } catch (e) { mostrar('mal', 'No se marcó', e.message); }
     todos.forEach((x) => { x.disabled = false; }); b.textContent = texto;
+  });
+  $('inc-enviar').addEventListener('click', async () => {
+    const b = $('inc-enviar'); b.disabled = true;
+    try { const d = await llamar('dr_marcaje_incidente', { p_token: clave, p_tipo: $('inc-tipo').value, p_minutos: Number($('inc-min').value) }); $('aviso').open = false; mostrar('ok', 'Aviso enviado', `Nueva llegada estimada a ${d.cliente}: ${hora(d.llegada)}`); } catch (e) { mostrar('mal', 'No se envió', e.message); }
+    b.disabled = false; $('res').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   addEventListener('hashchange', () => location.reload());
   llamar('dr_marcaje_datos', { p_token: clave }).then(pintar).catch((e) => { $('sub').textContent = e.message; });

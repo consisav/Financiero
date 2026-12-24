@@ -1193,7 +1193,7 @@
   "puntos": [
    "Diseño de cada ruta: bodega de salida, vehículo, piloto, ayudante, días de visita, hora de salida y paradas (puntos de entrega) en orden, dibujadas en el mapa.",
    "«Optimizar recorrido» ordena las paradas para recorrer la menor distancia (vecino más cercano desde la bodega y mejora 2-opt) y muestra el ahorro en km.",
-   "Distancia estimada = distancia en línea recta × 1.35 (rodeo por calles); tiempo = distancia a 25 km/h + los minutos de servicio de cada parada.",
+   "Distancia estimada = distancia en línea recta × 1.35 (rodeo por calles). Tiempo = minutos de cada tramo (los de la IA si ya se calcularon; si no, a 25 km/h) + los minutos de servicio de cada parada.",
    "Al guardar quedan grabados la distancia y el tiempo estimados: el Tablero de distribución usa ese tiempo para calcular los atrasos de los viajes."
   ],
   "pasos": [
@@ -1206,6 +1206,7 @@
    "Agrega paradas desde la lista de la derecha: filtra con «Todas las zonas» o «Buscar cliente…» y toca cada punto, o presiona «Todos» para agregar los filtrados.",
    "Ordena con las flechas subir y bajar, quita con la X, o presiona «Optimizar recorrido».",
    "Revisa Paradas, Distancia estimada, Tiempo estimado, Sin ubicación y Ahorro de la optimización.",
+   "Cada parada muestra sus minutos desde el punto anterior y su hora de llegada. Con la ruta guardada, presiona «Tiempos con IA» para estimarlos según la hora y el día; valen 30 días.",
    "Presiona «Guardar ruta»; con «PDF» o «Excel» sacas el recorrido con km por tramo y hora estimada de llegada."
   ],
   "nota": "Para optimizar se necesitan al menos dos paradas con ubicación; las que no tienen GPS van al final ordenadas por zona. Si la bodega no tiene ubicación se optimiza desde la primera parada (ubícala para un resultado exacto). Los cambios de la ruta no modifican los viajes ya generados. Una ruta con viajes no se elimina: márcala inactiva.",
@@ -2683,6 +2684,7 @@
    "Para marcar con el celular: presiona «Marcajes del celular», elige la persona, escribe su número y presiona «Guardar celular».",
    "Presiona «Crear enlace» y luego «Enviar por WhatsApp» o «Copiar». El enlace completo solo se muestra en ese momento.",
    "La persona abre el enlace, toca «Marcar entrada» al llegar o «Marcar salida» al irse, y permite el GPS. El marcaje aparece en la lista y en el mapa con su tipo.",
+   "Al marcar, el celular dice cuál es el siguiente punto y su llegada estimada. Con «Avisar de un atraso en la ruta» la persona informa tráfico, un accidente o un bloqueo, y las llegadas se recalculan.",
    "Si entras al sistema desde tu celular, presiona «Marcar entrada» o «Marcar salida»: guarda dónde estás con la hora actual y lo muestra en el mapa. Queda a nombre de la persona ligada a tu usuario, con su celular asignado."
   ],
   "nota": "Solo se validan viajes cerrados. Un viaje validado no se procesa de nuevo hasta usar «Quitar validación». Las señales con precisión peor que 100 m no cuentan.",
@@ -2777,6 +2779,79 @@
       "Botón",
       "",
       "Los usuarios sin persona ligada marcan a nombre de esa persona DEMO; al quitarla, cada uno marca con su usuario."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-tiempos": {
+  "puntos": [
+   "Muestra cada tramo del viaje, de un punto al siguiente, con tres horas: la original, la estimada (recalculada) y la real.",
+   "La hora original sale de la hora de salida de la ruta. La estimada se recalcula sola en cada Entrada y Salida que se marca. La real es la hora marcada.",
+   "Los minutos estimados salen de la IA, del historial real de {empresa} o, si no hay ninguno, de la distancia a 25 km/h. A ellos se suman los incidentes confirmados.",
+   "Quedan guardados los tiempos estimados, los reales y cada recálculo. El tráfico en vivo de Google Maps solo se muestra: sus condiciones no permiten guardarlo."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Operación › Tiempos de recorrido y elige la «Empresa» ({empresa}) y la «Fecha».",
+   "Toca un viaje de la lista: a la derecha se ven sus tramos con las horas de salida y de llegada.",
+   "Presiona «Calcular con IA» para estimar los minutos según la hora y el día, y buscar accidentes, bloqueos y obras publicados. Tarda de 1 a 2 minutos.",
+   "Revisa los incidentes que encontró la IA: abre «Ver la noticia» y presiona «Confirmar» o «Descartar». Solo los confirmados suman minutos.",
+   "Para agregar un incidente tú mismo, elige el «Tipo» y el «Tramo afectado», escribe los «Minutos de más» y presiona «Agregar incidente».",
+   "Presiona «Tráfico en vivo» para ver los minutos de Google Maps en este momento, junto a los tuyos.",
+   "Cuando el piloto marca «Marcar entrada» o «Marcar salida» en su celular, se guarda la hora real y se recalcula lo que falta.",
+   "Usa «PDF» o «Excel» para sacar todos los viajes del día con sus tiempos originales, estimados y reales."
+  ],
+  "nota": "Marca siempre la Entrada y la Salida: si falta la Salida, no se puede saber cuánto duró el traslado y queda vacío. Los viajes despachados antes de instalar esta opción no tienen tramos.",
+  "elementos": [
+   {
+    "grupo": "Tramos del viaje",
+    "filas": [
+     [
+      "Hora de salida · Estimada / Real",
+      "Columna",
+      "08:21 · 08:25",
+      "Hora calculada y hora marcada con Salida."
+     ],
+     [
+      "Hora de llegada · Original / Estimada / Real",
+      "Columna",
+      "08:32 · 08:40 · 08:43",
+      "Plan inicial, último recálculo y hora marcada con Entrada."
+     ],
+     [
+      "Minutos de traslado",
+      "Columna",
+      "11 · 15 · 18",
+      "Minutos originales, estimados y reales entre los dos puntos."
+     ],
+     [
+      "Diferencia",
+      "Columna",
+      "+3 min",
+      "Minutos reales menos los estimados."
+     ],
+     [
+      "Atención",
+      "Columna",
+      "9",
+      "Minutos que la persona estuvo con el cliente."
+     ]
+    ]
+   },
+   {
+    "grupo": "Incidentes en la ruta",
+    "filas": [
+     [
+      "Confirmar / Descartar / Ya terminó",
+      "Botón",
+      "",
+      "Decide si el incidente suma minutos; al terminar deja de sumarlos."
+     ],
+     [
+      "Agregar incidente",
+      "Botón",
+      "",
+      "Suma los minutos al tramo elegido y recalcula las llegadas."
      ]
     ]
    }

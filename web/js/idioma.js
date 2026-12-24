@@ -21,7 +21,7 @@
   document.documentElement.setAttribute('translate', 'no');
   document.documentElement.classList.add('notranslate');
   // El diccionario solo se descarga en inglés (este archivo se carga en <head>, antes del resto).
-  // Misma carpeta y versión que este archivo («js/idioma.js?v=…» → «js/i18n_en.js?v=…»).
+  // Misma carpeta y versión que este archivo («js/idioma.js?v=…» → «js/i18n_en.js?v=20261224zb…»).
   if (en) document.write(`<script src="${(document.currentScript?.src || 'js/idioma.js').replace(/idioma\.js/, 'i18n_en.js')}"><\/script>`);
 
   const BANDERA_GT = '<svg viewBox="0 0 3 2" width="22" height="15" aria-hidden="true"><rect width="1" height="2" fill="#4997D0"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#4997D0"/><circle cx="1.5" cy="1" r=".2" fill="#6C9A3B"/></svg>';

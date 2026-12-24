@@ -937,7 +937,8 @@ window.MODULOS = [
           { id: 'dr-planificacion', nombre: 'Planificación del día', icono: 'ti-calendar-event', descripcion: 'Viajes del día con sus paradas y las facturas o productos que se entregan a cada cliente; calcula la carga.', separador: true },
           { id: 'dr-carga', nombre: 'Carga y despacho', icono: 'ti-truck-loading', descripcion: 'Carga del vehículo con el lector de código de barras contra lo pedido y la existencia; el despacho traslada el inventario al vehículo.' },
           { id: 'dr-entregas', nombre: 'Entregas (celular)', icono: 'ti-device-mobile', destacado: true, descripcion: 'Para el rutero: paradas en orden, navegación, entrega escaneando, cobro, foto, firma y posición GPS.', separador: true },
-          { id: 'dr-geo', nombre: 'Geolocalización', icono: 'ti-map-pin-check', destacado: true, descripcion: 'Compara el GPS de cada persona con los clientes de su ruta: si estuvo en el lugar, a qué hora, a qué distancia y en qué orden; luego se valida.' }
+          { id: 'dr-geo', nombre: 'Geolocalización', icono: 'ti-map-pin-check', destacado: true, descripcion: 'Compara el GPS de cada persona con los clientes de su ruta: si estuvo en el lugar, a qué hora, a qué distancia y en qué orden; luego se valida.' },
+          { id: 'dr-tiempos', nombre: 'Tiempos de recorrido', icono: 'ti-clock-pin', descripcion: 'Hora y minutos estimados y reales de un punto a otro de cada viaje; se recalculan en cada Entrada y Salida, con tráfico, IA e incidentes.' }
         ] }
       ],
       procesos: [
