@@ -344,7 +344,7 @@
           ${bloque('ti-certificate', 'Identificación y SAT', 5, [
             d('Tipo', esc(TIPOS_SUC[s.tipo] || s.tipo)), d('Emite FEL', s.emite_fel ? 'Sí' : 'No'), d('Apertura', dia(s.fecha_apertura)), d('Establecimiento SAT', cat(s.establecimiento), 2),
             d('Patente reg.', esc(s.patente_registro)), d('Folio', esc(s.patente_folio)), d('Libro', esc(s.patente_libro)), d('Licencia sanitaria', esc(s.licencia_sanitaria), 2),
-            d('Actividad económica', esc(s.actividad_economica), 4), d(vencida ? 'Venció' : 'Vence', s.licencia_vence ? `<em class="${vencida ? 'md3-rojo' : ''}">${dia(s.licencia_vence)}</em>` : '')].join(''))}
+            d('Nombre en la SAT', esc(s.nombre_sat), 2), d('Actividad económica', esc(s.actividad_economica), 2), d(vencida ? 'Venció' : 'Vence', s.licencia_vence ? `<em class="${vencida ? 'md3-rojo' : ''}">${dia(s.licencia_vence)}</em>` : '')].join(''))}
           ${bloque('ti-user', 'Encargado', 5, [
             d('Nombre', esc(s.encargado_nombre), 5), d('Puesto', esc(s.encargado_puesto), 3), d('DPI', s.encargado_dpi ? esc(s.encargado_dpi.replace(/^(\d{4})(\d{5})(\d{4})$/, '$1 $2 $3')) : '', 2),
             d('Teléfono', esc(s.encargado_telefono), 2), d('Correo', esc(s.encargado_correo), 3)].join(''))}
@@ -427,7 +427,8 @@
           { nombre: 'patente_registro', etiqueta: 'Patente · registro', max: 20, ancho: 2 },
           { nombre: 'patente_folio', etiqueta: 'Folio', max: 20, ancho: 2 },
           { nombre: 'patente_libro', etiqueta: 'Libro', max: 20, ancho: 2 },
-          { nombre: 'actividad_economica', etiqueta: 'Actividad económica', max: 200, ancho: 6 },
+          { nombre: 'nombre_sat', etiqueta: 'Nombre en la SAT', max: 150, ancho: 3 },
+          { nombre: 'actividad_economica', etiqueta: 'Actividad económica', max: 200, ancho: 3 },
           { nombre: 'licencia_sanitaria', etiqueta: 'Licencia sanitaria', max: 40, ancho: 3 },
           { nombre: 'licencia_vence', etiqueta: 'Vence', tipo: 'fecha', ancho: 3 },
           { seccion: 'Encargado', icono: 'ti-user' },
@@ -463,11 +464,13 @@
           if (d.zona != null && (!Number.isInteger(d.zona) || d.zona < 0 || d.zona > 99)) throw new Error('La zona debe ser un número entre 0 y 99.');
           if ((d.latitud == null) !== (d.longitud == null)) throw new Error('Escribe la latitud y la longitud, o deja las dos vacías.');
           if (Math.abs(d.latitud || 0) > 90 || Math.abs(d.longitud || 0) > 180) throw new Error('Revisa las coordenadas: la latitud va de -90 a 90 y la longitud de -180 a 180.');
+          if (d.nombre_sat == null && !(fila && 'nombre_sat' in fila)) delete d.nombre_sat;   // sin el script 602 la columna no existe
           const r = fila ? await sb.from('sucursales').update(d).eq('id', fila.id).select('id').single()
                          : await sb.from('sucursales').insert({ ...d, organizacion_id: l.organizacion_id, localidad_id: l.id }).select('id').single();
           if (r.error) {
             if (/sucursales_numero_key/.test(r.error.message)) throw new Error(`Ya existe la sucursal ${d.numero} en esta empresa.`);
             if (/sucursales_una_matriz/.test(r.error.message)) throw new Error('La empresa ya tiene una casa matriz activa.');
+            if (/nombre_sat/.test(r.error.message)) throw new Error('Falta ejecutar en Supabase el script 602 (nombre de la sucursal en la SAT).');
             throw r.error;
           }
           window.FIN.aviso('Sucursal guardada');
