@@ -39,6 +39,9 @@
     const conLote = () => tipoVenta !== 'NO PERECEDEROS';
     let modificando = false;
     let paleta = 'PROV';
+    // Destino de la compra (script 605): mercadería para la venta o activo fijo, con los activos ya dados de alta con ella.
+    let hayDestino = false, activosCompra = [];
+    const esActivo = (v) => v?.destino === 'ACTIVO_FIJO';
     let cerradoMes = false; // el mes de la compra abierta está cerrado (cierres_mes)
     // Una compra se modifica si está activa, su mes está abierto y no generó partida en el sistema (lo
     // contabilizado en el sistema anterior no lo impide). Devuelve el motivo cuando no se puede.
@@ -76,7 +79,7 @@
     // Bienes si la clasificación aplica inventarios (sin el script 64, si no es de servicios); una compra
     // que ya tiene artículos o líneas de compras varias se queda con ese detalle.
     const aplicaInv = (k) => !k || (k.aplica_inventario ?? !/SERVICIO/i.test(k.nombre || ''));
-    const esBienes = (v) => articulos.length > 0 || (!items.some((i) => i.descripcion) && aplicaInv(clasificacion(v?.clasificacion_id)));
+    const esBienes = (v) => articulos.length > 0 || (!esActivo(v) && !items.some((i) => i.descripcion) && aplicaInv(clasificacion(v?.clasificacion_id)));
     const totalArt = (a) => Number(a.cantidad || 0) * Number(a.costo_unitario || 0) - Number(a.descuento || 0) + Number(a.costo_extra || 0);
     const subtotal = () => fmt.redondear(articulos.length ? articulos.reduce((t, a) => t + totalArt(a), 0) : items.reduce((t, i) => t + Number(i.costo_total || 0), 0));
     const prod = (id) => productos.find((p) => p.id === id);
@@ -110,6 +113,7 @@
       if (pedida) iniciar.pedida = pedida;
       const prueba = await sb.from('compras_saldo').select('id, tipo_dte, tipo_documento_id').limit(1);
       if (prueba.error) { ctx.espacio.innerHTML = `<section class="panel"><p class="vacio">${/tipo_documento_id/.test(prueba.error.message) ? 'Falta instalar el script 58 (clasificaciones, tipos de documento y contraseñas de pago) en Supabase.' : /tipo_dte|proveedor/.test(prueba.error.message) ? 'Falta instalar el script 57 (proveedores, bodegas y facturas de compra) en Supabase.' : /compras/.test(prueba.error.message) ? 'Falta instalar el script 53 (facturas de compra) en Supabase.' : esc(prueba.error.message)}</p></section>`; return; }
+      hayDestino = !(await sb.from('compras').select('destino').limit(1)).error;
       const [r, u, t, k] = await Promise.all([sb.from('regimenes_isr').select('*').order('codigo'), sb.from('rubros_presupuesto').select('id, codigo, nombre, activo').order('codigo'),
         sb.from('tipos_documento_compra').select('*').order('codigo'), sb.from('clasificaciones_compra').select('*').order('codigo')]);
       regimenes = r.data || []; rubros = u.data || []; tiposDoc = t.data || []; clasificaciones = k.data || [];
@@ -197,7 +201,11 @@
       actual = c;
       modificando = false;
       paleta = !c || editar ? 'PROV' : null;
-      items = []; lineas = []; pagos = []; articulos = []; liquidaciones = []; docsBanco = []; ingresoVincular = null;
+      items = []; lineas = []; pagos = []; articulos = []; liquidaciones = []; docsBanco = []; ingresoVincular = null; activosCompra = [];
+      if (c && hayDestino) {
+        const [d, a] = await Promise.all([sb.from('compras').select('destino').eq('id', c.id).maybeSingle(), sb.from('af_activos').select('id, codigo, descripcion, costo').eq('compra_id', c.id).order('codigo')]);
+        activosCompra = a.data || []; c.destino = activosCompra.length ? 'ACTIVO_FIJO' : d.data?.destino || 'MERCADERIA';
+      }
       if (c && !('origen_anterior' in c)) {
         const o = await sb.from('compras').select('origen_anterior, compra_anterior, compra_varia_anterior, fecha_contabilizacion, poliza_numero').eq('id', c.id).maybeSingle();
         if (!o.error && o.data) Object.assign(c, o.data);
@@ -245,7 +253,7 @@
     const nuevoValor = () => {
       const base = ctx.monedaBase();
       const hoy = fmt.hoy();
-      return { tipo_documento_id: (tiposDoc.find((x) => x.nombre === 'FACTURA ELECTRÓNICA') || tiposDoc.find((x) => x.activo))?.id || null, mes_presentacion: Number(hoy.slice(5, 7)), anio_presentacion: Number(hoy.slice(0, 4)), pago_inmediato: false, dias_credito: 0, serie: '', documento: '', fecha_documento: hoy, fecha_ingreso: hoy, fecha_vencimiento: hoy,
+      return { destino: 'MERCADERIA', tipo_documento_id: (tiposDoc.find((x) => x.nombre === 'FACTURA ELECTRÓNICA') || tiposDoc.find((x) => x.activo))?.id || null, mes_presentacion: Number(hoy.slice(5, 7)), anio_presentacion: Number(hoy.slice(0, 4)), pago_inmediato: false, dias_credito: 0, serie: '', documento: '', fecha_documento: hoy, fecha_ingreso: hoy, fecha_vencimiento: hoy,
         factura_original: true, proveedor_id: null, proveedor_codigo: '', proveedor_nombre: '', nit: '', beneficiario: '', tipo_tercero: 'PROVEEDOR PRODUCTOS', regimen_isr_id: null, clasificacion_id: (clasificaciones.find((x) => x.nombre === 'BIENES') || clasificaciones.find((x) => x.activo))?.id || null, tipo_operacion: 'NO DEFINIDO', rubro_id: null, bodega_id: null, descripcion: '',
         moneda_id: base?.id, tipo_cambio: base?.cambio || 1, valor_total: '', bonificaciones: 0, notas_credito: 0, descuentos_nd: 0,
         galones_super: 0, galones_regular: 0, galones_diesel: 0, exento: 0, no_deducible: 0, iva_especial: 0, isr_especial: 0, aplica_inguat: false, inguat: 0, turismo_itp: 0, iva_importacion: 0, dai: 0, valor_cuenta_ajena: 0,
@@ -320,6 +328,7 @@
 
           <div class="vfa vfb2">
             <aside class="vfp" aria-label="Datos de la compra">
+            ${destinoHtml(c, v, ed)}
             <section class="cf-totales vfp-resumen">
               <div class="cfx cfx2">
                 <label class="campo"><span>Moneda</span><select name="moneda_id" ${dis}>${ctx.monedas.map((m) => `<option value="${m.id}" ${v.moneda_id === m.id ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select></label>
@@ -503,6 +512,19 @@
       totalizar();
     }
 
+    // Destino de la compra y, si es de activo fijo, sus activos o el botón para darlos de alta.
+    function destinoHtml(c, v, ed) {
+      if (!hayDestino) return '';
+      const af = esActivo(v), op = (k, ic, t) => `<label class="${(af ? 'ACTIVO_FIJO' : 'MERCADERIA') === k ? 'on' : ''}"><input type="radio" name="destino" value="${k}" ${(af ? 'ACTIVO_FIJO' : 'MERCADERIA') === k ? 'checked' : ''} ${ed ? '' : 'disabled'}><i class="ti ${ic}" aria-hidden="true"></i> ${t}</label>`;
+      // Mientras quede costo sin IVA por registrar se puede dar de alta otro activo.
+      const falta = !activosCompra.length || (Number(v.valor_total) - Number(v.iva || 0)) * (Number(v.tipo_cambio) || 1) - activosCompra.reduce((t, a) => t + Number(a.costo || 0), 0) > 0.01;
+      const ligas = activosCompra.slice(0, 3).map((a) => `<a href="#/activos-fijos/af-altas/${a.id}" title="${esc(a.descripcion)}">${esc(a.codigo)}</a>`).join('');
+      return `<section class="cf-destino" role="radiogroup" aria-label="Destino de la compra"><div>${op('MERCADERIA', 'ti-package', 'Mercadería para la venta')}${op('ACTIVO_FIJO', 'ti-building-warehouse', 'Activo fijo')}</div>
+        ${!af ? '' : ed ? `<p>${activosCompra.length ? `Activos dados de alta: ${ligas}` : 'Al guardar se abre la ficha del activo con los datos de la compra.'}</p>`
+          : `<p>${ligas}${activosCompra.length > 3 ? `<span>+${activosCompra.length - 3}</span>` : ''}${c.estado === 'ACTIVA' && ctx.admin && falta ? `<button type="button" class="boton ${activosCompra.length ? 'secundario-sm' : 'primario-sm'}" data-accion="alta-activo"><i class="ti ti-circle-plus" aria-hidden="true"></i> ${activosCompra.length ? 'Otro activo' : 'Dar de alta el activo'}</button>` : ''}</p>`}</section>`;
+    }
+    const irAlActivo = (id) => { location.hash = `#/activos-fijos/af-altas/compra-${id}`; };
+
     // Barra de arriba: qué compra es, su estado y contraseña, y sus botones (ocupan el lugar del título).
     function pintarBarra(c, v, td, ed, consulta) {
       const b = ctx.pFil.querySelector('[data-barra]');
@@ -601,6 +623,7 @@
         forma_pago: form.querySelector('[name=forma_pago]:checked')?.value || 'CHEQUE', beneficiario: t('beneficiario'), cuenta_bancaria_id: id('cuenta_bancaria_id'), banco_destino_id: id('banco_destino_id'), cuenta_destino: t('cuenta_destino'),
         transaccion_id: id('transaccion_id'), cuenta_pagar_id: cxp ? cxp.id : null, _cxp: el.cuenta_pagar.value.trim(),
         orden_compra: t('orden_compra'), compra_inventario: t('compra_inventario'),
+        ...(hayDestino ? { destino: form.querySelector('[name=destino]:checked')?.value || 'MERCADERIA' } : {}),
         tipo_tercero: p ? (/SERVICIO/.test(p.concepto_gastos || '') ? 'PROVEEDOR SERVICIOS' : 'PROVEEDOR PRODUCTOS') : v0.tipo_tercero || 'PROVEEDOR PRODUCTOS'
       };
     }
@@ -663,21 +686,27 @@
       const ret = fmt.redondear(v.retencion_valor * cambio);
       const subtotalQ = fmt.redondear(total - iva);
       let aviso = '';
+      // Activo fijo: el costo va a la cuenta de activos fijos de la integración contable, no a la de mercadería o gasto.
+      let ctaActivo = null;
+      if (esActivo(v)) {
+        try { ctaActivo = porCodigo((await window.CONTA.cuentasClave(ctx)).cuenta('ACTIVOS_FIJOS')) || null; } catch (e) { /* sin cuentas de integración */ }
+        aviso = ctaActivo ? '' : 'La compra es de activo fijo: revisa que la cuenta del costo sea la del activo (no hay cuenta de activos fijos en la integración contable).';
+      }
       if (v.transaccion_id) {
         const { data } = await sb.from('transaccion_cuentas').select('*').eq('transaccion_id', v.transaccion_id).order('orden').order('linea');
         if (!data?.length) { error.textContent = 'La transacción no tiene cuentas: defínelas en Objetos contables · Transacciones.'; return; }
         const monto = (op) => op === 'TOTAL' ? total : op === 'SUBTOTAL' ? subtotalQ : op === 'IMPUESTO' ? iva : 0;
-        lineas = data.map((t) => { const c = contable(t.cuenta_id); const m = monto(t.operacion); return { cuenta_id: c && c.movimiento ? c.id : null, codigo: c ? c.codigo : '', centro_id: t.centro_id || null, debe: t.naturaleza === 'D' ? m : 0, haber: t.naturaleza === 'H' ? m : 0 }; });
+        lineas = data.map((t) => { const c = ctaActivo && t.operacion === 'SUBTOTAL' && t.naturaleza === 'D' ? ctaActivo : contable(t.cuenta_id); const m = monto(t.operacion); return { cuenta_id: c && c.movimiento ? c.id : null, codigo: c ? c.codigo : '', centro_id: t.centro_id || null, debe: t.naturaleza === 'D' ? m : 0, haber: t.naturaleza === 'H' ? m : 0 }; });
       } else {
         const p = proveedor(v.proveedor_id);
-        const gasto = p?.cuenta_gasto_id ? contable(p.cuenta_gasto_id) : null;
+        const gasto = ctaActivo || (p?.cuenta_gasto_id ? contable(p.cuenta_gasto_id) : null);
         const ivaCta = contables.find((x) => x.movimiento && /IVA/i.test(x.nombre) && /(COBRAR|CR[EÉ]DITO)/i.test(x.nombre)) || contables.find((x) => x.movimiento && /IVA/i.test(x.nombre));
         const pagar = contable(v.cuenta_pagar_id) || contables.find((x) => x.movimiento && /PROVEEDOR/i.test(x.nombre));
         if (!gasto && !(p?.varias_cuentas && cuentasProv.length)) { error.textContent = 'El proveedor no tiene cuenta de gastos: elige una transacción o define la cuenta en el catálogo de proveedores.'; return; }
         if (iva && !ivaCta) { error.textContent = 'No hay una cuenta de IVA en el catálogo: elige una transacción.'; return; }
         if (!pagar) { error.textContent = 'Escribe la cuenta por pagar del proveedor.'; return; }
         const nuevas = [];
-        if (p?.varias_cuentas && cuentasProv.length) {
+        if (!ctaActivo && p?.varias_cuentas && cuentasProv.length) {
           const conPct = cuentasProv.some((x) => x.porcentaje);
           let resto = subtotalQ;
           cuentasProv.forEach((x, i) => {
@@ -718,6 +747,8 @@
       if (v._cxp && !v.cuenta_pagar_id) { pestana = 'CONTABLE'; return foco('cuenta_pagar', 'La cuenta por pagar no es una cuenta de movimiento de la localidad.'); }
       if (v.forma_pago === 'TRANSFERENCIA' && !v.cuenta_destino) { pestana = 'OTRAS'; return foco('cuenta_destino', 'Para pagar por transferencia escribe la cuenta bancaria del proveedor.'); }
       if (lineas.some((l) => (l.debe || l.haber || l.codigo) && !l.cuenta_id)) { error.textContent = 'Hay líneas contables con una cuenta que no es de movimiento.'; return; }
+      if (hayDestino && !esActivo(v) && activosCompra.length) { error.textContent = `La compra ya tiene activos dados de alta (${activosCompra.map((a) => a.codigo).join(', ')}): no puede pasar a mercadería.`; return; }
+      if (esActivo(v) && articulos.some((a) => a.inventario || a.inventariado)) { pestana = 'ARTICULOS'; error.textContent = 'Una compra de activo fijo no entra al inventario de mercadería: quita la marca «Inv?» de los artículos o elige «Mercadería para la venta».'; return; }
       const bienes = esBienes(v);
       if (!bienes && items.some((i) => (i.costo_total || i.cantidad !== 1) && !i.descripcion)) { pestana = 'ITEMS'; error.textContent = 'Escribe la descripción de cada línea del detalle.'; return; }
       const malArt = articulos.find((a) => !(a.cantidad > 0) || a.descuento > a.cantidad * a.costo_unitario);
@@ -758,6 +789,8 @@
         if (ingresoVincular) { const r = await sb.rpc('vincular_ingreso_compra', { p_ingreso: ingresoVincular, p_compra: id }); if (r.error) throw r.error; ingresoVincular = null; }
         window.FIN.aviso(actual ? 'Compra guardada' : 'Compra registrada');
         modificando = false;
+        // De activo fijo y aún sin activos: se abre la ficha del activo con los datos de la compra.
+        if (esActivo(v) && !activosCompra.length) return irAlActivo(id);
         if (!actual && (v.fecha_documento < f.desde || v.fecha_documento > f.hasta) && f.estado !== 'POR PAGAR') { f.desde = v.fecha_documento < f.desde ? v.fecha_documento : f.desde; f.hasta = v.fecha_documento > f.hasta ? v.fecha_documento : f.hasta; pintarFiltros(); }
         actual = { id };
         await consultar(id);
@@ -902,7 +935,7 @@
 
     async function procesar(accion) {
       let motivo = null;
-      if (accion === 'ANULAR') { motivo = prompt(`Motivo de la anulación de la compra ${actual.numero}:`); if (motivo === null) return; }
+      if (accion === 'ANULAR') { motivo = prompt(`${activosCompra.length ? `Esta compra tiene activos fijos dados de alta (${activosCompra.map((a) => a.codigo).join(', ')}), que no se eliminan al anularla.\n\n` : ''}Motivo de la anulación de la compra ${actual.numero}:`); if (motivo === null) return; }
       if (accion === 'PARTIDA' && !confirm(`¿Generar la partida de compras de la compra ${actual.numero}?`)) return;
       const { data, error } = await sb.rpc('procesar_compra', { p_id: actual.id, p_accion: accion, p_motivo: motivo });
       if (error) { const e = ctx.pDet.querySelector('.modal-error'); if (e) e.textContent = window.UI.traducirError(error); return; }
@@ -962,6 +995,7 @@
       if (!form) return;
       const nm = e.target.name;
       if (nm === 'proveedor') return aplicarProveedor(form);
+      if (nm === 'destino') { repintar(); return ctx.pDet.querySelector('[name=destino]:checked')?.focus(); }
       // Bienes o servicios: el detalle cambia con la clasificación.
       if (nm === 'clasificacion_id' && !articulos.length && esBienes({ clasificacion_id: Number(e.target.value) }) !== !form.querySelector('[data-panel=ITEMS]')) return repintar();
       if (nm === 'moneda_id') form.elements.tipo_cambio.value = ctx.moneda(Number(e.target.value))?.cambio || 1;
@@ -1040,6 +1074,7 @@
       if (!ac) return;
       const a = ac.dataset.accion;
       if (a === 'ver-todas' && rango?.desde) { f.estado = 'TODAS'; f.desde = rango.desde; f.hasta = rango.hasta > fmt.hoy() ? rango.hasta : fmt.hoy(); pintarFiltros(); return consultar(); }
+      if (a === 'alta-activo') return irAlActivo(actual.id);
       if (a === 'lov-ingresos') return elegirIngreso();
       if (a === 'cargar-inv') return inventario('CARGAR');
       if (a === 'revertir-inv') return inventario('REVERTIR');
@@ -1047,7 +1082,7 @@
       if (a === 'crear-producto') return crearProducto();
       if (a === 'crear-por-barras') return crearPorBarras(e.target.closest('[data-codigo]').dataset.codigo);
       if (a === 'total-articulos') { leerFilas(); const form = ctx.pDet.querySelector('.cf-form'); form.elements.valor_total.value = fmt.redondear(articulos.reduce((t, x) => t + totalArt(x), 0) - Number(form.elements.bonificaciones.value || 0)); return actualizar(form); }
-      if (a === 'nuevo') { actual = null; modificando = false; items = []; lineas = []; pagos = []; cuentasProv = []; articulos = []; ingresoVincular = null; pestana = 'ITEMS'; pintarDetalle(); return ctx.pDet.querySelector('[name=proveedor]')?.focus(); }
+      if (a === 'nuevo') { actual = null; modificando = false; items = []; lineas = []; pagos = []; cuentasProv = []; articulos = []; activosCompra = []; ingresoVincular = null; pestana = 'ITEMS'; pintarDetalle(); return ctx.pDet.querySelector('[name=proveedor]')?.focus(); }
       if (a === 'modificar') { if (bloqueoMod(actual)) return window.FIN.aviso(bloqueoMod(actual)); modificando = true; return repintar(); }
       if (a === 'cancelar') return actual ? abrir(actual) : abrir(compras[0] || null);
       if (a === 'imprimir') return imprimirCompra();

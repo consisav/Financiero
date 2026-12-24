@@ -426,11 +426,65 @@
   };
 
   // ===================== Altas de activos =====================
-  window.PANTALLAS['af-altas'] = function (cont) {
+  window.PANTALLAS['af-altas'] = function (cont, m, extra) {
     const ctx = montar(cont, { titulo: 'Altas de activos', icono: 'ti-circle-plus', clase: 'bk-movimientos bm-solo cx-rep af-pant', grupo: 'Activos fijos · Registros' });
     const { sb } = ctx;
     let B = null, C = null, actual = null, nuevo = false, buscar = '', estado = 'VIGENTES', compras = [], H = null, repMes = '', tipoF = null;
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    // Enlaces: .../af-altas/<activo> abre la ficha; .../af-altas/compra-<id> da de alta los activos de esa compra.
+    let origen = null;
+    async function iniciar() {
+      const idCompra = Number((/^compra-(\d+)$/.exec(extra || '') || [])[1]) || null, idActivo = Number(extra) || null;
+      let cp = null;
+      if (idCompra || idActivo) {
+        const r = await sb.from(idCompra ? 'compras' : 'af_activos').select('*').eq('id', idCompra || idActivo).maybeSingle();
+        if (r.data) { ctx.sel.org = r.data.organizacion_id; ctx.sel.loc = r.data.localidad_id; if (idCompra) cp = r.data; }
+      }
+      if (!(await ctx.cargarBase())) return;
+      await cargar(idActivo);
+      if (idCompra && !cp) return window.FIN.aviso('No se encontró la compra.');
+      if (cp && B) await prepararCompra(cp);
+    }
+    // Lo comprado, una unidad por activo (una línea de 3 laptops son 3 activos), con su parte del costo sin IVA y del IVA.
+    async function prepararCompra(cp) {
+      if (cp.estado === 'ANULADA') return window.FIN.aviso('La compra está anulada.');
+      const [it, ar] = await Promise.all([sb.from('compra_items').select('descripcion, cantidad, costo_total').eq('compra_id', cp.id).order('linea'), sb.from('compra_articulos').select('producto_id, serie, cantidad, costo_unitario, descuento, costo_extra').eq('compra_id', cp.id).order('linea')]);
+      const ids = [...new Set((ar.data || []).map((x) => x.producto_id).filter(Boolean))], pr = ids.length ? (await sb.from('productos').select('id, nombre').in('id', ids)).data || [] : [];
+      const det = (ar.data || []).length ? ar.data.map((x) => ({ d: pr.find((p) => p.id === x.producto_id)?.nombre, s: x.serie, n: num(x.cantidad), t: num(x.cantidad) * num(x.costo_unitario) - num(x.descuento) + num(x.costo_extra) })) : (it.data || []).map((x) => ({ d: x.descripcion, n: num(x.cantidad), t: num(x.costo_total) }));
+      const us = det.flatMap((x) => { const n = Number.isInteger(x.n) && x.n > 1 && x.n <= 100 ? x.n : 1; return Array.from({ length: n }, () => ({ d: /^(COMPRAS? VARIAS?|VARIOS)$/i.test(String(x.d || '').trim()) ? '' : x.d || '', s: n === 1 ? x.s : '', t: x.t / n })); });
+      const { costo, iva } = montoCompra(cp);
+      origen = { cp, costo, iva, unidades: us.length ? us : [{ d: '', t: 1 }] };
+      if (!compras.length) await cargarCompras();
+      if (!compras.some((x) => x.id === cp.id)) compras.unshift(cp);
+      return siguienteDeCompra(true);
+    }
+    // Costo sin IVA e IVA en moneda base. Sin IVA ni base (compras migradas) se estima el 12 % incluido.
+    function montoCompra(cp) {
+      const tc = num(cp.tipo_cambio) || 1, tot = num(cp.valor_total), sinDato = !num(cp.iva) && !num(cp.base), iva = sinDato ? r2(tot - tot / 1.12) : num(cp.iva);
+      return { costo: r2((tot - iva) * tc), iva: r2(iva * tc) };
+    }
+    const deCompra = () => B.activos.filter((a) => a.compra_id === origen.cp.id);
+    // Abre la ficha del siguiente activo de la compra con lo que falta por registrar.
+    function siguienteDeCompra(primera) {
+      const ya = deCompra(), n = ya.length, us = origen.unidades, faltaC = r2(origen.costo - sum(ya.map((a) => num(a.costo)))), faltaI = r2(origen.iva - sum(ya.map((a) => num(a.iva))));
+      if (primera && faltaC < 0.01) { origen = null; window.FIN.aviso('El costo de la compra ya está registrado en sus activos'); return ya[0] ? cargar(ya[0].id) : undefined; }
+      if (faltaC < 0.01 || (!primera && n >= us.length)) return false; // la compra ya quedó completa
+      const u = us[Math.min(n, us.length - 1)], tot = sum(us.map((x) => x.t)), ultima = n >= us.length - 1 || !(tot > 0), parte = u.t / (tot || 1);
+      nuevo = true; actual = null; pintar();
+      const f = cont.querySelector('form.af-form'), cp = origen.cp;
+      ponerCompra(f, cp, { costo: ultima ? faltaC : Math.min(faltaC, r2(origen.costo * parte)), iva: ultima ? Math.max(0, faltaI) : Math.min(Math.max(0, faltaI), r2(origen.iva * parte)) });
+      f.compra.value = String(cp.id); f.descripcion.value = String(u.d || (us.length === 1 ? cp.descripcion : '') || '').toUpperCase(); f.serie.value = String(u.s || '').toUpperCase();
+      const t = f.descripcion.value && window.AF_LECTOR?.tipoDe(f.descripcion.value, B.tipos.filter((x) => x.activo), true); if (t) f.tipo_id.value = t.id;
+      const us1 = B.ubicaciones.filter((x) => x.activo), rs1 = B.responsables.filter((x) => x.activo); if (us1.length === 1) f.ubicacion_id.value = us1[0].id; if (rs1.length === 1) f.responsable_id.value = rs1[0].id;
+      tipoCambio(f); f.descripcion.focus();
+      if (!us1.length || !rs1.length) window.FIN.aviso('Primero registra las ubicaciones y los responsables en Catálogos');
+      return true;
+    }
+    function ponerCompra(f, cp, x) {
+      f.fecha_compra.value = cp.fecha_documento; f.fecha_inicio_uso.value = cp.fecha_documento; f.proveedor_nit.value = cp.nit || ''; f.proveedor_nombre.value = cp.proveedor_nombre || ''; f.factura_serie.value = cp.serie || ''; f.factura_numero.value = cp.documento || '';
+      f.iva.value = x.iva; f.costo.value = x.costo; f.querySelector('[data-base]').value = fmt.monto(num(x.costo) + num(f.gastos_adicionales.value));
+    }
+    const bandaCompra = () => { if (!origen) return ''; const n = deCompra().length, t = Math.max(origen.unidades.length, n), cp = origen.cp;
+      return `<p class="tk-aviso af-origen"><i class="ti ti-shopping-cart" aria-hidden="true"></i> <span>Compra <b>${esc(String(cp.numero ?? ''))}</b> · ${esc(cp.proveedor_nombre || '')} · ${esc([cp.serie, cp.documento].filter(Boolean).join('-'))} · costo sin IVA ${q(origen.costo)} · <b>${n} de ${t}</b> activo(s) dados de alta</span><a class="boton secundario-sm" href="#/compras/facturas-compra/${cp.id}"><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver a la compra</a></p>`; };
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-circle-plus'); return; }
       ctx.filtros(`<label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Código, descripción, serie, placa…"></label>
@@ -527,7 +581,7 @@
         ${cuadro}${graf}
         <h4 class="af2-h2"><i class="ti ti-photo" aria-hidden="true"></i> Fotografía</h4>${fotoBox(a, dis)}
         ${movs.length ? `<h4 class="af2-h2"><i class="ti ti-timeline" aria-hidden="true"></i> Movimientos</h4><ul class="af2-movs">${movs.map((x) => `<li><span>${fmt.fechaDia(x.f)}</span><b>${esc(x.t)}</b>${x.m != null ? `<em>${fmt.monto(x.m)}</em>` : ''}${marca(x.e)}</li>`).join('')}</ul>` : ''}</section>`;
-      ctx.pDet.innerHTML = `<div class="af-dos af2">${lista}<section class="af-ficha af2-ficha"><form class="af-form af2-form" novalidate>${banda}${kpis}<div class="af2-cols">${c1}${c2}${c3}</div></form>${C ? datalistCuentas('af-ctas', C.lista) : ''}</section></div>`;
+      ctx.pDet.innerHTML = `<div class="af-dos af2">${lista}<section class="af-ficha af2-ficha"><form class="af-form af2-form" novalidate>${bandaCompra()}${banda}${kpis}<div class="af2-cols">${c1}${c2}${c3}</div></form>${C ? datalistCuentas('af-ctas', C.lista) : ''}</section></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
       if (a?.foto_ruta) mostrarFoto(a);
     }
@@ -615,7 +669,7 @@
     cont.addEventListener('drop', (e) => { const z = e.target.closest('.af2-foto'); if (!z) return; e.preventDefault(); z.classList.remove('af2-arrastre'); subirFoto(e.dataTransfer.files[0]); });
     async function cargarCompras() {
       const desde = `${Number(fmt.hoy().slice(0, 4)) - 1}${fmt.hoy().slice(4)}`;
-      const { data } = await sb.from('compras').select('id, serie, documento, fecha_documento, proveedor_nombre, nit, valor_total, iva, base, estado').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVA').gte('fecha_documento', desde).order('fecha_documento', { ascending: false }).limit(400);
+      const { data } = await sb.from('compras').select('id, numero, serie, documento, fecha_documento, proveedor_nombre, nit, valor_total, iva, base, tipo_cambio, estado').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVA').gte('fecha_documento', desde).order('fecha_documento', { ascending: false }).limit(400);
       compras = data || [];
     }
     function tipoCambio(f) {
@@ -671,7 +725,10 @@
           msg += ` · partida PD-${p.numero}`;
         } catch (e) { msg += `. La partida no se generó: ${errorTxt(e)}`; }
       }
-      window.FIN.aviso(msg); nuevo = false; return cargar(data.id);
+      nuevo = false; await cargar(data.id);
+      // Si viene de una compra con más activos, sigue con el siguiente.
+      if (origen && compra === origen.cp.id && siguienteDeCompra(false)) msg += ': completa el siguiente activo de la compra';
+      window.FIN.aviso(msg); return undefined;
     }
     cont.addEventListener('input', (e) => {
       if (e.target.matches('[data-buscar]')) { buscar = e.target.value; pintar(); const i = cont.querySelector('[data-buscar]'); i.focus(); i.setSelectionRange(buscar.length, buscar.length); return; }
@@ -679,7 +736,7 @@
       const f = e.target.closest('form.af-form'); if (f && ['costo', 'gastos_adicionales'].includes(e.target.name)) f.querySelector('[data-base]').value = fmt.monto(num(f.costo.value) + num(f.gastos_adicionales.value));
     });
     cont.addEventListener('change', (e) => {
-      const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { actual = null; nuevo = false; return cargar(null); }
+      const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { actual = null; nuevo = false; origen = null; compras = []; return cargar(null); }
       if (e.target.name === 'estado' && e.target.closest('.bk-filtros')) { estado = e.target.value; return pintar(); }
       if (e.target.name === 'rep_mes') { repMes = e.target.value; return; }
       if (e.target.matches('[data-foto-in]')) { const fl = e.target.files[0]; e.target.value = ''; return subirFoto(fl); }
@@ -691,18 +748,16 @@
       if (e.target.name === 'costo' && !num(f.valor_residual.value)) { const t = B.tipo(Number(f.tipo_id.value)); if (t) f.valor_residual.value = r2(((num(f.costo.value) + num(f.gastos_adicionales.value)) * num(t.valor_residual_pct)) / 100); }
       if (e.target.matches('[data-compra]')) {
         const cp = compras.find((x) => String(x.id) === e.target.value); if (!cp) return;
-        f.fecha_compra.value = cp.fecha_documento; f.fecha_inicio_uso.value = cp.fecha_documento; f.proveedor_nit.value = cp.nit || ''; f.proveedor_nombre.value = cp.proveedor_nombre || ''; f.factura_serie.value = cp.serie || ''; f.factura_numero.value = cp.documento || '';
-        const iva = num(cp.iva) || r2(num(cp.valor_total) - num(cp.valor_total) / 1.12); f.iva.value = r2(iva); f.costo.value = r2(num(cp.base) || num(cp.valor_total) - iva);
-        f.querySelector('[data-base]').value = fmt.monto(num(f.costo.value) + num(f.gastos_adicionales.value)); tipoCambio(f);
+        ponerCompra(f, cp, montoCompra(cp)); tipoCambio(f);
         window.FIN.aviso('Datos tomados de la compra: revisa el costo si la factura incluye otros artículos');
       }
     });
     cont.addEventListener('click', async (e) => {
       const tf = e.target.closest('[data-tf]'); if (tf) { tipoF = Number(tf.dataset.tf) || null; return pintar(); }
-      const tr = e.target.closest('tr[data-act]'); if (tr) { nuevo = false; actual = B.activos.find((x) => x.id === Number(tr.dataset.act)); H = await historial(actual.id); return pintar(); }
+      const tr = e.target.closest('tr[data-act]'); if (tr) { nuevo = false; origen = null; actual = B.activos.find((x) => x.id === Number(tr.dataset.act)); H = await historial(actual.id); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'importar') return window.AF_IMPORTAR.abrir({ ctx, B, listo: () => cargar(null) });
-      if (a === 'nuevo') { if (!B.ubicaciones.length || !B.responsables.length) window.FIN.aviso('Primero registra las ubicaciones y los responsables en Catálogos'); nuevo = true; actual = null; await cargarCompras(); return pintar(); }
+      if (a === 'nuevo') { origen = null; if (!B.ubicaciones.length || !B.responsables.length) window.FIN.aviso('Primero registra las ubicaciones y los responsables en Catálogos'); nuevo = true; actual = null; await cargarCompras(); return pintar(); }
       if (a === 'guardar') return guardar();
       if (a === 'foto') return cont.querySelector('[data-foto-in]')?.click();
       if (a === 'foto-ver') return verFoto();

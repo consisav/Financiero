@@ -10966,3 +10966,10 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .ai-tabla .ai-mal input, .ai-tabla .ai-mal select { border-color: var(--error) !important; background: color-mix(in srgb, var(--error) 8%, var(--panel)); } .ai-tabla .ai-sug select { color: var(--ambar-t); } .ai-tabla .ai-auto input { font-style: italic; color: var(--acento); }
 .ai-tabla .ai-ya { color: var(--suave); } .ai-tabla .ai-cod { font-weight: 600; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ai-est { line-height: 1.25; } .ai-est small { display: block; font-size: 10.5px; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ai-pie { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-top: 1px solid var(--borde); font-size: 13px; } .ai-tot { flex: 1; } .ai-tot .ai-ojo { margin: 3px 0 0; }
+
+/* Compras: destino (mercadería o activo fijo) y alta del activo desde la compra. */
+.cf-destino { flex: none; padding: 5px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); } .cf-destino > div { display: grid; grid-template-columns: 1.5fr 1fr; gap: 4px; }
+.cf-destino label { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; border-radius: 7px; font-size: 11.5px; font-weight: 600; white-space: nowrap; color: var(--suave); cursor: pointer; } .cf-destino label.on { background: var(--acento-fondo); color: var(--acento); }
+.cf-destino input { position: absolute; opacity: 0; pointer-events: none; } .cf-destino label:has(input:disabled) { cursor: default; } .cf-destino label:has(input:focus-visible) { outline: 2px solid var(--acento); }
+.cf-destino p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 5px 3px 1px; font-size: 11.5px; line-height: 1.3; color: var(--suave); } .cf-destino p a { font-weight: 700; color: var(--acento); }
+.af-origen { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; } .af-origen > span { flex: 1; }
