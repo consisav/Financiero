@@ -176,6 +176,51 @@
       <div class="et">${lista.map((a) => `<div class="e"><small>${esc(emp?.nombre_comercial || '')} · PROPIEDAD DE LA EMPRESA</small>${codigo39(a.codigo)}<b>${esc(a.codigo)}</b><span>${esc(a.descripcion)}</span><small>${esc(nomTipo(B, a.tipo_id))} · ${esc(nomUbi(B, a.ubicacion_id))}</small></div>`).join('')}</div>`, { locId: ctx.sel.loc });
   }
 
+  // ===================== Asignación de activos (tarjeta de responsabilidad) =====================
+  // Una hoja por responsable: sus datos (empleado, DPI, puesto, departamento) y cada activo con toda su información y su fotografía.
+  //   grupos: [{ r: responsable, xs: activos }]; k: mes hasta el que se toma la depreciación aplicada.
+  const nomEmp = (e) => (e ? `${e.nombres || ''} ${e.apellidos || ''}`.trim().toUpperCase() : '');
+  const CAMPOS_EMP = 'id, codigo, nombres, apellidos, dpi, telefono, puesto_id, departamento_id, estado';
+  async function asignacion(ctx, B, grupos, { fecha = fmt.hoy(), k = kFecha(fecha) } = {}) {
+    if (!grupos.length) return window.FIN.aviso('No hay responsables con activos asignados');
+    const { sb } = ctx, emp = ctx.localidad(ctx.sel.loc);
+    const ids = [...new Set(grupos.map((g) => g.r.empleado_id).filter(Boolean))];
+    const E = new Map(((ids.length ? (await sb.from('nom_empleados').select(CAMPOS_EMP).in('id', ids)).data : null) || []).map((e) => [e.id, e]));
+    // Las fotografías van dentro del documento para que salgan aunque la impresión empiece de inmediato.
+    const fotos = new Map(), conFoto = grupos.flatMap((g) => g.xs).filter((a) => a.foto_ruta);
+    if (conFoto.length > 20) window.FIN.aviso('Preparando las fotografías…');
+    for (let i = 0; i < conFoto.length; i += 8) {
+      await Promise.all(conFoto.slice(i, i + 8).map(async (a) => {
+        try {
+          const d = await sb.storage.from('activos-fijos').download(a.foto_ruta); if (!d.data) return;
+          fotos.set(a.id, await new Promise((ok, mal) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = mal; l.readAsDataURL(d.data); }));
+        } catch { /* sin fotografía: el activo sale igual */ }
+      }));
+    }
+    const dato = (t, v) => (v ? `<div><b>${t}</b>${esc(String(v))}</div>` : '');
+    const li = (t, v) => (v ? `<span><i>${t}:</i> ${esc(String(v))}</span>` : '');
+    const hoja = ({ r, xs }, i) => {
+      const e = E.get(r.empleado_id), ss = xs.map((a) => ({ a, s: situacion(a, B.L, k) }));
+      const quien = nomEmp(e) || r.nombre, dpi = e?.dpi || r.dpi || '';
+      return `<section style="${i ? 'page-break-before:always' : ''}"><h3>Asignación de activos · ${esc(r.codigo)} · ${esc(r.nombre)}</h3>
+        <div class="cab">${dato('Empleado a cargo', nomEmp(e))}${dato('Código de empleado', e?.codigo)}${dato('DPI (CUI)', dpi)}${dato('Puesto', r.puesto)}${dato('Departamento', r.departamento)}${dato('Centro de costo', nomCen(B, r.centro_costo_id))}${dato('Teléfono', r.telefono || e?.telefono)}${dato('Activos asignados', xs.length)}</div>
+        <table class="as"><thead><tr><th>Código</th><th>Activo</th><th>Identificación</th><th>Ubicación y estado</th><th>Compra</th><th class="n">Costo</th><th class="n">Dep. acumulada</th><th class="n">Valor en libros</th></tr></thead><tbody>
+        ${ss.map(({ a, s: x }) => `<tr><td><b>${esc(a.codigo)}</b></td>
+          <td>${fotos.has(a.id) ? `<img src="${fotos.get(a.id)}" alt="">` : ''}<b>${esc(a.descripcion)}</b>${li('Tipo', nomTipo(B, a.tipo_id))}${li('Observaciones', a.observaciones)}</td>
+          <td>${li('Marca', a.marca)}${li('Modelo', a.modelo)}${li('Serie / chasis', a.serie)}${li('Placa', a.placa)}${li('Color', a.color)}${li('Código de barras', a.codigo_barras)}</td>
+          <td>${li('Ubicación', nomUbi(B, a.ubicacion_id))}${li('Centro', nomCen(B, a.centro_costo_id))}${li('Estado', x.estado === 'DEPRECIADO' ? `${a.estado} · DEPRECIADO` : x.estado)}${li('En uso desde', fmt.fechaDia(a.fecha_inicio_uso))}</td>
+          <td>${li('Fecha', fmt.fechaDia(a.fecha_compra))}${li('Proveedor', a.proveedor_nombre)}${li('NIT', a.proveedor_nit)}${li('Factura', [a.factura_serie, a.factura_numero].filter(Boolean).join('-'))}</td>
+          <td class="n">${fmt.monto(x.base)}</td><td class="n">${fmt.monto(x.c)}</td><td class="n">${fmt.monto(x.libros)}</td></tr>`).join('')}</tbody>
+        <tbody><tr class="s"><td colspan="5">Total · ${xs.length} activo(s)</td><td class="n">${fmt.monto(sum(ss.map((x) => x.s.base)))}</td><td class="n">${fmt.monto(sum(ss.map((x) => x.s.c)))}</td><td class="n">${fmt.monto(sum(ss.map((x) => x.s.libros)))}</td></tr></tbody></table>
+        <div class="fin"><p>Hago constar que tengo bajo mi custodia los activos descritos, que los recibí en buen estado y que me comprometo a darles buen uso y a reportar cualquier daño, pérdida o traslado.</p>
+        <div class="firmas"><div>${esc(quien)}${dpi ? `<br>DPI ${esc(dpi)}` : ''}<br>Responsable</div><div>Entrega<br>Encargado de activos fijos</div><div>Autoriza</div></div></div></section>`;
+    };
+    imprimir('Asignación de activos', `<h1>Asignación de activos fijos</h1><h2>Empresa: ${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · Al: ${esc(fmt.fechaDia(fecha))}</h2>
+      <style>.as{font-size:10px}.as th{font-size:9.5px}.as td{vertical-align:top}.as tr{break-inside:avoid}.as span{display:block}.as i{font-style:normal;color:#666}.as img{float:right;width:64px;height:50px;object-fit:cover;border:1px solid #bbb;border-radius:3px;margin:0 0 3px 6px}.cab{grid-template-columns:repeat(4,1fr)}.fin{break-inside:avoid}</style>
+      ${grupos.map(hoja).join('')}`, { locId: ctx.sel.loc, orgId: ctx.sel.org, horizontal: true });
+    return true;
+  }
+
   // ===================== Reporte de activos y depreciaciones (formato del Excel de la empresa) =====================
   // Hoja 1, por tipo de activo: fecha, factura, proveedor, valor, cuota mensual, acumulada al cierre del año anterior, la
   // depreciación aplicada de cada mes del año hasta el mes elegido, acumulada y valor en libros; total por tipo y general.
@@ -226,34 +271,35 @@
   }
 
   window.AF = { MES, r2, num, sum, q, col, kpi, errorTxt, empresaDe, falta, marca, btn, botonesExp, opt, leerTodo, tabla, exportar, mk, deK, kFecha, nomK, finMes, baseC, baseF, inicioK, primerK, transcurridos,
-    acumulado, cuota, situacion, base, aplicadas, aplicadaK, ultimaK, cerradoK, nomTipo, nomUbi, nomRes, nomCen, nomAct, actDe, listaAct, generarPartida, anularPartida, cuentas, datalistCuentas, etiquetas, codigo39, reporteDepreciacion };
+    acumulado, cuota, situacion, base, aplicadas, aplicadaK, ultimaK, cerradoK, nomTipo, nomUbi, nomRes, nomCen, nomAct, actDe, listaAct, generarPartida, anularPartida, cuentas, datalistCuentas, etiquetas, codigo39, reporteDepreciacion, asignacion };
 
   // ===================== Catálogos en tabla editable =====================
   function lista(cont, op) {
-    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pf-cat af-cat', grupo: op.grupo || 'Activos fijos · Catálogos' });
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: `bk-movimientos bm-solo cx-rep pf-cat af-cat ${op.clase || ''}`, grupo: op.grupo || 'Activos fijos · Catálogos' });
     const { sb } = ctx;
     let B = null, filas = [], buscar = '';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!op.sinLoc && !ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
       ctx.filtros(`<label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Buscar…"></label>`,
-        `${ctx.admin && op.nuevo ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo</button>' : ''}${botonesExp}`);
+        `${ctx.admin && op.nuevo ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo</button>' : ''}${op.extra || ''}${botonesExp}`);
       try {
         B = op.sinLoc && !ctx.sel.loc ? null : await base(ctx, { lineas: false });
         const r = op.sinLoc ? await sb.from(op.tabla).select('*').order(op.orden || 'codigo') : await sb.from(op.tabla).select('*').eq('localidad_id', ctx.sel.loc).order(op.orden || 'codigo');
         if (r.error) throw r.error; filas = r.data || [];
+        if (op.preparar) await op.preparar(ctx, B, op);
       } catch (e) { return falta(ctx, e); }
       pintar();
     }
-    const visibles = () => filas.filter((f) => !buscar || JSON.stringify(f).toLowerCase().includes(buscar.toLowerCase()));
-    const opciones = (c) => (c.ref ? [['', '—'], ...c.ref(B)] : c.opciones.map((o) => [o, o]));
-    const txt = (c, f) => (c.calc ? c.calc(f, B) : c.tipo === 'check' ? (f[c.k] ? 'Sí' : 'No') : c.ref ? (c.ref(B).find(([v]) => String(v) === String(f[c.k]))?.[1] || '') : f[c.k] ?? '');
+    const visibles = () => filas.filter((f) => !buscar || `${JSON.stringify(f)} ${op.campos.filter((c) => c.ref).map((c) => txt(c, f)).join(' ')}`.toLowerCase().includes(buscar.toLowerCase()));
+    const opciones = (c, f) => (c.ref ? [['', c.vacio?.(f) || '—'], ...c.ref(B, f)] : c.opciones.map((o) => [o, o]));
+    const txt = (c, f) => (c.calc ? c.calc(f, B) : c.tipo === 'check' ? (f[c.k] ? 'Sí' : 'No') : c.ref ? (c.ref(B, f).find(([v]) => String(v) === String(f[c.k]))?.[1] || c.vacio?.(f) || '') : f[c.k] ?? '');
     function pintar() {
-      const ed = ctx.admin && !op.soloLectura, vs = visibles();
+      const ed = ctx.admin && !op.soloLectura, vs = visibles(), quita = ed && op.quitar !== false;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla${op.compacta ? ' af-compacta' : ''}"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'numero' ? 'num' : ''}">${c.titulo}</th>`).join('')}${ed && op.quitar !== false ? '<th></th>' : ''}</tr></thead>
-        <tbody>${vs.map((f) => `<tr data-id="${f.id}">${op.campos.map((c) => (c.calc || !ed || c.fijo ? `<td class="${c.tipo === 'numero' || c.calc && c.tipo === 'numero' ? 'num' : ''}">${esc(String(txt(c, f)))}</td>` : c.opciones || c.ref ? `<td><select data-c="${c.k}">${opciones(c).map(([v, t]) => `<option value="${esc(String(v))}" ${String(f[c.k] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`
-          : c.tipo === 'check' ? `<td><input type="checkbox" data-c="${c.k}" ${f[c.k] ? 'checked' : ''}></td>` : `<td><input data-c="${c.k}" value="${esc(String(f[c.k] ?? ''))}" ${c.tipo === 'numero' ? 'type="number" step="any" class="num"' : ''} style="${c.ancho ? `min-width:${c.ancho}ch` : ''}"></td>`)).join('')}${ed && op.quitar !== false ? '<td><button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>' : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">Sin registros.</td></tr>`}</tbody></table></div>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla${op.compacta ? ' af-compacta' : ''}"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'numero' ? 'num' : ''}">${c.titulo}</th>`).join('')}${quita || op.fila ? '<th></th>' : ''}</tr></thead>
+        <tbody>${vs.map((f) => `<tr data-id="${f.id}">${op.campos.map((c) => (c.calc || !ed || c.fijo ? `<td class="${c.tipo === 'numero' || c.calc && c.tipo === 'numero' ? 'num' : ''}">${esc(String(txt(c, f)))}</td>` : c.opciones || c.ref ? `<td><select data-c="${c.k}">${opciones(c, f).map(([v, t]) => `<option value="${esc(String(v))}" ${String(f[c.k] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`
+          : c.tipo === 'check' ? `<td><input type="checkbox" data-c="${c.k}" ${f[c.k] ? 'checked' : ''}></td>` : `<td><input data-c="${c.k}" value="${esc(String(f[c.k] ?? ''))}" ${c.tipo === 'numero' ? 'type="number" step="any" class="num"' : ''} style="${c.ancho ? `min-width:${c.ancho}ch` : ''}"></td>`)).join('')}${quita || op.fila ? `<td class="af-acc">${op.fila ? op.fila(f, B) : ''}${quita ? '<button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">Sin registros.</td></tr>`}</tbody></table></div>
         ${op.pie ? `<p class="pr-guia">${op.pie}</p>` : ''}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -272,6 +318,8 @@
     });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg(), ex.dataset.exp, false);
+      const pr = e.target.closest('[data-propia]');
+      if (pr) { pr.disabled = true; try { await op.propia(ctx, pr.closest('tr[data-id]') ? filas.filter((f) => String(f.id) === pr.closest('tr').dataset.id) : visibles()); } catch (x) { window.FIN.aviso(errorTxt(x)); } finally { pr.disabled = false; } return; }
       if (e.target.closest('[data-accion="nuevo"]')) {
         const n = op.nuevo(filas, B); if (!n) return;
         const { error } = await sb.from(op.tabla).insert({ ...(op.sinLoc ? {} : { organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }), ...n }); if (error) return window.FIN.aviso(errorTxt(error)); return cargar();
@@ -290,12 +338,51 @@
       { k: 'n', titulo: 'Activos', tipo: 'numero', calc: (f, B) => B ? B.activos.filter((a) => a.ubicacion_id === f.id && a.estado !== 'DADO DE BAJA').length : 0 }, { k: 'activo', titulo: 'Activa', tipo: 'check' }],
     nuevo: (f) => ({ codigo: sigCod(f, 'U'), nombre: 'NUEVA UBICACIÓN', sede: 'OFICINAS CENTRALES' }) });
 
-  window.PANTALLAS['af-responsables'] = (cont) => lista(cont, { titulo: 'Responsables', icono: 'ti-user-check', tabla: 'af_responsables',
-    ayuda: 'Personas que custodian los activos. Cada activo tiene un responsable: firma la tarjeta de responsabilidad (Reportes › Activos por ubicación) y las constancias de traslado.',
+  // Empleado, puesto y departamento salen de Nóminas (script 608). Sin el script se muestran los campos de texto de antes.
+  const activoO = (lst, id) => lst.filter((x) => x.activo !== false || x.id === id);
+  const sinEnlace = (campo, id) => (f) => (f[campo] && !f[id] ? `${f[campo]} (escrito)` : '');
+  const RESP_FIN = [{ k: 'centro_costo_id', titulo: 'Centro de costo', ref: refCen, ancho: 20 }, { k: 'telefono', titulo: 'Teléfono', ancho: 11 },
+    { k: 'n', titulo: 'Activos', tipo: 'numero', calc: (f, B) => B ? B.activos.filter((a) => a.responsable_id === f.id && a.estado !== 'DADO DE BAJA').length : 0 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }];
+  const RESP_TEXTO = [{ k: 'codigo', titulo: 'Código', ancho: 8 }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'dpi', titulo: 'DPI (CUI)', ancho: 15 }, { k: 'puesto', titulo: 'Puesto', ancho: 20 }, { k: 'departamento', titulo: 'Departamento', ancho: 18 }, ...RESP_FIN];
+  const RESP_NOMINA = [{ k: 'codigo', titulo: 'Código', ancho: 7 }, { k: 'nombre', titulo: 'Nombre', ancho: 24 },
+    { k: 'empleado_id', titulo: 'Empleado a cargo', ancho: 30, ref: (B, f) => (B.empleados || []).filter((e) => e.estado !== 'BAJA' || e.id === f?.empleado_id).map((e) => [e.id, `${nomEmp(e)}${e.estado === 'BAJA' ? ' (DE BAJA)' : ''}`]) },
+    { k: 'puesto_id', titulo: 'Puesto', ancho: 24, vacio: sinEnlace('puesto', 'puesto_id'), ref: (B, f) => activoO(B.puestos || [], f?.puesto_id).map((p) => [p.id, p.nombre]) },
+    { k: 'departamento_id', titulo: 'Departamento', ancho: 22, vacio: sinEnlace('departamento', 'departamento_id'), ref: (B, f) => activoO(B.deptos || [], f?.departamento_id).map((d) => [d.id, d.nombre]) }, ...RESP_FIN];
+  window.PANTALLAS['af-responsables'] = (cont) => lista(cont, { titulo: 'Responsables', icono: 'ti-user-check', tabla: 'af_responsables', clase: 'af-resp', campos: RESP_TEXTO,
+    ayuda: '',
     kpis: (f, B) => [['Responsables', f.length], ['Activos', f.filter((x) => x.activo).length, 'ec-fin'], ['Activos asignados', B ? B.activos.filter((a) => a.responsable_id && a.estado !== 'DADO DE BAJA').length : 0], ['Sin responsable', B ? B.activos.filter((a) => !a.responsable_id && a.estado !== 'DADO DE BAJA').length : 0]],
-    campos: [{ k: 'codigo', titulo: 'Código', ancho: 8 }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'dpi', titulo: 'DPI (CUI)', ancho: 15 }, { k: 'puesto', titulo: 'Puesto', ancho: 20 }, { k: 'departamento', titulo: 'Departamento', ancho: 18 }, { k: 'centro_costo_id', titulo: 'Centro de costo', ref: refCen, ancho: 22 }, { k: 'telefono', titulo: 'Teléfono', ancho: 11 },
-      { k: 'n', titulo: 'Activos', tipo: 'numero', calc: (f, B) => B ? B.activos.filter((a) => a.responsable_id === f.id && a.estado !== 'DADO DE BAJA').length : 0 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
-    validar: (f, k) => (k === 'dpi' && f.dpi && !/^\d{13}$/.test(f.dpi.replace(/\s/g, '')) ? 'El DPI (CUI) tiene 13 dígitos' : k === 'dpi' && f.dpi ? { dpi: f.dpi.replace(/\s/g, '') } : null),
+    async preparar(ctx, B, op) {
+      const { sb } = ctx, loc = ctx.sel.loc;
+      const [prueba, em, pu, de] = await Promise.all([sb.from('af_responsables').select('empleado_id').limit(1), leerTodo(() => sb.from('nom_empleados').select(CAMPOS_EMP).eq('localidad_id', loc).order('nombres').order('id')).catch(() => []),
+        sb.from('nom_puestos').select('id, nombre, departamento_id, activo').eq('localidad_id', loc).order('nombre'), sb.from('nom_departamentos').select('id, nombre, activo').eq('localidad_id', loc).order('nombre')]);
+      Object.assign(B, { empleados: em, puestos: pu.data || [], deptos: de.data || [] });
+      op.campos = prueba.error ? RESP_TEXTO : RESP_NOMINA;
+      const faltan = [[B.empleados, 'nom-empleados', 'empleados'], [B.puestos, 'nom-puestos', 'puestos'], [B.deptos, 'nom-departamentos', 'unidades organizacionales']].filter(([l]) => !l.length).map(([, id, t]) => `<a href="#/nominas/${id}">${t}</a>`);
+      op.ayuda = prueba.error ? 'Falta ejecutar en Supabase el script 608 para elegir el empleado, el puesto y el departamento de las listas de Nóminas.'
+        : `<span>Personas que custodian los activos. Al elegir el empleado se traen su puesto, departamento, DPI y teléfono de Nóminas. «Imprimir asignación» detalla los activos de cada responsable para su firma.${faltan.length ? ` <b>Esta empresa todavía no tiene ${faltan.join(', ')}</b>: agrégalos para que aparezcan en las listas.` : ''}</span>`;
+    },
+    extra: '<button type="button" class="boton secundario-sm" data-propia title="Una hoja por responsable con todos sus activos"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir asignación</button>',
+    fila: () => '<button type="button" class="icono-boton" data-propia title="Imprimir los activos asignados" aria-label="Imprimir los activos asignados"><i class="ti ti-printer" aria-hidden="true"></i></button>',
+    async propia(ctx, rs) {
+      const B = await base(ctx);
+      const grupos = rs.map((r) => ({ r, xs: B.activos.filter((a) => a.responsable_id === r.id && a.estado !== 'DADO DE BAJA') })).filter((g) => g.xs.length);
+      if (!grupos.length) return window.FIN.aviso(rs.length === 1 ? `${rs[0].nombre} no tiene activos asignados` : 'No hay responsables con activos asignados');
+      return asignacion(ctx, B, grupos);
+    },
+    validar(f, k, B) {
+      if (k === 'dpi') return f.dpi && !/^\d{13}$/.test(f.dpi.replace(/\s/g, '')) ? 'El DPI (CUI) tiene 13 dígitos' : f.dpi ? { dpi: f.dpi.replace(/\s/g, '') } : null;
+      const pu = (id) => (B.puestos || []).find((x) => x.id === id), de = (id) => (B.deptos || []).find((x) => x.id === id);
+      const depto = (id) => (de(id) ? { departamento_id: id, departamento: de(id).nombre } : {});
+      if (k === 'departamento_id') return { departamento: de(f.departamento_id)?.nombre || null };
+      if (k === 'puesto_id') { const p = pu(f.puesto_id); return { puesto: p?.nombre || null, ...depto(p?.departamento_id) }; }
+      if (k !== 'empleado_id') return null;
+      const e = B.empleados.find((x) => x.id === f.empleado_id);
+      if (!e) return { dpi: null };
+      // Todo lo del empleado anterior se reemplaza por lo del nuevo.
+      const p = pu(e.puesto_id), propio = !f.nombre || f.nombre === 'NUEVO RESPONSABLE' || B.empleados.some((x) => nomEmp(x) === f.nombre);
+      return { dpi: String(e.dpi || '').replace(/\s/g, '') || null, ...(propio ? { nombre: nomEmp(e) } : {}), telefono: e.telefono || null,
+        puesto_id: p?.id || null, puesto: p?.nombre || null, departamento_id: null, departamento: null, ...depto(e.departamento_id || p?.departamento_id) };
+    },
     nuevo: (f) => ({ codigo: sigCod(f, 'R'), nombre: 'NUEVO RESPONSABLE' }) });
 
   window.PANTALLAS['af-porcentajes'] = (cont) => lista(cont, { titulo: 'Porcentajes de depreciación', icono: 'ti-percentage', tabla: 'af_porcentajes_isr', sinLoc: true, orden: 'orden', grupo: 'Activos fijos · Mantenimientos', quitar: false, compacta: true,

@@ -281,16 +281,11 @@
         columnas: [col('Código', 'texto', 10), col('Activo', 'texto', 30), col('Tipo', 'texto', 18), col('% fiscal', 'numero', 8), col('Contable año', 'monto', 13), col('Fiscal año', 'monto', 13), col('No deducible', 'monto', 13), col('Acum. contable', 'monto', 14), col('Acum. fiscal', 'monto', 14), col('Libros contable', 'monto', 14), col('Libros fiscal', 'monto', 14)], filas };
     } });
 
+  // Una hoja por responsable con sus activos (window.AF.asignacion, la misma de Catálogos › Responsables).
   function tarjetas(B, f, ctx) {
-    const k = kFecha(f.fecha), emp = ctx.localidad(ctx.sel.loc);
-    const rs = B.responsables.filter((r) => (!f.responsable || String(r.id) === String(f.responsable)) && filtra(B, { ...f, responsable: r.id }, k).length);
-    if (!rs.length) return window.FIN.aviso('No hay responsables con activos asignados');
-    imprimir('Tarjetas de responsabilidad', rs.map((r, i) => { const xs = filtra(B, { ...f, responsable: r.id }, k); return `<section style="${i ? 'page-break-before:always' : ''}"><h3>Tarjeta de responsabilidad · ${esc(r.nombre)}</h3>
-      <p>${esc(emp?.nombre_comercial || '')} · DPI ${esc(r.dpi || '—')} · ${esc(r.puesto || '')} ${r.departamento ? `· ${esc(r.departamento)}` : ''} · Al ${fmt.fechaDia(f.fecha)}</p>
-      <table><tr><th>Código</th><th>Activo</th><th>Marca / modelo</th><th>Serie</th><th>Ubicación</th><th style="text-align:right">Costo</th></tr>${xs.map((a) => `<tr><td>${esc(a.codigo)}</td><td>${esc(a.descripcion)}</td><td>${esc([a.marca, a.modelo].filter(Boolean).join(' '))}</td><td>${esc(a.serie || '')}</td><td>${esc(nomUbi(B, a.ubicacion_id))}</td><td style="text-align:right">${fmt.monto(baseC(a))}</td></tr>`).join('')}
-      <tr><th colspan="5" style="text-align:right">${xs.length} activo(s)</th><th style="text-align:right">${fmt.monto(sum(xs.map(baseC)))}</th></tr></table>
-      <p style="margin-top:14px">Hago constar que tengo bajo mi custodia los activos descritos, que los recibí en buen estado y que me comprometo a darles buen uso y a reportar cualquier daño, pérdida o traslado.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:70px;text-align:center"><div style="border-top:1px solid #000;padding-top:4px">${esc(r.nombre)}<br>Responsable</div><div style="border-top:1px solid #000;padding-top:4px">Encargado de activos fijos</div></div></section>`; }).join(''), { locId: ctx.sel.loc });
+    const k = kFecha(f.fecha);
+    const grupos = B.responsables.filter((r) => !f.responsable || String(r.id) === String(f.responsable)).map((r) => ({ r, xs: filtra(B, { ...f, responsable: r.id }, k) })).filter((g) => g.xs.length);
+    return A.asignacion(ctx, B, grupos, { fecha: f.fecha, k });
   }
   window.PANTALLAS['af-por-ubicacion'] = (cont) => reporte(cont, { titulo: 'Activos por ubicación', icono: 'ti-building', extra: btn('tarjetas', 'ti-id-badge-2', 'Tarjetas de responsabilidad'),
     filtros: () => ({ fecha: fmt.hoy(), ubicacion: '', responsable: '', tipo: '' }),

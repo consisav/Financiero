@@ -662,7 +662,7 @@ window.MODULOS = [
         { subgrupo: 'Catálogos de activos', icono: 'ti-list', pantallas: [
           { id: 'af-tipos', nombre: 'Tipos de activo', icono: 'ti-category', descripcion: 'Tipos con el % máximo del art. 28 de la Ley del ISR, % contable, vida útil, valor residual, método y las cuentas contables.' },
           { id: 'af-ubicaciones', nombre: 'Ubicaciones', icono: 'ti-map-pin', descripcion: 'Sede, edificio y área donde están los activos, con su encargado.' },
-          { id: 'af-responsables', nombre: 'Responsables', icono: 'ti-user-check', descripcion: 'Personas que custodian los activos (DPI, puesto, centro de costo) para la tarjeta de responsabilidad.' },
+          { id: 'af-responsables', nombre: 'Responsables', icono: 'ti-user-check', descripcion: 'Personas que custodian los activos: empleado a cargo, puesto y departamento de Nóminas, e impresión de los activos asignados.' },
           { id: 'af-metodos', nombre: 'Métodos de depreciación', icono: 'ti-math-function', descripcion: 'Línea recta (la aceptada por la SAT), saldos decrecientes y suma de dígitos (solo contables), con un ejemplo de cada uno.' }
         ] }
       ],

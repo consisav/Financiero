@@ -10978,3 +10978,6 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .af-pant .bk-filtros:has([data-accion="importar"]) .af-repmes { flex: 0 0 168px; width: 168px; min-width: 0; } .af-pant .bk-filtros .af-repmes input { width: 100%; min-width: 0; padding-inline: 8px; }
 .af-pant .bk-filtros:has([data-accion="importar"]) .tk-buscar { flex: 0 1 170px; width: 170px; min-width: 0; } .af-pant .bk-filtros .oc-extra { gap: 5px; }
 .af-pant .bk-filtros [data-accion="importar"] { border-color: var(--acento); color: var(--acento); background: var(--acento-fondo); }
+
+.af-cat td.af-acc { white-space: nowrap; text-align: right; } .af-resp .pr-guia a { color: var(--acento); font-weight: 600; }
+.af-resp td select { width: 100%; min-width: 130px; max-width: 270px; } .af-resp td select[data-c="empleado_id"], .af-resp td select[data-c="puesto_id"] { min-width: 190px; } .af-resp td input[data-c="codigo"], .af-resp td input[data-c="telefono"] { width: 100px; min-width: 0 !important; }
