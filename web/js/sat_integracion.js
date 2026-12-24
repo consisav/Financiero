@@ -99,17 +99,21 @@
     let rem = ult ? num(ult.remanente_siguiente) : 0;
     const desde = Math.max(ult ? idx(ult.anio, ult.mes) + 1 : cur - 12, cur - 36);
     const nom = (i) => `${MES[i % 12]} ${Math.floor(i / 12)}`;
-    if (desde >= cur) return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (período cerrado)` : 'Sin remanente de meses anteriores' };
+    // pasos: cómo se formó, mes a mes (lo muestra el detalle de la liquidación)
+    const pasos = ult ? [{ mes: `${nom(idx(ult.anio, ult.mes))} (cerrado)`, anterior: num(ult.remanente_anterior), debito: num(ult.debito_fiscal), credito: num(ult.credito_fiscal), ret: num(ult.retenciones_iva), pagar: num(ult.iva_a_pagar), rem }] : [];
+    if (desde >= cur) return { rem, pasos, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (período cerrado)` : 'Sin remanente de meses anteriores' };
     const ym = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
     const Dm = await datosFiscales(ctx, iniMes(Math.floor(desde / 12), (desde % 12) + 1), finMes(Math.floor((cur - 1) / 12), ((cur - 1) % 12) + 1));
     for (let i = desde; i < cur; i++) {
       const k = ym(i);
       const dm = { em: Dm.em, ventas: Dm.ventas.filter((x) => String(x.fecha).slice(0, 7) === k), notas: Dm.notas.filter((x) => String(x.fecha).slice(0, 7) === k),
         compras: Dm.compras.filter((x) => String(x.periodo).slice(0, 7) === k), retenciones: Dm.retenciones.filter((x) => String(x.periodo || x.fecha).slice(0, 7) === k) };
-      rem = num(liquidar(dm, rem, Math.floor(i / 12), (i % 12) + 1).remanente_siguiente);
+      const x = liquidar(dm, rem, Math.floor(i / 12), (i % 12) + 1);
+      rem = num(x.remanente_siguiente);
+      pasos.push({ mes: nom(i), anterior: x.remanente_anterior, debito: x.debito_fiscal, credito: x.credito_fiscal, ret: x.retenciones_iva, pagar: x.iva_a_pagar, rem });
     }
     const n = cur - desde;
-    return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (cerrado) y ${n} mes${n > 1 ? 'es' : ''} sin cerrar calculado${n > 1 ? 's' : ''} (${nom(desde)} a ${nom(cur - 1)})`
+    return { rem, pasos, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (cerrado) y ${n} mes${n > 1 ? 'es' : ''} sin cerrar calculado${n > 1 ? 's' : ''} (${nom(desde)} a ${nom(cur - 1)})`
       : `Calculado de ${nom(desde)} a ${nom(cur - 1)} (sin períodos cerrados antes)` };
   }
   // ---------- Liquidación (IVA, ISR, ISO) ----------
@@ -374,31 +378,11 @@
     const { sb } = ctx;
     const h = new Date(); h.setMonth(h.getMonth() - 1);
     const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, imp: { IVA: true, ISRM: true, ISRA: true, ISO: true, RET: true }, opcionIsr: 'CIERRE' };
-    let L = null, periodos = [], D = null, remOrigen = '';
+    let L = null, periodos = [], D = null, remOrigen = '', remPasos = [], vista = null;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     // Remanente de crédito fiscal que viene de los meses anteriores: el del último período cerrado y, si después hay meses
     // sin cerrar, se calcula mes a mes con su liquidación (como el resumen anual). Sin períodos cerrados, desde 12 meses atrás.
     async function remanenteAnterior() { return remanenteDe(ctx, periodos, f.anio, f.mes); }
-    // (el cálculo está en remanenteDe, fuera de la pantalla, para usarlo también en Cálculo de impuestos del régimen)
-    async function remanenteViejo() {
-      const idx = (a, m) => a * 12 + m - 1, cur = idx(f.anio, f.mes);
-      const ult = periodos.filter((p) => p.estado === 'CERRADO' && idx(p.anio, p.mes) < cur).sort((a, b) => idx(a.anio, a.mes) - idx(b.anio, b.mes)).pop();
-      let rem = ult ? num(ult.remanente_siguiente) : 0;
-      const desde = Math.max(ult ? idx(ult.anio, ult.mes) + 1 : cur - 12, cur - 36);
-      const nom = (i) => `${MES[i % 12]} ${Math.floor(i / 12)}`;
-      if (desde >= cur) return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (período cerrado)` : 'Sin remanente de meses anteriores' };
-      const ym = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
-      const Dm = await datosFiscales(ctx, iniMes(Math.floor(desde / 12), (desde % 12) + 1), finMes(Math.floor((cur - 1) / 12), ((cur - 1) % 12) + 1));
-      for (let i = desde; i < cur; i++) {
-        const k = ym(i);
-        const dm = { em: Dm.em, ventas: Dm.ventas.filter((x) => String(x.fecha).slice(0, 7) === k), notas: Dm.notas.filter((x) => String(x.fecha).slice(0, 7) === k),
-          compras: Dm.compras.filter((x) => String(x.periodo).slice(0, 7) === k), retenciones: Dm.retenciones.filter((x) => String(x.periodo || x.fecha).slice(0, 7) === k) };
-        rem = num(liquidar(dm, rem, Math.floor(i / 12), (i % 12) + 1).remanente_siguiente);
-      }
-      const n = cur - desde;
-      return { rem, origen: ult ? `Remanente de ${nom(idx(ult.anio, ult.mes))} (cerrado) y ${n} mes${n > 1 ? 'es' : ''} sin cerrar calculado${n > 1 ? 's' : ''} (${nom(desde)} a ${nom(cur - 1)})`
-        : `Calculado de ${nom(desde)} a ${nom(cur - 1)} (sin períodos cerrados antes)` };
-    }
     // Impuestos a calcular (IVA, ISR, ISO): se recuerdan entre visitas.
     const IMP = ['IVA', 'ISRM', 'ISRA', 'ISO', 'RET'], NOMBRE = { IVA: 'IVA', ISRM: 'ISR mensual', ISRA: 'ISR anual', ISO: 'ISO', RET: 'Retenciones' };
     try { const x = JSON.parse(sessionStorage.getItem('sat-liquidacion') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-liquidacion'); } } catch { /* sin almacenamiento */ }
@@ -416,7 +400,7 @@
         if (r.error) return faltaScript(ctx, r.error);
         periodos = r.data || [];
         D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes));
-        const ra = await remanenteAnterior(); remOrigen = ra.origen;
+        const ra = await remanenteAnterior(); remOrigen = ra.origen; remPasos = ra.pasos || [];
         L = liquidar(D, ra.rem, f.anio, f.mes);
         T = await rentaYSolidaridad();
       } catch (e) { return faltaScript(ctx, e); }
@@ -435,7 +419,7 @@
             const c = await contaPeriodo(sb, ctx.sel.loc, `${f.anio - 1}-01-01`, `${f.anio - 1}-12-31`);
             // Base trimestral: la mayor entre 1/4 del activo neto y 1/4 de los ingresos brutos; cuota = 1 % de esa base (arts. 7 y 8).
             const b1 = Math.max(0, c.activo) / 4, b2 = Math.max(0, c.ingresos) / 4, base = Math.max(b1, b2), cuota = base * 0.01;
-            out.iso = { activo: c.activo, ingresos: c.ingresos, b1, b2, base, cuota, anual: cuota * 4, vence: ultimoHabil(aT, mT) };
+            out.iso = { ctas: c.ctas, activo: c.activo, ingresos: c.ingresos, b1, b2, base, cuota, anual: cuota * 4, vence: ultimoHabil(aT, mT) };
           } catch (e) { out.iso = { error: window.UI.traducirError(e) }; }
         }
       }
@@ -457,56 +441,144 @@
           const pr = await sb.from('sat_obligaciones_presentadas').select('obligacion, periodo, monto').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio);
           const reg = (pr.data || []).filter((x) => x.obligacion === 'ISR-T' && x.periodo < t * 3);
           const calc = Array.from({ length: t - 1 }, (_, i) => pagoDe(trim(i + 1)).pago);
+          const previosDet = reg.length ? reg.map((x) => [`Trimestre ${Math.ceil(x.periodo / 3)} · registrado en el Calendario fiscal`, num(x.monto)]) : calc.map((v, i) => [`Trimestre ${i + 1} · calculado con la contabilidad`, v]);
           const previos = reg.length ? sum(reg.map((x) => x.monto)) : sum(calc);
           // El ISO se acredita solo hasta el ISR que queda; el excedente no se devuelve (se deduce como gasto, Decreto 73-2008, art. 11).
           const anual = Math.max(0, c.utilidad) * 0.25, isoAnio = isoQ * t, isoUsa = Math.min(isoAnio, Math.max(0, anual - previos - P.pago)), isoExc = isoAnio - isoUsa, saldo = anual - previos - P.pago - isoUsa;
           const d = new Date(f.anio + 1, 2, 31); while (!habil(d)) d.setDate(d.getDate() - 1);
-          out.isra = { ...c, Q, ...P, estimada, isoQ, previos, previosReg: reg.length > 0, anual, isoAnio, isoUsa, isoExc, saldo, parcial: f.mes < mFinT, vence: nHabiles(aT, mT, 10), venceAnual: d, comparativo: simpl };
+          out.isra = { ...c, Q, ...P, estimada, isoQ, previos, previosDet, previosReg: reg.length > 0, anual, isoAnio, isoUsa, isoExc, saldo, parcial: f.mes < mFinT, vence: nHabiles(aT, mT, 10), venceAnual: d, comparativo: simpl };
         } catch (e) { out.isra = { error: window.UI.traducirError(e) }; }
       }
       return out;
     }
     const actual = () => periodos.find((p) => p.anio === f.anio && p.mes === f.mes);
+    // ---------- Detalle que integra cada rubro ----------
+    // Cada función devuelve { pista, nota, columnas, filas, total }: la pista se lee junto al rubro y el resto se abre al
+    // hacer clic. La columna del monto que integra el rubro es siempre la última; «total» debe dar lo mismo que el rubro.
+    const pl = (n, uno, varios) => `${n.toLocaleString('es-GT')} ${n === 1 ? uno : varios}`;
+    const TIPO_DOC = { FACT: 'Facturas', FCAM: 'Facturas cambiarias', FPEQ: 'Facturas de pequeño contribuyente', FESP: 'Facturas especiales', NCRE: 'Notas de crédito', NDEB: 'Notas de débito', NABN: 'Notas de abono' };
+    const porTipo = (ds) => [...ds.reduce((m, d) => m.set(d.tipo, [...(m.get(d.tipo) || []), d]), new Map())].sort(([a], [b]) => a.localeCompare(b));
+    // Grupos con su subtotal (si hay más de uno) y el total al final. medidas: cuántas columnas de monto lleva cada fila al final.
+    function agrupar(grupos, medidas, nCols) {
+      const filas = [], tot = Array(medidas).fill(0), relleno = Array(nCols - medidas - 1).fill('');
+      grupos.forEach(({ titulo, filas: fs }) => {
+        const st = Array(medidas).fill(0);
+        if (grupos.length > 1) filas.push({ tipo: 'grupo', combinar: true, valores: [titulo] });
+        fs.forEach((v) => { v.slice(-medidas).forEach((x, i) => { st[i] += num(x); tot[i] += num(x); }); filas.push({ valores: v.map((x, i) => (i >= v.length - medidas ? r2(x) : x)) }); });
+        if (grupos.length > 1) filas.push({ tipo: 'subtotal', valores: [`Subtotal (${fs.length})`, ...relleno, ...st.map(r2)] });
+      });
+      filas.push({ tipo: 'total', valores: [`Total (${sum(grupos.map((g) => g.filas.length))})`, ...relleno, ...tot.map(r2)] });
+      return { filas, total: tot[medidas - 1] };
+    }
+    const COLS_DOC = (quien) => [col('Fecha', 'texto', 11), col('Tipo', 'texto', 8), col('Serie', 'texto', 13), col('Número', 'texto', 14), col('NIT', 'texto', 13), col(quien, 'texto', 40)];
+    const orden = (a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.numero || a.documento).localeCompare(String(b.numero || b.documento));
+    // Ventas: facturas y notas del mes; medidas = [[título, campo]…], la última es la que integra el rubro.
+    function detVentas(medidas, nota) {
+      const campo = medidas[medidas.length - 1][1], ds = [...D.ventas, ...D.notas].filter((d) => !d.anulada && Math.abs(campo(d)) > 0.004).sort(orden);
+      const grupos = porTipo(ds).map(([t, l]) => ({ titulo: TIPO_DOC[t] ? `${TIPO_DOC[t]} (${t})` : t, filas: l.map((d) => [fmt.fechaDia(d.fecha), d.tipo, d.serie, d.numero, d.nit, d.nombre, ...medidas.map(([, g]) => g(d))]) }));
+      const nf = ds.filter((d) => d.clase === 'FACTURA').length, nn = ds.length - nf, anul = [...D.ventas, ...D.notas].filter((d) => d.anulada).length;
+      return { pista: [nf && pl(nf, 'factura', 'facturas'), nn && pl(nn, 'nota', 'notas')].filter(Boolean).join(' · '), nota: `${nota}${anul ? ` No se incluyen ${pl(anul, 'documento anulado', 'documentos anulados')}.` : ''}`,
+        columnas: [...COLS_DOC('Cliente'), ...medidas.map(([t]) => col(t, 'monto', 15))], ...agrupar(grupos, medidas.length, 6 + medidas.length) };
+    }
+    function detCompras(cs, medidas, grupos, nota, pista) {
+      const fila = (c) => [fmt.fechaDia(c.fecha), c.tipo, c.serie, c.documento, c.nit, c.nombre, ...medidas.map(([, g]) => g(c))];
+      return { pista: pista || pl(cs.length, 'compra', 'compras'), nota, columnas: [...COLS_DOC('Proveedor'), ...medidas.map(([t]) => col(t, 'monto', 15))],
+        ...agrupar(grupos.map(([titulo, es]) => ({ titulo, filas: cs.filter(es).sort(orden).map(fila) })).filter((g) => g.filas.length), medidas.length, 6 + medidas.length) };
+    }
+    const baseC = (c) => c.bienes + c.servicios, conIva = (c) => Math.abs(c.iva) > 0.004;
+    function detComprasGravadas() {
+      const cs = D.compras.filter((c) => Math.abs(baseC(c)) > 0.004), sin = cs.filter((c) => !conIva(c));
+      return detCompras(cs, [['Bienes Q', (c) => c.bienes], ['Servicios Q', (c) => c.servicios], ['IVA Q', (c) => c.iva], ['Base sin IVA Q', baseC]],
+        [['Compras con IVA (generan crédito fiscal)', conIva], ['Compras sin IVA registrado (no generan crédito fiscal)', (c) => !conIva(c)]],
+        `Compras activas presentadas en el mes: total menos IVA, exento e IDP.${sin.length ? ` ${pl(sin.length, 'compra', 'compras')} por ${q(sum(sin.map(baseC)))} no ${sin.length === 1 ? 'tiene' : 'tienen'} IVA registrado, por eso el crédito fiscal no es el 12 % de este rubro.` : ''}`,
+        `${pl(cs.length, 'compra', 'compras')}${sin.length ? ` · ${sin.length} sin IVA` : ''}`);
+    }
+    const detCredito = () => detCompras(D.compras.filter(conIva), [['Total Q', (c) => c.total], ['Base sin IVA Q', baseC], ['IVA crédito Q', (c) => c.iva]], [['Compras', () => true]], 'IVA registrado en las compras activas presentadas en el mes.', `IVA de ${pl(D.compras.filter(conIva).length, 'compra', 'compras')}`);
+    function detRetenidas(tipo) { // las que hicieron los clientes
+      const rs = D.retenciones.filter((x) => x.tipo === tipo).sort(orden), porClase = [...new Set(rs.map((x) => x.clase))];
+      return { pista: pl(rs.length, 'constancia', 'constancias'), nota: `Retenciones de ${tipo} que hicieron los clientes: registradas en los recibos de venta y cargadas desde archivo, sin repetir constancias.`,
+        columnas: [col('Fecha', 'texto', 11), col('Origen', 'texto', 12), col('Constancia', 'texto', 20), col('Documento', 'texto', 22), col('Cliente', 'texto', 40), col('% ret.', 'texto', 9), col('Retenido Q', 'monto', 15)],
+        ...agrupar(porClase.map((k) => ({ titulo: k, filas: rs.filter((x) => x.clase === k).map((x) => [x.fecha ? fmt.fechaDia(x.fecha) : '', x.clase, x.constancia, x.documento, x.nombre, x.pct ? `${x.pct} %` : '', x.monto]) })), 1, 7) };
+    }
+    const detRetFacturas = (campo) => { const cs = D.compras.filter((x) => Math.abs(x[campo] || 0) > 0.004); return detCompras(cs, [['Total Q', (x) => x.total], ['Retenido Q', (x) => x[campo] || 0]], [['Compras', () => true]], 'Retención registrada en las facturas de compra presentadas en el mes.'); };
+    function detRetCargadas(tipo) {
+      const rs = (D.retCompras || []).filter((x) => x.tipo === tipo).sort(orden);
+      return { pista: pl(rs.length, 'constancia', 'constancias'), nota: `Constancias de retención de ${tipo} a proveedores cargadas desde archivo que no están en las facturas de compra.`,
+        columnas: [col('Fecha', 'texto', 11), col('Constancia', 'texto', 20), col('Factura', 'texto', 22), col('NIT', 'texto', 13), col('Proveedor', 'texto', 40), col('Base Q', 'monto', 15), col('Retenido Q', 'monto', 15)],
+        ...agrupar([{ titulo: tipo, filas: rs.map((x) => [x.fecha ? fmt.fechaDia(x.fecha) : '', x.constancia, [x.serie, x.numero].filter(Boolean).join('-'), x.nit, x.nombre, x.base, x.monto]) }], 2, 7) };
+    }
+    function detRemanente() {
+      const u = remPasos[remPasos.length - 1];
+      return { pista: pl(remPasos.length, 'mes', 'meses'), nota: 'Cada mes: IVA crédito + retenciones + remanente anterior − IVA débito. Si sobra, es el remanente que pasa al mes siguiente; si falta, es el IVA a pagar y el remanente vuelve a cero.',
+        columnas: [col('Mes', 'texto', 26), col('Remanente anterior Q', 'monto', 16), col('Débito fiscal Q', 'monto', 15), col('Crédito fiscal Q', 'monto', 15), col('Retenciones IVA Q', 'monto', 15), col('IVA a pagar Q', 'monto', 15), col('Remanente siguiente Q', 'monto', 16)],
+        filas: [...remPasos.map((p) => ({ valores: [p.mes, p.anterior, p.debito, p.credito, p.ret, p.pagar, p.rem].map((x) => (typeof x === 'number' ? r2(x) : x)) })), { tipo: 'total', valores: ['Remanente que llega a este mes', '', '', '', '', '', r2(u?.rem)] }], total: num(u?.rem) };
+    }
+    // Rubro que sale de una operación: sus renglones y el resultado.
+    const detCalculo = (pista, nota, renglones, resultado, total) => ({ pista, nota, columnas: [col('Concepto', 'texto', 60), col('Q', 'monto', 18)],
+      filas: [...renglones.map(([t, v]) => ({ valores: [t, typeof v === 'number' ? r2(v) : v] })), { tipo: 'total', valores: [resultado, r2(total)] }], total });
+    // Rubro que sale de la contabilidad: cuentas con movimiento en los meses indicados (desde–hasta, AAAA-MM).
+    function detCuentas(ctas, clase, desde, hasta, nota) {
+      const cs = (ctas || []).filter((x) => x.clase === clase).map((x) => { const ms = Object.entries(x.meses).filter(([m]) => (!desde || m >= desde) && m <= hasta).map(([, v]) => v); return { ...x, n: sum(ms.map((v) => v.n)), monto: sum(ms.map((v) => v.monto)) }; }).filter((x) => Math.abs(x.monto) > 0.004);
+      return { pista: pl(cs.length, 'cuenta contable', 'cuentas contables'), nota, columnas: [col('Cuenta', 'texto', 20), col('Nombre', 'texto', 50), col('Movimientos', 'numero', 13), col('Monto Q', 'monto', 18)],
+        filas: [...cs.map((x) => ({ valores: [x.codigo, x.nombre, x.n, r2(x.monto)] })), { tipo: 'total', valores: [`Total (${cs.length})`, '', sum(cs.map((x) => x.n)), r2(sum(cs.map((x) => x.monto)))] }], total: sum(cs.map((x) => x.monto)) };
+    }
+
     // Renglones de cada impuesto: los usa la pantalla (una columna por impuesto) y el PDF / Excel.
     function bloques() {
       const p = actual(), cerrado = p?.estado === 'CERRADO', V = cerrado ? { ...L, ...p } : L, out = [];
-      const g = (t) => ({ t, k: 'g' }), r = (t, v, k = '') => ({ t, v, k });
+      const g = (t) => ({ t, k: 'g' }), r = (t, v, k = '', det) => ({ t, v, k, det }); // det: función con el detalle que integra el rubro
       const [aM, mM] = sig(f.anio, f.mes), M = MES[f.mes - 1].toLowerCase();
+      const detDebito = () => detVentas([['Total Q', (d) => d.total], ['Gravado sin IVA Q', (d) => d.gravado], ['IVA débito Q', (d) => d.iva]], 'IVA de las facturas y notas emitidas en el mes; las notas de crédito restan.');
+      const detIva = (t, v) => detCalculo('Débito − crédito − retenciones − remanente', v === V.iva_a_pagar ? 'El débito fiscal es mayor que lo acreditable: la diferencia se paga.' : 'Lo acreditable es mayor que el débito fiscal: la diferencia pasa al mes siguiente.',
+        [['Débito fiscal', V.debito_fiscal], ['(−) Crédito fiscal', -V.credito_fiscal], ['(−) Retenciones de IVA recibidas', -V.retenciones_iva], ['(−) Remanente meses anteriores', -V.remanente_anterior]], t, Math.abs(V.debito_fiscal - V.credito_fiscal - V.retenciones_iva - V.remanente_anterior));
       if (f.imp.IVA) {
         if (V.pequeno) out.push({ clave: 'IVA', cls: 'iva', icono: 'ti-receipt-tax', nombre: 'IVA · pequeño contribuyente', sub: 'Mensual · SAT-2046 · 5 % sobre ingresos', vence: ultimoHabil(aM, mM), pie: 'IVA A PAGAR', total: V.iva_a_pagar,
-          filas: [g('Ingresos del mes'), r('Facturas y notas del mes', sum([...D.ventas, ...D.notas].map((d) => d.total))), r('Tasa del régimen', '5 %')], nota: 'Sin crédito fiscal (Decreto 27-92, art. 47).' });
-        else out.push({ clave: 'IVA', cls: 'iva', icono: 'ti-receipt-tax', nombre: 'IVA · régimen general', sub: 'Mensual · SAT-2237 · 12 %', vence: ultimoHabil(aM, mM), pie: 'IVA A PAGAR', total: V.iva_a_pagar,
-          filas: [g('Remanente de meses anteriores'), r(cerrado ? 'Guardado al cerrar el período' : remOrigen || 'Remanente del período anterior', V.remanente_anterior),
-            g('Débitos (ventas)'), r('Ventas y servicios gravados', V.ventas_gravadas), r('Ventas exentas', V.ventas_exentas), r('Débito fiscal', V.debito_fiscal, 's'),
-            g('Créditos (compras)'), r('Compras y servicios gravados', V.compras_gravadas), r('Crédito fiscal', V.credito_fiscal, 's'),
-            g('Determinación'), r('Débito fiscal', V.debito_fiscal), r('(−) Crédito fiscal', -V.credito_fiscal), r(`(−) Retenciones de IVA recibidas${D ? ` (${D.retenciones.filter((x) => x.tipo === 'IVA').length})` : ''}`, -V.retenciones_iva), r('(−) Remanente meses anteriores', -V.remanente_anterior),
-            r('Remanente para el período siguiente', V.remanente_siguiente, 's')] });
+          filas: [g('Ingresos del mes'), r('Facturas y notas del mes', sum([...D.ventas, ...D.notas].map((d) => d.total)), '', () => detVentas([['Total Q', (d) => d.total]], 'Facturas y notas emitidas en el mes; las notas de crédito restan.')), r('Tasa del régimen', '5 %')],
+          det: () => detCalculo('Ingresos × 5 %', 'Tarifa fija del pequeño contribuyente sobre los ingresos del mes.', [['Facturas y notas del mes', sum([...D.ventas, ...D.notas].map((d) => d.total))], ['Tasa', '5 %']], 'IVA a pagar', sum([...D.ventas, ...D.notas].map((d) => d.total)) * 0.05), nota: 'Sin crédito fiscal (Decreto 27-92, art. 47).' });
+        else out.push({ clave: 'IVA', cls: 'iva', icono: 'ti-receipt-tax', nombre: 'IVA · régimen general', sub: 'Mensual · SAT-2237 · 12 %', vence: ultimoHabil(aM, mM), pie: 'IVA A PAGAR', total: V.iva_a_pagar, det: () => detIva('IVA a pagar', V.iva_a_pagar),
+          filas: [g('Remanente de meses anteriores'), r(cerrado ? 'Guardado al cerrar el período' : remOrigen || 'Remanente del período anterior', V.remanente_anterior, '', detRemanente),
+            g('Débitos (ventas)'), r('Ventas y servicios gravados', V.ventas_gravadas, '', () => detVentas([['Total Q', (d) => d.total], ['IVA débito Q', (d) => d.iva], ['Gravado sin IVA Q', (d) => d.gravado]], 'Facturas y notas emitidas en el mes, sin IVA; las notas de crédito restan.')),
+            r('Ventas exentas', V.ventas_exentas, '', () => detVentas([['Exento Q', (d) => d.exento]], 'Facturas y notas del mes marcadas como exentas de IVA.')), r('Débito fiscal', V.debito_fiscal, 's', detDebito),
+            g('Créditos (compras)'), r('Compras y servicios gravados', V.compras_gravadas, '', detComprasGravadas), r('Crédito fiscal', V.credito_fiscal, 's', detCredito),
+            g('Determinación'), r('Débito fiscal', V.debito_fiscal, '', detDebito), r('(−) Crédito fiscal', -V.credito_fiscal, '', detCredito), r(`(−) Retenciones de IVA recibidas${D ? ` (${D.retenciones.filter((x) => x.tipo === 'IVA').length})` : ''}`, -V.retenciones_iva, '', () => detRetenidas('IVA')), r('(−) Remanente meses anteriores', -V.remanente_anterior, '', detRemanente),
+            r('Remanente para el período siguiente', V.remanente_siguiente, 's', () => detIva('Remanente para el período siguiente', V.remanente_siguiente))] });
       }
       const tri = (k) => `${M3[(k - 1) * 3].toLowerCase()}–${M3[k * 3 - 1].toLowerCase()}`;
       const IM = T?.isrm;
       if (f.imp.ISRM && IM) out.push({ clave: 'ISRM', cls: 'isr', icono: 'ti-calendar-month', nombre: 'ISR mensual · régimen simplificado', sub: 'Mensual · SAT-1311 · 5 % / 7 %', vence: IM.vence, total: IM.pagar, pie: 'ISR MENSUAL A PAGAR', comparativo: IM.comparativo,
-        filas: [g(`Ingresos de ${M}`), r('Ingresos del mes (sin IVA)', IM.base), g('Determinación'), r('5 % sobre los primeros Q 30,000', IM.t1), r('7 % sobre el excedente', IM.t2), r(`(−) ISR retenido por los clientes${D ? ` (${D.retenciones.filter((x) => x.tipo === 'ISR').length})` : ''}`, -IM.ret)],
+        filas: [g(`Ingresos de ${M}`), r('Ingresos del mes (sin IVA)', IM.base, '', () => detVentas([['Total Q', (d) => d.total], ['IVA Q', (d) => d.iva], ['Ingreso sin IVA Q', (d) => d.gravado + d.exento]], 'Facturas y notas emitidas en el mes, gravadas y exentas, sin IVA; las notas de crédito restan.')), g('Determinación'),
+          r('5 % sobre los primeros Q 30,000', IM.t1, '', () => detCalculo(`${q(Math.min(IM.base, 30000))} × 5 %`, 'Primer tramo de la tarifa del régimen opcional simplificado.', [['Ingresos hasta Q 30,000', Math.min(IM.base, 30000)], ['Tarifa', '5 %']], 'ISR del primer tramo', IM.t1)),
+          r('7 % sobre el excedente', IM.t2, '', () => detCalculo(`${q(IM.base - 30000)} × 7 %`, 'Segundo tramo de la tarifa del régimen opcional simplificado.', [['Ingresos del mes', IM.base], ['(−) Primer tramo', -30000], ['Excedente', IM.base - 30000], ['Tarifa', '7 %']], 'ISR del excedente', IM.t2)), r(`(−) ISR retenido por los clientes${D ? ` (${D.retenciones.filter((x) => x.tipo === 'ISR').length})` : ''}`, -IM.ret, '', () => detRetenidas('ISR'))],
+        det: () => detCalculo('5 % + 7 % − retenido', 'Impuesto de los dos tramos menos lo que ya retuvieron los clientes.', [['5 % sobre los primeros Q 30,000', IM.t1], ['7 % sobre el excedente', IM.t2], ['(−) ISR retenido por los clientes', -IM.ret]], 'ISR mensual a pagar', IM.pagar),
         nota: `${IM.comparativo ? 'Comparativo: el emisor está en el régimen sobre utilidades, este monto no se paga ni suma al total. ' : ''}Sobre los ingresos de actividades lucrativas del mes (Decreto 10-2012, art. 44).` });
-      const IA = T?.isra;
+      const IA = T?.isra, S = T?.iso;
+      const dIso = () => detCalculo('1 % de la base', 'Cuota trimestral del ISO, calculada con el cierre del año anterior.', [['Activo neto total', S.activo], ['1/4 del activo neto', S.b1], ['Ingresos brutos', S.ingresos], ['1/4 de los ingresos brutos', S.b2], ['Base: la mayor', S.base], ['Tarifa', '1 %']], 'Cuota trimestral', S.cuota);
       if (f.imp.ISRA && IA) {
         const b = { clave: 'ISRA', cls: 'isra', icono: 'ti-building-bank', nombre: 'ISR anual · sobre utilidades', pie: `PAGO TRIMESTRAL T${T.t}` };
         if (IA.error) out.push({ ...b, sub: '', filas: [], total: 0, error: IA.error });
-        else out.push({ ...b, sub: `Trimestral SAT-1361 · anual SAT-1411 · 25 %`, vence: IA.vence, total: IA.pago, pieSub: IA.parcial ? `T${T.t} a la fecha` : '', opcion: true, comparativo: IA.comparativo,
-          filas: [g(`Pago trimestral T${T.t} · ${tri(T.t)}${IA.parcial ? ' (a la fecha)' : ''}`), r('Ingresos del trimestre', IA.Q.ingresos),
-            ...(IA.estimada ? [r('Renta imponible estimada (8 %)', IA.renta, 's')] : [r('(−) Costos y gastos', -IA.Q.egresos), r('Utilidad del trimestre', IA.Q.utilidad, 's')]),
-            r('ISR 25 %', IA.isr), r(`(−) ISO acreditable (cuota T${T.t})`, -IA.isoQ), r(`Pago trimestral T${T.t}`, IA.pago, 's'),
-            g(`Anual ${f.anio} · ene a ${M3[f.mes - 1].toLowerCase()} · vence ${ddmm(IA.venceAnual)}`), r('Ingresos del año', IA.ingresos), r('(−) Costos y gastos del año', -IA.egresos), r('Renta imponible (utilidad del año)', IA.utilidad, 's'), r('ISR anual 25 %', IA.anual),
-            ...(T.t > 1 ? [r(`(−) Pagos trimestrales T1–T${T.t - 1} ${IA.previosReg ? '(presentados)' : '(calculados)'}`, -IA.previos)] : []), r(`(−) Pago trimestral T${T.t}`, -IA.pago), r(`(−) ISO acreditado (de cuotas T1–T${T.t}: ${fmt.monto(IA.isoAnio)})`, -IA.isoUsa),
-            r(IA.saldo >= 0 ? 'Saldo estimado de la declaración anual' : 'Saldo a favor estimado (pagos trimestrales de más)', IA.saldo, 's'), ...(IA.isoExc > 0.005 ? [r('ISO no acreditable: se deduce como gasto (art. 11)', IA.isoExc)] : [])],
+        else {
+          const ym = (m) => `${f.anio}-${String(m).padStart(2, '0')}`, mI = ym((T.t - 1) * 3 + 1), mF = ym(f.mes), nC = 'Movimiento de las partidas contables del período, por cuenta (sin las de cierre).';
+          const ct = (clase, desde) => () => detCuentas(IA.ctas, clase, desde, mF, nC);
+          const dPago = () => detCalculo('ISR 25 % − ISO', 'El ISO pagado se acredita al ISR; si es mayor, el pago del trimestre es cero.', [['ISR 25 %', IA.isr], ['(−) ISO acreditable', -Math.min(IA.isoQ, IA.isr)]], `Pago trimestral T${T.t}`, IA.pago);
+          out.push({ ...b, sub: `Trimestral SAT-1361 · anual SAT-1411 · 25 %`, vence: IA.vence, total: IA.pago, det: dPago, pieSub: IA.parcial ? `T${T.t} a la fecha` : '', opcion: true, comparativo: IA.comparativo,
+          filas: [g(`Pago trimestral T${T.t} · ${tri(T.t)}${IA.parcial ? ' (a la fecha)' : ''}`), r('Ingresos del trimestre', IA.Q.ingresos, '', ct('I', mI)),
+            ...(IA.estimada ? [r('Renta imponible estimada (8 %)', IA.renta, 's', () => detCalculo('Ingresos × 8 %', 'Opción de renta imponible estimada (Decreto 10-2012, art. 38).', [['Ingresos del trimestre', IA.Q.ingresos], ['Porcentaje', '8 %']], 'Renta imponible estimada', IA.renta))] : [r('(−) Costos y gastos', -IA.Q.egresos, '', ct('E', mI)), r('Utilidad del trimestre', IA.Q.utilidad, 's', () => detCalculo('Ingresos − costos y gastos', '', [['Ingresos del trimestre', IA.Q.ingresos], ['(−) Costos y gastos', -IA.Q.egresos]], 'Utilidad del trimestre', IA.Q.utilidad))]),
+            r('ISR 25 %', IA.isr, '', () => detCalculo('Renta × 25 %', '', [['Renta imponible del trimestre', IA.renta], ['Tarifa', '25 %']], 'ISR del trimestre', IA.isr)), r(`(−) ISO acreditable (cuota T${T.t})`, -IA.isoQ, '', dIso), r(`Pago trimestral T${T.t}`, IA.pago, 's', dPago),
+            g(`Anual ${f.anio} · ene a ${M3[f.mes - 1].toLowerCase()} · vence ${ddmm(IA.venceAnual)}`), r('Ingresos del año', IA.ingresos, '', ct('I', ym(1))), r('(−) Costos y gastos del año', -IA.egresos, '', ct('E', ym(1))), r('Renta imponible (utilidad del año)', IA.utilidad, 's', () => detCalculo('Ingresos − costos y gastos', '', [['Ingresos del año', IA.ingresos], ['(−) Costos y gastos del año', -IA.egresos]], 'Utilidad del año', IA.utilidad)), r('ISR anual 25 %', IA.anual, '', () => detCalculo('Utilidad × 25 %', '', [['Renta imponible del año', Math.max(0, IA.utilidad)], ['Tarifa', '25 %']], 'ISR anual', IA.anual)),
+            ...(T.t > 1 ? [r(`(−) Pagos trimestrales T1–T${T.t - 1} ${IA.previosReg ? '(presentados)' : '(calculados)'}`, -IA.previos, '', () => detCalculo(pl(IA.previosDet.length, 'trimestre', 'trimestres'), '', IA.previosDet, 'Pagos de trimestres anteriores', IA.previos))] : []), r(`(−) Pago trimestral T${T.t}`, -IA.pago, '', dPago), r(`(−) ISO acreditado (de cuotas T1–T${T.t}: ${fmt.monto(IA.isoAnio)})`, -IA.isoUsa, '', () => detCalculo('Hasta el ISR que queda', 'El ISO se acredita solo hasta el ISR anual que falta por pagar.', [[`Cuotas de ISO T1–T${T.t} (${T.t} × ${fmt.monto(IA.isoQ)})`, IA.isoAnio], ['(−) No acreditable', -IA.isoExc]], 'ISO acreditado', IA.isoUsa)),
+            r(IA.saldo >= 0 ? 'Saldo estimado de la declaración anual' : 'Saldo a favor estimado (pagos trimestrales de más)', IA.saldo, 's', () => detCalculo('ISR anual − pagos − ISO', '', [['ISR anual 25 %', IA.anual], ['(−) Pagos de trimestres anteriores', -IA.previos], [`(−) Pago trimestral T${T.t}`, -IA.pago], ['(−) ISO acreditado', -IA.isoUsa]], 'Saldo estimado', IA.saldo)),
+            ...(IA.isoExc > 0.005 ? [r('ISO no acreditable: se deduce como gasto (art. 11)', IA.isoExc, '', () => detCalculo('Cuotas − acreditado', '', [['Cuotas de ISO del año', IA.isoAnio], ['(−) ISO acreditado', -IA.isoUsa]], 'ISO no acreditable', IA.isoExc))] : [])],
           nota: `${IA.comparativo ? 'Comparativo: el emisor está en el régimen opcional simplificado, este monto no se paga ni suma al total. ' : ''}${IA.parcial ? 'El trimestre y el año están a la fecha. ' : ''}Pago trimestral por ${IA.estimada ? 'renta imponible estimada (8 % de los ingresos)' : 'cierre contable parcial'} (art. 38). En la declaración anual ajusta los gastos no deducibles y las rentas exentas.` });
+        }
       }
-      const S = T?.iso;
       if (f.imp.ISO && S) {
         const b = { clave: 'ISO', cls: 'iso', icono: 'ti-heart-handshake', nombre: 'ISO · Impuesto de Solidaridad', sub: 'Trimestral · SAT-1608 · 1 %', pie: `CUOTA T${T.t}` };
         if (S.noAplica || S.error) out.push({ ...b, filas: [], total: 0, error: S.noAplica || S.error });
-        else out.push({ ...b, vence: S.vence, total: S.cuota,
-          filas: [g(`Base (cierre del año anterior, ${f.anio - 1})`), r('Activo neto total', S.activo), r('Ingresos brutos', S.ingresos), r('1/4 del activo neto', S.b1), r('1/4 de los ingresos brutos', S.b2), r('Base trimestral: la mayor', S.base, 's'),
-            g('Determinación'), r('Cuota trimestral (1 % de la base)', S.cuota), r('ISO del año (4 cuotas)', S.anual)],
+        else out.push({ ...b, vence: S.vence, total: S.cuota, det: dIso,
+          filas: [g(`Base (cierre del año anterior, ${f.anio - 1})`), r('Activo neto total', S.activo, '', () => detCuentas(S.ctas, 'A', '', `${f.anio - 1}-12`, `Saldo de las cuentas de activo al 31/12/${f.anio - 1}, según la contabilidad.`)), r('Ingresos brutos', S.ingresos, '', () => detCuentas(S.ctas, 'I', `${f.anio - 1}-01`, `${f.anio - 1}-12`, `Ingresos contables del año ${f.anio - 1}, por cuenta (sin las partidas de cierre).`)),
+            r('1/4 del activo neto', S.b1, '', () => detCalculo('Activo ÷ 4', '', [['Activo neto total', S.activo], ['Entre', '4 trimestres']], '1/4 del activo neto', S.b1)), r('1/4 de los ingresos brutos', S.b2, '', () => detCalculo('Ingresos ÷ 4', '', [['Ingresos brutos', S.ingresos], ['Entre', '4 trimestres']], '1/4 de los ingresos brutos', S.b2)),
+            r('Base trimestral: la mayor', S.base, 's', () => detCalculo(S.b1 >= S.b2 ? 'La del activo neto' : 'La de los ingresos', 'Se toma la mayor de las dos (Decreto 73-2008, art. 7).', [['1/4 del activo neto', S.b1], ['1/4 de los ingresos brutos', S.b2]], 'Base trimestral', S.base)),
+            g('Determinación'), r('Cuota trimestral (1 % de la base)', S.cuota, '', dIso), r('ISO del año (4 cuotas)', S.anual, '', () => detCalculo('Cuota × 4', '', [['Cuota trimestral', S.cuota], ['Cuotas', '4']], 'ISO del año', S.anual))],
           nota: 'Se paga en 4 cuotas trimestrales y es acreditable al ISR del mismo año. No aplica en los primeros 4 trimestres de operaciones.' });
       }
       // Retenciones efectuadas como agente (a proveedores): en las facturas de compra del mes y en las constancias cargadas.
@@ -514,9 +586,9 @@
         const car = D.retCompras || [], tc = (t) => sum(car.filter((x) => x.tipo === t).map((x) => x.monto));
         const isrF = sum(D.compras.map((c) => c.retIsr || 0)), ivaF = sum(D.compras.map((c) => c.retIva || 0)), isrC = tc('ISR'), ivaC = tc('IVA');
         const vIsr = nHabiles(aM, mM, 10), vIva = nHabiles(aM, mM, 15), n = (t) => car.filter((x) => x.tipo === t).length;
-        out.push({ clave: 'RET', cls: 'ret', icono: 'ti-receipt-refund', nombre: 'Retenciones efectuadas · compras', sub: 'A proveedores · ISR retenido y RetenIVA', vence: vIsr, pie: 'RETENCIONES A ENTERAR', total: isrF + ivaF + isrC + ivaC,
-          filas: [g(`ISR retenido · vence ${ddmm(vIsr)}`), r('En facturas de compra del mes', isrF), r(`Constancias cargadas (${n('ISR')})`, isrC), r('ISR a enterar', isrF + isrC, 's'),
-            g(`IVA retenido (RetenIVA) · vence ${ddmm(vIva)}`), r('En facturas de compra del mes', ivaF), r(`Constancias cargadas (${n('IVA')})`, ivaC), r('IVA a enterar', ivaF + ivaC, 's')],
+        out.push({ clave: 'RET', cls: 'ret', icono: 'ti-receipt-refund', nombre: 'Retenciones efectuadas · compras', sub: 'A proveedores · ISR retenido y RetenIVA', vence: vIsr, pie: 'RETENCIONES A ENTERAR', total: isrF + ivaF + isrC + ivaC, det: () => detCalculo('ISR + IVA', '', [['ISR a enterar', isrF + isrC], ['IVA a enterar', ivaF + ivaC]], 'Retenciones a enterar', isrF + ivaF + isrC + ivaC),
+          filas: [g(`ISR retenido · vence ${ddmm(vIsr)}`), r('En facturas de compra del mes', isrF, '', () => detRetFacturas('retIsr')), r(`Constancias cargadas (${n('ISR')})`, isrC, '', () => detRetCargadas('ISR')), r('ISR a enterar', isrF + isrC, 's', () => detCalculo('Facturas + constancias', '', [['En facturas de compra del mes', isrF], ['Constancias cargadas', isrC]], 'ISR a enterar', isrF + isrC)),
+            g(`IVA retenido (RetenIVA) · vence ${ddmm(vIva)}`), r('En facturas de compra del mes', ivaF, '', () => detRetFacturas('retIva')), r(`Constancias cargadas (${n('IVA')})`, ivaC, '', () => detRetCargadas('IVA')), r('IVA a enterar', ivaF + ivaC, 's', () => detCalculo('Facturas + constancias', '', [['En facturas de compra del mes', ivaF], ['Constancias cargadas', ivaC]], 'IVA a enterar', ivaF + ivaC))],
           nota: `${D.em?.agente_retencion_iva ? '' : 'El emisor no está registrado como agente de retención del IVA. '}Lo retenido a proveedores no es gasto: se entera a la SAT con su constancia. Las retenciones que te hicieron los clientes se restan en el IVA y en el ISR mensual.` });
       }
       return { bloques: out, V, cerrado, p };
@@ -539,14 +611,21 @@
     }
     function columna(b) {
       const m = (v) => (typeof v === 'number' ? fmt.monto(v) : esc(v));
-      const fl = b.filas.map((x) => (x.k === 'g' ? `<div class="sl-g">${esc(x.t)}</div>` : `<div class="sl-f ${x.k === 's' ? 'sl-s' : ''} ${typeof x.v === 'number' && x.v < 0 ? 'sl-r' : ''}"><span title="${esc(x.t)}">${esc(x.t)}</span><b>${m(x.v)}</b></div>`)).join('');
+      // Los rubros con valor distinto de cero se pueden abrir para ver qué los integra.
+      const abre = (x, v) => x.det && typeof v === 'number' && Math.abs(v) > 0.004;
+      const fl = b.filas.map((x, i) => {
+        if (x.k === 'g') return `<div class="sl-g">${esc(x.t)}</div>`;
+        const cls = `sl-f ${x.k === 's' ? 'sl-s' : ''} ${typeof x.v === 'number' && x.v < 0 ? 'sl-r' : ''}`;
+        if (!abre(x, x.v)) return `<div class="${cls}"><span title="${esc(x.t)}">${esc(x.t)}</span><b>${m(x.v)}</b></div>`;
+        return `<button type="button" class="${cls} sl-ver" data-det="${b.clave}:${i}" title="${esc(x.t)}: ver el detalle que integra este rubro"><span>${esc(x.t)}</span><em>${esc(x.det().pista)}</em><i class="ti ti-list-search" aria-hidden="true"></i><b>${m(x.v)}</b></button>`;
+      }).join('');
       return `<article class="sl-col sl-${b.cls}${b.comparativo ? ' sl-es-comp' : ''}"><header><span class="sl-ic"><i class="ti ${b.icono}" aria-hidden="true"></i></span><div><b>${esc(b.nombre)}${b.comparativo ? ' <span class="sl-comp">Comparativo</span>' : ''}</b><small>${esc(b.sub || '')}</small></div>${b.vence ? `<div class="sl-vence">Vence<b>${ddmm(b.vence)}</b></div>` : ''}</header>
         <div class="sl-lin">${b.opcion ? `<div class="sl-opc">${[['CIERRE', 'Cierre contable parcial'], ['ESTIMADA', 'Renta estimada 8 %']].map(([v, t]) => `<button type="button" data-opcion="${v}" class="${f.opcionIsr === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
           ${b.error ? `<p class="sl-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(b.error)}</p>` : fl}${b.nota ? `<p class="sl-nota">${esc(b.nota)}</p>` : ''}</div>
-        ${b.error ? '' : `<footer><span>${esc(b.pie)}${b.pieSub ? `<small>${esc(b.pieSub)}</small>` : ''}</span><b>${q(b.total)}</b></footer>`}</article>`;
+        ${b.error ? '' : `<footer><span>${esc(b.pie)}${b.pieSub ? `<small>${esc(b.pieSub)}</small>` : ''}</span>${abre(b, b.total) ? `<button type="button" class="sl-ver" data-det="${b.clave}:T" title="Ver el detalle que integra este rubro"><i class="ti ti-list-search" aria-hidden="true"></i><b>${q(b.total)}</b></button>` : `<b>${q(b.total)}</b>`}</footer>`}</article>`;
     }
     function pintar() {
-      const c = cfgL(), V = c.V, termino = finMes(f.anio, f.mes) < fmt.hoy(), bs = c.bloques, de = (k) => bs.find((b) => b.clave === k);
+      const c = vista = cfgL(), V = c.V, termino = finMes(f.anio, f.mes) < fmt.hoy(), bs = c.bloques, de = (k) => bs.find((b) => b.clave === k);
       const kp = (t, b, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${q(b.total)}</b>${b.vence ? `<em>vence ${ddmm(b.vence)}</em>` : ''}</div>`;
       const kpis = [f.imp.IVA && !V.pequeno ? `<div class="ec-kpi"><small>Remanente meses anteriores</small><b>${q(V.remanente_anterior)}</b></div>` : '',
         de('IVA') ? kp(`IVA a pagar · ${MES[f.mes - 1].toLowerCase()}`, de('IVA'), de('IVA').total > 0 ? 'ec-alerta' : 'ec-fin') : '',
@@ -565,6 +644,24 @@
         <p class="pr-guia sl-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cálculo de referencia para Declaraguate según el régimen del emisor; el ISR anual y el ISO salen de la contabilidad; el ISR mensual, de las facturas del mes. Lo marcado «Comparativo» es del otro régimen y no suma al total. Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes.</p></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
+    // Ventana con el detalle de un rubro: qué documentos, cuentas o cálculo lo forman, y si cuadra con el rubro.
+    function verDetalle(ref, boton) {
+      const [clave, i] = ref.split(':'), b = vista.bloques.find((x) => x.clave === clave), x = i === 'T' ? { t: b.pie, v: b.total, det: b.det } : b?.filas[Number(i)];
+      if (!x?.det) return;
+      const d = x.det(), valor = Math.abs(num(x.v)), dif = r2(valor - Math.abs(d.total)), nom = x.t.replace(/^\(−\)\s*/, '');
+      const aviso = Math.abs(dif) < 0.02 ? '' : vista.cerrado && clave === 'IVA' ? `El rubro se guardó al cerrar el período. El detalle de hoy suma ${q(Math.abs(d.total))}: hay ${q(Math.abs(dif))} de diferencia por cambios posteriores al cierre.` : `El detalle suma ${q(Math.abs(d.total))} y el rubro es ${q(valor)}: diferencia de ${q(Math.abs(dif))}.`;
+      const cfg = { titulo: `${nom} · ${MES[f.mes - 1]} ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Detalle', archivo: `liquidacion_${f.anio}_${String(f.mes).padStart(2, '0')}_${nrm(nom).replace(/[^a-z0-9]+/g, '_').slice(0, 40)}`,
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, b.nombre, `Rubro: ${nom} ${q(valor)}`, ...(aviso ? [aviso] : [])], columnas: d.columnas, filas: d.filas };
+      const n = d.columnas.length, celda = (v, k) => (typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${k.tipo === 'monto' ? fmt.monto(v) : v.toLocaleString('es-GT')}</td>` : `<td class="${k.tipo === 'texto' ? '' : 'num'}" title="${esc(String(v ?? ''))}">${esc(String(v ?? ''))}</td>`);
+      const m = document.createElement('div'); m.className = 'sl-modal';
+      m.innerHTML = `<div class="sl-modal-c sl-det ${n < 5 ? 'sl-det-c' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cfg.titulo)}">
+        <header><div><small>${esc(b.nombre)} · ${MES[f.mes - 1]} ${f.anio}</small><h3>${esc(nom)}</h3></div><strong>${q(valor)}</strong><div class="sl-det-acc"><button type="button" class="boton secundario-sm" data-sacar="PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-sacar="EXCEL"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button><button type="button" class="boton primario-sm" data-cerrar>Cerrar</button></div></header>
+        ${d.nota ? `<p class="sl-det-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> <span>${esc(d.nota)}</span></p>` : ''}${aviso ? `<p class="sl-det-nota sl-det-dif"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span>${esc(aviso)}</span></p>` : ''}
+        <div class="sl-det-t" tabindex="0"><table><thead><tr>${d.columnas.map((k) => `<th class="${k.tipo === 'texto' ? '' : 'num'}">${esc(k.titulo)}</th>`).join('')}</tr></thead><tbody>${d.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="sl-det-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo ? `sl-det-${r.tipo}` : ''}">${d.columnas.map((k, j) => celda(r.valores[j], k)).join('')}</tr>`)).join('')}</tbody></table></div></div>`;
+      const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); boton?.focus(); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+      m.addEventListener('click', (e) => { const s = e.target.closest('[data-sacar]'); if (s) return exportar(cfg, s.dataset.sacar); if (e.target === m || e.target.closest('[data-cerrar]')) cerrar(); });
+      document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-cerrar]').focus();
+    }
     function graficas() {
       const c = cfgL(); if (!c.graficas.length) return window.FIN.aviso('Marca al menos un impuesto');
       const m = document.createElement('div'); m.className = 'sl-modal';
@@ -575,6 +672,7 @@
     }
     cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['anio', 'mes'].includes(e.target.name)) { f[e.target.name] = Number(e.target.value) || f[e.target.name]; return cargar(); } });
     cont.addEventListener('click', async (e) => {
+      const vd = e.target.closest('[data-det]'); if (vd) return verDetalle(vd.dataset.det, vd);
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgL(), ex.dataset.exp);
       const bi = e.target.closest('[data-imp]'); if (bi) { f.imp[bi.dataset.imp] = !f.imp[bi.dataset.imp]; try { localStorage.setItem('sat-liq-imp', JSON.stringify(f.imp)); } catch { /* sin almacenamiento */ } return cargar(); }
       const bo = e.target.closest('[data-opcion]'); if (bo) { if (f.opcionIsr === bo.dataset.opcion) return; f.opcionIsr = bo.dataset.opcion; T = await rentaYSolidaridad(); return pintar(); }
@@ -1132,14 +1230,17 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
   async function contaPeriodo(sb, loc, desde, hasta) {
     const ls = await window.LINEAS_CONTABLES.leer(sb, { locs: [loc], anioHasta: Number(hasta.slice(0, 4)) }).then((ls) => ls.map((l) => ({ ...l, partidas: { ...l.partidas, fecha: fechaContable(l.partidas) } })).filter((l) => l.partidas.fecha <= hasta && !['PCE', 'PA'].includes(l.partidas.cierre_ejercicio)));
     const ids = [...new Set(ls.map((l) => l.cuenta_id))];
-    const cs = []; for (let i = 0; i < ids.length; i += 300) cs.push(...((await sb.from('cuentas').select('id, tipo_cuenta_id').in('id', ids.slice(i, i + 300))).data || []));
+    const cs = []; for (let i = 0; i < ids.length; i += 300) cs.push(...((await sb.from('cuentas').select('id, codigo, nombre, tipo_cuenta_id').in('id', ids.slice(i, i + 300))).data || []));
     const ts = (await sb.from('tipos_cuenta').select('id, tipo_operacion, reporte_financiero, descripcion').eq('localidad_id', loc)).data || [];
     const tc = new Map(cs.map((c) => [c.id, ts.find((t) => t.id === c.tipo_cuenta_id)]));
     let ingresos = 0, egresos = 0, activo = 0; const meses = {};
+    // ctas: movimiento de cada cuenta por mes (I ingresos, E costos y gastos, A activo), para el detalle de la liquidación
+    const datos = new Map(cs.map((c) => [c.id, c])), ctas = new Map();
+    const sumar = (clase, l, monto) => { const k = `${clase}${l.cuenta_id}`, x = datos.get(l.cuenta_id) || {}, m = l.partidas.fecha.slice(0, 7); if (!ctas.has(k)) ctas.set(k, { clase, codigo: x.codigo || '', nombre: x.nombre || '', meses: {} }); const p = ctas.get(k).meses[m] ||= { monto: 0, n: 0 }; p.monto += monto; p.n++; };
     ls.forEach((l) => { const t = tc.get(l.cuenta_id); if (!t) return; const d = num(l.debe), h = num(l.haber);
-      if (t.reporte_financiero === 'E' && l.partidas.fecha >= desde) { const m = meses[l.partidas.fecha.slice(0, 7)] ||= { ingresos: 0, egresos: 0 }; if (t.tipo_operacion === 'HABER-DEBE') { ingresos += h - d; m.ingresos += h - d; } else { egresos += d - h; m.egresos += d - h; } }
-      if (t.reporte_financiero === 'B' && t.tipo_operacion === 'DEBE-HABER' && /ACTIVO/i.test(t.descripcion || '')) activo += d - h; });
-    return { ingresos, egresos, utilidad: ingresos - egresos, activo, meses };
+      if (t.reporte_financiero === 'E' && l.partidas.fecha >= desde) { const m = meses[l.partidas.fecha.slice(0, 7)] ||= { ingresos: 0, egresos: 0 }; if (t.tipo_operacion === 'HABER-DEBE') { ingresos += h - d; m.ingresos += h - d; sumar('I', l, h - d); } else { egresos += d - h; m.egresos += d - h; sumar('E', l, d - h); } }
+      if (t.reporte_financiero === 'B' && t.tipo_operacion === 'DEBE-HABER' && /ACTIVO/i.test(t.descripcion || '')) { activo += d - h; sumar('A', l, d - h); } });
+    return { ingresos, egresos, utilidad: ingresos - egresos, activo, meses, ctas: [...ctas.values()].sort((a, b) => String(a.codigo).localeCompare(String(b.codigo))) };
   }
   window.PANTALLAS['impuestos-regimen'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Cálculo de impuestos del régimen', icono: 'ti-receipt-tax', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-reg', grupo: 'Integraciones SAT · Procesos' });
