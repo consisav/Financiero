@@ -52,7 +52,8 @@
     const cfg = () => ({ titulo: op.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: op.titulo.slice(0, 30), archivo: op.tabla, parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, `Estado: ${f.estado}`],
       columnas: [col('No.', 'texto', 6), col('Fecha', 'texto', 11), col('Código', 'texto', 8), col('Empleado', 'texto', 32), ...op.columnas.map(([t, tipo, a]) => col(t, tipo, a)), col('Estado', 'texto', 11)],
       filas: visibles().map((x) => { const e = emp(x.empleado_id); return { valores: [String(x.numero), fmt.fechaDia(op.fecha(x)), String(e?.codigo ?? ''), nombre(e), ...op.valores(x, S), x.estado] }; }) });
-    cont.addEventListener('change', (e) => {
+    cont.addEventListener('change', async (e) => {
+      if (e.target.matches('[data-rd]')) { await N.respaldo.atender(e, () => S.regs, () => cargar()); return; }
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null);
       if (e.target.closest('.bk-filtros') && ['desde', 'hasta', 'estado'].includes(e.target.name)) { f[e.target.name] = e.target.value; return pintar(); }
       if (op.alCambiar && e.target.closest('.af-form')) op.alCambiar(e, ctx.pDet, S);
@@ -63,13 +64,15 @@
       const msg = e.target.querySelector('.modal-error'); msg.textContent = '';
       const v = op.leer(e.target.elements, S);
       if (typeof v === 'string') { msg.textContent = v; return; }
-      const numero = Math.max(0, ...S.regs.map((x) => x.numero)) + 1;
+      const numero = Math.max(0, ...S.regs.map((x) => x.numero)) + 1, env = e.target.querySelector('[type=submit]'); if (env) env.disabled = true;
       const r = await sb.from(op.tabla).insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero, ...v }).select('id').single();
-      if (r.error) { msg.textContent = err(r.error); return; }
-      S.nuevo = false; window.FIN.aviso(`${op.singular} ${numero} registrado`); cargar(r.data.id);
+      if (r.error) { msg.textContent = err(r.error); if (env) env.disabled = false; return; }
+      const extra = op.tras ? await op.tras({ id: r.data.id, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }, e.target) : '';
+      S.nuevo = false; window.FIN.aviso(`${op.singular} ${numero} registrado${extra}`); cargar(r.data.id);
     });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg(), ex.dataset.exp, false);
+      if (e.target.closest('.rd-doc')) { await N.respaldo.atender(e, () => S.regs, () => cargar()); return; }
       const tr = e.target.closest('tr[data-reg]'); if (tr) { S.nuevo = false; S.actual = S.regs.find((x) => String(x.id) === tr.dataset.reg); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'nuevo') { S.nuevo = true; S.actual = null; return pintar(); }
@@ -183,13 +186,17 @@
     titulo: 'Suspensiones IGSS y licencias', icono: 'ti-shield-heart', tabla: 'nom_suspensiones', singular: 'Suspensión', nuevoTxt: 'Nueva suspensión', estados: ['VIGENTE', 'ANULADA'], vacio: 'Sin suspensiones en el período.',
     fecha: (x) => x.desde, texto: (x) => `${x.tipo} ${x.certificado || ''}`, resumen: (x) => `${x.tipo} · ${x.dias} día(s)`,
     kpis: (vs) => { const v = vs.filter((x) => x.estado === 'VIGENTE'); return [['Suspensiones', v.length], ['Días suspendidos', sum(v.map((x) => x.dias)), 'ec-fin'], ['Hoy suspendidos', v.filter((x) => x.desde <= fmt.hoy() && x.hasta >= fmt.hoy()).length]]; },
-    columnas: [['Tipo', 'texto', 18], ['Desde', 'texto', 11], ['Hasta', 'texto', 11], ['Días', 'numero', 6], ['Paga la empresa', 'numero', 8], ['Certificado IGSS', 'texto', 16]],
-    valores: (x) => [x.tipo, fmt.fechaDia(x.desde), fmt.fechaDia(x.hasta), x.dias, x.dias_empresa, x.certificado || ''],
+    columnas: [['Tipo', 'texto', 18], ['Desde', 'texto', 11], ['Hasta', 'texto', 11], ['Días', 'numero', 6], ['Paga la empresa', 'numero', 8], ['Certificado IGSS', 'texto', 16], ['Documento', 'texto', 11]],
+    valores: (x) => [x.tipo, fmt.fechaDia(x.desde), fmt.fechaDia(x.hasta), x.dias, x.dias_empresa, x.certificado || '', x.documento_ruta ? 'ADJUNTO' : ''],
+    async tras(x, fm) {
+      const doc = fm.querySelector('[data-doc-nuevo]')?.files?.[0]; if (!doc) return '';
+      try { await N.respaldo.suspension(x, doc); return ' con su documento'; } catch (e) { return `, pero el documento no se guardó: ${N.respaldo.err(e)}`; }
+    },
     form(S) {
       return `<form class="af-form" novalidate><div class="cl-banda">Nueva suspensión o licencia</div><div class="sat-g af-g3">
         ${campo('Empleado *', `<select name="empleado">${empOpts(S.B)}</select>`)}${campo('Tipo *', `<select name="tipo">${opt(Object.keys(DEF_SUSP).map((x) => [x, x]), 'ENFERMEDAD')}</select>`)}${campo('Certificado o boleta IGSS', '<input name="certificado" maxlength="40">')}
         ${campo('Desde *', `<input type="date" name="desde" value="${fmt.hoy()}">`)}${campo('Hasta *', `<input type="date" name="hasta" value="${fmt.hoy()}">`)}${campo('Días', '<input name="dias" readonly value="1">')}
-        ${campo('Días que paga la empresa', '<input type="number" name="dias_empresa" min="0" value="0">')}${campo('Observaciones', '<input name="observaciones" maxlength="300">', 'af-obs')}</div>
+        ${campo('Días que paga la empresa', '<input type="number" name="dias_empresa" min="0" value="0">')}<div class="campo"><span>Documento de respaldo</span>${N.respaldo.elegir('Adjuntar PDF o imagen', 'data-doc-nuevo')}</div>${campo('Observaciones', '<input name="observaciones" maxlength="300">', 'af-obs')}</div>
         <div class="af-res nom-susp-res"></div>
         <p class="af-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Los días que no paga la empresa se rebajan solos del salario en la planilla del mes. Enfermedad y accidente: el IGSS paga el subsidio según su reglamento (en enfermedad, desde el 4.º día); si la empresa paga algunos días, escríbelos. Maternidad: 84 días (30 antes y 54 después del parto) que paga el IGSS. Licencia con goce: la empresa paga todo.</p>${pie()}</form>`;
     },
@@ -205,6 +212,7 @@
       return `<div class="cl-banda">Suspensión ${x.numero} · ${esc(x.tipo)} ${marca(x.estado)}</div>
         <div class="af-res"><div><small>Empleado</small><b>${esc(nombre(e))}</b></div><div><small>Del</small><b>${fmt.fechaDia(x.desde)}</b></div><div><small>Al</small><b>${fmt.fechaDia(x.hasta)}</b></div><div><small>Días</small><b>${x.dias}</b></div></div>
         <div class="af-res"><div class="af-pos"><small>Paga la empresa</small><b>${x.tipo === 'LICENCIA CON GOCE' ? x.dias : x.dias_empresa} día(s)</b></div><div class="${sinPago ? 'af-neg' : ''}"><small>Se rebajan del salario</small><b>${sinPago} día(s) · Q ${fmt.monto(sinPago * diario)}</b></div><div><small>Certificado IGSS</small><b>${esc(x.certificado || '—')}</b></div></div>
+        <div class="rd-linea"><b>Documento de respaldo</b>${N.respaldo.celda(x, ctx.admin)}</div>
         ${x.observaciones ? `<p class="af-nota"><i class="ti ti-notes" aria-hidden="true"></i> ${esc(x.observaciones)}</p>` : ''}${x.motivo_anulacion ? `<p class="af-nota pc-rojo"><i class="ti ti-ban" aria-hidden="true"></i> Anulada: ${esc(x.motivo_anulacion)}</p>` : ''}
         <div class="pr-nueva-acc">${ctx.admin && x.estado === 'VIGENTE' ? '<button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div>`;
     },

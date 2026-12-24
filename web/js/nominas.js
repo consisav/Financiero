@@ -638,5 +638,60 @@
     iniciar();
   }
   Object.keys(DEF).forEach((k) => { window.PANTALLAS[k] = (cont) => reporte(cont, k); });
-  window.NOM = { MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias };
+  // ---------- Documentos de respaldo (bucket privado «nominas-documentos», script 603) ----------
+  const DOCS = 'nominas-documentos', EXT_DOC = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const respaldo = {
+    err: (e) => (/bucket|not found|documento_(ruta|nombre)|nom_retenciones_documentos/i.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 603 (documentos de respaldo de nóminas).' : window.UI.traducirError(e)),
+    revisar: (a) => (!EXT_DOC[a.type] ? 'El documento debe ser PDF o imagen (JPG, PNG o WEBP).' : a.size > 10485760 ? 'El documento pesa más de 10 MB.' : ''),
+    // Botón para elegir un archivo; «extra» son atributos del input. Al elegirlo se revisa y se muestra su nombre.
+    elegir: (texto, extra = '', cls = '') => `<label class="rd-elegir ${cls}" title="${esc(texto)}: PDF o imagen, hasta 10 MB"><i class="ti ti-paperclip" aria-hidden="true"></i><span data-texto="${esc(texto)}">${esc(texto)}</span><input type="file" accept="${Object.keys(EXT_DOC).join(',')}" data-rd aria-label="${esc(texto)}" ${extra}></label>`,
+    // Sube el archivo a la carpeta de la organización y devuelve su ruta.
+    async subir(org, loc, carpeta, archivo) {
+      const ruta = `${org}/${loc}/${carpeta}-${Date.now()}.${EXT_DOC[archivo.type]}`;
+      const r = await window.FIN.sb.storage.from(DOCS).upload(ruta, archivo, { contentType: archivo.type, upsert: false }); if (r.error) throw r.error;
+      return ruta;
+    },
+    borrar: (ruta) => window.FIN.sb.storage.from(DOCS).remove([ruta]),
+    async ver(ruta) {
+      const w = window.open('', '_blank'); // se abre antes de esperar el enlace para que el navegador no lo bloquee
+      const r = await window.FIN.sb.storage.from(DOCS).createSignedUrl(ruta, 600);
+      if (r.error || !r.data?.signedUrl) { if (w) w.close(); return window.FIN.aviso('No se pudo abrir el documento'); }
+      if (w) w.location = r.data.signedUrl; else window.FIN.aviso('El navegador bloqueó la ventana: permite las ventanas emergentes de este sitio.');
+    },
+    // Documento de una suspensión: adjunta o cambia (archivo) o quita (null).
+    async suspension(x, archivo) {
+      const sb = window.FIN.sb, anterior = x.documento_ruta, ruta = archivo ? await respaldo.subir(x.organizacion_id, x.localidad_id, `suspensiones/${x.id}`, archivo) : null;
+      const r = await sb.from('nom_suspensiones').update({ documento_ruta: ruta, documento_nombre: archivo ? archivo.name.slice(0, 200) : null }).eq('id', x.id);
+      if (r.error) { if (ruta) await respaldo.borrar(ruta); throw r.error; }
+      if (anterior) await respaldo.borrar(anterior);
+    },
+    celda(x, admin) {
+      if (!x.documento_ruta) return admin ? respaldo.elegir('Adjuntar', `data-doc-susp="${x.id}"`, 'rd-mini') : '<span class="texto-suave">Sin documento</span>';
+      return `<span class="rd-doc"><button type="button" class="rd-ver" data-ver-doc="${x.id}" title="Ver ${esc(x.documento_nombre || 'documento')}"><i class="ti ti-file-check" aria-hidden="true"></i><span>${esc(x.documento_nombre || 'Ver documento')}</span></button>${admin ? `${respaldo.elegir('Cambiar', `data-doc-susp="${x.id}"`, 'rd-ico')}<button type="button" class="icono-boton rp-peligro" data-quitar-doc="${x.id}" title="Quitar el documento" aria-label="Quitar el documento"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</span>`;
+    },
+    // Atiende los botones de celda(): devuelve true si el evento era de ellos. filas() da las suspensiones y listo() repinta.
+    async atender(ev, filas, listo) {
+      const de = (id) => filas().find((x) => String(x.id) === String(id));
+      if (ev.type === 'change') {
+        const i = ev.target.closest('[data-doc-susp]'); if (!i) return false;
+        const a = i.files?.[0], x = de(i.dataset.docSusp); if (!a || !x) return true;
+        try { await respaldo.suspension(x, a); window.FIN.aviso('Documento guardado'); } catch (e) { window.FIN.aviso(respaldo.err(e)); }
+        await listo(); return true;
+      }
+      const v = ev.target.closest('[data-ver-doc]'); if (v) { const x = de(v.dataset.verDoc); if (x) await respaldo.ver(x.documento_ruta); return true; }
+      const qd = ev.target.closest('[data-quitar-doc]'); if (!qd) return false;
+      const x = de(qd.dataset.quitarDoc); if (!x || !confirm('¿Quitar el documento de la suspensión? El archivo se borra y no se puede deshacer.')) return true;
+      try { await respaldo.suspension(x, null); window.FIN.aviso('Documento quitado'); } catch (e) { window.FIN.aviso(respaldo.err(e)); }
+      await listo(); return true;
+    }
+  };
+  // Al elegir un archivo se revisa antes que nadie lo use (fase de captura) y se muestra su nombre.
+  document.addEventListener('change', (e) => {
+    const i = e.target; if (!i.matches?.('input[data-rd]')) return;
+    const a = i.files?.[0], caja = i.closest('.rd-elegir'), t = caja.querySelector('span'), mal = a ? respaldo.revisar(a) : '';
+    if (mal) { i.value = ''; window.FIN.aviso(mal); e.stopPropagation(); }
+    const ok = a && !mal; t.textContent = ok ? a.name : t.dataset.texto; caja.classList.toggle('con', !!ok);
+  }, true);
+
+  window.NOM = { respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias };
 })();

@@ -162,6 +162,8 @@
         ${!c.filas.length && D.planillas !== false ? disponibles() : ''}
         ${tabla(c, f.graficas)}
         ${(c.notas || []).length ? `<ul class="nr-notas">${c.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
+      if (D.tras) D.tras(ctx, f, S);
+      S.repintar = () => { ctx.filtros(filtros(), botonesExp); pintar(); };
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     const conNotas = (c) => ({ ...c, filas: [...c.filas, ...((c.notas || []).length && c.filas.length ? [{ valores: [''], tipo: 'nota', combinar: true }, ...c.notas.map((n) => ({ valores: [n], tipo: 'nota', combinar: true }))] : [])] });
@@ -395,24 +397,77 @@
     }
   });
 
+  // Ventana con los documentos físicos de las retenciones: de un empleado o de toda la empresa (empId nulo).
+  const ordenDocs = (x, y) => (x.mes || 0) - (y.mes || 0) || x.id - y.id;
+  function documentosIsr(ctx, f, S, empId) {
+    const RD = N.respaldo, e0 = empId ? S.emp(empId) : null;
+    if (S.docsError) return window.FIN.aviso(RD.err(S.docsError));
+    const m = document.createElement('div'); m.className = 'sl-modal';
+    const deQuien = (d) => (d.empleado_id ? nombre(S.emp(d.empleado_id)) : 'Toda la empresa');
+    function pintar() {
+      const ls = S.docs.filter((d) => !empId || d.empleado_id === empId);
+      m.innerHTML = `<div class="sl-modal-c sl-det rd-modal" role="dialog" aria-modal="true" aria-label="Documentos de las retenciones de ISR">
+        <header><div><small>Retenciones de ISR · ${f.anio}</small><h3>${esc(e0 ? `Documentos de ${nombre(e0)}` : 'Documentos de las retenciones')}</h3></div><div class="sl-det-acc rd-cerrar"><button type="button" class="boton secundario-sm" data-cerrar>Cerrar</button></div></header>
+        ${ctx.admin ? `<form class="rd-form">${e0 ? '' : campo('De quién', `<select name="emp"><option value="">Toda la empresa</option>${S.B.empleados.map((e) => `<option value="${e.id}">${e.codigo} · ${esc(nombre(e))}</option>`).join('')}</select>`)}
+          ${campo('Período', `<select name="mes"><option value="">Todo el año ${f.anio}</option>${opt(MES.map((x, i) => [i + 1, `${x} ${f.anio}`]), '')}</select>`)}${campo('Descripción', '<input name="desc" maxlength="150" placeholder="Constancia, declaración, recibo de pago…">', 'rd-desc')}
+          <div class="campo"><span>Documento *</span>${RD.elegir('Elegir PDF o imagen')}</div><button type="submit" class="boton primario-sm"><i class="ti ti-upload" aria-hidden="true"></i> Adjuntar</button></form>` : ''}
+        <div class="sl-det-t" tabindex="0"><table><thead><tr><th>Período</th>${e0 ? '' : '<th>De quién</th>'}<th>Descripción</th><th>Archivo</th><th>Cargado</th><th></th></tr></thead><tbody>${ls.map((d) => `<tr><td>${d.mes ? `${MES[d.mes - 1]} ${d.anio}` : `Todo el año ${d.anio}`}</td>${e0 ? '' : `<td title="${esc(deQuien(d))}">${esc(deQuien(d))}</td>`}<td title="${esc(d.descripcion || '')}">${esc(d.descripcion || '')}</td><td><button type="button" class="rd-ver" data-ver="${d.id}" title="Ver ${esc(d.documento_nombre)}"><i class="ti ti-file-check" aria-hidden="true"></i><span>${esc(d.documento_nombre)}</span></button></td><td>${d.creado_en ? esc(new Date(d.creado_en).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala' })) : ''} ${esc(d.creado_por_nombre || '')}</td><td>${ctx.admin ? `<button type="button" class="icono-boton rp-peligro" data-quitar="${d.id}" title="Quitar el documento" aria-label="Quitar el documento"><i class="ti ti-trash" aria-hidden="true"></i></button>` : ''}</td></tr>`).join('') || `<tr><td colspan="6" class="tk-vacio">Sin documentos adjuntos en ${f.anio}.</td></tr>`}</tbody></table></div></div>`;
+    }
+    const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+    m.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const fm = ev.target, a = fm.querySelector('[data-rd]').files?.[0]; if (!a) return window.FIN.aviso('Elige el documento que quieres adjuntar');
+      const b = fm.querySelector('[type=submit]'); b.disabled = true;
+      const emp = empId || Number(fm.elements.emp?.value) || null, mes = Number(fm.elements.mes.value) || null;
+      let ruta = null;
+      try {
+        ruta = await RD.subir(ctx.sel.org, ctx.sel.loc, `retenciones-isr/${f.anio}-${mes || 'anual'}-${emp || 'empresa'}`, a);
+        const r = await ctx.sb.from('nom_retenciones_documentos').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, empleado_id: emp, anio: f.anio, mes, descripcion: fm.elements.desc.value.trim().toUpperCase() || null, documento_ruta: ruta, documento_nombre: a.name.slice(0, 200) }).select('*').single();
+        if (r.error) throw r.error;
+        S.docs = [...S.docs.filter((x) => x.id !== r.data.id), r.data].sort(ordenDocs);
+      } catch (x) { if (ruta) await RD.borrar(ruta); b.disabled = false; return window.FIN.aviso(RD.err(x)); }
+      window.FIN.aviso('Documento adjuntado'); pintar(); S.repintar();
+    });
+    m.addEventListener('click', async (ev) => {
+      if (ev.target === m || ev.target.closest('[data-cerrar]')) return cerrar();
+      const v = ev.target.closest('[data-ver]'); if (v) return RD.ver(S.docs.find((d) => d.id === Number(v.dataset.ver)).documento_ruta);
+      const qd = ev.target.closest('[data-quitar]'); if (!qd) return;
+      const d = S.docs.find((x) => x.id === Number(qd.dataset.quitar)); if (!d || !confirm(`¿Quitar «${d.documento_nombre}»? El archivo se borra y no se puede deshacer.`)) return;
+      const r = await ctx.sb.from('nom_retenciones_documentos').delete().eq('id', d.id); if (r.error) return window.FIN.aviso(RD.err(r.error));
+      await RD.borrar(d.documento_ruta); S.docs = S.docs.filter((x) => x.id !== d.id); window.FIN.aviso('Documento quitado'); pintar(); S.repintar();
+    });
+    document.addEventListener('keydown', tecla); pintar(); document.body.appendChild(m); m.querySelector('select, [data-cerrar]').focus();
+  }
+
   // ===================== 4. Retenciones de ISR =====================
   window.PANTALLAS['nom-retenciones-isr'] = (cont) => reporte(cont, {
     id: 'retenciones_isr', titulo: 'Retenciones de ISR', icono: 'ti-receipt-tax', f: { desde: 1, hasta: 12, agrupar: 'NINGUNO' },
     params: ['rango', 'unidad', 'empleado', 'agrupar', 'orden'], ordenMonto: 'ISR retenido (mayor a menor)',
-    extra: (f) => `<label class="pc-check"><input type="checkbox" name="todos" ${f.todos ? 'checked' : ''}> Incluir sin retención</label>`,
+    extra: (f, S) => `<label class="pc-check"><input type="checkbox" name="todos" ${f.todos ? 'checked' : ''}> Incluir sin retención</label><button type="button" class="boton secundario-sm rd-todos" data-rep="docs" title="Documentos físicos de las retenciones del año"><i class="ti ti-paperclip" aria-hidden="true"></i> Documentos${S.docs?.length ? ` (${S.docs.length})` : ''}</button>`,
     elegir(f, S) { S.sel = S.plas.filter((p) => p.mes >= f.desde && p.mes <= f.hasta); },
+    // Documentos físicos de las retenciones (script 603). Sin el script, el reporte sigue funcionando.
+    async cargar(ctx, f, S) {
+      const r = await ctx.sb.from('nom_retenciones_documentos').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).order('id');
+      S.docs = r.error ? [] : (r.data || []).sort(ordenDocs); S.docsError = r.error || null;
+    },
+    accion(a, ctx, f, S) { documentosIsr(ctx, f, S, a.startsWith('docs:') ? Number(a.slice(5)) : null); },
+    // La columna «Doc.» lleva el botón de cada empleado; en el PDF y el Excel va la cantidad.
+    tras(ctx) {
+      ctx.pDet.querySelectorAll('tr[data-emp-doc]').forEach((tr) => { const c = tr.lastElementChild, n = c.textContent; c.innerHTML = `<button type="button" class="rd-n${n ? ' con' : ''}" data-rep="docs:${tr.dataset.empDoc}" title="Documentos de la retención"><i class="ti ti-paperclip" aria-hidden="true"></i>${n || (ctx.admin ? '+' : '0')}</button>`; });
+    },
     construir(ctx, f, S) {
+      const docs = (id) => { const n = (S.docs || []).filter((d) => d.empleado_id === id).length; return n ? String(n) : ''; };
       const meses = Array.from({ length: f.hasta - f.desde + 1 }, (_, i) => f.desde + i);
       const items = ordenar(f, S, porEmpleado(S.filtrar(S.lineas)).filter((x) => f.todos || x.isr), (x) => x.isr);
       const porMes = (x, m) => sum(x.ls.filter((l) => l.p.mes === m).map((l) => l.isr));
-      const vals = (xs, etq, e, x) => [etq ?? (e?.nit || 'CF'), etq != null ? '' : nombre(e), etq != null ? '' : e?.dpi || '', r2(sum(xs.map((y) => y.afecto_isr))), r2(sum(xs.map((y) => y.igss_laboral))), ...meses.map((m) => r2(sum(xs.map((y) => porMes(y, m))))), r2(sum(xs.map((y) => y.isr)))];
-      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals([x], null, S.emp(x.empleado_id), x) }), totales: (xs, etq) => vals(xs, etq) });
+      const vals = (xs, etq, e, x) => [etq ?? (e?.nit || 'CF'), etq != null ? '' : nombre(e), etq != null ? '' : e?.dpi || '', r2(sum(xs.map((y) => y.afecto_isr))), r2(sum(xs.map((y) => y.igss_laboral))), ...meses.map((m) => r2(sum(xs.map((y) => porMes(y, m))))), r2(sum(xs.map((y) => y.isr))), x ? docs(x.empleado_id) : ''];
+      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals([x], null, S.emp(x.empleado_id), x), attr: `data-emp-doc="${x.empleado_id}"` }), totales: (xs, etq) => vals(xs, etq) });
       const tot = sum(items.map((x) => x.isr)), conRet = items.filter((x) => x.isr).length;
       return {
         titulo: 'Retenciones de ISR a asalariados', parametros: S.params([`Período: ${rango(f)}`]),
         base: 'Decreto 10-2012 Ley de Actualización Tributaria, arts. 68 a 79 (rentas del trabajo)',
         kpis: [['Asalariados', items.length], ['Con retención', conRet], ['Renta afecta', q(sum(items.map((x) => x.afecto_isr)))], ['ISR retenido', q(tot), 'ec-fin'], ['Promedio mensual', q(tot / meses.length)]],
-        columnas: [col('NIT', 'texto', 12), col('Empleado', 'texto', 30), col('DPI', 'texto', 15), col('Renta afecta', 'monto', 13), col('IGSS laboral', 'monto', 11), ...meses.map((m) => col(M3[m - 1], 'monto', 9)), col('Total retenido', 'monto', 13)],
+        columnas: [col('NIT', 'texto', 12), col('Empleado', 'texto', 30), col('DPI', 'texto', 15), col('Renta afecta', 'monto', 13), col('IGSS laboral', 'monto', 11), ...meses.map((m) => col(M3[m - 1], 'monto', 9)), col('Total retenido', 'monto', 13), col('Doc.', 'texto', 6)],
         filas, vacio: 'No hay retenciones de ISR en el período.', firmas: ['Elaboró', 'Contador', 'Representante legal'],
         notas: items.length ? ['El ISR retenido se entera a la SAT dentro de los primeros 10 días hábiles del mes siguiente (formulario SAT-1331).', 'Al finalizar el año o al retirarse el empleado, extiende la constancia de retención (Nóminas › Reportes y gráficas › Personal › Constancias).'] : [],
         graficas: items.length ? [G().columnas('ISR retenido por mes (Q)', meses.map((m) => M3[m - 1]), [{ nombre: 'ISR', color: G().COLORES.AZUL, valores: meses.map((m) => sum(items.map((x) => porMes(x, m)))) }])] : []

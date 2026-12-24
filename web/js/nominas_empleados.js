@@ -301,12 +301,12 @@
         async suspensiones(e) {
           const r = await sb.from('nom_suspensiones').select('*').eq('empleado_id', e.id).order('desde', { ascending: false });
           if (r.error) return `<p class="ne-nota">${/nom_suspensiones/.test(r.error.message || '') ? 'Falta instalar el script 400 (Nóminas · ampliación) en Supabase.' : esc(err(r.error))}</p>`;
-          return `${tablaHtml([['No.', 'num'], ['Tipo'], ['Desde'], ['Hasta'], ['Días', 'num'], ['Paga empresa', 'num'], ['Certificado'], ['Estado'], ['']], (r.data || []).map((x) => `<tr data-susp="${x.id}">${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.dias_empresa, 'num')}${td(x.certificado)}<td>${marca(x.estado)}</td><td>${ctx.admin && x.estado === 'VIGENTE' ? '<button type="button" class="icono-boton rp-peligro" data-accion="anular-susp" title="Anular"><i class="ti ti-ban" aria-hidden="true"></i></button>' : ''}</td></tr>`), 'Sin suspensiones.')}
+          return `${tablaHtml([['No.', 'num'], ['Tipo'], ['Desde'], ['Hasta'], ['Días', 'num'], ['Paga empresa', 'num'], ['Certificado'], ['Documento'], ['Estado'], ['']], (st.susp = r.data || []).map((x) => `<tr data-susp="${x.id}">${td(x.numero, 'num')}${td(x.tipo)}${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.dias_empresa, 'num')}${td(x.certificado)}<td>${N.respaldo.celda(x, ctx.admin)}</td><td>${marca(x.estado)}</td><td>${ctx.admin && x.estado === 'VIGENTE' ? '<button type="button" class="icono-boton rp-peligro" data-accion="anular-susp" title="Anular"><i class="ti ti-ban" aria-hidden="true"></i></button>' : ''}</td></tr>`), 'Sin suspensiones.')}
             ${ctx.admin ? `<div class="ne-add"><b><i class="ti ti-plus" aria-hidden="true"></i> Nueva suspensión o licencia</b>
               <label><span>Tipo</span><select name="su_tipo">${['ENFERMEDAD', 'MATERNIDAD', 'ACCIDENTE', 'LICENCIA CON GOCE', 'LICENCIA SIN GOCE'].map((t) => `<option>${t}</option>`).join('')}</select></label>
               <label><span>Desde</span><input type="date" name="su_desde" value="${fmt.hoy()}"></label><label><span>Hasta</span><input type="date" name="su_hasta" value="${fmt.hoy()}"></label>
               <label><span>Días que paga la empresa</span><input type="number" name="su_emp" min="0" value="0" class="num"></label><label><span>Certificado IGSS</span><input name="su_cert" maxlength="40"></label>
-              <button type="button" class="boton primario-sm" data-accion="agregar-susp">Agregar</button></div>` : ''}
+              <div class="rd-fila">${N.respaldo.elegir('Adjuntar documento', 'data-doc-nuevo')}<button type="button" class="boton primario-sm" data-accion="agregar-susp">Agregar</button></div></div>` : ''}
             <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> También se ven en Nóminas › Registros › Suspensiones IGSS y licencias. Los días que no paga la empresa se rebajan del salario en la planilla.</p>`;
         },
         async inasistencias(e) {
@@ -517,6 +517,7 @@
 
       cont.addEventListener('change', async (ev) => {
         const t = ev.target;
+        if (t.matches('[data-rd]')) { await N.respaldo.atender(ev, () => st.susp || [], cargarTab); return; }
         const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { st.actualId = null; st.nuevo = false; st.borrador = null; return cargar(); }
         if (t.name === 'ver' && t.closest('.bk-filtros')) { st.ver = t.value; if (!st.nuevo && actual() && !lista0().some((x) => x.id === st.actualId)) st.actualId = null; if (!st.nuevo && !actual()) { st.borrador = null; elegirInicial(); return pintar(); } return selector(); }
         if (t.matches('[data-emp]')) { const x = t.value.trim(), l = lista0(); const e = l.find((y) => etqEmp(y) === x) || l.find((y) => String(y.codigo) === x || (y.dpi && y.dpi.replace(/\D/g, '') === x.replace(/\D/g, '')) || nombre(y).toLowerCase() === x.toLowerCase()); if (e) return abrirEmp(e.id); return selector(); }
@@ -558,6 +559,7 @@
         if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${st.ver}`],
           columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Unidad organizacional', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
           filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), X.tipos.find((t) => t.id === x.tipo_empleado_id)?.nombre || '', x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), B.puestos.find((p) => p.id === x.puesto_id)?.nombre || '', fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
+        if (ev.target.closest('.rd-doc')) { await N.respaldo.atender(ev, () => st.susp || [], cargarTab); return; }
         const tab = ev.target.closest('[data-tab]');
         if (tab) {
           st.tab = tab.dataset.tab; const f = tab.closest('form');
@@ -601,9 +603,13 @@
           const t = val('su_tipo'), de = val('su_desde'), ha = val('su_hasta');
           if (!de || !ha || ha < de) return window.FIN.aviso('Revisa las fechas: «hasta» no puede ser antes de «desde»');
           const d = dias(de, ha), emp = t === 'LICENCIA CON GOCE' ? d : Math.min(d, Math.max(0, num(val('su_emp'))));
+          const doc = caja.querySelector('[data-doc-nuevo]')?.files?.[0]; b.disabled = true;
           const m = await sb.from('nom_suspensiones').select('numero').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }).limit(1);
-          const { error } = await sb.from('nom_suspensiones').insert({ ...base, numero: num(m.data?.[0]?.numero) + 1, tipo: t, desde: de, hasta: ha, dias: d, dias_empresa: emp, certificado: val('su_cert').trim().toUpperCase() || null, estado: 'VIGENTE' });
-          if (error) window.FIN.aviso(err(error)); else window.FIN.aviso('Suspensión registrada');
+          const { data: nueva, error } = await sb.from('nom_suspensiones').insert({ ...base, numero: num(m.data?.[0]?.numero) + 1, tipo: t, desde: de, hasta: ha, dias: d, dias_empresa: emp, certificado: val('su_cert').trim().toUpperCase() || null, estado: 'VIGENTE' }).select('id').single();
+          if (error) { b.disabled = false; return window.FIN.aviso(err(error)); }
+          let aviso = 'Suspensión registrada';
+          if (doc) { try { await N.respaldo.suspension({ ...base, id: nueva.id }, doc); aviso = 'Suspensión registrada con su documento'; } catch (x) { aviso = `Suspensión registrada, pero el documento no se guardó: ${N.respaldo.err(x)}`; } }
+          window.FIN.aviso(aviso);
           return cargarTab();
         }
         if (a === 'anular-susp') {
