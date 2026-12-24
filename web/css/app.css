@@ -4469,6 +4469,9 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .lq-docs { margin: 0 0 8px; }
 .lq-docs h4 { margin: 0 0 3px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); }
 .lq-docs ul { max-height: 58px; overflow: auto; margin: 0; padding: 0; list-style: none; border: 1px solid var(--borde); border-radius: 8px; }
+.bmc-tabla td small.lq-ya { color: var(--ambar-t); font-weight: 600; }
+.lq-aviso { display: flex; align-items: center; gap: 8px; margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: var(--ambar-f); color: var(--ambar-t); font-size: 13px; }
+.lq-aviso span { flex: 1; }
 .lq-docs li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 8px; font-size: 12.5px; }
 .lq-caja-info dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 0 0 8px; }
 .lq-tipo { display: inline-flex; gap: 4px; background: var(--fondo); border-radius: 10px; padding: 3px; margin-bottom: 8px; }

@@ -15,6 +15,7 @@
     const ej = { tipo: 'NOTA', cuenta: '', numero: '', fecha: fmt.hoy() };
     let cajas = [], subcajas = [], cuentas = [], contables = [], transacciones = [], marcadas = new Set(), sel = null;
     let docsLiq = new Map();   // documentos con que se liquidó cada subcaja (sistema anterior)
+    let docsError = false;     // no se pudieron leer: no se sabe si alguna ya se pagó
 
     const caja = (id) => cajas.find((c) => c.id === id);
     const cuentaB = (id) => cuentas.find((c) => c.id === id);
@@ -61,6 +62,7 @@
       subcajas = data || [];
       docsLiq = new Map();
       const dl = await window.UI.todo(sb.from('caja_liquidacion_documentos').select('id, caja_periodo_id, tipo_documento, cuenta_bancaria, documento, monto, tipo_aplicacion, movimiento_id').in('caja_id', ids).order('id'));
+      docsError = !!dl.error;
       (dl.data || []).forEach((x) => docsLiq.set(x.caja_periodo_id, [...(docsLiq.get(x.caja_periodo_id) || []), x]));
       sel = subcajas.find((p) => p.id === sel?.id) || subcajas[0] || null;
       pintar();
@@ -87,7 +89,7 @@
             <td class="num fuerte">${esc(simbolo(c))} ${fmt.monto(p.liquidado)}</td>
             <td>${fondo(p, 'anticipo')}</td><td class="num">${fmt.monto(p.anticipo_valor)}</td>
             <td>${fondo(p, 'adelanto')}</td><td class="num">${fmt.monto(p.adelanto_valor)}</td>
-            <td class="num ${pl > 0 ? 'pc-rojo fuerte' : ''}">${fmt.monto(pl)}<small>${pl > 0 ? 'por reembolsar' : pl < 0 ? 'fondo sin usar' : 'cuadra'}</small></td>
+            <td class="num ${pl > 0 ? 'pc-rojo fuerte' : ''}">${fmt.monto(pl)}${yaPagada(p) ? `<small class="lq-ya" title="${esc(resumenDocs(p))}"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ya tiene pago</small>` : `<small>${pl > 0 ? 'por reembolsar' : pl < 0 ? 'fondo sin usar' : 'cuadra'}</small>`}</td>
             <td class="lq-ck">${p.estado === 'LIQUIDADA' ? `<span class="pc-marca definitiva">Liquidada</span>` : ctx.admin ? `<input type="checkbox" data-marcar="${p.id}" ${marcadas.has(p.id) ? 'checked' : ''} ${p.documentos ? '' : 'disabled title="Sin documentos"'} aria-label="Liquidar la subcaja ${p.numero}">` : '<span class="pc-marca pendiente">Abierta</span>'}</td></tr>`; }).join('')
             || `<tr><td colspan="10" class="tk-vacio"><i class="ti ti-file-check" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : !cajas.length ? 'La empresa no tiene cajas.' : 'No hay subcajas con estos parámetros.'}</td></tr>`}</tbody>
         </table></div>`;
@@ -96,11 +98,16 @@
     // Notas, cheques, depósitos o pólizas con que se liquidó la subcaja en el sistema anterior.
     const TIPO_LIQ = { NOD: 'Nota de débito', NOC: 'Nota de crédito', CHQ: 'Cheque', DEP: 'Depósito', POL: 'Póliza' };
     const RUTA_LIQ = { NOD: 'notas-debito', NOC: 'notas-credito', CHQ: 'emision-de-cheques', DEP: 'depositos' };
+    const nombreDoc = (x) => `${TIPO_LIQ[x.tipo_documento] || x.tipo_documento} ${x.documento ?? ''}`;
+    const totalDocs = (ds) => fmt.redondear(ds.reduce((t, x) => t + Number(x.monto) * (x.tipo_aplicacion === 'R' ? -1 : 1), 0));
+    // Subcaja abierta que ya tiene documentos de liquidación: volver a liquidarla duplicaría el pago.
+    const yaPagada = (p) => p.estado === 'ABIERTA' && !!docsLiq.get(p.id)?.length;
+    const resumenDocs = (p) => { const ds = docsLiq.get(p.id) || []; return `${ds.slice(0, 3).map(nombreDoc).join(', ')}${ds.length > 3 ? ` y ${ds.length - 3} más` : ''} · Q ${fmt.monto(totalDocs(ds))}`; };
     function pintarDocsLiq(p) {
       const ds = docsLiq.get(p.id) || [];
       if (!ds.length) return '';
-      return `<div class="lq-docs"><h4>Documentos de liquidación <small>${ds.length} · Q ${fmt.monto(ds.reduce((t, x) => t + Number(x.monto) * (x.tipo_aplicacion === 'R' ? -1 : 1), 0))}</small></h4>
-        <ul>${ds.map((x) => { const t = `${TIPO_LIQ[x.tipo_documento] || x.tipo_documento} ${x.documento ?? ''}`; return `<li><span title="${esc(x.cuenta_bancaria || '')}">${x.movimiento_id && RUTA_LIQ[x.tipo_documento] ? `<a href="#/caja-bancos/${RUTA_LIQ[x.tipo_documento]}/${x.movimiento_id}">${esc(t)}</a>` : esc(t)}${x.tipo_aplicacion === 'R' ? ' <small>reintegro</small>' : ''}</span><b>${fmt.monto(x.monto)}</b></li>`; }).join('')}</ul></div>`;
+      return `<div class="lq-docs"><h4>Documentos de liquidación <small>${ds.length} · Q ${fmt.monto(totalDocs(ds))}</small></h4>
+        <ul>${ds.map((x) => { const t = nombreDoc(x); return `<li><span title="${esc(x.cuenta_bancaria || '')}">${x.movimiento_id && RUTA_LIQ[x.tipo_documento] ? `<a href="#/caja-bancos/${RUTA_LIQ[x.tipo_documento]}/${x.movimiento_id}">${esc(t)}</a>` : esc(t)}${x.tipo_aplicacion === 'R' ? ' <small>reintegro</small>' : ''}</span><b>${fmt.monto(x.monto)}</b></li>`; }).join('')}</ul></div>`;
     }
 
     function pintarEjecutar() {
@@ -110,6 +117,7 @@
       const tr = c ? transacciones.find((t) => t.id === c.transaccion_id) : null;
       const ms = subcajas.filter((x) => marcadas.has(x.id));
       const total = ms.reduce((t, x) => t + Math.max(0, porLiquidar(x)), 0);
+      const pagadas = ms.filter(yaPagada);
       const gastos = ms.reduce((t, x) => t + Number(x.liquidado), 0);
       if (ej.cuenta === '' && c?.cuenta_bancaria_id) ej.cuenta = String(c.cuenta_bancaria_id);
       ctx.pDet.innerHTML = `
@@ -138,6 +146,7 @@
               <div class="lq-total"><span>Total gastos</span><b>Q ${fmt.monto(gastos)}</b></div>
               <div class="lq-total principal"><span>Total a liquidar (reembolso)</span><b>Q ${fmt.monto(total)}</b></div>
             </div>
+            ${pagadas.length ? `<p class="lq-aviso" role="status"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span><b>${pagadas.length} de las marcadas ya ${pagadas.length === 1 ? 'tiene' : 'tienen'} documentos de liquidación.</b> Si ${pagadas.length === 1 ? 'la liquidas' : 'las liquidas'} otra vez se puede duplicar el pago.</span> <button type="button" class="boton secundario-sm" data-accion="quitar-pagadas">Desmarcar</button></p>` : ''}
             <div class="lq-pie"><p class="modal-error tk-error" role="alert"></p>
               <button type="button" class="boton primario-sm" data-accion="liquidar" ${ms.length ? '' : 'disabled'}><i class="ti ti-file-check" aria-hidden="true"></i> Liquidar ${ms.length} subcaja${ms.length === 1 ? '' : 's'} y generar pólizas</button></div>` : '<p class="tk-tenue">Solo un administrador liquida las cajas chicas.</p>'}
           </section>
@@ -150,7 +159,10 @@
       if (!ms.length) return;
       if (!ej.numero.trim()) { err.textContent = `Escribe el número de ${ej.tipo === 'NOTA' ? 'la nota' : 'el cheque'} de la liquidación.`; return; }
       const total = ms.reduce((t, x) => t + Math.max(0, porLiquidar(x)), 0);
-      if (!confirm(`¿Liquidar ${ms.length} subcaja(s) con ${ej.tipo === 'NOTA' ? 'la nota' : 'el cheque'} ${ej.numero} por Q ${fmt.monto(total)} y generar sus pólizas?\n\nLas subcajas y sus documentos ya no se podrán modificar.`)) return;
+      const pagadas = ms.filter(yaPagada);
+      const alerta = docsError ? 'ATENCIÓN: no se pudo revisar si estas subcajas ya tienen documentos de liquidación.\n\n'
+        : pagadas.length ? `ATENCIÓN: ${pagadas.length} subcaja(s) ya tienen documentos de liquidación y el pago se puede duplicar:\n${pagadas.slice(0, 8).map((x) => `• Caja ${caja(x.caja_id)?.codigo ?? ''}, subcaja ${x.numero}: ${resumenDocs(x)}`).join('\n')}${pagadas.length > 8 ? `\n… y ${pagadas.length - 8} más` : ''}\n\n` : '';
+      if (!confirm(`${alerta}¿Liquidar ${ms.length} subcaja(s) con ${ej.tipo === 'NOTA' ? 'la nota' : 'el cheque'} ${ej.numero} por Q ${fmt.monto(total)} y generar sus pólizas?\n\nLas subcajas y sus documentos ya no se podrán modificar.`)) return;
       const { data, error } = await sb.rpc('liquidar_cajas', { p_ids: ms.map((x) => x.id), p_cuenta: ej.cuenta ? Number(ej.cuenta) : null, p_tipo: ej.tipo, p_documento: ej.numero.trim(), p_fecha: ej.fecha || null, p_partida: true });
       if (error) { err.textContent = /liquidar_cajas/.test(error.message) ? 'Falta ejecutar en Supabase el script 20261106000120_definicion_y_liquidacion_cajas.sql.' : window.UI.traducirError(error); return; }
       window.FIN.aviso(`${data.subcajas} subcaja(s) liquidada(s) · Q ${fmt.monto(data.total)}${data.polizas?.length ? ` · pólizas ${data.polizas.join(', ')}` : ''}`);
@@ -187,7 +199,7 @@
       if (cambio === 'otro' && (e.target.name === 'caja' || e.target.name === 'estado')) { f[e.target.name] = e.target.value; return consultar(); }
       const m = e.target.closest('[data-marcar]');
       if (m) { const id = Number(m.dataset.marcar); if (m.checked) marcadas.add(id); else marcadas.delete(id); m.closest('tr').classList.toggle('lq-marcada', m.checked); pintarLista(); return pintarEjecutar(); }
-      if (e.target.matches('[data-marcar-todas]')) { visibles().filter((p) => p.estado === 'ABIERTA' && p.documentos).forEach((p) => { if (e.target.checked) marcadas.add(p.id); else marcadas.delete(p.id); }); pintarLista(); return pintarEjecutar(); }
+      if (e.target.matches('[data-marcar-todas]')) { visibles().filter((p) => p.estado === 'ABIERTA' && p.documentos).forEach((p) => { if (e.target.checked) { if (!yaPagada(p)) marcadas.add(p.id); } else marcadas.delete(p.id); }); pintarLista(); return pintarEjecutar(); }
       if (e.target.name === 'ej_cuenta') ej.cuenta = e.target.value;
       if (e.target.name === 'ej_fecha') ej.fecha = e.target.value;
     });
@@ -209,6 +221,7 @@
       if (!ac) return;
       if (ac.dataset.accion === 'consultar') return consultar();
       if (ac.dataset.accion === 'liquidar') return liquidar();
+      if (ac.dataset.accion === 'quitar-pagadas') { subcajas.filter(yaPagada).forEach((p) => marcadas.delete(p.id)); return pintar(); }
       if (ac.dataset.accion === 'pdf') return reporte('PDF');
       if (ac.dataset.accion === 'excel') return reporte('EXCEL');
     });

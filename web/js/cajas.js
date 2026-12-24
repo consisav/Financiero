@@ -701,7 +701,13 @@
       if (accion === 'LIQUIDAR') {
         const sin = documentos.filter((d) => d.contable && !d.cuenta_gasto_id);
         if (sin.length) return window.FIN.aviso(`Falta la cuenta de gasto en ${sin.length} documento(s)`);
-        if (!confirm(`¿Liquidar la subcaja ${periodo.numero} (${mesTxt(periodo).toLowerCase()}) por ${simbolo(caja.moneda_id)} ${fmt.monto(liquidado())} y generar su póliza?\n\nLa subcaja y sus documentos ya no se podrán modificar.`)) return;
+        // Si ya tiene documentos de liquidación (sistema anterior), liquidarla otra vez duplicaría el pago.
+        const dl = await sb.from('caja_liquidacion_documentos').select('tipo_documento, documento, monto').eq('caja_periodo_id', periodo.id).order('id');
+        const TL = { NOD: 'Nota de débito', NOC: 'Nota de crédito', CHQ: 'Cheque', DEP: 'Depósito', POL: 'Póliza' };
+        const pagos = dl.data || [];
+        const alerta = dl.error ? 'ATENCIÓN: no se pudo revisar si esta subcaja ya tiene documentos de liquidación.\n\n'
+          : pagos.length ? `ATENCIÓN: esta subcaja ya tiene documentos de liquidación y el pago se puede duplicar:\n${pagos.slice(0, 8).map((x) => `• ${TL[x.tipo_documento] || x.tipo_documento} ${x.documento ?? ''} · Q ${fmt.monto(x.monto)}`).join('\n')}${pagos.length > 8 ? `\n… y ${pagos.length - 8} más` : ''}\n\n` : '';
+        if (!confirm(`${alerta}¿Liquidar la subcaja ${periodo.numero} (${mesTxt(periodo).toLowerCase()}) por ${simbolo(caja.moneda_id)} ${fmt.monto(liquidado())} y generar su póliza?\n\nLa subcaja y sus documentos ya no se podrán modificar.`)) return;
       }
       if (accion === 'REABRIR' && !confirm(`¿Reabrir la subcaja ${periodo.numero}? Su póliza debe estar anulada.`)) return;
       const { data, error } = await sb.rpc('procesar_caja_periodo', { p_id: periodo.id, p_accion: accion, p_partida: true });
