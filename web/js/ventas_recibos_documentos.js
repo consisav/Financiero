@@ -14,7 +14,7 @@
   window.RECIBO_DOCUMENTOS = function (api) {
     const { ctx } = api; const { sb } = ctx;
     let docs = [], sucio = false, falta = false, locBase = null, ocupado = false;
-    let cuentas = [], contables = [], transacciones = [], cxc = '';
+    let cuentas = [], contables = [], transacciones = [], todasTrx = [], cxc = '';
     let contra = '', transaccion = '', partidas = new Map(), lineasMov = new Map();
 
     const cuenta = (id) => cuentas.find((x) => x.id === Number(id));
@@ -35,7 +35,7 @@
         sb.from('transacciones_contables').select('id, numero, descripcion, aplica_poliza').eq('localidad_id', loc).eq('estado', 'ACTIVO').order('descripcion'),
         sb.from('cuentas_integracion').select('cuenta_codigo').eq('localidad_id', loc).eq('clave', 'CXC').maybeSingle()]);
       if (loc !== ctx.sel.loc) return;
-      cuentas = cb; contables = co; transacciones = (tr.data || []).filter((t) => t.aplica_poliza); cxc = ci.data?.cuenta_codigo || '';
+      cuentas = cb; contables = co; todasTrx = tr.data || []; transacciones = todasTrx.filter((t) => t.aplica_poliza); cxc = ci.data?.cuenta_codigo || '';
       contra = ''; transaccion = ''; locBase = loc;
     }
     async function cargar(recibo) {
@@ -122,8 +122,13 @@
           <div class="${dif ? 'mal' : 'bien'}"><span>Diferencia</span><b>${fmt.monto(dif)}</b></div>
           <div><span>Estado</span><b>${!docs.length ? 'Sin documentos' : dif > 0 ? 'Falta' : dif < 0 ? 'Excede' : docs.every(vigente) ? 'Contabilizado' : 'Cuadrado'}</b></div></div>
         <div class="bec-liq-ptd vr-dp-ptd"><table><thead><tr><th>Línea</th><th>Cuenta</th><th>Nombre cuenta</th><th>Documento</th><th class="num">Débito</th><th class="num">Crédito</th></tr></thead>
-          <tbody>${l.map((x, i) => `<tr class="${x.falta ? 'falta' : ''}"><td>${i + 1}</td><td class="vr-dp-cod">${esc(x.codigo || '—')}</td><td>${esc(x.nombre || '')}</td><td class="bec-liq-con">${esc(x.doc)}${x.previa ? ' · por generar' : ''}</td><td class="num">${x.debe ? fmt.monto(x.debe) : ''}</td><td class="num">${x.haber ? fmt.monto(x.haber) : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="tk-vacio">Agrega el documento de pago para ver su operación contable.</td></tr>'}</tbody>
+          <tbody>${l.map((x, i) => `<tr class="${x.falta ? 'falta' : ''}"><td>${i + 1}</td><td class="vr-dp-cod">${esc(x.codigo || '—')}</td><td>${esc(x.nombre || '')}</td><td class="bec-liq-con">${esc(x.doc)}${x.previa ? ' · por generar' : ''}</td><td class="num">${x.debe ? fmt.monto(x.debe) : ''}</td><td class="num">${x.haber ? fmt.monto(x.haber) : ''}</td></tr>`).join('') || `<tr><td colspan="6" class="tk-vacio">${docs.length ? 'El documento está en Bancos sin detalle contable.' : 'Agrega el documento de pago para ver su operación contable.'}</td></tr>`}</tbody>
           <tfoot><tr><td colspan="4">Totales en quetzales</td><td class="num">${t('debe')}</td><td class="num">${t('haber')}</td></tr></tfoot></table></div>`;
+    }
+    // Transacción con que se registró el documento en Bancos.
+    function trxDe() {
+      const l = [...new Set(docs.map((d) => d.transaccion_id).filter(Boolean))].map((id) => todasTrx.find((t) => t.id === id)).filter(Boolean);
+      return l.map((t) => `${t.numero ?? ''} · ${t.descripcion || ''}`).join(' / ') || 'Sin transacción';
     }
     function panel() {
       if (falta) return '<p class="tk-vacio">Falta ejecutar el script 593 (documentos de pago de los recibos) en Supabase.</p>';
@@ -137,7 +142,8 @@
           ${pend ? `<div class="vr-dp-trx">
             <label class="campo"><span>Transacción</span><select data-dp-campo="transaccion"><option value="">Sin transacción</option>${transacciones.map((t) => `<option value="${t.id}" ${String(t.id) === String(transaccion) ? 'selected' : ''}>${esc(String(t.numero ?? ''))} · ${esc(t.descripcion || '')}</option>`).join('')}</select></label>
             <label class="campo"><span>Cuenta del crédito${contra ? '' : ' (CXC)'}</span><input data-dp-campo="contra" list="vr-dp-cuentas" value="${esc(contra || cxc)}" placeholder="Código de la cuenta" title="${esc(c?.nombre || '')}"></label>
-            <datalist id="vr-dp-cuentas">${contables.filter((x) => x.movimiento).map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist></div>` : ''}
+            <datalist id="vr-dp-cuentas">${contables.filter((x) => x.movimiento).map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist></div>`
+          : docs.length ? `<div class="vr-dp-trx"><label class="campo"><span>Transacción</span><input readonly value="${esc(trxDe())}" title="${esc(trxDe())}"></label></div>` : ''}
           <div data-dp-calc>${calculado(v)}</div>
         </div></div>`;
     }

@@ -48,16 +48,18 @@ where p.del_recibo = 1 and p.del_mov = 1;
 
 -- Parte 3 · Documentos de Liquidación de Facturas: «Liquidada» sigue al recibo (LIQUIDADO, o con su documento en Bancos), como en el sistema
 -- anterior; una factura pagada con un recibo que todavía no se liquida aparece sin marcar aunque su saldo sea cero.
+-- El permiso de lectura (usuario activo, el mismo de esas tablas) se revisa una sola vez y no en cada fila: así la consulta no pasa del
+-- tiempo máximo de Supabase, que dejaba la pantalla sin datos.
 create or replace function public.ventas_documentos_liquidacion(p_localidad bigint, p_tipo text default 'TODOS', p_documento text default null, p_nombre text default null,
   p_factura text default null, p_cliente bigint default null, p_desde date default null, p_hasta date default null, p_limite integer default 1000)
-returns jsonb language sql stable security invoker set search_path = '' as $$
+returns jsonb language sql stable security definer set search_path = '' as $$
 with pagos as materialized (
   select p.id, p.fecha, p.forma, p.documento, p.banco, p.valor, p.movimiento_id, p.nota_anterior, p.cuenta_bancaria_id, p.cuenta_bancaria_anterior,
          f.id factura_id, coalesce(f.serie || '-' || f.numero_dte, 'Interna ' || f.numero) factura, f.numero factura_numero, f.total, f.saldo, f.nombre, f.cliente_codigo,
          r.id recibo_id, r.numero recibo_numero, r.serie recibo_serie, r.recibo_fisico::text recibo_fisico, r.fecha recibo_fecha, r.valor recibo_valor, r.situacion recibo_situacion,
          r.forma r_forma, r.cuenta_bancaria r_cuenta, r.banco r_banco, r.documento r_documento, r.valor_documento r_valor
   from public.factura_venta_pagos p join public.facturas_venta f on f.id = p.factura_id left join public.recibos_venta r on r.id = p.recibo_id
-  where f.localidad_id = p_localidad and f.estado <> 'ANULADA'
+  where (select public.usuario_activo()) and f.localidad_id = p_localidad and f.estado <> 'ANULADA'
     and (p_desde is null or p.fecha >= p_desde) and (p_hasta is null or p.fecha <= p_hasta)
     and (p_cliente is null or f.cliente_id = p_cliente)
     and (nullif(trim(p_nombre), '') is null or f.nombre ilike '%' || trim(p_nombre) || '%' or f.cliente_codigo::text = trim(p_nombre))
@@ -113,6 +115,7 @@ notify pgrst, 'reload schema';
 --   con_documento: ya muestran su documento de pago. no_cuadran: sus documentos no suman el valor del recibo.
 --   por_buscar: no lo muestran, pero en Bancos hay un documento libre por el mismo valor (hasta 10 días antes o después): se revisan con «Buscar en Bancos».
 --   no_esta_en_bancos: su documento no se encontró en los movimientos bancarios.
+--   ultimo_recibo y ultimo_en_bancos: hasta qué fecha hay recibos y depósitos o notas de crédito de la empresa.
 with r as (
   select x.id, x.localidad_id, x.fecha, x.valor, x.moneda_id, d.n, d.suma
   from public.recibos_venta x
@@ -126,6 +129,8 @@ with r as (
 )
 select o.codigo || '-' || lpad(l.correlativo::text, 2, '0') as empresa, extract(year from e.fecha)::integer as anio, count(*) as recibos,
        count(e.n) as con_documento, count(*) filter (where abs(e.suma - e.valor) > 0.005) as no_cuadran,
-       count(*) filter (where e.posible) as por_buscar, count(*) filter (where e.n is null and not e.posible) as no_esta_en_bancos
+       count(*) filter (where e.posible) as por_buscar, count(*) filter (where e.n is null and not e.posible) as no_esta_en_bancos,
+       max(e.fecha) as ultimo_recibo,
+       (select max(m.fecha) from public.movimientos_bancarios m where m.localidad_id = e.localidad_id and m.tipo in ('DEPOSITO', 'NOTA_CREDITO') and m.estado = 'ACTIVO') as ultimo_en_bancos
 from e join public.localidades l on l.id = e.localidad_id join public.organizaciones o on o.id = l.organizacion_id
-group by 1, 2 order by 1, 2 desc;
+group by 1, 2, e.localidad_id order by 1, 2 desc;

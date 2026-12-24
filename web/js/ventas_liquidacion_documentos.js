@@ -14,7 +14,7 @@
     const ctx = montar(cont, { titulo: 'Documentos de Liquidación de Facturas', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo vdl', grupo: 'Ventas · Registros' });
     const { sb } = ctx;
     const f = { tipo: 'TODOS', documento: '', nombre: '', factura: '', desde: `${fmt.hoy().slice(0, 4)}-01-01`, hasta: fmt.hoy() };
-    let datos = null, clientes = [], turno = 0, error = '';
+    let datos = null, clientes = [], turno = 0, error = '', cargando = false;
 
     const etiquetaCli = (c) => `${c.codigo ?? ''} · ${c.nombre}`;
     const elegido = () => clientes.find((c) => etiquetaCli(c) === f.nombre.trim());
@@ -57,11 +57,14 @@
     async function consultar() {
       if (!ctx.sel.loc) { datos = null; error = 'Elige la empresa.'; return pintar(); }
       const yo = ++turno;
-      ctx.espacio.classList.add('cargando');
-      const r = await sb.rpc('ventas_documentos_liquidacion', parametrosRpc(LIMITE));
+      cargando = true; error = ''; datos = null; pintar();
+      let r;
+      try { r = await sb.rpc('ventas_documentos_liquidacion', parametrosRpc(LIMITE)); } catch (e) { r = { error: e }; }
       if (yo !== turno) return;
-      ctx.espacio.classList.remove('cargando');
-      error = r.error ? (/ventas_documentos_liquidacion/.test(r.error.message) ? 'Falta ejecutar el script 593 (documentos de liquidación de facturas) en Supabase.' : window.UI.traducirError(r.error)) : '';
+      cargando = false;
+      if (!r.error && !r.data) r = { error: { message: 'La consulta no devolvió información. Presiona Buscar de nuevo.' } };
+      error = r.error ? (/statement timeout|canceling statement/i.test(r.error.message || '') ? 'La consulta tardó demasiado: ejecuta el script 594 en Supabase, que la hace más rápida.'
+        : /ventas_documentos_liquidacion/.test(r.error.message || '') ? 'Falta ejecutar el script 593 (documentos de liquidación de facturas) en Supabase.' : window.UI.traducirError(r.error)) : '';
       datos = r.error ? null : r.data;
       pintar();
     }
@@ -99,7 +102,7 @@
               <td title="${esc([x.cliente_codigo, x.nombre].filter(Boolean).join(' · '))}">${esc(x.nombre || '')}</td>
               <td class="num">${fmt.monto(x.total)}</td><td class="num"><b>${fmt.monto(x.abono)}</b></td>
               <td class="c">${liquidada(x) ? '<i class="ti ti-square-check vdl-si" role="img" aria-label="Liquidada" title="Liquidada"></i>' : `<i class="ti ti-square vdl-no" role="img" aria-label="Pendiente" title="${porque(x)}"></i>`}</td></tr>`).join('')
-              || `<tr><td colspan="16" class="tk-vacio">${esc(error || (datos ? 'No hay pagos de facturas con estos filtros.' : 'Cargando…'))}</td></tr>`}</tbody>
+              || `<tr><td colspan="16" class="tk-vacio">${cargando ? '<i class="ti ti-loader-2 vdl-gira" aria-hidden="true"></i> Buscando los pagos…' : esc(error || 'No hay pagos de facturas con estos filtros.')}</td></tr>`}</tbody>
             <tfoot><tr><td colspan="13">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
         </div>`;
     }

@@ -10729,3 +10729,5 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 }
 @media (max-width: 1300px) { .vdl-tabla table { min-width: 1150px; } }
 @media (max-width: 900px) { .vdl .bk-filtros { grid-template-columns: 1fr 1fr !important; } .vdl .bk-filtros .ta-titulo, .vdl .bk-filtros .oc-extra { grid-column: 1 / -1; grid-row: auto; } .vdl .oc-extra { flex-wrap: wrap; } }
+
+.vdl-gira { display: inline-block; animation: vdl-gira 1s linear infinite; } @keyframes vdl-gira { to { transform: rotate(360deg); } }
