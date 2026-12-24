@@ -12,7 +12,19 @@ const PEND = path.resolve(__dirname, '../../supabase/pendientes');
   const nums = process.argv.slice(2);
   if (!nums.length) { console.log('Uso: node ejecutar.js 334 [335 ...]'); process.exit(1); }
   if (!process.env.SUPABASE_DB_URL) { console.log('Falta la variable SUPABASE_DB_URL.'); process.exit(1); }
-  const db = new Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false }, statement_timeout: 0 });
+  // La cadena «Direct connection» solo funciona con IPv6: se cambia por el Session pooler del mismo proyecto.
+  let cadena = process.env.SUPABASE_DB_URL;
+  const u = new URL(cadena);
+  const directa = u.hostname.match(/^db.([a-z0-9]{20}).supabase.co$/);
+  if (directa) {
+    console.log('Buscando el Session pooler del proyecto...');
+    const hosts = await require('./pooler')(directa[1]);
+    if (hosts.length !== 1) { console.log('No se encontro el Session pooler: copie esa cadena desde Connect.'); process.exit(1); }
+    u.hostname = hosts[0]; u.port = '5432'; u.username = 'postgres.' + directa[1];
+    cadena = u.toString();
+    console.log('Se usa el Session pooler: ' + hosts[0]);
+  }
+  const db = new Client({ connectionString: cadena, ssl: { rejectUnauthorized: false }, statement_timeout: 0 });
   await db.connect();
   // El pooler de Supabase no aplica statement_timeout de la conexión: se fija en la sesión (los scripts grandes tardan varios minutos).
   await db.query('set statement_timeout = 0');

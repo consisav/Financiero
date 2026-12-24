@@ -34,7 +34,7 @@ try {
   $usuario = [System.Uri]::UnescapeDataString(($u.UserInfo -split ':')[0])
   Write-Host ("Usuario: {0} - Servidor: {1}:{2} - Base: {3}" -f $usuario, $u.Host, $u.Port, $u.AbsolutePath.TrimStart('/'))
   if ($u.Host -like '*pooler.supabase.com' -and $usuario -notlike 'postgres.*') { Write-Host 'AVISO: en el Session pooler el usuario debe ser postgres.<id del proyecto>. Copie la cadena completa desde Connect.' }
-  if ($u.Host -like 'db.*.supabase.co') { Write-Host 'AVISO: es la cadena de Direct connection. Use la de Session pooler (Connect > Connection String > URI > Session pooler).' }
+  if ($u.Host -like 'db.*.supabase.co') { Write-Host 'Es la cadena de Direct connection: se cambiara sola por la de Session pooler.' }
 } catch { Write-Host 'La cadena no tiene el formato postgresql://usuario:contrasena@servidor:puerto/base'; exit 1 }
 node ejecutar.js @Scripts 2>&1 | Tee-Object -FilePath ejecutar.log
 $env:SUPABASE_DB_URL = $null
