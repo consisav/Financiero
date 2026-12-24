@@ -26,14 +26,14 @@
 
   // ===================== Planificación del día =====================
   window.PANTALLAS['dr-planificacion'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Planificación del día', icono: 'ti-calendar-route', clase: 'bk-movimientos bm-solo cx-rep dr-plan', grupo: 'Distribución y Rutas · Operación' });
+    const ctx = montar(cont, { titulo: 'Planificación del día', icono: 'ti-calendar-event', clase: 'bk-movimientos bm-solo cx-rep dr-plan', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
     const f = { fecha: D.hoy() };
     let B = null, rutas = [], viajes = [], prods = [], puntos = [], actual = null, paradas = [], pprods = [];
     const ed = () => ctx.admin && actual && ['PLANIFICADO', 'CARGANDO'].includes(actual.estado);
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
-      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-route'); return; }
+      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-event'); return; }
       try {
         B = await base(ctx);
         [rutas, prods, puntos] = await Promise.all([rutasDe(ctx), productosDe(ctx), leerTodo(() => sb.from('dr_puntos').select('id, cliente_id, nombre, direccion, zona, latitud, longitud').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
@@ -590,7 +590,7 @@
       } catch (e) { ctx.filtros(''); return falta(ctx, e); }
       actual = viajes.find((x) => x.id === id) || viajes.find((x) => x.estado === 'EN RUTA') || viajes[0] || null;
       ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>`,
-        `<span class="iv-imp"><select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select><button type="button" class="boton secundario-sm" data-accion="acta"><i class="ti ti-printer" aria-hidden="true"></i> Liquidación</button></span>`);
+        `<span class="iv-imp"><select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select><button type="button" class="boton secundario-sm" data-accion="acta"><i class="ti ti-printer" aria-hidden="true"></i> Liquidación</button></span><button type="button" class="boton secundario-sm" data-accion="recorrido" title="Muestra en el mapa por dónde fue la persona desde el despacho"><i class="ti ti-map-route" aria-hidden="true"></i> Recorrido GPS</button>`);
       await abrir(actual);
     }
     async function abrir(v) {
@@ -716,6 +716,7 @@
       if (ver) { const { data, error } = await sb.storage.from('distribucion').createSignedUrl(ver.dataset.ver, 300); if (error) return aviso(err(error)); return window.open(data.signedUrl, '_blank', 'noopener'); }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'acta') return acta();
+      if (a === 'recorrido') { if (!actual) return aviso('Elige un viaje'); sessionStorage.setItem('dr-mapa', JSON.stringify({ org: ctx.sel.org, loc: ctx.sel.loc, fecha: actual.fecha, viaje: actual.id })); location.hash = '#/distribucion/dr-mapa'; return; }
       if (a === 'reabrir') {
         const m = prompt(`Motivo para reabrir el viaje ${actual.numero} (se revierten la devolución y la salida en Inventarios):`); if (!m) return;
         const r = await sb.rpc('dr_reabrir_viaje', { p_viaje: actual.id, p_motivo: m }); if (r.error) return aviso(err(r.error));

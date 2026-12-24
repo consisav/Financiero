@@ -11093,3 +11093,20 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .srm-tabw > .srm-tab, .srm-tabw > .srm-tab[aria-selected=true] { flex: 1 1 auto; min-width: 0; border: 0; background: none; } .srm-tabw .srm-tt { margin-left: 4px; } .srm-tabw > .srm-ver { flex: none; white-space: nowrap; }
 .sr-aplicadas { width: min(1320px, 96vw) !important; } .sr-aplicadas .sl-det-t td { padding-block: 6px; }
 @media (max-width: 1500px) { .srm-tabw { flex-wrap: wrap; padding: 0 0 8px; } .srm-tabw > .srm-tab { flex-basis: 100%; } .srm-tabw > .srm-ver { margin-left: 14px; } }
+
+/* Mapa en vivo: tarjeta del viaje elegido */
+.dr-vivo-v[data-viaje] { cursor: pointer; } .dr-vivo-v[data-viaje]:hover { border-color: color-mix(in srgb, var(--acento) 45%, var(--borde)); } .dr-vivo-v.elegido { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 7%, var(--panel, #fff)); } .dr-vivo-v:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+/* El mapa ocupa el alto y ancho libres con la lista de viajes a la derecha (antes la ventana lo dejaba sin ancho). */
+.dr-vivo .bk-detalle > .bm-form.dr-vivo-g { display: grid !important; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); gap: 12px !important; align-items: stretch; }
+.dr-vivo-g > .dr-mapa-vivo { height: 100%; min-height: 0; width: 100%; } .dr-vivo-g > .dr-vivo-l { max-height: none; min-height: 0; overflow: auto; scrollbar-width: thin; } .dr-vivo-v .pc-marca { align-self: flex-start; }
+@media (max-width: 900px) { .dr-vivo .bk-detalle > .bm-form.dr-vivo-g { grid-template-columns: 1fr; grid-template-rows: 60vh auto; } }
+/* Diseño de rutas: paradas visibles, mapa ancho y botón Guardar siempre a la vista. */
+.dr-paradas > ol.dr-orden { display: block; width: auto; height: auto; border-radius: 0; background: none; color: inherit; font-weight: 400; }
+.dr-paradas > ol.dr-orden > li > span:nth-child(2) { flex: 1 1 auto; min-width: 0; } .dr-paradas > ol.dr-orden small { display: block; color: var(--suave); } .dr-paradas > ol.dr-orden .dr-p-acc { display: flex; gap: 2px; }
+@media (min-width: 901px) {
+  .bk-detalle > .bm-form.dr-ruta > .dr-ruta-g { flex: 1 1 0 !important; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(380px, 40%); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .dr-ruta-g > .dr-mapa-ruta { height: 100%; min-height: 0; } .dr-ruta-g > .dr-paradas { max-height: none; min-height: 0; }
+  .dr-ruta-cab > .dr-dias { grid-column: span 3; } .dr-ruta-cab > .dr-dias > div { display: flex; flex-wrap: nowrap; gap: 4px; }
+}
+.dr-paradas > ol.dr-orden { display: block !important; } .dr-paradas > ol.dr-orden > li { width: 100%; max-width: none; margin: 0; box-sizing: border-box; } .dr-paradas .dr-libres { list-style: none; margin: 0; padding: 0; }
+.dr-paradas .dr-libres button { width: 100%; text-align: left; border: 0; background: none; font: inherit; color: var(--texto); padding: 2px 4px; cursor: pointer; } .dr-paradas .dr-libres button:hover { background: color-mix(in srgb, var(--acento) 7%, transparent); }

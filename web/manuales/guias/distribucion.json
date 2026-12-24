@@ -2366,7 +2366,8 @@
    "Escribe el «Km final», «Combustible (galones)», «Combustible (Q)», «Viáticos (Q)» y «Observaciones».",
    "Deja marcada la casilla de dar salida a lo entregado sin factura (desmárcala solo si eso se facturará después).",
    "Presiona «Cerrar ruta», lee el resumen (paradas no visitadas, efectivo, diferencia) y confirma.",
-   "Elige el formato y presiona «Liquidación» para imprimir el acta con firmas del piloto, caja y bodega."
+   "Elige el formato y presiona «Liquidación» para imprimir el acta con firmas del piloto, caja y bodega.",
+   "«Recorrido GPS» abre el Mapa en vivo con el recorrido de la persona del viaje elegido, desde el despacho en la bodega."
   ],
   "nota": "No se cierra si hay productos con más entregado que cargado ni si el km final es menor que el inicial. Las paradas pendientes quedan «No visitada» y, como las rechazadas, no cuentan en el efectivo esperado: solo cuenta lo cobrado en paradas entregadas o parciales. «Reabrir» (con motivo) revierte y anula la devolución y la salida en Inventarios y deja el viaje en ruta.",
   "elementos": [
@@ -2668,12 +2669,14 @@
   "puntos": [
    "Mapa con los viajes del día (cargando, en ruta o cerrados): última posición de cada vehículo con su placa, el recorrido GPS (línea punteada) y cada parada con el color de su estado.",
    "Gris pendiente, verde entregada, naranja parcial y rojo rechazada o no visitada; al tocar un marcador se ve el cliente, la hora y el motivo.",
-   "La lista lateral muestra por viaje la ruta, el estado, la placa y el piloto, el avance y hace cuántos minutos llegó la última señal GPS."
+   "La lista lateral muestra por viaje la ruta, el estado, la placa y el piloto, el avance y hace cuántos minutos llegó la última señal GPS.",
+   "Muestra el nombre de la persona en su última posición y la bodega de salida («B») con la hora de cada despacho. Al elegir un viaje se ve solo su recorrido, con cada señal del celular, su hora y su velocidad."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Seguimiento › Mapa en vivo y elige la «Empresa» ({empresa}).",
    "Deja la «Fecha» de hoy: el mapa se actualiza solo cada 30 segundos.",
    "Revisa la lista: «3 de 5 paradas · GPS hace 2 min»; «(sin señal)» indica más de 15 minutos sin posición de un viaje en ruta.",
+   "Toca un viaje de la lista para ver solo el recorrido de esa persona desde el despacho; tócalo otra vez para ver todos.",
    "Toca un camión para ver placa, hora de la posición y velocidad; toca una parada para ver su estado.",
    "Presiona «Actualizar» para refrescar en el momento.",
    "Cambia la «Fecha» para revisar el recorrido de un día anterior (sin actualización automática)."
@@ -4365,6 +4368,203 @@
     "Úsala con «Diferencias caja Q» y «Comisión Q» para la evaluación del mes."
    ],
    "nota": "En el reporte la gráfica es «Entregas por rutero». Nombres ficticios."
+  }
+ },
+ "dr-rep-gps": {
+  "puntos": [
+   "Por cada viaje despachado: la persona, la ruta, la hora del despacho, la última señal, cuántos puntos GPS envió, los kilómetros del GPS contra el odómetro y la velocidad máxima.",
+   "Gráficas de kilómetros y de velocidad máxima por rutero."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Recorrido GPS por rutero y elige la «Empresa» ({empresa}).",
+   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
+   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
+   "Compara «Km GPS» con «Km odómetro»: una diferencia grande indica desvíos o que el celular se quedó sin señal. «A más de 300 m» cuenta las entregas confirmadas lejos del cliente.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+  ],
+  "nota": "El recorrido se registra mientras el rutero tiene abierta «Entregas (celular)». Para verlo en el mapa usa «Mapa en vivo» con la fecha del viaje, o «Recorrido GPS» en el cierre.",
+  "elementos": [
+   {
+    "grupo": "Parámetros del reporte",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/12/{anio}",
+      "Inicio del período; por omisión el día 1 del mes."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período; por omisión hoy."
+     ],
+     [
+      "Ruta",
+      "Lista",
+      "Todos",
+      "Todas las rutas o una."
+     ],
+     [
+      "Vehículo",
+      "Lista",
+      "Todos",
+      "Todos los vehículos o uno (código · placa)."
+     ],
+     [
+      "Rutero",
+      "Lista",
+      "Todos",
+      "Viajes donde la persona fue piloto o ayudante."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con los parámetros y las gráficas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte con las gráficas como imagen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores y columnas",
+    "filas": [
+     [
+      "Viajes despachados / Con GPS",
+      "Indicador",
+      "10 · 10 de 10",
+      "Viajes que salieron y cuántos enviaron su posición."
+     ],
+     [
+      "Despacho / Última señal / Tiempo",
+      "Columna",
+      "07:04 · 08:52 · 1 h 48 min",
+      "Hora de salida de la bodega, última posición y tiempo entre ambas."
+     ],
+     [
+      "Km GPS / Km odómetro",
+      "Columna",
+      "23.4 / 23.9",
+      "Distancia entre señales y km final − km inicial del viaje."
+     ],
+     [
+      "Vel. máx. km/h",
+      "Columna",
+      "48",
+      "Mayor velocidad que envió el celular."
+     ],
+     [
+      "A más de 300 m",
+      "Columna",
+      "0",
+      "Entregas confirmadas a más de 300 metros del punto del cliente."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Período",
+    "Desde / Hasta",
+    "Del 1 del mes a hoy",
+    "Toma los viajes con fecha en el rango."
+   ],
+   [
+    "Viajes anulados",
+    "Se excluyen siempre",
+    "—",
+    "Un viaje ANULADO no aparece en ningún reporte."
+   ],
+   [
+    "Ruta / Vehículo / Rutero",
+    "Todos o uno",
+    "Todos",
+    "Filtran los viajes; el rutero cuenta como piloto o como ayudante."
+   ],
+   [
+    "Cambio de un parámetro",
+    "Automático",
+    "—",
+    "La vista previa se recalcula sola; no hay botón Consultar."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · recorrido GPS de diciembre",
+   "columnas": [
+    "Fecha",
+    "Viaje",
+    "Rutero",
+    "Despacho",
+    "Última señal",
+    "Puntos GPS",
+    "Km GPS",
+    "Km odómetro"
+   ],
+   "filas": [
+    [
+     "19/12/{anio}",
+     "1",
+     "CARLOS PÉREZ",
+     "07:04",
+     "08:52",
+     "52",
+     "23.4",
+     "23.9"
+    ],
+    [
+     "20/12/{anio}",
+     "5",
+     "LUIS HERNÁNDEZ",
+     "07:08",
+     "09:17",
+     "67",
+     "32.1",
+     "32.7"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "",
+    "",
+    "",
+    "",
+    "119",
+    "55.5",
+    "56.6"
+   ],
+   "nota": "Los km del GPS salen algo menores que los del odómetro porque unen las señales en línea recta."
+  },
+  "voz": "Este reporte muestra por dónde fue cada rutero, a qué hora salió de la bodega y cuántos kilómetros recorrió según su celular.",
+  "grafica": {
+   "titulo": "Gráfica · Kilómetros por rutero según el GPS",
+   "tipo": "barras",
+   "unidad": "km",
+   "series": [
+    [
+     "LUIS HERNÁNDEZ",
+     32.1
+    ],
+    [
+     "CARLOS PÉREZ",
+     23.4
+    ]
+   ],
+   "puntos": [
+    "Compara la distancia que recorrió cada persona en el período."
+   ],
+   "nota": "En el reporte salen «Kilómetros recorridos por rutero (GPS)» y «Velocidad máxima por rutero (km/h)»."
   }
  },
  "dr-rep-liquidacion": {

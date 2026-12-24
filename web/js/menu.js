@@ -934,7 +934,7 @@ window.MODULOS = [
       registros: [
         { subgrupo: 'Operación', icono: 'ti-route', pantallas: [
           { id: 'dr-rutas', nombre: 'Diseño de rutas', icono: 'ti-route', destacado: true, descripcion: 'Paradas de cada ruta en el mapa con el recorrido óptimo calculado, distancia y tiempo estimados y días de visita.' },
-          { id: 'dr-planificacion', nombre: 'Planificación del día', icono: 'ti-calendar-route', descripcion: 'Viajes del día con sus paradas y las facturas o productos que se entregan a cada cliente; calcula la carga.', separador: true },
+          { id: 'dr-planificacion', nombre: 'Planificación del día', icono: 'ti-calendar-event', descripcion: 'Viajes del día con sus paradas y las facturas o productos que se entregan a cada cliente; calcula la carga.', separador: true },
           { id: 'dr-carga', nombre: 'Carga y despacho', icono: 'ti-truck-loading', descripcion: 'Carga del vehículo con el lector de código de barras contra lo pedido y la existencia; el despacho traslada el inventario al vehículo.' },
           { id: 'dr-entregas', nombre: 'Entregas (celular)', icono: 'ti-device-mobile', destacado: true, descripcion: 'Para el rutero: paradas en orden, navegación, entrega escaneando, cobro, foto, firma y posición GPS.' }
         ] }
@@ -956,6 +956,7 @@ window.MODULOS = [
           { id: 'dr-rep-devoluciones', nombre: 'Devoluciones y no entregas', icono: 'ti-truck-return', descripcion: 'Entregas parciales, rechazadas y no visitadas con su motivo y lo no entregado.' },
           { id: 'dr-rep-vehiculos', nombre: 'Kilómetros y combustible por vehículo', icono: 'ti-gas-station', descripcion: 'Km recorridos, galones, rendimiento real contra la ficha, costo por km y viáticos.' },
           { id: 'dr-rep-ruteros', nombre: 'Productividad por rutero', icono: 'ti-users', descripcion: 'Viajes, visitas, efectividad, cobros, diferencias de caja y comisión por rutero.' },
+          { id: 'dr-rep-gps', nombre: 'Recorrido GPS por rutero', icono: 'ti-map-pin-2', descripcion: 'Hora del despacho, señales GPS, kilómetros del GPS contra el odómetro y velocidad máxima de cada persona.' },
           { id: 'dr-rep-liquidacion', nombre: 'Liquidación diaria', icono: 'ti-cash', descripcion: 'Efectivo esperado contra recibido por viaje cerrado, con faltantes y sobrantes.' }
         ] }
       ]

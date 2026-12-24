@@ -29,7 +29,10 @@
   window.PANTALLAS['dr-mapa'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Mapa en vivo', icono: 'ti-map-route', clase: 'bk-movimientos bm-solo cx-rep dr-vivo', grupo: 'Distribución y Rutas · Seguimiento' });
     const { sb } = ctx;
-    const f = { fecha: D.hoy() };
+    // «Recorrido GPS» del cierre abre el mapa en la fecha y el viaje elegidos.
+    let pedido = null; try { pedido = JSON.parse(sessionStorage.getItem('dr-mapa') || 'null'); sessionStorage.removeItem('dr-mapa'); } catch { /* sin pedido */ }
+    if (pedido?.loc) { ctx.sel.org = pedido.org; ctx.sel.loc = pedido.loc; }
+    const f = { fecha: pedido?.fecha || D.hoy(), viaje: pedido?.viaje || null };
     let B = null, rutas = [], reloj = null, primera = true;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -55,33 +58,41 @@
         let m = el._mapa;
         if (!m || primera) m = await D.mapa(el, { zoom: 11 });
         m.eachLayer((c) => { if (!(c instanceof L.TileLayer)) m.removeLayer(c); });
-        const todas = [];
-        viajes.forEach((v) => {
+        const todas = [], bods = new Set(); if (f.viaje && !viajes.some((v) => v.id === f.viaje)) f.viaje = null;
+        viajes.filter((v) => !f.viaje || v.id === f.viaje).forEach((v) => {
+          const persona = B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || '', bod = B.bodegas.find((x) => x.id === v.bodega_id);
+          if (conGps(bod) && (f.viaje || !bods.has(bod.id))) { bods.add(bod.id);
+            const sale = (f.viaje ? [v] : viajes.filter((x) => x.bodega_id === bod.id)).map((x) => `${esc(horaGt(x.salida_en).slice(-5) || '—')} · ${esc(B.ruteros.find((y) => y.id === x.piloto_id)?.nombre || `Viaje ${x.numero}`)}`).join('<br>');
+            todas.push(D.marcador(L, [num(bod.latitud), num(bod.longitud)], 'B', { bodega: true, color: '#d9480f', titulo: bod.nombre }).bindPopup(`<b>${esc(bod.nombre)}</b><br>Despacho<br>${sale}`).addTo(m)); }
           const color = rutas.find((r) => r.id === v.ruta_id)?.color || '#2f6fd6';
           const ps = paradas.filter((p) => p.viaje_id === v.id).sort((a, b) => a.orden - b.orden);
           ps.forEach((p, i) => { const pu = pts.find((x) => x.id === p.punto_id); const ll = conGps(p) && p.estado !== 'PENDIENTE' ? [num(p.latitud), num(p.longitud)] : conGps(pu) ? [num(pu.latitud), num(pu.longitud)] : null; if (!ll) return;
             const mk = D.marcador(L, ll, i + 1, { color: COLOR_PARADA[p.estado], titulo: pu?.nombre }).bindPopup(`<b>${esc(pu?.nombre || '')}</b><br>${esc(p.estado)}${p.llegada_en ? ` · ${esc(horaGt(p.llegada_en))}` : ''}${p.motivo ? `<br>${esc(p.motivo)}` : ''}`).addTo(m); todas.push(mk); });
           const rec = pos.filter((x) => x.viaje_id === v.id).map((x) => [num(x.latitud), num(x.longitud)]);
           if (rec.length > 1) L.polyline(rec, { color, weight: 3, opacity: 0.75, dashArray: '6 6' }).addTo(m);
-          if (rec.length) { const u = pos.filter((x) => x.viaje_id === v.id).at(-1); const mk = L.marker(rec.at(-1), { icon: L.divIcon({ html: `<div class="dr-camion" style="--c:${color}"><i class="ti ti-truck" aria-hidden="true"></i><span>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')}</span></div>`, className: 'dr-pin-caja', iconSize: [90, 28], iconAnchor: [14, 14] }) })
-            .bindPopup(`<b>Viaje ${v.numero}</b><br>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')} · ${esc(horaGt(u.registrado_en))}${u.velocidad_kmh != null ? ` · ${Math.round(num(u.velocidad_kmh))} km/h` : ''}`).addTo(m); todas.push(mk); }
+          // Con un viaje elegido, cada señal del celular con su hora y velocidad.
+          if (f.viaje) pos.filter((x) => x.viaje_id === v.id).forEach((x) => L.circleMarker([num(x.latitud), num(x.longitud)], { radius: 4, color: '#fff', weight: 1, fillColor: color, fillOpacity: 1 }).bindTooltip(`${esc(persona)} · ${esc(horaGt(x.registrado_en).slice(-5))}${x.velocidad_kmh != null ? ` · ${Math.round(num(x.velocidad_kmh))} km/h` : ''}`).addTo(m));
+          if (rec.length) { const u = pos.filter((x) => x.viaje_id === v.id).at(-1); const mk = L.marker(rec.at(-1), { icon: L.divIcon({ html: `<div class="dr-camion" style="--c:${color}"><i class="ti ti-truck" aria-hidden="true"></i><span>${esc(persona.split(' ').slice(0, 2).join(' ') || B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')}</span></div>`, className: 'dr-pin-caja', iconSize: [90, 28], iconAnchor: [14, 14] }) })
+            .bindPopup(`<b>Viaje ${v.numero}</b>${persona ? `<br>${esc(persona)}` : ''}<br>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')} · ${esc(horaGt(u.registrado_en))}${u.velocidad_kmh != null ? ` · ${Math.round(num(u.velocidad_kmh))} km/h` : ''}`).addTo(m); todas.push(mk); }
         });
         if (primera && todas.length) m.fitBounds(L.featureGroup(todas).getBounds().pad(0.15));
         primera = false;
       } catch (e) { el.innerHTML = `<p class="tk-tenue">${esc(e.message)}</p>`; }
       lista.innerHTML = viajes.map((v) => { const ps = paradas.filter((p) => p.viaje_id === v.id), h = ps.filter((p) => p.estado !== 'PENDIENTE').length; const u = pos.filter((x) => x.viaje_id === v.id).at(-1);
         const min = u ? Math.round((Date.now() - new Date(u.registrado_en)) / 60000) : null;
-        return `<div class="dr-vivo-v"><b><span class="dr-color" style="--c:${esc(rutas.find((r) => r.id === v.ruta_id)?.color || '#2f6fd6')}"></span>${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || `Viaje ${v.numero}`)}</b> ${marcaViaje(v.estado)}
+        return `<div class="dr-vivo-v${v.id === f.viaje ? ' elegido' : ''}" role="button" tabindex="0" aria-pressed="${v.id === f.viaje}" data-viaje="${v.id}" title="Ver solo el recorrido de esta persona"><b><span class="dr-color" style="--c:${esc(rutas.find((r) => r.id === v.ruta_id)?.color || '#2f6fd6')}"></span>${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || `Viaje ${v.numero}`)}</b> ${marcaViaje(v.estado)}
           <small>${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')} · ${esc(B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || '')}</small>
-          <div class="dr-m-prog"><div style="width:${ps.length ? Math.round((h / ps.length) * 100) : 0}%"></div></div><small>${h} de ${ps.length} paradas · ${u ? `GPS hace ${min < 1 ? 'menos de 1' : min} min` : 'sin GPS'}${min != null && min > 15 && v.estado === 'EN RUTA' ? ' <span class="dr-ambar">(sin señal)</span>' : ''}</small></div>`; }).join('') || '<p class="tk-vacio">No hay viajes despachados en esta fecha.</p>';
+          <div class="dr-m-prog"><div style="width:${ps.length ? Math.round((h / ps.length) * 100) : 0}%"></div></div><small>${h} de ${ps.length} paradas · ${u ? `GPS hace ${min < 1 ? 'menos de 1' : min} min` : 'sin GPS'}${min != null && min > 15 && v.estado === 'EN RUTA' ? ' <span class="dr-ambar">(sin señal)</span>' : ''}</small>${v.salida_en ? `<small>Despacho ${esc(horaGt(v.salida_en).slice(-5))}</small>` : ''}</div>`; }).join('') || '<p class="tk-vacio">No hay viajes despachados en esta fecha.</p>';
       const r = cont.querySelector('[data-reloj]'); if (r) r.textContent = `Actualizado ${new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })}${f.fecha === D.hoy() ? ' · cada 30 s' : ''}`;
     }
     cont.addEventListener('change', (e) => {
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') return cargar();
-      if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); primera = true; return refrescar(); }
+      if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); f.viaje = null; primera = true; return refrescar(); }
     });
-    cont.addEventListener('click', (e) => { if (e.target.closest('[data-accion=actualizar]')) refrescar(); });
+    const elegir = async (el) => { const id = Number(el.dataset.viaje); f.viaje = f.viaje === id ? null : id; primera = true; await refrescar(); cont.querySelector(`.dr-vivo-v[data-viaje="${id}"]`)?.focus(); };
+    cont.addEventListener('click', (e) => { if (e.target.closest('[data-accion=actualizar]')) return refrescar(); const v = e.target.closest('.dr-vivo-v[data-viaje]'); if (v) elegir(v); });
+    cont.addEventListener('keydown', (e) => { const v = e.target.closest('.dr-vivo-v[data-viaje]'); if (v && ['Enter', ' '].includes(e.key)) { e.preventDefault(); elegir(v); } });
     iniciar();
   };
 
@@ -300,7 +311,30 @@
     }
   });
 
-  // 7. Liquidación diaria: efectivo esperado contra recibido por viaje cerrado.
+  // 7. Recorrido GPS por rutero: hora del despacho, señales del celular, km del GPS contra el odómetro y velocidad.
+  window.PANTALLAS['dr-rep-gps'] = (cont) => reporte(cont, {
+    titulo: 'Recorrido GPS por rutero', icono: 'ti-map-pin-2', archivo: 'recorrido_gps',
+    calcular: async ({ ctx, B, rutas, viajes, det }) => {
+      const vs = viajes.filter((v) => v.salida_en), pos = [];
+      for (let i = 0; i < vs.length; i += 100) pos.push(...await leerTodo(() => ctx.sb.from('dr_posiciones').select('viaje_id, latitud, longitud, velocidad_kmh, registrado_en').in('viaje_id', vs.slice(i, i + 100).map((v) => v.id)).order('registrado_en').order('id')));
+      const de = new Map(); pos.forEach((x) => { if (!de.has(x.viaje_id)) de.set(x.viaje_id, []); de.get(x.viaje_id).push(x); });
+      const nom = (v) => B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || 'Sin piloto';
+      const ls = vs.map((v) => { const g = de.get(v.id) || [], ps = det.paradas.filter((p) => p.viaje_id === v.id);
+        const kmG = g.slice(1).reduce((t, x, i) => t + D.km(D.pt(g[i]), D.pt(x)), 0), min = g.length ? Math.round((new Date(g.at(-1).registrado_en) - new Date(v.salida_en)) / 60000) : 0;
+        return { v, n: g.length, kmG, min, ult: g.at(-1)?.registrado_en, max: Math.max(0, ...g.map((x) => num(x.velocidad_kmh))), odo: v.km_final != null && v.km_inicial != null ? num(v.km_final) - num(v.km_inicial) : null, ps, hechas: ps.filter((p) => p.llegada_en).length, lejos: ps.filter((p) => num(p.distancia_m) > 300).length }; });
+      const hm = (m) => (m > 0 ? D.horas(m) : '');
+      const filas = ls.map((a) => ({ valores: [fmt.fechaDia(a.v.fecha), a.v.numero, nom(a.v), nomRuta(rutas, a.v.ruta_id), B.vehiculos.find((x) => x.id === a.v.vehiculo_id)?.placa || '', horaGt(a.v.salida_en).slice(-5), a.ult ? horaGt(a.ult).slice(-5) : 'Sin GPS', hm(a.min), a.n, r2(a.kmG), a.odo == null ? '' : r2(a.odo), Math.round(a.max), `${a.hechas} de ${a.ps.length}`, a.lejos] }));
+      const t = ls.reduce((s, a) => ({ n: s.n + a.n, km: s.km + a.kmG, odo: s.odo + num(a.odo), h: s.h + a.hechas, p: s.p + a.ps.length, l: s.l + a.lejos }), { n: 0, km: 0, odo: 0, h: 0, p: 0, l: 0 });
+      if (filas.length) filas.push({ valores: ['Total', '', '', '', '', '', '', '', t.n, r2(t.km), r2(t.odo), '', `${t.h} de ${t.p}`, t.l], tipo: 'total' });
+      const por = new Map(); ls.forEach((a) => { const k = nom(a.v), x = por.get(k) || { km: 0, max: 0 }; x.km += a.kmG; x.max = Math.max(x.max, a.max); por.set(k, x); });
+      const pr = [...por.entries()].sort((a, b) => b[1].km - a[1].km);
+      return { kpis: [['Viajes despachados', ls.length], ['Con GPS', `${ls.filter((a) => a.n).length} de ${ls.length}`, ls.length && ls.every((a) => a.n) ? 'ec-fin' : ''], ['Km por GPS', cant(r2(t.km))], ['Velocidad máxima', `${Math.round(Math.max(0, ...ls.map((a) => a.max)))} km/h`]],
+        columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 6), col('Rutero', 'texto', 24), col('Ruta', 'texto', 26), col('Vehículo', 'texto', 10), col('Despacho', 'texto', 9), col('Última señal', 'texto', 10), col('Tiempo', 'texto', 12), col('Puntos GPS', 'entero', 9), col('Km GPS', 'numero', 9), col('Km odómetro', 'numero', 10), col('Vel. máx. km/h', 'entero', 10), col('Paradas', 'texto', 9), col('A más de 300 m', 'entero', 10)], filas,
+        graficas: [G().barras('Kilómetros recorridos por rutero (GPS)', pr.map(([k, x]) => ({ etiqueta: k, valor: r2(x.km), texto: cant(r2(x.km)) }))), G().barras('Velocidad máxima por rutero (km/h)', pr.map(([k, x]) => ({ etiqueta: k, valor: Math.round(x.max), texto: String(Math.round(x.max)) })), G().COLORES.NARANJA)] };
+    }
+  });
+
+  // 8. Liquidación diaria: efectivo esperado contra recibido por viaje cerrado.
   window.PANTALLAS['dr-rep-liquidacion'] = (cont) => reporte(cont, {
     titulo: 'Liquidación diaria', icono: 'ti-cash', archivo: 'liquidacion_diaria',
     calcular: ({ B, rutas, viajes }) => {
