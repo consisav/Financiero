@@ -55,14 +55,22 @@
     const editable = window.FIN.puedeEditarCatalogos();
     const estado = { orgs: [], org: null, locs: [], loc: null, sucs: [], suc: null, faltaSuc: '', nLocs: new Map(), nSucs: new Map(), buscar: {} };
 
-    // Maestro → Detalle → Detalle: tres franjas (Organización, Localidad, Sucursal), cada una con su lista a la
-    // izquierda y la ficha completa del registro elegido a la derecha. Ocupan el alto de la ventana.
+    // A la izquierda, a todo lo alto, solo las organizaciones. A la derecha, lo que las integra: la ficha de la
+    // organización, sus localidades y las sucursales de la localidad elegida. Ocupan el alto de la ventana.
     const NIVELES = { org: 'Organizaciones', loc: 'Localidades', suc: 'Sucursales' };
-    cont.innerHTML = `<div class="md3">${Object.entries(NIVELES).map(([k, t], i) => `<section class="panel md3-nivel" aria-label="${t}"><div class="md3-lado" id="lado-${k}" data-n="${i + 1}"></div><div class="md3-ficha" id="ficha-${k}"></div></section>`).join('')}</div>`;
+    const cajaLado = (k, n) => `<div class="md3-lado" id="lado-${k}" data-n="${n}"></div>`;
+    const cajaFicha = (k) => `<div class="md3-ficha" id="ficha-${k}"></div>`;
+    cont.innerHTML = `<div class="md3">
+      <section class="panel md3-orgs" aria-label="Organizaciones">${cajaLado('org', 1)}</section>
+      <div class="md3-der">
+        <section class="panel" aria-label="Organización">${cajaFicha('org')}</section>
+        <section class="panel md3-nivel" aria-label="Localidades">${cajaLado('loc', 2)}${cajaFicha('loc')}</section>
+        <section class="panel md3-nivel" id="panel-suc" aria-label="Sucursales">${cajaLado('suc', 3)}${cajaFicha('suc')}</section>
+      </div></div>`;
     const lado = {}, ficha = {};
     Object.keys(NIVELES).forEach((k) => { lado[k] = cont.querySelector(`#lado-${k}`); ficha[k] = cont.querySelector(`#ficha-${k}`); });
     const rejilla = cont.querySelector('.md3');
-    const ALTO_MIN = 700;
+    const ALTO_MIN = 740;
     const ajustar = () => {
       if (!rejilla.isConnected) { window.removeEventListener('resize', ajustar); return; }
       let alto = Math.max(ALTO_MIN, window.innerHeight - rejilla.getBoundingClientRect().top - window.scrollY - 14);
@@ -76,8 +84,7 @@
 
     // ---------- Piezas de la ficha ----------
     // valor: texto ya escapado o HTML; al pasar el cursor se lee completo (los muy largos se cortan con «…»).
-    // lineas: renglones que puede ocupar antes de cortarse.
-    const d = (etiqueta, valor, ancho = 1, lineas = 1) => `<div class="md3-d${ancho > 1 ? ` md3-x${ancho}` : ''}${lineas > 1 ? ' md3-lineas' : ''}"><span>${esc(etiqueta)}</span><b title="${String(valor ?? '').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;').trim()}">${valor || '—'}</b></div>`;
+    const d = (etiqueta, valor, ancho = 1) => `<div class="md3-d${ancho > 1 ? ` md3-x${ancho}` : ''}"><span>${esc(etiqueta)}</span><b title="${String(valor ?? '').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;').trim()}">${valor || '—'}</b></div>`;
     const cabecera = (f, titulo, clave) => `
       <header class="md3-cab"><h2 title="${titulo}">${titulo}</h2><span class="md3-estado ${f.activo ? '' : 'inactiva'}">${f.activo ? 'Activa' : 'Inactiva'}</span>
         <span class="md3-aud"><span>Grabó</span> <b>${esc(f.creado_por_nombre || 'sistema')}</b> ${fecha(f.creado_en)}${f.modificado_en ? ` · <span>Modificó</span> <b>${esc(f.modificado_por_nombre || 'sistema')}</b> ${fecha(f.modificado_en)}` : ''}</span>
@@ -242,8 +249,8 @@
           ${d('Razón social', esc(l.razon_social), 2)}
           ${d('NIT', esc(l.nit))}
           ${d('Siglas', esc(l.siglas || ''))}
-          ${d('Venta de productos', esc(VENTA[l.tipo_venta] || ''))}
-          ${d('Empresa anterior', esc(l.empresa_anterior))}
+          ${d('Tipo de venta', esc(VENTA[l.tipo_venta] || ''))}
+          ${d('Emp. anterior', esc(l.empresa_anterior))}
           ${d('Correos', esc(l.correos), 3)}
           ${d('Teléfonos', esc(l.telefonos), 3)}
           ${d('Dirección', esc(l.direccion), 3)}
@@ -334,31 +341,55 @@
       ficha.suc.innerHTML = `
         ${cabecera(s, `${esc(s.codigo)} · ${esc(s.nombre)}`, 'suc')}
         <div class="md3-bloques">
-          ${bloque('ti-certificate', 'Identificación y SAT', 3, [
-            d('Tipo', esc(TIPOS_SUC[s.tipo] || s.tipo)), d('Emite FEL', s.emite_fel ? 'Sí' : 'No'), d('Apertura', dia(s.fecha_apertura)),
-            d('Establecimiento SAT', cat(s.establecimiento), 3),
-            d('Patente reg.', esc(s.patente_registro)), d('Folio', esc(s.patente_folio)), d('Libro', esc(s.patente_libro)),
-            d('Actividad económica', esc(s.actividad_economica), 3, 2),
-            d('Licencia sanitaria', esc(s.licencia_sanitaria), 2), d(vencida ? 'Venció' : 'Vence', s.licencia_vence ? `<em class="${vencida ? 'md3-rojo' : ''}">${dia(s.licencia_vence)}</em>` : '')].join(''))}
-          ${bloque('ti-user', 'Encargado', 1, [
-            d('Nombre', esc(s.encargado_nombre), 1, 2), d('Puesto', esc(s.encargado_puesto)), d('DPI', s.encargado_dpi ? esc(s.encargado_dpi.replace(/^(\d{4})(\d{5})(\d{4})$/, '$1 $2 $3')) : ''),
-            d('Teléfono', esc(s.encargado_telefono)), d('Correo', esc(s.encargado_correo))].join(''))}
-          ${bloque('ti-map-pin', 'Contacto y ubicación', 3, [
-            d('Teléfonos', esc(s.telefonos)), d('WhatsApp', esc(s.whatsapp)), d('Código postal', esc(s.codigo_postal)),
-            d('Correo', esc(s.correos), 2), d('Zona', s.zona != null ? String(s.zona) : ''),
-            d('Dirección', esc(s.direccion), 3),
-            d('Municipio', s.municipio && esc(s.municipio.nombre)), d('Departamento', s.departamento && esc(s.departamento.nombre)), d('País', s.pais && esc(s.pais.nombre)),
-            d('Referencia', esc(s.referencia), 2),
-            d('Mapa', coord ? `<a href="https://www.google.com/maps?q=${coord}" target="_blank" rel="noopener noreferrer" title="${coord.replace(',', ', ')}"><span>Abrir</span> <i class="ti ti-external-link" aria-hidden="true"></i></a>` : '')].join(''))}
-          ${bloque('ti-clock', 'Operación', 1, [
-            d('Horario', esc(s.horario), 1, 3),
-            d('Centro de costo', cat(s.centro)), d('Bodega', cat(s.bodega)), d('N.º en transacciones y SAT', String(s.numero))].join(''))}
+          ${bloque('ti-certificate', 'Identificación y SAT', 5, [
+            d('Tipo', esc(TIPOS_SUC[s.tipo] || s.tipo)), d('Emite FEL', s.emite_fel ? 'Sí' : 'No'), d('Apertura', dia(s.fecha_apertura)), d('Establecimiento SAT', cat(s.establecimiento), 2),
+            d('Patente reg.', esc(s.patente_registro)), d('Folio', esc(s.patente_folio)), d('Libro', esc(s.patente_libro)), d('Licencia sanitaria', esc(s.licencia_sanitaria), 2),
+            d('Actividad económica', esc(s.actividad_economica), 4), d(vencida ? 'Venció' : 'Vence', s.licencia_vence ? `<em class="${vencida ? 'md3-rojo' : ''}">${dia(s.licencia_vence)}</em>` : '')].join(''))}
+          ${bloque('ti-user', 'Encargado', 5, [
+            d('Nombre', esc(s.encargado_nombre), 5), d('Puesto', esc(s.encargado_puesto), 3), d('DPI', s.encargado_dpi ? esc(s.encargado_dpi.replace(/^(\d{4})(\d{5})(\d{4})$/, '$1 $2 $3')) : '', 2),
+            d('Teléfono', esc(s.encargado_telefono), 2), d('Correo', esc(s.encargado_correo), 3)].join(''))}
+          ${bloque('ti-map-pin', 'Contacto y ubicación', 5, [
+            d('Teléfonos', esc(s.telefonos)), d('WhatsApp', esc(s.whatsapp)), d('Correo', esc(s.correos), 2), d('Código postal', esc(s.codigo_postal)),
+            d('Dirección', esc(s.direccion), 3), d('Zona', s.zona != null ? String(s.zona) : ''),
+            d('Mapa', coord ? `<a href="https://www.google.com/maps?q=${coord}" target="_blank" rel="noopener noreferrer" title="${coord.replace(',', ', ')}"><span>Abrir</span> <i class="ti ti-external-link" aria-hidden="true"></i></a>` : ''),
+            d('Municipio', s.municipio && esc(s.municipio.nombre)), d('Departamento', s.departamento && esc(s.departamento.nombre)), d('País', s.pais && esc(s.pais.nombre)), d('Referencia', esc(s.referencia), 2)].join(''))}
+          ${bloque('ti-clock', 'Operación', 2, [
+            d('Horario', esc(s.horario), 2), d('Centro de costo', cat(s.centro)), d('Bodega', cat(s.bodega)), d('N.º en transacciones y SAT', String(s.numero), 2)].join(''))}
         </div>`;
     }
 
+    // La sucursal se captura en su franja, no en una ventana: el formulario se coloca ahí, ordenado en los mismos
+    // bloques de la ficha, y mientras está abierto ocupa el lugar de la lista y la ficha.
+    function enFranja(form) {
+      const caja = form.parentElement;
+      caja.className = 'md3-edicion';
+      form.setAttribute('role', 'form');
+      form.removeAttribute('aria-modal');
+      const cab = form.querySelector('.modal-cab'), pie = form.querySelector('.modal-pie'), cuerpo = form.querySelector('.modal-cuerpo');
+      cab.querySelector('.icono-boton').remove();
+      cab.querySelector('.modal-titulo').after(form.querySelector('.modal-error'));
+      cab.append(...pie.children);
+      pie.remove();
+      let bloque = null;
+      [...cuerpo.children].forEach((x) => {
+        if (x.classList.contains('modal-seccion')) { bloque = document.createElement('section'); cuerpo.append(bloque); }
+        if (bloque) bloque.append(x);
+      });
+      form.addEventListener('input', () => { caja.dataset.tocado = '1'; });
+      cont.querySelector('#panel-suc').append(caja);
+      caja.scrollIntoView({ block: 'nearest' });
+    }
+    // Antes de cambiar de registro: si hay una sucursal a medio escribir, pregunta si se descarta.
+    function salirEdicion() {
+      const caja = cont.querySelector('.md3-edicion');
+      if (!caja) return true;
+      if (caja.dataset.tocado && !window.confirm('Hay cambios sin guardar en la sucursal. ¿Descartarlos?')) return false;
+      caja.remove();
+      return true;
+    }
     async function formSuc(fila) {
       const l = estado.loc;
-      if (!l) return;
+      if (!l || !salirEdicion()) return;
       // Catálogos de la empresa: establecimientos de la SAT, bodegas y centros de costo de su catálogo vigente.
       const [es, bo, cv] = await Promise.all([
         sb.from('sat_establecimientos').select('id, codigo, nombre, activo').eq('localidad_id', l.id).order('codigo'),
@@ -373,6 +404,7 @@
         if (actual && !r.some((x) => x.valor === actual.id)) r.unshift({ valor: actual.id, texto: `${actual.codigo} · ${actual.nombre}` });
         return r;
       };
+      if (estado.loc !== l) return;   // se eligió otra empresa mientras cargaba
       const siguiente = Math.max(0, ...estado.sucs.map((x) => x.numero)) + 1;
       const valores = fila ? { ...fila }
         : { activo: true, numero: siguiente, tipo: estado.sucs.length ? 'SUCURSAL' : 'CASA MATRIZ', emite_fel: 'S', pais_id: l.pais_id, departamento_id: l.departamento_id, municipio_id: l.municipio_id };
@@ -385,26 +417,25 @@
         valores,
         campos: [
           { nombre: 'activo', etiqueta: 'Activa', tipo: 'casilla', enCabecera: true },
-          { seccion: 'Identificación', icono: 'ti-id', nota: 'El número es el mismo que se escribe en las transacciones contables y en las cargas SAT.' },
+          { seccion: 'Identificación y SAT', icono: 'ti-certificate', nota: 'El número es el mismo que se escribe en las transacciones contables y en las cargas SAT.' },
           { nombre: 'numero', etiqueta: 'N.º', tipo: 'numero', requerido: true, paso: '1', ancho: 1 },
           { nombre: 'nombre', etiqueta: 'Nombre de la sucursal', requerido: true, max: 120, ancho: 5 },
           { nombre: 'tipo', etiqueta: 'Tipo', tipo: 'select', requerido: true, opciones: Object.entries(TIPOS_SUC).map(([valor, texto]) => ({ valor, texto })), ancho: 3 },
           { nombre: 'fecha_apertura', etiqueta: 'Fecha de apertura', tipo: 'fecha', ancho: 3 },
-          { seccion: 'Información legal', icono: 'ti-certificate', nota: 'La razón social y el NIT son los de la empresa.' },
-          { nombre: 'establecimiento_id', etiqueta: 'Establecimiento SAT', tipo: 'select-numero', vacio: es.data?.length ? 'Sin definir' : 'Sin establecimientos', opciones: op((es.data || []).filter((x) => x.activo), fila?.establecimiento), ancho: 3 },
+          { nombre: 'establecimiento_id', etiqueta: 'Establecimiento SAT', tipo: 'select-numero', vacio: es.data?.length ? 'Sin definir' : 'Sin establecimientos', opciones: op((es.data || []).filter((x) => x.activo), fila?.establecimiento), ancho: 4 },
           { nombre: 'emite_fel', etiqueta: 'Emite FEL', tipo: 'select', requerido: true, opciones: [{ valor: 'S', texto: 'Sí' }, { valor: 'N', texto: 'No' }], ancho: 2 },
-          { nombre: 'patente_registro', etiqueta: 'Patente · registro', max: 20, ancho: 3 },
+          { nombre: 'patente_registro', etiqueta: 'Patente · registro', max: 20, ancho: 2 },
           { nombre: 'patente_folio', etiqueta: 'Folio', max: 20, ancho: 2 },
           { nombre: 'patente_libro', etiqueta: 'Libro', max: 20, ancho: 2 },
           { nombre: 'actividad_economica', etiqueta: 'Actividad económica', max: 200, ancho: 6 },
           { nombre: 'licencia_sanitaria', etiqueta: 'Licencia sanitaria', max: 40, ancho: 3 },
           { nombre: 'licencia_vence', etiqueta: 'Vence', tipo: 'fecha', ancho: 3 },
           { seccion: 'Encargado', icono: 'ti-user' },
-          { nombre: 'encargado_nombre', etiqueta: 'Nombre', max: 120, ancho: 3 },
-          { nombre: 'encargado_puesto', etiqueta: 'Puesto', max: 80, ancho: 2 },
-          { nombre: 'encargado_dpi', etiqueta: 'DPI', placeholder: '13 dígitos', max: 20, ancho: 2 },
-          { nombre: 'encargado_telefono', etiqueta: 'Teléfono', max: 40, ancho: 2 },
-          { nombre: 'encargado_correo', etiqueta: 'Correo', max: 120, ancho: 3 },
+          { nombre: 'encargado_nombre', etiqueta: 'Nombre', max: 120, ancho: 7 },
+          { nombre: 'encargado_puesto', etiqueta: 'Puesto', max: 80, ancho: 5 },
+          { nombre: 'encargado_dpi', etiqueta: 'DPI', placeholder: '13 dígitos', max: 20, ancho: 6 },
+          { nombre: 'encargado_telefono', etiqueta: 'Teléfono', max: 40, ancho: 6 },
+          { nombre: 'encargado_correo', etiqueta: 'Correo', max: 120, ancho: 12 },
           { seccion: 'Contacto y ubicación', icono: 'ti-map-pin' },
           { nombre: 'telefonos', etiqueta: 'Teléfonos', placeholder: '2222-3333', max: 80, ancho: 3 },
           { nombre: 'whatsapp', etiqueta: 'WhatsApp', max: 40, ancho: 3 },
@@ -417,11 +448,11 @@
           { nombre: 'latitud', etiqueta: 'Latitud', tipo: 'numero', paso: 'any', placeholder: '14.6349', ancho: 2 },
           { nombre: 'longitud', etiqueta: 'Longitud', tipo: 'numero', paso: 'any', placeholder: '-90.5069', ancho: 2 },
           { seccion: 'Operación', icono: 'ti-clock' },
-          { nombre: 'horario', etiqueta: 'Horario de atención', placeholder: 'Lun a vie 8:00–17:00 · Sáb 8:00–12:00', max: 200, ancho: 6 },
-          { nombre: 'centro_costo_id', etiqueta: 'Centro de costo', tipo: 'select-numero', vacio: 'Sin definir', opciones: op((ce.data || []).filter((c) => c.vigente && !padres.has(c.id)), fila?.centro), ancho: 3 },
-          { nombre: 'bodega_id', etiqueta: 'Bodega', tipo: 'select-numero', vacio: 'Sin definir', opciones: op(bo.data, fila?.bodega), ancho: 3 }
+          { nombre: 'horario', etiqueta: 'Horario de atención', placeholder: 'Lun a vie 8:00–17:00 · Sáb 8:00–12:00', max: 200, ancho: 12 },
+          { nombre: 'centro_costo_id', etiqueta: 'Centro de costo', tipo: 'select-numero', vacio: 'Sin definir', opciones: op((ce.data || []).filter((c) => c.vigente && !padres.has(c.id)), fila?.centro), ancho: 12 },
+          { nombre: 'bodega_id', etiqueta: 'Bodega', tipo: 'select-numero', vacio: 'Sin definir', opciones: op(bo.data, fila?.bodega), ancho: 12 }
         ],
-        alPreparar: (form) => { form.classList.add('og-suc-modal'); form.parentElement.classList.add('og-suc-velo'); return cascadaUbicacion(form, valores); },
+        alPreparar: (form) => { enFranja(form); return cascadaUbicacion(form, valores); },
         alGuardar: async (d) => {
           d.emite_fel = d.emite_fel === 'S';
           if (d.encargado_dpi) {
@@ -451,6 +482,7 @@
       const accion = e.target.closest('[data-accion]');
       if (accion) {
         const a = accion.dataset.accion;
+        if (!salirEdicion()) return;
         if (a === 'nueva-org') formOrg();
         if (a === 'org-modificar') formOrg(estado.org);
         if (a === 'org-actualizar') { await cargarOrgs(); window.FIN.aviso('Datos actualizados'); }
@@ -478,7 +510,7 @@
       if (!li) return;
       if (li.dataset.org) {
         const f = estado.orgs.find((x) => String(x.id) === li.dataset.org);
-        if (!f || f === estado.org) return;
+        if (!f || f === estado.org || !salirEdicion()) return;
         Object.assign(estado, { org: f, locs: [], loc: null, sucs: [], suc: null });
         estado.buscar.loc = estado.buscar.suc = null;
         pintarOrgs();
@@ -487,7 +519,7 @@
       }
       if (li.dataset.loc) {
         const f = estado.locs.find((x) => String(x.id) === li.dataset.loc);
-        if (!f || f === estado.loc) return;
+        if (!f || f === estado.loc || !salirEdicion()) return;
         Object.assign(estado, { loc: f, sucs: [], suc: null });
         estado.buscar.suc = null;
         pintarLocs();
