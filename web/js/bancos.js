@@ -351,7 +351,7 @@
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab tg-cab"><h2>Bancos de la empresa <small>${bancos.length}</small></h2>
           <span class="rp-nota" title="Cada organización y localidad tiene su propio catálogo de bancos y sus códigos"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(ctx.localidad(seleccion.loc)?.codigo || '')}</span></header>
-        <label class="bk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar-banco placeholder="Buscar banco…" aria-label="Buscar banco"></label>
+        <label class="bk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar-banco placeholder="Buscar banco o cuenta…" aria-label="Buscar banco o cuenta"></label>
         <ul class="bk-bancos">
           ${(() => {
             // Primero los bancos donde la empresa tiene cuentas; luego los demás bancos del sistema.
@@ -365,11 +365,14 @@
         </ul>${bancos.length ? '' : ctx.vacio('La localidad no tiene bancos: créalos con «+ Banco».')}`;
 
       function fila(b) {
-            const n = cuentas.filter((c) => c.banco_id === b.id).length;
+            // Las cuentas de cada banco se ven (y se abren) desde la lista, y se buscan por número con o sin guiones.
+            const ctas = cuentas.filter((c) => c.banco_id === b.id);
+            const n = ctas.length;
+            const deCuentas = ctas.map((c) => `${c.numero} ${c.numero.replace(/[^0-9a-z]/gi, '')} ${c.nombre}`).join(' ');
             return `
-            <li class="${bancoActual && bancoActual.id === b.id ? 'actual' : ''} ${b.activo ? '' : 'inactivo'}" data-banco="${b.id}" tabindex="0" data-texto="${esc(`${b.codigo} ${b.nombre} ${b.siglas || ''}`.toLowerCase())}">
+            <li class="${bancoActual && bancoActual.id === b.id ? 'actual' : ''} ${b.activo ? '' : 'inactivo'}" data-banco="${b.id}" tabindex="0" data-texto="${esc(`${b.codigo} ${b.nombre} ${b.siglas || ''} ${deCuentas}`.toLowerCase())}">
               <span class="bk-cod">${b.codigo}</span>
-              <span class="bk-banco-txt"><b>${esc(b.siglas || b.nombre)}</b><small>${esc(b.nombre)}${b.costo_transferencia != null ? ` · Transf. ${monto(b.costo_transferencia)}` : ''}${b.activo ? '' : ' · Inactivo'}</small></span>
+              <span class="bk-banco-txt"><b>${esc(b.siglas || b.nombre)}</b><small>${esc(b.nombre)}${b.costo_transferencia != null ? ` · Transf. ${monto(b.costo_transferencia)}` : ''}${b.activo ? '' : ' · Inactivo'}</small>${n ? `<span class="bk-ctas">${ctas.map((c) => `<button type="button" data-abrir-cuenta="${c.id}" class="${c.activo === false ? 'inactiva' : ''}" title="${esc(c.nombre)}">${esc(c.numero)} <i>${esc(ctx.moneda(c.moneda_id)?.simbolo || '')}</i></button>`).join('')}</span>` : ''}</span>
               <span class="bk-n ${n ? 'con' : ''}" title="Cuentas en esta localidad">${n}</span>
               ${ctx.admin ? `<button type="button" class="bk-editar" data-editar-banco="${b.id}" title="Modificar banco" aria-label="Modificar ${esc(b.nombre)}"><i class="ti ti-pencil" aria-hidden="true"></i></button>` : ''}
             </li>`;
@@ -381,8 +384,11 @@
       const lista = cuentas.filter((c) => b && c.banco_id === b.id);
       cuentaActual = lista.find((c) => c.id === cuentaId) || lista[0] || null;
       ctx.pMae.querySelectorAll('[data-banco]').forEach((li) => li.classList.toggle('actual', !!b && li.dataset.banco === String(b.id)));
+      marcarCuenta();
       pintarDetalle();
     }
+
+    const marcarCuenta = () => ctx.pMae.querySelectorAll('[data-abrir-cuenta]').forEach((x) => x.classList.toggle('actual', !!cuentaActual && x.dataset.abrirCuenta === String(cuentaActual.id)));
 
     function pintarDetalle(valores) {
       const b = bancoActual;
@@ -545,14 +551,16 @@
     cont.addEventListener('click', async (e) => {
       const eb = e.target.closest('[data-editar-banco]');
       if (eb) return formBanco(ctx.bancos.find((b) => String(b.id) === eb.dataset.editarBanco));
+      const ab = e.target.closest('[data-abrir-cuenta]');
+      if (ab) { const c = cuentas.find((x) => String(x.id) === ab.dataset.abrirCuenta); return abrirBanco(ctx.bancos.find((b) => b.id === c.banco_id), c.id); }
       const fb = e.target.closest('li[data-banco]');
       if (fb) return abrirBanco(ctx.bancos.find((b) => String(b.id) === fb.dataset.banco));
       const fc = e.target.closest('tr[data-cuenta]');
-      if (fc) { cuentaActual = cuentas.find((x) => String(x.id) === fc.dataset.cuenta); return pintarDetalle(); }
+      if (fc) { cuentaActual = cuentas.find((x) => String(x.id) === fc.dataset.cuenta); marcarCuenta(); return pintarDetalle(); }
       const ac = e.target.closest('[data-accion]');
       if (!ac) return;
       if (ac.dataset.accion === 'nuevo-banco') return formBanco(null);
-      if (ac.dataset.accion === 'nueva-cuenta') { cuentaActual = null; pintarDetalle(); return ctx.pDet.querySelector('[name=numero]')?.focus(); }
+      if (ac.dataset.accion === 'nueva-cuenta') { cuentaActual = null; marcarCuenta(); pintarDetalle(); return ctx.pDet.querySelector('[name=numero]')?.focus(); }
       if (ac.dataset.accion === 'eliminar-cuenta') {
         if (!confirm(`¿Eliminar la cuenta bancaria ${cuentaActual.numero}? Solo se puede si no tiene documentos.`)) return;
         const { error } = await sb.from('cuentas_bancarias').delete().eq('id', cuentaActual.id);

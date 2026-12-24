@@ -380,3 +380,5 @@ supabase/pendientes/576_movimientos_centros_costo*.sql
 
 # 595: cuentas bancarias de la organizacion 3 y sus notas y depositos (numeros de cuenta, clientes y usuarios): solo local.
 supabase/pendientes/595_*.sql
+# 597: recibos de la organizacion 3 (clientes y numeros de cuenta): solo local.
+supabase/pendientes/597_*.sql

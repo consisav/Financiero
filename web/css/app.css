@@ -10735,3 +10735,9 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 /* Consulta de Recibos: aviso de recibos fuera de las fechas elegidas */
 .ta-total.vrc-fuera { border: 1px solid var(--borde); cursor: pointer; font-family: inherit; white-space: nowrap; }
 .ta-total.vrc-fuera:hover, .ta-total.vrc-fuera:focus-visible { background: var(--verde-f); color: var(--verde-t); }
+/* Cuentas bancarias: las cuentas de cada banco en la lista */
+.bk-ctas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.bk-ctas button { border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 7px; padding: 2px 7px; font: 600 11.5px/1.35 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.bk-ctas button i { font-style: normal; color: var(--tenue); }
+.bk-ctas button:hover, .bk-ctas button.actual { border-color: var(--acento); color: var(--acento); }
+.bk-ctas button.inactiva { opacity: .55; }
