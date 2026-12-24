@@ -1552,7 +1552,7 @@
  },
  "parametros-compras": {
   "puntos": [
-   "Parámetros del módulo de compras de la empresa: encargados de compras, pedidos y facturación (con su usuario), quién recibe traslados, la transacción principal de ventas y los avisos por correo."
+   "Parámetros del módulo de compras de la empresa: encargados de compras, pedidos y facturación (con su usuario), quién recibe traslados, la transacción principal de ventas, la transacción de compras para la Carga SAT y los avisos por correo."
   ],
   "pasos": [
    "Entra a Inventarios › Catálogos › Generales › Parámetros módulo.",
@@ -1560,6 +1560,7 @@
    "En «Encargados» escribe el nombre del encargado de compras, de pedidos y de facturación y elige su «Usuario» (si el nombre está vacío se llena con el del usuario).",
    "En «Inventario y ventas» escribe quién «Recibe traslados».",
    "Elige la «Transacción principal de ventas».",
+   "Elige la «Transacción de compras · Carga SAT»: la transacción contable con la que la Carga SAT contabiliza las facturas de compras de un proveedor que no tiene transacción ni compras anteriores (salen primero las de compras y gastos; «— Sin transacción —» la deja sin definir).",
    "En «Avisos por correo» escribe los correos de «Orden cotizada» y «Orden autorizada», separados por coma.",
    "Presiona «Guardar» («Descartar» deshace los cambios)."
   ],
@@ -1648,6 +1649,12 @@
       "Lista",
       "Ventas al contado · 21",
       "Transacción contable de ventas; primero las de ventas."
+     ],
+     [
+      "Transacción de compras · Carga SAT",
+      "Lista",
+      "Compras y gastos · 12",
+      "Contabiliza las facturas de la Carga SAT de compras cuyo proveedor no tiene transacción ni compras anteriores. Las transacciones de compras, gastos y caja salen primero, en el grupo «Compras y gastos»."
      ]
     ]
    },
@@ -1675,6 +1682,12 @@
     "Transacciones contables de la empresa",
     "Sin transacción",
     "Transacción que usa la facturación de lo comprado."
+   ],
+   [
+    "Transacción de compras · Carga SAT",
+    "Transacciones contables de la empresa",
+    "Sin transacción",
+    "Solo se usa con proveedores nuevos de la Carga SAT; los que ya tienen compras conservan su transacción."
    ],
    [
     "Avisos por correo",
@@ -7604,7 +7617,7 @@
       "Diferencia",
       "Columna",
       "+1.8 %",
-      "Promedio contra catálogo; rojo si pasa de 5 %."
+      "En el PDF y el Excel se titula «Diferencia %». Diferencia entre el costo catálogo y el costo promedio (rojo si pasa de 5 %)."
      ],
      [
       "Últ. / Prom.",
@@ -8285,7 +8298,7 @@
       "Diferencia",
       "Columna",
       "+1.8 %",
-      "Promedio contra catálogo."
+      "En el PDF y el Excel se titula «Diferencia %»: costo promedio contra costo catálogo."
      ],
      [
       "Valor al promedio",

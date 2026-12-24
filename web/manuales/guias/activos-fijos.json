@@ -18,7 +18,7 @@
    "En «Cuentas contables» escribe o elige el código de las cuentas de Costo del activo, Depreciación acumulada, Gasto por depreciación y Superávit por revaluación; debajo se muestra el nombre de la cuenta. Las vacías toman las de Contabilidad › Cuentas de integración.",
    "Presiona «Crear tipo» o «Guardar cambios». El sistema valida código y nombre, el % fiscal contra el art. 28, la vida útil (mínimo 1 mes) y que las cuentas existan en el catálogo de la empresa.",
    "Para borrar un tipo presiona «Eliminar»: solo se permite si no tiene activos; si los tiene, desmarca «Tipo activo».",
-   "Exporta el catálogo con «PDF» o «Excel» (incluye % fiscal, % contable, vida, residual, método y cuentas).",
+   "Exporta el catálogo con «PDF» o «Excel»: columnas Código, Tipo, % fiscal, % contable, Vida (meses), Residual %, Método, «Cta. activo», «Cta. dep. acum.», «Cta. gasto» y Activos.",
    "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», pide al administrador que instale el módulo."
   ],
   "nota": "Un cambio en el tipo solo afecta a las altas nuevas: cada activo guarda sus propios porcentajes, vida y método.",
@@ -582,19 +582,20 @@
  },
  "af-responsables": {
   "puntos": [
-   "Catálogo de las personas que custodian los activos (con su DPI, puesto, departamento y centro de costo).",
-   "Cada activo tiene un responsable: firma la tarjeta de responsabilidad (Reportes › Activos por ubicación) y las constancias de traslado."
+   "Catálogo de las personas que custodian los activos. Al elegir el empleado de Nóminas se traen su puesto, departamento, DPI y teléfono.",
+   "Cada activo tiene un responsable: firma la tarjeta de responsabilidad (Reportes › Activos por ubicación), la hoja de Asignación de Activos y las constancias de traslado. «Imprimir asignación» detalla los activos de cada responsable para su firma."
   ],
   "pasos": [
    "Entra a Activos fijos › Catálogos › Catálogos de activos › Responsables y elige la «Empresa» ({empresa}).",
    "Revisa la guía de la parte superior y los indicadores.",
    "Indicadores: Responsables, Activos (responsables marcados como activos), Activos asignados y Sin responsable.",
    "Presiona «Nuevo» (solo administrador de catálogos): se agrega una fila con el código siguiente (R001, R002…) y el nombre NUEVO RESPONSABLE.",
-   "Escribe en la tabla el Nombre, el «DPI (CUI)», el Puesto, el Departamento y el Teléfono; elige el «Centro de costo» de la lista.",
-   "El DPI debe tener 13 dígitos; si no, aparece «El DPI (CUI) tiene 13 dígitos» y no se guarda. Los espacios se quitan solos.",
+   "Escribe el Nombre y elige el «Empleado a cargo»: el sistema trae el DPI (CUI), el teléfono, el «Puesto» y el «Departamento» de Nóminas (cambia el puesto o el departamento si hace falta). Elige también el «Centro de costo». Si la empresa aún no tiene empleados, puestos o departamentos en Nóminas, el aviso de arriba lo indica con un enlace.",
+   "El DPI viene del empleado; si lo escribes a mano debe tener 13 dígitos o aparece «El DPI (CUI) tiene 13 dígitos» y no se guarda. Los espacios se quitan solos.",
    "La columna «Activos» cuenta los activos vigentes a su cargo.",
    "Desmarca «Activo» cuando la persona deje la empresa (después de trasladar sus activos a otro responsable).",
    "Para quitar una fila usa el icono de basura; si tiene activos el sistema pide marcarla inactiva.",
+   "Presiona «Imprimir asignación» para imprimir la hoja de todos los responsables de la lista, o el icono de impresora de una fila para uno solo: detalla sus activos para que firme.",
    "Usa «Buscar…» y exporta con «PDF» o «Excel»."
   ],
   "nota": "Antes de desactivar a un responsable, registra el traslado de sus activos para que la tarjeta de responsabilidad quede al día.",
@@ -619,6 +620,12 @@
       "Botón",
       "",
       "Agrega un responsable con código automático."
+     ],
+     [
+      "Imprimir asignación",
+      "Botón",
+      "",
+      "Imprime una hoja por cada responsable de la lista que tenga activos: sus datos de empleado y cada activo con fotografía, identificación, ubicación, compra, costo, depreciación acumulada y valor en libros, con firmas."
      ],
      [
       "PDF",
@@ -679,6 +686,12 @@
       "Nombre completo."
      ],
      [
+      "Empleado a cargo",
+      "Lista",
+      "MARÍA LÓPEZ",
+      "Empleado de Nóminas (los dados de baja salen marcados «DE BAJA»). Al elegirlo se llenan solos el DPI, el teléfono, el puesto y el departamento."
+     ],
+     [
       "DPI (CUI)",
       "Campo",
       "2456789010101",
@@ -686,15 +699,15 @@
      ],
      [
       "Puesto",
-      "Campo",
-      "{puesto}",
-      "Puesto de trabajo."
+      "Lista",
+      "CONTADORA GENERAL",
+      "Puesto de Nóminas; si lo cambias se ajusta el departamento del puesto. Se muestra «(escrito)» si el dato viejo no está en Nóminas."
      ],
      [
       "Departamento",
-      "Campo",
+      "Lista",
       "FINANZAS",
-      "Departamento."
+      "Unidad organizacional (departamento) de Nóminas."
      ],
      [
       "Centro de costo",
@@ -721,6 +734,12 @@
       "Solo los activos se ofrecen en altas y traslados."
      ],
      [
+      "Imprimir los activos asignados",
+      "Botón",
+      "",
+      "En cada fila: imprime la asignación de ese responsable; avisa si no tiene activos."
+     ],
+     [
       "Quitar",
       "Botón",
       "",
@@ -741,6 +760,12 @@
     "Sí / No",
     "Sí",
     "Los inactivos no se ofrecen en altas ni traslados."
+   ],
+   [
+    "Empleado a cargo",
+    "Empleados de Nóminas / vacío",
+    "Vacío",
+    "Reemplaza el DPI, teléfono, puesto y departamento por los del empleado; el nombre solo cambia si era el de un empleado o «NUEVO RESPONSABLE»."
    ]
   ],
   "ejemplo": {
@@ -748,8 +773,10 @@
    "columnas": [
     "Código",
     "Nombre",
+    "Empleado a cargo",
     "DPI (CUI)",
     "Puesto",
+    "Departamento",
     "Centro de costo",
     "Activos",
     "Activo"
@@ -758,8 +785,10 @@
     [
      "R001",
      "JUAN PÉREZ",
+     "JUAN PÉREZ",
      "1987654320101",
      "GERENTE GENERAL",
+     "GERENCIA",
      "ADMINISTRACIÓN",
      "5",
      "Sí"
@@ -767,8 +796,10 @@
     [
      "R002",
      "MARÍA LÓPEZ",
+     "MARÍA LÓPEZ",
      "2456789010101",
      "CONTADORA GENERAL",
+     "FINANZAS",
      "FINANZAS",
      "7",
      "Sí"
@@ -776,8 +807,10 @@
     [
      "R003",
      "CARLOS RAMÍREZ",
+     "CARLOS RAMÍREZ",
      "3012456780108",
      "JEFE DE BODEGA",
+     "LOGÍSTICA",
      "LOGÍSTICA",
      "28",
      "Sí"
@@ -796,9 +829,19 @@
     "Documento personal de identificación, 13 dígitos."
    ],
    [
-    "Puesto / Departamento",
-    "CONTADORA GENERAL · FINANZAS",
-    "Datos para la tarjeta."
+    "Empleado a cargo",
+    "MARÍA LÓPEZ",
+    "Empleado de Nóminas que custodia los activos."
+   ],
+   [
+    "Puesto",
+    "CONTADORA GENERAL",
+    "Se trae del empleado; puede cambiarse."
+   ],
+   [
+    "Departamento",
+    "FINANZAS",
+    "Se trae del empleado o del puesto; puede cambiarse."
    ],
    [
     "Centro de costo",
@@ -1413,15 +1456,19 @@
  "af-altas": {
   "puntos": [
    "Lista y ficha de los activos fijos en una sola vista: a la izquierda los indicadores, el lector de código de barras, el filtro por tipo y la lista; a la derecha la ficha con identificación, adquisición (factura FEL y costo sin IVA), saldo inicial, depreciación contable y fiscal, fotografía y movimientos.",
-   "Puede tomar los datos de una compra registrada, generar la partida del alta, imprimir las etiquetas con código de barras y sacar el «Reporte de depreciaciones» en Excel con la póliza del mes."
+   "Puede tomar los datos de una compra registrada o dar de alta los activos de una compra de Compras, importar el inventario desde un Excel, CSV, PDF o foto con una tabla de revisión, generar la partida del alta, imprimir las etiquetas con código de barras y sacar el «Reporte» de depreciaciones en Excel con la póliza del mes."
   ],
   "pasos": [
    "Entra a Activos fijos › Registros › Movimientos de activos › Altas de activos y elige la «Empresa» ({empresa}).",
    "Arriba usa el buscador (código, código de barras, descripción, serie, placa, marca o modelo) y «Mostrar»: VIGENTES, DADOS DE BAJA o TODOS.",
    "A la izquierda revisa los indicadores «Activos», «Costo» y «Valor en libros», filtra con los botones de tipo («Todos» o el código de cada tipo con su cantidad) y haz clic en un activo: su ficha se abre a la derecha en la misma vista.",
    "Para encontrar un activo por su etiqueta, haz clic en «Lector de código de barras» y escanéala (o escribe el código y presiona Enter): busca por código, código de barras propio, serie o placa y abre la ficha, aunque esté en otro filtro.",
+   "Para dar de alta muchos activos a la vez, un administrador presiona «Cargar Excel o PDF» y elige o arrastra el inventario (Excel, CSV, PDF o foto de hasta 20 MB). El sistema reconoce las columnas por su encabezado y muestra una tabla de revisión: nada se guarda hasta que lo confirmes.",
+   "En la tabla revisa el «Estado» de cada renglón: NUEVO se marca solo; REVISAR muestra en rojo lo que falta (descripción, tipo, fecha, costo, ubicación, responsable, serie repetida…) y se corrige en la misma celda; YA EXISTE no se vuelve a dar de alta. Ajusta arriba la «Ubicación si no la trae», el «Responsable si no lo trae», si el costo «Incluye IVA (se separa)», la «Depreciación acumulada al» y «Los que ya existen» (completar datos vacíos). Si el archivo es una foto o un PDF escaneado, compara códigos, fechas y montos con el original.",
+   "Presiona «Dar de alta N»: se guardan todos o ninguno, con el código de su tipo, y el archivo queda de respaldo en «Importaciones anteriores». Las ubicaciones y los responsables que no existan se crean.",
    "Presiona «Nuevo activo» (si no hay ubicaciones o responsables te avisa que los registres primero en Catálogos).",
-   "Opcional: en «Tomar de una compra registrada» elige una compra ACTIVA del último año; llena fechas, NIT, proveedor, serie y número de factura, IVA y costo sin IVA. Revisa el costo si la factura trae otros artículos.",
+   "Opcional: en «Tomar de una compra registrada» elige una compra ACTIVA del último año; llena fechas, NIT, proveedor, serie y número de factura, IVA y costo sin IVA (en moneda base). Revisa el costo si la factura trae otros artículos.",
+   "Si la compra se hizo en Compras con el destino «Activo fijo», al guardarla se abre «Altas de activos» con sus datos (o usa «Dar de alta el activo» en la compra): cada unidad comprada es un activo, con su parte del costo sin IVA y del IVA, y la descripción, la serie y el tipo ya propuestos. Al guardar uno, se abre el siguiente hasta completar el costo de la compra; «Volver a la compra» regresa a Compras.",
    "En «Identificación» elige el «Tipo *» (propone método, porcentajes, vida, inicio, «Se deprecia» y el residual), escribe la «Descripción *», «Marca», «Modelo», «Serie / chasis», «Placa» y «Color», y elige «Estado», «Ubicación *», «Responsable *» y «Centro de costo».",
    "Si el bien ya trae una etiqueta propia, escanéala en «Código de barras» (opcional; el Enter del lector no envía la ficha). Si lo dejas vacío, la etiqueta usa el código del activo; la vista previa muestra el código de barras que se imprimirá.",
    "En «Adquisición» escribe la «Fecha de compra *» y el «Inicio de uso *» (no puede ser antes de la compra), el proveedor, el NIT, la «Factura FEL · serie» y «· número», el «Costo sin IVA *», el «IVA (crédito fiscal)» y «Flete, instalación y otros»; el «Costo depreciable» se suma solo.",
@@ -1433,11 +1480,11 @@
    "En «Fotografía» presiona «Adjuntar fotografía» o arrastra una imagen JPG, PNG o WEBP (las fotos grandes se reducen a 1600 px). La foto aparece también en la banda; haz clic en ella para verla en grande, «Cambiar» la reemplaza y la papelera la quita.",
    "Para modificar, elige el activo, cambia los datos y presiona «Guardar cambios». El «Tipo *» ya no se cambia; si el activo tiene depreciación aplicada tampoco el costo, los gastos adicionales, el inicio de uso, el «Inicio» ni el saldo inicial (usa una revaluación o reversa la depreciación). Un activo DADO DE BAJA ya no se modifica.",
    "Imprime la etiqueta con código de barras con «Etiqueta» (en la banda o junto al código de barras) o las de varios activos con «Etiquetas»: imprime los activos que dejan el buscador y «Mostrar» (el filtro rápido por tipo no se aplica a las etiquetas).",
-   "Para el cuadro anual elige «Reporte al mes» (por omisión el último mes aplicado) y presiona «Reporte de depreciaciones»: descarga un Excel con la hoja «Depreciaciones» (activos por tipo con fecha, factura, proveedor, valor, cuota mensual, acumulada al 31-12 del año anterior, cada mes del año, acumulada y libros, con totales por tipo y general) y la hoja «Poliza» (gasto contra depreciación acumulada por tipo del mes).",
+   "Para el cuadro anual elige «Reporte al mes» (por omisión el último mes aplicado) y presiona «Reporte»: descarga un Excel con la hoja «Depreciaciones» (activos por tipo con fecha, factura, proveedor, valor, cuota mensual, acumulada al 31-12 del año anterior, cada mes del año, acumulada y libros, con totales por tipo y general) y la hoja «Poliza» (gasto contra depreciación acumulada por tipo del mes).",
    "La papelera de la banda («Eliminar el activo») solo aparece si el activo no tiene depreciación, traslados, revaluaciones ni bajas; borra la ficha y la foto y anula su partida de alta.",
    "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», el 421 (fotografía) o el 422 (código de barras), pide al administrador que lo ejecute."
   ],
-  "nota": "El costo del activo va sin IVA: el IVA de la factura es crédito fiscal (Decreto 27-92) y no forma parte de la base depreciable. Si el mes del inicio de uso está cerrado en Cierre de activos no se puede dar de alta ni cambiar el costo o la fecha de uso. Si el mes del reporte aún no tiene la depreciación aplicada, la hoja «Poliza» muestra la cuota calculada y lo indica.",
+  "nota": "El costo del activo va sin IVA: el IVA de la factura es crédito fiscal (Decreto 27-92) y no forma parte de la base depreciable. Si el mes del inicio de uso está cerrado en Cierre de activos no se puede dar de alta ni cambiar el costo o la fecha de uso. Si el mes del reporte aún no tiene la depreciación aplicada, la hoja «Poliza» muestra la cuota calculada y lo indica. En la importación, si ya pasó la vida útil de un activo y le falta depreciar, el sistema lo avisa en el renglón.",
   "elementos": [
    {
     "grupo": "Encabezado",
@@ -1467,16 +1514,22 @@
       "Mes de corte del reporte; por omisión el último mes aplicado."
      ],
      [
-      "Reporte de depreciaciones",
+      "Reporte",
       "Botón",
       "",
-      "Excel con la depreciación de cada mes del año por activo y tipo, la acumulada, el valor en libros y la póliza del mes."
+      "Descarga el Excel de depreciaciones (activos por tipo, cada mes del año, acumulada, libros y la hoja «Poliza») al mes de «Reporte al mes»."
      ],
      [
       "Etiquetas",
       "Botón",
       "",
       "Imprime las etiquetas con código de barras (Code 39) de los activos de la lista."
+     ],
+     [
+      "Cargar Excel o PDF",
+      "Botón",
+      "",
+      "Solo administrador. Abre la importación del inventario desde un Excel, CSV, PDF o foto."
      ],
      [
       "Nuevo activo",
@@ -1820,6 +1873,112 @@
       "Bajas, revaluaciones y traslados del activo con fecha, monto y estado."
      ]
     ]
+   },
+   {
+    "grupo": "Alta desde una compra",
+    "filas": [
+     [
+      "Destino de la compra · Activo fijo",
+      "Pantalla de Compras",
+      "",
+      "En Compras, al elegir «Activo fijo» y guardar, se abre esta pantalla con los datos de la compra. Desde una compra ya guardada usa «Dar de alta el activo» u «Otro activo»."
+     ],
+     [
+      "Banda «Compra N · proveedor · factura»",
+      "Texto",
+      "",
+      "Muestra la compra, su costo sin IVA y «N de M activo(s) dados de alta»."
+     ],
+     [
+      "Volver a la compra",
+      "Botón",
+      "",
+      "Regresa a la compra de origen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Cargar Excel o PDF (ventana de importación)",
+    "filas": [
+     [
+      "Elige o arrastra aquí el inventario",
+      "Zona de carga",
+      "",
+      "Acepta Excel, CSV, PDF o foto de hasta 20 MB."
+     ],
+     [
+      "Importaciones anteriores",
+      "Tabla",
+      "",
+      "Fecha, Archivo (descargable), Nuevos, Completados, Costo y Usuario de las últimas cinco."
+     ],
+     [
+      "Todos / Nuevos / Por revisar / Ya existen",
+      "Botón",
+      "",
+      "Filtra los renglones leídos por estado y muestra cuántos hay."
+     ],
+     [
+      "Hoja",
+      "Lista",
+      "",
+      "Solo aparece si el Excel tiene varias hojas."
+     ],
+     [
+      "Ubicación si no la trae / Responsable si no lo trae",
+      "Lista",
+      "",
+      "Se aplican a los renglones del archivo que no traen ubicación o responsable."
+     ],
+     [
+      "El costo del archivo",
+      "Lista",
+      "No incluye IVA",
+      "«No incluye IVA» o «Incluye IVA (se separa)»."
+     ],
+     [
+      "Depreciación acumulada al",
+      "Fecha",
+      "",
+      "Fecha del saldo inicial de los activos."
+     ],
+     [
+      "Los que ya existen",
+      "Lista",
+      "No tocarlos",
+      "«No tocarlos» o «Completar datos vacíos»."
+     ],
+     [
+      "Columnas",
+      "Botón",
+      "",
+      "Permite elegir qué columna del archivo corresponde a cada dato; se abre solo si falta descripción, costo o fecha."
+     ],
+     [
+      "Otro archivo / Cerrar",
+      "Botón",
+      "",
+      "Elige otro archivo o cierra la ventana."
+     ],
+     [
+      "Tabla de revisión",
+      "Tabla",
+      "",
+      "Casilla, Código, Descripción, Tipo, Marca, Modelo, Serie, Compra, Proveedor, Factura, Costo sin IVA, Dep. acum., Vida, Ubicación, Responsable y Estado. Se puede corregir cada celda."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "NUEVO",
+      "NUEVO (listo), REVISAR (falta o está mal algo; pasa el cursor para ver qué) o YA EXISTE (se reconoce por código, serie, código de barras o factura con el mismo costo)."
+     ],
+     [
+      "Dar de alta N / Completar N",
+      "Botón",
+      "",
+      "Guarda los marcados; el pie muestra cuántos, el costo y la depreciación acumulada."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -1877,6 +2036,11 @@
     "Fotografía",
     "laptop.jpg",
     "Imagen del bien."
+   ],
+   [
+    "Archivo del inventario",
+    "inventario.xlsx",
+    "Excel, CSV, PDF o foto con código, descripción, fecha de compra y costo como mínimo."
    ]
   ],
   "ejemplo": {
@@ -1962,13 +2126,13 @@
     "Reporte al mes",
     "Cualquier mes",
     "Último mes con depreciación aplicada",
-    "Mes de corte del «Reporte de depreciaciones» (Excel con la hoja «Poliza»)."
+    "Mes de corte del «Reporte» de depreciaciones (Excel con la hoja «Poliza»)."
    ],
    [
     "Tomar de una compra registrada",
     "Compras ACTIVAS del último año / vacío",
     "Vacío",
-    "Llena fechas, proveedor, NIT, factura, IVA y costo sin IVA; revisa el costo si la factura trae otros artículos."
+    "Llena fechas, proveedor, NIT, factura, IVA y costo sin IVA; revisa el costo si la factura trae otros artículos. Desde Compras con destino «Activo fijo» se llena solo."
    ],
    [
     "Código",
@@ -2017,6 +2181,36 @@
     "Sí / No",
     "No",
     "Partida PD con origen ALTA DE ACTIVO; solo al crear el activo."
+   ],
+   [
+    "Cargar Excel o PDF",
+    "Excel, CSV, PDF o foto, hasta 20 MB",
+    "Sin archivo",
+    "Solo administrador. Lee el inventario y lo muestra para revisar antes de guardar."
+   ],
+   [
+    "Ubicación / Responsable si no lo trae",
+    "Catálogos activos",
+    "La única que exista, si hay solo una",
+    "Se usa en los renglones sin ubicación o responsable; se crean los nuevos que escriba el archivo."
+   ],
+   [
+    "El costo del archivo",
+    "No incluye IVA / Incluye IVA (se separa)",
+    "Según el archivo",
+    "Con IVA incluido se divide entre 1.12 para sacar el costo sin IVA."
+   ],
+   [
+    "Depreciación acumulada al",
+    "Fecha",
+    "La del archivo o el último mes aplicado",
+    "Cuando el archivo no trae la depreciación se calcula en línea recta hasta esa fecha."
+   ],
+   [
+    "Los que ya existen",
+    "No tocarlos / Completar datos vacíos",
+    "No tocarlos",
+    "Con «Completar» solo se llenan los datos que el activo existente tiene vacíos (marca, modelo, serie, placa…)."
    ]
   ]
  },
@@ -2037,6 +2231,379 @@
    "«Cambiar fecha final» prolonga o acorta el período. «Anular» pide el motivo y los activos regresan al responsable anterior."
   ],
   "nota": "Registra la asignación el mismo día de la entrega y archiva la hoja firmada.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+     ],
+     [
+      "Unidad organizacional",
+      "Lista",
+      "TODAS",
+      "Deja en la lista solo las asignaciones de esa unidad de Nóminas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "TODAS",
+      "TODAS, VIGENTES Y PROGRAMADAS, VENCEN EN 30 DÍAS, FINALIZADAS Y DEVUELTAS o ANULADAS."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "",
+      "Busca por número, responsable, unidad, DPI y por el código, la descripción, la serie o la placa de los activos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Nueva asignación",
+      "Botón",
+      "",
+      "Abre el formulario para dejar activos a cargo de una unidad o de un empleado."
+     ],
+     [
+      "Hojas",
+      "Botón",
+      "",
+      "Imprime una hoja de responsabilidad por cada asignación de la lista (menos las anuladas), ordenadas por unidad y responsable."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime la lista de asignaciones con sus activos."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga una fila por activo: número, responsable, unidad, fechas, estado, código, activo, serie, condición, devolución y costo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Asignados",
+      "Indicador",
+      "2",
+      "Activos vigentes (no dados de baja) que hoy están a cargo de alguien por una asignación."
+     ],
+     [
+      "Sin asignar",
+      "Indicador",
+      "5",
+      "Activos vigentes que hoy no tienen asignación."
+     ],
+     [
+      "Vencen en 30 días",
+      "Indicador",
+      "0",
+      "Asignaciones vigentes cuya fecha final cae en los próximos 30 días; en alerta si hay."
+     ]
+    ]
+   },
+   {
+    "grupo": "Lista de asignaciones",
+    "filas": [
+     [
+      "No.",
+      "Columna",
+      "3",
+      "Número correlativo de la asignación."
+     ],
+     [
+      "Responsable",
+      "Columna",
+      "MARÍA LÓPEZ",
+      "Empleado, o la unidad completa si no se eligió empleado (debajo sale la unidad o «Toda la unidad»)."
+     ],
+     [
+      "Período",
+      "Columna",
+      "{hoy}",
+      "Fecha inicial y, debajo, la fecha final o «Indefinido»."
+     ],
+     [
+      "Activos",
+      "Columna",
+      "2",
+      "Cantidad de activos de la asignación."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "VIGENTE",
+      "VIGENTE, PROGRAMADA (empieza después de hoy), FINALIZADA (pasó la fecha final), DEVUELTA (todos los activos regresaron) o ANULADA."
+     ]
+    ]
+   },
+   {
+    "grupo": "Nueva asignación",
+    "filas": [
+     [
+      "Unidad organizacional *",
+      "Lista",
+      "FINANZAS",
+      "Unidad de Nóminas que responde por los activos."
+     ],
+     [
+      "Empleado responsable",
+      "Lista",
+      "MARÍA LÓPEZ · CONTADORA GENERAL",
+      "Primero salen los empleados de la unidad y luego «Otros empleados»; no salen los dados de baja. Si eliges un empleado sin haber elegido la unidad, se toma la suya."
+     ],
+     [
+      "Fecha inicial *",
+      "Fecha",
+      "{hoy}",
+      "Primer día de la responsabilidad."
+     ],
+     [
+      "Fecha final (opcional)",
+      "Fecha",
+      "",
+      "Último día; vacía es indefinida."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "",
+      "Texto libre que sale en la hoja de responsabilidad."
+     ],
+     [
+      "Buscar activo",
+      "Campo",
+      "",
+      "Busca por código, descripción, marca, modelo, serie o placa."
+     ],
+     [
+      "Tipo de activo",
+      "Lista",
+      "Todos los tipos",
+      "Limita los activos disponibles a un tipo."
+     ],
+     [
+      "Solo sin asignar",
+      "Casilla",
+      "Marcada",
+      "Oculta los activos que ya tiene otra persona en esas fechas; al quitarla puedes reasignarlos."
+     ],
+     [
+      "Activos disponibles: Código / Activo / A cargo de",
+      "Columna",
+      "CMP-0001",
+      "Haz clic en una fila (o Enter) para agregarla. «A cargo de» muestra quién lo tiene hoy o el responsable de la ficha. Muestra hasta 300."
+     ],
+     [
+      "Activos por asignar: Código / Activo / Condición / Observaciones",
+      "Columna",
+      "BUENO",
+      "Activos elegidos. Si se cruzan con otra asignación, debajo dice quién lo tiene. Condición: NUEVO, BUENO, REGULAR o MALO. En Observaciones anota accesorios o detalles."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Saca el activo de la lista de elegidos."
+     ],
+     [
+      "Guardar asignación",
+      "Botón",
+      "",
+      "Registra la asignación con el siguiente número."
+     ],
+     [
+      "Cancelar",
+      "Botón",
+      "",
+      "Descarta el formulario."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha de la asignación",
+    "filas": [
+     [
+      "Banda «Asignación N · responsable»",
+      "Texto",
+      "Asignación 3 · MARÍA LÓPEZ",
+      "Número, responsable y estado. Avisa si el empleado está de baja en Nóminas o muestra el motivo de la anulación."
+     ],
+     [
+      "Unidad organizacional / Puesto / DPI (CUI)",
+      "Indicador",
+      "FINANZAS",
+      "Datos del responsable."
+     ],
+     [
+      "Desde / Hasta",
+      "Indicador",
+      "{hoy}",
+      "Período de la asignación; «Indefinido» si no tiene fecha final."
+     ],
+     [
+      "Activos / Costo",
+      "Indicador",
+      "2 / Q 12,600.00",
+      "Cantidad de activos y suma de su costo."
+     ],
+     [
+      "Hoja de responsabilidad",
+      "Botón",
+      "",
+      "Imprime la hoja para firma de quien recibe, quien entrega y quien autoriza."
+     ],
+     [
+      "Registrar devolución",
+      "Botón",
+      "",
+      "Solo en asignaciones vigentes con activos pendientes. Abre la devolución."
+     ],
+     [
+      "Cambiar fecha final",
+      "Botón",
+      "",
+      "Prolonga o acorta el período y permite corregir las observaciones."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide el motivo y anula la asignación."
+     ],
+     [
+      "Fecha de devolución *",
+      "Fecha",
+      "{hoy}",
+      "Desde la fecha inicial hasta hoy."
+     ],
+     [
+      "Casillas de los activos / Se recibe / Observaciones",
+      "Columna",
+      "BUENO",
+      "Marca los activos que regresan, la condición en que se reciben y sus observaciones."
+     ],
+     [
+      "Guardar devolución",
+      "Botón",
+      "",
+      "Registra la devolución de los activos marcados."
+     ],
+     [
+      "Fecha final / Observaciones",
+      "Campo",
+      "",
+      "Campos de «Cambiar fecha final»; el botón «Guardar» los aplica."
+     ],
+     [
+      "Código / Activo / Ubicación / Entrega / Devolución / Observaciones / Costo",
+      "Columna",
+      "CMP-0001",
+      "Detalle de los activos. «Entrega» es la condición al entregarlos; «Devolución» muestra la fecha y condición, «Reasignado» si pasó a otra persona o «DADO DE BAJA»."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Unidad organizacional *",
+    "FINANZAS",
+    "Elige la unidad que responde por los activos."
+   ],
+   [
+    "Empleado responsable",
+    "MARÍA LÓPEZ",
+    "Elige un empleado o deja «Toda la unidad (sin empleado)»."
+   ],
+   [
+    "Fecha inicial *",
+    "{hoy}",
+    "Día en que recibe los activos."
+   ],
+   [
+    "Fecha final (opcional)",
+    "",
+    "Día en que debe devolverlos; vacía si no hay límite."
+   ],
+   [
+    "Observaciones",
+    "ENTREGA CON CARGADOR Y MALETÍN",
+    "Notas generales de la entrega."
+   ],
+   [
+    "Condición",
+    "BUENO",
+    "Estado en que se entrega cada activo."
+   ],
+   [
+    "Observaciones del activo",
+    "CON CARGADOR",
+    "Accesorios o detalles de cada activo."
+   ],
+   [
+    "Fecha de devolución *",
+    "{hoy}",
+    "Día en que regresan los activos marcados."
+   ],
+   [
+    "Motivo de la anulación",
+    "ENTREGA POR ERROR",
+    "Se escribe en el aviso que pide el sistema al anular."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Asignación 3",
+   "columnas": [
+    "Código",
+    "Activo",
+    "Ubicación",
+    "Entrega",
+    "Devolución",
+    "Observaciones",
+    "Costo"
+   ],
+   "filas": [
+    [
+     "CMP-0001",
+     "LAPTOP DELL LATITUDE 5440",
+     "{ubicacion}",
+     "BUENO",
+     "—",
+     "CON CARGADOR Y MALETÍN",
+     "9,000.00"
+    ],
+    [
+     "MOB-0004",
+     "ESCRITORIO EJECUTIVO",
+     "{ubicacion}",
+     "NUEVO",
+     "—",
+     "",
+     "3,600.00"
+    ]
+   ],
+   "totales": [
+    "Total · 2 activo(s)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "12,600.00"
+   ],
+   "nota": "Asignación a MARÍA LÓPEZ (FINANZAS) desde {hoy}, sin fecha final. Estado VIGENTE."
+  },
   "parametros": [
    [
     "Unidad organizacional *",
@@ -2088,7 +2655,7 @@
    "Se crea la baja con número correlativo, el activo pasa a DADO DE BAJA y se genera la partida PD con origen BAJA DE ACTIVO: debe depreciación acumulada, cuenta que recibe la venta y pérdida en baja; haber costo del activo y ganancia en venta; si tenía revaluación, el superávit pasa a utilidades acumuladas. Si falta una cuenta, la baja queda registrada y el aviso dice «La partida no se generó: …».",
    "Imprime la «Constancia» con los datos del activo, el resultado y las firmas (responsable, contabilidad y autorizado por).",
    "Para revertir usa «Anular baja» y escribe el motivo: anula la partida, la baja queda ANULADA y el activo vuelve a EN USO (no se permite si el mes de la baja está cerrado).",
-   "Exporta la lista del período con «PDF» o «Excel»."
+   "Exporta la lista del período con «PDF» o «Excel»: No., Fecha, Activo, Motivo, Documento, Costo, «Dep. acum.», Libros, Venta, Resultado y Estado."
   ],
   "nota": "La factura de la venta (con IVA) se emite en Facturación; aquí solo va el valor sin IVA. Las cuentas de pérdida, ganancia y utilidades acumuladas salen de Contabilidad › Cuentas de integración (AF_PERDIDA_BAJA, AF_GANANCIA_BAJA y UTILIDADES_ACUMULADAS).",
   "elementos": [
@@ -2409,7 +2976,7 @@
    "Se guarda el traslado con número correlativo, los datos anteriores y nuevos, y la ficha del activo queda con la nueva ubicación, responsable y centro de costo.",
    "Imprime la «Constancia de traslado» (Entrega / Recibe / Vo. Bo.) y hazla firmar.",
    "Para revertir presiona «Anular» y confirma: el traslado queda ANULADO y el activo regresa a su ubicación, responsable y centro de costo anteriores. Si el activo tiene un traslado posterior vigente, anula primero ese; si el mes del traslado está cerrado, el sistema no lo permite.",
-   "Exporta la lista con «PDF» o «Excel»."
+   "Exporta la lista con «PDF» o «Excel»: No., Fecha, Activo, «De ubicación», «A ubicación», «De responsable», «A responsable», Motivo y Estado."
   ],
   "nota": "Registra el traslado el mismo día del cambio físico para que la tarjeta de responsabilidad siempre coincida con la realidad.",
   "elementos": [
@@ -4478,15 +5045,197 @@
  "af-responsabilidad": {
   "puntos": [
    "Lista los activos a cargo de los empleados de una unidad organizacional, o de todas, a una fecha.",
-   "«Ficha» señala un activo que tiene responsable en su ficha pero no tiene asignación registrada."
+   "«Ficha» señala un activo que tiene responsable en su ficha pero no tiene asignación registrada.",
+   "Muestra costo y valor en libros por responsable y una gráfica con los activos de cada unidad."
   ],
   "pasos": [
    "Entra a Activos fijos › Reportes › Activos bajo responsabilidad y elige la «Empresa» ({empresa}).",
    "Elige la fecha en «Al», la «Unidad organizacional» (o TODAS) y, si quieres, un «Empleado» y un «Tipo».",
-   "Revisa los activos por unidad y responsable, con el número de asignación, las fechas, la condición, el costo y el valor en libros.",
-   "Presiona «PDF» o «Excel» para el reporte, u «Hojas de responsabilidad» para imprimir las hojas de los empleados listados."
+   "Revisa los indicadores: Unidades, Responsables, Activos, «Sin hoja de responsabilidad» (en alerta si hay), Costo y Valor en libros.",
+   "Revisa los activos por unidad y responsable, con el número de asignación, las fechas, la condición, el costo y el valor en libros, y los subtotales.",
+   "Los activos marcados «Ficha» tienen responsable en su ficha pero no una asignación: regístralos en Registros › Asignación de Activos para poder imprimir su hoja.",
+   "Presiona «PDF» o «Excel» para el reporte, u «Hojas de responsabilidad» para imprimir las hojas de los empleados listados.",
+   "Revisa la gráfica de activos por unidad organizacional."
   ],
   "nota": "Compara este reporte con las hojas firmadas antes de cada toma física.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+     ],
+     [
+      "Al",
+      "Fecha",
+      "{hoy}",
+      "Fecha de corte: se listan los activos a cargo en ese día."
+     ],
+     [
+      "Unidad organizacional",
+      "Lista",
+      "TODAS",
+      "TODAS o una unidad de Nóminas; al cambiarla se limpia el «Empleado»."
+     ],
+     [
+      "Empleado",
+      "Lista",
+      "TODOS",
+      "Empleados de la unidad elegida (o todos); incluye a quien tiene asignaciones de esa unidad."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "TODOS",
+      "Tipo de activo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Hojas de responsabilidad",
+      "Botón",
+      "",
+      "Imprime una hoja por cada asignación de los activos listados, ordenadas por unidad y responsable. Los activos «Ficha» no tienen hoja."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime el reporte con firmas de Encargado de activos fijos, Contabilidad y Auditoría."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla en una hoja de Excel con la gráfica."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Unidades",
+      "Indicador",
+      "1",
+      "Unidades organizacionales con activos a cargo."
+     ],
+     [
+      "Responsables",
+      "Indicador",
+      "2",
+      "Personas (o unidades completas) con activos."
+     ],
+     [
+      "Activos",
+      "Indicador",
+      "3",
+      "Activos a cargo en la fecha."
+     ],
+     [
+      "Sin hoja de responsabilidad",
+      "Indicador",
+      "1",
+      "Activos «Ficha», sin asignación registrada; en alerta si hay."
+     ],
+     [
+      "Costo",
+      "Indicador",
+      "Q 14,100.00",
+      "Suma del costo depreciable."
+     ],
+     [
+      "Valor en libros",
+      "Indicador",
+      "Q 6,690.00",
+      "Costo menos depreciación acumulada a la fecha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Responsable",
+      "Columna",
+      "MARÍA LÓPEZ",
+      "Empleado; «TODA LA UNIDAD» si la asignación no tiene empleado. Se escribe en la primera fila de sus activos."
+     ],
+     [
+      "Código",
+      "Columna",
+      "CMP-0001",
+      "Código del activo."
+     ],
+     [
+      "Activo",
+      "Columna",
+      "LAPTOP DELL LATITUDE 5440",
+      "Descripción."
+     ],
+     [
+      "Marca / modelo",
+      "Columna",
+      "DELL LATITUDE 5440",
+      ""
+     ],
+     [
+      "Serie / placa",
+      "Columna",
+      "7HXK2Q3",
+      "La serie o, si no tiene, la placa."
+     ],
+     [
+      "Ubicación",
+      "Columna",
+      "{ubicacion}",
+      "Ubicación actual del activo."
+     ],
+     [
+      "Asignación",
+      "Columna",
+      "No. 3",
+      "Número de la asignación, o «Ficha» si el responsable solo está en la ficha del activo."
+     ],
+     [
+      "Desde / Hasta",
+      "Columna",
+      "{hoy}",
+      "Período de la asignación; «Indefinido» si no tiene fecha final; vacío en «Ficha»."
+     ],
+     [
+      "Condición",
+      "Columna",
+      "BUENO",
+      "Condición en que se entregó."
+     ],
+     [
+      "Costo",
+      "Columna",
+      "9,000.00",
+      ""
+     ],
+     [
+      "Valor en libros",
+      "Columna",
+      "3,750.00",
+      ""
+     ],
+     [
+      "Filas de grupo y subtotales",
+      "Fila",
+      "FINANZAS · 2 responsable(s) · 3 activo(s)",
+      "Cada unidad lleva su encabezado; cada responsable un subtotal con su puesto; la unidad con varios responsables, un total; y al final el total general."
+     ]
+    ]
+   }
+  ],
   "parametros": [
    [
     "Al",
@@ -4512,6 +5261,159 @@
     "TODOS",
     "Filtra por tipo."
    ]
-  ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Activos bajo responsabilidad al {hoy}",
+   "puntos": [
+    "Agrupado por unidad organizacional y responsable.",
+    "MARÍA LÓPEZ tiene hoja de responsabilidad (asignación 3); CARLOS RAMÍREZ aparece como «Ficha» y falta registrar su asignación."
+   ],
+   "columnas": [
+    "Responsable",
+    "Código",
+    "Activo",
+    "Marca / modelo",
+    "Serie / placa",
+    "Ubicación",
+    "Asignación",
+    "Desde",
+    "Hasta",
+    "Condición",
+    "Costo",
+    "Valor en libros"
+   ],
+   "filas": [
+    [
+     "FINANZAS · 2 responsable(s) · 3 activo(s)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "MARÍA LÓPEZ",
+     "CMP-0001",
+     "LAPTOP DELL LATITUDE 5440",
+     "DELL LATITUDE 5440",
+     "7HXK2Q3",
+     "{ubicacion}",
+     "No. 3",
+     "{hoy}",
+     "Indefinido",
+     "BUENO",
+     "9,000.00",
+     "3,750.00"
+    ],
+    [
+     "",
+     "MOB-0004",
+     "ESCRITORIO EJECUTIVO",
+     "",
+     "",
+     "{ubicacion}",
+     "No. 3",
+     "{hoy}",
+     "Indefinido",
+     "NUEVO",
+     "3,600.00",
+     "2,040.00"
+    ],
+    [
+     "CONTADORA GENERAL · 2 activo(s)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "12,600.00",
+     "5,790.00"
+    ],
+    [
+     "CARLOS RAMÍREZ",
+     "MOB-0009",
+     "ARCHIVO METÁLICO",
+     "",
+     "",
+     "{ubicacion}",
+     "Ficha",
+     "",
+     "",
+     "",
+     "1,500.00",
+     "900.00"
+    ],
+    [
+     "JEFE DE BODEGA · 1 activo(s)",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "1,500.00",
+     "900.00"
+    ],
+    [
+     "Total FINANZAS",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "14,100.00",
+     "6,690.00"
+    ]
+   ],
+   "totales": [
+    "Total · 3 activo(s)",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "14,100.00",
+    "6,690.00"
+   ]
+  },
+  "voz": "Al día de hoy, la unidad Finanzas tiene tres activos a cargo, con costo de catorce mil cien quetzales y valor en libros de seis mil seiscientos noventa; uno de ellos no tiene hoja de responsabilidad.",
+  "grafica": {
+   "titulo": "Gráfica · Activos por unidad organizacional (cantidad)",
+   "tipo": "barras",
+   "unidad": "activos",
+   "series": [
+    [
+     "FINANZAS",
+     3
+    ]
+   ],
+   "puntos": [
+    "Dibuja una barra por unidad organizacional con la cantidad de activos que tiene a cargo en la fecha.",
+    "Con varias unidades compara de un vistazo dónde está concentrado el equipo.",
+    "La gráfica sale en el reporte y en el Excel."
+   ],
+   "nota": "Si la barra de una unidad no coincide con tus hojas firmadas, revisa los activos «Ficha» y regístralos en Asignación de Activos."
+  }
  }
 }

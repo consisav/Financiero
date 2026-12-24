@@ -3247,7 +3247,7 @@
    "En la receta elige el «Medicamento» (propone dosis y vía), completa «Frecuencia», «Duración», «Cantidad» y presiona «Agregar».",
    "En «Ordenar» elige el examen o escribe la interconsulta / referencia y presiona «Agregar».",
    "Presiona «Guardar»; al terminar «Cerrar consulta» y confirma: se guarda la nota, la consulta queda CERRADA (ya no se puede modificar) y la cita pasa a ATENDIDA.",
-   "Usa «Imprimir receta», «Imprimir órdenes», «Ir a cobro», «Constancia» o «Trasladar a hospitalización»."
+   "Usa «Imprimir receta», «Imprimir órdenes» (hoja con el paciente, la fecha, el diagnóstico y la tabla «Tipo», «Examen / procedimiento» e «Indicaciones», con la firma del médico), «Ir a cobro», «Constancia» o «Trasladar a hospitalización»."
   ],
   "ejemplo": {
    "titulo": "Ejemplo · Receta",
@@ -3566,7 +3566,7 @@
       "Imprimir órdenes",
       "Botón",
       "",
-      "Orden de exámenes y procedimientos; si la consulta no tiene órdenes avisa «La consulta no tiene órdenes»."
+      "Orden de exámenes y procedimientos: paciente, fecha, diagnósticos (CIE-10) y una tabla con «Tipo», «Examen / procedimiento» e «Indicaciones» de cada orden, más la firma del médico; si la consulta no tiene órdenes avisa «La consulta no tiene órdenes»."
      ],
      [
       "Ir a cobro",

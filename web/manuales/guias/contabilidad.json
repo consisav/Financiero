@@ -3627,17 +3627,19 @@
  "objetos-definicion": {
   "puntos": [
    "Objetos contables (depósitos, cheques, notas, compras, ventas, cajas…) de cada empresa con sus cuentas y sus transacciones.",
+   "La lista de objetos queda a la izquierda y el objeto elegido a la derecha, a todo lo alto, con el mismo diseño de la pestaña Transacciones: al tocar un objeto de la lista se abre su detalle sin cambiar de pantalla.",
    "Cada transacción de un objeto puede llevar la cuenta bancaria con que se usa."
   ],
   "pasos": [
    "Entra a Contabilidad › Catálogos › Objetos contables › Definición de objetos.",
-   "Elige «Organización» y «Localidad».",
-   "En el maestro revisa los objetos: «No. cuentas», «Cuentas sist. anterior», «Versión nomenclatura» y «No. transacciones».",
-   "Para crear uno presiona «Nuevo objeto»: escribe la «Descripción *» y deja marcado «Activo».",
-   "En «Cuentas x objeto» presiona «Agregar cuenta» y escribe el código de cada cuenta que usa el objeto (y su «Línea» si aplica).",
-   "En «Transacciones x objeto» presiona «Agregar transacción», elige la transacción y escribe su «Cuenta bancaria».",
-   "Presiona «Crear objeto» (o «Guardar cambios» si ya existía).",
-   "Para imprimir las plantillas cambia a la pestaña «Transacciones» y usa «Imprimir plantillas»."
+   "Elige «Organización» y «Localidad» en la franja de arriba; se conservan al cambiar a la pestaña «Transacciones».",
+   "En la lista de la izquierda revisa los objetos: «Cuentas», «Ant.» (cuentas del sistema anterior), «Vers.» (versión de la nomenclatura), «Trans.» y «Estado». Con «Buscar objeto…» filtras por número o descripción.",
+   "Toca un objeto (o muévete con las flechas arriba y abajo; Enter pasa a la descripción) para ver a la derecha sus cuentas y transacciones.",
+   "Para crear uno presiona «Nuevo»: escribe la «Descripción *» y deja marcado «Activo».",
+   "En «Cuentas x objeto» presiona «Cuenta» y escribe el código de cada cuenta que usa el objeto (y su «Línea» si aplica). Si el objeto no tiene cuentas propias, en gris ves las de sus transacciones («Trx …»).",
+   "En «Transacciones x objeto» presiona «Transacción», elige la transacción y escribe su «Cuenta bancaria» si se usa con una.",
+   "Presiona «Crear» (o «Guardar» si ya existía): sale «Objeto creado» u «Objeto guardado». «Eliminar» borra el objeto con sus cuentas y transacciones después de confirmar.",
+   "Para crear o cambiar las transacciones, incluida su sucursal, usa la pestaña «Transacciones»."
   ],
   "ejemplo": {
    "titulo": "Ejemplo · Objeto DEPÓSITOS",
@@ -3690,22 +3692,22 @@
     ]
    },
    {
-    "grupo": "Maestro · Definición de objetos contables",
+    "grupo": "Lista · Objetos",
     "filas": [
      [
       "Buscar objeto…",
       "Campo",
       "depósitos",
-      "Filtra por número o descripción."
+      "Filtra por número o descripción; el título muestra «n / total»."
      ],
      [
-      "Nuevo objeto",
+      "Nuevo",
       "Botón",
       "",
-      "Abre el detalle en blanco."
+      "Abre el detalle en blanco (administrador)."
      ],
      [
-      "Objeto",
+      "#",
       "Columna",
       "3",
       "Número del objeto."
@@ -3717,46 +3719,34 @@
       "Nombre del objeto."
      ],
      [
-      "No. cuentas",
+      "Cuentas",
       "Columna",
       "4",
-      "Cuentas propias; en gris, las tomadas de sus transacciones."
+      "Cuentas propias del objeto (No. cuentas); en gris, las tomadas de sus transacciones."
      ],
      [
-      "Cuentas sist. anterior",
+      "Ant.",
       "Columna",
       "5",
-      "Cuentas que tenía en el sistema anterior."
+      "Cuentas que tenía el objeto en el sistema anterior."
      ],
      [
-      "Versión nomenclatura",
+      "Vers.",
       "Columna",
       "1",
-      "Versión del catálogo de cuentas que usa."
+      "Versión de la nomenclatura (catálogo de cuentas) que usa."
      ],
      [
-      "No. transacciones",
+      "Trans.",
       "Columna",
       "2",
-      "Transacciones ligadas."
+      "Número de transacciones ligadas (No. transacciones)."
      ],
      [
       "Estado",
       "Columna",
       "Activo",
-      "Activo o inactivo."
-     ],
-     [
-      "Modificar / Ver",
-      "Botón",
-      "",
-      "Abre el objeto en el detalle (Ver si no tienes permiso)."
-     ],
-     [
-      "Eliminar",
-      "Botón",
-      "",
-      "Borra el objeto con sus cuentas y transacciones (pide confirmación)."
+      "Activo o inactivo, con un punto de color."
      ]
     ]
    },
@@ -3764,10 +3754,28 @@
     "grupo": "Detalle · Objeto contable",
     "filas": [
      [
+      "Título del objeto",
+      "Indicador",
+      "3 · DEPÓSITOS",
+      "Número y descripción del objeto elegido, o «Nuevo objeto»."
+     ],
+     [
       "Catálogo versión",
       "Indicador",
-      "Objeto contable · catálogo versión 1",
+      "Catálogo versión 1",
       "Versión de cuentas con que se valida."
+     ],
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "Borra el objeto con sus cuentas y transacciones (pide confirmación; administrador)."
+     ],
+     [
+      "Crear / Guardar",
+      "Botón",
+      "",
+      "Graba el objeto con sus cuentas y transacciones."
      ],
      [
       "Descripción *",
@@ -3782,12 +3790,6 @@
       "Estado del objeto."
      ],
      [
-      "Crear objeto / Guardar cambios",
-      "Botón",
-      "",
-      "Graba el objeto con sus cuentas y transacciones."
-     ],
-     [
       "Aviso sin catálogo",
       "Indicador",
       "La localidad no tiene un catálogo de cuentas activo",
@@ -3799,7 +3801,7 @@
     "grupo": "Cuentas x objeto",
     "filas": [
      [
-      "Agregar cuenta",
+      "Cuenta (botón)",
       "Botón",
       "",
       "Agrega una fila de cuenta."
@@ -3811,7 +3813,7 @@
       "Código de la cuenta (con lista de sugerencias)."
      ],
      [
-      "Nombre",
+      "Nombre de la cuenta",
       "Columna",
       "BANCOS",
       "Nombre de la cuenta o «Cuenta no encontrada»."
@@ -3840,7 +3842,7 @@
     "grupo": "Transacciones x objeto",
     "filas": [
      [
-      "Agregar transacción",
+      "Transacción (botón)",
       "Botón",
       "",
       "Agrega una fila de transacción."
@@ -3849,19 +3851,13 @@
       "Transacción",
       "Lista",
       "{transaccion} · 1015",
-      "Transacción de la localidad (orden alfabético)."
-     ],
-     [
-      "Descripción",
-      "Columna",
-      "{transaccion}",
-      "Descripción de la transacción elegida."
+      "Transacción de la localidad (orden alfabético, con su código)."
      ],
      [
       "Cuenta bancaria",
       "Campo",
       "{cuentaBancaria}",
-      "No. de cuenta bancaria con que se usa (opcional)."
+      "No. de cuenta bancaria con que se usa (opcional, hasta 40 caracteres)."
      ],
      [
       "Quitar (x)",
@@ -3907,26 +3903,36 @@
     "Permiso",
     "Puede editar catálogos / solo lectura",
     "Según el rol",
-    "Sin permiso los botones muestran «Ver» y no se puede eliminar."
+    "Sin permiso no se ven «Nuevo», «Eliminar», «Crear», «Guardar» ni los botones de agregar y quitar, y los campos quedan bloqueados."
+   ],
+   [
+    "Lista y detalle",
+    "Lado a lado",
+    "Primer objeto abierto",
+    "Al entrar o al cambiar de empresa se abre el primer objeto; al guardar se vuelve a abrir el mismo."
    ]
   ]
  },
  "objetos-transacciones": {
   "puntos": [
    "Transacciones contables: plantillas de partida con sus cuentas, si van al Debe o al Haber, orden, operación, centro de costo y columna de nómina.",
-   "Al «Contabilizar» un documento se usa su transacción para armar el detalle."
+   "La lista queda a la izquierda y la transacción elegida a la derecha, a todo lo alto, con su encabezado (código, descripción, «Sucursal», estado, tipo de operación y «Aplica póliza») y sus cuentas. Al «Contabilizar» un documento se usa su transacción para armar el detalle.",
+   "La «Sucursal» es el número (1, 2, 3…) de la sucursal a la que aplica la transacción: la Carga Facturas SAT a caja chica solo ofrece las transacciones de la sucursal indicada."
   ],
   "pasos": [
    "Entra a Contabilidad › Catálogos › Objetos contables › Transacciones.",
-   "Elige «Organización» y «Localidad».",
-   "Presiona «Nueva transacción»: revisa el «Código *» propuesto, escribe la «Descripción *», elige el «Estado», marca «Aplica póliza» y, si migras documentos, el «Tipo operación (migración doctos)».",
-   "En «Cuentas x transacción» presiona «Agregar línea» por cada cuenta: «Cuenta», «D / H», «Orden», «Operación» (TOTAL, SUBTOTAL, IMPUESTO, RETENCIÓN, DESCUENTO u OTRO) y «Centro costo».",
-   "En nóminas indica la «Columna (nóminas)» de la planilla que alimenta la línea.",
-   "Presiona «Crear transacción» (o «Guardar cambios») y revisa que no haya cuentas pendientes ni que agrupen a otras.",
-   "«Imprimir plantillas» saca todas las transacciones con sus cuentas."
+   "Elige «Organización» y «Localidad» en la franja de arriba.",
+   "En la lista de la izquierda revisa «#», «Descripción», «Suc.», «Estado», «Póliza», «Tipo oper.» y «Ctas.». Con «Buscar transacción…» filtras por número, descripción, tipo de operación o sucursal.",
+   "Toca una transacción (o muévete con las flechas arriba y abajo; Enter pasa a la descripción) para ver a la derecha sus datos y sus cuentas.",
+   "Presiona «Nueva»: revisa el «Código *» propuesto, escribe la «Descripción *», escribe la «Sucursal» (número entero mayor que cero; déjala vacía si aplica a todas), elige el «Estado», marca «Aplica póliza» y, si migras documentos, el «Tipo operación».",
+   "En la tabla de cuentas presiona «Línea» por cada cuenta: «Cuenta», «D / H», «Orden», «Operación» (TOTAL, SUBTOTAL, IMPUESTO, RETENCIÓN, DESCUENTO u OTRO) y «Centro».",
+   "En nóminas indica la «Col. nóm.» (columna de la planilla) que alimenta la línea.",
+   "Presiona «Crear» (o «Guardar» si ya existía): sale «Transacción creada» o «Transacción guardada». Un código de cuenta que todavía no existe queda «Pendiente» y se liga solo cuando la cuenta exista; una cuenta que agrupa a otras no se acepta.",
+   "Revisa el pie: cuántas cuentas hay, cuántas van al «Debe» y cuántas al «Haber», y quién la «Ingresó» y «Modificó».",
+   "«Imprimir plantillas» saca todas las transacciones de la localidad con sus cuentas. «Eliminar» borra la transacción con sus cuentas y la quita de los objetos que la usan (pide confirmación)."
   ],
   "ejemplo": {
-   "titulo": "Ejemplo · Transacción de depósito",
+   "titulo": "Ejemplo · Transacción 1015 de depósitos (sucursal 1)",
    "columnas": [
     "Línea",
     "Cuenta",
@@ -3952,7 +3958,8 @@
      "TOTAL",
      "102"
     ]
-   ]
+   ],
+   "nota": "La transacción 1015 lleva «Suc.» 1 y 2 cuentas: línea 1 al Debe (BANCOS) y línea 2 al Haber (CLIENTES), ambas con la operación TOTAL. Con la sucursal 1 es una de las transacciones que ofrece la Carga Facturas SAT a caja chica."
   },
   "elementos": [
    {
@@ -3981,12 +3988,7 @@
       "Pestaña",
       "Activa",
       "Plantillas de partida."
-     ]
-    ]
-   },
-   {
-    "grupo": "Botones",
-    "filas": [
+     ],
      [
       "Imprimir plantillas",
       "Botón",
@@ -3996,19 +3998,19 @@
     ]
    },
    {
-    "grupo": "Maestro · Transacciones",
+    "grupo": "Lista · Transacciones",
     "filas": [
      [
       "Buscar transacción…",
       "Campo",
       "depósito",
-      "Filtra por número, descripción o tipo de operación."
+      "Filtra por número, descripción, tipo de operación o sucursal; el título muestra «n / total»."
      ],
      [
-      "Nueva transacción",
+      "Nueva",
       "Botón",
       "",
-      "Abre el detalle en blanco."
+      "Abre el detalle en blanco (administrador)."
      ],
      [
       "#",
@@ -4023,64 +4025,34 @@
       "Nombre de la transacción."
      ],
      [
+      "Suc.",
+      "Columna",
+      "1",
+      "Sucursal a la que aplica; «—» si no tiene."
+     ],
+     [
       "Estado",
       "Columna",
-      "Activo",
-      "Activa o inactiva."
+      "Activa",
+      "Activa o inactiva, con un punto de color."
      ],
      [
-      "Aplica póliza",
+      "Póliza",
       "Columna",
       "Sí",
-      "Si genera póliza contable."
+      "Si aplica póliza contable (casilla marcada o vacía)."
      ],
      [
-      "Tipo operación (migración doctos)",
+      "Tipo oper.",
       "Columna",
       "DEP",
-      "Tipo usado al migrar documentos."
+      "Tipo de operación usado al migrar documentos."
      ],
      [
-      "Cuentas",
+      "Ctas.",
       "Columna",
       "2",
-      "Líneas de la plantilla."
-     ],
-     [
-      "Usr ingresa",
-      "Columna",
-      "{usuario}",
-      "Quien la creó."
-     ],
-     [
-      "Fecha ingresa",
-      "Columna",
-      "05/01/{anio} 09:15",
-      "Fecha de creación."
-     ],
-     [
-      "Usr modifica",
-      "Columna",
-      "{usuario}",
-      "Quien la modificó."
-     ],
-     [
-      "Fecha modifica",
-      "Columna",
-      "{hoy} 10:20",
-      "Fecha de la última modificación."
-     ],
-     [
-      "Modificar / Ver",
-      "Botón",
-      "",
-      "Abre la transacción en el detalle."
-     ],
-     [
-      "Eliminar",
-      "Botón",
-      "",
-      "Borra la transacción con sus cuentas y la quita de los objetos que la usan."
+      "Número de cuentas (líneas) de la plantilla."
      ]
     ]
    },
@@ -4088,10 +4060,34 @@
     "grupo": "Detalle · Encabezado",
     "filas": [
      [
+      "Título de la transacción",
+      "Indicador",
+      "1015 · DEPÓSITOS VARIOS",
+      "Código y descripción de la transacción elegida, o «Nueva transacción»."
+     ],
+     [
       "Catálogo versión",
       "Indicador",
-      "Transacción · catálogo versión 1",
+      "Catálogo versión 1",
       "Versión de cuentas con que se valida."
+     ],
+     [
+      "Línea",
+      "Botón",
+      "",
+      "Agrega una línea a la plantilla (administrador)."
+     ],
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "Borra la transacción con sus cuentas y la quita de los objetos que la usan (pide confirmación)."
+     ],
+     [
+      "Crear / Guardar",
+      "Botón",
+      "",
+      "Graba el encabezado y las líneas."
      ],
      [
       "Código *",
@@ -4106,54 +4102,36 @@
       "Nombre de la transacción."
      ],
      [
+      "Sucursal",
+      "Número",
+      "1",
+      "Número de la sucursal a la que aplica la transacción (1, 2, 3…); opcional."
+     ],
+     [
       "Estado",
       "Lista",
       "ACTIVO",
       "ACTIVO o INACTIVO."
      ],
      [
+      "Tipo operación",
+      "Campo",
+      "DEP",
+      "Tipo de operación para la migración de documentos."
+     ],
+     [
       "Aplica póliza",
       "Casilla",
       "Marcada",
       "Si los documentos con esta transacción generan póliza."
-     ],
-     [
-      "Tipo operación (migración doctos)",
-      "Campo",
-      "DEP",
-      "Tipo usado en la migración de documentos."
-     ],
-     [
-      "Ingresó",
-      "Indicador",
-      "{usuario} · 05/01/{anio} 09:15",
-      "Auditoría de creación."
-     ],
-     [
-      "Modificó",
-      "Indicador",
-      "{usuario} · {hoy} 10:20",
-      "Auditoría de modificación."
-     ],
-     [
-      "Crear transacción / Guardar cambios",
-      "Botón",
-      "",
-      "Graba el encabezado y las líneas."
      ]
     ]
    },
    {
-    "grupo": "Cuentas x transacción",
+    "grupo": "Detalle · Cuentas de la transacción",
     "filas": [
      [
-      "Agregar línea",
-      "Botón",
-      "",
-      "Agrega una línea a la plantilla."
-     ],
-     [
-      "Línea",
+      "#",
       "Columna",
       "1",
       "Número de línea."
@@ -4165,10 +4143,10 @@
       "Cuenta de movimiento (con lista de sugerencias)."
      ],
      [
-      "Nombre",
+      "Nombre de la cuenta",
       "Columna",
       "BANCOS",
-      "Nombre de la cuenta, o aviso de cuenta pendiente o que agrupa a otras."
+      "Nombre de la cuenta, aviso de «Pendiente: no existe en el catálogo» o de que agrupa a otras cuentas."
      ],
      [
       "D / H",
@@ -4189,10 +4167,10 @@
       "Valor del documento que toma la línea."
      ],
      [
-      "Centro costo",
+      "Centro",
       "Campo",
       "102",
-      "Centro de costo de último nivel."
+      "Centro de costo de último nivel (con lista de sugerencias)."
      ],
      [
       "Nombre centro",
@@ -4201,16 +4179,33 @@
       "Nombre del centro o «Centro no encontrado»."
      ],
      [
-      "Columna (nóminas)",
+      "Col. nóm.",
       "Campo",
       "SUELDO",
-      "Columna de la planilla que alimenta la línea."
+      "Columna de la planilla de nóminas que alimenta la línea (hasta 40 caracteres)."
      ],
      [
-      "Quitar la línea (x)",
+      "Quitar (x)",
       "Botón",
       "",
       "Quita la línea."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle · Pie",
+    "filas": [
+     [
+      "cuentas / Debe / Haber",
+      "Indicador",
+      "2 cuentas · Debe 1 · Haber 1",
+      "Cuántas líneas tienen cuenta y cuántas van a cada lado."
+     ],
+     [
+      "Ingresó / Modificó",
+      "Indicador",
+      "{usuario} · 05/01/{anio} 09:15",
+      "Quién la creó y quién la modificó, con la fecha."
      ]
     ]
    }
@@ -4221,6 +4216,12 @@
     "Número entero > 0",
     "El mayor de la localidad + 1 (mínimo 1001)",
     "No se puede repetir en la localidad."
+   ],
+   [
+    "Sucursal",
+    "Número entero mayor que cero · vacío",
+    "Vacío",
+    "Indica a qué sucursal aplica la transacción; en la Carga Facturas SAT a caja chica se listan las de la sucursal indicada. Un valor que no es entero mayor que cero no se guarda: «La sucursal debe ser un número entero mayor que cero (1, 2, 3…).»."
    ],
    [
     "Estado",
@@ -4263,6 +4264,18 @@
     "Versiones de la localidad",
     "La de la transacción o la activa más reciente",
     "Se guarda con la transacción y sus líneas."
+   ],
+   [
+    "Lista y detalle",
+    "Lado a lado",
+    "Primera transacción abierta",
+    "Al entrar o al cambiar de empresa se abre la primera transacción; al guardar se vuelve a abrir la misma."
+   ],
+   [
+    "Código repetido",
+    "—",
+    "—",
+    "No se guarda si ya existe en la localidad: «Ya existe la transacción n en esta localidad: usa otro código.»."
    ]
   ]
  },
@@ -9425,16 +9438,16 @@
       "Nombre de la cuenta."
      ],
      [
-      "Debe",
+      "Debe / estado",
       "Columna",
-      "1,250,000.00",
-      "Valor al debe (o estado del requisito)."
+      "1,250,000.00 · ALERTA",
+      "En pantalla se llama «Debe» y en el PDF y el Excel «Debe / estado»: valor al debe o, en los requisitos, su estado (OK, ALERTA o INFORMATIVO)."
      ],
      [
-      "Haber",
+      "Haber / detalle",
       "Columna",
-      "",
-      "Valor al haber (o detalle del requisito)."
+      "312,400.00 · Cerrados",
+      "En pantalla «Haber» y en el PDF y el Excel «Haber / detalle»: valor al haber o, en los requisitos, su detalle (por ejemplo los meses abiertos o las cuentas que faltan)."
      ]
     ]
    },

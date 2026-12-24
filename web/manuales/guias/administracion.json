@@ -1499,17 +1499,21 @@
  },
  "organizaciones": {
   "puntos": [
-   "Organizaciones (grupos) y sus localidades (empresas), con logo, eslogan, ubicación, representante legal, NIT, razón social, venta de productos, contactos y auditoría.",
+   "Organizaciones (grupos), sus localidades (empresas) y las sucursales de cada empresa, en tres niveles lado a lado: «Organizaciones», «Localidades» y «Sucursales». Cada nivel tiene su ficha con datos legales, contactos, ubicación, logo y eslogan, y auditoría.",
+   "La sucursal guarda sus datos legales y de la SAT (establecimiento, patente, licencia sanitaria), su encargado, su ubicación y su operación (horario, centro de costo y bodega). Su número es el mismo que se escribe en las transacciones contables y en las cargas SAT.",
    "Cada usuario ve solo su organización y sus localidades; el Super Administrador Global ve todas y es el único que crea organizaciones."
   ],
   "pasos": [
    "Entra a Administración › Catálogos › Parámetros › Organizaciones.",
-   "Elige la organización en la lista «Organizaciones» (con «Buscar organización» si hay muchas). Los usuarios que no son Super Administrador Global ven solo la suya; el Global ve todas y puede presionar «+ Organización» para crear una.",
-   "En la ficha revisa los datos y la auditoría; «Modificar» abre el formulario: «Organización», «Organización anterior», representante legal, teléfonos, correos, dirección, país, departamento, municipio, «Activa», logo y eslogan.",
-   "Elige una localidad en «Localidades de …» o presiona «+ Localidad».",
-   "Completa «Nombre comercial», «Razón social», «Siglas», «Empresa anterior», «NIT», «Venta de productos», teléfonos, correos, dirección y ubicación.",
-   "Sube el logo y el eslogan de la localidad (sin ellos se usan los de la organización).",
-   "Guarda; la localidad aparece para elegir en todas las pantallas. «Actualizar» vuelve a leer los datos."
+   "A la izquierda, en «Organizaciones», elige la organización (con la lupa buscas cuando hay más de cuatro). Los usuarios que no son Super Administrador Global ven solo la suya; el Global ve todas y puede presionar «Nueva» para crear una. Cada una indica cuántas empresas tiene.",
+   "En la ficha de la organización revisa los datos y la auditoría (quién la grabó y la modificó); «Modificar» abre el formulario por secciones: «Organización», «Representante legal», «Organización anterior», teléfonos, correos, dirección, país, estado o departamento, ciudad o municipio, logo y eslogan, con el interruptor «Activa» en la cabecera. «Actualizar» vuelve a leer los datos.",
+   "En «Localidades de …» elige la empresa o presiona «Nueva» para crear una. Cada empresa indica cuántas sucursales tiene.",
+   "En el formulario de la localidad completa «Nombre comercial», «Siglas», «Razón social», «NIT», «Venta de productos», «Empresa anterior», teléfonos, correos, dirección y ubicación; sube el logo y el eslogan (sin ellos se usan los de la organización) y deja «Activa». Guarda: la empresa aparece para elegir en todas las pantallas.",
+   "En «Sucursales de …» (tercer nivel) elige una sucursal de la empresa o presiona «Nueva». La ficha se ordena en cuatro bloques: «Identificación y SAT», «Encargado», «Contacto y ubicación» y «Operación».",
+   "En «Nueva sucursal» (o «Modificar») el formulario se abre en la misma franja, sin ventana. En «Identificación y SAT» escribe el «N.º» (el siguiente libre por omisión), el «Nombre de la sucursal», el «Tipo» (Casa matriz, Sucursal, Bodega, Punto de venta u Oficina), la «Fecha de apertura», el «Establecimiento SAT», «Emite FEL», «Patente · registro», «Folio», «Libro», el «Nombre en la SAT» (como está inscrita), la «Actividad económica», la «Licencia sanitaria» y su «Vence».",
+   "En «Encargado» escribe «Nombre», «Puesto», «DPI» (13 dígitos), «Teléfono» y «Correo». En «Contacto y ubicación»: teléfonos, «WhatsApp», correo, «Zona», «Código postal», «Dirección», «Referencia», «Latitud» y «Longitud» (las dos o ninguna) y país, estado o departamento y ciudad o municipio.",
+   "En «Operación» escribe el «Horario de atención» y elige el «Centro de costo» y la «Bodega» de la sucursal. Presiona «Guardar» («Cancelar» descarta; si cambias de registro con cambios sin guardar, pregunta si los descartas).",
+   "Con doble clic en un registro se abre su formulario (administradores)."
   ],
   "campos": [
    [
@@ -1536,6 +1540,41 @@
     "Venta de productos",
     "Medicamentos",
     "Qué vende: define controles como lote, vencimiento y registro sanitario."
+   ],
+   [
+    "N.º (sucursal)",
+    "2",
+    "Número de la sucursal en la empresa; es el que se usa en transacciones y cargas SAT. No se repite."
+   ],
+   [
+    "Nombre de la sucursal",
+    "Sucursal Zona 10",
+    "Nombre interno."
+   ],
+   [
+    "Nombre en la SAT",
+    "SUCURSAL ZONA 10",
+    "Nombre con el que está inscrita en la SAT."
+   ],
+   [
+    "Tipo (sucursal)",
+    "Sucursal",
+    "Casa matriz, Sucursal, Bodega, Punto de venta u Oficina; solo una casa matriz activa por empresa."
+   ],
+   [
+    "Establecimiento SAT",
+    "2 · Sucursal Zona 10",
+    "Establecimiento de la SAT al que corresponde."
+   ],
+   [
+    "Encargado · DPI",
+    "1234567890123",
+    "DPI del encargado: 13 dígitos."
+   ],
+   [
+    "Latitud / Longitud",
+    "14.6349 / -90.5069",
+    "Coordenadas para el mapa; se escriben las dos o ninguna."
    ]
   ],
   "elementos": [
@@ -1543,40 +1582,46 @@
     "grupo": "Listas",
     "filas": [
      [
-      "+ Organización",
+      "Nueva (Organizaciones)",
       "Botón",
       "",
       "Crea una organización (solo el Super Administrador Global)."
      ],
      [
-      "Buscar organización",
-      "Campo",
-      "Grupo",
-      "Aparece con más de 6 organizaciones."
+      "Lupa (buscar)",
+      "Botón",
+      "",
+      "Aparece con más de cuatro registros en el nivel; abre un campo para filtrar por código, nombre y datos."
      ],
      [
       "Organización",
-      "Botón",
+      "Lista",
       "01 · {organizacion}",
-      "Elige la organización; muestra representante legal y municipio. Sin ser Super Administrador Global solo aparece la tuya."
+      "Elige la organización; muestra cuántas empresas tiene, el representante legal y el municipio. Sin ser Super Administrador Global solo aparece la tuya."
      ],
      [
-      "+ Localidad",
+      "Nueva (Localidades)",
       "Botón",
       "",
       "Crea una localidad de la organización elegida."
      ],
      [
-      "Buscar localidad",
-      "Campo",
-      "EMP",
-      "Aparece con más de 6 localidades."
+      "Localidad",
+      "Lista",
+      "EMP1 · {empresa}",
+      "Elige la empresa; muestra cuántas sucursales tiene, razón social, NIT, siglas y municipio."
      ],
      [
-      "Localidad",
+      "Nueva (Sucursales)",
       "Botón",
-      "EMP1 · {empresa}",
-      "Elige la localidad; muestra NIT y municipio."
+      "",
+      "Crea una sucursal de la empresa elegida."
+     ],
+     [
+      "Sucursal",
+      "Lista",
+      "1 · Casa matriz",
+      "Elige la sucursal; muestra su tipo, encargado y municipio."
      ]
     ]
    },
@@ -1699,13 +1744,48 @@
     ]
    },
    {
+    "grupo": "Ficha de la sucursal",
+    "filas": [
+     [
+      "Estado y auditoría",
+      "Texto",
+      "Activa · Grabó {usuario}",
+      "Con «Modificar» y «Actualizar»."
+     ],
+     [
+      "Identificación y SAT",
+      "Bloque",
+      "Casa matriz · Emite FEL: Sí",
+      "Tipo, Emite FEL, Apertura, Establecimiento SAT, Patente reg., Folio, Libro, Licencia sanitaria (y si venció), Nombre en la SAT y Actividad económica."
+     ],
+     [
+      "Encargado",
+      "Bloque",
+      "Encargada de sucursal",
+      "Nombre, Puesto, DPI (se muestra con espacios), Teléfono y Correo."
+     ],
+     [
+      "Contacto y ubicación",
+      "Bloque",
+      "2219-3093",
+      "Teléfonos, WhatsApp, Correo, Código postal, Dirección, Zona, Mapa (enlace «Abrir» a Google Maps con las coordenadas), Municipio, Departamento, País y Referencia."
+     ],
+     [
+      "Operación",
+      "Bloque",
+      "Lun a vie 8:00–17:00",
+      "Horario, Centro de costo, Bodega y N.º en transacciones y SAT."
+     ]
+    ]
+   },
+   {
     "grupo": "Formulario de organización",
     "filas": [
      [
       "Organización",
       "Campo",
       "{organizacion}",
-      "Obligatorio."
+      "Obligatorio. El formulario está organizado en secciones con «Activa» en la cabecera."
      ],
      [
       "Organización anterior",
@@ -1770,7 +1850,7 @@
       "Nombre comercial",
       "Campo",
       "{empresa}",
-      "Obligatorio."
+      "Obligatorio. El formulario se divide en secciones (identificación, contacto, ubicación e imagen) con «Activa» en la cabecera."
      ],
      [
       "Razón social",
@@ -1833,6 +1913,125 @@
       "Sin eslogan se usa el de la organización."
      ]
     ]
+   },
+   {
+    "grupo": "Formulario de sucursal",
+    "filas": [
+     [
+      "Activa",
+      "Casilla",
+      "✓",
+      "Sucursal vigente; está en la cabecera del formulario."
+     ],
+     [
+      "N.º",
+      "Número",
+      "1",
+      "Obligatorio, entero mayor que cero; no se repite en la empresa."
+     ],
+     [
+      "Nombre de la sucursal",
+      "Campo",
+      "Casa matriz",
+      "Obligatorio (hasta 120 caracteres)."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Casa matriz",
+      "Casa matriz, Sucursal, Bodega, Punto de venta u Oficina; la primera sucursal propone Casa matriz."
+     ],
+     [
+      "Fecha de apertura",
+      "Fecha",
+      "01/02/{anio}",
+      "Opcional."
+     ],
+     [
+      "Establecimiento SAT",
+      "Lista",
+      "1 · Casa matriz",
+      "Establecimientos activos de la empresa; «Sin definir» si no se elige."
+     ],
+     [
+      "Emite FEL",
+      "Lista",
+      "Sí",
+      "Sí o No."
+     ],
+     [
+      "Patente · registro / Folio / Libro",
+      "Campo",
+      "12345 · 10 · 5",
+      "Datos de la patente de comercio."
+     ],
+     [
+      "Nombre en la SAT",
+      "Campo",
+      "CASA MATRIZ",
+      "Nombre con el que está inscrita la sucursal en la SAT."
+     ],
+     [
+      "Actividad económica",
+      "Campo",
+      "Venta al por menor",
+      "Opcional."
+     ],
+     [
+      "Licencia sanitaria / Vence",
+      "Campo / Fecha",
+      "LS-2045 · 31/12/{anio}",
+      "La ficha marca en rojo «Venció» si la fecha ya pasó."
+     ],
+     [
+      "Encargado · Nombre / Puesto / DPI / Teléfono / Correo",
+      "Campo",
+      "Encargada de sucursal",
+      "El DPI debe tener 13 dígitos."
+     ],
+     [
+      "Teléfonos / WhatsApp / Correo",
+      "Campo",
+      "2222-3333",
+      "Contactos de la sucursal."
+     ],
+     [
+      "Zona / Código postal / Dirección / Referencia",
+      "Campo",
+      "10 · 01010",
+      "Zona de 0 a 99."
+     ],
+     [
+      "Latitud / Longitud",
+      "Número",
+      "14.6349 / -90.5069",
+      "Las dos o ninguna; latitud de -90 a 90 y longitud de -180 a 180."
+     ],
+     [
+      "País / Estado / departamento / Ciudad / municipio",
+      "Lista",
+      "Guatemala",
+      "Cascada de ubicación; propone la de la empresa."
+     ],
+     [
+      "Horario de atención",
+      "Campo",
+      "Lun a vie 8:00–17:00 · Sáb 8:00–12:00",
+      "Opcional."
+     ],
+     [
+      "Centro de costo / Bodega",
+      "Lista",
+      "01 · Administración",
+      "Centro de costo de detalle del catálogo vigente y bodega de la empresa; «Sin definir» si no se elige."
+     ],
+     [
+      "Guardar / Cancelar",
+      "Botón",
+      "",
+      "En la franja de la cabecera; avisa «Ya existe la sucursal n en esta empresa» o «La empresa ya tiene una casa matriz activa» si corresponde."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -1865,6 +2064,24 @@
     "Super Administrador Global: todas; demás: solo la propia",
     "La organización del usuario",
     "También define quién ve «+ Organización»."
+   ],
+   [
+    "Tipo de sucursal",
+    "Casa matriz · Sucursal · Bodega · Punto de venta · Oficina",
+    "Casa matriz la primera; Sucursal las demás",
+    "Solo puede haber una casa matriz activa por empresa."
+   ],
+   [
+    "N.º de sucursal",
+    "Entero mayor que cero",
+    "El siguiente libre",
+    "Es el número que se escribe en las transacciones contables y en las cargas SAT."
+   ],
+   [
+    "Emite FEL",
+    "Sí · No",
+    "Sí",
+    "Indica si la sucursal emite facturas electrónicas."
    ]
   ],
   "ejemplo": {
@@ -1903,7 +2120,7 @@
      "Cobán"
     ]
    ],
-   "nota": "Las localidades sin logo ni eslogan propio usan los de la organización en reportes y documentos."
+   "nota": "Las localidades sin logo ni eslogan propio usan los de la organización en reportes y documentos. Cada localidad muestra cuántas sucursales tiene y, al elegirla, sus sucursales aparecen en el tercer nivel."
   }
  },
  "acceso-sistemas": {
@@ -5818,6 +6035,18 @@
       "Archivo",
       "prueba.pdf",
       "Archivos y observaciones guardados."
+     ],
+     [
+      "Pruebas adjuntas",
+      "Archivos",
+      "prueba_modulo.pdf",
+      "Archivos de prueba subidos al cerrar el ticket; un clic en el nombre abre el archivo (con su tamaño al pasar el ratón). Si no hay, dice «Sin archivos adjuntos.»"
+     ],
+     [
+      "Observaciones",
+      "Texto",
+      "Se probó con el usuario",
+      "Observaciones del cierre; «Sin observaciones.» si no se escribieron."
      ]
     ]
    }

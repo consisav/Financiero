@@ -1786,6 +1786,62 @@
     ]
    }
   ],
+  "parametros": [
+   [
+    "Año",
+    "Número",
+    "Año en curso",
+    "Período cuyas novedades se muestran y al que se aplica la nueva novedad."
+   ],
+   [
+    "Mes",
+    "Enero a Diciembre",
+    "Mes en curso",
+    "Mes del período; una novedad solo entra en la planilla de ese mes."
+   ],
+   [
+    "Quincena",
+    "Mes completo / 1.ª quincena / 2.ª quincena",
+    "Mes completo",
+    "Solo aparece si la frecuencia de pago de Parámetros es QUINCENAL; se guarda con la novedad."
+   ],
+   [
+    "Clase",
+    "HORAS EXTRA, HORAS ASUETO, AUSENCIA, SUSPENSIÓN IGSS, INGRESO, DESCUENTO",
+    "HORAS EXTRA",
+    "Define cómo se calcula: horas al 150 %, horas de asueto al doble, días que se rebajan, o monto que suma o resta."
+   ],
+   [
+    "Concepto (ingreso o descuento)",
+    "Conceptos activos del catálogo / vacío",
+    "Vacío",
+    "Obligatorio en INGRESO y DESCUENTO; en las demás clases no se usa."
+   ],
+   [
+    "Horas o días",
+    "Número desde 0, de medio en medio",
+    "0",
+    "Obligatorio en las clases de horas y días; en INGRESO y DESCUENTO déjalo en 0."
+   ],
+   [
+    "Monto Q",
+    "Número desde 0, con centavos",
+    "0",
+    "Obligatorio en INGRESO y DESCUENTO; en las demás clases déjalo en 0."
+   ],
+   [
+    "Descripción",
+    "Texto de hasta 200 caracteres",
+    "Vacía",
+    "Referencia para la revisión; sale en el listado y en el Excel."
+   ],
+   [
+    "Estado de la novedad",
+    "Pendiente / Aplicada",
+    "Pendiente",
+    "Aplicada cuando ya entró en una planilla; una pendiente se puede quitar, una aplicada no."
+   ]
+  ],
   "campos": [
    [
     "Empleado",
@@ -2070,6 +2126,50 @@
     ]
    }
   ],
+  "parametros": [
+   [
+    "Estado",
+    "ACTIVO, PAGADO, ANULADO, TODOS",
+    "ACTIVO",
+    "Qué préstamos salen en la lista, los indicadores y el PDF o Excel."
+   ],
+   [
+    "Empleado",
+    "Empleados ACTIVOS",
+    "El primero de la lista",
+    "A quien se le entrega el préstamo o anticipo."
+   ],
+   [
+    "Tipo",
+    "PRÉSTAMO / ANTICIPO",
+    "PRÉSTAMO",
+    "Solo clasifica; el descuento funciona igual."
+   ],
+   [
+    "Fecha",
+    "Cualquier fecha",
+    "Hoy",
+    "Fecha del desembolso."
+   ],
+   [
+    "Monto Q",
+    "Mayor que cero, con centavos",
+    "Vacío",
+    "Obligatorio; es el saldo inicial."
+   ],
+   [
+    "Cuotas",
+    "Entero desde 1",
+    "1",
+    "Planillas en que se descuenta; Cuota Q = monto ÷ cuotas, redondeada a centavos."
+   ],
+   [
+    "Descripción",
+    "Texto de hasta 200 caracteres",
+    "Vacía",
+    "Motivo o referencia del documento firmado."
+   ]
+  ],
   "campos": [
    [
     "Empleado",
@@ -2326,6 +2426,56 @@
      ]
     ]
    }
+  ],
+  "parametros": [
+   [
+    "Días por año",
+    "15 días hábiles (art. 130 del Código de Trabajo)",
+    "15",
+    "Los días ganados son 15 por cada año de servicio (días desde el ingreso ÷ 365); pendientes = ganados − gozados."
+   ],
+   [
+    "Empleado",
+    "Empleados ACTIVOS",
+    "El primero de la lista",
+    "Quién goza las vacaciones."
+   ],
+   [
+    "Desde / Hasta",
+    "Cualquier fecha",
+    "Hoy",
+    "Rango del goce."
+   ],
+   [
+    "Días hábiles",
+    "Número desde 0.5, de medio en medio / vacío",
+    "Vacío",
+    "En blanco se cuentan solos los días de lunes a viernes del rango (sin descontar asuetos)."
+   ],
+   [
+    "Período",
+    "Texto libre",
+    "Vacío (se sugiere el año anterior y el actual)",
+    "Año de servicio que se goza, por ejemplo 2025-2026."
+   ],
+   [
+    "Observaciones",
+    "Texto libre",
+    "Vacío",
+    "Referencia del goce."
+   ],
+   [
+    "Resaltado de pendientes",
+    "Más de 30 días pendientes",
+    "Activo",
+    "Las filas con más de 30 días pendientes salen resaltadas en la tabla de saldos."
+   ],
+   [
+    "Valor pendiente Q",
+    "Salario ÷ 30 × días pendientes",
+    "Calculado",
+    "Valor que se pagaría por los días no gozados, con el salario base de la ficha."
+   ]
   ],
   "campos": [
    [
@@ -4130,6 +4280,12 @@
       "De Datos Personas; si faltan se parten los nombres y apellidos del empleado."
      ],
      [
+      "Apellido casada",
+      "Columna",
+      "DE LÓPEZ",
+      "Apellido de casada de la afiliada, si lo tiene; va en blanco si no."
+     ],
+     [
       "Sueldo devengado",
       "Columna",
       "7,000.00",
@@ -4338,7 +4494,8 @@
  "nom-retenciones-isr": {
   "puntos": [
    "Retenciones del Impuesto Sobre la Renta a asalariados por empleado: renta afecta, IGSS laboral, ISR retenido de cada mes del rango y total retenido.",
-   "Úsalo para cuadrar los enteros mensuales a la SAT y preparar las constancias de retención de fin de año."
+   "Úsalo para cuadrar los enteros mensuales a la SAT y preparar las constancias de retención de fin de año.",
+   "Cada empleado y la empresa pueden tener adjuntos los documentos físicos de las retenciones (constancias, declaraciones o recibos de pago) para respaldar los enteros a la SAT."
   ],
   "pasos": [
    "Entra a Nóminas › Reportes y gráficas › Reportes › Retenciones de ISR.",
@@ -4351,6 +4508,10 @@
    "Revisa los indicadores: Asalariados, Con retención, Renta afecta, ISR retenido y Promedio mensual.",
    "Revisa el detalle: una columna por cada mes del rango con el ISR retenido y la columna «Total retenido».",
    "Compara el total de cada mes con lo enterado a la SAT en el formulario SAT-1331.",
+   "Presiona «Documentos» (junto a «Incluir sin retención»; muestra entre paréntesis cuántos hay en el año) para ver los documentos de respaldo de todo el año {anio}: constancias, declaraciones o recibos de pago.",
+   "Para adjuntar uno, en la ventana elige «De quién» (Toda la empresa o un empleado), el «Período» (todo el año o un mes), una «Descripción» si quieres, presiona «Elegir PDF o imagen» (PDF, JPG, PNG o WEBP, hasta 10 MB) y luego «Adjuntar». Solo quien tiene permiso de edición puede adjuntar o quitar.",
+   "En la tabla de la ventana haz clic en el nombre del archivo para verlo, o en la papelera para quitarlo (confirma que el archivo se borra y no se puede deshacer). «Cerrar» regresa al reporte.",
+   "En la última columna «Doc.» de cada empleado, el clip con el número de documentos abre la misma ventana solo para él; con «+» no tiene ninguno. En el PDF y el Excel «Doc.» lleva la cantidad.",
    "Marca «Gráficas» para ver el ISR retenido por mes.",
    "Presiona «PDF» (firmas Elaboró, Contador y Representante legal) o «Excel» (archivo retenciones_isr_<año>)."
   ],
@@ -4418,6 +4579,12 @@
       "Casilla",
       "Desmarcada",
       "Incluye asalariados con ISR cero."
+     ],
+     [
+      "Documentos",
+      "Botón",
+      "Documentos (3)",
+      "Abre la ventana de documentos de respaldo del año; entre paréntesis, cuántos hay."
      ],
      [
       "Gráficas",
@@ -4518,6 +4685,65 @@
       "Columna",
       "327.90",
       "Suma del rango."
+     ],
+     [
+      "Doc.",
+      "Columna",
+      "2",
+      "Cantidad de documentos del empleado; en pantalla es un clip que abre sus documentos. Vacía en los totales."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana de documentos",
+    "filas": [
+     [
+      "De quién",
+      "Lista",
+      "Toda la empresa",
+      "Solo en la ventana general: Toda la empresa o un empleado con su código."
+     ],
+     [
+      "Período",
+      "Lista",
+      "Todo el año {anio}",
+      "Todo el año o un mes del año."
+     ],
+     [
+      "Descripción",
+      "Campo",
+      "CONSTANCIA DE RETENCIÓN",
+      "Hasta 150 caracteres; se guarda en mayúsculas."
+     ],
+     [
+      "Documento *",
+      "Archivo",
+      "constancia.pdf",
+      "Botón «Elegir PDF o imagen»; PDF, JPG, PNG o WEBP de hasta 10 MB."
+     ],
+     [
+      "Adjuntar",
+      "Botón",
+      "",
+      "Sube el archivo; si falta, avisa «Elige el documento que quieres adjuntar»."
+     ],
+     [
+      "Período / De quién / Descripción / Archivo / Cargado",
+      "Columna",
+      "Noviembre {anio}",
+      "Lista de documentos; «Cargado» muestra la fecha y el usuario. El nombre del archivo lo abre."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Papelera, solo con permiso de edición; borra el archivo."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana."
      ]
     ]
    },
@@ -4581,6 +4807,18 @@
     "Aprobadas y pagadas / Solo pagadas / Incluye calculadas (preliminar)",
     "Aprobadas y pagadas",
     "Qué planillas suman."
+   ],
+   [
+    "Documentos",
+    "PDF, JPG, PNG o WEBP de hasta 10 MB",
+    "Sin documentos",
+    "Adjuntos por empleado o de toda la empresa, por mes o por todo el año; cuentan por el año elegido."
+   ],
+   [
+    "De quién / Período (ventana)",
+    "Toda la empresa o un empleado / todo el año o un mes",
+    "Toda la empresa o el empleado de la fila / todo el año",
+    "A qué retención corresponde el documento."
    ]
   ],
   "reporte": {
@@ -4597,7 +4835,8 @@
     "Sep",
     "Oct",
     "Nov",
-    "Total retenido"
+    "Total retenido",
+    "Doc."
    ],
    "filas": [
     [
@@ -4609,7 +4848,8 @@
      "109.30",
      "109.30",
      "109.30",
-     "327.90"
+     "327.90",
+     "2"
     ],
     [
      "7894561-0",
@@ -4620,7 +4860,8 @@
      "37.93",
      "37.93",
      "37.93",
-     "113.79"
+     "113.79",
+     ""
     ],
     [
      "CF",
@@ -4631,7 +4872,8 @@
      "16.51",
      "16.51",
      "16.51",
-     "49.53"
+     "49.53",
+     "1"
     ]
    ],
    "totales": [
@@ -4643,7 +4885,8 @@
     "163.74",
     "163.74",
     "163.74",
-    "491.22"
+    "491.22",
+    ""
    ],
    "nota": "Cada mes se enteran Q 163.74 a la SAT; el total retenido del período es Q 491.22."
   },
@@ -9365,6 +9608,56 @@
     ]
    }
   ],
+  "parametros": [
+   [
+    "Desde / Hasta",
+    "Cualquier fecha",
+    "01/01 y 31/12 del año en curso",
+    "Filtran la lista por la fecha «Vigente desde» de la acción."
+   ],
+   [
+    "Estado",
+    "TODOS, PENDIENTE, APLICADA, ANULADA",
+    "TODOS",
+    "Filtra la lista y los indicadores."
+   ],
+   [
+    "Empleado *",
+    "Todos los empleados, incluidos los dados de baja",
+    "El primero que no está de baja",
+    "A quién se aplica la acción; al cambiarlo se muestran sus datos actuales."
+   ],
+   [
+    "Tipo de acción *",
+    "AUMENTO DE SALARIO, CAMBIO DE PUESTO, TRASLADO, CAMBIO DE JORNADA, BAJA, REINGRESO, CONTRATACIÓN",
+    "AUMENTO DE SALARIO",
+    "Define qué datos se pueden cambiar: aumento (salario ordinario y bonificación), cambio de puesto (puesto, unidad y salario), traslado (unidad), cambio de jornada (jornada), baja (fecha y motivo de baja), reingreso (fecha de ingreso, salario, puesto y unidad) y contratación (todo lo anterior más bonificación y jornada)."
+   ],
+   [
+    "Vigente desde *",
+    "Cualquier fecha",
+    "Hoy",
+    "Fecha desde la que rige; al aplicarla la ficha cambia desde hoy aunque sea futura."
+   ],
+   [
+    "Datos nuevos",
+    "Según el tipo",
+    "Valor actual del empleado",
+    "Solo se guardan los datos que cambian; si ninguno cambia no se registra."
+   ],
+   [
+    "Motivo / Autorizó / Observaciones",
+    "Texto de hasta 200 / 80 / 300 caracteres",
+    "Vacíos",
+    "Justificación, quién autorizó y notas; el motivo de la BAJA es obligatorio."
+   ],
+   [
+    "Estado de la acción",
+    "PENDIENTE, APLICADA, ANULADA",
+    "PENDIENTE",
+    "Al registrar queda PENDIENTE; «Aprobar y aplicar» cambia la ficha del empleado."
+   ]
+  ],
   "campos": [
    [
     "Empleado *",
@@ -9425,21 +9718,23 @@
  "nom-suspensiones": {
   "puntos": [
    "Registra suspensiones del IGSS (enfermedad, maternidad, accidente) y licencias con o sin goce de salario.",
-   "Los días que no paga la empresa se rebajan solos del salario en la planilla ordinaria de cada mes que toca la suspensión."
+   "Los días que no paga la empresa se rebajan solos del salario en la planilla ordinaria de cada mes que toca la suspensión.",
+   "Cada suspensión puede llevar adjunto su documento de respaldo (certificado del IGSS o constancia, en PDF o imagen) para tenerlo a mano en la ficha."
   ],
   "pasos": [
    "Entra a Nóminas › Registros › Movimientos de personal › Suspensiones IGSS y licencias y elige la «Empresa» ({empresa}).",
    "Filtra con «Desde», «Hasta» (por fecha de inicio), «Estado» (TODOS, VIGENTE, ANULADA) y el buscador «Empleado o número…» (también busca por tipo y certificado).",
    "Presiona «Nueva suspensión» y elige el «Empleado *» y el «Tipo *»: ENFERMEDAD, MATERNIDAD, ACCIDENTE, LICENCIA CON GOCE o LICENCIA SIN GOCE.",
-   "Escribe el «Certificado o boleta IGSS» si lo tienes.",
+   "Escribe el «Certificado o boleta IGSS» si lo tienes y, en «Documento de respaldo», presiona «Adjuntar PDF o imagen» para elegir el archivo (PDF, JPG, PNG o WEBP, hasta 10 MB); es opcional y también se puede agregar después.",
    "Escribe «Desde *» y «Hasta *»: los «Días» se calculan solos (calendario, inclusive). En MATERNIDAD el «Hasta» se llena solo a 84 días.",
    "Escribe los «Días que paga la empresa» (por ejemplo los primeros días de una enfermedad); en LICENCIA CON GOCE el campo se bloquea porque la empresa paga todo.",
    "Revisa el resumen: Días, Paga la empresa y Se rebajan del salario.",
    "Escribe «Observaciones» y presiona «Registrar»; si «hasta» es antes de «desde» sale «Revisa las fechas: «hasta» no puede ser antes de «desde».».",
-   "Toca la suspensión en la lista para ver su ficha: días que paga la empresa, días y monto que se rebajan (salario ÷ 30 × días) y certificado.",
+   "Toca la suspensión en la lista para ver su ficha: días que paga la empresa, días y monto que se rebajan (salario ÷ 30 × días), certificado y «Documento de respaldo».",
+   "En «Documento de respaldo» de la ficha, si no hay archivo presiona «Adjuntar»; si ya hay uno, haz clic en su nombre para verlo, usa «Cambiar» para reemplazarlo o la X para quitarlo (confirma «¿Quitar el documento de la suspensión? El archivo se borra y no se puede deshacer.»). Si el archivo no es PDF o imagen, o pesa más de 10 MB, el sistema lo rechaza.",
    "Para «Anular» escribe el motivo; una suspensión anulada ya no rebaja la planilla.",
    "También puedes agregar o anular suspensiones desde la ficha del empleado (Nóminas › Catálogos › Personal › Empleados, pestaña Suspensiones); se ven en las dos pantallas.",
-   "Usa «PDF» o «Excel» para el listado con tipo, fechas, días, días que paga la empresa y certificado."
+   "Usa «PDF» o «Excel» para el listado con tipo, fechas, días, días que paga la empresa, certificado y «Documento» (dice ADJUNTO si tiene archivo)."
   ],
   "nota": "No registres la misma suspensión también como novedad SUSPENSIÓN IGSS, porque se rebajaría dos veces.",
   "elementos": [
@@ -9558,6 +9853,12 @@
       "No puede pasar de los días; en licencia con goce = todos."
      ],
      [
+      "Documento de respaldo",
+      "Archivo",
+      "certificado-igss.pdf",
+      "Adjunta el certificado o la constancia (PDF, JPG, PNG o WEBP, hasta 10 MB); opcional."
+     ],
+     [
       "Observaciones",
       "Campo",
       "",
@@ -9581,6 +9882,24 @@
     "grupo": "Ficha",
     "filas": [
      [
+      "Documento de respaldo",
+      "Archivo",
+      "certificado-igss.pdf",
+      "Muestra el archivo adjunto o «Sin documento»."
+     ],
+     [
+      "Adjuntar / Cambiar",
+      "Botón",
+      "",
+      "Solo con permiso de edición: sube el primer documento o lo reemplaza."
+     ],
+     [
+      "Quitar el documento",
+      "Botón",
+      "",
+      "La X junto al archivo; borra el archivo definitivamente tras confirmar."
+     ],
+     [
       "Se rebajan del salario",
       "Indicador",
       "7 día(s) · Q 1,516.67",
@@ -9593,7 +9912,74 @@
       "Solo VIGENTE; pide el motivo."
      ]
     ]
+   },
+   {
+    "grupo": "Excel y PDF",
+    "filas": [
+     [
+      "Documento",
+      "Columna",
+      "ADJUNTO",
+      "Dice ADJUNTO si la suspensión tiene archivo y queda vacía si no."
+     ]
+    ]
    }
+  ],
+  "parametros": [
+   [
+    "Desde / Hasta (filtros)",
+    "Cualquier fecha",
+    "01/01 y 31/12 del año en curso",
+    "Filtran la lista por la fecha de inicio de la suspensión."
+   ],
+   [
+    "Estado",
+    "TODOS, VIGENTE, ANULADA",
+    "TODOS",
+    "Filtra la lista y los indicadores."
+   ],
+   [
+    "Empleado *",
+    "Empleados que no están de baja",
+    "El primero de la lista",
+    "A quién se aplica la suspensión."
+   ],
+   [
+    "Tipo *",
+    "ENFERMEDAD, MATERNIDAD, ACCIDENTE, LICENCIA CON GOCE, LICENCIA SIN GOCE",
+    "ENFERMEDAD",
+    "MATERNIDAD propone 84 días (el «Hasta» se llena solo); LICENCIA CON GOCE hace que la empresa pague todos los días."
+   ],
+   [
+    "Certificado o boleta IGSS",
+    "Texto de hasta 40 caracteres",
+    "Vacío",
+    "Referencia del IGSS; se busca desde el buscador."
+   ],
+   [
+    "Desde * / Hasta *",
+    "Fechas; «Hasta» no antes de «Desde»",
+    "Hoy / hoy",
+    "Período; los «Días» se calculan inclusive y no se escriben."
+   ],
+   [
+    "Días que paga la empresa",
+    "Número entre 0 y los días de la suspensión",
+    "0",
+    "Los demás días se rebajan del salario; en LICENCIA CON GOCE se bloquea y paga todo."
+   ],
+   [
+    "Documento de respaldo",
+    "PDF, JPG, PNG o WEBP de hasta 10 MB / vacío",
+    "Sin documento",
+    "Se adjunta al registrar o después desde la ficha; se puede cambiar o quitar. Sin el script instalado el sistema avisa y la suspensión se guarda sin archivo."
+   ],
+   [
+    "Observaciones",
+    "Texto de hasta 300 caracteres",
+    "Vacías",
+    "Notas de la suspensión."
+   ]
   ],
   "campos": [
    [
@@ -9622,6 +10008,11 @@
     "Días que sí se pagan en planilla; el resto se rebaja."
    ],
    [
+    "Documento de respaldo",
+    "certificado-igss.pdf",
+    "Certificado o constancia en PDF o imagen, hasta 10 MB."
+   ],
+   [
     "Observaciones",
     "REPOSO POR CIRUGÍA",
     "Nota."
@@ -9637,7 +10028,8 @@
     "Días",
     "Paga la empresa",
     "Se rebajan",
-    "Monto rebajado Q"
+    "Monto rebajado Q",
+    "Documento"
    ],
    "filas": [
     [
@@ -9648,7 +10040,8 @@
      "10",
      "3",
      "7",
-     "1,516.67"
+     "1,516.67",
+     "ADJUNTO"
     ],
     [
      "6",
@@ -9658,7 +10051,8 @@
      "84",
      "0",
      "84",
-     "Por mes, según los días de cada planilla"
+     "Por mes, según los días de cada planilla",
+     ""
     ],
     [
      "7",
@@ -9668,7 +10062,8 @@
      "2",
      "2",
      "0",
-     "0.00"
+     "0.00",
+     ""
     ]
    ],
    "nota": "En enfermedad y accidente el IGSS paga el subsidio según su reglamento (en enfermedad desde el 4.º día); en maternidad, 84 días (30 antes y 54 después del parto)."
@@ -9870,6 +10265,74 @@
      ]
     ]
    }
+  ],
+  "parametros": [
+   [
+    "Desde / Hasta (filtros)",
+    "Cualquier fecha",
+    "01/01 y 31/12 del año en curso",
+    "Filtran la lista por la fecha «Vigente desde»."
+   ],
+   [
+    "Estado",
+    "TODOS, ACTIVO, FINALIZADO, ANULADO",
+    "TODOS",
+    "Filtra la lista y los indicadores."
+   ],
+   [
+    "Empleado *",
+    "Empleados que no están de baja",
+    "El primero de la lista",
+    "A quién se le descuenta."
+   ],
+   [
+    "Tipo *",
+    "PENSIÓN ALIMENTICIA / OTRO EMBARGO",
+    "PENSIÓN ALIMENTICIA",
+    "Al cambiarlo, el tope pasa a 50 % (pensión) o 10 % (otro)."
+   ],
+   [
+    "Forma *",
+    "Monto fijo mensual / % de lo devengado",
+    "Monto fijo mensual",
+    "Cómo se calcula el descuento; en % el valor no pasa de 100."
+   ],
+   [
+    "Valor (Q o %) *",
+    "Mayor que cero",
+    "Vacío",
+    "Quetzales al mes o porcentaje, según la forma."
+   ],
+   [
+    "Tope % de lo devengado",
+    "1 a 50 en pensión; 1 a 100 en otros",
+    "50",
+    "Límite del descuento sobre lo devengado; nunca se descuenta más de lo disponible."
+   ],
+   [
+    "Monto total a descontar",
+    "Número / vacío",
+    "Sin límite",
+    "Si lo escribes es el saldo, que baja al pagar cada planilla."
+   ],
+   [
+    "Juzgado * / Expediente *",
+    "Texto de hasta 120 / 40 caracteres",
+    "Vacíos",
+    "Datos de la orden judicial; obligatorios."
+   ],
+   [
+    "Beneficiario / DPI del beneficiario",
+    "Texto de hasta 120 / 20 caracteres",
+    "Vacíos",
+    "A quién se paga lo descontado."
+   ],
+   [
+    "Vigente desde * / Hasta (opcional)",
+    "Fechas",
+    "Hoy / vacío",
+    "Período del embargo; «Finalizar» pone la fecha «Hasta» de hoy si estaba vacía."
+   ]
   ],
   "campos": [
    [
@@ -10305,6 +10768,74 @@
      ]
     ]
    }
+  ],
+  "parametros": [
+   [
+    "Desde / Hasta (filtros)",
+    "Cualquier fecha",
+    "01/01 del año y hoy",
+    "Filtran la lista por la fecha de ingreso de la orden."
+   ],
+   [
+    "Estado",
+    "TODOS, ABIERTA, TERMINADA, ENTREGADA, ANULADA",
+    "TODOS",
+    "Filtra la lista y los indicadores; una orden nueva nace ABIERTA."
+   ],
+   [
+    "Ingreso * / Entrega",
+    "Fechas",
+    "Hoy / vacía",
+    "Fecha en que se recibe el trabajo y fecha de entrega si ya se conoce."
+   ],
+   [
+    "Técnico 1 * / Técnico 2",
+    "Empleados activos de unidad o puesto «Técnico»",
+    "Vacíos",
+    "El técnico 2 no puede repetir al técnico 1."
+   ],
+   [
+    "Motivo del trabajo",
+    "Montaje, Servicio, Reparación, Garantía, Emergencia",
+    "Servicio",
+    "Clasificación del trabajo."
+   ],
+   [
+    "Tarifa",
+    "A / B",
+    "A",
+    "A: ciudad en horario normal; B: después de las 6:00 p. m. o fuera de la ciudad."
+   ],
+   [
+    "Hora inicio / Hora salida",
+    "Horas",
+    "Vacías",
+    "Se imprimen en la orden."
+   ],
+   [
+    "Unidad de los materiales",
+    "UNIDAD, PIEZA, JUEGO, METRO, LITRO, GALÓN, LIBRA, KILO, HORA, SERVICIO, GLOBAL (o la que escribas)",
+    "Vacía",
+    "Se sugiere al escribir cada línea; el valor de cada línea suma al «Total»."
+   ],
+   [
+    "Adjuntos",
+    "PDF, JPG, PNG o WEBP de hasta 10 MB",
+    "Sin archivo",
+    "Factura y orden firmada; se pueden completar aun con la orden ENTREGADA."
+   ],
+   [
+    "Número inicial (Configuración)",
+    "Entero desde 1",
+    "1",
+    "Para seguir el talonario en papel: las órdenes nuevas toman el mayor entre este número y la última orden + 1."
+   ],
+   [
+    "Tarifas / Condiciones / Copias (Configuración)",
+    "Texto, una línea por elemento",
+    "Textos de ejemplo del sistema",
+    "Salen en el PDF; en las condiciones, {empresa} se cambia por el nombre de la empresa."
+   ]
   ],
   "campos": [
    [
@@ -12010,7 +12541,7 @@
       "Ordinarios / Extras / Bonificación / Otros ingresos / Total ingresos",
       "Columna",
       "4,000.00 · 200.00 · 250.00",
-      "Ingresos calculados por el motor."
+      "Ingresos calculados por el motor. En el Excel y el PDF la columna de otros ingresos se titula «Otros ing.»."
      ],
      [
       "IGSS / ISR / Préstamos / Otros desc. / Líquido",

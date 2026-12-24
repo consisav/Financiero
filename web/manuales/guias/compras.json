@@ -1082,21 +1082,24 @@
  },
  "carga-facturas-sat": {
   "puntos": [
-   "Carga el archivo de facturas recibidas del portal de la SAT (.xls, .xlsx o .csv de «Consulta de DTE») con las columnas «Clasificación» y «Cuenta», y genera las compras o los documentos de caja chica.",
-   "Pantalla compacta: arriba el título, los pasos (1 Cargar archivo, 2 Revisar y clasificar, 3 Generar facturas) y la carga; luego el archivo, el destino (Compras o Caja chica) y las instrucciones; los indicadores van junto a los filtros y la tabla ocupa el resto del alto con encabezado fijo.",
-   "Cada factura desplegada muestra su «Detalle contable»: el sistema lo propone (gasto o inventario, IVA y proveedor) y se puede cambiar por factura; una factura con detalle que no cuadra no se genera."
+   "Carga el archivo de facturas recibidas del portal de la SAT (.xls, .xlsx o .csv de «Consulta de DTE») de {empresa} y genera las compras o los documentos de una subcaja de caja chica.",
+   "Antes de cargar se indican el «Mes y año» contable y el «Destino». Con «Caja chica» también la «Sucursal», la «Transacción» de esa sucursal, la «Caja» y la «Subcaja». Si en Parámetros de cargas (Integraciones SAT › Catálogos › Parámetros) el destino es caja chica, la carga nueva ya viene con él y con la caja elegida.",
+   "El sistema propone la clasificación y la cuenta de cada factura (las de la última factura del mismo NIT) y su detalle contable, con la transacción y las cuentas de Parámetros de cargas. Con «Aplica varias cuentas contables» la tabla permite repartir la base de cada factura en varias cuentas de gasto.",
+   "Cada factura desplegada muestra su «Detalle contable»: se puede cambiar por factura; una factura con detalle que no cuadra no se genera."
   ],
   "pasos": [
    "Entra a Compras › Procesos › Procesos › Carga Facturas SAT y elige la «Empresa» ({empresa}).",
-   "Descarga de «Consulta de DTE» en la Agencia Virtual de la SAT las facturas recibidas sin cambiar sus columnas; si quieres, agrega al final «Clasificación» (siglas) y «Cuenta» (contable).",
-   "Presiona «Cargar archivo» (u «Otro archivo» si la carga ya tiene uno) y elígelo; una factura ya cargada (misma autorización) solo se actualiza.",
-   "Revisa los indicadores (Documentos, Total vigente, IVA y Sin clasificar o sin cuenta) y filtra con Todas, Pendientes, Sin clasificar, Detalle editado, Generadas, Anuladas o Con aviso; «Buscar» encuentra por proveedor, NIT, serie o número.",
-   "En cada fila elige la «Clasificación» y la «Cuenta contable» (se proponen para las demás pendientes del mismo NIT).",
+   "Descarga de «Consulta de DTE» en la Agencia Virtual de la SAT las facturas recibidas sin cambiar sus columnas. Si quieres, agrega al final «Clasificación» (siglas) y «Cuenta» (contable) y, para repartir el gasto, «Cuenta gasto 1» a «Cuenta gasto 4», «Valor 1» a «Valor 4», «Cuenta diferencia» y «Valor diferencia».",
+   "Para una carga nueva revisa la banda del archivo: elige el «Mes y año *» contable (viene el mes actual) y el «Destino»: «Compras» o «Caja chica».",
+   "Con «Caja chica» escribe la «Sucursal *» (número entero 1, 2, 3…) y elige la «Transacción *»: solo salen las transacciones de esa sucursal (se numeran en Contabilidad › Catálogos › Objetos contables › Transacciones); si la sucursal tiene una sola, queda elegida. Después elige la «Caja» y la «Subcaja»; el «Período» sale de la subcaja.",
+   "Presiona «Cargar archivo» (u «Otro archivo» si la carga ya tiene uno) y elígelo. Con caja chica, si falta la sucursal o la transacción sale «Indica la sucursal y la transacción de la carga antes de cargar el archivo.»; si la sucursal no tiene transacciones, el aviso dice que se las asignes. Una factura ya cargada (misma autorización) solo se actualiza.",
+   "Revisa los indicadores (Documentos, Total vigente, IVA y Sin clasificar o sin cuenta) y filtra con Todas, Pendientes, Sin clasificar, Detalle editado, Generadas, Anuladas, Con distribución o Con aviso; «Buscar» encuentra por proveedor, NIT, serie o número. Con caja chica, la franja «Aplicada en» muestra en qué cajas y subcajas están las facturas de la carga.",
+   "En cada fila elige la «Clasificación» y la «Cuenta contable» (escribe el código o elige de la lista). Si la cuenta no existe como cuenta de movimiento del catálogo de la empresa, sale «La cuenta … no existe como cuenta de movimiento en el catálogo de la empresa …», el campo se marca en rojo unos segundos y vuelve la cuenta anterior.",
    "Para clasificar varias a la vez márcalas (o todas con la casilla del encabezado), elige «Clasificación…» y «Cuenta contable…» y presiona «Aplicar a seleccionadas».",
-   "Despliega una factura para ver su «Detalle contable»: cambia cuenta, «Débito», «Crédito» o «Centro de costo», agrega con «Línea» o quita líneas y presiona «Guardar detalle» cuando diga «Cuadra»; «Volver a la propuesta» descarta lo editado.",
-   "Elige el «Destino»: «Compras» o «Caja chica» con su «Caja» y «Subcaja» (el período sale de la subcaja).",
-   "Presiona «Generar facturas»: se crean las compras con su detalle contable (el guardado o el propuesto) o los documentos de la subcaja; las anuladas, las notas y las que no cuadran no se generan.",
-   "Si te equivocaste usa «Reversar facturas» (sin partida, pagos ni subcaja liquidada) y luego «Reversar» la carga; «Nueva carga» empieza otra."
+   "Si Parámetros de cargas tiene encendido «Aplica varias cuentas contables» y la carga va a caja chica, la tabla trae «Cuenta general» y, por cada «Gasto 1» a «Gasto 4» y «Diferencia», una casilla de cuenta y otra de valor (con el nombre de la cuenta debajo). La cuenta general lleva el resto de la base. El reparto no puede pasar de la base de la factura («La distribución (Q …) pasa de la base de la factura (Q …).») y las cuentas que no existen se rechazan igual. Sin cuenta general, la cuenta de «Gasto 1» es la cuenta contable de la factura. El filtro «Con distribución» muestra solo estas facturas.",
+   "Despliega una factura para ver su «Detalle contable»: lo propone el sistema con la transacción y las cuentas de Parámetros de cargas (gasto o inventario, IVA y proveedor o caja chica). Cambia cuenta, «Débito», «Crédito» o «Centro de costo», agrega con «Línea» o quita líneas y presiona «Guardar detalle» cuando diga «Cuadra»; «Volver a la propuesta» descarta lo editado.",
+   "Presiona «Generar facturas»: se crean las compras con su detalle contable (el guardado o el propuesto) o los documentos de la subcaja; las anuladas, las notas y las que no cuadran no se generan. Con caja chica, si la carga no tiene transacción sale «Indica la sucursal y la transacción de la carga antes de generar las facturas.». El aviso dice cuántas se generaron, cuántas ya existían, cuántas se omitieron o tuvieron error (se filtran con «Con aviso»).",
+   "Si te equivocaste usa «Reversar facturas» (sin partida, pagos ni subcaja liquidada) y luego «Reversar» la carga; «Nueva carga» empieza otra. En una carga sin generar, «Usar» en «Aplicada en» asigna una subcaja donde ya están las facturas."
   ],
   "resultado": {
    "titulo": "Resultado · Facturas generadas de la carga",
@@ -1186,6 +1189,12 @@
       "Archivo cargado, cantidad, fecha y usuario."
      ],
      [
+      "Migrada",
+      "Marca",
+      "Migrada · Mes contable Noviembre {anio}",
+      "Aparece en cargas que vienen del sistema anterior, con su mes contable, transacción, póliza y usuario."
+     ],
+     [
       "Cargar archivo / Otro archivo",
       "Archivo",
       ".xls, .xlsx o .csv",
@@ -1209,6 +1218,12 @@
     "grupo": "Destino",
     "filas": [
      [
+      "Mes y año *",
+      "Mes",
+      "2026-11",
+      "Mes contable de la carga; en una carga nueva viene el mes actual. No se cambia después de generar."
+     ],
+     [
       "Compras",
       "Opción",
       "Elegida",
@@ -1221,6 +1236,18 @@
       "Las facturas se registran como documentos de una subcaja."
      ],
      [
+      "Sucursal *",
+      "Número",
+      "1",
+      "Número de la sucursal de las facturas (entero mayor que cero); solo con caja chica."
+     ],
+     [
+      "Transacción *",
+      "Lista",
+      "{transaccion} · 1015",
+      "Transacciones de la sucursal indicada; propone el detalle contable. Se activa al indicar la sucursal; si no hay, dice «Sin transacciones de la sucursal n»."
+     ],
+     [
       "Caja",
       "Lista",
       "01 · Caja chica administración",
@@ -1230,13 +1257,36 @@
       "Subcaja",
       "Lista",
       "Subcaja 46",
-      "Periodo de la caja (no liquidado)."
+      "Periodo de la caja (no liquidado); se activa al elegir la caja."
      ],
      [
       "Período",
       "Indicador",
       "Noviembre {anio}",
       "Mes y año de la subcaja elegida."
+     ]
+    ]
+   },
+   {
+    "grupo": "Aplicada en (solo caja chica)",
+    "filas": [
+     [
+      "Aplicada en",
+      "Indicador",
+      "Caja 1 · Subcaja 46 · Noviembre {anio} · Abierta",
+      "Cajas y subcajas donde están las facturas de la carga, con facturas y total."
+     ],
+     [
+      "Usar",
+      "Botón",
+      "",
+      "Asigna a la carga la subcaja donde ya están las facturas (carga sin generar; administrador)."
+     ],
+     [
+      "Resumen",
+      "Indicador",
+      "12 en compras · 3 sin registrar",
+      "Cuántas facturas están en compras y cuántas sin ubicar."
      ]
     ]
    },
@@ -1273,7 +1323,7 @@
     "grupo": "Revisión",
     "filas": [
      [
-      "Todas / Pendientes / Sin clasificar / Detalle editado / Generadas / Anuladas / Con aviso",
+      "Todas / Pendientes / Sin clasificar / Detalle editado / Generadas / Anuladas / Con distribución / Con aviso",
       "Pestaña",
       "Pendientes 12",
       "Filtros de la tabla; solo aparecen los que tienen facturas."
@@ -1315,10 +1365,10 @@
       "Clasificación de compras."
      ],
      [
-      "Cuenta contable",
+      "Cuenta contable (Cuenta general)",
       "Campo",
       "Inventario — 1.1.3.01",
-      "Cuenta de movimiento."
+      "Cuenta de movimiento; si no existe en el catálogo de la empresa se rechaza y vuelve la anterior. Con varias cuentas la columna se llama «Cuenta general»."
      ],
      [
       "Estado",
@@ -1366,6 +1416,41 @@
       "Botón",
       "",
       "Desmarca todas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Distribución en varias cuentas",
+    "filas": [
+     [
+      "Distribución de los gastos por varias cuentas contables",
+      "Encabezado",
+      "",
+      "Grupo de columnas que aparece con caja chica y «Aplica varias cuentas contables» en Parámetros de cargas."
+     ],
+     [
+      "Gasto 1 · Gasto 2 · Gasto 3 · Gasto 4",
+      "Cuenta y valor",
+      "6101002 · 1,010.00",
+      "Cuenta de movimiento y valor de cada gasto, con el nombre de la cuenta debajo; no pueden ser negativos."
+     ],
+     [
+      "Diferencia",
+      "Cuenta y valor",
+      "",
+      "Cuenta y valor de la diferencia; el valor puede ser negativo."
+     ],
+     [
+      "Resumen en la fila",
+      "Indicador",
+      "Gral. 2,500.00 · 2 1,010.00 · 3 500.00",
+      "La cuenta general con el resto de la base y las cuentas del reparto; la distribución que traía el sistema anterior se ve atenuada."
+     ],
+     [
+      "Totales del pie",
+      "Monto",
+      "",
+      "Suma de cada columna de valor de las facturas vigentes."
      ]
     ]
    },
@@ -1462,8 +1547,38 @@
    [
     "Destino",
     "Compras / Caja chica",
-    "Compras",
+    "El de Parámetros de cargas (Compras si no hay)",
     "Define si se crean compras o documentos de una subcaja; no se cambia después de generar."
+   ],
+   [
+    "Mes y año",
+    "Mes contable",
+    "Mes actual",
+    "Mes al que corresponde la carga; es obligatorio."
+   ],
+   [
+    "Sucursal y transacción",
+    "Número de sucursal · transacción de esa sucursal",
+    "Vacío",
+    "Obligatorias con caja chica antes de cargar el archivo; la transacción propone las cuentas del detalle. Si la sucursal no tiene transacciones, se les asigna su número en Objetos contables › Transacciones."
+   ],
+   [
+    "Aplica varias cuentas contables",
+    "Parámetro de cargas: Sí / No",
+    "No",
+    "Con Sí y caja chica, la tabla reparte la base en Gasto 1 a 4 y Diferencia; el alcance puede ser la empresa o todo el grupo corporativo."
+   ],
+   [
+    "Cuentas",
+    "Cuentas de movimiento del catálogo de la empresa",
+    "—",
+    "Una cuenta que no existe o que agrupa a otras se rechaza y se conserva la anterior."
+   ],
+   [
+    "Parámetros de cargas",
+    "Destino, caja, transacción y cuentas por omisión",
+    "Los de la empresa",
+    "Se usan cuando la transacción, la caja o el proveedor no traen su cuenta; el orden de la transacción es: proveedor, parámetros, caja y Parámetros de compras."
    ],
    [
     "Clasificación",
@@ -1496,7 +1611,7 @@
     "El guardado se usa al generar la compra y debe cuadrar; sin guardar se usa la propuesta (cuenta de la factura, IVA y proveedor)."
    ]
   ],
-  "nota": "En Facturación/Ventas la misma pantalla trabaja con las facturas emitidas y las contabiliza en una sola póliza por carga («Generar póliza» / «Reversar póliza»).",
+  "nota": "En Facturación/Ventas la misma pantalla trabaja con las facturas emitidas y las contabiliza en una sola póliza por carga («Generar póliza» / «Reversar póliza»); no tiene mes y año, destino, sucursal ni distribución. Las cargas que vienen del sistema anterior llevan la marca «Migrada» con su mes contable, transacción y póliza; la distribución que traían se ve en la fila y se usa al contabilizar cuando ya se instaló.",
   "ejemplo": {
    "titulo": "Ejemplo · Detalle contable de la factura A-4521",
    "columnas": [
@@ -1541,7 +1656,7 @@
     "4,491.20",
     ""
    ],
-   "nota": "Base 4,491.20 ÷ 1.12 = 4,010.00 e IVA 481.20. Códigos de cuenta ilustrativos."
+   "nota": "Base 4,491.20 ÷ 1.12 = 4,010.00 e IVA 481.20. Con varias cuentas, la misma base puede repartirse en caja chica: cuenta general 2,500.00 + Gasto 2 1,010.00 + Gasto 3 500.00 = 4,010.00. Códigos de cuenta ilustrativos."
   },
   "voz": "Carga de facturas SAT de {empresa}: cincuenta y seis facturas vigentes por noventa y ocho mil cuatrocientos cincuenta quetzales; tres quedan sin clasificar o sin cuenta y no se generarán hasta completarlas."
  },
@@ -5210,13 +5325,16 @@
   "puntos": [
    "Ingreso completo de la compra en una sola pantalla: a la izquierda los totales (moneda, cambio, descuentos, subtotal, total, base, IVA y saldo) y cuatro paletas plegables —Proveedor, Documento, Desglose fiscal y Retención— que, cerradas, muestran un resumen; a la derecha el detalle ocupa todo el alto.",
    "Pestañas según la clasificación: de bienes (Artículos, Abonos, Contabilidad…) o varias (Compras varias, Detalle contable, Doctos. a liquidar…), más Otras funciones e integración, Órdenes de compra y Listado.",
-   "En Artículos, el lector de código de barras y el buscador agregan el producto con su último costo; si ya está en la compra, cada lectura le suma 1. Un código que no existe entra como línea amarilla para crear el producto."
+   "En Artículos, el lector de código de barras y el buscador agregan el producto con su último costo; si ya está en la compra, cada lectura le suma 1. Un código que no existe entra como línea amarilla para crear el producto.",
+   "Cada compra tiene un destino: «Mercadería para la venta» (por omisión) o «Activo fijo». En una compra de activo fijo el costo va a la cuenta de activos fijos y, al guardar, se abre la ficha del activo con los datos de la compra para darlo de alta.",
+   "Una retención registrada rebaja el «Saldo» de la compra y aparece como renglón «Retención» en los abonos; la contabilización la saca de la cuenta por pagar y la lleva a la cuenta de retenciones."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Ingreso de compras y elige la «Empresa» ({empresa}).",
    "Presiona «Nueva»: se abre la paleta «Proveedor».",
    "Escribe el «Proveedor *» (código, NIT o nombre, ej. {proveedor}): se llenan régimen, días de crédito, forma de pago, bodega y transacción; revisa «Bodega», «Régimen ISR», «Clasificación», «Tipo de operación», «Rubro» y «Descripción».",
    "Abre la paleta «Documento»: elige «Tipo de documento», «Presentación» y «Año» y escribe «# Serie», «# Documento *» y «Fecha *».",
+   "Elige el destino de la compra en «Destino de la compra»: «Mercadería para la venta» (con Artículos e inventario) o «Activo fijo». Con activo fijo no se cargan artículos al inventario (quita la marca «Inv?» de los artículos si la tienen).",
    "En la misma paleta revisa «Días de crédito» y «Fecha de pago» (o marca «Pago inmediato») y marca «Original recibida» si ya tienes la factura física.",
    "En los totales de arriba ajusta «Moneda» y «Cambio» si aplica y escribe el «Total *» y los «Descuentos».",
    "Si aplica, abre «Desglose fiscal» (galones, exento, G. N. D., INGUAT, DAI…) y «Retención» (marca «¿Retención?» y escribe formulario, valor y fecha).",
@@ -5225,8 +5343,9 @@
    "Si una lectura sale como línea amarilla «No existe», presiona «Crear producto» en esa línea, escribe el nombre y luego su costo.",
    "Si no es de bienes, en «Compras varias» agrega líneas con «Línea» o usa «Usar el detalle como total».",
    "En «Detalle contable» / «Contabilidad» revisa la «Transacción» y la «Cuenta por pagar (proveedor)» y presiona «Contabilizar»; en «Otras funciones, integración» elige la «Forma de pago» y las cuentas de pago.",
-   "Presiona «Registrar compra»; luego «Cargar inventario» (bienes), «Contraseña» de pago y «Generar partida».",
-   "La compra queda por pagar en Caja y Bancos (botón «Pagar»); «Anular compra» la deja sin efecto si no tiene pagos."
+   "Presiona «Registrar compra»; en una compra de activo fijo sin activos, se abre en Activos fijos › Altas la ficha del activo con los datos de la compra (cuando ya hay activos, «Dar de alta el activo» u «Otro activo» lo hace mientras quede costo sin IVA por registrar). En las de mercadería sigue «Cargar inventario» (bienes), «Contraseña» de pago y «Generar partida».",
+   "La compra queda por pagar en Caja y Bancos (botón «Pagar»); «Anular compra» la deja sin efecto si no tiene pagos.",
+   "Para una compra de activo fijo ya registrada, los activos dados de alta aparecen como enlaces (código) bajo el destino y abren la ficha del activo; si quedó costo sin dar de alta, presiona «Dar de alta el activo» (o «Otro activo»)."
   ],
   "campos": [
    [
@@ -5258,6 +5377,11 @@
     "Días de crédito",
     "30",
     "Fecha de pago = fecha + días."
+   ],
+   [
+    "Destino de la compra",
+    "Activo fijo",
+    "Mercadería para la venta o Activo fijo."
    ]
   ],
   "ejemplo": {
@@ -5514,6 +5638,41 @@
       "Casilla",
       "Sí",
       "Factura original recibida."
+     ],
+     [
+      "Destino de la compra",
+      "Opción",
+      "Mercadería para la venta",
+      "«Mercadería para la venta» o «Activo fijo»; con activo fijo, el costo de la compra va a la cuenta de activos fijos de la integración contable."
+     ]
+    ]
+   },
+   {
+    "grupo": "Destino de la compra y alta del activo",
+    "filas": [
+     [
+      "Mercadería para la venta / Activo fijo",
+      "Opciones",
+      "Activo fijo",
+      "Destino de la compra; solo se cambia mientras se registra o modifica."
+     ],
+     [
+      "Activos dados de alta",
+      "Enlaces",
+      "AF-0012",
+      "Hasta tres códigos de los activos dados de alta con la compra (y «+n» si hay más); abren Activos fijos › Altas."
+     ],
+     [
+      "Dar de alta el activo / Otro activo",
+      "Botón",
+      "",
+      "Abre la ficha del activo con los datos de la compra (solo administradores, compra activa y mientras quede costo sin IVA por registrar)."
+     ],
+     [
+      "Al guardar (activo fijo sin activos)",
+      "Aviso",
+      "Se abre la ficha del activo",
+      "Tras registrar la compra se abre el alta del activo con la compra ligada."
      ]
     ]
    },
@@ -5607,7 +5766,7 @@
       "Saldo",
       "Indicador",
       "Q 4,491.20",
-      "Neto pendiente de pago."
+      "Neto de la compra menos lo pagado y menos la retención registrada."
      ]
     ]
    },
@@ -5761,6 +5920,12 @@
       "Pestaña",
       "25",
       "Listado con los filtros."
+     ],
+     [
+      "Liquidaciones (sist. anterior): Valor liquidado / Movimiento en el sistema",
+      "Tabla",
+      "Q 2,000.00",
+      "En «Liquidaciones (sist. anterior)»: Docto., Tipo, Cuenta bancaria, Cheque, Nota, «Valor liquidado», Valor MI, Usuario y Fecha, con el total liquidado; debajo, «Cheques y notas del banco que la liquidaron» (Tipo, Cuenta bancaria, Número, Liquidación, Tipo docto., «Valor liquidado» y «Movimiento en el sistema», el documento de Bancos que lo respalda)."
      ]
     ]
    },
@@ -6038,9 +6203,15 @@
     "Código de barras › código de producto › código interno",
     "—",
     "Orden en que se busca el producto leído; el lector debe trabajar en modo teclado y enviar Enter."
+   ],
+   [
+    "Destino de la compra",
+    "Mercadería para la venta · Activo fijo",
+    "Mercadería para la venta",
+    "Con activo fijo el costo va a la cuenta de activos fijos y la compra no entra al inventario; con activos ya dados de alta no puede pasar a mercadería."
    ]
   ],
-  "nota": "Una compra registrada abre con las paletas plegadas para dejar más líneas a la vista; «Modificar» abre de nuevo la paleta Proveedor."
+  "nota": "Una compra registrada abre con las paletas plegadas para dejar más líneas a la vista; «Modificar» abre de nuevo la paleta Proveedor. Una compra con activos fijos dados de alta no puede volver a mercadería, y al anularla el aviso indica que esos activos no se eliminan."
  },
  "consultar-compras": {
   "puntos": [

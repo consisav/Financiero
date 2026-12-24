@@ -11037,3 +11037,16 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .af-asg-b :is(input[type=search], select) { height: 32px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel, #fff); font-size: 13px; }
 @media (max-width: 1250px) { .af-asg .af-dos { grid-template-columns: 1fr; } .af-asg .af-lista { height: auto; } }
 .af-asg .af-ficha tbody :is(input:not([type=checkbox]), select) { height: 30px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 7px; background: var(--panel, #fff); } .af-asg .af-ficha tbody select { min-width: 98px; }
+
+/* Manual · Ejemplo de la empresa */
+.mm-oculto { position: fixed; left: -4000px; top: 0; width: 1500px; height: 900px; overflow: hidden; visibility: hidden; pointer-events: none; }
+.mm-ej-t { display: flex; gap: 6px; align-items: center; margin: 10px 0 4px; font-size: 14px; } .mm-ej th:nth-child(1) { width: 24%; } .mm-ej th:nth-child(2) { width: 32%; } .mm-ej .mm-valor { color: var(--acento); font-weight: 600; }
+.mm-t-empresa .mm-tabla { overflow-x: auto; }
+@media (min-width: 1200px) { .mm-t-empresa [data-ejemplo] { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; } .mm-ej-b { min-width: 0; } .mm-ej-b.ancho { grid-column: 1 / -1; } }
+/* Manual en pantallas grandes: ventana más ancha y páginas compactas para que quepan sin desplazarse. */
+@media (min-width: 1400px) and (min-height: 800px) {
+  .mm-fondo { padding: 10px; } .mm-visor { width: min(1840px, 100%); height: 100%; gap: 6px; padding: 10px 14px; }
+  .mm-dia { padding: 14px 26px; } .mm-dia h2 { font-size: 24px; } .mm-dia header { padding-bottom: 8px; } .mm-dia header p { font-size: 13px; } .mm-cuerpo { padding-top: 10px; } .mm-dia footer { padding-top: 6px; }
+  .mm-dia:not(.mm-t-portada):not(.mm-t-concepto) .mm-cuerpo { font-size: 14px; line-height: 1.4; } .mm-dia .mm-cuerpo li { margin: 5px 0; } .mm-dia .mm-tabla td { padding: 4px 10px; } .mm-dia .mm-tabla th { padding: 5px 10px; } .mm-dia .mm-tabla { font-size: 13.5px; }
+  .mm-faq details { margin: 4px 0; padding: 5px 12px; } .mm-faq summary { font-size: 14px; } .mm-faq p { margin: 3px 0 0; font-size: 13.5px; } .mm-faq-ir { margin-top: 0; }
+}

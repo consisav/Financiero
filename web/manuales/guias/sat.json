@@ -658,6 +658,266 @@
    ]
   ]
  },
+ "sat-parametros-cargas": {
+  "puntos": [
+   "Reglas de la Carga Facturas SAT de compras de {empresa}: a dónde van las facturas cargadas (compras directas o una caja chica), si estas reglas valen también para las sucursales y qué cuentas contables se usan.",
+   "La pantalla tiene tres bloques: «Destino de las facturas cargadas», «Alcance» y «Cuentas contables que aplican». Cada carga nueva propone lo que se guarda aquí y en la carga se puede cambiar.",
+   "Con «Aplica varias cuentas contables», cada factura que va a caja chica reparte su gasto en varias cuentas (gasto 1 a 4 y diferencia)."
+  ],
+  "pasos": [
+   "Entra a Integraciones SAT › Catálogos › Parámetros › Parámetros de cargas y elige la «Empresa» ({empresa}). La banda dice «Sin parámetros todavía» si la empresa no los ha guardado.",
+   "Si la empresa no tiene parámetros propios pero usa los de otra empresa de la organización, aparece el aviso «Esta empresa no tiene parámetros propios: hoy usa los de …». Si guardas aquí, tendrá los suyos.",
+   "En «Destino de las facturas cargadas» elige «Compras directas» (cada factura se registra como compra con su cuenta por pagar) o «Caja chica».",
+   "Con «Caja chica» elige la «Caja chica» o deja «— Se elige en cada carga —». La subcaja (el período) siempre se elige en cada carga.",
+   "Revisa «Cajas chicas con cargas aplicadas»: cada caja muestra cuántas cargas, facturas y qué total tiene; al tocarla se abre su definición en Caja y Bancos.",
+   "En «Alcance» enciende «Aplica a sucursales» si las demás empresas de la organización que no tienen parámetros propios deben usar estos.",
+   "Enciende «Aplica varias cuentas contables» si en la carga a caja chica cada factura debe repartir el gasto en varias cuentas. Elige «Aplica a»: «Esta empresa» o «Todo el grupo corporativo» (todas las empresas de la organización, tengan o no parámetros propios).",
+   "Deja encendido «Consultar la transacción contable» para que la transacción proponga las cuentas, y elige la «Transacción» o deja «— La del proveedor o la de Parámetros de compras —». El orden es: la del proveedor, esta, la de la caja y la de Parámetros de compras.",
+   "En «Cuentas contables que aplican» escribe el código o el nombre de cada cuenta (la lista sugiere las de movimiento del catálogo) y elige el «Centro de costo». Se usan cuando la transacción, la caja o el proveedor no traen la suya.",
+   "Presiona «Guardar» (administrador): sale «Parámetros de cargas guardados». «Descartar» vuelve a lo último guardado. Después carga las facturas en Compras › Procesos › Procesos › Carga Facturas SAT."
+  ],
+  "nota": "Si cambias de empresa con cambios sin guardar, el sistema pregunta «Hay cambios sin guardar en esta empresa. ¿Cambiar de empresa y descartarlos?». Quien no puede editar catálogos ve los datos sin botones ni campos editables. Si falta la tabla en Supabase aparece el aviso de instalar el script 580.",
+  "ejemplo": {
+   "titulo": "Ejemplo · Factura de caja chica repartida en varias cuentas",
+   "columnas": [
+    "Concepto",
+    "Cuenta",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "Gasto 1 (cuenta general)",
+     "6101001 · PAPELERÍA Y ÚTILES",
+     "600.00"
+    ],
+    [
+     "Gasto 2",
+     "6101002 · LIMPIEZA",
+     "300.00"
+    ],
+    [
+     "Gasto 3",
+     "6101003 · MANTENIMIENTO",
+     "100.00"
+    ],
+    [
+     "IVA crédito fiscal",
+     "1010501 · IVA CRÉDITO FISCAL",
+     "120.00"
+    ]
+   ],
+   "totales": [
+    "Total de la factura (caja chica, crédito)",
+    "1010101 · CAJA CHICA",
+    "1,120.00"
+   ],
+   "nota": "La factura FE-7082 es de Q 1,120.00: base Q 1,000.00 + IVA Q 120.00. La distribución del gasto suma la base (600.00 + 300.00 + 100.00 = 1,000.00) y no puede pasar de ella. Las cuentas del ejemplo son ilustrativas."
+  },
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa agrupada por su organización; si solo tienes una se muestra su nombre. Debajo aparece la organización y «empresa conectada» si es la tuya."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "Guardado por {usuario} · {hoy}",
+      "«Cambios sin guardar», «Guardado por … · fecha» o «Sin parámetros todavía»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Descartar",
+      "Botón",
+      "",
+      "Regresa a lo último guardado; solo se habilita si hay cambios (administrador)."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda los parámetros de la empresa (administrador)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Destino de las facturas cargadas",
+    "filas": [
+     [
+      "Compras directas",
+      "Opción",
+      "Marcada",
+      "Cada factura se registra como compra con su cuenta por pagar."
+     ],
+     [
+      "Caja chica",
+      "Opción",
+      "",
+      "Las facturas se registran como documentos de una subcaja."
+     ],
+     [
+      "Caja chica (lista)",
+      "Lista",
+      "1 · {caja}",
+      "Solo con destino «Caja chica»: cajas activas de la empresa o «— Se elige en cada carga —»."
+     ],
+     [
+      "Cajas chicas con cargas aplicadas",
+      "Indicador",
+      "Caja 1 · {caja}: 2 cargas · 14 fact. · Q 9,800.00",
+      "Cada caja con sus cargas, facturas y total; al tocarla abre su definición."
+     ]
+    ]
+   },
+   {
+    "grupo": "Alcance",
+    "filas": [
+     [
+      "Aplica a sucursales",
+      "Interruptor",
+      "No",
+      "Las demás empresas de la organización sin parámetros propios usan estos."
+     ],
+     [
+      "Aplica varias cuentas contables",
+      "Interruptor",
+      "No",
+      "En la carga a caja chica, cada factura reparte el gasto en varias cuentas (gasto 2, 3, 4 y diferencia)."
+     ],
+     [
+      "Aplica a",
+      "Opción",
+      "Esta empresa",
+      "«Esta empresa» o «Todo el grupo corporativo»; solo aparece con el interruptor encendido."
+     ],
+     [
+      "Aviso del grupo",
+      "Indicador",
+      "",
+      "Si el grupo ya la activa, dice «Ya aplica a esta empresa por el grupo corporativo (parámetros de …)»."
+     ],
+     [
+      "Consultar la transacción contable",
+      "Interruptor",
+      "Sí",
+      "La transacción propone las cuentas; apagado, solo se usan las cuentas del tercer bloque."
+     ],
+     [
+      "Transacción",
+      "Lista",
+      "— La del proveedor o la de Parámetros de compras —",
+      "Transacciones de la empresa, en «Compras y gastos» y «Otras transacciones»; se desactiva si no se consulta la transacción."
+     ]
+    ]
+   },
+   {
+    "grupo": "Cuentas contables que aplican",
+    "filas": [
+     [
+      "Gasto / compra (subtotal)",
+      "Campo",
+      "6101001",
+      "Débito por la base de la factura."
+     ],
+     [
+      "IVA crédito fiscal",
+      "Campo",
+      "1010501",
+      "Débito por el IVA de la factura."
+     ],
+     [
+      "IDP / otros impuestos",
+      "Campo",
+      "",
+      "Petróleo, timbre, bomberos, tasa municipal y demás impuestos sin IVA."
+     ],
+     [
+      "Proveedores (compras directas)",
+      "Campo",
+      "2010101",
+      "Crédito por el total cuando la factura va a compras; se ve tenue si el destino es caja chica."
+     ],
+     [
+      "Caja chica (crédito)",
+      "Campo",
+      "1010101",
+      "Crédito por el total cuando la caja no tiene cuenta propia; se ve tenue si el destino es compras."
+     ],
+     [
+      "Centro de costo",
+      "Lista",
+      "— Sin centro —",
+      "Centro de costo de último nivel que se usa en el detalle."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Destino",
+    "Compras directas · Caja chica",
+    "Compras directas",
+    "Define si la carga crea compras o documentos de una subcaja."
+   ],
+   [
+    "Caja chica",
+    "Cajas activas de la empresa · «Se elige en cada carga»",
+    "Vacío",
+    "Solo cuenta con destino «Caja chica»; al guardar con compras directas se borra."
+   ],
+   [
+    "Aplica a sucursales",
+    "Sí · No",
+    "No",
+    "Las empresas de la organización sin parámetros propios usan estos."
+   ],
+   [
+    "Aplica varias cuentas contables",
+    "Sí · No",
+    "No",
+    "En la carga a caja chica la tabla agrega las columnas de cuenta y valor de gasto 1 a 4 y diferencia."
+   ],
+   [
+    "Aplica a (varias cuentas)",
+    "Esta empresa · Todo el grupo corporativo",
+    "Esta empresa",
+    "Con el grupo, vale para todas las empresas de la organización."
+   ],
+   [
+    "Consultar la transacción contable",
+    "Sí · No",
+    "Sí",
+    "Si es No, se ignora la transacción y se usan solo las cuentas de este bloque."
+   ],
+   [
+    "Transacción",
+    "Transacciones no inactivas de la empresa",
+    "Vacío",
+    "Se busca en este orden: proveedor, esta, caja y Parámetros de compras."
+   ],
+   [
+    "Cuentas contables",
+    "Cuentas de movimiento vigentes del catálogo activo",
+    "Vacío",
+    "Una cuenta que no es de movimiento se rechaza con «… no es una cuenta de movimiento del catálogo de la empresa.»."
+   ],
+   [
+    "Permiso",
+    "Puede editar catálogos · solo lectura",
+    "Según el rol",
+    "Sin permiso no se ven «Guardar» ni «Descartar»."
+   ]
+  ],
+  "notaElementos": "En la carga a caja chica, la sucursal y la transacción de la carga se piden en Carga Facturas SAT (ver Obtener Facturas Compras)."
+ },
  "sat-mant-dte": {
   "puntos": [
    "DTE del sistema anterior con emisor, receptor, ítems e impuestos, frases, complementos (cambiaria, exportación, notas), adendas, resultado, anulación e ID FEL. Solo consulta."
@@ -1367,13 +1627,13 @@
       "PDF",
       "Botón",
       "",
-      "Genera el listado en PDF con el encabezado de la empresa."
+      "Genera el catálogo agrupado por tipo con las columnas «Tipo / escenario», «Descripción», «Texto en el DTE» y «Exento IVA / estado»."
      ],
      [
       "Excel",
       "Botón",
       "",
-      "Descarga el mismo listado en Excel."
+      "Descarga el mismo catálogo en Excel con esas columnas."
      ]
     ]
    },
@@ -1432,6 +1692,35 @@
       "Casilla",
       "No",
       "Marca los escenarios de exención del IVA."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del PDF y el Excel",
+    "filas": [
+     [
+      "Tipo / escenario",
+      "Columna",
+      "1 · FRASE DE RETENCIÓN DEL ISR / 2",
+      "En la fila de cada tipo va su código y nombre; en cada escenario, su número."
+     ],
+     [
+      "Descripción",
+      "Columna",
+      "Sujeto a pagos trimestrales",
+      "Descripción del tipo o del escenario."
+     ],
+     [
+      "Texto en el DTE",
+      "Columna",
+      "Sujeto a pagos trimestrales ISR",
+      "Leyenda del escenario."
+     ],
+     [
+      "Exento IVA / estado",
+      "Columna",
+      "No · Activo",
+      "En el tipo dice «Activo» o «Inactivo»; en el escenario, «Sí» o «No» según esté exento de IVA."
      ]
     ]
    }
@@ -1752,6 +2041,336 @@
    ],
    "nota": "La conexión no guarda usuario ni contraseña. El envío espera hasta 60 segundos; si no hay respuesta, usa la consulta antes de volver a certificar."
   }
+ },
+ "sat-mant-errores": {
+  "puntos": [
+   "Bitácora de lo que {empresa} envió al certificador COFIDI: certificar, anular y consultar DTE. Muestra los envíos que dieron error, fueron rechazados o no tuvieron respuesta.",
+   "Cada error se clasifica por «Solución depende de» (Usuario, Cliente, Proveedor, Certificador, SAT, Configuración, Conexión o Por revisar) y trae qué hacer, la respuesta del certificador y el XML enviado. Solo consulta: no reenvía documentos."
+  ],
+  "pasos": [
+   "Entra a Integraciones SAT › Mantenimientos › FEL › Errores FEL y elige la «Empresa» ({empresa}).",
+   "Elige «Desde» y «Hasta»; por omisión van del primer día del mes anterior a hoy.",
+   "Elige el «Estado»: «Errores y rechazos» (por omisión), «Error», «Rechazado», «Sin respuesta» o «Todos los envíos».",
+   "Elige el «Proceso»: «Todos», «Certificar», «Anular» o «Consultar».",
+   "Escribe en la búsqueda un No. interno, NIT, motivo o usuario.",
+   "Revisa los indicadores «Errores», «Rechazados», «Sin respuesta» y «Envíos».",
+   "En «Solución depende de:» toca un botón (por ejemplo «Cliente 3») para ver solo esos errores; tócalo otra vez para quitar el filtro.",
+   "Revisa la tabla: «Fecha», «Documento» (con su proceso), «Total», «Estado», «Motivo del error», «Solución depende de» y «Usuario». Los errores y rechazados se resaltan.",
+   "Toca un envío para abrir su panel: «Diagnóstico» (qué pasó, «Qué hacer», «Mensaje del certificador», «Detalle de la respuesta» y la ficha del envío), «Respuesta del certificador» y «XML enviado». Con «Copiar» llevas el texto al portapapeles.",
+   "Si el estado es «Sin respuesta», consulta primero el documento en COFIDI antes de volver a certificar, para no duplicarlo.",
+   "Corrige la causa que indica el diagnóstico (por ejemplo, el NIT del cliente) y vuelve a certificar desde el documento. Esta pantalla no certifica.",
+   "Presiona «Actualizar» para volver a leer la bitácora y «PDF» o «Excel» para sacar la lista con los mismos filtros."
+  ],
+  "nota": "En pantalla se muestran 600 envíos; el PDF y el Excel llevan todos. El diagnóstico se afina al abrir el envío con la respuesta completa de COFIDI. Si falta la tabla sale el aviso de instalar el script 166 (FEL en línea con COFIDI).",
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Errores FEL · noviembre {anio}",
+   "puntos": [
+    "Estado: errores y rechazos. Indicadores: 1 error, 1 rechazado, 1 sin respuesta, 3 envíos."
+   ],
+   "columnas": [
+    "Fecha",
+    "Documento",
+    "Total",
+    "Estado",
+    "Motivo del error",
+    "Solución depende de",
+    "Usuario"
+   ],
+   "filas": [
+    [
+     "12/11/{anio} 10:15",
+     "FACT FE-7090 · Certificar",
+     "1,120.00",
+     "ERROR",
+     "Los datos del receptor (NIT, CUI o nombre) no son válidos en la SAT.",
+     "Cliente",
+     "{usuario}"
+    ],
+    [
+     "12/11/{anio} 11:02",
+     "FACT FE-7091 · Certificar",
+     "2,240.00",
+     "RECHAZADO",
+     "Hay datos del documento que no cumplen las reglas de la SAT (montos, impuestos, fechas o campos obligatorios).",
+     "Usuario",
+     "{usuario}"
+    ],
+    [
+     "13/11/{anio} 09:40",
+     "NCRE NC-0012 · Certificar",
+     "560.00",
+     "SIN RESPUESTA",
+     "Se envió y COFIDI no respondió.",
+     "Certificador",
+     "{usuario}"
+    ]
+   ],
+   "nota": "Total de los tres envíos: Q 3,920.00 (1,120.00 + 2,240.00 + 560.00). La FE-7090 de Q 1,120.00 (base 1,000.00 + IVA 120.00) se corrige con el NIT del cliente; la NC-0012 se consulta en COFIDI antes de certificarla otra vez."
+  },
+  "voz": "Errores FEL de noviembre: tres envíos con problema, uno por el NIT del cliente, uno rechazado por datos del documento y uno sin respuesta del certificador.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; todo lo que muestra la pantalla es de esta empresa."
+     ],
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "01/10/{anio} · {hoy}",
+      "Rango de la fecha en que se preparó el envío; por omisión del primer día del mes anterior a hoy."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Errores y rechazos",
+      "«Errores y rechazos» (error, rechazado y sin respuesta), «Error», «Rechazado», «Sin respuesta» o «Todos los envíos»."
+     ],
+     [
+      "Proceso",
+      "Lista",
+      "Todos",
+      "«Todos», «Certificar», «Anular» o «Consultar»."
+     ],
+     [
+      "Buscar",
+      "Texto",
+      "FE-7090",
+      "Filtra por No. interno, NIT, motivo, diagnóstico, usuario, tipo o número de envío."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Actualizar",
+      "Botón",
+      "",
+      "Vuelve a leer la bitácora de COFIDI."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Sacan la lista filtrada con todos los envíos, el diagnóstico y el motivo del certificador."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Errores",
+      "Indicador",
+      "1",
+      "Envíos en estado ERROR."
+     ],
+     [
+      "Rechazados",
+      "Indicador",
+      "1",
+      "Envíos que la SAT o el certificador rechazaron."
+     ],
+     [
+      "Sin respuesta",
+      "Indicador",
+      "1",
+      "Se enviaron y COFIDI no contestó."
+     ],
+     [
+      "Envíos",
+      "Indicador",
+      "3",
+      "Total de envíos que cumplen los filtros."
+     ],
+     [
+      "Solución depende de:",
+      "Botones",
+      "Cliente 1",
+      "Cuántos envíos corresponden a cada responsable; sirven de filtro."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha",
+      "Columna",
+      "12/11/{anio} 10:15",
+      "Cuándo se preparó el envío."
+     ],
+     [
+      "Documento",
+      "Columna",
+      "FACT FE-7090 · Certificar",
+      "Tipo y número interno del documento, con el proceso (Certificar, Anular o Consultar)."
+     ],
+     [
+      "Total",
+      "Monto",
+      "1,120.00",
+      "Gran total del documento."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "ERROR",
+      "ERROR, RECHAZADO, SIN RESPUESTA y, con «Todos los envíos», PREPARADO, CERTIFICADO, ANULADO o ENCONTRADO."
+     ],
+     [
+      "Motivo del error",
+      "Columna",
+      "Los datos del receptor…",
+      "Diagnóstico en claro y, debajo, el mensaje original del certificador si es distinto."
+     ],
+     [
+      "Solución depende de",
+      "Indicador",
+      "Cliente",
+      "Quién debe resolverlo."
+     ],
+     [
+      "Usuario",
+      "Columna",
+      "{usuario}",
+      "Quien preparó el envío."
+     ]
+    ]
+   },
+   {
+    "grupo": "Solución depende de",
+    "filas": [
+     [
+      "Usuario",
+      "Responsable",
+      "",
+      "Datos del documento que no cumplen las reglas de la SAT, número interno repetido, documento ya certificado o anulación no válida."
+     ],
+     [
+      "Cliente",
+      "Responsable",
+      "",
+      "NIT, CUI o nombre del receptor no válidos en la SAT."
+     ],
+     [
+      "Proveedor",
+      "Responsable",
+      "",
+      "Datos del proveedor de una factura especial no válidos."
+     ],
+     [
+      "Certificador",
+      "Responsable",
+      "",
+      "COFIDI no respondió, tardó demasiado o falló internamente."
+     ],
+     [
+      "SAT",
+      "Responsable",
+      "",
+      "El servicio de la SAT no está disponible o no validó el documento."
+     ],
+     [
+      "Configuración",
+      "Responsable",
+      "",
+      "Credenciales del emisor ante COFIDI o datos del emisor (establecimiento, afiliación, régimen, frases) que no coinciden con la SAT."
+     ],
+     [
+      "Conexión",
+      "Responsable",
+      "",
+      "No se pudo comunicar con el certificador (internet, DNS o seguridad de la conexión)."
+     ],
+     [
+      "Por revisar",
+      "Responsable",
+      "",
+      "Motivo no reconocido: se revisa la respuesta y el XML."
+     ]
+    ]
+   },
+   {
+    "grupo": "Panel del envío",
+    "filas": [
+     [
+      "Diagnóstico",
+      "Pestaña",
+      "",
+      "Qué pasó, «Qué hacer», «Mensaje del certificador», «Detalle de la respuesta» y la ficha del envío (proceso, documento, tipo DTE, NIT emisor, total, código HTTP, resultado, autorización, serie, número DTE, fechas, usuario y No. de envío)."
+     ],
+     [
+      "Respuesta del certificador",
+      "Pestaña",
+      "",
+      "Texto completo que devolvió COFIDI, o el aviso de que no hubo respuesta."
+     ],
+     [
+      "XML enviado",
+      "Pestaña",
+      "",
+      "XML del DTE tal como se envió, con sangría; si no se generó, lo indica."
+     ],
+     [
+      "Copiar",
+      "Botón",
+      "",
+      "Copia al portapapeles el texto de la pestaña."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra el panel."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Estado",
+    "Errores y rechazos · Error · Rechazado · Sin respuesta · Todos los envíos",
+    "Errores y rechazos",
+    "«Errores y rechazos» incluye también los que no tuvieron respuesta."
+   ],
+   [
+    "Proceso",
+    "Todos · Certificar · Anular · Consultar",
+    "Todos",
+    "Tipo de envío al certificador."
+   ],
+   [
+    "Período",
+    "Desde / Hasta",
+    "Mes anterior a hoy",
+    "Se filtra por la fecha en que se preparó el envío."
+   ],
+   [
+    "Solución depende de",
+    "Usuario · Cliente · Proveedor · Certificador · SAT · Configuración · Conexión · Por revisar",
+    "Todos",
+    "Se calcula leyendo el motivo y la respuesta; el cuadro cuenta sobre lo filtrado sin el responsable."
+   ],
+   [
+    "Límite en pantalla",
+    "600 envíos",
+    "600",
+    "El PDF y el Excel llevan todos."
+   ],
+   [
+    "Permiso",
+    "Consulta",
+    "",
+    "La pantalla solo lee la bitácora; no modifica ni reenvía documentos."
+   ]
+  ],
+  "notaElementos": "Los textos de «Qué hacer» salen del diagnóstico; el PDF y el Excel agregan «HTTP», «Diagnóstico» y «Motivo del certificador»."
  },
  "dte-emitidos": {
   "puntos": [
@@ -3517,13 +4136,16 @@
    "Cálculo de referencia para Declaraguate del mes de {empresa}, en columnas que se eligen en «Impuestos a calcular»: IVA (SAT-2237, o 5 % si es pequeño contribuyente), ISR mensual del régimen simplificado (SAT-1311, 5 % / 7 %), ISR anual sobre utilidades (pago trimestral SAT-1361 y estimado anual SAT-1411) e ISO (SAT-1608, 1 %).",
    "El IVA parte del remanente de meses anteriores (el del último período cerrado, calculado mes a mes si hay meses sin cerrar) antes del débito fiscal. Lo marcado «Comparativo» es del otro régimen de ISR y no suma al total.",
    "Al cerrar el período se guarda la liquidación del IVA y se bloquean las facturas, notas y compras del mes.",
-   "El pago trimestral de ISR resta la cuota de ISO del trimestre; en el estimado anual se restan los pagos trimestrales anteriores registrados como presentados en el Calendario fiscal (si no hay, los calculados) y el ISO acreditable; el ISO que exceda el ISR se muestra como «ISO no acreditable: se deduce como gasto»."
+   "El pago trimestral de ISR resta la cuota de ISO del trimestre; en el estimado anual se restan los pagos trimestrales anteriores registrados como presentados en el Calendario fiscal (si no hay, los calculados) y el ISO acreditable; el ISO que exceda el ISR se muestra como «ISO no acreditable: se deduce como gasto».",
+   "Cada rubro con monto se puede abrir para ver el detalle que lo integra: las facturas, compras, constancias, cuentas contables o el cálculo que suman ese valor, y si cuadra con el rubro."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Liquidación de impuestos y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes» (por omisión el mes anterior) o toca un mes en la barra Ene … Dic.",
    "En «Impuestos a calcular» marca o desmarca IVA, ISR mensual, ISR anual, ISO y Retenciones: cada uno es una columna (la selección se recuerda).",
    "Columna IVA: revisa el «Remanente de meses anteriores», los débitos (ventas gravadas y exentas), los créditos (compras gravadas) y la determinación: débito − crédito − retenciones de IVA recibidas − remanente. Las retenciones recibidas incluyen las de los recibos y las constancias cargadas en Retenciones del período (entre paréntesis, cuántas son).",
+   "Toca un rubro con monto (se reconoce por la lupa y la pista, por ejemplo «12 facturas · 2 notas») o el total de la columna («IVA A PAGAR»): se abre una ventana con el detalle que integra ese valor.",
+   "En la ventana revisa la nota, la tabla con sus grupos, subtotales y total, y el aviso rojo si el detalle no suma lo mismo que el rubro. En «Remanente de meses anteriores» verás mes a mes «Remanente anterior Q», «Débito fiscal Q», «Crédito fiscal Q», «Retenciones IVA Q», «IVA a pagar Q» y «Remanente siguiente Q». Con «PDF» o «Excel» sacas ese detalle y con «Cerrar» (o Esc) vuelves.",
    "Si faltan retenciones presiona «Retenciones»: abre Retenciones del período del mismo mes.",
    "Columna ISR mensual: ingresos del mes sin IVA, 5 % sobre los primeros Q 30,000 y 7 % sobre el excedente, menos el ISR retenido por los clientes.",
    "Columna ISR anual: elige «Cierre contable parcial» o «Renta estimada 8 %» y revisa el pago trimestral (utilidad × 25 % − ISO acreditable) y el estimado de la declaración anual.",
@@ -3749,6 +4371,59 @@
       "Cálculo del otro régimen de ISR; no se paga ni suma al total."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de un rubro (ventana)",
+    "filas": [
+     [
+      "Rubro con lupa",
+      "Botón",
+      "Ventas y servicios gravados · 342 facturas",
+      "Cada renglón o total con valor distinto de cero se abre; la pista dice cuántos documentos, constancias o cuentas lo forman."
+     ],
+     [
+      "Encabezado",
+      "Indicador",
+      "IVA · régimen general · Noviembre {anio}",
+      "Impuesto, mes, nombre del rubro y su monto."
+     ],
+     [
+      "Nota",
+      "Texto",
+      "",
+      "Explica qué incluye el rubro (por ejemplo, las notas de crédito restan y no entran los documentos anulados)."
+     ],
+     [
+      "Aviso de diferencia",
+      "Indicador",
+      "",
+      "Aparece si el detalle no suma lo mismo que el rubro: «El detalle suma … y el rubro es …»."
+     ],
+     [
+      "Tabla del detalle",
+      "Tabla",
+      "",
+      "Según el rubro: documentos (Fecha, Tipo, Serie, Número, NIT, Cliente o Proveedor y sus montos), constancias (Fecha, Origen, Constancia, Documento, Cliente, % ret., Retenido Q), cuentas contables (Cuenta, Nombre, Movimientos, Monto Q) o el cálculo (Concepto, Q); con grupos, subtotales y total."
+     ],
+     [
+      "Remanente de meses anteriores",
+      "Tabla",
+      "",
+      "Mes, Remanente anterior Q, Débito fiscal Q, Crédito fiscal Q, Retenciones IVA Q, IVA a pagar Q y Remanente siguiente Q, con el remanente que llega al mes."
+     ],
+     [
+      "PDF / Excel (ventana)",
+      "Botón",
+      "",
+      "Saca el detalle del rubro con sus parámetros."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana (también con Esc)."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3799,6 +4474,12 @@
     "Régimen sobre utilidades",
     "",
     "Con ISR simplificado la columna muestra «No aplica»; tampoco aplica en los primeros 4 trimestres de operaciones."
+   ],
+   [
+    "Detalle de cada rubro",
+    "Clic en el renglón o en el total de la columna",
+    "Solo con valor distinto de cero",
+    "Abre la ventana con lo que integra el rubro; incluye PDF y Excel propios."
    ]
   ],
   "ejemplo": {
@@ -3832,18 +4513,20 @@
    ],
    "nota": "Ingresos del mes sin IVA 111,991.07 = 125,430.00 ÷ 1.12. Montos ilustrativos."
   },
-  "nota": "Si desmarcas todos los impuestos aparece «Marca al menos un impuesto en «Impuestos a calcular».». Al cerrar, las facturas, notas y compras del mes ya no se pueden modificar; para corregirlas un superadministrador debe «Reabrir» con el motivo (por ejemplo, rectificación de la declaración). Si falta la base de datos aparece «Falta instalar el script 154 (Integraciones SAT) en Supabase.»."
+  "nota": "Si desmarcas todos los impuestos aparece «Marca al menos un impuesto en «Impuestos a calcular».». Al cerrar, las facturas, notas y compras del mes ya no se pueden modificar; para corregirlas un superadministrador debe «Reabrir» con el motivo (por ejemplo, rectificación de la declaración). Si falta la base de datos aparece «Falta instalar el script 154 (Integraciones SAT) en Supabase.». Si el período está cerrado, el detalle del IVA se calcula con los datos de hoy y puede avisar «El rubro se guardó al cerrar el período…» con la diferencia por cambios posteriores."
  },
  "impuestos-regimen": {
   "puntos": [
    "Una tarjeta por cada obligación que vence por el mes elegido según el régimen de Datos del emisor: IVA general o pequeño contribuyente, Libros (Asiste Libros), ISR simplificado mensual, retenciones de ISR e IVA, ISR trimestral e ISO (marzo, junio, septiembre y diciembre) e ISR anual (diciembre).",
-   "Cada tarjeta muestra su formulario, vencimiento, estado, detalle del cálculo y monto a pagar, y permite registrar la presentación en Declaraguate."
+   "Cada tarjeta muestra su formulario, vencimiento, estado, los renglones del cálculo y monto a pagar, y permite registrar la presentación en Declaraguate. Cada renglón con monto abre el detalle que lo integra.",
+   "El ISR trimestral y el ISO se calculan solo con los meses de su trimestre; el ISR anual de diciembre usa todo el año."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Cálculo de impuestos del régimen y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes del período» (por omisión el mes anterior); desde el Calendario fiscal llega con la obligación resaltada.",
    "En «ISR trimestral» elige «Cierre contable parcial» (25 % de la utilidad del trimestre) o «Renta estimada (8 % de ingresos)».",
-   "Revisa cada tarjeta: obligación, formulario, vencimiento, estado, detalle del cálculo y «A pagar».",
+   "Revisa cada tarjeta: obligación, formulario, vencimiento, estado, renglones del cálculo y «A pagar».",
+   "Toca un renglón con monto (lupa y pista, por ejemplo «3 cuentas contables») o «A pagar» para abrir la ventana con el detalle que integra ese valor: documentos, constancias, cuentas contables o el cálculo, con su total y un aviso si no cuadra con el rubro. Tiene «PDF», «Excel» y «Cerrar».",
    "Si falta alguna retención presiona «Retenciones»: abre Retenciones del período del mismo mes.",
    "Presenta en Declaraguate y presiona «Registrar presentación» (administrador): escribe el número de acceso y confirma el monto pagado (propone el calculado).",
    "Genera «PDF» o «Excel» con todas las obligaciones y las firmas del contador y del representante legal."
@@ -3875,7 +4558,7 @@
      "Q 0.00"
     ]
    ],
-   "nota": "Ventas con IVA Q 125,430.00 ÷ 1.12 = 111,991.07; débito 13,438.93. Compras Q 92,300.00 ÷ 1.12 = 82,410.71; crédito 9,889.29. El remanente anterior se toma solo si el mes anterior está CERRADO en Liquidación de impuestos."
+   "nota": "Ventas con IVA Q 125,430.00 ÷ 1.12 = 111,991.07; débito 13,438.93. Compras Q 92,300.00 ÷ 1.12 = 82,410.71; crédito 9,889.29. El remanente anterior es el del último período cerrado, más lo calculado de los meses sin cerrar, igual que en Liquidación de impuestos."
   },
   "elementos": [
    {
@@ -3975,10 +4658,10 @@
       "PRESENTADA, VENCIDA, PRÓXIMA (10 días) o PENDIENTE."
      ],
      [
-      "Detalle del cálculo",
+      "Renglones del cálculo",
       "Columna",
       "Débito fiscal · 48,210.36",
-      "Base, deducciones y tasa de la obligación."
+      "Base, deducciones y tasa de la obligación; los que tienen monto abren su detalle y muestran una pista."
      ],
      [
       "A pagar",
@@ -3999,6 +4682,35 @@
       "Fecha, número de acceso y monto cuando ya se registró la presentación."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de un renglón (ventana)",
+    "filas": [
+     [
+      "Renglón con lupa",
+      "Botón",
+      "Crédito fiscal · IVA de 120 compras",
+      "Abre el detalle que integra el valor."
+     ],
+     [
+      "Tabla del detalle",
+      "Tabla",
+      "",
+      "Documentos (Fecha, Tipo, Serie, Número, NIT, Cliente o Proveedor y montos), constancias, cuentas contables (Cuenta, Nombre, Movimientos, Monto Q) o el cálculo (Concepto, Q), con subtotales y total."
+     ],
+     [
+      "Aviso de diferencia",
+      "Indicador",
+      "",
+      "Si el detalle no suma lo mismo que el renglón: «El detalle suma … y el rubro es …»."
+     ],
+     [
+      "PDF / Excel / Cerrar",
+      "Botón",
+      "",
+      "Sacan el detalle o cierran la ventana (también con Esc)."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4006,7 +4718,7 @@
     "ISR trimestral",
     "Cierre contable parcial · Renta estimada (8 % de ingresos)",
     "Cierre contable parcial",
-    "Cierre: 25 % de la utilidad del trimestre. Estimada: 25 % sobre el 8 % de los ingresos."
+    "Cierre: 25 % de la utilidad del trimestre. Estimada: 25 % sobre el 8 % de los ingresos. Solo se toman los meses del trimestre (en diciembre, octubre a diciembre)."
    ],
    [
     "Régimen de IVA / ISR (Datos del emisor)",
@@ -4040,18 +4752,24 @@
    ],
    [
     "Remanente de IVA",
-    "Del mes anterior cerrado",
+    "Del último período cerrado y, si hay meses sin cerrar, calculado mes a mes",
     "0",
-    "Si el mes anterior no está cerrado se toma 0; para el arrastre completo usa Liquidación de impuestos."
+    "Es el mismo remanente de Liquidación de impuestos; si el mes está cerrado se usa el que se guardó. El detalle del renglón lo muestra mes a mes."
    ],
    [
     "Estado de la tarjeta",
     "PRESENTADA · VENCIDA · PRÓXIMA · PENDIENTE",
     "",
     "PRÓXIMA si vence en 10 días o menos; el indicador «Pendientes» se pone en alerta si alguna ya venció."
+   ],
+   [
+    "Detalle de cada renglón",
+    "Clic en el renglón o en «A pagar»",
+    "Solo con valor distinto de cero",
+    "Abre la ventana con lo que integra el valor."
    ]
   ],
-  "nota": "Este ISR trimestral no resta el ISO; el ISR anual resta los pagos trimestrales y el ISO registrados como presentados. Los cálculos son de referencia: la declaración se presenta en Declaraguate."
+  "nota": "Este ISR trimestral no resta el ISO; el ISR anual resta los pagos trimestrales y el ISO registrados como presentados. En el PDF y el Excel cada renglón lleva una columna «Detalle» con su resumen. Los cálculos son de referencia: la declaración se presenta en Declaraguate."
  },
  "calendario-fiscal": {
   "puntos": [
@@ -5433,11 +6151,15 @@
    "Haz clic en una factura (o en su botón de la columna «Detalle») para ver a la derecha el «Registro de la factura» y las pestañas «Detalle contable» (propuesto, editado en Carga Facturas SAT o de la compra) y «Artículos».",
    "Si el archivo de la SAT no trae los artículos, adjunta en el detalle el XML de la factura (uno, varios o un .zip): se guardan sus productos en la factura con la misma autorización.",
    "Presiona «Guardar n facturas» para guardarlas con todas las columnas del archivo, o «Descartar» para quitar el archivo.",
-   "Después usa «Generar compras en Carga Facturas SAT» para continuar el proceso.",
+   "Con las facturas guardadas, presiona «Generar compras en Carga Facturas SAT»: abre Compras › Procesos › Procesos › Carga Facturas SAT, donde se clasifican las facturas y se generan.",
+   "En la Carga Facturas SAT elige el «Mes y año» contable de la carga y el «Destino»: «Compras» (cada factura se registra como compra con su cuenta por pagar) o «Caja chica».",
+   "Con destino «Caja chica» escribe la «Sucursal» (número 1, 2, 3…) y elige la «Transacción» de esa sucursal (las que tienen ese número en Contabilidad › Objetos contables › Transacciones; si la sucursal tiene una sola, queda elegida). Después elige la «Caja» y la «Subcaja»; el «Período» sale de la subcaja. En una carga nueva a caja chica el sistema pide la sucursal y la transacción antes de cargar el archivo.",
+   "Si en Parámetros de cargas está encendido «Aplica varias cuentas contables», la tabla agrega la «Cuenta general» y las columnas de cuenta y valor «Gasto 1» a «Gasto 4» y «Diferencia», para repartir la base de cada factura en varias cuentas (el reparto no puede pasar de la base). El filtro «Con distribución» muestra solo esas facturas, y «Aplicada en» muestra en qué cajas quedó la carga.",
+   "Presiona «Generar facturas»: se crean las compras (o los documentos de la subcaja) de las facturas ya clasificadas.",
    "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial.",
    "Con facturas guardadas, la descarga guiada queda en una sola barra arriba. Para quitar una carga presiona «Revertir carga», descarga su «Excel» de respaldo y presiona «Revertir» (si ya generó compras o caja chica, esos documentos se quedan y no debes generarlos otra vez)."
   ],
-  "nota": "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras; las anuladas no suman al total ni generan crédito fiscal. Mensajes comunes: «Al archivo le faltan columnas de la SAT: …» (no es la consulta de DTE recibidos), «El archivo no trae facturas debajo de los encabezados.» y «El archivo es de otro receptor (…): no corresponde al NIT …» (el guardado se bloquea).",
+  "nota": "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras; las anuladas no suman al total ni generan crédito fiscal. Mensajes comunes: «Al archivo le faltan columnas de la SAT: …» (no es la consulta de DTE recibidos), «El archivo no trae facturas debajo de los encabezados.» y «El archivo es de otro receptor (…): no corresponde al NIT …» (el guardado se bloquea). La sucursal, la transacción, el mes y año, el destino y la distribución en varias cuentas se piden en Carga Facturas SAT; los valores por omisión de la empresa se guardan en Integraciones SAT › Catálogos › Parámetros › Parámetros de cargas.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -5651,7 +6373,7 @@
       "Generar compras en Carga Facturas SAT",
       "Botón",
       "",
-      "Siguiente paso."
+      "Siguiente paso: abre la carga para elegir mes y año, destino (compras o caja chica), sucursal, transacción, caja y subcaja, y generar."
      ],
      [
       "PDF",
@@ -5736,6 +6458,53 @@
       "Respaldo de todas las facturas de la carga y quitarla."
      ]
     ]
+   },
+   {
+    "grupo": "Siguiente paso · Carga Facturas SAT",
+    "filas": [
+     [
+      "Mes y año",
+      "Mes",
+      "2026-11",
+      "Mes contable de la carga (obligatorio)."
+     ],
+     [
+      "Destino",
+      "Opción",
+      "Caja chica",
+      "«Compras» o «Caja chica»; no cambia después de generar."
+     ],
+     [
+      "Sucursal",
+      "Número",
+      "1",
+      "Número de sucursal de las facturas (entero mayor que cero); solo con caja chica."
+     ],
+     [
+      "Transacción",
+      "Lista",
+      "{transaccion} · 1015",
+      "Transacciones de la sucursal; propone el detalle contable. Se activa al indicar la sucursal."
+     ],
+     [
+      "Caja / Subcaja",
+      "Listas",
+      "1 · {caja} / Subcaja 3",
+      "Caja chica y subcaja (período) donde se aplican las facturas."
+     ],
+     [
+      "Cuenta general · Gasto 1 a 4 · Diferencia",
+      "Columnas",
+      "600.00 · 300.00 · 100.00",
+      "Distribución del gasto por varias cuentas; solo si el parámetro la activa."
+     ],
+     [
+      "Aplicada en",
+      "Indicador",
+      "Caja 1 · Subcaja 3 · 14 fact.",
+      "Cajas y subcajas donde quedaron las facturas de la carga."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5780,6 +6549,24 @@
     "2019 al año actual",
     "Año del mes anterior",
     "Un año fuera de ese rango no se acepta."
+   ],
+   [
+    "Destino de la carga",
+    "Compras · Caja chica",
+    "El de Parámetros de cargas",
+    "Se propone en cada carga nueva y se puede cambiar antes de generar."
+   ],
+   [
+    "Sucursal y transacción",
+    "Número de sucursal · transacción de esa sucursal",
+    "Vacío",
+    "Obligatorias con caja chica; la transacción propone las cuentas del detalle."
+   ],
+   [
+    "Distribución en varias cuentas",
+    "Cuenta y valor de gasto 1 a 4 y diferencia",
+    "Apagada",
+    "Solo con caja chica y con «Aplica varias cuentas contables» en Parámetros de cargas."
    ]
   ],
   "reporte": {
@@ -6430,31 +7217,35 @@
  },
  "retenciones-periodo": {
   "puntos": [
-   "Retenciones de IVA e ISR del mes fiscal de {empresa} en dos columnas: Compras (retenciones efectuadas a proveedores, que se enteran a la SAT) y Ventas (retenciones recibidas de clientes, que se acreditan en la liquidación).",
-   "Toma las retenciones registradas en las compras y en los recibos y constancias de ventas, y las que se cargan desde el archivo de constancias de la Agencia Virtual (descarga guiada en 3 pasos).",
+   "Retenciones de IVA e ISR del mes fiscal de {empresa} en dos segmentos: «Retenciones Compras» (efectuadas a proveedores, que se enteran a la SAT) y «Retenciones Ventas» (recibidas de clientes, que se acreditan en la liquidación).",
+   "Cada segmento es un maestro-detalle: a la izquierda la lista de retenciones con su estado y a la derecha la retención elegida, con su cálculo y su asiento contable. Toma las retenciones de las compras, de los recibos y de las constancias que se cargan desde la Agencia Virtual (descarga guiada en 3 pasos).",
+   "Al cargar o aplicar una constancia, esta rebaja el saldo de su factura (cuenta por pagar o por cobrar). «Contabilizar» genera la partida contable de las constancias aplicadas, y cada retención muestra su número de transacción.",
    "Indicadores con lo que vence: ISR retenido dentro de 10 días hábiles del mes siguiente y IVA retenido (RetenIVA, agentes de retención) dentro de 15 días hábiles."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Retenciones del período y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes» (por omisión el mes anterior) o toca el mes en la barra Ene … Dic del encabezado.",
    "Elige el «Tipo de retención»: «IVA e ISR», «IVA» o «ISR».",
-   "Revisa el encabezado: NIT, si la empresa es «Agente de retención» (ISR, IVA o No), «Régimen ISR» y cuántos documentos hay de compras y de ventas.",
-   "Revisa los indicadores: «Compras · ISR retenido» y «Compras · IVA retenido» con su vencimiento, «Ventas · ISR retenido» (acreditable al ISR), «Ventas · IVA retenido» (resta en la liquidación del IVA) y «A enterar a la SAT (compras)».",
+   "Revisa el encabezado: «Período fiscal», NIT, «Agente de retención» (ISR, IVA o No), «Régimen ISR», «A enterar a la SAT» y «Vence» (ISR a 10 días hábiles; IVA a 15 si es agente de IVA).",
    "Si faltan retenciones, un administrador usa la «Descarga guiada» (solo la ven los administradores): paso 1 «Abrir Agencia Virtual» (consulta de constancias de RetenIVA y Retenciones ISR, emitidas y recibidas; entras con tu usuario, que no se guarda aquí).",
    "Paso 2 «Copiar fechas»: copia el rango del mes (ej. 01/11/{anio} - 30/11/{anio}) para pegarlo en la consulta y descarga el resultado en Excel o CSV.",
    "Paso 3 «Subir archivo»: arrastra o elige el archivo (Excel o CSV) o las constancias en PDF o en foto; puedes elegir varios a la vez. Si todas las filas de un Excel o CSV se reconocen, el sistema pregunta si las carga al período; con «Cancelar» abre la revisión. Las constancias en PDF siempre pasan por la revisión.",
-   "Constancias en PDF: cada hoja con un monto retenido es una constancia. El sistema lee por su rótulo el número de constancia, la fecha, si es de IVA o ISR, el NIT y nombre del agente y del retenido, la serie y número de la factura, la base, el porcentaje y el monto retenido; el «Sentido» sale del NIT de la empresa (si es el agente, Compras; si es el retenido, Ventas). Si la constancia trae el «Detalle de retenciones» (por ejemplo, las liquidaciones de tarjeta con su serie, número, fecha, tarifa, importe y retención), se lee cada renglón, se muestra bajo la constancia en la revisión y se guarda con ella (requiere el script 532); en las columnas del período el documento dice «n liquidaciones» y al tocarlo se abre el detalle. El ojo junto a cada constancia leída de PDF abre el archivo para compararlo; al cargarla, el PDF se guarda con ella (requiere el script 533) y el ojo en las columnas del período lo vuelve a abrir. Si ningún NIT de la constancia es el de la empresa elegida, queda como «OTRA EMPRESA» y no se carga: cámbiate a la empresa de la constancia. Un PDF escaneado se lee con reconocimiento de texto (tarda un poco más).",
+   "Constancias en PDF: cada hoja con un monto retenido es una constancia. El sistema lee por su rótulo el número de constancia, la fecha, si es de IVA o ISR, el NIT y nombre del agente y del retenido, la serie y número de la factura, la base, el porcentaje y el monto retenido; el «Sentido» sale del NIT de la empresa (si es el agente, Compras; si es el retenido, Ventas). Si la constancia trae el «Detalle de retenciones» (por ejemplo, las liquidaciones de tarjeta), se lee cada renglón y se guarda con ella (requiere el script 532); el PDF se guarda con la constancia (requiere el script 533). Si ningún NIT de la constancia es el de la empresa elegida, queda como «OTRA EMPRESA» y no se carga. Un PDF escaneado se lee con reconocimiento de texto (tarda un poco más).",
    "Constancia anulada por el agente retenedor (rótulo o marca de agua «ANULADA»): aparece con estado «ANULADA» y la fecha de anulación si el PDF la trae, y no se carga. Si ya estaba cargada, el aviso indica el archivo y el período: revierte ese archivo para quitarla de la liquidación.",
    "En «Revisar archivo» marca o desmarca cada fila; en las leídas de PDF puedes corregir constancia, fecha, NIT, nombre, factura, base y retenido (en rojo los que no se encontraron); elige el «Sentido» (Compras o Ventas) y el «Impuesto» (IVA o ISR) de las que no lo traen, o usa «Asignar a todas»; el «Estado» indica NUEVA, OTRO MES, YA CARGADA, REPETIDA o REGISTRADA (las tres últimas no se cargan).",
-   "Presiona «Cargar n retenciones · Q …»: quedan en el período con la marca de clip (cargada desde archivo) y la barra «Archivos cargados al período» muestra cada archivo con su total; un administrador puede revertir una carga desde allí.",
-   "Revisa las dos columnas «Compras · retenciones efectuadas» y «Ventas · retenciones recibidas» con su TOTAL RETENIDO (ISR e IVA).",
+   "Presiona «Cargar n retenciones · Q …»: quedan en el período con la marca de clip. Cada constancia se aplica sola a su factura (rebaja su saldo) y el aviso dice cuántas quedaron «por aplicar»; si hubo aplicadas, se abre «Contabilizar retenciones». La barra «Archivos cargados al período» muestra cada archivo con su total; un administrador puede revertirlo.",
+   "Toca el segmento «Retenciones Compras» o «Retenciones Ventas» (también con las flechas izquierda y derecha). Cada uno muestra cuántas retenciones tiene, cuántas están «por revisar» y sus totales de ISR, IVA y «Total retenido».",
+   "En la lista elige «Todas» o «Por revisar» (las que no están aplicadas, o les falta asiento) y, si quieres, «Por transacción» para agrupar por transacción contable. Cada fila muestra fecha, proveedor o cliente, factura o documento con su constancia, lo retenido con su número de transacción y su estado.",
+   "Toca una retención (o muévete con las flechas arriba y abajo) para ver a la derecha su detalle: datos, cálculo del neto y asiento contable. «Ver constancia» abre el PDF o la foto guardada.",
+   "Si dice «Por aplicar», un administrador presiona «Aplicar a factura» (o «Cambiar factura»): marca la compra o la factura, reparte el monto en «Aplicar Q» si son varias y presiona «Aplicar». «Quitar aplicación» devuelve el saldo.",
+   "Si dice «Falta en asiento», presiona «Contabilizar» (administrador): revisa las constancias marcadas, elige las cuentas de retenciones por pagar o por acreditar y presiona «Generar partida». «Anular partida» pide el motivo y deja las retenciones por contabilizar.",
    "Presiona «Liquidación» para ir a la Liquidación de impuestos del mismo mes, o genera «PDF» o «Excel» (con gráfica de barras)."
   ],
-  "nota": "La descarga en línea con el certificador («Descargar de la SAT · COFIDI») está pendiente; por ahora se usa la descarga guiada. Requiere el script 512 en Supabase para cargar archivos. Si el archivo no tiene una columna de monto retenido aparece «No se encontraron retenciones en el archivo: debe tener una columna con el monto retenido y otras como constancia, fecha o NIT.». Un PDF que no es constancia muestra «no parece una constancia de retención».",
+  "nota": "La descarga en línea con el certificador («Descargar de la SAT · COFIDI») está pendiente; por ahora se usa la descarga guiada. Requiere el script 512 en Supabase para cargar archivos; para aplicar las retenciones a las facturas se requiere el 609 y para contabilizarlas el 610 (si faltan, un administrador ve el aviso). Un recibo de venta no guarda su detalle contable: su retención se maneja con el recibo y su estado dice «En recibo». Si el archivo no tiene una columna de monto retenido aparece «No se encontraron retenciones en el archivo…». Un PDF que no es constancia muestra «no parece una constancia de retención».",
   "reporte": {
    "titulo": "Ejemplo del reporte · Retenciones del período · Noviembre {anio}",
    "puntos": [
-    "Tipo: IVA e ISR. Base = total de la factura ÷ 1.12; IVA = total − base."
+    "Tipo: IVA e ISR. Base = total de la factura ÷ 1.12; IVA = total − base. «Saldo» dice si la retención ya rebajó la factura; «Transacción» y «Cuenta de la retención» salen del asiento de la factura."
    ],
    "columnas": [
     "Fecha",
@@ -6465,11 +7256,17 @@
     "Proveedor / cliente",
     "Base Q",
     "Retenido Q",
-    "Origen"
+    "Origen",
+    "Saldo",
+    "Transacción",
+    "Cuenta de la retención"
    ],
    "filas": [
     [
      "COMPRAS · RETENCIONES EFECTUADAS A PROVEEDORES (2)",
+     "",
+     "",
+     "",
      "",
      "",
      "",
@@ -6488,7 +7285,10 @@
      "{proveedor}",
      "30,000.00",
      "1,500.00",
-     "Compra"
+     "Compra",
+     "Rebajada",
+     "1020",
+     "2020101 ISR POR PAGAR"
     ],
     [
      "12/11/{anio}",
@@ -6499,7 +7299,10 @@
      "{proveedor}",
      "30,000.00",
      "540.00",
-     "Archivo"
+     "Archivo",
+     "Rebajada",
+     "1020",
+     "2020102 IVA RETENIDO POR PAGAR"
     ],
     [
      "Total retenido a proveedores",
@@ -6510,10 +7313,16 @@
      "ISR 1,500.00 · IVA 540.00",
      "",
      "2,040.00",
+     "",
+     "",
+     "",
      ""
     ],
     [
      "VENTAS · RETENCIONES RECIBIDAS DE CLIENTES (2)",
+     "",
+     "",
+     "",
      "",
      "",
      "",
@@ -6532,7 +7341,10 @@
      "{cliente}",
      "5,000.00",
      "150.00",
-     "Recibo"
+     "Recibo",
+     "En recibo",
+     "1030",
+     ""
     ],
     [
      "20/11/{anio}",
@@ -6543,7 +7355,10 @@
      "CLIENTE DEMO, S.A.",
      "2,187.50",
      "109.38",
-     "Archivo"
+     "Archivo",
+     "Rebajada",
+     "1031",
+     "1010601 ISR RETENIDO POR CLIENTES"
     ],
     [
      "Total retenido por clientes",
@@ -6554,10 +7369,13 @@
      "ISR 109.38 · IVA 150.00",
      "",
      "259.38",
+     "",
+     "",
+     "",
      ""
     ]
    ],
-   "nota": "Factura de compra de Q 33,600.00: base 30,000.00 e IVA 3,600.00; ISR 5 % de la base = 1,500.00 e IVA retenido 15 % de 3,600.00 = 540.00. FE-7080 de Q 5,600.00: IVA 600.00 × 25 % = 150.00. FE-7081 de Q 2,450.00: base 2,187.50 × 5 % = 109.38."
+   "nota": "Factura de compra de Q 33,600.00: base 30,000.00 e IVA 3,600.00; ISR 5 % de la base = 1,500.00 e IVA retenido 15 % de 3,600.00 = 540.00. FE-7080 de Q 5,600.00: IVA 600.00 × 25 % = 150.00. FE-7081 de Q 2,450.00: base 2,187.50 × 5 % = 109.38. Las cuentas y transacciones del ejemplo son ilustrativas."
   },
   "voz": "Retenciones de noviembre: a proveedores se retuvieron mil quinientos quetzales de ISR y quinientos cuarenta de IVA, dos mil cuarenta a enterar a la SAT; los clientes retuvieron ciento cincuenta de IVA, que se restan en la liquidación, y ciento nueve con treinta y ocho de ISR.",
   "elementos": [
@@ -6586,7 +7404,7 @@
       "Tipo de retención",
       "Botones",
       "IVA e ISR",
-      "IVA e ISR, IVA o ISR."
+      "IVA e ISR, IVA o ISR; filtra las dos listas, los totales y el reporte."
      ]
     ]
    },
@@ -6600,10 +7418,16 @@
       "Abre la Liquidación de impuestos del mismo mes."
      ],
      [
+      "Contabilizar",
+      "Botón",
+      "",
+      "Abre la partida contable de las constancias aplicadas del mes (administrador)."
+     ],
+     [
       "PDF / Excel",
       "Botón",
       "",
-      "Reporte con las dos secciones y la gráfica de barras."
+      "Reporte con las dos secciones, las columnas Saldo, Transacción y Cuenta de la retención, y la gráfica de barras."
      ],
      [
       "Ene … Dic",
@@ -6641,45 +7465,45 @@
       "Según Datos del emisor."
      ],
      [
-      "Documentos",
+      "A enterar a la SAT",
+      "Monto",
+      "Q 2,040.00",
+      "ISR + IVA retenidos a proveedores (segmento Compras)."
+     ],
+     [
+      "Vence",
       "Texto",
-      "2 de compras · 2 de ventas",
-      "Retenciones de cada lado."
+      "ISR 15/12/{anio} · IVA 21/12/{anio}",
+      "Fecha límite del ISR (10 días hábiles) y, si es agente de IVA, del IVA (15 días hábiles)."
      ]
     ]
    },
    {
-    "grupo": "Indicadores",
+    "grupo": "Segmentos",
     "filas": [
      [
-      "Compras · ISR retenido",
-      "Monto",
-      "Q 1,500.00",
-      "Con la fecha en que vence enterarlo."
+      "Retenciones Compras",
+      "Pestaña",
+      "Efectuadas a proveedores · 2 retenciones",
+      "Retenciones que {empresa} hizo a sus proveedores; con las flechas izquierda y derecha cambias de segmento."
      ],
      [
-      "Compras · IVA retenido",
-      "Monto",
-      "Q 540.00",
-      "RetenIVA (o «no es agente de IVA»)."
+      "Retenciones Ventas",
+      "Pestaña",
+      "Recibidas de clientes · 2 retenciones",
+      "Retenciones que le hicieron los clientes."
      ],
      [
-      "Ventas · ISR retenido",
-      "Monto",
-      "Q 109.38",
-      "Acreditable al ISR."
+      "n por revisar",
+      "Indicador",
+      "1 por revisar",
+      "Cuántas retenciones del segmento no están aplicadas o les falta el asiento."
      ],
      [
-      "Ventas · IVA retenido",
+      "ISR / IVA / Total retenido",
       "Monto",
-      "Q 150.00",
-      "Resta en la liquidación del IVA."
-     ],
-     [
-      "A enterar a la SAT (compras)",
-      "Monto",
-      "Q 2,040.00",
-      "ISR + IVA retenidos a proveedores."
+      "ISR Q 1,500.00 · IVA Q 540.00 · Q 2,040.00",
+      "Totales del segmento según el «Tipo de retención»."
      ]
     ]
    },
@@ -6760,49 +7584,207 @@
     ]
    },
    {
-    "grupo": "Columnas",
+    "grupo": "Lista de retenciones",
     "filas": [
      [
-      "Archivos cargados al período",
-      "Indicador",
-      "constancias_nov.xlsx · 2 retenciones · Q 649.38",
-      "Lotes cargados; revertir (administrador)."
+      "Todas / Por revisar",
+      "Botones",
+      "Todas",
+      "Por revisar deja solo las que no están aplicadas o contabilizadas."
      ],
      [
-      "Fecha / Tipo / Constancia",
-      "Columna",
-      "12/11/{anio} · ISR · ISR-884521",
-      "Clip = cargada desde archivo."
+      "Por transacción",
+      "Botón",
+      "Apagado",
+      "Agrupa la lista por transacción contable («Sin transacción» al final); se recuerda en este equipo."
      ],
      [
-      "Factura / Documento",
+      "Fecha",
       "Columna",
-      "E4F5-3344556677",
-      "Documento retenido."
+      "12/11/{anio} · ISR",
+      "Fecha de la retención y su impuesto."
      ],
      [
       "Proveedor / Cliente",
       "Columna",
       "{proveedor}",
-      "Tercero."
+      "Nombre y NIT del tercero."
      ],
      [
-      "Base (compras) / % (ventas)",
-      "Monto",
-      "30,000.00 · 25 %",
-      "Base sin IVA o porcentaje."
+      "Factura / Documento",
+      "Columna",
+      "E4F5-3344556677",
+      "Documento retenido, con su número de constancia («Sin constancia» si no tiene)."
      ],
      [
       "Retenido",
       "Monto",
       "1,500.00",
-      "Monto retenido."
+      "Monto retenido; debajo «Trans. 1020» o «Sin trans.»."
      ],
      [
-      "TOTAL RETENIDO",
+      "Estado",
+      "Indicador",
+      "Contabilizada",
+      "En recibo, Por aplicar, Falta en asiento, Sin asiento o Contabilizada; debajo, el estado del saldo (Por aplicar, Sin rebaja, Parcial o Rebajada)."
+     ],
+     [
+      "Pie de la lista",
+      "Total",
+      "2 retenciones · Q 2,040.00",
+      "Cantidad y monto de lo que muestra la lista."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de la retención",
+    "filas": [
+     [
+      "Proveedor / Cliente",
+      "Encabezado",
+      "{proveedor} · NIT 7654321-0",
+      "Tercero de la retención."
+     ],
+     [
+      "Ver constancia",
+      "Botón",
+      "",
+      "Abre el PDF o la foto guardada con la constancia."
+     ],
+     [
+      "Aplicar a factura / Cambiar factura",
+      "Botón",
+      "",
+      "Elige la factura que rebaja la retención (administrador; constancias cargadas)."
+     ],
+     [
+      "Contabilizar",
+      "Botón",
+      "",
+      "Aparece si falta la retención en el asiento de la factura (administrador; constancias cargadas)."
+     ],
+     [
+      "Fecha / Impuesto / Factura o Recibo / Constancia / Base / Retenido",
+      "Indicador",
+      "ISR 5 % · Q 1,500.00",
+      "Datos de la retención."
+     ],
+     [
+      "Contabilización",
+      "Indicador",
+      "Contabilizada",
+      "Estado contable de la retención."
+     ],
+     [
+      "Cuenta por pagar / Cuenta por cobrar",
+      "Indicador",
+      "Rebajada",
+      "Si la retención ya rebajó el saldo de su factura."
+     ],
+     [
+      "Cálculo",
       "Monto",
-      "Q 2,040.00",
-      "ISR + IVA de la columna."
+      "Total de la factura − Retención = Neto por pagar al proveedor",
+      "Total de la factura, la retención, otras retenciones, el neto por pagar (o por cobrar) y el saldo pendiente hoy."
+     ],
+     [
+      "Asiento contable",
+      "Tabla",
+      "Transacción 1020 · Partida 11-48 de {anio}",
+      "Cuenta, nombre de la cuenta, Debe y Haber del asiento de la factura; la línea de la retención va marcada y el total avisa «No cuadra» si hay diferencia."
+     ],
+     [
+      "Partida de la constancia",
+      "Tabla",
+      "",
+      "Partida generada con «Contabilizar»: la línea de la constancia y la de retenciones por pagar o por acreditar."
+     ],
+     [
+      "Detalle de documentos",
+      "Tabla",
+      "2 documentos",
+      "Si la constancia trae varios documentos, se listan aquí."
+     ]
+    ]
+   },
+   {
+    "grupo": "Aplicar a factura (ventana)",
+    "filas": [
+     [
+      "Buscar factura",
+      "Campo",
+      "{factura}",
+      "Por número, serie, nombre o NIT; sin escribir muestra las del NIT de la retención."
+     ],
+     [
+      "Factura / Fecha / Proveedor o Cliente / Total / Saldo",
+      "Columnas",
+      "",
+      "Compras activas o facturas de venta no anuladas."
+     ],
+     [
+      "Aplicar Q",
+      "Campo",
+      "1,500.00",
+      "Monto de la retención que se aplica a cada factura marcada; la suma no puede pasar de lo retenido."
+     ],
+     [
+      "Quitar aplicación",
+      "Botón",
+      "",
+      "Quita la aplicación y devuelve el saldo (pide confirmar)."
+     ],
+     [
+      "Cancelar / Aplicar",
+      "Botón",
+      "",
+      "«Aplicar» rebaja los saldos y responde «Retención aplicada»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilizar retenciones (ventana)",
+    "filas": [
+     [
+      "Lista de constancias",
+      "Tabla",
+      "",
+      "Tipo, Constancia, Factura, Proveedor o cliente, Cuenta, Monto Q y Estado (Por contabilizar, Revisar, Ya en la factura, No rebajó o Contabilizada); se marcan las que pueden generarse."
+     ],
+     [
+      "Cuentas de retenciones",
+      "Campos",
+      "ISR retenido a proveedores (por pagar)",
+      "Cuenta de ISR y de IVA retenidos a proveedores (por pagar) y por clientes (por acreditar), y la de cuentas por pagar o por cobrar si la factura no trae cuenta."
+     ],
+     [
+      "Asiento propuesto",
+      "Tabla",
+      "",
+      "Partida, cuenta, nombre, Debe y Haber de la partida de compras y de la de ventas."
+     ],
+     [
+      "Generar partida",
+      "Botón",
+      "",
+      "Crea las partidas aprobadas y responde «Partida generada: compras … y ventas …»."
+     ],
+     [
+      "Anular partida",
+      "Botón",
+      "",
+      "Anula una partida ya hecha (pide el motivo); sus retenciones vuelven a quedar por contabilizar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Archivos cargados",
+    "filas": [
+     [
+      "Archivos cargados al período",
+      "Indicador",
+      "constancias_nov.xlsx · 2 retenciones · Q 649.38",
+      "Lotes cargados; el administrador puede «Revertir» (quita las retenciones del archivo y devuelve el saldo a las facturas)."
      ]
     ]
    }
@@ -6848,19 +7830,50 @@
     "Permisos",
     "Administrador",
     "",
-    "Solo un administrador ve la descarga guiada, sube archivos y puede «Revertir» una carga; los demás solo consultan y exportan."
+    "Solo un administrador ve la descarga guiada, sube archivos, aplica, contabiliza y puede «Revertir» una carga; los demás solo consultan y exportan."
    ],
    [
     "Revertir",
     "Por archivo (lote)",
     "",
     "Pide confirmar «¿Revertir la carga …?» y quita todas las retenciones de ese archivo del período."
+   ],
+   [
+    "Segmento",
+    "Compras · Ventas",
+    "Compras (Ventas si solo hay de ventas)",
+    "Cada segmento tiene su lista, su detalle y sus totales."
+   ],
+   [
+    "Estado contable",
+    "En recibo · Por aplicar · Falta en asiento · Sin asiento · Contabilizada",
+    "",
+    "«Por revisar» reúne Por aplicar, Falta en asiento y Sin asiento."
+   ],
+   [
+    "Estado del saldo",
+    "Por aplicar · Sin rebaja · Parcial · Rebajada · En recibo",
+    "",
+    "Dice si la retención ya bajó el saldo de la compra (cuenta por pagar) o de la factura de venta (cuenta por cobrar)."
+   ],
+   [
+    "Por transacción",
+    "Sí · No",
+    "No",
+    "Se recuerda al volver a entrar."
+   ],
+   [
+    "Contabilizar",
+    "Constancias aplicadas del mes",
+    "",
+    "Genera una partida de compras y otra de ventas, aprobadas; las que ya están en el asiento de la factura no se repiten."
    ]
   ],
   "resultado": {
    "titulo": "Resultado del proceso · Retenciones del período · Noviembre {anio}",
    "puntos": [
     "Las retenciones cargadas desde el archivo quedan en el período con la marca de clip, y la barra «Archivos cargados al período» muestra constancias_nov.xlsx · 2 retenciones · Q 649.38.",
+    "Cada constancia cargada se aplica a su factura y rebaja su saldo; las que no se encuentran quedan «Por aplicar» hasta que un administrador elija la factura. «Contabilizar» genera después una partida de compras y otra de ventas, con su transacción y cuentas.",
     "Las filas YA CARGADA, REPETIDA o REGISTRADA no se cargan otra vez, y las constancias ANULADAS u OTRA EMPRESA se omiten.",
     "Los totales alimentan la Liquidación de impuestos del mismo mes: lo de compras se entera a la SAT y lo de ventas se acredita."
    ],

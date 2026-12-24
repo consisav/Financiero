@@ -3409,10 +3409,10 @@
       "Código del producto; trae la descripción, el lote y el precio."
      ],
      [
-      "Descripción",
+      "Descripción del producto o servicio (columna «Descripción»)",
       "Campo",
       "{producto}",
-      "Texto de la línea."
+      "Texto de la línea (hasta 300 caracteres); al elegir el producto se llena solo. En un servicio el campo pide «Describe el servicio que se factura»."
      ],
      [
       "Bien / servicio",
@@ -5088,7 +5088,8 @@
   "puntos": [
    "Recibo de cobro de un cliente: serie y recibo físico, fecha, estado (EMITIDO, ASIGNADO, LIQUIDADO o ANULADO), moneda y valor de cambio, valor, cliente, vendedor, forma y tipo de pago, cuenta, banco y documento.",
    "Pestaña «Facturas»: las facturas con saldo del cliente, el abono de cada una, retención, gastos administrativos, notas de crédito y recibo asociado; cada factura pagada queda como un pago ligado al recibo y su saldo baja al guardar. Pestaña «Recibos»: los recibos del cliente.",
-   "El recibo no genera partida contable ni lleva IVA: solo rebaja el saldo de las facturas que paga. La retención se registra como dato informativo (sale en la impresión), no cambia el saldo de la factura ni el saldo disponible.",
+   "Pestaña «Documento de pago»: los depósitos y transferencias con que se pagó el recibo, cada uno con su cuenta bancaria, número, valor y comprobante (PDF o imagen). Al «Contabilizar» se crean en Bancos el depósito o la nota de crédito con su partida (cuenta del banco al debe, cuentas por cobrar al haber); si ya existen en Bancos, se enlazan.",
+   "El recibo no lleva IVA: rebaja el saldo de las facturas que paga y no genera partida por sí mismo; la contabilización está en la pestaña «Documento de pago» (los depósitos o transferencias con que se pagó). La retención se registra como dato informativo (sale en la impresión), no cambia el saldo de la factura ni el saldo disponible.",
    "Solo los usuarios administradores ven «Nuevo», «Modificar», «Anular», «Eliminar» y «Liquidar facturas»; los demás solo consultan e imprimen."
   ],
   "pasos": [
@@ -5101,8 +5102,12 @@
    "Pestaña «Facturas»: presiona «Asignar facturas»; trae las facturas FACTURADAS con saldo del cliente, de la más antigua a la más reciente, y reparte el valor disponible. Ajusta el «Valor abono» de cada una o quítala con «x».",
    "Si el cliente retuvo, marca «Retención», elige «Tipo ret.» (IVA o ISR) y escribe el «% ret.»: el «Valor ret.» se calcula solo (abonos ÷ 1.12 × 0.12 × %) y se puede corregir. Si hubo comisión, llena «Gastos administrativos».",
    "Presiona «Registrar»: el recibo queda EMITIDO (se ve ASIGNADO si ya pagó facturas) y baja el saldo de cada factura; el «Saldo disponible» muestra lo que no se aplicó.",
+   "Pestaña «Documento de pago»: presiona «Agregar documento» por cada depósito o transferencia y llena «Tipo», «Fecha docto.», «Cuenta bancaria» (el «Banco» se llena solo), «Número docto.», «Valor» y «Descripción»; si la moneda no es la local aparece «Valor cambio». Si el documento ya está registrado en Bancos, presiona «Buscar en Bancos» (o el eslabón de la fila) y elígelo por número, valor, cliente o descripción: queda enlazado. «Buscar en Bancos», «Guardar documentos» y «Contabilizar» piden que el recibo ya esté registrado y sin cambios pendientes («Registra primero el recibo» o «Guarda primero los cambios del recibo»); los documentos agregados antes se guardan al registrar el recibo.",
+   "En la columna «Comprobante» presiona «Adjuntar» para subir el comprobante de cada documento (PDF, JPG, PNG o WEBP, hasta 10 MB); «Cambiar» lo reemplaza, la X lo quita y el nombre del archivo lo abre. Se puede adjuntar también después de contabilizar.",
+   "En el resumen revisa «Recibo», «Documentos» y «Diferencia»: los documentos deben sumar exactamente el valor del recibo («Falta» o «Excede» si no, «Cuadrado» o «Contabilizado» si sí). Elige la «Transacción», revisa la «Cuenta del crédito (CXC)» y la operación contable que se generará, presiona «Guardar documentos» y luego «Contabilizar»: la columna «En Bancos» muestra el depósito o la nota creada con su partida (enlace que abre el documento).",
+   "Con «Reporte PDF» o «Excel» sacas los documentos de pago del recibo y su operación contable.",
    "Cuando el cobro esté completo presiona «Liquidar facturas» (queda LIQUIDADO). «Imprimir» saca ORIGINAL o COPIA con el valor en letras, las facturas pagadas y, si está marcada, la «Firma y sello digital».",
-   "Para corregir usa «Modificar» y «Guardar cambios»; «Anular» pide el motivo y devuelve el saldo a las facturas; «Eliminar» borra el recibo con sus pagos. «Consulta» abre la Consulta de Recibos."
+   "Para corregir usa «Modificar» y «Guardar cambios»; «Anular» pide el motivo y devuelve el saldo a las facturas; «Eliminar» borra el recibo con sus pagos. «Consulta» abre la Consulta de Recibos. Si el recibo tiene documentos bancarios contabilizados no se anula ni se elimina: anula antes esos documentos en Bancos."
   ],
   "campos": [
    [
@@ -5139,6 +5144,26 @@
     "Retención",
     "IVA · 25 % · Q 92.41",
     "Lo que el cliente retuvo (informativo)."
+   ],
+   [
+    "Documento de pago · Tipo / Número",
+    "Depósito · 55821",
+    "Cómo se pagó el recibo y su número en el banco."
+   ],
+   [
+    "Documento de pago · Cuenta bancaria",
+    "0990012345",
+    "Cuenta de la empresa que recibió el pago."
+   ],
+   [
+    "Documento de pago · Valor",
+    "Q 3,450.00",
+    "Debe sumar el valor del recibo."
+   ],
+   [
+    "Comprobante",
+    "deposito_55821.pdf",
+    "Imagen o PDF del depósito o de la transferencia."
    ]
   ],
   "ejemplo": {
@@ -5433,6 +5458,12 @@
       "Facturas que paga el documento."
      ],
      [
+      "Documento de pago",
+      "Pestaña",
+      "2",
+      "Depósitos y transferencias con que se pagó el recibo, su comprobante, su contabilización y el enlace con Bancos; el número indica cuántos documentos tiene."
+     ],
+     [
       "Recibos",
       "Pestaña",
       "",
@@ -5473,6 +5504,159 @@
       "Botón",
       "",
       "Marca el documento LIQUIDADO (si se está modificando, guarda y liquida); pide que tenga facturas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestaña Documento de pago · documentos",
+    "filas": [
+     [
+      "#",
+      "Columna",
+      "1",
+      "Número de línea."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Depósito",
+      "Depósito o Transferencia."
+     ],
+     [
+      "Fecha docto.",
+      "Fecha",
+      "13/11/{anio}",
+      "Fecha del documento del banco."
+     ],
+     [
+      "Cuenta bancaria",
+      "Lista",
+      "0990012345 · Monetaria operaciones",
+      "Cuenta de la empresa donde entró el pago."
+     ],
+     [
+      "Banco",
+      "Columna",
+      "Banco Industrial",
+      "Banco de la cuenta elegida."
+     ],
+     [
+      "Número docto.",
+      "Campo",
+      "55821",
+      "Número del depósito o de la transferencia."
+     ],
+     [
+      "Valor",
+      "Monto",
+      "3,450.00",
+      "Valor en la moneda del recibo."
+     ],
+     [
+      "Valor cambio",
+      "Número",
+      "1",
+      "Solo si la moneda del recibo no es la local; convierte el valor a quetzales para la partida."
+     ],
+     [
+      "Descripción",
+      "Campo",
+      "Pago factura FE-7074",
+      "Concepto del documento (hasta 250 caracteres); el campo sugiere «La del recibo»."
+     ],
+     [
+      "Usuario · fecha opera.",
+      "Columna",
+      "{usuario} · {hoy}",
+      "Quién guardó el documento y cuándo; «Sin guardar» si todavía no."
+     ],
+     [
+      "Comprobante",
+      "Archivo",
+      "deposito_55821.pdf",
+      "«Adjuntar» (PDF o imagen de hasta 10 MB), «Cambiar», X para quitarlo; el nombre abre el archivo. El reloj indica que se sube al guardar."
+     ],
+     [
+      "En Bancos",
+      "Estado",
+      "Depósito 123 · partida 11-45",
+      "«Por contabilizar», el documento creado o enlazado con su partida (abre Bancos) o «anulada» si se anuló en Bancos."
+     ],
+     [
+      "Enlazar / Quitar / Quitar el enlace",
+      "Botón",
+      "",
+      "Enlaza la fila con un documento que ya está en Bancos, la quita, o suelta el enlace (el documento de Bancos no se borra)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestaña Documento de pago · contabilización",
+    "filas": [
+     [
+      "Transacción",
+      "Lista",
+      "12 · Depósitos",
+      "Transacción contable con que se registran los documentos en Bancos; «Sin transacción» si no eliges. Una vez contabilizados se muestra la usada."
+     ],
+     [
+      "Cuenta del crédito (CXC)",
+      "Campo con lista",
+      "Clientes por cobrar",
+      "Cuenta al haber; por omisión la de integración CXC. Debe ser de movimiento."
+     ],
+     [
+      "Recibo / Documentos / Diferencia",
+      "Indicador",
+      "Q 3,450.00 · Q 3,450.00 · Q 0.00",
+      "Valor del recibo, suma de los documentos y lo que falta o excede."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "Contabilizado",
+      "Sin documentos, Falta, Excede, Cuadrado o Contabilizado."
+     ],
+     [
+      "Línea / Cuenta / Nombre cuenta / Documento / Débito / Crédito",
+      "Columna",
+      "1 · 1.1.1.02 · Bancos · Depósito 55821 · 3,450.00",
+      "Operación contable: la real de los contabilizados y, «por generar», la de los pendientes; las líneas en rojo indican una cuenta que falta. Al pie, totales en quetzales."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestaña Documento de pago · botones",
+    "filas": [
+     [
+      "Agregar documento",
+      "Botón",
+      "",
+      "Agrega una fila de documento."
+     ],
+     [
+      "Buscar en Bancos",
+      "Botón",
+      "",
+      "Busca por número, valor, cliente o descripción un documento ya registrado y lo enlaza."
+     ],
+     [
+      "Guardar documentos",
+      "Botón",
+      "",
+      "Guarda las filas (y sube los comprobantes pendientes) sin contabilizar."
+     ],
+     [
+      "Reporte PDF / Excel",
+      "Botón",
+      "",
+      "Documentos del recibo con su operación contable."
+     ],
+     [
+      "Contabilizar",
+      "Botón",
+      "",
+      "Crea en Bancos el depósito o la nota de crédito de cada documento pendiente con su partida; requiere que los documentos sumen el valor del recibo."
      ]
     ]
    },
@@ -5678,22 +5862,41 @@
     "EMITIDO · ASIGNADO · LIQUIDADO · ANULADO",
     "EMITIDO",
     "ASIGNADO solo se muestra cuando un recibo EMITIDO tiene facturas pagadas; ANULADO devuelve el saldo a las facturas y ya no se modifica."
+   ],
+   [
+    "Tipo de documento de pago",
+    "Depósito · Transferencia",
+    "Depósito",
+    "El depósito se contabiliza como depósito en Bancos y la transferencia como nota de crédito."
+   ],
+   [
+    "Comprobante",
+    "PDF · JPG · PNG · WEBP, hasta 10 MB",
+    "—",
+    "Un archivo por documento de pago; se puede cambiar o quitar aun contabilizado."
+   ],
+   [
+    "Documentos de pago",
+    "Deben sumar el valor del recibo",
+    "—",
+    "Si la suma no coincide, «Contabilizar» avisa «Los documentos de pago suman … y el recibo es de …: deben ser iguales»."
    ]
   ],
-  "nota": "Mensajes al guardar: «Escribe el nombre del cliente.», «Indica la fecha del recibo.», «El valor del recibo debe ser mayor que cero.», «Las facturas (…) y los gastos suman más que el valor del recibo (…).» y «El abono a la factura … es mayor que su saldo (…).». «Liquidar facturas» sin facturas avisa «El recibo no tiene facturas para liquidar»."
+  "nota": "Mensajes al guardar: «Escribe el nombre del cliente.», «Indica la fecha del recibo.», «El valor del recibo debe ser mayor que cero.», «Las facturas (…) y los gastos suman más que el valor del recibo (…).» y «El abono a la factura … es mayor que su saldo (…).». «Liquidar facturas» sin facturas avisa «El recibo no tiene facturas para liquidar». Con documentos contabilizados no se puede anular ni eliminar el recibo. Para ver los pagos de cada factura con sus documentos usa Documentos de Liquidación de Facturas."
  },
  "consulta-de-recibos": {
   "puntos": [
    "Resumen de los recibos de cobro por forma de pago, fechas y estado (emitidos, asignados, liquidados, anulados o con saldo disponible), con búsqueda, totales y las facturas que pagó cada uno.",
-   "Solo consulta: para modificar, anular o liquidar abre el recibo con «Consultar» o «Ver en Recibos». Los totales no cuentan los anulados."
+   "Solo consulta: para modificar, anular o liquidar abre el recibo con «Consultar» o «Ver en Recibos». Los totales no cuentan los anulados.",
+   "Los depósitos o transferencias con que se pagó cada recibo, su contabilización en Bancos y su comprobante se ven y se manejan en la pestaña «Documento de pago» de Recibos; para ver cada pago de factura con su documento usa Documentos de Liquidación de Facturas."
   ],
   "pasos": [
-   "Entra a Facturación y ventas › Registros › Recibos › Consulta de Recibos y elige la «Empresa» ({empresa}, de {organizacion}); la lista carga sola los últimos doce meses; si hay recibos más antiguos, el botón «fuera de estas fechas · Ver todos» los muestra.",
+   "Entra a Facturación y ventas › Registros › Recibos › Consulta de Recibos y elige la «Empresa» ({empresa}, de {organizacion}); la lista carga sola los últimos doce meses; si la empresa tiene recibos más antiguos, el botón «n fuera de estas fechas · Ver todos» los muestra.",
    "Elige «Forma de pago», «Fechas» (rango o toda la historia), «Fecha inicial», «Fecha final», «Ordenar por» y «Estado».",
-   "Si no hay recibos en el rango, el aviso dice cuántos tiene la empresa: «Ver todos» cambia a toda la historia.",
+   "Si hay recibos fuera de las fechas elegidas (con la misma forma de pago), el botón «n fuera de estas fechas · Ver todos» cambia «Fechas» a toda la historia.",
    "Escribe en el buscador número, serie, cliente o documento para filtrar la lista; clic en el título de Recibo, Fecha o Valor para ordenar.",
    "Elige un recibo para ver abajo las facturas pagadas con su abono, retención y saldo actual.",
-   "Presiona «Consultar» en la fila o «Ver en Recibos» para abrirlo en Recibos.",
+   "Presiona «Consultar» en la fila o «Ver en Recibos» para abrirlo en Recibos; ahí, en la pestaña «Documento de pago», están sus depósitos o transferencias, su contabilización y su comprobante.",
    "Presiona «Imprimir en PDF» o «Generar Excel» y elige el reporte Resumido o Detallado."
   ],
   "reporte": {
@@ -5772,8 +5975,8 @@
      [
       "Fecha inicial",
       "Fecha",
-      "01/11/{anio}",
-      "Por omisión el primer día del mes en curso."
+      "Hace doce meses",
+      "Por omisión el primer día del mes de hace doce meses."
      ],
      [
       "Fecha final",
@@ -5814,7 +6017,7 @@
       "Ver todos",
       "Botón",
       "",
-      "Aparece si no hay recibos en el rango: cambia «Fechas» a Toda la historia."
+      "Aparece como «n fuera de estas fechas · Ver todos» si la empresa tiene más recibos que los del rango: cambia «Fechas» a Toda la historia."
      ]
     ]
    },
@@ -5925,7 +6128,7 @@
       "Ver en Recibos",
       "Botón",
       "",
-      "Abre el recibo en Recibos."
+      "Abre el recibo en Recibos (facturas, «Documento de pago» y demás pestañas)."
      ],
      [
       "Factura, Interno, Fecha, Nombre",
@@ -5958,8 +6161,8 @@
    [
     "Fecha inicial / Fecha final",
     "Fechas",
-    "Primer día del mes – hoy",
-    "Rango de la fecha del recibo (en la organización con código 2 la inicial es de dos meses atrás)."
+    "Primer día del mes de hace doce meses – hoy",
+    "Rango de la fecha del recibo."
    ],
    [
     "Ordenar por",
@@ -5999,7 +6202,7 @@
    ],
    [
     "Fecha inicial / Fecha final",
-    "01/11/{anio} – {hoy}",
+    "Hace doce meses – {hoy}",
     "Período de los recibos."
    ],
    [
@@ -6069,6 +6272,460 @@
    ],
    "nota": "El recibo de Q 3,450.00 (CHEQUE · CANCELACIÓN) queda «Asignado» con disponible Q 0.00. Las facturas traen IVA incluido: base Q 3,080.36 + IVA Q 369.64."
   }
+ },
+ "documentos-liquidacion-facturas": {
+  "puntos": [
+   "Muestra cada pago de una factura de venta con el documento que la liquidó: el recibo y su depósito o su transferencia (nota de crédito), con la cuenta bancaria, el número, la fecha y el valor de cada uno, el abono aplicado y si la factura quedó liquidada.",
+   "Es solo consulta. Un clic en el número abre el recibo, la factura o el documento en Bancos; los documentos que todavía no están en Bancos se marcan como «Anotado».",
+   "Sirve para comprobar con qué documentos de banco se cobró cada factura de {empresa} y qué facturas siguen con saldo."
+  ],
+  "pasos": [
+   "Entra a Facturación y ventas › Registros › Recibos › Documentos de Liquidación de Facturas y elige la «Empresa» ({empresa}, de {organizacion}). La lista carga sola, con los pagos de este año.",
+   "En «Tipo de documento» elige Todos, Recibos, Depósitos, Transferencias o «Sin documento en Bancos» (pagos cuyo documento todavía no está registrado en Bancos).",
+   "Si buscas un documento concreto, escribe su número en «# Documento» (recibo, depósito o nota).",
+   "Para ver los pagos de un cliente, escribe en «Nombre» el cliente y elígelo de la lista, que muestra su código, nombre y NIT (ej. {cliente}); «Factura» acepta el número de la factura o su número interno (ej. FE-7074).",
+   "Ajusta «Desde» y «Hasta», las fechas del pago (por omisión, del 1 de enero de este año a hoy) y presiona «Buscar» (también funciona Enter).",
+   "Revisa los indicadores de arriba: cuántos pagos hay, cuánto se abonó, cuántas facturas y cuántas quedaron liquidadas, y cuánto queda por cobrar.",
+   "Lee cada renglón de izquierda a derecha: «Recibos» (serie, recibo físico, fecha y valor), «Depósitos» y «Transferencias» (cuenta bancaria, número, fecha y valor) y «Factura liquidada» (factura, cliente, total, abono y casilla «Liquidada»).",
+   "Haz clic en un renglón para ver arriba el nombre completo del cliente; pasa el ratón sobre la casilla vacía de «Liquidada» para saber por qué no lo está (el saldo que queda, o que el recibo todavía no está liquidado).",
+   "Haz clic en el número del recibo, de la factura o del depósito o la nota para abrirlos. Si el documento está marcado como «Anotado», el enlace abre la pestaña «Documento de pago» del recibo para contabilizarlo o enlazarlo.",
+   "Presiona «PDF» o «Excel» para sacar el listado con los mismos filtros; «Limpiar» quita todos los filtros, incluidas las fechas."
+  ],
+  "nota": "En pantalla se ven los 1,000 pagos más recientes; si hay más, el pie lo indica y el Excel (y el PDF) traen todos. Un pago se muestra como liquidado cuando el recibo está liquidado o su documento ya está en Bancos.",
+  "campos": [
+   [
+    "Tipo de documento",
+    "Depósitos",
+    "Qué documentos muestra: todos, recibos, depósitos, transferencias o los pagos sin documento en Bancos."
+   ],
+   [
+    "# Documento",
+    "55821",
+    "Número del recibo, del depósito o de la nota de crédito."
+   ],
+   [
+    "Nombre",
+    "{cliente}",
+    "Cliente elegido de la lista (código, nombre y NIT)."
+   ],
+   [
+    "Factura",
+    "FE-7074",
+    "Número de la factura o su número interno."
+   ],
+   [
+    "Desde / Hasta",
+    "01/01/{anio} – {hoy}",
+    "Fechas del pago."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa (localidad) agrupada por su organización; los pagos y los clientes son de esa empresa."
+     ],
+     [
+      "Tipo de documento",
+      "Lista",
+      "Todos",
+      "Todos, Recibos, Depósitos, Transferencias o «Sin documento en Bancos»."
+     ],
+     [
+      "# Documento",
+      "Campo",
+      "55821",
+      "Número del recibo, depósito o nota."
+     ],
+     [
+      "Nombre",
+      "Campo con lista",
+      "{cliente}",
+      "Cliente elegido de la lista (código, nombre y NIT); vacío son todos los clientes."
+     ],
+     [
+      "Factura",
+      "Campo",
+      "FE-7074",
+      "Número de la factura o interno; vacío son todas («Todas»)."
+     ],
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "01/01/{anio} – {hoy}",
+      "Fechas del pago. Por omisión del 1 de enero del año a hoy."
+     ],
+     [
+      "Buscar",
+      "Botón",
+      "",
+      "Aplica los filtros."
+     ],
+     [
+      "Limpiar",
+      "Botón",
+      "",
+      "Quita los filtros, también las fechas, y vuelve a buscar."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Listado con los filtros aplicados (con todos los pagos, aunque pasen de 1,000)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Pagos de facturas",
+      "Indicador",
+      "3",
+      "Cantidad de pagos que cumplen los filtros."
+     ],
+     [
+      "abonados",
+      "Indicador",
+      "Q 5,900.00",
+      "Suma de los abonos."
+     ],
+     [
+      "facturas",
+      "Indicador",
+      "3",
+      "Facturas distintas con pagos."
+     ],
+     [
+      "liquidadas",
+      "Indicador",
+      "2",
+      "Facturas liquidadas."
+     ],
+     [
+      "por cobrar",
+      "Indicador",
+      "Q 550.00",
+      "Saldo pendiente de esas facturas."
+     ],
+     [
+      "Cliente",
+      "Texto",
+      "{cliente}",
+      "Cliente del renglón elegido, con su código."
+     ],
+     [
+      "Anotado: todavía no está en Bancos",
+      "Leyenda",
+      "",
+      "Explica la marca de los documentos que solo están anotados en el recibo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas · Recibos",
+    "filas": [
+     [
+      "Serie",
+      "Columna",
+      "DIG",
+      "Serie del recibo."
+     ],
+     [
+      "Recibo físico",
+      "Columna",
+      "1045",
+      "Número impreso del recibo; sin él se muestra «Int.» y el número interno. Abre el recibo."
+     ],
+     [
+      "Fecha",
+      "Columna",
+      "13/11/{anio}",
+      "Fecha del recibo."
+     ],
+     [
+      "Valor",
+      "Columna",
+      "3,450.00",
+      "Valor total del recibo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas · Depósitos y Transferencias",
+    "filas": [
+     [
+      "Cuenta bancaria",
+      "Columna",
+      "0990012345",
+      "Cuenta del banco donde entró el pago."
+     ],
+     [
+      "Depósito",
+      "Columna",
+      "55821",
+      "Número del depósito; abre el documento en Bancos › Depósitos."
+     ],
+     [
+      "Nota",
+      "Columna",
+      "ACH77120",
+      "Número de la nota de crédito de la transferencia; abre Bancos › Notas de crédito."
+     ],
+     [
+      "Fecha / Valor",
+      "Columna",
+      "13/11/{anio} · 3,450.00",
+      "Fecha y valor del documento. Si hay varios, cada uno va en su propia línea."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas · Factura liquidada",
+    "filas": [
+     [
+      "Factura",
+      "Columna",
+      "FE-7074",
+      "Número interno de la factura y, debajo, su serie y número del DTE; abre la factura."
+     ],
+     [
+      "Cliente",
+      "Columna",
+      "{cliente}",
+      "Nombre del cliente."
+     ],
+     [
+      "Total factura",
+      "Columna",
+      "2,000.00",
+      "Total de la factura."
+     ],
+     [
+      "Abono",
+      "Columna",
+      "2,000.00",
+      "Lo que ese recibo abonó a la factura."
+     ],
+     [
+      "Liquidada",
+      "Casilla",
+      "✓",
+      "Marcada si el recibo está liquidado o su documento ya está en Bancos; vacía indica el saldo o que el recibo aún no está liquidado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pie de la tabla",
+    "filas": [
+     [
+      "Total",
+      "Pie",
+      "Total de 3 pagos",
+      "Suma del total de las facturas y de los abonos; si hay más de 1,000 pagos, avisa que se muestran los más recientes."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Tipo de documento",
+    "Todos · Recibos · Depósitos · Transferencias · Sin documento en Bancos",
+    "Todos",
+    "Filtra los pagos según el documento con que se liquidaron."
+   ],
+   [
+    "Desde / Hasta",
+    "Fechas",
+    "1 de enero del año – hoy",
+    "Rango de la fecha del pago; vacías (con «Limpiar») muestran toda la historia."
+   ],
+   [
+    "Nombre",
+    "Cliente de la lista",
+    "Todos los clientes",
+    "Si no se elige de la lista, lo escrito busca por texto en el nombre."
+   ],
+   [
+    "Factura",
+    "Número o número interno",
+    "Todas",
+    "Busca por el número interno (ej. FE-7074) o por el número del DTE."
+   ],
+   [
+    "Límite en pantalla",
+    "1,000 pagos",
+    "1,000",
+    "Se muestran los más recientes; el PDF y el Excel traen todos."
+   ],
+   [
+    "Liquidada",
+    "Sí · No",
+    "—",
+    "Sí cuando el recibo está liquidado o su documento ya está en Bancos."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Pagos de facturas con su documento de liquidación",
+   "columnas": [
+    "Recibo",
+    "Valor recibo",
+    "Cuenta bancaria",
+    "Depósito / Nota",
+    "Valor documento",
+    "Factura",
+    "Cliente",
+    "Total factura",
+    "Abono",
+    "Liquidada"
+   ],
+   "filas": [
+    [
+     "DIG-1045",
+     "3,450.00",
+     "0990012345",
+     "Depósito 55821",
+     "3,450.00",
+     "FE-7074",
+     "{cliente}",
+     "2,000.00",
+     "2,000.00",
+     "Sí"
+    ],
+    [
+     "DIG-1045",
+     "3,450.00",
+     "0990012345",
+     "Depósito 55821",
+     "3,450.00",
+     "FE-7075",
+     "{cliente}",
+     "1,450.00",
+     "1,450.00",
+     "Sí"
+    ],
+    [
+     "DIG-1046",
+     "2,450.00",
+     "0990012345",
+     "Nota ACH77120",
+     "2,450.00",
+     "FE-7090",
+     "CLIENTE DEMO, S.A.",
+     "3,000.00",
+     "2,450.00",
+     "No · saldo 550.00"
+    ]
+   ],
+   "totales": [
+    "Total de 3 pagos",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "6,450.00",
+    "5,900.00",
+    ""
+   ],
+   "nota": "El recibo DIG-1045 de Q 3,450.00 pagó dos facturas y su depósito está en Bancos. El recibo DIG-1046 abonó Q 2,450.00 a una factura de Q 3,000.00: quedan Q 550.00 por cobrar. Indicadores: Q 5,900.00 abonados · 3 facturas · 2 liquidadas · Q 550.00 por cobrar."
+  },
+  "reporte": {
+   "titulo": "Ejemplo del reporte · Documentos de Liquidación de Facturas",
+   "puntos": [
+    "PDF horizontal con los filtros arriba (tipo de documento, documento, cliente, factura y fechas del pago) y el total de pagos y facturas al pie.",
+    "El Excel trae las mismas columnas más el DTE, el código del cliente y «Liquidada» (Sí o No), con autofiltro; si un renglón tiene varios depósitos o notas, los junta separados por coma."
+   ],
+   "columnas": [
+    "Recibo",
+    "Fecha",
+    "Valor",
+    "Cuenta",
+    "Depósito",
+    "Valor",
+    "Cuenta",
+    "Transferencia",
+    "Valor",
+    "Factura",
+    "Cliente",
+    "Total factura",
+    "Abono",
+    "Liq."
+   ],
+   "filas": [
+    [
+     "DIG-1045",
+     "13/11/{anio}",
+     "3,450.00",
+     "0990012345",
+     "55821",
+     "3,450.00",
+     "",
+     "",
+     "",
+     "FE-7074",
+     "{cliente}",
+     "2,000.00",
+     "2,000.00",
+     "Sí"
+    ],
+    [
+     "DIG-1045",
+     "13/11/{anio}",
+     "3,450.00",
+     "0990012345",
+     "55821",
+     "3,450.00",
+     "",
+     "",
+     "",
+     "FE-7075",
+     "{cliente}",
+     "1,450.00",
+     "1,450.00",
+     "Sí"
+    ],
+    [
+     "DIG-1046",
+     "20/11/{anio}",
+     "2,450.00",
+     "",
+     "",
+     "",
+     "0990012345",
+     "ACH77120",
+     "2,450.00",
+     "FE-7090",
+     "CLIENTE DEMO, S.A.",
+     "3,000.00",
+     "2,450.00",
+     "No"
+    ]
+   ],
+   "totales": [
+    "Total de 3 pagos · 3 facturas",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "6,450.00",
+    "5,900.00",
+    ""
+   ],
+   "nota": "Los documentos de un mismo renglón salen en una sola celda separados por coma."
+  },
+  "voz": "Documentos de liquidación de facturas: tres pagos por cinco mil novecientos quetzales abonados; dos facturas liquidadas y quinientos cincuenta quetzales por cobrar."
  },
  "notas-de-credito-electronicas": {
   "puntos": [
@@ -15843,10 +16500,10 @@
       "Detalle del reporte (Gráfica de ventas no lo pide; nivel Resumida, Detallada o Total en disponibilidad bancaria)."
      ],
      [
-      "Cuenta bancaria / Banco",
+      "Cuenta bancaria / Banco / Banco (de la cuenta)",
       "Lista",
       "Todas las cuentas",
-      "Disponibilidad bancaria."
+      "En Disponibilidad bancaria. «Cuenta bancaria» lista las cuentas de la empresa (con las siglas del banco); si no eliges cuenta puedes elegir el «Banco» para ver solo sus cuentas. Al elegir una cuenta, «Banco (de la cuenta)» muestra el banco de esa cuenta (código y nombre) y no se edita."
      ],
      [
       "Incluir existencias en cero",
@@ -16327,7 +16984,45 @@
     ]
    ],
    "nota": "IVA = 1,000.00 − 1,000.00 ÷ 1.12 = 107.14 (base Q 892.86). El sistema anterior solo guardaba el encabezado del DTE: no hay productos ni pagos."
-  }
+  },
+  "parametros": [
+   [
+    "Fecha inicial / Fecha final",
+    "Fechas",
+    "Toda la historia si la empresa tiene hasta 5,000 facturas; si no, sus últimos tres meses con datos",
+    "Período de emisión del DTE; «Ver todas» lo amplía a toda la historia."
+   ],
+   [
+    "Tipo de DTE",
+    "Todos · los tipos que existen en el período (FACT, FCAM, NCRE…)",
+    "Todos",
+    "Filtra el listado, los totales y los reportes."
+   ],
+   [
+    "Estado",
+    "TODAS · VIGENTES · ANULADAS",
+    "TODAS",
+    "Las anuladas se ven atenuadas y no suman en los totales."
+   ],
+   [
+    "Ordenar por",
+    "Fecha ↓ · Fecha ↑ · Valor ↓ · Valor ↑",
+    "Fecha ↓",
+    "Orden del listado y de los reportes (también con clic en «Fecha» y «Total»)."
+   ],
+   [
+    "Buscar",
+    "Texto",
+    "Vacío",
+    "Cliente, NIT, serie, número o autorización."
+   ],
+   [
+    "Límite en pantalla",
+    "3,000 facturas",
+    "3,000",
+    "El PDF y el Excel traen todas las que cumplen los filtros."
+   ]
+  ]
  },
  "libro-ventas-anterior": {
   "puntos": [
@@ -16685,7 +17380,45 @@
     "11,500.00"
    ],
    "nota": "Neto 10,267.86 + IVA 1,232.14 = total 11,500.00 (IVA = 11,500.00 − 11,500.00 ÷ 1.12). Partida 2025-01 #45 (marca «Cuadra»): debe Clientes 11,500.00; haber Ventas 10,267.86 e IVA débito fiscal 1,232.14."
-  }
+  },
+  "parametros": [
+   [
+    "Fecha inicial / Fecha final",
+    "Fechas",
+    "Toda la historia si la empresa tiene hasta 5,000 resúmenes; si no, sus últimos tres meses con datos",
+    "Período de los resúmenes diarios; «Ver todos» lo amplía a toda la historia."
+   ],
+   [
+    "Serie",
+    "Todas · las series que existen en el período",
+    "Todas",
+    "Muestra solo los resúmenes de esa serie."
+   ],
+   [
+    "Estado",
+    "TODOS · VIGENTES · ANULADOS",
+    "TODOS",
+    "Los anulados no suman en los totales."
+   ],
+   [
+    "Ordenar por",
+    "Fecha ↓ · Fecha ↑ · Total ↓ · Total ↑",
+    "Fecha ↓",
+    "Orden de la lista y de los reportes."
+   ],
+   [
+    "Buscar",
+    "Texto",
+    "Vacío",
+    "Serie, documento o póliza."
+   ],
+   [
+    "Tipo de reporte",
+    "Resumido · Detallado",
+    "Resumido",
+    "Detallado agrega bajo cada resumen sus documentos uno por uno."
+   ]
+  ]
  },
  "carga-xml-fel": {
   "puntos": [

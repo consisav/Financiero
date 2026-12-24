@@ -4,6 +4,9 @@
 // Un administrador puede generarlo (o regenerarlo) con IA desde el mismo visor.
 (function () {
   const { esc } = window.UI;
+  const { MANUAL_IDIOMA: MI } = window;
+  let dicManual = null; // diccionario en inglés del módulo abierto (null en español)
+  const tx = (s) => MI.texto(s, dicManual);
   // Tablas de ejemplo por módulo (pocas filas, de la localidad del usuario cuando la tabla la tiene).
   const TABLAS = {
     administracion: ['organizaciones', 'localidades', 'roles_funcionales', 'modulos_sistema'],
@@ -22,7 +25,7 @@
   // Generación con IA desde el visor (Edge Function con clave de Anthropic): apagada; los manuales
   // escritos viven en web/manuales/<módulo>.json y se completan con ejemplos de la información actual.
   const CON_IA = false;
-  const TIPO_ICONO = { elementos: 'ti-layout-list', parametros: 'ti-adjustments', registro: 'ti-forms', resultado: 'ti-notebook', reporte: 'ti-report-analytics', portada: 'ti-book', indice: 'ti-list', concepto: 'ti-route', pantalla: 'ti-app-window', pasos: 'ti-list-numbers', ejemplo: 'ti-table', consejos: 'ti-bulb', cierre: 'ti-flag', grupo: 'ti-folders', opcion: 'ti-app-window', desarrollo: 'ti-hourglass', faq: 'ti-help-circle', grafica: 'ti-chart-bar' };
+  const TIPO_ICONO = { empresa: 'ti-building', elementos: 'ti-layout-list', parametros: 'ti-adjustments', registro: 'ti-forms', resultado: 'ti-notebook', reporte: 'ti-report-analytics', portada: 'ti-book', indice: 'ti-list', concepto: 'ti-route', pantalla: 'ti-app-window', pasos: 'ti-list-numbers', ejemplo: 'ti-table', consejos: 'ti-bulb', cierre: 'ti-flag', grupo: 'ti-folders', opcion: 'ti-app-window', desarrollo: 'ti-hourglass', faq: 'ti-help-circle', grafica: 'ti-chart-bar' };
 
   async function ejemplos(sb, loc) {
     const m = window.MANUAL._modulo;
@@ -145,6 +148,8 @@
     v.ubicacion = ub ? `${ub.codigo} · ${ub.nombre}` : 'la ubicación';
     return v;
   }
+  // En inglés, los valores de reserva («un cliente del catálogo») y los meses también se traducen.
+  const valoresIdioma = (v) => (MI.en() ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'mes' ? new Date().toLocaleDateString('en-US', { month: 'long' }) : /^(el|la|un|una) [a-z]/.test(String(x)) ? tx(x) : x])) : v);
   const llenar = (t, v) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
   // Tabla de ejemplo de una guía ({ columnas, filas, totales }) con los datos de la empresa en sus celdas.
   const tablaEj = (x, v) => (x?.columnas?.length ? { titulo: '', columnas: x.columnas.map((t) => llenar(t, v)), filas: (x.filas || []).map((f) => f.map((t) => llenar(t, v))), totales: x.totales ? x.totales.map((t) => llenar(t, v)) : null } : { titulo: '', columnas: [], filas: [] });
@@ -165,14 +170,14 @@
     const d = [], vistos = new Set();
     const vacio = { titulo: '', columnas: [], filas: [] };
     let ctx = {};
-    const dia = (o, pag) => d.push({ subtitulo: '', puntos: [], pasos: [], ejemplo: vacio, nota: '', ...o, ...ctx, pag: pag || o.titulo });
+    const dia = (o, pag) => d.push({ subtitulo: '', puntos: [], pasos: [], ejemplo: vacio, nota: '', ...o, ...ctx, titulo: tx(o.titulo), subtitulo: tx(o.subtitulo || ''), puntos: (o.puntos || []).map(tx), nota: tx(o.nota || ''), sub: tx(ctx.sub), opNombre: tx(ctx.opNombre), pag: tx(pag || o.titulo) });
     const esc0 = escrito?.diapositivas || [];
     const preguntas = (escrito?.preguntas || []).map((x) => ({ ...x, p: llenar(x.p, v), r: llenar(x.r, v) }));
     const secciones = [{ id: 'intro', nombre: 'Introducción', icono: 'ti-book' }];
     // Introducción: portada, contenido, conceptos, información actual y buenas prácticas.
-    ctx = { sec: 'intro', sub: 'Presentación', op: 'intro|inicio', opNombre: 'Inicio' };
+    ctx = { sec: 'intro', sub: 'Presentación del módulo', op: 'intro|inicio', opNombre: 'Inicio' };
     const port = esc0.find((x) => x.tipo === 'portada');
-    dia({ tipo: 'portada', titulo: port?.titulo || `Módulo ${m.nombre}`, subtitulo: port?.subtitulo || m.descripcion || '', nota: `Manual opción por opción con ejemplos de ${v.empresa} · ${v.organizacion}` }, 'Portada');
+    dia({ tipo: 'portada', titulo: port?.titulo || `Módulo ${m.nombre}`, subtitulo: port?.subtitulo || m.descripcion || '', nota: `${MI.en() ? "Option-by-option manual with examples from" : "Manual opción por opción con ejemplos de"} ${v.empresa} · ${v.organizacion}` }, 'Portada');
     dia({ tipo: 'indice', titulo: 'Contenido', puntos: estructura.map((g) => `${g.grupo}: ${[...g.subgrupos.flatMap((s) => s.pantallas.map((p) => p.nombre)), ...g.opciones].filter((x, i, a) => a.indexOf(x) === i).join(', ')}`) }, 'Contenido');
     const conceptos = esc0.filter((x) => x.tipo === 'concepto');
     ctx = { sec: 'intro', sub: 'Conceptos', op: 'intro|conceptos', opNombre: 'Conceptos del módulo' };
@@ -203,8 +208,12 @@
           puntos: (gu.puntos || [p.descripcion]).filter(Boolean).map((t) => llenar(t, v)),
           pasos: detallada ? [] : pasos,
           nota: llenar(detallada ? gu.notaPantalla || '' : gu.nota || '', v) }, window.PANTALLAS?.[p.id] ? 'Pantalla en vivo' : 'La opción');
+        if (window.PANTALLAS?.[p.id]) dia({ tipo: 'empresa', titulo: `Ejemplo de la empresa · ${p.nombre}`, subtitulo: sub, datosDe: p.id, elementosDe: gu.elementos || [], camposDe: gu.campos || [] }, 'Ejemplo de la empresa');
         if (!detallada) return;
-        dia({ tipo: 'pasos', titulo: `Paso a paso · ${p.nombre}`, subtitulo: sub, pasos, nota: llenar(gu.nota || '', v) }, 'Paso a paso');
+        // Los pasos largos se reparten en varias páginas (la numeración sigue) para que cada una quepa en la pantalla.
+        const tandas = pasos.reduce((a, x) => { const u = a[a.length - 1]; if (u.length && u.join('').length + x.length > 3300) a.push([x]); else u.push(x); return a; }, [[]]);
+        let van = 0;
+        tandas.forEach((ps, k) => { dia({ tipo: 'pasos', titulo: `Paso a paso${tandas.length > 1 ? ` (${k + 1}/${tandas.length})` : ''} · ${p.nombre}`, subtitulo: sub, pasos: ps, inicio: van + 1, nota: k === 0 ? llenar(gu.nota || '', v) : '' }, `Paso a paso${tandas.length > 1 ? ` ${k + 1}/${tandas.length}` : ''}`); van += ps.length; });
         // Elementos (filtros, campos, botones, columnas…) y parámetros: tablas repartidas en varias diapositivas si son largas.
         if (gu.elementos?.length) {
           const filas = gu.elementos.flatMap((gr) => [{ grupo: llenar(gr.grupo || '', v) }, ...(gr.filas || []).map((x) => x.map((t) => llenar(String(t ?? ''), v)))]);
@@ -214,8 +223,15 @@
           const filas = gu.parametros.map((x) => x.map((t) => llenar(String(t ?? ''), v)));
           partir(filas, POR_DIA).forEach((tr, k, todas) => dia({ tipo: 'parametros', titulo: `Parámetros${todas.length > 1 ? ` (${k + 1}/${todas.length})` : ''} · ${p.nombre}`, subtitulo: sub, parametros: tr, nota: k === 0 ? llenar(gu.notaParametros || '', v) : '' }, `Parámetros${todas.length > 1 ? ` ${k + 1}/${todas.length}` : ''}`));
         }
-        if (gu.campos || gu.ejemplo) dia({ tipo: 'registro', titulo: gu.ejemplo?.titulo ? llenar(gu.ejemplo.titulo, v) : `Ejemplo de registro · ${p.nombre}`, subtitulo: sub,
-          campos: (gu.campos || []).map((f) => f.map((t) => llenar(t, v))), ejemplo: tablaEj(gu.ejemplo, v), nota: llenar(gu.ejemplo?.nota || '', v) }, g.id === 'catalogos' ? 'Ejemplo del catálogo' : 'Ejemplo de registro');
+        if (gu.campos || gu.ejemplo) {
+          const pag = g.id === 'catalogos' ? 'Ejemplo del catálogo' : 'Ejemplo de registro', tit = gu.ejemplo?.titulo ? llenar(gu.ejemplo.titulo, v) : `Ejemplo de registro · ${p.nombre}`;
+          const cs = (gu.campos || []).map((x) => x.map((t) => llenar(t, v))), nota = llenar(gu.ejemplo?.nota || '', v);
+          // Campos y tabla en la misma página si caben; si no, primero los campos y luego la tabla.
+          const aparte = cs.length + (gu.ejemplo?.filas?.length || 0) > 14 && gu.ejemplo?.columnas?.length;
+          const hojas = [...(cs.length ? partir(cs, 18) : [[]]).map((c) => ({ campos: c })), ...(aparte && cs.length ? [{ campos: [] }] : [])];
+          hojas[hojas.length - 1].ejemplo = tablaEj(gu.ejemplo, v); hojas[hojas.length - 1].nota = nota;
+          hojas.forEach((h, k) => dia({ tipo: 'registro', titulo: tit, subtitulo: sub, ...h }, `${pag}${hojas.length > 1 ? ` ${k + 1}/${hojas.length}` : ''}`));
+        }
         if (gu.resultado) dia({ tipo: 'resultado', titulo: llenar(gu.resultado.titulo || `Resultado del proceso · ${p.nombre}`, v), subtitulo: sub,
           puntos: (gu.resultado.puntos || []).map((t) => llenar(t, v)), ejemplo: tablaEj(gu.resultado, v), nota: llenar(gu.resultado.nota || '', v) }, 'Resultado');
         if (gu.reporte) dia({ tipo: 'reporte', titulo: llenar(gu.reporte.titulo || `Ejemplo del reporte · ${p.nombre}`, v), subtitulo: sub,
@@ -267,13 +283,62 @@
     marco._ro = ro;
   }
 
+  // Ejemplo aplicado: abre la misma pantalla fuera de la vista con la empresa activa y toma de ella los filtros, los
+  // indicadores y los registros reales. Cada columna del primer registro se explica con el texto de la guía.
+  const visible = (x) => (x ? (x.querySelector('input:not([type=checkbox]), select, textarea') ? [...x.querySelectorAll('input, select, textarea')].map((i) => (i.tagName === 'SELECT' ? i.selectedOptions[0]?.text : i.type === 'checkbox' ? '' : i.value)).filter(Boolean).join(' ') : x.innerText || x.textContent || '').replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ').trim() : '');
+  function leerPantalla(lienzo) {
+    const tablas = [...lienzo.querySelectorAll('table')].filter((t) => !t.closest('dialog, [hidden]')).map((t) => {
+      const cab = [...(t.tHead?.rows[t.tHead.rows.length - 1]?.cells || [])], n = cab.length;
+      const filas = [...t.tBodies].flatMap((b) => [...b.rows]).filter((r) => r.cells.length === n && ![...r.cells].some((c) => c.colSpan > 1) && !/\b(pr-g|pr-s|pr-t|total|subtotal|tk-vacio)\b/.test(r.className));
+      const usar = cab.map((c, k) => k).filter((k) => visible(cab[k]));
+      return { columnas: usar.map((k) => visible(cab[k])), filas: filas.slice(0, 5).map((r) => usar.map((k) => visible(r.cells[k]).slice(0, 80))).filter((f) => f.filter(Boolean).length > 1), total: filas.length };
+    }).filter((t) => t.columnas.length > 1 && t.filas.length).sort((a, b) => b.columnas.length - a.columnas.length);
+    const rotulo = (l) => visible(l.querySelector('span')) || visible({ querySelector: () => null, textContent: [...l.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(' ') });
+    const vistos = new Set();
+    const filtros = [...lienzo.querySelectorAll('label')].filter((l) => !l.closest('table, dialog, [hidden]') && l.querySelector('select, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=password]):not([type=search]), textarea, output'))
+      .map((l) => [rotulo(l).replace(/[ *]+$/, ''), visible({ querySelector: (q) => l.querySelector(q), querySelectorAll: (q) => l.querySelectorAll(q), textContent: l.querySelector('output')?.textContent || '' }).slice(0, 90)])
+      .filter(([a, b]) => a && b && !vistos.has(a) && vistos.add(a)).slice(0, 12);
+    const kpis = [...lienzo.querySelectorAll('.ec-kpi')].map((x) => [visible(x.querySelector('small')), visible(x.querySelector('b'))]).filter(([a, b]) => a && b).slice(0, 8);
+    return { tabla: tablas[0] || null, filtros, kpis };
+  }
+  function montarEjemplo(fondo) {
+    const marco = fondo.querySelector('[data-ejemplo]'); if (!marco) return;
+    const s = estado.manual.diapositivas[estado.i], fn = window.PANTALLAS?.[s.datosDe]; if (!fn) return;
+    const lienzo = document.createElement('div');
+    lienzo.className = 'mm-oculto'; lienzo.setAttribute('inert', ''); marco.after(lienzo);
+    try { fn(lienzo, estado.m); } catch (e) { marco.innerHTML = `<p class="mm-vista-error">${esc(tx('No se pudo leer la pantalla'))}: ${esc(e.message)}</p>`; lienzo.remove(); return; }
+    const inicio = Date.now(); let antes = '', iguales = 0;
+    const mirar = () => {
+      if (!document.body.contains(marco)) return;
+      const x = leerPantalla(lienzo), firma = JSON.stringify(x), quieta = firma === antes && !/Cargando|Loading/.test(lienzo.textContent);
+      iguales = quieta ? iguales + 1 : 0;
+      // Con tabla basta una lectura repetida; sin tabla se espera un poco más por si aún está leyendo.
+      const listo = iguales >= (x.tabla ? 1 : 4) || Date.now() - inicio > 12000;
+      antes = firma;
+      if (!listo) return setTimeout(mirar, 700);
+      marco.innerHTML = pintarEjemplo(x, s); lienzo.remove();
+    };
+    setTimeout(mirar, 900);
+  }
+  function pintarEjemplo(x, s) {
+    const clave = (t) => plano(t).replace(/[^a-z0-9%]+/g, ' ').trim(), que = new Map();
+    s.camposDe.forEach((f) => que.set(clave(f[0]), f[2])); s.elementosDe.forEach((g) => (g.filas || []).forEach((f) => { if (f[3]) que.set(clave(f[0]), f[3]); }));
+    const significa = (t) => { const k = clave(t); if (que.get(k)) return que.get(k); for (const [c, v] of que) if (v && k.length > 3 && c.split(' ').join(' ').includes(k)) return v; return ''; };
+    const v = estado.v, lista = (tit, icono, filas) => (filas.length ? `<section class="mm-ej-b"><h3 class="mm-ej-t"><i class="ti ${icono}" aria-hidden="true"></i> ${esc(tx(tit))}</h3><div class="mm-tabla mm-ej"><table><thead><tr><th>${esc(tx('Elemento'))}</th><th>${esc(tx('Valor en la empresa'))}</th><th>${esc(tx('Para qué sirve'))}</th></tr></thead><tbody>${filas.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td class="mm-valor">${esc(b)}</td><td>${esc(llenar(significa(a), v))}</td></tr>`).join('')}</tbody></table></div></section>` : '');
+    const t = x.tabla, reg = t ? t.columnas.map((c, k) => [c, t.filas[0][k]]).filter(([, b]) => b) : [];
+    if (!t && !x.filtros.length && !x.kpis.length) return `<p class="mm-vista-nota">${esc(tx('La empresa todavía no tiene registros en esta opción. Consulta el paso a paso para crear el primero.'))}</p>`;
+    return `${x.filtros.length || x.kpis.length ? `<div class="mm-ej-b">${lista('Filtros y datos de la pantalla', 'ti-filter', x.filtros)}${lista('Indicadores', 'ti-gauge', x.kpis)}</div>` : ''}${lista('Un registro, dato por dato', 'ti-list-details', reg)}
+      ${t && t.filas.length > 1 ? `<section class="mm-ej-b ancho"><h3 class="mm-ej-t"><i class="ti ti-table" aria-hidden="true"></i> ${esc(tx('Primeros registros'))}</h3><div class="mm-tabla"><table><thead><tr>${t.columnas.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.filas.map((f) => `<tr>${f.map((c) => `<td class="${/^-?(Q|US\$|\$)?\s?-?[\d,]+\.\d{2}$/.test(c) ? 'mm-num' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}
+      ${t ? '' : `<p class="mm-vista-nota">${esc(tx('Sin registros en la lista con los filtros actuales.'))}</p>`}`;
+  }
+
   // Reparte filas en grupos de n; un encabezado de grupo nunca queda solo al final, y la continuación repite su grupo.
   const POR_DIA = 13;
   function partir(filas, n) {
     const out = []; let act = [], grupo = null;
     filas.forEach((f) => {
       if (f.grupo !== undefined) grupo = f;
-      if (act.length >= n || (f.grupo !== undefined && act.length >= n - 1)) { out.push(act); act = grupo && f.grupo === undefined ? [{ grupo: `${grupo.grupo} (continuación)` }] : []; }
+      if (act.length >= n || (f.grupo !== undefined && act.length >= n - 1)) { out.push(act); act = grupo && f.grupo === undefined ? [{ grupo: `${grupo.grupo} ${tx('(continuación)')}` }] : []; }
       act.push(f);
     });
     if (act.length) out.push(act);
@@ -307,21 +372,21 @@
     // Montos (Q 1,234.56 o 1,234.56) alineados a la derecha.
     const td = (v) => `<td class="${/^-?(Q|US\$|\$)?\s?-?[\d,]+\.\d{2}$/.test(String(v).trim()) ? 'mm-num' : ''}">${esc(v)}</td>`;
     const ej = s.ejemplo && s.ejemplo.columnas?.length ? `<div class="mm-tabla"><table><thead><tr>${s.ejemplo.columnas.map((c, k) => `<th class="${/mm-num/.test(td((s.ejemplo.filas || [])[0]?.[k] ?? '')) ? 'mm-num' : ''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${(s.ejemplo.filas || []).map((f) => `<tr>${f.map(td).join('')}</tr>`).join('')}</tbody>${s.ejemplo.totales ? `<tfoot><tr>${s.ejemplo.totales.map(td).join('')}</tr></tfoot>` : ''}</table></div>` : '';
-    const campos = s.campos?.length ? `<div class="mm-tabla mm-campos"><table><thead><tr><th>Campo</th><th>Ejemplo</th><th>Qué se escribe o para qué sirve</th></tr></thead><tbody>${s.campos.map(([c, e, x]) => `<tr><td><b>${esc(c)}</b></td><td class="mm-valor">${esc(e || '')}</td><td>${esc(x || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
-    const tablaElem = s.elementos?.length ? `<div class="mm-tabla mm-elementos"><table><thead><tr><th>Elemento</th><th>Tipo</th><th>Ejemplo</th><th>Para qué sirve</th></tr></thead><tbody>${s.elementos.map((f) => f.grupo !== undefined ? `<tr class="mm-grupo"><td colspan="4">${esc(f.grupo)}</td></tr>` : `<tr><td><b>${esc(f[0])}</b></td><td class="mm-tipo-el">${esc(f[1] || '')}</td><td class="mm-valor">${esc(f[2] || '')}</td><td>${esc(f[3] || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
-    const tablaPar = s.parametros?.length ? `<div class="mm-tabla mm-parametros"><table><thead><tr><th>Parámetro</th><th>Valores posibles</th><th>Por omisión</th><th>Efecto</th></tr></thead><tbody>${s.parametros.map(([a, b, c, d2]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b || '')}</td><td class="mm-valor">${esc(c || '')}</td><td>${esc(d2 || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const campos = s.campos?.length ? `<div class="mm-tabla mm-campos"><table><thead><tr>${['Campo', 'Ejemplo', 'Qué se escribe o para qué sirve'].map((c) => `<th>${esc(tx(c))}</th>`).join('')}</tr></thead><tbody>${s.campos.map(([c, e, x]) => `<tr><td><b>${esc(c)}</b></td><td class="mm-valor">${esc(e || '')}</td><td>${esc(x || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const tablaElem = s.elementos?.length ? `<div class="mm-tabla mm-elementos"><table><thead><tr>${['Elemento', 'Tipo', 'Ejemplo', 'Para qué sirve'].map((c) => `<th>${esc(tx(c))}</th>`).join('')}</tr></thead><tbody>${s.elementos.map((f) => f.grupo !== undefined ? `<tr class="mm-grupo"><td colspan="4">${esc(f.grupo)}</td></tr>` : `<tr><td><b>${esc(f[0])}</b></td><td class="mm-tipo-el">${esc(f[1] || '')}</td><td class="mm-valor">${esc(f[2] || '')}</td><td>${esc(f[3] || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const tablaPar = s.parametros?.length ? `<div class="mm-tabla mm-parametros"><table><thead><tr>${['Parámetro', 'Valores posibles', 'Por omisión', 'Efecto'].map((c) => `<th>${esc(tx(c))}</th>`).join('')}</tr></thead><tbody>${s.parametros.map(([a, b, c, d2]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b || '')}</td><td class="mm-valor">${esc(c || '')}</td><td>${esc(d2 || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
     // Preguntas frecuentes: desplegables (abiertas al imprimir; la primera abierta en el visor).
-    const faq = s.faq?.length ? `<div class="mm-faq">${s.faq.map((x, k) => `<details ${estado.imprimiendo || k === 0 ? 'open' : ''}><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p>${x.pantalla && x.pantalla !== s.pantalla && !estado.imprimiendo && estado.mapa?.op[x.pantalla] ? `<button type="button" class="mm-faq-ir" data-ir="${estado.mapa.op[x.pantalla].paginas[0]}"><i class="ti ti-arrow-right" aria-hidden="true"></i> Ver la opción «${esc(estado.mapa.op[x.pantalla].nombre)}» en el manual</button>` : ''}</details>`).join('')}</div>` : '';
+    const faq = s.faq?.length ? `<div class="mm-faq">${s.faq.map((x, k) => `<details ${estado.imprimiendo || k === 0 ? 'open' : ''}><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p>${x.pantalla && x.pantalla !== s.pantalla && !estado.imprimiendo && estado.mapa?.op[x.pantalla] ? `<button type="button" class="mm-faq-ir" data-ir="${estado.mapa.op[x.pantalla].paginas[0]}"><i class="ti ti-arrow-right" aria-hidden="true"></i> ${MI.en() ? 'See the option' : 'Ver la opción'} «${esc(estado.mapa.op[x.pantalla].nombre)}» ${MI.en() ? 'in the manual' : 'en el manual'}</button>` : ''}</details>`).join('')}</div>` : '';
     // Gráfica de ejemplo del reporte: barras horizontales finas con su valor (un solo color, texto en tinta normal).
     const fmt = (n, u) => `${u === 'Q' ? 'Q ' : ''}${Number(n).toLocaleString('es-GT', { minimumFractionDigits: u === 'Q' ? 2 : 0, maximumFractionDigits: 2 })}${u && u !== 'Q' ? ` ${u}` : ''}`;
     const maxG = s.grafica?.series?.length ? Math.max(...s.grafica.series.map(([, n]) => Math.abs(n)), 1) : 1;
     const graf = s.grafica?.series?.length ? `<div class="mm-grafica" role="img" aria-label="${esc(s.titulo)}">${s.grafica.series.map(([e, n]) => `<div class="mm-barra-g" title="${esc(e)}: ${esc(fmt(n, s.grafica.unidad))}"><span class="mm-bg-et">${esc(e)}</span><span class="mm-bg-pista"><span class="mm-bg-valor" style="width:${Math.max(1, (Math.abs(n) / maxG) * 100).toFixed(1)}%"></span></span><span class="mm-bg-num">${esc(fmt(n, s.grafica.unidad))}</span></div>`).join('')}</div>` : '';
-    const voz = s.voz ? `<div class="mm-voz"><span class="mm-voz-ico"><i class="ti ti-volume" aria-hidden="true"></i></span><div><small>Ejemplo de la lectura en voz del reporte</small><p>«${esc(s.voz)}»</p></div>${estado.imprimiendo ? '' : '<button type="button" class="boton primario-sm" data-mm="voz"><i class="ti ti-player-play" aria-hidden="true"></i> Escuchar</button>'}</div>` : '';
+    const voz = s.voz ? `<div class="mm-voz"><span class="mm-voz-ico"><i class="ti ti-volume" aria-hidden="true"></i></span><div><small>${esc(tx('Ejemplo de la lectura en voz del reporte'))}</small><p>«${esc(s.voz)}»</p></div>${estado.imprimiendo ? '' : `<button type="button" class="boton primario-sm" data-mm="voz"><i class="ti ti-player-play" aria-hidden="true"></i> ${esc(tx('Escuchar'))}</button>`}</div>` : '';
     return `<article class="mm-dia mm-t-${esc(s.tipo)}">
         <header><span class="mm-tipo"><i class="ti ${TIPO_ICONO[s.tipo] || 'ti-point'}" aria-hidden="true"></i></span><div><h2>${esc(s.titulo)}</h2>${s.subtitulo ? `<p>${esc(s.subtitulo)}</p>` : ''}</div></header>
         <div class="mm-cuerpo">
           ${s.puntos?.length ? `<ul>${s.puntos.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-          ${s.pasos?.length ? `<ol class="mm-pasos ${s.pasos.length > 7 ? 'mm-pasos-2' : ''}">${s.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
+          ${s.pasos?.length ? `<ol class="mm-pasos ${s.pasos.length > 7 || s.pasos.join('').length > 2200 ? 'mm-pasos-2' : ''}" start="${s.inicio || 1}">${s.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
           ${campos}
           ${tablaElem}
           ${tablaPar}
@@ -329,17 +394,18 @@
           ${graf}
           ${faq}
           ${voz}
+          ${s.datosDe ? `<div data-ejemplo><p class="mm-vista-nota"><i class="ti ti-loader-2 mm-gira" aria-hidden="true"></i> ${esc(tx('Tomando los datos de la empresa…'))}</p></div>` : ''}
           ${s.pantalla && !estado.imprimiendo ? irPantalla(s.pantalla, estado.m) : ''}
-          ${s.vista ? `<figure class="mm-vista-fig"><figcaption><i class="ti ti-photo" aria-hidden="true"></i> Pantalla «${esc(s.titulo)}» con la información de ${esc(estado.v?.empresa || 'la empresa')}</figcaption>${estado.imprimiendo ? '<p class="mm-vista-nota">La pantalla en vivo se ve en el visor del manual.</p>' : `<div class="mm-vista" data-vista="${esc(s.vista)}" inert></div>`}</figure>` : ''}
+          ${s.vista ? `<figure class="mm-vista-fig"><figcaption><i class="ti ti-photo" aria-hidden="true"></i> ${MI.en() ? `«${esc(s.titulo)}» screen with the information of ${esc(estado.v?.empresa || 'the company')}` : `Pantalla «${esc(s.titulo)}» con la información de ${esc(estado.v?.empresa || 'la empresa')}`}</figcaption>${estado.imprimiendo ? `<p class="mm-vista-nota">${esc(tx('La pantalla en vivo se ve en el visor del manual.'))}</p>` : `<div class="mm-vista" data-vista="${esc(s.vista)}" inert></div>`}</figure>` : ''}
         </div>
-        <footer>${s.nota ? `<span class="mm-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(s.nota)}</span>` : '<span></span>'}<span>${esc(estado.m.corto)} · ${n} / ${total}</span></footer>
+        <footer>${s.nota ? `<span class="mm-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(s.nota)}</span>` : '<span></span>'}<span>${esc(tx(estado.m.corto))} · ${n} / ${total}</span></footer>
       </article>`;
   }
   // «Ir a la pantalla»: abre la opción del ejemplo; en operación si el rol puede modificar el módulo, si no en consulta.
   function irPantalla(id, m) {
     const opera = window.FIN.puedeEditarModulo?.(m.id);
-    return `<div class="mm-ir"><span><i class="ti ${opera ? 'ti-pencil' : 'ti-eye'}" aria-hidden="true"></i> ${opera ? 'Tu rol puede <b>operar</b> esta opción: registrar, modificar y procesar.' : 'Tu rol tiene esta opción en <b>modo consulta</b>: puedes ver la información y sacar reportes, sin modificar.'}</span>
-      <button type="button" class="boton primario-sm" data-mm-pantalla="${esc(id)}"><i class="ti ti-external-link" aria-hidden="true"></i> ${opera ? 'Ir a la pantalla para operar' : 'Ir a la pantalla en consulta'}</button></div>`;
+    return `<div class="mm-ir"><span><i class="ti ${opera ? 'ti-pencil' : 'ti-eye'}" aria-hidden="true"></i> ${tx(opera ? 'Tu rol puede <b>operar</b> esta opción: registrar, modificar y procesar.' : 'Tu rol tiene esta opción en <b>modo consulta</b>: puedes ver la información y sacar reportes, sin modificar.')}</span>
+      <button type="button" class="boton primario-sm" data-mm-pantalla="${esc(id)}"><i class="ti ti-external-link" aria-hidden="true"></i> ${esc(tx(opera ? 'Ir a la pantalla para operar' : 'Ir a la pantalla en consulta'))}</button></div>`;
   }
   // Mapa del manual: secciones (barra de menús) › subgrupos › opciones › páginas (pestañas).
   function mapear(manual) {
@@ -410,7 +476,7 @@
     const res = estado.resultados = buscar(q);
     estado.sel = Math.min(estado.sel || 0, Math.max(0, res.length - 1));
     caja.hidden = false;
-    caja.innerHTML = `<div class="mm-res-cab">${res.length ? `${res.length === 40 ? 'Primeros 40' : res.length} resultado(s) para «${esc(q)}» · Enter abre el elegido · ↑↓ para moverte` : `Sin resultados para «${esc(q)}». Prueba con otra palabra o menos palabras.`}</div>
+    caja.innerHTML = `<div class="mm-res-cab">${MI.en() ? (res.length ? `${res.length === 40 ? 'First 40' : res.length} result(s) for «${esc(q)}» · Enter opens the selected one · ↑↓ to move` : `No results for «${esc(q)}». Try another word or fewer words.`) : res.length ? `${res.length === 40 ? 'Primeros 40' : res.length} resultado(s) para «${esc(q)}» · Enter abre el elegido · ↑↓ para moverte` : `Sin resultados para «${esc(q)}». Prueba con otra palabra o menos palabras.`}</div>
       ${res.map((r, j) => `<button type="button" data-res="${r.k}" class="${j === estado.sel ? 'sel' : ''}"><span class="mm-res-ruta">${esc(r.ruta)}</span><b>${r.titulo}</b><small>${r.trozo}</small></button>`).join('')}`;
     caja.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
   }
@@ -452,13 +518,13 @@
     const pestanas = [];
     o.paginas.forEach((k) => { const nombre = String(ds[k].pag || '').replace(/ \d+\/\d+$/, ''); const u = pestanas[pestanas.length - 1]; if (u && u.nombre === nombre) u.ks.push(k); else pestanas.push({ nombre, ks: [k] }); });
     const menu = mapa.secs.map((x) => `<div class="mm-menu-item">
-        <button type="button" class="mm-menu-boton ${x.id === s.sec ? 'actual' : ''}" data-sec="${esc(x.id)}" aria-expanded="false"><i class="ti ${esc(x.icono)}" aria-hidden="true"></i>${esc(x.nombre)}<i class="ti ti-chevron-down flecha" aria-hidden="true"></i></button>
-        <div class="mm-panel" hidden>${x.subs.map((sb) => `${x.subs.length > 1 || sb.nombre !== 'General' ? `<h6>${esc(sb.nombre)}</h6>` : ''}${sb.ops.map((k) => { const op = mapa.op[k]; return `<button type="button" data-ir="${op.paginas[0]}" class="${k === s.op ? 'on' : ''}"><span>${esc(op.nombre)}</span><small>${op.paginas.length} pág.</small></button>`; }).join('')}`).join('')}</div>
+        <button type="button" class="mm-menu-boton ${x.id === s.sec ? 'actual' : ''}" data-sec="${esc(x.id)}" aria-expanded="false"><i class="ti ${esc(x.icono)}" aria-hidden="true"></i>${esc(tx(x.nombre))}<i class="ti ti-chevron-down flecha" aria-hidden="true"></i></button>
+        <div class="mm-panel" hidden>${x.subs.map((sb) => `${x.subs.length > 1 || sb.nombre !== 'General' ? `<h6>${esc(sb.nombre)}</h6>` : ''}${sb.ops.map((k) => { const op = mapa.op[k]; return `<button type="button" data-ir="${op.paginas[0]}" class="${k === s.op ? 'on' : ''}"><span>${esc(op.nombre)}</span><small>${op.paginas.length} ${MI.en() ? 'pg.' : 'pág.'}</small></button>`; }).join('')}`).join('')}</div>
       </div>`).join('');
     fondo.innerHTML = `<div class="mm-visor" role="dialog" aria-modal="true" aria-label="${esc(manual.titulo)}">
         <div class="mm-barra">
-          <div class="mm-titulo"><i class="ti ti-presentation" aria-hidden="true"></i><div><b>${esc(manual.titulo)}</b><small>${origen === 'COMPLETO' ? `${esc(estado.v?.empresa || '')} · ${ds.length} páginas · pantallas en vivo` : 'Manual automático'}</small></div></div>
-          <div class="mm-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" value="${esc(estado.q || '')}" placeholder="Buscar un tema en el manual: una opción, un campo, un proceso, una pregunta…" aria-label="Buscar en el manual" autocomplete="off"><div class="mm-res" hidden></div></div>
+          <div class="mm-titulo"><i class="ti ti-presentation" aria-hidden="true"></i><div><b>${esc(manual.titulo)}</b><small>${origen === 'COMPLETO' ? `${esc(estado.v?.empresa || '')} · ${ds.length} ${tx('páginas')} · ${tx('pantallas en vivo')}` : tx('Manual automático')}</small></div></div>
+          <div class="mm-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" value="${esc(estado.q || '')}" placeholder="${esc(tx('Buscar un tema en el manual: una opción, un campo, un proceso, una pregunta…'))}" aria-label="${esc(tx('Buscar en el manual'))}" autocomplete="off"><div class="mm-res" hidden></div></div>
           <div class="mm-acc">
             ${CON_IA && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-mm="ia"><i class="ti ti-sparkles" aria-hidden="true"></i> ${origen === 'IA' ? 'Regenerar con IA' : 'Generar con IA'}</button>` : ''}
             <button type="button" class="boton secundario-sm" data-mm="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir / PDF</button>
@@ -466,10 +532,10 @@
           </div>
         </div>
         <nav class="mm-menu" aria-label="Menú del manual">${menu}</nav>
-        <div class="mm-migas"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(m.corto)} › ${esc(sec?.nombre || '')}${s.sub && s.sub !== 'General' ? ` › ${esc(s.sub)}` : ''} › <b>${esc(o.nombre)}</b></div>
+        <div class="mm-migas"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(tx(m.corto))} › ${esc(tx(sec?.nombre || ''))}${s.sub && s.sub !== 'General' ? ` › ${esc(s.sub)}` : ''} › <b>${esc(o.nombre)}</b></div>
         ${pestanas.length > 1 ? `<div class="mm-pestanas" role="tablist">${pestanas.map((t) => { const on = t.ks.includes(i); return `<button type="button" role="tab" aria-selected="${on}" data-ir="${on ? i : t.ks[0]}" class="${on ? 'on' : ''}"><i class="ti ${TIPO_ICONO[ds[t.ks[0]].tipo] || 'ti-point'}" aria-hidden="true"></i>${esc(t.nombre)}${t.ks.length > 1 ? ` <small>${on ? `${t.ks.indexOf(i) + 1}/${t.ks.length}` : `(${t.ks.length})`}</small>` : ''}</button>`; }).join('')}</div>` : ''}
         <div class="mm-escena">${diapositiva(s, i + 1, ds.length)}
-          <div class="mm-nav"><button type="button" class="boton secundario-sm" data-ir="${i - 1}" ${i ? '' : 'disabled'}><i class="ti ti-chevron-left" aria-hidden="true"></i> Anterior</button><span><b>${esc(o.nombre)}</b> · página ${enOp + 1} de ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} de ${ds.length}</span><button type="button" class="boton primario-sm" data-ir="${i + 1}" ${i < ds.length - 1 ? '' : 'disabled'}>Siguiente <i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>
+          <div class="mm-nav"><button type="button" class="boton secundario-sm" data-ir="${i - 1}" ${i ? '' : 'disabled'}><i class="ti ti-chevron-left" aria-hidden="true"></i> Anterior</button><span><b>${esc(o.nombre)}</b> · ${MI.en() ? `page ${enOp + 1} of ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} of ${ds.length}` : `página ${enOp + 1} de ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} de ${ds.length}`}</span><button type="button" class="boton primario-sm" data-ir="${i + 1}" ${i < ds.length - 1 ? '' : 'disabled'}>Siguiente <i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>
         </div>
         <p class="mm-estado" data-estado></p>
       </div>`;
@@ -482,7 +548,7 @@
       else if (e.key === 'Enter') { e.preventDefault(); if (n) abrirResultado(estado.resultados[estado.sel || 0].k); }
       else if (e.key === 'Escape') { e.preventDefault(); if (inp.value) { inp.value = estado.q = ''; pintarResultados(); } else inp.blur(); }
     });
-    montarVista(fondo);
+    montarVista(fondo); montarEjemplo(fondo);
     if (estado.resaltar) resaltar(fondo, estado.resaltar);
   }
   function imprimirManual() {
@@ -491,10 +557,10 @@
     const { v, imprimirYa } = window.FIN_IMPRESION();
     const guardado = estado.i;
     estado.imprimiendo = true;
-    const paginas = manual.diapositivas.map((s, k) => diapositiva(s, k + 1, manual.diapositivas.length)).join('');
+    const paginas = manual.diapositivas.filter((s) => !s.datosDe).map((s, k, xs) => diapositiva(s, k + 1, xs.length)).join('');
     estado.imprimiendo = false;
     estado.i = guardado;
-    v.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(manual.titulo)}</title>
+    v.document.write(`<!doctype html><html lang="${MI.en() ? 'en' : 'es'}"><head><meta charset="utf-8"><title>${esc(manual.titulo)}</title>
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
       <style>@page{size:A4 landscape;margin:10mm}body{font:14px/1.45 Arial,sans-serif;color:#111;margin:0}
       .mm-dia{page-break-after:always;height:180mm;display:flex;flex-direction:column;border:1px solid #c9d6e6;border-radius:10px;padding:14mm 16mm;box-sizing:border-box;margin-bottom:8mm}
@@ -508,6 +574,7 @@
       .mm-grafica{margin-top:8px}.mm-barra-g{display:grid;grid-template-columns:30% 1fr 110px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.mm-bg-pista{height:10px;background:#eef2f6;border-radius:3px}.mm-bg-valor{display:block;height:100%;background:#1f5fa8;border-radius:0 3px 3px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mm-bg-num{text-align:right;font-weight:700}
       </style></head><body>${paginas}</body></html>`);
     v.document.close();
+    if (MI.en()) v.document.querySelectorAll('th, small, figcaption, .mm-vista-nota').forEach((x) => x.childNodes.forEach((n) => { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = tx(n.nodeValue.trim()); }));
     setTimeout(imprimirYa, 900);
   }
   async function generarIA() {
@@ -566,10 +633,11 @@
     const sb = window.FIN.sb;
     const ver = encodeURIComponent(document.querySelector('script[src*="manual_modulo.js"]')?.src.split('v=')[1] || '');
     const leer = (ruta) => fetch(`${ruta}?v=${ver}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    // Guías detalladas del módulo (manuales/guias/<módulo>.json) sobre las guías breves comunes.
+    // Guías detalladas del módulo (manuales/guias/<módulo>.json) sobre las guías breves comunes. En inglés, con su diccionario.
+    dicManual = await MI.diccionario(m.id, ver);
     const [datos, escrito, guias, detalladas, v] = await Promise.all([ejemplos(sb, window.BANCOS?.seleccion?.loc || window.FIN.perfil()?.localidad_id), leer(`manuales/${m.id}.json`), leer('manuales/guias.json'), leer(`manuales/guias/${m.id}.json`), valores(sb)]);
     if (!document.body.contains(fondo)) return;
-    const manual = completo(m, estructura, escrito, { ...(guias || {}), ...(detalladas || {}) }, datos, v);
+    const manual = completo({ ...m, corto: tx(m.corto), nombre: tx(m.nombre), descripcion: tx(m.descripcion || '') }, MI.contenido(estructura, dicManual), MI.contenido(escrito, dicManual), MI.contenido({ ...(guias || {}), ...(detalladas || {}) }, dicManual), datos, valoresIdioma(v));
     estado = { m, estructura, v, manual, mapa: mapear(manual), indice: manual.diapositivas.map(textoDe), q: '', sel: 0, origen: 'COMPLETO', version: escrito?.version, i: 0 };
     if (document.body.contains(fondo)) pintar();
   }

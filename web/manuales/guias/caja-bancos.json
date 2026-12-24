@@ -1056,24 +1056,25 @@
  "cuentas-bancarias": {
   "puntos": [
    "Catálogo de los bancos de {empresa} y de sus cuentas bancarias: moneda, saldo inicial, saldo mínimo, chequera, formato de cheque y cuenta contable.",
-   "Arriba están los bancos (maestro); al elegir uno, abajo aparecen sus cuentas y a la derecha la ficha de la cuenta elegida.",
-   "Toda pantalla bancaria (depósitos, notas, cheques, conciliación y disponibilidad) usa estas cuentas."
+   "Arriba están los bancos (maestro) y debajo de cada uno sus cuentas, que se pueden abrir directamente desde la lista; al elegir una, a la derecha aparecen sus indicadores y la ficha de la cuenta.",
+   "Toda pantalla bancaria (depósitos, notas, cheques, conciliación y disponibilidad) usa estas cuentas.",
+   "La chequera se lleva sola: los cheques utilizados, los disponibles y el siguiente número se calculan con los cheques emitidos de la cuenta."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Cuentas bancarias.",
    "Elige la «Empresa» ({empresa}, agrupada por organización); cada localidad tiene su propio catálogo de bancos y cuentas.",
    "Si el banco no existe, presiona «Banco» (solo administradores), escribe su «Código», «Nombre», «Siglas» y «Costo de transferencias», deja marcado «Activo» y guarda: aparece en «Bancos de la empresa» (el nombre y las siglas se guardan en mayúsculas).",
-   "Haz clic en el banco: a la derecha se ven los indicadores y la lista de sus cuentas con saldo mínimo, saldo actual y moneda.",
+   "Escribe en «Buscar banco o cuenta…» parte del código, nombre, siglas del banco o el número de una cuenta (con o sin guiones) para encontrarlos. Debajo de cada banco ves sus cuentas como botones con su número y el símbolo de su moneda: haz clic en el banco para ver sus indicadores y la lista de cuentas, o directamente en una cuenta para abrir su ficha (la cuenta elegida queda resaltada).",
    "Presiona «Nueva cuenta»: se abre la ficha «Nueva cuenta bancaria».",
    "Escribe la «Cuenta bancaria *» (el número exacto del banco, ej. 0990012345) y el «Nombre *» con que se verá en las listas.",
    "Elige la «Moneda». Los documentos de la cuenta se registran en esa moneda y se convierten a quetzales.",
    "Escribe el «Saldo inicial», la fecha «Saldo inicial al» y el «Saldo mínimo» que no debe bajar la cuenta; deja marcada «Cuenta activa».",
    "En «Cuenta contable» escribe o elige el código de una cuenta de movimiento del catálogo contable de la empresa; debajo aparece su nombre (si es una cuenta que agrupa a otras o no existe, lo avisa en rojo). Es la que va al Debe en los depósitos y al Haber en los cheques.",
-   "Si la cuenta emite cheques, llena la «Chequera»: «Cheque inicial», «Cheque final», «Utilizados» y «Mínimo»; escribe el «Formato de cheque (reporte)».",
+   "Si la cuenta emite cheques, llena la «Chequera»: «Cheque inicial», «Cheque final» y «Mínimo»; «Utilizados», «No. cheques» y «Disponibles» se calculan solos. Escribe el «Formato de cheque (reporte)».",
    "Presiona «Crear cuenta» (en una cuenta existente, «Guardar cambios»): la cuenta aparece en la lista del banco con su saldo actual. Si el número ya existe en ese banco, el sistema avisa «Esa cuenta bancaria ya existe en este banco».",
    "Para cambiar datos haz clic en la cuenta, corrige y presiona «Guardar cambios». «Eliminar» solo se permite si la cuenta no tiene documentos; si ya los tiene, el sistema pide desactivarla: desmarca «Cuenta activa»."
   ],
-  "nota": "Al terminar una chequera, actualiza «Cheque inicial» y «Cheque final» con la nueva y pon «Utilizados» en 0. Solo los administradores crean o modifican bancos y cuentas; los demás usuarios ven la pantalla en consulta.",
+  "nota": "Al terminar una chequera, escribe el «Cheque inicial» y el «Cheque final» de la nueva: «Utilizados» vuelve a empezar solo. «Utilizados» cuenta los cheques emitidos (activos y anulados) dentro del rango de la chequera, y el «Siguiente cheque» que propone el sistema al registrar un cheque y en Generación cheques es el que sigue al mayor emitido; si la misma cuenta se usa en varias empresas de la organización, comparten la chequera. Solo los administradores crean o modifican bancos y cuentas; los demás usuarios ven la pantalla en consulta.",
   "campos": [
    [
     "Banco",
@@ -1118,7 +1119,7 @@
    [
     "Utilizados / Mínimo",
     "12 · 20",
-    "Cheques ya emitidos y aviso de reposición."
+    "Cheques ya emitidos (se calcula solo) y aviso de reposición (se escribe)."
    ]
   ],
   "ejemplo": {
@@ -1170,16 +1171,22 @@
     "grupo": "Bancos de la empresa",
     "filas": [
      [
-      "Buscar banco…",
+      "Buscar banco o cuenta…",
       "Campo",
-      "Industrial",
-      "Filtra por código, nombre o siglas."
+      "Industrial · 0990012345",
+      "Filtra por código, nombre o siglas del banco, o por el número o nombre de una de sus cuentas (con o sin guiones)."
      ],
      [
       "Banco",
       "Botón",
       "03 · BI · Banco Industrial · Transf. 5.00",
-      "Primero los que tienen cuentas de la empresa y luego «Otros bancos del sistema»; clic lo elige."
+      "Primero los que tienen cuentas de la empresa y luego «Otros bancos del sistema»; clic lo elige y muestra sus cuentas."
+     ],
+     [
+      "Cuenta del banco",
+      "Botón",
+      "0990012345 Q",
+      "Debajo de cada banco, un botón por cuenta con su número y el símbolo de su moneda (atenuado si está inactiva); abre la ficha de esa cuenta."
      ],
      [
       "Lápiz",
@@ -1329,15 +1336,21 @@
      ],
      [
       "Utilizados",
-      "Número",
+      "Indicador",
       "12",
-      "Cheques ya emitidos."
+      "Cheques emitidos de la chequera, activos y anulados; se calcula solo (no se escribe)."
      ],
      [
       "Mínimo",
       "Número",
       "20",
       "Aviso de reposición."
+     ],
+     [
+      "Siguiente cheque",
+      "Número",
+      "1013",
+      "No se escribe aquí: el sistema lo propone al registrar un cheque (campo «Siguiente cheque», junto a los «Cheques disp.» de la cuenta) y en Generación cheques."
      ],
      [
       "No. cheques",
@@ -1349,7 +1362,7 @@
       "Disponibles",
       "Indicador",
       "488",
-      "Se resalta al llegar al mínimo."
+      "Del siguiente cheque al final de la chequera; se resalta al llegar al mínimo."
      ]
     ]
    },
@@ -1426,10 +1439,10 @@
     "Cuenta las cuentas «Bajo su mínimo» y alerta en Disponibilidad."
    ],
    [
-    "Chequera (inicial, final, utilizados, mínimo)",
+    "Chequera (inicial, final, mínimo)",
     "Números",
     "—",
-    "Define el siguiente número de cheque y el aviso de reposición."
+    "Define el rango de cheques y el aviso de reposición; los utilizados, los disponibles y el siguiente número salen de los cheques emitidos."
    ],
    [
     "Cuenta contable",
@@ -1442,6 +1455,12 @@
     "Marcado / desmarcado",
     "Marcado",
     "Las inactivas no se usan en documentos nuevos."
+   ],
+   [
+    "Utilizados / Siguiente cheque",
+    "Calculados",
+    "—",
+    "Utilizados cuenta los cheques emitidos dentro del rango; el siguiente es el que sigue al mayor emitido. Si la cuenta trae un contador mayor (cheques emitidos antes de usar el sistema), se respeta."
    ]
   ]
  },
@@ -3524,6 +3543,35 @@
       "Agrega una diferencia."
      ]
     ]
+   },
+   {
+    "grupo": "Pestaña Sistema anterior",
+    "filas": [
+     [
+      "Concepto",
+      "Columna",
+      "Cheques emitidos",
+      "Cheques emitidos, anulados, cobrados y en circulación; depósitos, notas de crédito y notas de débito (y los que están en circulación); Saldo anterior, Saldo según banco, Saldo actual y Diferencias."
+     ],
+     [
+      "Cantidad",
+      "Columna",
+      "12",
+      "Cuántos documentos tenía cada concepto (los saldos no llevan cantidad)."
+     ],
+     [
+      "Valor Q",
+      "Columna",
+      "48,500.00",
+      "Valor en quetzales tal como lo calculó el sistema anterior en ese mes."
+     ],
+     [
+      "Valor otra moneda",
+      "Columna",
+      "$ 6,258.06",
+      "Valor del mismo concepto en la otra moneda de la cuenta (dólares), cuando el sistema anterior lo guardó."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3910,6 +3958,88 @@
       "Número",
       "0",
       "Cuentas bajo el mínimo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas de Consolidado general",
+    "filas": [
+     [
+      "Empresa",
+      "Columna",
+      "EMP1 · {empresa}",
+      "Cada empresa de la organización; resalta la propia."
+     ],
+     [
+      "Una columna por banco",
+      "Columna",
+      "Banco Industrial · 148,325.40",
+      "Disponible en quetzales de la empresa en cada banco."
+     ],
+     [
+      "Total disponible Q",
+      "Columna",
+      "263,745.40",
+      "Suma de la empresa en todos los bancos."
+     ],
+     [
+      "Participación",
+      "Barra",
+      "56 %",
+      "Parte del disponible de la organización que tiene la empresa."
+     ],
+     [
+      "En circulación Q / Estimado Q",
+      "Columna",
+      "0.00 · 263,745.40",
+      "Ingresos menos egresos sin conciliar y estimado en bancos."
+     ],
+     [
+      "Cuentas / Bajo mínimo",
+      "Columna",
+      "3 · —",
+      "Cantidad de cuentas y cuántas están bajo su saldo mínimo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del PDF · Cuentas de la empresa",
+    "filas": [
+     [
+      "Cuenta / Moneda",
+      "Columna",
+      "0990012345 Monetaria operaciones · Q",
+      "Cuenta y su moneda; en otra moneda agrega «TC» con el tipo de cambio."
+     ],
+     [
+      "Saldo inicial / Ingresos / Egresos / Saldo",
+      "Columna",
+      "125,000.00 · 40,000.00 · 16,674.60 · 148,325.40",
+      "Saldo en libros de la cuenta a la fecha de la disponibilidad."
+     ],
+     [
+      "En circulación",
+      "Columna",
+      "0.00",
+      "Ingresos menos egresos que el banco todavía no refleja (sin conciliar)."
+     ],
+     [
+      "Estimado banco",
+      "Columna",
+      "148,325.40",
+      "Lo que se estima que tiene el banco: el saldo en libros más lo que está en circulación."
+     ],
+     [
+      "Mínimo",
+      "Columna",
+      "10,000.00 ⚠",
+      "Saldo mínimo de la cuenta; ⚠ si queda por debajo."
+     ],
+     [
+      "Disponible Q",
+      "Columna",
+      "148,325.40",
+      "Saldo de la cuenta en quetzales; al pie, el total de la empresa."
      ]
     ]
    }
@@ -4481,6 +4611,88 @@
       "Cuentas bajo el mínimo."
      ]
     ]
+   },
+   {
+    "grupo": "Columnas de Consolidado general",
+    "filas": [
+     [
+      "Empresa",
+      "Columna",
+      "EMP1 · {empresa}",
+      "Cada empresa de la organización; resalta la propia."
+     ],
+     [
+      "Una columna por banco",
+      "Columna",
+      "Banco Industrial · 148,325.40",
+      "Disponible en quetzales de la empresa en cada banco."
+     ],
+     [
+      "Total disponible Q",
+      "Columna",
+      "263,745.40",
+      "Suma de la empresa en todos los bancos."
+     ],
+     [
+      "Participación",
+      "Barra",
+      "56 %",
+      "Parte del disponible de la organización que tiene la empresa."
+     ],
+     [
+      "En circulación Q / Estimado Q",
+      "Columna",
+      "0.00 · 263,745.40",
+      "Ingresos menos egresos sin conciliar y estimado en bancos."
+     ],
+     [
+      "Cuentas / Bajo mínimo",
+      "Columna",
+      "3 · —",
+      "Cantidad de cuentas y cuántas están bajo su saldo mínimo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del PDF · Cuentas de la empresa",
+    "filas": [
+     [
+      "Cuenta / Moneda",
+      "Columna",
+      "0990012345 Monetaria operaciones · Q",
+      "Cuenta y su moneda; en otra moneda agrega «TC» con el tipo de cambio."
+     ],
+     [
+      "Saldo inicial / Ingresos / Egresos / Saldo",
+      "Columna",
+      "125,000.00 · 40,000.00 · 16,674.60 · 148,325.40",
+      "Saldo en libros de la cuenta a la fecha de la disponibilidad."
+     ],
+     [
+      "En circulación",
+      "Columna",
+      "0.00",
+      "Ingresos menos egresos que el banco todavía no refleja (sin conciliar)."
+     ],
+     [
+      "Estimado banco",
+      "Columna",
+      "148,325.40",
+      "Lo que se estima que tiene el banco: el saldo en libros más lo que está en circulación."
+     ],
+     [
+      "Mínimo",
+      "Columna",
+      "10,000.00 ⚠",
+      "Saldo mínimo de la cuenta; ⚠ si queda por debajo."
+     ],
+     [
+      "Disponible Q",
+      "Columna",
+      "148,325.40",
+      "Saldo de la cuenta en quetzales; al pie, el total de la empresa."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4947,6 +5159,12 @@
       "Indicador",
       "✓",
       "Ya marcado en la conciliación."
+     ],
+     [
+      "Conc. (PDF con detalle)",
+      "Columna",
+      "✓",
+      "En el PDF con detalle, cada cuenta trae la tabla de sus operaciones (Fecha, Tipo, Número, Cliente, proveedor o descripción, Ingreso, Egreso, Saldo y «Conc.»); «Conc.» lleva ✓ si el movimiento ya está conciliado con el banco."
      ]
     ]
    }
@@ -8305,7 +8523,8 @@
  "definicion-cajas": {
   "puntos": [
    "Define las cajas chicas de {empresa}: nombre, responsable, tipo de movimiento, modalidad, transacción, cuenta principal, centros de costo, moneda, monto asignado, usuario que liquida y cuenta bancaria de reintegro.",
-   "Incluye la vinculación de cuentas para la contabilización por carga masiva y los tipos de gasto con su cuenta contable."
+   "Incluye la vinculación de cuentas para la contabilización por carga masiva y los tipos de gasto con su cuenta contable.",
+   "En una caja ya creada muestra además las cargas de facturas SAT que se aplicaron en ella, con sus archivos, subcajas, facturas y total."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Cajas › Definición de Cajas y elige la «Empresa» ({empresa}); en «Cajas» filtra Todas, Activas o Inactivas.",
@@ -8317,6 +8536,7 @@
    "Escribe el «Monto asignado» (fondo fijo, ej. Q 5,000.00) y elige la «Cuenta bancaria de reintegro» (de donde sale el cheque o nota de reposición); indica las cuentas «IVA por cobrar (debe)» y «Retenciones (haber)».",
    "En «Vinculación de cuentas» marca «Carga masiva» y «Verifica liquidación» si aplican e indica la «Cuenta de la caja», la «Cuenta de anticipo» y la «Cuenta de migración».",
    "En «Tipos de gasto» presiona «Agregar» por cada tipo (combustible, papelería, mensajería…) y escribe su cuenta contable; en una caja ya creada, «Cargar cuentas» trae las cuentas de gasto que ya usan los documentos de la caja.",
+   "En una caja ya creada, revisa «Cargas de facturas SAT aplicadas»: cada carga con su número, «Archivo · fecha», las «Subcajas» donde están sus facturas, «Facturas» y «Total»; «Ver» abre la carga en Compras › Carga Facturas SAT. Es solo consulta.",
    "Presiona «Crear caja» (o «Guardar cambios»); imprime el listado con «Imprimir en PDF» o «Generar Excel»."
   ],
   "campos": [
@@ -8349,6 +8569,11 @@
     "Tipo de gasto · cuenta",
     "Combustible · 6.1.2.05",
     "Cuenta de cada tipo de gasto."
+   ],
+   [
+    "Cargas de facturas SAT aplicadas",
+    "14 · facturas_sat_nov.xlsx",
+    "Se llena solo con las cargas aplicadas en la caja; no se escribe."
    ]
   ],
   "elementos": [
@@ -8629,6 +8854,47 @@
     ]
    },
    {
+    "grupo": "Cargas de facturas SAT aplicadas",
+    "filas": [
+     [
+      "Cargas de facturas SAT aplicadas",
+      "Título",
+      "2",
+      "Cantidad de cargas con facturas en esta caja; a la derecha, el total de facturas y de quetzales."
+     ],
+     [
+      "Carga",
+      "Columna",
+      "14",
+      "Número de la carga SAT."
+     ],
+     [
+      "Archivo · fecha",
+      "Columna",
+      "facturas_sat_nov.xlsx · {hoy}",
+      "Archivo cargado y su fecha."
+     ],
+     [
+      "Subcajas",
+      "Columna",
+      "12 · {anio}-11",
+      "Subcajas donde están sus facturas; el eslabón indica que la subcaja fue asignada a la carga."
+     ],
+     [
+      "Facturas / Total",
+      "Columna",
+      "18 · 5,240.50",
+      "Cantidad de facturas de la carga en esta caja y su valor."
+     ],
+     [
+      "Ver",
+      "Enlace",
+      "",
+      "Abre la carga en Compras › Carga Facturas SAT."
+     ]
+    ]
+   },
+   {
     "grupo": "Control",
     "filas": [
      [
@@ -8724,14 +8990,15 @@
      "Gastos de representación (no deducible)"
     ]
    ],
-   "nota": "Caja 1 · Caja chica administración · responsable {empleado} · fondo Q 5,000.00 · cuenta principal 1.1.1.01 Caja chica · reintegro desde {cuentaBancaria}. Códigos ilustrativos."
+   "nota": "Caja 1 · Caja chica administración · responsable {empleado} · fondo Q 5,000.00 · cuenta principal 1.1.1.01 Caja chica · reintegro desde {cuentaBancaria}. Códigos ilustrativos. Las cargas SAT aplicadas en la caja aparecen aparte, en «Cargas de facturas SAT aplicadas»."
   }
  },
  "cajas-chicas": {
   "puntos": [
    "Opera cada caja chica: se elige la caja en «Selección de caja a operar» y con «Ir a detalle» se administra.",
    "Cada mes la caja tiene una subcaja con su valor, tasa, póliza y estado; en ella se registran los documentos (facturas y recibos) con su desglose fiscal (IVA, IDP, INGUAT, timbre, exentos, no deducibles y retención) y cuenta de gasto.",
-   "Con los documentos se reconstruye el detalle contable y se liquida la subcaja con su póliza."
+   "Con los documentos se reconstruye el detalle contable y se liquida la subcaja con su póliza.",
+   "Antes de liquidar, el sistema revisa si la subcaja ya tiene documentos de liquidación del sistema anterior y avisa para no duplicar el pago."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Cajas › Cajas chicas, elige la «Empresa» ({empresa}) y en «Cajas» Activas o Todas.",
@@ -8744,8 +9011,8 @@
    "Repite con cada documento; «Marcar/Desmarcar» cambia cuáles entran al detalle contable.",
    "Presiona «Reconstruir detalle contable» y revisa las líneas con «Ver contable».",
    "En la pestaña «Liquidación» escribe el «Valor del fondo», la «Tasa de cambio» y, para Anticipo, Adelanto y Liquidación, la cuenta bancaria, el cheque o la nota y el valor; presiona «Guardar liquidación».",
-   "Revisa el «Resumen liquidación» (total liquidado, total gastos, pendiente de liquidar y de reembolso) y presiona «Cerrar caja»: la subcaja queda LIQUIDADA. «Reabrir caja» permite corregir.",
-   "En «Reportes» elige PDF o Excel y los documentos (todos, con o sin detalle contable) y genera «Resumen contable», «Detalle contable», «Movimientos» o «Documentos»."
+   "Revisa el «Resumen liquidación» (total liquidado, total gastos, pendiente de liquidar y de reembolso) y presiona «Cerrar caja». Todos los documentos contables deben tener «Cuenta de gasto» («Falta la cuenta de gasto en n documento(s)»). Si la subcaja ya tiene documentos de liquidación (nota de débito, nota de crédito, cheque, depósito o póliza del sistema anterior), la confirmación empieza con «ATENCIÓN: esta subcaja ya tiene documentos de liquidación y el pago se puede duplicar» y los lista con su monto: léelos antes de aceptar. Al confirmar, la subcaja queda LIQUIDADA con su póliza. «Reabrir caja» permite corregir.",
+   "En «Reportes» elige PDF o Excel y los documentos (todos, con o sin detalle contable) y genera «Resumen contable», «Detalle contable», «Movimientos» o «Documentos» (con Documento, Proveedor, «Cuenta gasto», Total, Exento, IDP, INGUAT, Timbre, «No ded.», Base, IVA y Retención)."
   ],
   "campos": [
    [
@@ -9149,6 +9416,18 @@
       "Botón",
       "",
       "Reabre una subcaja LIQUIDADA."
+     ],
+     [
+      "Reporte Documentos · «Cuenta gasto» / «No ded.»",
+      "Columna",
+      "6.1.2.05 · 0.00",
+      "«Cuenta gasto» es el código de la cuenta de gasto del documento y «No ded.» su monto no deducible; el reporte (PDF y Excel) suma Total, Exento, IDP, INGUAT, Timbre, No ded., Base, IVA y Retención."
+     ],
+     [
+      "Confirmación al cerrar la caja",
+      "Aviso",
+      "ATENCIÓN: esta subcaja ya tiene documentos de liquidación…",
+      "Lista hasta 8 documentos de liquidación existentes (tipo, número y monto) para no duplicar el pago; si no se pudo revisar, lo indica."
      ]
     ]
    },
@@ -9495,6 +9774,12 @@
     "Todas las cajas, rango de fechas, subcajas, movimientos, detalle contable",
     "Todas · rango · subcajas",
     "Definen el contenido del PDF o Excel."
+   ],
+   [
+    "Aviso antes de liquidar",
+    "Subcaja con o sin documentos de liquidación",
+    "Sin aviso",
+    "Si la subcaja ya tiene documentos de liquidación, la confirmación de «Cerrar caja» los muestra para evitar un pago duplicado."
    ]
   ],
   "nota": "Los documentos FACTURA PEQUEÑO CONTRIBUYENTE, RECIBO y OTRO no llevan IVA. El IVA se calcula sobre el afecto (total − exento − IDP − INGUAT − timbre − no deducible) con el «% IVA» incluido; el IDP usa las tarifas por galón de Contabilidad › Parámetros generales."
@@ -9917,8 +10202,8 @@
   "puntos": [
    "Carga el estado de cuenta que descargas de la banca en línea (Excel .xls/.xlsx o CSV) de una cuenta bancaria de {empresa} y un mes, y lo cruza con los depósitos, cheques y notas registrados en el sistema.",
    "Reconoce las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo (o Monto con su tipo) de Banco Industrial, Banrural, G&T Continental, BAM y otros; si tu banco usa otros encabezados, usa la plantilla del formato genérico.",
-   "Cada línea queda «Conciliada» (enlazada con su documento), «Por revisar» (solo está en el banco) o «Ignorada». Lo que solo está en el banco (comisiones, intereses, ISR, transferencias) se registra aquí mismo como nota de débito o de crédito con su partida.",
-   "«Aplicar a la conciliación» marca conciliados los documentos enlazados y deja el saldo final del banco en la Conciliación bancaria del mes. Cargar, cruzar, registrar y aplicar lo hace un administrador."
+   "Cada línea queda «Conciliada» (enlazada con su documento), «Por revisar» (solo está en el banco: «Por liquidar», «En liquidación» o «Cuadrada · por crear») o «Ignorada». Cada línea por revisar es de un proveedor o de un cliente: con «Liquidar» pagas o cobras sus facturas (de uno o de varios proveedores o clientes, y valores sin factura) con una nota de débito o un depósito que se crea aquí con su partida; con «Resolver» la enlazas con un documento existente o registras una nota (comisiones, intereses, ISR).",
+   "«Aplicar a la conciliación» se habilita cuando ya no queda ninguna línea por revisar (todo está liquidado, enlazado o ignorado): marca conciliados los documentos enlazados y deja el saldo final del banco en la Conciliación bancaria del mes. Cargar, cruzar, liquidar, registrar y aplicar lo hace un administrador."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Procesos › Carga Estado de Cuenta Bancario.",
@@ -9930,15 +10215,21 @@
    "Revisa la franja de saldos: «Saldo inicial» − «Débitos» + «Créditos» = «Saldo final banco». Debe decir «El archivo cuadra»; si dice «Diferencia», corrige el «Saldo final banco» (lápiz) con el saldo impreso en el estado de cuenta. Si el archivo no trae saldo, escríbelo tú.",
    "En la barra «Conciliación» ves cuántas líneas de cuántas ya están enlazadas.",
    "Usa las pestañas «Todas», «Conciliadas», «Por revisar», «Ignoradas» y «Solo en el sistema» y el buscador (documento, descripción o valor) para revisar.",
-   "En una línea «Solo en el banco» presiona «Resolver»: si el documento existe con otra fecha o número, elígelo en «Enlazar con un documento del sistema» (solo salen los del mismo valor y sentido, sin conciliar).",
+   "En cada línea «Por revisar» elige en la columna «Tipo» si es de un «Proveedor» o de un «Cliente» (por omisión, un débito es de proveedor y un crédito de cliente) y busca en «Proveedor / Cliente» por nombre, código o NIT: la lista muestra Nombre, código y NIT.",
+   "Presiona «Liquidar» en la línea: se abre «Liquidar pago a proveedores» (o «Liquidar cobro a clientes»). Arriba ves la «Línea del banco», lo «Aplicado» y la diferencia, con una barra de avance. A la izquierda agrega proveedores (o clientes) en «Agregar proveedor: nombre, código o NIT» o con los «Sugeridos» (los que aparecen en la descripción de la línea) y quita los que no van con la X.",
+   "A la derecha, para cada proveedor o cliente, marca las facturas con saldo (casilla de cada una o «Marcar todas») y ajusta su «Abono»: ves el «Saldo» y lo que «Queda». «Repartir» distribuye lo que falta de la factura más antigua a la más reciente y «Filtrar facturas» busca en la lista. Las facturas vencidas se señalan; las que están en otra moneda que la cuenta no se pueden marcar (salvo en cuentas en quetzales, donde se convierten).",
+   "Si una parte del pago no corresponde a una factura (anticipo, pago a cuenta o factura todavía sin registrar), en «Valores sin factura» presiona «Agregar valor»: escribe la «Referencia», la «Cuenta contable» (si la dejas vacía se usa la cuenta de integración CXP o CXC) y el valor.",
+   "Revisa la «Operación contable que respalda la liquidación» (Cuenta, Nombre, Concepto, Debe y Haber), escribe la «Descripción del documento» (si no, se usa «PAGO» o «COBRO» con las facturas liquidadas) y presiona «Crear nota de débito y pagar» (proveedores) o «Crear depósito y cobrar» (clientes): solo se habilita si lo aplicado suma exactamente la línea del banco y ninguna cuenta contable falta. Se crea el documento con su partida, conciliado con la línea.",
+   "Si todavía no cuadra o quieres terminar después, presiona «Guardar borrador»: la línea queda «En liquidación · falta (o excede) …» o «Cuadrada · por crear», y la ventana se reabre con lo guardado; guardarla sin proveedores quita el borrador.",
+   "Si el documento ya existe con otra fecha o número, o es un cargo o abono del banco que no es de una factura, en una línea que solo está en el banco presiona «Resolver»: elige el documento en «Enlazar con un documento del sistema» (solo salen los del mismo valor y sentido, sin conciliar).",
    "Si es un cargo o abono del banco, en «Registrar como nota de débito/crédito» escribe la cuenta contable (ej. 6.1.4.02 Comisiones bancarias o 7.1.1.01 Intereses ganados), revisa la «Descripción» (y el «Tipo de cambio» en cuentas en dólares) y presiona «Registrar»: se crea la nota con su detalle contable y su partida, ya enlazada.",
    "Si una línea no corresponde a nada (por ejemplo un movimiento que el banco reversó el mismo día), presiona el ojo para «Ignorar la línea»; con el mismo botón vuelve a revisarse. El botón de cadena rota quita un enlace equivocado.",
    "Si registraste documentos después de cargar el archivo, presiona «Cruzar» para volver a buscarlos.",
    "En «Solo en el sistema» quedan los documentos del mes que el banco aún no refleja (cheques en circulación, depósitos en tránsito): son los que quedarán en circulación en la conciliación.",
-   "Presiona «Aplicar a la conciliación» y confirma: los documentos enlazados quedan conciliados y el saldo del banco pasa a la Conciliación bancaria del mes (si no existía, se crea). La marca cambia a «Aplicado a la conciliación».",
+   "Cuando no queden líneas «Por revisar», presiona «Aplicar a la conciliación» y confirma: los documentos enlazados quedan conciliados y el saldo del banco pasa a la Conciliación bancaria del mes (si no existía, se crea). La marca cambia a «Aplicado a la conciliación». Si quedan líneas por revisar, el botón avisa cuántas.",
    "Abre Bancos › Conciliación bancaria, revisa que cuadre y ciérrala. Para corregir algo después de aplicar usa «Revertir aplicación» (si la conciliación no está cerrada)."
   ],
-  "nota": "En el menú de tres puntos (con un estado ya cargado) están «Formato del archivo», «Plantilla del formato genérico» y «Quitar el estado de cuenta» (las notas registradas desde él no se borran). Un estado de cuenta aplicado, o de un mes cerrado, ya no se modifica. Si falta el script 460 en Supabase, la pantalla lo avisa.",
+  "nota": "En el menú de tres puntos (con un estado ya cargado) están «Formato del archivo», «Plantilla del formato genérico» y «Quitar el estado de cuenta» (las notas registradas desde él no se borran). Un estado de cuenta aplicado, o de un mes cerrado, ya no se modifica. Si falta el script 460 en Supabase, la pantalla lo avisa. Las líneas por revisar de un proveedor o cliente se resuelven con «Liquidar» (facturas) o «Resolver» (enlace o nota); el aviso al crear el documento indica el folio y la partida.",
   "campos": [
    [
     "Cuenta bancaria",
@@ -9969,6 +10260,31 @@
     "Cuenta del gasto / del ingreso",
     "6.1.4.02 Comisiones bancarias",
     "Contrapartida de la nota que se registra desde una línea."
+   ],
+   [
+    "Tipo",
+    "Proveedor",
+    "Si la línea por revisar es de un proveedor o de un cliente; define la lista de la columna siguiente."
+   ],
+   [
+    "Proveedor / Cliente",
+    "Nombre · código · NIT",
+    "Tercero de la línea, elegido de la lista de valores."
+   ],
+   [
+    "Abono (por factura)",
+    "Q 2,000.00",
+    "Cuánto de la línea paga esa factura; no puede pasar de su saldo."
+   ],
+   [
+    "Valor sin factura · Referencia / Cuenta / Valor",
+    "Anticipo · 2.1.1.01 · Q 500.00",
+    "Parte del pago que no es de una factura."
+   ],
+   [
+    "Descripción del documento",
+    "PAGO FE-7074 y FE-7075",
+    "Concepto de la nota de débito o del depósito que se crea (hasta 250 caracteres)."
    ]
   ],
   "ejemplo": {
@@ -10080,7 +10396,8 @@
    "titulo": "Resultado del proceso · Conciliación de noviembre después de aplicar",
    "puntos": [
     "El aviso dice «8 documentos conciliados; saldo del banco en la conciliación» y la marca cambia a «Aplicado a la conciliación».",
-    "Las tres notas registradas desde el estado de cuenta (comisión Q 35.00, intereses Q 12.00 e ISR Q 1.20) quedan con su partida y conciliadas."
+    "Las tres notas registradas desde el estado de cuenta (comisión Q 35.00, intereses Q 12.00 e ISR Q 1.20) quedan con su partida y conciliadas.",
+    "Si una línea de crédito del banco de Q 3,450.00 se liquida con las facturas FE-7074 (abono Q 2,000.00) y FE-7075 (abono Q 1,450.00) de un cliente, se crea un depósito con su partida: Banco al debe por Q 3,450.00 y la cuenta por cobrar (CXC) al haber por Q 3,450.00, y la línea queda «Conciliada»."
    ],
    "columnas": [
     "Concepto",
@@ -10270,7 +10587,7 @@
       "Aplicar a la conciliación",
       "Botón",
       "",
-      "Concilia lo enlazado y pasa el saldo a la conciliación."
+      "Concilia lo enlazado y pasa el saldo a la conciliación; se habilita sin líneas por revisar y con al menos una enlazada."
      ],
      [
       "Revertir aplicación",
@@ -10302,16 +10619,28 @@
       "Valores del banco; total al pie."
      ],
      [
-      "En el sistema",
+      "Estado",
       "Columna",
       "Cheque 1013 · 10/11 · {proveedor}",
-      "Documento enlazado (cadena: automático; mano: manual), «Solo en el banco» o «Ignorada»."
+      "Documento enlazado (cadena: automático; mano: manual o nota registrada), «Ignorada» o, si solo está en el banco, «Por liquidar», «En liquidación · falta (o excede) …» o «Cuadrada · por crear»."
      ],
      [
-      "Resolver",
+      "Tipo",
+      "Lista",
+      "Proveedor",
+      "Proveedor o Cliente; solo se cambia en las líneas por revisar."
+     ],
+     [
+      "Proveedor / Cliente",
+      "Campo con lista",
+      "{proveedor}",
+      "Tercero de la línea (en las enlazadas, el del documento)."
+     ],
+     [
+      "Liquidar / Resolver",
       "Botón",
       "",
-      "Abre «Enlazar con un documento del sistema» y «Registrar como nota…»."
+      "«Liquidar» abre la ventana para pagar o cobrar facturas; «Resolver» abre «Enlazar con un documento del sistema» y «Registrar como nota…»."
      ],
      [
       "Ignorar / Volver a revisar / Quitar el enlace",
@@ -10353,6 +10682,83 @@
       "Botón",
       "",
       "Crea la nota con su detalle contable y su partida, ya enlazada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana de liquidación",
+    "filas": [
+     [
+      "Línea del banco / Aplicado / diferencia",
+      "Indicador",
+      "Q 3,450.00 · Q 3,450.00 · Cuadrado · se puede liquidar",
+      "Valor de la línea, lo aplicado a facturas y valores sin factura, y lo que falta o excede; la barra muestra el avance."
+     ],
+     [
+      "Agregar proveedor / cliente",
+      "Campo con lista",
+      "Nombre, código o NIT",
+      "Suma un tercero al mismo pago; cada uno aparece como tarjeta con sus facturas pendientes y su subtotal."
+     ],
+     [
+      "Sugeridos",
+      "Lista",
+      "{proveedor}",
+      "Terceros cuyo nombre o NIT aparece en la descripción de la línea."
+     ],
+     [
+      "Filtrar facturas",
+      "Campo",
+      "FE-7074",
+      "Busca en las facturas pendientes del tercero elegido."
+     ],
+     [
+      "Repartir",
+      "Botón",
+      "",
+      "Reparte lo que falta entre las facturas sin marcar, de la más antigua a la más reciente."
+     ],
+     [
+      "Factura / Fecha / Vence / Total / Saldo / Abono / Queda",
+      "Columna",
+      "FE-7074 · 15/10 · 14/11 · 2,000.00 · 2,000.00 · 2,000.00 · 0.00",
+      "Facturas de compra (proveedores) o de venta (clientes) con saldo; «Vence» en rojo si ya venció."
+     ],
+     [
+      "Valores sin factura · Agregar valor",
+      "Botón",
+      "",
+      "Agrega un renglón para un anticipo, pago a cuenta o factura sin registrar."
+     ],
+     [
+      "Referencia / Cuenta contable / Valor",
+      "Campos",
+      "Anticipo · 2.1.1.01 · 500.00",
+      "Datos del valor sin factura; la cuenta debe ser de movimiento del catálogo de la empresa."
+     ],
+     [
+      "Operación contable que respalda la liquidación",
+      "Tabla",
+      "",
+      "Cuenta, Nombre, Concepto, Debe y Haber de la partida que se generará; en rojo, la cuenta que falta."
+     ],
+     [
+      "Descripción del documento",
+      "Campo",
+      "PAGO FE-7074",
+      "Concepto de la nota o del depósito; si queda vacío se usa «PAGO» o «COBRO» con las facturas liquidadas."
+     ],
+     [
+      "Cancelar / Guardar borrador",
+      "Botón",
+      "",
+      "«Guardar borrador» conserva el detalle para terminarlo después sin crear el documento."
+     ],
+     [
+      "Crear nota de débito y pagar / Crear depósito y cobrar",
+      "Botón",
+      "",
+      "Crea el documento con su partida, conciliado con la línea; se habilita solo si lo aplicado suma la línea."
      ]
     ]
    }
@@ -10399,6 +10805,30 @@
     "Cierre mensual de bancos",
     "Abierto",
     "Con el mes cerrado no se carga, cruza ni aplica."
+   ],
+   [
+    "Tipo de la línea",
+    "Proveedor · Cliente",
+    "Proveedor si es un débito; Cliente si es un crédito",
+    "Define si «Liquidar» paga compras o cobra ventas; si no corresponde al sentido de la línea, la ventana avisa y no deja crear el documento."
+   ],
+   [
+    "Documento que crea «Liquidar»",
+    "Nota de débito (proveedores) · Depósito (clientes)",
+    "—",
+    "Banco contra las cuentas por pagar de las compras (o por cobrar de las ventas) o la cuenta del valor sin factura; queda conciliado con la línea."
+   ],
+   [
+    "Cuenta de un valor sin factura",
+    "Cuenta de movimiento",
+    "Integración CXP o CXC",
+    "Se usa la de integración si no escribes otra."
+   ],
+   [
+    "Aplicar a la conciliación",
+    "Sin líneas por revisar",
+    "—",
+    "Con líneas por revisar el botón queda deshabilitado e indica cuántas faltan por liquidar, enlazar o ignorar."
    ]
   ]
  },

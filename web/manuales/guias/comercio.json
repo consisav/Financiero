@@ -1768,6 +1768,12 @@
     "grupo": "Adjuntos",
     "filas": [
      [
+      "Arrastra aquí los documentos de la póliza / Elegir archivos",
+      "Zona",
+      "",
+      "Uno o varios PDF (hasta 15 MB cada uno): se numeran solos y el tipo de cada documento se detecta por su nombre y su contenido."
+     ],
+     [
       "No.",
       "Número",
       "1",
@@ -1780,16 +1786,22 @@
       "Tipos de IMPORTACIÓN y AMBAS del catálogo."
      ],
      [
-      "Elegir el PDF / Adjuntar",
-      "Archivo",
+      "Adjunto PDF / Elegir el PDF / Adjuntar",
+      "Columna / Botón",
       "factura_INV-88213.pdf",
-      "PDF hasta 15 MB."
+      "Muestra el nombre del PDF con su tamaño, quién lo subió y cuándo, o «Sin PDF»; el clip adjunta o reemplaza el archivo (PDF hasta 15 MB)."
      ],
      [
       "Ver / Reemplazar / Quitar",
       "Botón",
       "",
       "Abre, cambia o borra el PDF (quitar no se puede deshacer)."
+     ],
+     [
+      "Detectar tipo",
+      "Botón",
+      "",
+      "Aparece cuando hay documentos «Pendiente de tipo» (el sistema no pudo reconocerlos): detecta de nuevo su tipo con el catálogo actual; también puedes elegir el tipo en la lista de la fila."
      ]
     ]
    },
@@ -1860,6 +1872,24 @@
       "Botón",
       "",
       "Ingresa al kardex y guarda los precios (se habilita con las dos confirmaciones y la bodega)."
+     ],
+     [
+      "Descripción en la DUCA",
+      "Columna",
+      "TALADRO INALAMBRICO 20V",
+      "Descripción de la línea como viene en la DUCA; a su lado se vincula el producto del inventario (el ícono de varita indica que se asoció solo por la descripción: revísalo)."
+     ],
+     [
+      "Etiq.",
+      "Botón",
+      "",
+      "Imprime las etiquetas de código de barras del producto de la línea: pregunta cuántas; está desactivado si el producto no tiene código de barras."
+     ],
+     [
+      "Imprimir etiquetas",
+      "Botón",
+      "",
+      "Imprime una etiqueta por cada unidad ingresada de los productos con código de barras."
      ]
     ]
    },
@@ -2858,6 +2888,12 @@
       "Bodega donde entra la mercadería."
      ],
      [
+      "Descripción en la DUCA",
+      "Columna",
+      "TALADRO INALAMBRICO 20V",
+      "Descripción de la línea de la DUCA (se repite en pequeño debajo del producto)."
+     ],
+     [
       "Producto",
       "Campo",
       "TALADRO INALÁMBRICO 20 V — TAL-020",
@@ -2874,6 +2910,12 @@
       "Columna",
       "✓ {hoy}",
       "Fecha del movimiento de entrada (solo INGRESADA)."
+     ],
+     [
+      "Corresponde",
+      "Casilla",
+      "✓",
+      "Confirma que el producto del inventario es el de esa línea; la casilla del encabezado confirma todos."
      ]
     ]
    }
@@ -3649,22 +3691,233 @@
     "grupo": "Documentos adjuntos",
     "filas": [
      [
+      "Arrastra aquí los documentos de la exportación / Elegir archivos",
+      "Zona",
+      "",
+      "Uno o varios PDF (hasta 15 MB cada uno): se numeran solos y el tipo de cada documento se detecta por su nombre y su contenido."
+     ],
+     [
       "No. / Tipo de documento",
       "Lista",
       "1 · Factura de exportación",
       "Tipos de EXPORTACIÓN y AMBAS del catálogo."
      ],
      [
-      "Elegir el PDF / Adjuntar",
-      "Archivo",
+      "Adjunto PDF / Elegir el PDF / Adjuntar",
+      "Columna / Botón",
       "fexp_000045.pdf",
-      "PDF hasta 15 MB."
+      "Muestra el nombre del PDF con su tamaño, quién lo subió y cuándo, o «Sin PDF»; el clip adjunta o reemplaza el archivo (PDF hasta 15 MB)."
      ],
      [
       "Ver / Reemplazar / Quitar",
       "Botón",
       "",
       "Abre, cambia o borra el PDF."
+     ],
+     [
+      "Detectar tipo",
+      "Botón",
+      "",
+      "Aparece si hay documentos «Pendiente de tipo»: detecta de nuevo su tipo con el catálogo actual; también puedes elegirlo en la lista de la fila."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas de la exportación",
+    "filas": [
+     [
+      "Encabezado / Productos / Costeo y margen",
+      "Pestaña",
+      "Productos 3",
+      "Datos de la exportación, sus líneas y el costeo con el margen."
+     ],
+     [
+      "Gastos",
+      "Pestaña",
+      "2",
+      "Facturas de los gastos de exportación; el número indica cuántos hay."
+     ],
+     [
+      "Cobros",
+      "Pestaña",
+      "1",
+      "Cobros recibidos del cliente del exterior; el número indica cuántos hay."
+     ],
+     [
+      "Adjuntos",
+      "Pestaña",
+      "2",
+      "Documentos PDF de la exportación."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestaña Productos · columnas",
+    "filas": [
+     [
+      "# / Foto / Producto",
+      "Columna",
+      "1 · CAFÉ ORO EN SACO DE 46 KG",
+      "Línea, fotografía y producto con su partida."
+     ],
+     [
+      "Cantidad / Existencia",
+      "Columna",
+      "100 · 250",
+      "Cantidad exportada y existencia en la bodega de salida."
+     ],
+     [
+      "Valor (moneda) / Venta Q",
+      "Columna",
+      "18,000.00 · 139,500.00",
+      "Valor de la línea y su venta en quetzales (valor × tipo de cambio, con el flete y el seguro facturados repartidos)."
+     ],
+     [
+      "Costo unit. Q / Costo Q",
+      "Columna",
+      "55.0000 · 5,500.00",
+      "Costo del producto en el inventario; se puede corregir mientras se edita."
+     ],
+     [
+      "Gastos Q / Utilidad Q / Margen",
+      "Columna",
+      "1,200.00 · 132,800.00 · 95.2 %",
+      "Gastos de exportación repartidos por valor, utilidad y margen de la línea."
+     ],
+     [
+      "Etiq.",
+      "Botón",
+      "",
+      "Imprime las etiquetas de código de barras del producto de la línea (pregunta cuántas); desactivado si no tiene código de barras. El botón del pie imprime una por unidad de todos los productos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestaña Gastos",
+    "filas": [
+     [
+      "Arrastra aquí las facturas de los gastos",
+      "Zona",
+      "",
+      "XML FEL (o un .zip) con su PDF, o el PDF o la foto de la factura; se leen y se revisan antes de registrar."
+     ],
+     [
+      "Gasto manual",
+      "Botón",
+      "",
+      "Abre un formulario: Tipo, Proveedor, NIT, Documento, Fecha, «Monto Q sin IVA», IVA Q y «Agregar»."
+     ],
+     [
+      "Tipo de gasto",
+      "Lista",
+      "AGENTE ADUANAL",
+      "AGENTE ADUANAL, FLETE INTERNO, FLETE INTERNACIONAL, SEGURO, ALMACENAJE, CERTIFICADOS Y PERMISOS, TRÁMITES u OTROS."
+     ],
+     [
+      "Revisión de facturas: Archivo / Proveedor · NIT / Documento / Tipo de gasto",
+      "Columna",
+      "factura.xml · {proveedor}",
+      "Lo que se leyó de cada archivo; corrígelo antes de registrar."
+     ],
+     [
+      "Monto Q sin IVA / IVA Q",
+      "Campo",
+      "2,500.00 · 300.00",
+      "Monto del gasto sin IVA y su IVA, en quetzales."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Leída del XML",
+      "Cómo se leyó (XML o PDF) o por qué no se puede registrar (error o ya registrada)."
+     ],
+     [
+      "Descartar / Registrar n gasto(s)",
+      "Botón",
+      "",
+      "Descarta la revisión o registra los gastos marcados."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestaña Cobros",
+    "filas": [
+     [
+      "Valor total / Cobrado / Saldo / Cobrado Q / Diferencial cambiario Q",
+      "Indicador",
+      "18,000.00 · 10,000.00 · 8,000.00",
+      "Valor de la exportación con flete y seguro, lo cobrado, lo que falta, lo cobrado en quetzales y la diferencia por el tipo de cambio de cada cobro."
+     ],
+     [
+      "Fecha / Forma de pago / Banco / Referencia",
+      "Campos",
+      "{hoy} · TRANSFERENCIA",
+      "Datos del cobro; formas: TRANSFERENCIA, CARTA DE CRÉDITO, COBRANZA, DEPÓSITO, CHEQUE u OTRO."
+     ],
+     [
+      "Monto (moneda) / Tipo de cambio",
+      "Campos",
+      "8,000.00 · 7.75",
+      "Por omisión el saldo y el tipo de cambio de la exportación."
+     ],
+     [
+      "Comprobante",
+      "Archivo",
+      "swift.pdf",
+      "PDF o imagen del cobro (opcional)."
+     ],
+     [
+      "Registrar cobro",
+      "Botón",
+      "",
+      "Registra el cobro (solo administradores, en una exportación no anulada)."
+     ],
+     [
+      "Banco · referencia",
+      "Columna",
+      "Banco Industrial · SW-4471",
+      "En la lista de cobros, el banco y la referencia juntos; junto a ellos van Fecha, Forma de pago, Monto, T. cambio, Monto Q, Comprobante («Ver») y quién lo registró."
+     ],
+     [
+      "Quitar el cobro",
+      "Botón",
+      "",
+      "Elimina el cobro tras confirmar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Despacho de bodega",
+    "filas": [
+     [
+      "Bodega de salida",
+      "Lista",
+      "BODEGA CENTRAL",
+      "Bodega de donde salen los productos."
+     ],
+     [
+      "1. Documentos completos / 2. Gastos completos",
+      "Casilla",
+      "Marcadas",
+      "Confirmaciones obligatorias; muestran los documentos, adjuntos y gastos registrados."
+     ],
+     [
+      "Descripción / Producto del inventario",
+      "Columna",
+      "CAFÉ ORO EN SACO DE 46 KG",
+      "Descripción de la línea y producto del inventario que sale (el ícono de varita indica que se asoció solo)."
+     ],
+     [
+      "Etiq.",
+      "Botón",
+      "",
+      "Imprime las etiquetas del producto de la línea; «Imprimir etiquetas» imprime una por unidad de todos."
+     ],
+     [
+      "Cant. / Existencia / Costo unitario / Costo total",
+      "Columna",
+      "100 · 250 · 55.00 · 5,500.00",
+      "Lo que sale y lo que hay; en rojo si la existencia no alcanza."
      ]
     ]
    }
@@ -6275,6 +6528,44 @@
     "",
     "Si falta, la pantalla avisa «Falta ejecutar en Supabase el script 538 (bitácora de reversiones).»"
    ]
-  ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo de registro · Pestaña Gastos del registro No. 3 (póliza 12)",
+   "columnas": [
+    "Tipo",
+    "Proveedor",
+    "Documento",
+    "Monto Q",
+    "IVA Q",
+    "Archivos"
+   ],
+   "filas": [
+    [
+     "FLETE TERRESTRE",
+     "{proveedor}",
+     "A-4521",
+     "2,500.00",
+     "300.00",
+     "PDF · XML"
+    ],
+    [
+     "AGENTE ADUANAL",
+     "AGENCIA ADUANAL DEMO, S.A.",
+     "B-1180",
+     "1,000.00",
+     "120.00",
+     "PDF · XML"
+    ]
+   ],
+   "totales": [
+    "Total · 2 gasto(s)",
+    "",
+    "",
+    "3,500.00",
+    "420.00",
+    ""
+   ],
+   "nota": "Son los gastos que tenía la póliza 12 antes de la reversión (en «Gastos al costo» entran Q 3,500.00). Con «Ver» abres el PDF o el XML guardado."
+  }
  }
 }

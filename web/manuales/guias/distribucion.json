@@ -272,7 +272,7 @@
    "Presiona «Nuevo»: se proponen el código (V01, V02…), tipo CAMIÓN, combustible DIÉSEL y estado ACTIVO.",
    "Escribe la «Placa *» (por ejemplo C-482BKL), «Marca», «Modelo», «Año» y «Color».",
    "Escribe la «Capacidad (kg)» y «(m³)», elige el «Combustible» y escribe el «Rendimiento (km/galón)» de la ficha técnica.",
-   "Escribe el «Kilometraje actual» y el «Próximo servicio (km)».",
+   "Escribe el «Kilometraje actual» y el «Próximo servicio (km)»: el indicador «Faltan para el servicio» muestra cuántos kilómetros quedan (4,790 km con 45,210 y 50,000).",
    "Deja vacía la «Bodega móvil» para que se cree sola, o elige una bodega existente.",
    "Llena «Aseguradora», «Póliza», «Seguro vence», «Tarjeta de circulación vence» y el «Dispositivo GPS / celular».",
    "Deja el «Estado» en ACTIVO (o TALLER mientras está en reparación) y presiona «Guardar»."
@@ -428,6 +428,12 @@
       "Número",
       "45210 / 50000",
       "Odómetro y siguiente servicio."
+     ],
+     [
+      "Faltan para el servicio",
+      "Indicador",
+      "4,790 km",
+      "Se calcula solo: próximo servicio − kilometraje actual, con una barra de avance. Se resalta cuando faltan menos de 1,000 km y dice «Vencido hace N km» si ya pasó; sin próximo servicio pide escribirlo."
      ],
      [
       "Bodega móvil",
@@ -2166,10 +2172,10 @@
       "Entregada completa, Entrega parcial o Rechazada / no recibió."
      ],
      [
-      "Motivo",
+      "Motivo (parcial o rechazo)",
       "Lista",
       "PRODUCTO DAÑADO",
-      "Cliente cerrado, no tiene dinero, no hizo el pedido, producto dañado o equivocado, precio no acordado, dirección no encontrada, fuera de horario u otro."
+      "Se elige cuando el resultado es parcial o rechazo; puede quedar vacío si se entregó completo. Opciones: cliente cerrado, no tiene dinero, no hizo el pedido, producto dañado, producto equivocado, precio no acordado, dirección no encontrada, fuera de horario u otro."
      ],
      [
       "Forma de pago",
