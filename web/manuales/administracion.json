@@ -71,7 +71,7 @@
    "puntos": [
     "Parámetros generales y Tipos de cambio están en Contabilidad › Catálogos › Parámetros.",
     "Geografía: países, departamentos y municipios, y regiones por país.",
-    "Organizaciones: cada organización con sus localidades, datos fiscales, venta de productos y organización o empresa anterior; cada usuario ve solo la suya y solo el Super Administrador Global crea organizaciones.",
+    "Organizaciones: cada organización con sus localidades, datos fiscales, venta de productos y organización o empresa anterior, y las sucursales de cada empresa (datos legales, encargado, contacto, ubicación, horario, centro de costo y bodega); cada usuario ve solo la suya y solo el Super Administrador Global crea organizaciones.",
     "Acceso Sistemas: módulos que puede usar cada organización o localidad (solo el Super Administrador Global)."
    ]
   },

@@ -1,10 +1,15 @@
-// Catálogo común Organizaciones: organizaciones y sus localidades, con detalle y auditoría.
+// Catálogo común Organizaciones: organizaciones, sus localidades (empresas) y las sucursales de cada una, con detalle y auditoría.
 (function () {
   const { esc, bandera, auditoria, formulario, cascadaUbicacion } = window.UI;
   // Qué vende la localidad (empresa): define controles como lote, vencimiento y registro sanitario.
   const VENTA = { MEDICAMENTOS: 'Medicamentos', PERECEDEROS: 'Productos perecederos', 'NO PERECEDEROS': 'Productos no perecederos' };
 
   const EMBEBIDO = '*, pais:paises(nombre, iso2), departamento:departamentos(nombre), municipio:municipios(nombre)';
+
+  const EMBEBIDO_SUC = `${EMBEBIDO}, establecimiento:sat_establecimientos(id, codigo, nombre), centro:centros_costo(id, codigo, nombre), bodega:bodegas(id, codigo, nombre)`;
+  const TIPOS_SUC = { 'CASA MATRIZ': 'Casa matriz', SUCURSAL: 'Sucursal', BODEGA: 'Bodega', 'PUNTO DE VENTA': 'Punto de venta', OFICINA: 'Oficina' };
+  const dia = (f) => f ? String(f).slice(0, 10).split('-').reverse().join('/') : '';
+  const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
   const dato = (etiqueta, valor, completo) =>
     `<div class="dato${completo ? ' completo' : ''}"><span>${esc(etiqueta)}</span><b>${valor || '—'}</b></div>`;
@@ -51,14 +56,15 @@
   window.PANTALLAS.organizaciones = function (cont) {
     const sb = window.FIN.sb;
     const editable = window.FIN.puedeEditarCatalogos();
-    const estado = { orgs: [], org: null, locs: [], loc: null, buscar: {} };
+    const estado = { orgs: [], org: null, locs: [], loc: null, sucs: [], suc: null, faltaSuc: '', centro: 'loc', buscar: {} };
 
-    // Tres columnas (opción A): a la izquierda la lista de organizaciones y, debajo, sus localidades; al centro
-    // el detalle de la organización elegida y a la derecha el de la localidad elegida. Ocupan el alto de la ventana.
-    cont.innerHTML = '<div class="og-a"><section class="panel og-col og-listas" id="p-lista"></section><section class="panel og-col" id="p-orgs"></section><section class="panel og-col" id="p-locs"></section></div>';
+    // Tres columnas (opción A): a la izquierda las listas Organización → Localidad → Sucursal; al centro el detalle de
+    // la localidad (o de la organización, si fue lo último que se eligió) y a la derecha la sucursal elegida.
+    // Ocupan el alto de la ventana.
+    cont.innerHTML = '<div class="og-a og-tres"><section class="panel og-col og-listas" id="p-lista"></section><section class="panel og-col" id="p-centro"></section><section class="panel og-col og-suc" id="p-suc"></section></div>';
     const pLista = cont.querySelector('#p-lista');
-    const pOrgs = cont.querySelector('#p-orgs');
-    const pLocs = cont.querySelector('#p-locs');
+    const pCentro = cont.querySelector('#p-centro');
+    const pSuc = cont.querySelector('#p-suc');
     const rejilla = cont.querySelector('.og-a');
     const ajustar = () => {
       if (!rejilla.isConnected) { window.removeEventListener('resize', ajustar); return; }
@@ -85,11 +91,11 @@
 
     // Columna izquierda: organizaciones y localidades de la organización elegida.
     function pintarLista() {
-      const o = estado.org, l = estado.loc;
-      const fila = (tipo, f, act, titulo, sub, logo) => `
+      const o = estado.org, l = estado.loc, s = estado.suc;
+      const fila = (tipo, f, act, titulo, sub, logo, marca = '') => `
         <li class="og-item ${act ? 'actual' : ''} ${f.activo ? '' : 'inactivo'}" data-${tipo}="${f.id}" tabindex="0" data-texto="${esc(`${titulo} ${sub}`.toLowerCase())}">
           ${logo}<span class="og-txt"><b>${titulo}</b><small>${sub}</small></span>
-          ${f.activo ? '' : '<span class="og-inactivo">Inactiva</span>'}
+          ${f.activo ? marca : '<span class="og-inactivo">Inactiva</span>'}
           ${editable ? `<button type="button" class="og-editar" data-editar-${tipo}="${f.id}" title="Modificar" aria-label="Modificar"><i class="ti ti-pencil" aria-hidden="true"></i></button>` : ''}
         </li>`;
       pLista.innerHTML = `
@@ -102,8 +108,13 @@
           <div class="panel-cab"><h2>Localidades de ${o.codigo} <small>${estado.locs.length}</small></h2>${editable ? '<button type="button" class="boton primario-sm" data-accion="nueva-loc">+ Localidad</button>' : ''}</div>
           ${estado.locs.length > 6 ? `<input type="search" class="buscar" data-buscar="locs" placeholder="Buscar localidad" value="${esc(estado.buscar.locs || '')}">` : ''}
           <ul class="og-ul" data-lista="locs">${estado.locs.map((f) => fila('loc', f, l && l.id === f.id, `${esc(f.codigo)} · ${esc(f.nombre_comercial)}`, esc([f.nit && `NIT ${f.nit}`, f.municipio && f.municipio.nombre].filter(Boolean).join(' · ') || '—'), logoDe(f.logo_ruta || o.logo_ruta, 'ti-building-store'))).join('') || '<li class="og-vacio">Esta organización todavía no tiene localidades.</li>'}</ul>
+        </div>` : ''}
+        ${l ? `<div class="og-bloque og-b-sucs">
+          <div class="panel-cab"><h2>Sucursales de ${esc(l.codigo)} <small>${estado.sucs.length}</small></h2>${editable && !estado.faltaSuc ? '<button type="button" class="boton primario-sm" data-accion="nueva-suc">+ Sucursal</button>' : ''}</div>
+          ${estado.sucs.length > 6 ? `<input type="search" class="buscar" data-buscar="sucs" placeholder="Buscar sucursal" value="${esc(estado.buscar.sucs || '')}">` : ''}
+          <ul class="og-ul" data-lista="sucs">${estado.sucs.map((f) => fila('suc', f, s && s.id === f.id, `${esc(f.codigo)} · ${esc(f.nombre)}`, esc([f.zona != null && `Zona ${f.zona}`, f.municipio && f.municipio.nombre, f.encargado_nombre].filter(Boolean).join(' · ') || '—'), logoDe(null, 'ti-map-pin'), `<span class="og-tag ${f.tipo === 'CASA MATRIZ' ? 'matriz' : ''}">${esc(TIPOS_SUC[f.tipo] || f.tipo)}</span>`)).join('') || `<li class="og-vacio">${esc(estado.faltaSuc || 'Esta empresa todavía no tiene sucursales.')}</li>`}</ul>
         </div>` : ''}`;
-      ['orgs', 'locs'].forEach((k) => filtrarLista(k, estado.buscar[k] || ''));
+      ['orgs', 'locs', 'sucs'].forEach((k) => filtrarLista(k, estado.buscar[k] || ''));
     }
     function filtrarLista(clave, texto) {
       const q = texto.trim().toLowerCase();
@@ -113,20 +124,21 @@
     // ---------- Organizaciones ----------
     async function cargarOrgs(seleccion) {
       const { data, error } = await sb.from('organizaciones').select(EMBEBIDO).order('codigo');
-      if (error) { pOrgs.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
+      if (error) { pCentro.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       // Solo el Super Administrador Global ve todas las organizaciones; los demás, únicamente la suya.
       const yo = window.FIN.perfil();
       estado.orgs = window.FIN.esGlobal() ? data : data.filter((x) => x.id === yo?.organizacion_id);
       const previo = seleccion || (estado.org && estado.org.id);
       estado.org = estado.orgs.find((x) => x.id === previo) || estado.orgs[0] || null;
-      pintarOrgs();
       await cargarLocs();
     }
 
+    // Centro: la localidad elegida o, si se eligió la organización (o no tiene localidades), la organización.
+    function pintarCentro() { if (estado.centro === 'loc' && estado.loc) pintarLocs(); else pintarOrgs(); }
+
     function pintarOrgs() {
-      pintarLista();
       const o = estado.org;
-      pOrgs.innerHTML = o ? `
+      pCentro.innerHTML = o ? `
         <header class="og-cab"><span class="og-logo-cab">${logoDe(o.logo_ruta, 'ti-building')}</span><div><small>Organización</small><h2>${o.codigo} · ${esc(o.nombre)}</h2></div></header>
         ${auditoria(o, editable, 'org')}
         <div class="datos">
@@ -180,7 +192,8 @@
           let fallo = null;
           try { await guardarImagenes(sb, r.data.id, fila, imagenes); } catch (err) { fallo = err; }
           window.FIN.aviso(fallo ? `Organización guardada, pero ${fallo.message.charAt(0).toLowerCase()}${fallo.message.slice(1)}` : 'Organización guardada');
-          estado.loc = null;
+          estado.centro = 'org';
+          if (!fila) estado.loc = null;
           await cargarOrgs(r.data.id);
         }
       });
@@ -188,19 +201,21 @@
 
     // ---------- Localidades ----------
     async function cargarLocs(seleccion) {
-      if (!estado.org) { estado.locs = []; estado.loc = null; pintarLocs(); return; }
-      const { data, error } = await sb.from('localidades').select(EMBEBIDO).eq('organizacion_id', estado.org.id).order('correlativo');
-      if (error) { pLocs.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
+      if (!estado.org) { estado.locs = []; estado.loc = null; pintarCentro(); return cargarSucs(); }
+      const o = estado.org;
+      const { data, error } = await sb.from('localidades').select(EMBEBIDO).eq('organizacion_id', o.id).order('correlativo');
+      if (estado.org !== o) return;   // se eligió otra organización mientras cargaba
+      if (error) { pCentro.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       estado.locs = data;
       const previo = seleccion || (estado.loc && estado.loc.id);
       estado.loc = data.find((x) => x.id === previo) || data[0] || null;
-      pintarLocs();
+      pintarCentro();
+      await cargarSucs();
     }
 
     function pintarLocs() {
-      pintarLista();
       const l = estado.loc;
-      pLocs.innerHTML = l ? `
+      pCentro.innerHTML = `
         <header class="og-cab"><span class="og-logo-cab">${logoDe(l.logo_ruta || estado.org.logo_ruta, 'ti-building-store')}</span><div><small>Localidad de ${estado.org.codigo} · ${esc(estado.org.nombre)}</small><h2>${esc(l.codigo)} · ${esc(l.nombre_comercial)}</h2></div></header>
         ${auditoria(l, editable, 'loc')}
         <div class="datos">
@@ -216,7 +231,7 @@
           ${dato('Estado / departamento', l.departamento && esc(l.departamento.nombre))}
           ${dato('Ciudad / municipio', l.municipio && esc(l.municipio.nombre))}
         </div>
-        ${imagenes(l, estado.org)}` : `<p class="vacio">${estado.org ? 'Esta organización todavía no tiene localidades.' : ''}</p>`;
+        ${imagenes(l, estado.org)}`;
     }
 
     function formLoc(fila) {
@@ -264,7 +279,159 @@
           let fallo = null;
           try { await guardarImagenes(sb, r.data.id, fila, imagenes, 'localidades', `${o.id}/localidad-${r.data.id}`); } catch (err) { fallo = err; }
           window.FIN.aviso(fallo ? `Localidad guardada, pero ${fallo.message.charAt(0).toLowerCase()}${fallo.message.slice(1)}` : 'Localidad guardada');
+          estado.centro = 'loc';
           await cargarLocs(r.data.id);
+        }
+      });
+    }
+
+    // ---------- Sucursales (script 601) ----------
+    async function cargarSucs(seleccion) {
+      const l = estado.loc;
+      estado.sucs = []; estado.faltaSuc = '';
+      if (!l) { estado.suc = null; pintarSuc(); return; }
+      const { data, error } = await sb.from('sucursales').select(EMBEBIDO_SUC).eq('localidad_id', l.id).order('numero');
+      if (estado.loc !== l) return;   // se eligió otra empresa mientras cargaba
+      if (error) { estado.suc = null; estado.faltaSuc = /sucursales/.test(error.message) ? 'Falta ejecutar en Supabase el script 601_sucursales.sql.' : error.message; pintarSuc(); return; }
+      estado.sucs = data || [];
+      const previo = seleccion || (estado.suc && estado.suc.id);
+      estado.suc = estado.sucs.find((x) => x.id === previo) || estado.sucs[0] || null;
+      pintarSuc();
+    }
+
+    function pintarSuc() {
+      pintarLista();
+      const s = estado.suc, l = estado.loc;
+      if (!s) {
+        pSuc.innerHTML = `<div class="og-sin"><i class="ti ti-map-pin" aria-hidden="true"></i><p>${estado.faltaSuc ? esc(estado.faltaSuc) : l ? `${esc(l.nombre_comercial)} todavía no tiene sucursales.` : 'Elige una localidad para ver sus sucursales.'}</p>${l && editable && !estado.faltaSuc ? '<button type="button" class="boton primario-sm" data-accion="nueva-suc">+ Sucursal</button>' : ''}</div>`;
+        return;
+      }
+      const sec = (icono, texto) => `<div class="og-sec"><i class="ti ${icono}" aria-hidden="true"></i>${texto}</div>`;
+      const d = (etiqueta, valor, clase = '') => `<div class="dato ${clase}"><span>${esc(etiqueta)}</span><b>${valor || '—'}</b></div>`;
+      const patente = [s.patente_registro && `Reg. ${s.patente_registro}`, s.patente_folio && `Folio ${s.patente_folio}`, s.patente_libro && `Libro ${s.patente_libro}`].filter(Boolean).join(' · ');
+      const vencida = s.licencia_vence && s.licencia_vence < hoy();
+      const licencia = [esc(s.licencia_sanitaria || ''), s.licencia_vence && `<em class="${vencida ? 'og-vencida' : ''}">${vencida ? 'venció' : 'vence'} ${dia(s.licencia_vence)}</em>`].filter(Boolean).join(' · ');
+      const coord = s.latitud != null && s.longitud != null ? `${Number(s.latitud)},${Number(s.longitud)}` : '';
+      const cat = (x) => x ? `${esc(String(x.codigo))} · ${esc(x.nombre)}` : '';
+      pSuc.innerHTML = `
+        <header class="og-cab"><span class="og-logo-cab">${logoDe(null, 'ti-map-pin')}</span><div><small>Sucursal de ${esc(l.codigo)} · ${esc(l.nombre_comercial)}</small><h2>${esc(s.codigo)} · ${esc(s.nombre)}</h2></div></header>
+        ${auditoria(s, editable, 'suc')}
+        <div class="datos">
+          ${sec('ti-id', 'Identificación y SAT')}
+          ${d('Tipo', esc(TIPOS_SUC[s.tipo] || s.tipo))}
+          ${d('Establecimiento SAT', cat(s.establecimiento))}
+          ${d('Emite FEL', s.emite_fel ? 'Sí' : 'No')}
+          ${d('Patente de comercio', esc(patente), 'og-2')}
+          ${d('Fecha de apertura', dia(s.fecha_apertura))}
+          ${d('Actividad económica', esc(s.actividad_economica), 'og-2')}
+          ${d('Licencia sanitaria', licencia)}
+          ${sec('ti-user', 'Encargado')}
+          ${d('Nombre', esc(s.encargado_nombre))}
+          ${d('Puesto', esc(s.encargado_puesto))}
+          ${d('DPI', s.encargado_dpi ? esc(s.encargado_dpi.replace(/^(\d{4})(\d{5})(\d{4})$/, '$1 $2 $3')) : '')}
+          ${d('Teléfono', esc(s.encargado_telefono))}
+          ${d('Correo', esc(s.encargado_correo), 'og-2')}
+          ${sec('ti-map-pin', 'Contacto y ubicación')}
+          ${d('Teléfonos', esc(s.telefonos))}
+          ${d('WhatsApp', esc(s.whatsapp))}
+          ${d('Correo', esc(s.correos))}
+          ${d('Dirección', esc([s.direccion, s.zona != null && `zona ${s.zona}`, s.codigo_postal].filter(Boolean).join(', ')), 'og-2')}
+          ${d('Referencia', esc(s.referencia))}
+          ${d('Municipio', s.municipio && esc(s.municipio.nombre))}
+          ${d('Departamento', [s.departamento?.nombre, s.pais?.nombre].filter(Boolean).map(esc).join(', '))}
+          ${d('Mapa', coord ? `<a href="https://www.google.com/maps?q=${coord}" target="_blank" rel="noopener noreferrer">${coord.replace(',', ', ')} <i class="ti ti-external-link" aria-hidden="true"></i></a>` : '')}
+          ${sec('ti-clock', 'Operación')}
+          ${d('Horario', esc(s.horario))}
+          ${d('Centro de costo', cat(s.centro))}
+          ${d('Bodega', cat(s.bodega))}
+        </div>`;
+    }
+
+    async function formSuc(fila) {
+      const l = estado.loc;
+      if (!l) return;
+      // Catálogos de la empresa: establecimientos de la SAT, bodegas y centros de costo de su catálogo vigente.
+      const [es, bo, cv] = await Promise.all([
+        sb.from('sat_establecimientos').select('id, codigo, nombre, activo').eq('localidad_id', l.id).order('codigo'),
+        sb.from('bodegas').select('id, codigo, nombre').eq('localidad_id', l.id).order('codigo'),
+        sb.from('catalogos_centros').select('id').eq('localidad_id', l.id).eq('activo', true).order('version', { ascending: false }).limit(1)
+      ]);
+      const ce = cv.data?.[0] ? await window.UI.todo(sb.from('centros_costo').select('id, codigo, nombre, centro_mayor_id, vigente').eq('catalogo_id', cv.data[0].id).order('codigo').order('id')) : { data: [] };
+      const padres = new Set((ce.data || []).map((c) => c.centro_mayor_id).filter(Boolean));
+      // Lo que ya tenía asignado se conserva en la lista aunque hoy esté inactivo.
+      const op = (lista, actual) => {
+        const r = (lista || []).map((x) => ({ valor: x.id, texto: `${x.codigo} · ${x.nombre}` }));
+        if (actual && !r.some((x) => x.valor === actual.id)) r.unshift({ valor: actual.id, texto: `${actual.codigo} · ${actual.nombre}` });
+        return r;
+      };
+      const siguiente = Math.max(0, ...estado.sucs.map((x) => x.numero)) + 1;
+      const valores = fila ? { ...fila }
+        : { activo: true, numero: siguiente, tipo: estado.sucs.length ? 'SUCURSAL' : 'CASA MATRIZ', emite_fel: 'S', pais_id: l.pais_id, departamento_id: l.departamento_id, municipio_id: l.municipio_id };
+      if (fila) valores.emite_fel = fila.emite_fel ? 'S' : 'N';
+      formulario({
+        titulo: fila ? `Modificar sucursal · ${fila.codigo}` : 'Nueva sucursal',
+        subtitulo: `${l.codigo} · ${l.nombre_comercial}`,
+        columnas: 12,
+        ancho: true,
+        valores,
+        campos: [
+          { nombre: 'activo', etiqueta: 'Activa', tipo: 'casilla', enCabecera: true },
+          { seccion: 'Identificación', icono: 'ti-id', nota: 'El número es el mismo que se escribe en las transacciones contables y en las cargas SAT.' },
+          { nombre: 'numero', etiqueta: 'N.º', tipo: 'numero', requerido: true, paso: '1', ancho: 1 },
+          { nombre: 'nombre', etiqueta: 'Nombre de la sucursal', requerido: true, max: 120, ancho: 5 },
+          { nombre: 'tipo', etiqueta: 'Tipo', tipo: 'select', requerido: true, opciones: Object.entries(TIPOS_SUC).map(([valor, texto]) => ({ valor, texto })), ancho: 3 },
+          { nombre: 'fecha_apertura', etiqueta: 'Fecha de apertura', tipo: 'fecha', ancho: 3 },
+          { seccion: 'Información legal', icono: 'ti-certificate', nota: 'La razón social y el NIT son los de la empresa.' },
+          { nombre: 'establecimiento_id', etiqueta: 'Establecimiento SAT', tipo: 'select-numero', vacio: es.data?.length ? 'Sin definir' : 'Sin establecimientos', opciones: op((es.data || []).filter((x) => x.activo), fila?.establecimiento), ancho: 3 },
+          { nombre: 'emite_fel', etiqueta: 'Emite FEL', tipo: 'select', requerido: true, opciones: [{ valor: 'S', texto: 'Sí' }, { valor: 'N', texto: 'No' }], ancho: 2 },
+          { nombre: 'patente_registro', etiqueta: 'Patente · registro', max: 20, ancho: 3 },
+          { nombre: 'patente_folio', etiqueta: 'Folio', max: 20, ancho: 2 },
+          { nombre: 'patente_libro', etiqueta: 'Libro', max: 20, ancho: 2 },
+          { nombre: 'actividad_economica', etiqueta: 'Actividad económica', max: 200, ancho: 6 },
+          { nombre: 'licencia_sanitaria', etiqueta: 'Licencia sanitaria', max: 40, ancho: 3 },
+          { nombre: 'licencia_vence', etiqueta: 'Vence', tipo: 'fecha', ancho: 3 },
+          { seccion: 'Encargado', icono: 'ti-user' },
+          { nombre: 'encargado_nombre', etiqueta: 'Nombre', max: 120, ancho: 3 },
+          { nombre: 'encargado_puesto', etiqueta: 'Puesto', max: 80, ancho: 2 },
+          { nombre: 'encargado_dpi', etiqueta: 'DPI', placeholder: '13 dígitos', max: 20, ancho: 2 },
+          { nombre: 'encargado_telefono', etiqueta: 'Teléfono', max: 40, ancho: 2 },
+          { nombre: 'encargado_correo', etiqueta: 'Correo', max: 120, ancho: 3 },
+          { seccion: 'Contacto y ubicación', icono: 'ti-map-pin' },
+          { nombre: 'telefonos', etiqueta: 'Teléfonos', placeholder: '2222-3333', max: 80, ancho: 3 },
+          { nombre: 'whatsapp', etiqueta: 'WhatsApp', max: 40, ancho: 3 },
+          { nombre: 'correos', etiqueta: 'Correo', placeholder: 'sucursal@empresa.com', max: 200, ancho: 6 },
+          ...camposUbicacion.map((c) => ({ ...c, ancho: 3 })),
+          { nombre: 'zona', etiqueta: 'Zona', tipo: 'numero', paso: '1', ancho: 1 },
+          { nombre: 'codigo_postal', etiqueta: 'Código postal', max: 10, ancho: 2 },
+          { nombre: 'direccion', etiqueta: 'Dirección', max: 250, ancho: 5 },
+          { nombre: 'referencia', etiqueta: 'Referencia', max: 200, ancho: 3 },
+          { nombre: 'latitud', etiqueta: 'Latitud', tipo: 'numero', paso: 'any', placeholder: '14.6349', ancho: 2 },
+          { nombre: 'longitud', etiqueta: 'Longitud', tipo: 'numero', paso: 'any', placeholder: '-90.5069', ancho: 2 },
+          { seccion: 'Operación', icono: 'ti-clock' },
+          { nombre: 'horario', etiqueta: 'Horario de atención', placeholder: 'Lun a vie 8:00–17:00 · Sáb 8:00–12:00', max: 200, ancho: 6 },
+          { nombre: 'centro_costo_id', etiqueta: 'Centro de costo', tipo: 'select-numero', vacio: 'Sin definir', opciones: op((ce.data || []).filter((c) => c.vigente && !padres.has(c.id)), fila?.centro), ancho: 3 },
+          { nombre: 'bodega_id', etiqueta: 'Bodega', tipo: 'select-numero', vacio: 'Sin definir', opciones: op(bo.data, fila?.bodega), ancho: 3 }
+        ],
+        alPreparar: (form) => { form.classList.add('og-suc-modal'); form.parentElement.classList.add('og-suc-velo'); return cascadaUbicacion(form, valores); },
+        alGuardar: async (d) => {
+          d.emite_fel = d.emite_fel === 'S';
+          if (d.encargado_dpi) {
+            d.encargado_dpi = d.encargado_dpi.replace(/[\s-]/g, '');
+            if (!/^\d{13}$/.test(d.encargado_dpi)) throw new Error('El DPI del encargado debe tener 13 dígitos.');
+          }
+          if (!Number.isInteger(d.numero) || d.numero < 1) throw new Error('El número de sucursal debe ser un entero mayor que cero.');
+          if (d.zona != null && (!Number.isInteger(d.zona) || d.zona < 0 || d.zona > 99)) throw new Error('La zona debe ser un número entre 0 y 99.');
+          if ((d.latitud == null) !== (d.longitud == null)) throw new Error('Escribe la latitud y la longitud, o deja las dos vacías.');
+          if (Math.abs(d.latitud || 0) > 90 || Math.abs(d.longitud || 0) > 180) throw new Error('Revisa las coordenadas: la latitud va de -90 a 90 y la longitud de -180 a 180.');
+          const r = fila ? await sb.from('sucursales').update(d).eq('id', fila.id).select('id').single()
+                         : await sb.from('sucursales').insert({ ...d, organizacion_id: l.organizacion_id, localidad_id: l.id }).select('id').single();
+          if (r.error) {
+            if (/sucursales_numero_key/.test(r.error.message)) throw new Error(`Ya existe la sucursal ${d.numero} en esta empresa.`);
+            if (/sucursales_una_matriz/.test(r.error.message)) throw new Error('La empresa ya tiene una casa matriz activa.');
+            throw r.error;
+          }
+          window.FIN.aviso('Sucursal guardada');
+          await cargarSucs(r.data.id);
         }
       });
     }
@@ -280,20 +447,27 @@
         if (a === 'nueva-loc') formLoc();
         if (a === 'loc-modificar') formLoc(estado.loc);
         if (a === 'loc-actualizar') { await cargarLocs(); window.FIN.aviso('Datos actualizados'); }
+        if (a === 'nueva-suc') formSuc();
+        if (a === 'suc-modificar') formSuc(estado.suc);
+        if (a === 'suc-actualizar') { await cargarSucs(); window.FIN.aviso('Datos actualizados'); }
         return;
       }
       const eo = e.target.closest('[data-editar-org]');
       if (eo) return formOrg(estado.orgs.find((x) => String(x.id) === eo.dataset.editarOrg));
       const el = e.target.closest('[data-editar-loc]');
       if (el) return formLoc(estado.locs.find((x) => String(x.id) === el.dataset.editarLoc));
+      const es = e.target.closest('[data-editar-suc]');
+      if (es) return formSuc(estado.sucs.find((x) => String(x.id) === es.dataset.editarSuc));
       const io = e.target.closest('li[data-org]');
-      if (io) { const f = estado.orgs.find((x) => String(x.id) === io.dataset.org); if (f && f !== estado.org) { estado.org = f; estado.loc = null; pintarOrgs(); await cargarLocs(); } return; }
+      if (io) { const f = estado.orgs.find((x) => String(x.id) === io.dataset.org); if (!f) return; estado.centro = 'org'; if (f === estado.org) return pintarCentro(); estado.org = f; estado.locs = []; estado.loc = null; estado.sucs = []; estado.suc = null; estado.buscar.locs = estado.buscar.sucs = ''; pintarCentro(); return cargarLocs(); }
       const il = e.target.closest('li[data-loc]');
-      if (il) { const f = estado.locs.find((x) => String(x.id) === il.dataset.loc); if (f && f !== estado.loc) { estado.loc = f; pintarLocs(); } }
+      if (il) { const f = estado.locs.find((x) => String(x.id) === il.dataset.loc); if (!f) return; estado.centro = 'loc'; if (f === estado.loc) return pintarCentro(); estado.loc = f; estado.sucs = []; estado.suc = null; estado.buscar.sucs = ''; pintarCentro(); return cargarSucs(); }
+      const is = e.target.closest('li[data-suc]');
+      if (is) { const f = estado.sucs.find((x) => String(x.id) === is.dataset.suc); if (f && f !== estado.suc) { estado.suc = f; pintarSuc(); } }
     });
 
     cont.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.matches('li[data-org], li[data-loc]')) e.target.click();
+      if (e.key === 'Enter' && e.target.matches('li[data-org], li[data-loc], li[data-suc]')) e.target.click();
     });
 
     cont.addEventListener('input', (e) => {

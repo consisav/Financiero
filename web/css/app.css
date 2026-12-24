@@ -3987,7 +3987,33 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .og-a .dato b { overflow-wrap: anywhere; }
 .og-a .imagenes-org { padding-top: 14px; }
 .og-a .imagen-marco { height: 104px; }
-@media (max-width: 1100px) { .og-a { grid-template-columns: 1fr; height: auto !important; } .og-listas { overflow: visible !important; } .og-b-orgs { max-height: none; } }
+/* Organización → Localidad → Sucursal (script 601) */
+.og-tres { grid-template-columns: minmax(280px, .85fr) minmax(0, .95fr) minmax(0, 1.4fr); }
+.og-tres .og-listas { grid-template-rows: minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, 1fr); }
+.og-tres .og-b-orgs { max-height: none; }
+.og-tag { font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 2px 7px; background: var(--fondo); color: var(--suave); white-space: nowrap; }
+.og-tag.matriz { background: var(--acento-fondo); color: var(--acento); }
+.og-sec { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding-top: 9px; border-top: 1px solid var(--borde); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--acento); }
+.og-sec .ti { font-size: 15px; }
+.og-a .og-suc .datos, .og-a.og-tres .og-suc .datos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; padding-top: 10px; }
+.og-suc .og-2 { grid-column: span 2; }
+.og-suc em { font-style: normal; } .og-vencida { color: var(--error); }
+.og-sin { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--tenue); text-align: center; }
+.og-sin .ti { font-size: 34px; } .og-sin p { margin: 0; }
+.modal-cuerpo.rejilla-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px 12px; padding: 6px 20px 12px; }
+.rejilla-12 > .campo.col-1 { grid-column: span 1; }
+.rejilla-12 > .campo.col-2 { grid-column: span 2; }
+.rejilla-12 > .campo.col-3 { grid-column: span 3; }
+.rejilla-12 > .campo.col-4 { grid-column: span 4; }
+.rejilla-12 > .campo.col-5 { grid-column: span 5; }
+.rejilla-12 > .campo.col-6 { grid-column: span 6; }
+.rejilla-12 .campo input, .rejilla-12 .campo select { font-size: 14px; padding: 9px 11px; }
+.modal.og-suc-modal { max-width: 1180px; }
+.og-suc-velo { padding-top: 14px; padding-bottom: 14px; }
+.og-suc-modal .modal-cab, .og-suc-modal .modal-pie { padding: 9px 20px; }
+.og-suc-modal .modal-seccion { margin-top: 0; padding-top: 7px; }
+@media (max-width: 900px) { .rejilla-12 > .campo[class*="col-"] { grid-column: 1 / -1; } .og-a .og-suc .datos { grid-template-columns: 1fr 1fr !important; } }
+@media (max-width: 1100px) { .og-a, .og-tres { grid-template-columns: 1fr; height: auto !important; } .og-listas { overflow: visible !important; } .og-b-orgs { max-height: none; } }
 
 /* Consultar Compras con el encabezado de la Consulta de Cheques: fila 1 Empresa, Proveedor (doble) y
    Clasificación; fila 2 Fecha inicial, Fecha final, Orden y Estado. Las tablas conservan su propio formato. */
