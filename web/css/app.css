@@ -11110,3 +11110,17 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 }
 .dr-paradas > ol.dr-orden { display: block !important; } .dr-paradas > ol.dr-orden > li { width: 100%; max-width: none; margin: 0; box-sizing: border-box; } .dr-paradas .dr-libres { list-style: none; margin: 0; padding: 0; }
 .dr-paradas .dr-libres button { width: 100%; text-align: left; border: 0; background: none; font: inherit; color: var(--texto); padding: 2px 4px; cursor: pointer; } .dr-paradas .dr-libres button:hover { background: color-mix(in srgb, var(--acento) 7%, transparent); }
+/* Procesos › Geolocalización: personas del día a la izquierda; mapa y paradas de la elegida a la derecha. */
+.dr-gl .bk-detalle > .bm-form.dr-gl-p { display: flex; flex-direction: column; gap: 8px; }
+.dr-gl-g { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; }
+.dr-gl-g > .dr-vivo-l { max-height: none; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.dr-gl-m { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .dr-gl-ok { color: #1f7a58; font-size: 12px; font-weight: 600; }
+.dr-gl-d { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.dr-gl-t { display: flex; align-items: center; gap: 10px; } .dr-gl-t h3 { margin: 0; font-size: 15px; } .dr-gl-t h3 small { font-weight: 400; color: var(--suave); margin-left: 6px; font-size: 12.5px; }
+.dr-gl-d > .dr-gl-mapa { flex: 1 1 0; height: auto; min-height: 180px; }
+.dr-gl-ley { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12px; color: var(--suave); } .dr-gl-ley span { display: inline-flex; align-items: center; gap: 6px; }
+.dr-gl-ley i { width: 20px; height: 0; border-top: 3px solid var(--c); } .dr-gl-ley i.raya { border-top: 2px dashed var(--c); } .dr-gl-ley i.aro { width: 12px; height: 12px; border: 2px solid var(--c); border-radius: 50%; } .dr-gl-ley i.pto { width: 10px; height: 10px; border: 0; background: var(--c); border-radius: 50%; }
+.dr-gl-d > .dr-gl-tabla { flex: 0 1 auto !important; min-height: 0; max-height: 45%; overflow: auto; }
+.dr-gl-pie { display: flex; align-items: flex-end; gap: 8px; flex: none; } .dr-gl-pie p { margin: 0; align-self: center; font-size: 13px; } .dr-gl-pie .campo { flex: 1 1 420px; max-width: 760px; margin: 0; }
+.dr-gl-r input { width: 130px; }
+@media (max-width: 900px) { .dr-gl-g { grid-template-columns: 1fr; } .dr-gl-g > .dr-vivo-l { max-height: 220px; } .dr-gl-d > .dr-gl-mapa { flex: none; height: 45vh; } .dr-gl-pie { flex-wrap: wrap; } }

@@ -942,6 +942,9 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Cierre', icono: 'ti-lock', pantallas: [
           { id: 'dr-cierre', nombre: 'Cierre diario de rutas', icono: 'ti-lock-check', descripcion: 'Entregado, devuelto y cobrado de cada viaje; efectivo recibido, kilometraje y combustible; regresa al inventario lo no entregado.' }
+        ] },
+        { subgrupo: 'Seguimiento', icono: 'ti-map-pin-check', pantallas: [
+          { id: 'dr-geo', nombre: 'Geolocalización', icono: 'ti-map-pin-check', destacado: true, descripcion: 'Compara el GPS de cada persona con los clientes de su ruta: si estuvo en el lugar, a qué hora, a qué distancia y en qué orden; luego se valida.' }
         ] }
       ],
       reportes: [
