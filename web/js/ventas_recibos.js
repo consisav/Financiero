@@ -5,6 +5,8 @@
 //   firma y sello digital).
 //   Pestañas: «Facturas» (asignar las facturas con saldo del cliente, abono de cada una, retención, liquidar,
 //   gastos administrativos, notas de crédito aplicadas y recibo asociado) y «Recibos» (los recibos del cliente).
+//   «Documento de pago» (solo Recibos, script 593): depósitos y transferencias del recibo y su contabilización; está en
+//   ventas_recibos_documentos.js.
 //   Cada factura pagada es una fila de factura_venta_pagos ligada al recibo: el saldo de la factura baja al guardar.
 (function () {
   const { esc } = window.UI;
@@ -13,7 +15,7 @@
 
   const FORMAS = ['EFECTIVO', 'CHEQUE', 'DEPÓSITO', 'TRANSFERENCIA', 'TARJETA', 'NOTA DE CRÉDITO'];
   const TIPOS_PAGO = ['CANCELACIÓN', 'ABONO', 'ANTICIPO'];
-  const PESTANAS = [['FACTURAS', 'Facturas', 'ti-file-invoice'], ['RECIBOS', 'Recibos', 'ti-receipt-2']];
+  const PESTANAS = [['FACTURAS', 'Facturas', 'ti-file-invoice'], ['DOCUMENTO', 'Documento de pago', 'ti-building-bank'], ['RECIBOS', 'Recibos', 'ti-receipt-2']];
 
   // Recibos, Retenciones y Exenciones: la misma pantalla con su clase, su serie y sus textos.
   const CLASES = {
@@ -30,6 +32,14 @@
     let clientes = [], vendedores = [], series = [], conClase = false, locCargada = null;
     let actual = null, modificando = false, pestana = 'FACTURAS', serieLibre = false, tipoImp = 'ORIGINAL';
     let lineas = [], asociado = null, listado = null, listaTexto = '';
+
+    // Documentos de pago (solo en Recibos).
+    const conDocs = cfg.clase === 'RECIBO' && !!window.RECIBO_DOCUMENTOS;
+    const valoresActuales = () => { const form = ctx.pDet.querySelector('.vr-form'); const b = actual || valoresNuevos(); return form && editable() ? { ...b, ...encabezado(form) } : b; };
+    const recargar = async () => { const { data } = await sb.from('recibos_venta').select('*').eq('id', actual.id).single(); if (data) await abrir(data); };
+    const documentos = conDocs ? window.RECIBO_DOCUMENTOS({ ctx, recibo: () => actual, valores: valoresActuales, bloqueado: () => !actual || modificando, recargar,
+      nombreRecibo: (r) => r ? [r.serie, r.recibo_fisico].filter((x) => x != null && x !== '').join('-') || String(r.numero) : 'nuevo' }) : null;
+    const pestanas = PESTANAS.filter(([k]) => k !== 'DOCUMENTO' || conDocs);
 
     const cliente = (id) => clientes.find((c) => c.id === id);
     const sim = (id) => ctx.moneda(id)?.simbolo || 'Q';
@@ -48,8 +58,10 @@
       if (prueba.error) { ctx.espacio.innerHTML = `<section class="panel"><p class="vacio">${/numero|recibos_venta/.test(prueba.error.message) ? 'Falta instalar los scripts 132 (recibos de cobro) y 133 (pantallas de recibos) en Supabase.' : esc(prueba.error.message)}</p></section>`; return; }
       pintarFiltros();
       await cargarLocalidad();
-      if (extra && /^\d+$/.test(String(extra))) {
-        const { data } = await sb.from('recibos_venta').select('*').eq('id', Number(extra)).maybeSingle();
+      const me = /^(\d+)(-documento)?$/.exec(String(extra || ''));
+      if (me) {
+        const { data } = await sb.from('recibos_venta').select('*').eq('id', Number(me[1])).maybeSingle();
+        if (me[2] && conDocs) pestana = 'DOCUMENTO';
         if (data && data.clase && data.clase !== cfg.clase && RUTA[data.clase]) { location.hash = `#/facturacion/${RUTA[data.clase]}/${data.id}`; return; }
         if (data) return abrir(data);
       }
@@ -100,6 +112,7 @@
         asociado = a.data || null;
         if (pestana === 'RECIBOS' && !listado) await cargarListado();
       }
+      if (documentos) await Promise.all([documentos.cargar(r), pestana === 'DOCUMENTO' ? documentos.base() : null]);
       pintar();
     }
 
@@ -192,7 +205,7 @@
           </div>
           <section class="bm-pestanas">
             <div class="bm-tabs-barra">
-              <div class="rp-pestanas" role="tablist">${PESTANAS.map(([k, t, i]) => `<button type="button" role="tab" data-pestana="${k}" class="${pestana === k ? 'activa' : ''}" aria-selected="${pestana === k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}${k === 'FACTURAS' ? ` <b>${lineas.length}</b>` : ''}</button>`).join('')}</div>
+              <div class="rp-pestanas" role="tablist">${pestanas.map(([k, t, i]) => `<button type="button" role="tab" data-pestana="${k}" class="${pestana === k ? 'activa' : ''}" aria-selected="${pestana === k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}${k === 'FACTURAS' ? ` <b>${lineas.length}</b>` : k === 'DOCUMENTO' ? ` <b data-cuenta-docs>${documentos.n()}</b>` : ''}</button>`).join('')}</div>
               <span class="vf-tab-acc">${pestana === 'FACTURAS' ? `
                 <button type="button" class="boton secundario-sm" data-accion="asignar" ${ed && v.cliente_id ? '' : 'disabled'}><i class="ti ti-file-plus" aria-hidden="true"></i> Asignar facturas</button>
                 <label class="pc-check"><input type="checkbox" name="incluir_retencion" ${v.incluir_retencion ? 'checked' : ''} ${dis}> Retención</label>
@@ -234,9 +247,11 @@
                 </div>
               </div>
             </div>
+            ${conDocs ? `<div class="bm-panel" data-panel="DOCUMENTO" ${pestana === 'DOCUMENTO' ? '' : 'hidden'}></div>` : ''}
             <div class="bm-panel vf-listado" data-panel="RECIBOS" ${pestana === 'RECIBOS' ? '' : 'hidden'}>${pestana === 'RECIBOS' ? panelRecibos() : ''}</div>
           </section>
         </form>`;
+      if (pestana === 'DOCUMENTO') documentos.pintar();
     }
 
     // Recibos del cliente (o de los clientes cuyo nombre contiene el texto).
@@ -277,6 +292,7 @@
         gasto_fecha: t('gasto_fecha'), gasto_concepto: t('gasto_concepto'), gasto_valor: num('gasto_valor') };
     }
     function leerLineas() {
+      documentos?.leer();
       ctx.pDet.querySelectorAll('tr[data-linea]').forEach((tr) => {
         const x = lineas[Number(tr.dataset.linea)]; const i = tr.querySelector('[data-abono]');
         if (x && i) x.abono = fmt.redondear(Number(i.value) || 0);
@@ -296,6 +312,7 @@
       const set = (k, t) => { const e = form.querySelector(`[data-calc=${k}]`); if (e) e.textContent = t; };
       set('mi', fmt.monto(valor / tc)); set('abonos', fmt.monto(ab)); set('abonos2', fmt.monto(ab)); set('disponible', fmt.monto(disp));
       form.querySelector('[data-disp]')?.classList.toggle('vf-saldo', disp < 0);
+      if (pestana === 'DOCUMENTO') documentos.recalcular();
       form.querySelectorAll('tr[data-linea]').forEach((tr) => { const x = lineas[Number(tr.dataset.linea)]; const td = tr.querySelector('[data-liq]'); if (x && td) td.innerHTML = x.abono > 0 && x.abono >= x.saldo - 0.005 ? '<i class="ti ti-circle-check pc-verde" aria-label="Liquidada"></i>' : ''; });
     }
 
@@ -353,11 +370,16 @@
         const filas = lineas.filter((x) => x.abono > 0 || x.migrada).map((x) => ({ factura_id: x.factura_id, recibo_id: id, fecha: h.fecha, forma: h.forma, documento: doc.slice(0, 120), banco: h.banco, valor: x.abono, usuario: quien }));
         if (filas.length) { const u = await sb.from('factura_venta_pagos').upsert(filas, { onConflict: 'recibo_id,factura_id' }); if (u.error) throw u.error; }
       } catch (e) { error.textContent = window.UI.traducirError(e); return false; }
+      // Documentos de pago: si no se guardan, el recibo queda registrado y se muestran para corregirlos.
+      const docsPend = documentos ? documentos.copia() : null;
+      const errDocs = documentos ? await documentos.guardar(id) : null;
       const o = cfg.clase === 'RECIBO' ? 'o' : 'a';
       window.FIN.aviso(`${cfg.nombre} ${liquidar ? `liquidad${o}` : actual ? `actualizad${o}` : `registrad${o}`}`);
       const { data } = await sb.from('recibos_venta').select('*').eq('id', id).single();
       listado = null;
+      if (errDocs) pestana = 'DOCUMENTO';
       await abrir(data);
+      if (errDocs) { documentos.poner(docsPend); documentos.pintar(); const e2 = ctx.pDet.querySelector('.tk-error'); if (e2) e2.textContent = `El recibo se guardó, pero sus documentos de pago no: ${errDocs}`; }
       return true;
     }
     async function liquidar() {
@@ -370,7 +392,14 @@
       const { data } = await sb.from('recibos_venta').select('*').eq('id', actual.id).single();
       await abrir(data);
     }
+    // Con documentos bancarios contabilizados el recibo no se anula ni se elimina (sus pagos no se tocan).
+    function conContabilizados() {
+      const c = documentos?.contabilizados() || [];
+      if (c.length) window.FIN.aviso('El recibo tiene documentos bancarios contabilizados: anúlalos primero en Bancos');
+      return c.length > 0;
+    }
     async function anular() {
+      if (conContabilizados()) return;
       const motivo = prompt(`Motivo de la anulación del recibo ${actual.serie || ''}-${actual.recibo_fisico ?? actual.numero}:`);
       if (motivo === null) return;
       if (!motivo.trim()) return window.FIN.aviso('Escribe el motivo de la anulación');
@@ -386,6 +415,7 @@
       await abrir(data);
     }
     async function eliminar() {
+      if (conContabilizados()) return;
       if (!confirm(`¿Eliminar el recibo ${actual.serie || ''}-${actual.recibo_fisico ?? actual.numero}? Se borra con sus ${lineas.length} pagos a facturas (que recuperan su saldo). No se puede deshacer.`)) return;
       const d = await sb.from('factura_venta_pagos').delete().eq('recibo_id', actual.id);
       if (d.error) return window.FIN.aviso(window.UI.traducirError(d.error));
@@ -431,6 +461,7 @@
       if (cambio === 'org' || cambio === 'loc') { await cargarLocalidad(); return abrir(null); }
       if (e.target.name === 'ir_recibo') return irRecibo(e.target.value);
       const form = e.target.closest('.vr-form'); if (!form) return;
+      if (documentos?.cambio(e)) return;
       leerLineas();
       const n = e.target.name;
       if (n === 'tipo_impresion') { tipoImp = e.target.value; return; }
@@ -446,16 +477,18 @@
       }
       totalizar();
     });
-    cont.addEventListener('input', (e) => { if (e.target.closest('.vr-form') && (e.target.matches('[data-abono]') || ['valor', 'tipo_cambio', 'gasto_valor'].includes(e.target.name))) totalizar(); });
+    cont.addEventListener('input', (e) => { if (e.target.closest('.vr-form') && (e.target.matches('[data-abono], [data-d=valor]') || ['valor', 'tipo_cambio', 'gasto_valor'].includes(e.target.name))) totalizar(); });
     cont.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.name === 'ir_recibo') { e.preventDefault(); irRecibo(e.target.value); }
     });
     cont.addEventListener('click', async (e) => {
+      if (documentos?.clic(e)) return;
       const tab = e.target.closest('[data-pestana]');
       if (tab) {
-        if (editable()) leerLineas();
+        if (editable()) leerLineas(); else documentos?.leer();
         const form = ctx.pDet.querySelector('.vr-form'); const h = form && editable() ? encabezado(form) : null;
         pestana = tab.dataset.pestana; h ? pintar({ ...(actual || valoresNuevos()), ...h }) : pintar();
+        if (pestana === 'DOCUMENTO') { await documentos.base(); return documentos.pintar(); }
         if (pestana === 'RECIBOS' && !listado) { await cargarListado(); if (pestana === 'RECIBOS') h ? pintar({ ...(actual || valoresNuevos()), ...h }) : pintar(); }
         return;
       }

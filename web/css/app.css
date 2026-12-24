@@ -10673,3 +10673,59 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion]:disabled { b
 .bec-liq-ptd tr.falta td { color: var(--rojo-t, #b42318); background: var(--rojo-f, #fdecec); }
 .bec-liq-ptv { margin: 0; padding: 10px 14px; color: var(--tenue); font-size: 12.5px; }
 .bec-chip.rj { background: var(--rojo-f, #fdecec); color: var(--rojo-t, #b42318); }
+
+/* Recibos · pestaña «Documento de pago» (script 593) */
+.vr-dp { display: grid; grid-template-rows: minmax(96px, auto) minmax(0, 1fr); gap: 8px; height: 100%; min-height: 0; }
+.vr-dp-docs table { table-layout: fixed; width: 100%; font-size: 12.5px; }
+.vr-dp-docs td, .vr-dp-docs th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 6px; }
+.vr-dp-docs td input, .vr-dp-docs td select { width: 100%; min-width: 0; height: 28px; padding: 2px 6px; font-size: 12.5px; }
+.vr-dp-docs td.num input { text-align: right; }
+.vr-dp-docs .pc-n { width: 30px; } .vr-dp-docs .w-t { width: 126px; } .vr-dp-docs .w-f { width: 132px; } .vr-dp-docs .w-c { width: 200px; } .vr-dp-docs .w-n { width: 140px; }
+.vr-dp-docs .w-v { width: 116px; } .vr-dp-docs .w-m { width: 96px; } .vr-dp-docs .w-q { width: 128px; } .vr-dp-docs .w-e { width: 238px; } .vr-dp-docs .w-a { width: 66px; }
+.vr-dp-docs .cq-ant { display: block; font-size: 10.5px; color: var(--tenue); }
+.vr-dp-docs a.bec-chip { text-decoration: none; max-width: 100%; }
+.vr-dp-acc .icono-boton { width: 26px; height: 26px; }
+.vr-dp-conta { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.vr-dp-trx { display: grid; grid-template-columns: minmax(200px, 420px) 220px; gap: 10px; }
+.vr-dp-conta > [data-dp-calc] { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; min-height: 0; flex: 1; }
+.vr-dp-k { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+.vr-dp-k > div { background: var(--fondo); border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; }
+.vr-dp-k span { font-size: 11px; color: var(--tenue); } .vr-dp-k b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.vr-dp-k .bien b { color: var(--verde-t); } .vr-dp-k .mal b { color: var(--rojo-t, #b42318); }
+.vr-dp-ptd { max-height: none; border: 1px solid var(--borde); border-radius: 8px; }
+.vr-dp-ptd .vr-dp-cod { font-family: ui-monospace, Consolas, monospace; }
+.vr-mb-lista { display: flex; flex-direction: column; gap: 4px; max-height: 340px; overflow-y: auto; margin-top: 8px; }
+.vr-mb { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; }
+.vr-mb:hover, .vr-mb:has(:checked) { border-color: var(--acento); }
+.vr-mb span { min-width: 0; } .vr-mb small { display: block; color: var(--tenue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1100px) { .vr-dp-docs { overflow-x: auto; } .vr-dp-docs table { min-width: 1080px; } .vr-dp-conta > [data-dp-calc] { grid-template-columns: minmax(0, 1fr); } }
+
+/* Documentos de Liquidación de Facturas (script 593) */
+.vdl .bk-filtros { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 1.2fr) 136px 136px !important; gap: 6px 10px; }
+.vdl .bk-filtros .ta-titulo { grid-column: 1 / 4; grid-row: 1; } .vdl .bk-filtros .oc-extra { grid-column: 4 / -1; grid-row: 1; }
+.vdl .bk-filtros .campo { min-width: 0; } .vdl .bk-filtros .campo input, .vdl .bk-filtros .campo select { width: 100%; min-width: 0; max-width: none; }
+.vdl .oc-extra { gap: 6px; flex-wrap: nowrap; justify-content: flex-end; }
+.vdl .oc-extra .boton { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.vdl-caja { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.vdl-nota { margin-left: auto; font-size: 11.5px; color: var(--tenue); display: inline-flex; align-items: center; gap: 6px; }
+.vdl-an-m { width: 9px; height: 9px; border-radius: 50%; background: var(--ambar-t); }
+.vdl-tabla { flex: 1; min-height: 0; overflow: auto; }
+.vdl-tabla table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.vdl-tabla th, .vdl-tabla td { padding: 5px 7px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.vdl-tabla thead th { position: sticky; top: 27px; z-index: 2; background: var(--panel); font-size: 11px; font-weight: 600; color: var(--tenue); }
+.vdl-tabla thead .vdl-g th { top: 0; height: 27px; padding: 4px; text-align: center; font-size: 11.5px; border-bottom: 0; }
+.vdl-g .r { background: var(--verde-f); color: var(--verde-t); } .vdl-g .d { background: var(--azul-f); color: var(--azul-t); } .vdl-g .t { background: var(--ambar-f); color: var(--ambar-t); } .vdl-g .f { background: var(--pizarra-f); color: var(--pizarra-t); }
+.vdl-tabla .g1 { border-left: 1px solid var(--borde); }
+.vdl-tabla .num { text-align: right; font-variant-numeric: tabular-nums; } .vdl-tabla .c { text-align: center; }
+.vdl-tabla td div { overflow: hidden; text-overflow: ellipsis; }
+.vdl-tabla .vdl-an, .vdl-tabla .vdl-an a { color: var(--ambar-t); }
+.vdl-tabla tbody tr:hover td { background: var(--fondo); }
+.vdl-tabla tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 700; border-top: 1px solid var(--borde); }
+.vdl-si { color: var(--verde-t); font-size: 17px; } .vdl-no { color: var(--tenue); font-size: 17px; }
+.vdl-tabla .c-r { width: 90px; } .vdl-tabla .c-f { width: 86px; } .vdl-tabla .c-v { width: 98px; } .vdl-tabla .c-c { width: 112px; } .vdl-tabla .c-n { width: 90px; } .vdl-tabla .c-fa { width: 146px; } .vdl-tabla .c-l { width: 70px; }
+@media (max-width: 1750px) {
+  .vdl-tabla table { font-size: 11px; } .vdl-tabla th, .vdl-tabla td { padding: 5px 4px; } .vdl-tabla thead th { font-size: 10.5px; }
+  .vdl-tabla .c-r { width: 58px; } .vdl-tabla .c-f { width: 66px; } .vdl-tabla .c-v { width: 72px; } .vdl-tabla .c-c { width: 76px; } .vdl-tabla .c-n { width: 70px; } .vdl-tabla .c-fa { width: 90px; } .vdl-tabla .c-l { width: 56px; }
+}
+@media (max-width: 1300px) { .vdl-tabla table { min-width: 1150px; } }
+@media (max-width: 900px) { .vdl .bk-filtros { grid-template-columns: 1fr 1fr !important; } .vdl .bk-filtros .ta-titulo, .vdl .bk-filtros .oc-extra { grid-column: 1 / -1; grid-row: auto; } .vdl .oc-extra { flex-wrap: wrap; } }

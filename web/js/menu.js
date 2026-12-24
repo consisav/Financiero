@@ -412,7 +412,8 @@ window.MODULOS = [
           icono: 'ti-receipt-2',
           pantallas: [
             { id: 'recibos', nombre: 'Recibos', icono: 'ti-receipt-2', descripcion: 'Recibos de cobro: cliente, forma y tipo de pago, banco y documento, facturas que paga con su abono, retención, gastos administrativos, anulación e impresión (original o copia, con firma y sello digital).' },
-            { id: 'consulta-de-recibos', nombre: 'Consulta de Recibos', icono: 'ti-file-search', descripcion: 'Resumen de los recibos de cobro por cliente, vendedor, forma de pago, fechas y estado (emitidos, liquidados, anulados), con las facturas que pagó cada uno.', separador: true }
+            { id: 'consulta-de-recibos', nombre: 'Consulta de Recibos', icono: 'ti-file-search', descripcion: 'Resumen de los recibos de cobro por cliente, vendedor, forma de pago, fechas y estado (emitidos, liquidados, anulados), con las facturas que pagó cada uno.' },
+            { id: 'documentos-liquidacion-facturas', nombre: 'Documentos de Liquidación de Facturas', icono: 'ti-file-dollar', descripcion: 'Cada pago de una factura con el documento que la liquidó: recibo, depósito o transferencia (cuenta bancaria, número, fecha y valor), abono y si quedó liquidada. Filtros por documento, cliente y factura, con reportes en PDF y Excel.', separador: true }
           ]
         },
         {

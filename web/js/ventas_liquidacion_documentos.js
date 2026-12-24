@@ -1,0 +1,151 @@
+// Facturación/Ventas · Registros · Recibos · Documentos de Liquidación de Facturas (script 593).
+//   Cada pago de una factura con el documento que la liquidó: el recibo y su depósito o su transferencia (nota de crédito).
+//   Filtros: tipo de documento, número de documento, nombre o código del cliente, factura y fechas del pago. Un clic abre el recibo, la
+//   factura o el documento bancario. Los documentos que solo están anotados (todavía no están en Bancos) llevan una marca: en los del
+//   recibo, abre su pestaña «Documento de pago» para contabilizarlos o enlazarlos.
+(function () {
+  const { esc } = window.UI;
+  const { montar, fmt, imprimir } = window.BANCOS;
+  window.PANTALLAS = window.PANTALLAS || {};
+  const TIPOS = [['TODOS', 'Todos'], ['RECIBOS', 'Recibos'], ['DEPOSITOS', 'Depósitos'], ['TRANSFERENCIAS', 'Transferencias'], ['SIN_BANCO', 'Sin documento en Bancos']];
+  const LIMITE = 1000;
+
+  window.PANTALLAS['documentos-liquidacion-facturas'] = function (cont) {
+    const ctx = montar(cont, { titulo: 'Documentos de Liquidación de Facturas', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo vdl', grupo: 'Ventas · Registros' });
+    const { sb } = ctx;
+    const f = { tipo: 'TODOS', documento: '', nombre: '', factura: '', desde: `${fmt.hoy().slice(0, 4)}-01-01`, hasta: fmt.hoy() };
+    let datos = null, clientes = [], turno = 0, error = '';
+
+    const etiquetaCli = (c) => `${c.codigo ?? ''} · ${c.nombre}`;
+    const elegido = () => clientes.find((c) => etiquetaCli(c) === f.nombre.trim());
+    const recibo = (x) => [x.recibo_serie, x.recibo_fisico].filter((v) => v != null && v !== '').join('-') || (x.recibo_numero != null ? `Interno ${x.recibo_numero}` : '');
+    const liquidada = (x) => Number(x.saldo) <= 0.005;
+    const junto = (l, k) => l.map((d) => k === 'fecha' ? fmt.fechaDia(d.fecha) : k === 'valor' ? fmt.monto(d.valor) : (d[k] ?? '')).join(', ');
+
+    function pintarFiltros() {
+      ctx.filtros(`
+        <label class="campo"><span>Tipo de documento</span><select name="tipo">${TIPOS.map(([k, t]) => `<option value="${k}" ${f.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="campo"><span># Documento</span><input name="documento" value="${esc(f.documento)}" placeholder="Recibo, depósito o nota" autocomplete="off"></label>
+        <label class="campo"><span>Nombre</span><input name="nombre" value="${esc(f.nombre)}" placeholder="Todos los clientes" autocomplete="off"></label>
+        <label class="campo"><span>Factura</span><input name="factura" value="${esc(f.factura)}" placeholder="Todas" autocomplete="off"></label>
+        <label class="campo"><span>Desde</span><input type="date" name="desde" value="${esc(f.desde)}"></label>
+        <label class="campo"><span>Hasta</span><input type="date" name="hasta" value="${esc(f.hasta)}"></label>`,
+        `<button type="button" class="boton primario-sm" data-accion="buscar"><i class="ti ti-search" aria-hidden="true"></i> Buscar</button>
+         <button type="button" class="boton secundario-sm" data-accion="limpiar" title="Quitar los filtros"><i class="ti ti-filter-off" aria-hidden="true"></i> Limpiar</button>
+         <button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
+         <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
+      window.UI.autocompletar(ctx.pFil.querySelector('[name=nombre]'), () => clientes.map((c) => ({ valor: etiquetaCli(c), texto: etiquetaCli(c), detalle: c.documento ? `NIT ${c.documento}` : '' })));
+    }
+    async function iniciar() {
+      if (!(await ctx.cargarBase())) return;
+      await cargarLocalidad();
+    }
+    async function cargarLocalidad() {
+      const loc = ctx.sel.loc || 0;
+      f.nombre = ''; clientes = [];
+      pintarFiltros();
+      const [c] = await Promise.all([window.UI.todo(sb.from('clientes').select('id, codigo, nombre, documento').eq('localidad_id', loc).order('nombre').order('id')), consultar()]);
+      if (loc === (ctx.sel.loc || 0)) clientes = c.data || [];
+    }
+    function leerFiltros() { ctx.pFil.querySelectorAll('[name]').forEach((i) => { if (i.name in f) f[i.name] = i.value; }); }
+    function parametrosRpc(limite) {
+      const c = elegido(), t = (v) => String(v || '').trim() || null;
+      return { p_localidad: ctx.sel.loc, p_tipo: f.tipo, p_documento: t(f.documento), p_nombre: c ? null : t(f.nombre), p_factura: t(f.factura), p_cliente: c ? c.id : null, p_desde: f.desde || null, p_hasta: f.hasta || null, p_limite: limite };
+    }
+    async function consultar() {
+      if (!ctx.sel.loc) { datos = null; error = 'Elige la empresa.'; return pintar(); }
+      const yo = ++turno;
+      ctx.espacio.classList.add('cargando');
+      const r = await sb.rpc('ventas_documentos_liquidacion', parametrosRpc(LIMITE));
+      if (yo !== turno) return;
+      ctx.espacio.classList.remove('cargando');
+      error = r.error ? (/ventas_documentos_liquidacion/.test(r.error.message) ? 'Falta ejecutar el script 593 (documentos de liquidación de facturas) en Supabase.' : window.UI.traducirError(r.error)) : '';
+      datos = r.error ? null : r.data;
+      pintar();
+    }
+
+    // ---------- Tabla ----------
+    // Un documento por línea dentro de la celda; el de Bancos abre su pantalla y el que solo está anotado se marca.
+    function celdas(l, x, ruta) {
+      const linea = (html) => l.map((d) => `<div class="${d.en_bancos ? '' : 'vdl-an'}">${html(d)}</div>`).join('');
+      return `<td class="g1" title="${esc(junto(l, 'cuenta'))}">${linea((d) => esc(d.cuenta || ''))}</td>
+        <td title="${esc(junto(l, 'numero'))}">${linea((d) => d.mov ? `<a class="vf-p-link" href="#/caja-bancos/${ruta}/${d.mov}" title="Abrir en Bancos">${esc(d.numero || '')}</a>`
+          : x.recibo_id ? `<a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}-documento" title="Todavía no está en Bancos: contabilizar o enlazar desde el recibo">${esc(d.numero || '')}</a>` : `<span title="Todavía no está en Bancos">${esc(d.numero || '')}</span>`)}</td>
+        <td>${linea((d) => esc(fmt.fechaDia(d.fecha)))}</td><td class="num">${linea((d) => fmt.monto(d.valor))}</td>`;
+    }
+    function pintar() {
+      const l = datos?.filas || [], n = datos?.n || 0;
+      ctx.pDet.innerHTML = `
+        <div class="vdl-caja">
+          <header class="tk-bandeja-cab cc-cab">
+            <h2>Pagos de facturas <small>${n.toLocaleString('es-GT')}</small></h2>
+            <div class="ta-totales pc-resumen">${datos ? `
+              <span class="ta-total"><b>Q ${fmt.monto(datos.abono)}</b> abonados</span>
+              <span class="ta-total"><b>${datos.facturas}</b> facturas</span>
+              <span class="ta-total"><b>${datos.liquidadas}</b> liquidadas</span>
+              <span class="ta-total sin"><b>Q ${fmt.monto(datos.saldo)}</b> por cobrar</span>` : ''}</div>
+            <span class="vdl-nota"><i class="vdl-an-m" aria-hidden="true"></i> Anotado: todavía no está en Bancos</span>
+          </header>
+          <div class="vdl-tabla"><table>
+            <colgroup><col class="c-r"><col class="c-f"><col class="c-v"><col class="c-c"><col class="c-n"><col class="c-f"><col class="c-v"><col class="c-c"><col class="c-n"><col class="c-f"><col class="c-v"><col class="c-fa"><col><col class="c-v"><col class="c-v"><col class="c-l"></colgroup>
+            <thead><tr class="vdl-g"><th colspan="3" class="r">Recibos</th><th colspan="4" class="d">Depósitos</th><th colspan="4" class="t">Transferencias</th><th colspan="5" class="f">Factura liquidada</th></tr>
+              <tr><th>Recibo</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Cuenta bancaria</th><th>Depósito</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Cuenta bancaria</th><th>Nota</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Factura</th><th>Cliente</th><th class="num">Total factura</th><th class="num">Abono</th><th class="c">Liquidada</th></tr></thead>
+            <tbody>${l.map((x) => `<tr>
+              <td>${x.recibo_id ? `<a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}" title="Abrir el recibo">${esc(recibo(x))}</a>` : ''}</td><td>${x.recibo_id ? esc(fmt.fechaDia(x.recibo_fecha)) : ''}</td><td class="num">${x.recibo_id ? fmt.monto(x.recibo_valor) : ''}</td>
+              ${celdas(x.depositos, x, 'depositos')}${celdas(x.transferencias, x, 'notas-credito')}
+              <td class="g1"><a class="vf-p-link" href="#/facturacion/facturas-ventas/${x.factura_id}" title="${esc(x.factura)} · abrir la factura">${esc(x.factura)}</a></td>
+              <td title="${esc([x.cliente_codigo, x.nombre].filter(Boolean).join(' · '))}">${esc(x.nombre || '')}</td>
+              <td class="num">${fmt.monto(x.total)}</td><td class="num"><b>${fmt.monto(x.abono)}</b></td>
+              <td class="c">${liquidada(x) ? '<i class="ti ti-square-check vdl-si" role="img" aria-label="Liquidada" title="Liquidada"></i>' : `<i class="ti ti-square vdl-no" role="img" aria-label="Pendiente" title="Saldo ${fmt.monto(x.saldo)}"></i>`}</td></tr>`).join('')
+              || `<tr><td colspan="16" class="tk-vacio">${esc(error || (datos ? 'No hay pagos de facturas con estos filtros.' : 'Cargando…'))}</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="13">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
+        </div>`;
+    }
+
+    // ---------- Reportes ----------
+    async function reporte(excel) {
+      if (!datos?.n) return window.FIN.aviso('No hay pagos de facturas con estos filtros');
+      let d = datos;
+      if (d.n > d.filas.length) {
+        const r = await sb.rpc('ventas_documentos_liquidacion', parametrosRpc(20000));
+        if (r.error) return window.FIN.aviso(window.UI.traducirError(r.error));
+        d = r.data;
+      }
+      const par = [`Tipo de documento: ${TIPOS.find((x) => x[0] === f.tipo)[1]}`, ...(f.documento.trim() ? [`Documento: ${f.documento.trim()}`] : []), `Cliente: ${f.nombre.trim() || 'Todos'}`, `Factura: ${f.factura.trim() || 'Todas'}`,
+        `Pagos ${f.desde ? `del ${fmt.fechaDia(f.desde)} ` : ''}${f.hasta ? `al ${fmt.fechaDia(f.hasta)}` : ''}`.trim()];
+      if (excel) {
+        if (!window.REPORTE_XLSX) return;
+        const doc = (l) => [junto(l, 'cuenta'), junto(l, 'numero'), junto(l, 'fecha'), l.length ? l.reduce((t, x) => t + Number(x.valor || 0), 0) : null];
+        const cols = (g) => [{ titulo: `${g} · cuenta`, ancho: 18 }, { titulo: g, ancho: 16 }, { titulo: `${g} · fecha`, ancho: 13 }, { titulo: `${g} · valor`, ancho: 15, tipo: 'monto' }];
+        return window.REPORTE_XLSX.generar({ titulo: 'Documentos de Liquidación de Facturas', parametros: par, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Liquidación', archivo: `documentos_liquidacion_facturas_${ctx.localidad(ctx.sel.loc)?.codigo || ''}`, autofiltro: true,
+          columnas: [{ titulo: 'Recibo', ancho: 14 }, { titulo: 'Recibo · fecha', ancho: 13 }, { titulo: 'Recibo · valor', ancho: 15, tipo: 'monto' }, ...cols('Depósito'), ...cols('Transferencia'), { titulo: 'Factura', ancho: 22 }, { titulo: 'Cliente', ancho: 40 }, { titulo: 'Total factura', ancho: 15, tipo: 'monto' }, { titulo: 'Abono', ancho: 15, tipo: 'monto' }, { titulo: 'Liquidada', ancho: 11 }],
+          filas: [...d.filas.map((x) => ({ valores: [recibo(x), x.recibo_id ? fmt.fechaDia(x.recibo_fecha) : '', x.recibo_id ? Number(x.recibo_valor) : null, ...doc(x.depositos), ...doc(x.transferencias), x.factura, x.nombre || '', Number(x.total), Number(x.abono), liquidada(x) ? 'Sí' : 'No'] })),
+            { tipo: 'total', valores: ['', '', null, '', '', '', null, '', '', '', null, '', `Total de ${d.n} pagos`, Number(d.total_facturas), Number(d.abono), ''] }] });
+      }
+      const doc = (l) => `<td>${esc(junto(l, 'cuenta'))}</td><td>${esc(junto(l, 'numero'))}</td><td class="n">${junto(l, 'valor')}</td>`;
+      imprimir('Documentos de Liquidación de Facturas', `<h1>Documentos de Liquidación de Facturas</h1><h2>${esc(par.join(' · '))}</h2>
+        <table><thead><tr><th>Recibo</th><th>Fecha</th><th class="n">Valor</th><th>Cuenta</th><th>Depósito</th><th class="n">Valor</th><th>Cuenta</th><th>Transferencia</th><th class="n">Valor</th><th>Factura</th><th>Cliente</th><th class="n">Total factura</th><th class="n">Abono</th><th>Liq.</th></tr></thead><tbody>
+        ${d.filas.map((x) => `<tr><td>${esc(recibo(x))}</td><td>${esc(fmt.fechaDia(x.recibo_fecha || x.fecha))}</td><td class="n">${x.recibo_id ? fmt.monto(x.recibo_valor) : ''}</td>${doc(x.depositos)}${doc(x.transferencias)}<td>${esc(x.factura)}</td><td>${esc(x.nombre || '')}</td><td class="n">${fmt.monto(x.total)}</td><td class="n">${fmt.monto(x.abono)}</td><td>${liquidada(x) ? 'Sí' : 'No'}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="11">Total de ${d.n} pagos · ${d.facturas} facturas</td><td class="n">${fmt.monto(d.total_facturas)}</td><td class="n">${fmt.monto(d.abono)}</td><td></td></tr></tfoot></table>`, { locId: ctx.sel.loc, orgId: ctx.sel.org, horizontal: true });
+    }
+
+    // ---------- Eventos ----------
+    cont.addEventListener('change', (e) => {
+      const cambio = ctx.cambioOrgLoc(e);
+      if (cambio === 'org' || cambio === 'loc') { leerFiltros(); return cargarLocalidad(); }
+      if (cambio === 'otro' && e.target.name in f) { leerFiltros(); consultar(); }
+    });
+    cont.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !e.target.closest('.bk-filtros') || !(e.target.name in f)) return;
+      e.preventDefault(); leerFiltros(); consultar();
+    });
+    cont.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-accion]')?.dataset.accion;
+      if (a === 'buscar') { leerFiltros(); return consultar(); }
+      if (a === 'limpiar') { Object.assign(f, { tipo: 'TODOS', documento: '', nombre: '', factura: '', desde: '', hasta: '' }); pintarFiltros(); return consultar(); }
+      if (a === 'pdf') return reporte(false);
+      if (a === 'excel') return reporte(true);
+    });
+    iniciar();
+  };
+})();
