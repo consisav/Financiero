@@ -11086,3 +11086,10 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .etq-caja > footer { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--borde); } .etq-caja > footer > span { margin-right: auto; font-size: 13.5px; } .etq-caja > footer b { font-size: 17px; }
 @media (max-width: 1100px) { .pcm-ets { grid-template-columns: 1fr; } .pcm-giro { flex-wrap: wrap; } }
 @media (max-width: 800px) { .etq-caja > header { flex-wrap: wrap; } .etq-cuerpo { grid-template-columns: 1fr; overflow: auto; } .etq-izq { min-height: 260px; } .etq-cuerpo aside { border-left: 0; border-top: 1px solid var(--borde); } }
+
+/* Retenciones: botón de cuentas por pagar o por cobrar en cada segmento */
+.srm-tabw { display: flex; align-items: center; min-width: 0; padding-right: 12px; border: 1px solid var(--borde); border-bottom-width: 3px; border-radius: 10px; background: var(--panel, #fff); }
+.srm-tabw.on { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 7%, var(--panel, #fff)); }
+.srm-tabw > .srm-tab, .srm-tabw > .srm-tab[aria-selected=true] { flex: 1 1 auto; min-width: 0; border: 0; background: none; } .srm-tabw .srm-tt { margin-left: 4px; } .srm-tabw > .srm-ver { flex: none; white-space: nowrap; }
+.sr-aplicadas { width: min(1320px, 96vw) !important; } .sr-aplicadas .sl-det-t td { padding-block: 6px; }
+@media (max-width: 1500px) { .srm-tabw { flex-wrap: wrap; padding: 0 0 8px; } .srm-tabw > .srm-tab { flex-basis: 100%; } .srm-tabw > .srm-ver { margin-left: 14px; } }

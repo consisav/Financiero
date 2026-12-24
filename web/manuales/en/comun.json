@@ -795,6 +795,7 @@
 "Empresa con convenio.": "Company with an agreement.",
 "Empresa elegida": "Selected company",
 "En alerta si hay.": "In alert if any.",
+"En cada segmento, el botón «Ver en cuentas por pagar» (Retenciones Compras) o «Ver en cuentas por cobrar» (Retenciones Ventas) abre la lista de las retenciones del mes con el total de la factura, lo retenido, lo rebajado y el saldo pendiente; «Ver» abre el detalle de una.": "In each segment, the «Ver en cuentas por pagar» (Purchase withholdings) or «Ver en cuentas por cobrar» (Sales withholdings) button opens the list of the month’s withholdings with the invoice total, the amount withheld, the amount applied and the outstanding balance; «Ver» opens the detail of one.",
 "En curso": "In progress",
 "En desarrollo": "In development",
 "En el navegador de módulos elige el módulo (por ejemplo Contabilidad) y marca en la matriz los permisos de cada opción.": "In the module browser, choose the module (for example Accounting) and mark each option's permissions in the matrix.",

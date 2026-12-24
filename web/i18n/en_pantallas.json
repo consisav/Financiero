@@ -1651,5 +1651,18 @@
  "El recibo de esta retención no tiene facturas aplicadas.": "The receipt for this withholding has no invoices applied.",
  "Lote vencido": "Expired lot",
  "Ancho": "Width",
- "Alto": "Height"
+ "Alto": "Height",
+ "Ver en cuentas por pagar": "View in accounts payable",
+ "Ver en cuentas por cobrar": "View in accounts receivable",
+ "Retenciones aplicadas en cuentas por pagar": "Withholdings applied to accounts payable",
+ "Retenciones aplicadas en cuentas por cobrar": "Withholdings applied to accounts receivable",
+ "Rebajado": "Applied",
+ "«Ver» muestra la factura con sus abonos y su saldo.": "«View» shows the invoice with its payments and balance.",
+ "Elige otro mes, o carga las constancias en «Subir archivo».": "Choose another month, or load the certificates in «Upload file».",
+ "Muestra lo que rebajó cada retención en las cuentas por pagar": "Shows what each withholding reduced in accounts payable",
+ "Muestra lo que rebajó cada retención en las cuentas por cobrar": "Shows what each withholding reduced in accounts receivable",
+ "Total de la factura": "Invoice total",
+ "Impuesto": "Tax",
+ "Rebajada": "Applied",
+ "Sin factura": "No invoice"
 }
