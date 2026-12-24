@@ -19,7 +19,9 @@
     const etiquetaCli = (c) => `${c.codigo ?? ''} · ${c.nombre}`;
     const elegido = () => clientes.find((c) => etiquetaCli(c) === f.nombre.trim());
     const recibo = (x) => [x.recibo_serie, x.recibo_fisico].filter((v) => v != null && v !== '').join('-') || (x.recibo_numero != null ? `Interno ${x.recibo_numero}` : '');
-    const liquidada = (x) => Number(x.saldo) <= 0.005;
+    // Como en el sistema anterior: el recibo está liquidado o su documento ya está en Bancos (script 594).
+    const liquidada = (x) => x.liquidada ?? Number(x.saldo) <= 0.005;
+    const porque = (x) => Number(x.saldo) > 0.005 ? `Saldo ${fmt.monto(x.saldo)}` : 'El recibo todavía no está liquidado';
     const junto = (l, k) => l.map((d) => k === 'fecha' ? fmt.fechaDia(d.fecha) : k === 'valor' ? fmt.monto(d.valor) : (d[k] ?? '')).join(', ');
 
     function pintarFiltros() {
@@ -96,7 +98,7 @@
               <td class="g1"><a class="vf-p-link" href="#/facturacion/facturas-ventas/${x.factura_id}" title="${esc(x.factura)} · abrir la factura">${esc(x.factura)}</a></td>
               <td title="${esc([x.cliente_codigo, x.nombre].filter(Boolean).join(' · '))}">${esc(x.nombre || '')}</td>
               <td class="num">${fmt.monto(x.total)}</td><td class="num"><b>${fmt.monto(x.abono)}</b></td>
-              <td class="c">${liquidada(x) ? '<i class="ti ti-square-check vdl-si" role="img" aria-label="Liquidada" title="Liquidada"></i>' : `<i class="ti ti-square vdl-no" role="img" aria-label="Pendiente" title="Saldo ${fmt.monto(x.saldo)}"></i>`}</td></tr>`).join('')
+              <td class="c">${liquidada(x) ? '<i class="ti ti-square-check vdl-si" role="img" aria-label="Liquidada" title="Liquidada"></i>' : `<i class="ti ti-square vdl-no" role="img" aria-label="Pendiente" title="${porque(x)}"></i>`}</td></tr>`).join('')
               || `<tr><td colspan="16" class="tk-vacio">${esc(error || (datos ? 'No hay pagos de facturas con estos filtros.' : 'Cargando…'))}</td></tr>`}</tbody>
             <tfoot><tr><td colspan="13">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
         </div>`;
