@@ -29,19 +29,23 @@
     document.head.append(c, s);
   }));
   async function dibujar(ms) {
-    ms = ms.filter((m) => m.latitud != null && m.longitud != null); if (!ms.length) return;
-    const el = $('mapa'); el.hidden = false;
+    ms = ms.filter((m) => m.latitud != null && m.longitud != null); if (!ms.length && mapa) return;
+    const el = $('mapa'); el.hidden = false; $('sinmapa').hidden = true;
     try {
       const L = await leaflet();
       if (!mapa) { mapa = L.map(el); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa); capa = L.layerGroup().addTo(mapa); }
-      const ll = (m) => [Number(m.latitud), Number(m.longitud)]; mapa.invalidateSize(); mapa.setView(ll(ms[0]), 17); capa.clearLayers();
-      [...ms].reverse().forEach((m) => { const c = L.circleMarker(ll(m), { radius: m === ms[0] ? 11 : 7, color: '#fff', weight: 3, fillColor: COLOR[T[m.resultado]?.[1]] || '#1d5fc2', fillOpacity: 1 }).bindPopup(`<b>${hora(m.en)}</b> · ${T[m.resultado]?.[0] || ''}`).addTo(capa); if (m === ms[0]) c.openPopup(); });
-    } catch (_) { if (!mapa) { el.hidden = true; } }
+      const ll = (m) => [Number(m.latitud), Number(m.longitud)]; mapa.invalidateSize();
+      // Sin marcajes todavía: el mapa se ve igual, sobre la ciudad de Guatemala.
+      if (!ms.length) { if (!capa.getLayers().length) mapa.setView([14.6349, -90.5069], 11); return; }
+      mapa.setView(ll(ms[0]), 17); capa.clearLayers();
+      [...ms].reverse().forEach((m) => { const c = L.circleMarker(ll(m), { radius: m === ms[0] ? 11 : 7, color: '#fff', weight: 3, fillColor: COLOR[T[m.resultado]?.[1]] || '#1d5fc2', fillOpacity: 1 }).bindPopup(m.en ? `<b>${hora(m.en)}</b> · ${T[m.resultado]?.[0] || ''}` : '<b>Estás aquí</b>').addTo(capa); if (m === ms[0]) c.openPopup(); });
+    } catch (_) { if (!mapa) { el.hidden = true; $('sinmapa').hidden = false; } }
   }
   $('marcar').addEventListener('click', async () => {
     const b = $('marcar'); b.disabled = true; b.textContent = 'Buscando tu ubicación…'; $('res').hidden = true;
     try {
       const u = await window.UBICAR(); b.textContent = 'Guardando…';
+      dibujar([{ latitud: u.latitude, longitud: u.longitude }]);
       const d = await llamar('dr_marcaje_registrar', { p_token: clave, p_latitud: u.latitude, p_longitud: u.longitude, p_precision: Math.round(u.accuracy * 10) / 10 }), t = T[d.resultado] || [d.resultado, 'av'];
       mostrar(t[1], `${hora(d.en)} · ${t[0]}`, d.cliente ? `${d.resultado === 'EN EL LUGAR' ? '' : 'Cliente más cercano: '}${d.cliente}, a ${metros(d.distancia)}` : 'No tienes un viaje en ruta en este momento.', d.resultado === 'GPS IMPRECISO' ? 'Sal a un lugar abierto y marca de nuevo.' : '', `Precisión del GPS: ±${Math.round(u.accuracy)} m`);
       dibujar([{ ...d, latitud: u.latitude, longitud: u.longitude }]);

@@ -1757,5 +1757,10 @@
  "Marcar y actualizar": "Check in and refresh",
  "Buscando tu ubicación…": "Finding your location…",
  "Falta instalar el script 621 en Supabase para marcar con tu usuario.": "Script 621 must be installed in Supabase to check in with your user.",
- "Permite el acceso a tu ubicación en el navegador y toca el botón de nuevo.": "Allow access to your location in the browser and tap the button again."
+ "Permite el acceso a tu ubicación en el navegador y toca el botón de nuevo.": "Allow access to your location in the browser and tap the button again.",
+ "Marcar mi ubicación": "Mark my location",
+ "Tu marcaje queda a tu nombre, con la hora actual.": "Your check-in is saved under your name, with the current time.",
+ "Esta persona no tiene marcajes en la fecha: marca al tocar el botón dentro de su enlace.": "This person has no check-ins on this date: they check in by tapping the button inside their link.",
+ "Estás aquí": "You are here",
+ "Último marcaje": "Last check-in"
 }

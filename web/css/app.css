@@ -11133,3 +11133,4 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
   .dr-gl-t { flex-wrap: wrap; } .dr-gl-d > .dr-gl-tabla { max-height: none; overflow-x: auto; } .dr-gl-tabla table { min-width: 720px; } .dr-gl-tabla td:first-child { white-space: nowrap; }
   .dr-gl .ec-kpis { flex-wrap: wrap; } .dr-gl input[type=date] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
 }
+.dr-gl-nota { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 7px 10px; border-radius: 8px; background: #eef2f8; font-size: 13px; } .dr-gl-nota span { flex: 1 1 200px; } .dr-gl-nota.mal { background: #fdeaea; color: #8d1f1f; }

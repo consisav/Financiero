@@ -16,7 +16,7 @@
     const ctx = montar(cont, { titulo: 'Geolocalización', icono: 'ti-map-pin-check', clase: 'bk-movimientos bm-solo cx-rep dr-gl', grupo: 'Distribución y Rutas · Procesos' });
     const { sb } = ctx;
     const f = { fecha: '', radio: 100 };
-    let vista = 'viajes', cels = [], marcajes = [], ptsM = new Map(), celSel = null, enlace = null, reloj = null, propio = null;
+    let vista = 'viajes', cels = [], marcajes = [], ptsM = new Map(), celSel = null, enlace = null, reloj = null, propio = null, miPos = null, nota = '';
     const enCelular = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1 && innerWidth < 900;
     let B = null, rutas = [], viajes = [], geos = [], detalles = [], paradas = [], puntos = [], actual = null, turno = 0, ocupado = false;
     const geoDe = (v) => geos.find((g) => g.viaje_id === v?.id);
@@ -148,16 +148,16 @@
     // En el celular, «Marcar y actualizar» guarda dónde está quien tiene la sesión, con la hora actual, y lo muestra en el mapa.
     async function marcarYo(boton) {
       if (ocupado) return; ocupado = true;
-      const texto = boton.innerHTML; let msj; boton.disabled = true; boton.textContent = 'Buscando tu ubicación…';
+      const texto = boton.innerHTML; let msj; propio = null; miPos = null; nota = ''; boton.disabled = true; boton.textContent = 'Buscando tu ubicación…';
       try {
-        const u = await window.UBICAR(); boton.textContent = 'Guardando…';
+        const u = await window.UBICAR(); miPos = { lat: u.latitude, lng: u.longitude, hora: hora(new Date().toISOString()) }; boton.textContent = 'Guardando…';
         const { data, error: e } = await sb.rpc('dr_marcaje_usuario', { p_localidad: ctx.sel.loc, p_latitud: u.latitude, p_longitud: u.longitude, p_precision: Math.round(u.accuracy * 10) / 10 });
-        if (e) msj = /dr_marcaje_usuario/.test(e.message || '') ? 'Falta instalar el script 621 en Supabase para marcar con tu usuario.' : err(e);
-        else { propio = data.id; celSel = null; enlace = null; f.fecha = D.hoy(); const i = cont.querySelector('[name=fecha]'); if (i) i.value = f.fecha; msj = `Ubicación marcada a las ${hora(data.en)}`; }
-      } catch (e) { msj = err(e); }
+        if (e) msj = nota = /dr_marcaje_usuario/.test(e.message || '') ? 'Falta instalar el script 621 en Supabase para marcar con tu usuario.' : err(e);
+        else { miPos = null; propio = data.id; celSel = null; enlace = null; f.fecha = D.hoy(); const i = cont.querySelector('[name=fecha]'); if (i) i.value = f.fecha; msj = `Ubicación marcada a las ${hora(data.en)}`; }
+      } catch (e) { msj = nota = err(e); }
       boton.disabled = false; boton.innerHTML = texto; ocupado = false;
       await refrescar(); aviso(msj);
-      if (propio) ctx.pDet.querySelector('.dr-gl-mapa')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (propio || miPos) ctx.pDet.querySelector('.dr-gl-mapa')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     // Mientras se ven los marcajes se consultan los nuevos cada 15 segundos, sin interrumpir a quien está escribiendo.
     function vigilar() {
@@ -178,6 +178,7 @@
           ${ctx.admin ? `<div class="dr-gl-reg"><b>Registrar celular</b><label class="campo"><span>Persona</span><select name="cel_persona"><option value="">Elige…</option>${libres.map((r) => `<option value="${r.id}">${esc(r.nombre)}</option>`).join('')}</select></label><label class="campo"><span>Número de celular</span><input name="cel_tel" type="tel" maxlength="20" placeholder="+502 5555 0000" autocomplete="off"></label><button type="button" class="boton primario-sm" data-accion="cel-guardar"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar celular</button></div>` : ''}</aside>
         <section class="dr-gl-d"><div class="dr-gl-t"><h3>${c ? `${esc(quien(c.rutero_id))} <small>${esc(tel(c.telefono))}</small>` : 'Marcajes del celular'}</h3><span class="dr-esp"></span>${c && ctx.admin ? `<button type="button" class="boton primario-sm" data-accion="cel-enlace" title="${c.enlace_en ? 'El enlace anterior deja de funcionar' : 'Crea el enlace personal para marcar'}"><i class="ti ti-link" aria-hidden="true"></i> ${c.enlace_en ? 'Cambiar enlace' : 'Crear enlace'}</button>${c.enlace_en ? '<button type="button" class="boton secundario-sm" data-accion="cel-anular"><i class="ti ti-link-off" aria-hidden="true"></i> Anular enlace</button>' : ''}` : ''}</div>
           ${c && enlace?.id === c.id ? `<div class="dr-gl-enl"><p>Envía este enlace a la persona. Solo se muestra ahora; si lo pierdes, crea otro.</p><input readonly aria-label="Enlace personal" value="${esc(enlace.url)}"><button type="button" class="boton secundario-sm" data-accion="cel-copiar"><i class="ti ti-copy" aria-hidden="true"></i> Copiar</button><a class="boton primario-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(c.telefono)}?text=${encodeURIComponent(`Hola. Este es tu enlace personal para marcar tu ubicación: ${enlace.url}`)}"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp</a></div>` : ''}
+          ${enCelular || nota || !ms.length ? `<div class="dr-gl-nota${nota ? ' mal' : ''}" role="status"><span>${esc(nota || (ms.length ? 'Tu marcaje queda a tu nombre, con la hora actual.' : c ? 'Esta persona no tiene marcajes en la fecha: marca al tocar el botón dentro de su enlace.' : 'No hay marcajes en esta fecha.'))}</span>${enCelular ? '<button type="button" class="boton primario-sm" data-accion="actualizar"><i class="ti ti-map-pin" aria-hidden="true"></i> Marcar mi ubicación</button>' : ''}</div>` : ''}
           <div class="dr-mapa dr-gl-mapa"></div>
           <div class="pc-lineas cx-tabla iv-tabla dr-gl-tabla"><table><thead><tr><th>Hora</th><th>Persona</th><th>Cliente más cercano</th><th class="num">Distancia</th><th class="num">Precisión</th><th>Resultado</th>${ctx.admin ? '<th></th>' : ''}</tr></thead><tbody>${ms.map((m) => `<tr><td>${esc(hora(m.marcado_en))}</td><td>${esc(autor(m))}</td><td>${esc(ptsM.get(m.punto_id)?.nombre || '—')}</td><td class="num">${metros(m.distancia_m)}</td><td class="num">${m.precision_m != null ? `±${Math.round(num(m.precision_m))} m` : '—'}</td><td>${marca(MARCA, m.resultado)}</td>${ctx.admin ? `<td>${m.resultado === 'FUERA DEL LUGAR' && /\(DEMO\)/.test(autor(m)) ? `<button type="button" class="boton secundario-sm" data-accion="cel-prueba" data-id="${m.id}" title="Pone un cliente de prueba donde se hizo este marcaje"><i class="ti ti-map-pin-plus" aria-hidden="true"></i> Punto de prueba aquí</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${ctx.admin ? 7 : 6}" class="tk-vacio">No hay marcajes en esta fecha.</td></tr>`}</tbody></table></div></section></div></div>`;
       if (ctx.admin) { ctx.pDet.querySelector('[name=cel_persona]').value = antes[0] || ''; ctx.pDet.querySelector('[name=cel_tel]').value = antes[1] || ''; }
@@ -185,21 +186,28 @@
     }
     async function mapaMarcajes(ms) {
       const el = ctx.pDet.querySelector('.dr-gl-mapa'), mio = ++turno; if (!el) return;
-      if (!ms.length) { el.innerHTML = '<p class="ck-elige"><i class="ti ti-map-pin" aria-hidden="true"></i> Aquí se verá el lugar de cada marcaje.</p>'; return; }
       try {
+        // Sin marcajes en la fecha: el mapa se ve igual, con el último lugar conocido.
+        let ultimo = null;
+        if (!ms.length) { let q = sb.from('dr_marcajes').select('*').eq('localidad_id', ctx.sel.loc); if (celSel) q = q.eq('rutero_id', celSel); try { ultimo = (await leer(q.order('marcado_en', { ascending: false }).limit(1)))[0] || null; } catch (_) { /* solo es una referencia */ } }
         const L = await D.leaflet(); if (mio !== turno || !el.isConnected) return;
-        const m = await D.mapa(el, { zoom: 14 }); if (mio !== turno) return;
+        const bod = B.bodegas.find((x) => conGps(x)), m = await D.mapa(el, { zoom: 14, ...(bod ? { centro: [num(bod.latitud), num(bod.longitud)] } : {}) }); if (mio !== turno) return;
         let yo = null; const todo = [], ll = (x) => [num(x.latitud), num(x.longitud)];
         new Set(ms.map((x) => x.punto_id)).forEach((id) => { const p = ptsM.get(id); if (conGps(p)) { const r = ms.find((x) => x.punto_id === id).radio_m; todo.push(L.circle(ll(p), { radius: num(r), color: GRIS, weight: 1.5, fillOpacity: 0.1 }).bindTooltip(esc(p.nombre)).addTo(m)); } });
         ms.forEach((x) => { const c = MARCA[x.resultado]?.[2] || GRIS, p = ptsM.get(x.punto_id);
           if (x.resultado === 'FUERA DEL LUGAR' && conGps(p)) L.polyline([ll(p), ll(x)], { color: ROJO, weight: 2, dashArray: '3 5' }).addTo(m);
           const pto = L.circleMarker(ll(x), { radius: x.id === propio ? 11 : 8, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 }).bindTooltip(`${esc(hora(x.marcado_en))} · ${esc(autor(x))} · ${esc(MARCA[x.resultado]?.[0] || '')}`).addTo(m); todo.push(pto);
           if (x.id === propio) yo = [pto, x]; });
+        if (!yo && miPos) { const p = [miPos.lat, miPos.lng]; m.setView(p, 17); L.circleMarker(p, { radius: 11, color: '#fff', weight: 3, fillColor: '#2f6fd6', fillOpacity: 1 }).bindPopup(`<b>Estás aquí</b> · ${esc(miPos.hora)} · sin guardar`).addTo(m).openPopup(); return; }
+        if (!ms.length) {
+          if (ultimo) { m.setView(ll(ultimo), 16); L.circleMarker(ll(ultimo), { radius: 9, color: '#fff', weight: 3, fillColor: GRIS, fillOpacity: 1 }).bindPopup(`<b>Último marcaje</b> · ${esc(horaGt(ultimo.marcado_en))} · ${esc(autor(ultimo))}`).addTo(m).openPopup(); }
+          return;
+        }
         if (yo) { m.setView(ll(yo[1]), 17); yo[0].bindPopup(`<b>${esc(hora(yo[1].marcado_en))}</b> · ${esc(autor(yo[1]))}`).openPopup(); return; }
         m.fitBounds(L.featureGroup(todo).getBounds().pad(0.15), { maxZoom: 17 });
       } catch (e) { if (el.isConnected) el.innerHTML = `<p class="tk-tenue">${esc(err(e))}</p>`; }
     }
-    function cambiarVista(v) { vista = v; propio = null; enlace = null; celSel = null; f.fecha = v === 'marcajes' ? D.hoy() : ''; cargar(); vigilar(); }
+    function cambiarVista(v) { vista = v; propio = null; miPos = null; nota = ''; enlace = null; celSel = null; f.fecha = v === 'marcajes' ? D.hoy() : ''; cargar(); vigilar(); }
     function accionMarcaje(a, el) {
       const c = cels.find((x) => x.rutero_id === celSel);
       if (a === 'cel-guardar') {
@@ -207,7 +215,7 @@
         if (!p || !t) return aviso('Elige la persona y escribe el número de celular.');
         return rpc('dr_celular_guardar', { p_rutero: p, p_telefono: t }, () => 'Celular guardado: ahora crea su enlace', () => { celSel = p; enlace = null; cont.querySelector('[name=cel_persona]').value = ''; cont.querySelector('[name=cel_tel]').value = ''; });
       }
-      if (a === 'cel-enlace') return rpc('dr_celular_enlace', { p_celular: c.id, p_anular: false }, () => 'Enlace creado', (d) => { enlace = { id: c.id, url: `${location.origin}${location.pathname.replace(/[^/]*$/, '')}marcaje.html#${d}` }; });
+      if (a === 'cel-enlace') return rpc('dr_celular_enlace', { p_celular: c.id, p_anular: false }, () => 'Enlace creado', (d) => { enlace = { id: c.id, url: `${location.origin}${location.pathname.replace(/[^/]*$/, '')}marcaje.html?v=2#${d}` }; });
       if (a === 'cel-anular') return rpc('dr_celular_enlace', { p_celular: c.id, p_anular: true }, () => 'Enlace anulado', () => { enlace = null; });
       if (a === 'cel-prueba') return rpc('dr_marcaje_punto_prueba', { p_marcaje: Number(el.dataset.id) }, () => 'Punto de prueba creado: marca de nuevo desde el celular');
       if (a === 'cel-copiar') navigator.clipboard.writeText(enlace.url).then(() => aviso('Enlace copiado'), () => { cont.querySelector('.dr-gl-enl input').select(); aviso('Copia el enlace seleccionado'); });
@@ -243,7 +251,7 @@
       if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); actual = null; return refrescar(); }
     });
     const elegir = (el) => { actual = viajes.find((v) => v.id === Number(el.dataset.viaje)) || actual; cont.querySelectorAll('.dr-vivo-v[data-viaje]').forEach((x) => { const on = x === el; x.classList.toggle('elegido', on); x.setAttribute('aria-pressed', on); }); detalle(); };
-    const elegirCel = (el) => { celSel = Number(el.dataset.cel) || null; pintarMarcajes(); };
+    const elegirCel = (el) => { celSel = Number(el.dataset.cel) || null; propio = null; miPos = null; nota = ''; pintarMarcajes(); };
     cont.addEventListener('click', (e) => {
       const v = e.target.closest('.dr-vivo-v[data-viaje]'); if (v) return elegir(v);
       const cel = e.target.closest('.dr-vivo-v[data-cel]'); if (cel) return elegirCel(cel);
