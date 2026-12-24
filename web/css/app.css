@@ -11018,3 +11018,22 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .srm-as tfoot td { font-weight: 700; border-top: 2px solid var(--borde) !important; } .srm-as td em { margin-left: 8px; font-style: normal; font-size: 11px; font-weight: 600; } .srm-l td { background: color-mix(in srgb, var(--acento) 12%, transparent); color: var(--acento); font-weight: 700; } .srm-mini { padding: 0 16px 12px; overflow: auto; }
 @media (max-width: 1200px) { .srm { grid-template-columns: 1fr; flex: none; } .srm-l0 { flex: none; max-height: 420px; } }
 @media (max-width: 700px) { .srm-tabs { grid-template-columns: 1fr; } .srm-h { display: none; } .srm-f { grid-template-columns: 1fr auto; } .srm-d { grid-template-columns: 1fr 1fr; } .srm-cab { flex-wrap: wrap; } }
+
+/* Activos fijos · Asignación de activos */
+.af-asg-g { grid-template-columns: 1.1fr 1.5fr .75fr .95fr 1.3fr !important; }
+.af-asg-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; }
+.af-asg-2 > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.af-asg-2 .pc-lineas { flex: 1 1 auto; height: max(240px, calc(100vh - 545px)); overflow: auto; border: 1px solid var(--borde); border-radius: 10px; }
+.af-asg-b { display: flex; gap: 8px; align-items: center; } .af-asg-b input[type=search] { flex: 1; min-width: 0; } .af-asg-b select { max-width: 130px; } .af-asg-b label { display: flex; gap: 5px; align-items: center; font-size: 12.5px; white-space: nowrap; }
+.af-asg tr[data-act] { cursor: pointer; } .af-asg tr[data-act]:is(:hover, :focus-visible) td { background: var(--m-f, #eef1dc); }
+.af-asg .af-ficha :is(td, th) small { display: block; font-size: 11px; color: var(--suave); } .af-asg .af-ficha .af-asg-cr { color: #b45309; font-weight: 600; }
+.af-asg [data-eleg] :is(input, select), .af-asg-det tbody :is(input:not([type=checkbox]), select) { width: 100%; }
+.af-asg-det { max-height: max(260px, calc(100vh - 480px)); overflow: auto; border: 1px solid var(--borde); border-radius: 10px; }
+.af-asg .af-aviso { border-color: #fcd34d; background: #fef3c7; color: #92400e; } .af-asg .af-aviso i { color: #b45309; }
+@media (max-width: 1250px) { .af-asg-2, .af-asg-g { grid-template-columns: 1fr !important; } }
+.af-asg .af-dos { grid-template-columns: minmax(380px, 500px) minmax(0, 1fr); } .af-asg .af-lista { height: max(420px, calc(100vh - 285px)); }
+.af-asg td.fuerte, .af-asg .af-lista td:nth-child(3), .af-asg .af-lista td:nth-child(3) small { white-space: nowrap; }
+.af-asg .af-ficha .acciones-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.af-asg-b :is(input[type=search], select) { height: 32px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel, #fff); font-size: 13px; }
+@media (max-width: 1250px) { .af-asg .af-dos { grid-template-columns: 1fr; } .af-asg .af-lista { height: auto; } }
+.af-asg .af-ficha tbody :is(input:not([type=checkbox]), select) { height: 30px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 7px; background: var(--panel, #fff); } .af-asg .af-ficha tbody select { min-width: 98px; }

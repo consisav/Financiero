@@ -2020,6 +2020,56 @@
    ]
   ]
  },
+ "af-asignaciones": {
+  "puntos": [
+   "Deja activos a cargo de una unidad organizacional y, si aplica, de uno de sus empleados, desde una fecha inicial y hasta una fecha final.",
+   "Un activo no puede tener dos responsables en las mismas fechas. Mientras está asignado, su responsable solo cambia desde esta pantalla.",
+   "No genera partida contable."
+  ],
+  "pasos": [
+   "Entra a Activos fijos › Registros › Movimientos de activos › Asignación de Activos y elige la «Empresa» ({empresa}).",
+   "Presiona «Nueva asignación» y elige la «Unidad organizacional» y el «Empleado responsable». Sin empleado, responde toda la unidad.",
+   "Escribe la «Fecha inicial» y la «Fecha final»; déjala vacía si la responsabilidad es indefinida.",
+   "Haz clic en los activos disponibles para agregarlos y elige la condición en que se entregan. Quita «Solo sin asignar» para tomar activos que tiene otra persona: el sistema pide confirmar la reasignación.",
+   "Presiona «Guardar asignación». La ficha del activo muestra al nuevo responsable desde la fecha inicial.",
+   "Presiona «Hoja de responsabilidad» para imprimirla y hazla firmar. «Hojas» imprime todas las de la lista.",
+   "Si devuelve activos antes de la fecha final, usa «Registrar devolución» con la fecha y la condición en que se reciben.",
+   "«Cambiar fecha final» prolonga o acorta el período. «Anular» pide el motivo y los activos regresan al responsable anterior."
+  ],
+  "nota": "Registra la asignación el mismo día de la entrega y archiva la hoja firmada.",
+  "parametros": [
+   [
+    "Unidad organizacional *",
+    "Unidades activas de Nóminas",
+    "",
+    "Unidad que responde por los activos."
+   ],
+   [
+    "Empleado responsable",
+    "Empleados que no están de baja",
+    "Toda la unidad",
+    "Sin empleado, responde la unidad completa."
+   ],
+   [
+    "Fecha inicial *",
+    "Desde la compra del activo",
+    "Hoy",
+    "Primer día de la responsabilidad."
+   ],
+   [
+    "Fecha final",
+    "Igual o posterior a la inicial",
+    "Vacía",
+    "Último día; vacía es indefinida."
+   ],
+   [
+    "Condición",
+    "NUEVO, BUENO, REGULAR o MALO",
+    "BUENO",
+    "Sale en la hoja de responsabilidad."
+   ]
+  ]
+ },
  "af-bajas": {
   "puntos": [
    "Registra la salida definitiva de un activo por venta, donación, robo o pérdida, destrucción, obsolescencia u otro motivo, con el acta de respaldo.",
@@ -4424,5 +4474,44 @@
     "Úsala para planificar la toma física y confirmar que cada activo tenga responsable."
    ]
   }
+ },
+ "af-responsabilidad": {
+  "puntos": [
+   "Lista los activos a cargo de los empleados de una unidad organizacional, o de todas, a una fecha.",
+   "«Ficha» señala un activo que tiene responsable en su ficha pero no tiene asignación registrada."
+  ],
+  "pasos": [
+   "Entra a Activos fijos › Reportes › Activos bajo responsabilidad y elige la «Empresa» ({empresa}).",
+   "Elige la fecha en «Al», la «Unidad organizacional» (o TODAS) y, si quieres, un «Empleado» y un «Tipo».",
+   "Revisa los activos por unidad y responsable, con el número de asignación, las fechas, la condición, el costo y el valor en libros.",
+   "Presiona «PDF» o «Excel» para el reporte, u «Hojas de responsabilidad» para imprimir las hojas de los empleados listados."
+  ],
+  "nota": "Compara este reporte con las hojas firmadas antes de cada toma física.",
+  "parametros": [
+   [
+    "Al",
+    "Cualquier fecha",
+    "Hoy",
+    "Activos a cargo en esa fecha."
+   ],
+   [
+    "Unidad organizacional",
+    "Unidades de Nóminas",
+    "TODAS",
+    "Limita el reporte y la lista de empleados."
+   ],
+   [
+    "Empleado",
+    "Empleados de la unidad",
+    "TODOS",
+    "Un solo responsable."
+   ],
+   [
+    "Tipo",
+    "Tipos de activo",
+    "TODOS",
+    "Filtra por tipo."
+   ]
+  ]
  }
 }

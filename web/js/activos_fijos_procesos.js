@@ -209,15 +209,16 @@
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
       try { B = await base(ctx); } catch (e) { return falta(ctx, e); }
-      ctx.filtros(op.campos(B, f), `${op.extra ? op.extra : ''}${botonesExp}`);
-      pintar();
+      if (op.leer) { try { await op.leer(ctx, B); } catch (e) { ctx.filtros(''); ctx.pDet.innerHTML = `<p class="vacio">${esc(e.message === window.AF_ASIG?.FALTA_611 ? e.message : errorTxt(e))}</p>`; return; } }
+      campos(); pintar();
     }
+    const campos = () => ctx.filtros(op.campos(B, f), `${op.extra ? op.extra : ''}${botonesExp}`);
     function pintar() {
       cfg = { orgId: ctx.sel.org, locId: ctx.sel.loc, ...op.datos(B, f, ctx) };
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${cfg.guia ? `<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${cfg.guia}</p>` : ''}${cfg.kpis ? `<div class="ec-kpis">${cfg.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}${tabla(cfg)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
-    cont.addEventListener('change', (e) => { const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') return cargar(); const n = e.target.name; if (n && n in f) { f[n] = e.target.type === 'number' || n === 'anio' ? Number(e.target.value) : e.target.value; pintar(); } });
+    cont.addEventListener('change', (e) => { const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') return cargar(); const n = e.target.name; if (n && n in f) { f[n] = e.target.type === 'number' || n === 'anio' ? Number(e.target.value) : e.target.value; if (op.alFiltrar?.(n, f)) campos(); pintar(); } });
     cont.addEventListener('click', (e) => {
       const x = e.target.closest('[data-exp]'); if (x) return exportar(cfg, x.dataset.exp);
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (a && op.acciones?.[a]) op.acciones[a](B, f, ctx);
@@ -308,5 +309,62 @@
         kpis: [['Ubicaciones', grupos.size], ['Activos', xs.length], ['Sin ubicación', xs.filter((x) => !x.a.ubicacion_id).length, xs.some((x) => !x.a.ubicacion_id) ? 'ec-alerta' : ''], ['Sin responsable', xs.filter((x) => !x.a.responsable_id).length, xs.some((x) => !x.a.responsable_id) ? 'ec-alerta' : ''], ['Costo', q(sum(xs.map((x) => x.s.base)))], ['Valor en libros', q(sum(xs.map((x) => x.s.libros))), 'ec-fin']],
         columnas: [col('Código', 'texto', 11), col('Activo', 'texto', 32), col('Tipo', 'texto', 18), col('Marca / modelo', 'texto', 18), col('Serie', 'texto', 16), col('Responsable', 'texto', 22), col('Costo', 'monto', 14), col('Valor en libros', 'monto', 14), col('Estado', 'texto', 12)], filas, vacio: 'Sin activos con esos filtros.',
         graficas: [G().barras('Activos por ubicación (cantidad)', [...grupos.entries()].map(([u, g]) => ({ etiqueta: nomUbi(B, u) || 'Sin ubicación', valor: g.length, texto: String(g.length) })), VERDE_OLIVA)] };
+    } });
+
+  // ===================== Activos bajo responsabilidad (script 611) =====================
+  // Por unidad organizacional y empleado: los de Registros › Asignación de Activos a la fecha y, sin asignación, los que tienen
+  // responsable en su ficha (columna Asignación: «Ficha»).
+  function aCargo(B, f) {
+    const { D } = B, H = window.AF_ASIG, k = kFecha(f.fecha), out = [], con = new Set();
+    const vivo = (a) => a && a.fecha_compra <= f.fecha && !(a.fecha_baja && a.fecha_baja <= f.fecha);
+    D.asig.forEach((s) => s.lineas.forEach((l) => {
+      if (l.situacion === 'APLICADA') con.add(l.activo_id); // el responsable de su ficha viene de una asignación
+      if (!H.respondeEn(s, l, f.fecha)) return;
+      const a = B.activos.find((x) => x.id === l.activo_id); if (!vivo(a)) return;
+      con.add(a.id); out.push({ a, s, l, dep: s.departamento_id, unidad: H.unidadDe(D, s), emp: s.empleado_id, nombre: s.empleado_id ? s.nombre : 'TODA LA UNIDAD', puesto: s.puesto, fin: H.finLinea(s, l) });
+    }));
+    B.activos.forEach((a) => {
+      if (con.has(a.id) || !vivo(a)) return;
+      const r = B.responsables.find((x) => x.id === a.responsable_id); if (!r) return;
+      const e = D.emp(r.empleado_id), dep = r.departamento_id || e?.departamento_id || null;
+      out.push({ a, s: null, l: null, dep, unidad: D.dep(dep)?.nombre || r.departamento || 'SIN UNIDAD ORGANIZACIONAL', emp: r.empleado_id, nombre: H.nomEmp(e) || r.nombre, puesto: r.puesto, fin: null });
+    });
+    return out.filter((x) => (!f.unidad || String(x.dep) === f.unidad) && (!f.empleado || String(x.emp) === f.empleado) && (!f.tipo || String(x.a.tipo_id) === f.tipo)).map((x) => ({ ...x, st: situacion(x.a, B.L, k) }));
+  }
+  window.PANTALLAS['af-responsabilidad'] = (cont) => reporte(cont, { titulo: 'Activos bajo responsabilidad', icono: 'ti-user-shield', extra: btn('hojas', 'ti-printer', 'Hojas de responsabilidad'),
+    filtros: () => ({ fecha: fmt.hoy(), unidad: '', empleado: '', tipo: '' }),
+    async leer(ctx, B) {
+      B.D = await window.AF_ASIG.leer(ctx); // pone al día la ficha: por eso se vuelven a leer activos y responsables
+      const rs = await ctx.sb.from('af_responsables').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'); if (rs.error) throw rs.error;
+      B.responsables = rs.data || [];
+      B.activos = await leerTodo(() => ctx.sb.from('af_activos').select('*').eq('localidad_id', ctx.sel.loc).order('codigo').order('id'));
+    },
+    campos: (B, f) => `<label class="campo"><span>Al</span><input type="date" name="fecha" value="${f.fecha}"></label><label class="campo"><span>Unidad organizacional</span><select name="unidad">${opt(B.D.deps, f.unidad, 'id', (d) => d.nombre, 'TODAS')}</select></label>
+      <label class="campo"><span>Empleado</span><select name="empleado">${opt(B.D.emps.filter((e) => !f.unidad || String(e.departamento_id) === f.unidad || B.D.asig.some((s) => s.empleado_id === e.id && String(s.departamento_id) === f.unidad)), f.empleado, 'id', (e) => window.AF_ASIG.nomEmp(e), 'TODOS')}</select></label>${selTipo(B, f.tipo)}`,
+    alFiltrar: (n, f) => { if (n === 'unidad') f.empleado = ''; return n === 'unidad'; },
+    acciones: { hojas(B, f, ctx) { return window.AF_ASIG.hojas(ctx, B, B.D, [...new Set(aCargo(B, f).map((x) => x.s).filter(Boolean))].sort((a, b) => a.departamento.localeCompare(b.departamento) || a.nombre.localeCompare(b.nombre))); } },
+    datos: (B, f, ctx) => {
+      const xs = aCargo(B, f), filas = [], U = new Map(), vacias = (n) => Array(n).fill('');
+      xs.forEach((x) => { const u = U.get(x.unidad) || new Map(), p = `${x.nombre}|${x.emp || ''}`; u.set(p, [...(u.get(p) || []), x]); U.set(x.unidad, u); });
+      const tot = (g) => [r2(sum(g.map((x) => x.st.base))), r2(sum(g.map((x) => x.st.libros)))];
+      const orden = [...U.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      orden.forEach(([u, ps]) => {
+        const t = [...ps.values()].flat();
+        filas.push({ tipo: 'grupo', combinar: true, valores: [`${u} · ${ps.size} responsable(s) · ${t.length} activo(s)`] });
+        [...ps.values()].sort((a, b) => a[0].nombre.localeCompare(b[0].nombre)).forEach((g) => {
+          g.sort((a, b) => a.a.codigo.localeCompare(b.a.codigo)).forEach((x, i) => filas.push({ valores: [i ? '' : x.nombre, x.a.codigo, x.a.descripcion, [x.a.marca, x.a.modelo].filter(Boolean).join(' '), x.a.serie || x.a.placa || '', nomUbi(B, x.a.ubicacion_id),
+            x.s ? `No. ${x.s.numero}` : 'Ficha', x.s ? fmt.fechaDia(x.s.fecha_inicial) : '', x.s ? (x.fin ? fmt.fechaDia(x.fin) : 'Indefinido') : '', x.l?.condicion || '', x.st.base, x.st.libros] }));
+          filas.push({ tipo: 'subtotal', valores: [`${g[0].puesto || 'Subtotal'} · ${g.length} activo(s)`, ...vacias(9), ...tot(g)] });
+        });
+        if (ps.size > 1) filas.push({ tipo: 'subtotal', valores: [`Total ${u}`, ...vacias(9), ...tot(t)] });
+      });
+      if (xs.length) filas.push({ tipo: 'total', valores: [`Total · ${xs.length} activo(s)`, ...vacias(9), ...tot(xs)] });
+      const personas = orden.reduce((n, [, ps]) => n + ps.size, 0), sin = xs.filter((x) => !x.s).length, [c, l] = tot(xs);
+      return { titulo: `Activos bajo responsabilidad al ${fmt.fechaDia(f.fecha)}`, hoja: 'Responsabilidad', archivo: `activos_responsabilidad_${f.fecha}`, firmas: ['Encargado de activos fijos', 'Contabilidad', 'Auditoría'],
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(f.fecha)}`, `Unidad organizacional: ${f.unidad ? B.D.dep(Number(f.unidad))?.nombre : 'todas'}`, ...(f.empleado ? [`Empleado: ${window.AF_ASIG.nomEmp(B.D.emp(Number(f.empleado)))}`] : []), ...(f.tipo ? [`Tipo: ${nomTipo(B, Number(f.tipo))}`] : [])],
+        guia: 'Activos a cargo de cada unidad y empleado en la fecha elegida. «Ficha» es un activo con responsable en su ficha pero sin asignación: regístrala en Registros › Asignación de Activos para imprimir su hoja.',
+        kpis: [['Unidades', U.size], ['Responsables', personas], ['Activos', xs.length], ['Sin hoja de responsabilidad', sin, sin ? 'ec-alerta' : ''], ['Costo', q(c)], ['Valor en libros', q(l), 'ec-fin']],
+        columnas: [col('Responsable', 'texto', 28), col('Código', 'texto', 11), col('Activo', 'texto', 32), col('Marca / modelo', 'texto', 18), col('Serie / placa', 'texto', 16), col('Ubicación', 'texto', 18), col('Asignación', 'texto', 10), col('Desde', 'texto', 11), col('Hasta', 'texto', 11), col('Condición', 'texto', 10), col('Costo', 'monto', 14), col('Valor en libros', 'monto', 14)], filas, vacio: 'Sin activos bajo responsabilidad con esos filtros.',
+        graficas: [G().barras('Activos por unidad organizacional (cantidad)', orden.map(([u, ps]) => { const n = [...ps.values()].flat().length; return { etiqueta: u, valor: n, texto: String(n) }; }), VERDE_OLIVA)] };
     } });
 })();
