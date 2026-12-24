@@ -693,7 +693,9 @@
       const ret = fmt.redondear(v.retencion_valor * cambio);
       const subtotalQ = fmt.redondear(total - iva);
       let aviso = '';
-      const cuentaRetencion = () => { const rs = contables.filter((x) => x.movimiento && /RETENCI/i.test(x.nombre)); return rs.find((x) => /ISR/i.test(x.nombre) && /PAGAR/i.test(x.nombre)) || rs.find((x) => /ISR/i.test(x.nombre)) || rs[0]; };
+      let claveRet = '';
+      if (ret) try { claveRet = (await window.CONTA.cuentasClave(ctx)).cuenta('RET_ISR'); } catch (e) { /* sin cuentas de integración */ }
+      const cuentaRetencion = () => { const rs = contables.filter((x) => x.movimiento && x.codigo.startsWith('2') && /RETEN/i.test(x.nombre) && !/ESPECIAL|JUDICIAL/i.test(x.nombre)); return contables.find((x) => x.movimiento && x.codigo === claveRet) || rs.find((x) => /ISR/i.test(x.nombre) && /PAGAR/i.test(x.nombre)) || rs.find((x) => /ISR/i.test(x.nombre)) || rs[0]; };
       // Activo fijo: el costo va a la cuenta de activos fijos de la integración contable, no a la de mercadería o gasto.
       let ctaActivo = null;
       if (esActivo(v)) {
@@ -707,7 +709,7 @@
         lineas = data.map((t) => { const c = ctaActivo && t.operacion === 'SUBTOTAL' && t.naturaleza === 'D' ? ctaActivo : contable(t.cuenta_id); const m = monto(t.operacion); return { cuenta_id: c && c.movimiento ? c.id : null, codigo: c ? c.codigo : '', centro_id: t.centro_id || null, debe: t.naturaleza === 'D' ? m : 0, haber: t.naturaleza === 'H' ? m : 0 }; });
         // La retención no se le debe al proveedor: sale de la cuenta por pagar y va a la cuenta de retenciones.
         const iPagar = data.findIndex((t) => t.operacion === 'TOTAL' && t.naturaleza === 'H');
-        if (ret && iPagar >= 0 && !lineas.some((x) => /RETENCI/i.test(contable(x.cuenta_id)?.nombre || ''))) {
+        if (ret && iPagar >= 0 && !lineas.some((x) => /RETEN/i.test(contable(x.cuenta_id)?.nombre || ''))) {
           const retCta = cuentaRetencion();
           if (retCta) { lineas[iPagar].haber = fmt.redondear(lineas[iPagar].haber - ret); lineas.push({ cuenta_id: retCta.id, codigo: retCta.codigo, centro_id: null, debe: 0, haber: ret }); }
           else aviso = 'No hay una cuenta de retenciones en el catálogo: la retención quedó en la cuenta por pagar; ajústala con «Línea».';

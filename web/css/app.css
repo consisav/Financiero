@@ -10991,3 +10991,5 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .sr-apl-b { padding: 8px 14px; border-bottom: 1px solid var(--borde); } .sr-apl-b input { width: 100%; height: 32px; border: 1px solid var(--borde); border-radius: 8px; padding: 0 10px; font: inherit; box-sizing: border-box; }
 .sr-aplica [data-monto] { width: 110px; height: 26px; text-align: right; border: 1px solid var(--borde); border-radius: 6px; padding: 0 6px; font: inherit; }
 .sr-apl-p { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--borde); } .sr-apl-p [data-suma] { margin-right: auto; }
+.sr-conta { width: min(1160px, 94vw) !important; } .sr-conta [data-lista] { min-height: 150px; flex: 1 1 auto; } .sr-conta .sr-conta-a { flex: 0 1 auto; min-height: 90px; border-top: 1px solid var(--borde); } .sr-conta td:last-child { font-weight: 400; }
+.sr-conta-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 14px; padding: 8px 14px; border-top: 1px solid var(--borde); } .sr-conta-c:empty { display: none; } .sr-conta-c small { font-size: 11.5px; color: var(--suave); }

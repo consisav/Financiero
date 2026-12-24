@@ -939,7 +939,7 @@
       rev = null; pasos.abrir = pasos.fechas = false;
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
         <div class="campo sat-imp"><span>Tipo de retención</span><div>${['TODAS', 'IVA', 'ISR'].map((k) => `<button type="button" class="sat-chip ${f.tipo === k ? 'on' : ''}" data-tipo="${k}" aria-pressed="${f.tipo === k}">${k === 'TODAS' ? 'IVA e ISR' : k}</button>`).join('')}</div></div>`,
-        `<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${botonesExp}`);
+        `<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="contabilizar" title="Partida contable de las constancias aplicadas"><i class="ti ti-notebook" aria-hidden="true"></i> Contabilizar</button>' : ''}${botonesExp}`);
       ctx.pDet.innerHTML = '<p class="vacio">Leyendo las retenciones del período…</p>';
       try {
         D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes));
@@ -1036,6 +1036,62 @@
         cerrar(); window.FIN.aviso(a.dataset.m === 'quitar' ? 'Aplicación quitada' : 'Retención aplicada'); await cargar();
       });
       document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-buscar]').focus(); pie(); await leer();
+    }
+    // Partida contable de las constancias aplicadas (script 610): se revisa antes de generarla.
+    const EST_CONT = { PENDIENTE: ['Por contabilizar', 'aviso', 'La factura no tiene la retención en su detalle contable'], 'SIN DETALLE': ['Revisar', 'aviso', 'La factura no tiene detalle contable propio: márcala solo si su partida se hizo sin la retención'], 'EN DOCUMENTO': ['Ya en la factura', 'ok', 'La retención ya está en el detalle contable de la factura'], 'SIN SALDO': ['No rebajó', 'gris', 'No rebajó saldo: no hay nada que contabilizar'], CONTABILIZADA: ['Contabilizada', 'ok', ''] };
+    const NOMC = { 'COMPRAS|ISR': 'ISR retenido a proveedores (por pagar)', 'COMPRAS|IVA': 'IVA retenido a proveedores (por pagar)', 'VENTAS|ISR': 'ISR retenido por clientes (por acreditar)', 'VENTAS|IVA': 'IVA retenido por clientes (por acreditar)', 'COMPRAS|CTA': 'Cuenta por pagar (facturas sin cuenta)', 'VENTAS|CTA': 'Cuenta por cobrar (facturas sin cuenta)' };
+    async function abrirPartida(boton) {
+      const per = `${MES[f.mes - 1]} ${f.anio}`, { data, error } = await sb.rpc('retenciones_contables', { p_loc: ctx.sel.loc, p_anio: f.anio, p_mes: f.mes });
+      if (error) return window.FIN.aviso(/PGRST202|could not find|schema cache/i.test(`${error.code} ${error.message}`) ? 'Para contabilizar las retenciones falta ejecutar en Supabase el script 610.' : window.UI.traducirError(error));
+      const filas = (data || []).map((x) => ({ ...x, monto: num(x.monto) }));
+      if (!filas.length) return window.FIN.aviso(`No hay constancias aplicadas a facturas en ${per}`);
+      let cs = [], K = { cuenta: () => '' };
+      try { cs = (await window.CONTA.cuentasEmpresa(ctx)).filter((c) => !c.integra && c.vigente !== false); K = await window.CONTA.cuentasClave(ctx); } catch { /* sin cuentas de integración */ }
+      const cta = {}, nomCta = (c) => cs.find((x) => x.codigo === c)?.nombre || '';
+      // Cuenta propuesta: la configurada o, por nombre, la de activo (ventas) o pasivo (compras).
+      const propuesta = (k) => { const [sen, t] = k.split('|'), clave = t === 'CTA' ? (sen === 'COMPRAS' ? 'CXP' : 'CXC') : `RET_${t}${sen === 'VENTAS' ? '_COBRAR' : ''}`; const c = K.cuenta(clave); if (c && nomCta(c)) return c; if (t === 'CTA') return ''; const m = cs.filter((x) => x.codigo.startsWith(sen === 'COMPRAS' ? '2' : '1') && /RETEN/i.test(x.nombre) && new RegExp(t, 'i').test(x.nombre)); return (m.find((x) => !/ESPECIAL/i.test(x.nombre)) || m[0])?.codigo || ''; };
+      const sel = new Set(filas.filter((x) => x.estado === 'PENDIENTE' && x.monto > 0).map((x) => x.doc_id));
+      const elegidas = () => filas.filter((x) => sel.has(x.doc_id)), claves = () => { const e = elegidas(), out = []; ['COMPRAS', 'VENTAS'].forEach((sen) => { ['ISR', 'IVA'].forEach((t) => { if (e.some((x) => x.sentido === sen && x.tipo === t)) out.push(`${sen}|${t}`); }); if (e.some((x) => x.sentido === sen && !x.cuenta_codigo)) out.push(`${sen}|CTA`); }); out.forEach((k) => { if (!(k in cta)) cta[k] = propuesta(k); }); return out; };
+      const asiento = () => { const m = new Map(), pon = (s, c, d, h) => { const k = `${s}|${c}|${d ? 'D' : 'H'}`, a = m.get(k) || m.set(k, { s, c, d: 0, h: 0 }).get(k); a.d += d; a.h += h; }; elegidas().forEach((x) => { const doc = x.cuenta_codigo || cta[`${x.sentido}|CTA`] || '', ret = cta[`${x.sentido}|${x.tipo}`] || ''; if (x.sentido === 'COMPRAS') { pon('Compras', doc, x.monto, 0); pon('Compras', ret, 0, x.monto); } else { pon('Ventas', ret, x.monto, 0); pon('Ventas', doc, 0, x.monto); } }); return [...m.values()].sort((a, b) => a.s.localeCompare(b.s) || b.d - a.d); };
+      const hechas = [...new Map(filas.filter((x) => x.partida_id).map((x) => [x.partida_id, x])).values()];
+      const m = document.createElement('div'); m.className = 'sl-modal';
+      m.innerHTML = `<div class="sl-modal-c sl-det sr-aplica sr-conta" role="dialog" aria-modal="true" aria-label="Contabilizar retenciones">
+        <header><div><small>Partida contable · ${esc(per)}</small><h3>Contabilizar retenciones</h3></div><strong data-total></strong></header>
+        <p class="sl-det-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> <span>Pasa lo retenido de proveedores a retenciones por pagar, y de clientes a retenciones por acreditar. Se genera una partida de compras y otra de ventas, ya aprobadas.</span></p>
+        ${hechas.map((x) => `<p class="sl-det-nota"><i class="ti ti-notebook" aria-hidden="true"></i> <span>${x.sentido === 'COMPRAS' ? 'Compras' : 'Ventas'}: partida ${esc(x.partida)}</span> <button type="button" class="sr-revertir" data-anular="${x.partida_id}">Anular partida</button></p>`).join('')}
+        <div class="sl-det-t" tabindex="0" data-lista></div><div class="sr-conta-c" data-cuentas></div><div class="sl-det-t sr-conta-a" tabindex="0" data-asiento></div>
+        <datalist id="sr-ctas">${cs.map((c) => `<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</datalist>
+        <footer class="sr-apl-p"><span data-suma></span><button type="button" class="boton secundario-sm" data-m="cerrar">Cancelar</button><button type="button" class="boton primario-sm" data-m="generar"><i class="ti ti-check" aria-hidden="true"></i> Generar partida</button></footer></div>`;
+      const $ = (x) => m.querySelector(x);
+      const pie = () => {
+        const e = elegidas(), as = asiento(), t = sum(e.map((x) => x.monto)), falta = claves().some((k) => !nomCta(cta[k]));
+        $('[data-asiento]').innerHTML = as.length ? `<table><thead><tr><th>Partida</th><th>Cuenta</th><th>Nombre</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${as.map((x) => `<tr><td>${x.s}</td><td>${esc(x.c || '—')}</td><td>${x.c ? esc(nomCta(x.c) || filas.find((y) => y.cuenta_codigo === x.c)?.cuenta_nombre || 'No existe') : '<b class="pc-rojo">Elige la cuenta</b>'}</td><td class="num">${x.d ? fmt.monto(x.d) : ''}</td><td class="num">${x.h ? fmt.monto(x.h) : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="vacio">No hay retenciones marcadas para contabilizar.</p>';
+        $('[data-total]').textContent = q(t); $('[data-suma]').textContent = `${e.length} de ${filas.length} retenciones`; $('[data-m=generar]').disabled = !e.length || falta;
+      };
+      const pintarC = () => { $('[data-cuentas]').innerHTML = claves().map((k) => `<label class="campo"><span>${NOMC[k]}</span><input list="sr-ctas" data-cta="${k}" value="${esc(cta[k])}" placeholder="Código de la cuenta"><small>${esc(nomCta(cta[k]) || 'Elige una cuenta de movimiento')}</small></label>`).join(''); pie(); };
+      $('[data-lista]').innerHTML = `<table><thead><tr><th></th><th>Tipo</th><th>Constancia</th><th>Factura</th><th>Proveedor o cliente</th><th>Cuenta</th><th class="num">Monto Q</th><th>Estado</th></tr></thead><tbody>${['COMPRAS', 'VENTAS'].map((sen) => { const g = filas.filter((x) => x.sentido === sen); return g.length ? `<tr class="sl-det-g"><td colspan="8">${sen === 'COMPRAS' ? 'Compras' : 'Ventas'}</td></tr>${g.map((x) => { const [t, c, n] = EST_CONT[x.estado] || [x.estado, 'gris', ''], puede = ['PENDIENTE', 'SIN DETALLE'].includes(x.estado) && x.monto > 0; return `<tr><td><input type="checkbox" data-doc="${x.doc_id}" ${sel.has(x.doc_id) ? 'checked' : ''} ${puede ? '' : 'disabled'} aria-label="Contabilizar ${esc(x.constancia || x.documento)}"></td><td>${x.tipo}</td><td>${esc(x.constancia || '—')}</td><td title="${esc(x.documento)}">${esc(x.documento)}</td><td title="${esc(x.nombre || '')}">${esc(x.nombre || '')}</td><td title="${esc(x.cuenta_nombre || '')}">${esc(x.cuenta_codigo || '—')}</td><td class="num">${fmt.monto(x.monto)}</td><td><span class="sr-est sr-est-${c}" title="${esc(x.partida ? `Partida ${x.partida}` : n)}">${t}</span></td></tr>`; }).join('')}` : ''; }).join('')}</tbody></table>`;
+      const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); boton?.isConnected && boton.focus(); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+      m.addEventListener('change', (e) => {
+        if (e.target.matches('[data-doc]')) { const k = Number(e.target.dataset.doc); if (e.target.checked) sel.add(k); else sel.delete(k); return pintarC(); }
+        if (e.target.matches('[data-cta]')) { cta[e.target.dataset.cta] = e.target.value.trim().split(' ')[0]; pintarC(); }
+      });
+      m.addEventListener('click', async (e) => {
+        if (e.target === m) return cerrar();
+        const an = e.target.closest('[data-anular]');
+        if (an) {
+          const mo = prompt('Motivo de la anulación de la partida:'); if (!mo || !mo.trim()) return;
+          an.disabled = true; const x = await sb.rpc('cambiar_estado_partida', { p_id: Number(an.dataset.anular), p_accion: 'ANULAR', p_motivo: mo.trim() });
+          if (x.error) { an.disabled = false; return window.FIN.aviso(window.UI.traducirError(x.error)); }
+          cerrar(); window.FIN.aviso('Partida anulada: sus retenciones quedan por contabilizar'); return abrirPartida(boton);
+        }
+        const a = e.target.closest('[data-m]'); if (!a) return;
+        if (a.dataset.m === 'cerrar') return cerrar();
+        a.disabled = true;
+        const x = await sb.rpc('retenciones_contabilizar', { p_loc: ctx.sel.loc, p_anio: f.anio, p_mes: f.mes, p_docs: [...sel], p_cuentas: Object.fromEntries(claves().map((k) => [k, cta[k]])) });
+        if (x.error) { a.disabled = false; return window.FIN.aviso(window.UI.traducirError(x.error)); }
+        cerrar(); window.FIN.aviso(`Partida generada: ${(x.data || []).map((p) => `${p.sentido === 'COMPRAS' ? 'compras' : 'ventas'} ${p.mes}-${p.numero} por ${q(p.total)}`).join(' y ')}`);
+      });
+      document.addEventListener('keydown', tecla); document.body.appendChild(m); pintarC(); $('[data-m=cerrar]').focus();
     }
     function armar() {
       const ok = (t) => f.tipo === 'TODAS' || f.tipo === t;
@@ -1191,6 +1247,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       ocupado = false; await cargar();
       const mias = [...(D.retCompras || []), ...D.retenciones].filter((x) => x.lote === lote), sin = A?.falta ? 0 : mias.filter((x) => !A.docs.has(x.id)).length;
       window.FIN.aviso(`${regs.length} retenciones cargadas${A?.falta ? '' : sin ? `: ${regs.length - sin} aplicadas a su factura y ${sin} por aplicar (elige la factura en la columna Saldo)` : ' y aplicadas a su factura'}`);
+      if (!A?.falta && mias.length > sin) await abrirPartida(cont.querySelector('[data-accion="contabilizar"]'));
     }
     cont.addEventListener('change', (e) => {
       if (e.target.matches('[data-archivo]')) { const fl = [...(e.target.files || [])]; e.target.value = ''; if (fl.length) adjuntar(fl); return; }
@@ -1207,6 +1264,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       if (vr) { const x = rev?.filas[Number(vr.dataset.verRev)]; if (x?.fileObj) verArchivo(URL.createObjectURL(x.fileObj), x.fileObj.name, x.fileObj.type, true); return; }
       const va = e.target.closest('[data-ver-arch]');
       if (va) { const { data, error } = await sb.storage.from('sat-retenciones').createSignedUrl(va.dataset.verArch, 600); if (error || !data?.signedUrl) return window.FIN.aviso('No se pudo abrir el archivo de la constancia.'); verArchivo(data.signedUrl, va.dataset.nombre, /\.(jpe?g|png)$/i.test(va.dataset.verArch) ? 'image/' : 'application/pdf'); return; }
+      const co = e.target.closest('[data-accion="contabilizar"]'); if (co) { co.disabled = true; try { await abrirPartida(co); } finally { co.disabled = false; } return; }
       const ap = e.target.closest('[data-aplicar]'); if (ap) return abrirAplicar(Number(ap.dataset.aplicar), ap);
       const vd = e.target.closest('[data-ver-det]');
       if (vd) { const fd = vd.closest('tr').nextElementSibling; if (fd?.classList.contains('sr-det-fila')) { fd.hidden = !fd.hidden; vd.classList.toggle('abierto', !fd.hidden); } return; }

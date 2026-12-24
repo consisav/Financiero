@@ -119,8 +119,10 @@
     ['VENTAS_LOCALES', 'Ventas locales', 'Póliza de las cargas SAT de ventas (si falta, la cuenta «Ventas»)', /^VENTAS/],
     ['IVA_DEBITO', 'IVA débito fiscal / por pagar', 'IVA de las ventas del mes', /IVA.*(D[EÉ]BITO|POR PAGAR)/],
     ['IVA_CREDITO', 'IVA crédito fiscal', 'IVA de las compras del mes', /IVA.*CR[EÉ]DITO|IVA POR COBRAR/],
-    ['RET_ISR', 'Retenciones de ISR por pagar', 'Retenciones practicadas', /RETENCI.*ISR|ISR RETENIDO/],
-    ['RET_IVA', 'Retenciones de IVA por pagar', 'Retenciones practicadas', /RETENCI.*IVA|IVA RETENIDO/],
+    ['RET_ISR', 'Retenciones de ISR por pagar', 'Retenciones practicadas', /RETEN.*ISR|ISR RETENIDO/, '2'],
+    ['RET_IVA', 'Retenciones de IVA por pagar', 'Retenciones practicadas', /RETEN.*IVA|IVA RETENIDO/, '2'],
+    ['RET_ISR_COBRAR', 'ISR retenido por clientes (por acreditar)', 'Constancias de ISR recibidas de clientes', /RETEN.*ISR|ISR RETENIDO/, '1'],
+    ['RET_IVA_COBRAR', 'IVA retenido por clientes (por acreditar)', 'Constancias de IVA recibidas de clientes', /RETEN.*IVA|IVA RETENIDO/, '1'],
     ['ISR_POR_PAGAR', 'ISR por pagar', 'Liquidación de impuestos', /ISR POR PAGAR|IMPUESTO SOBRE LA RENTA POR PAGAR/],
     ['NOMINA_POR_PAGAR', 'Sueldos por pagar', 'Planillas aprobadas sin pagar', /SUELDOS? POR PAGAR|SALARIOS POR PAGAR|PLANILLAS? POR PAGAR/],
     ['IGSS_POR_PAGAR', 'Cuotas IGSS por pagar', 'Cuotas de planillas', /IGSS/],
@@ -272,9 +274,9 @@
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg, ex.dataset.exp);
       if (e.target.closest('[data-accion="sugerir"]')) {
         let n = 0;
-        for (const [k, , , re] of op.claves) {
+        for (const [k, , , re, pre] of op.claves) {
           if (K.cuenta(k)) continue;
-          const cand = cs.filter((c) => re.test(c.nombre.toUpperCase()) && (op.soloMov ? !c.integra : true)).sort((a, b) => (op.soloMov ? b.nivel - a.nivel : a.nivel - b.nivel) || a.codigo.localeCompare(b.codigo))[0];
+          const cand = cs.filter((c) => re.test(c.nombre.toUpperCase()) && (!pre || c.codigo.startsWith(pre)) && (op.soloMov ? !c.integra : true)).sort((a, b) => (op.soloMov ? b.nivel - a.nivel : a.nivel - b.nivel) || a.codigo.localeCompare(b.codigo))[0];
           if (!cand) continue;
           const { error } = await sb.from('cuentas_integracion').upsert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, clave: k, cuenta_codigo: cand.codigo, nota: 'Sugerida por nombre' }, { onConflict: 'localidad_id,clave' });
           if (!error) n++;
