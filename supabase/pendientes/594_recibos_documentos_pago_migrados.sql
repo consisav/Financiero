@@ -7,6 +7,11 @@
 --   anterior. Parte 4: resultado por empresa y año.
 -- Se ejecuta después del script 593. Se puede ejecutar más de una vez (por ejemplo, después de migrar otro lote de Bancos).
 
+-- Estadísticas al día: tras cargar miles de recibos y movimientos, sin ellas los enlaces tardan casi un minuto.
+analyze public.recibos_venta;
+analyze public.movimientos_bancarios;
+analyze public.recibo_venta_documentos;
+
 -- Parte 1 · El documento bancario dice de qué recibo es (misma empresa y mismo número interno del recibo).
 -- Se exige además el mismo valor o el mismo cliente, para no enlazar por una coincidencia de números.
 insert into public.recibo_venta_documentos (recibo_id, linea, tipo, fecha, cuenta_bancaria_id, numero, valor, tipo_cambio, descripcion, transaccion_id, movimiento_id, enlazado, usuario, fecha_operacion)
@@ -45,6 +50,13 @@ select p.recibo_id, 1, case m.tipo when 'DEPOSITO' then 'DEPOSITO' else 'TRANSFE
        coalesce(nullif(trim(m.usuario), ''), 'MIGRADO'), coalesce(m.fecha_operacion, m.creado_en, now())
 from pares p join public.movimientos_bancarios m on m.id = p.mov
 where p.del_recibo = 1 and p.del_mov = 1;
+
+-- Índice y estadísticas: después de agregar miles de enlaces, la consulta de la Parte 3 los necesita para no pasar del tiempo máximo.
+create index if not exists factura_venta_pagos_factura on public.factura_venta_pagos (factura_id);
+analyze public.recibo_venta_documentos;
+analyze public.factura_venta_pagos;
+analyze public.recibos_venta;
+analyze public.movimientos_bancarios;
 
 -- Parte 3 · Documentos de Liquidación de Facturas: «Liquidada» sigue al recibo (LIQUIDADO, o con su documento en Bancos), como en el sistema
 -- anterior; una factura pagada con un recibo que todavía no se liquida aparece sin marcar aunque su saldo sea cero.
@@ -111,26 +123,18 @@ revoke all on function public.ventas_documentos_liquidacion(bigint, text, text, 
 grant execute on function public.ventas_documentos_liquidacion(bigint, text, text, text, text, bigint, date, date, integer) to authenticated;
 notify pgrst, 'reload schema';
 
--- Parte 4 · Resultado (solo consulta): recibos vigentes por empresa y año.
+-- Parte 4 · Resultado (solo consulta, rápida: si pasara del tiempo máximo se desharía todo el script): recibos vigentes por empresa y año.
 --   con_documento: ya muestran su documento de pago. no_cuadran: sus documentos no suman el valor del recibo.
---   por_buscar: no lo muestran, pero en Bancos hay un documento libre por el mismo valor (hasta 10 días antes o después): se revisan con «Buscar en Bancos».
---   no_esta_en_bancos: su documento no se encontró en los movimientos bancarios.
+--   sin_documento: no se encontró en los movimientos bancarios migrados (en Recibos se puede revisar con «Buscar en Bancos»).
 --   ultimo_recibo y ultimo_en_bancos: hasta qué fecha hay recibos y depósitos o notas de crédito de la empresa.
-with r as (
-  select x.id, x.localidad_id, x.fecha, x.valor, x.moneda_id, d.n, d.suma
-  from public.recibos_venta x
-  left join (select recibo_id, count(*) n, sum(valor) suma from public.recibo_venta_documentos where movimiento_id is not null group by recibo_id) d on d.recibo_id = x.id
-  where x.estado <> 'ANULADO'
-), libres as (
-  select m.localidad_id, m.fecha, m.valor, m.moneda_id from public.movimientos_bancarios m
-  where m.tipo in ('DEPOSITO', 'NOTA_CREDITO') and m.estado = 'ACTIVO' and not exists (select 1 from public.recibo_venta_documentos d where d.movimiento_id = m.id)
+with d as (
+  select recibo_id, sum(valor) suma from public.recibo_venta_documentos where movimiento_id is not null group by recibo_id
 ), e as (
-  select r.*, r.n is null and exists (select 1 from libres l where l.localidad_id = r.localidad_id and l.valor = r.valor and l.moneda_id is not distinct from r.moneda_id and abs(l.fecha - r.fecha) <= 10) posible from r
+  select x.localidad_id, extract(year from x.fecha)::integer anio, count(*) recibos, count(d.recibo_id) con_documento, count(*) filter (where abs(d.suma - x.valor) > 0.005) no_cuadran, max(x.fecha) ultimo_recibo
+  from public.recibos_venta x left join d on d.recibo_id = x.id where x.estado <> 'ANULADO' group by 1, 2
+), b as (
+  select localidad_id, max(fecha) ultimo from public.movimientos_bancarios where tipo in ('DEPOSITO', 'NOTA_CREDITO') and estado = 'ACTIVO' group by 1
 )
-select o.codigo || '-' || lpad(l.correlativo::text, 2, '0') as empresa, extract(year from e.fecha)::integer as anio, count(*) as recibos,
-       count(e.n) as con_documento, count(*) filter (where abs(e.suma - e.valor) > 0.005) as no_cuadran,
-       count(*) filter (where e.posible) as por_buscar, count(*) filter (where e.n is null and not e.posible) as no_esta_en_bancos,
-       max(e.fecha) as ultimo_recibo,
-       (select max(m.fecha) from public.movimientos_bancarios m where m.localidad_id = e.localidad_id and m.tipo in ('DEPOSITO', 'NOTA_CREDITO') and m.estado = 'ACTIVO') as ultimo_en_bancos
-from e join public.localidades l on l.id = e.localidad_id join public.organizaciones o on o.id = l.organizacion_id
-group by 1, 2, e.localidad_id order by 1, 2 desc;
+select o.codigo || '-' || lpad(l.correlativo::text, 2, '0') as empresa, e.anio, e.recibos, e.con_documento, e.no_cuadran, e.recibos - e.con_documento as sin_documento, e.ultimo_recibo, b.ultimo as ultimo_en_bancos
+from e join public.localidades l on l.id = e.localidad_id join public.organizaciones o on o.id = l.organizacion_id left join b on b.localidad_id = e.localidad_id
+order by 1, 2 desc;
