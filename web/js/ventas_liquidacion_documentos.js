@@ -14,15 +14,27 @@
     const ctx = montar(cont, { titulo: 'Documentos de Liquidación de Facturas', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo vdl', grupo: 'Ventas · Registros' });
     const { sb } = ctx;
     const f = { tipo: 'TODOS', documento: '', nombre: '', factura: '', desde: `${fmt.hoy().slice(0, 4)}-01-01`, hasta: fmt.hoy() };
-    let datos = null, clientes = [], turno = 0, error = '', cargando = false;
+    let datos = null, clientes = [], elegida = 0, turno = 0, error = '', cargando = false;
 
     const etiquetaCli = (c) => `${c.codigo ?? ''} · ${c.nombre}`;
     const elegido = () => clientes.find((c) => etiquetaCli(c) === f.nombre.trim());
     // Sin número físico, la serie sola no lo identifica: se muestra su número interno.
+    const fisico = (x) => x.recibo_fisico != null && x.recibo_fisico !== '' ? x.recibo_fisico : x.recibo_numero != null ? `Int. ${x.recibo_numero}` : '';
     const recibo = (x) => x.recibo_fisico != null && x.recibo_fisico !== '' ? [x.recibo_serie, x.recibo_fisico].filter(Boolean).join('-') : x.recibo_numero != null ? `Interno ${x.recibo_numero}` : (x.recibo_serie || '');
     // Como en el sistema anterior: el recibo está liquidado o su documento ya está en Bancos (script 594).
     const liquidada = (x) => x.liquidada ?? Number(x.saldo) <= 0.005;
     const porque = (x) => Number(x.saldo) > 0.005 ? `Saldo ${fmt.monto(x.saldo)}` : 'El recibo todavía no está liquidado';
+    const cliente = (x) => [x?.cliente_codigo, x?.nombre].filter(Boolean).join(' · ');
+    // El número interno de la factura (FE-2999) no viene en la consulta: se lee aparte. Si falla, queda la serie y el número del DTE.
+    async function ponerInternos(filas) {
+      const ids = [...new Set(filas.map((x) => x.factura_id))], m = new Map(), partes = [];
+      for (let i = 0; i < ids.length; i += 200) partes.push(ids.slice(i, i + 200));
+      for (let i = 0; i < partes.length; i += 6) {
+        const rs = await Promise.all(partes.slice(i, i + 6).map((p) => sb.from('facturas_venta').select('id, no_interno').in('id', p)));
+        rs.forEach((r) => (r.data || []).forEach((v) => m.set(v.id, v.no_interno)));
+      }
+      filas.forEach((x) => { x.interno = m.get(x.factura_id) || ''; });
+    }
     const junto = (l, k) => l.map((d) => k === 'fecha' ? fmt.fechaDia(d.fecha) : k === 'valor' ? fmt.monto(d.valor) : (d[k] ?? '')).join(', ');
 
     function pintarFiltros() {
@@ -55,12 +67,23 @@
       const c = elegido(), t = (v) => String(v || '').trim() || null;
       return { p_localidad: ctx.sel.loc, p_tipo: f.tipo, p_documento: t(f.documento), p_nombre: c ? null : t(f.nombre), p_factura: t(f.factura), p_cliente: c ? c.id : null, p_desde: f.desde || null, p_hasta: f.hasta || null, p_limite: limite };
     }
+    // La factura también se busca por su número interno (FE-2999).
+    async function parametrosFactura(limite) {
+      const p = parametrosRpc(limite);
+      if (!p.p_factura) return p;
+      const v = await sb.from('facturas_venta').select('numero').eq('localidad_id', ctx.sel.loc).eq('no_interno', p.p_factura.toUpperCase()).limit(1);
+      if (v.data?.[0]) p.p_factura = String(v.data[0].numero);
+      return p;
+    }
     async function consultar() {
       if (!ctx.sel.loc) { datos = null; error = 'Elige la empresa.'; return pintar(); }
       const yo = ++turno;
-      cargando = true; error = ''; datos = null; pintar();
+      cargando = true; error = ''; datos = null; elegida = 0; pintar();
       let r;
-      try { r = await sb.rpc('ventas_documentos_liquidacion', parametrosRpc(LIMITE)); } catch (e) { r = { error: e }; }
+      try {
+        r = await sb.rpc('ventas_documentos_liquidacion', await parametrosFactura(LIMITE));
+        if (r.data?.filas) await ponerInternos(r.data.filas).catch(() => {});
+      } catch (e) { r = { error: e }; }
       if (yo !== turno) return;
       cargando = false;
       if (!r.error && !r.data) r = { error: { message: 'La consulta no devolvió información. Presiona Buscar de nuevo.' } };
@@ -71,14 +94,11 @@
     }
 
     // ---------- Tabla ----------
-    // Depósitos y transferencias comparten columnas: un documento por línea; el de Bancos abre su pantalla y el que solo está anotado se marca.
-    function celdas(x) {
-      const l = [...(x.depositos || []).map((d) => ({ ...d, tipo: 'Depósito', ruta: 'depositos', cl: 'd' })), ...(x.transferencias || []).map((d) => ({ ...d, tipo: 'Transferencia', ruta: 'notas-credito', cl: 't' }))];
-      if (!l.length) return '<td class="g1 vdl-sin" colspan="5">Sin documento de pago</td>';
+    // Un documento por línea dentro de la celda; el de Bancos abre su pantalla y el que solo está anotado se marca.
+    function celdas(l, x, ruta) {
       const linea = (html) => l.map((d) => `<div class="${d.en_bancos ? '' : 'vdl-an'}">${html(d)}</div>`).join('');
-      return `<td class="g1">${linea((d) => `<span class="vdl-tipo ${d.cl}">${d.tipo}</span>`)}</td>
-        <td title="${esc(junto(l, 'cuenta'))}">${linea((d) => esc(d.cuenta || ''))}</td>
-        <td title="${esc(junto(l, 'numero'))}">${linea((d) => d.mov ? `<a class="vf-p-link" href="#/caja-bancos/${d.ruta}/${d.mov}" title="${esc(d.numero || '')} · Abrir en Bancos">${esc(d.numero || '')}</a>`
+      return `<td class="g1" title="${esc(junto(l, 'cuenta'))}">${linea((d) => esc(d.cuenta || ''))}</td>
+        <td title="${esc(junto(l, 'numero'))}">${linea((d) => d.mov ? `<a class="vf-p-link" href="#/caja-bancos/${ruta}/${d.mov}" title="${esc(d.numero || '')} · Abrir en Bancos">${esc(d.numero || '')}</a>`
           : x.recibo_id ? `<a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}-documento" title="Todavía no está en Bancos: contabilizar o enlazar desde el recibo">${esc(d.numero || '')}</a>` : `<span title="Todavía no está en Bancos">${esc(d.numero || '')}</span>`)}</td>
         <td>${linea((d) => esc(fmt.fechaDia(d.fecha)))}</td><td class="num">${linea((d) => fmt.monto(d.valor))}</td>`;
     }
@@ -104,21 +124,22 @@
               <span class="ta-total"><b>${datos.facturas}</b> facturas</span>
               <span class="ta-total"><b>${datos.liquidadas}</b> liquidadas</span>
               <span class="ta-total sin"><b>Q ${fmt.monto(datos.saldo)}</b> por cobrar</span>` : ''}</div>
+            <label class="vdl-cliente"><span>Cliente</span><output title="${esc(cliente(l[elegida]))}">${esc(cliente(l[elegida]))}</output></label>
             <span class="vdl-nota"><i class="vdl-an-m" aria-hidden="true"></i> Anotado: todavía no está en Bancos</span>
           </header>
           <div class="vdl-tabla"><table>
-            <colgroup><col class="c-r"><col class="c-f"><col class="c-v"><col class="c-t"><col class="c-c"><col class="c-n"><col class="c-f"><col class="c-v"><col class="c-fa"><col><col class="c-to"><col class="c-to"><col class="c-l"></colgroup>
-            <thead><tr class="vdl-g"><th colspan="3" class="r">Recibo</th><th colspan="5" class="d">Documento de pago</th><th colspan="5" class="f">Factura liquidada</th></tr>
-              <tr><th>Recibo</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Tipo</th><th>Cuenta bancaria</th><th># Documento</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Factura</th><th>Cliente</th><th class="num">Total factura</th><th class="num">Abono</th><th class="c">Liquidada</th></tr></thead>
-            <tbody>${l.map((x) => `<tr>
-              <td>${x.recibo_id ? `<a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}" title="Abrir el recibo">${esc(recibo(x))}</a>` : ''}</td><td>${x.recibo_id ? esc(fmt.fechaDia(x.recibo_fecha)) : ''}</td><td class="num">${x.recibo_id ? fmt.monto(x.recibo_valor) : ''}</td>
-              ${celdas(x)}
-              <td class="g1"><a class="vf-p-link" href="#/facturacion/facturas-ventas/${x.factura_id}" title="${esc(x.factura)} · abrir la factura">${esc(x.factura)}</a></td>
-              <td title="${esc([x.cliente_codigo, x.nombre].filter(Boolean).join(' · '))}"><span class="vdl-cli">${esc(x.nombre || '')}</span></td>
+            <colgroup><col class="c-s"><col class="c-r"><col class="c-f"><col class="c-v"><col class="c-c"><col class="c-d"><col class="c-f"><col class="c-v"><col class="c-c"><col class="c-n"><col class="c-f"><col class="c-v"><col class="c-fa"><col><col class="c-to"><col class="c-to"><col class="c-l"></colgroup>
+            <thead><tr class="vdl-g"><th colspan="4" class="r">Recibos</th><th colspan="4" class="d">Depósitos</th><th colspan="4" class="t">Transferencias</th><th colspan="5" class="f">Factura liquidada</th></tr>
+              <tr><th>Serie</th><th>Recibo físico</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Cuenta bancaria</th><th>Depósito</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Cuenta bancaria</th><th>Nota</th><th>Fecha</th><th class="num">Valor</th><th class="g1">Factura</th><th>Cliente</th><th class="num">Total factura</th><th class="num">Abono</th><th class="c">Liquidada</th></tr></thead>
+            <tbody>${l.map((x, i) => `<tr data-fila="${i}" class="${i === elegida ? 'vdl-sel' : ''}">
+              <td>${x.recibo_id ? esc(x.recibo_serie || '') : ''}</td><td>${x.recibo_id ? `<a class="vf-p-link" href="#/facturacion/recibos/${x.recibo_id}" title="${esc(recibo(x))} · abrir el recibo">${esc(fisico(x))}</a>` : ''}</td><td>${x.recibo_id ? esc(fmt.fechaDia(x.recibo_fecha)) : ''}</td><td class="num">${x.recibo_id ? fmt.monto(x.recibo_valor) : ''}</td>
+              ${celdas(x.depositos, x, 'depositos')}${celdas(x.transferencias, x, 'notas-credito')}
+              <td class="g1"><a class="vf-p-link" href="#/facturacion/facturas-ventas/${x.factura_id}" title="${esc([x.interno, x.factura].filter(Boolean).join(' · '))} · abrir la factura">${esc(x.interno || x.factura)}</a>${x.interno && !/^Interna /.test(x.factura) ? `<small class="vdl-dte">${esc(x.factura)}</small>` : ''}</td>
+              <td title="${esc(cliente(x))}"><span class="vdl-cli">${esc(x.nombre || '')}</span></td>
               <td class="num">${fmt.monto(x.total)}</td><td class="num"><b>${fmt.monto(x.abono)}</b></td>
               <td class="c">${liquidada(x) ? '<i class="ti ti-square-check vdl-si" role="img" aria-label="Liquidada" title="Liquidada"></i>' : `<i class="ti ti-square vdl-no" role="img" aria-label="Pendiente" title="${porque(x)}"></i>`}</td></tr>`).join('')
-              || `<tr><td colspan="13" class="tk-vacio">${cargando ? '<i class="ti ti-loader-2 vdl-gira" aria-hidden="true"></i> Buscando los pagos…' : esc(error || 'No hay pagos de facturas con estos filtros.')}</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="10">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
+              || `<tr><td colspan="17" class="tk-vacio">${cargando ? '<i class="ti ti-loader-2 vdl-gira" aria-hidden="true"></i> Buscando los pagos…' : esc(error || 'No hay pagos de facturas con estos filtros.')}</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="14">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
         </div>`;
       ajustar();
       medidor?.disconnect();
@@ -131,8 +152,9 @@
       if (!datos?.n) return window.FIN.aviso('No hay pagos de facturas con estos filtros');
       let d = datos;
       if (d.n > d.filas.length) {
-        const r = await sb.rpc('ventas_documentos_liquidacion', parametrosRpc(20000));
+        const r = await sb.rpc('ventas_documentos_liquidacion', await parametrosFactura(20000));
         if (r.error) return window.FIN.aviso(window.UI.traducirError(r.error));
+        await ponerInternos(r.data.filas).catch(() => {});
         d = r.data;
       }
       const par = [`Tipo de documento: ${TIPOS.find((x) => x[0] === f.tipo)[1]}`, ...(f.documento.trim() ? [`Documento: ${f.documento.trim()}`] : []), `Cliente: ${f.nombre.trim() || 'Todos'}`, `Factura: ${f.factura.trim() || 'Todas'}`,
@@ -142,14 +164,14 @@
         const doc = (l) => [junto(l, 'cuenta'), junto(l, 'numero'), junto(l, 'fecha'), l.length ? l.reduce((t, x) => t + Number(x.valor || 0), 0) : null];
         const cols = (g) => [{ titulo: `${g} · cuenta`, ancho: 18 }, { titulo: g, ancho: 16 }, { titulo: `${g} · fecha`, ancho: 13 }, { titulo: `${g} · valor`, ancho: 15, tipo: 'monto' }];
         return window.REPORTE_XLSX.generar({ titulo: 'Documentos de Liquidación de Facturas', parametros: par, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Liquidación', archivo: `documentos_liquidacion_facturas_${ctx.localidad(ctx.sel.loc)?.codigo || ''}`, autofiltro: true,
-          columnas: [{ titulo: 'Recibo', ancho: 14 }, { titulo: 'Recibo · fecha', ancho: 13 }, { titulo: 'Recibo · valor', ancho: 15, tipo: 'monto' }, ...cols('Depósito'), ...cols('Transferencia'), { titulo: 'Factura', ancho: 22 }, { titulo: 'Cliente', ancho: 40 }, { titulo: 'Total factura', ancho: 15, tipo: 'monto' }, { titulo: 'Abono', ancho: 15, tipo: 'monto' }, { titulo: 'Liquidada', ancho: 11 }],
-          filas: [...d.filas.map((x) => ({ valores: [recibo(x), x.recibo_id ? fmt.fechaDia(x.recibo_fecha) : '', x.recibo_id ? Number(x.recibo_valor) : null, ...doc(x.depositos), ...doc(x.transferencias), x.factura, x.nombre || '', Number(x.total), Number(x.abono), liquidada(x) ? 'Sí' : 'No'] })),
-            { tipo: 'total', valores: ['', '', null, '', '', '', null, '', '', '', null, '', `Total de ${d.n} pagos`, Number(d.total_facturas), Number(d.abono), ''] }] });
+          columnas: [{ titulo: 'Serie', ancho: 8 }, { titulo: 'Recibo físico', ancho: 14 }, { titulo: 'Recibo · fecha', ancho: 13 }, { titulo: 'Recibo · valor', ancho: 15, tipo: 'monto' }, ...cols('Depósito'), ...cols('Transferencia'), { titulo: 'Factura', ancho: 13 }, { titulo: 'DTE', ancho: 22 }, { titulo: 'Código', ancho: 10 }, { titulo: 'Cliente', ancho: 40 }, { titulo: 'Total factura', ancho: 15, tipo: 'monto' }, { titulo: 'Abono', ancho: 15, tipo: 'monto' }, { titulo: 'Liquidada', ancho: 11 }],
+          filas: [...d.filas.map((x) => ({ valores: [x.recibo_id ? x.recibo_serie || '' : '', x.recibo_id ? fisico(x) : '', x.recibo_id ? fmt.fechaDia(x.recibo_fecha) : '', x.recibo_id ? Number(x.recibo_valor) : null, ...doc(x.depositos), ...doc(x.transferencias), x.interno || '', x.factura, x.cliente_codigo ?? '', x.nombre || '', Number(x.total), Number(x.abono), liquidada(x) ? 'Sí' : 'No'] })),
+            { tipo: 'total', valores: ['', '', '', null, '', '', '', null, '', '', '', null, '', '', '', `Total de ${d.n} pagos`, Number(d.total_facturas), Number(d.abono), ''] }] });
       }
       const doc = (l) => `<td>${esc(junto(l, 'cuenta'))}</td><td>${esc(junto(l, 'numero'))}</td><td class="n">${junto(l, 'valor')}</td>`;
       imprimir('Documentos de Liquidación de Facturas', `<h1>Documentos de Liquidación de Facturas</h1><h2>${esc(par.join(' · '))}</h2>
         <table><thead><tr><th>Recibo</th><th>Fecha</th><th class="n">Valor</th><th>Cuenta</th><th>Depósito</th><th class="n">Valor</th><th>Cuenta</th><th>Transferencia</th><th class="n">Valor</th><th>Factura</th><th>Cliente</th><th class="n">Total factura</th><th class="n">Abono</th><th>Liq.</th></tr></thead><tbody>
-        ${d.filas.map((x) => `<tr><td>${esc(recibo(x))}</td><td>${esc(fmt.fechaDia(x.recibo_fecha || x.fecha))}</td><td class="n">${x.recibo_id ? fmt.monto(x.recibo_valor) : ''}</td>${doc(x.depositos)}${doc(x.transferencias)}<td>${esc(x.factura)}</td><td>${esc(x.nombre || '')}</td><td class="n">${fmt.monto(x.total)}</td><td class="n">${fmt.monto(x.abono)}</td><td>${liquidada(x) ? 'Sí' : 'No'}</td></tr>`).join('')}</tbody>
+        ${d.filas.map((x) => `<tr><td>${esc(recibo(x))}</td><td>${esc(fmt.fechaDia(x.recibo_fecha || x.fecha))}</td><td class="n">${x.recibo_id ? fmt.monto(x.recibo_valor) : ''}</td>${doc(x.depositos)}${doc(x.transferencias)}<td>${esc(x.interno || '')}${x.interno ? '<br>' : ''}${esc(x.factura)}</td><td>${esc(x.nombre || '')}</td><td class="n">${fmt.monto(x.total)}</td><td class="n">${fmt.monto(x.abono)}</td><td>${liquidada(x) ? 'Sí' : 'No'}</td></tr>`).join('')}</tbody>
         <tfoot><tr><td colspan="11">Total de ${d.n} pagos · ${d.facturas} facturas</td><td class="n">${fmt.monto(d.total_facturas)}</td><td class="n">${fmt.monto(d.abono)}</td><td></td></tr></tfoot></table>`, { locId: ctx.sel.loc, orgId: ctx.sel.org, horizontal: true });
     }
 
@@ -164,6 +186,14 @@
       e.preventDefault(); leerFiltros(); consultar();
     });
     cont.addEventListener('click', (e) => {
+      const fila = e.target.closest('tr[data-fila]');
+      if (fila && datos) {
+        elegida = Number(fila.dataset.fila);
+        ctx.pDet.querySelector('.vdl-sel')?.classList.remove('vdl-sel');
+        fila.classList.add('vdl-sel');
+        const o = ctx.pDet.querySelector('.vdl-cliente output'); o.textContent = o.title = cliente(datos.filas[elegida]);
+        return;
+      }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'buscar') { leerFiltros(); return consultar(); }
       if (a === 'limpiar') { Object.assign(f, { tipo: 'TODOS', documento: '', nombre: '', factura: '', desde: '', hasta: '' }); pintarFiltros(); return consultar(); }
