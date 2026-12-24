@@ -75,7 +75,7 @@
       const cl = String(c.clasificacion || ''); const base = Math.max(0, total - iva - exento - idp);
       return { id: c.id, numero: c.numero, tipo: c.tipo_dte || 'FACTURA', serie: c.serie || '', documento: c.documento || '', fecha: c.fecha_documento, periodo: per, nit: c.nit || '', nombre: c.proveedor_nombre || '', total, iva, exento, idp, bienes: /SERVIC/.test(cl) ? 0 : base, servicios: /SERVIC/.test(cl) ? base : 0, clasificacion: cl, retencion: c.retencion, retIsr: num(c.retencion_valor) * kk, retIva: num(c.retencion_iva) * kk, formulario: c.retencion_formulario || '', fechaRet: c.retencion_fecha }; })
       .filter((c) => { const p = c.periodo.slice(0, 7); return p >= desde.slice(0, 7) && p <= hasta.slice(0, 7); });
-    const retenciones = rs.map((r) => { const esRet = r.clase === 'RETENCIÓN'; const monto = esRet ? num(r.valor) : num(r.valor_retencion); return { fecha: r.fecha, tipo: r.tipo_retencion || 'IVA', documento: `${r.serie || ''}-${r.recibo_fisico || r.numero || ''}`, nombre: r.nombre || '', monto, pct: num(r.pct_retencion), clase: esRet ? 'Constancia' : 'En recibo', constancia: r.documento || '' }; }).filter((r) => r.monto > 0 && enPer(r.fecha));
+    const retenciones = rs.map((r) => { const esRet = r.clase === 'RETENCIÓN'; const monto = esRet ? num(r.valor) : num(r.valor_retencion); return { reciboId: r.id, fecha: r.fecha, tipo: r.tipo_retencion || 'IVA', documento: `${r.serie || ''}-${r.recibo_fisico || r.numero || ''}`, nombre: r.nombre || '', monto, pct: num(r.pct_retencion), clase: esRet ? 'Constancia' : 'En recibo', constancia: r.documento || '' }; }).filter((r) => r.monto > 0 && enPer(r.fecha));
     // Retenciones cargadas desde un archivo (script 512) en Retenciones del período, sin repetir constancias ya registradas.
     let retCompras = [], falta512 = false;
     if (op.retenciones !== false) {
@@ -929,7 +929,7 @@
     const h = new Date(); h.setMonth(h.getMonth() - 1);
     const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, tipo: 'TODAS' };
     try { const x = JSON.parse(sessionStorage.getItem('sat-retenciones') || 'null'); if (x) { f.anio = x.anio; f.mes = x.mes; sessionStorage.removeItem('sat-retenciones'); } } catch { /* sin almacenamiento */ }
-    let D = null, R = null, lotes = [], rev = null, ocupado = false, A = null; // A: a qué facturas se aplicó cada retención
+    let D = null, R = null, lotes = [], rev = null, ocupado = false, A = null, Q = null, verConta = localStorage.getItem('sat-ret-conta') !== 'no'; // A: a qué facturas se aplicó cada retención · Q: su contabilización
     const pasos = { abrir: false, fechas: false };
     const fechasTxt = () => `${fmt.fechaDia(iniMes(f.anio, f.mes))} - ${fmt.fechaDia(finMes(f.anio, f.mes))}`;
     const ddmm = (d) => d.toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -939,7 +939,7 @@
       rev = null; pasos.abrir = pasos.fechas = false;
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
         <div class="campo sat-imp"><span>Tipo de retención</span><div>${['TODAS', 'IVA', 'ISR'].map((k) => `<button type="button" class="sat-chip ${f.tipo === k ? 'on' : ''}" data-tipo="${k}" aria-pressed="${f.tipo === k}">${k === 'TODAS' ? 'IVA e ISR' : k}</button>`).join('')}</div></div>`,
-        `<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="contabilizar" title="Partida contable de las constancias aplicadas"><i class="ti ti-notebook" aria-hidden="true"></i> Contabilizar</button>' : ''}${botonesExp}`);
+        `<button type="button" class="boton secundario-sm" data-accion="liquidacion"><i class="ti ti-calculator" aria-hidden="true"></i> Liquidación</button>${ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="contabilizar" title="Partida contable de las constancias aplicadas"><i class="ti ti-notebook" aria-hidden="true"></i> Contabilizar</button>' : ''}<button type="button" class="boton secundario-sm" data-accion="ver-conta" aria-pressed="${verConta}" title="Mostrar u ocultar la transacción y la cuenta de cada retención"><i class="ti ${verConta ? 'ti-eye' : 'ti-eye-off'}" aria-hidden="true"></i> Asientos</button>${botonesExp}`);
       ctx.pDet.innerHTML = '<p class="vacio">Leyendo las retenciones del período…</p>';
       try {
         D = await datosFiscales(ctx, iniMes(f.anio, f.mes), finMes(f.anio, f.mes));
@@ -950,6 +950,7 @@
           lotes = [...m.values()];
         }
         await leerAplicacion();
+        await leerContabilizacion();
       } catch (e) { return faltaScript(ctx, e); }
       pintar();
     }
@@ -1037,6 +1038,68 @@
       });
       document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-buscar]').focus(); pie(); await leer();
     }
+    // Contabilización de cada retención: transacción de su documento, cuentas del detalle contable y partida de la constancia.
+    async function leerContabilizacion() {
+      Q = { compras: new Map(), facturas: new Map(), recibos: new Map(), partidas: new Map(), deDoc: new Map(), trans: new Map() };
+      const docs = [...A.docs.values()].flat(), unicos = (a) => [...new Set(a.filter(Boolean))];
+      const traer = async (tabla, campos, ids, destino, porLote = 150) => { for (let i = 0; i < ids.length; i += porLote) { const { data } = await sb.from(tabla).select(campos).in('id', ids.slice(i, i + porLote)); (data || []).forEach((x) => destino.set(x.id, x)); } };
+      const cta = 'cuentas(codigo, nombre)';
+      if (docs.length) { const m = new Map(); await traer('sat_retencion_documentos', 'id, partida_id', docs.map((d) => d.id), m); m.forEach((x) => { if (x.partida_id) Q.deDoc.set(x.id, x.partida_id); }); }
+      await Promise.all([
+        traer('compras', `id, numero, transaccion_id, poliza_anio, poliza_mes, poliza_numero, partidas(anio, mes, numero, estado), transacciones_contables(numero, descripcion), compra_lineas(linea, debe, haber, ${cta})`, unicos([...D.compras.filter((c) => c.retIsr || c.retIva).map((c) => c.id), ...docs.map((d) => d.compra_id)]), Q.compras),
+        traer('facturas_venta', `id, transaccion_anterior, poliza_anio, poliza_mes, poliza_numero, partidas(anio, mes, numero, estado), factura_venta_contable(linea, debe, haber, ${cta})`, unicos(docs.map((d) => d.factura_id)), Q.facturas),
+        traer('recibos_venta', 'id, tipo_transaccion_anterior', unicos(D.retenciones.map((x) => x.reciboId)), Q.recibos),
+        traer('partidas', `id, anio, mes, numero, estado, partida_lineas(linea, concepto, debe, haber, ${cta})`, unicos([...Q.deDoc.values()]), Q.partidas, 20)
+      ]);
+      const nums = unicos([...[...Q.facturas.values()].map((x) => Number(x.transaccion_anterior)), ...[...Q.recibos.values()].map((x) => Number(x.tipo_transaccion_anterior))]);
+      if (nums.length) { const { data } = await sb.from('transacciones_contables').select(`numero, descripcion, transaccion_cuentas(linea, naturaleza, operacion, ${cta})`).eq('localidad_id', ctx.sel.loc).in('numero', nums); (data || []).forEach((t) => Q.trans.set(Number(t.numero), t)); }
+    }
+    const polTxt = (x) => (x?.partidas && x.partidas.estado !== 'ANULADA' ? `${x.partidas.mes}-${x.partidas.numero} de ${x.partidas.anio}` : x?.poliza_numero ? `${x.poliza_mes || ''}-${x.poliza_numero} de ${x.poliza_anio || ''}` : '');
+    // Asientos de una retención: [{ doc, trans, partida, lineas, ret, nota }]; ret es la línea de la retención.
+    function asientosDe(x, sentido) {
+      if (!Q) return [];
+      const cxp = sentido === 'COMPRAS', lado = cxp ? 'haber' : 'debe', otro = x.tipo === 'ISR' ? /\bIVA\b/i : /\bISR\b/i, propio = x.tipo === 'ISR' ? /\bISR\b/i : /IVA/i;
+      const lin = (ls) => (ls || []).slice().sort((a, b) => a.linea - b.linea).map((l) => ({ codigo: l.cuentas?.codigo || '', cuenta: l.cuentas?.nombre || 'Sin cuenta', concepto: l.concepto || '', debe: num(l.debe), haber: num(l.haber) }));
+      const buscar = (ls, monto) => { const c = ls.filter((l) => l[lado] > 0); return (c.length > 1 && c.find((l) => /RETEN/i.test(l.cuenta) && Math.abs(l[lado] - monto) <= 0.05)) || (c.length > 1 && c.find((l) => Math.abs(l[lado] - monto) <= 0.05)) || c.find((l) => /RETEN/i.test(l.cuenta) && !(otro.test(l.cuenta) && !propio.test(l.cuenta))) || null; };
+      if (x.reciboId) {
+        const n = Number(Q.recibos.get(x.reciboId)?.tipo_transaccion_anterior) || 0, t = Q.trans.get(n);
+        return [{ doc: `Recibo ${x.documento}`, trans: n ? { numero: n, descripcion: t?.descripcion || '' } : null, partida: '', lineas: [], plantilla: t?.transaccion_cuentas || [], ret: null, nota: 'El recibo no guarda su detalle contable' }];
+      }
+      const uno = (o, d) => {
+        const nom = d ? docApl(d) : x.factura, monto = d ? num(d.monto) : x.monto, out = [], lineas = lin(cxp ? o?.compra_lineas : o?.factura_venta_contable), nt = Number(o?.transaccion_anterior) || 0;
+        const trans = cxp ? o?.transacciones_contables || null : nt ? { numero: nt, descripcion: Q.trans.get(nt)?.descripcion || '' } : null;
+        const ret = buscar(lineas, monto), p = d ? Q.partidas.get(Q.deDoc.get(d.id)) : null;
+        const propia = p && p.estado !== 'ANULADA';
+        if (propia) { const ls = lin(p.partida_lineas), clave = [`RET. ${x.tipo}${x.constancia ? ` ${x.constancia}` : ''}`, nom].join(' · '), a = ls.find((l) => l.concepto.startsWith(clave)), b = ls.find((l) => l.concepto.startsWith(`RETENCIONES DE ${x.tipo}`)), v = a ? a.debe || a.haber : monto; const rl = b && { ...b, debe: cxp ? 0 : v, haber: cxp ? v : 0 }; out.push({ doc: nom, trans, partida: `${p.mes}-${p.numero} de ${p.anio}`, constancia: true, lineas: [a, rl].filter(Boolean), ret: rl || null, nota: '' }); }
+        out.push({ doc: nom, trans, partida: polTxt(o), lineas, ret, secundaria: propia, nota: !lineas.length ? 'Sin detalle contable' : ret || propia ? '' : 'La retención no está en el detalle contable' });
+        return out;
+      };
+      if (!x.cargada) return uno(Q.compras.get(x.compraId), null);
+      return (A?.docs.get(x.id) || []).flatMap((d) => uno(cxp ? Q.compras.get(d.compra_id) : Q.facturas.get(d.factura_id), d));
+    }
+    const transTxt = (x, s) => [...new Set(asientosDe(x, s).map((a) => a.trans?.numero).filter(Boolean))].join(', ');
+    const cuentaTxt = (x, s) => [...new Set(asientosDe(x, s).map((a) => a.ret && [a.ret.codigo, a.ret.cuenta].filter(Boolean).join(' ')).filter(Boolean))].join(', ');
+    // Renglón bajo cada retención con su transacción y la cuenta donde quedó; al presionarlo se ve el asiento completo.
+    function filaConta(x, sentido, i) {
+      if (!verConta || !Q) return '';
+      const as = asientosDe(x, sentido), a = as[0], abre = (h) => `<tr class="sr-conta-f"><td colspan="8">${h}</td></tr>`;
+      if (!a) return abre('<span class="sr-conta-n">Sin contabilización: falta aplicarla a su factura</span>');
+      const t = a.trans ? `<b>Trans. ${esc(String(a.trans.numero))}</b><span>${esc(a.trans.descripcion || '')}</span>` : '<b class="sr-conta-n">Sin transacción</b>';
+      const c = a.ret ? `<span class="sr-conta-r">${esc(a.ret.codigo)} ${esc(a.ret.cuenta)} · ${a.ret.haber ? 'Haber' : 'Debe'} ${fmt.monto(a.ret.haber || a.ret.debe)}</span>` : `<span class="${/no está/.test(a.nota) ? 'pc-rojo' : 'sr-conta-n'}">${esc(a.nota)}</span>`;
+      const mas = as.filter((y) => !y.secundaria).length - 1;
+      return abre(`<button type="button" data-conta="${sentido}|${i}" title="Ver el asiento completo"><i class="ti ti-corner-down-right" aria-hidden="true"></i>${t}${c}${a.partida ? `<em>Partida ${esc(a.partida)}</em>` : ''}${mas > 0 ? `<em>+${mas}</em>` : ''}</button>`);
+    }
+    function verAsiento(x, sentido, boton) {
+      const m = document.createElement('div'); m.className = 'sl-modal';
+      const bloque = (a) => { const pl = !a.lineas.length ? a.plantilla || [] : [], d = sum(a.lineas.map((l) => l.debe)), h = sum(a.lineas.map((l) => l.haber));
+        return `<div class="sr-as"><p><b>${a.trans ? `Transacción ${esc(String(a.trans.numero))}` : 'Sin transacción'}</b> ${esc(a.trans?.descripcion || '')}<span>${a.constancia ? 'Partida de la constancia' : 'Detalle contable'} · ${esc(a.doc || '')}${a.partida ? ` · partida ${esc(a.partida)}` : ''}</span></p>${a.nota ? `<p class="${/no está/.test(a.nota) ? 'pc-rojo' : 'sr-conta-n'}">${esc(a.nota)}.${pl.length ? ' Estas son las cuentas de su transacción:' : ''}</p>` : ''}
+          ${a.lineas.length ? `<table><thead><tr><th>Cuenta</th><th>Nombre</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${a.lineas.map((l) => `<tr class="${l === a.ret ? 'sr-as-ret' : ''}"><td>${esc(l.codigo || '—')}</td><td>${esc(l.cuenta)}</td><td class="num">${l.debe ? fmt.monto(l.debe) : ''}</td><td class="num">${l.haber ? fmt.monto(l.haber) : ''}</td></tr>`).join('')}<tr class="sl-det-subtotal"><td></td><td>Total</td><td class="num">${fmt.monto(d)}</td><td class="num">${fmt.monto(h)}</td></tr></tbody></table>`
+            : pl.length ? `<table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Lado</th></tr></thead><tbody>${pl.slice().sort((p, r) => p.linea - r.linea).map((l) => `<tr><td>${esc(l.cuentas?.codigo || '—')}</td><td>${esc(l.cuentas?.nombre || '')}</td><td>${l.naturaleza === 'D' ? 'Debe' : 'Haber'}</td></tr>`).join('')}</tbody></table>` : ''}</div>`; };
+      m.innerHTML = `<div class="sl-modal-c sl-det sr-aplica" role="dialog" aria-modal="true" aria-label="Contabilización de la retención"><header><div><small>Contabilización · retención de ${esc(x.tipo)}</small><h3>${esc([x.constancia, x.nombre].filter(Boolean).join(' · '))}</h3></div><strong>${q(x.monto)}</strong><div class="sl-det-acc"><button type="button" class="boton primario-sm" data-cerrar>Cerrar</button></div></header><div class="sl-det-t" tabindex="0">${asientosDe(x, sentido).map(bloque).join('')}</div></div>`;
+      const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); boton?.isConnected && boton.focus(); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+      m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-cerrar]')) cerrar(); });
+      document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-cerrar]').focus();
+    }
     // Partida contable de las constancias aplicadas (script 610): se revisa antes de generarla.
     const EST_CONT = { PENDIENTE: ['Por contabilizar', 'aviso', 'La factura no tiene la retención en su detalle contable'], 'SIN DETALLE': ['Revisar', 'aviso', 'La factura no tiene detalle contable propio: márcala solo si su partida se hizo sin la retención'], 'EN DOCUMENTO': ['Ya en la factura', 'ok', 'La retención ya está en el detalle contable de la factura'], 'SIN SALDO': ['No rebajó', 'gris', 'No rebajó saldo: no hay nada que contabilizar'], CONTABILIZADA: ['Contabilizada', 'ok', ''] };
     const NOMC = { 'COMPRAS|ISR': 'ISR retenido a proveedores (por pagar)', 'COMPRAS|IVA': 'IVA retenido a proveedores (por pagar)', 'VENTAS|ISR': 'ISR retenido por clientes (por acreditar)', 'VENTAS|IVA': 'IVA retenido por clientes (por acreditar)', 'COMPRAS|CTA': 'Cuenta por pagar (facturas sin cuenta)', 'VENTAS|CTA': 'Cuenta por cobrar (facturas sin cuenta)' };
@@ -1082,14 +1145,14 @@
           const mo = prompt('Motivo de la anulación de la partida:'); if (!mo || !mo.trim()) return;
           an.disabled = true; const x = await sb.rpc('cambiar_estado_partida', { p_id: Number(an.dataset.anular), p_accion: 'ANULAR', p_motivo: mo.trim() });
           if (x.error) { an.disabled = false; return window.FIN.aviso(window.UI.traducirError(x.error)); }
-          cerrar(); window.FIN.aviso('Partida anulada: sus retenciones quedan por contabilizar'); return abrirPartida(boton);
+          cerrar(); await cargar(); window.FIN.aviso('Partida anulada: sus retenciones quedan por contabilizar'); return abrirPartida(boton);
         }
         const a = e.target.closest('[data-m]'); if (!a) return;
         if (a.dataset.m === 'cerrar') return cerrar();
         a.disabled = true;
         const x = await sb.rpc('retenciones_contabilizar', { p_loc: ctx.sel.loc, p_anio: f.anio, p_mes: f.mes, p_docs: [...sel], p_cuentas: Object.fromEntries(claves().map((k) => [k, cta[k]])) });
         if (x.error) { a.disabled = false; return window.FIN.aviso(window.UI.traducirError(x.error)); }
-        cerrar(); window.FIN.aviso(`Partida generada: ${(x.data || []).map((p) => `${p.sentido === 'COMPRAS' ? 'compras' : 'ventas'} ${p.mes}-${p.numero} por ${q(p.total)}`).join(' y ')}`);
+        cerrar(); await cargar(); window.FIN.aviso(`Partida generada: ${(x.data || []).map((p) => `${p.sentido === 'COMPRAS' ? 'compras' : 'ventas'} ${p.mes}-${p.numero} por ${q(p.total)}`).join(' y ')}`);
       });
       document.addEventListener('keydown', tecla); document.body.appendChild(m); pintarC(); $('[data-m=cerrar]').focus();
     }
@@ -1107,14 +1170,14 @@
     function cfgR() {
       const per = `${MES[f.mes - 1]} ${f.anio}`, filas = [];
       filas.push({ valores: [`COMPRAS · RETENCIONES EFECTUADAS A PROVEEDORES (${R.compras.length})`], tipo: 'grupo', combinar: true });
-      R.compras.forEach((x) => filas.push({ valores: [x.fecha ? fmt.fechaDia(x.fecha) : '', x.tipo, x.constancia || '', x.factura, x.nit, x.nombre, r2(x.base), r2(x.monto), x.cargada ? 'Archivo' : 'Compra', rebaja(x, 'COMPRAS')?.t || ''] }));
-      filas.push({ valores: ['Total retenido a proveedores', '', '', '', '', `ISR ${fmt.monto(R.cIsr)} · IVA ${fmt.monto(R.cIva)}`, '', r2(R.cIsr + R.cIva), '', ''], tipo: 'subtotal' });
+      R.compras.forEach((x) => filas.push({ valores: [x.fecha ? fmt.fechaDia(x.fecha) : '', x.tipo, x.constancia || '', x.factura, x.nit, x.nombre, r2(x.base), r2(x.monto), x.cargada ? 'Archivo' : 'Compra', rebaja(x, 'COMPRAS')?.t || '', transTxt(x, 'COMPRAS'), cuentaTxt(x, 'COMPRAS')] }));
+      filas.push({ valores: ['Total retenido a proveedores', '', '', '', '', `ISR ${fmt.monto(R.cIsr)} · IVA ${fmt.monto(R.cIva)}`, '', r2(R.cIsr + R.cIva), '', '', '', ''], tipo: 'subtotal' });
       filas.push({ valores: [`VENTAS · RETENCIONES RECIBIDAS DE CLIENTES (${R.ventas.length})`], tipo: 'grupo', combinar: true });
-      R.ventas.forEach((r) => filas.push({ valores: [r.fecha ? fmt.fechaDia(r.fecha) : '', r.tipo, r.constancia || '', r.documento, r.nit || '', r.nombre, r.base ? r2(r.base) : '', r2(r.monto), r.cargada ? 'Archivo' : 'Recibo', rebaja(r, 'VENTAS')?.t || ''] }));
-      filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva), '', ''], tipo: 'subtotal' });
+      R.ventas.forEach((r) => filas.push({ valores: [r.fecha ? fmt.fechaDia(r.fecha) : '', r.tipo, r.constancia || '', r.documento, r.nit || '', r.nombre, r.base ? r2(r.base) : '', r2(r.monto), r.cargada ? 'Archivo' : 'Recibo', rebaja(r, 'VENTAS')?.t || '', transTxt(r, 'VENTAS'), cuentaTxt(r, 'VENTAS')] }));
+      filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva), '', '', '', ''], tipo: 'subtotal' });
       return { titulo: `Retenciones del período · ${per}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Retenciones', archivo: `retenciones_${f.anio}_${String(f.mes).padStart(2, '0')}`,
         parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Período: ${per}`, `Tipo: ${f.tipo === 'TODAS' ? 'IVA e ISR' : f.tipo}`],
-        columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 36), col('Base Q', 'monto', 13), col('Retenido Q', 'monto', 13), col('Origen', 'texto', 9), col('Saldo', 'texto', 11)], filas,
+        columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 36), col('Base Q', 'monto', 13), col('Retenido Q', 'monto', 13), col('Origen', 'texto', 9), col('Saldo', 'texto', 11), col('Transacción', 'texto', 11), col('Cuenta de la retención', 'texto', 26)], filas,
         graficas: [G().barras('Retenciones del período (Q)', [['Compras · ISR', R.cIsr], ['Compras · IVA', R.cIva], ['Ventas · ISR', R.vIsr], ['Ventas · IVA', R.vIva]].map(([e, v]) => ({ etiqueta: e, valor: r2(v), texto: q(v) })))] };
     }
     function tablaRet(cab, filas, vacio) {
@@ -1145,8 +1208,8 @@
     function pintar() {
       R = armar();
       const em = D.em || {};
-      const fc = R.compras.map((x) => `<tr>${td(x.fecha ? fmt.fechaDia(x.fecha) : '')}${tp(x.tipo, x)}${td(x.constancia || '—')}${celDoc(x.factura || docsDe(x), x.detalle)}${td(x.nombre, 'sr-nom')}${mt(x.base)}${mt(x.monto)}${celRebaja(x, 'COMPRAS')}</tr>${filaDet(x.detalle, 8)}`);
-      const fv = R.ventas.map((r) => `<tr>${td(r.fecha ? fmt.fechaDia(r.fecha) : '')}${tp(r.tipo, r)}${td(r.constancia || r.clase)}${celDoc(r.documento || docsDe(r), r.detalle)}${td(r.nombre, 'sr-nom')}<td class="num">${r.pct ? `${r.pct} %` : ''}</td>${mt(r.monto)}${celRebaja(r, 'VENTAS')}</tr>${filaDet(r.detalle, 8)}`);
+      const fc = R.compras.map((x, i) => `<tr>${td(x.fecha ? fmt.fechaDia(x.fecha) : '')}${tp(x.tipo, x)}${td(x.constancia || '—')}${celDoc(x.factura || docsDe(x), x.detalle)}${td(x.nombre, 'sr-nom')}${mt(x.base)}${mt(x.monto)}${celRebaja(x, 'COMPRAS')}</tr>${filaDet(x.detalle, 8)}${filaConta(x, 'COMPRAS', i)}`);
+      const fv = R.ventas.map((r, i) => `<tr>${td(r.fecha ? fmt.fechaDia(r.fecha) : '')}${tp(r.tipo, r)}${td(r.constancia || r.clase)}${celDoc(r.documento || docsDe(r), r.detalle)}${td(r.nombre, 'sr-nom')}<td class="num">${r.pct ? `${r.pct} %` : ''}</td>${mt(r.monto)}${celRebaja(r, 'VENTAS')}</tr>${filaDet(r.detalle, 8)}${filaConta(r, 'VENTAS', i)}`);
       const porAplicar = (ls, s) => { const n = ls.filter((x) => rebaja(x, s)?.t === 'Por aplicar').length; return n ? ` · <b class="pc-rojo">${n} por aplicar</b>` : ''; };
       const pie = (isr, iva) => `<footer><span>TOTAL RETENIDO<small>ISR ${q(isr)} · IVA ${q(iva)}</small></span><b>${q(isr + iva)}</b></footer>`;
       const kp = (t, v, nota, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${q(v)}</b>${nota ? `<em>${nota}</em>` : ''}</div>`;
@@ -1265,6 +1328,8 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const va = e.target.closest('[data-ver-arch]');
       if (va) { const { data, error } = await sb.storage.from('sat-retenciones').createSignedUrl(va.dataset.verArch, 600); if (error || !data?.signedUrl) return window.FIN.aviso('No se pudo abrir el archivo de la constancia.'); verArchivo(data.signedUrl, va.dataset.nombre, /\.(jpe?g|png)$/i.test(va.dataset.verArch) ? 'image/' : 'application/pdf'); return; }
       const co = e.target.closest('[data-accion="contabilizar"]'); if (co) { co.disabled = true; try { await abrirPartida(co); } finally { co.disabled = false; } return; }
+      const vc = e.target.closest('[data-accion="ver-conta"]'); if (vc) { verConta = !verConta; localStorage.setItem('sat-ret-conta', verConta ? 'si' : 'no'); vc.setAttribute('aria-pressed', verConta); vc.querySelector('.ti').className = `ti ${verConta ? 'ti-eye' : 'ti-eye-off'}`; return D && pintar(); }
+      const as = e.target.closest('[data-conta]'); if (as) { const [sen, i] = as.dataset.conta.split('|'); return verAsiento((sen === 'COMPRAS' ? R.compras : R.ventas)[Number(i)], sen, as); }
       const ap = e.target.closest('[data-aplicar]'); if (ap) return abrirAplicar(Number(ap.dataset.aplicar), ap);
       const vd = e.target.closest('[data-ver-det]');
       if (vd) { const fd = vd.closest('tr').nextElementSibling; if (fd?.classList.contains('sr-det-fila')) { fd.hidden = !fd.hidden; vd.classList.toggle('abierto', !fd.hidden); } return; }
