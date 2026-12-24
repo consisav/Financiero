@@ -170,11 +170,8 @@
     for (const ch of s) { const p = C39[ch]; for (let i = 0; i < 9; i++) { const w = p[i] === 'w' ? 3 : 1; if (i % 2 === 0) barras.push(`<rect x="${x}" y="0" width="${w}" height="${alto}"/>`); x += w; } x += 1; }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x} ${alto}" width="${x * 1.4}" height="${alto}" preserveAspectRatio="none">${barras.join('')}</svg>`;
   }
-  function etiquetas(ctx, B, lista) {
-    const emp = ctx.localidad(ctx.sel.loc);
-    imprimir('Etiquetas de activos fijos', `<style>.et{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.e{border:1.5px solid #222;border-radius:6px;padding:8px 10px;break-inside:avoid;text-align:center}.e small{display:block;color:#444;font-size:10px}.e b{display:block;font-size:15px;letter-spacing:.05em;margin-top:3px}.e span{display:block;font-size:11px;margin-top:2px}</style>
-      <div class="et">${lista.map((a) => `<div class="e"><small>${esc(emp?.nombre_comercial || '')} · PROPIEDAD DE LA EMPRESA</small>${codigo39(a.codigo)}<b>${esc(a.codigo)}</b><span>${esc(a.descripcion)}</span><small>${esc(nomTipo(B, a.tipo_id))} · ${esc(nomUbi(B, a.ubicacion_id))}</small></div>`).join('')}</div>`, { locId: ctx.sel.loc });
-  }
+  // Ventana común de etiquetas (etiquetas.js): medida y datos de Inventarios › Parámetros módulo.
+  function etiquetas(ctx, B, lista) { return window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: 'Activos fijos', activos: lista }); }
 
   // ===================== Asignación de activos (tarjeta de responsabilidad) =====================
   // Una hoja por responsable: sus datos (empleado, DPI, puesto, departamento) y cada activo con toda su información y su fotografía.

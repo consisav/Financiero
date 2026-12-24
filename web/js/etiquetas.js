@@ -1,0 +1,267 @@
+// Etiquetas con código de barras de todo el sistema (script 612), con el dato clave en una franja negra al pie.
+//   Tipos: PRODUCTO (una por unidad), ACTIVO (activos fijos) y BULTO (cajas: cantidad y «caja 1 de 4»).
+//   La medida, el papel y los datos salen de Inventarios › Catálogos › Parámetros módulo › Etiquetas (tabla
+//   parametros_etiquetas); si la empresa no los tiene, se proponen según su tipo de venta.
+//   window.ETIQUETAS.abrir({ loc, titulo, documento, proveedor, articulos, activos }) muestra la ventana de impresión:
+//     articulos: [{ producto_id, cantidad, lote, esSerie, fabricacion, vence, omitir }]; activos: filas de af_activos.
+//   La etiqueta impresa va siempre en español; se dibuja en milímetros y la muestra es igual a la impresión.
+(function () {
+  const { esc } = window.UI;
+  const SEP = 3; // separación entre etiquetas del rollo y de la hoja (mm)
+  const HOJA = { ancho: 215.9, alto: 279.4, margen: 8 };
+  const MAX = 2000;
+  const TIPOS = {
+    PRODUCTO: { t: 'Productos o artículos', icono: 'ti-package', ayuda: 'Una etiqueta por unidad, para el producto o el estante.' },
+    ACTIVO: { t: 'Activos fijos', icono: 'ti-device-desktop', ayuda: 'Identifica el activo para la toma física.' },
+    BULTO: { t: 'Cajas y bultos', icono: 'ti-box', ayuda: 'Una por caja recibida, con su cantidad y la compra.' }
+  };
+  const DATOS = {
+    PRODUCTO: { empresa: 'Empresa', marca: 'Marca', codigo: 'Código', lote: 'Lote o serie', fabricacion: 'Fabricación', vence: 'Vencimiento', precio: 'Precio', ubicacion: 'Ubicación', dato: 'Dato del artículo' },
+    ACTIVO: { empresa: 'Empresa', serie: 'Serie', marca: 'Marca y modelo', ubicacion: 'Ubicación', responsable: 'Responsable' },
+    BULTO: { empresa: 'Empresa', codigo: 'Código', lote: 'Lote o serie', vence: 'Vencimiento', cantidad: 'Cantidad', documento: 'Compra', proveedor: 'Proveedor' }
+  };
+  const MEDIDAS = [[32, 25], [38, 25], [50, 25], [50, 30], [60, 30], [60, 40], [40, 60], [70, 40], [80, 50], [100, 50], [100, 70], [100, 100], [100, 150]];
+  // Propuesta por giro del negocio: medida y datos del producto, y qué se escribe en «Dato del artículo».
+  const GIROS = {
+    MEDICAMENTOS: { t: 'Medicamentos y farmacia', m: [50, 25], d: ['lote', 'vence', 'precio', 'dato'], dato: 'Registro sanitario o conservación' },
+    INSUMOS_MEDICOS: { t: 'Insumos y equipo médico', m: [50, 30], d: ['marca', 'codigo', 'lote', 'vence', 'dato'], dato: 'Registro sanitario o esterilidad' },
+    PERECEDEROS: { t: 'Alimentos y perecederos', m: [50, 30], d: ['lote', 'fabricacion', 'vence', 'precio', 'dato'], dato: 'Conservación: 2 a 5 °C' },
+    COSMETICOS: { t: 'Cosméticos e higiene', m: [38, 25], d: ['lote', 'vence', 'precio'], dato: 'Tono o contenido' },
+    AGROPECUARIO: { t: 'Agropecuario y veterinario', m: [60, 40], d: ['marca', 'lote', 'fabricacion', 'vence', 'precio', 'dato'], dato: 'Registro MAGA o uso' },
+    GENERAL: { t: 'Comercio general', m: [38, 25], d: ['codigo', 'precio'], dato: 'Presentación' },
+    FERRETERIA: { t: 'Ferretería y repuestos', m: [60, 30], d: ['marca', 'codigo', 'precio', 'ubicacion', 'dato'], dato: 'Medida o aplicación' },
+    ROPA: { t: 'Ropa y calzado', m: [40, 60], d: ['empresa', 'marca', 'codigo', 'precio', 'dato'], dato: 'Talla y color' },
+    TECNOLOGIA: { t: 'Tecnología y electrónica', m: [50, 30], d: ['marca', 'codigo', 'lote', 'precio', 'dato'], dato: 'Garantía' }
+  };
+  const giroDe = (venta) => ({ MEDICAMENTOS: 'MEDICAMENTOS', PERECEDEROS: 'PERECEDEROS' }[venta] || 'GENERAL');
+  function propuesta(giro) {
+    const g = GIROS[giro] || GIROS.GENERAL, conLote = g.d.includes('lote');
+    return {
+      PRODUCTO: { ancho: g.m[0], alto: g.m[1], papel: 'ROLLO', columnas: 1, datos: g.d.slice() },
+      ACTIVO: { ancho: 50, alto: 25, papel: 'ROLLO', columnas: 1, datos: ['empresa', 'serie', 'ubicacion'] },
+      BULTO: { ancho: 100, alto: 50, papel: 'ROLLO', columnas: 1, datos: ['empresa', 'codigo', ...(conLote ? ['lote'] : []), ...(g.d.includes('vence') ? ['vence'] : []), 'cantidad', 'documento', 'proveedor'] }
+    };
+  }
+  const completar = (giro, formatos) => { const p = propuesta(giro); return Object.fromEntries(Object.keys(TIPOS).map((t) => [t, { ...p[t], ...(formatos?.[t] || {}) }])); };
+
+  // Parámetros de la empresa: los guardados o los propuestos por su tipo de venta.
+  async function parametros(loc) {
+    const sb = window.FIN.sb;
+    const [p, l] = await Promise.all([
+      sb.from('parametros_etiquetas').select('*').eq('localidad_id', loc).maybeSingle(),
+      sb.from('localidades').select('id, codigo, nombre_comercial, tipo_venta').eq('id', loc).maybeSingle()
+    ]);
+    const giro = p.data?.giro || giroDe(l.data?.tipo_venta);
+    return { fila: p.data || null, falta: !!p.error, empresa: l.data || null, giro, tipo_precio_id: p.data?.tipo_precio_id || null, formatos: completar(giro, p.data?.formatos) };
+  }
+
+  // ---------- Dibujo de la etiqueta (milímetros) ----------
+  const CSS = `*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .etq{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;line-height:1.12}
+    .etq p{margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.etq .c{flex:1;min-height:0;display:flex;flex-direction:column}
+    .etq .n{font-weight:700;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;overflow-wrap:anywhere}.etq .f{display:flex;justify-content:space-between;align-items:baseline;gap:1mm}.etq .f p:last-child:not(:first-child){flex:none;font-weight:700}
+    .etq .b{margin-top:auto;text-align:center;line-height:0}.etq .z{flex:none;display:flex;justify-content:space-between;align-items:center;gap:1.5mm;background:#000;color:#fff;font-weight:700}.etq .z p:last-child:not(:first-child){flex:none}`;
+  const dia = (x) => { const m = String(x || '').match(/^(\d{4})-(\d\d)-(\d\d)/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  const n1 = (x) => Math.round(x * 100) / 100;
+  const cant = (x) => Number(x || 0).toLocaleString('es-GT', { maximumFractionDigits: 3 });
+  const plata = (x) => `Q ${Number(x || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  // Barras al ancho disponible: el módulo se ajusta a los puntos de la impresora térmica (203 ppp = 0.125 mm).
+  function barras(codigo, solo39, ancho) {
+    const B = window.PRODUCTO_BARRAS; if (!B || !codigo) return null;
+    const svg = B.svg(codigo, 40, solo39), mods = Number((svg.match(/viewBox="0 0 ([\d.]+)/) || [])[1]) || 0; if (!mods) return null;
+    const ean = !solo39 && /^\d{12,13}$/.test(codigo), crudo = ancho / (mods + (ean ? 0 : 12));
+    const mod = Math.max(crudo, 0) >= 0.125 ? Math.floor(crudo / 0.125) * 0.125 : crudo;
+    return { mod, html: (alto) => svg.replace(/width="[^"]*" height="[^"]*" preserve/, `style="width:${n1(mods * mod)}mm;height:${n1(alto)}mm" preserve`) };
+  }
+  // d: datos ya listos del artículo, activo o bulto. Devuelve { html, estrecha } (estrecha: el lector puede no leerla).
+  function dibujar(tipo, f, d) {
+    const W = Number(f.ancho), H = Number(f.alto), hay = (k) => f.datos.includes(k), s = Math.min(1.6, Math.max(0.8, Math.min(W / 46, H / 25)));
+    const pad = 1.5 * s, cod = String(d.codigo || '').trim().toUpperCase(), une = (xs) => xs.filter(Boolean).join(' · ');
+    let marca = '', detalle = '', pieI = cod, pieD = '', zI = '', zD = '';
+    if (tipo === 'ACTIVO') {
+      marca = hay('empresa') ? d.empresa : '';
+      detalle = une([hay('marca') && d.marca, hay('serie') && d.serie && `Serie ${d.serie}`, hay('ubicacion') && d.ubicacion, hay('responsable') && d.responsable]);
+      zI = 'ACTIVO FIJO'; zD = 'NO REMOVER';
+    } else {
+      const lote = hay('lote') && d.lote ? `${d.esSerie ? 'Serie' : 'Lote'} ${d.lote}` : '', vence = hay('vence') && d.vence ? `VENCE ${dia(d.vence)}` : '';
+      const precio = tipo === 'PRODUCTO' && hay('precio') && Number(d.precio) > 0 ? plata(d.precio) : '';
+      marca = une([hay('empresa') && d.empresa, hay('marca') && d.marca]);
+      detalle = une([hay('dato') && d.dato, hay('fabricacion') && d.fabricacion && `Elab. ${dia(d.fabricacion)}`, hay('codigo') && d.articulo && d.articulo !== cod && `Cód. ${d.articulo}`, hay('ubicacion') && d.ubicacion && `Ubic. ${d.ubicacion}`,
+        tipo === 'BULTO' && hay('documento') && d.documento, tipo === 'BULTO' && hay('proveedor') && d.proveedor]);
+      if (tipo === 'BULTO') pieD = hay('cantidad') ? `${cant(d.cantidad)} u.` : '';
+      else if (lote || vence) pieD = precio;
+      // La franja lleva el lote y el vencimiento; si el producto no los tiene, el precio o la caja.
+      if (lote || vence) { zI = lote; zD = vence; } else if (precio) { zI = d.articulo || ''; zD = precio; } else if (tipo === 'BULTO') zI = d.de > 1 ? '' : d.articulo || d.empresa || ''; else zI = d.articulo || d.empresa || '';
+      if (tipo === 'BULTO' && d.de >= 1) { if (!vence) zD = `CAJA ${d.n} DE ${d.de}`; else marca = une([`Caja ${d.n} de ${d.de}`, marca]); }
+      if (!zI && zD) { zI = zD.startsWith('VENCE') ? 'VENCE' : ''; if (zI) zD = zD.slice(6); }
+    }
+    const fN = 2.9 * s, fS = Math.max(1.9, 2.05 * s), fP = Math.max(2, 2.3 * s), hN = fN * 1.12, hS = fS * 1.2, hP = fP * 1.3, hZ = 4.3 * s;
+    const b = barras(cod, tipo === 'ACTIVO', W - pad * 2);
+    // Alto que queda para las barras: si es poco se quita primero la empresa y la marca, después el segundo renglón del nombre.
+    const porRenglon = Math.max(8, Math.floor((W - pad * 2) / (fN * 0.6)));
+    let reng = Math.min(H >= 45 ? 3 : 2, Math.ceil(String(d.nombre || '').length / porRenglon) || 1);
+    const queda = () => H - hZ - pad * 1.7 - hP - reng * hN - (marca ? hS : 0) - (detalle ? hS : 0) - 0.8 * s;
+    const minimo = b ? Math.min(6.5, 5 * s) : 0;
+    if (queda() < minimo) marca = '';
+    if (queda() < minimo && reng > 1) reng = 1;
+    if (queda() < minimo - 1.5) detalle = '';
+    const hB = Math.max(3, Math.min(queda(), H * 0.42));
+    const fZ = Math.min(2.6 * s, (W - pad * 2 - 1.5) / Math.max(1, (`${zI}${zD}`.length) * 0.62));
+    return {
+      estrecha: !!b && b.mod < 0.19,
+      html: `<div class="etq" style="width:${W}mm;height:${H}mm"><div class="c" style="padding:${n1(pad * 0.9)}mm ${n1(pad)}mm ${n1(pad * 0.5)}mm">
+        ${marca ? `<p style="font-size:${n1(fS)}mm">${esc(marca)}</p>` : ''}<p class="n" style="font-size:${n1(fN)}mm;-webkit-line-clamp:${reng};max-height:${n1(reng * hN + 0.2)}mm">${esc(d.nombre || '')}</p>
+        ${detalle ? `<p style="font-size:${n1(fS)}mm">${esc(detalle)}</p>` : ''}
+        ${b ? `<div class="b">${b.html(hB)}</div>` : ''}<div class="f"><p style="font-size:${n1(fP)}mm">${esc(pieI)}</p>${pieD ? `<p style="font-size:${n1(fP * 1.25)}mm">${esc(pieD)}</p>` : ''}</div></div>
+        <div class="z" style="height:${n1(hZ)}mm;padding:0 ${n1(pad)}mm;font-size:${n1(fZ)}mm"><p>${esc(zI)}</p>${zD ? `<p>${esc(zD)}</p>` : ''}</div></div>`
+    };
+  }
+  // Muestra dentro de la pantalla: raíz aislada, con los mismos estilos de la impresión y a escala para que quepa.
+  function muestra(caja, tipo, f, d, maxAncho = 230, maxAlto = 120) {
+    const r = caja.shadowRoot || caja.attachShadow({ mode: 'open' }), mm = 96 / 25.4, k = Math.min(maxAncho / (f.ancho * mm), maxAlto / (f.alto * mm), 2);
+    const x = dibujar(tipo, f, d);
+    r.innerHTML = `<style>${CSS}:host{display:block}.m{width:${n1(f.ancho * mm * k)}px;height:${n1(f.alto * mm * k)}px;margin:0 auto}.m>.etq{zoom:${n1(k)};outline:.25mm solid #8a94a3;border-radius:.6mm}</style><div class="m">${x.html}</div>`;
+    return x;
+  }
+  const EJEMPLO = {
+    PRODUCTO: { empresa: 'Empresa demo', nombre: 'Producto de ejemplo 500 mg caja x 100', codigo: '2010100000017', articulo: 'P-0017', marca: 'Marca', lote: 'L2406', fabricacion: '2026-06-15', vence: '2028-06-30', precio: 45, ubicacion: 'A-2-4', dato: '' },
+    ACTIVO: { empresa: 'Empresa demo', nombre: 'Computadora portátil 14 pulgadas', codigo: 'EQC-0004', serie: '5CD1234', marca: 'Marca X200', ubicacion: 'Contabilidad', responsable: 'Ana Ruiz' },
+    BULTO: { empresa: 'Empresa demo', nombre: 'Producto de ejemplo 500 mg caja x 100', codigo: '2010100000017', articulo: 'P-0017', lote: 'L2406', vence: '2028-06-30', cantidad: 24, documento: 'Compra 1250', proveedor: 'Proveedor demo', n: 1, de: 4 }
+  };
+  const ejemplo = (tipo, giro) => (tipo === 'PRODUCTO' ? { ...EJEMPLO.PRODUCTO, dato: GIROS[giro]?.dato || '', esSerie: giro === 'TECNOLOGIA' } : EJEMPLO[tipo]);
+
+  // Cuántas etiquetas caben en la hoja carta.
+  const cabida = (f) => ({ c: Math.max(1, Math.floor((HOJA.ancho - 2 * HOJA.margen + SEP) / (f.ancho + SEP))), r: Math.max(1, Math.floor((HOJA.alto - 2 * HOJA.margen + SEP) / (f.alto + SEP))) });
+  function imprimir(tipo, f, xs, { desde = 1, titulo = 'Etiquetas' } = {}) {
+    const hs = xs.map((d) => dibujar(tipo, f, d).html), { v, imprimirYa } = window.FIN_IMPRESION();
+    let pagina, cuerpo;
+    if (f.papel === 'CARTA') {
+      const { c, r } = cabida(f), todas = Array(Math.max(0, Math.min(c * r, desde) - 1)).fill('<div></div>').concat(hs.map((h) => h.replace('class="etq"', 'class="etq corte"'))), hojas = [];
+      for (let i = 0; i < todas.length; i += c * r) hojas.push(`<section class="hoja">${todas.slice(i, i + c * r).join('')}</section>`);
+      pagina = '@page{size:letter portrait;margin:0}';
+      cuerpo = `<style>.hoja{display:grid;grid-template-columns:repeat(${c},${f.ancho}mm);grid-auto-rows:${f.alto}mm;gap:${SEP}mm;align-content:start;padding:${HOJA.margen}mm;height:${HOJA.alto - 0.5}mm;overflow:hidden;break-after:page}.hoja:last-child{break-after:auto}.corte{outline:.15mm dashed #999}</style>${hojas.join('')}`;
+    } else {
+      const c = Math.max(1, Number(f.columnas) || 1), filas = [];
+      for (let i = 0; i < hs.length; i += c) filas.push(`<section class="fila">${hs.slice(i, i + c).join('')}</section>`);
+      pagina = `@page{size:${n1(c * f.ancho + (c - 1) * SEP)}mm ${f.alto}mm;margin:0}`;
+      cuerpo = `<style>.fila{display:flex;gap:${SEP}mm;height:${f.alto}mm;overflow:hidden;break-after:page}.fila:last-child{break-after:auto}</style>${filas.join('')}`;
+    }
+    v.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${pagina}html,body{margin:0;padding:0}${CSS}</style></head><body>${cuerpo}</body></html>`);
+    v.document.close();
+    setTimeout(imprimirYa, 300);
+  }
+
+  // ---------- Ventana de impresión ----------
+  const trozos = (xs, n = 200) => { const r = []; for (let i = 0; i < xs.length; i += n) r.push(xs.slice(i, i + n)); return r; };
+  async function porIds(tabla, campos, ids, col = 'id', de = 200) {
+    const us = [...new Set(ids.filter(Boolean))]; if (!us.length) return [];
+    const rs = await Promise.all(trozos(us, de).map((t) => window.FIN.sb.from(tabla).select(campos).in(col, t)));
+    return rs.flatMap((r) => r.data || []);
+  }
+  async function abrir({ loc, titulo = 'Etiquetas', documento = '', proveedor = '', articulos = [], activos = [], alGenerar = null }) {
+    if (!window.PRODUCTO_BARRAS) return window.FIN.aviso('No se pudo dibujar el código de barras: recarga la página');
+    if (!articulos.length && !activos.length) return window.FIN.aviso('No hay artículos ni activos para etiquetar');
+    const P = await parametros(loc), empresa = P.empresa?.nombre_comercial || '';
+    const [ps, pr, ub, re] = await Promise.all([
+      porIds('productos', '*', articulos.map((a) => a.producto_id)),
+      porIds('producto_precios', 'producto_id, tipo_precio_id, precio, estado', articulos.map((a) => a.producto_id), 'producto_id', 60),
+      porIds('af_ubicaciones', 'id, nombre', activos.map((a) => a.ubicacion_id)),
+      porIds('af_responsables', 'id, nombre', activos.map((a) => a.responsable_id))
+    ]);
+    const prod = new Map(ps.map((p) => [p.id, p])), nom = (xs, id) => xs.find((x) => x.id === id)?.nombre || '';
+    const precioDe = (id) => { const xs = pr.filter((x) => x.producto_id === id && x.estado !== 'INACTIVO' && Number(x.precio) > 0); return Number((P.tipo_precio_id ? xs.find((x) => x.tipo_precio_id === P.tipo_precio_id) : xs.sort((a, b) => a.tipo_precio_id - b.tipo_precio_id)[0])?.precio) || 0; };
+    const hayInv = articulos.some((a) => !a.omitir), hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' });
+    const F = {
+      ART: articulos.filter((a) => prod.has(a.producto_id)).map((a) => { const p = a.barras ? Object.assign(prod.get(a.producto_id), { codigo_barras: a.barras }) : prod.get(a.producto_id), u = Math.min(MAX, Math.max(1, Math.ceil(Number(a.cantidad) || 1))); return { p, a, u, si: !hayInv || !a.omitir, n: u, caja: u, dato: p.dato_etiqueta || '' }; }),
+      ACT: activos.map((x) => ({ x, si: true, n: 1 }))
+    };
+    const sinCatalogo = articulos.length - F.ART.length;
+    let tipo = F.ART.length ? 'PRODUCTO' : 'ACTIVO', sel = 0, desde = 1;
+    const filas = () => (tipo === 'ACTIVO' ? F.ACT : F.ART), formato = () => P.formatos[tipo];
+    const codigo = (r) => String(tipo === 'ACTIVO' ? r.x.codigo_barras || r.x.codigo : r.p.codigo_barras || '').trim();
+    const cuantas = (r) => (!r.si || !codigo(r) ? 0 : tipo === 'BULTO' ? Math.ceil(r.u / Math.max(1, r.caja)) : r.n);
+    const total = () => filas().reduce((t, r) => t + cuantas(r), 0);
+    const datosDe = (r, i = 0) => (tipo === 'ACTIVO'
+      ? { empresa, nombre: r.x.descripcion, codigo: codigo(r), serie: r.x.serie, marca: [r.x.marca, r.x.modelo].filter(Boolean).join(' '), ubicacion: nom(ub, r.x.ubicacion_id), responsable: nom(re, r.x.responsable_id) }
+      : { empresa, nombre: r.p.nombre, codigo: codigo(r), articulo: r.p.codigo_producto || String(r.p.codigo ?? ''), marca: r.p.marca, lote: r.a.lote, esSerie: r.a.esSerie, fabricacion: r.a.fabricacion, vence: r.a.vence, precio: precioDe(r.p.id),
+        ubicacion: [r.p.estante, r.p.fila, r.p.bloque].filter(Boolean).join('-'), dato: r.dato, documento, proveedor, n: i + 1, de: Math.ceil(r.u / Math.max(1, r.caja)), cantidad: Math.min(r.caja, r.u - i * r.caja) });
+
+    const fondo = document.createElement('div'); fondo.className = 'etq-fondo';
+    document.body.append(fondo);
+    const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla); };
+    const tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+    document.addEventListener('keydown', tecla);
+    const segmento = (t, xs) => (xs.length ? `<button type="button" class="${tipo === t ? 'activo' : ''}" data-tipo="${t}" aria-pressed="${tipo === t}"><i class="ti ${TIPOS[t].icono}" aria-hidden="true"></i> ${TIPOS[t].t}</button>` : '');
+    const venceMarca = (v) => (!v ? '' : v < hoy ? '<span class="etq-mal">Lote vencido</span>' : (new Date(v) - new Date(hoy)) / 864e5 <= 90 ? '<span class="etq-ojo">Vence pronto</span>' : '');
+    function pintar() {
+      const f = formato(), xs = filas(), art = tipo !== 'ACTIVO', sin = art ? xs.filter((r) => !codigo(r)).length : 0, caja = tipo === 'BULTO', dato = art && !caja && f.datos.includes('dato');
+      if (sel >= xs.length) sel = 0;
+      fondo.innerHTML = `<div class="etq-caja" role="dialog" aria-modal="true" aria-label="Imprimir etiquetas">
+        <header><i class="ti ti-barcode" aria-hidden="true"></i><div><small>${esc(titulo)}</small><h2>Imprimir etiquetas</h2></div>
+          <div class="etq-seg">${segmento('PRODUCTO', F.ART)}${segmento('BULTO', F.ART)}${segmento('ACTIVO', F.ACT)}</div>
+          <button type="button" class="icono-boton" data-x aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+        <div class="etq-cuerpo"><div class="etq-izq">
+          <div class="etq-barra">${art && !caja ? '<button type="button" class="boton secundario-sm" data-por="u">Una por unidad</button><button type="button" class="boton secundario-sm" data-por="1">Una por artículo</button>' : ''}
+            ${sin && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-generar title="Asigna el código interno de la empresa a los artículos que no tienen"><i class="ti ti-barcode" aria-hidden="true"></i> Generar códigos faltantes (${sin})</button>` : ''}
+            ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
+          <div class="etq-tabla"><table><thead><tr><th><input type="checkbox" data-todas ${xs.every((r) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th><th>Código de barras</th><th>Lote o serie</th><th>Vence</th>${dato ? '<th>Dato del artículo</th>' : ''}<th class="num">Cantidad</th>${caja ? '<th class="num">Unidades por caja</th>' : ''}` : '<th>Activo</th><th>Código de barras</th><th>Serie</th><th>Ubicación</th>'}<th class="num">Etiquetas</th></tr></thead><tbody>
+            ${xs.map((r, i) => { const c = codigo(r); return `<tr data-f="${i}" class="${i === sel ? 'actual' : ''} ${c ? '' : 'sin'}"><td><input type="checkbox" data-si ${r.si && c ? 'checked' : ''} ${c ? '' : 'disabled'} aria-label="Incluir"></td>
+              ${art ? `<td title="${esc(r.p.nombre)}">${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}<td class="num">${cant(r.a.cantidad)}</td>${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
+                : `<td title="${esc(r.x.descripcion || '')}">${esc(r.x.codigo)} · ${esc(r.x.descripcion || '')}</td><td>${esc(c)}</td><td>${esc(r.x.serie || '')}</td><td>${esc(nom(ub, r.x.ubicacion_id))}</td>`}
+              <td class="num">${caja ? `<b data-nc>${cuantas(r)}</b>` : `<input type="number" min="0" max="${MAX}" step="1" data-n value="${r.n}" ${c ? '' : 'disabled'} aria-label="Etiquetas">`}</td></tr>`; }).join('')}</tbody></table></div></div>
+          <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p>
+            <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? `Hoja carta · ${cabida(f).c * cabida(f).r} por hoja` : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
+            ${f.papel === 'CARTA' ? `<label class="campo"><span>Empezar en la etiqueta</span><input type="number" min="1" max="${cabida(f).c * cabida(f).r}" data-desde value="${desde}" title="Para aprovechar una hoja ya empezada"></label>` : ''}
+            <p class="etq-nota">Al imprimir elige la impresora, sin márgenes y a escala 100 %. La medida se cambia en Inventarios › Catálogos › Parámetros módulo.</p>${P.falta ? '<p class="etq-nota">Se usa la medida propuesta: falta ejecutar en Supabase el script 612.</p>' : ''}</aside></div>
+        <footer><span data-total aria-live="polite"></span><button type="button" class="boton secundario-sm" data-x>Cancelar</button><button type="button" class="boton primario-sm" data-imprimir><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></footer></div>`;
+      refrescar();
+    }
+    function refrescar() {
+      const r = filas()[sel], f = formato(), t = total(), c = f.papel === 'CARTA' ? cabida(f) : null;
+      if (r) { const x = muestra(fondo.querySelector('[data-muestra]'), tipo, f, datosDe(r), 250, 200); fondo.querySelector('[data-estrecha]').textContent = x.estrecha ? 'El código es largo para esta medida: usa una etiqueta más ancha para que el lector lo lea.' : ''; }
+      fondo.querySelector('[data-total]').innerHTML = `<b>${cant(t)}</b> etiqueta(s)${c && t ? ` · ${Math.ceil((t + desde - 1) / (c.c * c.r))} hoja(s)` : ''}`;
+      fondo.querySelector('[data-imprimir]').disabled = !t || t > MAX;
+      if (t > MAX) fondo.querySelector('[data-total]').insertAdjacentHTML('beforeend', ` <span class="etq-mal">Máximo ${cant(MAX)} por impresión</span>`);
+    }
+    async function generar(b) {
+      const xs = [...new Map(F.ART.filter((r) => !String(r.p.codigo_barras || '').trim()).map((r) => [r.p.id, r.p])).values()];
+      if (!confirm(`Se asignará el código de barras interno de la empresa a ${xs.length} artículo(s) del catálogo. ¿Continuar?`)) return;
+      b.disabled = true;
+      for (const p of xs) {
+        const c = await window.FIN.sb.rpc('producto_codigo_barras_interno', { p_localidad: loc, p_codigo: p.codigo });
+        const u = c.error || !c.data ? c : await window.FIN.sb.from('productos').update({ codigo_barras: c.data }).eq('id', p.id);
+        if (u.error || !c.data) { window.FIN.aviso(window.UI.traducirError(u.error || { message: 'No se pudo calcular el código' })); break; }
+        p.codigo_barras = c.data; alGenerar?.(p.id, c.data);
+      }
+      pintar();
+    }
+    fondo.addEventListener('click', (e) => {
+      if (e.target === fondo || e.target.closest('[data-x]')) return cerrar();
+      const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; sel = 0; desde = 1; return pintar(); }
+      const p = e.target.closest('[data-por]'); if (p) { F.ART.forEach((r) => { r.n = p.dataset.por === '1' ? 1 : r.u; }); return pintar(); }
+      const g = e.target.closest('[data-generar]'); if (g) return generar(g);
+      if (e.target.closest('[data-imprimir]')) {
+        const xs = filas().flatMap((r) => Array.from({ length: cuantas(r) }, (_, i) => datosDe(r, i)));
+        const venc = tipo === 'ACTIVO' ? 0 : filas().filter((r) => cuantas(r) && r.a.vence && r.a.vence < hoy).length;
+        if (venc && !confirm(`${venc} artículo(s) ya están vencidos. ¿Imprimir sus etiquetas?`)) return;
+        imprimir(tipo, formato(), xs, { desde, titulo: `Etiquetas · ${titulo}` }); return cerrar();
+      }
+      const tr = e.target.closest('tr[data-f]'); if (tr) { sel = Number(tr.dataset.f); fondo.querySelectorAll('tr[data-f]').forEach((x) => x.classList.toggle('actual', x === tr)); refrescar(); }
+    });
+    fondo.addEventListener('input', (e) => {
+      const el = e.target, tr = el.closest('tr[data-f]'), r = tr && filas()[Number(tr.dataset.f)], ent = (m) => Math.min(MAX, Math.max(m, Math.floor(Number(el.value) || 0)));
+      if (el.matches('[data-todas]')) { filas().forEach((x) => { x.si = el.checked; }); fondo.querySelectorAll('[data-si]:not(:disabled)').forEach((x) => { x.checked = el.checked; }); fondo.querySelectorAll('[data-nc]').forEach((x, i) => { x.textContent = cuantas(filas()[i]); }); }
+      else if (el.matches('[data-desde]')) desde = Math.min(Number(el.max), ent(1));
+      else if (r) {
+        if (el.matches('[data-si]')) r.si = el.checked; else if (el.matches('[data-n]')) r.n = ent(0); else if (el.matches('[data-caja]')) r.caja = ent(1); else if (el.matches('[data-dato]')) r.dato = el.value.trim();
+        const nc = tr.querySelector('[data-nc]'); if (nc) nc.textContent = cuantas(r);
+        sel = Number(tr.dataset.f); fondo.querySelectorAll('tr[data-f]').forEach((x) => x.classList.toggle('actual', x === tr));
+      }
+      refrescar();
+    });
+    pintar(); fondo.querySelector('[data-imprimir]').focus();
+  }
+
+  window.ETIQUETAS = { TIPOS, DATOS, MEDIDAS, GIROS, propuesta, completar, parametros, dibujar, muestra, ejemplo, cabida, imprimir, abrir };
+})();

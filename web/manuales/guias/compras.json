@@ -710,7 +710,7 @@
       "Etiquetas",
       "Botón",
       "",
-      "Imprime etiquetas con código de barras (tres por fila: empresa, código, nombre y número de artículo) de los artículos de la lista, respetando la búsqueda."
+      "Abre la ventana de etiquetas con los artículos de la lista (respeta la búsqueda, hasta 1,000): elige cuántas de cada uno. La medida sale de Parámetros módulo › Etiquetas."
      ],
      [
       "Generar códigos",
@@ -1978,14 +1978,18 @@
  "parametros-compras": {
   "puntos": [
    "Parámetros del módulo de compras de la empresa: encargados de compras, pedidos y facturación (con su usuario), quién recibe traslados, la transacción principal de ventas y los avisos por correo.",
-   "Una configuración por empresa: el Super Administrador Global puede elegir cualquier empresa; los demás, solo las empresas a las que tienen acceso (empieza en la empresa conectada)."
+   "Una configuración por empresa: el Super Administrador Global puede elegir cualquier empresa; los demás, solo las empresas a las que tienen acceso (empieza en la empresa conectada).",
+   "Pestaña «Etiquetas»: medida, papel y datos de las etiquetas con código de barras de productos, activos fijos y cajas, propuestos según el giro del negocio (medicamentos, insumos médicos, perecederos, cosméticos, agropecuario, comercio general, ferretería, ropa y tecnología)."
   ],
   "pasos": [
    "Entra a Compras › Catálogos › Generales › Parámetros módulo; se abre la empresa conectada ({empresa}) y, si tienes acceso a varias, puedes cambiarla en «Empresa».",
    "En «Encargados» escribe el nombre del «Encargado de compras», «Encargado de pedidos» y «Encargado de facturación» y elige el «Usuario» de cada uno (si el nombre está vacío se llena con el del usuario).",
    "En «Inventario y ventas» escribe quién «Recibe traslados» y elige la «Transacción principal de ventas».",
    "En «Avisos por correo» escribe los correos de «Orden cotizada» y «Orden autorizada», separados por coma.",
-   "Presiona «Guardar»; «Descartar» deshace los cambios no guardados."
+   "Presiona «Guardar»; «Descartar» deshace los cambios no guardados.",
+   "Abre la pestaña «Etiquetas» y toca el «Giro del negocio»: se proponen la medida y los datos de cada etiqueta. Por ejemplo, medicamentos usa 50 × 25 mm con lote, vencimiento y precio, y ropa usa 40 × 60 mm con talla, color y precio.",
+   "Ajusta «Medida (mm)» (o escribe «Ancho» y «Alto»), el «Papel» (rollo térmico u hoja carta), las etiquetas «Por fila» del rollo y marca los datos que lleva; la vista previa cambia al momento.",
+   "En «Precio que se imprime» elige el tipo de precio de la etiqueta y presiona «Guardar». Las etiquetas de Compras, Productos y servicios, Activos Fijos, Importaciones, Exportaciones y Armar productos usan esta configuración."
   ],
   "elementos": [
    {
@@ -2095,6 +2099,47 @@
       "Texto",
       "bodega@empresa.com",
       "Correos a avisar cuando una orden se autoriza."
+     ]
+    ]
+   },
+   {
+    "grupo": "Etiquetas",
+    "filas": [
+     [
+      "Giro del negocio",
+      "Botones",
+      "Medicamentos y farmacia",
+      "Propone la medida y los datos de las tres etiquetas; después se pueden cambiar."
+     ],
+     [
+      "Precio que se imprime",
+      "Lista",
+      "PÚBLICO",
+      "Tipo de precio que sale en la etiqueta del producto."
+     ],
+     [
+      "Medida (mm)",
+      "Lista",
+      "50 × 25",
+      "Medidas usuales; «Otra medida» permite escribir el ancho (25 a 200) y el alto (20 a 250)."
+     ],
+     [
+      "Papel",
+      "Lista",
+      "Rollo",
+      "Rollo para la impresora térmica (una página por fila) o Carta para hojas adhesivas o para recortar."
+     ],
+     [
+      "Por fila",
+      "Lista",
+      "1",
+      "Cuántas etiquetas trae el rollo a lo ancho; en hoja carta se calcula cuántas caben."
+     ],
+     [
+      "Datos de la etiqueta",
+      "Casillas",
+      "Lote, vencimiento, precio",
+      "Lo que se imprime. El lote y el vencimiento van en la franja negra; si el producto no los tiene, van el código y el precio."
      ]
     ]
    }
@@ -5327,7 +5372,8 @@
    "Pestañas según la clasificación: de bienes (Artículos, Abonos, Contabilidad…) o varias (Compras varias, Detalle contable, Doctos. a liquidar…), más Otras funciones e integración, Órdenes de compra y Listado.",
    "En Artículos, el lector de código de barras y el buscador agregan el producto con su último costo; si ya está en la compra, cada lectura le suma 1. Un código que no existe entra como línea amarilla para crear el producto.",
    "Cada compra tiene un destino: «Mercadería para la venta» (por omisión) o «Activo fijo». En una compra de activo fijo el costo va a la cuenta de activos fijos y, al guardar, se abre la ficha del activo con los datos de la compra para darlo de alta.",
-   "Una retención registrada rebaja el «Saldo» de la compra y aparece como renglón «Retención» en los abonos; la contabilización la saca de la cuenta por pagar y la lleva a la cuenta de retenciones."
+   "Una retención registrada rebaja el «Saldo» de la compra y aparece como renglón «Retención» en los abonos; la contabilización la saca de la cuenta por pagar y la lleva a la cuenta de retenciones.",
+   "La ventana de etiquetas avisa qué artículos no tienen código de barras (un administrador puede generarlos ahí mismo) y cuáles están vencidos o vencen en 90 días. La medida y los datos salen de Parámetros módulo › Etiquetas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Ingreso de compras y elige la «Empresa» ({empresa}).",
@@ -5344,6 +5390,7 @@
    "Si no es de bienes, en «Compras varias» agrega líneas con «Línea» o usa «Usar el detalle como total».",
    "En «Detalle contable» / «Contabilidad» revisa la «Transacción» y la «Cuenta por pagar (proveedor)» y presiona «Contabilizar»; en «Otras funciones, integración» elige la «Forma de pago» y las cuentas de pago.",
    "Presiona «Registrar compra»; en una compra de activo fijo sin activos, se abre en Activos fijos › Altas la ficha del activo con los datos de la compra (cuando ya hay activos, «Dar de alta el activo» u «Otro activo» lo hace mientras quede costo sin IVA por registrar). En las de mercadería sigue «Cargar inventario» (bienes), «Contraseña» de pago y «Generar partida».",
+   "Para etiquetar lo comprado presiona «Etiquetas» (en la banda de botones de «Artículos» o el ícono de código de barras de arriba): cada línea llega con su lote, vencimiento y cantidad. Elige «Productos o artículos», «Cajas y bultos» (escribe las unidades por caja) o «Activos fijos», ajusta cuántas etiquetas quieres y presiona «Imprimir».",
    "La compra queda por pagar en Caja y Bancos (botón «Pagar»); «Anular compra» la deja sin efecto si no tiene pagos.",
    "Para una compra de activo fijo ya registrada, los activos dados de alta aparecen como enlaces (código) bajo el destino y abren la ficha del activo; si quedó costo sin dar de alta, presiona «Dar de alta el activo» (o «Otro activo»)."
   ],

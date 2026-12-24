@@ -1033,6 +1033,79 @@
       });
       document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-buscar]').focus(); pie(); await leer();
     }
+    // Cuenta por pagar o por cobrar de la factura con la retención ya rebajada: cargo, abonos y saldo, renglón por renglón.
+    async function abrirCuenta(k, boton) {
+      const x = delSeg().find((y) => claveDe(y) === k); if (!x) return;
+      const cxp = seg === 'COMPRAS', cuenta = cxp ? 'cuenta por pagar' : 'cuenta por cobrar', ds = x.cargada ? A?.docs.get(x.id) || [] : [];
+      const m = document.createElement('div'); m.className = 'sl-modal';
+      m.innerHTML = `<div class="sl-modal-c sl-det sr-aplica sr-cuenta" role="dialog" aria-modal="true" aria-label="Aplicación en la ${cuenta}">
+        <header><div><small>Retención de ${x.tipo} · aplicación en la ${cuenta}</small><h3>${esc(x.nombre || 'Sin nombre')}</h3></div><strong>${q(x.monto)}</strong></header>
+        <div class="sl-det-t" tabindex="0"><p class="vacio">Consultando la ${cuenta}…</p></div>
+        <footer class="sr-apl-p"><span data-suma></span><button type="button" class="boton secundario-sm" data-m="cerrar">Cerrar</button></footer></div>`;
+      const cuerpo = m.querySelector('.sl-det-t'), pie = m.querySelector('footer');
+      let ir = null;
+      const cerrar = () => { m.remove(); document.removeEventListener('keydown', tecla); boton?.isConnected && boton.focus(); }, tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+      m.addEventListener('click', (e) => {
+        if (e.target === m) return cerrar();
+        const a = e.target.closest('[data-m]')?.dataset.m; if (!a) return;
+        cerrar();
+        if (a === 'aplicar') return abrirAplicar(x.id, boton);
+        if (a === 'estado') { try { sessionStorage.setItem('estado-cuenta', JSON.stringify(ir)); } catch { /* sin almacenamiento */ } location.hash = cxp ? '#/compras/cxp-estado' : '#/facturacion/cxc-estado'; }
+      });
+      document.addEventListener('keydown', tecla); document.body.appendChild(m); m.querySelector('[data-m=cerrar]').focus();
+      try {
+        const ok = (r) => { if (r.error) throw r.error; return r.data || []; };
+        let ids = [...new Set(cxp ? (x.cargada ? ds.map((d) => d.compra_id) : [x.compraId]) : ds.map((d) => d.factura_id))].filter(Boolean);
+        if (x.reciboId) ids = [...new Set(ok(await sb.from('factura_venta_pagos').select('factura_id').eq('recibo_id', x.reciboId)).map((p) => p.factura_id))];
+        if (!ids.length) {
+          cuerpo.innerHTML = `<p class="srm-vacio"><i class="ti ti-link-off" aria-hidden="true"></i>${x.reciboId ? 'El recibo de esta retención no tiene facturas aplicadas.' : A?.falta ? 'Falta ejecutar en Supabase el script 609.' : `Esta retención todavía no rebaja ninguna ${cuenta}: elige su factura para aplicarla.`}</p>`;
+          if (x.cargada && ctx.admin && !A?.falta) pie.insertAdjacentHTML('beforeend', '<button type="button" class="boton primario-sm" data-m="aplicar"><i class="ti ti-link" aria-hidden="true"></i> Aplicar a factura</button>');
+          return;
+        }
+        // Renglones: { fecha, tipo, doc, cargo, abono, ret } (ret: es la retención elegida).
+        let cs;
+        if (cxp) {
+          const [c, ab] = await Promise.all([sb.from('compras_saldo').select('*').in('id', ids), sb.from('compra_abonos').select('compra_id, fecha, valor, origen, documento').in('compra_id', ids).order('fecha')]);
+          const abonos = ok(ab);
+          cs = ok(c).map((d) => {
+            const desc = r2(num(d.valor_total) - num(d.neto));
+            return { doc: [d.serie, d.documento].filter(Boolean).join('-') || `Compra ${d.numero}`, sub: `Compra No. ${d.numero}`, moneda: d.moneda_id, fecha: d.fecha_documento, vence: d.fecha_vencimiento, saldo: num(d.pendiente), key: d.proveedor_id ? `P${d.proveedor_id}` : `N${(d.nit || '').toUpperCase()}`, tot: num(d.retencion_total),
+              movs: [{ fecha: d.fecha_documento, tipo: 'Compra', doc: `Compra No. ${d.numero}`, cargo: num(d.valor_total), abono: 0 }, ...(Math.abs(desc) > 0.004 ? [{ fecha: d.fecha_documento, tipo: 'Notas y descuentos', doc: '', cargo: desc < 0 ? -desc : 0, abono: desc > 0 ? desc : 0 }] : []),
+                ...abonos.filter((a) => a.compra_id === d.id).map((a) => ({ fecha: a.fecha, tipo: a.origen === 'RETENCIÓN' ? 'Retención' : a.origen.charAt(0) + a.origen.slice(1).toLowerCase(), doc: a.documento || '', cargo: 0, abono: num(a.valor), ret: a.origen === 'RETENCIÓN' }))] };
+          });
+        } else {
+          const [c, pg, nt] = await Promise.all([sb.from('facturas_venta').select('*').in('id', ids), sb.from('factura_venta_pagos').select('*, recibos_venta(serie, numero, clase)').in('factura_id', ids).order('fecha'), sb.from('notas_venta').select('factura_id, tipo, serie, numero_dte, numero, fecha_emision, valor').in('factura_id', ids).neq('estado', 'ANULADA')]);
+          const pagos = ok(pg), notas = ok(nt), misDocs = new Set(ds.map((d) => d.id));
+          const codigos = ok(c).filter((d) => !d.cliente_id && d.cliente_codigo != null).map((d) => d.cliente_codigo);
+          const cli = codigos.length ? ok(await sb.from('clientes').select('id, codigo').eq('localidad_id', ctx.sel.loc).in('codigo', codigos)) : [];
+          cs = ok(c).map((d) => {
+            const f0 = diaLocal(d.fecha_emision), idc = d.cliente_id || cli.find((y) => String(y.codigo) === String(d.cliente_codigo))?.id, enFac = num(x.tipo === 'IVA' ? d.monto_retencion_iva : d.monto_retencion_isr), mios = pagos.filter((p) => p.factura_id === d.id);
+            const propio = (p) => (x.reciboId ? p.recibo_id === x.reciboId : misDocs.has(p.retencion_doc_id));
+            const hay = mios.some(propio);
+            return { doc: [d.serie, d.numero_dte].filter(Boolean).join('-') || `Interna ${d.numero}`, sub: `Factura interna ${d.numero}`, moneda: d.moneda_id, fecha: f0, vence: d.fecha_cobro, saldo: num(d.saldo), key: idc ? `C${idc}` : `N${(d.nit || 'CF').toUpperCase()}`,
+              movs: [{ fecha: f0, tipo: 'Factura', doc: '', cargo: num(d.total), abono: 0 },
+                ...[['IVA', d.monto_retencion_iva], ['ISR', d.monto_retencion_isr]].filter(([, v]) => num(v) > 0).map(([t, v]) => ({ fecha: f0, tipo: 'Retención', doc: `${t} registrado en la factura`, cargo: 0, abono: num(v), ret: t === x.tipo && !hay && enFac > 0 })),
+                ...notas.filter((n) => n.factura_id === d.id).map((n) => ({ fecha: diaLocal(n.fecha_emision), tipo: n.tipo === 'DÉBITO' ? 'Nota de débito' : 'Nota de crédito', doc: n.serie ? `${n.serie}-${n.numero_dte || ''}` : String(n.numero ?? ''), cargo: n.tipo === 'DÉBITO' ? num(n.valor) : 0, abono: n.tipo === 'DÉBITO' ? 0 : num(n.valor) })),
+                ...mios.map((p) => ({ fecha: diaLocal(p.fecha), tipo: p.recibos_venta ? (p.recibos_venta.clase === 'RETENCIÓN' ? 'Recibo de retención' : 'Recibo') : p.forma === 'RETENCIÓN' ? 'Retención' : 'Cobro', doc: p.recibos_venta ? [p.recibos_venta.serie, p.recibos_venta.numero].filter(Boolean).join('-') : p.documento || '', cargo: 0, abono: num(p.valor), ret: propio(p) }))] };
+          });
+        }
+        if (!m.isConnected) return;
+        const sim = (id) => { const y = ctx.moneda(id); return y?.iso && y.iso !== 'GTQ' ? `${y.simbolo || '$'} ` : 'Q '; };
+        cuerpo.innerHTML = cs.map((d) => {
+          d.movs.sort((a, b) => (b.cargo > 0) - (a.cargo > 0) || String(a.fecha).localeCompare(String(b.fecha)));
+          let s = 0; const hay = d.movs.some((y) => y.ret), S = sim(d.moneda);
+          const filas = d.movs.map((y) => { s = r2(s + y.cargo - y.abono); return `<tr class="${y.ret ? 'sr-cta-r' : ''}"><td>${y.fecha ? esc(fmt.fechaDia(y.fecha)) : ''}</td><td>${esc(y.tipo)}${y.ret ? `<em>${cxp && Math.abs(y.abono - x.monto) > 0.01 && S === 'Q ' ? 'Rebaja de esta factura' : 'Esta retención'}</em>` : ''}</td><td title="${esc(y.doc)}">${esc(y.doc)}</td><td class="num">${y.cargo ? fmt.monto(y.cargo) : ''}</td><td class="num">${y.abono ? fmt.monto(y.abono) : ''}</td><td class="num">${fmt.monto(s)}</td></tr>`; }).join('');
+          return `<section class="sr-cta"><header><div><small>${esc(d.sub)}${d.vence ? ` · vence ${esc(fmt.fechaDia(d.vence))}` : ''}</small><b>${esc(d.doc)}</b></div><div class="num"><small>Saldo pendiente hoy</small><b>${S}${fmt.monto(d.saldo)}</b></div></header>
+            ${hay ? '' : `<p class="srm-av"><i class="ti ti-alert-triangle" aria-hidden="true"></i> La retención no rebajó esta factura: ya no tenía saldo o ya tenía rebajada la misma retención.</p>`}
+            <table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Documento</th><th class="num">Cargos</th><th class="num">Abonos</th><th class="num">Saldo</th></tr></thead><tbody>${filas}</tbody></table></section>`;
+        }).join('') || `<p class="srm-vacio">No se encontró la factura.</p>`;
+        if (cs.length) {
+          const h = fmt.hoy(); ir = { clave: cxp ? 'CXP' : 'CXC', loc: ctx.sel.loc, key: cs[0].key, desde: cs.map((d) => String(d.fecha).slice(0, 10)).sort()[0], hasta: h };
+          if (cs.some((d) => d.movs.some((y) => y.ret))) pie.querySelector('[data-suma]').textContent = 'Los renglones resaltados son lo que rebajó la retención.';
+          pie.insertAdjacentHTML('beforeend', `<button type="button" class="boton primario-sm" data-m="estado"><i class="ti ti-file-invoice" aria-hidden="true"></i> ${cxp ? 'Estado de cuenta del proveedor' : 'Estado de cuenta del cliente'}</button>`);
+        }
+      } catch (e) { cuerpo.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; }
+    }
     // Contabilización de cada retención: transacción de su documento, cuentas del detalle contable y partida de la constancia.
     async function leerContabilizacion() {
       Q = { compras: new Map(), facturas: new Map(), recibos: new Map(), partidas: new Map(), deDoc: new Map(), trans: new Map() };
@@ -1114,7 +1187,7 @@
         return `<section class="srm-as"><header><div><small>${a.constancia ? 'Partida de la constancia' : 'Asiento contable'}${as.length > 1 ? ` · ${esc(a.doc || '')}` : ''}</small><b>${a.trans ? `Transacción ${esc(String(a.trans.numero))}${a.trans.descripcion ? ` · ${esc(a.trans.descripcion)}` : ''}` : 'Sin transacción'}</b></div><span>${a.partida ? `Partida ${esc(a.partida)}` : 'Sin partida'}</span></header>
           ${a.lineas.length ? `<table><thead><tr><th>Cuenta</th><th>Nombre de la cuenta</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${a.lineas.map((l) => `<tr class="${l === a.ret ? 'srm-l' : ''}"><td>${esc(l.codigo || '—')}</td><td>${esc(l.cuenta)}${l === a.ret ? `<em>Retención de ${x.tipo}</em>` : ''}</td><td class="num">${l.debe ? fmt.monto(l.debe) : ''}</td><td class="num">${l.haber ? fmt.monto(l.haber) : ''}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>Total${Math.abs(d - h) > 0.01 ? ' <em class="pc-rojo">No cuadra</em>' : ''}</td><td class="num">${fmt.monto(d)}</td><td class="num">${fmt.monto(h)}</td></tr></tfoot></table>`
             : pl.length ? `<p>${esc(a.nota)}. Estas son las cuentas de su transacción:</p><table><thead><tr><th>Cuenta</th><th>Nombre de la cuenta</th><th>Lado</th></tr></thead><tbody>${pl.slice().sort((p, z) => p.linea - z.linea).map((l) => `<tr><td>${esc(l.cuentas?.codigo || '—')}</td><td>${esc(l.cuentas?.nombre || '')}</td><td>${l.naturaleza === 'D' ? 'Debe' : 'Haber'}</td></tr>`).join('')}</tbody></table>` : `<p>${esc(a.nota || 'Sin detalle contable')}.</p>`}</section>`; };
-      const acc = [x.ruta ? `<button type="button" class="boton secundario-sm" data-ver-arch="${esc(x.ruta)}" data-nombre="${esc(x.archivo || '')}"><i class="ti ti-file-text" aria-hidden="true"></i> Ver constancia</button>` : '',
+      const acc = [`<button type="button" class="boton secundario-sm" data-cuenta="${esc(claveDe(x))}" title="Muestra cómo la retención rebaja el saldo de la factura"><i class="ti ti-receipt-refund" aria-hidden="true"></i> ${cxp ? 'Ver en cuenta por pagar' : 'Ver en cuenta por cobrar'}</button>`, x.ruta ? `<button type="button" class="boton secundario-sm" data-ver-arch="${esc(x.ruta)}" data-nombre="${esc(x.archivo || '')}"><i class="ti ti-file-text" aria-hidden="true"></i> Ver constancia</button>` : '',
         b?.abre && ctx.admin ? `<button type="button" class="boton ${c.t === 'Por aplicar' ? 'primario-sm' : 'secundario-sm'}" data-aplicar="${x.id}"><i class="ti ti-link" aria-hidden="true"></i> ${ds.length ? 'Cambiar factura' : 'Aplicar a factura'}</button>` : '',
         c.c === 'mal' && x.cargada && ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="contabilizar"><i class="ti ti-notebook" aria-hidden="true"></i> Contabilizar</button>' : ''].join('');
       return `<header class="srm-cab"><div><small>${cxp ? 'Proveedor' : 'Cliente'}${x.nit ? ` · NIT ${esc(x.nit)}` : ''}</small><h3>${esc(x.nombre || 'Sin nombre')}</h3></div><div class="srm-acc">${acc}</div></header>
@@ -1354,6 +1427,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       const sl = e.target.closest('[data-sel]'); if (sl) return elegir(sl.dataset.sel);
       const rf = e.target.closest('[data-rfil]'); if (rf) { soloRev = rf.dataset.rfil === 'rev'; pintar(); return cont.querySelector(`[data-rfil="${rf.dataset.rfil}"]`)?.focus(); }
       if (e.target.closest('[data-agrupa]')) { agrupa = !agrupa; localStorage.setItem('sat-ret-agrupa', agrupa ? 'si' : 'no'); pintar(); return cont.querySelector('[data-agrupa]')?.focus(); }
+      const vc = e.target.closest('[data-cuenta]'); if (vc) return abrirCuenta(vc.dataset.cuenta, vc);
       const ap = e.target.closest('[data-aplicar]'); if (ap) return abrirAplicar(Number(ap.dataset.aplicar), ap);
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgR(), ex.dataset.exp);
       const bt = e.target.closest('[data-tipo]'); if (bt) { f.tipo = bt.dataset.tipo; cont.querySelectorAll('[data-tipo]').forEach((b) => { b.classList.toggle('on', b === bt); b.setAttribute('aria-pressed', b === bt); }); return pintar(); }

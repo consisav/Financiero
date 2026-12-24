@@ -203,27 +203,13 @@
 
     // ---------- Etiquetas de código de barras ----------
     function imprimirEtiquetas(items) {
-      const xs = items.filter((x) => x.p && String(x.p.codigo_barras || '').trim() && x.n > 0);
-      if (!xs.length) return window.FIN.aviso('Ningún producto vinculado tiene código de barras: genéralo en Ventas › Productos y servicios');
-      if (!window.PRODUCTO_BARRAS) return window.FIN.aviso('No se pudo dibujar el código de barras: recarga la página');
-      const emp = ctx.localidad(ctx.sel.loc), total = xs.reduce((t, x) => t + x.n, 0);
-      const una = (p) => { const bc = String(p.codigo_barras).trim().toUpperCase(); return `<div class="cb-e"><small>${esc(emp?.nombre_comercial || '')}</small>${window.PRODUCTO_BARRAS.svg(bc, 44)}<b>${esc(bc)}</b><span>${esc(p.nombre)}</span><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''}</small></div>`; };
-      window.BANCOS.imprimir('Etiquetas de código de barras', `<h1>Etiquetas de código de barras</h1><h2>${esc(empresaDe(ctx))} · Exportación No. ${actual.numero} · ${esc(actual.cliente_nombre)} · ${total} etiqueta(s)</h2>
-        <style>.cb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cb-e{border:1px solid #333;border-radius:5px;padding:6px 8px;text-align:center;break-inside:avoid}.cb-e svg{max-width:100%;height:44px}.cb-e b{display:block;font-size:12px;letter-spacing:.12em}.cb-e span{display:block;font-size:10.5px;line-height:1.2;margin-top:2px}.cb-e small{display:block;font-size:9px;color:#555}</style>
-        <div class="cb-g">${xs.map((x) => Array.from({ length: x.n }, () => una(x.p)).join('')).join('')}</div>`);
+      const xs = items.filter((x) => x.p);
+      if (!xs.length) return window.FIN.aviso('Vincula primero los productos de las líneas');
+      window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: `Exportación No. ${actual.numero} · ${actual.cliente_nombre}`, documento: `Exportación ${actual.numero}`, articulos: xs.map((x) => ({ producto_id: x.p.id, cantidad: x.n })), alGenerar: (id, c) => { const p = B.productos.find((y) => y.id === id); if (p) p.codigo_barras = c; } });
     }
     const unidades = (l) => Math.max(1, Math.round(num(l?.cantidad) || 1));
-    function etiquetasLinea(l, p) {
-      if (!p?.codigo_barras) return window.FIN.aviso(p ? 'El producto no tiene código de barras: genéralo en Ventas › Productos y servicios' : 'Vincula el producto del inventario');
-      const r = prompt(`Etiquetas de «${p.nombre}» (${String(p.codigo_barras).trim()}).\n\n¿Cuántas etiquetas?`, String(unidades(l)));
-      const n = Math.min(500, Math.max(0, Math.round(num(r)))); if (n) imprimirEtiquetas([{ p, n }]);
-    }
-    function etiquetasTodas(items) {
-      const con = items.filter((x) => x.p?.codigo_barras), total = con.reduce((t, x) => t + x.n, 0);
-      if (!con.length) return imprimirEtiquetas([]);
-      if (!confirm(`Se imprimirán ${total} etiqueta(s): una por cada unidad de ${con.length} producto(s).${items.length - con.length ? `\n${items.length - con.length} línea(s) sin producto o sin código de barras quedan fuera.` : ''}`)) return;
-      imprimirEtiquetas(con);
-    }
+    function etiquetasLinea(l, p) { return p ? imprimirEtiquetas([{ p, n: unidades(l) }]) : window.FIN.aviso('Vincula el producto del inventario'); }
+    const etiquetasTodas = imprimirEtiquetas;
 
     // ---------- Encabezado ----------
     const opt = (lst, sel, val, txt, vacio = true) => `${vacio ? '<option value="">—</option>' : ''}${lst.map((x) => `<option value="${x[val]}" ${String(sel ?? '') === String(x[val]) ? 'selected' : ''}>${esc(txt(x))}</option>`).join('')}`;

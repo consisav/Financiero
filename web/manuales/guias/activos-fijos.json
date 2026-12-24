@@ -1523,7 +1523,7 @@
       "Etiquetas",
       "Botón",
       "",
-      "Imprime las etiquetas con código de barras (Code 39) de los activos de la lista."
+      "Abre la ventana de etiquetas con los activos de la lista (código de barras Code 39 y franja «ACTIVO FIJO · NO REMOVER»); la medida sale de Inventarios › Parámetros módulo › Etiquetas."
      ],
      [
       "Cargar Excel o PDF",

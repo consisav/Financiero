@@ -992,7 +992,7 @@
       "Etiquetas",
       "Botón",
       "",
-      "Imprime etiquetas con código de barras (tres por fila: empresa, código, nombre y número de artículo) de los artículos de la lista, respetando la búsqueda."
+      "Abre la ventana de etiquetas con los artículos de la lista (respeta la búsqueda, hasta 1,000): elige cuántas de cada uno. La medida sale de Parámetros módulo › Etiquetas."
      ],
      [
       "Generar códigos",
@@ -1552,7 +1552,8 @@
  },
  "parametros-compras": {
   "puntos": [
-   "Parámetros del módulo de compras de la empresa: encargados de compras, pedidos y facturación (con su usuario), quién recibe traslados, la transacción principal de ventas, la transacción de compras para la Carga SAT y los avisos por correo."
+   "Parámetros del módulo de compras de la empresa: encargados de compras, pedidos y facturación (con su usuario), quién recibe traslados, la transacción principal de ventas, la transacción de compras para la Carga SAT y los avisos por correo.",
+   "Pestaña «Etiquetas»: medida, papel y datos de las etiquetas con código de barras de productos, activos fijos y cajas, propuestos según el giro del negocio (medicamentos, insumos médicos, perecederos, cosméticos, agropecuario, comercio general, ferretería, ropa y tecnología)."
   ],
   "pasos": [
    "Entra a Inventarios › Catálogos › Generales › Parámetros módulo.",
@@ -1562,7 +1563,10 @@
    "Elige la «Transacción principal de ventas».",
    "Elige la «Transacción de compras · Carga SAT»: la transacción contable con la que la Carga SAT contabiliza las facturas de compras de un proveedor que no tiene transacción ni compras anteriores (salen primero las de compras y gastos; «— Sin transacción —» la deja sin definir).",
    "En «Avisos por correo» escribe los correos de «Orden cotizada» y «Orden autorizada», separados por coma.",
-   "Presiona «Guardar» («Descartar» deshace los cambios)."
+   "Presiona «Guardar» («Descartar» deshace los cambios).",
+   "Abre la pestaña «Etiquetas» y toca el «Giro del negocio»: se proponen la medida y los datos de cada etiqueta. Por ejemplo, medicamentos usa 50 × 25 mm con lote, vencimiento y precio, y ropa usa 40 × 60 mm con talla, color y precio.",
+   "Ajusta «Medida (mm)» (o escribe «Ancho» y «Alto»), el «Papel» (rollo térmico u hoja carta), las etiquetas «Por fila» del rollo y marca los datos que lleva; la vista previa cambia al momento.",
+   "En «Precio que se imprime» elige el tipo de precio de la etiqueta y presiona «Guardar». Las etiquetas de Compras, Productos y servicios, Activos Fijos, Importaciones, Exportaciones y Armar productos usan esta configuración."
   ],
   "elementos": [
    {
@@ -1672,6 +1676,47 @@
       "Texto",
       "bodega@empresa.com",
       "A quién se avisa cuando una orden se autoriza."
+     ]
+    ]
+   },
+   {
+    "grupo": "Etiquetas",
+    "filas": [
+     [
+      "Giro del negocio",
+      "Botones",
+      "Medicamentos y farmacia",
+      "Propone la medida y los datos de las tres etiquetas; después se pueden cambiar."
+     ],
+     [
+      "Precio que se imprime",
+      "Lista",
+      "PÚBLICO",
+      "Tipo de precio que sale en la etiqueta del producto."
+     ],
+     [
+      "Medida (mm)",
+      "Lista",
+      "50 × 25",
+      "Medidas usuales; «Otra medida» permite escribir el ancho (25 a 200) y el alto (20 a 250)."
+     ],
+     [
+      "Papel",
+      "Lista",
+      "Rollo",
+      "Rollo para la impresora térmica (una página por fila) o Carta para hojas adhesivas o para recortar."
+     ],
+     [
+      "Por fila",
+      "Lista",
+      "1",
+      "Cuántas etiquetas trae el rollo a lo ancho; en hoja carta se calcula cuántas caben."
+     ],
+     [
+      "Datos de la etiqueta",
+      "Casillas",
+      "Lote, vencimiento, precio",
+      "Lo que se imprime. El lote y el vencimiento van en la franja negra; si el producto no los tiene, van el código y el precio."
      ]
     ]
    }
@@ -9806,7 +9851,7 @@
       "Etiqueta",
       "Botón",
       "",
-      "Pide cuántas etiquetas y las imprime con el código de barras del producto armado."
+      "Abre la ventana de etiquetas con el producto armado y la cantidad armada."
      ]
     ]
    },

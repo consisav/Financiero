@@ -11050,3 +11050,39 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
   .mm-dia:not(.mm-t-portada):not(.mm-t-concepto) .mm-cuerpo { font-size: 14px; line-height: 1.4; } .mm-dia .mm-cuerpo li { margin: 5px 0; } .mm-dia .mm-tabla td { padding: 4px 10px; } .mm-dia .mm-tabla th { padding: 5px 10px; } .mm-dia .mm-tabla { font-size: 13.5px; }
   .mm-faq details { margin: 4px 0; padding: 5px 12px; } .mm-faq summary { font-size: 14px; } .mm-faq p { margin: 3px 0 0; font-size: 13.5px; } .mm-faq-ir { margin-top: 0; }
 }
+
+/* Retenciones: aplicación en la cuenta por pagar o por cobrar */
+.sr-cuenta .sl-det-t { min-height: 200px; } .sr-cta + .sr-cta { border-top: 8px solid var(--fondo); }
+.sr-cta > header { display: flex; justify-content: space-between !important; align-items: end; padding: 9px 14px !important; } .sr-cta > header b { font-size: 15px; }
+.sl-det-t tr.sr-cta-r td { background: color-mix(in srgb, var(--acento) 12%, transparent); font-weight: 600; } .sr-cta-r em { margin-left: 8px; font-style: normal; font-size: 11px; color: var(--acento); }
+.srm-acc { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Etiquetas con código de barras: parámetros por empresa y ventana de impresión (script 612) */
+.pcm-secs { display: flex; gap: 6px; margin-top: 12px; border-bottom: 1px solid var(--borde); }
+.pcm-secs button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--suave); cursor: pointer; }
+.pcm-secs button[aria-selected=true] { color: var(--m-t, var(--acento)); border-color: currentColor; }
+.pcm-giro { display: flex; align-items: center; gap: 16px; margin: 12px 0; } .pcm-giro > div:first-child { flex: 0 0 210px; } .pcm-giro small { display: block; font-size: 11.5px; line-height: 1.35; color: var(--suave); }
+.pcm-giros { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 6px; } .pcm-giro > .campo { flex: 0 0 200px; margin: 0; }
+.pcm-ets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 10px; } .pcm-et { gap: 8px; padding: 12px 14px; }
+.etq-lienzo { display: grid; place-items: center; min-height: 206px; padding: 8px; border-radius: 10px; background: var(--fondo); }
+.etq-ojo { margin: 0; font-size: 12px; color: var(--ambar-t); } .etq-ojo:empty { display: none; } .etq-mal { font-size: 12px; font-weight: 600; color: #b91c1c; }
+.pcm-et-m { display: grid; grid-template-columns: 1.35fr .8fr .8fr 1.3fr .8fr; gap: 8px; } .pcm-et-m :is(input, select) { width: 100%; min-width: 0; }
+.pcm-et-d { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 10px; font-size: 12.5px; } .pcm-et-d label { display: flex; align-items: center; gap: 6px; }
+.etq-fondo { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgb(15 23 42 / .45); }
+.etq-caja { display: flex; flex-direction: column; width: min(1500px, 97vw); height: min(780px, 92vh); border-radius: 14px; background: var(--panel, #fff); box-shadow: 0 24px 60px rgb(0 0 0 / .28); overflow: hidden; }
+.etq-caja > header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--borde); } .etq-caja > header > .ti { font-size: 24px; color: var(--acento); }
+.etq-caja > header > div:nth-child(2) { flex: 1 1 auto; min-width: 0; } .etq-caja h2 { margin: 0; font-size: 17px; } .etq-caja header small { display: block; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; color: var(--suave); }
+.etq-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--fondo); } .etq-seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--suave); cursor: pointer; }
+.etq-seg .activo { background: var(--panel, #fff); color: var(--acento); box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
+.etq-cuerpo { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; } .etq-izq { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.etq-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 14px; } .etq-barra:empty { display: none; }
+.etq-tabla { flex: 1 1 0; min-height: 0; overflow: auto; border-top: 1px solid var(--borde); scrollbar-width: thin; } .etq-tabla table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.etq-tabla th { position: sticky; top: 0; z-index: 1; padding: 7px 8px; border-bottom: 1px solid var(--borde); background: var(--fondo); font-size: 11px; text-align: left; white-space: nowrap; color: var(--suave); }
+.etq-tabla td { max-width: 260px; padding: 5px 8px; border-bottom: 1px solid color-mix(in srgb, var(--borde) 55%, transparent); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .etq-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.etq-tabla tr.actual td { background: color-mix(in srgb, var(--acento) 9%, transparent); } .etq-tabla tr.sin td { color: var(--suave); }
+.etq-tabla input:not([type=checkbox]) { height: 27px; box-sizing: border-box; padding: 0 7px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel, #fff); color: inherit; font: inherit; } .etq-tabla input[type=number] { width: 74px; text-align: right; } .etq-tabla [data-dato] { width: 170px; }
+.etq-cuerpo aside { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-left: 1px solid var(--borde); overflow: auto; font-size: 13px; } .etq-cuerpo dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; } .etq-cuerpo dt { color: var(--suave); } .etq-cuerpo dd { margin: 0; font-weight: 600; text-align: right; }
+.etq-nota { margin: 0; font-size: 12px; line-height: 1.45; color: var(--suave); }
+.etq-caja > footer { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--borde); } .etq-caja > footer > span { margin-right: auto; font-size: 13.5px; } .etq-caja > footer b { font-size: 17px; }
+@media (max-width: 1100px) { .pcm-ets { grid-template-columns: 1fr; } .pcm-giro { flex-wrap: wrap; } }
+@media (max-width: 800px) { .etq-caja > header { flex-wrap: wrap; } .etq-cuerpo { grid-template-columns: 1fr; overflow: auto; } .etq-izq { min-height: 260px; } .etq-cuerpo aside { border-left: 0; border-top: 1px solid var(--borde); } }

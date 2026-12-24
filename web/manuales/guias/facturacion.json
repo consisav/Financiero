@@ -1640,7 +1640,7 @@
    "Escribe la ubicación: «Estante», «Fila» y «Bloque».",
    "En la pestaña «Precios» escribe el precio de cada tipo de precio activo (vacío = el calculado; en los de Precio fijo hay que escribirlo); en «Otros proveedores» agrega proveedores con «Proveedor» (sin repetir); en «Imagen» elige la foto (PNG, JPG o WebP hasta 5 MB).",
    "Presiona «Crear artículo» (o «Guardar»).",
-   "«Etiqueta» imprime la etiqueta del artículo abierto; «Etiquetas» imprime las de todos los artículos de la lista (con su búsqueda) en tres columnas; «Generar códigos» (administrador) pone el código interno a los artículos que no tienen.",
+   "«Etiqueta» abre la ventana de etiquetas con el artículo abierto y «Etiquetas» con los de la lista (con su búsqueda): elige cuántas y presiona «Imprimir». «Generar códigos» (administrador) pone el código interno a los artículos que no tienen.",
    "«Imprimir» saca el catálogo en el «Formato» elegido (PDF o EXCEL)."
   ],
   "campos": [
@@ -2117,7 +2117,7 @@
    "Revisa el «Precio de venta por unidad» de cada tipo de precio activo: propone la suma de (por unidad × precio del componente en ese tipo), o el precio actual si el producto ya existe; corrígelo si hace falta y mira el margen (en rojo si es negativo). El ícono de alerta indica componentes sin precio en ese tipo.",
    "Presiona «Armar producto» (o «Confirmar ingreso y despacho» si es un producto existente) y acepta la confirmación con el detalle: se crea el producto (nombre en mayúsculas, con su código de barras interno) o se actualiza su costo, salen los componentes (Despacho Unificación Producto), entra el armado (Ingreso Armado de Producto) y se guardan sus precios.",
    "El armado queda en «Armados registrados» con su número, fecha y hora, usuario, bodega, unidades, costos y estado (Vigente o Anulado). El ícono «Anular» pide el motivo y devuelve los componentes a la bodega y saca el producto armado (el producto y sus precios se conservan); solo se puede si aún hay existencia de todas las unidades armadas.",
-   "Al terminar aparece «Armado No. … registrado» con la tarjeta del producto y su código de barras; «Etiqueta» pregunta cuántas etiquetas (hasta 500) y las imprime en tres columnas (también desde el ícono de código de barras de «Armados registrados»)."
+   "Al terminar aparece «Armado No. … registrado» con la tarjeta del producto y su código de barras; «Etiqueta» abre la ventana de etiquetas con la cantidad armada (también desde el ícono de código de barras de «Armados registrados»)."
   ],
   "elementos": [
    {

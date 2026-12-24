@@ -431,7 +431,7 @@
                 const tm = migrada ? 'title="Compra migrada del sistema anterior: su inventario no se carga ni se revierte aquí"' : '';
                 return `<div class="cf-art-grupo">${b('cargar-inv', 'ti-package-import', 'Cargar inventario', activa && pendInv && !migrada, tm || 'title="Carga a la bodega los artículos marcados en Inv?"')}${b('revertir-inv', 'ti-arrow-back-up', 'Revertir carga', activa && hayInv && !migrada, tm)}</div>
                   <div class="cf-art-grupo">${b('anular', 'ti-ban', 'Anular', activa && !pagado && !hayInv)}</div>
-                  <div class="cf-art-grupo">${b('imprimir', 'ti-printer', 'Imprimir', !!c)}${b('costos-extra', 'ti-truck', 'Costos extras', ed && articulos.length, 'title="Prorratea fletes, seguros u otros costos entre los artículos"')}${b('crear-producto', 'ti-plus', 'Crear producto', ed)}
+                  <div class="cf-art-grupo">${b('imprimir', 'ti-printer', 'Imprimir', !!c)}${b('etiquetas', 'ti-barcode', 'Etiquetas', articulos.some((a) => a.producto_id) || activosCompra.length, 'title="Etiquetas con código de barras de los artículos, con su lote y vencimiento; la medida se define en Parámetros módulo"')}${b('costos-extra', 'ti-truck', 'Costos extras', ed && articulos.length, 'title="Prorratea fletes, seguros u otros costos entre los artículos"')}${b('crear-producto', 'ti-plus', 'Crear producto', ed)}
                   ${conLote() ? b('crear-conta', 'ti-calculator', 'Crear compra conta', ed && !disC && articulos.length, 'title="Genera el detalle contable de la compra (pestaña Contabilidad)"')
                     : ed ? '<label class="boton secundario-sm" title="Archivo CSV de Excel: código; cantidad; costo unitario; serie; descuento"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Cargar detalle Excel<input type="file" accept=".csv,.txt,text/csv" data-excel hidden></label>' : b('excel', 'ti-file-spreadsheet', 'Cargar detalle Excel', false)}</div>`;
               })()}</div>
@@ -539,6 +539,7 @@
         <div class="cf-botones">
           ${consulta && ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="nuevo" title="Nueva compra"><i class="ti ti-plus" aria-hidden="true"></i> Nueva</button>' : ''}
           ${consulta ? '<button type="button" class="icono-boton cf-imprimir" data-accion="imprimir" title="Imprimir la compra" aria-label="Imprimir la compra"><i class="ti ti-printer" aria-hidden="true"></i></button>' : ''}
+          ${consulta && (articulos.some((a) => a.producto_id) || activosCompra.length) ? '<button type="button" class="icono-boton cf-imprimir" data-accion="etiquetas" title="Imprimir etiquetas" aria-label="Imprimir etiquetas"><i class="ti ti-barcode" aria-hidden="true"></i></button>' : ''}
           ${consulta && ctx.admin && c.estado === 'ACTIVA' ? (bloqueoMod(c) ? `<span class="cq-bloqueo" title="${esc(bloqueoMod(c))}"><i class="ti ti-lock" aria-hidden="true"></i> ${esc(bloqueoMod(c).replace(/^La compra /, '').replace(/\.$/, ''))}</span>` : '<button type="button" class="boton primario-sm" data-accion="modificar"><i class="ti ti-pencil" aria-hidden="true"></i> Modificar</button>') : ''}
           ${modificando || (!c && compras.length) ? '<button type="button" class="boton secundario-sm" data-accion="cancelar"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</button>' : ''}
           ${ed ? `<button type="submit" form="cf-form" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> ${c ? 'Guardar' : 'Registrar compra'}</button>` : ''}
@@ -1103,6 +1104,12 @@
       if (a === 'modificar') { if (bloqueoMod(actual)) return window.FIN.aviso(bloqueoMod(actual)); modificando = true; return repintar(); }
       if (a === 'cancelar') return actual ? abrir(actual) : abrir(compras[0] || null);
       if (a === 'imprimir') return imprimirCompra();
+      if (a === 'etiquetas') return (async () => {
+        const af = activosCompra.length ? (await sb.from('af_activos').select('*').in('id', activosCompra.map((x) => x.id)).order('codigo')).data || [] : [];
+        return window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: actual ? `Compra ${actual.numero} · ${actual.proveedor_nombre || ''}` : 'Compra nueva', documento: actual ? `Compra ${actual.numero}` : '', proveedor: actual?.proveedor_nombre || '', activos: af,
+          articulos: articulos.map((x) => ({ producto_id: x.producto_id, cantidad: x.cantidad, lote: x.serie, esSerie: !conLote(), fabricacion: x.fecha_fabricacion, vence: x.fecha_vencimiento, omitir: !x.inventario })),
+          alGenerar: (id, cod) => { const p = productos.find((y) => y.id === id); if (p) p.codigo_barras = cod; } });
+      })();
       if (a === 'imprimir-contrasena') return imprimirContrasena();
       if (a === 'contrasena') return crearContrasena();
       if (a === 'contabilizar') return contabilizar();

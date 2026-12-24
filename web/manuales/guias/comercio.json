@@ -1883,13 +1883,13 @@
       "Etiq.",
       "Botón",
       "",
-      "Imprime las etiquetas de código de barras del producto de la línea: pregunta cuántas; está desactivado si el producto no tiene código de barras."
+      "Abre la ventana de etiquetas con el producto de la línea y su cantidad; está desactivado si el producto no tiene código de barras."
      ],
      [
       "Imprimir etiquetas",
       "Botón",
       "",
-      "Imprime una etiqueta por cada unidad ingresada de los productos con código de barras."
+      "Abre la ventana de etiquetas con todos los productos vinculados, una por cada unidad ingresada; ahí se ajustan las cantidades."
      ]
     ]
    },
@@ -3788,7 +3788,7 @@
       "Etiq.",
       "Botón",
       "",
-      "Imprime las etiquetas de código de barras del producto de la línea (pregunta cuántas); desactivado si no tiene código de barras. El botón del pie imprime una por unidad de todos los productos."
+      "Abre la ventana de etiquetas con el producto de la línea; desactivado si no tiene código de barras. El botón del pie la abre con todos los productos, una por unidad."
      ]
     ]
    },

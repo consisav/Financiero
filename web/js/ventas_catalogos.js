@@ -27,10 +27,10 @@
   const eanDigito = (d12) => (10 - (d12.split('').reduce((t, c, i) => t + Number(c) * (i % 2 ? 3 : 1), 0) % 10)) % 10;
   const eanValido = (c) => /^\d{13}$/.test(c) && eanDigito(c.slice(0, 12)) === Number(c[12]);
   const B39 = { 0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn', 4: 'nnnwwnnnw', 5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw', 8: 'wnnwnnwnn', 9: 'nnwwnnwnn', A: 'wnnnnwnnw', B: 'nnwnnwnnw', C: 'wnwnnwnnn', D: 'nnnnwwnnw', E: 'wnnnwwnnn', F: 'nnwnwwnnn', G: 'nnnnnwwnw', H: 'wnnnnwwnn', I: 'nnwnnwwnn', J: 'nnnnwwwnn', K: 'wnnnnnnww', L: 'nnwnnnnww', M: 'wnwnnnnwn', N: 'nnnnwnnww', O: 'wnnnwnnwn', P: 'nnwnwnnwn', Q: 'nnnnnnwww', R: 'wnnnnnwwn', S: 'nnwnnnwwn', T: 'nnnnwnwwn', U: 'wwnnnnnnw', V: 'nwwnnnnnw', W: 'wwwnnnnnn', X: 'nwnnwnnnw', Y: 'wwnnwnnnn', Z: 'nwwnwnnnn', '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '*': 'nwnnwnwnn', $: 'nwnwnwnnn', '/': 'nwnwnnnwn', '+': 'nwnnnwnwn', '%': 'nnnwnwnwn' };
-  function barrasSvg(codigo, alto = 52) {
+  function barrasSvg(codigo, alto = 52, solo39 = false) {
     const c = String(codigo || '').trim().toUpperCase(); if (!c) return '';
     const rects = []; let x = 0;
-    if (/^\d{12,13}$/.test(c)) {
+    if (!solo39 && /^\d{12,13}$/.test(c)) {
       const d = c.length === 12 ? c + eanDigito(c) : c, p = EAN_P[Number(d[0])];
       const bits = `101${d.slice(1, 7).split('').map((n, i) => (p[i] === 'L' ? EAN_L : EAN_G)[Number(n)]).join('')}01010${d.slice(7).split('').map((n) => EAN_R[Number(n)]).join('')}101`;
       x = 9; [...bits].forEach((b, i) => { if (b === '1') rects.push(`<rect x="${x + i}" y="0" width="1" height="${i < 3 || (i >= 45 && i < 50) || i >= 92 ? alto : alto - 7}"/>`); });
@@ -511,13 +511,10 @@
     const calcPrecio = (tp, costo) => fmt.redondear(Number(costo || 0) * (1 + Number(tp.pct_utilidad) / 100) * (1 - Number(tp.pct_descuento) / 100));
 
     const vistaBarras = (c) => { const t = String(c || '').trim(); return t ? `${barrasSvg(t, 26)}<small class="${/con dígito/.test(barrasNota(t)) ? 'cpb-mal' : ''}">${esc(t.toUpperCase())} · ${barrasNota(t)}</small>` : `<small>${nuevo ? 'Si lo dejas vacío, al guardar se asigna el código interno de la empresa.' : 'Sin código de barras: usa «Código interno» o escanea el del fabricante.'}</small>`; };
+    // Ventana común de etiquetas (etiquetas.js): medida y datos de Parámetros módulo.
     function etiquetasBarras(xs) {
-      const ps = xs.filter((p) => String(p.codigo_barras || '').trim());
-      if (!ps.length) return window.FIN.aviso('Ningún artículo de la lista tiene código de barras: usa «Generar códigos»');
-      const emp = ctx.localidad(ctx.sel.loc);
-      imprimir('Etiquetas de artículos', `<h1>Etiquetas de artículos</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${ps.length} etiqueta(s)</h2>
-        <style>.cb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cb-e{border:1px solid #333;border-radius:5px;padding:6px 8px;text-align:center;break-inside:avoid}.cb-e svg{max-width:100%;height:44px}.cb-e b{display:block;font-size:12px;letter-spacing:.12em}.cb-e span{display:block;font-size:10.5px;line-height:1.2;margin-top:2px}.cb-e small{display:block;font-size:9px;color:#555}</style>
-        <div class="cb-g">${ps.map((p) => `<div class="cb-e"><small>${esc(emp?.nombre_comercial || '')}</small>${barrasSvg(p.codigo_barras, 44)}<b>${esc(String(p.codigo_barras).trim().toUpperCase())}</b><span>${esc(p.nombre)}</span><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''}</small></div>`).join('')}</div>`);
+      if (xs.length > 1000) return window.FIN.aviso(`Son ${xs.length} artículos: escribe en el buscador para imprimir hasta 1,000 a la vez`);
+      return window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: 'Productos y servicios', articulos: xs.map((p) => ({ producto_id: p.id, cantidad: 1, barras: p.codigo_barras })), alGenerar: (id, c) => { const p = lista0.find((y) => y.id === id); if (p) p.codigo_barras = c; } });
     }
     async function generarCodigo() {
       const el = cont.querySelector('.cpr-form [name="codigo_barras"]'); if (!el || !actual) return;
@@ -534,6 +531,7 @@
       window.FIN.aviso(`${data || 0} código(s) de barras generado(s)`); await consultar();
     }
     function pintarDetalle(v0) {
+      const conDato = 'dato_etiqueta' in (actual || lista0[0] || {}); // script 612
       if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-package'); return; }
       const p = actual;
       if (!p && !nuevo) { ctx.pDet.innerHTML = ctx.vacio(ctx.admin ? 'Elige un artículo o crea uno nuevo.' : 'Elige un artículo.', 'ti-package'); return; }
@@ -581,7 +579,8 @@
             <div class="cpa-g">
               <label class="campo cpr-costo"><span>Precio costo Q</span><input type="number" step="0.0001" min="0" name="precio_costo" value="${esc(String(v.precio_costo ?? 0))}" ${dis}></label>
               <label class="campo" title="Costo en dólares del sistema anterior"><span>Costo US$</span><input value="${v.precio_costo_dolar != null ? fmt.monto(v.precio_costo_dolar) : ''}" placeholder="—" disabled></label>
-              <label class="campo cpa-ancho"><span>Bodega</span><select name="bodega_id" ${dis}>${opt(bodegas, v.bodega_id)}</select></label>
+              <label class="campo ${conDato ? '' : 'cpa-ancho'}"><span>Bodega</span><select name="bodega_id" ${dis}>${opt(bodegas, v.bodega_id)}</select></label>
+              ${conDato ? `<label class="campo" title="Se imprime en la etiqueta del artículo: talla y color, conservación, registro sanitario, medida o garantía"><span>Dato para la etiqueta</span><input name="dato_etiqueta" value="${esc(v.dato_etiqueta || '')}" maxlength="60" placeholder="Talla, conservación, registro sanitario…" ${dis}></label>` : ''}
               <label class="pc-check cpr-chk cpa-ancho"><input type="checkbox" name="punto_minimo" ${v.punto_minimo ? 'checked' : ''} ${dis}> Punto mínimo</label>
               <label class="campo"><span>Mínimo</span><input type="number" step="0.001" min="0" name="minimo" value="${esc(String(v.minimo ?? 0))}" ${dis || (v.punto_minimo ? '' : 'disabled')}></label>
               <label class="campo"><span>Máximo</span><input type="number" step="0.001" min="0" name="maximo" value="${esc(String(v.maximo ?? 0))}" ${dis || (v.punto_minimo ? '' : 'disabled')}></label>
@@ -654,7 +653,8 @@
         marca: t('marca'), ...(actual && 'principio_activo' in actual) || t('principio_activo') ? { principio_activo: t('principio_activo') } : {}, codigo_barras: t('codigo_barras') ? String(t('codigo_barras')).trim().toUpperCase() : t('codigo_barras'), proveedor_id: pv ? pv.id : null, _prov: el.proveedor.value.trim(), generico: el.generico.checked,
         presentacion_id: id('presentacion_id'), tipo_medida_id: id('tipo_medida_id'), precio_costo: Number(el.precio_costo.value) || 0,
         punto_minimo: el.punto_minimo.checked, minimo: Number(el.minimo.value) || 0, maximo: Number(el.maximo.value) || 0,
-        estante: t('estante'), fila: t('fila'), bloque: t('bloque'), bodega_id: id('bodega_id') };
+        estante: t('estante'), fila: t('fila'), bloque: t('bloque'), bodega_id: id('bodega_id'),
+        ...(el.dato_etiqueta ? { dato_etiqueta: t('dato_etiqueta') } : {}) };
     }
     function repintar(cambios = {}) { const form = ctx.pDet.querySelector('.cpr-form'); if (!form) return; leerOtros(); const v = { ...(actual || {}), ...leer(form), ...cambios }; delete v._prov; pintarDetalle(v); }
 

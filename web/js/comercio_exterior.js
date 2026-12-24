@@ -550,30 +550,11 @@
     function productoFila(tr) { const t = tr?.querySelector('.cin-prod')?.value.trim(); return t ? B.productos.find((x) => etqProd(x) === t || x.codigo_producto === t || String(x.codigo) === t) || null : null; }
     function cantFila(tr) { const l = lineas.find((x) => x.id === Number(tr.dataset.ing)); return Math.max(1, Math.round(num(l?.cantidad) || 1)); }
     function imprimirEtiquetas(items) {
-      const xs = items.filter((x) => x.p && String(x.p.codigo_barras || '').trim() && x.n > 0);
-      if (!xs.length) return window.FIN.aviso('Ningún producto vinculado tiene código de barras: genéralo en Ventas › Productos y servicios');
-      if (!window.PRODUCTO_BARRAS) return window.FIN.aviso('No se pudo dibujar el código de barras: recarga la página');
-      const emp = ctx.localidad(ctx.sel.loc), total = xs.reduce((t, x) => t + x.n, 0);
-      const una = (p) => { const bc = String(p.codigo_barras).trim().toUpperCase(); return `<div class="cb-e"><small>${esc(emp?.nombre_comercial || '')}</small>${window.PRODUCTO_BARRAS.svg(bc, 44)}<b>${esc(bc)}</b><span>${esc(p.nombre)}</span><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''}</small></div>`; };
-      window.BANCOS.imprimir('Etiquetas de código de barras', `<h1>Etiquetas de código de barras</h1><h2>${esc(empresaDe(ctx))} · Póliza No. ${actual.numero} · ${total} etiqueta(s)</h2>
-        <style>.cb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cb-e{border:1px solid #333;border-radius:5px;padding:6px 8px;text-align:center;break-inside:avoid}.cb-e svg{max-width:100%;height:44px}.cb-e b{display:block;font-size:12px;letter-spacing:.12em}.cb-e span{display:block;font-size:10.5px;line-height:1.2;margin-top:2px}.cb-e small{display:block;font-size:9px;color:#555}</style>
-        <div class="cb-g">${xs.map((x) => Array.from({ length: x.n }, () => una(x.p)).join('')).join('')}</div>`);
+      if (!items.length) return window.FIN.aviso('Vincula primero los productos de las líneas');
+      window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: `Póliza No. ${actual.numero}`, documento: `Póliza ${actual.numero}`, articulos: items.map((x) => ({ producto_id: x.p.id, cantidad: x.n })), alGenerar: (id, c) => { const p = B.productos.find((y) => y.id === id); if (p) p.codigo_barras = c; } });
     }
-    function etiquetasFila(id) {
-      const tr = cont.querySelector(`.cin tr[data-ing="${id}"]`), p = productoFila(tr); if (!p) return;
-      const r = prompt(`Etiquetas de «${p.nombre}» (${String(p.codigo_barras).trim()}).
-
-¿Cuántas etiquetas?`, String(cantFila(tr)));
-      const n = Math.min(500, Math.max(0, Math.round(num(r)))); if (n) imprimirEtiquetas([{ p, n }]);
-    }
-    function etiquetasTodas() {
-      const items = [...cont.querySelectorAll('.cin tr[data-ing]')].map((tr) => ({ p: productoFila(tr), n: cantFila(tr) })).filter((x) => x.p?.codigo_barras);
-      const sin = cont.querySelectorAll('.cin tr[data-ing]').length - items.length, total = items.reduce((t, x) => t + x.n, 0);
-      if (!items.length) return imprimirEtiquetas([]);
-      if (!confirm(`Se imprimirán ${total} etiqueta(s): una por cada unidad de ${items.length} producto(s).${sin ? `
-${sin} línea(s) sin producto vinculado o sin código de barras quedan fuera.` : ''}`)) return;
-      imprimirEtiquetas(items);
-    }
+    function etiquetasFila(id) { const tr = cont.querySelector(`.cin tr[data-ing="${id}"]`), p = productoFila(tr); if (p) imprimirEtiquetas([{ p, n: cantFila(tr) }]); }
+    function etiquetasTodas() { imprimirEtiquetas([...cont.querySelectorAll('.cin tr[data-ing]')].map((tr) => ({ p: productoFila(tr), n: cantFila(tr) })).filter((x) => x.p)); }
     // Al cambiar el producto vinculado de una línea, su botón de etiqueta se activa según el código de barras del nuevo producto.
     cont.addEventListener('input', (e) => { if (!e.target.matches?.('.cin .cin-prod')) return; const tr = e.target.closest('tr[data-ing]'), b = tr?.querySelector('[data-accion="ing-etq"]'), p = productoFila(tr); if (!b) return; b.disabled = !p?.codigo_barras; b.title = p?.codigo_barras ? `Imprimir etiquetas · ${p.codigo_barras}` : p ? 'El producto no tiene código de barras: genéralo en Ventas › Productos y servicios' : 'Vincula el producto para imprimir su etiqueta'; });
     // El aviso del motivo se borra en cuanto se escribe.

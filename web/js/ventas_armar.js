@@ -324,17 +324,9 @@
     }
     function alternar(id) { listo = null; if (sel.has(id)) sel.delete(id); else { sel.set(id, 1); if (destino?.id === id) destino = null; } repintarLista(); repintarDetalle(); }
 
-    function etiquetas(id, directo) {
+    function etiquetas(id) {
       const p = prod(id); if (!p) return;
-      const bc = String(p.codigo_barras || '').trim().toUpperCase();
-      if (!bc) return window.FIN.aviso('El producto no tiene código de barras: genéralo en Productos y servicios');
-      const sug = listo?.producto_id === id ? num(listo.cantidad) : 1;
-      const r = directo ? sug : prompt(`Etiquetas de «${p.nombre}» (${bc}).\n\n¿Cuántas etiquetas?`, String(Math.max(1, Math.round(sug))));
-      const n = Math.min(500, Math.max(0, Math.round(num(r)))); if (!n) return;
-      const emp = ctx.localidad?.(ctx.sel.loc);
-      imprimir('Etiquetas de código de barras', `<h1>Etiquetas de código de barras</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${esc(p.nombre)} · ${n} etiqueta(s)</h2>
-        <style>.cb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cb-e{border:1px solid #333;border-radius:5px;padding:6px 8px;text-align:center;break-inside:avoid}.cb-e svg{max-width:100%;height:44px}.cb-e b{display:block;font-size:12px;letter-spacing:.12em}.cb-e span{display:block;font-size:10.5px;line-height:1.2;margin-top:2px}.cb-e small{display:block;font-size:9px;color:#555}</style>
-        <div class="cb-g">${Array.from({ length: n }, () => `<div class="cb-e"><small>${esc(emp?.nombre_comercial || '')}</small>${barras(bc, 44)}<b>${esc(bc)}</b><span>${esc(p.nombre)}</span><small>Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''}</small></div>`).join('')}</div>`);
+      window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: p.nombre, articulos: [{ producto_id: id, cantidad: listo?.producto_id === id ? num(listo.cantidad) : 1 }], alGenerar: (i, c) => { p.codigo_barras = c; } });
     }
     async function armar() {
       const cs = componentes(), n = num(d.cantidad);
@@ -406,7 +398,7 @@
       const tr = e.target.closest('tr[data-prod]'); if (tr) return alternar(Number(tr.dataset.prod));
       const q = e.target.closest('[data-quitar]'); if (q) { sel.delete(Number(q.dataset.quitar)); costos.delete(Number(q.dataset.quitar)); repintarLista(); return repintarDetalle(); }
       const an = e.target.closest('[data-anular]'); if (an) return anular(Number(an.dataset.anular));
-      const et = e.target.closest('[data-etiqueta]'); if (et) return etiquetas(Number(et.dataset.etiqueta), et.hasAttribute('data-directo'));
+      const et = e.target.closest('[data-etiqueta]'); if (et) return etiquetas(Number(et.dataset.etiqueta));
       const ch = e.target.closest('[data-chip]'); if (ch) { f[ch.dataset.chip] = !f[ch.dataset.chip]; ch.classList.toggle('on', f[ch.dataset.chip]); return repintarLista(); }
       const md = e.target.closest('[data-modo]'); if (md) { modo = md.dataset.modo; precioManual = {}; return repintarDetalle(); }
       const us = e.target.closest('[data-usar]'); if (us) { const p = prod(Number(us.dataset.usar)); if (p) { modo = 'EXISTE'; destino = p; precioManual = {}; } return repintarDetalle(); }

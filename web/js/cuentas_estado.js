@@ -103,6 +103,9 @@
     const { sb } = ctx;
     const hoy = fmt.hoy();
     const f = { desde: `${hoy.slice(0, 4)}-01-01`, hasta: hoy, tercero: '', terceroKey: '', tipo: '', mostrar: 'CON SALDO', orden: 'NOMBRE', contenido: 'DETALLADO', ...(directo?.f || {}) };
+    // Llega de Integraciones SAT · Retenciones del período: el cliente o proveedor y las fechas de la factura.
+    let pedido = null;
+    if (!directo) try { const x = JSON.parse(sessionStorage.getItem('estado-cuenta') || 'null'); if (x?.clave === clave) { pedido = x; sessionStorage.removeItem('estado-cuenta'); Object.assign(f, { desde: x.desde || f.desde, hasta: x.hasta || f.hasta, mostrar: 'TODOS' }); } } catch { /* sin almacenamiento */ }
     let terceros = [], movs = [], cargadoHasta = '', datos = null, abiertos = new Set(), turno = 0;
     const tDe = (txt) => { const s = String(txt || '').trim().toUpperCase(); if (!s) return null; const cod = s.includes(' — ') ? s.slice(s.lastIndexOf(' — ') + 3).trim() : s; return terceros.find((t) => (t.codigo !== '' && String(t.codigo) === cod) || (t.nit && t.nit.toUpperCase() === cod) || t.nombre.toUpperCase() === s) || null; };
     const selT = () => (f.terceroKey ? terceros.find((t) => t.key === f.terceroKey) || null : tDe(f.tercero));
@@ -149,6 +152,7 @@
         const ya = new Set(terceros.map((x) => x.key));
         r.extra.forEach((x) => { if (!ya.has(x.key)) terceros.push(x); });
         cargadoHasta = f.hasta;
+        if (pedido) { const x = terceros.find((y) => y.key === pedido.key); pedido = null; if (x) { f.tercero = x.codigo !== '' && x.codigo != null ? `${x.nombre} — ${x.codigo}` : x.nit || x.nombre; abiertos = new Set([x.key]); pintarFiltros(); } }
       } catch (e) { if (t === turno) ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
       pintar();
     }
