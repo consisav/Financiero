@@ -1202,12 +1202,12 @@
    "Escribe «Código *» y «Nombre *» (por ejemplo ZONA 10-14 MAÑANA) y elige la «Zona».",
    "Elige la «Bodega de salida *» (las bodegas móviles de los vehículos no aparecen), el «Vehículo», el «Piloto» y el «Ayudante».",
    "Marca los «Días de visita» (Lun a Dom), la «Hora de salida» y el «Color»; deja marcadas «Regresa a la bodega» y «Activa».",
-   "Si la bodega aparece «(sin ubicar)», presiona «Ubicar la bodega» y haz clic en el mapa donde está.",
-   "Agrega paradas desde la lista de la derecha: filtra con «Todas las zonas» o «Buscar cliente…» y toca cada punto, o presiona «Todos» para agregar los filtrados.",
-   "Ordena con las flechas subir y bajar, quita con la X, o presiona «Optimizar recorrido».",
-   "Revisa Paradas, Distancia estimada, Tiempo estimado, Sin ubicación y Ahorro de la optimización.",
+   "Si la bodega aparece «(sin ubicar)», presiona «Ubicar la bodega», debajo de la lista, y haz clic en el mapa donde está.",
+   "Presiona «Agregar clientes»: busca por nombre o filtra por zona y toca cada cliente, o presiona «Todos» para agregar los de la lista. Cierra con la X.",
+   "Arrastra una parada del itinerario para cambiarla de lugar, usa sus flechas o quítala con la X; o presiona «Optimizar recorrido».",
+   "Revisa arriba del mapa las paradas, la distancia, el tiempo y la hora de regreso. «Sin ubicación» y «Ahorro de la optimización» salen solo cuando aplican.",
    "Cada parada muestra sus minutos desde el punto anterior y su hora de llegada. Con la ruta guardada, presiona «Tiempos con IA» para estimarlos según la hora y el día; valen 30 días.",
-   "Presiona «Guardar ruta»; con «PDF» o «Excel» sacas el recorrido con km por tramo y hora estimada de llegada."
+   "Presiona «Guardar ruta», arriba a la derecha. Con «PDF» o «Excel» sacas el recorrido con km y minutos por tramo y hora estimada de llegada."
   ],
   "nota": "Para optimizar se necesitan al menos dos paradas con ubicación; las que no tienen GPS van al final ordenadas por zona. Si la bodega no tiene ubicación se optimiza desde la primera parada (ubícala para un resultado exacto). Los cambios de la ruta no modifican los viajes ya generados. Una ruta con viajes no se elimina: márcala inactiva.",
   "elementos": [

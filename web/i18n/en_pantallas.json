@@ -1829,5 +1829,10 @@
  "Calculado por la distancia a 25 km/h": "Calculated from the distance at 25 km/h",
  "Hora y minutos estimados y reales de un punto a otro de cada viaje; se recalculan en cada Entrada y Salida, con tráfico, IA e incidentes.": "Estimated and actual time from one stop to the next on each trip; recalculated at every check-in and check-out, with traffic, AI and incidents.",
  "Viene de {*}": "Coming from {*}",
- "En vivo ·": "Live ·"
+ "En vivo ·": "Live ·",
+ "Itinerario": "Itinerary",
+ "Agregar clientes": "Add customers",
+ "Salida de la bodega": "Warehouse departure",
+ "Última llegada": "Last arrival",
+ "Ruta nueva": "New route"
 }

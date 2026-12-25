@@ -496,7 +496,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
   window.PANTALLAS['dr-rutas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Diseño de rutas', icono: 'ti-route', clase: 'bk-movimientos bm-solo cx-rep dr-rutas', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
-    let B = null, rutas = [], puntos = [], ia = new Map(), guardadas = '', calculando = false, actual = null, paradas = [], nueva = false, kmAntes = null, filtroZona = '', buscarP = '', mapaEl = null;
+    let B = null, rutas = [], puntos = [], ia = new Map(), guardadas = '', calculando = false, actual = null, paradas = [], nueva = false, kmAntes = null, filtroZona = '', buscarP = '', agregando = false, arrastra = null, mapaEl = null;
     const ed = () => ctx.admin;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -511,24 +511,24 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
         const t = await sb.from('dr_tiempos_ia').select('*').eq('localidad_id', ctx.sel.loc);
         ia = new Map((t.error ? [] : t.data || []).filter((x) => Date.now() - new Date(x.calculado_en) < 30 * 864e5).map((x) => [`${x.bodega_id || 0}-${x.desde_punto_id || 0}-${x.hasta_punto_id || 0}`, x]));
       } catch (e) { ctx.filtros(''); return falta(ctx, e); }
-      pintarFiltros();
       await abrir(rutas.find((x) => x.id === id) || rutas[0] || null);
     }
     function pintarFiltros() {
-      ctx.filtros(`<label class="campo"><span>Ruta</span><select name="ruta">${rutas.map((r) => `<option value="${r.id}" ${actual?.id === r.id && !nueva ? 'selected' : ''}>${esc(`${r.codigo} · ${r.nombre}`)}</option>`).join('')}</select></label>`,
-        `${ed() ? '<button type="button" class="boton primario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva ruta</button>' : ''}
-         <button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
+      ctx.filtros(`<label class="campo"><span>Ruta</span><select name="ruta">${nueva ? '<option value="" selected>Ruta nueva</option>' : ''}${rutas.map((r) => `<option value="${r.id}" ${actual?.id === r.id && !nueva ? 'selected' : ''}>${esc(`${r.codigo} · ${r.nombre}`)}</option>`).join('')}</select></label>`,
+        `${ed() ? (nueva ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : '<button type="button" class="boton secundario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva ruta</button>') : ''}
+         <button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
+         ${ed() && (nueva || actual) ? '<button type="button" class="boton primario-sm" data-accion="guardar"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar ruta</button>' : ''}`);
     }
     async function abrir(r) {
-      actual = r; nueva = false; paradas = []; kmAntes = null; ctx.pDet.querySelector('.dr-ruta')?.remove();
+      actual = r; nueva = false; agregando = false; paradas = []; kmAntes = null; ctx.pDet.querySelector('.dr-ruta')?.remove();
       if (r) {
         const { data } = await sb.from('dr_ruta_puntos').select('punto_id, orden').eq('ruta_id', r.id).order('orden');
         paradas = (data || []).map((x) => puntos.find((p) => p.id === x.punto_id)).filter(Boolean);
       }
       guardadas = huella();
-      pintar();
+      pintarFiltros(); pintar();
     }
-    const bodegaDe = () => B.bodegas.find((b) => b.id === Number(ctx.pDet.querySelector('[name=bodega_id]')?.value || actual?.bodega_id));
+    const bodegaDe = () => B.bodegas.find((b) => b.id === Number(ctx.pDet.querySelector('[name=bodega_id]')?.value || (nueva ? nuevaTmp : actual)?.bodega_id));
     const origen = () => { const b = bodegaDe(); return conGps(b) ? pt(b) : null; };
     const regresa = () => ctx.pDet.querySelector('[name=regresa_a_bodega]')?.checked ?? actual?.regresa_a_bodega ?? true;
     const huella = () => `${actual?.bodega_id || 0}|${actual?.regresa_a_bodega !== false}|${paradas.map((p) => p.id).join()}`;
@@ -551,46 +551,53 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
     function pintar() {
       const r = nueva ? nuevaTmp || { codigo: `R${String(rutas.length + 1).padStart(2, '0')}`, nombre: '', dias: [], hora_salida: '07:00', regresa_a_bodega: true, color: '#2f6fd6' } : actual;
       if (!r) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-route" aria-hidden="true"></i> No hay rutas.${ed() ? ' Crea la primera con «Nueva ruta».' : ''}</p></div>`; return; }
-      const dis = ed() ? '' : 'disabled', m = medidas(), T = tramos(), tr = (x) => (x ? `<span class="dr-p-t" title="${esc(x.nota || 'Calculado por la distancia a 25 km/h')}"><i class="ti ${x.ia ? 'ti-sparkles' : 'ti-clock'}" aria-hidden="true"></i> ${x.min} min · <span>llega ${x.llega}</span></span>` : '');
+      const dis = ed() ? '' : 'disabled', m = medidas(), T = tramos(), tr = (x) => `<span class="drr-min" title="${esc(x.nota || 'Calculado por la distancia a 25 km/h')}">${x.ia ? '<i class="ti ti-sparkles" aria-hidden="true"></i> ' : ''}${x.min} min</span><time>${x.llega}</time>`;
       const asignados = new Set(paradas.map((p) => p.id));
       const q = buscarP.trim().toLowerCase();
       const libres = puntos.filter((p) => !asignados.has(p.id) && (!filtroZona || String(p.zona_id) === filtroZona) && (!q || `${p.nombre} ${p.direccion || ''} ${p.zona || ''}`.toLowerCase().includes(q))).slice(0, 300);
       const opt = (lista, v) => `<option value=""></option>${lista.map(([id, t]) => `<option value="${id}" ${String(v ?? '') === String(id) ? 'selected' : ''}>${esc(t)}</option>`).join('')}`;
-      ctx.pDet.innerHTML = `<form class="bm-form cx-form cl-clasico dr-ruta" novalidate>
-        <div class="dr-ruta-cab">
-          <label class="campo"><span>Código *</span><input name="codigo" value="${esc(r.codigo || '')}" maxlength="12" ${dis}></label>
-          <label class="campo dr-2"><span>Nombre *</span><input name="nombre" value="${esc(r.nombre || '')}" maxlength="80" placeholder="Zona 10-14 mañana" ${dis}></label>
-          <label class="campo"><span>Zona</span><select name="zona_id" ${dis}>${opt(B.zonas.map((z) => [z.id, `${z.codigo} · ${z.nombre}`]), r.zona_id)}</select></label>
-          <label class="campo"><span>Bodega de salida *</span><select name="bodega_id" ${dis}>${opt(B.bodegas.filter((b) => !B.vehiculos.some((v) => v.bodega_id === b.id)).map((b) => [b.id, `${b.codigo} · ${b.nombre}${conGps(b) ? '' : ' (sin ubicar)'}`]), r.bodega_id)}</select></label>
-          <label class="campo"><span>Vehículo</span><select name="vehiculo_id" ${dis}>${opt(B.vehiculos.filter((v) => v.estado !== 'INACTIVO').map((v) => [v.id, `${v.codigo} · ${v.placa}`]), r.vehiculo_id)}</select></label>
-          <label class="campo"><span>Piloto</span><select name="piloto_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), r.piloto_id)}</select></label>
-          <label class="campo"><span>Ayudante</span><select name="ayudante_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), r.ayudante_id)}</select></label>
-          <div class="campo dr-dias"><span>Días de visita</span><div>${DIAS.map(([k, t]) => `<label><input type="checkbox" name="dia" value="${k}" ${(r.dias || []).includes(k) ? 'checked' : ''} ${dis}> ${t}</label>`).join('')}</div></div>
-          <label class="campo"><span>Hora de salida</span><input type="time" name="hora_salida" value="${esc(String(r.hora_salida || '07:00').slice(0, 5))}" ${dis}></label>
-          <label class="campo"><span>Color</span><input type="color" name="color" value="${esc(r.color || '#2f6fd6')}" ${dis}></label>
-          <label class="pc-check"><input type="checkbox" name="regresa_a_bodega" ${r.regresa_a_bodega !== false ? 'checked' : ''} ${dis}> Regresa a la bodega</label>
-          <label class="pc-check"><input type="checkbox" name="activo" ${r.activo !== false ? 'checked' : ''} ${dis}> Activa</label>
-        </div>
-        <div class="ec-kpis">${kpi('Paradas', paradas.length)}${kpi('Distancia estimada', `${fmt.monto(m.km)} km`)}${kpi('Tiempo estimado', horas(m.min))}
-          ${kpi('Sin ubicación', m.sinGps, m.sinGps ? 'ec-alerta' : '')}${kmAntes != null && kmAntes - m.km > 0.05 ? kpi('Ahorro de la optimización', `${fmt.monto(kmAntes - m.km)} km`, 'ec-fin') : ''}</div>
-        <div class="dr-ruta-g">
-          <div class="dr-mapa dr-mapa-ruta"></div>
-          <div class="dr-paradas">
-            <div class="dr-paradas-acc">${ed() ? `<button type="button" class="boton primario-sm" data-accion="optimizar" title="Ordena las paradas para recorrer la menor distancia"><i class="ti ti-sparkles" aria-hidden="true"></i> Optimizar recorrido</button>
-              ${nueva || !paradas.length ? '' : `<button type="button" class="boton secundario-sm" data-accion="tiempos-ia" title="Estima con IA los minutos de un punto a otro según la hora y el día" ${calculando ? 'disabled' : ''}><i class="ti ${calculando ? 'ti-loader-2 mm-gira' : 'ti-clock-bolt'}" aria-hidden="true"></i> ${calculando ? 'Calculando… (1 a 2 min)' : 'Tiempos con IA'}</button>`}
-              ${conGps(bodegaDe()) ? '' : '<button type="button" class="boton secundario-sm" data-accion="ubicar-bodega" title="Haz clic en el mapa donde está la bodega"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ubicar la bodega</button>'}` : ''}</div>
-            <ol class="dr-orden">${paradas.map((p, i) => `<li data-p="${p.id}"><b>${i + 1}</b><span><span class="dr-p-nom">${esc(p.nombre)}</span><small>${esc([p.direccion, p.zona ? `zona ${p.zona}` : ''].filter(Boolean).join(' · '))}${conGps(p) ? '' : ' · <span class="dr-ambar">sin ubicación</span>'}</small>${tr(T.ls[i])}</span>
-              ${ed() ? `<span class="dr-p-acc"><button type="button" class="icono-boton" data-subir="${i}" aria-label="Subir"><i class="ti ti-chevron-up" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-bajar="${i}" aria-label="Bajar"><i class="ti ti-chevron-down" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-quitar="${i}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></span>` : ''}</li>`).join('') || '<li class="tk-vacio">Agrega los puntos de entrega de la ruta.</li>'}</ol>
-            ${T.vuelta ? `<p class="dr-p-vuelta"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Regreso a la bodega ${tr(T.vuelta)}</p>` : ''}
-            ${ed() ? `<div class="dr-agregar"><div class="dr-agregar-f"><select name="filtro_zona"><option value="">Todas las zonas</option>${B.zonas.map((z) => `<option value="${z.id}" ${filtroZona === String(z.id) ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select>
-              <input type="search" name="buscar_p" value="${esc(buscarP)}" placeholder="Buscar cliente…" autocomplete="off"><button type="button" class="boton secundario-sm" data-accion="todos" title="Agrega todos los de la lista">Todos</button></div>
-              <ul class="dr-libres">${libres.map((p) => `<li><button type="button" data-agregar="${p.id}"><i class="ti ti-plus" aria-hidden="true"></i> ${esc(p.nombre)} <small>${esc(p.zona ? `zona ${p.zona}` : nomMuni(B, p.municipio_id))}</small></button></li>`).join('') || '<li class="tk-tenue">No hay más puntos con ese filtro.</li>'}</ul></div>` : ''}
-          </div>
-        </div>
+      const op = (n, et, lista, v, extra = '') => `<label class="campo"><span>${et}</span><select name="${n}" ${dis}>${opt(lista, v)}</select></label>${extra}`, activos = B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]);
+      const chk = (n, et, v) => `<label class="pc-check"><input type="checkbox" name="${n}" ${v !== false ? 'checked' : ''} ${dis}> ${et}</label>`, posLista = ctx.pDet.querySelector('.dr-libres')?.scrollTop || 0;
+      ctx.pDet.innerHTML = `<form class="bm-form cx-form cl-clasico dr-ruta" style="--c:${esc(r.color || '#2f6fd6')}" novalidate>
         <p class="modal-error tk-error" role="alert"></p>
-        ${ed() ? `<div class="dr-ficha-acc">${!nueva ? '<button type="button" class="boton secundario-sm" data-accion="quitar-ruta"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar ruta</button>' : ''}<span class="dr-esp"></span>${nueva ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar ruta</button></div>` : ''}
+        <div class="drr-g">
+          <section class="drr-datos">
+            <label class="campo drr-1"><span>Código *</span><input name="codigo" value="${esc(r.codigo || '')}" maxlength="12" ${dis}></label>
+            <label class="campo drr-1"><span>Color</span><input type="color" name="color" value="${esc(r.color || '#2f6fd6')}" ${dis}></label>
+            <label class="campo"><span>Nombre *</span><input name="nombre" value="${esc(r.nombre || '')}" maxlength="80" placeholder="Zona 10-14 mañana" ${dis}></label>
+            ${op('zona_id', 'Zona', B.zonas.map((z) => [z.id, `${z.codigo} · ${z.nombre}`]), r.zona_id)}
+            ${op('bodega_id', 'Bodega de salida *', B.bodegas.filter((b) => !B.vehiculos.some((v) => v.bodega_id === b.id)).map((b) => [b.id, `${b.codigo} · ${b.nombre}${conGps(b) ? '' : ' (sin ubicar)'}`]), r.bodega_id, !ed() || conGps(bodegaDe()) ? '' : '<button type="button" class="boton secundario-sm" data-accion="ubicar-bodega" title="Haz clic en el mapa donde está la bodega"><i class="ti ti-building-warehouse" aria-hidden="true"></i> Ubicar la bodega</button>')}
+            ${op('vehiculo_id', 'Vehículo', B.vehiculos.filter((v) => v.estado !== 'INACTIVO').map((v) => [v.id, `${v.codigo} · ${v.placa}`]), r.vehiculo_id)}
+            ${op('piloto_id', 'Piloto', activos, r.piloto_id)}${op('ayudante_id', 'Ayudante', activos, r.ayudante_id)}
+            <div class="campo drr-dias" role="group" aria-label="Días de visita"><span>Días de visita</span><div>${DIAS.map(([k, t]) => `<label><input type="checkbox" name="dia" value="${k}" ${(r.dias || []).includes(k) ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div></div>
+            <label class="campo drr-1"><span>Hora de salida</span><input type="time" name="hora_salida" value="${esc(String(r.hora_salida || '07:00').slice(0, 5))}" ${dis}></label>
+            <div class="drr-1 drr-chk">${chk('activo', 'Activa', r.activo)}</div>
+            ${chk('regresa_a_bodega', 'Regresa a la bodega', r.regresa_a_bodega)}
+            ${ed() && !nueva ? '<button type="button" class="drr-eliminar" data-accion="quitar-ruta"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar ruta</button>' : ''}
+          </section>
+          <section class="drr-centro">
+            <div class="ec-kpis">${kpi('Paradas', paradas.length)}${kpi('Distancia estimada', `${fmt.monto(m.km)} km`)}${kpi('Tiempo estimado', horas(m.min))}${kpi(T.vuelta ? 'Regreso a la bodega' : 'Última llegada', T.vuelta?.llega || T.ls.at(-1)?.llega || '—')}
+              ${m.sinGps ? kpi('Sin ubicación', m.sinGps, 'ec-alerta') : ''}${kmAntes != null && kmAntes - m.km > 0.05 ? kpi('Ahorro de la optimización', `${fmt.monto(kmAntes - m.km)} km`, 'ec-fin') : ''}</div>
+            <div class="drr-mapa"><div class="dr-mapa dr-mapa-ruta"></div>
+              ${ed() && agregando ? `<div class="drr-agregar" role="dialog" aria-label="Agregar clientes"><header><b>Agregar clientes</b><button type="button" class="icono-boton" data-accion="agregar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+                <input type="search" name="buscar_p" value="${esc(buscarP)}" placeholder="Buscar cliente…" autocomplete="off"><div><select name="filtro_zona" aria-label="Zona"><option value="">Todas las zonas</option>${B.zonas.map((z) => `<option value="${z.id}" ${filtroZona === String(z.id) ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select><button type="button" class="boton secundario-sm" data-accion="todos" title="Agrega todos los de la lista">Todos</button></div>
+                <ul class="dr-libres">${libres.map((p) => `<li><button type="button" data-agregar="${p.id}"><i class="ti ti-plus" aria-hidden="true"></i><span>${esc(p.nombre)}</span><small>${esc(p.zona ? `zona ${p.zona}` : nomMuni(B, p.municipio_id))}</small></button></li>`).join('') || '<li class="tk-tenue">No hay más puntos con ese filtro.</li>'}</ul></div>` : ''}</div>
+          </section>
+          <section class="drr-it">
+            <header><h3>Itinerario</h3>${ed() ? `<button type="button" class="boton secundario-sm" data-accion="agregar" aria-expanded="${agregando}"><i class="ti ti-plus" aria-hidden="true"></i> Agregar clientes</button>` : ''}</header>
+            <div class="drr-fijo"><i class="ti ti-building-warehouse" aria-hidden="true"></i><span>Salida de la bodega</span><time>${esc(String(ctx.pDet.querySelector('[name=hora_salida]')?.value || r.hora_salida || '07:00').slice(0, 5))}</time></div>
+            <ol>${paradas.map((p, i) => `<li data-i="${i}" ${ed() ? 'draggable="true"' : ''}><b>${i + 1}</b><span class="drr-nom"><span title="${esc(p.nombre)}">${esc(p.nombre)}</span><small>${conGps(p) ? '' : '<span class="dr-ambar">Sin ubicación</span> · '}${esc([p.direccion, p.zona ? `zona ${p.zona}` : ''].filter(Boolean).join(' · '))}</small></span>${tr(T.ls[i])}
+              ${ed() ? `<span class="drr-acc"><button type="button" class="icono-boton" data-subir="${i}" aria-label="Subir"><i class="ti ti-chevron-up" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-bajar="${i}" aria-label="Bajar"><i class="ti ti-chevron-down" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-quitar="${i}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></span>` : ''}</li>`).join('') || '<li class="drr-vacio">Agrega los puntos de entrega de la ruta.</li>'}</ol>
+            ${T.vuelta ? `<div class="drr-fijo"><i class="ti ti-building-warehouse" aria-hidden="true"></i><span>Regreso a la bodega</span>${tr(T.vuelta)}</div>` : ''}
+            ${ed() ? `<footer><button type="button" class="boton secundario-sm" data-accion="optimizar" title="Ordena las paradas para recorrer la menor distancia"><i class="ti ti-route" aria-hidden="true"></i> Optimizar recorrido</button>
+              ${nueva || !paradas.length ? '' : `<button type="button" class="boton secundario-sm" data-accion="tiempos-ia" title="Estima con IA los minutos de un punto a otro según la hora y el día" ${calculando ? 'disabled' : ''}><i class="ti ${calculando ? 'ti-loader-2 mm-gira' : 'ti-sparkles'}" aria-hidden="true"></i> ${calculando ? 'Calculando… (1 a 2 min)' : 'Tiempos con IA'}</button>`}</footer>` : ''}
+          </section>
+        </div>
       </form>`;
+      const ol = ctx.pDet.querySelector('.drr-it ol'), lista = ctx.pDet.querySelector('.dr-libres'); if (lista) lista.scrollTop = posLista;
       window.CUENTAS_XLSX.ajustarAlto(cont);
+      // Si las paradas no caben con su dirección, cada una pasa a ocupar una sola línea.
+      if (ol.scrollHeight > ol.clientHeight + 1) ol.classList.add('drr-compacto');
       dibujar();
     }
     let ubicandoBodega = false, nuevaTmp = null;
@@ -663,6 +670,15 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
       if (['bodega_id', 'regresa_a_bodega', 'color', 'hora_salida'].includes(e.target.name)) { leerForm(); return pintar(); }
     });
     cont.addEventListener('input', (e) => { if (e.target.name === 'buscar_p') { buscarP = e.target.value; leerForm(); pintar(); const i = ctx.pDet.querySelector('[name=buscar_p]'); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); } });
+    // Arrastrar una parada para cambiarla de lugar.
+    const mover = (i, j) => { leerForm(); paradas.splice(j, 0, paradas.splice(i, 1)[0]); kmAntes = null; pintar(); };
+    const fila = (e) => e.target.closest?.('.drr-it li[data-i]');
+    cont.addEventListener('dragstart', (e) => { const li = fila(e); if (!li) return; arrastra = Number(li.dataset.i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); li.classList.add('drr-mueve'); });
+    cont.addEventListener('dragover', (e) => { const li = fila(e); if (arrastra == null || !li) return; e.preventDefault(); cont.querySelectorAll('.drr-aqui').forEach((x) => x.classList.remove('drr-aqui')); li.classList.add('drr-aqui'); });
+    cont.addEventListener('drop', (e) => { const li = fila(e); if (arrastra == null || !li) return; e.preventDefault(); const i = arrastra, j = Number(li.dataset.i); arrastra = null; if (i !== j) mover(i, j); });
+    cont.addEventListener('dragend', () => { arrastra = null; cont.querySelectorAll('.drr-aqui, .drr-mueve').forEach((x) => x.classList.remove('drr-aqui', 'drr-mueve')); });
+    const verAgregar = (si) => { leerForm(); agregando = si; pintar(); ctx.pDet.querySelector(si ? '[name=buscar_p]' : '[data-accion=agregar]')?.focus(); };
+    cont.addEventListener('keydown', (e) => { if (e.key === 'Escape' && agregando) verAgregar(false); });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.dr-ruta')) { e.preventDefault(); guardar(); } });
     cont.addEventListener('click', async (e) => {
       const ag = e.target.closest('[data-agregar]'); if (ag) { leerForm(); paradas.push(puntos.find((p) => String(p.id) === ag.dataset.agregar)); kmAntes = null; return pintar(); }
@@ -673,7 +689,9 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
         kmAntes = null; return pintar();
       }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
-      if (a === 'nueva') { nueva = true; nuevaTmp = null; paradas = []; kmAntes = null; return pintar(); }
+      if (a === 'nueva') { nueva = true; nuevaTmp = null; paradas = []; kmAntes = null; agregando = false; ctx.pDet.querySelector('.dr-ruta')?.remove(); pintarFiltros(); return pintar(); }
+      if (a === 'guardar') return guardar();
+      if (a === 'agregar') return verAgregar(!agregando);
       if (a === 'cancelar') { nueva = false; return abrir(actual); }
       if (a === 'pdf' || a === 'excel') return exportar(a === 'pdf' ? 'PDF' : 'EXCEL');
       if (a === 'todos') { leerForm(); const asig = new Set(paradas.map((p) => p.id)); const q = buscarP.trim().toLowerCase();
