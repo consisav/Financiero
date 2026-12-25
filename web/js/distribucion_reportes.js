@@ -343,7 +343,7 @@
       const nom = (v) => B.ruteros.find((x) => x.id === v.piloto_id)?.nombre || 'Sin piloto';
       const ls = vs.map((v) => { const g = de.get(v.id) || [], ps = det.paradas.filter((p) => p.viaje_id === v.id);
         const kmG = g.slice(1).reduce((t, x, i) => t + D.km(D.pt(g[i]), D.pt(x)), 0), min = g.length ? Math.round((new Date(g.at(-1).registrado_en) - new Date(v.salida_en)) / 60000) : 0;
-        return { v, n: g.length, kmG, min, ult: g.at(-1)?.registrado_en, max: Math.max(0, ...g.map((x) => num(x.velocidad_kmh))), odo: v.km_final != null && v.km_inicial != null ? num(v.km_final) - num(v.km_inicial) : null, ps, hechas: ps.filter((p) => p.llegada_en).length, lejos: ps.filter((p) => num(p.distancia_m) > 300).length }; });
+        return { v, n: g.length, kmG, min, ult: g.at(-1)?.registrado_en, max: Math.max(0, ...g.map((x) => num(x.velocidad_kmh))), odo: v.km_final != null && v.km_inicial != null ? num(v.km_final) - num(v.km_inicial) : null, ps, hechas: ps.filter((p) => p.estado !== 'PENDIENTE').length, lejos: ps.filter((p) => num(p.distancia_m) > 300).length }; });
       const hm = (m) => (m > 0 ? D.horas(m) : '');
       const filas = ls.map((a) => ({ valores: [fmt.fechaDia(a.v.fecha), a.v.numero, nom(a.v), nomRuta(rutas, a.v.ruta_id), B.vehiculos.find((x) => x.id === a.v.vehiculo_id)?.placa || '', horaGt(a.v.salida_en).slice(-5), a.ult ? horaGt(a.ult).slice(-5) : 'Sin GPS', hm(a.min), a.n, r2(a.kmG), a.odo == null ? '' : r2(a.odo), Math.round(a.max), `${a.hechas} de ${a.ps.length}`, a.lejos] }));
       const t = ls.reduce((s, a) => ({ n: s.n + a.n, km: s.km + a.kmG, odo: s.odo + num(a.odo), h: s.h + a.hechas, p: s.p + a.ps.length, l: s.l + a.lejos }), { n: 0, km: 0, odo: 0, h: 0, p: 0, l: 0 });

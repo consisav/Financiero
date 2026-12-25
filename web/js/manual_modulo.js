@@ -17,7 +17,7 @@
     'presupuesto-flujo': ['rubros_presupuesto', 'presupuestos'],
     inventarios: ['productos', 'bodegas', 'existencias', 'tomas_fisicas', 'cierres_inventario'],
     'activos-fijos': ['af_tipos', 'af_activos', 'af_ubicaciones', 'af_responsables', 'af_depreciaciones'],
-    distribucion: ['dr_zonas', 'dr_vehiculos', 'dr_puntos', 'dr_rutas', 'dr_geocercas', 'dr_motivos'],
+    distribucion: ['dr_zonas', 'dr_vehiculos', 'dr_puntos', 'dr_rutas', 'dr_geocercas', 'dr_motivos', 'dr_pedidos', 'dr_disponibilidad', 'dr_bitacora'],
     nominas: ['nom_departamentos', 'nom_puestos', 'nom_tipos_empleado', 'nom_tipos_planilla', 'nom_conceptos', 'nom_jornadas', 'nom_turnos', 'nom_cuotas_igss', 'nom_isr_tablas', 'nom_salarios_minimos', 'nom_asuetos']
   };
   // Columnas que no se muestran ni se envían (identificadores, auditoría y datos de contacto).

@@ -942,6 +942,13 @@ window.MODULOS = [
           { id: 'dr-entregas', nombre: 'Entregas (celular)', icono: 'ti-device-mobile', destacado: true, descripcion: 'Para el rutero: paradas en orden, navegación, entrega escaneando, cobro, foto, firma y posición GPS.', separador: true },
           { id: 'dr-geo', nombre: 'Geolocalización', icono: 'ti-map-pin-check', destacado: true, descripcion: 'Compara el GPS de cada persona con los clientes de su ruta: si estuvo en el lugar, a qué hora, a qué distancia y en qué orden; luego se valida.' },
           { id: 'dr-tiempos', nombre: 'Tiempos de recorrido', icono: 'ti-clock-pin', descripcion: 'Hora y minutos estimados y reales de un punto a otro de cada viaje; se recalculan en cada Entrada y Salida, con tráfico, IA e incidentes.' }
+        ] },
+        { subgrupo: 'Datos operativos', icono: 'ti-clipboard-data', pantallas: [
+          { id: 'dr-pedidos', nombre: 'Pedidos y órdenes de entrega', icono: 'ti-clipboard-list', destacado: true, descripcion: 'Productos de cada pedido con su peso, volumen, fragilidad y temperatura, y la fecha y hora comprometidas; se programan en los viajes.' },
+          { id: 'dr-disponibilidad', nombre: 'Disponibilidad diaria', icono: 'ti-user-check', descripcion: 'Asistencia de pilotos y ayudantes, y estado mecánico de cada vehículo: disponible, en ruta, en taller o fuera de servicio.', separador: true },
+          { id: 'dr-telemetria', nombre: 'Telemetría y GPS', icono: 'ti-gauge', descripcion: 'Ubicación, velocidad, combustible, paradas no autorizadas y avisos de cada vehículo durante el día; conexión del equipo GPS.' },
+          { id: 'dr-pod', nombre: 'Pruebas de entrega', icono: 'ti-signature', descripcion: 'Firma, fotografía, códigos escaneados y hora exacta de llegada y salida de cada entrega, con su comprobante en PDF.', separador: true },
+          { id: 'dr-bitacora', nombre: 'Bitácora de incidencias', icono: 'ti-notebook', descripcion: 'Lo que reporta el piloto, la oficina y el sistema durante los viajes, con su gravedad, lugar y seguimiento.' }
         ] }
       ],
       procesos: [

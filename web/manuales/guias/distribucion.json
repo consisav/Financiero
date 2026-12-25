@@ -1624,6 +1624,7 @@
    "Presiona «Generar viajes del día»: crea un viaje por cada ruta faltante con su vehículo, bodega, piloto, ayudante, km inicial y las paradas en el orden de la ruta.",
    "Si necesitas un viaje extra, presiona «Viaje sin ruta» y agrégale paradas.",
    "Toca el viaje en la tabla y revisa «Vehículo *», «Bodega de salida *», «Piloto», «Ayudante» y «Observaciones».",
+   "Con «Traer pedidos» agregas a cada parada los pedidos pendientes de su cliente. Arriba se ve el peso y el volumen de la carga contra la capacidad del vehículo, y los avisos de hora comprometida, temperatura, piloto ausente o vehículo en taller.",
    "Presiona «Traer facturas de los clientes»: agrega a cada parada las facturas de su cliente de los últimos 7 días que no van en otro viaje.",
    "O en cada parada escribe el «No. de factura» (o serie-número) y Enter, o agrega productos sueltos en «Agregar producto (código o nombre)» y Enter (cada Enter suma 1).",
    "Ajusta las cantidades, el «Documento / pedido», la forma de pago y «Cobrar Q» de cada parada.",
@@ -2211,10 +2212,12 @@
    "Si tienes varios viajes en ruta, elige el «Viaje»; arriba ves el avance (paradas hechas) y el efectivo cobrado.",
    "Toca la parada pendiente (se abre sola la primera) y presiona «Maps» o «Waze» para navegar, o «Llamar» al cliente.",
    "Si el cliente no tiene ubicación, en el lugar presiona «Guardar ubicación del cliente».",
+   "Al llegar con el cliente presiona «Llegué»: se guarda la hora exacta de llegada. La de salida se guarda al confirmar.",
    "Escanea en «Escanee lo que entrega» cada unidad entregada, o ajusta «Entrega» con − y + (por omisión se propone lo pedido).",
    "Elige el «Resultado»: Entregada completa, Entrega parcial o Rechazada / no recibió; para parcial o rechazo elige el «Motivo».",
    "Revisa la «Forma de pago» y escribe «Cobrado Q».",
    "Escribe «Recibió (nombre)» y «Observaciones», toma la «Foto» y pide la firma del cliente en el recuadro.",
+   "Si hay un problema en el camino, abre «Reportar incidencia», elige qué pasó, descríbelo y presiona «Enviar a la oficina».",
    "Presiona «Confirmar entrega»: la parada cambia de color y se abre la siguiente."
   ],
   "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica. Registra como «Rechazada / no recibió» (con su motivo) las paradas que no pudiste atender; si quedan pendientes, al cerrar pasan a «No visitada». En ambos casos su cobro no cuenta en el efectivo esperado.",
@@ -2471,6 +2474,224 @@
     "2,398.00"
    ]
   }
+ },
+ "dr-pedidos": {
+  "puntos": [
+   "Cada pedido de {empresa} guarda sus productos (SKU) con cantidad, peso, volumen, si es frágil y la temperatura que necesita, además de la fecha y hora comprometidas de entrega.",
+   "El peso, volumen, fragilidad y temperatura de cada producto se recuerdan para el siguiente pedido.",
+   "El estado cambia solo: Pendiente, Programado al subirlo a un viaje y Entregado, Parcial o No entregado cuando el piloto confirma la parada."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Pedidos y órdenes de entrega y elige la «Empresa» ({empresa}).",
+   "Presiona «Nuevo» y elige el «Cliente o punto de entrega»; escribe la orden de compra o documento y la prioridad.",
+   "Escribe la «Fecha» y la hora «A más tardar»; «Desde» es opcional.",
+   "Escanea o escribe cada producto y presiona Enter, o trae todos los de una factura con su número. Revisa cantidad, peso, volumen, temperatura y si es frágil.",
+   "Presiona «Guardar».",
+   "Para programarlos, marca los pedidos en la lista, elige el «Viaje planificado» y presiona «Programar». También puedes usar «Traer pedidos» en «Planificación del día».",
+   "Si un pedido no se entregó, elígelo y presiona «Volver a programar» para que quede pendiente otra vez."
+  ],
+  "nota": "Un pedido programado no se modifica: quita su parada del viaje y vuelve a quedar pendiente. Los atrasados se muestran en rojo.",
+  "elementos": [
+   {
+    "grupo": "Entrega comprometida",
+    "filas": [
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Día en que se ofreció la entrega al cliente."
+     ],
+     [
+      "Desde / A más tardar",
+      "Hora",
+      "08:00 · 12:00",
+      "Horario ofrecido; pasada la segunda hora el pedido se marca atrasado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Productos del pedido",
+    "filas": [
+     [
+      "Peso y volumen c/u",
+      "Número",
+      "12.5 kg · 0.04 m³",
+      "De una unidad; el total se calcula solo."
+     ],
+     [
+      "Temperatura",
+      "Lista",
+      "REFRIGERADO",
+      "Ambiente, fresco, refrigerado o congelado; se compara con el tipo de carga del vehículo."
+     ],
+     [
+      "Frágil",
+      "Casilla",
+      "Sí",
+      "Avisa en la planificación que lleva producto delicado."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-disponibilidad": {
+  "puntos": [
+   "Registra cada día quién se presentó a trabajar y qué vehículos de {empresa} se pueden usar.",
+   "En rojo se ve quién tiene un viaje asignado y no está disponible; el mismo aviso aparece en «Planificación del día»."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Disponibilidad diaria y elige la «Fecha».",
+   "Presiona «Completar personal»: quien ya marcó desde su celular queda con su hora y los demás con la de su turno.",
+   "Cambia el estado de quien faltó o llegó tarde y escribe el motivo. Cada cambio se guarda solo.",
+   "Presiona «Completar vehículos» y cambia a «En taller» o «Fuera de servicio» los que no se pueden usar.",
+   "Usa «PDF» o «Excel» para el listado del día."
+  ],
+  "nota": "El estado de hoy también actualiza la ficha del vehículo: «En taller» lo pasa a taller y «Disponible» lo regresa a activo.",
+  "elementos": [
+   {
+    "grupo": "Personal",
+    "filas": [
+     [
+      "Estado del personal",
+      "Lista",
+      "Presente",
+      "Presente, llegó tarde, ausente, con permiso, vacaciones o suspendido."
+     ],
+     [
+      "Primer marcaje",
+      "Columna",
+      "06:02",
+      "Primera entrada marcada desde el celular ese día."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vehículos",
+    "filas": [
+     [
+      "Estado mecánico",
+      "Lista",
+      "En taller",
+      "Disponible, en ruta, en taller o fuera de servicio."
+     ],
+     [
+      "Próximo servicio",
+      "Columna",
+      "en 420 km",
+      "Kilómetros que faltan según la ficha del vehículo; en rojo si faltan menos de 500."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-telemetria": {
+  "puntos": [
+   "Muestra el recorrido de cada vehículo de {empresa}, su velocidad, combustible y los avisos que genera el sistema; hoy se actualiza cada 15 segundos.",
+   "Las señales llegan del celular del piloto o de un equipo GPS instalado en el vehículo.",
+   "El nivel de combustible solo se ve si el equipo GPS tiene sensor. Sin sensor, el consumo es un cálculo: kilómetros recorridos entre el rendimiento del vehículo."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Telemetría y GPS, elige la «Fecha» y toca un vehículo.",
+   "Revisa el mapa, la velocidad y los avisos; toca un aviso para ver dónde ocurrió.",
+   "En «Límites de aviso» define la velocidad máxima, desde cuántos minutos una parada no está autorizada, el radio del cliente y los minutos sin señal.",
+   "Para conectar un equipo: presiona «Equipo GPS», elige el vehículo, «Crear clave» y «Copiar todo»; entrega esos datos al proveedor del GPS."
+  ],
+  "nota": "Una parada es «no autorizada» si el vehículo se detiene lejos de los clientes del viaje y de la bodega más del tiempo permitido. La clave del equipo se muestra una sola vez.",
+  "elementos": [
+   {
+    "grupo": "Indicadores y avisos",
+    "filas": [
+     [
+      "Paradas no autorizadas",
+      "Indicador",
+      "1",
+      "Detenciones fuera de los clientes y la bodega."
+     ],
+     [
+      "Nivel de combustible",
+      "Indicador",
+      "64 %",
+      "Última lectura del sensor del equipo GPS; «—» si no tiene."
+     ],
+     [
+      "Consumo estimado",
+      "Indicador",
+      "2.4 gal",
+      "Kilómetros recorridos entre el rendimiento de la ficha del vehículo."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-pod": {
+  "puntos": [
+   "Reúne la evidencia de cada entrega de {empresa}: firma, fotografía, códigos escaneados, ubicación y horas de llegada y salida.",
+   "La hora de llegada, la de salida y el sello los pone el servidor, no el teléfono."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Pruebas de entrega y elige las fechas.",
+   "Filtra por «Resultado» o elige «Prueba incompleta» para ver las que no tienen firma, foto o ubicación.",
+   "Toca una entrega para ver su firma, foto, productos y códigos; toca la imagen para abrirla en grande.",
+   "Presiona «Comprobante» para imprimir o guardar en PDF la prueba de esa entrega."
+  ],
+  "nota": "El piloto captura la prueba en «Entregas (celular)»: «Llegué» al llegar, el lector, la foto, la firma y «Confirmar entrega» al salir. En una entrega rechazada no se pide firma.",
+  "elementos": [
+   {
+    "grupo": "Prueba de la entrega",
+    "filas": [
+     [
+      "Sello del servidor",
+      "Dato",
+      "24/12 14:53",
+      "Momento exacto en que se recibió la confirmación."
+     ],
+     [
+      "Distancia al punto",
+      "Dato",
+      "16 m",
+      "Entre el GPS de la entrega y la ubicación del cliente; en rojo si pasa de 300 m."
+     ],
+     [
+      "Códigos escaneados",
+      "Tabla",
+      "7401234500035 · 14:44",
+      "Cada lectura del lector con su hora."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-bitacora": {
+  "puntos": [
+   "Reúne lo que reporta el piloto, lo que registra la oficina y lo que detecta el sistema en los viajes de {empresa}; se actualiza cada 30 segundos.",
+   "El sistema detecta paradas no autorizadas, exceso de velocidad, zonas rojas, falta de señal, baja de combustible y entregas fallidas o tardías."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Bitácora de incidencias y filtra por fechas, «Origen» o «Estado».",
+   "Toca una incidencia para ver el detalle y el lugar en el mapa.",
+   "Cambia el estado a «En atención» mientras se resuelve; para «Cerrada» escribe «Qué se hizo» y presiona «Guardar».",
+   "Presiona «Nuevo» para registrar una incidencia desde la oficina."
+  ],
+  "nota": "El piloto reporta desde «Entregas (celular)» o desde su enlace personal de marcaje. Los atrasos con minutos se confirman en «Tiempos de recorrido».",
+  "elementos": [
+   {
+    "grupo": "Lista de incidencias",
+    "filas": [
+     [
+      "Valor medido",
+      "Columna",
+      "118 km/h",
+      "Minutos detenido, velocidad, nivel de combustible o minutos de atraso, según el tipo."
+     ],
+     [
+      "Gravedad",
+      "Lista",
+      "ALTA",
+      "Baja, media o alta; la puede cambiar la oficina."
+     ]
+    ]
+   }
+  ]
  },
  "dr-vehiculos-vivo": {
   "puntos": [
@@ -2836,7 +3057,7 @@
    "Para marcar con el celular: presiona «Marcajes del celular», elige la persona, escribe su número y presiona «Guardar celular».",
    "Presiona «Crear enlace» y luego «Enviar por WhatsApp» o «Copiar». El enlace completo solo se muestra en ese momento.",
    "La persona abre el enlace, toca «Marcar entrada» al llegar o «Marcar salida» al irse, y permite el GPS. El marcaje aparece en la lista y en el mapa con su tipo. Con un viaje en ruta también puede tocar «Compartir mi ubicación» para que se vea en «Vehículos en tiempo real»; se detiene sola al terminar el viaje.",
-   "Al marcar, el celular dice cuál es el siguiente punto y su llegada estimada. Con «Avisar de un atraso en la ruta» la persona informa tráfico, un accidente o un bloqueo, y las llegadas se recalculan.",
+   "Al marcar, el celular dice cuál es el siguiente punto y su llegada estimada. Con «Avisar de un atraso o un problema» la persona informa tráfico o un bloqueo, y las llegadas se recalculan; una falla mecánica, un accidente o un problema con el cliente llega a la «Bitácora de incidencias».",
    "Si entras al sistema desde tu celular, presiona «Marcar entrada» o «Marcar salida»: guarda dónde estás con la hora actual y lo muestra en el mapa. Queda a nombre de la persona ligada a tu usuario, con su celular asignado."
   ],
   "nota": "Solo se validan viajes cerrados. Un viaje validado no se procesa de nuevo hasta usar «Quitar validación». Las señales con precisión peor que 100 m no cuentan.",

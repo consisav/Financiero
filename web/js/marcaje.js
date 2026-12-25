@@ -111,8 +111,16 @@
     } catch (e) { mostrar('mal', 'No se marcó', e.message); }
     todos.forEach((x) => { x.disabled = false; }); b.textContent = texto;
   });
+  // Un problema va a la bitácora de incidencias (script 633); un atraso recalcula la llegada.
+  $('inc-tipo').addEventListener('change', () => { const p = $('inc-tipo').value.startsWith('P:'); $('inc-des').hidden = !p; $('inc-atr').hidden = p; });
+  async function enviarProblema(tipo) {
+    if (!$('inc-txt').value.trim()) return mostrar('mal', 'No se envió', 'Describe el problema.');
+    let u = null; try { u = await window.UBICAR(); } catch (_) { /* sin GPS: se envía sin ubicación */ }
+    try { await llamar('dr_marcaje_bitacora', { p_token: clave, p_tipo: tipo, p_descripcion: $('inc-txt').value.trim(), p_latitud: u?.latitude ?? null, p_longitud: u?.longitude ?? null }); $('inc-txt').value = ''; $('aviso').open = false; mostrar('ok', 'Aviso enviado', 'Tu empresa ya puede verlo.'); } catch (e) { mostrar('mal', 'No se envió', e.message); }
+  }
   $('inc-enviar').addEventListener('click', async () => {
     const b = $('inc-enviar'); b.disabled = true;
+    if ($('inc-tipo').value.startsWith('P:')) { await enviarProblema($('inc-tipo').value.slice(2)); b.disabled = false; return $('res').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     try { const d = await llamar('dr_marcaje_incidente', { p_token: clave, p_tipo: $('inc-tipo').value, p_minutos: Number($('inc-min').value) }); $('aviso').open = false; mostrar('ok', 'Aviso enviado', `Nueva llegada estimada a ${d.cliente}: ${hora(d.llegada)}`); } catch (e) { mostrar('mal', 'No se envió', e.message); }
     b.disabled = false; $('res').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });

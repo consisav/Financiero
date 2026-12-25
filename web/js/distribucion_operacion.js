@@ -29,7 +29,7 @@
     const ctx = montar(cont, { titulo: 'Planificación del día', icono: 'ti-calendar-event', clase: 'bk-movimientos bm-solo cx-rep dr-plan', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
     const f = { fecha: D.hoy() };
-    let B = null, rutas = [], viajes = [], prods = [], puntos = [], ofrecer = [], actual = null, paradas = [], pprods = [], G = { geocercas: [], galon: 0, ia: new Map() };
+    let B = null, rutas = [], viajes = [], prods = [], puntos = [], ofrecer = [], actual = null, paradas = [], pprods = [], O = null, G = { geocercas: [], galon: 0, ia: new Map() };
     const ed = () => ctx.admin && actual && ['PLANIFICADO', 'CARGANDO'].includes(actual.estado);
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -47,13 +47,61 @@
       await abrir(viajes.find((x) => x.id === id) || viajes[0] || null);
     }
     async function abrir(v) {
-      actual = v; paradas = []; pprods = [];
+      actual = v; paradas = []; pprods = []; O = null;
       if (v) {
         const { data } = await sb.from('dr_viaje_paradas').select('*').eq('viaje_id', v.id).order('orden');
         paradas = data || [];
         if (paradas.length) pprods = await leerTodo(() => sb.from('dr_parada_productos').select('*').in('parada_id', paradas.map((p) => p.id)).order('id'));
+        O = await operativos();
       }
       pintar();
+    }
+    // Pedidos del viaje, ficha de peso y volumen de cada producto y disponibilidad del día (script 633; sin él, no se revisan).
+    async function operativos() {
+      try {
+        const ids = paradas.map((p) => p.id), [pe, pr, di] = await Promise.all([ids.length ? leerTodo(() => sb.from('dr_pedidos').select('id, numero, parada_id, entrega_fecha, entrega_hasta, temperatura, fragil, dr_pedido_lineas(producto_id, cantidad, peso_kg, volumen_m3)').in('parada_id', ids).order('id')) : [],
+          leerTodo(() => sb.from('dr_productos').select('*').eq('localidad_id', ctx.sel.loc).order('producto_id')), sb.from('dr_disponibilidad').select('rutero_id, vehiculo_id, estado').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha)]);
+        if (di.error) throw di.error;
+        return { pedidos: pe, fichas: new Map(pr.map((x) => [x.producto_id, x])), dispo: di.data || [] };
+      } catch (_) { return null; }
+    }
+    // Peso y volumen de la carga: los del pedido y, en lo demás, los últimos que se usaron con ese producto.
+    function cargaDe() {
+      const t = { kg: 0, m3: 0, sin: new Set() };
+      pprods.forEach((x) => {
+        const ls = O.pedidos.filter((p) => p.parada_id === x.parada_id).flatMap((p) => p.dr_pedido_lineas || []).filter((l) => l.producto_id === x.producto_id), c = ls.reduce((s, l) => s + num(l.cantidad), 0);
+        const u = (k) => (c ? ls.reduce((s, l) => s + num(l.cantidad) * num(l[k]), 0) / c : num(O.fichas.get(x.producto_id)?.[k]));
+        if (num(x.cantidad) > 0 && !u('peso_kg')) t.sin.add(x.producto_id);
+        t.kg += num(x.cantidad) * u('peso_kg'); t.m3 += num(x.cantidad) * u('volumen_m3');
+      });
+      return t;
+    }
+    function revisarOperativos(E) {
+      const v = (k) => Number(ctx.pDet.querySelector(`.dr-viaje [name=${k}]`)?.value) || null, ve = B.vehiculos.find((x) => x.id === v('vehiculo_id')), t = cargaDe(), avisa = (i, texto, dato = '', grave = true) => E.avisos.push({ i, texto, dato, grave });
+      const kg = num(ve?.capacidad_kg), m3 = num(ve?.capacidad_m3), n3 = (x) => cant(Math.round(x * 1000) / 1000);
+      if (kg && t.kg > kg) avisa(null, 'La carga pesa más que la capacidad del vehículo', `${cant(r2(t.kg))} de ${cant(kg)} kg`);
+      if (m3 && t.m3 > m3) avisa(null, 'La carga ocupa más que el espacio del vehículo', `${n3(t.m3)} de ${cant(m3)} m³`);
+      if (t.sin.size) avisa(null, 'Productos sin peso registrado: el total es parcial', String(t.sin.size), false);
+      const de = (k, id) => O.dispo.find((x) => x[k] === id)?.estado, ev = de('vehiculo_id', ve?.id);
+      if (['EN TALLER', 'FUERA DE SERVICIO'].includes(ev)) avisa(null, 'El vehículo no está disponible este día', ev.toLowerCase());
+      ['piloto_id', 'ayudante_id'].forEach((k) => { const id = v(k), e = de('rutero_id', id); if (id && e && !['PRESENTE', 'TARDE'].includes(e)) avisa(null, k === 'piloto_id' ? 'El piloto no está disponible este día' : 'El ayudante no está disponible este día', e.toLowerCase()); });
+      O.pedidos.forEach((p) => {
+        const i = paradas.findIndex((x) => x.id === p.parada_id), l = E.ls[i]?.llega, h = String(p.entrega_hasta).slice(0, 5);
+        if (p.entrega_fecha < f.fecha) avisa(i, 'El pedido estaba comprometido para antes', fmt.fechaDia(p.entrega_fecha)); else if (p.entrega_fecha === f.fecha && l && String(l).slice(0, 5) > h) avisa(i, 'Llegaría después de la hora comprometida', h);
+        const tc = ve?.tipo_carga; if (tc && ((p.temperatura === 'CONGELADO' && !['CONGELADA', 'MIXTA'].includes(tc)) || (p.temperatura === 'REFRIGERADO' && !['REFRIGERADA', 'CONGELADA', 'MIXTA'].includes(tc)))) avisa(i, 'El pedido necesita otro tipo de vehículo', p.temperatura.toLowerCase());
+        if (p.fragil) avisa(i, 'Lleva producto frágil', '', false);
+      });
+      // Los avisos de cada parada se muestran también junto a su hora.
+      E.ls.forEach((x, i) => { x.avisos = E.avisos.filter((a) => a.i === i); });
+      return kpi('Peso de la carga', `${cant(r2(t.kg))}${kg ? ` de ${cant(kg)}` : ''} kg`, kg && t.kg > kg ? 'ec-alerta' : '') + kpi('Volumen de la carga', `${n3(t.m3)}${m3 ? ` de ${cant(m3)}` : ''} m³`, m3 && t.m3 > m3 ? 'ec-alerta' : '');
+    }
+    async function traerPedidos() {
+      if (!(await guardar(true))) return;
+      let ps; try { ps = await leerTodo(() => sb.from('dr_pedidos').select('id, punto_id, entrega_fecha').eq('localidad_id', ctx.sel.loc).eq('estado', 'PENDIENTE').lte('entrega_fecha', f.fecha).order('id')); } catch (_) { return aviso('Falta instalar el script 633 (Registros operativos) en Supabase.'); }
+      const mios = ps.filter((p) => paradas.some((x) => x.punto_id === p.punto_id)), otros = ps.length - mios.length, resto = otros ? ` Quedan ${otros} de otros clientes: prográmalos en «Pedidos y órdenes de entrega».` : '';
+      if (!mios.length) return aviso(`No hay pedidos pendientes de estos clientes.${resto}`);
+      const { data, error } = await sb.rpc('dr_pedidos_programar', { p_viaje: actual.id, p_pedidos: mios.map((p) => p.id) }); if (error) return aviso(err(error));
+      aviso(`${data} pedido(s) agregados al viaje.${resto}`); await abrir(actual);
     }
     const prod = (id) => prods.find((p) => p.id === id);
     const punto = (id) => puntos.find((p) => p.id === id);
@@ -65,8 +113,8 @@
     }
     function pintarRevision() {
       const el = ctx.pDet.querySelector('.dr-rev'); if (!el || !paradas.length) return;
-      const E = revisar(), r = rutas.find((x) => x.id === actual.ruta_id), n = E.avisos.length;
-      el.innerHTML = `<div class="ec-kpis">${kpi('Salida', String(r?.hora_salida || '07:00').slice(0, 5))}${kpi(E.vuelta ? 'Regreso a la bodega' : 'Última llegada', E.vuelta?.llega || E.ls.at(-1).llega)}${kpi('Distancia estimada', `${fmt.monto(E.km)} km`)}${kpi('Tiempo estimado', D.horas(E.total))}${E.costo.total ? `<div class="ec-kpi" title="${esc(D.reglas.detalle(E.costo))}"><small>Costo estimado</small><b>Q ${fmt.monto(E.costo.total)}</b></div>` : ''}${kpi('Avisos', n, E.avisos.some((x) => x.grave) ? 'ec-alerta' : '')}</div>${D.reglas.lista(E)}`;
+      const E = revisar(), r = rutas.find((x) => x.id === actual.ruta_id), carga = O ? revisarOperativos(E) : '', n = E.avisos.length;
+      el.innerHTML = `<div class="ec-kpis">${kpi('Salida', String(r?.hora_salida || '07:00').slice(0, 5))}${kpi(E.vuelta ? 'Regreso a la bodega' : 'Última llegada', E.vuelta?.llega || E.ls.at(-1).llega)}${kpi('Distancia estimada', `${fmt.monto(E.km)} km`)}${kpi('Tiempo estimado', D.horas(E.total))}${E.costo.total ? `<div class="ec-kpi" title="${esc(D.reglas.detalle(E.costo))}"><small>Costo estimado</small><b>Q ${fmt.monto(E.costo.total)}</b></div>` : ''}${carga}${kpi('Avisos', n, E.avisos.some((x) => x.grave) ? 'ec-alerta' : '')}</div>${D.reglas.lista(E)}`;
       ctx.pDet.querySelectorAll('.dr-pp').forEach((s, i) => { s.querySelector('.dr-pp-h').innerHTML = `${D.reglas.icono(E.ls[i].avisos)}<time title="Llegada estimada">${E.ls[i].llega}</time>`; });
     }
     function pintar() {
@@ -90,6 +138,7 @@
             <label class="campo dr-2"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" maxlength="200" ${dis}></label>
           </div>
           ${ed() ? `<div class="dr-ficha-acc"><button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular viaje</button>
+            <button type="button" class="boton secundario-sm" data-accion="pedidos" title="Agrega a cada parada los pedidos pendientes de su cliente comprometidos hasta esta fecha"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Traer pedidos</button>
             <button type="button" class="boton secundario-sm" data-accion="facturas" title="Agrega a cada parada las facturas de su cliente de los últimos 7 días que aún no van en un viaje"><i class="ti ti-file-invoice" aria-hidden="true"></i> Traer facturas de los clientes</button>
             <span class="dr-esp"></span><button type="button" class="boton secundario-sm" data-accion="calcular"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular carga</button><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
           <div class="dr-rev"></div>
@@ -250,6 +299,7 @@
       }
       if (a === 'calcular') return calcularCarga();
       if (a === 'facturas') return traerFacturas();
+      if (a === 'pedidos') return traerPedidos();
       if (a === 'anular') {
         const m = prompt(`Motivo de la anulación del viaje ${actual.numero}:`); if (!m) return;
         const { error } = await sb.from('dr_viajes').update({ estado: 'ANULADO', motivo_anulacion: m.toUpperCase(), anulado_por: (window.FIN.perfil()?.usuario || '').toUpperCase() }).eq('id', actual.id);
@@ -410,7 +460,7 @@
   window.PANTALLAS['dr-entregas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Entregas (celular)', icono: 'ti-device-mobile', clase: 'bk-movimientos bm-solo cx-rep dr-movil', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
-    let B = null, prods = [], misRuteros = [], viajes = [], actual = null, paradas = [], pprods = [], mots = [], puntos = new Map(), abierta = null, firma = null, foto = null, vigia = null, ultimaPos = null;
+    let B = null, prods = [], misRuteros = [], viajes = [], actual = null, paradas = [], pprods = [], mots = [], puntos = new Map(), abierta = null, firma = null, foto = null, vigia = null, ultimaPos = null, lecturas = new Map(), bitacora = false;
     const limpiarEvidencia = () => { firma = null; foto = null; };
     const enCola = window.LECTOR.cola();
     const yo = () => window.FIN.perfil();
@@ -431,7 +481,7 @@
       await abrir(actual);
     }
     async function abrir(v) {
-      actual = v; paradas = []; pprods = []; abierta = null; limpiarEvidencia();
+      if (v?.id !== actual?.id) lecturas = new Map(); actual = v; paradas = []; pprods = []; abierta = null; limpiarEvidencia();
       if (v) {
         const { data } = await sb.from('dr_viaje_paradas').select('*').eq('viaje_id', v.id).order('orden');
         paradas = data || [];
@@ -439,6 +489,7 @@
         if (ids.length) { const { data: ps } = await sb.from('dr_puntos').select('*').in('id', ids); puntos = new Map((ps || []).map((p) => [p.id, p])); }
         if (paradas.length) pprods = await leerTodo(() => sb.from('dr_parada_productos').select('*').in('parada_id', paradas.map((p) => p.id)).order('id'));
         abierta = paradas.find((p) => p.estado === 'PENDIENTE')?.id || null;
+        bitacora = !(await sb.from('dr_bitacora').select('id').limit(1)).error;
         rastrear();
       }
       pintar();
@@ -482,12 +533,15 @@
         <div class="dr-m-cab"><b>Viaje ${v.numero} · ${esc(placa(B, v.vehiculo_id))}</b><span data-gps class="tk-tenue"><i class="ti ti-map-pin" aria-hidden="true"></i> GPS…</span></div>
         <div class="dr-m-prog"><div style="width:${paradas.length ? Math.round((hechas / paradas.length) * 100) : 0}%"></div></div>
         <div class="dr-m-res"><span>${hechas} de ${paradas.length} paradas</span><span>Efectivo Q ${fmt.monto(cobrado)}</span></div>
+        ${bitacora ? `<details class="dr-m-inc"><summary><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span>Reportar incidencia</span></summary><div class="dr-m-f"><label class="campo dr-2"><span>Qué pasó</span><select data-inc="tipo">${D.registros.T_PILOTO.map((x) => `<option>${x}</option>`).join('')}</select></label>
+          <label class="campo dr-2"><span>Descripción</span><input data-inc="descripcion" maxlength="200"></label></div><button type="button" class="boton secundario-sm" data-accion="incidencia"><i class="ti ti-send" aria-hidden="true"></i> Enviar a la oficina</button></details>` : ''}
         <ol class="dr-m-lista">${paradas.map((p, i) => { const pu = puntos.get(p.punto_id) || {}; const ab = p.id === abierta; const ps = pprods.filter((x) => x.parada_id === p.id); return `<li class="dr-m-p ${ab ? 'abierta' : ''} est-${p.estado.replace(' ', '-').toLowerCase()}" data-p="${p.id}">
           <button type="button" class="dr-m-t" data-abrir="${p.id}"><b>${i + 1}</b><span><span class="dr-p-nom">${esc(pu.nombre || 'Parada')}</span><small>${esc([pu.direccion, pu.zona ? `zona ${pu.zona}` : ''].filter(Boolean).join(' · '))}</small></span>${marcaParada(p.estado)}</button>
           ${ab ? `<div class="dr-m-d">
             <div class="dr-m-acc">${conGps(pu) ? `<a class="boton secundario-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${num(pu.latitud)},${num(pu.longitud)}"><i class="ti ti-navigation" aria-hidden="true"></i> Maps</a><a class="boton secundario-sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${num(pu.latitud)},${num(pu.longitud)}&navigate=yes"><i class="ti ti-brand-waze" aria-hidden="true"></i> Waze</a>` : '<button type="button" class="boton secundario-sm" data-accion="georef"><i class="ti ti-current-location" aria-hidden="true"></i> Guardar ubicación del cliente</button>'}
               ${pu.telefono ? `<a class="boton secundario-sm" href="tel:${esc(pu.telefono.replace(/[^0-9+]/g, ''))}"><i class="ti ti-phone" aria-hidden="true"></i> Llamar</a>` : ''}</div>
             ${pu.referencia ? `<p class="tk-tenue">${esc(pu.referencia)}</p>` : ''}${recepcion(pu)}${p.documento ? `<p><small>Documento</small> <b>${esc(p.documento)}</b></p>` : ''}
+            ${p.estado === 'PENDIENTE' && 'salida_en' in p ? (p.llegada_en ? `<p class="dr-m-lle"><i class="ti ti-map-pin-check" aria-hidden="true"></i> <span>Llegaste a las</span> <b>${horaGt(p.llegada_en).slice(-5)}</b></p>` : '<button type="button" class="boton secundario-sm dr-m-ok" data-accion="llegue"><i class="ti ti-map-pin-check" aria-hidden="true"></i> Llegué</button>') : ''}
             ${window.LECTOR.barra({ placeholder: 'Escanee lo que entrega' })}
             <table class="dr-m-t2"><thead><tr><th>Producto</th><th class="num">Pedido</th><th class="num">Entrega</th></tr></thead><tbody>${ps.map((x) => `<tr data-pp="${x.id}"><td>${esc(prod(x.producto_id)?.nombre || '')}</td><td class="num">${cant(x.cantidad)}</td>
               <td class="num dr-m-q"><button type="button" data-menos="${x.id}" aria-label="Menos">−</button><input type="number" min="0" step="any" data-entrega="${x.id}" value="${x._tocado || p.estado !== 'PENDIENTE' ? num(x.entregada) : num(x.cantidad)}"><button type="button" data-mas="${x.id}" aria-label="Más">+</button></td></tr>`).join('') || '<tr><td colspan="3" class="tk-tenue">Sin productos (escanee si entrega algo).</td></tr>'}</tbody></table>
@@ -537,7 +591,8 @@
       const p = L.buscar(prods, codigo);
       if (!p) { L.pitar(false); return L.mensaje(li, `El código ${L.limpio(codigo)} no existe`, 'error'); }
       leerCantidades(li);
-      const pid = abierta;
+      const pid = abierta; if (!lecturas.has(pid)) lecturas.set(pid, []);
+      lecturas.get(pid).push({ c: L.limpio(codigo).slice(0, 80), t: new Date().toISOString() });
       let x = pprods.find((y) => y.parada_id === pid && y.producto_id === p.id);
       if (!x) {
         const { data, error } = await sb.from('dr_parada_productos').insert({ parada_id: pid, producto_id: p.id, cantidad: 0, entregada: 0 }).select('*').single();
@@ -570,18 +625,34 @@
       try {
         let u = null; try { u = await D.ubicacion({ espera: 12000 }); } catch { /* sin GPS: se guarda sin posición */ }
         const datos = { estado: d.estado, motivo: d.estado === 'ENTREGADA' ? null : d.motivo, forma_pago: d.forma_pago, cobro_valor: d.estado === 'RECHAZADA' ? 0 : r2(d.cobro_valor), recibio_nombre: (d.recibio_nombre || '').trim().toUpperCase() || null,
-          observaciones: (d.observaciones || '').trim().toUpperCase() || null, llegada_en: new Date().toISOString() };
+          observaciones: (d.observaciones || '').trim().toUpperCase() || null, llegada_en: p.llegada_en || new Date().toISOString() };
+        if ('codigos_escaneados' in p && lecturas.get(p.id)?.length) datos.codigos_escaneados = [...(p.codigos_escaneados || []), ...lecturas.get(p.id)].slice(-500);
         if (u) { datos.latitud = Number(u.lat.toFixed(7)); datos.longitud = Number(u.lng.toFixed(7)); datos.precision_m = r2(u.precision); if (conGps(pu)) datos.distancia_m = r2(km(pt(pu), u) * 1000); }
         if (foto) datos.foto_ruta = await subir(foto, `${p.id}_foto.jpg`, 'image/jpeg');
         if (firma) datos.firma_ruta = await subir(await (await fetch(firma)).blob(), `${p.id}_firma.png`, 'image/png');
         for (const x of ps) { const r = await sb.from('dr_parada_productos').update({ entregada: d.estado === 'RECHAZADA' ? 0 : num(x.entregada) }).eq('id', x.id); if (r.error) throw r.error; }
-        const r = await sb.from('dr_viaje_paradas').update(datos).eq('id', p.id); if (r.error) throw r.error;
+        const r = await sb.from('dr_viaje_paradas').update(datos).eq('id', p.id); if (r.error) throw r.error; lecturas.delete(p.id);
         // Primera visita a un cliente sin ubicación: queda georreferenciado con la posición de la entrega.
-        if (u && !conGps(pu) && pu.id && u.precision <= 60) await sb.from('dr_puntos').update({ latitud: datos.latitud, longitud: datos.longitud, precision_m: datos.precision_m, georef_en: datos.llegada_en, georef_por: (yo()?.usuario || '').toUpperCase() }).eq('id', pu.id);
+        if (u && !conGps(pu) && pu.id && u.precision <= 60) await sb.from('dr_puntos').update({ latitud: datos.latitud, longitud: datos.longitud, precision_m: datos.precision_m, georef_en: new Date().toISOString(), georef_por: (yo()?.usuario || '').toUpperCase() }).eq('id', pu.id);
         window.LECTOR.pitar(true);
         aviso(`${pu.nombre || 'Parada'}: ${ESTADO_PARADA[d.estado][0].toLowerCase()}${u ? '' : ' (sin ubicación GPS)'}${datos.distancia_m > 300 ? ` · a ${Math.round(datos.distancia_m)} m del punto registrado` : ''}`);
         await abrir(actual);
       } catch (x) { error.textContent = err(x); boton.disabled = false; boton.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Confirmar entrega'; }
+    }
+    // Hora de llegada: la pone el servidor. La salida se guarda sola al confirmar.
+    async function llegue(b) {
+      const p = paradas.find((x) => x.id === abierta), li = ctx.pDet.querySelector('.dr-m-p.abierta'); b.disabled = true; leerCantidades(li);
+      const { data, error } = await sb.from('dr_viaje_paradas').update({ llegada_en: new Date().toISOString() }).eq('id', p.id).select('llegada_en').single();
+      if (error) { b.disabled = false; return aviso(err(error)); }
+      p.llegada_en = data.llegada_en; const li2 = ctx.pDet.querySelector('.dr-m-p.abierta'); if (abierta !== p.id || !li2) return;
+      leerCantidades(li2); const d = guardarForm(li2); pintar(); restaurarForm(d); aviso('Llegada registrada');
+    }
+    async function incidencia(b) {
+      const c = b.closest('.dr-m-inc'), tipo = c.querySelector('[data-inc=tipo]').value, descripcion = c.querySelector('[data-inc=descripcion]').value.trim().toUpperCase();
+      if (!descripcion) { aviso('Describe qué pasó'); return c.querySelector('[data-inc=descripcion]').focus(); }
+      b.disabled = true; let u = null; try { u = await D.ubicacion({ espera: 8000 }); } catch { /* sin GPS: se envía sin posición */ }
+      const { error } = await sb.from('dr_bitacora').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, viaje_id: actual.id, vehiculo_id: actual.vehiculo_id, rutero_id: misRuteros.find((x) => x === actual.piloto_id || x === actual.ayudante_id) || actual.piloto_id, origen: 'PILOTO', tipo, gravedad: ['FALLA MECÁNICA', 'ACCIDENTE', 'ROBO O ASALTO'].includes(tipo) ? 'ALTA' : 'MEDIA', descripcion, latitud: u ? Number(u.lat.toFixed(7)) : null, longitud: u ? Number(u.lng.toFixed(7)) : null });
+      b.disabled = false; if (error) return aviso(err(error)); c.querySelector('[data-inc=descripcion]').value = ''; c.open = false; aviso('Incidencia enviada a la oficina');
     }
     cont.addEventListener('change', async (e) => {
       const cambio = ctx.cambioOrgLoc(e);
@@ -596,6 +667,8 @@
       if (mas || menos) { const i = ctx.pDet.querySelector(`[data-entrega="${(mas || menos).dataset[mas ? 'mas' : 'menos']}"]`); i.value = Math.max(0, num(i.value) + (mas ? 1 : -1)); return; }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'confirmar') return confirmar();
+      if (a === 'llegue') return llegue(e.target.closest('button'));
+      if (a === 'incidencia') return incidencia(e.target.closest('button'));
       if (a === 'borrar-firma') { const c = ctx.pDet.querySelector('[data-firma]'); c.getContext('2d').clearRect(0, 0, c.width, c.height); firma = null; return; }
       if (a === 'georef') {
         const p = paradas.find((x) => x.id === abierta), pu = puntos.get(p?.punto_id); if (!pu) return aviso('La parada no tiene punto de entrega');
