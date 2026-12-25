@@ -975,10 +975,13 @@ window.MODULOS = [
           { id: 'dr-tablero', nombre: 'Tablero de distribución', icono: 'ti-layout-dashboard', descripcion: 'Avance del día por viaje, atrasos, efectividad, kilómetros y cobros con gráficas.' }
         ] },
         { subgrupo: 'Reportes', icono: 'ti-report', pantallas: [
+          { id: 'dr-rep-otif', nombre: 'Cumplimiento de entregas (OTIF)', icono: 'ti-target-arrow', destacado: true, descripcion: 'Porcentaje de entregas a tiempo y completas frente a lo planificado, por cliente, ruta, vehículo, piloto o mes, y por qué no se cumplió.' },
+          { id: 'dr-rep-flota', nombre: 'Utilización de flota', icono: 'ti-truck', descripcion: 'Ocupación de peso y volumen de cada vehículo, horas productivas, tiempos muertos y días sin salir.' },
+          { id: 'dr-rep-costos', nombre: 'Costo logístico', icono: 'ti-coins', descripcion: 'Costo por kilómetro, por entrega y por caja o unidad: combustible, vehículo, personal, viáticos y peajes.' },
           { id: 'dr-rep-hoja-ruta', nombre: 'Hoja de ruta', icono: 'ti-route-2', descripcion: 'Paradas del viaje en orden con lo que se entrega, lo que se cobra y espacio para la firma.' },
           { id: 'dr-rep-carga', nombre: 'Manifiesto de carga del período', icono: 'ti-truck-loading', descripcion: 'Pedido, cargado, entregado y devuelto por producto, con los más cargados y devueltos.' },
           { id: 'dr-rep-entregas', nombre: 'Entregas por cliente y ruta', icono: 'ti-package-export', descripcion: 'Visitas, entregas, rechazos, efectividad y cobros por cliente, ruta o fecha.' },
-          { id: 'dr-rep-devoluciones', nombre: 'Devoluciones y no entregas', icono: 'ti-truck-return', descripcion: 'Entregas parciales, rechazadas y no visitadas con su motivo y lo no entregado.' },
+          { id: 'dr-rep-devoluciones', nombre: 'Devoluciones y causa raíz', icono: 'ti-truck-return', descripcion: 'Pareto de los motivos de rechazo o no entrega con su responsable, y las visitas, clientes y productos afectados.' },
           { id: 'dr-rep-vehiculos', nombre: 'Kilómetros y combustible por vehículo', icono: 'ti-gas-station', descripcion: 'Km recorridos, galones, rendimiento real contra la ficha, costo por km y viáticos.' },
           { id: 'dr-rep-ruteros', nombre: 'Productividad por rutero', icono: 'ti-users', descripcion: 'Viajes, visitas, efectividad, cobros, diferencias de caja y comisión por rutero.' },
           { id: 'dr-rep-gps', nombre: 'Recorrido GPS por rutero', icono: 'ti-map-pin-2', descripcion: 'Hora del despacho, señales GPS, kilómetros del GPS contra el odómetro y velocidad máxima de cada persona.' },

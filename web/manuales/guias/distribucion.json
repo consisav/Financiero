@@ -3801,6 +3801,114 @@
    "nota": "Corresponde a «Efectividad de entrega por ruta · últimos 7 días (%)»."
   }
  },
+ "dr-rep-otif": {
+  "puntos": [
+   "Mide qué porcentaje de las entregas planificadas de {empresa} llegó a tiempo y completo (OTIF).",
+   "Cuentan las entregas rechazadas, las no visitadas y los pedidos vencidos que nunca se programaron.",
+   "La hora límite es la comprometida en el pedido. Sin pedido, la planificada del viaje; sin ella, el horario del cliente o el mismo día."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Cumplimiento de entregas (OTIF) y elige la «Empresa» ({empresa}).",
+   "Elige las fechas «Desde» y «Hasta» y, si quieres, una ruta, un vehículo o un rutero.",
+   "En «Tolerancia (min)» escribe cuántos minutos después de la hora límite todavía cuentan como a tiempo.",
+   "En «Resumen» agrupa por cliente, ruta, vehículo, piloto o mes, y revisa la gráfica «Por qué no se cumplió».",
+   "En «Entrega por entrega» ve primero las que fallaron, con su hora límite, su llegada y la diferencia.",
+   "Presiona «PDF» o «Excel» para sacar la pestaña que estás viendo, con sus gráficas."
+  ],
+  "nota": "Una entrega sin hora de llegada no entra en los porcentajes: se cuenta aparte en «Sin hora de llegada». La hora la pone el celular al confirmar la entrega.",
+  "elementos": [
+   {
+    "grupo": "Medidas",
+    "filas": [
+     [
+      "OTIF",
+      "Indicador",
+      "92.5 %",
+      "Entregas a tiempo y completas ÷ entregas planificadas."
+     ],
+     [
+      "Unidades entregadas",
+      "Indicador",
+      "97 %",
+      "Unidades entregadas ÷ unidades pedidas."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-rep-flota": {
+  "puntos": [
+   "Muestra cuánto del peso y del volumen de cada vehículo de {empresa} se aprovecha, y cuántas horas trabaja de verdad.",
+   "Separa las horas de cada día con reparto en productivas, tiempo muerto en ruta y tiempo sin salir."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Utilización de flota y elige la «Empresa» ({empresa}).",
+   "Elige las fechas «Desde» y «Hasta» y, si quieres, una ruta, un vehículo o un rutero.",
+   "En «Por vehículo» compara la ocupación de peso y volumen y el porcentaje productivo.",
+   "En «Por viaje» revisa la columna «Causa» para saber de dónde sale el tiempo muerto.",
+   "Presiona «PDF» o «Excel» para sacar la pestaña que estás viendo, con sus gráficas."
+  ],
+  "nota": "Para que la ocupación sea real, registra la capacidad en «Vehículos» y el peso y volumen de cada producto en «Pedidos y órdenes de entrega». El tiempo muerto sale de las paradas no autorizadas del GPS y de la atención que pasó de lo previsto.",
+  "elementos": [
+   {
+    "grupo": "Medidas",
+    "filas": [
+     [
+      "Horas disponibles",
+      "Columna",
+      "45",
+      "Jornada del piloto por los días en que hubo reparto, sin los días en taller."
+     ],
+     [
+      "Sin salir h",
+      "Columna",
+      "12.5",
+      "Horas de la jornada en que el vehículo no estuvo en ruta."
+     ],
+     [
+      "Medidos",
+      "Columna",
+      "8 de 10",
+      "Viajes con marcas de Entrada y Salida; en los demás no se ve la atención de más."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-rep-costos": {
+  "puntos": [
+   "Calcula cuánto le cuesta a {empresa} cada kilómetro, cada entrega y cada caja o unidad entregada.",
+   "Suma combustible, uso del vehículo, personal, viáticos y peajes de los viajes cerrados."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Costo logístico y elige la «Empresa» ({empresa}).",
+   "Elige las fechas «Desde» y «Hasta» y, si quieres, una ruta, un vehículo o un rutero.",
+   "En «Personal por hora (Q)» escribe lo que cuesta una hora de cada persona del viaje. Vacío, no se incluye el personal.",
+   "En «Resumen» agrupa por vehículo, ruta, piloto o mes y compara «Q por km», «Q por entrega» y «Q por unidad».",
+   "En «Por viaje» revisa la columna «Observación»: dice qué dato falta o si el combustible es estimado.",
+   "Presiona «PDF» o «Excel» para sacar la pestaña que estás viendo, con sus gráficas."
+  ],
+  "nota": "Si un viaje no tiene combustible anotado, se estima con sus kilómetros y el rendimiento del vehículo, sin repetir lo que ya cubrió otro tanque del mismo vehículo. Los peajes se estiman con las geocercas de tipo «Peaje».",
+  "elementos": [
+   {
+    "grupo": "Medidas",
+    "filas": [
+     [
+      "Uso del vehículo",
+      "Columna",
+      "313.00",
+      "«Costo por km» de la ficha del vehículo por los kilómetros recorridos."
+     ],
+     [
+      "Q por unidad",
+      "Columna",
+      "1.85",
+      "Costo de los viajes con productos ÷ unidades entregadas. La unidad es la del inventario: caja o pieza."
+     ]
+    ]
+   }
+  ]
+ },
  "dr-rep-hoja-ruta": {
   "puntos": [
    "Hoja de un viaje: paradas en orden con el documento, los productos y cantidades, la forma de pago, lo que se cobra, el estado y una columna para firma o sello.",
@@ -4459,117 +4567,47 @@
    "puntos": [
     "Cada barra es la efectividad de la ruta: (entregadas + parciales) ÷ visitas.",
     "ZONA 10-14 MAÑANA tiene la menor efectividad (102 de 110) y 5 rechazos.",
-    "Revisa en Devoluciones y no entregas los motivos de esa ruta."
+    "Revisa en Devoluciones y causa raíz los motivos de esa ruta."
    ],
    "nota": "En el reporte la gráfica es «Efectividad de entrega por ruta (%)» (o por cliente)."
   }
  },
  "dr-rep-devoluciones": {
   "puntos": [
-   "Cada parada parcial, rechazada o no visitada del período con su fecha, viaje, ruta, cliente, documento, motivo y lo que no se entregó.",
-   "Gráfica de no entregas por motivo para atacar las causas (cliente cerrado, producto dañado, sin dinero…)."
+   "Ordena los motivos de rechazo o no entrega de mayor a menor (Pareto) para saber cuáles corregir primero.",
+   "Dice quién debe corregir cada motivo: el cliente, la empresa (almacén, ventas o ruta) o algo externo.",
+   "También muestra cada visita con problema, los clientes que más fallan y los productos que más regresan."
   ],
   "pasos": [
-   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Devoluciones y no entregas y elige la «Empresa» ({empresa}).",
-   "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
-   "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
-   "Revisa en «No entregado» la cantidad y el producto que regresó de cada parada.",
-   "Revisa la vista previa: indicadores arriba (si los hay), la tabla y las gráficas al final (este reporte no lleva renglón «Total»).",
-   "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
+   "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Devoluciones y causa raíz y elige la «Empresa» ({empresa}).",
+   "Elige las fechas «Desde» y «Hasta» y, si quieres, una ruta, un vehículo o un rutero.",
+   "En «Pareto de motivos» empieza por los de clase A: juntan el primer 80 % de los casos.",
+   "En «Visita por visita» revisa la fecha, el cliente, el motivo y lo que no se entregó.",
+   "En «Por cliente» y «Por producto» busca dónde se repite el problema y su motivo principal.",
+   "Presiona «PDF» o «Excel» para sacar la pestaña que estás viendo, con sus gráficas."
   ],
-  "nota": "Las paradas que quedaron pendientes al cerrar aparecen como «No visitada» con el motivo «NO SE VISITÓ».",
+  "nota": "El responsable de cada motivo se cambia en «Incidencias y motivos». Las paradas pendientes al cerrar aparecen como «No visitada».",
   "elementos": [
    {
-    "grupo": "Parámetros del reporte",
+    "grupo": "Medidas",
     "filas": [
      [
-      "Empresa",
-      "Lista",
-      "{empresa}",
-      "Empresa de los viajes."
-     ],
-     [
-      "Desde",
-      "Fecha",
-      "01/12/{anio}",
-      "Inicio del período; por omisión el día 1 del mes."
-     ],
-     [
-      "Hasta",
-      "Fecha",
-      "{hoy}",
-      "Fin del período; por omisión hoy."
-     ],
-     [
-      "Ruta",
-      "Lista",
-      "Todos",
-      "Todas las rutas o una."
-     ],
-     [
-      "Vehículo",
-      "Lista",
-      "Todos",
-      "Todos los vehículos o uno (código · placa)."
-     ],
-     [
-      "Rutero",
-      "Lista",
-      "Todos",
-      "Viajes donde la persona fue piloto o ayudante."
-     ],
-     [
-      "PDF",
-      "Botón",
-      "",
-      "Imprime el reporte con los parámetros y las gráficas."
-     ],
-     [
-      "Excel",
-      "Botón",
-      "",
-      "Descarga el reporte con las gráficas como imagen."
-     ]
-    ]
-   },
-   {
-    "grupo": "Indicadores y columnas",
-    "filas": [
-     [
-      "Visitas con problema / Rechazadas / Parciales / No visitadas",
-      "Indicador",
-      "3 · 1 · 1 · 1",
-      "Conteo del período."
-     ],
-     [
-      "Fecha / Viaje / Ruta",
+      "Clase",
       "Columna",
-      "{hoy} · 125 · ZONA 10-14 MAÑANA",
-      "Datos del viaje."
+      "A",
+      "A: primer 80 % de los casos; B: hasta el 95 %; C: el resto."
      ],
      [
-      "Cliente / Documento",
+      "% acumulado",
       "Columna",
-      "DEPÓSITO SAN JUDAS · FACT A-1523",
-      "Parada."
+      "80.0 %",
+      "Suma del porcentaje de este motivo y de los anteriores."
      ],
      [
-      "Resultado / Motivo",
+      "Valor Q",
       "Columna",
-      "Rechazada · CLIENTE CERRADO",
-      "Resultado y causa."
-     ],
-     [
-      "No entregado",
-      "Columna",
-      "12 ACEITE VEGETAL 1 L; 20 ARROZ BLANCO 1 LB…",
-      "Pedido − entregado por producto."
-     ],
-     [
-      "No entregas por motivo",
-      "Gráfica",
-      "",
-      "Barras por motivo."
+      "1,856.00",
+      "Lo no entregado al precio de venta."
      ]
     ]
    }
@@ -4601,7 +4639,7 @@
    ]
   ],
   "reporte": {
-   "titulo": "Ejemplo · devoluciones y no entregas",
+   "titulo": "Ejemplo · visita por visita",
    "columnas": [
     "Fecha",
     "Viaje",
@@ -4644,7 +4682,7 @@
   },
   "voz": "Hubo tres visitas con problema: una rechazada por cliente cerrado, una parcial por producto dañado y una no visitada.",
   "grafica": {
-   "titulo": "Gráfica · Devoluciones y no entregas",
+   "titulo": "Gráfica · Devoluciones y causa raíz",
    "tipo": "barras",
    "unidad": "unid.",
    "series": [
@@ -4668,7 +4706,7 @@
    "puntos": [
     "Suma las unidades no entregadas por producto en las visitas con problema.",
     "El arroz acumula 44 unidades entre la visita no realizada y el rechazo.",
-    "Con la gráfica «No entregas por motivo» del reporte decide si el problema es de ruta (no visitada), del cliente (cerrado) o de producto (dañado)."
+    "Con la gráfica «Pareto de motivos» del reporte decide si el problema es de ruta (no visitada), del cliente (cerrado) o de producto (dañado)."
    ],
    "nota": ""
   }

@@ -2,6 +2,7 @@
 // un solo tono para magnitudes y dos tonos fijos para comparar dos series (entradas y salidas).
 //   GRAFICAS.barras(titulo, [{ etiqueta, valor, texto }])           barras horizontales ordenadas
 //   GRAFICAS.columnas(titulo, categorias, [{ nombre, color, valores }], formato)
+//   GRAFICAS.pareto(titulo, [{ etiqueta, valor }])                causas de mayor a menor con su porcentaje acumulado
 //   GRAFICAS.linea(titulo, [{ x, y }], formato)
 //   GRAFICAS.png(svg) -> Promise<{ base64, width, height }>        para insertarla en Excel
 (function () {
@@ -51,6 +52,22 @@
     return marco(h, titulo, `${g}${ley}${cuerpo}<line x1="${izq}" x2="${W - der}" y1="${top + alto}" y2="${top + alto}" stroke="#9ca3af"/>`);
   }
 
+  // Pareto: porcentaje de cada causa (barras, de mayor a menor) y acumulado (línea) en un solo eje de 0 a 100 %, con la marca del 80 %.
+  function pareto(titulo, items, max = 10) {
+    let xs = items.filter((i) => Number(i.valor) > 0).sort((a, b) => b.valor - a.valor); if (!xs.length) return '';
+    const total = xs.reduce((t, i) => t + Number(i.valor), 0), pc = (v) => Math.round((v / total) * 1000) / 10;
+    if (xs.length > max) xs = [...xs.slice(0, max - 1), { etiqueta: 'Otros motivos', valor: xs.slice(max - 1).reduce((t, i) => t + Number(i.valor), 0) }];
+    const h = 300, izq = 60, der = 16, top = 50, abajo = 46, alto = h - top - abajo, paso = (W - izq - der) / xs.length, bw = Math.min(64, paso - 14), y = (v) => top + alto - (v / 100) * alto, x = (k) => izq + k * paso + paso / 2;
+    // La etiqueta se parte en dos renglones según el ancho disponible.
+    const cabe = Math.max(8, Math.floor(paso / 6.4)), dos = (s) => { const r = ['']; String(s).split(' ').forEach((p) => { if ((r.at(-1) + ' ' + p).trim().length > cabe && r.at(-1) && r.length < 2) r.push(p); else r[r.length - 1] = `${r.at(-1)} ${p}`.trim(); }); return r.map((q) => corta(q, cabe)); };
+    let ac = 0; const pts = xs.map((i, k) => { ac += Number(i.valor); return [x(k), y(pc(ac)), pc(ac)]; });
+    const g = [0, 20, 40, 60, 80, 100].map((v) => `<line x1="${izq}" x2="${W - der}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 80 ? '#9ca3af' : REJILLA}"${v === 80 ? ' stroke-dasharray="5 4"' : ''}/><text x="${izq - 6}" y="${y(v) + 4}" font-size="10.5" fill="${SUAVE}" text-anchor="end">${v} %</text>`).join('');
+    const ley = `<rect x="${W - 230}" y="12" width="12" height="12" rx="2" fill="${NARANJA}"/><text x="${W - 213}" y="22" font-size="11.5" fill="${TINTA}">Del total</text><line x1="${W - 120}" x2="${W - 104}" y1="18" y2="18" stroke="${AZUL}" stroke-width="2"/><text x="${W - 99}" y="22" font-size="11.5" fill="${TINTA}">Acumulado</text>`;
+    const cuerpo = xs.map((i, k) => { const v = pc(i.valor), yy = y(v); return `<rect x="${(x(k) - bw / 2).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${(top + alto - yy).toFixed(1)}" rx="3" fill="${NARANJA}"><title>${esc(`${i.etiqueta}: ${num(i.valor)} · ${v} %`)}</title></rect>${dos(i.etiqueta).map((q, n) => `<text x="${x(k).toFixed(1)}" y="${h - 28 + n * 13}" font-size="10.5" fill="${TINTA}" text-anchor="middle">${esc(q)}</text>`).join('')}`; }).join('');
+    const lin = `<path d="M${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L')}" fill="none" stroke="${AZUL}" stroke-width="2"/>${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${AZUL}" stroke="#fff" stroke-width="2"/><text x="${p[0].toFixed(1)}" y="${(p[1] - 8).toFixed(1)}" font-size="10.5" fill="${TINTA}" text-anchor="middle">${p[2]} %</text>`).join('')}`;
+    return marco(h, titulo, `${g}${ley}${cuerpo}${lin}`);
+  }
+
   function linea(titulo, puntos, formato = num, color = AZUL) {
     if (puntos.length < 2) return '';
     const h = 260, izq = 80, der = 16, top = 40, abajo = 34, alto = h - top - abajo;
@@ -81,5 +98,5 @@
     });
   }
 
-  window.GRAFICAS = { barras, columnas, linea, png, COLORES: { AZUL, VERDE, NARANJA } };
+  window.GRAFICAS = { barras, columnas, pareto, linea, png, COLORES: { AZUL, VERDE, NARANJA } };
 })();

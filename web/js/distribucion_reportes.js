@@ -155,8 +155,8 @@
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep dr-rep', grupo: `Distribución y Rutas · ${op.grupo || 'Reportes'}` });
     const { sb } = ctx;
     const h = D.hoy(), ini = `${h.slice(0, 8)}01`;
-    const f = { desde: op.unDia || op.unViaje ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '', precio: '' };
-    let B = null, rutas = [], prods = [], R = null, V = null, vista = op.vistas?.[0][0], viajesDia = [], abre = true;
+    const f = { desde: op.unDia || op.unViaje ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '', precio: '', tolerancia: '15', mano: '' };
+    let B = null, rutas = [], prods = [], R = null, V = null, vista = op.vistas?.[0][0], viajesDia = [], abre = true, turno = 0;
     const delDia = async () => { const { data, error } = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.desde).neq('estado', 'ANULADO').order('numero'); if (error) throw error; return data || []; };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -185,6 +185,7 @@
       await consultar();
     }
     async function consultar() {
+      const mio = ++turno; // si cambian los filtros mientras consulta, solo se muestra la última consulta
       if (!op.unViaje && (!f.desde || !f.hasta || f.desde > f.hasta)) { R = V = null; ctx.pDet.innerHTML = ctx.vacio('Revisa las fechas: la inicial no puede ser posterior a la final.', 'ti-calendar-exclamation'); return; }
       ctx.pDet.innerHTML = '<p class="vacio">Consultando…</p>';
       let viajes;
@@ -202,12 +203,13 @@
         const det = await detalle(sb, viajes, { productos: op.productos, carga: op.carga });
         // Solo los productos de estos viajes (no todo el catálogo de la empresa).
         if (op.productos) {
-          const ids = [...new Set([...det.pprods, ...det.carga].map((x) => x.producto_id).filter(Boolean))]; prods = [];
-          for (let i = 0; i < ids.length; i += 200) prods.push(...await leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').in('id', ids.slice(i, i + 200)).order('id')));
+          const ids = [...new Set([...det.pprods, ...det.carga].map((x) => x.producto_id).filter(Boolean))], suyos = [];
+          for (let i = 0; i < ids.length; i += 200) suyos.push(...await leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').in('id', ids.slice(i, i + 200)).order('id')));
+          if (mio !== turno) return; prods = suyos;
         }
-        R = await op.calcular({ ctx, B, rutas, prods, viajes, det, f });
-        if (op.vistas) { V = R; R = V[vista]; }
-      } catch (e) { return falta(ctx, e); }
+        const res = await op.calcular({ ctx, B, rutas, prods, viajes, det, f }); if (mio !== turno) return;
+        R = op.vistas ? (V = res)[vista] : res;
+      } catch (e) { return mio === turno ? falta(ctx, e) : null; }
       pintar();
     }
     function pintar() {
@@ -243,7 +245,25 @@
   }
   const nomRuta = (rutas, id) => rutas.find((r) => r.id === id)?.nombre || 'Sin ruta';
   const nomProd = (prods, id) => { const p = prods.find((x) => x.id === id); return p ? `${p.codigo_producto || p.codigo} · ${p.nombre}` : ''; };
+  // Lo ejecutado de cada viaje: tramos, kilómetros (odómetro o, sin él, GPS) y minutos (marca de regreso u hora del cierre).
+  async function ejecutado({ sb }, vs) {
+    const ids = vs.map((v) => v.id), tramos = [], pos = [], de = (xs) => { const m = new Map(); xs.forEach((x) => { if (!m.has(x.viaje_id)) m.set(x.viaje_id, []); m.get(x.viaje_id).push(x); }); return m; };
+    try { for (let i = 0; i < ids.length; i += 200) tramos.push(...await leerTodo(() => sb.from('dr_tramos').select('*').in('viaje_id', ids.slice(i, i + 200)).order('id'))); }
+    catch (e) { if (!['42P01', 'PGRST205'].includes(e.code)) throw e; }
+    const odo = (v) => (v.km_final != null && v.km_inicial != null && num(v.km_final) > num(v.km_inicial) ? num(v.km_final) - num(v.km_inicial) : null), sinOdo = vs.filter((v) => v.estado === 'CERRADO' && odo(v) == null).map((v) => v.id);
+    for (let i = 0; i < sinOdo.length; i += 100) pos.push(...await leerTodo(() => sb.from('dr_posiciones').select('viaje_id, latitud, longitud, registrado_en').in('viaje_id', sinOdo.slice(i, i + 100)).order('registrado_en').order('id')));
+    const tramosDe = de(tramos), posDe = de(pos);
+    return new Map(vs.map((v) => {
+      const ts = (tramosDe.get(v.id) || []).sort((a, b) => a.plan_orden - b.plan_orden), cerrado = v.estado === 'CERRADO', g = posDe.get(v.id) || [], vuelta = ts.find((t) => t.regreso)?.real_llegada_en, kmO = odo(v);
+      const km = !cerrado ? null : kmO ?? (g.length > 1 ? g.slice(1).reduce((t, x, i) => t + D.km(D.pt(g[i]), D.pt(x)), 0) : null);
+      // La hora del cierre solo sirve si fue el mismo día de la salida.
+      const mismo = v.regreso_en && v.salida_en && horaGt(v.regreso_en).slice(0, 5) === horaGt(v.salida_en).slice(0, 5), fin = vuelta || (cerrado && mismo ? v.regreso_en : null), m = fin && v.salida_en ? Math.round((new Date(fin) - new Date(v.salida_en)) / 60000) : null;
+      const min = m != null && m >= 0 ? m : null;
+      return [v.id, { ts, km, min, fuente: [km == null ? '' : kmO != null ? 'Odómetro' : 'GPS', min == null ? '' : vuelta ? 'Marca de regreso' : 'Hora de cierre'].filter(Boolean).join(' · ') }];
+    }));
+  }
   const EST = { PENDIENTE: 'Pendiente', ENTREGADA: 'Entregada', PARCIAL: 'Parcial', RECHAZADA: 'Rechazada', 'NO VISITADA': 'No visitada' };
+  D.rep = { reporte, pct, nomRuta, nomProd, EST, ejecutado }; // para distribucion_indicadores.js
 
   // 1. Hoja de ruta: paradas del viaje en orden, con lo que se entrega y espacio para la firma.
   window.PANTALLAS['dr-rep-hoja-ruta'] = (cont) => reporte(cont, {
@@ -289,17 +309,45 @@
     }
   });
 
-  // 4. Devoluciones y no entregas: cada parada parcial, rechazada o no visitada con su motivo; resumen por motivo.
+  // 4. Devoluciones y causa raíz: Pareto de motivos con su responsable, y las visitas, los clientes y los productos afectados.
+  const RESPONSABLE = { CLIENTE: 'Cliente', EMPRESA: 'Empresa (almacén, ventas o ruta)', EXTERNO: 'Externo' };
+  // Responsable de los motivos de la lista fija, para las empresas sin el catálogo «Incidencias y motivos».
+  const DE_QUIEN = { 'CLIENTE CERRADO': 'CLIENTE', 'NO TIENE DINERO': 'CLIENTE', 'NO HIZO EL PEDIDO': 'CLIENTE', 'PRODUCTO DAÑADO': 'EMPRESA', 'PRODUCTO EQUIVOCADO': 'EMPRESA', 'PRECIO NO ACORDADO': 'EMPRESA', 'DIRECCIÓN NO ENCONTRADA': 'EMPRESA', 'FUERA DE HORARIO': 'EMPRESA', 'NO SE VISITÓ': 'EMPRESA', OTRO: 'EXTERNO' };
   window.PANTALLAS['dr-rep-devoluciones'] = (cont) => reporte(cont, {
-    titulo: 'Devoluciones y no entregas', icono: 'ti-truck-return', archivo: 'devoluciones', productos: true,
-    calcular: ({ rutas, prods, viajes, det }) => {
-      const malas = det.paradas.filter((p) => ['PARCIAL', 'RECHAZADA', 'NO VISITADA'].includes(p.estado));
-      const filas = malas.map((p) => { const v = viajes.find((x) => x.id === p.viaje_id); const dev = det.pprods.filter((x) => x.parada_id === p.id && num(x.cantidad) > num(x.entregada));
-        return { valores: [fmt.fechaDia(v?.fecha), v?.numero ?? '', nomRuta(rutas, v?.ruta_id), p.dr_puntos?.nombre || '', p.documento || '', EST[p.estado], p.motivo || '', dev.map((x) => `${cant(num(x.cantidad) - num(x.entregada))} ${prods.find((y) => y.id === x.producto_id)?.nombre || ''}`).join('; ')] }; });
-      const mot = new Map(); malas.forEach((p) => mot.set(p.motivo || 'SIN MOTIVO', (mot.get(p.motivo || 'SIN MOTIVO') || 0) + 1));
-      return { kpis: [['Visitas con problema', malas.length], ['Rechazadas', malas.filter((p) => p.estado === 'RECHAZADA').length], ['Parciales', malas.filter((p) => p.estado === 'PARCIAL').length], ['No visitadas', malas.filter((p) => p.estado === 'NO VISITADA').length]],
-        columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 7), col('Ruta', 'texto', 18), col('Cliente', 'texto', 28), col('Documento', 'texto', 14), col('Resultado', 'texto', 11), col('Motivo', 'texto', 20), col('No entregado', 'texto', 40)], filas,
-        graficas: [G().barras('No entregas por motivo', [...mot.entries()].map(([k, n]) => ({ etiqueta: k, valor: n, texto: String(n) })).sort((a, b) => b.valor - a.valor), G().COLORES.NARANJA)] };
+    titulo: 'Devoluciones y causa raíz', icono: 'ti-truck-return', archivo: 'devoluciones', productos: true,
+    vistas: [['pareto', 'Pareto de motivos', 'ti-chart-bar'], ['detalle', 'Visita por visita', 'ti-list-details'], ['clientes', 'Por cliente', 'ti-users'], ['productos', 'Por producto', 'ti-package']],
+    calcular: async ({ ctx, rutas, prods, viajes, det }) => {
+      const mr = await ctx.sb.from('dr_motivos').select('nombre, responsable').eq('localidad_id', ctx.sel.loc), cat = new Map((mr.data || []).map((m) => [m.nombre, m.responsable]));
+      const SIN = 'SIN MOTIVO', quien = (m) => RESPONSABLE[cat.get(m) || DE_QUIEN[m]] || 'Sin clasificar', cerradas = det.paradas.filter((p) => p.estado !== 'PENDIENTE').length;
+      const malas = det.paradas.filter((p) => ['PARCIAL', 'RECHAZADA', 'NO VISITADA'].includes(p.estado)).map((p) => { const dev = det.pprods.filter((x) => x.parada_id === p.id).map((x) => ({ id: x.producto_id, n: num(x.cantidad) - (p.estado === 'PARCIAL' ? num(x.entregada) : 0), q: num(x.precio) })).filter((x) => x.n > 0);
+        return { p, v: viajes.find((x) => x.id === p.viaje_id), m: p.motivo || SIN, c: p.dr_puntos?.nombre || 'Sin punto', dev, un: dev.reduce((t, x) => t + x.n, 0), q: dev.reduce((t, x) => t + x.n * x.q, 0) }; });
+      const juntar = (xs, k) => { const g = new Map(); xs.forEach((x) => { const a = g.get(x[k]) || { k: x[k], n: 0, un: 0, q: 0, xs: [] }; a.n++; a.un += x.un; a.q += x.q; a.xs.push(x); g.set(x[k], a); }); return [...g.values()].sort((a, b) => b.n - a.n || b.q - a.q || a.k.localeCompare(b.k)); };
+      const mayor = (xs, k) => { const a = juntar(xs, k)[0]; return a ? `${a.k} (${a.n})` : ''; }, N = malas.length, UN = malas.reduce((t, x) => t + x.un, 0), QT = malas.reduce((t, x) => t + x.q, 0);
+      // Pareto: los motivos «A» son los que juntan el primer 80 % de los casos.
+      let ac = 0; const ms = juntar(malas, 'm').map((a) => { const antes = pct(ac, N); ac += a.n; return { ...a, quien: quien(a.k), ac: pct(ac, N), clase: antes < 80 ? 'A' : antes < 95 ? 'B' : 'C' }; });
+      const deQuien = (t) => ms.filter((a) => a.quien === t).reduce((s, a) => s + a.n, 0), vital = ms.filter((a) => a.clase === 'A').length;
+      const kpis = [['Visitas con problema', cerradas ? `${N} de ${cerradas} (${pct(N, cerradas)} %)` : N], ['Motivos que suman 80 %', vital ? `${vital} de ${ms.length}` : '—'], ['Por el cliente', `${pct(deQuien(RESPONSABLE.CLIENTE), N)} %`], ['Por la empresa', `${pct(deQuien(RESPONSABLE.EMPRESA), N)} %`], ['Valor no entregado', `Q ${fmt.monto(QT)}`]];
+      const total = (xs, n) => (xs.length ? [...xs, { valores: ['Total', ...n], tipo: 'total' }] : xs);
+      const cl = juntar(malas, 'c'), vis = new Map(); det.paradas.forEach((p) => { if (p.estado !== 'PENDIENTE') { const k = p.dr_puntos?.nombre || 'Sin punto'; vis.set(k, (vis.get(k) || 0) + 1); } });
+      const pr = juntar(malas.flatMap((x) => x.dev.map((d) => ({ k: nomProd(prods, d.id), m: x.m, c: x.c, un: d.n, q: d.n * d.q }))), 'k').sort((a, b) => b.un - a.un), bar = (t, xs, f, tx) => G().barras(t, xs.slice(0, 8).map((a) => ({ etiqueta: a.k, valor: f(a), texto: tx(a) })), G().COLORES.NARANJA);
+      const quienes = juntar(ms.flatMap((a) => a.xs.map((x) => ({ ...x, r: a.quien }))), 'r');
+      return {
+        pareto: { titulo: 'Devoluciones y causa raíz · Pareto de motivos', kpis, nota: 'Clase A: los motivos que juntan el primer 80 % de los casos; corrígelos primero. El responsable se define en «Incidencias y motivos».',
+          columnas: [col('Motivo', 'texto', 28), col('Responsable', 'texto', 28), col('Casos', 'entero', 8), col('% del total', 'porcentaje', 10), col('% acumulado', 'porcentaje', 11), col('Clase', 'texto', 7), col('Unidades', 'numero', 10), col('Valor Q', 'monto', 12), col('Cliente más afectado', 'texto', 28), col('Ruta más afectada', 'texto', 24)],
+          filas: total(ms.map((a) => ({ valores: [a.k, a.quien, a.n, pct(a.n, N), a.ac, a.clase, r2(a.un), r2(a.q), mayor(a.xs, 'c'), mayor(a.xs.map((x) => ({ ...x, r: nomRuta(rutas, x.v?.ruta_id) })), 'r')] })), ['', N, 100, '', '', r2(UN), r2(QT), '', '']),
+          graficas: [G().pareto('Pareto de motivos (% de los casos)', ms.map((a) => ({ etiqueta: a.k, valor: a.n }))), bar('Quién debe corregirlo (casos)', quienes, (a) => a.n, (a) => `${a.n} (${pct(a.n, N)} %)`)] },
+        detalle: { titulo: 'Devoluciones y causa raíz · Visita por visita', kpis,
+          columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 7), col('Ruta', 'texto', 18), col('Cliente', 'texto', 28), col('Documento', 'texto', 14), col('Resultado', 'texto', 11), col('Motivo', 'texto', 20), col('Responsable', 'texto', 18), col('No entregado', 'texto', 40), col('Valor Q', 'monto', 11)],
+          filas: total(malas.map((x) => ({ valores: [fmt.fechaDia(x.v?.fecha), x.v?.numero ?? '', nomRuta(rutas, x.v?.ruta_id), x.c, x.p.documento || '', EST[x.p.estado], x.p.motivo || '', quien(x.m), x.dev.map((d) => `${cant(d.n)} ${prods.find((y) => y.id === d.id)?.nombre || ''}`).join('; '), r2(x.q)] })), ['', '', '', '', '', '', '', '', r2(QT)]), graficas: [] },
+        clientes: { titulo: 'Devoluciones y causa raíz · Por cliente', kpis,
+          columnas: [col('Cliente', 'texto', 34), col('Visitas', 'entero', 9), col('Con problema', 'entero', 10), col('% con problema', 'porcentaje', 11), col('Motivo principal', 'texto', 28), col('Responsable', 'texto', 28), col('Unidades', 'numero', 10), col('Valor Q', 'monto', 12)],
+          filas: total(cl.map((a) => { const m = juntar(a.xs, 'm')[0]; return { valores: [a.k, vis.get(a.k) || a.n, a.n, pct(a.n, vis.get(a.k) || a.n), `${m.k} (${m.n})`, quien(m.k), r2(a.un), r2(a.q)] }; }), [cl.reduce((t, a) => t + (vis.get(a.k) || a.n), 0), N, pct(N, cl.reduce((t, a) => t + (vis.get(a.k) || a.n), 0)), '', '', r2(UN), r2(QT)]),
+          graficas: [bar('Clientes con más problemas (casos)', cl, (a) => a.n, (a) => String(a.n)), bar('Clientes con más valor no entregado (Q)', [...cl].sort((a, b) => b.q - a.q), (a) => r2(a.q), (a) => `Q ${fmt.monto(a.q)}`)] },
+        productos: { titulo: 'Devoluciones y causa raíz · Por producto', kpis,
+          columnas: [col('Producto', 'texto', 46), col('Casos', 'entero', 8), col('Unidades', 'numero', 11), col('% de unidades', 'porcentaje', 11), col('Valor Q', 'monto', 12), col('Motivo principal', 'texto', 28), col('Cliente más afectado', 'texto', 28)],
+          filas: total(pr.map((a) => ({ valores: [a.k, a.n, r2(a.un), pct(a.un, UN), r2(a.q), mayor(a.xs, 'm'), mayor(a.xs, 'c')] })), ['', r2(UN), UN ? 100 : '', r2(QT), '', '']),
+          graficas: [bar('Productos con más unidades no entregadas', pr, (a) => r2(a.un), (a) => cant(r2(a.un))), bar('Productos con más valor no entregado (Q)', [...pr].sort((x, y) => y.q - x.q), (a) => r2(a.q), (a) => `Q ${fmt.monto(a.q)}`)] }
+      };
     }
   });
 
@@ -412,12 +460,7 @@
         graficas: [dos('Unidades planificadas y entregadas por producto', lc, 'ped', 'ent'), dos('Valor planificado y entregado por producto (Q)', [...lc].sort((a, b) => b.vp - a.vp), 'vp', 've', (x) => fmt.monto(x))] };
 
       // c) Kilómetros, tiempos y costos de los viajes que salieron: algoritmo contra ejecutado.
-      const vs = viajes.filter(salio), ids = vs.map((v) => v.id), tramos = [], pos = [], puntos = new Map();
-      try { for (let i = 0; i < ids.length; i += 200) tramos.push(...await leerTodo(() => sb.from('dr_tramos').select('id, viaje_id, plan_orden, orden, hasta_punto_id, regreso, plan_salida_en, plan_llegada_en, real_llegada_en, salio_en').in('viaje_id', ids.slice(i, i + 200)).order('id'))); }
-      catch (e) { if (!['42P01', 'PGRST205'].includes(e.code)) throw e; }
-      const odo = (v) => (v.km_final != null && v.km_inicial != null && num(v.km_final) > num(v.km_inicial) ? num(v.km_final) - num(v.km_inicial) : null), sinOdo = vs.filter((v) => v.estado === 'CERRADO' && odo(v) == null).map((v) => v.id);
-      for (let i = 0; i < sinOdo.length; i += 100) pos.push(...await leerTodo(() => sb.from('dr_posiciones').select('viaje_id, latitud, longitud, registrado_en').in('viaje_id', sinOdo.slice(i, i + 100)).order('registrado_en').order('id')));
-      const tramosDe = por(tramos, 'viaje_id'), posDe = por(pos, 'viaje_id');
+      const vs = viajes.filter(salio), E = await ejecutado(ctx, vs), tramos = [...E.values()].flatMap((e) => e.ts), puntos = new Map();
       const pIds = [...new Set([...tramos.map((t) => t.hasta_punto_id), ...det.paradas.map((p) => p.punto_id)].filter(Boolean))];
       for (let i = 0; i < pIds.length; i += 200) (await leerTodo(() => sb.from('dr_puntos').select('id, latitud, longitud, servicio_min').in('id', pIds.slice(i, i + 200)).order('id'))).forEach((p) => puntos.set(p.id, p));
       const gal = viajes.reduce((s, v) => (num(v.combustible_galones) > 0 && num(v.combustible_valor) > 0 ? { g: s.g + num(v.combustible_galones), q: s.q + num(v.combustible_valor) } : s), { g: 0, q: 0 });
@@ -425,19 +468,15 @@
       const campo = cont.querySelector('[name=precio]'); if (campo) campo.placeholder = gal.g ? fmt.monto(gal.q / gal.g) : 'Escríbelo aquí';
       const min = (a, b) => { const m = Math.round((new Date(b) - new Date(a)) / 60000); return m >= 0 ? m : null; };
       const ls = vs.map((v) => {
-        const r = ruta(v), ts = (tramosDe.get(v.id) || []).sort((a, b) => a.plan_orden - b.plan_orden), bod = B.bodegas.find((b) => b.id === v.bodega_id);
+        const r = ruta(v), ts = E.get(v.id).ts, bod = B.bodegas.find((b) => b.id === v.bodega_id);
         const orden = ts.length ? ts.filter((t) => !t.regreso).map((t) => t.hasta_punto_id) : [...new Set((paradasDe.get(v.id) || []).slice().sort((a, b) => a.orden - b.orden).map((p) => p.punto_id))];
         const ps = orden.map((id) => puntos.get(id)), regresa = ts.length ? ts.some((t) => t.regreso) : r?.regresa_a_bodega ?? true;
         let kmP = null, minP = null;
         if (ps.length && conGps(bod) && ps.every(conGps)) { kmP = D.largo(D.pt(bod), ps.map(D.pt), regresa); minP = D.minutos(kmP, ps); }
         else if (r && num(r.distancia_km) > 0) { kmP = num(r.distancia_km); minP = num(r.tiempo_min) || null; }
         if (ts.length && ts[0].plan_salida_en && ts.at(-1).plan_llegada_en) minP = min(ts[0].plan_salida_en, ts.at(-1).plan_llegada_en) || minP;
-        const cerrado = v.estado === 'CERRADO', g = posDe.get(v.id) || [], vuelta = ts.find((t) => t.regreso)?.real_llegada_en;
-        const kmO = odo(v), kmR = !cerrado ? null : kmO ?? (g.length > 1 ? g.slice(1).reduce((t, x, i) => t + D.km(D.pt(g[i]), D.pt(x)), 0) : null);
-        // La hora del cierre solo sirve si fue el mismo día de la salida.
-        const mismo = v.regreso_en && v.salida_en && horaGt(v.regreso_en).slice(0, 5) === horaGt(v.salida_en).slice(0, 5), fin = vuelta || (cerrado && mismo ? v.regreso_en : null), minR = fin && v.salida_en ? min(v.salida_en, fin) : null;
+        const cerrado = v.estado === 'CERRADO', { km: kmR, min: minR, fuente } = E.get(v.id);
         const ve = B.vehiculos.find((x) => x.id === v.vehiculo_id), rend = num(ve?.rendimiento_km_galon), ck = num(ve?.costo_km), cP = kmP != null && rend > 0 && precio > 0 ? (kmP / rend) * precio + kmP * ck : null, cR = cerrado && num(v.combustible_valor) > 0 && (!ck || kmR != null) ? num(v.combustible_valor) + num(kmR) * ck : null;
-        const fuente = [kmR == null ? '' : kmO != null ? 'Odómetro' : 'GPS', minR == null ? '' : vuelta ? 'Marca de regreso' : 'Hora de cierre'].filter(Boolean).join(' · ');
         return { v, r, km: [kmP, kmR], min: [minP, minR], q: [cP, cR], via: cerrado ? num(v.viaticos) : 0, fuente: fuente || (cerrado ? 'Sin datos reales' : 'En ruta') };
       });
       // Los totales y las diferencias comparan solo los viajes que tienen los dos datos.
