@@ -2716,5 +2716,6 @@
  "{*} ubicados · {*} con dudas (elige el lugar) · {*} sin encontrar · {*}": "{*} located · {*} with doubts (choose the place) · {*} not found · {*}",
  "Haz clic en un punto para abrir su ficha.": "Click a point to open its record.",
  "¿Geolocalizar {*} cliente(s) de la lista?\n\nLa IA lee la dirección y se busca en OpenStreetMap. Solo se envía la dirección, sin el nombre del cliente. Tarda cerca de {*} min; deja esta pantalla abierta.\n\nQuedan «Por confirmar» para que las revises.": "Geolocate {*} customer(s) from the list?\n\nThe AI reads the address and it is searched for in OpenStreetMap. Only the address is sent, without the customer’s name. It takes about {*} min; keep this screen open.\n\nThey remain “To confirm” for you to review.",
- "Distribución y Rutas · Distribución": "Distribution and Routes · Distribution"
+ "Distribución y Rutas · Distribución": "Distribution and Routes · Distribution",
+ "Elige una opción en el menú de arriba.": "Choose an option from the menu above."
 }

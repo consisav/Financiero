@@ -340,6 +340,7 @@
   // superior), después su eslogan y, a la par, el nombre de la localidad. Si la localidad no tiene
   // logo o eslogan (o la imagen no carga) se usan los de su organización; sin ninguno, las iniciales
   // y sin eslogan ese espacio no aparece.
+  let marcaActual = null;
   async function pintarMarca() {
     const caja = $('marca-empresa');
     const leerLoc = async () => {
@@ -364,6 +365,8 @@
     const esloganOrg = url(org && org.eslogan_ruta);
     const logo = url(loc && loc.logo_ruta) || logoOrg;
     const eslogan = url(loc && loc.eslogan_ruta) || esloganOrg;
+    marcaActual = { nombre, logo, logoOrg };
+    window.PORTADAS?.marca(vista, marcaActual); // la portada del módulo lleva el mismo logo
     caja.innerHTML = `
       ${logo ? `<img class="marca-logo" src="${esc(logo)}" alt="Logo de ${esc(nombre)}">` : ''}
       <span class="marca-iniciales" ${logo ? 'hidden' : ''}>${iniciales}</span>
@@ -643,30 +646,14 @@
     // Módulo que es otro sistema (p. ej. Odontología → Plus Dental): página con el acceso.
     if (m.enlace) {
       migas.innerHTML = `<a href="#/">Panel</a><i class="ti ti-chevron-right" aria-hidden="true"></i><span>${esc(m.nombre)}</span>`;
-      vista.innerHTML = `<div class="titulo" data-color="${m.color}"><span class="ficha-icono"><i class="ti ${m.icono}" aria-hidden="true"></i></span><div><h1>${esc(m.nombre)}</h1><p>${esc(m.descripcion)}</p></div></div>
-        <p><a class="boton" href="${esc(m.enlace)}" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i> Abrir ${esc(m.sistema || m.corto)}</a></p>`;
+      vista.innerHTML = window.PORTADAS.html(m, { boton: `<a class="boton" href="${esc(m.enlace)}" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i> Abrir ${esc(m.sistema || m.corto)}</a>` });
+      window.PORTADAS.marca(vista, marcaActual);
       return;
     }
     migas.innerHTML = `<a href="#/">Panel</a><i class="ti ti-chevron-right" aria-hidden="true"></i><span>${esc(m.nombre)}</span>`;
-    // Las pantallas «destacado» (p. ej. Ventas Inteligentes) van primero en los accesos directos.
-    const accesos = gruposDe(m).flatMap((g) => subgruposDe(m, g.id).flatMap((s) => hojas(s).map(({ p, ruta }) => ({ g, ruta, p })))).sort((a, b) => (b.p.destacado ? 1 : 0) - (a.p.destacado ? 1 : 0));
-    vista.innerHTML = `
-      ${menuModulo(m, null)}
-      <div class="titulo" data-color="${m.color}">
-        <span class="ficha-icono"><i class="ti ${m.icono}" aria-hidden="true"></i></span>
-        <div>
-          <h1>${esc(m.nombre)}${permisos[m.id].puede_editar ? '' : '<span class="etiqueta">Solo lectura</span>'}</h1>
-          <p>${esc(m.descripcion)} Elige un grupo en el menú de arriba.</p>
-        </div>
-      </div>
-      <h2 class="seccion">Accesos directos</h2>
-      <div class="accesos" data-color="${m.color}">
-        ${accesos.map(({ g, ruta, p }) => `
-          <a class="acceso-directo" href="#/${m.id}/${p.id}">
-            <span class="ficha-icono"><i class="ti ${p.icono}" aria-hidden="true"></i></span>
-            <span><b>${esc(p.nombre)}</b><small>${esc(g.nombre)} · ${esc(ruta)}</small></span>
-          </a>`).join('')}
-      </div>`;
+    // Portada: la escena del módulo con el logo de la empresa (js/portadas.js). Las opciones se abren desde el menú de arriba.
+    vista.innerHTML = menuModulo(m, null) + window.PORTADAS.html(m, { etiqueta: permisos[m.id].puede_editar ? '' : '<span class="etiqueta">Solo lectura</span>', nota: 'Elige una opción en el menú de arriba.' });
+    window.PORTADAS.marca(vista, marcaActual);
     marcarActivo(m.id);
   }
 
