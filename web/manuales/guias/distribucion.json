@@ -881,7 +881,7 @@
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Puntos de entrega y georreferencia y elige la «Empresa» ({empresa}).",
-   "La primera vez presiona «Desde clientes» y confirma: crea un punto por cada cliente activo que aún no tiene, con su dirección, contacto y teléfono.",
+   "La primera vez presiona «Desde clientes» y confirma: crea un punto por cada cliente activo que aún no tiene, con su dirección, contacto y teléfono. No incluye a los que tienen desmarcado «Aplica Ruta» en su ficha.",
    "Revisa los indicadores: Puntos de entrega, Georreferenciados y Sin ubicación.",
    "Para uno nuevo presiona «Nuevo», elige el «Cliente» y escribe el «Nombre del punto *» (si lo dejas vacío toma el nombre del cliente).",
    "Escribe «Dirección», «Referencia» (por ejemplo «Frente al parque, portón verde»), el «Departamento», el «Municipio» y la «Zona».",
@@ -1203,7 +1203,7 @@
    "Elige la «Bodega de salida *» (las bodegas móviles de los vehículos no aparecen), el «Vehículo», el «Piloto» y el «Ayudante».",
    "Marca los «Días de visita» (Lun a Dom), la «Hora de salida» y el «Color»; deja marcadas «Regresa a la bodega» y «Activa».",
    "Si la bodega aparece «(sin ubicar)», presiona «Ubicar la bodega», debajo de la lista, y haz clic en el mapa donde está.",
-   "Presiona «Agregar clientes»: busca por nombre o filtra por zona y toca cada cliente, o presiona «Todos» para agregar los de la lista. Cierra con la X.",
+   "Presiona «Agregar clientes»: busca por nombre o filtra por zona y toca cada cliente, o presiona «Todos» para agregar los de la lista. Cierra con la X. Los clientes con «Aplica Ruta» desmarcado no salen; si uno ya estaba en la ruta, se conserva con el aviso «No aplica ruta».",
    "Arrastra una parada del itinerario para cambiarla de lugar, usa sus flechas o quítala con la X; o presiona «Optimizar recorrido».",
    "Revisa arriba del mapa las paradas, la distancia, el tiempo y la hora de regreso. «Sin ubicación» y «Ahorro de la optimización» salen solo cuando aplican.",
    "Cada parada muestra sus minutos desde el punto anterior y su hora de llegada. Con la ruta guardada, presiona «Tiempos con IA» para estimarlos según la hora y el día; valen 30 días.",

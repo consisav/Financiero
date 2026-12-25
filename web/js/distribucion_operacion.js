@@ -29,14 +29,16 @@
     const ctx = montar(cont, { titulo: 'Planificación del día', icono: 'ti-calendar-event', clase: 'bk-movimientos bm-solo cx-rep dr-plan', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
     const f = { fecha: D.hoy() };
-    let B = null, rutas = [], viajes = [], prods = [], puntos = [], actual = null, paradas = [], pprods = [];
+    let B = null, rutas = [], viajes = [], prods = [], puntos = [], ofrecer = [], actual = null, paradas = [], pprods = [];
     const ed = () => ctx.admin && actual && ['PLANIFICADO', 'CARGANDO'].includes(actual.estado);
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-event'); return; }
       try {
         B = await base(ctx);
+        const x = await D.sinRuta(ctx);
         [rutas, prods, puntos] = await Promise.all([rutasDe(ctx), productosDe(ctx), leerTodo(() => sb.from('dr_puntos').select('id, cliente_id, nombre, direccion, zona, latitud, longitud').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
+        ofrecer = puntos.filter((p) => !x.has(p.cliente_id));
         const v = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha).order('numero'); if (v.error) throw v.error;
         viajes = v.data || [];
       } catch (e) { ctx.filtros(''); return falta(ctx, e); }
@@ -90,7 +92,7 @@
           </section>`; }).join('') || '<p class="tk-vacio">El viaje no tiene paradas.</p>'}</div>
           ${ed() ? `<div class="dr-pp-ag"><input list="dr-puntos-l" data-ag-parada placeholder="Agregar parada: cliente o punto de entrega + Enter" autocomplete="off"></div>` : ''}
           <datalist id="dr-prods">${prods.filter((p) => p.estado === 'ACTIVO').map((p) => `<option value="${esc(`${p.nombre} — ${p.codigo_producto || p.codigo}`)}"></option>`).join('')}</datalist>
-          <datalist id="dr-puntos-l">${puntos.map((p) => `<option value="${esc(`${p.nombre} — #${p.id}`)}">${esc(p.direccion || '')}</option>`).join('')}</datalist>
+          <datalist id="dr-puntos-l">${ofrecer.map((p) => `<option value="${esc(`${p.nombre} — #${p.id}`)}">${esc(p.direccion || '')}</option>`).join('')}</datalist>
         </form>` : ''}
       </div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -196,7 +198,7 @@
       e.preventDefault(); const t = e.target.value.trim(); e.target.value = ''; if (!t) return;
       await guardar(true);
       if (apa) {
-        const id = Number((t.match(/#(\d+)$/) || [])[1]); const pu = puntos.find((p) => p.id === id) || puntos.find((p) => p.nombre.toUpperCase() === t.toUpperCase());
+        const id = Number((t.match(/#(\d+)$/) || [])[1]); const pu = ofrecer.find((p) => p.id === id) || ofrecer.find((p) => p.nombre.toUpperCase() === t.toUpperCase());
         if (!pu) return aviso('Elige un punto de entrega de la lista');
         const i = await sb.from('dr_viaje_paradas').insert({ viaje_id: actual.id, punto_id: pu.id, cliente_id: pu.cliente_id, orden: paradas.length + 1 }); if (i.error) return aviso(err(i.error));
         return abrir(actual);

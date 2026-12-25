@@ -149,7 +149,11 @@
     if (b.error) { const b2 = await sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo'); b.data = b2.data; }
     return { zonas: z.data || [], vehiculos: v.data || [], ruteros: r.data || [], bodegas: b.data || [], deptos: d.data || [], munis: m || [] };
   }
-  window.DR = { montar, num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
+  // Clientes con «Aplica Ruta» desmarcado (script 628): no se ofrecen al armar rutas ni viajes. Sin el script, todos aplican.
+  async function sinRuta(ctx) {
+    try { return new Set((await leerTodo(() => ctx.sb.from('clientes').select('id').eq('localidad_id', ctx.sel.loc).eq('aplica_ruta', false).order('id'))).map((c) => c.id)); } catch (_) { return new Set(); }
+  }
+  window.DR = { sinRuta, montar, num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
 
   // ---------------- Catálogo genérico: lista + ficha ----------------
   // op: { titulo, icono, tabla, ayuda, orden, campos: [{ k, t, tipo, req, max, opciones(B, x), ancho, def, ayuda }], columnas: [[titulo, fn(x, B)]],
@@ -424,7 +428,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
 
   // ---------------- Puntos de entrega y georreferencia ----------------
   window.PANTALLAS['dr-puntos'] = (cont) => {
-    let clientes = [];
+    let clientes = [], excluidos = new Set();
     catalogo(cont, {
       titulo: 'Puntos de entrega y georreferencia', singular: 'punto de entrega', icono: 'ti-map-pin', tabla: 'dr_puntos', orden: 'nombre', editaUsuario: true,
       ayuda: 'Lugares donde se entrega a cada cliente (uno puede tener varios). La ubicación se toma con el celular en el lugar («Tomar ubicación aquí») o se marca con un clic en el mapa. Sin ubicación, la ruta los ordena por zona.',
@@ -435,7 +439,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
       buscar: (x) => `${x.nombre} ${x.direccion || ''} ${x.zona || ''} ${x.contacto || ''}`,
       nuevo: (B) => ({ activo: true, servicio_min: 10, ...guatemala(B) }),
       botones: (ed) => (ed ? '<button type="button" class="boton secundario-sm" data-accion="importar" title="Crea un punto de entrega por cada cliente activo que aún no tiene"><i class="ti ti-users-plus" aria-hidden="true"></i> Desde clientes</button>' : ''),
-      campos: [{ k: 'cliente_id', t: 'Cliente', tipo: 'select', opciones: () => clientes.map((c) => [c.id, `${c.codigo} · ${c.nombre}`]), ancho: 'dr-2' },
+      campos: [{ k: 'cliente_id', t: 'Cliente', tipo: 'select', opciones: (_, x) => clientes.filter((c) => !excluidos.has(c.id) || c.id === x?.cliente_id).map((c) => [c.id, `${c.codigo} · ${c.nombre}`]), ancho: 'dr-2' },
         { k: 'nombre', t: 'Nombre del punto', req: true, max: 150, ancho: 'dr-2' }, { k: 'direccion', t: 'Dirección', max: 250, ancho: 'dr-3' }, { k: 'referencia', t: 'Referencia', max: 200, ph: 'Frente al parque, portón verde', ancho: 'dr-3' },
         { k: 'departamento_id', t: 'Departamento', tipo: 'select', opciones: deptoOps }, { k: 'municipio_id', t: 'Municipio', tipo: 'select', opciones: muniOps }, { k: 'zona', t: 'Zona', max: 30, ph: '7' },
         { k: 'zona_id', t: 'Zona de distribución', tipo: 'select', opciones: (B) => B.zonas.map((z) => [z.id, `${z.codigo} · ${z.nombre}`]) },
@@ -444,7 +448,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
         { k: 'horario_desde', t: 'Recibe desde', tipo: 'hora' }, { k: 'horario_hasta', t: 'Recibe hasta', tipo: 'hora' }, { k: 'servicio_min', t: 'Minutos de servicio', tipo: 'numero' },
         { k: 'activo', t: 'Activo', tipo: 'check', def: true }],
       cascada: (form, B) => cascadaGeo(form, B),
-      alCargar: async (c) => { clientes = await leerTodo(() => c.sb.from('clientes').select('id, codigo, nombre, direccion, departamento_id, municipio_id, contacto, telefono, estado').eq('localidad_id', c.sel.loc).order('nombre')).catch(() => []); },
+      alCargar: async (c) => { excluidos = await sinRuta(c); clientes = await leerTodo(() => c.sb.from('clientes').select('id, codigo, nombre, direccion, departamento_id, municipio_id, contacto, telefono, estado').eq('localidad_id', c.sel.loc).order('nombre')).catch(() => []); },
       extraFicha: (x, B, ed) => `<div class="dr-geo">${ed ? `<button type="button" class="boton secundario-sm" data-accion="aqui"><i class="ti ti-current-location" aria-hidden="true"></i> Tomar ubicación aquí</button>
         <span class="tk-tenue">o haz clic en el mapa para marcar el lugar</span>` : ''}<span class="dr-geo-info tk-tenue">${conGps(x) ? `Ubicado ${x.georef_por ? `por ${esc(x.georef_por)} ` : ''}${x.georef_en ? horaGt(x.georef_en) : ''}` : ''}</span></div><div class="dr-mapa dr-mapa-ficha"></div>`,
       antes: (d, B, actual) => {
@@ -478,8 +482,8 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
         if (a === 'importar') {
           const { data: ya } = await c.sb.from('dr_puntos').select('cliente_id').eq('localidad_id', c.sel.loc).not('cliente_id', 'is', null);
           const tiene = new Set((ya || []).map((x) => x.cliente_id));
-          const nuevos = clientes.filter((x) => x.estado !== 'INACTIVO' && !tiene.has(x.id));
-          if (!nuevos.length) return aviso('Todos los clientes activos ya tienen su punto de entrega');
+          const nuevos = clientes.filter((x) => x.estado !== 'INACTIVO' && !excluidos.has(x.id) && !tiene.has(x.id));
+          if (!nuevos.length) return aviso('Todos los clientes activos que aplican ruta ya tienen su punto de entrega');
           if (!confirm(`¿Crear ${nuevos.length} punto(s) de entrega con la dirección de los clientes?`)) return null;
           for (let i = 0; i < nuevos.length; i += 200) {
             const r = await c.sb.from('dr_puntos').insert(nuevos.slice(i, i + 200).map((x) => ({ organizacion_id: c.sel.org, localidad_id: c.sel.loc, cliente_id: x.id, nombre: x.nombre, direccion: x.direccion || null, departamento_id: x.departamento_id || null, municipio_id: x.municipio_id || null, contacto: x.contacto || null, telefono: x.telefono || null })));
@@ -496,17 +500,17 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
   window.PANTALLAS['dr-rutas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Diseño de rutas', icono: 'ti-route', clase: 'bk-movimientos bm-solo cx-rep dr-rutas', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
-    let B = null, rutas = [], puntos = [], ia = new Map(), guardadas = '', calculando = false, actual = null, paradas = [], nueva = false, kmAntes = null, filtroZona = '', buscarP = '', agregando = false, arrastra = null, mapaEl = null;
+    let B = null, rutas = [], puntos = [], excluidos = new Set(), ia = new Map(), guardadas = '', calculando = false, actual = null, paradas = [], nueva = false, kmAntes = null, filtroZona = '', buscarP = '', agregando = false, arrastra = null, mapaEl = null;
     const ed = () => ctx.admin;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-route'); return; }
       try {
         B = await base(ctx);
-        const [r, p] = await Promise.all([sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'),
-          leerTodo(() => sb.from('dr_puntos').select('*').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
+        const [r, p, x] = await Promise.all([sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'),
+          leerTodo(() => sb.from('dr_puntos').select('*').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre')), sinRuta(ctx)]);
         if (r.error) throw r.error;
-        rutas = r.data || []; puntos = p;
+        rutas = r.data || []; puntos = p; excluidos = x;
         // Minutos calculados con IA en los últimos 30 días (script 625); sin ellos se usa la distancia.
         const t = await sb.from('dr_tiempos_ia').select('*').eq('localidad_id', ctx.sel.loc);
         ia = new Map((t.error ? [] : t.data || []).filter((x) => Date.now() - new Date(x.calculado_en) < 30 * 864e5).map((x) => [`${x.bodega_id || 0}-${x.desde_punto_id || 0}-${x.hasta_punto_id || 0}`, x]));
@@ -554,7 +558,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
       const dis = ed() ? '' : 'disabled', m = medidas(), T = tramos(), tr = (x) => `<span class="drr-min" title="${esc(x.nota || 'Calculado por la distancia a 25 km/h')}">${x.ia ? '<i class="ti ti-sparkles" aria-hidden="true"></i> ' : ''}${x.min} min</span><time>${x.llega}</time>`;
       const asignados = new Set(paradas.map((p) => p.id));
       const q = buscarP.trim().toLowerCase();
-      const libres = puntos.filter((p) => !asignados.has(p.id) && (!filtroZona || String(p.zona_id) === filtroZona) && (!q || `${p.nombre} ${p.direccion || ''} ${p.zona || ''}`.toLowerCase().includes(q))).slice(0, 300);
+      const libres = puntos.filter((p) => !asignados.has(p.id) && !excluidos.has(p.cliente_id) && (!filtroZona || String(p.zona_id) === filtroZona) && (!q || `${p.nombre} ${p.direccion || ''} ${p.zona || ''}`.toLowerCase().includes(q))).slice(0, 300);
       const opt = (lista, v) => `<option value=""></option>${lista.map(([id, t]) => `<option value="${id}" ${String(v ?? '') === String(id) ? 'selected' : ''}>${esc(t)}</option>`).join('')}`;
       const op = (n, et, lista, v, extra = '') => `<label class="campo"><span>${et}</span><select name="${n}" ${dis}>${opt(lista, v)}</select></label>${extra}`, activos = B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]);
       const chk = (n, et, v) => `<label class="pc-check"><input type="checkbox" name="${n}" ${v !== false ? 'checked' : ''} ${dis}> ${et}</label>`, posLista = ctx.pDet.querySelector('.dr-libres')?.scrollTop || 0;
@@ -586,7 +590,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
           <section class="drr-it">
             <header><h3>Itinerario</h3>${ed() ? `<button type="button" class="boton secundario-sm" data-accion="agregar" aria-expanded="${agregando}"><i class="ti ti-plus" aria-hidden="true"></i> Agregar clientes</button>` : ''}</header>
             <div class="drr-fijo"><i class="ti ti-building-warehouse" aria-hidden="true"></i><span>Salida de la bodega</span><time>${esc(String(ctx.pDet.querySelector('[name=hora_salida]')?.value || r.hora_salida || '07:00').slice(0, 5))}</time></div>
-            <ol>${paradas.map((p, i) => `<li data-i="${i}" ${ed() ? 'draggable="true"' : ''}><b>${i + 1}</b><span class="drr-nom"><span title="${esc(p.nombre)}">${esc(p.nombre)}</span><small>${conGps(p) ? '' : '<span class="dr-ambar">Sin ubicación</span> · '}${esc([p.direccion, p.zona ? `zona ${p.zona}` : ''].filter(Boolean).join(' · '))}</small></span>${tr(T.ls[i])}
+            <ol>${paradas.map((p, i) => `<li data-i="${i}" ${ed() ? 'draggable="true"' : ''}><b>${i + 1}</b><span class="drr-nom"><span title="${esc(p.nombre)}">${esc(p.nombre)}</span><small>${conGps(p) ? '' : '<span class="dr-ambar">Sin ubicación</span> · '}${excluidos.has(p.cliente_id) ? '<span class="dr-ambar" title="El cliente tiene desmarcado «Aplica Ruta»">No aplica ruta</span> · ' : ''}${esc([p.direccion, p.zona ? `zona ${p.zona}` : ''].filter(Boolean).join(' · '))}</small></span>${tr(T.ls[i])}
               ${ed() ? `<span class="drr-acc"><button type="button" class="icono-boton" data-subir="${i}" aria-label="Subir"><i class="ti ti-chevron-up" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-bajar="${i}" aria-label="Bajar"><i class="ti ti-chevron-down" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-quitar="${i}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></span>` : ''}</li>`).join('') || '<li class="drr-vacio">Agrega los puntos de entrega de la ruta.</li>'}</ol>
             ${T.vuelta ? `<div class="drr-fijo"><i class="ti ti-building-warehouse" aria-hidden="true"></i><span>Regreso a la bodega</span>${tr(T.vuelta)}</div>` : ''}
             ${ed() ? `<footer><button type="button" class="boton secundario-sm" data-accion="optimizar" title="Ordena las paradas para recorrer la menor distancia"><i class="ti ti-route" aria-hidden="true"></i> Optimizar recorrido</button>
@@ -695,7 +699,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
       if (a === 'cancelar') { nueva = false; return abrir(actual); }
       if (a === 'pdf' || a === 'excel') return exportar(a === 'pdf' ? 'PDF' : 'EXCEL');
       if (a === 'todos') { leerForm(); const asig = new Set(paradas.map((p) => p.id)); const q = buscarP.trim().toLowerCase();
-        paradas.push(...puntos.filter((p) => !asig.has(p.id) && (!filtroZona || String(p.zona_id) === filtroZona) && (!q || `${p.nombre} ${p.direccion || ''} ${p.zona || ''}`.toLowerCase().includes(q)))); kmAntes = null; return pintar(); }
+        paradas.push(...puntos.filter((p) => !asig.has(p.id) && !excluidos.has(p.cliente_id) && (!filtroZona || String(p.zona_id) === filtroZona) && (!q || `${p.nombre} ${p.direccion || ''} ${p.zona || ''}`.toLowerCase().includes(q)))); kmAntes = null; return pintar(); }
       if (a === 'ubicar-bodega') { if (!bodegaDe()) return aviso('Elige la bodega de salida'); ubicandoBodega = true; mapaEl?.classList.add('dr-apuntar'); return aviso('Haz clic en el mapa donde está la bodega'); }
       if (a === 'tiempos-ia') {
         leerForm(); if (calculando) return null;
