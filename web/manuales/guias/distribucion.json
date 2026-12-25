@@ -2694,6 +2694,23 @@
    "nota": "Efectividad 80 %: 3 entregadas y 1 parcial de 5 paradas. Efectivo = 1,250.00 + 728.00 + 420.00."
   }
  },
+ "dr-plan-real": {
+  "puntos": [
+   "Compara, entre dos fechas, lo planificado con lo ejecutado en las rutas de {empresa}, en tres pestañas: rutas por fecha, productos entregados y kilómetros, tiempos y costos.",
+   "El plan sale del recorrido que calculó el sistema para las paradas de cada viaje. Lo real sale del odómetro (o del GPS si no hay odómetro), de la marca de regreso (o de la hora del cierre) y del combustible anotado en el cierre.",
+   "El costo proyectado es: kilómetros del plan ÷ rendimiento del vehículo × precio por galón. Los viáticos se muestran aparte."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Evaluación › Planificado versus Real y elige la «Empresa» ({empresa}).",
+   "Escribe las fechas «Desde» y «Hasta».",
+   "En «Rutas por fecha» revisa qué rutas programadas salieron, su hora de salida y cuántas paradas se entregaron.",
+   "En «Productos entregados» compara lo planificado, lo cargado y lo entregado de cada producto.",
+   "En «Kilómetros, tiempos y costos» revisa las diferencias de cada viaje; en rojo, lo que pasó de lo planificado.",
+   "Si quieres otro precio para el costo proyectado, escríbelo en «Precio por galón (Q)». Vacío usa el promedio pagado en el período.",
+   "Presiona «PDF» o «Excel» para sacar la pestaña que estás viendo."
+  ],
+  "nota": "El total de la comparativa solo suma los viajes que tienen los dos datos. Para tenerlos, anota en el cierre el kilometraje final y el combustible, y registra el rendimiento (km/galón) en la ficha del vehículo."
+ },
  "dr-geo": {
   "puntos": [
    "Compara las señales GPS de cada persona de {empresa} con la ubicación de los clientes de su ruta y con el orden planificado.",

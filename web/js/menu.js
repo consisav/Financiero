@@ -948,6 +948,9 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Cierre', icono: 'ti-lock', pantallas: [
           { id: 'dr-cierre', nombre: 'Cierre diario de rutas', icono: 'ti-lock-check', descripcion: 'Entregado, devuelto y cobrado de cada viaje; efectivo recibido, kilometraje y combustible; regresa al inventario lo no entregado.' }
+        ] },
+        { subgrupo: 'Evaluación', icono: 'ti-arrows-diff', pantallas: [
+          { id: 'dr-plan-real', nombre: 'Planificado versus Real', icono: 'ti-arrows-diff', descripcion: 'Entre dos fechas: rutas programadas y realizadas, productos planificados y entregados, y kilómetros, tiempos y costos del algoritmo contra lo ejecutado.' }
         ] }
       ],
       reportes: [

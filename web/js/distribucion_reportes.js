@@ -150,12 +150,13 @@
 
   // ===================== Reportes =====================
   // op.calcular({ ctx, B, rutas, prods, viajes, det, f }) -> { columnas, filas, graficas, parametros }
+  // Con op.vistas ([[clave, título, icono]]) calcular devuelve un resultado por clave y la pantalla los muestra en pestañas.
   function reporte(cont, op) {
-    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep dr-rep', grupo: 'Distribución y Rutas · Reportes' });
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep dr-rep', grupo: `Distribución y Rutas · ${op.grupo || 'Reportes'}` });
     const { sb } = ctx;
     const h = D.hoy(), ini = `${h.slice(0, 8)}01`;
-    const f = { desde: op.unDia || op.unViaje ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '' };
-    let B = null, rutas = [], prods = [], R = null, viajesDia = [], abre = true;
+    const f = { desde: op.unDia || op.unViaje ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '', precio: '' };
+    let B = null, rutas = [], prods = [], R = null, V = null, vista = op.vistas?.[0][0], viajesDia = [], abre = true;
     const delDia = async () => { const { data, error } = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.desde).neq('estado', 'ANULADO').order('numero'); if (error) throw error; return data || []; };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -177,13 +178,14 @@
       const sel = (n, t, lista, v) => `<label class="campo"><span>${t}</span><select name="${n}"><option value="">Todos</option>${lista.map(([id, tx]) => `<option value="${id}" ${String(v) === String(id) ? 'selected' : ''}>${esc(tx)}</option>`).join('')}</select></label>`;
       ctx.filtros(op.unViaje
         ? `<label class="campo"><span>Fecha</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo dr-2"><span>Viaje</span><select name="viaje">${viajesDia.map((v) => `<option value="${v.id}" ${String(f.viaje) === String(v.id) ? 'selected' : ''}>No. ${v.numero} · ${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || 'sin ruta')} · ${esc(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.placa || '')}</option>`).join('')}</select></label>`
-        : `<label class="campo"><span>Desde</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo"><span>Hasta</span><input type="date" name="hasta" value="${f.hasta}"></label>
-          ${sel('ruta', 'Ruta', rutas.map((r) => [r.id, `${r.codigo} · ${r.nombre}`]), f.ruta)}${sel('vehiculo', 'Vehículo', B.vehiculos.map((v) => [v.id, `${v.codigo} · ${v.placa}`]), f.vehiculo)}${sel('rutero', 'Rutero', B.ruteros.map((r) => [r.id, r.nombre]), f.rutero)}
+        : `<label class="campo"><span>Desde</span><input type="date" name="desde" value="${f.desde}"></label><label class="campo"><span>Hasta</span><input type="date" name="hasta" value="${f.hasta}"></label>${op.filtros ? op.filtros(f) : ''}
+          ${op.soloFechas ? '' : `${sel('ruta', 'Ruta', rutas.map((r) => [r.id, `${r.codigo} · ${r.nombre}`]), f.ruta)}${sel('vehiculo', 'Vehículo', B.vehiculos.map((v) => [v.id, `${v.codigo} · ${v.placa}`]), f.vehiculo)}${sel('rutero', 'Rutero', B.ruteros.map((r) => [r.id, r.nombre]), f.rutero)}`}
           ${op.agrupar ? `<label class="campo"><span>Agrupar por</span><select name="agrupar">${op.agrupar.map(([k, t]) => `<option value="${k}" ${f.agrupar === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}`,
         '<button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>');
       await consultar();
     }
     async function consultar() {
+      if (!op.unViaje && (!f.desde || !f.hasta || f.desde > f.hasta)) { R = V = null; ctx.pDet.innerHTML = ctx.vacio('Revisa las fechas: la inicial no puede ser posterior a la final.', 'ti-calendar-exclamation'); return; }
       ctx.pDet.innerHTML = '<p class="vacio">Consultando…</p>';
       let viajes;
       try {
@@ -204,14 +206,19 @@
           for (let i = 0; i < ids.length; i += 200) prods.push(...await leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').in('id', ids.slice(i, i + 200)).order('id')));
         }
         R = await op.calcular({ ctx, B, rutas, prods, viajes, det, f });
+        if (op.vistas) { V = R; R = V[vista]; }
       } catch (e) { return falta(ctx, e); }
+      pintar();
+    }
+    function pintar() {
       const n = R.columnas.length;
-      const celda = (v, c) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? `${v.toFixed(1)} %` : cant(v)}</td>` : `<td>${esc(v)}</td>`);
+      const celda = (v, c) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${(c.excesoMalo ? v > 0 : v < 0) ? ' pc-rojo' : ''}">${c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? `${v.toFixed(1)} %` : cant(v)}</td>` : `<td>${esc(v)}</td>`);
       const gs = (R.graficas || []).filter(Boolean);
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${op.vistas ? `<div class="rp-pestanas" role="tablist">${op.vistas.map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === vista}" class="${k === vista ? 'activa' : ''}" data-vista="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>` : ''}${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${R.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead>
         <tbody>${R.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : ''}">${r.valores.map((v, i) => celda(v, R.columnas[i])).join('')}</tr>`)).join('') || `<tr><td colspan="${n}" class="tk-vacio">${op.unViaje ? 'No hay viajes en esta fecha: elige otra en «Fecha».' : 'Sin información en el período.'}</td></tr>`}</tbody></table></div>
-        ${gs.length && R.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
+        ${R.nota ? `<small class="tk-tenue">${esc(R.nota)}</small>` : ''}
+        ${op.vistas ? (gs.length && R.filas.length ? `<section class="pr-graficas dr-graf dr-graf-v">${gs.join('')}</section>` : '') : gs.length && R.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     function exportar(formato) {
@@ -230,7 +237,8 @@
       if (op.unViaje && e.target.name === 'desde') { f.viaje = ''; return cargar(); }
       consultar();
     });
-    cont.addEventListener('click', (e) => { const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'pdf' || a === 'excel') exportar(a === 'pdf' ? 'PDF' : 'EXCEL'); });
+    cont.addEventListener('click', (e) => { const p = e.target.closest('[data-vista]'); if (p && V) { vista = p.dataset.vista; R = V[vista]; pintar(); return cont.querySelector(`[data-vista="${vista}"]`)?.focus(); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'pdf' || a === 'excel') exportar(a === 'pdf' ? 'PDF' : 'EXCEL'); });
     iniciar();
   }
   const nomRuta = (rutas, id) => rutas.find((r) => r.id === id)?.nombre || 'Sin ruta';
@@ -345,6 +353,109 @@
       return { kpis: [['Viajes despachados', ls.length], ['Con GPS', `${ls.filter((a) => a.n).length} de ${ls.length}`, ls.length && ls.every((a) => a.n) ? 'ec-fin' : ''], ['Km por GPS', cant(r2(t.km))], ['Velocidad máxima', `${Math.round(Math.max(0, ...ls.map((a) => a.max)))} km/h`]],
         columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 6), col('Rutero', 'texto', 24), col('Ruta', 'texto', 26), col('Vehículo', 'texto', 10), col('Despacho', 'texto', 9), col('Última señal', 'texto', 10), col('Tiempo', 'texto', 12), col('Puntos GPS', 'entero', 9), col('Km GPS', 'numero', 9), col('Km odómetro', 'numero', 10), col('Vel. máx. km/h', 'entero', 10), col('Paradas', 'texto', 9), col('A más de 300 m', 'entero', 10)], filas,
         graficas: [G().barras('Kilómetros recorridos por rutero (GPS)', pr.map(([k, x]) => ({ etiqueta: k, valor: r2(x.km), texto: cant(r2(x.km)) }))), G().barras('Velocidad máxima por rutero (km/h)', pr.map(([k, x]) => ({ etiqueta: k, valor: Math.round(x.max), texto: String(Math.round(x.max)) })), G().COLORES.NARANJA)] };
+    }
+  });
+
+  // Procesos › Evaluación · Planificado versus Real: rutas por fecha, productos entregados y kilómetros, tiempos y costos.
+  //   Plan: el recorrido calculado por el algoritmo (tramos fijados al despachar; sin ellos, las paradas del viaje; sin GPS, la ficha de la ruta).
+  //   Real: odómetro (o GPS del celular), marcas de Entrada y Salida (o la hora del cierre) y combustible anotado en el cierre.
+  window.PANTALLAS['dr-plan-real'] = (cont) => reporte(cont, {
+    titulo: 'Planificado versus Real', icono: 'ti-arrows-diff', archivo: 'planificado_vs_real', grupo: 'Procesos', soloFechas: true, productos: true, carga: true,
+    vistas: [['rutas', 'Rutas por fecha', 'ti-route'], ['productos', 'Productos entregados', 'ti-package'], ['comparativa', 'Kilómetros, tiempos y costos', 'ti-scale']],
+    filtros: (f) => `<label class="campo" title="Para calcular el costo proyectado. Vacío: el promedio pagado en el período."><span>Precio por galón (Q)</span><input type="number" name="precio" min="0" step="0.01" placeholder="Promedio" value="${esc(f.precio)}"></label>`,
+    calcular: async ({ ctx, B, rutas, prods, viajes, det, f }) => {
+      const { sb } = ctx, hoy = D.hoy(), dia = (x) => String(x).slice(0, 10), por = (xs, k) => { const m = new Map(); xs.forEach((x) => { if (!m.has(x[k])) m.set(x[k], []); m.get(x[k]).push(x); }); return m; };
+      const paradasDe = por(det.paradas, 'viaje_id'), placa = (v) => B.vehiculos.find((x) => x.id === v?.vehiculo_id)?.placa || '', piloto = (v) => B.ruteros.find((x) => x.id === v?.piloto_id)?.nombre || '';
+      const salio = (v) => ['EN RUTA', 'CERRADO'].includes(v.estado), bien = (p) => ['ENTREGADA', 'PARCIAL'].includes(p.estado), ruta = (v) => rutas.find((r) => r.id === v.ruta_id);
+      const Z = G().COLORES, MAX = 12, mayores = (n) => (n > MAX ? ` · ${MAX} de ${n}` : '');
+      const dos = (titulo, xs, a, b, formato) => (xs.length ? G().columnas(titulo + mayores(xs.length), xs.slice(0, MAX).map((x) => x.cod), [{ nombre: 'Planificado', color: Z.AZUL, valores: xs.slice(0, MAX).map((x) => r2(x[a])) }, { nombre: 'Real', color: Z.VERDE, valores: xs.slice(0, MAX).map((x) => r2(x[b])) }], formato) : '');
+
+      // a) Rutas por fecha: las programadas por día de la semana contra los viajes que salieron.
+      const items = [], usados = new Set();
+      for (const d = new Date(`${f.desde}T12:00:00Z`); dia(d.toISOString()) <= f.hasta; d.setUTCDate(d.getUTCDate() + 1)) {
+        const fecha = dia(d.toISOString()), delDia = viajes.filter((v) => dia(v.fecha) === fecha);
+        rutas.filter((r) => r.activo && (r.dias || []).includes(D.diaDe(fecha)) && (delDia.some((v) => v.ruta_id === r.id) || !r.creado_en || new Date(r.creado_en).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }) <= fecha)).forEach((r) => {
+          const vs = delDia.filter((v) => v.ruta_id === r.id); if (vs.length) vs.forEach((v) => { usados.add(v.id); items.push({ fecha, r, v, prog: true }); }); else items.push({ fecha, r, prog: true });
+        });
+        delDia.filter((v) => !usados.has(v.id)).forEach((v) => items.push({ fecha, r: ruta(v), v, prog: false }));
+      }
+      const estado = ({ fecha, v }) => (!v ? (fecha < hoy ? 'No realizada' : 'Programada') : v.estado === 'CERRADO' ? 'Ejecutada' : v.estado === 'EN RUTA' ? 'En ruta' : fecha < hoy ? 'No salió' : 'Por salir');
+      // Lo que todavía está a tiempo de salir (hoy o después) no cuenta como incumplido.
+      const vence = (x) => x.fecha < hoy || (x.v && salio(x.v)), T = { pl: 0, vi: 0, en: 0 }, C = { pl: 0, en: 0 }, rs = new Map(), clave = (x) => `${x.fecha}|${x.r?.id}`;
+      const fr = items.map((x) => {
+        const ps = x.v ? paradasDe.get(x.v.id) || [] : [], vi = ps.filter((p) => !['PENDIENTE', 'NO VISITADA'].includes(p.estado)).length, en = ps.filter(bien).length;
+        T.pl += ps.length; T.vi += vi; T.en += en;
+        if (vence(x)) { const k = x.r?.id || 0, a = rs.get(k) || { cod: x.r?.codigo || 'Sin ruta', p: new Set(), h: new Set(), pl: 0, en: 0 }; a.p.add(x.fecha); if (x.v && salio(x.v)) a.h.add(x.fecha); a.pl += ps.length; a.en += en; C.pl += ps.length; C.en += en; rs.set(k, a); }
+        return { valores: [fmt.fechaDia(x.fecha), x.r ? `${x.r.codigo} · ${x.r.nombre}` : 'Sin ruta', x.prog ? 'Sí' : 'No', x.v?.numero ?? '', placa(x.v), piloto(x.v), String(x.r?.hora_salida || '').slice(0, 5), x.v?.salida_en ? horaGt(x.v.salida_en).slice(-5) : '', x.v ? ps.length : '', x.v ? vi : '', x.v ? en : '', x.v && ps.length ? pct(en, ps.length) : '', estado(x)] };
+      });
+      if (fr.length) fr.push({ valores: ['Total', '', '', '', '', '', '', '', T.pl, T.vi, T.en, T.pl ? pct(T.en, T.pl) : '', ''], tipo: 'total' });
+      const progs = new Set(items.filter((x) => x.prog && vence(x)).map(clave)), hechas = new Set(items.filter((x) => x.prog && x.v && salio(x.v)).map(clave));
+      const xr = [...rs.values()].map((a) => ({ cod: a.cod, p: a.p.size, h: a.h.size, pl: a.pl, en: a.en })).sort((a, b) => b.p - a.p);
+      const R1 = { titulo: 'Planificado versus Real · Rutas por fecha', filas: fr,
+        kpis: [['Rutas programadas', progs.size], ['Rutas realizadas', hechas.size], ['Cumplimiento', `${pct(hechas.size, progs.size)} %`, progs.size && hechas.size === progs.size ? 'ec-fin' : ''], ['No realizadas', progs.size - hechas.size, progs.size > hechas.size ? 'ec-alerta' : ''], ['Paradas entregadas', `${C.en} de ${C.pl}`]],
+        columnas: [col('Fecha', 'texto', 10), col('Ruta', 'texto', 30), col('Programada', 'texto', 10), col('Viaje', 'entero', 7), col('Vehículo', 'texto', 10), col('Piloto', 'texto', 24), col('Salida plan', 'texto', 9), col('Salida real', 'texto', 9), col('Paradas plan', 'entero', 9), col('Visitadas', 'entero', 9), col('Entregadas', 'entero', 10), col('% entregado', 'porcentaje', 10), col('Estado', 'texto', 13)],
+        nota: 'Programadas: rutas activas según sus días de la semana en el catálogo actual. Las tarjetas y gráficas no cuentan lo que aún está por salir.',
+        graficas: [dos('Días planificados y realizados por ruta', xr, 'p', 'h'), dos('Paradas planificadas y entregadas por ruta', [...xr].sort((a, b) => b.pl - a.pl), 'pl', 'en')] };
+
+      // b) Productos: lo pedido en las paradas contra lo cargado y lo entregado.
+      const gp = new Map(), pr = (id) => { if (!gp.has(id)) gp.set(id, { id, ped: 0, car: 0, ent: 0, vp: 0, ve: 0 }); return gp.get(id); }, parada = new Map(det.paradas.map((p) => [p.id, p])), cuenta = new Set(viajes.filter((v) => vence({ fecha: dia(v.fecha), v })).map((v) => v.id));
+      det.pprods.filter((x) => cuenta.has(parada.get(x.parada_id)?.viaje_id)).forEach((x) => { const a = pr(x.producto_id), e = bien(parada.get(x.parada_id) || {}) ? num(x.entregada) : 0; a.ped += num(x.cantidad); a.ent += e; a.vp += num(x.cantidad) * num(x.precio); a.ve += e * num(x.precio); });
+      det.carga.filter((x) => cuenta.has(x.viaje_id)).forEach((x) => { pr(x.producto_id).car += num(x.cargado); });
+      const lp = [...gp.values()].sort((a, b) => b.ped - a.ped || b.ent - a.ent), t2 = lp.reduce((s, a) => ({ ped: s.ped + a.ped, car: s.car + a.car, ent: s.ent + a.ent, vp: s.vp + a.vp, ve: s.ve + a.ve }), { ped: 0, car: 0, ent: 0, vp: 0, ve: 0 });
+      const fila2 = (n, a) => [n, r2(a.ped), r2(a.car), r2(a.ent), r2(a.ent - a.ped), a.ped ? pct(a.ent, a.ped) : '', r2(a.vp), r2(a.ve), r2(a.ve - a.vp)];
+      const fp = lp.map((a) => ({ valores: fila2(nomProd(prods, a.id), a) })); if (fp.length) fp.push({ valores: fila2('Total', t2), tipo: 'total' });
+      const lc = lp.map((a) => { const p = prods.find((y) => y.id === a.id); return { ...a, cod: String(p?.codigo_producto || p?.codigo || '') }; });
+      const R2 = { titulo: 'Planificado versus Real · Productos entregados', filas: fp,
+        kpis: [['Unidades planificadas', cant(r2(t2.ped))], ['Unidades entregadas', cant(r2(t2.ent))], ['Cumplimiento', `${pct(t2.ent, t2.ped)} %`, t2.ped && t2.ent >= t2.ped ? 'ec-fin' : ''], ['Productos con faltante', lp.filter((a) => r2(a.ent) < r2(a.ped)).length], ['Valor entregado', `Q ${fmt.monto(t2.ve)}`]],
+        columnas: [col('Producto', 'texto', 46), col('Planificado', 'numero', 12), col('Cargado', 'numero', 12), col('Entregado', 'numero', 12), col('Diferencia', 'numero', 12), col('% entregado', 'porcentaje', 11), col('Valor plan Q', 'monto', 14), col('Valor entregado Q', 'monto', 14), col('Diferencia Q', 'monto', 13)],
+        nota: 'Entregado: lo confirmado en paradas entregadas o parciales. No incluye los viajes que aún están por salir.',
+        graficas: [dos('Unidades planificadas y entregadas por producto', lc, 'ped', 'ent'), dos('Valor planificado y entregado por producto (Q)', [...lc].sort((a, b) => b.vp - a.vp), 'vp', 've', (x) => fmt.monto(x))] };
+
+      // c) Kilómetros, tiempos y costos de los viajes que salieron: algoritmo contra ejecutado.
+      const vs = viajes.filter(salio), ids = vs.map((v) => v.id), tramos = [], pos = [], puntos = new Map();
+      try { for (let i = 0; i < ids.length; i += 200) tramos.push(...await leerTodo(() => sb.from('dr_tramos').select('id, viaje_id, plan_orden, orden, hasta_punto_id, regreso, plan_salida_en, plan_llegada_en, real_llegada_en, salio_en').in('viaje_id', ids.slice(i, i + 200)).order('id'))); }
+      catch (e) { if (!['42P01', 'PGRST205'].includes(e.code)) throw e; }
+      const odo = (v) => (v.km_final != null && v.km_inicial != null && num(v.km_final) > num(v.km_inicial) ? num(v.km_final) - num(v.km_inicial) : null), sinOdo = vs.filter((v) => v.estado === 'CERRADO' && odo(v) == null).map((v) => v.id);
+      for (let i = 0; i < sinOdo.length; i += 100) pos.push(...await leerTodo(() => sb.from('dr_posiciones').select('viaje_id, latitud, longitud, registrado_en').in('viaje_id', sinOdo.slice(i, i + 100)).order('registrado_en').order('id')));
+      const tramosDe = por(tramos, 'viaje_id'), posDe = por(pos, 'viaje_id');
+      const pIds = [...new Set([...tramos.map((t) => t.hasta_punto_id), ...det.paradas.map((p) => p.punto_id)].filter(Boolean))];
+      for (let i = 0; i < pIds.length; i += 200) (await leerTodo(() => sb.from('dr_puntos').select('id, latitud, longitud, servicio_min').in('id', pIds.slice(i, i + 200)).order('id'))).forEach((p) => puntos.set(p.id, p));
+      const gal = viajes.reduce((s, v) => (num(v.combustible_galones) > 0 && num(v.combustible_valor) > 0 ? { g: s.g + num(v.combustible_galones), q: s.q + num(v.combustible_valor) } : s), { g: 0, q: 0 });
+      const precio = num(f.precio) > 0 ? num(f.precio) : gal.g ? gal.q / gal.g : 0;
+      const campo = cont.querySelector('[name=precio]'); if (campo) campo.placeholder = gal.g ? fmt.monto(gal.q / gal.g) : 'Escríbelo aquí';
+      const min = (a, b) => { const m = Math.round((new Date(b) - new Date(a)) / 60000); return m >= 0 ? m : null; };
+      const ls = vs.map((v) => {
+        const r = ruta(v), ts = (tramosDe.get(v.id) || []).sort((a, b) => a.plan_orden - b.plan_orden), bod = B.bodegas.find((b) => b.id === v.bodega_id);
+        const orden = ts.length ? ts.filter((t) => !t.regreso).map((t) => t.hasta_punto_id) : [...new Set((paradasDe.get(v.id) || []).slice().sort((a, b) => a.orden - b.orden).map((p) => p.punto_id))];
+        const ps = orden.map((id) => puntos.get(id)), regresa = ts.length ? ts.some((t) => t.regreso) : r?.regresa_a_bodega ?? true;
+        let kmP = null, minP = null;
+        if (ps.length && conGps(bod) && ps.every(conGps)) { kmP = D.largo(D.pt(bod), ps.map(D.pt), regresa); minP = D.minutos(kmP, ps); }
+        else if (r && num(r.distancia_km) > 0) { kmP = num(r.distancia_km); minP = num(r.tiempo_min) || null; }
+        if (ts.length && ts[0].plan_salida_en && ts.at(-1).plan_llegada_en) minP = min(ts[0].plan_salida_en, ts.at(-1).plan_llegada_en) || minP;
+        const cerrado = v.estado === 'CERRADO', g = posDe.get(v.id) || [], vuelta = ts.find((t) => t.regreso)?.real_llegada_en;
+        const kmO = odo(v), kmR = !cerrado ? null : kmO ?? (g.length > 1 ? g.slice(1).reduce((t, x, i) => t + D.km(D.pt(g[i]), D.pt(x)), 0) : null);
+        // La hora del cierre solo sirve si fue el mismo día de la salida.
+        const mismo = v.regreso_en && v.salida_en && horaGt(v.regreso_en).slice(0, 5) === horaGt(v.salida_en).slice(0, 5), fin = vuelta || (cerrado && mismo ? v.regreso_en : null), minR = fin && v.salida_en ? min(v.salida_en, fin) : null;
+        const rend = num(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.rendimiento_km_galon), cP = kmP != null && rend > 0 && precio > 0 ? (kmP / rend) * precio : null, cR = cerrado && num(v.combustible_valor) > 0 ? num(v.combustible_valor) : null;
+        const fuente = [kmR == null ? '' : kmO != null ? 'Odómetro' : 'GPS', minR == null ? '' : vuelta ? 'Marca de regreso' : 'Hora de cierre'].filter(Boolean).join(' · ');
+        return { v, r, km: [kmP, kmR], min: [minP, minR], q: [cP, cR], via: cerrado ? num(v.viaticos) : 0, fuente: fuente || (cerrado ? 'Sin datos reales' : 'En ruta') };
+      });
+      // Los totales y las diferencias comparan solo los viajes que tienen los dos datos.
+      const sum = (k, xs = ls) => { const c = xs.filter((a) => a[k][0] != null && a[k][1] != null); return { n: c.length, p: c.reduce((s, a) => s + a[k][0], 0), r: c.reduce((s, a) => s + a[k][1], 0) }; };
+      const S = { km: sum('km'), min: sum('min'), q: sum('q') }, n2 = (x) => (x == null ? '' : r2(x)), hm = (m) => (m == null ? '' : D.horas(Math.round(m))), dif = (a) => (a[0] == null || a[1] == null ? '' : r2(r2(a[1]) - r2(a[0]))), dHm = (a) => (a[0] == null || a[1] == null ? '' : `${a[1] < a[0] ? '−' : '+'}${D.horas(Math.abs(Math.round(a[1] - a[0])))}`);
+      const desvio = (s) => (s.p ? `${s.r >= s.p ? '+' : '−'}${Math.abs(Math.round((s.r / s.p - 1) * 1000) / 10)} %` : '—'), par = (s) => (s.n ? [s.p, s.r] : [null, null]);
+      const fila3 = (cab, a, via, fuente) => [...cab, n2(a.km[0]), n2(a.km[1]), dif(a.km), hm(a.min[0]), hm(a.min[1]), dHm(a.min), n2(a.q[0]), n2(a.q[1]), dif(a.q), r2(via), fuente];
+      const fc = ls.map((a) => ({ valores: fila3([fmt.fechaDia(a.v.fecha), a.v.numero, a.r ? `${a.r.codigo} · ${a.r.nombre}` : 'Sin ruta', placa(a.v)], a, a.via, a.fuente) }));
+      if (fc.length) fc.push({ valores: fila3(['Total comparable', '', '', ''], { km: par(S.km), min: par(S.min), q: par(S.q) }, ls.reduce((s, a) => s + a.via, 0), ''), tipo: 'total' });
+      const xs = [...por(ls.map((a) => ({ ...a, k: a.r?.id || 0 })), 'k').values()].map((g) => { const k = sum('km', g), m = sum('min', g), q = sum('q', g); return { cod: g[0].r?.codigo || 'Sin ruta', kp: k.p, kr: k.r, mp: m.p / 60, mr: m.r / 60, qp: q.p, qr: q.r }; }), de = (k) => xs.filter((x) => x[k + 'p'] || x[k + 'r']).sort((a, b) => b[k + 'p'] - a[k + 'p']);
+      const malo = (t, tipo, w) => ({ ...col(t, tipo, w), excesoMalo: true }), kp = (t, s, txt) => [t, s.n ? `${txt(s.p)} → ${txt(s.r)}` : '—'];
+      const R3 = { titulo: 'Planificado versus Real · Kilómetros, tiempos y costos', filas: fc,
+        kpis: [kp('Km: plan → real', S.km, (x) => cant(r2(x))), ['Desvío en km', desvio(S.km), S.km.r > S.km.p ? 'ec-alerta' : ''], kp('Tiempo: plan → real', S.min, hm), ['Desvío en tiempo', desvio(S.min), S.min.r > S.min.p ? 'ec-alerta' : ''], kp('Combustible: plan → real', S.q, (x) => `Q ${fmt.monto(x)}`), ['Desvío en costo', desvio(S.q), S.q.r > S.q.p ? 'ec-alerta' : '']],
+        columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 6), col('Ruta', 'texto', 26), col('Vehículo', 'texto', 10), col('Km plan', 'numero', 9), col('Km real', 'numero', 9), malo('Dif. km', 'numero', 9), col('Tiempo plan', 'texto', 11), col('Tiempo real', 'texto', 11), col('Dif. tiempo', 'texto', 12), col('Costo plan Q', 'monto', 11), col('Costo real Q', 'monto', 11), malo('Dif. costo Q', 'monto', 11), col('Viáticos Q', 'monto', 10), col('Fuente del dato real', 'texto', 24)],
+        parametros: [precio ? `Precio por galón: Q ${fmt.monto(precio)}${num(f.precio) > 0 ? '' : ' (promedio del período)'}` : 'Precio por galón: sin dato'],
+        nota: 'Costo plan: km del algoritmo ÷ rendimiento del vehículo × precio por galón (vacío usa el promedio pagado en el período). Costo real: combustible del cierre; los viáticos van aparte. El total solo suma los viajes con plan y real.',
+        graficas: [dos('Kilómetros por ruta', de('k'), 'kp', 'kr'), dos('Horas por ruta', de('m'), 'mp', 'mr'), dos('Combustible por ruta (Q)', de('q'), 'qp', 'qr', (x) => fmt.monto(x))] };
+      return { rutas: R1, productos: R2, comparativa: R3 };
     }
   });
 
