@@ -19,6 +19,9 @@
     #mapa { height: 300px; margin-top: 14px; border-radius: 14px; border: 1px solid #d9e0ea; z-index: 0; }
     h2 { font-size: 15px; margin: 24px 0 6px; } ul { list-style: none; margin: 0; padding: 0; } li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #d9e0ea; font-size: 14px; } li span:last-child { margin-left: auto; text-align: right; }
     details { margin: 0 0 14px; padding: 12px 16px; border: 1px solid #d9e0ea; border-radius: 14px; background: #fff; } summary { cursor: pointer; font-weight: 600; } details label { display: block; margin-top: 12px; font-size: 14px; color: #55637a; } select { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 10px; border: 1px solid #b9c4d4; border-radius: 10px; background: #fff; color: #0c2340; font: inherit; font-size: 16px; } details button { width: 100%; min-height: 52px; margin-top: 14px; font-size: 17px; }
+    .v { margin: 0 0 14px; padding: 14px 16px; border: 1px solid #b9c4d4; border-radius: 14px; background: #fff; } .v b { display: block; font-size: 17px; } .v p { margin: 4px 0 12px; font-size: 14px; color: #55637a; } .v button { width: 100%; min-height: 56px; font-size: 17px; border-radius: 14px; }
+    .v.on { background: #e3f5ed; border-color: #1f9d74; } .v.on b { color: #14573f; } .v.on b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #1f9d74; } .v.on p { color: #14573f; } .v.on button { background: #fff; color: #8d1f1f; border: 1px solid #8d1f1f; min-height: 48px; }
+    .v.esp { background: #fdf3de; border-color: #ecd49b; } .v.esp b, .v.esp p { color: #6e4a08; } .v.esp b::before { background: #b7791f; }
     .n { font-size: 13px; color: #55637a; margin-top: 22px; }
   </style>
 </head>
@@ -30,6 +33,10 @@
       <button type="button" data-tipo="ENTRADA">Marcar entrada</button>
       <button type="button" data-tipo="SALIDA" class="sal">Marcar salida</button>
     </div>
+    <section id="viaje" class="v" hidden>
+      <b id="v-tit"></b><p id="v-txt" role="status"></p>
+      <button type="button" id="v-boton">Compartir mi ubicación</button>
+    </section>
     <details id="aviso" hidden><summary>Avisar de un atraso en la ruta</summary>
       <label>Motivo<select id="inc-tipo"><option value="TRÁFICO">Tráfico</option><option value="ACCIDENTE">Accidente</option><option value="BLOQUEO">Bloqueo</option><option value="MANTENIMIENTO">Mantenimiento de la calle</option><option value="CLIMA">Lluvia o clima</option><option value="OTRO">Otro</option></select></label>
       <label>Atraso aproximado<select id="inc-min"><option value="10">10 minutos</option><option value="20" selected>20 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option><option value="120">2 horas</option></select></label>
@@ -38,10 +45,10 @@
     <div id="mapa" role="region" aria-label="Mapa de tu ubicación" hidden></div>
     <p class="n" id="sinmapa" hidden>No se pudo cargar el mapa. Revisa tu conexión y abre el enlace de nuevo; el marcaje funciona igual.</p>
     <section id="hoy" hidden><h2>Mis marcajes de hoy</h2><ul id="lista"></ul></section>
-    <p class="n" id="nota" hidden>Tu ubicación se guarda solo cuando tocas uno de los botones. Este enlace es personal: no lo compartas.</p>
+    <p class="n" id="nota" hidden>Tu ubicación se guarda cuando marcas entrada o salida y, durante un viaje, mientras la compartes. Puedes dejar de compartirla cuando quieras. Este enlace es personal: no lo compartas.</p>
   </main>
   <script src="js/config.js"></script>
   <script src="js/ubicar.js?v=20261224za"></script>
-  <script src="js/marcaje.js?v=20261224zb"></script>
+  <script src="js/marcaje.js?v=20261225c"></script>
 </body>
 </html>

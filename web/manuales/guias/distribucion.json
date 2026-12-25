@@ -2354,7 +2354,7 @@
  "dr-vehiculos-vivo": {
   "puntos": [
    "Muestra en un mapa dónde está ahora cada vehículo asignado a las rutas de hoy de {empresa}.",
-   "La posición sale del GPS del celular del rutero mientras tiene abierta la pantalla «Entregas (celular)» con su viaje en ruta. También cuentan sus marcajes de Entrada y Salida.",
+   "La posición sale del GPS del celular del rutero mientras tiene abierta la pantalla «Entregas (celular)» con su viaje en ruta, o su enlace personal con «Compartir mi ubicación» activado. También cuentan sus marcajes de Entrada y Salida.",
    "Los datos se leen cada 10 segundos. El celular manda su posición cada 15 segundos si avanza y cada minuto si está detenido."
   ],
   "pasos": [
@@ -2697,7 +2697,7 @@
    "Usa «PDF» o «Excel» para imprimir el resultado de todas las personas del día.",
    "Para marcar con el celular: presiona «Marcajes del celular», elige la persona, escribe su número y presiona «Guardar celular».",
    "Presiona «Crear enlace» y luego «Enviar por WhatsApp» o «Copiar». El enlace completo solo se muestra en ese momento.",
-   "La persona abre el enlace, toca «Marcar entrada» al llegar o «Marcar salida» al irse, y permite el GPS. El marcaje aparece en la lista y en el mapa con su tipo.",
+   "La persona abre el enlace, toca «Marcar entrada» al llegar o «Marcar salida» al irse, y permite el GPS. El marcaje aparece en la lista y en el mapa con su tipo. Con un viaje en ruta también puede tocar «Compartir mi ubicación» para que se vea en «Vehículos en tiempo real»; se detiene sola al terminar el viaje.",
    "Al marcar, el celular dice cuál es el siguiente punto y su llegada estimada. Con «Avisar de un atraso en la ruta» la persona informa tráfico, un accidente o un bloqueo, y las llegadas se recalculan.",
    "Si entras al sistema desde tu celular, presiona «Marcar entrada» o «Marcar salida»: guarda dónde estás con la hora actual y lo muestra en el mapa. Queda a nombre de la persona ligada a tu usuario, con su celular asignado."
   ],

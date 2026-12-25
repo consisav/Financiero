@@ -14,9 +14,9 @@
   }
   function mostrar(clase, titulo, ...lineas) { const e = $('res'); e.className = `r ${clase}`; e.replaceChildren(nodo('b', titulo), ...lineas.filter(Boolean).map((x) => nodo('div', x))); e.hidden = false; }
   function pintar(d) {
-    if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('botones').hidden = $('aviso').hidden = $('nota').hidden = $('hoy').hidden = true; return; }
+    if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('botones').hidden = $('aviso').hidden = $('nota').hidden = $('hoy').hidden = true; verViaje(null, false); return; }
     $('nombre').textContent = `Hola, ${d.nombre}`; $('sub').textContent = `Celular terminado en ${d.celular}`;
-    $('botones').hidden = $('aviso').hidden = $('nota').hidden = false; $('hoy').hidden = !d.marcajes.length;
+    $('botones').hidden = $('aviso').hidden = $('nota').hidden = false; $('hoy').hidden = !d.marcajes.length; verViaje(d.viaje);
     dibujar(d.marcajes);
     $('lista').replaceChildren(...d.marcajes.map((m) => { const li = document.createElement('li'); li.append(nodo('b', hora(m.en)), nodo('span', m.cliente || 'Sin ruta'), nodo('span', `${tipoDe(m)}${T[m.resultado]?.[0] || m.resultado}${m.distancia != null ? ` · ${metros(m.distancia)}` : ''}`)); return li; }));
   }
@@ -42,6 +42,61 @@
       [...ms].reverse().forEach((m) => { const c = L.circleMarker(ll(m), { radius: m === ms[0] ? 11 : 7, color: '#fff', weight: 3, fillColor: COLOR[T[m.resultado]?.[1]] || '#1d5fc2', fillOpacity: 1 }).bindPopup(m.en ? `<b>${hora(m.en)}</b> · ${tipoDe(m)}${T[m.resultado]?.[0] || ''}` : '<b>Estás aquí</b>').addTo(capa); if (m === ms[0]) c.openPopup(); });
     } catch (_) { if (!mapa) { el.hidden = true; $('sinmapa').hidden = false; } }
   }
+  // Ubicación continua durante el viaje (script 627): la persona la activa y la puede detener. Termina sola al cerrar el viaje.
+  const RECUERDO = 'marcaje-compartir'; let viaje = null, vigia = null, latido = null, candado = null, enviando = false, intento = 0, ultima = null, enviada = null, aviso = '';
+  const recordado = () => { try { return localStorage.getItem(RECUERDO); } catch (_) { return null; } };
+  const recordar = (v) => { try { if (v) localStorage.setItem(RECUERDO, v); else localStorage.removeItem(RECUERDO); } catch (_) { /* sin memoria: se activa a mano */ } };
+  const avance = (a, b) => { const r = Math.PI / 180; return Math.hypot((b.lat - a.lat) * r, (b.lng - a.lng) * r * Math.cos(a.lat * r)) * 6371000; };
+  function verViaje(v, avisar = true) {
+    // Cada viaje se autoriza por separado: al terminar o cambiar de viaje se deja de compartir.
+    if (viaje && viaje.id !== v?.id) { const activo = vigia != null; parar(); recordar(null); if (activo && avisar) mostrar('ok', 'Viaje terminado', 'Ya no se comparte tu ubicación.'); }
+    viaje = v || null;
+    if (viaje && vigia == null && recordado() === String(viaje.id)) compartir();
+    pintarViaje();
+  }
+  function pintarViaje() {
+    const e = $('viaje'), si = vigia != null; e.hidden = !viaje || !navigator.geolocation; if (e.hidden) return;
+    e.className = `v${si ? ' on' : ''}${si && (aviso || !enviada) ? ' esp' : ''}`;
+    $('v-tit').textContent = si ? 'Compartiendo tu ubicación' : `Viaje ${viaje.numero} en ruta`;
+    $('v-txt').textContent = si ? `${aviso || (enviada ? `Última señal enviada a las ${hora(enviada)}.` : 'Buscando tu ubicación…')} Deja esta página abierta; si usas otra aplicación, el envío se detiene hasta que regreses.`
+      : aviso || 'Tu empresa verá en el mapa dónde vas, solo durante este viaje. Puedes detenerlo cuando quieras.';
+    $('v-boton').textContent = si ? 'Dejar de compartir' : 'Compartir mi ubicación';
+  }
+  // Pantalla encendida mientras comparte: apagada, el navegador deja de dar la ubicación.
+  async function despierto() {
+    if (vigia == null || candado || document.hidden || !navigator.wakeLock) return;
+    try { const c = await navigator.wakeLock.request('screen'); if (vigia == null || candado) return c.release(); candado = c; c.addEventListener('release', () => { if (candado === c) candado = null; }); } catch (_) { /* ahorro de batería: sigue sin bloquear la pantalla */ }
+  }
+  const pedir = () => navigator.geolocation.getCurrentPosition(alUbicar, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  function compartir() {
+    if (vigia != null) return;
+    aviso = ''; ultima = null; intento = 0; recordar(viaje.id);
+    vigia = navigator.geolocation.watchPosition(alUbicar, (e) => {
+      if (e.code === 1) { parar(); recordar(null); aviso = 'Permite el acceso a tu ubicación en el navegador y toca el botón de nuevo.'; } else aviso = 'Sin señal del GPS.';
+      pintarViaje();
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 60000 });
+    // Detenido, algunos teléfonos no avisan: se pide la ubicación si pasó un minuto sin enviar.
+    latido = setInterval(() => { if (!document.hidden && Date.now() - (ultima?.t || 0) >= 60000) pedir(); }, 20000);
+    despierto();
+  }
+  function parar() { if (vigia != null) navigator.geolocation.clearWatch(vigia); clearInterval(latido); vigia = null; enviada = null; aviso = ''; candado?.release(); candado = null; }
+  // Cada 15 segundos si avanzó más de 50 m y cada minuto si está detenido.
+  async function alUbicar(p) {
+    if (vigia == null || enviando) return;
+    const t = Date.now(), u = { lat: p.coords.latitude, lng: p.coords.longitude, t };
+    if (t - intento < 15000 || (ultima && t - ultima.t < 60000 && avance(ultima, u) < 50)) return;
+    intento = t; enviando = true;
+    try {
+      const d = await llamar('dr_marcaje_posicion', { p_token: clave, p_viaje: viaje.id, p_latitud: u.lat, p_longitud: u.lng, p_precision: Math.round(p.coords.accuracy * 10) / 10, p_velocidad: p.coords.speed == null ? null : Math.round(p.coords.speed * 36) / 10 });
+      if (!d.ok) pintar(d); else if (!d.viaje) verViaje(null); else if (d.viaje !== viaje?.id) revisar(); else if (vigia != null) { if (d.guardado) { ultima = u; enviada = t; aviso = ''; } else aviso = p.coords.accuracy > 200 ? 'GPS impreciso: no se envió la última señal.' : ''; }
+    } catch (_) { aviso = 'No se pudo enviar; se intenta de nuevo.'; }
+    enviando = false; pintarViaje();
+  }
+  $('v-boton').addEventListener('click', () => { if (vigia != null) { parar(); recordar(null); } else compartir(); pintarViaje(); });
+  // El viaje puede salir o terminar con la página abierta.
+  async function revisar() { if (document.hidden) return; try { const d = await llamar('dr_marcaje_datos', { p_token: clave }); if (!d?.ok) return pintar(d); verViaje(d.viaje); } catch (_) { /* se revisa de nuevo en un minuto */ } }
+  setInterval(revisar, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; despierto(); if (vigia != null) pedir(); revisar(); });
   $('botones').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-tipo]'); if (!b || b.disabled) return;
     const todos = [...$('botones').children], texto = b.textContent, tipo = b.dataset.tipo; todos.forEach((x) => { x.disabled = true; }); b.textContent = 'Buscando tu ubicación…'; $('res').hidden = true;
