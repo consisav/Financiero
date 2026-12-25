@@ -1315,6 +1315,8 @@
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Geolocalización de clientes y elige la «Empresa» ({empresa}).",
+   "Elige un cliente de la lista: si no tiene ubicación, se busca sola por su dirección y aparece en el mapa. Es una propuesta; no se guarda hasta que presionas «Confirmar ubicación».",
+   "Si la dirección está incompleta (por ejemplo, solo dice «CIUDAD»), el mapa muestra el municipio: completa la dirección y presiona «Buscar con IA».",
    "Presiona «Geolocalizar con IA» para buscar a todos los clientes de la lista que no tienen ubicación. Deja la pantalla abierta hasta que termine.",
    "Filtra por «Por confirmar», revisa el lugar en el mapa y presiona «Confirmar ubicación».",
    "Si el lugar no es correcto, corrige la dirección y presiona «Buscar con IA», elige otro lugar encontrado, o arrastra el marcador al sitio exacto.",

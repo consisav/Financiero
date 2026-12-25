@@ -597,5 +597,5 @@
     iniciar();
   };
   // Lo usan «Geolocalización de clientes» y las pruebas de las direcciones.
-  D.geocodificar = { limpiar, consultas, ubicarDireccion, revisarGeo, mapaEn, barra, NIVEL, GEO, sinScript };
+  D.geocodificar = { limpiar, consultas, osm, ubicarDireccion, revisarGeo, mapaEn, barra, NIVEL, GEO, sinScript };
 })();
