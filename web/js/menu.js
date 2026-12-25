@@ -928,7 +928,8 @@ window.MODULOS = [
           { id: 'dr-zonas', nombre: 'Zonas y sectores', icono: 'ti-map-2', descripcion: 'Territorio de distribución por departamento, municipio y zonas, con su color en el mapa.' },
           { id: 'dr-vehiculos', nombre: 'Vehículos', icono: 'ti-truck', descripcion: 'Placa, capacidad, rendimiento, kilometraje, seguro y tarjeta de circulación; cada vehículo tiene su bodega móvil.' },
           { id: 'dr-ruteros', nombre: 'Ruteros y pilotos', icono: 'ti-steering-wheel', descripcion: 'Pilotos, ayudantes y vendedores con su licencia, vehículo y usuario del sistema para el celular.', separador: true },
-          { id: 'dr-puntos', nombre: 'Puntos de entrega y georreferencia', icono: 'ti-map-pin', descripcion: 'Lugares de entrega de cada cliente con su latitud y longitud, tomadas con el celular o marcadas en el mapa.' }
+          { id: 'dr-puntos', nombre: 'Puntos de entrega y georreferencia', icono: 'ti-map-pin', descripcion: 'Lugares de entrega de cada cliente con su latitud y longitud, tomadas con el celular o marcadas en el mapa.', separador: true },
+          { id: 'dr-clientes', nombre: 'Clientes', icono: 'ti-users', descripcion: 'Clientes que se visitan en las rutas: la misma ficha de Facturación y ventas, solo con los que tienen marcado «Aplica Ruta».' }
         ] }
       ],
       registros: [

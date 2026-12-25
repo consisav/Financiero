@@ -134,6 +134,8 @@
     const t = traducir(n.nodeValue);
     if (t != null && t !== norm(n.nodeValue)) {
       veces.set(n, k);
+      // Una opción sin «value» vale lo que dice su texto: se fija el valor en español para que se guarde y se filtre igual.
+      const o = n.parentElement; if (o.tagName === 'OPTION' && !o.hasAttribute('value')) o.setAttribute('value', norm(n.nodeValue));
       hechos.add(n);
       n.nodeValue = conEspacios(n.nodeValue, t);
       puesto.set(n, n.nodeValue);

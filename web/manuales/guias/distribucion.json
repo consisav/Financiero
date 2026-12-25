@@ -1189,6 +1189,20 @@
    "nota": "Negocios ficticios."
   }
  },
+ "dr-clientes": {
+  "puntos": [
+   "Muestra los clientes de {empresa} que tienen marcado «Aplica Ruta». Es la misma ficha de Facturación y ventas › Catálogos › Clientes: lo que cambies aquí cambia también allá.",
+   "Los clientes sin «Aplica Ruta» no salen aquí ni se ofrecen al armar rutas y viajes."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Clientes y elige la «Empresa» ({empresa}).",
+   "Busca el cliente por nombre, NIT, código o correo, o filtra por «Estado» y «Tipo de cliente».",
+   "Revisa su dirección, municipio, contacto y teléfono, que se copian al crear su punto de entrega, y presiona «Guardar».",
+   "Para que un cliente deje de ofrecerse en las rutas, desmarca «Aplica Ruta» y presiona «Guardar»: sale de esta lista.",
+   "Para volver a incluirlo, márcalo en Facturación y ventas › Catálogos › Clientes.",
+   "Presiona «Imprimir» para sacar el listado en el «Formato» elegido (PDF o EXCEL)."
+  ]
+ },
  "dr-rutas": {
   "puntos": [
    "Diseño de cada ruta: bodega de salida, vehículo, piloto, ayudante, días de visita, hora de salida y paradas (puntos de entrega) en orden, dibujadas en el mapa.",

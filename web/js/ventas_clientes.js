@@ -35,8 +35,11 @@
   }
 
   window.PANTALLAS = window.PANTALLAS || {};
-  window.PANTALLAS.clientes = function (cont) {
-    const ctx = montar(cont, { titulo: 'Listado de clientes', icono: 'ti-users', clase: 'bk-clientes cp-lado clb-pantalla', grupo: 'Ventas · Catálogos' });
+  window.PANTALLAS.clientes = (cont) => pantalla(cont, false);
+  // El mismo catálogo en Distribución y Rutas, solo con los clientes que tienen marcado «Aplica Ruta» (script 628).
+  window.PANTALLAS['dr-clientes'] = (cont) => pantalla(cont, true);
+  function pantalla(cont, soloRuta) {
+    const ctx = montar(cont, { titulo: soloRuta ? 'Clientes que aplican ruta' : 'Listado de clientes', icono: 'ti-users', clase: 'bk-clientes cp-lado clb-pantalla', grupo: soloRuta ? 'Distribución y Rutas · Catálogos' : 'Ventas · Catálogos' });
     const { sb } = ctx;
     const f = { estado: 'ACTIVO', tipo: '', formato: 'PDF' };
     let lista = [], vendedores = [], precios = [], bodegas = [], paises = [];
@@ -59,6 +62,7 @@
       if (prueba.error) { ctx.espacio.innerHTML = `<section class="panel"><p class="vacio">${/clientes/.test(prueba.error.message) ? 'Falta instalar el script 60 (clientes) en Supabase.' : esc(prueba.error.message)}</p></section>`; return; }
       // «Aplica Ruta» sale cuando ya está instalado el script 628.
       conRuta = !(await sb.from('clientes').select('aplica_ruta').limit(1)).error;
+      if (soloRuta && !conRuta) { ctx.espacio.innerHTML = '<section class="panel"><p class="vacio">Falta instalar el script 628 (Aplica Ruta) en Supabase.</p></section>'; return; }
       const { data } = await sb.from('paises').select('id, nombre, iso2').eq('activo', true).order('nombre');
       paises = data || [];
       pintarFiltros();
@@ -80,6 +84,7 @@
       let q = sb.from('clientes').select('*').eq('localidad_id', ctx.sel.loc).order('nombre');
       if (f.estado) q = q.eq('estado', f.estado);
       if (f.tipo) q = q.eq('tipo_cliente', f.tipo);
+      if (soloRuta) q = q.eq('aplica_ruta', true);
       const { data, error } = await window.UI.todo(q.order('id'));
       if (error) { ctx.pMae.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       lista = data || [];
@@ -253,7 +258,7 @@
         : await sb.from('clientes').insert({ codigo: 0, ...v, organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc }).select('id').single();
       boton.disabled = false;
       if (r.error) { error.textContent = /clientes_documento_key/.test(r.error.message || '') ? 'Ya existe un cliente con ese documento en la empresa.' : window.UI.traducirError(r.error); return; }
-      window.FIN.aviso(actual ? 'Cliente guardado' : 'Cliente creado');
+      window.FIN.aviso(soloRuta && v.aplica_ruta === false ? 'Cliente guardado sin «Aplica Ruta»: ya no sale en esta lista' : actual ? 'Cliente guardado' : 'Cliente creado');
       nuevo = false; base = null;
       if (f.estado && v.estado !== f.estado) { f.estado = ''; pintarFiltros(); }
       await consultar(r.data.id);
@@ -271,12 +276,12 @@
     }
     function listado() {
       if (!lista.length) return window.FIN.aviso('No hay clientes con esos filtros');
-      const emp = ctx.localidad(ctx.sel.loc);
+      const emp = ctx.localidad(ctx.sel.loc), titulo = soloRuta ? 'Clientes que aplican ruta' : 'Listado de clientes';
       const nom = (l, id) => l.find((x) => x.id === id)?.nombre || '';
       const cab = ['Cliente', 'Tipo doc.', 'Documento', 'Nombre', 'Razón social', 'Tipo', 'Contacto', 'Teléfono', 'Correo', 'Vendedor', ...(conRuta ? ['Aplica Ruta'] : []), 'Forma de pago', 'Días', 'Monto máximo', 'Estado'];
       const datos = lista.map((c) => [c.codigo, c.tipo_documento, c.documento, c.nombre, c.razon_social, c.tipo_cliente, c.contacto, c.telefono, c.correo, nom(vendedores, c.vendedor_id), ...(conRuta ? [c.aplica_ruta === false ? 'No' : 'Sí'] : []), c.forma_pago, c.dias_credito || '', c.forma_pago === 'CRÉDITO' ? fmt.monto(c.monto_credito) : '', c.estado]);
       if (f.formato === 'EXCEL') return window.COMPRAS_CAT.descargarCsv(`clientes_${emp?.codigo || ''}_${fmt.hoy()}.csv`, [cab, ...datos]);
-      imprimir('Listado de clientes', `<h1>Listado de clientes</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${lista.length} clientes${f.estado ? ` · ${esc(f.estado)}` : ''}${f.tipo ? ` · ${esc(f.tipo)}` : ''}</h2>
+      imprimir(titulo, `<h1>${titulo}</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${lista.length} clientes${f.estado ? ` · ${esc(f.estado)}` : ''}${f.tipo ? ` · ${esc(f.tipo)}` : ''}</h2>
         <table><thead><tr>${cab.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${datos.map((d) => `<tr>${d.map((x) => `<td>${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
     }
 
@@ -330,5 +335,5 @@
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.cl-form')) { e.preventDefault(); guardar(e.target); } });
     iniciar();
-  };
+  }
 })();
