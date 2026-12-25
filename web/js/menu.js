@@ -942,6 +942,9 @@ window.MODULOS = [
         ] }
       ],
       procesos: [
+        { subgrupo: 'Seguimiento', icono: 'ti-current-location', pantallas: [
+          { id: 'dr-vehiculos-vivo', nombre: 'Vehículos en tiempo real', icono: 'ti-current-location', destacado: true, descripcion: 'Dónde está ahora cada vehículo asignado a las rutas de hoy: en movimiento, detenido, sin señal o sin salir, con su siguiente parada; se actualiza cada 10 segundos.' }
+        ] },
         { subgrupo: 'Cierre', icono: 'ti-lock', pantallas: [
           { id: 'dr-cierre', nombre: 'Cierre diario de rutas', icono: 'ti-lock-check', descripcion: 'Entregado, devuelto y cobrado de cada viaje; efectivo recibido, kilometraje y combustible; regresa al inventario lo no entregado.' }
         ] }

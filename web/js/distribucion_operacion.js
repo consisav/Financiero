@@ -426,17 +426,22 @@
       }
       pintar();
     }
-    // Posición del vehículo: cada minuto o al moverse más de 150 m, mientras la pantalla esté abierta.
+    // Posición del vehículo: cada 15 segundos si avanzó más de 50 m y cada minuto si está detenido, mientras la pantalla esté abierta.
+    // Con un viaje en ruta el celular mantiene la pantalla encendida: apagada, el navegador deja de dar la ubicación.
+    let candado = null;
+    async function despierto() { if (vigia == null || candado || document.hidden || !navigator.wakeLock) return; try { candado = await navigator.wakeLock.request('screen'); candado.addEventListener('release', () => { candado = null; }); if (!cont.isConnected) candado.release(); } catch (_) { candado = null; } }
+    document.addEventListener('visibilitychange', () => { if (cont.isConnected) despierto(); });
     function rastrear() {
       if (vigia != null || !navigator.geolocation || !actual) return;
       vigia = navigator.geolocation.watchPosition(async (p) => {
-        if (!cont.isConnected) { navigator.geolocation.clearWatch(vigia); vigia = null; return; }
+        if (!cont.isConnected) { navigator.geolocation.clearWatch(vigia); vigia = null; candado?.release(); return; }
         const ahora = Date.now(), u = { lat: p.coords.latitude, lng: p.coords.longitude };
-        if (ultimaPos && ahora - ultimaPos.t < 60000 && km(ultimaPos, u) < 0.15) return;
+        if (ultimaPos && ahora - ultimaPos.t < 60000 && (ahora - ultimaPos.t < 15000 || km(ultimaPos, u) < 0.05)) return;
         ultimaPos = { ...u, t: ahora };
         await sb.from('dr_posiciones').insert({ localidad_id: ctx.sel.loc, viaje_id: actual.id, vehiculo_id: actual.vehiculo_id, latitud: u.lat, longitud: u.lng, precision_m: r2(p.coords.accuracy), velocidad_kmh: p.coords.speed != null ? r2(p.coords.speed * 3.6) : null });
         const g = ctx.pDet.querySelector('[data-gps]'); if (g) g.innerHTML = `<i class="ti ti-map-pin" aria-hidden="true"></i> GPS ±${Math.round(p.coords.accuracy)} m`;
-      }, () => { const g = ctx.pDet.querySelector('[data-gps]'); if (g) g.innerHTML = '<i class="ti ti-map-pin-off" aria-hidden="true"></i> Sin GPS'; }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 60000 });
+      }, () => { const g = ctx.pDet.querySelector('[data-gps]'); if (g) g.innerHTML = '<i class="ti ti-map-pin-off" aria-hidden="true"></i> Sin GPS'; }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 60000 });
+      despierto();
     }
     const prod = (id) => prods.find((p) => p.id === id);
     function pintar() {

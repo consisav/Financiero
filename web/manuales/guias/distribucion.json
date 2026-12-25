@@ -2351,6 +2351,20 @@
    ]
   }
  },
+ "dr-vehiculos-vivo": {
+  "puntos": [
+   "Muestra en un mapa dónde está ahora cada vehículo asignado a las rutas de hoy de {empresa}.",
+   "La posición sale del GPS del celular del rutero mientras tiene abierta la pantalla «Entregas (celular)» con su viaje en ruta. También cuentan sus marcajes de Entrada y Salida.",
+   "Los datos se leen cada 10 segundos. El celular manda su posición cada 15 segundos si avanza y cada minuto si está detenido."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Seguimiento › Vehículos en tiempo real y elige la «Empresa» ({empresa}).",
+   "Revisa arriba cuántos vehículos van en movimiento, detenidos, sin señal, sin salir o ya terminaron.",
+   "Toca un vehículo de la lista para seguirlo: el mapa se acerca y muestra su recorrido y sus paradas numeradas.",
+   "Presiona «Ver todos» para volver a ver todos los vehículos a la vez."
+  ],
+  "nota": "Un vehículo sale «Sin señal» si pasan más de 10 minutos sin recibir su posición: el celular no tiene internet, tiene el GPS apagado o se cerró la pantalla de Entregas. En el mapa queda gris, en su último lugar conocido."
+ },
  "dr-cierre": {
   "puntos": [
    "Cierre de cada viaje despachado: lo entregado, parcial, rechazado y no visitado; el efectivo cobrado contra el recibido en caja; kilometraje, combustible y viáticos.",

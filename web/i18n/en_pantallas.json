@@ -1834,5 +1834,21 @@
  "Agregar clientes": "Add customers",
  "Salida de la bodega": "Warehouse departure",
  "Última llegada": "Last arrival",
- "Ruta nueva": "New route"
+ "Ruta nueva": "New route",
+ "Vehículos en tiempo real": "Vehicles in real time",
+ "En movimiento": "Moving",
+ "Detenido": "Stopped",
+ "Detenidos": "Stopped",
+ "Sin salir": "Not departed",
+ "Terminó": "Finished",
+ "Terminaron": "Finished",
+ "Vehículos del día": "Today's vehicles",
+ "En vivo": "Live",
+ "Señal hace {*}": "Signal {*} ago",
+ "Sin GPS todavía": "No GPS yet",
+ "{*} de {*} paradas": "{*} of {*} stops",
+ "Siguiente:": "Next:",
+ "No hay vehículos asignados hoy. Los viajes se generan en «Planificación del día».": "No vehicles assigned today. Trips are generated in “Daily planning”.",
+ "Sin conexión, reintentando…": "No connection, retrying…",
+ "Dónde está ahora cada vehículo asignado a las rutas de hoy: en movimiento, detenido, sin señal o sin salir, con su siguiente parada; se actualiza cada 10 segundos.": "Where each vehicle assigned to today's routes is right now: moving, stopped, no signal or not departed, with its next stop; updates every 10 seconds."
 }
