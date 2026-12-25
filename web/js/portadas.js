@@ -138,17 +138,28 @@
       ${persona(840, 632, 1.24, '#1d5fb4', 1, { pie: 1, bata: 1 })}${persona(1470, 634, 1.2, '#0e7c7b', 2, { pie: 1, largo: 1 })}`
   };
 
+  // ---------------- Imágenes hechas con IA ----------------
+  // img/portadas/<módulo>.jpg, de 2048 × 1152. El módulo que no está aquí usa su dibujo. logo: [x, y, ancho, alto] del letrero en blanco de la imagen.
+  const FOTOS = {
+    compras: { logo: [960, 70, 360, 108] },
+    nominas: { logo: [850, 140, 560, 200] }
+  };
+  const foto = (id) => { const l = FOTOS[id].logo; return `<svg class="po-escena" viewBox="0 0 2048 1152" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><image class="po-foto" href="img/portadas/${id}.jpg" width="2048" height="1152"/>${l ? `<foreignObject x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}"><div xmlns="http://www.w3.org/1999/xhtml" class="po-logo" style="font-size:${Math.min(l[3] * 0.3, l[2] * 0.1).toFixed(1)}px"></div></foreignObject>` : ''}</svg><div class="po-velo"></div>`; };
+  const dibujo = (id) => `<svg class="po-escena" viewBox="0 0 1580 770" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${ESCENAS[id]()}</svg>`;
+
   // ---------------- Portada ----------------
   // extra: { etiqueta, nota, boton } en HTML ya preparado por quien llama.
   function html(m, extra = {}) {
-    const escena = ESCENAS[m.id]; if (!escena) return '';
-    return `<section class="portada" data-color="${m.color}">
-      <svg class="po-escena" viewBox="0 0 1580 770" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${escena()}</svg>
+    if (!ESCENAS[m.id]) return '';
+    return `<section class="portada" data-color="${m.color}" data-modulo="${m.id}">
+      ${FOTOS[m.id] ? foto(m.id) : dibujo(m.id)}
       <div class="po-texto"><div class="po-marca" data-logo><div class="po-logo"></div></div><p class="po-empresa" hidden></p><h1>${esc(m.nombre)}${extra.etiqueta || ''}</h1><p class="po-desc">${esc(m.descripcion)}</p>${extra.nota ? `<p class="po-nota">${extra.nota}</p>` : ''}${extra.boton || ''}</div></section>`;
   }
   // empresa: { nombre, logo, logoOrg }. Si el logo no carga se prueba el de la organización; si tampoco, se escribe el nombre.
   function marca(cont, empresa) {
     const p = cont?.querySelector('.portada'); if (!p || !empresa) return;
+    // Si la imagen no se pudo cargar, vuelve el dibujo.
+    const f = p.querySelector('.po-foto'); if (f) f.onerror = () => { p.querySelector('.po-velo').remove(); p.querySelector('.po-escena').outerHTML = dibujo(p.dataset.modulo); marca(cont, empresa); };
     const e = p.querySelector('.po-empresa'); e.textContent = empresa.nombre || ''; e.hidden = !empresa.nombre;
     const poner = (urls) => {
       p.querySelector('.po-marca').hidden = !urls.length; // sin logo, el nombre ya está escrito al lado
