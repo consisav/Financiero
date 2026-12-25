@@ -17,16 +17,35 @@
 
   async function cargar(ctx) {
     const { sb, sel } = ctx;
-    const [t, g, v] = await Promise.all([sb.from('dr_tiempos_ia').select('*').eq('localidad_id', sel.loc),
+    const [t, g, v, h] = await Promise.all([sb.from('dr_tiempos_ia').select('*').eq('localidad_id', sel.loc),
       sb.from('dr_geocercas').select('*').eq('localidad_id', sel.loc).eq('activo', true).order('id'),
-      sb.from('dr_viajes').select('combustible_galones, combustible_valor').eq('localidad_id', sel.loc).eq('estado', 'CERRADO').gt('combustible_galones', 0).order('fecha', { ascending: false }).limit(50)]);
+      sb.from('dr_viajes').select('combustible_galones, combustible_valor').eq('localidad_id', sel.loc).eq('estado', 'CERRADO').gt('combustible_galones', 0).order('fecha', { ascending: false }).limit(50), sb.rpc('dr_trafico', { p_loc: sel.loc })]);
     const vs = (v.error ? [] : v.data || []).filter((x) => num(x.combustible_galones) > 0 && num(x.combustible_valor) > 0), gal = vs.reduce((t, x) => t + num(x.combustible_galones), 0);
     // Minutos calculados con IA en los últimos 30 días (script 625); sin ellos se usa la distancia.
     const ia = new Map((t.error ? [] : t.data || []).filter((x) => Date.now() - new Date(x.calculado_en) < 30 * 864e5).map((x) => [`${x.bodega_id || 0}-${x.desde_punto_id || 0}-${x.hasta_punto_id || 0}`, x]));
+    ia.trafico = h?.error || !h?.data?.horas ? null : trafico(h.data);
     return { ia, geocercas: g.error ? [] : g.data || [], galon: gal ? vs.reduce((t, x) => t + num(x.combustible_valor), 0) / gal : 0 };
   }
 
-  const minutosIa = (ia, bodega) => (de, a) => ia.get(`${de && a ? 0 : bodega || 0}-${de}-${a}`);
+  // Tráfico histórico propio (script 634): minutos medidos en cada tramo y velocidad mediana de cada hora.
+  function trafico({ horas, tramos }) {
+    const pares = new Map(), memo = new Map();
+    (tramos || []).forEach(([b, d, h, hr, m]) => { const k = `${b}-${d}-${h}`; if (!pares.has(k)) pares.set(k, []); pares.get(k).push([hr, m]); });
+    return { velocidad: (hr) => num(horas[hr]) || VELOCIDAD, medido: tramos?.length || 0, propias: horas.filter((x) => num(x) !== VELOCIDAD).length,
+      par(k, hr) {
+        const q = `${k}@${hr}`; if (memo.has(q)) return memo.get(q);
+        const ms = (pares.get(k) || []).filter((x) => Math.abs(x[0] - hr) <= 2).map((x) => num(x[1])).sort((a, b) => a - b), n = ms.length, v = n >= 3 ? Math.max(1, Math.round((ms[(n - 1) >> 1] + ms[n >> 1]) / 2)) : null;
+        memo.set(q, v); return v;
+      } };
+  }
+  // Minutos de un tramo, con la misma preferencia que los tiempos del viaje: IA de hoy, medido a esa hora, IA del mes y velocidad de la hora.
+  const minutosIa = (ia, bodega) => (de, a, km, t = 720) => {
+    const k = `${de && a ? 0 : bodega || 0}-${de}-${a}`, x = ia.get(k), T = ia.trafico, hr = Math.floor(mod(t) / 60);
+    if (!T || (x && Date.now() - new Date(x.calculado_en) < 864e5)) return x;
+    const m = T.par(k, hr); if (m) return { minutos: m, nota: 'Mediana de lo medido en este tramo a esa hora' };
+    if (x) return x;
+    const v = T.velocidad(hr); return km && v !== VELOCIDAD ? { minutos: Math.max(1, Math.round((km / v) * 60)), nota: `Velocidad medida a esa hora: ${v} km/h` } : undefined;
+  };
 
   // ---------------- Geometría (plano local en km) ----------------
   const plano = (p, o) => [(p.lng - o.lng) * 111.32 * Math.cos((o.lat * Math.PI) / 180), (p.lat - o.lat) * 110.57];
@@ -71,16 +90,17 @@
     return abre.length ? { espera: Math.min(...abre), tarde: 0 } : { espera: 0, tarde: m - cierra, cierra };
   }
 
+  // op.origenId y op.destino: cuando el recorrido empieza en la calle (re-optimización) y termina en la bodega.
   // op: { origen, paradas, regresa, salida (hh:mm), minutos(desdeId, hastaId, km), vehiculo, personal[], zona_id, geocercas, dias, galon, fecha }
   function evaluar(op) {
-    const { origen, paradas, regresa = true, vehiculo, personal = [], dias, fecha = D.hoy() } = op, gs = aplican(op.geocercas, vehiculo, dias), ini = aMin(op.salida) ?? 420, avisos = [];
+    const { origen, paradas, regresa = true, vehiculo, personal = [], dias, fecha = D.hoy() } = op, gs = aplican(op.geocercas, vehiculo, dias), ini = aMin(op.salida) ?? 420, avisos = [], destino = op.destino || origen;
     const avisa = (i, texto, dato = '', grave = true) => avisos.push({ i, texto, dato, grave });
-    let prev = origen, antes = 0, t = ini, km = 0, peajes = 0;
+    let prev = origen, antes = op.origenId || 0, t = ini, km = 0, peajes = 0;
     const uno = (g, id, i, p) => {
-      const k = prev && g ? kmCalle(prev, g) : 0, x = op.minutos?.(antes, id), m = x ? x.minutos : k ? Math.max(1, Math.round((k / VELOCIDAD) * 60)) : 0;
+      const k = prev && g ? kmCalle(prev, g) : 0, x = op.minutos?.(antes, id, k, t), m = x ? x.minutos : k ? Math.max(1, Math.round((k / VELOCIDAD) * 60)) : 0;
       const c = toca(prev, g, gs, t, m), n0 = avisos.length;
       t += m; km += k; peajes += c.peaje;
-      const r = { km: k, min: m, ia: !!x, nota: x?.nota || '', llega: hhmm(t), espera: 0, peaje: c.peaje };
+      const r = { km: k, min: m, ia: !!x?.calculado_en, nota: x?.nota || '', llega: hhmm(t), espera: 0, peaje: c.peaje };
       if (p) {
         const w = recepcion(p, t); r.espera = w.espera;
         if (w.tarde) avisa(i, 'Llega después de su horario de recepción', hhmm(w.cierra));
@@ -89,7 +109,7 @@
       c.enRoja.forEach((z) => avisa(i, 'Está en una zona roja', z.nombre, false)); c.rojas.forEach((z) => avisa(i, 'El tramo pasa por una zona roja', z.nombre)); c.viales.forEach((z) => avisa(i, 'Restricción vial en el tramo', z.nombre));
       t += r.espera + (p ? num(p.servicio_min ?? 10) : 0); if (g) prev = g; antes = id; r.avisos = avisos.slice(n0); return r;
     };
-    const ls = paradas.map((p, i) => uno(conGps(p) ? pt(p) : null, p.id, i, p)), vuelta = regresa && paradas.length ? uno(origen, 0, -1, null) : null, total = t - ini;
+    const ls = paradas.map((p, i) => uno(conGps(p) ? pt(p) : null, p.id, i, p)), vuelta = regresa && paradas.length ? uno(destino, 0, -1, null) : null, total = t - ini;
     if (paradas.length) {
       const v = vehiculo, d = aMin(v?.circula_desde), h = aMin(v?.circula_hasta), tramo = (a, b) => `${String(a).slice(0, 5)} a ${String(b).slice(0, 5)}`;
       if (d != null && h != null && !cabe(ini, total, d, h)) avisa(null, 'El recorrido sale del horario en que circula el vehículo', tramo(v.circula_desde, v.circula_hasta));
@@ -114,7 +134,7 @@
     const dist = (a, b) => { const k = `${a.id}-${b.id}`; let v = kms.get(k); if (v == null) { v = (kmCalle(a.g, b.g) / VELOCIDAD) * 60; kms.set(k, v); } return v; };
     const puntos = (orden) => {
       let t = ini, extra = 0, prev = origen ? bod : null;
-      const va = (x) => { if (!prev) return; const m = dist(prev, x); if (gs.length) { const c = toca(prev.g, x.g, gs, t, m, memo); extra += c.peaje + 45 * c.rojas.length + 120 * c.viales.length; } t += m; };
+      const va = (x) => { if (!prev) return; const m = op.minutos?.(prev.p?.id || 0, x.p?.id || 0, kmCalle(prev.g, x.g), t)?.minutos ?? dist(prev, x); if (gs.length) { const c = toca(prev.g, x.g, gs, t, m, memo); extra += c.peaje + 45 * c.rojas.length + 120 * c.viales.length; } t += m; };
       for (const x of orden) {
         va(x); const w = recepcion(x.p, t); t += w.espera; if (w.tarde) extra += 60 + 2 * w.tarde;
         if (x.p.prioridad === 'ALTA') extra += 0.3 * (t - ini);
@@ -150,5 +170,5 @@
   function capas(L, m, gs) {
     (gs || []).forEach((g) => { const st = { color: g.color || '#64748b', weight: 1.5, dashArray: '5 4', fillOpacity: 0.08 }, c = g.forma === 'POLÍGONO' ? (poligono(g).length > 2 ? L.polygon(poligono(g), st) : null) : conGps(g) ? L.circle([num(g.latitud), num(g.longitud)], { ...st, radius: num(g.radio_m) }) : null; c?.bindTooltip(esc(`${g.nombre} · ${g.tipo}`)).addTo(m); });
   }
-  D.reglas = { cargar, minutosIa, evaluar, optimizar, icono, lista, detalle, capas, frase, dentro, cruza, recepcion };
+  D.reglas = { aMin, hhmm, aplican, toca, cargar, minutosIa, evaluar, optimizar, icono, lista, detalle, capas, frase, dentro, cruza, recepcion };
 })();

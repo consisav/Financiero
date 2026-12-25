@@ -1624,6 +1624,7 @@
    "Presiona «Generar viajes del día»: crea un viaje por cada ruta faltante con su vehículo, bodega, piloto, ayudante, km inicial y las paradas en el orden de la ruta.",
    "Si necesitas un viaje extra, presiona «Viaje sin ruta» y agrégale paradas.",
    "Toca el viaje en la tabla y revisa «Vehículo *», «Bodega de salida *», «Piloto», «Ayudante» y «Observaciones».",
+   "Con «Optimizar el día» el sistema reparte los pedidos y paradas de la fecha entre los vehículos y ordena cada recorrido.",
    "Con «Traer pedidos» agregas a cada parada los pedidos pendientes de su cliente. Arriba se ve el peso y el volumen de la carga contra la capacidad del vehículo, y los avisos de hora comprometida, temperatura, piloto ausente o vehículo en taller.",
    "Presiona «Traer facturas de los clientes»: agrega a cada parada las facturas de su cliente de los últimos 7 días que no van en otro viaje.",
    "O en cada parada escribe el «No. de factura» (o serie-número) y Enter, o agrega productos sueltos en «Agregar producto (código o nombre)» y Enter (cada Enter suma 1).",
@@ -2218,6 +2219,7 @@
    "Revisa la «Forma de pago» y escribe «Cobrado Q».",
    "Escribe «Recibió (nombre)» y «Observaciones», toma la «Foto» y pide la firma del cliente en el recuadro.",
    "Si hay un problema en el camino, abre «Reportar incidencia», elige qué pasó, descríbelo y presiona «Enviar a la oficina».",
+   "Si la oficina cambia tu ruta, la pantalla se actualiza sola y te avisa; si estás llenando una entrega, espera a que la termines.",
    "Presiona «Confirmar entrega»: la parada cambia de color y se abre la siguiente."
   ],
   "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica. Registra como «Rechazada / no recibió» (con su motivo) las paradas que no pudiste atender; si quedan pendientes, al cerrar pasan a «No visitada». En ambos casos su cobro no cuenta en el efectivo esperado.",
@@ -2688,6 +2690,194 @@
       "Lista",
       "ALTA",
       "Baja, media o alta; la puede cambiar la oficina."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-geocodificar": {
+  "puntos": [
+   "Convierte la dirección escrita de cada cliente de {empresa} en un punto exacto del mapa, que es lo que usan la planificación y las alertas.",
+   "Completa abreviaturas y ordena la zona y el número: «5ta av. 12-34 z.10» se busca como «5A AVENIDA 12-34 ZONA 10».",
+   "Señala las ubicaciones dudosas: fuera de Guatemala, lejos de donde se ha entregado, lejos de los demás clientes del municipio o en el mismo lugar que otro cliente."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Motor inteligente › Geocodificación y validación y elige la «Empresa» ({empresa}).",
+   "Presiona «Ubicar las pendientes»: busca una por una las direcciones sin ubicación, a una por segundo.",
+   "Filtra por «Por confirmar» y revisa cada una en el mapa; si el punto no es exacto, arrástralo o haz clic en el lugar correcto.",
+   "Presiona «Confirmar ubicación»: pasa sola a la siguiente de la lista.",
+   "Filtra por «Con dudas» y corrige las que estén mal. Si aparece «Entregas reales», ese es el lugar donde de verdad se ha entregado.",
+   "Para una sola dirección, corrígela y presiona «Buscar en el mapa»."
+  ],
+  "nota": "El mapa es OpenStreetMap: casi siempre encuentra la calle, no el número exacto de la casa, por eso las ubicaciones se confirman. Solo se envía la dirección, nunca el nombre del cliente.",
+  "elementos": [
+   {
+    "grupo": "Estados",
+    "filas": [
+     [
+      "Validada",
+      "Estado",
+      "16",
+      "Ubicación confirmada y sin dudas."
+     ],
+     [
+      "Por confirmar",
+      "Estado",
+      "3",
+      "Salió de la dirección; falta que alguien la revise."
+     ],
+     [
+      "Con dudas",
+      "Estado",
+      "4",
+      "Tiene ubicación, pero algo no concuerda; la columna «Qué revisar» dice qué."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-optimizar": {
+  "puntos": [
+   "Reparte los pedidos pendientes y las paradas planificadas de {empresa} entre los vehículos disponibles y calcula el orden de cada recorrido.",
+   "Toma en cuenta horario de recepción, hora comprometida, prioridad, peso, volumen, temperatura, turno del piloto, zonas rojas, peajes, costo por kilómetro y la velocidad medida en tus propios viajes a cada hora.",
+   "Nada se guarda hasta «Aplicar el plan»."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Motor inteligente › Optimización de rutas y elige la «Fecha». También se abre con «Optimizar el día» en «Planificación del día».",
+   "En «Se busca» elige menor costo, intermedio o carga equilibrada; indica la hora de salida y si se permiten horas extra.",
+   "Marca los vehículos que salen y revisa el piloto de cada uno. Los que están en taller o en ruta no se pueden elegir.",
+   "Presiona «Calcular» y compara con el plan anterior: distancia, horas, costo y diferencia entre vehículos.",
+   "En «Paradas» puedes pasar un cliente a otro vehículo; en «Sin asignar» se ve por qué no cupo.",
+   "Presiona «Aplicar el plan»: crea o actualiza los viajes y programa los pedidos. Sigue en «Carga y despacho»."
+  ],
+  "nota": "Solo cambia viajes planificados; los que ya se cargan o van en ruta no se tocan. Los planificados que queden sin paradas se anulan. Las distancias son en línea recta con un ajuste por calles, y mejoran con los tiempos medidos.",
+  "elementos": [
+   {
+    "grupo": "Opciones",
+    "filas": [
+     [
+      "Qué se reparte",
+      "Lista",
+      "Pedidos y viajes planificados",
+      "«Solo pedidos pendientes» respeta el vehículo de lo ya planificado."
+     ],
+     [
+      "Se busca",
+      "Lista",
+      "Intermedio",
+      "Menor costo usa pocos vehículos; carga equilibrada reparte horas parecidas."
+     ],
+     [
+      "Horas extra",
+      "Lista",
+      "Hasta 1 hora",
+      "Cuánto puede pasar un recorrido del turno del piloto."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-balanceo": {
+  "puntos": [
+   "Compara las horas, paradas, kilómetros y carga de cada vehículo o persona de {empresa} entre dos fechas.",
+   "Marca como «Sobrecargado» a quien pasa de su jornada y como «Subutilizado» a quien usa menos del 60 %."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Motor inteligente › Balanceo de carga y elige las fechas.",
+   "Cambia «Ver por» entre «Vehículo» y «Persona».",
+   "Elige una fila para ver sus viajes; «Real» son horas medidas entre la salida y el regreso, «Estimada» sale del recorrido.",
+   "Para corregir un día que todavía no sale, presiona «Equilibrar un día»: abre «Optimización de rutas» con carga equilibrada.",
+   "Usa «PDF» o «Excel» para el reporte."
+  ],
+  "nota": "La jornada sale del turno en «Ruteros y pilotos»; sin turno se usan 8 horas.",
+  "elementos": [
+   {
+    "grupo": "Medidas",
+    "filas": [
+     [
+      "Diferencia mayor",
+      "Indicador",
+      "2 h 15 min",
+      "Entre quien más y quien menos horas hace por día; en rojo cuando el reparto es desigual."
+     ],
+     [
+      "Uso de la capacidad",
+      "Columna",
+      "72 %",
+      "Peso o volumen llevado contra la capacidad del vehículo, lo que sea mayor."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-reoptimizar": {
+  "puntos": [
+   "Cambia las rutas de {empresa} que ya van en la calle, a partir del lugar donde está cada vehículo.",
+   "El cliente donde está el piloto en ese momento no se mueve."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Motor inteligente › Re-optimización en ruta.",
+   "En «Qué pasó» elige «Reordenar lo que falta», «Pedido urgente» o «Falla o accidente», y escribe el motivo.",
+   "Por un bloqueo: elige el viaje, marca «Al final» en las paradas afectadas y presiona «Calcular».",
+   "Por un pedido urgente: elige el pedido; se propone el vehículo que lleva el producto sin comprometer o uno libre en la bodega.",
+   "Por una falla: elige el vehículo dañado; sus paradas pasan a otros vehículos, que recogen la mercadería donde se quedó.",
+   "Compara la hora de antes y la nueva, y presiona «Aplicar el cambio». El piloto lo ve en «Entregas (celular)» en un minuto."
+  ],
+  "nota": "Al pasar paradas se crea el traslado de la mercadería en Inventarios entre los dos vehículos. «Cambios hechos» guarda quién cambió qué y por qué.",
+  "elementos": [
+   {
+    "grupo": "Datos",
+    "filas": [
+     [
+      "Motivo",
+      "Texto",
+      "LLANTA PINCHADA",
+      "Queda en el historial de cambios."
+     ],
+     [
+      "Marcar el vehículo «En taller»",
+      "Casilla",
+      "Sí",
+      "Lo quita de los disponibles de hoy."
+     ]
+    ]
+   }
+  ]
+ },
+ "dr-torre": {
+  "puntos": [
+   "Vigila los viajes en ruta de {empresa} y avisa solo cuando un vehículo se desvía, se atrasa o se queda parado de más.",
+   "La llegada estimada se recalcula con cada señal GPS del celular o del equipo del vehículo."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Procesos › Motor inteligente › Torre de control y alertas.",
+   "Presiona «Avisarme en todo el sistema» para recibir las alertas con sonido en cualquier pantalla de esta computadora mientras el sistema esté abierto.",
+   "Revisa la tabla: hora prevista, llegada estimada y diferencia del siguiente punto de cada viaje. Elige una fila para ver solo ese vehículo.",
+   "En cada alerta presiona «Atender» mientras la resuelves y «Cerrar» para escribir qué se hizo; «Re-optimizar» abre el viaje para cambiar su ruta.",
+   "En «Límites de aviso» ajusta desde cuántos kilómetros es desvío y desde cuántos minutos es retraso o parada."
+  ],
+  "nota": "Las alertas necesitan señal GPS: con el celular, «Entregas» debe estar abierta. El desvío se mide contra la línea entre los puntos, no contra las calles. Las alertas se cierran solas cuando el vehículo regresa a la ruta o llega.",
+  "elementos": [
+   {
+    "grupo": "Alertas",
+    "filas": [
+     [
+      "Desvío de ruta",
+      "Alerta",
+      "3.4 km",
+      "El vehículo se aleja del camino entre el último punto y los que faltan."
+     ],
+     [
+      "Retraso",
+      "Alerta",
+      "35 min",
+      "La llegada estimada pasa de la hora prevista más el límite."
+     ],
+     [
+      "Parada prolongada",
+      "Alerta",
+      "22 min",
+      "Está con el cliente más tiempo del previsto."
      ]
     ]
    }

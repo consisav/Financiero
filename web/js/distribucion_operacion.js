@@ -91,6 +91,7 @@
         const tc = ve?.tipo_carga; if (tc && ((p.temperatura === 'CONGELADO' && !['CONGELADA', 'MIXTA'].includes(tc)) || (p.temperatura === 'REFRIGERADO' && !['REFRIGERADA', 'CONGELADA', 'MIXTA'].includes(tc)))) avisa(i, 'El pedido necesita otro tipo de vehículo', p.temperatura.toLowerCase());
         if (p.fragil) avisa(i, 'Lleva producto frágil', '', false);
       });
+      paradas.forEach((p, i) => { const q = punto(p.punto_id); if (!conGps(q)) avisa(i, 'Sin ubicación en el mapa: ubícala en «Geocodificación y validación»'); else if (q.geo_por_confirmar) avisa(i, 'Ubicación por confirmar', '', false); });
       // Los avisos de cada parada se muestran también junto a su hora.
       E.ls.forEach((x, i) => { x.avisos = E.avisos.filter((a) => a.i === i); });
       return kpi('Peso de la carga', `${cant(r2(t.kg))}${kg ? ` de ${cant(kg)}` : ''} kg`, kg && t.kg > kg ? 'ec-alerta' : '') + kpi('Volumen de la carga', `${n3(t.m3)}${m3 ? ` de ${cant(m3)}` : ''} m³`, m3 && t.m3 > m3 ? 'ec-alerta' : '');
@@ -140,7 +141,7 @@
           ${ed() ? `<div class="dr-ficha-acc"><button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular viaje</button>
             <button type="button" class="boton secundario-sm" data-accion="pedidos" title="Agrega a cada parada los pedidos pendientes de su cliente comprometidos hasta esta fecha"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Traer pedidos</button>
             <button type="button" class="boton secundario-sm" data-accion="facturas" title="Agrega a cada parada las facturas de su cliente de los últimos 7 días que aún no van en un viaje"><i class="ti ti-file-invoice" aria-hidden="true"></i> Traer facturas de los clientes</button>
-            <span class="dr-esp"></span><button type="button" class="boton secundario-sm" data-accion="calcular"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular carga</button><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
+            <span class="dr-esp"></span><button type="button" class="boton secundario-sm" data-accion="optimizar" title="Reparte los pedidos y paradas de esta fecha entre los vehículos y ordena cada recorrido"><i class="ti ti-route-alt-left" aria-hidden="true"></i> Optimizar el día</button><button type="button" class="boton secundario-sm" data-accion="calcular"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular carga</button><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
           <div class="dr-rev"></div>
           <div class="dr-paradas-plan">${paradas.map((p, i) => { const ps = pprods.filter((x) => x.parada_id === p.id); const pu = punto(p.punto_id); return `<section class="dr-pp" data-parada="${p.id}">
             <header><b>${i + 1}</b><span class="dr-pp-h"></span><span class="dr-p-nom">${pu?.prioridad === 'ALTA' ? '<i class="ti ti-flag pc-rojo" role="img" aria-label="Prioridad alta" title="Prioridad alta"></i> ' : ''}${esc(pu?.nombre || 'Punto eliminado')}</span><small>${esc(pu?.direccion || '')}</small>
@@ -297,6 +298,7 @@
         if (!veh || !bod) return aviso('Registra primero un vehículo activo y una bodega');
         try { const v = await crearViaje(null, { vehiculo_id: veh.id, bodega_id: bod.id }); aviso(`Viaje ${v.numero} creado: agrégale las paradas`); return cargar(v.id); } catch (x) { return aviso(err(x)); }
       }
+      if (a === 'optimizar') return D.irProceso?.('dr-optimizar', { fecha: f.fecha });
       if (a === 'calcular') return calcularCarga();
       if (a === 'facturas') return traerFacturas();
       if (a === 'pedidos') return traerPedidos();
@@ -464,7 +466,17 @@
     const limpiarEvidencia = () => { firma = null; foto = null; };
     const enCola = window.LECTOR.cola();
     const yo = () => window.FIN.perfil();
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    let tocado = false; const huella = (ps) => ps.map((p) => `${p.id}:${p.orden}`).join();
+    async function iniciar() {
+      if (!(await ctx.cargarBase())) return; await cargar();
+      // Si la oficina cambia la ruta (re-optimización), el piloto la ve en un minuto; espera si está llenando una entrega.
+      const reloj = setInterval(async () => {
+        if (!cont.isConnected) return clearInterval(reloj); const v = actual; if (!v || document.hidden) return;
+        const { data, error } = await sb.from('dr_viaje_paradas').select('id, orden').eq('viaje_id', v.id).order('orden'); if (error || v !== actual || huella(data || []) === huella(paradas)) return;
+        if (tocado || firma || foto || lecturas.size) return aviso('La oficina actualizó tu ruta: se mostrará al terminar esta entrega'); await abrir(v); aviso('La oficina actualizó tu ruta');
+      }, 60000);
+    }
+    cont.addEventListener('input', (e) => { if (e.target.name !== 'viaje') tocado = true; });
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-device-mobile'); return; }
       try {
@@ -481,7 +493,7 @@
       await abrir(actual);
     }
     async function abrir(v) {
-      if (v?.id !== actual?.id) lecturas = new Map(); actual = v; paradas = []; pprods = []; abierta = null; limpiarEvidencia();
+      if (v?.id !== actual?.id) lecturas = new Map(); actual = v; paradas = []; pprods = []; abierta = null; tocado = false; limpiarEvidencia();
       if (v) {
         const { data } = await sb.from('dr_viaje_paradas').select('*').eq('viaje_id', v.id).order('orden');
         paradas = data || [];

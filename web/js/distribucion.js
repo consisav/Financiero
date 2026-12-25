@@ -895,7 +895,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
         if (con.length < 2) return aviso('Se necesitan al menos dos puntos con ubicación para optimizar');
         const o = origen(); if (!o) aviso('La bodega no tiene ubicación: se optimiza desde la primera parada. Ubícala para un resultado exacto.');
         const T0 = tramos(), antes = paradas.map((p) => p.id).join(); kmAntes = medidas().km;
-        const orden = R().optimizar({ origen: o, paradas: con, regresa: regresa(), salida: ctx.pDet.querySelector('[name=hora_salida]')?.value || '07:00', ...reglas() });
+        const orden = R().optimizar({ origen: o, paradas: con, regresa: regresa(), salida: ctx.pDet.querySelector('[name=hora_salida]')?.value || '07:00', minutos: R().minutosIa(ia, bodegaDe()?.id), ...reglas() });
         // Los que no tienen ubicación van al final, agrupados por zona.
         sin.sort((x, y) => String(x.zona || '').localeCompare(String(y.zona || ''), 'es', { numeric: true }) || x.nombre.localeCompare(y.nombre));
         paradas = orden.concat(sin);

@@ -43,8 +43,8 @@
   }
   const lista = (cols, filas, vacio) => `<div class="pc-lineas cx-tabla iv-tabla pr-tabla dr-lista"><table><thead><tr>${cols.map(([t, c]) => `<th class="${c || ''}">${t}</th>`).join('')}</tr></thead><tbody>${filas || `<tr><td colspan="${cols.length}" class="tk-vacio">${vacio}</td></tr>`}</tbody></table></div>`;
   const kpis = (ctx, ks) => { const k = ctx.pFil.querySelector('.dr-bloq-k'); if (k) k.innerHTML = ks.map(([t, v, c]) => kpi(t, v, c)).join(''); };
-  const abrir = (cont, titulo, icono, clase = '') => {
-    const ctx = montar(cont, { titulo, icono, clase: `bk-movimientos bm-solo cx-rep dr-bloq dr-reg ${clase}`, grupo: GRUPO });
+  const abrir = (cont, titulo, icono, clase = '', grupo = GRUPO) => {
+    const ctx = montar(cont, { titulo, icono, clase: `bk-movimientos bm-solo cx-rep dr-bloq dr-reg ${clase}`, grupo });
     window.addEventListener('resize', () => { if (cont.isConnected) alto(ctx); }); return ctx;
   };
   // Mapa pequeño con un punto.
@@ -283,9 +283,9 @@
 
   // ===================== Bitácora: tipos y textos comunes =====================
   const T_PILOTO = ['FALLA MECÁNICA', 'ACCIDENTE', 'ROBO O ASALTO', 'BLOQUEO', 'TRÁFICO', 'CLIMA', 'PROBLEMA CON EL CLIENTE', 'PROBLEMA CON EL PRODUCTO', 'OTRO'];
-  const T_SISTEMA = ['PARADA NO AUTORIZADA', 'EXCESO DE VELOCIDAD', 'ZONA ROJA', 'SIN SEÑAL', 'BAJA DE COMBUSTIBLE', 'ENTREGA FALLIDA', 'ENTREGA TARDÍA'];
+  const T_SISTEMA = ['PARADA NO AUTORIZADA', 'EXCESO DE VELOCIDAD', 'ZONA ROJA', 'SIN SEÑAL', 'BAJA DE COMBUSTIBLE', 'ENTREGA FALLIDA', 'ENTREGA TARDÍA', 'DESVÍO DE RUTA', 'RETRASO', 'PARADA PROLONGADA'];
   const GRAV = { ALTA: 'mal', MEDIA: 'amb', BAJA: 'gris' }, EST_B = { ABIERTA: 'mal', 'EN ATENCIÓN': 'amb', CERRADA: 'ok' };
-  const medida = (x) => (x.valor == null ? '' : x.tipo === 'EXCESO DE VELOCIDAD' ? `${Math.round(num(x.valor))} km/h` : x.tipo === 'BAJA DE COMBUSTIBLE' ? `${Math.round(num(x.valor))} %` : num(x.valor) >= 1440 ? `${Math.round(num(x.valor) / 1440)} d` : num(x.valor) >= 60 ? D.horas(Math.round(num(x.valor))) : `${Math.round(num(x.valor))} min`);
+  const medida = (x) => (x.valor == null ? '' : x.tipo === 'EXCESO DE VELOCIDAD' ? `${Math.round(num(x.valor))} km/h` : x.tipo === 'DESVÍO DE RUTA' ? `${num(x.valor)} km` : x.tipo === 'BAJA DE COMBUSTIBLE' ? `${Math.round(num(x.valor))} %` : num(x.valor) >= 1440 ? `${Math.round(num(x.valor) / 1440)} d` : num(x.valor) >= 60 ? D.horas(Math.round(num(x.valor))) : `${Math.round(num(x.valor))} min`);
 
   // ===================== Telemetría y GPS =====================
   window.PANTALLAS['dr-telemetria'] = function (cont) {
@@ -301,7 +301,8 @@
         B = await base(ctx);
         const [v, d, c] = await Promise.all([sb.from('dr_viajes').select('*').eq('localidad_id', loc).eq('fecha', f.fecha).neq('estado', 'ANULADO').order('numero'), sb.from('dr_dispositivos').select('vehiculo_id, localidad_id, creado_por_nombre, creado_en, ultima_en').eq('localidad_id', loc), sb.from('dr_telemetria_config').select('*').eq('localidad_id', loc)]);
         if (v.error) throw v.error; if (d.error) throw d.error; if (c.error) throw c.error;
-        viajes = v.data || []; equipos = d.data || []; conf = { ...LIM, ...((c.data || [])[0] || {}) };
+        viajes = v.data || []; equipos = d.data || []; if (!(await sb.from('dr_telemetria_config').select('desvio_km').limit(1)).error) Object.assign(LIM, { desvio_km: 2, retraso_min: 15, atencion_extra_min: 15 });
+        conf = { ...LIM, ...((c.data || [])[0] || {}) };
       } catch (e) { if (mio === turno) { ctx.filtros(''); sinScript(ctx, e); } return; }
       if (mio !== turno) return;
       const es = entradas(); if (!es.some((x) => x.k === sel)) sel = es[0]?.k || null;
@@ -362,15 +363,15 @@
     }
     function panelar() {
       const el = ctx.pDet.querySelector('.dr-tm-pn'); if (!el) return;
-      const n = (k, t, a, b) => campo(t, `<input type="number" name="${k}" min="${a}" max="${b}" value="${conf[k]}" required>`);
+      const n = (k, t, a, b, s = 1) => campo(t, `<input type="number" name="${k}" min="${a}" max="${b}" step="${s}" value="${num(conf[k])}" required>`);
       const vs = B.vehiculos.filter((v) => v.estado !== 'INACTIVO');
-      el.innerHTML = panel === 'limites' ? `<form class="dr-tm-f" data-f="limites">${n('velocidad_max', 'Velocidad máxima (km/h)', 20, 200)}${n('parada_min', 'Parada no autorizada desde (min)', 2, 240)}${n('radio_m', 'Radio del cliente o bodega (m)', 30, 2000)}${n('sin_senal_min', 'Sin señal desde (min)', 3, 240)}<button type="submit" class="boton primario-sm">Guardar</button><button type="button" class="boton secundario-sm" data-accion="cerrar">Cerrar</button></form>`
+      el.innerHTML = panel === 'limites' ? `<form class="dr-tm-f" data-f="limites">${n('velocidad_max', 'Velocidad máxima (km/h)', 20, 200)}${n('parada_min', 'Parada no autorizada desde (min)', 2, 240)}${n('radio_m', 'Radio del cliente o bodega (m)', 30, 2000)}${n('sin_senal_min', 'Sin señal desde (min)', 3, 240)}${'desvio_km' in LIM ? `${n('desvio_km', 'Desvío de ruta desde (km)', 0.5, 100, 0.5)}${n('retraso_min', 'Retraso desde (min)', 1, 600)}${n('atencion_extra_min', 'Con el cliente de más (min)', 1, 600)}` : ''}<button type="submit" class="boton primario-sm">Guardar</button><button type="button" class="boton secundario-sm" data-accion="cerrar">Cerrar</button></form>`
         : panel === 'equipo' ? `<form class="dr-tm-f" data-f="equipo">${campo('Vehículo con equipo GPS', `<select name="vehiculo">${opts(vs.map((v) => [v.id, `${v.placa}${equipos.some((d) => d.vehiculo_id === v.id) ? ' · conectado' : ''}`]), elegido()?.veh)}</select>`)}<button type="submit" class="boton primario-sm">Crear clave</button>${bot('desconectar', 'ti-plug-off', 'Desconectar')}<button type="button" class="boton secundario-sm" data-accion="cerrar">Cerrar</button>
           ${clave ? `<div class="dr-tm-cl"><p>Comparte estos datos con el proveedor del GPS. La clave se muestra solo esta vez.</p>${[['Dirección (POST)', `${window.FIN_CONFIG?.supabaseUrl || ''}/rest/v1/rpc/dr_telemetria_recibir`], ['Encabezado apikey', window.FIN_CONFIG?.supabaseAnonKey || ''], ['Contenido (JSON)', JSON.stringify({ p_clave: clave, p_latitud: 14.6349, p_longitud: -90.5069, p_velocidad: 45, p_combustible: 70, p_odometro: 12500 })]].map(([t, v]) => campo(t, `<input readonly value="${esc(v)}">`)).join('')}${bot('copiar', 'ti-copy', 'Copiar todo')}</div>` : '<small class="tk-tenue">El equipo envía ubicación, velocidad, nivel de combustible (0 a 100 %) y odómetro. Crear otra clave anula la anterior.</small>'}</form>` : '';
     }
     async function enviar(form) {
       if (form.dataset.f === 'limites') {
-        if (!form.reportValidity()) return; const d = Object.fromEntries(Object.keys(LIM).map((k) => [k, Math.round(num(form.elements[k].value))]));
+        if (!form.reportValidity()) return; const d = Object.fromEntries(Object.keys(LIM).map((k) => [k, k === 'desvio_km' ? num(form.elements[k].value) : Math.round(num(form.elements[k].value))]));
         const { error } = await sb.from('dr_telemetria_config').upsert({ localidad_id: ctx.sel.loc, ...d, modificado_en: new Date().toISOString() }, { onConflict: 'localidad_id' }); if (error) return aviso(err(error));
         conf = { ...conf, ...d }; panel = ''; panelar(); pintar(); return aviso('Límites guardados: se aplican a las señales nuevas');
       }
@@ -552,4 +553,6 @@
   };
   // Lo usan Entregas (celular) y Planificación.
   D.registros = { T_PILOTO, TRABAJA };
+  // Piezas de pantalla que comparte el motor (distribucion_procesos.js).
+  D.piezas = { nivel, hora, fecha, h5, suma, dia, opts, bot, EXPORTA, dato, sec, chip, campo, rango, malRango, enLotes, nomR, placa, marco, lista, kpis, abrir, medida, GRAV, EST_B };
 })();

@@ -952,6 +952,13 @@ window.MODULOS = [
         ] }
       ],
       procesos: [
+        { subgrupo: 'Motor inteligente', icono: 'ti-wand', pantallas: [
+          { id: 'dr-geocodificar', nombre: 'Geocodificación y validación', icono: 'ti-map-search', descripcion: 'Limpia las direcciones, busca su ubicación en el mapa y señala las que están lejos de donde se entrega, repetidas o fuera de lugar.' },
+          { id: 'dr-optimizar', nombre: 'Optimización de rutas', icono: 'ti-route-alt-left', destacado: true, descripcion: 'Reparte los pedidos del día entre los vehículos y ordena cada recorrido según horarios, tráfico medido, capacidad y costo.' },
+          { id: 'dr-balanceo', nombre: 'Balanceo de carga', icono: 'ti-scale', descripcion: 'Horas, paradas y carga de cada vehículo y persona: quién trabaja de más, quién tiene tiempo y el botón para equilibrar un día.', separador: true },
+          { id: 'dr-reoptimizar', nombre: 'Re-optimización en ruta', icono: 'ti-refresh-dot', descripcion: 'Con los vehículos en la calle: cambia el orden por un bloqueo, mete un pedido urgente o pasa las paradas de un vehículo con falla.' },
+          { id: 'dr-torre', nombre: 'Torre de control y alertas', icono: 'ti-broadcast', destacado: true, descripcion: 'Llegada estimada de cada viaje y avisos automáticos de desvío, retraso y paradas prolongadas, también desde otras pantallas.' }
+        ] },
         { subgrupo: 'Seguimiento', icono: 'ti-current-location', pantallas: [
           { id: 'dr-vehiculos-vivo', nombre: 'Vehículos en tiempo real', icono: 'ti-current-location', destacado: true, descripcion: 'Dónde está ahora cada vehículo asignado a las rutas de hoy: en movimiento, detenido, sin señal o sin salir, con su siguiente parada; se actualiza cada 10 segundos.' }
         ] },
