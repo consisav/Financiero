@@ -931,7 +931,8 @@ window.MODULOS = [
           { id: 'dr-ruteros', nombre: 'Ruteros y pilotos', icono: 'ti-steering-wheel', descripcion: 'Pilotos, ayudantes y vendedores con su licencia, turno, habilidades, zonas, vehículo y usuario del sistema para el celular.', separador: true },
           { id: 'dr-puntos', nombre: 'Puntos de entrega y georreferencia', icono: 'ti-map-pin', descripcion: 'Lugares de entrega de cada cliente con sus coordenadas, horario de recepción, tiempo de descarga, tipo de acceso y prioridad.' },
           { id: 'dr-motivos', nombre: 'Incidencias y motivos', icono: 'ti-alert-triangle', descripcion: 'Códigos estándar de entregas fallidas, devoluciones, retrasos y desvíos; se eligen en Entregas y en Tiempos de recorrido.', separador: true },
-          { id: 'dr-clientes', nombre: 'Clientes', icono: 'ti-users', descripcion: 'Clientes que se visitan en las rutas: la misma ficha de Facturación y ventas, solo con los que tienen marcado «Aplica Ruta».' }
+          { id: 'dr-clientes', nombre: 'Clientes', icono: 'ti-users', descripcion: 'Clientes que se visitan en las rutas: la misma ficha de Facturación y ventas, solo con los que tienen marcado «Aplica Ruta».' },
+          { id: 'dr-geo-clientes', nombre: 'Geolocalización de clientes', icono: 'ti-map-pin-search', descripcion: 'La IA interpreta la dirección de los clientes con «Aplica Ruta», busca su ubicación y la muestra en el mapa para confirmarla.' }
         ] }
       ],
       registros: [

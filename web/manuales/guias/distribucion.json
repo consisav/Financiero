@@ -1306,6 +1306,60 @@
    "Presiona «Imprimir» para sacar el listado en el «Formato» elegido (PDF o EXCEL)."
   ]
  },
+ "dr-geo-clientes": {
+  "puntos": [
+   "Ubica en el mapa a los clientes activos de {empresa} que tienen marcado «Aplica Ruta», a partir de su dirección.",
+   "La IA interpreta la dirección, propone cómo buscarla y dice cuál de los lugares encontrados corresponde, con su confianza.",
+   "Las coordenadas salen de OpenStreetMap, de las entregas ya hechas o de tu clic en el mapa; la IA nunca las inventa.",
+   "La ubicación queda en el punto de entrega del cliente. Si no tiene uno, se crea al guardar."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Geolocalización de clientes y elige la «Empresa» ({empresa}).",
+   "Presiona «Geolocalizar con IA» para buscar a todos los clientes de la lista que no tienen ubicación. Deja la pantalla abierta hasta que termine.",
+   "Filtra por «Por confirmar», revisa el lugar en el mapa y presiona «Confirmar ubicación».",
+   "Si el lugar no es correcto, corrige la dirección y presiona «Buscar con IA», elige otro lugar encontrado, o arrastra el marcador al sitio exacto.",
+   "Si estás con el cliente, usa «Estoy aquí» desde el celular: es la ubicación más exacta.",
+   "Presiona «Mapa general» para ver a todos los clientes por color, según su estado."
+  ],
+  "nota": "A la IA y a OpenStreetMap se envía la dirección, sin el nombre del cliente. Si la IA no está instalada, la búsqueda sigue con las reglas del sistema y la pantalla lo avisa.",
+  "elementos": [
+   {
+    "grupo": "Datos",
+    "filas": [
+     [
+      "Dirección interpretada",
+      "Texto",
+      "5A AVENIDA 12-34 ZONA 10",
+      "La dirección completa y sin abreviaturas, como se busca en el mapa."
+     ],
+     [
+      "Confianza",
+      "Columna",
+      "85 %",
+      "Qué tan segura está la IA del lugar. Con menos de 60 % no se guarda sola: te pide elegir."
+     ],
+     [
+      "Sector de distribución",
+      "Lista",
+      "ZONAS 10, 14 Y 15",
+      "Se propone según el municipio y la zona del cliente."
+     ],
+     [
+      "Desde la bodega",
+      "Dato",
+      "5.97 km",
+      "Distancia aproximada por calle desde la bodega."
+     ],
+     [
+      "Qué revisar",
+      "Columna",
+      "",
+      "Dudas del sistema: dato que falta, lugar lejano, repetido o distinto de donde se entrega."
+     ]
+    ]
+   }
+  ]
+ },
  "dr-rutas": {
   "puntos": [
    "Diseño de cada ruta: bodega de salida, vehículo, piloto, ayudante, días de visita, hora de salida y paradas (puntos de entrega) en orden, dibujadas en el mapa.",

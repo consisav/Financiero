@@ -46,9 +46,10 @@
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=gt&accept-language=es&q=${encodeURIComponent(q)}`);
     if (!r.ok) throw new Error(r.status === 429 || r.status === 403 ? 'El servicio de mapas pidió esperar: intenta más tarde.' : 'El servicio de mapas no respondió.'); return r.json();
   }
-  async function ubicarDireccion(L, muni, depto, zonaFicha) {
+  async function ubicarDireccion(L, muni, depto, zonaFicha, propuestas = []) {
     const c = consultas(L, muni, depto, zonaFicha);
-    for (const q of c.lista) {
+    // Primero las búsquedas que propone la IA (si las hay) y después las de las reglas.
+    for (const q of [...new Set([...propuestas, ...c.lista])].slice(0, 6)) {
       const rs = (await osm(q)).map((x) => {
         const t = x.addresstype || x.type, bb = (x.boundingbox || []).map(Number), prec = bb.length === 4 ? Math.round((km({ lat: bb[0], lng: bb[2] }, { lat: bb[1], lng: bb[3] }) * 1000) / 2) : 500, z = (String(x.display_name).match(/zona\s*(\d{1,2})\b/i) || [])[1];
         const nv = ['house', 'building', 'amenity', 'shop', 'office', 'tourism', 'place', 'leisure'].includes(t) ? 'EXACTA' : ['road', 'highway', 'street', 'residential_road'].includes(t) || x.category === 'highway' ? 'CALLE' : ['city', 'town', 'municipality', 'county', 'state', 'country', 'administrative'].includes(t) ? 'MUNICIPIO' : 'ZONA';
@@ -60,6 +61,23 @@
   }
   const NIVEL = { EXACTA: ['Exacta', 'ok'], CALLE: ['En la calle', 'azul'], ZONA: ['Solo la zona', 'amb'], ENTREGAS: ['Entregas reales', 'ok'] };
   const GEO = { SIN: ['Sin ubicación', 'mal'], DUDA: ['Con dudas', 'amb'], CONFIRMAR: ['Por confirmar', 'azul'], OK: ['Validada', 'ok'] };
+
+  // Revisa cada ubicación contra el país, su municipio, los demás clientes y el lugar donde de verdad se entregó.
+  function revisarGeo(puntos, entregas, muni) {
+    const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }, porMuni = new Map(), iguales = new Map();
+    puntos.filter(conGps).forEach((p) => { if (p.municipio_id) porMuni.set(p.municipio_id, [...(porMuni.get(p.municipio_id) || []), p]); const k = `${num(p.latitud).toFixed(5)},${num(p.longitud).toFixed(5)}`; iguales.set(k, [...(iguales.get(k) || []), p]); });
+    puntos.forEach((p) => {
+      const d = []; p.limpia = limpiar(p.direccion);
+      if (conGps(p)) {
+        const g = pt(p), e = entregas.get(p.id), mm = porMuni.get(p.municipio_id) || [];
+        if (g.lat < PAIS.sur || g.lat > PAIS.norte || g.lng < PAIS.oeste || g.lng > PAIS.este) d.push('Está fuera de Guatemala');
+        if (e && e.veces >= 2) { const m = km(g, pt(e)) * 1000; if (m > 300) d.push(`Se entrega a ${m >= 1000 ? `${r2(m / 1000)} km` : `${Math.round(m)} m`} de aquí (${e.veces} entregas)`); }
+        if (mm.length >= 5) { const c = { lat: med(mm.map((x) => num(x.latitud))), lng: med(mm.map((x) => num(x.longitud))) }, k = km(g, c); if (k > 25) d.push(`Está a ${Math.round(k)} km de los demás clientes de ${muni(p)}`); }
+        const ig = (iguales.get(`${g.lat.toFixed(5)},${g.lng.toFixed(5)}`) || []).filter((x) => x !== p && limpiar(x.direccion).texto !== p.limpia.texto); if (ig.length) d.push(`Mismo lugar que ${ig[0].nombre}, con otra dirección`);
+      } else if (!p.limpia.texto) d.push('No tiene dirección escrita');
+      p.dudas = d; p.estadoGeo = !conGps(p) ? 'SIN' : d.length ? 'DUDA' : p.geo_por_confirmar ? 'CONFIRMAR' : 'OK';
+    });
+  }
 
   window.PANTALLAS['dr-geocodificar'] = function (cont) {
     const ctx = Z.abrir(cont, 'Geocodificación y validación', 'ti-map-search', 'mi-geo', GRUPO), { sb } = ctx;
@@ -78,22 +96,7 @@
       validar(); actual = puntos.find((x) => x.id === actual?.id) || visibles()[0] || null; pintarFiltros(); pintar();
     }
     const muni = (p) => B.munis.find((m) => m.id === p.municipio_id)?.nombre || '', depto = (p) => B.deptos.find((d) => d.id === p.departamento_id)?.nombre || '';
-    // Revisa cada ubicación contra el país, su municipio, los demás clientes y el lugar donde de verdad se entregó.
-    function validar() {
-      const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }, porMuni = new Map(), iguales = new Map();
-      puntos.filter(conGps).forEach((p) => { if (p.municipio_id) porMuni.set(p.municipio_id, [...(porMuni.get(p.municipio_id) || []), p]); const k = `${num(p.latitud).toFixed(5)},${num(p.longitud).toFixed(5)}`; iguales.set(k, [...(iguales.get(k) || []), p]); });
-      puntos.forEach((p) => {
-        const d = []; p.limpia = limpiar(p.direccion);
-        if (conGps(p)) {
-          const g = pt(p), e = entregas.get(p.id), mm = porMuni.get(p.municipio_id) || [];
-          if (g.lat < PAIS.sur || g.lat > PAIS.norte || g.lng < PAIS.oeste || g.lng > PAIS.este) d.push('Está fuera de Guatemala');
-          if (e && e.veces >= 2) { const m = km(g, pt(e)) * 1000; if (m > 300) d.push(`Se entrega a ${m >= 1000 ? `${r2(m / 1000)} km` : `${Math.round(m)} m`} de aquí (${e.veces} entregas)`); }
-          if (mm.length >= 5) { const c = { lat: med(mm.map((x) => num(x.latitud))), lng: med(mm.map((x) => num(x.longitud))) }, k = km(g, c); if (k > 25) d.push(`Está a ${Math.round(k)} km de los demás clientes de ${muni(p)}`); }
-          const ig = (iguales.get(`${g.lat.toFixed(5)},${g.lng.toFixed(5)}`) || []).filter((x) => x !== p && limpiar(x.direccion).texto !== p.limpia.texto); if (ig.length) d.push(`Mismo lugar que ${ig[0].nombre}, con otra dirección`);
-        } else if (!p.limpia.texto) d.push('No tiene dirección escrita');
-        p.dudas = d; p.estadoGeo = !conGps(p) ? 'SIN' : d.length ? 'DUDA' : p.geo_por_confirmar ? 'CONFIRMAR' : 'OK';
-      });
-    }
+    const validar = () => revisarGeo(puntos, entregas, muni);
     const visibles = () => { const q = f.buscar.trim().toLowerCase(); return puntos.filter((p) => (!f.estado || p.estadoGeo === f.estado) && (!q || `${p.nombre} ${p.direccion || ''} ${muni(p)}`.toLowerCase().includes(q))); };
     const n = (e) => puntos.filter((p) => p.estadoGeo === e).length;
     function pintarFiltros() {
@@ -593,6 +596,6 @@
     });
     iniciar();
   };
-  // Para las pruebas de las direcciones.
-  D.geocodificar = { limpiar, consultas };
+  // Lo usan «Geolocalización de clientes» y las pruebas de las direcciones.
+  D.geocodificar = { limpiar, consultas, ubicarDireccion, revisarGeo, mapaEn, barra, NIVEL, GEO, sinScript };
 })();
