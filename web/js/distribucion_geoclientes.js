@@ -1,7 +1,8 @@
 // Distribución y Rutas · Catálogos › Geolocalización de clientes (script 636).
 //   Clientes activos con «Aplica Ruta»: dirección, ubicación y mapa. La IA (Edge Function «geolocalizar-clientes») interpreta
 //   la dirección y dice cuál de los lugares del mapa corresponde; las coordenadas salen de OpenStreetMap o de las entregas hechas.
-//   Al abrir un cliente sin ubicación se busca sola por su dirección; queda como propuesta hasta confirmarla.
+//   Al entrar se busca sola la ubicación de cada cliente que no la tiene (primero el que está abierto) y se guarda «Por confirmar»;
+//   si el lugar no es seguro (otra zona, solo la zona, poca confianza) queda como propuesta sin guardar.
 //   La ubicación se guarda en el punto de entrega del cliente (dr_puntos), que es lo que usan las rutas.
 (function () {
   const { esc } = window.UI, D = window.DR, Z = D.piezas, G = D.geocodificar;
@@ -19,6 +20,11 @@
   // Centro del municipio: orienta el mapa cuando la dirección no alcanza; nunca se propone como ubicación.
   const centroMuni = (m, d) => { const q = [m, d, 'Guatemala'].filter(Boolean).join(', '); if (!CENTROS.has(q)) CENTROS.set(q, G.osm(q).then((r) => (r[0] ? [num(r[0].lat), num(r[0].lon)] : null)).catch(() => { CENTROS.delete(q); return null; })); return CENTROS.get(q); };
 
+  // Lo que ya se intentó sin éxito no se repite solo en una semana (se guarda una marca, no la dirección).
+  const INTENTOS = 'fin-geo-intentos', marcaDe = (p) => { let h = 5381; for (const c of clave(p)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return `${p.cliente_id}:${h.toString(36)}`; };
+  const intentos = () => { try { const x = JSON.parse(localStorage.getItem(INTENTOS)) || {}, lim = Date.now() - 7 * 864e5; return Object.fromEntries(Object.entries(x).filter(([, t]) => t > lim)); } catch (_) { return {}; } };
+  const anotar = (p) => { try { localStorage.setItem(INTENTOS, JSON.stringify({ ...intentos(), [marcaDe(p)]: Date.now() })); } catch (_) { /* sin almacenamiento */ } };
+
   async function pedirIA(sb, body) {
     const { data, error } = await sb.functions.invoke('geolocalizar-clientes', { body });
     if (!error) return new Map((data?.casos || []).map((x) => [x.n - 1, x]));
@@ -29,11 +35,11 @@
   window.PANTALLAS['dr-geo-clientes'] = function (cont) {
     const ctx = Z.abrir(cont, 'Geolocalización de clientes', 'ti-map-pin-search', 'mi-geo gc-cl', 'Distribución y Rutas · Distribución'), { sb } = ctx;
     const f = { estado: '', muni: '', buscar: '' };
-    let B = null, filas = [], entregas = new Map(), actual = null, elegida = null, corriendo = false, buscando = null, enCurso = null, espera = 0, turno = 0, general = false;
+    let B = null, filas = [], entregas = new Map(), actual = null, elegida = null, corriendo = false, buscando = null, enCurso = null, espera = 0, turno = 0, general = false, pausa = false, sinFuncion = '', probados = {};
 
     async function iniciar() { if (await ctx.cargarBase()) await cargar(); }
     async function cargar() {
-      const mio = ++turno; corriendo = false;
+      const mio = ++turno; corriendo = false; pausa = false; probados = intentos();
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-map-pin-search'); return; }
       try {
         const b = await base(ctx);
@@ -75,12 +81,18 @@
       ctx.filtros(`<label class="campo"><span>Estado</span><select name="estado">${opts([['', 'Todos'], ...Object.entries(GEO).map(([k, x]) => [k, x[0]])], f.estado)}</select></label><label class="campo"><span>Municipio</span><select name="muni">${opts(ms, f.muni, 'Todos')}</select></label><label class="campo cx-prov"><span>Buscar</span><input type="search" name="buscar" value="${esc(f.buscar)}" placeholder="Código, cliente, dirección…" autocomplete="off"></label><div class="ec-kpis dr-bloq-k"></div>`,
         `${ctx.admin ? (corriendo ? bot('parar', 'ti-player-stop', 'Detener') : bot('todas', 'ti-sparkles', 'Geolocalizar con IA', 'primario-sm', 'title="Ubica por su dirección a los clientes que aún no tienen ubicación"')) : ''}${bot('general', general ? 'ti-list-details' : 'ti-map-2', general ? 'Ver la lista' : 'Mapa general')}${EXPORTA}`);
     }
-    function pintar() {
+    const fila = (p) => `<tr class="dr-fila${p === actual ? ' actual' : ''}" data-k="${p.k}"><td class="num">${esc(String(p.c.codigo ?? ''))}</td><td class="fuerte" title="${esc(p.nombre)}">${esc(p.c.nombre)}${p.id && p.nombre !== p.c.nombre ? ` · ${esc(p.nombre)}` : ''}</td><td title="${esc(p.direccion)}">${esc(p.direccion)}</td><td>${esc(muni(p))}</td><td>${esc(nomSector(p))}</td><td>${conGps(p) ? `${num(p.latitud).toFixed(5)}, ${num(p.longitud).toFixed(5)}` : '—'}</td><td>${confia(p.geo_confianza)}</td><td>${chip(...GEO[p.estadoGeo])}</td><td title="${esc(p.dudas.join('. '))}">${p.dudas.map((d) => `<span>${esc(d)}</span>`).join('. ')}</td></tr>`;
+    const totales = () => {
       const ub = filas.filter(conGps).length;
       kpis(ctx, [['Con ubicación', `${ub} de ${filas.length}`, filas.length && ub === filas.length ? 'ec-fin' : ''], ['Por confirmar', n('CONFIRMAR')], ['Con dudas', n('DUDA'), n('DUDA') ? 'ec-alerta' : ''], ['Sin ubicación', n('SIN'), n('SIN') ? 'ec-alerta' : '']]);
+    };
+    // Refresca un cliente de la lista sin tocar la ficha que se está usando.
+    function pintarFila(p) { totales(); const tr = ctx.pDet.querySelector(`tr.dr-fila[data-k="${p.k}"]`) || ctx.pDet.querySelector(`tr.dr-fila[data-k="${p.k0}"]`); if (tr) tr.outerHTML = fila(p); }
+    function pintar() {
+      totales();
       if (general) return pintarGeneral();
       const ls = visibles();
-      const t = lista([['Código', 'num'], ['Cliente'], ['Dirección'], ['Municipio'], ['Sector'], ['Ubicación'], ['Confianza'], ['Estado'], ['Qué revisar']], ls.slice(0, 500).map((p) => `<tr class="dr-fila${p === actual ? ' actual' : ''}" data-k="${p.k}"><td class="num">${esc(String(p.c.codigo ?? ''))}</td><td class="fuerte" title="${esc(p.nombre)}">${esc(p.c.nombre)}${p.id && p.nombre !== p.c.nombre ? ` · ${esc(p.nombre)}` : ''}</td><td title="${esc(p.direccion)}">${esc(p.direccion)}</td><td>${esc(muni(p))}</td><td>${esc(nomSector(p))}</td><td>${conGps(p) ? `${num(p.latitud).toFixed(5)}, ${num(p.longitud).toFixed(5)}` : '—'}</td><td>${confia(p.geo_confianza)}</td><td>${chip(...GEO[p.estadoGeo])}</td><td title="${esc(p.dudas.join('. '))}">${p.dudas.map((d) => `<span>${esc(d)}</span>`).join('. ')}</td></tr>`).join(''),
+      const t = lista([['Código', 'num'], ['Cliente'], ['Dirección'], ['Municipio'], ['Sector'], ['Ubicación'], ['Confianza'], ['Estado'], ['Qué revisar']], ls.slice(0, 500).map(fila).join(''),
         filas.length ? 'Ninguno con ese filtro.' : 'No hay clientes activos con «Aplica Ruta» en esta empresa. Márcalos en «Clientes».');
       marco(cont, ctx, t, ficha()); mapear(); alAbrir();
     }
@@ -125,7 +137,7 @@
     const escribir = (g) => { const el = ctx.pDet.querySelector('.dr-ficha')?.elements; if (!el?.direccion) return; el.municipio_id.innerHTML = munis(g.departamento_id); CAMPOS.forEach((k) => { el[k].value = g[k] ?? ''; }); };
     function abrirP(p) { actual = p; elegida = propuesta(p); pintar(); }
     // Lo que se muestra al abrir: si aún no tiene ubicación, la mejor encontrada; si ya tiene, la guardada.
-    const propuesta = (p) => (!p || p.noEs ? null : conGps(p) ? p.res?.find((o) => o.ia) || null : p.res?.[0] || null);
+    const propuesta = (p) => (!p || p.noEs ? null : conGps(p) ? p.res?.find((o) => o.ia) || (p.geo_por_confirmar && p.res?.find((o) => Math.abs(o.lat - num(p.latitud)) + Math.abs(o.lng - num(p.longitud)) < 1e-5)) || null : p.res?.[0] || null);
 
     // ---------------- IA y búsqueda ----------------
     // Municipio y departamento de la ficha; si faltan, los que leyó la IA.
@@ -138,10 +150,10 @@
     async function localizar(ps, textos, avance, seguir) {
       let ia = new Map(), fallo = ''; const util = ps.map((_, i) => i).filter((i) => !vaga(textos[i]?.limpia || ps[i].direccion, muni(ps[i]), depto(ps[i])));
       const env = (p, i) => ({ cliente_id: p.cliente_id, punto_id: p.id, ...(textos[i]?.limpia ? { direccion: [textos[i].limpia, muni({ municipio_id: Number(textos[i].municipio_id) })].filter(Boolean).join(', ') } : {}) });
-      if (util.length) try { const r = await pedirIA(sb, { accion: 'interpretar', filas: util.map((i) => env(ps[i], i)) }); ia = new Map([...r].map(([j, x]) => [util[j], x])); } catch (e) { fallo = e.message; }
+      if (util.length && sinFuncion) fallo = sinFuncion; else if (util.length) try { const r = await pedirIA(sb, { accion: 'interpretar', filas: util.map((i) => env(ps[i], i)) }); ia = new Map([...r].map(([j, x]) => [util[j], x])); } catch (e) { fallo = e.message; if (/no está instalada|ANTHROPIC_API_KEY/.test(fallo)) sinFuncion = fallo; }
       for (let i = 0; i < ps.length; i++) {
         if (!seguir()) return fallo; const p = ps[i], x = ia.get(i), t = textos[i] || p; avance(i);
-        const te = territorio(x, t), mun = Number(te.municipio_id || t.municipio_id) || null, dep = Number(te.departamento_id || t.departamento_id) || null, L = G.limpiar(x?.direccion || t.limpia || p.direccion);
+        const te = territorio(x, t), mun = Number(te.municipio_id || t.municipio_id) || null, dep = Number(te.departamento_id || t.departamento_id) || null, L = G.limpiar(x?.direccion || textos[i]?.limpia || p.direccion); // p.limpia es un objeto, no el texto
         const rs = !util.includes(i) ? [] : await G.ubicarDireccion(L, muni({ municipio_id: mun }), depto({ departamento_id: dep }), x?.zona || t.zona, x?.busquedas);
         p.nuevo = { municipio_id: mun, departamento_id: dep, zona: x?.zona || t.zona || L.zona || '' }; p.interpretada = x?.direccion || L.texto; p.falta = x?.falta ? `Falta: ${x.falta}` : ''; p.res = rs; p.buscada = true; p.sinIA = fallo; p.noEs = false;
       }
@@ -156,17 +168,38 @@
       return fallo;
     }
     const memorizar = (p) => HALLADO.set(clave(p), Object.fromEntries(GUARDA.map((k) => [k, p[k]])));
-    // Al abrir un cliente sin ubicación se busca sola, con una pausa corta para no consultar los que solo se pasan de largo.
+    // Se busca sola: primero el cliente abierto (con una pausa corta, para no consultar los que solo se pasan de largo) y después los demás.
+    const falta = (p) => !conGps(p) && !p.buscada && !p.fallo && !!p.limpia.texto && !esVaga(p);
+    const siguiente = () => (actual && !elegida && falta(actual) ? actual : ctx.admin && !pausa ? filas.find((p) => p !== actual && falta(p) && !probados[marcaDe(p)]) : null);
     function alAbrir() {
-      clearTimeout(espera); const p = actual; if (!p || elegida || corriendo || conGps(p) || p.buscada || p.fallo || !p.limpia.texto || esVaga(p)) return;
-      espera = setTimeout(() => { if (p === actual && !elegida && !corriendo && !enCurso && !general && cont.isConnected) lanzar(true); }, 350);
+      clearTimeout(espera); if (corriendo || enCurso || !siguiente()) return;
+      espera = setTimeout(() => { const p = siguiente(); if (p && !corriendo && !enCurso && !general && cont.isConnected) lanzar(true, p); }, 350);
     }
     async function buscar() {
       const p = actual, g = leer(); if (corriendo) { ctx.pDet.querySelector('.modal-error').textContent = 'Espera a que termine la búsqueda en curso.'; return; }
       if (!g.limpia.trim()) { ctx.pDet.querySelector('.modal-error').textContent = 'Escribe la dirección que se va a buscar.'; return; }
-      clearTimeout(espera); while (enCurso) await enCurso; if (p === actual && cont.isConnected && !general) lanzar(false);
+      clearTimeout(espera); sinFuncion = ''; while (enCurso) await enCurso; if (p === actual && cont.isConnected && !general) lanzar(false);
     }
-    const lanzar = (solo) => { enCurso = ubicar(solo).finally(() => { enCurso = null; if (cont.isConnected && !general) alAbrir(); }); };
+    const lanzar = (solo, p = actual) => { enCurso = (p === actual ? ubicar(solo) : deFondo(p)).finally(() => { enCurso = null; if (cont.isConnected && !general) alAbrir(); }); };
+    // ¿El lugar encontrado es seguro para guardarlo sin que alguien lo elija?
+    const seguro = (p, o = p.res?.[0]) => !!o && !p.noEs && !o.otraZona && o.nivel !== 'ZONA' && !(o.ia && o.ia.confianza < MINIMA);
+    // Guarda lo encontrado en el punto de entrega del cliente, «Por confirmar» si salió de la dirección.
+    async function aplicar(p, o, real) {
+      const t = real ? p : { ...p, ...p.nuevo };
+      await grabar(p, { direccion: p.direccion.toUpperCase() || null, municipio_id: t.municipio_id || null, departamento_id: t.departamento_id || null, zona: t.zona || p.limpia.zona || null, zona_id: p.zona_id || sector(t.municipio_id, t.zona || p.limpia.zona)?.id || null, ...datosGeo(o, real ? p.limpia.texto : p.interpretada, !real) });
+    }
+    async function aplicarSola(p) {
+      if (!ctx.admin || conGps(p) || p.fijando) return; if (!seguro(p)) return anotar(p);
+      p.auto = aplicar(p, p.res[0]).catch((e) => { pausa = true; p.noGuardo = e.message; }); await p.auto; p.auto = null;
+    }
+    // Los demás clientes de la lista, de uno en uno y sin mover la ficha abierta.
+    async function deFondo(p) {
+      const mio = turno;
+      try { await localizar([p], [], () => {}, () => cont.isConnected && mio === turno); } catch (e) { pausa = true; return; }
+      if (mio !== turno || !cont.isConnected || !p.buscada) return; if (p !== actual || !elegida) await aplicarSola(p);
+      if (mio !== turno || !cont.isConnected) return; revisar(); if (general) return;
+      if (p === actual) { if (!elegida) { elegida = propuesta(p); repintar(null); } else pintarFila(p); } else pintarFila(p);
+    }
     // Vuelve a pintar sin perder lo que el usuario escribió ni dónde estaba en la lista.
     function repintar(g) {
       const foco = ctx.pDet.contains(document.activeElement) ? document.activeElement : null, k = foco?.name, sel = k && foco.type !== 'radio' ? [foco.selectionStart, foco.selectionEnd] : null, y = ctx.pDet.querySelector('.dr-lista')?.scrollTop;
@@ -177,13 +210,16 @@
       const p = actual, g = leer(); let fallo = ''; buscando = p; p.fallo = false; repintar(g);
       try { await localizar([p], solo ? [] : [g], () => {}, () => cont.isConnected); } catch (e) { fallo = e.message === 'Failed to fetch' ? 'No hay conexión con el servicio de mapas.' : e.message; p.fallo = true; }
       buscando = null; if (solo && conGps(p)) p.res = null; // se confirmó mientras se buscaba
+      const v = leer(), intacta = p !== actual || (!elegida && JSON.stringify(v) === JSON.stringify(g));
+      if (solo && !fallo && p.buscada && intacta && cont.isConnected) await aplicarSola(p); // si alguien ya está escribiendo o eligiendo, decide esa persona
       revisar(); if (!cont.isConnected || general || p !== actual) return;
       const h = leer(); if (!h) return pintar();
-      if (!fallo && !(solo && (elegida || conGps(p)))) {
+      if (!fallo && !(solo && (elegida || (conGps(p) && !p.geo_por_confirmar)))) {
         elegida = propuesta(p) || (p.noEs ? null : p.res?.[0] || null);
         const x = { limpia: p.interpretada, municipio_id: p.nuevo?.municipio_id || '', departamento_id: p.nuevo?.departamento_id || '', zona: p.nuevo?.zona || '', zona_id: g.zona_id || sector(p.nuevo?.municipio_id, p.nuevo?.zona)?.id || '' };
         Object.keys(x).forEach((k) => { if (h[k] === g[k]) h[k] = x[k]; }); // lo que se cambió mientras buscaba se respeta
       }
+      if (p.noGuardo) { fallo = `Se encontró, pero no se pudo guardar: ${p.noGuardo}`; p.noGuardo = null; }
       repintar(h); if (fallo) ctx.pDet.querySelector('.modal-error').textContent = fallo;
     }
 
@@ -195,15 +231,15 @@
       // Si otra persona ya creó el punto de este cliente, se actualiza ese.
       if (!id) { const y = await sb.from('dr_puntos').select('id').eq('cliente_id', p.cliente_id).eq('localidad_id', ctx.sel.loc).eq('activo', true).order('id').limit(1); if (y.error) throw new Error(err(y.error)); id = y.data?.[0]?.id; }
       const r = id ? await sb.from('dr_puntos').update(d).eq('id', id).select('*').single() : await sb.from('dr_puntos').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, cliente_id: p.cliente_id, nombre: p.c.nombre, contacto: p.c.contacto || null, telefono: p.c.telefono || null, ...d }).select('*').single();
-      if (r.error) throw new Error(err(r.error)); preparar(Object.assign(p, r.data), p.c);
+      if (r.error) throw new Error(err(r.error)); p.k0 = p.k; preparar(Object.assign(p, r.data), p.c);
     }
     async function guardar(form) {
       const p = actual, g = leer(), er = form.querySelector('.modal-error'), el = form.elements, la = num(el.lat.value), lo = num(el.lng.value); er.textContent = '';
       if (!el.lat.value.trim() || !el.lng.value.trim()) { er.textContent = 'Elige una ubicación encontrada o marca el lugar en el mapa.'; return; }
       if (!(la >= 13.6 && la <= 17.9 && lo >= -92.3 && lo <= -88.1)) { er.textContent = 'Las coordenadas están fuera de Guatemala: revisa la latitud y la longitud.'; return; }
       const mayus = (v) => v.trim().toUpperCase() || null, d = { direccion: mayus(g.direccion), referencia: mayus(g.referencia), departamento_id: Number(g.departamento_id) || null, municipio_id: Number(g.municipio_id) || null, zona: mayus(g.zona), zona_id: Number(g.zona_id) || null, geo_por_confirmar: false, ...(elegida ? datosGeo(elegida, g.limpia.trim(), false) : {}) };
-      const b = form.querySelector('[type=submit]'), antes = visibles(), i = antes.indexOf(p); b.disabled = true;
-      try { await grabar(p, d); } catch (e) { b.disabled = false; er.textContent = e.message; return; }
+      const b = form.querySelector('[type=submit]'), antes = visibles(), i = antes.indexOf(p); b.disabled = true; p.fijando = true;
+      try { if (p.auto) await p.auto; await grabar(p, d); } catch (e) { b.disabled = false; er.textContent = e.message; return; } finally { p.fijando = false; }
       p.res = null; p.falta = ''; p.interpretada = ''; revisar(); aviso('Ubicación confirmada'); const v = visibles(); if (p === actual) abrirP(v.includes(p) ? p : v[i] || v.at(-1) || null); else pintar();
     }
     // Todos los que faltan, por grupos. Lo que sale de la dirección queda «Por confirmar».
@@ -220,9 +256,8 @@
         for (const p of l) {
           const r = real(p), o = r || (p.buscada ? p.res?.[0] : null); if (!r && !p.buscada) continue; // no alcanzó a buscarse
           if (!o) { no++; continue; }
-          if (!r && (p.noEs || o.otraZona || o.nivel === 'ZONA' || (o.ia && o.ia.confianza < MINIMA))) { duda++; continue; }
-          const t = r ? p : { ...p, ...p.nuevo };
-          try { await grabar(p, { direccion: p.direccion.toUpperCase() || null, municipio_id: t.municipio_id || null, departamento_id: t.departamento_id || null, zona: t.zona || p.limpia.zona || null, zona_id: p.zona_id || sector(t.municipio_id, t.zona || p.limpia.zona)?.id || null, ...datosGeo(o, r ? p.limpia.texto : p.interpretada, !r) }); p.res = null; p.falta = ''; p.interpretada = ''; bien++; } catch (e) { corte = e.message; break; }
+          if (!r && !seguro(p, o)) { duda++; continue; }
+          try { await aplicar(p, o, !!r); p.res = null; p.falta = ''; p.interpretada = ''; bien++; } catch (e) { corte = e.message; break; }
         }
         if (mio !== turno) return; revisar(); if (cont.isConnected && !ctx.pDet.contains(document.activeElement)) pintar();
       }

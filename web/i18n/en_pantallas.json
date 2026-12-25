@@ -2720,5 +2720,6 @@
  "Elige una opción en el menú de arriba.": "Choose an option from the menu above.",
  "Buscando la ubicación por su dirección…": "Searching for the location by its address…",
  "La dirección no alcanza para ubicarlo: complétala y presiona «Buscar con IA», o marca el lugar con un clic en el mapa.": "The address is not enough to locate it: complete it and click “Search with AI”, or mark the place with a click on the map.",
- "Dirección incompleta: solo dice «{*}»": "Incomplete address: it only says “{*}”"
+ "Dirección incompleta: solo dice «{*}»": "Incomplete address: it only says “{*}”",
+ "Se encontró, pero no se pudo guardar: {*}": "It was found, but could not be saved: {*}"
 }
