@@ -11181,3 +11181,29 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .dr-pp-h { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .dr-rev .dr-avisos { columns: 1; max-height: 160px; } }
 @media (max-width: 900px) { .dr-plan { grid-template-columns: minmax(0, 1fr); } .dr-plan .oc-extra { flex-wrap: wrap; min-width: 0; } }
+
+/* Catálogo en bloques (Vehículos): lista arriba a todo lo ancho, franja con datos clave y botones, y la ficha en 3 columnas */
+.dr-bloq { --alto-c: 33px; }
+.dr-bloq .bk-filtros .dr-bloq-k { display: flex; gap: 8px; grid-column: auto; } .dr-bloq-k .ec-kpi { min-width: 80px; padding: 4px 11px; } .dr-bloq-k small { white-space: nowrap; }
+.dr-bloq .dr-cat-c { gap: 10px; } .dr-bloq .pr-guia[hidden] { display: none; }
+.dr-bloq .dr-cat-c > .dr-cat-g { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1 1 0; overflow: auto; scrollbar-width: thin; }
+.dr-bloq .dr-cat-g > .dr-lista { flex: 0 1 auto !important; height: auto; min-height: 132px; max-height: none; }
+.dr-bloq .dr-lista table { table-layout: auto; width: 100%; }
+.dr-bloq .dr-cat-g > .dr-lista :is(th, td):nth-child(n) { width: auto; padding-inline: 12px !important; } .dr-bloq .dr-lista th.num { text-align: right; }
+@media (min-width: 1300px) { .dr-bloq .bk-filtros .cx-prov { flex: 0 1 190px; width: 190px; min-width: 0; max-width: 190px !important; } }
+.dr-bloq .dr-lista .dr-chip { margin: 0; }
+.dr-bloq .dr-cat-g > .dr-ficha { flex: 1 0 auto; display: flex; flex-direction: column; gap: 10px; height: auto; max-height: none; padding: 0; border: 0; background: none; overflow: visible; }
+.dr-bloq .dr-ficha .cl-banda { justify-content: flex-start; flex-wrap: wrap; gap: 6px 14px; padding: 7px 14px; border-radius: 10px; } .dr-bloq .cl-banda > i { font-size: 21px; color: var(--azul, #1f5fa8); } .dr-bloq .cl-banda > span:first-of-type { font-size: 16px; }
+.dr-bloq .cl-banda .dr-chip { margin-left: 0; } .dr-bloq-m { font-size: 12.5px; font-weight: 400; color: var(--suave); text-transform: none; letter-spacing: 0; }
+.dr-dato { display: grid; padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--azul, #1f5fa8) 25%, transparent); text-align: left; text-transform: none; letter-spacing: 0; line-height: 1.25; } .dr-dato small { font-size: 11px; font-weight: 400; color: var(--suave); } .dr-dato b { font-size: 13.5px; color: var(--texto); }
+.dr-bloq .cl-banda .dr-ficha-acc { margin: 0; padding: 0; border: 0; } .dr-bloq .dr-ficha .tk-error:empty { display: none; } .dr-bloq .dr-ficha .tk-error { margin: 0; }
+.dr-bloq-s { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dr-bloq .dr-sec { display: flex; flex-direction: column; padding: 0 14px 12px; border-radius: 11px; background: var(--panel); }
+.dr-bloq .dr-sec legend { float: left; width: calc(100% + 28px); margin: 0 -14px 10px; padding: 8px 14px; border-bottom: 1px solid var(--borde); border-radius: 11px 11px 0 0; background: color-mix(in srgb, var(--azul, #1f5fa8) 5%, var(--panel)); font-size: 11.5px; } .dr-bloq .dr-sec legend i { font-size: 16px; }
+.dr-bloq .dr-sec-g { clear: both; gap: 9px 12px; } .dr-bloq .dr-sec-2 .dr-sec-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dr-bloq .dr-ficha .ck-elige { margin: 24px 0; text-align: center; color: var(--tenue); }
+@media (max-width: 1400px) { .dr-bloq-m { display: none; } }
+@media (max-width: 1299px) { .dr-bloq-s { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dr-bloq .bk-filtros .dr-bloq-k { flex-wrap: wrap; } }
+@media (max-width: 1099px) { .dr-bloq .dr-cat-c > .dr-cat-g { flex: none; overflow: visible; } .dr-bloq .dr-cat-g > .dr-lista { max-height: 40vh; } }
+@media (max-width: 900px) { .dr-bloq { grid-template-columns: minmax(0, 1fr); } .dr-bloq .oc-extra { flex-wrap: wrap; min-width: 0; } .dr-bloq-s { grid-template-columns: minmax(0, 1fr); } .dr-bloq .bk-filtros .dr-bloq-k { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .dr-bloq .dr-lista td { max-width: none; } .dr-bloq .cl-banda .dr-esp { display: none; } .dr-bloq .cl-banda .dr-ficha-acc { width: 100%; } }
+@media (max-width: 700px) { .dr-bloq .dr-sec-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

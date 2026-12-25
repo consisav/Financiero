@@ -280,11 +280,12 @@
   "puntos": [
    "Vehículos de distribución de {empresa}: placa, tipo, marca, capacidad, combustible, rendimiento, kilometraje, seguro y tarjeta de circulación.",
    "Cada vehículo tiene su bodega móvil: si no se elige, al guardar se crea sola como «VEHÍCULO + placa». El despacho traslada ahí lo cargado y el cierre regresa lo no entregado.",
-   "Las fechas de seguro y circulación se ven en ámbar si vencen en menos de 30 días y en rojo si ya vencieron."
+   "Las fechas de seguro y circulación se ven en ámbar si vencen en menos de 30 días y en rojo si ya vencieron.",
+   "La franja del vehículo elegido muestra su estado, los kilómetros que faltan para el servicio y cuándo vencen el seguro y la tarjeta; ahí están «Eliminar» y «Guardar»."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Vehículos y elige la «Empresa» ({empresa}).",
-   "Revisa los indicadores: Vehículos, Activos, En taller y Documentos por vencer.",
+   "Revisa los indicadores de la barra superior: Vehículos, Activos, En taller y Docs. por vencer. Elige un vehículo en la tabla: su ficha se abre debajo en seis bloques.",
    "Presiona «Nuevo»: se proponen el código (V01, V02…), tipo CAMIÓN, combustible DIÉSEL y estado ACTIVO.",
    "Escribe la «Placa *» (por ejemplo C-482BKL), «Marca», «Modelo», «Año» y «Color».",
    "Escribe la «Capacidad (kg)» y «(m³)», elige el «Combustible» y escribe el «Rendimiento (km/galón)» de la ficha técnica.",
@@ -354,7 +355,7 @@
       "Estado TALLER (se resalta)."
      ],
      [
-      "Documentos por vencer",
+      "Docs. por vencer",
       "Indicador",
       "1",
       "Seguro o circulación que vence en menos de 30 días."
