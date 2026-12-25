@@ -395,7 +395,7 @@
   window.PANTALLAS['dr-entregas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Entregas (celular)', icono: 'ti-device-mobile', clase: 'bk-movimientos bm-solo cx-rep dr-movil', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
-    let B = null, prods = [], misRuteros = [], viajes = [], actual = null, paradas = [], pprods = [], puntos = new Map(), abierta = null, firma = null, foto = null, vigia = null, ultimaPos = null;
+    let B = null, prods = [], misRuteros = [], viajes = [], actual = null, paradas = [], pprods = [], mots = [], puntos = new Map(), abierta = null, firma = null, foto = null, vigia = null, ultimaPos = null;
     const limpiarEvidencia = () => { firma = null; foto = null; };
     const enCola = window.LECTOR.cola();
     const yo = () => window.FIN.perfil();
@@ -403,7 +403,7 @@
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-device-mobile'); return; }
       try {
-        B = await base(ctx); prods = await productosDe(ctx);
+        B = await base(ctx); prods = await productosDe(ctx); mots = await D.motivos(ctx, ['ENTREGA FALLIDA', 'DEVOLUCIÓN']);
         misRuteros = B.ruteros.filter((r) => r.perfil_id && r.perfil_id === yo()?.id).map((r) => r.id);
         let q = sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'EN RUTA').order('fecha', { ascending: false }).order('numero');
         if (misRuteros.length && !ctx.admin) q = q.or(`piloto_id.in.(${misRuteros.join(',')}),ayudante_id.in.(${misRuteros.join(',')})`);
@@ -446,6 +446,19 @@
       despierto();
     }
     const prod = (id) => prods.find((p) => p.id === id);
+    // Motivos del catálogo «Incidencias y motivos» (script 632); sin él, la lista fija. El que ya tenía la parada siempre aparece.
+    function opMotivos(sel) {
+      const op = (m) => `<option value="${esc(m)}" ${sel === m ? 'selected' : ''}>${esc(m)}</option>`;
+      const g = (t, tx) => { const xs = mots.filter((m) => m.tipo === t); return xs.length ? `<optgroup label="${tx}">${xs.map((m) => op(m.nombre)).join('')}</optgroup>` : ''; };
+      const lista = mots.length ? mots.map((m) => m.nombre) : MOTIVOS;
+      return (sel && !lista.includes(sel) ? op(sel) : '') + (mots.length ? g('ENTREGA FALLIDA', 'Entrega fallida') + g('DEVOLUCIÓN', 'Devolución') : MOTIVOS.map(op).join(''));
+    }
+    // Horario de recepción, acceso y prioridad del punto, para el rutero.
+    function recepcion(pu) {
+      const h = [D.horario(pu.horario_desde, pu.horario_hasta), D.horario(pu.horario2_desde, pu.horario2_hasta)].filter(Boolean).join(' · ');
+      const xs = [h && `<span><small>Recibe</small> <b>${esc(h)}</b></span>`, pu.tipo_acceso && `<span><small>Acceso</small> <b>${esc(pu.tipo_acceso)}</b></span>`, pu.prioridad === 'ALTA' && '<b class="pc-rojo">Prioridad alta</b>'].filter(Boolean);
+      return xs.length ? `<p class="dr-m-rec">${xs.join('')}</p>` : '';
+    }
     function pintar() {
       const v = actual;
       if (!v) { ctx.pDet.innerHTML = `<div class="dr-m"><p class="ck-elige"><i class="ti ti-truck-off" aria-hidden="true"></i> ${misRuteros.length || ctx.admin ? 'No tienes viajes en ruta. El viaje aparece aquí cuando bodega lo despacha.' : 'Tu usuario no está ligado a un rutero: pídelo en «Ruteros y pilotos».'}</p></div>`; return; }
@@ -459,13 +472,13 @@
           ${ab ? `<div class="dr-m-d">
             <div class="dr-m-acc">${conGps(pu) ? `<a class="boton secundario-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${num(pu.latitud)},${num(pu.longitud)}"><i class="ti ti-navigation" aria-hidden="true"></i> Maps</a><a class="boton secundario-sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${num(pu.latitud)},${num(pu.longitud)}&navigate=yes"><i class="ti ti-brand-waze" aria-hidden="true"></i> Waze</a>` : '<button type="button" class="boton secundario-sm" data-accion="georef"><i class="ti ti-current-location" aria-hidden="true"></i> Guardar ubicación del cliente</button>'}
               ${pu.telefono ? `<a class="boton secundario-sm" href="tel:${esc(pu.telefono.replace(/[^0-9+]/g, ''))}"><i class="ti ti-phone" aria-hidden="true"></i> Llamar</a>` : ''}</div>
-            ${pu.referencia ? `<p class="tk-tenue">${esc(pu.referencia)}</p>` : ''}${p.documento ? `<p><small>Documento</small> <b>${esc(p.documento)}</b></p>` : ''}
+            ${pu.referencia ? `<p class="tk-tenue">${esc(pu.referencia)}</p>` : ''}${recepcion(pu)}${p.documento ? `<p><small>Documento</small> <b>${esc(p.documento)}</b></p>` : ''}
             ${window.LECTOR.barra({ placeholder: 'Escanee lo que entrega' })}
             <table class="dr-m-t2"><thead><tr><th>Producto</th><th class="num">Pedido</th><th class="num">Entrega</th></tr></thead><tbody>${ps.map((x) => `<tr data-pp="${x.id}"><td>${esc(prod(x.producto_id)?.nombre || '')}</td><td class="num">${cant(x.cantidad)}</td>
               <td class="num dr-m-q"><button type="button" data-menos="${x.id}" aria-label="Menos">−</button><input type="number" min="0" step="any" data-entrega="${x.id}" value="${x._tocado || p.estado !== 'PENDIENTE' ? num(x.entregada) : num(x.cantidad)}"><button type="button" data-mas="${x.id}" aria-label="Más">+</button></td></tr>`).join('') || '<tr><td colspan="3" class="tk-tenue">Sin productos (escanee si entrega algo).</td></tr>'}</tbody></table>
             <div class="dr-m-f">
               <label class="campo"><span>Resultado</span><select name="estado">${[['ENTREGADA', 'Entregada completa'], ['PARCIAL', 'Entrega parcial'], ['RECHAZADA', 'Rechazada / no recibió']].map(([k, t]) => `<option value="${k}" ${p.estado === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-              <label class="campo"><span>Motivo (parcial o rechazo)</span><select name="motivo"><option value=""></option>${MOTIVOS.map((m) => `<option ${p.motivo === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+              <label class="campo"><span>Motivo (parcial o rechazo)</span><select name="motivo"><option value=""></option>${opMotivos(p.motivo)}</select></label>
               <label class="campo"><span>Forma de pago</span><select name="forma_pago">${['EFECTIVO', 'CRÉDITO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
               <label class="campo"><span>Cobrado Q</span><input type="number" name="cobro_valor" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" inputmode="decimal"></label>
               <label class="campo dr-2"><span>Recibió (nombre)</span><input name="recibio_nombre" value="${esc(p.recibio_nombre || '')}" maxlength="80"></label>

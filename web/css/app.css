@@ -11155,3 +11155,20 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .leaflet-marker-icon.dr-tv-m { transition: transform 1.2s linear; } .leaflet-zoom-anim .leaflet-marker-icon.dr-tv-m { transition: none; } .dr-camion.dr-anda { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), 0 1px 5px rgba(0, 0, 0, .4); }
 @media (prefers-reduced-motion: reduce) { .leaflet-marker-icon.dr-tv-m { transition: none; } }
 @media (max-width: 900px) { .dr-tv .dr-gl-g { grid-template-columns: minmax(0, 1fr); } .dr-tv .dr-gl-d > .dr-gl-mapa { flex: none; height: 52vh; min-height: 320px; } }
+
+/* Casillas múltiples en las fichas de Distribución (script 632) */
+.dr-multi { display: flex; flex-wrap: wrap; gap: 3px 12px; max-height: 74px; overflow: auto; padding: 4px 8px; border: 1px solid var(--borde); border-radius: 7px; background: var(--panel); }
+.dr-multi label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+.dr-multi input { width: auto; margin: 0; }
+.dr-sec-g .pc-check { flex-direction: row; align-items: center; gap: 6px; height: 32px; }
+.dr-m-rec { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; font-size: 12.5px; }
+.dr-cat-secc .dr-lista table { table-layout: auto; width: max-content; min-width: 100%; }
+.dr-cat-secc .dr-lista :is(th, td):nth-child(n) { width: auto; max-width: 260px; }
+.dr-izq { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.dr-izq-mapa { display: flex; flex-direction: column; gap: 6px; }
+@media (min-width: 1300px) {
+  .dr-izq > .dr-lista { flex: 1 1 0; min-height: 0; }
+  .dr-izq > .dr-izq-mapa { flex: 1.25 1 0; min-height: 0; }
+  .dr-izq-mapa:empty { display: none; }
+  .dr-izq-mapa .dr-mapa-ficha { flex: 1 1 0; height: auto; min-height: 0; }
+}

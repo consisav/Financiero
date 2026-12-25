@@ -260,6 +260,22 @@
    "nota": "«Generar zonas de Guatemala» crea 22 filas como estas (6 de la capital y 16 municipales)."
   }
  },
+ "dr-geocercas": {
+  "puntos": [
+   "Áreas del mapa de {empresa} que importan al planificar: zonas rojas o peligrosas, zonas urbanas y rurales, peajes con su tarifa y restricciones viales.",
+   "Cada una se dibuja como círculo (centro y radio) o como polígono (tres esquinas o más) y puede aplicar solo a ciertas horas, días y tipos de vehículo."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Geocercas, peajes y restricciones viales y elige la «Empresa» ({empresa}).",
+   "Presiona «Nuevo», escribe el «Nombre» y elige el «Tipo»; el color cambia según el tipo.",
+   "Si es un peaje, escribe la «Tarifa del peaje (Q)».",
+   "Si solo aplica a ciertas horas, días o vehículos, indícalo; vacío significa siempre y para todos.",
+   "Elige la «Forma». CÍRCULO: haz clic en el mapa para el centro y escribe el radio. POLÍGONO: haz clic en cada esquina.",
+   "Si te equivocas, usa «Quitar último punto» o «Borrar figura».",
+   "Presiona «Guardar»."
+  ],
+  "nota": "Las demás geocercas se ven punteadas en el mapa. Por ahora son de consulta: el cálculo de la ruta todavía no las evita ni suma los peajes."
+ },
  "dr-vehiculos": {
   "puntos": [
    "Vehículos de distribución de {empresa}: placa, tipo, marca, capacidad, combustible, rendimiento, kilometraje, seguro y tarjeta de circulación.",
@@ -272,6 +288,8 @@
    "Presiona «Nuevo»: se proponen el código (V01, V02…), tipo CAMIÓN, combustible DIÉSEL y estado ACTIVO.",
    "Escribe la «Placa *» (por ejemplo C-482BKL), «Marca», «Modelo», «Año» y «Color».",
    "Escribe la «Capacidad (kg)» y «(m³)», elige el «Combustible» y escribe el «Rendimiento (km/galón)» de la ficha técnica.",
+   "Escribe cuántas «Tarimas» caben, elige el «Tipo de carga» (SECA, REFRIGERADA, CONGELADA, MIXTA o PELIGROSA) y anota el «Costo por km (Q)» sin combustible.",
+   "Si tiene restricciones de circulación, llena «Circula desde», «Circula hasta» y «Otras restricciones» (placa, zonas, peso máximo).",
    "Escribe el «Kilometraje actual» y el «Próximo servicio (km)»: el indicador «Faltan para el servicio» muestra cuántos kilómetros quedan (4,790 km con 45,210 y 50,000).",
    "Deja vacía la «Bodega móvil» para que se cree sola, o elige una bodega existente.",
    "Llena «Aseguradora», «Póliza», «Seguro vence», «Tarjeta de circulación vence» y el «Dispositivo GPS / celular».",
@@ -470,6 +488,36 @@
       "Campo",
       "LLANTAS NUEVAS EN NOVIEMBRE",
       "Notas."
+     ],
+     [
+      "Tarimas",
+      "Campo",
+      "4",
+      "Cuántas tarimas caben."
+     ],
+     [
+      "Tipo de carga",
+      "Lista",
+      "REFRIGERADA",
+      "Seca, refrigerada, congelada, mixta o peligrosa."
+     ],
+     [
+      "Costo por km (Q)",
+      "Campo",
+      "2.50",
+      "Costo operativo por kilómetro sin combustible."
+     ],
+     [
+      "Circula desde / hasta",
+      "Horas",
+      "20:00 / 06:00",
+      "Horario permitido; vacío si no tiene restricción."
+     ],
+     [
+      "Otras restricciones",
+      "Campo",
+      "",
+      "Placa, zonas o peso máximo."
      ]
     ]
    },
@@ -612,6 +660,7 @@
    "Elige su «Usuario del sistema»: sin él no verá sus viajes en el celular.",
    "Escribe «DPI» y «Teléfono»; elige el «Tipo de licencia» y escribe el «No. de licencia» y «Licencia vence».",
    "Elige el «Vehículo asignado» y escribe la «Comisión (%)» sobre lo cobrado en efectivo.",
+   "Escribe su «Turno desde» y «Turno hasta», marca sus «Habilidades especiales» (por ejemplo MATERIALES PELIGROSOS) y las «Zonas en las que reparte».",
    "Deja marcada «Activo» y presiona «Guardar»."
   ],
   "nota": "Solo los ruteros activos se ofrecen como piloto o ayudante en las rutas y los viajes.",
@@ -748,6 +797,24 @@
       "Casilla",
       "Sí",
       "Solo los activos se asignan a viajes."
+     ],
+     [
+      "Turno desde / hasta",
+      "Horas",
+      "06:00 / 15:00",
+      "Horario de trabajo."
+     ],
+     [
+      "Habilidades especiales",
+      "Casillas",
+      "CADENA DE FRÍO",
+      "Se pueden marcar varias."
+     ],
+     [
+      "Zonas en las que reparte",
+      "Casillas",
+      "",
+      "Del catálogo de Zonas y sectores; se pueden marcar varias."
      ]
     ]
    },
@@ -875,7 +942,7 @@
  },
  "dr-puntos": {
   "puntos": [
-   "Lugares donde se entrega a cada cliente (un cliente puede tener varios), con dirección, referencia, zona, contacto, horario de recepción y minutos de servicio.",
+   "Lugares donde se entrega a cada cliente (un cliente puede tener varios), con dirección, referencia, zona, contacto, uno o dos horarios de recepción, minutos de descarga, tipo de acceso y prioridad.",
    "La ubicación se toma con el celular en el lugar («Tomar ubicación aquí») o con un clic en el mapa; sin ubicación, la ruta los coloca al final ordenados por zona.",
    "Cualquier usuario activo puede georreferenciar (también el rutero); la primera entrega a un punto sin ubicación lo deja ubicado si el GPS tiene precisión de 60 m o mejor."
   ],
@@ -888,7 +955,8 @@
    "Elige la «Zona de distribución» del catálogo de Zonas y sectores.",
    "En el lugar, presiona «Tomar ubicación aquí»: se llenan «Latitud» y «Longitud» con la precisión en metros (si el punto ya existe, se guarda de una vez).",
    "O haz clic en el mapa donde está el negocio: aparece el marcador y el aviso «Ubicación marcada en el mapa: pulsa Guardar».",
-   "Escribe «Contacto», «Teléfono», «Recibe desde», «Recibe hasta» y los «Minutos de servicio» (por omisión 10).",
+   "Escribe «Contacto», «Teléfono», «Recibe desde», «Recibe hasta» y los «Minutos de descarga» (por omisión 10). Si cierra al mediodía, usa también «También desde» y «También hasta».",
+   "Elige el «Tipo de acceso» (MUELLE, CALLE ESTRECHA…) y la «Prioridad»: el rutero los ve en su celular al abrir la parada.",
    "Presiona «Guardar»."
   ],
   "nota": "Latitud y longitud van juntas: escribe ambas o deja ambas vacías. El navegador debe tener permiso de ubicación.",
@@ -1038,7 +1106,7 @@
       "Horario de recepción."
      ],
      [
-      "Minutos de servicio",
+      "Minutos de descarga",
       "Número",
       "10",
       "Tiempo en la parada; suma al tiempo estimado de la ruta."
@@ -1060,6 +1128,24 @@
       "Mapa",
       "",
       "Clic para marcar el lugar."
+     ],
+     [
+      "También desde / hasta",
+      "Horas",
+      "14:00 / 17:00",
+      "Segundo horario de recepción del día."
+     ],
+     [
+      "Tipo de acceso",
+      "Lista",
+      "MUELLE",
+      "Muelle, calle amplia o estrecha, parqueo, sótano, garita u otro."
+     ],
+     [
+      "Prioridad",
+      "Lista",
+      "ALTA",
+      "Alta, media o baja."
      ]
     ]
    },
@@ -1188,6 +1274,20 @@
    ],
    "nota": "Negocios ficticios."
   }
+ },
+ "dr-motivos": {
+  "puntos": [
+   "Códigos estándar de {empresa} para lo que sale mal: entregas fallidas, devoluciones, retrasos y desvíos, con su responsable (cliente, empresa o externo).",
+   "Los de entrega fallida y devolución son las opciones de «Motivo» en Entregas (celular). Los de retraso y desvío se sugieren al agregar un incidente en Tiempos de recorrido."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Catálogos › Distribución › Incidencias y motivos y elige la «Empresa» ({empresa}).",
+   "Presiona «Cargar sugeridos» para agregar los motivos comunes que falten.",
+   "Para uno propio presiona «Nuevo» y escribe el «Código», el «Tipo», el «Motivo» y el «Responsable».",
+   "Presiona «Guardar».",
+   "Para dejar de ofrecer un motivo, desmarca «Activo»."
+  ],
+  "nota": "Las entregas ya registradas conservan el motivo con el que se guardaron, aunque después cambies el catálogo."
  },
  "dr-clientes": {
   "puntos": [
@@ -2190,7 +2290,7 @@
       "Motivo (parcial o rechazo)",
       "Lista",
       "PRODUCTO DAÑADO",
-      "Se elige cuando el resultado es parcial o rechazo; puede quedar vacío si se entregó completo. Opciones: cliente cerrado, no tiene dinero, no hizo el pedido, producto dañado, producto equivocado, precio no acordado, dirección no encontrada, fuera de horario u otro."
+      "Se elige cuando el resultado es parcial o rechazo; puede quedar vacío si se entregó completo. Las opciones son los motivos de entrega fallida y devolución del catálogo «Incidencias y motivos»."
      ],
      [
       "Forma de pago",

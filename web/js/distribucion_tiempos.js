@@ -26,7 +26,7 @@
     const ctx = montar(cont, { titulo: 'Tiempos de recorrido', icono: 'ti-clock-pin', clase: 'bk-movimientos bm-solo cx-rep dr-gl dr-tr', grupo: 'Distribución y Rutas · Registros' });
     const { sb } = ctx;
     const f = { fecha: '' };
-    let B = null, rutas = [], puntos = new Map(), viajes = [], tramos = [], incs = [], actual = null, vivo = null, ocupado = '', turno = 0, reloj = null;
+    let B = null, mots = [], rutas = [], puntos = new Map(), viajes = [], tramos = [], incs = [], actual = null, vivo = null, ocupado = '', turno = 0, reloj = null;
     const ed = () => ctx.admin;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -35,6 +35,7 @@
       try {
         const [b, r, p] = await Promise.all([base(ctx), sb.from('dr_rutas').select('id, codigo, nombre, color').eq('localidad_id', ctx.sel.loc), leerTodo(() => sb.from('dr_puntos').select('id, nombre').eq('localidad_id', ctx.sel.loc).order('id'))]);
         if (mio !== turno) return;
+        mots = await D.motivos(ctx, ['RETRASO', 'DESVÍO']); if (mio !== turno) return;
         B = b; rutas = r.data || []; puntos = new Map(p.map((x) => [x.id, x]));
         if (!f.fecha) {
           const { data } = await sb.from('dr_viajes').select('fecha').eq('localidad_id', ctx.sel.loc).in('estado', ['EN RUTA', 'CERRADO']).order('fecha', { ascending: false }).limit(1);
@@ -126,7 +127,7 @@
             <td>${viva && i.estado === 'PROPUESTO' ? `<button type="button" class="boton primario-sm" data-inc="${i.id}" data-estado="CONFIRMADO">Confirmar</button> <button type="button" class="boton secundario-sm" data-inc="${i.id}" data-estado="DESCARTADO">Descartar</button>` : viva && i.estado === 'CONFIRMADO' ? `<button type="button" class="boton secundario-sm" data-inc="${i.id}" data-estado="TERMINADO">Ya terminó</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="tk-tenue">Sin incidentes registrados.</p>'}
         ${pend.length && ed() ? `<form class="dr-tr-inc" data-viaje="${actual.id}" novalidate><label class="campo"><span>Tipo</span><select name="tipo">${TIPOS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
           <label class="campo dr-tr-2"><span>Tramo afectado</span><select name="tramo">${pend.map((t) => `<option value="${t.id}">${t.orden}. ${esc(nombre(t))}</option>`).join('')}</select></label>
-          <label class="campo"><span>Minutos de más</span><input type="number" name="minutos" min="1" max="600" step="1"></label><label class="campo dr-tr-2"><span>Detalle</span><input name="detalle" maxlength="200" autocomplete="off"></label>
+          <label class="campo"><span>Minutos de más</span><input type="number" name="minutos" min="1" max="600" step="1"></label><label class="campo dr-tr-2"><span>Detalle</span><input name="detalle" maxlength="200" autocomplete="off" list="dr-mot-lista"><datalist id="dr-mot-lista">${mots.map((m) => `<option value="${esc(m.nombre)}"></option>`).join('')}</datalist></label>
           <button type="submit" class="boton secundario-sm"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Agregar incidente</button></form>` : ''}</section>`;
     }
     async function hacer(clave, fn) {
