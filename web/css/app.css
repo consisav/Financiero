@@ -4819,7 +4819,7 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .clb-g3 { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
 .clb-g4 { grid-template-columns: minmax(130px, 1fr) minmax(140px, 1fr) minmax(150px, 1.1fr) minmax(80px, .5fr) minmax(240px, 2.6fr); }
 .clb-g5 { grid-template-columns: minmax(150px, 1.1fr) minmax(90px, .6fr) minmax(140px, 1fr) minmax(180px, 1.4fr) minmax(220px, 2fr); }
-.clb-chk { align-self: center; white-space: nowrap; font-size: 13px; padding-top: 14px; }
+.clb-chk { align-self: end; display: grid; gap: 6px; padding-bottom: 2px; white-space: nowrap; font-size: 13px; }
 .clb-credito { flex-basis: 360px !important; gap: 6px !important; justify-content: flex-start !important; }
 .clb-cred-tit { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1f7a45; display: inline-flex; gap: 5px; align-items: center; }
 .clb-cred-g { display: grid; grid-template-columns: 1.1fr .6fr 1.1fr; gap: 6px; }

@@ -52,10 +52,13 @@
         `<button type="button" class="boton secundario-sm" data-accion="listado"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
          ${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo cliente</button>' : ''}`);
     }
+    let conRuta = false;
     async function iniciar() {
       if (!(await ctx.cargarBase())) return;
       const prueba = await sb.from('clientes').select('id').limit(1);
       if (prueba.error) { ctx.espacio.innerHTML = `<section class="panel"><p class="vacio">${/clientes/.test(prueba.error.message) ? 'Falta instalar el script 60 (clientes) en Supabase.' : esc(prueba.error.message)}</p></section>`; return; }
+      // «Aplica Ruta» sale cuando ya está instalado el script 628.
+      conRuta = !(await sb.from('clientes').select('aplica_ruta').limit(1)).error;
       const { data } = await sb.from('paises').select('id, nombre, iso2').eq('activo', true).order('nombre');
       paises = data || [];
       pintarFiltros();
@@ -107,7 +110,7 @@
       if (!c && !nuevo) { ctx.pDet.innerHTML = ctx.vacio(ctx.admin ? 'Elige un cliente o crea uno nuevo.' : 'Elige un cliente.', 'ti-users'); return; }
       const dis = ctx.admin ? '' : 'disabled';
       const gt = paises.find((p) => p.iso2 === 'GT') || paises[0];
-      const v = v0 || (c ? { ...c } : base ? { ...base } : { tipo_documento: 'NIT', estado: 'ACTIVO', tipo_cliente: 'LOCAL', modo_entrega: 'OFICINA', aplicar_detalle: true, forma_pago: 'CONTADO', dias_credito: 0, monto_credito: 0, pais_id: gt?.id || null });
+      const v = v0 || (c ? { ...c } : base ? { ...base } : { tipo_documento: 'NIT', estado: 'ACTIVO', tipo_cliente: 'LOCAL', modo_entrega: 'OFICINA', aplicar_detalle: true, aplica_ruta: true, forma_pago: 'CONTADO', dias_credito: 0, monto_credito: 0, pais_id: gt?.id || null });
       const disCred = !ctx.admin || (c && !credito) ? 'disabled' : '';
       const sel = (name, ops, val, extra = '') => `<select name="${name}" ${dis} ${extra}>${ops}</select>`;
       const opt = (l, id, txt = (x) => `${x.codigo} · ${esc(x.nombre)}`) => `<option value="">—</option>${l.filter((x) => x.activo !== false && (x.estado === undefined || x.estado === 'ACTIVO') || x.id === id).map((x) => `<option value="${x.id}" ${x.id === id ? 'selected' : ''}>${txt(x)}</option>`).join('')}`;
@@ -157,7 +160,10 @@
                   <label class="campo"><span>Tipo de precio</span>${sel('tipo_precio_id', opt(precios, v.tipo_precio_id))}</label>
                   <label class="campo"><span>Bodega</span>${sel('bodega_id', opt(bodegas, v.bodega_id))}</label>
                   <label class="campo"><span>Modo de entrega</span>${sel('modo_entrega', ENTREGAS.map((e) => `<option ${v.modo_entrega === e ? 'selected' : ''}>${e}</option>`).join(''))}</label>
-                  <label class="pc-check clb-chk"><input type="checkbox" name="aplicar_detalle" ${v.aplicar_detalle ? 'checked' : ''} ${dis}> Aplicar detalle</label>
+                  <div class="clb-chk">
+                    <label class="pc-check"><input type="checkbox" name="aplicar_detalle" ${v.aplicar_detalle ? 'checked' : ''} ${dis}> Aplicar detalle</label>
+                    ${conRuta ? `<label class="pc-check"><input type="checkbox" name="aplica_ruta" ${v.aplica_ruta !== false ? 'checked' : ''} ${dis}> Aplica Ruta</label>` : ''}
+                  </div>
                 </div>
               </div>
               <div class="dpb-valor clb-credito ${credito ? 'cl-editando' : ''}">
@@ -214,6 +220,7 @@
         estado: el.estado.value, tipo_cliente: el.tipo_cliente.value, contacto: t('contacto'), telefono: t('telefono'), correo: t('correo'),
         vendedor_id: id('vendedor_id'), tipo_precio_id: id('tipo_precio_id'), bodega_id: id('bodega_id'), modo_entrega: el.modo_entrega.value,
         aplicar_detalle: el.aplicar_detalle ? el.aplicar_detalle.checked : (actual?.aplicar_detalle ?? true),
+        ...(el.aplica_ruta ? { aplica_ruta: el.aplica_ruta.checked } : {}),
         pais_id: id('pais_id'), departamento_id: id('departamento_id'), municipio_id: id('municipio_id'), codigo_postal: t('codigo_postal'), direccion: t('direccion'),
         forma_pago: el.forma_pago.value, dias_credito: Number(el.dias_credito.value) || 0, monto_credito: Number(el.monto_credito.value) || 0,
         exp_pais_id: id('exp_pais_id'), exp_incoterm: t('exp_incoterm'), exp_codigo_comprador: t('exp_codigo_comprador'), exp_consignatario: t('exp_consignatario'), exp_direccion: t('exp_direccion')
@@ -266,8 +273,8 @@
       if (!lista.length) return window.FIN.aviso('No hay clientes con esos filtros');
       const emp = ctx.localidad(ctx.sel.loc);
       const nom = (l, id) => l.find((x) => x.id === id)?.nombre || '';
-      const cab = ['Cliente', 'Tipo doc.', 'Documento', 'Nombre', 'Razón social', 'Tipo', 'Contacto', 'Teléfono', 'Correo', 'Vendedor', 'Forma de pago', 'Días', 'Monto máximo', 'Estado'];
-      const datos = lista.map((c) => [c.codigo, c.tipo_documento, c.documento, c.nombre, c.razon_social, c.tipo_cliente, c.contacto, c.telefono, c.correo, nom(vendedores, c.vendedor_id), c.forma_pago, c.dias_credito || '', c.forma_pago === 'CRÉDITO' ? fmt.monto(c.monto_credito) : '', c.estado]);
+      const cab = ['Cliente', 'Tipo doc.', 'Documento', 'Nombre', 'Razón social', 'Tipo', 'Contacto', 'Teléfono', 'Correo', 'Vendedor', ...(conRuta ? ['Aplica Ruta'] : []), 'Forma de pago', 'Días', 'Monto máximo', 'Estado'];
+      const datos = lista.map((c) => [c.codigo, c.tipo_documento, c.documento, c.nombre, c.razon_social, c.tipo_cliente, c.contacto, c.telefono, c.correo, nom(vendedores, c.vendedor_id), ...(conRuta ? [c.aplica_ruta === false ? 'No' : 'Sí'] : []), c.forma_pago, c.dias_credito || '', c.forma_pago === 'CRÉDITO' ? fmt.monto(c.monto_credito) : '', c.estado]);
       if (f.formato === 'EXCEL') return window.COMPRAS_CAT.descargarCsv(`clientes_${emp?.codigo || ''}_${fmt.hoy()}.csv`, [cab, ...datos]);
       imprimir('Listado de clientes', `<h1>Listado de clientes</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${lista.length} clientes${f.estado ? ` · ${esc(f.estado)}` : ''}${f.tipo ? ` · ${esc(f.tipo)}` : ''}</h2>
         <table><thead><tr>${cab.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${datos.map((d) => `<tr>${d.map((x) => `<td>${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);

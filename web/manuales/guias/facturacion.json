@@ -12,7 +12,7 @@
    "Presiona «Nuevo cliente» (deja «Cliente» vacío para que el número sea automático).",
    "Elige el «Tipo de documento» (NIT, CUI (DPI), Pasaporte, Extranjero o Consumidor final) y escribe el «Documento *»: junto al rótulo aparece «· NIT válido» o «· revisa el dígito verificador» (NIT) y «· CUI de 13 dígitos» o «· el CUI lleva 13 dígitos» (CUI). Con Consumidor final el documento queda fijo en «CF».",
    "Escribe «Nombre del cliente *», «Razón social», «Contacto», «Teléfono» y «Correo electrónico» (a donde llega la factura electrónica); elige «Estado» y «Tipo de cliente».",
-   "En Comercial elige el «Vendedor», el «Tipo de precio» (lista de precios que se aplicará), la «Bodega» y el «Modo de entrega», y marca «Aplicar detalle» si corresponde.",
+   "En Comercial elige el «Vendedor», el «Tipo de precio» (lista de precios que se aplicará), la «Bodega» y el «Modo de entrega», y marca «Aplicar detalle» si corresponde. «Aplica Ruta» indica si al cliente se le entrega en las rutas de distribución; viene marcada.",
    "En Crédito elige la «Forma de pago» (CONTADO o CRÉDITO), los «Días» y el «Monto máximo Q» (al crear el cliente).",
    "Llena la ubicación: «País», «Departamento», «Municipio», «Cód. postal» (se propone con el municipio) y «Dirección».",
    "Si exporta, en la pestaña «Datos de exportación» llena país de destino, Incoterm, código del comprador, consignatario y dirección en el exterior.",
@@ -284,6 +284,12 @@
       "Casilla",
       "Marcada",
       "Indica si al cliente se le aplica el detalle en sus documentos."
+     ],
+     [
+      "Aplica Ruta",
+      "Casilla",
+      "Marcada",
+      "Indica si al cliente se le entrega en las rutas de distribución."
      ]
     ]
    },
