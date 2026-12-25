@@ -651,7 +651,8 @@
   "puntos": [
    "Personal de los vehículos: pilotos, ayudantes, vendedores y supervisores, con su licencia, teléfono, vehículo asignado y comisión.",
    "Cada rutero se liga a su «Usuario del sistema»: al entrar desde el celular a «Entregas (celular)» ve solo los viajes donde es piloto o ayudante.",
-   "Puede ligarse al «Empleado (Nóminas)»; si el DPI está vacío se toma del empleado. La licencia en ámbar vence en menos de 30 días."
+   "Puede ligarse al «Empleado (Nóminas)»; si el DPI está vacío se toma del empleado. La licencia en ámbar vence en menos de 30 días.",
+   "La tabla está arriba y la ficha del elegido debajo, en bloques. La franja muestra su vehículo, turno y vencimiento de licencia, con «Eliminar» y «Guardar»."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Ruteros y pilotos y elige la «Empresa» ({empresa}).",
@@ -945,12 +946,13 @@
   "puntos": [
    "Lugares donde se entrega a cada cliente (un cliente puede tener varios), con dirección, referencia, zona, contacto, uno o dos horarios de recepción, minutos de descarga, tipo de acceso y prioridad.",
    "La ubicación se toma con el celular en el lugar («Tomar ubicación aquí») o con un clic en el mapa; sin ubicación, la ruta los coloca al final ordenados por zona.",
-   "Cualquier usuario activo puede georreferenciar (también el rutero); la primera entrega a un punto sin ubicación lo deja ubicado si el GPS tiene precisión de 60 m o mejor."
+   "Cualquier usuario activo puede georreferenciar (también el rutero); la primera entrega a un punto sin ubicación lo deja ubicado si el GPS tiene precisión de 60 m o mejor.",
+   "La tabla está arriba y la ficha del punto elegido debajo, en bloques, con el mapa a la derecha. La franja muestra horarios de recepción, minutos de descarga y prioridad, con «Eliminar» y «Guardar»."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Puntos de entrega y georreferencia y elige la «Empresa» ({empresa}).",
    "La primera vez presiona «Desde clientes» y confirma: crea un punto por cada cliente activo que aún no tiene, con su dirección, contacto y teléfono. No incluye a los que tienen desmarcado «Aplica Ruta» en su ficha.",
-   "Revisa los indicadores: Puntos de entrega, Georreferenciados y Sin ubicación.",
+   "Revisa los indicadores: Puntos, Con ubicación y Sin ubicación.",
    "Para uno nuevo presiona «Nuevo», elige el «Cliente» y escribe el «Nombre del punto *» (si lo dejas vacío toma el nombre del cliente).",
    "Escribe «Dirección», «Referencia» (por ejemplo «Frente al parque, portón verde»), el «Departamento», el «Municipio» y la «Zona».",
    "Elige la «Zona de distribución» del catálogo de Zonas y sectores.",
@@ -1007,13 +1009,13 @@
     "grupo": "Indicadores",
     "filas": [
      [
-      "Puntos de entrega",
+      "Puntos",
       "Indicador",
       "120",
       "Total del catálogo."
      ],
      [
-      "Georreferenciados",
+      "Con ubicación",
       "Indicador",
       "104 de 120",
       "Con latitud y longitud."

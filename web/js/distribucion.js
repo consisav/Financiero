@@ -158,7 +158,7 @@
   // ---------------- Catálogo genérico: lista + ficha ----------------
   // op: { titulo, icono, tabla, ayuda, orden, campos: [{ k, t, tipo, req, max, opciones(B, x), ancho, def, ayuda }], columnas: [[titulo, fn(x, B)]],
   //       mapa: true pone extraFicha (el mapa) debajo de la lista, más grande que dentro de la ficha.
-  //       bloques: true pone la lista arriba a todo lo ancho y la ficha debajo: franja con los datos clave (resumen(x)) y los botones, y las secciones en 3 columnas.
+  //       bloques: true pone la lista arriba a todo lo ancho y la ficha debajo: franja con los datos clave (resumen(x)) y los botones, y las secciones en 3 columnas (cols: 2 campos por fila, ancho: 2 columnas); con mapa, este va en la tercera columna.
   //       script: { n, campo } oculta los campos con n: true mientras falte ese script; tipo 'multi': varias casillas (columna de arreglo).
   //       buscar(x, B), nuevo(B), antes(datos, B) (valida/ajusta), extraFicha(x, B, ed), alPintar(ctx, x, B), acciones(x, B, ed) }
   function catalogo(cont, op) {
@@ -215,15 +215,16 @@
         <p class="pr-guia"${bk && !sinScript ? ' hidden' : ''}><i class="ti ti-info-circle" aria-hidden="true"></i> ${bk ? '' : op.ayuda}${sinScript ? ` <b class="dr-ambar">Falta instalar el script ${op.script.n} para ver todos los datos.</b>` : ''}</p>
         ${kpis && !bk ? `<div class="ec-kpis">${kpis}</div>` : ''}
         <div class="dr-cat-g">
-          ${op.mapa ? '<div class="dr-izq">' : ''}<div class="pc-lineas cx-tabla iv-tabla pr-tabla dr-lista"><table><thead><tr>${op.columnas.map(([t, , cls]) => `<th${cls === 'num' ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead>
+          ${op.mapa && !bk ? '<div class="dr-izq">' : ''}<div class="pc-lineas cx-tabla iv-tabla pr-tabla dr-lista"><table><thead><tr>${op.columnas.map(([t, , cls]) => `<th${cls === 'num' ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead>
             <tbody>${ls.map((y) => `<tr data-id="${y.id}" class="dr-fila${y.id === actual?.id && !nuevo ? ' actual' : ''}${activo(y) ? '' : ' dr-inactivo'}">${op.columnas.map(([, fn, cls]) => `<td class="${cls || ''}">${fn(y, B)}</td>`).join('')}</tr>`).join('')
-              || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : nuevo && op.sugerirVacio ? op.sugerirVacio : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>${op.mapa ? `<div class="dr-izq-mapa">${x ? op.extraFicha(x, B, ed(), nuevo) : ''}</div></div>` : ''}
+              || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : nuevo && op.sugerirVacio ? op.sugerirVacio : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>${op.mapa && !bk ? `<div class="dr-izq-mapa">${x ? op.extraFicha(x, B, ed(), nuevo) : ''}</div></div>` : ''}
           <form class="dr-ficha" novalidate>${x ? `
-            <div class="cl-banda">${op.secciones ? `<i class="ti ${op.icono}" aria-hidden="true"></i>` : ''}<span>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</span>${op.chip ? op.chip(x) : ''}${bk ? `${nuevo || !op.resumen ? '<span class="dr-esp"></span>' : op.resumen(x)}${acciones}` : ''}</div>
-            ${bk ? '<p class="modal-error tk-error" role="alert"></p><div class="dr-bloq-s">' : ''}
-            ${op.secciones ? op.secciones.filter((g) => !(g.n && sinScript)).map((g) => `<fieldset class="dr-sec${g.cols === 2 ? ' dr-sec-2' : ''}"><legend><i class="ti ${g.icono}" aria-hidden="true"></i> ${g.t}</legend><div class="dr-sec-g">${g.campos.map((k) => (typeof k === 'function' ? k(x, B) : campo(op.campos.find((c) => c.k === k), x))).join('')}</div></fieldset>`).join('')
+            <div class="cl-banda">${op.secciones ? `<i class="ti ${op.icono}" aria-hidden="true"></i>` : ''}<span>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</span>${op.chip ? op.chip(x) : ''}${bk ? `${nuevo || !op.resumen ? '<span class="dr-esp"></span>' : op.resumen(x, B)}${acciones}` : ''}</div>
+            ${bk ? '<p class="modal-error tk-error" role="alert"></p><div class="dr-bloq-s' + (op.mapa ? ' dr-bloq-cm' : '') + '">' : ''}
+            ${op.secciones ? op.secciones.filter((g) => !(g.n && sinScript)).map((g) => `<fieldset class="dr-sec${g.cols === 2 ? ' dr-sec-2' : ''}${g.ancho ? ' dr-sec-a2' : ''}"><legend><i class="ti ${g.icono}" aria-hidden="true"></i> ${g.t}</legend><div class="dr-sec-g">${g.campos.map((k) => (typeof k === 'function' ? k(x, B) : campo(op.campos.find((c) => c.k === k), x))).join('')}</div></fieldset>`).join('')
               : `<div class="dr-campos">${op.campos.map((c) => campo(c, x)).join('')}</div>`}
             ${op.extraFicha && !op.mapa ? op.extraFicha(x, B, ed(), nuevo) : ''}
+            ${bk && op.mapa ? `<fieldset class="dr-sec dr-bloq-mapa"><legend><i class="ti ti-map-2" aria-hidden="true"></i> Ubicación en el mapa</legend>${op.extraFicha(x, B, ed(), nuevo)}</fieldset>` : ''}
             ${bk ? '</div>' : `<p class="modal-error tk-error" role="alert"></p>${acciones}`}`
             : `<p class="ck-elige"><i class="ti ${op.icono}" aria-hidden="true"></i> Elige un registro de la lista${ed() ? ' o crea uno nuevo' : ''}.</p>`}</form>
         </div></div>`;
@@ -490,6 +491,9 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
   });
 
   // ---------------- Vehículos ----------------
+  const dato = (t, v) => `<span class="dr-dato"><small>${t}</small><b>${v || '—'}</b></span>`;
+  const meta = (t) => `<span class="dr-bloq-m">${esc(t)}</span><span class="dr-esp"></span>`;
+  const chipAct = (x) => `<span class="dr-chip${x.activo === false ? ' dr-chip-inactivo' : ''}">${x.activo === false ? 'INACTIVO' : 'ACTIVO'}</span>`;
   const chipVeh = (x) => `<span class="dr-chip dr-chip-${String(x.estado || 'ACTIVO').toLowerCase()}">${esc(x.estado || 'ACTIVO')}</span>`;
   // Kilómetros que faltan para el próximo servicio.
   const faltan = (x) => num(x.proximo_servicio_km) - num(x.km_actual);
@@ -497,7 +501,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
     titulo: 'Vehículos de distribución', singular: 'vehículo', icono: 'ti-truck', tabla: 'dr_vehiculos', campoEstado: 'estado', bloques: true, script: { n: 632, campo: 'costo_km' },
     ayuda: 'Cada vehículo tiene su <b>bodega móvil</b> (se crea sola como «VEHÍCULO + placa»): el despacho traslada ahí lo cargado y el cierre regresa lo que no se entregó. Las fechas en ámbar vencen en menos de 30 días.',
     titular: (x) => `${x.codigo} · ${x.placa}`,
-    resumen: (x) => { const d = (t, v) => `<span class="dr-dato"><small>${t}</small><b>${v || '—'}</b></span>`, f = faltan(x);
+    resumen: (x) => { const d = dato, f = faltan(x);
       return `<span class="dr-bloq-m">${esc([x.tipo, [x.marca, x.modelo, x.anio].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}</span><span class="dr-esp"></span>${d('Próximo servicio', num(x.proximo_servicio_km) ? `<span class="${f <= 0 ? 'pc-rojo' : f < 1000 ? 'dr-ambar' : ''}">${f <= 0 ? 'Vencido' : `${cant(f)} km`}</span>` : '')}${d('Seguro vence', vence(x.seguro_vence))}${d('Tarjeta vence', vence(x.circulacion_vence))}`; },
     kpis: (fs) => [['Vehículos', fs.length], ['Activos', fs.filter((x) => x.estado === 'ACTIVO').length], ['En taller', fs.filter((x) => x.estado === 'TALLER').length, fs.some((x) => x.estado === 'TALLER') ? 'ec-alerta' : ''],
       ['Docs. por vencer', fs.filter((x) => [x.seguro_vence, x.circulacion_vence].some((f) => f && (new Date(`${f}T12:00:00`) - new Date()) / 864e5 < 30)).length]],
@@ -548,11 +552,14 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
   window.PANTALLAS['dr-ruteros'] = (cont) => {
     let usuarios = [], empleados = [];
     catalogo(cont, {
-      titulo: 'Ruteros y pilotos', singular: 'rutero', icono: 'ti-steering-wheel', tabla: 'dr_ruteros', orden: 'nombre', script: { n: 632, campo: 'habilidades' },
+      titulo: 'Ruteros y pilotos', singular: 'rutero', icono: 'ti-steering-wheel', tabla: 'dr_ruteros', orden: 'nombre', bloques: true, script: { n: 632, campo: 'habilidades' },
       ayuda: 'Personal de los vehículos. Liga a cada uno con su <b>usuario del sistema</b>: al entrar desde su celular a «Entregas (celular)» verá solo sus viajes del día. La licencia en ámbar vence en menos de 30 días.',
       columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Nombre', (x) => esc(x.nombre)], ['Rol', (x) => esc(x.rol)], ['Teléfono', (x) => esc(x.telefono || '')], ['Turno', (x) => esc(horario(x.turno_desde, x.turno_hasta))],
         ['Licencia', (x) => esc([x.licencia_tipo, x.licencia_numero].filter(Boolean).join(' · '))], ['Vence', (x) => vence(x.licencia_vence)],
         ['Vehículo', (x, B) => esc(B.vehiculos.find((v) => v.id === x.vehiculo_id)?.placa || '')], ['Usuario', (x) => esc(usuarios.find((u) => u.id === x.perfil_id)?.usuario || '—')]],
+      kpis: (fs) => { const s = fs.filter((x) => x.activo !== false && !x.perfil_id).length, v = fs.filter((x) => x.activo !== false && x.licencia_vence && (new Date(`${x.licencia_vence}T12:00:00`) - new Date()) / 864e5 < 30).length;
+        return [['Personal', fs.length], ['Activos', fs.filter((x) => x.activo !== false).length], ['Licencias por vencer', v, v ? 'ec-alerta' : ''], ['Sin usuario', s, s ? 'ec-alerta' : '']]; },
+      resumen: (x, B) => `${meta([x.rol, x.telefono].filter(Boolean).join(' · '))}${dato('Vehículo', esc(B.vehiculos.find((v) => v.id === x.vehiculo_id)?.placa || ''))}${dato('Turno', esc(horario(x.turno_desde, x.turno_hasta)))}${dato('Licencia vence', vence(x.licencia_vence))}`,
       buscar: (x) => `${x.codigo} ${x.nombre} ${x.rol} ${x.dpi || ''}`,
       nuevo: (B, fs) => ({ codigo: `R${String(fs.length + 1).padStart(2, '0')}`, rol: 'PILOTO', activo: true }),
       campos: [{ k: 'codigo', t: 'Código', req: true, max: 12 }, { k: 'nombre', t: 'Nombre completo', req: true, max: 120, ancho: 'dr-2' },
@@ -567,12 +574,13 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
         { k: 'turno_desde', t: 'Turno desde', tipo: 'hora', n: true }, { k: 'turno_hasta', t: 'Turno hasta', tipo: 'hora', n: true },
         { k: 'habilidades', t: 'Habilidades especiales', tipo: 'multi', texto: true, n: true, ancho: 'dr-4', opciones: (_, x) => [...new Set(['MATERIALES PELIGROSOS', 'CADENA DE FRÍO', 'CARGA PESADA', 'MONTACARGAS', 'MANEJO DE EFECTIVO', 'PRIMEROS AUXILIOS', ...(x?.habilidades || [])])].map((h) => [h, h]) },
         { k: 'zonas_ids', t: 'Zonas en las que reparte', tipo: 'multi', n: true, ancho: 'dr-4', sin: 'Crea primero las zonas en «Zonas y sectores».', opciones: (B, x) => B.zonas.filter((z) => z.activo !== false || (x?.zonas_ids || []).includes(z.id)).map((z) => [z.id, z.nombre]) }],
-      chip: (x) => `<span class="dr-chip${x.activo === false ? ' dr-chip-inactivo' : ''}">${x.activo === false ? 'INACTIVO' : 'ACTIVO'}</span>`,
+      chip: chipAct,
       secciones: [
-        { t: 'Identificación', icono: 'ti-id', campos: ['codigo', 'nombre', 'rol', 'empleado_id', 'perfil_id', 'dpi', 'telefono', 'comision_pct', 'activo'] },
-        { t: 'Licencia y vehículo', icono: 'ti-license', campos: ['licencia_tipo', 'licencia_numero', 'licencia_vence', 'vehiculo_id'] },
-        { t: 'Turno y habilidades', icono: 'ti-clock-hour-8', n: true, campos: ['turno_desde', 'turno_hasta', 'habilidades'] },
-        { t: 'Zonas asignadas', icono: 'ti-map-2', n: true, campos: ['zonas_ids'] }],
+        { t: 'Identificación', icono: 'ti-id', campos: ['codigo', 'nombre', 'rol', 'dpi', 'telefono', 'comision_pct', 'activo'] },
+        { t: 'Empleado y usuario', icono: 'ti-user-check', cols: 2, campos: ['empleado_id', 'perfil_id'] },
+        { t: 'Licencia y vehículo', icono: 'ti-license', cols: 2, campos: ['licencia_tipo', 'licencia_numero', 'licencia_vence', 'vehiculo_id'] },
+        { t: 'Turno y habilidades', icono: 'ti-clock-hour-8', cols: 2, n: true, campos: ['turno_desde', 'turno_hasta', 'habilidades'] },
+        { t: 'Zonas asignadas', icono: 'ti-map-2', ancho: 2, n: true, campos: ['zonas_ids'] }],
       antes: (d) => { if ('turno_desde' in d) parHoras(d, 'turno_desde', 'turno_hasta', 'Turno'); if (d.empleado_id) { const e = empleados.find((x) => x.id === d.empleado_id); if (e && !d.dpi) d.dpi = e.dpi || null; } },
       // Usuarios y empleados de la empresa para las listas.
       alCargar: async (c) => {
@@ -588,20 +596,22 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
   window.PANTALLAS['dr-puntos'] = (cont) => {
     let clientes = [], excluidos = new Set();
     catalogo(cont, {
-      titulo: 'Puntos de entrega y georreferencia', singular: 'punto de entrega', icono: 'ti-map-pin', tabla: 'dr_puntos', orden: 'nombre', editaUsuario: true, mapa: true, script: { n: 632, campo: 'prioridad' },
+      titulo: 'Puntos de entrega y georreferencia', singular: 'punto de entrega', icono: 'ti-map-pin', tabla: 'dr_puntos', orden: 'nombre', editaUsuario: true, bloques: true, mapa: true, script: { n: 632, campo: 'prioridad' },
       ayuda: 'Lugares donde se entrega a cada cliente (uno puede tener varios). La ubicación se toma con el celular en el lugar («Tomar ubicación aquí») o se marca con un clic en el mapa. Sin ubicación, la ruta los ordena por zona.',
       titular: (x) => x.nombre,
-      kpis: (fs) => { const g = fs.filter(conGps).length; return [['Puntos de entrega', fs.length], ['Georreferenciados', `${g} de ${fs.length}`, g === fs.length ? 'ec-fin' : ''], ['Sin ubicación', fs.length - g, fs.length - g ? 'ec-alerta' : '']]; },
+      kpis: (fs) => { const g = fs.filter(conGps).length; return [['Puntos', fs.length], ['Con ubicación', `${g} de ${fs.length}`, g === fs.length ? 'ec-fin' : ''], ['Sin ubicación', fs.length - g, fs.length - g ? 'ec-alerta' : '']]; },
       columnas: [['Cliente / punto', (x) => esc(x.nombre)], ['GPS', (x) => (conGps(x) ? `<span class="dr-ok"><i class="ti ti-map-pin-check" aria-hidden="true"></i> ±${Math.round(num(x.precision_m)) || '?'} m</span>` : '<span class="dr-ambar"><i class="ti ti-map-pin-off" aria-hidden="true"></i> falta</span>')], ['Recibe', (x) => esc(horario(x.horario_desde, x.horario_hasta))], ['Prioridad', (x) => (x.prioridad === 'ALTA' ? '<b class="pc-rojo">ALTA</b>' : esc(x.prioridad || ''))],
         ['Dirección', (x) => esc(x.direccion || '')], ['Municipio', (x, B) => esc(nomMuni(B, x.municipio_id))], ['Zona', (x, B) => esc(B.zonas.find((z) => z.id === x.zona_id)?.nombre || x.zona || '')],
         ['Referencia', (x) => esc(x.referencia || '')]],
+      chip: chipAct,
+      resumen: (x, B) => `${meta([x.direccion, nomMuni(B, x.municipio_id)].filter(Boolean).join(' · '))}${dato('Recibe', esc([horario(x.horario_desde, x.horario_hasta), horario(x.horario2_desde, x.horario2_hasta)].filter(Boolean).join(' y ')))}${dato('Descarga', `${num(x.servicio_min ?? 10)} min`)}${dato('Prioridad', x.prioridad === 'ALTA' ? '<span class="pc-rojo">ALTA</span>' : esc(x.prioridad || ''))}`,
       buscar: (x) => `${x.nombre} ${x.direccion || ''} ${x.zona || ''} ${x.contacto || ''}`,
       nuevo: (B) => ({ activo: true, servicio_min: 10, prioridad: 'MEDIA', ...guatemala(B) }),
       botones: (ed) => (ed ? '<button type="button" class="boton secundario-sm" data-accion="importar" title="Crea un punto de entrega por cada cliente activo que aún no tiene"><i class="ti ti-users-plus" aria-hidden="true"></i> Desde clientes</button>' : ''),
       campos: [{ k: 'cliente_id', t: 'Cliente', tipo: 'select', opciones: (_, x) => clientes.filter((c) => !excluidos.has(c.id) || c.id === x?.cliente_id).map((c) => [c.id, `${c.codigo} · ${c.nombre}`]), ancho: 'dr-2' },
         { k: 'nombre', t: 'Nombre del punto', req: true, max: 150, ancho: 'dr-2' }, { k: 'direccion', t: 'Dirección', max: 250, ancho: 'dr-2' }, { k: 'referencia', t: 'Referencia', max: 200, ph: 'Frente al parque, portón verde', ancho: 'dr-2' },
-        { k: 'departamento_id', t: 'Departamento', tipo: 'select', opciones: deptoOps }, { k: 'municipio_id', t: 'Municipio', tipo: 'select', opciones: muniOps }, { k: 'zona', t: 'Zona', max: 30, ph: '7' },
-        { k: 'zona_id', t: 'Zona de distribución', tipo: 'select', opciones: (B) => B.zonas.map((z) => [z.id, `${z.codigo} · ${z.nombre}`]) },
+        { k: 'departamento_id', t: 'Departamento', tipo: 'select', opciones: deptoOps, ancho: 'dr-2' }, { k: 'municipio_id', t: 'Municipio', tipo: 'select', opciones: muniOps, ancho: 'dr-2' }, { k: 'zona', t: 'Zona', max: 30, ph: '7', ancho: 'dr-2' },
+        { k: 'zona_id', t: 'Zona de distribución', tipo: 'select', opciones: (B) => B.zonas.map((z) => [z.id, `${z.codigo} · ${z.nombre}`]), ancho: 'dr-2' },
         { k: 'latitud', t: 'Latitud', tipo: 'numero', nulo: true }, { k: 'longitud', t: 'Longitud', tipo: 'numero', nulo: true },
         { k: 'contacto', t: 'Contacto', max: 80 }, { k: 'telefono', t: 'Teléfono', max: 30 },
         { k: 'horario_desde', t: 'Recibe desde', tipo: 'hora' }, { k: 'horario_hasta', t: 'Recibe hasta', tipo: 'hora' }, { k: 'servicio_min', t: 'Minutos de descarga', tipo: 'numero', def: 10, ayuda: 'Tiempo promedio para descargar y entregar; se usa al calcular el tiempo de la ruta.' },
@@ -612,7 +622,7 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
       secciones: [
         { t: 'Cliente y lugar', icono: 'ti-map-pin', campos: ['cliente_id', 'nombre', 'direccion', 'referencia', 'departamento_id', 'municipio_id', 'zona', 'zona_id'] },
         { t: 'Recepción', icono: 'ti-clock', campos: ['horario_desde', 'horario_hasta', 'horario2_desde', 'horario2_hasta', 'servicio_min', 'tipo_acceso', 'prioridad', 'activo'] },
-        { t: 'Contacto y coordenadas', icono: 'ti-gps', campos: ['contacto', 'telefono', 'latitud', 'longitud'] }],
+        { t: 'Contacto y coordenadas', icono: 'ti-gps', ancho: 2, campos: ['contacto', 'telefono', 'latitud', 'longitud'] }],
       cascada: (form, B) => cascadaGeo(form, B),
       alCargar: async (c) => { excluidos = await sinRuta(c); clientes = await leerTodo(() => c.sb.from('clientes').select('id, codigo, nombre, direccion, departamento_id, municipio_id, contacto, telefono, estado').eq('localidad_id', c.sel.loc).order('nombre')).catch(() => []); },
       extraFicha: (x, B, ed) => `<div class="dr-geo">${ed ? `<button type="button" class="boton secundario-sm" data-accion="aqui"><i class="ti ti-current-location" aria-hidden="true"></i> Tomar ubicación aquí</button>

@@ -11207,3 +11207,9 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 @media (max-width: 1099px) { .dr-bloq .dr-cat-c > .dr-cat-g { flex: none; overflow: visible; } .dr-bloq .dr-cat-g > .dr-lista { max-height: 40vh; } }
 @media (max-width: 900px) { .dr-bloq { grid-template-columns: minmax(0, 1fr); } .dr-bloq .oc-extra { flex-wrap: wrap; min-width: 0; } .dr-bloq-s { grid-template-columns: minmax(0, 1fr); } .dr-bloq .bk-filtros .dr-bloq-k { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .dr-bloq .dr-lista td { max-width: none; } .dr-bloq .cl-banda .dr-esp { display: none; } .dr-bloq .cl-banda .dr-ficha-acc { width: 100%; } }
 @media (max-width: 700px) { .dr-bloq .dr-sec-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Bloques anchos y con mapa (Ruteros y Puntos de entrega) */
+.dr-bloq-s > .dr-sec-a2 { grid-column: span 2; } .dr-bloq .dr-lista td { max-width: 260px; }
+.dr-bloq-cm > .dr-bloq-mapa { grid-column: 3; grid-row: 1 / span 2; } .dr-bloq-mapa .dr-geo { clear: both; margin: 0 0 8px; } .dr-bloq-mapa .dr-mapa-ficha { flex: 1 1 0; height: auto; min-height: 220px; }
+.dr-bloq .dr-multi { max-height: 112px; padding: 7px 10px; gap: 5px 14px; }
+@media (max-width: 1299px) { .dr-bloq-cm > .dr-bloq-mapa { grid-column: 1 / -1; grid-row: auto; } }
+@media (max-width: 900px) { .dr-bloq-s > .dr-sec-a2 { grid-column: auto; } .dr-bloq-cm > .dr-bloq-mapa { order: -1; } .dr-bloq .dr-multi { max-height: none; } }
