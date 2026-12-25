@@ -8,7 +8,7 @@
 
   // ---------------- Piezas ----------------
   // Letrero con el logo: se llena en marca().
-  const logo = (x, y, w, h, r = 10, fondo = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fondo}"/><foreignObject x="${x + w * 0.05}" y="${y + h * 0.08}" width="${w * 0.9}" height="${h * 0.84}"><div xmlns="http://www.w3.org/1999/xhtml" class="po-logo" style="font-size:${Math.min(h * 0.3, w * 0.1).toFixed(1)}px"></div></foreignObject>`;
+  const logo = (x, y, w, h, r = 10, fondo = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fondo}"/><foreignObject x="${x + w * 0.05}" y="${y + h * 0.08}" width="${w * 0.9}" height="${h * 0.84}"><div xmlns="http://www.w3.org/1999/xhtml" class="po-logo" style="font-size:${Math.min(h * 0.3, w * 0.1).toFixed(1)}px"></div></foreignObject></g>`;
   const letrero = (x, y, w, h) => `<rect x="${x + 5}" y="${y + 8}" width="${w}" height="${h}" rx="16" fill="#0b2440" opacity=".13"/>${logo(x, y, w, h, 16)}`;
   const ventanas = (x, y, w, h, cols, filas, c, luz) => rep(cols, (i) => rep(filas, (j) => `<rect x="${(x + (w / cols) * (i + 0.22)).toFixed(1)}" y="${(y + (h / filas) * (j + 0.24)).toFixed(1)}" width="${((w / cols) * 0.56).toFixed(1)}" height="${((h / filas) * 0.5).toFixed(1)}" rx="2" fill="${(i * 7 + j * 5) % 4 === 0 ? luz : c}"/>`));
   const TONO = [['#8fb4d8', '#c4dcf2'], ['#7ba5ce', '#bcd6ef'], ['#a2c2e1', '#d3e5f6']];
@@ -139,12 +139,17 @@
   };
 
   // ---------------- Imágenes hechas con IA ----------------
-  // img/portadas/<módulo>.jpg, de 2048 × 1152. El módulo que no está aquí usa su dibujo. logo: [x, y, ancho, alto] del letrero en blanco de la imagen.
+  // img/portadas/<módulo>.jpg, de 2048 × 1152. El módulo que no está aquí usa su dibujo. logo: [x, y, ancho, alto] del letrero en blanco de la imagen;
+  // inclinado: [caída, sesgo] cuando el letrero se ve en perspectiva.
   const FOTOS = {
     compras: { logo: [960, 70, 360, 108] },
-    nominas: { logo: [850, 140, 560, 200] }
+    nominas: { logo: [850, 140, 560, 200] },
+    'presupuesto-flujo': { logo: [940, 62, 370, 146] },
+    distribucion: { logo: [1050, 360, 330, 200] },
+    comercio: { logo: [880, 680, 400, 240] },
+    hospital: { logo: [1040, 110, 600, 270], inclinado: [-0.17, 0.1] }
   };
-  const foto = (id) => { const l = FOTOS[id].logo; return `<svg class="po-escena" viewBox="0 0 2048 1152" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><image class="po-foto" href="img/portadas/${id}.jpg" width="2048" height="1152"/>${l ? `<foreignObject x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}"><div xmlns="http://www.w3.org/1999/xhtml" class="po-logo" style="font-size:${Math.min(l[3] * 0.3, l[2] * 0.1).toFixed(1)}px"></div></foreignObject>` : ''}</svg><div class="po-velo"></div>`; };
+  const foto = (id) => { const { logo: l, inclinado: n } = FOTOS[id], cx = l && l[0] + l[2] / 2, cy = l && l[1] + l[3] / 2; return `<svg class="po-escena" viewBox="0 0 2048 1152" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><image class="po-foto" href="img/portadas/${id}.jpg" width="2048" height="1152"/>${l ? `<g${n ? ` transform="translate(${cx} ${cy}) matrix(1 ${n[0]} ${n[1]} 1 0 0) translate(${-cx} ${-cy})"` : ''}><foreignObject x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}"><div xmlns="http://www.w3.org/1999/xhtml" class="po-logo" style="font-size:${Math.min(l[3] * 0.3, l[2] * 0.1).toFixed(1)}px"></div></foreignObject>` : ''}</svg><div class="po-velo"></div>`; };
   const dibujo = (id) => `<svg class="po-escena" viewBox="0 0 1580 770" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${ESCENAS[id]()}</svg>`;
 
   // ---------------- Portada ----------------
