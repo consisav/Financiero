@@ -436,7 +436,7 @@
         const kmO = odo(v), kmR = !cerrado ? null : kmO ?? (g.length > 1 ? g.slice(1).reduce((t, x, i) => t + D.km(D.pt(g[i]), D.pt(x)), 0) : null);
         // La hora del cierre solo sirve si fue el mismo día de la salida.
         const mismo = v.regreso_en && v.salida_en && horaGt(v.regreso_en).slice(0, 5) === horaGt(v.salida_en).slice(0, 5), fin = vuelta || (cerrado && mismo ? v.regreso_en : null), minR = fin && v.salida_en ? min(v.salida_en, fin) : null;
-        const rend = num(B.vehiculos.find((x) => x.id === v.vehiculo_id)?.rendimiento_km_galon), cP = kmP != null && rend > 0 && precio > 0 ? (kmP / rend) * precio : null, cR = cerrado && num(v.combustible_valor) > 0 ? num(v.combustible_valor) : null;
+        const ve = B.vehiculos.find((x) => x.id === v.vehiculo_id), rend = num(ve?.rendimiento_km_galon), ck = num(ve?.costo_km), cP = kmP != null && rend > 0 && precio > 0 ? (kmP / rend) * precio + kmP * ck : null, cR = cerrado && num(v.combustible_valor) > 0 && (!ck || kmR != null) ? num(v.combustible_valor) + num(kmR) * ck : null;
         const fuente = [kmR == null ? '' : kmO != null ? 'Odómetro' : 'GPS', minR == null ? '' : vuelta ? 'Marca de regreso' : 'Hora de cierre'].filter(Boolean).join(' · ');
         return { v, r, km: [kmP, kmR], min: [minP, minR], q: [cP, cR], via: cerrado ? num(v.viaticos) : 0, fuente: fuente || (cerrado ? 'Sin datos reales' : 'En ruta') };
       });
@@ -450,11 +450,11 @@
       const xs = [...por(ls.map((a) => ({ ...a, k: a.r?.id || 0 })), 'k').values()].map((g) => { const k = sum('km', g), m = sum('min', g), q = sum('q', g); return { cod: g[0].r?.codigo || 'Sin ruta', kp: k.p, kr: k.r, mp: m.p / 60, mr: m.r / 60, qp: q.p, qr: q.r }; }), de = (k) => xs.filter((x) => x[k + 'p'] || x[k + 'r']).sort((a, b) => b[k + 'p'] - a[k + 'p']);
       const malo = (t, tipo, w) => ({ ...col(t, tipo, w), excesoMalo: true }), kp = (t, s, txt) => [t, s.n ? `${txt(s.p)} → ${txt(s.r)}` : '—'];
       const R3 = { titulo: 'Planificado versus Real · Kilómetros, tiempos y costos', filas: fc,
-        kpis: [kp('Km: plan → real', S.km, (x) => cant(r2(x))), ['Desvío en km', desvio(S.km), S.km.r > S.km.p ? 'ec-alerta' : ''], kp('Tiempo: plan → real', S.min, hm), ['Desvío en tiempo', desvio(S.min), S.min.r > S.min.p ? 'ec-alerta' : ''], kp('Combustible: plan → real', S.q, (x) => `Q ${fmt.monto(x)}`), ['Desvío en costo', desvio(S.q), S.q.r > S.q.p ? 'ec-alerta' : '']],
+        kpis: [kp('Km: plan → real', S.km, (x) => cant(r2(x))), ['Desvío en km', desvio(S.km), S.km.r > S.km.p ? 'ec-alerta' : ''], kp('Tiempo: plan → real', S.min, hm), ['Desvío en tiempo', desvio(S.min), S.min.r > S.min.p ? 'ec-alerta' : ''], kp('Costo: plan → real', S.q, (x) => `Q ${fmt.monto(x)}`), ['Desvío en costo', desvio(S.q), S.q.r > S.q.p ? 'ec-alerta' : '']],
         columnas: [col('Fecha', 'texto', 10), col('Viaje', 'entero', 6), col('Ruta', 'texto', 26), col('Vehículo', 'texto', 10), col('Km plan', 'numero', 9), col('Km real', 'numero', 9), malo('Dif. km', 'numero', 9), col('Tiempo plan', 'texto', 11), col('Tiempo real', 'texto', 11), col('Dif. tiempo', 'texto', 12), col('Costo plan Q', 'monto', 11), col('Costo real Q', 'monto', 11), malo('Dif. costo Q', 'monto', 11), col('Viáticos Q', 'monto', 10), col('Fuente del dato real', 'texto', 24)],
         parametros: [precio ? `Precio por galón: Q ${fmt.monto(precio)}${num(f.precio) > 0 ? '' : ' (promedio del período)'}` : 'Precio por galón: sin dato'],
-        nota: 'Costo plan: km del algoritmo ÷ rendimiento del vehículo × precio por galón (vacío usa el promedio pagado en el período). Costo real: combustible del cierre; los viáticos van aparte. El total solo suma los viajes con plan y real.',
-        graficas: [dos('Kilómetros por ruta', de('k'), 'kp', 'kr'), dos('Horas por ruta', de('m'), 'mp', 'mr'), dos('Combustible por ruta (Q)', de('q'), 'qp', 'qr', (x) => fmt.monto(x))] };
+        nota: 'Costo plan: km del algoritmo ÷ rendimiento del vehículo × precio por galón (vacío usa el promedio pagado en el período). Costo real: combustible del cierre. Si el vehículo tiene «Costo por km», se suma en ambos según sus km; los viáticos y peajes van aparte. El total solo suma los viajes con plan y real.',
+        graficas: [dos('Kilómetros por ruta', de('k'), 'kp', 'kr'), dos('Horas por ruta', de('m'), 'mp', 'mr'), dos('Costo por ruta (Q)', de('q'), 'qp', 'qr', (x) => fmt.monto(x))] };
       return { rutas: R1, productos: R2, comparativa: R3 };
     }
   });

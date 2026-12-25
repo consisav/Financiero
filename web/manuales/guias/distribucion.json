@@ -274,7 +274,7 @@
    "Si te equivocas, usa «Quitar último punto» o «Borrar figura».",
    "Presiona «Guardar»."
   ],
-  "nota": "Las demás geocercas se ven punteadas en el mapa. Por ahora son de consulta: el cálculo de la ruta todavía no las evita ni suma los peajes."
+  "nota": "Al diseñar la ruta, el cálculo procura no pasar por zonas rojas ni restricciones y suma los peajes. Las urbanas y rurales son solo de consulta. Los cruces se estiman en línea recta entre paradas."
  },
  "dr-vehiculos": {
   "puntos": [
@@ -1306,9 +1306,10 @@
  "dr-rutas": {
   "puntos": [
    "Diseño de cada ruta: bodega de salida, vehículo, piloto, ayudante, días de visita, hora de salida y paradas (puntos de entrega) en orden, dibujadas en el mapa.",
-   "«Optimizar recorrido» ordena las paradas para recorrer la menor distancia (vecino más cercano desde la bodega y mejora 2-opt) y muestra el ahorro en km.",
+   "«Optimizar recorrido» busca el orden que tarda menos y respeta los horarios de recepción, atiende antes a los de prioridad ALTA y evita pasar por zonas rojas, restricciones viales y peajes cuando otro orden lo permite.",
    "Distancia estimada = distancia en línea recta × 1.35 (rodeo por calles). Tiempo = minutos de cada tramo (los de la IA si ya se calcularon; si no, a 25 km/h) + los minutos de servicio de cada parada.",
-   "Al guardar quedan grabados la distancia y el tiempo estimados: el Tablero de distribución usa ese tiempo para calcular los atrasos de los viajes."
+   "Al guardar quedan grabados la distancia y el tiempo estimados: el Tablero de distribución usa ese tiempo para calcular los atrasos de los viajes.",
+   "«Costo estimado» suma el combustible (rendimiento del vehículo y precio promedio del galón de los últimos viajes cerrados), el costo por km del vehículo y los peajes del recorrido."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Registros › Operación › Diseño de rutas y elige la «Empresa» ({empresa}).",
@@ -1321,7 +1322,9 @@
    "Arrastra una parada del itinerario para cambiarla de lugar, usa sus flechas o quítala con la X; o presiona «Optimizar recorrido».",
    "Revisa arriba del mapa las paradas, la distancia, el tiempo y la hora de regreso. «Sin ubicación» y «Ahorro de la optimización» salen solo cuando aplican.",
    "Cada parada muestra sus minutos desde el punto anterior y su hora de llegada. Con la ruta guardada, presiona «Tiempos con IA» para estimarlos según la hora y el día; valen 30 días.",
-   "Presiona «Guardar ruta», arriba a la derecha. Con «PDF» o «Excel» sacas el recorrido con km y minutos por tramo y hora estimada de llegada."
+   "Presiona «Guardar ruta», arriba a la derecha. Con «PDF» o «Excel» sacas el recorrido con km y minutos por tramo y hora estimada de llegada.",
+   "Presiona «Avisos» para ver lo que hay que revisar: llegadas fuera de horario, esperas, zonas rojas, restricciones viales, turno, habilidad, licencia y zona del personal.",
+   "Los avisos no impiden guardar. Los cruces con geocercas se calculan en línea recta entre paradas, así que son estimados."
   ],
   "nota": "Para optimizar se necesitan al menos dos paradas con ubicación; las que no tienen GPS van al final ordenadas por zona. Si la bodega no tiene ubicación se optimiza desde la primera parada (ubícala para un resultado exacto). Los cambios de la ruta no modifican los viajes ya generados. Una ruta con viajes no se elimina: márcala inactiva.",
   "elementos": [
@@ -1455,7 +1458,7 @@
       "Optimizar recorrido",
       "Botón",
       "",
-      "Ordena para la menor distancia."
+      "Ordena para tardar menos, con horarios, prioridad y restricciones."
      ],
      [
       "Ubicar la bodega",
@@ -1609,7 +1612,8 @@
   "puntos": [
    "Viajes del día: uno por cada ruta activa que sale ese día de la semana, o viajes sin ruta. Cada viaje tiene número correlativo por empresa.",
    "A cada parada se le agregan las facturas o los productos que se entregan, el documento o pedido, la forma de pago y lo que se debe cobrar.",
-   "«Calcular carga» suma por producto lo de todas las paradas y lo deja como «Pedido» en Carga y despacho."
+   "«Calcular carga» suma por producto lo de todas las paradas y lo deja como «Pedido» en Carga y despacho.",
+   "Cada viaje muestra la hora de llegada a cada parada, el regreso, el costo estimado y sus avisos con el vehículo, el piloto y el ayudante elegidos; al cambiarlos se revisan otra vez."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Registros › Operación › Planificación del día y elige la «Empresa» ({empresa}) y la «Fecha».",
@@ -2798,7 +2802,7 @@
   "puntos": [
    "Compara, entre dos fechas, lo planificado con lo ejecutado en las rutas de {empresa}, en tres pestañas: rutas por fecha, productos entregados y kilómetros, tiempos y costos.",
    "El plan sale del recorrido que calculó el sistema para las paradas de cada viaje. Lo real sale del odómetro (o del GPS si no hay odómetro), de la marca de regreso (o de la hora del cierre) y del combustible anotado en el cierre.",
-   "El costo proyectado es: kilómetros del plan ÷ rendimiento del vehículo × precio por galón. Los viáticos se muestran aparte."
+   "El costo proyectado es: kilómetros del plan ÷ rendimiento del vehículo × precio por galón. Si el vehículo tiene «Costo por km», se suma tanto en lo proyectado como en lo real, según sus kilómetros. Los viáticos se muestran aparte y los peajes no se incluyen."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Procesos › Evaluación › Planificado versus Real y elige la «Empresa» ({empresa}).",

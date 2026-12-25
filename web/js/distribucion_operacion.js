@@ -29,7 +29,7 @@
     const ctx = montar(cont, { titulo: 'Planificación del día', icono: 'ti-calendar-event', clase: 'bk-movimientos bm-solo cx-rep dr-plan', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
     const f = { fecha: D.hoy() };
-    let B = null, rutas = [], viajes = [], prods = [], puntos = [], ofrecer = [], actual = null, paradas = [], pprods = [];
+    let B = null, rutas = [], viajes = [], prods = [], puntos = [], ofrecer = [], actual = null, paradas = [], pprods = [], G = { geocercas: [], galon: 0, ia: new Map() };
     const ed = () => ctx.admin && actual && ['PLANIFICADO', 'CARGANDO'].includes(actual.estado);
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -37,8 +37,8 @@
       try {
         B = await base(ctx);
         const x = await D.sinRuta(ctx);
-        [rutas, prods, puntos] = await Promise.all([rutasDe(ctx), productosDe(ctx), leerTodo(() => sb.from('dr_puntos').select('id, cliente_id, nombre, direccion, zona, latitud, longitud').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
-        ofrecer = puntos.filter((p) => !x.has(p.cliente_id));
+        [rutas, prods, puntos] = await Promise.all([rutasDe(ctx), productosDe(ctx), leerTodo(() => sb.from('dr_puntos').select('*').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
+        G = await D.reglas.cargar(ctx); ofrecer = puntos.filter((p) => !x.has(p.cliente_id));
         const v = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha).order('numero'); if (v.error) throw v.error;
         viajes = v.data || [];
       } catch (e) { ctx.filtros(''); return falta(ctx, e); }
@@ -57,6 +57,18 @@
     }
     const prod = (id) => prods.find((p) => p.id === id);
     const punto = (id) => puntos.find((p) => p.id === id);
+    // Horas de llegada, costo y avisos del viaje con el vehículo y el personal que están elegidos en la pantalla.
+    function revisar() {
+      const r = rutas.find((x) => x.id === actual.ruta_id), v = (k) => Number(ctx.pDet.querySelector(`.dr-viaje [name=${k}]`)?.value || actual[k]) || null, b = B.bodegas.find((x) => x.id === v('bodega_id'));
+      return D.reglas.evaluar({ origen: conGps(b) ? pt(b) : null, paradas: paradas.map((p) => punto(p.punto_id) || { id: p.punto_id }), regresa: r?.regresa_a_bodega ?? true, salida: r?.hora_salida || '07:00', vehiculo: B.vehiculos.find((x) => x.id === v('vehiculo_id')),
+        personal: ['piloto_id', 'ayudante_id'].map((k) => B.ruteros.find((x) => x.id === v(k))), zona_id: r?.zona_id, dias: [diaDe(f.fecha)], fecha: f.fecha, minutos: D.reglas.minutosIa(G.ia, b?.id), geocercas: G.geocercas, galon: G.galon });
+    }
+    function pintarRevision() {
+      const el = ctx.pDet.querySelector('.dr-rev'); if (!el || !paradas.length) return;
+      const E = revisar(), r = rutas.find((x) => x.id === actual.ruta_id), n = E.avisos.length;
+      el.innerHTML = `<div class="ec-kpis">${kpi('Salida', String(r?.hora_salida || '07:00').slice(0, 5))}${kpi(E.vuelta ? 'Regreso a la bodega' : 'Última llegada', E.vuelta?.llega || E.ls.at(-1).llega)}${kpi('Distancia estimada', `${fmt.monto(E.km)} km`)}${kpi('Tiempo estimado', D.horas(E.total))}${E.costo.total ? `<div class="ec-kpi" title="${esc(D.reglas.detalle(E.costo))}"><small>Costo estimado</small><b>Q ${fmt.monto(E.costo.total)}</b></div>` : ''}${kpi('Avisos', n, E.avisos.some((x) => x.grave) ? 'ec-alerta' : '')}</div>${D.reglas.lista(E)}`;
+      ctx.pDet.querySelectorAll('.dr-pp').forEach((s, i) => { s.querySelector('.dr-pp-h').innerHTML = `${D.reglas.icono(E.ls[i].avisos)}<time title="Llegada estimada">${E.ls[i].llega}</time>`; });
+    }
     function pintar() {
       const dia = diaDe(f.fecha), deHoy = rutas.filter((r) => r.activo && (r.dias || []).includes(dia));
       const sinViaje = deHoy.filter((r) => !viajes.some((v) => v.ruta_id === r.id && v.estado !== 'ANULADO'));
@@ -80,8 +92,9 @@
           ${ed() ? `<div class="dr-ficha-acc"><button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular viaje</button>
             <button type="button" class="boton secundario-sm" data-accion="facturas" title="Agrega a cada parada las facturas de su cliente de los últimos 7 días que aún no van en un viaje"><i class="ti ti-file-invoice" aria-hidden="true"></i> Traer facturas de los clientes</button>
             <span class="dr-esp"></span><button type="button" class="boton secundario-sm" data-accion="calcular"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular carga</button><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
+          <div class="dr-rev"></div>
           <div class="dr-paradas-plan">${paradas.map((p, i) => { const ps = pprods.filter((x) => x.parada_id === p.id); const pu = punto(p.punto_id); return `<section class="dr-pp" data-parada="${p.id}">
-            <header><b>${i + 1}</b><span class="dr-p-nom">${esc(pu?.nombre || 'Punto eliminado')}</span><small>${esc(pu?.direccion || '')}</small>
+            <header><b>${i + 1}</b><span class="dr-pp-h"></span><span class="dr-p-nom">${pu?.prioridad === 'ALTA' ? '<i class="ti ti-flag pc-rojo" role="img" aria-label="Prioridad alta" title="Prioridad alta"></i> ' : ''}${esc(pu?.nombre || 'Punto eliminado')}</span><small>${esc(pu?.direccion || '')}</small>
               <input data-pp="documento" value="${esc(p.documento || '')}" placeholder="Documento / pedido" maxlength="60" ${dis}>
               <select data-pp="forma_pago" ${dis}>${['CRÉDITO', 'EFECTIVO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
               <input data-pp="cobro_valor" type="number" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" placeholder="Cobrar Q" ${dis}>
@@ -95,6 +108,7 @@
           <datalist id="dr-puntos-l">${ofrecer.map((p) => `<option value="${esc(`${p.nombre} — #${p.id}`)}">${esc(p.direccion || '')}</option>`).join('')}</datalist>
         </form>` : ''}
       </div>`;
+      if (v) pintarRevision();
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     // Paradas de una ruta en un viaje nuevo.
@@ -189,6 +203,7 @@
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') return cargar(null);
       if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); return cargar(null); }
+      if (actual && ['vehiculo_id', 'bodega_id', 'piloto_id', 'ayudante_id'].includes(e.target.name)) pintarRevision();
     });
     cont.addEventListener('submit', async (e) => { if (e.target.matches('.dr-viaje')) { e.preventDefault(); if (await guardar()) await cargar(actual.id); } });
     cont.addEventListener('keydown', async (e) => {

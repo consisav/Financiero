@@ -11172,3 +11172,12 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
   .dr-izq-mapa:empty { display: none; }
   .dr-izq-mapa .dr-mapa-ficha { flex: 1 1 0; height: auto; min-height: 0; }
 }
+.dr-avisos { margin: 0; padding: 0; list-style: none; overflow: auto; scrollbar-width: thin; font-size: 12.5px; }
+.dr-avisos li { display: flex; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--borde); } .dr-avisos li:last-child { border-bottom: 0; }
+.dr-avisos li > .ti { flex: none; margin-top: 1px; color: var(--suave); } .dr-avisos li.grave > .ti { color: #b42318; } .dr-avisos em { font-style: normal; font-weight: 600; }
+.drr-avisos .dr-avisos { flex: 1 1 0; min-height: 0; } button.drr-kpi { font: inherit; text-align: left; cursor: pointer; }
+.dr-rev { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; } .dr-rev:empty { display: none; }
+.dr-rev .dr-avisos { max-height: 92px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); columns: 2; column-gap: 24px; } .dr-rev .dr-avisos li { break-inside: avoid; padding: 3px 0; }
+.dr-pp-h { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .dr-rev .dr-avisos { columns: 1; max-height: 160px; } }
+@media (max-width: 900px) { .dr-plan { grid-template-columns: minmax(0, 1fr); } .dr-plan .oc-extra { flex-wrap: wrap; min-width: 0; } }
