@@ -15,13 +15,21 @@
   let admisionElegida = null; // La que se abre al pasar de Ingreso a Documentos.
 
   // ===================== Ingreso de pacientes =====================
+  // Lista a la izquierda y ficha a la derecha: el mismo formulario registra un ingreso nuevo y modifica uno abierto.
   const ASOCIADOS = [['hos_triaje', 'Triaje', 'hos-triaje', 'ti-ambulance'], ['hos_encamamientos', 'Encamamiento', 'hos-encamamiento', 'ti-bed'], ['hos_ordenes', 'Órdenes y farmacia', 'hos-ordenes', 'ti-pill'], ['hos_notas', 'Notas de evolución', 'hos-notas', 'ti-notes'], ['hos_kardex', 'Kardex', 'hos-kardex', 'ti-vaccine'], ['lab_resultados', 'Laboratorio', 'med-resultados-lab', 'ti-test-pipe'], ['img_informes', 'Imagen', 'med-informes-imagen', 'ti-radioactive'],
     ['hos_cirugias', 'Cirugías', 'hos-hoja-quirurgica', 'ti-medical-cross'], ['med_consentimientos', 'Consentimientos', 'med-consentimientos', 'ti-signature'], ['med_garantias', 'Garantías de seguro', 'med-garantias', 'ti-shield-check'], ['hos_cargos', 'Cargos de la cuenta', 'hos-cuenta', 'ti-file-invoice'], ['hos_epicrisis', 'Epicrisis', 'hos-epicrisis', 'ti-file-text']];
-  const SIGNOS = ['presion', 'frecuencia_cardiaca', 'temperatura', 'saturacion', 'glasgow', 'dolor'];
+  const SIGNOS = { presion: ['Presión', 'Presión arterial', 'placeholder="120/80"'], frecuencia_cardiaca: ['Pulso', 'Frecuencia cardíaca', 0, 300, 1], temperatura: ['Temp. °C', 'Temperatura', 20, 45, 0.1], saturacion: ['SpO₂ %', 'Saturación de oxígeno', 0, 100, 1], glasgow: ['Glasgow', 'Escala de Glasgow (3 a 15)', 3, 15, 1], dolor: ['Dolor', 'Dolor (0 a 10)', 0, 10, 1] };
+  const PAC = ['nombres', 'apellidos', 'dpi', 'fecha_nacimiento', 'genero', 'telefono', 'direccion', 'nit', 'tipo_sangre', 'alergias'];
+  const MEDIOS = ['PROPIOS MEDIOS', 'BOMBEROS VOLUNTARIOS', 'BOMBEROS MUNICIPALES', 'CRUZ ROJA', 'AMBULANCIA PRIVADA', 'TRASLADO DE OTRO HOSPITAL', 'PNC', 'OTRO'], CAUSAS = ['ENFERMEDAD', 'ACCIDENTE DE TRÁNSITO', 'ACCIDENTE LABORAL', 'ACCIDENTE EN CASA', 'AGRESIÓN', 'INTOXICACIÓN', 'EMBARAZO O PARTO', 'OTRA'];
+  const PROCED = ['CONSULTA MÉDICA', 'REFERIDO POR MÉDICO', 'TRASLADO DE OTRO HOSPITAL', 'CIRUGÍA PROGRAMADA', 'PARTO PROGRAMADO', 'OTRA'], TIPOS = ['HOSPITALIZACIÓN', 'CIRUGÍA AMBULATORIA', 'CONSULTA EXTERNA'], DESTINOS = ['OBSERVACIÓN', 'HOSPITALIZACIÓN', 'CIRUGÍA'];
+  const plano = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const aLocal = (v) => (v ? new Date(new Date(v).getTime() - 6 * 36e5).toISOString().slice(0, 16) : '');
+  // Si el valor guardado no está entre las opciones, se agrega: así al guardar no se pierde.
+  const con = (ops, v) => (v && !ops.includes(v) ? [v, ...ops] : ops);
   window.PANTALLAS['hos-admision'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Ingreso de pacientes', icono: 'ti-door-enter', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Hospital · Registros' });
     const { sb } = ctx;
-    let B = null, ads = [], ver = 'ABIERTA', forma = '', modo = null, actual = null, conteo = {}, docs = [], tri = null, pendTriaje = [], emp = {}, clase = 'REGISTRADO';
+    let B = null, ads = [], abiertos = [], ver = 'ABIERTA', forma = '', buscar = '', modo = null, tab = 'DATOS', actual = null, conteo = {}, docs = [], tri = null, pendTriaje = [], emp = {}, pacSel = null, orig = {}, sucio = false, guardando = false;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-door-enter'); return; }
@@ -30,12 +38,12 @@
         let qy = sb.from('hos_admisiones').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }).limit(500);
         if (ver !== 'TODAS') qy = qy.eq('estado', ver);
         if (forma === 'EMERGENCIA') qy = qy.eq('tipo', 'EMERGENCIA'); if (forma === 'NORMAL') qy = qy.neq('tipo', 'EMERGENCIA');
-        const [r, t] = await Promise.all([qy, sb.from('hos_triaje').select('*').eq('localidad_id', ctx.sel.loc).is('admision_id', null).order('llegada', { ascending: false }).limit(60)]);
+        const [r, t, ab] = await Promise.all([qy, sb.from('hos_triaje').select('*').eq('localidad_id', ctx.sel.loc).is('admision_id', null).order('llegada', { ascending: false }).limit(60), sb.from('hos_admisiones').select('id, numero, paciente_id').eq('localidad_id', ctx.sel.loc).eq('estado', 'ABIERTA').limit(1000)]);
         if (r.error) throw r.error;
-        ads = r.data || []; pendTriaje = (t.data || []).filter((x) => !x.salida && !['ALTA', 'FALLECIDO', 'FUGA', 'REFERENCIA'].includes(x.destino));
+        ads = r.data || []; abiertos = ab.data || []; pendTriaje = (t.data || []).filter((x) => !x.salida && !['ALTA', 'FALLECIDO', 'FUGA', 'REFERENCIA'].includes(x.destino));
       } catch (e) { return faltaScript(ctx, e); }
       ctx.filtros(`${campo('Estado', sel('ver', ['ABIERTA', 'EGRESADA', 'FACTURADA', 'ANULADA', 'TODAS'], ver, null))}${campo('Forma de ingreso', sel('forma', [['EMERGENCIA', 'Emergencia'], ['NORMAL', 'Ingreso normal']], forma, 'Todas'))}`, botonesExp);
-      actual = ads.find((x) => x.id === id) || ads[0] || null; await leerActual(); pintar();
+      actual = ads.find((x) => x.id === id) || ads[0] || null; sucio = false; await leerActual(); pintar();
     }
     async function leerActual() {
       conteo = {}; docs = []; tri = null; if (!actual) return;
@@ -46,115 +54,194 @@
       docs = r[n].data || []; docs.falta = !!r[n].error; tri = r[n + 1].data?.[0] || null;
     }
     const libres = () => B.camas.filter((c) => c.estado === 'DISPONIBLE' && c.activo);
-    const opCama = (vacio) => opt(libres(), '', 'id', (c) => `${c.codigo} · ${c.tipo} · ${q(c.tarifa_diaria)}/día`, vacio);
-    const pacDe = (a) => B.pacientes.find((p) => p.id === a.paciente_id), camaDe = (a) => B.camas.find((c) => c.id === a.cama_id)?.codigo || '', asegDe = (a) => B.aseguradoras.find((x) => x.id === a.aseguradora_id)?.nombre || 'PARTICULAR';
+    const txtCama = (c) => `${c.codigo} · ${c.tipo} · ${q(c.tarifa_diaria)}/día`;
+    const pacDe = (a) => B.pacientes.find((p) => p.id === a?.paciente_id), camaDe = (a) => B.camas.find((c) => c.id === a.cama_id)?.codigo || '', asegDe = (a) => B.aseguradoras.find((x) => x.id === a.aseguradora_id)?.nombre || 'PARTICULAR';
     const cfg = () => ({ titulo: `Ingresos ${ver === 'TODAS' ? '' : `${ver.toLowerCase()}s`}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Ingresos', archivo: 'ingresos', parametros: [`Empresa: ${empresaDe(ctx)}`, `Forma de ingreso: ${forma === 'EMERGENCIA' ? 'Emergencia' : forma === 'NORMAL' ? 'Ingreso normal' : 'Todas'}`],
       columnas: [col('No.', 'entero', 6), col('Ingreso', 'texto', 15), col('Paciente', 'texto', 30), col('Forma', 'texto', 12), col('Tipo', 'texto', 16), col('Cama', 'texto', 8), col('Médico', 'texto', 24), col('Aseguradora', 'texto', 20), col('Diagnóstico', 'texto', 28), col('Cargos Q', 'monto', 13), col('Estado', 'texto', 11)],
       filas: ads.map((a) => ({ valores: [a.numero, horaGt(a.fecha_ingreso), nomPac(pacDe(a)), esEmerg(a) ? 'EMERGENCIA' : 'NORMAL', a.tipo, camaDe(a), B.medicos.find((m) => m.id === a.medico_id)?.nombre || '', asegDe(a), a.diagnostico_ingreso || '', r2(a.total_cargos), `¤${a.estado}`] })) });
-    const boton = (f, cls, icono, t, s) => `<button type="button" class="hi-forma ${cls} ${modo === f ? 'activa' : ''}" data-forma="${f}"><i class="ti ${icono}" aria-hidden="true"></i><span><b>${t}</b><small>${s}</small></span></button>`;
-    const botonesForma = () => (ctx.admin ? `<div class="hi-formas">${boton('EMERGENCIA', 'hi-emer', 'ti-ambulance', 'Ingreso por emergencia', 'Llegada, triaje, signos vitales y atención inmediata')}${boton('NORMAL', '', 'ti-building-hospital', 'Ingreso normal', 'Hospitalización, cirugía ambulatoria o consulta externa')}</div>` : '');
-    function ficha() {
-      const a = actual; if (!a) return '<p class="ck-elige"><i class="ti ti-door-enter" aria-hidden="true"></i> Elige un ingreso o registra uno nuevo.</p>';
-      const dato = (t, v, cls = '') => `<div class="${cls}"><small>${t}</small>${esc(String(v || '—'))}</div>`;
-      const asoc = ASOCIADOS.filter(([t]) => t !== 'hos_triaje' || esEmerg(a) || conteo[t]);
-      return `<div class="cl-banda">Ingreso No. ${a.numero} · ${esc(nomPac(pacDe(a)))}</div>
-        <div class="hi-datos">${dato('Forma', esEmerg(a) ? 'Emergencia' : 'Ingreso normal')}${dato('Fecha', horaGt(a.fecha_ingreso))}${dato('Procedencia', a.procedencia)}${dato('Seguro', asegDe(a))}
-        ${esEmerg(a) ? `${dato('Prioridad', tri ? `${tri.prioridad} · ${PRIO[tri.prioridad]}` : '')}${dato('Medio de llegada', a.medio_llegada)}${dato('Causa', a.causa_externa)}${dato('Médico-legal', a.caso_medico_legal ? 'SÍ' : 'NO')}` : ''}
-        ${dato('Responsable', [a.responsable_nombre, a.responsable_parentesco, a.responsable_telefono].filter(Boolean).join(' · '), 'hi-2')}${dato('Motivo', a.motivo_ingreso || a.diagnostico_ingreso, 'hi-2')}
-        ${dato('Cama', camaDe(a) || 'Sin cama')}${a.estado === 'ABIERTA' && ctx.admin && 'requiere_encamamiento' in a && !conteo.hos_encamamientos ? `<label class="campo"><span>¿Necesita encamamiento?</span><select data-requiere>${opt([{ v: 'true', t: 'Sí' }, { v: 'false', t: 'No' }], a.requiere_encamamiento, 'v', (x) => x.t, 'Sin indicar')}</select></label>` : dato('Encamamiento', conteo.hos_encamamientos ? 'Registrado' : a.requiere_encamamiento ? 'Sí' : 'No')}
-        ${a.requiere_encamamiento && (conteo.hos_encamamientos || a.estado === 'ABIERTA') ? `<div class="hi-2 he-ir"><button type="button" class="boton primario-sm" data-accion="encamamiento"><i class="ti ti-bed" aria-hidden="true"></i> ${conteo.hos_encamamientos ? 'Ver encamamiento' : 'Registrar encamamiento'}</button></div>` : ''}
-        ${a.estado === 'ABIERTA' && !a.cama_id && !a.requiere_encamamiento && ctx.admin ? `<label class="campo hi-2"><span>Asignar cama</span><select data-cama>${opCama('Sin cama')}</select></label>` : ''}</div>
-        <h3 class="hi-h">Registros asociados</h3><div class="hi-asoc">${asoc.map(([t, n, pant, ic]) => `<a href="#/hospital/${pant}"><i class="ti ${ic}" aria-hidden="true"></i> ${n} <b>${conteo[t] || 0}</b></a>`).join('')}</div>
-        <h3 class="hi-h">Documentos del ingreso</h3>${docs.falta ? `<p class="vacio">${FALTA}</p>` : `<ul class="hi-docs">${Object.entries(DOCS).filter(([t]) => aplica(t, a)).map(([t, x]) => { const v = docs.filter((r) => r.tipo === t && r.estado !== 'ANULADO'); return `<li><i class="ti ${x.i}" aria-hidden="true"></i><span>${x.t}</span>${v.length ? estadoDocs(v) : `<small>${x.opcional ? 'Si aplica' : 'Pendiente'}</small>`}</li>`; }).join('')}</ul>
-        ${a.estado === 'ANULADA' ? '' : '<p class="acciones-form"><button type="button" class="boton primario-sm" data-accion="documentos"><i class="ti ti-file-pencil" aria-hidden="true"></i> Llenar documentos</button> <button type="button" class="boton secundario-sm" data-accion="imprimir-todos"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir todos</button></p>'}`}`;
+    const editable = () => ctx.admin && (!!modo || actual?.estado === 'ABIERTA');
+
+    // ---------- Lista ----------
+    const filasLista = () => { const w = plano(buscar).split(/\s+/).filter(Boolean); return ads.filter((a) => { const t = plano(`${a.numero} ${nomPac(pacDe(a))} ${pacDe(a)?.dpi || ''} ${camaDe(a)} ${a.diagnostico_ingreso || ''}`); return w.every((x) => t.includes(x)); }); };
+    const items = () => filasLista().map((a) => { const p = pacDe(a), em = esEmerg(a); return `<li><button type="button" data-a="${a.id}" class="${!modo && actual?.id === a.id ? 'activo' : ''}"><i class="ti ${em ? 'ti-ambulance ig-rojo' : 'ti-building-hospital ig-azul'}" title="${em ? 'Emergencia' : 'Ingreso normal'}" aria-label="${em ? 'Emergencia' : 'Ingreso normal'}"></i><span><b>${esc(p ? `${p.nombres} ${p.apellidos}` : '')}</b><small>No. ${a.numero} · ${horaGt(a.fecha_ingreso).replace(/\/\d{4}/, '')} · ${esc(camaDe(a) || 'sin cama')} · ${esc(a.diagnostico_ingreso || 'sin diagnóstico')}</small></span>${a.estado !== 'ABIERTA' ? marca(a.estado) : ''}</button></li>`; }).join('') || `<li class="hi-nota">${ads.length ? 'Ningún ingreso coincide con la búsqueda.' : 'Sin ingresos con ese filtro.'}</li>`;
+    const lista = () => `<aside class="ig-lado">${ctx.admin ? `<div class="ig-nuevos"><button type="button" class="ig-nuevo ig-emer ${modo === 'EMERGENCIA' ? 'activo' : ''}" data-forma="EMERGENCIA"><i class="ti ti-ambulance" aria-hidden="true"></i> Nueva emergencia</button><button type="button" class="ig-nuevo ${modo === 'NORMAL' ? 'activo' : ''}" data-forma="NORMAL"><i class="ti ti-building-hospital" aria-hidden="true"></i> Nuevo ingreso normal</button></div>` : ''}
+      <label class="tk-buscar ig-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Buscar por nombre, DPI, cama o diagnóstico" aria-label="Buscar ingreso"></label>
+      <p class="ig-resumen"><span><b>${ads.length}</b> ingresos</span><span><b>${ads.filter(esEmerg).length}</b> emergencia</span><span><b>${libres().length}</b> camas libres</span><span class="${pendTriaje.length ? 'ig-ojo' : ''}"><b>${pendTriaje.length}</b> en triaje</span></p>
+      <ul class="ig-lista">${items()}</ul></aside>`;
+
+    // ---------- Formulario ----------
+    function valores() {
+      if (modo) return { fecha_ingreso: ahoraLocal(), prioridad: 3, destino: 'OBSERVACIÓN', tipo: 'HOSPITALIZACIÓN', requiere_encamamiento: modo === 'EMERGENCIA' ? '' : 'true', aseguradora_id: '' };
+      const a = actual, p = pacDe(a) || {}, t = tri || {};
+      return { ...Object.fromEntries(PAC.map((k) => [k, p[k]])), ...a, fecha_ingreso: aLocal(a.fecha_ingreso), motivo: a.motivo_ingreso || t.motivo, diagnostico: a.diagnostico_ingreso, poliza: a.poliza_seguro, prioridad: t.prioridad, destino: t.destino, ...Object.fromEntries(Object.keys(SIGNOS).map((k) => [k, t[k]])) };
     }
+    const c12 = (t, html, n, extra = '') => `<label class="campo ig-${n}" ${extra}><span>${t}</span>${html}</label>`;
+    const seccion = (icono, t, html, der = '') => `<section class="ig-sec"><h3><i class="ti ${icono}" aria-hidden="true"></i> ${t}${der}</h3><div class="ig-g">${html}</div></section>`;
     function formulario() {
-      const em = modo === 'EMERGENCIA', t = (k, l, cls = '', extra = '') => campo(l, inp(k, '', extra), cls), genero = campo('Género', sel('genero', [['M', 'Masculino'], ['F', 'Femenino']])), nro = (min, max, paso = 1) => `type="number" min="${min}" max="${max}" step="${paso}"`;
-      const triaje = em && pendTriaje.length ? campo('Tomar de un triaje en espera', sel('triaje_id', pendTriaje.map((x) => [x.id, `No. ${x.numero} · ${nomPac(B.pacientes.find((p) => p.id === x.paciente_id)) || x.nombre_provisional || ''}`]), '', 'Ninguno'), 'hi-2') : '';
-      const paciente = {
-        REGISTRADO: () => `${t('paciente', 'Paciente *', 'hi-3', 'list="hi-pacs" placeholder="Expediente o nombre" autocomplete="off"')}`,
-        NUEVO: () => `${t('nombres', 'Nombres *')}${t('apellidos', 'Apellidos *')}${t('dpi', 'DPI (CUI)')}${t('fecha_nacimiento', 'Nacimiento', '', 'type="date"')}${genero}${t('telefono', 'Teléfono')}${t('direccion', 'Dirección', 'hi-3')}`,
-        'NO ID': () => `${genero}<p class="hi-nota hi-3">Se abre un expediente provisional. Al identificar al paciente, corrige sus datos en Catálogos › Pacientes.</p>`
-      };
-      return `<form class="hi-form" novalidate><section><h3 class="hi-h">1. Paciente</h3><div class="hi-g">${campo('El paciente', sel('clase', [['REGISTRADO', 'Ya está registrado'], ['NUEVO', 'Es nuevo'], ...(em ? [['NO ID', 'No está identificado']] : [])], clase, null))}${paciente[clase]()}${triaje}</div></section>
-        <section><h3 class="hi-h">2. ${em ? 'Llegada y triaje' : 'Datos del ingreso'}</h3><div class="hi-g">${campo('Fecha y hora *', inp('fecha_ingreso', ahoraLocal(), 'type="datetime-local"'))}
-        ${em ? `${campo('Prioridad', sel('prioridad', Object.entries(PRIO).map(([k, v]) => [k, `${k} · ${v}`]), 3, null))}${campo('Medio de llegada', sel('medio_llegada', ['PROPIOS MEDIOS', 'BOMBEROS VOLUNTARIOS', 'BOMBEROS MUNICIPALES', 'CRUZ ROJA', 'AMBULANCIA PRIVADA', 'TRASLADO DE OTRO HOSPITAL', 'PNC', 'OTRO']))}${t('trasladado_por', 'Trasladado por / unidad')}${campo('Causa', sel('causa_externa', ['ENFERMEDAD', 'ACCIDENTE DE TRÁNSITO', 'ACCIDENTE LABORAL', 'ACCIDENTE EN CASA', 'AGRESIÓN', 'INTOXICACIÓN', 'EMBARAZO O PARTO', 'OTRA']))}${campo('Destino', sel('destino', ['OBSERVACIÓN', 'HOSPITALIZACIÓN', 'CIRUGÍA'], '', null))}
-          ${SIGNOS.map((k, i) => t(k, ['Presión arterial', 'Frec. cardíaca', 'Temperatura °C', 'Saturación %', 'Glasgow (3-15)', 'Dolor (0-10)'][i], '', ['placeholder="120/80"', nro(0, 300), nro(20, 45, 0.1), nro(0, 100), nro(3, 15), nro(0, 10)][i])).join('')}`
-          : `${campo('Tipo', sel('tipo', ['HOSPITALIZACIÓN', 'CIRUGÍA AMBULATORIA', 'CONSULTA EXTERNA'], '', null))}${campo('Procedencia', sel('procedencia', ['CONSULTA MÉDICA', 'REFERIDO POR MÉDICO', 'TRASLADO DE OTRO HOSPITAL', 'CIRUGÍA PROGRAMADA', 'PARTO PROGRAMADO', 'OTRA']))}`}
-        ${t('motivo', em ? 'Motivo de consulta *' : 'Motivo del ingreso', 'hi-3')}</div></section>
-        <section><h3 class="hi-h">3. Atención y seguro</h3><div class="hi-g">${campo('Médico tratante', `<select name="medico_id">${opt(B.medicos.filter((m) => m.activo), '', 'id', (m) => m.nombre)}</select>`, 'hi-2')}${t('diagnostico', em ? 'Diagnóstico inicial' : 'Diagnóstico de ingreso', 'hi-2')}${campo('¿Necesita encamamiento? *', sel('requiere_encamamiento', [['true', 'Sí, se queda internado'], ['false', 'No']], em ? '' : 'true', 'Elige…'))}${campo('Cama', `<select name="cama_id" ${em ? '' : 'disabled'}>${opCama(em ? 'Sin cama' : 'Se elige en Encamamiento')}</select>`)}
-        ${campo('Aseguradora', sel('aseguradora_id', [['PARTICULAR', 'Particular'], ...B.aseguradoras.filter((x) => x.activo !== false).map((x) => [x.id, x.nombre])], '', 'Según el paciente'), 'hi-2')}${t('poliza', 'Póliza / carné')}${em ? '<label class="pc-check hi-3"><input type="checkbox" name="caso_medico_legal"> Caso médico-legal (agresión, accidente u otro)</label>' : ''}</div></section>
-        <section><h3 class="hi-h">4. Responsable del paciente</h3><div class="hi-g">${t('responsable_nombre', 'Nombre completo', 'hi-2')}${campo('Parentesco', sel('responsable_parentesco', PARENTESCOS))}${t('responsable_dpi', 'DPI (CUI)')}${t('responsable_nit', 'NIT')}${t('responsable_telefono', 'Teléfono')}${t('responsable_direccion', 'Dirección', 'hi-3')}</div></section>
-        <p class="modal-error tk-error" role="alert"></p><p class="acciones-form"><button type="submit" class="boton primario-sm"><i class="ti ti-door-enter" aria-hidden="true"></i> Registrar ingreso</button> <button type="button" class="boton secundario-sm" data-accion="cancelar"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</button></p></form>
-        <datalist id="hi-pacs">${B.pacientes.filter((p) => p.estado === 'ACTIVO').map((p) => `<option value="${esc(nomPac(p))}">${esc(p.dpi || '')}</option>`).join('')}</datalist>`;
+      const v = valores(), em = modo ? modo === 'EMERGENCIA' : esEmerg(actual), i = (k, t, n, ex = '') => c12(t, inp(k, v[k], ex), n), s = (k, t, ops, n, vacio = '—') => c12(t, sel(k, ops, v[k], vacio), n);
+      const encamado = !modo && conteo.hos_encamamientos > 0, tieneCampo = modo || 'requiere_encamamiento' in actual;
+      const camas = B.camas.filter((c) => c.id === v.cama_id || (c.estado === 'DISPONIBLE' && c.activo)).map((c) => [c.id, c.id === v.cama_id ? `${c.codigo} · actual` : txtCama(c)]);
+      const busca = modo ? `<div class="ig-pbus"><div class="ig-combo ig-6"><i class="ti ti-user-search" aria-hidden="true"></i><input name="buscar_pac" placeholder="Busca por expediente, nombre o DPI; si no existe, llena los datos aquí abajo" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Buscar paciente registrado"><div class="ig-res" role="listbox" hidden></div></div>
+          ${em && pendTriaje.length ? c12('', sel('triaje_id', pendTriaje.map((x) => [x.id, `Triaje ${x.numero} · ${nomPac(B.pacientes.find((p) => p.id === x.paciente_id)) || x.nombre_provisional || ''}`]), '', 'Tomar de un triaje en espera…'), 4) : ''}${em ? '<label class="pc-check ig-2"><input type="checkbox" name="no_id"> No identificado</label>' : ''}</div>` : '';
+      return `<form class="ig-form" novalidate><fieldset class="ig-cuerpo" ${editable() ? '' : 'disabled'}>
+        ${seccion('ti-user', 'Paciente', `${busca}${i('nombres', 'Nombres *', 3)}${i('apellidos', 'Apellidos *', 3)}${i('dpi', 'DPI (CUI)', 2)}${i('fecha_nacimiento', 'Nacimiento', 2, 'type="date"')}${s('genero', 'Género', [['M', 'Masculino'], ['F', 'Femenino']], 2)}
+          ${i('telefono', 'Teléfono', 2)}${i('direccion', 'Dirección', 4)}${i('nit', 'NIT', 2)}${i('tipo_sangre', 'Sangre', 1)}${i('alergias', 'Alergias', 3)}`, `<em data-quien>${modo ? 'Paciente nuevo' : `Expediente ${pacDe(actual)?.expediente ?? ''}`}</em>`)}
+        ${em ? seccion('ti-ambulance', 'Llegada y triaje', `${i('fecha_ingreso', 'Fecha y hora *', 2, 'type="datetime-local"')}${s('prioridad', 'Prioridad', Object.entries(PRIO).map(([k, t]) => [k, `${k} · ${t}`]), 2, v.prioridad ? null : '—')}${s('medio_llegada', 'Medio de llegada', con(MEDIOS, v.medio_llegada), 2)}${i('trasladado_por', 'Trasladado por / unidad', 2)}${s('causa_externa', 'Causa', con(CAUSAS, v.causa_externa), 2)}${s('destino', 'Destino', con(DESTINOS, v.destino), 2, v.destino ? null : '—')}
+          ${Object.entries(SIGNOS).map(([k, x]) => c12(x[0], inp(k, v[k], x.length > 3 ? `type="number" min="${x[2]}" max="${x[3]}" step="${x[4]}"` : x[2]), 1, `title="${x[1]}"`)).join('')}${i('motivo', 'Motivo de consulta *', 6)}`)
+          : seccion('ti-building-hospital', 'Datos del ingreso', `${i('fecha_ingreso', 'Fecha y hora *', 2, 'type="datetime-local"')}${s('tipo', 'Tipo de ingreso', con(TIPOS, v.tipo), 2, null)}${s('procedencia', 'Procedencia', con(PROCED, v.procedencia), 3)}${i('motivo', 'Motivo del ingreso', 5)}`)}
+        ${seccion('ti-stethoscope', 'Atención y seguro', `${s('medico_id', 'Médico tratante', B.medicos.filter((m) => m.activo || m.id === v.medico_id).map((m) => [m.id, m.nombre]), 3)}${i('diagnostico', em ? 'Diagnóstico inicial' : 'Diagnóstico de ingreso', 4)}${c12('¿Necesita encamamiento? *', `<select name="requiere_encamamiento" ${encamado || !tieneCampo ? 'disabled' : ''}>${[['', 'Elige…'], ['true', 'Sí, se queda internado'], ['false', 'No']].map(([a, b]) => `<option value="${a}" ${String(v.requiere_encamamiento ?? '') === a ? 'selected' : ''}>${b}</option>`).join('')}</select>`, 2)}${c12('Cama', sel('cama_id', camas, v.cama_id, 'Sin cama'), 3)}
+          ${s('aseguradora_id', 'Aseguradora', B.aseguradoras.filter((x) => x.activo !== false || x.id === v.aseguradora_id).map((x) => [x.id, x.nombre]), 3, 'Particular')}${i('poliza', 'Póliza / carné', 2)}${em ? `<label class="pc-check ig-7"><input type="checkbox" name="caso_medico_legal" ${v.caso_medico_legal ? 'checked' : ''}> Caso médico-legal (agresión, accidente u otro)</label>` : ''}`)}
+        ${seccion('ti-users', 'Responsable del paciente', `${s('responsable_parentesco', 'Parentesco', con(PARENTESCOS, v.responsable_parentesco), 2)}${i('responsable_nombre', 'Nombre completo', 3)}${i('responsable_dpi', 'DPI (CUI)', 2)}${i('responsable_nit', 'NIT', 1)}${i('responsable_telefono', 'Teléfono', 1)}${i('responsable_direccion', 'Dirección', 3)}`)}
+        </fieldset>${barra()}</form>`;
+    }
+    function barra() {
+      const bt = (a, ic, t, cls = 'secundario-sm') => `<button type="button" class="boton ${cls}" data-accion="${a}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`;
+      if (modo) return `<div class="ig-barra"><button type="submit" class="boton primario-sm"><i class="ti ti-door-enter" aria-hidden="true"></i> Registrar ingreso</button>${bt('cancelar', 'ti-x', 'Cancelar')}<p class="tk-error" role="alert"></p></div>`;
+      return `<div class="ig-barra">${editable() && tab === 'DATOS' ? `<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar cambios</button>${bt('deshacer', 'ti-arrow-back-up', 'Deshacer')}` : ''}<p class="tk-error" role="alert">${actual.estado !== 'ABIERTA' ? `Ingreso ${actual.estado.toLowerCase()}: ya no se modifica.` : ''}</p>${actual.requiere_encamamiento ? bt('encamamiento', 'ti-bed', conteo.hos_encamamientos ? 'Ver encamamiento' : 'Registrar encamamiento') : ''}${actual.estado === 'ANULADA' ? '' : `${bt('documentos', 'ti-file-pencil', 'Documentos')}${bt('imprimir-todos', 'ti-printer', 'Imprimir todos')}`}</div>`;
+    }
+    function registros() {
+      const a = actual, asoc = ASOCIADOS.filter(([t]) => t !== 'hos_triaje' || esEmerg(a) || conteo[t]);
+      return `<div class="ig-form"><div class="ig-cuerpo ig-dos"><section class="ig-sec"><h3><i class="ti ti-link" aria-hidden="true"></i> Registros del ingreso</h3><ul class="hi-docs">${asoc.map(([t, n, pant, ic]) => `<li><i class="ti ${ic}" aria-hidden="true"></i><span><a href="#/hospital/${pant}">${n}</a></span><b>${conteo[t] || 0}</b></li>`).join('')}</ul></section>
+        <section class="ig-sec"><h3><i class="ti ti-files" aria-hidden="true"></i> Documentos para firma</h3>${docs.falta ? `<p class="vacio">${FALTA}</p>` : `<ul class="hi-docs">${Object.entries(DOCS).filter(([t]) => aplica(t, a)).map(([t, x]) => { const v = docs.filter((r) => r.tipo === t && r.estado !== 'ANULADO'); return `<li><i class="ti ${x.i}" aria-hidden="true"></i><span>${x.t}</span>${v.length ? estadoDocs(v) : `<small>${x.opcional ? 'Si aplica' : 'Pendiente'}</small>`}</li>`; }).join('')}</ul>`}</section></div>${barra()}</div>`;
+    }
+    function ficha() {
+      if (!modo && !actual) return '<p class="ck-elige"><i class="ti ti-door-enter" aria-hidden="true"></i> Elige un ingreso de la lista o registra uno nuevo.</p>';
+      const em = modo ? modo === 'EMERGENCIA' : esEmerg(actual), p = pacDe(actual);
+      return `<header class="ig-cab ${em ? 'ig-emer' : ''}"><i class="ti ${em ? 'ti-ambulance' : 'ti-building-hospital'}" aria-hidden="true"></i><div><b>${modo ? (em ? 'Nuevo ingreso por emergencia' : 'Nuevo ingreso normal') : esc(p ? `${p.nombres} ${p.apellidos}` : '')}</b><small>${modo ? 'Los campos con * son obligatorios' : `Ingreso No. ${actual.numero} · ${em ? 'Emergencia' : esc(actual.tipo.charAt(0) + actual.tipo.slice(1).toLowerCase())} · ${horaGt(actual.fecha_ingreso)} · ${esc(camaDe(actual) ? `Cama ${camaDe(actual)}` : 'Sin cama')}`}</small></div>
+        ${modo ? '' : `${marca(actual.estado)}<nav class="ig-tabs"><button type="button" data-tab="DATOS" class="${tab === 'DATOS' ? 'activo' : ''}">Datos del ingreso</button><button type="button" data-tab="REG" class="${tab === 'REG' ? 'activo' : ''}">Registros y documentos</button></nav>`}</header>${!modo && tab === 'REG' ? registros() : formulario()}`;
     }
     function pintar() {
-      const lista = () => `<div class="ec-kpis hi-kpis">${kpi('Por emergencia', ads.filter(esEmerg).length)}${kpi('Ingreso normal', ads.filter((a) => !esEmerg(a)).length)}${kpi('Internados con cama', ads.filter((a) => a.estado === 'ABIERTA' && a.cama_id).length)}${kpi('Camas disponibles', libres().length, 'ec-fin')}${kpi('Triajes sin ingreso', pendTriaje.length, pendTriaje.length ? 'ec-alerta' : '')}</div>
-        <div class="nom-split hi-split"><div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">No.</th><th>Ingreso</th><th>Paciente</th><th>Forma</th><th>Cama</th><th>Diagnóstico</th><th>Estado</th></tr></thead><tbody>${ads.map((a) => `<tr data-a="${a.id}" class="${actual?.id === a.id ? 'actual' : ''}" style="cursor:pointer"><td class="num">${a.numero}</td><td>${horaGt(a.fecha_ingreso)}</td><td>${esc(nomPac(pacDe(a)))}</td><td><span class="hi-tag ${esEmerg(a) ? 'hi-emer' : ''}">${esEmerg(a) ? 'EMERGENCIA' : 'NORMAL'}</span></td><td>${esc(camaDe(a))}</td><td>${esc(a.diagnostico_ingreso || '')}</td><td>${marca(a.estado)}</td></tr>`).join('') || '<tr><td colspan="7" class="tk-vacio">Sin ingresos con ese filtro.</td></tr>'}</tbody></table></div><div class="nom-ficha-c hi-ficha">${ficha()}</div></div>`;
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${botonesForma()}${modo ? formulario() : lista()}</div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
+      const y = cont.querySelector('.ig-lista')?.scrollTop || 0;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="ig">${lista()}<div class="ig-ficha">${ficha()}</div></div></div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont); alto(); const l = cont.querySelector('.ig-lista'); if (l) l.scrollTop = y;
+      const f = form(); if (f) { reglas(f.elements, true); orig = leer(f); }
     }
-    // Al cambiar entre registrado, nuevo o no identificado se conserva lo que ya se escribió.
-    function cambiarClase(v) {
-      const f0 = cont.querySelector('.hi-form'), vals = [...f0.elements].filter((x) => x.name && x.name !== 'clase').map((x) => [x.name, x.type === 'checkbox' ? x.checked : x.value]);
-      clase = v; pintar(); const f = cont.querySelector('.hi-form');
-      vals.forEach(([k, x]) => { const c = f.elements[k]; if (!c) return; if (c.type === 'checkbox') c.checked = x; else c.value = x; });
-      ponerEncam(f.elements, f.elements.requiere_encamamiento.value); if (f.elements.triaje_id?.value) bloquearSignos(f.elements, true);
-      f.elements.clase.focus();
+    // La lista y la ficha ocupan justo el alto libre: los botones quedan siempre a la vista.
+    function alto() { const g = cont.querySelector('.ig'); if (!g) return; g.style.height = window.innerWidth > 1100 ? `${Math.max(420, Math.floor(ctx.pDet.getBoundingClientRect().bottom - g.getBoundingClientRect().top - 8))}px` : ''; }
+    const alCambiar = () => { if (!cont.isConnected) return window.removeEventListener('resize', alCambiar); requestAnimationFrame(alto); };
+    window.addEventListener('resize', alCambiar);
+    const form = () => cont.querySelector('form.ig-form');
+    const leer = (f) => Object.fromEntries([...f.elements].filter((x) => x.name).map((x) => [x.name, x.type === 'checkbox' ? x.checked : x.tagName === 'INPUT' && !['date', 'datetime-local', 'number'].includes(x.type) ? x.value.trim().toUpperCase() : x.value]));
+    const error = (m, k) => { const f = form(); if (!f) return; f.querySelector('.tk-error').textContent = m; f.querySelectorAll('.ig-mal').forEach((x) => x.classList.remove('ig-mal')); const x = k && f.elements[k]; if (x) { x.classList.add('ig-mal'); x.focus(); } };
+    // Con encamamiento la cama se elige en su pantalla, según el tipo de habitación.
+    function reglas(el, inicio) {
+      const encamado = !modo && conteo.hos_encamamientos > 0, si = el.requiere_encamamiento.value === 'true', c = el.cama_id, bloq = encamado || (si && (!!modo || !c.value));
+      c.disabled = bloq; if (bloq && modo) c.value = ''; if (!c.value) c.options[0].textContent = bloq ? 'Se elige en Encamamiento' : 'Sin cama';
+      if (!inicio) sucio = true;
     }
-    // El triaje dice quién es: con paciente registrado se toma ese; sin paciente se registra como nuevo o no identificado.
+    const seguir = () => !sucio || confirm('Hay cambios sin guardar. ¿Salir sin guardarlos?');
+
+    // ---------- Buscar paciente ----------
+    function resultados(txt) {
+      const w = plano(txt).split(/\s+/).filter(Boolean); if (!w.length) return [];
+      return B.pacientes.filter((p) => p.estado === 'ACTIVO').filter((p) => { const t = plano(`${p.expediente} ${p.nombres} ${p.apellidos} ${p.dpi || ''}`); return w.every((x) => t.includes(x)); }).slice(0, 8);
+    }
+    function mostrarRes(txt) {
+      const r = form().querySelector('.ig-res'), ls = resultados(txt); r.hidden = !txt.trim(); form().elements.buscar_pac.setAttribute('aria-expanded', String(!r.hidden));
+      r.innerHTML = `${ls.map((p) => { const ab = abiertos.find((a) => a.paciente_id === p.id); return `<button type="button" role="option" data-pac="${p.id}"><b>${esc(nomPac(p))}</b><small>${esc(p.dpi || 'Sin DPI')}${ab ? ` · ya tiene abierto el ingreso No. ${ab.numero}` : ''}</small></button>`; }).join('')}<button type="button" data-pac="0"><b>${ls.length ? 'No es ninguno: registrar paciente nuevo' : 'No está registrado: llenar sus datos'}</b></button>`;
+    }
+    function elegirPac(id, texto = '') {
+      const f = form(), el = f.elements, p = B.pacientes.find((x) => x.id === Number(id)), ab = p && abiertos.find((a) => a.paciente_id === p.id); f.querySelector('.ig-res').hidden = true; el.buscar_pac.setAttribute('aria-expanded', 'false');
+      if (ab) return error(`${p.nombres} ${p.apellidos} ya tiene abierto el ingreso No. ${ab.numero}: búscalo en la lista para modificarlo.`, 'buscar_pac');
+      const antes = pacSel; pacSel = p || null; error('');
+      if (p || antes) PAC.forEach((k) => { el[k].value = p?.[k] ?? ''; });
+      if (p) { el.aseguradora_id.value = p.aseguradora_id ?? ''; el.poliza.value = p.poliza_seguro || ''; if (!el.responsable_nombre.value) { el.responsable_nombre.value = p.contacto_emergencia || ''; el.responsable_telefono.value = p.telefono_emergencia || ''; } if (el.no_id) { el.no_id.checked = false; noId(false); } }
+      else if (texto && !el.nombres.value) { const w = texto.trim().toUpperCase().split(/\s+/); if (/^\d+$/.test(w.join(''))) el.dpi.value = w.join(' '); else { const m = Math.ceil(w.length / 2); el.nombres.value = w.slice(0, m).join(' '); el.apellidos.value = w.slice(m).join(' '); } }
+      el.buscar_pac.value = p ? nomPac(p) : ''; f.querySelector('[data-quien]').textContent = p ? `Expediente ${p.expediente}` : 'Paciente nuevo'; (p ? el.motivo : el.nombres).focus(); sucio = true;
+    }
+    function noId(si) { const f = form(), el = f.elements; PAC.forEach((k) => { if (k !== 'genero') { el[k].disabled = si; if (si) el[k].value = ''; } }); if (si) { pacSel = null; el.buscar_pac.value = ''; } f.querySelector('[data-quien]').textContent = si ? 'No identificado: se abre un expediente provisional' : pacSel ? `Expediente ${pacSel.expediente}` : 'Paciente nuevo'; }
     function tomarTriaje(id) {
-      const x = pendTriaje.find((y) => String(y.id) === id), p = x && B.pacientes.find((y) => y.id === x.paciente_id);
-      if (x && p && clase !== 'REGISTRADO') cambiarClase('REGISTRADO'); if (x && !p && clase === 'REGISTRADO') cambiarClase('NO ID');
-      const el = cont.querySelector('.hi-form').elements; bloquearSignos(el, x); if (!x) return;
-      if (p) el.paciente.value = nomPac(p);
-      SIGNOS.forEach((k) => { el[k].value = x[k] ?? ''; });
-      el.motivo.value = x.motivo || ''; el.prioridad.value = x.prioridad; el.diagnostico.value = x.diagnostico || ''; if (x.medico_id) el.medico_id.value = x.medico_id; if (x.destino) { el.destino.value = x.destino; ponerEncam(el, porDestino(el.destino.value)); }
-      if (!p) window.FIN.aviso('Ese triaje no tiene paciente: queda como no identificado. Si ya sabes quién es, cambia «El paciente»');
+      const x = pendTriaje.find((y) => String(y.id) === id); if (!x) return; const el = form().elements;
+      if (x.paciente_id) { elegirPac(x.paciente_id); if (pacSel?.id !== x.paciente_id) { el.triaje_id.value = ''; return; } } else if (!pacSel) { el.no_id.checked = true; noId(true); }
+      Object.keys(SIGNOS).forEach((k) => { el[k].value = x[k] ?? ''; });
+      el.fecha_ingreso.value = aLocal(x.llegada); el.motivo.value = x.motivo || ''; el.prioridad.value = x.prioridad; el.diagnostico.value = x.diagnostico || ''; if (x.medico_id) el.medico_id.value = x.medico_id; if (DESTINOS.includes(x.destino)) { el.destino.value = x.destino; porDestino(el); } reglas(el);
     }
-    // Con encamamiento, la cama se elige en su propia pantalla según el tipo de habitación.
-    const ponerEncam = (el, v) => { el.requiere_encamamiento.value = v; const c = el.cama_id; c.disabled = v === 'true'; if (c.disabled) c.value = ''; c.options[0].textContent = c.disabled ? 'Se elige en Encamamiento' : 'Sin cama'; };
-    const porDestino = (v) => (v === 'OBSERVACIÓN' ? 'false' : 'true');
-    // Los signos y el motivo ya están guardados en el triaje: aquí solo se muestran.
-    const bloquearSignos = (el, si) => [...SIGNOS, 'motivo'].forEach((k) => { el[k].disabled = !!si; });
+    const porDestino = (el) => { if (!el.requiere_encamamiento.disabled) el.requiere_encamamiento.value = el.destino.value === 'OBSERVACIÓN' ? 'false' : 'true'; };
+
+    // ---------- Guardar ----------
+    const txt = (v) => (v === '' || v == null ? null : v), n = (v) => (v === '' || v == null ? null : Number(v)), hora = (v) => `${v.slice(0, 16)}:00-06:00`;
+    function validar(f, v, em) {
+      if (!v.no_id && (!v.nombres || !v.apellidos)) { error(modo ? 'Busca al paciente registrado o escribe sus nombres y apellidos.' : 'Escribe los nombres y apellidos del paciente.', v.nombres ? 'apellidos' : modo && !v.apellidos ? 'buscar_pac' : 'nombres'); return false; }
+      const dpi = (v.dpi || '').replace(/\s/g, ''), yo = modo ? pacSel?.id : actual.paciente_id, otro = dpi && B.pacientes.find((p) => p.id !== yo && plano(p.dpi).replace(/\s/g, '') === dpi); if (otro) { error(`Ese DPI es del expediente ${otro.expediente}, ${otro.nombres} ${otro.apellidos}.`, 'dpi'); return false; }
+      if (!v.fecha_ingreso) { error('Escribe la fecha y hora del ingreso.', 'fecha_ingreso'); return false; }
+      if (v.fecha_ingreso > ahoraLocal() && v.fecha_ingreso !== orig.fecha_ingreso) { error('La fecha de ingreso no puede ser futura.', 'fecha_ingreso'); return false; }
+      if (v.fecha_nacimiento && v.fecha_nacimiento > hoy()) { error('La fecha de nacimiento no puede ser futura.', 'fecha_nacimiento'); return false; }
+      if (em && !v.motivo) { error('Escribe el motivo de consulta.', 'motivo'); return false; }
+      if (modo && !v.requiere_encamamiento) { error('Indica si el paciente necesita encamamiento.', 'requiere_encamamiento'); return false; }
+      const mal = [...f.elements].find((x) => x.type === 'number' && !x.disabled && !x.checkValidity()); if (mal) { error(`Revisa «${SIGNOS[mal.name][1]}»: el valor está fuera de rango.`, mal.name); return false; }
+      return true;
+    }
+    const signosDe = (v) => ({ presion: txt(v.presion), ...Object.fromEntries(Object.keys(SIGNOS).slice(1).map((k) => [k, n(v[k])])) });
+    async function registrar(f, v) {
+      const em = modo === 'EMERGENCIA', aseg = v.aseguradora_id || 'PARTICULAR';
+      const p = { localidad_id: ctx.sel.loc, forma: modo, fecha_ingreso: hora(v.fecha_ingreso), no_identificado: !!v.no_id, aseguradora_id: aseg, cama_id: v.cama_id || '', ...Object.fromEntries(['medio_llegada', 'trasladado_por', 'causa_externa', 'motivo', 'medico_id', 'diagnostico', 'requiere_encamamiento', 'poliza', 'responsable_nombre', 'responsable_parentesco', 'responsable_dpi', 'responsable_nit', 'responsable_telefono', 'responsable_direccion'].map((k) => [k, v[k] ?? ''])) };
+      if (pacSel) p.paciente_id = pacSel.id; else p.nuevo = Object.fromEntries(['nombres', 'apellidos', 'dpi', 'fecha_nacimiento', 'genero', 'telefono', 'direccion'].map((k) => [k, v[k] || '']));
+      if (em) { p.procedencia = 'EMERGENCIA'; p.triaje_id = v.triaje_id || ''; p.caso_medico_legal = !!v.caso_medico_legal; p.triaje = Object.fromEntries(['prioridad', 'destino', ...Object.keys(SIGNOS)].map((k) => [k, v[k] ?? ''])); } else { p.tipo = v.tipo; p.procedencia = v.procedencia; }
+      const { data, error: e } = await sb.rpc('hos_registrar_ingreso', { p }); if (e) return error(/hos_registrar_ingreso/.test(e.message) ? FALTA : errorTxt(e));
+      sucio = false; const avisos = [];
+      // Lo que se corrigió en la ficha del paciente y en el triaje tomado se guarda también.
+      if (!v.no_id) { const base = pacSel || {}, cam = Object.fromEntries(PAC.filter((k) => (pacSel ? String(base[k] ?? '').toUpperCase() !== String(v[k] ?? '').toUpperCase() : ['nit', 'tipo_sangre', 'alergias'].includes(k) && v[k])).map((k) => [k, txt(v[k])])); if (Object.keys(cam).length) { const r = await sb.from('hos_pacientes').update(cam).eq('id', data.paciente_id); if (r.error) avisos.push(`los datos del paciente no se actualizaron (${errorTxt(r.error)})`); } }
+      if (v.triaje_id && data.triaje_id) { const r = await sb.from('hos_triaje').update({ ...signosDe(v), motivo: v.motivo }).eq('id', data.triaje_id); if (r.error) avisos.push(`los signos vitales no se actualizaron (${errorTxt(r.error)})`); }
+      const encamar = v.requiere_encamamiento === 'true'; if (encamar && !data.requiere_encamamiento) avisos.push('falta instalar el script 643 (Encamamiento)');
+      window.FIN.aviso(`Ingreso No. ${data.numero} registrado${avisos.length ? `, pero ${avisos.join(' y ')}` : encamar ? ': completa ahora su encamamiento' : ''}`);
+      if (encamar && data.requiere_encamamiento) { window.HOSPITAL.encamar = data.admision_id; location.hash = '#/hospital/hos-encamamiento'; return; }
+      modo = null; pacSel = null; ver = 'ABIERTA'; forma = ''; buscar = ''; tab = 'DATOS'; return cargar(data.admision_id);
+    }
+    async function modificar(f, v) {
+      const em = esEmerg(actual), cambio = (k) => k in v && String(v[k]) !== String(orig[k] ?? ''), A = {}, P = {}, T = {};
+      const poner = (o, k, campoBd = k, conv = txt) => { if (cambio(k)) o[campoBd] = conv(v[k]); };
+      if (cambio('fecha_ingreso')) A.fecha_ingreso = hora(v.fecha_ingreso);
+      ['procedencia', 'medio_llegada', 'trasladado_por', 'causa_externa', 'responsable_nombre', 'responsable_parentesco', 'responsable_dpi', 'responsable_nit', 'responsable_telefono', 'responsable_direccion'].forEach((k) => poner(A, k)); if (!em) poner(A, 'tipo');
+      poner(A, 'motivo', 'motivo_ingreso'); poner(A, 'diagnostico', 'diagnostico_ingreso'); poner(A, 'poliza', 'poliza_seguro'); ['medico_id', 'cama_id', 'aseguradora_id'].forEach((k) => poner(A, k, k, n));
+      poner(A, 'caso_medico_legal', 'caso_medico_legal', Boolean); poner(A, 'requiere_encamamiento', 'requiere_encamamiento', (x) => (x === '' ? null : x === 'true'));
+      PAC.forEach((k) => poner(P, k));
+      if (em) { poner(T, 'prioridad', 'prioridad', n); poner(T, 'destino'); poner(T, 'presion'); Object.keys(SIGNOS).slice(1).forEach((k) => poner(T, k, k, n)); if (cambio('motivo')) T.motivo = v.motivo; if (A.fecha_ingreso && tri && aLocal(tri.llegada) === orig.fecha_ingreso) T.llegada = A.fecha_ingreso; }
+      const hay = (o) => Object.keys(o).length > 0; if (!hay(A) && !hay(P) && !hay(T)) return window.FIN.aviso('No hay cambios que guardar');
+      const hechos = [], paso = async (nombre, r) => { if (r.error) { error(`${hechos.length ? `Se guardó ${hechos.join(' y ')}, pero no ${nombre}: ` : ''}${errorTxt(r.error)}`); return false; } hechos.push(nombre); return true; };
+      if (hay(A) && !(await paso('el ingreso', await sb.from('hos_admisiones').update(A).eq('id', actual.id)))) return;
+      if (hay(P) && !(await paso('los datos del paciente', await sb.from('hos_pacientes').update(P).eq('id', actual.paciente_id)))) return;
+      if (hay(T) && !(await paso('el triaje', tri ? await sb.from('hos_triaje').update(T).eq('id', tri.id) : await sb.from('hos_triaje').insert({ organizacion_id: actual.organizacion_id, localidad_id: actual.localidad_id, numero: 0, paciente_id: actual.paciente_id, admision_id: actual.id, llegada: A.fecha_ingreso || actual.fecha_ingreso, motivo: v.motivo, prioridad: 3, ...T })))) return;
+      sucio = false; window.FIN.aviso(`Cambios guardados en el ingreso No. ${actual.numero}`); return cargar(actual.id);
+    }
+
+    // ---------- Eventos ----------
+    cont.addEventListener('input', (e) => {
+      if (e.target.matches('[data-buscar]')) { buscar = e.target.value; cont.querySelector('.ig-lista').innerHTML = items(); return; }
+      if (e.target.name === 'buscar_pac') return mostrarRes(e.target.value);
+      if (e.target.closest('form.ig-form')) { sucio = true; e.target.classList.remove('ig-mal'); }
+    });
+    cont.addEventListener('keydown', (e) => {
+      if (e.target.name !== 'buscar_pac') return; const r = form().querySelector('.ig-res');
+      if (e.key === 'Enter') { e.preventDefault(); const ls = resultados(e.target.value); if (e.target.value.trim()) elegirPac(ls[0]?.id || 0, e.target.value); }
+      if (e.key === 'Escape') r.hidden = true; if (e.key === 'ArrowDown' && !r.hidden) { e.preventDefault(); r.querySelector('button')?.focus(); }
+    });
+    cont.addEventListener('focusout', (e) => { const cb = e.target.closest('.ig-combo'); if (cb && !cb.contains(e.relatedTarget)) setTimeout(() => { const r = cb.querySelector('.ig-res'); if (r && !cb.contains(document.activeElement)) r.hidden = true; }, 180); });
     cont.addEventListener('change', async (e) => {
-      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { modo = null; return cargar(null); }
-      if (e.target.closest('.bk-filtros')) { if (e.target.name === 'ver') { ver = e.target.value; return cargar(); } if (e.target.name === 'forma') { forma = e.target.value; return cargar(); } }
-      if (e.target.matches('[data-cama]') && e.target.value) { const { error } = await sb.from('hos_admisiones').update({ cama_id: Number(e.target.value) }).eq('id', actual.id); window.FIN.aviso(error ? errorTxt(error) : 'Cama asignada'); return cargar(); }
-      if (e.target.matches('[data-requiere]')) { const v = e.target.value; const { error } = await sb.from('hos_admisiones').update({ requiere_encamamiento: v === '' ? null : v === 'true' }).eq('id', actual.id); window.FIN.aviso(error ? errorTxt(error) : v === 'true' ? 'Pendiente de encamamiento: ya puedes registrarlo' : 'Guardado'); return cargar(); }
-      const fr = e.target.closest('.hi-form'); if (!fr) return; const el = fr.elements, v = e.target.value;
-      if (e.target.name === 'clase') return cambiarClase(v);
-      if (e.target.name === 'requiere_encamamiento') return ponerEncam(el, v);
-      if (e.target.name === 'destino') ponerEncam(el, porDestino(v)); if (e.target.name === 'tipo') ponerEncam(el, v === 'HOSPITALIZACIÓN' ? 'true' : 'false');
-      if (e.target.name === 'triaje_id') return tomarTriaje(v);
-      if (e.target.name === 'paciente') { const p = B.pacientes.find((x) => nomPac(x) === v.trim()); if (p && !el.responsable_nombre.value) { el.responsable_nombre.value = p.contacto_emergencia || ''; el.responsable_telefono.value = p.telefono_emergencia || ''; } if (p && !el.poliza.value) el.poliza.value = p.poliza_seguro || ''; }
-      if (e.target.name === 'causa_externa' && ['AGRESIÓN', 'ACCIDENTE DE TRÁNSITO', 'INTOXICACIÓN'].includes(v)) el.caso_medico_legal.checked = true;
+      const nm = e.target.name, enFil = e.target.closest('.bk-filtros');
+      if (enFil && (nm === 'ver' || nm === 'forma')) { if (!seguir()) { e.target.value = nm === 'ver' ? ver : forma; return; } if (nm === 'ver') ver = e.target.value; else forma = e.target.value; modo = null; pacSel = null; return cargar(); }
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { modo = null; pacSel = null; sucio = false; return cargar(null); }
+      const f = e.target.closest('form.ig-form'); if (!f || nm === 'buscar_pac') return; const el = f.elements; sucio = true;
+      if (nm === 'no_id') return noId(e.target.checked); if (nm === 'triaje_id') return tomarTriaje(e.target.value);
+      if (nm === 'destino') { porDestino(el); reglas(el); } if (nm === 'requiere_encamamiento') reglas(el);
+      if (nm === 'tipo' && modo) { el.requiere_encamamiento.value = e.target.value === 'HOSPITALIZACIÓN' ? 'true' : 'false'; reglas(el); }
+      if (nm === 'causa_externa' && ['AGRESIÓN', 'ACCIDENTE DE TRÁNSITO', 'INTOXICACIÓN'].includes(e.target.value)) el.caso_medico_legal.checked = true;
+      if (nm === 'responsable_parentesco' && e.target.value === 'EL MISMO PACIENTE') { el.responsable_nombre.value = `${el.nombres.value} ${el.apellidos.value}`.trim(); ['dpi', 'nit', 'telefono', 'direccion'].forEach((k) => { el[`responsable_${k}`].value = el[k].value; }); }
     });
     cont.addEventListener('submit', async (e) => {
-      if (!e.target.matches('.hi-form')) return; e.preventDefault();
-      const f = e.target, el = f.elements, g = (k) => el[k]?.value?.trim() ?? '', em = modo === 'EMERGENCIA', er = (m) => { f.querySelector('.modal-error').textContent = m; };
-      if (!g('fecha_ingreso')) return er('Escribe la fecha y hora del ingreso.');
-      const v = { localidad_id: ctx.sel.loc, forma: modo, fecha_ingreso: `${g('fecha_ingreso').slice(0, 16)}:00-06:00` };
-      if (clase === 'REGISTRADO') { const p = B.pacientes.find((x) => nomPac(x) === g('paciente') || String(x.expediente) === g('paciente')); if (!p) return er('Elige un paciente de la lista o cambia a «Es nuevo».'); v.paciente_id = p.id; }
-      else { v.no_identificado = clase === 'NO ID'; v.nuevo = Object.fromEntries(['nombres', 'apellidos', 'dpi', 'fecha_nacimiento', 'genero', 'telefono', 'direccion'].map((k) => [k, g(k)])); if (clase === 'NUEVO' && (!v.nuevo.nombres || !v.nuevo.apellidos)) return er('Escribe los nombres y apellidos del paciente.'); }
-      if (em) v.triaje_id = g('triaje_id');
-      if (em && !g('motivo')) return er('Escribe el motivo de consulta.');
-      if (!g('requiere_encamamiento')) { el.requiere_encamamiento.focus(); return er('Indica si el paciente necesita encamamiento.'); }
-      const mal = [...el].find((x) => x.type === 'number' && !x.disabled && !x.checkValidity()); if (mal) { mal.focus(); return er(`Revisa «${mal.closest('.campo').querySelector('span').textContent}»: el valor está fuera de rango.`); }
-      ['tipo', 'procedencia', 'medio_llegada', 'trasladado_por', 'causa_externa', 'motivo', 'medico_id', 'diagnostico', 'requiere_encamamiento', 'cama_id', 'aseguradora_id', 'poliza', 'responsable_nombre', 'responsable_parentesco', 'responsable_dpi', 'responsable_nit', 'responsable_telefono', 'responsable_direccion'].forEach((k) => { v[k] = g(k); });
-      if (em) { v.procedencia = 'EMERGENCIA'; v.caso_medico_legal = el.caso_medico_legal.checked; v.triaje = Object.fromEntries(['prioridad', 'destino', ...SIGNOS].map((k) => [k, g(k)])); }
-      const b = f.querySelector('[type=submit]'); b.disabled = true; const { data, error } = await sb.rpc('hos_registrar_ingreso', { p: v }); b.disabled = false;
-      if (error) return er(/hos_registrar_ingreso/.test(error.message) ? FALTA : errorTxt(error));
-      if (v.requiere_encamamiento === 'true' && data.requiere_encamamiento) { window.FIN.aviso(`Ingreso No. ${data.numero} registrado: completa ahora su encamamiento`); window.HOSPITAL.encamar = data.admision_id; location.hash = '#/hospital/hos-encamamiento'; return; }
-      if (v.requiere_encamamiento === 'true') window.FIN.aviso('Falta instalar el script 643 (Encamamiento) en Supabase: el ingreso quedó sin esa indicación');
-      modo = null; clase = 'REGISTRADO'; ver = 'ABIERTA'; forma = ''; window.FIN.aviso(`Ingreso No. ${data.numero} registrado: ya puedes imprimir sus documentos`); cargar(data.admision_id);
+      if (!e.target.matches('form.ig-form')) return; e.preventDefault(); if (guardando) return;
+      const f = e.target, v = leer(f), b = f.querySelector('[type=submit]'); error(''); if (!validar(f, v, modo ? modo === 'EMERGENCIA' : esEmerg(actual))) return;
+      // Pase lo que pase con la conexión, el botón se vuelve a habilitar.
+      guardando = true; b.disabled = true; try { await (modo ? registrar(f, v) : modificar(f, v)); } catch (x) { error(errorTxt(x)); } finally { guardando = false; b.disabled = false; }
     });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg(), ex.dataset.exp, false);
-      const fo = e.target.closest('[data-forma]'); if (fo) { modo = modo === fo.dataset.forma ? null : fo.dataset.forma; clase = 'REGISTRADO'; return pintar(); }
-      const tr = e.target.closest('tr[data-a]'); if (tr) { actual = ads.find((x) => String(x.id) === tr.dataset.a); await leerActual(); return pintar(); }
-      const ac = e.target.closest('[data-accion]'), a = ac?.dataset.accion;
-      if (a === 'cancelar') { modo = null; pintar(); }
+      const pc = e.target.closest('[data-pac]'); if (pc) return elegirPac(pc.dataset.pac, form().elements.buscar_pac.value);
+      const fo = e.target.closest('[data-forma]'); if (fo) { if (!seguir()) return; modo = fo.dataset.forma; pacSel = null; sucio = false; pintar(); form().elements.buscar_pac.focus(); return; }
+      const tb = e.target.closest('[data-tab]'); if (tb) { if (tb.dataset.tab === tab || !seguir()) return; sucio = false; tab = tb.dataset.tab; return pintar(); }
+      const li = e.target.closest('[data-a]'); if (li) { if (!seguir()) return; modo = null; pacSel = null; sucio = false; actual = ads.find((x) => String(x.id) === li.dataset.a); await leerActual(); return pintar(); }
+      const ac = e.target.closest('[data-accion]'), a = ac?.dataset.accion; if (!a) return;
+      if (a === 'cancelar' || a === 'deshacer') { if (!seguir()) return; modo = null; pacSel = null; sucio = false; return pintar(); }
+      if (!seguir()) return; sucio = false;
       if (a === 'encamamiento') { window.HOSPITAL.encamar = actual.id; location.hash = '#/hospital/hos-encamamiento'; }
       if (a === 'documentos') { admisionElegida = actual.id; location.hash = '#/hospital/hos-documentos'; }
       if (a === 'imprimir-todos') { ac.disabled = true; await imprimirTodos(ctx, actual, B, emp, tri, docs); await leerActual(); pintar(); }
