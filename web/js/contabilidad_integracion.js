@@ -220,49 +220,69 @@
   const esPatrimonio = (c) => c.nat === -1 && /PATRIMONIO|CAPITAL/i.test(`${c.nombre} ${c.tipoDesc}`);
 
   // ===================== Estados financieros comparativos =====================
+  // Una fecha por año, desde la actual hasta la de comparación. Los años intermedios usan el día y mes de la fecha de comparación.
+  const MAX_ANIOS = 10;
+  function fechasComparadas(a, b) {
+    const ya = Number(a.slice(0, 4)), yb = Number(b.slice(0, 4)), paso = yb < ya ? -1 : 1;
+    if (Math.abs(ya - yb) >= MAX_ANIOS) throw new Error(`Se pueden comparar hasta ${MAX_ANIOS} años. Elige una fecha de comparación más cercana.`);
+    const out = [a];
+    for (let y = ya + paso; paso < 0 ? y > yb : y < yb; y += paso) { const md = b.slice(5) === '02-29' && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? '02-28' : b.slice(5); out.push(`${y}-${md}`); }
+    if (b !== a) out.push(b);
+    return out;
+  }
+  const enLista = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);
   window.PANTALLAS['estados-comparativos'] = (cont) => reporte(cont, { titulo: 'Estados financieros comparativos', icono: 'ti-arrows-diff', grupo: 'Contabilidad · Reportes',
-      ayuda: 'Balance general o estado de resultados de dos fechas lado a lado con la variación absoluta y relativa. El estado de resultados compara del 1 de enero a cada fecha, sin la partida de cierre.',
-      f: () => { const h = fmt.hoy(); return { estado: 'BALANCE', a: h, b: `${Number(h.slice(0, 4)) - 1}${h.slice(4)}`, nivel: 3, alcance: 'EMPRESA' }; },
+      ayuda: 'Balance general o estado de resultados con una columna por año, desde el período actual hasta la fecha de comparación (hasta 10 años), y su variación. El estado de resultados va del 1 de enero a cada fecha, sin la partida de cierre.',
+      f: () => { const h = fmt.hoy(); return { estado: 'BALANCE', a: h, b: `${Number(h.slice(0, 4)) - 1}${h.slice(4).replace('-02-29', '-02-28')}`, nivel: 3, alcance: 'EMPRESA' }; },
       filtros: (f) => `${selector('estado', 'Estado', [['BALANCE', 'Balance general'], ['RESULTADOS', 'Estado de resultados']], f.estado)}${selector('alcance', 'Alcance', [['EMPRESA', 'Empresa'], ['CONSOLIDADO', 'Consolidado organización']], f.alcance)}${fecha('a', 'Período actual al', f.a)}${fecha('b', 'Comparar con', f.b)}${selector('nivel', 'Nivel', [1, 2, 3, 4, 5].map((n) => [n, n]), f.nivel)}`,
       alCambiar: (f, n) => { if (n === 'nivel') f.nivel = Number(f.nivel); },
       clave: (f, ctx) => `${ctx.sel.loc}|${f.alcance}|${f.a > f.b ? f.a : f.b}`,
       leer: (ctx, f) => leer(ctx, { locs: f.alcance === 'CONSOLIDADO' ? ctx.localidades.filter((l) => l.organizacion_id === ctx.sel.org).map((l) => l.id) : [ctx.sel.loc], hasta: f.a > f.b ? f.a : f.b }),
       construir: (ctx, f, base) => {
-        const A = f.a, B = f.b, nivel = Number(f.nivel), filas = [];
-        const fila = (c, va, vb, tipo) => ({ valores: [c.codigo || '', `${sang((c.nivel || 1) - 1)}${c.nombre}`, r2(va), r2(vb), r2(va - vb), vb ? (va - vb) / Math.abs(vb) : 0], tipo: tipo || (c.nivel === 1 ? 'grupo' : c.nivel === 2 ? 'subtotal' : undefined), sangria: (c.nivel || 1) - 1, negrita: !!c.integra });
+        if (!f.a || !f.b) throw new Error('Indica las dos fechas.');
+        const fs = fechasComparadas(f.a, f.b), n = fs.length, varios = n > 2, entre = varios && n <= 5, ult = n - 1, nivel = Number(f.nivel), filas = [], anio = (x) => x.slice(0, 4);
+        const pct = (x, y) => (Math.abs(y) >= 0.005 ? (x - y) / Math.abs(y) : '');
+        // Con dos fechas: variación en Q y %. Con más: la variación total entre la primera y la última y, hasta 5 años, el % de cada año contra el anterior.
+        const fila = (c, vs, tipo) => { const v = fs.map((_, k) => r2(vs[k])); return { valores: [c.codigo || '', `${sang((c.nivel || 1) - 1)}${c.nombre}`, ...v, ...(entre ? v.slice(0, -1).map((x, k) => pct(x, v[k + 1])) : []), r2(v[0] - v[ult]), pct(v[0], v[ult])], tipo: tipo || (c.nivel === 1 ? 'grupo' : c.nivel === 2 ? 'subtotal' : undefined), sangria: (c.nivel || 1) - 1, negrita: !!c.integra }; };
         const visibles = (pred) => [...base.porCodigo.values()].filter((c) => c.nivel <= nivel && pred(c)).sort((x, y) => x.codigo.localeCompare(y.codigo));
+        const hay = (vs) => vs.some((v) => Math.abs(v) >= 0.005), mas = (x, y) => x.map((v, k) => v + y[k]), cero = () => fs.map(() => 0);
         let kpis = [];
         if (f.estado === 'BALANCE') {
-          const ba = balanceAl(base, A), bb = balanceAl(base, B);
+          const bs = fs.map((al) => balanceAl(base, al)), de = (cod) => bs.map((b) => valor(base, b.todo, cod));
           const clases = visibles((c) => c.nivel === 1 && c.reporte === 'B');
-          let act = [0, 0], pp = [0, 0];
+          let act = cero(), pp = cero();
           clases.forEach((cl) => {
-            visibles((c) => c.codigo.startsWith(cl.codigo) && c.reporte === 'B').forEach((c) => { const va = valor(base, ba.todo, c.codigo), vb = valor(base, bb.todo, c.codigo); if (Math.abs(va) >= 0.005 || Math.abs(vb) >= 0.005) filas.push(fila(c, va, vb)); });
-            let ta = valor(base, ba.todo, cl.codigo), tb = valor(base, bb.todo, cl.codigo);
-            if (esPatrimonio(cl)) { filas.push(fila({ nombre: 'Resultados de ejercicios anteriores no cerrados', nivel: 2 }, ba.rAnt, bb.rAnt, '')); filas.push(fila({ nombre: 'Resultado del ejercicio', nivel: 2 }, ba.rEj, bb.rEj, '')); ta += ba.rAnt + ba.rEj; tb += bb.rAnt + bb.rEj; }
-            filas.push(fila({ nombre: `TOTAL ${cl.nombre}`, nivel: 1 }, ta, tb, 'total'));
-            if (cl.nat === 1) { act[0] += ta; act[1] += tb; } else { pp[0] += ta; pp[1] += tb; }
+            visibles((c) => c.codigo.startsWith(cl.codigo) && c.reporte === 'B').forEach((c) => { const vs = de(c.codigo); if (hay(vs)) filas.push(fila(c, vs)); });
+            let t = de(cl.codigo);
+            if (esPatrimonio(cl)) { const an = bs.map((b) => b.rAnt), ej = bs.map((b) => b.rEj); filas.push(fila({ nombre: 'Resultados de ejercicios anteriores no cerrados', nivel: 2 }, an, '')); filas.push(fila({ nombre: 'Resultado del ejercicio', nivel: 2 }, ej, '')); t = mas(t, mas(an, ej)); }
+            filas.push(fila({ nombre: `TOTAL ${cl.nombre}`, nivel: 1 }, t, 'total'));
+            if (cl.nat === 1) act = mas(act, t); else pp = mas(pp, t);
           });
-          filas.push(fila({ nombre: 'TOTAL PASIVO Y PATRIMONIO', nivel: 1 }, pp[0], pp[1], 'total'));
-          kpis = [['Activo actual', q(act[0])], ['Activo anterior', q(act[1])], ['Variación', q(act[0] - act[1]), act[0] >= act[1] ? 'ec-fin' : 'ec-alerta'], ['Cuadre', Math.abs(act[0] - pp[0]) < 0.01 && Math.abs(act[1] - pp[1]) < 0.01 ? 'Cuadra' : 'Revisar', Math.abs(act[0] - pp[0]) < 0.01 ? 'ec-fin' : 'ec-alerta']];
+          filas.push(fila({ nombre: 'TOTAL PASIVO Y PATRIMONIO', nivel: 1 }, pp, 'total'));
+          const mal = fs.map((x, k) => [x, r2(act[k] - pp[k])]).filter(([, d]) => Math.abs(d) >= 0.01);
+          kpis = [...(varios ? fs.slice(0, 5).map((x, k) => [`Activo ${anio(x)}`, q(act[k])]) : [['Activo actual', q(act[0])], ['Activo anterior', q(act[ult])]]), [varios ? `Variación ${anio(fs[0])} / ${anio(fs[ult])}` : 'Variación', q(act[0] - act[ult]), act[0] >= act[ult] ? 'ec-fin' : 'ec-alerta'],
+            ['Cuadre', !mal.length ? 'Cuadra' : mal.length === 1 ? `${anio(mal[0][0])}: dif. ${q(mal[0][1])}` : `Revisar ${enLista(mal.map(([x]) => anio(x)))}`, mal.length ? 'ec-alerta' : 'ec-fin']];
         } else {
-          const per = (al) => { const d0 = `${al.slice(0, 4)}-01-01`; return C().saldos(base, (l) => l.dia >= d0 && l.dia <= al && l.siglas !== 'PCR'); };
-          const pa = per(A), pb = per(B), v = (m, cod) => { const x = m.get(cod); return x ? x.h - x.d : 0; };
-          const secs = visibles((c) => c.nivel === 1 && c.reporte === 'E'); let ra = 0, rb = 0;
-          secs.forEach((s) => {
+          const ps = fs.map((al) => { const d0 = `${al.slice(0, 4)}-01-01`; return C().saldos(base, (l) => l.dia >= d0 && l.dia <= al && l.siglas !== 'PCR'); });
+          const de = (cod, sg = 1) => ps.map((m) => { const x = m.get(cod); return x ? sg * (x.h - x.d) : 0; });
+          let r = cero();
+          visibles((c) => c.nivel === 1 && c.reporte === 'E').forEach((s) => {
             const sg = s.nat === -1 ? 1 : -1;
-            visibles((c) => c.codigo.startsWith(s.codigo) && c.reporte === 'E').forEach((c) => { const va = sg * v(pa, c.codigo), vb = sg * v(pb, c.codigo); if (Math.abs(va) >= 0.005 || Math.abs(vb) >= 0.005) filas.push(fila(c, va, vb)); });
-            ra += v(pa, s.codigo); rb += v(pb, s.codigo);
+            visibles((c) => c.codigo.startsWith(s.codigo) && c.reporte === 'E').forEach((c) => { const vs = de(c.codigo, sg); if (hay(vs)) filas.push(fila(c, vs)); });
+            r = mas(r, de(s.codigo));
           });
-          filas.push(fila({ nombre: 'UTILIDAD (PÉRDIDA) NETA', nivel: 1 }, ra, rb, 'total'));
-          kpis = [['Resultado actual', q(ra), ra >= 0 ? 'ec-fin' : 'ec-alerta'], ['Resultado anterior', q(rb)], ['Variación', q(ra - rb)], ['Variación %', rb ? `${(((ra - rb) / Math.abs(rb)) * 100).toFixed(1)} %` : '—']];
+          filas.push(fila({ nombre: 'UTILIDAD (PÉRDIDA) NETA', nivel: 1 }, r, 'total'));
+          const p = pct(r[0], r[ult]);
+          kpis = [...(varios ? fs.slice(0, 5).map((x, k) => [`Resultado ${anio(x)}`, q(r[k]), r[k] >= 0 ? (k ? '' : 'ec-fin') : 'ec-alerta']) : [['Resultado actual', q(r[0]), r[0] >= 0 ? 'ec-fin' : 'ec-alerta'], ['Resultado anterior', q(r[ult])]]), [varios ? `Variación ${anio(fs[0])} / ${anio(fs[ult])}` : 'Variación', q(r[0] - r[ult])], ['Variación %', p === '' ? '—' : `${(p * 100).toFixed(1)} %`]];
         }
-        const n1 = filas.filter((r) => r.tipo === 'total');
-        return { titulo: f.estado === 'BALANCE' ? 'Balance general comparativo' : 'Estado de resultados comparativo', parametros: [f.alcance === 'CONSOLIDADO' ? 'Consolidado de la organización' : `Empresa: ${empresaDe(ctx)}`, f.estado === 'BALANCE' ? `Al ${fmt.fechaDia(A)} y al ${fmt.fechaDia(B)}` : `Del 01/01 al ${fmt.fechaDia(A)} y del 01/01 al ${fmt.fechaDia(B)}`, `Nivel ${nivel}`],
+        const n1 = filas.filter((x) => x.tipo === 'total'), dias = fs.map(fmt.fechaDia), par = `${anio(fs[0])}/${anio(fs[ult])}`;
+        // En la gráfica el año actual va en el tono más fuerte y los anteriores se aclaran.
+        const tono = (k) => (varios ? `#${[[29, 95, 194], [176, 205, 244]].reduce((x, y) => x.map((v, z) => Math.round(v + ((y[z] - v) * k) / ult))).map((v) => v.toString(16).padStart(2, '0')).join('')}` : k ? G().COLORES.NARANJA : G().COLORES.AZUL);
+        return { titulo: f.estado === 'BALANCE' ? 'Balance general comparativo' : 'Estado de resultados comparativo', parametros: [f.alcance === 'CONSOLIDADO' ? 'Consolidado de la organización' : `Empresa: ${empresaDe(ctx)}`, varios ? `${f.estado === 'BALANCE' ? 'Al' : 'Del 01/01 al'} ${enLista(dias)}` : f.estado === 'BALANCE' ? `Al ${dias.join(' y al ')}` : `Del 01/01 al ${dias.join(' y del 01/01 al ')}`, `Nivel ${nivel}`],
           kpis, filas, firmas: ['Representante legal', 'Contador general'],
-          columnas: [col('Cuenta', 'texto', 13), col('Nombre de la cuenta', 'texto', 44), col(fmt.fechaDia(A), 'monto', 16), col(fmt.fechaDia(B), 'monto', 16), col('Variación Q', 'monto', 15), col('Var. %', 'porcentaje', 9)],
-          graficas: [G().columnas('Totales comparados (Q)', n1.map((r) => String(r.valores[1]).trim().replace('TOTAL ', '').slice(0, 14)), [{ nombre: fmt.fechaDia(A), color: G().COLORES.AZUL, valores: n1.map((r) => Math.abs(r.valores[2])) }, { nombre: fmt.fechaDia(B), color: G().COLORES.NARANJA, valores: n1.map((r) => Math.abs(r.valores[3])) }], (x) => fmt.monto(x))] };
-      }, archivo: (f) => `comparativo_${f.estado.toLowerCase()}_${f.a}` });
+          columnas: [col('Cuenta', 'texto', 13), col('Nombre de la cuenta', 'texto', 44), ...dias.map((x) => col(x, 'monto', 16)), ...(entre ? fs.slice(0, -1).map((x, k) => col(`% ${anio(x)}/${anio(fs[k + 1])}`, 'porcentaje', 12)) : []), col(varios ? `Variación Q ${par}` : 'Variación Q', 'monto', varios ? 18 : 15), col(varios ? `Var. % ${par}` : 'Var. %', 'porcentaje', varios ? 13 : 9)],
+          graficas: [G().columnas('Totales comparados (Q)', n1.map((x) => String(x.valores[1]).trim().replace('TOTAL ', '').slice(0, 14)), fs.map((x, k) => ({ nombre: varios ? anio(x) : dias[k], color: tono(k), valores: n1.map((y) => Math.abs(y.valores[k + 2])) })), (x) => fmt.monto(x))] };
+      }, archivo: (f) => `comparativo_${f.estado.toLowerCase()}_${f.a}_${f.b.slice(0, 4)}` });
 
   // ===================== Estado de cambios en el patrimonio =====================
   window.PANTALLAS['estado-cambios-patrimonio'] = (cont) => reporte(cont, { titulo: 'Estado de cambios en el patrimonio', icono: 'ti-building-bank', grupo: 'Contabilidad · Reportes',

@@ -43,7 +43,8 @@
     const y = (v) => top + alto - (Math.max(0, v) / tope) * alto;
     let g = '';
     for (let v = 0; v <= tope + 1e-9; v += paso) g += `<line x1="${izq}" x2="${W - der}" y1="${y(v)}" y2="${y(v)}" stroke="${REJILLA}"/><text x="${izq - 6}" y="${y(v) + 4}" font-size="10.5" fill="${SUAVE}" text-anchor="end">${esc(formato(v))}</text>`;
-    const ley = series.map((s, i) => `<rect x="${W - der - 230 + i * 115}" y="12" width="12" height="12" rx="2" fill="${s.color}"/><text x="${W - der - 213 + i * 115}" y="22" font-size="11.5" fill="${TINTA}">${esc(s.nombre)}</text>`).join('');
+    const lp = series.every((s) => String(s.nombre).length < 5) ? 64 : 115, l0 = W - der - lp * Math.max(2, series.length);
+    const ley = series.map((s, i) => `<rect x="${l0 + i * lp}" y="12" width="12" height="12" rx="2" fill="${s.color}"/><text x="${l0 + 17 + i * lp}" y="22" font-size="11.5" fill="${TINTA}">${esc(s.nombre)}</text>`).join('');
     const cuerpo = cats.map((c, k) => {
       const x0 = izq + k * grupo + (grupo - bw * series.length - 2 * (series.length - 1)) / 2;
       return series.map((s, i) => { const v = Number(s.valores[k]) || 0; const yy = y(v); return `<rect x="${(x0 + i * (bw + 2)).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${(top + alto - yy).toFixed(1)}" rx="3" fill="${s.color}"><title>${esc(`${c} · ${s.nombre}: ${formato(v)}`)}</title></rect>`; }).join('')

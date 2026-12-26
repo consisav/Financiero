@@ -1241,7 +1241,7 @@ window.MODULOS = [
       { id: 'balance-general', nombre: 'Balance general', icono: 'ti-building-bank', descripcion: 'Activo, pasivo y patrimonio a una fecha por nivel de cuenta, con el resultado del ejercicio, cuadre, gráficas y firmas. PDF y Excel.' },
       { id: 'estado-de-resultados', nombre: 'Estado de resultados', icono: 'ti-chart-line', descripcion: 'Ingresos, costos y gastos del período con utilidad bruta, de operación y neta, % sobre ingresos y columnas por mes. PDF y Excel.' },
       { id: 'estado-cambios-patrimonio', nombre: 'Estado de cambios en el patrimonio', icono: 'ti-building-bank', descripcion: 'Saldo inicial, resultado, cierre, reserva legal, traslados y otros movimientos de cada cuenta del patrimonio. PDF y Excel.' },
-      { id: 'estados-comparativos', nombre: 'Estados financieros comparativos', icono: 'ti-arrows-diff', descripcion: 'Balance general o estado de resultados de dos fechas con variación absoluta y porcentual; empresa o consolidado. PDF y Excel.' },
+      { id: 'estados-comparativos', nombre: 'Estados financieros comparativos', icono: 'ti-arrows-diff', descripcion: 'Balance general o estado de resultados con una columna por año, de uno hasta diez años, con variación absoluta y porcentual; empresa o consolidado. PDF y Excel.' },
       { id: 'resultados-centro-costo', nombre: 'Resultados por centro de costo', icono: 'ti-hierarchy-2', descripcion: 'Estado de resultados con una columna por centro de costo principal y su gráfica. PDF y Excel.' },
       { id: 'presupuesto-vs-ejecutado', nombre: 'Presupuesto vs. ejecutado', icono: 'ti-target-arrow', descripcion: 'Rubros del presupuesto del año con lo presupuestado, ejecutado, variación y % de ejecución por grupo. PDF y Excel.' }
     ] },
