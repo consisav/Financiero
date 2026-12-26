@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Marcaje">
+  <link rel="apple-touch-icon" href="img/icono-180.png">
   <title>Marcaje de ubicación</title>
   <style>
     * { box-sizing: border-box; } [hidden] { display: none !important; }
@@ -39,6 +43,7 @@
       <b id="v-tit"></b><p id="v-txt" role="status"></p>
       <button type="button" id="v-boton">Compartir mi ubicación</button>
     </section>
+    <section id="avisos" class="v" hidden></section>
     <details id="aviso" hidden><summary>Avisar de un atraso o un problema</summary>
       <label>Motivo<select id="inc-tipo"><option value="TRÁFICO">Tráfico</option><option value="ACCIDENTE">Accidente</option><option value="BLOQUEO">Bloqueo</option><option value="MANTENIMIENTO">Mantenimiento de la calle</option><option value="CLIMA">Lluvia o clima</option><option value="OTRO">Otro atraso</option><optgroup label="Problemas"><option value="P:FALLA MECÁNICA">Falla mecánica</option><option value="P:ACCIDENTE">Accidente de mi vehículo</option><option value="P:ROBO O ASALTO">Robo o asalto</option><option value="P:PROBLEMA CON EL CLIENTE">Problema con el cliente</option><option value="P:PROBLEMA CON EL PRODUCTO">Problema con el producto</option><option value="P:OTRO">Otro problema</option></optgroup></select></label>
       <label id="inc-des" hidden>Describe el problema<input id="inc-txt" maxlength="200" autocomplete="off"></label>
@@ -52,7 +57,7 @@
   </main>
   <script src="js/config.js"></script>
   <script src="js/ubicar.js?v=20261224za"></script>
-  <script src="js/mensajes_piloto.js?v=20261226c"></script>
-  <script src="js/marcaje.js?v=20261226c"></script>
+  <script src="js/mensajes_piloto.js?v=20261226d"></script>
+  <script src="js/marcaje.js?v=20261226d"></script>
 </body>
 </html>
