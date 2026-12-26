@@ -1075,6 +1075,7 @@ window.MODULOS = [
           { id: 'hos-medicos', nombre: 'Médicos y especialidades', icono: 'ti-stethoscope', descripcion: 'Médicos con colegiado, especialidad, tipo, participación del hospital y retención de ISR.' }
         ] },
         { subgrupo: 'Instalaciones y tarifas', icono: 'ti-building-hospital', pantallas: [
+          { id: 'hos-tipos-habitacion', nombre: 'Tipos de habitación', icono: 'ti-door', descripcion: 'Privada, semiprivada, múltiple, suite y cuidados especiales, con su nivel de cuidado y lo que incluyen.' },
           { id: 'hos-camas', nombre: 'Áreas, habitaciones y camas', icono: 'ti-bed', descripcion: 'Áreas y camas con su tarifa diaria y estado.' },
           { id: 'hos-servicios', nombre: 'Servicios y tarifas', icono: 'ti-list-check', descripcion: 'Procedimientos, laboratorio, imagenología, honorarios, quirófano e insumos con su precio.' },
           { id: 'hos-aseguradoras', nombre: 'Aseguradoras y convenios', icono: 'ti-shield-heart', descripcion: 'Aseguradoras con deducible, coaseguro y días de crédito.' }
@@ -1083,6 +1084,7 @@ window.MODULOS = [
       registros: [
         { subgrupo: 'Atención', icono: 'ti-heartbeat', pantallas: [
           { id: 'hos-admision', nombre: 'Ingreso de pacientes', icono: 'ti-door-enter', descripcion: 'Ingreso por emergencia (con triaje) o ingreso normal, con cama, responsable, registros asociados y documentos.' },
+          { id: 'hos-encamamiento', nombre: 'Encamamiento', icono: 'ti-bed', descripcion: 'Habitación, cama, estado, antecedentes, plan de cuidado y acompañante del paciente que se queda internado.' },
           { id: 'hos-documentos', nombre: 'Documentos de ingreso', icono: 'ti-files', descripcion: 'Consentimientos, declinación, confidencialidad, contrato, pagaré, garantía de pago, seguro e inventario para imprimir y firmar.' },
           { id: 'hos-citas', nombre: 'Citas y agenda médica', icono: 'ti-calendar-plus', descripcion: 'Agenda diaria por médico con el estado de cada cita.' },
           { id: 'hos-cuenta', nombre: 'Cuenta del paciente', icono: 'ti-file-invoice', descripcion: 'Cargos (servicios, honorarios, días-cama, farmacia), anticipos y estado de cuenta.' },
