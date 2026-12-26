@@ -477,7 +477,7 @@
       if (a === 'hospitalizar') {
         if (!confirm('¿Trasladar al paciente a hospitalización? Se abre su admisión en el módulo Hospital.')) return;
         const { data, error } = await sb.from('hos_admisiones').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, paciente_id: K.paciente_id, tipo: 'HOSPITALIZACIÓN', medico_id: K.medico_id, diagnostico_ingreso: det.d.map((x) => `${x.codigo} ${x.descripcion}`).join('; ') || K.motivo, aseguradora_id: B.pacientes.find((x) => x.id === K.paciente_id)?.aseguradora_id || null }).select().single();
-        if (error) return window.FIN.aviso(errorTxt(error)); window.FIN.aviso(`Admisión ${data.numero} abierta en Hospital: asígnale cama en Admisión`);
+        if (error) return window.FIN.aviso(errorTxt(error)); window.FIN.aviso(`Admisión ${data.numero} abierta en Hospital: asígnale cama en Ingreso de pacientes`);
       }
     });
     iniciar();

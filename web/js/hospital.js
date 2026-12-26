@@ -56,6 +56,9 @@
   const nomPac = (p) => (p ? `${p.expediente} · ${p.nombres} ${p.apellidos}` : '');
   const opt = (lst, sel, val, txt, vacio = '—') => `${vacio != null ? `<option value="">${vacio}</option>` : ''}${lst.map((x) => `<option value="${x[val]}" ${String(sel ?? '') === String(x[val]) ? 'selected' : ''}>${esc(txt(x))}</option>`).join('')}`;
 
+  // Lo que usan hospital_documentos.js y hospital_ingreso.js (ingreso de pacientes y sus documentos).
+  window.HOSPITAL = { baseHospital, exportar, col, kpi, marca, nomPac, opt, empresaDe, horaGt, botonesExp, r2, q };
+
   // ===================== Listas de catálogo =====================
   function lista(cont, op) {
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pf-cat', grupo: 'Hospital · Catálogos' });
@@ -153,43 +156,6 @@
       const tr = e.target.closest('tr[data-p]'); if (tr) { nuevo = false; actual = B.pacientes.find((p) => String(p.id) === tr.dataset.p); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'nuevo') { nuevo = true; actual = null; pintar(); } if (a === 'cancelar') { nuevo = false; pintar(); }
     });
-    iniciar();
-  };
-
-  // ===================== Admisión =====================
-  window.PANTALLAS['hos-admision'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Admisión', icono: 'ti-door-enter', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Hospital · Registros' });
-    const { sb } = ctx;
-    let B = null, ads = [], ver = 'ABIERTA';
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
-    async function cargar() {
-      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-door-enter'); return; }
-      try { B = await baseHospital(ctx); } catch (e) { return faltaScript(ctx, e); }
-      let qy = sb.from('hos_admisiones').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }).limit(500); if (ver !== 'TODAS') qy = qy.eq('estado', ver);
-      ads = (await qy).data || [];
-      ctx.filtros(`<label class="campo"><span>Estado</span><select name="ver">${['ABIERTA', 'EGRESADA', 'FACTURADA', 'ANULADA', 'TODAS'].map((x) => `<option ${ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`, botonesExp);
-      pintar();
-    }
-    const cfg = () => ({ titulo: `Admisiones ${ver === 'TODAS' ? '' : ver.toLowerCase() + 's'}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Admisiones', archivo: 'admisiones', parametros: [`Empresa: ${empresaDe(ctx)}`],
-      columnas: [col('No.', 'entero', 6), col('Ingreso', 'texto', 15), col('Paciente', 'texto', 30), col('Tipo', 'texto', 16), col('Cama', 'texto', 8), col('Médico', 'texto', 24), col('Aseguradora', 'texto', 20), col('Diagnóstico', 'texto', 28), col('Cargos Q', 'monto', 13), col('Estado', 'texto', 11)],
-      filas: ads.map((a) => ({ valores: [a.numero, horaGt(a.fecha_ingreso), nomPac(B.pacientes.find((p) => p.id === a.paciente_id)), a.tipo, B.camas.find((c) => c.id === a.cama_id)?.codigo || '', B.medicos.find((m) => m.id === a.medico_id)?.nombre || '', B.aseguradoras.find((x) => x.id === a.aseguradora_id)?.nombre || 'PARTICULAR', a.diagnostico_ingreso || '', r2(a.total_cargos), `¤${a.estado}`] })) });
-    function pintar() {
-      const libres = B.camas.filter((c) => c.estado === 'DISPONIBLE' && c.activo);
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="ec-kpis">${kpi('Pacientes internados', ads.filter((a) => a.estado === 'ABIERTA' && a.cama_id).length)}${kpi('Camas disponibles', libres.length, 'ec-fin')}${kpi('Admisiones en la lista', ads.length)}</div>
-        ${ctx.admin ? `<form class="pf-modform hos-adm" novalidate><label class="campo sat-ancho"><span>Paciente *</span><input name="paciente" list="hos-pacs" placeholder="Expediente o nombre (regístralo en Pacientes)" autocomplete="off"></label><label class="campo"><span>Tipo</span><select name="tipo">${['EMERGENCIA', 'CONSULTA EXTERNA', 'HOSPITALIZACIÓN', 'CIRUGÍA AMBULATORIA'].map((x) => `<option>${x}</option>`).join('')}</select></label><label class="campo"><span>Médico tratante</span><select name="medico">${opt(B.medicos.filter((m) => m.activo), '', 'id', (m) => m.nombre)}</select></label><label class="campo"><span>Cama</span><select name="cama">${opt(libres, '', 'id', (c) => `${c.codigo} · ${c.tipo} · ${q(c.tarifa_diaria)}/día`, 'Sin cama')}</select></label><label class="campo"><span>Aseguradora</span><select name="aseg">${opt(B.aseguradoras, '', 'id', (a) => a.nombre, 'Según el paciente')}</select></label><label class="campo pf-just"><span>Diagnóstico de ingreso</span><input name="diag"></label><button type="submit" class="boton primario-sm"><i class="ti ti-door-enter" aria-hidden="true"></i> Admitir</button><p class="modal-error tk-error" role="alert"></p></form><datalist id="hos-pacs">${B.pacientes.filter((p) => p.estado === 'ACTIVO').map((p) => `<option value="${esc(nomPac(p))}"></option>`).join('')}</datalist>` : ''}
-        ${tabla(cfg(), false)}</div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
-    }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (e.target.name === 'ver' && e.target.closest('.bk-filtros')) { ver = e.target.value; cargar(); } });
-    cont.addEventListener('submit', async (e) => {
-      if (!e.target.matches('.hos-adm')) return; e.preventDefault(); const el = e.target.elements;
-      const p = B.pacientes.find((x) => nomPac(x) === el.paciente.value.trim() || String(x.expediente) === el.paciente.value.trim());
-      if (!p) { e.target.querySelector('.modal-error').textContent = 'Elige un paciente registrado (Catálogos › Pacientes).'; return; }
-      const { error } = await sb.from('hos_admisiones').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, paciente_id: p.id, tipo: el.tipo.value, medico_id: Number(el.medico.value) || null, cama_id: Number(el.cama.value) || null, aseguradora_id: Number(el.aseg.value) || p.aseguradora_id || null, poliza_seguro: p.poliza_seguro, diagnostico_ingreso: el.diag.value.trim() || null });
-      if (error) { e.target.querySelector('.modal-error').textContent = window.UI.traducirError(error); return; }
-      window.FIN.aviso('Paciente admitido: registra los cargos en Cuenta del paciente'); cargar();
-    });
-    cont.addEventListener('click', (e) => { const ex = e.target.closest('[data-exp]'); if (ex) exportar(cfg(), ex.dataset.exp, false); });
     iniciar();
   };
 

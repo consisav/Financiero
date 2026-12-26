@@ -1082,7 +1082,8 @@ window.MODULOS = [
       ],
       registros: [
         { subgrupo: 'Atención', icono: 'ti-heartbeat', pantallas: [
-          { id: 'hos-admision', nombre: 'Admisión', icono: 'ti-door-enter', descripcion: 'Ingreso del paciente por emergencia, consulta externa, hospitalización o cirugía ambulatoria con su cama.' },
+          { id: 'hos-admision', nombre: 'Ingreso de pacientes', icono: 'ti-door-enter', descripcion: 'Ingreso por emergencia (con triaje) o ingreso normal, con cama, responsable, registros asociados y documentos.' },
+          { id: 'hos-documentos', nombre: 'Documentos de ingreso', icono: 'ti-files', descripcion: 'Consentimientos, declinación, confidencialidad, contrato, pagaré, garantía de pago, seguro e inventario para imprimir y firmar.' },
           { id: 'hos-citas', nombre: 'Citas y agenda médica', icono: 'ti-calendar-plus', descripcion: 'Agenda diaria por médico con el estado de cada cita.' },
           { id: 'hos-cuenta', nombre: 'Cuenta del paciente', icono: 'ti-file-invoice', descripcion: 'Cargos (servicios, honorarios, días-cama, farmacia), anticipos y estado de cuenta.' },
           { id: 'hos-ordenes', nombre: 'Órdenes médicas y farmacia', icono: 'ti-pill', descripcion: 'Órdenes médicas y despacho de medicamentos e insumos desde la bodega a la cuenta.' },
