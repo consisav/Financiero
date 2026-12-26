@@ -997,6 +997,105 @@ window.MODULOS = [
     }
   },
   {
+    id: 'creditos',
+    corto: 'Créditos Cooperativa',
+    color: 'rosa',
+    nombre: 'Créditos Cooperativa',
+    icono: 'ti-pig-money',
+    descripcion: 'Asociados, créditos, cartera, ahorros a plazo, recibos y su contabilización.',
+    grupos: [
+      ...window.GRUPOS.slice(0, 3),
+      { id: 'ahorros', nombre: 'Ahorros', icono: 'ti-pig-money' },
+      window.GRUPOS.find((g) => g.id === 'procesos'),
+      { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
+      ...window.GRUPOS.filter((g) => ['reportes', 'ayuda'].includes(g.id))
+    ],
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Créditos', icono: 'ti-report-money', pantallas: [
+          { id: 'cre-tipos', nombre: 'Tipos de crédito', icono: 'ti-category', descripcion: 'Clases de crédito que se ofrecen y la amortización que proponen.' },
+          { id: 'cre-destinos', nombre: 'Destinos', icono: 'ti-target', descripcion: 'Para qué se usa el dinero del crédito.' },
+          { id: 'cre-tipos-garantia', nombre: 'Tipos de garantía', icono: 'ti-shield-check', descripcion: 'Respaldo del crédito: fiduciaria, hipotecaria, prendaria.' },
+          { id: 'cre-amortizaciones', nombre: 'Tipos de amortización', icono: 'ti-stairs-down', descripcion: 'Cómo se calculan las cuotas: interés y capital al final, cuota nivelada o capital fijo.' },
+          { id: 'cre-dimensionales', nombre: 'Dimensionales de tiempo', icono: 'ti-calendar-time', descripcion: 'Plazos con sus cuotas, interés anual y mora anual.' },
+          { id: 'cre-carteras', nombre: 'Tipos de cartera', icono: 'ti-wallet', descripcion: 'Carteras de cobro, su clase y quién las atiende.' },
+          { id: 'cre-sectores', nombre: 'Sectores', icono: 'ti-map-2', descripcion: 'Zonas en las que se agrupan los créditos.' },
+          { id: 'cre-tipos-evento', nombre: 'Tipos de evento', icono: 'ti-calendar-event', descripcion: 'Clases de gestión que se anotan en el seguimiento.' },
+          { id: 'cre-papeleria', nombre: 'Tipos de papelería', icono: 'ti-files', descripcion: 'Documentos del expediente del asociado.' }
+        ] },
+        { subgrupo: 'Personas', icono: 'ti-users', pantallas: [
+          { id: 'cre-colaboradores', nombre: 'Colaboradores externos', icono: 'ti-user-share', descripcion: 'Asesores que refieren créditos y su comisión.' },
+          { id: 'cre-notarios', nombre: 'Notarios', icono: 'ti-writing-sign', descripcion: 'Notarios que hacen las escrituras y contratos.' },
+          { id: 'cre-parentescos', nombre: 'Parentescos', icono: 'ti-users-group', descripcion: 'Parentescos de beneficiarios y referencias.' },
+          { id: 'cre-profesiones', nombre: 'Profesiones u oficios', icono: 'ti-school', descripcion: 'Profesiones u oficios de los asociados.' },
+          { id: 'cre-puestos', nombre: 'Puestos de trabajo', icono: 'ti-briefcase', descripcion: 'Puestos de quienes administran las carteras.' }
+        ] },
+        { subgrupo: 'Ahorros', icono: 'ti-pig-money', pantallas: [
+          { id: 'aho-planes', nombre: 'Planes de ahorro', icono: 'ti-chart-arrows-vertical', descripcion: 'Capital de cada plan y su tasa anual según el plazo.' },
+          { id: 'aho-penalizaciones', nombre: 'Penalizaciones', icono: 'ti-alert-octagon', descripcion: 'Descuentos por retirar un certificado antes de su vencimiento.' },
+          { id: 'aho-tipos-cuenta', nombre: 'Tipos de cuenta', icono: 'ti-book-2', descripcion: 'Clases de cuenta de ahorro y sus siglas.' }
+        ] },
+        { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
+          { id: 'cre-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Días de gracia, base de la mora, series de recibos, pago inicial y mínimo de certificados.' },
+          { id: 'cre-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las partidas.' }
+        ] }
+      ],
+      registros: [
+        { subgrupo: 'Registros', icono: 'ti-edit', pantallas: [
+          { id: 'cre-asociados', nombre: 'Asociados', icono: 'ti-users', destacado: true, descripcion: 'Ficha completa del asociado: datos, trabajo, referencias, patrimonio, beneficiarios, documentos y cuentas.' },
+          { id: 'cre-cotizaciones', nombre: 'Cotizaciones', icono: 'ti-calculator', descripcion: 'Cálculo de las cuotas y de la liquidación de un crédito antes de solicitarlo.' },
+          { id: 'cre-solicitudes', nombre: 'Solicitudes de crédito', icono: 'ti-file-dollar', destacado: true, descripcion: 'Solicitud con sus cuotas, garantías y liquidación; se finaliza y se autoriza para crear el crédito.' },
+          { id: 'cre-eventos', nombre: 'Eventos y seguimiento', icono: 'ti-calendar-event', descripcion: 'Gestiones, llamadas y compromisos de los asociados con su fecha de seguimiento.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Créditos', icono: 'ti-report-money', pantallas: [
+          { id: 'cre-creditos', nombre: 'Administrar créditos', icono: 'ti-report-money', destacado: true, descripcion: 'Cuotas, pagos, abonos a capital, mora, exoneraciones, cambios de fecha, desembolsos y contabilización de cada crédito.' }
+        ] },
+        { subgrupo: 'Cartera', icono: 'ti-wallet', pantallas: [
+          { id: 'cre-asignar-cartera', nombre: 'Asignar cartera', icono: 'ti-wallet', descripcion: 'Pasa uno o varios créditos a una cartera de cobro.' },
+          { id: 'cre-cartera', nombre: 'Administrar cartera', icono: 'ti-users-group', descripcion: 'Créditos según sus días de atraso, con la gestión de cobro.' }
+        ] }
+      ],
+      ahorros: [
+        { subgrupo: 'Cuentas', icono: 'ti-pig-money', pantallas: [
+          { id: 'aho-cuentas', nombre: 'Cuentas de asociados', icono: 'ti-pig-money', destacado: true, descripcion: 'Aportaciones, retiros, saldo y certificados de cada cuenta de ahorro.' },
+          { id: 'aho-certificados', nombre: 'Certificados', icono: 'ti-certificate', descripcion: 'Ahorro a plazo: autorización, intereses, retiro anticipado y vencimiento.' }
+        ] },
+        { subgrupo: 'Pagos', icono: 'ti-cash', pantallas: [
+          { id: 'aho-intereses', nombre: 'Pago de intereses', icono: 'ti-cash-banknote', descripcion: 'Intereses vencidos de los certificados que se pagan a los asociados.' },
+          { id: 'cre-recibos-ingreso', nombre: 'Recibos de ingresos', icono: 'ti-receipt', descripcion: 'Recibos de cuotas, aportaciones y otros ingresos por forma de pago.' },
+          { id: 'cre-recibos-egreso', nombre: 'Recibos de egresos', icono: 'ti-receipt-refund', descripcion: 'Recibos de retiros, intereses y otros egresos.' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Procesos', icono: 'ti-settings-automation', pantallas: [
+          { id: 'cre-mora', nombre: 'Cálculo de mora', icono: 'ti-percentage', descripcion: 'Calcula la mora y los gastos administrativos de los créditos atrasados.' },
+          { id: 'cre-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Genera las partidas de los créditos, desembolsos y recibos.' },
+          { id: 'cre-flujo', nombre: 'Flujo de efectivo', icono: 'ti-chart-histogram', descripcion: 'Entradas y salidas proyectadas por mes.' }
+        ] }
+      ],
+      consultas: [
+        { subgrupo: 'Consultas', icono: 'ti-file-search', pantallas: [
+          { id: 'cre-estado-asociado', nombre: 'Estado de cuenta del asociado', icono: 'ti-user-dollar', destacado: true, descripcion: 'Créditos, ahorros, certificados y recibos de un asociado.' },
+          { id: 'cre-vencimientos', nombre: 'Vencimientos', icono: 'ti-calendar-due', descripcion: 'Cuotas, intereses y certificados que vencen entre dos fechas.' },
+          { id: 'cre-consulta-recibos', nombre: 'Consulta de recibos', icono: 'ti-file-search', descripcion: 'Todos los recibos por fecha, tipo, estado y forma de pago.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Créditos', icono: 'ti-report-money', pantallas: [
+          { id: 'cre-reportes', nombre: 'Reportes de créditos', icono: 'ti-report-money', descripcion: 'Carteras, saldos, concesión, recuperación, ingresos, cancelaciones, jurídico e histórico.' }
+        ] },
+        { subgrupo: 'Ahorros', icono: 'ti-pig-money', pantallas: [
+          { id: 'aho-reportes', nombre: 'Reportes de ahorros', icono: 'ti-report-analytics', descripcion: 'Plazos fijos, intereses pagados y pendientes, cuentas y movimientos.' }
+        ] }
+      ]
+    },
+    opciones: {
+      ayuda: ['Manual del módulo', 'Preguntas frecuentes']
+    }
+  },
+  {
     id: 'comercio',
     corto: 'Import. y export.',
     color: 'turquesa',
@@ -1346,8 +1445,8 @@ window.MODULOS = [
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
 // Activos Fijos y Nóminas).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'creditos', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
-  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'distribucion'].includes(m.id); });
+  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'distribucion', 'creditos'].includes(m.id); });
 })();

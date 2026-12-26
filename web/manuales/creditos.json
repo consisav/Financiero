@@ -1,0 +1,132 @@
+{
+ "version": "2026.12",
+ "titulo": "Manual del módulo Créditos Cooperativa",
+ "resumen": "Asociados, cotizaciones y solicitudes, créditos con sus cuotas, cartera de cobro, ahorros a plazo, recibos, contabilización y reportes.",
+ "nombresTablas": {
+  "cre_tipos": "Tipos de crédito",
+  "cre_amortizaciones": "Tipos de amortización",
+  "cre_dimensionales": "Dimensionales de tiempo",
+  "cre_carteras": "Tipos de cartera"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Créditos Cooperativa",
+   "subtitulo": "De la solicitud del asociado al último pago",
+   "nota": "CONSISAV Financiero · manual de operación"
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El camino de un crédito",
+   "subtitulo": "Asociado › Solicitud › Autorización › Desembolso › Pagos › Contabilización",
+   "pasos": [
+    "Asociado: registra su ficha completa y opera su pago inicial.",
+    "Solicitud: elige el tipo de crédito, el monto y el plazo; el sistema calcula las cuotas y la liquidación.",
+    "Autorización: al autorizar la solicitud se crea el crédito con sus cuotas.",
+    "Desembolso: se paga el líquido, la comisión y los honorarios con cheque, transferencia o efectivo.",
+    "Pagos: cada pago genera su recibo y rebaja las cuotas más antiguas.",
+    "Contabilización: genera las partidas de créditos, desembolsos y recibos."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar el módulo de créditos",
+   "subtitulo": "Créditos › Catálogos",
+   "pasos": [
+    "Presiona «Cargar catálogos base» en cualquier catálogo para crear los destinos, garantías, parentescos y demás listas.",
+    "Tipos de crédito y dimensionales: escribe tus clases de crédito y sus plazos con el interés y la mora anual.",
+    "Parámetros generales: días de gracia, cómo se calcula la mora, series de los recibos y pago inicial del asociado.",
+    "Cuentas contables: elige la cuenta de movimiento de cada concepto antes de contabilizar.",
+    "Planes de ahorro y penalizaciones: capital, tasa según el plazo y descuento por retiro anticipado."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Registrar un asociado",
+   "subtitulo": "Créditos › Registros › Asociados",
+   "pasos": [
+    "Presiona «Nuevo», llena los datos generales y guarda: el código se asigna solo.",
+    "Completa las pestañas de trabajo, referencias, estado patrimonial y beneficiarios.",
+    "En Documentos sube la papelería en PDF o imagen; queda en un archivo privado.",
+    "Con «Pago inicial» opera la aportación, el ahorro y la cuota de ingreso.",
+    "Imprime la ficha de ingreso y la hoja con los datos para el formulario IVE."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "De la solicitud al crédito",
+   "subtitulo": "Créditos › Registros › Solicitudes de crédito",
+   "pasos": [
+    "Presiona «Nueva», elige el asociado, el tipo de crédito, el monto y el plazo, y guarda.",
+    "Revisa las cuotas, agrega las garantías y ajusta los descuentos en la pestaña Liquidación.",
+    "Para ampliar o renegociar, cambia el tipo de solicitud y marca los créditos que se cancelan.",
+    "Presiona «Finalizar» cuando esté completa y luego «Autorizar» para crear el crédito.",
+    "Imprime la solicitud, la propuesta, el plan de pagos y la liquidación."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Administrar un crédito",
+   "subtitulo": "Créditos › Mantenimientos › Administrar créditos",
+   "pasos": [
+    "Elige el crédito en la lista de la izquierda; a la derecha están sus saldos y sus cuotas.",
+    "«Operar pago» cubre en orden: gastos, mora, interés, otros y capital.",
+    "«Abonar a capital» rebaja el capital y calcula de nuevo las cuotas que aún no vencen.",
+    "«Ampliar cuotas», «Exonerar», «Cambiar fecha» y «Mora y gastos» piden un motivo, que queda en los eventos del crédito.",
+    "«Congelar» detiene la mora y pasa el crédito a jurídico.",
+    "En la pestaña Desembolsos paga el líquido; el cheque también se puede emitir en Caja y Bancos."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Cobro de la cartera",
+   "subtitulo": "Créditos › Mantenimientos y Procesos",
+   "puntos": [
+    "Cálculo de mora: actualiza la mora y los gastos administrativos de todos los créditos atrasados.",
+    "Asignar cartera: marca varios créditos y pásalos juntos a una cartera.",
+    "Administrar cartera: créditos según sus días de atraso, con el teléfono del asociado y el botón para anotar la gestión.",
+    "Vencimientos: cuotas, intereses y certificados que vencen entre dos fechas."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Ahorros y certificados",
+   "subtitulo": "Créditos › Ahorros",
+   "pasos": [
+    "Abre la cuenta del asociado con «Nueva cuenta» y opera sus aportaciones y retiros.",
+    "Con «Nuevo certificado» proyecta el ahorro a plazo: el capital indica el plan y el plazo indica la tasa.",
+    "Autoriza el certificado: el capital queda reservado y se crean sus intereses mensuales.",
+    "Paga los intereses vencidos desde el certificado o en Pago de intereses.",
+    "Al vencer presiona «Finalizar»; si se retira antes, «Retiro anticipado» aplica la penalización."
+   ]
+  },
+  {
+   "tipo": "consejos",
+   "titulo": "Consejos para trabajar los créditos",
+   "puntos": [
+    "Un recibo no se modifica: si tiene un error se anula con su motivo y se opera de nuevo.",
+    "Calcula la mora antes de dar un saldo al asociado.",
+    "Haz clic en una cuota para ver de qué se compone y con qué recibos se pagó.",
+    "Los datos de los asociados son confidenciales: el acceso se da por rol en Administración.",
+    "Todas las pantallas y reportes salen en PDF o Excel con los filtros elegidos."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "¡Listo para atender a los asociados!",
+   "subtitulo": "Consulta este manual en Créditos › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  { "tema": "Catálogos", "p": "¿Cómo empiezo a usar el módulo de créditos?", "r": "Presiona «Cargar catálogos base» en Destinos, revisa los parámetros generales, escribe tus tipos de crédito con sus plazos y elige las cuentas contables. Después registra los asociados.", "pantalla": "cre-destinos" },
+  { "tema": "Catálogos", "p": "¿Qué diferencia hay entre los tipos de amortización?", "r": "Con interés y capital al final se paga solo interés cada mes y todo el capital en la última cuota. En la cuota nivelada siempre se paga lo mismo. Con capital fijo se paga el mismo capital cada mes más el interés sobre el saldo.", "pantalla": "cre-amortizaciones" },
+  { "tema": "Registros", "p": "¿Por qué ya no puedo modificar una solicitud?", "r": "Solo se modifica mientras está ingresada. Si está finalizada usa «Regresar a ingresado»; si ya fue autorizada, los cambios se hacen en Administrar créditos.", "pantalla": "cre-solicitudes" },
+  { "tema": "Registros", "p": "¿Cómo amplío o renegocio un crédito?", "r": "Crea una solicitud del mismo asociado, cambia el tipo a ampliación, novación o renegociación y marca los créditos que se cancelan. Su saldo se descuenta en la liquidación.", "pantalla": "cre-solicitudes" },
+  { "tema": "Mantenimientos", "p": "¿En qué orden se aplica un pago?", "r": "Primero los gastos administrativos, luego la mora, el interés, los otros cobros y al final el capital, empezando por la cuota más antigua. También puedes elegir una cuota.", "pantalla": "cre-creditos" },
+  { "tema": "Mantenimientos", "p": "¿Qué pasa con las cuotas al abonar a capital?", "r": "El número de cuotas se mantiene y las que aún no vencen se calculan de nuevo con el capital que queda.", "pantalla": "cre-creditos" },
+  { "tema": "Mantenimientos", "p": "¿Cómo corrijo un pago equivocado?", "r": "En la pestaña Pagos del crédito presiona «Anular» en el recibo y escribe el motivo: el saldo vuelve a las cuotas. Un abono a capital ya no se anula si el crédito se ajustó después.", "pantalla": "cre-creditos" },
+  { "tema": "Ahorros", "p": "¿Qué tasa gana un certificado?", "r": "El capital indica el plan y el plazo indica la tasa: desde 1, desde 5 o desde 10 años. Al proyectarlo puedes escribir una tasa distinta.", "pantalla": "aho-certificados" },
+  { "tema": "Ahorros", "p": "¿Cuánto se descuenta por un retiro anticipado?", "r": "El porcentaje del capital o el valor mínimo de la penalización elegida, el que sea mayor. Los intereses que faltan se anulan.", "pantalla": "aho-penalizaciones" },
+  { "tema": "Procesos", "p": "¿Por qué no se genera una partida?", "r": "Falta la cuenta de algún concepto o la cuenta elegida agrupa a otras. Revisa Cuentas contables y la cuenta contable del banco.", "pantalla": "cre-cuentas" }
+ ]
+}

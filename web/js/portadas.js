@@ -105,6 +105,13 @@
       ${[[720, '#1d5fb4', 0, 0], [880, '#b44a24', 2, 1], [1050, '#22456e', 1, 0], [1220, '#0e7c7b', 3, 1], [1380, '#5b4bc4', 0, 0]].map(([x, c, k, l], i) => persona(x, 626, i === 2 ? 1.36 : 1.24, c, k, { pie: 1, largo: l, casco: i === 4 })).join('')}
       ${papel(740, 566, 104, 142, '#b44a24', -8)}<g transform="translate(1440 640)"><path d="M0-6h110v78H0Z" fill="#e6d3b3"/><path d="M0-6l55 44 55-44" fill="none" stroke="#c4a878" stroke-width="4"/><rect x="16" y="-34" width="78" height="40" rx="3" fill="#55b189"/><circle cx="55" cy="-16" r="10" fill="#e6efe6"/><path d="M0-6l55 44 55-44v78H0Z" fill="#f0e0c4"/></g>${monedas(1480, 742, 3, 50)}${monedas(1536, 748, 5, 50)}`,
 
+    creditos: () => `${cuarto('#fbe7f0', '#fffafc', '#efdbe5')}${letrero(890, 44, 390, 130)}
+      ${cuadro(655, 206, 250, 214, grafica(676, 230, 208, 160, [0.35, 0.48, 0.6, 0.74, 0.92], ['#b0336f', '#e08db4']))}
+      ${cuadro(950, 206, 270, 214, `${rep(4, (i) => `<rect x="974" y="${228 + i * 46}" width="${[120, 96, 132, 84][i]}" height="10" rx="5" fill="#c9d6e6"/><rect x="974" y="${244 + i * 46}" width="64" height="8" rx="4" fill="#e3e8ef"/>${visto(1186, 240 + i * 46, 13, i === 3 ? '#c98a12' : '#1e7a4c')}`)}`)}
+      ${cuadro(1265, 206, 250, 214, `<g transform="translate(1390 322)"><ellipse rx="72" ry="52" fill="#e58fb5"/><path d="M-46 40v30h20V46ZM26 46v24h20V40Z" fill="#d0739d"/><path d="M-52-34l-10-28 34 12Z" fill="#d0739d"/><ellipse cx="-70" cy="4" rx="15" ry="19" fill="#d0739d"/><circle cx="-74" cy="4" r="3" fill="#8f3d66"/><circle cx="-66" cy="4" r="3" fill="#8f3d66"/><circle cx="-44" cy="-12" r="5" fill="#22354d"/><rect x="-18" y="-48" width="42" height="7" rx="3" fill="#8f3d66"/><circle cx="4" cy="-74" r="17" fill="#f0b93a"/></g>`)}
+      ${[[760, '#b0336f', 0, 0], [930, '#1d5fb4', 2, 1], [1240, '#0e7c7b', 1, 0], [1400, '#5b4bc4', 3, 1]].map(([x, c, k, l]) => persona(x, 626, 1.26, c, k, { pie: 1, largo: l })).join('')}
+      ${papel(1040, 580, 104, 142, '#b0336f', -6)}${monedas(1500, 742, 4, 52)}${monedas(1558, 748, 6, 52)}`,
+
     distribucion: () => `${cielo('#cfe4fa', '#f5f9fe')}${nube(760, 90, 1)}${nube(1250, 70, 1.25)}${nube(980, 170, 0.7)}${ciudad(560)}${edif(700, 84, 210, 560, 0)}${edif(792, 66, 290, 560, 1)}${edif(866, 96, 180, 560, 2)}${edif(1400, 82, 260, 560, 0)}${edif(1490, 90, 190, 560, 1)}${suelo(560, '#a9d8bd')}${bodega(970, 570)}
       <rect x="-2400" y="610" width="4000" height="104" fill="#41536a"/><path d="M-2400 662h4000" stroke="#f3f7fb" stroke-width="5" stroke-dasharray="46 34"/>${arbol(640, 598, 1.1)}${arbol(1440, 598, 1.15)}${arbol(1530, 600, 0.85)}
       <path d="M640 250C700 170 800 320 910 240S1130 130 1250 220s170 40 230-20" fill="none" stroke="#1d5fb4" stroke-width="6" stroke-dasharray="3 15" stroke-linecap="round"/>${pin(640, 250, '#1e7a4c')}${pin(910, 240, '#1d5fb4')}${pin(1250, 220, '#b44a24')}${pin(1480, 200, '#5b4bc4')}${camion(690, 690, 1.05)}${persona(1210, 640, 1.05, '#1d5fb4', 0, { pie: 1 })}${caja(1236, 690, 50)}`,
@@ -144,6 +151,7 @@
   const FOTOS = {
     compras: { logo: [960, 70, 360, 108] },
     nominas: { logo: [850, 140, 560, 200] },
+    creditos: { logo: [850, 140, 560, 200] },
     'presupuesto-flujo': { logo: [940, 62, 370, 146] },
     distribucion: { logo: [1050, 360, 330, 200] },
     comercio: { logo: [880, 680, 400, 240] },

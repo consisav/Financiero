@@ -233,9 +233,9 @@ begin
   if to_regclass('public.partidas_generadas') is not null then
     select array_agg(distinct m[1]) into v_origenes from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''([^'']+)''', 'g') m
     where c.conrelid = 'public.partidas_generadas'::regclass and c.conname = 'partidas_generadas_origen_check';
-    if v_origenes is not null and not 'PROVISIÓN NÓMINA' = any (v_origenes) then
+    if v_origenes is not null and array_to_string(v_origenes, ',') not like '%PROVISIÓN NÓMINA%' then
       alter table public.partidas_generadas drop constraint partidas_generadas_origen_check;
-      execute format('alter table public.partidas_generadas add constraint partidas_generadas_origen_check check (origen = any (%L::text[]))', v_origenes || 'PROVISIÓN NÓMINA'::text);
+      execute format('alter table public.partidas_generadas add constraint partidas_generadas_origen_check check (origen in (%s))', (select string_agg(quote_literal(x), ', ') from unnest(v_origenes || 'PROVISIÓN NÓMINA'::text) x));
     end if;
   end if;
   for v_def in select pg_get_functiondef(p.oid) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'con_generar_partida' loop

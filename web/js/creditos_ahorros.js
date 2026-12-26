@@ -1,0 +1,211 @@
+// Créditos Cooperativa: recibos (window.CRE.recibo), partidas contables (CRE.partidas y CRE.contabilizar) y Ahorros:
+//   cuentas de asociados, certificados a plazo, pago de intereses, recibos de ingresos y recibos de egresos.
+(function () {
+  const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, dato, aviso, hoy } = C;
+  const dia = (f) => (f ? fmt.fechaDia(f) : ''), V = (x) => (x.estado === 'ANULADO' ? 0 : num(x.valor));
+  const CONCEPTOS = [['Capital', 'capital'], ['Interés', 'interes'], ['Mora', 'mora'], ['Gastos administrativos', 'gastos'], ['Otros', 'otros'], ['Aportación', 'aportacion'], ['Ahorro', 'ahorro'], ['Cuota de ingreso', 'ingreso'], ['Interés de ahorro', 'interes_ahorro'], ['Penalización', 'penalizacion']];
+  const MEDIOS = [['Efectivo', 'efectivo'], ['Cheque', 'cheque'], ['Depósito', 'deposito'], ['Transferencia', 'transferencia'], ['Compensado', 'compensado']];
+  C.CONCEPTOS = CONCEPTOS; C.MEDIOS = MEDIOS;
+  const ibtn = (a, id, t, i, cls = '') => `<button type="button" class="icono-boton ${cls}" data-a="${a}" data-i="${id}" title="${t}" aria-label="${t}">${icono(i)}</button>`;
+
+  // ---------------- Recibos ----------------
+  const recibo = {
+    botones: (x, ed) => `${ibtn('r_imprimir', x.id, 'Imprimir', 'ti-printer')}${ed && x.estado === 'OPERADO' && !['COMPENSACIÓN', 'PENALIZACIÓN'].includes(x.tipo) ? ibtn('r_anular', x.id, 'Anular', 'ti-ban', 'rp-peligro') : ''}`,
+    async accion(a, el, ctx, B, xs, despues) {
+      if (a === 'r_imprimir') { await recibo.imprimir(ctx, Number(el.dataset.i)); return true; }
+      if (a !== 'r_anular') return false;
+      const x = (xs || []).find((y) => y.id === Number(el.dataset.i));
+      C.ventana({ titulo: 'Anular recibo', sub: x ? `${x.serie}-${x.numero} · ${Q(x.valor)}` : '', textoBoton: 'Anular', nota: 'Se devuelve el saldo a las cuotas o a la cuenta.', campos: [{ k: 'motivo', t: 'Motivo', tipo: 'area', req: true, ancho: 4 }], guardar: async (v) => { await C.rpc(ctx, 'cre_anular_recibo', { p_recibo: Number(el.dataset.i), p_motivo: v.motivo }); aviso('Recibo anulado'); await despues?.(); } });
+      return true;
+    },
+    async imprimir(ctx, id) {
+      const r = await dato(ctx.sb.from('cre_recibos').select('*').eq('id', id).single());
+      const [a, ls, c] = await Promise.all([dato(ctx.sb.from('cre_asociados').select('codigo, nombre, direccion, documento').eq('id', r.asociado_id).single()), C.leerTodo(() => ctx.sb.from('cre_recibo_lineas').select('*, cre_cuotas(numero, fecha_pago, saldo)').eq('recibo_id', id).order('id')), r.credito_id ? dato(ctx.sb.from('cre_creditos_resumen').select('codigo, capital_pendiente, vencido').eq('id', r.credito_id).single()) : null]);
+      const T = C.impT, cta = r.cuenta_bancaria_id ? await dato(ctx.sb.from('cuentas_bancarias').select('numero, banco_id').eq('id', r.cuenta_bancaria_id).maybeSingle()) : null, banco = cta ? ctx.banco?.(cta.banco_id)?.nombre || '' : '';
+      C.imprimir(`Recibo de ${r.movimiento === 'INGRESO' ? 'ingresos' : 'egresos'}`, `${C.impEST}<h1>Recibo de ${r.movimiento === 'INGRESO' ? 'ingresos' : 'egresos'} No. ${esc(r.serie)}-${r.numero}</h1><h2>Fecha: ${dia(r.fecha)}${r.recibo_fisico ? ` · Recibo físico: ${esc(r.recibo_fisico)}` : ''}${r.estado === 'ANULADO' ? ' · Estado: ANULADO' : ''}</h2>
+        ${C.impG([[r.movimiento === 'INGRESO' ? 'Recibimos de' : 'Pagamos a', `${a.codigo} · ${a.nombre}`, 1], ['La cantidad de', `${window.BANCOS.enLetras?.(num(r.valor)) || ''}`, 1], ['Por concepto de', r.concepto, 1], ['Dirección', a.direccion, 1]])}
+        ${T(['Concepto', 'Valor Q'], [...CONCEPTOS.filter(([, k]) => num(r[k])).map(([t, k]) => [t, num(r[k])]), ['TOTAL', num(r.valor)]])}
+        ${ls.length ? `<h3>Cuotas pagadas</h3>${T(['Cuota', 'Fecha de pago', 'Interés', 'Capital', 'Mora y gastos', 'Otros', 'Saldo de la cuota'], ls.map((l) => [String(l.cre_cuotas?.numero ?? ''), dia(l.cre_cuotas?.fecha_pago), num(l.interes), num(l.capital), r2(num(l.mora) + num(l.gastos)), num(l.otros), num(l.cre_cuotas?.saldo)]))}` : ''}
+        <h3>Forma de pago</h3>${T(['Forma', 'Documento', 'Valor Q'], MEDIOS.filter(([, k]) => num(r[k])).map(([t, k]) => [t, k === 'efectivo' || k === 'compensado' ? '' : [r.documento, dia(r.fecha_documento), banco, cta?.numero].filter(Boolean).join(' · '), num(r[k])]))}
+        ${c ? C.impG([['Crédito', c.codigo], ['Capital pendiente', Q(c.capital_pendiente)], ['Para ponerse al día', Q(c.vencido)], ['Usuario', r.creado_por_nombre]]) : ''}${num(r.cheque) ? '<p class="t">Los pagos con cheque quedan sujetos a su cobro.</p>' : ''}<div class="firmas"><div>Recibido por</div><div>Entregado por</div><div>${esc(a.nombre)}</div></div>`, { locId: r.localidad_id, orgId: r.organizacion_id });
+    },
+    // Recibo sin crédito: pago inicial del asociado, otros ingresos u otros egresos.
+    async libre(ctx, B, { asociado = null, inicial = false, movimiento = 'INGRESO', despues } = {}) {
+      const as = asociado ? null : await C.asociados(ctx), T = hoy(), ing = movimiento === 'INGRESO';
+      const suma = (v) => r2(num(v.aportacion) + num(v.ahorro) + (ing ? num(v.ingreso) : 0) + num(v.otros));
+      C.ventana({ titulo: inicial ? 'Pago inicial del asociado' : ing ? 'Nuevo recibo de ingresos' : 'Nuevo recibo de egresos', sub: asociado ? `${asociado.codigo} · ${asociado.nombre}` : '', ancho: 'cre-ancho', textoBoton: 'Operar recibo', cambio: (k) => k === 'forma',
+        valor: { asociado_id: asociado?.id || null, fecha: T, forma: 'EFECTIVO', ...(inicial ? { aportacion: num(B.par.aportacion_inicial), ahorro: num(B.par.ahorro_inicial), ingreso: num(B.par.cuota_ingreso) } : {}) },
+        campos: () => [{ k: 'asociado_id', t: 'Asociado', tipo: 'lista', op: as ? C.opAsociados(as) : [], req: true, ancho: 3, si: () => !asociado }, { k: 'fecha', t: 'Fecha', tipo: 'fecha', max: T, req: true }, { k: 'aportacion', t: 'Aportación Q', tipo: 'num', dec: 2 }, { k: 'ahorro', t: 'Ahorro corriente Q', tipo: 'num', dec: 2 }, { k: 'ingreso', t: 'Cuota de ingreso Q', tipo: 'num', dec: 2, si: () => ing }, { k: 'otros', t: 'Otros Q', tipo: 'num', dec: 2 }, { k: 'concepto', t: 'Concepto', ancho: 4 }, ...C.camposPago(ctx, B),
+          { k: 'i', tipo: 'info', ancho: 4, html: (v) => `Total del recibo: <b>${Q(suma(v))}</b>` }],
+        guardar: async (v) => {
+          const t = suma(v); if (!(t > 0)) throw new Error('Escribe al menos un valor');
+          const id = await C.rpc(ctx, 'cre_recibo_libre', { p_asociado: v.asociado_id, p_movimiento: movimiento, p_fecha: v.fecha, p_valores: { aportacion: v.aportacion || 0, ahorro: v.ahorro || 0, ingreso: ing ? v.ingreso || 0 : 0, otros: v.otros || 0 }, p_concepto: v.concepto || (inicial ? `PAGO INICIAL · ASOCIADO NO. ${asociado.codigo}` : ''), p_formas: C.formas(v, t) });
+          await despues?.(); recibo.listo(ctx, id, 'Recibo operado');
+        } });
+    },
+    listo: (ctx, id, t) => { aviso(t); setTimeout(() => { if (confirm(`${t}. ¿Imprimir el recibo?`)) recibo.imprimir(ctx, id).catch((e) => aviso(C.texto(e))); }, 60); }
+  };
+  C.recibo = recibo;
+
+  // ---------------- Partidas contables ----------------
+  // Filas con cada operación y su partida vigente, si ya la tiene.
+  C.partidas = async (ctx, { creditos = [], liq = [], recibos = [] }) => {
+    const m = new Map(), leer = async (origen, ids) => { for (let i = 0; i < ids.length; i += 150) (await C.leerTodo(() => ctx.sb.from('partidas_generadas').select('referencia_id, partidas(id, numero, mes, anio, estado)').eq('localidad_id', ctx.sel.loc).eq('origen', origen).in('referencia_id', ids.slice(i, i + 150)).order('id'))).forEach((g) => { if (g.partidas?.estado === 'VIGENTE') m.set(`${origen}:${g.referencia_id}`, g.partidas); }); };
+    const ls = liq.filter((l) => l.estado === 'PAGADO'), rs = recibos.filter((r) => r.estado === 'OPERADO');
+    await Promise.all([leer('CRÉDITO', creditos.map((x) => x.id)), leer('DESEMBOLSO DE CRÉDITO', ls.map((x) => x.id)), leer('RECIBO DE CRÉDITOS', rs.map((x) => x.id))]);
+    const f = (k, g, x, t, fecha, valor) => ({ id: `${k}:${x.id}`, k, ref: x.id, t, fecha, valor: num(valor), p: m.get(`${g}:${x.id}`) });
+    return [...creditos.map((x) => f('CRÉDITO', 'CRÉDITO', x, `Concesión del crédito ${x.codigo}`, x.fecha, x.monto)), ...ls.map((x) => f('DESEMBOLSO', 'DESEMBOLSO DE CRÉDITO', x, x.concepto, x.fecha, x.valor)), ...rs.map((x) => f('RECIBO', 'RECIBO DE CRÉDITOS', x, `Recibo ${x.serie}-${x.numero} · ${x.concepto}`, x.fecha, x.valor))].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+  };
+  C.colsPartidas = (ed) => [['Fecha', 'texto', (x) => dia(x.fecha)], ['Operación', 'texto', (x) => x.t], ['Valor Q', 'monto', (x) => x.valor], ['Partida', 'texto', (x) => (x.p ? `PD ${x.p.numero} · ${x.p.mes}/${x.p.anio}` : ''), (x) => (x.p ? `<button type="button" class="rp-enlace"${window.DETALLE.attr(window.DETALLE.doc.partida(x.p.id))}>PD ${x.p.numero} · ${x.p.mes}/${x.p.anio}</button>` : ed ? `<button type="button" class="boton secundario-sm" data-a="contabilizar" data-i="${x.id}">${icono('ti-file-plus')} Generar partida</button>` : marca('PENDIENTE'))]];
+  C.contabilizar = async (a, el, ctx, despues) => { if (a !== 'contabilizar') return false; const [o, id] = el.dataset.i.split(':'); await C.rpc(ctx, 'cre_contabilizar', { p_origen: o, p_id: Number(id) }); aviso('Partida generada'); await despues(); return true; };
+
+  // ---------------- Cuentas de asociados ----------------
+  const COLS_MOV = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Movimiento', 'texto', (x) => x.tipo], ['Observaciones', 'texto', (x) => x.observaciones], ['Crédito a la cuenta', 'monto', (x) => (x.anulado ? 0 : Math.max(0, num(x.valor)))], ['Débito a la cuenta', 'monto', (x) => (x.anulado ? 0 : Math.max(0, -num(x.valor)))], ['Saldo', 'numero', (x) => fmt.monto(x.saldo)], ['Estado', 'texto', (x) => (x.anulado ? 'ANULADO' : 'OPERADO'), (x) => marca(x.anulado ? 'ANULADO' : 'OPERADO')]];
+  const conSaldo = (ms) => { let s = 0; return ms.map((m) => { if (!m.anulado) s = r2(s + num(m.valor)); return { ...m, saldo: s }; }); };
+  window.PANTALLAS['aho-cuentas'] = (cont, _m, extra) => {
+    let xs = [], B, tipos, planes, h = null, tab = 'mov', cual = null; const c0 = () => xs.find((x) => x.id === cual), disp = (c) => r2(num(c.saldo) - num(c.en_certificados));
+    const refrescar = async (ctx) => { const id = cual; xs[xs.findIndex((x) => x.id === id)] = await dato(ctx.sb.from('aho_cuentas_resumen').select('*').eq('id', id).single()); h = null; await ctx.pintar(); };
+    C.pantalla(cont, {
+      titulo: 'Cuentas de asociados', icono: 'ti-pig-money', grupo: 'Ahorros', dos: true, f: { estado: 'ACTIVA', sel: Number(extra) || null },
+      filtros: (ctx) => [`${C.fSel('estado', 'Estado', [['ACTIVA', 'Activas'], ['CERRADA', 'Cerradas']], { todos: 'Todas' })}${C.fBuscar('Cuenta o asociado')}`, `${ctx.ed ? boton('nueva', 'Nueva cuenta', 'ti-plus', { p: 1 }) : ''}${C.EXP}`],
+      cargar: async (ctx) => { [B, xs, tipos, planes] = await Promise.all([C.base(ctx), C.deLoc(ctx, 'aho_cuentas_resumen', 'numero'), C.deLoc(ctx, 'aho_tipos_cuenta'), C.deLoc(ctx, 'aho_planes')]); h = null; },
+      pintar: async (ctx, f) => {
+        const ys = C.buscar(xs.filter((x) => !f.estado || x.estado === f.estado || x.id === f.sel), f.q, 'numero', 'asociado_nombre', 'asociado_codigo'); ctx.vis = ys;
+        if (!ys.some((x) => x.id === f.sel)) f.sel = ys[0]?.id ?? null; cual = f.sel;
+        C.lista(ctx.pMae, ys, (x) => ({ a: x.numero, b: x.asociado_nombre, c: x.tipo_nombre, d: Q(x.saldo), marca: x.estado }), f.sel, 'No hay cuentas con ese filtro.');
+        if (!cual) { ctx.pDet.innerHTML = ctx.vacio(ctx.ed ? 'Abre la primera cuenta con «Nueva cuenta».' : 'Sin cuentas.', 'ti-pig-money'); return; }
+        if (h?.id !== cual) { h = null; detalle(ctx); const id = cual, [mov, cer] = await Promise.all([C.leerTodo(() => ctx.sb.from('aho_movimientos').select('*').eq('cuenta_id', id).order('fecha').order('id')), C.leerTodo(() => ctx.sb.from('aho_certificados').select('*').eq('cuenta_id', id).order('numero'))]); if (id !== cual) return; h = { id, mov: conSaldo(mov), cer }; }
+        detalle(ctx);
+      },
+      clic: (e, ctx) => { const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; detalle(ctx); } },
+      accion: async (a, el, ctx, f) => {
+        const c = c0(), T = hoy();
+        if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Listado de cuentas de ahorro', filas: ctx.vis, cols: [['Cuenta', 'texto', (x) => x.numero], ['Asociado', 'texto', (x) => x.asociado_nombre], ['Tipo', 'texto', (x) => x.tipo_nombre], ['Apertura', 'texto', (x) => dia(x.fecha)], ['Saldo Q', 'monto', (x) => num(x.saldo)], ['En certificados Q', 'monto', (x) => num(x.en_certificados)], ['Disponible Q', 'monto', disp], ['Estado', 'texto', (x) => x.estado]] });
+        if (await recibo.accion(a, el, ctx, B, h?.mov.map((m) => ({ id: m.recibo_id, serie: '', numero: '', valor: Math.abs(num(m.valor)) })), () => refrescar(ctx))) return;
+        if (a === 'nueva') { const as = await C.asociados(ctx); return C.ventana({ titulo: 'Nueva cuenta de ahorro', textoBoton: 'Abrir cuenta', valor: { fecha: T, tipo_id: tipos.find((t) => t.activo)?.id }, nota: 'El número de la cuenta se asigna solo.', campos: [{ k: 'asociado_id', t: 'Asociado', tipo: 'lista', op: C.opAsociados(as), req: true, ancho: 4 }, { k: 'tipo_id', t: 'Tipo de cuenta', tipo: 'sel', op: B.op(tipos), req: true, ancho: 2 }, { k: 'fecha', t: 'Fecha de apertura', tipo: 'fecha', max: T, req: true, ancho: 2 }],
+          guardar: async (v) => { let r; try { r = await dato(ctx.sb.from('aho_cuentas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: '', ...v }).select().single()); } catch (e) { throw /asociado_id/.test(e.message) ? new Error('El asociado ya tiene una cuenta de ese tipo') : e; } f.sel = r.id; aviso(`Cuenta ${r.numero} abierta`); await ctx.recargar(); } }); }
+        if (a === 'aportar' || a === 'retirar') { const ret = a === 'retirar'; return C.ventana({ titulo: ret ? 'Retirar de la cuenta' : 'Aportar a la cuenta', sub: `${c.numero} · ${c.asociado_nombre} · disponible ${Q(disp(c))}`, ancho: 'cre-ancho', textoBoton: ret ? 'Operar retiro' : 'Operar aportación', valor: { fecha: T, forma: 'EFECTIVO' }, cambio: (k) => k === 'forma', campos: () => [{ k: 'valor', t: 'Valor Q', tipo: 'num', dec: 2, req: 'mayor', ancho: 2 }, { k: 'fecha', t: 'Fecha', tipo: 'fecha', max: T, req: true, ancho: 2 }, ...C.camposPago(ctx, B), { k: 'obs', t: 'Observaciones', ancho: 4 }],
+          guardar: async (v) => { const id = await C.rpc(ctx, 'aho_movimiento', { p_cuenta: c.id, p_tipo: ret ? 'RETIRO' : 'APORTACIÓN', p_fecha: v.fecha, p_valor: r2(v.valor), p_formas: C.formas(v, v.valor), p_observaciones: v.obs || null }); await refrescar(ctx); recibo.listo(ctx, id, ret ? 'Retiro operado' : 'Aportación operada'); } }); }
+        if (a === 'certificado') return C.ventana({ titulo: 'Nuevo certificado a plazo', sub: `${c.numero} · disponible ${Q(disp(c))}`, textoBoton: 'Proyectar', valor: { capital: disp(c), anios: 1, fecha: T }, nota: 'Queda proyectado hasta que se autorice en Certificados.',
+          campos: [{ k: 'capital', t: 'Capital Q', tipo: 'num', dec: 2, req: 'mayor', ancho: 2 }, { k: 'anios', t: 'Plazo en años', tipo: 'num', req: 'mayor' }, { k: 'fecha', t: 'Fecha', tipo: 'fecha', req: true }, { k: 'tasa', t: '% anual distinto al del plan', tipo: 'num', nulo: true, ancho: 2 }, { k: 'i', tipo: 'info', ancho: 4, html: (v) => proyeccion(planes, v) }],
+          guardar: async (v) => { const id = await C.rpc(ctx, 'aho_proyectar', { p_cuenta: c.id, p_capital: r2(v.capital), p_anios: Math.round(v.anios), p_fecha: v.fecha, p_tasa: v.tasa ?? null }); aviso('Certificado proyectado'); location.hash = `#/creditos/aho-certificados/${id}`; } });
+        if (a === 'cerrar') { if (num(c.saldo)) return aviso('La cuenta todavía tiene saldo: retíralo antes de cerrarla'); if (!confirm(`¿Cerrar la cuenta ${c.numero}?`)) return; await dato(ctx.sb.from('aho_cuentas').update({ estado: 'CERRADA' }).eq('id', c.id)); return refrescar(ctx); }
+        if (a === 'abrir') { await dato(ctx.sb.from('aho_cuentas').update({ estado: 'ACTIVA' }).eq('id', c.id)); return refrescar(ctx); }
+        if (a === 'estado') return C.exportar(ctx, 'pdf', { titulo: 'Estado de cuenta de ahorro', cols: COLS_MOV, filas: h.mov, parametros: [`Cuenta: ${c.numero}`, `Asociado: ${c.asociado_nombre}`, `Saldo: ${Q(c.saldo)}`, `En certificados: ${Q(c.en_certificados)}`] });
+      }
+    });
+    function detalle(ctx) {
+      const c = c0(), act = ctx.ed && c.estado === 'ACTIVA';
+      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>${esc(c.numero)} · ${esc(c.asociado_nombre)}</h3><small>${esc(c.tipo_nombre)} · abierta el ${dia(c.fecha)}</small></div>${marca(c.estado)}</header><div class="ec-kpis cre-k3">${C.kpi('Saldo', Q(c.saldo))}${C.kpi('En certificados', Q(c.en_certificados))}${C.kpi('Disponible', Q(disp(c)))}</div>${C.pestanas([['mov', 'Movimientos'], ['cer', 'Certificados']], tab)}<section class="cre-tab"></section>
+        <footer class="cre-acc">${act ? `${boton('aportar', 'Aportar', 'ti-arrow-down-circle', { p: 1 })}${boton('retirar', 'Retirar', 'ti-arrow-up-circle')}${boton('certificado', 'Nuevo certificado', 'ti-certificate')}` : ''}${boton('estado', 'Estado de cuenta', 'ti-printer')}${act ? boton('cerrar', 'Cerrar cuenta', 'ti-lock') : ctx.ed ? boton('abrir', 'Reabrir cuenta', 'ti-lock-open') : ''}</footer></div>`;
+      const s = ctx.pDet.querySelector('.cre-tab'); if (!h) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; return; }
+      if (tab === 'mov') return C.tabla(s, [...COLS_MOV, ['', 'texto', () => '', (x) => (x.recibo_id ? `${ibtn('r_imprimir', x.recibo_id, 'Imprimir recibo', 'ti-printer')}${ctx.ed && !x.anulado && x.tipo !== 'PENALIZACIÓN' ? ibtn('r_anular', x.recibo_id, 'Anular recibo', 'ti-ban', 'rp-peligro') : ''}` : '')]], h.mov, { total: true, ver: h.mov.length ? (x) => x.id === h.mov.at(-1).id : null, vacio: 'Sin movimientos.' });
+      C.tabla(s, [['No.', 'texto', (x) => String(x.numero), (x) => `<a class="rp-enlace" href="#/creditos/aho-certificados/${x.id}">${x.numero}</a>`], ['Fecha', 'texto', (x) => dia(x.fecha)], ['Vence', 'texto', (x) => dia(x.vence)], ['Años', 'entero', (x) => x.anios], ['% anual', 'numero', (x) => num(x.tasa)], ['Capital Q', 'monto', (x) => num(x.capital)], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]], h.cer, { vacio: 'Sin certificados.' });
+    }
+  };
+  function proyeccion(planes, v) {
+    const c = r2(v.capital), a = Math.round(num(v.anios)), p = planes.filter((x) => x.activo && c >= num(x.desde) && c <= num(x.hasta)).at(-1), t = v.tasa ?? (p ? num(a >= 10 ? p.tasa_10 : a >= 5 ? p.tasa_5 : p.tasa_1) : null);
+    return t == null ? 'No hay un plan para ese capital: indica la tasa.' : `${p ? `${esc(p.nombre)} · ` : ''}<b>${t} %</b> anual · interés mensual <b>${Q(r2(c * t / 1200))}</b> · total en el plazo <b>${Q(r2(r2(c * t / 1200) * a * 12))}</b>`;
+  }
+
+  // ---------------- Certificados ----------------
+  const pagarIntereses = (ctx, B, cer, cuotas, despues) => {
+    const total = r2(cuotas.reduce((t, x) => t + num(x.valor), 0)), T = hoy();
+    C.ventana({ titulo: 'Pagar intereses', sub: `Certificado No. ${cer.numero} · ${cuotas.length} cuota(s) · ${Q(total)}`, ancho: 'cre-ancho', textoBoton: 'Operar pago', valor: { fecha: T, forma: 'CHEQUE' }, cambio: (k) => k === 'forma', campos: () => [{ k: 'fecha', t: 'Fecha', tipo: 'fecha', max: T, req: true }, ...C.camposPago(ctx, B)],
+      guardar: async (v) => { const id = await C.rpc(ctx, 'aho_pagar_intereses', { p_ids: cuotas.map((x) => x.id), p_fecha: v.fecha, p_formas: C.formas(v, total) }); await despues(); recibo.listo(ctx, id, 'Intereses pagados'); } });
+  };
+  window.PANTALLAS['aho-certificados'] = (cont, _m, extra) => {
+    let xs = [], B, planes, pens, h = null, cual = null; const c0 = () => xs.find((x) => x.id === cual), T0 = hoy();
+    const leer = (ctx, id) => { let q = ctx.sb.from('aho_certificados').select('*, aho_cuentas(numero, asociado_id, cre_asociados(codigo, nombre))'); return id ? q.eq('id', id) : q.eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }); };
+    const fila = (x) => ({ ...x, cuenta: x.aho_cuentas?.numero || '', asociado: x.aho_cuentas?.cre_asociados?.nombre || '', asociado_codigo: x.aho_cuentas?.cre_asociados?.codigo || '' });
+    const refrescar = async (ctx) => { const id = cual; xs[xs.findIndex((x) => x.id === id)] = fila(await dato(leer(ctx, id).single())); h = null; await ctx.pintar(); };
+    C.pantalla(cont, {
+      titulo: 'Certificados', icono: 'ti-certificate', grupo: 'Ahorros', dos: true, f: { estado: '', sel: Number(extra) || null },
+      filtros: () => [`${C.fSel('estado', 'Estado', ['PROYECTADO', 'VIGENTE', 'FINALIZADO', 'PENALIZADO', 'ANULADO'], { todos: 'Todos' })}${C.fBuscar('No., cuenta o asociado')}`, C.EXP],
+      cargar: async (ctx) => { let c; [B, c, planes, pens] = await Promise.all([C.base(ctx), C.leerTodo(() => leer(ctx)), C.deLoc(ctx, 'aho_planes'), C.deLoc(ctx, 'aho_penalizaciones')]); xs = c.map(fila); h = null; },
+      pintar: async (ctx, f) => {
+        const ys = C.buscar(xs.filter((x) => !f.estado || x.estado === f.estado || x.id === f.sel), f.q, 'numero', 'cuenta', 'asociado'); ctx.vis = ys;
+        if (!ys.some((x) => x.id === f.sel)) f.sel = ys[0]?.id ?? null; cual = f.sel;
+        C.lista(ctx.pMae, ys, (x) => ({ a: `No. ${x.numero}`, b: x.asociado, c: `Vence ${dia(x.vence)} · ${num(x.tasa)}%`, d: Q(x.capital), marca: x.estado }), f.sel, 'No hay certificados con ese filtro.');
+        if (!cual) { ctx.pDet.innerHTML = ctx.vacio('Los certificados se crean desde Cuentas de asociados.', 'ti-certificate'); return; }
+        if (h?.id !== cual) { h = null; detalle(ctx); const id = cual, i = await C.leerTodo(() => ctx.sb.from('aho_intereses').select('*').eq('certificado_id', id).order('numero')); if (id !== cual) return; h = { id, i }; }
+        detalle(ctx);
+      },
+      accion: async (a, el, ctx) => {
+        const c = c0(), sub = c ? `No. ${c.numero} · ${c.asociado}` : '';
+        if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Listado de certificados', filas: ctx.vis, cols: C.COLS_CERT });
+        if (a === 'autorizar') { if (!confirm(`¿Autorizar el certificado No. ${c.numero} por ${Q(c.capital)}? El capital queda reservado hasta ${dia(c.vence)}.`)) return; await C.rpc(ctx, 'aho_autorizar', { p_certificado: c.id, p_autoriza: true, p_motivo: null }); aviso('Certificado autorizado'); return refrescar(ctx); }
+        if (a === 'anular') return C.ventana({ titulo: 'Anular certificado proyectado', sub, textoBoton: 'Anular', campos: [{ k: 'motivo', t: 'Motivo', req: true, ancho: 4 }], guardar: async (v) => { await C.rpc(ctx, 'aho_autorizar', { p_certificado: c.id, p_autoriza: false, p_motivo: v.motivo }); await refrescar(ctx); } });
+        if (a === 'intereses') { const ys = h.i.filter((x) => x.estado === 'PENDIENTE' && x.fecha <= T0); return ys.length ? pagarIntereses(ctx, B, c, ys, () => refrescar(ctx)) : aviso('No hay intereses vencidos por pagar'); }
+        if (a === 'penalizar') return C.ventana({ titulo: 'Retiro anticipado', sub, textoBoton: 'Aplicar penalización', valor: { fecha: T0, pen: pens.find((p) => p.activo)?.id }, nota: 'El capital queda disponible en la cuenta, menos la penalización, y se anulan los intereses que faltan.', campos: [{ k: 'pen', t: 'Penalización', tipo: 'sel', op: B.op(pens), req: true, ancho: 2 }, { k: 'fecha', t: 'Fecha', tipo: 'fecha', max: T0, req: true, ancho: 2 }, { k: 'motivo', t: 'Motivo', req: true, ancho: 4 }, { k: 'i', tipo: 'info', ancho: 4, html: (v) => { const p = pens.find((x) => x.id === v.pen); return p ? `Se descuentan <b>${Q(Math.min(num(c.capital), Math.max(r2(num(c.capital) * num(p.porcentaje) / 100), num(p.valor_minimo))))}</b> (${num(p.porcentaje)} % del capital, mínimo ${Q(p.valor_minimo)})` : ''; } }],
+          guardar: async (v) => { await C.rpc(ctx, 'aho_penalizar', { p_certificado: c.id, p_penalizacion: v.pen, p_fecha: v.fecha, p_motivo: v.motivo }); aviso('Penalización aplicada'); await refrescar(ctx); } });
+        if (a === 'finalizar') { if (!confirm(`¿Finalizar el certificado No. ${c.numero}? El capital vuelve a quedar disponible en la cuenta.`)) return; await C.rpc(ctx, 'aho_finalizar', { p_certificado: c.id }); aviso('Certificado finalizado'); return refrescar(ctx); }
+        if (a === 'imprimir') { const d = await dato(ctx.sb.from('cre_asociados').select('*').eq('id', c.aho_cuentas.asociado_id).single()), ben = await C.leerTodo(() => ctx.sb.from('cre_beneficiarios').select('*').eq('asociado_id', d.id).order('id'));
+          return C.imprimir('Certificado de ahorro a plazo', `${C.impEST}<h1>Certificado de ahorro a plazo No. ${c.numero}</h1><h2>Cuenta: ${esc(c.cuenta)} · Estado: ${esc(c.estado)}</h2>${C.impG([['Asociado', `${d.codigo} · ${d.nombre}`, 1], [d.tipo_documento, d.documento], ['Plan', C.nombreDe(planes, c.plan_id)], ['Capital', Q(c.capital)], ['En letras', window.BANCOS.enLetras?.(num(c.capital)) || '', 1], ['Interés anual', `${num(c.tasa)} %`], ['Fecha', dia(c.fecha)], ['Vencimiento', dia(c.vence)], ['Plazo', `${c.anios} año(s)`], ['Interés mensual', Q(h.i[0]?.valor)]])}
+            <h3>Beneficiarios</h3>${C.impT(['Nombre', 'Parentesco', 'Porcentaje'], ben.map((b) => [b.nombre, b.parentesco, num(b.porcentaje)]))}<p class="t">El retiro del capital antes de la fecha de vencimiento está sujeto a la penalización vigente de la cooperativa.</p><div class="firmas"><div>${esc(d.nombre)}</div><div>Representante legal</div><div>Autorizado por</div></div>`, { locId: ctx.sel.loc, orgId: ctx.sel.org }); }
+      }
+    });
+    function detalle(ctx) {
+      const c = c0(), s1 = (e) => r2((h?.i || []).filter((x) => x.estado === e).reduce((t, x) => t + num(x.valor), 0)), venc = r2((h?.i || []).filter((x) => x.estado === 'PENDIENTE' && x.fecha <= T0).reduce((t, x) => t + num(x.valor), 0)), vig = ctx.ed && c.estado === 'VIGENTE';
+      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>Certificado No. ${c.numero} · ${esc(c.asociado)}</h3><small>Cuenta ${esc(c.cuenta)} · ${esc(C.nombreDe(planes, c.plan_id) || 'Tasa especial')} · ${c.anios} año(s) del ${dia(c.fecha)} al ${dia(c.vence)}</small></div>${marca(c.estado)}</header>
+        <div class="ec-kpis">${C.kpi('Capital', Q(c.capital))}${C.kpi('Interés anual', `${num(c.tasa)} %`)}${C.kpi('Interés pagado', Q(s1('PAGADO')))}${C.kpi('Vencido por pagar', Q(venc), venc ? 'cre-rojo' : '')}${C.kpi('Interés pendiente', Q(s1('PENDIENTE')))}${C.kpi('Penalización', Q(c.penalizacion))}</div>${c.motivo ? `<p class="cre-aviso">${esc(c.motivo)}</p>` : ''}<section class="cre-tab"></section>
+        <footer class="cre-acc">${ctx.ed && c.estado === 'PROYECTADO' ? `${boton('autorizar', 'Autorizar', 'ti-circle-check', { p: 1 })}${boton('anular', 'Anular', 'ti-ban')}` : ''}${vig || (ctx.ed && venc && ['FINALIZADO', 'PENALIZADO'].includes(c.estado)) ? boton('intereses', 'Pagar intereses vencidos', 'ti-cash', { p: 1, dis: !venc }) : ''}${vig ? (c.vence <= T0 ? boton('finalizar', 'Finalizar', 'ti-flag') : boton('penalizar', 'Retiro anticipado', 'ti-alert-octagon')) : ''}${boton('imprimir', 'Certificado', 'ti-printer')}<a class="boton secundario-sm" href="#/creditos/aho-cuentas/${c.cuenta_id}">${icono('ti-external-link')} Ver cuenta</a></footer></div>`;
+      const s = ctx.pDet.querySelector('.cre-tab'); if (!h) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; return; }
+      const ver = h.i.find((x) => x.estado === 'PENDIENTE');
+      C.tabla(s, [['#', 'entero', (x) => x.numero], ['Fecha', 'texto', (x) => dia(x.fecha)], ['Interés Q', 'monto', (x) => num(x.valor)], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado === 'PENDIENTE' && x.fecha <= T0 ? 'VENCIDA' : x.estado)], ['', 'texto', () => '', (x) => (x.recibo_id ? ibtn('r_imprimir', x.recibo_id, 'Imprimir recibo', 'ti-printer') : '')]], h.i, { total: true, ver: ver ? (x) => x.id === ver.id : null, vacio: 'Sin cuotas de interés.' });
+    }
+    const op = cont; op.addEventListener('click', (e) => { const b = e.target.closest('[data-a="r_imprimir"]'); if (b && window.FIN) recibo.imprimir({ sb: window.FIN.sb, banco: () => null }, Number(b.dataset.i)).catch((x) => aviso(C.texto(x))); });
+  };
+  C.COLS_CERT = [['No.', 'texto', (x) => String(x.numero)], ['Cuenta', 'texto', (x) => x.cuenta], ['Asociado', 'texto', (x) => x.asociado], ['Fecha', 'texto', (x) => dia(x.fecha)], ['Vence', 'texto', (x) => dia(x.vence)], ['Años', 'entero', (x) => x.anios], ['% anual', 'numero', (x) => num(x.tasa)], ['Capital Q', 'monto', (x) => num(x.capital)], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]];
+
+  // ---------------- Pago de intereses ----------------
+  window.PANTALLAS['aho-intereses'] = (cont) => {
+    let xs = [], B; const sel = new Set();
+    const cols = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Certificado', 'texto', (x) => `No. ${x.cer.numero}`], ['Cuenta', 'texto', (x) => x.cuenta], ['Asociado', 'texto', (x) => x.asociado], ['Cuota', 'entero', (x) => x.numero], ['Interés Q', 'monto', (x) => num(x.valor)]];
+    C.pantalla(cont, {
+      titulo: 'Pago de intereses', icono: 'ti-cash-banknote', grupo: 'Ahorros', f: { hasta: hoy() }, empresa: () => sel.clear(),
+      filtros: (ctx) => [`${C.fFecha('hasta', 'Vencidos hasta', 1)}${C.fBuscar('Certificado, cuenta o asociado')}`, `${ctx.ed ? boton('pagar', 'Pagar marcados', 'ti-cash', { p: 1 }) : ''}${C.EXP}`],
+      cargar: async (ctx, f) => {
+        let i; [B, i] = await Promise.all([C.base(ctx), C.leerTodo(() => ctx.sb.from('aho_intereses').select('*, aho_certificados(id, numero, estado, aho_cuentas(numero, cre_asociados(nombre)))').eq('localidad_id', ctx.sel.loc).eq('estado', 'PENDIENTE').lte('fecha', f.hasta || hoy()).order('fecha').order('id'))]);
+        xs = i.filter((x) => ['VIGENTE', 'FINALIZADO', 'PENALIZADO'].includes(x.aho_certificados?.estado)).map((x) => ({ ...x, cer: x.aho_certificados, no: String(x.aho_certificados.numero), cuenta: x.aho_certificados.aho_cuentas?.numero || '', asociado: x.aho_certificados.aho_cuentas?.cre_asociados?.nombre || '' })); sel.clear();
+      },
+      pintar: (ctx, f) => {
+        const pag = ctx.pDet.querySelector('.cre-hueco')?._p?.pag || 0, ys = C.buscar(xs, f.q, 'no', 'cuenta', 'asociado'), m = xs.filter((x) => sel.has(x.id)); ctx.vis = ys;
+        ctx.pDet.innerHTML = `<div class="cre-panel"><div class="ec-kpis cre-k3">${C.kpi('Cuotas por pagar', ys.length)}${C.kpi('Total', Q(ys.reduce((t, x) => t + num(x.valor), 0)))}${C.kpi('Marcado para pagar', Q(m.reduce((t, x) => t + num(x.valor), 0)))}</div><div class="cre-hueco"></div></div>`;
+        C.tabla(ctx.pDet.querySelector('.cre-hueco'), [['', 'texto', () => '', (x) => `<input type="checkbox" data-marca="${x.id}" aria-label="Marcar" ${sel.has(x.id) ? 'checked' : ''} ${ctx.ed && x.fecha <= hoy() ? '' : 'disabled'}>`], ...cols], ys, { total: true, pag, vacio: 'No hay intereses por pagar a esa fecha.' });
+      },
+      cambio: (e, ctx) => { const i = Number(e.target.dataset.marca); if (!i) return; const x = xs.find((y) => y.id === i); if (e.target.checked) { [...sel].forEach((k) => { if (xs.find((y) => y.id === k)?.certificado_id !== x.certificado_id) sel.delete(k); }); sel.add(i); } else sel.delete(i); ctx.pintar(); },
+      accion: (a, el, ctx, f) => {
+        if (a !== 'pagar') return C.exportar(ctx, a, { titulo: 'Intereses por pagar', cols, filas: ctx.vis, parametros: [`Hasta: ${dia(f.hasta)}`] });
+        const ys = xs.filter((x) => sel.has(x.id)); return ys.length ? pagarIntereses(ctx, B, ys[0].cer, ys, () => ctx.recargar()) : aviso('Marca las cuotas de un certificado');
+      }
+    });
+  };
+
+  // ---------------- Recibos de ingresos, de egresos y consulta de recibos ----------------
+  const TIPOS = ['CUOTA', 'CAPITAL', 'INICIAL', 'APORTACIÓN', 'RETIRO', 'INTERÉS AHORRO', 'PENALIZACIÓN', 'COMPENSACIÓN', 'OTRO'];
+  const COLS_REC = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Recibo', 'texto', (x) => `${x.serie}-${x.numero}`], ['Físico', 'texto', (x) => x.recibo_fisico], ['Tipo', 'texto', (x) => x.tipo], ['Asociado', 'texto', (x) => x.asociado], ['Concepto', 'texto', (x) => x.concepto], ['Total Q', 'monto', V], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]];
+  C.leerRecibos = async (ctx, desde, hasta, mov) => (await C.leerTodo(() => { let q = ctx.sb.from('cre_recibos').select('*, cre_asociados(codigo, nombre), cre_creditos(codigo, tipo_id, cartera_id)').eq('localidad_id', ctx.sel.loc).gte('fecha', desde || '1900-01-01').lte('fecha', hasta || '2999-12-31'); if (mov) q = q.eq('movimiento', mov); return q.order('fecha', { ascending: false }).order('id', { ascending: false }); })).map((x) => ({ ...x, asociado: x.cre_asociados?.nombre || '', asociado_codigo: x.cre_asociados?.codigo || '', credito: x.cre_creditos?.codigo || '', num: `${x.serie}-${x.numero}` }));
+  const recibos = (titulo, icono_, mov, grupo) => (cont) => {
+    let xs = [], B;
+    C.pantalla(cont, {
+      titulo, icono: icono_, grupo, f: { desde: `${hoy().slice(0, 8)}01`, hasta: hoy(), tipo: '', estado: '', mov: '' },
+      filtros: (ctx) => [`${C.fFecha('desde', 'Desde', 1)}${C.fFecha('hasta', 'Hasta', 1)}${mov ? '' : C.fSel('mov', 'Movimiento', [['INGRESO', 'Ingresos'], ['EGRESO', 'Egresos']], { todos: 'Todos' })}${C.fSel('tipo', 'Tipo', TIPOS, { todos: 'Todos' })}${C.fSel('estado', 'Estado', ['OPERADO', 'ANULADO'], { todos: 'Todos' })}${C.fBuscar('Recibo, asociado o crédito')}`, `${ctx.ed && mov ? boton('nuevo', 'Nuevo', 'ti-plus', { p: 1 }) : ''}${C.EXP}`],
+      cargar: async (ctx, f) => { [B, xs] = await Promise.all([C.base(ctx), C.leerRecibos(ctx, f.desde, f.hasta, mov)]); },
+      pintar: (ctx, f) => {
+        const ys = C.buscar(xs.filter((x) => (!f.mov || x.movimiento === f.mov) && (!f.tipo || x.tipo === f.tipo) && (!f.estado || x.estado === f.estado)), f.q, 'num', 'recibo_fisico', 'asociado', 'credito', 'concepto', 'documento'); ctx.vis = ys;
+        const op = ys.filter((x) => x.estado === 'OPERADO'), s = (k) => r2(op.reduce((t, x) => t + num(x[k]), 0)), D = (t, k) => window.DR.det.ventana(t, [['Fecha', 'texto', (x) => dia(x.fecha)], ['Recibo', 'texto', (x) => x.num], ['Asociado', 'texto', (x) => x.asociado], ['Valor Q', 'monto', (x) => num(x[k])]], op.filter((x) => num(x[k])));
+        ctx.pDet.innerHTML = `<div class="cre-panel"><div class="ec-kpis">${C.kpi(`Total (${op.length})`, Q(s('valor')), '', D('Total', 'valor'))}${MEDIOS.map(([t, k]) => C.kpi(t, Q(s(k)), '', D(t, k))).join('')}</div><div class="cre-hueco"></div></div>`;
+        C.tabla(ctx.pDet.querySelector('.cre-hueco'), [...COLS_REC, ['', 'texto', () => '', (x) => recibo.botones(x, ctx.ed)]], ys, { total: true, vacio: 'Sin recibos en el período.' });
+      },
+      accion: async (a, el, ctx, f) => {
+        if (await recibo.accion(a, el, ctx, B, xs, () => ctx.recargar())) return;
+        if (a === 'nuevo') return recibo.libre(ctx, B, { movimiento: mov, despues: () => ctx.recargar() });
+        return C.exportar(ctx, a, { titulo, cols: [...COLS_REC.slice(0, 6), ...MEDIOS.map(([t, k]) => [t, 'monto', (x) => (x.estado === 'ANULADO' ? 0 : num(x[k]))]), ...COLS_REC.slice(6)], filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
+      }
+    });
+  };
+  window.PANTALLAS['cre-recibos-ingreso'] = recibos('Recibos de ingresos', 'ti-receipt', 'INGRESO', 'Ahorros');
+  window.PANTALLAS['cre-recibos-egreso'] = recibos('Recibos de egresos', 'ti-receipt-refund', 'EGRESO', 'Ahorros');
+  window.PANTALLAS['cre-consulta-recibos'] = recibos('Consulta de recibos', 'ti-file-search', '', 'Consultas');
+})();

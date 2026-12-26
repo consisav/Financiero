@@ -27,9 +27,10 @@
       } catch (e) { return falta(ctx, e); }
       pintar();
     }
-    const valor = (c, x) => (c.calc ? c.calc(x) : c.tipo === 'check' ? (x[c.k] ? 'Sí' : 'No') : c.tipo === 'fecha' ? fmt.fechaDia(x[c.k]) : x[c.k] ?? '');
+    const valor = (c, x) => (c.calc ? c.calc(x) : c.ids ? (c.opciones.find(([o]) => o === x[c.k])?.[1] || '') : c.tipo === 'check' ? (x[c.k] ? 'Sí' : 'No') : c.tipo === 'fecha' ? fmt.fechaDia(x[c.k]) : x[c.k] ?? '');
     function celda(c, x) {
       if (c.calc || !ed() || c.fijo || (c.fijoSi && c.fijoSi(x))) return `<td class="${c.tipo === 'numero' ? 'num' : ''}">${esc(String(valor(c, x)))}</td>`;
+      if (c.ids) return `<td><select data-c="${c.k}">${c.opciones.map(([o, t]) => `<option value="${o}" ${o === (x[c.k] ?? '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`;
       if (c.opciones) return `<td><select data-c="${c.k}">${c.opciones.map((o) => `<option ${String(x[c.k] ?? '') === String(o) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>`;
       if (c.tipo === 'check') return `<td><input type="checkbox" data-c="${c.k}" ${x[c.k] ? 'checked' : ''}></td>`;
       const tipo = c.tipo === 'numero' ? 'type="number" step="any" class="num"' : c.tipo === 'fecha' ? 'type="date"' : c.tipo === 'hora' ? 'type="time"' : '';
@@ -65,7 +66,7 @@
       const tr = e.target.closest('tr[data-id]'); const k = e.target.dataset.c; if (!tr || !k) return;
       const c = op.campos.find((x) => x.k === k), fila = filas.find((x) => String(x.id) === tr.dataset.id);
       const t = e.target.value.trim();
-      const v = c.tipo === 'check' ? e.target.checked : c.tipo === 'numero' ? num(t) : c.tipo === 'fecha' || c.tipo === 'hora' ? (t || null) : c.mayus === false ? (t || null) : (t.toUpperCase() || null);
+      const v = c.ids ? (t ? Number(t) : null) : c.tipo === 'check' ? e.target.checked : c.tipo === 'numero' ? num(t) : c.tipo === 'fecha' || c.tipo === 'hora' ? (t || null) : c.mayus === false ? (t || null) : (t.toUpperCase() || null);
       let cambio = { [k]: v };
       if (op.validar) { const r = op.validar({ ...fila, ...cambio }, k); if (typeof r === 'string') { window.FIN.aviso(r); return pintar(); } if (r) cambio = { ...cambio, ...r }; }
       const { error } = await sb.from(op.tabla).update(cambio).eq('id', fila.id);

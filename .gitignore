@@ -392,3 +392,6 @@ supabase/pendientes/602_*.sql
 supabase/pendientes/620_*.sql
 # 622: cambio del celular de prueba (numero de telefono real): solo local.
 supabase/pendientes/622_*.sql
+
+# 657: tasas, plazos y planes de la cooperativa: solo local.
+supabase/pendientes/657_*.sql
