@@ -3627,45 +3627,67 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .bk-clasif-tipos .cg-tabla th:last-child { width: 64px; }
 .pcm-empresa select { font: inherit; font-size: 14px; font-weight: 700; padding: 4px 6px; margin: 1px 0; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); color: var(--texto); min-width: 260px; }
 
-/* Definición de artículos (diseño A): lista arriba y ficha en 4 bloques abajo, sin desplazar la página. */
-.bk-productos.cp-arriba .bk-filtros { grid-template-columns: auto minmax(220px, 1.3fr) repeat(3, minmax(120px, .7fr)) auto; }
-.cp-arriba .oc-extra { justify-content: flex-end; }
-.cp-arriba .oc-extra .boton { display: inline-flex; align-items: center; gap: 6px; }
-.bk-espacio.bk-productos.cp-arriba .ta-cuerpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(170px, 36%) minmax(0, 1fr); gap: 10px; }
-.cp-arriba .bk-maestro { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.cp-arriba .bk-detalle { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.cp-arriba .cpa-lista { flex: 1; min-height: 0; overflow: auto; }
-.cp-arriba .cpa-lista thead th { position: sticky; top: 0; z-index: 1; }
-.cp-arriba .cpa-lista td { white-space: nowrap; }
-.cp-arriba .cpa-lista td.cc-nombre { max-width: 460px; overflow: hidden; text-overflow: ellipsis; }
-.cp-arriba .cpa-txt { max-width: 170px; overflow: hidden; text-overflow: ellipsis; color: var(--suave); }
-.cp-arriba .cpa-cod { color: var(--suave); font-variant-numeric: tabular-nums; }
-.cp-arriba .cpr-compacto { gap: 6px; }
-.cpa-bloques { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .95fr) minmax(0, 1.25fr); gap: 8px; }
-.cpa-b { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; padding: 8px 10px; }
+/* Definición de artículos: lista por páginas a la izquierda y ficha en 4 paletas a la derecha. Nada se desplaza: js calcula cuántas filas caben
+   y, si las 4 paletas no caben a lo alto (monitor bajo), la ficha pasa a dos vistas (.art2-vistas). */
+.bk-productos.art2 .bk-filtros { grid-template-columns: auto minmax(200px, 1.2fr) repeat(3, minmax(110px, .7fr)) auto; }
+.art2 .oc-extra { justify-content: flex-end; }
+.art2 .oc-extra .boton { display: inline-flex; align-items: center; gap: 6px; }
+.bk-espacio.bk-productos.art2 .ta-cuerpo { grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 10px; }
+.art2 .bk-maestro, .art2 .bk-detalle { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.art2-l { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 0 10px 4px; }
+.art2-l table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+.art2-l th { height: 28px; padding: 0 7px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); white-space: nowrap; border-bottom: 1px solid var(--borde); }
+.art2-l td { height: 29px; padding: 0 7px; border-bottom: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.art2-l td.tk-vacio { height: 120px; white-space: normal; }
+.art2-l .num { text-align: right; font-variant-numeric: tabular-nums; }
+.art2-l th:nth-child(1) { width: 66px; } .art2-l th:nth-child(2) { width: 20%; } .art2-l th:nth-child(4) { width: 58px; } .art2-l th:nth-child(5) { width: 88px; }
+.art2-l td:nth-child(2) { color: var(--suave); }
+.art2-l tr[data-id] { cursor: pointer; }
+.art2-l tr[data-id]:hover td { background: var(--fondo); }
+.art2-l tr.actual td { background: var(--m-f, var(--acento-fondo)); font-weight: 600; }
+.art2-l tr.actual td:first-child { box-shadow: inset 3px 0 0 var(--m-t, var(--acento)); }
+.art2-l tr[data-id]:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.art2 .af3-pg > span:first-child { margin-right: auto; }
+.art2 .af3-pg label { display: inline-flex; align-items: center; gap: 6px; }
+.art2 .af3-pg input { width: 54px; height: 28px; padding: 2px 6px; text-align: center; font: inherit; border: 1px solid var(--borde); border-radius: 7px; background: var(--panel); color: var(--texto); }
+.art2-b { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(min-content, 1fr)); gap: 8px; }
+.cpa-b { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; overflow: hidden; padding: 8px 12px; }
 .cpa-tit { margin: 0; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--m-t, var(--acento)); display: flex; align-items: center; gap: 6px; }
 .cpa-tit .ti { font-size: 15px; }
-.cpa-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; align-items: end; }
-.cpa-g1 { grid-template-columns: minmax(0, 1fr); }
+.cpa-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; align-items: end; }
 .cpa-ancho { grid-column: 1 / -1; }
 .cpa-ubic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .cpa-anterior { margin: 2px 0 0; font-size: 11px; color: var(--tenue); line-height: 1.45; }
 .cpa-anterior b { color: var(--suave); font-weight: 600; }
-.cpa-pest { padding: 6px 8px; }
 .cpa-pest .bm-tabs-barra { margin: 0; }
-.cpa-pest .cp-panel { flex: 1; min-height: 0; overflow: auto; padding: 4px 0 0; }
+.cpa-pest .cp-panel { flex: 1; min-height: 0; overflow: hidden; padding: 4px 0 0; }
+.cpr-compacto .cpa-pest .cp-panel .pc-lineas { flex: 1 1 0; min-height: 96px; overflow: hidden; display: flex; flex-direction: column; }
 .cpa-pest .pc-lineas td, .cpa-pest .pc-lineas th { padding: 3px 6px; font-size: 12px; }
-.cpa-pest .cpr-imagen { flex-direction: column; }
-.cpa-pest .cpr-marco { width: 100%; height: 150px; }
-.bk-espacio.bk-productos.cp-arriba .ta-cuerpo { grid-template-rows: minmax(190px, 45%) minmax(0, 1fr); }
-.cpa-bloques { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) minmax(0, .85fr) minmax(0, 1.5fr); }
-.cpa-pest .pc-lineas table { table-layout: fixed; width: 100%; }
-.cpa-pest [data-panel=PRECIOS] th:nth-child(1) { width: 34%; }
-.cpa-pest [data-panel=PRECIOS] th:nth-child(n+2) { width: 16.5%; }
-.cpa-pest [data-panel=PRECIOS] td input { width: 100%; box-sizing: border-box; min-width: 0; }
 .cpa-pest .pc-lineas th { white-space: normal; line-height: 1.15; }
-.cpa-b .campo :is(input, select) { height: 26px; }
-.cpa-g { gap: 3px 8px; }
+.cpa-pest .pc-lineas table { table-layout: fixed; width: 100%; }
+.cpa-pest .pc-lineas td.fuerte { line-height: 1.15; }
+.cpa-pest .pc-lineas td input { width: 100%; box-sizing: border-box; min-width: 0; height: 26px; }
+.cpa-pest [data-panel=PRECIOS] th:nth-child(1) { width: 31%; } .cpa-pest [data-panel=PRECIOS] th:nth-child(-n+3):not(:first-child) { width: 13%; } .cpa-pest [data-panel=PRECIOS] th:nth-child(5) { width: 23%; }
+.cpa-pest td input[type=number] { appearance: textfield; -moz-appearance: textfield; } .cpa-pest td input::-webkit-inner-spin-button { display: none; }
+.cpa-pest .pc-lineas th { letter-spacing: 0; font-size: 11px; }
+.cpa-pest [data-panel=PROVEEDORES] th:nth-child(1) { width: 44%; } .cpa-pest [data-panel=PROVEEDORES] th:nth-child(4) { width: 36px; }
+.cpa-pest .cpr-imagen { min-height: 0; } .cpa-pest .cpr-marco { width: 55%; height: 100%; min-height: 96px; }
+.cpa-b .campo :is(input, select) { height: 28px; }
+.art2 .art2-v { display: none; }
+@media (max-width: 1800px) { .cpr-compacto .cpa-pest .rp-pestanas button { padding: 4px 8px; font-size: 12px; } .cpa-pest .rp-pestanas .ti { display: none; } }
+@media (max-width: 1560px) { .bk-productos.art2 .oc-extra { grid-column: 1 / -1; } }
+.art2 .art2-vistas .art2-v { display: inline-flex; }
+.art2-vistas .art2-b { grid-template-rows: minmax(0, 1fr); }
+.art2-vistas .art2-b[data-ver=GENERAL] > [data-v=COSTO], .art2-vistas .art2-b[data-ver=COSTO] > [data-v=GENERAL] { display: none; }
+@media (max-width: 1250px) {
+  .bk-espacio.bk-productos.art2 .ta-cuerpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .art2-l, .art2-b, .cpr-compacto .cpa-pest .cp-panel .pc-lineas { flex: none; }
+  .bk-productos.art2 .bk-maestro, .bk-productos.art2 .bk-detalle { max-height: none; }
+  .art2-b { grid-template-rows: none; }
+  .art2 .af3-pg { height: auto; min-height: 44px; flex-wrap: wrap; }
+}
+@media (max-width: 760px) { .cpr-compacto .cpa-pest .cp-panel .pc-lineas, .art2-l { max-height: none; overflow: visible; } .art2-l { padding: 0 8px 4px; } .art2-l .mb-tarjetas td { height: auto; white-space: normal; overflow: visible; }
+  .art2-b { grid-template-columns: minmax(0, 1fr); } .art2-l th:nth-child(2), .art2-l td:nth-child(2) { width: 30%; } .cpa-b .campo :is(input, select) { height: auto; } }
 
 /* Ingreso de compras · Artículos: anchos fijos para ver el contenido completo de cada campo. */
 .cf-art-tabla { table-layout: fixed; width: 100%; min-width: 1240px; }

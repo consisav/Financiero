@@ -413,15 +413,15 @@
     leyenda: '<i class="ti ti-info-circle" aria-hidden="true"></i> Normal: precio = costo × (1 + % utilidad) × (1 − % descuento). Precio fijo: se escribe en cada producto (pestaña Precios). «Activo» es el estado del tipo de precio.' });
 
   // ===================== Productos y servicios =====================
-  // Diseño A (sin desplazar la página): la lista de artículos arriba con sus datos clave y la ficha abajo
-  // en 4 bloques (artículo, clasificación y medida, costo y existencias, y precios / otros proveedores /
-  // imagen). Los datos del sistema anterior (script 105) se muestran en el bloque de costo.
+  // Maestro y detalle sin desplazamientos: a la izquierda la lista completa por páginas (tantas filas como quepan) y a la derecha la
+  // ficha en 4 paletas (artículo, clasificación y medida, costo y existencias, y precios / otros proveedores / imagen).
+  // Los datos del sistema anterior (script 105) se muestran en la paleta de clasificación.
   window.PANTALLAS['productos-y-servicios'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Definición de artículos', icono: 'ti-package', clase: 'bk-productos cp-arriba', grupo: grupoCat() });
+    const ctx = montar(cont, { titulo: 'Definición de artículos', icono: 'ti-package', clase: 'bk-productos art2', grupo: grupoCat() });
     const { sb } = ctx;
     const f = { estado: 'ACTIVO', clasificacion: '', formato: 'PDF' };
     let lista0 = [], clasificaciones = [], tipos = [], medidas = [], presentaciones = [], precios = [], proveedores = [], bodegas = [];
-    let actual = null, nuevo = false, buscar = '', pestana = 'PRECIOS', nPrecios = new Map();
+    let actual = null, nuevo = false, buscar = '', pestana = 'PRECIOS', pag = 0, turno = 0, vistaF = 'GENERAL', pagT = {};
     let otros = [], preciosProd = [], imagen = { nuevo: null, quitar: false };
     const prov = (id) => proveedores.find((p) => p.id === id);
     const provTxt = (p) => `${p.codigo} · ${p.nombre_comercial}`;
@@ -462,32 +462,72 @@
       let q = sb.from('productos').select('*').eq('localidad_id', ctx.sel.loc).order('codigo');
       if (f.estado) q = q.eq('estado', f.estado);
       if (f.clasificacion) q = q.eq('clasificacion_id', Number(f.clasificacion));
-      const { data, error } = await q;
+      const { data, error } = await window.UI.todo(q.order('id'));   // todos, no solo los primeros 1000
       if (error) { ctx.pMae.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       lista0 = data || [];
-      const pr = await sb.from('producto_precios').select('producto_id').eq('localidad_id', ctx.sel.loc).not('producto_id', 'is', null);
-      nPrecios = new Map();
-      (pr.data || []).forEach((x) => nPrecios.set(x.producto_id, (nPrecios.get(x.producto_id) || 0) + 1));
-      pintarLista();
+      ctx.ajustarAlto(); pintarLista();
       await abrir(lista0.find((p) => p.id === id) || (nuevo ? null : lista0[0]) || null);
+      llenarLista(true);
     }
+    // Pantallas angostas (tableta, teléfono): las paletas van una debajo de otra y la página sí se desplaza.
+    const apilado = () => innerWidth <= 1250;
+    const flechas = (attr, p, ps) => [[-1, 'left', 'Página anterior'], [1, 'right', 'Página siguiente']].map(([n, i, x]) => `<button type="button" class="icono-boton" ${attr}="${n}" ${(n < 0 ? p : p < ps - 1) ? '' : 'disabled'} aria-label="${x}"><i class="ti ti-chevron-${i}" aria-hidden="true"></i></button>`);
+    const visibles = () => { const q = buscar.trim().toLowerCase(); return lista0.filter((p) => !q || [p.codigo, p.nombre, p.codigo_producto, p.codigo_barras, p.marca].some((v) => String(v || '').toLowerCase().includes(q))); };
     function pintarLista() {
-      const q = buscar.trim().toLowerCase();
-      const filas = lista0.filter((p) => !q || [p.codigo, p.nombre, p.codigo_producto, p.codigo_barras, p.marca].some((v) => String(v || '').toLowerCase().includes(q)));
       ctx.pMae.innerHTML = `
-        <header class="tk-bandeja-cab cc-cab"><h2>Artículos <small>${lista0.length}</small></h2>
+        <header class="tk-bandeja-cab cc-cab"><h2>Artículos <small data-n></small></h2>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Nombre, código o código de barras…" value="${esc(buscar)}" aria-label="Buscar artículos"></label></header>
-        <div class="ta-tabla cc-tabla cpa-lista"><table><thead><tr><th class="num">Artículo</th><th>Código producto</th><th>Nombre</th><th>Tipo</th><th>Medida</th><th>Presentación</th><th>Bodega</th><th class="num">Costo Q</th><th class="num" title="Precios definidos">Precios</th><th>Estado</th></tr></thead>
-          <tbody>${filas.map((p) => { const tp = tipos.find((x) => x.id === p.tipo_producto_id); const nm = (l, id) => l.find((x) => x.id === id)?.nombre || ''; return `<tr data-id="${p.id}" class="${actual && actual.id === p.id ? 'actual' : ''} ${p.estado !== 'ACTIVO' ? 'pc-anulada' : ''}" tabindex="0"><td class="num fuerte">${p.codigo}</td><td class="cpa-cod">${esc(p.codigo_producto || '')}</td><td class="cc-nombre" title="${esc(p.nombre)}${clas(p.clasificacion_id) ? ` · ${esc(clas(p.clasificacion_id).nombre)}` : ''}">${esc(p.nombre)}</td>
-            <td title="${esc(tp?.nombre || '')}">${esc(tp ? tp.siglas || tp.nombre : '')}</td><td class="cpa-txt">${esc(nm(medidas, p.tipo_medida_id))}</td><td class="cpa-txt">${esc(nm(presentaciones, p.presentacion_id))}</td><td class="cpa-txt">${esc(nm(bodegas, p.bodega_id))}</td>
-            <td class="num">${fmt.monto(p.precio_costo)}</td><td class="num">${nPrecios.get(p.id) || '<span class="tk-tenue">—</span>'}</td><td><span class="pc-marca ${p.estado === 'ACTIVO' ? 'aprobada' : p.estado === 'INACTIVO' ? 'pendiente' : 'anulada'}">${esc(p.estado)}</span></td></tr>`; }).join('')
-            || `<tr><td colspan="10" class="tk-vacio"><i class="ti ti-package" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : lista0.length ? 'Ninguno coincide con la búsqueda.' : `No hay artículos${ctx.admin ? ': crea el primero con «Nuevo artículo».' : '.'}`}</td></tr>`}</tbody></table></div>`;
+        <div class="art2-l" data-lista></div>`;
+      llenarLista(true);
+    }
+    // Muestra las filas que caben; mostrar: abre la página del artículo elegido.
+    function llenarLista(mostrar = false) {
+      const el = ctx.pMae.querySelector('[data-lista]'); if (!el) return;
+      const xs = visibles(), num = (n) => n.toLocaleString('es-GT');
+      ctx.pMae.querySelector('[data-n]').textContent = xs.length === lista0.length ? num(xs.length) : `${num(xs.length)} de ${num(lista0.length)}`;
+      const n = apilado() ? 12 : Math.max(4, Math.floor((el.clientHeight - 29 - 40) / 29)), ps = Math.max(1, Math.ceil(xs.length / n));
+      if (mostrar) pag = Math.floor(Math.max(0, xs.findIndex((p) => p.id === actual?.id)) / n);
+      pag = Math.max(0, Math.min(pag, ps - 1));
+      const nm = (l, id) => l.find((x) => x.id === id)?.nombre || '';
+      el.innerHTML = `<table><thead><tr><th class="num">Artículo</th><th title="Código producto">Código</th><th>Nombre</th><th>Tipo</th><th class="num">Costo Q</th></tr></thead>
+          <tbody>${xs.slice(pag * n, pag * n + n).map((p) => { const tp = tipos.find((x) => x.id === p.tipo_producto_id); const info = [p.nombre, nm(clasificaciones, p.clasificacion_id), nm(medidas, p.tipo_medida_id), nm(presentaciones, p.presentacion_id), nm(bodegas, p.bodega_id), p.estado].filter(Boolean).join(' · ');
+            return `<tr data-id="${p.id}" class="${actual && actual.id === p.id ? 'actual' : ''} ${p.estado !== 'ACTIVO' ? 'pc-anulada' : ''}" tabindex="0"><td class="num fuerte">${p.codigo}</td><td title="${esc(p.codigo_producto || '')}">${esc(p.codigo_producto || '')}</td><td title="${esc(info)}">${esc(p.nombre)}</td><td title="${esc(tp?.nombre || '')}">${esc(tp ? tp.siglas || tp.nombre : '')}</td><td class="num">${fmt.monto(p.precio_costo)}</td></tr>`; }).join('')
+            || `<tr><td colspan="5" class="tk-vacio"><i class="ti ti-package" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : lista0.length ? 'Ninguno coincide con la búsqueda.' : `No hay artículos${ctx.admin ? ': crea el primero con «Nuevo artículo».' : '.'}`}</td></tr>`}</tbody></table>
+        ${ps > 1 ? `<div class="af3-pg"><span>${num(pag * n + 1)}–${num(Math.min(xs.length, pag * n + n))} de ${num(xs.length)}</span>${flechas('data-pg', pag, ps)[0]}<label>Página <input type="number" min="1" max="${ps}" value="${pag + 1}" data-pagina aria-label="Ir a la página"> de ${num(ps)}</label>${flechas('data-pg', pag, ps)[1]}</div>` : ''}`;
+    }
+    // Tablas de la ficha (precios y otros proveedores): las filas que no caben pasan a otra página, sin salir del formulario.
+    function paginarTablas(mostrarUltima = false) {
+      ctx.pDet.querySelectorAll('[data-pgt]').forEach((el) => {
+        const k = el.dataset.pgt, trs = [...el.querySelectorAll('tbody tr')]; el.querySelector('.af3-pg')?.remove(); trs.forEach((tr) => { tr.hidden = false; });
+        if (apilado() || !el.clientHeight || trs.length < 2) return;
+        const cab = el.querySelector('thead').offsetHeight, alto = Math.max(...trs.map((tr) => tr.offsetHeight)), libre = el.clientHeight - cab - 2;
+        if (trs.length * alto <= libre) return;
+        const n = Math.max(1, Math.floor((libre - 36) / alto)), ps = Math.ceil(trs.length / n), p = pagT[k] = mostrarUltima ? ps - 1 : Math.max(0, Math.min(pagT[k] || 0, ps - 1));
+        trs.forEach((tr, i) => { tr.hidden = i < p * n || i >= p * n + n; });
+        el.insertAdjacentHTML('beforeend', `<div class="af3-pg"><span>${p * n + 1}–${Math.min(trs.length, p * n + n)} de ${trs.length}</span>${flechas(`data-pgt-ir="${k}" data-paso`, p, ps).join('')}</div>`);
+      });
+    }
+    // Las 4 paletas a la vez si caben; si no, dos vistas: General, y Costo y precios.
+    function acomodar(mostrarUltima) {
+      const form = ctx.pDet.querySelector('.cpr-form'), b = form?.querySelector('.art2-b'); if (!b) return;
+      form.classList.remove('art2-vistas');
+      ctx.pDet.querySelectorAll('[data-pgt]').forEach((el) => { el.querySelector('.af3-pg')?.remove(); el.querySelectorAll('tbody tr').forEach((tr) => { tr.hidden = false; }); });
+      if (!apilado() && b.scrollHeight > b.clientHeight + 2) form.classList.add('art2-vistas');
+      b.dataset.ver = vistaF; form.querySelectorAll('[data-vista-f]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.vistaF === vistaF)));
+      paginarTablas(mostrarUltima);
+    }
+    const alRedimensionar = () => { if (!cont.isConnected) return removeEventListener('resize', alRedimensionar); llenarLista(true); acomodar(); };
+    addEventListener('resize', alRedimensionar);
+    async function mover(paso) {
+      const xs = visibles(), p = xs[xs.findIndex((x) => x.id === actual?.id) + paso]; if (!p) return;
+      nuevo = false; const listo = abrir(p); llenarLista(true); ctx.pMae.querySelector('tr.actual')?.focus({ preventScroll: true }); await listo;
     }
     async function abrir(p) {
-      actual = p;
+      const mio = ++turno; actual = p; pagT = {};
       otros = []; preciosProd = []; imagen = { nuevo: null, quitar: false };
       if (p) {
         const [o, r] = await Promise.all([sb.from('producto_proveedores').select('*').eq('producto_id', p.id).order('id'), sb.from('producto_precios').select('*').eq('producto_id', p.id)]);
+        if (mio !== turno) return;   // ya se eligió otro artículo
         otros = (o.data || []).map((x) => ({ proveedor_id: x.proveedor_id, codigo_proveedor: x.codigo_proveedor, ultimo_costo: x.ultimo_costo }));
         preciosProd = r.data || [];
       }
@@ -546,11 +586,11 @@
           <header class="tk-titulo bm-titulo cpr-titulo"><span class="tk-icono"><i class="ti ti-package" aria-hidden="true"></i></span>
             <div class="tk-titulo-texto"><small>${p ? `Artículo ${p.codigo}${p.codigo_producto ? ` · ${esc(p.codigo_producto)}` : ''}` : 'Nuevo artículo'}</small><h2>${p ? esc(p.nombre) : 'Definición del artículo'}</h2></div>
             <div class="tk-marcas">${p ? `<span class="pc-marca ${p.estado === 'ACTIVO' ? 'aprobada' : 'pendiente'}">${esc(p.estado)}</span>` : ''}${p?.generico ? '<span class="pc-marca definitiva">Genérico</span>' : ''}</div>
-            <div class="tk-titulo-acciones">${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</button>' : ''}${ctx.admin ? `<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> ${p ? 'Guardar' : 'Crear artículo'}</button>` : ''}</div>
+            <div class="tk-titulo-acciones"><div class="af-modo art2-v" role="group" aria-label="Datos del artículo"><button type="button" data-vista-f="GENERAL">General</button><button type="button" data-vista-f="COSTO">Costo y precios</button></div>${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</button>' : ''}${ctx.admin ? `<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> ${p ? 'Guardar' : 'Crear artículo'}</button>` : ''}</div>
           </header>
           <p class="modal-error tk-error" role="alert"></p>
-          <div class="cpa-bloques">
-          <section class="cpr-bloque cpa-b">
+          <div class="art2-b">
+          <section class="cpr-bloque cpa-b" data-v="GENERAL">
             <h3 class="cpa-tit"><i class="ti ti-package" aria-hidden="true"></i> Artículo</h3>
             <div class="cpa-g">
               <label class="campo cpa-ancho"><span>Nombre *</span><input name="nombre" value="${esc(v.nombre || '')}" maxlength="150" ${dis}></label>
@@ -564,17 +604,18 @@
                 <div class="cpb-acc">${ctx.admin && p ? '<button type="button" class="boton secundario-sm" data-accion="cb-generar" title="Pone el código interno de la empresa (2 + organización + localidad + artículo + verificador); guarda para conservarlo"><i class="ti ti-refresh" aria-hidden="true"></i> Interno</button>' : ''}${p ? '<button type="button" class="boton secundario-sm" data-accion="cb-etiqueta"><i class="ti ti-printer" aria-hidden="true"></i> Etiqueta</button>' : ''}</div></div>
             </div>
           </section>
-          <section class="cpr-bloque cpa-b">
+          <section class="cpr-bloque cpa-b" data-v="GENERAL">
             <h3 class="cpa-tit"><i class="ti ti-category" aria-hidden="true"></i> Clasificación y medida</h3>
-            <div class="cpa-g cpa-g1">
-              <div class="campo"><span>Clasificación</span><div class="lov-campo"><select name="clasificacion_id" ${dis} aria-label="Clasificación">${opt(clasificaciones, v.clasificacion_id)}</select><button type="button" class="icono-boton lov-btn" data-lov="clasificacion" title="Lista de valores de clasificaciones" aria-label="Lista de valores de clasificaciones" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
-              <div class="campo"><span>Tipo producto</span><div class="lov-campo"><select name="tipo_producto_id" ${dis} aria-label="Tipo producto">${opt(tiposClas, v.tipo_producto_id, (x) => `${x.codigo} · ${esc(x.nombre)}${x.siglas ? ` (${esc(x.siglas)})` : ''}`, v.clasificacion_id ? (tiposClas.length ? '—' : 'Sin tipos') : 'Elige la clasificación')}</select><button type="button" class="icono-boton lov-btn" data-lov="tipo" title="Lista de valores de tipos de producto" aria-label="Lista de valores de tipos de producto" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
+            <div class="cpa-g">
+              <div class="campo cpa-ancho"><span>Clasificación</span><div class="lov-campo"><select name="clasificacion_id" ${dis} aria-label="Clasificación">${opt(clasificaciones, v.clasificacion_id)}</select><button type="button" class="icono-boton lov-btn" data-lov="clasificacion" title="Lista de valores de clasificaciones" aria-label="Lista de valores de clasificaciones" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
+              <div class="campo cpa-ancho"><span>Tipo producto</span><div class="lov-campo"><select name="tipo_producto_id" ${dis} aria-label="Tipo producto">${opt(tiposClas, v.tipo_producto_id, (x) => `${x.codigo} · ${esc(x.nombre)}${x.siglas ? ` (${esc(x.siglas)})` : ''}`, v.clasificacion_id ? (tiposClas.length ? '—' : 'Sin tipos') : 'Elige la clasificación')}</select><button type="button" class="icono-boton lov-btn" data-lov="tipo" title="Lista de valores de tipos de producto" aria-label="Lista de valores de tipos de producto" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
               <div class="campo"><span>Unidad de medida</span><div class="lov-campo"><select name="tipo_medida_id" ${dis} aria-label="Unidad de medida">${opt(medidas, v.tipo_medida_id)}</select><button type="button" class="icono-boton lov-btn" data-lov="medida" title="Lista de valores de unidades de medida" aria-label="Lista de valores de unidades de medida" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
               <div class="campo"><span>Presentación</span><div class="lov-campo"><select name="presentacion_id" ${dis} aria-label="Presentación">${opt(presentaciones, v.presentacion_id)}</select><button type="button" class="icono-boton lov-btn" data-lov="presentacion" title="Lista de valores de presentaciones" aria-label="Lista de valores de presentaciones" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
-              <div class="campo"><span>Proveedor principal</span><div class="lov-campo"><input list="cpr-proveedores" name="proveedor" value="${esc(pv ? provTxt(pv) : '')}" placeholder="Código, NIT o nombre" ${dis} aria-label="Proveedor principal"><button type="button" class="icono-boton lov-btn" data-lov="proveedor" title="Lista de valores de proveedores" aria-label="Lista de valores de proveedores" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
+              <div class="campo cpa-ancho"><span>Proveedor principal</span><div class="lov-campo"><input list="cpr-proveedores" name="proveedor" value="${esc(pv ? provTxt(pv) : '')}" placeholder="Código, NIT o nombre" ${dis} aria-label="Proveedor principal"><button type="button" class="icono-boton lov-btn" data-lov="proveedor" title="Lista de valores de proveedores" aria-label="Lista de valores de proveedores" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
             </div>
+            ${anterior(v)}
           </section>
-          <section class="cpr-bloque cpa-b">
+          <section class="cpr-bloque cpa-b" data-v="COSTO">
             <h3 class="cpa-tit"><i class="ti ti-coin" aria-hidden="true"></i> Costo y existencias</h3>
             <div class="cpa-g">
               <label class="campo cpr-costo"><span>Precio costo Q</span><input type="number" step="0.0001" min="0" name="precio_costo" value="${esc(String(v.precio_costo ?? 0))}" ${dis}></label>
@@ -590,18 +631,17 @@
                 <label class="campo"><span>Bloque</span><input name="bloque" value="${esc(v.bloque || '')}" maxlength="20" ${dis}></label>
               </div>
             </div>
-            ${anterior(v)}
           </section>
-          <section class="cpr-bloque cpa-b cpa-pest bm-pestanas cp-tabs">
+          <section class="cpr-bloque cpa-b cpa-pest bm-pestanas cp-tabs" data-v="COSTO">
             <div class="bm-tabs-barra"><div class="rp-pestanas" role="tablist">${tabs.map(([k, t, i, n]) => `<button type="button" role="tab" data-pestana="${k}" class="${pestana === k ? 'activa' : ''}" aria-selected="${pestana === k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}${n ? ` <b>${n}</b>` : ''}</button>`).join('')}</div></div>
             <div class="bm-panel cp-panel" data-panel="PRECIOS" ${pestana === 'PRECIOS' ? '' : 'hidden'}>
-              <div class="pc-lineas"><table><thead><tr><th>Tipo de precio</th><th class="num">% Utilidad</th><th class="num">% Descuento</th><th class="num">Precio calculado</th><th class="num">Precio del producto</th></tr></thead>
+              <div class="pc-lineas" data-pgt="PRECIOS"><table><thead><tr><th>Tipo de precio</th><th class="num" title="Porcentaje de utilidad sobre el costo">% Util.</th><th class="num" title="Porcentaje de descuento">% Desc.</th><th class="num" title="Precio calculado con el costo">Calculado</th><th class="num" title="Precio propio de este producto; vacío usa el calculado">Precio Q</th></tr></thead>
                 <tbody>${precios.filter((t) => t.activo).map((t) => { const pp = preciosProd.find((x) => x.tipo_precio_id === t.id); return `<tr data-precio="${t.id}"><td class="fuerte">${t.codigo} · ${esc(t.nombre)}${t.factor === 'PRECIO FIJO' ? ' <span class="pc-tipo">Precio fijo</span>' : ''}</td><td class="num">${fmt.monto(t.pct_utilidad)}</td><td class="num">${fmt.monto(t.pct_descuento)}</td>
-                  <td class="num" data-calc>${t.factor === 'NORMAL' ? fmt.monto(calcPrecio(t, v.precio_costo)) : '<span class="tk-tenue">—</span>'}</td><td class="num"><input type="number" step="0.01" min="0" data-p="${t.id}" value="${pp ? Number(pp.precio) : ''}" placeholder="${t.factor === 'NORMAL' ? 'El calculado' : 'Escribe el precio'}" ${dis} aria-label="Precio ${esc(t.nombre)}"></td></tr>`; }).join('')
+                  <td class="num" data-calc>${t.factor === 'NORMAL' ? fmt.monto(calcPrecio(t, v.precio_costo)) : '<span class="tk-tenue">—</span>'}</td><td class="num"><input type="number" step="0.01" min="0" data-p="${t.id}" value="${pp ? Number(pp.precio) : ''}" placeholder="${t.factor === 'NORMAL' ? 'Calculado' : 'Escribe'}" ${dis} aria-label="Precio ${esc(t.nombre)}"></td></tr>`; }).join('')
                   || '<tr><td colspan="5" class="tk-vacio">No hay tipos de precio activos: defínelos en Tipos de precio.</td></tr>'}</tbody></table></div>
             </div>
             <div class="bm-panel cp-panel" data-panel="PROVEEDORES" ${pestana === 'PROVEEDORES' ? '' : 'hidden'}>
-              <div class="pc-lineas"><table><thead><tr><th>Proveedor</th><th>Código del proveedor</th><th class="num">Último costo</th><th></th></tr></thead>
+              <div class="pc-lineas" data-pgt="PROVEEDORES"><table><thead><tr><th>Proveedor</th><th>Código del proveedor</th><th class="num">Último costo</th><th></th></tr></thead>
                 <tbody>${otros.map((o, i) => `<tr data-otro="${i}"><td><input list="cpr-proveedores" data-o="proveedor" value="${esc(prov(o.proveedor_id) ? provTxt(prov(o.proveedor_id)) : o._txt || '')}" ${dis} aria-label="Proveedor"></td><td><input data-o="codigo_proveedor" value="${esc(o.codigo_proveedor || '')}" maxlength="40" ${dis} aria-label="Código del proveedor"></td><td class="num"><input type="number" step="0.0001" min="0" data-o="ultimo_costo" value="${o.ultimo_costo ?? ''}" ${dis} aria-label="Último costo"></td><td>${dis ? '' : `<button type="button" class="icono-boton" data-quitar-otro="${i}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button>`}</td></tr>`).join('')
                   || '<tr><td colspan="4" class="tk-vacio">Sin otros proveedores.</td></tr>'}</tbody></table></div>
               ${ctx.admin ? '<button type="button" class="boton secundario-sm cp-agregar" data-accion="otro"><i class="ti ti-plus" aria-hidden="true"></i> Proveedor</button>' : ''}
@@ -619,7 +659,7 @@
           ${p ? `<p class="cc-ingreso cpr-control"><i class="ti ti-user" aria-hidden="true"></i> Creó ${esc(p.creado_por_nombre || '')} · ${esc(fmt.fechaHora(p.creado_en))}${p.modificado_en ? ` · modificó ${esc(p.modificado_por_nombre || '')} ${esc(fmt.fechaHora(p.modificado_en))}` : ''}</p>` : ''}
           <datalist id="cpr-proveedores">${proveedores.map((x) => `<option ${x.estado === 'INACTIVO' ? 'label="Inactivo" ' : ''}value="${esc(provTxt(x))}"></option>`).join('')}</datalist>
         </form>`;
-      mostrarImagen();
+      acomodar(); mostrarImagen();
     }
     async function mostrarImagen() {
       const img = ctx.pDet.querySelector('[data-img]');
@@ -662,15 +702,15 @@
       const error = form.querySelector('.modal-error');
       leerOtros();
       const v = leer(form);
-      const foco = (n, txt) => { error.textContent = txt; form.elements[n]?.focus(); };
+      const foco = (n, txt) => { error.textContent = txt; const el = form.elements[n], v = el?.closest('[data-v]')?.dataset.v; if (v) vistaF = v; acomodar(); el?.focus(); };
       if (!v.nombre) return foco('nombre', 'Escribe el nombre del artículo.');
       if (v._prov && !v.proveedor_id) return foco('proveedor', 'El proveedor principal no está en el catálogo de proveedores.');
       if (v.punto_minimo && v.maximo < v.minimo) return foco('maximo', 'El máximo no puede ser menor que el mínimo.');
       const os = otros.filter((o) => o.proveedor_id || o._txt);
       const malo = os.find((o) => !o.proveedor_id);
-      if (malo) { pestana = 'PROVEEDORES'; repintar(); return ctx.pDet.querySelector('.modal-error').textContent = `«${malo._txt}» no está en el catálogo de proveedores.`; }
+      if (malo) { pestana = 'PROVEEDORES'; vistaF = 'COSTO'; repintar(); return ctx.pDet.querySelector('.modal-error').textContent = `«${malo._txt}» no está en el catálogo de proveedores.`; }
       const ids = os.map((o) => o.proveedor_id);
-      if (ids.some((x, i) => ids.indexOf(x) !== i)) { pestana = 'PROVEEDORES'; repintar(); return ctx.pDet.querySelector('.modal-error').textContent = 'Un proveedor está repetido en Otros proveedores.'; }
+      if (ids.some((x, i) => ids.indexOf(x) !== i)) { pestana = 'PROVEEDORES'; vistaF = 'COSTO'; repintar(); return ctx.pDet.querySelector('.modal-error').textContent = 'Un proveedor está repetido en Otros proveedores.'; }
       const fijoSin = precios.find((t) => t.activo && t.factor === 'PRECIO FIJO' && !preciosProd.some((x) => x.tipo_precio_id === t.id));
       delete v._prov;
       error.textContent = '';
@@ -717,6 +757,7 @@
     }
 
     cont.addEventListener('change', (e) => {
+      if (e.target.matches('[data-pagina]')) { pag = (Number(e.target.value) || 1) - 1; return llenarLista(); }
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') return cargarLocalidad();
       if (cambio === 'otro') { if (e.target.name === 'formato') { f.formato = e.target.value; return; } f[e.target.name] = e.target.value; return consultar(); }
@@ -735,27 +776,38 @@
       }
     });
     cont.addEventListener('input', (e) => {
-      if (e.target.matches('[data-buscar]')) { buscar = e.target.value; const pos = e.target.selectionStart; pintarLista(); const b = ctx.pMae.querySelector('[data-buscar]'); b.focus(); b.setSelectionRange(pos, pos); return; }
+      if (e.target.matches('[data-buscar]')) { buscar = e.target.value; pag = 0; return llenarLista(); }
       if (e.target.name === 'precio_costo') e.target.dispatchEvent(new Event('change', { bubbles: true }));
       if (e.target.name === 'codigo_barras' && e.target.closest('.cpr-form')) { const vb = cont.querySelector('[data-barras-vista]'); if (vb) vb.innerHTML = vistaBarras(e.target.value); }
     });
-    cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-buscar]')) e.preventDefault(); });
+    // Flechas: artículo anterior y siguiente; Re Pág y Av Pág: página de la lista.
+    cont.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('[data-buscar]')) return e.preventDefault();
+      if (e.key === 'Enter' && e.target.matches('[data-pagina]')) { e.preventDefault(); return e.target.dispatchEvent(new Event('change', { bubbles: true })); }
+      const fila = e.target.closest?.('tr[data-id]'); if (!fila || !ctx.pMae.contains(fila)) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); return mover(e.key === 'ArrowDown' ? 1 : -1); }
+      if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); pag += e.key === 'PageDown' ? 1 : -1; llenarLista(); return ctx.pMae.querySelector('tr[data-id]')?.focus({ preventScroll: true }); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fila.click(); }
+    });
     cont.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-pestana]');
-      if (tab) { pestana = tab.dataset.pestana; ctx.pDet.querySelectorAll('[data-pestana]').forEach((b) => { b.classList.toggle('activa', b === tab); b.setAttribute('aria-selected', b === tab); }); ctx.pDet.querySelectorAll('[data-panel]').forEach((x) => { x.hidden = x.dataset.panel !== pestana; }); return; }
+      if (tab) { pestana = tab.dataset.pestana; vistaF = 'COSTO'; ctx.pDet.querySelectorAll('[data-pestana]').forEach((b) => { b.classList.toggle('activa', b === tab); b.setAttribute('aria-selected', b === tab); }); ctx.pDet.querySelectorAll('[data-panel]').forEach((x) => { x.hidden = x.dataset.panel !== pestana; }); paginarTablas(); return; }
+      const vf = e.target.closest('[data-vista-f]'); if (vf) { vistaF = vf.dataset.vistaF; return acomodar(); }
+      const pg = e.target.closest('[data-pg]'); if (pg) { pag += Number(pg.dataset.pg); llenarLista(); return ctx.pMae.querySelector(`[data-pg="${pg.dataset.pg}"]:not(:disabled)`)?.focus({ preventScroll: true }); }
+      const pt = e.target.closest('[data-pgt-ir]'); if (pt) { const k = pt.dataset.pgtIr; pagT[k] = (pagT[k] || 0) + Number(pt.dataset.paso); return paginarTablas(); }
       const fila = e.target.closest('tr[data-id]');
       if (fila && ctx.pMae.contains(fila)) { nuevo = false; return abrir(lista0.find((p) => String(p.id) === fila.dataset.id)); }
       const q = e.target.closest('[data-quitar-otro]');
       if (q) { leerOtros(); otros.splice(Number(q.dataset.quitarOtro), 1); return repintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
-      if (a === 'nuevo') { nuevo = true; actual = null; otros = []; preciosProd = []; imagen = { nuevo: null, quitar: false }; pestana = 'PRECIOS'; ctx.pMae.querySelectorAll('tr.actual').forEach((tr) => tr.classList.remove('actual')); pintarDetalle(); return ctx.pDet.querySelector('[name=nombre]')?.focus(); }
+      if (a === 'nuevo') { nuevo = true; actual = null; otros = []; preciosProd = []; imagen = { nuevo: null, quitar: false }; pestana = 'PRECIOS'; vistaF = 'GENERAL'; pagT = {}; turno++; ctx.pMae.querySelectorAll('tr.actual').forEach((tr) => tr.classList.remove('actual')); pintarDetalle(); return ctx.pDet.querySelector('[name=nombre]')?.focus(); }
       if (a === 'cancelar') { nuevo = false; return abrir(lista0[0] || null); }
       if (a === 'imprimir') return listado();
       if (a === 'cb-generar') return generarCodigo();
       if (a === 'cb-generar-todos') return generarTodos();
       if (a === 'cb-etiqueta') return actual && etiquetasBarras([{ ...actual, codigo_barras: cont.querySelector('.cpr-form [name="codigo_barras"]')?.value || actual.codigo_barras }]);
-      if (a === 'cb-etiquetas') { const q = buscar.trim().toLowerCase(); return etiquetasBarras(lista0.filter((p) => !q || [p.codigo, p.nombre, p.codigo_producto, p.codigo_barras, p.marca].some((x) => String(x || '').toLowerCase().includes(q)))); }
-      if (a === 'otro') { leerOtros(); otros.push({ proveedor_id: null, codigo_proveedor: '', ultimo_costo: null }); return repintar(); }
+      if (a === 'cb-etiquetas') { return etiquetasBarras(visibles()); }
+      if (a === 'otro') { vistaF = 'COSTO'; leerOtros(); otros.push({ proveedor_id: null, codigo_proveedor: '', ultimo_costo: null }); repintar(); acomodar(true); return ctx.pDet.querySelector('tr[data-otro]:last-child input')?.focus(); }
       if (a === 'quitar-imagen') { imagen = { nuevo: null, quitar: true }; return repintar(); }
       const lv = e.target.closest('[data-lov]');
       if (lv) return abrirLov(lv.dataset.lov);
