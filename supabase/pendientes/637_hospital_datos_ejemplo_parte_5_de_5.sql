@@ -1,5 +1,5 @@
 -- 637 · Hospital: datos de EJEMPLO para la empresa 1-01 (organización 1, localidad 1). PARTE 5 DE 5.
--- Ejecuta las partes en orden. Todos los nombres, teléfonos y documentos son ficticios. No modifica registros propios de la empresa.
+-- Ejecuta las partes en orden. Pacientes, médicos, montos y convenios son ficticios; aseguradoras, empresas, medicamentos y equipos son nombres reales usados solo como ejemplo. No modifica registros propios de la empresa.
 -- Se puede repetir sin duplicar; repetir la parte 1 rehace los movimientos con las fechas del día (después repite las demás partes y el 639).
 -- Todo lo creado queda anotado en public.salud_demo y se retira con el script 640. Al final muestra una tabla con el resultado.
 begin;
@@ -302,8 +302,8 @@ select pg_temp.sd_cargar('HOSPITAL', 'med_incobrables', 'origen,referencia_id,de
 ["C-D3","CUENTA HOSPITALARIA","@hos_admisiones:D3","TOMÁS GALINDO SERRA","hoy-4",7961.1,165,"CASTIGO","Agotadas las gestiones de cobro"],
 ["C-D4","CUENTA HOSPITALARIA","@hos_admisiones:D4","MERCEDES PORRAS LEIVA","hoy-5",15476.65,133,"ESTIMACIÓN","Saldo con más de 90 días"],
 ["C-D5","CUENTA HOSPITALARIA","@hos_admisiones:D5","VÍCTOR ALVARADO PINEDA","hoy-6",1529.2,105,"ESTIMACIÓN","Saldo con más de 90 días"],
-["R-O1","RECLAMO HOSPITAL","@hos_reclamos:O1","COBERTURA FAMILIAR DEL VALLE","hoy-7",1280.8,158,"ESTIMACIÓN","Saldo con más de 90 días"],
-["R-D1","RECLAMO HOSPITAL","@hos_reclamos:D1","SEGUROS ALTIPLANO","hoy-8",6223.39,224,"ESTIMACIÓN","Saldo con más de 90 días"]
+["R-O1","RECLAMO HOSPITAL","@hos_reclamos:O1","SEGUROS UNIVERSALES","hoy-7",1280.8,158,"ESTIMACIÓN","Saldo con más de 90 días"],
+["R-D1","RECLAMO HOSPITAL","@hos_reclamos:D1","BUPA GUATEMALA","hoy-8",6223.39,224,"ESTIMACIÓN","Saldo con más de 90 días"]
 ]$j$);
 select pg_temp.sd_cargar('HOSPITAL', 'ceye_ciclos', 'fecha,equipo,metodo,temperatura,presion,minutos,indicador_quimico,indicador_biologico,operador,estado,observaciones', $j$[
 ["1","hoy-27 07:30","AUTOCLAVE 2","VAPOR",134,"2.1 BAR",18,"VIRÓ","NEGATIVO","TEC. BEATRIZ SAMAYOA","LIBERADO",null],
@@ -333,14 +333,14 @@ select pg_temp.sd_cargar('HOSPITAL', 'ceye_ciclo_items', 'ciclo_id,paquete_id,ca
 ["8-1","@ceye_ciclos:8","@ceye_paquetes:1",3,"C8-DEMO","SALA DE OPERACIONES 1"]
 ]$j$);
 select pg_temp.sd_cargar('HOSPITAL', 'med_mantenimientos', 'equipo,activo_codigo,area_id,tipo,programado,realizado,proveedor,tecnico,costo,falla,trabajo,estado,fuera_de_servicio,proximo', $j$[
-["H1","VENTILADOR MECÁNICO","DEMO-EQ1","@@hos_areas:3","PREVENTIVO","hoy-45","hoy-44","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",1800,null,"Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+135"],
-["H2","MÁQUINA DE ANESTESIA","DEMO-EQ2","@@hos_areas:4","CALIBRACIÓN","hoy-30","hoy-29","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",2200,null,"Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+150"],
-["H3","MONITOR DE SIGNOS VITALES","DEMO-EQ3","@@hos_areas:2","VERIFICACIÓN","hoy-20","hoy-19","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",450,null,"Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+160"],
-["H4","AUTOCLAVE 1","DEMO-EQ4","@@hos_areas:4","CORRECTIVO","hoy-14","hoy-13","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",3100,"Falla intermitente reportada por el servicio.","Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+166"],
-["H5","DESFIBRILADOR","DEMO-EQ5","@@hos_areas:1","PREVENTIVO","hoy-3",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",0,null,null,"PROGRAMADO",false,null],
-["H6","LÁMPARA CIELÍTICA","DEMO-EQ6","@@hos_areas:4","CORRECTIVO","hoy-1",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",1250,"Falla intermitente reportada por el servicio.",null,"EN PROCESO",true,null],
-["H7","BOMBA DE INFUSIÓN","DEMO-EQ7","@@hos_areas:3","CALIBRACIÓN","hoy+6",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",0,null,null,"PROGRAMADO",false,null],
-["H8","EQUIPO DE RAYOS X","DEMO-EQ8","@@hos_areas:1","PREVENTIVO","hoy+15",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",0,null,null,"PROGRAMADO",false,null]
+["H1","VENTILADOR MECÁNICO DRÄGER SAVINA 300","DEMO-EQ1","@@hos_areas:3","PREVENTIVO","hoy-45","hoy-44","SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",1800,null,"Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+135"],
+["H2","MÁQUINA DE ANESTESIA GE CARESTATION 620","DEMO-EQ2","@@hos_areas:4","CALIBRACIÓN","hoy-30","hoy-29","PROMEDICAL","TÉCNICO DEL PROVEEDOR",2200,null,"Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+150"],
+["H3","MONITOR DE SIGNOS VITALES MINDRAY UMEC 12","DEMO-EQ3","@@hos_areas:2","VERIFICACIÓN","hoy-20","hoy-19","SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",450,null,"Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+160"],
+["H4","AUTOCLAVE 1 TUTTNAUER","DEMO-EQ4","@@hos_areas:4","CORRECTIVO","hoy-14","hoy-13","PROMEDICAL","TÉCNICO DEL PROVEEDOR",3100,"Falla intermitente reportada por el servicio.","Limpieza, revisión de componentes, pruebas de seguridad eléctrica y funcionamiento.","REALIZADO",false,"hoy+166"],
+["H5","DESFIBRILADOR ZOLL R SERIES","DEMO-EQ5","@@hos_areas:1","PREVENTIVO","hoy-3",null,"SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",0,null,null,"PROGRAMADO",false,null],
+["H6","LÁMPARA CIELÍTICA","DEMO-EQ6","@@hos_areas:4","CORRECTIVO","hoy-1",null,"PROMEDICAL","TÉCNICO DEL PROVEEDOR",1250,"Falla intermitente reportada por el servicio.",null,"EN PROCESO",true,null],
+["H7","BOMBA DE INFUSIÓN B. BRAUN INFUSOMAT SPACE","DEMO-EQ7","@@hos_areas:3","CALIBRACIÓN","hoy+6",null,"SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",0,null,null,"PROGRAMADO",false,null],
+["H8","EQUIPO DE RAYOS X SIEMENS MULTIX","DEMO-EQ8","@@hos_areas:1","PREVENTIVO","hoy+15",null,"PROMEDICAL","TÉCNICO DEL PROVEEDOR",0,null,null,"PROGRAMADO",false,null]
 ]$j$);
 update public.hos_camas c set estado = x.estado from (values ('1', 'OCUPADA'), ('2', 'OCUPADA'), ('3', 'OCUPADA'), ('4', 'LIMPIEZA'), ('5', 'MANTENIMIENTO'), ('6', 'OCUPADA'), ('7', 'OCUPADA'), ('8', 'OCUPADA')) x(clave, estado), public.salud_demo d where d.tabla = 'hos_camas' and d.parte <> 'PROPIO' and d.clave = x.clave and c.id = d.registro_id;
 commit;

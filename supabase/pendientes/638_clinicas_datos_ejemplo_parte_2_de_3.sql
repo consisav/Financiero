@@ -1,5 +1,5 @@
 -- 638 · Clínicas médicas: datos de EJEMPLO para la empresa 1-01 (organización 1, localidad 1). PARTE 2 DE 3.
--- Ejecuta las partes en orden. Todos los nombres, teléfonos y documentos son ficticios. No modifica registros propios de la empresa.
+-- Ejecuta las partes en orden. Pacientes, médicos, montos y convenios son ficticios; aseguradoras, empresas, medicamentos y equipos son nombres reales usados solo como ejemplo. No modifica registros propios de la empresa.
 -- Se puede repetir sin duplicar; repetir la parte 1 rehace los movimientos con las fechas del día (después repite las demás partes y el 639).
 -- Todo lo creado queda anotado en public.salud_demo y se retira con el script 640. Al final muestra una tabla con el resultado.
 begin;
@@ -396,7 +396,7 @@ select pg_temp.sd_cargar('CLINICA', 'cli_recetas', 'consulta_id,medicamento,pres
 ["V12-1","@cli_consultas:V12","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V13-0","@cli_consultas:V13","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V13-1","@cli_consultas:V13","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
-["V16-0","@cli_consultas:V16","OMEPRAZOL","CÁPSULA 20 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
+["V16-0","@cli_consultas:V16","ESOMEPRAZOL (ESOVAN)","CÁPSULA 40 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
 ["V17-0","@cli_consultas:V17","METFORMINA","TABLETA 850 MG","1 TABLETA","CADA 12 HORAS","30 DÍAS","ORAL","60 TABLETAS","Completar el tratamiento"],
 ["V18-0","@cli_consultas:V18","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V19-0","@cli_consultas:V19","AMOXICILINA","CÁPSULA 500 MG","1 CÁPSULA","CADA 8 HORAS","7 DÍAS","ORAL","21 CÁPSULAS","Completar el tratamiento"],
@@ -404,7 +404,7 @@ select pg_temp.sd_cargar('CLINICA', 'cli_recetas', 'consulta_id,medicamento,pres
 ["V20-0","@cli_consultas:V20","METFORMINA","TABLETA 850 MG","1 TABLETA","CADA 12 HORAS","30 DÍAS","ORAL","60 TABLETAS","Completar el tratamiento"],
 ["V21-0","@cli_consultas:V21","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V21-1","@cli_consultas:V21","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
-["V22-0","@cli_consultas:V22","OMEPRAZOL","CÁPSULA 20 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
+["V22-0","@cli_consultas:V22","ESOMEPRAZOL (ESOVAN)","CÁPSULA 40 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
 ["V22-1","@cli_consultas:V22","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V23-0","@cli_consultas:V23","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V24-0","@cli_consultas:V24","SALBUTAMOL","INHALADOR 100 MCG","SEGÚN PESO","CADA 6 HORAS","7 DÍAS","INHALADA","1 INHALADOR","Completar el tratamiento"],
@@ -420,7 +420,7 @@ select pg_temp.sd_cargar('CLINICA', 'cli_recetas', 'consulta_id,medicamento,pres
 ["V33-1","@cli_consultas:V33","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V34-0","@cli_consultas:V34","PRENATALES CON HIERRO","TABLETA 60 MG","1 TABLETA","CADA 24 HORAS","30 DÍAS","ORAL","30 TABLETAS","Completar el tratamiento"],
 ["V36-0","@cli_consultas:V36","AMOXICILINA","CÁPSULA 500 MG","1 CÁPSULA","CADA 8 HORAS","7 DÍAS","ORAL","21 CÁPSULAS","Completar el tratamiento"],
-["V37-0","@cli_consultas:V37","OMEPRAZOL","CÁPSULA 20 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
+["V37-0","@cli_consultas:V37","ESOMEPRAZOL (ESOVAN)","CÁPSULA 40 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
 ["V39-0","@cli_consultas:V39","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V39-1","@cli_consultas:V39","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V41-0","@cli_consultas:V41","AMOXICILINA","CÁPSULA 500 MG","1 CÁPSULA","CADA 8 HORAS","7 DÍAS","ORAL","21 CÁPSULAS","Completar el tratamiento"],
@@ -433,7 +433,7 @@ select pg_temp.sd_cargar('CLINICA', 'cli_recetas', 'consulta_id,medicamento,pres
 ["V52-0","@cli_consultas:V52","LOSARTÁN","TABLETA 50 MG","1 TABLETA","CADA 24 HORAS","30 DÍAS","ORAL","30 TABLETAS","Completar el tratamiento"],
 ["V52-1","@cli_consultas:V52","ATORVASTATINA","TABLETA 20 MG","1 TABLETA","POR LA NOCHE","30 DÍAS","ORAL","30 TABLETAS","Completar el tratamiento"],
 ["V54-0","@cli_consultas:V54","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
-["V56-0","@cli_consultas:V56","OMEPRAZOL","CÁPSULA 20 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
+["V56-0","@cli_consultas:V56","ESOMEPRAZOL (ESOVAN)","CÁPSULA 40 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
 ["V58-0","@cli_consultas:V58","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V58-1","@cli_consultas:V58","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V62-0","@cli_consultas:V62","LORATADINA","TABLETA 10 MG","1 TABLETA","CADA 24 HORAS","10 DÍAS","ORAL","10 TABLETAS","Completar el tratamiento"],
@@ -445,7 +445,7 @@ select pg_temp.sd_cargar('CLINICA', 'cli_recetas', 'consulta_id,medicamento,pres
 ["V67-0","@cli_consultas:V67","METFORMINA","TABLETA 850 MG","1 TABLETA","CADA 12 HORAS","30 DÍAS","ORAL","60 TABLETAS","Completar el tratamiento"],
 ["V69-0","@cli_consultas:V69","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V69-1","@cli_consultas:V69","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
-["V71-0","@cli_consultas:V71","OMEPRAZOL","CÁPSULA 20 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
+["V71-0","@cli_consultas:V71","ESOMEPRAZOL (ESOVAN)","CÁPSULA 40 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
 ["V71-1","@cli_consultas:V71","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V73-0","@cli_consultas:V73","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V75-0","@cli_consultas:V75","AMOXICILINA","CÁPSULA 500 MG","SEGÚN PESO","CADA 8 HORAS","7 DÍAS","ORAL","21 CÁPSULAS","Completar el tratamiento"],
@@ -459,7 +459,7 @@ select pg_temp.sd_cargar('CLINICA', 'cli_recetas', 'consulta_id,medicamento,pres
 ["V84-0","@cli_consultas:V84","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
 ["V86-0","@cli_consultas:V86","SALBUTAMOL","INHALADOR 100 MCG","2 INHALACIONES","CADA 6 HORAS","7 DÍAS","INHALADA","1 INHALADOR","Completar el tratamiento"],
 ["V86-1","@cli_consultas:V86","ACETAMINOFÉN","TABLETA 500 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"],
-["V87-0","@cli_consultas:V87","OMEPRAZOL","CÁPSULA 20 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
+["V87-0","@cli_consultas:V87","ESOMEPRAZOL (ESOVAN)","CÁPSULA 40 MG","1 CÁPSULA","EN AYUNAS","14 DÍAS","ORAL","14 CÁPSULAS","Completar el tratamiento"],
 ["V88-0","@cli_consultas:V88","AMOXICILINA","CÁPSULA 500 MG","1 CÁPSULA","CADA 8 HORAS","7 DÍAS","ORAL","21 CÁPSULAS","Completar el tratamiento"],
 ["V88-1","@cli_consultas:V88","IBUPROFENO","TABLETA 400 MG","1 TABLETA","CADA 8 HORAS","5 DÍAS","ORAL","15 TABLETAS","Completar el tratamiento"]
 ]$j$);
@@ -614,24 +614,6 @@ select pg_temp.sd_cargar('CLINICA', 'cli_reclamos', 'aseguradora_id,desde,hasta,
 ["R6","@hos_aseguradoras:6","hoy-99","hoy-8","hoy-5",3,1472.5,1295.8,176.7,583.11,"hoy-1","PARCIAL","Reclamo de consultas externas","SISTEMA"],
 ["R7","@hos_aseguradoras:7","hoy-99","hoy-8","hoy-4",3,922.5,null,0,0,null,"PRESENTADO","Reclamo de consultas externas","SISTEMA"],
 ["R8","@hos_aseguradoras:8","hoy-99","hoy-8","hoy-7",3,1309,0,1309,0,null,"RECHAZADO","Reclamo de consultas externas","SISTEMA"]
-]$j$);
-select pg_temp.sd_cargar('CLINICA', 'cli_honorarios', 'medico_id,desde,hasta,consultas,bruto,participacion_clinica,retencion_isr,liquido,usuario,estado,referencia_pago,fecha_pago', $j$[
-["ANT1","@hos_medicos:1","hoy-240","hoy-31",2,1030,206,41.2,782.8,"SISTEMA","PAGADA","TRF-4001","hoy-28"],
-["ANT2","@hos_medicos:2","hoy-240","hoy-31",2,955,143.25,40.59,771.16,"SISTEMA","PAGADA","TRF-4002","hoy-28"],
-["ANT3","@hos_medicos:3","hoy-240","hoy-31",2,850,170,34,646,"SISTEMA","PAGADA","TRF-4003","hoy-28"],
-["ANT4","@hos_medicos:4","hoy-240","hoy-31",2,810,121.5,34.42,654.08,"SISTEMA","PAGADA","TRF-4004","hoy-28"],
-["ANT5","@hos_medicos:5","hoy-240","hoy-31",2,1365,204.75,81.22,1079.03,"SISTEMA","PAGADA","TRF-4005","hoy-28"],
-["ANT6","@hos_medicos:6","hoy-240","hoy-31",2,1565,156.5,70.43,1338.07,"SISTEMA","PAGADA","TRF-4006","hoy-28"],
-["ANT7","@hos_medicos:7","hoy-240","hoy-31",2,1560,312,62.4,1185.6,"SISTEMA","PAGADA","TRF-4007","hoy-28"],
-["ANT8","@hos_medicos:8","hoy-240","hoy-31",2,430,107.5,16.13,306.37,"SISTEMA","PAGADA","TRF-4008","hoy-28"],
-["MES1","@hos_medicos:1","hoy-30","hoy-6",8,2420,484,96.8,1839.2,"SISTEMA","PAGADA","TRF-4101","hoy-2"],
-["MES2","@hos_medicos:2","hoy-30","hoy-6",8,3840,576,163.2,3100.8,"SISTEMA","PAGADA","TRF-4102","hoy-2"],
-["MES3","@hos_medicos:3","hoy-30","hoy-6",5,1880,376,75.2,1428.8,"SISTEMA","PAGADA","TRF-4103","hoy-2"],
-["MES4","@hos_medicos:4","hoy-30","hoy-6",8,3190,478.5,135.57,2575.93,"SISTEMA","CALCULADA",null,null],
-["MES5","@hos_medicos:5","hoy-30","hoy-6",8,3715,557.25,221.04,2936.71,"SISTEMA","CALCULADA",null,null],
-["MES6","@hos_medicos:6","hoy-30","hoy-6",8,4500,450,202.5,3847.5,"SISTEMA","CALCULADA",null,null],
-["MES7","@hos_medicos:7","hoy-30","hoy-6",8,3800,760,152,2888,"SISTEMA","CALCULADA",null,null],
-["MES8","@hos_medicos:8","hoy-30","hoy-6",5,1145,286.25,42.94,815.81,"SISTEMA","CALCULADA",null,null]
 ]$j$);
 commit;
 select orden, resultado, detalle from (

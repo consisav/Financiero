@@ -1,5 +1,5 @@
 -- 638 · Clínicas médicas: datos de EJEMPLO para la empresa 1-01 (organización 1, localidad 1). PARTE 1 DE 3.
--- Ejecuta las partes en orden. Todos los nombres, teléfonos y documentos son ficticios. No modifica registros propios de la empresa.
+-- Ejecuta las partes en orden. Pacientes, médicos, montos y convenios son ficticios; aseguradoras, empresas, medicamentos y equipos son nombres reales usados solo como ejemplo. No modifica registros propios de la empresa.
 -- Se puede repetir sin duplicar; repetir la parte 1 rehace los movimientos con las fechas del día (después repite las demás partes y el 639).
 -- Todo lo creado queda anotado en public.salud_demo y se retira con el script 640. Al final muestra una tabla con el resultado.
 begin;
@@ -263,90 +263,90 @@ select pg_temp.sd_base('med_asegurar_catalogos');
 select pg_temp.sd_base('cli_asegurar_catalogos');
 select pg_temp.sd_limpiar('CLINICA');
 select pg_temp.sd_cargar('CATALOGO', 'hos_medicos', 'codigo,nombre,colegiado,especialidad_id,nit,telefono,correo,tipo,pct_hospital,retencion_isr_pct,activo', $j$[
-["1","+","DRA. ELENA MORALES PAZ","DEMO-11","@@hos_especialidades:2","900001-1","5555-0111","medico1@ejemplo.test","STAFF",20,5,true],
-["2","+","DR. RICARDO FUENTES SOLÍS","DEMO-12","@@hos_especialidades:3","900002-2","5555-0112","medico2@ejemplo.test","EXTERNO",15,5,true],
-["3","+","DRA. LUCÍA HERRERA CIFUENTES","DEMO-13","@@hos_especialidades:4","900003-3","5555-0113","medico3@ejemplo.test","STAFF",20,5,true],
-["4","+","DRA. PATRICIA ALDANA RÍOS","DEMO-14","@@hos_especialidades:5","900004-4","5555-0114","medico4@ejemplo.test","EXTERNO",15,5,true],
-["5","+","DR. ANDRÉS BARRIOS LEAL","DEMO-15","@@hos_especialidades:6","900005-5","5555-0115","medico5@ejemplo.test","STAFF",15,7,true],
-["6","+","DR. HÉCTOR SANDOVAL PRADO","DEMO-16","@@hos_especialidades:8","900006-6","5555-0116","medico6@ejemplo.test","EXTERNO",10,5,true],
-["7","+","DRA. MÓNICA ESTRADA VELA","DEMO-17","@@hos_especialidades:9","900007-7","5555-0117","medico7@ejemplo.test","STAFF",20,5,true],
-["8","+","DR. JULIO CÁRCAMO REYES","DEMO-18","@@hos_especialidades:10","900008-8","5555-0118","medico8@ejemplo.test","RESIDENTE",25,5,true]
+["1","+","DRA. ELENA MORALES PAZ","DEMO-11","@@hos_especialidades:2","900001-1","0000-0111","medico1@ejemplo.test","STAFF",20,5,true],
+["2","+","DR. RICARDO FUENTES SOLÍS","DEMO-12","@@hos_especialidades:3","900002-2","0000-0112","medico2@ejemplo.test","EXTERNO",15,5,true],
+["3","+","DRA. LUCÍA HERRERA CIFUENTES","DEMO-13","@@hos_especialidades:4","900003-3","0000-0113","medico3@ejemplo.test","STAFF",20,5,true],
+["4","+","DRA. PATRICIA ALDANA RÍOS","DEMO-14","@@hos_especialidades:5","900004-4","0000-0114","medico4@ejemplo.test","EXTERNO",15,5,true],
+["5","+","DR. ANDRÉS BARRIOS LEAL","DEMO-15","@@hos_especialidades:6","900005-5","0000-0115","medico5@ejemplo.test","STAFF",15,7,true],
+["6","+","DR. HÉCTOR SANDOVAL PRADO","DEMO-16","@@hos_especialidades:8","900006-6","0000-0116","medico6@ejemplo.test","EXTERNO",10,5,true],
+["7","+","DRA. MÓNICA ESTRADA VELA","DEMO-17","@@hos_especialidades:9","900007-7","0000-0117","medico7@ejemplo.test","STAFF",20,5,true],
+["8","+","DR. JULIO CÁRCAMO REYES","DEMO-18","@@hos_especialidades:10","900008-8","0000-0118","medico8@ejemplo.test","RESIDENTE",25,5,true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'hos_aseguradoras', 'codigo,nombre,nit,telefono,contacto,correo,dias_credito,deducible,coaseguro_pct,activo', $j$[
-["1","+","SEGUROS LA CEIBA","800001-1","5555-0211","CLAUDIA REYES","reclamos1@ejemplo.test",30,500,20,true],
-["2","+","ASEGURADORA LOS CEREZOS","800002-2","5555-0212","JORGE SALGUERO","reclamos2@ejemplo.test",45,1000,20,true],
-["3","+","SEGUROS MONTE VERDE","800003-3","5555-0213","ANA LUCÍA PRADO","reclamos3@ejemplo.test",30,750,15,true],
-["4","+","VIDA Y SALUD DEL ISTMO","800004-4","5555-0214","MARIO ENRÍQUEZ","reclamos4@ejemplo.test",30,500,10,true],
-["5","+","SEGUROS ALTIPLANO","800005-5","5555-0215","SOFÍA BARRERA","reclamos5@ejemplo.test",60,1500,20,true],
-["6","+","PROTECCIÓN MÉDICA DEL SUR","800006-6","5555-0216","PEDRO LARIOS","reclamos6@ejemplo.test",30,1000,25,true],
-["7","+","SEGUROS LAGO AZUL","800007-7","5555-0217","IRENE MACAL","reclamos7@ejemplo.test",45,500,15,true],
-["8","+","COBERTURA FAMILIAR DEL VALLE","800008-8","5555-0218","LUIS OVALLE","reclamos8@ejemplo.test",30,750,20,true]
+["1","+","SEGUROS EL ROBLE",null,"2420-3333","SERVICIO AL CLIENTE","scliente@elroble.com",30,500,20,true],
+["2","+","SEGUROS G&T",null,"1778","SERVICIO AL CLIENTE",null,45,1000,20,true],
+["3","+","ASEGURADORA GENERAL",null,"2210-7474","SERVICIO AL CLIENTE",null,30,750,15,true],
+["4","+","MAPFRE SEGUROS GUATEMALA",null,"2375-5000","SERVICIO AL CLIENTE",null,30,500,10,true],
+["5","+","BUPA GUATEMALA",null,"2300-8000","SERVICIO AL CLIENTE",null,60,1500,20,true],
+["6","+","ASSA COMPAÑÍA DE SEGUROS",null,"2356-2700","SERVICIO AL CLIENTE",null,30,1000,25,true],
+["7","+","PAN-AMERICAN LIFE GUATEMALA",null,null,"SERVICIO AL CLIENTE",null,45,500,15,true],
+["8","+","SEGUROS UNIVERSALES",null,null,"SERVICIO AL CLIENTE",null,30,750,20,true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'med_planes', 'aseguradora_id,nombre,deducible,coaseguro_pct,tope_anual,copago_consulta,requiere_preautorizacion,activo', $j$[
-["1","@hos_aseguradoras:1","PLAN ESENCIAL",500,20,150000,75,true,true],
-["2","@hos_aseguradoras:2","PLAN EJECUTIVO",1000,20,200000,100,true,true],
-["3","@hos_aseguradoras:3","PLAN FAMILIAR",750,15,250000,125,true,true],
-["4","@hos_aseguradoras:4","PLAN ORO",500,10,300000,50,false,true],
-["5","@hos_aseguradoras:5","PLAN EMPRESARIAL",1500,20,350000,75,true,true],
-["6","@hos_aseguradoras:6","PLAN BÁSICO",1000,25,400000,100,true,true],
-["7","@hos_aseguradoras:7","PLAN PLATINO",500,15,450000,125,true,true],
-["8","@hos_aseguradoras:8","PLAN COLECTIVO",750,20,500000,50,false,true]
+["1","@hos_aseguradoras:1","ROBLEMED",500,20,150000,75,true,true],
+["2","@hos_aseguradoras:2","VIVAMED",1000,20,200000,100,true,true],
+["3","@hos_aseguradoras:3","MEDIFLEX",750,15,250000,125,true,true],
+["4","@hos_aseguradoras:4","MINIGRUPO DE VIDA Y GASTOS MÉDICOS",500,10,300000,50,false,true],
+["5","@hos_aseguradoras:5","ESSENTIAL CARE",1500,20,350000,75,true,true],
+["6","@hos_aseguradoras:6","METROBLUE",1000,25,400000,100,true,true],
+["7","@hos_aseguradoras:7","GASTOS MÉDICOS INDIVIDUAL",500,15,450000,125,true,true],
+["8","@hos_aseguradoras:8","GASTOS MÉDICOS COLECTIVO",750,20,500000,50,false,true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'med_convenios', 'empresa,contacto,descuento_pct,dias_credito,nit,telefono,vigente_hasta,activo', $j$[
-["1","INDUSTRIAS EL ROBLEDAL, S.A.","RECURSOS HUMANOS",10,30,"700001-1","5555-0311","hoy+120",true],
-["2","TEXTILES DEL LAGO, S.A.","KARINA SOTO",12,30,"700002-2","5555-0312","hoy+150",true],
-["3","CONSTRUCTORA PEÑA ALTA, S.A.","OTTO RAMOS",8,45,"700003-3","5555-0313","hoy+180",true],
-["4","COOPERATIVA LOS PINARES","GERENCIA",15,30,"700004-4","5555-0314","hoy+210",true],
-["5","COLEGIO SAN BERNABÉ","ADMINISTRACIÓN",10,15,"700005-5","5555-0315","hoy+240",true],
-["6","TRANSPORTES RUTA NORTE, S.A.","MARVIN COLÍNDRES",7,30,"700006-6","5555-0316","hoy+270",true],
-["7","ALIMENTOS LA HACIENDA, S.A.","BIENESTAR LABORAL",12,45,"700007-7","5555-0317","hoy+300",true],
-["8","TECNOLOGÍA PUNTO AZUL, S.A.","NIDIA CANO",10,30,"700008-8","5555-0318","hoy+330",true]
+["1","CERVECERÍA CENTRO AMERICANA, S.A.","RECURSOS HUMANOS",10,30,null,null,"hoy+120",true],
+["2","GRUPO PANTALEON","RECURSOS HUMANOS",12,30,null,null,"hoy+150",true],
+["3","CEMENTOS PROGRESO","RECURSOS HUMANOS",8,45,null,null,"hoy+180",true],
+["4","COOPERATIVAS MICOOPE","GERENCIA",15,30,null,"2419-2020","hoy+210",true],
+["5","UNIVERSIDAD DEL VALLE DE GUATEMALA","ADMINISTRACIÓN",10,15,null,null,"hoy+240",true],
+["6","EMPRESA ELÉCTRICA DE GUATEMALA, S.A.","RECURSOS HUMANOS",7,30,null,null,"hoy+270",true],
+["7","POLLO CAMPERO","BIENESTAR LABORAL",12,45,null,null,"hoy+300",true],
+["8","TIGO GUATEMALA","RECURSOS HUMANOS",10,30,null,null,"hoy+330",true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'med_referentes', 'nombre,especialidad,comision_pct,colegiado,telefono,activo', $j$[
-["1","DR. SAMUEL ORTEGA RUIZ","MEDICINA GENERAL",5,"DEMO-R1","5555-0411",true],
-["2","DRA. INGRID MALDONADO","PEDIATRÍA",5,"DEMO-R2","5555-0412",true],
-["3","DR. CÉSAR AUGUSTO LIMA","CARDIOLOGÍA",7,"DEMO-R3","5555-0413",true],
-["4","DRA. REGINA TOLEDO","GINECOLOGÍA",6,"DEMO-R4","5555-0414",true],
-["5","DR. PABLO ZEPEDA","TRAUMATOLOGÍA",5,"DEMO-R5","5555-0415",true],
-["6","DRA. NOEMÍ FLORES","MEDICINA INTERNA",6,"DEMO-R6","5555-0416",true],
-["7","DR. EDGAR SAGASTUME","CIRUGÍA GENERAL",8,"DEMO-R7","5555-0417",true],
-["8","DRA. CLARA MONZÓN","MEDICINA FAMILIAR",5,"DEMO-R8","5555-0418",true]
+["1","DR. SAMUEL ORTEGA RUIZ","MEDICINA GENERAL",5,"DEMO-R1","0000-0411",true],
+["2","DRA. INGRID MALDONADO","PEDIATRÍA",5,"DEMO-R2","0000-0412",true],
+["3","DR. CÉSAR AUGUSTO LIMA","CARDIOLOGÍA",7,"DEMO-R3","0000-0413",true],
+["4","DRA. REGINA TOLEDO","GINECOLOGÍA",6,"DEMO-R4","0000-0414",true],
+["5","DR. PABLO ZEPEDA","TRAUMATOLOGÍA",5,"DEMO-R5","0000-0415",true],
+["6","DRA. NOEMÍ FLORES","MEDICINA INTERNA",6,"DEMO-R6","0000-0416",true],
+["7","DR. EDGAR SAGASTUME","CIRUGÍA GENERAL",8,"DEMO-R7","0000-0417",true],
+["8","DRA. CLARA MONZÓN","MEDICINA FAMILIAR",5,"DEMO-R8","0000-0418",true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'hos_pacientes', 'nombres,apellidos,dpi,fecha_nacimiento,genero,telefono,correo,direccion,tipo_sangre,alergias,contacto_emergencia,telefono_emergencia,aseguradora_id,poliza_seguro,estado', $j$[
-["1","ROBERTO","CASTAÑEDA LUNA","DEMO-0001","1971-04-18","M","5555-1101","paciente1@ejemplo.test","1A. AVENIDA 4-21, ZONA 2 (DATOS DE EJEMPLO)","O+","Penicilina","FAMILIAR DE ROBERTO","5555-2101","@hos_aseguradoras:1","POL-11001","ACTIVO"],
-["2","SILVIA","MONTENEGRO DÍAZ","DEMO-0002","1984-09-02","F","5555-1102","paciente2@ejemplo.test","2A. AVENIDA 5-22, ZONA 3 (DATOS DE EJEMPLO)","A+",null,"FAMILIAR DE SILVIA","5555-2102","@hos_aseguradoras:2","POL-21002","ACTIVO"],
-["3","ESTEBAN","QUIROA MÉNDEZ","DEMO-0003","1962-12-11","M","5555-1103","paciente3@ejemplo.test","3A. AVENIDA 6-23, ZONA 4 (DATOS DE EJEMPLO)","B+",null,"FAMILIAR DE ESTEBAN","5555-2103","@hos_aseguradoras:3","POL-31003","ACTIVO"],
-["4","DIEGO","PALENCIA ROSAS","DEMO-0004","2015-06-25","M","5555-1104","paciente4@ejemplo.test","4A. AVENIDA 7-24, ZONA 5 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE DIEGO","5555-2104","@hos_aseguradoras:4","POL-41004","ACTIVO"],
-["5","MARGARITA","SOLARES VEGA","DEMO-0005","1955-02-07","F","5555-1105","paciente5@ejemplo.test","5A. AVENIDA 8-25, ZONA 6 (DATOS DE EJEMPLO)","A-","Sulfas","FAMILIAR DE MARGARITA","5555-2105","@hos_aseguradoras:5","POL-51005","ACTIVO"],
-["6","FERNANDO","IBARRA LEMUS","DEMO-0006","1990-08-14","M","5555-1106","paciente6@ejemplo.test","6A. AVENIDA 9-26, ZONA 7 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE FERNANDO","5555-2106","@hos_aseguradoras:6","POL-61006","ACTIVO"],
-["7","GABRIELA","TELLO ARREAGA","DEMO-0007","1978-11-30","F","5555-1107","paciente7@ejemplo.test","7A. AVENIDA 10-27, ZONA 8 (DATOS DE EJEMPLO)","AB+",null,"FAMILIAR DE GABRIELA","5555-2107","@hos_aseguradoras:7","POL-71007","ACTIVO"],
-["8","MANUEL","ORDÓÑEZ PINTO","DEMO-0008","1968-03-21","M","5555-1108","paciente8@ejemplo.test","8A. AVENIDA 11-28, ZONA 9 (DATOS DE EJEMPLO)","O-","Yodo","FAMILIAR DE MANUEL","5555-2108",null,null,"ACTIVO"],
-["9","ANDREA","VALENZUELA CHACÓN","DEMO-0009","1995-05-09","F","5555-1109","paciente9@ejemplo.test","9A. AVENIDA 12-29, ZONA 10 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE ANDREA","5555-2109","@hos_aseguradoras:8","POL-81009","ACTIVO"],
-["10","KARLA","JUÁREZ BONILLA","DEMO-0010","1992-10-17","F","5555-1110","paciente10@ejemplo.test","10A. AVENIDA 13-30, ZONA 11 (DATOS DE EJEMPLO)","A+",null,"FAMILIAR DE KARLA","5555-2110","@hos_aseguradoras:1","POL-11010","ACTIVO"],
-["11","PAOLA","ESCOBAR TRUJILLO","DEMO-0011","1999-01-28","F","5555-1111","paciente11@ejemplo.test","11A. AVENIDA 14-31, ZONA 12 (DATOS DE EJEMPLO)","B+",null,"FAMILIAR DE PAOLA","5555-2111",null,null,"ACTIVO"],
-["12","LORENA","MAZARIEGOS CRUZ","DEMO-0012","1988-07-06","F","5555-1112","paciente12@ejemplo.test","12A. AVENIDA 15-32, ZONA 1 (DATOS DE EJEMPLO)","O+","Látex","FAMILIAR DE LORENA","5555-2112","@hos_aseguradoras:2","POL-21012","ACTIVO"],
-["13","BRENDA","SANTIZO GIRÓN","DEMO-0013","1997-03-15","F","5555-1113","paciente13@ejemplo.test","13A. AVENIDA 16-33, ZONA 2 (DATOS DE EJEMPLO)","A+",null,"FAMILIAR DE BRENDA","5555-2113",null,null,"ACTIVO"],
-["14","DANIELA","ARGUETA MUÑOZ","DEMO-0014","1991-12-22","F","5555-1114","paciente14@ejemplo.test","14A. AVENIDA 17-34, ZONA 3 (DATOS DE EJEMPLO)","O-",null,"FAMILIAR DE DANIELA","5555-2114","@hos_aseguradoras:3","POL-31014","ACTIVO"],
-["15","MÓNICA","RECINOS PÉREZ","DEMO-0015","1985-06-03","F","5555-1115","paciente15@ejemplo.test","15A. AVENIDA 18-35, ZONA 4 (DATOS DE EJEMPLO)","B-",null,"FAMILIAR DE MÓNICA","5555-2115","@hos_aseguradoras:4","POL-41015","ACTIVO"],
-["16","XIMENA","LEMUS CORADO","DEMO-0016","2000-09-19","F","5555-1116","paciente16@ejemplo.test","16A. AVENIDA 19-36, ZONA 5 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE XIMENA","5555-2116",null,null,"ACTIVO"],
-["17","ARTURO","BARILLAS NOVA","DEMO-0017","1941-01-12","M","5555-1117","paciente17@ejemplo.test","17A. AVENIDA 20-37, ZONA 6 (DATOS DE EJEMPLO)","A+",null,"FAMILIAR DE ARTURO","5555-2117","@hos_aseguradoras:5","POL-51017","FALLECIDO"],
-["18","ESPERANZA","CARRILLO DUARTE","DEMO-0018","1938-08-08","F","5555-1118","paciente18@ejemplo.test","18A. AVENIDA 21-38, ZONA 7 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE ESPERANZA","5555-2118","@hos_aseguradoras:6","POL-61018","FALLECIDO"],
-["19","TOMÁS","GALINDO SERRA","DEMO-0019","1949-05-24","M","5555-1119","paciente19@ejemplo.test","19A. AVENIDA 22-39, ZONA 8 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE TOMÁS","5555-2119",null,null,"FALLECIDO"],
-["20","MERCEDES","PORRAS LEIVA","DEMO-0020","1944-10-02","F","5555-1120","paciente20@ejemplo.test","20A. AVENIDA 23-40, ZONA 9 (DATOS DE EJEMPLO)","B+","Penicilina","FAMILIAR DE MERCEDES","5555-2120",null,null,"FALLECIDO"],
-["21","VÍCTOR","ALVARADO PINEDA","DEMO-0021","1952-07-29","M","5555-1121","paciente21@ejemplo.test","21A. AVENIDA 24-41, ZONA 10 (DATOS DE EJEMPLO)","A+",null,"FAMILIAR DE VÍCTOR","5555-2121",null,null,"FALLECIDO"],
-["22","ROSARIO","CHINCHILLA OLIVA","DEMO-0022","1946-04-04","F","5555-1122","paciente22@ejemplo.test","22A. AVENIDA 25-42, ZONA 11 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE ROSARIO","5555-2122","@hos_aseguradoras:7","POL-71022","FALLECIDO"],
-["23","ÁLVARO","MEJÍA CORDERO","DEMO-0023","1958-11-16","M","5555-1123","paciente23@ejemplo.test","23A. AVENIDA 26-43, ZONA 12 (DATOS DE EJEMPLO)","AB-",null,"FAMILIAR DE ÁLVARO","5555-2123",null,null,"FALLECIDO"],
-["24","CONSUELO","RIVAS LETONA","DEMO-0024","1936-02-27","F","5555-1124","paciente24@ejemplo.test","24A. AVENIDA 27-44, ZONA 1 (DATOS DE EJEMPLO)","O+",null,"FAMILIAR DE CONSUELO","5555-2124",null,null,"FALLECIDO"]
+["1","ROBERTO","CASTAÑEDA LUNA","DEMO-0001","1971-04-18","M","0000-1101","paciente1@ejemplo.test","ZONA 10, CIUDAD DE GUATEMALA","O+","Penicilina","FAMILIAR DE ROBERTO","0000-2101","@hos_aseguradoras:1","POL-11001","ACTIVO"],
+["2","SILVIA","MONTENEGRO DÍAZ","DEMO-0002","1984-09-02","F","0000-1102","paciente2@ejemplo.test","ZONA 11, CIUDAD DE GUATEMALA","A+",null,"FAMILIAR DE SILVIA","0000-2102","@hos_aseguradoras:2","POL-21002","ACTIVO"],
+["3","ESTEBAN","QUIROA MÉNDEZ","DEMO-0003","1962-12-11","M","0000-1103","paciente3@ejemplo.test","ZONA 15, CIUDAD DE GUATEMALA","B+",null,"FAMILIAR DE ESTEBAN","0000-2103","@hos_aseguradoras:3","POL-31003","ACTIVO"],
+["4","DIEGO","PALENCIA ROSAS","DEMO-0004","2015-06-25","M","0000-1104","paciente4@ejemplo.test","MIXCO, GUATEMALA","O+",null,"FAMILIAR DE DIEGO","0000-2104","@hos_aseguradoras:4","POL-41004","ACTIVO"],
+["5","MARGARITA","SOLARES VEGA","DEMO-0005","1955-02-07","F","0000-1105","paciente5@ejemplo.test","VILLA NUEVA, GUATEMALA","A-","Sulfas","FAMILIAR DE MARGARITA","0000-2105","@hos_aseguradoras:5","POL-51005","ACTIVO"],
+["6","FERNANDO","IBARRA LEMUS","DEMO-0006","1990-08-14","M","0000-1106","paciente6@ejemplo.test","SAN MIGUEL PETAPA, GUATEMALA","O+",null,"FAMILIAR DE FERNANDO","0000-2106","@hos_aseguradoras:6","POL-61006","ACTIVO"],
+["7","GABRIELA","TELLO ARREAGA","DEMO-0007","1978-11-30","F","0000-1107","paciente7@ejemplo.test","SANTA CATARINA PINULA, GUATEMALA","AB+",null,"FAMILIAR DE GABRIELA","0000-2107","@hos_aseguradoras:7","POL-71007","ACTIVO"],
+["8","MANUEL","ORDÓÑEZ PINTO","DEMO-0008","1968-03-21","M","0000-1108","paciente8@ejemplo.test","ANTIGUA GUATEMALA, SACATEPÉQUEZ","O-","Yodo","FAMILIAR DE MANUEL","0000-2108",null,null,"ACTIVO"],
+["9","ANDREA","VALENZUELA CHACÓN","DEMO-0009","1995-05-09","F","0000-1109","paciente9@ejemplo.test","CHIMALTENANGO, CHIMALTENANGO","O+",null,"FAMILIAR DE ANDREA","0000-2109","@hos_aseguradoras:8","POL-81009","ACTIVO"],
+["10","KARLA","JUÁREZ BONILLA","DEMO-0010","1992-10-17","F","0000-1110","paciente10@ejemplo.test","ESCUINTLA, ESCUINTLA","A+",null,"FAMILIAR DE KARLA","0000-2110","@hos_aseguradoras:1","POL-11010","ACTIVO"],
+["11","PAOLA","ESCOBAR TRUJILLO","DEMO-0011","1999-01-28","F","0000-1111","paciente11@ejemplo.test","QUETZALTENANGO, QUETZALTENANGO","B+",null,"FAMILIAR DE PAOLA","0000-2111",null,null,"ACTIVO"],
+["12","LORENA","MAZARIEGOS CRUZ","DEMO-0012","1988-07-06","F","0000-1112","paciente12@ejemplo.test","ZONA 1, CIUDAD DE GUATEMALA","O+","Látex","FAMILIAR DE LORENA","0000-2112","@hos_aseguradoras:2","POL-21012","ACTIVO"],
+["13","BRENDA","SANTIZO GIRÓN","DEMO-0013","1997-03-15","F","0000-1113","paciente13@ejemplo.test","ZONA 10, CIUDAD DE GUATEMALA","A+",null,"FAMILIAR DE BRENDA","0000-2113",null,null,"ACTIVO"],
+["14","DANIELA","ARGUETA MUÑOZ","DEMO-0014","1991-12-22","F","0000-1114","paciente14@ejemplo.test","ZONA 11, CIUDAD DE GUATEMALA","O-",null,"FAMILIAR DE DANIELA","0000-2114","@hos_aseguradoras:3","POL-31014","ACTIVO"],
+["15","MÓNICA","RECINOS PÉREZ","DEMO-0015","1985-06-03","F","0000-1115","paciente15@ejemplo.test","ZONA 15, CIUDAD DE GUATEMALA","B-",null,"FAMILIAR DE MÓNICA","0000-2115","@hos_aseguradoras:4","POL-41015","ACTIVO"],
+["16","XIMENA","LEMUS CORADO","DEMO-0016","2000-09-19","F","0000-1116","paciente16@ejemplo.test","MIXCO, GUATEMALA","O+",null,"FAMILIAR DE XIMENA","0000-2116",null,null,"ACTIVO"],
+["17","ARTURO","BARILLAS NOVA","DEMO-0017","1941-01-12","M","0000-1117","paciente17@ejemplo.test","VILLA NUEVA, GUATEMALA","A+",null,"FAMILIAR DE ARTURO","0000-2117","@hos_aseguradoras:5","POL-51017","FALLECIDO"],
+["18","ESPERANZA","CARRILLO DUARTE","DEMO-0018","1938-08-08","F","0000-1118","paciente18@ejemplo.test","SAN MIGUEL PETAPA, GUATEMALA","O+",null,"FAMILIAR DE ESPERANZA","0000-2118","@hos_aseguradoras:6","POL-61018","FALLECIDO"],
+["19","TOMÁS","GALINDO SERRA","DEMO-0019","1949-05-24","M","0000-1119","paciente19@ejemplo.test","SANTA CATARINA PINULA, GUATEMALA","O+",null,"FAMILIAR DE TOMÁS","0000-2119",null,null,"FALLECIDO"],
+["20","MERCEDES","PORRAS LEIVA","DEMO-0020","1944-10-02","F","0000-1120","paciente20@ejemplo.test","ANTIGUA GUATEMALA, SACATEPÉQUEZ","B+","Penicilina","FAMILIAR DE MERCEDES","0000-2120",null,null,"FALLECIDO"],
+["21","VÍCTOR","ALVARADO PINEDA","DEMO-0021","1952-07-29","M","0000-1121","paciente21@ejemplo.test","CHIMALTENANGO, CHIMALTENANGO","A+",null,"FAMILIAR DE VÍCTOR","0000-2121",null,null,"FALLECIDO"],
+["22","ROSARIO","CHINCHILLA OLIVA","DEMO-0022","1946-04-04","F","0000-1122","paciente22@ejemplo.test","ESCUINTLA, ESCUINTLA","O+",null,"FAMILIAR DE ROSARIO","0000-2122","@hos_aseguradoras:7","POL-71022","FALLECIDO"],
+["23","ÁLVARO","MEJÍA CORDERO","DEMO-0023","1958-11-16","M","0000-1123","paciente23@ejemplo.test","QUETZALTENANGO, QUETZALTENANGO","AB-",null,"FAMILIAR DE ÁLVARO","0000-2123",null,null,"FALLECIDO"],
+["24","CONSUELO","RIVAS LETONA","DEMO-0024","1936-02-27","F","0000-1124","paciente24@ejemplo.test","ZONA 1, CIUDAD DE GUATEMALA","O+",null,"FAMILIAR DE CONSUELO","0000-2124",null,null,"FALLECIDO"]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'hos_pacientes', 'nombres,apellidos,dpi,fecha_nacimiento,genero,telefono,direccion,tipo_sangre,contacto_emergencia,telefono_emergencia,estado', $j$[
-["RN1","VALENTINA","VALENZUELA CHACÓN","DEMO-RN1","hoy-160","F","5555-1109","9A. AVENIDA 12-29, ZONA 10 (DATOS DE EJEMPLO)","O+","ANDREA VALENZUELA CHACÓN","5555-1109","ACTIVO"],
-["RN2","MATEO","JUÁREZ BONILLA","DEMO-RN2","hoy-110","M","5555-1110","10A. AVENIDA 13-30, ZONA 11 (DATOS DE EJEMPLO)","O+","KARLA JUÁREZ BONILLA","5555-1110","ACTIVO"],
-["RN3","SOFÍA","ESCOBAR TRUJILLO","DEMO-RN3","hoy-50","F","5555-1111","11A. AVENIDA 14-31, ZONA 12 (DATOS DE EJEMPLO)","O+","PAOLA ESCOBAR TRUJILLO","5555-1111","ACTIVO"],
-["RN4","EMILIANO","MAZARIEGOS CRUZ","DEMO-RN4","hoy-20","M","5555-1112","12A. AVENIDA 15-32, ZONA 1 (DATOS DE EJEMPLO)","O+","LORENA MAZARIEGOS CRUZ","5555-1112","ACTIVO"],
-["RN5","ISABELLA","SANTIZO GIRÓN","DEMO-RN5","hoy-16","F","5555-1113","13A. AVENIDA 16-33, ZONA 2 (DATOS DE EJEMPLO)","O+","BRENDA SANTIZO GIRÓN","5555-1113","ACTIVO"],
-["RN6","THIAGO","ARGUETA MUÑOZ","DEMO-RN6","hoy-12","M","5555-1114","14A. AVENIDA 17-34, ZONA 3 (DATOS DE EJEMPLO)","O+","DANIELA ARGUETA MUÑOZ","5555-1114","ACTIVO"],
-["RN7","CAMILA","RECINOS PÉREZ","DEMO-RN7","hoy-8","F","5555-1115","15A. AVENIDA 18-35, ZONA 4 (DATOS DE EJEMPLO)","O+","MÓNICA RECINOS PÉREZ","5555-1115","ACTIVO"],
-["RN8","LUCIANO","LEMUS CORADO","DEMO-RN8","hoy-3","M","5555-1116","16A. AVENIDA 19-36, ZONA 5 (DATOS DE EJEMPLO)","O+","XIMENA LEMUS CORADO","5555-1116","ACTIVO"]
+["RN1","VALENTINA","VALENZUELA CHACÓN","DEMO-RN1","hoy-160","F","0000-1109","CHIMALTENANGO, CHIMALTENANGO","O+","ANDREA VALENZUELA CHACÓN","0000-1109","ACTIVO"],
+["RN2","MATEO","JUÁREZ BONILLA","DEMO-RN2","hoy-110","M","0000-1110","ESCUINTLA, ESCUINTLA","O+","KARLA JUÁREZ BONILLA","0000-1110","ACTIVO"],
+["RN3","SOFÍA","ESCOBAR TRUJILLO","DEMO-RN3","hoy-50","F","0000-1111","QUETZALTENANGO, QUETZALTENANGO","O+","PAOLA ESCOBAR TRUJILLO","0000-1111","ACTIVO"],
+["RN4","EMILIANO","MAZARIEGOS CRUZ","DEMO-RN4","hoy-20","M","0000-1112","ZONA 1, CIUDAD DE GUATEMALA","O+","LORENA MAZARIEGOS CRUZ","0000-1112","ACTIVO"],
+["RN5","ISABELLA","SANTIZO GIRÓN","DEMO-RN5","hoy-16","F","0000-1113","ZONA 10, CIUDAD DE GUATEMALA","O+","BRENDA SANTIZO GIRÓN","0000-1113","ACTIVO"],
+["RN6","THIAGO","ARGUETA MUÑOZ","DEMO-RN6","hoy-12","M","0000-1114","ZONA 11, CIUDAD DE GUATEMALA","O+","DANIELA ARGUETA MUÑOZ","0000-1114","ACTIVO"],
+["RN7","CAMILA","RECINOS PÉREZ","DEMO-RN7","hoy-8","F","0000-1115","ZONA 15, CIUDAD DE GUATEMALA","O+","MÓNICA RECINOS PÉREZ","0000-1115","ACTIVO"],
+["RN8","LUCIANO","LEMUS CORADO","DEMO-RN8","hoy-3","M","0000-1116","MIXCO, GUATEMALA","O+","XIMENA LEMUS CORADO","0000-1116","ACTIVO"]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'med_procedimientos', 'codigo,descripcion,tipo,especialidad_id,tiempo_min,precio,requiere_consentimiento,activo', $j$[
 ["1","DM-51.22","COLECISTECTOMÍA ABIERTA","QUIRÚRGICO","@@hos_especialidades:3",100,13500,true,true],
@@ -393,14 +393,14 @@ select pg_temp.sd_cargar('CATALOGO', 'img_estudios', 'codigo,nombre,modalidad,pr
 ["8","DM-FLUO","SERIE ESOFAGOGASTRODUODENAL","FLUOROSCOPÍA",850,"Ayuno de 8 horas","Paso libre del medio de contraste.",24,true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'cli_consultorios', 'codigo,nombre,sede,especialidad_id,equipo,activo', $j$[
-["1","+","CLÍNICA DE MEDICINA INTERNA","EDIFICIO CENTRAL","@@hos_especialidades:2","Balanza, tensiómetro y electrocardiógrafo",true],
-["2","+","CLÍNICA DE CIRUGÍA","EDIFICIO CENTRAL","@@hos_especialidades:3","Camilla, lámpara y equipo de curación",true],
-["3","+","CLÍNICA DE PEDIATRÍA","EDIFICIO CENTRAL","@@hos_especialidades:4","Infantómetro, balanza pediátrica y nebulizador",true],
-["4","+","CLÍNICA DE GINECOLOGÍA","EDIFICIO CENTRAL","@@hos_especialidades:5","Mesa ginecológica, ultrasonido y colposcopio",true],
-["5","+","CLÍNICA DE TRAUMATOLOGÍA","EDIFICIO CENTRAL","@@hos_especialidades:6","Negatoscopio, sierra de yeso y vendajes",true],
-["6","+","CLÍNICA DEL DOLOR","TORRE NORTE","@@hos_especialidades:8","Ultrasonido para infiltraciones",true],
-["7","+","CLÍNICA RESPIRATORIA","TORRE NORTE","@@hos_especialidades:9","Espirómetro y oxímetro",true],
-["8","+","CLÍNICA DE ATENCIÓN GENERAL","TORRE NORTE","@@hos_especialidades:10","Equipo de diagnóstico y sutura menor",true]
+["1","+","CLÍNICA DE MEDICINA INTERNA","ZONA 10, CIUDAD DE GUATEMALA","@@hos_especialidades:2","Balanza, tensiómetro y electrocardiógrafo",true],
+["2","+","CLÍNICA DE CIRUGÍA","ZONA 10, CIUDAD DE GUATEMALA","@@hos_especialidades:3","Camilla, lámpara y equipo de curación",true],
+["3","+","CLÍNICA DE PEDIATRÍA","ZONA 10, CIUDAD DE GUATEMALA","@@hos_especialidades:4","Infantómetro, balanza pediátrica y nebulizador",true],
+["4","+","CLÍNICA DE GINECOLOGÍA","ZONA 10, CIUDAD DE GUATEMALA","@@hos_especialidades:5","Mesa ginecológica, ultrasonido y colposcopio",true],
+["5","+","CLÍNICA DE TRAUMATOLOGÍA","ZONA 10, CIUDAD DE GUATEMALA","@@hos_especialidades:6","Negatoscopio, sierra de yeso y vendajes",true],
+["6","+","CLÍNICA DEL DOLOR","ZONA 11, CIUDAD DE GUATEMALA","@@hos_especialidades:8","Ultrasonido para infiltraciones",true],
+["7","+","CLÍNICA RESPIRATORIA","ZONA 11, CIUDAD DE GUATEMALA","@@hos_especialidades:9","Espirómetro y oxímetro",true],
+["8","+","CLÍNICA DE ATENCIÓN GENERAL","ZONA 11, CIUDAD DE GUATEMALA","@@hos_especialidades:10","Equipo de diagnóstico y sutura menor",true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'cli_horarios', 'medico_id,consultorio_id,dia_semana,hora_inicio,hora_fin,duracion_min,activo', $j$[
 ["1-1","@hos_medicos:1","@cli_consultorios:1",1,"08:00","09:20",40,true],
@@ -496,11 +496,14 @@ select pg_temp.sd_cargar('CATALOGO', 'cli_medicamentos', 'nombre,presentacion,co
 ["3","AMOXICILINA","CÁPSULA","500 MG","ORAL","1 CÁPSULA CADA 8 HORAS",true],
 ["4","LOSARTÁN","TABLETA","50 MG","ORAL","1 TABLETA CADA 24 HORAS",true],
 ["5","METFORMINA","TABLETA","850 MG","ORAL","1 TABLETA CADA 12 HORAS",true],
-["6","OMEPRAZOL","CÁPSULA","20 MG","ORAL","1 CÁPSULA EN AYUNAS",true],
+["6","ESOMEPRAZOL (ESOVAN)","CÁPSULA","40 MG","ORAL","1 CÁPSULA EN AYUNAS",true],
 ["7","LORATADINA","TABLETA","10 MG","ORAL","1 TABLETA CADA 24 HORAS",true],
 ["8","SALBUTAMOL","INHALADOR","100 MCG","INHALADA","2 INHALACIONES CADA 6 HORAS",true],
 ["9","PRENATALES CON HIERRO","TABLETA","60 MG","ORAL","1 TABLETA CADA 24 HORAS",true],
-["10","ATORVASTATINA","TABLETA","20 MG","ORAL","1 TABLETA POR LA NOCHE",true]
+["10","ATORVASTATINA","TABLETA","20 MG","ORAL","1 TABLETA POR LA NOCHE",true],
+["11","AZITROMICINA (DONOZYT)","TABLETA","500 MG","ORAL","1 TABLETA CADA 24 HORAS",true],
+["12","FOSFOMICINA (DONOFOSFO)","SOBRE","3 G","ORAL","1 SOBRE DOSIS ÚNICA",true],
+["13","GRIPETÍN MULTISÍNTOMAS","TABLETA","325 MG","ORAL","1 TABLETA CADA 8 HORAS",true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'cli_plantillas', 'especialidad_id,nombre,historia,examen_fisico,plan,activo', $j$[
 ["1","@@hos_especialidades:2","CONTROL DE HIPERTENSIÓN","Paciente en control por hipertensión, sin cefalea ni dolor torácico.","Ruidos cardíacos rítmicos, sin edema.","Continuar tratamiento, dieta baja en sal y control en 30 días.",true],
@@ -513,7 +516,7 @@ select pg_temp.sd_cargar('CATALOGO', 'cli_plantillas', 'especialidad_id,nombre,h
 ["8","@@hos_especialidades:1","CONSULTA GENERAL","Motivo, inicio y evolución de los síntomas.","Paciente consciente, orientado y estable.","Tratamiento sintomático y control si no mejora.",true]
 ]$j$);
 select pg_temp.sd_cargar('CATALOGO', 'cli_vacunas', 'codigo,nombre,dosis,edad_meses,via,precio,activo', $j$[
-["1","DM-V1","VARICELA","1RA",12,"INTRAMUSCULAR",450,true],
+["1","DM-V1","VARICELA","1RA",15,"INTRAMUSCULAR",450,true],
 ["2","DM-V2","VARICELA","2DA",48,"INTRAMUSCULAR",450,true],
 ["3","DM-V3","HEPATITIS A","1RA",12,"INTRAMUSCULAR",380,true],
 ["4","DM-V4","HEPATITIS A","2DA",18,"INTRAMUSCULAR",380,true],

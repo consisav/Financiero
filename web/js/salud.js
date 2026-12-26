@@ -81,7 +81,7 @@
     function pintar() {
       const s = S(), ed = ctx.admin;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${s.ayuda}</p>${s.kpis ? `<div class="ec-kpis">${s.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${s.campos.map((c) => `<th>${c.titulo}</th>`).join('')}${ed ? '<th></th>' : ''}</tr></thead><tbody>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${s.campos.map((c) => `<th${/^(nombre|empresa|descripcion)$/.test(c.k) ? ' class="cat-nombre"' : ''}>${c.titulo}</th>`).join('')}${ed ? '<th></th>' : ''}</tr></thead><tbody>
         ${vis().slice(0, 600).map((f) => `<tr data-id="${f.id}">${s.campos.map((c) => (c.calc || !ed ? `<td>${esc(String(txt(c, f)))}</td>` : c.opciones || c.ref ? `<td><select data-c="${c.k}">${opciones(c).map(([v, t]) => `<option value="${esc(String(v))}" ${String(f[c.k] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`
           : c.tipo === 'check' ? `<td><input type="checkbox" data-c="${c.k}" ${f[c.k] ? 'checked' : ''}></td>` : `<td><input data-c="${c.k}" value="${esc(String(f[c.k] ?? ''))}" ${c.tipo === 'numero' ? 'type="number" step="any"' : c.tipo === 'fecha' ? 'type="date"' : ''}></td>`)).join('')}
           ${ed ? '<td><button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>' : ''}</tr>`).join('') || `<tr><td colspan="${s.campos.length + 1}" class="tk-vacio">Sin registros.</td></tr>`}</tbody></table></div></div>`;

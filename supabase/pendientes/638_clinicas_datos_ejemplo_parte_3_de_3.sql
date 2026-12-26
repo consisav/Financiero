@@ -1,5 +1,5 @@
 -- 638 · Clínicas médicas: datos de EJEMPLO para la empresa 1-01 (organización 1, localidad 1). PARTE 3 DE 3.
--- Ejecuta las partes en orden. Todos los nombres, teléfonos y documentos son ficticios. No modifica registros propios de la empresa.
+-- Ejecuta las partes en orden. Pacientes, médicos, montos y convenios son ficticios; aseguradoras, empresas, medicamentos y equipos son nombres reales usados solo como ejemplo. No modifica registros propios de la empresa.
 -- Se puede repetir sin duplicar; repetir la parte 1 rehace los movimientos con las fechas del día (después repite las demás partes y el 639).
 -- Todo lo creado queda anotado en public.salud_demo y se retira con el script 640. Al final muestra una tabla con el resultado.
 begin;
@@ -177,6 +177,24 @@ begin
 end; $f$;
 
 select pg_temp.sd_parte('638', 3, 3);
+select pg_temp.sd_cargar('CLINICA', 'cli_honorarios', 'medico_id,desde,hasta,consultas,bruto,participacion_clinica,retencion_isr,liquido,usuario,estado,referencia_pago,fecha_pago', $j$[
+["ANT1","@hos_medicos:1","hoy-240","hoy-31",2,1030,206,41.2,782.8,"SISTEMA","PAGADA","TRF-4001","hoy-28"],
+["ANT2","@hos_medicos:2","hoy-240","hoy-31",2,955,143.25,40.59,771.16,"SISTEMA","PAGADA","TRF-4002","hoy-28"],
+["ANT3","@hos_medicos:3","hoy-240","hoy-31",2,850,170,34,646,"SISTEMA","PAGADA","TRF-4003","hoy-28"],
+["ANT4","@hos_medicos:4","hoy-240","hoy-31",2,810,121.5,34.42,654.08,"SISTEMA","PAGADA","TRF-4004","hoy-28"],
+["ANT5","@hos_medicos:5","hoy-240","hoy-31",2,1365,204.75,81.22,1079.03,"SISTEMA","PAGADA","TRF-4005","hoy-28"],
+["ANT6","@hos_medicos:6","hoy-240","hoy-31",2,1565,156.5,70.43,1338.07,"SISTEMA","PAGADA","TRF-4006","hoy-28"],
+["ANT7","@hos_medicos:7","hoy-240","hoy-31",2,1560,312,62.4,1185.6,"SISTEMA","PAGADA","TRF-4007","hoy-28"],
+["ANT8","@hos_medicos:8","hoy-240","hoy-31",2,430,107.5,16.13,306.37,"SISTEMA","PAGADA","TRF-4008","hoy-28"],
+["MES1","@hos_medicos:1","hoy-30","hoy-6",8,2420,484,96.8,1839.2,"SISTEMA","PAGADA","TRF-4101","hoy-2"],
+["MES2","@hos_medicos:2","hoy-30","hoy-6",8,3840,576,163.2,3100.8,"SISTEMA","PAGADA","TRF-4102","hoy-2"],
+["MES3","@hos_medicos:3","hoy-30","hoy-6",5,1880,376,75.2,1428.8,"SISTEMA","PAGADA","TRF-4103","hoy-2"],
+["MES4","@hos_medicos:4","hoy-30","hoy-6",8,3190,478.5,135.57,2575.93,"SISTEMA","CALCULADA",null,null],
+["MES5","@hos_medicos:5","hoy-30","hoy-6",8,3715,557.25,221.04,2936.71,"SISTEMA","CALCULADA",null,null],
+["MES6","@hos_medicos:6","hoy-30","hoy-6",8,4500,450,202.5,3847.5,"SISTEMA","CALCULADA",null,null],
+["MES7","@hos_medicos:7","hoy-30","hoy-6",8,3800,760,152,2888,"SISTEMA","CALCULADA",null,null],
+["MES8","@hos_medicos:8","hoy-30","hoy-6",5,1145,286.25,42.94,815.81,"SISTEMA","CALCULADA",null,null]
+]$j$);
 select pg_temp.sd_cargar('CLINICA', 'cli_cierres_caja', 'fecha,cajero,efectivo,tarjeta,transferencia,cheque,total,cobros,efectivo_contado,diferencia,observaciones', $j$[
 ["C206","dh-206","CAJERO DE EJEMPLO 2",150,0,0,0,150,1,150,0,"SIN DIFERENCIAS"],
 ["C192","dh-192","CAJERO DE EJEMPLO 1",0,155,0,0,155,1,0,0,"SIN DIFERENCIAS"],
@@ -631,24 +649,24 @@ select pg_temp.sd_cargar('CLINICA', 'med_glosas', 'origen,reclamo_id,aseguradora
 ["X8","CLÍNICA","@cli_reclamos:R8","@hos_aseguradoras:8","hoy-6","PERÍODO DE ESPERA DE LA PÓLIZA","EXCLUSIÓN",1309,"RECIBIDA",null,null,0]
 ]$j$);
 select pg_temp.sd_cargar('CLINICA', 'med_incobrables', 'origen,referencia_id,deudor,fecha,saldo,dias,tipo,motivo', $j$[
-["X1","RECLAMO CLÍNICA","@cli_reclamos:A1","SEGUROS LA CEIBA","hoy-1",117.37,99,"ESTIMACIÓN","Saldo con más de 90 días"],
-["X2","RECLAMO CLÍNICA","@cli_reclamos:A2","ASEGURADORA LOS CEREZOS","hoy-2",192.5,100,"ESTIMACIÓN","Saldo con más de 90 días"],
-["X3","RECLAMO CLÍNICA","@cli_reclamos:A3","SEGUROS MONTE VERDE","hoy-3",155.6,101,"ESTIMACIÓN","Saldo con más de 90 días"],
-["X4","RECLAMO CLÍNICA","@cli_reclamos:A4","VIDA Y SALUD DEL ISTMO","hoy-4",183.3,102,"ESTIMACIÓN","Saldo con más de 90 días"],
-["X5","RECLAMO CLÍNICA","@cli_reclamos:A5","SEGUROS ALTIPLANO","hoy-5",125.84,103,"ESTIMACIÓN","Saldo con más de 90 días"],
-["X6","RECLAMO CLÍNICA","@cli_reclamos:A6","PROTECCIÓN MÉDICA DEL SUR","hoy-6",77.55,104,"ESTIMACIÓN","Saldo con más de 90 días"],
-["X7","RECLAMO CLÍNICA","@cli_reclamos:A7","SEGUROS LAGO AZUL","hoy-7",910,105,"CASTIGO","Agotadas las gestiones de cobro"],
-["X8","RECLAMO CLÍNICA","@cli_reclamos:A8","COBERTURA FAMILIAR DEL VALLE","hoy-8",347.5,106,"ESTIMACIÓN","Saldo con más de 90 días"]
+["X1","RECLAMO CLÍNICA","@cli_reclamos:A1","SEGUROS EL ROBLE","hoy-1",117.37,99,"ESTIMACIÓN","Saldo con más de 90 días"],
+["X2","RECLAMO CLÍNICA","@cli_reclamos:A2","SEGUROS G&T","hoy-2",192.5,100,"ESTIMACIÓN","Saldo con más de 90 días"],
+["X3","RECLAMO CLÍNICA","@cli_reclamos:A3","ASEGURADORA GENERAL","hoy-3",155.6,101,"ESTIMACIÓN","Saldo con más de 90 días"],
+["X4","RECLAMO CLÍNICA","@cli_reclamos:A4","MAPFRE SEGUROS GUATEMALA","hoy-4",183.3,102,"ESTIMACIÓN","Saldo con más de 90 días"],
+["X5","RECLAMO CLÍNICA","@cli_reclamos:A5","BUPA GUATEMALA","hoy-5",125.84,103,"ESTIMACIÓN","Saldo con más de 90 días"],
+["X6","RECLAMO CLÍNICA","@cli_reclamos:A6","ASSA COMPAÑÍA DE SEGUROS","hoy-6",77.55,104,"ESTIMACIÓN","Saldo con más de 90 días"],
+["X7","RECLAMO CLÍNICA","@cli_reclamos:A7","PAN-AMERICAN LIFE GUATEMALA","hoy-7",910,105,"CASTIGO","Agotadas las gestiones de cobro"],
+["X8","RECLAMO CLÍNICA","@cli_reclamos:A8","SEGUROS UNIVERSALES","hoy-8",347.5,106,"ESTIMACIÓN","Saldo con más de 90 días"]
 ]$j$);
 select pg_temp.sd_cargar('CLINICA', 'med_mantenimientos', 'equipo,activo_codigo,area_id,tipo,programado,realizado,proveedor,tecnico,costo,falla,trabajo,estado,fuera_de_servicio,proximo', $j$[
-["C1","ELECTROCARDIÓGRAFO","DEMO-CL1","@@hos_areas:5","PREVENTIVO","hoy-40","hoy-39","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",650,null,"Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+140"],
-["C2","ULTRASONIDO DE CLÍNICA","DEMO-CL2","@@hos_areas:5","CALIBRACIÓN","hoy-26","hoy-25","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",1900,null,"Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+154"],
-["C3","ESPIRÓMETRO","DEMO-CL3","@@hos_areas:5","CALIBRACIÓN","hoy-18","hoy-17","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",480,null,"Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+162"],
-["C4","COLPOSCOPIO","DEMO-CL4","@@hos_areas:5","CORRECTIVO","hoy-10","hoy-9","BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",1350,"Falla reportada por la clínica.","Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+170"],
-["C5","BALANZA PEDIÁTRICA","DEMO-CL5","@@hos_areas:5","VERIFICACIÓN","hoy-2",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",0,null,null,"PROGRAMADO",false,null],
-["C6","NEBULIZADOR","DEMO-CL6","@@hos_areas:5","CORRECTIVO","hoy",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",220,"Falla reportada por la clínica.",null,"EN PROCESO",true,null],
-["C7","SIERRA DE YESO","DEMO-CL7","@@hos_areas:5","PREVENTIVO","hoy+9",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",0,null,null,"PROGRAMADO",false,null],
-["C8","REFRIGERADORA DE VACUNAS","DEMO-CL8","@@hos_areas:5","VERIFICACIÓN","hoy+12",null,"BIOMÉDICA DEL VALLE (EJEMPLO)","ING. SERGIO LÓPEZ",0,null,null,"PROGRAMADO",false,null]
+["C1","ELECTROCARDIÓGRAFO","DEMO-CL1","@@hos_areas:5","PREVENTIVO","hoy-40","hoy-39","SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",650,null,"Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+140"],
+["C2","ULTRASONIDO DE CLÍNICA","DEMO-CL2","@@hos_areas:5","CALIBRACIÓN","hoy-26","hoy-25","PROMEDICAL","TÉCNICO DEL PROVEEDOR",1900,null,"Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+154"],
+["C3","ESPIRÓMETRO","DEMO-CL3","@@hos_areas:5","CALIBRACIÓN","hoy-18","hoy-17","SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",480,null,"Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+162"],
+["C4","COLPOSCOPIO","DEMO-CL4","@@hos_areas:5","CORRECTIVO","hoy-10","hoy-9","PROMEDICAL","TÉCNICO DEL PROVEEDOR",1350,"Falla reportada por la clínica.","Limpieza, ajuste y pruebas de funcionamiento.","REALIZADO",false,"hoy+170"],
+["C5","BALANZA PEDIÁTRICA","DEMO-CL5","@@hos_areas:5","VERIFICACIÓN","hoy-2",null,"SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",0,null,null,"PROGRAMADO",false,null],
+["C6","NEBULIZADOR","DEMO-CL6","@@hos_areas:5","CORRECTIVO","hoy",null,"PROMEDICAL","TÉCNICO DEL PROVEEDOR",220,"Falla reportada por la clínica.",null,"EN PROCESO",true,null],
+["C7","SIERRA DE YESO","DEMO-CL7","@@hos_areas:5","PREVENTIVO","hoy+9",null,"SERVICIO ELECTRÓNICO GALILEA","TÉCNICO DEL PROVEEDOR",0,null,null,"PROGRAMADO",false,null],
+["C8","REFRIGERADORA DE VACUNAS","DEMO-CL8","@@hos_areas:5","VERIFICACIÓN","hoy+12",null,"PROMEDICAL","TÉCNICO DEL PROVEEDOR",0,null,null,"PROGRAMADO",false,null]
 ]$j$);
 commit;
 select orden, resultado, detalle from (
