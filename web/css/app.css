@@ -7403,7 +7403,13 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .af-formula { color: var(--texto-suave); font-family: ui-monospace, Consolas, monospace; font-size: 12px !important; display: flex; gap: 6px; }
 .af-dep { gap: 10px; }
 .af-dep-g { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr); gap: 14px; align-items: start; }
-.af-dep-g .pc-lineas { max-height: 62vh; overflow: auto; }
+#vista .af-dep-g .pc-lineas { flex: none !important; max-height: max(300px, calc(100vh - 500px)); overflow: auto; } .af-partida-v td.iv-nom { width: 60%; } .af-partida-v td.iv-nom div { max-width: none; white-space: normal; }
+.af-barra { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 6px; font-size: 12.5px; color: var(--texto-suave); } .af-barra > :first-child { margin-right: auto; } .af-partida-v .af-barra { margin: 0; }
+.af-modo { display: inline-flex; border: 1px solid var(--borde); border-radius: 9px; overflow: hidden; } .af-modo button { border: 0; background: var(--panel); color: var(--texto); font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 13px; cursor: pointer; } .af-modo button[aria-pressed="true"] { background: var(--m-t, #5f6b1c); color: #fff; } .af-modo button:focus-visible { outline: 2px solid var(--acento); outline-offset: -3px; }
+.af-t, .af-dep-g tr[data-act] { cursor: pointer; } .af-t:hover td, .af-dep-g tr[data-act]:hover td { background: color-mix(in srgb, var(--m-t, var(--acento)) 7%, transparent); } .af-ab td { font-weight: 600; background: var(--m-f, #eef1dc); }
+.af-abre, .af-ver { border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; text-align: left; } .af-ver { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.af-sub-t > td { padding: 0 0 8px 20px !important; } .af-sub-t table { width: 100%; } .af-sub-t th { position: static !important; }
+.af-modal { max-width: 980px; } .af-m-c { padding: 12px 20px 18px; max-height: calc(100vh - 130px); overflow-y: auto; } .af-m-g { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; } .af-m-h { max-height: 340px; overflow-y: auto; } .af-modal .af-res small, .af-modal .af-res b { display: block; } .af-modal .af-res b { font-size: 12.5px; overflow-wrap: anywhere; } .af-modal .af-res small { font-size: 11px; color: var(--texto-suave); } @media (max-width: 760px) { .af-tipos { min-width: 680px; } .af-m-g { grid-template-columns: 1fr; } .af-barra { flex-wrap: wrap; } }
 .af-partida-v { border: 1px solid var(--borde); border-radius: 10px; padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
 .af-partida-v .af-h { margin-top: 2px; }
 .af-partida-v td.af-haber div { padding-left: 18px; }
