@@ -55,9 +55,9 @@
 
   // Pareto: porcentaje de cada causa (barras, de mayor a menor) y acumulado (línea) en un solo eje de 0 a 100 %, con la marca del 80 %.
   function pareto(titulo, items, max = 10) {
-    let xs = items.filter((i) => Number(i.valor) > 0).sort((a, b) => b.valor - a.valor); if (!xs.length) return '';
+    let xs = items.map((i) => ({ ...i, etiqueta: window.IDIOMA?.t(i.etiqueta) ?? i.etiqueta })).filter((i) => Number(i.valor) > 0).sort((a, b) => b.valor - a.valor); if (!xs.length) return '';
     const total = xs.reduce((t, i) => t + Number(i.valor), 0), pc = (v) => Math.round((v / total) * 1000) / 10;
-    if (xs.length > max) xs = [...xs.slice(0, max - 1), { etiqueta: 'Otros motivos', valor: xs.slice(max - 1).reduce((t, i) => t + Number(i.valor), 0) }];
+    if (xs.length > max) xs = [...xs.slice(0, max - 1), { etiqueta: window.IDIOMA?.t('Otros motivos') ?? 'Otros motivos', valor: xs.slice(max - 1).reduce((t, i) => t + Number(i.valor), 0) }];
     const h = 300, izq = 60, der = 16, top = 50, abajo = 46, alto = h - top - abajo, paso = (W - izq - der) / xs.length, bw = Math.min(64, paso - 14), y = (v) => top + alto - (v / 100) * alto, x = (k) => izq + k * paso + paso / 2;
     // La etiqueta se parte en dos renglones según el ancho disponible.
     const cabe = Math.max(8, Math.floor(paso / 6.4)), dos = (s) => { const r = ['']; String(s).split(' ').forEach((p) => { if ((r.at(-1) + ' ' + p).trim().length > cabe && r.at(-1) && r.length < 2) r.push(p); else r[r.length - 1] = `${r.at(-1)} ${p}`.trim(); }); return r.map((q) => corta(q, cabe)); };
@@ -86,6 +86,7 @@
   }
 
   function png(svg) {
+    svg = window.IDIOMA?.svg?.(svg) ?? svg;
     return new Promise((ok, mal) => {
       const w = Number(svg.match(/width="(\d+)"/)[1]), h = Number(svg.match(/height="(\d+)"/)[1]);
       const img = new Image();

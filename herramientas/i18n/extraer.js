@@ -43,48 +43,62 @@ function trozos(lit) {
   for (const p of sinEtiquetas.split('\u0002')) out.push(p);
   return out.map((p) => p.replace(/\u0001/g, '{*}')).map((p) => p.replace(/^(\s*\{\*\}\s*)+|(\s*\{\*\}\s*)+$/g, (z) => z)).filter(Boolean);
 }
+// Todos los textos del código, también los que están dentro de plantillas anidadas a cualquier profundidad.
 function literales(src) {
   const r = [];
   let i = 0;
-  while (i < src.length) {
-    const c = src[i];
-    if (c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; continue; }
-    if (c === '/' && src[i + 1] === '*') { i = src.indexOf('*/', i + 2) + 2; if (i < 2) break; continue; }
-    if (c === '\'' || c === '"' || c === '`') {
-      let j = i + 1, s = '';
-      while (j < src.length && src[j] !== c) {
-        if (src[j] === '\\') { s += src[j + 1] === 'n' ? '\n' : src[j + 1]; j += 2; continue; }
-        if (c === '`' && src[j] === '$' && src[j + 1] === '{') {
-          let d = 1, k = j + 2;
-          while (k < src.length && d) {
-            if (src[k] === '`') { // plantilla anidada
-              let q = k + 1; while (q < src.length && src[q] !== '`') { if (src[q] === '\\') q++; q++; }
-              r.push(src.slice(k + 1, q)); k = q + 1; continue;
-            }
-            if (src[k] === '\'' || src[k] === '"') { const qq = src[k]; let q = k + 1; while (q < src.length && src[q] !== qq) { if (src[q] === '\\') q++; q++; } r.push(src.slice(k + 1, q)); k = q + 1; continue; }
-            if (src[k] === '{') d++; else if (src[k] === '}') d--; k++;
-          }
-          s += '${' + '}'; j = k; continue;
-        }
-        if (c !== '`' && src[j] === '\n') break;
-        s += src[j++];
-      }
-      r.push(s); i = j + 1; continue;
-    }
-    // regex literal: saltar de forma simple
-    if (c === '/' && /[=(,:!&|?{};\n]\s*$/.test(src.slice(Math.max(0, i - 3), i))) {
-      let j = i + 1, clase = false;
-      while (j < src.length && src[j] !== '\n') { if (src[j] === '\\') { j += 2; continue; } if (src[j] === '[') clase = true; else if (src[j] === ']') clase = false; else if (src[j] === '/' && !clase) break; j++; }
-      i = j + 1; continue;
+  const escape = () => { const s = src[i + 1] === 'n' ? '\n' : src[i + 1]; i += 2; return s; };
+  function simple(q) { // i apunta después de la comilla
+    let s = '';
+    while (i < src.length && src[i] !== q && src[i] !== '\n') s += src[i] === '\\' ? escape() : src[i++];
+    i++;
+    r.push(s);
+  }
+  function plantilla() {
+    let s = '';
+    while (i < src.length && src[i] !== '`') {
+      if (src[i] === '\\') { s += escape(); continue; }
+      if (src[i] === '$' && src[i + 1] === '{') { i += 2; codigo(true); s += '${}'; continue; }
+      s += src[i++];
     }
     i++;
+    r.push(s);
   }
+  function codigo(anidado) {
+    const ini = i;
+    let d = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; continue; }
+      if (c === '/' && src[i + 1] === '*') { const f = src.indexOf('*/', i + 2); i = f < 0 ? src.length : f + 2; continue; }
+      if (c === "'" || c === '"') { i++; simple(c); continue; }
+      if (c === '`') { i++; plantilla(); continue; }
+      if (c === '/') { // expresión regular o división
+        const antes = src.slice(Math.max(ini, i - 12), i).trimEnd();
+        if (!antes || /[=(,:!&|?{};>[+]$/.test(antes) || /\b(return|typeof|case)$/.test(antes)) {
+          let clase = false;
+          i++;
+          while (i < src.length && src[i] !== '\n') {
+            if (src[i] === '\\') { i += 2; continue; }
+            if (src[i] === '[') clase = true; else if (src[i] === ']') clase = false; else if (src[i] === '/' && !clase) break;
+            i++;
+          }
+          i++;
+          continue;
+        }
+      }
+      if (c === '{') d++;
+      else if (c === '}') { if (anidado && !d) { i++; return; } d--; }
+      i++;
+    }
+  }
+  codigo(false);
   return r;
 }
 // Textos ya traducidos: los diccionarios web/i18n/*.json.
 const dirDic = path.join(__dirname, '../../web/i18n');
 const yaEn = {};
-for (const f of fs.readdirSync(dirDic).filter((x) => x.endsWith('.json'))) Object.assign(yaEn, JSON.parse(fs.readFileSync(path.join(dirDic, f), 'utf8')));
+for (const f of fs.readdirSync(dirDic).filter((x) => x.startsWith('en_') && x.endsWith('.json'))) Object.assign(yaEn, JSON.parse(fs.readFileSync(path.join(dirDic, f), 'utf8')));
 const res = {};
 for (const a of archivos) {
   let src = fs.readFileSync(a, 'utf8');

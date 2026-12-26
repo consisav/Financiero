@@ -271,7 +271,7 @@
                 ${extranjera ? `<label class="campo"><span>Tipo de cambio</span><input type="number" step="any" min="0" name="cambio" value="${esc(p.cambio || ctx.moneda(cb.moneda_id)?.cambio || '')}"></label>` : '<span></span>'}
                 <label class="campo bg-c3"><span>Descripción</span><input name="descripcion" value="${esc(p.descripcion)}" maxlength="120" placeholder="Se agrega antes de «PAGO FACTURA …»"></label>
                 <div class="bg-opciones bg-c3">
-                  <label class="pc-check"><input type="checkbox" name="agrupar" ${p.agrupar ? 'checked' : ''}> Un ${esc(cfg.pago)} por proveedor</label>
+                  <label class="pc-check"><input type="checkbox" name="agrupar" ${p.agrupar ? 'checked' : ''}> ${cfg.pago === 'transferencia' ? 'Una' : 'Un'} ${esc(cfg.pago)} por proveedor</label>
                   <label class="pc-check"><input type="checkbox" name="partida" ${p.partida ? 'checked' : ''}> Generar partida contable</label>
                 </div>
               </div>

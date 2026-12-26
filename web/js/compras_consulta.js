@@ -433,6 +433,7 @@
       for (let c = 1; c <= ultima; c += 1) tg.getCell(c).border = { top: { style: 'medium', color: { argb: azul } } };
       if (!det) ws.autoFilter = { from: { row: 7, column: 1 }, to: { row: 7, column: ultima } };
 
+      window.IDIOMA?.libro?.(wb);
       const buf = await wb.xlsx.writeBuffer();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));

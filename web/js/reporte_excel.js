@@ -146,6 +146,7 @@
     wb.creator = 'Financiero CONSISAV';
     [cfg, ...(cfg.hojas || [])].forEach((h) => hoja(wb, h, M));
 
+    window.IDIOMA?.libro?.(wb);
     const buf = await wb.xlsx.writeBuffer();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));

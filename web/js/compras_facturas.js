@@ -883,7 +883,7 @@
     async function elegirIngreso() {
       if (!ingresosLibres.length) return window.FIN.aviso('No hay ingresos de órdenes de compra pendientes de convertir en compra');
       const prov = (id) => proveedores.find((p) => p.id === id)?.nombre_comercial || '';
-      const id = await window.LOV({ titulo: 'Ingresos sin compra', columnas: ['Ingreso', 'Orden', 'Proveedor', 'Documento', 'Fecha', 'Valor'],
+      const id = await window.LOV({ titulo: 'Ingresos sin compra', columnas: ['Ingreso', 'N.º orden', 'Proveedor', 'Documento', 'Fecha', 'Valor'],
         filas: ingresosLibres.map((i) => ({ id: i.id, celdas: [i.numero, i.ordenes_compra?.numero || '', prov(i.proveedor_id), [i.serie, i.documento].filter(Boolean).join('-'), fmt.fechaDia(i.fecha_ingreso), fmt.monto(i.ingreso_lineas.reduce((t, l) => t + Number(l.cantidad) * Number(l.costo_unitario), 0) - Number(i.valor_descuento))] })) });
       if (!id) return;
       const i = ingresosLibres.find((x) => x.id === id);

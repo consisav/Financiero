@@ -556,7 +556,7 @@
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab tg-cab"><h2>Ingresos <small>${ingresos.length}</small></h2>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Ingreso, orden, documento, proveedor…" value="${esc(buscar)}" aria-label="Buscar ingresos"></label></header>
-        <div class="ta-tabla"><table><thead><tr><th class="num">Ingreso</th><th>Fecha</th><th>Orden</th><th>Proveedor</th><th>Documento</th><th class="num">Valor total</th><th>Compra</th><th>Estado</th></tr></thead>
+        <div class="ta-tabla"><table><thead><tr><th class="num">Ingreso</th><th>Fecha</th><th>N.º orden</th><th>Proveedor</th><th>Documento</th><th class="num">Valor total</th><th>Compra</th><th>Estado</th></tr></thead>
           <tbody>${filas.map((i) => `<tr data-ingreso="${i.id}" class="${actual && actual.id === i.id ? 'actual' : ''} ${i.estado === 'ANULADO' ? 'pc-anulada' : ''}" tabindex="0"><td class="num fuerte">${i.numero}</td><td>${esc(fmt.fechaDia(i.fecha_ingreso))}</td><td>${esc(i.ordenes_compra?.numero || '')}</td>
             <td class="ta-desc">${esc(prov(i.proveedor_id)?.nombre_comercial || '')}</td><td>${esc([i.serie, i.documento].filter(Boolean).join('-'))}</td><td class="num">${fmt.monto(i.total)}</td><td>${i.compra_id ? '<span class="pc-tipo">Generada</span>' : '<span class="tk-tenue">—</span>'}</td>
             <td><span class="pc-marca ${i.estado === 'APLICADO' ? 'definitiva' : i.estado === 'ANULADO' ? 'anulada' : 'pendiente'}">${esc(i.estado)}</span></td></tr>`).join('')

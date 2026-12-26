@@ -353,7 +353,7 @@
       [ejercito(y), 'DÍA DEL EJÉRCITO (30 DE JUNIO, DECRETO 19-2018)', false], [`${y}-09-15`, 'DÍA DE LA INDEPENDENCIA', false], [`${y}-10-20`, 'REVOLUCIÓN DE 1944', false], [`${y}-11-01`, 'DÍA DE TODOS LOS SANTOS', false],
       [`${y}-12-24`, 'NOCHEBUENA (MEDIO DÍA)', true], [`${y}-12-25`, 'NAVIDAD', false], [`${y}-12-31`, 'FIN DE AÑO (MEDIO DÍA)', true]];
   }
-  const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'].map((d) => window.IDIOMA?.dia?.(d, d) ?? d);
   window.PANTALLAS['nom-asuetos'] = (cont) => grilla(cont, { titulo: 'Días de asueto', icono: 'ti-calendar-event', tabla: 'nom_asuetos', grupo: 'Nóminas · Mantenimientos', global: true, porAnio: true,
     leer: async (ctx, f) => { const r = await ctx.sb.from('nom_asuetos').select('*').gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('fecha'); if (r.error) throw r.error; return (r.data || []).filter((x) => !x.localidad_id || x.localidad_id === ctx.sel.loc); },
     subtitulo: 'Código de Trabajo art. 127',

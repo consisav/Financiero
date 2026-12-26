@@ -141,7 +141,7 @@
     const quien = (id) => B.ruteros.find((x) => x.id === id)?.nombre || 'Persona';
     const tel = (t) => (/^502\d{8}$/.test(t || '') ? `+502 ${t.slice(3, 7)} ${t.slice(7)}` : `+${t || ''}`);
     const delCel = () => marcajes.filter((m) => !celSel || m.rutero_id === celSel);
-    const en = window.IDIOMA?.ingles === true, TIPO = { ENTRADA: [en ? 'Entry' : 'Entrada', 'aprobada notranslate'], SALIDA: [en ? 'Exit' : 'Salida', 'dr-gl-sal notranslate'] }, tipoDe = (m) => (TIPO[m.tipo] ? `${TIPO[m.tipo][0]} · ` : '');
+    const L3 = window.IDIOMA?.elegir || ((x) => x), TIPO = { ENTRADA: [L3('Entrada', 'Entry', 'Kommen'), 'aprobada notranslate'], SALIDA: [L3('Salida', 'Exit', 'Gehen'), 'dr-gl-sal notranslate'] }, tipoDe = (m) => (TIPO[m.tipo] ? `${TIPO[m.tipo][0]} · ` : '');
     const BOTONES = '<button type="button" class="boton primario-sm" data-accion="marcar" data-tipo="ENTRADA"><i class="ti ti-login-2" aria-hidden="true"></i> Marcar entrada</button><button type="button" class="boton secundario-sm" data-accion="marcar" data-tipo="SALIDA"><i class="ti ti-logout-2" aria-hidden="true"></i> Marcar salida</button>';
     function filtrosMarcajes() {
       ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>`, `<button type="button" class="boton secundario-sm" data-accion="viajes"><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver a los viajes</button>${enCelular ? BOTONES : '<button type="button" class="boton secundario-sm" data-accion="actualizar"><i class="ti ti-refresh" aria-hidden="true"></i> Actualizar</button>'}`);

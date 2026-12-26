@@ -176,7 +176,7 @@
           <button type="button" class="boton secundario-sm" data-accion="aplicar" title="Pone este % en todas las órdenes visibles y recalcula su valor"><i class="ti ti-percentage" aria-hidden="true"></i> Aplicar a todas</button>
           <button type="button" class="boton secundario-sm" data-accion="marcar"><i class="ti ti-checks" aria-hidden="true"></i> Marcar todas</button><button type="button" class="boton secundario-sm" data-accion="desmarcar"><i class="ti ti-square" aria-hidden="true"></i> Desmarcar</button>
           <span class="co-sucio" data-sucio>${hayCambios() ? '<i class="ti ti-alert-circle" aria-hidden="true"></i> Hay cambios sin guardar' : ''}</span></div>`}
-        <div class="co-tabla pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>Orden</th><th>Cliente · equipo</th><th>Factura</th><th class="num">Total orden</th><th class="co-c">Documentos</th><th class="num">% comisión</th><th class="num">Valor Q</th><th class="co-c">Pagar</th></tr></thead>
+        <div class="co-tabla pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>N.º orden</th><th>Cliente · equipo</th><th>Factura</th><th class="num">Total orden</th><th class="co-c">Documentos</th><th class="num">% comisión</th><th class="num">Valor Q</th><th class="co-c">Pagar</th></tr></thead>
         <tbody>${gs.map((g) => { const pg = g.os.filter((o) => o._pagar); return `<tr class="co-grupo"><td colspan="3"><i class="ti ti-user" aria-hidden="true"></i> ${x(g.nombre)} <small>${g.os.length} ${g.os.length === 1 ? 'orden' : 'órdenes'} · a pagar ${q(sum(pg.map(valorDe)))}</small></td><td class="num">${fmt.monto(sum(g.os.map((o) => num(o.total))))}</td><td></td><td></td><td class="num">${fmt.monto(sum(g.os.map(valorDe)))}</td><td class="co-c">${pg.length}</td></tr>${g.os.map(fila).join('')}`; }).join('')
           || '<tr><td colspan="8" class="tk-vacio">Sin órdenes con esos parámetros.</td></tr>'}</tbody>
         <tfoot><tr><td colspan="3">Totales · ${vs.length} ${vs.length === 1 ? 'orden' : 'órdenes'}</td><td class="num">${fmt.monto(tot)}</td><td></td><td></td><td class="num">${fmt.monto(com)}</td><td class="co-c">${pag.length}</td></tr>
@@ -452,7 +452,7 @@
       const c = S.corte, [fa, ha] = fechaHora(c?.aprobado_en);
       return { titulo: 'Comisiones por órdenes de trabajo', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Comisiones', archivo: 'comisiones_ordenes_trabajo',
         parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, c ? `Corte ${c.numero} · ${c.estado}${c.aprobado_por ? ` por ${c.aprobado_por} el ${fa} ${ha}` : ''}` : `Mostrar: ${MOSTRAR.find(([k]) => k === f.mostrar)[1]}`],
-        columnas: [col('Orden', 'texto', 10), col('Fecha', 'texto', 11), col('Cliente', 'texto', 34), col('Factura', 'texto', 24), col('Total orden', 'monto', 13), col('% comisión', 'numero', 10), col('Comisión', 'monto', 12), col('Pagar', 'texto', 7)],
+        columnas: [col('N.º orden', 'texto', 10), col('Fecha', 'texto', 11), col('Cliente', 'texto', 34), col('Factura', 'texto', 24), col('Total orden', 'monto', 13), col('% comisión', 'numero', 10), col('Comisión', 'monto', 12), col('Pagar', 'texto', 7)],
         filas };
     };
 

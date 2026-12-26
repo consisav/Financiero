@@ -242,6 +242,8 @@
       </header>
       ${html}</body></html>`);
     v.document.close();
+    // En inglés o alemán el reporte sale en ese idioma; los documentos con valor legal (opciones.original) quedan en español.
+    if (!opciones.original) window.IDIOMA?.documento?.(v.document);
     // Logo y nombre de la empresa (la elegida en pantalla o la del usuario); luego se imprime.
     (async () => {
       const sb = window.FIN.sb;

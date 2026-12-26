@@ -123,7 +123,7 @@
         { enableHighAccuracy: alta, timeout: espera, maximumAge: 15000 });
     });
   }
-  const DIAS = [['LUN', 'Lun'], ['MAR', 'Mar'], ['MIE', 'Mié'], ['JUE', 'Jue'], ['VIE', 'Vie'], ['SAB', 'Sáb'], ['DOM', 'Dom']];
+  const DIAS = [['LUN', 'Lun'], ['MAR', 'Mar'], ['MIE', 'Mié'], ['JUE', 'Jue'], ['VIE', 'Vie'], ['SAB', 'Sáb'], ['DOM', 'Dom']].map(([k, t]) => [k, window.IDIOMA?.dia?.(k, t) ?? t]);
   const diaDe = (fecha) => ['DOM', 'LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB'][new Date(`${fecha}T12:00:00`).getDay()];
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
   function salida(formato, cfg, graficas = []) {

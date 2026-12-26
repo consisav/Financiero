@@ -61,7 +61,7 @@
     abrir('modulos', 'Módulos', `<div class="mb-modulos">${modulos().map((m) => `<a data-color="${m.color}" class="${m.id === r.m ? 'actual' : ''}" ${m.enlace ? `href="${esc(m.enlace)}" target="_blank" rel="noopener"` : `href="#/${m.id}"`}><span class="mb-mod-i">${ico(m.icono)}</span><span>${esc(m.corto || m.nombre)}</span></a>`).join('')}</div>`);
   }
   function verBuscar() {
-    const D = window.I18N_EN || {}, en = (s) => (s && D[s] ? ` ${D[s]}` : ''); // en inglés también se busca por el nombre traducido
+    const D = window.IDIOMA?.dic?.() || {}, en = (s) => (s && D[s] ? ` ${D[s]}` : ''); // en otro idioma también se busca por el nombre traducido
     const todo = modulos().filter((m) => !m.enlace).flatMap((m) => gruposDe(m).flatMap((g) => pantallasDe(m, g.id).map((p) => ({ m, g, p, t: plano(`${p.nombre} ${m.nombre} ${m.corto} ${g.nombre} ${p.descripcion || ''}${en(p.nombre)}${en(m.nombre)}${en(g.nombre)}`), n: plano(p.nombre + en(p.nombre)) }))));
     const h = abrir('buscar', 'Buscar una opción', '<label class="mb-buscar">' + ico('ti-search') + '<input type="search" placeholder="Ej. clientes, kardex, planilla" aria-label="Buscar una opción" autocomplete="off"></label><div class="mb-lista" data-r></div>'); if (!h) return;
     const inp = h.querySelector('input'), sal = h.querySelector('[data-r]');
@@ -77,7 +77,7 @@
     const idiomas = [...document.querySelectorAll('.superior .idiomas button')], sel = document.querySelector('.superior .empresa-activa select');
     const h = abrir('cuenta', 'Mi cuenta', `<div class="mb-quien"><span class="avatar">${esc($('avatar')?.textContent)}</span><span><b>${esc($('quien-nombre')?.textContent)}</b><small>${esc($('quien-rol')?.textContent)}</small></span></div>
       ${sel ? `<label class="mb-campo">Empresa<select data-empresa-mb>${sel.innerHTML}</select></label>` : `<p class="mb-campo">Empresa<b>${esc(document.querySelector('.marca-texto b')?.textContent || '')}</b></p>`}
-      ${idiomas.length ? `<div class="mb-campo">Idioma<div class="mb-idiomas">${idiomas.map((b, i) => `<button type="button" data-idioma-mb="${i}" aria-pressed="${b.getAttribute('aria-pressed') === 'true' || b.classList.contains('activo')}">${b.innerHTML}</button>`).join('')}</div></div>` : ''}
+      ${idiomas.length ? `<div class="mb-campo">Idioma<div class="mb-idiomas notranslate">${idiomas.map((b, i) => `<button type="button" data-idioma-mb="${i}" aria-pressed="${b.getAttribute('aria-pressed') === 'true' || b.classList.contains('activo')}">${b.innerHTML}</button>`).join('')}</div></div>` : ''}
       <ul>${document.querySelector('#nav-admin:not([hidden])') ? `<li><a class="mb-op" href="#/usuarios"><span class="mb-op-i">${ico('ti-user-cog')}</span><span>Usuarios</span>${ico('ti-chevron-right')}</a></li>` : ''}
       <li><button type="button" class="mb-op" data-clave-mb><span class="mb-op-i">${ico('ti-key')}</span><span>Cambiar mi clave</span>${ico('ti-chevron-right')}</button></li>
       <li><button type="button" class="mb-op salir" data-salir-mb><span class="mb-op-i">${ico('ti-logout')}</span><span>Cerrar sesión</span></button></li></ul>`); if (!h) return;

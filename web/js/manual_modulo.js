@@ -5,7 +5,7 @@
 (function () {
   const { esc } = window.UI;
   const { MANUAL_IDIOMA: MI } = window;
-  let dicManual = null; // diccionario en inglés del módulo abierto (null en español)
+  let dicManual = null; // diccionario (inglés o alemán) del módulo abierto (null en español)
   const tx = (s) => MI.texto(s, dicManual);
   // Tablas de ejemplo por módulo (pocas filas, de la localidad del usuario cuando la tabla la tiene).
   const TABLAS = {
@@ -149,7 +149,7 @@
     return v;
   }
   // En inglés, los valores de reserva («un cliente del catálogo») y los meses también se traducen.
-  const valoresIdioma = (v) => (MI.en() ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'mes' ? new Date().toLocaleDateString('en-US', { month: 'long' }) : /^(el|la|un|una) [a-z]/.test(String(x)) ? tx(x) : x])) : v);
+  const valoresIdioma = (v) => (MI.en() ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'mes' ? new Date().toLocaleDateString(MI.elegir('es-GT', 'en-US', 'de-DE'), { month: 'long' }) : /^(el|la|un|una) [a-z]/.test(String(x)) ? tx(x) : x])) : v);
   const llenar = (t, v) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
   // Tabla de ejemplo de una guía ({ columnas, filas, totales }) con los datos de la empresa en sus celdas.
   const tablaEj = (x, v) => (x?.columnas?.length ? { titulo: '', columnas: x.columnas.map((t) => llenar(t, v)), filas: (x.filas || []).map((f) => f.map((t) => llenar(t, v))), totales: x.totales ? x.totales.map((t) => llenar(t, v)) : null } : { titulo: '', columnas: [], filas: [] });
@@ -177,7 +177,7 @@
     // Introducción: portada, contenido, conceptos, información actual y buenas prácticas.
     ctx = { sec: 'intro', sub: 'Presentación del módulo', op: 'intro|inicio', opNombre: 'Inicio' };
     const port = esc0.find((x) => x.tipo === 'portada');
-    dia({ tipo: 'portada', titulo: port?.titulo || `Módulo ${m.nombre}`, subtitulo: port?.subtitulo || m.descripcion || '', nota: `${MI.en() ? "Option-by-option manual with examples from" : "Manual opción por opción con ejemplos de"} ${v.empresa} · ${v.organizacion}` }, 'Portada');
+    dia({ tipo: 'portada', titulo: port?.titulo || `Módulo ${m.nombre}`, subtitulo: port?.subtitulo || m.descripcion || '', nota: `${MI.elegir('Manual opción por opción con ejemplos de', 'Option-by-option manual with examples from', 'Handbuch, Option für Option, mit Beispielen von')} ${v.empresa} · ${v.organizacion}` }, 'Portada');
     dia({ tipo: 'indice', titulo: 'Contenido', puntos: estructura.map((g) => `${g.grupo}: ${[...g.subgrupos.flatMap((s) => s.pantallas.map((p) => p.nombre)), ...g.opciones].filter((x, i, a) => a.indexOf(x) === i).join(', ')}`) }, 'Contenido');
     const conceptos = esc0.filter((x) => x.tipo === 'concepto');
     ctx = { sec: 'intro', sub: 'Conceptos', op: 'intro|conceptos', opNombre: 'Conceptos del módulo' };
@@ -376,7 +376,7 @@
     const tablaElem = s.elementos?.length ? `<div class="mm-tabla mm-elementos"><table><thead><tr>${['Elemento', 'Tipo', 'Ejemplo', 'Para qué sirve'].map((c) => `<th>${esc(tx(c))}</th>`).join('')}</tr></thead><tbody>${s.elementos.map((f) => f.grupo !== undefined ? `<tr class="mm-grupo"><td colspan="4">${esc(f.grupo)}</td></tr>` : `<tr><td><b>${esc(f[0])}</b></td><td class="mm-tipo-el">${esc(f[1] || '')}</td><td class="mm-valor">${esc(f[2] || '')}</td><td>${esc(f[3] || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
     const tablaPar = s.parametros?.length ? `<div class="mm-tabla mm-parametros"><table><thead><tr>${['Parámetro', 'Valores posibles', 'Por omisión', 'Efecto'].map((c) => `<th>${esc(tx(c))}</th>`).join('')}</tr></thead><tbody>${s.parametros.map(([a, b, c, d2]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b || '')}</td><td class="mm-valor">${esc(c || '')}</td><td>${esc(d2 || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
     // Preguntas frecuentes: desplegables (abiertas al imprimir; la primera abierta en el visor).
-    const faq = s.faq?.length ? `<div class="mm-faq">${s.faq.map((x, k) => `<details ${estado.imprimiendo || k === 0 ? 'open' : ''}><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p>${x.pantalla && x.pantalla !== s.pantalla && !estado.imprimiendo && estado.mapa?.op[x.pantalla] ? `<button type="button" class="mm-faq-ir" data-ir="${estado.mapa.op[x.pantalla].paginas[0]}"><i class="ti ti-arrow-right" aria-hidden="true"></i> ${MI.en() ? 'See the option' : 'Ver la opción'} «${esc(estado.mapa.op[x.pantalla].nombre)}» ${MI.en() ? 'in the manual' : 'en el manual'}</button>` : ''}</details>`).join('')}</div>` : '';
+    const faq = s.faq?.length ? `<div class="mm-faq">${s.faq.map((x, k) => `<details ${estado.imprimiendo || k === 0 ? 'open' : ''}><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p>${x.pantalla && x.pantalla !== s.pantalla && !estado.imprimiendo && estado.mapa?.op[x.pantalla] ? `<button type="button" class="mm-faq-ir" data-ir="${estado.mapa.op[x.pantalla].paginas[0]}"><i class="ti ti-arrow-right" aria-hidden="true"></i> ${MI.elegir('Ver la opción', 'See the option', 'Option')} «${esc(estado.mapa.op[x.pantalla].nombre)}» ${MI.elegir('en el manual', 'in the manual', 'im Handbuch ansehen')}</button>` : ''}</details>`).join('')}</div>` : '';
     // Gráfica de ejemplo del reporte: barras horizontales finas con su valor (un solo color, texto en tinta normal).
     const fmt = (n, u) => `${u === 'Q' ? 'Q ' : ''}${Number(n).toLocaleString('es-GT', { minimumFractionDigits: u === 'Q' ? 2 : 0, maximumFractionDigits: 2 })}${u && u !== 'Q' ? ` ${u}` : ''}`;
     const maxG = s.grafica?.series?.length ? Math.max(...s.grafica.series.map(([, n]) => Math.abs(n)), 1) : 1;
@@ -396,7 +396,7 @@
           ${voz}
           ${s.datosDe ? `<div data-ejemplo><p class="mm-vista-nota"><i class="ti ti-loader-2 mm-gira" aria-hidden="true"></i> ${esc(tx('Tomando los datos de la empresa…'))}</p></div>` : ''}
           ${s.pantalla && !estado.imprimiendo ? irPantalla(s.pantalla, estado.m) : ''}
-          ${s.vista ? `<figure class="mm-vista-fig"><figcaption><i class="ti ti-photo" aria-hidden="true"></i> ${MI.en() ? `«${esc(s.titulo)}» screen with the information of ${esc(estado.v?.empresa || 'the company')}` : `Pantalla «${esc(s.titulo)}» con la información de ${esc(estado.v?.empresa || 'la empresa')}`}</figcaption>${estado.imprimiendo ? `<p class="mm-vista-nota">${esc(tx('La pantalla en vivo se ve en el visor del manual.'))}</p>` : `<div class="mm-vista" data-vista="${esc(s.vista)}" inert></div>`}</figure>` : ''}
+          ${s.vista ? `<figure class="mm-vista-fig"><figcaption><i class="ti ti-photo" aria-hidden="true"></i> ${MI.elegir(`Pantalla «${esc(s.titulo)}» con la información de ${esc(estado.v?.empresa || 'la empresa')}`, `«${esc(s.titulo)}» screen with the information of ${esc(estado.v?.empresa || 'the company')}`, `Bildschirm «${esc(s.titulo)}» mit den Daten von ${esc(estado.v?.empresa || 'dem Unternehmen')}`)}</figcaption>${estado.imprimiendo ? `<p class="mm-vista-nota">${esc(tx('La pantalla en vivo se ve en el visor del manual.'))}</p>` : `<div class="mm-vista" data-vista="${esc(s.vista)}" inert></div>`}</figure>` : ''}
         </div>
         <footer>${s.nota ? `<span class="mm-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(s.nota)}</span>` : '<span></span>'}<span>${esc(tx(estado.m.corto))} · ${n} / ${total}</span></footer>
       </article>`;
@@ -476,7 +476,7 @@
     const res = estado.resultados = buscar(q);
     estado.sel = Math.min(estado.sel || 0, Math.max(0, res.length - 1));
     caja.hidden = false;
-    caja.innerHTML = `<div class="mm-res-cab">${MI.en() ? (res.length ? `${res.length === 40 ? 'First 40' : res.length} result(s) for «${esc(q)}» · Enter opens the selected one · ↑↓ to move` : `No results for «${esc(q)}». Try another word or fewer words.`) : res.length ? `${res.length === 40 ? 'Primeros 40' : res.length} resultado(s) para «${esc(q)}» · Enter abre el elegido · ↑↓ para moverte` : `Sin resultados para «${esc(q)}». Prueba con otra palabra o menos palabras.`}</div>
+    caja.innerHTML = `<div class="mm-res-cab">${window.IDIOMA?.aleman ? (res.length ? `${res.length === 40 ? 'Die ersten 40' : res.length} Ergebnis(se) für «${esc(q)}» · Enter öffnet das ausgewählte · ↑↓ zum Bewegen` : `Keine Ergebnisse für «${esc(q)}». Versuchen Sie es mit einem anderen Wort oder weniger Wörtern.`) : MI.en() ? (res.length ? `${res.length === 40 ? 'First 40' : res.length} result(s) for «${esc(q)}» · Enter opens the selected one · ↑↓ to move` : `No results for «${esc(q)}». Try another word or fewer words.`) : res.length ? `${res.length === 40 ? 'Primeros 40' : res.length} resultado(s) para «${esc(q)}» · Enter abre el elegido · ↑↓ para moverte` : `Sin resultados para «${esc(q)}». Prueba con otra palabra o menos palabras.`}</div>
       ${res.map((r, j) => `<button type="button" data-res="${r.k}" class="${j === estado.sel ? 'sel' : ''}"><span class="mm-res-ruta">${esc(r.ruta)}</span><b>${r.titulo}</b><small>${r.trozo}</small></button>`).join('')}`;
     caja.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
   }
@@ -519,7 +519,7 @@
     o.paginas.forEach((k) => { const nombre = String(ds[k].pag || '').replace(/ \d+\/\d+$/, ''); const u = pestanas[pestanas.length - 1]; if (u && u.nombre === nombre) u.ks.push(k); else pestanas.push({ nombre, ks: [k] }); });
     const menu = mapa.secs.map((x) => `<div class="mm-menu-item">
         <button type="button" class="mm-menu-boton ${x.id === s.sec ? 'actual' : ''}" data-sec="${esc(x.id)}" aria-expanded="false"><i class="ti ${esc(x.icono)}" aria-hidden="true"></i>${esc(tx(x.nombre))}<i class="ti ti-chevron-down flecha" aria-hidden="true"></i></button>
-        <div class="mm-panel" hidden>${x.subs.map((sb) => `${x.subs.length > 1 || sb.nombre !== 'General' ? `<h6>${esc(sb.nombre)}</h6>` : ''}${sb.ops.map((k) => { const op = mapa.op[k]; return `<button type="button" data-ir="${op.paginas[0]}" class="${k === s.op ? 'on' : ''}"><span>${esc(op.nombre)}</span><small>${op.paginas.length} ${MI.en() ? 'pg.' : 'pág.'}</small></button>`; }).join('')}`).join('')}</div>
+        <div class="mm-panel" hidden>${x.subs.map((sb) => `${x.subs.length > 1 || sb.nombre !== 'General' ? `<h6>${esc(sb.nombre)}</h6>` : ''}${sb.ops.map((k) => { const op = mapa.op[k]; return `<button type="button" data-ir="${op.paginas[0]}" class="${k === s.op ? 'on' : ''}"><span>${esc(op.nombre)}</span><small>${op.paginas.length} ${MI.elegir('pág.', 'pg.', 'S.')}</small></button>`; }).join('')}`).join('')}</div>
       </div>`).join('');
     fondo.innerHTML = `<div class="mm-visor" role="dialog" aria-modal="true" aria-label="${esc(manual.titulo)}">
         <div class="mm-barra">
@@ -535,7 +535,7 @@
         <div class="mm-migas"><i class="ti ti-map-pin" aria-hidden="true"></i> ${esc(tx(m.corto))} › ${esc(tx(sec?.nombre || ''))}${s.sub && s.sub !== 'General' ? ` › ${esc(s.sub)}` : ''} › <b>${esc(o.nombre)}</b></div>
         ${pestanas.length > 1 ? `<div class="mm-pestanas" role="tablist">${pestanas.map((t) => { const on = t.ks.includes(i); return `<button type="button" role="tab" aria-selected="${on}" data-ir="${on ? i : t.ks[0]}" class="${on ? 'on' : ''}"><i class="ti ${TIPO_ICONO[ds[t.ks[0]].tipo] || 'ti-point'}" aria-hidden="true"></i>${esc(t.nombre)}${t.ks.length > 1 ? ` <small>${on ? `${t.ks.indexOf(i) + 1}/${t.ks.length}` : `(${t.ks.length})`}</small>` : ''}</button>`; }).join('')}</div>` : ''}
         <div class="mm-escena">${diapositiva(s, i + 1, ds.length)}
-          <div class="mm-nav"><button type="button" class="boton secundario-sm" data-ir="${i - 1}" ${i ? '' : 'disabled'}><i class="ti ti-chevron-left" aria-hidden="true"></i> Anterior</button><span><b>${esc(o.nombre)}</b> · ${MI.en() ? `page ${enOp + 1} of ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} of ${ds.length}` : `página ${enOp + 1} de ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} de ${ds.length}`}</span><button type="button" class="boton primario-sm" data-ir="${i + 1}" ${i < ds.length - 1 ? '' : 'disabled'}>Siguiente <i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>
+          <div class="mm-nav"><button type="button" class="boton secundario-sm" data-ir="${i - 1}" ${i ? '' : 'disabled'}><i class="ti ti-chevron-left" aria-hidden="true"></i> Anterior</button><span><b>${esc(o.nombre)}</b> · ${MI.elegir(`página ${enOp + 1} de ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} de ${ds.length}`, `page ${enOp + 1} of ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} of ${ds.length}`, `Seite ${enOp + 1} von ${o.paginas.length} &nbsp;|&nbsp; ${i + 1} von ${ds.length}`)}</span><button type="button" class="boton primario-sm" data-ir="${i + 1}" ${i < ds.length - 1 ? '' : 'disabled'}>Siguiente <i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>
         </div>
         <p class="mm-estado" data-estado></p>
       </div>`;
@@ -560,7 +560,7 @@
     const paginas = manual.diapositivas.filter((s) => !s.datosDe).map((s, k, xs) => diapositiva(s, k + 1, xs.length)).join('');
     estado.imprimiendo = false;
     estado.i = guardado;
-    v.document.write(`<!doctype html><html lang="${MI.en() ? 'en' : 'es'}"><head><meta charset="utf-8"><title>${esc(manual.titulo)}</title>
+    v.document.write(`<!doctype html><html lang="${MI.elegir('es', 'en', 'de')}"><head><meta charset="utf-8"><title>${esc(manual.titulo)}</title>
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
       <style>@page{size:A4 landscape;margin:10mm}body{font:14px/1.45 Arial,sans-serif;color:#111;margin:0}
       .mm-dia{page-break-after:always;height:180mm;display:flex;flex-direction:column;border:1px solid #c9d6e6;border-radius:10px;padding:14mm 16mm;box-sizing:border-box;margin-bottom:8mm}

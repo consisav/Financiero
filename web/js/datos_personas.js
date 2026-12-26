@@ -638,6 +638,7 @@
       const tg = ws.getRow(9 + datos.length);
       tg.getCell(2).value = `Total: ${datos.length.toLocaleString('es-GT')} personas (${filas.filter((p) => p.activo).length.toLocaleString('es-GT')} activas)`; tg.font = { bold: true };
       ws.autoFilter = { from: { row: 7, column: 1 }, to: { row: 7, column: ultima } };
+      window.IDIOMA?.libro?.(wb);
       const buf = await wb.xlsx.writeBuffer();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));

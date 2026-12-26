@@ -199,7 +199,7 @@
     const b = r.datos._b, d = { ...inicial(r.tipo, b), ...r.datos, _fecha: r.fecha };
     return `<section class="doc"><p class="em">${esc([b.hospital, b.hnit && `NIT ${b.hnit}`, b.hdir].filter(Boolean).join(' · '))}</p><div class="dh"><b>${esc(DOCS[r.tipo].t.toUpperCase())}${r.tipo === 'CONSENTIMIENTO_ESPECIFICO' ? ` · ${esc(d.clase)}` : ''}</b><span>${r.numero ? `No. ${r.numero}` : ''}${r.estado === 'ANULADO' ? ' <span class="an">ANULADO</span>' : ''}</span></div>${TEXTO[r.tipo](d, b)}${CON_MEDICO.includes(r.tipo) ? `<p class="lf">${esc(b.lugar)}, ${esc(larga(r.fecha))}.</p>${firmas(d, b, cajaMedico(d.dmed ?? b.medico, d.dcol ?? b.colegiado))}` : ''}</section>`;
   }
-  const imprimirDocs = (lista, titulo, ctx) => imprimir(titulo, `${ESTILO}${lista.map(htmlDoc).join('')}`, { orgId: ctx.sel.org, locId: ctx.sel.loc });
+  const imprimirDocs = (lista, titulo, ctx) => imprimir(titulo, `${ESTILO}${lista.map(htmlDoc).join('')}`, { original: true, orgId: ctx.sel.org, locId: ctx.sel.loc });
 
   async function datosEmpresa(ctx) {
     const e = (await ctx.sb.from('localidades').select('*').eq('id', ctx.sel.loc).maybeSingle()).data || {};
