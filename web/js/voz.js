@@ -114,5 +114,27 @@
     return { preguntar, decir, hablar, cerrar, get cerrado() { return cerrado; } };
   }
 
-  window.VOZ = { conversacion, norm, mejor, parecido, numero, fechaDicha, si };
+  // Dictado en un cuadro de texto: agrega lo dicho a lo que ya está escrito y se detiene solo tras unos segundos de silencio.
+  //   const d = VOZ.dictado(textarea, { max, alCambiar, alEstado(escuchando, aviso) }); d.alternar(); await d.detener(); d.cancelar(); d.activo
+  //   Es null si el navegador no reconoce la voz.
+  function dictado(caja, { max = Infinity, silencio = 6000, alCambiar = () => {}, alEstado = () => {} } = {}) {
+    const Reco = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Reco) return null;
+    const AVISO = { 'not-allowed': 'Permite el micrófono en el navegador para dictar.', 'service-not-allowed': 'Este navegador no permite dictar. Usa Edge o Chrome.', 'audio-capture': 'No se encontró un micrófono.', network: 'No hay conexión para reconocer la voz.', 'no-speech': 'No se escuchó nada. Inténtalo de nuevo.', 'language-not-supported': 'Este navegador no reconoce el español.' };
+    let reco = null, reloj = null, esperan = [], aviso = '';
+    const unir = (a, b) => { const x = b.replace(/\s+/g, ' ').trim(); if (!x) return a; return !a.trim() || /[.!?]\s*$/.test(a) ? `${a.trimEnd()}${a.trim() ? ' ' : ''}${x[0].toUpperCase()}${x.slice(1)}` : `${a.trimEnd()} ${x}`; };
+    const parar = () => { try { reco?.stop(); } catch { /* ya terminó */ } };
+    const contar = () => { clearTimeout(reloj); reloj = setTimeout(parar, silencio); };
+    function empezar() {
+      if (reco) return; const r = new Reco(), base = caja.value; reco = r; aviso = ''; let dicho = false;
+      r.lang = 'es-GT'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = !/Android/i.test(navigator.userAgent); // en Android la escucha continua repite frases
+      r.onresult = (e) => { if (reco !== r) return; const t = unir(base, [...e.results].map((x) => x[0].transcript).join(' ')); dicho = true; caja.value = t.slice(0, max); if (t.length > max) { aviso = `El mensaje llegó al máximo de ${max} letras.`; parar(); } alCambiar(); contar(); };
+      r.onerror = (e) => { if (e.error !== 'aborted' && !(e.error === 'no-speech' && dicho)) aviso = AVISO[e.error] || 'No se pudo dictar. Inténtalo de nuevo.'; };
+      r.onend = () => { if (reco !== r) return; clearTimeout(reloj); reco = null; caja.readOnly = false; alEstado(false, aviso || (dicho ? '' : AVISO['no-speech'])); esperan.splice(0).forEach((ok) => ok()); };
+      try { r.start(); caja.readOnly = true; alEstado(true, ''); contar(); } catch { reco = null; alEstado(false, 'No se pudo dictar. Inténtalo de nuevo.'); }
+    }
+    return { alternar: () => (reco ? parar() : empezar()), detener: () => (reco ? new Promise((ok) => { esperan.push(ok); setTimeout(ok, 3000); parar(); }) : Promise.resolve()),
+      cancelar: () => { const r = reco; reco = null; clearTimeout(reloj); caja.readOnly = false; esperan.splice(0).forEach((ok) => ok()); try { r?.abort(); } catch { /* ya terminó */ } }, get activo() { return !!reco; } };
+  }
+
+  window.VOZ = { conversacion, dictado, norm, mejor, parecido, numero, fechaDicha, si };
 })();

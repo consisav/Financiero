@@ -9,16 +9,16 @@
   window.PANTALLAS['dr-mensajes'] = function (cont) {
     const ctx = abrir(cont, 'Mensajes a pilotos', 'ti-message-exclamation', 'dm-p'), { sb } = ctx;
     const f = { desde: D.hoy(), hasta: D.hoy() };
-    let B = null, viajes = [], cels = [], vistos = [], msj = [], push = { listo: false, personas: [] }, elegidos = new Set(), prioridad = 'EMERGENCIA', reloj = null, turno = 0, enviando = false, conocidos = null, revisado = 0;
+    let B = null, viajes = [], cels = [], vistos = [], msj = [], push = { listo: false, personas: [] }, elegidos = new Set(), prioridad = 'EMERGENCIA', reloj = null, turno = 0, enviando = false, conocidos = null, revisado = 0, voz = null;
     async function iniciar() { if (await ctx.cargarBase()) await cargar(); }
     async function cargar() {
-      clearInterval(reloj); const mio = ++turno; elegidos = new Set(); conocidos = null;
+      clearInterval(reloj); voz?.cancelar(); voz = null; const mio = ++turno; elegidos = new Set(); conocidos = null;
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-message-exclamation'); return; }
       try { B = await base(ctx); } catch (e) { ctx.filtros(''); return falta(ctx, e); }
       ctx.filtros(`${rango(f)}<div class="ec-kpis dr-bloq-k"></div>`, EXPORTA);
       try { await leer(); } catch (e) { return falta(ctx, e, FALTA); }
       if (mio !== turno) return; await preparar(); if (mio !== turno) return; pintar();
-      reloj = setInterval(async () => { if (!cont.isConnected || mio !== turno) return clearInterval(reloj); if (document.hidden) return; try { await leer(); if (mio === turno && cont.isConnected) refrescar(); } catch (_) { /* se intenta de nuevo */ } }, 5000);
+      reloj = setInterval(async () => { if (!cont.isConnected || mio !== turno) { if (!cont.isConnected) voz?.cancelar(); return clearInterval(reloj); } if (document.hidden) return; try { await leer(); if (mio === turno && cont.isConnected) refrescar(); } catch (_) { /* se intenta de nuevo */ } }, 5000);
     }
     async function leer() {
       const loc = ctx.sel.loc, si = (r) => { if (r.error) throw r.error; return r.data || []; };
@@ -57,12 +57,18 @@
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-cat-c"><div class="dm-g"><form class="dm-esc" novalidate>
           <div class="dm-pri" role="radiogroup" aria-label="Prioridad">${[['EMERGENCIA', 'ti-alert-triangle', 'Emergencia', 'Pantalla roja, suena hasta que lo lea'], ['NORMAL', 'ti-message', 'Aviso', 'Suena una vez']].map(([k, i, t, d]) => `<button type="button" role="radio" aria-checked="${prioridad === k}" data-pri="${k}" class="${prioridad === k ? 'si' : ''}"><i class="ti ${i}" aria-hidden="true"></i><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
           <div class="dm-tit"><h3>Para</h3><button type="button" class="dm-enl" data-accion="ruta" hidden></button></div><ul class="dm-per"></ul>
-          <div class="dm-tit"><h3><label for="dm-texto">Mensaje</label></h3><small class="dm-cuenta">0 de ${MAX}</small></div>
+          <div class="dm-tit"><h3><label for="dm-texto">Mensaje</label></h3><small class="dm-cuenta">0 de ${MAX}</small><button type="button" class="dm-voz" data-accion="dictar" aria-pressed="false"></button></div>
           <div class="dm-fra">${FRASES.map(([k, x]) => `<button type="button" data-frase="${esc(x)}" title="${esc(x)}">${esc(k)}</button>`).join('')}</div>
           <textarea id="dm-texto" name="texto" rows="3" maxlength="${MAX}" placeholder="Escribe corto y claro: el piloto puede ir manejando"></textarea>
-          <p class="modal-error tk-error" role="alert"></p><button type="submit" class="boton primario-sm dm-env"></button>${ctx.admin ? (push.listo ? '' : '<p class="tk-tenue dm-n">Los avisos con el celular bloqueado aún no funcionan: falta el script 646 o la función «avisar-pilotos» en Supabase.</p>') : '<p class="tk-tenue">Solo un administrador puede enviar mensajes.</p>'}</form>
+          <p class="dm-dic" role="status"></p><p class="modal-error tk-error" role="alert"></p><button type="submit" class="boton primario-sm dm-env"></button>${ctx.admin ? (push.listo ? '' : '<p class="tk-tenue dm-n">Los avisos con el celular bloqueado aún no funcionan: falta el script 646 o la función «avisar-pilotos» en Supabase.</p>') : '<p class="tk-tenue">Solo un administrador puede enviar mensajes.</p>'}</form>
         <section class="dm-his"></section></div></div>`;
-      refrescar();
+      voz = window.VOZ?.dictado(ctx.pDet.querySelector('[name=texto]'), { max: MAX, alCambiar: contar, alEstado: (on, nota) => { pintarVoz(on, nota); if (!on && cont.isConnected && !nota) ctx.pDet.querySelector('.dm-env')?.focus(); } }) || null;
+      pintarVoz(false, ''); refrescar();
+    }
+    function pintarVoz(on, nota) {
+      const b = ctx.pDet.querySelector('.dm-voz'), p = ctx.pDet.querySelector('.dm-dic'); if (!b) return;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.innerHTML = `<i class="ti ${on ? 'ti-player-stop' : 'ti-microphone'}" aria-hidden="true"></i> ${on ? 'Terminar' : 'Dictar'}`;
+      p.textContent = on ? 'Escuchando… habla con claridad. Se detiene solo cuando dejas de hablar.' : nota || ''; p.classList.toggle('on', on);
     }
     function refrescar() {
       pintarPersonas(); const n = (fn) => msj.filter(fn).length, vig = (m) => !m.anulado_en, sin = n((m) => vig(m) && !m.leido_en), ll = n((m) => vig(m) && m.respuesta === 'LLÁMENME');
@@ -73,7 +79,10 @@
       const l2 = h.querySelector('.dr-lista'); l2.scrollTop = y; const g = ctx.pDet.querySelector('.dm-g'); g.style.height = innerWidth > 1100 ? `${Math.max(440, innerHeight - g.getBoundingClientRect().top - 42)}px` : '';
     }
     async function enviar(form) {
-      const er = form.querySelector('.modal-error'), tx = form.elements.texto, texto = tx.value.trim(); er.textContent = ''; if (enviando) return;
+      const er = form.querySelector('.modal-error'), tx = form.elements.texto; er.textContent = ''; if (enviando) return;
+      // Lo dictado se revisa antes de enviarlo: el primer clic solo termina de escuchar.
+      if (voz?.activo) { await voz.detener(); if (cont.isConnected && tx.value.trim()) pintarVoz(false, 'Revisa lo que dictaste y presiona Enviar.'); return; }
+      const texto = tx.value.trim();
       if (!elegidos.size) { er.textContent = 'Elige a quién le envías el mensaje.'; form.querySelector('.dm-per input')?.focus(); return; }
       if (!texto) { er.textContent = 'Escribe el mensaje o elige una frase.'; tx.focus(); return; }
       enviando = true; boton(); const ids = [...elegidos];
@@ -81,7 +90,7 @@
         const { error } = await sb.rpc('dr_mensaje_enviar', { p_localidad: ctx.sel.loc, p_ruteros: ids, p_texto: texto, p_prioridad: prioridad }); if (error) { er.textContent = /PGRST202/.test(error.code) ? FALTA : err(error); return; }
         const bloq = ids.some(conAviso) ? await avisar({ accion: 'avisar', localidad: ctx.sel.loc }) : { ok: true };
         const fuera = ids.filter((id) => conexion(id)[0] !== 'ok').length; aviso(!bloq || bloq.sin_avisar?.length ? 'Mensaje enviado, pero falló la notificación: si no lo lee, llámalo o usa «Avisar de nuevo»' : fuera ? `Mensaje enviado. ${fuera === 1 ? 'Una persona no está conectada' : `${fuera} personas no están conectadas`}: llámala${fuera === 1 ? '' : 's'} o usa WhatsApp` : 'Mensaje enviado');
-        tx.value = ''; contar(); elegidos = new Set(); if (f.hasta < D.hoy()) { f.hasta = D.hoy(); const h = ctx.pFil.querySelector('[name=hasta]'); if (h) h.value = f.hasta; }
+        tx.value = ''; contar(); pintarVoz(false, ''); elegidos = new Set(); if (f.hasta < D.hoy()) { f.hasta = D.hoy(); const h = ctx.pFil.querySelector('[name=hasta]'); if (h) h.value = f.hasta; }
         try { await leer(); } catch (_) { /* se actualiza en segundos */ }
       } catch (e) { er.textContent = err(e); } finally { enviando = false; if (cont.isConnected) refrescar(); }
     }
@@ -97,10 +106,11 @@
     cont.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('.dm-esc') && ctx.admin) enviar(e.target); });
     cont.addEventListener('click', async (e) => {
       const p = e.target.closest('[data-pri]'); if (p) { prioridad = p.dataset.pri; ctx.pDet.querySelectorAll('[data-pri]').forEach((b) => { b.classList.toggle('si', b === p); b.setAttribute('aria-checked', String(b === p)); }); return boton(); }
-      const fr = e.target.closest('[data-frase]'); if (fr) { const tx = ctx.pDet.querySelector('[name=texto]'); tx.value = fr.dataset.frase; contar(); tx.focus(); return; }
+      const fr = e.target.closest('[data-frase]'); if (fr) { voz?.cancelar(); pintarVoz(false, ''); const tx = ctx.pDet.querySelector('[name=texto]'); tx.value = fr.dataset.frase; contar(); tx.focus(); return; }
       const rp = e.target.closest('[data-avisar]'); if (rp) { rp.disabled = true; const id = Number(rp.dataset.avisar), d = await avisar({ accion: 'avisar', localidad: ctx.sel.loc, mensaje: id }); aviso(d?.avisados?.includes(id) ? 'Aviso repetido en su celular' : d && !d.sin_avisar?.length ? 'Espera unos segundos antes de repetirlo' : 'No se pudo avisar: llámalo o usa WhatsApp'); rp.disabled = false; return; }
       const an = e.target.closest('[data-anular]'); if (an) { an.disabled = true; const { error } = await sb.rpc('dr_mensaje_anular', { p_id: Number(an.dataset.anular) }); aviso(error ? err(error) : 'Mensaje anulado: ya no aparece en el celular'); try { await leer(); } catch (_) { /* se actualiza en segundos */ } return refrescar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
+      if (a === 'dictar') { ctx.pDet.querySelector('.dm-esc .tk-error').textContent = ''; if (voz) return voz.alternar(); return pintarVoz(false, 'Este navegador no reconoce la voz. Usa Edge o Chrome.'); }
       if (a === 'ruta') { const r = enRuta(), todos = r.every((x) => elegidos.has(x.id)); r.forEach((x) => (todos ? elegidos.delete(x.id) : elegidos.add(x.id))); return pintarPersonas(); }
       if (a === 'pdf' || a === 'excel') exportar(a === 'pdf' ? 'PDF' : 'EXCEL');
     });
