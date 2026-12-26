@@ -175,7 +175,7 @@
   // ---------------- Catálogo genérico: lista + ficha ----------------
   // op: { titulo, icono, tabla, ayuda, orden, campos: [{ k, t, tipo, req, max, opciones(B, x), ancho, def, ayuda }], columnas: [[titulo, fn(x, B)]],
   //       Sin bloques, se presenta en paletas: tarjeta(x, B) da [segunda línea, dato a la derecha]; grupos: [{ k, t, icono, color, de: [tipos] }] filtran con un clic y, con tablero: true, van uno por columna;
-  //       todos: nombre del filtro que muestra todo; mapa: true pone el mapa (extraFicha) en su propia paleta con los campos de la sección que lleva mapa: true.
+  //       todos: nombre del filtro que muestra todo; mapa: true pone el mapa (extraFicha) en su propia paleta con los campos de la sección que lleva mapa: true; apilado: true pone los registros arriba (maestro) y la ficha debajo (detalle).
   //       bloques: true pone la lista arriba a todo lo ancho y la ficha debajo: franja con los datos clave (resumen(x)) y los botones, y las secciones en 3 columnas (cols: 2 campos por fila, ancho: 2 columnas); con mapa, este va en la tercera columna.
   //       script: { n, campo } oculta los campos con n: true mientras falte ese script; tipo 'multi': varias casillas (columna de arreglo).
   //       buscar(x, B), nuevo(B), antes(datos, B) (valida/ajusta), extraFicha(x, B, ed), alPintar(ctx, x, B), acciones(x, B, ed) }
@@ -230,14 +230,14 @@
       const pasos = [['lista', 'Lista', 'ti-list'], ...(secs.length ? secs.map((g, i) => [`s${i}`, g.corto, g.icono]) : [['s0', 'Ficha', 'ti-edit']]), ...(op.mapa ? [['mapa', 'Mapa', 'ti-map-2']] : [])];
       if (!x) paso = 'lista';
       const grupo = (g, i, dentro) => `<section class="dct-sec" data-p="s${i}"><h4><i class="ti ${g.icono}" aria-hidden="true"></i> ${g.t}</h4><div class="dct-g4">${dentro}</div></section>`;
-      ctx.pDet.innerHTML = `<div class="den dct${op.mapa ? ' dct-m' : ''}" data-ver="${paso}">
+      ctx.pDet.innerHTML = `<div class="den dct${op.mapa ? ' dct-m' : ''}${op.apilado ? ' dct-v' : ''}" data-ver="${paso}">
         <nav class="den-pasos" style="--n:${pasos.length}" aria-label="Secciones del catálogo">${pasos.map(([k, t, ic]) => `<button type="button" data-paso="${k}" aria-current="${k === paso ? 'step' : 'false'}" ${x || k === 'lista' ? '' : 'disabled'}><i class="ti ${ic}" aria-hidden="true"></i><span>${t}</span></button>`).join('')}</nav>
         <section class="den-p dct-lista">${op.mapa ? '' : `<p class="dct-guia"><i class="ti ti-info-circle" aria-hidden="true"></i><span>${op.ayuda}</span></p>`}
           <div class="dct-chips" role="group" aria-label="Filtrar por tipo"></div><div class="dct-reg"></div></section>
         ${x ? `<form class="dr-ficha dct-ficha" novalidate>
           ${op.mapa ? `<section class="den-p dct-mapa" data-p="mapa"><h3 class="den-h"><i class="ti ti-map-2" aria-hidden="true"></i> Ubicación en el mapa <i class="ti ti-info-circle dct-i" role="img" tabindex="0" aria-label="${esc(op.ayuda)}" title="${esc(op.ayuda)}"></i></h3>
             <div class="dct-g4">${delMapa.campos.map((k) => campo(op.campos.find((c) => c.k === k), x)).join('')}</div><div class="dct-lienzo">${op.extraFicha(x, B, puede, nuevo)}</div></section>` : ''}
-          <section class="den-p dct-datos"><header class="den-quien"><b><i class="ti ${op.icono}" aria-hidden="true"></i></b><span><strong>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(x.nombre)}</strong><small>${nuevo ? 'Llena los datos y guarda' : esc(x.codigo)}</small></span>${nuevo ? '' : `<span class="dr-chip${activo(x) ? '' : ' dr-chip-inactivo'}">${activo(x) ? 'ACTIVO' : 'INACTIVO'}</span>`}</header>
+          <section class="den-p dct-datos"${op.apilado && x.color ? ` style="--c:${esc(x.color)}"` : ''}><header class="den-quien"><b><i class="ti ${op.icono}" aria-hidden="true"></i></b><span><strong>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(x.nombre)}</strong><small>${nuevo ? 'Llena los datos y guarda' : esc(x.codigo)}</small></span>${nuevo ? '' : `<span class="dr-chip${activo(x) ? '' : ' dr-chip-inactivo'}">${activo(x) ? 'ACTIVO' : 'INACTIVO'}</span>`}</header>
             ${secs.length ? secs.map((g, i) => grupo(g, i, g.campos.map((k) => campo(op.campos.find((c) => c.k === k), x)).join(''))).join('') : `<div class="dct-campos" data-p="s0">${op.campos.map((c) => campo(c, x)).join('')}</div>`}
             <p class="modal-error tk-error" role="alert"></p>
             ${puede ? `<div class="dct-acc">${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : '<button type="button" class="boton secundario-sm" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>'}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}</section></form>`
@@ -426,7 +426,7 @@
     return { filas, faltan };
   }
   window.PANTALLAS['dr-zonas'] = (cont) => catalogo(cont, {
-    titulo: 'Zonas y sectores', singular: 'zona', icono: 'ti-map-2', tabla: 'dr_zonas',
+    titulo: 'Zonas y sectores', singular: 'zona', icono: 'ti-map-2', tabla: 'dr_zonas', apilado: true,
     todos: 'Zonas', tarjeta: (x, B) => [[nomDepto(B, x.departamento_id), nomMuni(B, x.municipio_id), x.zonas].filter(Boolean).join(' · ')],
     ayuda: 'Divide el territorio de distribución por departamento, municipio y zonas (p. ej. Guatemala · Mixco · zonas 1, 4 y 7). Las rutas y los puntos de entrega se agrupan por zona.',
     columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Zona', (x) => `<span class="dr-color" style="--c:${esc(x.color)}"></span>${esc(x.nombre)}`], ['Departamento', (x, B) => esc(nomDepto(B, x.departamento_id))], ['Municipio', (x, B) => esc(nomMuni(B, x.municipio_id))], ['Zonas', (x) => esc(x.zonas || '')]],
