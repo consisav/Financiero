@@ -114,7 +114,10 @@
     function pintarLista() {
       const vs = visibles(), acargo = new Set(); D.asig.forEach((a) => a.lineas.forEach((l) => { if (respondeEn(a, l, hoy)) acargo.add(l.activo_id); }));
       const vivos = B.activos.filter((a) => a.estado !== 'DADO DE BAJA'), venc = D.asig.filter((a) => porVencer(a, hoy)).length, con = vivos.filter((a) => acargo.has(a.id)).length;
-      cont.querySelector('[data-lista]').innerHTML = `<div class="ec-kpis af-k3">${kpi('Asignados', con, 'ec-fin')}${kpi('Sin asignar', vivos.length - con)}${kpi('Vencen en 30 días', venc, venc ? 'ec-alerta' : '')}</div>
+      const dA = (t, xs) => A.detActivos(B, t, xs, A.kFecha(hoy)), dc = window.DETALLE.col, xv = D.asig.filter((a) => porVencer(a, hoy)), delAsig = (a) => B.activos.filter((x) => a.lineas.some((l) => l.activo_id === x.id));
+      const dV = venc ? () => ({ titulo: 'Vencen en 30 días', columnas: [dc('No.'), dc('Responsable'), dc('Unidad organizacional'), dc('Fecha final'), dc('Activos', 'numero')], total: [`Total (${venc})`, '', '', '', sum(xv.map((a) => a.lineas.length))],
+        filas: xv.map((a) => ({ valores: [String(a.numero), a.nombre, unidadDe(D, a), fmt.fechaDia(a.fecha_final), a.lineas.length], det: dA(`Asignación ${a.numero} · ${a.nombre}`, delAsig(a)) })) }) : null;
+      cont.querySelector('[data-lista]').innerHTML = `<div class="ec-kpis af-k3">${kpi('Asignados', con, 'ec-fin', dA('Asignados', vivos.filter((a) => acargo.has(a.id))))}${kpi('Sin asignar', vivos.length - con, '', dA('Sin asignar', vivos.filter((a) => !acargo.has(a.id))))}${kpi('Vencen en 30 días', venc, venc ? 'ec-alerta' : '', dV)}</div>
         <div class="pc-lineas"><table><thead><tr><th>No.</th><th>Responsable</th><th>Período</th><th class="num">Activos</th><th>Estado</th></tr></thead><tbody>
         ${vs.map((a) => `<tr data-reg="${a.id}" class="${!N && a === actual ? 'af-sel' : ''}"><td class="fuerte">${a.numero}</td><td>${esc(a.nombre)}<small>${esc(a.empleado_id ? unidadDe(D, a) : 'Toda la unidad')}</small></td><td>${fmt.fechaDia(a.fecha_inicial)}<small>${a.fecha_final ? `al ${fmt.fechaDia(a.fecha_final)}` : 'Indefinido'}</small></td><td class="num">${a.lineas.length}</td><td>${chapa(estadoDe(a, hoy))}</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Sin asignaciones con esos filtros.</td></tr>'}</tbody></table></div>`;
     }

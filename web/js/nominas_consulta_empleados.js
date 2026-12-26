@@ -78,15 +78,17 @@
     function pintarMaestro() {
       const filas = visibles(), act = filas.filter((e) => e.estado === 'ACTIVO');
       const planilla = sum(act.map(total));
+      const A = window.DETALLE.attr, sinIgss = act.filter((e) => !e.igss_afiliacion), sinPer = filas.filter((e) => !e.persona_id);
+      const det = (t, xs, nota) => A(xs.length && N.detEmpleados(B, t, xs, [['Unidad organizacional', 'texto', (e) => deptoTxt(B, e.departamento_id)], N.dm('Salario', 'salario_base'), N.dm('Bonificación', 'bonificacion'), ['Total mensual', 'monto', total]], { nota }));
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Empleados <small>${filas.length}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>${act.length}</b> activos</span>
-            <span class="ta-total"><b>${q(planilla)}</b> planilla mensual</span>
-            <span class="ta-total"><b>${q(act.length ? planilla / act.length : 0)}</b> promedio</span>
-            <span class="ta-total sin"><b>${filas.filter((e) => e.estado === 'ACTIVO' && !e.igss_afiliacion).length}</b> sin afiliación IGSS</span>
-            <span class="ta-total sin"><b>${filas.filter((e) => !e.persona_id).length}</b> sin persona</span>
+            <span class="ta-total"${det('Empleados activos', act)}><b>${act.length}</b> activos</span>
+            <span class="ta-total"${det('Planilla mensual', act)}><b>${q(planilla)}</b> planilla mensual</span>
+            <span class="ta-total"${det('Planilla mensual', act, `Promedio: total ÷ ${act.length} empleado(s) = ${q(act.length ? planilla / act.length : 0)}`)}><b>${q(act.length ? planilla / act.length : 0)}</b> promedio</span>
+            <span class="ta-total sin"${det('Sin afiliación IGSS', sinIgss)}><b>${filas.filter((e) => e.estado === 'ACTIVO' && !e.igss_afiliacion).length}</b> sin afiliación IGSS</span>
+            <span class="ta-total sin"${det('Sin persona', sinPer)}><b>${filas.filter((e) => !e.persona_id).length}</b> sin persona</span>
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Código, nombre, DPI, NIT, IGSS, puesto…" value="${esc(f.buscar)}" aria-label="Buscar empleados"></label>
         </header>
@@ -155,7 +157,7 @@
               <div><dt>Antigüedad</dt><dd>${esc(antiguedad(e) || '—')}</dd></div>
               <div><dt>Salario</dt><dd>${q(e.salario_base)}</dd></div>
               <div><dt>Bonificación</dt><dd>${q(e.bonificacion)}</dd></div>
-              <div><dt>Total mensual</dt><dd><b>${q(total(e))}</b></dd></div>
+              <div${window.DETALLE.attr(N.detPartes('Total mensual', [['Salario', '', num(e.salario_base)], ['Bonificación', '', num(e.bonificacion)]], { sub: nombre(e) }))}><dt>Total mensual</dt><dd><b>${q(total(e))}</b></dd></div>
             </dl>
             <div class="tk-titulo-acciones"><a class="boton primario-sm" href="#/nominas/nom-empleados/${e.id}"><i class="ti ti-eye" aria-hidden="true"></i> Ver ficha</a></div>
           </header>
@@ -173,14 +175,14 @@
               <h3 class="ta-col-titulo"><i class="ti ti-list-details" aria-hidden="true"></i> Descuentos y bonificaciones fijas <small>${fijos.length}</small></h3>
               <div class="pc-lineas"><table><thead><tr><th>Tipo</th><th>Código</th><th>Concepto</th><th class="num">Valor</th><th>Estado</th></tr></thead>
                 <tbody>${fijos.map((x) => `<tr class="${x.suspender ? 'pc-anulada' : ''}"><td><span class="pc-tipo">${x.c.tipo === 'INGRESO' ? 'bonificación' : 'descuento'}</span></td><td class="fuerte">${esc(x.c.codigo || '')}</td><td class="cc-nombre">${esc(x.c.nombre || '')}</td><td class="num">${esc(montoFijo(x))}</td><td>${x.suspender ? '<span class="pc-marca anulada">Suspendido</span>' : '<span class="pc-marca aprobada">Vigente</span>'}</td></tr>`).join('') || filasVacias(5, 'Sin descuentos ni bonificaciones fijas.')}</tbody></table></div>
-              <h3 class="ta-col-titulo"><i class="ti ti-cash-banknote" aria-hidden="true"></i> Préstamos y anticipos <small>${d.prestamos.length}</small>${vivos.length ? ` <span class="pc-marca definitiva">Saldo ${q(sum(vivos.map((x) => num(x.saldo))))}</span>` : ''}</h3>
+              <h3 class="ta-col-titulo"><i class="ti ti-cash-banknote" aria-hidden="true"></i> Préstamos y anticipos <small>${d.prestamos.length}</small>${vivos.length ? ` <span class="pc-marca definitiva"${window.DETALLE.attr(N.detPrestamos(B, 'Saldo de préstamos', vivos))}>Saldo ${q(sum(vivos.map((x) => num(x.saldo))))}</span>` : ''}</h3>
               <div class="pc-lineas"><table><thead><tr><th>Fecha</th><th>Tipo</th><th class="num">Monto</th><th class="num">Cuota</th><th class="num">Saldo</th><th>Estado</th></tr></thead>
                 <tbody>${d.prestamos.map((x) => `<tr><td>${esc(fmt.fechaDia(x.fecha))}</td><td>${esc(x.tipo || '')}</td><td class="num">${fmt.monto(x.monto)}</td><td class="num">${fmt.monto(x.cuota)}</td><td class="num fuerte">${fmt.monto(x.saldo)}</td><td>${marca(x.estado || '')}</td></tr>`).join('') || filasVacias(6, 'Sin préstamos ni anticipos.')}</tbody></table></div>
             </section>
             <section class="cb-bloque cq-lineas">
               <h3 class="ta-col-titulo"><i class="ti ti-file-dollar" aria-hidden="true"></i> Últimas planillas <small>${d.lineas.length}</small></h3>
               <div class="pc-lineas"><table><thead><tr><th class="num">Planilla</th><th>Tipo</th><th>Período</th><th class="num">Ingresos</th><th class="num">Descuentos</th><th class="num">Líquido</th></tr></thead>
-                <tbody>${d.lineas.map((x) => { const p = P(x.planilla_id); return `<tr><td class="num fuerte">${p.numero || ''}</td><td>${esc(p.tipo || '')}</td><td>${p.mes ? `${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª q.` : ''}` : ''}</td><td class="num">${fmt.monto(x.total_ingresos)}</td><td class="num">${fmt.monto(x.total_descuentos)}</td><td class="num fuerte">${fmt.monto(x.liquido)}</td></tr>`; }).join('') || filasVacias(6, 'Aún no aparece en planillas.')}</tbody></table></div>
+                <tbody>${d.lineas.map((x) => { const p = P(x.planilla_id); return `<tr${window.DETALLE.attr(N.detLinea(B, x, p.id ? p : null))}><td class="num fuerte">${p.numero || ''}</td><td>${esc(p.tipo || '')}</td><td>${p.mes ? `${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª q.` : ''}` : ''}</td><td class="num">${fmt.monto(x.total_ingresos)}</td><td class="num">${fmt.monto(x.total_descuentos)}</td><td class="num fuerte">${fmt.monto(x.liquido)}</td></tr>`; }).join('') || filasVacias(6, 'Aún no aparece en planillas.')}</tbody></table></div>
               <h3 class="ta-col-titulo"><i class="ti ti-user-edit" aria-hidden="true"></i> Acciones de personal <small>${d.acciones.length}</small></h3>
               <div class="pc-lineas"><table><thead><tr><th class="num">No.</th><th>Tipo</th><th>Vigencia</th><th>Motivo</th><th>Estado</th></tr></thead>
                 <tbody>${d.acciones.map((x) => `<tr><td class="num">${x.numero}</td><td>${esc(x.tipo)}</td><td>${esc(fmt.fechaDia(x.fecha_vigencia))}</td><td class="cc-nombre">${esc(x.motivo || '')}</td><td>${marca(x.estado)}</td></tr>`).join('') || filasVacias(5, 'Sin acciones de personal.')}</tbody></table></div>

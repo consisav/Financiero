@@ -61,8 +61,8 @@
     const { sb } = ctx;
     const h = new Date();
     const f = { desde: `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-01`, hasta: fmt.hoy(), mostrar: 'FACTURADAS', pct: Number(localStorage.getItem('fin-com-ot-pct') || 0) || 0,
-      corteId: null, tipoId: null, fechaPago: fmt.hoy(), formaPago: 'TRANSFERENCIA', tab: 'DESCUENTO', definitivo: false };
-    const S = { B: null, ordenes: [], ok: true, ok419: true, facturas: new Map(), cortes: [], corte: null, tipos: [], ops: [], planilla: null, lineas: [], corteSucio: false, partidaNum: null };
+      corteId: null, tipoId: null, fechaPago: fmt.hoy(), formaPago: 'TRANSFERENCIA', tab: 'DESCUENTO' };
+    const S = { B: null, ordenes: [], ok: true, ok419: true, facturas: new Map(), cortes: [], corte: null, tipos: [], ops: [], planilla: null, lineas: [], corteSucio: false, pol: null };
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -76,7 +76,7 @@
       const ids = [...new Set(S.ordenes.map((y) => y.factura_venta_id).filter(Boolean))];
       S.facturas = new Map();
       if (ids.length) { const r = await sb.from('facturas_venta').select('id, serie, numero_dte, autorizacion, fecha_emision, total, estado').in('id', ids); (r.data || []).forEach((y) => S.facturas.set(y.id, y)); }
-      S.cortes = []; S.tipos = []; S.corte = null; S.planilla = null; S.lineas = []; S.ops = []; S.corteSucio = false; S.partidaNum = null;
+      S.cortes = []; S.tipos = []; S.corte = null; S.planilla = null; S.lineas = []; S.ops = []; S.corteSucio = false; S.pol = null;
       if (S.ok419) {
         const [c, t] = await Promise.all([
           sb.from('nom_ot_comision_cortes').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }),
@@ -89,7 +89,7 @@
           if (S.corte.planilla_id) {
             const [p, l] = await Promise.all([sb.from('nom_planillas').select('*').eq('id', S.corte.planilla_id).maybeSingle(), sb.from('nom_planilla_lineas').select('*').eq('planilla_id', S.corte.planilla_id).order('id')]);
             S.planilla = p.data || null; S.lineas = l.data || [];
-            if (S.planilla?.partida_id) S.partidaNum = (await sb.from('partidas').select('numero').eq('id', S.planilla.partida_id).maybeSingle()).data?.numero ?? null;
+            if (S.planilla) S.pol = await window.NOM_POLIZA.leer(ctx, S.planilla);
             if (S.planilla) { f.fechaPago = S.planilla.fecha_pago || f.fechaPago; f.formaPago = S.planilla.forma_pago || f.formaPago; }
           }
         }
@@ -150,6 +150,10 @@
           : '<span class="co-tile vacio"><i class="ti ti-paperclip" aria-hidden="true"></i> Sin autorización firmada</span>'}</div>`;
     }
 
+    // Las órdenes que forman un total; cada una se abre en sus materiales y servicios.
+    const detOrdenes = (t, os) => (os.length ? N.detLista(t, os, [['N.º orden', 'texto', (o) => nro(o.numero)], ['Fecha', 'texto', (o) => fmt.fechaDia(o.fecha_ingreso)], ['Cliente', 'texto', (o) => o.cliente_nombre || ''], ['Técnico', 'texto', (o) => nombre(emp(o.tecnico_id))], ['Total orden', 'monto', (o) => num(o.total)], ['% comisión', 'numero', pctDe], ['Comisión', 'monto', valorDe]], { sub: `${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, det: N.detOrden }) : null);
+    const valorFact = (o) => num(o.fel_monto || S.facturas.get(o.factura_venta_id)?.total || o.total);
+    const detFacturas = (os) => (os.length ? N.detLista('Facturado (certificado)', os, [['Factura', 'texto', (o) => factTxt(o).t], ['Fecha', 'texto', (o) => factTxt(o).s], ['N.º orden', 'texto', (o) => nro(o.numero)], ['Cliente', 'texto', (o) => o.cliente_nombre || ''], ['Facturado', 'monto', valorFact]], { det: (o) => (o.factura_venta_id ? window.DETALLE.doc.venta(o.factura_venta_id) : N.detOrden(o)) }) : null);
     function pintar() {
       const vs = visibles(), gs = grupos(vs), dis = bloqueado() ? 'disabled' : '';
       const tot = sum(vs.map((o) => num(o.total))), com = sum(vs.map(valorDe));
@@ -161,7 +165,7 @@
           <td><b class="ot-nro">${nro(o.numero)}</b><small class="texto-suave">${esc(fmt.fechaDia(o.fecha_ingreso))}</small></td>
           <td><b>${x(o.cliente_nombre)}</b><small class="texto-suave">${x([o.equipo, t2 ? `con ${t2}` : ''].filter(Boolean).join(' · '))}</small></td>
           <td>${x(ft.t)}<small class="texto-suave">${x(ft.s)}</small></td>
-          <td class="num">${fmt.monto(o.total)}</td>
+          <td class="num"${window.DETALLE.attr(N.detOrden(o))}>${fmt.monto(o.total)}</td>
           <td class="co-docs"><button type="button" class="co-doc" data-ver="orden" title="${o.adj_firmada ? 'Ver la orden firmada por el cliente' : 'Abrir la orden de trabajo'}"><i class="ti ti-file-text" aria-hidden="true"></i> Orden</button>
             ${ft.ok || o.adj_factura ? '<button type="button" class="co-doc fac" data-ver="factura" title="Ver la factura"><i class="ti ti-file-invoice" aria-hidden="true"></i> Factura</button>' : ft.pend ? '<button type="button" class="co-doc pend" data-ver="factura" title="Abrir la factura (aún sin certificar)"><i class="ti ti-clock" aria-hidden="true"></i> Por certificar</button>' : '<span class="co-doc no"><i class="ti ti-file-off" aria-hidden="true"></i> Sin factura</span>'}</td>
           <td class="num"><input type="number" step="0.01" min="0" max="100" class="num co-pct" data-c="pct" value="${pctDe(o).toFixed(2)}" aria-label="Porcentaje de comisión" ${dis}></td>
@@ -171,16 +175,16 @@
       ctx.pDet.innerHTML = `<div class="co-wrap"><div class="co-main">
         ${S.ok ? (S.ok419 ? '' : `<p class="tk-aviso">${AVISO419}</p>`) : `<p class="tk-aviso">${AVISO}</p>`}
         ${banda()}
-        <div class="ec-kpis co-kpis">${kpi('Órdenes', vs.length)}${kpi('Total órdenes', q(tot))}${kpi('Facturado (certificado)', q(fact))}${kpi('Comisión total', q(com))}${kpi('Marcadas para pagar', pag.length, 'co-v')}${kpi('Comisión a pagar', q(comPag), 'co-v')}</div>
+        <div class="ec-kpis co-kpis">${kpi('Órdenes', vs.length, '', detOrdenes('Órdenes', vs))}${kpi('Total órdenes', q(tot), '', detOrdenes('Total órdenes', vs))}${kpi('Facturado (certificado)', q(fact), '', detFacturas(vs.filter((o) => factTxt(o).ok)))}${kpi('Comisión total', q(com), '', detOrdenes('Comisión total', vs))}${kpi('Marcadas para pagar', pag.length, 'co-v', detOrdenes('Marcadas para pagar', pag))}${kpi('Comisión a pagar', q(comPag), 'co-v', detOrdenes('Comisión a pagar', pag))}</div>
         ${bloqueado() ? (S.corte?.estado === 'APROBADO' ? '<p class="co-nota"><i class="ti ti-lock" aria-hidden="true"></i> Corte aprobado: el %, el valor y la casilla quedan bloqueados. Para cambiarlos, «Revertir aprobación» (solo si su nómina no está aprobada ni pagada).</p>' : '') : `<div class="co-barra"><span>% general</span><input type="number" step="0.01" min="0" max="100" class="num" name="pct_general" value="${num(f.pct).toFixed(2)}" aria-label="Porcentaje general">
           <button type="button" class="boton secundario-sm" data-accion="aplicar" title="Pone este % en todas las órdenes visibles y recalcula su valor"><i class="ti ti-percentage" aria-hidden="true"></i> Aplicar a todas</button>
           <button type="button" class="boton secundario-sm" data-accion="marcar"><i class="ti ti-checks" aria-hidden="true"></i> Marcar todas</button><button type="button" class="boton secundario-sm" data-accion="desmarcar"><i class="ti ti-square" aria-hidden="true"></i> Desmarcar</button>
           <span class="co-sucio" data-sucio>${hayCambios() ? '<i class="ti ti-alert-circle" aria-hidden="true"></i> Hay cambios sin guardar' : ''}</span></div>`}
         <div class="co-tabla pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>N.º orden</th><th>Cliente · equipo</th><th>Factura</th><th class="num">Total orden</th><th class="co-c">Documentos</th><th class="num">% comisión</th><th class="num">Valor Q</th><th class="co-c">Pagar</th></tr></thead>
-        <tbody>${gs.map((g) => { const pg = g.os.filter((o) => o._pagar); return `<tr class="co-grupo"><td colspan="3"><i class="ti ti-user" aria-hidden="true"></i> ${x(g.nombre)} <small>${g.os.length} ${g.os.length === 1 ? 'orden' : 'órdenes'} · a pagar ${q(sum(pg.map(valorDe)))}</small></td><td class="num">${fmt.monto(sum(g.os.map((o) => num(o.total))))}</td><td></td><td></td><td class="num">${fmt.monto(sum(g.os.map(valorDe)))}</td><td class="co-c">${pg.length}</td></tr>${g.os.map(fila).join('')}`; }).join('')
+        <tbody>${gs.map((g) => { const pg = g.os.filter((o) => o._pagar); return `<tr class="co-grupo"${window.DETALLE.attr(detOrdenes(g.nombre, g.os))}><td colspan="3"><i class="ti ti-user" aria-hidden="true"></i> ${x(g.nombre)} <small>${g.os.length} ${g.os.length === 1 ? 'orden' : 'órdenes'} · a pagar ${q(sum(pg.map(valorDe)))}</small></td><td class="num">${fmt.monto(sum(g.os.map((o) => num(o.total))))}</td><td></td><td></td><td class="num">${fmt.monto(sum(g.os.map(valorDe)))}</td><td class="co-c">${pg.length}</td></tr>${g.os.map(fila).join('')}`; }).join('')
           || '<tr><td colspan="8" class="tk-vacio">Sin órdenes con esos parámetros.</td></tr>'}</tbody>
-        <tfoot><tr><td colspan="3">Totales · ${vs.length} ${vs.length === 1 ? 'orden' : 'órdenes'}</td><td class="num">${fmt.monto(tot)}</td><td></td><td></td><td class="num">${fmt.monto(com)}</td><td class="co-c">${pag.length}</td></tr>
-          <tr class="co-tpag"><td colspan="3">Marcadas para pagar · ${pag.length} ${pag.length === 1 ? 'orden' : 'órdenes'}</td><td class="num">${fmt.monto(totPag)}</td><td></td><td></td><td class="num">${fmt.monto(comPag)}</td><td></td></tr></tfoot></table></div>
+        <tfoot><tr${window.DETALLE.attr(detOrdenes('Comisión total', vs))}><td colspan="3">Totales · ${vs.length} ${vs.length === 1 ? 'orden' : 'órdenes'}</td><td class="num">${fmt.monto(tot)}</td><td></td><td></td><td class="num">${fmt.monto(com)}</td><td class="co-c">${pag.length}</td></tr>
+          <tr class="co-tpag"${window.DETALLE.attr(detOrdenes('Marcadas para pagar', pag))}><td colspan="3">Marcadas para pagar · ${pag.length} ${pag.length === 1 ? 'orden' : 'órdenes'}</td><td class="num">${fmt.monto(totPag)}</td><td></td><td></td><td class="num">${fmt.monto(comPag)}</td><td></td></tr></tfoot></table></div>
         ${S.ok419 ? seccionNomina() + seccionParametros() : ''}
       </div>${S.ok419 ? lateral() : ''}</div>`;
     }
@@ -210,13 +214,8 @@
           <button type="button" class="boton co-b co-celeste" data-imp="recibos" ${pVivo && S.lineas.length ? '' : 'disabled'}><i class="ti ti-receipt" aria-hidden="true"></i> Recibos de pago</button>
           <button type="button" class="boton co-b co-celeste" data-imp="excel" ${pVivo && S.lineas.length ? '' : 'disabled'}><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
         </div>
-        <div class="co-caja co-c3"><small>Pago y póliza</small>
-          ${ad && est === 'PAGADA' && !p.partida_id && tipoSel()?.genera_partida !== false ? `<label class="ds-def"><input type="checkbox" name="definitivo" ${f.definitivo ? 'checked' : ''}> Definitivo</label><button type="button" class="boton co-b" data-accion="partida" ${f.definitivo ? '' : 'disabled'}>Generar póliza</button>` : ''}
-          <label class="campo"><span>Transacción</span><input type="text" value="${S.partidaNum ?? ''}" disabled></label>
-          <button type="button" class="boton co-b" data-ir="contabilidad/partidas-contables" ${p?.partida_id ? '' : 'disabled'}>Ir a pólizas</button>
-          <button type="button" class="boton co-b" data-ir="nominas/nom-pago-banco">Cheques y pagos</button>
-          ${est && est !== 'PAGADA' && est !== 'ANULADA' ? '<p class="co-nota">La póliza se genera al pagar la nómina.</p>' : ''}
-        </div></aside>`;
+        <div class="co-c3">${window.NOM_POLIZA.caja(ctx, S.pol, 'Pago y póliza').replace('ds-caja np-caja', 'co-caja np-caja').replace(/class="boton/g, 'class="boton co-b')}
+          <button type="button" class="boton co-b" data-ir="nominas/nom-pago-banco">Cheques y pagos</button></div></aside>`;
     }
 
     function seccionNomina() {
@@ -225,10 +224,12 @@
       const tit = p ? `Nómina de comisiones · nómina ${p.numero} · corte ${S.corte.numero}` : `Nómina de comisiones · corte ${S.corte.numero}`;
       const sub = p ? ` · ${x(tipoSel()?.nombre || '')} · pago ${fmt.fechaDia(p.fecha_pago)} · <span class="pc-marca ${ESTP[p.estado] || ''}">${p.estado}</span>${p.aprobado_por ? ` · aprobada por ${x(p.aprobado_por)}` : ''}` : ' · aún sin generar';
       const t = (k) => sum(ls.map((l) => num(l[k]))), d = (l, k) => num(l.detalle?.[k]);
+      const det = N.detEmpleados(S.B, tit, ls, [['Comisión', 'monto', (l) => d(l, 'comision')], ['Bonificaciones', 'monto', (l) => d(l, 'bonificaciones')], N.dm('Total ingresos', 'total_ingresos'), N.dm('Total descuentos', 'total_descuentos'), N.dm('Líquido', 'liquido')], { det: (l) => N.detLinea(S.B, l, p) });
+      const deLinea = (l) => { const ns = new Set((l.detalle?.ordenes || []).map(String)); return detOrdenes('Comisión', S.ordenes.filter((o) => o.comision_corte_id === S.corte.id && ns.has(String(o.numero)))); };
       return `<section class="co-nom"><div class="co-nom-tit">${tit}<span>${sub}</span></div>
         ${p && p.estado !== 'ANULADA' && ls.length ? `<div class="co-nom-t pc-lineas"><table><thead><tr><th>Emp.</th><th>Nombre</th><th class="num">Órdenes</th><th class="num">Comisión</th><th class="num">Bonificaciones</th><th class="num">Total ingresos</th><th class="num">IGSS</th><th class="num">ISR</th><th class="num">Otros desc.</th><th class="num">Total desc.</th><th class="num">Líquido</th></tr></thead>
-          <tbody>${ls.map((l) => { const e = emp(l.empleado_id); return `<tr><td>${e?.codigo ?? ''}</td><td title="${x(deptoTxt(S.B, l.departamento_id))}">${x(nombre(e))}</td><td class="num">${(l.detalle?.ordenes || []).length}</td><td class="num">${fmt.monto(d(l, 'comision'))}</td><td class="num">${fmt.monto(d(l, 'bonificaciones'))}</td><td class="num">${fmt.monto(l.total_ingresos)}</td><td class="num">${fmt.monto(l.igss_laboral)}</td><td class="num">${fmt.monto(l.isr)}</td><td class="num">${fmt.monto(l.otros_descuentos)}</td><td class="num">${fmt.monto(l.total_descuentos)}</td><td class="num"><b>${fmt.monto(l.liquido)}</b></td></tr>`; }).join('')}</tbody>
-          <tfoot><tr><td colspan="2">Totales (${ls.length})</td><td class="num">${sum(ls.map((l) => (l.detalle?.ordenes || []).length))}</td><td class="num">${fmt.monto(sum(ls.map((l) => d(l, 'comision'))))}</td><td class="num">${fmt.monto(sum(ls.map((l) => d(l, 'bonificaciones'))))}</td><td class="num">${fmt.monto(t('total_ingresos'))}</td><td class="num">${fmt.monto(t('igss_laboral'))}</td><td class="num">${fmt.monto(t('isr'))}</td><td class="num">${fmt.monto(t('otros_descuentos'))}</td><td class="num">${fmt.monto(t('total_descuentos'))}</td><td class="num">${fmt.monto(t('liquido'))}</td></tr></tfoot></table></div>`
+          <tbody>${ls.map((l) => { const e = emp(l.empleado_id); return `<tr${window.DETALLE.attr(N.detLinea(S.B, l, p))}><td>${e?.codigo ?? ''}</td><td title="${x(deptoTxt(S.B, l.departamento_id))}">${x(nombre(e))}</td><td class="num">${(l.detalle?.ordenes || []).length}</td><td class="num"${window.DETALLE.attr(deLinea(l))}>${fmt.monto(d(l, 'comision'))}</td><td class="num">${fmt.monto(d(l, 'bonificaciones'))}</td><td class="num">${fmt.monto(l.total_ingresos)}</td><td class="num">${fmt.monto(l.igss_laboral)}</td><td class="num">${fmt.monto(l.isr)}</td><td class="num">${fmt.monto(l.otros_descuentos)}</td><td class="num">${fmt.monto(l.total_descuentos)}</td><td class="num"><b>${fmt.monto(l.liquido)}</b></td></tr>`; }).join('')}</tbody>
+          <tfoot><tr${window.DETALLE.attr(det)}><td colspan="2">Totales (${ls.length})</td><td class="num">${sum(ls.map((l) => (l.detalle?.ordenes || []).length))}</td><td class="num">${fmt.monto(sum(ls.map((l) => d(l, 'comision'))))}</td><td class="num">${fmt.monto(sum(ls.map((l) => d(l, 'bonificaciones'))))}</td><td class="num">${fmt.monto(t('total_ingresos'))}</td><td class="num">${fmt.monto(t('igss_laboral'))}</td><td class="num">${fmt.monto(t('isr'))}</td><td class="num">${fmt.monto(t('otros_descuentos'))}</td><td class="num">${fmt.monto(t('total_descuentos'))}</td><td class="num">${fmt.monto(t('liquido'))}</td></tr></tfoot></table></div>`
           : `<p class="co-nota">${p?.estado === 'ANULADA' ? `La nómina ${p.numero} se reversó (${x(p.motivo_anulacion || '')}). ` : ''}Elige el tipo de planilla y la fecha de pago y presiona «Generar (recalcular)»: cada técnico recibe una línea con el total de sus comisiones del corte.</p>`}</section>`;
     }
 
@@ -387,6 +388,7 @@
       if (error) return window.FIN.aviso(err(error));
       window.FIN.aviso({ APROBAR: 'Nómina aprobada', PAGAR: 'Pago registrado', ANULAR: 'Nómina reversada' }[a]);
       await cargar();
+      if (a === 'PAGAR') window.NOM_POLIZA.avisar(S.pol);
     }
     function cfgNomina() {
       const p = S.planilla, ls = S.lineas, d = (l, k) => num(l.detalle?.[k]);
@@ -468,7 +470,6 @@
       if (t.name === 'tipo_pla') { f.tipoId = Number(t.value) || null; return cargarOps().then(pintar); }
       if (t.name === 'fecha_pago') { f.fechaPago = t.value; return; }
       if (t.name === 'forma_pago') { f.formaPago = t.value; return; }
-      if (t.name === 'definitivo') { f.definitivo = t.checked; return pintar(); }
       if (t.name === 'agregar_op') return t.value && agregarOp(Number(t.value));
       if (t.dataset.tp) return cambiarTipo(t.dataset.tp, t.type === 'checkbox' ? t.checked : t.value.trim() || null);
       if (t.dataset.opc) { const id = Number(t.closest('tr[data-op]').dataset.op); return cambiarOp(id, t.dataset.opc, t.type === 'checkbox' ? t.checked : Math.max(0, num(t.value))); }
@@ -498,7 +499,6 @@
       if (a === 'ver-aut') return abrirRuta(S.corte.adj_autorizacion);
       if (a === 'generar-nomina') return generarNomina();
       if (['APROBAR', 'PAGAR', 'ANULAR'].includes(a)) return estadoNomina(a);
-      if (a === 'partida') { if (!f.definitivo) return; const { error } = await sb.rpc('nom_generar_partida', { p_id: S.planilla.id }); if (error) return window.FIN.aviso(err(error)); f.definitivo = false; window.FIN.aviso('Póliza generada en Contabilidad'); return cargar(); }
       if (a === 'quitar-op') { const id = Number(ev.target.closest('tr[data-op]').dataset.op); if (confirm('¿Quitar esta operación del tipo de planilla?')) quitarOp(id); return; }
       const vs = visibles();
       if (a === 'recalcular') { vs.forEach((o) => { o._pct = pctDe(o); o._valor = r2(num(o.total) * o._pct / 100); o._sucio = true; }); S.corteSucio = true; pintar(); return window.FIN.aviso('Valores recalculados con su % sobre el total de cada orden: revisa y guarda'); }
@@ -506,6 +506,7 @@
       if (a === 'aplicar') { const p = num(ctx.pDet.querySelector('[name=pct_general]')?.value); f.pct = p; vs.forEach((o) => { o._pct = p; o._valor = r2(num(o.total) * p / 100); o._sucio = true; }); pintar(); return marcarSucio(); }
       if (a === 'marcar' || a === 'desmarcar') { vs.forEach((o) => { if (o._pagar !== (a === 'marcar')) { o._pagar = a === 'marcar'; o._sucio = true; } }); pintar(); return marcarSucio(); }
     });
+    window.NOM_POLIZA.eventos(cont, ctx, () => S.pol, () => cargar());
     iniciar();
   };
 })();

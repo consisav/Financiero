@@ -14,7 +14,7 @@
   const num = (v) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
   const q = (n) => `Q ${fmt.monto(n)}`;
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const GRUPO = 'Contabilidad · Generación de Cierres · Integraciones';
 
   // Tipos de documento que se pueden desglosar, agrupados por módulo.
@@ -83,7 +83,7 @@
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ci-compacto ${agrupado ? 'ci-agrupado' : ''} ${res ? 'ci-res' : ''}">
         <div class="ci-barra">
           <div class="ci-tit"><b>${esc(cfg.titulo)}</b> <span>${esc(cfg.parametros.slice(1, 3).join(' · '))}</span>${op.ayuda ? ` <i class="ti ti-info-circle" title="${esc(op.ayuda)}" aria-label="${esc(op.ayuda)}"></i>` : ''}</div>
-          <div class="ci-kpis">${(cfg.kpis || []).map(([t, v, c]) => `<span class="ci-k ${c || ''}"><small>${esc(t)}</small> <b>${esc(String(v))}</b></span>`).join('')}</div>
+          <div class="ci-kpis">${(cfg.kpis || []).map(([t, v, c, d]) => `<span class="ci-k ${c || ''}"${window.DETALLE.attr(d)}><small>${esc(t)}</small> <b>${esc(String(v))}</b></span>`).join('')}</div>
           ${op.tipos ? `<button type="button" class="ci-modbtn ${f.mods ? 'abierto' : ''}" data-mods aria-expanded="${!!f.mods}"><i class="ti ti-filter" aria-hidden="true"></i> Módulos <b>${f.tipos.size}/${TODOS.length}</b> <i class="ti ti-chevron-down" aria-hidden="true"></i></button>` : ''}
         </div>
         ${cfg.aviso ? `<p class="cp-aviso cp-error"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(cfg.aviso)}</p>` : ''}
@@ -245,6 +245,24 @@
     </fieldset>`;
   }
 
+  // ---------- Detalle de los totales: los movimientos que los forman; cada uno abre su documento (o su póliza) ----------
+  const docDe = (x) => { const d = window.DETALLE.doc, k = { BANCO: 'banco', COMPRA: 'compra', VENTA: 'venta' }[x.o]; return k && x.oi ? d[k](x.oi) : x.p ? d.partida(x.p) : null; };
+  const dMov = (titulo, xs, sub = '', nota = '') => C().detTabla(titulo, ['Tipo', 'Documento', 'Fecha doc.', 'Póliza', 'Cuenta', 'Descripción', '$Debe', '$Haber'], xs.map((x) => ({ valores: [x.t, x.doc, fmt.fechaDia(x.fd), x.pt, x.c, x.desc || '', r2(x.d), r2(x.h)], det: docDe(x) })), { sub, nota });
+  const dPol = (titulo, xs, sub = '', nota = '') => C().detTabla(titulo, ['Póliza', 'Fecha', 'Cuenta', 'Descripción', '$Debe', '$Haber'], xs.map((x) => ({ valores: [`${x.tipo || 'PD'} ${x.mes}-${x.numero}`, fmt.fechaDia(x.fecha), x.c || '', x.descripcion || '', r2(x.debe), r2(x.haber)], det: window.DETALLE.doc.partida(x.id) })), { sub, nota });
+  const nSaldos = (a, s) => `Saldo anterior: ${q(a)} · Saldo actual: ${q(s)}`;
+  // Saldo actual = saldo anterior más el movimiento del período, que abre su lista.
+  const dSaldo = (ini, fin, movs) => C().detTabla('Saldo actual', ['Concepto', '$Valor'], [['Saldo anterior', r2(ini)], { valores: ['Movimiento del período', r2(fin - ini)], det: movs }], { total: ['Saldo actual', r2(fin)] });
+  // Una fila por partida, aunque la cuenta aparezca varias veces en ella.
+  const dPartidas = (xs) => {
+    const m = new Map(); xs.forEach((x) => { const a = m.get(x.id) || { x, d: 0, h: 0 }; a.d += num(x.debe); a.h += num(x.haber); m.set(x.id, a); });
+    return C().detTabla('Partidas', ['Póliza', 'Fecha', 'Descripción', '$Debe', '$Haber'], [...m.values()].map((a) => ({ valores: [`${a.x.tipo || 'PD'} ${a.x.mes}-${a.x.numero}`, fmt.fechaDia(a.x.fecha), a.x.descripcion || '', r2(a.d), r2(a.h)], det: window.DETALLE.doc.partida(a.x.id) })), { nota: 'Solo los valores de las cuentas consultadas.' });
+  };
+  // Lista agrupada (cuentas o centros): cada grupo abre sus movimientos.
+  const dGrupos = (titulo, columna, xs, clave, nombre, val, lista) => C().detTabla(titulo, [columna, 'Nombre', '#Movimientos', '$Debe', '$Haber'], [...new Set(xs.map(clave))].sort().map((k) => {
+    const ys = xs.filter((x) => clave(x) === k), t = ys.reduce((a, x) => { const [d, h] = val(x); return [a[0] + num(d), a[1] + num(h)]; }, [0, 0]);
+    return { valores: [k, nombre(ys[0]) || '', ys.length, r2(t[0]), r2(t[1])], det: lista(`${columna} ${k}`, ys) };
+  }));
+
   // Filas de movimientos con saldo corrido (por la naturaleza de la cuenta) y resumen por tipo de documento.
   //   modo 'cuenta': una sola cuenta, sin agrupar; 'cuentas': agrupado por cuenta; 'centros': por centro de costo y, dentro, por cuenta.
   //   Solo se muestran las cuentas con movimientos en el período (con los módulos marcados).
@@ -254,7 +272,7 @@
     const filas = []; let n = 0, tD = 0, tH = 0;
     const fila = (x, ant, s) => [n, x.c, x.t, x.doc, fmt.fechaDia(x.fd), x.pt, x.cc || '', r2(ant), num(x.d) ? r2(x.d) : '', num(x.h) ? r2(x.h) : '', r2(s), x.desc || '', x.tr != null ? String(x.tr) : ''];
     const v = (x) => (x === '' ? '' : r2(x));
-    const pie = (txt, ini, d, h, s, tipo) => filas.push({ valores: ['', '', '', '', txt, '', '', v(ini), v(d), v(h), v(s), ''], tipo });
+    const pie = (txt, ini, d, h, s, tipo, xs) => filas.push({ det: dMov(txt, xs, '', ini === '' ? '' : nSaldos(ini, s)), valores: ['', '', '', '', txt, '', '', v(ini), v(d), v(h), v(s), ''], tipo });
     // Un bloque de movimientos de una cuenta (o de la cuenta elegida) con su saldo anterior.
     const bloque = (xs, ini, titulo) => {
       let s = ini, d = 0, h = 0;
@@ -274,7 +292,7 @@
       cs.forEach((c) => {
         const ys = xs.filter((x) => x.c === c);
         const b = bloque(ys, num(saldo(c)) * nat(c), `${sangria}Cuenta ${c} · ${ys[0].cn || ''}`);
-        pie(`Total cuenta ${c}`, b.ini, b.d, b.h, b.s, 'subtotal');
+        pie(`Total cuenta ${c}`, b.ini, b.d, b.h, b.s, 'subtotal', ys);
       });
       return cs.length;
     };
@@ -290,7 +308,7 @@
       filas.push({ valores: [`Centro de costo ${cc || 'sin centro'} · ${xs[0].ccn || ''}`], tipo: 'grupo', combinar: true });
       const d0 = tD, h0 = tH;
       cuentas += porCuenta(xs, (c) => D.saldos?.[`${cc}|${c}`], '   ');
-      pie(`Total centro ${cc}`, '', tD - d0, tH - h0, '', 'subtotal');
+      pie(`Total centro ${cc}`, '', tD - d0, tH - h0, '', 'subtotal', xs);
     });
     return { filas, n, tD, tH, visibles, grupos: centros.length, cuentas };
   }
@@ -298,6 +316,7 @@
     const m = new Map(); visibles.forEach((x) => { const a = m.get(x.t) || { n: 0, d: 0, h: 0 }; a.n++; a.d += num(x.d); a.h += num(x.h); m.set(x.t, a); });
     return TODOS.filter((k) => m.has(k)).map((k) => ({ k, ...m.get(k) }));
   }
+  const dTipos = (titulo, xs) => C().detTabla(titulo, ['Tipo', 'Documento', '#Movimientos', '$Debe', '$Haber'], resumenTipos(xs).map((r) => ({ valores: [r.k, NOMBRE_TIPO.get(r.k) || r.k, r.n, r2(r.d), r2(r.h)], det: dMov(NOMBRE_TIPO.get(r.k) || r.k, xs.filter((x) => x.t === r.k)) })));
   const COLS_MOV = [col('#', 'numero', 6), col('Cuenta', 'texto', 12), col('Tipo', 'texto', 6), col('Documento', 'texto', 22), col('Fecha doc.', 'texto', 11), col('Póliza', 'texto', 11),
     col('Centro', 'texto', 9), col('Saldo anterior', 'monto', 15), col('Debe', 'monto', 14), col('Haber', 'monto', 14), col('Saldo actual', 'monto', 15), col('Descripción', 'texto', 40), col('Transac.', 'texto', 9)];
 
@@ -323,19 +342,20 @@
         filas.push({ valores: ['', '', '', '', `Saldo al ${fmt.fechaDia(f.desde)}`, '', '', '', r2(ini)], tipo: 'nota' });
         xs.forEach((x) => {
           const ant = s; s += (num(x.debe) - num(x.haber)) * nat(c); d += num(x.debe); h += num(x.haber);
-          filas.push({ valores: [String(x.anio), String(x.mes).padStart(2, '0'), `${x.tipo || 'PD'} ${x.numero}`, fmt.fechaDia(x.fecha), x.descripcion, r2(ant), r2(x.debe), r2(x.haber), r2(s)] });
+          filas.push({ det: window.DETALLE.doc.partida(x.id), valores: [String(x.anio), String(x.mes).padStart(2, '0'), `${x.tipo || 'PD'} ${x.numero}`, fmt.fechaDia(x.fecha), x.descripcion, r2(ant), r2(x.debe), r2(x.haber), r2(s)] });
         });
-        if (!D.cuenta) filas.push({ valores: ['', '', '', '', `Total cuenta ${c}`, r2(ini), r2(d), r2(h), r2(s)], tipo: 'subtotal' });
+        if (!D.cuenta) filas.push({ det: dPol(`Total cuenta ${c}`, xs, xs[0]?.cn || '', nSaldos(ini, s)), valores: ['', '', '', '', `Total cuenta ${c}`, r2(ini), r2(d), r2(h), r2(s)], tipo: 'subtotal' });
         td += d; th += h; tIni += ini; tFin += s;
       });
-      if (D.cuenta) filas.push({ valores: ['', '', '', '', 'Totales del período', r2(tIni), r2(td), r2(th), r2(tFin)], tipo: 'total' });
-      else filas.push({ valores: ['', '', '', '', 'Total de las cuentas', '', r2(td), r2(th), ''], tipo: 'total' });
+      const dK = (t) => (D.cuenta ? dPol(t, D.filas) : dGrupos(t, 'Cuenta', D.filas, (x) => x.c, (x) => x.cn, (x) => [x.debe, x.haber], dPol));
+      if (D.cuenta) filas.push({ det: dPol('Totales del período', D.filas, '', nSaldos(tIni, tFin)), valores: ['', '', '', '', 'Totales del período', r2(tIni), r2(td), r2(th), r2(tFin)], tipo: 'total' });
+      else filas.push({ det: dK('Total de las cuentas'), valores: ['', '', '', '', 'Total de las cuentas', '', r2(td), r2(th), ''], tipo: 'total' });
       const partidas = new Set(D.filas.map((x) => x.id)).size;
       return { titulo: 'Integración por cuenta',
         parametros: [`Empresa: ${empresaDe(ctx)}`, D.cuenta ? `Cuenta: ${D.cuenta} · ${D.nombre || 'no encontrada'}` : 'Cuenta: todas', `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.al)}`, ...(D.cuenta ? [`Saldo ${nat(D.cuenta) === -1 ? 'acreedor' : 'deudor'}`] : [])],
         aviso: D.total > D.filas.length ? `Hay ${D.total.toLocaleString('es-GT')} filas; se muestran las primeras ${D.filas.length.toLocaleString('es-GT')}. Acorta el período o elige una cuenta para verlas todas.` : '',
-        kpis: D.cuenta ? [['Saldo anterior', q(tIni)], ['Debe', q(td)], ['Haber', q(th)], ['Saldo actual', q(tFin), 'ec-fin'], ['Partidas', partidas]]
-          : [['Cuentas', cuentas.length], ['Debe', q(td)], ['Haber', q(th)], ['Partidas', partidas]],
+        kpis: D.cuenta ? [['Saldo anterior', q(tIni)], ['Debe', q(td), '', dK('Debe')], ['Haber', q(th), '', dK('Haber')], ['Saldo actual', q(tFin), 'ec-fin', dSaldo(tIni, tFin, dPol('Movimiento del período', D.filas))], ['Partidas', partidas, '', dPartidas(D.filas)]]
+          : [['Cuentas', cuentas.length, '', dK('Cuentas')], ['Debe', q(td), '', dK('Debe')], ['Haber', q(th), '', dK('Haber')], ['Partidas', partidas, '', dPartidas(D.filas)]],
         columnas: [col('Año', 'texto', 7), col('Mes', 'texto', 6), col('Póliza', 'texto', 10), col('Fecha', 'texto', 11), col('Descripción', 'texto', 46), col('Saldo anterior', 'monto', 16), col('Debe', 'monto', 15), col('Haber', 'monto', 15), col('Saldo actual', 'monto', 16)],
         filas, firmas: ['Elaborado por', 'Revisado por', 'Contador general'] };
     },
@@ -377,11 +397,11 @@
       filas.push({ valores: [`${k} · ${NOMBRE_TIPO.get(k) || k}`], tipo: 'grupo', combinar: true });
       let d = 0, h = 0;
       ds.forEach((a) => { d += a.d; h += a.h; filas.push({ valores: [k, a.x.doc, fmt.fechaDia(a.x.fd), a.x.pt, a.n, a.d ? r2(a.d) : '', a.h ? r2(a.h) : '', a.x.tr != null ? String(a.x.tr) : '', a.x.desc || ''], _k: a.x._i, attr: `data-k="${a.x._i}" data-c="${esc(a.x.c)}" title="Clic para ver el documento"` }); });
-      filas.push({ valores: ['', `Total ${NOMBRE_TIPO.get(k) || k} (${ds.length} documento(s))`, '', '', '', r2(d), r2(h), '', ''], tipo: 'subtotal' });
+      filas.push({ det: dMov(NOMBRE_TIPO.get(k) || k, xs.filter((x) => x.t === k)), valores: ['', `Total ${NOMBRE_TIPO.get(k) || k} (${ds.length} documento(s))`, '', '', '', r2(d), r2(h), '', ''], tipo: 'subtotal' });
       tD += d; tH += h; nDocs += ds.length;
     });
-    filas.push({ valores: ['', 'Total de los documentos', '', '', '', r2(tD), r2(tH), '', ''], tipo: 'total' });
-    return { filas, tD, tH, nDocs, n: xs.length };
+    filas.push({ det: dTipos('Total de los documentos', xs), valores: ['', 'Total de los documentos', '', '', '', r2(tD), r2(tH), '', ''], tipo: 'total' });
+    return { filas, tD, tH, nDocs, n: xs.length, xs };
   }
   const COLS_RES = [col('Tipo', 'texto', 7), col('Documento', 'texto', 26), col('Fecha doc.', 'texto', 11), col('Póliza', 'texto', 11), col('Líneas', 'numero', 7), col('Debe', 'monto', 15), col('Haber', 'monto', 15), col('Transac.', 'texto', 9), col('Descripción', 'texto', 40)];
 
@@ -394,30 +414,34 @@
       return { titulo: porCentro ? 'Movimientos por centro de costo · resumido por documento' : 'Movimientos contables · resumido por documento',
         parametros: [`Empresa: ${empresaDe(ctx)}`, porCentro ? centroR : cuentaR, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.al)}`, ...(porCentro ? [cuentaR] : []), ocultosR ? `Módulos: ${f.tipos.size} de ${TODOS.length}` : 'Módulos: todos', 'Presentación: resumido por documento', 'Moneda: quetzales'],
         aviso: D.total > D.filas.length ? `Hay ${D.total.toLocaleString('es-GT')} movimientos; se resumen los primeros ${D.filas.length.toLocaleString('es-GT')}. Acorta el período o elige una cuenta.` : '',
-        kpis: [['Documentos', S.nDocs], ['Líneas', S.n], ['Debe', q(S.tD)], ['Haber', q(S.tH)]],
+        kpis: [['Documentos', S.nDocs, '', dTipos('Documentos', S.xs)], ['Líneas', S.n, '', dMov('Líneas', S.xs)], ['Debe', q(S.tD), '', dTipos('Debe', S.xs)], ['Haber', q(S.tH), '', dTipos('Haber', S.xs)]],
         columnas: COLS_RES, filas: S.filas, firmas: ['Elaborado por', 'Revisado por', 'Contador general'] };
     }
     const modo = porCentro ? 'centros' : f.cuenta ? 'cuenta' : 'cuentas';
     const M = movimientos(D, f, modo);
     const filas = [...M.filas];
-    if (modo === 'cuenta') filas.push({ valores: ['', '', '', '', 'Totales del período', '', '', r2(M.tIni), r2(M.tD), r2(M.tH), r2(M.tFin), ''], tipo: 'total' });
-    else filas.push({ valores: ['', '', '', '', porCentro ? 'Total de los centros de costo' : 'Total de las cuentas', '', '', '', r2(M.tD), r2(M.tH), '', ''], tipo: 'total' });
+    // Total e indicadores: por cuenta (o por centro) cuando hay varias; con una sola cuenta, sus movimientos.
+    const V = M.visibles, dCta = (t, xs = V) => dGrupos(t, 'Cuenta', xs, (x) => x.c, (x) => x.cn, (x) => [x.d, x.h], dMov);
+    const dK = (t) => (modo === 'cuenta' ? dMov(t, V) : porCentro ? dGrupos(t, 'Centro', V, (x) => x.cc || '', (x) => x.ccn, (x) => [x.d, x.h], dCta) : dCta(t));
+    if (modo === 'cuenta') filas.push({ det: dMov('Totales del período', V, '', nSaldos(M.tIni, M.tFin)), valores: ['', '', '', '', 'Totales del período', '', '', r2(M.tIni), r2(M.tD), r2(M.tH), r2(M.tFin), ''], tipo: 'total' });
+    else filas.push({ det: dK(porCentro ? 'Total de los centros de costo' : 'Total de las cuentas'), valores: ['', '', '', '', porCentro ? 'Total de los centros de costo' : 'Total de las cuentas', '', '', '', r2(M.tD), r2(M.tH), '', ''], tipo: 'total' });
     const res = resumenTipos(M.visibles);
     if (res.length) {
       filas.push({ valores: ['Resumen por tipo de documento'], tipo: 'grupo', combinar: true });
-      res.forEach((r) => filas.push({ valores: ['', '', r.k, `${NOMBRE_TIPO.get(r.k) || r.k}`, `${r.n} mov.`, '', '', '', r2(r.d), r2(r.h), '', ''] }));
+      res.forEach((r) => filas.push({ det: dMov(NOMBRE_TIPO.get(r.k) || r.k, V.filter((x) => x.t === r.k)), valores: ['', '', r.k, `${NOMBRE_TIPO.get(r.k) || r.k}`, `${r.n} mov.`, '', '', '', r2(r.d), r2(r.h), '', ''] }));
     }
     const ocultos = TODOS.length - f.tipos.size;
     const cuenta = D.cuenta ? `Cuenta: ${D.cuenta} · ${D.cuenta_nombre || 'no encontrada'}` : 'Cuenta: todas';
     const centro = D.centro && D.centro !== '*' ? `Centro: ${D.centro} · ${D.centro_nombre || 'no encontrado'}` : 'Centro: todos';
-    const movs = ['Movimientos', `${M.n}${M.n !== D.filas.length ? ` de ${D.filas.length}` : ''}`];
+    const movs = ['Movimientos', `${M.n}${M.n !== D.filas.length ? ` de ${D.filas.length}` : ''}`, '', dTipos('Movimientos', V)];
     return {
       titulo: porCentro ? 'Movimientos por centro de costo' : 'Movimientos contables',
       parametros: [`Empresa: ${empresaDe(ctx)}`, porCentro ? centro : cuenta, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.al)}`, ...(porCentro ? [cuenta] : []), ocultos ? `Módulos: ${f.tipos.size} de ${TODOS.length}` : 'Módulos: todos', 'Presentación: detallado por cuenta', 'Moneda: quetzales'],
       aviso: D.total > D.filas.length ? `Hay ${D.total.toLocaleString('es-GT')} movimientos; se muestran los primeros ${D.filas.length.toLocaleString('es-GT')}. Acorta el período o elige una cuenta para verlos todos.` : '',
       kpis: modo === 'cuenta'
-        ? [['Saldo anterior', q(M.tIni)], ['Debe', q(M.tD)], ['Haber', q(M.tH)], ['Saldo actual', q(M.tFin), 'ec-fin'], movs]
-        : [[porCentro ? 'Centros de costo' : 'Cuentas', M.grupos], ...(porCentro ? [['Cuentas', M.cuentas]] : []), ['Debe', q(M.tD)], ['Haber', q(M.tH)], movs],
+        ? [['Saldo anterior', q(M.tIni), '', Object.keys(D.saldos || {}).length ? C().detTabla('Saldo anterior', ['Cuenta', '$Saldo'], Object.entries(D.saldos).sort().map(([k, v]) => [k, r2(num(v) * (num(D.nat?.[k]) || 1))])) : null], ['Debe', q(M.tD), '', dK('Debe')], ['Haber', q(M.tH), '', dK('Haber')],
+          ['Saldo actual', q(M.tFin), 'ec-fin', dSaldo(M.tIni, M.tFin, dMov('Movimiento del período', V))], movs]
+        : [[porCentro ? 'Centros de costo' : 'Cuentas', M.grupos, '', dK(porCentro ? 'Centros de costo' : 'Cuentas')], ...(porCentro ? [['Cuentas', M.cuentas, '', dCta('Cuentas')]] : []), ['Debe', q(M.tD), '', dK('Debe')], ['Haber', q(M.tH), '', dK('Haber')], movs],
       columnas: COLS_MOV, filas, firmas: ['Elaborado por', 'Revisado por', 'Contador general'] };
   }
 })();

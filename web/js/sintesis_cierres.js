@@ -96,15 +96,25 @@
       // Madre = cuenta de la lista de menor nivel cuyo código contiene al de la cuenta (601010 no es madre de 6010104: son del mismo nivel).
       const raiz = (s) => !xs.some((c) => c.nivel < s.nivel && s.codigo.startsWith(c.codigo));
       const t = { sa: 0, de: 0, cr: 0, sx: 0, sm: 0 };
+      // Detalle: las subcuentas inmediatas que forman el valor; si lo que guardó el cierre no cuadra con ellas, la diferencia va aparte.
+      const CS = ['saldo_anterior', 'debitos', 'creditos', ...(M.mensual ? ['saldo_mensual'] : []), 'saldo_actual'], TS = [M.etq, M.nombreEtq, '$Saldo anterior', '$Débitos', '$Créditos', ...(M.mensual ? ['$Saldo del mes'] : []), '$Saldo actual'];
+      const lista = (titulo, ss, op) => C().detTabla(titulo, TS, ss.map((s) => (Array.isArray(s) ? s : { valores: [s.codigo, s.nombre, ...CS.map((c) => r2(v(s, c)))], det: detDe(s) })), op);
+      const bajo = (a, s) => s.nivel > a.nivel && s.codigo !== a.codigo && s.codigo.startsWith(a.codigo);
+      const detDe = (s) => (!saldos.some((h) => bajo(s, h)) ? null : () => {
+        const des = saldos.filter((h) => bajo(s, h)), hs = des.filter((h) => !des.some((x) => bajo(x, h)));
+        const dif = CS.map((c) => r2(v(s, c) - hs.reduce((a, h) => a + v(h, c), 0)));
+        return lista(`${s.codigo} · ${s.nombre}`, [...hs, ...(dif.some((x) => Math.abs(x) >= 0.01) ? [['', 'Diferencia con lo guardado en el cierre', ...dif]] : [])], { sub: `${mesDe(actual.mes)} ${actual.anio}` })();
+      });
       const filas = xs.map((s) => {
         const top = raiz(s);
         if (top) { t.sa += v(s, 'saldo_anterior'); t.de += v(s, 'debitos'); t.cr += v(s, 'creditos'); t.sx += v(s, 'saldo_actual'); if (M.mensual) t.sm += v(s, 'saldo_mensual'); }
-        return { sangria: s.nivel - base, negrita: s.madre, valores: [s.codigo, `${sang(s.nivel - base)}${s.nombre}`, s.nivel, r2(v(s, 'saldo_anterior')), r2(v(s, 'debitos')), r2(v(s, 'creditos')), ...(M.mensual ? [r2(v(s, 'saldo_mensual'))] : []), r2(v(s, 'saldo_actual'))],
+        return { det: detDe(s), sangria: s.nivel - base, negrita: s.madre, valores: [s.codigo, `${sang(s.nivel - base)}${s.nombre}`, s.nivel, r2(v(s, 'saldo_anterior')), r2(v(s, 'debitos')), r2(v(s, 'creditos')), ...(M.mensual ? [r2(v(s, 'saldo_mensual'))] : []), r2(v(s, 'saldo_actual'))],
           tipo: s.nivel === base && xs.some((h) => h.nivel > s.nivel && h.codigo.startsWith(s.codigo)) ? 'subtotal' : undefined };
       });
       const uno = M.mensual ? 'centro' : 'cuenta';
-      if (xs.length) filas.push({ valores: ['', `${f.cuenta ? `Total ${uno} ${f.cuenta}` : solo ? `Total de ${M.plural === 'cuentas' ? 'las cuentas' : 'los centros'} de nivel ${nN}` : `Total de ${M.plural === 'cuentas' ? 'las cuentas' : 'los centros'} de primer nivel`}${f.cuenta && solo ? ` (nivel ${nN})` : ''}`, '', f.cuenta ? r2(t.sa) : '', r2(t.de), r2(t.cr), ...(M.mensual ? [r2(t.sm)] : []), f.cuenta ? r2(t.sx) : ''], tipo: 'total' });
-      return { filas, n: xs.length, t };
+      const raices = (titulo) => (xs.length ? lista(titulo, xs.filter(raiz), { sub: `${mesDe(actual.mes)} ${actual.anio}` }) : null);
+      if (xs.length) filas.push({ det: raices('Total'), valores: ['', `${f.cuenta ? `Total ${uno} ${f.cuenta}` : solo ? `Total de ${M.plural === 'cuentas' ? 'las cuentas' : 'los centros'} de nivel ${nN}` : `Total de ${M.plural === 'cuentas' ? 'las cuentas' : 'los centros'} de primer nivel`}${f.cuenta && solo ? ` (nivel ${nN})` : ''}`, '', f.cuenta ? r2(t.sa) : '', r2(t.de), r2(t.cr), ...(M.mensual ? [r2(t.sm)] : []), f.cuenta ? r2(t.sx) : ''], tipo: 'total' });
+      return { filas, n: xs.length, t, raices };
     }
 
     async function pintar() {
@@ -128,13 +138,14 @@
           `${M.etq}: ${f.cuenta ? `${f.cuenta} y sus ${M.mensual ? 'subcentros' : 'subcuentas'}` : M.mensual ? 'todos' : 'todas'} · Nivel: ${f.nivel ? `${f.nivel[0] === 's' ? 'solo' : 'hasta'} ${f.nivel.slice(1)}` : 'todos'} · Moneda ${f.mon === 'E' ? 'extranjera' : 'local'}`].filter(Boolean),
         columnas: [col(M.mensual ? 'Centro' : 'Cuenta', 'texto', 16), col(M.nombreEtq, 'texto', M.mensual ? 32 : 38), col('Nivel', 'numero', 6), col('Saldo anterior', 'monto', 15), col('Débitos', 'monto', 15), col('Créditos', 'monto', 15), ...(M.mensual ? [col('Saldo del mes', 'monto', 15)] : []), col('Saldo actual', 'monto', 15)],
         filas: D.filas, vacio: !actual ? 'Elige un cierre en el maestro.' : !saldos.length ? (M.mensual ? 'Este cierre no tiene saldos por centro de costo con montos.' : tc?.clasificacion === 'E' ? 'Este cierre es por centros de costo: consúltalo en Síntesis por centro de costo.' : 'Este cierre no tiene saldos por cuenta con montos.') : `Ningún ${M.mensual ? 'centro' : 'registro'} cumple con el filtro.` };
+      const dCierres = (titulo, cs) => C().detTabla(titulo, ['Año', 'Mes', 'Tipo de cierre', 'Clase', '$Resultado del ejercicio'], cs.map((c) => [String(c.anio), mesDe(c.mes), `${c.tipo_cierre} · ${c.tipos_cierre?.descripcion || ''}`, clase(c.tipos_cierre), r2(c.resultado_ejercicio)]), { total: false });
       const definitivos = lista.filter((c) => c.tipos_cierre?.definitivo).length;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ci-compacto sc-form">
         <div class="ci-barra"><div class="ci-tit"><b>Maestro · cierres</b> <span>${esc(empresaDe(ctx))}</span> <i class="ti ti-info-circle" title="Cierres del sistema anterior (CON_CIERRES y CON_TIPOS_CIERRES). Clic en un cierre para ver sus saldos." aria-hidden="true"></i></div>
-          <div class="ci-kpis"><span class="ci-k"><small>Cierres</small> <b>${lista.length}</b></span><span class="ci-k ec-fin"><small>Definitivos</small> <b>${definitivos}</b></span><span class="ci-k"><small>Otros</small> <b>${lista.length - definitivos}</b></span></div></div>
+          <div class="ci-kpis"><span class="ci-k"${window.DETALLE.attr(dCierres('Cierres', lista))}><small>Cierres</small> <b>${lista.length}</b></span><span class="ci-k ec-fin"${window.DETALLE.attr(dCierres('Definitivos', lista.filter((c) => c.tipos_cierre?.definitivo)))}><small>Definitivos</small> <b>${definitivos}</b></span><span class="ci-k"${window.DETALLE.attr(dCierres('Otros', lista.filter((c) => !c.tipos_cierre?.definitivo)))}><small>Otros</small> <b>${lista.length - definitivos}</b></span></div></div>
         <div class="sc-maestro">${C().tabla(maestro, false)}</div>
         <div class="ci-barra"><div class="ci-tit"><b>Detalle · saldos</b> <span>${esc(titDet || 'sin cierre elegido')}</span> <i class="ti ti-info-circle" title="${M.mensual ? 'Saldos del cierre por centro de costo (CON_SALDOS_CIERRE_CC). Al elegir un centro mayor se muestran todos sus subcentros, indentados por nivel.' : 'Saldos del cierre (CON_SALDOS_CIERRE). Al elegir una cuenta mayor se muestran todas sus subcuentas, indentadas por nivel. El saldo de cada cuenta mayor es el que guardó el sistema anterior.'}" aria-hidden="true"></i></div>
-          <div class="ci-kpis"><span class="ci-k"><small>${M.mensual ? 'Centros' : 'Cuentas'}</small> <b>${D.n}</b></span><span class="ci-k"><small>Débitos</small> <b>${fmt.monto(D.t.de)}</b></span><span class="ci-k"><small>Créditos</small> <b>${fmt.monto(D.t.cr)}</b></span>${f.cuenta ? `<span class="ci-k ec-fin"><small>Saldo actual</small> <b>${fmt.monto(D.t.sx)}</b></span>` : ''}</div></div>
+          <div class="ci-kpis"><span class="ci-k"><small>${M.mensual ? 'Centros' : 'Cuentas'}</small> <b>${D.n}</b></span><span class="ci-k"${window.DETALLE.attr(D.raices('Débitos'))}><small>Débitos</small> <b>${fmt.monto(D.t.de)}</b></span><span class="ci-k"${window.DETALLE.attr(D.raices('Créditos'))}><small>Créditos</small> <b>${fmt.monto(D.t.cr)}</b></span>${f.cuenta ? `<span class="ci-k ec-fin"${window.DETALLE.attr(D.raices('Saldo actual'))}><small>Saldo actual</small> <b>${fmt.monto(D.t.sx)}</b></span>` : ''}</div></div>
         <div class="sc-detalle">${C().tabla(cfg, false)}</div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }

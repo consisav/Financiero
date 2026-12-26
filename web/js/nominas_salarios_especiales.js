@@ -12,7 +12,7 @@
   const { esc } = window.UI;
   const { montar, fmt } = window.BANCOS;
   const N = window.NOM;
-  const { MES, M3, num, r2, q, sum, col, kpi, exportar, empresaDe, nombre, baseNomina, deptoTxt, leerTodo, faltaScript, calcularOrdinaria, extrasPeriodo } = N;
+  const { MES, M3, num, r2, q, sum, col, kpi, exportar, empresaDe, nombre, baseNomina, deptoTxt, leerTodo, faltaScript, calcularOrdinaria, extrasPeriodo, dm, detEmpleados, detPartes, detLinea, detsPlanilla, planTxt } = N;
   window.PANTALLAS = window.PANTALLAS || {};
   const FALTA = 'Falta ejecutar en Supabase el script 413_nominas_detalle_salarios_especiales.sql.';
   const err = (e) => (/nom_nominas_especiales|nom_nomina_especial_lineas|tipo_planilla_id|forma_pago/.test(e?.message || '') ? FALTA : window.UI.traducirError(e));
@@ -32,7 +32,7 @@
     const { sb } = ctx;
     const h = new Date();
     const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA' };
-    let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], partidaNum = null, definitivo = false;
+    let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], pol = null;
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id) {
@@ -57,9 +57,8 @@
     async function cargarLineas() {
       lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
       lineas.sort((a, b) => (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
-      partidaNum = null;
-      if (actual?.partida_id) { const p = await sb.from('partidas').select('numero').eq('id', actual.partida_id).maybeSingle(); partidaNum = p.data?.numero ?? actual.partida_id; }
-      pintar();
+      const de = actual; pol = de ? await window.NOM_POLIZA.leer(ctx, de) : null;
+      if (de === actual) pintar();
     }
     const emp = (id) => B.empleados.find((e) => e.id === id);
     const periodo = (p) => {
@@ -103,21 +102,16 @@
             <button type="button" class="boton ds-celeste" data-imp="recibos" ${lineas.length ? '' : 'disabled'}>Recibo de pago</button>
             <button type="button" class="boton ds-celeste" data-imp="excel" ${lineas.length ? '' : 'disabled'}>Excel</button>
           </div>
-          <div class="ds-caja"><small>Póliza contable</small>
-            ${ctx.admin && est === 'PAGADA' && !p.partida_id ? `<label class="ds-def"><input type="checkbox" name="definitivo" ${definitivo ? 'checked' : ''}> Definitivo</label><button type="button" class="boton" data-accion="partida" ${definitivo ? '' : 'disabled'}>Generar póliza</button>` : ''}
-            <label class="campo"><span>Transacción</span><input type="text" value="${partidaNum ?? ''}" disabled></label>
-            <button type="button" class="boton" data-ir="contabilidad/partidas-contables" ${p?.partida_id ? '' : 'disabled'}>Ir a pólizas</button>
-            ${est && est !== 'PAGADA' && est !== 'ANULADA' ? '<p class="lp-nota">La póliza se genera al pagar la nómina.</p>' : ''}
-          </div>
+          ${window.NOM_POLIZA.caja(ctx, pol)}
           <div class="ds-caja"><small>Generación de acreditación y cheques</small>
             <button type="button" class="boton" data-ir="nominas/nom-pago-banco">Cheques y pagos</button>
           </div>
         </aside>
         <section class="lp-sec ds-sueldos"><div class="lp-banda ds-banda-s">Sueldos${p ? ` · nómina ${p.numero} · ${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}` : ''}${ed ? ' <em>· la cantidad de horas extra se puede cambiar</em>' : ''}</div>
           <div class="lp-scroll"><table class="tabla-datos lv-t ds-t"><thead><tr><th>Empleado</th><th>Nombre</th><th>Centro de costo</th><th class="num">Sueldo mes</th><th class="num">Días</th><th class="num">Sueldo diario</th><th class="num">Valor × hora extra</th><th class="num">Cant. h. extras</th><th class="num">Ordinarios</th><th class="num">Extras</th><th class="num">Bonificación</th><th class="num">Otros ingresos</th><th class="num">Total ingresos</th><th class="num">IGSS</th><th class="num">ISR</th><th class="num">Préstamos</th><th class="num">Otros desc.</th><th class="num">Líquido</th></tr></thead><tbody>
-            ${lineas.map((l) => { const e = emp(l.empleado_id), sm = num(e?.salario_base), vh = r2(sm / 30 / 8 * 1.5); return `<tr data-emp="${l.empleado_id}"><td>${e?.codigo ?? ''}</td><td>${x(nombre(e))}</td><td>${x(deptoTxt(B, l.departamento_id))}</td><td class="num ds-verde-c">${fmt.monto(sm)}</td><td class="num">${fmt.monto(l.dias).replace(/\.00$/, '')}</td><td class="num">${fmt.monto(sm / 30)}</td><td class="num">${fmt.monto(vh)}</td>
+            ${lineas.map((l) => { const e = emp(l.empleado_id), sm = num(e?.salario_base), vh = r2(sm / 30 / 8 * 1.5); return `<tr data-emp="${l.empleado_id}"${window.DETALLE.attr(detLinea(B, l, p))}><td>${e?.codigo ?? ''}</td><td>${x(nombre(e))}</td><td>${x(deptoTxt(B, l.departamento_id))}</td><td class="num ds-verde-c">${fmt.monto(sm)}</td><td class="num">${fmt.monto(l.dias).replace(/\.00$/, '')}</td><td class="num">${fmt.monto(sm / 30)}</td><td class="num">${fmt.monto(vh)}</td>
               <td class="num">${ed ? `<input type="number" step="0.5" min="0" name="hx" value="${num(l.horas_extra)}">` : fmt.monto(l.horas_extra)}</td><td class="num">${fmt.monto(l.salario)}</td><td class="num">${fmt.monto(l.monto_horas_extra)}</td><td class="num">${fmt.monto(l.bonificacion)}</td><td class="num">${fmt.monto(num(l.otros_ingresos) + num(l.prestaciones))}</td><td class="num">${fmt.monto(l.total_ingresos)}</td><td class="num">${fmt.monto(l.igss_laboral)}</td><td class="num">${fmt.monto(l.isr)}</td><td class="num">${fmt.monto(l.prestamos)}</td><td class="num">${fmt.monto(l.otros_descuentos)}</td><td class="num"><b>${fmt.monto(l.liquido)}</b></td></tr>`; }).join('') || `<tr><td colspan="18" class="vacio">${p ? 'La nómina no tiene empleados.' : 'Elige una nómina o genera una nueva.'}</td></tr>`}
-          </tbody>${lineas.length ? `<tfoot><tr><td colspan="3">Totales (${lineas.length})</td><td class="num">${fmt.monto(sum(lineas.map((l) => num(emp(l.empleado_id)?.salario_base))))}</td><td class="num">${fmt.monto(tot('dias')).replace(/\.00$/, '')}</td><td></td><td></td><td class="num">${fmt.monto(tot('horas_extra'))}</td><td class="num">${fmt.monto(tot('salario'))}</td><td class="num">${fmt.monto(tot('monto_horas_extra'))}</td><td class="num">${fmt.monto(tot('bonificacion'))}</td><td class="num">${fmt.monto(tot('otros_ingresos') + tot('prestaciones'))}</td><td class="num">${fmt.monto(tot('total_ingresos'))}</td><td class="num">${fmt.monto(tot('igss_laboral'))}</td><td class="num">${fmt.monto(tot('isr'))}</td><td class="num">${fmt.monto(tot('prestamos'))}</td><td class="num">${fmt.monto(tot('otros_descuentos'))}</td><td class="num">${fmt.monto(tot('liquido'))}</td></tr></tfoot>` : ''}</table></div>
+          </tbody>${lineas.length ? `<tfoot><tr${window.DETALLE.attr(detsPlanilla(B, lineas, planTxt(p), (l) => detLinea(B, l, p)).emp)}><td colspan="3">Totales (${lineas.length})</td><td class="num">${fmt.monto(sum(lineas.map((l) => num(emp(l.empleado_id)?.salario_base))))}</td><td class="num">${fmt.monto(tot('dias')).replace(/\.00$/, '')}</td><td></td><td></td><td class="num">${fmt.monto(tot('horas_extra'))}</td><td class="num">${fmt.monto(tot('salario'))}</td><td class="num">${fmt.monto(tot('monto_horas_extra'))}</td><td class="num">${fmt.monto(tot('bonificacion'))}</td><td class="num">${fmt.monto(tot('otros_ingresos') + tot('prestaciones'))}</td><td class="num">${fmt.monto(tot('total_ingresos'))}</td><td class="num">${fmt.monto(tot('igss_laboral'))}</td><td class="num">${fmt.monto(tot('isr'))}</td><td class="num">${fmt.monto(tot('prestamos'))}</td><td class="num">${fmt.monto(tot('otros_descuentos'))}</td><td class="num">${fmt.monto(tot('liquido'))}</td></tr></tfoot>` : ''}</table></div>
         </section>
       </div>`;
       encajar(ctx, '.ds-wrap');
@@ -195,7 +189,6 @@
     cont.addEventListener('change', (ev) => {
       const t = ev.target, cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') return cargar();
       if (t.closest('.ds-nueva')) return leerNueva(t.closest('.ds-nueva'));
-      if (t.name === 'definitivo') { definitivo = t.checked; return pintar(); }
       if (t.name === 'hx') return cambiarHoras(Number(t.closest('tr').dataset.emp), Math.max(0, num(t.value)));
     });
     cont.addEventListener('click', async (ev) => {
@@ -209,13 +202,14 @@
       const a = ev.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'nueva') { leerNueva(cont.querySelector('.ds-nueva')); return nuevaNomina(); }
       if (a === 'generar') { if (!confirm(`¿Recalcular la nómina ${actual.numero}? Se reemplazan sus líneas con las novedades actuales.`)) return; return generar(actual); }
-      if (a === 'partida') { if (!definitivo) return; const { error } = await sb.rpc('nom_generar_partida', { p_id: actual.id }); if (error) return window.FIN.aviso(err(error)); window.FIN.aviso('Póliza generada en Contabilidad'); definitivo = false; return cargarPlas(actual.id); }
       let motivo = null;
       if (a === 'ANULAR') { motivo = prompt('Motivo de la reversión:'); if (!motivo) return; } else if (!confirm({ APROBAR: '¿Aprobar la nómina?', PAGAR: '¿Registrar el pago? Se descuentan las cuotas de préstamos y se cierran las novedades.' }[a])) return;
       const { error } = await sb.rpc('nom_cambiar_estado_planilla', { p_id: actual.id, p_accion: a, p_motivo: motivo });
       if (error) return window.FIN.aviso(err(error));
-      cargarPlas(actual.id);
+      await cargarPlas(actual.id);
+      if (a === 'PAGAR') window.NOM_POLIZA.avisar(pol);
     });
+    window.NOM_POLIZA.eventos(cont, ctx, () => pol, () => cargarPlas(actual?.id));
     iniciar();
   };
 
@@ -232,7 +226,7 @@
     const ctx = montar(cont, { titulo: 'Nóminas especiales', icono: 'ti-calendar-dollar', clase: 'bk-movimientos bm-solo cx-rep af-pant ne2-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const h = new Date();
-    let B = null, tipos = [], tiposEmp = [], noms = [], actual = null, lineas = [];
+    let B = null, tipos = [], tiposEmp = [], noms = [], actual = null, lineas = [], pol = null;
     const nueva = { tipo: '', descripcion: '', ini: iso(new Date(h.getFullYear(), h.getMonth(), 1)), fin: iso(new Date(h.getFullYear(), h.getMonth() + 1, 0)), pago: iso(h) };
     const carga = { filtro: 'TODOS' };
 
@@ -251,7 +245,8 @@
     async function cargarLineas() {
       lineas = actual ? (await sb.from('nom_nomina_especial_lineas').select('*').eq('nomina_id', actual.id)).data || [] : [];
       lineas.sort((a, b) => (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
-      pintar();
+      const de = actual; pol = de ? await window.NOM_POLIZA.leer(ctx, de, true) : null;
+      if (de === actual) pintar();
     }
     const emp = (id) => B.empleados.find((e) => e.id === id);
     const tipoDe = (n) => tipos.find((y) => y.id === n?.tipo_planilla_id) || null;
@@ -264,6 +259,8 @@
     function pintar() {
       const n = actual, est = n?.estado || '', ed = ctx.admin && ['ABIERTA', 'CALCULADA'].includes(est), dis = ed ? '' : 'disabled';
       const tot = (k) => r2(sum(lineas.map((l) => l[k])));
+      // Cómo sale el líquido de cada empleado; va en su celda porque la fila tiene campos que se editan.
+      const detEsp = (l) => () => { const ef = Math.max(0, num(l.dias_laborados) - num(l.inasistencias)); return detPartes('Líquido recibido', [['Sueldo ordinario', `Q ${fmt.monto(l.base_salarial)} ÷ 30 × ${ef} días`, num(l.sueldo_ordinario)], ['Bonificación decreto', `Q ${fmt.monto(l.bono_decreto)} ÷ 30 × ${ef} días`, num(l.valor_bonificacion)], ['Horas extra', `${num(l.horas_extras)} horas`, num(l.valor_horas_extras)], ['(−) IGSS laboral', '', -num(l.igss)], ['(−) Descuento', '', -num(l.descuento)]], { sub: nombre(emp(l.empleado_id)) })(); };
       const cel = (l, k, step = '0.01') => (ed ? `<input type="number" step="${step}" min="0" data-k="${k}" value="${num(l[k])}">` : fmt.monto(l[k]));
       ctx.pDet.innerHTML = `<div class="ne2-wrap">
         <div class="ne2-cab"><b class="ne2-titulo">SALARIOS NÓMINAS ESPECIALES</b>${n ? `<span class="lp-estado ${ESTCLS[est] || ''}">${x(est)}</span>` : ''}</div>
@@ -289,13 +286,14 @@
               ${ctx.admin && est === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGADA">Registrar pago</button>' : ''}
               ${ctx.admin && ['ABIERTA', 'CALCULADA', 'APROBADA'].includes(est) ? '<button type="button" class="boton ds-rojo" data-accion="ANULADA">Anular</button>' : ''}
             </div>
+            ${window.NOM_POLIZA.caja(ctx, pol)}
           </aside>
         </div>
         <section class="lp-sec ne2-lineas"><div class="lp-banda">Empleados${n ? ` · nómina ${n.numero} · del ${fmt.fechaDia(n.fecha_inicio)} al ${fmt.fechaDia(n.fecha_final)} (${diasEntre(n.fecha_inicio, n.fecha_final)} días)` : ''}</div>
           <div class="lp-scroll"><table class="tabla-datos lv-t ne2-t"><thead><tr><th>Empleado</th><th>Nombre del empleado</th><th>Centro de costo</th><th class="num">Base salarial</th><th class="num">Bono decreto</th><th class="num">Días laborados</th><th class="num">Inasistencias</th><th class="num">Horas extras</th><th class="num">Descuento</th><th class="num">Valor horas extras</th><th class="num">Valor bonificación</th><th class="num">Sueldo ordinario</th><th class="num">IGSS</th><th class="num">Líquido recibido</th><th>Número cheque</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>
             ${lineas.map((l) => { const e = emp(l.empleado_id); return `<tr data-lin="${l.id}"><td>${e?.codigo ?? ''}</td><td>${x(nombre(e))}</td><td>${x(deptoTxt(B, l.departamento_id))}</td><td class="num">${cel(l, 'base_salarial')}</td><td class="num">${cel(l, 'bono_decreto')}</td><td class="num">${cel(l, 'dias_laborados', '0.5')}</td><td class="num">${cel(l, 'inasistencias', '0.5')}</td><td class="num">${cel(l, 'horas_extras', '0.5')}</td><td class="num">${cel(l, 'descuento')}</td>
-              <td class="num">${fmt.monto(l.valor_horas_extras)}</td><td class="num">${fmt.monto(l.valor_bonificacion)}</td><td class="num">${fmt.monto(l.sueldo_ordinario)}</td><td class="num">${fmt.monto(l.igss)}</td><td class="num ne2-liq"><b>${fmt.monto(l.liquido)}</b></td><td>${ctx.admin && est !== 'PAGADA' && est !== 'ANULADA' ? `<input data-k="numero_cheque" value="${x(l.numero_cheque || '')}">` : x(l.numero_cheque || '')}</td>${ed ? '<td><button type="button" class="boton-icono" data-accion="quitar" title="Quitar de la nómina" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></td>' : ''}</tr>`; }).join('') || `<tr><td colspan="16" class="vacio">${n ? 'Presiona «Cargar empleados».' : 'Crea o elige una nómina especial.'}</td></tr>`}
-          </tbody>${lineas.length ? `<tfoot><tr><td colspan="3">Totales (${lineas.length})</td><td class="num">${fmt.monto(tot('base_salarial'))}</td><td class="num">${fmt.monto(tot('bono_decreto'))}</td><td class="num">${fmt.monto(tot('dias_laborados'))}</td><td class="num">${fmt.monto(tot('inasistencias'))}</td><td class="num">${fmt.monto(tot('horas_extras'))}</td><td class="num">${fmt.monto(tot('descuento'))}</td><td class="num">${fmt.monto(tot('valor_horas_extras'))}</td><td class="num">${fmt.monto(tot('valor_bonificacion'))}</td><td class="num">${fmt.monto(tot('sueldo_ordinario'))}</td><td class="num">${fmt.monto(tot('igss'))}</td><td class="num ne2-liq">${fmt.monto(tot('liquido'))}</td><td colspan="${ed ? 2 : 1}"></td></tr></tfoot>` : ''}</table></div>
+              <td class="num">${fmt.monto(l.valor_horas_extras)}</td><td class="num">${fmt.monto(l.valor_bonificacion)}</td><td class="num">${fmt.monto(l.sueldo_ordinario)}</td><td class="num">${fmt.monto(l.igss)}</td><td class="num ne2-liq"${window.DETALLE.attr(detEsp(l))}><b>${fmt.monto(l.liquido)}</b></td><td>${ctx.admin && est !== 'PAGADA' && est !== 'ANULADA' ? `<input data-k="numero_cheque" value="${x(l.numero_cheque || '')}">` : x(l.numero_cheque || '')}</td>${ed ? '<td><button type="button" class="boton-icono" data-accion="quitar" title="Quitar de la nómina" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></td>' : ''}</tr>`; }).join('') || `<tr><td colspan="16" class="vacio">${n ? 'Presiona «Cargar empleados».' : 'Crea o elige una nómina especial.'}</td></tr>`}
+          </tbody>${lineas.length ? `<tfoot><tr${window.DETALLE.attr(detEmpleados(B, `Nómina especial ${n.numero}`, lineas, [dm('Sueldo ordinario', 'sueldo_ordinario'), dm('Bonificación', 'valor_bonificacion'), dm('Horas extra', 'valor_horas_extras'), dm('IGSS', 'igss'), dm('Descuento', 'descuento'), dm('Líquido', 'liquido')], { det: detEsp }))}><td colspan="3">Totales (${lineas.length})</td><td class="num">${fmt.monto(tot('base_salarial'))}</td><td class="num">${fmt.monto(tot('bono_decreto'))}</td><td class="num">${fmt.monto(tot('dias_laborados'))}</td><td class="num">${fmt.monto(tot('inasistencias'))}</td><td class="num">${fmt.monto(tot('horas_extras'))}</td><td class="num">${fmt.monto(tot('descuento'))}</td><td class="num">${fmt.monto(tot('valor_horas_extras'))}</td><td class="num">${fmt.monto(tot('valor_bonificacion'))}</td><td class="num">${fmt.monto(tot('sueldo_ordinario'))}</td><td class="num">${fmt.monto(tot('igss'))}</td><td class="num ne2-liq">${fmt.monto(tot('liquido'))}</td><td colspan="${ed ? 2 : 1}"></td></tr></tfoot>` : ''}</table></div>
         </section>
         ${n ? `<div class="ne2-pie">
           <label class="campo"><span>Cta. bancaria</span><input name="cuenta_bancaria" value="${x(n.cuenta_bancaria || '')}" ${ctx.admin && est !== 'ANULADA' ? '' : 'disabled'}></label>
@@ -405,9 +403,11 @@
         else if (!confirm(a === 'APROBADA' ? '¿Aprobar la nómina especial?' : `¿Registrar el pago de ${q(sum(lineas.map((l) => l.liquido)))}?`)) return;
         const { error } = await sb.from('nom_nominas_especiales').update({ estado: a, ...extra }).eq('id', actual.id);
         if (error) return window.FIN.aviso(err(error));
-        return cargar(actual.id);
+        await cargar(actual.id);
+        if (a === 'PAGADA') window.NOM_POLIZA.avisar(pol);
       }
     });
+    window.NOM_POLIZA.eventos(cont, ctx, () => pol, () => cargar(actual?.id));
     iniciar();
   };
 })();

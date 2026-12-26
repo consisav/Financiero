@@ -139,6 +139,60 @@
       res.transacciones.forEach((t) => { if (t.pendientes > 0 && t.aplica_poliza && !t.generado && !t.sin_detalle) marcadas.add(t.id); });
       pintar();
     }
+    // ---------- Detalle: los documentos que forman lo pendiente y la póliza generada ----------
+    // Las mismas reglas de con_preliminar_lineas (script 206): del mes, vigentes, sin partida propia ni cierre preliminar.
+    const leerQ = async (q) => { const r = await window.UI.todo(q); if (r.error) throw r.error; return r.data || []; };
+    const enPartes = async (ids, leer) => { const out = []; for (let i = 0; i < ids.length; i += 200) out.push(...await leerQ(leer(ids.slice(i, i + 200)))); return out; };
+    const TIPO_BANCO = { DEPOSITO: 'Depósito', CHEQUE: 'Cheque', NOTA_CREDITO: 'Nota de crédito', NOTA_DEBITO: 'Nota de débito' };
+    const ORIGEN = {
+      COMPRA: { tabla: 'compras', cols: 'id, serie, documento, fecha_ingreso, proveedor_nombre', lineas: 'compra_lineas', fk: 'compra_id', doc: 'compra', valores: (c) => ['Compra', [c.serie, c.documento].filter(Boolean).join('-'), fmt.fechaDia(c.fecha_ingreso), c.proveedor_nombre || ''] },
+      BANCO: { tabla: 'movimientos_bancarios', cols: 'id, tipo, folio, numero_documento, fecha, tercero_nombre, descripcion', lineas: 'movimiento_lineas', fk: 'movimiento_id', doc: 'banco', valores: (m) => [TIPO_BANCO[m.tipo] || m.tipo, String(m.numero_documento || m.folio || ''), fmt.fechaDia(m.fecha), m.tercero_nombre || m.descripcion || ''] },
+      VENTA: { tabla: 'facturas_venta', cols: 'id, serie, numero_dte, numero, fecha_emision, nombre, total, iva, monto_retencion_iva, monto_retencion_isr, tipo_cambio, monedas(iso)', lineas: 'factura_venta_contable', fk: 'factura_id', doc: 'venta',
+        valores: (v) => ['Factura', [v.serie, v.numero_dte || v.numero].filter(Boolean).join('-'), new Date(v.fecha_emision).toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric' }), v.nombre || ''] }
+    };
+    // Los documentos de un origen con lo que cargan y abonan; las facturas sin detalle contable usan la plantilla de la transacción.
+    async function filasDocs(origen, docs, trxId) {
+      const O = ORIGEN[origen], n = (x) => Number(x) || 0, m = new Map();
+      (await enPartes(docs.map((d) => d.id), (ids) => sb.from(O.lineas).select(`id, ${O.fk}, debe, haber`).in(O.fk, ids).order('id'))).forEach((l) => { const a = m.get(l[O.fk]) || { d: 0, h: 0 }; a.d += n(l.debe); a.h += n(l.haber); m.set(l[O.fk], a); });
+      const sin = origen === 'VENTA' ? docs.filter((d) => !m.has(d.id)) : [];
+      if (sin.length) {
+        const plantilla = await leerQ(sb.from('transaccion_cuentas').select('id, naturaleza, operacion').eq('transaccion_id', trxId).order('id'));
+        sin.forEach((v) => {
+          const tc = (v.monedas?.iso || 'GTQ') === 'GTQ' ? 1 : n(v.tipo_cambio), op = { TOTAL: n(v.total), SUBTOTAL: n(v.total) - n(v.iva), IMPUESTO: n(v.iva), 'RETENCIÓN': n(v.monto_retencion_iva) + n(v.monto_retencion_isr) }, a = { d: 0, h: 0 };
+          plantilla.forEach((t) => { const x = window.DETALLE.r2(tc * (op[t.operacion] || 0)); if (t.naturaleza === 'D') a.d += x; else if (t.naturaleza === 'H') a.h += x; });
+          m.set(v.id, a);
+        });
+      }
+      return docs.map((d) => ({ valores: [...O.valores(d), window.DETALLE.r2(m.get(d.id)?.d), window.DETALLE.r2(m.get(d.id)?.h)], det: window.DETALLE.doc[O.doc](d.id) }));
+    }
+    const COLS_DOC = ['Tipo', 'Documento', 'Fecha', 'Tercero', '$Debe', '$Haber'];
+    const detPend = (t) => async () => {
+      const a = `${f.anio}-${String(f.mes).padStart(2, '0')}-01`, b = finMes(f.anio, f.mes), loc = ctx.sel.loc, filas = [];
+      const base = (o, est) => sb.from(ORIGEN[o].tabla).select(ORIGEN[o].cols).eq('localidad_id', loc).is('partida_id', null).eq('estado', est);
+      const pv = await sb.from('parametros_compras').select('transaccion_ventas_id').eq('localidad_id', loc).not('transaccion_ventas_id', 'is', null).limit(1).maybeSingle();
+      const lotes = { COMPRA: base('COMPRA', 'ACTIVA').eq('transaccion_id', t.id).gte('fecha_ingreso', a).lte('fecha_ingreso', b).order('fecha_ingreso').order('id'),
+        BANCO: base('BANCO', 'ACTIVO').eq('transaccion_id', t.id).gte('fecha', a).lte('fecha', b).order('fecha').order('id'),
+        VENTA: pv.data?.transaccion_ventas_id === t.id ? base('VENTA', 'FACTURADA').gte('fecha_emision', `${a}T00:00:00-06:00`).lte('fecha_emision', `${b}T23:59:59.999-06:00`).order('fecha_emision').order('id') : null };
+      for (const o of Object.keys(lotes)) {
+        if (!lotes[o]) continue;
+        const docs = await leerQ(lotes[o]);
+        const hechos = new Set((await enPartes(docs.map((d) => d.id), (ids) => sb.from('cierre_preliminar_documentos').select('cierre_id, documento_id, cierres_preliminares!inner(estado, localidad_id)').eq('origen', o)
+          .eq('cierres_preliminares.estado', 'GENERADO').eq('cierres_preliminares.localidad_id', loc).in('documento_id', ids).order('cierre_id').order('documento_id'))).map((x) => x.documento_id));
+        filas.push(...await filasDocs(o, docs.filter((d) => !hechos.has(d.id)), t.id));
+      }
+      return window.CONTA.detTabla(`${t.numero} · ${t.descripcion}`, COLS_DOC, filas, { sub: `Documentos pendientes · ${MES[f.mes - 1]} ${f.anio}` })();
+    };
+    const detGen = (t) => async () => {
+      const c = await sb.from('cierres_preliminares').select('id, partida_id').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('mes', f.mes).eq('transaccion_id', t.id).eq('estado', 'GENERADO').limit(1).maybeSingle();
+      if (c.error) throw c.error;
+      const ds = c.data ? await leerQ(sb.from('cierre_preliminar_documentos').select('origen, documento_id').eq('cierre_id', c.data.id).order('origen').order('documento_id')) : [], filas = [];
+      for (const o of ['COMPRA', 'BANCO', 'VENTA']) filas.push(...await filasDocs(o, await enPartes(ds.filter((d) => d.origen === o).map((d) => d.documento_id), (ids) => sb.from(ORIGEN[o].tabla).select(ORIGEN[o].cols).in('id', ids).order('id')), t.id));
+      const T = window.CONTA.detTabla, g = t.generado;
+      return { titulo: `${t.numero} · ${t.descripcion}`, sub: `${MES[f.mes - 1]} ${f.anio}`, secciones: [
+        T('Póliza generada', ['Póliza', 'Generada por', '$Total'], [{ valores: [String(g.partida || ''), g.por || '', Number(g.total) || 0], det: c.data?.partida_id ? window.DETALLE.doc.partida(c.data.partida_id) : null }], { total: false })(), T('Documentos', COLS_DOC, filas)()] };
+    };
+    const detTrx = (t) => (t.pendientes ? detPend(t) : t.generado ? detGen(t) : null);
+    const detLista = (titulo, ts, cols, val, det = detTrx) => window.DETALLE.attr(ts.length ? window.CONTA.detTabla(titulo, ['Transacción', 'Descripción', ...cols], ts.map((t) => ({ valores: [String(t.numero), t.descripcion, ...val(t)], det: det(t) })), { sub: `${MES[f.mes - 1]} ${f.anio}` }) : null);
     const deMod = (m) => res.transacciones.filter((t) => m === '*' || (t.modulo || SIN) === m);
     const estadoTrx = (t) => {
       if (t.generado) return `<span class="pc-marca ${t.generado.definitiva ? 'definitiva' : 'aprobada'}" title="Generada por ${esc(t.generado.por || '')}">Póliza ${esc(t.generado.partida || '')}</span>${t.pendientes ? ` <span class="pc-marca pendiente" title="Documentos registrados después de generar la póliza">+${t.pendientes} nuevo(s)</span>` : ''}`;
@@ -160,6 +214,9 @@
       const modAct = mods.find((x) => x.k === estado.cierre);
       const filas = deMod(estado.cierre);
       const todas = res.transacciones;
+      const dPend = (titulo) => detLista(titulo, todas.filter((t) => t.pendientes), ['#Documentos', '$Debe', '$Haber'], (t) => [t.pendientes, Number(t.debe) || 0, Number(t.haber) || 0]);
+      const dGen = detLista('Pólizas generadas', todas.filter((t) => t.generado), ['Póliza', '#Documentos', '$Total'], (t) => [String(t.generado.partida || ''), t.generado.documentos, Number(t.generado.total) || 0], detGen);
+      const dProb = detLista('Con problemas', todas.filter((t) => t.sin_detalle || (t.pendientes && Math.abs((t.debe || 0) - (t.haber || 0)) >= 0.005)), ['Problema', '$Debe', '$Haber'], (t) => [t.sin_detalle ? `${t.sin_detalle} sin detalle` : 'No cuadra', Number(t.debe) || 0, Number(t.haber) || 0]);
       const kp = { pend: todas.filter((t) => t.pendientes).length, docs: todas.reduce((s, t) => s + (t.pendientes || 0), 0), gen: todas.filter((t) => t.generado).length, prob: todas.filter((t) => t.sin_detalle || (t.pendientes && Math.abs((t.debe || 0) - (t.haber || 0)) >= 0.005)).length };
       const cls = { DEFINITIVO: 'cp-def', PRELIMINAR: 'cp-pre', PENDIENTE: '' };
       const tit = { DEFINITIVO: 'Cierre mensual definitivo', PRELIMINAR: 'Con pólizas preliminares', PENDIENTE: 'Sin pólizas preliminares' };
@@ -168,11 +225,11 @@
         <div class="cp-meses" role="group" aria-label="Mes">${res.meses.map((x) => `<button type="button" class="cp-mes ${cls[x.estado]} ${x.mes === m ? 'activo' : ''}" data-mes="${x.mes}" title="${tit[x.estado]}">${x.estado === 'DEFINITIVO' ? '<i class="ti ti-lock" aria-hidden="true"></i>' : x.estado === 'PRELIMINAR' ? '<i class="ti ti-circle-half-2" aria-hidden="true"></i>' : ''}${MES[x.mes - 1].slice(0, 3)}</button>`).join('')}</div>
         <div class="cp-leyenda"><span><i class="ti ti-lock" aria-hidden="true"></i> Definitivo (Cierre Mensual)</span><span><i class="ti ti-circle-half-2" aria-hidden="true"></i> Preliminar generado</span><span>Sin marca: pendiente</span><span class="cp-rango">Del <b>${dmy(desde)}</b> al <b>${dmy(hasta)}</b></span></div>
         ${cerrado ? '<p class="cp-aviso cp-error"><i class="ti ti-lock" aria-hidden="true"></i> El mes tiene cierre mensual definitivo: sus pólizas ya no se generan ni se reversan. Reábrelo en Cierre Mensual si necesitas cambiarlas.</p>' : ''}
-        <div class="ec-kpis cp-kpis"><div class="ec-kpi"><small>Transacciones con pendientes</small><b>${kp.pend}</b></div><div class="ec-kpi"><small>Documentos pendientes</small><b>${kp.docs}</b></div><div class="ec-kpi ec-fin"><small>Pólizas generadas</small><b>${kp.gen}</b></div><div class="ec-kpi ${kp.prob ? 'ec-alerta' : ''}"><small>Con problemas</small><b>${kp.prob}</b></div></div>
+        <div class="ec-kpis cp-kpis"><div class="ec-kpi"${dPend('Transacciones con pendientes')}><small>Transacciones con pendientes</small><b>${kp.pend}</b></div><div class="ec-kpi"${dPend('Documentos pendientes')}><small>Documentos pendientes</small><b>${kp.docs}</b></div><div class="ec-kpi ec-fin"${dGen}><small>Pólizas generadas</small><b>${kp.gen}</b></div><div class="ec-kpi ${kp.prob ? 'ec-alerta' : ''}"${dProb}><small>Con problemas</small><b>${kp.prob}</b></div></div>
         <div class="cp-modtabs" role="tablist" aria-label="Módulo">${mods.map((x) => `<button type="button" role="tab" aria-selected="${estado.cierre === x.k}" class="cp-modtab ${estado.cierre === x.k ? 'activo' : ''} ${x.k === SIN ? 'cp-sin' : ''}" data-mod="${esc(x.k)}"><i class="ti ${x.i}" aria-hidden="true"></i> ${esc(x.n)} <b class="cp-num ${x.pend ? '' : 'cp-cero'}" title="Pólizas por generar en el mes">${x.pend}</b>${x.gen ? ` <span class="cp-gen" title="Pólizas generadas">${x.gen} ✓</span>` : ''}</button>`).join('')}</div>
         <h3 class="cp-modtitulo"><i class="ti ${modAct.i}" aria-hidden="true"></i> Módulo: ${esc(modAct.n)}</h3>
         <div class="pc-lineas cp-tabla"><table><thead><tr><th class="cp-chk"><input type="checkbox" data-todas aria-label="Marcar todas" ${filas.length && filas.filter(sel).every((t) => marcadas.has(t.id)) && filas.some(sel) ? 'checked' : ''}></th><th class="num">#Trans</th><th>Descripción</th><th>Aplica póliza</th><th class="num">Documentos</th><th class="num">Valor</th><th>Estado</th></tr></thead><tbody>
-          ${filas.length ? filas.map((t) => `<tr data-id="${t.id}" class="${t.pendientes || t.generado ? '' : 'cp-vacia'}"><td class="cp-chk"><input type="checkbox" data-trx="${t.id}" ${marcadas.has(t.id) ? 'checked' : ''} ${sel(t) ? '' : 'disabled'} aria-label="Generar ${t.numero}"></td>
+          ${filas.length ? filas.map((t) => `<tr data-id="${t.id}" class="${t.pendientes || t.generado ? '' : 'cp-vacia'}"${window.DETALLE.attr(detTrx(t))}><td class="cp-chk"><input type="checkbox" data-trx="${t.id}" ${marcadas.has(t.id) ? 'checked' : ''} ${sel(t) ? '' : 'disabled'} aria-label="Generar ${t.numero}"></td>
             <td class="num">${t.numero}</td><td>${esc(t.descripcion)}</td><td>${t.aplica_poliza ? '<i class="ti ti-check cp-ok" aria-label="Sí"></i>' : '<span class="cp-tenue">No</span>'}</td>
             <td class="num">${t.pendientes || (t.generado ? t.generado.documentos : '') || ''}</td><td class="num">${t.pendientes ? fmt.monto(t.debe) : t.generado ? fmt.monto(t.generado.total) : ''}</td><td>${estadoTrx(t)}</td></tr>`).join('')
             : '<tr><td colspan="7" class="tk-vacio">Este módulo no tiene transacciones. Asígnalas en Transacciones por módulo.</td></tr>'}

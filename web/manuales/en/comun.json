@@ -2922,7 +2922,7 @@
  "Conciliación del mes por cuenta: saldo según banco, movimientos conciliados, en circulación y diferencias.": "Monthly reconciliation by account: balance per bank, reconciled movements, outstanding items and differences.",
  "Abre Caja y Bancos › Bancos › Conciliación bancaria y elige {empresa}, el año y el mes.": "Open Cash and Banks › Banks › Bank reconciliation and choose {empresa}, the year and the month.",
  "Elige la cuenta bancaria ({cuentaBancaria}) y digita el saldo según el estado de cuenta del banco.": "Choose the bank account ({cuentaBancaria}) and enter the balance per the bank statement.",
- "En «Movimientos del mes» marca los depósitos, cheques y notas que aparecen en el estado de cuenta.": "Under «Movements of the month» check the deposits, checks and notes that appear on the bank statement.",
+ "En «Movimientos del mes» marca los depósitos, cheques y notas que aparecen en el estado de cuenta.": "Under «Transactions of the month» check the deposits, checks and notes that appear on the bank statement.",
  "Revisa los saldos: contable, conciliados, en circulación y la diferencia (debe quedar en cero).": "Review the balances: book, reconciled, outstanding and the difference (it must be zero).",
  "Sube la imagen del estado de cuenta y presiona «Cerrar»; «Reversar cierre» la reabre.": "Upload the bank statement image and click «Close»; «Reverse closing» reopens it.",
  "Genera la disponibilidad de las cuentas a una fecha de corte y la guarda en el histórico con su correlativo.": "Generates the availability of the accounts as of a cut-off date and saves it in the history with its sequence number.",

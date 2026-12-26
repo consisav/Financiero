@@ -138,28 +138,42 @@
       return filas.filter((x) => (!t || x.tercero_id === t.id) && (!ps.size || ps.has(x.producto_id)) && (!f.bodega || String(x.bodega_id) === String(f.bodega)) && (!f.tipo || x.clase === f.tipo))
         .map((x) => { const p = prod(x.producto_id); return { ...x, codigo: p ? p.codigo_producto || String(p.codigo) : x.codigo_alt || '', nombre: p?.nombre || '', bodega: bodega(x.bodega_id)?.nombre || '' }; });
     }
-    const agrupar = (rows, k, base) => { const g = new Map(); rows.forEach((x) => { const key = k(x); const a = g.get(key) || { ...base(x), docs: new Set(), cantidad: 0, valor: 0, n: 0 }; a.docs.add(x.doc); a.cantidad += x.cantidad; a.valor += x.valor; a.n++; g.set(key, a); }); return [...g.values()]; };
+    const agrupar = (rows, k, base) => { const g = new Map(); rows.forEach((x) => { const key = k(x); const a = g.get(key) || { ...base(x), docs: new Set(), ls: [], cantidad: 0, valor: 0, n: 0 }; a.docs.add(x.doc); a.ls.push(x); a.cantidad += x.cantidad; a.valor += x.valor; a.n++; g.set(key, a); }); return [...g.values()]; };
+    // ---------- Detalle de los valores: las líneas que los forman, y de cada línea a su documento ----------
+    const detDoc = (x) => { const id = Number(x.doc.slice(1)), D = window.DETALLE.doc;
+      return clave === 'entradas' ? (x.clase === 'COMPRA' ? D.compra(id) : window.INVENTARIO_REPORTES?.detNotaCompra(id)) : x.clase === 'FACTURA' ? D.venta(id) : D.notaVenta(id); };
+    const suma = (ls, k) => r2(ls.reduce((t, x) => t + x[k], 0));
+    const periodo = () => `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`;
+    const detLineas = (titulo, ls) => () => { const c = window.DETALLE.col;
+      return { titulo, sub: periodo(), columnas: [c('Fecha'), c('Tipo'), c('Documento'), c(C.tercero), c('Producto'), c('Lote'), c('Cantidad', 'numero'), c('Valor Q', 'monto')],
+        filas: ls.map((x) => ({ valores: [fmt.fechaDia(x.fecha), x.tipo, x.documento, x.tercero, x.nombre || x.codigo, x.lote, r2(x.cantidad), r2(x.valor)], det: detDoc(x) })), total: [`Total (${ls.length})`, '', '', '', '', '', suma(ls, 'cantidad'), suma(ls, 'valor')] }; };
+    // Los mismos renglones agrupados por documento o por producto.
+    const detGrupos = (titulo, ls, k, cols, vals, det) => () => { const c = window.DETALLE.col, g = new Map(); ls.forEach((x) => { const a = g.get(k(x)) || []; a.push(x); g.set(k(x), a); });
+      return { titulo, sub: periodo(), columnas: [...cols.map((t) => c(t)), c('Cantidad', 'numero'), c('Valor Q', 'monto')], filas: [...g.values()].map((xs) => ({ valores: [...vals(xs[0]), suma(xs, 'cantidad'), suma(xs, 'valor')], det: det(xs) })),
+        total: [`Total (${g.size})`, ...cols.slice(1).map(() => ''), suma(ls, 'cantidad'), suma(ls, 'valor')] }; };
+    const detDocs = (titulo, ls) => detGrupos(titulo, ls, (x) => x.doc, ['Fecha', 'Tipo', 'Documento', C.tercero], (x) => [fmt.fechaDia(x.fecha), x.tipo, x.documento, x.tercero], (xs) => detDoc(xs[0]));
+    const detProds = (titulo, ls) => detGrupos(titulo, ls, (x) => x.producto_id, ['Código', 'Producto'], (x) => [x.codigo, x.nombre], (xs) => detLineas(xs[0].nombre || xs[0].codigo, xs));
     // Estructura común de la pantalla, el PDF y el Excel según la vista.
     function tabla(rows) {
       const T = C.tercero;
       if (f.vista === 'PRODUCTO') {
         const g = agrupar(rows, (x) => x.producto_id || x.codigo, (x) => ({ codigo: x.codigo, nombre: x.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre));
         return { columnas: [['Código', 'texto', 14], ['Producto', 'texto', 50], ['Documentos', 'entero', 11], ['Cantidad', 'numero', 13], [C.precio.replace('unit.', 'promedio'), 'monto', 15], ['Valor Q', 'monto', 16]],
-          filas: g.map((a) => ({ valores: [a.codigo, a.nombre, a.docs.size, r2(a.cantidad), a.cantidad ? r2(a.valor / a.cantidad) : '', r2(a.valor)] })), resumen: `${g.length} producto(s)` };
+          filas: g.map((a) => ({ valores: [a.codigo, a.nombre, a.docs.size, r2(a.cantidad), a.cantidad ? r2(a.valor / a.cantidad) : '', r2(a.valor)], det: detLineas(a.nombre || a.codigo, a.ls) })), resumen: `${g.length} producto(s)` };
       }
       if (f.vista === 'TERCERO') {
         const g = agrupar(rows, (x) => x.tercero_id || x.tercero, (x) => ({ codigo: x.tercero_codigo, nombre: x.tercero })).sort((a, b) => a.nombre.localeCompare(b.nombre));
         return { columnas: [[T, 'texto', 10], [`Nombre ${T.toLowerCase()}`, 'texto', 46], ['Documentos', 'entero', 11], ['Líneas', 'entero', 9], ['Cantidad', 'numero', 13], ['Valor Q', 'monto', 16]],
-          filas: g.map((a) => ({ valores: [String(a.codigo ?? ''), a.nombre, a.docs.size, a.n, r2(a.cantidad), r2(a.valor)] })), resumen: `${g.length} ${C.plural}` };
+          filas: g.map((a) => ({ valores: [String(a.codigo ?? ''), a.nombre, a.docs.size, a.n, r2(a.cantidad), r2(a.valor)], det: detLineas(a.nombre, a.ls) })), resumen: `${g.length} ${C.plural}` };
       }
       const cols = [['Fecha', 'texto', 11], ['Tipo', 'texto', 20], ['No.', 'texto', 9], ['Documento', 'texto', 18], [T, 'texto', 30], ['Código', 'texto', 13], ['Producto', 'texto', 40], ['Lote', 'texto', 12], ['Vence', 'texto', 11], ['Cantidad', 'numero', 11], [C.precio, 'monto', 13], ['Valor Q', 'monto', 15]];
-      const linea = (x) => ({ valores: [fmt.fechaDia(x.fecha), x.tipo, String(x.numero ?? ''), x.documento, x.tercero, x.codigo, x.nombre, x.lote, fmt.fechaDia(x.vence), r2(x.cantidad), r2(x.unit), r2(x.valor)] });
+      const linea = (x) => ({ valores: [fmt.fechaDia(x.fecha), x.tipo, String(x.numero ?? ''), x.documento, x.tercero, x.codigo, x.nombre, x.lote, fmt.fechaDia(x.vence), r2(x.cantidad), r2(x.unit), r2(x.valor)], det: detDoc(x) });
       if (f.vista === 'DOCUMENTO') {
         const out = []; const g = new Map(); rows.forEach((x) => { if (!g.has(x.doc)) g.set(x.doc, []); g.get(x.doc).push(x); });
         g.forEach((ls) => { const x = ls[0];
           out.push({ valores: [`${fmt.fechaDia(x.fecha)} · ${x.tipo} No. ${x.numero} · ${x.documento} · ${x.tercero}${x.bodega_id ? ` · Bodega ${bodega(x.bodega_id)?.nombre || ''}` : ''}`], tipo: 'grupo', combinar: true });
           ls.forEach((l) => out.push(linea(l)));
-          out.push({ valores: [`Subtotal (${ls.length} línea(s))`, '', '', '', '', '', '', '', '', r2(ls.reduce((t, l) => t + l.cantidad, 0)), '', r2(ls.reduce((t, l) => t + l.valor, 0))], tipo: 'subtotal' }); });
+          out.push({ valores: [`Subtotal (${ls.length} línea(s))`, '', '', '', '', '', '', '', '', r2(ls.reduce((t, l) => t + l.cantidad, 0)), '', r2(ls.reduce((t, l) => t + l.valor, 0))], tipo: 'subtotal', det: detLineas(`${x.tipo} No. ${x.numero} · ${x.documento}`, ls) }); });
         return { columnas: cols, filas: out, resumen: `${g.size} documento(s)` };
       }
       return { columnas: cols, filas: rows.map(linea), resumen: `${rows.length} línea(s)` };
@@ -174,18 +188,18 @@
       const largas = new Set(['Producto', C.tercero, `Nombre ${C.tercero.toLowerCase()}`]);
       const celda = (v, tp, col) => (v === '' || v == null ? '<td></td>' : tp === 'monto' ? `<td class="num">${fmt.monto(v)}</td>` : tp === 'numero' ? `<td class="num ${v < 0 ? 'pc-rojo' : ''}">${cant(v)}</td>` : tp === 'entero' ? `<td class="num">${v}</td>`
         : largas.has(col) ? `<td class="iv-nom ${col === 'Producto' ? 'iv-prod' : ''}" title="${esc(String(v))}"><div>${esc(String(v))}</div></td>` : `<td>${esc(String(v))}</td>`);
-      const kpi = (tx, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${tx}</small><b>${v}</b></div>`;
-      const porTipo = C.tipos.slice(1).map(([k, tx]) => { const r = rows.filter((x) => x.clase === k); return kpi(tx.replace(/ \(.*\)/, ''), `${new Set(r.map((x) => x.doc)).size} · Q ${fmt.monto(r.reduce((s, x) => s + x.valor, 0))}`); }).join('');
+      const kpi = (tx, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${tx}</small><b>${v}</b></div>`;
+      const porTipo = C.tipos.slice(1).map(([k, tx]) => { const r = rows.filter((x) => x.clase === k); return kpi(tx.replace(/ \(.*\)/, ''), `${new Set(r.map((x) => x.doc)).size} · Q ${fmt.monto(r.reduce((s, x) => s + x.valor, 0))}`, '', r.length ? detDocs(C.titulo, r) : null); }).join('');
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(C.titulo)} · del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}</div>
-          <div class="ec-kpis">${kpi('Documentos', docs)}${kpi('Productos', prods)}${kpi('Cantidad', cant(qty))}${kpi('Valor Q', fmt.monto(val), 'ec-fin')}${porTipo}</div>
+          <div class="ec-kpis">${kpi('Documentos', docs, '', detDocs('Documentos', rows))}${kpi('Productos', prods, '', detProds('Productos', rows))}${kpi('Cantidad', cant(qty), '', detProds(C.titulo, rows))}${kpi('Valor Q', fmt.monto(val), 'ec-fin', detDocs(C.titulo, rows))}${porTipo}</div>
           <div class="pc-lineas cx-tabla iv-tabla"><table>
             <thead><tr>${t.columnas.map(([n, tp]) => `<th class="${tp === 'texto' ? '' : 'num'}">${esc(n)}</th>`).join('')}</tr></thead>
             <tbody>${t.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="ec-sec"><td colspan="${t.columnas.length}">${esc(r.valores[0])}</td></tr>`
-              : `<tr class="${r.tipo === 'subtotal' ? 'ec-sub' : ''}">${t.columnas.map(([n, tp], i) => celda(r.valores[i], tp, n)).join('')}</tr>`)).join('')
+              : `<tr class="${r.tipo === 'subtotal' ? 'ec-sub' : ''}"${window.DETALLE.attr(r.det)}>${t.columnas.map(([n, tp], i) => celda(r.valores[i], tp, n)).join('')}</tr>`)).join('')
               || `<tr><td colspan="${t.columnas.length}" class="tk-vacio"><i class="ti ${C.icono}" aria-hidden="true"></i>Sin ${clave} con esos parámetros.</td></tr>`}</tbody>
-            <tfoot><tr>${(() => { const tf = totalFila(t, rows); return t.columnas.map(([, tp], i) => (i === 0 ? `<td>${esc(tf.valores[0])}</td>` : celda(tf.valores[i], tp))).join(''); })()}</tr></tfoot>
+            <tfoot><tr${window.DETALLE.attr(rows.length ? detDocs(C.titulo, rows) : null)}>${(() => { const tf = totalFila(t, rows); return t.columnas.map(([, tp], i) => (i === 0 ? `<td>${esc(tf.valores[0])}</td>` : celda(tf.valores[i], tp))).join(''); })()}</tr></tfoot>
           </table></div>
         </div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);

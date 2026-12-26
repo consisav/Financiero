@@ -15,7 +15,7 @@
   const sum = (a) => a.reduce((s, x) => s + (Number(x) || 0), 0);
   const q = (n) => `Q ${fmt.monto(n)}`;
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const errorTxt = (e) => window.UI.traducirError(e);
   const empresaDe = (ctx) => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
   const falta = (ctx, e) => { ctx.pDet.innerHTML = `<p class="vacio">${/af_|relation .* does not exist|schema cache/i.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2).' : esc(errorTxt(e))}</p>`; };
@@ -36,7 +36,7 @@
     const celda = (v, x) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${x.tipo === 'monto' ? fmt.monto(v) : x.tipo === 'porcentaje' ? `${v.toFixed(2)} %` : v.toLocaleString('es-GT', { maximumFractionDigits: 2 })}</td>` : String(v).startsWith('¤') ? `<td>${marca(String(v).slice(1))}</td>` : `<td>${esc(String(v))}</td>`);
     const gs = graficas ? (c.graficas || []).filter(Boolean) : [];
     return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}</tr></thead>
-      <tbody>${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'grupo' ? 'pr-g' : ''}${r.resaltar ? ' pr-alerta' : ''}" ${r.attr || ''}>${c.columnas.map((x, i) => celda(r.valores[i], x)).join('')}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información.')}</td></tr>`}</tbody></table>
+      <tbody>${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'grupo' ? 'pr-g' : ''}${r.resaltar ? ' pr-alerta' : ''}" ${r.attr || ''}${window.DETALLE.attr(r.det)}>${c.columnas.map((x, i) => celda(r.valores[i], x)).join('')}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información.')}</td></tr>`}</tbody></table>
       ${gs.length && c.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
   }
   function exportar(c, formato, graficas = true) {
@@ -93,13 +93,21 @@
   }
 
   // ---------- Datos de la empresa ----------
+  // Centros del catálogo vigente de la empresa; los que agrupan a otros no se ofrecen (solo dan nombre).
+  async function centrosDe(sb, loc) {
+    const k = await sb.from('catalogos_centros').select('id').eq('localidad_id', loc).eq('activo', true).order('version', { ascending: false }).limit(1);
+    if (!k.data?.[0]) return [];
+    const cs = await leerTodo(() => sb.from('centros_costo').select('id, codigo, nombre, centro_mayor_id, vigente').eq('catalogo_id', k.data[0].id).order('codigo').order('id'));
+    const padres = new Set(cs.map((c) => c.centro_mayor_id).filter(Boolean));
+    return cs.map((c) => ({ ...c, vigente: c.vigente && !padres.has(c.id) }));
+  }
   async function base(ctx, { lineas = true } = {}) {
     const { sb } = ctx, loc = ctx.sel.loc;
     const leer = (t, ord = 'codigo') => sb.from(t).select('*').eq('localidad_id', loc).order(ord);
     let ti = await leer('af_tipos');
     if (ti.error) throw ti.error;
     if (!(ti.data || []).length && ctx.admin) { const r = await sb.rpc('af_asegurar_tipos', { p_localidad: loc }); if (!r.error) ti = await leer('af_tipos'); }
-    const [ub, rs, cc, ac, me, pi, dp, ci] = await Promise.all([leer('af_ubicaciones'), leer('af_responsables'), sb.from('centros_costo').select('id, codigo, nombre, vigente').eq('localidad_id', loc).order('codigo'),
+    const [ub, rs, cc, ac, me, pi, dp, ci] = await Promise.all([leer('af_ubicaciones'), leer('af_responsables'), centrosDe(sb, loc),
       leerTodo(() => sb.from('af_activos').select('*').eq('localidad_id', loc).order('codigo').order('id')), sb.from('af_metodos').select('*').order('id'), sb.from('af_porcentajes_isr').select('*').order('orden'),
       sb.from('af_depreciaciones').select('*').eq('localidad_id', loc).order('anio').order('mes'), sb.from('af_cierres').select('*').eq('localidad_id', loc).order('anio').order('mes')]);
     for (const r of [ub, rs, me, pi, dp, ci]) if (r.error) throw r.error;
@@ -109,7 +117,7 @@
       ls.forEach((l) => { const x = L.get(l.activo_id) || []; x.push({ k: mk(l.af_depreciaciones.anio, l.af_depreciaciones.mes), c: num(l.contable), f: num(l.fiscal), dep: l.depreciacion_id }); L.set(l.activo_id, x); });
     }
     const tipos = ti.data || [];
-    return { tipos, ubicaciones: ub.data || [], responsables: rs.data || [], centros: cc.data || [], activos: ac, metodos: me.data || [], porcentajes: pi.data || [], deps: dp.data || [], cierres: ci.data || [], L,
+    return { tipos, ubicaciones: ub.data || [], responsables: rs.data || [], centros: cc, activos: ac, metodos: me.data || [], porcentajes: pi.data || [], deps: dp.data || [], cierres: ci.data || [], L, conLineas: lineas,
       tipo: (id) => tipos.find((t) => t.id === id) || null };
   }
   const aplicadas = (B) => B.deps.filter((d) => d.estado === 'APLICADA');
@@ -267,7 +275,36 @@
     return true;
   }
 
-  window.AF = { MES, r2, num, sum, q, col, kpi, errorTxt, empresaDe, falta, marca, btn, botonesExp, opt, leerTodo, tabla, exportar, mk, deK, kFecha, nomK, finMes, baseC, baseF, inicioK, primerK, transcurridos,
+  // ===================== Detalle de los valores =====================
+  const dcol = (t, tipo) => window.DETALLE.col(t, tipo);
+  // Un activo al mes k: su costo, cada mes depreciado (con su partida) y de ahí el valor en libros.
+  //   prev: la cuota calculada del mes que todavía no se aplica (Depreciación mensual).
+  const detActivo = (B, a, k, prev = null) => async () => {
+    const { doc } = window.DETALLE;
+    if (!B.conLineas) { // pantallas que no leen la depreciación
+      const ls = await leerTodo(() => window.FIN.sb.from('af_depreciacion_lineas').select('id, contable, fiscal, depreciacion_id, af_depreciaciones!inner(anio, mes, estado)').eq('activo_id', a.id).eq('af_depreciaciones.estado', 'APLICADA').order('id'));
+      B = { ...B, L: new Map([[a.id, ls.map((l) => ({ k: mk(l.af_depreciaciones.anio, l.af_depreciaciones.mes), c: num(l.contable), f: num(l.fiscal), dep: l.depreciacion_id }))]]) };
+    }
+    const s = situacion(a, B.L, k), ini = !a.saldo_inicial_fecha || kFecha(a.saldo_inicial_fecha) <= k, p = prev || { c: 0, f: 0 };
+    const ms = (B.L.get(a.id) || []).filter((l) => l.k <= k).sort((x, y) => x.k - y.k);
+    const c = r2(s.c + p.c), f = r2(s.f + p.f);
+    return { titulo: `${a.codigo} · ${a.descripcion}`, sub: [nomTipo(B, a.tipo_id), nomUbi(B, a.ubicacion_id), nomRes(B, a.responsable_id), `Al cierre de ${nomK(k)}`].filter(Boolean).join(' · '), secciones: [
+      { titulo: 'Valor en libros', columnas: [dcol('Concepto'), dcol('Contable Q', 'monto'), dcol('Fiscal Q', 'monto')], total: ['Valor en libros', r2(s.base - c), r2(s.baseF - f)],
+        filas: [{ valores: [`Costo de compra · ${fmt.fechaDia(a.fecha_compra)}`, num(a.costo), num(a.costo)], det: a.compra_id ? doc.compra(a.compra_id) : a.partida_alta_id ? doc.partida(a.partida_alta_id) : null }, ...(num(a.gastos_adicionales) ? [{ valores: ['Gastos adicionales', num(a.gastos_adicionales), num(a.gastos_adicionales)] }] : []),
+          ...(num(a.revaluacion) ? [{ valores: ['Revaluación', num(a.revaluacion), 0] }] : []), { valores: ['Depreciación acumulada', -c, -f] }] },
+      { titulo: 'Depreciación acumulada', columnas: [dcol('Mes'), dcol('Contable Q', 'monto'), dcol('Fiscal Q', 'monto')], total: ['Depreciación acumulada', c, f],
+        filas: [...(ini && (num(a.dep_inicial_contable) || num(a.dep_inicial_fiscal)) ? [{ valores: [`Saldo inicial${a.saldo_inicial_fecha ? ` al ${fmt.fechaDia(a.saldo_inicial_fecha)}` : ''}`, num(a.dep_inicial_contable), num(a.dep_inicial_fiscal)] }] : []),
+          ...ms.map((l) => { const d = B.deps.find((x) => x.id === l.dep); return { valores: [nomK(l.k), l.c, l.f], det: d?.partida_id ? doc.partida(d.partida_id) : null }; }), ...(prev ? [{ valores: [`${nomK(k)} · por aplicar`, p.c, p.f] }] : [])] }] };
+  };
+  // Lista de activos al mes k; sin la depreciación leída, solo con su costo.
+  const detActivos = (B, titulo, xs, k, sub = '') => (xs.length ? () => { const con = B.conLineas;
+    return { titulo, sub, columnas: [dcol('Código'), dcol('Activo'), dcol('Tipo'), dcol('Costo Q', 'monto'), ...(con ? [dcol('Dep. acumulada Q', 'monto'), dcol('Valor en libros Q', 'monto')] : [])], total: true,
+      filas: xs.map((a) => { const s = situacion(a, B.L, k); return { valores: [a.codigo, a.descripcion, nomTipo(B, a.tipo_id), s.base, ...(con ? [s.c, s.libros] : [])], det: detActivo(B, a, k) }; }) }; } : null);
+  // Los mismos activos agrupados (ubicación, responsable, unidad): grupos = [[nombre, activos]].
+  const detGrupos = (B, titulo, rotulo, grupos, k) => (grupos.length ? () => ({ titulo, columnas: [dcol(rotulo), dcol('Activos', 'numero'), dcol('Costo Q', 'monto'), dcol('Valor en libros Q', 'monto')],
+    ...(() => { const fs = grupos.map(([n, xs]) => { const ss = xs.map((a) => situacion(a, B.L, k)); return { valores: [n, xs.length, r2(sum(ss.map((s) => s.base))), r2(sum(ss.map((s) => s.libros)))], det: detActivos(B, n, xs, k) }; }); return { filas: fs, total: [`Total (${fs.length})`, ...[1, 2, 3].map((i) => r2(sum(fs.map((x) => x.valores[i]))))] }; })() }) : null);
+
+  window.AF = { detActivo, detActivos, detGrupos, MES, r2, num, sum, q, col, kpi, errorTxt, empresaDe, falta, marca, btn, botonesExp, opt, leerTodo, tabla, exportar, mk, deK, kFecha, nomK, finMes, baseC, baseF, inicioK, primerK, transcurridos,
     acumulado, cuota, situacion, base, aplicadas, aplicadaK, ultimaK, cerradoK, nomTipo, nomUbi, nomRes, nomCen, nomAct, actDe, listaAct, generarPartida, anularPartida, cuentas, datalistCuentas, etiquetas, codigo39, reporteDepreciacion, asignacion };
 
   // ===================== Catálogos en tabla editable =====================
@@ -293,7 +330,7 @@
     const txt = (c, f) => (c.calc ? c.calc(f, B) : c.tipo === 'check' ? (f[c.k] ? 'Sí' : 'No') : c.ref ? (c.ref(B, f).find(([v]) => String(v) === String(f[c.k]))?.[1] || c.vacio?.(f) || '') : f[c.k] ?? '');
     function pintar() {
       const ed = ctx.admin && !op.soloLectura, vs = visibles(), quita = ed && op.quitar !== false;
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, B).map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla${op.compacta ? ' af-compacta' : ''}"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'numero' ? 'num' : ''}">${c.titulo}</th>`).join('')}${quita || op.fila ? '<th></th>' : ''}</tr></thead>
         <tbody>${vs.map((f) => `<tr data-id="${f.id}">${op.campos.map((c) => (c.calc || !ed || c.fijo ? `<td class="${c.tipo === 'numero' || c.calc && c.tipo === 'numero' ? 'num' : ''}">${esc(String(txt(c, f)))}</td>` : c.opciones || c.ref ? `<td><select data-c="${c.k}">${opciones(c, f).map(([v, t]) => `<option value="${esc(String(v))}" ${String(f[c.k] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`
           : c.tipo === 'check' ? `<td><input type="checkbox" data-c="${c.k}" ${f[c.k] ? 'checked' : ''}></td>` : `<td><input data-c="${c.k}" value="${esc(String(f[c.k] ?? ''))}" ${c.tipo === 'numero' ? 'type="number" step="any" class="num"' : ''} style="${c.ancho ? `min-width:${c.ancho}ch` : ''}"></td>`)).join('')}${quita || op.fila ? `<td class="af-acc">${op.fila ? op.fila(f, B) : ''}${quita ? '<button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">Sin registros.</td></tr>`}</tbody></table></div>
@@ -330,7 +367,8 @@
 
   window.PANTALLAS['af-ubicaciones'] = (cont) => lista(cont, { titulo: 'Ubicaciones', icono: 'ti-map-pin', tabla: 'af_ubicaciones',
     ayuda: 'Lugares donde están los activos: sede, edificio y área, con el encargado del lugar. Se usan en el alta, los traslados y el reporte «Activos por ubicación» para la toma física.',
-    kpis: (f, B) => [['Ubicaciones', f.length], ['Activas', f.filter((x) => x.activo).length, 'ec-fin'], ['Activos ubicados', B ? B.activos.filter((a) => a.ubicacion_id && a.estado !== 'DADO DE BAJA').length : 0], ['Sin ubicación', B ? B.activos.filter((a) => !a.ubicacion_id && a.estado !== 'DADO DE BAJA').length : 0]],
+    kpis: (f, B) => [['Ubicaciones', f.length], ['Activas', f.filter((x) => x.activo).length, 'ec-fin'], ['Activos ubicados', B ? B.activos.filter((a) => a.ubicacion_id && a.estado !== 'DADO DE BAJA').length : 0, '', B && detActivos(B, 'Activos ubicados', B.activos.filter((a) => a.ubicacion_id && a.estado !== 'DADO DE BAJA'), kFecha(fmt.hoy()))],
+      ['Sin ubicación', B ? B.activos.filter((a) => !a.ubicacion_id && a.estado !== 'DADO DE BAJA').length : 0, '', B && detActivos(B, 'Sin ubicación', B.activos.filter((a) => !a.ubicacion_id && a.estado !== 'DADO DE BAJA'), kFecha(fmt.hoy()))]],
     campos: [{ k: 'codigo', titulo: 'Código', ancho: 8 }, { k: 'nombre', titulo: 'Ubicación', ancho: 28 }, { k: 'sede', titulo: 'Sede', ancho: 18 }, { k: 'edificio', titulo: 'Edificio', ancho: 14 }, { k: 'area', titulo: 'Área', ancho: 16 }, { k: 'direccion', titulo: 'Dirección', ancho: 24 }, { k: 'encargado', titulo: 'Encargado', ancho: 22 },
       { k: 'n', titulo: 'Activos', tipo: 'numero', calc: (f, B) => B ? B.activos.filter((a) => a.ubicacion_id === f.id && a.estado !== 'DADO DE BAJA').length : 0 }, { k: 'activo', titulo: 'Activa', tipo: 'check' }],
     nuevo: (f) => ({ codigo: sigCod(f, 'U'), nombre: 'NUEVA UBICACIÓN', sede: 'OFICINAS CENTRALES' }) });
@@ -347,7 +385,8 @@
     { k: 'departamento_id', titulo: 'Departamento', ancho: 22, vacio: sinEnlace('departamento', 'departamento_id'), ref: (B, f) => activoO(B.deptos || [], f?.departamento_id).map((d) => [d.id, d.nombre]) }, ...RESP_FIN];
   window.PANTALLAS['af-responsables'] = (cont) => lista(cont, { titulo: 'Responsables', icono: 'ti-user-check', tabla: 'af_responsables', clase: 'af-resp', campos: RESP_TEXTO,
     ayuda: '',
-    kpis: (f, B) => [['Responsables', f.length], ['Activos', f.filter((x) => x.activo).length, 'ec-fin'], ['Activos asignados', B ? B.activos.filter((a) => a.responsable_id && a.estado !== 'DADO DE BAJA').length : 0], ['Sin responsable', B ? B.activos.filter((a) => !a.responsable_id && a.estado !== 'DADO DE BAJA').length : 0]],
+    kpis: (f, B) => [['Responsables', f.length], ['Activos', f.filter((x) => x.activo).length, 'ec-fin'], ['Activos asignados', B ? B.activos.filter((a) => a.responsable_id && a.estado !== 'DADO DE BAJA').length : 0, '', B && detActivos(B, 'Activos asignados', B.activos.filter((a) => a.responsable_id && a.estado !== 'DADO DE BAJA'), kFecha(fmt.hoy()))],
+      ['Sin responsable', B ? B.activos.filter((a) => !a.responsable_id && a.estado !== 'DADO DE BAJA').length : 0, '', B && detActivos(B, 'Sin responsable', B.activos.filter((a) => !a.responsable_id && a.estado !== 'DADO DE BAJA'), kFecha(fmt.hoy()))]],
     async preparar(ctx, B, op) {
       const { sb } = ctx, loc = ctx.sel.loc;
       const [prueba, em, pu, de] = await Promise.all([sb.from('af_responsables').select('empleado_id').limit(1), leerTodo(() => sb.from('nom_empleados').select(CAMPOS_EMP).eq('localidad_id', loc).order('nombres').order('id')).catch(() => []),
@@ -602,7 +641,7 @@
       const vida = Math.max(1, num(v.vida_util_meses));
       // Lista: indicadores, filtro rápido por tipo y los activos.
       const porTipo = B.tipos.map((t) => ({ t, n: todos.filter((x) => x.tipo_id === t.id).length })).filter((x) => x.n);
-      const lista = `<aside class="af-lista af2-lista"><div class="ec-kpis af-k3">${kpi('Activos', vs.length)}${kpi('Costo', q(sum(vs.map(baseC))))}${kpi('Valor en libros', q(sum(vs.map((x) => situacion(x, B.L, kRef).libros))), 'ec-fin')}</div>
+      const lista = `<aside class="af-lista af2-lista"><div class="ec-kpis af-k3">${kpi('Activos', vs.length, '', detActivos(B, 'Activos', vs, kRef))}${kpi('Costo', q(sum(vs.map(baseC))), '', detActivos(B, 'Costo', vs, kRef))}${kpi('Valor en libros', q(sum(vs.map((x) => situacion(x, B.L, kRef).libros))), 'ec-fin', detActivos(B, 'Valor en libros', vs, kRef))}</div>
         <label class="af2-lector" title="Escanea la etiqueta con el lector (o escribe el código y Enter): abre el activo"><i class="ti ti-scan" aria-hidden="true"></i><input data-lector placeholder="Lector de código de barras" autocomplete="off" spellcheck="false"></label>
         <div class="af2-chips"><button type="button" class="af2-chip ${tipoF ? '' : 'on'}" data-tf="">Todos ${todos.length}</button>${porTipo.map((x) => `<button type="button" class="af2-chip ${tipoF === x.t.id ? 'on' : ''}" data-tf="${x.t.id}" title="${esc(x.t.nombre)}">${esc(x.t.codigo)} ${x.n}</button>`).join('')}</div>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><tbody>
@@ -619,7 +658,7 @@
         ${dis ? `<p class="tk-aviso af2-aviso"><i class="ti ti-ban" aria-hidden="true"></i> Dado de baja el ${fmt.fechaDia(a.fecha_baja)}: la ficha ya no se modifica.</p>` : ''}`;
       // Indicadores del activo.
       const pctV = a ? Math.min(100, (s.consumidos / vida) * 100) : 0;
-      const kpis = a ? `<div class="af2-kpis">${kpi('Costo depreciable', q(s.base))}${kpi(`Dep. acumulada · ${nomK(kRef).toLowerCase()}`, q(s.c))}${kpi('Valor en libros', q(s.libros), 'ec-fin')}${kpi(`Cuota de ${nomK(kRef + 1).toLowerCase()}`, q(cq.c))}
+      const kpis = a ? `<div class="af2-kpis">${kpi('Costo depreciable', q(s.base), '', detActivo(B, a, kRef))}${kpi(`Dep. acumulada · ${nomK(kRef).toLowerCase()}`, q(s.c), '', detActivo(B, a, kRef))}${kpi('Valor en libros', q(s.libros), 'ec-fin', detActivo(B, a, kRef))}${kpi(`Cuota de ${nomK(kRef + 1).toLowerCase()}`, q(cq.c))}
         ${kpi('% anual · método', `${a.metodo_codigo === 'LINEA_RECTA' ? `${r2(1200 / vida)} %` : ''} · ${esc(B.metodos.find((m) => m.codigo === a.metodo_codigo)?.nombre || '')}`)}<div class="ec-kpi"><small>Vida útil</small><b>${s.consumidos} / ${vida} meses</b><div class="af-vida"><i style="width:${pctV}%"></i></div></div></div>` : '';
       // Columna 1: identificación.
       const c1 = `<section class="af2-sec"><h4><i class="ti ti-id" aria-hidden="true"></i> Identificación</h4><div class="af2-g2">
@@ -861,6 +900,10 @@
   };
 
   // ===================== Registros con lista + formulario (bajas, traslados, revaluaciones) =====================
+  // Detalle de sus indicadores: los registros, cada uno con su partida (o su activo, si no la tiene).
+  //   campos = [[título, tipo, valor(registro)]]
+  const detRegs = (S, titulo, xs, campos) => (xs.length ? () => ({ titulo, columnas: [dcol('No.'), dcol('Fecha'), dcol('Activo'), ...campos.map(([t, tipo]) => dcol(t, tipo))], total: campos.some((c) => c[1] === 'monto') ? true : [`Total (${xs.length})`],
+    filas: xs.map((r) => { const a = S.B.activos.find((y) => y.id === r.activo_id); return { valores: [String(r.numero), fmt.fechaDia(r.fecha), nomAct(a), ...campos.map((c) => c[2](r))], det: r.partida_id ? window.DETALLE.doc.partida(r.partida_id) : a ? detActivo(S.B, a, kFecha(r.fecha)) : null }; }) }) : null);
   function registro(cont, op) {
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep af-pant', grupo: 'Activos fijos · Registros' });
     const { sb } = ctx;
@@ -880,7 +923,7 @@
     S.cargar = cargar;
     function pintar() {
       const x = S.nuevo ? null : S.actual;
-      ctx.pDet.innerHTML = `<div class="af-dos"><aside class="af-lista">${op.kpis ? `<div class="ec-kpis af-k3">${op.kpis(S).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>No.</th><th>Fecha</th><th>Activo</th>${op.colLista ? `<th class="num">${op.colLista[0]}</th>` : ''}<th>Estado</th></tr></thead><tbody>
+      ctx.pDet.innerHTML = `<div class="af-dos"><aside class="af-lista">${op.kpis ? `<div class="ec-kpis af-k3">${op.kpis(S).map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>No.</th><th>Fecha</th><th>Activo</th>${op.colLista ? `<th class="num">${op.colLista[0]}</th>` : ''}<th>Estado</th></tr></thead><tbody>
         ${S.filas.map((r) => { const a = S.B.activos.find((y) => y.id === r.activo_id); return `<tr data-reg="${r.id}" class="${r === x ? 'af-sel' : ''}"><td class="fuerte">${r.numero}</td><td>${fmt.fechaDia(r.fecha)}</td><td class="iv-nom"><div>${esc(nomAct(a))}</div></td>${op.colLista ? `<td class="num">${fmt.monto(op.colLista[1](r))}</td>` : ''}<td>${marca(r.estado)}</td></tr>`; }).join('') || `<tr><td colspan="5" class="tk-vacio">Sin registros en esas fechas.</td></tr>`}</tbody></table></div></aside>
         <section class="af-ficha">${x || S.nuevo ? op.ficha(S, x) : ctx.vacio(`Elige un registro o presiona «${op.nuevoTxt}».`, op.icono)}</section></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -916,7 +959,8 @@
     return { costo: s.base, dep: s.c, libros: s.libros, resultado: r2(num(venta) - s.libros), depF: s.f, resultadoF: r2(num(venta) - s.librosF), librosF: s.librosF };
   }
   window.PANTALLAS['af-bajas'] = (cont) => registro(cont, { titulo: 'Bajas de activos', icono: 'ti-circle-minus', tabla: 'af_bajas', nuevoTxt: 'Nueva baja', colLista: ['Resultado', (r) => r.resultado],
-    kpis: (S) => { const v = S.filas.filter((r) => r.estado === 'VIGENTE'); return [['Bajas', v.length], ['Valor en libros', q(sum(v.map((r) => r.valor_libros)))], ['Resultado', q(sum(v.map((r) => r.resultado))), sum(v.map((r) => r.resultado)) < 0 ? 'ec-alerta' : 'ec-fin']]; },
+    kpis: (S) => { const v = S.filas.filter((r) => r.estado === 'VIGENTE'); const d = (t) => detRegs(S, t, v, [['Costo Q', 'monto', (r) => r2(r.costo)], ['Dep. acumulada Q', 'monto', (r) => r2(r.dep_acumulada)], ['Valor en libros Q', 'monto', (r) => r2(r.valor_libros)], ['Venta Q', 'monto', (r) => r2(r.valor_venta)], ['Resultado Q', 'monto', (r) => r2(r.resultado)]]);
+      return [['Bajas', v.length, '', d('Bajas')], ['Valor en libros', q(sum(v.map((r) => r.valor_libros))), '', d('Valor en libros')], ['Resultado', q(sum(v.map((r) => r.resultado))), sum(v.map((r) => r.resultado)) < 0 ? 'ec-alerta' : 'ec-fin', d('Resultado')]]; },
     ficha: (S, x) => {
       const a = x ? S.B.activos.find((y) => y.id === x.activo_id) : null, v = x || { fecha: fmt.hoy(), motivo: 'VENTA', valor_venta: 0 }, dis = x ? 'disabled' : '';
       const k = kFecha(v.fecha) - 1;
@@ -998,7 +1042,9 @@
 
   // ===================== Traslados =====================
   window.PANTALLAS['af-traslados'] = (cont) => registro(cont, { titulo: 'Traslados de activos', icono: 'ti-arrows-exchange', tabla: 'af_traslados', nuevoTxt: 'Nuevo traslado',
-    kpis: (S) => [['Traslados', S.filas.filter((r) => r.estado === 'VIGENTE').length], ['Activos', new Set(S.filas.map((r) => r.activo_id)).size], ['Anulados', S.filas.filter((r) => r.estado !== 'VIGENTE').length]],
+    kpis: (S) => { const ids = new Set(S.filas.map((r) => r.activo_id)), d = (t, xs) => detRegs(S, t, xs, [['Ubicación', 'texto', (r) => nomUbi(S.B, r.ubicacion_nueva_id)], ['Responsable', 'texto', (r) => nomRes(S.B, r.responsable_nuevo_id)], ['Motivo', 'texto', (r) => r.motivo || '']]);
+      const vig = S.filas.filter((r) => r.estado === 'VIGENTE'), anu = S.filas.filter((r) => r.estado !== 'VIGENTE');
+      return [['Traslados', vig.length, '', d('Traslados', vig)], ['Activos', ids.size, '', detActivos(S.B, 'Activos', S.B.activos.filter((a) => ids.has(a.id)), kFecha(S.f.hasta))], ['Anulados', anu.length, '', d('Anulados', anu)]]; },
     ficha: (S, x) => {
       const a = x ? S.B.activos.find((y) => y.id === x.activo_id) : null, v = x || { fecha: fmt.hoy() }, dis = x ? 'disabled' : '';
       const de = (lst, id, txt) => (id ? txt(lst.find((y) => y.id === id) || {}) : '—');
@@ -1054,7 +1100,8 @@
 
   // ===================== Revaluaciones =====================
   window.PANTALLAS['af-revaluaciones'] = (cont) => registro(cont, { titulo: 'Revaluaciones', icono: 'ti-trending-up', tabla: 'af_revaluaciones', nuevoTxt: 'Nueva revaluación', colLista: ['Diferencia', (r) => r.diferencia],
-    kpis: (S) => { const v = S.filas.filter((r) => r.estado === 'VIGENTE'); return [['Revaluaciones', v.length], ['Aumentos', q(sum(v.filter((r) => r.diferencia > 0).map((r) => r.diferencia))), 'ec-fin'], ['Disminuciones', q(sum(v.filter((r) => r.diferencia < 0).map((r) => -r.diferencia)))]]; },
+    kpis: (S) => { const v = S.filas.filter((r) => r.estado === 'VIGENTE'); const d = (t, xs, s = 1) => detRegs(S, t, xs, [['Valor en libros Q', 'monto', (r) => r2(r.valor_libros)], ['Avalúo Q', 'monto', (r) => r2(r.valor_avaluo)], ['Diferencia Q', 'monto', (r) => s * r2(r.diferencia)]]);
+      return [['Revaluaciones', v.length, '', d('Revaluaciones', v)], ['Aumentos', q(sum(v.filter((r) => r.diferencia > 0).map((r) => r.diferencia))), 'ec-fin', d('Aumentos', v.filter((r) => r.diferencia > 0))], ['Disminuciones', q(sum(v.filter((r) => r.diferencia < 0).map((r) => -r.diferencia))), '', d('Disminuciones', v.filter((r) => r.diferencia < 0), -1)]]; },
     ficha: (S, x) => {
       const a = x ? S.B.activos.find((y) => y.id === x.activo_id) : null, v = x || { fecha: fmt.hoy() }, dis = x ? 'disabled' : '';
       return `<form class="af-form" novalidate><div class="cl-banda">${x ? `Revaluación ${x.numero} · ${esc(nomAct(a))} ${marca(x.estado)}` : 'Nueva revaluación'}</div>

@@ -32,7 +32,7 @@
     return window.REPORTE_XLSX.generar(cfg).catch((e) => window.FIN.aviso(e.message || 'No se pudo generar el Excel'));
   }
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   // Proveedores y clasificaciones de la localidad (datalist «nombre — código»).
   async function catalogos(sb, loc) {
     const [p, c] = await Promise.all([
@@ -128,10 +128,10 @@
             <thead><tr class="im-grupos"><th colspan="4"></th><th colspan="5" class="im-q">Quetzales</th><th colspan="5" class="im-u">Dólares</th></tr>
               <tr><th>Nombre producto</th><th>Lote</th><th>Vence</th><th class="num">Cantidad</th><th class="num im-q">C/U GTQ</th><th class="num im-q">Total GTQ</th><th class="num im-g">Gasto x unidad</th><th class="num im-c">C/U con gasto</th><th class="num im-c">Total con gastos</th>
               <th class="num im-q">C/U USD</th><th class="num im-q">Total USD</th><th class="num im-g">Gasto x unidad</th><th class="num im-c">C/U con gasto</th><th class="num im-c">Total con gastos</th></tr></thead>
-            <tbody>${k.filas.map((l) => `<tr><td class="iv-nom" title="${esc(l.nombre)}"><div><b>${esc(l.codigo)}</b> · ${esc(l.nombre)}</div></td><td>${esc(l.serie || '')}</td><td>${esc(fmt.fechaDia(l.fecha_vencimiento))}</td><td class="num">${cant(l.q)}</td>
+            <tbody>${k.filas.map((l) => `<tr${window.DETALLE.attr(window.DETALLE.doc.compra(c.id))}><td class="iv-nom" title="${esc(l.nombre)}"><div><b>${esc(l.codigo)}</b> · ${esc(l.nombre)}</div></td><td>${esc(l.serie || '')}</td><td>${esc(fmt.fechaDia(l.fecha_vencimiento))}</td><td class="num">${cant(l.q)}</td>
               <td class="num im-q">${m4(l.cuQ)}</td><td class="num im-q">${fmt.monto(l.totQ)}</td><td class="num im-g">${m4(l.gxuQ)}</td><td class="num im-c">${m4(l.cucgQ)}</td><td class="num im-c fuerte">${fmt.monto(l.tcgQ)}</td>
               <td class="num im-q">${m4(l.cuU)}</td><td class="num im-q">${fmt.monto(l.totU)}</td><td class="num im-g">${m4(l.gxuU)}</td><td class="num im-c">${m4(l.cucgU)}</td><td class="num im-c fuerte">${fmt.monto(l.tcgU)}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td colspan="3">Total</td><td class="num">${cant(k.filas.reduce((t, l) => t + l.q, 0))}</td><td></td><td class="num">${fmt.monto(k.totQ)}</td><td></td><td></td><td class="num">${fmt.monto(k.totQ + k.gQ)}</td><td></td><td class="num">${fmt.monto(k.totU)}</td><td></td><td></td><td class="num">${fmt.monto(k.totU + k.gU)}</td></tr></tfoot>
+            <tfoot><tr${window.DETALLE.attr(window.DETALLE.doc.compra(c.id))}><td colspan="3">Total</td><td class="num">${cant(k.filas.reduce((t, l) => t + l.q, 0))}</td><td></td><td class="num">${fmt.monto(k.totQ)}</td><td></td><td></td><td class="num">${fmt.monto(k.totQ + k.gQ)}</td><td></td><td class="num">${fmt.monto(k.totU)}</td><td></td><td></td><td class="num">${fmt.monto(k.totU + k.gU)}</td></tr></tfoot>
           </table></div>` : ''}
         </div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -241,21 +241,29 @@
           return { p, min, max, ex: e, est, pedir, costo: Number(p.precio_costo || 0), prov: cat.proveedores.find((x) => x.id === p.proveedor_id)?.nombre_comercial || '', clas: cat.clasificaciones.find((x) => x.id === p.clasificacion_id)?.nombre || '' }; })
         .filter((r) => !f.estado || r.est === f.estado);
     }
+    // ---------- Detalle: los productos de cada indicador y, de cada uno, su existencia por bodega y sus movimientos ----------
+    const nomBodega = (id) => { const b = bodegas.find((x) => x.id === id); return b ? `${b.codigo} · ${b.nombre}` : String(id ?? ''); };
+    const detExist = (r) => () => { const c = window.DETALLE.col, xs = exist.filter((x) => x.producto_id === r.p.id && Number(x.existencia) && (!f.bodega || String(x.bodega_id) === String(f.bodega))), titulo = `Existencia de ${r.p.nombre}`;
+      return { titulo, columnas: [c('Bodega'), c('Existencia', 'numero')], filas: xs.map((x) => ({ valores: [nomBodega(x.bodega_id), Number(x.existencia)], det: window.INVENTARIO_REPORTES?.detExistencia({ loc: ctx.sel.loc, producto: r.p.id, bodega: x.bodega_id, titulo, sub: nomBodega(x.bodega_id), nomBodega }) })), total: [`Total (${xs.length})`, r.ex] }; };
+    const detProds = (titulo, rs) => (rs.length ? () => { const c = window.DETALLE.col;
+      return { titulo, columnas: [c('Código'), c('Producto'), c('Existencia', 'numero'), c('Mínimo', 'numero'), c('Máximo', 'numero'), c('A pedir', 'numero'), c('Valor a pedir', 'monto')], filas: rs.map((r) => ({ valores: [r.p.codigo_producto || String(r.p.codigo), r.p.nombre, r.ex, r.min, r.max, r.pedir, r2(r.pedir * r.costo)], det: detExist(r) })),
+        total: [`Total (${rs.length})`, '', '', '', '', rs.reduce((t, r) => t + r.pedir, 0), r2(rs.reduce((t, r) => t + r.pedir * r.costo, 0))] }; } : null);
     function pintar() {
       const rs = filas();
       const n = (k) => rs.filter((r) => r.est === k).length;
+      const de = (t, k) => detProds(t, rs.filter((r) => r.est === k)), dPedir = detProds('Valor a pedir', rs.filter((r) => r.pedir));
       const ed = ctx.admin ? '' : 'disabled';
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">Puntos mínimos y máximos · ${esc(f.bodega ? bodegas.find((b) => String(b.id) === String(f.bodega))?.nombre || '' : 'todas las bodegas')}</div>
-          <div class="ec-kpis">${kpi('Productos', rs.length)}${kpi('Bajo mínimo', n('BAJO'), n('BAJO') ? 'ec-alerta' : '')}${kpi('Sin existencia', n('SIN'), n('SIN') ? 'ec-alerta' : '')}${kpi('Sobre máximo', n('SOBRE'))}${kpi('Sin definir', n('NODEF'))}${kpi('Valor a pedir Q', fmt.monto(rs.reduce((t, r) => t + r.pedir * r.costo, 0)), 'ec-fin')}</div>
+          <div class="ec-kpis">${kpi('Productos', rs.length, '', detProds('Productos', rs))}${kpi('Bajo mínimo', n('BAJO'), n('BAJO') ? 'ec-alerta' : '', de('Bajo mínimo', 'BAJO'))}${kpi('Sin existencia', n('SIN'), n('SIN') ? 'ec-alerta' : '', de('Sin existencia', 'SIN'))}${kpi('Sobre máximo', n('SOBRE'), '', de('Sobre máximo', 'SOBRE'))}${kpi('Sin definir', n('NODEF'), '', de('Sin definir', 'NODEF'))}${kpi('Valor a pedir Q', fmt.monto(rs.reduce((t, r) => t + r.pedir * r.costo, 0)), 'ec-fin', dPedir)}</div>
           <div class="pc-lineas cx-tabla iv-tabla mm-tabla"><table>
             <thead><tr><th class="num">ID</th><th>Código</th><th>Producto</th><th>Proveedor</th><th>Clasificación</th><th class="num">Existencia</th><th class="num">Mínimo</th><th class="num">Máximo</th><th>Estado</th><th class="num">A pedir</th><th class="num">Costo</th><th class="num">Valor a pedir</th></tr></thead>
             <tbody>${rs.map((r) => `<tr data-p="${r.p.id}" class="${cambios.has(r.p.id) ? 'mm-cambio' : ''}"><td class="num">${r.p.codigo}</td><td class="fuerte">${esc(r.p.codigo_producto || '')}</td><td class="iv-nom iv-prod" title="${esc(r.p.nombre)}"><div>${esc(r.p.nombre)}</div></td><td class="iv-nom"><div>${esc(r.prov)}</div></td><td class="iv-nom tk-tenue"><div>${esc(r.clas)}</div></td>
-              <td class="num fuerte ${r.ex <= 0 ? 'pc-rojo' : ''}">${cant(r.ex)}</td><td class="num"><input type="number" min="0" step="1" data-m="min" value="${r.min || ''}" ${ed} aria-label="Mínimo"></td><td class="num"><input type="number" min="0" step="1" data-m="max" value="${r.max || ''}" ${ed} aria-label="Máximo"></td>
+              <td class="num fuerte ${r.ex <= 0 ? 'pc-rojo' : ''}"${window.DETALLE.attr(r.ex ? detExist(r) : null)}>${cant(r.ex)}</td><td class="num"><input type="number" min="0" step="1" data-m="min" value="${r.min || ''}" ${ed} aria-label="Mínimo"></td><td class="num"><input type="number" min="0" step="1" data-m="max" value="${r.max || ''}" ${ed} aria-label="Máximo"></td>
               <td><span class="pc-marca ${ESTADOS[r.est][1]}">${ESTADOS[r.est][0]}</span></td><td class="num ${r.pedir ? 'fuerte' : 'tk-tenue'}">${r.pedir ? cant(r.pedir) : '—'}</td><td class="num">${fmt.monto(r.costo)}</td><td class="num">${r.pedir ? fmt.monto(r.pedir * r.costo) : ''}</td></tr>`).join('')
               || '<tr><td colspan="12" class="tk-vacio">Ningún producto con esos parámetros.</td></tr>'}</tbody>
-            <tfoot><tr><td colspan="9">${rs.length} producto(s)${cambios.size ? ` · <b class="pc-rojo">${cambios.size} cambio(s) sin guardar</b>` : ''}</td><td class="num">${cant(rs.reduce((t, r) => t + r.pedir, 0))}</td><td></td><td class="num">${fmt.monto(rs.reduce((t, r) => t + r.pedir * r.costo, 0))}</td></tr></tfoot>
+            <tfoot><tr${window.DETALLE.attr(dPedir)}><td colspan="9">${rs.length} producto(s)${cambios.size ? ` · <b class="pc-rojo">${cambios.size} cambio(s) sin guardar</b>` : ''}</td><td class="num">${cant(rs.reduce((t, r) => t + r.pedir, 0))}</td><td></td><td class="num">${fmt.monto(rs.reduce((t, r) => t + r.pedir * r.costo, 0))}</td></tr></tfoot>
           </table></div>
         </div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -344,19 +352,31 @@
         .map((p) => { const r = compras.get(p.id); const prom = r ? r.t / r.q : 0, costo = costoDe(p); return { p, r, prom, costo, dif: costo && prom ? ((prom - costo) / costo) * 100 : null, prov: cat.proveedores.find((x) => x.id === p.proveedor_id)?.nombre_comercial || '' }; })
         .filter((x) => !f.dif || (f.dif === 'DIF' ? x.dif !== null && Math.abs(x.dif) > 5 : f.dif === 'SIN' ? !x.costo : !!x.r));
     }
+    // ---------- Detalle: las compras del período que forman el último costo y el promedio de cada producto ----------
+    const detCompras = (p) => async () => { const c = window.DETALLE.col;
+      const xs = (await leerTodo(() => sb.from('compra_articulos').select('id, cantidad, costo_total, compras!inner(id, numero, serie, documento, fecha_documento, proveedor_nombre, moneda_id, tipo_cambio, estado, localidad_id)').eq('producto_id', p.id)
+        .eq('compras.localidad_id', ctx.sel.loc).eq('compras.estado', 'ACTIVA').gte('compras.fecha_documento', f.desde).lte('compras.fecha_documento', f.hasta).order('id'))).filter((x) => Number(x.cantidad))
+        .map((x) => { const d = x.compras, iso = ctx.moneda(d.moneda_id)?.iso, q = Number(x.cantidad); return { d, q, t: Number(x.costo_total) * (iso && iso !== 'GTQ' ? Number(d.tipo_cambio) || 1 : 1) }; }).sort((a, b) => b.d.fecha_documento.localeCompare(a.d.fecha_documento));
+      const q = xs.reduce((t, x) => t + x.q, 0), v = xs.reduce((t, x) => t + x.t, 0);
+      return { titulo: `Compras de ${p.nombre}`, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, nota: 'El total de la última columna es el costo promedio: valor entre cantidad.', columnas: [c('Compra'), c('Fecha'), c('Documento'), c('Proveedor'), c('Cantidad', 'numero'), c('Valor Q', 'monto'), c('Costo unitario', 'monto')],
+        filas: xs.map((x) => ({ valores: [String(x.d.numero), fmt.fechaDia(x.d.fecha_documento), [x.d.serie, x.d.documento].filter(Boolean).join('-'), x.d.proveedor_nombre || '', x.q, r2(x.t), r2(x.t / x.q)], det: window.DETALLE.doc.compra(x.d.id) })), total: [`Total (${xs.length})`, '', '', '', q, r2(v), q ? r2(v / q) : ''] }; };
+    const detProds = (titulo, xs) => (xs.length ? () => { const c = window.DETALLE.col;
+      return { titulo, columnas: [c('Código'), c('Producto'), c('Costo catálogo', 'monto'), c('Último costo', 'monto'), c('Costo promedio', 'monto'), c('Compras', 'numero')],
+        filas: xs.map((x) => ({ valores: [x.p.codigo_producto || String(x.p.codigo), x.p.nombre, r2(x.costo), x.r ? r2(x.r.ult) : '', x.r ? r2(x.prom) : '', x.r ? x.r.n : ''], det: x.r ? detCompras(x.p) : null })), total: [`Total (${xs.length})`, '', '', '', '', xs.reduce((t, x) => t + (x.r?.n || 0), 0)] }; } : null);
     function pintar() {
       const rs = filas(), ed = ctx.admin ? '' : 'disabled';
+      const aCompras = (x) => window.DETALLE.attr(x.r ? detCompras(x.p) : null);
       const conDif = rs.filter((x) => x.dif !== null && Math.abs(x.dif) > 5).length;
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">Costos de productos · compras del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}</div>
-          <div class="ec-kpis">${kpi('Productos', rs.length)}${kpi('Con compras', rs.filter((x) => x.r).length)}${kpi('Diferencia > 5 %', conDif, conDif ? 'ec-alerta' : '')}${kpi('Sin costo', rs.filter((x) => !x.costo).length)}${kpi('Cambios sin guardar', cambios.size, cambios.size ? 'ec-fin' : '')}</div>
+          <div class="ec-kpis">${kpi('Productos', rs.length, '', detProds('Productos', rs))}${kpi('Con compras', rs.filter((x) => x.r).length, '', detProds('Con compras', rs.filter((x) => x.r)))}${kpi('Diferencia > 5 %', conDif, conDif ? 'ec-alerta' : '', detProds('Diferencia > 5 %', rs.filter((x) => x.dif !== null && Math.abs(x.dif) > 5)))}${kpi('Sin costo', rs.filter((x) => !x.costo).length, '', detProds('Sin costo', rs.filter((x) => !x.costo)))}${kpi('Cambios sin guardar', cambios.size, cambios.size ? 'ec-fin' : '')}</div>
           <div class="pc-lineas cx-tabla iv-tabla mm-tabla"><table>
             <thead><tr><th class="num">ID</th><th>Código</th><th>Producto</th><th>Proveedor</th><th class="num">Costo catálogo</th><th class="num">Último costo</th><th>Fecha</th><th class="num">Costo promedio</th><th class="num">Mínimo</th><th class="num">Máximo</th><th class="num">Compras</th><th class="num">Diferencia</th><th></th></tr></thead>
             <tbody>${rs.map((x) => `<tr data-p="${x.p.id}" class="${cambios.has(x.p.id) ? 'mm-cambio' : ''}"><td class="num">${x.p.codigo}</td><td class="fuerte">${esc(x.p.codigo_producto || '')}</td><td class="iv-nom iv-prod" title="${esc(x.p.nombre)}"><div>${esc(x.p.nombre)}</div></td><td class="iv-nom"><div>${esc(x.prov)}</div></td>
               <td class="num"><input type="number" step="0.0001" min="0" data-costo value="${x.costo || ''}" ${ed} aria-label="Costo del catálogo"></td>
-              <td class="num">${x.r ? fmt.monto(x.r.ult) : '<span class="tk-tenue">—</span>'}</td><td class="tk-tenue">${esc(fmt.fechaDia(x.r?.fult || ''))}</td><td class="num fuerte">${x.r ? fmt.monto(x.prom) : '<span class="tk-tenue">—</span>'}</td>
-              <td class="num tk-tenue">${x.r ? fmt.monto(x.r.min) : ''}</td><td class="num tk-tenue">${x.r ? fmt.monto(x.r.max) : ''}</td><td class="num">${x.r ? x.r.n : ''}</td>
+              <td class="num"${aCompras(x)}>${x.r ? fmt.monto(x.r.ult) : '<span class="tk-tenue">—</span>'}</td><td class="tk-tenue">${esc(fmt.fechaDia(x.r?.fult || ''))}</td><td class="num fuerte"${aCompras(x)}>${x.r ? fmt.monto(x.prom) : '<span class="tk-tenue">—</span>'}</td>
+              <td class="num tk-tenue">${x.r ? fmt.monto(x.r.min) : ''}</td><td class="num tk-tenue">${x.r ? fmt.monto(x.r.max) : ''}</td><td class="num"${aCompras(x)}>${x.r ? x.r.n : ''}</td>
               <td class="num ${x.dif === null ? 'tk-tenue' : Math.abs(x.dif) > 5 ? 'pc-rojo' : 'kx-ent'}">${x.dif === null ? '—' : `${x.dif >= 0 ? '+' : ''}${x.dif.toFixed(1)} %`}</td>
               <td class="mc-usar">${x.r && ctx.admin ? `<button type="button" data-usar="ult" title="Usar el último costo">Últ.</button><button type="button" data-usar="prom" title="Usar el costo promedio">Prom.</button>` : ''}</td></tr>`).join('')
               || '<tr><td colspan="13" class="tk-vacio">Ningún producto con esos parámetros.</td></tr>'}</tbody>

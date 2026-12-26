@@ -69,6 +69,10 @@
     }
     const visibles = () => { const q = f.buscar.trim().toLowerCase(); return subcajas.filter((p) => !q || [caja(p.caja_id)?.nombre, caja(p.caja_id)?.codigo, p.numero, mes(p), p.anticipo_cheque, p.anticipo_nota].some((v) => String(v || '').toLowerCase().includes(q))); };
 
+    // Las subcajas que forman un total; cada una se abre en sus gastos menos los fondos entregados.
+    const detSubcaja = (p) => window.CAJA_DET.saldo(p, porLiquidar(p), 1);
+    const detSubcajas = (t, ps, reembolso) => window.DETALLE.attr(ps.length && window.NOM.detLista(t, ps, [['Caja', 'texto', (p) => `${caja(p.caja_id)?.codigo ?? ''} · ${caja(p.caja_id)?.nombre || ''}`], ['Subcaja', 'texto', (p) => String(p.numero)], ['Mes', 'texto', mes], ['Total gastos', 'monto', (p) => Number(p.liquidado)], ['Anticipo', 'monto', (p) => Number(p.anticipo_valor)], ['Adelanto', 'monto', (p) => Number(p.adelanto_valor)],
+      reembolso ? ['Por reembolsar', 'monto', (p) => Math.max(0, porLiquidar(p))] : ['Por liquidar', 'monto', porLiquidar]], { det: detSubcaja, nota: reembolso ? 'Una subcaja con fondo sin usar no resta del reembolso.' : '' }));
     function pintar() { pintarLista(); pintarEjecutar(); }
     function pintarLista() {
       const filas = visibles();
@@ -78,7 +82,7 @@
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab tg-cab">
           <h2>Subcajas <small>${filas.length}</small></h2>
-          <div class="ta-totales pc-resumen"><span class="ta-total"><b>${pend.length}</b> por liquidar</span><span class="ta-total"><b>Q ${fmt.monto(tot(pend, (p) => Number(p.liquidado)))}</b> en gastos</span><span class="ta-total sin"><b>Q ${fmt.monto(tot(pend, (p) => Math.max(0, porLiquidar(p))))}</b> por reembolsar</span><span class="ta-total"><b>${marcadas.size}</b> marcadas</span></div>
+          <div class="ta-totales pc-resumen"><span class="ta-total"${detSubcajas('Subcajas por liquidar', pend)}><b>${pend.length}</b> por liquidar</span><span class="ta-total"${detSubcajas('Total gastos', pend)}><b>Q ${fmt.monto(tot(pend, (p) => Number(p.liquidado)))}</b> en gastos</span><span class="ta-total sin"${detSubcajas('Por reembolsar', pend, true)}><b>Q ${fmt.monto(tot(pend, (p) => Math.max(0, porLiquidar(p))))}</b> por reembolsar</span><span class="ta-total"><b>${marcadas.size}</b> marcadas</span></div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Caja, mes, cheque o nota…" value="${esc(f.buscar)}" aria-label="Buscar subcajas"></label>
         </header>
         <div class="ta-tabla"><table class="bmc-tabla lq-tabla"><colgroup><col style="width:22%"><col style="width:70px"><col style="width:120px"><col style="width:112px"><col><col style="width:110px"><col><col style="width:110px"><col style="width:120px"><col style="width:112px"></colgroup>
@@ -86,10 +90,10 @@
           <tbody>${filas.map((p) => { const c = caja(p.caja_id); const pl = porLiquidar(p); return `<tr data-sub="${p.id}" class="${sel && sel.id === p.id ? 'actual' : ''} ${marcadas.has(p.id) ? 'lq-marcada' : ''}" tabindex="0">
             <td title="${esc(c?.nombre || '')}"><b>${c?.codigo ?? ''} · ${esc(c?.nombre || '')}</b><small>${esc(c?.responsable || '')}</small></td>
             <td class="num fuerte">${p.numero}</td><td>${esc(mes(p))}<small>${p.documentos} doc.</small></td>
-            <td class="num fuerte">${esc(simbolo(c))} ${fmt.monto(p.liquidado)}</td>
+            <td class="num fuerte"${window.DETALLE.attr(Number(p.liquidado) ? window.CAJA_DET.gastos(p) : null)}>${esc(simbolo(c))} ${fmt.monto(p.liquidado)}</td>
             <td>${fondo(p, 'anticipo')}</td><td class="num">${fmt.monto(p.anticipo_valor)}</td>
             <td>${fondo(p, 'adelanto')}</td><td class="num">${fmt.monto(p.adelanto_valor)}</td>
-            <td class="num ${pl > 0 ? 'pc-rojo fuerte' : ''}">${fmt.monto(pl)}${yaPagada(p) ? `<small class="lq-ya" title="${esc(resumenDocs(p))}"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ya tiene pago</small>` : `<small>${pl > 0 ? 'por reembolsar' : pl < 0 ? 'fondo sin usar' : 'cuadra'}</small>`}</td>
+            <td class="num ${pl > 0 ? 'pc-rojo fuerte' : ''}"${window.DETALLE.attr(detSubcaja(p))}>${fmt.monto(pl)}${yaPagada(p) ? `<small class="lq-ya" title="${esc(resumenDocs(p))}"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ya tiene pago</small>` : `<small>${pl > 0 ? 'por reembolsar' : pl < 0 ? 'fondo sin usar' : 'cuadra'}</small>`}</td>
             <td class="lq-ck">${p.estado === 'LIQUIDADA' ? `<span class="pc-marca definitiva">Liquidada</span>` : ctx.admin ? `<input type="checkbox" data-marcar="${p.id}" ${marcadas.has(p.id) ? 'checked' : ''} ${p.documentos ? '' : 'disabled title="Sin documentos"'} aria-label="Liquidar la subcaja ${p.numero}">` : '<span class="pc-marca pendiente">Abierta</span>'}</td></tr>`; }).join('')
             || `<tr><td colspan="10" class="tk-vacio"><i class="ti ti-file-check" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : !cajas.length ? 'La empresa no tiene cajas.' : 'No hay subcajas con estos parámetros.'}</td></tr>`}</tbody>
         </table></div>`;
@@ -106,7 +110,7 @@
     function pintarDocsLiq(p) {
       const ds = docsLiq.get(p.id) || [];
       if (!ds.length) return '';
-      return `<div class="lq-docs"><h4>Documentos de liquidación <small>${ds.length} · Q ${fmt.monto(totalDocs(ds))}</small></h4>
+      return `<div class="lq-docs"><h4${window.DETALLE.attr(window.NOM.detLista('Documentos de liquidación', ds, [['Documento', 'texto', nombreDoc], ['Cuenta bancaria', 'texto', (x) => x.cuenta_bancaria || ''], ['Aplicación', 'texto', (x) => (x.tipo_aplicacion === 'R' ? 'Reintegro' : 'Liquidación')], ['Monto', 'monto', (x) => Number(x.monto) * (x.tipo_aplicacion === 'R' ? -1 : 1)]], { sub: `Subcaja ${p.numero} · ${mes(p)}`, det: (x) => (x.movimiento_id ? window.DETALLE.doc.banco(x.movimiento_id) : null) }))}>Documentos de liquidación <small>${ds.length} · Q ${fmt.monto(totalDocs(ds))}</small></h4>
         <ul>${ds.map((x) => { const t = nombreDoc(x); return `<li><span title="${esc(x.cuenta_bancaria || '')}">${x.movimiento_id && RUTA_LIQ[x.tipo_documento] ? `<a href="#/caja-bancos/${RUTA_LIQ[x.tipo_documento]}/${x.movimiento_id}">${esc(t)}</a>` : esc(t)}${x.tipo_aplicacion === 'R' ? ' <small>reintegro</small>' : ''}</span><b>${fmt.monto(x.monto)}</b></li>`; }).join('')}</ul></div>`;
     }
 
@@ -143,8 +147,8 @@
               <label class="campo lq-c2"><span>Cuenta bancaria</span><select name="ej_cuenta"><option value="">—</option>${cuentas.filter((x) => x.activo).map((x) => `<option value="${x.id}" ${String(x.id) === ej.cuenta ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(x))}</option>`).join('')}</select></label>
               <label class="campo"><span>${ej.tipo === 'NOTA' ? 'Nota física' : 'No. cheque'}</span><input name="ej_numero" value="${esc(ej.numero)}" maxlength="20"></label>
               <label class="campo"><span>Fecha</span><input type="date" name="ej_fecha" value="${esc(ej.fecha)}"></label>
-              <div class="lq-total"><span>Total gastos</span><b>Q ${fmt.monto(gastos)}</b></div>
-              <div class="lq-total principal"><span>Total a liquidar (reembolso)</span><b>Q ${fmt.monto(total)}</b></div>
+              <div class="lq-total"${detSubcajas('Total gastos', ms)}><span>Total gastos</span><b>Q ${fmt.monto(gastos)}</b></div>
+              <div class="lq-total principal"${detSubcajas('Total a liquidar (reembolso)', ms, true)}><span>Total a liquidar (reembolso)</span><b>Q ${fmt.monto(total)}</b></div>
             </div>
             ${pagadas.length ? `<p class="lq-aviso" role="status"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span><b>${pagadas.length} de las marcadas ya ${pagadas.length === 1 ? 'tiene' : 'tienen'} documentos de liquidación.</b> Si ${pagadas.length === 1 ? 'la liquidas' : 'las liquidas'} otra vez se puede duplicar el pago.</span> <button type="button" class="boton secundario-sm" data-accion="quitar-pagadas">Desmarcar</button></p>` : ''}
             <div class="lq-pie"><p class="modal-error tk-error" role="alert"></p>

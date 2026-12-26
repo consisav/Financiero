@@ -363,13 +363,21 @@
     }
     const visibles = () => filas.filter((x) => f.ver === 'TODAS' || (f.ver === 'SIN' ? ['NUEVA', 'CARGADA'].includes(x.est) : x.est === f.ver));
     const chip = (cls, ic, t) => `<span class="sf-chip ${cls}"><i class="ti ${ic}" aria-hidden="true"></i> ${esc(t)}</span>`;
-    const kpi = (cls, ic, t, v, s) => `<div class="sf-kpi ${cls}"><small><i class="ti ${ic}" aria-hidden="true"></i> ${esc(t)}</small><b>${esc(v)}</b><em>${esc(s)}</em></div>`;
+    // Detalle de los totales: sus facturas, con los valores de cada moneda en su columna; las registradas abren su compra o venta.
+    const DET_M = [['$Total Q', (x) => !enDolares(x)], ['$IVA Q', (x) => !enDolares(x)], ['$Total US$', enDolares], ['$IVA US$', enDolares]];
+    const lista = (titulo, xs) => {
+      const ks = [0, 1, 2, 3].filter((i) => xs.some(DET_M[i][1])), D = window.DETALLE.doc;
+      return window.CONTA.detTabla(titulo, ['Fecha', 'Tipo', 'Documento', T.otroNitTxt, T.otroTxt, 'Estado', ...ks.map((i) => DET_M[i][0])], xs.map((x) => ({
+        valores: [ddmm(x.fecha), x.tipo_dte || '', [x.serie, x.numero].filter(Boolean).join(' · '), x[T.otro] || '', x[T.otroNombre] || '', ESTADOS[x.est][2], ...ks.map((i) => montosM(x)[i] ?? '')],
+        det: x.compraId ? D.compra(x.compraId) : x.ventaId ? (x.ventaTabla === 'notas_venta' ? D.notaVenta(x.ventaId) : D.venta(x.ventaId)) : null })), { sub: periodo() });
+    };
+    const kpi = (cls, ic, t, v, s, det) => `<div class="sf-kpi ${cls}"${window.DETALLE.attr(det)}><small><i class="ti ${ic}" aria-hidden="true"></i> ${esc(t)}</small><b>${esc(v)}</b><em>${esc(s)}</em></div>`;
     const pctTxt = (a, b) => (b ? `${Math.round((a / b) * 100)} %` : '0 %');
 
     function pintar() {
       if (detSel && !filas.some((x) => x.numero_autorizacion === detSel)) detSel = null;
       const val = validacion();
-      const R = resumen(filas);
+      const R = resumen(filas), dF = (titulo, si) => { const xs = filas.filter(si); return xs.length ? lista(titulo, xs) : null; };
       const ls = visibles();
       const fechasTxt = `${ddmm(desde())} al ${ddmm(hasta())}`;
       const paso = (n, hecho, titulo, cuerpo) => `<div class="sf-paso ${hecho ? 'hecho' : ''}"><span class="sf-n">${hecho ? '<i class="ti ti-check" aria-hidden="true"></i>' : n}</span><b>${titulo}</b>${cuerpo}</div>`;
@@ -408,13 +416,13 @@
           </section>
         </div>`}
         <div class="sf-kpis ${compacto ? 'sf-kpis-mini' : ''}">
-          ${kpi('', 'ti-files', archivo ? 'Facturas en el archivo' : 'Facturas del período', R.total, `de ${R.prov} ${T.contrapartes}`)}
-          ${kpi('az', 'ti-sparkles', 'Nuevas', R.nuevas, archivo ? 'se agregan' : 'sin guardar')}
-          ${kpi('ok', 'ti-circle-check', T.enSistema, R.reg, `${pctTxt(R.reg, R.total - R.anu)} registradas`)}
-          ${kpi('', 'ti-clock', T.sinTxt, R.sin, `Q ${fmt.monto(R.sinQ)}${R.sinD ? ` · US$ ${fmt.monto(R.sinD)}` : ''}`)}
-          ${kpi('ro', 'ti-ban', 'Anuladas', R.anu, 'no generan crédito')}
-          ${kpi('mq', 'ti-cash', `Total quetzales · ${R.nQ}`, `Q ${fmt.monto(R.totalQ)}`, `IVA Q ${fmt.monto(R.iva)}`)}
-          ${kpi('md', 'ti-currency-dollar', `Total dólares · ${R.nD}`, `US$ ${fmt.monto(R.totalD)}`, `IVA US$ ${fmt.monto(R.ivaD)}`)}
+          ${kpi('', 'ti-files', archivo ? 'Facturas en el archivo' : 'Facturas del período', R.total, `de ${R.prov} ${T.contrapartes}`, dF('Facturas', () => true))}
+          ${kpi('az', 'ti-sparkles', 'Nuevas', R.nuevas, archivo ? 'se agregan' : 'sin guardar', dF('Nuevas', (x) => x.est === 'NUEVA'))}
+          ${kpi('ok', 'ti-circle-check', T.enSistema, R.reg, `${pctTxt(R.reg, R.total - R.anu)} registradas`, dF(T.enSistema, (x) => x.est === 'REGISTRADA'))}
+          ${kpi('', 'ti-clock', T.sinTxt, R.sin, `Q ${fmt.monto(R.sinQ)}${R.sinD ? ` · US$ ${fmt.monto(R.sinD)}` : ''}`, dF(T.sinTxt, (x) => ['NUEVA', 'CARGADA'].includes(x.est)))}
+          ${kpi('ro', 'ti-ban', 'Anuladas', R.anu, 'no generan crédito', dF('Anuladas', (x) => x.est === 'ANULADA'))}
+          ${kpi('mq', 'ti-cash', `Total quetzales · ${R.nQ}`, `Q ${fmt.monto(R.totalQ)}`, `IVA Q ${fmt.monto(R.iva)}`, dF('Total quetzales', (x) => x.est !== 'ANULADA' && !enDolares(x)))}
+          ${kpi('md', 'ti-currency-dollar', `Total dólares · ${R.nD}`, `US$ ${fmt.monto(R.totalD)}`, `IVA US$ ${fmt.monto(R.ivaD)}`, dF('Total dólares', (x) => x.est !== 'ANULADA' && enDolares(x)))}
         </div>
         <section class="sf-lista">
           <div class="sf-cab"><h3>${archivo ? 'Facturas obtenidas' : 'Facturas guardadas'} · ${esc(periodo())}</h3>
@@ -422,7 +430,7 @@
             <div class="sf-exp"><button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button></div></div>
           <div class="sf-cuerpo ${detSel && filas.length ? 'con-det' : ''}"><div class="pc-lineas sf-tabla">${filas.length ? `<table class="tk-tabla sf-ajusta"><colgroup><col class="c-fec"><col class="c-tip"><col class="c-ser"><col class="c-aut"><col class="c-nit"><col><col class="c-mon"><col class="c-iva"><col class="c-mon"><col class="c-iva"><col class="c-est"><col class="c-ver"></colgroup><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie · Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n sf-q">Total Q</th><th class="n sf-q">IVA Q</th><th class="n sf-d">Total US$</th><th class="n sf-d">IVA US$</th><th>Estado en el sistema</th><th class="sf-c-ver">Detalle</th></tr></thead>
             <tbody>${ls.map((x) => { const [c, i, t] = ESTADOS[x.est]; return `<tr data-aut="${esc(x.numero_autorizacion || '')}" title="Clic para ver el detalle" class="sf-fila ${x.est === 'ANULADA' ? 'sf-anu' : ''} ${x.numero_autorizacion === detSel ? 'sf-sel' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td title="${esc([x.serie, x.numero].filter(Boolean).join(' · '))}">${esc([x.serie, x.numero].filter(Boolean).join(' · '))}</td><td title="${esc(x.numero_autorizacion)}">${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td title="${esc(x[T.otroNombre] || '')}">${esc(x[T.otroNombre] || '')}</td>${enDolares(x) ? `<td class="n sf-q sf-vac">—</td><td class="n sf-q sf-vac">—</td><td class="n sf-d" title="${esc(x.moneda)}">${fmt.monto(x.gran_total)}</td><td class="n sf-d">${fmt.monto(x.iva)}</td>` : `<td class="n sf-q">${fmt.monto(x.gran_total)}</td><td class="n sf-q">${fmt.monto(x.iva)}</td><td class="n sf-d sf-vac">—</td><td class="n sf-d sf-vac">—</td>`}<td>${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : x.est === 'ANULADA' && x.fecha_anulacion ? `Anulada ${ddmm(diaLocal(x.fecha_anulacion))}` : t)}</td><td class="sf-c-ver"><button type="button" class="sf-ver ${x.numero_autorizacion === detSel ? 'on' : ''}" title="${x.numero_autorizacion === detSel ? 'Ocultar el detalle' : 'Ver el detalle de la factura'}" aria-label="Ver el detalle de la factura ${esc([x.serie, x.numero].filter(Boolean).join(' '))}"><i class="ti ${x.numero_autorizacion === detSel ? 'ti-eye-off' : 'ti-eye'}" aria-hidden="true"></i></button></td></tr>`; }).join('') || '<tr><td colspan="12" class="vacio">Ninguna factura con ese filtro.</td></tr>'}</tbody>
-            <tfoot><tr><td colspan="6">${R.total} facturas${R.anu ? ` · ${R.anu} anuladas excluidas del total` : ''}</td><td class="n sf-q">${fmt.monto(R.totalQ)}</td><td class="n sf-q">${fmt.monto(R.iva)}</td><td class="n sf-d">${fmt.monto(R.totalD)}</td><td class="n sf-d">${fmt.monto(R.ivaD)}</td><td></td><td></td></tr></tfoot></table>`
+            <tfoot><tr${window.DETALLE.attr(dF('Total', (x) => x.est !== 'ANULADA'))}><td colspan="6">${R.total} facturas${R.anu ? ` · ${R.anu} anuladas excluidas del total` : ''}</td><td class="n sf-q">${fmt.monto(R.totalQ)}</td><td class="n sf-q">${fmt.monto(R.iva)}</td><td class="n sf-d">${fmt.monto(R.totalD)}</td><td class="n sf-d">${fmt.monto(R.ivaD)}</td><td></td><td></td></tr></tfoot></table>`
             : `<div class="tk-vacio"><i class="ti ti-cloud-download" aria-hidden="true"></i>No hay facturas de ${esc(periodo())}. Sigue los tres pasos para obtenerlas de la SAT.</div>`}</div>${detSel && filas.length ? `<aside class="sf-det" aria-label="Detalle de la factura">${detHtml()}</aside>` : ''}</div>
           <div class="sf-pie"><p><i class="ti ti-info-circle" aria-hidden="true"></i> ${archivo ? 'Se guardan con todas las columnas del archivo de la SAT (receptor, certificador, moneda e impuestos especiales).' : `Las facturas guardadas alimentan ${T.alimenta}.`}</p>
             <div class="sf-acc">${archivo ? `<button type="button" class="boton secundario-sm" data-accion="descartar"><i class="ti ti-x" aria-hidden="true"></i> Descartar</button>

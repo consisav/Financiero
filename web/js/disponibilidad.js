@@ -200,6 +200,28 @@
     return { bancos, filas, mayor, menor, bancoMayor };
   }
 
+  // Detalle de los valores del tablero: la organización se abre en sus empresas y bancos, la empresa en sus cuentas y
+  // cada cuenta en los movimientos que forman su saldo.
+  function detsTablero(gen, det, org) {
+    const sub = `${gen.correlativo} · al ${fmt.fechaDia(gen.fecha_corte)}`, L = (...a) => window.NOM.detLista(...a), circ = (d) => Number(d.circ_ingresos) - Number(d.circ_egresos), tc = (d) => Number(d.tipo_cambio);
+    const cuenta = (d) => (d.cuenta_bancaria_id ? window.BANCO_DET.saldo(d.cuenta_bancaria_id, gen.fecha_corte, Number(d.saldo), { inicial: d.saldo_inicial, cambio: tc(d) }) : null);
+    const enCirculacion = (d) => (d.cuenta_bancaria_id && (Number(d.circ_documentos) || circ(d)) ? window.BANCO_DET.circulacion(d.cuenta_bancaria_id, gen.fecha_corte, circ(d)) : null);
+    const CTA = [['Banco', 'texto', (d) => d.banco_nombre || ''], ['Cuenta', 'texto', (d) => `${d.cuenta_numero || ''} · ${d.cuenta_nombre || ''}`]], CAMBIO = ['Tipo de cambio', 'numero', tc];
+    const cuentas = (t, ds, cols, abrir = cuenta) => L(t, ds, [...CTA, ...cols], { sub, det: abrir });
+    const Q = [['Disponible Q', 'monto', (d) => Number(d.saldo_ml)], ['En circulación Q', 'monto', (d) => circ(d) * tc(d)], ['Estimado en banco Q', 'monto', (d) => estimado(d) * tc(d)], ['Mínimo Q', 'monto', (d) => Number(d.saldo_minimo) * tc(d)]];
+    // Un banco de una empresa solo se abre en sus cuentas si son las de esta generación completa.
+    const hoja = (o) => (o.localidad_id === gen.localidad_id && !gen.banco_id && !gen.cuenta_bancaria_id ? cuentas(o.banco_nombre || '', det.filter((d) => d.banco_codigo === o.banco_codigo), Q) : null);
+    const deOrg = (t, os) => L(t, os, [['Empresa', 'texto', (o) => `${o.localidad_codigo || ''} · ${o.localidad_nombre || ''}`], ['Banco', 'texto', (o) => o.banco_nombre || ''], ['Cuentas', 'numero', (o) => Number(o.cuentas), true], ['Disponible Q', 'monto', (o) => Number(o.saldo_ml)], ['En circulación Q', 'monto', (o) => Number(o.circulacion_ml)], ['Estimado Q', 'monto', (o) => Number(o.estimado_ml)], ['Bajo mínimo', 'numero', (o) => Number(o.bajo_minimo), true]], { sub, det: hoja });
+    const deEmpresa = (e) => deOrg(`${e.codigo} · ${e.nombre || ''}`, e.bancos), xs = sintesis(org).empresas;
+    return { cuenta, enCirculacion, hoja, deEmpresa, deBanco: (b) => deOrg(b.nombre || '', b.empresas), banco: (g) => cuentas(g.nombre || '', g.filas, Q), empresa: cuentas('Total de la empresa', det, Q),
+      disponible: cuentas('Disponible', det, [['Moneda', 'texto', (d) => d.moneda_simbolo || d.moneda_iso || ''], ['Saldo', 'monto', (d) => Number(d.saldo), false], CAMBIO, Q[0]]),
+      circulacion: cuentas('En circulación', det.filter((d) => circ(d) || Number(d.circ_documentos)), [['Ingresos', 'monto', (d) => Number(d.circ_ingresos), false], ['Egresos', 'monto', (d) => Number(d.circ_egresos), false], CAMBIO, Q[1]], enCirculacion),
+      estimado: cuentas('Estimado en bancos', det, [['Saldo (libros)', 'monto', (d) => Number(d.saldo), false], ['(+) Egresos sin cobrar', 'monto', (d) => Number(d.circ_egresos), false], ['(−) Ingresos en circulación', 'monto', (d) => -Number(d.circ_ingresos), false], CAMBIO, Q[2]]),
+      bajo: cuentas('Cuentas bajo su saldo mínimo', det.filter((d) => d.bajo_minimo), [['Saldo', 'monto', (d) => Number(d.saldo), false], ['Mínimo', 'monto', (d) => Number(d.saldo_minimo), false], ['Faltan', 'monto', (d) => Number(d.saldo_minimo) - Number(d.saldo), false]]),
+      org: L('Disponible de la organización', xs, [['Empresa', 'texto', (e) => `${e.codigo} · ${e.nombre || ''}`], ['Cuentas', 'numero', (e) => e.cuentas, true], ['Disponible Q', 'monto', (e) => e.saldo], ['En circulación Q', 'monto', (e) => e.circ], ['Estimado Q', 'monto', (e) => e.est], ['Bajo mínimo', 'numero', (e) => e.bajo, true]], { sub, det: deEmpresa }),
+      orgBajo: deOrg('Cuentas bajo su saldo mínimo', org.filter((o) => Number(o.bajo_minimo))) };
+  }
+
   // Tablero de una generación (opción A): generación y reportes; indicadores de la empresa frente a la
   // organización; pestañas con las cuentas de la empresa, la síntesis de la organización y el resumen por banco.
   function tablero(gen, det, org = [], { pestana = 'CUENTAS', movs = null } = {}) {
@@ -210,10 +232,11 @@
     const sx = sintesis(org);
     const maxB = Math.max(1, ...sx.bancos.map((b) => Math.abs(b.saldo)), ...grupos.map((g) => Math.abs(g.saldo)));
     const parametros = `${gen.banco_nombre ? esc(gen.banco_nombre) : 'Todos los bancos'} · ${gen.cuenta_numero ? `cuenta ${esc(gen.cuenta_numero)}` : 'todas las cuentas'} · al ${esc(fmt.fechaDia(gen.fecha_corte))}`;
-    const kpi = (titulo, emp, orgV, nota, clase = '') => `<div class="dsp-kpi2 ${clase}"><span>${titulo}</span>
-      <div class="dsp-kpi2-v"><div><small>Empresa</small><b class="${emp < 0 ? 'neg' : ''}">${typeof emp === 'number' && titulo !== 'Bajo su mínimo' ? m(emp) : emp}</b></div>
-      ${hayOrg ? `<div><small>Organización</small><b class="${orgV < 0 ? 'neg' : ''}">${typeof orgV === 'number' && titulo !== 'Bajo su mínimo' ? m(orgV) : orgV}</b></div>` : ''}</div><small>${nota}</small></div>`;
-    const barra = (nombre, v, total) => `<div class="dsp-barra"><div><b>${esc(nombre || '')}</b><span>Q ${m(v)}</span></div><i style="--p:${Math.max(2, Math.round(Math.abs(v) / maxB * 100))}%" class="${v < 0 ? 'neg' : ''}"></i><small>${pct(v, total)} del total</small></div>`;
+    const A = window.DETALLE.attr, D = detsTablero(gen, det, org);
+    const kpi = (titulo, emp, orgV, nota, clase = '', dE = null, dO = null) => `<div class="dsp-kpi2 ${clase}"><span>${titulo}</span>
+      <div class="dsp-kpi2-v"><div${A(dE)}><small>Empresa</small><b class="${emp < 0 ? 'neg' : ''}">${typeof emp === 'number' && titulo !== 'Bajo su mínimo' ? m(emp) : emp}</b></div>
+      ${hayOrg ? `<div${A(dO)}><small>Organización</small><b class="${orgV < 0 ? 'neg' : ''}">${typeof orgV === 'number' && titulo !== 'Bajo su mínimo' ? m(orgV) : orgV}</b></div>` : ''}</div><small>${nota}</small></div>`;
+    const barra = (nombre, v, total, d) => `<div class="dsp-barra"${A(d)}><div><b>${esc(nombre || '')}</b><span>Q ${m(v)}</span></div><i style="--p:${Math.max(2, Math.round(Math.abs(v) / maxB * 100))}%" class="${v < 0 ? 'neg' : ''}"></i><small>${pct(v, total)} del total</small></div>`;
     return `
       <div class="dsp-tablero dsp-a">
         <div class="dsp-cab">
@@ -227,10 +250,10 @@
             </dl>
           </section>
           <div class="dsp-kpis">
-            ${kpi('Disponible Q', Number(gen.total_saldo_ml), Number(gen.org_saldo_ml), 'Saldo en libros', 'principal')}
-            ${kpi('En circulación Q', Number(gen.total_circulacion_ml), Number(gen.org_circulacion_ml), 'Ingresos − egresos sin conciliar')}
-            ${kpi('Estimado en bancos Q', totEst, Number(gen.org_estimado_ml), 'Libros + lo que aún no cobran')}
-            ${kpi('Bajo su mínimo', `${gen.bajo_minimo} de ${gen.cuentas}`, hayOrg ? `${gen.org_bajo_minimo} de ${gen.org_cuentas}` : '', 'Cuentas bajo su saldo mínimo', (gen.bajo_minimo || gen.org_bajo_minimo) ? 'alerta' : 'ok')}
+            ${kpi('Disponible Q', Number(gen.total_saldo_ml), Number(gen.org_saldo_ml), 'Saldo en libros', 'principal', D.disponible, D.org)}
+            ${kpi('En circulación Q', Number(gen.total_circulacion_ml), Number(gen.org_circulacion_ml), 'Ingresos − egresos sin conciliar', '', D.circulacion, D.org)}
+            ${kpi('Estimado en bancos Q', totEst, Number(gen.org_estimado_ml), 'Libros + lo que aún no cobran', '', D.estimado, D.org)}
+            ${kpi('Bajo su mínimo', `${gen.bajo_minimo} de ${gen.cuentas}`, hayOrg ? `${gen.org_bajo_minimo} de ${gen.org_cuentas}` : '', 'Cuentas bajo su saldo mínimo', (gen.bajo_minimo || gen.org_bajo_minimo) ? 'alerta' : 'ok', gen.bajo_minimo ? D.bajo : null, gen.org_bajo_minimo ? D.orgBajo : null)}
           </div>
           <div class="dsp-acciones">
             <button type="button" class="boton secundario-sm bca-pdf" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><span><b>Imprimir en PDF</b><small>Resumida, detallada o total</small></span></button>
@@ -243,18 +266,18 @@
         <section class="dsp-panel dsp-cuentas pc-lineas" data-dsp-panel="CUENTAS" ${pestana === 'CUENTAS' ? '' : 'hidden'}>
           <table><thead><tr><th>Cuenta bancaria</th><th>Moneda</th><th class="num">Saldo inicial</th><th class="num">Ingresos</th><th class="num">Egresos</th><th class="num">Saldo (libros)</th><th class="num" title="Ingresos menos egresos sin conciliar">En circulación</th><th class="num">Estimado en banco</th><th class="num">Mínimo</th><th class="num">Disponible Q</th></tr></thead>
             <tbody>${grupos.map((g) => `<tr class="dsp-banco"><td colspan="10"><span class="bk-cod">${g.codigo ?? ''}</span> ${esc(g.nombre || '')} <small>${g.filas.length} cuenta${g.filas.length === 1 ? '' : 's'}</small></td></tr>
-              ${g.filas.map((d) => `<tr class="${d.bajo_minimo ? 'dsp-bajo' : ''}">
+              ${g.filas.map((d) => `<tr class="${d.bajo_minimo ? 'dsp-bajo' : ''}"${A(D.cuenta(d))}>
                 <td><b>${esc(d.cuenta_numero)}</b><small>${esc(d.cuenta_nombre || '')}</small></td>
                 <td ${local(d) ? '' : `title="Tipo de cambio ${Number(d.tipo_cambio)}"`}>${esc(d.moneda_simbolo || d.moneda_iso || '')}${local(d) ? '' : `<small>${Number(d.tipo_cambio)}</small>`}</td>
                 <td class="num">${m(d.saldo_inicial)}</td><td class="num">${m(d.ingresos)}</td><td class="num">${m(d.egresos)}</td>
                 <td class="num fuerte">${m(d.saldo)}</td>
-                <td class="num ${Number(d.circ_ingresos) - Number(d.circ_egresos) < 0 ? 'pc-rojo' : ''}" title="${d.circ_documentos} documentos en circulación (detalle en Integración)">${m(Number(d.circ_ingresos) - Number(d.circ_egresos))}</td>
+                <td class="num ${Number(d.circ_ingresos) - Number(d.circ_egresos) < 0 ? 'pc-rojo' : ''}"${A(D.enCirculacion(d))}>${m(Number(d.circ_ingresos) - Number(d.circ_egresos))}</td>
                 <td class="num">${m(estimado(d))}</td>
                 <td class="num" ${d.bajo_minimo ? 'title="El disponible está bajo el saldo mínimo"' : ''}>${d.bajo_minimo ? '<i class="ti ti-alert-triangle pc-rojo" aria-label="Bajo el mínimo"></i> ' : ''}${m(d.saldo_minimo)}</td>
                 <td class="num fuerte">${m(d.saldo_ml)}</td></tr>`).join('')}
-              <tr class="dsp-sub"><td colspan="5">Total ${esc(g.nombre || '')}</td><td></td><td class="num">${m(g.circ)}</td><td class="num">${m(g.estimado)}</td><td class="num">${m(g.minimo)}</td><td class="num">${m(g.saldo)}</td></tr>`).join('')
+              <tr class="dsp-sub"${A(D.banco(g))}><td colspan="5">Total ${esc(g.nombre || '')}</td><td></td><td class="num">${m(g.circ)}</td><td class="num">${m(g.estimado)}</td><td class="num">${m(g.minimo)}</td><td class="num">${m(g.saldo)}</td></tr>`).join('')
               || '<tr><td colspan="10" class="tk-vacio">La generación no tiene cuentas (no hay cuentas activas con esos parámetros).</td></tr>'}</tbody>
-            <tfoot><tr><td colspan="6">Total de la empresa en quetzales</td><td class="num">${m(gen.total_circulacion_ml)}</td><td class="num">${m(totEst)}</td><td></td><td class="num">${m(gen.total_saldo_ml)}</td></tr></tfoot>
+            <tfoot><tr${A(D.empresa)}><td colspan="6">Total de la empresa en quetzales</td><td class="num">${m(gen.total_circulacion_ml)}</td><td class="num">${m(totEst)}</td><td></td><td class="num">${m(gen.total_saldo_ml)}</td></tr></tfoot>
           </table>
         </section>
         <section class="dsp-panel dsp-cuentas pc-lineas dsp-compacta" data-dsp-panel="INTEGRACION" ${pestana === 'INTEGRACION' ? '' : 'hidden'}>
@@ -263,37 +286,37 @@
         <section class="dsp-panel dsp-cuentas pc-lineas" data-dsp-panel="ORGANIZACION" ${pestana === 'ORGANIZACION' ? '' : 'hidden'}>
           ${hayOrg ? `<table><thead><tr><th>Empresa · banco</th><th class="num">Cuentas</th><th class="num">Disponible Q</th><th class="num">% de la organización</th><th class="num">En circulación Q</th><th class="num">Estimado en bancos Q</th><th class="num">Bajo su mínimo</th></tr></thead>
             <tbody>${sx.empresas.map((e) => `<tr class="dsp-banco"><td colspan="7"><b>${esc(e.codigo)}</b> · ${esc(e.nombre || '')}${String(e.codigo) === String(gen.localidad_codigo || '') ? ' <small>empresa de la generación</small>' : ''}</td></tr>
-              ${e.bancos.sort((a, b) => a.banco_codigo - b.banco_codigo).map((o) => `<tr><td class="dsp-sangria">${esc(o.banco_nombre || '')}</td><td class="num">${o.cuentas}</td><td class="num">${m(o.saldo_ml)}</td><td class="num">${pct(Number(o.saldo_ml), gen.org_saldo_ml)}</td><td class="num">${m(o.circulacion_ml)}</td><td class="num">${m(o.estimado_ml)}</td><td class="num ${o.bajo_minimo ? 'pc-rojo' : ''}">${o.bajo_minimo || '—'}</td></tr>`).join('')}
-              <tr class="dsp-sub"><td>Total ${esc(e.codigo)}</td><td class="num">${e.cuentas}</td><td class="num">${m(e.saldo)}</td><td class="num">${pct(e.saldo, gen.org_saldo_ml)}</td><td class="num">${m(e.circ)}</td><td class="num">${m(e.est)}</td><td class="num">${e.bajo || '—'}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td>Total de la organización</td><td class="num">${gen.org_cuentas}</td><td class="num">${m(gen.org_saldo_ml)}</td><td class="num">100%</td><td class="num">${m(gen.org_circulacion_ml)}</td><td class="num">${m(gen.org_estimado_ml)}</td><td class="num">${gen.org_bajo_minimo}</td></tr></tfoot>
+              ${e.bancos.sort((a, b) => a.banco_codigo - b.banco_codigo).map((o) => `<tr${A(D.hoja(o))}><td class="dsp-sangria">${esc(o.banco_nombre || '')}</td><td class="num">${o.cuentas}</td><td class="num">${m(o.saldo_ml)}</td><td class="num">${pct(Number(o.saldo_ml), gen.org_saldo_ml)}</td><td class="num">${m(o.circulacion_ml)}</td><td class="num">${m(o.estimado_ml)}</td><td class="num ${o.bajo_minimo ? 'pc-rojo' : ''}">${o.bajo_minimo || '—'}</td></tr>`).join('')}
+              <tr class="dsp-sub"${A(D.deEmpresa(e))}><td>Total ${esc(e.codigo)}</td><td class="num">${e.cuentas}</td><td class="num">${m(e.saldo)}</td><td class="num">${pct(e.saldo, gen.org_saldo_ml)}</td><td class="num">${m(e.circ)}</td><td class="num">${m(e.est)}</td><td class="num">${e.bajo || '—'}</td></tr>`).join('')}</tbody>
+            <tfoot><tr${A(D.org)}><td>Total de la organización</td><td class="num">${gen.org_cuentas}</td><td class="num">${m(gen.org_saldo_ml)}</td><td class="num">100%</td><td class="num">${m(gen.org_circulacion_ml)}</td><td class="num">${m(gen.org_estimado_ml)}</td><td class="num">${gen.org_bajo_minimo}</td></tr></tfoot>
           </table>` : '<p class="tk-vacio">Esta generación no tiene síntesis de la organización: se agrega a las generaciones nuevas (script 119). Presiona «Generar disponibilidad».</p>'}
         </section>
         <section class="dsp-panel dsp-porbanco" data-dsp-panel="BANCOS" ${pestana === 'BANCOS' ? '' : 'hidden'}>
           <div class="dsp-col"><h3 class="ta-col-titulo"><i class="ti ti-building-bank" aria-hidden="true"></i> Empresa · por banco</h3>
-            ${grupos.map((g) => barra(g.nombre, g.saldo, gen.total_saldo_ml)).join('') || '<p class="tk-vacio">Sin bancos.</p>'}</div>
+            ${grupos.map((g) => barra(g.nombre, g.saldo, gen.total_saldo_ml, D.banco(g))).join('') || '<p class="tk-vacio">Sin bancos.</p>'}</div>
           <div class="dsp-col"><h3 class="ta-col-titulo"><i class="ti ti-building-community" aria-hidden="true"></i> Organización · por banco</h3>
-            ${hayOrg ? sx.bancos.map((b) => `${barra(b.nombre, b.saldo, gen.org_saldo_ml)}<p class="dsp-detb">${b.empresas.map((o) => `${esc(o.localidad_codigo)} Q ${m(o.saldo_ml)}`).join(' · ')}</p>`).join('') : '<p class="tk-vacio">Sin síntesis de la organización.</p>'}</div>
+            ${hayOrg ? sx.bancos.map((b) => `${barra(b.nombre, b.saldo, gen.org_saldo_ml, D.deBanco(b))}<p class="dsp-detb">${b.empresas.map((o) => `${esc(o.localidad_codigo)} Q ${m(o.saldo_ml)}`).join(' · ')}</p>`).join('') : '<p class="tk-vacio">Sin síntesis de la organización.</p>'}</div>
           <div class="dsp-col"><h3 class="ta-col-titulo"><i class="ti ti-building" aria-hidden="true"></i> Organización · por empresa</h3>
-            ${hayOrg ? sx.empresas.map((e) => barra(`${e.codigo} · ${e.nombre}`, e.saldo, gen.org_saldo_ml)).join('') : '<p class="tk-vacio">Sin síntesis de la organización.</p>'}</div>
+            ${hayOrg ? sx.empresas.map((e) => barra(`${e.codigo} · ${e.nombre}`, e.saldo, gen.org_saldo_ml, D.deEmpresa(e))).join('') : '<p class="tk-vacio">Sin síntesis de la organización.</p>'}</div>
         </section>
         <section class="dsp-panel dsp-consol" data-dsp-panel="CONSOLIDADO" ${pestana === 'CONSOLIDADO' ? '' : 'hidden'}>
           ${hayOrg ? (() => { const cx = consolidado(sx); return `
           <div class="dsp-cx-kpis">
-            <div class="dsp-cx principal"><span>Disponible de la organización</span><b class="${Number(gen.org_saldo_ml) < 0 ? 'neg' : ''}">Q ${m(gen.org_saldo_ml)}</b><small>${gen.org_empresas} empresas · ${cx.bancos.length} bancos · ${gen.org_cuentas} cuentas</small></div>
-            <div class="dsp-cx"><span>En circulación</span><b class="${Number(gen.org_circulacion_ml) < 0 ? 'neg' : ''}">Q ${m(gen.org_circulacion_ml)}</b><small>Ingresos − egresos sin conciliar</small></div>
-            <div class="dsp-cx"><span>Estimado en bancos</span><b class="${Number(gen.org_estimado_ml) < 0 ? 'neg' : ''}">Q ${m(gen.org_estimado_ml)}</b><small>Libros + lo que aún no cobran</small></div>
-            <div class="dsp-cx ${gen.org_bajo_minimo ? 'alerta' : 'ok'}"><span>Cuentas bajo su mínimo</span><b>${gen.org_bajo_minimo} de ${gen.org_cuentas}</b><small>${pct(gen.org_bajo_minimo, gen.org_cuentas)} de las cuentas</small></div>
-            <div class="dsp-cx"><span>Mayor disponible</span><b class="dsp-cx-txt">${esc(cx.mayor?.codigo || '')} · ${esc(cx.mayor?.nombre || '')}</b><small>Q ${m(cx.mayor?.saldo || 0)} · banco con más: ${esc(cx.bancoMayor?.nombre || '')}</small></div>
-            <div class="dsp-cx"><span>Menor disponible</span><b class="dsp-cx-txt">${esc(cx.menor?.codigo || '')} · ${esc(cx.menor?.nombre || '')}</b><small>Q ${m(cx.menor?.saldo || 0)}</small></div>
+            <div class="dsp-cx principal"${A(D.org)}><span>Disponible de la organización</span><b class="${Number(gen.org_saldo_ml) < 0 ? 'neg' : ''}">Q ${m(gen.org_saldo_ml)}</b><small>${gen.org_empresas} empresas · ${cx.bancos.length} bancos · ${gen.org_cuentas} cuentas</small></div>
+            <div class="dsp-cx"${A(D.org)}><span>En circulación</span><b class="${Number(gen.org_circulacion_ml) < 0 ? 'neg' : ''}">Q ${m(gen.org_circulacion_ml)}</b><small>Ingresos − egresos sin conciliar</small></div>
+            <div class="dsp-cx"${A(D.org)}><span>Estimado en bancos</span><b class="${Number(gen.org_estimado_ml) < 0 ? 'neg' : ''}">Q ${m(gen.org_estimado_ml)}</b><small>Libros + lo que aún no cobran</small></div>
+            <div class="dsp-cx ${gen.org_bajo_minimo ? 'alerta' : 'ok'}"${A(gen.org_bajo_minimo ? D.orgBajo : null)}><span>Cuentas bajo su mínimo</span><b>${gen.org_bajo_minimo} de ${gen.org_cuentas}</b><small>${pct(gen.org_bajo_minimo, gen.org_cuentas)} de las cuentas</small></div>
+            <div class="dsp-cx"${A(cx.mayor && D.deEmpresa(cx.mayor))}><span>Mayor disponible</span><b class="dsp-cx-txt">${esc(cx.mayor?.codigo || '')} · ${esc(cx.mayor?.nombre || '')}</b><small>Q ${m(cx.mayor?.saldo || 0)} · banco con más: ${esc(cx.bancoMayor?.nombre || '')}</small></div>
+            <div class="dsp-cx"${A(cx.menor && D.deEmpresa(cx.menor))}><span>Menor disponible</span><b class="dsp-cx-txt">${esc(cx.menor?.codigo || '')} · ${esc(cx.menor?.nombre || '')}</b><small>Q ${m(cx.menor?.saldo || 0)}</small></div>
           </div>
           <div class="dsp-cuentas pc-lineas dsp-matriz"><table>
             <thead><tr><th>Empresa</th>${cx.bancos.map((b) => `<th class="num">${esc(b.nombre || '')}</th>`).join('')}<th class="num">Total disponible Q</th><th>Participación</th><th class="num">En circulación Q</th><th class="num">Estimado Q</th><th class="num">Cuentas</th><th class="num">Bajo mínimo</th></tr></thead>
-            <tbody>${cx.filas.map((e) => `<tr class="${String(e.codigo) === String(gen.localidad_codigo || '') ? 'dsp-propia' : ''}"><td><b>${esc(e.codigo)}</b> · ${esc(e.nombre || '')}</td>
+            <tbody>${cx.filas.map((e) => `<tr class="${String(e.codigo) === String(gen.localidad_codigo || '') ? 'dsp-propia' : ''}"${A(D.deEmpresa(e))}><td><b>${esc(e.codigo)}</b> · ${esc(e.nombre || '')}</td>
               ${e.porBanco.map((v) => `<td class="num ${v < 0 ? 'pc-rojo' : ''}">${m(v)}</td>`).join('')}
               <td class="num fuerte ${e.saldo < 0 ? 'pc-rojo' : ''}">${m(e.saldo)}</td>
               <td><span class="dsp-part"><i style="--p:${Math.min(100, Math.round(Math.abs(e.saldo) / Math.max(1, ...cx.filas.map((x) => Math.abs(x.saldo))) * 100))}%" class="${e.saldo < 0 ? 'neg' : ''}"></i><small>${pct(e.saldo, gen.org_saldo_ml)}</small></span></td>
               <td class="num">${m(e.circ)}</td><td class="num">${m(e.est)}</td><td class="num">${e.cuentas}</td><td class="num ${e.bajo ? 'pc-rojo' : ''}">${e.bajo || '—'}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td>Consolidado de la organización</td>${sx.bancos.map((b) => `<td class="num">${m(b.saldo)}</td>`).join('')}<td class="num">${m(gen.org_saldo_ml)}</td><td>100%</td><td class="num">${m(gen.org_circulacion_ml)}</td><td class="num">${m(gen.org_estimado_ml)}</td><td class="num">${gen.org_cuentas}</td><td class="num">${gen.org_bajo_minimo}</td></tr>
+            <tfoot><tr${A(D.org)}><td>Consolidado de la organización</td>${sx.bancos.map((b) => `<td class="num"${A(D.deBanco(b))}>${m(b.saldo)}</td>`).join('')}<td class="num">${m(gen.org_saldo_ml)}</td><td>100%</td><td class="num">${m(gen.org_circulacion_ml)}</td><td class="num">${m(gen.org_estimado_ml)}</td><td class="num">${gen.org_cuentas}</td><td class="num">${gen.org_bajo_minimo}</td></tr>
               <tr class="dsp-pct"><td>Participación por banco</td>${sx.bancos.map((b) => `<td class="num">${pct(b.saldo, gen.org_saldo_ml)}</td>`).join('')}<td class="num">100%</td><td colspan="5"></td></tr></tfoot>
           </table></div>`; })() : '<p class="tk-vacio">Esta generación no tiene síntesis de la organización: se agrega a las generaciones nuevas (script 119). Presiona «Generar disponibilidad».</p>'}
         </section>

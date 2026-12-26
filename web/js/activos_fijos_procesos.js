@@ -17,6 +17,20 @@
   const selAnioMes = (B, f, conMes = true) => `<label class="campo"><span>Año</span><select name="anio">${anios(B).map((x) => `<option ${x === f.anio ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${conMes ? `<label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${i + 1 === f.mes ? 'selected' : ''}>${m}</option>`).join('')}</select></label>` : ''}`;
   // Activos que existen al final del mes k (comprados y no dados de baja).
   const existeEn = (a, k) => kFecha(a.fecha_compra) <= k && !(a.fecha_baja && kFecha(a.fecha_baja) <= k);
+  // ---------- Detalle de los valores (detalle.js) ----------
+  const { detActivo, detActivos, detGrupos } = A, dcol = (t, tipo) => window.DETALLE.col(t, tipo);
+  // Lo aplicado en el mes k a esos activos, uno por uno.
+  const detMes = (B, xs, k) => { const ls = xs.map((a) => { const m = (B.L.get(a.id) || []).filter((l) => l.k === k); return { a, c: r2(sum(m.map((l) => l.c))), f: r2(sum(m.map((l) => l.f))) }; }).filter((x) => x.c || x.f), p = aplicadaK(B, k)?.partida_id;
+    return ls.length ? () => ({ titulo: `Depreciación de ${nomK(k)}`, columnas: [dcol('Código'), dcol('Activo'), dcol('Tipo'), dcol('Contable Q', 'monto'), dcol('Fiscal Q', 'monto'), dcol('Diferencia Q', 'monto')], total: [`Total (${ls.length})`, '', '', r2(sum(ls.map((x) => x.c))), r2(sum(ls.map((x) => x.f))), r2(sum(ls.map((x) => x.c - x.f)))],
+      filas: [...ls.map((x) => ({ valores: [x.a.codigo, x.a.descripcion, nomTipo(B, x.a.tipo_id), x.c, x.f, r2(x.c - x.f)], det: detActivo(B, x.a, k) })), ...(p ? [{ valores: ['', 'Ver la partida contable del mes', '', '', '', ''], det: window.DETALLE.doc.partida(p) }] : [])] }) : null; };
+  // Los meses del año; con «inicio», también lo acumulado antes, para llegar a la acumulada al cierre.
+  const detMeses = (B, xs, anio, titulo, inicio = false) => (xs.length ? () => {
+    const ks = MES.map((_, i) => mk(anio, i + 1)), ms = ks.map((k) => ({ k, c: 0, f: 0 }));
+    xs.forEach((a) => (B.L.get(a.id) || []).forEach((l) => { const x = ms.find((y) => y.k === l.k); if (x) { x.c += l.c; x.f += l.f; } }));
+    const fin = xs.map((a) => acumulado(a, B.L, ks[11])), ic = r2(sum(fin.map((x) => x.c)) - sum(ms.map((x) => x.c))), fi = r2(sum(fin.map((x) => x.f)) - sum(ms.map((x) => x.f)));
+    return { titulo, columnas: [dcol('Mes'), dcol('Contable Q', 'monto'), dcol('Fiscal Q', 'monto'), dcol('Diferencia Q', 'monto')], total: true,
+      filas: [...(inicio ? [{ valores: ['Años anteriores y saldos iniciales', ic, fi, r2(ic - fi)] }] : []), ...ms.filter((x) => x.c || x.f).map((x) => ({ valores: [nomK(x.k), r2(x.c), r2(x.f), r2(x.c - x.f)], det: detMes(B, xs, x.k) }))] };
+  } : null);
 
   // ===================== Depreciación mensual =====================
   window.PANTALLAS['af-depreciacion'] = function (cont) {
@@ -87,6 +101,9 @@
       });
       return [...m.values()].filter((g) => g.v > 0.004).sort((x, y) => (x.lado < y.lado ? -1 : x.lado > y.lado ? 1 : 0));
     }
+    // Los activos del cálculo del mes; si aún no se aplica, la ficha de cada uno agrega la cuota calculada.
+    const detCalc = (titulo) => (R.filas.length ? () => ({ titulo: `${titulo} · ${nomK(R.k)}`, columnas: [dcol('Código'), dcol('Activo'), dcol('Tipo'), dcol('Contable Q', 'monto'), dcol('Fiscal Q', 'monto'), dcol('Diferencia Q', 'monto'), dcol('Acumulada Q', 'monto'), dcol('Valor en libros Q', 'monto')], total: true,
+      filas: R.filas.map((r) => ({ valores: [r.a.codigo || '', r.a.descripcion || '', nomTipo(B, r.a.tipo_id), r.c, r.f, r2(r.c - r.f), r.acum, r.libros], det: r.a.id ? detActivo(B, r.a, R.k, R.dep ? null : { c: r.c, f: r.f }) : null })) }) : null);
     const COL_DET = () => [col('Código', 'texto', 13), col('Activo', 'texto', 36), col('Base', 'monto', 14), col('Acum. anterior', 'monto', 14), col('Contable', 'monto', 13), col('Fiscal', 'monto', 13), col('Acum. nueva', 'monto', 14), col('Libros', 'monto', 14)];
     const filaDet = (r) => [r.a.codigo || '', r.a.descripcion || '', baseC(r.a), r.antes, r.c, r.f, r.acum, r.libros];
     const totDet = (xs, txt) => ['', txt, r2(sum(xs.map((r) => baseC(r.a)))), r2(sum(xs.map((r) => r.antes))), r2(sum(xs.map((r) => r.c))), r2(sum(xs.map((r) => r.f))), r2(sum(xs.map((r) => r.acum))), r2(sum(xs.map((r) => r.libros)))];
@@ -246,7 +263,7 @@
         noCat.length ? ['ti-alert-triangle', `No están en el catálogo de cuentas de la empresa: ${noCat.join(', ')}. Créalas en Contabilidad o cámbialas en Catálogos › Tipos de activo.`] : null].filter(Boolean);
       const guia = 'Los meses se aplican en orden y una sola vez. La depreciación fiscal no va a la partida: se guarda para la conciliación del ISR.';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico af-dep">
-        <div class="ec-kpis">${kpi('Activos que deprecian', R.filas.length)}${kpi('Depreciación contable', q(R.totC), 'ec-fin')}${kpi('Depreciación fiscal (ISR)', q(R.totF))}${kpi('No deducible', q(Math.max(0, R.totC - R.totF)), R.totC > R.totF ? 'ec-alerta' : '')}${kpi('Fuera del cálculo', R.fuera.length)}<div class="ec-kpi"><small>Estado del mes</small><b>${d ? marca('APLICADA') : cerradoK(B, R.k) ? marca('CERRADO') : marca('SIN APLICAR')}</b></div></div>
+        <div class="ec-kpis">${kpi('Activos que deprecian', R.filas.length, '', detCalc('Activos que deprecian'))}${kpi('Depreciación contable', q(R.totC), 'ec-fin', detCalc('Depreciación contable'))}${kpi('Depreciación fiscal (ISR)', q(R.totF), '', detCalc('Depreciación fiscal (ISR)'))}${kpi('No deducible', q(Math.max(0, R.totC - R.totF)), R.totC > R.totF ? 'ec-alerta' : '', R.totC > R.totF ? detCalc('No deducible') : null)}${kpi('Fuera del cálculo', R.fuera.length, '', detActivos(B, 'Fuera del cálculo', R.fuera, R.k - 1))}<div class="ec-kpi"><small>Estado del mes</small><b>${d ? marca('APLICADA') : cerradoK(B, R.k) ? marca('CERRADO') : marca('SIN APLICAR')}</b></div></div>
         ${avisos.map(([i, x]) => `<p class="af3-av ${i === 'ti-alert-triangle' ? 'alerta' : ''}"><i class="ti ${i}" aria-hidden="true"></i> <span>${esc(x)}</span></p>`).join('')}
         <div class="af3-tabs"><div role="tablist" aria-label="Depreciación del mes">${[['ACTIVOS', 'ti-building-warehouse', `Activos (${R.filas.length})`], ['PARTIDA', 'ti-book-2', 'Partida contable'], ['FUERA', 'ti-circle-off', `Fuera del cálculo (${R.fuera.length})`]].map(([v, i, x]) => `<button type="button" role="tab" data-tab="${v}"><i class="ti ${i}" aria-hidden="true"></i> ${x}</button>`).join('')}</div><small title="${esc(guia)}">${esc(guia)}</small></div>
         <div data-paleta></div></div>`;
@@ -328,6 +345,16 @@
       const xs = B.activos.filter((a) => existeEn(a, k)).map((a) => situacion(a, B.L, k));
       return { activos: xs.length, costo: r2(sum(xs.map((s) => s.base))), dep: r2(sum(xs.map((s) => s.c))), libros: r2(sum(xs.map((s) => s.libros))) };
     }
+    // Detalle: los activos de cada mes. El mes cerrado guarda solo sus totales; si los datos de hoy ya no dan lo mismo, se avisa.
+    function detFoto(x) {
+      const xs = B.activos.filter((a) => existeEn(a, x.k)), fo = foto(x.k), d = detActivos(B, `Activos al cierre de ${nomK(x.k)}`, xs, x.k);
+      const igual = fo.activos === x.fo.activos && Math.abs(fo.libros - x.fo.libros) < 0.005 && Math.abs(fo.costo - x.fo.costo) < 0.005;
+      return d && (() => ({ ...d(), nota: igual ? '' : `El cierre guardó ${x.fo.activos} activo(s), costo ${q(x.fo.costo)} y valor en libros ${q(x.fo.libros)}; con los datos actuales el resultado es otro porque los activos cambiaron después de cerrar.` }));
+    }
+    const detPend = (k) => () => ({ titulo: `Depreciación pendiente de ${nomK(k)}`, columnas: [dcol('Código'), dcol('Activo'), dcol('Tipo'), dcol('Contable Q', 'monto')], total: true,
+      filas: B.activos.filter((a) => a.estado !== 'DADO DE BAJA' || (a.fecha_baja && kFecha(a.fecha_baja) > k)).map((a) => ({ a, c: cuota(a, k, acumulado(a, B.L, k - 1)) })).filter((x) => x.c.c).map((x) => ({ valores: [x.a.codigo, x.a.descripcion, nomTipo(B, x.a.tipo_id), x.c.c], det: detActivo(B, x.a, k, x.c) })) });
+    const detCerrados = () => { const xs = meses.filter((x) => x.cerrado); return xs.length ? () => ({ titulo: `Meses cerrados en ${f.anio}`, columnas: [dcol('Mes'), dcol('Cerrado por'), dcol('Activos', 'numero'), dcol('Costo Q', 'monto'), dcol('Dep. acumulada Q', 'monto'), dcol('Valor en libros Q', 'monto')],
+      total: [`Total (${xs.length})`], filas: xs.map((x) => ({ valores: [nomK(x.k), x.ci.modificado_por_nombre || x.ci.creado_por_nombre || '', x.fo.activos, x.fo.costo, x.fo.dep, x.fo.libros], det: detFoto(x) })) }) : null; };
     function pintar() {
       const hoyK = kFecha(fmt.hoy()), uc = ultimoCerrado();
       meses = MES.map((m, i) => {
@@ -340,11 +367,11 @@
         columnas: [col('Mes', 'texto', 14), col('Depreciación', 'texto', 14), col('Dep. del mes', 'monto', 14), col('Activos', 'numero', 9), col('Costo', 'monto', 16), col('Dep. acumulada', 'monto', 16), col('Valor en libros', 'monto', 16), col('Estado', 'texto', 12), col('Cerrado por', 'texto', 22)],
         filas: meses.map((x) => ({ valores: [MES[deK(x.k).mes - 1], x.dep ? 'Aplicada' : x.futuro ? '' : x.pend ? 'Pendiente' : 'No aplica', x.dep ? num(x.dep.total_contable) : x.pend || '', x.fo?.activos ?? '', x.fo?.costo ?? '', x.fo?.dep ?? '', x.fo?.libros ?? '', x.cerrado ? 'CERRADO' : x.ci?.estado === 'REABIERTO' ? 'REABIERTO' : x.futuro ? '' : 'ABIERTO', x.cerrado ? x.ci.modificado_por_nombre || x.ci.creado_por_nombre || '' : ''] })) };
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cierra cada mes cuando su depreciación esté aplicada: queda la fotografía de costo, depreciación acumulada y valor en libros, y ya no se aceptan altas, bajas, traslados, revaluaciones ni depreciación con fecha de ese mes. Los meses se cierran en orden; se reabre solo el último cerrado, con motivo. El cierre de diciembre es el cierre anual del registro de activos.</p>
-        <div class="ec-kpis">${kpi('Último mes cerrado', uc >= 0 ? nomK(uc) : 'Ninguno')}${kpi('Última depreciación', ultimaK(B) >= 0 ? nomK(ultimaK(B)) : 'Ninguna', 'ec-fin')}${kpi('Meses cerrados en el año', meses.filter((x) => x.cerrado).length)}${kpi('Activos vigentes', B.activos.filter((a) => a.estado !== 'DADO DE BAJA').length)}</div>
+        <div class="ec-kpis">${kpi('Último mes cerrado', uc >= 0 ? nomK(uc) : 'Ninguno')}${kpi('Última depreciación', ultimaK(B) >= 0 ? nomK(ultimaK(B)) : 'Ninguna', 'ec-fin')}${kpi('Meses cerrados en el año', meses.filter((x) => x.cerrado).length, '', detCerrados())}${kpi('Activos vigentes', B.activos.filter((a) => a.estado !== 'DADO DE BAJA').length, '', detActivos(B, 'Activos vigentes', B.activos.filter((a) => a.estado !== 'DADO DE BAJA'), hoyK))}</div>
         <div class="af-meses">${meses.map((x) => { const sig = !x.futuro && (uc < 0 || x.k === uc + 1); return `<article class="af-mes ${x.cerrado ? 'af-cerrado' : x.futuro ? 'af-futuro' : ''}">
           <header><b>${MES[deK(x.k).mes - 1]}</b>${x.cerrado ? marca('CERRADO') : x.futuro ? '' : x.ci?.estado === 'REABIERTO' ? marca('REABIERTO') : marca('ABIERTO')}</header>
-          ${x.futuro ? '<p class="tk-tenue">Todavía no empieza.</p>' : `<dl><dt>Depreciación</dt><dd>${x.dep ? `<span class="af-ok"><i class="ti ti-check" aria-hidden="true"></i> ${fmt.monto(x.dep.total_contable)}</span>` : x.pend ? `<span class="pc-rojo">Pendiente ${fmt.monto(x.pend)}</span>` : 'No aplica'}</dd>
-            <dt>Activos</dt><dd>${x.fo?.activos ?? ''}</dd><dt>Valor en libros</dt><dd>${x.fo ? fmt.monto(x.fo.libros) : ''}</dd></dl>
+          ${x.futuro ? '<p class="tk-tenue">Todavía no empieza.</p>' : `<dl><dt>Depreciación</dt><dd${window.DETALLE.attr(x.dep ? detMes(B, B.activos, x.k) : x.pend ? detPend(x.k) : null)}>${x.dep ? `<span class="af-ok"><i class="ti ti-check" aria-hidden="true"></i> ${fmt.monto(x.dep.total_contable)}</span>` : x.pend ? `<span class="pc-rojo">Pendiente ${fmt.monto(x.pend)}</span>` : 'No aplica'}</dd>
+            <dt>Activos</dt><dd${window.DETALLE.attr(x.fo && detFoto(x))}>${x.fo?.activos ?? ''}</dd><dt>Valor en libros</dt><dd${window.DETALLE.attr(x.fo && detFoto(x))}>${x.fo ? fmt.monto(x.fo.libros) : ''}</dd></dl>
             ${ctx.admin ? (x.cerrado ? (x.k === uc ? btn('reabrir', 'ti-lock-open', 'Reabrir', `data-k="${x.k}"`) : '') : sig ? btn('cerrar', 'ti-lock', 'Cerrar mes', `data-k="${x.k}" ${x.pend ? 'disabled title="Aplica primero la depreciación"' : ''}`, 'primario-sm') : '') : ''}
             ${x.cerrado && x.ci ? `<small class="tk-tenue">${esc(x.ci.modificado_por_nombre || x.ci.creado_por_nombre || '')}</small>` : x.ci?.motivo_reapertura ? `<small class="tk-tenue">Reabierto: ${esc(x.ci.motivo_reapertura)}</small>` : ''}`}</article>`; }).join('')}</div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -389,7 +416,7 @@
     const campos = () => ctx.filtros(op.campos(B, f), `${op.extra ? op.extra : ''}${botonesExp}`);
     function pintar() {
       cfg = { orgId: ctx.sel.org, locId: ctx.sel.loc, ...op.datos(B, f, ctx) };
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${cfg.guia ? `<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${cfg.guia}</p>` : ''}${cfg.kpis ? `<div class="ec-kpis">${cfg.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}${tabla(cfg)}</div>`;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${cfg.guia ? `<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${cfg.guia}</p>` : ''}${cfg.kpis ? `<div class="ec-kpis">${cfg.kpis.map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}${tabla(cfg)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     cont.addEventListener('change', (e) => { const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') return cargar(); const n = e.target.name; if (n && n in f) { f[n] = e.target.type === 'number' || n === 'anio' ? Number(e.target.value) : e.target.value; if (op.alFiltrar?.(n, f)) campos(); pintar(); } });
@@ -414,17 +441,18 @@
       const filas = [], grupos = new Map();
       xs.forEach((x) => { const g = grupos.get(x.a.tipo_id) || []; g.push(x); grupos.set(x.a.tipo_id, g); });
       const tot = (g) => [r2(sum(g.map((x) => x.s.base))), r2(sum(g.map((x) => x.s.c))), r2(sum(g.map((x) => x.s.libros)))];
+      const lis = (t, g) => detActivos(B, t, g.map((x) => x.a), k, `Al ${fmt.fechaDia(f.fecha)}`), porT = (t) => detGrupos(B, t, 'Tipo', [...grupos.entries()].map(([id, g]) => [nomTipo(B, id), g.map((x) => x.a)]), k), dep = xs.filter((x) => x.s.estado === 'DEPRECIADO');
       [...grupos.entries()].sort((a, b) => nomTipo(B, a[0]).localeCompare(nomTipo(B, b[0]))).forEach(([t, g]) => {
         filas.push({ tipo: 'grupo', combinar: true, valores: [`${nomTipo(B, t)} · ${g.length} activo(s)`] });
-        g.forEach((x) => filas.push({ valores: [x.a.codigo, x.a.descripcion, nomUbi(B, x.a.ubicacion_id), nomRes(B, x.a.responsable_id), fmt.fechaDia(x.a.fecha_compra), ...[x.s.base, x.s.c, x.s.libros], `¤${x.s.estado}`] }));
-        filas.push({ tipo: 'subtotal', valores: [`Subtotal ${nomTipo(B, t)}`, '', '', '', '', ...tot(g), ''] });
+        g.forEach((x) => filas.push({ valores: [x.a.codigo, x.a.descripcion, nomUbi(B, x.a.ubicacion_id), nomRes(B, x.a.responsable_id), fmt.fechaDia(x.a.fecha_compra), ...[x.s.base, x.s.c, x.s.libros], `¤${x.s.estado}`], det: detActivo(B, x.a, k) }));
+        filas.push({ tipo: 'subtotal', valores: [`Subtotal ${nomTipo(B, t)}`, '', '', '', '', ...tot(g), ''], det: lis(nomTipo(B, t), g) });
       });
-      if (xs.length) filas.push({ tipo: 'total', valores: [`Total · ${xs.length} activo(s)`, '', '', '', '', ...tot(xs), ''] });
+      if (xs.length) filas.push({ tipo: 'total', valores: [`Total · ${xs.length} activo(s)`, '', '', '', '', ...tot(xs), ''], det: lis('Inventario de activos', xs) });
       const [c, d, l] = tot(xs);
       const pt = [...grupos.entries()].map(([t, g]) => ({ etiqueta: nomTipo(B, t), valor: r2(sum(g.map((x) => x.s.libros))), texto: `Q ${fmt.monto(sum(g.map((x) => x.s.libros)))}` }));
       return { titulo: `Inventario de activos fijos al ${fmt.fechaDia(f.fecha)}`, hoja: 'Inventario', archivo: `inventario_activos_${f.fecha}`, parametros: pars(ctx, B, f, [`Al ${fmt.fechaDia(f.fecha)}`, ...(f.estado ? [`Estado: ${f.estado}`] : [])]),
         guia: 'Activos comprados hasta la fecha y no dados de baja, con la depreciación aplicada hasta ese mes. El valor en libros debe cuadrar con el saldo de las cuentas de activo menos depreciación acumulada.',
-        kpis: [['Activos', xs.length], ['Costo', q(c)], ['Depreciación acumulada', q(d)], ['Valor en libros', q(l), 'ec-fin'], ['% depreciado', c ? `${((d / c) * 100).toFixed(1)} %` : '—'], ['Totalmente depreciados', xs.filter((x) => x.s.estado === 'DEPRECIADO').length]],
+        kpis: [['Activos', xs.length, '', porT('Activos')], ['Costo', q(c), '', porT('Costo')], ['Depreciación acumulada', q(d), '', lis('Depreciación acumulada', xs)], ['Valor en libros', q(l), 'ec-fin', porT('Valor en libros')], ['% depreciado', c ? `${((d / c) * 100).toFixed(1)} %` : '—'], ['Totalmente depreciados', dep.length, '', lis('Totalmente depreciados', dep)]],
         columnas: [col('Código', 'texto', 11), col('Activo', 'texto', 36), col('Ubicación', 'texto', 20), col('Responsable', 'texto', 22), col('Compra', 'texto', 11), col('Costo', 'monto', 15), col('Dep. acumulada', 'monto', 15), col('Valor en libros', 'monto', 15), col('Estado', 'texto', 12)], filas, vacio: 'Sin activos con esos filtros.',
         graficas: [G().barras('Valor en libros por tipo de activo', pt, VERDE_OLIVA), G().barras('Costo contra depreciación acumulada (%) por tipo', [...grupos.entries()].map(([t, g]) => { const cc = sum(g.map((x) => x.s.base)), dd = sum(g.map((x) => x.s.c)); return { etiqueta: nomTipo(B, t), valor: cc ? r2((dd / cc) * 100) : 0, texto: `${cc ? ((dd / cc) * 100).toFixed(1) : 0} %` }; }), GRIS)] };
     } });
@@ -439,20 +467,25 @@
       const porMes = MES.map((_, i) => xs.reduce((t, a) => { const x = mesDe(a, i + 1); return { c: t.c + x.c, f: t.f + x.f }; }, { c: 0, f: 0 }));
       const graf = G().columnas(`Depreciación ${f.anio} por mes: contable contra fiscal`, MES.map((m) => m.slice(0, 3)), [{ nombre: 'Contable', color: VERDE_OLIVA, valores: porMes.map((x) => r2(x.c)) }, { nombre: 'Fiscal (ISR)', color: GRIS, valores: porMes.map((x) => r2(x.f)) }]);
       const base0 = { hoja: 'Depreciacion', archivo: `depreciacion_acumulada_${f.anio}`, parametros: pars(ctx, B, f, [`Año ${f.anio}`, `Vista: ${f.vista === 'MENSUAL' ? 'cuadro mensual' : 'contable contra fiscal'}`]), vacio: 'Sin activos en ese año.', graficas: [graf] };
+      const deps = aplicadas(B).filter((d) => d.anio === f.anio).sort((a, b) => a.mes - b.mes);
+      const detAplic = deps.length ? () => ({ titulo: `Meses aplicados en ${f.anio}`, sub: f.tipo ? 'Totales de todos los tipos de activo' : '', columnas: [dcol('Mes'), dcol('Activos', 'numero'), dcol('Contable Q', 'monto'), dcol('Fiscal Q', 'monto')], total: true,
+        filas: deps.map((d) => ({ valores: [nomK(mk(d.anio, d.mes)), num(d.activos), r2(d.total_contable), r2(d.total_fiscal)], det: detMes(B, B.activos, mk(d.anio, d.mes)) })) }) : null;
       if (f.vista === 'MENSUAL') {
-        const filas = xs.map((a) => { const ini = acumulado(a, B.L, k0).c, ms = MES.map((_, i) => r2(mesDe(a, i + 1).c)), fin = acumulado(a, B.L, k12).c; return { valores: [a.codigo, a.descripcion, baseC(a), ini, ...ms, r2(sum(ms)), fin, r2(baseC(a) - fin)] }; });
+        const filas = xs.map((a) => { const ini = acumulado(a, B.L, k0).c, ms = MES.map((_, i) => r2(mesDe(a, i + 1).c)), fin = acumulado(a, B.L, k12).c; return { valores: [a.codigo, a.descripcion, baseC(a), ini, ...ms, r2(sum(ms)), fin, r2(baseC(a) - fin)], det: detActivo(B, a, k12) }; });
         const T = (i) => r2(sum(filas.map((r) => r.valores[i])));
-        if (filas.length) filas.push({ tipo: 'total', valores: [`Total · ${filas.length}`, '', ...Array.from({ length: 17 }, (_, i) => T(i + 2))] });
+        if (filas.length) filas.push({ tipo: 'total', valores: [`Total · ${filas.length}`, '', ...Array.from({ length: 17 }, (_, i) => T(i + 2))], det: detMeses(B, xs, f.anio, `Depreciación acumulada al cierre de ${f.anio}`, true) });
         return { ...base0, titulo: `Cuadro de depreciación ${f.anio}`, guia: 'Depreciación contable aplicada mes a mes. «Al inicio» es la acumulada al 31 de diciembre del año anterior (incluye el saldo inicial de los activos migrados).',
-          kpis: [['Activos', xs.length], ['Depreciación del año', q(sum(porMes.map((x) => x.c))), 'ec-fin'], ['Meses aplicados', aplicadas(B).filter((d) => d.anio === f.anio).length], ['Acumulada al cierre', q(sum(xs.map((a) => acumulado(a, B.L, k12).c)))]],
+          kpis: [['Activos', xs.length, '', detActivos(B, 'Activos', xs, k12)], ['Depreciación del año', q(sum(porMes.map((x) => x.c))), 'ec-fin', detMeses(B, xs, f.anio, `Depreciación de ${f.anio}`)], ['Meses aplicados', aplicadas(B).filter((d) => d.anio === f.anio).length, '', detAplic], ['Acumulada al cierre', q(sum(xs.map((a) => acumulado(a, B.L, k12).c))), '', detMeses(B, xs, f.anio, `Depreciación acumulada al cierre de ${f.anio}`, true)]],
           columnas: [col('Código', 'texto', 10), col('Activo', 'texto', 30), col('Costo', 'monto', 13), col('Al inicio', 'monto', 13), ...MES.map((m) => col(m.slice(0, 3), 'monto', 10)), col('Del año', 'monto', 13), col('Acumulada', 'monto', 13), col('Libros', 'monto', 13)], filas };
       }
-      const filas = xs.map((a) => { const c = sum(MES.map((_, i) => mesDe(a, i + 1).c)), fi = sum(MES.map((_, i) => mesDe(a, i + 1).f)), ac = acumulado(a, B.L, k12); return { resaltar: c - fi > 0.005, valores: [a.codigo, a.descripcion, nomTipo(B, a.tipo_id), num(a.pct_fiscal), r2(c), r2(fi), r2(c - fi), ac.c, ac.f, r2(baseC(a) - ac.c), r2(A.baseF(a) - ac.f)] }; });
+      const filas = xs.map((a) => { const c = sum(MES.map((_, i) => mesDe(a, i + 1).c)), fi = sum(MES.map((_, i) => mesDe(a, i + 1).f)), ac = acumulado(a, B.L, k12); return { resaltar: c - fi > 0.005, valores: [a.codigo, a.descripcion, nomTipo(B, a.tipo_id), num(a.pct_fiscal), r2(c), r2(fi), r2(c - fi), ac.c, ac.f, r2(baseC(a) - ac.c), r2(A.baseF(a) - ac.f)], det: detActivo(B, a, k12) }; });
       const T = (i) => r2(sum(filas.map((r) => r.valores[i])));
-      if (filas.length) filas.push({ tipo: 'total', valores: [`Total · ${filas.length}`, '', '', '', T(4), T(5), T(6), T(7), T(8), T(9), T(10)] });
+      if (filas.length) filas.push({ tipo: 'total', valores: [`Total · ${filas.length}`, '', '', '', T(4), T(5), T(6), T(7), T(8), T(9), T(10)], det: detMeses(B, xs, f.anio, `Depreciación acumulada al cierre de ${f.anio}`, true) });
       const dif = sum(porMes.map((x) => x.c - x.f));
       return { ...base0, titulo: `Depreciación contable contra fiscal ${f.anio}`, guia: 'La fiscal es la deducible para el ISR (línea recta con el % del art. 28, sin revaluaciones). Una diferencia positiva es gasto no deducible del año; la diferencia acumulada entre los valores en libros es la base del impuesto diferido (NIC 12).',
-        kpis: [['Contable del año', q(sum(porMes.map((x) => x.c)))], ['Fiscal deducible', q(sum(porMes.map((x) => x.f))), 'ec-fin'], ['No deducible', q(Math.max(0, dif)), dif > 0 ? 'ec-alerta' : ''], ['Diferencia en libros', q(sum(xs.map((a) => { const ac = acumulado(a, B.L, k12); return (baseC(a) - ac.c) - (A.baseF(a) - ac.f); })))]],
+        kpis: [['Contable del año', q(sum(porMes.map((x) => x.c))), '', detMeses(B, xs, f.anio, 'Contable del año')], ['Fiscal deducible', q(sum(porMes.map((x) => x.f))), 'ec-fin', detMeses(B, xs, f.anio, 'Fiscal deducible')], ['No deducible', q(Math.max(0, dif)), dif > 0 ? 'ec-alerta' : '', dif > 0 ? detMeses(B, xs, f.anio, 'No deducible') : null],
+          ['Diferencia en libros', q(sum(xs.map((a) => { const ac = acumulado(a, B.L, k12); return (baseC(a) - ac.c) - (A.baseF(a) - ac.f); }))), '', xs.length ? () => ({ titulo: 'Diferencia en libros', columnas: [dcol('Código'), dcol('Activo'), dcol('Libros contable Q', 'monto'), dcol('Libros fiscal Q', 'monto'), dcol('Diferencia Q', 'monto')], total: true,
+            filas: xs.map((a) => { const ac = acumulado(a, B.L, k12), lc = r2(baseC(a) - ac.c), lf = r2(A.baseF(a) - ac.f); return { valores: [a.codigo, a.descripcion, lc, lf, r2(lc - lf)], det: detActivo(B, a, k12) }; }) }) : null]],
         columnas: [col('Código', 'texto', 10), col('Activo', 'texto', 30), col('Tipo', 'texto', 18), col('% fiscal', 'numero', 8), col('Contable año', 'monto', 13), col('Fiscal año', 'monto', 13), col('No deducible', 'monto', 13), col('Acum. contable', 'monto', 14), col('Acum. fiscal', 'monto', 14), col('Libros contable', 'monto', 14), col('Libros fiscal', 'monto', 14)], filas };
     } });
 
@@ -468,19 +501,21 @@
     acciones: { tarjetas },
     datos: (B, f, ctx) => {
       const k = kFecha(f.fecha), xs = filtra(B, f, k).map((a) => ({ a, s: situacion(a, B.L, k) }));
+      const lis = (t, g) => detActivos(B, t, g.map((x) => x.a), k, `Al ${fmt.fechaDia(f.fecha)}`), porU = (t) => detGrupos(B, t, 'Ubicación', [...grupos.entries()].map(([u, g]) => [nomUbi(B, u) || 'Sin ubicación', g.map((x) => x.a)]), k);
       const grupos = new Map(); xs.forEach((x) => { const id = x.a.ubicacion_id || 0; const g = grupos.get(id) || []; g.push(x); grupos.set(id, g); });
       const filas = [];
       [...grupos.entries()].sort((a, b) => (nomUbi(B, a[0]) || 'ZZ').localeCompare(nomUbi(B, b[0]) || 'ZZ')).forEach(([u, g]) => {
         const ub = B.ubicaciones.find((x) => x.id === u);
         filas.push({ tipo: 'grupo', combinar: true, valores: [`${ub ? `${ub.nombre}${ub.sede ? ` · ${ub.sede}` : ''}${ub.encargado ? ` · encargado ${ub.encargado}` : ''}` : 'SIN UBICACIÓN'} · ${g.length} activo(s)`] });
         g.sort((a, b) => (nomRes(B, a.a.responsable_id) || '').localeCompare(nomRes(B, b.a.responsable_id) || '') || a.a.codigo.localeCompare(b.a.codigo))
-          .forEach((x) => filas.push({ valores: [x.a.codigo, x.a.descripcion, nomTipo(B, x.a.tipo_id), [x.a.marca, x.a.modelo].filter(Boolean).join(' '), x.a.serie || '', nomRes(B, x.a.responsable_id), x.s.base, x.s.libros, `¤${x.s.estado}`] }));
-        filas.push({ tipo: 'subtotal', valores: [`Subtotal ${ub?.nombre || 'sin ubicación'}`, '', '', '', '', '', r2(sum(g.map((x) => x.s.base))), r2(sum(g.map((x) => x.s.libros))), ''] });
+          .forEach((x) => filas.push({ valores: [x.a.codigo, x.a.descripcion, nomTipo(B, x.a.tipo_id), [x.a.marca, x.a.modelo].filter(Boolean).join(' '), x.a.serie || '', nomRes(B, x.a.responsable_id), x.s.base, x.s.libros, `¤${x.s.estado}`], det: detActivo(B, x.a, k) }));
+        filas.push({ tipo: 'subtotal', valores: [`Subtotal ${ub?.nombre || 'sin ubicación'}`, '', '', '', '', '', r2(sum(g.map((x) => x.s.base))), r2(sum(g.map((x) => x.s.libros))), ''], det: lis(ub?.nombre || 'Sin ubicación', g) });
       });
-      if (xs.length) filas.push({ tipo: 'total', valores: [`Total · ${xs.length} activo(s)`, '', '', '', '', '', r2(sum(xs.map((x) => x.s.base))), r2(sum(xs.map((x) => x.s.libros))), ''] });
+      if (xs.length) filas.push({ tipo: 'total', valores: [`Total · ${xs.length} activo(s)`, '', '', '', '', '', r2(sum(xs.map((x) => x.s.base))), r2(sum(xs.map((x) => x.s.libros))), ''], det: lis('Activos por ubicación', xs) });
       return { titulo: `Activos por ubicación al ${fmt.fechaDia(f.fecha)}`, hoja: 'Por ubicacion', archivo: `activos_ubicacion_${f.fecha}`, parametros: pars(ctx, B, f, [`Al ${fmt.fechaDia(f.fecha)}`]), firmas: ['Encargado de activos fijos', 'Contabilidad', 'Auditoría'],
         guia: 'Úsalo para la toma física: marca en el impreso cada activo encontrado. «Tarjetas de responsabilidad» imprime una hoja por responsable con sus activos para firma.',
-        kpis: [['Ubicaciones', grupos.size], ['Activos', xs.length], ['Sin ubicación', xs.filter((x) => !x.a.ubicacion_id).length, xs.some((x) => !x.a.ubicacion_id) ? 'ec-alerta' : ''], ['Sin responsable', xs.filter((x) => !x.a.responsable_id).length, xs.some((x) => !x.a.responsable_id) ? 'ec-alerta' : ''], ['Costo', q(sum(xs.map((x) => x.s.base)))], ['Valor en libros', q(sum(xs.map((x) => x.s.libros))), 'ec-fin']],
+        kpis: [['Ubicaciones', grupos.size, '', porU('Ubicaciones')], ['Activos', xs.length, '', lis('Activos', xs)], ['Sin ubicación', xs.filter((x) => !x.a.ubicacion_id).length, xs.some((x) => !x.a.ubicacion_id) ? 'ec-alerta' : '', lis('Sin ubicación', xs.filter((x) => !x.a.ubicacion_id))], ['Sin responsable', xs.filter((x) => !x.a.responsable_id).length, xs.some((x) => !x.a.responsable_id) ? 'ec-alerta' : '', lis('Sin responsable', xs.filter((x) => !x.a.responsable_id))],
+          ['Costo', q(sum(xs.map((x) => x.s.base))), '', porU('Costo')], ['Valor en libros', q(sum(xs.map((x) => x.s.libros))), 'ec-fin', porU('Valor en libros')]],
         columnas: [col('Código', 'texto', 11), col('Activo', 'texto', 32), col('Tipo', 'texto', 18), col('Marca / modelo', 'texto', 18), col('Serie', 'texto', 16), col('Responsable', 'texto', 22), col('Costo', 'monto', 14), col('Valor en libros', 'monto', 14), col('Estado', 'texto', 12)], filas, vacio: 'Sin activos con esos filtros.',
         graficas: [G().barras('Activos por ubicación (cantidad)', [...grupos.entries()].map(([u, g]) => ({ etiqueta: nomUbi(B, u) || 'Sin ubicación', valor: g.length, texto: String(g.length) })), VERDE_OLIVA)] };
     } });
@@ -521,23 +556,25 @@
       const xs = aCargo(B, f), filas = [], U = new Map(), vacias = (n) => Array(n).fill('');
       xs.forEach((x) => { const u = U.get(x.unidad) || new Map(), p = `${x.nombre}|${x.emp || ''}`; u.set(p, [...(u.get(p) || []), x]); U.set(x.unidad, u); });
       const tot = (g) => [r2(sum(g.map((x) => x.st.base))), r2(sum(g.map((x) => x.st.libros)))];
+      const k = kFecha(f.fecha), lis = (t, g) => detActivos(B, t, g.map((x) => x.a), k, `Al ${fmt.fechaDia(f.fecha)}`), aa = (g) => g.map((x) => x.a);
+      const porUn = (t) => detGrupos(B, t, 'Unidad organizacional', orden.map(([u, ps]) => [u, aa([...ps.values()].flat())]), k), porPer = (t) => detGrupos(B, t, 'Responsable', orden.flatMap(([u, ps]) => [...ps.values()].map((g) => [`${g[0].nombre} · ${u}`, aa(g)])), k);
       const orden = [...U.entries()].sort((a, b) => a[0].localeCompare(b[0]));
       orden.forEach(([u, ps]) => {
         const t = [...ps.values()].flat();
         filas.push({ tipo: 'grupo', combinar: true, valores: [`${u} · ${ps.size} responsable(s) · ${t.length} activo(s)`] });
         [...ps.values()].sort((a, b) => a[0].nombre.localeCompare(b[0].nombre)).forEach((g) => {
           g.sort((a, b) => a.a.codigo.localeCompare(b.a.codigo)).forEach((x, i) => filas.push({ valores: [i ? '' : x.nombre, x.a.codigo, x.a.descripcion, [x.a.marca, x.a.modelo].filter(Boolean).join(' '), x.a.serie || x.a.placa || '', nomUbi(B, x.a.ubicacion_id),
-            x.s ? `No. ${x.s.numero}` : 'Ficha', x.s ? fmt.fechaDia(x.s.fecha_inicial) : '', x.s ? (x.fin ? fmt.fechaDia(x.fin) : 'Indefinido') : '', x.l?.condicion || '', x.st.base, x.st.libros] }));
-          filas.push({ tipo: 'subtotal', valores: [`${g[0].puesto || 'Subtotal'} · ${g.length} activo(s)`, ...vacias(9), ...tot(g)] });
+            x.s ? `No. ${x.s.numero}` : 'Ficha', x.s ? fmt.fechaDia(x.s.fecha_inicial) : '', x.s ? (x.fin ? fmt.fechaDia(x.fin) : 'Indefinido') : '', x.l?.condicion || '', x.st.base, x.st.libros], det: detActivo(B, x.a, k) }));
+          filas.push({ tipo: 'subtotal', valores: [`${g[0].puesto || 'Subtotal'} · ${g.length} activo(s)`, ...vacias(9), ...tot(g)], det: lis(g[0].nombre, g) });
         });
-        if (ps.size > 1) filas.push({ tipo: 'subtotal', valores: [`Total ${u}`, ...vacias(9), ...tot(t)] });
+        if (ps.size > 1) filas.push({ tipo: 'subtotal', valores: [`Total ${u}`, ...vacias(9), ...tot(t)], det: lis(u, t) });
       });
-      if (xs.length) filas.push({ tipo: 'total', valores: [`Total · ${xs.length} activo(s)`, ...vacias(9), ...tot(xs)] });
+      if (xs.length) filas.push({ tipo: 'total', valores: [`Total · ${xs.length} activo(s)`, ...vacias(9), ...tot(xs)], det: lis('Activos bajo responsabilidad', xs) });
       const personas = orden.reduce((n, [, ps]) => n + ps.size, 0), sin = xs.filter((x) => !x.s).length, [c, l] = tot(xs);
       return { titulo: `Activos bajo responsabilidad al ${fmt.fechaDia(f.fecha)}`, hoja: 'Responsabilidad', archivo: `activos_responsabilidad_${f.fecha}`, firmas: ['Encargado de activos fijos', 'Contabilidad', 'Auditoría'],
         parametros: [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(f.fecha)}`, `Unidad organizacional: ${f.unidad ? B.D.dep(Number(f.unidad))?.nombre : 'todas'}`, ...(f.empleado ? [`Empleado: ${window.AF_ASIG.nomEmp(B.D.emp(Number(f.empleado)))}`] : []), ...(f.tipo ? [`Tipo: ${nomTipo(B, Number(f.tipo))}`] : [])],
         guia: 'Activos a cargo de cada unidad y empleado en la fecha elegida. «Ficha» es un activo con responsable en su ficha pero sin asignación: regístrala en Registros › Asignación de Activos para imprimir su hoja.',
-        kpis: [['Unidades', U.size], ['Responsables', personas], ['Activos', xs.length], ['Sin hoja de responsabilidad', sin, sin ? 'ec-alerta' : ''], ['Costo', q(c)], ['Valor en libros', q(l), 'ec-fin']],
+        kpis: [['Unidades', U.size, '', porUn('Unidades')], ['Responsables', personas, '', porPer('Responsables')], ['Activos', xs.length, '', lis('Activos', xs)], ['Sin hoja de responsabilidad', sin, sin ? 'ec-alerta' : '', lis('Sin hoja de responsabilidad', xs.filter((x) => !x.s))], ['Costo', q(c), '', porUn('Costo')], ['Valor en libros', q(l), 'ec-fin', porUn('Valor en libros')]],
         columnas: [col('Responsable', 'texto', 28), col('Código', 'texto', 11), col('Activo', 'texto', 32), col('Marca / modelo', 'texto', 18), col('Serie / placa', 'texto', 16), col('Ubicación', 'texto', 18), col('Asignación', 'texto', 10), col('Desde', 'texto', 11), col('Hasta', 'texto', 11), col('Condición', 'texto', 10), col('Costo', 'monto', 14), col('Valor en libros', 'monto', 14)], filas, vacio: 'Sin activos bajo responsabilidad con esos filtros.',
         graficas: [G().barras('Activos por unidad organizacional (cantidad)', orden.map(([u, ps]) => { const n = [...ps.values()].flat().length; return { etiqueta: u, valor: n, texto: String(n) }; }), VERDE_OLIVA)] };
     } });

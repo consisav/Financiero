@@ -9132,7 +9132,7 @@ body #vista .vfp .vfp-cuerpo .campo :is(input, select) { height: 26px !important
 .cxi-lista .pc-lineas { margin: 0; }
 .cxi-lista tr[data-d] { cursor: pointer; }
 .cxi-lista tr.cxi-sel td { background: var(--acento-fondo); font-weight: 600; }
-.cxi-lista tr.cxi-neg td, .cxi-lista .cxi-neg td { color: #b42318; }
+.cxi-lista tr[data-neg] td, .cxi-lista .cxi-neg td { color: #b42318; }
 .cxi-det { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); }
 .cxi-det .pr-cab { margin: 0; }
 .cxi-tabla { overflow: auto; border: 1px solid var(--borde); border-radius: 8px; }
@@ -11694,3 +11694,11 @@ tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); fon
 }
 @media (max-width: 900px) { .bc-a .bk-detalle > .bca-form, .bc-a .bca-form > .bca-pestanas.bm-pestanas, .bc-a .bca-pestanas .bm-panel:not([hidden]) { flex: none !important; height: auto; min-height: 0; overflow: visible; min-width: 0; max-width: 100%; } }
 @media (max-width: 900px) { .bk-espacio.bc-a .bk-detalle, .bk-espacio.bc-a .ta-cuerpo { height: auto; max-height: none; min-height: max-content; } }
+/* Teléfono: planillas y reportes de nómina sin salirse del ancho, con la tabla a la vista y desplazable */
+@media (max-width: 760px) {
+  .bk-espacio.pr-rep { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; height: auto; min-height: 0; }
+  .bk-espacio.pr-rep .ta-cuerpo { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .bk-espacio.pr-rep .pr-cab { grid-template-columns: minmax(0, 1fr); }
+  .bk-espacio.pr-rep .bk-detalle, .bk-espacio.pr-rep .bk-detalle > .bm-form { min-width: 0; max-width: 100%; height: auto; flex: none; }
+  .bk-espacio.pr-rep .pr-tabla { flex: none !important; height: auto !important; min-height: 0; max-height: 65vh; overflow: auto; }
+}

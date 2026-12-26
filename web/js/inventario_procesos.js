@@ -16,7 +16,7 @@
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const r4 = (n) => Math.round((Number(n) || 0) * 10000) / 10000;
   const horaGt = (v) => (v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '') : '');
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const empresaDe = (ctx) => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
   async function leerTodo(hacer) {
     const out = [];
@@ -77,13 +77,22 @@
       const sob = lineas.filter((l) => Number(l.diferencia) > 0), fal = lineas.filter((l) => Number(l.diferencia) < 0);
       return { n: lineas.length, cont, pend: lineas.length - cont, sob: r2(sob.reduce((s, l) => s + Number(l.valor_diferencia), 0)), fal: r2(fal.reduce((s, l) => s + Number(l.valor_diferencia), 0)), nsob: sob.length, nfal: fal.length };
     }
+    // ---------- Detalle: los renglones de cada indicador (en el conteo ciego, sin lo que hay en el sistema) ----------
+    const nomBod = (id) => (bod(id) ? `${bod(id).codigo} · ${bod(id).nombre}` : '');
+    const nomLinea = (l) => { const p = productos.get(l.producto_id); return [p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', l.lote || '']; };
+    const detSistema = (l) => window.INVENTARIO_REPORTES?.detExistencia({ loc: ctx.sel.loc, producto: l.producto_id, bodega: actual.bodega_id, hasta: actual.fecha_corte, filtro: (m) => (m.lote || '') === (l.lote || ''), esperado: l.existencia_sistema, nomBodega: nomBod,
+      titulo: `Existencia de ${nomLinea(l)[1]}`, sub: [nomBod(actual.bodega_id), l.lote && `Lote ${l.lote}`, `Al ${fmt.fechaDia(actual.fecha_corte)}`].filter(Boolean).join(' · ') });
+    const detLineas = (titulo, xs, ciego) => (xs.length ? () => { const c = window.DETALLE.col, s = (k) => xs.reduce((t, l) => t + (Number(l[k]) || 0), 0);
+      return { titulo, columnas: [c('Código'), c('Producto'), c('Lote'), ...(ciego ? [] : [c('Sistema', 'numero')]), c('Conteo físico', 'numero'), ...(ciego ? [] : [c('Diferencia', 'numero'), c('Valor diferencia', 'monto')])],
+        filas: xs.map((l) => ({ valores: [...nomLinea(l), ...(ciego ? [] : [Number(l.existencia_sistema)]), l.conteo == null ? '' : Number(l.conteo), ...(ciego ? [] : [l.conteo == null ? '' : Number(l.diferencia), l.conteo == null ? '' : r2(l.valor_diferencia)])], det: ciego ? null : detSistema(l) })),
+        total: [`Total (${xs.length})`, '', '', ...(ciego ? [] : [r4(s('existencia_sistema'))]), r4(s('conteo')), ...(ciego ? [] : [r4(s('diferencia')), r2(s('valor_diferencia'))])] }; } : null);
     function pintar() {
       if (nueva) return pintarNueva();
       const t = actual;
       if (!t) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-clipboard-check" aria-hidden="true"></i> No hay tomas físicas${f.estado !== 'TODAS' ? ' con ese estado' : ''}.${ctx.admin ? ' Abre una con «Nueva toma física».' : ''}</p></div>`; return; }
       const enConteo = t.estado === 'EN CONTEO', ciego = t.conteo_ciego && enConteo, ed = ctx.admin && enConteo;
       const k = totales();
-      const ls = visibles();
+      const ls = visibles(), dl = (tx, fn) => detLineas(tx, lineas.filter(fn), ciego);
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <section class="pr-cab">
@@ -104,8 +113,8 @@
               <span class="iv-imp pr-imp"><select name="doc" aria-label="Documento a imprimir">${[['HOJA', 'Hoja de conteo'], ['ACTA', 'Acta de toma física']].map(([x, tx]) => `<option value="${x}" ${(f.doc === x || (f.doc === 'AUTO' && x === (enConteo ? 'HOJA' : 'ACTA'))) ? 'selected' : ''}>${tx}</option>`).join('')}</select><select name="formato" aria-label="Formato">${['PDF', 'EXCEL'].map((x) => `<option ${f.formato === x ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="boton secundario-sm" data-accion="acta"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></span>
             </div>
           </section>
-          <div class="ec-kpis">${kpi('Productos / lotes', k.n)}${kpi('Contados', `${k.cont} de ${k.n}`, k.pend ? '' : 'ec-fin')}${kpi('Pendientes', k.pend, k.pend ? 'ec-alerta' : '')}
-            ${ciego ? kpi('Diferencias', 'Al cerrar') : `${kpi(`Sobrantes (${k.nsob})`, `Q ${fmt.monto(k.sob)}`)}${kpi(`Faltantes (${k.nfal})`, `Q ${fmt.monto(k.fal)}`, k.nfal ? 'ec-alerta' : '')}${kpi('Diferencia neta', `Q ${fmt.monto(k.sob + k.fal)}`, 'ec-fin')}`}</div>
+          <div class="ec-kpis">${kpi('Productos / lotes', k.n, '', dl('Productos / lotes', () => true))}${kpi('Contados', `${k.cont} de ${k.n}`, k.pend ? '' : 'ec-fin', dl('Contados', (l) => l.conteo != null))}${kpi('Pendientes', k.pend, k.pend ? 'ec-alerta' : '', dl('Pendientes', (l) => l.conteo == null))}
+            ${ciego ? kpi('Diferencias', 'Al cerrar') : `${kpi(`Sobrantes (${k.nsob})`, `Q ${fmt.monto(k.sob)}`, '', dl('Sobrantes', (l) => Number(l.diferencia) > 0))}${kpi(`Faltantes (${k.nfal})`, `Q ${fmt.monto(k.fal)}`, k.nfal ? 'ec-alerta' : '', dl('Faltantes', (l) => Number(l.diferencia) < 0))}${kpi('Diferencia neta', `Q ${fmt.monto(k.sob + k.fal)}`, 'ec-fin', dl('Diferencia neta', (l) => Number(l.diferencia)))}`}</div>
           ${ed ? window.LECTOR.barra({ placeholder: 'Escanee un producto para contarlo', extra: `<span class="lb-opc"><span>Cada lectura:</span><label><input type="radio" name="lb-modo" value="1" ${modoLector === '1' ? 'checked' : ''}> suma 1</label><label><input type="radio" name="lb-modo" value="Q" ${modoLector === 'Q' ? 'checked' : ''}> pide cantidad</label></span>` }) : ''}
           <div class="pr-barra">
             <div class="iv-seg">${[['TODOS', 'Todos'], ['PENDIENTES', 'Pendientes'], ...(ciego ? [] : [['DIFERENCIAS', 'Con diferencia']])].map(([x, tx]) => `<label class="${f.vista === x ? 'activo' : ''}"><input type="radio" name="vista" value="${x}" ${f.vista === x ? 'checked' : ''}>${tx}</label>`).join('')}</div>
@@ -117,7 +126,7 @@
             <thead><tr><th class="num">#</th><th>Código</th><th>Producto</th><th>Lote</th><th>Vence</th>${ciego ? '' : '<th class="num">Sistema</th>'}<th class="num">Conteo físico</th>${ciego ? '' : '<th class="num">Diferencia</th>'}<th class="num">Costo</th>${ciego ? '' : '<th class="num">Valor diferencia</th>'}<th>Observaciones</th></tr></thead>
             <tbody>${ls.map((l) => { const p = productos.get(l.producto_id); const d = Number(l.diferencia); return `<tr data-l="${l.id}" class="${l.conteo == null ? 'pr-pend' : ''}">
               <td class="num tk-tenue">${p?.codigo ?? ''}</td><td class="fuerte">${esc(p?.codigo_producto || '')}${p?.codigo_barras ? `<small class="lb-barras">${esc(p.codigo_barras)}</small>` : ''}</td><td class="iv-nom iv-prod" title="${esc(p?.nombre || '')}"><div>${esc(p?.nombre || '')}${l.agregada ? ' <span class="pc-marca pendiente">agregado</span>' : ''}</div></td>
-              <td>${esc(l.lote || '—')}</td><td>${esc(fmt.fechaDia(l.fecha_vencimiento))}</td>${ciego ? '' : `<td class="num">${cant(l.existencia_sistema)}</td>`}
+              <td>${esc(l.lote || '—')}</td><td>${esc(fmt.fechaDia(l.fecha_vencimiento))}</td>${ciego ? '' : `<td class="num"${window.DETALLE.attr(Number(l.existencia_sistema) ? detSistema(l) : null)}>${cant(l.existencia_sistema)}</td>`}
               <td class="num"><input type="number" min="0" step="0.0001" data-c="conteo" value="${l.conteo ?? ''}" ${ed ? '' : 'disabled'} aria-label="Conteo físico"></td>
               ${ciego ? '' : `<td class="num ${d > 0 ? 'kx-ent' : d < 0 ? 'pc-rojo' : 'tk-tenue'}">${l.conteo == null ? '—' : `${d > 0 ? '+' : ''}${cant(d)}`}</td>`}
               <td class="num">${fmt.monto(l.costo_unitario)}</td>${ciego ? '' : `<td class="num ${d < 0 ? 'pc-rojo' : ''}">${l.conteo == null || !d ? '' : fmt.monto(l.valor_diferencia)}</td>`}
@@ -327,17 +336,29 @@
         .filter(Boolean).filter((x) => (!q || [x.p.codigo, x.p.codigo_producto, x.p.nombre].some((v) => String(v || '').toLowerCase().includes(q))) && (f.mostrar === 'TODOS' || (f.mostrar === 'EXIS' ? x.ex > 0 : x.dif !== null && Math.abs(x.dif) > 1)))
         .sort((a, b) => Math.abs(b.dif ?? 0) - Math.abs(a.dif ?? 0));
     }
+    // ---------- Detalle: cómo se llegó al promedio de un producto, movimiento a movimiento (el mismo cálculo) ----------
+    const detProm = (x) => async () => { const c = window.DETALLE.col; let qx = 0, v = 0, prom = 0;
+      const ms = (await leerTodo(() => sb.from('inventario_movimientos').select('id, producto_id, fecha, cantidad, costo_unitario, tipo_movimiento, origen, tipos_movimiento_inventario(descripcion)').eq('localidad_id', ctx.sel.loc).eq('producto_id', x.p.id).lte('fecha', f.fecha).order('fecha').order('id')))
+        .filter((m) => m.origen !== 'TRASLADO' && !NEUTROS.has(m.tipo_movimiento));
+      const filasD = ms.map((m) => { const k = Number(m.cantidad), cu = Number(m.costo_unitario) || 0;
+        if (k > 0) { v += k * (cu > 0 ? cu : prom); qx += k; prom = qx > 0 ? v / qx : (cu || prom); } else if (k < 0) { qx += k; v = qx * prom; }
+        return { valores: [fmt.fechaDia(m.fecha), m.tipos_movimiento_inventario?.descripcion || m.origen, k > 0 ? r4(k) : '', k < 0 ? r4(-k) : '', k > 0 ? r4(cu > 0 ? cu : prom) : r4(prom), r4(qx), r4(prom), r2(qx * prom)], det: window.INVENTARIO_REPORTES?.detMov(m.id) }; });
+      return { titulo: `Costo promedio de ${x.p.nombre}`, sub: `Al ${fmt.fechaDia(f.fecha)}`, nota: 'No incluye traslados ni cambios de lote: no mueven el costo.',
+        columnas: [c('Fecha'), c('Movimiento'), c('Entrada', 'numero'), c('Salida', 'numero'), c('Costo unitario', 'numero'), c('Existencia', 'numero'), c('Costo promedio', 'numero'), c('Valor', 'monto')], filas: filasD, total: [`Total (${ms.length})`, '', '', '', '', x.ex, x.prom, x.valor] }; };
+    const detProds = (titulo, xs) => (xs.length ? () => { const c = window.DETALLE.col, cat = (x) => Math.max(x.ex, 0) * x.cat, s = (k) => r2(xs.reduce((t, x) => t + k(x), 0));
+      return { titulo, columnas: [c('Código'), c('Producto'), c('Existencia', 'numero'), c('Costo catálogo', 'numero'), c('Costo promedio', 'numero'), c('Valor al promedio', 'monto'), c('Valor al catálogo', 'monto'), c('Diferencia', 'monto')],
+        filas: xs.map((x) => ({ valores: [x.p.codigo_producto || String(x.p.codigo), x.p.nombre, x.ex, x.cat, x.prom, x.valor, r2(cat(x)), r2(x.valor - cat(x))], det: detProm(x) })), total: [`Total (${xs.length})`, '', '', '', '', s((x) => x.valor), s(cat), s((x) => x.valor - cat(x))] }; } : null);
     function pintar() {
       const rs = filas();
       const vProm = rs.reduce((s, x) => s + x.valor, 0), vCat = rs.reduce((s, x) => s + Math.max(x.ex, 0) * x.cat, 0);
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">Costo promedio ponderado al ${esc(fmt.fechaDia(f.fecha))} · ${esc(empresaDe(ctx))}</div>
-          <div class="ec-kpis">${kpi('Productos', rs.length)}${kpi('Marcados para aplicar', elegidos.size, elegidos.size ? 'ec-fin' : '')}${kpi('Inventario al promedio', `Q ${fmt.monto(vProm)}`)}${kpi('Inventario al catálogo', `Q ${fmt.monto(vCat)}`)}${kpi('Diferencia', `Q ${fmt.monto(vProm - vCat)}`, Math.abs(vProm - vCat) > 0.5 ? 'ec-alerta' : '')}</div>
+          <div class="ec-kpis">${kpi('Productos', rs.length, '', detProds('Productos', rs))}${kpi('Marcados para aplicar', elegidos.size, elegidos.size ? 'ec-fin' : '')}${kpi('Inventario al promedio', `Q ${fmt.monto(vProm)}`, '', detProds('Inventario al promedio', rs))}${kpi('Inventario al catálogo', `Q ${fmt.monto(vCat)}`, '', detProds('Inventario al catálogo', rs))}${kpi('Diferencia', `Q ${fmt.monto(vProm - vCat)}`, Math.abs(vProm - vCat) > 0.5 ? 'ec-alerta' : '', detProds('Diferencia', rs))}</div>
           <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Promedio ponderado perpetuo (art. 55 de la Ley de Actualización Tributaria, Decreto 10-2012): cada entrada con costo recalcula el promedio y las salidas salen al promedio vigente; los traslados entre bodegas y los cambios de lote no lo afectan. Al aplicar, el costo del catálogo de los productos marcados pasa a ser el promedio y queda el historial.</p>
           <div class="pc-lineas cx-tabla iv-tabla"><table>
             <thead><tr><th class="cc-det"><input type="checkbox" data-todos ${rs.length && rs.every((x) => elegidos.has(x.p.id)) ? 'checked' : ''} aria-label="Marcar todos"></th><th class="num">ID</th><th>Código</th><th>Producto</th><th class="num">Existencia</th><th class="num">Entradas con costo</th><th class="num">Costo catálogo</th><th class="num">Costo promedio</th><th class="num">Diferencia</th><th class="num">Valor al promedio</th><th>Último aplicado</th></tr></thead>
-            <tbody>${rs.map((x) => { const u = ultimo.get(x.p.id); return `<tr><td class="cc-det"><input type="checkbox" data-p="${x.p.id}" ${elegidos.has(x.p.id) ? 'checked' : ''} ${ctx.admin ? '' : 'disabled'}></td><td class="num tk-tenue">${x.p.codigo}</td><td class="fuerte">${esc(x.p.codigo_producto || '')}</td><td class="iv-nom iv-prod" title="${esc(x.p.nombre)}"><div>${esc(x.p.nombre)}</div></td>
+            <tbody>${rs.map((x) => { const u = ultimo.get(x.p.id); return `<tr${window.DETALLE.attr(detProm(x))}><td class="cc-det"><input type="checkbox" data-p="${x.p.id}" ${elegidos.has(x.p.id) ? 'checked' : ''} ${ctx.admin ? '' : 'disabled'}></td><td class="num tk-tenue">${x.p.codigo}</td><td class="fuerte">${esc(x.p.codigo_producto || '')}</td><td class="iv-nom iv-prod" title="${esc(x.p.nombre)}"><div>${esc(x.p.nombre)}</div></td>
               <td class="num">${cant(x.ex)}</td><td class="num tk-tenue">${x.a.n}</td><td class="num">${fmt.monto(x.cat)}</td><td class="num fuerte">${fmt.monto(x.prom)}</td>
               <td class="num ${x.dif === null ? 'tk-tenue' : Math.abs(x.dif) > 1 ? 'pc-rojo' : 'kx-ent'}">${x.dif === null ? '—' : `${x.dif >= 0 ? '+' : ''}${x.dif.toFixed(1)} %`}</td><td class="num">${fmt.monto(x.valor)}</td>
               <td class="tk-tenue">${u ? esc(`${fmt.monto(u.costo_nuevo)} · ${fmt.fechaDia(u.fecha_corte)} · ${u.usuario || ''}`) : '—'}</td></tr>`; }).join('')
@@ -401,20 +422,30 @@
       if (error) { ctx.pDet.innerHTML = `<p class="vacio">${/cierres_inventario/.test(error.message) ? 'Falta instalar el script 152 (procesos de inventario) en Supabase.' : esc(error.message)}</p>`; return; }
       cierres = data || []; pintar();
     }
+    // ---------- Detalle: los saldos guardados en el cierre y, de cada uno, los movimientos hasta esa fecha ----------
+    const nomBod = (id) => { const b = bodegas.get(id); return b ? `${b.codigo} · ${b.nombre}` : String(id ?? ''); };
+    const detCierre = (c) => async () => { const k = window.DETALLE.col, s = await leerTodo(() => sb.from('cierre_inventario_saldos').select('producto_id, bodega_id, existencia, costo_promedio, valor').eq('cierre_id', c.id).order('id'));
+      const nom = (x) => productos.get(x.producto_id)?.nombre || ''; s.sort((a, b) => nom(a).localeCompare(nom(b)));
+      return { titulo: `Cierre de ${MESES[c.mes - 1]} ${c.anio}`, sub: `Inventario al ${fmt.fechaDia(c.fecha_cierre)}`, columnas: [k('Código'), k('Producto'), k('Bodega'), k('Existencia', 'numero'), k('Costo unitario', 'numero'), k('Valor Q', 'monto')],
+        filas: s.map((x) => { const p = productos.get(x.producto_id); return { valores: [p?.codigo_producto || String(p?.codigo ?? ''), nom(x), nomBod(x.bodega_id), Number(x.existencia), Number(x.costo_promedio), r2(x.valor)],
+          det: window.INVENTARIO_REPORTES?.detExistencia({ loc: ctx.sel.loc, producto: x.producto_id, bodega: x.bodega_id, hasta: c.fecha_cierre, esperado: x.existencia, nomBodega: nomBod, titulo: `Existencia de ${nom(x)}`, sub: `${nomBod(x.bodega_id)} · Al ${fmt.fechaDia(c.fecha_cierre)}` }) }; }),
+        total: [`Total (${s.length})`, '', '', r4(s.reduce((t, x) => t + Number(x.existencia), 0)), '', r2(s.reduce((t, x) => t + Number(x.valor), 0))] }; };
+    const detMeses = (xs) => () => { const k = window.DETALLE.col;
+      return { titulo: `Meses cerrados ${f.anio}`, columnas: [k('Mes'), k('Cerró'), k('Productos', 'numero'), k('Valor Q', 'monto')], filas: xs.map((c) => ({ valores: [MESES[c.mes - 1], c.cerrado_por || '', Number(c.productos), r2(c.valor_total)], det: detCierre(c) })) }; };
     function pintar() {
       const ult = cierres.filter((c) => c.estado === 'CERRADO').sort((a, b) => b.fecha_cierre.localeCompare(a.fecha_cierre))[0];
-      const delAnio = cierres.filter((c) => c.anio === f.anio);
+      const delAnio = cierres.filter((c) => c.anio === f.anio), cerrados = delAnio.filter((c) => c.estado === 'CERRADO'), dUlt = ult && detCierre(ult);
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">Cierres de inventario ${f.anio} · ${esc(empresaDe(ctx))}</div>
-          <div class="ec-kpis">${kpi('Inventario cerrado al', ult ? fmt.fechaDia(ult.fecha_cierre) : 'Sin cierres', ult ? 'ec-fin' : '')}${kpi('Valor del último cierre', ult ? `Q ${fmt.monto(ult.valor_total)}` : '—')}${kpi('Productos', ult ? ult.productos : '—')}${kpi(`Meses cerrados ${f.anio}`, delAnio.filter((c) => c.estado === 'CERRADO').length)}</div>
+          <div class="ec-kpis">${kpi('Inventario cerrado al', ult ? fmt.fechaDia(ult.fecha_cierre) : 'Sin cierres', ult ? 'ec-fin' : '')}${kpi('Valor del último cierre', ult ? `Q ${fmt.monto(ult.valor_total)}` : '—', '', dUlt)}${kpi('Productos', ult ? ult.productos : '—', '', dUlt)}${kpi(`Meses cerrados ${f.anio}`, cerrados.length, '', cerrados.length ? detMeses(cerrados) : null)}</div>
           <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> El cierre guarda los saldos por producto y bodega valuados al costo del catálogo (recalcula el costo promedio antes de cerrar) y ya no permite registrar, cambiar ni borrar movimientos con fecha del mes cerrado. El cierre de diciembre es el inventario anual del libro de inventarios (Código de Comercio, art. 368). Un mes se reabre con motivo y solo si los meses posteriores están abiertos.</p>
           <div class="pr-meses">${MESES.map((nom, i) => {
             const mes = i + 1, c = delAnio.find((x) => x.mes === mes); const fin = new Date(f.anio, mes, 0).toLocaleDateString('en-CA'); const termino = fin < hoy;
             const est = c?.estado === 'CERRADO' ? 'cerrado' : c?.estado === 'REABIERTO' ? 'reabierto' : termino ? 'abierto' : 'curso';
             return `<article class="pr-mes pr-${est}">
               <header><b>${nom}</b><span>${{ cerrado: '<i class="ti ti-lock"></i> Cerrado', reabierto: '<i class="ti ti-lock-open"></i> Reabierto', abierto: '<i class="ti ti-lock-open-2"></i> Abierto', curso: 'En curso' }[est]}</span></header>
-              ${c?.estado === 'CERRADO' ? `<div class="pr-mes-v"><small>Valor</small><b>Q ${fmt.monto(c.valor_total)}</b><small>${c.productos} producto(s) · ${esc(c.cerrado_por || '')} · ${esc(fmt.fechaDia(String(c.cerrado_en).slice(0, 10)))}</small></div>`
+              ${c?.estado === 'CERRADO' ? `<div class="pr-mes-v"${window.DETALLE.attr(detCierre(c))}><small>Valor</small><b>Q ${fmt.monto(c.valor_total)}</b><small>${c.productos} producto(s) · ${esc(c.cerrado_por || '')} · ${esc(fmt.fechaDia(String(c.cerrado_en).slice(0, 10)))}</small></div>`
                 : c?.estado === 'REABIERTO' ? `<div class="pr-mes-v"><small>Reabierto por ${esc(c.reabierto_por || '')}</small><small>${esc(c.motivo_reapertura || '')}</small></div>` : `<div class="pr-mes-v"><small>${termino ? `Al ${fmt.fechaDia(fin)}` : 'El mes no ha terminado'}</small></div>`}
               <footer>${ctx.admin && termino && c?.estado !== 'CERRADO' ? `<button type="button" class="boton primario-sm" data-cerrar="${mes}"><i class="ti ti-lock" aria-hidden="true"></i> Cerrar</button>` : ''}
                 ${c?.estado === 'CERRADO' ? `<button type="button" class="boton secundario-sm" data-libro="${c.id}"><i class="ti ti-book" aria-hidden="true"></i> Libro</button>${ctx.admin ? `<button type="button" class="boton secundario-sm" data-reabrir="${c.id}"><i class="ti ti-lock-open" aria-hidden="true"></i> Reabrir</button>` : ''}` : ''}</footer>

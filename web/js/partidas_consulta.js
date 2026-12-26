@@ -127,16 +127,18 @@
     function pintarMaestro() {
       const filas = visibles();
       const vivas = filas.filter((p) => p.estado === 'VIGENTE');
+      // Detalle de cada total: sus partidas; cada una abre su detalle contable.
+      const dt = (titulo, ps) => window.DETALLE.attr(window.CONTA.detTabla(titulo, ['Partida', 'Período', 'Tipo', 'Descripción', '$Debe', '$Haber'], ps.map((p) => ({ valores: [nombre(p), `${MESES[p.mes - 1].slice(0, 3)} ${p.anio}`, tipo(p.tipo_partida_id)?.siglas || '', p.descripcion || '', Number(p.total_debe || 0), Number(p.total_haber || 0)], det: window.DETALLE.doc.partida(p.id) }))));
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Partidas <small>${filas.length}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>Q ${fmt.monto(vivas.reduce((t, p) => t + Number(p.total_debe || 0), 0))}</b> vigentes (${vivas.length})</span>
-            <span class="ta-total"><b>${filas.length - vivas.length}</b> anuladas</span>
-            <span class="ta-total sin"><b>${vivas.filter((p) => !p.aprobada).length}</b> por aprobar</span>
-            <span class="ta-total"><b>${vivas.filter((p) => p.aprobada && !p.definitiva).length}</b> aprobadas</span>
-            <span class="ta-total"><b>${vivas.filter((p) => p.definitiva).length}</b> definitivas</span>
-            <span class="ta-total sin"><b>${vivas.filter((p) => !cuadra(p)).length}</b> descuadradas</span>
+            <span class="ta-total"${dt('Partidas vigentes', vivas)}><b>Q ${fmt.monto(vivas.reduce((t, p) => t + Number(p.total_debe || 0), 0))}</b> vigentes (${vivas.length})</span>
+            <span class="ta-total"${dt('Partidas anuladas', filas.filter((p) => p.estado !== 'VIGENTE'))}><b>${filas.length - vivas.length}</b> anuladas</span>
+            <span class="ta-total sin"${dt('Partidas por aprobar', vivas.filter((p) => !p.aprobada))}><b>${vivas.filter((p) => !p.aprobada).length}</b> por aprobar</span>
+            <span class="ta-total"${dt('Partidas aprobadas', vivas.filter((p) => p.aprobada && !p.definitiva))}><b>${vivas.filter((p) => p.aprobada && !p.definitiva).length}</b> aprobadas</span>
+            <span class="ta-total"${dt('Partidas definitivas', vivas.filter((p) => p.definitiva))}><b>${vivas.filter((p) => p.definitiva).length}</b> definitivas</span>
+            <span class="ta-total sin"${dt('Partidas descuadradas', vivas.filter((p) => !cuadra(p)))}><b>${vivas.filter((p) => !cuadra(p)).length}</b> descuadradas</span>
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Partida, descripción, usuario…" value="${esc(f.buscar)}" aria-label="Buscar partidas"></label>
         </header>
@@ -164,7 +166,7 @@
       const [cls, txt] = estadoDe(p);
       const debe = lineas.reduce((s, l) => s + Number(l.debe || 0), 0);
       const haber = lineas.reduce((s, l) => s + Number(l.haber || 0), 0);
-      const docs = [...bancos.map((b) => ({ tipo: TIPO_DOC[b.tipo] || b.tipo, doc: `${b.numero_documento || ''} · folio ${b.folio}`, fecha: b.fecha, quien: b.tercero_nombre || b.deposito_por || '', valor: b.valor_ml, href: `#/caja-bancos/${RUTA_DOC[b.tipo]}/${b.id}` })),
+      const docs = [...bancos.map((b) => ({ tipo: TIPO_DOC[b.tipo] || b.tipo, doc: `${b.numero_documento || ''} · folio ${b.folio}`, fecha: b.fecha, quien: b.tercero_nombre || b.deposito_por || '', valor: b.valor_ml, det: window.DETALLE.doc.banco(b.id), href: `#/caja-bancos/${RUTA_DOC[b.tipo]}/${b.id}` })),
         ...cajas.map((c) => ({ tipo: 'Caja chica', doc: `Caja ${c.cajas_chicas?.codigo ?? ''} · subcaja ${c.numero}`, fecha: `${c.anio}-${String(c.mes).padStart(2, '0')}-01`, quien: c.cajas_chicas?.nombre || '', valor: null, href: '#/caja-bancos/cajas-chicas' }))];
       ctx.pDet.innerHTML = `
         <div class="tk-form cq-ficha">
@@ -193,7 +195,7 @@
             <section class="cb-bloque cq-lineas">
               <h3 class="ta-col-titulo"><i class="ti ti-files" aria-hidden="true"></i> Documentos que la generaron <small>${docs.length}</small></h3>
               <div class="pc-lineas"><table><thead><tr><th>Tipo</th><th>Documento</th><th>Fecha</th><th>Tercero · caja</th><th class="num">Valor Q</th><th></th></tr></thead>
-                <tbody>${docs.map((x) => `<tr><td><span class="pc-tipo">${esc(x.tipo)}</span></td><td class="fuerte">${esc(x.doc)}</td><td>${esc(x.fecha ? fmt.fechaDia(String(x.fecha).slice(0, 10)) : '')}</td><td class="cc-nombre">${esc(x.quien)}</td><td class="num">${x.valor != null ? fmt.monto(x.valor) : ''}</td><td><a class="rp-enlace" href="${x.href}" title="Abrir el documento"><i class="ti ti-external-link" aria-hidden="true"></i></a></td></tr>`).join('')
+                <tbody>${docs.map((x) => `<tr${window.DETALLE.attr(x.det)}><td><span class="pc-tipo">${esc(x.tipo)}</span></td><td class="fuerte">${esc(x.doc)}</td><td>${esc(x.fecha ? fmt.fechaDia(String(x.fecha).slice(0, 10)) : '')}</td><td class="cc-nombre">${esc(x.quien)}</td><td class="num">${x.valor != null ? fmt.monto(x.valor) : ''}</td><td><a class="rp-enlace" href="${x.href}" title="Abrir el documento"><i class="ti ti-external-link" aria-hidden="true"></i></a></td></tr>`).join('')
                   || `<tr><td colspan="6" class="tk-vacio">${p.origen === 'MANUAL' ? 'Partida manual: no la generó ningún documento.' : 'Ningún documento de bancos o cajas está ligado a esta partida.'}</td></tr>`}</tbody></table></div>
             </section>
           </div>

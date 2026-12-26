@@ -40,7 +40,7 @@
       const quitar = ed() && op.quitar !== false;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>
         ${op.panel ? op.panel(filas, f) : ''}
-        ${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, f).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
+        ${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, f).map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla af-compacta"><table><thead><tr>${op.campos.map((c) => `<th>${c.titulo}</th>`).join('')}${quitar ? '<th></th>' : ''}</tr></thead>
         <tbody>${filas.map((x) => `<tr data-id="${x.id}" class="${op.clase ? op.clase(x) : ''}${op.detalle ? ` gr-sel${x.id === actualId ? ' actual' : ''}` : ''}">${op.campos.map((c) => celda(c, x)).join('')}${quitar ? `<td>${op.puedeQuitar && !op.puedeQuitar(x) ? '' : '<button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>'}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">${op.vacio || 'Sin registros.'}</td></tr>`}</tbody></table></div>
         ${op.pie ? `<p class="pr-guia">${op.pie}</p>` : ''}${op.detalle ? '<div class="gr-detalle"></div>' : ''}</div>`;

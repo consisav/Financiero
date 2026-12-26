@@ -433,7 +433,7 @@
   const DOCS = [['TODOS', 'Todos'], ['CON DPI', 'Con DPI'], ['SIN DPI', 'Sin DPI'], ['CON NIT', 'Con NIT'], ['SIN NIT', 'Sin NIT'], ['DUPLICADOS', 'Posibles duplicados']];
   const nombreCompleto = (p) => [p.nombres, p.apellidos].filter(Boolean).join(' ');
   const normal = (t) => String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
-  const telDe = (p) => (p.telefonos || []).map((t) => t.numero).filter(Boolean).join(' · ');
+  const telDe = (p) => (Array.isArray(p.telefonos) ? p.telefonos : []).map((t) => t.numero).filter(Boolean).join(' · ');
 
   window.PANTALLAS['consulta-personas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Consulta Personas', icono: 'ti-users', clase: 'bk-movimientos bk-consultar cb-apilado bk-consulta-cheques dpc-consulta', grupo: 'Registros' });

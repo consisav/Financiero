@@ -11,7 +11,7 @@
   const { esc } = window.UI;
   const { montar, fmt } = window.BANCOS;
   const N = window.NOM;
-  const { MES, num, r2, q, sum, col, kpi, exportar, empresaDe, nombre, baseNomina, deptoTxt, leerTodo, faltaScript, maxF, minF } = N;
+  const { MES, num, r2, q, sum, col, kpi, exportar, empresaDe, nombre, baseNomina, deptoTxt, leerTodo, faltaScript, maxF, minF, dm, detLista, detPartes, detMeses, detPrestamos } = N;
   window.PANTALLAS = window.PANTALLAS || {};
   const err = (e) => (/nom_vacaciones.*(estado|liquido|promedio|fecha_retorno)|column .*(fecha_retorno|promedio_ordinario|liquido)/.test(e?.message || '') ? 'Falta ejecutar en Supabase el script 412_nominas_liquidacion_vacaciones.sql.' : window.UI.traducirError(e));
   const iso = (d) => d.toLocaleDateString('en-CA');
@@ -126,7 +126,13 @@
       const ed = ctx.admin && (!v || ['REGISTRADA', 'CALCULADA'].includes(est));
       const dis = ed ? '' : 'disabled';
       const tipo = tipos.find((t) => t.id === e.tipo_empleado_id);
-      const fila = (t, val, cls = '') => `<div class="lv-fila ${cls}"><span>${t}</span><b>${val}</b></div>`;
+      const fila = (t, val, cls = '', det) => `<div class="lv-fila ${cls}"${window.DETALLE.attr(det)}><span>${t}</span><b>${val}</b></div>`;
+      // Detalle: el promedio son los meses, el pago es promedio ÷ 30 × días y el líquido es lo pagado menos las deducciones.
+      const dProm = (t, k, v) => detMeses(t, R.ms.filter((m) => m.dias > 0), [dm('Valor', k)], { sub: nombre(e), nota: `Promedio: total ÷ meses con días laborados = Q ${fmt.monto(v)}` });
+      const dPago = (v) => `Q ${fmt.monto(v)} ÷ 30 × ${R.dp} días`, ord = dProm('Salario ordinario', 'salario', R.po), ext = dProm('Salario extraordinario', 'extra', R.pe), bon = dProm('Bonificación', 'bonificacion', R.pb);
+      const dIgss = `${num(B.par.igss_laboral)} % de Q ${fmt.monto(R.po_ + R.pe_)}`;
+      const dLiq = detPartes('Líquido a recibir', [['Ordinario', dPago(R.po), R.po_, ord], ['Extraordinario', dPago(R.pe), R.pe_, ext], ['Bonificación', dPago(R.pb), R.pb_, bon], ['(−) IGSS laboral', dIgss, -R.igss], ['(−) IGSS anticipo', '', -num(form.igss_anticipo)], ['(−) Préstamos', '', -num(form.prestamos)], ['(−) Otras deducciones', '', -num(form.otras)]], { sub: `${nombre(e)} · ${R.periodo}` });
+      const dSaldo = detLista('Saldo de días de vacaciones', [{ t: 'Días ganados', d: `${num(e.dias_vacaciones || 15)} días por año desde ${fmt.fechaDia(e.fecha_ingreso)}`, v: R.ganados }, ...regs.filter((r) => r.estado !== 'ANULADA' && String(r.id) !== f.reg).map((r) => ({ t: '(−) Goce', d: `${fmt.fechaDia(r.desde)} al ${fmt.fechaDia(r.hasta)}`, v: -num(r.dias) }))], [['Concepto', 'texto', (y) => y.t], ['Detalle', 'texto', (y) => y.d], ['Días', 'numero', (y) => y.v, true]], { sub: nombre(e) });
       ctx.pDet.innerHTML = `<div class="lv-wrap">
         <div class="lv-cab">
           <div class="lv-titulo"><b>LIQUIDACIÓN DE<br>VACACIONES</b><span class="lp-estado ${{ CALCULADA: 'lp-e-calc', PAGADA: 'lp-e-pag', ANULADA: 'lp-e-anu', REGISTRADA: 'lp-e-apr' }[est] || ''}">${est}</span></div>
@@ -139,7 +145,7 @@
             <div><small>Tipo de empleado</small><b>${x(tipo ? `${tipo.codigo} · ${tipo.nombre}` : '—')}</b></div>
             <div><small>Unidad organizacional</small><b>${x(deptoTxt(B, e.departamento_id))}</b></div>
           </div>
-          <div class="lv-periodo"><small>Período laboral</small><span>Inicial <b>${R.pl.ini ? fmt.fechaDia(R.pl.ini) : '—'}</b></span><span>Final <b>${R.pl.fin ? fmt.fechaDia(R.pl.fin) : '—'}</b></span><span>Registradas <b>${regs.filter((r) => r.estado !== 'ANULADA').length}</b></span><span>Saldo <b class="${R.saldo < 0 ? 'lp-rojo' : ''}">${fmt.monto(R.saldo)} días</b></span></div>
+          <div class="lv-periodo"><small>Período laboral</small><span>Inicial <b>${R.pl.ini ? fmt.fechaDia(R.pl.ini) : '—'}</b></span><span>Final <b>${R.pl.fin ? fmt.fechaDia(R.pl.fin) : '—'}</b></span><span>Registradas <b>${regs.filter((r) => r.estado !== 'ANULADA').length}</b></span><span${window.DETALLE.attr(dSaldo)}>Saldo <b class="${R.saldo < 0 ? 'lp-rojo' : ''}">${fmt.monto(R.saldo)} días</b></span></div>
         </div>
         <div class="lv-cuerpo">
           <section class="lp-sec lv-desc"><div class="lp-banda">Descripción de las vacaciones</div>
@@ -162,7 +168,7 @@
           </section>
           <section class="lp-sec lv-calc"><div class="lp-banda">Promedio de salarios · ${form.base === 'ANIO' ? 'último año' : 'últimos 3 meses'}</div>
             <div class="lv-g3">
-              <div class="lv-bloque">${fila('Ordinario', q(R.po))}${fila('Extraordinario', q(R.pe))}${fila('Bonificación', q(R.pb))}</div>
+              <div class="lv-bloque">${fila('Ordinario', q(R.po), '', ord)}${fila('Extraordinario', q(R.pe), '', ext)}${fila('Bonificación', q(R.pb), '', bon)}</div>
               <div class="lv-bloque lv-dp"><span>Días pagados</span>${ed ? `<input type="number" step="0.5" min="0" name="dias_pagados" value="${R.dp}">` : `<b>${R.dp}</b>`}</div>
               <div class="lv-bloque"><small>Diario</small>${fila('Ordinario', q(R.do_))}${fila('Extraordinario', q(R.de))}${fila('Bonificación', q(R.db))}</div>
             </div>
@@ -175,7 +181,7 @@
               <div class="lv-fila"><span>IGSS anticipo</span>${ed ? `<input type="number" step="0.01" min="0" name="igss_anticipo" value="${num(form.igss_anticipo).toFixed(2)}">` : `<b>− ${q(form.igss_anticipo)}</b>`}</div>
               <div class="lv-fila"><span>Préstamos${prest.some((p) => p.empleado_id === e.id) ? ` <em>(cuota ${q(sum(prest.filter((p) => p.empleado_id === e.id).map((p) => p.cuota)))})</em>` : ''}</span>${ed ? `<input type="number" step="0.01" min="0" name="prestamos" value="${num(form.prestamos).toFixed(2)}">` : `<b>− ${q(form.prestamos)}</b>`}</div>
               <div class="lv-fila"><span>Otras deducciones</span>${ed ? `<input type="number" step="0.01" min="0" name="otras" value="${num(form.otras).toFixed(2)}">` : `<b>− ${q(form.otras)}</b>`}</div>
-              ${fila('LÍQUIDO A RECIBIR', q(R.liquido), 'lv-liq')}
+              ${fila('LÍQUIDO A RECIBIR', q(R.liquido), 'lv-liq', dLiq)}
             </div>
             <div class="lv-pagar">
               <label class="campo"><span>Fecha de pago</span><input type="date" name="fecha_pago" value="${form.fecha_pago}" ${ctx.admin && est === 'CALCULADA' ? '' : 'disabled'}></label>
@@ -276,7 +282,7 @@
     const ctx = montar(cont, { titulo: 'Liquidación por persona', icono: 'ti-user-minus', clase: 'bk-movimientos bm-solo cx-rep af-pant lq-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const f = { liq: 'NUEVA', tab: 'indemnizacion' };
-    let B = null, tipos = [], plas = [], actual = null, linea = null, vacs = [], prest = [], form = null, R = null;
+    let B = null, tipos = [], plas = [], actual = null, linea = null, vacs = [], prest = [], form = null, R = null, pol = null;
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id) {
@@ -289,6 +295,7 @@
       plas.forEach((x) => { x.linea = ls.find((l) => l.planilla_id === x.id) || null; });
       if (id) f.liq = String(id); else if (f.liq !== 'NUEVA' && !plas.some((x) => String(x.id) === f.liq)) f.liq = 'NUEVA';
       actual = plas.find((x) => String(x.id) === f.liq) || null; linea = actual?.linea || null;
+      pol = await window.NOM_POLIZA.leer(ctx, actual);
       ctx.filtros(`<label class="campo lq-sel"><span>Liquidación</span><select name="liq"><option value="NUEVA">Nueva liquidación</option>${plas.map((x) => { const e = B.empleados.find((y) => y.id === x.linea?.empleado_id); return `<option value="${x.id}" ${f.liq === String(x.id) ? 'selected' : ''}>No. ${x.numero} · ${esc(e ? `${e.codigo} ${nombre(e)}` : '—')} · ${x.estado}</option>`; }).join('')}</select></label>`, '');
       iniciarForm(); await recalcular();
     }
@@ -348,6 +355,11 @@
       const tipo = tipos.find((t) => t.id === e.tipo_empleado_id);
       const TABS = [['indemnizacion', 'Indemnización'], ['aguinaldo', 'Aguinaldo'], ['bono14', 'Bono 14'], ['vacaciones', 'Vacaciones']];
       const opTab = R.ops.find((o) => o.tab === f.tab);
+      const F = { indemnizacion: '(promedio + 1/6 + 1/6) × días ÷ 365', aguinaldo: 'promedio × días ÷ 365', bono14: 'promedio × días ÷ 365', vacaciones: 'promedio ÷ 30 × días' };
+      // Cada operación con su fórmula y, si sale de un promedio, los meses que lo forman.
+      const pr = R.guardado ? [] : prest.filter((p) => p.empleado_id === e.id);
+      const dOps = (t, s, total) => detPartes(t, R.ops.filter((o) => !s || o.signo === s).map((o) => [o.concepto, `${o.promedio === '' ? '' : `Promedio Q ${fmt.monto(o.promedio)}`}${o.dias === '' ? '' : ` · ${r2(o.dias)} días`}`, o.valor * (s ? 1 : o.signo),
+        o.tab && R.meses?.[o.tab]?.length ? detMeses(o.concepto, R.meses[o.tab], [dm('Ordinario', 'salario'), dm('Extraordinario', 'extra')], { sub: nombre(e), nota: `Valor: ${F[o.tab]} = Q ${fmt.monto(o.valor)}` }) : o.op === 9 && pr.length ? detPrestamos(B, 'Saldo de préstamos', pr) : null]), { sub: `${nombre(e)} · ${R.motivo || ''}`, total });
       ctx.pDet.innerHTML = `<div class="lq-wrap">
         <div class="lq-cab">
           <div class="lq-tit"><b>LIQUIDACIÓN LABORAL DEL EMPLEADO</b><span class="lp-estado ${{ CALCULADA: 'lp-e-calc', APROBADA: 'lp-e-apr', PAGADA: 'lp-e-pag', ANULADA: 'lp-e-anu' }[est] || ''}">${est}</span></div>
@@ -375,7 +387,7 @@
           <section class="lp-sec lq-ops"><div class="lp-banda">Detalle de operaciones</div>
             <div class="lp-scroll"><table class="tabla-datos lv-t"><thead><tr><th>Op.</th><th>Concepto</th><th>Fecha inicial</th><th>Fecha final</th><th class="num">Días</th><th class="num">Promedio</th><th class="num">Valor</th></tr></thead><tbody>
               ${R.ops.map((o) => `<tr class="${o.signo < 0 ? 'lq-menos' : ''} ${o.tab ? 'lq-clic' : ''} ${o.tab === f.tab ? 'sel' : ''}" ${o.tab ? `data-tab="${o.tab}"` : ''}><td>${o.op}</td><td>${esc(o.concepto)}</td><td>${o.ini ? fmt.fechaDia(o.ini) : ''}</td><td>${o.fin ? fmt.fechaDia(o.fin) : ''}</td><td class="num">${o.dias === '' ? '' : fmt.monto(o.dias).replace(/\.00$/, '')}</td><td class="num">${o.promedio === '' ? '' : fmt.monto(o.promedio)}</td><td class="num">${o.signo < 0 ? '− ' : ''}${fmt.monto(o.valor)}</td></tr>`).join('')}
-            </tbody><tfoot><tr><td colspan="6">Total ingresos</td><td class="num">${fmt.monto(R.total_ingresos)}</td></tr><tr><td colspan="6">Total descuentos</td><td class="num">− ${fmt.monto(R.total_descuentos)}</td></tr><tr class="lq-liq"><td colspan="6">LÍQUIDO A RECIBIR</td><td class="num">${q(R.liquido)}</td></tr></tfoot></table></div>
+            </tbody><tfoot><tr${window.DETALLE.attr(dOps('Total ingresos', 1, R.total_ingresos))}><td colspan="6">Total ingresos</td><td class="num">${fmt.monto(R.total_ingresos)}</td></tr><tr${window.DETALLE.attr(dOps('Total descuentos', -1, R.total_descuentos))}><td colspan="6">Total descuentos</td><td class="num">− ${fmt.monto(R.total_descuentos)}</td></tr><tr class="lq-liq"${window.DETALLE.attr(dOps('Líquido a recibir', 0, R.liquido))}><td colspan="6">LÍQUIDO A RECIBIR</td><td class="num">${q(R.liquido)}</td></tr></tfoot></table></div>
             ${ed ? `<div class="lq-otros"><label class="campo"><span>Otros ingresos · concepto</span><input name="concepto_ing" value="${x(form.concepto_ing)}"></label><label class="campo"><span>Valor</span><input type="number" step="0.01" min="0" name="otros_ing" value="${num(form.otros_ing).toFixed(2)}"></label>
               <label class="campo"><span>Otros descuentos · concepto</span><input name="concepto_desc" value="${x(form.concepto_desc)}"></label><label class="campo"><span>Valor</span><input type="number" step="0.01" min="0" name="otros_desc" value="${num(form.otros_desc).toFixed(2)}"></label></div>` : ''}
           </section>
@@ -387,8 +399,7 @@
             <div class="lp-imp">
               ${ctx.admin && est === 'CALCULADA' ? '<button type="button" class="boton primario-sm" data-accion="APROBAR"><i class="ti ti-circle-check" aria-hidden="true"></i> Aprobar</button>' : ''}
               ${ctx.admin && est === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}
-              ${ctx.admin && est === 'PAGADA' && !actual.partida_id ? '<button type="button" class="boton primario-sm" data-accion="partida"><i class="ti ti-notebook" aria-hidden="true"></i> Póliza contable</button>' : ''}
-              ${actual?.partida_id ? '<span class="lp-ok"><i class="ti ti-check" aria-hidden="true"></i> Póliza generada</span>' : ''}
+              ${window.NOM_POLIZA.linea(ctx, pol)}
               <button type="button" class="boton" data-imp="hoja"><b>1</b> Hoja de pago (finiquito)</button>
               <button type="button" class="boton" data-imp="salarios"><b>2</b> Detalle de salarios</button>
               ${ctx.admin && ['CALCULADA', 'APROBADA'].includes(est) ? '<button type="button" class="boton" data-accion="ANULAR"><b>3</b> Reversar (anular)</button>' : ''}
@@ -479,7 +490,6 @@
       if (im === 'salarios') return exportar(cfgSal(), 'PDF', false);
       const a = ev.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'calcular') { leer(); await recalcular(); return guardar(); }
-      if (a === 'partida') { const { error } = await sb.rpc('nom_generar_partida', { p_id: actual.id }); if (error) return window.FIN.aviso(err(error)); window.FIN.aviso('Póliza generada en Contabilidad'); return cargar(actual.id); }
       let motivo = null;
       if (a === 'ANULAR') { motivo = prompt('Motivo de la reversión (anulación):'); if (!motivo) return; } else if (!confirm({ APROBAR: '¿Aprobar la liquidación?', PAGAR: '¿Registrar el pago? El empleado queda de baja y se descuentan sus préstamos.' }[a])) return;
       const { error } = await sb.rpc('nom_cambiar_estado_planilla', { p_id: actual.id, p_accion: a, p_motivo: motivo });
@@ -489,8 +499,10 @@
       if (a === 'PAGAR' && num(linea?.prestamos) > 0) await sb.from('nom_prestamos').update({ saldo: 0, estado: 'PAGADO' }).eq('empleado_id', e.id).eq('estado', 'ACTIVO');
       // Al reversar, el empleado que sigue activo pierde la fecha de baja que puso la liquidación.
       if (a === 'ANULAR' && e.estado !== 'BAJA') await sb.from('nom_empleados').update({ fecha_baja: null, motivo_baja: null }).eq('id', e.id);
-      cargar(actual.id);
+      await cargar(actual.id);
+      if (a === 'PAGAR') window.NOM_POLIZA.avisar(pol);
     });
+    window.NOM_POLIZA.eventos(cont, ctx, () => pol, () => cargar(actual?.id));
     iniciar();
   };
 })();

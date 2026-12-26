@@ -20,6 +20,35 @@
 
   window.PANTALLAS = window.PANTALLAS || {};
 
+  // ---------- Detalle de los saldos bancarios (también lo usan disponibilidad.js y bancos_procesos.js) ----------
+  // El saldo es el inicial de la cuenta más sus ingresos menos sus egresos; cada tipo se abre en sus documentos.
+  const lista = (...a) => window.NOM.detLista(...a), deCuenta = (c) => [c.numero, c.nombre].filter(Boolean).join(' · ');
+  const detMovs = (titulo, xs, op) => lista(titulo, xs, [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Tipo', 'texto', (x) => TIPOS[x.tipo] || x.tipo], ['Número', 'texto', (x) => String(x.numero_documento || x.folio || '')], ['Cliente, proveedor o descripción', 'texto', (x) => x.deposito_por || x.tercero_nombre || x.descripcion || ''], ['Conciliado', 'texto', (x) => (x.conciliado ? 'Sí' : 'No')], ['Valor', 'monto', signo]], { ...op, det: (x) => window.DETALLE.doc.banco(x.id) });
+  const leerMovs = async (cuenta, hasta, desde) => {
+    let c = window.FIN.sb.from('movimientos_bancarios').select('id, cuenta_bancaria_id, tipo, conciliado, valor_cuenta, fecha, numero_documento, folio, tercero_nombre, deposito_por, descripcion, partida_id').eq('cuenta_bancaria_id', cuenta).eq('estado', 'ACTIVO').lte('fecha', hasta);
+    if (desde) c = c.gte('fecha', desde);
+    const { data, error } = await window.UI.todo(c.order('fecha').order('id')); if (error) throw error; return data || [];
+  };
+  const leerCuenta = async (id) => { const { data, error } = await window.FIN.sb.from('cuentas_bancarias').select('id, numero, nombre, saldo_inicial, fecha_saldo_inicial').eq('id', id).maybeSingle(); if (error) throw error; return data || {}; };
+  // Si los movimientos de hoy no suman lo guardado o mostrado, la diferencia queda en su propio renglón.
+  const DIFERENCIA = 'Cambios posteriores en los movimientos';
+  window.BANCO_DET = { lista, movs: detMovs, leer: leerMovs,
+    // op: { cambio } agrega la equivalencia en quetzales; { inicial } usa el saldo inicial guardado.
+    saldo: (cuenta, hasta, saldo, op = {}) => async () => {
+      const c = await leerCuenta(cuenta), xs = await leerMovs(cuenta, hasta, c.fecha_saldo_inicial), sub = `${deCuenta(c)} · al ${fmt.fechaDia(hasta)}`;
+      const de = (t) => xs.filter((x) => x.tipo === t), suma = (ys) => ys.reduce((a, x) => a + signo(x), 0);
+      return window.NOM.detPartes('Integración del saldo', window.NOM.cuadrar([['Saldo inicial', c.fecha_saldo_inicial ? fmt.fechaDia(c.fecha_saldo_inicial) : '', Number(op.inicial ?? c.saldo_inicial ?? 0)],
+        ...[['DEPOSITO', '(+) Depósitos'], ['NOTA_CREDITO', '(+) Notas de crédito'], ['CHEQUE', '(−) Cheques'], ['NOTA_DEBITO', '(−) Notas de débito']].map(([t, n]) => [n, `${de(t).length} documentos`, suma(de(t)), detMovs(n, de(t), { sub })])], saldo, DIFERENCIA),
+        { sub, total: Number(saldo), nota: op.cambio && Number(op.cambio) !== 1 ? `Equivale a Q ${fmt.monto(saldo * op.cambio)} al tipo de cambio ${Number(op.cambio)}.` : '' })();
+    },
+    // Documentos sin conciliar de la cuenta hasta la fecha (en circulación).
+    circulacion: (cuenta, hasta, valor) => async () => {
+      const c = await leerCuenta(cuenta), xs = (await leerMovs(cuenta, hasta, c.fecha_saldo_inicial)).filter((x) => !x.conciliado), d = detMovs('Documentos en circulación', xs, { sub: `${deCuenta(c)} · al ${fmt.fechaDia(hasta)}`, nota: 'Documentos que hoy siguen sin conciliar.' })();
+      const dif = Math.round((Number(valor) - d.total[5]) * 100) / 100;
+      if (dif) { d.filas.push({ valores: ['', '', '', 'Conciliados o cambiados después', '', dif], det: null }); d.total[5] = Number(valor); }
+      return d;
+    } };
+
   // La Disponibilidad bancaria (proceso con histórico) está en disponibilidad.js.
 
   // ===================== Disponibilidad integrada =====================
@@ -95,11 +124,13 @@
       const bajo = filas.filter((r) => r.saldo < r.minimo);
       const max = Math.max(1, ...porLoc.map(([, x]) => Math.abs(x.q)));
       const locs = new Set(filas.map((r) => r.cb.localidad_id)).size;
+      // Cada total se abre en sus cuentas y cada cuenta en los movimientos que forman su saldo.
+      const A = window.DETALLE.attr, sub = `Saldos al ${fmt.fechaDia(f.hasta)}`, todas = detCuentas('Cuentas bancarias', filas, sub);
       ctx.pMae.remove();   // la integrada no tiene maestro: todo va en el detalle
       // Diseño en cuatro franjas que caben en una pantalla: encabezado; indicadores; saldos por moneda y alertas;
       // pestañas (cuentas, por localidad y por banco) que ocupan el resto del alto con su propio desplazamiento.
       const sim = (r) => ctx.moneda(r.cb.moneda_id)?.simbolo || '';
-      const kpi = (etq, val, extra = '', clase = '') => `<div class="di-kpi ${clase}"><span>${etq}</span><b>${val}</b>${extra ? `<small>${extra}</small>` : ''}</div>`;
+      const kpi = (etq, val, extra = '', clase = '', det = null) => `<div class="di-kpi ${clase}"${A(det)}><span>${etq}</span><b>${val}</b>${extra ? `<small>${extra}</small>` : ''}</div>`;
       const neg = (n) => (n < 0 ? 'di-neg' : '');
       const monedas = Object.entries(porMoneda).sort((a, b) => Math.abs(b[1].q) - Math.abs(a[1].q));
       const maxMon = Math.max(1, ...monedas.map(([, x]) => Math.abs(x.q)));
@@ -120,17 +151,17 @@
 
           <section class="di-kpis" aria-label="Resumen">
             <div class="di-kpi di-org"><span class="bk-cod">${o?.codigo ?? ''}</span><div><span>Organización</span><b title="${esc(o?.nombre || '')}">${esc(o?.nombre || '—')}</b></div></div>
-            ${kpi('Localidades con bancos', locs)}
-            ${kpi('Cuentas activas', filas.length, `${porBanco.length} banco${porBanco.length === 1 ? '' : 's'} · ${monedas.length} moneda${monedas.length === 1 ? '' : 's'}`)}
-            ${kpi('Disponible total', `Q ${fmt.monto(totalQ)}`, 'En quetzales, al tipo de cambio', `di-grande ${neg(totalQ) || 'di-pos'}`)}
-            ${kpi('Saldo mínimo requerido', `Q ${fmt.monto(minimoQ)}`, 'Suma de los mínimos de las cuentas')}
-            ${kpi('Disponible sobre los mínimos', `Q ${fmt.monto(totalQ - minimoQ)}`, totalQ < minimoQ ? 'Faltan fondos para cubrir los mínimos' : 'Libre para usar', `di-grande ${neg(totalQ - minimoQ) || 'di-pos'}`)}
+            ${kpi('Localidades con bancos', locs, '', '', lista('Localidades con bancos', porLoc, [['Localidad', 'texto', ([k]) => nombreLoc(k)], ['Cuentas', 'numero', ([, x]) => x.n, true], ['Saldo Q', 'monto', ([, x]) => x.q]], { sub, det: ([k]) => detCuentas(nombreLoc(k), filas.filter((r) => String(r.cb.localidad_id) === String(k)), sub) }))}
+            ${kpi('Cuentas activas', filas.length, `${porBanco.length} banco${porBanco.length === 1 ? '' : 's'} · ${monedas.length} moneda${monedas.length === 1 ? '' : 's'}`, '', todas)}
+            ${kpi('Disponible total', `Q ${fmt.monto(totalQ)}`, 'En quetzales, al tipo de cambio', `di-grande ${neg(totalQ) || 'di-pos'}`, todas)}
+            ${kpi('Saldo mínimo requerido', `Q ${fmt.monto(minimoQ)}`, 'Suma de los mínimos de las cuentas', '', todas)}
+            ${kpi('Disponible sobre los mínimos', `Q ${fmt.monto(totalQ - minimoQ)}`, totalQ < minimoQ ? 'Faltan fondos para cubrir los mínimos' : 'Libre para usar', `di-grande ${neg(totalQ - minimoQ) || 'di-pos'}`, todas)}
           </section>
 
           <div class="di-medio">
             <section class="di-bloque">
               <h3 class="di-tit"><i class="ti ti-coins" aria-hidden="true"></i> Saldos por moneda</h3>
-              <div class="di-monedas">${monedas.map(([n, x]) => `<div class="di-moneda">
+              <div class="di-monedas">${monedas.map(([n, x]) => `<div class="di-moneda"${A(detCuentas(n, filas.filter((r) => (ctx.moneda(r.cb.moneda_id)?.nombre || '—') === n), sub, true))}>
                   <div class="di-moneda-cab"><b>${esc(n)}</b><small>${x.n} cuenta${x.n === 1 ? '' : 's'}</small></div>
                   <b class="di-monto ${neg(x.saldo)}">${esc(x.simbolo)} ${fmt.monto(x.saldo)}</b>
                   <small>Equivale a <b class="${neg(x.q)}">Q ${fmt.monto(x.q)}</b>${totalQ ? ` · ${fmt.monto(Math.abs(x.q) / (monedas.reduce((t, [, y]) => t + Math.abs(y.q), 0) || 1) * 100)} % del total` : ''}</small>
@@ -141,7 +172,7 @@
               <h3 class="di-tit"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Cuentas bajo su saldo mínimo <small>${bajo.length}</small></h3>
               ${bajo.length ? `<div class="di-lista"><table>
                 <thead><tr><th>Cuenta</th><th>Banco</th><th class="num">Saldo</th><th class="num">Mínimo</th><th class="num">Faltan</th></tr></thead>
-                <tbody>${bajoOrden.map((r) => `<tr><td><b>${esc(r.cb.numero)}</b><small>${esc(r.loc?.codigo || '')} · ${esc(r.cb.nombre || '')}</small></td><td>${esc(ctx.banco(r.cb.banco_id)?.nombre || '')}</td>
+                <tbody>${bajoOrden.map((r) => `<tr${A(detCuenta(r))}><td><b>${esc(r.cb.numero)}</b><small>${esc(r.loc?.codigo || '')} · ${esc(r.cb.nombre || '')}</small></td><td>${esc(ctx.banco(r.cb.banco_id)?.nombre || '')}</td>
                   <td class="num ${neg(r.saldo)}">${esc(sim(r))} ${fmt.monto(r.saldo)}</td><td class="num">${esc(sim(r))} ${fmt.monto(r.minimo)}</td><td class="num di-neg">${esc(sim(r))} ${fmt.monto(r.minimo - r.saldo)}</td></tr>`).join('')}</tbody>
               </table></div>` : '<p class="di-ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Todas las cuentas están sobre su saldo mínimo.</p>'}
             </section>
@@ -158,10 +189,10 @@
             <div class="bm-panel" data-panel="CUENTAS" ${pestana === 'CUENTAS' ? '' : 'hidden'}>
               <div class="pc-lineas di-tabla"><table>
                 <thead><tr><th>Localidad</th><th>Banco</th><th>Cuenta</th><th>Nombre</th><th>Moneda</th><th class="num">Saldo</th><th class="num">Cambio</th><th class="num">Saldo Q</th><th class="num">Mínimo</th><th class="num">Sobre el mínimo</th></tr></thead>
-                <tbody>${filas.map((r) => `<tr class="${r.saldo < r.minimo ? 'di-fila-bajo' : ''}"><td>${esc(r.loc?.codigo || '')}</td><td>${claveBanco(r) !== 'sin' ? `<button type="button" class="di-enlace" data-banco="${claveBanco(r)}" title="Ver las operaciones de ${esc(nombreBanco(claveBanco(r)))}">${esc(nombreBanco(claveBanco(r)))}</button>` : ''}</td><td class="fuerte">${esc(r.cb.numero)}</td><td class="di-nombre" title="${esc(r.cb.nombre)}">${esc(r.cb.nombre)}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td>
+                <tbody>${filas.map((r) => `<tr class="${r.saldo < r.minimo ? 'di-fila-bajo' : ''}"${A(detCuenta(r))}><td>${esc(r.loc?.codigo || '')}</td><td>${claveBanco(r) !== 'sin' ? `<button type="button" class="di-enlace" data-banco="${claveBanco(r)}" title="Ver las operaciones de ${esc(nombreBanco(claveBanco(r)))}">${esc(nombreBanco(claveBanco(r)))}</button>` : ''}</td><td class="fuerte">${esc(r.cb.numero)}</td><td class="di-nombre" title="${esc(r.cb.nombre)}">${esc(r.cb.nombre)}</td><td>${esc(ctx.moneda(r.cb.moneda_id)?.nombre || '')}</td>
                   <td class="num ${neg(r.saldo)}">${esc(sim(r))} ${fmt.monto(r.saldo)}</td><td class="num">${r.cambio}</td><td class="num fuerte ${neg(r.saldoQ)}">${fmt.monto(r.saldoQ)}</td><td class="num">${fmt.monto(r.minimo)}</td>
                   <td class="num ${r.saldo < r.minimo ? 'pc-rojo' : 'bd-ingreso'}">${fmt.monto(r.saldo - r.minimo)}</td></tr>`).join('') || '<tr><td colspan="10" class="tk-vacio">Sin cuentas bancarias.</td></tr>'}</tbody>
-                <tfoot><tr><td colspan="7" class="pc-totales-lbl">Total en quetzales</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">${fmt.monto(minimoQ)}</td><td class="num ${neg(totalQ - minimoQ)}">${fmt.monto(totalQ - minimoQ)}</td></tr></tfoot>
+                <tfoot><tr${A(todas)}><td colspan="7" class="pc-totales-lbl">Total en quetzales</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">${fmt.monto(minimoQ)}</td><td class="num ${neg(totalQ - minimoQ)}">${fmt.monto(totalQ - minimoQ)}</td></tr></tfoot>
               </table></div>
             </div>
             <div class="bm-panel di-panel-bancos ${locSel != null ? 'con-detalle' : ''}" data-panel="LOCALIDADES" ${pestana === 'LOCALIDADES' ? '' : 'hidden'}>
@@ -174,7 +205,7 @@
             <div class="bm-panel di-panel-bancos ${bancoSel != null ? 'con-detalle' : ''}" data-panel="BANCOS" ${pestana === 'BANCOS' ? '' : 'hidden'}>
               <div class="pc-lineas di-tabla di-bancos"><table><thead><tr><th>Banco</th><th class="num">Cuentas</th><th class="num">Bajo el mínimo</th><th class="num">Saldo Q</th><th class="num">Participación</th></tr></thead>
                 <tbody>${porBanco.map(([k, x]) => `<tr class="di-banco ${String(k) === String(bancoSel) ? 'elegido' : ''}" data-banco="${esc(k)}" tabindex="0" title="Ver las operaciones que integran el saldo de ${esc(nombreBanco(k))}"><td class="fuerte"><i class="ti ti-chevron-right" aria-hidden="true"></i> ${esc(nombreBanco(k))}</td><td class="num">${x.n}</td><td class="num ${x.bajo ? 'pc-rojo' : ''}">${x.bajo}</td><td class="num ${neg(x.q)}">${fmt.monto(x.q)}</td><td class="num">${totalQ ? fmt.monto(x.q / totalQ * 100) : '0.00'} %</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Sin cuentas bancarias.</td></tr>'}</tbody>
-                <tfoot><tr><td class="pc-totales-lbl">Total</td><td class="num">${filas.length}</td><td class="num">${bajo.length}</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">100.00 %</td></tr></tfoot></table>
+                <tfoot><tr${A(todas)}><td class="pc-totales-lbl">Total</td><td class="num">${filas.length}</td><td class="num">${bajo.length}</td><td class="num ${neg(totalQ)}">${fmt.monto(totalQ)}</td><td class="num">100.00 %</td></tr></tfoot></table>
                 ${bancoSel == null && porBanco.length ? '<p class="di-pista-texto"><i class="ti ti-hand-click" aria-hidden="true"></i> Elija un banco para ver las operaciones que integran su saldo.</p>' : ''}</div>
               ${bancoSel != null ? '<div class="di-banco-det" id="di-banco-det"></div>' : ''}
             </div>
@@ -182,6 +213,8 @@
         </div>`;
     }
 
+    const detCuenta = (r) => window.BANCO_DET.saldo(r.cb.id, f.hasta, r.saldo, { cambio: r.cambio });
+    const detCuentas = (titulo, rs, sub, enMoneda = false) => lista(titulo, rs, [['Localidad', 'texto', (r) => r.loc?.codigo || ''], ['Banco', 'texto', (r) => nombreBanco(claveBanco(r))], ['Cuenta', 'texto', (r) => deCuenta(r.cb)], ['Moneda', 'texto', (r) => ctx.moneda(r.cb.moneda_id)?.nombre || ''], ['Saldo', 'monto', (r) => r.saldo, enMoneda], ['Saldo Q', 'monto', (r) => r.saldoQ], ['Mínimo Q', 'monto', (r) => r.minimoQ], ['Sobre el mínimo Q', 'monto', (r) => r.saldoQ - r.minimoQ]], { sub, det: detCuenta });
     // Operaciones vigentes de las cuentas hasta la fecha de los saldos, desde la fecha de su saldo inicial (la misma regla
     // del saldo de cada cuenta: saldo inicial + depósitos y notas de crédito − cheques y notas de débito).
     async function leerMovimientos(cuentas) {
@@ -237,13 +270,13 @@
                 ${['DEPOSITO', 'NOTA_CREDITO', 'CHEQUE', 'NOTA_DEBITO'].map((t) => `<td class="num">${m(x.tipos[t].v)}<small>${x.tipos[t].n} doc.</small></td>`).join('')}
                 <td class="num fuerte ${neg(x.libros)}">${m(x.libros)}${x.difiere ? `<small class="pc-rojo" title="El saldo calculado por el sistema es ${m(r.saldo)}">≠ ${m(r.saldo)}</small>` : ''}</td>
                 <td class="num ${neg(r.saldoQ)}">${m(r.saldoQ)}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td class="pc-totales-lbl">Total en quetzales</td><td class="num">${m(ints.reduce((a, [r, x]) => a + x.inicial * r.cambio, 0))}</td><td class="num">${m(tot('DEPOSITO'))}</td><td class="num">${m(tot('NOTA_CREDITO'))}</td><td class="num">${m(tot('CHEQUE'))}</td><td class="num">${m(tot('NOTA_DEBITO'))}</td><td class="num"></td><td class="num ${neg(totQ)}">${m(totQ)}</td></tr></tfoot>
+            <tfoot><tr${window.DETALLE.attr(detCuentas(titulo, cuentas, `Saldos al ${fmt.fechaDia(f.hasta)}`))}><td class="pc-totales-lbl">Total en quetzales</td><td class="num">${m(ints.reduce((a, [r, x]) => a + x.inicial * r.cambio, 0))}</td><td class="num">${m(tot('DEPOSITO'))}</td><td class="num">${m(tot('NOTA_CREDITO'))}</td><td class="num">${m(tot('CHEQUE'))}</td><td class="num">${m(tot('NOTA_DEBITO'))}</td><td class="num"></td><td class="num ${neg(totQ)}">${m(totQ)}</td></tr></tfoot>
           </table></div>
           ${cuenta ? `<div class="di-ops">
             <h4><i class="ti ti-list-details" aria-hidden="true"></i> Operaciones de ${esc(cuenta.cb.numero)} · ${esc(cuenta.cb.nombre || '')} <small>${(movs.get(cuenta.cb.id) || []).length} · desde ${esc(fmt.fechaDia(cuenta.cb.fecha_saldo_inicial) || 'el inicio')}</small></h4>
             <div class="pc-lineas di-tabla"><table>
               <thead><tr><th>Fecha</th><th>Tipo</th><th>Número</th><th>Cliente, proveedor o descripción</th><th class="num">Ingreso</th><th class="num">Egreso</th><th class="num">Saldo</th><th>Conciliado</th></tr></thead>
-              <tbody><tr class="di-ops-ini"><td colspan="6">Saldo inicial</td><td class="num">${m(acumulado)}</td><td></td></tr>${(movs.get(cuenta.cb.id) || []).map((x) => { const v = Number(x.valor_cuenta || 0) * SIGNO[x.tipo]; acumulado += v; return `<tr>
+              <tbody><tr class="di-ops-ini"><td colspan="6">Saldo inicial</td><td class="num">${m(acumulado)}</td><td></td></tr>${(movs.get(cuenta.cb.id) || []).map((x) => { const v = Number(x.valor_cuenta || 0) * SIGNO[x.tipo]; acumulado += v; return `<tr${window.DETALLE.attr(window.DETALLE.doc.banco(x.id))}>
                 <td>${esc(fmt.fechaDia(x.fecha))}</td><td><span class="di-tipo t-${x.tipo}">${SIGLA[x.tipo] || ''}</span></td><td>${esc(x.numero_documento || x.folio || '')}</td>
                 <td class="di-nombre" title="${esc(x.tercero_nombre || x.descripcion || '')}">${esc(x.tercero_nombre || x.descripcion || '')}</td>
                 <td class="num">${v > 0 ? m(v) : ''}</td><td class="num">${v < 0 ? m(-v) : ''}</td><td class="num ${neg(acumulado)}">${m(acumulado)}</td><td>${x.conciliado ? '<i class="ti ti-check" aria-label="Sí"></i>' : ''}</td></tr>`; }).join('') || ''}</tbody>

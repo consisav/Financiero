@@ -4,7 +4,7 @@
   const { esc } = window.UI;
   const { montar, fmt, imprimir } = window.BANCOS;
   const N = window.NOM;
-  const { num, r2, q, sum, col, kpi, botonesExp, exportar, empresaDe, nombre, dias, marca, baseNomina, deptoTxt } = N;
+  const { num, r2, q, sum, col, kpi, botonesExp, exportar, empresaDe, nombre, dias, marca, baseNomina, deptoTxt, dm, detEmpleados } = N;
   window.PANTALLAS = window.PANTALLAS || {};
   const err = (e) => window.UI.traducirError(e);
   const yo = () => (window.FIN.perfil()?.usuario || window.FIN.perfil()?.nombre || '').toUpperCase();
@@ -41,7 +41,7 @@
       && (!f.buscar || `${x.numero} ${nombre(emp(x.empleado_id))} ${op.texto ? op.texto(x) : ''}`.toLowerCase().includes(f.buscar.toLowerCase())));
     function pintar() {
       const vs = visibles();
-      ctx.pDet.innerHTML = `<div class="af-dos"><div class="af-lista"><div class="ec-kpis af-k3">${op.kpis(vs, S).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>
+      ctx.pDet.innerHTML = `<div class="af-dos"><div class="af-lista"><div class="ec-kpis af-k3">${op.kpis(vs, S).map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">No.</th><th>Fecha</th><th>Empleado</th><th>Estado</th></tr></thead><tbody>
         ${vs.map((x) => `<tr data-reg="${x.id}" class="${S.actual?.id === x.id ? 'af-sel' : ''}"><td class="num">${x.numero}</td><td>${fmt.fechaDia(op.fecha(x))}</td><td><b>${esc(nombre(emp(x.empleado_id)))}</b><small class="texto-suave">${esc(op.resumen(x, S))}</small></td><td>${marca(x.estado)}</td></tr>`).join('') || `<tr><td colspan="4" class="tk-vacio">${op.vacio}</td></tr>`}
         </tbody></table></div></div>
@@ -96,7 +96,11 @@
   window.PANTALLAS['nom-acciones'] = (cont) => registro(cont, {
     titulo: 'Acciones de personal', icono: 'ti-user-edit', tabla: 'nom_acciones', singular: 'Acción', nuevoTxt: 'Nueva acción', estados: ['PENDIENTE', 'APLICADA', 'ANULADA'], vacio: 'Sin acciones en el período.',
     fecha: (x) => x.fecha_vigencia, texto: (x) => x.tipo, resumen: (x) => x.tipo,
-    kpis: (vs) => [['Acciones', vs.length], ['Pendientes', vs.filter((x) => x.estado === 'PENDIENTE').length, 'ec-fin'], ['Aumentos aplicados', vs.filter((x) => x.estado === 'APLICADA' && x.tipo === 'AUMENTO DE SALARIO').length]],
+    kpis: (vs, S) => {
+      const D = (t, xs) => detEmpleados(S.B, t, xs, [['No.', 'texto', (x) => String(x.numero)], ['Vigente desde', 'texto', (x) => fmt.fechaDia(x.fecha_vigencia)], ['Tipo', 'texto', (x) => x.tipo], ['Cambio', 'texto', (x) => Object.keys(x.despues || {}).map((k) => `${ETQ[k] || k}: ${txtCampo(S.B, k, x.antes?.[k])} → ${txtCampo(S.B, k, x.despues[k])}`).join(' · ')], ['Estado', 'texto', (x) => x.estado]]);
+      const pe = vs.filter((x) => x.estado === 'PENDIENTE'), au = vs.filter((x) => x.estado === 'APLICADA' && x.tipo === 'AUMENTO DE SALARIO');
+      return [['Acciones', vs.length, '', D('Acciones de personal', vs)], ['Pendientes', pe.length, 'ec-fin', D('Pendientes', pe)], ['Aumentos aplicados', au.length, '', D('Aumentos aplicados', au)]];
+    },
     columnas: [['Tipo', 'texto', 20], ['Cambio', 'texto', 50], ['Motivo', 'texto', 28], ['Autorizó', 'texto', 18]],
     valores: (x, S) => [x.tipo, Object.keys(x.despues || {}).map((k) => `${ETQ[k] || k}: ${txtCampo(S.B, k, x.antes?.[k])} → ${txtCampo(S.B, k, x.despues[k])}`).join(' · '), x.motivo || '', x.autorizo || ''],
     form(S) {
@@ -185,7 +189,11 @@
   window.PANTALLAS['nom-suspensiones'] = (cont) => registro(cont, {
     titulo: 'Suspensiones IGSS y licencias', icono: 'ti-shield-heart', tabla: 'nom_suspensiones', singular: 'Suspensión', nuevoTxt: 'Nueva suspensión', estados: ['VIGENTE', 'ANULADA'], vacio: 'Sin suspensiones en el período.',
     fecha: (x) => x.desde, texto: (x) => `${x.tipo} ${x.certificado || ''}`, resumen: (x) => `${x.tipo} · ${x.dias} día(s)`,
-    kpis: (vs) => { const v = vs.filter((x) => x.estado === 'VIGENTE'); return [['Suspensiones', v.length], ['Días suspendidos', sum(v.map((x) => x.dias)), 'ec-fin'], ['Hoy suspendidos', v.filter((x) => x.desde <= fmt.hoy() && x.hasta >= fmt.hoy()).length]]; },
+    kpis: (vs, S) => {
+      const v = vs.filter((x) => x.estado === 'VIGENTE'), hoy = v.filter((x) => x.desde <= fmt.hoy() && x.hasta >= fmt.hoy());
+      const D = (t, xs) => detEmpleados(S.B, t, xs, [['Tipo', 'texto', (x) => x.tipo], ['Desde', 'texto', (x) => fmt.fechaDia(x.desde)], ['Hasta', 'texto', (x) => fmt.fechaDia(x.hasta)], ['Paga la empresa', 'numero', (x) => (x.tipo === 'LICENCIA CON GOCE' ? num(x.dias) : num(x.dias_empresa)), true], ['Días', 'numero', (x) => num(x.dias), true]]);
+      return [['Suspensiones', v.length, '', D('Suspensiones vigentes', v)], ['Días suspendidos', sum(v.map((x) => x.dias)), 'ec-fin', D('Días suspendidos', v)], ['Hoy suspendidos', hoy.length, '', D('Hoy suspendidos', hoy)]];
+    },
     columnas: [['Tipo', 'texto', 18], ['Desde', 'texto', 11], ['Hasta', 'texto', 11], ['Días', 'numero', 6], ['Paga la empresa', 'numero', 8], ['Certificado IGSS', 'texto', 16], ['Documento', 'texto', 11]],
     valores: (x) => [x.tipo, fmt.fechaDia(x.desde), fmt.fechaDia(x.hasta), x.dias, x.dias_empresa, x.certificado || '', x.documento_ruta ? 'ADJUNTO' : ''],
     async tras(x, fm) {
@@ -233,7 +241,11 @@
   window.PANTALLAS['nom-embargos'] = (cont) => registro(cont, {
     titulo: 'Embargos judiciales', icono: 'ti-gavel', tabla: 'nom_embargos', singular: 'Embargo', nuevoTxt: 'Nuevo embargo', estados: ['ACTIVO', 'FINALIZADO', 'ANULADO'], vacio: 'Sin embargos en el período.',
     fecha: (x) => x.desde, texto: (x) => `${x.juzgado || ''} ${x.expediente || ''} ${x.beneficiario || ''}`, resumen: (x) => `${x.tipo} · ${x.forma === 'PORCENTAJE' ? `${num(x.valor)} %` : q(x.valor)}${x.saldo != null ? ` · saldo ${q(x.saldo)}` : ''}`,
-    kpis: (vs) => { const a = vs.filter((x) => x.estado === 'ACTIVO'); return [['Embargos activos', a.length], ['Descuento mensual fijo', q(sum(a.filter((x) => x.forma === 'MONTO').map((x) => x.valor))), 'ec-fin'], ['Saldo por descontar', q(sum(a.map((x) => num(x.saldo))))]]; },
+    kpis: (vs, S) => {
+      const a = vs.filter((x) => x.estado === 'ACTIVO'), fijo = a.filter((x) => x.forma === 'MONTO');
+      const D = (t, xs, cols) => detEmpleados(S.B, t, xs, [['No.', 'texto', (x) => String(x.numero)], ['Tipo', 'texto', (x) => x.tipo], ['Expediente', 'texto', (x) => x.expediente || ''], ...cols]);
+      return [['Embargos activos', a.length, '', D('Embargos activos', a, [['Descuento', 'texto', (x) => (x.forma === 'PORCENTAJE' ? `${num(x.valor)} %` : q(x.valor))], dm('Saldo', 'saldo')])], ['Descuento mensual fijo', q(sum(fijo.map((x) => x.valor))), 'ec-fin', D('Descuento mensual fijo', fijo, [dm('Descuento mensual', 'valor')])], ['Saldo por descontar', q(sum(a.map((x) => num(x.saldo)))), '', D('Saldo por descontar', a.filter((x) => x.saldo != null), [dm('Monto total', 'monto_total'), ['Descontado', 'monto', (x) => num(x.monto_total) - num(x.saldo)], dm('Saldo', 'saldo')])]];
+    },
     columnas: [['Tipo', 'texto', 11], ['Juzgado', 'texto', 26], ['Expediente', 'texto', 14], ['Beneficiario', 'texto', 26], ['Forma', 'texto', 11], ['Valor', 'numero', 10], ['Tope %', 'numero', 7], ['Saldo Q', 'monto', 12]],
     valores: (x) => [x.tipo, x.juzgado || '', x.expediente || '', x.beneficiario || '', x.forma, num(x.valor), num(x.tope_pct), x.saldo == null ? '' : r2(x.saldo)],
     form(S) {

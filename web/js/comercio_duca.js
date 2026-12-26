@@ -154,7 +154,7 @@
       ok(cerca(s('valor'), v.transaccion), `Valor de transacción: líneas ${s('valor').toFixed(2)} · total ${v.transaccion.toFixed(2)}`);
       ok(cerca(s('aduana'), v.aduana, 0.1), `Valor en aduana: líneas ${s('aduana').toFixed(2)} · total ${v.aduana.toFixed(2)}`);
       ['DAI', 'IVA'].forEach((t) => { const x = r2(d.lineas.reduce((a, l) => a + (trib(l, t)?.total || 0), 0)); ok(cerca(x, tg(t), 0.1), `${t}: líneas Q ${x.toFixed(2)} · liquidación general Q ${tg(t).toFixed(2)}`); });
-      ok(cerca(r2(v.transaccion + v.transporte + v.seguro + v.otros), v.aduana), 'Valor en aduana = transacción + transporte + seguro + otros gastos');
+      ok(cerca(r2(v.transaccion + (v.transporte || 0) + (v.seguro || 0) + (v.otros || 0)), v.aduana), 'Valor en aduana = transacción + transporte + seguro + otros gastos');
       if (v.tasa) {
         const malas = d.lineas.filter((l) => { const q = l.aduana * v.tasa, dai = trib(l, 'DAI'), iva = trib(l, 'IVA'); const daiQ = dai ? q * (dai.tasa || 0) / 100 : 0; return (dai && !cerca(daiQ, dai.total, 1)) || (iva && !cerca((q + (dai?.total || 0)) * (iva.tasa || 12) / 100, iva.total, 1)); });
         ok(!malas.length, malas.length ? `DAI o IVA no cuadran en la(s) línea(s) ${malas.map((l) => l.linea).join(', ')}` : 'DAI e IVA de cada línea calculados correctamente con la tasa de cambio');
@@ -259,13 +259,15 @@
     }
 
     function partesDatos(x, p) {
+      x = { ...x, exportador: x.exportador || {}, importador: x.importador || {}, declarante: x.declarante || {}, lineas: x.lineas || [], documentos: x.documentos || [] };
+      const une = (sep, ...ps) => ps.filter(Boolean).join(sep);
       const v = x.valores || {}, ok = x.validaciones || [], malos = ok.filter((a) => !a.ok);
       const g = (t, val) => `<div><small>${t}</small>${esc(val || '—')}</div>`;
       const trib = (l, t) => l.tributos?.find((a) => a.tipo === t);
       const tg = (t) => x.tributos?.find((a) => a.tipo === t)?.total || 0;
       const kp = (t, val, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${val}</b></div>`;
       const ed = ctx.admin && !p.nueva && p.estado === 'REGISTRADA';
-      const resumen = `<div class="du-resumen"><div class="ec-kpis du-kpis">${kp('Valor de transacción $', m2(v.transaccion))}${kp('Transporte + seguro $', m2(v.transporte + v.seguro + v.otros))}${kp('Valor en aduana $', m2(v.aduana))}${kp('Valor en aduana Q', m2(v.aduana * (v.tasa || 0)))}${kp('DAI Q', m2(tg('DAI')))}${kp('IVA Q', m2(tg('IVA')))}${kp('Total tributos Q', m2(x.total_tributos), 'ec-fin')}</div><div class="du-g">${g('Exportador / proveedor', `${x.exportador.nombre} · ${x.exportador.pais}`)}${g('Importador', `${x.importador.nombre} · ${x.importador.tipo_id} ${x.importador.identificacion}`)}${g('Declarante (agente aduanal)', `${x.declarante.codigo} · ${x.declarante.nombre}`)}${g('Correlativo del agente', x.correlativo)}
+      const resumen = `<div class="du-resumen"><div class="ec-kpis du-kpis">${kp('Valor de transacción $', m2(v.transaccion))}${kp('Transporte + seguro $', m2((v.transporte || 0) + (v.seguro || 0) + (v.otros || 0)))}${kp('Valor en aduana $', m2(v.aduana))}${kp('Valor en aduana Q', m2((v.aduana || 0) * (v.tasa || 0)))}${kp('DAI Q', m2(tg('DAI')))}${kp('IVA Q', m2(tg('IVA')))}${kp('Total tributos Q', m2(x.total_tributos), 'ec-fin')}</div><div class="du-g">${g('Exportador / proveedor', une(' · ', x.exportador.nombre, x.exportador.pais))}${g('Importador', une(' · ', x.importador.nombre, une(' ', x.importador.tipo_id, x.importador.identificacion)))}${g('Declarante (agente aduanal)', une(' · ', x.declarante.codigo, x.declarante.nombre))}${g('Correlativo del agente', x.correlativo)}
           ${g('Régimen · modalidad · clase', [x.regimen, x.modalidad, x.clase].filter(Boolean).join(' · '))}${g('Aduana de ingreso / destino', [x.aduana_ingreso, x.aduana_destino].filter(Boolean).join(' / '))}${g('Embarque → desembarque', `${x.lugar_embarque || '—'} → ${x.lugar_desembarque || '—'}`)}${g('Transporte · carga', [x.modo_transporte, x.unidad?.contenedores].filter(Boolean).join(' · '))}
           ${g('País de procedencia', x.pais_procedencia)}${g('Depósito / zona franca', x.deposito)}${g('Incoterm · tasa de cambio', `${v.incoterm || '—'} · ${v.tasa || '—'}`)}${g('Peso bruto / neto (kg)', `${m2(v.peso_bruto)} / ${m2(v.peso_neto)}`)}</div></div>`;
       const herr = `<span class="du-tabs-der"><span class="${malos.length ? 'pc-rojo' : 'du-ok'}"><i class="ti ${malos.length ? 'ti-alert-triangle' : 'ti-circle-check'}" aria-hidden="true"></i> ${malos.length ? `${malos.length} diferencia(s)` : 'Cuadra con sus totales'}</span>${btn('excel', 'ti-file-spreadsheet', 'Excel')}${p.nueva ? '' : ed ? btn('aplicar', 'ti-arrow-bar-to-down', `Aplicar a la ${DOC}`, 'primario-sm', `title="Llena el encabezado y los productos de la ${DOC} con los datos de la DUCA"`) : !p.nueva && p.estado && p.estado !== 'REGISTRADA' ? `<span class="du-nota">La ${DOC} está ${String(p.estado).toLowerCase()}: los datos ya no se aplican.</span>` : ''}</span>`;

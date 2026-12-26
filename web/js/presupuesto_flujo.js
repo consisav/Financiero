@@ -16,7 +16,7 @@
   const q = (n) => `Q ${fmt.monto(n)}`;
   const num = (v) => { const x = Number(String(v ?? '').replace(/,/g, '')); return Number.isFinite(x) ? x : 0; };
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const G = () => window.GRAFICAS;
   const GRUPOS = ['INGRESOS', 'GASTOS DE PERSONAL', 'GASTOS FINANCIEROS', 'GASTOS ADMINISTRATIVOS', 'IMPUESTOS', 'INVERSIONES'];
   const ESTADOS = { 'FORMULACIÓN': 'pendiente', 'EN REVISIÓN': 'editando', APROBADO: 'aprobada', 'EN EJECUCIÓN': 'aprobada', MODIFICADO: 'aprobada', CERRADO: 'definitiva', ANULADO: 'anulada' };
@@ -35,6 +35,22 @@
   const semaforo = (nat, pct) => (pct == null ? '' : nat === 'INGRESO' ? (pct >= 0.95 ? 'verde' : pct >= 0.8 ? 'ambar' : 'rojo') : (pct <= 1 ? 'verde' : pct <= 1.1 ? 'ambar' : 'rojo'));
   const luz = (s) => (s ? `<span class="pf-luz pf-${s}" title="${{ verde: 'En meta', ambar: 'Atención', rojo: 'Fuera de meta' }[s]}"></span>` : '');
 
+  // Detalle de los valores: las ventanas las arma window.CONTA (contabilidad_cierre.js).
+  const CT = () => window.CONTA;
+  // Rubros de un presupuesto (valor = lo presupuestado) y, de cada uno, sus doce meses si suman lo mismo.
+  const detMeses = (l, r) => (Math.abs(sum(meses(l)) - num(l.presupuestado)) < 0.005 ? CT().detTabla(`${r?.codigo} · ${r?.nombre || ''}`, ['Mes', '$Presupuestado'], meses(l).map((v, i) => [MES[i], r2(v)]), { sub: l.supuesto || '' }) : null);
+  const detRubros = (titulo, ls, rub, sg = 1) => CT().detTabla(titulo, ['Rubro', 'Nombre', 'Grupo', '$Presupuestado'], ls.map((l) => { const r = rub(l.rubro_id); return { valores: [String(r?.codigo ?? ''), r?.nombre || '', r?.grupo || '', r2(sg * num(l.presupuestado))], det: detMeses(l, r) }; }));
+  // Flujo proyectado: período por período y, dentro de cada uno, los rubros (ya multiplicados por el factor del escenario).
+  function detsFlujo(p, rubros, F) {
+    const eti = (i) => etiquetaPeriodo(p, i), lado = (t) => rubros.filter((r) => r.tipo === t), k = (t) => (t === 'ENTRADA' ? F.fi : F.fe);
+    const nota = (t) => (k(t) !== 1 ? `Montos por el factor del escenario: ${k(t)}` : '');
+    const rubro = (r) => CT().detTabla(r.nombre, ['Período', '$Monto'], F.per.map((x, i) => [eti(i), r2(F.val(r, x) * k(r.tipo))]), { nota: nota(r.tipo) });
+    const total = (t, titulo) => CT().detTabla(titulo, ['Rubro', 'Nombre', 'Actividad', '$Monto'], lado(t).map((r) => ({ valores: [String(r.codigo), r.nombre, r.actividad, r2(sum(F.per.map((x) => F.val(r, x))) * k(t))], det: rubro(r) })).filter((x) => x.valores[3]), { nota: nota(t) });
+    const secPeriodo = (i) => ({ columnas: [window.DETALLE.col('Rubro'), window.DETALLE.col('Nombre'), window.DETALLE.col('Entradas', 'monto'), window.DETALLE.col('Salidas', 'monto')], total: true, filas: [...lado('ENTRADA'), ...lado('SALIDA')].map((r) => { const v = r2(F.val(r, F.per[i]) * k(r.tipo)); return { valores: [String(r.codigo), r.nombre, r.tipo === 'ENTRADA' ? v : '', r.tipo === 'SALIDA' ? v : ''], v }; }).filter((x) => x.v) });
+    const flujo = (titulo) => CT().detTabla(titulo, ['Período', '$Saldo inicial', '$Entradas', '$Salidas', '$Flujo neto', '$Saldo final'], F.per.map((_, i) => ({ valores: [eti(i), r2(F.ini[i]), r2(F.ent[i]), r2(F.sal[i]), r2(F.ent[i] - F.sal[i]), r2(F.fin[i])], det: () => ({ titulo: eti(i), ...secPeriodo(i) }) })), { total: ['Total', r2(F.ini[0]), r2(sum(F.ent)), r2(sum(F.sal)), r2(sum(F.ent) - sum(F.sal)), r2(F.fin[F.fin.length - 1])] });
+    return { flujo, entradas: total('ENTRADA', 'Entradas'), salidas: total('SALIDA', 'Salidas'), secPeriodo };
+  }
+
   // Tabla de reporte + PDF/Excel (mismo formato que los demás reportes).
   function tablaReporte(c, graficas = true) {
     const n = c.columnas.length;
@@ -42,7 +58,7 @@
     const gs = graficas ? (c.graficas || []).filter(Boolean) : [];
     return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table>
       <thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}</tr></thead>
-      <tbody>${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'grupo' ? 'pr-g' : ''}${r.resaltar === true ? ' pr-alerta' : ''}">${c.columnas.map((x, i) => celda(r.valores[i], x)).join('')}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información con esos parámetros.')}</td></tr>`}</tbody>
+      <tbody>${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'grupo' ? 'pr-g' : ''}${r.resaltar === true ? ' pr-alerta' : ''}"${window.DETALLE.attr(r.det)}>${c.columnas.map((x, i) => celda(r.valores[i], x)).join('')}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información con esos parámetros.')}</td></tr>`}</tbody>
     </table>${gs.length && c.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
   }
   function exportar(c, formato, graficas = true) {
@@ -65,9 +81,9 @@
       cats.length ? leerTodo(() => sb.from('cuentas').select('id, codigo, nombre, cuenta_mayor_id, tipo_cuenta_id, nivel').in('catalogo_id', cats).order('id')) : [],
       leerTodo(() => sb.from('tipos_cuenta').select('id, tipo_operacion, reporte_financiero, descripcion').eq('localidad_id', loc).order('id'))
     ]);
-    const porId = new Map(cuentas.map((c) => [c.id, c])), tipo = new Map(tipos.map((t) => [t.id, t]));
+    const porId = new Map(cuentas.map((c) => [c.id, c])), tipo = new Map(window.LINEAS_CONTABLES.conReporte(tipos).map((t) => [t.id, t]));
     const porCodigo = new Map();
-    cuentas.forEach((c) => { if (porCodigo.has(c.codigo)) return; const t = tipo.get(c.tipo_cuenta_id); porCodigo.set(c.codigo, { codigo: c.codigo, nombre: c.nombre, nivel: c.nivel || 1, mayor: porId.get(c.cuenta_mayor_id)?.codigo || null, nat: t?.tipo_operacion === 'HABER-DEBE' ? -1 : 1, reporte: t?.reporte_financiero || '', tipoDesc: t?.descripcion || '' }); });
+    window.LINEAS_CONTABLES.vigentesPrimero(cuentas, tipo).forEach((c) => { if (porCodigo.has(c.codigo)) return; const t = tipo.get(c.tipo_cuenta_id); porCodigo.set(c.codigo, { codigo: c.codigo, nombre: c.nombre, nivel: c.nivel || 1, mayor: porId.get(c.cuenta_mayor_id)?.codigo || null, nat: t?.tipo_operacion === 'HABER-DEBE' ? -1 : 1, reporte: t?.reporte_financiero || '', tipoDesc: t?.descripcion || '' }); });
     const ls = lineas.map((l) => ({ fecha: l.partidas.fecha, codigo: porId.get(l.cuenta_id)?.codigo, d: Number(l.debe) || 0, h: Number(l.haber) || 0 })).filter((l) => l.codigo);
     // Saldo (debe − haber) acumulado por código y sus mayores, hasta una fecha (o en un rango).
     const saldos = (pred) => { const s = new Map(); ls.forEach((l) => { if (!pred(l)) return; let c = porCodigo.get(l.codigo); const vis = new Set(); while (c && !vis.has(c.codigo)) { vis.add(c.codigo); s.set(c.codigo, (s.get(c.codigo) || 0) + l.d - l.h); c = c.mayor ? porCodigo.get(c.mayor) : null; } }); return s; };
@@ -79,7 +95,13 @@
     const efectivo = [...porCodigo.values()].filter((c) => activo && c.codigo.startsWith(activo.codigo) && c.nivel === 3 && /CAJA|BANCO|EFECTIVO|DISPONIB/i.test(c.nombre));
     const inventario = [...porCodigo.values()].filter((c) => acCorr && c.codigo.startsWith(acCorr.codigo) && c.nivel === 3 && /INVENTARIO/i.test(c.nombre));
     const resultadoCods = [...porCodigo.values()].filter((c) => c.nivel === 1 && c.reporte === 'E').map((c) => c.codigo);
-    return { ls, porCodigo, saldos, hijos, activo, pasivo, patrimonio, acCorr, paCorr, efectivo, inventario, resultadoCods };
+    // Las mismas líneas con su partida, para el detalle de los valores (se arman al abrir el primero).
+    let base = null;
+    const paraDetalle = () => (base ||= { porCodigo, lineas: lineas.map((l) => ({ ...l, dia: l.partidas.fecha, p: l.partidas, c: porId.get(l.cuenta_id) })).filter((l) => l.c) });
+    const det = (codigo, en, sub, nat) => () => CT().detCuenta(paraDetalle(), codigo, en, { sub, nat })();
+    // Suma de varias cuentas: valor(codigo) es lo que muestra el reporte.
+    const detCtas = (titulo, codigos, valor, en, sub, nat) => CT().detSuma(titulo, codigos.map((k) => ({ codigo: k, nombre: porCodigo.get(k)?.nombre || '', valor: valor(k), det: det(k, en, sub, nat) })).filter((x) => Math.abs(x.valor) >= 0.005), sub);
+    return { paraDetalle, det, detCtas, ls, porCodigo, saldos, hijos, activo, pasivo, patrimonio, acCorr, paCorr, efectivo, inventario, resultadoCods };
   }
 
   // Editor de lista (catálogos de una tabla por empresa).
@@ -219,7 +241,7 @@
             ${ctx.admin && p.estado !== 'FORMULACIÓN' ? '<button type="button" class="boton secundario-sm" data-accion="version"><i class="ti ti-copy" aria-hidden="true"></i> Nueva versión</button>' : ''}</div>
         </section>
         <ol class="pf-ciclo">${['Formular', 'Revisar', 'Aprobar', 'Ejecutar', 'Cerrar'].map((t, i) => `<li class="${i < k ? 'hecho' : i === k ? 'actual' : ''}">${t}</li>`).join('')}</ol>
-        <div class="ec-kpis">${kpi('Ingresos presupuestados', q(tIng))}${kpi('Egresos e inversiones', q(tEgr))}${kpi('Resultado presupuestado', q(tIng - tEgr), tIng - tEgr >= 0 ? 'ec-fin' : 'ec-alerta')}${kpi('Rubros', lineas.length)}</div>
+        <div class="ec-kpis">${kpi('Ingresos presupuestados', q(tIng), '', detRubros('Ingresos presupuestados', ing, rubro))}${kpi('Egresos e inversiones', q(tEgr), '', detRubros('Egresos e inversiones', egr, rubro))}${kpi('Resultado presupuestado', q(tIng - tEgr), tIng - tEgr >= 0 ? 'ec-fin' : 'ec-alerta', CT().detTabla('Resultado presupuestado', ['Concepto', '$Valor'], [{ valores: ['Ingresos presupuestados', r2(tIng)], det: detRubros('Ingresos presupuestados', ing, rubro) }, { valores: ['(−) Egresos e inversiones', -r2(tEgr)], det: detRubros('Egresos e inversiones', egr, rubro) }]))}${kpi('Rubros', lineas.length, '', detRubros('Rubros', lineas, rubro))}</div>
         ${ed ? `<div class="pr-barra"><span class="pr-agregar"><select data-nuevo-rubro><option value="">Agregar rubro…</option>${GRUPOS.map((g) => `<optgroup label="${g}">${rubros.filter((r) => r.grupo === g && !lineas.some((l) => l.rubro_id === r.id)).map((r) => `<option value="${r.id}">${r.codigo} · ${esc(r.nombre)}</option>`).join('')}</optgroup>`).join('')}</select></span>
           <span class="tk-tenue">Escribe el total anual en «Anual» para repartirlo en 12 meses iguales, o cada mes por separado. Se guarda al salir de la celda.</span></div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla pf-grid"><table><thead><tr><th>Rubro</th><th>Nombre</th>${ed ? '<th class="num">Anual</th>' : ''}${M3.map((m) => `<th class="num">${m}</th>`).join('')}<th class="num">Total</th><th>Supuesto</th>${ed ? '<th></th>' : ''}</tr></thead>
@@ -229,7 +251,7 @@
             ${ed ? '<td class="num"><input type="number" step="0.01" min="0" data-anual placeholder="Anual"></td>' : ''}
             ${m.map((v, i) => `<td class="num">${ed ? `<input type="number" step="0.01" min="0" data-m="${i + 1}" value="${l[`m${i + 1}`] ?? ''}">` : fmt.monto(v)}</td>`).join('')}
             <td class="num fuerte">${fmt.monto(l.presupuestado)}</td><td>${ed ? `<input data-supuesto value="${esc(l.supuesto || '')}" placeholder="Base del cálculo">` : esc(l.supuesto || '')}</td>${ed ? '<td><button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar rubro"><i class="ti ti-trash" aria-hidden="true"></i></button></td>' : ''}</tr>`; }).join('')}
-            <tr class="pr-s"><td colspan="${ed ? 3 : 2}">Total ${g.toLowerCase()}</td>${tot.map((v) => `<td class="num">${fmt.monto(v)}</td>`).join('')}<td class="num">${fmt.monto(sum(tot))}</td><td colspan="${ed ? 2 : 1}"></td></tr>`; }).join('') || `<tr><td colspan="18" class="tk-vacio">${ed ? 'Agrega los rubros con «Agregar rubro…».' : 'Sin rubros.'}</td></tr>`}</tbody></table></div></div>`;
+            <tr class="pr-s"${window.DETALLE.attr(Math.abs(sum(tot) - sum(ls.map((l) => num(l.presupuestado)))) < 0.005 ? detRubros(`Total ${g.toLowerCase()}`, ls, rubro) : null)}><td colspan="${ed ? 3 : 2}">Total ${g.toLowerCase()}</td>${tot.map((v) => `<td class="num">${fmt.monto(v)}</td>`).join('')}<td class="num">${fmt.monto(sum(tot))}</td><td colspan="${ed ? 2 : 1}"></td></tr>`; }).join('') || `<tr><td colspan="18" class="tk-vacio">${ed ? 'Agrega los rubros con «Agregar rubro…».' : 'Sin rubros.'}</td></tr>`}</tbody></table></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     function pintarNuevo() {
@@ -311,6 +333,11 @@
       const rub = (id) => rubros.find((r) => r.id === id);
       const porG = GRUPOS.map((g) => { const ls = lineas.filter((l) => rub(l.rubro_id)?.grupo === g); const m = Array.from({ length: 12 }, (_, i) => sum(ls.map((l) => meses(l)[i]))); return { g, n: ls.length, tri: [0, 1, 2, 3].map((t) => sum(m.slice(t * 3, t * 3 + 3))), total: sum(m) }; }).filter((x) => x.n);
       const ing = porG.filter((x) => x.g === 'INGRESOS').reduce((s, x) => s + x.total, 0), egr = porG.filter((x) => x.g !== 'INGRESOS').reduce((s, x) => s + x.total, 0);
+      // Cada grupo por rubro y trimestre; ingresos, egresos y resultado por grupo.
+      const tri = (l) => [0, 1, 2, 3].map((t) => sum(meses(l).slice(t * 3, t * 3 + 3)));
+      const dGrupo = (x) => CT().detTabla(x.g, ['Rubro', 'Nombre', '$Trimestre 1', '$Trimestre 2', '$Trimestre 3', '$Trimestre 4', '$Total anual'], lineas.filter((l) => rub(l.rubro_id)?.grupo === x.g).map((l) => ({ valores: [String(rub(l.rubro_id).codigo), rub(l.rubro_id).nombre, ...tri(l).map(r2), r2(sum(meses(l)))], det: detMeses(l, rub(l.rubro_id)) })));
+      const dGrupos = (titulo, xs, sg) => CT().detTabla(titulo, ['Grupo', '$Total anual'], xs.map((x) => ({ valores: [x.g, r2(sg(x) * x.total)], det: dGrupo(x) })));
+      const gI = porG.filter((x) => x.g === 'INGRESOS'), gE = porG.filter((x) => x.g !== 'INGRESOS'), dRes = dGrupos('Resultado (ingresos − egresos)', porG, (x) => (x.g === 'INGRESOS' ? 1 : -1));
       const yo = (window.FIN.perfil()?.usuario || '').toUpperCase();
       const mismo = yo && yo === p.elaborado_por;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
@@ -320,9 +347,9 @@
             ${ctx.admin && ['APROBADO', 'EN EJECUCIÓN', 'MODIFICADO'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="CERRAR"><i class="ti ti-lock" aria-hidden="true"></i> Cerrar</button>' : ''}
             ${ctx.admin && !['CERRADO', 'ANULADO'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
         ${mismo && p.estado === 'EN REVISIÓN' ? '<p class="pr-guia pc-rojo"><i class="ti ti-shield-lock" aria-hidden="true"></i> Segregación de funciones: tú elaboraste este presupuesto; debe aprobarlo otra persona (salvo el Super Administrador).</p>' : ''}
-        <div class="ec-kpis">${kpi('Ingresos', q(ing))}${kpi('Egresos e inversiones', q(egr))}${kpi('Resultado presupuestado', q(ing - egr), ing - egr >= 0 ? 'ec-fin' : 'ec-alerta')}${kpi('Margen', ing ? `${(((ing - egr) / ing) * 100).toFixed(1)} %` : '—')}</div>
+        <div class="ec-kpis">${kpi('Ingresos', q(ing), '', dGrupos('Ingresos', gI, () => 1))}${kpi('Egresos e inversiones', q(egr), '', dGrupos('Egresos e inversiones', gE, () => 1))}${kpi('Resultado presupuestado', q(ing - egr), ing - egr >= 0 ? 'ec-fin' : 'ec-alerta', dRes)}${kpi('Margen', ing ? `${(((ing - egr) / ing) * 100).toFixed(1)} %` : '—', '', ing ? CT().detTabla('Margen', ['Concepto', '$Valor'], [{ valores: ['Resultado presupuestado', r2(ing - egr)], det: dRes }, { valores: ['Ingresos', r2(ing)], det: dGrupos('Ingresos', gI, () => 1) }], { total: ['Resultado ÷ ingresos', `${(((ing - egr) / ing) * 100).toFixed(1)} %`] }) : null)}</div>
         ${tablaReporte({ columnas: [col('Grupo', 'texto'), col('Rubros', 'entero'), col('Trimestre 1', 'monto'), col('Trimestre 2', 'monto'), col('Trimestre 3', 'monto'), col('Trimestre 4', 'monto'), col('Total anual', 'monto'), col('% del total', 'porcentaje')],
-          filas: [...porG.map((x) => ({ valores: [x.g, x.n, ...x.tri.map(r2), r2(x.total), (x.g === 'INGRESOS' ? ing : egr) ? x.total / (x.g === 'INGRESOS' ? ing : egr) : 0] })), { valores: ['Resultado (ingresos − egresos)', '', '', '', '', '', r2(ing - egr), ''], tipo: 'total' }],
+          filas: [...porG.map((x) => ({ det: dGrupo(x), valores: [x.g, x.n, ...x.tri.map(r2), r2(x.total), (x.g === 'INGRESOS' ? ing : egr) ? x.total / (x.g === 'INGRESOS' ? ing : egr) : 0] })), { valores: ['Resultado (ingresos − egresos)', '', '', '', '', '', r2(ing - egr), ''], tipo: 'total', det: dRes }],
           graficas: [G().barras('Egresos por grupo (Q)', porG.filter((x) => x.g !== 'INGRESOS').map((x) => ({ etiqueta: x.g, valor: x.total, texto: q(x.total) })), G().COLORES.NARANJA)] })}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -362,8 +389,10 @@
       const opR = (lst) => GRUPOS.map((g) => `<optgroup label="${g}">${lst.filter((r) => r.grupo === g).map((r) => `<option value="${r.id}">${r.codigo} · ${esc(r.nombre)}</option>`).join('')}</optgroup>`).join('');
       const enPpto = rubros.filter((r) => lineas.some((l) => l.rubro_id === r.id));
       const ap = mods.filter((m) => m.estado === 'APLICADA');
+      const dMods = (titulo, xs) => (xs.length ? CT().detTabla(titulo, ['No.', 'Fecha', 'Tipo', 'Origen', 'Destino', 'Mes', '$Monto'], xs.map((m) => [String(m.numero), fmt.fechaDia(m.fecha), m.tipo, rTxt(m.rubro_origen_id), rTxt(m.rubro_destino_id), MES[m.mes - 1], r2(m.monto)])) : null), deT = (t) => dMods({ AMPLIACIÓN: 'Ampliaciones', REDUCCIÓN: 'Reducciones', TRASLADO: 'Traslados' }[t], ap.filter((m) => m.tipo === t));
+      const dVig = Math.abs(sum(lineas.map((l) => num(l.presupuestado))) - num(actual.total_presupuestado)) < 0.005 ? detRubros('Presupuesto vigente', lineas, rub) : null;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
-        <div class="ec-kpis">${kpi('Presupuesto vigente', q(actual.total_presupuestado))}${kpi('Modificaciones aplicadas', ap.length)}${kpi('Ampliaciones', q(sum(ap.filter((m) => m.tipo === 'AMPLIACIÓN').map((m) => num(m.monto)))))}${kpi('Reducciones', q(sum(ap.filter((m) => m.tipo === 'REDUCCIÓN').map((m) => num(m.monto)))))}${kpi('Traslados', q(sum(ap.filter((m) => m.tipo === 'TRASLADO').map((m) => num(m.monto)))))}</div>
+        <div class="ec-kpis">${kpi('Presupuesto vigente', q(actual.total_presupuestado), '', dVig)}${kpi('Modificaciones aplicadas', ap.length, '', dMods('Modificaciones aplicadas', ap))}${kpi('Ampliaciones', q(sum(ap.filter((m) => m.tipo === 'AMPLIACIÓN').map((m) => num(m.monto)))), '', deT('AMPLIACIÓN'))}${kpi('Reducciones', q(sum(ap.filter((m) => m.tipo === 'REDUCCIÓN').map((m) => num(m.monto)))), '', deT('REDUCCIÓN'))}${kpi('Traslados', q(sum(ap.filter((m) => m.tipo === 'TRASLADO').map((m) => num(m.monto)))), '', deT('TRASLADO'))}</div>
         ${ed ? `<form class="pf-modform" novalidate><label class="campo"><span>Tipo</span><select name="tipo"><option>TRASLADO</option><option>AMPLIACIÓN</option><option>REDUCCIÓN</option></select></label>
           <label class="campo" data-origen><span>Rubro de origen (rebaja)</span><select name="origen"><option value="">—</option>${opR(enPpto)}</select></label>
           <label class="campo" data-destino><span>Rubro de destino (aumenta)</span><select name="destino"><option value="">—</option>${opR(rubros)}</select></label>
@@ -418,12 +447,25 @@
       cfg = construir(); pintar();
     }
     const rub = (id) => rubros.find((r) => r.id === id);
+    // Detalle de lo ejecutado: las partidas vigentes en las cuentas del rubro, con el mismo filtro que usa la base al
+    // calcular (año y mes de la partida, sin el cierre). Si cambiaron después de calcular, la diferencia va aparte.
+    let contaEj = null;
+    const baseEj = () => { const c = `${ctx.sel.loc}|${f.anio}`; if (contaEj?.c !== c) { contaEj = { c, r: CT().leer(ctx, { locs: [ctx.sel.loc], desde: `${f.anio}-01-01`, hasta: `${f.anio}-12-31`, memoria: true }) }; contaEj.r.catch(() => { contaEj = null; }); } return contaEj.r; };
+    const detEjec = (l, a, b) => async () => {
+      const r = rub(l.rubro_id), nat = r.naturaleza === 'INGRESO' ? -1 : 1, valor = r2(sum(ejec(l).slice(a - 1, b))), titulo = `${r.codigo} · ${r.nombre}`, sub = a === b ? `Ejecutado de ${MES[a - 1]} ${f.anio}` : `Ejecutado de ${MES[a - 1]} a ${MES[b - 1]} ${f.anio}`;
+      const [B, v] = await Promise.all([baseEj(), sb.from('presupuesto_rubro_cuentas').select('cuenta_codigo').eq('localidad_id', ctx.sel.loc).eq('rubro_id', r.id)]); if (v.error) throw v.error;
+      const cods = (v.data || []).map((x) => x.cuenta_codigo), en = (x) => x.p.anio === f.anio && x.p.mes >= a && x.p.mes <= b && x.siglas !== 'PCR' && !x.p.cierre_ejercicio && cods.some((c) => x.c.codigo.startsWith(c));
+      const hoyV = r2(sum(B.lineas.filter((x) => x.c && en(x)).map((x) => (num(x.debe) - num(x.haber)) * nat))), d = CT().detCuentas(B, titulo, en, { sub, nat });
+      return Math.abs(hoyV - valor) < 0.005 ? d() : CT().detSuma(titulo, [{ nombre: 'Partidas vigentes en las cuentas del rubro', valor: hoyV, det: d }, { nombre: 'Cambios posteriores al cálculo', valor: valor - hoyV }], sub, 'Las partidas cambiaron después de calcular la ejecución: presiona «Calcular ejecución» para actualizarla.')();
+    };
+    const dRubro = (l, k) => { const r = rub(l.rubro_id), m = meses(l), e = ejec(l); return CT().detTabla(`${r.codigo} · ${r.nombre}`, ['Mes', '$Presupuestado', '$Ejecutado', '$Variación'], Array.from({ length: k }, (_, i) => ({ valores: [MES[i], r2(m[i]), r2(e[i]), r2(e[i] - m[i])], det: e[i] ? detEjec(l, i + 1, i + 1) : null })), { sub: `Acumulado a ${MES[k - 1]} ${f.anio}` }); };
+    const dLineas = (titulo, ls, k) => CT().detTabla(titulo, ['Rubro', 'Nombre', '$Presupuestado', '$Ejecutado', '$Variación'], ls.map((l) => { const r = rub(l.rubro_id), pa = sum(meses(l).slice(0, k)), ea = sum(ejec(l).slice(0, k)); return { valores: [String(r?.codigo ?? ''), r?.nombre || '', r2(pa), r2(ea), r2(ea - pa)], det: r ? dRubro(l, k) : null }; }), { sub: `Acumulado a ${MES[k - 1]} ${f.anio}` });
     function construir() {
       const p = actual, k = f.mes;
       const base = { titulo: `Presupuesto vs. ejecutado ${f.anio}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Ppto vs ejecutado', archivo: `presupuesto_vs_ejecutado_${f.anio}_${String(k).padStart(2, '0')}`, firmas: ['Elaboró', 'Revisó'],
         parametros: [`Empresa: ${empresaDe(ctx)}`, p ? `Presupuesto No. ${p.numero} v${p.version} (${p.estado})` : 'Sin presupuesto', `Corte: ${MES[k - 1]} ${f.anio}`, p?.ejecucion_calculada_en ? `Ejecución calculada: ${new Date(p.ejecucion_calculada_en).toLocaleString('es-GT')}` : 'Ejecución sin calcular'] };
       if (!p) return { ...base, columnas: [col('Rubro', 'texto')], filas: [], kpis: [], vacio: `No hay presupuestos aprobados de ${f.anio}.` };
-      const filas = []; let T = { pm: 0, em: 0, pa: 0, ea: 0, an: 0 };
+      const filas = [], partes = []; let T = { pm: 0, em: 0, pa: 0, ea: 0, an: 0 };
       const mensual = reporte && f.vista === 'MENSUAL';
       GRUPOS.forEach((g) => {
         const ls = lineas.filter((l) => rub(l.rubro_id)?.grupo === g).sort((a, b) => rub(a.rubro_id).codigo - rub(b.rubro_id).codigo); if (!ls.length) return;
@@ -434,19 +476,21 @@
           const v = { pm: m[k - 1], em: e[k - 1], pa: sum(m.slice(0, k)), ea: sum(e.slice(0, k)), an: num(l.presupuestado) };
           Object.keys(S).forEach((x) => { S[x] += v[x]; });
           const pct = v.pa ? v.ea / v.pa : null;
-          filas.push({ valores: mensual ? [String(r.codigo), r.nombre, ...e.slice(0, k).map(r2), r2(v.ea), r2(v.pa), pct ?? '', `§${semaforo(r.naturaleza, pct)}`]
+          filas.push({ det: dRubro(l, k), valores: mensual ? [String(r.codigo), r.nombre, ...e.slice(0, k).map(r2), r2(v.ea), r2(v.pa), pct ?? '', `§${semaforo(r.naturaleza, pct)}`]
             : [String(r.codigo), r.nombre, r2(v.pm), r2(v.em), r2(v.em - v.pm), v.pm ? v.em / v.pm : '', r2(v.pa), r2(v.ea), r2(v.ea - v.pa), pct ?? '', `§${semaforo(r.naturaleza, pct)}`, r2(v.an), v.an ? v.ea / v.an : ''], resaltar: semaforo(r.naturaleza, pct) === 'rojo' });
         });
         const nat = g === 'INGRESOS' ? 'INGRESO' : 'EGRESO';
-        filas.push({ valores: mensual ? [`Total ${g.toLowerCase()}`, '', ...Array.from({ length: k }, (_, i) => r2(sum(ls.map((l) => ejec(l)[i])))), r2(S.ea), r2(S.pa), S.pa ? S.ea / S.pa : '', `§${semaforo(nat, S.pa ? S.ea / S.pa : null)}`]
+        filas.push({ det: dLineas(`Total ${g.toLowerCase()}`, ls, k), valores: mensual ? [`Total ${g.toLowerCase()}`, '', ...Array.from({ length: k }, (_, i) => r2(sum(ls.map((l) => ejec(l)[i])))), r2(S.ea), r2(S.pa), S.pa ? S.ea / S.pa : '', `§${semaforo(nat, S.pa ? S.ea / S.pa : null)}`]
           : [`Total ${g.toLowerCase()}`, '', r2(S.pm), r2(S.em), r2(S.em - S.pm), S.pm ? S.em / S.pm : '', r2(S.pa), r2(S.ea), r2(S.ea - S.pa), S.pa ? S.ea / S.pa : '', `§${semaforo(nat, S.pa ? S.ea / S.pa : null)}`, r2(S.an), S.an ? S.ea / S.an : ''], tipo: 'subtotal' });
         const sg = g === 'INGRESOS' ? 1 : -1; Object.keys(T).forEach((x) => { T[x] += sg * S[x]; });
+        partes.push({ valores: [g, r2(sg * S.pa), r2(sg * S.ea), r2(sg * (S.ea - S.pa))], det: dLineas(`Total ${g.toLowerCase()}`, ls, k) });
       });
-      if (filas.length) filas.push({ valores: mensual ? ['RESULTADO (ingresos − egresos)', '', ...Array(k).fill(''), r2(T.ea), r2(T.pa), '', ''] : ['RESULTADO (ingresos − egresos)', '', r2(T.pm), r2(T.em), r2(T.em - T.pm), '', r2(T.pa), r2(T.ea), r2(T.ea - T.pa), '', '', r2(T.an), ''], tipo: 'total' });
+      const dRes = partes.length ? CT().detTabla('RESULTADO (ingresos − egresos)', ['Grupo', '$Presupuestado', '$Ejecutado', '$Variación'], partes, { sub: `Acumulado a ${MES[k - 1]} ${f.anio}` }) : null;
+      if (filas.length) filas.push({ det: dRes, valores: mensual ? ['RESULTADO (ingresos − egresos)', '', ...Array(k).fill(''), r2(T.ea), r2(T.pa), '', ''] : ['RESULTADO (ingresos − egresos)', '', r2(T.pm), r2(T.em), r2(T.em - T.pm), '', r2(T.pa), r2(T.ea), r2(T.ea - T.pa), '', '', r2(T.an), ''], tipo: 'total' });
       const ingP = sum(lineas.filter((l) => rub(l.rubro_id)?.naturaleza === 'INGRESO').map((l) => sum(meses(l).slice(0, k)))), ingE = sum(lineas.filter((l) => rub(l.rubro_id)?.naturaleza === 'INGRESO').map((l) => sum(ejec(l).slice(0, k))));
       const egP = sum(lineas.filter((l) => rub(l.rubro_id)?.naturaleza !== 'INGRESO').map((l) => sum(meses(l).slice(0, k)))), egE = sum(lineas.filter((l) => rub(l.rubro_id)?.naturaleza !== 'INGRESO').map((l) => sum(ejec(l).slice(0, k))));
       const sinV = lineas.filter((l) => !vinc.some((v) => v.rubro_id === l.rubro_id)).length;
-      const kpis = [['Ingresos: ejecución acumulada', ingP ? `${((ingE / ingP) * 100).toFixed(1)} %` : '—', semaforo('INGRESO', ingP ? ingE / ingP : null) === 'rojo' ? 'ec-alerta' : 'ec-fin'], ['Egresos: ejecución acumulada', egP ? `${((egE / egP) * 100).toFixed(1)} %` : '—', semaforo('EGRESO', egP ? egE / egP : null) === 'rojo' ? 'ec-alerta' : 'ec-fin'], ['Resultado ejecutado', q(T.ea)], ['Resultado presupuestado', q(T.pa)], ...(sinV ? [['Rubros sin cuentas vinculadas', sinV, 'ec-alerta']] : [])];
+      const kpis = [['Ingresos: ejecución acumulada', ingP ? `${((ingE / ingP) * 100).toFixed(1)} %` : '—', semaforo('INGRESO', ingP ? ingE / ingP : null) === 'rojo' ? 'ec-alerta' : 'ec-fin', dLineas('Ingresos', lineas.filter((l) => rub(l.rubro_id)?.naturaleza === 'INGRESO'), k)], ['Egresos: ejecución acumulada', egP ? `${((egE / egP) * 100).toFixed(1)} %` : '—', semaforo('EGRESO', egP ? egE / egP : null) === 'rojo' ? 'ec-alerta' : 'ec-fin', dLineas('Egresos', lineas.filter((l) => rub(l.rubro_id)?.naturaleza !== 'INGRESO'), k)], ['Resultado ejecutado', q(T.ea), '', dRes], ['Resultado presupuestado', q(T.pa), '', dRes], ...(sinV ? [['Rubros sin cuentas vinculadas', sinV, 'ec-alerta', dLineas('Rubros sin cuentas vinculadas', lineas.filter((l) => !vinc.some((v) => v.rubro_id === l.rubro_id)), k)]] : [])];
       const columnas = mensual ? [col('Rubro', 'texto', 7), col('Nombre', 'texto', 30), ...M3.slice(0, k).map((m) => col(m, 'monto', 12)), col('Ejecutado acum.', 'monto', 14), col('Presupuesto acum.', 'monto', 14), col('% ejec.', 'porcentaje', 9), col('', 'texto', 4)]
         : [col('Rubro', 'texto', 7), col('Nombre', 'texto', 30), col(`Ppto ${M3[k - 1]}`, 'monto', 13), col(`Ejec. ${M3[k - 1]}`, 'monto', 13), col('Variación', 'monto', 13), col('%', 'porcentaje', 8), col('Ppto acumulado', 'monto', 14), col('Ejec. acumulado', 'monto', 14), col('Variación acum.', 'monto', 14), col('% acum.', 'porcentaje', 9), col('', 'texto', 4), col('Ppto anual', 'monto', 14), col('% anual', 'porcentaje', 9)];
       const graficas = [G().columnas(`Presupuestado vs. ejecutado por grupo a ${MES[k - 1]} (Q)`, GRUPOS.filter((g) => lineas.some((l) => rub(l.rubro_id)?.grupo === g)).map((g) => g.replace('GASTOS ', 'G. ').slice(0, 14)), [{ nombre: 'Presupuestado', color: G().COLORES.AZUL, valores: GRUPOS.filter((g) => lineas.some((l) => rub(l.rubro_id)?.grupo === g)).map((g) => sum(lineas.filter((l) => rub(l.rubro_id)?.grupo === g).map((l) => sum(meses(l).slice(0, k))))) }, { nombre: 'Ejecutado', color: G().COLORES.NARANJA, valores: GRUPOS.filter((g) => lineas.some((l) => rub(l.rubro_id)?.grupo === g)).map((g) => sum(lineas.filter((l) => rub(l.rubro_id)?.grupo === g).map((l) => sum(ejec(l).slice(0, k))))) }]),
@@ -457,7 +501,7 @@
       const c = cfg;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
         <div class="cl-banda">${esc(c.titulo)} · ${esc(c.parametros.slice(0, 3).join(' · '))}</div>
-        ${c.kpis.length ? `<div class="ec-kpis">${c.kpis.map(([t, v, cls]) => kpi(t, v, cls)).join('')}</div>` : ''}
+        ${c.kpis.length ? `<div class="ec-kpis">${c.kpis.map(([t, v, cls, d]) => kpi(t, v, cls, d)).join('')}</div>` : ''}
         ${reporte ? '' : '<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> «Calcular ejecución» toma las partidas contables vigentes del año en las cuentas vinculadas a cada rubro (Catálogos › Rubros y cuentas contables). Semáforo: ingresos verde ≥ 95 %, ámbar ≥ 80 %; egresos verde ≤ 100 %, ámbar ≤ 110 %.</p>'}
         ${tablaReporte(c, reporte ? f.graficas : false)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -514,13 +558,14 @@
       const filas = [];
       ['OPERACIÓN', 'INVERSIÓN', 'FINANCIAMIENTO'].forEach((a) => { const rs = rubros.filter((r) => r.actividad === a); if (!rs.length) return; filas.push({ valores: [`Actividades de ${a.toLowerCase()}`], tipo: 'grupo', combinar: true });
         rs.forEach((r) => filas.push({ valores: [`${r.tipo === 'ENTRADA' ? '(+)' : '(−)'} ${r.nombre}${r.origen !== 'MANUAL' ? ' · automático' : ''}`, ...F.per.map((k) => r2(F.val(r, k))), r2(sum(F.per.map((k) => F.val(r, k))))], rubro: r.id })); });
-      filas.push({ valores: ['Saldo inicial', ...F.ini.map(r2), r2(F.ini[0])], tipo: 'subtotal' });
-      filas.push({ valores: [`Total entradas${F.fi !== 1 ? ` (× ${F.fi})` : ''}`, ...F.ent.map(r2), r2(sum(F.ent))], tipo: 'subtotal' });
-      filas.push({ valores: [`Total salidas${F.fe !== 1 ? ` (× ${F.fe})` : ''}`, ...F.sal.map(r2), r2(sum(F.sal))], tipo: 'subtotal' });
-      filas.push({ valores: ['Flujo neto', ...F.per.map((k, i) => r2(F.ent[i] - F.sal[i])), r2(sum(F.ent) - sum(F.sal))], tipo: 'subtotal' });
-      filas.push({ valores: ['SALDO FINAL PROYECTADO', ...F.fin.map(r2), r2(F.fin[F.fin.length - 1])], tipo: 'total' });
+      const dF = detsFlujo(p, rubros, F);
+      filas.push({ valores: ['Saldo inicial', ...F.ini.map(r2), r2(F.ini[0])], tipo: 'subtotal', det: dF.flujo('Saldo inicial') });
+      filas.push({ valores: [`Total entradas${F.fi !== 1 ? ` (× ${F.fi})` : ''}`, ...F.ent.map(r2), r2(sum(F.ent))], tipo: 'subtotal', det: dF.entradas });
+      filas.push({ valores: [`Total salidas${F.fe !== 1 ? ` (× ${F.fe})` : ''}`, ...F.sal.map(r2), r2(sum(F.sal))], tipo: 'subtotal', det: dF.salidas });
+      filas.push({ valores: ['Flujo neto', ...F.per.map((k, i) => r2(F.ent[i] - F.sal[i])), r2(sum(F.ent) - sum(F.sal))], tipo: 'subtotal', det: dF.flujo('Flujo neto') });
+      filas.push({ valores: ['SALDO FINAL PROYECTADO', ...F.fin.map(r2), r2(F.fin[F.fin.length - 1])], tipo: 'total', det: dF.flujo('SALDO FINAL PROYECTADO') });
       const bajo = F.fin.map((v, i) => (v < num(p.saldo_minimo) ? i : -1)).filter((i) => i >= 0);
-      return { F, bajo, titulo: `Flujo de efectivo proyectado · ${p.nombre}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Flujo proyectado', archivo: `flujo_proyectado_${p.numero}`, firmas: ['Elaboró', 'Revisó (Tesorería)', 'Aprobó'],
+      return { F, dF, bajo, titulo: `Flujo de efectivo proyectado · ${p.nombre}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Flujo proyectado', archivo: `flujo_proyectado_${p.numero}`, firmas: ['Elaboró', 'Revisó (Tesorería)', 'Aprobó'],
         parametros: [`Empresa: ${empresaDe(ctx)}`, `${p.periodos} ${p.tipo === 'SEMANAL' ? 'semanas' : 'meses'} desde ${fmt.fechaDia(p.fecha_inicio)}`, `Escenario: ${p.escenario}`, `Saldo mínimo: ${q(p.saldo_minimo)}`, `Estado: ${p.estado}`],
         columnas: [col('Concepto', 'texto', 34), ...F.per.map((k, i) => col(etiquetaPeriodo(p, i), 'monto', 12)), col('Total', 'monto', 14)], filas,
         graficas: [G().linea('Saldo final proyectado (Q)', F.fin.map((v, i) => ({ x: etiquetaPeriodo(p, i), y: v }))), G().columnas('Entradas y salidas por período (Q)', F.per.map((k, i) => etiquetaPeriodo(p, i)), [{ nombre: 'Entradas', color: G().COLORES.VERDE, valores: F.ent }, { nombre: 'Salidas', color: G().COLORES.NARANJA, valores: F.sal }])] };
@@ -538,10 +583,10 @@
             <span><small>Saldo inicial</small>${ed ? `<input type="number" step="0.01" data-p="saldo_inicial" value="${p.saldo_inicial}">` : q(p.saldo_inicial)}</span><span><small>Saldo mínimo</small>${ed ? `<input type="number" step="0.01" data-p="saldo_minimo" value="${p.saldo_minimo}">` : q(p.saldo_minimo)}</span>
             <span><small>Cobros y pagos</small>${p.cargado_en ? `cargados ${esc(new Date(p.cargado_en).toLocaleString('es-GT'))}` : 'sin cargar'}</span></div>
           <div class="pr-acc">${ed ? '<button type="button" class="boton secundario-sm" data-accion="cargar"><i class="ti ti-download" aria-hidden="true"></i> Cargar cobros y pagos</button><button type="button" class="boton secundario-sm" data-accion="saldo"><i class="ti ti-building-bank" aria-hidden="true"></i> Saldo de bancos</button><button type="button" class="boton primario-sm" data-accion="aprobar"><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>' : ''}${ctx.admin && p.estado !== 'ANULADA' ? '<button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
-        <div class="ec-kpis">${kpi('Entradas', q(sum(F.ent)))}${kpi('Salidas', q(sum(F.sal)))}${kpi('Flujo neto', q(sum(F.ent) - sum(F.sal)), sum(F.ent) >= sum(F.sal) ? 'ec-fin' : 'ec-alerta')}${kpi('Saldo final', q(F.fin[F.fin.length - 1]))}${kpi('Saldo más bajo', q(minimo), c.bajo.length ? 'ec-alerta' : 'ec-fin')}</div>
+        <div class="ec-kpis">${kpi('Entradas', q(sum(F.ent)), '', c.dF.entradas)}${kpi('Salidas', q(sum(F.sal)), '', c.dF.salidas)}${kpi('Flujo neto', q(sum(F.ent) - sum(F.sal)), sum(F.ent) >= sum(F.sal) ? 'ec-fin' : 'ec-alerta', c.dF.flujo('Flujo neto'))}${kpi('Saldo final', q(F.fin[F.fin.length - 1]), '', c.dF.flujo('Saldo final'))}${kpi('Saldo más bajo', q(minimo), c.bajo.length ? 'ec-alerta' : 'ec-fin', c.dF.flujo('Saldo más bajo'))}</div>
         ${c.bajo.length ? `<p class="pr-guia pc-rojo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Déficit de liquidez: el saldo queda bajo el mínimo en ${c.bajo.map((i) => etiquetaPeriodo(p, i)).join(', ')}. Prevé financiamiento, adelanta cobros o reprograma pagos.</p>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla pf-grid"><table><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}</tr></thead><tbody>
-          ${c.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${c.columnas.length}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : ''}" ${r.rubro ? `data-r="${r.rubro}"` : ''}><td>${esc(r.valores[0])}</td>${r.valores.slice(1).map((v, i) => (r.rubro && ed && i < F.per.length ? `<td class="num"><input type="number" step="0.01" data-k="${i + 1}" value="${v || ''}"></td>` : `<td class="num${(r.tipo === 'total' && c.bajo.includes(i)) || v < 0 ? ' pc-rojo' : ''}">${fmt.monto(v)}</td>`)).join('')}</tr>`)).join('')}
+          ${c.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${c.columnas.length}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : ''}" ${r.rubro ? `data-r="${r.rubro}"` : ''}${window.DETALLE.attr(r.det)}><td>${esc(r.valores[0])}</td>${r.valores.slice(1).map((v, i) => (r.rubro && ed && i < F.per.length ? `<td class="num"><input type="number" step="0.01" data-k="${i + 1}" value="${v || ''}"></td>` : `<td class="num${(r.tipo === 'total' && c.bajo.includes(i)) || v < 0 ? ' pc-rojo' : ''}">${fmt.monto(v)}</td>`)).join('')}</tr>`)).join('')}
         </tbody></table>${graficas ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${c.graficas.join('')}</section>` : ''}</div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -639,20 +684,27 @@
       nivel3(C.activo).forEach((c) => (enCorr(C.acCorr, c) ? op : inv).push(c));
       nivel3(C.pasivo).forEach((c) => (enCorr(C.paCorr, c) ? op : fin2).push(c));
       nivel3(C.patrimonio).forEach((c) => fin2.push(c));
-      const filas = []; const fila = (c) => ({ valores: [c.codigo, `   ${c.nombre}`, r2(varCaja(c))] });
-      const bloque = (t, cs, extra = []) => { filas.push({ valores: [t], tipo: 'grupo', combinar: true }); extra.forEach((x) => filas.push(x)); const vs = cs.filter((c) => Math.abs(varCaja(c)) >= 0.005); vs.forEach((c) => filas.push(fila(c))); const tot = sum(extra.map((x) => x.valores[2])) + sum(vs.map(varCaja)); filas.push({ valores: [`Efectivo neto de actividades de ${t.split(' de ').pop().toLowerCase()}`, '', r2(tot)], tipo: 'subtotal' }); return tot; };
-      const tOp = bloque('ACTIVIDADES DE OPERACIÓN', op, [{ valores: ['', 'Resultado del período', r2(resultado)] }]);
+      // Detalle: la variación de una cuenta es la suma de sus partidas del período (haber − debe).
+      const enPer = (l) => l.dia >= f.desde && l.dia <= f.fecha, rango = `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.fecha)}`, partes = [];
+      const dRes = C.detCtas('Resultado del período', C.resultadoCods, (k) => -(per.get(k) || 0), enPer, rango, -1);
+      const filas = []; const fila = (c) => ({ valores: [c.codigo, `   ${c.nombre}`, r2(varCaja(c))], det: C.det(c.codigo, enPer, rango, -1) });
+      const bloque = (t, cs, extra = []) => { filas.push({ valores: [t], tipo: 'grupo', combinar: true }); extra.forEach((x) => filas.push(x)); const vs = cs.filter((c) => Math.abs(varCaja(c)) >= 0.005); vs.forEach((c) => filas.push(fila(c))); const tot = sum(extra.map((x) => x.valores[2])) + sum(vs.map(varCaja)), nom = `Efectivo neto de actividades de ${t.split(' de ').pop().toLowerCase()}`, det = CT().detSuma(nom, [...extra.map((x) => ({ codigo: '', nombre: x.valores[1], valor: x.valores[2], det: x.det })), ...vs.map((c) => ({ codigo: c.codigo, nombre: c.nombre, valor: varCaja(c), det: fila(c).det }))], rango); partes.push({ nombre: nom, valor: tot, det }); filas.push({ valores: [nom, '', r2(tot)], tipo: 'subtotal', det }); return tot; };
+      const tOp = bloque('ACTIVIDADES DE OPERACIÓN', op, [{ valores: ['', 'Resultado del período', r2(resultado)], det: dRes }]);
       const tInv = bloque('ACTIVIDADES DE INVERSIÓN', inv);
       const tFin = bloque('ACTIVIDADES DE FINANCIAMIENTO', fin2);
       const neto = tOp + tInv + tFin;
       const ei = sum(C.efectivo.map((c) => antes.get(c.codigo) || 0)), ef = sum(C.efectivo.map((c) => fin.get(c.codigo) || 0));
-      filas.push({ valores: ['AUMENTO (DISMINUCIÓN) NETO DEL EFECTIVO', '', r2(neto)], tipo: 'total' });
-      filas.push({ valores: ['', 'Efectivo al inicio del período', r2(ei)] });
-      filas.push({ valores: ['EFECTIVO AL FINAL DEL PERÍODO', '', r2(ei + neto)], tipo: 'total' });
+      const cEf = C.efectivo.map((c) => c.codigo), dNeto = CT().detSuma('AUMENTO (DISMINUCIÓN) NETO DEL EFECTIVO', partes, rango);
+      const dIni = C.detCtas('Efectivo al inicio del período', cEf, (k) => antes.get(k) || 0, (l) => l.dia < f.desde, `Antes del ${fmt.fechaDia(f.desde)}`, 1);
+      const dFinal = CT().detSuma('EFECTIVO AL FINAL DEL PERÍODO', [{ nombre: 'Efectivo al inicio del período', valor: ei, det: dIni }, { nombre: 'AUMENTO (DISMINUCIÓN) NETO DEL EFECTIVO', valor: neto, det: dNeto }], rango);
+      filas.push({ valores: ['AUMENTO (DISMINUCIÓN) NETO DEL EFECTIVO', '', r2(neto)], tipo: 'total', det: dNeto });
+      filas.push({ valores: ['', 'Efectivo al inicio del período', r2(ei)], det: dIni });
+      filas.push({ valores: ['EFECTIVO AL FINAL DEL PERÍODO', '', r2(ei + neto)], tipo: 'total', det: dFinal });
       const dif = r2(ef - (ei + neto));
+      const dComp = CT().detTabla('Comprobación con bancos', ['Concepto', '$Valor'], [{ valores: ['Saldo contable de caja y bancos', r2(ef)], det: C.detCtas('Saldo contable de caja y bancos', cEf, (k) => fin.get(k) || 0, (l) => l.dia <= f.fecha, `Al ${fmt.fechaDia(f.fecha)}`, 1) }, { valores: ['(−) Efectivo al final del período', -r2(ei + neto)], det: dFinal }], { total: ['Diferencia', dif] });
       return { ...base([`Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.fecha)}`, 'NIC 7 · método indirecto']), firmas: ['Representante legal', 'Contador general'], filas,
         columnas: [col('Cuenta', 'texto', 12), col('Concepto', 'texto', 56), col('Q', 'monto', 18)],
-        kpis: [['Operación', q(tOp), tOp >= 0 ? 'ec-fin' : 'ec-alerta'], ['Inversión', q(tInv)], ['Financiamiento', q(tFin)], ['Variación del efectivo', q(neto)], ['Comprobación con bancos', Math.abs(dif) < 0.01 ? 'Cuadra' : `Dif. ${q(dif)}`, Math.abs(dif) < 0.01 ? 'ec-fin' : 'ec-alerta']],
+        kpis: [['Operación', q(tOp), tOp >= 0 ? 'ec-fin' : 'ec-alerta', partes[0].det], ['Inversión', q(tInv), '', partes[1].det], ['Financiamiento', q(tFin), '', partes[2].det], ['Variación del efectivo', q(neto), '', dNeto], ['Comprobación con bancos', Math.abs(dif) < 0.01 ? 'Cuadra' : `Dif. ${q(dif)}`, Math.abs(dif) < 0.01 ? 'ec-fin' : 'ec-alerta', dComp]],
         graficas: [G().barras('Flujo por actividad (Q)', [['Operación', tOp], ['Inversión', tInv], ['Financiamiento', tFin]].map(([t, v]) => ({ etiqueta: t, valor: Math.abs(v), texto: q(v) })))] };
     }
     function indicadores() {
@@ -665,23 +717,33 @@
       const PtT = Pt - sum(C.resultadoCods.map((k) => s.get(k) || 0)); // patrimonio con los resultados acumulados (cuadra con activo − pasivo)
       const ventas = (() => { const ing = [...C.porCodigo.values()].filter((c) => c.nivel === 1 && c.reporte === 'E' && c.nat === -1).sort((x, y) => x.codigo.localeCompare(y.codigo))[0]; return ing ? -(per.get(ing.codigo) || 0) : 0; })();
       const cxc = sum([...C.porCodigo.values()].filter((c) => C.acCorr && c.nivel === 3 && c.codigo.startsWith(C.acCorr.codigo) && /COBRAR|CLIENTE/i.test(c.nombre)).map((c) => s.get(c.codigo) || 0));
+      // Componentes de cada fórmula: el valor con el que se calcula y las cuentas que lo forman.
+      const alC = `Al ${fmt.fechaDia(f.fecha)}`, rangoR = `Del ${fmt.fechaDia(ini)} al ${fmt.fechaDia(f.fecha)}`, todas = () => true, enEj = (l) => l.dia >= ini;
+      const cta = (nombre, cl, valor, signo = 1) => ({ nombre, valor, det: cl ? C.det(cl.codigo, todas, alC, signo) : null }), ctas = (nombre, cs, valor) => ({ nombre, valor, det: cs.length ? C.detCtas(nombre, cs.map((c) => c.codigo), (k) => s.get(k) || 0, todas, alC, 1) : null });
+      const X = { A: cta('Activo', C.activo, A), P: cta('Pasivo', C.pasivo, P, -1), AC: cta('Activo corriente', C.acCorr, AC), PC: cta('Pasivo corriente', C.paCorr, PC, -1), inv: ctas('Inventarios', C.inventario, inv), efe: ctas('Efectivo', C.efectivo, efe),
+        res: { nombre: 'Resultado del ejercicio', valor: res, det: C.detCtas('Resultado del ejercicio', C.resultadoCods, (k) => -(per.get(k) || 0), enEj, rangoR, -1) },
+        Pt: { nombre: 'Patrimonio (con resultados)', valor: PtT, det: CT().detSuma('Patrimonio (con resultados)', [...(C.patrimonio ? [{ codigo: C.patrimonio.codigo, nombre: C.patrimonio.nombre, valor: Pt, det: C.det(C.patrimonio.codigo, todas, alC, -1) }] : []), ...C.resultadoCods.map((k) => ({ codigo: k, nombre: C.porCodigo.get(k)?.nombre || '', valor: -(s.get(k) || 0), det: C.det(k, todas, alC, -1) })).filter((x) => Math.abs(x.valor) >= 0.005)], alC) } };
+      const cIng = [...C.porCodigo.values()].filter((c) => c.nivel === 1 && c.reporte === 'E' && c.nat === -1).sort((x, y) => x.codigo.localeCompare(y.codigo))[0];
+      X.ven = { nombre: 'Ingresos', valor: ventas, det: cIng ? C.det(cIng.codigo, enEj, rangoR, -1) : null };
+      X.cxc = ctas('Cuentas por cobrar', [...C.porCodigo.values()].filter((c) => C.acCorr && c.nivel === 3 && c.codigo.startsWith(C.acCorr.codigo) && /COBRAR|CLIENTE/i.test(c.nombre)), cxc);
+      const dInd = (n, fml, xs, total) => CT().detTabla(n, ['Componente', '$Valor'], xs.map((x) => ({ valores: [x.nombre, typeof x.valor === 'number' ? r2(x.valor) : x.valor], det: x.det })), { sub: fml, total: ['Resultado', total] });
       const dias = Math.max(1, Math.round((new Date(`${f.fecha}T12:00:00`) - new Date(`${ini}T12:00:00`)) / 864e5) + 1);
       const I = [
-        ['Liquidez corriente', 'Activo corriente ÷ pasivo corriente', PC ? AC / PC : null, 'veces', (x) => (x >= 1.5 ? 'verde' : x >= 1 ? 'ambar' : 'rojo'), '≥ 1.5'],
-        ['Prueba ácida', '(Activo corriente − inventarios) ÷ pasivo corriente', PC ? (AC - inv) / PC : null, 'veces', (x) => (x >= 1 ? 'verde' : x >= 0.7 ? 'ambar' : 'rojo'), '≥ 1.0'],
-        ['Liquidez inmediata', 'Efectivo ÷ pasivo corriente', PC ? efe / PC : null, 'veces', (x) => (x >= 0.2 ? 'verde' : x >= 0.1 ? 'ambar' : 'rojo'), '≥ 0.2'],
-        ['Capital de trabajo', 'Activo corriente − pasivo corriente', AC - PC, 'Q', (x) => (x > 0 ? 'verde' : 'rojo'), '> 0'],
-        ['Endeudamiento', 'Pasivo ÷ activo', A ? P / A : null, '%', (x) => (x <= 0.6 ? 'verde' : x <= 0.75 ? 'ambar' : 'rojo'), '≤ 60 %'],
-        ['Autonomía (solvencia)', 'Patrimonio ÷ activo', A ? PtT / A : null, '%', (x) => (x >= 0.4 ? 'verde' : x >= 0.25 ? 'ambar' : 'rojo'), '≥ 40 %'],
-        ['Margen neto', 'Resultado del ejercicio ÷ ingresos', ventas ? res / ventas : null, '%', (x) => (x >= 0.1 ? 'verde' : x >= 0 ? 'ambar' : 'rojo'), '≥ 10 %'],
-        ['Rentabilidad sobre activos (ROA)', 'Resultado ÷ activo', A ? res / A : null, '%', (x) => (x >= 0.05 ? 'verde' : x >= 0 ? 'ambar' : 'rojo'), '≥ 5 %'],
-        ['Rentabilidad sobre patrimonio (ROE)', 'Resultado ÷ patrimonio', PtT ? res / PtT : null, '%', (x) => (x >= 0.12 ? 'verde' : x >= 0 ? 'ambar' : 'rojo'), '≥ 12 %'],
-        ['Días de cobro', 'Cuentas por cobrar ÷ ingresos × días', ventas ? (cxc / ventas) * dias : null, 'días', (x) => (x <= 45 ? 'verde' : x <= 75 ? 'ambar' : 'rojo'), '≤ 45 días']];
+        ['Liquidez corriente', 'Activo corriente ÷ pasivo corriente', PC ? AC / PC : null, 'veces', (x) => (x >= 1.5 ? 'verde' : x >= 1 ? 'ambar' : 'rojo'), '≥ 1.5', [X.AC, X.PC]],
+        ['Prueba ácida', '(Activo corriente − inventarios) ÷ pasivo corriente', PC ? (AC - inv) / PC : null, 'veces', (x) => (x >= 1 ? 'verde' : x >= 0.7 ? 'ambar' : 'rojo'), '≥ 1.0', [X.AC, X.inv, X.PC]],
+        ['Liquidez inmediata', 'Efectivo ÷ pasivo corriente', PC ? efe / PC : null, 'veces', (x) => (x >= 0.2 ? 'verde' : x >= 0.1 ? 'ambar' : 'rojo'), '≥ 0.2', [X.efe, X.PC]],
+        ['Capital de trabajo', 'Activo corriente − pasivo corriente', AC - PC, 'Q', (x) => (x > 0 ? 'verde' : 'rojo'), '> 0', [X.AC, X.PC]],
+        ['Endeudamiento', 'Pasivo ÷ activo', A ? P / A : null, '%', (x) => (x <= 0.6 ? 'verde' : x <= 0.75 ? 'ambar' : 'rojo'), '≤ 60 %', [X.P, X.A]],
+        ['Autonomía (solvencia)', 'Patrimonio ÷ activo', A ? PtT / A : null, '%', (x) => (x >= 0.4 ? 'verde' : x >= 0.25 ? 'ambar' : 'rojo'), '≥ 40 %', [X.Pt, X.A]],
+        ['Margen neto', 'Resultado del ejercicio ÷ ingresos', ventas ? res / ventas : null, '%', (x) => (x >= 0.1 ? 'verde' : x >= 0 ? 'ambar' : 'rojo'), '≥ 10 %', [X.res, X.ven]],
+        ['Rentabilidad sobre activos (ROA)', 'Resultado ÷ activo', A ? res / A : null, '%', (x) => (x >= 0.05 ? 'verde' : x >= 0 ? 'ambar' : 'rojo'), '≥ 5 %', [X.res, X.A]],
+        ['Rentabilidad sobre patrimonio (ROE)', 'Resultado ÷ patrimonio', PtT ? res / PtT : null, '%', (x) => (x >= 0.12 ? 'verde' : x >= 0 ? 'ambar' : 'rojo'), '≥ 12 %', [X.res, X.Pt]],
+        ['Días de cobro', 'Cuentas por cobrar ÷ ingresos × días', ventas ? (cxc / ventas) * dias : null, 'días', (x) => (x <= 45 ? 'verde' : x <= 75 ? 'ambar' : 'rojo'), '≤ 45 días', [X.cxc, X.ven, { nombre: 'Días del período', valor: String(dias) }]]];
       const txt = (x, u) => (x == null ? '—' : u === '%' ? `${(x * 100).toFixed(1)} %` : u === 'Q' ? q(x) : u === 'días' ? `${Math.round(x)} días` : `${x.toFixed(2)} veces`);
-      const filas = I.map(([n, fml, x, u, sem, ref]) => ({ valores: [n, fml, txt(x, u), ref, `§${x == null ? '' : sem(x)}`], resaltar: x != null && sem(x) === 'rojo' }));
+      const filas = I.map(([n, fml, x, u, sem, ref, comp]) => ({ det: dInd(n, fml, comp, txt(x, u)), valores: [n, fml, txt(x, u), ref, `§${x == null ? '' : sem(x)}`], resaltar: x != null && sem(x) === 'rojo' }));
       return { ...base([`Al ${fmt.fechaDia(f.fecha)}`, `Resultado del ${fmt.fechaDia(ini)} al ${fmt.fechaDia(f.fecha)}`]), filas, firmas: ['Contador general', 'Gerencia financiera'],
         columnas: [col('Indicador', 'texto', 30), col('Fórmula', 'texto', 44), col('Resultado', 'texto', 16), col('Referencia', 'texto', 12), col('Estado', 'texto', 8)],
-        kpis: [['Activo', q(A)], ['Pasivo', q(P)], ['Patrimonio (con resultados)', q(PtT)], ['Capital de trabajo', q(AC - PC), AC - PC > 0 ? 'ec-fin' : 'ec-alerta']],
+        kpis: [['Activo', q(A), '', X.A.det], ['Pasivo', q(P), '', X.P.det], ['Patrimonio (con resultados)', q(PtT), '', X.Pt.det], ['Capital de trabajo', q(AC - PC), AC - PC > 0 ? 'ec-fin' : 'ec-alerta', filas[3].det]],
         graficas: [G().barras('Estructura: activo corriente, pasivo corriente y efectivo (Q)', [['Activo corriente', AC], ['Pasivo corriente', PC], ['Efectivo', efe], ['Inventarios', inv]].map(([t, x]) => ({ etiqueta: t, valor: Math.abs(x), texto: q(x) })))] };
     }
     async function proyVsReal(p) {
@@ -689,6 +751,9 @@
       const [r, l, e] = await Promise.all([sb.from('rubros_flujo').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'), leerTodo(() => sb.from('flujo_lineas').select('*').eq('proyeccion_id', p.id).order('id')), sb.from('escenarios_presupuesto').select('*').eq('localidad_id', ctx.sel.loc)]);
       const F = calcularFlujo(p, r.data || [], l, (e.data || []).find((x) => x.codigo === p.escenario));
       const efe = new Set(C.efectivo.map((c) => c.codigo));
+      // Cada período: los rubros proyectados y los movimientos de caja y bancos de esas fechas (los mismos de «real»).
+      const dF = detsFlujo(p, r.data || [], F), dReal = [];
+      const dPer = (i, a, b) => () => ({ titulo: etiquetaPeriodo(p, i), sub: `Del ${fmt.fechaDia(a)} al ${fmt.fechaDia(b)}`, vacio: 'Sin movimientos en el período.', secciones: [{ ...dF.secPeriodo(i), titulo: 'Proyectado' }, { ...CT().detLineas('', C.paraDetalle().lineas.filter((x) => efe.has(x.c.codigo) && x.dia >= a && x.dia <= b))(), titulo: 'Real: movimientos de caja y bancos' }].filter((x) => x.filas.length) });
       const filas = []; let rs = num(p.saldo_inicial), te = [0, 0, 0, 0];
       const realE = [], realS = [];
       F.per.forEach((k, i) => {
@@ -697,18 +762,20 @@
         const en = sum(mv.map((x) => x.d)), sa = sum(mv.map((x) => x.h)); realE.push(en); realS.push(sa);
         rs += en - sa; te = [te[0] + F.ent[i], te[1] + en, te[2] + F.sal[i], te[3] + sa];
         const pe = F.ent[i] ? en / F.ent[i] : null;
-        filas.push({ valores: [etiquetaPeriodo(p, i), r2(F.ent[i]), r2(en), r2(en - F.ent[i]), r2(F.sal[i]), r2(sa), r2(sa - F.sal[i]), r2(F.fin[i]), r2(rs), `§${b > f.fecha ? '' : semaforo('INGRESO', pe)}`] });
+        dReal.push({ valores: [etiquetaPeriodo(p, i), r2(F.ent[i]), r2(en), r2(F.sal[i]), r2(sa), r2(rs)], det: dPer(i, a, b) });
+        filas.push({ det: dPer(i, a, b), valores: [etiquetaPeriodo(p, i), r2(F.ent[i]), r2(en), r2(en - F.ent[i]), r2(F.sal[i]), r2(sa), r2(sa - F.sal[i]), r2(F.fin[i]), r2(rs), `§${b > f.fecha ? '' : semaforo('INGRESO', pe)}`] });
       });
-      filas.push({ valores: ['Total', r2(te[0]), r2(te[1]), r2(te[1] - te[0]), r2(te[2]), r2(te[3]), r2(te[3] - te[2]), '', '', ''], tipo: 'total' });
+      const dTot = (titulo) => CT().detTabla(titulo, ['Período', '$Entradas proyectadas', '$Entradas reales', '$Salidas proyectadas', '$Salidas reales', '$Saldo real'], [{ valores: ['Saldo inicial', '', '', '', '', r2(p.saldo_inicial)], tipo: 'nota' }, ...dReal], { total: ['Total', ...te.map(r2), r2(rs)] });
+      filas.push({ valores: ['Total', r2(te[0]), r2(te[1]), r2(te[1] - te[0]), r2(te[2]), r2(te[3]), r2(te[3] - te[2]), '', '', ''], tipo: 'total', det: dTot('Total') });
       return { ...base([`Proyección No. ${p.numero} · ${p.nombre}`, `Escenario ${p.escenario}`, 'Real: movimientos de las cuentas de caja y bancos']), filas,
         columnas: [col('Período', 'texto', 14), col('Entradas proyectadas', 'monto', 15), col('Entradas reales', 'monto', 15), col('Variación', 'monto', 13), col('Salidas proyectadas', 'monto', 15), col('Salidas reales', 'monto', 15), col('Variación', 'monto', 13), col('Saldo proyectado', 'monto', 15), col('Saldo real', 'monto', 15), col('', 'texto', 4)],
-        kpis: [['Entradas: real / proyectado', te[0] ? `${((te[1] / te[0]) * 100).toFixed(1)} %` : '—'], ['Salidas: real / proyectado', te[2] ? `${((te[3] / te[2]) * 100).toFixed(1)} %` : '—'], ['Saldo final proyectado', q(F.fin[F.fin.length - 1])], ['Saldo real', q(rs)]],
+        kpis: [['Entradas: real / proyectado', te[0] ? `${((te[1] / te[0]) * 100).toFixed(1)} %` : '—', '', dTot('Entradas: real / proyectado')], ['Salidas: real / proyectado', te[2] ? `${((te[3] / te[2]) * 100).toFixed(1)} %` : '—', '', dTot('Salidas: real / proyectado')], ['Saldo final proyectado', q(F.fin[F.fin.length - 1]), '', dF.flujo('Saldo final proyectado')], ['Saldo real', q(rs), '', dTot('Saldo real')]],
         graficas: [G().columnas('Entradas proyectadas vs. reales (Q)', F.per.map((k, i) => etiquetaPeriodo(p, i)), [{ nombre: 'Proyectado', color: G().COLORES.AZUL, valores: F.ent }, { nombre: 'Real', color: G().COLORES.VERDE, valores: realE }]), G().columnas('Salidas proyectadas vs. reales (Q)', F.per.map((k, i) => etiquetaPeriodo(p, i)), [{ nombre: 'Proyectado', color: G().COLORES.AZUL, valores: F.sal }, { nombre: 'Real', color: G().COLORES.NARANJA, valores: realS }])] };
     }
     function pintar() {
       const c = cfg;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">${esc(c.titulo)} · ${esc(c.parametros.slice(0, 3).join(' · '))}</div>
-        ${c.kpis?.length ? `<div class="ec-kpis">${c.kpis.map(([t, v, cls]) => kpi(t, v, cls)).join('')}</div>` : ''}
+        ${c.kpis?.length ? `<div class="ec-kpis">${c.kpis.map(([t, v, cls, d]) => kpi(t, v, cls, d)).join('')}</div>` : ''}
         ${id === 'estado-flujo-efectivo' ? '<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Método indirecto (NIC 7): parte del resultado del período y suma las variaciones del balance; operación = capital de trabajo, inversión = activo no corriente, financiamiento = pasivo no corriente y patrimonio. El efectivo final se compara con el saldo de caja y bancos.</p>' : ''}
         ${tablaReporte(c, f.graficas)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);

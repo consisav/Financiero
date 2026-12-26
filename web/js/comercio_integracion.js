@@ -16,7 +16,7 @@
   const q = (n) => `Q ${fmt.monto(n)}`;
   const pct = (n) => `${(num(n) * 100).toFixed(1)} %`;
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '', title = '') => `<div class="ec-kpi ${cls}" ${title ? `title="${esc(title)}"` : ''}><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', title = '', det = null) => `<div class="ec-kpi ${cls}" ${title ? `title="${esc(title)}"${window.DETALLE.attr(det).replace(/ title="[^"]*"/, '')}` : window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const dia = (d) => (d ? fmt.fechaDia(String(d).slice(0, 10)) : '—');
   const yo = () => String(window.FIN.perfil?.()?.usuario || window.FIN.perfil?.()?.nombre || '').toUpperCase() || null;
   const ico = (i) => `<i class="ti ${i}" aria-hidden="true"></i>`;
@@ -26,6 +26,20 @@
   // Tabla de detalle sencilla.
   const mini = (cab, filas, pie = '', clase = '') => `<div class="cxi-tabla ${clase}"><table><thead><tr>${cab.map((h) => `<th class="${h.n ? 'num' : ''}">${h.t}</th>`).join('')}</tr></thead><tbody>${filas.join('') || `<tr><td colspan="${cab.length}" class="tk-vacio">Sin información.</td></tr>`}</tbody>${pie ? `<tfoot>${pie}</tfoot>` : ''}</table></div>`;
   const td = (v, n = false, cls = '') => `<td class="${n ? 'num' : ''} ${cls}">${v}</td>`;
+
+  // ---------- Detalle de los valores (detalle.js) ----------
+  const dcol = (t, tipo) => window.DETALLE.col(t, tipo);
+  // Líneas de pólizas: cantidad y costo, cada una a su póliza.
+  const detLineas = (titulo, ls, ps, B) => (ls.length ? () => ({ titulo, columnas: [dcol('Póliza'), dcol('Producto'), dcol('Cantidad', 'numero'), dcol('Costo Q', 'monto')], total: [`Total (${ls.length})`, '', r2(sum(ls.map((l) => l.cantidad))), r2(sum(ls.map((l) => l.costo_total_q)))],
+    filas: ls.map((l) => ({ valores: [String(ps.find((p) => p.id === l.poliza_id)?.numero ?? ''), nomProd(B, l.producto_id) || l.descripcion, num(l.cantidad), r2(l.costo_total_q)], det: X().detPoliza(l.poliza_id) })) }) : null);
+  // Resultado de una exportación: de la venta a la utilidad, con la mercadería y los gastos que lo forman.
+  const detResultado = (x, d, B) => () => { const r = resultado(x, d, B), doc = X().detExportacion(x.id);
+    return { titulo: `Resultado de la exportación No. ${x.numero}`, sub: [fmt.fechaDia(x.fecha), x.cliente_nombre, x.pais_destino, x.estado].filter(Boolean).join(' · '), nota: r.estimado ? 'La mercadería sin costear se estima con el costo actual del producto.' : '',
+      secciones: [{ titulo: 'De la venta a la utilidad', columnas: [dcol('Concepto'), dcol('Monto Q', 'monto')], filas: [['Valor exportado', r.venta], ['Costo de la mercadería', -r.costo], ['Gastos de exportación', -r.gastos], ['Flete y seguro a cargo', -r.flete]].filter((v, i) => !i || v[1]).map(([t, v]) => ({ valores: [t, r2(v)], det: doc })), total: ['Utilidad', r.util] },
+        { titulo: 'Mercadería al costo', columnas: [dcol('Producto'), dcol('Cantidad', 'numero'), dcol('Costo Q', 'monto')], filas: r.ls.map((l) => ({ valores: [nomProd(B, l.producto_id) || l.descripcion, num(l.cantidad), r2(r.costoL(l))], det: doc })), total: ['Total', r2(sum(r.ls.map((l) => l.cantidad))), r.costo] },
+        { titulo: 'Gastos', columnas: [dcol('Fecha'), dcol('Tipo'), dcol('Proveedor'), dcol('Documento'), dcol('Monto Q', 'monto')], filas: r.gs.map((g) => ({ valores: [fmt.fechaDia(g.fecha), g.tipo, g.proveedor || '', g.documento || '', r2(g.monto_q)] })), total: true }] }; };
+  const detResultados = (titulo, xs, d, B) => (xs.length ? () => ({ titulo, columnas: [dcol('Exportación'), dcol('Fecha'), dcol('Cliente'), dcol('Destino'), dcol('Valor Q', 'monto'), dcol('Mercadería Q', 'monto'), dcol('Gastos y fletes Q', 'monto'), dcol('Costo total Q', 'monto'), dcol('Utilidad Q', 'monto')], total: true,
+    filas: xs.map((x) => { const r = resultado(x, d, B); return { valores: [String(x.numero), fmt.fechaDia(x.fecha), x.cliente_nombre, x.pais_destino, r2(r.venta), r.costo, r2(r.gastos + r.flete), r2(r.costo + r.gastos + r.flete), r.util], det: detResultado(x, d, B) }; }) }) : null);
 
   // Cuentas de integración (Contabilidad › Cuentas de integración) con sus alternativas.
   const CLAVES = {
@@ -95,7 +109,7 @@
     const d = r2(sum(lineas.map((l) => l.debe))), h = r2(sum(lineas.map((l) => l.haber)));
     const ok = Math.abs(d - h) < 0.005, faltan = lineas.filter((l) => !l.cuenta);
     if (gen) {
-      return `<div class="cxi-part cxi-hecha"><b>${ico('ti-circle-check')} Partida No. ${gen.numero ?? gen.id} · ${String(gen.mes).padStart(2, '0')}/${gen.anio}</b><span>Generada y aprobada en contabilidad.</span>
+      return `<div class="cxi-part cxi-hecha"><b${window.DETALLE.attr(window.DETALLE.doc.partida(gen.id))}>${ico('ti-circle-check')} Partida No. ${gen.numero ?? gen.id} · ${String(gen.mes).padStart(2, '0')}/${gen.anio}</b><span>Generada y aprobada en contabilidad.</span>
         ${ctx.admin ? `<button type="button" class="boton secundario-sm rp-peligro" data-acc="anular-partida" data-id="${gen.id}">${ico('ti-ban')} Anular partida</button>` : ''}</div>
         ${mini([{ t: 'Cuenta' }, { t: 'Concepto' }, { t: 'Debe', n: 1 }, { t: 'Haber', n: 1 }], lineas.map((l) => `<tr><td>${esc(l.cuenta)} <small>${esc(C.nombre.get(l.cuenta) || '')}</small></td><td>${esc(l.concepto)}</td>${td(l.debe ? fmt.monto(l.debe) : '', 1)}${td(l.haber ? fmt.monto(l.haber) : '', 1)}</tr>`), `<tr><td colspan="2">Totales</td>${td(fmt.monto(d), 1)}${td(fmt.monto(h), 1)}</tr>`)}
         <p class="cxi-nota">La partida muestra las cuentas con que se propone hoy; la registrada está en Contabilidad › Partidas.</p>`;
@@ -143,9 +157,9 @@
     ids: (st) => st.d.ps.filter((p) => st.f.ver === 'TODAS' || (st.f.ver === 'INGRESADAS' ? p.estado === 'INGRESADA' : p.estado === 'LIQUIDADA')).map((p) => p.id),
     kpis(ctx, st) {
       const { ps, ls } = st.d, por = ps.filter((p) => p.estado === 'LIQUIDADA'), ing = ps.filter((p) => p.estado === 'INGRESADA');
-      const sinProd = ls.filter((l) => !l.producto_id && por.some((p) => p.id === l.poliza_id)).length;
-      return kpi('Por ingresar', `${por.length} · ${q(sum(por.map((p) => p.costo_total_q)))}`) + kpi('Ingresadas en el año', `${ing.length} · ${q(sum(ing.map((p) => p.costo_total_q)))}`, 'ec-fin')
-        + kpi('Líneas sin producto', sinProd, sinProd ? 'cxi-alerta' : '') + kpi('Unidades ingresadas', fmt.monto(sum(ls.filter((l) => ing.some((p) => p.id === l.poliza_id) && l.producto_id).map((l) => l.cantidad))).replace('.00', ''));
+      const lsSin = ls.filter((l) => !l.producto_id && por.some((p) => p.id === l.poliza_id)), sinProd = lsSin.length, lsIng = ls.filter((l) => ing.some((p) => p.id === l.poliza_id) && l.producto_id);
+      return kpi('Por ingresar', `${por.length} · ${q(sum(por.map((p) => p.costo_total_q)))}`, '', '', X().detPolizas('Por ingresar', por)) + kpi('Ingresadas en el año', `${ing.length} · ${q(sum(ing.map((p) => p.costo_total_q)))}`, 'ec-fin', '', X().detPolizas('Ingresadas en el año', ing))
+        + kpi('Líneas sin producto', sinProd, sinProd ? 'cxi-alerta' : '', '', detLineas('Líneas sin producto', lsSin, ps, st.B)) + kpi('Unidades ingresadas', fmt.monto(sum(lsIng.map((l) => l.cantidad))).replace('.00', ''), '', '', detLineas('Unidades ingresadas', lsIng, ps, st.B));
     },
     lista(ctx, st) {
       const { ps, ls } = st.d, B = st.B, ids = this.ids(st);
@@ -221,6 +235,20 @@
       .gte('facturas_venta.fecha_emision', `${f.desde}T00:00:00-06:00`).lte('facturas_venta.fecha_emision', `${f.hasta}T23:59:59.999-06:00`));
   }
   const neto = (v) => (v.facturas_venta?.exento_iva ? num(v.total) : num(v.total) / 1.12);
+  // Un producto importado: las pólizas que forman su costo promedio y las facturas del período. Lista: los productos.
+  const detProdImp = (ctx, f, x) => async () => {
+    const vs = await X().leerTodo(() => ctx.sb.from('factura_venta_lineas').select('id, cantidad, total, facturas_venta!inner(id, numero, serie, numero_dte, nombre, localidad_id, estado, fecha_emision, exento_iva)').eq('producto_id', x.id).eq('facturas_venta.localidad_id', ctx.sel.loc).neq('facturas_venta.estado', 'ANULADA')
+      .gte('facturas_venta.fecha_emision', `${f.desde}T00:00:00-06:00`).lte('facturas_venta.fecha_emision', `${f.hasta}T23:59:59.999-06:00`).order('id'));
+    const ls = await X().leerTodo(() => ctx.sb.from('com_poliza_lineas').select('id, poliza_id, cantidad, costo_total_q, com_polizas!inner(numero, fecha, proveedor_nombre, estado, localidad_id)').eq('producto_id', x.id).eq('com_polizas.localidad_id', ctx.sel.loc).eq('com_polizas.estado', 'INGRESADA').order('id'));
+    return { titulo: x.nombre, sub: `Costo unitario promedio ${q(x.cu)}`, nota: 'El costo de lo vendido es la cantidad de cada factura por el costo unitario promedio de las pólizas ingresadas.', secciones: [
+      { titulo: 'Ventas del período', columnas: [dcol('Factura'), dcol('Fecha'), dcol('Cliente'), dcol('Cantidad', 'numero'), dcol('Venta neta Q', 'monto'), dcol('Costo Q', 'monto'), dcol('Utilidad Q', 'monto')], total: [`Total (${vs.length})`, '', '', r2(x.cantV), r2(x.neto), r2(x.cv), r2(x.ut)],
+        filas: vs.map((v) => { const F = v.facturas_venta, c = num(v.cantidad) * x.cu; return { valores: [[F.serie, F.numero_dte || F.numero].filter(Boolean).join(' '), fmt.fechaDia(F.fecha_emision), F.nombre || '', num(v.cantidad), r2(neto(v)), r2(c), r2(neto(v) - c)], det: window.DETALLE.doc.venta(F.id) }; }) },
+      { titulo: 'Pólizas ingresadas', columnas: [dcol('Póliza'), dcol('Fecha'), dcol('Proveedor'), dcol('Cantidad', 'numero'), dcol('Costo Q', 'monto')], total: [`Total (${ls.length})`, '', '', r2(sum(ls.map((l) => l.cantidad))), r2(sum(ls.map((l) => l.costo_total_q)))],
+        filas: ls.map((l) => ({ valores: [String(l.com_polizas.numero), fmt.fechaDia(l.com_polizas.fecha), l.com_polizas.proveedor_nombre || '', num(l.cantidad), r2(l.costo_total_q)], det: X().detPoliza(l.poliza_id) })) }] };
+  };
+  const detProdsImp = (ctx, f, titulo, F) => { const n = sum(F.map((x) => x.neto)), c = sum(F.map((x) => x.cv));
+    return F.length ? () => ({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, columnas: [dcol('Producto'), dcol('Importado', 'numero'), dcol('Vendido', 'numero'), dcol('Ventas netas Q', 'monto'), dcol('Costo vendido Q', 'monto'), dcol('Utilidad Q', 'monto')], total: [`Total (${F.length})`, r2(sum(F.map((x) => x.cantImp))), r2(sum(F.map((x) => x.cantV))), r2(n), r2(c), r2(n - c)],
+      filas: F.map((x) => ({ valores: [x.nombre, r2(x.cantImp), r2(x.cantV), r2(x.neto), r2(x.cv), r2(x.ut)], det: detProdImp(ctx, f, x) })) }) : null; };
   window.PANTALLAS['com-imp-rentabilidad'] = (cont) => bandeja(cont, {
     titulo: 'Rentabilidad de importaciones', icono: 'ti-chart-arrows-vertical', grupo: 'Import. y export. · Procesos · Importaciones', soloLista: true, graficas: true,
     f0: () => ({ desde: `${new Date().getFullYear()}-01-01`, hasta: fmt.hoy(), graficas: true }),
@@ -240,16 +268,17 @@
     ids: () => [],
     kpis(ctx, st) {
       const F = st.d.filas, n = sum(F.map((x) => x.neto)), c = sum(F.map((x) => x.cv)), u = n - c;
-      return kpi('Productos importados', F.length) + kpi('Ventas netas Q', fmt.monto(n)) + kpi('Costo de lo vendido Q', fmt.monto(c)) + kpi('Utilidad bruta Q', fmt.monto(u), 'ec-fin') + kpi('Margen', n ? pct(u / n) : '—')
-        + kpi('Con pérdida', F.filter((x) => x.ut < 0).length, F.some((x) => x.ut < 0) ? 'cxi-alerta' : '') + kpi('Sin ventas', F.filter((x) => !x.cantV).length);
+      const dP = (t, xs = F) => detProdsImp(ctx, st.f, t, xs);
+      return kpi('Productos importados', F.length, '', '', dP('Productos importados')) + kpi('Ventas netas Q', fmt.monto(n), '', '', dP('Ventas netas')) + kpi('Costo de lo vendido Q', fmt.monto(c), '', '', dP('Costo de lo vendido')) + kpi('Utilidad bruta Q', fmt.monto(u), 'ec-fin', '', dP('Utilidad bruta')) + kpi('Margen', n ? pct(u / n) : '—')
+        + kpi('Con pérdida', F.filter((x) => x.ut < 0).length, F.some((x) => x.ut < 0) ? 'cxi-alerta' : '', '', dP('Con pérdida', F.filter((x) => x.ut < 0))) + kpi('Sin ventas', F.filter((x) => !x.cantV).length, '', '', dP('Sin ventas', F.filter((x) => !x.cantV)));
     },
     lista(ctx, st) {
       const F = st.d.filas, n = sum(F.map((x) => x.neto)), c = sum(F.map((x) => x.cv));
       const top = F.filter((x) => x.neto).slice(0, 10);
       return { titulo: 'Rentabilidad de productos importados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Rentabilidad', archivo: `rentabilidad_importaciones_${st.f.desde}_${st.f.hasta}`, parametros: params(ctx, [`Ventas del ${fmt.fechaDia(st.f.desde)} al ${fmt.fechaDia(st.f.hasta)}`, 'Costo: promedio de las pólizas ingresadas']),
         columnas: [col('Producto', 'texto', 34), col('Última póliza', 'texto', 12), col('Importado', 'numero', 10), col('Costo unit. Q', 'monto', 12), col('Vendido', 'numero', 10), col('Precio prom. Q', 'monto', 12), col('Ventas netas Q', 'monto', 14), col('Costo vendido Q', 'monto', 14), col('Utilidad Q', 'monto', 14), col('Margen', 'porcentaje', 9), col('Recargo s/costo', 'porcentaje', 10)],
-        filas: [...F.map((x) => ({ valores: [x.nombre, x.ult ? `${x.ult.numero} · ${fmt.fechaDia(x.ult.fecha)}` : '', r2(x.cantImp), r4(x.cu), r2(x.cantV), r2(x.precio), r2(x.neto), r2(x.cv), r2(x.ut), x.margen, x.recargo], attr: x.ut < 0 ? 'class="cxi-neg"' : '' })),
-          { valores: ['Total', '', r2(sum(F.map((x) => x.cantImp))), '', r2(sum(F.map((x) => x.cantV))), '', r2(n), r2(c), r2(n - c), n ? (n - c) / n : 0, ''], tipo: 'total' }],
+        filas: [...F.map((x) => ({ valores: [x.nombre, x.ult ? `${x.ult.numero} · ${fmt.fechaDia(x.ult.fecha)}` : '', r2(x.cantImp), r4(x.cu), r2(x.cantV), r2(x.precio), r2(x.neto), r2(x.cv), r2(x.ut), x.margen, x.recargo], attr: x.ut < 0 ? 'data-neg' : '', det: detProdImp(ctx, st.f, x) })),
+          { valores: ['Total', '', r2(sum(F.map((x) => x.cantImp))), '', r2(sum(F.map((x) => x.cantV))), '', r2(n), r2(c), r2(n - c), n ? (n - c) / n : 0, ''], tipo: 'total', det: detProdsImp(ctx, st.f, 'Rentabilidad de productos importados', F) }],
         graficas: top.length ? [window.GRAFICAS.barras('Utilidad bruta por producto importado (Q, 10 mayores)', top.map((x) => ({ etiqueta: x.nombre.split(' — ')[0].slice(0, 34), valor: x.ut, texto: q(x.ut) })))] : [] };
     }
   });
@@ -305,8 +334,8 @@
     ids: (st) => st.d.ps.filter((p) => st.f.ver === 'TODAS' || (st.f.ver === 'CONTABILIZADAS') === st.d.gen.has(p.id)).map((p) => p.id),
     kpis(ctx, st) {
       const { ps, gen } = st.d, pen = ps.filter((p) => !gen.has(p.id)), con = ps.filter((p) => gen.has(p.id));
-      return kpi('Pendientes de contabilizar', `${pen.length} · ${q(sum(pen.map((p) => p.costo_total_q)))}`, pen.length ? 'cxi-alerta' : '') + kpi('Contabilizadas', `${con.length} · ${q(sum(con.map((p) => p.costo_total_q)))}`, 'ec-fin')
-        + kpi('IVA importación (crédito)', q(sum(ps.map((p) => p.iva_q)))) + kpi('DAI del año', q(sum(ps.map((p) => p.dai_q))));
+      return kpi('Pendientes de contabilizar', `${pen.length} · ${q(sum(pen.map((p) => p.costo_total_q)))}`, pen.length ? 'cxi-alerta' : '', '', X().detPolizas('Pendientes de contabilizar', pen)) + kpi('Contabilizadas', `${con.length} · ${q(sum(con.map((p) => p.costo_total_q)))}`, 'ec-fin', '', X().detPolizas('Contabilizadas', con))
+        + kpi('IVA importación (crédito)', q(sum(ps.map((p) => p.iva_q))), '', '', X().detPolizas('IVA importación (crédito)', ps)) + kpi('DAI del año', q(sum(ps.map((p) => p.dai_q))), '', '', X().detPolizas('DAI del año', ps));
     },
     lista(ctx, st) {
       const { ps, gen } = st.d, ids = this.ids(st);
@@ -370,7 +399,8 @@
     ids(st) { st.ids = st.d.xs.filter((x) => st.f.ver === 'TODAS' || (st.f.ver === 'COSTEADAS') === !!x.costeada_en).map((x) => x.id); return st.ids; },
     kpis(ctx, st) {
       const R = st.d.xs.map((x) => resultado(x, st.d, st.B)), v = sum(R.map((r) => r.venta)), u = sum(R.map((r) => r.util));
-      return kpi('Exportaciones', st.d.xs.length) + kpi('Valor exportado Q', fmt.monto(v)) + kpi('Costo total Q', fmt.monto(sum(R.map((r) => r.costo + r.gastos + r.flete)))) + kpi('Utilidad Q', fmt.monto(u), 'ec-fin') + kpi('Margen', v ? pct(u / v) : '—') + kpi('Sin costear', st.d.xs.filter((x) => !x.costeada_en).length, st.d.xs.some((x) => !x.costeada_en) ? 'cxi-alerta' : '');
+      const dR = (t, xs = st.d.xs) => detResultados(t, xs, st.d, st.B);
+      return kpi('Exportaciones', st.d.xs.length, '', '', dR('Exportaciones')) + kpi('Valor exportado Q', fmt.monto(v), '', '', dR('Valor exportado')) + kpi('Costo total Q', fmt.monto(sum(R.map((r) => r.costo + r.gastos + r.flete))), '', '', dR('Costo total')) + kpi('Utilidad Q', fmt.monto(u), 'ec-fin', '', dR('Utilidad')) + kpi('Margen', v ? pct(u / v) : '—') + kpi('Sin costear', st.d.xs.filter((x) => !x.costeada_en).length, st.d.xs.some((x) => !x.costeada_en) ? 'cxi-alerta' : '', '', dR('Sin costear', st.d.xs.filter((x) => !x.costeada_en)));
     },
     lista(ctx, st) { this.ids(st); return listaExp(ctx, st, 'Costeo de exportaciones', `costeo_exportaciones_${st.f.anio}`, [col('Costo Q', 'monto', 14), col('Utilidad Q', 'monto', 14), col('Costeo', 'texto', 11)], (x) => { const r = resultado(x, st.d, st.B); return [r2(r.costo + r.gastos + r.flete), r.util, x.costeada_en ? 'Guardado' : 'Pendiente']; }); },
     detalle(ctx, st) {
@@ -380,7 +410,7 @@
           <td class="num">${ed && !fijo ? `<input type="number" step="0.0001" min="0" class="cxi-num" name="cu${i}" data-l="${l.id}" value="${r4(cu)}">` : fmt.monto(cu)}</td>${td(fmt.monto(num(l.cantidad) * cu), 1)}</tr>`; });
       const gas = r.gs.map((g) => `<tr><td>${esc(g.tipo)}</td><td>${esc(g.proveedor || '')}</td><td>${esc(g.documento || '')}</td>${td(fmt.monto(g.monto_q), 1)}${td(fmt.monto(g.iva_q), 1)}<td>${ed ? `<button type="button" class="icono-boton" data-acc="quitar-gasto" data-id="${g.id}" title="Quitar el gasto" aria-label="Quitar el gasto">${ico('ti-trash')}</button>` : ''}</td></tr>`);
       return `${cabExp(x, `<span><small>Valor</small>${q(r.venta)}</span>`)}
-        <div class="ec-kpis cxi-mini">${kpi('Mercadería', q(r.costo), '', r.estimado ? 'Estimado con el costo actual del producto' : '')}${kpi('Gastos', q(r.gastos))}${kpi('Flete y seguro a cargo', q(r.flete))}${kpi('Utilidad', q(r.util), r.util < 0 ? 'cxi-alerta' : 'ec-fin')}${kpi('Margen', pct(r.margen))}</div>
+        <div class="ec-kpis cxi-mini">${kpi('Mercadería', q(r.costo), '', r.estimado ? 'Estimado con el costo actual del producto' : '', detResultado(x, st.d, B))}${kpi('Gastos', q(r.gastos), '', '', r.gs.length ? detResultado(x, st.d, B) : null)}${kpi('Flete y seguro a cargo', q(r.flete))}${kpi('Utilidad', q(r.util), r.util < 0 ? 'cxi-alerta' : 'ec-fin', '', detResultado(x, st.d, B))}${kpi('Margen', pct(r.margen))}</div>
         <form class="cxi-costeo" novalidate><b class="cxi-sub">Mercadería ${fijo ? '<small>(costo fijado por la salida de bodega)</small>' : ''}</b>
         ${mini([{ t: '#' }, { t: 'Producto' }, { t: 'Cantidad', n: 1 }, { t: 'Venta Q', n: 1 }, { t: 'Costo unit. Q', n: 1 }, { t: 'Costo Q', n: 1 }], lin, `<tr><td colspan="3">Total</td>${td(fmt.monto(r.venta), 1)}<td></td>${td(fmt.monto(r.costo), 1)}</tr>`)}
         <div class="cxi-fila"><label class="campo"><span>Flete y seguro a cargo del exportador (Q)</span><input type="number" step="0.01" min="0" name="flete" value="${r2(r.flete)}" ${ed ? '' : 'disabled'} title="${r.vendedorPaga ? 'El Incoterm pone el flete a cargo del vendedor' : 'Con este Incoterm el flete lo paga el comprador'}"></label>
@@ -428,8 +458,9 @@
     ids(st) { st.ids = st.d.xs.filter((x) => st.f.ver === 'TODAS' || (st.f.ver === 'CON SALIDA') === !!x.inventario_en).map((x) => x.id); return st.ids; },
     kpis(ctx, st) {
       const xs = st.d.xs, por = xs.filter((x) => !x.inventario_en), con = xs.filter((x) => x.inventario_en);
-      const sinProd = st.d.ls.filter((l) => !l.producto_id && por.some((x) => x.id === l.exportacion_id)).length;
-      return kpi('Por salir de bodega', por.length, por.length ? 'cxi-alerta' : '') + kpi('Con salida', con.length, 'ec-fin') + kpi('Costo de lo exportado Q', fmt.monto(sum(con.map((x) => x.costo_q)))) + kpi('Líneas sin producto', sinProd, sinProd ? 'cxi-alerta' : '');
+      const lsSin = st.d.ls.filter((l) => !l.producto_id && por.some((x) => x.id === l.exportacion_id)), sinProd = lsSin.length, dE = X().detExportaciones;
+      return kpi('Por salir de bodega', por.length, por.length ? 'cxi-alerta' : '', '', dE('Por salir de bodega', por)) + kpi('Con salida', con.length, 'ec-fin', '', dE('Con salida', con)) + kpi('Costo de lo exportado Q', fmt.monto(sum(con.map((x) => x.costo_q))), '', '', dE('Costo de lo exportado', con))
+        + kpi('Líneas sin producto', sinProd, sinProd ? 'cxi-alerta' : '', '', sinProd ? () => ({ titulo: 'Líneas sin producto', columnas: [dcol('Exportación'), dcol('Descripción'), dcol('Cantidad', 'numero')], total: [`Total (${sinProd})`, '', r2(sum(lsSin.map((l) => l.cantidad)))], filas: lsSin.map((l) => ({ valores: [String(xs.find((x) => x.id === l.exportacion_id)?.numero ?? ''), l.descripcion, num(l.cantidad)], det: X().detExportacion(l.exportacion_id) })) }) : null);
     },
     lista(ctx, st) { this.ids(st); return listaExp(ctx, st, 'Exportaciones: salida de bodega', `exportaciones_inventario_${st.f.anio}`, [col('Bodega', 'texto', 16), col('Salida', 'texto', 12)], (x) => [st.B.bodegas.find((b) => b.id === x.bodega_id)?.nombre || '—', x.inventario_en ? fmt.fechaDia(String(x.inventario_en).slice(0, 10)) : 'Pendiente']); },
     detalle(ctx, st) {
@@ -471,23 +502,34 @@
     ids: () => [],
     grupos(st) {
       const d = st.d, B = st.B, m = new Map();
-      const add = (k, nombre, v, c, g, est, n = 1) => { const a = m.get(k) || { nombre, venta: 0, costo: 0, gastos: 0, est: false, n: 0 }; a.venta += v; a.costo += c; a.gastos += g; a.est = a.est || est; a.n += n; m.set(k, a); };
+      const add = (k, nombre, v, c, g, est, n, x) => { const a = m.get(k) || { nombre, venta: 0, costo: 0, gastos: 0, est: false, n: 0, xs: [] }; a.xs.push({ x, v, c, g }); a.venta += v; a.costo += c; a.gastos += g; a.est = a.est || est; a.n += n; m.set(k, a); };
       d.xs.forEach((x) => { const r = resultado(x, d, B);
-        if (st.f.por === 'PRODUCTO') { const tv = sum(r.ls.map((l) => l.valor)) || 1; r.ls.forEach((l) => { const sh = num(l.valor) / tv; add(l.producto_id || `d${l.descripcion}`, nomProd(B, l.producto_id) || l.descripcion, r.venta * sh, r.costoL(l), (r.gastos + r.flete) * sh, !(num(l.costo_q) > 0), 0); }); }
-        else { const k = st.f.por === 'PAÍS' ? x.pais_destino : st.f.por === 'CLIENTE' ? x.cliente_nombre : x.id; add(k, st.f.por === 'EXPORTACIÓN' ? `No. ${x.numero} · ${x.cliente_nombre} · ${x.pais_destino}` : k, r.venta, r.costo, r.gastos + r.flete, r.estimado); }
+        if (st.f.por === 'PRODUCTO') { const tv = sum(r.ls.map((l) => l.valor)) || 1; r.ls.forEach((l) => { const sh = num(l.valor) / tv; add(l.producto_id || `d${l.descripcion}`, nomProd(B, l.producto_id) || l.descripcion, r.venta * sh, r.costoL(l), (r.gastos + r.flete) * sh, !(num(l.costo_q) > 0), 0, x); }); }
+        else { const k = st.f.por === 'PAÍS' ? x.pais_destino : st.f.por === 'CLIENTE' ? x.cliente_nombre : x.id; add(k, st.f.por === 'EXPORTACIÓN' ? `No. ${x.numero} · ${x.cliente_nombre} · ${x.pais_destino}` : k, r.venta, r.costo, r.gastos + r.flete, r.estimado, 1, x); }
       });
       return [...m.values()].map((a) => ({ ...a, util: a.venta - a.costo - a.gastos, margen: a.venta ? (a.venta - a.costo - a.gastos) / a.venta : 0 })).sort((a, b) => b.util - a.util);
     },
+    // Detalle de un grupo: sus exportaciones (la parte del producto, si se agrupa por producto) y el del total: los grupos.
+    detGrupo(st, a) {
+      if (st.f.por === 'EXPORTACIÓN') return detResultado(a.xs[0].x, st.d, st.B);
+      return () => ({ titulo: a.nombre, nota: st.f.por === 'PRODUCTO' ? 'De cada exportación, la parte que corresponde al producto según su valor; la mercadería es el costo de su línea.' : '', columnas: [dcol('Exportación'), dcol('Fecha'), dcol('Cliente'), dcol('Destino'), dcol('Valor Q', 'monto'), dcol('Mercadería Q', 'monto'), dcol('Gastos y fletes Q', 'monto'), dcol('Utilidad Q', 'monto')], total: [`Total (${a.xs.length})`, '', '', '', r2(a.venta), r2(a.costo), r2(a.gastos), r2(a.util)],
+        filas: a.xs.map(({ x, v, c, g }) => ({ valores: [String(x.numero), fmt.fechaDia(x.fecha), x.cliente_nombre, x.pais_destino, r2(v), r2(c), r2(g), r2(v - c - g)], det: detResultado(x, st.d, st.B) })) });
+    },
+    detTodo(st, titulo, G) {
+      if (st.f.por !== 'PRODUCTO') return detResultados(titulo, st.d.xs, st.d, st.B);
+      return G.length ? () => ({ titulo, columnas: [dcol('Producto'), dcol('Valor Q', 'monto'), dcol('Mercadería Q', 'monto'), dcol('Gastos y fletes Q', 'monto'), dcol('Utilidad Q', 'monto')], total: [`Total (${G.length})`, ...['venta', 'costo', 'gastos', 'util'].map((k) => r2(sum(G.map((a) => a[k]))))],
+        filas: G.map((a) => ({ valores: [a.nombre, r2(a.venta), r2(a.costo), r2(a.gastos), r2(a.util)], det: this.detGrupo(st, a) })) }) : null;
+    },
     kpis(ctx, st) {
-      const G = this.grupos(st), v = sum(G.map((x) => x.venta)), u = sum(G.map((x) => x.util));
-      return kpi('Exportaciones', st.d.xs.length) + kpi('Valor exportado Q', fmt.monto(v)) + kpi('Costo mercadería Q', fmt.monto(sum(G.map((x) => x.costo)))) + kpi('Gastos y fletes Q', fmt.monto(sum(G.map((x) => x.gastos)))) + kpi('Utilidad Q', fmt.monto(u), 'ec-fin') + kpi('Margen', v ? pct(u / v) : '—');
+      const G = this.grupos(st), v = sum(G.map((x) => x.venta)), u = sum(G.map((x) => x.util)), dT = (t) => this.detTodo(st, t, G);
+      return kpi('Exportaciones', st.d.xs.length, '', '', detResultados('Exportaciones', st.d.xs, st.d, st.B)) + kpi('Valor exportado Q', fmt.monto(v), '', '', dT('Valor exportado')) + kpi('Costo mercadería Q', fmt.monto(sum(G.map((x) => x.costo))), '', '', dT('Costo de la mercadería')) + kpi('Gastos y fletes Q', fmt.monto(sum(G.map((x) => x.gastos))), '', '', dT('Gastos y fletes')) + kpi('Utilidad Q', fmt.monto(u), 'ec-fin', '', dT('Utilidad')) + kpi('Margen', v ? pct(u / v) : '—');
     },
     lista(ctx, st) {
       const G = this.grupos(st), v = sum(G.map((x) => x.venta)), c = sum(G.map((x) => x.costo)), g = sum(G.map((x) => x.gastos));
       return { titulo: `Rentabilidad de exportaciones por ${st.f.por.toLowerCase()}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Rentabilidad', archivo: `rentabilidad_exportaciones_${st.f.desde}_${st.f.hasta}`, parametros: params(ctx, [`Del ${fmt.fechaDia(st.f.desde)} al ${fmt.fechaDia(st.f.hasta)}`, `Por ${st.f.por.toLowerCase()}`]),
         columnas: [col(st.f.por === 'EXPORTACIÓN' ? 'Exportación' : st.f.por === 'PAÍS' ? 'País de destino' : st.f.por === 'CLIENTE' ? 'Cliente' : 'Producto', 'texto', 40), ...(st.f.por === 'PRODUCTO' ? [] : [col('Exportaciones', 'entero', 10)]), col('Valor exportado Q', 'monto', 15), col('Costo mercadería Q', 'monto', 15), col('Gastos y fletes Q', 'monto', 14), col('Utilidad Q', 'monto', 14), col('Margen', 'porcentaje', 9), col('Participación', 'porcentaje', 10)],
-        filas: [...G.map((x) => ({ valores: [`${x.nombre}${x.est ? ' *' : ''}`, ...(st.f.por === 'PRODUCTO' ? [] : [x.n]), r2(x.venta), r2(x.costo), r2(x.gastos), r2(x.util), x.margen, v ? x.venta / v : 0], attr: x.util < 0 ? 'class="cxi-neg"' : '' })),
-          { valores: ['Total', ...(st.f.por === 'PRODUCTO' ? [] : [st.d.xs.length]), r2(v), r2(c), r2(g), r2(v - c - g), v ? (v - c - g) / v : 0, v ? 1 : 0], tipo: 'total' }],
+        filas: [...G.map((x) => ({ valores: [`${x.nombre}${x.est ? ' *' : ''}`, ...(st.f.por === 'PRODUCTO' ? [] : [x.n]), r2(x.venta), r2(x.costo), r2(x.gastos), r2(x.util), x.margen, v ? x.venta / v : 0], attr: x.util < 0 ? 'data-neg' : '', det: this.detGrupo(st, x) })),
+          { valores: ['Total', ...(st.f.por === 'PRODUCTO' ? [] : [st.d.xs.length]), r2(v), r2(c), r2(g), r2(v - c - g), v ? (v - c - g) / v : 0, v ? 1 : 0], tipo: 'total', det: this.detTodo(st, 'Rentabilidad de exportaciones', G) }],
         graficas: G.length ? [window.GRAFICAS.barras(`Utilidad por ${st.f.por.toLowerCase()} (Q)`, G.slice(0, 12).map((x) => ({ etiqueta: String(x.nombre).split(' — ')[0].slice(0, 34), valor: x.util, texto: q(x.util) })))] : [] };
     }
   });
@@ -515,7 +557,7 @@
     ids(st) { st.ids = st.d.xs.filter((x) => st.f.ver === 'TODAS' || (st.f.ver === 'CONTABILIZADAS') === st.d.gen.has(x.id)).map((x) => x.id); return st.ids; },
     kpis(ctx, st) {
       const { xs, gen } = st.d, pen = xs.filter((x) => !gen.has(x.id)), con = xs.filter((x) => gen.has(x.id));
-      return kpi('Pendientes de contabilizar', `${pen.length} · ${q(sum(pen.map((x) => x.valor_q)))}`, pen.length ? 'cxi-alerta' : '') + kpi('Contabilizadas', `${con.length} · ${q(sum(con.map((x) => x.valor_q)))}`, 'ec-fin') + kpi('Sin salida de bodega', pen.filter((x) => !x.inventario_en).length);
+      return kpi('Pendientes de contabilizar', `${pen.length} · ${q(sum(pen.map((x) => x.valor_q)))}`, pen.length ? 'cxi-alerta' : '', '', X().detExportaciones('Pendientes de contabilizar', pen)) + kpi('Contabilizadas', `${con.length} · ${q(sum(con.map((x) => x.valor_q)))}`, 'ec-fin', '', X().detExportaciones('Contabilizadas', con)) + kpi('Sin salida de bodega', pen.filter((x) => !x.inventario_en).length, '', '', X().detExportaciones('Sin salida de bodega', pen.filter((x) => !x.inventario_en)));
     },
     lista(ctx, st) { this.ids(st); return listaExp(ctx, st, 'Integración contable de exportaciones', `exportaciones_contable_${st.f.anio}`, [col('Partida', 'texto', 14)], (x) => { const g = st.d.gen.get(x.id); return [g ? `No. ${g.numero} · ${String(g.mes).padStart(2, '0')}/${g.anio}` : 'Pendiente']; }); },
     detalle(ctx, st) {

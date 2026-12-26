@@ -6,7 +6,7 @@
   const { esc } = window.UI;
   const { montar, fmt, imprimir } = window.BANCOS;
   const N = window.NOM;
-  const { MES, M3, num, r2, q, sum, col, kpi, G, botonesExp, exportar, tabla, empresaDe, nombre, baseNomina, deptoTxt, leerTodo, faltaScript } = N;
+  const { MES, M3, num, r2, q, sum, col, kpi, G, botonesExp, exportar, tabla, empresaDe, nombre, baseNomina, deptoTxt, leerTodo, faltaScript, dm, detLista, detEmpleados, detPartes, detEmpleado, detLinea, detsPlanilla, planTxt } = N;
   window.PANTALLAS = window.PANTALLAS || {};
   const hoy = new Date();
   const TIPOS = ['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN'];
@@ -45,8 +45,12 @@
   }
   const partirPatronal = (monto, C) => (C.total ? { igss: monto * C.igss / C.total, intecap: monto * C.intecap / C.total, irtra: monto * C.irtra / C.total } : { igss: monto, intecap: 0, irtra: 0 });
 
+  // Detalle de la cuota patronal de una línea, repartida en IGSS, INTECAP e IRTRA.
+  const partirDet = (S) => (l, pct) => { const p = partirPatronal(num(l.igss_patronal), cuotas(S)), b = l.detalle?.afecto_igss; return [['IGSS patronal', pct(p.igss, b), p.igss], ['INTECAP', pct(p.intecap, b), p.intecap], ['IRTRA', pct(p.irtra, b), p.irtra]]; };
+  const detEmp = (S, x, cols) => detEmpleado(S.B, x.ls, partirDet(S), cols);
+
   // Arma filas agrupadas por unidad organizacional (o sin agrupar) con subtotal por grupo y total general.
-  function agrupado(f, S, items, { fila, totales, etiquetaTotal, clave }) {
+  function agrupado(f, S, items, { fila, totales, etiquetaTotal, clave, det }) {
     const B = S.B, out = [];
     const llave = clave || ((x) => x.departamento_id || 0);
     if (f.agrupar === 'NINGUNO') { items.forEach((x) => out.push(fila(x))); }
@@ -55,10 +59,10 @@
       [...g.entries()].sort((a, b) => String(deptoTxt(B, a[0])).localeCompare(String(deptoTxt(B, b[0])))).forEach(([k, xs]) => {
         out.push({ valores: [deptoTxt(B, k) || 'SIN UNIDAD ORGANIZACIONAL'], tipo: 'grupo', combinar: true });
         xs.forEach((x) => out.push(fila(x)));
-        out.push({ valores: totales(xs, `Subtotal ${deptoTxt(B, k) || 'sin unidad'} (${xs.length})`), tipo: 'subtotal' });
+        out.push({ valores: totales(xs, `Subtotal ${deptoTxt(B, k) || 'sin unidad'} (${xs.length})`), tipo: 'subtotal', det: det?.(deptoTxt(B, k) || 'Sin unidad', xs) });
       });
     }
-    if (items.length) out.push({ valores: totales(items, etiquetaTotal || `Total general (${items.length})`), tipo: 'total' });
+    if (items.length) out.push({ valores: totales(items, etiquetaTotal || `Total general (${items.length})`), tipo: 'total', det: det?.('Total general', items) });
     return out;
   }
   function ordenar(f, S, items, monto) {
@@ -156,7 +160,7 @@
       const ps = (c.parametros || []).slice(1);
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico nr-cuerpo">
         <header class="nr-enc"><div class="nr-enc-t"><small>${esc(empresaDe(ctx))}</small><h3>${esc(c.titulo)}</h3><p>${ps.map((x) => `<span>${esc(x)}</span>`).join('')}</p></div>${c.base ? `<div class="nr-base"><i class="ti ti-scale" aria-hidden="true"></i><span>${esc(c.base)}</span></div>` : ''}</header>
-        ${(c.kpis || []).length ? `<div class="ec-kpis nr-kpis">${c.kpis.map(([t, v, k]) => kpi(t, v, k)).join('')}</div>` : ''}
+        ${(c.kpis || []).length ? `<div class="ec-kpis nr-kpis">${c.kpis.map(([t, v, k, d]) => kpi(t, v, k, d)).join('')}</div>` : ''}
         ${S.ajuste ? `<p class="pr-guia nr-aviso nr-ajuste"><i class="ti ti-calendar-search" aria-hidden="true"></i> ${esc(S.ajuste)}</p>` : ''}
         ${c.aviso ? `<p class="pr-guia nr-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(c.aviso)}</p>` : ''}
         ${!c.filas.length && D.planillas !== false ? disponibles() : ''}
@@ -201,13 +205,16 @@
       const items = ordenar(f, S, porEmpleado(ls), (x) => x.liquido);
       const vals = (x, etq, e) => [etq ?? String(e?.codigo ?? ''), etq != null ? '' : nombre(e), etq != null ? '' : S.puesto(e), r2(x.dias), r2(x.salario), r2(x.horas_extra), r2(x.monto_horas_extra), r2(x.bonificacion), r2(num(x.otros_ingresos) + num(x.prestaciones)), r2(x.total_ingresos), r2(x.igss_laboral), r2(x.isr), r2(x.prestamos), r2(x.otros_descuentos), r2(x.total_descuentos), r2(x.liquido)];
       const suma = (xs) => { const t = {}; CAMPOS.forEach((k) => { t[k] = sum(xs.map((x) => x[k])); }); return t; };
-      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals(x, null, S.emp(x.empleado_id)) }), totales: (xs, etq) => vals(suma(xs), etq) });
       const T = suma(items), pat = partirPatronal(T.igss_patronal, C);
       const pl = S.sel.length === 1 ? periodoTxt(S.sel[0]) : `${S.sel.length} planilla(s) de ${MES[f.mes - 1]} ${f.anio}${f.tipo ? ` · ${f.tipo}` : ''}`;
+      const det = (x) => detEmp(S, x), D = detsPlanilla(S.B, items, pl, det);
+      const dPat = [['IGSS', 'igss'], ['INTECAP', 'intecap'], ['IRTRA', 'irtra']].map(([t, k]) => [t, `${C[k]} %`, pat[k], detEmpleados(S.B, t, items.filter((x) => num(x.igss_patronal)), [dm('Sueldo afecto', 'afecto_igss'), ['Cuota', 'monto', (x) => partirPatronal(num(x.igss_patronal), C)[k]]], { sub: pl, det })]);
+      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals(x, null, S.emp(x.empleado_id)), det: det(x) }), totales: (xs, etq) => vals(suma(xs), etq), det: D.tot });
       return {
         titulo: 'Planilla del período', parametros: S.params([`Período: ${pl}`, ...(S.sel.length === 1 && S.sel[0].fecha_pago ? [`Fecha de pago: ${fmt.fechaDia(S.sel[0].fecha_pago)}`] : [])]),
         base: 'Código de Trabajo, arts. 88 a 102 · Decreto 37-2001 · Acuerdo 1118 IGSS',
-        kpis: [['Empleados', items.length], ['Total devengado', q(T.total_ingresos)], ['Total descuentos', q(T.total_descuentos), 'pc-rojo'], ['Líquido a pagar', q(T.liquido), 'ec-fin'], ['Cuota patronal', q(T.igss_patronal)], ['Costo total', q(T.total_ingresos + T.igss_patronal)]],
+        kpis: [['Empleados', items.length, '', D.emp], ['Total devengado', q(T.total_ingresos), '', D.ing], ['Total descuentos', q(T.total_descuentos), 'pc-rojo', D.des], ['Líquido a pagar', q(T.liquido), 'ec-fin', D.liq], ['Cuota patronal', q(T.igss_patronal), '', detPartes('Cuota patronal', dPat, { sub: pl })],
+          ['Costo total', q(T.total_ingresos + T.igss_patronal), '', detEmpleados(S.B, 'Costo total', items, [dm('Ingresos', 'total_ingresos'), dm('Cuota patronal', 'igss_patronal'), ['Costo', 'monto', (x) => num(x.total_ingresos) + num(x.igss_patronal)]], { sub: pl, det })]],
         columnas: [col('Código', 'texto', 7), col('Empleado', 'texto', 28), col('Puesto', 'texto', 18), col('Días', 'numero', 6), col('Salario ordinario', 'monto', 12), col('Horas extra', 'numero', 7), col('Monto extras', 'monto', 11), col('Bonif. incentivo', 'monto', 11), col('Otros ingresos', 'monto', 11), col('Total devengado', 'monto', 13), col('IGSS laboral', 'monto', 11), col('ISR', 'monto', 10), col('Préstamos', 'monto', 10), col('Otros desc.', 'monto', 10), col('Total desc.', 'monto', 12), col('Líquido', 'monto', 13)],
         filas, vacio: S.plas.length ? 'No hay planillas en ese mes con esos parámetros.' : 'No hay planillas en el año con ese estado.',
         firmas: ['Elaboró', 'Revisó', 'Autorizó'],
@@ -234,11 +241,12 @@
       const p = S.sel[0], items = ordenar(f, S, S.filtrar(S.lineas), (x) => x.liquido);
       const vals = (x, etq, e) => [etq ?? String(e?.codigo ?? ''), etq != null ? '' : nombre(e), etq != null ? '' : S.puesto(e), etq != null ? '' : e?.dpi || '', r2(x.dias), r2(x.total_ingresos), r2(x.total_descuentos), r2(x.liquido), etq != null ? '' : e?.forma_pago || '', etq != null ? '' : e?.cuenta_bancaria ? `${e.banco || ''} ${e.cuenta_bancaria}`.trim() : ''];
       const suma = (xs) => { const t = {}; ['dias', 'total_ingresos', 'total_descuentos', 'liquido'].forEach((k) => { t[k] = sum(xs.map((x) => x[k])); }); return t; };
-      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals(x, null, S.emp(x.empleado_id)) }), totales: (xs, etq) => vals(suma(xs), etq) });
+      const det = (x) => detLinea(S.B, x, p, partirDet(S)), D = detsPlanilla(S.B, items, planTxt(p), det);
+      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals(x, null, S.emp(x.empleado_id)), det: det(x) }), totales: (xs, etq) => vals(suma(xs), etq), det: D.tot });
       return {
         titulo: 'Boletas de pago', parametros: S.params([p ? `Planilla: ${periodoTxt(p)}` : 'Sin planilla', ...(p?.fecha_pago ? [`Fecha de pago: ${fmt.fechaDia(p.fecha_pago)}`] : [])]),
         base: 'Código de Trabajo, art. 102 literal c) y art. 92',
-        kpis: [['Boletas', items.length], ['Total devengado', q(sum(items.map((x) => x.total_ingresos)))], ['Total descuentos', q(sum(items.map((x) => x.total_descuentos))), 'pc-rojo'], ['Líquido a pagar', q(sum(items.map((x) => x.liquido))), 'ec-fin']],
+        kpis: [['Boletas', items.length, '', D.emp], ['Total devengado', q(sum(items.map((x) => x.total_ingresos))), '', D.ing], ['Total descuentos', q(sum(items.map((x) => x.total_descuentos))), 'pc-rojo', D.des], ['Líquido a pagar', q(sum(items.map((x) => x.liquido))), 'ec-fin', D.liq]],
         aviso: p ? '«PDF» imprime la boleta individual de cada empleado (dos por hoja, con espacio para la firma de recibido); «Excel» descarga este resumen.' : '',
         columnas: [col('Código', 'texto', 7), col('Empleado', 'texto', 30), col('Puesto', 'texto', 18), col('DPI', 'texto', 15), col('Días', 'numero', 6), col('Devengado', 'monto', 13), col('Descuentos', 'monto', 12), col('Líquido', 'monto', 13), col('Forma de pago', 'texto', 13), col('Banco y cuenta', 'texto', 22)],
         filas, vacio: 'No hay planillas con esos parámetros.', firmas: ['Elaboró', 'Autorizó']
@@ -372,7 +380,16 @@
           r ? r.nit : '', r ? r.ocup || 'FALTA' : '', r ? `${r.cond} · ${r.tiempo}` : '', r ? r.dias : r2(x.dias), r2(x.igss_laboral), r2(pt.igss), r2(pt.intecap), r2(pt.irtra), r2(num(x.igss_laboral) + num(x.igss_patronal))];
       };
       const suma = (xs) => ({ dias: sum(xs.map((x) => porId.get(x.empleado_id)?.dias || 0)), afecto_igss: sum(xs.map((x) => x.afecto_igss)), igss_laboral: sum(xs.map((x) => x.igss_laboral)), igss_patronal: sum(xs.map((x) => x.igss_patronal)) });
-      const filas = agrupado(f, S, items, { fila: (x) => { const r = porId.get(x.empleado_id); return { valores: vals(x), resaltar: !r.afil || !r.ocup }; }, totales: (xs, etq) => vals(suma(xs), etq) });
+      // Cada cuota con su base y su porcentaje, y las planillas de donde sale el sueldo devengado.
+      const mesTxt = `${MES[f.mes - 1]} ${f.anio}`, pctDe = (v, b) => (num(b) ? `${r2(v / b * 100)} %` : '');
+      const detCuotas = (x) => () => {
+        const p = partirPatronal(num(x.igss_patronal), C), b = x.afecto_igss;
+        return { titulo: 'Cuotas del IGSS', sub: `${nombre(S.emp(x.empleado_id))} · ${mesTxt}`, secciones: [detLista('Cuotas', [['Cuota laboral', num(x.igss_laboral)], ['Patronal IGSS', p.igss], ['INTECAP', p.intecap], ['IRTRA', p.irtra]].filter(([, v]) => v), [['Concepto', 'texto', (y) => y[0]], ['Base', 'monto', () => b, false], ['Porcentaje', 'numero', (y) => pctDe(y[1], b)], ['Cuota', 'monto', (y) => y[1]]])(),
+          detLista('Sueldo devengado por planilla', x.ls, [['Planilla', 'texto', (l) => planTxt(l.p)], ['Días', 'numero', (l) => num(l.dias)], ['Sueldo devengado', 'monto', afectoIgss]], { det: (l) => detLinea(S.B, l, l.p, partirDet(S)) })()] };
+      };
+      const dIgss = (t, xs) => detEmpleados(S.B, t, xs, [dm('Sueldo devengado', 'afecto_igss'), dm('Cuota laboral', 'igss_laboral'), dm('Cuota patronal', 'igss_patronal'), ['Total cuotas', 'monto', (x) => num(x.igss_laboral) + num(x.igss_patronal)]], { sub: mesTxt, det: detCuotas });
+      const filas = agrupado(f, S, items, { fila: (x) => { const r = porId.get(x.empleado_id); return { valores: vals(x), resaltar: !r.afil || !r.ocup, det: detCuotas(x) }; }, totales: (xs, etq) => vals(suma(xs), etq), det: dIgss });
+      const dMes = dIgss('Afiliados reportados', items), falta = [...d.sinAf.map((r) => ({ empleado_id: r.x.empleado_id, t: 'Afiliación IGSS' })), ...d.sinOc.map((r) => ({ empleado_id: r.x.empleado_id, t: 'Código de ocupación del puesto' }))];
       const T = suma(items), pt = partirPatronal(T.igss_patronal, C);
       const venc = new Date(f.anio, f.mes, 20).toLocaleDateString('en-CA');
       const avisos = [];
@@ -382,7 +399,8 @@
         titulo: 'Planilla de seguridad social (IGSS)',
         parametros: S.params([`Mes: ${MES[f.mes - 1]} ${f.anio}`, `Número patronal: ${d.par.igss_numero_patronal || 'SIN REGISTRAR'}`, `Liquidación: del ${fmt.fechaDia(d.ini)} al ${fmt.fechaDia(d.fin)} · original`]),
         base: 'Decreto 295 Ley Orgánica del IGSS · Formato de planilla electrónica IGSS 2.2.0',
-        kpis: [['Afiliados reportados', items.length], ['Sueldos devengados', q(T.afecto_igss)], [`Cuota laboral ${C.laboral} %`, q(T.igss_laboral)], [`Cuota patronal ${r2(C.total)} %`, q(T.igss_patronal)], ['Total a pagar', q(T.igss_laboral + T.igss_patronal), 'ec-fin'], ['Datos incompletos', d.sinAf.length + d.sinOc.length, d.sinAf.length + d.sinOc.length ? 'pc-rojo' : '']],
+        kpis: [['Afiliados reportados', items.length, '', dMes], ['Sueldos devengados', q(T.afecto_igss), '', dMes], [`Cuota laboral ${C.laboral} %`, q(T.igss_laboral), '', dMes], [`Cuota patronal ${r2(C.total)} %`, q(T.igss_patronal), '', detPartes('Cuota patronal', [['IGSS', `${C.igss} %`, pt.igss, dMes], ['INTECAP', `${C.intecap} %`, pt.intecap, dMes], ['IRTRA', `${C.irtra} %`, pt.irtra, dMes]], { sub: mesTxt })],
+          ['Total a pagar', q(T.igss_laboral + T.igss_patronal), 'ec-fin', dMes], ['Datos incompletos', d.sinAf.length + d.sinOc.length, d.sinAf.length + d.sinOc.length ? 'pc-rojo' : '', falta.length ? detEmpleados(S.B, 'Datos incompletos', falta, [['Dato que falta', 'texto', (x) => x.t]]) : null]],
         aviso: avisos.join(' '),
         columnas: [col('Afiliación', 'texto', 11), col('Primer nombre', 'texto', 11), col('Segundo nombre', 'texto', 11), col('Primer apellido', 'texto', 11), col('Segundo apellido', 'texto', 11), col('Apellido casada', 'texto', 9), col('Sueldo devengado', 'monto', 12), col('Fecha alta', 'texto', 9), col('Fecha baja', 'texto', 9),
           col('NIT', 'texto', 10), col('Ocupación', 'texto', 8), col('Cond. · contrato', 'texto', 8), col('Días', 'numero', 5), col('Cuota laboral', 'monto', 10), col('Patronal IGSS', 'monto', 10), col('INTECAP', 'monto', 9), col('IRTRA', 'monto', 9), col('Total cuotas', 'monto', 11)],
@@ -461,12 +479,16 @@
       const items = ordenar(f, S, porEmpleado(S.filtrar(S.lineas)).filter((x) => f.todos || x.isr), (x) => x.isr);
       const porMes = (x, m) => sum(x.ls.filter((l) => l.p.mes === m).map((l) => l.isr));
       const vals = (xs, etq, e, x) => [etq ?? (e?.nit || 'CF'), etq != null ? '' : nombre(e), etq != null ? '' : e?.dpi || '', r2(sum(xs.map((y) => y.afecto_isr))), r2(sum(xs.map((y) => y.igss_laboral))), ...meses.map((m) => r2(sum(xs.map((y) => porMes(y, m))))), r2(sum(xs.map((y) => y.isr))), x ? docs(x.empleado_id) : ''];
-      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals([x], null, S.emp(x.empleado_id), x), attr: `data-emp-doc="${x.empleado_id}"` }), totales: (xs, etq) => vals(xs, etq) });
+      const cIsr = [['Renta afecta', 'monto', afectoIsr], dm('IGSS laboral', 'igss_laboral'), dm('ISR retenido', 'isr')];
+      const det = (x) => detLista(nombre(S.emp(x.empleado_id)), x.ls, [['Planilla', 'texto', (l) => planTxt(l.p)], ...cIsr], { sub: rango(f), det: (l) => detLinea(S.B, l, l.p, partirDet(S)) });
+      const dIsr = (t, xs) => detEmpleados(S.B, t, xs, [dm('Renta afecta', 'afecto_isr'), ...cIsr.slice(1)], { sub: rango(f), det });
+      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals([x], null, S.emp(x.empleado_id), x), attr: `data-emp-doc="${x.empleado_id}"`, det: det(x) }), totales: (xs, etq) => vals(xs, etq), det: dIsr });
       const tot = sum(items.map((x) => x.isr)), conRet = items.filter((x) => x.isr).length;
+      const dMeses = detLista('ISR retenido por mes', meses, [['Mes', 'texto', (m) => `${MES[m - 1]} ${f.anio}`], ['ISR retenido', 'monto', (m) => sum(items.map((x) => porMes(x, m)))]], { sub: rango(f), nota: `Promedio mensual: total ÷ ${meses.length} mes(es) = ${q(tot / meses.length)}`, det: (m) => detEmpleados(S.B, `${MES[m - 1]} ${f.anio}`, items.filter((x) => porMes(x, m)), [['ISR retenido', 'monto', (x) => porMes(x, m)]], { det }) });
       return {
         titulo: 'Retenciones de ISR a asalariados', parametros: S.params([`Período: ${rango(f)}`]),
         base: 'Decreto 10-2012 Ley de Actualización Tributaria, arts. 68 a 79 (rentas del trabajo)',
-        kpis: [['Asalariados', items.length], ['Con retención', conRet], ['Renta afecta', q(sum(items.map((x) => x.afecto_isr)))], ['ISR retenido', q(tot), 'ec-fin'], ['Promedio mensual', q(tot / meses.length)]],
+        kpis: [['Asalariados', items.length, '', dIsr('Asalariados', items)], ['Con retención', conRet, '', dIsr('Con retención', items.filter((x) => x.isr))], ['Renta afecta', q(sum(items.map((x) => x.afecto_isr))), '', dIsr('Renta afecta', items)], ['ISR retenido', q(tot), 'ec-fin', dIsr('ISR retenido', items)], ['Promedio mensual', q(tot / meses.length), '', dMeses]],
         columnas: [col('NIT', 'texto', 12), col('Empleado', 'texto', 30), col('DPI', 'texto', 15), col('Renta afecta', 'monto', 13), col('IGSS laboral', 'monto', 11), ...meses.map((m) => col(M3[m - 1], 'monto', 9)), col('Total retenido', 'monto', 13), col('Doc.', 'texto', 6)],
         filas, vacio: 'No hay retenciones de ISR en el período.', firmas: ['Elaboró', 'Contador', 'Representante legal'],
         notas: items.length ? ['El ISR retenido se entera a la SAT dentro de los primeros 10 días hábiles del mes siguiente (formulario SAT-1331).', 'Al finalizar el año o al retirarse el empleado, extiende la constancia de retención (Nóminas › Reportes y gráficas › Personal › Constancias).'] : [],
@@ -496,14 +518,15 @@
         const e = S.emp(x.empleado_id) || {};
         filas.push({ valores: [`${i + 1}. ${e.codigo ?? ''} · ${nombre(e)} · ${edad(e.fecha_nacimiento, al) !== '' ? `${edad(e.fecha_nacimiento, al)} años · ` : ''}${e.genero === 'F' ? 'Femenino' : e.genero === 'M' ? 'Masculino' : 'Sexo —'} · ${e.nacionalidad || 'GUATEMALTECA'} · DPI ${e.dpi || '—'} · IGSS ${e.igss_afiliacion || '—'} · ${S.puesto(e) || 'Ocupación —'} · ingreso ${fmt.fechaDia(e.fecha_ingreso)}${e.fecha_baja ? ` · egreso ${fmt.fechaDia(e.fecha_baja)}` : ''}`], tipo: 'grupo', combinar: true });
         const porMes = new Map(); x.ls.forEach((l) => { const k = `${l.p.mes}|${l.p.quincena}|${l.p.tipo}`; if (!porMes.has(k)) porMes.set(k, []); porMes.get(k).push(l); });
-        [...porMes.entries()].sort((a, b) => a[1][0].p.mes - b[1][0].p.mes || a[1][0].p.quincena - b[1][0].p.quincena).forEach(([, ls]) => { const p = ls[0].p; filas.push({ valores: vals(ls, `${M3[p.mes - 1]} ${p.anio}${p.quincena ? ` Q${p.quincena}` : ''}${p.tipo !== 'ORDINARIA' ? ` · ${p.tipo}` : ''}`, e) }); });
-        filas.push({ valores: vals(x.ls, 'Total del período', e), tipo: 'subtotal' });
+        [...porMes.entries()].sort((a, b) => a[1][0].p.mes - b[1][0].p.mes || a[1][0].p.quincena - b[1][0].p.quincena).forEach(([, ls]) => { const p = ls[0].p; filas.push({ valores: vals(ls, `${M3[p.mes - 1]} ${p.anio}${p.quincena ? ` Q${p.quincena}` : ''}${p.tipo !== 'ORDINARIA' ? ` · ${p.tipo}` : ''}`, e), det: detEmpleado(B, ls, partirDet(S)) }); });
+        filas.push({ valores: vals(x.ls, 'Total del período', e), tipo: 'subtotal', det: detEmp(S, x) });
       });
-      if (items.length) filas.push({ valores: vals(items.flatMap((x) => x.ls), `Total general (${items.length} trabajador${items.length === 1 ? "" : "es"})`), tipo: 'total' });
+      const op = { sub: rango(f), det: (x) => detEmp(S, x) }, D = detsPlanilla(B, items, op.sub, op.det);
+      if (items.length) filas.push({ valores: vals(items.flatMap((x) => x.ls), `Total general (${items.length} trabajador${items.length === 1 ? "" : "es"})`), tipo: 'total', det: D.emp });
       return {
         titulo: 'Libro de salarios', parametros: S.params([`Período: ${rango(f)}`, 'Autorizado por la Dirección General de Trabajo']),
         base: 'Código de Trabajo, art. 102 · Acuerdo Gubernativo 137-2004 (libro de salarios)',
-        kpis: [['Trabajadores', items.length], ['Salario devengado', q(sum(items.map((x) => num(x.salario) + num(x.monto_horas_extra))))], ['Bonificación incentivo', q(sum(items.map((x) => x.bonificacion)))], ['Deducciones', q(sum(items.map((x) => x.total_descuentos))), 'pc-rojo'], ['Líquido pagado', q(sum(items.map((x) => x.liquido))), 'ec-fin']],
+        kpis: [['Trabajadores', items.length, '', D.emp], ['Salario devengado', q(sum(items.map((x) => num(x.salario) + num(x.monto_horas_extra)))), '', detEmpleados(B, 'Salario devengado', items, [dm('Salario ordinario', 'salario'), dm('Horas extra', 'monto_horas_extra'), ['Total', 'monto', (x) => num(x.salario) + num(x.monto_horas_extra)]], op)], ['Bonificación incentivo', q(sum(items.map((x) => x.bonificacion))), '', detEmpleados(B, 'Bonificación incentivo', items.filter((x) => x.bonificacion), [dm('Bonificación', 'bonificacion')], op)], ['Deducciones', q(sum(items.map((x) => x.total_descuentos))), 'pc-rojo', D.des], ['Líquido pagado', q(sum(items.map((x) => x.liquido))), 'ec-fin', D.liq]],
         columnas: [col('Período de trabajo', 'texto', 20), col('Días trab.', 'numero', 7), col('Horas ord.', 'numero', 7), col('Horas extra', 'numero', 7), col('Salario ordinario', 'monto', 12), col('Salario extraord.', 'monto', 11), col('Vacaciones', 'monto', 10), col('Salario total', 'monto', 12), col('IGSS', 'monto', 10), col('Otras deducc.', 'monto', 11), col('Total deducc.', 'monto', 11), col('Bonif. Dto. 37-2001', 'monto', 11), col('Aguinaldo', 'monto', 10), col('Bono 14', 'monto', 10), col('Indemniz. y otras', 'monto', 11), col('Otros ingresos', 'monto', 10), col('Líquido recibido', 'monto', 12)],
         filas, vacio: 'No hay planillas en el período con esos parámetros.', firmas: ['Patrono o representante legal', 'Contador'],
         notas: items.length ? ['Horas ordinarias = días trabajados × horas de la jornada del trabajador. Séptimos y asuetos incluidos en el salario ordinario mensual.', 'Otras deducciones: ISR, préstamos, embargos y demás descuentos autorizados (Código de Trabajo, art. 99).'] : []
@@ -531,13 +554,21 @@
       let grupos = [...g.entries()].map(([k, xs]) => ({ k, c: calc(xs) }));
       grupos = f.agrupar === 'MES' ? grupos.sort((a, b) => a.k.localeCompare(b.k)) : f.orden === 'MONTO' ? grupos.sort((a, b) => b.c.tot - a.c.tot) : grupos.sort((a, b) => etq(a.k).localeCompare(etq(b.k)));
       const vals = (t, c) => [t, c.n, r2(c.ord), r2(c.ext), r2(c.bon), r2(c.pre), r2(c.pat), r2(c.prov), r2(c.tot), T.tot ? c.tot / T.tot : 0, r2(c.n ? c.tot / c.n / (f.agrupar === 'MES' ? 1 : meses) : 0)];
-      const filas = grupos.map(({ k, c }) => ({ valores: vals(etq(k), c) }));
-      if (grupos.length) filas.push({ valores: vals(`Total (${grupos.length})`, T), tipo: 'total' });
       const porM = Array.from({ length: meses }, (_, i) => calc(ls.filter((l) => l.p.mes === f.desde + i)).tot);
+      // El costo de un grupo son sus empleados; el de un empleado, sus planillas.
+      const cCosto = [['Salarios', 'monto', (x) => x.c.ord + x.c.ext], ['Bonificación', 'monto', (x) => x.c.bon], ...(f.prov ? [] : [['Prestaciones', 'monto', (x) => x.c.pre]]), ['Cuota patronal', 'monto', (x) => x.c.pat], ...(f.prov ? [['Provisión', 'monto', (x) => x.c.prov]] : []), ['Costo total', 'monto', (x) => x.c.tot]];
+      const op = { sub: rango(f), nota: f.prov ? `Provisión de prestaciones: ${r2(pp)} % sobre salario y horas extra.` : '' };
+      const detCostoEmp = (id, xs) => detLista(nombre(S.emp(id)), xs.map((l) => ({ l, c: calc([l]) })), [['Planilla', 'texto', (x) => planTxt(x.l.p)], ...cCosto], { ...op, det: (x) => detLinea(B, x.l, x.l.p, partirDet(S)) });
+      const detCosto = (t, xs, nota = op.nota) => { const m = new Map(); xs.forEach((l) => { if (!m.has(l.empleado_id)) m.set(l.empleado_id, []); m.get(l.empleado_id).push(l); }); return detEmpleados(B, t, [...m].map(([id, ys]) => ({ empleado_id: id, ls: ys, c: calc(ys) })), cCosto, { ...op, nota, det: (x) => detCostoEmp(x.empleado_id, x.ls) }); };
+      const dTot = detCosto('Costo total', ls);
+      const dMes = detLista('Costo por mes', porM.map((v, i) => ({ v, m: f.desde + i })), [['Mes', 'texto', (x) => `${MES[x.m - 1]} ${f.anio}`], ['Costo total', 'monto', (x) => x.v]], { sub: op.sub, nota: `Promedio: total ÷ ${meses} mes(es) = ${q(T.tot / meses)}`, det: (x) => detCosto(`${MES[x.m - 1]} ${f.anio}`, ls.filter((l) => l.p.mes === x.m)) });
+      const dCarga = detPartes('Carga patronal y prestaciones', [['Cuota patronal', '', T.pat, dTot], ['Provisión de prestaciones', `${r2(pp)} %`, T.prov, dTot], ['Prestaciones pagadas', '', T.pre, dTot]], { sub: op.sub, nota: `Porcentaje: total ÷ salarios y bonificación (Q ${fmt.monto(T.ord + T.ext + T.bon)}).` });
+      const filas = grupos.map(({ k, c }) => ({ valores: vals(etq(k), c), det: k[0] === 'E' ? detCostoEmp(Number(k.slice(1)), g.get(k)) : detCosto(etq(k), g.get(k)) }));
+      if (grupos.length) filas.push({ valores: vals(`Total (${grupos.length})`, T), tipo: 'total', det: dTot });
       return {
         titulo: 'Costo de personal', parametros: S.params([`Período: ${rango(f)}`, `Agrupado por: ${({ UNIDAD: 'unidad organizacional', PUESTO: 'puesto', EMPLEADO: 'empleado', MES: 'mes' })[f.agrupar] || 'unidad organizacional'}`, f.prov ? `Con provisión de prestaciones ${r2(pp)} %` : 'Prestaciones pagadas (sin provisión)']),
         base: 'Costo laboral: salarios, bonificación incentivo, cuotas patronales IGSS, INTECAP e IRTRA y prestaciones',
-        kpis: [['Empleados', T.n], ['Costo total', q(T.tot), 'ec-fin'], ['Costo mensual promedio', q(T.tot / meses)], ['Costo promedio por empleado / mes', q(T.n ? T.tot / T.n / meses : 0)], ['Carga patronal y prestaciones', T.ord + T.ext + T.bon ? `${((T.pat + T.prov + T.pre) / (T.ord + T.ext + T.bon) * 100).toFixed(1)} %` : '—']],
+        kpis: [['Empleados', T.n, '', dTot], ['Costo total', q(T.tot), 'ec-fin', dTot], ['Costo mensual promedio', q(T.tot / meses), '', dMes], ['Costo promedio por empleado / mes', q(T.n ? T.tot / T.n / meses : 0), '', detCosto('Costo total', ls, `Promedio: total ÷ ${T.n} empleado(s) ÷ ${meses} mes(es) = ${q(T.n ? T.tot / T.n / meses : 0)}`)], ['Carga patronal y prestaciones', T.ord + T.ext + T.bon ? `${((T.pat + T.prov + T.pre) / (T.ord + T.ext + T.bon) * 100).toFixed(1)} %` : '—', '', dCarga]],
         columnas: [col(({ UNIDAD: 'Unidad organizacional', PUESTO: 'Puesto', EMPLEADO: 'Empleado', MES: 'Mes' })[f.agrupar] || 'Unidad organizacional', 'texto', 30), col('Empleados', 'entero', 9), col('Sueldos ordinarios', 'monto', 14), col('Horas extra', 'monto', 11), col('Bonif. incentivo', 'monto', 12), col('Prestaciones pagadas', 'monto', 12), col('Cuota patronal', 'monto', 12), col('Provisión prestaciones', 'monto', 12), col('Costo total', 'monto', 14), col('%', 'porcentaje', 7), col('Costo por empleado / mes', 'monto', 13)],
         filas, vacio: 'No hay planillas en el período con esos parámetros.', firmas: ['Elaboró', 'Revisó'],
         notas: grupos.length ? [f.prov ? `La provisión (${r2(pp)} % sobre salario y horas extra) sustituye a las planillas de Bono 14, Aguinaldo y Liquidación para no duplicar el costo.` : 'Incluye lo pagado en planillas de Bono 14, Aguinaldo y Liquidación en el período.', 'La cuota patronal incluye IGSS, INTECAP e IRTRA según las cuotas vigentes.'] : [],
@@ -559,12 +590,16 @@
       const mesesAnio = (e) => { const ing = new Date(`${e.fecha_ingreso}T12:00:00`); const desde = ing.getFullYear() < f.anio ? 1 : ing.getMonth() + 1; return Math.max(0, f.mes - desde + 1); };
       const items = ordenar(f, S, act.map((e) => { const b = base(e), v = P.map((p) => b * p.pct / 100), t = sum(v); return { empleado_id: e.id, departamento_id: e.departamento_id, e, b, v, t, acum: t * mesesAnio(e), anios: antig(e, fin) }; }), (x) => x.t);
       const vals = (xs, etq) => { const one = etq == null ? xs[0] : null; return [etq ?? String(one.e.codigo), one ? nombre(one.e) : '', one ? fmt.fechaDia(one.e.fecha_ingreso) : '', one ? r2(one.anios) : '', r2(sum(xs.map((x) => x.b))), ...P.map((_, i) => r2(sum(xs.map((x) => x.v[i])))), r2(sum(xs.map((x) => x.t))), r2(sum(xs.map((x) => x.acum)))]; };
-      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals([x]) }), totales: (xs, etq) => vals(xs, etq) });
+      const mesTxt = `${MES[f.mes - 1]} ${f.anio}`;
+      const det = (x) => detLista(nombre(x.e), P.map((p, i) => ({ p, v: x.v[i] })), [['Concepto', 'texto', (y) => `${y.p.t} (${y.p.b})`], ['Base', 'monto', () => x.b, false], ['Porcentaje', 'numero', (y) => `${y.p.pct} %`], ['Provisión del mes', 'monto', (y) => y.v], ['Acumulado del año', 'monto', (y) => y.v * mesesAnio(x.e)]], { sub: mesTxt, nota: `Acumulado: provisión del mes × ${mesesAnio(x.e)} mes(es) del año.` });
+      const dProv = (t, xs) => detEmpleados(B, t, xs, [dm('Salario base', 'b'), dm('Provisión del mes', 't'), ['Meses', 'numero', (x) => mesesAnio(x.e)], dm('Acumulado del año', 'acum')], { sub: mesTxt, det }), dTodo = dProv('Provisión de prestaciones', items);
+      const filas = agrupado(f, S, items, { fila: (x) => ({ valores: vals([x]), det: det(x) }), totales: (xs, etq) => vals(xs, etq), det: dProv });
       const tm = sum(items.map((x) => x.t)), pt = sum(P.map((p) => p.pct));
       return {
         titulo: 'Provisión de prestaciones laborales', parametros: S.params([`Mes: ${MES[f.mes - 1]} ${f.anio}`, P.map((p) => `${p.t} ${p.pct} %`).join(' · '), 'Base: salario base mensual']),
         base: 'Código de Trabajo arts. 82 y 130 · Decreto 76-78 (aguinaldo) · Decreto 42-92 (Bono 14)',
-        kpis: [['Empleados', items.length], ['Salarios base', q(sum(items.map((x) => x.b)))], ['Provisión del mes', q(tm), 'ec-fin'], ['Acumulado del año', q(sum(items.map((x) => x.acum)))], ['Tasa total', `${r2(pt)} %`]],
+        kpis: [['Empleados', items.length, '', dTodo], ['Salarios base', q(sum(items.map((x) => x.b))), '', dTodo], ['Provisión del mes', q(tm), 'ec-fin', dTodo], ['Acumulado del año', q(sum(items.map((x) => x.acum))), '', dTodo],
+          ['Tasa total', `${r2(pt)} %`, '', detLista('Tasa total', P.map((p, i) => ({ ...p, v: sum(items.map((x) => x.v[i])) })), [['Concepto', 'texto', (p) => p.t], ['Base legal', 'texto', (p) => p.b], ['Porcentaje', 'numero', (p) => p.pct, true], ['Provisión del mes', 'monto', (p) => p.v]], { sub: mesTxt })]],
         columnas: [col('Código', 'texto', 7), col('Empleado', 'texto', 30), col('Ingreso', 'texto', 11), col('Años', 'numero', 6), col('Salario base', 'monto', 12), ...P.map((p) => col(`${p.t} ${p.pct} %`, 'monto', 12)), col('Provisión del mes', 'monto', 13), col('Acumulado del año', 'monto', 14)],
         filas, vacio: 'No hay empleados activos en el mes con esos parámetros.', firmas: ['Elaboró', 'Contador'],
         notas: items.length ? [`Bases legales: ${P.map((p) => `${p.t} (${p.b})`).join(' · ')}.`, 'El acumulado del año multiplica la provisión mensual por los meses trabajados en el año hasta el mes del reporte. La partida contable de la provisión se genera en Procesos › Provisión de prestaciones.'] : [],

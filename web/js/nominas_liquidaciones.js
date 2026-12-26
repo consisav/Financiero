@@ -9,7 +9,7 @@
   const { esc } = window.UI;
   const { montar, fmt } = window.BANCOS;
   const N = window.NOM;
-  const { MES, num, r2, q, sum, col, kpi, botonesExp, exportar, empresaDe, nombre, marca, baseNomina, deptoTxt, leerTodo, faltaScript, maxF, minF } = N;
+  const { MES, num, r2, q, sum, col, kpi, botonesExp, exportar, empresaDe, nombre, marca, baseNomina, deptoTxt, leerTodo, faltaScript, maxF, minF, dm, detLista, detEmpleados, detPartes, detMeses, detLinea, planTxt } = N;
   window.PANTALLAS = window.PANTALLAS || {};
   const err = (e) => window.UI.traducirError(e);
   const iso = (d) => d.toLocaleDateString('en-CA');
@@ -32,7 +32,7 @@
     const { sb } = ctx;
     const h = new Date();
     const f = { anio: h.getFullYear(), incluir: 'TODOS' };
-    let B = null, plas = [], actual = null, lineas = [], selId = null;
+    let B = null, plas = [], actual = null, lineas = [], selId = null, pol = null;
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -45,6 +45,7 @@
       if (actual) f.anio = actual.anio;
       lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
       lineas.sort((a, b) => (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
+      pol = await window.NOM_POLIZA.leer(ctx, actual);
       if (!lineas.some((l) => l.empleado_id === selId)) selId = lineas[0]?.empleado_id ?? null;
       const anios = [...new Set([h.getFullYear() + 1, h.getFullYear(), h.getFullYear() - 1, h.getFullYear() - 2, ...plas.map((p) => p.anio)])].sort((a, b) => b - a);
       ctx.filtros(`<label class="campo"><span>Año</span><select name="anio">${anios.map((a) => `<option ${a === f.anio ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
@@ -134,6 +135,10 @@
       await totales(actual.id); cargar(actual.id);
     }
 
+    // Detalle: de los totales a los empleados y de cada empleado a los 12 meses que forman su promedio.
+    const detProm = (l) => detMeses(`Promedio de salarios · ${nombre(emp(l.empleado_id))}`, l.detalle?.meses || [], [dm('Bonificación', 'bonificacion'), dm('Salario', 'salario')], { sub: planTxt(actual), nota: `${corto}: total de salarios ÷ 12 = Q ${fmt.monto(l.total_ingresos)}` });
+    const detEmps = (t, cols, det = detProm, xs = lineas) => detEmpleados(B, t, xs, cols, { sub: planTxt(actual), det });
+    const detLiq = (l) => detPartes('Líquido a recibir', [[corto, 'Promedio de los 12 meses', num(l.total_ingresos), detProm(l)], ['(−) Préstamos y descuentos', '', -num(l.total_descuentos)]], { sub: nombre(emp(l.empleado_id)) });
     function pintar() {
       const p = periodo(TIPO, f.anio), pl = actual;
       const l = lineas.find((x) => x.empleado_id === selId), e = l ? emp(l.empleado_id) : null, dt = l?.detalle || {};
@@ -158,11 +163,10 @@
               <button type="button" class="boton primario-sm" data-accion="APROBAR"><i class="ti ti-circle-check" aria-hidden="true"></i> Aprobar</button>` : ''}
             ${ctx.admin && pl?.estado === 'APROBADA' ? `<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>
               <button type="button" class="boton" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>` : ''}
-            ${ctx.admin && pl?.estado === 'PAGADA' && !pl.partida_id ? `<button type="button" class="boton primario-sm" data-accion="partida"><i class="ti ti-notebook" aria-hidden="true"></i> Póliza contable</button>` : ''}
-            ${pl?.partida_id ? '<span class="lp-ok"><i class="ti ti-check" aria-hidden="true"></i> Póliza generada</span>' : ''}
+            ${window.NOM_POLIZA.linea(ctx, pol)}
           </div>
         </div>
-        <div class="ec-kpis lp-kpis">${kpi('Empleados', String(lineas.length))}${kpi('Total salarios del período', q(sum(lineas.map((x) => x.detalle?.total_salarios))))}${kpi(`Total ${corto}`, q(sum(lineas.map((x) => x.total_ingresos))))}${kpi('Préstamos y descuentos', q(sum(lineas.map((x) => x.total_descuentos))))}${kpi('Líquido a pagar', q(sum(lineas.map((x) => x.liquido))), 'ok')}</div>
+        <div class="ec-kpis lp-kpis">${kpi('Empleados', String(lineas.length), '', detEmps('Empleados', [['Días', 'numero', (x) => num(x.dias)], dm('Líquido', 'liquido')], detLiq))}${kpi('Total salarios del período', q(sum(lineas.map((x) => x.detalle?.total_salarios))), '', detEmps('Total salarios del período', [['Días', 'numero', (x) => num(x.dias)], ['Total salarios', 'monto', (x) => num(x.detalle?.total_salarios)]]))}${kpi(`Total ${corto}`, q(sum(lineas.map((x) => x.total_ingresos))), '', detEmps(`Total ${corto}`, [['Total salarios', 'monto', (x) => num(x.detalle?.total_salarios)], ['Promedio', 'monto', (x) => num(x.total_ingresos)]]))}${kpi('Préstamos y descuentos', q(sum(lineas.map((x) => x.total_descuentos))), '', detEmps('Préstamos y descuentos', [dm('Descuentos', 'total_descuentos')], detLiq, lineas.filter((x) => num(x.total_descuentos))))}${kpi('Líquido a pagar', q(sum(lineas.map((x) => x.liquido))), 'ok', detEmps('Líquido a pagar', [['Promedio', 'monto', (x) => num(x.total_ingresos)], dm('Descuentos', 'total_descuentos'), dm('Líquido', 'liquido')], detLiq))}</div>
         <div class="lp-cuerpo">
           <section class="lp-sec lp-emps"><div class="lp-banda">Datos del empleado</div>
             <div class="lp-scroll"><table class="tabla-datos lp-t"><thead><tr><th>Emp.</th><th>Empleado</th><th class="num">${esc(corto)}</th></tr></thead><tbody>
@@ -178,10 +182,10 @@
           </section>
           <section class="lp-sec lp-prom"><div class="lp-banda">Promedios</div>
             <div class="lp-cifras">
-              <div><small>Promedio salario</small><b>${l ? q(l.total_ingresos) : '—'}</b></div>
+              <div${window.DETALLE.attr(l ? detProm(l) : null)}><small>Promedio salario</small><b>${l ? q(l.total_ingresos) : '—'}</b></div>
               <div><small>Promedio bonificación <em>(informativo)</em></small><b>${l ? q(dt.promedio_bonificacion) : '—'}</b></div>
               <label><small>Préstamos y descuentos</small>${l && actual?.estado === 'CALCULADA' && ctx.admin ? `<input type="number" step="0.01" min="0" name="descuento" value="${num(l.total_descuentos).toFixed(2)}">` : `<b>${l ? q(l.total_descuentos) : '—'}</b>`}</label>
-              <div class="lp-liq"><small>Líquido a recibir</small><b>${l ? q(l.liquido) : '—'}</b></div>
+              <div class="lp-liq"${window.DETALLE.attr(l ? detLiq(l) : null)}><small>Líquido a recibir</small><b>${l ? q(l.liquido) : '—'}</b></div>
             </div>
             <div class="lp-banda">Impresiones</div>
             <div class="lp-imp">
@@ -261,13 +265,14 @@
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'calcular') return calcular();
       if (a === 'revertir') return revertir();
-      if (a === 'partida') { const { error } = await sb.rpc('nom_generar_partida', { p_id: actual.id }); if (error) return window.FIN.aviso(err(error)); window.FIN.aviso('Póliza generada en Contabilidad'); return cargar(); }
       let motivo = null;
       if (a === 'ANULAR') { motivo = prompt('Motivo de la anulación:'); if (!motivo) return; } else if (!confirm({ APROBAR: `¿Aprobar la planilla de ${corto}?`, PAGAR: `¿Registrar el pago del ${corto}?` }[a])) return;
       const { error } = await sb.rpc('nom_cambiar_estado_planilla', { p_id: actual.id, p_accion: a, p_motivo: motivo });
       if (error) return window.FIN.aviso(err(error));
-      cargar();
+      await cargar();
+      if (a === 'PAGAR') window.NOM_POLIZA.avisar(pol);
     });
+    window.NOM_POLIZA.eventos(cont, ctx, () => pol, () => cargar());
     iniciar();
   }
   window.PANTALLAS['nom-liq-bono14'] = (cont) => liquidacionPrestacion(cont, 'BONO 14');
@@ -296,8 +301,9 @@
     function pintar() {
       const vs = visibles(), mot = motivosBaja(), pend = B.empleados.filter(cambiado).length;
       const cnt = (s) => B.empleados.filter((e) => e.estado === s).length;
+      const det = (t, xs, extra = []) => detEmpleados(B, t, xs, [['Unidad organizacional', 'texto', (e) => deptoTxt(B, e.departamento_id)], ['Estado', 'texto', (e) => e.estado], ['Fecha egreso', 'texto', (e) => (e.fecha_baja ? fmt.fechaDia(e.fecha_baja) : '')], ...extra]), de = (t, s) => det(t, B.empleados.filter((e) => e.estado === s));
       ctx.pDet.innerHTML = `<div class="ce-wrap">
-        <div class="ec-kpis ce-kpis">${kpi('Empleados', String(B.empleados.length))}${kpi('Activos', String(cnt('ACTIVO')), 'ok')}${kpi('Suspendidos', String(cnt('SUSPENDIDO')))}${kpi('De baja (ex-empleados)', String(cnt('BAJA')))}${kpi('Cambios por guardar', String(pend), pend ? 'alerta' : '')}</div>
+        <div class="ec-kpis ce-kpis">${kpi('Empleados', String(B.empleados.length), '', det('Empleados', B.empleados))}${kpi('Activos', String(cnt('ACTIVO')), 'ok', de('Activos', 'ACTIVO'))}${kpi('Suspendidos', String(cnt('SUSPENDIDO')), '', de('Suspendidos', 'SUSPENDIDO'))}${kpi('De baja (ex-empleados)', String(cnt('BAJA')), '', de('De baja (ex-empleados)', 'BAJA'))}${kpi('Cambios por guardar', String(pend), pend ? 'alerta' : '', pend ? det('Cambios por guardar', B.empleados.filter(cambiado), [['Nuevo estado', 'texto', (e) => nuevo(e).estado]]) : null)}</div>
         ${ctx.admin ? `<div class="ce-masivo">
           <span class="ce-sel">${marcados.size} marcado(s)</span>
           <b class="ce-cambiar">Cambiar a:</b>

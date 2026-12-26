@@ -24,7 +24,7 @@
   const num = (v) => Number(v) || 0;
   const r2 = (n) => Math.round(num(n) * 100) / 100;
   const cant = (n) => num(n).toLocaleString('es-GT', { maximumFractionDigits: 4 });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const hoy = () => fmt.hoy();
   const horaGt = (v) => (v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '') : '');
   const err = (e) => window.UI.traducirError(e);
@@ -170,7 +170,53 @@
     const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1, vis = el.closest('.vista');
     el.style.height = `${Math.max(440, Math.floor((innerHeight - r.top - scrollY - (vis?.scrollTop || 0)) / z - (parseFloat(getComputedStyle(vis || document.body).paddingBottom) || 0) - 14))}px`;
   }
-  window.DR = { paginarFilas, altoFijo, sinRuta, montar, num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
+  // ---------------- Detalle de los totales (window.DETALLE) ----------------
+  // Ventana con los registros que integran un valor. cols: [[título, tipo, (x) => valor]]; tipo: texto, monto, suma (cantidad que se
+  // totaliza), numero (sin total) o porcentaje (fracción). El total suma los valores sin redondear, igual que los reportes.
+  const ventana = (titulo, cols, xs, { sub = '', nota = '', abre, total, vacio } = {}) => () => ({
+    titulo, sub, nota, vacio, columnas: cols.map(([t, k = 'texto']) => window.DETALLE.col(t, k === 'suma' ? 'numero' : k)),
+    filas: xs.map((x) => ({ valores: cols.map(([, k, v]) => { const n = v(x); return typeof n === 'number' && k !== 'porcentaje' ? r2(n) : n ?? ''; }), det: abre?.(x) })),
+    total: xs.length ? total || cols.map(([, k, v], i) => (k === 'monto' || k === 'suma' ? r2(xs.reduce((t, x) => t + num(v(x)), 0)) : i ? '' : `Total (${xs.length})`)) : null
+  });
+  const legible = (e) => (e ? `${e[0]}${e.slice(1).toLowerCase()}` : '');
+  const uno = async (q) => { const { data, error } = await q.maybeSingle(); if (error) throw error; if (!data) throw new Error('El registro ya no existe o tu usuario no puede verlo.'); return data; };
+  const nomProducto = (x) => `${x.productos?.codigo_producto || x.productos?.codigo || ''} · ${x.productos?.nombre || ''}`;
+  const det = {
+    ventana, legible,
+    // Un viaje: sus entregas, su carga y sus gastos.
+    viaje: (id) => (id ? async () => {
+      const sb = window.FIN.sb, v = await uno(sb.from('dr_viajes').select('*, dr_rutas(nombre), dr_vehiculos(placa)').eq('id', id));
+      const [ps, cs, pi] = await Promise.all([leerTodo(() => sb.from('dr_viaje_paradas').select('*, dr_puntos(nombre)').eq('viaje_id', id).order('orden').order('id')),
+        leerTodo(() => sb.from('dr_viaje_productos').select('*, productos(codigo, codigo_producto, nombre)').eq('viaje_id', id).order('id')),
+        v.piloto_id ? sb.from('dr_ruteros').select('nombre').eq('id', v.piloto_id).maybeSingle() : { data: null }]);
+      const gastos = [['Combustible', num(v.combustible_valor)], ['Viáticos', num(v.viaticos)]].filter(([, q]) => q);
+      return { titulo: `Viaje No. ${v.numero}`, sub: [fmt.fechaDia(v.fecha), v.dr_rutas?.nombre, v.dr_vehiculos?.placa, pi.data?.nombre, legible(v.estado)].filter(Boolean).join(' · '), vacio: 'El viaje no tiene paradas ni carga.',
+        secciones: [ventana('Entregas', [['Cliente', 'texto', (p) => p.dr_puntos?.nombre || 'Sin punto'], ['Documento', 'texto', (p) => p.documento], ['Resultado', 'texto', (p) => legible(p.estado)], ['Motivo', 'texto', (p) => p.motivo], ['Pago', 'texto', (p) => legible(p.forma_pago)], ['Por cobrar Q', 'monto', (p) => num(p.cobro_valor)]], ps, { abre: (p) => det.parada(p.id) })(),
+          ventana('Productos cargados', [['Producto', 'texto', nomProducto], ['Pedido', 'suma', (x) => num(x.pedido)], ['Cargado', 'suma', (x) => num(x.cargado)], ['Entregado', 'suma', (x) => num(x.entregado)], ['Devuelto', 'suma', (x) => num(x.devuelto)], ['Valor cargado', 'monto', (x) => num(x.cargado) * num(x.costo_unitario)]], cs)(),
+          ventana('Gastos del viaje', [['Gasto', 'texto', (x) => x[0]], ['Valor Q', 'monto', (x) => x[1]]], gastos)()] };
+    } : null),
+    // Una parada: los productos pedidos y entregados, y su factura.
+    parada: (id) => (id ? async () => {
+      const sb = window.FIN.sb, [p, ps] = await Promise.all([uno(sb.from('dr_viaje_paradas').select('*, dr_puntos(nombre)').eq('id', id)), leerTodo(() => sb.from('dr_parada_productos').select('*, productos(codigo, codigo_producto, nombre)').eq('parada_id', id).order('id'))]);
+      return { titulo: p.dr_puntos?.nombre || 'Entrega', sub: [p.documento, legible(p.estado), p.motivo, p.llegada_en ? `Llegada ${horaGt(p.llegada_en)}` : '', num(p.cobro_valor) ? `Por cobrar Q ${fmt.monto(p.cobro_valor)}` : ''].filter(Boolean).join(' · '),
+        secciones: [ventana('Productos', [['Producto', 'texto', nomProducto], ['Pedido', 'suma', (x) => num(x.cantidad)], ['Entregado', 'suma', (x) => num(x.entregada)], ['Precio', 'numero', (x) => num(x.precio)], ['Valor entregado', 'monto', (x) => num(x.entregada) * num(x.precio)]], ps)(),
+          { titulo: 'Origen', columnas: [window.DETALLE.col('Viaje y factura')], filas: [{ valores: ['Ver el viaje'], det: det.viaje(p.viaje_id) }, ...(p.factura_id ? [{ valores: ['Ver la factura'], det: window.DETALLE.doc.venta(p.factura_id) }] : [])] }] };
+    } : null),
+    // El efectivo que debía entregar el rutero, parada por parada; si una parada cambió después del cierre, la diferencia va en su propia línea.
+    efectivo: (v, ps, esperado) => () => {
+      const c = det.paradas(`Efectivo esperado · Viaje No. ${v.numero}`, ps.filter((p) => p.forma_pago === 'EFECTIVO' && ['ENTREGADA', 'PARCIAL'].includes(p.estado)), [v], [['Cobrado Q', 'monto', (p) => num(p.cobro_valor)]], v.estado === 'CERRADO' ? { nota: `Recibido Q ${fmt.monto(v.efectivo_recibido)} · Diferencia Q ${fmt.monto(v.diferencia)}` } : {})();
+      const falta = r2(num(esperado) - c.filas.reduce((t, x) => t + num(x.valores.at(-1)), 0));
+      if (falta) c.filas.push({ valores: ['', '', 'Cambios después del cierre', '', '', '', falta] });
+      if (c.filas.length) c.total = ['Total', '', '', '', '', '', r2(esperado)];
+      return c;
+    },
+    // Listas de viajes y de paradas con las columnas que se agreguen. de: cómo llegar al viaje cuando la lista trae otra cosa.
+    viajes: (titulo, xs, { B, rutas, de = (x) => x, abre, ...op }, extra = []) => ventana(titulo, [['Fecha', 'texto', (x) => fmt.fechaDia(de(x).fecha)], ['Viaje', 'texto', (x) => String(de(x).numero)], ...(rutas ? [['Ruta', 'texto', (x) => rutas.find((r) => r.id === de(x).ruta_id)?.nombre || 'Sin ruta']] : []),
+      ['Vehículo', 'texto', (x) => B.vehiculos.find((y) => y.id === de(x).vehiculo_id)?.placa || ''], ['Piloto', 'texto', (x) => B.ruteros.find((y) => y.id === de(x).piloto_id)?.nombre || ''], ...extra, ['Estado', 'texto', (x) => legible(de(x).estado)]], xs, { abre: abre || ((x) => det.viaje(de(x).id)), ...op }),
+    paradas: (titulo, ps, viajes, extra = [], op = {}) => { const vj = new Map(viajes.map((v) => [v.id, v])); return ventana(titulo, [['Fecha', 'texto', (p) => fmt.fechaDia(vj.get(p.viaje_id)?.fecha)], ['Viaje', 'texto', (p) => String(vj.get(p.viaje_id)?.numero ?? '')],
+      ['Cliente', 'texto', (p) => p.dr_puntos?.nombre || 'Sin punto'], ['Documento', 'texto', (p) => p.documento], ['Resultado', 'texto', (p) => legible(p.estado)], ['Motivo', 'texto', (p) => p.motivo], ...extra], ps, { abre: (p) => det.parada(p.id), ...op }); }
+  };
+  window.DR = { det, paginarFilas, altoFijo, sinRuta, montar, num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
 
   // ---------------- Catálogo genérico: lista + ficha ----------------
   // op: { titulo, icono, tabla, ayuda, orden, campos: [{ k, t, tipo, req, max, opciones(B, x), ancho, def, ayuda }], columnas: [[titulo, fn(x, B)]],
@@ -273,7 +319,7 @@
     function pintar() {
       if (!op.bloques) return pintarPaletas();
       const ls = visibles(), x = nuevo ? (op.nuevo ? op.nuevo(B, filas) : {}) : actual;
-      const kpis = op.kpis ? op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('') : '';
+      const kpis = op.kpis ? op.kpis(filas, B).map(([t, v, c, d]) => kpi(t, v, c, d)).join('') : '';
       const acciones = !x || !ed() ? '' : `<div class="dr-ficha-acc">${!nuevo && op.quitar !== false ? '<button type="button" class="boton secundario-sm" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>' : ''}${op.acciones && !nuevo ? op.acciones(x, B, ed()) : ''}
               <span class="dr-esp"></span>${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>`;
       const arriba = ctx.pDet.querySelector('.dr-lista')?.scrollTop || 0;

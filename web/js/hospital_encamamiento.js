@@ -3,7 +3,7 @@
 (function () {
   const { esc } = window.UI;
   const { montar, fmt, imprimir } = window.BANCOS;
-  const { baseHospital, exportar, col, kpi, marca, nomPac, empresaDe, horaGt, botonesExp, q, NIVELES } = window.HOSPITAL;
+  const { baseHospital, exportar, col, kpi, marca, nomPac, empresaDe, horaGt, botonesExp, q, NIVELES, ventana } = window.HOSPITAL;
   const { PARENTESCOS, esEmerg, sel, campo, inp } = window.HOS_DOCS;
   const errorTxt = (e) => window.UI.traducirError(e);
   const FALTA = 'Falta instalar el script 643 (Encamamiento) en Supabase.';
@@ -74,8 +74,9 @@
         <p class="modal-error tk-error" role="alert"></p><p class="acciones-form">${ed ? '<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar encamamiento</button> ' : ''}${e ? '<button type="button" class="boton secundario-sm" data-accion="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir hoja</button>' : ''}</p></form>`;
     }
     function pintar() {
-      const ab = ads.filter((a) => a.estado === 'ABIERTA'), pen = ab.filter((a) => !encDe(a)), vs = visibles();
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="ec-kpis hi-kpis">${kpi('Pendientes', pen.length, pen.length ? 'ec-alerta' : '')}${kpi('Internados', ab.length - pen.length)}${kpi('En espera de cama', ab.filter((a) => encDe(a) && !enCama(a, encDe(a).tipo_habitacion_id)).length)}${B.tiposHab.filter((t) => t.activo).slice(0, 5).map((t) => { const cs = B.camas.filter((c) => c.activo && c.tipo_habitacion_id === t.id); return kpi(`Libres · ${esc(t.nombre.replace(/^HABITACIÓN /, '').split(/[,(]/)[0].trim())}`, `${cs.filter((c) => c.estado === 'DISPONIBLE').length} de ${cs.length}`, 'ec-fin'); }).join('')}</div>
+      const ab = ads.filter((a) => a.estado === 'ABIERTA'), pen = ab.filter((a) => !encDe(a)), vs = visibles(), esp = ab.filter((a) => encDe(a) && !enCama(a, encDe(a).tipo_habitacion_id));
+      const detP = (t, xs) => ventana(t, [['Ingreso', 'texto', (a) => String(a.numero)], ['Paciente', 'texto', (a) => nomPac(pac(a))], ['Tipo de habitación', 'texto', (a) => tipoH(encDe(a)?.tipo_habitacion_id)?.nombre], ['Cama', 'texto', (a) => cama(a)?.codigo], ['Fecha', 'texto', (a) => horaGt(encDe(a)?.fecha || a.fecha_ingreso)]], xs);
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="ec-kpis hi-kpis">${kpi('Pendientes', pen.length, pen.length ? 'ec-alerta' : '', detP('Pendientes', pen))}${kpi('Internados', ab.length - pen.length, '', detP('Internados', ab.filter((a) => encDe(a))))}${kpi('En espera de cama', esp.length, '', detP('En espera de cama', esp))}${B.tiposHab.filter((t) => t.activo).slice(0, 5).map((t) => { const cs = B.camas.filter((c) => c.activo && c.tipo_habitacion_id === t.id); return kpi(`Libres · ${esc(t.nombre.replace(/^HABITACIÓN /, '').split(/[,(]/)[0].trim())}`, `${cs.filter((c) => c.estado === 'DISPONIBLE').length} de ${cs.length}`, 'ec-fin', ventana(t.nombre, [['Cama', 'texto', (c) => c.codigo], ['Habitación', 'texto', (c) => c.habitacion], ['Estado', 'texto', (c) => c.estado]], cs)); }).join('')}</div>
         <div class="hi-dsplit"><ul class="hi-lista he-lista">${vs.map((a) => { const e = encDe(a); return `<li><button type="button" data-a="${a.id}" class="${a.id === actual?.id ? 'activo' : ''}"><i class="ti ${esEmerg(a) ? 'ti-ambulance' : 'ti-bed'}" aria-hidden="true"></i><span>${esc(nomPac(pac(a)))}<small>Ingreso ${a.numero} · ${esc(cama(a)?.codigo || 'sin cama')}${e ? ` · ${esc(tipoH(e.tipo_habitacion_id)?.nombre || '')}` : ''}</small></span>${a.estado !== 'ABIERTA' ? marca(a.estado) : `<span class="pc-marca ${e ? 'aprobada' : 'pendiente'}">${e ? 'INTERNADO' : 'PENDIENTE'}</span>`}</button></li>`; }).join('') || '<li class="hi-nota">No hay pacientes. En Ingreso de pacientes elige «Sí» en «¿Necesita encamamiento?».</li>'}</ul>
         <div class="nom-ficha-c hi-ficha">${actual ? formulario() : '<p class="ck-elige"><i class="ti ti-bed" aria-hidden="true"></i> Elige un paciente de la lista.</p>'}</div></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);

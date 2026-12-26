@@ -22,6 +22,23 @@
   const guardarSesion = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
 
   window.PANTALLAS = window.PANTALLAS || {};
+  // ---------- Detalle de los valores de una subcaja (también lo usa cajas_liquidacion.js) ----------
+  const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const detDocumento = (d) => { const p = (k) => Number(d[k] || 0); return window.NOM.detPartes(`Documento ${d.serie ? `${d.serie}-` : ''}${d.documento || ''}`, window.NOM.cuadrar([['Base', '', p('base')], ['IVA', '', p('iva')], ['Exento', '', p('exento')], ['IDP', '', p('idp')], ['INGUAT', '', p('inguat')], ['Timbre de prensa', '', p('timbre_prensa')], ['No deducible', '', p('no_deducible')]], d.total, 'Sin desglosar'), { sub: `${fmt.fechaDia(d.fecha)} · ${d.proveedor_nombre || ''}` }); };
+  const listaDocs = (ds, sub) => window.NOM.detLista('Gastos de la subcaja', ds, [['Fecha', 'texto', (d) => fmt.fechaDia(d.fecha)], ['Documento', 'texto', (d) => `${d.serie ? `${d.serie}-` : ''}${d.documento || ''}`], ['NIT', 'texto', (d) => d.nit || ''], ['Proveedor', 'texto', (d) => d.proveedor_nombre || ''], ['Total', 'monto', (d) => Number(d.total)]], { sub, det: detDocumento });
+  // p = subcaja (con id, numero, mes, anio, liquidado, anticipo_valor y adelanto_valor); docs = sus documentos si ya se leyeron.
+  const CAJA_DET = window.CAJA_DET = {
+    gastos: (p, docs) => async () => {
+      let ds = docs;
+      if (!ds) { const { data, error } = await window.UI.todo(window.FIN.sb.from('caja_documentos').select('id, linea, serie, documento, fecha, nit, proveedor_nombre, total, base, iva, exento, idp, inguat, timbre_prensa, no_deducible').eq('periodo_id', p.id).order('linea').order('id')); if (error) throw error; ds = data || []; }
+      return listaDocs(ds, `Subcaja ${p.numero} · ${String(p.mes).padStart(2, '0')}/${p.anio}`)();
+    },
+    fondos: (p) => window.NOM.detPartes('Fondos entregados', [['Anticipo', fondoTxt(p, 'anticipo'), Number(p.anticipo_valor || 0)], ['Adelanto', fondoTxt(p, 'adelanto'), Number(p.adelanto_valor || 0)]], { sub: `Subcaja ${p.numero}` }),
+    // signo 1: por liquidar (gastos − fondos); −1: disponible (fondos − gastos).
+    saldo: (p, valor, signo, docs) => window.NOM.detPartes(signo > 0 ? 'Por liquidar' : 'Disponible', window.NOM.cuadrar([[signo > 0 ? 'Total gastos' : '(−) Total gastos', '', signo * Number(p.liquidado || 0), CAJA_DET.gastos(p, docs)], [signo > 0 ? '(−) Fondos entregados' : 'Fondos entregados', '', -signo * r2(Number(p.anticipo_valor || 0) + Number(p.adelanto_valor || 0)), CAJA_DET.fondos(p)]], valor, 'Sin desglosar'), { sub: `Subcaja ${p.numero}`, total: r2(valor) })
+  };
+  const fondoTxt = (p, k) => [p[`${k}_cheque`] && `ch. ${p[`${k}_cheque`]}`, p[`${k}_nota`] && `nota ${p[`${k}_nota`]}`].filter(Boolean).join(' ');
+
   window.PANTALLAS['cajas-chicas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Selección de caja a operar', icono: 'ti-cash-register', clase: 'bk-cajas', grupo: 'Cajas' });
     const { sb, yo } = ctx;
@@ -149,6 +166,8 @@
       const filas = cajas.filter((c) => !q || [c.codigo, c.nombre, c.responsable, c.tipo_caja, contable(c.cuenta_id)?.codigo].some((v) => String(v || '').toLowerCase().includes(q)));
       const tot = [...resumenCaja.values()].reduce((a, r) => ({ subcajas: a.subcajas + r.subcajas, conDocs: a.conDocs + r.conDocs, conLineas: a.conLineas + r.conLineas, sinInfo: a.sinInfo + r.sinInfo, lineas: a.lineas + r.lineas }), { subcajas: 0, conDocs: 0, conLineas: 0, sinInfo: 0, lineas: 0 });
       const cajasConInfo = cajas.filter((c) => { const r = resumenCaja.get(c.id); return r && (r.conDocs || r.conLineas); }).length;
+      // Los conteos de la síntesis se abren por caja.
+      const conteo = (t, k) => { const xs = cajas.filter((c) => resumenCaja.get(c.id)?.[k]); return window.DETALLE.attr(xs.length && window.NOM.detLista(t, xs, [['Caja', 'texto', (c) => `${c.codigo} · ${c.nombre}`], ...[['Subcajas', 'subcajas'], ['Con documentos', 'conDocs'], ['Con detalle contable', 'conLineas'], ['Líneas', 'lineas'], ['Vacías', 'sinInfo']].map(([n, j]) => [n, 'numero', (c) => resumenCaja.get(c.id)[j], true])])); };
       const info = (c) => { const r = resumenCaja.get(c.id); if (!r) return '<span class="tk-tenue">Sin subcajas</span>';
         return `<b class="${r.conDocs || r.conLineas ? 'cs-con-info' : 'tk-tenue'}">${r.subcajas} subcaja${r.subcajas === 1 ? '' : 's'}</b><small>${[r.conDocs ? `${r.conDocs} con documentos` : '', r.conLineas ? `${r.conLineas} con contable (${r.lineas.toLocaleString('es-GT')} líneas)` : '', r.sinInfo ? `${r.sinInfo} vacías` : ''].filter(Boolean).join(' · ')}</small>`; };
       ctx.pMae.innerHTML = `
@@ -156,10 +175,10 @@
           <h2>Selección de caja a operar <small>${cajas.length}</small></h2>
           <div class="ta-totales pc-resumen cs-sintesis" title="Síntesis de la información de las cajas de la empresa">
             <span class="ta-total"><b>${cajasConInfo}</b> de ${cajas.length} cajas con información</span>
-            <span class="ta-total"><b>${tot.subcajas.toLocaleString('es-GT')}</b> subcajas</span>
-            <span class="ta-total"><b>${tot.conDocs.toLocaleString('es-GT')}</b> con documentos</span>
-            <span class="ta-total"><b>${tot.conLineas.toLocaleString('es-GT')}</b> con detalle contable · ${tot.lineas.toLocaleString('es-GT')} líneas</span>
-            <span class="ta-total sin"><b>${tot.sinInfo.toLocaleString('es-GT')}</b> vacías</span>
+            <span class="ta-total"${conteo('Subcajas', 'subcajas')}><b>${tot.subcajas.toLocaleString('es-GT')}</b> subcajas</span>
+            <span class="ta-total"${conteo('Con documentos', 'conDocs')}><b>${tot.conDocs.toLocaleString('es-GT')}</b> con documentos</span>
+            <span class="ta-total"${conteo('Con detalle contable', 'conLineas')}><b>${tot.conLineas.toLocaleString('es-GT')}</b> con detalle contable · ${tot.lineas.toLocaleString('es-GT')} líneas</span>
+            <span class="ta-total sin"${conteo('Vacías', 'sinInfo')}><b>${tot.sinInfo.toLocaleString('es-GT')}</b> vacías</span>
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Buscar caja, responsable, cuenta…" value="${esc(buscar)}" aria-label="Buscar cajas"></label>
         </header>
@@ -202,9 +221,9 @@
           <div class="cs-kpis">
             <div><span>Fondo asignado</span><b>${esc(sim)} ${fmt.monto(c.monto_fondo)}</b></div>
             <div><span>Subcaja actual</span><b>${u ? `${u.numero} · ${esc(mesTxt(u).toLowerCase())}` : '—'}</b></div>
-            <div><span>Fondos entregados</span><b>${esc(sim)} ${fmt.monto(fondos)}</b></div>
-            <div><span>Total gastos</span><b>${esc(sim)} ${fmt.monto(u?.liquidado || 0)}</b></div>
-            <div class="${u && Number(u.disponible) < 0 ? 'alerta' : ''}"><span>${u && Number(u.disponible) < 0 ? 'Por reembolsar' : 'Disponible'}</span><b>${esc(sim)} ${fmt.monto(Math.abs(u?.disponible || 0))}</b></div>
+            <div${window.DETALLE.attr(fondos ? CAJA_DET.fondos(u) : null)}><span>Fondos entregados</span><b>${esc(sim)} ${fmt.monto(fondos)}</b></div>
+            <div${window.DETALLE.attr(u && Number(u.liquidado) ? CAJA_DET.gastos(u) : null)}><span>Total gastos</span><b>${esc(sim)} ${fmt.monto(u?.liquidado || 0)}</b></div>
+            <div class="${u && Number(u.disponible) < 0 ? 'alerta' : ''}"${window.DETALLE.attr(u ? CAJA_DET.saldo(u, Math.abs(u.disponible || 0), Number(u.disponible) < 0 ? 1 : -1) : null)}><span>${u && Number(u.disponible) < 0 ? 'Por reembolsar' : 'Disponible'}</span><b>${esc(sim)} ${fmt.monto(Math.abs(u?.disponible || 0))}</b></div>
           </div>
           <div class="cs-acc">
             <a class="boton secundario-sm" href="#/caja-bancos/definicion-cajas" data-accion="definir"><i class="ti ti-settings" aria-hidden="true"></i> Definición de la caja</a>
@@ -330,7 +349,9 @@
       paginaSub = Math.min(Math.max(paginaSub, 0), paginas - 1);
       const vis = lista.slice(paginaSub * porPag, paginaSub * porPag + porPag);
       const lin = (x) => Number(contablePer.get(x.id)?.lineas || 0);
-      const fila = (t, v, clase = '') => `<div class="cd5-fila ${clase}"><span>${t}</span><b>${esc(sim)} ${fmt.monto(v)}</b></div>`;
+      // Los totales salen de los documentos ya leídos de la subcaja elegida.
+      const pd = p && { ...p, liquidado: gastos }, dGastos = p && documentos.length ? CAJA_DET.gastos(pd, documentos) : null;
+      const fila = (t, v, clase = '', det = null) => `<div class="cd5-fila ${clase}"${window.DETALLE.attr(det)}><span>${t}</span><b>${esc(sim)} ${fmt.monto(v)}</b></div>`;
       const dato = (t, v) => `<div class="cd5-dato"><span>${t}</span><b>${v}</b></div>`;
       ctx.pMae.innerHTML = `
         <div class="cd-cinco">
@@ -363,12 +384,12 @@
           <section class="bm-bloque cd5-resumen">
             <h3 class="ta-col-titulo"><i class="ti ti-calculator" aria-hidden="true"></i> Resumen liquidación ${p ? `<small title="${esc(mesTxt(p).toLowerCase())}">subcaja ${p.numero}</small>` : ''}</h3>
             <div class="cd5-grupo">
-              ${fila('Total liquidado', fondos)}
-              ${fila('Total gastos', gastos)}
-              ${fila(pendLiq < 0 ? 'Disponible' : 'Pend. liquidar', Math.abs(pendLiq), pendLiq > 0 ? 'alerta' : pendLiq < 0 ? 'ok' : '')}
+              ${fila('Total liquidado', fondos, '', fondos ? CAJA_DET.fondos(pd) : null)}
+              ${fila('Total gastos', gastos, '', dGastos)}
+              ${fila(pendLiq < 0 ? 'Disponible' : 'Pend. liquidar', Math.abs(pendLiq), pendLiq > 0 ? 'alerta' : pendLiq < 0 ? 'ok' : '', p && pendLiq ? CAJA_DET.saldo(pd, Math.abs(pendLiq), pendLiq < 0 ? -1 : 1, documentos) : null)}
             </div>
             <div class="cd5-grupo">
-              ${fila('Pend. reembolso', pendReem, pendReem > 0 ? 'alerta' : '')}
+              ${fila('Pend. reembolso', pendReem, pendReem > 0 ? 'alerta' : '', pendReem ? window.NOM.detPartes('Pendiente de reembolso', [['Por liquidar', 'Gastos menos fondos entregados', pendLiq, CAJA_DET.saldo(pd, pendLiq, 1, documentos)], ['(−) Reembolso', '', -reembolso]], { sub: `Subcaja ${p.numero}`, total: pendReem }) : null)}
               ${fila('Total reembolso', reembolso)}
             </div>
           </section>
@@ -441,7 +462,7 @@
               <button type="button" class="boton secundario-sm" data-accion="ver-contable"><i class="ti ${verContable ? 'ti-receipt' : 'ti-list-details'}" aria-hidden="true"></i> ${verContable ? 'Ver documentos' : 'Ver contable'}</button>
               ${puede() ? `<button type="button" class="boton secundario-sm" data-accion="reconstruir"><i class="ti ti-refresh" aria-hidden="true"></i> Reconstruir detalle contable</button>
                 <button type="button" class="boton secundario-sm" data-accion="marcar" ${documentos.length ? '' : 'disabled'}><i class="ti ti-checks" aria-hidden="true"></i> Marcar/Desmarcar</button>` : ''}
-              <span class="cc-total"><small>Total liquidado</small><b>${esc(sim)} ${fmt.monto(liquidado())}</b></span>
+              <span class="cc-total"${window.DETALLE.attr(documentos.length ? CAJA_DET.gastos(periodo, documentos) : null)}><small>Total liquidado</small><b>${esc(sim)} ${fmt.monto(liquidado())}</b></span>
             </footer>
           </section>
           ${verContable ? '' : formDocumento(v0)}
@@ -457,7 +478,7 @@
           <label class="campo"><span>Valor del fondo</span><input type="number" step="0.01" min="0" name="valor" value="${esc(String(p.valor))}" ${dis}></label>
           <label class="campo"><span>Tasa de cambio</span><input type="number" step="any" min="0" name="tipo_cambio" value="${esc(String(p.tipo_cambio))}" ${dis}></label>
           <div class="cd-dato"><small>Usuario que liquidó</small><b>${esc(p.liquidado_por || '—')}</b><small>${esc(fmt.fechaHora(p.liquidado_en))}</small></div>
-          <div class="cd-dato"><small>Total gastos</small><b>${esc(sim)} ${fmt.monto(liquidado())}</b><small>${documentos.length} documentos</small></div>
+          <div class="cd-dato"${window.DETALLE.attr(documentos.length ? CAJA_DET.gastos(p, documentos) : null)}><small>Total gastos</small><b>${esc(sim)} ${fmt.monto(liquidado())}</b><small>${documentos.length} documentos</small></div>
         </div>
         <div class="cc-fondos-tabla cd-fondos">
           <span></span><small>Cuenta bancaria</small><small>No. cheque</small><small># Nota</small><small class="num">Valor</small>

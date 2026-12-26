@@ -89,24 +89,37 @@
     const base = () => { const q = f.buscar.trim().toLowerCase(); return lotes.filter((a) => (f.ceros || a.ex > 0.00001) && (!f.bodega || String(a.bodega_id) === String(f.bodega)) && (!q || [a.codigo, a.codigo_producto, a.nombre, a.lote].some((v) => String(v || '').toLowerCase().includes(q)))); };
     const enPestana = (rows, p) => { const [k, , n] = PESTANAS.find((x) => x[0] === p); return rows.filter((a) => (k === 'VENCIDOS' ? a.vence < hoy : a.vence >= hoy && a.vence <= masMeses(hoy, n))).sort((a, b) => a.vence.localeCompare(b.vence) || a.nombre.localeCompare(b.nombre)); };
 
+    // ---------- Detalle: los movimientos que forman la existencia del lote (se leen al abrirlo) ----------
+    const nomBodega = (id) => bodegas.find((x) => x.id === id)?.nombre || '';
+    const detLote = (a) => window.INVENTARIO_REPORTES?.detExistencia({ loc: ctx.sel.loc, producto: a.producto_id, bodega: a.bodega_id, filtro: (m) => (m.lote || '').toUpperCase() === a.lote, nomBodega,
+      titulo: `Lote ${a.lote || '—'} · ${a.nombre}`, sub: `Vence ${fmt.fechaDia(a.vence)} · ${nomBodega(a.bodega_id)}`, nota: `Valor = existencia × costo de la última entrada (${fmt.monto(a.costo)}) = ${fmt.monto(a.ex * a.costo)}` });
+    const detLotes = (titulo, xs) => () => { const c = window.DETALLE.col, s = (k) => r2(xs.reduce((t, a) => t + k(a), 0));
+      return { titulo, columnas: [c('Código'), c('Producto'), c('Bodega'), c('Lote'), c('Vencimiento'), c('Existencia', 'numero'), c('Valor', 'monto')],
+        filas: xs.map((a) => ({ valores: [a.codigo_producto || String(a.codigo), a.nombre, nomBodega(a.bodega_id), a.lote, fmt.fechaDia(a.vence), a.ex, r2(a.ex * a.costo)], det: detLote(a) })), total: [`Total (${xs.length})`, '', '', '', '', s((a) => a.ex), s((a) => a.ex * a.costo)] }; };
+    const detPorProducto = (titulo, xs) => () => { const c = window.DETALLE.col, g = new Map(); xs.forEach((a) => { const l = g.get(a.producto_id) || []; l.push(a); g.set(a.producto_id, l); });
+      const s = (l, k) => r2(l.reduce((t, a) => t + k(a), 0));
+      return { titulo, columnas: [c('Código'), c('Producto'), c('Lotes', 'numero'), c('Existencia', 'numero'), c('Valor', 'monto')], filas: [...g.values()].map((l) => ({ valores: [l[0].codigo_producto || String(l[0].codigo), l[0].nombre, l.length, s(l, (a) => a.ex), s(l, (a) => a.ex * a.costo)], det: detLotes(l[0].nombre, l) })),
+        total: [`Total (${g.size})`, '', xs.length, s(xs, (a) => a.ex), s(xs, (a) => a.ex * a.costo)] }; };
+
     function pintar() {
       const b0 = base(), rows = enPestana(b0, f.pestana);
+      const tit = PESTANAS.find((x) => x[0] === f.pestana)[1], dl = rows.length ? detLotes(tit, rows) : null;
       const todas = !f.bodega;
       const uds = rows.reduce((t, a) => t + a.ex, 0), val = rows.reduce((t, a) => t + a.ex * a.costo, 0);
-      const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+      const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
       const venc = f.pestana === 'VENCIDOS';
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">Productos vencidos y por vencer · al ${esc(fmt.fechaDia(hoy))} · ${esc(todas ? 'todas las bodegas' : bodegas.find((x) => String(x.id) === String(f.bodega))?.nombre || '')}</div>
           <div class="rp-pestanas ivv-tabs" role="tablist">${PESTANAS.map(([k, t]) => `<button type="button" role="tab" data-pestana="${k}" class="${f.pestana === k ? 'activa' : ''} ${k === 'VENCIDOS' ? 'ivv-rojo' : ''}"><i class="ti ${k === 'VENCIDOS' ? 'ti-alert-octagon' : 'ti-hourglass'}" aria-hidden="true"></i> ${t} <b>${enPestana(b0, k).length}</b></button>`).join('')}</div>
-          <div class="ec-kpis">${kpi('Lotes', rows.length)}${kpi('Productos', new Set(rows.map((a) => a.producto_id)).size)}${kpi('Unidades', cant(uds))}${kpi('Valor al costo Q', fmt.monto(val), venc && val > 0 ? 'ec-alerta' : 'ec-fin')}</div>
+          <div class="ec-kpis">${kpi('Lotes', rows.length, '', dl)}${kpi('Productos', new Set(rows.map((a) => a.producto_id)).size, '', dl && detPorProducto(tit, rows))}${kpi('Unidades', cant(uds), '', dl)}${kpi('Valor al costo Q', fmt.monto(val), venc && val > 0 ? 'ec-alerta' : 'ec-fin', dl)}</div>
           <div class="pc-lineas cx-tabla iv-tabla"><table>
             <thead><tr><th class="num">Producto</th><th>Código</th><th>Nombre producto</th>${todas ? '<th>Bodega</th>' : ''}<th>Lote</th><th>Vencimiento</th><th>Fabricación</th><th class="num">${venc ? 'Vencido hace' : 'Vence en'}</th><th class="num">Existencia lote</th><th class="num">Costo unitario</th><th class="num">Valor</th></tr></thead>
-            <tbody>${rows.map((a) => `<tr><td class="num fuerte">${a.codigo}</td><td>${esc(a.codigo_producto)}</td><td class="cx-nombre" title="${esc(a.nombre)}"><div>${esc(a.nombre)}</div></td>${todas ? `<td>${esc(bodegas.find((x) => x.id === a.bodega_id)?.nombre || '')}</td>` : ''}
+            <tbody>${rows.map((a) => `<tr${window.DETALLE.attr(detLote(a))}><td class="num fuerte">${a.codigo}</td><td>${esc(a.codigo_producto)}</td><td class="cx-nombre" title="${esc(a.nombre)}"><div>${esc(a.nombre)}</div></td>${todas ? `<td>${esc(bodegas.find((x) => x.id === a.bodega_id)?.nombre || '')}</td>` : ''}
               <td class="fuerte">${esc(a.lote || '—')}</td><td class="${venc ? 'pc-rojo' : a.dias <= 90 ? 'ivv-pronto' : ''}">${esc(fmt.fechaDia(a.vence))}</td><td class="tk-tenue">${esc(fmt.fechaDia(a.fab))}</td>
               <td class="num ${venc ? 'pc-rojo' : a.dias <= 90 ? 'ivv-pronto' : ''}">${Math.abs(a.dias)} día(s)</td><td class="num ${a.ex > 0 ? 'fuerte' : 'tk-tenue'}">${cant(a.ex)}</td><td class="num">${fmt.monto(a.costo)}</td><td class="num">${fmt.monto(a.ex * a.costo)}</td></tr>`).join('')
               || `<tr><td colspan="11" class="tk-vacio"><i class="ti ti-calendar-check" aria-hidden="true"></i>${venc ? 'No hay lotes vencidos' : 'No hay lotes por vencer en ese plazo'}${f.ceros ? '' : ' con existencia'}.</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="${todas ? 8 : 7}">${rows.length} lote(s)</td><td class="num">${cant(uds)}</td><td></td><td class="num">${fmt.monto(val)}</td></tr></tfoot>
+            <tfoot><tr${window.DETALLE.attr(dl)}><td colspan="${todas ? 8 : 7}">${rows.length} lote(s)</td><td class="num">${cant(uds)}</td><td></td><td class="num">${fmt.monto(val)}</td></tr></tfoot>
           </table></div>
         </div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);

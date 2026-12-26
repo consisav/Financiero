@@ -310,7 +310,7 @@
     const panelLigados = () => !ligados.length ? '' : `
         <div class="bm-panel" data-panel="LIGADOS" ${pestana === 'LIGADOS' ? '' : 'hidden'}>
           <div class="pc-lineas"><table><thead><tr><th>Tipo</th><th>Documento</th><th>Fecha</th><th>Proveedor, caja o cliente</th><th class="num">Valor</th><th></th></tr></thead>
-            <tbody>${ligados.map((x) => `<tr><td><span class="pc-tipo">${esc(x.tipo.toLowerCase())}</span></td><td class="fuerte">${esc(x.doc)}</td><td>${esc(x.fecha ? fmt.fechaDia(x.fecha) : '')}</td><td>${esc(x.nombre)}</td><td class="num">${fmt.monto(x.valor)}</td><td>${x.tipo === 'COMPRA' ? `<a class="rp-enlace" href="#/compras/facturas-compra/${x.id}" title="Abrir la compra"><i class="ti ti-external-link" aria-hidden="true"></i></a>` : ''}</td></tr>`).join('')}</tbody>
+            <tbody>${ligados.map((x) => `<tr${window.DETALLE.attr(x.tipo === 'COMPRA' && x.id ? window.DETALLE.doc.compra(x.id) : null)}><td><span class="pc-tipo">${esc(x.tipo.toLowerCase())}</span></td><td class="fuerte">${esc(x.doc)}</td><td>${esc(x.fecha ? fmt.fechaDia(x.fecha) : '')}</td><td>${esc(x.nombre)}</td><td class="num">${fmt.monto(x.valor)}</td><td>${x.tipo === 'COMPRA' ? `<a class="rp-enlace" href="#/compras/facturas-compra/${x.id}" title="Abrir la compra"><i class="ti ti-external-link" aria-hidden="true"></i></a>` : ''}</td></tr>`).join('')}</tbody>
             <tfoot><tr><td colspan="4">Total</td><td class="num">${fmt.monto(ligados.reduce((t, x) => t + x.valor, 0))}</td><td></td></tr></tfoot></table></div>
         </div>`;
 

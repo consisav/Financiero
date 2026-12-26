@@ -15,7 +15,7 @@
   const num = (v) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
   const sum = (a) => a.reduce((s, x) => s + (Number(x) || 0), 0);
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const G = () => window.GRAFICAS;
   const ini = (x) => `${x}T00:00:00-06:00`, fin = (x) => `${x}T23:59:59.999-06:00`;
   const finMes = (a, m) => { const d = new Date(Date.UTC(a, m, 0)); return d.toISOString().slice(0, 10); };
@@ -52,7 +52,7 @@
     const celda = (v, x) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${x.tipo === 'monto' ? fmt.monto(v) : x.tipo === 'porcentaje' ? `${(v * 100).toFixed(1)} %` : v.toLocaleString('es-GT', { maximumFractionDigits: 2 })}</td>` : String(v).startsWith('¤') ? `<td>${marca(String(v).slice(1))}</td>` : `<td>${esc(String(v))}</td>`);
     const gs = graficas ? (c.graficas || []).filter(Boolean) : [];
     return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}</tr></thead>
-      <tbody>${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'grupo' ? 'pr-g' : r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'nota' ? 'pr-n' : ''}${r.resaltar ? ' pr-alerta' : ''}${r.negrita ? ' pr-m' : ''}" ${r.attr || ''}>${c.columnas.map((x, i) => sangrar(celda(r.valores[i], x), i, r)).join('')}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información.')}</td></tr>`}</tbody></table>
+      <tbody>${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'grupo' ? 'pr-g' : r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'nota' ? 'pr-n' : ''}${r.resaltar ? ' pr-alerta' : ''}${r.negrita ? ' pr-m' : ''}" ${r.attr || ''}${window.DETALLE.attr(r.det)}>${c.columnas.map((x, i) => sangrar(celda(r.valores[i], x), i, r)).join('')}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información.')}</td></tr>`}</tbody></table>
       ${gs.length && c.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
   }
   function exportar(c, formato, graficas = true) {
@@ -80,9 +80,9 @@
       sb.from('tipos_partida').select('id, siglas, nombre').then((r) => r.data || [])
     ]);
     const porId = new Map(cuentas.map((c) => [c.id, c]));
-    const tipo = new Map(tipos.map((t) => [t.id, t]));
+    const tipo = new Map(window.LINEAS_CONTABLES.conReporte(tipos).map((t) => [t.id, t]));
     const porCodigo = new Map();
-    cuentas.forEach((c) => {
+    window.LINEAS_CONTABLES.vigentesPrimero(cuentas, tipo).forEach((c) => {
       const t = tipo.get(c.tipo_cuenta_id), mayor = porId.get(c.cuenta_mayor_id);
       if (!porCodigo.has(c.codigo)) porCodigo.set(c.codigo, { codigo: c.codigo, nombre: c.nombre, nivel: c.nivel || 1, integra: c.integra, mayor: mayor?.codigo || null, tipoDesc: t?.descripcion || '', tipoCod: t?.codigo, nat: t?.tipo_operacion === 'HABER-DEBE' ? -1 : 1, reporte: t?.reporte_financiero || '' });
     });
@@ -100,6 +100,38 @@
   // Saldo de un código (o de todas sus subcuentas por prefijo) según su naturaleza.
   const saldoCod = (base, cod, filtro = () => true) => { if (!cod) return 0; const c = base.porCodigo.get(cod); const nat = c?.nat || 1; return sum(base.lineas.filter((l) => l.c && l.c.codigo.startsWith(cod) && filtro(l)).map((l) => (num(l.debe) - num(l.haber)) * nat)); };
   const docPart = (l) => `${l.siglas || 'P'}-${l.p.numero}/${String(l.p.mes).padStart(2, '0')}-${l.p.anio}`;
+
+  // ---------- Detalle de los valores (window.DETALLE) sobre la lectura contable ----------
+  // Líneas con la fecha contable en la partida: es la que ordena y muestra DETALLE.cuenta. Se preparan una vez por lectura.
+  const conFecha = new WeakMap();
+  const lineasDet = (base) => { if (!conFecha.has(base)) conFecha.set(base, base.lineas.map((l) => ({ ...l, p: { ...l.p, fecha: l.dia } }))); return conFecha.get(base); };
+  const D = () => window.DETALLE;
+  // Una cuenta con sus subcuentas (por la jerarquía del catálogo, como en saldos()).
+  const detCuenta = (base, codigo, en, { antes = null, sub = '', nat } = {}) => () => D().cuenta({ codigo, lineas: lineasDet(base), porCodigo: base.porCodigo, en, antes, sub, nat })();
+  // Suma de renglones ya calculados: cs = [{ codigo, nombre, valor, det }].
+  const detSuma = (titulo, cs, sub = '', nota = '') => () => ({ titulo, sub, nota, total: true, columnas: [D().col('Cuenta'), D().col('Nombre'), D().col('Valor', 'monto')], filas: cs.map((x) => ({ valores: [String(x.codigo ?? ''), x.nombre || '', r2(x.valor)], det: x.det })) });
+  // Cuentas que cumplen un filtro, sin depender de la jerarquía (prefijo del código, centro, tipo de partida…):
+  //   raiz agrupa por la cuenta de primer nivel; si es una sola cuenta se abre directamente.
+  const detCuentas = (base, titulo, en, { sub = '', nat = 1, raiz = false } = {}) => () => {
+    const g = new Map();
+    lineasDet(base).forEach((l) => {
+      if (!l.c || !en(l)) return; let k = l.c.codigo;
+      if (raiz) { let c = base.porCodigo.get(k); const vis = new Set(); while (c?.mayor && !vis.has(c.codigo) && base.porCodigo.get(c.mayor)) { vis.add(c.codigo); c = base.porCodigo.get(c.mayor); } if (c) k = c.codigo; }
+      const a = g.get(k) || { codigo: k, nombre: base.porCodigo.get(k)?.nombre || l.c.nombre, valor: 0 }; a.valor += (num(l.debe) - num(l.haber)) * nat; g.set(k, a);
+    });
+    const cs = [...g.values()].sort((a, b) => a.codigo.localeCompare(b.codigo)).map((a) => ({ ...a, det: detCuenta(base, a.codigo, raiz ? en : (l) => l.c.codigo === a.codigo && en(l), { sub, nat }) }));
+    return cs.length === 1 ? cs[0].det() : detSuma(titulo, cs, sub)();
+  };
+  // Movimientos sueltos: cada línea lleva a su partida.
+  const detLineas = (titulo, ls, sub = '') => () => ({ titulo, sub, total: true, columnas: [D().col('Fecha'), D().col('Partida'), D().col('Cuenta'), D().col('Concepto'), D().col('Debe', 'monto'), D().col('Haber', 'monto')],
+    filas: ls.map((l) => ({ valores: [fmt.fechaDia(l.dia || l.p.fecha), docPart(l), l.c?.codigo || '', l.concepto || l.p.descripcion || '', r2(l.debe), r2(l.haber)], det: D().doc.partida(l.p.id) })) });
+  // Partidas de la base (id, numero, mes, descripcion, total_debe, total_haber): cada una se abre.
+  const detPartidas = (titulo, ps, sub = '') => () => ({ titulo, sub, total: true, columnas: [D().col('Partida'), D().col('Descripción'), D().col('Debe', 'monto'), D().col('Haber', 'monto')],
+    filas: ps.map((p) => ({ valores: [`${String(p.mes).padStart(2, '0')}-${p.numero}`, p.descripcion || '', r2(p.debe ?? p.total_debe), r2(p.haber ?? p.total_haber)], det: D().doc.partida(p.id) })) });
+  // Partidas del libro que cumplen un filtro; se leen al abrir (las pantallas solo traen sus totales).
+  const partidasDe = (ctx, titulo, filtro, sub) => async () => { const ps = await leerTodo(() => filtro(ctx.sb.from('partidas').select('id, mes, numero, descripcion, total_debe, total_haber').eq('localidad_id', ctx.sel.loc)).order('mes').order('numero').order('id')); return detPartidas(titulo, ps, sub)(); };
+  // Renglones de texto y valores: cs = títulos de columna; los que empiezan con «$» son montos.
+  const detTabla = (titulo, cs, filas, op = {}) => () => ({ titulo, total: cs.some((c) => c[0] === '$'), columnas: cs.map((c) => (c[0] === '$' ? D().col(c.slice(1), 'monto') : c[0] === '#' ? D().col(c.slice(1), 'numero') : D().col(c))), filas: filas.map((x) => (Array.isArray(x) ? { valores: x } : x)).map((x) => ({ ...x, valores: x.valores.map((v) => (v === 0 ? 0 : v)) })), ...op }); // sin «-0.00»
   // Cuentas de un catálogo de la empresa (para elegir por código).
   async function cuentasEmpresa(ctx, loc = ctx.sel.loc) {
     const { data: ks } = await ctx.sb.from('catalogos_cuentas').select('id, version, activo').eq('localidad_id', loc).order('version');
@@ -180,7 +212,7 @@
     const cuenta = (k) => (filas.get(k)?.cuenta_codigo || '').trim() || (resp[k] || '').trim() || '';
     return { filas, resp, cuenta };
   }
-  window.CONTA = { sangrar, escalonar, leer, saldos, saldoCod, cuentasEmpresa, cuentasClave, CLAVES_INTEGRACION, CLAVES_CIERRE, tabla, exportar, botonesExp, marca, leerTodo, docPart, finMes, iniMes, MES, falta };
+  window.CONTA = { detCuenta, detCuentas, detSuma, detLineas, detPartidas, detTabla, sangrar, escalonar, leer, saldos, saldoCod, cuentasEmpresa, cuentasClave, CLAVES_INTEGRACION, CLAVES_CIERRE, tabla, exportar, botonesExp, marca, leerTodo, docPart, finMes, iniMes, MES, falta };
 
   // ===================== Ejercicios y períodos contables =====================
   window.PANTALLAS['con-ejercicios'] = function (cont) {
@@ -201,13 +233,15 @@
         const filas = anios.map((a) => {
           const e = (ej.data || []).find((x) => x.anio === a);
           const meses = Array.from({ length: 12 }, (_, i) => { const n = ps.filter((p) => p.anio === a && p.mes === i + 1 && p.estado === 'VIGENTE').length; return cerrado(a, i + 1) ? `✓ ${n || ''}`.trim() : n ? String(n) : '·'; });
-          return { valores: [String(a), `¤${e?.estado || 'ABIERTO'}`, ...meses, ps.filter((p) => p.anio === a && p.estado === 'VIGENTE').length, e ? r2(e.resultado) : '', e?.cerrado_por ? `${e.cerrado_por} ${fmt.fechaDia(String(e.cerrado_en).slice(0, 10))}` : ''] };
+          const vig = (m) => ps.filter((p) => p.anio === a && p.mes === m && p.estado === 'VIGENTE');
+          const det = detTabla(`Partidas vigentes ${a}`, ['Mes', 'Estado', '#Partidas', '$Debe', '$Haber'], MES.map((n, i) => ({ xs: vig(i + 1), n, m: i + 1 })).filter((x) => x.xs.length).map((x) => ({ valores: [x.n, cerrado(a, x.m) ? 'Cerrado' : 'Abierto', x.xs.length, r2(sum(x.xs.map((p) => p.total_debe))), r2(sum(x.xs.map((p) => p.total_haber)))], det: partidasDe(ctx, `Partidas de ${x.n} ${a}`, (y) => y.eq('anio', a).eq('mes', x.m).eq('estado', 'VIGENTE')) })), { vacio: 'El ejercicio no tiene partidas vigentes.' });
+          return { det, valores: [String(a), `¤${e?.estado || 'ABIERTO'}`, ...meses, ps.filter((p) => p.anio === a && p.estado === 'VIGENTE').length, e ? r2(e.resultado) : '', e?.cerrado_por ? `${e.cerrado_por} ${fmt.fechaDia(String(e.cerrado_en).slice(0, 10))}` : ''] };
         });
         const nCerr = (ej.data || []).filter((x) => x.estado === 'CERRADO').length;
         cfg = { titulo: 'Ejercicios y períodos contables', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Ejercicios', archivo: 'ejercicios_contables', parametros: [`Empresa: ${empresaDe(ctx)}`, '✓ = mes cerrado · número = partidas vigentes · = sin partidas'],
           columnas: [col('Año', 'texto', 7), col('Ejercicio', 'texto', 11), ...MES.map((m) => col(m.slice(0, 3), 'texto', 6)), col('Partidas', 'numero', 9), col('Resultado Q', 'monto', 15), col('Cerrado por', 'texto', 22)], filas, vacio: 'La empresa aún no tiene partidas.' };
         ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Cada ejercicio con sus doce meses: <b>✓</b> mes cerrado y el número de partidas vigentes. Los meses se cierran en Procesos › Cierre de mes y el ejercicio en Procesos › Cierre del ejercicio; con el ejercicio cerrado sus doce meses quedan cerrados.</p>
-          <div class="ec-kpis">${kpi('Ejercicios', anios.length)}${kpi('Cerrados', nCerr, 'ec-fin')}${kpi('Abiertos', anios.length - nCerr)}${kpi('Meses cerrados', (cm.data || []).filter((x) => x.cerrado).length)}</div>${tabla(cfg)}</div>`;
+          <div class="ec-kpis">${kpi('Ejercicios', anios.length)}${kpi('Cerrados', nCerr, 'ec-fin')}${kpi('Abiertos', anios.length - nCerr)}${kpi('Meses cerrados', (cm.data || []).filter((x) => x.cerrado).length, '', detTabla('Meses cerrados', ['Año', 'Mes', 'Cerrado por', 'Fecha'], (cm.data || []).filter((x) => x.cerrado).sort((x, y) => x.anio - y.anio || x.mes - y.mes).map((x) => [String(x.anio), MES[x.mes - 1], x.cerrado_por || '', x.cerrado_en ? fmt.fechaDia(String(x.cerrado_en).slice(0, 10)) : ''])))}</div>${tabla(cfg)}</div>`;
         window.CUENTAS_XLSX.ajustarAlto(cont);
       } catch (e) { falta(ctx, e); }
     }
@@ -316,12 +350,12 @@
       cfg = { titulo: op.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: op.titulo.slice(0, 30), archivo: op.tabla, parametros: [`Empresa: ${empresaDe(ctx)}`], columnas: op.campos.map((c) => col(c.titulo, c.tipo === 'numero' || c.tipo === 'monto' ? c.tipo : 'texto', c.ancho || 14)),
         filas: filas.map((f) => ({ valores: op.campos.map((c) => { const v = valorTxt(c, f); return c.tipo === 'monto' || c.tipo === 'numero' ? num(v) : String(v); }) })) };
       const celda = (c, f) => {
-        if (c.calc || !ed) { const v = valorTxt(c, f); return `<td class="${c.tipo === 'monto' || c.tipo === 'numero' ? 'num' : ''}">${c.marca ? marca(String(v)) : esc(c.tipo === 'monto' ? fmt.monto(v) : String(v))}</td>`; }
+        if (c.calc || !ed) { const v = valorTxt(c, f); return `<td class="${c.tipo === 'monto' || c.tipo === 'numero' ? 'num' : ''}"${window.DETALLE.attr(c.det?.(f, extra, ctx))}>${c.marca ? marca(String(v)) : esc(c.tipo === 'monto' ? fmt.monto(v) : String(v))}</td>`; }
         if (c.opciones || c.ref) return `<td><select data-c="${c.k}">${opciones(c).map(([v, t]) => `<option value="${esc(String(v))}" ${String(f[c.k] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`;
         if (c.tipo === 'check') return `<td><input type="checkbox" data-c="${c.k}" ${f[c.k] ? 'checked' : ''}></td>`;
         return `<td><input data-c="${c.k}" value="${esc(String(f[c.k] ?? ''))}" ${c.tipo === 'numero' || c.tipo === 'monto' ? 'type="number" step="any"' : c.tipo === 'fecha' ? 'type="date"' : ''} ${c.lista ? `list="${c.lista}"` : ''}></td>`;
       };
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, extra).map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, extra).map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'monto' || c.tipo === 'numero' ? 'num' : ''}">${c.titulo}</th>`).join('')}${ed ? '<th></th>' : ''}</tr></thead>
         <tbody>${filas.map((f) => `<tr data-id="${f.id}">${op.campos.map((c) => celda(c, f)).join('')}${ed ? '<td><button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>' : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">Sin registros. Usa «Nuevo».</td></tr>`}</tbody></table></div>
         ${op.listas ? op.listas(extra) : ''}${op.despues ? op.despues(filas, extra, ctx) : ''}</div>`;
@@ -354,22 +388,31 @@
   const LIBROS = ['DIARIO', 'MAYOR', 'INVENTARIOS Y BALANCES', 'ESTADOS FINANCIEROS', 'COMPRAS Y SERVICIOS RECIBIDOS', 'VENTAS Y SERVICIOS PRESTADOS', 'ACTAS DE ASAMBLEA', 'SALARIOS', 'OTRO'];
   window.PANTALLAS['con-libros-sat'] = (cont) => lista(cont, { titulo: 'Libros autorizados SAT', icono: 'ti-books', grupo: 'Contabilidad · Catálogos', tabla: 'libros_autorizados',
     ayuda: 'Libros contables habilitados por la SAT con su resolución, forma (hojas móviles, empastado o electrónico) y folios autorizados. El sistema avisa cuando quedan menos del 10 % de folios: solicita la habilitación de más hojas a tiempo.',
-    kpis: (f) => { const disp = f.filter((x) => x.activo).map((x) => x.folio_final - x.folio_usado); return [['Libros', f.length], ['Activos', f.filter((x) => x.activo).length, 'ec-fin'], ['Folios disponibles', sum(disp)], ['Por agotarse', f.filter((x) => x.activo && (x.folio_final - x.folio_usado) < 0.1 * (x.folio_final - x.folio_inicial + 1)).length, f.some((x) => x.activo && (x.folio_final - x.folio_usado) < 0.1 * (x.folio_final - x.folio_inicial + 1)) ? 'ec-alerta' : '']]; },
+    kpis: (f) => { const disp = f.filter((x) => x.activo).map((x) => x.folio_final - x.folio_usado); return [['Libros', f.length], ['Activos', f.filter((x) => x.activo).length, 'ec-fin'], ['Folios disponibles', sum(disp), '', detTabla('Folios disponibles', ['Libro', 'Resolución', '#Folio final', '#Último usado', '#Disponibles'], f.filter((x) => x.activo).map((x) => [x.libro, x.resolucion || '', x.folio_final, x.folio_usado, x.folio_final - x.folio_usado]), { total: ['Total', '', '', '', sum(disp)] })], ['Por agotarse', f.filter((x) => x.activo && (x.folio_final - x.folio_usado) < 0.1 * (x.folio_final - x.folio_inicial + 1)).length, f.some((x) => x.activo && (x.folio_final - x.folio_usado) < 0.1 * (x.folio_final - x.folio_inicial + 1)) ? 'ec-alerta' : '']]; },
     campos: [{ k: 'libro', titulo: 'Libro', opciones: LIBROS, ancho: 26 }, { k: 'resolucion', titulo: 'Resolución SAT', ancho: 18 }, { k: 'fecha_autorizacion', titulo: 'Autorizado', tipo: 'fecha', ancho: 12 }, { k: 'forma', titulo: 'Forma', opciones: ['HOJAS MÓVILES', 'LIBRO EMPASTADO', 'ELECTRÓNICO'] },
       { k: 'folio_inicial', titulo: 'Folio inicial', tipo: 'numero', ancho: 9 }, { k: 'folio_final', titulo: 'Folio final', tipo: 'numero', ancho: 9 }, { k: 'folio_usado', titulo: 'Último usado', tipo: 'numero', ancho: 9 },
       { k: 'disp', titulo: 'Disponibles', tipo: 'numero', calc: (f) => Math.max(0, f.folio_final - Math.max(f.folio_usado, f.folio_inicial - 1)), ancho: 9 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: () => ({ libro: 'DIARIO', folio_inicial: 1, folio_final: 500, folio_usado: 0 }) });
 
+  // Cuotas ya contabilizadas de un diferido (o de todos): cada una lleva a su partida.
+  const cuotasDe = (ctx, titulo, ids, sub) => async () => {
+    const gs = ids.length ? await leerTodo(() => ctx.sb.from('partidas_generadas').select('id, referencia_id, anio, mes, monto, partidas!inner(id, numero, mes, anio, descripcion, estado)').eq('localidad_id', ctx.sel.loc).eq('origen', 'DIFERIDO').in('referencia_id', ids).eq('partidas.estado', 'VIGENTE').order('anio').order('mes').order('id')) : [];
+    return detTabla(titulo, ['Período', 'Partida', 'Descripción', '$Monto'], gs.map((g) => ({ valores: [`${MES[g.mes - 1]} ${g.anio}`, `${String(g.partidas.mes).padStart(2, '0')}-${g.partidas.numero}/${g.partidas.anio}`, g.partidas.descripcion || '', r2(g.monto)], det: window.DETALLE.doc.partida(g.partidas.id) })), { sub, vacio: 'Todavía no se ha aplicado ninguna cuota.' })();
+  };
+  const saldoDif = (f, x, ctx) => detTabla(`${f.codigo} · ${f.descripcion}`, ['Concepto', '$Valor'], [['Monto total', r2(f.monto_total)], { valores: [`(−) Cuotas aplicadas (${x.ap?.get(f.id)?.n || 0})`, -r2(x.ap?.get(f.id)?.m || 0)], det: cuotasDe(ctx, 'Cuotas aplicadas', [f.id], f.descripcion) }], { total: ['Saldo', r2(f.monto_total - (x.ap?.get(f.id)?.m || 0))] });
+  // Los indicadores de la lista no reciben la pantalla: el detalle la toma de los datos extra.
   // ===================== Provisiones y diferidos =====================
   window.PANTALLAS['con-diferidos'] = (cont) => lista(cont, { titulo: 'Provisiones y diferidos', icono: 'ti-hourglass', grupo: 'Contabilidad · Registros', tabla: 'diferidos', orden: 'codigo',
     ayuda: 'Gastos pagados por anticipado (seguros, alquileres), provisiones (aguinaldo, bono 14, indemnización), ingresos diferidos y amortizaciones con su monto total y número de cuotas. La cuota de cada mes se genera en Procesos › Recurrentes y amortizaciones.',
-    cargarExtra: async (ctx, filas, x) => { x.cs = await cuentasEmpresa(ctx); const { data } = await ctx.sb.from('partidas_generadas').select('referencia_id, monto, partidas!inner(estado)').eq('localidad_id', ctx.sel.loc).eq('origen', 'DIFERIDO').eq('partidas.estado', 'VIGENTE'); x.ap = new Map(); (data || []).forEach((g) => { const a = x.ap.get(g.referencia_id) || { n: 0, m: 0 }; a.n++; a.m += num(g.monto); x.ap.set(g.referencia_id, a); }); },
+    cargarExtra: async (ctx, filas, x) => { x.ctx = ctx; x.cs = await cuentasEmpresa(ctx); const { data } = await ctx.sb.from('partidas_generadas').select('referencia_id, monto, partidas!inner(estado)').eq('localidad_id', ctx.sel.loc).eq('origen', 'DIFERIDO').eq('partidas.estado', 'VIGENTE'); x.ap = new Map(); (data || []).forEach((g) => { const a = x.ap.get(g.referencia_id) || { n: 0, m: 0 }; a.n++; a.m += num(g.monto); x.ap.set(g.referencia_id, a); }); },
     listas: (x) => listaCuentas('df-cuentas', x.cs || [], true),
-    kpis: (f, x) => [['Registros', f.length], ['Monto total', q(sum(f.map((d) => d.monto_total)))], ['Aplicado', q(sum(f.map((d) => x.ap?.get(d.id)?.m || 0))), 'ec-fin'], ['Por aplicar', q(sum(f.map((d) => d.monto_total - (x.ap?.get(d.id)?.m || 0))))]],
+    kpis: (f, x) => [['Registros', f.length], ['Monto total', q(sum(f.map((d) => d.monto_total))), '', detTabla('Monto total', ['No.', 'Descripción', 'Tipo', '$Monto'], f.map((d) => [String(d.codigo), d.descripcion, d.tipo, r2(d.monto_total)]))],
+      ['Aplicado', q(sum(f.map((d) => x.ap?.get(d.id)?.m || 0))), 'ec-fin', cuotasDe(x.ctx, 'Cuotas aplicadas', f.map((d) => d.id))],
+      ['Por aplicar', q(sum(f.map((d) => d.monto_total - (x.ap?.get(d.id)?.m || 0)))), '', detTabla('Por aplicar', ['No.', 'Descripción', '$Saldo'], f.map((d) => ({ valores: [String(d.codigo), d.descripcion, r2(d.monto_total - (x.ap?.get(d.id)?.m || 0))], det: saldoDif(d, x, x.ctx) })))]],
     campos: [{ k: 'codigo', titulo: 'No.', tipo: 'numero', ancho: 6 }, { k: 'descripcion', titulo: 'Descripción', ancho: 30 }, { k: 'tipo', titulo: 'Tipo', opciones: ['GASTO DIFERIDO', 'PROVISIÓN', 'INGRESO DIFERIDO', 'AMORTIZACIÓN'] },
       { k: 'cuenta_debe', titulo: 'Cuenta al debe', lista: 'df-cuentas', ancho: 13 }, { k: 'cuenta_haber', titulo: 'Cuenta al haber', lista: 'df-cuentas', ancho: 13 }, { k: 'monto_total', titulo: 'Monto Q', tipo: 'monto' }, { k: 'cuotas', titulo: 'Cuotas', tipo: 'numero', ancho: 7 },
       { k: 'anio_inicio', titulo: 'Año inicio', tipo: 'numero', ancho: 8 }, { k: 'mes_inicio', titulo: 'Mes inicio', tipo: 'numero', ancho: 7 }, { k: 'cuota', titulo: 'Cuota Q', tipo: 'monto', calc: (f) => r2(f.monto_total / Math.max(1, f.cuotas)) },
-      { k: 'apl', titulo: 'Aplicadas', tipo: 'numero', calc: (f, x) => x.ap?.get(f.id)?.n || 0 }, { k: 'saldo', titulo: 'Saldo Q', tipo: 'monto', calc: (f, x) => r2(f.monto_total - (x.ap?.get(f.id)?.m || 0)) }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
+      { k: 'apl', titulo: 'Aplicadas', tipo: 'numero', det: (f, x, ctx) => (x.ap?.get(f.id)?.n ? cuotasDe(ctx, 'Cuotas aplicadas', [f.id], f.descripcion) : null), calc: (f, x) => x.ap?.get(f.id)?.n || 0 }, { k: 'saldo', titulo: 'Saldo Q', tipo: 'monto', det: saldoDif, calc: (f, x) => r2(f.monto_total - (x.ap?.get(f.id)?.m || 0)) }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: (f) => { const h = new Date(); return { codigo: sig(f), descripcion: 'SEGURO PAGADO POR ANTICIPADO', tipo: 'GASTO DIFERIDO', cuenta_debe: '', cuenta_haber: '', monto_total: 12000, cuotas: 12, anio_inicio: h.getFullYear(), mes_inicio: h.getMonth() + 1 }; } });
 
   // ===================== Cuentas intercompañía =====================
@@ -394,7 +437,7 @@
     x.conc = act.map((f) => { const a = sd(f.localidad_a_id, f.cuenta_a), b = sd(f.localidad_b_id, f.cuenta_b); return { f, a, b, d: r2(a + b) }; });
     x.cfgConc = { titulo: 'Conciliación intercompañía', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Intercompañía', archivo: `intercompania_${x.al}`, parametros: [`Organización: ${ctx.organizaciones.find((o) => o.id === ctx.sel.org)?.nombre || ''}`, `Al ${fmt.fechaDia(x.al)}`, 'Saldo deudor positivo, acreedor negativo: la suma debe ser cero'],
       columnas: [col('Descripción', 'texto', 30), col('Localidad A · cuenta', 'texto', 22), col('Saldo A Q', 'monto', 15), col('Localidad B · cuenta', 'texto', 22), col('Saldo B Q', 'monto', 15), col('Diferencia Q', 'monto', 15), col('Estado', 'texto', 11)],
-      filas: x.conc.map((c) => ({ valores: [c.f.descripcion, `${nom(c.f.localidad_a_id)} · ${c.f.cuenta_a}`, r2(c.a), `${nom(c.f.localidad_b_id)} · ${c.f.cuenta_b}`, r2(c.b), c.d, Math.abs(c.d) < 0.01 ? '¤CUADRA' : '¤DIFERENCIA'], resaltar: Math.abs(c.d) >= 0.01 })) };
+      filas: x.conc.map((c) => ({ valores: [c.f.descripcion, `${nom(c.f.localidad_a_id)} · ${c.f.cuenta_a}`, r2(c.a), `${nom(c.f.localidad_b_id)} · ${c.f.cuenta_b}`, r2(c.b), c.d, Math.abs(c.d) < 0.01 ? '¤CUADRA' : '¤DIFERENCIA'], resaltar: Math.abs(c.d) >= 0.01, det: detSuma(c.f.descripcion, [['localidad_a_id', 'cuenta_a', c.a], ['localidad_b_id', 'cuenta_b', c.b]].map(([l, k, v]) => { const loc = c.f[l], cod = c.f[k], sub = `${nom(loc)} · al ${fmt.fechaDia(x.al)}`; return { codigo: cod, nombre: `${nom(loc)} · ${base.porCodigo.get(cod)?.nombre || ''}`, valor: v, det: detCuentas(base, cod, (y) => y.p.localidad_id === loc && y.c.codigo.startsWith(cod), { sub }) }; }), `Al ${fmt.fechaDia(x.al)}`) })) };
   }
 
   // ===================== Partidas recurrentes =====================
@@ -428,7 +471,7 @@
       const d = r ? sum(lineasDe(r).map((l) => l.debe)) : 0, h = r ? sum(lineasDe(r).map((l) => l.haber)) : 0;
       const dis = ed ? '' : 'disabled';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Plantillas de partidas que se repiten cada mes (alquileres, cuotas, servicios, amortizaciones fijas). Se generan aprobadas en Procesos › Recurrentes y amortizaciones, una sola vez por mes.</p>
-        <div class="ec-kpis">${kpi('Plantillas', rs.length)}${kpi('Activas', rs.filter((x) => x.activa).length, 'ec-fin')}${kpi('Monto mensual', q(sum(rs.filter((x) => x.activa).map((x) => sum(lineasDe(x).map((l) => l.debe))))))}</div>
+        <div class="ec-kpis">${kpi('Plantillas', rs.length)}${kpi('Activas', rs.filter((x) => x.activa).length, 'ec-fin')}${kpi('Monto mensual', q(sum(rs.filter((x) => x.activa).map((x) => sum(lineasDe(x).map((l) => l.debe))))), '', detTabla('Monto mensual', ['No.', 'Plantilla', '$Monto'], rs.filter((x) => x.activa).map((x) => ({ valores: [String(x.codigo), x.descripcion, r2(sum(lineasDe(x).map((l) => l.debe)))], det: detTabla(`${x.codigo} · ${x.descripcion}`, ['Cuenta', 'Nombre de la cuenta', 'Concepto', '$Debe', '$Haber'], lineasDe(x).map((l) => [l.cuenta_codigo, cs.find((c) => c.codigo === l.cuenta_codigo)?.nombre || '', l.concepto || '', r2(l.debe), r2(l.haber)])) }))))}</div>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>No.</th><th>Descripción</th><th>Tipo</th><th>Vigencia</th><th class="num">Monto Q</th><th>Estado</th></tr></thead><tbody>
           ${rs.map((x) => `<tr data-rec="${x.id}" class="${x === r ? 'cr-n2' : ''}" style="cursor:pointer"><td>${x.codigo}</td><td>${esc(x.descripcion)}</td><td>${esc(tipos.find((t) => t.id === x.tipo_partida_id)?.siglas || '')}</td><td>${periodo(x)}</td><td class="num">${fmt.monto(sum(lineasDe(x).map((l) => l.debe)))}</td><td>${marca(x.activa ? 'OK' : 'PENDIENTE').replace('>OK<', '>ACTIVA<').replace('>PENDIENTE<', '>INACTIVA<')}</td></tr>`).join('') || '<tr><td colspan="6" class="tk-vacio">Sin plantillas. Usa «Nueva plantilla».</td></tr>'}</tbody></table></div>
         ${r ? `<form class="cr-rec" novalidate><div class="cl-banda">Plantilla ${r.codigo} · ${esc(r.descripcion)}</div><div class="sat-g">
@@ -545,8 +588,9 @@
         columnas: [col('Área', 'texto', 12), col('Verificación', 'texto', 34), col('Estado', 'texto', 12), col('Detalle', 'texto', 52)],
         filas: C.map((c) => ({ valores: [c[0], c[1], `¤${c[2]}`, c[3]], resaltar: c[2] === 'ALERTA', attr: `data-ir="${c[4]}" style="cursor:pointer" title="Abrir la pantalla"` })), firmas: ['Contador', 'Revisado por'] };
       const listo = !al && !C.slice(0, 1).some((c) => c[2] !== 'OK');
+      const dEst = (titulo, est) => detTabla(titulo, ['Área', 'Verificación', 'Detalle'], C.filter((c) => !est || c[2] === est).map((c) => [c[0], c[1], c[3]]), { vacio: 'Ninguna.' });
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Revisión de ${MES[m - 1]} ${a} · ${esc(empresaDe(ctx))}</div>
-        <div class="ec-kpis">${kpi('Verificaciones', C.length)}${kpi('Correctas', ok, 'ec-fin')}${kpi('Pendientes', pe)}${kpi('Alertas', al, al ? 'ec-alerta' : '')}${kpi('Listo para cerrar', listo ? 'Sí' : 'No', listo ? 'ec-fin' : 'ec-alerta')}</div>
+        <div class="ec-kpis">${kpi('Verificaciones', C.length)}${kpi('Correctas', ok, 'ec-fin', dEst('Correctas', 'OK'))}${kpi('Pendientes', pe, '', dEst('Pendientes', 'PENDIENTE'))}${kpi('Alertas', al, al ? 'ec-alerta' : '', dEst('Alertas', 'ALERTA'))}${kpi('Listo para cerrar', listo ? 'Sí' : 'No', listo ? 'ec-fin' : 'ec-alerta')}</div>
         <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Las alertas impiden el cierre del mes; las pendientes conviene resolverlas antes. Toca un renglón para abrir la pantalla que lo resuelve.</p>${tabla(cfg)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -570,6 +614,10 @@
         const ls = await window.LINEAS_CONTABLES.dePartidas(sb, ps.map((p) => p.id), 'id, partida_id, debe, haber, cuentas(catalogo_id, integra, codigo)');
         const porP = new Map(); ls.forEach((l) => { const a = porP.get(l.partida_id) || { d: 0, h: 0, n: 0, mayor: 0, otro: 0 }; a.d += num(l.debe); a.h += num(l.haber); a.n++; if (l.cuentas?.integra) a.mayor++; porP.set(l.partida_id, a); });
         ls.forEach((l) => { const p = ps.find((x) => x.id === l.partida_id); if (p && l.cuentas && l.cuentas.catalogo_id !== p.catalogo_id) porP.get(l.partida_id).otro++; });
+        // Partidas que forman un renglón, con lo que se validó de cada una.
+        const todas = ps.map((p) => ({ p, l: porP.get(p.id) || { d: 0, h: 0, n: 0, mayor: 0, otro: 0 } }));
+        const malDe = (x) => [Math.abs(x.l.d - x.l.h) >= 0.005 && 'Descuadrada', (Math.abs(x.l.d - num(x.p.total_debe)) >= 0.005 || Math.abs(x.l.h - num(x.p.total_haber)) >= 0.005) && 'Totales distintos', x.l.mayor && `${x.l.mayor} línea(s) en mayores`, x.l.otro && `${x.l.otro} línea(s) de otro catálogo`, !x.p.aprobada && 'Sin aprobar'].filter(Boolean).join(' · ');
+        const detM = (titulo, xs) => detTabla(titulo, ['Partida', 'Observaciones', '$Debe', '$Haber', '$Diferencia'], xs.map((x) => ({ valores: [`${String(x.p.mes).padStart(2, '0')}-${x.p.numero}`, malDe(x) || 'Correcta', r2(x.l.d), r2(x.l.h), r2(x.l.d - x.l.h)], det: window.DETALLE.doc.partida(x.p.id) })), { sub: `Ejercicio ${f.anio}` });
         const filas = []; const tot = { n: 0, d: 0, h: 0, desc: 0, tot: 0, may: 0, otro: 0, sinAp: 0 };
         for (let m = 1; m <= 12; m++) {
           const xs = ps.filter((p) => p.mes === m); if (!xs.length) continue;
@@ -577,14 +625,14 @@
           const r = { n: xs.length, d: sum(st.map((x) => x.l.d)), h: sum(st.map((x) => x.l.h)), desc: st.filter((x) => Math.abs(x.l.d - x.l.h) >= 0.005).length, tot: st.filter((x) => Math.abs(x.l.d - num(x.p.total_debe)) >= 0.005 || Math.abs(x.l.h - num(x.p.total_haber)) >= 0.005).length, may: sum(st.map((x) => x.l.mayor)), otro: sum(st.map((x) => x.l.otro)), sinAp: xs.filter((p) => !p.aprobada).length };
           Object.keys(tot).forEach((k) => { tot[k] += r[k]; });
           const est = r.desc || r.tot || r.may || r.otro ? 'ALERTA' : r.sinAp ? 'PENDIENTE' : 'OK';
-          filas.push({ valores: [MES[m - 1], r.n, r2(r.d), r2(r.h), r2(r.d - r.h), r.desc, r.tot, r.may, r.otro, r.sinAp, `¤${est}`], resaltar: est === 'ALERTA' });
+          filas.push({ valores: [MES[m - 1], r.n, r2(r.d), r2(r.h), r2(r.d - r.h), r.desc, r.tot, r.may, r.otro, r.sinAp, `¤${est}`], resaltar: est === 'ALERTA', det: detM(`Partidas de ${MES[m - 1]} ${f.anio}`, st) });
         }
-        filas.push({ valores: ['Total del año', tot.n, r2(tot.d), r2(tot.h), r2(tot.d - tot.h), tot.desc, tot.tot, tot.may, tot.otro, tot.sinAp, ''], tipo: 'total' });
+        filas.push({ valores: ['Total del año', tot.n, r2(tot.d), r2(tot.h), r2(tot.d - tot.h), tot.desc, tot.tot, tot.may, tot.otro, tot.sinAp, ''], tipo: 'total', det: detM('Total del año', todas) });
         cfg = { titulo: 'Mayorización y validación', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Mayorización', archivo: `mayorizacion_${f.anio}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Ejercicio ${f.anio}`],
           columnas: [col('Mes', 'texto', 12), col('Partidas', 'numero', 9), col('Debe (líneas)', 'monto', 16), col('Haber (líneas)', 'monto', 16), col('Diferencia', 'monto', 13), col('Descuadradas', 'numero', 10), col('Totales distintos', 'numero', 10), col('Líneas en mayores', 'numero', 10), col('Otro catálogo', 'numero', 10), col('Sin aprobar', 'numero', 9), col('Estado', 'texto', 11)],
           filas, graficas: [G().columnas('Movimiento por mes (Q)', filas.slice(0, -1).map((x) => String(x.valores[0]).slice(0, 3)), [{ nombre: 'Debe', color: G().COLORES.AZUL, valores: filas.slice(0, -1).map((x) => x.valores[2]) }])] };
         ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Recorre todas las partidas vigentes del año: cuadre de cada una, totales del encabezado contra la suma de sus líneas, movimiento en cuentas que agrupan y cuentas de otra versión del catálogo. «Mayorizar» recalcula los totales de las partidas de los meses abiertos.</p>
-          <div class="ec-kpis">${kpi('Partidas', tot.n)}${kpi('Debe = haber', Math.abs(tot.d - tot.h) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(tot.d - tot.h)}`, Math.abs(tot.d - tot.h) < 0.01 ? 'ec-fin' : 'ec-alerta')}${kpi('Descuadradas', tot.desc, tot.desc ? 'ec-alerta' : '')}${kpi('Totales por recalcular', tot.tot, tot.tot ? 'ec-alerta' : '')}</div>${tabla(cfg)}</div>`;
+          <div class="ec-kpis">${kpi('Partidas', tot.n, '', detM('Partidas', todas))}${kpi('Debe = haber', Math.abs(tot.d - tot.h) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(tot.d - tot.h)}`, Math.abs(tot.d - tot.h) < 0.01 ? 'ec-fin' : 'ec-alerta')}${kpi('Descuadradas', tot.desc, tot.desc ? 'ec-alerta' : '', tot.desc ? detM('Descuadradas', todas.filter((x) => Math.abs(x.l.d - x.l.h) >= 0.005)) : null)}${kpi('Totales por recalcular', tot.tot, tot.tot ? 'ec-alerta' : '', tot.tot ? detM('Totales por recalcular', todas.filter((x) => malDe(x).includes('Totales distintos'))) : null)}</div>${tabla(cfg)}</div>`;
         window.CUENTAS_XLSX.ajustarAlto(cont);
       } catch (e) { falta(ctx, e); }
     }
@@ -600,7 +648,7 @@
   window.PANTALLAS['con-automaticas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Recurrentes y amortizaciones', icono: 'ti-repeat', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Contabilidad · Procesos' });
     const { sb } = ctx;
-    const f = hoyAM(); let items = [], cfg = null;
+    const f = hoyAM(); let items = [], cfg = null; const nomCta = new Map();
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-repeat'); return; }
@@ -612,6 +660,7 @@
           sb.from('partidas_generadas').select('origen, referencia_id, anio, mes, monto, partidas!inner(estado, numero, mes)').eq('localidad_id', loc).in('origen', ['RECURRENTE', 'DIFERIDO']).eq('partidas.estado', 'VIGENTE'), sb.from('tipos_partida').select('id, siglas')]);
         if (rs.error) throw rs.error;
         const { data: ls } = (rs.data || []).length ? await sb.from('partida_recurrente_lineas').select('*').in('recurrente_id', rs.data.map((r) => r.id)).order('linea') : { data: [] };
+        nomCta.clear(); (await cuentasEmpresa(ctx).catch(() => [])).forEach((c) => nomCta.set(c.codigo, c.nombre));
         const gen = (o, id) => (gs.data || []).find((g) => g.origen === o && g.referencia_id === id && g.anio === f.anio && g.mes === f.mes);
         const sig2 = (id) => (tp.data || []).find((t) => t.id === id)?.siglas || 'PD';
         items = [];
@@ -634,10 +683,11 @@
         columnas: [col('Origen', 'texto', 12), col('Descripción', 'texto', 40), col('Tipo', 'texto', 7), col('Cuota', 'texto', 10), col('Monto Q', 'monto', 15), col('Estado', 'texto', 12), col('Partida', 'texto', 12)],
         filas: items.map((x) => ({ valores: [x.origen === 'RECURRENTE' ? 'Recurrente' : 'Diferido', x.nombre, x.tipo, x.cuota, r2(x.monto), x.g ? '¤GENERADA' : '¤PENDIENTE', x.g ? `${x.tipo}-${x.g.partidas.numero}/${String(x.g.partidas.mes).padStart(2, '0')}` : ''] })) };
       const pend = items.filter((x) => !x.g);
+      const detItem = (x) => detTabla(x.nombre, ['Cuenta', 'Nombre de la cuenta', 'Concepto', '$Debe', '$Haber'], x.lineas.map((l) => [l.cuenta || '', nomCta.get(l.cuenta) || '', l.concepto || '', r2(l.debe), r2(l.haber)]), { sub: `${MES[f.mes - 1]} ${f.anio}${x.cuota ? ` · cuota ${x.cuota}` : ''}`, vacio: 'La plantilla no tiene líneas.' });
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Partidas que corresponden a ${MES[f.mes - 1]} ${f.anio}: plantillas recurrentes vigentes y la cuota del mes de cada provisión o diferido (la última cuota ajusta el redondeo). Cada una se genera aprobada y una sola vez por mes.</p>
-        <div class="ec-kpis">${kpi('Del mes', items.length)}${kpi('Generadas', items.length - pend.length, 'ec-fin')}${kpi('Pendientes', pend.length, pend.length ? 'ec-alerta' : '')}${kpi('Monto pendiente', q(sum(pend.map((x) => x.monto))))}</div>
+        <div class="ec-kpis">${kpi('Del mes', items.length)}${kpi('Generadas', items.length - pend.length, 'ec-fin')}${kpi('Pendientes', pend.length, pend.length ? 'ec-alerta' : '')}${kpi('Monto pendiente', q(sum(pend.map((x) => x.monto))), '', detTabla('Monto pendiente', ['Origen', 'Descripción', '$Monto'], pend.map((x) => ({ valores: [x.origen === 'RECURRENTE' ? 'Recurrente' : 'Diferido', x.nombre, r2(x.monto)], det: detItem(x) }))))}</div>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th></th><th>Origen</th><th>Descripción</th><th>Tipo</th><th>Cuota</th><th class="num">Monto Q</th><th>Estado</th><th>Partida</th></tr></thead><tbody>
-        ${items.map((x, i) => `<tr><td>${x.g ? '' : `<input type="checkbox" data-sel="${i}" checked>`}</td><td>${x.origen === 'RECURRENTE' ? 'Recurrente' : 'Diferido'}</td><td>${esc(x.nombre)}</td><td>${x.tipo}</td><td>${x.cuota}</td><td class="num">${fmt.monto(x.monto)}</td><td>${marca(x.g ? 'GENERADA' : 'PENDIENTE')}</td><td>${x.g ? `${x.tipo}-${x.g.partidas.numero}` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="tk-vacio">No hay plantillas ni diferidos para este mes (Contabilidad › Registros).</td></tr>'}</tbody></table></div></div>`;
+        ${items.map((x, i) => `<tr${window.DETALLE.attr(detItem(x))}><td>${x.g ? '' : `<input type="checkbox" data-sel="${i}" checked>`}</td><td>${x.origen === 'RECURRENTE' ? 'Recurrente' : 'Diferido'}</td><td>${esc(x.nombre)}</td><td>${x.tipo}</td><td>${x.cuota}</td><td class="num">${fmt.monto(x.monto)}</td><td>${marca(x.g ? 'GENERADA' : 'PENDIENTE')}</td><td>${x.g ? `${x.tipo}-${x.g.partidas.numero}` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="tk-vacio">No hay plantillas ni diferidos para este mes (Contabilidad › Registros).</td></tr>'}</tbody></table></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     cont.addEventListener('change', (e) => { const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') return cargar(); const n = e.target.name; if (n === 'anio' || n === 'mes') { f[n] = Number(e.target.value) || f[n]; cargar(); } });
@@ -661,7 +711,7 @@
   window.PANTALLAS['con-diferencial'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Diferencial cambiario', icono: 'ti-currency-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Contabilidad · Procesos' });
     const { sb } = ctx;
-    const f = hoyAM(); let filas = [], tc = {}, K = null, cfg = null;
+    const f = hoyAM(); let filas = [], tc = {}, K = null, cfg = null, baseD = null;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-currency-dollar'); return; }
@@ -677,7 +727,7 @@
           tc[m] = num(t?.[0]?.valor_compra || t?.[0]?.valor_venta) || num(ctx.moneda(m)?.cambio) || 1;
         }
         const base = ext.length ? await leer(ctx, { locs: [ctx.sel.loc], hasta: fecha }) : null;
-        filas = [];
+        filas = []; baseD = base;
         for (const c of ext) {
           const { data: s } = await sb.rpc('saldo_cuenta_bancaria', { p_cuenta: c.id, p_hasta: fecha });
           const me = num(s), cod = c.cuentas?.codigo, cont2 = sum(base.lineas.filter((l) => l.c && l.c.codigo === cod).map((l) => num(l.debe) - num(l.haber)));
@@ -692,12 +742,14 @@
     function pintar(fecha) {
       const ing = K.cuenta('DIF_CAMBIARIO_INGRESO'), gas = K.cuenta('DIF_CAMBIARIO_GASTO');
       const total = sum(filas.map((x) => calc(x).dif));
+      const detDif = (x) => { const r = calc(x), iso = ctx.moneda(x.c.moneda_id)?.iso || ''; return detTabla(`${x.c.numero} · ${x.c.nombre}`, ['Concepto', 'Cálculo', '$Valor Q'], [['Saldo revaluado', `${iso} ${fmt.monto(x.me)} × ${tc[x.c.moneda_id]}`, r.rev], { valores: ['(−) Saldo contable', `Cuenta ${x.cod}`, -x.cont], det: detCuenta(baseD, x.cod, (l) => l.c.codigo === x.cod, { sub: `Al ${fmt.fechaDia(fecha)}`, nat: 1 }) }], { sub: `Al ${fmt.fechaDia(fecha)}`, total: ['Diferencial', '', r.dif] }); };
+      const detDifs = (titulo, sg) => detTabla(titulo, ['Cuenta bancaria', 'Moneda', '$Diferencial'], filas.map((x) => ({ x, d: calc(x).dif })).filter((y) => (sg ? y.d * sg > 0 : Math.abs(y.d) >= 0.005)).map((y) => ({ valores: [`${y.x.c.numero} · ${y.x.c.nombre}`, ctx.moneda(y.x.c.moneda_id)?.iso || '', sg ? y.d * sg : y.d], det: detDif(y.x) })), { vacio: 'Ninguna cuenta tiene diferencial.' });
       cfg = { titulo: 'Diferencial cambiario', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Diferencial', archivo: `diferencial_${f.anio}_${f.mes}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(fecha)}`, ...[...new Set(filas.map((x) => x.c.moneda_id))].map((m) => `TC ${ctx.moneda(m)?.iso}: ${tc[m]}`)],
         columnas: [col('Cuenta bancaria', 'texto', 30), col('Moneda', 'texto', 7), col('Saldo en moneda', 'monto', 15), col('Tipo de cambio', 'numero', 11), col('Saldo revaluado Q', 'monto', 16), col('Cuenta contable', 'texto', 13), col('Saldo contable Q', 'monto', 16), col('Diferencial Q', 'monto', 15)],
-        filas: [...filas.map((x) => { const r = calc(x); return { valores: [`${x.c.numero} · ${x.c.nombre}`, ctx.moneda(x.c.moneda_id)?.iso || '', r2(x.me), tc[x.c.moneda_id], r.rev, x.cod, x.cont, r.dif], resaltar: Math.abs(r.dif) >= 0.01 }; }),
-          { valores: ['Total diferencial', '', '', '', '', '', '', r2(total)], tipo: 'total' }], vacio: 'La empresa no tiene cuentas bancarias en moneda extranjera con cuenta contable.' };
+        filas: [...filas.map((x) => { const r = calc(x); return { valores: [`${x.c.numero} · ${x.c.nombre}`, ctx.moneda(x.c.moneda_id)?.iso || '', r2(x.me), tc[x.c.moneda_id], r.rev, x.cod, x.cont, r.dif], resaltar: Math.abs(r.dif) >= 0.01, det: detDif(x) }; }),
+          { valores: ['Total diferencial', '', '', '', '', '', '', r2(total)], tipo: 'total', det: detDifs('Total diferencial') }], vacio: 'La empresa no tiene cuentas bancarias en moneda extranjera con cuenta contable.' };
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Revalúa al tipo de cambio de cierre el saldo de cada cuenta bancaria en moneda extranjera y lo compara con su saldo contable en quetzales. La diferencia se registra en una partida PDC contra el diferencial cambiario (cuentas de integración): ganancia <b>${esc(ing || 'sin configurar')}</b>, pérdida <b>${esc(gas || 'sin configurar')}</b>.</p>
-        <div class="ec-kpis">${kpi('Cuentas', filas.length)}${kpi('Ganancia', q(sum(filas.map((x) => Math.max(0, calc(x).dif)))), 'ec-fin')}${kpi('Pérdida', q(sum(filas.map((x) => Math.max(0, -calc(x).dif)))))}${kpi('Neto', q(total), total < 0 ? 'ec-alerta' : 'ec-fin')}</div>${tabla(cfg, false)}</div>`;
+        <div class="ec-kpis">${kpi('Cuentas', filas.length)}${kpi('Ganancia', q(sum(filas.map((x) => Math.max(0, calc(x).dif)))), 'ec-fin', detDifs('Ganancia', 1))}${kpi('Pérdida', q(sum(filas.map((x) => Math.max(0, -calc(x).dif)))), '', detDifs('Pérdida', -1))}${kpi('Neto', q(total), total < 0 ? 'ec-alerta' : 'ec-fin', detDifs('Neto'))}</div>${tabla(cfg, false)}</div>`;
       cfg.fecha = fecha;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -747,9 +799,9 @@
         columnas: [col('Partida', 'texto', 14), col('Descripción', 'texto', 50), col('Monto Q', 'monto', 15), col('Estado', 'texto', 12), col('Reversión', 'texto', 16)],
         filas: ps.map((x) => ({ valores: [`${x.tipos_partida.siglas}-${x.numero}`, x.descripcion, r2(x.total_debe), x.rev ? '¤REVERTIDA' : '¤PENDIENTE', x.rev ? `PRV-${x.rev.partidas.numero}/${String(x.rev.partidas.mes).padStart(2, '0')}-${x.rev.partidas.anio}` : ''] })), vacio: 'No hay partidas de provisión (PPR) ni de estimación (PEV) en el mes.' };
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Las provisiones y estimaciones del mes (PPR y PEV) se revierten el primer día del mes siguiente con una partida PRV de signo contrario, para registrar después el gasto real sin duplicarlo.</p>
-        <div class="ec-kpis">${kpi('Provisiones', ps.length)}${kpi('Revertidas', ps.filter((x) => x.rev).length, 'ec-fin')}${kpi('Pendientes', ps.filter((x) => !x.rev).length)}${kpi('Monto pendiente', q(sum(ps.filter((x) => !x.rev).map((x) => x.total_debe))))}</div>
+        <div class="ec-kpis">${kpi('Provisiones', ps.length)}${kpi('Revertidas', ps.filter((x) => x.rev).length, 'ec-fin')}${kpi('Pendientes', ps.filter((x) => !x.rev).length)}${kpi('Monto pendiente', q(sum(ps.filter((x) => !x.rev).map((x) => x.total_debe))), '', detPartidas('Monto pendiente', ps.filter((x) => !x.rev).map((x) => ({ ...x, total_haber: sum((x.partida_lineas || []).map((l) => l.haber)) })), `Provisiones de ${MES[f.mes - 1]} ${f.anio}`))}</div>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th></th>${cfg.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${c.titulo}</th>`).join('')}</tr></thead><tbody>
-        ${ps.map((x, i) => `<tr><td>${x.rev ? '' : `<input type="checkbox" data-sel="${i}" checked>`}</td><td>${x.tipos_partida.siglas}-${x.numero}</td><td>${esc(x.descripcion)}</td><td class="num">${fmt.monto(x.total_debe)}</td><td>${marca(x.rev ? 'REVERTIDA' : 'PENDIENTE')}</td><td>${esc(cfg.filas[i].valores[4])}</td></tr>`).join('') || `<tr><td colspan="6" class="tk-vacio">${cfg.vacio}</td></tr>`}</tbody></table></div></div>`;
+        ${ps.map((x, i) => `<tr${window.DETALLE.attr(window.DETALLE.doc.partida(x.id))}><td>${x.rev ? '' : `<input type="checkbox" data-sel="${i}" checked>`}</td><td>${x.tipos_partida.siglas}-${x.numero}</td><td>${esc(x.descripcion)}</td><td class="num">${fmt.monto(x.total_debe)}</td><td>${marca(x.rev ? 'REVERTIDA' : 'PENDIENTE')}</td><td>${esc(cfg.filas[i].valores[4])}</td></tr>`).join('') || `<tr><td colspan="6" class="tk-vacio">${cfg.vacio}</td></tr>`}</tbody></table></div></div>`;
       cfg.sig = sigM;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -817,37 +869,48 @@
       ];
       const listo = !cerrado && req.every((r) => r[1] !== 'ALERTA');
       const filas = [];
+      // Detalle: cada cuenta de resultados con sus partidas del año, y de ahí el resultado, la reserva y el traslado.
+      const sinReg = (l) => !['PCE', 'PA'].includes(l.p.cierre_ejercicio), ej = `Ejercicio ${a}`;
+      const detPcr = (cod, nat) => detCuenta(D.base, cod, (l) => l.p.anio === a && l.c.codigo === cod && sinReg(l), { sub: ej, nat });
+      const detNeto = (sg) => detSuma('Cierre de resultados', pcr.map(([cod, b]) => ({ codigo: cod, nombre: D.base.porCodigo.get(cod)?.nombre || '', valor: sg * b, det: detPcr(cod, sg) })), ej);
+      const detEco = detCuentas(D.base, `Resultado ${a}`, (l) => l.p.anio === a && D.base.porCodigo.get(l.c.codigo)?.reporte === 'E' && l.siglas !== 'PCR' && !l.p.cierre_ejercicio, { sub: ej, nat: -1, raiz: true });
+      const cRes = K.cuenta('RESULTADO_EJERCICIO'), sgR = Rtot < 0 ? -1 : 1;
+      const partesR = (sg) => [{ valores: ['Saldo de la cuenta antes del cierre', cRes, r2(sg * saldoRes)], det: Math.abs(saldoRes) >= 0.005 ? detCuenta(D.base, cRes, (l) => l.c.codigo === cRes && l.p.anio <= a && sinReg(l), { sub: `Al 31/12/${a}`, nat: -sg }) : null }, { valores: ['Cierre de ingresos, costos y gastos', '', r2(-sg * sum(pcr.map(([, b]) => b)))], det: pcr.length ? detNeto(-sg) : null }];
+      const detR = detTabla('Resultado del ejercicio', ['Concepto', 'Cuenta', '$Valor'], partesR(sgR), { sub: ej });
+      const detRes5 = detTabla('Reserva legal 5 %', ['Concepto', 'Cálculo', '$Valor'], [{ valores: ['Resultado por trasladar', '', r2(Rtot)], det: detR }, { valores: [`Resultado ${a}`, '', r2(eco)], det: detEco }], { sub: ej, total: ['Reserva legal 5 %', 'La menor de las dos × 5 %', reserva] });
+      const detTras = reserva ? detTabla('Resultado por trasladar', ['Concepto', 'Cuenta', '$Valor'], [{ valores: ['Resultado del ejercicio', cRes, r2(Rtot)], det: detR }, { valores: ['(−) Reserva legal 5 %', K.cuenta('RESERVA_LEGAL') || '', -reserva], det: detRes5 }], { sub: ej }) : null;
+      const detKpiTras = detTras || detTabla('Resultado por trasladar', ['Concepto', 'Cuenta', '$Valor'], partesR(1), { sub: ej });
       filas.push({ valores: ['Requisitos del cierre'], tipo: 'grupo', combinar: true });
       req.forEach((r) => filas.push({ valores: [r[0], '', `¤${r[1]}`, r[2]], resaltar: r[1] === 'ALERTA' }));
       filas.push({ valores: [`1. Cierre de resultados (PCR) al 31/12/${a}`], tipo: 'grupo', combinar: true });
-      if (pcr.length) pcr.forEach(([cod, b]) => filas.push({ valores: [cod, D.base.porCodigo.get(cod)?.nombre || '', b < 0 ? r2(-b) : '', b > 0 ? r2(b) : ''] }));
+      if (pcr.length) pcr.forEach(([cod, b]) => filas.push({ valores: [cod, D.base.porCodigo.get(cod)?.nombre || '', b < 0 ? r2(-b) : '', b > 0 ? r2(b) : ''], det: detPcr(cod, b < 0 ? -1 : 1) }));
       else filas.push({ valores: ['Las cuentas de resultados del año ya están saldadas (cierre registrado antes).', '', '', ''], tipo: 'nota' });
       const neto = sum(pcr.map(([, b]) => b));
-      if (pcr.length) filas.push({ valores: [K.cuenta('RESULTADO_EJERCICIO'), 'Resultado del ejercicio', neto > 0 ? r2(neto) : '', neto < 0 ? r2(-neto) : ''], tipo: 'subtotal' });
+      if (pcr.length) filas.push({ valores: [K.cuenta('RESULTADO_EJERCICIO'), 'Resultado del ejercicio', neto > 0 ? r2(neto) : '', neto < 0 ? r2(-neto) : ''], tipo: 'subtotal', det: detNeto(neto < 0 ? -1 : 1) });
       filas.push({ valores: ['2. Reserva legal y traslado del resultado'], tipo: 'grupo', combinar: true });
       if (Rtot >= 0.01) {
-        filas.push({ valores: [K.cuenta('RESULTADO_EJERCICIO'), 'Resultado del ejercicio', r2(Rtot), ''] });
-        if (reserva) filas.push({ valores: [K.cuenta('RESERVA_LEGAL') || '—', 'Reserva legal 5 %', '', reserva] });
-        filas.push({ valores: [K.cuenta('UTILIDADES_ACUMULADAS') || '—', 'Utilidades acumuladas', '', r2(Rtot - reserva)] });
+        filas.push({ valores: [K.cuenta('RESULTADO_EJERCICIO'), 'Resultado del ejercicio', r2(Rtot), ''], det: detR });
+        if (reserva) filas.push({ valores: [K.cuenta('RESERVA_LEGAL') || '—', 'Reserva legal 5 %', '', reserva], det: detRes5 });
+        filas.push({ valores: [K.cuenta('UTILIDADES_ACUMULADAS') || '—', 'Utilidades acumuladas', '', r2(Rtot - reserva)], det: detTras || detR });
       } else if (Rtot <= -0.01) {
-        filas.push({ valores: [K.cuenta('PERDIDAS_ACUMULADAS') || K.cuenta('UTILIDADES_ACUMULADAS'), 'Pérdidas acumuladas', r2(-Rtot), ''] });
-        filas.push({ valores: [K.cuenta('RESULTADO_EJERCICIO'), 'Resultado del ejercicio', '', r2(-Rtot)] });
+        filas.push({ valores: [K.cuenta('PERDIDAS_ACUMULADAS') || K.cuenta('UTILIDADES_ACUMULADAS'), 'Pérdidas acumuladas', r2(-Rtot), ''], det: detR });
+        filas.push({ valores: [K.cuenta('RESULTADO_EJERCICIO'), 'Resultado del ejercicio', '', r2(-Rtot)], det: detR });
       } else filas.push({ valores: ['El resultado del ejercicio no tiene saldo que trasladar.', '', '', ''], tipo: 'nota' });
       filas.push({ valores: [`3. Cierre del ejercicio (PCE) y apertura ${a + 1} (PA)`], tipo: 'grupo', combinar: true });
       filas.push({ valores: [f.pce ? `Se salda cada cuenta de balance al 31/12/${a} y se reabre con el mismo saldo el 01/01/${a + 1}. Son partidas de registro: se ven en el libro diario y no alteran los saldos.` : 'No se generan (opción desmarcada).', '', '', ''], tipo: 'nota' });
       if (cerrado) {
         filas.push({ valores: ['Partidas del cierre registradas'], tipo: 'grupo', combinar: true });
-        D.cierre.forEach((p) => filas.push({ valores: [`${D.tp.get(p.tipo_partida_id)?.siglas || ''}-${p.numero}`, p.descripcion, r2(p.total_debe), r2(p.total_haber)] }));
+        D.cierre.forEach((p) => filas.push({ valores: [`${D.tp.get(p.tipo_partida_id)?.siglas || ''}-${p.numero}`, p.descripcion, r2(p.total_debe), r2(p.total_haber)], det: window.DETALLE.doc.partida(p.id) }));
       }
       cfg = { titulo: `Cierre del ejercicio ${a}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: `Cierre ${a}`, archivo: `cierre_ejercicio_${a}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Ejercicio del 01/01/${a} al 31/12/${a}`, `Estado: ${cerrado ? 'CERRADO' : 'ABIERTO'}`, `Resultado del ejercicio: Q ${fmt.monto(eco)}`],
         columnas: [col('Cuenta / requisito', 'texto', 30), col('Nombre', 'texto', 40), col('Debe / estado', 'monto', 16), col('Haber / detalle', 'monto', 30)], filas, firmas: ['Contador general', 'Representante legal'] };
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">Ejercicio ${a} · ${esc(empresaDe(ctx))} · ${marca(cerrado ? 'CERRADO' : 'ABIERTO')}</div>
-        <div class="ec-kpis">${kpi(`Resultado ${a}`, q(eco), eco >= 0 ? 'ec-fin' : 'ec-alerta')}${kpi('Reserva legal', q(reserva))}${kpi('A trasladar', q(Rtot - (Rtot > 0 ? reserva : 0)))}${kpi('Meses cerrados', `${meses.filter((x) => x.cerrado).length} de 12`)}</div>
+        <div class="ec-kpis">${kpi(`Resultado ${a}`, q(eco), eco >= 0 ? 'ec-fin' : 'ec-alerta', detEco)}${kpi('Reserva legal', q(reserva), '', reserva ? detRes5 : null)}${kpi('A trasladar', q(Rtot - (Rtot > 0 ? reserva : 0)), '', Math.abs(Rtot) >= 0.01 ? detKpiTras : null)}${kpi('Meses cerrados', `${meses.filter((x) => x.cerrado).length} de 12`, '', detTabla('Meses cerrados', ['Mes', '#Partidas', 'Estado'], meses.map((x) => ({ valores: [MES[x.m - 1], x.n, x.cerrado ? 'Cerrado' : 'Abierto'], det: x.n ? partidasDe(ctx, `Partidas de ${MES[x.m - 1]} ${a}`, (y) => y.eq('anio', a).eq('mes', x.m).eq('estado', 'VIGENTE')) : null }))))}</div>
         <div class="cr-meses">${meses.map((x) => `<span class="pc-marca ${x.cerrado ? 'aprobada' : x.n ? 'pendiente' : ''}" title="${x.n} partidas">${MES[x.m - 1].slice(0, 3)}${x.cerrado ? ' ✓' : ''}</span>`).join(' ')}</div>
         <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> El cierre registra el 31 de diciembre la partida de cierre de resultados, la reserva legal y el traslado a utilidades o pérdidas acumuladas, y la partida de cierre y la de apertura del año siguiente. Luego cierra diciembre y el ejercicio completo. Solo el Super Administrador puede reabrirlo, con motivo, y eso anula esas partidas.</p>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>Cuenta / requisito</th><th>Nombre</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>
         ${filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="4">${esc(r.valores[0])}</td></tr>` : r.tipo === 'nota' ? `<tr class="pr-n"><td colspan="4">${esc(r.valores[0])}</td></tr>` : String(r.valores[2]).startsWith('¤') ? `<tr class="${r.resaltar ? 'pr-alerta' : ''}"><td colspan="2">${esc(r.valores[0])}</td><td>${marca(r.valores[2].slice(1))}</td><td>${esc(r.valores[3])}</td></tr>`
-          : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : ''}"><td>${esc(String(r.valores[0]))}</td><td>${esc(String(r.valores[1]))}</td><td class="num">${r.valores[2] === '' ? '' : fmt.monto(r.valores[2])}</td><td class="num">${r.valores[3] === '' ? '' : fmt.monto(r.valores[3])}</td></tr>`)).join('')}</tbody></table></div>
+          : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : ''}"${window.DETALLE.attr(r.det)}><td>${esc(String(r.valores[0]))}</td><td>${esc(String(r.valores[1]))}</td><td class="num">${r.valores[2] === '' ? '' : fmt.monto(r.valores[2])}</td><td class="num">${r.valores[3] === '' ? '' : fmt.monto(r.valores[3])}</td></tr>`)).join('')}</tbody></table></div>
         <p class="acciones-form">${cerrado ? (window.FIN.esSuperAdmin() ? `<button type="button" class="boton secundario-sm rp-peligro" data-accion="reabrir"><i class="ti ti-lock-open" aria-hidden="true"></i> Reabrir el ejercicio ${a}</button>` : `<span class="pr-guia">Cerrado por ${esc(e.cerrado_por || '')} el ${fmt.fechaDia(String(e.cerrado_en).slice(0, 10))}.</span>`)
           : ctx.admin ? `<button type="button" class="boton primario" data-accion="cerrar" ${listo ? '' : 'title="Resuelve los requisitos marcados en rojo"'}><i class="ti ti-lock" aria-hidden="true"></i> Cerrar el ejercicio ${a}</button>` : ''}</p></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);

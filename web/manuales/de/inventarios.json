@@ -575,7 +575,7 @@
  "Escribe el «Cliente» (código, documento o nombre) o déjalo vacío para todos.": "Geben Sie den «Kunde» (Code, Beleg oder Name) ein oder lassen Sie ihn leer für alle.",
  "Escribe el «Conteo físico» de cada fila (Enter pasa a la siguiente); se guarda solo y la hora aparece en «Guardado».": "Geben Sie die «Physische Zählung» jeder Zeile ein (Enter springt zur nächsten); sie wird automatisch gespeichert, und die Uhrzeit erscheint unter «Gespeichert».",
  "Escribe el «Conteo físico» y las «Observaciones» de cada línea; se guardan solas («Guardado hh:mm»).": "Geben Sie die «Physische Zählung» und die «Bemerkungen» jeder Zeile ein; sie werden automatisch gespeichert («Gespeichert hh:mm»).",
- "Escribe el «NIT», el «Nombre comercial *», el «Nombre fiscal (SAT)» y el de «Emisión de docs.».": "Geben Sie die «NIT», den «Handelsname *», den «Steuerlicher Name (SAT)» und den für «Belegausstellung» ein.",
+ "Escribe el «NIT», el «Nombre comercial *», el «Nombre fiscal (SAT)» y el de «Emisión de docs.».": "Geben Sie die «Steuernummer», den «Handelsname *», den «Steuerlicher Name (SAT)» und den für «Belegausstellung» ein.",
  "Escribe el «Nuevo lote» (obligatorio) con su fabricación y vencimiento, la «Cantidad» y el «Costo unit.».": "Geben Sie die «Neue Charge» (Pflicht) mit ihrer Herstellung und ihrem Verfall, die «Menge» und die «Stückkosten» ein.",
  "Escribe el «Precio Q», haz clic en el sugerido de la fila o presiona «Aplicar sugeridos» (llena los vacíos).": "Geben Sie den «Preis Q» ein, klicken Sie auf den Vorschlag der Zeile oder auf «Vorschläge anwenden» (füllt die leeren).",
  "Escribe el «Proveedor» o déjalo vacío para todos.": "Geben Sie den «Lieferant» ein oder lassen Sie ihn leer für alle.",

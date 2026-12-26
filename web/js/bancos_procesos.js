@@ -204,6 +204,7 @@
       const qb = normal(f.buscar);
       const vis = f.vista === 'SISTEMA' ? [] : lineas.filter((l) => (f.vista === 'TODAS' || l.estado === f.vista) && (!qb || normal(`${l.documento || ''} ${l.descripcion || ''} ${l.debito} ${l.credito}`).includes(qb)));
       const sim = mon?.simbolo || 'Q';
+      const det = (t, k, ls) => { const xs = ls.filter((l) => Number(l[k]) > 0); return window.DETALLE.attr(xs.length && window.BANCO_DET.lista(t, xs, [['Fecha', 'texto', (l) => fmt.fechaDia(l.fecha)], ['Documento', 'texto', (l) => l.documento || ''], ['Descripción', 'texto', (l) => l.descripcion || ''], ['Estado', 'texto', (l) => ({ ENLAZADA: 'Conciliada', PENDIENTE: 'Por revisar', IGNORADA: 'Ignorada' }[l.estado] || l.estado)], ['Valor', 'monto', (l) => Number(l[k])]], { sub: `${ctx.nombreCuentaBancaria(c)} · ${MESES[f.mes - 1]} ${f.anio}`, det: (l) => (l.movimiento_id ? window.DETALLE.doc.banco(l.movimiento_id) : null) })); };
       ctx.pDet.innerHTML = `<div class="bm-form bec-form">
         <section class="bec-cab${ec ? '' : ' solo'}">
           <div class="bec-id">
@@ -230,8 +231,8 @@
         </section>
         ${ec ? `<section class="bec-ecu" aria-label="Saldos del estado de cuenta">
           <div class="bec-k"><small>Saldo inicial</small><b>${sim} ${fmt.monto(ec.saldo_inicial)}</b></div><span class="bec-op" aria-hidden="true">−</span>
-          <div class="bec-k"><small>Débitos · ${nd}</small><b class="bec-deb">${sim} ${fmt.monto(deb)}</b></div><span class="bec-op" aria-hidden="true">+</span>
-          <div class="bec-k"><small>Créditos · ${nc}</small><b class="bec-cre">${sim} ${fmt.monto(cre)}</b></div><span class="bec-op" aria-hidden="true">=</span>
+          <div class="bec-k"${det('Débitos', 'debito', lineas)}><small>Débitos · ${nd}</small><b class="bec-deb">${sim} ${fmt.monto(deb)}</b></div><span class="bec-op" aria-hidden="true">+</span>
+          <div class="bec-k"${det('Créditos', 'credito', lineas)}><small>Créditos · ${nc}</small><b class="bec-cre">${sim} ${fmt.monto(cre)}</b></div><span class="bec-op" aria-hidden="true">=</span>
           <div class="bec-k bec-fin"><small>Saldo final banco${ed ? ' <i class="ti ti-pencil" aria-hidden="true"></i>' : ''}</small>${ed ? `<input type="number" step="0.01" name="saldo_final" value="${Number(ec.saldo_final).toFixed(2)}" aria-label="Saldo final según el banco">` : `<b>${sim} ${fmt.monto(ec.saldo_final)}</b>`}</div>
           <div class="bec-k bec-conc"><small>Conciliación</small><b>${n.ENLAZADA} de ${lineas.length} líneas</b>
             <div class="bec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lineas.length}" aria-valuenow="${n.ENLAZADA}"><span style="width:${lineas.length ? Math.round(n.ENLAZADA * 100 / lineas.length) : 0}%"></span></div>
@@ -251,7 +252,7 @@
           <div class="pc-lineas bec-tabla">${f.vista === 'SISTEMA' ? tablaSistema(soloSistema, sim) : `<table>
             <thead><tr><th>Fecha</th><th>Documento</th><th>Descripción</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>Estado</th><th class="bec-c-tt">Tipo</th><th class="bec-c-ter">Proveedor / Cliente</th><th class="bec-c-acc"></th></tr></thead>
             <tbody>${vis.map((l) => fila(l, ed)).join('') || '<tr><td colspan="10" class="tk-vacio">No hay líneas con ese filtro.</td></tr>'}</tbody>
-            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="5"></td></tr></tfoot>` : ''}
+            ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb"${det('Débitos', 'debito', vis)}>${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre"${det('Créditos', 'credito', vis)}>${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="5"></td></tr></tfoot>` : ''}
           </table>`}</div>
           <datalist id="bec-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
         </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>${listaCargados()}`}
@@ -268,14 +269,14 @@
         : `<span class="bec-chip rj" title="Detalle guardado sin cuadrar: no se puede liquidar"><i class="ti ti-progress" aria-hidden="true"></i> En liquidación · ${dif > 0 ? 'falta' : 'excede'} ${fmt.monto(Math.abs(dif))}</span>`;
     }
     function fila(l, ed) {
-      const x = mov(l.movimiento_id), ab = abierta === l.id;
+      const x = mov(l.movimiento_id), ab = abierta === l.id, enlace = window.DETALLE.attr(l.movimiento_id ? window.DETALLE.doc.banco(l.movimiento_id) : null);
       const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small>${x?.fecha_operacion ? `<small class="bec-reg"><i class="ti ti-circle-check" aria-hidden="true"></i> Registrado el ${diaLocal(x.fecha_operacion)}</small>` : ''}</span>`
         : l.estado === 'IGNORADA' ? '<span class="bec-chip gr"><i class="ti ti-eye-off" aria-hidden="true"></i> Ignorada</span>' : estadoPend(l);
       const acc = !ed ? '' : l.estado === 'PENDIENTE'
         ? `<button type="button" class="boton primario-sm" data-l="${l.id}" data-op="liquidar" title="${tipoDe(l) === 'PROVEEDOR' ? 'Liquidar facturas de compra de uno o varios proveedores' : 'Liquidar facturas de venta de uno o varios clientes'}"><i class="ti ti-receipt-2" aria-hidden="true"></i> Liquidar</button><button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i><span class="bec-txt"> Resolver</span>'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
         : `<button type="button" class="icono-boton" data-l="${l.id}" data-op="soltar" title="${l.estado === 'IGNORADA' ? 'Volver a revisar' : 'Quitar el enlace'}"><i class="ti ${l.estado === 'IGNORADA' ? 'ti-eye' : 'ti-unlink'}" aria-hidden="true"></i></button>`;
       return `<tr class="bec-${l.estado.toLowerCase()} ${ab ? 'abierta' : ''}"><td>${fmt.fechaDia(l.fecha)}</td><td>${esc(l.documento || '')}</td><td class="bec-desc" title="${esc(l.descripcion || '')}">${desc2(l.descripcion)}</td>
-        <td class="num bec-deb">${l.debito > 0 ? fmt.monto(l.debito) : ''}</td><td class="num bec-cre">${l.credito > 0 ? fmt.monto(l.credito) : ''}</td><td class="num bec-sal">${l.saldo != null ? fmt.monto(l.saldo) : ''}</td>
+        <td class="num bec-deb"${l.debito > 0 ? enlace : ''}>${l.debito > 0 ? fmt.monto(l.debito) : ''}</td><td class="num bec-cre"${l.credito > 0 ? enlace : ''}>${l.credito > 0 ? fmt.monto(l.credito) : ''}</td><td class="num bec-sal">${l.saldo != null ? fmt.monto(l.saldo) : ''}</td>
         <td>${sis}</td><td class="bec-c-tt">${celdaTipo(l, ed)}</td><td class="bec-c-ter">${celdaTer(l, ed, x)}</td><td class="bec-c-acc">${acc}</td></tr>${ab ? `<tr class="bec-resolver"><td colspan="10">${resolver(l)}</td></tr>` : ''}`;
     }
     // Columna Proveedor / Cliente: la línea enlazada muestra el tercero del documento; la que solo está en el banco,
@@ -653,7 +654,7 @@
     }
     function tablaSistema(xs, sim) {
       return `<table><thead><tr><th>Fecha</th><th>Documento</th><th>Detalle</th><th class="num">Débito</th><th class="num">Crédito</th></tr></thead>
-        <tbody>${xs.map((x) => `<tr><td>${fmt.fechaDia(x.fecha)}</td><td><b>${esc(etqMov(x))}</b></td><td>${esc((x.deposito_por || x.tercero_nombre || x.descripcion || '').slice(0, 80))}</td><td class="num">${egreso(x.tipo) ? fmt.monto(x.valor_cuenta) : ''}</td><td class="num">${egreso(x.tipo) ? '' : fmt.monto(x.valor_cuenta)}</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Todos los documentos del mes están en el estado de cuenta.</td></tr>'}</tbody>
+        <tbody>${xs.map((x) => `<tr${window.DETALLE.attr(window.DETALLE.doc.banco(x.id))}><td>${fmt.fechaDia(x.fecha)}</td><td><b>${esc(etqMov(x))}</b></td><td>${esc((x.deposito_por || x.tercero_nombre || x.descripcion || '').slice(0, 80))}</td><td class="num">${egreso(x.tipo) ? fmt.monto(x.valor_cuenta) : ''}</td><td class="num">${egreso(x.tipo) ? '' : fmt.monto(x.valor_cuenta)}</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Todos los documentos del mes están en el estado de cuenta.</td></tr>'}</tbody>
         ${xs.length ? `<tfoot><tr><td colspan="3">${xs.length} documentos en circulación (en el sistema y no en el banco)</td><td class="num">${sim} ${fmt.monto(xs.filter((x) => egreso(x.tipo)).reduce((t, x) => t + Number(x.valor_cuenta), 0))}</td><td class="num">${sim} ${fmt.monto(xs.filter((x) => !egreso(x.tipo)).reduce((t, x) => t + Number(x.valor_cuenta), 0))}</td></tr></tfoot>` : ''}</table>`;
     }
     const error = (e) => { const p = ctx.pDet.querySelector('.tk-error'); const t = falta460(e) ? AVISO460 : window.UI.traducirError(e); if (p) p.textContent = t; else window.FIN.aviso(t); };
@@ -801,6 +802,9 @@
       const faltan = ctas.filter((x) => !lista(x)).length;
       const mon = (x) => ctx.monedas.find((m) => m.iso === x.moneda)?.simbolo || '';
       const d = (a, b) => (a == null || b == null ? null : Math.round((Number(a) - Number(b)) * 100) / 100);
+      // El saldo en libros se abre en sus movimientos; los conteos, en los documentos del mes.
+      const ini = `${f.anio}-${String(f.mes).padStart(2, '0')}-01`, fin = `${f.anio}-${String(f.mes).padStart(2, '0')}-${String(new Date(f.anio, f.mes, 0).getDate()).padStart(2, '0')}`, B = window.BANCO_DET, A = window.DETALLE.attr;
+      const detMes = (x, sin) => A(x.cuenta_bancaria_id && (sin ? x.sin_partida : x.movimientos) ? async () => B.movs(sin ? 'Movimientos sin partida' : 'Movimientos del mes', (await B.leer(x.cuenta_bancaria_id, fin, ini)).filter((m) => !sin || !m.partida_id), { sub: `${x.banco || ''} ${x.numero || ''} · ${MESES[f.mes - 1]} ${f.anio}` })() : null);
       ctx.pDet.innerHTML = `<div class="bm-form bcm-form">
         <nav class="bcm-meses" aria-label="Meses del año">${MESES.map((n, i) => { const c = cierres.find((x) => x.mes === i + 1); return `<button type="button" data-mes="${i + 1}" class="${f.mes === i + 1 ? 'activa' : ''} ${c?.estado === 'CERRADO' ? 'cerrado' : ''}" title="${c?.estado === 'CERRADO' ? `Cerrado por ${esc(c.cerrado_por || '')}` : 'Abierto'}"><i class="ti ${c?.estado === 'CERRADO' ? 'ti-lock' : 'ti-lock-open'}" aria-hidden="true"></i> ${n.slice(0, 3)}</button>`; }).join('')}</nav>
         <section class="bcm-cab">
@@ -815,9 +819,9 @@
           <thead><tr><th>Cuenta bancaria</th><th class="num">Movimientos</th><th class="num">Sin partida</th><th>Estado de cuenta</th><th class="num">Saldo en libros</th><th class="num">Saldo según banco</th><th class="num">Saldo contable</th><th>Conciliación</th><th>Estado</th></tr></thead>
           <tbody>${ctas.map((x) => { const ok = lista(x), dc = d(x.saldo_libros, x.saldo_contable); return `<tr class="${ok ? '' : 'bcm-falta'}">
             <td><b>${esc(x.banco || '')} ${esc(x.numero || '')}</b><small>${esc(x.nombre || '')} · ${esc(x.moneda || '')}</small></td>
-            <td class="num">${x.movimientos ?? 0}</td><td class="num ${x.sin_partida ? 'bcm-aviso' : ''}">${x.sin_partida ?? 0}</td>
+            <td class="num"${detMes(x)}>${x.movimientos ?? 0}</td><td class="num ${x.sin_partida ? 'bcm-aviso' : ''}"${detMes(x, true)}>${x.sin_partida ?? 0}</td>
             <td>${x.estado_cuenta ? `<span class="pc-marca ${x.estado_cuenta === 'APLICADO' ? 'aprobada' : 'pendiente'}">${x.estado_cuenta === 'APLICADO' ? 'Aplicado' : 'Cargado'}</span>` : '<span class="bcm-tenue">—</span>'}</td>
-            <td class="num">${mon(x)} ${fmt.monto(x.saldo_libros)}</td><td class="num">${x.saldo_banco != null ? `${mon(x)} ${fmt.monto(x.saldo_banco)}` : '—'}</td>
+            <td class="num"${A(x.cuenta_bancaria_id ? B.saldo(x.cuenta_bancaria_id, fin, Number(x.saldo_libros)) : null)}>${mon(x)} ${fmt.monto(x.saldo_libros)}</td><td class="num">${x.saldo_banco != null ? `${mon(x)} ${fmt.monto(x.saldo_banco)}` : '—'}</td>
             <td class="num" title="${dc ? `Diferencia con libros: ${fmt.monto(dc)}` : ''}">${x.saldo_contable != null ? `Q ${fmt.monto(x.saldo_contable)}` : '<span class="bcm-tenue">Sin cuenta contable</span>'}</td>
             <td>${x.conciliacion === 'CERRADA' ? '<span class="pc-marca definitiva"><i class="ti ti-lock" aria-hidden="true"></i> Cerrada</span>' : x.conciliacion === 'ABIERTA' ? '<span class="pc-marca pendiente">Abierta</span>' : '<span class="pc-marca anulada">Sin conciliación</span>'}</td>
             <td>${ok ? '<span class="bcm-ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Lista</span>' : `<a class="bcm-ir" href="#/caja-bancos/conciliacion-bancaria"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${x.conciliacion === 'ABIERTA' ? 'Cerrar la conciliación' : 'Falta conciliar'}</a>`}</td></tr>`; }).join('') || '<tr><td colspan="9" class="tk-vacio">La empresa no tiene cuentas bancarias.</td></tr>'}</tbody>
