@@ -123,12 +123,14 @@
 
   // Dentro del sistema: solo si el usuario es piloto o ayudante. En el enlace personal lo inicia marcaje.js.
   if (!window.FIN?.perfil) return;
-  let quien = null, servicio = null;
+  // En un celular, quien no está ligado a un piloto recibe lo de la persona de la demo, igual que al marcar (script 647).
+  const p_demo = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && innerWidth < 900);
+  let quien = null, servicio = null, revisar = 0;
   setInterval(() => {
-    const p = window.FIN.perfil(), id = p?.activo ? p.id : null; if (id === quien) return;
-    quien = id; servicio?.detener(); servicio = null; if (!id) return;
-    const pedir = async (fn, d) => { const { data, error } = await window.FIN.sb.rpc(fn, d); if (error) { if (error.code === 'PGRST202') return null; throw error; } return data; };
-    servicio = window.MENSAJES_PILOTO({ leer: async () => { const d = await pedir('dr_mis_mensajes'); return d?.ok ? d : null; }, responder: (m, r) => pedir('dr_mi_mensaje_leido', { p_id: m, p_respuesta: r }),
+    const p = window.FIN.perfil(), id = p?.activo ? p.id : null; if (id === quien && !(id && !servicio && p_demo && !document.hidden && Date.now() > revisar)) return;
+    quien = id; servicio?.detener(); servicio = null; if (!id) return; revisar = Date.now() + 60000;
+    const pedir = async (fn, d) => { let { data, error } = await window.FIN.sb.rpc(fn, p_demo ? { ...d, p_demo } : d); if (p_demo && error?.code === 'PGRST202') ({ data, error } = await window.FIN.sb.rpc(fn, d)); if (error) { if (error.code === 'PGRST202') return null; throw error; } return data; };
+    servicio = window.MENSAJES_PILOTO({ leer: async () => { const d = await pedir('dr_mis_mensajes'); if (!d?.ok) servicio = null; return d?.ok ? d : null; }, responder: (m, r) => pedir('dr_mi_mensaje_leido', { p_id: m, p_respuesta: r }),
       avisos: { anotar: (d) => pedir('dr_mis_avisos', d), destino: () => `${location.origin}${location.pathname}#/distribucion/dr-entregas` } });
   }, 2000);
 })();

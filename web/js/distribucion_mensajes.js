@@ -32,7 +32,7 @@
       const leidos = new Set(m.filter((x) => x.leido_en).map((x) => x.id)); if (conocidos) m.filter((x) => x.leido_en && !conocidos.has(x.id)).forEach((x) => aviso(`${nomR(B, x.rutero_id)}: ${x.respuesta === 'LLÁMENME' ? 'leyó el mensaje y pide que lo llamen' : 'leyó el mensaje'}`)); conocidos = leidos;
     }
     // Avisos con el celular bloqueado (script 646 y función «avisar-pilotos»). La primera vez la función crea sus claves.
-    async function preparar() { const r = await sb.rpc('dr_push_estado', { p_localidad: ctx.sel.loc }); push = r.error || !r.data?.personas ? { listo: false, personas: [] } : r.data; if (!r.error && !push.listo && ctx.admin) push.listo = !!(await avisar({ accion: 'preparar' })); }
+    async function preparar() { const r = await sb.rpc('dr_push_estado', { p_localidad: ctx.sel.loc }); push = r.error || !r.data?.personas ? { listo: false, personas: [], script: true } : r.data; if (!r.error && !push.listo && ctx.admin) push.listo = !!(await avisar({ accion: 'preparar' })); }
     async function avisar(body) { try { const { data, error } = await sb.functions.invoke('avisar-pilotos', { body }); return error ? null : data; } catch (_) { return null; } }
     const conAviso = (id) => push.listo && push.personas.includes(id);
     const viajeDe = (id) => viajes.find((v) => v.piloto_id === id || v.ayudante_id === id);
@@ -60,7 +60,7 @@
           <div class="dm-tit"><h3><label for="dm-texto">Mensaje</label></h3><small class="dm-cuenta">0 de ${MAX}</small><button type="button" class="dm-voz" data-accion="dictar" aria-pressed="false"></button></div>
           <div class="dm-fra">${FRASES.map(([k, x]) => `<button type="button" data-frase="${esc(x)}" title="${esc(x)}">${esc(k)}</button>`).join('')}</div>
           <textarea id="dm-texto" name="texto" rows="3" maxlength="${MAX}" placeholder="Escribe corto y claro: el piloto puede ir manejando"></textarea>
-          <p class="dm-dic" role="status"></p><p class="modal-error tk-error" role="alert"></p><button type="submit" class="boton primario-sm dm-env"></button>${ctx.admin ? (push.listo ? '' : '<p class="tk-tenue dm-n">Los avisos con el celular bloqueado aún no funcionan: falta el script 646 o la función «avisar-pilotos» en Supabase.</p>') : '<p class="tk-tenue">Solo un administrador puede enviar mensajes.</p>'}</form>
+          <p class="dm-dic" role="status"></p><p class="modal-error tk-error" role="alert"></p><button type="submit" class="boton primario-sm dm-env"></button>${ctx.admin ? (push.listo ? '' : `<p class="tk-tenue dm-n">Los avisos con el celular bloqueado aún no funcionan: ${push.script ? 'falta ejecutar el script 646' : 'falta publicar la función «avisar-pilotos» en Edge Functions'} de Supabase. Con la página abierta sí llegan.</p>`) : '<p class="tk-tenue">Solo un administrador puede enviar mensajes.</p>'}</form>
         <section class="dm-his"></section></div></div>`;
       voz = window.VOZ?.dictado(ctx.pDet.querySelector('[name=texto]'), { max: MAX, alCambiar: contar, alEstado: (on, nota) => { pintarVoz(on, nota); if (!on && cont.isConnected && !nota) ctx.pDet.querySelector('.dm-env')?.focus(); } }) || null;
       pintarVoz(false, ''); refrescar();
