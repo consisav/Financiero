@@ -113,6 +113,13 @@
     const [a0, m0] = fmt.hoy().split('-').map(Number);
     const f = { anio: m0 === 1 ? a0 - 1 : a0, mes: m0 === 1 ? 12 : m0 - 1, cuenta: null, formato: 'BI', vista: 'TODAS', buscar: '' };
     let cuentas = [], contables = [], ec = null, lineas = [], movs = [], abierta = null, ocupado = false, falta = false, cerrado = false;
+    // Estados de cuenta ya cargados en la empresa (todas las cuentas y períodos), para encontrarlos sin abrir cuenta por cuenta.
+    let cargados = [];
+    const tieneEc = (id) => cargados.some((x) => x.cuenta_bancaria_id === id && x.anio === f.anio && x.mes === f.mes);
+    async function leerCargados() {
+      const { data } = await window.UI.todo(sb.from('banco_estados_cuenta').select('id, cuenta_bancaria_id, anio, mes, saldo_final, estado').eq('localidad_id', ctx.sel.loc).order('anio', { ascending: false }).order('mes', { ascending: false }).order('id'));
+      cargados = (data || []).filter((x) => cuentas.some((c) => c.id === x.cuenta_bancaria_id));
+    }
     // Proveedores y clientes de la empresa (lista de valores) y la ventana de liquidación abierta.
     let terceros = { PROVEEDOR: [], CLIENTE: [] }, liq = null;
     const natural = (l) => (Number(l.debito) > 0 ? 'PROVEEDOR' : 'CLIENTE');
@@ -140,7 +147,9 @@
         CLIENTE: cl.map((x) => ({ id: x.id, codigo: x.codigo, nombre: x.nombre || '', nit: x.documento || '' })).sort(orden) };
       cuentas = cuentas.filter((x) => x.activo !== false);
       contables = contables.filter((x) => x.movimiento);
-      if (!cuentas.some((x) => x.id === f.cuenta)) f.cuenta = cuentas[0]?.id || null;
+      await leerCargados();
+      // Se abre con una cuenta que sí tenga estado de cuenta en el período; si ninguna lo tiene, con la primera.
+      if (!cuentas.some((x) => x.id === f.cuenta)) f.cuenta = (cuentas.find((x) => tieneEc(x.id)) || cuentas[0])?.id || null;
       await cargar();
     }
     async function cargar() {
@@ -165,7 +174,7 @@
       pintar();
     }
     function filtros() {
-      ctx.filtros(`<label class="campo bec-cta"><span>Cuenta bancaria</span><select name="cuenta">${cuentas.map((x) => `<option value="${x.id}" ${x.id === f.cuenta ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(x))} · ${esc(ctx.moneda(x.moneda_id)?.iso || '')}</option>`).join('') || '<option value="">Sin cuentas</option>'}</select></label>
+      ctx.filtros(`<label class="campo bec-cta"><span>Cuenta bancaria</span><select name="cuenta">${cuentas.map((x) => `<option value="${x.id}" ${x.id === f.cuenta ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(x))} · ${esc(ctx.moneda(x.moneda_id)?.iso || '')}${tieneEc(x.id) ? ' · Con estado de cuenta' : ''}</option>`).join('') || '<option value="">Sin cuentas</option>'}</select></label>
         <label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}"></label>
         <label class="campo"><span>Mes</span><select name="mes">${MESES.map((n, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`, '');
     }
@@ -176,6 +185,13 @@
       const v = l.debito || l.credito;
       return movs.filter((x) => !usados.has(x.id) && !x.conciliado && egreso(x.tipo) === (l.debito > 0) && Math.abs(Number(x.valor_cuenta) - v) < 0.005)
         .sort((a, b) => Math.abs(new Date(a.fecha) - new Date(l.fecha)) - Math.abs(new Date(b.fecha) - new Date(l.fecha)));
+    }
+    // Cuando la cuenta elegida no tiene estado de cuenta: los que sí están cargados en la empresa, para abrirlos con un clic.
+    function listaCargados() {
+      if (!cargados.length) return '';
+      return `<section class="bm-bloque bec-cargados"><h4><i class="ti ti-files" aria-hidden="true"></i> Estados de cuenta cargados en esta empresa</h4>
+        <div class="bec-cargados-l">${cargados.map((x) => { const k = cuentas.find((q) => q.id === x.cuenta_bancaria_id), m = ctx.moneda(k.moneda_id);
+          return `<button type="button" data-abrir-ec="${x.id}"><b data-no-traducir>${esc(ctx.nombreCuentaBancaria(k))}</b><span>${MESES[x.mes - 1]} ${x.anio}</span><em>${esc(m?.simbolo || 'Q')} ${fmt.monto(x.saldo_final)}</em></button>`; }).join('')}</div></section>`;
     }
     function pintar() {
       const c = cb(), mon = monedaCta(), ed = ctx.admin && ec?.estado !== 'APLICADO' && !cerrado;
@@ -238,7 +254,7 @@
             ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb">${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre">${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="5"></td></tr></tfoot>` : ''}
           </table>`}</div>
           <datalist id="bec-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
-        </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>`}
+        </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>${listaCargados()}`}
       </div>`;
       if (ocupado) ctx.pDet.querySelectorAll('button, input, select').forEach((x) => { x.disabled = true; });
     }
@@ -668,7 +684,7 @@
         window.FIN.aviso(`${filas.length} líneas cargadas: ${c.data.enlazadas} conciliadas con el sistema, ${c.data.pendientes} por revisar${d.saldoFinal == null ? '. El archivo no trae saldo: escribe el saldo final del banco' : ''}`);
         f.vista = c.data.pendientes ? 'PENDIENTE' : 'TODAS';
       } catch (e) { ocupado = false; await cargar(); return error(e); }
-      ocupado = false; await cargar();
+      ocupado = false; await leerCargados(); await cargar();
     }
 
     cont.addEventListener('change', async (e) => {
@@ -729,6 +745,8 @@
     });
     cont.addEventListener('click', async (e) => {
       cont.querySelectorAll('.bec-menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; });
+      const ab = e.target.closest('[data-abrir-ec]');
+      if (ab) { const x = cargados.find((q) => q.id === Number(ab.dataset.abrirEc)); if (!x) return; Object.assign(f, { cuenta: x.cuenta_bancaria_id, anio: x.anio, mes: x.mes }); abierta = null; return cargar(); }
       const v = e.target.closest('[data-vista]'); if (v) { f.vista = v.dataset.vista; abierta = null; return pintar(); }
       const op = e.target.closest('[data-op]');
       if (op) {
@@ -741,7 +759,7 @@
       }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a || e.target.closest('input')) return;
       if (a === 'plantilla') return plantilla();
-      if (a === 'quitar') { if (!confirm(`¿Quitar el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} con sus ${lineas.length} líneas? Las notas registradas desde él no se tocan.`)) return; const r = await sb.from('banco_estados_cuenta').delete().eq('id', ec.id); if (r.error) return error(r.error); window.FIN.aviso('Estado de cuenta quitado'); return cargar(); }
+      if (a === 'quitar') { if (!confirm(`¿Quitar el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} con sus ${lineas.length} líneas? Las notas registradas desde él no se tocan.`)) return; const r = await sb.from('banco_estados_cuenta').delete().eq('id', ec.id); if (r.error) return error(r.error); window.FIN.aviso('Estado de cuenta quitado'); await leerCargados(); return cargar(); }
       if (a === 'cruzar' || a === 'aplicar' || a === 'reversar') {
         const pend = lineas.filter((l) => l.estado === 'PENDIENTE').length;
         if (a === 'aplicar' && !confirm(`¿Aplicar el estado de cuenta a la conciliación de ${MESES[f.mes - 1]} ${f.anio}? Se marcan conciliados ${lineas.filter((l) => l.estado === 'ENLAZADA').length} documentos y el saldo del banco queda en ${fmt.monto(ec.saldo_final)}.${pend ? ` Quedan ${pend} líneas por revisar.` : ''}`)) return;

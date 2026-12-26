@@ -11635,3 +11635,12 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 /* En inglés y alemán los títulos de columna son más largos: pasan a otra línea en vez de cortarse o ensanchar la tabla. */
 html[lang="de"] #vista th, html[lang="en"] #vista th { white-space: normal; overflow-wrap: break-word; }
 html[lang="de"] #vista th { hyphens: auto; }
+
+/* Carga de estados de cuenta: los ya cargados en la empresa */
+.bec-cargados h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; }
+.bec-cargados-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 8px; max-height: 420px; overflow-y: auto; }
+.bec-cargados-l button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 12px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--panel); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.bec-cargados-l button:hover, .bec-cargados-l button:focus-visible { border-color: var(--acento); }
+.bec-cargados-l b { grid-column: 1 / -1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bec-cargados-l span { font-size: 12px; color: var(--tenue); }
+.bec-cargados-l em { font-size: 13px; font-style: normal; font-variant-numeric: tabular-nums; }

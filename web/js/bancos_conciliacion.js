@@ -72,7 +72,7 @@
         const { data } = await sb.from('conciliaciones').select('*').in('cuenta_bancaria_id', cuentas.map((c) => c.id)).eq('anio', f.anio).eq('mes', f.mes);
         (data || []).forEach((c) => { concs[c.cuenta_bancaria_id] = c; });
       }
-      if (!actual || !cuentas.some((c) => c.id === actual.id)) actual = cuentas[0] || null;
+      if (!actual || !cuentas.some((c) => c.id === actual.id)) actual = cuentas.find((c) => concs[c.id]) || cuentas[0] || null;
       else actual = cuentas.find((c) => c.id === actual.id);
       pintarMaestro();
       await abrir(actual, modificando);
