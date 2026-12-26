@@ -57,7 +57,7 @@
   // Integración: cómo se forma el saldo en libros de cada cuenta con sus movimientos hasta la fecha de corte,
   // por tipo (depósitos, notas de crédito, cheques y notas de débito), conciliados y en circulación. Los
   // movimientos se leen al abrir la pestaña o al imprimir el reporte detallado o total, con su estado de
-  // conciliación actual; el detalle lista los documentos en circulación.
+  // conciliación actual. Al presionar un concepto con documentos se abre la ventana con todos los que lo integran.
   const TIPOS = [['DEPOSITO', 'Depósitos', 1], ['NOTA_CREDITO', 'Notas de crédito', 1], ['CHEQUE', 'Cheques', -1], ['NOTA_DEBITO', 'Notas de débito', -1]];
   const SIGLA = { DEPOSITO: 'DP', NOTA_CREDITO: 'NC', CHEQUE: 'CH', NOTA_DEBITO: 'ND' };
   async function leerMovimientos(sb, gen, det) {
@@ -93,7 +93,6 @@
     return { tipos, conc, circ, libros, nc: tipos.reduce((t, x) => t + x.nc, 0), ncirc: tipos.reduce((t, x) => t + x.ncirc, 0), difiere: Math.abs(libros - Number(d.saldo)) > 0.005 };
   }
   const docTexto = (x) => `${fmt.fechaDia(x.fecha)} · ${SIGLA[x.tipo] || ''} ${x.numero_documento || x.folio || ''} · ${x.tercero_nombre || x.descripcion || ''}`;
-  const docsHtml = (docs) => docs.map((x) => `<tr class="dsp-integ-doc"><td class="dsp-sangria2" title="${esc(docTexto(x))}">${esc(docTexto(x))}</td><td></td><td></td><td></td><td class="num">${m(x.valor_cuenta)}</td><td></td></tr>`).join('');
   function integracionHtml(det, movs) {
     if (!det.length) return '<p class="tk-vacio">La generación no tiene cuentas.</p>';
     if (!movs) return '<p class="tk-vacio"><i class="ti ti-loader-2" aria-hidden="true"></i> Cargando los movimientos que integran cada cuenta…</p>';
@@ -101,17 +100,61 @@
     return `<table class="dsp-integ"><thead><tr><th>Concepto</th><th class="num">Doc.</th><th class="num">Conciliado</th><th class="num">Doc.</th><th class="num">En circulación</th><th class="num">Total</th></tr></thead><tbody>
       ${det.map((d) => { const r = integrar(d, movs); return `<tr class="dsp-banco"><td colspan="6"><b>${esc(d.cuenta_numero)}</b> · ${esc(d.banco_nombre || '')} <small>${esc(d.cuenta_nombre || '')} · ${esc(d.moneda_simbolo || d.moneda_iso || '')}</small>${r.difiere ? ` <small class="pc-rojo">la generación registró ${m(d.saldo)}: los movimientos cambiaron después</small>` : ''}</td></tr>
         <tr><td class="dsp-sangria">Saldo inicial</td><td></td><td></td><td></td><td></td><td class="num">${m(d.saldo_inicial)}</td></tr>
-        ${r.tipos.map((t) => `<tr class="dsp-integ-tipo" ${t.ncirc ? `data-integ="${d.cuenta_bancaria_id}:${t.k}" tabindex="0" title="Ver los ${t.ncirc} documentos en circulación"` : ''}><td class="dsp-sangria"><i class="ti ${t.ncirc ? 'ti-chevron-right' : 'ti-point'}" aria-hidden="true"></i> (${t.s > 0 ? '+' : '−'}) ${t.tx}</td><td class="num">${t.nc || '—'}</td><td class="num">${m(t.conc)}</td><td class="num">${t.ncirc || '—'}</td><td class="num">${m(t.circ)}</td><td class="num">${m(t.conc + t.circ)}</td></tr>`).join('')}
-        <tr class="dsp-sub"><td>(=) Saldo en libros</td><td class="num">${r.nc}</td><td class="num ${neg(r.conc)}">${m(r.conc)}</td><td class="num">${r.ncirc}</td><td class="num ${neg(r.circ)}">${m(r.circ)}</td><td class="num ${neg(r.libros)}">${m(r.libros)}</td></tr>`; }).join('')}</tbody></table>`;
+        ${r.tipos.map((t) => `<tr class="dsp-integ-tipo" ${t.nc + t.ncirc ? `data-integ="${d.cuenta_bancaria_id}:${t.k}" tabindex="0" role="button" title="Ver los documentos que integran ${t.tx.toLowerCase()} (${t.nc + t.ncirc})"` : ''}><td class="dsp-sangria"><i class="ti ${t.nc + t.ncirc ? 'ti-list-search' : 'ti-point'}" aria-hidden="true"></i> (${t.s > 0 ? '+' : '−'}) ${t.tx}</td><td class="num">${t.nc || '—'}</td><td class="num">${m(t.conc)}</td><td class="num">${t.ncirc || '—'}</td><td class="num">${m(t.circ)}</td><td class="num">${m(t.conc + t.circ)}</td></tr>`).join('')}
+        <tr class="dsp-sub" ${r.nc + r.ncirc ? `data-integ="${d.cuenta_bancaria_id}:TODOS" tabindex="0" role="button" title="Ver todos los movimientos de la cuenta con su saldo"` : ''}><td>${r.nc + r.ncirc ? '<i class="ti ti-list-search" aria-hidden="true"></i> ' : ''}(=) Saldo en libros</td><td class="num">${r.nc}</td><td class="num ${neg(r.conc)}">${m(r.conc)}</td><td class="num">${r.ncirc}</td><td class="num ${neg(r.circ)}">${m(r.circ)}</td><td class="num ${neg(r.libros)}">${m(r.libros)}</td></tr>`; }).join('')}</tbody></table>`;
   }
-  // Abre o cierra los documentos en circulación de un tipo de movimiento de una cuenta.
-  function alternarDocs(tr, act) {
-    const abierto = tr.classList.toggle('abierto');
-    tr.querySelector('.ti')?.classList.replace(abierto ? 'ti-chevron-right' : 'ti-chevron-down', abierto ? 'ti-chevron-down' : 'ti-chevron-right');
-    if (!abierto) { while (tr.nextElementSibling?.classList.contains('dsp-integ-doc')) tr.nextElementSibling.remove(); return; }
-    const [id, tipo] = tr.dataset.integ.split(':');
-    const docs = (act.movs?.get(Number(id)) || []).filter((x) => x.tipo === tipo && !x.conciliado);
-    tr.insertAdjacentHTML('afterend', docsHtml(docs));
+  // Ventana con todos los documentos que integran un concepto de una cuenta (o todos sus movimientos, con el saldo
+  // acumulado): conciliados y en circulación, con búsqueda, por páginas (las filas que caben, sin desplazar) y a Excel.
+  function verDocs(tr, act, celda, empresa) {
+    const [id, tipo] = tr.dataset.integ.split(':'), d = act.det.find((x) => String(x.cuenta_bancaria_id) === id); if (!d) return;
+    const T = TIPOS.find((x) => x[0] === tipo), signo = Object.fromEntries(TIPOS.map(([k, , s]) => [k, s])), sim = d.moneda_simbolo || d.moneda_iso || '';
+    let saldo = Number(d.saldo_inicial || 0);
+    const docs = (act.movs?.get(Number(id)) || []).filter((x) => T ? x.tipo === tipo : signo[x.tipo]).map((x) => { const v = Number(x.valor_cuenta || 0); saldo += signo[x.tipo] * v; return { x, v, s: signo[x.tipo], saldo }; });
+    const col = celda ? celda.cellIndex : 0;
+    let ver = (col === 1 || col === 2) && docs.some((r) => r.x.conciliado) ? 'C' : (col === 3 || col === 4) && docs.some((r) => !r.x.conciliado) ? 'P' : 'T', buscar = '', pag = 0;
+    const de = (k) => docs.filter((r) => k === 'T' || (k === 'C') === !!r.x.conciliado), neto = (xs) => xs.reduce((a, r) => a + (T ? 1 : r.s) * r.v, 0);
+    const filas = () => { const q = buscar.trim().toLowerCase(); return de(ver).filter((r) => !q || [r.x.numero_documento, r.x.folio, r.x.tercero_nombre, r.x.descripcion, fmt.fechaDia(r.x.fecha), m(r.v), r.v].some((z) => String(z ?? '').toLowerCase().includes(q))); };
+    const titulo = T ? `(${T[2] > 0 ? '+' : '−'}) ${T[1]}` : '(=) Saldo en libros · todos los movimientos';
+    document.querySelector('.dsp-visor')?.remove();
+    const v = document.createElement('div');
+    v.className = 'trx-visor dsp-visor'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', titulo);
+    v.innerHTML = `<div class="trx-visor-caja"><header><div><small>${esc(d.cuenta_numero)} · ${esc(d.banco_nombre || '')} · ${esc(d.cuenta_nombre || '')} · al ${esc(fmt.fechaDia(act.gen.fecha_corte))}</small><b>${esc(titulo)}</b></div>
+        <span><button type="button" class="boton secundario-sm" data-v-excel><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button><button type="button" class="boton primario-sm" data-v-cerrar>Cerrar</button></span></header>
+      <div class="dsp-v-barra"><div class="dsp-v-ver" role="group" aria-label="Documentos">${[['T', 'Todos'], ['C', 'Conciliados'], ['P', 'En circulación']].map(([k, tx]) => `<button type="button" data-v-ver="${k}" ${de(k).length ? '' : 'disabled'}><span>${tx} · ${de(k).length}</span><b>${esc(sim)} ${m(neto(de(k)))}</b></button>`).join('')}</div>
+        <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-v-buscar placeholder="Número, nombre, descripción o valor…" aria-label="Buscar documentos"></label></div>
+      <div class="dsp-v-lista" data-v-lista></div></div>`;
+    document.body.appendChild(v);
+    const lista = v.querySelector('[data-v-lista]');
+    function pintar() {
+      const xs = filas(), n = Math.max(3, Math.floor((lista.clientHeight - (innerWidth <= 760 ? 92 : 102)) / (innerWidth <= 760 ? 54 : 30))), ps = Math.max(1, Math.ceil(xs.length / n));
+      pag = Math.max(0, Math.min(pag, ps - 1));
+      v.querySelectorAll('[data-v-ver]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vVer === ver)));
+      const ing = xs.filter((r) => r.s > 0).reduce((a, r) => a + r.v, 0), egr = xs.filter((r) => r.s < 0).reduce((a, r) => a + r.v, 0);
+      lista.innerHTML = `<table class="${T ? '' : 'con-saldo'}"><thead><tr><th>Fecha</th><th>Documento</th><th>Cliente, proveedor o beneficiario</th><th>Descripción</th><th>Estado</th>${T ? '<th class="num">Valor</th>' : '<th class="num">Ingreso</th><th class="num">Egreso</th><th class="num">Saldo</th>'}</tr></thead>
+        <tbody>${xs.slice(pag * n, pag * n + n).map(({ x, v: val, s, saldo: sd }) => { const doc = `${SIGLA[x.tipo] || ''} ${x.numero_documento || x.folio || ''}`; return `<tr><td>${esc(fmt.fechaDia(x.fecha))}</td><td title="${esc(doc)}">${esc(doc)}</td><td title="${esc(x.tercero_nombre || '')}">${esc(x.tercero_nombre || '—')}</td><td title="${esc(x.descripcion || '')}">${esc(x.descripcion || '—')}</td><td><span class="pc-marca ${x.conciliado ? 'aprobada' : 'pendiente'}">${x.conciliado ? 'Conciliado' : 'En circulación'}</span></td>${T ? `<td class="num fuerte">${m(val)}</td>` : `<td class="num">${s > 0 ? m(val) : ''}</td><td class="num">${s < 0 ? m(val) : ''}</td><td class="num fuerte ${sd < 0 ? 'pc-rojo' : ''}">${m(sd)}</td>`}</tr>`; }).join('') || `<tr><td colspan="${T ? 6 : 8}" class="tk-vacio">Ninguno coincide con la búsqueda.</td></tr>`}</tbody>
+        <tfoot><tr><td colspan="5">Total · ${xs.length} documento${xs.length === 1 ? '' : 's'}${T ? '' : ` · saldo inicial ${m(d.saldo_inicial)}`}</td>${T ? `<td class="num">${m(ing + egr)}</td>` : `<td class="num">${m(ing)}</td><td class="num">${m(egr)}</td><td class="num">${ver === 'T' && !buscar.trim() ? m(saldo) : ''}</td>`}</tr></tfoot></table>
+        ${ps > 1 ? `<div class="af3-pg"><span>${pag * n + 1}–${Math.min(xs.length, pag * n + n)} de ${xs.length}</span><button type="button" class="icono-boton" data-v-pg="-1" ${pag ? '' : 'disabled'} aria-label="Página anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-v-pg="1" ${pag < ps - 1 ? '' : 'disabled'} aria-label="Página siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>` : ''}`;
+    }
+    function aExcel() {
+      const xs = filas(); if (!xs.length) return window.FIN.aviso('No hay documentos para el Excel');
+      const suma = (s) => xs.filter((r) => r.s === s).reduce((a, r) => a + r.v, 0), cab = ['Fecha', 'Tipo', 'Documento', 'Cliente, proveedor o beneficiario', 'Descripción', 'Estado'];
+      window.REPORTE_XLSX.generar({ titulo: `Disponibilidad · ${titulo}`, parametros: [`Empresa: ${empresa || ''}`, `Cuenta: ${d.cuenta_numero} · ${d.banco_nombre || ''} · ${sim}`, `Generación: ${act.gen.correlativo}`, `Movimientos al ${fmt.fechaDia(act.gen.fecha_corte)}`],
+        orgId: act.gen.organizacion_id, locId: act.gen.localidad_id, hoja: 'Documentos', archivo: `disponibilidad_${d.cuenta_numero}_${tipo.toLowerCase()}`, autofiltro: true,
+        columnas: [...cab.map((c, i) => ({ titulo: c, ancho: [12, 8, 18, 38, 44, 15][i] })), ...(T ? ['Valor'] : ['Ingreso', 'Egreso', 'Saldo']).map((c) => ({ titulo: c, ancho: 16, tipo: 'monto' }))],
+        filas: [...xs.map(({ x, v: val, s, saldo: sd }) => ({ valores: [fmt.fechaDia(x.fecha), SIGLA[x.tipo] || '', String(x.numero_documento || x.folio || ''), x.tercero_nombre || '', x.descripcion || '', x.conciliado ? 'Conciliado' : 'En circulación', ...(T ? [val] : [s > 0 ? val : null, s < 0 ? val : null, sd])] })),
+          { tipo: 'total', valores: ['Total', '', '', '', `${xs.length} documentos`, '', ...(T ? [suma(T[2])] : [suma(1), suma(-1), null])] }] });
+    }
+    const cerrar = () => { v.remove(); document.removeEventListener('keydown', tecla); removeEventListener('resize', pintar); removeEventListener('hashchange', cerrar); if (tr.isConnected) tr.focus({ preventScroll: true }); };
+    const tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+    document.addEventListener('keydown', tecla); addEventListener('resize', pintar); addEventListener('hashchange', cerrar);
+    v.addEventListener('input', (e) => { if (e.target.matches('[data-v-buscar]')) { buscar = e.target.value; pag = 0; pintar(); } });
+    v.addEventListener('click', (e) => {
+      if (e.target === v || e.target.closest('[data-v-cerrar]')) return cerrar();
+      if (e.target.closest('[data-v-excel]')) return aExcel();
+      const b = e.target.closest('[data-v-ver]'); if (b) { ver = b.dataset.vVer; pag = 0; return pintar(); }
+      const p = e.target.closest('[data-v-pg]'); if (p) { pag += Number(p.dataset.vPg); pintar(); }
+    });
+    pintar(); v.querySelector('[data-v-buscar]').focus({ preventScroll: true });
   }
   async function pintarIntegracion(sb, act, raiz) {
     const p = raiz.querySelector('[data-dsp-panel=INTEGRACION]');
@@ -491,7 +534,7 @@
       const tb = e.target.closest('[data-dsp-tab]');
       if (tb) { pestana = cambiarPestana(ctx.pDet, tb.dataset.dspTab); if (pestana === 'INTEGRACION') pintarIntegracion(sb, actual, ctx.pDet); return; }
       const ti = e.target.closest('[data-integ]');
-      if (ti && actual) return alternarDocs(ti, actual);
+      if (ti && actual) return verDocs(ti, actual, e.target.closest('td'), empresa());
       const ac = e.target.closest('[data-accion]');
       if (!ac) return;
       if (ac.dataset.accion === 'generar') return generar(ac);
@@ -623,7 +666,7 @@
       const tb = e.target.closest('[data-dsp-tab]');
       if (tb) { pestana = cambiarPestana(ctx.pDet, tb.dataset.dspTab); if (pestana === 'INTEGRACION') pintarIntegracion(sb, actual, ctx.pDet); return; }
       const ti = e.target.closest('[data-integ]');
-      if (ti && actual) return alternarDocs(ti, actual);
+      if (ti && actual) return verDocs(ti, actual, e.target.closest('td'), empresa());
       const tr = e.target.closest('tr[data-gen]');
       if (tr && ctx.pMae.contains(tr)) return elegir(lista.find((g) => String(g.id) === tr.dataset.gen));
       const ac = e.target.closest('[data-accion]');
