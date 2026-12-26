@@ -1,4 +1,4 @@
-// Vista móvil (hasta 760 px de ancho): ajusta las pantallas que no caben en un teléfono, sin tocar su código.
+// Vista móvil (teléfonos, también acostados, y tabletas verticales: hasta 900 px de ancho): ajusta las pantallas que no caben en un teléfono, sin tocar su código.
 // Cada vez que cambia la pantalla (o el tamaño de la ventana) revisa los bloques de #vista y #modales; a los que se
 // salen del ancho les pone una clase de css/movil.css:
 //   rejilla de varias columnas (o de una, si su contenido la ensancha), o con columnas muy angostas para sus tablas → dos columnas si son campos de un formulario, o una sola; si aún no cabe, una sola;
@@ -10,7 +10,7 @@
 //   elemento con ancho fijo mayor que la pantalla → se ajusta al ancho.
 // En pantallas anchas quita esas clases: el escritorio queda igual.
 (function () {
-  const MQ = window.matchMedia('(max-width: 760px)');
+  const MQ = window.matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px)');
   const CLASES = ['mv-dos', 'mv-una', 'mv-envolver', 'mv-desliza', 'mv-ajustar', 'mv-texto', 'mv-alto', 'mv-lista', 'mv-columna'];
   const SALTAR = new Set(['TABLE', 'SVG', 'svg', 'SELECT', 'OPTION', 'SCRIPT', 'STYLE', 'CANVAS', 'IFRAME', 'TEMPLATE']);
   let espera = null, ajustando = false;

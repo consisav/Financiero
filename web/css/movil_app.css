@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Aplicación móvil (teléfonos y tabletas verticales, hasta 900 px). La arma js/movil_app.js; el escritorio no cambia.
+   ========================================================================== */
+.mb-barra, .mb-titulo, .mb-velo, .mb-tejas, .mb-filtro-b, .mb-ver { display: none; }
+/* Teléfono acostado con muesca. */
+body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+  :root { --mb-alto: 62px; --mb-abajo: env(safe-area-inset-bottom, 0px); }
+  html { -webkit-text-size-adjust: 100%; }
+  html.mb-quieto { overflow: hidden; }
+  button, a, select, input, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+  /* ---- Encabezado ---- */
+  .superior { height: calc(56px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 12px 0; }
+  .superior .menu-movil, .superior .idiomas { display: none !important; }
+  .mb-titulo:not([hidden]) { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; margin-left: -8px; }
+  .mb-atras { flex: none; width: 40px; height: 44px; border: 0; background: none; color: var(--acento); font-size: 26px; display: grid; place-items: center; border-radius: 12px; }
+  .mb-atras:active { background: var(--fondo); }
+  .mb-t { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+  .mb-t b { font-size: 16px; font-weight: 700; color: var(--texto); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mb-t small { font-size: 11.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mb-dentro .marca-empresa { flex: 0 0 auto; } .mb-dentro .marca-texto { display: none; } .mb-dentro .marca-eslogan { display: none; }
+  .mb-dentro .marca-logo { height: 30px; max-width: 84px; object-fit: contain; }
+  /* El menú del módulo pasa a la barra inferior (Opciones). */
+  :is(#app, body) .menu-modulo { display: none !important; }
+  /* El título de la pantalla ya está en el encabezado. */
+  :is(#app, body) .mb-repetido { display: none !important; }
+  .vista { padding-bottom: calc(var(--mb-alto) + var(--mb-abajo) + 24px); }
+  .vista > .titulo h1 { font-size: 22px; }
+
+  /* ---- Barra inferior ---- */
+  .mb-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--mb-alto) + var(--mb-abajo)); padding: 0 4px var(--mb-abajo); background: var(--panel); border-top: 1px solid var(--borde); box-shadow: 0 -6px 20px rgba(15, 27, 45, .07); }
+  .mb-barra button { border: 0; background: none; color: var(--suave); font: inherit; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 0; }
+  .mb-barra .mb-i { width: 52px; height: 28px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; transition: background .15s; }
+  .mb-barra .actual { color: var(--m-t, var(--acento)); } .mb-barra .actual .mb-i { background: var(--m-f, var(--acento-fondo)); }
+  /* Las listas con pocos renglones no dejan un hueco. */
+  :is(#app, body) .mv-lista { height: auto !important; min-height: 0 !important; max-height: 64vh !important; }
+  .fin-version { left: 12px; right: 12px; }
+  .aviso, .fin-version { bottom: calc(var(--mb-alto) + var(--mb-abajo) + 12px) !important; }
+
+  /* ---- Hojas ---- */
+  .mb-velo { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(5, 15, 30, 0); transition: background .2s; }
+  .mb-velo.visible { background: rgba(5, 15, 30, .45); }
+  .mb-hoja { position: absolute; left: 0; right: 0; bottom: calc(var(--mb-alto) + var(--mb-abajo)); max-height: calc(100dvh - var(--mb-alto) - var(--mb-abajo) - 40px); display: flex; flex-direction: column; background: var(--panel); color: var(--texto); border-radius: 20px 20px 0 0; transform: translateY(100%); transition: transform .22s ease-out; }
+  .mb-velo.visible .mb-hoja { transform: none; }
+  .mb-asa { flex: none; width: 40px; height: 4px; border-radius: 2px; background: var(--borde); margin: 8px auto 0; box-shadow: 0 0 0 6px transparent; }
+  .mb-hoja > header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 18px; } .mb-hoja h2 { margin: 0; font-size: 18px; }
+  .mb-x { width: 44px; height: 44px; border: 0; background: none; color: var(--suave); font-size: 20px; }
+  .mb-cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 18px; }
+  .mb-cuerpo ul { list-style: none; margin: 0; padding: 0; }
+  .mb-lista h3 { font-size: 12.5px; font-weight: 700; color: var(--m-t, var(--suave)); margin: 16px 4px 4px; display: flex; gap: 6px; align-items: center; }
+  .mb-sub { font-size: 12px; font-weight: 600; color: var(--suave); padding: 10px 4px 2px; }
+  .mb-op { width: 100%; min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 5px 6px; border: 0; border-bottom: 1px solid var(--borde); background: none; color: var(--texto); font: inherit; font-size: 15px; font-weight: 500; text-align: left; text-decoration: none; }
+  li:last-child > .mb-op { border-bottom: 0; } .mb-op > span:nth-child(2) { flex: 1; min-width: 0; } .mb-op small { display: block; font-size: 12px; color: var(--suave); font-weight: 400; } .mb-op > .ti { color: var(--tenue); }
+  .mb-op-i { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: var(--m-f, var(--fondo)); color: var(--m-t, var(--suave)); }
+  .mb-op.actual { color: var(--m-t); font-weight: 700; } .mb-op:active { background: var(--fondo); } .mb-op.salir { color: var(--error); } .mb-op.salir .mb-op-i { color: var(--error); }
+  .mb-grupos { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 6px 14px 10px; background: var(--panel); } .mb-grupos::-webkit-scrollbar { display: none; }
+  .mb-grupos button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto); font: inherit; font-size: 13.5px; font-weight: 600; }
+  .mb-grupos [aria-selected=true] { background: var(--m-t); border-color: var(--m-t); color: var(--panel); }
+  .mb-modulos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mb-modulos a { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 4px; min-height: 92px; border-radius: 14px; text-align: center; font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--texto); text-decoration: none; } .mb-modulos a.actual { background: var(--m-f); }
+  .mb-mod-i { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; font-size: 24px; background: var(--m-f); color: var(--m-t); } .mb-modulos .actual .mb-mod-i { background: var(--m-t); color: var(--panel); }
+  .mb-buscar { display: flex; align-items: center; gap: 8px; border: 1px solid var(--borde); border-radius: 12px; padding: 0 12px; background: var(--fondo); color: var(--suave); } .mb-buscar input { flex: 1; min-width: 0; height: 46px; border: 0; background: none; font: inherit; font-size: 16px; color: var(--texto); outline: 0; } .mb-buscar:focus-within { border-color: var(--acento); }
+  .mb-velo[data-tipo=buscar] .mb-cuerpo { min-height: 46dvh; } .mb-vacio { color: var(--suave); font-size: 14px; padding: 14px 4px; margin: 0; }
+  .mb-quien { display: flex; align-items: center; gap: 12px; padding: 4px 4px 14px; } .mb-quien b, .mb-quien small { display: block; } .mb-quien small { color: var(--suave); font-size: 13px; }
+  .mb-campo { display: grid; gap: 6px; margin: 0 4px 14px; font-size: 13px; color: var(--suave); } .mb-campo b { color: var(--texto); font-size: 15px; } .mb-campo select { width: 100%; min-width: 0; height: 46px; font: inherit; font-size: 16px; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 0 10px; }
+  .mb-idiomas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mb-idiomas button { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); color: var(--texto); font: inherit; font-size: 14px; font-weight: 600; } .mb-idiomas button * { display: revert !important; } .mb-idiomas svg, .mb-idiomas img { width: 24px; height: 16px; } .mb-idiomas [aria-pressed=true] { border-color: var(--acento); background: var(--acento-fondo); }
+
+  /* ---- Portada ---- */
+  .portada { border-radius: 16px; } .portada .po-nota { display: none; } .portada .po-texto { padding: 14px 16px 16px; } .portada .po-texto h1 { font-size: 22px; } .portada .po-escena { aspect-ratio: 16 / 10; }
+  .mb-tejas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .mb-tejas button { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; min-height: 66px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra); font: inherit; color: var(--texto); }
+  .mb-tejas .mb-op-i { grid-row: span 2; } .mb-tejas b { font-size: 13.5px; line-height: 1.2; align-self: end; } .mb-tejas small { font-size: 12px; color: var(--suave); align-self: start; } .mb-tejas button:active { background: var(--m-f); }
+
+  /* ---- Acciones ---- */
+  :is(#app, body) .mb-acciones { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)) !important; gap: 8px !important; width: 100%; margin: 8px 0 0 !important; grid-column: 1 / -1; flex: 1 1 100% !important; }
+  :is(#app, body) .mb-acciones > * { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: auto !important; min-width: 0 !important; min-height: 58px; height: auto !important; margin: 0 !important; padding: 7px 4px !important; border-radius: 12px !important; font-size: 11.5px !important; line-height: 1.15; font-weight: 600; text-align: center; white-space: normal !important; }
+  :is(#app, body) .mb-acciones > * :is(.ti, svg, img) { font-size: 20px !important; width: 22px; height: 22px; display: inline-grid; place-items: center; margin: 0; }
+
+  :is(#app, body) .mb-cab { flex-wrap: wrap !important; flex-direction: row !important; height: auto !important; } :is(#app, body) .mb-cab > :first-child:not(.mb-acciones) { flex: 1 1 60%; min-width: 0; }
+  :is(#app, body) .mb-fila { flex-wrap: wrap !important; height: auto !important; } :is(#app, body) .mb-fila > .mb-fila-t { flex: 1 1 calc(100% - 60px) !important; min-width: 0; max-width: 100%; }
+  /* Pestañas: una tira que se desliza, con nombres completos. */
+  :is(#app, body) #vista [role=tablist] { display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto !important; max-width: 100%; width: auto; min-width: 0; scrollbar-width: none; }
+  :is(#app, body) #vista [role=tablist]::-webkit-scrollbar { display: none; }
+  :is(#app, body) #vista [role=tablist] > * { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; min-height: 38px !important; display: inline-flex !important; flex-wrap: nowrap !important; align-items: center; gap: 6px; white-space: nowrap !important; overflow: visible !important; overflow-wrap: normal !important; }
+  :is(#app, body) #vista [role=tablist] * { white-space: nowrap !important; overflow-wrap: normal !important; }
+  :is(#app, body) #vista :has(> [role=tablist]):is(.bm-tabs-barra) { flex-wrap: wrap !important; }
+  :is(#app, body) #vista .bm-tabs-barra > [role=tablist] { flex: 1 1 100%; }
+
+  /* ---- Filtros ---- */
+  .mb-filtro-b { display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; flex: 1 1 100%; width: 100%; min-height: 48px; padding: 6px 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo); color: var(--texto); font: inherit; text-align: left; }
+  .mb-filtro-b > .ti { font-size: 19px; color: var(--acento); } .mb-filtro-b > span { flex: 1; min-width: 0; } .mb-filtro-b b { display: block; font-size: 14px; } .mb-filtro-b small { display: block; font-size: 12px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(#app, body) .mb-filtros > .mb-filtro-b { display: flex !important; grid-column: 1 / -1 !important; width: 100% !important; max-width: none; }
+  :is(#app, body) .mb-filtros:not(.mb-abierto) > .mb-f { display: none !important; }
+
+  /* ---- Listas como tarjetas ---- */
+  :is(#app, body) .mb-tarjetas, :is(#app, body) .mb-tarjetas > :is(tbody, tfoot) { display: block !important; width: 100% !important; min-width: 0 !important; }
+  .mb-tarjetas > :is(thead, colgroup, caption) { display: none !important; }
+  :is(#app, body) .mb-tarjetas > tbody > tr { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; height: auto !important; margin: 0 0 10px; padding: 12px; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 27, 45, .05); }
+  :is(#app, body) .mb-tarjetas > tbody > tr:is(.seleccionada, .sel, .activa, .actual, .elegida, [aria-selected=true]) { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+  :is(#app, body) .mb-tarjetas > tbody > tr > td { display: block !important; position: static !important; width: auto !important; max-width: none !important; min-width: 0; padding: 0 !important; border: 0 !important; background: none !important; text-align: left !important; white-space: normal !important; overflow: visible !important; overflow-wrap: break-word; box-shadow: none !important; font-size: 14px; line-height: 1.3; }
+  .mb-tarjetas > tbody > tr > td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: 11.5px; font-weight: 500; color: var(--suave); margin-bottom: 1px; text-transform: none; letter-spacing: 0; }
+  :is(#app, body) .mb-tarjetas > tbody > tr > td.mb-nada { display: none !important; }
+  :is(#app, body) .mb-tarjetas > tbody > tr > td.mb-tit, :is(#app, body) .mb-tarjetas > tbody > tr > td[colspan] { grid-column: 1 / -1; } .mb-tarjetas > tbody > tr > td.mb-tit { font-weight: 700; font-size: 15px !important; }
+  :is(#app, body) .mb-tarjetas td :is(input:not([type=checkbox]):not([type=radio]), select) { width: 100% !important; min-height: 42px; border: 1px solid var(--borde); border-radius: 10px; background: var(--panel); text-align: left; }
+  .mb-tarjetas > tfoot > tr { display: flex !important; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--fondo); font-weight: 700; } .mb-tarjetas > tfoot > tr > * { display: block; padding: 0 !important; border: 0 !important; background: none !important; } .mb-tarjetas > tfoot > tr > :empty { display: none; }
+  .vista :is(div, section, article):has(> .mb-tarjetas) { padding: 10px; }
+  :is(#app, body) #vista :is(div, section, article):has(> .mb-tarjetas) { height: auto !important; max-height: 64vh !important; overflow-y: auto; }
+  .mb-ver { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 40px; margin: 0 0 2px auto; padding: 0 4px; border: 0; background: none; color: var(--acento); font: inherit; font-size: 13px; font-weight: 600; } .mb-ver-ancho { grid-column: 1 / -1; align-self: flex-end; width: 100%; }
+
+  /* ---- Tablas (reportes): columnas a su ancho natural y la primera fija ---- */
+  :is(#app, body) .mb-tabla { table-layout: auto !important; width: max-content !important; min-width: 100% !important; max-width: none !important; }
+  .mb-tabla col { width: auto !important; }
+  :is(#app, body) .mb-tabla > * > tr > :is(th, td) { width: auto !important; min-width: 0; max-width: 230px; overflow-wrap: normal !important; word-break: normal !important; overflow: visible; text-overflow: clip; }
+  :is(#app, body) .mb-tabla > * > tr > :is(.num, .r, .der, .monto) { white-space: nowrap !important; }
+  :is(#app, body) .mb-fija > :is(thead, tbody, tfoot) > tr > :first-child:not([colspan]) { position: sticky !important; left: 0; z-index: 2; background: var(--panel); box-shadow: 1px 0 0 var(--borde); }
+  :is(#app, body) .mb-fija > thead > tr > :first-child { z-index: 3; background: var(--fondo); }
+
+  /* ---- Valores completos, gráficas y ventanas ---- */
+  :is(#app, body) .mb-entero { white-space: normal !important; text-overflow: clip !important; overflow: visible !important; overflow-wrap: break-word; height: auto !important; max-height: none !important; }
+  :is(#app, body) .mb-monto { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; }
+  :is(#app, body) .mb-kpi { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } :is(#app, body) .mb-kpi > * { width: auto !important; min-width: 0 !important; max-width: none !important; grid-column: auto; }
+  :is(#app, body) .mb-campos { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-areas: none !important; align-items: end; gap: 10px !important; } :is(#app, body) .mb-campos > * { grid-area: auto !important; width: auto !important; min-width: 0 !important; max-width: none !important; flex: none !important; } :is(#app, body) .mb-campos > :is(h2, h3, h4, header, .mb-acciones, .mb-filtro-b, :has(textarea), :has(.boton + .boton)) { grid-column: 1 / -1 !important; } .mb-campos :is(input:not([type=checkbox]):not([type=radio]), select) { width: 100%; }
+  :is(#app, body) .mb-uno { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: auto !important; grid-template-areas: none !important; height: auto !important; } :is(#app, body) .mb-uno > * { grid-area: auto !important; min-width: 0; }
+  /* Resumen de cada sección de la factura: en un renglón, aunque se abrevie. */
+  :is(#app, body) .vfp-pal small.mb-entero { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  /* Pasos de un proceso: se deslizan de lado. */
+  :is(#app, body) .tk-pasos.mv-una { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); overflow-x: auto !important; }
+  /* Entregas del piloto: nada más ancho que el teléfono. */
+  .dr-movil .ta-detalle { padding: 12px; } .tk-paso-nombre { white-space: normal !important; }
+  .dr-m { width: 100%; min-width: 0; } .dr-m :is(li, div, label, .boton) { min-width: 0; } .dr-m-lista > li { max-width: 100%; }
+  :is(#app, body) .mb-toque { min-height: 36px !important; min-width: 34px; }
+  .mb-graf { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; } .vista .mb-graf > svg { max-width: none; }
+  .modal-velo { padding: 0; align-items: flex-end; } .modal, .modal.ancho { width: 100%; max-height: 94dvh; border-radius: 20px 20px 0 0; overflow-y: auto; } .modal-cab { position: sticky; top: 0; z-index: 3; background: var(--panel); }
+  .modal :is(input:not([type=checkbox]):not([type=radio]), select) { min-height: 42px; }
+  .vista :where(input:not([type=checkbox]):not([type=radio]), select) { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { .mb-hoja, .mb-velo { transition: none; } }
+/* Tableta vertical y teléfono acostado: el espacio de sobra se usa en más columnas. */
+@media (min-width: 600px) and (max-width: 900px), (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .portada .po-escena { aspect-ratio: auto; height: min(46dvh, 420px); }
+  .mb-tejas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mb-modulos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mb-hoja { left: 50%; right: auto; width: min(100%, 680px); margin-left: calc(min(100%, 680px) / -2); }
+  :is(#app, body) .mb-acciones { grid-template-columns: repeat(auto-fit, minmax(96px, 150px)) !important; justify-content: start !important; justify-items: stretch; }
+  :is(#app, body) .mb-tarjetas > tbody { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 10px; align-items: start; }
+  :is(#app, body) .mb-tarjetas > tbody > tr { margin: 0; }
+  :is(#app, body) .mb-campos { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  :is(#app, body) .mb-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+}
+/* Teléfono acostado de más de 900 px: sin menú lateral y con la portada apilada, igual que en los angostos. */
+@media (min-width: 901px) and (max-width: 1000px) and (max-height: 500px) {
+  .app { grid-template-columns: minmax(0, 1fr); } .lateral { display: none; }
+  .portada { height: auto; min-height: 0; display: flex; flex-direction: column-reverse; background: var(--panel); color: var(--texto); } .po-escena { height: auto; aspect-ratio: 980 / 770; } .portada .po-velo { display: none; } .po-texto { position: static; width: auto; padding: 20px 18px 22px; } .po-marca { display: none; } .po-texto .po-empresa { color: var(--acento); } .po-texto .po-desc { max-width: none; color: var(--suave); } .po-texto .po-nota { color: var(--suave); }
+}
+@media (max-width: 1000px) and (max-height: 500px) { .portada .po-escena { height: 52dvh; aspect-ratio: auto; } }

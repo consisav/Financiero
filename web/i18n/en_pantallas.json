@@ -2721,5 +2721,16 @@
  "Buscando la ubicación por su dirección…": "Searching for the location by its address…",
  "La dirección no alcanza para ubicarlo: complétala y presiona «Buscar con IA», o marca el lugar con un clic en el mapa.": "The address is not enough to locate it: complete it and click “Search with AI”, or mark the place with a click on the map.",
  "Dirección incompleta: solo dice «{*}»": "Incomplete address: it only says “{*}”",
- "Se encontró, pero no se pudo guardar: {*}": "It was found, but could not be saved: {*}"
+ "Se encontró, pero no se pudo guardar: {*}": "It was found, but could not be saved: {*}",
+ "Mi cuenta": "My account",
+ "Filtros": "Filters",
+ "Ver como tabla": "View as table",
+ "Ver como tarjetas": "View as cards",
+ "Buscar una opción": "Search for an option",
+ "Ej. clientes, kardex, planilla": "E.g. customers, kardex, payroll",
+ "Escribe parte del nombre de la pantalla, el reporte o el catálogo.": "Type part of the name of the screen, report or catalog.",
+ "No hay opciones con ese texto.": "No options match that text.",
+ "Navegación principal": "Main navigation",
+ "{*} opciones": "{*} options",
+ "1 opción": "1 option"
 }
