@@ -228,6 +228,12 @@ begin
   update public.cli_cobros c set reclamo_id = null from sd_borrar b where b.tabla = 'cli_reclamos' and b.id = c.reclamo_id;
   update public.cli_cobros c set cierre_id = null from sd_borrar b where b.tabla = 'cli_cierres_caja' and b.id = c.cierre_id;
   update public.hos_camas k set estado = 'DISPONIBLE' from public.hos_admisiones a join sd_borrar b on b.tabla = 'hos_admisiones' and b.id = a.id where k.id = a.cama_id and a.estado = 'ABIERTA' and k.estado = 'OCUPADA';
+  -- Documentos de ingreso (script 641) de esas cuentas: los firmados están protegidos; se suspende solo para quitarlos.
+  if to_regclass('public.hos_documentos') is not null and exists (select 1 from sd_borrar where tabla = 'hos_admisiones') then
+    execute 'alter table public.hos_documentos disable trigger hos_documentos_proteger';
+    execute 'delete from public.hos_documentos x using sd_borrar b where b.tabla = ''hos_admisiones'' and b.id = x.admision_id';
+    execute 'alter table public.hos_documentos enable trigger hos_documentos_proteger';
+  end if;
   foreach t in array c_orden loop
     perform set_config('fin.hospital', 'si', true); perform set_config('fin.clinica', 'si', true);
     -- La protección de consultas impide borrarlas: se suspende solo para quitar las de ejemplo y se restablece enseguida (misma transacción).
