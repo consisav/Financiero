@@ -1,7 +1,7 @@
 // Activos fijos · Procesos y reportes (script 399). Usa las funciones comunes de window.AF (activos_fijos.js).
 //   Depreciación mensual: calcula la cuota contable (según el método) y la fiscal (línea recta, art. 28 de la Ley del ISR) de
 //   cada activo, muestra la partida por tipo (gasto contra depreciación acumulada) y la aplica; el último mes se puede reversar.
-//   Cada tipo se abre para ver sus activos y cada activo muestra su cálculo; la contabilización se ve integrada (por cuenta) o detallada (por activo).
+//   Paletas sin desplazamiento: tipos → activos → ficha del activo (contabilización, cálculo y datos); partida integrada o detallada; activos fuera del cálculo.
 //   Cierre de activos: cierra el mes con la fotografía de saldos; un mes cerrado ya no acepta movimientos; reapertura con motivo.
 //   Reportes: inventario de activos, depreciación acumulada (mensual y contable contra fiscal) y activos por ubicación con la
 //   tarjeta de responsabilidad. PDF, Excel y gráficas.
@@ -22,14 +22,14 @@
   window.PANTALLAS['af-depreciacion'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Depreciación mensual', icono: 'ti-calendar-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep af-proc', grupo: 'Activos fijos · Procesos' });
     const { sb } = ctx;
-    let B = null, C = null, f = null, vista = 'RESUMEN', R = null, cfg = null, conta = 'INTEGRADA', cfgC = null, turno = 0;
-    const abiertos = new Set();
+    let B = null, C = null, f = null, vista = 'RESUMEN', R = null, conta = 'INTEGRADA', turno = 0;
+    const S = { tab: 'ACTIVOS', tipo: null, act: null, cta: '', ficha: 'DATOS', pag: {} };   // lo elegido en cada paleta
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-dollar'); return; }
       try { [B, C] = await Promise.all([base(ctx), cuentas(ctx)]); } catch (e) { return falta(ctx, e); }
       if (!f) { const u = ultimaK(B), k = u >= 0 ? u + 1 : kFecha(fmt.hoy()) - 1; f = deK(k); }
-      ctx.filtros(`${selAnioMes(B, f)}<label class="campo"><span>Vista</span><select name="vista">${opt([{ v: 'RESUMEN', t: 'RESUMEN POR TIPO' }, { v: 'DETALLE', t: 'DETALLE POR ACTIVO' }], vista, 'v', (x) => x.t, null)}</select></label>`, `<span data-acc></span>${botonesExp}`);
+      ctx.filtros(`${selAnioMes(B, f)}<label class="campo"><span>PDF y Excel</span><select name="vista">${opt([{ v: 'RESUMEN', t: 'RESUMEN POR TIPO' }, { v: 'DETALLE', t: 'DETALLE POR ACTIVO' }], vista, 'v', (x) => x.t, null)}</select></label>`, `<span data-acc></span>${botonesExp}`);
       await calcular();
     }
     async function calcular() {
@@ -82,7 +82,7 @@
     function contabilizacion() {
       const det = conta === 'DETALLADA', m = new Map();
       (det || !R.P ? lineasTipo() : R.P.lineas).forEach((l) => {
-        const lado = l.debe > 0 ? 'D' : 'H', key = `${lado}|${l.cuenta || l.falta}`; const g = m.get(key) || { lado, cuenta: l.cuenta, nombre: l.nombre || l.concepto, v: 0, xs: [] };
+        const lado = l.debe > 0 ? 'D' : 'H', key = `${lado}|${l.cuenta || l.falta}`; const g = m.get(key) || { key, lado, cuenta: l.cuenta, nombre: l.nombre || l.concepto, v: 0, xs: [] };
         g.v += lado === 'D' ? l.debe : l.haber; if (det) g.xs.push(...deTipo(l.tipo).filter((r) => r.c > 0)); m.set(key, g);
       });
       return [...m.values()].filter((g) => g.v > 0.004).sort((x, y) => (x.lado < y.lado ? -1 : x.lado > y.lado ? 1 : 0));
@@ -90,68 +90,151 @@
     const COL_DET = () => [col('Código', 'texto', 13), col('Activo', 'texto', 36), col('Base', 'monto', 14), col('Acum. anterior', 'monto', 14), col('Contable', 'monto', 13), col('Fiscal', 'monto', 13), col('Acum. nueva', 'monto', 14), col('Libros', 'monto', 14)];
     const filaDet = (r) => [r.a.codigo || '', r.a.descripcion || '', baseC(r.a), r.antes, r.c, r.f, r.acum, r.libros];
     const totDet = (xs, txt) => ['', txt, r2(sum(xs.map((r) => baseC(r.a)))), r2(sum(xs.map((r) => r.antes))), r2(sum(xs.map((r) => r.c))), r2(sum(xs.map((r) => r.f))), r2(sum(xs.map((r) => r.acum))), r2(sum(xs.map((r) => r.libros)))];
-    const botonAct = (r) => `<button type="button" class="af-ver" data-act="${r.a.id}" title="Ver el detalle del activo">${esc(r.a.codigo || '—')}</button>`;
-    function tablaTipos() {
-      const n = (v) => `<td class="num${v < 0 ? ' pc-rojo' : ''}">${fmt.monto(v)}</td>`;
-      return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table class="af-tipos"><thead><tr><th>Tipo de activo</th><th class="num">Activos</th><th class="num">Contable</th><th class="num">Fiscal (ISR)</th><th class="num">Diferencia</th></tr></thead><tbody>${R.porTipo.map((x) => { const ab = abiertos.has(x.t.id), xs = ab ? deTipo(x.t.id) : []; return `<tr class="af-t${ab ? ' af-ab' : ''}" data-tipo="${x.t.id}"><td><button type="button" class="af-abre" aria-expanded="${ab}" title="${ab ? 'Ocultar' : 'Ver'} los activos"><i class="ti ti-chevron-${ab ? 'down' : 'right'}" aria-hidden="true"></i> ${esc(x.t.nombre)}</button></td><td class="num">${x.n}</td>${n(r2(x.c))}${n(r2(x.f))}${n(r2(x.c - x.f))}</tr>${ab ? `<tr class="af-sub-t"><td colspan="5"><table><thead><tr>${COL_DET().map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${c.titulo}</th>`).join('')}</tr></thead><tbody>${xs.map((r) => `<tr><td>${botonAct(r)}</td><td>${esc(r.a.descripcion || '')}</td>${filaDet(r).slice(2).map(n).join('')}</tr>`).join('')}</tbody></table></td></tr>` : ''}`; }).join('') || '<tr><td colspan="5" class="tk-vacio">Ningún activo se deprecia en este mes.</td></tr>'}
-        ${R.porTipo.length ? `<tr class="pr-t"><td>Total</td><td class="num">${R.filas.length}</td>${n(R.totC)}${n(R.totF)}${n(r2(R.totC - R.totF))}</tr>` : ''}</tbody></table></div>`;
+
+    // ---------- Paletas: cada una muestra solo las filas que caben y el resto se pasa con el paginador (sin desplazamiento) ----------
+    const m = fmt.monto, ALTO_FILA = 30, apilado = () => innerWidth <= 1250;
+    const celdaN = (v, cls = '') => `<td class="num ${cls}${v < 0 ? ' pc-rojo' : ''}">${v === '' ? '' : m(v)}</td>`;
+    const celdaT = (v, cls = '') => `<td class="${cls}"><div class="af3-t" title="${esc(String(v ?? ''))}">${esc(String(v ?? ''))}</div></td>`;
+    const boton = (txt, act) => `<button type="button" class="af3-b" ${act ? 'aria-current="true"' : ''}>${esc(txt)}</button>`;
+    // La cuenta está en el tipo de activo pero no en el catálogo de cuentas de la empresa.
+    const sinCat = (c) => !!c && !R.P && C.lista.length > 0 && !C.lista.some((x) => x.codigo === c);
+    const cuentaTxt = (c) => (c ? `<b class="${sinCat(c) ? 'pc-rojo' : ''}">${esc(c)}</b>` : '<b class="pc-rojo">Sin cuenta</b>');
+    const nombreTxt = (l) => (sinCat(l.cuenta) ? '<span class="pc-rojo">No está en el catálogo de cuentas</span>' : esc(l.nombre));
+    const mini = (cab, xs, cls = '') => `<table class="af-mini ${cls}"><thead><tr>${cab.map((c, i) => `<th class="${i ? 'num' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${xs.map((x) => `<tr>${x.map((c, i) => `<td class="${i ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const asiento = (ls, monto) => mini(['Cuenta', 'Debe', 'Haber'], [...ls.map((l) => [`${cuentaTxt(l.cuenta)} ${nombreTxt(l)}`, l.debe ? m(monto ?? l.debe) : '', l.haber ? m(monto ?? l.haber) : '']),
+      ['<b>Total</b>', `<b>${m(monto ?? sum(ls.map((l) => l.debe)))}</b>`, `<b>${m(monto ?? sum(ls.map((l) => l.haber)))}</b>`]], 'af3-as');
+    const LISTAS = {
+      act: () => {
+        const xs = deTipo(S.tipo), t = totDet(xs, '');
+        return { cab: [['Código', 'af3-c'], ['Activo', ''], ['Base', 'num af3-n af3-x'], ['Contable', 'num af3-n'], ['Fiscal', 'num af3-n af3-z'], ['Libros', 'num af3-n af3-x']], xs, i: xs.findIndex((r) => r.a.id === S.act),
+          fila: (r) => `<tr class="af3-f${r.a.id === S.act ? ' af-sel' : ''}" data-act="${r.a.id}"><td>${boton(r.a.codigo || '—', r.a.id === S.act)}</td>${celdaT(r.a.descripcion)}${celdaN(baseC(r.a), 'af3-x')}${celdaN(r.c)}${celdaN(r.f, 'af3-z')}${celdaN(r.libros, 'af3-x')}</tr>`,
+          pie: `<tr><td colspan="2">Total · ${xs.length}</td>${celdaN(t[2], 'af3-x')}${celdaN(t[4])}${celdaN(t[5], 'af3-z')}${celdaN(t[7], 'af3-x')}</tr>` };
+      },
+      cta: () => {
+        const gs = contabilizacion(), det = conta === 'DETALLADA', tot = (l) => r2(sum(gs.filter((g) => g.lado === l).map((g) => g.v)));
+        return { cab: [['Cuenta', 'af3-cta'], ['Nombre de la cuenta', ''], ['Debe', 'num af3-n'], ['Haber', 'num af3-n']], xs: gs, i: det ? gs.findIndex((g) => g.key === S.cta) : 0,
+          fila: (g) => `<tr ${det ? `class="af3-f${g.key === S.cta ? ' af-sel' : ''}" data-cta="${esc(g.key)}"` : ''}><td>${det ? boton(g.cuenta || 'Sin cuenta', g.key === S.cta) : cuentaTxt(g.cuenta)}</td><td class="${g.lado === 'H' ? 'af-haber' : ''}"><div class="af3-t">${nombreTxt(g)}</div></td>${celdaN(g.lado === 'D' ? g.v : '')}${celdaN(g.lado === 'H' ? g.v : '')}</tr>`,
+          pie: `<tr><td colspan="2">${gs.length && Math.abs(tot('D') - tot('H')) < 0.005 ? '<span class="pc-marca aprobada">Cuadrada</span>' : 'Total'}</td>${celdaN(tot('D'))}${celdaN(tot('H'))}</tr>` };
+      },
+      ctaact: () => {
+        const g = contabilizacion().find((x) => x.key === S.cta), xs = g?.xs || [];
+        return { cab: [['Código', 'af3-c'], ['Activo', ''], ['Tipo', 'af3-tp af3-x'], [g?.lado === 'H' ? 'Haber' : 'Debe', 'num af3-n']], xs, i: 0,
+          fila: (r) => `<tr class="af3-f" data-ir="${r.a.id}" title="Ver la ficha del activo"><td>${boton(r.a.codigo || '—')}</td>${celdaT(r.a.descripcion)}${celdaT(nomTipo(B, r.a.tipo_id), 'af3-x')}${celdaN(r.c)}</tr>`,
+          pie: `<tr><td colspan="2">Total · ${xs.length}</td><td class="af3-x"></td>${celdaN(r2(sum(xs.map((r) => r.c))))}</tr>` };
+      },
+      hist: () => {
+        const r = R.filas.find((x) => x.a.id === S.act), xs = r ? (B.L.get(r.a.id) || []).slice().sort((x, y) => y.k - x.k) : [];
+        return { cab: [['Mes', ''], ['Contable', 'num af3-n'], ['Fiscal', 'num af3-n'], ['Acumulada', 'num af3-n']], xs, i: 0, vacio: 'Todavía no tiene meses aplicados en el sistema.',
+          fila: (x) => `<tr>${celdaT(nomK(x.k))}${celdaN(x.c)}${celdaN(x.f)}${celdaN(acumulado(r.a, B.L, x.k).c)}</tr>` };
+      },
+      fuera: () => ({ cab: [['Código', 'af3-c'], ['Activo', ''], ['Tipo', 'af3-tp af3-x'], ['Motivo', 'af3-tp'], ['Base', 'num af3-n af3-x'], ['Libros', 'num af3-n']], xs: R.fuera, i: 0, vacio: 'Todos los activos entran en el cálculo de este mes.',
+        fila: (a) => {
+          const s = situacion(a, B.L, R.k - 1), motivo = !a.deprecia ? 'No se deprecia' : s.estado === 'DEPRECIADO' ? 'Totalmente depreciado' : R.k < A.primerK(a) ? `Empieza en ${nomK(A.primerK(a))}` : 'Sin cuota';
+          return `<tr><td><b>${esc(a.codigo || '')}</b></td>${celdaT(a.descripcion)}${celdaT(nomTipo(B, a.tipo_id), 'af3-x')}${celdaT(motivo)}${celdaN(s.base, 'af3-x')}${celdaN(s.libros)}</tr>`;
+        } })
+    };
+    // mostrar: abre la página que contiene el elemento elegido.
+    function llenar(id, mostrar = false) {
+      const el = cont.querySelector(`[data-lista="${id}"]`); if (!el) return;
+      const l = LISTAS[id](), alto = el.clientHeight - 30 - (l.pie ? 32 : 0), cabe = (h) => Math.max(3, Math.floor(h / ALTO_FILA));
+      let n = apilado() ? 10 : cabe(alto); if (l.xs.length > n && !apilado()) n = cabe(alto - 38);
+      const ps = Math.max(1, Math.ceil(l.xs.length / n)); if (mostrar) S.pag[id] = Math.floor(Math.max(0, l.i) / n);
+      const p = S.pag[id] = Math.max(0, Math.min(S.pag[id] || 0, ps - 1));
+      el.innerHTML = `<table class="af3-tb"><thead><tr>${l.cab.map(([t, c]) => `<th class="${c}">${t}</th>`).join('')}</tr></thead><tbody>${l.xs.slice(p * n, p * n + n).map(l.fila).join('') || `<tr><td colspan="${l.cab.length}" class="tk-vacio">${l.vacio || 'Sin movimiento en este mes.'}</td></tr>`}</tbody>${l.pie ? `<tfoot>${l.pie}</tfoot>` : ''}</table>
+        ${ps > 1 ? `<div class="af3-pg"><span>${p * n + 1}–${Math.min(l.xs.length, p * n + n)} de ${l.xs.length}</span><button type="button" class="icono-boton" data-pag="${id}|-1" ${p ? '' : 'disabled'} aria-label="Página anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-pag="${id}|1" ${p < ps - 1 ? '' : 'disabled'} aria-label="Página siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>` : ''}`;
     }
-    function tablaConta() {
-      const gs = contabilizacion(), det = conta === 'DETALLADA', deb = r2(sum(gs.filter((g) => g.lado === 'D').map((g) => g.v))), hab = r2(sum(gs.filter((g) => g.lado === 'H').map((g) => g.v)));
-      const n = (g, v) => `<td class="num">${g.lado === 'D' ? fmt.monto(v) : ''}</td><td class="num">${g.lado === 'H' ? fmt.monto(v) : ''}</td>`;
-      cfgC = { titulo: `Contabilización de la depreciación · ${nomK(R.k)}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Contabilizacion', archivo: `contabilizacion_depreciacion_${f.anio}_${String(f.mes).padStart(2, '0')}_${conta.toLowerCase()}`,
+    const modo = (attr, ops, actual, rotulo) => `<div class="af-modo" role="group" aria-label="${rotulo}">${ops.map(([v, x]) => `<button type="button" data-${attr}="${v}" aria-pressed="${actual === v}">${x}</button>`).join('')}</div>`;
+    const titulo = (icono, txt) => `<h4 class="af-h"><i class="ti ${icono}" aria-hidden="true"></i> <span class="af3-t">${esc(txt)}</span></h4>`;
+    // Ficha del activo elegido: su contabilización, el cálculo del mes y sus datos; aparte, los meses aplicados.
+    //   partida: en pantallas bajas los datos del activo pasan a su propia pestaña.
+    function ficha(partida) {
+      const r = R.filas.find((x) => x.a.id === S.act); if (!r) return '<p class="vacio">Elige un activo para ver su contabilización y sus datos.</p>';
+      const a = r.a, ls = lineasTipo().filter((l) => l.tipo === tipoDe(r)), res = num(a.valor_residual), n = (B.L.get(a.id) || []).length;
+      const dato = (t, v) => (v || v === 0 ? `<div><small>${t}</small><b title="${esc(String(v))}">${esc(String(v))}</b></div>` : '');
+      const calculo = [['Costo y gastos', m(A.baseF(a)), m(A.baseF(a))], num(a.revaluacion) ? ['Revaluación', m(num(a.revaluacion)), ''] : null, res ? ['Valor residual', m(res), ''] : null, ['Acumulada anterior', m(r.antes), m(r2(r.acumF - r.f))],
+        ['<b>Depreciación del mes</b>', `<b>${m(r.c)}</b>`, `<b>${m(r.f)}</b>`], ['Acumulada nueva', m(r.acum), m(r.acumF)], ['Valor en libros', m(r.libros), m(r2(A.baseF(a) - r.acumF))]].filter(Boolean);
+      const datos = [['Fecha de compra', a.fecha_compra && fmt.fechaDia(a.fecha_compra)], ['Inicio de uso', a.fecha_inicio_uso && fmt.fechaDia(a.fecha_inicio_uso)], ['Vida útil', `${num(a.vida_util_meses)} meses`], ['Contable / fiscal', `${num(a.pct_contable)} % / ${num(a.pct_fiscal)} %`],
+        ['Método', B.metodos.find((x) => x.codigo === a.metodo_codigo)?.nombre || a.metodo_codigo], ['Estado', a.estado], ['Marca y modelo', [a.marca, a.modelo].filter(Boolean).join(' ')], ['Serie', a.serie], ['Placa', a.placa], ['Ubicación', nomUbi(B, a.ubicacion_id)], ['Responsable', nomRes(B, a.responsable_id)], ['Centro de costo', A.nomCen(B, a.centro_costo_id)]];
+      return `<header class="af3-cab"><div><small>${esc(a.codigo || '')} · ${esc(nomTipo(B, a.tipo_id))}</small><b title="${esc(a.descripcion || '')}">${esc(a.descripcion || '')}</b></div>${modo('ficha', partida ? [['DATOS', 'Contabilización'], ['INFO', 'Datos'], ['MESES', `Meses (${n})`]] : [['DATOS', 'Contabilización y datos'], ['MESES', `Meses (${n})`]], !partida && S.ficha === 'INFO' ? 'DATOS' : S.ficha, 'Ficha del activo')}</header>
+        ${S.ficha === 'MESES' ? '<div class="af3-l" data-lista="hist"></div>' : `<div class="af3-fi">
+          ${partida && S.ficha === 'INFO' ? '' : `${titulo('ti-book-2', `Contabilización${R.P ? ` · PD-${R.P.numero}` : ''}`)}${r.c > 0 ? asiento(ls, r.c) : '<p class="tk-tenue">Sin movimiento contable: este mes solo deprecia para el ISR.</p>'}
+          ${titulo('ti-calculator', `Cálculo de ${nomK(R.k)}`)}${mini(['', 'Contable', 'Fiscal (ISR)'], calculo)}`}
+          ${partida && S.ficha !== 'INFO' ? '' : `${titulo('ti-id', 'Datos del activo')}<div class="af3-d">${datos.map(([t, v]) => dato(t, v)).join('')}</div>`}</div>`}`;
+    }
+    const PALETAS = {
+      ACTIVOS: () => {
+        const t = R.porTipo.find((x) => x.t.id === S.tipo);
+        return `<div class="af3 af3-a">
+          <section class="af3-p">${titulo('ti-category', 'Tipos de activo')}<div class="af3-ts">${R.porTipo.map((x) => `<button type="button" class="af3-tipo" data-tipo="${x.t.id}" ${x.t.id === S.tipo ? 'aria-current="true"' : ''}><span><b>${esc(x.t.nombre)}</b><small>${x.n} activo${x.n === 1 ? '' : 's'} · fiscal ${m(x.f)}</small></span><b>${m(x.c)}</b></button>`).join('') || '<p class="vacio">Ningún activo se deprecia en este mes.</p>'}</div>
+            ${t ? `${titulo('ti-book-2', `Contabilización · ${t.t.nombre}`)}${mini(['Cuenta', 'Monto'], lineasTipo().filter((l) => l.tipo === S.tipo).map((l) => [`<small class="tk-tenue">${l.debe ? 'Debe' : 'Haber'}</small> ${cuentaTxt(l.cuenta)}<br>${nombreTxt(l)}`, m(l.debe || l.haber)]), 'af3-as')}` : ''}</section>
+          <section class="af3-p">${titulo('ti-list-details', t ? `Activos · ${t.t.nombre}` : 'Activos')}<div class="af3-l" data-lista="act"></div></section>
+          <section class="af3-p" data-ficha-act></section></div>`;
+      },
+      PARTIDA: () => {
+        const det = conta === 'DETALLADA', g = det && contabilizacion().find((x) => x.key === S.cta);
+        return `<div class="af3 ${det ? 'af3-c2' : 'af3-c1'}">
+          <section class="af3-p"><header class="af3-cab"><div><small>${esc(fmt.fechaDia(finMes(R.k)))}</small><b>${R.P ? `Partida PD-${esc(String(R.P.numero))}` : R.dep ? 'Contabilización' : 'Partida que se generará'}</b></div>${modo('conta', [['INTEGRADA', 'Integrada'], ['DETALLADA', 'Detallada']], conta, 'Contabilización')}${botonesExp.replaceAll('data-exp', 'data-expc')}</header><div class="af3-l" data-lista="cta"></div></section>
+          ${det ? `<section class="af3-p">${titulo('ti-list-details', `Activos de la cuenta ${g?.cuenta || 'sin definir'}`)}<div class="af3-l" data-lista="ctaact"></div></section>` : ''}</div>`;
+      },
+      FUERA: () => '<div class="af3 af3-c1"><section class="af3-p"><div class="af3-l" data-lista="fuera"></div></section></div>'
+    };
+    function pintarFicha() { const el = cont.querySelector('[data-ficha-act]'); if (!el) return; const ver = S.ficha; S.ficha = 'DATOS'; el.innerHTML = ficha(false); const partida = !apilado() && el.scrollHeight > el.clientHeight + 2; S.ficha = ver; el.innerHTML = ficha(partida); llenar('hist'); }
+    // Alto disponible hasta el borde inferior de la ventana.
+    function medir() {
+      const g = cont.querySelector('.af3'); if (!g) return;
+      g.style.height = ''; if (apilado()) return;
+      let h = Math.max(400, Math.floor(innerHeight - g.getBoundingClientRect().top - scrollY - 24)); g.style.height = `${h}px`;
+      const sobra = document.documentElement.scrollHeight - innerHeight; if (sobra > 0) { h = Math.max(400, h - sobra); g.style.height = `${h}px`; }
+    }
+    function pintarPaleta() {
+      const el = cont.querySelector('[data-paleta]'); if (!el) return;
+      if (!R.porTipo.some((x) => x.t.id === S.tipo)) S.tipo = R.porTipo[0]?.t.id ?? null;
+      if (!R.filas.some((r) => r.a.id === S.act && tipoDe(r) === S.tipo)) S.act = deTipo(S.tipo)[0]?.a.id ?? null;
+      const gs = contabilizacion(); if (!gs.some((g) => g.key === S.cta)) S.cta = gs[0]?.key || '';
+      cont.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)));
+      el.innerHTML = PALETAS[S.tab](); medir(); pintarFicha();
+      Object.keys(LISTAS).forEach((id) => llenar(id, true));
+    }
+    function elegirAct(id) {
+      S.act = id; llenar('act', true); pintarFicha(); cont.querySelector('tr.af-sel .af3-b')?.focus({ preventScroll: true });
+      if (apilado()) cont.querySelector('[data-ficha-act]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    const alRedimensionar = () => { if (!cont.isConnected) return removeEventListener('resize', alRedimensionar); if (cont.querySelector('.af3')) { medir(); pintarFicha(); Object.keys(LISTAS).forEach((id) => llenar(id, true)); } };
+    addEventListener('resize', alRedimensionar);
+
+    // ---------- PDF y Excel ----------
+    function reportes() {
+      const cols = vista === 'RESUMEN' ? [col('Tipo de activo', 'texto', 34), col('Activos', 'numero', 9), col('Contable', 'monto', 15), col('Fiscal (ISR)', 'monto', 15), col('Diferencia', 'monto', 14)] : COL_DET();
+      const filas = !R.filas.length ? [] : vista === 'RESUMEN'
+        ? [...R.porTipo.map((x) => ({ valores: [x.t.nombre, x.n, r2(x.c), r2(x.f), r2(x.c - x.f)] })), { tipo: 'total', valores: ['Total', R.filas.length, R.totC, R.totF, r2(R.totC - R.totF)] }]
+        : [...R.porTipo.flatMap((x) => { const xs = deTipo(x.t.id); return [{ valores: [`${x.t.nombre} (${x.n})`], tipo: 'grupo', combinar: true }, ...xs.map((r) => ({ valores: filaDet(r) })), { valores: totDet(xs, `Total ${x.t.nombre.toLowerCase()}`), tipo: 'subtotal' }]; }), { valores: totDet(R.filas, `Total · ${R.filas.length} activo(s)`), tipo: 'total' }];
+      return { titulo: `Depreciación de ${nomK(R.k)}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Depreciacion', archivo: `depreciacion_${f.anio}_${String(f.mes).padStart(2, '0')}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Mes: ${nomK(R.k)}`, `Estado: ${R.dep ? 'APLICADA' : 'SIN APLICAR'}`, `Vista: ${vista === 'RESUMEN' ? 'por tipo' : 'por tipo con sus activos'}`], columnas: cols, filas,
+        graficas: [G().barras('Depreciación contable del mes por tipo', R.porTipo.map((x) => ({ etiqueta: x.t.nombre, valor: r2(x.c), texto: m(x.c) })), VERDE_OLIVA)] };
+    }
+    function reporteConta() {
+      const gs = contabilizacion(), det = conta === 'DETALLADA', v = (g, x) => (g.lado === 'D' ? [r2(x), ''] : ['', r2(x)]), tot = (l) => r2(sum(gs.filter((g) => g.lado === l).map((g) => g.v)));
+      return { titulo: `Contabilización de la depreciación · ${nomK(R.k)}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Contabilizacion', archivo: `contabilizacion_depreciacion_${f.anio}_${String(f.mes).padStart(2, '0')}_${conta.toLowerCase()}`,
         parametros: [`Empresa: ${empresaDe(ctx)}`, `Fecha: ${fmt.fechaDia(finMes(R.k))}`, R.P ? `Partida PD-${R.P.numero}` : 'Sin partida en Contabilidad', det ? 'Detallada por activo' : 'Integrada por cuenta'], columnas: [col('Cuenta', 'texto', 18), col(det ? 'Cuenta / activo' : 'Nombre de la cuenta', 'texto', 50), col('Debe', 'monto', 16), col('Haber', 'monto', 16)],
-        filas: gs.length ? [...gs.flatMap((g) => { const v = (x) => (g.lado === 'D' ? [r2(x), ''] : ['', r2(x)]); return [{ valores: [g.cuenta || 'Sin cuenta', g.nombre, ...v(g.v)], tipo: det ? 'subtotal' : undefined }, ...(det ? g.xs.map((r) => ({ valores: [r.a.codigo || '', `   ${r.a.descripcion || ''}`, ...v(r.c)] })) : [])]; }), { valores: ['', 'Total', deb, hab], tipo: 'total' }] : [] };
-      return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th>Cuenta</th><th>${det ? 'Cuenta y activos' : 'Nombre de la cuenta'}</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>
-        ${gs.map((g) => `<tr class="${det ? 'pr-s' : ''}"><td class="fuerte ${g.cuenta ? '' : 'pc-rojo'}">${esc(g.cuenta || 'Sin cuenta')}</td><td class="iv-nom ${g.lado === 'H' ? 'af-haber' : ''}"><div>${esc(g.nombre)}</div></td>${n(g, g.v)}</tr>${det ? g.xs.map((r) => `<tr><td>${botonAct(r)}</td><td class="iv-nom ${g.lado === 'H' ? 'af-haber' : ''}"><div>${esc(r.a.descripcion || '')}</div></td>${n(g, r.c)}</tr>`).join('') : ''}`).join('') || '<tr><td colspan="4" class="tk-vacio">Sin movimiento contable en este mes.</td></tr>'}
-        </tbody><tfoot><tr><td colspan="2">${gs.length && Math.abs(deb - hab) < 0.005 ? '<span class="pc-marca aprobada">Cuadrada</span>' : ''}</td><td class="num">${fmt.monto(deb)}</td><td class="num">${fmt.monto(hab)}</td></tr></tfoot></table></div>
-        ${R.P && Math.abs(deb - r2(sum(R.P.lineas.map((l) => l.debe)))) >= 0.01 ? '<p class="af-nota"><i class="ti ti-alert-triangle" aria-hidden="true"></i> La partida de Contabilidad se modificó después de aplicar: su total no es el de los activos.</p>' : ''}`;
-    }
-    // Ficha del activo: datos, cálculo del mes, su contabilización y los meses aplicados.
-    function verActivo(id) {
-      const r = R.filas.find((x) => x.a.id === id); if (!r) return;
-      const a = r.a, met = B.metodos.find((m) => m.codigo === a.metodo_codigo)?.nombre || a.metodo_codigo || '', ls = lineasTipo().filter((l) => l.tipo === tipoDe(r)), hist = (B.L.get(a.id) || []).slice().sort((x, y) => y.k - x.k), volver = document.activeElement;
-      const dato = (t2, v) => (v || v === 0 ? `<div><small>${t2}</small><b>${esc(String(v))}</b></div>` : ''), m = fmt.monto, res = num(a.valor_residual);
-      const mini = (cab, fs2) => `<table class="af-mini"><thead><tr>${cab.map((c, i) => `<th class="${i ? 'num' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${fs2.map((x) => `<tr>${x.map((c, i) => `<td class="${i ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-      const v = document.createElement('div'); v.className = 'modal-velo'; v.innerHTML = `<div class="modal af-modal" data-color="oliva" role="dialog" aria-modal="true" aria-labelledby="af-m-t"><header class="modal-cab"><h2 id="af-m-t">${esc(a.codigo || '')} · ${esc(a.descripcion || '')}</h2><button type="button" class="icono-boton" data-cerrar aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
-        <div class="af-m-c"><div class="af-res">${dato('Tipo', nomTipo(B, a.tipo_id))}${dato('Fecha de compra', a.fecha_compra && fmt.fechaDia(a.fecha_compra))}${dato('Inicio de uso', a.fecha_inicio_uso && fmt.fechaDia(a.fecha_inicio_uso))}${dato('Método', met)}${dato('Vida útil', `${num(a.vida_util_meses)} meses`)}${dato('Contable / fiscal', `${num(a.pct_contable)} % / ${num(a.pct_fiscal)} %`)}${dato('Marca y modelo', [a.marca, a.modelo].filter(Boolean).join(' '))}${dato('Serie', a.serie)}${dato('Placa', a.placa)}${dato('Ubicación', nomUbi(B, a.ubicacion_id))}${dato('Responsable', nomRes(B, a.responsable_id))}${dato('Centro de costo', A.nomCen(B, a.centro_costo_id))}</div>
-          <div class="af-m-g"><section><h4 class="af-h"><i class="ti ti-calculator" aria-hidden="true"></i> Cálculo de ${nomK(R.k)}</h4>${mini(['', 'Contable', 'Fiscal (ISR)'], [['Costo y gastos', m(A.baseF(a)), m(A.baseF(a))], ...(num(a.revaluacion) ? [['Revaluación', m(num(a.revaluacion)), '']] : []), ...(res ? [['Valor residual', m(res), '']] : []), ['Acumulada anterior', m(r.antes), m(r2(r.acumF - r.f))], ['<b>Depreciación del mes</b>', `<b>${m(r.c)}</b>`, `<b>${m(r.f)}</b>`], ['Acumulada nueva', m(r.acum), m(r.acumF)], ['Valor en libros', m(r.libros), m(r2(A.baseF(a) - r.acumF))]])}
-            <h4 class="af-h"><i class="ti ti-book-2" aria-hidden="true"></i> Contabilización</h4>${r.c > 0 ? mini(['Cuenta', 'Debe', 'Haber'], ls.map((l) => [`${l.cuenta ? esc(l.cuenta) : '<span class="pc-rojo">Sin cuenta</span>'} · ${esc(l.nombre)}`, l.debe ? m(r.c) : '', l.haber ? m(r.c) : ''])) : '<p class="tk-tenue">Sin movimiento contable: solo deprecia para el ISR.</p>'}</section>
-          <section><h4 class="af-h"><i class="ti ti-history" aria-hidden="true"></i> Meses aplicados (${hist.length})</h4><div class="af-m-h">${hist.length ? mini(['Mes', 'Contable', 'Fiscal', 'Acumulada'], hist.map((x) => [nomK(x.k), m(x.c), m(x.f), m(acumulado(a, B.L, x.k).c)])) : '<p class="tk-tenue">Todavía no tiene meses aplicados en el sistema.</p>'}</div></section></div></div></div>`;
-      const cerrar = () => { document.removeEventListener('keydown', tecla); v.remove(); if (volver?.isConnected) volver.focus(); };
-      const tecla = (e) => { if (!cont.isConnected || e.key === 'Escape') cerrar(); };
-      v.addEventListener('click', (e) => { if (e.target === v || e.target.closest('[data-cerrar]')) cerrar(); }); document.addEventListener('keydown', tecla); document.body.append(v); v.querySelector('[data-cerrar]').focus();
+        filas: gs.length ? [...gs.flatMap((g) => [{ valores: [g.cuenta || 'Sin cuenta', g.nombre, ...v(g, g.v)], tipo: det ? 'subtotal' : undefined }, ...(det ? g.xs.map((r) => ({ valores: [r.a.codigo || '', `   ${r.a.descripcion || ''}`, ...v(g, r.c)] })) : [])]), { valores: ['', 'Total', tot('D'), tot('H')], tipo: 'total' }] : [] };
     }
     function pintar() {
-      const y = cont.querySelector('.af-dep-g > div .pc-lineas')?.scrollTop || 0, bl = bloqueo(), d = R.dep, ultimo = d && mk(d.anio, d.mes) === ultimaK(B);
-      const acc = cont.querySelector('[data-acc]');
+      const bl = bloqueo(), d = R.dep, ultimo = d && mk(d.anio, d.mes) === ultimaK(B), acc = cont.querySelector('[data-acc]');
       if (acc) acc.innerHTML = ctx.sel.loc ? (d ? (ultimo && !cerradoK(B, R.k) ? btn('reversar', 'ti-arrow-back-up', 'Reversar', '', 'secundario-sm rp-peligro') : '') : `<label class="pc-check"><input type="checkbox" data-partida checked> Generar partida</label>${btn('aplicar', 'ti-player-play', 'Aplicar y generar partida', bl ? 'disabled' : '', 'primario-sm')}`) : '';
-      const sinCta = R.L.filter((l) => !l.cuenta);
-      const cols = vista === 'RESUMEN'
-        ? [col('Tipo de activo', 'texto', 34), col('Activos', 'numero', 9), col('Contable', 'monto', 15), col('Fiscal (ISR)', 'monto', 15), col('Diferencia', 'monto', 14)]
-        : [col('Código', 'texto', 11), col('Activo', 'texto', 34), col('Tipo', 'texto', 20), col('Base', 'monto', 14), col('Acum. anterior', 'monto', 14), col('Contable', 'monto', 13), col('Fiscal', 'monto', 13), col('Acum. nueva', 'monto', 14), col('Libros', 'monto', 14)];
-      const filas = vista === 'RESUMEN'
-        ? [...R.porTipo.map((x) => ({ valores: [x.t.nombre, x.n, r2(x.c), r2(x.f), r2(x.c - x.f)] })), { tipo: 'total', valores: ['Total', R.filas.length, R.totC, R.totF, r2(R.totC - R.totF)] }]
-        : [...R.filas.map((r) => ({ valores: [r.a.codigo, r.a.descripcion, nomTipo(B, r.a.tipo_id), baseC(r.a), r.antes, r.c, r.f, r.acum, r.libros] })), { tipo: 'total', valores: [`Total · ${R.filas.length} activo(s)`, '', '', '', '', R.totC, R.totF, '', ''] }];
-      const conDet = vista === 'RESUMEN' && R.porTipo.some((x) => abiertos.has(x.t.id));
-      const filasDet = conDet ? [...R.porTipo.flatMap((x) => { const xs = deTipo(x.t.id); return abiertos.has(x.t.id) ? [{ valores: [`${x.t.nombre} (${x.n})`], tipo: 'grupo', combinar: true }, ...xs.map((r) => ({ valores: filaDet(r) })), { valores: totDet(xs, `Total ${x.t.nombre.toLowerCase()}`), tipo: 'subtotal' }] : [{ valores: totDet(xs, `${x.t.nombre} (${x.n})`), tipo: 'subtotal' }]; }), { valores: totDet(R.filas, `Total · ${R.filas.length} activo(s)`), tipo: 'total' }] : null;
-      cfg = { titulo: `Depreciación de ${nomK(R.k)}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Depreciacion', archivo: `depreciacion_${f.anio}_${String(f.mes).padStart(2, '0')}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Mes: ${nomK(R.k)}`, `Estado: ${d ? 'APLICADA' : 'SIN APLICAR'}`, `Vista: ${conDet ? 'por tipo con sus activos' : vista === 'RESUMEN' ? 'por tipo' : 'por activo'}`], columnas: conDet ? COL_DET() : cols, filas: filasDet || filas,
-        graficas: [G().barras('Depreciación contable del mes por tipo', R.porTipo.map((x) => ({ etiqueta: x.t.nombre, valor: r2(x.c), texto: fmt.monto(x.c) })), VERDE_OLIVA)] };
+      const conMonto = R.L.filter((l) => l.debe + l.haber > 0), sin = [...new Set(conMonto.filter((l) => !l.cuenta).map((l) => l.falta))], noCat = [...new Set(conMonto.filter((l) => sinCat(l.cuenta)).map((l) => l.cuenta))];
+      const avisos = [
+        bl && !d ? ['ti-alert-triangle', bl] : null,
+        d ? ['ti-circle-check', `Aplicada por ${d.creado_por_nombre || ''} el ${fmt.fechaHora(d.creado_en)}${R.P ? ` con la partida PD-${R.P.numero}` : d.partida_id ? '; no se pudo leer su partida: se muestra con las cuentas configuradas hoy' : ' sin partida en Contabilidad: se muestra cómo se contabiliza con las cuentas configuradas hoy'}.`] : null,
+        R.P && Math.abs(R.totC - r2(sum(R.P.lineas.map((l) => l.debe)))) >= 0.01 ? ['ti-alert-triangle', 'La partida de Contabilidad se modificó después de aplicar: su total no es el de los activos.'] : null,
+        !R.P && sin.length ? ['ti-alert-triangle', `Falta la cuenta de: ${sin.join(', ')}. Configúrala en Catálogos › Tipos de activo o en Contabilidad › Cuentas de integración.`] : null,
+        noCat.length ? ['ti-alert-triangle', `No están en el catálogo de cuentas de la empresa: ${noCat.join(', ')}. Créalas en Contabilidad o cámbialas en Catálogos › Tipos de activo.`] : null].filter(Boolean);
+      const guia = 'Los meses se aplican en orden y una sola vez. La depreciación fiscal no va a la partida: se guarda para la conciliación del ISR.';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico af-dep">
         <div class="ec-kpis">${kpi('Activos que deprecian', R.filas.length)}${kpi('Depreciación contable', q(R.totC), 'ec-fin')}${kpi('Depreciación fiscal (ISR)', q(R.totF))}${kpi('No deducible', q(Math.max(0, R.totC - R.totF)), R.totC > R.totF ? 'ec-alerta' : '')}${kpi('Fuera del cálculo', R.fuera.length)}<div class="ec-kpi"><small>Estado del mes</small><b>${d ? marca('APLICADA') : cerradoK(B, R.k) ? marca('CERRADO') : marca('SIN APLICAR')}</b></div></div>
-        ${bl && !d ? `<p class="tk-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(bl)}</p>` : ''}
-        ${d ? `<p class="pr-guia"><i class="ti ti-circle-check" aria-hidden="true"></i> Aplicada por ${esc(d.creado_por_nombre || '')} el ${esc(fmt.fechaHora(d.creado_en))}${d.partida_id ? ' con su partida en Contabilidad' : ' sin partida contable'}.${ultimo ? ' Es el último mes aplicado: se puede reversar (anula la partida).' : ''}</p>` : ''}
-        <div class="af-dep-g"><div>${vista === 'RESUMEN' ? `<div class="af-barra"><span>Toca un tipo para ver sus activos y un código para ver su detalle.</span>${R.porTipo.length ? btn('todos', R.porTipo.every((x) => abiertos.has(x.t.id)) ? 'ti-fold' : 'ti-arrows-vertical', R.porTipo.every((x) => abiertos.has(x.t.id)) ? 'Ocultar activos' : 'Ver todos los activos') : ''}</div>${tablaTipos()}` : tabla({ columnas: cols, filas: filas.map((x, i) => (R.filas[i] ? { ...x, attr: `data-act="${R.filas[i].a.id}"` } : x)), vacio: 'Ningún activo se deprecia en este mes.' }, false)}</div>
-          <aside class="af-partida-v"><h4 class="af-h"><i class="ti ti-book-2" aria-hidden="true"></i> ${R.P ? `Partida PD-${esc(String(R.P.numero))}` : d ? 'Contabilización' : 'Partida que se generará'} · ${fmt.fechaDia(finMes(R.k))}</h4>
-            <div class="af-barra"><div class="af-modo" role="group" aria-label="Contabilización">${[['INTEGRADA', 'Integrada'], ['DETALLADA', 'Detallada']].map(([v, x]) => `<button type="button" data-conta="${v}" aria-pressed="${conta === v}">${x}</button>`).join('')}</div>${botonesExp.replaceAll('data-exp', 'data-expc')}</div>
-            ${tablaConta()}
-            ${d && !R.P ? `<p class="af-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> ${d.partida_id ? 'No se pudo leer la partida de Contabilidad: se muestra con las cuentas configuradas hoy.' : 'Este mes se aplicó sin partida en Contabilidad. Así se contabiliza con las cuentas configuradas hoy.'}</p>` : ''}
-            ${sinCta.length && !d ? `<p class="af-nota"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Faltan cuentas: configúralas en Catálogos › Tipos de activo o en Contabilidad › Cuentas de integración, o aplica sin partida.</p>` : ''}
-            <p class="pr-guia"><i class="ti ti-shield-check" aria-hidden="true"></i> Los meses se aplican en orden y una sola vez. La depreciación fiscal no va a la partida: se guarda para la conciliación del ISR (reporte de depreciación acumulada).</p></aside></div>
-        ${R.fuera.length && !d ? `<details class="af-det"><summary>${R.fuera.length} activo(s) fuera del cálculo de este mes</summary>${tabla({ columnas: [col('Código', 'texto'), col('Activo', 'texto'), col('Motivo', 'texto')], filas: R.fuera.map((a) => { const s = situacion(a, B.L, R.k - 1); return { valores: [a.codigo, a.descripcion, !a.deprecia ? 'No se deprecia' : s.estado === 'DEPRECIADO' ? 'Totalmente depreciado' : R.k < A.primerK(a) ? `Empieza en ${nomK(A.primerK(a))}` : 'Sin cuota'] }; }) }, false)}</details>` : ''}
-      </div>`;
+        ${avisos.map(([i, x]) => `<p class="af3-av ${i === 'ti-alert-triangle' ? 'alerta' : ''}"><i class="ti ${i}" aria-hidden="true"></i> <span>${esc(x)}</span></p>`).join('')}
+        <div class="af3-tabs"><div role="tablist" aria-label="Depreciación del mes">${[['ACTIVOS', 'ti-building-warehouse', `Activos (${R.filas.length})`], ['PARTIDA', 'ti-book-2', 'Partida contable'], ['FUERA', 'ti-circle-off', `Fuera del cálculo (${R.fuera.length})`]].map(([v, i, x]) => `<button type="button" role="tab" data-tab="${v}"><i class="ti ${i}" aria-hidden="true"></i> ${x}</button>`).join('')}</div><small title="${esc(guia)}">${esc(guia)}</small></div>
+        <div data-paleta></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
-      const li = cont.querySelector('.af-dep-g > div .pc-lineas'); if (li) li.scrollTop = y;
+      pintarPaleta();
     }
     async function aplicar() {
       const bl = bloqueo(); if (bl) return window.FIN.aviso(bl);
@@ -181,18 +264,28 @@
       window.FIN.aviso(`Depreciación de ${nomK(R.k)} reversada`); cargar();
     }
     cont.addEventListener('change', (e) => {
-      const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { f = null; abiertos.clear(); return cargar(); }
+      const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { f = null; return cargar(); }
       if (e.target.name === 'anio' || e.target.name === 'mes') { f[e.target.name] = Number(e.target.value); return calcular(); }
-      if (e.target.name === 'vista') { vista = e.target.value; return pintar(); }
+      if (e.target.name === 'vista') { vista = e.target.value; }
+    });
+    // Flechas arriba y abajo: activo anterior y siguiente.
+    cont.addEventListener('keydown', (e) => {
+      if (!e.target.closest?.('tr[data-act] .af3-b') || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const xs = deTipo(S.tipo), r = xs[xs.findIndex((x) => x.a.id === S.act) + (e.key === 'ArrowDown' ? 1 : -1)]; e.preventDefault(); if (r) elegirAct(r.a.id);
     });
     cont.addEventListener('click', (e) => {
-      const x = e.target.closest('[data-exp]'); if (x) return exportar(cfg, x.dataset.exp);
-      const xc = e.target.closest('[data-expc]'); if (xc) return exportar(cfgC, xc.dataset.expc);
-      const ac = e.target.closest('[data-act]'); if (ac) return verActivo(Number(ac.dataset.act));
-      const co = e.target.closest('[data-conta]'); if (co) { conta = co.dataset.conta; pintar(); return cont.querySelector(`[data-conta="${conta}"]`)?.focus(); }
-      const ti = e.target.closest('tr[data-tipo]'); if (ti) { const id = Number(ti.dataset.tipo); if (!abiertos.delete(id)) abiertos.add(id); pintar(); return cont.querySelector(`tr[data-tipo="${id}"] .af-abre`)?.focus(); }
+      const x = e.target.closest('[data-exp]'); if (x) return R && exportar(reportes(), x.dataset.exp);
+      const d = (k) => e.target.closest(`[data-${k}]`)?.dataset[k], foco = (s) => cont.querySelector(s)?.focus({ preventScroll: true });
+      if (d('expc')) return exportar(reporteConta(), d('expc'));
+      if (d('pag')) { const [id, n] = d('pag').split('|'); S.pag[id] = (S.pag[id] || 0) + Number(n); llenar(id); return foco(`[data-pag="${id}|${n}"]:not(:disabled)`); }
+      if (d('tab')) { S.tab = d('tab'); return pintarPaleta(); }
+      if (d('tipo')) { S.tipo = Number(d('tipo')); S.act = null; pintarPaleta(); return foco(`[data-tipo="${S.tipo}"]`); }
+      if (d('act')) return elegirAct(Number(d('act')));
+      if (d('ir')) { S.act = Number(d('ir')); S.tipo = tipoDe(R.filas.find((r) => r.a.id === S.act)); S.tab = 'ACTIVOS'; S.ficha = 'DATOS'; pintarPaleta(); return elegirAct(S.act); }
+      if (d('ficha')) { S.ficha = d('ficha'); pintarFicha(); return foco(`[data-ficha="${S.ficha}"]`); }
+      if (d('conta')) { conta = d('conta'); pintarPaleta(); return foco(`[data-conta="${conta}"]`); }
+      if (d('cta')) { S.cta = d('cta'); pintarPaleta(); return foco('tr.af-sel .af3-b'); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
-      if (a === 'todos') { if (R.porTipo.every((z) => abiertos.has(z.t.id))) abiertos.clear(); else R.porTipo.forEach((z) => abiertos.add(z.t.id)); return pintar(); }
       if (a === 'aplicar') return aplicar();
       if (a === 'reversar') return reversar();
     });
