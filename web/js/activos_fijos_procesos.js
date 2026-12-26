@@ -75,7 +75,7 @@
       return null;
     }
     const tipoDe = (r) => B.tipo(r.a.tipo_id)?.id || 0, nomCta = (c) => C.lista.find((x) => x.codigo === c)?.nombre || '';
-    const deTipo = (id) => R.filas.filter((r) => tipoDe(r) === id);
+    const TODOS = 'TODOS', deTipo = (id) => (id === TODOS ? R.filas : R.filas.filter((r) => tipoDe(r) === id));
     // Líneas por tipo; si ya hay partida, con la cuenta que se usó al generarla.
     const lineasTipo = () => R.L.map((l) => { const p = R.P?.lineas.find((x) => x.concepto === l.concepto && (x.debe > 0) === (l.debe > 0)); return { ...l, cuenta: p ? p.cuenta : l.cuenta, nombre: (p && p.nombre) || nomCta(p ? p.cuenta : l.cuenta) || l.concepto }; });
     // Contabilización: integrada (un renglón por cuenta) o detallada (cada cuenta con los activos que la forman).
@@ -105,10 +105,10 @@
       ['<b>Total</b>', `<b>${m(monto ?? sum(ls.map((l) => l.debe)))}</b>`, `<b>${m(monto ?? sum(ls.map((l) => l.haber)))}</b>`]], 'af3-as');
     const LISTAS = {
       act: () => {
-        const xs = deTipo(S.tipo), t = totDet(xs, '');
-        return { cab: [['Código', 'af3-c'], ['Activo', ''], ['Base', 'num af3-n af3-x'], ['Contable', 'num af3-n'], ['Fiscal', 'num af3-n af3-z'], ['Libros', 'num af3-n af3-x']], xs, i: xs.findIndex((r) => r.a.id === S.act),
-          fila: (r) => `<tr class="af3-f${r.a.id === S.act ? ' af-sel' : ''}" data-act="${r.a.id}"><td>${boton(r.a.codigo || '—', r.a.id === S.act)}</td>${celdaT(r.a.descripcion)}${celdaN(baseC(r.a), 'af3-x')}${celdaN(r.c)}${celdaN(r.f, 'af3-z')}${celdaN(r.libros, 'af3-x')}</tr>`,
-          pie: `<tr><td colspan="2">Total · ${xs.length}</td>${celdaN(t[2], 'af3-x')}${celdaN(t[4])}${celdaN(t[5], 'af3-z')}${celdaN(t[7], 'af3-x')}</tr>` };
+        const xs = deTipo(S.tipo), t = totDet(xs, ''), todos = S.tipo === TODOS;   // con todos los activos, el tipo ocupa el lugar de la base
+        return { cab: [['Código', 'af3-c'], ['Activo', ''], todos ? ['Tipo', 'af3-tp af3-x'] : ['Base', 'num af3-n af3-x'], ['Contable', 'num af3-n'], ['Fiscal', 'num af3-n af3-z'], ['Libros', 'num af3-n af3-x']], xs, i: xs.findIndex((r) => r.a.id === S.act),
+          fila: (r) => `<tr class="af3-f${r.a.id === S.act ? ' af-sel' : ''}" data-act="${r.a.id}"><td>${boton(r.a.codigo || '—', r.a.id === S.act)}</td>${celdaT(r.a.descripcion)}${todos ? celdaT(nomTipo(B, r.a.tipo_id), 'af3-x') : celdaN(baseC(r.a), 'af3-x')}${celdaN(r.c)}${celdaN(r.f, 'af3-z')}${celdaN(r.libros, 'af3-x')}</tr>`,
+          pie: `<tr><td colspan="2">Total · ${xs.length}</td>${todos ? '<td class="af3-x"></td>' : celdaN(t[2], 'af3-x')}${celdaN(t[4])}${celdaN(t[5], 'af3-z')}${celdaN(t[7], 'af3-x')}</tr>` };
       },
       cta: () => {
         const gs = contabilizacion(), det = conta === 'DETALLADA', tot = (l) => r2(sum(gs.filter((g) => g.lado === l).map((g) => g.v)));
@@ -145,10 +145,21 @@
     }
     const modo = (attr, ops, actual, rotulo) => `<div class="af-modo" role="group" aria-label="${rotulo}">${ops.map(([v, x]) => `<button type="button" data-${attr}="${v}" aria-pressed="${actual === v}">${x}</button>`).join('')}</div>`;
     const titulo = (icono, txt) => `<h4 class="af-h"><i class="ti ${icono}" aria-hidden="true"></i> <span class="af3-t">${esc(txt)}</span></h4>`;
+    // Resumen de todos los activos: la contabilización del mes y el cálculo sumado.
+    function resumen(partida) {
+      const s = (g) => r2(sum(R.filas.map(g))), info = partida && S.ficha === 'INFO';
+      const ls = contabilizacion().map((g) => ({ cuenta: g.cuenta, nombre: g.nombre, debe: g.lado === 'D' ? g.v : 0, haber: g.lado === 'H' ? g.v : 0 }));
+      const calculo = [['Base a depreciar', m(s((r) => baseC(r.a))), m(s((r) => A.baseF(r.a)))], ['Acumulada anterior', m(s((r) => r.antes)), m(s((r) => r.acumF - r.f))], ['<b>Depreciación del mes</b>', `<b>${m(R.totC)}</b>`, `<b>${m(R.totF)}</b>`],
+        ['Acumulada nueva', m(s((r) => r.acum)), m(s((r) => r.acumF))], ['Valor en libros', m(s((r) => r.libros)), m(s((r) => A.baseF(r.a) - r.acumF))]];
+      return `<header class="af3-cab"><div><small>Resumen · ${R.filas.length} activo${R.filas.length === 1 ? '' : 's'} de ${R.porTipo.length} tipo${R.porTipo.length === 1 ? '' : 's'}</small><b>TODOS LOS ACTIVOS</b></div>${partida ? modo('ficha', [['DATOS', 'Contabilización'], ['INFO', 'Cálculo']], info ? 'INFO' : 'DATOS', 'Resumen de todos los activos') : ''}</header>
+        <div class="af3-fi af3-res">${partida && info ? '' : `${titulo('ti-book-2', `Contabilización${R.P ? ` · PD-${R.P.numero}` : ''}`)}${asiento(ls)}`}
+        ${partida && !info ? '' : `${titulo('ti-calculator', `Cálculo de ${nomK(R.k)}`)}${mini(['', 'Contable', 'Fiscal (ISR)'], calculo)}`}</div>`;
+    }
     // Ficha del activo elegido: su contabilización, el cálculo del mes y sus datos; aparte, los meses aplicados.
     //   partida: en pantallas bajas los datos del activo pasan a su propia pestaña.
     function ficha(partida) {
-      const r = R.filas.find((x) => x.a.id === S.act); if (!r) return '<p class="vacio">Elige un activo para ver su contabilización y sus datos.</p>';
+      const r = R.filas.find((x) => x.a.id === S.act); if (!r && S.tipo === TODOS && R.filas.length) return resumen(partida);
+      if (!r) return '<p class="vacio">Elige un activo para ver su contabilización y sus datos.</p>';
       const a = r.a, ls = lineasTipo().filter((l) => l.tipo === tipoDe(r)), res = num(a.valor_residual), n = (B.L.get(a.id) || []).length;
       const dato = (t, v) => (v || v === 0 ? `<div><small>${t}</small><b title="${esc(String(v))}">${esc(String(v))}</b></div>` : '');
       const calculo = [['Costo y gastos', m(A.baseF(a)), m(A.baseF(a))], num(a.revaluacion) ? ['Revaluación', m(num(a.revaluacion)), ''] : null, res ? ['Valor residual', m(res), ''] : null, ['Acumulada anterior', m(r.antes), m(r2(r.acumF - r.f))],
@@ -165,9 +176,9 @@
       ACTIVOS: () => {
         const t = R.porTipo.find((x) => x.t.id === S.tipo);
         return `<div class="af3 af3-a">
-          <section class="af3-p">${titulo('ti-category', 'Tipos de activo')}<div class="af3-ts">${R.porTipo.map((x) => `<button type="button" class="af3-tipo" data-tipo="${x.t.id}" ${x.t.id === S.tipo ? 'aria-current="true"' : ''}><span><b>${esc(x.t.nombre)}</b><small>${x.n} activo${x.n === 1 ? '' : 's'} · fiscal ${m(x.f)}</small></span><b>${m(x.c)}</b></button>`).join('') || '<p class="vacio">Ningún activo se deprecia en este mes.</p>'}</div>
+          <section class="af3-p">${titulo('ti-category', 'Tipos de activo')}<div class="af3-ts">${R.filas.length ? `<button type="button" class="af3-tipo af3-todos" data-tipo="${TODOS}" ${S.tipo === TODOS ? 'aria-current="true"' : ''}><span><b>TODOS LOS ACTIVOS</b><small>${R.filas.length} activo${R.filas.length === 1 ? '' : 's'} · fiscal ${m(R.totF)}</small></span><b>${m(R.totC)}</b></button>` : ''}${R.porTipo.map((x) => `<button type="button" class="af3-tipo" data-tipo="${x.t.id}" ${x.t.id === S.tipo ? 'aria-current="true"' : ''}><span><b>${esc(x.t.nombre)}</b><small>${x.n} activo${x.n === 1 ? '' : 's'} · fiscal ${m(x.f)}</small></span><b>${m(x.c)}</b></button>`).join('') || '<p class="vacio">Ningún activo se deprecia en este mes.</p>'}</div>
             ${t ? `${titulo('ti-book-2', `Contabilización · ${t.t.nombre}`)}${mini(['Cuenta', 'Monto'], lineasTipo().filter((l) => l.tipo === S.tipo).map((l) => [`<small class="tk-tenue">${l.debe ? 'Debe' : 'Haber'}</small> ${cuentaTxt(l.cuenta)}<br>${nombreTxt(l)}`, m(l.debe || l.haber)]), 'af3-as')}` : ''}</section>
-          <section class="af3-p">${titulo('ti-list-details', t ? `Activos · ${t.t.nombre}` : 'Activos')}<div class="af3-l" data-lista="act"></div></section>
+          <section class="af3-p">${titulo('ti-list-details', t ? `Activos · ${t.t.nombre}` : 'Todos los activos')}<div class="af3-l" data-lista="act"></div></section>
           <section class="af3-p" data-ficha-act></section></div>`;
       },
       PARTIDA: () => {
@@ -188,8 +199,8 @@
     }
     function pintarPaleta() {
       const el = cont.querySelector('[data-paleta]'); if (!el) return;
-      if (!R.porTipo.some((x) => x.t.id === S.tipo)) S.tipo = R.porTipo[0]?.t.id ?? null;
-      if (!R.filas.some((r) => r.a.id === S.act && tipoDe(r) === S.tipo)) S.act = deTipo(S.tipo)[0]?.a.id ?? null;
+      if (!R.porTipo.some((x) => x.t.id === S.tipo)) S.tipo = TODOS;
+      if (!deTipo(S.tipo).some((r) => r.a.id === S.act)) S.act = S.tipo === TODOS ? null : deTipo(S.tipo)[0]?.a.id ?? null;
       const gs = contabilizacion(); if (!gs.some((g) => g.key === S.cta)) S.cta = gs[0]?.key || '';
       cont.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)));
       el.innerHTML = PALETAS[S.tab](); medir(); pintarFicha();
@@ -279,7 +290,7 @@
       if (d('expc')) return exportar(reporteConta(), d('expc'));
       if (d('pag')) { const [id, n] = d('pag').split('|'); S.pag[id] = (S.pag[id] || 0) + Number(n); llenar(id); return foco(`[data-pag="${id}|${n}"]:not(:disabled)`); }
       if (d('tab')) { S.tab = d('tab'); return pintarPaleta(); }
-      if (d('tipo')) { S.tipo = Number(d('tipo')); S.act = null; pintarPaleta(); return foco(`[data-tipo="${S.tipo}"]`); }
+      if (d('tipo')) { S.tipo = d('tipo') === TODOS ? TODOS : Number(d('tipo')); S.act = null; if (S.tipo === TODOS) S.ficha = 'DATOS'; pintarPaleta(); return foco(`[data-tipo="${S.tipo}"]`); }
       if (d('act')) return elegirAct(Number(d('act')));
       if (d('ir')) { S.act = Number(d('ir')); S.tipo = tipoDe(R.filas.find((r) => r.a.id === S.act)); S.tab = 'ACTIVOS'; S.ficha = 'DATOS'; pintarPaleta(); return elegirAct(S.act); }
       if (d('ficha')) { S.ficha = d('ficha'); pintarFicha(); return foco(`[data-ficha="${S.ficha}"]`); }
