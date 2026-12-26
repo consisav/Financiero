@@ -1,6 +1,6 @@
 // Edge Function «avisar-pilotos» (script 646): notificación en el celular del piloto aunque esté bloqueado o en otra aplicación.
 //   accion «preparar»: crea, una sola vez, las claves del servidor. accion «avisar»: envía los mensajes pendientes de una empresa.
-// La llama un administrador con sesión. El texto viaja cifrado de extremo a extremo (RFC 8291): Google, Mozilla o Apple solo lo transportan.
+// La llama la oficina o un piloto con sesión. El texto viaja cifrado de extremo a extremo (RFC 8291): Google, Mozilla o Apple solo lo transportan.
 // Instalación (panel de Supabase): Edge Functions › Deploy a new function › Via editor › nombre «avisar-pilotos» › pegar este archivo › Deploy.
 //   No necesita secretos.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -43,7 +43,7 @@ async function firma(endpoint: string, publica: string, privada: JsonWebKey, aho
 }
 // cifrado:fin
 
-type Envio = { mensaje: number; texto: string; prioridad: string; en: string; suscripcion: number; endpoint: string; p256dh: string; auth: string };
+type Envio = { mensaje: number; texto: string; prioridad: string; en: string; de?: string | null; suscripcion: number; endpoint: string; p256dh: string; auth: string };
 type Claves = { publica: string; privada: JsonWebKey };
 
 Deno.serve(async (req) => {
@@ -52,9 +52,11 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get("SUPABASE_URL")!, opciones = { auth: { persistSession: false } };
     const usuario = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { ...opciones, global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
-    const permiso = await usuario.rpc("puede_editar_catalogos");
-    if (permiso.error || permiso.data !== true) return responder({ error: "No tienes permiso para avisar a los pilotos." }, 403);
     const { accion, localidad, mensaje } = await req.json().catch(() => ({}));
+    // La oficina, o un piloto de esa empresa (script 648; sin él, solo la oficina).
+    let permiso = await usuario.rpc("dr_puede_avisar", { p_localidad: Number.isSafeInteger(localidad) ? localidad : null });
+    if (permiso.error) permiso = await usuario.rpc("puede_editar_catalogos");
+    if (permiso.error || permiso.data !== true) return responder({ error: "No tienes permiso para avisar a los pilotos." }, 403);
     const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, opciones);
     const leer = async () => { const { data, error } = await sb.from("dr_push_claves").select("publica, privada").maybeSingle(); if (error) throw error; return data as Claves | null; };
     let claves = await leer();
@@ -74,7 +76,7 @@ Deno.serve(async (req) => {
     await Promise.all(envios.map(async (e) => {
       try {
         const par = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]) as CryptoKeyPair;
-        const cuerpo = await cifrar(JSON.stringify({ id: e.mensaje, texto: e.texto, prioridad: e.prioridad, en: e.en }), e.p256dh, e.auth, par, crypto.getRandomValues(new Uint8Array(16)));
+        const cuerpo = await cifrar(JSON.stringify({ id: e.mensaje, texto: e.texto, prioridad: e.prioridad, en: e.en, de: e.de ?? undefined }), e.p256dh, e.auth, par, crypto.getRandomValues(new Uint8Array(16)));
         const ttl = Math.max(60, Math.floor((new Date(e.en).getTime() + 86400000 - Date.now()) / 1000));
         const r = await fetch(e.endpoint, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10000), body: cuerpo,
           headers: { Authorization: await firma(e.endpoint, claves!.publica, claves!.privada), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: String(ttl), Urgency: "high" } });

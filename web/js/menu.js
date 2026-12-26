@@ -949,6 +949,7 @@ window.MODULOS = [
           { id: 'dr-disponibilidad', nombre: 'Disponibilidad diaria', icono: 'ti-user-check', descripcion: 'Asistencia de pilotos y ayudantes, y estado mecánico de cada vehículo: disponible, en ruta, en taller o fuera de servicio.', separador: true },
           { id: 'dr-telemetria', nombre: 'Telemetría y GPS', icono: 'ti-gauge', descripcion: 'Ubicación, velocidad, combustible, paradas no autorizadas y avisos de cada vehículo durante el día; conexión del equipo GPS.' },
           { id: 'dr-mensajes', nombre: 'Mensajes a pilotos', icono: 'ti-message-exclamation', destacado: true, descripcion: 'Envía un mensaje de emergencia que aparece en el celular del piloto sobre lo que esté haciendo, y muestra si llegó, si lo leyó y qué contestó.' },
+          { id: 'dr-mensajes-pilotos', nombre: 'Mensajes de Pilotos', icono: 'ti-message-2-up', descripcion: 'El piloto escribe o dicta un mensaje y elige a quién le llega: todos los pilotos, la oficina administrativa o un cliente. La oficina los atiende y responde.' },
           { id: 'dr-pod', nombre: 'Pruebas de entrega', icono: 'ti-signature', descripcion: 'Firma, fotografía, códigos escaneados y hora exacta de llegada y salida de cada entrega, con su comprobante en PDF.', separador: true },
           { id: 'dr-bitacora', nombre: 'Bitácora de incidencias', icono: 'ti-notebook', descripcion: 'Lo que reporta el piloto, la oficina y el sistema durante los viajes, con su gravedad, lugar y seguimiento.' }
         ] }

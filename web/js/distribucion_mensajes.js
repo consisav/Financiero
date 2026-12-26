@@ -17,7 +17,10 @@
       try { B = await base(ctx); } catch (e) { ctx.filtros(''); return falta(ctx, e); }
       ctx.filtros(`${rango(f)}<div class="ec-kpis dr-bloq-k"></div>`, EXPORTA);
       try { await leer(); } catch (e) { return falta(ctx, e, FALTA); }
-      if (mio !== turno) return; await preparar(); if (mio !== turno) return; pintar();
+      if (mio !== turno) return; await preparar(); if (mio !== turno) return;
+      // Al responder desde «Mensajes de Pilotos» la persona ya viene elegida.
+      try { const p = JSON.parse(sessionStorage.getItem('dm-para') || 'null'); sessionStorage.removeItem('dm-para'); if (p?.loc === ctx.sel.loc && personas().some((r) => r.id === p.id)) { elegidos.add(p.id); prioridad = 'NORMAL'; } } catch (_) { /* se elige a mano */ }
+      pintar(); if (elegidos.size) { const t = ctx.pDet.querySelector('[name=texto]'); t.focus(); ctx.pDet.querySelector('.dm-per label.si')?.scrollIntoView({ block: 'nearest' }); }
       reloj = setInterval(async () => { if (!cont.isConnected || mio !== turno) { if (!cont.isConnected) voz?.cancelar(); return clearInterval(reloj); } if (document.hidden) return; try { await leer(); if (mio === turno && cont.isConnected) refrescar(); } catch (_) { /* se intenta de nuevo */ } }, 5000);
     }
     async function leer() {

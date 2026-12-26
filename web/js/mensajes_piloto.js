@@ -91,12 +91,12 @@
       cerrar(); actual = m; const eme = m.prioridad === 'EMERGENCIA';
       estilo();
       caja = nodo('div', `mp${eme ? ' eme' : ''}`); caja.setAttribute('role', 'alertdialog'); caja.setAttribute('aria-modal', 'true'); caja.setAttribute('aria-labelledby', 'mp-tit'); caja.setAttribute('aria-describedby', 'mp-txt');
-      const c = nodo('div', 'mp-c'), tt = nodo('div'), ti = nodo('b', '', eme ? 'Emergencia' : 'Mensaje de la oficina'); ti.id = 'mp-tit';
+      const c = nodo('div', 'mp-c'), tt = nodo('div'), ti = nodo('b', '', eme ? 'Emergencia' : m.de ? 'Mensaje de un compañero' : 'Mensaje de la oficina'); ti.id = 'mp-tit';
       c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 16.5v.01"/><path d="M10.4 3.6 2.3 17.1A1.9 1.9 0 0 0 3.9 20h16.2a1.9 1.9 0 0 0 1.6-2.9L13.6 3.6a1.9 1.9 0 0 0-3.2 0z"/></svg>';
-      tt.append(ti, nodo('span', '', `De la oficina, a las ${hora(m.en)}`)); c.append(tt);
+      tt.append(ti, nodo('span', '', `De ${m.de || 'la oficina'}, a las ${hora(m.en)}`)); c.append(tt);
       const t = nodo('div', 'mp-t'), p = nodo('p', '', m.texto); p.id = 'mp-txt'; t.append(p);
       const boton = (cls, texto, fn) => { const b = nodo('button', cls, texto); b.type = 'button'; b.addEventListener('click', fn); return b; };
-      const si = boton('mp-si', 'Entendido', () => contestar(m, 'ENTENDIDO')), f = nodo('div', 'mp-f'); f.append(boton('', 'Llámenme', () => contestar(m, 'LLÁMENME')), boton('', 'Escuchar', () => leerEnVoz(m)));
+      const si = boton('mp-si', 'Entendido', () => contestar(m, 'ENTENDIDO')), f = nodo('div', 'mp-f'); f.append(...(m.de ? [] : [boton('', 'Llámenme', () => contestar(m, 'LLÁMENME'))]), boton('', 'Escuchar', () => leerEnVoz(m)));
       caja.append(c, t, si, f); document.body.append(caja); caja.tabIndex = -1; caja.focus({ preventScroll: true });
       sonar(eme); if (eme) { setTimeout(() => { if (actual === m) leerEnVoz(m); }, 1300); repite = setInterval(() => { if (!document.hidden && !window.speechSynthesis?.speaking) sonar(true); }, 7000); }
     }
@@ -120,6 +120,8 @@
     document.addEventListener('visibilitychange', alVolver); window.addEventListener('online', alVolver); navigator.serviceWorker?.addEventListener('message', alAviso); consultar();
     return { detener, consultar };
   };
+
+  window.MENSAJES_PILOTO.sonar = sonar;
 
   // Dentro del sistema: solo si el usuario es piloto o ayudante. En el enlace personal lo inicia marcaje.js.
   if (!window.FIN?.perfil) return;

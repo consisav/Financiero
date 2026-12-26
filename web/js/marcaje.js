@@ -14,10 +14,10 @@
   }
   function mostrar(clase, titulo, ...lineas) { const e = $('res'); e.className = `r ${clase}`; e.replaceChildren(nodo('b', titulo), ...lineas.filter(Boolean).map((x) => nodo('div', x))); e.hidden = false; }
   function pintar(d) {
-    if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('botones').hidden = $('aviso').hidden = $('nota').hidden = $('hoy').hidden = true; verViaje(null, false); return; }
+    if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('botones').hidden = $('aviso').hidden = $('nota').hidden = $('hoy').hidden = $('redactar').hidden = true; verViaje(null, false); return; }
     $('nombre').textContent = `Hola, ${d.nombre}`; $('sub').textContent = `Celular terminado en ${d.celular}`;
     $('botones').hidden = $('aviso').hidden = $('nota').hidden = false; $('hoy').hidden = !d.marcajes.length; verViaje(d.viaje);
-    dibujar(d.marcajes); recibirMensajes();
+    dibujar(d.marcajes); recibirMensajes(); redactarMensajes();
     $('lista').replaceChildren(...d.marcajes.map((m) => { const li = document.createElement('li'); li.append(nodo('b', hora(m.en)), nodo('span', m.cliente || 'Sin ruta'), nodo('span', `${tipoDe(m)}${T[m.resultado]?.[0] || m.resultado}${m.distancia != null ? ` · ${metros(m.distancia)}` : ''}`)); return li; }));
   }
   // Mensajes de la oficina (script 645): aparecen encima de esta página y quedan aquí para leerlos de nuevo.
@@ -28,8 +28,15 @@
       leer: async () => { const d = await llamar('dr_marcaje_mensajes', { p_token: clave }); if (!d?.ok) { buzon = null; $('mensajes').hidden = true; } return d?.ok ? d : null; },
       avisos: { anotar: (d) => llamar('dr_marcaje_avisos', { p_token: clave, ...d }), panel: $('avisos'), destino: () => location.href },
       responder: (id, r) => llamar('dr_marcaje_mensaje_leido', { p_token: clave, p_id: id, p_respuesta: r }),
-      alLeer: (ms) => { const l = ms.filter((m) => m.leido).slice(0, 5); $('mensajes').hidden = !l.length; $('m-lista').replaceChildren(...l.map((m) => { const li = document.createElement('li'); if (m.prioridad === 'EMERGENCIA') li.className = 'eme'; li.append(nodo('b', hora(m.en)), nodo('div', m.texto)); return li; })); },
+      alLeer: (ms) => { const l = ms.filter((m) => m.leido).slice(0, 5); $('mensajes').hidden = !l.length; $('m-lista').replaceChildren(...l.map((m) => { const li = document.createElement('li'); if (m.prioridad === 'EMERGENCIA') li.className = 'eme'; li.append(nodo('b', hora(m.en)), nodo('div', m.de ? `${m.de}: ${m.texto}` : m.texto)); return li; })); },
     });
+  }
+  // El piloto escribe a la oficina, a todos los pilotos o a un cliente de su viaje (script 648). Se carga al abrir la tarjeta.
+  let redactar = null;
+  function redactarMensajes() {
+    const e = $('redactar'); e.hidden = false; if (redactar) return;
+    redactar = window.REDACTAR_PILOTO($('r-cuerpo'), { leer: () => llamar('dr_marcaje_redactar_datos', { p_token: clave }), enviar: (d) => llamar('dr_marcaje_redactar', { p_token: clave, ...d }) });
+    e.addEventListener('toggle', () => { if (e.open) redactar.leer(); else redactar.cerrar(); });
   }
   // Mapa con los marcajes de hoy; el último queda al centro con su hora.
   const COLOR = { ok: '#1f9d74', mal: '#c92a2a', av: '#b7791f' };

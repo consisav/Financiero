@@ -6,7 +6,7 @@ self.addEventListener('push', (e) => {
   let m = {}; try { m = e.data.json(); } catch (_) { /* aviso sin texto */ }
   const eme = m.prioridad === 'EMERGENCIA';
   e.waitUntil(Promise.all([
-    self.registration.showNotification(eme ? 'EMERGENCIA de la oficina' : 'Mensaje de la oficina', { body: m.texto || 'Toca para leerlo.', tag: `mensaje-${m.id || ''}`, renotify: true, requireInteraction: eme, timestamp: m.en ? Date.parse(m.en) : Date.now(),
+    self.registration.showNotification(`${eme ? 'EMERGENCIA' : 'Mensaje'} de ${m.de || 'la oficina'}`, { body: m.texto || 'Toca para leerlo.', tag: `mensaje-${m.id || ''}`, renotify: true, requireInteraction: eme, timestamp: m.en ? Date.parse(m.en) : Date.now(),
       vibrate: eme ? [600, 200, 600, 200, 600, 200, 1000] : [300, 150, 300], icon: 'img/icono-192.png', lang: 'es', data: { id: m.id } }),
     paginas().then((ps) => ps.forEach((c) => c.postMessage({ tipo: 'mensaje-piloto' }))),
   ]));

@@ -27,6 +27,7 @@
     .v.on { background: #e3f5ed; border-color: #1f9d74; } .v.on b { color: #14573f; } .v.on b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #1f9d74; } .v.on p { color: #14573f; } .v.on button { background: #fff; color: #8d1f1f; border: 1px solid #8d1f1f; min-height: 48px; }
     .v.esp { background: #fdf3de; border-color: #ecd49b; } .v.esp b, .v.esp p { color: #6e4a08; } .v.esp b::before { background: #b7791f; }
     .m h2 { margin: 0 0 4px; } .m { margin: 0 0 14px; padding: 12px 16px 4px; border: 1px solid #d9e0ea; border-radius: 14px; background: #fff; } .m li { font-size: 16px; } .m li b { white-space: nowrap; } .m li div { min-width: 0; overflow-wrap: anywhere; } .m li.eme { color: #8d1f1f; font-weight: 600; }
+    #r-cuerpo { margin-top: 12px; } #r-cuerpo label { margin-top: 0; color: inherit; } #r-cuerpo .mr-op, #r-cuerpo .mr-urg { display: flex; } #r-cuerpo [hidden] { display: none; }
     .n { font-size: 13px; color: #55637a; margin-top: 22px; }
   </style>
 </head>
@@ -38,12 +39,13 @@
       <button type="button" data-tipo="ENTRADA">Marcar entrada</button>
       <button type="button" data-tipo="SALIDA" class="sal">Marcar salida</button>
     </div>
-    <section id="mensajes" class="m" hidden><h2>Mensajes de la oficina</h2><ul id="m-lista"></ul></section>
+    <section id="mensajes" class="m" hidden><h2>Mensajes recibidos</h2><ul id="m-lista"></ul></section>
     <section id="viaje" class="v" hidden>
       <b id="v-tit"></b><p id="v-txt" role="status"></p>
       <button type="button" id="v-boton">Compartir mi ubicación</button>
     </section>
     <section id="avisos" class="v" hidden></section>
+    <details id="redactar" hidden><summary>Escribir un mensaje</summary><div id="r-cuerpo"></div></details>
     <details id="aviso" hidden><summary>Avisar de un atraso o un problema</summary>
       <label>Motivo<select id="inc-tipo"><option value="TRÁFICO">Tráfico</option><option value="ACCIDENTE">Accidente</option><option value="BLOQUEO">Bloqueo</option><option value="MANTENIMIENTO">Mantenimiento de la calle</option><option value="CLIMA">Lluvia o clima</option><option value="OTRO">Otro atraso</option><optgroup label="Problemas"><option value="P:FALLA MECÁNICA">Falla mecánica</option><option value="P:ACCIDENTE">Accidente de mi vehículo</option><option value="P:ROBO O ASALTO">Robo o asalto</option><option value="P:PROBLEMA CON EL CLIENTE">Problema con el cliente</option><option value="P:PROBLEMA CON EL PRODUCTO">Problema con el producto</option><option value="P:OTRO">Otro problema</option></optgroup></select></label>
       <label id="inc-des" hidden>Describe el problema<input id="inc-txt" maxlength="200" autocomplete="off"></label>
@@ -57,7 +59,9 @@
   </main>
   <script src="js/config.js"></script>
   <script src="js/ubicar.js?v=20261224za"></script>
-  <script src="js/mensajes_piloto.js?v=20261226f"></script>
-  <script src="js/marcaje.js?v=20261226d"></script>
+  <script src="js/mensajes_piloto.js?v=20261226h"></script>
+  <script src="js/voz.js?v=20261226h"></script>
+  <script src="js/redactar_piloto.js?v=20261226h"></script>
+  <script src="js/marcaje.js?v=20261226h"></script>
 </body>
 </html>
