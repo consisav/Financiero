@@ -151,12 +151,14 @@
   // ===================== Reportes =====================
   // op.calcular({ ctx, B, rutas, prods, viajes, det, f }) -> { columnas, filas, graficas, parametros }
   // Con op.vistas ([[clave, título, icono]]) calcular devuelve un resultado por clave y la pantalla los muestra en pestañas.
+  // Sin op.vistas, los datos y las gráficas van en dos paletas (pestañas): cada una usa toda la pantalla y lo que no cabe
+  // pasa a otra página, sin desplazar. R.paleta: título de la paleta de datos; R.barras: { titulo, items } para verlas todas por páginas.
   function reporte(cont, op) {
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep dr-rep', grupo: `Distribución y Rutas · ${op.grupo || 'Reportes'}` });
     const { sb } = ctx;
     const h = D.hoy(), ini = `${h.slice(0, 8)}01`;
     const f = { desde: op.unDia || op.unViaje ? h : ini, hasta: h, ruta: '', vehiculo: '', rutero: '', agrupar: op.agrupar?.[0]?.[0] || '', viaje: '', precio: '', tolerancia: '15', mano: '' };
-    let B = null, rutas = [], prods = [], R = null, V = null, vista = op.vistas?.[0][0], viajesDia = [], abre = true, turno = 0;
+    let B = null, rutas = [], prods = [], R = null, V = null, vista = op.vistas?.[0][0], viajesDia = [], abre = true, turno = 0, paleta = 'DATOS', pag = 0, pagG = 0;
     const delDia = async () => { const { data, error } = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.desde).neq('estado', 'ANULADO').order('numero'); if (error) throw error; return data || []; };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -207,21 +209,53 @@
           for (let i = 0; i < ids.length; i += 200) suyos.push(...await leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, nombre').in('id', ids.slice(i, i + 200)).order('id')));
           if (mio !== turno) return; prods = suyos;
         }
-        const res = await op.calcular({ ctx, B, rutas, prods, viajes, det, f }); if (mio !== turno) return;
+        const res = await op.calcular({ ctx, B, rutas, prods, viajes, det, f }); if (mio !== turno) return; pag = pagG = 0;
         R = op.vistas ? (V = res)[vista] : res;
       } catch (e) { return mio === turno ? falta(ctx, e) : null; }
       pintar();
     }
+    const apilado = () => matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none)').matches;
+    const paginador = (attr, p, ps, txt) => `<div class="af3-pg dr-pg"><span>${txt}</span>${[[-1, 'left', 'Página anterior', p > 0], [1, 'right', 'Página siguiente', p < ps - 1]].map(([d, i, t, ok]) => `<button type="button" class="icono-boton" ${attr}="${d}" ${ok ? '' : 'disabled'} aria-label="${t}"><i class="ti ti-chevron-${i}" aria-hidden="true"></i></button>`).join('')}</div>`;
+    // Filas que caben (cada una puede medir distinto); el total queda siempre a la vista.
+    function paginarDatos() {
+      const caja = ctx.pDet.querySelector('.dr-datos'); if (!caja) return;
+      caja.parentElement.querySelector('.dr-pg')?.remove();
+      const trs = [...caja.querySelectorAll('tbody tr')], tot = trs.at(-1)?.classList.contains('pr-t') ? trs.pop() : null; trs.forEach((r) => { r.hidden = false; });
+      if (apilado() || trs.length < 2) return;
+      const hs = trs.map((r) => r.getBoundingClientRect().height), z = caja.getBoundingClientRect().height / caja.offsetHeight || 1, fijo = caja.querySelector('thead').offsetHeight + (tot?.offsetHeight || 0) + 3;
+      if (hs.reduce((a, h) => a + h, 0) / z <= caja.clientHeight - fijo) return;
+      caja.insertAdjacentHTML('afterend', paginador('data-dr-pg', 0, 1, ''));
+      const libre = Math.max(60, caja.clientHeight - fijo), ini = [0]; let alto = 0;
+      hs.forEach((h, i) => { const x = h / z; if (i > ini.at(-1) && alto + x > libre) { const g = trs[i - 1].classList.contains('pr-g') && i - 1 > ini.at(-1); ini.push(g ? i - 1 : i); alto = g ? hs[i - 1] / z : 0; } alto += x; });
+      pag = Math.max(0, Math.min(pag, ini.length - 1)); const a = ini[pag], b = ini[pag + 1] ?? trs.length;
+      trs.forEach((r, i) => { r.hidden = i < a || i >= b; });
+      caja.parentElement.querySelector('.dr-pg').outerHTML = paginador('data-dr-pg', pag, ini.length, `${a + 1}–${b} de ${trs.length}`); caja.scrollTop = 0;
+    }
+    function pintarGraficas() {
+      const caja = ctx.pDet.querySelector('.dr-gp'); if (!caja) return; caja.parentElement.querySelector('.dr-pg')?.remove();
+      let gs = (R.graficas || []).filter(Boolean); const xs = (R.barras?.items || []).filter((i) => Number(i.valor) > 0);
+      if (R.barras && apilado() && xs.length) gs = [G().barras(R.barras.titulo, xs, R.barras.color)];
+      else if (R.barras && xs.length > 8) {
+        const tope = Math.max(...xs.map((i) => Number(i.valor))), n = () => Math.max(6, Math.min(18, Math.floor((caja.clientHeight * 900 / ((caja.clientWidth - 12) / 2) - 50) / 24)));
+        let c = n(); if (xs.length > c * 2) { caja.insertAdjacentHTML('afterend', paginador('data-dr-pgg', 0, 1, '')); c = n(); const ps = Math.ceil(xs.length / (c * 2)); pagG = Math.max(0, Math.min(pagG, ps - 1)); caja.parentElement.querySelector('.dr-pg').outerHTML = paginador('data-dr-pgg', pagG, ps, `${pagG * c * 2 + 1}–${Math.min(xs.length, (pagG + 1) * c * 2)} de ${xs.length}`); } else { pagG = 0; c = Math.max(8, Math.ceil(xs.length / 2)); }
+        const ver = xs.slice(pagG * c * 2, (pagG + 1) * c * 2); gs = [ver.slice(0, c), ver.slice(c)].filter((g) => g.length).map((g, i) => G().barras(i ? `${R.barras.titulo} · continuación` : R.barras.titulo, g, R.barras.color, tope));
+      }
+      caja.style.setProperty('--n', Math.min(2, gs.length)); caja.innerHTML = gs.join(''); caja.querySelectorAll('svg').forEach((s) => s.setAttribute('preserveAspectRatio', 'xMidYMin meet'));
+    }
+    const acomodar = () => { if (paleta === 'GRAFICAS') pintarGraficas(); else paginarDatos(); };
+    const alRedimensionar = () => { if (!cont.isConnected) return removeEventListener('resize', alRedimensionar); if (R && !op.vistas) setTimeout(acomodar); };
+    addEventListener('resize', alRedimensionar);
     function pintar() {
       const n = R.columnas.length;
       const celda = (v, c) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${(c.excesoMalo ? v > 0 : v < 0) ? ' pc-rojo' : ''}">${c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? `${v.toFixed(1)} %` : cant(v)}</td>` : `<td>${esc(v)}</td>`);
-      const gs = (R.graficas || []).filter(Boolean);
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${op.vistas ? `<div class="rp-pestanas" role="tablist">${op.vistas.map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === vista}" class="${k === vista ? 'activa' : ''}" data-vista="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>` : ''}${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${R.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead>
-        <tbody>${R.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : ''}">${r.valores.map((v, i) => celda(v, R.columnas[i])).join('')}</tr>`)).join('') || `<tr><td colspan="${n}" class="tk-vacio">${op.unViaje ? 'No hay viajes en esta fecha: elige otra en «Fecha».' : 'Sin información en el período.'}</td></tr>`}</tbody></table></div>
+      const gs = (R.graficas || []).filter(Boolean), dos = !op.vistas && gs.length > 0 && R.filas.length > 0, verG = dos && paleta === 'GRAFICAS'; if (!dos) paleta = 'DATOS';
+      const cuantas = R.filas.filter((r) => !['total', 'grupo', 'subtotal'].includes(r.tipo)).length;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${dos ? `<div class="rp-pestanas" role="tablist">${[['DATOS', `${R.paleta || 'Datos'} (${cuantas})`, 'ti-list-details'], ['GRAFICAS', 'Gráficas', 'ti-chart-bar']].map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === paleta}" class="${k === paleta ? 'activa' : ''}" data-paleta="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>` : ''}${op.vistas ? `<div class="rp-pestanas" role="tablist">${op.vistas.map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === vista}" class="${k === vista ? 'activa' : ''}" data-vista="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>` : ''}${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c]) => kpi(t, v, c)).join('')}</div>` : ''}
+        ${verG ? '<section class="dr-gp"></section>' : `<div class="pc-lineas cx-tabla iv-tabla pr-tabla${op.vistas ? '' : ' dr-datos'}"><table><thead><tr>${R.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead>
+        <tbody>${R.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : ''}">${r.valores.map((v, i) => celda(v, R.columnas[i])).join('')}</tr>`)).join('') || `<tr><td colspan="${n}" class="tk-vacio">${op.unViaje ? 'No hay viajes en esta fecha: elige otra en «Fecha».' : 'Sin información en el período.'}</td></tr>`}</tbody></table></div>`}
         ${R.nota ? `<small class="tk-tenue">${esc(R.nota)}</small>` : ''}
-        ${op.vistas ? (gs.length && R.filas.length ? `<section class="pr-graficas dr-graf dr-graf-v">${gs.join('')}</section>` : '') : gs.length && R.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
+        ${op.vistas && gs.length && R.filas.length ? `<section class="pr-graficas dr-graf dr-graf-v">${gs.join('')}</section>` : ''}</div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont); if (!op.vistas) acomodar();
     }
     function exportar(formato) {
       if (!R) return;
@@ -239,7 +273,10 @@
       if (op.unViaje && e.target.name === 'desde') { f.viaje = ''; return cargar(); }
       consultar();
     });
-    cont.addEventListener('click', (e) => { const p = e.target.closest('[data-vista]'); if (p && V) { vista = p.dataset.vista; R = V[vista]; pintar(); return cont.querySelector(`[data-vista="${vista}"]`)?.focus(); }
+    cont.addEventListener('click', (e) => {
+      const pl = e.target.closest('[data-paleta]'); if (pl && R) { paleta = pl.dataset.paleta; pintar(); return cont.querySelector(`[data-paleta="${paleta}"]`)?.focus(); }
+      const pd = e.target.closest('[data-dr-pg]'), pg = e.target.closest('[data-dr-pgg]'); if (pd) { pag += Number(pd.dataset.drPg); return paginarDatos(); } if (pg) { pagG += Number(pg.dataset.drPgg); return pintarGraficas(); }
+      const p = e.target.closest('[data-vista]'); if (p && V) { vista = p.dataset.vista; R = V[vista]; pintar(); return cont.querySelector(`[data-vista="${vista}"]`)?.focus(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'pdf' || a === 'excel') exportar(a === 'pdf' ? 'PDF' : 'EXCEL'); });
     iniciar();
   }
@@ -303,7 +340,7 @@
       const t = det.paradas.length, ok = det.paradas.filter((p) => ['ENTREGADA', 'PARCIAL'].includes(p.estado)).length;
       if (filas.length) filas.push({ valores: ['Total', t, ls.reduce((s, [, a]) => s + a.ent, 0), ls.reduce((s, [, a]) => s + a.par, 0), ls.reduce((s, [, a]) => s + a.rec, 0), ls.reduce((s, [, a]) => s + a.nv, 0), pct(ok, t), r2(ls.reduce((s, [, a]) => s + a.cob, 0))], tipo: 'total' });
       const titulo = { CLIENTE: 'Cliente', RUTA: 'Ruta', FECHA: 'Fecha' }[f.agrupar];
-      return { parametros: [`Agrupado por ${titulo.toLowerCase()}`], kpis: [['Visitas', t], ['Efectividad', `${pct(ok, t)} %`, pct(ok, t) >= 95 ? 'ec-fin' : ''], ['Viajes', viajes.length]],
+      return { paleta: { CLIENTE: 'Clientes', RUTA: 'Rutas', FECHA: 'Fechas' }[f.agrupar], barras: { titulo: `Efectividad de entrega por ${titulo.toLowerCase()} (%)`, items: ls.map(([k, a]) => ({ etiqueta: k, valor: pct(a.ent + a.par, a.n), texto: `${pct(a.ent + a.par, a.n)} %` })) }, parametros: [`Agrupado por ${titulo.toLowerCase()}`], kpis: [['Visitas', t], ['Efectividad', `${pct(ok, t)} %`, pct(ok, t) >= 95 ? 'ec-fin' : ''], ['Viajes', viajes.length]],
         columnas: [col(titulo, 'texto', 36), col('Visitas', 'entero', 9), col('Entregadas', 'entero', 10), col('Parciales', 'entero', 9), col('Rechazadas', 'entero', 10), col('No visitadas', 'entero', 10), col('Efectividad', 'porcentaje', 10), col('Cobrado Q', 'monto', 13)], filas,
         graficas: [G().barras(`Efectividad de entrega por ${titulo.toLowerCase()} (%)`, ls.slice(0, 20).map(([k, a]) => ({ etiqueta: k, valor: pct(a.ent + a.par, a.n), texto: `${pct(a.ent + a.par, a.n)} %` })))] };
     }

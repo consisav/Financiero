@@ -14,11 +14,11 @@
   const marco = (h, titulo, cuerpo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" font-family="Arial, Helvetica, sans-serif">
     <rect width="${W}" height="${h}" fill="#ffffff"/><text x="12" y="22" font-size="14" font-weight="bold" fill="${TINTA}">${esc(titulo)}</text>${cuerpo}</svg>`;
 
-  function barras(titulo, items, color = AZUL) {
+  function barras(titulo, items, color = AZUL, tope = 0) {   // tope: misma escala en varias gráficas
     const xs = items.filter((i) => Number(i.valor) > 0);
     if (!xs.length) return '';
     const fila = 24, top = 38, izq = 300, h = top + xs.length * fila + 10;
-    const max = Math.max(...xs.map((i) => Number(i.valor)));
+    const max = Math.max(tope, ...xs.map((i) => Number(i.valor)));
     const ancho = W - izq - 130;
     return marco(h, titulo, xs.map((i, k) => {
       const y = top + k * fila, w = Math.max(2, (Number(i.valor) / max) * ancho);
