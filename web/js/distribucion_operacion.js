@@ -8,7 +8,7 @@
 //   Cierre diario: lo entregado, devuelto y cobrado contra el efectivo recibido; regresa al inventario lo no entregado.
 (function () {
   const { esc } = window.UI;
-  const { fmt } = window.BANCOS, { montar } = window.DR;
+  const { fmt } = window.BANCOS, { montar, paginarFilas, altoFijo } = window.DR;
   const D = window.DR;
   const { num, r2, cant, kpi, horaGt, err, aviso, empresaDe, leerTodo, falta, conGps, pt, km, col, salida, marcaViaje, base, diaDe } = D;
   window.PANTALLAS = window.PANTALLAS || {};
@@ -23,24 +23,6 @@
   }
   async function rutasDe(ctx) { const { data } = await ctx.sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'); return data || []; }
   const docFactura = (f) => `FACT ${[f.serie, f.numero].filter((x) => x != null && x !== '').join('-')}`;
-
-  // Filas de la misma altura: se muestran las que caben y el resto pasa a otra página. pag null: la página donde está la fila «ver».
-  function paginarFilas(caja, pie, cual, pag, ver) {
-    const fs = [...caja.children]; fs.forEach((f) => { f.hidden = false; }); pie.hidden = true;
-    if (caja.scrollHeight <= caja.clientHeight + 1) return pag == null ? null : 0;
-    pie.hidden = false; const alto = fs.length > 1 ? fs[1].offsetTop - fs[0].offsetTop : fs[0].offsetHeight, c = Math.max(1, Math.floor((caja.clientHeight + alto - fs[0].offsetHeight) / alto)), n = Math.ceil(fs.length / c);
-    if (pag == null) pag = Math.floor(Math.max(0, ver) / c); pag = Math.max(0, Math.min(pag, n - 1));
-    fs.forEach((f, i) => { f.hidden = Math.floor(i / c) !== pag; });
-    pie.innerHTML = `<span>${pag * c + 1}–${Math.min(fs.length, (pag + 1) * c)} de ${fs.length}</span>${[[-1, 'left', 'Página anterior', pag > 0], [1, 'right', 'Página siguiente', pag < n - 1]].map(([d, i, tx, ok]) => `<button type="button" class="icono-boton" data-pag="${cual}:${d}" ${ok ? '' : 'disabled'} aria-label="${tx}"><i class="ti ti-chevron-${i}" aria-hidden="true"></i></button>`).join('')}`;
-    return pag;
-  }
-  // En teléfono y tableta la pantalla ocupa justo el alto libre; en computadora ya lo da el espacio de trabajo.
-  function altoFijo(el) {
-    el.style.height = '';
-    if (!matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none)').matches) return;
-    const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1, vis = el.closest('.vista');
-    el.style.height = `${Math.max(440, Math.floor((innerHeight - r.top - scrollY - (vis?.scrollTop || 0)) / z - (parseFloat(getComputedStyle(vis || document.body).paddingBottom) || 0) - 14))}px`;
-  }
 
   // ===================== Planificación del día =====================
   // Viajes del día a la izquierda; a la derecha, los datos del viaje, su resumen, sus paradas y la parada elegida. En el teléfono, por secciones.

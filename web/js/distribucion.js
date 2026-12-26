@@ -153,19 +153,37 @@
   async function sinRuta(ctx) {
     try { return new Set((await leerTodo(() => ctx.sb.from('clientes').select('id').eq('localidad_id', ctx.sel.loc).eq('aplica_ruta', false).order('id'))).map((c) => c.id)); } catch (_) { return new Set(); }
   }
-  window.DR = { sinRuta, montar, num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
+  // Filas (o tarjetas en columnas) de la misma altura: se muestran las que caben y el resto pasa a otra página. pag null: la página donde está la fila «ver».
+  function paginarFilas(caja, pie, cual, pag, ver) {
+    const fs = [...caja.children]; fs.forEach((f) => { f.hidden = false; }); pie.hidden = true;
+    if (caja.scrollHeight <= caja.clientHeight + 1) return pag == null ? null : 0;
+    pie.hidden = false; const col = fs.filter((f) => f.offsetTop === fs[0].offsetTop).length, alto = fs[col] ? fs[col].offsetTop - fs[0].offsetTop : fs[0].offsetHeight, c = col * Math.max(1, Math.floor((caja.clientHeight + alto - fs[0].offsetHeight) / alto)), n = Math.ceil(fs.length / c);
+    if (pag == null) pag = Math.floor(Math.max(0, ver) / c); pag = Math.max(0, Math.min(pag, n - 1));
+    fs.forEach((f, i) => { f.hidden = Math.floor(i / c) !== pag; });
+    pie.innerHTML = `<span>${pag * c + 1}–${Math.min(fs.length, (pag + 1) * c)} de ${fs.length}</span>${[[-1, 'left', 'Página anterior', pag > 0], [1, 'right', 'Página siguiente', pag < n - 1]].map(([d, i, tx, ok]) => `<button type="button" class="icono-boton" data-pag="${cual}:${d}" ${ok ? '' : 'disabled'} aria-label="${tx}"><i class="ti ti-chevron-${i}" aria-hidden="true"></i></button>`).join('')}`;
+    return pag;
+  }
+  // En teléfono y tableta la pantalla ocupa justo el alto libre; en computadora ya lo da el espacio de trabajo.
+  function altoFijo(el) {
+    el.style.height = '';
+    if (!matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none)').matches) return;
+    const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1, vis = el.closest('.vista');
+    el.style.height = `${Math.max(440, Math.floor((innerHeight - r.top - scrollY - (vis?.scrollTop || 0)) / z - (parseFloat(getComputedStyle(vis || document.body).paddingBottom) || 0) - 14))}px`;
+  }
+  window.DR = { paginarFilas, altoFijo, sinRuta, montar, num, r2, cant, kpi, hoy, horaGt, err, aviso, empresaDe, leerTodo, falta, km, kmCalle, conGps, pt, largo, optimizar, minutos, horas, leaflet, mapa, marcador, ubicacion, DIAS, diaDe, col, salida, marcaViaje, ESTADO_VIAJE, base, GUATE };
 
   // ---------------- Catálogo genérico: lista + ficha ----------------
   // op: { titulo, icono, tabla, ayuda, orden, campos: [{ k, t, tipo, req, max, opciones(B, x), ancho, def, ayuda }], columnas: [[titulo, fn(x, B)]],
-  //       mapa: true pone extraFicha (el mapa) debajo de la lista, más grande que dentro de la ficha.
+  //       Sin bloques, se presenta en paletas: tarjeta(x, B) da [segunda línea, dato a la derecha]; grupos: [{ k, t, icono, color, de: [tipos] }] filtran con un clic y, con tablero: true, van uno por columna;
+  //       todos: nombre del filtro que muestra todo; mapa: true pone el mapa (extraFicha) en su propia paleta con los campos de la sección que lleva mapa: true.
   //       bloques: true pone la lista arriba a todo lo ancho y la ficha debajo: franja con los datos clave (resumen(x)) y los botones, y las secciones en 3 columnas (cols: 2 campos por fila, ancho: 2 columnas); con mapa, este va en la tercera columna.
   //       script: { n, campo } oculta los campos con n: true mientras falte ese script; tipo 'multi': varias casillas (columna de arreglo).
   //       buscar(x, B), nuevo(B), antes(datos, B) (valida/ajusta), extraFicha(x, B, ed), alPintar(ctx, x, B), acciones(x, B, ed) }
   function catalogo(cont, op) {
-    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: `bk-movimientos bm-solo cx-rep ${op.bloques ? 'dr-bloq' : 'dr-cat'}`, grupo: 'Distribución y Rutas · Catálogos' });
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: `bk-movimientos bm-solo cx-rep ${op.bloques ? 'dr-bloq' : 'dr-plan dr-pal'}`, grupo: 'Distribución y Rutas · Catálogos' });
     const { sb } = ctx;
-    const f = { buscar: '', estado: 'ACTIVOS' };
-    let filas = [], B = null, actual = null, nuevo = false, sinScript = false;
+    const f = { buscar: '', estado: 'ACTIVOS', grupo: '' };
+    let filas = [], B = null, actual = null, nuevo = false, sinScript = false, paso = 'lista', pags = {}, cambios = false;
     const ed = () => ctx.admin || (op.editaUsuario && window.FIN.perfil());
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -177,11 +195,11 @@
       try {
         B = await base(ctx);
         filas = await leerTodo(() => sb.from(op.tabla).select(op.select || '*').eq('localidad_id', ctx.sel.loc).order(op.orden || 'codigo'));
-        if (op.alCargar) await op.alCargar(ctx);
+        if (op.alCargar) await op.alCargar(ctx, filas);
         if (op.script) sinScript = !!(await sb.from(op.tabla).select(op.script.campo).limit(1)).error;
       } catch (e) { return falta(ctx, e, op.falta); }
       actual = filas.find((x) => x.id === id) || null;
-      if (op.bloques && !actual && !nuevo) actual = visibles()[0] || null;
+      if (!actual && !nuevo) { const ls = visibles(); actual = (op.tablero && op.grupos.map((g) => ls.find((y) => g.de.includes(y.tipo))).find(Boolean)) || ls[0] || null; }
       // Sin registros: abre de una vez la ficha nueva con lo sugerido (p. ej. la ciudad de Guatemala).
       if (op.sugerirVacio && ed()) nuevo = !filas.length;
       pintar();
@@ -204,33 +222,81 @@
     }
     const campo = (c, x) => (c.n && sinScript ? '' : c.tipo === 'multi' ? `<div class="campo ${c.ancho || ''}" role="group" aria-label="${c.t}"><span>${c.t}</span>${control(c, x)}</div>` : campoUno(c, x));
     const campoUno = (c, x) => `<label class="campo ${c.ancho || ''}${c.tipo === 'check' ? ' pc-check' : ''}"${c.ayuda && op.secciones ? ` title="${esc(c.ayuda)}"` : ''}>${c.tipo === 'check' ? `${control(c, x)} ${c.t}` : `<span>${c.t}${c.req ? ' *' : ''}</span>${control(c, x)}`}${c.ayuda && !op.secciones ? `<small class="tk-tenue">${c.ayuda}</small>` : ''}</label>`;
+    // Catálogos en paletas: los registros en tarjetas (por grupo, si los hay), el mapa si lleva y la ficha; todo a la vista, sin desplazar. En el teléfono, por secciones.
+    const enGrupo = (x) => { const g = op.grupos?.find((y) => y.k === f.grupo); return !g || g.de.includes(x.tipo); };
+    function pintarPaletas() {
+      const x = nuevo ? (op.nuevo ? op.nuevo(B, filas) : {}) : actual, puede = ed(); cambios = false;
+      const secs = (op.secciones || []).filter((g) => !g.mapa), delMapa = (op.secciones || []).find((g) => g.mapa);
+      const pasos = [['lista', 'Lista', 'ti-list'], ...(secs.length ? secs.map((g, i) => [`s${i}`, g.corto, g.icono]) : [['s0', 'Ficha', 'ti-edit']]), ...(op.mapa ? [['mapa', 'Mapa', 'ti-map-2']] : [])];
+      if (!x) paso = 'lista';
+      const grupo = (g, i, dentro) => `<section class="dct-sec" data-p="s${i}"><h4><i class="ti ${g.icono}" aria-hidden="true"></i> ${g.t}</h4><div class="dct-g4">${dentro}</div></section>`;
+      ctx.pDet.innerHTML = `<div class="den dct${op.mapa ? ' dct-m' : ''}" data-ver="${paso}">
+        <nav class="den-pasos" style="--n:${pasos.length}" aria-label="Secciones del catálogo">${pasos.map(([k, t, ic]) => `<button type="button" data-paso="${k}" aria-current="${k === paso ? 'step' : 'false'}" ${x || k === 'lista' ? '' : 'disabled'}><i class="ti ${ic}" aria-hidden="true"></i><span>${t}</span></button>`).join('')}</nav>
+        <section class="den-p dct-lista">${op.mapa ? '' : `<p class="dct-guia"><i class="ti ti-info-circle" aria-hidden="true"></i><span>${op.ayuda}</span></p>`}
+          <div class="dct-chips" role="group" aria-label="Filtrar por tipo"></div><div class="dct-reg"></div></section>
+        ${x ? `<form class="dr-ficha dct-ficha" novalidate>
+          ${op.mapa ? `<section class="den-p dct-mapa" data-p="mapa"><h3 class="den-h"><i class="ti ti-map-2" aria-hidden="true"></i> Ubicación en el mapa <i class="ti ti-info-circle dct-i" role="img" tabindex="0" aria-label="${esc(op.ayuda)}" title="${esc(op.ayuda)}"></i></h3>
+            <div class="dct-g4">${delMapa.campos.map((k) => campo(op.campos.find((c) => c.k === k), x)).join('')}</div><div class="dct-lienzo">${op.extraFicha(x, B, puede, nuevo)}</div></section>` : ''}
+          <section class="den-p dct-datos"><header class="den-quien"><b><i class="ti ${op.icono}" aria-hidden="true"></i></b><span><strong>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(x.nombre)}</strong><small>${nuevo ? 'Llena los datos y guarda' : esc(x.codigo)}</small></span>${nuevo ? '' : `<span class="dr-chip${activo(x) ? '' : ' dr-chip-inactivo'}">${activo(x) ? 'ACTIVO' : 'INACTIVO'}</span>`}</header>
+            ${secs.length ? secs.map((g, i) => grupo(g, i, g.campos.map((k) => campo(op.campos.find((c) => c.k === k), x)).join(''))).join('') : `<div class="dct-campos" data-p="s0">${op.campos.map((c) => campo(c, x)).join('')}</div>`}
+            <p class="modal-error tk-error" role="alert"></p>
+            ${puede ? `<div class="dct-acc">${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : '<button type="button" class="boton secundario-sm" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>'}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}</section></form>`
+        : `<section class="den-p den-nada"><p class="ck-elige"><i class="ti ${op.icono}" aria-hidden="true"></i> Elige un registro de la lista${puede ? ' o crea uno nuevo' : ''}.</p></section>`}
+      </div>`;
+      pintarLista();
+      if (op.alPintar && x) op.alPintar(ctx, x, B, puede, nuevo);
+      if (op.cascada) op.cascada(ctx.pDet.querySelector('.dr-ficha'), B, x);
+    }
+    function pintarLista() {
+      const caja = ctx.pDet.querySelector('.dct-reg'); if (!caja) return;
+      const ls = visibles(), gs = op.grupos || [], de = (g) => ls.filter((y) => g.de.includes(y.tipo)), ver = op.tablero && !f.grupo ? gs.flatMap(de) : ls.filter(enGrupo);
+      const color = (y) => gs.find((g) => g.de.includes(y.tipo))?.color;
+      ctx.pDet.querySelector('.dct-chips').innerHTML = [{ k: '', t: op.todos, n: ls.length }, ...gs.map((g) => ({ ...g, n: de(g).length }))].map((g) => `<button type="button" data-grupo="${g.k}" aria-pressed="${g.k === f.grupo}" style="--c:${g.color || 'var(--acento)'}"><span>${g.t}</span><b>${g.n}</b></button>`).join('');
+      const tarjeta = (y) => { const [sub, der] = op.tarjeta(y, B); return `<button type="button" class="den-par dct-t${activo(y) ? '' : ' dr-inactivo'}" data-id="${y.id}" style="--c:${esc(y.color || color(y) || '')}" title="${esc([`${y.codigo} · ${y.nombre}`, sub].filter(Boolean).join('\n'))}" ${y.id === actual?.id && !nuevo ? 'aria-current="true"' : ''}><b>${esc(y.codigo)}</b><span><span class="den-nom">${esc(y.nombre)}</span><small>${esc(sub)}</small></span>${der ? `<em>${esc(der)}</em>` : ''}</button>`; };
+      const bloque = (k, xs) => `<div class="den-lista">${xs.map(tarjeta).join('')}</div><div class="af3-pg" data-pie="${k}" hidden></div>`;
+      const tablero = op.tablero && !f.grupo && ver.length && !matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px)').matches;
+      caja.classList.toggle('dct-tab', !!tablero);
+      caja.innerHTML = tablero ? gs.map((g) => `<section class="dct-col" style="--c:${g.color}"><h4><i class="ti ${g.icono}" aria-hidden="true"></i> ${g.t}</h4>${bloque(g.k, de(g))}</section>`).join('')
+        : ver.length ? `<section class="dct-col">${bloque('T', ver)}</section>` : `<p class="ck-elige">${filas.length ? 'Ninguno con ese filtro.' : (nuevo && op.sugerirVacio) || 'Aún no hay registros: crea el primero con «Nuevo».'}</p>`;
+      acomodar();
+    }
+    function acomodar() {
+      const el = ctx.pDet.querySelector('.dct'); if (!el) return;
+      altoFijo(el);
+      el.querySelectorAll('.dct-col').forEach((c) => {
+        const l = c.querySelector('.den-lista'), pie = c.querySelector('[data-pie]'); if (!l.clientHeight || !l.children.length) return;
+        pags[pie.dataset.pie] = paginarFilas(l, pie, pie.dataset.pie, pags[pie.dataset.pie] ?? null, [...l.children].findIndex((b) => b.hasAttribute('aria-current')));
+      });
+    }
+    function irPaso(k) { const el = ctx.pDet.querySelector('.dct'); if (!el) return; paso = k; el.dataset.ver = k; el.querySelectorAll('[data-paso]').forEach((b) => b.setAttribute('aria-current', b.dataset.paso === k ? 'step' : 'false')); acomodar(); if (k === 'mapa') { el.querySelector('.dr-mapa-ficha')?._mapa?.invalidateSize(); op.alVerMapa?.(); } }
+    const descartar = () => !cambios || confirm('Hay cambios sin guardar. ¿Descartarlos?');
     function pintar() {
+      if (!op.bloques) return pintarPaletas();
       const ls = visibles(), x = nuevo ? (op.nuevo ? op.nuevo(B, filas) : {}) : actual;
-      const kpis = op.kpis ? op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('') : '', bk = op.bloques;
+      const kpis = op.kpis ? op.kpis(filas, B).map(([t, v, c]) => kpi(t, v, c)).join('') : '';
       const acciones = !x || !ed() ? '' : `<div class="dr-ficha-acc">${!nuevo && op.quitar !== false ? '<button type="button" class="boton secundario-sm" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar</button>' : ''}${op.acciones && !nuevo ? op.acciones(x, B, ed()) : ''}
               <span class="dr-esp"></span>${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>' : ''}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>`;
       const arriba = ctx.pDet.querySelector('.dr-lista')?.scrollTop || 0;
-      if (bk) ctx.pFil.querySelector('.dr-bloq-k').innerHTML = kpis;
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-cat-c${op.secciones && !bk ? ' dr-cat-secc' : ''}">
-        <p class="pr-guia"${bk && !sinScript ? ' hidden' : ''}><i class="ti ti-info-circle" aria-hidden="true"></i> ${bk ? '' : op.ayuda}${sinScript ? ` <b class="dr-ambar">Falta instalar el script ${op.script.n} para ver todos los datos.</b>` : ''}</p>
-        ${kpis && !bk ? `<div class="ec-kpis">${kpis}</div>` : ''}
+      ctx.pFil.querySelector('.dr-bloq-k').innerHTML = kpis;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-cat-c">
+        <p class="pr-guia"${sinScript ? '' : ' hidden'}><i class="ti ti-info-circle" aria-hidden="true"></i>${sinScript ? ` <b class="dr-ambar">Falta instalar el script ${op.script.n} para ver todos los datos.</b>` : ''}</p>
         <div class="dr-cat-g">
-          ${op.mapa && !bk ? '<div class="dr-izq">' : ''}<div class="pc-lineas cx-tabla iv-tabla pr-tabla dr-lista"><table><thead><tr>${op.columnas.map(([t, , cls]) => `<th${cls === 'num' ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead>
+          <div class="pc-lineas cx-tabla iv-tabla pr-tabla dr-lista"><table><thead><tr>${op.columnas.map(([t, , cls]) => `<th${cls === 'num' ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead>
             <tbody>${ls.map((y) => `<tr data-id="${y.id}" class="dr-fila${y.id === actual?.id && !nuevo ? ' actual' : ''}${activo(y) ? '' : ' dr-inactivo'}">${op.columnas.map(([, fn, cls]) => `<td class="${cls || ''}">${fn(y, B)}</td>`).join('')}</tr>`).join('')
-              || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : nuevo && op.sugerirVacio ? op.sugerirVacio : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>${op.mapa && !bk ? `<div class="dr-izq-mapa">${x ? op.extraFicha(x, B, ed(), nuevo) : ''}</div></div>` : ''}
+              || `<tr><td colspan="${op.columnas.length}" class="tk-vacio">${filas.length ? 'Ninguno con ese filtro.' : nuevo && op.sugerirVacio ? op.sugerirVacio : 'Aún no hay registros: crea el primero con «Nuevo».'}</td></tr>`}</tbody></table></div>
           <form class="dr-ficha" novalidate>${x ? `
-            <div class="cl-banda">${op.secciones ? `<i class="ti ${op.icono}" aria-hidden="true"></i>` : ''}<span>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</span>${op.chip ? op.chip(x) : ''}${bk ? `${nuevo || !op.resumen ? '<span class="dr-esp"></span>' : op.resumen(x, B)}${acciones}` : ''}</div>
-            ${bk ? '<p class="modal-error tk-error" role="alert"></p><div class="dr-bloq-s' + (op.mapa ? ' dr-bloq-cm' : '') + '">' : ''}
+            <div class="cl-banda">${op.secciones ? `<i class="ti ${op.icono}" aria-hidden="true"></i>` : ''}<span>${nuevo ? `Nuevo · ${esc(op.singular)}` : esc(op.titular ? op.titular(x, B) : `${x.codigo} · ${x.nombre}`)}</span>${op.chip ? op.chip(x) : ''}${nuevo || !op.resumen ? '<span class="dr-esp"></span>' : op.resumen(x, B)}${acciones}</div>
+            <p class="modal-error tk-error" role="alert"></p><div class="dr-bloq-s${op.mapa ? ' dr-bloq-cm' : ''}">
             ${op.secciones ? op.secciones.filter((g) => !(g.n && sinScript)).map((g) => `<fieldset class="dr-sec${g.cols === 2 ? ' dr-sec-2' : ''}${g.ancho ? ' dr-sec-a2' : ''}"><legend><i class="ti ${g.icono}" aria-hidden="true"></i> ${g.t}</legend><div class="dr-sec-g">${g.campos.map((k) => (typeof k === 'function' ? k(x, B) : campo(op.campos.find((c) => c.k === k), x))).join('')}</div></fieldset>`).join('')
               : `<div class="dr-campos">${op.campos.map((c) => campo(c, x)).join('')}</div>`}
             ${op.extraFicha && !op.mapa ? op.extraFicha(x, B, ed(), nuevo) : ''}
-            ${bk && op.mapa ? `<fieldset class="dr-sec dr-bloq-mapa"><legend><i class="ti ti-map-2" aria-hidden="true"></i> Ubicación en el mapa</legend>${op.extraFicha(x, B, ed(), nuevo)}</fieldset>` : ''}
-            ${bk ? '</div>' : `<p class="modal-error tk-error" role="alert"></p>${acciones}`}`
+            ${op.mapa ? `<fieldset class="dr-sec dr-bloq-mapa"><legend><i class="ti ti-map-2" aria-hidden="true"></i> Ubicación en el mapa</legend>${op.extraFicha(x, B, ed(), nuevo)}</fieldset>` : ''}
+            </div>`
             : `<p class="ck-elige"><i class="ti ${op.icono}" aria-hidden="true"></i> Elige un registro de la lista${ed() ? ' o crea uno nuevo' : ''}.</p>`}</form>
         </div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont); ajustarCat();
       // En bloques la lista queda donde estaba al elegir otro registro.
-      if (bk) { const l = ctx.pDet.querySelector('.dr-lista'); l.scrollTop = arriba; const a = l.querySelector('tr.actual'); if (a && (a.offsetTop + a.offsetHeight > l.scrollTop + l.clientHeight || a.offsetTop - 28 < l.scrollTop)) l.scrollTop = a.offsetTop - 28; }
+      { const l = ctx.pDet.querySelector('.dr-lista'); l.scrollTop = arriba; const a = l.querySelector('tr.actual'); if (a && (a.offsetTop + a.offsetHeight > l.scrollTop + l.clientHeight || a.offsetTop - 28 < l.scrollTop)) l.scrollTop = a.offsetTop - 28; }
       if (op.alPintar && x) op.alPintar(ctx, x, B, ed(), nuevo);
       if (op.cascada) op.cascada(ctx.pDet.querySelector('.dr-ficha'), B, x);
     }
@@ -240,7 +306,7 @@
       if (innerWidth < 1100) { c.style.height = ''; return; }
       c.style.height = `${Math.max(420, innerHeight - c.getBoundingClientRect().top - 14)}px`;
     }
-    window.addEventListener('resize', () => { if (cont.isConnected) ajustarCat(); });
+    window.addEventListener('resize', () => { if (cont.isConnected) { if (op.bloques) ajustarCat(); else setTimeout(pintarLista); } });
     async function guardar(form) {
       const el = form.elements, error = form.querySelector('.modal-error'); error.textContent = '';
       const d = {};
@@ -252,7 +318,7 @@
         if (c.tipo === 'numero') v = v === '' ? (c.nulo ? null : 0) : Number(v);
         else if (c.tipo === 'select') v = v === '' ? null : (c.texto ? v : Number(v));
         else if (c.tipo !== 'check') v = v === '' ? null : (c.mayus === false || ['fecha', 'hora', 'color'].includes(c.tipo) ? v : v.toUpperCase());
-        if (c.req && (v == null || v === '')) { error.textContent = `Escribe ${c.t.toLowerCase()}.`; i.focus(); return; }
+        if (c.req && (v == null || v === '')) { error.textContent = `Escribe ${c.t.toLowerCase()}.`; if (i.closest('.dct')) irPaso(i.closest('[data-p]').dataset.p); i.focus(); return; }
         d[c.k] = v;
       }
       try { if (op.antes) await op.antes(d, B, actual, nuevo, form); } catch (e) { error.textContent = e.message; return; }
@@ -271,23 +337,33 @@
     }
     cont.addEventListener('change', async (e) => {
       const cambio = ctx.cambioOrgLoc(e);
-      if (cambio === 'org' || cambio === 'loc') { actual = null; nuevo = false; return cargar(); }
-      if (e.target.name === 'estado' && e.target.closest('.bk-filtros')) { f.estado = e.target.value; return pintar(); }
+      if (cambio === 'org' || cambio === 'loc') { actual = null; nuevo = false; pags = {}; return cargar(); }
+      if (e.target.name === 'estado' && e.target.closest('.bk-filtros')) { f.estado = e.target.value; pags = {}; return op.bloques ? pintar() : pintarLista(); }
+      if (e.target.closest('.dct-ficha')) cambios = true;
       if (op.alCambiar) op.alCambiar(e, ctx, B);
     });
-    cont.addEventListener('input', (e) => { if (e.target.name === 'buscar' && e.target.closest('.bk-filtros')) { f.buscar = e.target.value; pintar(); } });
+    cont.addEventListener('input', (e) => { if (e.target.name === 'buscar' && e.target.closest('.bk-filtros')) { f.buscar = e.target.value; if (op.bloques) return pintar(); pags = {}; if (paso !== 'lista') irPaso('lista'); return pintarLista(); } if (e.target.closest('.dct-ficha')) cambios = true; });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.dr-ficha')) { e.preventDefault(); guardar(e.target); } });
     cont.addEventListener('click', async (e) => {
       const tr = e.target.closest('tr.dr-fila'); if (tr) { nuevo = false; actual = filas.find((x) => String(x.id) === tr.dataset.id); return pintar(); }
+      const t = e.target.closest('.dct-t');
+      if (t) {
+        if (String(actual?.id) === t.dataset.id && !nuevo) return irPaso('s0');
+        if (!descartar()) return;
+        nuevo = false; actual = filas.find((x) => String(x.id) === t.dataset.id); paso = 's0'; pintar(); return ctx.pDet.querySelector(`.dct-t[data-id="${actual.id}"]`)?.focus({ preventScroll: true });
+      }
+      const g = e.target.closest('[data-grupo]'); if (g) { f.grupo = g.dataset.grupo; pags = {}; pintarLista(); return ctx.pDet.querySelector(`[data-grupo="${f.grupo}"]`).focus(); }
+      const pg = e.target.closest('[data-pag]'); if (pg) { const [c, d] = pg.dataset.pag.split(':'); pags[c] = (pags[c] || 0) + Number(d); return acomodar(); }
+      const pz = e.target.closest('[data-paso]'); if (pz) return irPaso(pz.dataset.paso);
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
-      if (a === 'nuevo') { nuevo = true; return pintar(); }
-      if (a === 'cancelar') { nuevo = false; return pintar(); }
+      if (a === 'nuevo') { if (!descartar()) return; nuevo = true; paso = 's0'; return pintar(); }
+      if (a === 'cancelar') { nuevo = false; paso = 'lista'; return pintar(); }
       if (a === 'pdf' || a === 'excel') return exportar(a === 'pdf' ? 'PDF' : 'EXCEL');
       if (a === 'quitar') {
         if (!confirm(`¿Eliminar ${op.titular ? op.titular(actual, B) : actual.nombre}? No se puede deshacer.`)) return;
         const { error } = await sb.from(op.tabla).delete().eq('id', actual.id);
         if (error) return aviso(/foreign key|violates/i.test(error.message) ? 'Tiene movimientos: márcalo como inactivo en lugar de eliminarlo.' : err(error));
-        actual = null; aviso('Eliminado'); return cargar();
+        actual = null; paso = 'lista'; aviso('Eliminado'); return cargar();
       }
       if (op.accion) { const r = await op.accion(a, e, { ctx, actual, B, recargar: cargar, pintar }); if (r !== undefined) return r; }
     });
@@ -351,6 +427,7 @@
   }
   window.PANTALLAS['dr-zonas'] = (cont) => catalogo(cont, {
     titulo: 'Zonas y sectores', singular: 'zona', icono: 'ti-map-2', tabla: 'dr_zonas',
+    todos: 'Zonas', tarjeta: (x, B) => [[nomDepto(B, x.departamento_id), nomMuni(B, x.municipio_id), x.zonas].filter(Boolean).join(' · ')],
     ayuda: 'Divide el territorio de distribución por departamento, municipio y zonas (p. ej. Guatemala · Mixco · zonas 1, 4 y 7). Las rutas y los puntos de entrega se agrupan por zona.',
     columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Zona', (x) => `<span class="dr-color" style="--c:${esc(x.color)}"></span>${esc(x.nombre)}`], ['Departamento', (x, B) => esc(nomDepto(B, x.departamento_id))], ['Municipio', (x, B) => esc(nomMuni(B, x.municipio_id))], ['Zonas', (x) => esc(x.zonas || '')]],
     buscar: (x, B) => `${x.codigo} ${x.nombre} ${nomMuni(B, x.municipio_id)} ${x.zonas || ''}`,
@@ -360,7 +437,7 @@
       { k: 'zonas', t: 'Zonas / colonias', max: 120, ph: '1, 4, 7 · Col. El Naranjo', ancho: 'dr-2' }, { k: 'color', t: 'Color en el mapa', tipo: 'color', def: '#2f6fd6' },
       { k: 'observaciones', t: 'Observaciones', tipo: 'area', ancho: 'dr-3' }, { k: 'activo', t: 'Activa', tipo: 'check', def: true }],
     cascada: (form, B) => cascadaGeo(form, B),
-    sugerirVacio: 'Aún no hay zonas. Abajo está la sugerida, Ciudad de Guatemala: ajústala y presiona Guardar, o use «Generar zonas de Guatemala» para crear todos los sectores del departamento.',
+    sugerirVacio: 'Aún no hay zonas. En la ficha está la sugerida, Ciudad de Guatemala: ajústala y presiona Guardar, o use «Generar zonas de Guatemala» para crear todos los sectores del departamento.',
     botones: (ed) => ed ? '<button type="button" class="boton secundario-sm" data-accion="generar-gt" title="Crea los 6 sectores de la capital (22 zonas) y los 16 municipios del departamento de Guatemala"><i class="ti ti-map-pins" aria-hidden="true"></i> Generar zonas de Guatemala</button>' : '',
     accion: async (a, e, { ctx, B, recargar }) => {
       if (a !== 'generar-gt') return undefined;
@@ -390,12 +467,15 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
   }
   window.PANTALLAS['dr-geocercas'] = (cont) => {
     let poli = [], todas = [], redibujar = null;
+    const cuando = (x) => [horario(x.hora_desde, x.hora_hasta), (x.dias || []).map((k) => DIAS.find((y) => y[0] === k)?.[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Siempre';
     catalogo(cont, {
       titulo: 'Geocercas, peajes y restricciones viales', singular: 'geocerca', icono: 'ti-polygon', tabla: 'dr_geocercas', mapa: true, falta: FALTA_632,
       ayuda: 'Áreas del mapa que importan al planificar: zonas rojas o peligrosas, urbanas y rurales, peajes con su tarifa y restricciones viales con su horario. Haz clic en el mapa para ubicar el centro del círculo o marcar cada esquina del polígono.',
-      kpis: (fs) => { todas = fs; const n = (t) => fs.filter((x) => x.tipo === t && x.activo !== false).length; return [['Zonas rojas', n('ZONA ROJA'), n('ZONA ROJA') ? 'ec-alerta' : ''], ['Urbanas y rurales', n('ZONA URBANA') + n('ZONA RURAL')], ['Peajes', n('PEAJE')], ['Restricciones viales', n('RESTRICCIÓN VIAL')]]; },
+      alCargar: (c, fs) => { todas = fs; }, todos: 'Todas',
+      grupos: [{ k: 'ROJA', t: 'Rojas', de: ['ZONA ROJA'] }, { k: 'URBANA', t: 'Urbanas y rurales', de: ['ZONA URBANA', 'ZONA RURAL'] }, { k: 'PEAJE', t: 'Peajes', de: ['PEAJE'] }, { k: 'RESTRICCION', t: 'Restricciones', de: ['RESTRICCIÓN VIAL'] }, { k: 'OTRA', t: 'Otras', de: ['OTRA'] }].map((g) => ({ ...g, color: COLOR_GEO[g.de[0]] })),
+      tarjeta: (x) => [[x.tipo, cuando(x)].join(' · '), num(x.costo_peaje) ? `Q ${fmt.monto(x.costo_peaje)}` : ''],
       columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Nombre', (x) => `<span class="dr-color" style="--c:${esc(x.color)}"></span>${esc(x.nombre)}`], ['Tipo', (x) => esc(x.tipo)],
-        ['Horario', (x) => esc([horario(x.hora_desde, x.hora_hasta), (x.dias || []).map((k) => DIAS.find((y) => y[0] === k)?.[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Siempre')],
+        ['Horario', (x) => esc(cuando(x))],
         ['Tarifa Q', (x) => (num(x.costo_peaje) ? fmt.monto(x.costo_peaje) : ''), 'num']],
       buscar: (x) => `${x.codigo} ${x.nombre} ${x.tipo}`,
       nuevo: (B, fs) => ({ codigo: `G${String(fs.length + 1).padStart(2, '0')}`, tipo: 'ZONA ROJA', forma: 'CÍRCULO', radio_m: 300, color: COLOR_GEO['ZONA ROJA'], activo: true }),
@@ -408,9 +488,9 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
         { k: 'vehiculos', t: 'Vehículos a los que aplica (ninguno: todos)', tipo: 'multi', texto: true, ancho: 'dr-4', opciones: () => TIPOS_VEH.map((x) => [x, x]) },
         { k: 'forma', t: 'Forma', tipo: 'select', texto: true, vacio: false, opciones: () => ['CÍRCULO', 'POLÍGONO'].map((x) => [x, x]) }, { k: 'radio_m', t: 'Radio (metros)', tipo: 'numero', def: 300 },
         { k: 'latitud', t: 'Latitud', tipo: 'numero', nulo: true }, { k: 'longitud', t: 'Longitud', tipo: 'numero', nulo: true }],
-      secciones: [{ t: 'Identificación', icono: 'ti-polygon', campos: ['codigo', 'nombre', 'tipo', 'costo_peaje', 'zona_id', 'color', 'activo'] },
-        { t: 'Cuándo y a quién aplica', icono: 'ti-calendar-time', campos: ['hora_desde', 'hora_hasta', 'observaciones', 'dias', 'vehiculos'] },
-        { t: 'Ubicación', icono: 'ti-map', campos: ['forma', 'radio_m', 'latitud', 'longitud'] }],
+      secciones: [{ t: 'Identificación', corto: 'Datos', icono: 'ti-polygon', campos: ['codigo', 'nombre', 'tipo', 'costo_peaje', 'zona_id', 'color', 'activo'] },
+        { t: 'Cuándo y a quién aplica', corto: 'Aplica', icono: 'ti-calendar-time', campos: ['hora_desde', 'hora_hasta', 'observaciones', 'dias', 'vehiculos'] },
+        { t: 'Ubicación', mapa: true, icono: 'ti-map', campos: ['forma', 'radio_m', 'latitud', 'longitud'] }],
       extraFicha: (x, B, ed) => `<div class="dr-geo">${ed ? '<button type="button" class="boton secundario-sm" data-accion="deshacer"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Quitar último punto</button><button type="button" class="boton secundario-sm" data-accion="borrar"><i class="ti ti-eraser" aria-hidden="true"></i> Borrar figura</button>' : ''}<span class="dr-geo-info tk-tenue" role="status"></span></div><div class="dr-mapa dr-mapa-ficha"></div>`,
       antes: (d) => {
         parHoras(d, 'hora_desde', 'hora_hasta', 'Horario');
@@ -449,6 +529,8 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
           });
         } catch (e) { el.innerHTML = `<p class="tk-tenue">${esc(e.message)}</p>`; }
       },
+      // En el teléfono el mapa nace oculto: al mostrarlo se vuelve a encuadrar la figura.
+      alVerMapa: () => redibujar?.(true),
       alCambiar: (e) => {
         const f = e.target.closest('.dr-ficha'); if (!f) return;
         if (e.target.name === 'tipo' && Object.values(COLOR_GEO).includes(f.elements.color.value)) f.elements.color.value = COLOR_GEO[e.target.value];
@@ -475,7 +557,9 @@ No están en el catálogo de municipios: ${faltan.join(', ')}.` : ''}
   window.PANTALLAS['dr-motivos'] = (cont) => catalogo(cont, {
     titulo: 'Incidencias y motivos', singular: 'motivo', icono: 'ti-alert-triangle', tabla: 'dr_motivos', falta: FALTA_632,
     ayuda: 'Códigos estándar de lo que sale mal. Los de <b>entrega fallida</b> y <b>devolución</b> se eligen en «Entregas (celular)»; los de <b>retraso</b> y <b>desvío</b>, al agregar un incidente en «Tiempos de recorrido».',
-    kpis: (fs) => TIPOS_MOT.map(([k, t]) => [t, fs.filter((x) => x.tipo === k && x.activo !== false).length]),
+    todos: 'Todos', tablero: true,
+    grupos: TIPOS_MOT.map(([k, t], i) => ({ k, t, de: [k], icono: ['ti-package-off', 'ti-arrow-back-up', 'ti-clock-exclamation', 'ti-route-off'][i], color: ['#b42318', '#7c3aed', '#b45309', '#1f5fa8'][i] })),
+    tarjeta: (x) => [[`Responsable: ${String(x.responsable || '').toLowerCase()}`, x.descripcion].filter(Boolean).join(' · ')],
     columnas: [['Código', (x) => esc(x.codigo), 'fuerte'], ['Motivo', (x) => esc(x.nombre)], ['Tipo', (x) => esc(x.tipo)], ['Responsable', (x) => esc(x.responsable)], ['Descripción', (x) => esc(x.descripcion || '')]],
     buscar: (x) => `${x.codigo} ${x.nombre} ${x.tipo} ${x.responsable}`,
     nuevo: () => ({ tipo: 'ENTREGA FALLIDA', responsable: 'EXTERNO', activo: true }),
