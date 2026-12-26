@@ -22,6 +22,7 @@
     .v { margin: 0 0 14px; padding: 14px 16px; border: 1px solid #b9c4d4; border-radius: 14px; background: #fff; } .v b { display: block; font-size: 17px; } .v p { margin: 4px 0 12px; font-size: 14px; color: #55637a; } .v button { width: 100%; min-height: 56px; font-size: 17px; border-radius: 14px; }
     .v.on { background: #e3f5ed; border-color: #1f9d74; } .v.on b { color: #14573f; } .v.on b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #1f9d74; } .v.on p { color: #14573f; } .v.on button { background: #fff; color: #8d1f1f; border: 1px solid #8d1f1f; min-height: 48px; }
     .v.esp { background: #fdf3de; border-color: #ecd49b; } .v.esp b, .v.esp p { color: #6e4a08; } .v.esp b::before { background: #b7791f; }
+    .m h2 { margin: 0 0 4px; } .m { margin: 0 0 14px; padding: 12px 16px 4px; border: 1px solid #d9e0ea; border-radius: 14px; background: #fff; } .m li { font-size: 16px; } .m li b { white-space: nowrap; } .m li div { min-width: 0; overflow-wrap: anywhere; } .m li.eme { color: #8d1f1f; font-weight: 600; }
     .n { font-size: 13px; color: #55637a; margin-top: 22px; }
   </style>
 </head>
@@ -33,6 +34,7 @@
       <button type="button" data-tipo="ENTRADA">Marcar entrada</button>
       <button type="button" data-tipo="SALIDA" class="sal">Marcar salida</button>
     </div>
+    <section id="mensajes" class="m" hidden><h2>Mensajes de la oficina</h2><ul id="m-lista"></ul></section>
     <section id="viaje" class="v" hidden>
       <b id="v-tit"></b><p id="v-txt" role="status"></p>
       <button type="button" id="v-boton">Compartir mi ubicación</button>
@@ -50,6 +52,7 @@
   </main>
   <script src="js/config.js"></script>
   <script src="js/ubicar.js?v=20261224za"></script>
-  <script src="js/marcaje.js?v=20261225l"></script>
+  <script src="js/mensajes_piloto.js?v=20261226c"></script>
+  <script src="js/marcaje.js?v=20261226c"></script>
 </body>
 </html>

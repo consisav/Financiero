@@ -17,8 +17,18 @@
     if (!d?.ok) { $('sub').textContent = 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; $('botones').hidden = $('aviso').hidden = $('nota').hidden = $('hoy').hidden = true; verViaje(null, false); return; }
     $('nombre').textContent = `Hola, ${d.nombre}`; $('sub').textContent = `Celular terminado en ${d.celular}`;
     $('botones').hidden = $('aviso').hidden = $('nota').hidden = false; $('hoy').hidden = !d.marcajes.length; verViaje(d.viaje);
-    dibujar(d.marcajes);
+    dibujar(d.marcajes); recibirMensajes();
     $('lista').replaceChildren(...d.marcajes.map((m) => { const li = document.createElement('li'); li.append(nodo('b', hora(m.en)), nodo('span', m.cliente || 'Sin ruta'), nodo('span', `${tipoDe(m)}${T[m.resultado]?.[0] || m.resultado}${m.distancia != null ? ` · ${metros(m.distancia)}` : ''}`)); return li; }));
+  }
+  // Mensajes de la oficina (script 645): aparecen encima de esta página y quedan aquí para leerlos de nuevo.
+  let buzon = null;
+  function recibirMensajes() {
+    if (buzon) return;
+    buzon = window.MENSAJES_PILOTO({
+      leer: async () => { const d = await llamar('dr_marcaje_mensajes', { p_token: clave }); if (!d?.ok) { buzon = null; $('mensajes').hidden = true; } return d?.ok ? d.mensajes : null; },
+      responder: (id, r) => llamar('dr_marcaje_mensaje_leido', { p_token: clave, p_id: id, p_respuesta: r }),
+      alLeer: (ms) => { const l = ms.filter((m) => m.leido).slice(0, 5); $('mensajes').hidden = !l.length; $('m-lista').replaceChildren(...l.map((m) => { const li = document.createElement('li'); if (m.prioridad === 'EMERGENCIA') li.className = 'eme'; li.append(nodo('b', hora(m.en)), nodo('div', m.texto)); return li; })); },
+    });
   }
   // Mapa con los marcajes de hoy; el último queda al centro con su hora.
   const COLOR = { ok: '#1f9d74', mal: '#c92a2a', av: '#b7791f' };
