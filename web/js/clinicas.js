@@ -43,7 +43,7 @@
     const n = c.columnas.length;
     const celda = (v, x) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${v < 0 ? ' pc-rojo' : ''}">${x.tipo === 'monto' ? fmt.monto(v) : x.tipo === 'porcentaje' ? `${(v * 100).toFixed(1)} %` : v.toLocaleString('es-GT', { maximumFractionDigits: 2 })}</td>` : String(v).startsWith('¤') ? `<td>${marca(String(v).slice(1))}</td>` : `<td>${esc(String(v))}</td>`);
     const gs = graficas ? (c.graficas || []).filter(Boolean) : [];
-    return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}${c.acciones ? '<th></th>' : ''}</tr></thead>
+    return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla${gs.length && c.filas.length ? ' sal-dos' : ''}"><table><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}${c.acciones ? '<th></th>' : ''}</tr></thead>
       <tbody>${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n + (c.acciones ? 1 : 0)}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'grupo' ? 'pr-g' : ''}${r.resaltar ? ' pr-alerta' : ''}" ${r.attr || ''}>${c.columnas.map((x, i) => celda(r.valores[i], x)).join('')}${c.acciones ? `<td class="cli-acc">${r.acciones || ''}</td>` : ''}</tr>`)).join('') : `<tr><td colspan="${n + (c.acciones ? 1 : 0)}" class="tk-vacio">${esc(c.vacio || 'Sin información.')}</td></tr>`}</tbody></table>
       ${gs.length && c.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
   }
@@ -965,7 +965,7 @@
         const esp = at.map((c) => minutos(c.llegada, c.inicio_consulta)).filter((x) => x != null), dur = at.map((c) => minutos(c.inicio_consulta, c.fin_consulta)).filter((x) => x != null);
         const ing = sum(D.lineas.filter((l) => l.medico_id === id).map((l) => num(l.total) + num(l.reconocido)));
         return { valores: [nomMed(B, id), cs.length, at.length, no.length, ca.length, cs.length ? no.length / cs.length : 0, esp.length ? Math.round(sum(esp) / esp.length) : '', dur.length ? Math.round(sum(dur) / dur.length) : '', r2(ing), at.length ? r2(ing / at.length) : 0], resaltar: cs.length && no.length / cs.length > 0.15 }; }).sort((a, b) => b.valores[2] - a.valores[2]);
-      const T = (i) => sum(filas.map((r) => num(r.valores[i])));
+      const T = (i) => sum(filas.filter((r) => r.tipo !== 'total').map((r) => num(r.valores[i])));
       filas.push({ valores: ['Total', T(1), T(2), T(3), T(4), T(1) ? T(3) / T(1) : 0, '', '', r2(T(8)), T(2) ? r2(T(8) / T(2)) : 0], tipo: 'total' });
       return { kpis: [['Citas', T(1)], ['Atendidas', T(2), 'ec-fin'], ['Ausentismo', T(1) ? `${((T(3) / T(1)) * 100).toFixed(1)} %` : '—', T(1) && T(3) / T(1) > 0.15 ? 'ec-alerta' : ''], ['Ingreso por consulta', T(2) ? q(T(8) / T(2)) : '—']],
         columnas: [col('Médico', 'texto', 26), col('Citas', 'numero', 7), col('Atendidas', 'numero', 8), col('No asistió', 'numero', 8), col('Canceladas', 'numero', 8), col('Ausentismo', 'porcentaje', 9), col('Espera (min)', 'numero', 9), col('Duración (min)', 'numero', 9), col('Ingresos Q', 'monto', 13), col('Por consulta Q', 'monto', 12)], filas,

@@ -30,8 +30,8 @@
   function tabla(c, graficas = true) {
     const n = c.columnas.length + (c.acciones ? 1 : 0);
     const gs = graficas ? (c.graficas || []).filter(Boolean) : [];
-    return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}${c.acciones ? '<th></th>' : ''}</tr></thead><tbody>
-      ${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : r.tipo === 'subtotal' ? 'pr-s' : ''}${r.resaltar ? ' pr-alerta' : ''}">${c.columnas.map((x, i) => (x.tipo === 'porcentaje' && typeof r.valores[i] === 'number' ? `<td class="num">${(r.valores[i] * 100).toFixed(1)} %</td>` : S().celda(r.valores[i], x))).join('')}${c.acciones ? `<td class="cli-acc">${r.acciones || ''}</td>` : ''}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información en el período.')}</td></tr>`}</tbody></table>
+    return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla${gs.length && c.filas.length ? ' sal-dos' : ''}"><table><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' && !x.derecha ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}${c.acciones ? '<th></th>' : ''}</tr></thead><tbody>
+      ${c.filas.length ? c.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : r.tipo === 'subtotal' ? 'pr-s' : ''}${r.resaltar ? ' pr-alerta' : ''}">${c.columnas.map((x, i) => (x.tipo === 'porcentaje' && typeof r.valores[i] === 'number' ? `<td class="num">${(r.valores[i] * 100).toFixed(1)} %</td>` : x.derecha ? `<td class="num">${esc(String(r.valores[i] ?? ''))}</td>` : S().celda(r.valores[i], x))).join('')}${c.acciones ? `<td class="cli-acc">${r.acciones || ''}</td>` : ''}</tr>`)).join('') : `<tr><td colspan="${n}" class="tk-vacio">${esc(c.vacio || 'Sin información en el período.')}</td></tr>`}</tbody></table>
       ${gs.length && c.filas.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>`;
   }
   function exportar(c, formato, graficas) {
@@ -177,16 +177,18 @@
     ayuda: 'Ingresos del hospital (cargos a cuentas) y de la clínica (cobros) por línea de servicio con su costo directo: costo de inventario de farmacia e insumos y los honorarios médicos que se trasladan al médico. El margen es la contribución de cada línea antes de gastos generales.',
     leer: async (ctx, f) => { const [hc, cl, hh, ch] = await Promise.all([S().leerTodo(() => sb(ctx).from('hos_cargos').select('tipo, total, movimiento_id, hos_admisiones!inner(localidad_id, estado)').eq('hos_admisiones.localidad_id', ctx.sel.loc).neq('hos_admisiones.estado', 'ANULADA').gte('fecha', f.desde).lte('fecha', f.hasta).order('id')),
         S().leerTodo(() => sb(ctx).from('cli_cobro_lineas').select('tipo, total, reconocido, movimiento_id, cli_cobros!inner(localidad_id, estado, fecha)').eq('cli_cobros.localidad_id', ctx.sel.loc).eq('cli_cobros.estado', 'PAGADO').gte('cli_cobros.fecha', f.desde).lte('cli_cobros.fecha', f.hasta).order('id')),
-        sb(ctx).from('hos_honorarios').select('bruto, participacion_hospital, estado').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').gte('hasta', f.desde).lte('hasta', f.hasta), sb(ctx).from('cli_honorarios').select('bruto, participacion_clinica, estado').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').gte('hasta', f.desde).lte('hasta', f.hasta)]);
+        sb(ctx).from('hos_honorarios').select('bruto, participacion_hospital, estado').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').gte('hasta', f.desde).lte('hasta', f.hasta), sb(ctx).from('cli_honorarios').select('id, bruto, participacion_clinica, estado').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').gte('hasta', f.desde).lte('hasta', f.hasta)]);
       const ids = [...hc, ...cl].map((c) => c.movimiento_id).filter(Boolean); const mv = []; for (let i = 0; i < ids.length; i += 300) mv.push(...((await sb(ctx).from('inventario_movimientos').select('id, cantidad, costo_unitario').in('id', ids.slice(i, i + 300))).data || []));
-      return { hc, cl, hh: hh.data || [], ch: ch.data || [], mv: new Map(mv.map((m) => [m.id, m])) }; },
+      const hid = (ch.data || []).map((h) => h.id), lh = []; for (let i = 0; i < hid.length; i += 100) lh.push(...(await S().leerTodo(() => sb(ctx).from('cli_cobro_lineas').select('honorario_liq_id, tipo, total, reconocido').in('honorario_liq_id', hid.slice(i, i + 100)).order('id'))));
+      return { hc, cl, lh, hh: hh.data || [], ch: ch.data || [], mv: new Map(mv.map((m) => [m.id, m])) }; },
     construir: (f, B, D) => {
       const m = new Map(); const add = (origen, t, v, c) => { const k = `${origen}|${GRUPO(t)}`; const a = m.get(k) || { v: 0, c: 0 }; a.v += v; a.c += c; m.set(k, a); };
       const costo = (id) => { const x = D.mv.get(id); return x ? -num(x.cantidad) * num(x.costo_unitario) : 0; };
       D.hc.forEach((c) => add('Hospital', c.tipo, num(c.total), costo(c.movimiento_id) + (c.tipo === 'HONORARIO' ? num(c.total) : 0)));
       D.cl.filter((l) => l.tipo !== 'PAQUETE').forEach((l) => add('Clínica', l.tipo, num(l.total) + num(l.reconocido), costo(l.movimiento_id)));
-      // Honorarios de la clínica: lo que se liquida al médico (bruto menos participación) es costo de las consultas.
-      const honC = sum(D.ch.map((h) => num(h.bruto) - num(h.participacion_clinica))); if (honC) { const k = 'Clínica|Consultas'; const a = m.get(k) || { v: 0, c: 0 }; a.c += honC; m.set(k, a); }
+      // Honorarios de la clínica: lo que se liquida al médico (bruto menos participación) es costo de los servicios que lo generaron, en proporción a su valor.
+      D.ch.forEach((h) => { const c = num(h.bruto) - num(h.participacion_clinica); if (!c) return; const ls = D.lh.filter((l) => l.honorario_liq_id === h.id), T = sum(ls.map((l) => num(l.total) + num(l.reconocido)));
+        if (T > 0) ls.forEach((l) => add('Clínica', l.tipo, 0, (c * (num(l.total) + num(l.reconocido))) / T)); else add('Clínica', 'CONSULTA', 0, c); });
       // En el hospital la participación sobre honorarios es ingreso propio.
       const partH = sum(D.hh.map((h) => h.participacion_hospital)); if (partH) { const k = 'Hospital|Honorarios médicos'; const a = m.get(k) || { v: 0, c: 0 }; a.c -= partH; m.set(k, a); }
       const filas = []; let org = null;
@@ -208,7 +210,7 @@
         const recl = sum(rs.map((x) => x.monto)), apr = sum(rs.map((x) => x.monto_aprobado ?? x.monto)), pag = sum(rs.map((x) => x.monto_pagado)), glo = sum(D.gl.filter((g) => g.aseguradora_id === id).map((g) => g.monto)) + sum(D.cr.filter((x) => x.aseguradora_id === id).map((x) => x.glosa));
         const pend = rs.filter((x) => !['PAGADO', 'RECHAZADO'].includes(x.estado)), saldo = (x) => num(x.monto_aprobado ?? x.monto) - num(x.monto_pagado); const ant = (a, b) => sum(pend.filter((x) => diasEntre(x.fecha, hoy()) >= a && diasEntre(x.fecha, hoy()) <= b).map(saldo));
         return { valores: [S().nom(B.aseguradoras, id) || 'Sin aseguradora', rs.length, r2(recl), r2(apr), r2(pag), r2(glo), recl ? glo / recl : 0, r2(ant(0, 30)), r2(ant(31, 60)), r2(ant(61, 90)), r2(ant(91, 99999)), r2(sum(pend.map(saldo)))], resaltar: ant(91, 99999) > 0 }; }).sort((a, b) => b.valores[11] - a.valores[11]);
-      const T = (i) => r2(sum(filas.map((r) => r.valores[i])));
+      const T = (i) => r2(sum(filas.filter((r) => r.tipo !== 'total').map((r) => r.valores[i])));
       filas.push({ valores: ['Total', T(1), T(2), T(3), T(4), T(5), T(2) ? T(5) / T(2) : 0, T(7), T(8), T(9), T(10), T(11)], tipo: 'total' });
       return { kpis: [['Reclamado', q(T(2))], ['Pagado', q(T(4)), 'ec-fin'], ['Glosas', q(T(5)), T(5) ? 'ec-alerta' : ''], ['Saldo pendiente', q(T(11))], ['Facturas a aseguradoras', D.fa.length]],
         columnas: [col('Aseguradora', 'texto', 24), col('Reclamos', 'numero', 7), col('Reclamado', 'monto', 12), col('Aprobado', 'monto', 12), col('Pagado', 'monto', 12), col('Glosas', 'monto', 11), col('% glosa', 'porcentaje', 7), col('0-30', 'monto', 11), col('31-60', 'monto', 11), col('61-90', 'monto', 11), col('> 90', 'monto', 11), col('Saldo', 'monto', 12)], filas,
@@ -220,7 +222,7 @@
     construir: (f, B, X) => {
       const m = new Map(); X.forEach((x) => { const a = m.get(x.medico_id) || { n: 0, bruto: 0, part: 0, base: 0, ret: 0, liq: 0 }; a.n++; a.bruto += num(x.bruto); a.part += num(x.part); a.base += num(x.bruto) - num(x.part); a.ret += num(x.retencion_isr); a.liq += num(x.liquido); m.set(x.medico_id, a); });
       const filas = [...m.entries()].map(([id, a]) => { const me = B.medicos.find((y) => y.id === id) || {}; return { valores: [me.nombre || 'Sin médico', me.nit || '', me.colegiado || '', a.n, r2(a.bruto), r2(a.part), r2(a.base), r2(a.ret), r2(a.liq)], resaltar: !me.nit }; }).sort((a, b) => b.valores[7] - a.valores[7]);
-      const T = (i) => r2(sum(filas.map((r) => r.valores[i])));
+      const T = (i) => r2(sum(filas.filter((r) => r.tipo !== 'total').map((r) => r.valores[i])));
       filas.push({ valores: ['Total', '', '', T(3), T(4), T(5), T(6), T(7), T(8)], tipo: 'total' });
       return { kpis: [['Médicos', m.size], ['Base de retención', q(T(6))], ['ISR retenido', q(T(7)), 'ec-fin'], ['Sin NIT', filas.filter((r) => r.resaltar).length, filas.some((r) => r.resaltar) ? 'ec-alerta' : '']],
         columnas: [col('Médico', 'texto', 28), col('NIT', 'texto', 12), col('Colegiado', 'texto', 10), col('Liquidaciones', 'numero', 9), col('Honorarios Q', 'monto', 13), col('Participación Q', 'monto', 13), col('Base Q', 'monto', 13), col('ISR retenido Q', 'monto', 13), col('Líquido Q', 'monto', 13)], filas, firmas: ['Contador', 'Agente de retención'] };
@@ -262,7 +264,7 @@
       const filas = []; let g = null; I.forEach(([gr, t, v, tp]) => { if (gr !== g) { filas.push({ valores: [gr], tipo: 'grupo' }); g = gr; } filas.push({ valores: [t, tp === 'pct' ? `${(v * 100).toFixed(1)} %` : tp === 'q' ? q(v) : v] }); });
       const ms = meses(f);
       return { kpis: [['Ocupación', D.camas ? pct(diasCama, D.camas * nDias) : '—'], ['Estancia promedio', `${estancia.toFixed(1)} días`], ['Consultas', D.cs.length], ['Ingresos', q(ingH + ingC), 'ec-fin'], ['Cartera aseguradoras', q(cartera), cartera ? 'ec-alerta' : '']],
-        columnas: [col('Indicador', 'texto', 40), col('Valor', 'texto', 18)], filas,
+        columnas: [col('Indicador', 'texto', 40), { ...col('Valor', 'texto', 18), derecha: true }], filas,
         graficas: [G().columnas('Ingresos por mes (Q)', ms.map(mesTxt), [{ nombre: 'Hospital', color: G().COLORES.AZUL, valores: ms.map((m) => sum(D.cg.filter((c) => c.fecha.startsWith(m)).map((c) => c.total))) }, { nombre: 'Clínica', color: G().COLORES.VERDE, valores: ms.map((m) => sum(D.cob.filter((c) => c.fecha.startsWith(m)).map((c) => c.total))) }], (v) => fmt.monto(v)),
           D.camas ? G().columnas('Ocupación por mes (%)', ms.map(mesTxt), [{ nombre: 'Ocupación', color: G().COLORES.NARANJA, valores: ms.map((m) => { const dd = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate(); return r2((D.dc.filter((c) => c.fecha.startsWith(m)).length / (D.camas * dd)) * 100); }) }]) : null] };
     } });

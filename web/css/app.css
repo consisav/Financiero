@@ -11279,3 +11279,12 @@ button.sl-ver:hover .ti, button.sl-ver:focus-visible .ti { opacity: 1; }
 .po-texto h1 { margin: 8px 0 12px; font-size: clamp(28px, 3.1cqw, 50px); line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; } .po-texto h1 .etiqueta { vertical-align: middle; letter-spacing: 0; }
 .po-texto .po-desc { max-width: 25cqw; font-size: clamp(15px, 1.15cqw, 18px); line-height: 1.5; color: #33435a; } .po-texto .po-nota { margin-top: 14px; font-size: 14px; color: #40506a; } .po-texto .boton { margin-top: 20px; }
 @media (max-width: 900px) { .portada { height: auto; min-height: 0; display: flex; flex-direction: column-reverse; background: var(--panel); color: var(--texto); } .po-escena { height: auto; aspect-ratio: 980 / 770; } .portada .po-velo { display: none; } .po-texto { position: static; width: auto; padding: 20px 18px 22px; } .po-marca { display: none; } .po-texto .po-empresa { color: var(--acento); } .po-texto .po-desc { max-width: none; color: var(--suave); } .po-texto .po-nota { color: var(--suave); } }
+
+/* Reportes de Hospital y Clínicas: en pantallas anchas, la tabla y sus gráficas lado a lado, sin bajar la página */
+@media (min-width: 1500px) {
+  .sal-dos { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(490px, 44%); align-items: start; gap: 14px; }
+  .sal-dos > .pr-graficas { position: sticky; top: 0; grid-template-columns: minmax(0, 1fr); border-top: 0; padding-top: 4px; }
+}
+/* Cuenta del paciente: los pagos ocupan solo lo suyo y el detalle de cargos aprovecha el resto */
+.pr-rep .hos-pagos-t + .pr-tabla { flex: 0 1 auto !important; max-height: 30%; }
+@media (max-width: 480px) { .pr-rep .ec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pr-rep .ec-kpi small { white-space: normal; } }

@@ -1,0 +1,204 @@
+-- 640 · Retira de la empresa 1-01 todos los datos de EJEMPLO de Hospital y Clínicas (scripts 637, 638 y 639).
+-- También quita lo que se haya agregado después a los pacientes y cuentas de ejemplo. No toca registros propios: si alguno usa un catálogo
+-- de ejemplo, se detiene y avisa sin borrar nada.
+begin;
+set lock_timeout = '20s';
+
+-- Lista de lo creado por estos scripts: sirve para actualizarlo sin duplicar y para retirarlo completo (script 640).
+create table if not exists public.salud_demo (
+  tabla text not null, clave text not null, registro_id bigint not null, parte text not null, creado_en timestamptz not null default now(),
+  primary key (tabla, clave));
+alter table public.salud_demo enable row level security;
+revoke all on public.salud_demo from anon, authenticated;
+comment on table public.salud_demo is 'Registros de ejemplo de Hospital y Clínicas en 1-01 (scripts 637 a 639); el script 640 los retira y borra esta tabla.';
+
+-- Funciones de esta ejecución (temporales: no quedan en la base).
+create or replace function pg_temp.sd_loc() returns bigint language plpgsql stable as $f$
+declare v bigint;
+begin
+  select l.id into v from public.localidades l join public.organizaciones o on o.id = l.organizacion_id where o.codigo = 1 and l.codigo = '1-01';
+  if v is null then raise exception 'No existe la empresa 1-01.'; end if;
+  return v;
+end; $f$;
+
+create or replace function pg_temp.sd_id(p_tabla text, p_clave text) returns bigint language plpgsql stable as $f$
+declare v bigint;
+begin
+  select registro_id into v from public.salud_demo where tabla = p_tabla and clave = p_clave;
+  if v is null then raise exception 'Falta el registro de ejemplo % / %.', p_tabla, p_clave; end if;
+  return v;
+end; $f$;
+
+-- Día relativo: «hoy-3» o «dh-3» (igual, pero sábado y domingo pasan al día hábil).
+create or replace function pg_temp.sd_dia(p_base text, p_n integer) returns date language sql stable as $f$
+  select case when p_base = 'dh' and p_n <> 0 then
+           case extract(isodow from d)::integer when 6 then d + case when p_n < 0 then -1 else 2 end when 7 then d + case when p_n < 0 then -2 else 1 end else d end
+         else d end
+  from (select (now() at time zone 'America/Guatemala')::date + p_n as d) x
+$f$;
+
+-- Valores: @tabla:clave (ejemplo), @@tabla:código (catálogo base), hoy-3, hoy-3 08:30, ahora-90m, y {hoy-3} dentro de un texto.
+create or replace function pg_temp.sd_valor(p text) returns text language plpgsql stable as $f$
+declare m text[]; v bigint; d date;
+begin
+  if p ~ '^@@' then
+    m := regexp_match(p, '^@@(\w+):(.+)$');
+    execute format('select id from public.%I where localidad_id = $1 and codigo::text = $2', m[1]) into v using pg_temp.sd_loc(), m[2];
+    if v is null then raise exception 'Falta % en el catálogo %.', m[2], m[1]; end if;
+    return v::text;
+  elsif p ~ '^@' then
+    m := regexp_match(p, '^@(\w+):(.+)$');
+    return pg_temp.sd_id(m[1], m[2])::text;
+  elsif p ~ '^(hoy|dh)([+-]\d+)?( \d\d:\d\d)?$' then
+    m := regexp_match(p, '^(hoy|dh)([+-]\d+)?(?: (\d\d:\d\d))?$');
+    d := pg_temp.sd_dia(m[1], coalesce(m[2], '0')::integer);
+    if m[3] is null then return d::text; end if;
+    return ((d + m[3]::time) at time zone 'America/Guatemala')::text;
+  elsif p ~ '^ahora[+-]\d+m$' then
+    return (date_trunc('minute', now()) + (regexp_replace(p, '^ahora|m$', '', 'g'))::integer * interval '1 minute')::text;
+  end if;
+  while p ~ '\{(hoy|dh)[+-]?\d*\}' loop
+    m := regexp_match(p, '\{(hoy|dh)([+-]\d+)?\}');
+    p := replace(p, '{' || m[1] || coalesce(m[2], '') || '}', to_char(pg_temp.sd_dia(m[1], coalesce(m[2], '0')::integer), 'DD/MM/YYYY'));
+  end loop;
+  return p;
+end; $f$;
+
+-- Crea el registro o, si ya existe con esa clave, lo actualiza.
+create or replace function pg_temp.sd_poner(p_parte text, p_tabla text, p_clave text, p_datos jsonb) returns bigint language plpgsql as $f$
+declare v_id bigint; v_loc bigint := pg_temp.sd_loc(); v_org bigint; r record; v jsonb := '{}'; v_cols text; v_n integer;
+begin
+  for r in select key, value from jsonb_each(p_datos) loop
+    if jsonb_typeof(r.value) = 'string' then
+      if r.value #>> '{}' = '+' then
+        execute format('select coalesce(max(%I), 0) + 1 from public.%I where localidad_id = $1', r.key, p_tabla) into v_n using v_loc;
+        v := v || jsonb_build_object(r.key, v_n);
+      else v := v || jsonb_build_object(r.key, pg_temp.sd_valor(r.value #>> '{}')); end if;
+    else v := v || jsonb_build_object(r.key, r.value); end if;
+  end loop;
+  perform set_config('fin.hospital', 'si', true); perform set_config('fin.clinica', 'si', true);
+  if p_tabla = 'inventario_movimientos' then perform set_config('fin.migracion', 'si', true); end if;
+  select registro_id into v_id from public.salud_demo where tabla = p_tabla and clave = p_clave;
+  if v_id is not null then
+    execute format('select id from public.%I where id = $1', p_tabla) into v_id using v_id;
+    if v_id is null then delete from public.salud_demo where tabla = p_tabla and clave = p_clave; end if;
+  end if;
+  if v_id is not null then
+    select string_agg(quote_ident(k), ', ') into v_cols from jsonb_object_keys(v) k where coalesce(p_datos ->> k, '') <> '+';
+    execute format('update public.%1$I t set (%2$s) = (select %2$s from jsonb_populate_record(null::public.%1$I, $1)) where t.id = $2', p_tabla, v_cols) using v, v_id;
+  else
+    if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = p_tabla and column_name = 'localidad_id') then
+      select organizacion_id into v_org from public.localidades where id = v_loc;
+      v := v || jsonb_build_object('organizacion_id', v_org, 'localidad_id', v_loc);
+      if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = p_tabla and column_name = 'numero' and data_type = 'integer') then v := v || '{"numero": 0}'; end if;
+    end if;
+    -- Un día con cierre de caja real no se toca.
+    if p_tabla = 'hos_cierres_caja' then
+      select id into v_id from public.hos_cierres_caja where localidad_id = v_loc and fecha = (v ->> 'fecha')::date;
+      if v_id is not null then insert into public.salud_demo (tabla, clave, registro_id, parte) values ('cierre_real', p_clave, v_id, 'REAL') on conflict do nothing; return v_id; end if;
+    end if;
+    select string_agg(quote_ident(k), ', ') into v_cols from jsonb_object_keys(v) k;
+    execute format('insert into public.%1$I (%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, $1) returning id', p_tabla, v_cols) into v_id using v;
+    insert into public.salud_demo (tabla, clave, registro_id, parte) values (p_tabla, p_clave, v_id, p_parte);
+  end if;
+  perform set_config('fin.hospital', '', true); perform set_config('fin.clinica', '', true); perform set_config('fin.migracion', '', true);
+  return v_id;
+end; $f$;
+
+-- Carga una lista: la primera posición es la clave y las demás van en el orden de las columnas.
+create or replace function pg_temp.sd_cargar(p_parte text, p_tabla text, p_columnas text, p_filas jsonb) returns integer language plpgsql as $f$
+declare f jsonb; n integer := 0; v_cols text[] := string_to_array(p_columnas, ',');
+begin
+  for f in select x from jsonb_array_elements(p_filas) with ordinality t(x, o) order by o loop
+    begin
+      perform pg_temp.sd_poner(p_parte, p_tabla, f ->> 0, (select jsonb_object_agg(c, f -> i::integer) from unnest(v_cols) with ordinality u(c, i)));
+    exception when others then raise exception '% / %: %', p_tabla, f ->> 0, sqlerrm; end;
+    n := n + 1;
+  end loop;
+  return n;
+end; $f$;
+
+-- Quita los movimientos de ejemplo de una parte (HOSPITAL, CLINICA o TODO) y lo que dependa de ellos; los catálogos solo con TODO.
+create or replace function pg_temp.sd_limpiar(p_parte text) returns void language plpgsql as $f$
+declare
+  c_orden constant text[] := array['lab_resultado_lineas', 'lab_resultados', 'img_informes', 'hos_kardex', 'hos_notas', 'hos_ordenes', 'far_devoluciones', 'hos_epicrisis', 'hos_triaje', 'hos_partos', 'hos_defunciones', 'hos_cirugias', 'hos_quirofanos',
+    'med_consentimientos', 'med_glosas', 'med_incobrables', 'med_garantias', 'med_cotizaciones', 'hos_reclamos', 'hos_pagos', 'hos_cargos', 'hos_honorarios', 'hos_cierres_caja', 'hos_citas', 'cli_vacunacion', 'cli_controles', 'cli_documentos', 'cli_ordenes',
+    'cli_recetas', 'cli_consulta_diagnosticos', 'cli_cobro_lineas', 'cli_cobros', 'cli_reclamos', 'cli_cierres_caja', 'cli_honorarios', 'cli_lista_espera', 'cli_consultas', 'cli_citas', 'cli_paquetes_vendidos', 'ceye_ciclo_items', 'ceye_ciclos', 'med_mantenimientos',
+    'hos_admisiones', 'cli_expedientes', 'hos_pacientes'];
+  c_catalogos constant text[] := array['cli_horarios', 'cli_tarifas', 'hos_tarifas', 'med_kit_items', 'med_kits', 'hos_paquetes_qx', 'med_planes', 'med_convenios', 'med_referentes', 'far_formulario', 'hos_personal', 'ceye_paquetes', 'hos_salas', 'lab_perfil_pruebas', 'lab_pruebas',
+    'img_estudios', 'cli_vacunas', 'cli_paquetes', 'cli_plantillas', 'cli_medicamentos', 'cli_servicios', 'cli_consultorios', 'med_procedimientos', 'hos_dietas', 'hos_camas', 'hos_areas', 'hos_servicios', 'hos_aseguradoras', 'hos_medicos', 'hos_especialidades'];
+  c_sueltos constant text[] := array['honorario_liq_id', 'reclamo_id', 'cierre_id'];
+  t text; r record; v_n bigint; v_mas bigint; v_mov bigint[]; v_fac bigint[]; v_ban bigint[]; v_par bigint[]; v_ids bigint[];
+begin
+  create temp table if not exists sd_borrar (tabla text, id bigint, primary key (tabla, id));
+  truncate sd_borrar;
+  insert into sd_borrar select tabla, registro_id from public.salud_demo where tabla = any (c_orden) and (p_parte = 'TODO' and parte <> 'REAL' or parte = p_parte) and (p_parte = 'TODO' or tabla <> 'hos_pacientes');
+  if p_parte = 'TODO' then
+    foreach t in array array['hos_honorarios', 'cli_honorarios', 'hos_reclamos', 'cli_reclamos', 'med_glosas', 'med_garantias', 'med_cotizaciones'] loop
+      execute format('insert into sd_borrar select %L, x.id from public.%I x join public.salud_demo d on d.registro_id = x.%I and d.tabla = %L on conflict do nothing', t, t,
+        case when t like '%honorarios' then 'medico_id' else 'aseguradora_id' end, case when t like '%honorarios' then 'hos_medicos' else 'hos_aseguradoras' end);
+    end loop;
+  end if;
+  -- Todo lo que depende de lo anterior (también lo que se haya agregado después a un paciente o cuenta de ejemplo).
+  loop
+    v_mas := 0;
+    for r in select ch.relname as hija, pa.relname as madre, a.attname as columna from pg_constraint c join pg_class ch on ch.oid = c.conrelid join pg_class pa on pa.oid = c.confrelid join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+             where c.contype = 'f' and c.connamespace = 'public'::regnamespace and ch.relname = any (c_orden) and pa.relname = any (c_orden) and not a.attname = any (c_sueltos) loop
+      execute format('insert into sd_borrar select %L, h.id from public.%I h join sd_borrar b on b.tabla = %L and b.id = h.%I on conflict do nothing', r.hija, r.hija, r.madre, r.columna);
+      get diagnostics v_n = row_count; v_mas := v_mas + v_n;
+    end loop;
+    exit when v_mas = 0;
+  end loop;
+  insert into sd_borrar select 'med_incobrables', i.id from public.med_incobrables i join sd_borrar b on b.id = i.referencia_id and b.tabla = case i.origen when 'CUENTA HOSPITALARIA' then 'hos_admisiones' when 'RECLAMO HOSPITAL' then 'hos_reclamos' when 'RECLAMO CLÍNICA' then 'cli_reclamos' else 'cli_cobros' end on conflict do nothing;
+  insert into sd_borrar select 'med_glosas', g.id from public.med_glosas g join sd_borrar b on b.id = g.reclamo_id and b.tabla = case g.origen when 'HOSPITAL' then 'hos_reclamos' else 'cli_reclamos' end on conflict do nothing;
+  -- Lo financiero ligado: kárdex, facturas, depósitos y partidas.
+  select array_agg(distinct m) into v_mov from (select c.movimiento_id m from public.hos_cargos c join sd_borrar b on b.tabla = 'hos_cargos' and b.id = c.id union select l.movimiento_id from public.cli_cobro_lineas l join sd_borrar b on b.tabla = 'cli_cobro_lineas' and b.id = l.id
+    union select d.movimiento_id from public.far_devoluciones d join sd_borrar b on b.tabla = 'far_devoluciones' and b.id = d.id union select registro_id from public.salud_demo where tabla = 'inventario_movimientos' and (parte = p_parte or p_parte = 'TODO')
+    union select i.id from public.inventario_movimientos i join public.salud_demo d on d.tabla = 'productos' and d.registro_id = i.producto_id where p_parte = 'TODO') x where m is not null;
+  select array_agg(distinct f) into v_fac from (select a.factura_paciente_id f from public.hos_admisiones a join sd_borrar b on b.tabla = 'hos_admisiones' and b.id = a.id union select a.factura_aseguradora_id from public.hos_admisiones a join sd_borrar b on b.tabla = 'hos_admisiones' and b.id = a.id
+    union select c.factura_id from public.cli_cobros c join sd_borrar b on b.tabla = 'cli_cobros' and b.id = c.id) x where f is not null;
+  select array_agg(distinct m) into v_ban from (select c.movimiento_id m from public.hos_cierres_caja c join sd_borrar b on b.tabla = 'hos_cierres_caja' and b.id = c.id union select c.movimiento_id from public.cli_cierres_caja c join sd_borrar b on b.tabla = 'cli_cierres_caja' and b.id = c.id) x where m is not null;
+  select array_agg(registro_id) into v_par from public.salud_demo where tabla = 'partidas' and (p_parte = 'TODO' or clave like left(p_parte, 1) || '%');
+  -- Soltar enlaces y borrar en orden.
+  perform set_config('fin.hospital', 'si', true); perform set_config('fin.clinica', 'si', true);
+  update public.hos_cargos c set movimiento_id = null, honorario_liq_id = null from sd_borrar b where b.tabla = 'hos_cargos' and b.id = c.id and (c.movimiento_id is not null or c.honorario_liq_id is not null);
+  perform set_config('fin.hospital', 'si', true);
+  update public.hos_cargos c set honorario_liq_id = null from sd_borrar b where b.tabla = 'hos_honorarios' and b.id = c.honorario_liq_id;
+  update public.cli_cobro_lineas l set honorario_liq_id = null from sd_borrar b where b.tabla = 'cli_honorarios' and b.id = l.honorario_liq_id;
+  update public.cli_cobros c set reclamo_id = null from sd_borrar b where b.tabla = 'cli_reclamos' and b.id = c.reclamo_id;
+  update public.cli_cobros c set cierre_id = null from sd_borrar b where b.tabla = 'cli_cierres_caja' and b.id = c.cierre_id;
+  update public.hos_camas k set estado = 'DISPONIBLE' from public.hos_admisiones a join sd_borrar b on b.tabla = 'hos_admisiones' and b.id = a.id where k.id = a.cama_id and a.estado = 'ABIERTA' and k.estado = 'OCUPADA';
+  foreach t in array c_orden loop
+    perform set_config('fin.hospital', 'si', true); perform set_config('fin.clinica', 'si', true);
+    -- La protección de consultas impide borrarlas: se suspende solo para quitar las de ejemplo y se restablece enseguida (misma transacción).
+    if t = 'cli_consultas' and exists (select 1 from sd_borrar where tabla = t) then alter table public.cli_consultas disable trigger cli_consultas_proteger; end if;
+    execute format('delete from public.%I x using sd_borrar b where b.tabla = %L and b.id = x.id', t, t);
+    if t = 'cli_consultas' and exists (select 1 from sd_borrar where tabla = t) then alter table public.cli_consultas enable trigger cli_consultas_proteger; end if;
+  end loop;
+  perform set_config('fin.migracion', 'si', true);
+  delete from public.inventario_movimientos where id = any (v_mov);
+  perform set_config('fin.migracion', '', true);
+  delete from public.facturas_venta where id = any (v_fac);
+  delete from public.movimientos_bancarios where id = any (v_ban);
+  delete from public.partidas where id = any (v_par);
+  delete from public.salud_demo d using sd_borrar b where b.tabla = d.tabla and b.id = d.registro_id;
+  delete from public.salud_demo where (tabla = 'inventario_movimientos' and registro_id = any (v_mov)) or (tabla = 'facturas_venta' and registro_id = any (v_fac)) or (tabla = 'movimientos_bancarios' and registro_id = any (v_ban)) or (tabla = 'partidas' and registro_id = any (v_par)) or (tabla = 'cierre_real' and p_parte in ('TODO', 'HOSPITAL'));
+  if p_parte = 'TODO' then
+    foreach t in array c_catalogos || array['productos', 'bodegas', 'cuentas_bancarias', 'bancos'] loop
+      select array_agg(registro_id) into v_ids from public.salud_demo where tabla = t;
+      begin
+        if t in ('hos_medicos', 'cli_consultorios') then delete from public.cli_horarios where case when t = 'hos_medicos' then medico_id else consultorio_id end = any (v_ids); end if;
+        execute format('delete from public.%I where id = any ($1)', t) using v_ids;
+      exception when foreign_key_violation then
+        raise exception 'No se retiró nada: hay registros propios que usan datos de ejemplo de «%». Cámbialos o anúlalos y ejecuta de nuevo. Detalle: %', t, sqlerrm;
+      end;
+    end loop;
+    delete from public.salud_demo;
+  end if;
+  perform set_config('fin.hospital', '', true); perform set_config('fin.clinica', '', true);
+end; $f$;
+
+select pg_temp.sd_limpiar('TODO');
+drop table public.salud_demo;
+select 'Datos de ejemplo retirados' as resultado;
+commit;
