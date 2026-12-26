@@ -24,12 +24,32 @@
   async function rutasDe(ctx) { const { data } = await ctx.sb.from('dr_rutas').select('*').eq('localidad_id', ctx.sel.loc).order('codigo'); return data || []; }
   const docFactura = (f) => `FACT ${[f.serie, f.numero].filter((x) => x != null && x !== '').join('-')}`;
 
+  // Filas de la misma altura: se muestran las que caben y el resto pasa a otra página. pag null: la página donde está la fila «ver».
+  function paginarFilas(caja, pie, cual, pag, ver) {
+    const fs = [...caja.children]; fs.forEach((f) => { f.hidden = false; }); pie.hidden = true;
+    if (caja.scrollHeight <= caja.clientHeight + 1) return pag == null ? null : 0;
+    pie.hidden = false; const alto = fs.length > 1 ? fs[1].offsetTop - fs[0].offsetTop : fs[0].offsetHeight, c = Math.max(1, Math.floor((caja.clientHeight + alto - fs[0].offsetHeight) / alto)), n = Math.ceil(fs.length / c);
+    if (pag == null) pag = Math.floor(Math.max(0, ver) / c); pag = Math.max(0, Math.min(pag, n - 1));
+    fs.forEach((f, i) => { f.hidden = Math.floor(i / c) !== pag; });
+    pie.innerHTML = `<span>${pag * c + 1}–${Math.min(fs.length, (pag + 1) * c)} de ${fs.length}</span>${[[-1, 'left', 'Página anterior', pag > 0], [1, 'right', 'Página siguiente', pag < n - 1]].map(([d, i, tx, ok]) => `<button type="button" class="icono-boton" data-pag="${cual}:${d}" ${ok ? '' : 'disabled'} aria-label="${tx}"><i class="ti ti-chevron-${i}" aria-hidden="true"></i></button>`).join('')}`;
+    return pag;
+  }
+  // En teléfono y tableta la pantalla ocupa justo el alto libre; en computadora ya lo da el espacio de trabajo.
+  function altoFijo(el) {
+    el.style.height = '';
+    if (!matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none)').matches) return;
+    const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1, vis = el.closest('.vista');
+    el.style.height = `${Math.max(440, Math.floor((innerHeight - r.top - scrollY - (vis?.scrollTop || 0)) / z - (parseFloat(getComputedStyle(vis || document.body).paddingBottom) || 0) - 14))}px`;
+  }
+
   // ===================== Planificación del día =====================
+  // Viajes del día a la izquierda; a la derecha, los datos del viaje, su resumen, sus paradas y la parada elegida. En el teléfono, por secciones.
   window.PANTALLAS['dr-planificacion'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Planificación del día', icono: 'ti-calendar-event', clase: 'bk-movimientos bm-solo cx-rep dr-plan', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
     const f = { fecha: D.hoy() };
     let B = null, rutas = [], viajes = [], prods = [], puntos = [], ofrecer = [], actual = null, paradas = [], pprods = [], O = null, G = { geocercas: [], galon: 0, ia: new Map() };
+    let cuantas = new Map(), sel = null, paso = 'viajes', lado = 'PARADAS', cambios = false; const pag = { V: null, L: null, P: 0 };
     const ed = () => ctx.admin && actual && ['PLANIFICADO', 'CARGANDO'].includes(actual.estado);
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -40,14 +60,16 @@
         [rutas, prods, puntos] = await Promise.all([rutasDe(ctx), productosDe(ctx), leerTodo(() => sb.from('dr_puntos').select('*').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('nombre'))]);
         G = await D.reglas.cargar(ctx); ofrecer = puntos.filter((p) => !x.has(p.cliente_id));
         const v = await sb.from('dr_viajes').select('*').eq('localidad_id', ctx.sel.loc).eq('fecha', f.fecha).order('numero'); if (v.error) throw v.error;
-        viajes = v.data || [];
+        viajes = v.data || []; pag.V = null; cuantas = new Map();
+        if (viajes.length) (await leerTodo(() => sb.from('dr_viaje_paradas').select('id, viaje_id').in('viaje_id', viajes.map((x) => x.id)).order('id'))).forEach((x) => cuantas.set(x.viaje_id, (cuantas.get(x.viaje_id) || 0) + 1));
       } catch (e) { ctx.filtros(''); return falta(ctx, e); }
       ctx.filtros(`<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}"></label>`,
         `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="generar" title="Crea un viaje por cada ruta activa que sale este día de la semana"><i class="ti ti-wand" aria-hidden="true"></i> Generar viajes del día</button><button type="button" class="boton secundario-sm" data-accion="viaje-libre"><i class="ti ti-plus" aria-hidden="true"></i> Viaje sin ruta</button>' : ''}`);
       await abrir(viajes.find((x) => x.id === id) || viajes[0] || null);
     }
     async function abrir(v) {
-      actual = v; paradas = []; pprods = []; O = null;
+      if (v?.id !== actual?.id) { sel = null; pag.L = null; pag.P = 0; lado = 'PARADAS'; }
+      actual = v; paradas = []; pprods = []; O = null; cambios = false;
       if (v) {
         const { data } = await sb.from('dr_viaje_paradas').select('*').eq('viaje_id', v.id).order('orden');
         paradas = data || [];
@@ -113,54 +135,94 @@
         personal: ['piloto_id', 'ayudante_id'].map((k) => B.ruteros.find((x) => x.id === v(k))), zona_id: r?.zona_id, dias: [diaDe(f.fecha)], fecha: f.fecha, minutos: D.reglas.minutosIa(G.ia, b?.id), geocercas: G.geocercas, galon: G.galon });
     }
     function pintarRevision() {
-      const el = ctx.pDet.querySelector('.dr-rev'); if (!el || !paradas.length) return;
+      const el = ctx.pDet.querySelector('.dpl-rev'), av = ctx.pDet.querySelector('.dpl-avisos'); if (!el) return;
+      if (!paradas.length) { el.innerHTML = ''; av.innerHTML = '<p class="tk-vacio">Agrega paradas para revisar el recorrido.</p>'; return; }
       const E = revisar(), r = rutas.find((x) => x.id === actual.ruta_id), carga = O ? revisarOperativos(E) : '', n = E.avisos.length;
-      el.innerHTML = `<div class="ec-kpis">${kpi('Salida', String(r?.hora_salida || '07:00').slice(0, 5))}${kpi(E.vuelta ? 'Regreso a la bodega' : 'Última llegada', E.vuelta?.llega || E.ls.at(-1).llega)}${kpi('Distancia estimada', `${fmt.monto(E.km)} km`)}${kpi('Tiempo estimado', D.horas(E.total))}${E.costo.total ? `<div class="ec-kpi" title="${esc(D.reglas.detalle(E.costo))}"><small>Costo estimado</small><b>Q ${fmt.monto(E.costo.total)}</b></div>` : ''}${carga}${kpi('Avisos', n, E.avisos.some((x) => x.grave) ? 'ec-alerta' : '')}</div>${D.reglas.lista(E)}`;
-      ctx.pDet.querySelectorAll('.dr-pp').forEach((s, i) => { s.querySelector('.dr-pp-h').innerHTML = `${D.reglas.icono(E.ls[i].avisos)}<time title="Llegada estimada">${E.ls[i].llega}</time>`; });
+      el.innerHTML = `<div class="ec-kpis">${kpi('Salida', String(r?.hora_salida || '07:00').slice(0, 5))}${kpi(E.vuelta ? 'Regreso a la bodega' : 'Última llegada', E.vuelta?.llega || E.ls.at(-1).llega)}${kpi('Distancia estimada', `${fmt.monto(E.km)} km`)}${kpi('Tiempo estimado', D.horas(E.total))}${E.costo.total ? `<div class="ec-kpi" title="${esc(D.reglas.detalle(E.costo))}"><small>Costo estimado</small><b>Q ${fmt.monto(E.costo.total)}</b></div>` : ''}${carga}${kpi('Avisos', n, E.avisos.some((x) => x.grave) ? 'ec-alerta' : '')}</div>`;
+      av.innerHTML = D.reglas.lista(E); const ta = ctx.pDet.querySelector('[data-lado=AVISOS] span'); ta.textContent = `Avisos (${n})`; ta.classList.toggle('grave-n', E.avisos.some((x) => x.grave));
+      ctx.pDet.querySelectorAll('.dr-pp-h').forEach((s, i) => { s.title = 'Llegada estimada'; s.innerHTML = `${D.reglas.icono(E.ls[i].avisos)}${E.ls[i].llega}`; });
     }
     function pintar() {
       const dia = diaDe(f.fecha), deHoy = rutas.filter((r) => r.activo && (r.dias || []).includes(dia));
       const sinViaje = deHoy.filter((r) => !viajes.some((v) => v.ruta_id === r.id && v.estado !== 'ANULADO'));
       const v = actual, dis = ed() ? '' : 'disabled';
       const opt = (lista, val, vacio = true) => `${vacio ? '<option value=""></option>' : ''}${lista.map(([id, t]) => `<option value="${id}" ${String(val ?? '') === String(id) ? 'selected' : ''}>${esc(t)}</option>`).join('')}`;
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
-        <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${esc(fmt.fechaDia(f.fecha))} (${dia}): ${deHoy.length} ruta(s) programadas${sinViaje.length ? `, <b>${sinViaje.length} sin viaje</b> (${sinViaje.map((r) => esc(r.codigo)).join(', ')}) — usa «Generar viajes del día»` : ''}.
-          A cada parada agrégale las facturas o los productos que se le entregan; «Calcular carga» suma lo que debe subir al vehículo.</p>
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">No.</th><th>Ruta</th><th>Vehículo</th><th>Piloto</th><th>Ayudante</th><th class="num">Paradas</th><th>Estado</th></tr></thead>
-          <tbody>${viajes.map((x) => `<tr data-viaje="${x.id}" class="dr-fila${x.id === v?.id ? ' actual' : ''}"><td class="num fuerte">${x.numero}</td><td>${esc(rutas.find((r) => r.id === x.ruta_id)?.nombre || 'Sin ruta')}</td><td>${esc(placa(B, x.vehiculo_id))}</td><td>${esc(nomRutero(B, x.piloto_id))}</td><td>${esc(nomRutero(B, x.ayudante_id))}</td><td class="num">${x.id === v?.id ? paradas.length : ''}</td><td>${marcaViaje(x.estado)}</td></tr>`).join('')
-            || '<tr><td colspan="7" class="tk-vacio">No hay viajes para esta fecha.</td></tr>'}</tbody></table></div>
-        ${v ? `<form class="dr-viaje" novalidate>
-          <div class="cl-banda">Viaje ${v.numero} · ${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || 'sin ruta')} ${marcaViaje(v.estado)}</div>
-          <div class="dr-campos">
-            <label class="campo"><span>Vehículo *</span><select name="vehiculo_id" ${dis}>${opt(B.vehiculos.filter((x) => x.estado !== 'INACTIVO').map((x) => [x.id, `${x.codigo} · ${x.placa}`]), v.vehiculo_id, false)}</select></label>
-            <label class="campo"><span>Bodega de salida *</span><select name="bodega_id" ${dis}>${opt(B.bodegas.filter((b) => !B.vehiculos.some((x) => x.bodega_id === b.id)).map((b) => [b.id, `${b.codigo} · ${b.nombre}`]), v.bodega_id, false)}</select></label>
-            <label class="campo"><span>Piloto</span><select name="piloto_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), v.piloto_id)}</select></label>
-            <label class="campo"><span>Ayudante</span><select name="ayudante_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), v.ayudante_id)}</select></label>
-            <label class="campo dr-2"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" maxlength="200" ${dis}></label>
-          </div>
-          ${ed() ? `<div class="dr-ficha-acc"><button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular viaje</button>
-            <button type="button" class="boton secundario-sm" data-accion="pedidos" title="Agrega a cada parada los pedidos pendientes de su cliente comprometidos hasta esta fecha"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Traer pedidos</button>
-            <button type="button" class="boton secundario-sm" data-accion="facturas" title="Agrega a cada parada las facturas de su cliente de los últimos 7 días que aún no van en un viaje"><i class="ti ti-file-invoice" aria-hidden="true"></i> Traer facturas de los clientes</button>
-            <span class="dr-esp"></span><button type="button" class="boton secundario-sm" data-accion="optimizar" title="Reparte los pedidos y paradas de esta fecha entre los vehículos y ordena cada recorrido"><i class="ti ti-route-alt-left" aria-hidden="true"></i> Optimizar el día</button><button type="button" class="boton secundario-sm" data-accion="calcular"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular carga</button><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
-          <div class="dr-rev"></div>
-          <div class="dr-paradas-plan">${paradas.map((p, i) => { const ps = pprods.filter((x) => x.parada_id === p.id); const pu = punto(p.punto_id); return `<section class="dr-pp" data-parada="${p.id}">
-            <header><b>${i + 1}</b><span class="dr-pp-h"></span><span class="dr-p-nom">${pu?.prioridad === 'ALTA' ? '<i class="ti ti-flag pc-rojo" role="img" aria-label="Prioridad alta" title="Prioridad alta"></i> ' : ''}${esc(pu?.nombre || 'Punto eliminado')}</span><small>${esc(pu?.direccion || '')}</small>
-              <input data-pp="documento" value="${esc(p.documento || '')}" placeholder="Documento / pedido" maxlength="60" ${dis}>
-              <select data-pp="forma_pago" ${dis}>${['CRÉDITO', 'EFECTIVO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-              <input data-pp="cobro_valor" type="number" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" placeholder="Cobrar Q" ${dis}>
-              ${ed() ? `<button type="button" class="icono-boton" data-quitar-parada="${p.id}" aria-label="Quitar parada"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</header>
-            <table class="dr-pp-t"><tbody>${ps.map((x) => `<tr data-pprod="${x.id}"><td>${esc(prod(x.producto_id)?.codigo_producto || prod(x.producto_id)?.codigo || '')}</td><td>${esc(prod(x.producto_id)?.nombre || '')}${x.de_factura ? ' <span class="pc-marca">factura</span>' : ''}</td>
-              <td class="num"><input type="number" min="0" step="any" data-cant value="${num(x.cantidad)}" ${dis}></td>${ed() ? `<td><button type="button" class="icono-boton" data-quitar-pprod="${x.id}" aria-label="Quitar"><i class="ti ti-x" aria-hidden="true"></i></button></td>` : ''}</tr>`).join('')}</tbody></table>
-            ${ed() ? `<div class="dr-pp-ag"><input list="dr-prods" data-ag-prod placeholder="Agregar producto (código o nombre) + Enter" autocomplete="off"><input data-ag-fact placeholder="No. de factura + Enter" autocomplete="off"></div>` : ''}
-          </section>`; }).join('') || '<p class="tk-vacio">El viaje no tiene paradas.</p>'}</div>
-          ${ed() ? `<div class="dr-pp-ag"><input list="dr-puntos-l" data-ag-parada placeholder="Agregar parada: cliente o punto de entrega + Enter" autocomplete="off"></div>` : ''}
+      if (!v && paso !== 'viajes') paso = 'viajes'; if (v && paso === 'parada' && !paradas.length) paso = 'lista';
+      const nomRuta = (x) => rutas.find((r) => r.id === x.ruta_id)?.nombre || 'Sin ruta';
+      const pasos = [['viajes', 'Viajes', 'ti-truck'], ['viaje', 'Datos', 'ti-edit'], ['resumen', 'Resumen', 'ti-gauge'], ['lista', 'Paradas', 'ti-list-numbers'], ['parada', 'Parada', 'ti-package']];
+      ctx.pDet.innerHTML = `<div class="den dpl" data-ver="${paso}">
+        <nav class="den-pasos" aria-label="Secciones de la planificación">${pasos.map(([k, tx, ic]) => `<button type="button" data-paso="${k}" aria-current="${k === paso ? 'step' : 'false'}" ${(!v && k !== 'viajes') || (k === 'parada' && !paradas.length) ? 'disabled' : ''}><i class="ti ${ic}" aria-hidden="true"></i><span>${tx}</span></button>`).join('')}</nav>
+        <aside class="den-p dpl-viajes"><h3 class="den-h"><i class="ti ti-truck" aria-hidden="true"></i> Viajes del día (${viajes.length})</h3>
+          <p class="dpl-guia${sinViaje.length ? ' falta' : ''}">${dia} · ${deHoy.length} ruta(s) programadas${sinViaje.length ? ` · <b title="${sinViaje.map((r) => esc(`${r.codigo} · ${r.nombre}`)).join(', ')}">${sinViaje.length} sin viaje</b>` : ''}</p>
+          <div class="den-lista">${viajes.map((x) => { const n = x.id === v?.id ? paradas.length : cuantas.get(x.id) || 0; return `<button type="button" class="den-par est-v-${x.estado.replace(' ', '-').toLowerCase()}" data-viaje="${x.id}" ${x.id === v?.id ? 'aria-current="true"' : ''}><b>${x.numero}</b><span><span class="den-nom">${esc(nomRuta(x))}</span><small>${esc([placa(B, x.vehiculo_id), nomRutero(B, x.piloto_id)].filter(Boolean).join(' · '))}</small><span class="dpl-pie"><small>${n} parada${n === 1 ? '' : 's'}</small>${marcaViaje(x.estado)}</span></span></button>`; }).join('') || '<p class="ck-elige">No hay viajes para esta fecha.</p>'}</div>
+          <div class="af3-pg" data-pie="V" hidden></div></aside>
+        ${v ? `<form class="dr-viaje dpl-form" novalidate>
+          <header class="den-p dpl-cab"><div class="dpl-tit"><b>Viaje ${v.numero}</b><strong>${esc(nomRuta(v))}</strong>${marcaViaje(v.estado)}</div>
+            ${ed() ? `<div class="dpl-acc"><button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>
+              <button type="button" class="boton secundario-sm" data-accion="pedidos" title="Agrega a cada parada los pedidos pendientes de su cliente comprometidos hasta esta fecha"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Traer pedidos</button>
+              <button type="button" class="boton secundario-sm" data-accion="facturas" title="Agrega a cada parada las facturas de su cliente de los últimos 7 días que aún no van en un viaje"><i class="ti ti-file-invoice" aria-hidden="true"></i> Traer facturas</button>
+              <button type="button" class="boton secundario-sm" data-accion="optimizar" title="Reparte los pedidos y paradas de esta fecha entre los vehículos y ordena cada recorrido"><i class="ti ti-route-alt-left" aria-hidden="true"></i> Optimizar el día</button>
+              <button type="button" class="boton secundario-sm" data-accion="calcular" title="Suma los productos de todas las paradas: es lo que debe subir al vehículo"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular carga</button>
+              <button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}
+            <div class="dpl-campos">
+              <label class="campo"><span>Vehículo *</span><select name="vehiculo_id" ${dis}>${opt(B.vehiculos.filter((x) => x.estado !== 'INACTIVO').map((x) => [x.id, `${x.codigo} · ${x.placa}`]), v.vehiculo_id, false)}</select></label>
+              <label class="campo"><span>Bodega de salida *</span><select name="bodega_id" ${dis}>${opt(B.bodegas.filter((b) => !B.vehiculos.some((x) => x.bodega_id === b.id)).map((b) => [b.id, `${b.codigo} · ${b.nombre}`]), v.bodega_id, false)}</select></label>
+              <label class="campo"><span>Piloto</span><select name="piloto_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), v.piloto_id)}</select></label>
+              <label class="campo"><span>Ayudante</span><select name="ayudante_id" ${dis}>${opt(B.ruteros.filter((x) => x.activo).map((x) => [x.id, x.nombre]), v.ayudante_id)}</select></label>
+              <label class="campo dpl-obs"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" maxlength="200" ${dis}></label>
+            </div></header>
+          <div class="dpl-rev"></div>
+          <section class="den-p dpl-lista"><div class="rp-pestanas" role="tablist">${[['PARADAS', `Paradas (${paradas.length})`, 'ti-list-numbers'], ['AVISOS', 'Avisos', 'ti-alert-triangle']].map(([k, tx, ic]) => `<button type="button" role="tab" data-lado="${k}" aria-selected="${k === lado}" class="${k === lado ? 'activa' : ''}"><i class="ti ${ic}" aria-hidden="true"></i> <span>${tx}</span></button>`).join('')}</div>
+            <div class="den-lista" data-l="PARADAS">${paradas.map((p, i) => { const pu = punto(p.punto_id); return `<button type="button" class="den-par dpl-par" data-elegir="${p.id}"><b>${i + 1}</b><time class="dr-pp-h"></time><span><span class="den-nom">${pu?.prioridad === 'ALTA' ? '<i class="ti ti-flag pc-rojo" role="img" aria-label="Prioridad alta" title="Prioridad alta"></i> ' : ''}${esc(pu?.nombre || 'Punto eliminado')}</span><small>${esc(pu?.direccion || '')}</small></span><span class="dpl-cob"></span></button>`; }).join('') || '<p class="tk-vacio">El viaje no tiene paradas.</p>'}</div>
+            <div class="dpl-avisos" data-l="AVISOS"></div>
+            <div class="af3-pg" data-pie="L" hidden></div>
+            ${ed() ? '<input list="dr-puntos-l" data-ag-parada placeholder="Agregar parada: cliente o punto de entrega + Enter" aria-label="Agregar parada" autocomplete="off">' : ''}</section>
+          <div class="dpl-det">${paradas.map((p, i) => { const ps = pprods.filter((x) => x.parada_id === p.id), pu = punto(p.punto_id); return `<section class="den-p dpl-parada" data-parada="${p.id}" hidden>
+            <header class="den-quien"><b>${i + 1}</b><span><strong>${esc(pu?.nombre || 'Punto eliminado')}</strong><small>${esc(pu?.direccion || '')}</small></span>${ed() ? `<button type="button" class="icono-boton" data-quitar-parada="${p.id}" aria-label="Quitar parada" title="Quitar parada"><i class="ti ti-trash" aria-hidden="true"></i></button>` : ''}</header>
+            <div class="dpl-cobro"><label class="campo"><span>Documento / pedido</span><input data-pp="documento" value="${esc(p.documento || '')}" maxlength="60" ${dis}></label>
+              <label class="campo"><span>Forma de pago</span><select data-pp="forma_pago" ${dis}>${['CRÉDITO', 'EFECTIVO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+              <label class="campo"><span>Cobrar Q</span><input data-pp="cobro_valor" type="number" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" ${dis}></label></div>
+            <div class="den-fila den-cab"><span>Productos (${ps.length})</span><span>Cantidad</span><span></span></div>
+            <div class="den-filas">${ps.map((x) => { const pr = prod(x.producto_id), n = esc(pr?.nombre || ''); return `<div class="den-fila" data-pprod="${x.id}"><span class="dpl-prod" title="${n}"><small>${esc(pr?.codigo_producto || pr?.codigo || '')}${x.de_factura ? ' · factura' : ''}</small><span>${n}</span></span><span><input type="number" min="0" step="any" data-cant aria-label="Cantidad de ${n}" value="${num(x.cantidad)}" ${dis}></span><span>${ed() ? `<button type="button" class="icono-boton" data-quitar-pprod="${x.id}" aria-label="Quitar ${n}"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</span></div>`; }).join('') || '<p class="tk-vacio">Sin productos: agrégalos abajo o trae los pedidos o las facturas.</p>'}</div>
+            <div class="af3-pg" data-pie="P" hidden></div>
+            ${ed() ? `<div class="dpl-ag"><input list="dr-prods" data-ag-prod placeholder="Agregar producto (código o nombre) + Enter" aria-label="Agregar producto" autocomplete="off"><input data-ag-fact placeholder="No. de factura + Enter" aria-label="Agregar factura" autocomplete="off"></div>
+            <button type="submit" class="boton primario-sm dr-m-ok den-sig"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>` : ''}</section>`; }).join('') || '<section class="den-p den-nada"><p class="ck-elige"><i class="ti ti-map-pin-plus" aria-hidden="true"></i> Agrega la primera parada del viaje.</p></section>'}</div>
           <datalist id="dr-prods">${prods.filter((p) => p.estado === 'ACTIVO').map((p) => `<option value="${esc(`${p.nombre} — ${p.codigo_producto || p.codigo}`)}"></option>`).join('')}</datalist>
           <datalist id="dr-puntos-l">${ofrecer.map((p) => `<option value="${esc(`${p.nombre} — #${p.id}`)}">${esc(p.direccion || '')}</option>`).join('')}</datalist>
-        </form>` : ''}
+        </form>` : '<section class="den-p den-nada"><p class="ck-elige"><i class="ti ti-calendar-event" aria-hidden="true"></i> Genera los viajes del día o crea un viaje sin ruta.</p></section>'}
       </div>`;
       if (v) pintarRevision();
-      window.CUENTAS_XLSX.ajustarAlto(cont);
+      elegir(sel);
     }
+    // Muestra la parada elegida; las demás siguen en la pantalla, ocultas, para guardar todo junto.
+    function elegir(id) {
+      sel = paradas.some((p) => p.id === id) ? id : paradas[0]?.id ?? null;
+      ctx.pDet.querySelectorAll('[data-parada]').forEach((s) => { s.hidden = Number(s.dataset.parada) !== sel; });
+      ctx.pDet.querySelectorAll('[data-elegir]').forEach((b) => { if (Number(b.dataset.elegir) === sel) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      acomodar();
+    }
+    // Lo que se cobra y se entrega en cada parada, al día con lo que se escribe.
+    function resumirParadas() {
+      ctx.pDet.querySelectorAll('[data-elegir]').forEach((b) => {
+        const s = ctx.pDet.querySelector(`[data-parada="${b.dataset.elegir}"]`), q = num(s.querySelector('[data-pp=cobro_valor]').value), n = s.querySelectorAll('[data-pprod]').length;
+        b.querySelector('.dpl-cob').innerHTML = `<b>${q ? `Q ${fmt.monto(q)}` : esc(s.querySelector('[data-pp=forma_pago]').value)}</b><small>${n} producto${n === 1 ? '' : 's'}</small>`;
+      });
+    }
+    function acomodar() {
+      const el = ctx.pDet.querySelector('.dpl'); if (!el) return;
+      altoFijo(el); resumirParadas();
+      const pie = (k, d = el) => d.querySelector(`[data-pie=${k}]`), lv = el.querySelector('.dpl-viajes .den-lista');
+      if (lv.clientHeight) pag.V = paginarFilas(lv, pie('V'), 'V', pag.V, viajes.findIndex((x) => x.id === actual?.id));
+      if (!actual) return;
+      el.querySelectorAll('.dpl-lista [data-l]').forEach((x) => { x.hidden = x.dataset.l !== lado; });
+      const l = lado === 'PARADAS' ? el.querySelector('.dpl-lista .den-lista') : el.querySelector('.dpl-avisos .dr-avisos');
+      if (l?.clientHeight) pag.L = paginarFilas(l, pie('L'), 'L', pag.L, lado === 'PARADAS' ? paradas.findIndex((p) => p.id === sel) : 0);
+      const s = el.querySelector('[data-parada]:not([hidden])'), fs = s?.querySelector('.den-filas');
+      if (fs?.clientHeight) pag.P = paginarFilas(fs, pie('P', s), 'P', pag.P, 0) ?? 0;
+    }
+    function irPaso(k) { paso = k; const el = ctx.pDet.querySelector('.dpl'); el.dataset.ver = k; el.querySelectorAll('[data-paso]').forEach((b) => b.setAttribute('aria-current', b.dataset.paso === k ? 'step' : 'false')); acomodar(); }
+    const alCambiar = () => { if (!cont.isConnected) return removeEventListener('resize', alCambiar); setTimeout(acomodar); };
+    addEventListener('resize', alCambiar);
     // Paradas de una ruta en un viaje nuevo.
     async function crearViaje(r, extra = {}) {
       const veh = extra.vehiculo_id || r?.vehiculo_id;
@@ -253,8 +315,9 @@
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') return cargar(null);
       if (e.target.name === 'fecha') { f.fecha = e.target.value || D.hoy(); return cargar(null); }
-      if (actual && ['vehiculo_id', 'bodega_id', 'piloto_id', 'ayudante_id'].includes(e.target.name)) pintarRevision();
+      if (actual && ['vehiculo_id', 'bodega_id', 'piloto_id', 'ayudante_id'].includes(e.target.name)) { pintarRevision(); acomodar(); }
     });
+    cont.addEventListener('input', (e) => { if (!e.target.closest('.dpl-form') || e.target.matches('[data-ag-prod], [data-ag-fact], [data-ag-parada]')) return; cambios = true; if (e.target.matches('[data-pp]')) resumirParadas(); });
     cont.addEventListener('submit', async (e) => { if (e.target.matches('.dr-viaje')) { e.preventDefault(); if (await guardar()) await cargar(actual.id); } });
     cont.addEventListener('keydown', async (e) => {
       if (e.key !== 'Enter') return;
@@ -266,7 +329,7 @@
         const id = Number((t.match(/#(\d+)$/) || [])[1]); const pu = ofrecer.find((p) => p.id === id) || ofrecer.find((p) => p.nombre.toUpperCase() === t.toUpperCase());
         if (!pu) return aviso('Elige un punto de entrega de la lista');
         const i = await sb.from('dr_viaje_paradas').insert({ viaje_id: actual.id, punto_id: pu.id, cliente_id: pu.cliente_id, orden: paradas.length + 1 }); if (i.error) return aviso(err(i.error));
-        return abrir(actual);
+        await abrir(actual); pag.L = null; pag.P = 0; lado = 'PARADAS'; elegir(paradas.at(-1)?.id); return ctx.pDet.querySelector('[data-ag-parada]')?.focus();
       }
       const parada = paradas.find((p) => String(p.id) === e.target.closest('[data-parada]').dataset.parada);
       if (af) { await agregarFactura(parada, t); return abrir(actual); }
@@ -276,11 +339,20 @@
       const ya = pprods.find((x) => x.parada_id === parada.id && x.producto_id === p.id && !x.de_factura);
       const r = ya ? await sb.from('dr_parada_productos').update({ cantidad: num(ya.cantidad) + 1 }).eq('id', ya.id) : await sb.from('dr_parada_productos').insert({ parada_id: parada.id, producto_id: p.id, cantidad: 1 });
       if (r.error) return aviso(err(r.error));
-      await abrir(actual);
+      if (!ya) pag.P = 1e6; await abrir(actual);
       ctx.pDet.querySelector(`[data-parada="${parada.id}"] [data-ag-prod]`)?.focus();
     });
     cont.addEventListener('click', async (e) => {
-      const tr = e.target.closest('tr[data-viaje]'); if (tr) return abrir(viajes.find((v) => String(v.id) === tr.dataset.viaje));
+      const tr = e.target.closest('.dpl [data-viaje]');
+      if (tr) {
+        const v = viajes.find((x) => String(x.id) === tr.dataset.viaje); if (v.id === actual?.id) return irPaso('viaje');
+        if (cambios && !confirm('Hay cambios de este viaje sin guardar. ¿Abrir el otro viaje y descartarlos?')) return;
+        paso = 'viaje'; await abrir(v); return ctx.pDet.querySelector(`[data-viaje="${v.id}"]`)?.focus({ preventScroll: true });
+      }
+      const el = e.target.closest('[data-elegir]'); if (el) { pag.P = 0; paso = 'parada'; elegir(Number(el.dataset.elegir)); return irPaso('parada'); }
+      const pz = e.target.closest('[data-paso]'); if (pz) return irPaso(pz.dataset.paso);
+      const ld = e.target.closest('[data-lado]'); if (ld) { lado = ld.dataset.lado; pag.L = lado === 'PARADAS' ? null : 0; ctx.pDet.querySelectorAll('[data-lado]').forEach((b) => { const si = b.dataset.lado === lado; b.classList.toggle('activa', si); b.setAttribute('aria-selected', si); }); return acomodar(); }
+      const pg = e.target.closest('[data-pag]'); if (pg) { const [c, d] = pg.dataset.pag.split(':'); pag[c] = (pag[c] || 0) + Number(d); return acomodar(); }
       const qp = e.target.closest('[data-quitar-parada]');
       if (qp) { if (!confirm('¿Quitar la parada del viaje?')) return; await guardar(true); const r = await sb.from('dr_viaje_paradas').delete().eq('id', Number(qp.dataset.quitarParada)); if (r.error) return aviso(err(r.error)); return abrir(actual); }
       const qx = e.target.closest('[data-quitar-pprod]');
@@ -581,27 +653,12 @@
       const ped = pprods.filter((x) => x.parada_id === abierta).reduce((s, x) => s + num(x.cantidad), 0), ent = [...li.querySelectorAll('[data-entrega]')].reduce((s, i) => s + num(i.value), 0);
       li.querySelector('[data-tp]').textContent = cant(ped); const te = li.querySelector('[data-te]'); te.textContent = cant(ent); te.classList.toggle('pc-rojo', ent < ped);
     }
-    // Filas de la misma altura: se muestran las que caben y el resto pasa a otra página.
-    function paginar(caja, cual, pag, ver) {
-      const pie = ctx.pDet.querySelector(`[data-pie=${cual}]`), fs = [...caja.children]; fs.forEach((f) => { f.hidden = false; }); pie.hidden = true;
-      if (caja.scrollHeight <= caja.clientHeight + 1) return pag == null ? null : 0;
-      pie.hidden = false; const alto = fs.length > 1 ? fs[1].offsetTop - fs[0].offsetTop : fs[0].offsetHeight, c = Math.max(1, Math.floor((caja.clientHeight + alto - fs[0].offsetHeight) / alto)), n = Math.ceil(fs.length / c);
-      if (pag == null) pag = Math.floor(Math.max(0, ver) / c); pag = Math.max(0, Math.min(pag, n - 1));
-      fs.forEach((f, i) => { f.hidden = Math.floor(i / c) !== pag; });
-      pie.innerHTML = `<span>${pag * c + 1}–${Math.min(fs.length, (pag + 1) * c)} de ${fs.length}</span>${[[-1, 'left', 'Página anterior', pag > 0], [1, 'right', 'Página siguiente', pag < n - 1]].map(([d, i, tx, ok]) => `<button type="button" class="icono-boton" data-pag="${cual}:${d}" ${ok ? '' : 'disabled'} aria-label="${tx}"><i class="ti ti-chevron-${i}" aria-hidden="true"></i></button>`).join('')}`;
-      return pag;
-    }
-    const enPasos = () => matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px)').matches;
     function acomodar() {
       const el = ctx.pDet.querySelector('.den'); if (!el) return;
-      el.style.height = '';
-      if (enPasos()) {
-        const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1, vis = el.closest('.vista');
-        el.style.height = `${Math.max(440, Math.floor((innerHeight - r.top - scrollY - (vis?.scrollTop || 0)) / z - (parseFloat(getComputedStyle(vis || document.body).paddingBottom) || 0) - 14))}px`;
-      }
+      altoFijo(el);
       const l = el.querySelector('.den-lista'), f = el.querySelector('.den-filas');
-      if (l.clientHeight) pagL = paginar(l, 'L', pagL, paradas.findIndex((x) => x.id === abierta));
-      if (f?.clientHeight) { const u = f.querySelector('.lb-ultima'); pagP = paginar(f, 'P', u ? null : pagP, u ? [...f.children].indexOf(u) : 0) ?? 0; }
+      if (l.clientHeight) pagL = paginarFilas(l, el.querySelector('[data-pie=L]'), 'L', pagL, paradas.findIndex((x) => x.id === abierta));
+      if (f?.clientHeight) { const u = f.querySelector('.lb-ultima'); pagP = paginarFilas(f, el.querySelector('[data-pie=P]'), 'P', u ? null : pagP, u ? [...f.children].indexOf(u) : 0) ?? 0; }
       marcar(); ajustarFirma();
     }
     function irPaso(k) {
