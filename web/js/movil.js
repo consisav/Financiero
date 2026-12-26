@@ -10,7 +10,7 @@
 //   elemento con ancho fijo mayor que la pantalla → se ajusta al ancho.
 // En pantallas anchas quita esas clases: el escritorio queda igual.
 (function () {
-  const MQ = window.matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px)');
+  const MQ = window.matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none)');
   const CLASES = ['mv-dos', 'mv-una', 'mv-envolver', 'mv-desliza', 'mv-ajustar', 'mv-texto', 'mv-alto', 'mv-lista', 'mv-columna'];
   const SALTAR = new Set(['TABLE', 'SVG', 'svg', 'SELECT', 'OPTION', 'SCRIPT', 'STYLE', 'CANVAS', 'IFRAME', 'TEMPLATE']);
   let espera = null, ajustando = false;

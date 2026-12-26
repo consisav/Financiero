@@ -43,10 +43,10 @@
     ctx.ajustarAlto = function () {
       if (!ctx.espacio.isConnected) return window.removeEventListener('resize', ctx.ajustarAlto);
       const arriba = ctx.espacio.getBoundingClientRect().top + window.scrollY;
-      const alto = Math.max(620, window.innerHeight - arriba - 16);
+      const alto = Math.max(540, window.innerHeight - arriba - 16);
       ctx.espacio.style.setProperty('--tk-alto', `${alto}px`);
       const sobra = document.documentElement.scrollHeight - window.innerHeight;
-      if (sobra > 0 && alto - sobra >= 620) ctx.espacio.style.setProperty('--tk-alto', `${alto - sobra}px`);
+      if (sobra > 0 && alto - sobra >= 540) ctx.espacio.style.setProperty('--tk-alto', `${alto - sobra}px`);
     };
     window.addEventListener('resize', ctx.ajustarAlto);
 

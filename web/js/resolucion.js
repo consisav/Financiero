@@ -1,11 +1,11 @@
 // Ajuste automático a la resolución del monitor (se carga en <head>, después de los estilos).
 //   La aplicación está diseñada para una ventana de 1900×940 (monitor 1920×1080). En monitores más pequeños se reduce para que quepa lo
 //   mismo y en los más grandes (2K, 4K, ultra anchos) se amplía para aprovechar el espacio. El zoom del navegador (Ctrl + y Ctrl −) se respeta.
-//   Teléfonos, tabletas y ventanas angostas no se tocan: usan su propio diseño (movil.js).
+//   Teléfonos, tabletas (también acostadas) y ventanas de menos de 900 px no se tocan: usan su propio diseño (movil.js).
 //   Todo el código sigue trabajando en «píxeles de diseño»: aquí se convierten las medidas de la ventana, de los elementos y del ratón, y las
 //   reglas @media. En los CSS las alturas de ventana se escriben calc(100vh / var(--z, 1)).
 (function () {
-  const ANCHO = 1900, ALTO = 940, MIN = 0.8, MAX = 2, DESDE = 1100;
+  const ANCHO = 1900, ALTO = 940, MIN = 0.8, MAX = 2, DESDE = 901, MINIMO = 1512;
   const R = document.documentElement, W = window, D = Object.getOwnPropertyDescriptor;
   // Solo navegadores con el zoom CSS estándar (Chrome y Edge 128+, Firefox 126+); en los demás todo queda como antes.
   if (!('currentCSSZoom' in Element.prototype)) return;
@@ -17,7 +17,9 @@
   function escala() {
     const w0 = ancho0.call(W), n = zoomNavegador(w0), w = w0 * n, h = alto0.call(W) * n;
     if (w0 < DESDE || w < DESDE || W.matchMedia('(hover: none)').matches) return 1;
-    const e = Math.floor(Math.max(MIN, Math.min(MAX, w / ANCHO, h / ALTO)) * 100) / 100;
+    // En ventanas angostas (o con el zoom del navegador aumentado) se reduce un poco más para que las columnas no se encimen.
+    const cabe = Math.max(0.66, w0 / MINIMO);
+    const e = Math.floor(Math.min(cabe, Math.max(MIN, Math.min(MAX, w / ANCHO, h / ALTO))) * 100) / 100;
     return e > 0.97 && e < 1.05 ? 1 : e;
   }
 

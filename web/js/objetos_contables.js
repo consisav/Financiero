@@ -39,7 +39,7 @@
     ctx.ajustarAlto = function () {
       if (!ctx.espacio.isConnected) return window.removeEventListener('resize', ctx.ajustarAlto);
       const arriba = ctx.espacio.getBoundingClientRect().top + window.scrollY;
-      const minimo = 560;
+      const minimo = 520;
       const alto = Math.max(minimo, window.innerHeight - arriba - 16);
       ctx.espacio.style.setProperty('--tk-alto', `${alto}px`);
       const sobra = document.documentElement.scrollHeight - window.innerHeight;

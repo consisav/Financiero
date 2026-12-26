@@ -7,7 +7,7 @@
    4. Clases que pone js/movil.js en los bloques que no caben: rejillas de varias
       columnas pasan a una o dos, filas flexibles se envuelven y tablas se deslizan.
    ========================================================================== */
-@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none) {
   /* clip y no hidden: recorta sin volverse caja con desplazamiento, así el encabezado y el menú siguen fijos arriba. */
   html, body { overflow-x: clip; }
   .principal { min-width: 0; max-width: calc(100vw / var(--z, 1)); }
@@ -66,6 +66,8 @@
   /* Primero la lista y debajo el detalle del registro elegido. */
   #vista .ta-cuerpo > .ta-maestro { order: 0 !important; }
   #vista .ta-cuerpo > .ta-detalle { order: 1 !important; }
+
+  .clb-marca { width: 104px; }
 
   /* ---- 4. Clases que pone js/movil.js (con id en el selector: ganan a las reglas !important de cada pantalla) ---- */
   :is(#app, body) .mv-dos { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-auto-rows: auto !important; }

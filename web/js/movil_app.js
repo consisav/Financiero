@@ -6,7 +6,7 @@
 //      reportes con la primera columna fija, valores completos (sin «…») y gráficas legibles.
 // Complementa a js/movil.js, que acomoda los bloques que no caben. En pantallas anchas no hace nada.
 (function () {
-  const MQ = window.matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px)');
+  const MQ = window.matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none)');
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const plano = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

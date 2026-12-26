@@ -86,10 +86,10 @@
     function ajustarAlto() {
       if (!espacio.isConnected) return window.removeEventListener('resize', ajustarAlto);
       const arriba = espacio.getBoundingClientRect().top + window.scrollY;
-      const alto = Math.max(560, window.innerHeight - arriba - 14);
+      const alto = Math.max(520, window.innerHeight - arriba - 14);
       espacio.style.setProperty('--pq-alto', `${alto}px`);
       const sobra = document.documentElement.scrollHeight - window.innerHeight;
-      if (sobra > 0 && alto - sobra >= 560) espacio.style.setProperty('--pq-alto', `${alto - sobra}px`);
+      if (sobra > 0 && alto - sobra >= 520) espacio.style.setProperty('--pq-alto', `${alto - sobra}px`);
     }
     window.addEventListener('resize', ajustarAlto);
 

@@ -54,7 +54,7 @@
     function llenarAlto() {
       if (!ctx.espacio.isConnected) return window.removeEventListener('resize', llenarAlto);
       const arriba = ctx.espacio.getBoundingClientRect().top + window.scrollY;
-      ctx.espacio.style.setProperty('--tk-alto', `${Math.max(560, window.innerHeight - arriba - 8)}px`);
+      ctx.espacio.style.setProperty('--tk-alto', `${Math.max(520, window.innerHeight - arriba - 8)}px`);
     }
     window.addEventListener('resize', llenarAlto);
 

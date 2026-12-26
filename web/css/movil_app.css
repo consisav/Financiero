@@ -4,7 +4,7 @@
 .mb-barra, .mb-titulo, .mb-velo, .mb-tejas, .mb-filtro-b, .mb-ver { display: none; }
 /* Teléfono acostado con muesca. */
 body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px), (max-width: 1366px) and (hover: none) {
   :root { --mb-alto: 62px; --mb-abajo: env(safe-area-inset-bottom, 0px); }
   html { -webkit-text-size-adjust: 100%; }
   html.mb-quieto { overflow: hidden; }
@@ -137,7 +137,7 @@ body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-are
 }
 @media (prefers-reduced-motion: reduce) { .mb-hoja, .mb-velo { transition: none; } }
 /* Tableta vertical y teléfono acostado: el espacio de sobra se usa en más columnas. */
-@media (min-width: 600px) and (max-width: 900px), (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+@media (min-width: 600px) and (max-width: 900px), (min-width: 600px) and (max-width: 1000px) and (max-height: 500px), (min-width: 600px) and (max-width: 1366px) and (hover: none) {
   .portada .po-escena { aspect-ratio: auto; height: min(calc(46dvh / var(--z, 1)), 420px); }
   .mb-tejas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mb-modulos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -154,3 +154,5 @@ body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-are
   .portada { height: auto; min-height: 0; display: flex; flex-direction: column-reverse; background: var(--panel); color: var(--texto); } .po-escena { height: auto; aspect-ratio: 980 / 770; } .portada .po-velo { display: none; } .po-texto { position: static; width: auto; padding: 20px 18px 22px; } .po-marca { display: none; } .po-texto .po-empresa { color: var(--acento); } .po-texto .po-desc { max-width: none; color: var(--suave); } .po-texto .po-nota { color: var(--suave); }
 }
 @media (max-width: 1000px) and (max-height: 500px) { .portada .po-escena { height: calc(52dvh / var(--z, 1)); aspect-ratio: auto; } }
+/* Tableta acostada: también sin menú lateral (los módulos están en la barra de abajo). */
+@media (min-width: 901px) and (max-width: 1366px) and (hover: none) { .app { grid-template-columns: minmax(0, 1fr); } .lateral { display: none; } }
