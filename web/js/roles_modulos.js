@@ -94,7 +94,9 @@
     }
     const cambiosPendientes = () => idsConCambios().size;
     // Pantallas de un alcance: todo el sistema, un módulo o los resultados de la búsqueda.
+    let gruposVista = []; // pantallas de cada grupo que se ve en la matriz
     function idsAlcance(alcance) {
+      if (alcance[0] === 'g') return gruposVista[Number(alcance.slice(1))] || [];
       const q = estado.buscarPantalla.trim().toLowerCase();
       return estado.opciones.filter((x) => alcance === 'todo'
         || (alcance === 'busqueda' ? x.nombre.toLowerCase().includes(q) : String(x.modulo_id || 0) === alcance)).map((x) => x.id);
@@ -212,10 +214,12 @@
     }
 
     // Casilla de tres estados: todas, algunas o ninguna de las pantallas tienen la acción.
+    // Con «todo» cuenta las cinco acciones a la vez.
     function triestado(ids, ac, datos, titulo) {
-      const n = ids.filter((id) => efectivo(id, ac)).length;
-      const marca = n === ids.length && n > 0 ? 'checked' : '';
-      return `<input type="checkbox" class="tri" ${marca} data-indeterminado="${n > 0 && n < ids.length}" ${datos} ${editMatriz() && ids.length ? '' : 'disabled'} aria-label="${esc(titulo)}" title="${esc(titulo)}">`;
+      const acs = ac === 'todo' ? ACCIONES.map((x) => x.id) : [ac], total = ids.length * acs.length;
+      const n = ids.reduce((s, id) => s + acs.filter((x) => efectivo(id, x)).length, 0);
+      const marca = n === total && n > 0 ? 'checked' : '';
+      return `<input type="checkbox" class="tri" ${marca} data-indeterminado="${n > 0 && n < total}" ${datos} ${editMatriz() && ids.length ? '' : 'disabled'} aria-label="${esc(titulo)}" title="${esc(titulo)}">`;
     }
 
     function atajos(alcance, compacto) {
@@ -278,18 +282,23 @@
       const c = ids.filter((id) => efectivo(id, 'ver')).length;
       const alcance = q ? 'busqueda' : md.clave;
       let filas = '';
+      gruposVista = [];
       for (const g of grupos) {
-        let grupoActual = '';
         if (q) filas += `<tr class="rm2-mod-fila"><td colspan="${ACCIONES.length + 1}"><span class="siglas">${esc(g.m.siglas)}</span> ${esc(g.m.nombre)}</td></tr>`;
-        for (const op of g.ops) {
-          const k = `${op.grupo}|${op.subgrupo || ''}`;
-          if (k !== grupoActual) filas += `<tr class="grupo-matriz"><td colspan="${ACCIONES.length + 1}">${GRUPO_NOMBRE[op.grupo] || op.grupo}${op.subgrupo ? ` · ${esc(op.subgrupo)}` : ''}</td></tr>`;
-          grupoActual = k;
+        // Cada grupo una sola vez, aunque sus pantallas no estén seguidas en el orden general.
+        const porGrupo = new Map();
+        g.ops.forEach((op) => { const k = `${op.grupo}|${op.subgrupo || ''}`; if (!porGrupo.has(k)) porGrupo.set(k, []); porGrupo.get(k).push(op); });
+        for (const ops of porGrupo.values()) {
+          const gi = `g${gruposVista.push(ops.map((x) => x.id)) - 1}`, op0 = ops[0];
+          const nombre = `${GRUPO_NOMBRE[op0.grupo] || op0.grupo}${op0.subgrupo ? ` · ${op0.subgrupo}` : ''}`;
+          filas += `<tr class="grupo-matriz"><td><label class="grupo-tri">${triestado(idsAlcance(gi), 'todo', `data-tri="${gi}|todo"`, `Marcar o quitar todo: ${nombre}`)}<span>${esc(nombre)}</span></label></td>${ACCIONES.map((ac) => `<td class="centrada">${triestado(idsAlcance(gi), ac.id, `data-tri="${gi}|${ac.id}"`, `${ac.nombre}: ${nombre}`)}</td>`).join('')}</tr>`;
+          for (const op of ops) {
           filas += `
             <tr data-op="${op.id}">
               <td><button type="button" class="fila-todo" data-fila="${op.id}" ${editMatriz() ? '' : 'disabled'} title="Marcar o quitar toda la fila">${esc(op.nombre)}</button></td>
               ${ACCIONES.map((ac) => `<td class="centrada ${esExcepcion(op.id, ac.id) ? 'excepcion' : ''}"><input type="checkbox" data-celda="${op.id}|${ac.id}" ${efectivo(op.id, ac.id) ? 'checked' : ''} ${editMatriz() ? '' : 'disabled'} aria-label="${ac.nombre} ${esc(op.nombre)}"></td>`).join('')}
             </tr>`;
+          }
         }
       }
       pAcc.innerHTML = `
@@ -337,6 +346,7 @@
 
     // Marca o quita una acción en un conjunto de pantallas (si todas la tienen, se quita).
     function alternarAccion(ids, ac) {
+      if (ac === 'todo') return aplicarPreset(ids, ids.every((id) => ACCIONES.every((x) => efectivo(id, x.id))) ? 'ninguno' : 'total');
       const todas = ids.every((id) => efectivo(id, ac));
       ids.forEach((id) => fijar(id, ac, !todas));
     }
@@ -527,7 +537,7 @@
         fijar(Number(id), ac, e.target.checked);
         return repintarConservando();
       }
-      // Casillas de tres estados: toda la columna del sistema o de un módulo.
+      // Casillas de tres estados: toda la columna de un módulo, de la búsqueda o de un grupo; o el grupo completo.
       if (e.target.dataset.tri) {
         const [alcance, ac] = e.target.dataset.tri.split('|');
         alternarAccion(idsAlcance(alcance), ac);

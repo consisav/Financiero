@@ -486,6 +486,7 @@ p.vacio { color: var(--tenue); }
 .tabla.matriz tr[data-op] td:first-child { padding-left: 40px; }
 .tabla.matriz input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--m-t, var(--acento)); cursor: pointer; }
 .tabla.matriz tbody tr { cursor: default; }
+.tabla.matriz .grupo-tri { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; } .tabla.matriz .grupo-matriz input { vertical-align: middle; } .tabla.matriz .grupo-matriz input:disabled, .tabla.matriz .grupo-tri:has(:disabled) { cursor: default; }
 .tabla.matriz tr.grupo-matriz td { background: var(--fondo); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--m-t, var(--acento)); padding: 7px 12px; }
 .tabla.matriz td.excepcion { background: var(--ambar-f); box-shadow: inset 0 0 0 1px var(--ambar-t); }
 .excepcion-muestra { background: var(--ambar-f); color: var(--ambar-t); border: 1px solid var(--ambar-t); border-radius: 4px; padding: 0 5px; }
