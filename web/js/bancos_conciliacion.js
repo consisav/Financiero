@@ -139,8 +139,8 @@
       const ls = filtrados();
       const vis = ls.slice(0, limite);
       caja.innerHTML = `<table><thead><tr><th class="bca-ck" title="Marca los movimientos que aparecen en el estado de cuenta">Conciliado</th><th>Tipo</th><th class="num">Folio</th><th>Documento</th><th>Fecha</th><th>Cliente / proveedor · descripción</th><th class="num">Valor</th><th class="num">Valor Q</th></tr></thead>
-        <tbody>${vis.map((m) => `<tr class="${!delMes(m) ? 'bc-anterior' : ''} ${m.conciliado ? 'bca-conc' : ''}"><td class="bca-ck"><input type="checkbox" data-conciliar="${m.id}" ${m.conciliado ? 'checked' : ''} ${ed ? '' : 'disabled'} aria-label="Conciliado"></td>
-          <td><span class="bca-tipo bca-${m.tipo}">${esc(TIPOS[m.tipo])}</span></td><td class="num">${m.folio}</td><td>${esc(m.numero_documento || '')}</td><td>${esc(fmt.fechaDia(m.fecha))}${!delMes(m) ? ' <small class="bca-ant">anterior</small>' : ''}</td>
+        <tbody>${vis.map((m) => `<tr class="bcd-abre ${!delMes(m) ? 'bc-anterior' : ''} ${m.conciliado ? 'bca-conc' : ''}" data-mov="${m.id}"><td class="bca-ck"><input type="checkbox" data-conciliar="${m.id}" ${m.conciliado ? 'checked' : ''} ${ed ? '' : 'disabled'} aria-label="Conciliado"></td>
+          <td><button type="button" class="bcd-mas" title="Ver el detalle" aria-label="Ver el detalle">${flecha}</button><span class="bca-tipo bca-${m.tipo}">${esc(TIPOS[m.tipo])}</span></td><td class="num">${m.folio}</td><td>${esc(m.numero_documento || '')}</td><td>${esc(fmt.fechaDia(m.fecha))}${!delMes(m) ? ' <small class="bca-ant">anterior</small>' : ''}</td>
           <td class="bca-quien" title="${esc(m.descripcion || '')}"><b>${esc(m.tercero_nombre || m.deposito_por || '—')}</b><small>${esc(m.descripcion || '')}</small></td>
           <td class="num ${egreso(m) ? 'pc-rojo' : ''}">${egreso(m) ? '−' : ''}${fmt.monto(m.valor_cuenta)}</td><td class="num">${fmt.monto(m.valor_ml)}</td></tr>`).join('')
           || `<tr><td colspan="8" class="tk-vacio">${movs.length ? 'No hay movimientos con este filtro.' : 'Sin movimientos en el mes ni en circulación.'}</td></tr>`}</tbody></table>
@@ -150,6 +150,7 @@
     }
 
     async function abrir(cb, editar = false) {
+      if (det) cerrarDetalle();
       actual = cb;
       conc = cb ? concs[cb.id] || null : null;
       modificando = !!conc && editar && ctx.admin && !cerrada();
@@ -191,18 +192,104 @@
     // Resumen por tipo: emitidos en el mes, conciliados y en circulación.
     function resumen() {
       const delMes = movs.filter((m) => m.fecha >= iniMes());
-      const fila = (txt, ls) => ({ txt, n: ls.length, q: ls.reduce((s, m) => s + Number(m.valor_ml), 0), ml: ls.reduce((s, m) => s + Number(m.valor_cuenta), 0) });
+      const fila = (txt, ls, k) => ({ txt, k, n: ls.length, q: ls.reduce((s, m) => s + Number(m.valor_ml), 0), ml: ls.reduce((s, m) => s + Number(m.valor_cuenta), 0) });
       return [
-        fila('Depósitos emitidos', delMes.filter((m) => m.tipo === 'DEPOSITO')),
-        fila('Notas de crédito', delMes.filter((m) => m.tipo === 'NOTA_CREDITO')),
-        fila('Notas de débito', delMes.filter((m) => m.tipo === 'NOTA_DEBITO')),
-        fila('Cheques emitidos', delMes.filter((m) => m.tipo === 'CHEQUE')),
-        fila('Conciliados', movs.filter((m) => m.conciliado)),
-        fila('Depósitos en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'DEPOSITO')),
-        fila('Notas de crédito en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'NOTA_CREDITO')),
-        fila('Notas de débito en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'NOTA_DEBITO')),
-        fila('Cheques en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'CHEQUE'))
+        fila('Depósitos emitidos', delMes.filter((m) => m.tipo === 'DEPOSITO'), 'MES:DEPOSITO'),
+        fila('Notas de crédito', delMes.filter((m) => m.tipo === 'NOTA_CREDITO'), 'MES:NOTA_CREDITO'),
+        fila('Notas de débito', delMes.filter((m) => m.tipo === 'NOTA_DEBITO'), 'MES:NOTA_DEBITO'),
+        fila('Cheques emitidos', delMes.filter((m) => m.tipo === 'CHEQUE'), 'MES:CHEQUE'),
+        fila('Conciliados', movs.filter((m) => m.conciliado), 'CONC'),
+        fila('Depósitos en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'DEPOSITO'), 'CIRC:DEPOSITO'),
+        fila('Notas de crédito en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'NOTA_CREDITO'), 'CIRC:NOTA_CREDITO'),
+        fila('Notas de débito en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'NOTA_DEBITO'), 'CIRC:NOTA_DEBITO'),
+        fila('Cheques en circulación', movs.filter((m) => !m.conciliado && m.tipo === 'CHEQUE'), 'CIRC:CHEQUE')
       ];
+    }
+
+    // ---------- Detalle de cada valor: del total a los documentos que lo suman, y de cada documento a lo que lo integra ----------
+    let det = null;             // ventana abierta: { titulo, ls | partidas, limite }
+    const DET_FILAS = 300;
+    const pid = (p) => `${String(p.mes).padStart(2, '0')}-${p.numero}`;
+    const abreDet = (clave, txt, cuerpo) => `role="button" tabindex="0" data-det="${clave}" title="${txt}"${cuerpo || ''}`;
+    function cerrarDetalle() { const foco = det?.foco; det = null; cont.querySelector('.bcd-velo')?.remove(); foco?.isConnected && foco.focus(); }
+    function ventana(titulo, sub, cuerpo) {
+      let velo = cont.querySelector('.bcd-velo');
+      if (!velo) { velo = document.createElement('div'); velo.className = 'modal-velo bcd-velo'; cont.appendChild(velo); }
+      velo.innerHTML = `<div class="modal bcd" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
+        <header class="modal-cab"><div class="modal-titulo"><h2>${esc(titulo)}</h2><small>${esc(sub)}</small></div><button type="button" class="icono-boton" data-cerrar-det aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+        <div class="bcd-cuerpo pc-lineas">${cuerpo}</div></div>`;
+      velo.querySelector('[data-cerrar-det]').focus();
+    }
+    const subtitulo = () => `${ctx.nombreCuentaBancaria(actual)} · ${MESES[f.mes - 1]} ${f.anio}`;
+    const flecha = '<i class="ti ti-chevron-right bcd-fl" aria-hidden="true"></i>';
+    async function verDetalle(clave, foco) {
+      if (!actual) return;
+      const cb = actual, ing = (m) => !egreso(m), v = ctx.pDet.querySelector('.bc-form');
+      if (clave === 'AJUSTADO') {
+        const sb0 = fmt.redondear(fmt.redondear(v.elements.saldo_banco.value) * tc(cb)), circ = (t) => movs.filter((m) => !m.conciliado && m.tipo === t).reduce((s, m) => s + Number(m.valor_ml), 0);
+        const p = [['Depósitos en circulación', 'CIRC:DEPOSITO', 1], ['Notas de crédito en circulación', 'CIRC:NOTA_CREDITO', 1], ['Cheques en circulación', 'CIRC:CHEQUE', -1], ['Notas de débito en circulación', 'CIRC:NOTA_DEBITO', -1]].map(([x, k, s]) => [x, k, s * circ(k.slice(5))]);
+        const aj = fmt.redondear(sb0 + p.reduce((s, x) => s + x[2], 0));
+        const fila = (x, n, k, cl) => `<tr class="${k ? 'bcd-abre' : ''} ${cl || ''}" ${k ? abreDet(k, 'Ver el detalle') : ''}><td>${k ? flecha : ''}${x}</td><td class="num ${n < 0 ? 'pc-rojo' : ''}">${fmt.monto(n)}</td></tr>`;
+        det = { foco };
+        return ventana('Integración del saldo ajustado', subtitulo(), `<table><thead><tr><th>Concepto</th><th class="num">Valor Q</th></tr></thead><tbody>${fila('Saldo según banco', sb0)}${p.map(([x, k, n]) => fila(x, n, n ? k : '')).join('')}${fila('Saldo ajustado', aj, '', 'bcd-total')}${fila('Saldo contable', saldoContable, 'CONTABLE')}${fila('Diferencia', fmt.redondear(aj - saldoContable), '', 'bcd-total')}</tbody></table>`);
+      }
+      if (clave === 'CONTABLE') {
+        const este = det = { foco };
+        ventana('Integración del saldo contable', subtitulo(), ctx.vacio('Cargando el detalle…', 'ti-loader-2'));
+        if (!cb.cuenta_id) return ventana('Integración del saldo contable', subtitulo(), ctx.vacio('La cuenta bancaria no tiene cuenta contable asignada: asígnala en Bancos · Cuentas bancarias.', 'ti-alert-triangle'));
+        const { data, error } = await window.UI.todo(sb.from('partida_lineas').select('id, concepto, debe, haber, partidas!inner(id, anio, mes, numero, fecha, descripcion, estado, cierre_ejercicio)').eq('cuenta_id', cb.cuenta_id).eq('partidas.estado', 'VIGENTE').lte('partidas.anio', f.anio).order('id'));
+        if (det !== este || actual !== cb) return;
+        if (error) return ventana('Integración del saldo contable', subtitulo(), ctx.vacio(esc(window.UI.traducirError(error)), 'ti-alert-triangle'));
+        // Mismas partidas que suma el saldo contable: vigentes, hasta el mes, sin las de cierre del ejercicio.
+        const ls = (data || []).filter((l) => l.partidas && !['PCE', 'PA'].includes(l.partidas.cierre_ejercicio || '') && (l.partidas.anio < f.anio || l.partidas.mes <= f.mes));
+        const mes = ls.filter((l) => l.partidas.anio === f.anio && l.partidas.mes === f.mes).sort((a, b) => a.partidas.numero - b.partidas.numero || a.id - b.id);
+        const suma = (x) => x.reduce((s, l) => s + Number(l.debe) - Number(l.haber), 0);
+        Object.assign(det, { partidas: mes, anterior: fmt.redondear(suma(ls) - suma(mes)), limite: DET_FILAS });
+        return pintarVentana();
+      }
+      const ls = clave === 'INGRESOS' ? movs.filter((m) => !m.conciliado && ing(m)) : clave === 'EGRESOS' ? movs.filter((m) => !m.conciliado && egreso(m)) : movs.filter((m) => enCategoria(m, clave));
+      const titulo = clave === 'INGRESOS' ? 'Ingresos en circulación' : clave === 'EGRESOS' ? 'Egresos en circulación' : CATEGORIAS.flatMap((g) => g[1]).find((x) => x[0] === clave)?.[1] || 'Detalle';
+      det = { titulo, ls, limite: DET_FILAS, foco };
+      pintarVentana();
+    }
+    function pintarVentana() {
+      const mas = (n) => n > det.limite ? `<p class="bca-mas"><button type="button" class="rp-enlace" data-det-mas>Ver más</button></p>` : '';
+      if (det.partidas) {
+        const l = det.partidas, D = l.reduce((s, x) => s + Number(x.debe), 0), H = l.reduce((s, x) => s + Number(x.haber), 0); let saldo = det.anterior;
+        const filas = l.map((x) => { saldo += Number(x.debe) - Number(x.haber); return `<tr class="bcd-abre" role="button" tabindex="0" data-partida="${x.partidas.id}" title="Ver el detalle"><td>${flecha}${pid(x.partidas)}</td><td>${esc(fmt.fechaDia(x.partidas.fecha))}</td><td class="bca-quien"><b>${esc(x.concepto || x.partidas.descripcion || '—')}</b>${x.concepto ? `<small>${esc(x.partidas.descripcion || '')}</small>` : ''}</td><td class="num">${fmt.monto(x.debe)}</td><td class="num">${fmt.monto(x.haber)}</td><td class="num">${fmt.monto(saldo)}</td></tr>`; });
+        const fin = fmt.redondear(det.anterior + D - H);
+        return ventana('Integración del saldo contable', subtitulo(), `<table><thead><tr><th>Partida</th><th>Fecha</th><th>Concepto</th><th class="num">Debe</th><th class="num">Haber</th><th class="num">Saldo Q</th></tr></thead><tbody><tr class="bcd-total"><td colspan="5">Saldo de los meses anteriores</td><td class="num">${fmt.monto(det.anterior)}</td></tr>
+          ${filas.slice(0, det.limite).join('') || '<tr><td colspan="6" class="tk-vacio">La cuenta contable no tiene partidas en el mes.</td></tr>'}</tbody><tfoot><tr class="bcd-total"><td colspan="3">Total</td><td class="num">${fmt.monto(D)}</td><td class="num">${fmt.monto(H)}</td><td class="num">${fmt.monto(fin)}</td></tr></tfoot></table>${mas(l.length)}${Math.abs(fin - saldoContable) > 0.005 ? '<p class="bca-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> El detalle no suma el saldo contable: puede haber partidas que tu usuario no puede ver.</p>' : ''}`);
+      }
+      const { ls } = det, s = (c) => ls.reduce((t, m) => t + Number(m[c]), 0);
+      ventana(det.titulo, subtitulo(), ls.length ? `<table><thead><tr><th>Tipo</th><th>Folio</th><th>Documento</th><th>Fecha</th><th>Cliente / proveedor · descripción</th><th class="num">Valor Q</th><th class="num">En la cuenta ${esc(ctx.moneda(actual.moneda_id)?.simbolo || '')}</th></tr></thead>
+        <tbody>${ls.slice(0, det.limite).map((m) => `<tr class="bcd-abre" role="button" tabindex="0" data-mov="${m.id}" title="Ver el detalle"><td>${flecha}${esc(TIPOS[m.tipo])}</td><td>${m.folio}</td><td>${esc(m.numero_documento || '')}</td><td>${esc(fmt.fechaDia(m.fecha))}</td><td class="bca-quien"><b>${esc(m.tercero_nombre || m.deposito_por || '—')}</b><small>${esc(m.descripcion || '')}</small></td><td class="num">${fmt.monto(m.valor_ml)}</td><td class="num">${fmt.monto(m.valor_cuenta)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr class="bcd-total"><td colspan="5">Total</td><td class="num">${fmt.monto(s('valor_ml'))}</td><td class="num">${fmt.monto(s('valor_cuenta'))}</td></tr></tfoot></table>${mas(ls.length)}` : ctx.vacio('No hay documentos que integren este valor.', 'ti-list-search'));
+    }
+    const tablaContable = (ls) => `<h4>Detalle contable</h4><table><thead><tr><th>Cuenta</th><th>Nombre</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${ls.map((x) => `<tr><td>${esc(x.cuentas?.codigo || '')}</td><td>${esc(x.cuentas?.nombre || '')}</td><td class="num">${fmt.monto(x.debe)}</td><td class="num">${fmt.monto(x.haber)}</td></tr>`).join('')}</tbody></table>`;
+    const lineasPartida = (id) => window.UI.todo(sb.from('partida_lineas').select('id, linea, debe, haber, cuentas(codigo, nombre)').eq('partida_id', id).order('linea').order('id'));
+    async function integra(m) {
+      const [a, b, g] = await Promise.all([sb.from('movimiento_documentos').select('*').eq('movimiento_id', m.id).order('id'), sb.from('movimiento_lineas').select('linea, debe, haber, cuentas(codigo, nombre)').eq('movimiento_id', m.id).order('linea'), ctx.ligados(m.id)]);
+      let ctas = b.data || [];
+      if (!ctas.length && m.partida_id) ctas = (await lineasPartida(m.partida_id)).data || [];
+      const docs = [...g.compras.map((x) => ['Compra', `${x.compras.numero} · ${x.compras.serie ? `${x.compras.serie}-` : ''}${x.compras.documento || ''}`, x.compras.fecha_documento, x.compras.proveedor_nombre, x.valor]),
+        ...g.cajas.map((x) => ['Caja chica', x.doc, x.fecha, x.nombre, x.valor]), ...g.recibos.map((x) => ['Recibo', x.doc, x.fecha, x.nombre, x.valor]),
+        ...(a.data || []).filter((x) => !x.compra_id || !g.compras.some((c) => c.compras.id === x.compra_id)).map((x) => ['Documento', [x.serie, x.numero].filter(Boolean).join('-'), x.fecha, x.nombre || x.tercero, Number(x.abono) || x.valor])];
+      if (!docs.length && !ctas.length) return '<p class="tk-vacio">Este documento no tiene detalle contable ni documentos ligados.</p>';
+      return (docs.length ? `<h4>Documentos que lo integran</h4><table><thead><tr><th>Tipo</th><th>Documento</th><th>Fecha</th><th>Nombre</th><th class="num">Valor</th></tr></thead><tbody>${docs.map((x) => `<tr><td>${x[0]}</td><td>${esc(x[1] || '')}</td><td>${x[2] ? esc(fmt.fechaDia(x[2])) : ''}</td><td>${esc(x[3] || '')}</td><td class="num">${fmt.monto(x[4])}</td></tr>`).join('')}</tbody></table>` : '') + (ctas.length ? tablaContable(ctas) : '');
+    }
+    // Abre o cierra, debajo de la fila, lo que integra ese documento o partida.
+    async function alternarFila(tr) {
+      const sig = tr.nextElementSibling;
+      if (sig?.classList.contains('bcd-sub')) { sig.remove(); tr.classList.remove('abierta'); tr.setAttribute('aria-expanded', 'false'); return; }
+      const sub = document.createElement('tr'); sub.className = 'bcd-sub'; sub.innerHTML = `<td colspan="${tr.children.length}"><p class="tk-vacio">Cargando el detalle…</p></td>`;
+      tr.after(sub); tr.classList.add('abierta'); tr.setAttribute('aria-expanded', 'true');
+      let h;
+      try {
+        if (tr.dataset.partida) { const r = await lineasPartida(Number(tr.dataset.partida)); if (r.error) throw r.error; h = tablaContable(r.data || []); }
+        else h = await integra(movs.find((m) => String(m.id) === tr.dataset.mov));
+      } catch (e) { h = `<p class="tk-vacio">${esc(window.UI.traducirError(e))}</p>`; }
+      sub.firstElementChild.innerHTML = h;
     }
 
     function pintarDetalle(valores) {
@@ -251,13 +338,13 @@
               <div class="bca-pasos">
                 <label class="bca-banco"><span>Saldo según banco ${esc(mon?.simbolo || '')}</span><input type="number" step="0.01" name="saldo_banco" value="${v.saldo_banco}" ${dis}><small>${local(cb) ? 'Del estado de cuenta' : `<b data-banco-q>Q ${fmt.monto(bancoQ)}</b> al cambio ${t}`}</small></label>
                 <i class="bca-op">+</i>
-                <div><span>Ingresos en circulación</span><b>${fmt.monto(ingCirc)}</b><small>Depósitos y notas de crédito</small></div>
+                <div class="bcd-valor" ${abreDet('INGRESOS', 'Ver el detalle')}><span>Ingresos en circulación</span><b>${fmt.monto(ingCirc)}</b><small>Depósitos y notas de crédito</small></div>
                 <i class="bca-op">−</i>
-                <div><span>Egresos en circulación</span><b>${fmt.monto(egrCirc)}</b><small>Cheques y notas de débito</small></div>
+                <div class="bcd-valor" ${abreDet('EGRESOS', 'Ver el detalle')}><span>Egresos en circulación</span><b>${fmt.monto(egrCirc)}</b><small>Cheques y notas de débito</small></div>
                 <i class="bca-op">=</i>
-                <div class="bca-ajustado"><span>Saldo ajustado</span><b data-ajustado>${fmt.monto(ajustado)}</b><small>Debe igualar al contable</small></div>
+                <div class="bca-ajustado bcd-valor" ${abreDet('AJUSTADO', 'Ver el detalle')}><span>Saldo ajustado</span><b data-ajustado>${fmt.monto(ajustado)}</b><small>Debe igualar al contable</small></div>
                 <i class="bca-op">vs</i>
-                <div><span>Contable Q</span><b>${fmt.monto(contaQ)}</b><small>${local(cb) ? 'Partidas hasta el mes' : `${esc(mon?.simbolo || '')} ${fmt.monto(contaMl)}`}</small></div>
+                <div class="bcd-valor" ${abreDet('CONTABLE', 'Ver el detalle')}><span>Contable Q</span><b>${fmt.monto(contaQ)}</b><small>${local(cb) ? 'Partidas hasta el mes' : `${esc(mon?.simbolo || '')} ${fmt.monto(contaMl)}`}</small></div>
               </div>
               <div class="bca-linea">
                 <div class="bca-resultado ${dif ? 'descuadre' : 'cuadra'}" data-resultado title="Saldo en el sistema Q ${fmt.monto(saldoSistema)} · ${conciliados} de ${movs.length} movimientos conciliados">
@@ -306,7 +393,7 @@
             </div>
             <div class="bm-panel" data-panel="RESUMEN" ${pestana === 'RESUMEN' ? '' : 'hidden'}>
               <div class="pc-lineas"><table><thead><tr><th></th><th class="num">Cantidad</th><th class="num">Valor Q</th><th class="num">En la cuenta ${esc(mon?.simbolo || '')}</th></tr></thead>
-                <tbody>${res.map((r) => `<tr><td>${esc(r.txt)}</td><td class="num">${r.n}</td><td class="num">${fmt.monto(r.q)}</td><td class="num">${fmt.monto(r.ml)}</td></tr>`).join('')}</tbody></table></div>
+                <tbody>${res.map((r) => `<tr ${r.n ? `class="bcd-abre" ${abreDet(r.k, 'Ver el detalle')}` : ''}><td>${r.n ? flecha : '<i class="bcd-fl"></i>'}${esc(r.txt)}</td><td class="num">${r.n}</td><td class="num">${fmt.monto(r.q)}</td><td class="num">${fmt.monto(r.ml)}</td></tr>`).join('')}</tbody></table></div>
             </div>
             <div class="bm-panel" data-panel="DIFERENCIAS" ${pestana === 'DIFERENCIAS' ? '' : 'hidden'}>
               <div class="pc-lineas"><table><thead><tr><th>Descripción</th><th class="num">Valor real Q</th><th class="num">Valor conta Q</th><th class="num">Diferencia</th><th>${ed ? '<button type="button" class="rp-enlace" data-accion="diferencia"><i class="ti ti-plus" aria-hidden="true"></i> Agregar</button>' : ''}</th></tr></thead>
@@ -506,6 +593,18 @@
       }
       const qd = e.target.closest('[data-quitar-dif]');
       if (qd) { const form = ctx.pDet.querySelector('.bc-form'); const v = leer(form); difs.splice(Number(qd.dataset.quitarDif), 1); return pintarDetalle(v); }
+    });
+    cont.addEventListener('click', (e) => {
+      if (e.target.classList.contains('bcd-velo') || e.target.closest('[data-cerrar-det]')) return cerrarDetalle();
+      if (e.target.closest('[data-det-mas]')) { det.limite += DET_FILAS; return pintarVentana(); }
+      const d = e.target.closest('[data-det]'); if (d) return verDetalle(d.dataset.det, d.closest('.bcd-velo') ? det?.foco : d);
+      // Un clic en la casilla solo concilia; en el resto de la fila abre lo que la integra.
+      if (e.target.closest('input, label, .bca-ck') || String(window.getSelection())) return;
+      const tr = e.target.closest('tr[data-mov], tr[data-partida]'); if (tr) alternarFila(tr);
+    });
+    cont.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && det) { e.stopPropagation(); return cerrarDetalle(); }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-det], tr[role=button]')) { e.preventDefault(); e.target.click(); }
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.bc-form')) { e.preventDefault(); guardar(e.target); } });
 

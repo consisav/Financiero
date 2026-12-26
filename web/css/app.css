@@ -11644,3 +11644,24 @@ html[lang="de"] #vista th { hyphens: auto; }
 .bec-cargados-l b { grid-column: 1 / -1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bec-cargados-l span { font-size: 12px; color: var(--tenue); }
 .bec-cargados-l em { font-size: 13px; font-style: normal; font-variant-numeric: tabular-nums; }
+
+/* Conciliación: detalle de lo que integra cada valor */
+.bcd-abre, .bcd-valor { cursor: pointer; }
+.bcd-abre:hover > td { background: var(--acento-fondo); }
+.bcd-abre:focus-visible, .bcd-valor:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.bcd-valor:hover { box-shadow: inset 0 0 0 1.5px var(--acento); }
+.bcd-valor > span::after { content: ' ›'; font-weight: 700; }
+.bcd-fl { display: inline-block; width: 18px; font-size: 14px; color: var(--tenue); transition: transform .15s; }
+.bcd-abre.abierta .bcd-fl { transform: rotate(90deg); }
+.bcd-mas { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; }
+.modal.bcd { max-width: 1080px; max-height: 88vh; display: flex; flex-direction: column; }
+.bcd-cuerpo { overflow: auto; min-height: 0; padding: 0 0 6px; border: 0; }
+.bcd-cuerpo > table { width: 100%; min-width: 0; }
+.bcd-cuerpo > table > tfoot td { position: sticky; bottom: 0; background: var(--panel); }
+.bcd-total > td { font-weight: 700; border-top: 1px solid var(--borde); }
+.bcd-sub > td { padding: 6px 12px 12px 30px !important; background: var(--fondo); white-space: normal; }
+.bcd-sub h4 { margin: 8px 0 4px; font-size: 12px; color: var(--suave); }
+.bcd-sub table { width: 100%; }
+.bcd-sub thead th { position: static; }
+@media (max-width: 760px) { .bcd-cuerpo > table:has([data-mov], [data-partida]) { min-width: 720px; } .bcd-sub > td { padding-left: 12px !important; } }
+@media (max-width: 760px) { .bca-cuentas, .bca-cuentas > * { min-width: 0; max-width: 100%; } .bca-cuentas { grid-template-columns: minmax(0, 1fr); } .bca-cuentas-cab, .bca-reportes { flex-wrap: wrap; } .bca-reportes .boton { flex: 1 1 140px; min-width: 0; white-space: normal; } }
