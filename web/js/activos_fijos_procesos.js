@@ -127,6 +127,10 @@
         return { cab: [['Mes', ''], ['Contable', 'num af3-n'], ['Fiscal', 'num af3-n'], ['Acumulada', 'num af3-n']], xs, i: 0, vacio: 'Todavía no tiene meses aplicados en el sistema.',
           fila: (x) => `<tr>${celdaT(nomK(x.k))}${celdaN(x.c)}${celdaN(x.f)}${celdaN(acumulado(r.a, B.L, x.k).c)}</tr>` };
       },
+      rubdep: () => ({ cab: [['Rubro', ''], ['Activos', 'num af3-k'], ['Contable', 'num af3-n'], ['Fiscal (ISR)', 'num af3-n']], xs: porRubro(), i: 0,
+        fila: (x) => `<tr>${rubro(x)}<td class="num">${x.n}</td>${celdaN(x.c)}${celdaN(x.f)}</tr>`, pie: `<tr><td>Total</td><td class="num">${R.filas.length}</td>${celdaN(R.totC)}${celdaN(R.totF)}</tr>` }),
+      rubval: () => { const t = totDet(R.filas, ''); return { cab: [['Rubro', ''], ['Base', 'num af3-n'], ['Acumulada', 'num af3-n'], ['Libros', 'num af3-n']], xs: porRubro(), i: 0,
+        fila: (x) => `<tr>${rubro(x)}${celdaN(x.base)}${celdaN(x.acum)}${celdaN(x.libros)}</tr>`, pie: `<tr><td>Total</td>${celdaN(t[2])}${celdaN(t[6])}${celdaN(t[7])}</tr>` }; },
       fuera: () => ({ cab: [['Código', 'af3-c'], ['Activo', ''], ['Tipo', 'af3-tp af3-x'], ['Motivo', 'af3-tp'], ['Base', 'num af3-n af3-x'], ['Libros', 'num af3-n']], xs: R.fuera, i: 0, vacio: 'Todos los activos entran en el cálculo de este mes.',
         fila: (a) => {
           const s = situacion(a, B.L, R.k - 1), motivo = !a.deprecia ? 'No se deprecia' : s.estado === 'DEPRECIADO' ? 'Totalmente depreciado' : R.k < A.primerK(a) ? `Empieza en ${nomK(A.primerK(a))}` : 'Sin cuota';
@@ -145,15 +149,15 @@
     }
     const modo = (attr, ops, actual, rotulo) => `<div class="af-modo" role="group" aria-label="${rotulo}">${ops.map(([v, x]) => `<button type="button" data-${attr}="${v}" aria-pressed="${actual === v}">${x}</button>`).join('')}</div>`;
     const titulo = (icono, txt) => `<h4 class="af-h"><i class="ti ${icono}" aria-hidden="true"></i> <span class="af3-t">${esc(txt)}</span></h4>`;
-    // Resumen de todos los activos: la contabilización del mes y el cálculo sumado.
+    // Resumen de todos los activos por rubro (tipo de activo): la depreciación del mes y los valores de cada uno.
+    //   partida: en pantallas bajas cada cuadro va en su pestaña.
+    const porRubro = () => R.porTipo.map((x) => { const t = totDet(deTipo(x.t.id), ''); return { ...x, base: t[2], c: t[4], f: t[5], acum: t[6], libros: t[7] }; });
+    const rubro = (x) => `<td><div class="af3-t"><button type="button" class="af3-b" data-tipo="${x.t.id}" title="Ver los activos de ${esc(x.t.nombre)}">${esc(x.t.nombre)}</button></div></td>`;
     function resumen(partida) {
-      const s = (g) => r2(sum(R.filas.map(g))), info = partida && S.ficha === 'INFO';
-      const ls = contabilizacion().map((g) => ({ cuenta: g.cuenta, nombre: g.nombre, debe: g.lado === 'D' ? g.v : 0, haber: g.lado === 'H' ? g.v : 0 }));
-      const calculo = [['Base a depreciar', m(s((r) => baseC(r.a))), m(s((r) => A.baseF(r.a)))], ['Acumulada anterior', m(s((r) => r.antes)), m(s((r) => r.acumF - r.f))], ['<b>Depreciación del mes</b>', `<b>${m(R.totC)}</b>`, `<b>${m(R.totF)}</b>`],
-        ['Acumulada nueva', m(s((r) => r.acum)), m(s((r) => r.acumF))], ['Valor en libros', m(s((r) => r.libros)), m(s((r) => A.baseF(r.a) - r.acumF))]];
-      return `<header class="af3-cab"><div><small>Resumen · ${R.filas.length} activo${R.filas.length === 1 ? '' : 's'} de ${R.porTipo.length} tipo${R.porTipo.length === 1 ? '' : 's'}</small><b>TODOS LOS ACTIVOS</b></div>${partida ? modo('ficha', [['DATOS', 'Contabilización'], ['INFO', 'Cálculo']], info ? 'INFO' : 'DATOS', 'Resumen de todos los activos') : ''}</header>
-        <div class="af3-fi af3-res">${partida && info ? '' : `${titulo('ti-book-2', `Contabilización${R.P ? ` · PD-${R.P.numero}` : ''}`)}${asiento(ls)}`}
-        ${partida && !info ? '' : `${titulo('ti-calculator', `Cálculo de ${nomK(R.k)}`)}${mini(['', 'Contable', 'Fiscal (ISR)'], calculo)}`}</div>`;
+      const info = partida && S.ficha === 'INFO';
+      return `<header class="af3-cab"><div><small>Resumen por rubro · ${R.filas.length} activo${R.filas.length === 1 ? '' : 's'} de ${R.porTipo.length} rubro${R.porTipo.length === 1 ? '' : 's'}</small><b>TODOS LOS ACTIVOS</b></div>${partida ? modo('ficha', [['DATOS', 'Depreciación'], ['INFO', 'Valores']], info ? 'INFO' : 'DATOS', 'Resumen por rubro') : ''}</header>
+        <div class="af3-res">${partida && info ? '' : `${titulo('ti-calculator', `Depreciación de ${nomK(R.k)}`)}<div class="af3-l" data-lista="rubdep"></div>`}
+        ${partida && !info ? '' : `${titulo('ti-coin', `Valores al cierre de ${nomK(R.k)}`)}<div class="af3-l" data-lista="rubval"></div>`}</div>`;
     }
     // Ficha del activo elegido: su contabilización, el cálculo del mes y sus datos; aparte, los meses aplicados.
     //   partida: en pantallas bajas los datos del activo pasan a su propia pestaña.
@@ -189,7 +193,9 @@
       },
       FUERA: () => '<div class="af3 af3-c1"><section class="af3-p"><div class="af3-l" data-lista="fuera"></div></section></div>'
     };
-    function pintarFicha() { const el = cont.querySelector('[data-ficha-act]'); if (!el) return; const ver = S.ficha; S.ficha = 'DATOS'; el.innerHTML = ficha(false); const partida = !apilado() && el.scrollHeight > el.clientHeight + 2; S.ficha = ver; el.innerHTML = ficha(partida); llenar('hist'); }
+    function pintarFicha() { const el = cont.querySelector('[data-ficha-act]'); if (!el) return; const ver = S.ficha; S.ficha = 'DATOS'; el.innerHTML = ficha(false); const rub = !!el.querySelector('.af3-res');
+      const partida = !apilado() && (rub ? el.clientHeight < 140 + 2 * (64 + ALTO_FILA * Math.min(R.porTipo.length, 6)) : el.scrollHeight > el.clientHeight + 2);
+      S.ficha = ver; el.innerHTML = ficha(partida); ['hist', 'rubdep', 'rubval'].forEach((id) => llenar(id)); }
     // Alto disponible hasta el borde inferior de la ventana.
     function medir() {
       const g = cont.querySelector('.af3'); if (!g) return;

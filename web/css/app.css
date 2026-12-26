@@ -7493,8 +7493,10 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .af3-p .af-mini th, .af3-p .af-mini td { padding: 3px 6px; }
 .af3-p .af-mini .num { width: 86px; }
 .af3-as td:first-child { overflow-wrap: anywhere; }
-.af3-res .af3-as td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.af3-p .af3-res .af-mini .num { width: 98px; }
+.af3-res { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; } .af3-res .af3-n { width: 98px; } .af3-k { width: 62px; }
+.af3-res .af3-b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+@media (max-width: 1750px) { .af3-res .af3-n { width: 90px; } .af3-k { width: 54px; } .af3-res .af3-tb :is(td, th) { padding: 0 5px; } .af3-res .af3-b { font-size: 12px; } }
+@media (min-width: 1751px) { .af3-a:has(.af3-res) { grid-template-columns: minmax(250px, .6fr) minmax(0, 1.35fr) minmax(430px, 1.15fr); } }
 .af3-d { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px 10px; }
 .af3-d > div { min-width: 0; }
 .af3-d small { display: block; font-size: 11px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -7512,10 +7514,10 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .af3 button:focus-visible, .af3-tabs button:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 @media (max-width: 1550px) { .af3-a { grid-template-columns: minmax(215px, .6fr) minmax(0, 1.2fr) minmax(380px, 1.1fr); } .af3-a .af3-x { display: none; } }
 @media (max-height: 830px) and (min-width: 1251px) { .af3-ts ~ * { display: none; } }
-@media (max-width: 1250px) { .af3-a, .af3-c2 { grid-template-columns: minmax(0, 1fr); } .af3-l { flex: none; } }
+@media (max-width: 1250px) { .af3-a, .af3-c2 { grid-template-columns: minmax(0, 1fr); } .af3-l, .af3-res { flex: none; } }
 @media (max-width: 760px) {
   .af-proc .oc-extra, .af-proc [data-acc] { flex-wrap: wrap; min-width: 0; max-width: 100%; }
-  .af3-res .af3-as td:first-child { white-space: normal; }
+  .af3-res .af3-tb, .af3-res .af3-tb :is(thead, tbody, tfoot) { display: block; } .af3-res .af3-tb tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--borde); padding: 4px 0; } .af3-res .af3-tb :is(td, th) { width: auto; height: 22px; border: 0; padding: 0 4px; line-height: 22px; } .af3-res .af3-tb :is(td, th):first-child { grid-column: 1 / -1; } .af3-res .af3-tb th:first-child { display: none; }
   .af3-x, .af3-z { display: none; } .af3-n { width: 82px; } .af3-c { width: 80px; } .af3-cta { width: 82px; } .af3-tp { width: 34%; }
   .af3-d { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .af3-cab { flex-wrap: wrap; } .af3-cab > :first-child { flex: 1 1 100%; }
