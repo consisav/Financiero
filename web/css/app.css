@@ -8703,6 +8703,73 @@ tr.dr-mal > td { background: var(--coral-f); }
 }
 @media (max-width: 520px) { .dr-m-f { grid-template-columns: 1fr; } }
 
+/* Entregas (celular): tres paletas en computadora y cuatro pasos en el teléfono, sin desplazar. */
+.dr-movil .ta-detalle { padding: 10px; }
+.den { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(270px, .8fr) minmax(0, 2.2fr); gap: 10px; }
+.den [hidden] { display: none !important; }
+.den-p { min-width: 0; min-height: 0; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.den-h { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 7px; color: var(--acento); }
+.den-pasos, .den .den-sig { display: none; }
+.den-lista, .den-filas { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.den-lista { gap: 6px; }
+.den-par { flex: none; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 10px; border: 1px solid var(--borde); border-left: 4px solid #9aa4b2; border-radius: 9px; background: var(--panel); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.den-par:hover { background: var(--fondo); } .den-par[aria-current=true] { background: var(--azul-f); border-color: var(--acento); }
+.den-par.est-entregada { border-left-color: #1f9d74; } .den-par.est-parcial { border-left-color: #e07b39; } .den-par:is(.est-rechazada, .est-no-visitada) { border-left-color: #c92a2a; }
+.den-par > b, .den-quien > b { flex: none; width: 27px; height: 27px; border-radius: 50%; background: var(--acento); color: #fff; display: grid; place-items: center; font-size: 12.5px; }
+.den-par > span:nth-child(2), .den-quien > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.den-par :is(.den-nom, small), .den-quien small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .den-nom { font-size: 13px; font-weight: 600; }
+.den-par small, .den-quien small, .den-datos small { color: var(--suave); font-size: 12px; } .den .pc-marca { flex: none; }
+.den .den-inc { margin: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 10px; flex: 1; } .den .den-inc > .boton { margin: 0; }
+.den-nada { justify-content: center; }
+.den-det { min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; border: 0; border-radius: 0; background: none; overflow: visible; box-shadow: none; }
+.den-cli { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.den-quien { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 380px; } .den-quien strong { font-size: 16px; line-height: 1.25; }
+.den-datos { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px; min-width: 0; } .den-datos p { margin: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.den-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .den-acc .dr-m-lle { margin: 0; font-size: 13px; }
+.den :is(.den-acc, .den-foto, .den-inc) .boton, .den .den-binc { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; flex: none; }
+.den .lb-lector { margin: 0; }
+.den-fila { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 62px 140px; align-items: center; gap: 8px; height: 44px; padding: 0 6px; border-bottom: 1px solid var(--borde); font-size: 13px; box-sizing: border-box; }
+.den-fila > :nth-child(2) { text-align: right; } .den-fila > :nth-child(3) { text-align: center; }
+.den-fila[data-pp] > :first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+.den-fila.lb-ultima { background: var(--verde-f); }
+.den-pie { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.den-cab { height: 26px; font-size: 12px; font-weight: 600; color: var(--suave); } .den-tot { height: 34px; font-weight: 700; border: 0; border-radius: 8px; background: var(--azul-f); }
+.den-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.den-res button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border: 1px solid var(--borde); border-radius: 9px; background: var(--panel); color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.den-res [aria-pressed=true] { color: #fff; border-color: transparent; } .den-res [data-res=ENTREGADA][aria-pressed=true] { background: #1b7f5d; } .den-res [data-res=PARCIAL][aria-pressed=true] { background: #b4541a; } .den-res [data-res=RECHAZADA][aria-pressed=true] { background: #b42318; }
+.den-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; align-items: end; } .den-2 > * { min-width: 0; margin: 0; }
+.den .campo { gap: 2px; } .den .campo > span { font-size: 12px; } .den .campo :is(input, select) { width: 100%; height: 34px; min-height: 0; padding: 4px 10px; font-size: 13px; }
+.den .den-foto .boton { width: 100%; }
+.den-firma { flex: 1 1 0; min-height: 70px; } .den-firma canvas { flex: 1 1 0; min-height: 0; height: 0; } .den-firma small { line-height: 1.2; }
+.den .modal-error { margin: 0; } .den .modal-error:empty { display: none; } .den .dr-m-ok { flex: none; min-height: 42px; }
+.den button:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+@media (max-height: 800px) and (min-width: 901px) {
+  .den { gap: 8px; } .den-det { gap: 8px; } .den-p { padding: 7px 10px; gap: 5px; } .den :is(.den-prods, .den-cobro) > .den-h { display: none; }
+  .den .campo :is(input, select) { height: 30px; } .den-res button { height: 32px; } .den .dr-m-ok { min-height: 36px; }
+}
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+  .den, .den-det { display: flex; flex-direction: column; gap: 8px; } .den-det { flex: 1; }
+  .den-pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--fondo); flex: none; }
+  .den-pasos button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 44px; padding: 4px 2px; border: 0; border-radius: 9px; background: none; color: var(--suave); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; } .den-pasos i { font-size: 18px; } .den-pasos button:disabled { opacity: .4; }
+  .den-pasos [aria-current=step] { background: var(--panel); color: var(--acento); box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
+  .den .den-sig { display: inline-flex; align-items: center; gap: 8px; }
+  .den[data-ver=paradas] :is(.den-det, .den-nada), .den:not([data-ver=paradas]) .den-viaje, .den[data-ver=cliente] :is(.den-prods, .den-cobro), .den[data-ver=productos] :is(.den-cobro, .den-datos, .den-acc), .den[data-ver=entrega] :is(.den-prods, .den-datos, .den-acc, .den-sig) { display: none !important; }
+  :is(#app, body) .den:not([data-ver=cliente]) .den-acc { display: none !important; }
+  /* Encabezado en dos renglones: el título y, debajo, empresa y viaje. */
+  .dr-movil .ta-titulo :is(.tk-icono, small) { display: none !important; } .dr-movil .ta-titulo h2 { font-size: 16px; margin: 0; } :is(#app, body) .dr-movil .bk-filtros { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) !important; gap: 4px 8px !important; padding: 8px 12px !important; } :is(#app, body) .dr-movil .bk-filtros > .ta-titulo, :is(#app, body) .dr-movil .bk-filtros > .campo:nth-last-child(2):nth-child(2) { grid-column: 1 / -1 !important; } .dr-movil .bk-filtros .oc-extra:empty { display: none; } .dr-movil .bk-filtros .campo { width: auto !important; max-width: none !important; min-width: 0; grid-column: auto; } .dr-movil .bk-filtros .campo select { width: 100%; min-width: 0; }
+  .den-p { padding: 8px 10px; gap: 6px; } .den-viaje, .den-prods, .den-cobro, .den[data-ver=cliente] .den-cli { flex: 1 1 0; } .den :is(.den-prods, .den-cobro) > .den-h { display: none; }
+  .den-cli { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 14px; } .den-quien { flex: none; }
+  .den:not([data-ver=cliente]) .den-cli { padding: 5px 10px; } .den:not([data-ver=cliente]) .den-quien strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .den .campo > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .den:not([data-ver=cliente]) .den-quien small { display: none; } .den[data-ver=cliente] .den-quien small { white-space: normal; }
+  .den-datos { flex-direction: column; gap: 10px; font-size: 15px; } .den-datos p { max-width: none; white-space: normal; }
+  .den-acc { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-top: auto; } .den .den-acc .boton, .den .dr-m-ok { min-height: 46px; } .den-acc :is(.den-llegue, .dr-m-lle) { grid-column: 1 / -1; text-align: center; }
+  .den-fila { grid-template-columns: minmax(0, 1fr) 42px 128px; gap: 6px; height: 48px; padding: 0 2px; } .den-cab { height: 22px; } .den-fila[data-pp] > :first-child { font-size: 12.5px; line-height: 1.15; -webkit-line-clamp: 3; }
+  :is(#app, body) .den .dr-m-q button { width: 36px; height: 38px; min-width: 0 !important; } :is(#app, body) .den .dr-m-q input { width: 44px !important; height: 38px; min-height: 0; margin: 0 2px; padding: 2px; }
+  .den-pie { flex-direction: row; align-items: center; } .den-pie .af3-pg { flex: none; order: 2; } .den-tot { flex: 1; display: flex; gap: 12px; height: 34px; padding: 0 10px; } .den .lb-msg:empty { display: none; } .den .lb-barra { padding: 1px 10px; }
+  :is(#app, body) .den :is(.campo > span, .den-nom, .den-par small) { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; } :is(#app, body) .den:not([data-ver=cliente]) .den-quien strong { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .den-firma small { position: absolute; left: 8px; top: 4px; pointer-events: none; }
+  .den .campo :is(input, select) { height: 36px; font-size: 16px; } .den .den-foto .boton { min-height: 36px; padding: 4px; } .den-par { height: 54px; } .den-res button { height: 42px; }
+}
+
 /* ===== Encabezado plegable de facturas de venta y compra ===== */
 .cab-franja { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 6px 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); font-size: 12.5px; min-width: 0; }
 .cab-franja > span { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; max-width: 100%; }

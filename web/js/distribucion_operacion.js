@@ -458,11 +458,12 @@
 
   // ===================== Entregas (celular del rutero) =====================
   // Pantalla pensada para el teléfono: tarjetas grandes, navegación con Google Maps o Waze, entrega escaneando,
-  // cobro, foto y firma. Mientras está abierta con un viaje en ruta, guarda la posición del vehículo cada minuto.
+  // cobro, foto y firma. En computadora todo va en tres paletas; en el teléfono, en cuatro pasos (paradas, cliente, productos y
+  // entrega), siempre sin desplazar: lo que no cabe pasa a otra página. Mientras está abierta con un viaje en ruta, guarda la posición del vehículo cada minuto.
   window.PANTALLAS['dr-entregas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Entregas (celular)', icono: 'ti-device-mobile', clase: 'bk-movimientos bm-solo cx-rep dr-movil', grupo: 'Distribución y Rutas · Operación' });
     const { sb } = ctx;
-    let B = null, prods = [], misRuteros = [], viajes = [], actual = null, paradas = [], pprods = [], mots = [], puntos = new Map(), abierta = null, firma = null, foto = null, vigia = null, ultimaPos = null, lecturas = new Map(), bitacora = false;
+    let B = null, prods = [], misRuteros = [], viajes = [], actual = null, paradas = [], pprods = [], mots = [], puntos = new Map(), abierta = null, firma = null, foto = null, vigia = null, ultimaPos = null, lecturas = new Map(), bitacora = false, paso = 'cliente', inc = false, pagL = null, pagP = 0, cambios = false;
     const limpiarEvidencia = () => { firma = null; foto = null; };
     const enCola = window.LECTOR.cola();
     const yo = () => window.FIN.perfil();
@@ -476,7 +477,7 @@
         if (tocado || firma || foto || lecturas.size) return aviso('La oficina actualizó tu ruta: se mostrará al terminar esta entrega'); await abrir(v); aviso('La oficina actualizó tu ruta');
       }, 60000);
     }
-    cont.addEventListener('input', (e) => { if (e.target.name !== 'viaje') tocado = true; });
+    cont.addEventListener('input', (e) => { if (e.target.name !== 'viaje') tocado = true; if (e.target.closest('.den-det') && !e.target.matches('[data-escanear]')) { cambios = true; marcar(); } });
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-device-mobile'); return; }
       try {
@@ -493,14 +494,14 @@
       await abrir(actual);
     }
     async function abrir(v) {
-      if (v?.id !== actual?.id) lecturas = new Map(); actual = v; paradas = []; pprods = []; abierta = null; tocado = false; limpiarEvidencia();
+      if (v?.id !== actual?.id) lecturas = new Map(); actual = v; paradas = []; pprods = []; abierta = null; tocado = cambios = inc = false; pagL = null; pagP = 0; limpiarEvidencia();
       if (v) {
         const { data } = await sb.from('dr_viaje_paradas').select('*').eq('viaje_id', v.id).order('orden');
         paradas = data || [];
         const ids = [...new Set(paradas.map((p) => p.punto_id).filter(Boolean))];
         if (ids.length) { const { data: ps } = await sb.from('dr_puntos').select('*').in('id', ids); puntos = new Map((ps || []).map((p) => [p.id, p])); }
         if (paradas.length) pprods = await leerTodo(() => sb.from('dr_parada_productos').select('*').in('parada_id', paradas.map((p) => p.id)).order('id'));
-        abierta = paradas.find((p) => p.estado === 'PENDIENTE')?.id || null;
+        abierta = paradas.find((p) => p.estado === 'PENDIENTE')?.id || null; paso = abierta ? 'cliente' : 'paradas';
         bitacora = !(await sb.from('dr_bitacora').select('id').limit(1)).error;
         rastrear();
       }
@@ -537,52 +538,119 @@
       const xs = [h && `<span><small>Recibe</small> <b>${esc(h)}</b></span>`, pu.tipo_acceso && `<span><small>Acceso</small> <b>${esc(pu.tipo_acceso)}</b></span>`, pu.prioridad === 'ALTA' && '<b class="pc-rojo">Prioridad alta</b>'].filter(Boolean);
       return xs.length ? `<p class="dr-m-rec">${xs.join('')}</p>` : '';
     }
+    const tituloP = (ic, tx) => `<h3 class="den-h"><i class="ti ${ic}" aria-hidden="true"></i> ${tx}</h3>`;
+    const direccion = (pu) => esc([pu.direccion, pu.zona ? `zona ${pu.zona}` : ''].filter(Boolean).join(' · '));
+    function detalleParada(p) {
+      const pu = puntos.get(p.punto_id) || {}, ps = pprods.filter((x) => x.parada_id === p.id);
+      return `<section class="dr-m-p abierta den-det" data-p="${p.id}">
+        <header class="den-p den-cli">
+          <div class="den-quien"><b>${paradas.indexOf(p) + 1}</b><span><strong>${esc(pu.nombre || 'Parada')}</strong><small>${direccion(pu)}</small></span>${marcaParada(p.estado)}</div>
+          <div class="den-datos">${p.documento ? `<p><small>Documento</small> <b>${esc(p.documento)}</b></p>` : ''}${recepcion(pu)}${pu.referencia ? `<p class="tk-tenue" title="${esc(pu.referencia)}">${esc(pu.referencia)}</p>` : ''}</div>
+          <div class="den-acc">${conGps(pu) ? `<a class="boton secundario-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${num(pu.latitud)},${num(pu.longitud)}"><i class="ti ti-navigation" aria-hidden="true"></i> Maps</a><a class="boton secundario-sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${num(pu.latitud)},${num(pu.longitud)}&navigate=yes"><i class="ti ti-brand-waze" aria-hidden="true"></i> Waze</a>` : '<button type="button" class="boton secundario-sm" data-accion="georef"><i class="ti ti-current-location" aria-hidden="true"></i> Guardar ubicación del cliente</button>'}
+            ${pu.telefono ? `<a class="boton secundario-sm" href="tel:${esc(pu.telefono.replace(/[^0-9+]/g, ''))}"><i class="ti ti-phone" aria-hidden="true"></i> Llamar</a>` : ''}
+            ${p.estado === 'PENDIENTE' && 'salida_en' in p ? (p.llegada_en ? `<p class="dr-m-lle"><i class="ti ti-map-pin-check" aria-hidden="true"></i> <span>Llegaste a las</span> <b>${horaGt(p.llegada_en).slice(-5)}</b></p>` : '<button type="button" class="boton primario-sm den-llegue" data-accion="llegue"><i class="ti ti-map-pin-check" aria-hidden="true"></i> Llegué</button>') : ''}</div>
+        </header>
+        <div class="den-p den-prods">${tituloP('ti-package', 'Productos')}
+          ${window.LECTOR.barra({ placeholder: 'Escanee lo que entrega' })}
+          <div class="den-fila den-cab"><span>Producto</span><span>Pedido</span><span>Entrega</span></div>
+          <div class="den-filas">${ps.map((x) => { const n = esc(prod(x.producto_id)?.nombre || ''); return `<div class="den-fila" data-pp="${x.id}"><span title="${n}">${n}</span><span>${cant(x.cantidad)}</span>
+            <span class="dr-m-q"><button type="button" data-menos="${x.id}" aria-label="Menos">−</button><input type="number" min="0" step="any" inputmode="decimal" aria-label="Entrega de ${n}" data-entrega="${x.id}" value="${x._tocado || p.estado !== 'PENDIENTE' ? num(x.entregada) : num(x.cantidad)}"><button type="button" data-mas="${x.id}" aria-label="Más">+</button></span></div>`; }).join('') || '<p class="tk-tenue">Sin productos (escanee si entrega algo).</p>'}</div>
+          <div class="den-pie"><div class="af3-pg" data-pie="P" hidden></div>
+          <div class="den-fila den-tot"><span>Total</span><span data-tp></span><span data-te></span></div></div></div>
+        <div class="den-p den-cobro">${tituloP('ti-signature', 'Resultado y cobro')}
+          <select name="estado" hidden>${['ENTREGADA', 'PARCIAL', 'RECHAZADA'].map((k) => `<option ${p.estado === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
+          <div class="den-res" role="group" aria-label="Resultado">${[['ENTREGADA', 'Completa', 'ti-circle-check'], ['PARCIAL', 'Parcial', 'ti-circle-half-2'], ['RECHAZADA', 'Rechazada', 'ti-circle-x']].map(([k, tx, ic]) => `<button type="button" data-res="${k}"><i class="ti ${ic}" aria-hidden="true"></i> ${tx}</button>`).join('')}</div>
+          <div class="den-2">
+            <label class="campo"><span>Motivo (no completa)</span><select name="motivo" title="Motivo de la entrega parcial o del rechazo"><option value=""></option>${opMotivos(p.motivo)}</select></label>
+            <label class="campo"><span>Recibió (nombre)</span><input name="recibio_nombre" value="${esc(p.recibio_nombre || '')}" maxlength="80"></label>
+            <label class="campo"><span>Forma de pago</span><select name="forma_pago">${['EFECTIVO', 'CRÉDITO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+            <label class="campo"><span>Cobrado Q</span><input type="number" name="cobro_valor" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" inputmode="decimal"></label>
+            <label class="campo"><span>Observaciones</span><input name="observaciones" value="${esc(p.observaciones || '')}" maxlength="200"></label>
+            <div class="campo den-foto"><span data-foto-info>${p.foto_ruta ? 'Foto guardada' : 'Foto de la entrega'}</span><label class="boton secundario-sm dr-foto"><i class="ti ti-camera" aria-hidden="true"></i> Foto<input type="file" accept="image/*" capture="environment" data-foto hidden></label></div>
+          </div>
+          <div class="dr-firma den-firma"><canvas width="600" height="200" data-firma aria-label="Firma del cliente"></canvas><button type="button" class="icono-boton" data-accion="borrar-firma" aria-label="Borrar firma"><i class="ti ti-eraser" aria-hidden="true"></i></button><small class="tk-tenue">${p.firma_ruta ? 'Firma guardada · firme de nuevo para cambiarla' : 'Firma del cliente'}</small></div>
+          <p class="modal-error tk-error" role="alert"></p>
+          <button type="button" class="boton primario-sm dr-m-ok" data-accion="confirmar"><i class="ti ti-check" aria-hidden="true"></i> Confirmar entrega</button></div>
+        <button type="button" class="boton primario-sm dr-m-ok den-sig" data-accion="seguir">Siguiente <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      </section>`;
+    }
+    // Resultado elegido y total entregado, al día con lo que se va llenando.
+    function marcar() {
+      const li = ctx.pDet.querySelector('.den-det'); if (!li) return;
+      const est = li.querySelector('[name=estado]').value; li.querySelectorAll('[data-res]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.res === est));
+      const ped = pprods.filter((x) => x.parada_id === abierta).reduce((s, x) => s + num(x.cantidad), 0), ent = [...li.querySelectorAll('[data-entrega]')].reduce((s, i) => s + num(i.value), 0);
+      li.querySelector('[data-tp]').textContent = cant(ped); const te = li.querySelector('[data-te]'); te.textContent = cant(ent); te.classList.toggle('pc-rojo', ent < ped);
+    }
+    // Filas de la misma altura: se muestran las que caben y el resto pasa a otra página.
+    function paginar(caja, cual, pag, ver) {
+      const pie = ctx.pDet.querySelector(`[data-pie=${cual}]`), fs = [...caja.children]; fs.forEach((f) => { f.hidden = false; }); pie.hidden = true;
+      if (caja.scrollHeight <= caja.clientHeight + 1) return pag == null ? null : 0;
+      pie.hidden = false; const alto = fs.length > 1 ? fs[1].offsetTop - fs[0].offsetTop : fs[0].offsetHeight, c = Math.max(1, Math.floor((caja.clientHeight + alto - fs[0].offsetHeight) / alto)), n = Math.ceil(fs.length / c);
+      if (pag == null) pag = Math.floor(Math.max(0, ver) / c); pag = Math.max(0, Math.min(pag, n - 1));
+      fs.forEach((f, i) => { f.hidden = Math.floor(i / c) !== pag; });
+      pie.innerHTML = `<span>${pag * c + 1}–${Math.min(fs.length, (pag + 1) * c)} de ${fs.length}</span>${[[-1, 'left', 'Página anterior', pag > 0], [1, 'right', 'Página siguiente', pag < n - 1]].map(([d, i, tx, ok]) => `<button type="button" class="icono-boton" data-pag="${cual}:${d}" ${ok ? '' : 'disabled'} aria-label="${tx}"><i class="ti ti-chevron-${i}" aria-hidden="true"></i></button>`).join('')}`;
+      return pag;
+    }
+    const enPasos = () => matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px)').matches;
+    function acomodar() {
+      const el = ctx.pDet.querySelector('.den'); if (!el) return;
+      el.style.height = '';
+      if (enPasos()) {
+        const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1, vis = el.closest('.vista');
+        el.style.height = `${Math.max(440, Math.floor((innerHeight - r.top - scrollY - (vis?.scrollTop || 0)) / z - (parseFloat(getComputedStyle(vis || document.body).paddingBottom) || 0) - 14))}px`;
+      }
+      const l = el.querySelector('.den-lista'), f = el.querySelector('.den-filas');
+      if (l.clientHeight) pagL = paginar(l, 'L', pagL, paradas.findIndex((x) => x.id === abierta));
+      if (f?.clientHeight) { const u = f.querySelector('.lb-ultima'); pagP = paginar(f, 'P', u ? null : pagP, u ? [...f.children].indexOf(u) : 0) ?? 0; }
+      marcar(); ajustarFirma();
+    }
+    function irPaso(k) {
+      paso = k; const el = ctx.pDet.querySelector('.den'); el.dataset.ver = k;
+      el.querySelectorAll('[data-paso]').forEach((b) => b.setAttribute('aria-current', b.dataset.paso === k ? 'step' : 'false')); acomodar();
+    }
+    const alCambiar = () => { if (!cont.isConnected) return removeEventListener('resize', alCambiar); setTimeout(acomodar); };
+    addEventListener('resize', alCambiar);
     function pintar() {
       const v = actual;
       if (!v) { ctx.pDet.innerHTML = `<div class="dr-m"><p class="ck-elige"><i class="ti ti-truck-off" aria-hidden="true"></i> ${misRuteros.length || ctx.admin ? 'No tienes viajes en ruta. El viaje aparece aquí cuando bodega lo despacha.' : 'Tu usuario no está ligado a un rutero: pídelo en «Ruteros y pilotos».'}</p></div>`; return; }
       const hechas = paradas.filter((p) => p.estado !== 'PENDIENTE').length, cobrado = paradas.filter((p) => p.estado !== 'PENDIENTE' && p.forma_pago === 'EFECTIVO').reduce((t, p) => t + num(p.cobro_valor), 0);
-      ctx.pDet.innerHTML = `<div class="dr-m">
-        <div class="dr-m-cab"><b>Viaje ${v.numero} · ${esc(placa(B, v.vehiculo_id))}</b><span data-gps class="tk-tenue"><i class="ti ti-map-pin" aria-hidden="true"></i> GPS…</span></div>
-        <div class="dr-m-prog"><div style="width:${paradas.length ? Math.round((hechas / paradas.length) * 100) : 0}%"></div></div>
-        <div class="dr-m-res"><span>${hechas} de ${paradas.length} paradas</span><span>Efectivo Q ${fmt.monto(cobrado)}</span></div>
-        ${bitacora ? `<details class="dr-m-inc"><summary><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span>Reportar incidencia</span></summary><div class="dr-m-f"><label class="campo dr-2"><span>Qué pasó</span><select data-inc="tipo">${D.registros.T_PILOTO.map((x) => `<option>${x}</option>`).join('')}</select></label>
-          <label class="campo dr-2"><span>Descripción</span><input data-inc="descripcion" maxlength="200"></label></div><button type="button" class="boton secundario-sm" data-accion="incidencia"><i class="ti ti-send" aria-hidden="true"></i> Enviar a la oficina</button></details>` : ''}
-        <ol class="dr-m-lista">${paradas.map((p, i) => { const pu = puntos.get(p.punto_id) || {}; const ab = p.id === abierta; const ps = pprods.filter((x) => x.parada_id === p.id); return `<li class="dr-m-p ${ab ? 'abierta' : ''} est-${p.estado.replace(' ', '-').toLowerCase()}" data-p="${p.id}">
-          <button type="button" class="dr-m-t" data-abrir="${p.id}"><b>${i + 1}</b><span><span class="dr-p-nom">${esc(pu.nombre || 'Parada')}</span><small>${esc([pu.direccion, pu.zona ? `zona ${pu.zona}` : ''].filter(Boolean).join(' · '))}</small></span>${marcaParada(p.estado)}</button>
-          ${ab ? `<div class="dr-m-d">
-            <div class="dr-m-acc">${conGps(pu) ? `<a class="boton secundario-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${num(pu.latitud)},${num(pu.longitud)}"><i class="ti ti-navigation" aria-hidden="true"></i> Maps</a><a class="boton secundario-sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${num(pu.latitud)},${num(pu.longitud)}&navigate=yes"><i class="ti ti-brand-waze" aria-hidden="true"></i> Waze</a>` : '<button type="button" class="boton secundario-sm" data-accion="georef"><i class="ti ti-current-location" aria-hidden="true"></i> Guardar ubicación del cliente</button>'}
-              ${pu.telefono ? `<a class="boton secundario-sm" href="tel:${esc(pu.telefono.replace(/[^0-9+]/g, ''))}"><i class="ti ti-phone" aria-hidden="true"></i> Llamar</a>` : ''}</div>
-            ${pu.referencia ? `<p class="tk-tenue">${esc(pu.referencia)}</p>` : ''}${recepcion(pu)}${p.documento ? `<p><small>Documento</small> <b>${esc(p.documento)}</b></p>` : ''}
-            ${p.estado === 'PENDIENTE' && 'salida_en' in p ? (p.llegada_en ? `<p class="dr-m-lle"><i class="ti ti-map-pin-check" aria-hidden="true"></i> <span>Llegaste a las</span> <b>${horaGt(p.llegada_en).slice(-5)}</b></p>` : '<button type="button" class="boton secundario-sm dr-m-ok" data-accion="llegue"><i class="ti ti-map-pin-check" aria-hidden="true"></i> Llegué</button>') : ''}
-            ${window.LECTOR.barra({ placeholder: 'Escanee lo que entrega' })}
-            <table class="dr-m-t2"><thead><tr><th>Producto</th><th class="num">Pedido</th><th class="num">Entrega</th></tr></thead><tbody>${ps.map((x) => `<tr data-pp="${x.id}"><td>${esc(prod(x.producto_id)?.nombre || '')}</td><td class="num">${cant(x.cantidad)}</td>
-              <td class="num dr-m-q"><button type="button" data-menos="${x.id}" aria-label="Menos">−</button><input type="number" min="0" step="any" data-entrega="${x.id}" value="${x._tocado || p.estado !== 'PENDIENTE' ? num(x.entregada) : num(x.cantidad)}"><button type="button" data-mas="${x.id}" aria-label="Más">+</button></td></tr>`).join('') || '<tr><td colspan="3" class="tk-tenue">Sin productos (escanee si entrega algo).</td></tr>'}</tbody></table>
-            <div class="dr-m-f">
-              <label class="campo"><span>Resultado</span><select name="estado">${[['ENTREGADA', 'Entregada completa'], ['PARCIAL', 'Entrega parcial'], ['RECHAZADA', 'Rechazada / no recibió']].map(([k, t]) => `<option value="${k}" ${p.estado === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-              <label class="campo"><span>Motivo (parcial o rechazo)</span><select name="motivo"><option value=""></option>${opMotivos(p.motivo)}</select></label>
-              <label class="campo"><span>Forma de pago</span><select name="forma_pago">${['EFECTIVO', 'CRÉDITO', 'CHEQUE', 'TRANSFERENCIA', 'TARJETA'].map((x) => `<option ${p.forma_pago === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-              <label class="campo"><span>Cobrado Q</span><input type="number" name="cobro_valor" step="0.01" min="0" value="${num(p.cobro_valor) || ''}" inputmode="decimal"></label>
-              <label class="campo dr-2"><span>Recibió (nombre)</span><input name="recibio_nombre" value="${esc(p.recibio_nombre || '')}" maxlength="80"></label>
-              <label class="campo dr-2"><span>Observaciones</span><input name="observaciones" value="${esc(p.observaciones || '')}" maxlength="200"></label>
-            </div>
-            <div class="dr-m-ev"><label class="boton secundario-sm dr-foto"><i class="ti ti-camera" aria-hidden="true"></i> Foto<input type="file" accept="image/*" capture="environment" data-foto hidden></label><span class="tk-tenue" data-foto-info>${p.foto_ruta ? 'Foto guardada' : ''}</span></div>
-            <div class="dr-firma"><canvas width="600" height="200" data-firma aria-label="Firma del cliente"></canvas><button type="button" class="icono-boton" data-accion="borrar-firma" aria-label="Borrar firma"><i class="ti ti-eraser" aria-hidden="true"></i></button><small class="tk-tenue">${p.firma_ruta ? 'Firma guardada · firme de nuevo para cambiarla' : 'Firma del cliente'}</small></div>
-            <p class="modal-error tk-error" role="alert"></p>
-            <button type="button" class="boton primario-sm dr-m-ok" data-accion="confirmar"><i class="ti ti-check" aria-hidden="true"></i> Confirmar entrega</button>
-          </div>` : ''}</li>`; }).join('')}</ol>
+      const gps = ctx.pDet.querySelector('[data-gps]')?.innerHTML || '<i class="ti ti-map-pin" aria-hidden="true"></i> GPS…', p = paradas.find((x) => x.id === abierta);
+      if (!p) paso = 'paradas';
+      const pasos = [['paradas', 'Paradas', 'ti-list-numbers'], ['cliente', 'Cliente', 'ti-map-pin'], ['productos', 'Productos', 'ti-package'], ['entrega', 'Entrega', 'ti-signature']];
+      ctx.pDet.innerHTML = `<div class="den" data-ver="${paso}">
+        <nav class="den-pasos" aria-label="Pasos de la entrega">${pasos.map(([k, tx, ic]) => `<button type="button" data-paso="${k}" aria-current="${k === paso ? 'step' : 'false'}" ${!p && k !== 'paradas' ? 'disabled' : ''}><i class="ti ${ic}" aria-hidden="true"></i><span>${tx}</span></button>`).join('')}</nav>
+        <aside class="den-p den-viaje">
+          <div class="dr-m-cab"><b>Viaje ${v.numero} · ${esc(placa(B, v.vehiculo_id))}</b><span data-gps class="tk-tenue">${gps}</span></div>
+          <div class="dr-m-prog"><div style="width:${paradas.length ? Math.round((hechas / paradas.length) * 100) : 0}%"></div></div>
+          <div class="dr-m-res"><span>${hechas} de ${paradas.length} paradas</span><span>Efectivo Q ${fmt.monto(cobrado)}</span></div>
+          ${bitacora ? `<div class="dr-m-inc den-inc" ${inc ? '' : 'hidden'}>${tituloP('ti-alert-triangle', 'Reportar incidencia')}<label class="campo"><span>Qué pasó</span><select data-inc="tipo">${D.registros.T_PILOTO.map((x) => `<option>${x}</option>`).join('')}</select></label>
+            <label class="campo"><span>Descripción</span><input data-inc="descripcion" maxlength="200"></label><button type="button" class="boton primario-sm" data-accion="incidencia"><i class="ti ti-send" aria-hidden="true"></i> Enviar a la oficina</button><button type="button" class="boton secundario-sm" data-accion="ver-inc">Cancelar</button></div>` : ''}
+          <div class="den-lista" ${inc ? 'hidden' : ''}>${paradas.map((x, n) => { const pu = puntos.get(x.punto_id) || {}; return `<button type="button" class="den-par est-${x.estado.replace(' ', '-').toLowerCase()}" data-abrir="${x.id}" ${x.id === abierta ? 'aria-current="true"' : ''}><b>${n + 1}</b><span><span class="den-nom">${esc(pu.nombre || 'Parada')}</span><small>${direccion(pu)}</small></span>${marcaParada(x.estado)}</button>`; }).join('') || '<p class="ck-elige">Este viaje no tiene paradas.</p>'}</div>
+          <div class="af3-pg" data-pie="L" hidden></div>
+          ${bitacora ? `<button type="button" class="boton secundario-sm den-binc" data-accion="ver-inc" ${inc ? 'hidden' : ''}><i class="ti ti-alert-triangle" aria-hidden="true"></i> Reportar incidencia</button>` : ''}
+        </aside>
+        ${p ? detalleParada(p) : `<section class="den-p den-nada"><p class="ck-elige"><i class="ti ti-circle-check" aria-hidden="true"></i> ${paradas.length ? 'Todas las paradas están registradas. Elige una para revisarla.' : 'Este viaje no tiene paradas.'}</p></section>`}
       </div>`;
+      acomodar();
       prepararFirma();
       if (foto) { const fi = ctx.pDet.querySelector('[data-foto-info]'); if (fi) fi.textContent = `Foto lista (${Math.round(foto.size / 1024)} KB)`; }
     }
+    function trazo(c) {
+      const g = c.getContext('2d'); g.lineWidth = 2.5; g.lineCap = 'round'; g.strokeStyle = '#111827';
+      if (firma) { const im = new Image(); im.onload = () => { const k = Math.min(1, c.width / im.width, c.height / im.height); g.clearRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, im.width * k, im.height * k); }; im.src = firma; }
+    }
+    // El lienzo toma la proporción de su recuadro, para que la firma no se guarde estirada.
+    function ajustarFirma() {
+      const c = ctx.pDet.querySelector('[data-firma]'); if (!c?.clientHeight) return;
+      const h = Math.round((600 * c.clientHeight) / c.clientWidth); if (Math.abs(h - c.height) > 3) { c.height = h; trazo(c); }
+    }
     function prepararFirma() {
       const c = ctx.pDet.querySelector('[data-firma]'); if (!c) return;
-      const g = c.getContext('2d'); g.lineWidth = 2.5; g.lineCap = 'round'; g.strokeStyle = '#111827';
-      let dibujando = false;
-      if (firma) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0); im.src = firma; }
+      const g = c.getContext('2d'); let dibujando = false; trazo(c);
       const xy = (e) => { const r = c.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height]; };
       c.addEventListener('pointerdown', (e) => { dibujando = true; c.setPointerCapture(e.pointerId); const [x, y] = xy(e); g.beginPath(); g.moveTo(x, y); e.preventDefault(); });
       c.addEventListener('pointermove', (e) => { if (!dibujando) return; const [x, y] = xy(e); g.lineTo(x, y); g.stroke(); e.preventDefault(); });
-      c.addEventListener('pointerup', () => { if (dibujando) firma = c.toDataURL('image/png'); dibujando = false; });
+      c.addEventListener('pointerup', () => { if (dibujando) { firma = c.toDataURL('image/png'); cambios = true; } dibujando = false; });
     }
     // Foto reducida a 1280 px en JPEG para no gastar datos.
     function reducir(archivo) {
@@ -601,14 +669,14 @@
     async function escanear(codigo) {
       const L = window.LECTOR, li = ctx.pDet.querySelector('.dr-m-p.abierta'); if (!li) return;
       const p = L.buscar(prods, codigo);
-      if (!p) { L.pitar(false); return L.mensaje(li, `El código ${L.limpio(codigo)} no existe`, 'error'); }
+      if (!p) { L.pitar(false); L.mensaje(li, `El código ${L.limpio(codigo)} no existe`, 'error'); return acomodar(); }
       leerCantidades(li);
       const pid = abierta; if (!lecturas.has(pid)) lecturas.set(pid, []);
       lecturas.get(pid).push({ c: L.limpio(codigo).slice(0, 80), t: new Date().toISOString() });
       let x = pprods.find((y) => y.parada_id === pid && y.producto_id === p.id);
       if (!x) {
         const { data, error } = await sb.from('dr_parada_productos').insert({ parada_id: pid, producto_id: p.id, cantidad: 0, entregada: 0 }).select('*').single();
-        if (error) { L.pitar(false); return L.mensaje(li, err(error), 'error'); }
+        if (error) { L.pitar(false); L.mensaje(li, err(error), 'error'); return acomodar(); }
         pprods.push(data); x = data; x.entregada = 0;
       }
       // La primera lectura de un producto empieza desde 0 (la cantidad pedida es solo la sugerencia).
@@ -617,12 +685,12 @@
       const li2 = ctx.pDet.querySelector('.dr-m-p.abierta');
       const extra = num(x.entregada) > num(x.cantidad);
       L.pitar(!extra); L.mensaje(li2, `${p.nombre} · entrega ${cant(x.entregada)} de ${cant(x.cantidad)}${num(x.cantidad) === 0 ? ' · no estaba en el pedido' : extra ? ' · más de lo pedido' : ''}`, extra ? 'aviso' : 'ok');
-      li2.querySelector(`tr[data-pp="${x.id}"]`)?.classList.add('lb-ultima');
+      li2.querySelector(`[data-pp="${x.id}"]`)?.classList.add('lb-ultima'); cambios = true; acomodar();
       L.enfocar(li2);
     }
     const CAMPOS = ['estado', 'motivo', 'forma_pago', 'cobro_valor', 'recibio_nombre', 'observaciones'];
     const guardarForm = (li) => Object.fromEntries(CAMPOS.map((k) => [k, li.querySelector(`[name=${k}]`)?.value]));
-    const restaurarForm = (d) => { const li = ctx.pDet.querySelector('.dr-m-p.abierta'); if (li) CAMPOS.forEach((k) => { const i = li.querySelector(`[name=${k}]`); if (i && d[k] != null) i.value = d[k]; }); };
+    const restaurarForm = (d) => { const li = ctx.pDet.querySelector('.dr-m-p.abierta'); if (li) CAMPOS.forEach((k) => { const i = li.querySelector(`[name=${k}]`); if (i && d[k] != null) i.value = d[k]; }); marcar(); };
     async function confirmar() {
       const li = ctx.pDet.querySelector('.dr-m-p.abierta'), error = li.querySelector('.modal-error'); error.textContent = '';
       const p = paradas.find((x) => x.id === abierta), pu = puntos.get(p.punto_id) || {};
@@ -659,26 +727,42 @@
       p.llegada_en = data.llegada_en; const li2 = ctx.pDet.querySelector('.dr-m-p.abierta'); if (abierta !== p.id || !li2) return;
       leerCantidades(li2); const d = guardarForm(li2); pintar(); restaurarForm(d); aviso('Llegada registrada');
     }
+    function verInc(si) {
+      const q = (s) => ctx.pDet.querySelector(s); inc = si; q('.den-inc').hidden = !si; q('.den-lista').hidden = q('.den-binc').hidden = si;
+      if (si) q('[data-pie=L]').hidden = true; acomodar(); q(si ? '[data-inc=tipo]' : '.den-binc').focus();
+    }
     async function incidencia(b) {
       const c = b.closest('.dr-m-inc'), tipo = c.querySelector('[data-inc=tipo]').value, descripcion = c.querySelector('[data-inc=descripcion]').value.trim().toUpperCase();
       if (!descripcion) { aviso('Describe qué pasó'); return c.querySelector('[data-inc=descripcion]').focus(); }
       b.disabled = true; let u = null; try { u = await D.ubicacion({ espera: 8000 }); } catch { /* sin GPS: se envía sin posición */ }
       const { error } = await sb.from('dr_bitacora').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, viaje_id: actual.id, vehiculo_id: actual.vehiculo_id, rutero_id: misRuteros.find((x) => x === actual.piloto_id || x === actual.ayudante_id) || actual.piloto_id, origen: 'PILOTO', tipo, gravedad: ['FALLA MECÁNICA', 'ACCIDENTE', 'ROBO O ASALTO'].includes(tipo) ? 'ALTA' : 'MEDIA', descripcion, latitud: u ? Number(u.lat.toFixed(7)) : null, longitud: u ? Number(u.lng.toFixed(7)) : null });
-      b.disabled = false; if (error) return aviso(err(error)); c.querySelector('[data-inc=descripcion]').value = ''; c.open = false; aviso('Incidencia enviada a la oficina');
+      b.disabled = false; if (error) return aviso(err(error)); c.querySelector('[data-inc=descripcion]').value = ''; verInc(false); aviso('Incidencia enviada a la oficina');
     }
     cont.addEventListener('change', async (e) => {
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') return cargar(null);
       if (e.target.name === 'viaje') return abrir(viajes.find((v) => String(v.id) === e.target.value));
-      if (e.target.matches('[data-foto]') && e.target.files[0]) { try { foto = await reducir(e.target.files[0]); ctx.pDet.querySelector('[data-foto-info]').textContent = `Foto lista (${Math.round(foto.size / 1024)} KB)`; } catch (x) { aviso(x.message); } }
+      if (e.target.matches('[data-foto]') && e.target.files[0]) { try { foto = await reducir(e.target.files[0]); ctx.pDet.querySelector('[data-foto-info]').textContent = `Foto lista (${Math.round(foto.size / 1024)} KB)`; cambios = true; } catch (x) { aviso(x.message); } }
     });
     cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); } });
     cont.addEventListener('click', async (e) => {
-      const ab = e.target.closest('[data-abrir]'); if (ab) { abierta = abierta === Number(ab.dataset.abrir) ? null : Number(ab.dataset.abrir); limpiarEvidencia(); pintar(); ctx.pDet.querySelector('.dr-m-p.abierta')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+      const ab = e.target.closest('[data-abrir]'); if (ab) {
+        const id = Number(ab.dataset.abrir); if (id === abierta) return irPaso('cliente');
+        if (cambios) {
+          if (!confirm('Hay datos de esta entrega sin confirmar. ¿Cambiar de parada y descartarlos?')) return;
+          pprods.filter((x) => x.parada_id === abierta).forEach((x) => { x._tocado = x._escaneado = false; }); lecturas.delete(abierta);
+        }
+        abierta = id; cambios = tocado = false; pagP = 0; paso = 'cliente'; limpiarEvidencia(); pintar(); return ctx.pDet.querySelector(`[data-abrir="${id}"]`)?.focus({ preventScroll: true });
+      }
+      const pz = e.target.closest('[data-paso]'); if (pz) return irPaso(pz.dataset.paso);
+      const pg = e.target.closest('[data-pag]'); if (pg) { const [c, d] = pg.dataset.pag.split(':'); if (c === 'L') pagL += Number(d); else { pagP += Number(d); ctx.pDet.querySelector('.den-filas .lb-ultima')?.classList.remove('lb-ultima'); } return acomodar(); }
+      const rs = e.target.closest('[data-res]'); if (rs) { ctx.pDet.querySelector('.den-det [name=estado]').value = rs.dataset.res; cambios = tocado = true; return marcar(); }
       const mas = e.target.closest('[data-mas]'), menos = e.target.closest('[data-menos]');
-      if (mas || menos) { const i = ctx.pDet.querySelector(`[data-entrega="${(mas || menos).dataset[mas ? 'mas' : 'menos']}"]`); i.value = Math.max(0, num(i.value) + (mas ? 1 : -1)); return; }
+      if (mas || menos) { const i = ctx.pDet.querySelector(`[data-entrega="${(mas || menos).dataset[mas ? 'mas' : 'menos']}"]`); i.value = Math.max(0, num(i.value) + (mas ? 1 : -1)); cambios = tocado = true; return marcar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'confirmar') return confirmar();
+      if (a === 'ver-inc') return verInc(!inc);
+      if (a === 'seguir') return irPaso(paso === 'cliente' ? 'productos' : 'entrega');
       if (a === 'llegue') return llegue(e.target.closest('button'));
       if (a === 'incidencia') return incidencia(e.target.closest('button'));
       if (a === 'borrar-firma') { const c = ctx.pDet.querySelector('[data-firma]'); c.getContext('2d').clearRect(0, 0, c.width, c.height); firma = null; return; }
