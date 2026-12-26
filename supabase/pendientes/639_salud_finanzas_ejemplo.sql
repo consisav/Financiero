@@ -1,11 +1,11 @@
 -- 639 · Hospital y Clínicas: parte financiera de los datos de EJEMPLO de la empresa 1-01. Ejecutar después del 637 y del 638.
 --   Facturas internas (paciente y aseguradora) de cuentas egresadas y de cobros de la clínica, una cuenta bancaria de ejemplo con el depósito
 --   de 8 cierres de caja del hospital y 8 de la clínica, y las partidas diarias si la empresa tiene configuradas sus cuentas de integración.
--- Se puede ejecutar de nuevo: quita lo que creó antes y lo vuelve a crear. No emite nada a la SAT. Se retira con el script 640.
+-- Se puede ejecutar de nuevo: quita lo que creó antes y lo vuelve a crear. No emite nada a la SAT. Se retira con supabase/opcionales/retirar_datos_ejemplo_salud.sql.
 begin;
 set lock_timeout = '20s';
 
--- Lista de lo creado por estos scripts: sirve para actualizarlo sin duplicar y para retirarlo completo (script 640).
+-- Lista de lo creado por estos scripts: sirve para actualizarlo sin duplicar y para retirarlo completo.
 create table if not exists public.salud_demo (
   tabla text not null, clave text not null, registro_id bigint not null, parte text not null, creado_en timestamptz not null default now(),
   primary key (tabla, clave));
@@ -14,7 +14,7 @@ revoke all on public.salud_demo from anon, authenticated;
 create table if not exists public.salud_demo_avisos (id bigint generated always as identity primary key, script text, tabla text, clave text, detalle text, creado_en timestamptz not null default now());
 alter table public.salud_demo_avisos enable row level security;
 revoke all on public.salud_demo_avisos from anon, authenticated;
-comment on table public.salud_demo is 'Registros de ejemplo de Hospital y Clínicas en 1-01 (scripts 637 a 639); el script 640 los retira y borra esta tabla.';
+comment on table public.salud_demo is 'Registros de ejemplo de Hospital y Clínicas en 1-01 (scripts 637 a 639); se retiran con supabase/opcionales/retirar_datos_ejemplo_salud.sql.';
 
 -- Funciones de esta ejecución (temporales: no quedan en la base).
 create or replace function pg_temp.sd_loc() returns bigint language plpgsql stable as $f$
