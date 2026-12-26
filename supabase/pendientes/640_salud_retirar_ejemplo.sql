@@ -10,6 +10,9 @@ create table if not exists public.salud_demo (
   primary key (tabla, clave));
 alter table public.salud_demo enable row level security;
 revoke all on public.salud_demo from anon, authenticated;
+create table if not exists public.salud_demo_avisos (id bigint generated always as identity primary key, script text, tabla text, clave text, detalle text, creado_en timestamptz not null default now());
+alter table public.salud_demo_avisos enable row level security;
+revoke all on public.salud_demo_avisos from anon, authenticated;
 comment on table public.salud_demo is 'Registros de ejemplo de Hospital y Clínicas en 1-01 (scripts 637 a 639); el script 640 los retira y borra esta tabla.';
 
 -- Funciones de esta ejecución (temporales: no quedan en la base).
@@ -44,10 +47,14 @@ begin
   if p ~ '^@@' then
     m := regexp_match(p, '^@@(\w+):(.+)$');
     execute format('select id from public.%I where localidad_id = $1 and codigo::text = $2', m[1]) into v using pg_temp.sd_loc(), m[2];
-    if v is null then raise exception 'Falta % en el catálogo %.', m[2], m[1]; end if;
+    -- Si ese código no está en la empresa, se usa el primero del catálogo.
+    if v is null then execute format('select id from public.%I where localidad_id = $1 order by id limit 1', m[1]) into v using pg_temp.sd_loc(); end if;
+    if v is null then raise exception 'El catálogo % está vacío.', m[1]; end if;
     return v::text;
   elsif p ~ '^@' then
     m := regexp_match(p, '^@(\w+):(.+)$');
+    -- Ese día ya tiene un cierre de caja propio: el pago de ejemplo queda sin cierre para no alterarlo.
+    if m[1] = 'hos_cierres_caja' and exists (select 1 from public.salud_demo where tabla = 'cierre_real' and clave = m[2]) then return null; end if;
     return pg_temp.sd_id(m[1], m[2])::text;
   elsif p ~ '^(hoy|dh)([+-]\d+)?( \d\d:\d\d)?$' then
     m := regexp_match(p, '^(hoy|dh)([+-]\d+)?(?: (\d\d:\d\d))?$');
@@ -64,10 +71,31 @@ begin
   return p;
 end; $f$;
 
--- Crea el registro o, si ya existe con esa clave, lo actualiza.
-create or replace function pg_temp.sd_poner(p_parte text, p_tabla text, p_clave text, p_datos jsonb) returns bigint language plpgsql as $f$
-declare v_id bigint; v_loc bigint := pg_temp.sd_loc(); v_org bigint; r record; v jsonb := '{}'; v_cols text; v_n integer;
+-- Busca un registro que ya exista con los mismos datos únicos (código, fecha, etc.).
+create or replace function pg_temp.sd_igual(p_tabla text, v jsonb) returns bigint language plpgsql stable as $f$
+declare r record; v_id bigint;
 begin
+  for r in select string_agg(format('x.%1$I = y.%1$I', a.attname), ' and ') cond, bool_and(v ->> a.attname is not null) completo from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey::smallint[])
+           where i.indrelid = ('public.' || quote_ident(p_tabla))::regclass and i.indisunique and not i.indisprimary group by i.indexrelid loop
+    continue when not r.completo;
+    execute format('select x.id from public.%1$I x, jsonb_populate_record(null::public.%1$I, $1) y where %2$s limit 1', p_tabla, r.cond) into v_id using v;
+    if v_id is not null then return v_id; end if;
+  end loop;
+  return null;
+end; $f$;
+
+-- Crea el registro. Si ya existe con esa clave, lo actualiza (catálogos y datos que se completan después) o lo deja igual (movimientos).
+-- Los registros propios de la empresa nunca se modifican: si el código está ocupado se usa otro libre, y si es el mismo dato se aprovecha.
+create or replace function pg_temp.sd_poner(p_parte text, p_tabla text, p_clave text, p_datos jsonb, p_completar boolean) returns bigint language plpgsql as $f$
+declare v_id bigint; v_loc bigint := pg_temp.sd_loc(); v_org bigint; r record; v jsonb := '{}'; v_cols text; v_n integer; v_de text; v_rel regclass := ('public.' || quote_ident(p_tabla))::regclass; v_otro jsonb; v_cod text; i integer := 0;
+begin
+  select registro_id, parte into v_id, v_de from public.salud_demo where tabla = p_tabla and clave = p_clave;
+  if v_id is not null then
+    execute format('select id from public.%I where id = $1', p_tabla) into v_id using v_id;
+    if v_id is null then delete from public.salud_demo where tabla = p_tabla and clave = p_clave; end if;
+  end if;
+  if v_id is not null and (v_de in ('PROPIO', 'REAL') or (p_parte <> 'CATALOGO' and not p_completar)) then return v_id; end if;
+  if v_id is null and p_completar then raise exception 'Falta el registro de ejemplo % / %.', p_tabla, p_clave; end if;
   for r in select key, value from jsonb_each(p_datos) loop
     if jsonb_typeof(r.value) = 'string' then
       if r.value #>> '{}' = '+' then
@@ -78,19 +106,15 @@ begin
   end loop;
   perform set_config('fin.hospital', 'si', true); perform set_config('fin.clinica', 'si', true);
   if p_tabla = 'inventario_movimientos' then perform set_config('fin.migracion', 'si', true); end if;
-  select registro_id into v_id from public.salud_demo where tabla = p_tabla and clave = p_clave;
   if v_id is not null then
-    execute format('select id from public.%I where id = $1', p_tabla) into v_id using v_id;
-    if v_id is null then delete from public.salud_demo where tabla = p_tabla and clave = p_clave; end if;
-  end if;
-  if v_id is not null then
-    select string_agg(quote_ident(k), ', ') into v_cols from jsonb_object_keys(v) k where coalesce(p_datos ->> k, '') <> '+';
+    -- El código no se cambia: pudo asignarse uno distinto al crearlo.
+    select string_agg(quote_ident(k), ', ') into v_cols from jsonb_object_keys(v) k where coalesce(p_datos ->> k, '') <> '+' and k <> 'codigo';
     execute format('update public.%1$I t set (%2$s) = (select %2$s from jsonb_populate_record(null::public.%1$I, $1)) where t.id = $2', p_tabla, v_cols) using v, v_id;
   else
-    if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = p_tabla and column_name = 'localidad_id') then
+    if exists (select 1 from pg_attribute where attrelid = v_rel and attname = 'localidad_id' and not attisdropped) then
       select organizacion_id into v_org from public.localidades where id = v_loc;
       v := v || jsonb_build_object('organizacion_id', v_org, 'localidad_id', v_loc);
-      if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = p_tabla and column_name = 'numero' and data_type = 'integer') then v := v || '{"numero": 0}'; end if;
+      if exists (select 1 from pg_attribute where attrelid = v_rel and attname = 'numero' and atttypid = 'integer'::regtype and not attisdropped) then v := v || '{"numero": 0}'; end if;
     end if;
     -- Un día con cierre de caja real no se toca.
     if p_tabla = 'hos_cierres_caja' then
@@ -98,6 +122,20 @@ begin
       if v_id is not null then insert into public.salud_demo (tabla, clave, registro_id, parte) values ('cierre_real', p_clave, v_id, 'REAL') on conflict do nothing; return v_id; end if;
     end if;
     select string_agg(quote_ident(k), ', ') into v_cols from jsonb_object_keys(v) k;
+    v_cod := v ->> 'codigo';
+    loop
+      v_id := pg_temp.sd_igual(p_tabla, v);
+      exit when v_id is null;
+      execute format('select to_jsonb(x) from public.%I x where id = $1', p_tabla) into v_otro using v_id;
+      -- Mismo dato (o tabla sin código): se aprovecha el registro propio, sin modificarlo.
+      if v_cod is null or upper(coalesce(v_otro ->> 'nombre', v_otro ->> 'descripcion')) = upper(coalesce(v ->> 'nombre', v ->> 'descripcion')) then
+        insert into public.salud_demo (tabla, clave, registro_id, parte) values (p_tabla, p_clave, v_id, 'PROPIO'); return v_id;
+      end if;
+      i := i + 1; if i > 50 then raise exception 'No hay un código libre.'; end if;
+      if exists (select 1 from pg_attribute where attrelid = v_rel and attname = 'codigo' and atttypid in ('integer'::regtype, 'bigint'::regtype, 'smallint'::regtype)) then
+        execute format('select max(codigo) + 1 from public.%I where localidad_id = $1', p_tabla) into v_n using v_loc; v := v || jsonb_build_object('codigo', v_n);
+      else v := v || jsonb_build_object('codigo', v_cod || '-E' || case when i > 1 then i::text else '' end); end if;
+    end loop;
     execute format('insert into public.%1$I (%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, $1) returning id', p_tabla, v_cols) into v_id using v;
     insert into public.salud_demo (tabla, clave, registro_id, parte) values (p_tabla, p_clave, v_id, p_parte);
   end if;
@@ -105,17 +143,36 @@ begin
   return v_id;
 end; $f$;
 
--- Carga una lista: la primera posición es la clave y las demás van en el orden de las columnas.
-create or replace function pg_temp.sd_cargar(p_parte text, p_tabla text, p_columnas text, p_filas jsonb) returns integer language plpgsql as $f$
+create or replace function pg_temp.sd_aviso(p_tabla text, p_clave text, p_detalle text) returns void language sql as $f$
+  insert into public.salud_demo_avisos (script, tabla, clave, detalle) values (current_setting('sd.script', true), p_tabla, p_clave, p_detalle);
+$f$;
+
+-- Carga una lista: la primera posición es la clave y las demás van en el orden de las columnas. Si una fila no entra, se anota el motivo y se sigue.
+create or replace function pg_temp.sd_cargar(p_parte text, p_tabla text, p_columnas text, p_filas jsonb, p_completar boolean default false) returns integer language plpgsql as $f$
 declare f jsonb; n integer := 0; v_cols text[] := string_to_array(p_columnas, ',');
 begin
   for f in select x from jsonb_array_elements(p_filas) with ordinality t(x, o) order by o loop
     begin
-      perform pg_temp.sd_poner(p_parte, p_tabla, f ->> 0, (select jsonb_object_agg(c, f -> i::integer) from unnest(v_cols) with ordinality u(c, i)));
-    exception when others then raise exception '% / %: %', p_tabla, f ->> 0, sqlerrm; end;
-    n := n + 1;
+      perform pg_temp.sd_poner(p_parte, p_tabla, f ->> 0, (select jsonb_object_agg(c, f -> i::integer) from unnest(v_cols) with ordinality u(c, i)), p_completar);
+      n := n + 1;
+    exception when others then perform pg_temp.sd_aviso(p_tabla, f ->> 0, sqlerrm); end;
   end loop;
   return n;
+end; $f$;
+
+-- Prepara los catálogos base del módulo.
+create or replace function pg_temp.sd_base(p_funcion text) returns void language plpgsql as $f$
+begin execute format('select public.%I($1)', p_funcion) using pg_temp.sd_loc();
+exception when others then perform pg_temp.sd_aviso('catálogos base', p_funcion, sqlerrm); end; $f$;
+
+-- Orden de las partes: cada una avisa si falta la anterior.
+create or replace function pg_temp.sd_parte(p_script text, p_n integer, p_de integer) returns void language plpgsql as $f$
+begin
+  if p_n > 1 and not exists (select 1 from public.salud_demo where tabla = 'parte' and clave = p_script || '-' || (p_n - 1)) then raise exception 'Ejecuta primero la parte % de % del script %.', p_n - 1, p_de, p_script; end if;
+  if p_n = 1 then delete from public.salud_demo where tabla = 'parte' and clave like p_script || '-%'; end if;
+  perform set_config('sd.script', p_script || ' parte ' || p_n, true);
+  delete from public.salud_demo_avisos where script = p_script || ' parte ' || p_n;
+  insert into public.salud_demo (tabla, clave, registro_id, parte) values ('parte', p_script || '-' || p_n, 0, 'PARTE') on conflict do nothing;
 end; $f$;
 
 -- Quita los movimientos de ejemplo de una parte (HOSPITAL, CLINICA o TODO) y lo que dependa de ellos; los catálogos solo con TODO.
@@ -132,10 +189,10 @@ declare
 begin
   create temp table if not exists sd_borrar (tabla text, id bigint, primary key (tabla, id));
   truncate sd_borrar;
-  insert into sd_borrar select tabla, registro_id from public.salud_demo where tabla = any (c_orden) and (p_parte = 'TODO' and parte <> 'REAL' or parte = p_parte) and (p_parte = 'TODO' or tabla <> 'hos_pacientes');
+  insert into sd_borrar select tabla, registro_id from public.salud_demo where tabla = any (c_orden) and (p_parte = 'TODO' and parte not in ('REAL', 'PROPIO') or parte = p_parte) and (p_parte = 'TODO' or tabla <> 'hos_pacientes');
   if p_parte = 'TODO' then
     foreach t in array array['hos_honorarios', 'cli_honorarios', 'hos_reclamos', 'cli_reclamos', 'med_glosas', 'med_garantias', 'med_cotizaciones'] loop
-      execute format('insert into sd_borrar select %L, x.id from public.%I x join public.salud_demo d on d.registro_id = x.%I and d.tabla = %L on conflict do nothing', t, t,
+      execute format('insert into sd_borrar select %L, x.id from public.%I x join public.salud_demo d on d.registro_id = x.%I and d.tabla = %L and d.parte <> ''PROPIO'' on conflict do nothing', t, t,
         case when t like '%honorarios' then 'medico_id' else 'aseguradora_id' end, case when t like '%honorarios' then 'hos_medicos' else 'hos_aseguradoras' end);
     end loop;
   end if;
@@ -154,7 +211,7 @@ begin
   -- Lo financiero ligado: kárdex, facturas, depósitos y partidas.
   select array_agg(distinct m) into v_mov from (select c.movimiento_id m from public.hos_cargos c join sd_borrar b on b.tabla = 'hos_cargos' and b.id = c.id union select l.movimiento_id from public.cli_cobro_lineas l join sd_borrar b on b.tabla = 'cli_cobro_lineas' and b.id = l.id
     union select d.movimiento_id from public.far_devoluciones d join sd_borrar b on b.tabla = 'far_devoluciones' and b.id = d.id union select registro_id from public.salud_demo where tabla = 'inventario_movimientos' and (parte = p_parte or p_parte = 'TODO')
-    union select i.id from public.inventario_movimientos i join public.salud_demo d on d.tabla = 'productos' and d.registro_id = i.producto_id where p_parte = 'TODO') x where m is not null;
+    union select i.id from public.inventario_movimientos i join public.salud_demo d on d.tabla = 'productos' and d.registro_id = i.producto_id and d.parte <> 'PROPIO' where p_parte = 'TODO') x where m is not null;
   select array_agg(distinct f) into v_fac from (select a.factura_paciente_id f from public.hos_admisiones a join sd_borrar b on b.tabla = 'hos_admisiones' and b.id = a.id union select a.factura_aseguradora_id from public.hos_admisiones a join sd_borrar b on b.tabla = 'hos_admisiones' and b.id = a.id
     union select c.factura_id from public.cli_cobros c join sd_borrar b on b.tabla = 'cli_cobros' and b.id = c.id) x where f is not null;
   select array_agg(distinct m) into v_ban from (select c.movimiento_id m from public.hos_cierres_caja c join sd_borrar b on b.tabla = 'hos_cierres_caja' and b.id = c.id union select c.movimiento_id from public.cli_cierres_caja c join sd_borrar b on b.tabla = 'cli_cierres_caja' and b.id = c.id) x where m is not null;
@@ -181,11 +238,12 @@ begin
   delete from public.facturas_venta where id = any (v_fac);
   delete from public.movimientos_bancarios where id = any (v_ban);
   delete from public.partidas where id = any (v_par);
+  delete from public.salud_demo where parte = 'PROPIO' and tabla = any (c_orden);
   delete from public.salud_demo d using sd_borrar b where b.tabla = d.tabla and b.id = d.registro_id;
   delete from public.salud_demo where (tabla = 'inventario_movimientos' and registro_id = any (v_mov)) or (tabla = 'facturas_venta' and registro_id = any (v_fac)) or (tabla = 'movimientos_bancarios' and registro_id = any (v_ban)) or (tabla = 'partidas' and registro_id = any (v_par)) or (tabla = 'cierre_real' and p_parte in ('TODO', 'HOSPITAL'));
   if p_parte = 'TODO' then
     foreach t in array c_catalogos || array['productos', 'bodegas', 'cuentas_bancarias', 'bancos'] loop
-      select array_agg(registro_id) into v_ids from public.salud_demo where tabla = t;
+      select array_agg(registro_id) into v_ids from public.salud_demo where tabla = t and parte <> 'PROPIO';
       begin
         if t in ('hos_medicos', 'cli_consultorios') then delete from public.cli_horarios where case when t = 'hos_medicos' then medico_id else consultorio_id end = any (v_ids); end if;
         execute format('delete from public.%I where id = any ($1)', t) using v_ids;
@@ -197,8 +255,8 @@ begin
   end if;
   perform set_config('fin.hospital', '', true); perform set_config('fin.clinica', '', true);
 end; $f$;
-
 select pg_temp.sd_limpiar('TODO');
 drop table public.salud_demo;
-select 'Datos de ejemplo retirados' as resultado;
+drop table public.salud_demo_avisos;
 commit;
+select 'Datos de ejemplo retirados' as resultado;
