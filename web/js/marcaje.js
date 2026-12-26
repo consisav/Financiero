@@ -35,7 +35,7 @@
   let redactar = null;
   function redactarMensajes() {
     const e = $('redactar'); e.hidden = false; if (redactar) return;
-    redactar = window.REDACTAR_PILOTO($('r-cuerpo'), { leer: () => llamar('dr_marcaje_redactar_datos', { p_token: clave }), enviar: (d) => llamar('dr_marcaje_redactar', { p_token: clave, ...d }) });
+    redactar = window.REDACTAR_PILOTO($('r-cuerpo'), { leer: () => llamar('dr_marcaje_redactar_datos', { p_token: clave }), enviar: (d) => llamar('dr_marcaje_redactar', { p_token: clave, ...d }), cambiar: (d) => llamar('dr_marcaje_cambiar', { p_token: clave, ...d }) });
     e.addEventListener('toggle', () => { if (e.open) redactar.leer(); else redactar.cerrar(); });
   }
   // Mapa con los marcajes de hoy; el último queda al centro con su hora.

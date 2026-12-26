@@ -136,5 +136,34 @@
       cancelar: () => { const r = reco; reco = null; clearTimeout(reloj); caja.readOnly = false; esperan.splice(0).forEach((ok) => ok()); try { r?.abort(); } catch { /* ya terminó */ } }, get activo() { return !!reco; } };
   }
 
-  window.VOZ = { conversacion, dictado, norm, mejor, parecido, numero, fechaDicha, si };
+  // Graba un mensaje de voz. const g = VOZ.grabadora({ max: 60, alEstado({ grabando, seg, aviso, audio }) }); g.alternar(); await g.detener(); g.cancelar(); g.activo
+  //   audio: { blob, tipo, seg, base64 } al terminar. Es null si el navegador no puede grabar.
+  function grabadora({ max = 60, alEstado = () => {} } = {}) {
+    if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return null;
+    const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((x) => MediaRecorder.isTypeSupported(x)); if (!mime) return null;
+    const AVISO = { NotAllowedError: 'Permite el micrófono en el navegador para grabar.', NotFoundError: 'No se encontró un micrófono.', NotReadableError: 'Otra aplicación está usando el micrófono.' };
+    let s = null, esperan = []; const soltar = () => esperan.splice(0).forEach((ok) => ok());
+    const cerrar = (x) => { clearInterval(x.reloj); x.flujo?.getTracks().forEach((t) => t.stop()); if (s === x) s = null; };
+    const parar = () => { if (s?.rec?.state === 'recording') s.rec.stop(); else if (s) { cerrar(s); alEstado({ grabando: false, seg: 0, aviso: '' }); soltar(); } };
+    async function empezar() {
+      if (s) return; const x = { trozos: [], seg: 0 }; s = x; alEstado({ grabando: true, seg: 0, espera: true });
+      try { x.flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { if (s !== x) return; cerrar(x); alEstado({ grabando: false, seg: 0, aviso: AVISO[e.name] || 'No se pudo usar el micrófono.' }); return soltar(); }
+      if (s !== x) return cerrar(x); // se canceló mientras pedía permiso
+      try {
+        x.rec = new MediaRecorder(x.flujo, { mimeType: mime, audioBitsPerSecond: 24000 }); x.rec.ondataavailable = (e) => { if (e.data.size) x.trozos.push(e.data); };
+        x.rec.onstop = async () => {
+          const seg = Math.max(1, Math.min(max, Math.round((Date.now() - x.inicio) / 1000))), mio = s === x; cerrar(x); if (!mio) return;
+          const tipo = mime.split(';')[0], blob = new Blob(x.trozos, { type: tipo });
+          try { if (!blob.size) throw new Error(); const base64 = await new Promise((ok, mal) => { const l = new FileReader(); l.onload = () => ok(String(l.result).split(',')[1]); l.onerror = mal; l.readAsDataURL(blob); }); alEstado({ grabando: false, seg, aviso: '', audio: { blob, tipo, seg, base64 } }); }
+          catch { alEstado({ grabando: false, seg: 0, aviso: 'No se grabó nada. Inténtalo de nuevo.' }); } soltar();
+        };
+        x.inicio = Date.now(); x.rec.start(1000); alEstado({ grabando: true, seg: 0 });
+        x.reloj = setInterval(() => { x.seg = Math.round((Date.now() - x.inicio) / 1000); if (x.seg >= max) return parar(); alEstado({ grabando: true, seg: x.seg }); }, 500);
+      } catch { cerrar(x); alEstado({ grabando: false, seg: 0, aviso: 'Este navegador no pudo grabar.' }); soltar(); }
+    }
+    return { alternar: () => (s ? parar() : empezar()), detener: () => (s ? new Promise((ok) => { esperan.push(ok); setTimeout(ok, 4000); parar(); }) : Promise.resolve()),
+      cancelar: () => { const x = s; s = null; if (x) { try { if (x.rec?.state === 'recording') x.rec.stop(); } catch { /* ya terminó */ } cerrar(x); } soltar(); }, get activo() { return !!s; } };
+  }
+
+  window.VOZ = { conversacion, dictado, grabadora, norm, mejor, parecido, numero, fechaDicha, si };
 })();
