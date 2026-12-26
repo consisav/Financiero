@@ -4086,25 +4086,6 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 
 /* Conciliación bancaria (opción A): cuentas en tarjetas arriba; la conciliación como ecuación con el control a la
    derecha; los movimientos con filtros. */
-.bk-espacio.bc-a .ta-cuerpo { grid-template-rows: auto minmax(0, 1fr) !important; gap: 10px; }
-.bc-a .bk-maestro { overflow: visible; min-height: 0; padding: 10px 14px; }
-.bca-cuentas-cab { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
-.bca-cuentas-cab h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--m-t, var(--acento)); }
-.bca-cuenta-res { font-size: 12px; color: var(--tenue); }
-.bca-cuenta-res b { color: var(--texto); }
-.bca-tarjetas { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-.bca-tarjeta { flex: 0 0 auto; min-width: 230px; max-width: 290px; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 11px; border: 1px solid var(--borde); background: var(--panel); text-align: left; cursor: pointer; font: inherit; color: var(--texto); position: relative; }
-.bca-tarjeta:hover { border-color: var(--acento); }
-.bca-tarjeta.actual { background: var(--acento-fondo); border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento) inset; }
-.bca-tarjeta.actual .bk-cod { background: var(--acento); color: #fff; }
-.bca-t-txt { display: flex; flex-direction: column; min-width: 0; }
-.bca-t-txt b { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bca-t-txt small { font-size: 11px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bca-t-est { font-size: 10.5px; font-weight: 700; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 2px 7px; border-radius: 7px; }
-.bca-t-est small { font-weight: 500; font-size: 10px; color: var(--tenue); }
-.bca-tarjeta.sin .bca-t-est { color: var(--tenue); background: var(--fondo); }
-.bca-tarjeta.abierta .bca-t-est { color: #1f7a45; background: #e3f4ea; }
-.bca-tarjeta.cerrada .bca-t-est { color: #3b4a63; background: #e6ebf3; }
 .bca-form { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .bca-cabecera { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr); gap: 12px; margin-bottom: 10px; }
 .bca-ecuacion { border: 1px solid var(--borde); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); }
@@ -4160,7 +4141,6 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .bca-cabecera > .bca-control { grid-column: 2 !important; grid-row: 1 !important; padding: 10px 12px; }
 .bca-control dl { gap: 4px 12px; }
 .bca-control .bm-comprobante { margin-top: 8px; }
-.bca-tarjeta { min-width: 270px; }
 .bc-a .bk-detalle { overflow: hidden; display: flex; flex-direction: column; }
 .bc-a .bk-detalle > .bca-form { flex: 1; min-height: 0; }
 @media (max-width: 1250px) { .bca-cabecera > .bca-control { grid-column: 1 !important; grid-row: auto !important; } }
@@ -4171,20 +4151,9 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 
 /* Conciliación compacta: tarjetas y reportes en una fila; ecuación en una banda con el saldo del banco dentro;
    resultado, fecha y observaciones en otra; control compacto; más espacio para los movimientos. */
-.bca-cuentas { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; }
-.bca-cuentas-cab { grid-column: 1 / -1; margin-bottom: 6px; }
-.bca-tarjetas { grid-column: 1; grid-row: 2; }
-.bca-reportes { grid-column: 2; grid-row: 2; display: flex; gap: 8px; align-items: stretch; }
-.bca-reportes .boton { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 4px 14px 4px 11px; border-radius: 10px; }
-.bca-reportes .boton .ti { font-size: 22px; }
-.bca-reportes .boton span { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
-.bca-reportes .boton b { font-size: 13px; }
-.bca-reportes .boton small { font-size: 10.5px; opacity: .85; font-weight: 500; }
 .bca-pdf { border: 1px solid #c9382f; color: #b23a32; background: #fff; }
 .bca-pdf:hover { background: #fdeceb; }
 .bca-pdf .ti { color: #c9382f; }
-.bc-a .bk-maestro { padding: 8px 14px; }
-.bca-tarjeta { padding: 6px 10px; }
 .bc-a .bm-titulo { margin-bottom: 6px; }
 .bc-a .bm-titulo .tk-titulo-texto h2 { font-size: 17px; }
 .bca-cabecera { margin-bottom: 6px; gap: 10px; }
@@ -4212,7 +4181,7 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .bca-filtros { margin-bottom: 6px; }
 .bca-movs { min-height: 220px; }
 .bca-movs td { padding-top: 4px; padding-bottom: 4px; }
-@media (max-width: 1250px) { .bca-cuentas { grid-template-columns: 1fr; } .bca-reportes { grid-column: 1; grid-row: 3; margin-top: 8px; } .bca-linea { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1250px) { .bca-linea { grid-template-columns: 1fr 1fr; } }
 .bca-form > .bca-pestanas { flex: 1 1 0 !important; min-height: 0 !important; overflow: hidden; }
 .bca-form > .bca-pestanas > .bm-panel:not([hidden]) { flex: 1 1 0; min-height: 0; overflow: hidden; }
 .bca-form .bca-movs { flex: 1 1 0; min-height: 0; overflow: auto; }
@@ -11664,4 +11633,64 @@ html[lang="de"] #vista th { hyphens: auto; }
 .bcd-sub table { width: 100%; }
 .bcd-sub thead th { position: static; }
 @media (max-width: 760px) { .bcd-cuerpo > table:has([data-mov], [data-partida]) { min-width: 720px; } .bcd-sub > td { padding-left: 12px !important; } }
-@media (max-width: 760px) { .bca-cuentas, .bca-cuentas > * { min-width: 0; max-width: 100%; } .bca-cuentas { grid-template-columns: minmax(0, 1fr); } .bca-cuentas-cab, .bca-reportes { flex-wrap: wrap; } .bca-reportes .boton { flex: 1 1 140px; min-width: 0; white-space: normal; } }
+
+
+/* Detalle de los valores (detalle.js): filas e indicadores que se abren */
+[data-dt] { cursor: pointer; }
+tr[data-dt]:hover > td { background: var(--acento-fondo); }
+[data-dt]:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); font-weight: 700; }
+.ec-kpi[data-dt]:hover { border-color: var(--acento); }
+.ec-kpi[data-dt] small::after { content: ' ›'; color: var(--acento); font-weight: 700; }
+.dt-velo { z-index: 1200; }
+.dt .modal-cab .boton { white-space: nowrap; }
+.dt h4 { margin: 12px 14px 4px; font-size: 12.5px; color: var(--suave); }
+.dt .bcd-cuerpo > table > tfoot td { position: static; }
+.dt .bcd-cuerpo > table:only-of-type > tfoot td { position: sticky; }
+.dt .bcd-cuerpo td { vertical-align: top; }
+@media (max-width: 760px) { .dt .bcd-cuerpo > table { min-width: 560px; } .dt .modal-cab { flex-wrap: wrap; } }
+/* Nóminas: transacción automática y póliza de cada nómina */
+.np-trx { display: inline-flex; align-items: center; font-size: 12px; color: var(--suave); white-space: nowrap; }
+.np-error { color: var(--error, #b42318); font-size: 11.5px; } span.np-error { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.np-caja .np-error { padding: 4px 2px; }
+/* Conciliación bancaria: cuentas en el panel de la izquierda (todas a la vista) y la conciliación a la derecha */
+.bk-espacio.bc-a .ta-cuerpo { grid-template-columns: 290px minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; gap: 10px; }
+.bc-a .bk-maestro { min-height: 0; padding: 12px 10px; overflow: hidden; }
+.bcl { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.bcl-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 6px; }
+.bcl-cab h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--texto); } .bcl-cab h2 b { color: var(--tenue); font-weight: 600; }
+.bcl-cab small { font-size: 12px; color: var(--tenue); }
+.bcl-resumen { display: flex; justify-content: space-between; gap: 6px; padding: 6px 6px 8px; border-bottom: 1px solid var(--borde); margin-bottom: 4px; }
+.bcl-res { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--tenue); white-space: nowrap; } .bcl-res b { color: var(--texto); }
+.bcl-punto { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: #aab4c3; }
+.abierta > .bcl-punto { background: #23955a; } .cerrada > .bcl-punto { background: var(--acento); }
+.bcl-lista { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.bcl-fila { flex: 0 1 46px; min-height: 36px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 2px 8px; border: 1px solid transparent; border-radius: 9px; background: none; font: inherit; text-align: left; color: var(--texto); cursor: pointer; }
+.bcl-fila:hover { background: var(--fondo); }
+.bcl-fila.actual { background: var(--acento-fondo); border-color: var(--acento); }
+.bcl-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.bcl-txt b { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; } .bcl-txt small { font-size: 11px; color: var(--tenue); }
+.bcl-txt b, .bcl-txt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bcl-est { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; font-weight: 600; color: var(--tenue); white-space: nowrap; } .bcl-est small { font-size: 10px; font-weight: 500; }
+.bcl-fila.abierta .bcl-est { color: #1f7a45; } .bcl-fila.cerrada .bcl-est { color: var(--acento); }
+.bcl-lista.densa .bcl-fila { flex-basis: 32px; min-height: 23px; padding-block: 0; }
+.bcl-lista.densa .bcl-txt { flex-direction: row; align-items: baseline; gap: 6px; } .bcl-lista.densa .bcl-txt b { flex: none; } .bcl-lista.densa .bcl-est small { display: none; }
+.bca-reportes { display: inline-flex; gap: 6px; } .bca-reportes .boton { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 1250px) { .bk-espacio.bc-a .ta-cuerpo { grid-template-columns: 240px minmax(0, 1fr) !important; } }
+@media (max-width: 900px) { .bk-espacio.bc-a .ta-cuerpo { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto !important; } .bcl-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .bcl-fila .bcl-est { display: none; } }
+.bc-a .bca-pestanas .bm-tabs-barra { flex-wrap: wrap; row-gap: 6px; }
+.bc-a .bca-pestanas .bm-tabs-barra .bca-filtros { flex: 1 1 100%; margin: 0; min-width: 0; }
+.bc-a .bca-pestanas .bca-buscar { flex: 1 1 200px; min-width: 120px; }
+.bc-a .bca-pestanas .bca-suma { display: inline; margin-left: auto; }
+.bc-a .bca-pasos > div { padding-inline: 8px; } .bc-a .bca-pasos span { letter-spacing: 0; }
+@media (max-width: 900px) { .bc-a .bca-pestanas .bm-tabs-barra .bca-filtros { flex-wrap: wrap; } }
+.bcl-lista.densa { gap: 1px; } .bcl-lista.densa .bcl-fila { min-height: 21px; }
+@media (max-width: 900px) {
+  .bc-a .bk-maestro { order: -1; grid-row: 1 !important; } .bc-a .bk-detalle { grid-row: 2 !important; overflow: visible; }
+  .bc-a .bca-linea { grid-template-columns: minmax(0, 1fr); } .bc-a .bca-linea > * { min-width: 0; }
+  .bc-a .bca-pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bc-a .bca-movs { min-height: 320px; max-height: 60vh; } .bc-a .bca-movs table { min-width: 860px; }
+  .bc-a .bca-chips { flex-wrap: wrap; } .bc-a .bca-conciliar, .bc-a .bca-conciliar select { flex: 1 1 100%; width: 100%; min-width: 0; }
+}
+@media (max-width: 900px) { .bc-a .bk-detalle > .bca-form, .bc-a .bca-form > .bca-pestanas.bm-pestanas, .bc-a .bca-pestanas .bm-panel:not([hidden]) { flex: none !important; height: auto; min-height: 0; overflow: visible; min-width: 0; max-width: 100%; } }
+@media (max-width: 900px) { .bk-espacio.bc-a .bk-detalle, .bk-espacio.bc-a .ta-cuerpo { height: auto; max-height: none; min-height: max-content; } }

@@ -13,7 +13,7 @@
   const MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const G = () => window.GRAFICAS;
   const sang = (n) => ' '.repeat(Math.max(0, n) * 3);
   const MAX_VISTA = 2000;
@@ -90,10 +90,10 @@
         sb.from('tipos_partida').select('id, siglas, nombre').then((r) => r.data || [])
       ]);
       const porId = new Map(cuentas.map((c) => [c.id, c]));
-      const tipo = new Map(tipos.map((t) => [t.id, t]));
+      const tipo = new Map(window.LINEAS_CONTABLES.conReporte(tipos).map((t) => [t.id, t]));
       // Por código (así se consolida entre localidades con su propio catálogo).
       const porCodigo = new Map();
-      cuentas.forEach((c) => {
+      window.LINEAS_CONTABLES.vigentesPrimero(cuentas, tipo).forEach((c) => {
         const t = tipo.get(c.tipo_cuenta_id);
         const mayor = porId.get(c.cuenta_mayor_id);
         if (!porCodigo.has(c.codigo)) porCodigo.set(c.codigo, { codigo: c.codigo, nombre: c.nombre, nivel: c.nivel || 1, integra: c.integra, mayor: mayor?.codigo || null, tipoCod: t?.codigo, tipoDesc: t?.descripcion || '', nat: t?.tipo_operacion === 'HABER-DEBE' ? -1 : 1, reporte: t?.reporte_financiero || '', resultado: t?.operacion_resultado || '' });
@@ -141,6 +141,13 @@
     const docPart = (p) => `${base.tiposPart.get(p.tipo_partida_id)?.siglas || 'P'}-${p.numero}${p.anio ? `/${String(p.mes).padStart(2, '0')}-${p.anio}` : ''}`;
     const filaCuenta = (c, valores, tipo) => ({ valores: [c.codigo, `${sang(c.nivel - 1)}${c.nombre}`, ...valores], tipo: tipo || (c.nivel === 1 ? 'grupo' : undefined), resaltar: c.nivel === 1 ? false : c.nivel === 2 ? 2 : undefined, sangria: c.nivel - 1, negrita: !!c.integra });
 
+    // Detalle de cada valor: de la cuenta a sus subcuentas, a sus partidas y a cada partida.
+    const detCta = (codigo, en, antes, sub = fechaTxt(), nat) => window.DETALLE.cuenta({ codigo, lineas: base.lineas, porCodigo: base.porCodigo, en, antes, sub, nat });
+    const detPartidas = (titulo, lista) => () => ({ titulo, sub: fechaTxt(), total: true, columnas: [col('Fecha'), col('Partida'), col('Descripción'), col('Debe', 'monto'), col('Haber', 'monto')],
+      filas: lista.map((x) => ({ valores: [fmt.fechaDia(x.p.fecha), docPart(x.p), x.p.descripcion || '', r2(x.ls.reduce((s, l) => s + Number(l.debe), 0)), r2(x.ls.reduce((s, l) => s + Number(l.haber), 0))], det: window.DETALLE.doc.partida(x.p.id) })) });
+    // Suma de cuentas: cs = [{ codigo, nombre, valor, det }]
+    const detSuma = (titulo, cs, sub = fechaTxt()) => () => ({ titulo, sub, total: true, columnas: [col('Cuenta'), col('Nombre de la cuenta'), col('Valor', 'monto')], filas: cs.map((x) => ({ valores: [x.codigo || '', x.nombre, r2(x.valor)], det: x.det })) });
+
     function construir() {
       const b0 = { titulo: R.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: R.titulo.slice(0, 30), archivo: `${id}_${f.fecha}` };
       if (R.presupuesto) return construirPresupuesto(b0);
@@ -157,19 +164,20 @@
         const loc = (p) => (f.alcance === 'CONSOLIDADO' ? `${base.locs.get(p.localidad_id)?.codigo || ''} · ` : '');
         const porMes = new Map(); lista.forEach((x) => { const k = x.p.fecha.slice(0, 7); porMes.set(k, (porMes.get(k) || 0) + x.ls.reduce((s, l) => s + Number(l.debe), 0)); });
         const graficas = [G().columnas('Movimiento del libro diario por mes (debe, Q)', [...porMes.keys()].sort().map((k) => MES[Number(k.slice(5, 7)) - 1].slice(0, 3)), [{ nombre: 'Debe', color: G().COLORES.AZUL, valores: [...porMes.keys()].sort().map((k) => porMes.get(k)) }])];
-        const kpis = [['Partidas', lista.length], ['Total debe', `Q ${fmt.monto(td)}`], ['Total haber', `Q ${fmt.monto(th)}`], ['Cuadre', Math.abs(td - th) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(td - th)}`, Math.abs(td - th) < 0.01 ? 'ec-fin' : 'ec-alerta']];
+        const dTodas = detPartidas('Partidas del libro diario', lista), dMal = detPartidas('Partidas que no cuadran', lista.filter((x) => Math.abs(x.ls.reduce((s, l) => s + Number(l.debe) - Number(l.haber), 0)) > 0.004));
+        const kpis = [['Partidas', lista.length, '', dTodas], ['Total debe', `Q ${fmt.monto(td)}`, '', dTodas], ['Total haber', `Q ${fmt.monto(th)}`, '', dTodas], ['Cuadre', Math.abs(td - th) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(td - th)}`, Math.abs(td - th) < 0.01 ? 'ec-fin' : 'ec-alerta', Math.abs(td - th) < 0.01 ? null : dMal]];
         if (f.contenido === 'RESUMIDO') {
-          const filas = lista.map((x) => { const d = x.ls.reduce((s, l) => s + Number(l.debe), 0), h = x.ls.reduce((s, l) => s + Number(l.haber), 0); return { valores: [fmt.fechaDia(x.p.fecha), `${loc(x.p)}${docPart(x.p)}`, x.p.descripcion || '', x.p.aprobada ? 'Sí' : 'No', r2(d), r2(h)], resaltar: Math.abs(d - h) > 0.004 }; });
-          filas.push({ valores: [`Total (${lista.length} partidas)`, '', '', '', r2(td), r2(th)], tipo: 'total' });
+          const filas = lista.map((x) => { const d = x.ls.reduce((s, l) => s + Number(l.debe), 0), h = x.ls.reduce((s, l) => s + Number(l.haber), 0); return { valores: [fmt.fechaDia(x.p.fecha), `${loc(x.p)}${docPart(x.p)}`, x.p.descripcion || '', x.p.aprobada ? 'Sí' : 'No', r2(d), r2(h)], resaltar: Math.abs(d - h) > 0.004, det: window.DETALLE.doc.partida(x.p.id) }; });
+          filas.push({ valores: [`Total (${lista.length} partidas)`, '', '', '', r2(td), r2(th)], tipo: 'total', det: dTodas });
           return { ...b0, parametros: parametros(['Resumido']), n: lista.length, kpis, graficas, filas, columnas: [col('Fecha', 'texto', 11), col('Partida', 'texto', 18), col('Descripción', 'texto', 56), col('Aprobada', 'texto', 9), col('Debe', 'monto', 16), col('Haber', 'monto', 16)] };
         }
         const filas = [];
         lista.forEach((x) => {
           filas.push({ valores: [`${fmt.fechaDia(x.p.fecha)} · ${loc(x.p)}${docPart(x.p)} · ${x.p.descripcion || ''}${x.p.aprobada ? '' : ' (por aprobar)'}`], tipo: 'grupo', combinar: true });
           x.ls.sort((a, b) => a.linea - b.linea).forEach((l) => filas.push({ valores: [l.c?.codigo || '', l.c?.nombre || '', l.concepto || '', Number(l.debe) ? r2(l.debe) : '', Number(l.haber) ? r2(l.haber) : ''] }));
-          filas.push({ valores: ['Suma de la partida', '', '', r2(x.ls.reduce((s, l) => s + Number(l.debe), 0)), r2(x.ls.reduce((s, l) => s + Number(l.haber), 0))], tipo: 'subtotal' });
+          filas.push({ valores: ['Suma de la partida', '', '', r2(x.ls.reduce((s, l) => s + Number(l.debe), 0)), r2(x.ls.reduce((s, l) => s + Number(l.haber), 0))], tipo: 'subtotal', det: window.DETALLE.doc.partida(x.p.id) });
         });
-        filas.push({ valores: [`Total del libro diario (${lista.length} partidas)`, '', '', r2(td), r2(th)], tipo: 'total' });
+        filas.push({ valores: [`Total del libro diario (${lista.length} partidas)`, '', '', r2(td), r2(th)], tipo: 'total', det: dTodas });
         return { ...b0, parametros: parametros(['Detallado']), n: lista.length, kpis, graficas, filas, columnas: [col('Cuenta', 'texto', 14), col('Nombre de la cuenta', 'texto', 40), col('Concepto', 'texto', 44), col('Debe', 'monto', 16), col('Haber', 'monto', 16)] };
       }
 
@@ -187,17 +195,19 @@
           const d = per.reduce((s, l) => s + Number(l.debe), 0), h = per.reduce((s, l) => s + Number(l.haber), 0);
           const fin = ini + (d - h) * (c?.nat || 1);
           if (!per.length && Math.abs(ini) < 0.005) return;
-          tD += d; tH += h; resumen.push({ c, ini, d, h, fin });
-          if (f.contenido === 'RESUMIDO') { filas.push({ valores: [k, c?.nombre || '', r2(ini), r2(d), r2(h), r2(fin)] }); return; }
+          const dC = detCta(k, (l) => enPeriodo(l) && l.c.codigo === k, (l) => l.p.fecha < f.desde && l.c.codigo === k);
+          tD += d; tH += h; resumen.push({ c, ini, d, h, fin, det: dC, k });
+          if (f.contenido === 'RESUMIDO') { filas.push({ valores: [k, c?.nombre || '', r2(ini), r2(d), r2(h), r2(fin)], det: dC }); return; }
           filas.push({ valores: [`${k} · ${c?.nombre || ''} (${c?.nat === -1 ? 'naturaleza acreedora' : 'naturaleza deudora'})`], tipo: 'grupo', combinar: true });
-          filas.push({ valores: [fmt.fechaDia(f.desde), '', 'SALDO INICIAL', '', '', r2(ini)], tipo: 'nota' });
+          filas.push({ valores: [fmt.fechaDia(f.desde), '', 'SALDO INICIAL', '', '', r2(ini)], tipo: 'nota', det: Math.abs(ini) >= 0.005 ? detCta(k, (l) => l.p.fecha < f.desde && l.c.codigo === k, null, `Antes del ${fmt.fechaDia(f.desde)}`) : null });
           let s = ini;
-          per.forEach((l) => { n++; s += (Number(l.debe) - Number(l.haber)) * (c?.nat || 1); filas.push({ valores: [fmt.fechaDia(l.p.fecha), docPart(l.p), l.concepto || l.p.descripcion || '', Number(l.debe) ? r2(l.debe) : '', Number(l.haber) ? r2(l.haber) : '', r2(s)] }); });
-          filas.push({ valores: [`Saldo final (${per.length} movimiento(s))`, '', '', r2(d), r2(h), r2(fin)], tipo: 'subtotal' });
+          per.forEach((l) => { n++; s += (Number(l.debe) - Number(l.haber)) * (c?.nat || 1); filas.push({ valores: [fmt.fechaDia(l.p.fecha), docPart(l.p), l.concepto || l.p.descripcion || '', Number(l.debe) ? r2(l.debe) : '', Number(l.haber) ? r2(l.haber) : '', r2(s)], det: window.DETALLE.doc.partida(l.p.id) }); });
+          filas.push({ valores: [`Saldo final (${per.length} movimiento(s))`, '', '', r2(d), r2(h), r2(fin)], tipo: 'subtotal', det: dC });
         });
-        filas.push({ valores: [`Total (${resumen.length} cuentas)`, '', ...(f.contenido === 'RESUMIDO' ? ['', r2(tD), r2(tH), ''] : ['', r2(tD), r2(tH), ''])], tipo: 'total' });
+        const dCtas = () => ({ titulo: 'Cuentas con movimiento', sub: fechaTxt(), total: true, columnas: [col('Cuenta'), col('Nombre de la cuenta'), col('Debe', 'monto'), col('Haber', 'monto')], filas: resumen.map((x) => ({ valores: [x.k, x.c?.nombre || '', r2(x.d), r2(x.h)], det: x.det })) });
+        filas.push({ det: dCtas, valores: [`Total (${resumen.length} cuentas)`, '', ...(f.contenido === 'RESUMIDO' ? ['', r2(tD), r2(tH), ''] : ['', r2(tD), r2(tH), ''])], tipo: 'total' });
         const graficas = [G().barras('Cuentas con mayor movimiento en el período (debe + haber)', resumen.map((x) => ({ etiqueta: `${x.c?.codigo} ${x.c?.nombre || ''}`, valor: x.d + x.h, texto: `Q ${fmt.monto(x.d + x.h)}` })).sort((a, b) => b.valor - a.valor).slice(0, 10))];
-        const kpis = [['Cuentas', resumen.length], ['Movimientos', n || det.filter(enPeriodo).length], ['Total debe', `Q ${fmt.monto(tD)}`], ['Total haber', `Q ${fmt.monto(tH)}`]];
+        const kpis = [['Cuentas', resumen.length, '', dCtas], ['Movimientos', n || det.filter(enPeriodo).length, '', dCtas], ['Total debe', `Q ${fmt.monto(tD)}`, '', dCtas], ['Total haber', `Q ${fmt.monto(tH)}`, '', dCtas]];
         return { ...b0, parametros: parametros([f.contenido === 'RESUMIDO' ? 'Resumido' : 'Detallado', `Cuenta: ${f.cuenta || 'Todas'}`]), n: resumen.length, kpis, graficas, filas,
           columnas: f.contenido === 'RESUMIDO' ? [col('Cuenta', 'texto', 14), col('Nombre de la cuenta', 'texto', 48), col('Saldo inicial', 'monto', 16), col('Debe', 'monto', 16), col('Haber', 'monto', 16), col('Saldo final', 'monto', 16)]
             : [col('Fecha', 'texto', 11), col('Partida', 'texto', 16), col('Concepto', 'texto', 52), col('Debe', 'monto', 15), col('Haber', 'monto', 15), col('Saldo', 'monto', 16)] };
@@ -214,15 +224,17 @@
           const ini = sIni(c.codigo), p = per.get(c.codigo) || { d: 0, h: 0 }, fin = ini + p.d - p.h;
           if (Math.abs(ini) < 0.005 && !p.d && !p.h) return;
           const v = [ini > 0 ? r2(ini) : '', ini < 0 ? r2(-ini) : '', r2(p.d), r2(p.h), fin > 0 ? r2(fin) : '', fin < 0 ? r2(-fin) : ''];
-          filas.push(filaCuenta(c, v));
+          filas.push({ ...filaCuenta(c, v), det: detCta(c.codigo, (l) => enPeriodo(l) && (f.cierre || !esCierre(l)), (l) => l.p.fecha < f.desde) });
           if (c.nivel === Math.min(...cs.map((x) => x.nivel))) { t[0] += ini; t[1] += p.d; t[2] += p.h; t[3] += fin; }
         });
         const td = [...per.values()].length ? [...cs].filter((c) => c.nivel === 1).reduce((s, c) => s + (per.get(c.codigo)?.d || 0), 0) : 0;
         const th = [...cs].filter((c) => c.nivel === 1).reduce((s, c) => s + (per.get(c.codigo)?.h || 0), 0);
         const sd = cs.filter((c) => c.nivel === 1).reduce((s, c) => { const v = sIni(c.codigo) + (per.get(c.codigo)?.d || 0) - (per.get(c.codigo)?.h || 0); return s + (v > 0 ? v : 0); }, 0);
         const sa = cs.filter((c) => c.nivel === 1).reduce((s, c) => { const v = sIni(c.codigo) + (per.get(c.codigo)?.d || 0) - (per.get(c.codigo)?.h || 0); return s + (v < 0 ? -v : 0); }, 0);
-        filas.push({ valores: ['Totales', '', '', '', r2(td), r2(th), r2(sd), r2(sa)], tipo: 'total' });
-        const kpis = [['Cuentas', filas.length - 1], ['Movimiento debe', `Q ${fmt.monto(td)}`], ['Movimiento haber', `Q ${fmt.monto(th)}`], ['Cuadre de saldos', Math.abs(sd - sa) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(sd - sa)}`, Math.abs(sd - sa) < 0.01 ? 'ec-fin' : 'ec-alerta']];
+        const n1 = cs.filter((c) => c.nivel === 1), dTot = () => ({ titulo: 'Totales de la balanza', sub: fechaTxt(), total: true, columnas: [col('Cuenta'), col('Nombre de la cuenta'), col('Debe', 'monto'), col('Haber', 'monto'), col('Saldo final deudor', 'monto'), col('Saldo final acreedor', 'monto')],
+          filas: n1.map((c) => { const p = per.get(c.codigo) || { d: 0, h: 0 }, v = sIni(c.codigo) + p.d - p.h; return { valores: [c.codigo, c.nombre, r2(p.d), r2(p.h), v > 0 ? r2(v) : '', v < 0 ? r2(-v) : ''], det: detCta(c.codigo, (l) => enPeriodo(l) && (f.cierre || !esCierre(l)), (l) => l.p.fecha < f.desde) }; }) });
+        filas.push({ valores: ['Totales', '', '', '', r2(td), r2(th), r2(sd), r2(sa)], tipo: 'total', det: dTot });
+        const kpis = [['Cuentas', filas.length - 1], ['Movimiento debe', `Q ${fmt.monto(td)}`, '', dTot], ['Movimiento haber', `Q ${fmt.monto(th)}`, '', dTot], ['Cuadre de saldos', Math.abs(sd - sa) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(sd - sa)}`, Math.abs(sd - sa) < 0.01 ? 'ec-fin' : 'ec-alerta', dTot]];
         const graficas = [G().columnas('Movimiento del período por clase de cuenta (Q)', cs.filter((c) => c.nivel === 1).map((c) => c.nombre.slice(0, 14)), [{ nombre: 'Debe', color: G().COLORES.VERDE, valores: cs.filter((c) => c.nivel === 1).map((c) => per.get(c.codigo)?.d || 0) }, { nombre: 'Haber', color: G().COLORES.NARANJA, valores: cs.filter((c) => c.nivel === 1).map((c) => per.get(c.codigo)?.h || 0) }])];
         return { ...b0, parametros: parametros(), n: filas.length - 1, kpis, graficas, filas,
           columnas: [col('Cuenta', 'texto', 14), col('Nombre de la cuenta', 'texto', 44), col('Saldo inicial deudor', 'monto', 15), col('Saldo inicial acreedor', 'monto', 15), col('Debe', 'monto', 15), col('Haber', 'monto', 15), col('Saldo final deudor', 'monto', 15), col('Saldo final acreedor', 'monto', 15)] };
@@ -236,25 +248,33 @@
         const clases = [...todo.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'B').sort((a, b) => a.codigo.localeCompare(b.codigo));
         const resultadoDe = (mapa) => [...mapa.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'E').reduce((s, c) => s + (mapa.get(c.codigo).h - mapa.get(c.codigo).d), 0);
         const rEj = resultadoDe(resEj), rAnt = resultadoDe(resAnt);
-        const filas = [], tot = {};
+        const filas = [], tot = {}, partes = new Map();
+        const enEj = (l) => l.p.fecha >= inicioFiscal, enAnt = (l) => l.p.fecha < inicioFiscal;
+        const detRes = (titulo, mapa, en) => detSuma(titulo, [...mapa.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'E').sort((a, b) => a.codigo.localeCompare(b.codigo)).map((c) => ({ codigo: c.codigo, nombre: c.nombre, valor: mapa.get(c.codigo).h - mapa.get(c.codigo).d, det: detCta(c.codigo, en, null, undefined, -1) })));
+        const dEj = detRes(`Resultado del ejercicio ${f.fecha.slice(0, 4)}`, resEj, enEj), dAnt = detRes('Resultados de ejercicios anteriores (no cerrados)', resAnt, enAnt);
         clases.forEach((cl) => {
           filas.push({ valores: [cl.codigo, cl.nombre], tipo: 'grupo' });
-          visibles(todo, (c) => c.codigo !== cl.codigo && c.codigo.startsWith(cl.codigo) && c.nivel > 1).forEach((c) => { const v = valor(c.codigo, todo); if (Math.abs(v) >= 0.005) filas.push({ ...filaCuenta(c, [], c.nivel === 2 ? 'subtotal' : undefined), _n: c.nivel, _v: r2(v) }); });
+          visibles(todo, (c) => c.codigo !== cl.codigo && c.codigo.startsWith(cl.codigo) && c.nivel > 1).forEach((c) => { const v = valor(c.codigo, todo); if (Math.abs(v) >= 0.005) filas.push({ ...filaCuenta(c, [], c.nivel === 2 ? 'subtotal' : undefined), _n: c.nivel, _v: r2(v), det: detCta(c.codigo) }); });
           let t = valor(cl.codigo, todo);
+          const ps = [{ codigo: cl.codigo, nombre: cl.nombre, valor: t, det: detCta(cl.codigo) }]; partes.set(cl, ps);
           if (cl.nat === -1 && /PATRIMONIO|CAPITAL/i.test(cl.nombre + cl.tipoDesc)) {
-            if (Math.abs(rAnt) >= 0.005) filas.push({ valores: ['', `${sang(1)}Resultados de ejercicios anteriores (no cerrados)`], _n: 2, _v: r2(rAnt) });
-            filas.push({ valores: ['', `${sang(1)}Resultado del ejercicio ${f.fecha.slice(0, 4)}`], resaltar: 2, _n: 2, _v: r2(rEj) });
+            if (Math.abs(rAnt) >= 0.005) filas.push({ valores: ['', `${sang(1)}Resultados de ejercicios anteriores (no cerrados)`], _n: 2, _v: r2(rAnt), det: dAnt });
+            filas.push({ valores: ['', `${sang(1)}Resultado del ejercicio ${f.fecha.slice(0, 4)}`], resaltar: 2, _n: 2, _v: r2(rEj), det: dEj });
+            if (Math.abs(rAnt) >= 0.005) ps.push({ nombre: 'Resultados de ejercicios anteriores (no cerrados)', valor: rAnt, det: dAnt });
+            ps.push({ nombre: `Resultado del ejercicio ${f.fecha.slice(0, 4)}`, valor: rEj, det: dEj });
             t += rEj + rAnt;
           }
           tot[cl.tipoDesc || cl.nombre] = t;
-          filas.push({ valores: [`TOTAL ${cl.nombre}`, ''], tipo: 'total', _n: 1, _v: r2(t) });
+          filas.push({ valores: [`TOTAL ${cl.nombre}`, ''], tipo: 'total', _n: 1, _v: r2(t), det: ps.length > 1 ? detSuma(`TOTAL ${cl.nombre}`, ps) : ps[0].det });
         });
         const activo = clases.filter((c) => c.nat === 1).reduce((s, c) => s + tot[c.tipoDesc || c.nombre], 0);
         const pasPat = clases.filter((c) => c.nat === -1).reduce((s, c) => s + tot[c.tipoDesc || c.nombre], 0);
-        filas.push({ valores: ['TOTAL PASIVO Y PATRIMONIO', ''], tipo: 'total', _n: 1, _v: r2(pasPat) });
+        const dNat = (titulo, nat) => detSuma(titulo, clases.filter((c) => c.nat === nat).flatMap((c) => partes.get(c)));
+        const dPas = dNat('Pasivo y patrimonio', -1), dAct = dNat('Activo', 1);
+        filas.push({ valores: ['TOTAL PASIVO Y PATRIMONIO', ''], tipo: 'total', _n: 1, _v: r2(pasPat), det: dPas });
         const colsEsc = window.CONTA.escalonar(filas);
         const cuadra = Math.abs(activo - pasPat) < 0.01;
-        const kpis = [['Activo', `Q ${fmt.monto(activo)}`], ['Pasivo + patrimonio', `Q ${fmt.monto(pasPat)}`], [`Resultado ${f.fecha.slice(0, 4)}`, `Q ${fmt.monto(rEj)}`, rEj >= 0 ? 'ec-fin' : 'ec-alerta'], ['Cuadre', cuadra ? 'Cuadra' : `Dif. Q ${fmt.monto(activo - pasPat)}`, cuadra ? 'ec-fin' : 'ec-alerta']];
+        const kpis = [['Activo', `Q ${fmt.monto(activo)}`, '', dAct], ['Pasivo + patrimonio', `Q ${fmt.monto(pasPat)}`, '', dPas], [`Resultado ${f.fecha.slice(0, 4)}`, `Q ${fmt.monto(rEj)}`, rEj >= 0 ? 'ec-fin' : 'ec-alerta', dEj], ['Cuadre', cuadra ? 'Cuadra' : `Dif. Q ${fmt.monto(activo - pasPat)}`, cuadra ? 'ec-fin' : 'ec-alerta']];
         const graficas = [G().barras('Estructura financiera (Q)', clases.map((c) => ({ etiqueta: c.nombre, valor: Math.abs(tot[c.tipoDesc || c.nombre]), texto: `Q ${fmt.monto(tot[c.tipoDesc || c.nombre])} · ${activo ? ((tot[c.tipoDesc || c.nombre] / activo) * 100).toFixed(1) : 0} %` }))),
           G().barras('Principales rubros (nivel 2)', visibles(todo, (c) => c.nivel === 2 && c.reporte === 'B').map((c) => ({ etiqueta: `${c.codigo} ${c.nombre}`, valor: Math.abs(valor(c.codigo, todo)), texto: `Q ${fmt.monto(valor(c.codigo, todo))}` })).sort((a, b) => b.valor - a.valor).slice(0, 10), G().COLORES.VERDE)];
         return { ...b0, parametros: parametros(['Incluye el resultado del ejercicio']), n: filas.length, kpis, graficas, filas, firmas: ['Representante legal', 'Contador general'],
@@ -272,23 +292,25 @@
       const secciones = [...sPer.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'E').sort((a, b) => (a.tipoCod || 0) - (b.tipoCod || 0) || a.codigo.localeCompare(b.codigo));
       let columnas = [col('Cuenta', 'texto', 14), col('Nombre de la cuenta', 'texto', mensual ? 34 : 44), ...(mensual ? meses.map((m) => col(MES[Number(m.slice(5, 7)) - 1].slice(0, 3), 'monto', 13)) : []), col('Total período', 'monto', 16), col('% de ventas', 'porcentaje', 11)];
       // Por período (un solo valor): columnas escalonadas por nivel; por mes queda una columna por mes.
-      const esc = (fila, n) => (mensual ? fila : { ...fila, _n: n, _v: fila.valores[2], _fin: [fila.valores[3]] });
+      const esc = (fila, n, det) => (mensual ? { ...fila, det } : { ...fila, det, _n: n, _v: fila.valores[2], _fin: [fila.valores[3]] });
       const ingresos = secciones.filter((c) => c.resultado === 'SUMAR' || c.nat === -1).reduce((s, c) => s + val(c.codigo, sPer), 0);
       // Porcentajes sobre las ventas netas (la primera sección de ingresos), como se presenta el estado de resultados.
       const ventas = secciones.length && secciones[0].nat === -1 ? val(secciones[0].codigo, sPer) : ingresos;
       const cifras = (cod, signo = 1) => [...(mensual ? sMes.map((mp) => r2(signo * val(cod, mp))) : []), r2(signo * val(cod, sPer)), ventas ? (signo * val(cod, sPer)) / ventas : 0];
+      const detSec = (c, comoResultado) => detCta(c.codigo, enPerER, null, undefined, comoResultado ? -1 : c.nat);
+      const detRes = (titulo, ss) => detSuma(titulo, ss.map((c) => ({ codigo: c.codigo, nombre: c.nombre, valor: val(c.codigo, sPer), det: detSec(c, true) })));
       const filas = []; let acum = 0, acumMes = meses.map(() => 0);
       const etiqueta = (c, ult) => (ult ? 'UTILIDAD (PÉRDIDA) NETA DEL PERÍODO' : /COSTO/i.test(c.tipoDesc + c.nombre) ? 'UTILIDAD BRUTA' : /OPERACI/i.test(c.tipoDesc + c.nombre) ? 'UTILIDAD DE OPERACIÓN' : `RESULTADO DESPUÉS DE ${c.nombre}`);
       secciones.forEach((sec, i) => {
         const signo = sec.nat === -1 ? 1 : -1; // mostrar costos y gastos en positivo
         filas.push({ valores: [sec.codigo, sec.nombre], tipo: 'grupo', combinar: true });
-        visibles(sPer, (c) => c.codigo !== sec.codigo && c.codigo.startsWith(sec.codigo) && c.nivel > 1).forEach((c) => { if (Math.abs(val(c.codigo, sPer)) >= 0.005) filas.push(esc(filaCuenta(c, cifras(c.codigo, signo), c.nivel === 2 ? 'subtotal' : undefined), c.nivel)); });
-        filas.push(esc({ valores: [`TOTAL ${sec.nombre}`, '', ...cifras(sec.codigo, signo)], tipo: 'subtotal' }, 1));
+        visibles(sPer, (c) => c.codigo !== sec.codigo && c.codigo.startsWith(sec.codigo) && c.nivel > 1).forEach((c) => { if (Math.abs(val(c.codigo, sPer)) >= 0.005) filas.push(esc(filaCuenta(c, cifras(c.codigo, signo), c.nivel === 2 ? 'subtotal' : undefined), c.nivel, detCta(c.codigo, enPerER, null, undefined, sec.nat))); });
+        filas.push(esc({ valores: [`TOTAL ${sec.nombre}`, '', ...cifras(sec.codigo, signo)], tipo: 'subtotal' }, 1, detSec(sec)));
         acum += val(sec.codigo, sPer); acumMes = acumMes.map((v, k) => v + val(sec.codigo, sMes[k] || new Map()));
-        if (sec.nat === 1 || i === secciones.length - 1) filas.push(esc({ valores: [etiqueta(sec, i === secciones.length - 1), '', ...(mensual ? acumMes.map(r2) : []), r2(acum), ventas ? acum / ventas : 0], tipo: 'total' }, 1));
+        if (sec.nat === 1 || i === secciones.length - 1) filas.push(esc({ valores: [etiqueta(sec, i === secciones.length - 1), '', ...(mensual ? acumMes.map(r2) : []), r2(acum), ventas ? acum / ventas : 0], tipo: 'total' }, 1, detRes(etiqueta(sec, i === secciones.length - 1), secciones.slice(0, i + 1))));
       });
       if (!mensual) columnas = [columnas[0], columnas[1], ...window.CONTA.escalonar(filas, { total: 'Total período' }), columnas[columnas.length - 1]];
-      const kpis = [['Ingresos', `Q ${fmt.monto(ingresos)}`], ['Costos y gastos', `Q ${fmt.monto(ingresos - acum)}`], ['Resultado neto', `Q ${fmt.monto(acum)}`, acum >= 0 ? 'ec-fin' : 'ec-alerta'], ['Margen neto', ingresos ? `${((acum / ingresos) * 100).toFixed(1)} %` : '—']];
+      const kpis = [['Ingresos', `Q ${fmt.monto(ingresos)}`, '', detRes('Ingresos', secciones.filter((c) => c.resultado === 'SUMAR' || c.nat === -1))], ['Costos y gastos', `Q ${fmt.monto(ingresos - acum)}`, '', detSuma('Costos y gastos', secciones.filter((c) => !(c.resultado === 'SUMAR' || c.nat === -1)).map((c) => ({ codigo: c.codigo, nombre: c.nombre, valor: -val(c.codigo, sPer), det: detCta(c.codigo, enPerER, null, undefined, 1) })))], ['Resultado neto', `Q ${fmt.monto(acum)}`, acum >= 0 ? 'ec-fin' : 'ec-alerta', detRes('Resultado neto', secciones)], ['Margen neto', ingresos ? `${((acum / ingresos) * 100).toFixed(1)} %` : '—']];
       const porMes = meses.map((m) => saldos((l) => enPerER(l) && l.p.fecha.startsWith(m)));
       const ing = porMes.map((mp) => secciones.filter((c) => c.nat === -1).reduce((s, c) => s + val(c.codigo, mp), 0));
       const gas = porMes.map((mp) => secciones.filter((c) => c.nat === 1).reduce((s, c) => s - val(c.codigo, mp), 0));
@@ -302,16 +324,22 @@
       const grupos = new Map();
       lineas.forEach((l) => { const r = rubros.get(l.rubro_id); const g = r?.grupo || 'SIN GRUPO'; const a = grupos.get(g) || []; a.push({ l, r }); grupos.set(g, a); });
       const filas = []; let tp = 0, te = 0;
-      const fila = (cod, nom, p, e, tipo) => ({ valores: [cod, nom, r2(p), r2(e), r2(e - p), p ? e / p : 0], tipo, resaltar: tipo ? undefined : p && e / p > 1.05 });
+      const fila = (cod, nom, p, e, tipo, det) => ({ valores: [cod, nom, r2(p), r2(e), r2(e - p), p ? e / p : 0], tipo, resaltar: tipo ? undefined : p && e / p > 1.05, det });
+      // Meses de los renglones del presupuesto que forman el valor.
+      const detMeses = (ls) => { const xs = MES.map((m, i) => [m, ls.reduce((s, l) => s + (Number(l[`m${i + 1}`]) || 0), 0), ls.reduce((s, l) => s + (Number(l[`e${i + 1}`]) || 0), 0)]).filter((x) => x[1] || x[2]); return { titulo: 'Por mes', total: true, columnas: [col('Mes'), col('Presupuestado', 'monto'), col('Ejecutado', 'monto')], filas: xs.map((x) => ({ valores: [x[0], r2(x[1]), r2(x[2])] })) }; };
+      const detRubro = (r, ls) => () => ({ titulo: `${r?.codigo ?? ''} · ${r?.nombre || ''}`, sub: `Año ${f.anio}`, secciones: [{ titulo: 'Renglones del presupuesto', total: true, columnas: [col('Presupuesto'), col('Observaciones'), col('Presupuestado', 'monto'), col('Ejecutado', 'monto')], filas: ls.map((l) => ({ valores: [`No. ${ps.find((x) => x.id === l.presupuesto_id)?.numero ?? ''}`, l.observaciones || l.supuesto || '', r2(l.presupuestado), r2(l.ejecutado)] })) }, detMeses(ls)] });
+      const detGrupo = (titulo, rs) => () => ({ titulo, sub: `Año ${f.anio}`, total: true, columnas: [col('Rubro'), col('Nombre'), col('Presupuestado', 'monto'), col('Ejecutado', 'monto')], filas: rs.map((a) => ({ valores: [String(a.r?.codigo ?? ''), a.r?.nombre || '', r2(a.p), r2(a.e)], det: detRubro(a.r, a.ls) })) });
+      const todos = [];
       [...grupos.entries()].forEach(([g, xs]) => {
         filas.push({ valores: [g], tipo: 'grupo', combinar: true });
-        const agr = new Map(); xs.forEach(({ l, r }) => { const k = r?.id || l.rubro_id; const a = agr.get(k) || { r, p: 0, e: 0 }; a.p += Number(l.presupuestado) || 0; a.e += Number(l.ejecutado) || 0; agr.set(k, a); });
+        const agr = new Map(); xs.forEach(({ l, r }) => { const k = r?.id || l.rubro_id; const a = agr.get(k) || { r, p: 0, e: 0, ls: [] }; a.ls.push(l); a.p += Number(l.presupuestado) || 0; a.e += Number(l.ejecutado) || 0; agr.set(k, a); });
         let gp = 0, ge = 0;
-        [...agr.values()].sort((a, b) => String(a.r?.codigo).localeCompare(String(b.r?.codigo))).forEach((a) => { gp += a.p; ge += a.e; filas.push(fila(String(a.r?.codigo ?? ''), a.r?.nombre || '', a.p, a.e)); });
-        tp += gp; te += ge; filas.push(fila(`Total ${g}`, '', gp, ge, 'subtotal'));
+        [...agr.values()].sort((a, b) => String(a.r?.codigo).localeCompare(String(b.r?.codigo))).forEach((a) => { gp += a.p; ge += a.e; filas.push(fila(String(a.r?.codigo ?? ''), a.r?.nombre || '', a.p, a.e, undefined, detRubro(a.r, a.ls))); });
+        const rs = [...agr.values()]; todos.push(...rs);
+        tp += gp; te += ge; filas.push(fila(`Total ${g}`, '', gp, ge, 'subtotal', detGrupo(g, rs)));
       });
-      filas.push(fila('TOTAL GENERAL', '', tp, te, 'total'));
-      const kpis = [['Presupuestos', ps.length], ['Presupuestado', `Q ${fmt.monto(tp)}`], ['Ejecutado', `Q ${fmt.monto(te)}`], ['Ejecución', tp ? `${((te / tp) * 100).toFixed(1)} %` : '—', tp && te / tp > 1 ? 'ec-alerta' : 'ec-fin']];
+      filas.push(fila('TOTAL GENERAL', '', tp, te, 'total', detGrupo('TOTAL GENERAL', todos)));
+      const kpis = [['Presupuestos', ps.length], ['Presupuestado', `Q ${fmt.monto(tp)}`, '', detGrupo('Presupuestado', todos)], ['Ejecutado', `Q ${fmt.monto(te)}`, '', detGrupo('Ejecutado', todos)], ['Ejecución', tp ? `${((te / tp) * 100).toFixed(1)} %` : '—', tp && te / tp > 1 ? 'ec-alerta' : 'ec-fin']];
       const gs = [...grupos.keys()];
       const graficas = gs.length ? [G().columnas('Presupuestado vs. ejecutado por grupo (Q)', gs.map((g) => g.slice(0, 14)), [{ nombre: 'Presupuestado', color: G().COLORES.AZUL, valores: gs.map((g) => grupos.get(g).reduce((s, x) => s + Number(x.l.presupuestado || 0), 0)) }, { nombre: 'Ejecutado', color: G().COLORES.NARANJA, valores: gs.map((g) => grupos.get(g).reduce((s, x) => s + Number(x.l.ejecutado || 0), 0)) }])] : [];
       return { ...b0, parametros: [`Empresa: ${empresa()}`, `Año ${f.anio}`, `Presupuesto: ${f.presupuesto ? `No. ${ps[0]?.numero}` : 'todos los del año'}`], n: lineas.length, kpis, graficas, filas,
@@ -330,11 +358,11 @@
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(R.titulo)} · ${esc(c.parametros.slice(0, 2).join(' · '))}</div>
-          <div class="ec-kpis">${c.kpis.map(([t, v, cls]) => kpi(t, v, cls)).join('')}</div>
+          <div class="ec-kpis">${c.kpis.map(([t, v, cls, d]) => kpi(t, v, cls, d)).join('')}</div>
           <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table>
             <thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}</tr></thead>
             <tbody>${c.n ? vista.map((r) => (r.tipo === 'grupo' && r.combinar ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores.filter(Boolean).join(' · '))}</td></tr>`
-              : `<tr class="${r.tipo === 'grupo' ? 'pr-g' : r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t cr-total' : r.tipo === 'nota' ? 'pr-n' : ''}${r.resaltar === true ? ' pr-alerta' : r.resaltar === 2 ? ' cr-n2' : ''}${r.negrita ? ' pr-m' : ''}">${c.columnas.map((x, i) => window.CONTA.sangrar(celda(r.valores[i], x), i, r)).join('')}</tr>`)).join('')
+              : `<tr class="${r.tipo === 'grupo' ? 'pr-g' : r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t cr-total' : r.tipo === 'nota' ? 'pr-n' : ''}${r.resaltar === true ? ' pr-alerta' : r.resaltar === 2 ? ' cr-n2' : ''}${r.negrita ? ' pr-m' : ''}"${window.DETALLE.attr(r.det)}>${c.columnas.map((x, i) => window.CONTA.sangrar(celda(r.valores[i], x), i, r)).join('')}</tr>`)).join('')
               : `<tr><td colspan="${n}" class="tk-vacio">${vacio}</td></tr>`}
               ${c.filas.length > MAX_VISTA ? `<tr><td colspan="${n}" class="tk-vacio">Vista previa de ${MAX_VISTA} de ${c.filas.length} renglones: el PDF y el Excel llevan el reporte completo.</td></tr>` : ''}</tbody>
           </table>${gs.length && c.n ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>

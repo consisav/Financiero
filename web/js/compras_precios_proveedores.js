@@ -76,14 +76,14 @@
         provs = pv.sort((a, b) => a.nombre_comercial.localeCompare(b.nombre_comercial, 'es'));
         prods = new Map(pr.map((p) => [p.id, { id: p.id, codigo: p.codigo_producto || p.codigo, nombre: p.nombre, clasif: p.clasificaciones_producto?.nombre || '', medida: p.tipos_medida?.nombre || '' }]));
         precios = new Map();
-        const celda = (pid, vid) => { let m = precios.get(pid); if (!m) precios.set(pid, (m = new Map())); let c = m.get(vid); if (!c) m.set(vid, (c = { ultimo: null, fecha: '', primero: null, fPrimero: '', cant: 0, total: 0, n: 0, codigoProv: '', fuente: '' })); return c; };
+        const celda = (pid, vid) => { let m = precios.get(pid); if (!m) precios.set(pid, (m = new Map())); let c = m.get(vid); if (!c) m.set(vid, (c = { ultimo: null, fecha: '', primero: null, fPrimero: '', cant: 0, total: 0, n: 0, codigoProv: '', fuente: '', ls: [] })); return c; };
         ca.forEach((a) => {
           const c = a.compras, cant = Number(a.cantidad);
           if (!c?.proveedor_id || !(cant > 0) || !prods.has(a.producto_id)) return;
           const k = ctx.moneda(c.moneda_id)?.iso && ctx.moneda(c.moneda_id).iso !== 'GTQ' ? Number(c.tipo_cambio) || 1 : 1;
           const tot = Number(a.costo_total) * k, unit = tot / cant;
           const x = celda(a.producto_id, c.proveedor_id);
-          x.cant += cant; x.total += tot; x.n += 1; x.fuente = 'COMPRAS';
+          x.cant += cant; x.total += tot; x.n += 1; x.fuente = 'COMPRAS'; x.ls.push({ numero: c.numero, fecha: c.fecha_documento, cant, tot, unit });
           if (!x.fecha || c.fecha_documento >= x.fecha) { x.fecha = c.fecha_documento; x.ultimo = unit; }
           if (!x.fPrimero || c.fecha_documento < x.fPrimero) { x.fPrimero = c.fecha_documento; x.primero = unit; }
         });
@@ -171,25 +171,41 @@
 
     const celda = (v, i, cols) => { const c = cols[i]; if (typeof v !== 'number') return `<td class="${/Variación|Diferencia|Posición|%|Sobreprecio/.test(c) ? 'num' : ''} ${/^[+]/.test(v) ? 'pc-rojo' : /^−/.test(v) && /Variación/.test(c) ? 'pp-ok' : ''}">${esc(String(v))}</td>`;
       return `<td class="num">${/precio|Promedio/i.test(c) ? esc(q4(v)) : /Ahorro|Compras/.test(c) ? (v > 0.004 ? fmt.monto(v) : '') : v.toLocaleString('es-GT')}</td>`; };
-    const tabla = (cols, filas, cls = () => '') => `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${cols.map((c, i) => `<th class="${i ? 'num' : ''}">${esc(c)}</th>`).join('')}</tr></thead>
-      <tbody>${filas.map((fl, k) => `<tr class="${cls(k)}">${fl.map((v, i) => celda(v, i, cols)).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="tk-vacio">No hay precios con esos parámetros.</td></tr>`}</tbody></table></div>`;
+    // Detalle de los valores: de cada producto, sus compras del periodo y el precio de cada proveedor; de cada proveedor, sus productos.
+    const DC = () => window.DET_COMERCIAL, C = (...x) => window.DETALLE.col(...x), periodoTxt = () => `Compras del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`;
+    const prodTxt = (pid) => `${prods.get(pid).codigo ?? ''} · ${prods.get(pid).nombre}`, minimo = (pid) => Math.min(...[...precios.get(pid).values()].map((y) => y.ultimo));
+    const ahorroDe = (pid, x) => { const min = minimo(pid); return x.ultimo > min + 1e-9 && x.cant > 0 ? Math.max(0, (x.total / x.cant - min) * x.cant) : 0; };
+    const dProducto = (pid, vid) => () => { const m = precios.get(pid), x = vid ? m.get(vid) : null, ls = x ? [...x.ls].sort((a, b) => b.fecha.localeCompare(a.fecha)) : [], ah = x ? ahorroDe(pid, x) : 0;
+      return { titulo: prodTxt(pid), sub: [vid ? nombreProv(vid) : '', periodoTxt()].filter(Boolean).join(' · '), nota: ah > 0.004 ? `Ahorro posible Q ${fmt.monto(ah)}: lo comprado (Q ${fmt.monto(x.total)}) menos ${x.cant.toLocaleString('es-GT', { maximumFractionDigits: 4 })} unidades al mejor precio (${q4(minimo(pid))})` : '', secciones: [
+        { titulo: 'Compras del periodo', columnas: [C('Compra'), C('Fecha'), C('Cantidad', 'numero'), C('Precio', 'numero'), C('Total Q', 'monto')], filas: ls.map((l) => ({ valores: [String(l.numero), fmt.fechaDia(l.fecha), l.cant, l.unit, l.tot] })), total: ls.length ? ['Total', '', x.cant, x.total / x.cant, r2(x.total)] : null },
+        { titulo: 'Precio de cada proveedor', columnas: [C('Proveedor'), C('Fecha'), C('Último precio', 'numero')], filas: [...m.entries()].sort((a, b) => a[1].ultimo - b[1].ultimo).map(([v, y]) => ({ valores: [nombreProv(v), y.fecha ? fmt.fechaDia(y.fecha) : 'Catálogo', y.ultimo], det: v === vid ? null : dProducto(pid, v) })) }] }; };
+    // Productos de un proveedor (en: solo algunos), con lo comprado y el ahorro posible.
+    const dProveedor = (vid, en = () => true, titulo = nombreProv(vid)) => () => DC().lista({ titulo, sub: periodoTxt(), xs: [...precios].filter(([pid, m]) => visibleProd(pid) && m.has(vid) && en(m, m.get(vid), pid)).map(([pid, m]) => ({ pid, x: m.get(vid) })).sort((a, b) => b.x.total - a.x.total), det: (r) => dProducto(r.pid, vid),
+      cols: [['Producto', 'texto', (r) => prodTxt(r.pid)], ['Último precio', 'numero', (r) => r.x.ultimo], ['Mejor precio', 'numero', (r) => minimo(r.pid)], ['Compras del periodo', 'monto', (r) => r.x.total], ['Ahorro posible', 'monto', (r) => ahorroDe(r.pid, r.x)]] })();
+    // Productos en común de dos proveedores, con el último precio de cada uno.
+    const dComun = (vid, c) => () => DC().lista({ titulo: `${nombreProv(vid)} · ${c.nombre}`, sub: 'Productos en común', xs: [...precios].filter(([pid, m]) => visibleProd(pid) && m.has(vid) && m.has(c.id)).map(([pid, m]) => ({ pid, a: m.get(vid).ultimo, b: m.get(c.id).ultimo })), det: (r) => dProducto(r.pid, vid),
+      cols: [['Producto', 'texto', (r) => prodTxt(r.pid)], ['Su precio', 'numero', (r) => r.a], ['Precio del otro', 'numero', (r) => r.b], ['Diferencia', 'porcentaje', (r) => (r.a - r.b) / r.b]] })();
+    const dRanking = (titulo, R) => (R.length ? DC().lista({ titulo, sub: periodoTxt(), xs: R, det: (r) => dProveedor(r.id), cols: [['Proveedor', 'texto', (r) => r.nombre], ['Productos', 'numero', (r) => r.productos], ['Compras del periodo', 'monto', (r) => r.compras], ['Ahorro posible', 'monto', (r) => r.ahorro]] }) : null);
+    const dProductos = (titulo, pids) => (pids.length ? DC().lista({ titulo, sub: periodoTxt(), xs: pids, det: (pid) => dProducto(pid), cols: [['Producto', 'texto', prodTxt], ['Proveedores', 'numero', (pid) => precios.get(pid).size], ['Mejor precio', 'numero', minimo]] }) : null);
+    const tabla = (cols, filas, cls = () => '', det = () => null) => `<div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${cols.map((c, i) => `<th class="${i ? 'num' : ''}">${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody>${filas.map((fl, k) => `<tr class="${cls(k)}"${window.DETALLE.attr(filas.length <= 6000 && det(k))}>${fl.map((v, i) => celda(v, i, cols)).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="tk-vacio">No hay precios con esos parámetros.</td></tr>`}</tbody></table></div>`;
 
     function pintar() {
       const P = provSel();
-      const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${esc(t)}</small><b>${esc(v)}</b></div>`;
+      const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${esc(t)}</small><b>${esc(v)}</b></div>`;
       let html;
       if (P) {
-        const R = calcularProveedor(P);
-        html = `<div class="ec-kpis">${kpi('Productos en su lista', R.total.toLocaleString('es-GT'))}${kpi('Con otros proveedores', R.comparables.toLocaleString('es-GT'))}${kpi('Es el más barato en', R.comparables ? `${R.mejores} · ${((R.mejores / R.comparables) * 100).toFixed(0)}%` : '—', 'pp-bien')}${kpi('Sobreprecio promedio', R.comparables ? p1(R.sobre) : '—', R.sobre > 0 ? 'ec-alerta' : '')}${kpi('Ahorro posible', `Q ${fmt.monto(R.ahorro)}`, R.ahorro > 0.004 ? 'ec-alerta' : '')}${kpi('Proveedores comparados', R.comparativo.length.toLocaleString('es-GT'), 'ec-fin')}</div>
+        const R = calcularProveedor(P), dMas = dProveedor(P.id), min = (m) => Math.min(...[...m.values()].map((y) => y.ultimo));
+        html = `<div class="ec-kpis">${kpi('Productos en su lista', R.total.toLocaleString('es-GT'), '', dMas)}${kpi('Con otros proveedores', R.comparables.toLocaleString('es-GT'), '', dProveedor(P.id, (m) => m.size > 1, 'Con otros proveedores'))}${kpi('Es el más barato en', R.comparables ? `${R.mejores} · ${((R.mejores / R.comparables) * 100).toFixed(0)}%` : '—', 'pp-bien', dProveedor(P.id, (m, x) => m.size > 1 && x.ultimo <= min(m) + 1e-9, 'Es el más barato en'))}${kpi('Sobreprecio promedio', R.comparables ? p1(R.sobre) : '—', R.sobre > 0 ? 'ec-alerta' : '')}${kpi('Ahorro posible', `Q ${fmt.monto(R.ahorro)}`, R.ahorro > 0.004 ? 'ec-alerta' : '', dProveedor(P.id, (m, x, pid) => ahorroDe(pid, x) > 0, 'Ahorro posible'))}${kpi('Proveedores comparados', R.comparativo.length.toLocaleString('es-GT'), 'ec-fin')}</div>
           ${f.vista === 'GRAFICA' ? `<div class="ca-graficas">${graficas(P, R).join('') || '<p class="vacio">No hay datos para graficar.</p>'}</div>`
-          : `<div class="ca-sec">Lista de precios del proveedor</div>${tabla(COLS_P, R.filas.map(filaP), (k) => (R.filas[k].esMejor ? '' : 'pr-alerta'))}
-             <div class="ca-sec">Resumen comparativo con otros proveedores</div>${tabla(COLS_C, R.comparativo.map(filaC))}`}`;
+          : `<div class="ca-sec">Lista de precios del proveedor</div>${tabla(COLS_P, R.filas.map(filaP), (k) => (R.filas[k].esMejor ? '' : 'pr-alerta'), (k) => dProducto(R.filas[k].pid, P.id))}
+             <div class="ca-sec">Resumen comparativo con otros proveedores</div>${tabla(COLS_C, R.comparativo.map(filaC), undefined, (k) => dComun(P.id, R.comparativo[k]))}`}`;
       } else {
         const R = calcularRanking();
-        const comp = R.filter((r) => r.comparables);
-        html = `<div class="ec-kpis">${kpi('Proveedores con precios', R.length.toLocaleString('es-GT'))}${kpi('Productos con precio', [...precios.keys()].filter(visibleProd).length.toLocaleString('es-GT'))}${kpi('Con 2 o más proveedores', [...precios.entries()].filter(([pid, m]) => visibleProd(pid) && m.size > 1).length.toLocaleString('es-GT'))}${kpi('Compras del periodo', `Q ${fmt.monto(R.reduce((s, r) => s + r.compras, 0))}`, 'ec-fin')}${kpi('Ahorro posible total', `Q ${fmt.monto(R.reduce((s, r) => s + r.ahorro, 0))}`, 'ec-alerta')}${kpi('Proveedores comparables', comp.length.toLocaleString('es-GT'))}</div>
+        const comp = R.filter((r) => r.comparables), pids = [...precios.keys()].filter(visibleProd), dRank = dRanking('Ranking de precios de proveedores', R);
+        html = `<div class="ec-kpis">${kpi('Proveedores con precios', R.length.toLocaleString('es-GT'), '', dRank)}${kpi('Productos con precio', [...precios.keys()].filter(visibleProd).length.toLocaleString('es-GT'), '', dProductos('Productos con precio', pids))}${kpi('Con 2 o más proveedores', [...precios.entries()].filter(([pid, m]) => visibleProd(pid) && m.size > 1).length.toLocaleString('es-GT'), '', dProductos('Con 2 o más proveedores', pids.filter((pid) => precios.get(pid).size > 1)))}${kpi('Compras del periodo', `Q ${fmt.monto(R.reduce((s, r) => s + r.compras, 0))}`, 'ec-fin', dRank)}${kpi('Ahorro posible total', `Q ${fmt.monto(R.reduce((s, r) => s + r.ahorro, 0))}`, 'ec-alerta', dRank)}${kpi('Proveedores comparables', comp.length.toLocaleString('es-GT'), '', dRanking('Proveedores comparables', comp))}</div>
           ${f.vista === 'GRAFICA' ? `<div class="ca-graficas">${graficas(null, R).join('') || '<p class="vacio">No hay datos para graficar.</p>'}</div>`
-          : `<div class="ca-sec">Ranking de proveedores · elige un proveedor arriba para ver su lista de precios</div>${tabla(COLS_R, R.map(filaR))}`}`;
+          : `<div class="ca-sec">Ranking de proveedores · elige un proveedor arriba para ver su lista de precios</div>${tabla(COLS_R, R.map(filaR), undefined, (k) => dProveedor(R[k].id))}`}`;
       }
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(tituloRep(P))} · ${esc(empresaTxt())} · compras del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}</div>

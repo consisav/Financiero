@@ -142,7 +142,7 @@
       const totQ = cero(); ds.forEach((d) => { totQ[d.tr] += d.saldoQ; });
       const total = ds.reduce((s, d) => s + d.saldoQ, 0), vencido = ds.filter((d) => d.mora > 0).reduce((s, d) => s + d.saldoQ, 0);
       const en7 = ds.filter((d) => d.mora <= 0 && d.mora >= -7).reduce((s, d) => s + d.saldoQ, 0);
-      const porGrupo = (fn) => { const m = new Map(); ds.forEach((d) => { const k = fn(d); const a = m.get(k) || { titulo: k, b: cero(), total: 0 }; a.b[d.tr] += d.saldoQ; a.total += d.saldoQ; m.set(k, a); }); return [...m.values()].sort((a, b) => b.total - a.total); };
+      const porGrupo = (fn) => { const m = new Map(); ds.forEach((d) => { const k = fn(d); const a = m.get(k) || { titulo: k, b: cero(), total: 0, docs: [] }; a.docs.push(d); a.b[d.tr] += d.saldoQ; a.total += d.saldoQ; m.set(k, a); }); return [...m.values()].sort((a, b) => b.total - a.total); };
       const consolidado = [
         ...(conEmp ? [{ seccion: 'Por empresa', filas: porGrupo((d) => empresaTxt(d.loc)) }] : []),
         { seccion: 'Por tipo de proveedor', filas: porGrupo((d) => d.tipo) },
@@ -159,6 +159,11 @@
       `Montos: ${f.moneda === 'Q' ? 'en quetzales' : 'en moneda de origen'}`, `Agrupado por: ${AGRUPAR.find(([k]) => k === f.agrupar)[1].toLowerCase()}`,
       `Tipo proveedor: ${f.tipo || 'TODOS'}`, `Proveedor: ${f.proveedor.trim() || 'TODOS'}`];
     const tituloRep = () => 'Antigüedad de saldos de proveedores';
+    // Detalle de los valores: las compras con saldo y, de cada una, la compra con sus notas y pagos hasta el corte.
+    //   enQ: en quetzales (indicadores y consolidado); si no, en la moneda que muestra la tabla.
+    const saldoDe = (d, enQ = f.moneda === 'Q') => window.DET_COMERCIAL.saldo('COMPRAS', d.id, { al: f.corte < hoy ? f.corte : '', k: enQ ? d.tc : 1, saldo: enQ ? d.saldoQ : d.saldoO });
+    const dDocs = (titulo, xs, enQ = f.moneda === 'Q') => (xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Saldo al ${fmt.fechaDia(f.corte)}`, xs, det: (d) => saldoDe(d, enQ), cols: [...(f.ambito === 'TODAS' ? [['Empresa', 'texto', (d) => d.empresa]] : []), ['Documento', 'texto', (d) => d.doc], ['Fecha', 'texto', (d) => fmt.fechaDia(d.fecha)], ['Vence', 'texto', (d) => fmt.fechaDia(d.vence)], ['Días mora', 'numero', (d) => Math.max(0, d.mora)], ['Proveedor', 'texto', (d) => d.nombre], [enQ ? 'Saldo Q' : 'Saldo', 'monto', (d) => (enQ ? d.saldoQ : d.saldoO)]] }) : null);
+    const dTramos = (titulo, xs, enQ) => T().map(([t], i) => dDocs(titulo ? `${titulo} · ${t}` : t, xs.filter((d) => d.tr === i), enQ));
     const alertas = (R) => [
       R.viejos.length ? `${R.viejos.length} proveedor(es) con saldo de más de ${alerta()} días: Q ${fmt.monto(R.viejos.reduce((s, p) => s + p.viejo, 0))}` : '',
       R.topVencido.length && R.vencido > 0.004 ? `El mayor saldo vencido es de ${R.topVencido[0].nombre}: ${pct(R.topVencido[0].vencido, R.vencido)} de lo vencido` : '',
@@ -196,26 +201,28 @@
       if (f.agrupar === 'DOCUMENTO') {
         R.grupos.forEach((g) => {
           out.push({ tipo: 'grupo', texto: [g.empresa, g.titulo, g.sub, f.moneda === 'ORIGEN' ? g.iso : ''].filter(Boolean).join(' · ') });
-          g.docs.forEach((d) => out.push({ tipo: 'dato', celdas: [d.doc, fmt.fechaDia(d.fecha), fmt.fechaDia(d.vence), Math.max(0, d.mora), ...(f.moneda === 'ORIGEN' ? [d.iso] : [])], b: T().map((_, i) => (i === d.tr ? d.v : 0)), total: d.v, alerta: d.mora > alerta() }));
-          out.push({ tipo: 'subtotal', celdas: [`Total ${g.titulo} (${g.docs.length})`, '', '', '', ...(f.moneda === 'ORIGEN' ? [g.iso] : [])], b: g.b, total: g.total });
+          g.docs.forEach((d) => out.push({ tipo: 'dato', celdas: [d.doc, fmt.fechaDia(d.fecha), fmt.fechaDia(d.vence), Math.max(0, d.mora), ...(f.moneda === 'ORIGEN' ? [d.iso] : [])], b: T().map((_, i) => (i === d.tr ? d.v : 0)), total: d.v, alerta: d.mora > alerta(), det: saldoDe(d) }));
+          out.push({ tipo: 'subtotal', celdas: [`Total ${g.titulo} (${g.docs.length})`, '', '', '', ...(f.moneda === 'ORIGEN' ? [g.iso] : [])], b: g.b, total: g.total, det: dDocs(g.titulo, g.docs), dets: dTramos(g.titulo, g.docs) });
         });
       } else {
-        R.grupos.forEach((g) => out.push({ tipo: 'dato', celdas: [...(f.ambito === 'TODAS' ? [g.empresa] : []), g.titulo, ...(f.agrupar === 'TIPO' ? [] : [g.sub]), g.docs.length, Math.max(0, g.mora), ...(f.moneda === 'ORIGEN' ? [g.iso] : [])], b: g.b, total: g.total, alerta: g.mora > alerta() }));
+        R.grupos.forEach((g) => out.push({ tipo: 'dato', celdas: [...(f.ambito === 'TODAS' ? [g.empresa] : []), g.titulo, ...(f.agrupar === 'TIPO' ? [] : [g.sub]), g.docs.length, Math.max(0, g.mora), ...(f.moneda === 'ORIGEN' ? [g.iso] : [])], b: g.b, total: g.total, alerta: g.mora > alerta(), det: dDocs(g.titulo, g.docs), dets: dTramos(g.titulo, g.docs) }));
       }
       return out;
     }
 
     function pintar() {
       const R = calcular();
-      const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${esc(t)}</small><b>${esc(v)}</b></div>`;
-      const cab = encabezado(), nT = T().length, ancho = cab.length + nT + 1;
+      const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${esc(t)}</small><b>${esc(v)}</b></div>`;
+      const cab = encabezado(), nT = T().length, ancho = cab.length + nT + 1, attr = window.DETALLE.attr;
+      const dTodo = dDocs(tituloRep(), R.ds, true), dTot = dTramos('', R.ds, true), dDe = (titulo, en) => dDocs(titulo, R.ds.filter(en), true);
+      const porFila = R.ds.length + R.grupos.length * (nT + 1) <= 6000; // con más renglones, el detalle se abre desde los totales
       const fila = (x) => (x.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${ancho}">${esc(x.texto)}</td></tr>`
-        : `<tr class="${x.tipo === 'subtotal' ? 'pr-s' : x.alerta ? 'pr-alerta' : ''}">${x.celdas.map((c) => `<td class="${typeof c === 'number' ? 'num' : ''}">${esc(String(c))}</td>`).join('')}${x.b.map((v, i) => `<td class="num ${i > 0 && v > 0.004 ? 'pc-rojo' : ''}">${v > 0.004 ? fmt.monto(v) : ''}</td>`).join('')}<td class="num fuerte">${fmt.monto(x.total)}</td></tr>`);
+        : `<tr class="${x.tipo === 'subtotal' ? 'pr-s' : x.alerta ? 'pr-alerta' : ''}"${attr(porFila && x.det)}>${x.celdas.map((c) => `<td class="${typeof c === 'number' ? 'num' : ''}">${esc(String(c))}</td>`).join('')}${x.b.map((v, i) => `<td class="num ${i > 0 && v > 0.004 ? 'pc-rojo' : ''}"${attr(porFila && v > 0.004 ? x.dets?.[i] : null)}>${v > 0.004 ? fmt.monto(v) : ''}</td>`).join('')}<td class="num fuerte">${fmt.monto(x.total)}</td></tr>`);
       const consolidadoHtml = `<div class="ca-sec">Consolidado general (quetzales)</div>
         <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table>
           <thead><tr><th>Concepto</th>${T().map(([t]) => `<th class="num">${esc(t)}</th>`).join('')}<th class="num">Total</th></tr></thead>
-          <tbody>${R.consolidado.map((s) => `<tr class="pr-g"><td colspan="${nT + 2}">${esc(s.seccion)}</td></tr>${s.filas.map((x) => `<tr><td>${esc(x.titulo)}</td>${x.b.map((v) => `<td class="num">${v > 0.004 ? fmt.monto(v) : ''}</td>`).join('')}<td class="num fuerte">${fmt.monto(x.total)}</td></tr>`).join('')}`).join('')}
-            <tr class="pr-t"><td>Total general</td>${R.totQ.map((v) => `<td class="num">${fmt.monto(v)}</td>`).join('')}<td class="num">${fmt.monto(R.total)}</td></tr>
+          <tbody>${R.consolidado.map((s) => `<tr class="pr-g"><td colspan="${nT + 2}">${esc(s.seccion)}</td></tr>${s.filas.map((x) => { const ds = dTramos(x.titulo, x.docs, true); return `<tr${attr(dDocs(x.titulo, x.docs, true))}><td>${esc(x.titulo)}</td>${x.b.map((v, i) => `<td class="num"${attr(ds[i])}>${v > 0.004 ? fmt.monto(v) : ''}</td>`).join('')}<td class="num fuerte">${fmt.monto(x.total)}</td></tr>`; }).join('')}`).join('')}
+            <tr class="pr-t"${attr(dTodo)}><td>Total general</td>${R.totQ.map((v, i) => `<td class="num"${attr(dTot[i])}>${fmt.monto(v)}</td>`).join('')}<td class="num">${fmt.monto(R.total)}</td></tr>
             <tr class="pr-s"><td>% del total</td>${R.totQ.map((v) => `<td class="num">${pct(v, R.total)}</td>`).join('')}<td class="num">100%</td></tr></tbody>
         </table></div>`;
       const al = alertas(R);
@@ -228,7 +235,7 @@
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(tituloRep())} · ${esc(ambitoTxt())} · saldo al ${esc(fmt.fechaDia(f.corte))}${f.moneda === 'ORIGEN' ? ' · detalle en moneda de origen' : ''}</div>
-          <div class="ec-kpis">${kpi('Saldo por pagar', `Q ${fmt.monto(R.total)}`, 'ec-fin')}${kpi('Vencido', `Q ${fmt.monto(R.vencido)} · ${pct(R.vencido, R.total)}`, R.vencido > 0.004 ? 'ec-alerta' : '')}${kpi('Por vencer', `Q ${fmt.monto(R.total - R.vencido)}`)}${kpi('Plazo promedio de pago', R.dpo == null ? '—' : `${R.dpo} días`)}${kpi('Vence en 7 días', `Q ${fmt.monto(R.en7)}`)}${kpi('Proveedores · docs.', `${R.nProv} · ${R.ds.length}`)}</div>
+          <div class="ec-kpis">${kpi('Saldo por pagar', `Q ${fmt.monto(R.total)}`, 'ec-fin', dTodo)}${kpi('Vencido', `Q ${fmt.monto(R.vencido)} · ${pct(R.vencido, R.total)}`, R.vencido > 0.004 ? 'ec-alerta' : '', dDe('Vencido', (d) => d.mora > 0))}${kpi('Por vencer', `Q ${fmt.monto(R.total - R.vencido)}`, '', dDe('Por vencer', (d) => d.mora <= 0))}${kpi('Plazo promedio de pago', R.dpo == null ? '—' : `${R.dpo} días`)}${kpi('Vence en 7 días', `Q ${fmt.monto(R.en7)}`, '', dDe('Vence en 7 días', (d) => d.mora <= 0 && d.mora >= -7))}${kpi('Proveedores · docs.', `${R.nProv} · ${R.ds.length}`, '', dTodo)}</div>
           ${barraMora(R)}
           ${al.length ? `<ul class="ca-alertas">${al.map((a) => `<li><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(a)}</li>`).join('')}</ul>` : ''}
           ${cuerpo}

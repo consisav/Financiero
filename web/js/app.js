@@ -9,7 +9,7 @@
     document.body.innerHTML = '<p style="padding:24px">Falta configurar Supabase en js/config.js.</p>';
     return;
   }
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { global: { fetch: window.LECTURA_COMPLETA } });
   const urlSitio = location.origin + location.pathname;
 
   let perfil = null;      // fila de public.perfiles del usuario actual

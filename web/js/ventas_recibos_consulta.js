@@ -151,16 +151,20 @@
     function pintarMaestro() {
       const filas = visibles();
       const vivos = filas.filter((x) => x.estado !== 'ANULADO');
+      // Detalle de los totales: los recibos que los integran y cada uno a sus facturas y su forma de pago.
+      const ver = (titulo, xs, valor = (x) => Number(x.valor || 0), col = 'Valor') => window.DETALLE.attr(xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: historia() ? 'Toda la historia' : `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs, det: (x) => window.DETALLE.doc.recibo(x.id),
+        cols: [['Recibo', 'texto', nombre], ['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Cliente', 'texto', (x) => x.nombre || ''], ['Forma', 'texto', (x) => x.forma || ''], [col, 'monto', valor]] }) : null);
+      const apl = (x) => aplicado.get(x.id) || 0, dsp = (x) => Math.max(0, disponible(x));
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Recibos <small>${filas.length}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>Q ${fmt.monto(vivos.reduce((t, x) => t + Number(x.valor || 0), 0))}</b> cobrados (${vivos.length})</span>
-            <span class="ta-total"><b>Q ${fmt.monto(vivos.reduce((t, x) => t + (aplicado.get(x.id) || 0), 0))}</b> aplicados a facturas</span>
-            <span class="ta-total sin"><b>Q ${fmt.monto(vivos.reduce((t, x) => t + Math.max(0, disponible(x)), 0))}</b> disponible</span>
-            <span class="ta-total"><b>${filas.length - vivos.length}</b> anulados</span>
-            <span class="ta-total"><b>${vivos.filter(asignado).length}</b> asignados</span>
-            <span class="ta-total sin"><b>${vivos.filter((x) => x.situacion !== 'LIQUIDADO').length}</b> sin liquidar</span>
+            <span class="ta-total"${ver('Recibos vigentes', vivos)}><b>Q ${fmt.monto(vivos.reduce((t, x) => t + Number(x.valor || 0), 0))}</b> cobrados (${vivos.length})</span>
+            <span class="ta-total"${ver('Aplicado a facturas', vivos.filter(apl), apl, 'Aplicado')}><b>Q ${fmt.monto(vivos.reduce((t, x) => t + (aplicado.get(x.id) || 0), 0))}</b> aplicados a facturas</span>
+            <span class="ta-total sin"${ver('Recibos con saldo disponible', vivos.filter(dsp), dsp, 'Disponible')}><b>Q ${fmt.monto(vivos.reduce((t, x) => t + Math.max(0, disponible(x)), 0))}</b> disponible</span>
+            <span class="ta-total"${ver('Recibos anulados', filas.filter((x) => x.estado === 'ANULADO'))}><b>${filas.length - vivos.length}</b> anulados</span>
+            <span class="ta-total"${ver('Recibos asignados', vivos.filter(asignado))}><b>${vivos.filter(asignado).length}</b> asignados</span>
+            <span class="ta-total sin"${ver('Recibos sin liquidar', vivos.filter((x) => x.situacion !== 'LIQUIDADO'))}><b>${vivos.filter((x) => x.situacion !== 'LIQUIDADO').length}</b> sin liquidar</span>
             ${rango ? `<button type="button" class="ta-total vrc-fuera" data-ver-todos title="Ver toda la historia de recibos de la empresa"><b>${rango.fuera.toLocaleString('es-GT')}</b> fuera de estas fechas · Ver todos</button>` : ''}
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Número, serie, cliente, documento…" value="${esc(f.buscar)}" aria-label="Buscar recibos"></label>
@@ -205,7 +209,7 @@
           <section class="cb-bloque cq-lineas">
             <h3 class="ta-col-titulo"><i class="ti ti-file-invoice" aria-hidden="true"></i> Facturas pagadas <small>${pagos.length}</small></h3>
             <div class="pc-lineas"><table><thead><tr><th>Factura</th><th>Interno</th><th>Fecha</th><th>Nombre</th><th class="num">Valor factura</th><th class="num">Abono</th><th class="num">Retención</th><th class="num">Saldo actual</th></tr></thead>
-              <tbody>${pagos.map((p) => { const v = p.facturas_venta; return `<tr><td class="fuerte">${esc(nombreFac(v))}</td><td>${v?.numero ?? ''}</td><td>${esc(fmt.fechaDia(String(v?.fecha_emision || '').slice(0, 10)))}</td><td class="cc-nombre">${esc(v?.nombre || '')}</td><td class="num">${fmt.monto(v?.total)}</td><td class="num"><b>${fmt.monto(p.valor)}</b></td><td class="num">${Number(p.valor_retencion) ? fmt.monto(p.valor_retencion) : ''}</td><td class="num ${Number(v?.saldo) > 0 ? 'pc-rojo' : ''}">${fmt.monto(v?.saldo)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="tk-vacio">El recibo no tiene facturas.</td></tr>'}</tbody>
+              <tbody>${pagos.map((p) => { const v = p.facturas_venta; return `<tr${window.DETALLE.attr(v ? window.DETALLE.doc.venta(v.id) : null)}><td class="fuerte">${esc(nombreFac(v))}</td><td>${v?.numero ?? ''}</td><td>${esc(fmt.fechaDia(String(v?.fecha_emision || '').slice(0, 10)))}</td><td class="cc-nombre">${esc(v?.nombre || '')}</td><td class="num">${fmt.monto(v?.total)}</td><td class="num"><b>${fmt.monto(p.valor)}</b></td><td class="num">${Number(p.valor_retencion) ? fmt.monto(p.valor_retencion) : ''}</td><td class="num ${Number(v?.saldo) > 0 ? 'pc-rojo' : ''}">${fmt.monto(v?.saldo)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="tk-vacio">El recibo no tiene facturas.</td></tr>'}</tbody>
               <tfoot><tr><td colspan="5">Aplicado${Number(x.gasto_valor) ? ` · gastos administrativos ${fmt.monto(x.gasto_valor)}` : ''} · disponible ${fmt.monto(disponible(x))}</td><td class="num">${fmt.monto(ap)}</td><td colspan="2"></td></tr></tfoot></table></div>
           </section>
         </div>`;

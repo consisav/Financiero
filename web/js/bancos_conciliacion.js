@@ -78,29 +78,26 @@
       await abrir(actual, modificando);
     }
 
-    // Cuentas de la empresa en tarjetas, con el estado de su conciliación del mes.
+    // Cuentas de la empresa en el panel de la izquierda, con el estado de su conciliación del mes. Todas caben sin
+    // desplazarse: las filas se reparten el alto y, con más de 16 cuentas, cada una ocupa una sola línea.
     function pintarMaestro() {
       const cerradas = Object.values(concs).filter((c) => c.estado === 'CERRADA').length;
       const abiertas = Object.values(concs).length - cerradas;
+      const res = (cls, n, t) => `<span class="bcl-res ${cls}"><i class="bcl-punto" aria-hidden="true"></i><b>${n}</b> ${t}</span>`;
       ctx.pMae.innerHTML = `
-        <div class="bca-cuentas">
-          <div class="bca-cuentas-cab"><h2>Cuentas · ${MESES[f.mes - 1]} ${f.anio}</h2>
-            <span class="bca-cuenta-res"><b>${cerradas}</b> cerradas · <b>${abiertas}</b> abiertas · <b>${cuentas.length - cerradas - abiertas}</b> sin generar</span></div>
-          <div class="bca-tarjetas" role="list">
+        <div class="bcl">
+          <div class="bcl-cab"><h2>Cuentas <b>${cuentas.length}</b></h2><small>${MESES[f.mes - 1]} ${f.anio}</small></div>
+          <div class="bcl-resumen">${res('sin', cuentas.length - cerradas - abiertas, 'sin generar')}${res('abierta', abiertas, 'abiertas')}${res('cerrada', cerradas, 'cerradas')}</div>
+          <div class="bcl-lista ${cuentas.length > 16 ? 'densa' : ''}" role="list">
             ${cuentas.map((c) => {
-              const k = concs[c.id];
-              const b = ctx.banco(c.banco_id);
-              const mon = ctx.moneda(c.moneda_id);
-              return `<button type="button" role="listitem" class="bca-tarjeta ${actual && actual.id === c.id ? 'actual' : ''} ${!k ? 'sin' : k.estado === 'CERRADA' ? 'cerrada' : 'abierta'}" data-cuenta="${c.id}" title="${esc(`${b?.nombre || ''} · ${c.numero} · ${c.nombre}`)}">
-                <span class="bk-cod">${b?.codigo ?? ''}</span>
-                <span class="bca-t-txt"><b>${esc(c.numero)} · ${esc(b?.siglas || b?.nombre || '')}</b><small>${esc(c.nombre)}${mon && mon.iso !== 'GTQ' ? ` · ${esc(mon.simbolo || mon.iso)}` : ''}</small></span>
-                <span class="bca-t-est">${!k ? 'Sin generar' : k.estado === 'CERRADA' ? '<i class="ti ti-lock" aria-hidden="true"></i> Cerrada' : 'Abierta'}${k?.origen_anterior ? '<small>Sistema anterior</small>' : ''}</span>
+              const k = concs[c.id], b = ctx.banco(c.banco_id), mon = ctx.moneda(c.moneda_id);
+              const est = !k ? 'Sin generar' : k.estado === 'CERRADA' ? 'Cerrada' : 'Abierta';
+              return `<button type="button" role="listitem" class="bcl-fila ${actual && actual.id === c.id ? 'actual' : ''} ${!k ? 'sin' : k.estado === 'CERRADA' ? 'cerrada' : 'abierta'}" data-cuenta="${c.id}" title="${esc(`${b?.nombre || ''} · ${c.numero} · ${c.nombre}`)}">
+                <i class="bcl-punto" aria-hidden="true"></i>
+                <span class="bcl-txt"><b>${esc(c.numero)}</b><small>${esc(b?.siglas || b?.nombre || '')}${mon && mon.iso !== 'GTQ' ? ` · ${esc(mon.simbolo || mon.iso)}` : ''} · ${esc(c.nombre)}</small></span>
+                <span class="bcl-est">${est}${k?.origen_anterior ? '<small>Sistema anterior</small>' : ''}</span>
               </button>`;
             }).join('') || '<p class="tk-vacio">La empresa no tiene cuentas bancarias: créalas en Bancos · Cuentas bancarias.</p>'}
-          </div>
-          <div class="bca-reportes" role="group" aria-label="Reporte de la conciliación">
-            <button type="button" class="boton secundario-sm bca-pdf" data-accion="imprimir" ${actual ? '' : 'disabled'} title="Reporte de la conciliación para imprimir o guardar en PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><span><b>Imprimir en PDF</b><small>Reporte de la conciliación</small></span></button>
-            <button type="button" class="boton cqc-excel bca-xls" data-accion="excel" ${actual ? '' : 'disabled'} title="Reporte en Excel (.xlsx) con el encabezado de la empresa"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><span><b>Generar Excel</b><small>Conciliación y movimientos</small></span></button>
           </div>
         </div>`;
     }
@@ -237,7 +234,13 @@
         const este = det = { foco };
         ventana('Integración del saldo contable', subtitulo(), ctx.vacio('Cargando el detalle…', 'ti-loader-2'));
         if (!cb.cuenta_id) return ventana('Integración del saldo contable', subtitulo(), ctx.vacio('La cuenta bancaria no tiene cuenta contable asignada: asígnala en Bancos · Cuentas bancarias.', 'ti-alert-triangle'));
-        const { data, error } = await window.UI.todo(sb.from('partida_lineas').select('id, concepto, debe, haber, partidas!inner(id, anio, mes, numero, fecha, descripcion, estado, cierre_ejercicio)').eq('cuenta_id', cb.cuenta_id).eq('partidas.estado', 'VIGENTE').lte('partidas.anio', f.anio).order('id'));
+        // Primero las líneas de la cuenta y luego sus partidas: el filtro sobre las dos tablas juntas se cancelaba por tiempo.
+        let { data, error } = await window.UI.todo(sb.from('partida_lineas').select('id, partida_id, concepto, debe, haber').eq('cuenta_id', cb.cuenta_id).order('id'));
+        if (!error) {
+          const ids = [...new Set((data || []).map((l) => l.partida_id))], ps = new Map();
+          for (let i = 0; i < ids.length && !error && det === este; i += 200) { const r = await sb.from('partidas').select('id, anio, mes, numero, fecha, descripcion, cierre_ejercicio').in('id', ids.slice(i, i + 200)).eq('estado', 'VIGENTE'); error = r.error; (r.data || []).forEach((x) => ps.set(x.id, x)); }
+          data = (data || []).map((l) => ({ ...l, partidas: ps.get(l.partida_id) }));
+        }
         if (det !== este || actual !== cb) return;
         if (error) return ventana('Integración del saldo contable', subtitulo(), ctx.vacio(esc(window.UI.traducirError(error)), 'ti-alert-triangle'));
         // Mismas partidas que suma el saldo contable: vigentes, hasta el mes, sin las de cierre del ejercicio.
@@ -324,6 +327,7 @@
             <div class="tk-titulo-texto"><small>${esc(banco?.nombre || '')} · ${esc(empresa())}</small><h2>Conciliación ${esc(cb.numero)} · ${MESES[f.mes - 1]} ${f.anio}</h2></div>
             <div class="tk-marcas">${marca}${ant ? '<span class="pc-marca">Sistema anterior</span>' : ''}${modificando ? '<span class="pc-marca pendiente"><i class="ti ti-pencil" aria-hidden="true"></i> Modificando</span>' : ''}</div>
             <div class="tk-titulo-acciones">
+              <span class="bca-reportes" role="group" aria-label="Reporte de la conciliación"><button type="button" class="boton secundario-sm bca-pdf" data-accion="imprimir" title="Reporte de la conciliación para imprimir o guardar en PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button><button type="button" class="boton secundario-sm cqc-excel bca-xls" data-accion="excel" title="Reporte en Excel (.xlsx) con el encabezado de la empresa"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button></span>
               ${ctx.admin && cerrada() ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar cierre</button>' : ''}
               ${puede ? '<button type="button" class="boton secundario-sm" data-accion="cerrar"><i class="ti ti-lock" aria-hidden="true"></i> Cerrar conciliación</button>' : ''}
               ${puede ? '<button type="button" class="boton primario-sm" data-accion="modificar"><i class="ti ti-pencil" aria-hidden="true"></i> Modificar</button>' : ''}

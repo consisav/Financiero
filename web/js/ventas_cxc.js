@@ -167,7 +167,7 @@
     }
     const agrupar = (rows) => {
       const g = new Map();
-      rows.forEach((x) => { const k = x.cliente_id || `N${x.nit}`; const a = g.get(k) || { id: x.cliente_id, codigo: x.codigo, nombre: x.nombreCli, nit: x.nit, docs: 0, valor: 0, saldo: 0, mora: 0 }; a.docs++; a.valor += x.valor; a.saldo += x.saldoQ; a.mora = Math.max(a.mora, x.mora); g.set(k, a); });
+      rows.forEach((x) => { const k = x.cliente_id || `N${x.nit}`; const a = g.get(k) || { id: x.cliente_id, codigo: x.codigo, nombre: x.nombreCli, nit: x.nit, docs: 0, valor: 0, saldo: 0, mora: 0, xs: [] }; a.xs.push(x); a.docs++; a.valor += x.valor; a.saldo += x.saldoQ; a.mora = Math.max(a.mora, x.mora); g.set(k, a); });
       const o = ['mora', 'valor', 'saldo'].includes(f.orden) ? ord() : { campo: 'saldo', dir: 'DESC' };
       return X.ordenar([...g.values()], o, GET_RES);
     };
@@ -180,17 +180,22 @@
       const meses = modo === 'MENSUAL' ? `<div class="cx-meses">
           <button type="button" class="boton secundario-sm" data-anio="-1" aria-label="Año anterior">−</button><b class="cx-anio-n">${f.anio}</b><button type="button" class="boton secundario-sm" data-anio="1" aria-label="Año siguiente">+</button>
           ${MESES.map((n, i) => `<button type="button" class="cx-mes ${f.mes === i + 1 ? 'activo' : ''}" data-mes="${i + 1}">${n}</button>`).join('')}</div>` : '';
+      // Detalle de los valores: las facturas que los integran y, de cada saldo, la factura con sus cobros y notas.
+      const attr = window.DETALLE.attr, saldoDe = (x) => window.DET_COMERCIAL.saldo('VENTAS', x.id, { al: modo === 'PERIODO' ? f.hasta : '', saldo: x.saldoQ });
+      const porFila = filas.length <= 3000; // con más renglones, el detalle de cada factura se abre desde el total
+      const dFac = (xs) => (xs.length ? window.DET_COMERCIAL.lista({ titulo: TITULOS[modo][0], sub: titulo(), xs, det: saldoDe, cols: [['Factura', 'texto', (x) => (x.serie ? `${x.serie}-${x.numero_dte || ''}` : String(x.no_interno || x.numero))], ['Emisión', 'texto', (x) => fmt.fechaDia(x.emision)], ['Se estima cobro', 'texto', (x) => fmt.fechaDia(x.fc)], ['Días mora', 'numero', (x) => x.mora], ['Cliente', 'texto', (x) => x.nombreCli], ['Valor total', 'monto', (x) => x.valor], ['Saldo', 'monto', (x) => x.saldoQ]] }) : null);
+      const dCli = (g) => window.DET_COMERCIAL.lista({ titulo: 'Clientes', sub: titulo(), xs: g, det: (x) => dFac(x.xs), cols: [['Código', 'texto', (x) => String(x.codigo ?? '')], ['Nombre cliente', 'texto', (x) => x.nombre], ['Facturas', 'numero', (x) => x.docs, true], ['Valor total', 'monto', (x) => x.valor], ['Saldo', 'monto', (x) => x.saldo]] });
       const cuerpo = resumen ? (() => { const g = agrupar(filas); return `
           <thead><tr><th class="num">Cliente</th><th>Nombre cliente</th><th>NIT</th><th class="num">Facturas</th>${th('mora', 'Mayor mora', o, 'num')}${th('valor', 'Valor total Q', o, 'num')}${th('saldo', 'Saldo Q', o, 'num')}</tr></thead>
           <tbody>${g.map((x) => `<tr data-cliente="${x.id || ''}"><td class="num">${x.codigo ?? ''}</td><td class="cx-nombre"><div>${esc(x.nombre)}</div></td><td>${esc(x.nit || '')}</td><td class="num">${x.docs}</td><td class="num ${x.mora ? 'pc-rojo' : ''}">${x.mora}</td><td class="num">${fmt.monto(x.valor)}</td><td class="num fuerte">${fmt.monto(x.saldo)}</td></tr>`).join('') || '<tr><td colspan="7" class="tk-vacio">Sin facturas con esos filtros.</td></tr>'}</tbody>
-          <tfoot><tr><td colspan="3">${g.length} cliente(s)</td><td class="num">${filas.length}</td><td></td><td class="num">${fmt.monto(tot.v)}</td><td class="num">${fmt.monto(tot.s)}</td></tr></tfoot>`; })() : `
+          <tfoot><tr${attr(g.length ? dCli(g) : null)}><td colspan="3">${g.length} cliente(s)</td><td class="num">${filas.length}</td><td></td><td class="num">${fmt.monto(tot.v)}</td><td class="num">${fmt.monto(tot.s)}</td></tr></tfoot>`; })() : `
           <thead><tr><th class="num">Factura</th><th>Serie</th><th>Número DTE</th>${th('fdoc', 'Emisión', o)}${th('fpago', 'Se estima cobro', o)}${th('mora', 'Días mora', o, 'num')}<th class="num">Cliente</th><th>Nombre cliente</th>${th('valor', 'Valor total', o, 'num')}${th('saldo', 'Saldo', o, 'num')}</tr></thead>
           <tbody>${filas.map((x) => `<tr data-fila="${x.id}" class="${sel === x.id ? 'actual' : ''}" tabindex="0">
             <td class="num fuerte"><a href="#/facturacion/facturas-ventas/${x.id}" title="Abrir la factura">${esc(x.no_interno || String(x.numero))}</a></td><td>${esc(x.serie || '')}</td><td>${esc(x.numero_dte || '')}</td><td>${esc(fmt.fechaDia(x.emision))}</td><td>${esc(fmt.fechaDia(x.fc))}</td>
             <td class="num ${x.mora ? 'pc-rojo' : ''}">${x.mora}</td><td class="num">${x.codigo ?? ''}</td><td class="cx-nombre" title="${esc(x.nombreCli)}${x.contrasena ? ` · Contraseña ${esc(x.contrasena)}` : ''}"><div>${esc(x.nombreCli)}</div></td>
-            <td class="num">${fmt.monto(x.valor)}</td><td class="num fuerte">${fmt.monto(x.saldoQ)}</td></tr>`).join('')
+            <td class="num"${attr(porFila && window.DETALLE.doc.venta(x.id))}>${fmt.monto(x.valor)}</td><td class="num fuerte"${attr(porFila && saldoDe(x))}>${fmt.monto(x.saldoQ)}</td></tr>`).join('')
             || '<tr><td colspan="10" class="tk-vacio"><i class="ti ti-report-money" aria-hidden="true"></i>Sin facturas con esos filtros.</td></tr>'}</tbody>
-          <tfoot><tr><td colspan="8">${filas.length} factura(s) · Total</td><td class="num">${fmt.monto(tot.v)}</td><td class="num">${fmt.monto(tot.s)}</td></tr></tfoot>`;
+          <tfoot><tr${attr(dFac(filas))}><td colspan="8">${filas.length} factura(s) · Total</td><td class="num">${fmt.monto(tot.v)}</td><td class="num">${fmt.monto(tot.s)}</td></tr></tfoot>`;
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(TITULOS[modo][0])} · todas las ventas${modo === 'PERIODO' ? ` · saldo al ${esc(fmt.fechaDia(f.hasta))}` : modo === 'GENERAL' ? ` · ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}` : ` · ${MESES[f.mes - 1]} ${f.anio}`}</div>

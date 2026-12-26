@@ -115,15 +115,24 @@
     }
     function pintar() {
       const l = datos?.filas || [], n = datos?.n || 0;
+      // Detalle de los totales: los pagos o las facturas que los integran. Si en pantalla no están todos, se leen al abrir (como el Excel).
+      const d0 = datos, todas = async () => { if (n <= l.length) return l; const r = await sb.rpc('ventas_documentos_liquidacion', await parametrosFactura(20000)); if (r.error) throw r.error; await ponerInternos(r.data.filas).catch(() => {}); return r.data.filas; };
+      const facTxt = (x) => x.interno || x.factura, abre = (hacer) => window.DETALLE.attr(d0 && n && n <= 20000 ? async () => hacer(await todas())() : null);
+      // Una factura está liquidada cuando lo están todos sus pagos.
+      const porFactura = (xs) => { const m = new Map(); xs.forEach((x) => { const a = m.get(x.factura_id); m.set(x.factura_id, { ...x, liquidada: !!liquidada(x) && (!a || a.liquidada) }); }); return [...m.values()]; };
+      const dPagos = abre((xs) => window.DET_COMERCIAL.lista({ titulo: 'Pagos de facturas', xs, det: (x) => (x.recibo_id ? window.DETALLE.doc.recibo(x.recibo_id) : window.DETALLE.doc.venta(x.factura_id)),
+        cols: [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Recibo', 'texto', recibo], ['Forma', 'texto', (x) => x.forma || ''], ['Factura', 'texto', facTxt], ['Cliente', 'texto', (x) => x.nombre || ''], ['Abono', 'monto', (x) => Number(x.abono)]] }));
+      const dFacturas = (titulo, en = () => true, saldo = false) => abre((xs) => window.DET_COMERCIAL.lista({ titulo, xs: porFactura(xs).filter(en), det: (x) => (saldo ? window.DET_COMERCIAL.saldo('VENTAS', x.factura_id, { saldo: Number(x.saldo) }) : window.DETALLE.doc.venta(x.factura_id)),
+        cols: [['Factura', 'texto', facTxt], ['Cliente', 'texto', (x) => x.nombre || ''], ['Total factura', 'monto', (x) => Number(x.total)], ['Saldo', 'monto', (x) => Number(x.saldo)]] }));
       ctx.pDet.innerHTML = `
         <div class="vdl-caja">
           <header class="tk-bandeja-cab cc-cab">
             <h2>Pagos de facturas <small>${n.toLocaleString('es-GT')}</small></h2>
             <div class="ta-totales pc-resumen">${datos ? `
-              <span class="ta-total"><b>Q ${fmt.monto(datos.abono)}</b> abonados</span>
-              <span class="ta-total"><b>${datos.facturas}</b> facturas</span>
-              <span class="ta-total"><b>${datos.liquidadas}</b> liquidadas</span>
-              <span class="ta-total sin"><b>Q ${fmt.monto(datos.saldo)}</b> por cobrar</span>` : ''}</div>
+              <span class="ta-total"${dPagos}><b>Q ${fmt.monto(datos.abono)}</b> abonados</span>
+              <span class="ta-total"${dFacturas('Facturas con pagos')}><b>${datos.facturas}</b> facturas</span>
+              <span class="ta-total"${datos.liquidadas ? dFacturas('Facturas liquidadas', (x) => liquidada(x) && Number(x.saldo) <= 0.005) : ''}><b>${datos.liquidadas}</b> liquidadas</span>
+              <span class="ta-total sin"${Number(datos.saldo) > 0.004 ? dFacturas('Facturas con saldo', (x) => Math.abs(Number(x.saldo)) > 0.004, true) : ''}><b>Q ${fmt.monto(datos.saldo)}</b> por cobrar</span>` : ''}</div>
             <label class="vdl-cliente"><span>Cliente</span><output title="${esc(cliente(l[elegida]))}">${esc(cliente(l[elegida]))}</output></label>
             <span class="vdl-nota"><i class="vdl-an-m" aria-hidden="true"></i> Anotado: todavía no está en Bancos</span>
           </header>
@@ -139,7 +148,7 @@
               <td class="num">${fmt.monto(x.total)}</td><td class="num"><b>${fmt.monto(x.abono)}</b></td>
               <td class="c">${liquidada(x) ? '<i class="ti ti-square-check vdl-si" role="img" aria-label="Liquidada" title="Liquidada"></i>' : `<i class="ti ti-square vdl-no" role="img" aria-label="Pendiente" title="${porque(x)}"></i>`}</td></tr>`).join('')
               || `<tr><td colspan="17" class="tk-vacio">${cargando ? '<i class="ti ti-loader-2 vdl-gira" aria-hidden="true"></i> Buscando los pagos…' : esc(error || 'No hay pagos de facturas con estos filtros.')}</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="14">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num">${fmt.monto(datos?.total_facturas)}</td><td class="num">${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
+            <tfoot><tr><td colspan="14">Total${n > l.length ? ` de ${n.toLocaleString('es-GT')} pagos · se muestran los ${l.length.toLocaleString('es-GT')} más recientes (el Excel los trae todos)` : ''}</td><td class="num"${dFacturas('Facturas con pagos')}>${fmt.monto(datos?.total_facturas)}</td><td class="num"${dPagos}>${fmt.monto(datos?.abono)}</td><td></td></tr></tfoot></table></div>
         </div>`;
       ajustar();
       medidor?.disconnect();

@@ -123,15 +123,20 @@
     function pintarMaestro() {
       const filas = visibles();
       const vivos = filas.filter((x) => !anulado(x));
+      // Detalle de los totales: los resúmenes diarios que los integran y, de cada uno, sus documentos.
+      const docsDe = (x) => async () => { const { data, error } = await todos(() => sb.from('ventas_libro_documentos_anteriores').select('*').eq('venta_id', x.id).order('documento').order('id'), 20000); if (error) throw error;
+        return window.DET_COMERCIAL.lista({ titulo: nombre(x), sub: `${fmt.fechaDia(x.fecha)} · Neto ${fmt.monto(x.neto)} · IVA ${fmt.monto(x.iva)} · Total ${fmt.monto(x.total)}`, xs: data || [], cols: [['Documento', 'texto', (d) => String(d.documento)], ['Serie electrónica', 'texto', (d) => d.serie_electronica || ''], ['Servicios', 'monto', (d) => n(d.servicios)], ['Bienes', 'monto', (d) => n(d.productos)], ['Exento', 'monto', (d) => n(d.exentos)], ['Export.', 'monto', (d) => n(d.exportaciones)]] })(); };
+      const ver = (titulo, xs) => window.DETALLE.attr(xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs, det: docsDe,
+        cols: [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Serie · tipo', 'texto', nombre], ['Del · al', 'texto', delAl], ['Docs.', 'numero', (x) => n(x.total_documentos), true], ['Neto', 'monto', (x) => n(x.neto)], ['IVA', 'monto', (x) => n(x.iva)], ['Total', 'monto', (x) => n(x.total)]] }) : null), dVivos = () => ver('Resúmenes vigentes', vivos);
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Resúmenes <small>${filas.length}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>${vivos.reduce((t, x) => t + n(x.total_documentos), 0).toLocaleString('es-GT')}</b> documentos</span>
-            <span class="ta-total"><b>Q ${fmt.monto(vivos.reduce((t, x) => t + n(x.neto), 0))}</b> neto</span>
-            <span class="ta-total"><b>Q ${fmt.monto(vivos.reduce((t, x) => t + n(x.iva), 0))}</b> IVA</span>
-            <span class="ta-total"><b>Q ${fmt.monto(vivos.reduce((t, x) => t + n(x.total), 0))}</b> total</span>
-            ${filas.length - vivos.length ? `<span class="ta-total sin"><b>${filas.length - vivos.length}</b> anulados</span>` : ''}
+            <span class="ta-total"${dVivos()}><b>${vivos.reduce((t, x) => t + n(x.total_documentos), 0).toLocaleString('es-GT')}</b> documentos</span>
+            <span class="ta-total"${dVivos()}><b>Q ${fmt.monto(vivos.reduce((t, x) => t + n(x.neto), 0))}</b> neto</span>
+            <span class="ta-total"${dVivos()}><b>Q ${fmt.monto(vivos.reduce((t, x) => t + n(x.iva), 0))}</b> IVA</span>
+            <span class="ta-total"${dVivos()}><b>Q ${fmt.monto(vivos.reduce((t, x) => t + n(x.total), 0))}</b> total</span>
+            ${filas.length - vivos.length ? `<span class="ta-total sin"${ver('Resúmenes anulados', filas.filter(anulado))}><b>${filas.length - vivos.length}</b> anulados</span>` : ''}
             ${rango && (f.desde > rango.desde || f.hasta < rango.hasta) ? `<span class="ta-total sin">La empresa tiene <b>${rango.n.toLocaleString('es-GT')}</b> del ${esc(fmt.fechaDia(rango.desde))} al ${esc(fmt.fechaDia(rango.hasta))} <button type="button" class="boton secundario-sm" data-ver-todos>Ver todos</button></span>` : ''}
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Serie, documento, póliza…" value="${esc(f.buscar)}" aria-label="Buscar resúmenes"></label>

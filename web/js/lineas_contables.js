@@ -59,5 +59,15 @@
       .sort((a, b) => a.partida_id - b.partida_id || (a.linea || 0) - (b.linea || 0) || a.id - b.id);
   }
 
-  window.LINEAS_CONTABLES = { leer, dePartidas };
+  // Cuando la empresa tiene varios catálogos con los mismos códigos (versiones o uno copiado de otra empresa), cada
+  // código toma los datos de la cuenta que tiene tipo definido y, entre ellas, la del catálogo más reciente: sin
+  // tipo, sus valores no salían en el balance ni en el estado de resultados.
+  const vigentesPrimero = (cuentas, tipo) => [...cuentas].sort((a, b) => tipo.has(b.tipo_cuenta_id) - tipo.has(a.tipo_cuenta_id) || b.id - a.id);
+
+  // Un tipo de cuenta sin «Reporte financiero» se clasifica por su nombre (o por su código): vacío, sus cuentas no
+  // salían en ningún estado financiero.
+  const conReporte = (tipos) => (tipos || []).map((t) => (t.reporte_financiero ? t : { ...t, reporte_financiero: /ACTIVO|PASIVO|PATRIMONIO|CAPITAL/i.test(t.descripcion || '') ? 'B'
+    : /INGRESO|COSTO|GASTO|EGRESO|VENTA/i.test(t.descripcion || '') ? 'E' : Number(t.codigo) > 0 ? (Number(t.codigo) <= 3 ? 'B' : 'E') : null }));
+
+  window.LINEAS_CONTABLES = { leer, dePartidas, vigentesPrimero, conReporte };
 })();

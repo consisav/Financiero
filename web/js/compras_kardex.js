@@ -26,6 +26,7 @@
   }
 
   const cant = (n) => Number(n || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const fechaHora = (d, t) => `${fmt.fechaDia(d)}${t ? ` ${new Date(t).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala', hour: '2-digit', minute: '2-digit', hour12: false })}` : ''}`;
   // Tipo de movimiento: código y nombre, según su origen y documento.
   function tipoMov(m) {
@@ -84,9 +85,9 @@
       productos = p.data || [];
       bodegas = (b.data || []).filter((x) => x.estado === 'ACTIVO');
       existencias = new Map((ex.data || []).map((x) => [`${x.producto_id}|${x.bodega_id}`, Number(x.existencia)]));
-      // La bodega principal: la que se llama «principal» o la general sin bodega mayor.
-      f.bodega = String((bodegas.find((x) => /PRINCIPAL/i.test(x.nombre)) || bodegas.find((x) => x.tipo !== 'SUB-BODEGA' && !x.bodega_mayor_id) || bodegas[0])?.id || '');
-      const conMov = productos.find((x) => existencia(x.id) || bodegas.some((bb) => existencias.has(`${x.id}|${bb.id}`)));
+      // Con varias bodegas se empieza con todas: si no, los productos guardados en otra bodega se veían en cero y sin movimientos.
+      f.todas = bodegas.length > 1; f.bodega = String(bodegas[0]?.id || '');
+      const conMov = productos.find((x) => existencia(x.id) && visibles().includes(x)) || productos.find((x) => bodegas.some((bb) => existencias.has(`${x.id}|${bb.id}`)));
       sel = (conMov || visibles()[0])?.id || null;
       pintar();
       await consultar();
@@ -170,7 +171,7 @@
       return `<section class="kx-es">
           ${np ? '<b class="kx-es-tit">Entradas y salidas</b>' : `<label class="tk-buscar kx-es-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Buscar producto: código, barras, nombre o principio activo…" value="${esc(f.buscar)}" aria-label="Buscar producto"></label>`}
           <div class="kx-nav"><button type="button" class="boton secundario-sm" data-mover="-1" title="Producto anterior"><i class="ti ti-chevron-up" aria-hidden="true"></i> Subir</button><button type="button" class="boton secundario-sm" data-mover="1" title="Producto siguiente"><i class="ti ti-chevron-down" aria-hidden="true"></i> Bajar</button></div>
-          <label class="campo kx-bod"><span>Bodega</span><select data-bodega ${f.todas ? 'disabled' : ''}>${bodegas.map((b) => `<option value="${b.id}" ${String(b.id) === f.bodega ? 'selected' : ''}>${b.codigo} · ${esc(b.nombre)}</option>`).join('')}</select></label>
+          <label class="campo kx-bod"><span>Bodega</span><select data-bodega ${f.todas && !np ? 'disabled' : ''}>${np && bodegas.length > 1 ? `<option value="" ${f.todas ? 'selected' : ''}>Todas las bodegas</option>` : ''}${bodegas.map((b) => `<option value="${b.id}" ${String(b.id) === f.bodega && !(np && f.todas) ? 'selected' : ''}>${b.codigo} · ${esc(b.nombre)}</option>`).join('')}</select></label>
           ${np ? '' : `
           <div class="kx-radios"><label><input type="radio" name="kx-todas" value="0" ${f.todas ? '' : 'checked'}> Bodega seleccionada</label><label><input type="radio" name="kx-todas" value="1" ${f.todas ? 'checked' : ''}> Todas las bodegas</label></div>
           <label class="campo"><span>Fecha inicial</span><input type="date" data-f="desde" value="${f.desde}" max="${f.hasta}"></label>
@@ -179,6 +180,14 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
           <div class="kx-imp"><select data-formato aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select><button type="button" class="boton primario-sm" data-accion="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></div>`}
         </section>`;
     }
+    // ---------- Detalle: del movimiento a su documento, y de cada saldo a sus movimientos ----------
+    // En el kardex sin costos no se abre el documento: enseñaría los costos que esa pantalla no muestra.
+    const detDoc = (m) => (conCostos ? window.INVENTARIO_REPORTES?.detMov(m.id) : null);
+    const detMovs = (titulo, ms, ini = 0, sg = 1) => () => { const c = window.DETALLE.col, xs = [...ms].reverse(), p = prod(sel);
+      const filas = xs.map((m) => ({ valores: [fmt.fechaDia(m.fecha), m.nombre, String(m.interno ?? ''), m.fisico, bodega(m.bodega_id)?.nombre || '', m.lote, m.c * sg], det: detDoc(m) }));
+      if (ini) filas.unshift({ valores: ['', `Saldo al ${fmt.fechaDia(f.desde)}`, '', '', '', '', ini], tipo: 'nota' });
+      return { titulo, sub: p ? `${p.codigo_producto || p.codigo} · ${p.nombre}` : '', columnas: [c('Fecha'), c('Movimiento'), c('Docto. interno'), c('Docto. físico'), c('Bodega'), c('Lote'), c('Cantidad', 'numero')], filas,
+        total: [`Total (${xs.length})`, '', '', '', '', '', ini + xs.reduce((t, m) => t + m.c * sg, 0)] }; };
     function pintarMovs() {
       const caja = ctx.pDet.querySelector('[data-movs]');
       if (!caja) return;
@@ -187,26 +196,26 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
       const todas = f.todas || !f.bodega;
       const ent = movs.reduce((t, m) => t + (m.c > 0 ? m.c : 0), 0), sal = movs.reduce((t, m) => t + (m.c < 0 ? -m.c : 0), 0);
       const ult = movs[0];
-      const n = movs.length;
+      const n = movs.length, A = window.DETALLE.attr, dEx = A(n ? detMovs('Existencia', movs, inicial) : null);
       caja.innerHTML = `
         <div class="kx-resumen">${p ? `<b class="kx-res-prod" title="${esc(p.nombre)}">${esc(p.codigo_producto || String(p.codigo))} · ${esc(p.nombre)}</b>
-          <span>Entradas <b class="kx-ent">${cant(ent)}</b></span><span>Salidas <b class="kx-sal">${cant(sal)}</b></span><span>Existencia <b>${cant(ult ? ult.total : inicial)}</b></span>
+          <span${A(ent ? detMovs('Entradas', movs.filter((m) => m.c > 0)) : null)}>Entradas <b class="kx-ent">${cant(ent)}</b></span><span${A(sal ? detMovs('Salidas', movs.filter((m) => m.c < 0), 0, -1) : null)}>Salidas <b class="kx-sal">${cant(sal)}</b></span><span${dEx}>Existencia <b>${cant(ult ? ult.total : inicial)}</b></span>
           ${np || !conCostos ? '' : `<span>Costo promedio <b>Q ${fmt.monto(ult?.prom || 0)}</b></span><span>Costo total <b>Q ${fmt.monto(ult?.valorTotal || 0)}</b></span>`}
           <span class="tk-tenue">${todas ? 'Todas las bodegas' : esc(bodega(Number(f.bodega))?.nombre || '')}</span>` : '<span class="tk-tenue">Elige un producto.</span>'}</div>
         <div class="pc-lineas kx-tabla"><table>
           ${np ? `<thead><tr><th class="pc-n">#</th><th class="num">Mov.</th><th>Movimiento</th><th class="num"># Interno dcto.</th><th>Docto. físico</th><th>Fecha movto.</th>${todas ? '<th>Bodega</th>' : ''}<th>Serie</th><th class="num">Cantidad</th><th class="num">Existencia serie</th><th class="num">Exist. total</th></tr></thead>
-            <tbody>${movs.map((m, i) => `<tr><td class="pc-n">${n - i}</td><td class="num tk-tenue">${m.tipo}</td><td><span class="kx-origen kx-${m.c > 0 ? 'e' : 's'}">${esc(m.nombre)}</span></td><td class="num">${m.interno}</td><td>${esc(m.fisico)}</td><td>${esc(fechaHora(m.fecha, m.creado_en))}</td>
+            <tbody>${movs.map((m, i) => `<tr${A(detDoc(m))}><td class="pc-n">${n - i}</td><td class="num tk-tenue">${m.tipo}</td><td><span class="kx-origen kx-${m.c > 0 ? 'e' : 's'}">${esc(m.nombre)}</span></td><td class="num">${m.interno}</td><td>${esc(m.fisico)}</td><td>${esc(fechaHora(m.fecha, m.creado_en))}</td>
               ${todas ? `<td>${esc(bodega(m.bodega_id)?.nombre || '')}</td>` : ''}<td>${esc(m.lote)}</td><td class="num ${m.c < 0 ? 'pc-rojo' : ''}">${cant(m.c)}</td><td class="num kx-col-lote">${cant(m.exLote)}</td><td class="num kx-col-total">${cant(m.total)}</td></tr>`).join('')
               || `<tr><td colspan="11" class="tk-vacio">${p ? `El producto no tiene entradas ni salidas.${sondeo ? `<br><small class="tk-tenue">${esc(sondeo)}</small>` : ''}` : ''}</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="${todas ? 8 : 7}">${n} movimiento(s)</td><td class="num">${cant(ent - sal)}</td><td></td><td class="num">${cant(ult ? ult.total : 0)}</td></tr></tfoot>`
+            <tfoot><tr${dEx}><td colspan="${todas ? 8 : 7}">${n} movimiento(s)</td><td class="num">${cant(ent - sal)}</td><td></td><td class="num">${cant(ult ? ult.total : 0)}</td></tr></tfoot>`
           : `<thead><tr><th class="pc-n">#</th><th class="num">Mov.</th><th>Movimiento</th><th class="num">Docto. interno</th><th>Fecha movto.</th><th>Docto. físico</th>${todas ? '<th>Bodega</th>' : ''}<th>Fabricación</th><th>Vencimiento</th><th>Lote</th><th class="num">Cant. ingreso</th><th class="num">Cant. salida</th><th class="num">Exist. lote</th><th class="num">Exist. producto</th>${conCostos ? '<th class="num">Costo unitario</th><th class="num">Costo movimiento</th><th class="num">Costo promedio</th><th class="num">Costo total</th>' : ''}</tr></thead>
-            <tbody>${movs.map((m, i) => `<tr><td class="pc-n">${n - i}</td><td class="num tk-tenue">${m.tipo}</td><td><span class="kx-origen kx-${m.c > 0 ? 'e' : 's'}">${esc(m.nombre)}</span></td><td class="num">${m.interno}</td><td>${esc(fechaHora(m.fecha, m.creado_en))}</td><td class="kx-fis" title="${esc(m.fisico)}">${esc(m.fisico)}</td>
+            <tbody>${movs.map((m, i) => `<tr${A(detDoc(m))}><td class="pc-n">${n - i}</td><td class="num tk-tenue">${m.tipo}</td><td><span class="kx-origen kx-${m.c > 0 ? 'e' : 's'}">${esc(m.nombre)}</span></td><td class="num">${m.interno}</td><td>${esc(fechaHora(m.fecha, m.creado_en))}</td><td class="kx-fis" title="${esc(m.fisico)}">${esc(m.fisico)}</td>
               ${todas ? `<td>${esc(bodega(m.bodega_id)?.nombre || '')}</td>` : ''}<td>${esc(fmt.fechaDia(m.fabricacion))}</td><td class="${m.fecha_vencimiento && m.fecha_vencimiento < fmt.hoy() ? 'pc-rojo' : ''}">${esc(fmt.fechaDia(m.fecha_vencimiento))}</td><td>${esc(m.lote)}</td>
               <td class="num kx-col-ent">${m.c > 0 ? cant(m.c) : ''}</td><td class="num kx-col-ent pc-rojo">${m.c < 0 ? cant(m.c) : ''}</td><td class="num">${cant(m.exLote)}</td><td class="num kx-col-total">${cant(m.total)}</td>
               ${conCostos ? `<td class="num kx-col-costo">${fmt.monto(m.costo)}</td><td class="num kx-col-costo">${fmt.monto(m.c * m.costo)}</td><td class="num kx-col-costo">${fmt.monto(m.prom)}</td><td class="num kx-col-costo">${fmt.monto(m.valorTotal)}</td>` : ''}</tr>`).join('')}
               ${f.desde && p ? `<tr class="kx-ini"><td colspan="${todas ? 13 : 12}">Saldo al ${esc(fmt.fechaDia(f.desde))} (antes de la fecha inicial)</td><td class="num">${cant(inicial)}</td>${conCostos ? '<td colspan="4"></td>' : ''}</tr>` : ''}
               ${!movs.length ? `<tr><td colspan="18" class="tk-vacio">${p ? `Sin entradas ni salidas en el periodo.${sondeo ? `<br><small class="tk-tenue">${esc(sondeo)}</small>` : ''}` : ''}</td></tr>` : ''}</tbody>
-            <tfoot><tr><td colspan="${todas ? 10 : 9}">${n} movimiento(s)</td><td class="num">${cant(ent)}</td><td class="num">${cant(-sal)}</td><td></td><td class="num">${cant(ult ? ult.total : inicial)}</td>${conCostos ? `<td colspan="2"></td><td class="num">${fmt.monto(ult?.prom || 0)}</td><td class="num">${fmt.monto(ult?.valorTotal || 0)}</td>` : ''}</tr></tfoot>`}
+            <tfoot><tr${dEx}><td colspan="${todas ? 10 : 9}">${n} movimiento(s)</td><td class="num">${cant(ent)}</td><td class="num">${cant(-sal)}</td><td></td><td class="num">${cant(ult ? ult.total : inicial)}</td>${conCostos ? `<td colspan="2"></td><td class="num">${fmt.monto(ult?.prom || 0)}</td><td class="num">${fmt.monto(ult?.valorTotal || 0)}</td>` : ''}</tr></tfoot>`}
         </table></div>`;
     }
 
@@ -261,7 +270,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
     cont.addEventListener('change', (e) => {
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') return cargarLocalidad();
-      if (e.target.matches('[data-bodega]')) { f.bodega = e.target.value; refrescarProductos(); return consultar(); }
+      if (e.target.matches('[data-bodega]')) { if (noPerecedero()) f.todas = !e.target.value; f.bodega = e.target.value || f.bodega; refrescarProductos(); return consultar(); }
       if (e.target.name === 'kx-todas') { f.todas = e.target.value === '1'; ctx.pDet.querySelector('[data-bodega]').disabled = f.todas; refrescarProductos(); return consultar(); }
       if (e.target.matches('[data-inactivos]')) { f.inactivos = e.target.checked; return refrescarProductos(); }
       if (e.target.matches('[data-formato]')) { f.formato = e.target.value; return; }
@@ -392,6 +401,20 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
       return { cant, total, desc, bonif, prom: cant ? total / cant : 0, neto: cant ? (total - bonif - notas) / cant : 0,
         ultimo: compras[0]?.unit || 0, min: unit.length ? Math.min(...unit) : 0, max: unit.length ? Math.max(...unit) : 0 };
     }
+    // ---------- Detalle: las compras que forman el promedio, sus descuentos y bonificaciones, y las notas ----------
+    const detCompras = (titulo, nota = '') => () => { const c = window.DETALLE.col, k = calculo(), p = prod(sel);
+      return { titulo, nota, sub: `${p ? `${p.codigo_producto || p.codigo} · ${p.nombre} · ` : ''}Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`,
+        columnas: [c('Compra'), c('Fecha'), c('Proveedor'), c('Cantidad', 'numero'), c('Descuento', 'monto'), c('Bonificación', 'monto'), c('Valor Q', 'monto'), c('Costo unitario', 'monto')],
+        filas: compras.map((x) => ({ valores: [String(x.c.numero), fmt.fechaDia(x.c.fecha_documento), x.c.proveedor_nombre || '', x.cant, r2(x.desc), r2(x.bonif), r2(x.total), r2(x.unit)], det: window.DETALLE.doc.compra(x.c.id) })),
+        total: [`Total (${compras.length})`, '', '', k.cant, r2(k.desc), r2(k.bonif), r2(k.total), r2(k.prom)] }; };
+    const detNotas = async () => { const c = window.DETALLE.col;
+      const { data, error } = await window.UI.todo(sb.from('nota_compra_lineas').select('id, cantidad, total, notas_compra!inner(id, numero, serie, documento, tipo, estado, fecha, proveedor_nombre, moneda_id, tipo_cambio, localidad_id)').eq('producto_id', sel)
+        .eq('notas_compra.localidad_id', ctx.sel.loc).eq('notas_compra.estado', 'OPERADA').eq('notas_compra.tipo', 'NOTA DE CRÉDITO').gte('notas_compra.fecha', f.desde).lte('notas_compra.fecha', f.hasta).order('id'));
+      if (error) throw error;
+      const v = (l) => Number(l.total) * aBase(l.notas_compra);
+      return { titulo: 'Notas crédito', columnas: [c('Nota'), c('Fecha'), c('Documento'), c('Proveedor'), c('Cantidad', 'numero'), c('Valor Q', 'monto')], filas: (data || []).map((l) => { const n = l.notas_compra;
+        return { valores: [String(n.numero), fmt.fechaDia(n.fecha), [n.serie, n.documento].filter(Boolean).join('-'), n.proveedor_nombre || '', Number(l.cantidad), r2(v(l))], det: window.INVENTARIO_REPORTES?.detNotaCompra(n.id) }; }),
+        total: [`Total (${(data || []).length})`, '', '', '', (data || []).reduce((t, l) => t + Number(l.cantidad), 0), r2((data || []).reduce((t, l) => t + v(l), 0))] }; };
     function pintarCompras() {
       const caja = ctx.pDet.querySelector('[data-compras]');
       if (!caja) return;
@@ -401,25 +424,26 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
       const dif = cat && k.prom ? (k.prom - cat) / cat * 100 : null;
       // Barra entre el mínimo y el máximo: se ven las diferencias de precio entre compras.
       const barra = (v) => (k.max === k.min ? 100 : Math.round(25 + 75 * (v - k.min) / (k.max - k.min)));
+      const A = window.DETALLE.attr, dC = (t, nota) => A(compras.length ? detCompras(t, nota) : null);
       caja.innerHTML = `
         <div class="ac-compras">
-          <div class="kx-resumen">${p ? `<b>${esc(p.codigo_producto || String(p.codigo))} · ${esc(p.nombre)}</b><span>${compras.length} compra(s)</span><span>Cantidad <b>${cant(k.cant)}</b></span><span>Comprado <b>Q ${fmt.monto(k.total)}</b></span>` : '<span class="tk-tenue">Elige un producto.</span>'}</div>
+          <div class="kx-resumen">${p ? `<b>${esc(p.codigo_producto || String(p.codigo))} · ${esc(p.nombre)}</b><span>${compras.length} compra(s)</span><span${dC('Compras del producto')}>Cantidad <b>${cant(k.cant)}</b></span><span${dC('Compras del producto')}>Comprado <b>Q ${fmt.monto(k.total)}</b></span>` : '<span class="tk-tenue">Elige un producto.</span>'}</div>
           <div class="pc-lineas kx-tabla"><table>
             <thead><tr><th class="num">Compra</th><th>Documento</th><th>Fecha docto.</th><th class="num">Prov.</th><th>Proveedor</th><th class="num">Cantidad</th><th class="num">Descuento</th><th class="num">Costo unitario</th><th class="ac-graf">Comparativo</th></tr></thead>
-            <tbody>${compras.map((x) => `<tr><td class="num fuerte">${x.c.numero}</td><td>${esc([x.c.serie, x.c.documento].filter(Boolean).join('-'))}</td><td>${esc(fmt.fechaDia(x.c.fecha_documento))}</td><td class="num">${esc(x.c.proveedor_codigo || '')}</td>
+            <tbody>${compras.map((x) => `<tr${A(window.DETALLE.doc.compra(x.c.id))}><td class="num fuerte">${x.c.numero}</td><td>${esc([x.c.serie, x.c.documento].filter(Boolean).join('-'))}</td><td>${esc(fmt.fechaDia(x.c.fecha_documento))}</td><td class="num">${esc(x.c.proveedor_codigo || '')}</td>
               <td class="cx-nombre" title="${esc(x.c.proveedor_nombre || '')}">${esc(x.c.proveedor_nombre || '')}</td><td class="num">${cant(x.cant)}</td><td class="num tk-tenue">${x.desc ? fmt.monto(x.desc) : ''}</td>
               <td class="num fuerte ${x.unit === k.min && compras.length > 1 ? 'kx-ent' : x.unit === k.max && compras.length > 1 ? 'kx-sal' : ''}">${fmt.monto(x.unit)}</td>
               <td class="ac-graf"><span class="ac-barra" style="width:${barra(x.unit)}%"></span></td></tr>`).join('')
               || `<tr><td colspan="9" class="tk-vacio"><i class="ti ti-shopping-cart" aria-hidden="true"></i>${p ? 'El producto no tiene compras en el periodo.' : ''}</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="5" class="num">Promedio compras</td><td class="num">${cant(k.cant)}</td><td class="num">${fmt.monto(k.desc)}</td><td class="num">${fmt.monto(k.prom)}</td><td></td></tr></tfoot>
+            <tfoot><tr${dC('Promedio compras')}><td colspan="5" class="num">Promedio compras</td><td class="num">${cant(k.cant)}</td><td class="num">${fmt.monto(k.desc)}</td><td class="num">${fmt.monto(k.prom)}</td><td></td></tr></tfoot>
           </table></div>
         </div>
         <aside class="ac-lado">
-          <div class="ac-dato"><span>Descuentos</span><b>${fmt.monto(k.desc)}</b></div>
-          <div class="ac-dato"><span>Bonificaciones</span><b>${fmt.monto(k.bonif)}</b><small>de la compra, en proporción</small></div>
-          <div class="ac-dato"><span>Notas crédito</span><b>${fmt.monto(notas)}</b><small>operadas en el periodo</small></div>
-          <div class="ac-dato ac-prom"><span>Promedio compras</span><b>Q ${fmt.monto(k.prom)}</b></div>
-          <div class="ac-dato"><span>Costo neto promedio</span><b>Q ${fmt.monto(k.neto)}</b><small>menos bonificaciones y notas</small></div>
+          <div class="ac-dato"${k.desc ? dC('Descuentos') : ''}><span>Descuentos</span><b>${fmt.monto(k.desc)}</b></div>
+          <div class="ac-dato"${k.bonif ? dC('Bonificaciones') : ''}><span>Bonificaciones</span><b>${fmt.monto(k.bonif)}</b><small>de la compra, en proporción</small></div>
+          <div class="ac-dato"${A(notas ? detNotas : null)}><span>Notas crédito</span><b>${fmt.monto(notas)}</b><small>operadas en el periodo</small></div>
+          <div class="ac-dato ac-prom"${dC('Promedio compras')}><span>Promedio compras</span><b>Q ${fmt.monto(k.prom)}</b></div>
+          <div class="ac-dato"${dC('Costo neto promedio', `(Comprado ${fmt.monto(k.total)} − bonificaciones ${fmt.monto(k.bonif)} − notas de crédito ${fmt.monto(notas)}) ÷ ${cant(k.cant)} = ${fmt.monto(k.neto)}`)}><span>Costo neto promedio</span><b>Q ${fmt.monto(k.neto)}</b><small>menos bonificaciones y notas</small></div>
           <div class="ac-mini"><div><span>Último</span><b>${fmt.monto(k.ultimo)}</b></div><div><span>Mínimo</span><b class="kx-ent">${fmt.monto(k.min)}</b></div><div><span>Máximo</span><b class="kx-sal">${fmt.monto(k.max)}</b></div></div>
           <div class="ac-dato"><span>Precio costo catálogo</span><b>${cat ? `Q ${fmt.monto(cat)}` : '—'}</b>${dif !== null ? `<small class="${Math.abs(dif) > 5 ? 'pc-rojo' : ''}">Promedio ${dif >= 0 ? '+' : ''}${dif.toFixed(1)} % vs. catálogo</small>` : ''}</div>
         </aside>`;

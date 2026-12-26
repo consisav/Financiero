@@ -132,14 +132,17 @@
     function pintarMaestro() {
       const filas = visibles();
       const vivas = filas.filter((x) => x.estado !== 'ANULADA');
+      // Detalle de los totales: las notas que los integran y cada una a sus productos.
+      const ver = (titulo, xs) => window.DETALLE.attr(xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs, det: (x) => window.DETALLE.doc.notaVenta(x.id),
+        cols: [['Nota', 'texto', nombre], ['Fecha', 'texto', (x) => fmt.fechaDia(diaLocal(x.fecha_emision))], ['Cliente', 'texto', (x) => x.nombre || ''], ['Factura', 'texto', (x) => nombreFac(facturas.get(x.factura_id))], ['Ajuste', 'texto', (x) => x.tipo_ajuste || ''], ['Valor', 'monto', (x) => Number(x.valor || 0)]] }) : null);
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>${esc(tipoF()[1])} <small>${filas.length}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>Q ${fmt.monto(vivas.reduce((t, x) => t + Number(x.valor || 0), 0))}</b> vigentes (${vivas.length})</span>
-            <span class="ta-total"><b>${filas.length - vivas.length}</b> anuladas</span>
-            <span class="ta-total"><b>${vivas.filter((x) => x.tipo_ajuste === 'DEVOLUCIÓN').length}</b> devoluciones</span>
-            <span class="ta-total sin"><b>${vivas.filter((x) => x.estado === 'EMITIDA').length}</b> sin certificar</span>
+            <span class="ta-total"${ver('Notas vigentes', vivas)}><b>Q ${fmt.monto(vivas.reduce((t, x) => t + Number(x.valor || 0), 0))}</b> vigentes (${vivas.length})</span>
+            <span class="ta-total"${ver('Notas anuladas', filas.filter((x) => x.estado === 'ANULADA'))}><b>${filas.length - vivas.length}</b> anuladas</span>
+            <span class="ta-total"${ver('Notas por devolución', vivas.filter((x) => x.tipo_ajuste === 'DEVOLUCIÓN'))}><b>${vivas.filter((x) => x.tipo_ajuste === 'DEVOLUCIÓN').length}</b> devoluciones</span>
+            <span class="ta-total sin"${ver('Notas sin certificar', vivas.filter((x) => x.estado === 'EMITIDA'))}><b>${vivas.filter((x) => x.estado === 'EMITIDA').length}</b> sin certificar</span>
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Número, serie, DTE, cliente, factura…" value="${esc(f.buscar)}" aria-label="Buscar notas"></label>
         </header>

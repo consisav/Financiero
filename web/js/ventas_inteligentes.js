@@ -756,6 +756,10 @@
     function pintar() {
       const porEstado = ESTADOS.map(([k, t, ic]) => { const xs = ventas.filter((v) => v.estado === k); return { k, t, ic, n: xs.length, total: xs.reduce((s, v) => s + Number(v.total), 0) }; });
       const vivas = ventas.filter((v) => v.estado !== 'ELIMINADA');
+      // Detalle del total de la lista: sus ventas y, de cada una, sus productos.
+      const lineasDe = (v) => async () => { const { data, error } = await sb.from('venta_inteligente_lineas').select('*').eq('venta_id', v.id).order('linea'); if (error) throw error;
+        return window.DET_COMERCIAL.lista({ titulo: `Venta No. ${v.numero}`, sub: `${fmt.fechaDia(v.fecha)} · ${v.nombre}`, xs: data || [], cols: [['Código', 'texto', (l) => l.producto_codigo || ''], ['Producto', 'texto', (l) => l.descripcion], ['Cantidad', 'numero', (l) => Number(l.cantidad)], ['Precio', 'monto', (l) => Number(l.precio), false], ['Total', 'monto', (l) => Number(l.total)]] })(); };
+      const dVentas = ventas.length ? window.DET_COMERCIAL.lista({ titulo: 'Ventas de la consulta', sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs: ventas, det: lineasDe, cols: [['No.', 'texto', (v) => String(v.numero)], ['Fecha', 'texto', (v) => fmt.fechaDia(v.fecha)], ['Cliente', 'texto', (v) => v.nombre], ['Estado', 'texto', (v) => etqEstado(v.estado)], ['Total', 'monto', (v) => Number(v.total)]] }) : null;
       ctx.pDet.innerHTML = `
         <div class="vic">
           <div class="vic-kpis">
@@ -769,7 +773,7 @@
               <td class="num">${v.venta_inteligente_lineas?.[0]?.count ?? ''}</td><td class="num">${fmt.monto(v.total)}</td><td><span class="vi-est ${claseEstado(v.estado)}">${esc(etqEstado(v.estado))}</span></td><td>${esc(factTxt(v))}</td><td>${esc(v.creado_por_nombre || '')}</td>
               <td class="vic-acc">${['FACTURADA', 'ELIMINADA'].includes(v.estado) ? '' : `<button type="button" class="icono-boton" data-modificar="${v.id}" title="Modificar la venta" aria-label="Modificar la venta ${v.numero}"><i class="ti ti-pencil" aria-hidden="true"></i></button><button type="button" class="icono-boton vic-eli" data-eliminar="${v.id}" title="Eliminar la venta" aria-label="Eliminar la venta ${v.numero}"><i class="ti ti-trash" aria-hidden="true"></i></button>`}</td></tr>`).join('')
               || '<tr><td colspan="10" class="tk-vacio"><i class="ti ti-file-search" aria-hidden="true"></i>Sin ventas con esos parámetros.</td></tr>'}</tbody>
-            ${ventas.length ? `<tfoot><tr><td colspan="5">${ventas.length} venta(s)</td><td class="num">${fmt.monto(ventas.reduce((s, v) => s + Number(v.total), 0))}</td><td colspan="4"></td></tr></tfoot>` : ''}
+            ${ventas.length ? `<tfoot><tr${window.DETALLE.attr(dVentas)}><td colspan="5">${ventas.length} venta(s)</td><td class="num">${fmt.monto(ventas.reduce((s, v) => s + Number(v.total), 0))}</td><td colspan="4"></td></tr></tfoot>` : ''}
           </table></div>
           ${sel ? `<section class="vic-det">
             <div class="vic-det-cab"><div><b>Venta No. ${sel.numero} · ${esc(sel.nombre)}</b><small>${esc(fmt.fechaDia(sel.fecha))} · <span class="vi-est ${claseEstado(sel.estado)}">${esc(etqEstado(sel.estado))}</span>${sel.motivo_eliminacion ? ` · ${esc(sel.motivo_eliminacion)}` : ''}</small></div>

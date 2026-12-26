@@ -14,7 +14,7 @@
   const r4 = (n) => Math.round((Number(n) || 0) * 10000) / 10000;
   const cant = (n) => Number(n || 0).toLocaleString('es-GT', { maximumFractionDigits: 4 });
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
-  const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const diaLocal = (v) => (!v ? '' : /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : new Date(v).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }));
   const sumarDias = (d, n) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() + Number(n || 0)); return x.toLocaleDateString('en-CA'); };
   const diasEntre = (a, b) => Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 864e5);
@@ -122,7 +122,7 @@
       }
       let ids = null;
       if (f.producto) ids = new Set((await leerTodo(() => L.lineas(sb, loc, '2000-01-01', al, Number(f.producto)))).map((l) => L.deLinea(l).id));
-      return { regs: docs.filter((x) => x.saldo > 0.004 && (!ids || ids.has(x.d.id))).map(({ d, saldo }) => { const kk = k(d); const n = L.norm(d, kk); const dias = n.vence ? diasEntre(n.vence, al) : 0; return { ...n, saldo: saldo * kk, dias }; }) };
+      return { regs: docs.filter((x) => x.saldo > 0.004 && (!ids || ids.has(x.d.id))).map(({ d, saldo }) => { const kk = k(d); const n = L.norm(d, kk); const dias = n.vence ? diasEntre(n.vence, al) : 0; return { ...n, k: kk, saldo: saldo * kk, dias }; }) };
     }
 
     const parametros = (extra = []) => [`Empresa: ${empresa()}`, conPeriodo ? (historia() ? `Toda la historia${f.inicioHist ? ` (del ${fmt.fechaDia(f.inicioHist)})` : ''} al ${fmt.fechaDia(f.fecha)}` : `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.fecha)}`) : `Saldo al ${fmt.fechaDia(f.fecha)}`,
@@ -146,7 +146,14 @@
       const colsDet = [col('Fecha', 'texto', 11), col('Documento', 'texto', 20), col(L.tercero, 'texto', 40), col('NIT', 'texto', 13), ...(conProd ? [col('Cantidad', 'numero', 11), col('Precio prom.', 'monto', 13)] : L.conIva ? [col('IVA Q', 'monto', 13)] : []), col('Valor Q', 'monto', 15)];
       const filaDet = (x) => ({ valores: [fmt.fechaDia(x.fecha), x.doc, x.tNom, x.nit, ...(conProd ? [r4(x.cantidad), r2(x.precio)] : L.conIva ? [r2(x.iva)] : []), r2(x.valor)] });
       const subDet = (t, xs) => ({ valores: [t, '', '', '', ...(conProd ? [r4(suma(xs, 'cantidad')), ''] : L.conIva ? [r2(suma(xs, 'iva'))] : []), r2(suma(xs, 'valor'))], tipo: 'subtotal' });
-      const kpisBase = [[L.doc, nDocs], [`Total ${L.verbo.toLowerCase()}`, `Q ${fmt.monto(total)}`, 'ec-fin'], ...(conProd ? [['Cantidad', cant(suma(regs, 'cantidad'))]] : L.conIva ? [['IVA', `Q ${fmt.monto(suma(regs, 'iva'))}`]] : []), ['Promedio por documento', `Q ${fmt.monto(nDocs ? total / nDocs : 0)}`]];
+      // Detalle de los valores: los documentos (o las líneas del producto) que los integran, y cada uno a su documento.
+      const D = window.DET_COMERCIAL, sub = parametros()[1], docDe = (x) => window.DETALLE.doc[R.lado === 'VENTAS' ? 'venta' : 'compra'](x.id);
+      const colsD = [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Documento', 'texto', (x) => x.doc], [L.tercero, 'texto', (x) => x.tNom], ...(conProd ? [['Cantidad', 'numero', (x) => r4(x.cantidad), true], ['Precio prom.', 'monto', (x) => x.precio, false]] : L.conIva ? [['IVA Q', 'monto', (x) => x.iva]] : []), ['Valor Q', 'monto', (x) => x.valor]];
+      const dDocs = (titulo, xs) => (xs.length ? D.lista({ titulo, sub, xs, cols: colsD, det: docDe }) : null);
+      const dTer = (xs, campo, det) => D.lista({ titulo: L.terceros, sub, xs, det, cols: [['Código', 'texto', (t) => String(t.cod ?? '')], [L.tercero, 'texto', (t) => t.nom], [L.doc, 'numero', (t) => new Set(t.xs.map((x) => x.id)).size, true], [campo === 'saldo' ? 'Saldo Q' : 'Valor Q', 'monto', (t) => t[campo]]] });
+      const nomTer = (t) => `${t.cod ? `${t.cod} · ` : ''}${t.nom}`;
+      const dTodo = dDocs(R.titulo, regs), dClientes = () => dTer(porTer, 'valor', (t) => dDocs(nomTer(t), t.xs))();
+      const kpisBase = [[L.doc, nDocs, '', dTodo], [`Total ${L.verbo.toLowerCase()}`, `Q ${fmt.monto(total)}`, 'ec-fin', dTodo], ...(conProd ? [['Cantidad', cant(suma(regs, 'cantidad')), '', dTodo]] : L.conIva ? [['IVA', `Q ${fmt.monto(suma(regs, 'iva'))}`, '', dTodo]] : []), ['Promedio por documento', `Q ${fmt.monto(nDocs ? total / nDocs : 0)}`]];
       const porMes = agrupar(regs, mesDe), ms = meses();
       const grafMeses = () => G().columnas(`${L.verbo} por mes (Q)`, ms.map((m) => MES[Number(m.slice(5, 7)) - 1].slice(0, 3) + (ms.length > 12 ? ` ${m.slice(2, 4)}` : '')), [{ nombre: L.verbo, color: G().COLORES.AZUL, valores: ms.map((m) => suma(porMes.get(m) || [], 'valor')) }], (v) => fmt.monto(v).replace(/\.00$/, ''));
       const porTer = ordenarTerceros([...agrupar(regs, (x) => x.tId)].map(([, xs]) => ({ cod: xs[0].tCod, nom: xs[0].tNom, nit: xs[0].nit, xs, valor: suma(xs, 'valor') })), f.ordenTer || 'valor:desc');
@@ -155,26 +162,26 @@
       if (R.tipo === 'PERIODO') {
         if (det) {
           const filas = [];
-          ms.forEach((m) => { const xs = porMes.get(m); if (!xs) return; filas.push({ valores: [mesTxt(m)], tipo: 'grupo', combinar: true }); xs.forEach((x) => filas.push(filaDet(x))); filas.push(subDet(`Total ${mesTxt(m)} (${xs.length})`, xs)); });
-          filas.push({ ...subDet(`Total del período (${regs.length})`, regs), tipo: 'total' });
+          ms.forEach((m) => { const xs = porMes.get(m); if (!xs) return; filas.push({ valores: [mesTxt(m)], tipo: 'grupo', combinar: true }); xs.forEach((x) => filas.push({ ...filaDet(x), det: docDe(x) })); filas.push({ ...subDet(`Total ${mesTxt(m)} (${xs.length})`, xs), det: dDocs(mesTxt(m), xs) }); });
+          filas.push({ ...subDet(`Total del período (${regs.length})`, regs), tipo: 'total', det: dTodo });
           return { ...base, parametros: parametros(['Detallado']), columnas: colsDet, filas, n: regs.length, kpis: kpisBase, graficas: [grafMeses()] };
         }
         const filas = ms.map((m) => { const xs = porMes.get(m) || []; const v = suma(xs, 'valor');
-          return { valores: [mesTxt(m), new Set(xs.map((x) => x.id)).size, ...(conProd ? [r4(suma(xs, 'cantidad'))] : L.conIva ? [r2(suma(xs, 'iva'))] : []), r2(v), total ? v / total : 0] }; });
-        filas.push({ valores: ['Total del período', nDocs, ...(conProd ? [r4(suma(regs, 'cantidad'))] : L.conIva ? [r2(suma(regs, 'iva'))] : []), r2(total), total ? 1 : 0], tipo: 'total' });
+          return { valores: [mesTxt(m), new Set(xs.map((x) => x.id)).size, ...(conProd ? [r4(suma(xs, 'cantidad'))] : L.conIva ? [r2(suma(xs, 'iva'))] : []), r2(v), total ? v / total : 0], det: dDocs(mesTxt(m), xs) }; });
+        filas.push({ valores: ['Total del período', nDocs, ...(conProd ? [r4(suma(regs, 'cantidad'))] : L.conIva ? [r2(suma(regs, 'iva'))] : []), r2(total), total ? 1 : 0], tipo: 'total', det: dTodo });
         return { ...base, parametros: parametros(['Resumido por mes']), n: regs.length, kpis: kpisBase, graficas: [grafMeses()], filas,
           columnas: [col('Mes', 'texto', 20), col(L.doc, 'entero', 11), ...(conProd ? [col('Cantidad', 'numero', 12)] : L.conIva ? [col('IVA Q', 'monto', 14)] : []), col('Valor Q', 'monto', 16), col('% del total', 'porcentaje', 11)] };
       }
       if (R.tipo === 'TERCERO') {
         if (det) {
           const filas = [];
-          porTer.forEach((t) => { filas.push({ valores: [`${t.cod ? `${t.cod} · ` : ''}${t.nom}${t.nit ? ` · NIT ${t.nit}` : ''}`], tipo: 'grupo', combinar: true }); [...t.xs].sort((x1, x2) => x2.fecha.localeCompare(x1.fecha) || String(x2.doc).localeCompare(String(x1.doc))).forEach((x) => filas.push(filaDet(x))); filas.push(subDet(`Total ${L.tercero.toLowerCase()} (${t.xs.length})`, t.xs)); });
-          filas.push({ ...subDet(`Total general (${regs.length})`, regs), tipo: 'total' });
-          return { ...base, parametros: parametros(['Detallado']), columnas: colsDet, filas, n: regs.length, kpis: [[L.terceros, porTer.length], ...kpisBase], graficas: [grafTer()] };
+          porTer.forEach((t) => { filas.push({ valores: [`${t.cod ? `${t.cod} · ` : ''}${t.nom}${t.nit ? ` · NIT ${t.nit}` : ''}`], tipo: 'grupo', combinar: true }); [...t.xs].sort((x1, x2) => x2.fecha.localeCompare(x1.fecha) || String(x2.doc).localeCompare(String(x1.doc))).forEach((x) => filas.push({ ...filaDet(x), det: docDe(x) })); filas.push({ ...subDet(`Total ${L.tercero.toLowerCase()} (${t.xs.length})`, t.xs), det: dDocs(nomTer(t), t.xs) }); });
+          filas.push({ ...subDet(`Total general (${regs.length})`, regs), tipo: 'total', det: dTodo });
+          return { ...base, parametros: parametros(['Detallado']), columnas: colsDet, filas, n: regs.length, kpis: [[L.terceros, porTer.length, '', dClientes], ...kpisBase], graficas: [grafTer()] };
         }
-        const filas = porTer.map((t) => ({ valores: [String(t.cod ?? ''), t.nom, t.nit, new Set(t.xs.map((x) => x.id)).size, ...(conProd ? [r4(suma(t.xs, 'cantidad'))] : []), r2(t.valor), total ? t.valor / total : 0] }));
-        filas.push({ valores: [`Total (${porTer.length} ${L.terceros.toLowerCase()})`, '', '', nDocs, ...(conProd ? [r4(suma(regs, 'cantidad'))] : []), r2(total), total ? 1 : 0], tipo: 'total' });
-        return { ...base, parametros: parametros(['Resumido por ' + L.tercero.toLowerCase()]), n: regs.length, kpis: [[L.terceros, porTer.length], ...kpisBase], graficas: [grafTer()], filas,
+        const filas = porTer.map((t) => ({ valores: [String(t.cod ?? ''), t.nom, t.nit, new Set(t.xs.map((x) => x.id)).size, ...(conProd ? [r4(suma(t.xs, 'cantidad'))] : []), r2(t.valor), total ? t.valor / total : 0], det: dDocs(nomTer(t), t.xs) }));
+        filas.push({ valores: [`Total (${porTer.length} ${L.terceros.toLowerCase()})`, '', '', nDocs, ...(conProd ? [r4(suma(regs, 'cantidad'))] : []), r2(total), total ? 1 : 0], tipo: 'total', det: dTodo });
+        return { ...base, parametros: parametros(['Resumido por ' + L.tercero.toLowerCase()]), n: regs.length, kpis: [[L.terceros, porTer.length, '', dClientes], ...kpisBase], graficas: [grafTer()], filas,
           columnas: [col('Código', 'texto', 10), col(L.tercero, 'texto', 44), col('NIT', 'texto', 13), col(L.doc, 'entero', 10), ...(conProd ? [col('Cantidad', 'numero', 12)] : []), col('Valor Q', 'monto', 16), col('% del total', 'porcentaje', 11)] };
       }
       if (R.tipo === 'SALDOS') {
@@ -183,26 +190,32 @@
         const ters = [...agrupar(regs, (x) => x.tId)].map(([, xs]) => ({ cod: xs[0].tCod, nom: xs[0].tNom, nit: xs[0].nit, xs, saldo: suma(xs, 'saldo'), mora: Math.max(...xs.map((x) => x.dias)) })).sort((a, b) => b.saldo - a.saldo);
         const graficas = [G().barras('Antigüedad de saldos (Q)', bandas.map((b) => ({ etiqueta: b.t, valor: b.v, texto: `Q ${fmt.monto(b.v)} · ${tot ? ((b.v / tot) * 100).toFixed(1) : 0} %` }))),
           G().barras(`${L.terceros} con mayor saldo (10)`, ters.slice(0, 10).map((t) => ({ etiqueta: t.nom, valor: t.saldo, texto: `Q ${fmt.monto(t.saldo)}` })), G().COLORES.NARANJA)];
-        const kpis = [[L.terceros, ters.length], [L.doc + ' con saldo', regs.length], ['Saldo total', `Q ${fmt.monto(tot)}`, 'ec-fin'], ['Vencido', `Q ${fmt.monto(tot - bandas[0].v)}`, tot - bandas[0].v > 0 ? 'ec-alerta' : ''], ['Más de 90 días', `Q ${fmt.monto(bandas[4].v)}`, bandas[4].v > 0 ? 'ec-alerta' : '']];
+        // Saldos: los documentos pendientes y, de cada uno, el documento con sus pagos y notas hasta la fecha.
+        const colsS = [['Documento', 'texto', (x) => x.doc], ['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Vence', 'texto', (x) => fmt.fechaDia(x.vence)], ['Días mora', 'numero', (x) => (x.dias > 0 ? x.dias : 0)], [L.tercero, 'texto', (x) => x.tNom], ['Valor Q', 'monto', (x) => x.valor], ['Saldo Q', 'monto', (x) => x.saldo]];
+        const saldoDe = (x) => D.saldo(R.lado, x.id, { al: f.fecha, k: x.k, saldo: x.saldo });
+        const dSal = (titulo, xs) => (xs.length ? D.lista({ titulo, sub, xs, cols: colsS, det: saldoDe }) : null);
+        const deBanda = (xs, i) => xs.filter((x) => BANDAS[i][1](x.dias)), dSaldos = dSal(R.titulo, regs);
+        const detBandas = (titulo, xs) => Object.fromEntries(BANDAS.map(([t], i) => [i + 3, dSal(titulo ? `${titulo} · ${t}` : t, deBanda(xs, i))]));
+        const kpis = [[L.terceros, ters.length, '', dTer(ters, 'saldo', (t) => dSal(nomTer(t), t.xs))], [L.doc + ' con saldo', regs.length, '', dSaldos], ['Saldo total', `Q ${fmt.monto(tot)}`, 'ec-fin', dSaldos], ['Vencido', `Q ${fmt.monto(tot - bandas[0].v)}`, tot - bandas[0].v > 0 ? 'ec-alerta' : '', dSal('Vencido', regs.filter((x) => x.dias > 0))], ['Más de 90 días', `Q ${fmt.monto(bandas[4].v)}`, bandas[4].v > 0 ? 'ec-alerta' : '', dSal('Más de 90 días', deBanda(regs, 4))]];
         if (det) {
           const filas = [];
           ters.forEach((t) => { filas.push({ valores: [`${t.cod ? `${t.cod} · ` : ''}${t.nom}${t.nit ? ` · NIT ${t.nit}` : ''}`], tipo: 'grupo', combinar: true });
-            [...t.xs].sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((x) => filas.push({ valores: [x.doc, fmt.fechaDia(x.fecha), fmt.fechaDia(x.vence), x.dias > 0 ? x.dias : 0, r2(x.valor), r2(x.saldo)], resaltar: x.dias > 90 }));
-            filas.push({ valores: [`Total ${L.tercero.toLowerCase()} (${t.xs.length})`, '', '', '', r2(suma(t.xs, 'valor')), r2(t.saldo)], tipo: 'subtotal' }); });
-          filas.push({ valores: [`Total general (${regs.length})`, '', '', '', r2(suma(regs, 'valor')), r2(tot)], tipo: 'total' });
+            [...t.xs].sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((x) => filas.push({ valores: [x.doc, fmt.fechaDia(x.fecha), fmt.fechaDia(x.vence), x.dias > 0 ? x.dias : 0, r2(x.valor), r2(x.saldo)], resaltar: x.dias > 90, det: saldoDe(x) }));
+            filas.push({ valores: [`Total ${L.tercero.toLowerCase()} (${t.xs.length})`, '', '', '', r2(suma(t.xs, 'valor')), r2(t.saldo)], tipo: 'subtotal', det: dSal(nomTer(t), t.xs) }); });
+          filas.push({ valores: [`Total general (${regs.length})`, '', '', '', r2(suma(regs, 'valor')), r2(tot)], tipo: 'total', det: dSaldos });
           return { ...base, parametros: parametros(['Detallado', 'Días de mora desde el vencimiento']), n: regs.length, kpis, graficas, filas,
             columnas: [col('Documento', 'texto', 20), col('Fecha', 'texto', 11), col('Vence', 'texto', 11), col('Días mora', 'entero', 10), col('Valor Q', 'monto', 15), col('Saldo Q', 'monto', 15)] };
         }
-        const filas = ters.map((t) => ({ valores: [String(t.cod ?? ''), t.nom, t.xs.length, ...BANDAS.map(([, en]) => r2(suma(t.xs.filter((x) => en(x.dias)), 'saldo')) || ''), r2(t.saldo)], resaltar: t.mora > 90 }));
-        filas.push({ valores: [`Total (${ters.length})`, '', regs.length, ...bandas.map((b) => r2(b.v)), r2(tot)], tipo: 'total' });
+        const filas = ters.map((t) => ({ valores: [String(t.cod ?? ''), t.nom, t.xs.length, ...BANDAS.map(([, en]) => r2(suma(t.xs.filter((x) => en(x.dias)), 'saldo')) || ''), r2(t.saldo)], resaltar: t.mora > 90, det: dSal(nomTer(t), t.xs), dets: detBandas(nomTer(t), t.xs) }));
+        filas.push({ valores: [`Total (${ters.length})`, '', regs.length, ...bandas.map((b) => r2(b.v)), r2(tot)], tipo: 'total', det: dSaldos, dets: detBandas('', regs) });
         return { ...base, parametros: parametros(['Resumido · antigüedad de saldos']), n: regs.length, kpis, graficas, filas,
           columnas: [col('Código', 'texto', 10), col(L.tercero, 'texto', 40), col(L.doc, 'entero', 9), ...BANDAS.map(([t]) => col(t, 'monto', 13)), col('Saldo Q', 'monto', 15)] };
       }
       // Gráfica: datos por mes y las gráficas de meses, terceros y productos.
       const lin = datos.lineas;
       const porProd = [...agrupar(lin, (x) => x.producto_id || x.nomProd)].map(([, xs]) => ({ etiqueta: xs[0].nomProd, valor: suma(xs, 'valor'), cantidad: suma(xs, 'cantidad') })).sort((a, b) => b.valor - a.valor);
-      const filas = ms.map((m) => { const xs = porMes.get(m) || []; const v = suma(xs, 'valor'); return { valores: [mesTxt(m), new Set(xs.map((x) => x.id)).size, r2(v), total ? v / total : 0] }; });
-      filas.push({ valores: ['Total', nDocs, r2(total), total ? 1 : 0], tipo: 'total' });
+      const filas = ms.map((m) => { const xs = porMes.get(m) || []; const v = suma(xs, 'valor'); return { valores: [mesTxt(m), new Set(xs.map((x) => x.id)).size, r2(v), total ? v / total : 0], det: dDocs(mesTxt(m), xs) }; });
+      filas.push({ valores: ['Total', nDocs, r2(total), total ? 1 : 0], tipo: 'total', det: dTodo });
       return { ...base, parametros: parametros(), n: regs.length, kpis: kpisBase, filas,
         columnas: [col('Mes', 'texto', 20), col(L.doc, 'entero', 11), col('Valor Q', 'monto', 16), col('% del total', 'porcentaje', 11)],
         graficas: [grafMeses(), grafTer(), ...(conProd ? [] : [G().barras('Productos principales (10)', porProd.slice(0, 10).map((p) => ({ ...p, texto: `Q ${fmt.monto(p.valor)} · ${cant(p.cantidad)} u.` })), G().COLORES.VERDE)])] };
@@ -261,9 +274,9 @@
     }
 
     const graficasDe = (c) => (c.graficas || []).filter(Boolean);
-    function celda(v, c) {
+    function celda(v, c, det) {
       if (v === '' || v == null) return '<td></td>';
-      if (typeof v === 'number') return `<td class="num">${c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? `${(v * 100).toFixed(1)} %` : c.tipo === 'entero' ? v.toLocaleString('es-GT') : cant(v)}</td>`;
+      if (typeof v === 'number') return `<td class="num"${window.DETALLE.attr(det)}>${c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? `${(v * 100).toFixed(1)} %` : c.tipo === 'entero' ? v.toLocaleString('es-GT') : cant(v)}</td>`;
       return `<td>${esc(String(v))}</td>`;
     }
     function pintar() {
@@ -272,11 +285,11 @@
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(R.titulo)} · ${esc(c.parametros.slice(0, 3).join(' · '))}</div>
-          <div class="ec-kpis">${c.kpis.map(([t, v, cls]) => kpi(t, v, cls)).join('')}</div>
+          <div class="ec-kpis">${c.kpis.map(([t, v, cls, d]) => kpi(t, v, cls, d)).join('')}</div>
           <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table>
             <thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}</tr></thead>
             <tbody>${c.n ? vista.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>`
-              : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : ''}${r.resaltar ? ' pr-alerta' : ''}">${c.columnas.map((x, i) => celda(r.valores[i], x)).join('')}</tr>`)).join('')
+              : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : ''}${r.resaltar ? ' pr-alerta' : ''}"${window.DETALLE.attr(r.det)}>${c.columnas.map((x, i) => celda(r.valores[i], x, r.dets?.[i])).join('')}</tr>`)).join('')
               : `<tr><td colspan="${n}" class="tk-vacio">No hay ${R.tipo === 'SALDOS' ? 'saldos' : 'documentos'} con esos parámetros.</td></tr>`}
               ${c.filas.length > MAX_VISTA ? `<tr><td colspan="${n}" class="tk-vacio">Vista previa de ${MAX_VISTA} de ${c.filas.length} renglones: el PDF y el Excel llevan el reporte completo.</td></tr>` : ''}</tbody>
           </table>${gs.length && c.n ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>
@@ -312,4 +325,50 @@
   Object.keys(REPORTES).forEach((id) => { window.PANTALLAS[id] = (cont) => reporte(cont, id); });
   window.REPORTES_COMERCIALES = REPORTES;
   window.REPORTES_COMERCIALES_MOTOR = { motor, leerTodo };
+
+  // ---------- Detalle de los valores comerciales (lo usan también CxC, CxP, antigüedades y estados de cuenta) ----------
+  // lista: ventana con los renglones de xs. cols = [título, tipo, x => valor, ¿sumar?] (los montos se suman salvo false).
+  const lista = ({ titulo, sub = '', nota = '', xs, cols, det = () => null }) => () => ({ titulo, sub, nota, columnas: cols.map(([t, tipo]) => window.DETALLE.col(t, tipo)),
+    filas: xs.map((x) => ({ valores: cols.map((c) => c[2](x)), det: det(x) })),
+    total: cols.map((c, i) => (c[3] || (c[1] === 'monto' && c[3] !== false) ? r2(xs.reduce((t, x) => t + (Number(c[2](x)) || 0), 0)) : i ? '' : `Total (${xs.length})`)) });
+  // saldo: explica el saldo de un documento de venta o de compra con su valor, retenciones, notas y pagos.
+  //   neto: en compras, solo la compra con sus bonificaciones, notas y descuentos (el valor neto), sin los pagos.
+  //   al: hasta esa fecha (sin ella, el saldo de hoy); k: tipo de cambio a quetzales; saldo: el valor que muestra la pantalla.
+  function saldo(lado, id, { al = '', k = 1, saldo: visto = null, neto = false } = {}) {
+    return async () => {
+      const sb = window.FIN.sb, doc = window.DETALLE.doc, venta = lado === 'VENTAS', uno = async (q) => { const { data, error } = await q.maybeSingle(); if (error) throw error; if (!data) throw new Error('El documento ya no existe o tu usuario no puede verlo.'); return data; };
+      const movs = [], mov = (fecha, concepto, documento, valor, det) => { if (Math.abs(Number(valor) || 0) >= 0.005) movs.push({ fecha: diaLocal(fecha), concepto, documento: documento || '', valor: Number(valor) * k, det }); };
+      const enFecha = (d) => !al || diaLocal(d) <= al;
+      let d, num, nom, enlace;
+      if (venta) {
+        const [f, pg, nt] = await Promise.all([
+          uno(sb.from('facturas_venta').select('id, numero, serie, numero_dte, fecha_emision, nombre, total, monto_retencion_iva, monto_retencion_isr').eq('id', id)),
+          leerTodo(() => sb.from('factura_venta_pagos').select('id, fecha, forma, documento, valor, recibo_id, movimiento_id').eq('factura_id', id).order('fecha').order('id')),
+          leerTodo(() => sb.from('notas_venta').select('id, numero, serie, numero_dte, tipo, fecha_emision, valor').eq('factura_id', id).neq('estado', 'ANULADA').order('id'))]);
+        d = f; num = [f.serie, f.numero_dte].filter(Boolean).join('-') || String(f.numero); nom = f.nombre; enlace = { href: `#/facturacion/facturas-ventas/${id}`, texto: 'Abrir la factura' };
+        mov(f.fecha_emision, 'Factura', num, f.total, doc.venta(id));
+        mov(f.fecha_emision, 'Retención de IVA', num, -Number(f.monto_retencion_iva || 0)); mov(f.fecha_emision, 'Retención de ISR', num, -Number(f.monto_retencion_isr || 0));
+        nt.filter((n) => enFecha(n.fecha_emision)).forEach((n) => mov(n.fecha_emision, n.tipo === 'DÉBITO' ? 'Nota de débito' : 'Nota de crédito', [n.serie, n.numero_dte].filter(Boolean).join('-') || String(n.numero ?? ''), n.tipo === 'DÉBITO' ? n.valor : -Number(n.valor), doc.notaVenta(n.id)));
+        pg.filter((p) => enFecha(p.fecha)).forEach((p) => mov(p.fecha, p.recibo_id ? 'Recibo' : p.forma === 'RETENCIÓN' ? 'Retención' : 'Pago', [p.forma === 'RETENCIÓN' ? '' : p.forma, p.documento].filter(Boolean).join(' '), -Number(p.valor), p.recibo_id ? doc.recibo(p.recibo_id) : p.movimiento_id ? doc.banco(p.movimiento_id) : null));
+      } else {
+        const [c, ab, nt] = await Promise.all([
+          uno(sb.from('compras_saldo').select('id, numero, serie, documento, fecha_documento, proveedor_nombre, valor_total, bonificaciones, notas_credito, descuentos_nd').eq('id', id)),
+          neto ? [] : leerTodo(() => sb.from('compra_abonos').select('fecha, valor, origen, documento, movimiento_id').eq('compra_id', id).order('fecha').order('documento')),
+          leerTodo(() => sb.from('notas_compra').select('id, numero, serie, documento, tipo, fecha, valor').eq('compra_id', id).eq('estado', 'OPERADA').order('id'))]);
+        d = c; num = [c.serie, c.documento].filter(Boolean).join('-') || String(c.numero); nom = c.proveedor_nombre;
+        mov(c.fecha_documento, 'Compra', num, c.valor_total, doc.compra(id));
+        mov(c.fecha_documento, 'Bonificaciones', num, -Number(c.bonificaciones || 0)); mov(c.fecha_documento, 'Notas de crédito en la compra', num, -Number(c.notas_credito || 0)); mov(c.fecha_documento, 'Descuentos', num, -Number(c.descuentos_nd || 0));
+        nt.forEach((n) => mov(n.fecha, n.tipo === 'NOTA DE CRÉDITO' ? 'Nota de crédito' : 'Nota de débito', [n.serie, n.documento].filter(Boolean).join('-') || String(n.numero ?? ''), n.tipo === 'NOTA DE CRÉDITO' ? -Number(n.valor) : n.valor));
+        ab.filter((a) => enFecha(a.fecha)).forEach((a) => mov(a.fecha, a.origen === 'RETENCIÓN' ? 'Retención' : 'Pago', [a.origen === 'RETENCIÓN' ? '' : a.origen, a.documento].filter(Boolean).join(' '), -Number(a.valor), a.movimiento_id ? doc.banco(a.movimiento_id) : null));
+      }
+      const [primero, ...resto] = movs; resto.sort((a, b) => a.fecha.localeCompare(b.fecha));
+      const filas = [primero, ...resto].filter(Boolean), suma = r2(filas.reduce((t, x) => t + x.valor, 0)), fin = visto == null ? suma : r2(visto);
+      // Lo que el sistema tiene como saldo y ningún documento registrado explica (documentos de sistemas anteriores): se dice, no se oculta.
+      const dif = r2(fin - suma); if (Math.abs(dif) > 0.02) filas.push({ fecha: '', concepto: suma < 0 && !fin ? 'Pagado de más' : 'Diferencia sin documento registrado', documento: '', valor: dif });
+      return { titulo: `${neto ? 'Valor neto' : 'Saldo'} ${venta ? 'de la factura' : 'de la compra'} ${num}`, sub: `${nom || ''}${al ? ` · Saldo al ${fmt.fechaDia(al)}` : ''}`, enlace, nota: k !== 1 ? 'Valores en quetzales con el tipo de cambio del documento.' : '',
+        columnas: [['Fecha'], ['Concepto'], ['Documento'], ['Valor', 'monto']].map(([t, x]) => window.DETALLE.col(t, x)), total: [neto ? 'Valor neto' : 'Saldo', '', '', fin],
+        filas: filas.map((x) => ({ valores: [x.fecha ? fmt.fechaDia(x.fecha) : '', x.concepto, x.documento, x.valor], det: x.det })) };
+    };
+  }
+  window.DET_COMERCIAL = { lista, saldo };
 })();

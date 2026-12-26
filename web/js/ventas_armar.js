@@ -100,7 +100,12 @@
         tipos.slice(1).forEach((t) => { const rs = [...por.values()].filter((m) => m[b0.id] && m[t.id]).map((m) => m[t.id] / m[b0.id]).sort((a, b) => a - b), n = rs.length;
           ratio[t.id] = n ? (n % 2 ? rs[(n - 1) / 2] : (rs[n / 2 - 1] + rs[n / 2]) / 2) : 1; }); }
       costoReal = new Map();
-      if (!bodegas.some((x) => String(x.id) === f.bodega)) f.bodega = String((bodegas.find((x) => /PRINCIPAL/i.test(x.nombre)) || bodegas.find((x) => x.tipo !== 'SUB-BODEGA' && !x.bodega_mayor_id) || bodegas[0])?.id || '');
+      if (!bodegas.some((x) => String(x.id) === f.bodega)) {
+        // La bodega con más productos en existencia; si ninguna tiene, la principal.
+        const n = new Map(); (ex.data || []).forEach((x) => { if (num(x.existencia) > 0) n.set(x.bodega_id, (n.get(x.bodega_id) || 0) + 1); });
+        const conMas = [...bodegas].sort((a, b) => (n.get(b.id) || 0) - (n.get(a.id) || 0))[0];
+        f.bodega = String((n.get(conMas?.id) ? conMas : bodegas.find((x) => /PRINCIPAL/i.test(x.nombre)) || bodegas.find((x) => x.tipo !== 'SUB-BODEGA' && !x.bodega_mayor_id) || bodegas[0])?.id || '');
+      }
       sel = new Map([...sel].filter(([id]) => prod(id)));
       if (destino) destino = prod(destino.id) || null;
       await cargarArmados();

@@ -129,15 +129,18 @@
     function pintarMaestro() {
       const filas = visibles();
       const vivas = filas.filter((x) => x.estado === 'FACTURADA');
+      // Detalle de los totales: las facturas que los integran; en el saldo, cada una con sus cobros y notas.
+      const ver = (titulo, xs, campo = 'total') => window.DETALLE.attr(xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs, det: (x) => (campo === 'saldo' ? window.DET_COMERCIAL.saldo('VENTAS', x.id, { saldo: Number(x.saldo) }) : window.DETALLE.doc.venta(x.id)),
+        cols: [['Factura', 'texto', nombre], ['Fecha', 'texto', (x) => fmt.fechaDia(diaLocal(x.fecha_emision))], ['Cliente', 'texto', (x) => x.nombre || ''], ['Pago', 'texto', (x) => x.forma_pago || ''], [campo === 'saldo' ? 'Saldo' : 'Valor', 'monto', (x) => Number(x[campo] || 0)]] }) : null);
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Facturas <small>${filas.length}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>Q ${fmt.monto(vivas.reduce((t, x) => t + Number(x.total || 0), 0))}</b> facturadas (${vivas.length})</span>
-            <span class="ta-total"><b>${filas.length - vivas.length}</b> anuladas</span>
-            <span class="ta-total sin"><b>Q ${fmt.monto(vivas.reduce((t, x) => t + Number(x.saldo || 0), 0))}</b> saldo</span>
-            <span class="ta-total"><b>${vivas.filter((x) => x.forma_pago === 'CRÉDITO').length}</b> al crédito</span>
-            <span class="ta-total sin"><b>${vivas.filter((x) => !x.autorizacion).length}</b> sin certificar</span>
+            <span class="ta-total"${ver('Facturas vigentes', vivas)}><b>Q ${fmt.monto(vivas.reduce((t, x) => t + Number(x.total || 0), 0))}</b> facturadas (${vivas.length})</span>
+            <span class="ta-total"${ver('Facturas anuladas', filas.filter((x) => x.estado !== 'FACTURADA'))}><b>${filas.length - vivas.length}</b> anuladas</span>
+            <span class="ta-total sin"${ver('Facturas con saldo', vivas.filter((x) => Math.abs(Number(x.saldo || 0)) > 0.004), 'saldo')}><b>Q ${fmt.monto(vivas.reduce((t, x) => t + Number(x.saldo || 0), 0))}</b> saldo</span>
+            <span class="ta-total"${ver('Facturas al crédito', vivas.filter((x) => x.forma_pago === 'CRÉDITO'))}><b>${vivas.filter((x) => x.forma_pago === 'CRÉDITO').length}</b> al crédito</span>
+            <span class="ta-total sin"${ver('Facturas sin certificar', vivas.filter((x) => !x.autorizacion))}><b>${vivas.filter((x) => !x.autorizacion).length}</b> sin certificar</span>
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Número, serie, DTE, cliente…" value="${esc(f.buscar)}" aria-label="Buscar facturas"></label>
         </header>
@@ -192,7 +195,7 @@
                 <tbody>${conta.map((l) => `<tr><td class="fuerte">${esc(l.cuentas?.codigo || '')}</td><td class="cc-nombre">${esc(l.cuentas?.nombre || '')}</td><td class="num">${Number(l.debe) ? fmt.monto(l.debe) : ''}</td><td class="num">${Number(l.haber) ? fmt.monto(l.haber) : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="tk-vacio">Sin detalle contable.</td></tr>'}</tbody></table></div>
               <h3 class="ta-col-titulo vfc-pagos"><i class="ti ti-cash" aria-hidden="true"></i> Pagos <small>${pagos.length}</small></h3>
               <div class="pc-lineas"><table><thead><tr><th>Recibo</th><th>Fecha</th><th>Forma</th><th>Documento</th><th class="num">Valor</th></tr></thead>
-                <tbody>${pagos.map((p) => `<tr><td>${p.recibo ? `<a class="vf-p-link" href="#/facturacion/recibos/${p.recibo.id}" title="Abrir el recibo en Recibos">${esc([p.recibo.serie, p.recibo.recibo_fisico].filter((y) => y != null && y !== '').join('-') || p.recibo.numero)}</a>${p.recibo.estado === 'ANULADO' ? ' <span class="pc-marca anulada">Anulado</span>' : ''}` : '<span class="tk-tenue">Manual</span>'}</td><td>${esc(fmt.fechaDia(p.fecha))}</td><td>${esc(p.forma)}</td><td>${esc(p.documento || '')}</td><td class="num">${fmt.monto(p.valor)}</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Sin pagos.</td></tr>'}</tbody>
+                <tbody>${pagos.map((p) => `<tr${window.DETALLE.attr(p.recibo ? window.DETALLE.doc.recibo(p.recibo.id) : null)}><td>${p.recibo ? `<a class="vf-p-link" href="#/facturacion/recibos/${p.recibo.id}" title="Abrir el recibo en Recibos">${esc([p.recibo.serie, p.recibo.recibo_fisico].filter((y) => y != null && y !== '').join('-') || p.recibo.numero)}</a>${p.recibo.estado === 'ANULADO' ? ' <span class="pc-marca anulada">Anulado</span>' : ''}` : '<span class="tk-tenue">Manual</span>'}</td><td>${esc(fmt.fechaDia(p.fecha))}</td><td>${esc(p.forma)}</td><td>${esc(p.documento || '')}</td><td class="num">${fmt.monto(p.valor)}</td></tr>`).join('') || '<tr><td colspan="5" class="tk-vacio">Sin pagos.</td></tr>'}</tbody>
                 <tfoot><tr><td colspan="4">Pagado · saldo ${fmt.monto(x.saldo)}</td><td class="num">${fmt.monto(x.pagado)}</td></tr></tfoot></table></div>
             </section>
           </div>

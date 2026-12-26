@@ -157,15 +157,18 @@
       const vivas = filas.filter((c) => c.estado === 'ACTIVA');
       const tot = (campo) => vivas.reduce((t, c) => t + enQ(c, campo), 0);
       const mod = filas.filter((c) => !bloqueo(c)).length;
+      // Detalle de los totales: las compras que los integran, en quetzales, y cada una a su documento.
+      const ver = (titulo, xs, campo = 'valor_total', col = 'Total Q') => window.DETALLE.attr(xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs, det: (c) => (campo === 'pendiente' ? window.DET_COMERCIAL.saldo('COMPRAS', c.id, { k: enQ({ ...c, uno: 1 }, 'uno'), saldo: enQ(c, 'pendiente') }) : window.DETALLE.doc.compra(c.id)),
+        cols: [['Compra', 'texto', (c) => String(c.numero)], ['Fecha', 'texto', (c) => fmt.fechaDia(c.fecha_documento)], ['Documento', 'texto', (c) => docTxt(c)], ['Proveedor', 'texto', (c) => c.proveedor_nombre || ''], [col, 'monto', (c) => enQ(c, campo)]] }) : null);
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Compras <small>${filas.length}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>Q ${fmt.monto(tot('valor_total'))}</b> total</span>
-            <span class="ta-total"><b>Q ${fmt.monto(tot('iva'))}</b> IVA</span>
-            <span class="ta-total sin"><b>Q ${fmt.monto(tot('pendiente'))}</b> saldo</span>
-            <span class="ta-total"><b>${mod}</b> modificables</span>
-            <span class="ta-total"><b>${filas.filter(contabilizada).length}</b> contabilizadas</span>
+            <span class="ta-total"${ver('Total de compras', vivas)}><b>Q ${fmt.monto(tot('valor_total'))}</b> total</span>
+            <span class="ta-total"${ver('IVA de las compras', vivas, 'iva', 'IVA Q')}><b>Q ${fmt.monto(tot('iva'))}</b> IVA</span>
+            <span class="ta-total sin"${ver('Saldo de las compras', vivas.filter((c) => Math.abs(c.pendiente) > 0.004), 'pendiente', 'Saldo Q')}><b>Q ${fmt.monto(tot('pendiente'))}</b> saldo</span>
+            <span class="ta-total"${ver('Compras modificables', filas.filter((c) => !bloqueo(c)))}><b>${mod}</b> modificables</span>
+            <span class="ta-total"${ver('Compras contabilizadas', filas.filter(contabilizada))}><b>${filas.filter(contabilizada).length}</b> contabilizadas</span>
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Compra, documento, proveedor, NIT…" value="${esc(f.buscar)}" aria-label="Buscar compras"></label>
         </header>

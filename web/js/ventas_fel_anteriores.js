@@ -117,13 +117,16 @@
     function pintarMaestro() {
       const filas = visibles();
       const vivas = filas.filter((x) => !anulada(x));
+      // Detalle de los totales: las facturas que los integran (del sistema anterior solo se tiene el encabezado).
+      const ver = (titulo, xs) => window.DETALLE.attr(xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs,
+        cols: [['Fecha', 'texto', (x) => fmt.fechaDia(diaLocal(x.fecha_emision))], ['Tipo', 'texto', (x) => x.tipo_dte || ''], ['Serie · número', 'texto', docto], ['Cliente', 'texto', (x) => x.nombre_receptor || ''], ['NIT', 'texto', (x) => x.id_receptor || ''], ['IVA', 'monto', (x) => n(x.iva)], ['Total', 'monto', (x) => n(x.gran_total)]] }) : null);
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Facturas <small>${filas.length.toLocaleString('es-GT')}</small></h2>
           <div class="ta-totales pc-resumen">
-            <span class="ta-total"><b>Q ${fmt.monto(vivas.reduce((t, x) => t + n(x.gran_total), 0))}</b> total (${vivas.length.toLocaleString('es-GT')})</span>
-            <span class="ta-total"><b>Q ${fmt.monto(vivas.reduce((t, x) => t + n(x.iva), 0))}</b> IVA</span>
-            ${filas.length - vivas.length ? `<span class="ta-total sin"><b>${(filas.length - vivas.length).toLocaleString('es-GT')}</b> anuladas</span>` : ''}
+            <span class="ta-total"${ver('Facturas vigentes', vivas)}><b>Q ${fmt.monto(vivas.reduce((t, x) => t + n(x.gran_total), 0))}</b> total (${vivas.length.toLocaleString('es-GT')})</span>
+            <span class="ta-total"${ver('Facturas vigentes', vivas)}><b>Q ${fmt.monto(vivas.reduce((t, x) => t + n(x.iva), 0))}</b> IVA</span>
+            ${filas.length - vivas.length ? `<span class="ta-total sin"${ver('Facturas anuladas', filas.filter(anulada))}><b>${(filas.length - vivas.length).toLocaleString('es-GT')}</b> anuladas</span>` : ''}
             ${rango && (f.desde > rango.desde || f.hasta < rango.hasta) ? `<span class="ta-total sin">La empresa tiene <b>${rango.n.toLocaleString('es-GT')}</b> del ${esc(fmt.fechaDia(rango.desde))} al ${esc(fmt.fechaDia(rango.hasta))} <button type="button" class="boton secundario-sm" data-ver-todos>Ver todas</button></span>` : ''}
           </div>
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Cliente, NIT, serie, autorización…" value="${esc(f.buscar)}" aria-label="Buscar facturas FEL"></label>

@@ -87,9 +87,9 @@
         cs.forEach((c) => {
           const key = c.proveedor_id ? `P${c.proveedor_id}` : `N${(c.nit || '').toUpperCase()}`;
           if (!c.proveedor_id) extra.set(key, { key, codigo: '', nombre: c.proveedor_nombre || 'SIN PROVEEDOR', nit: c.nit || '', tipo: '', dias: null });
-          movs.push({ tercero: key, doc: c.id, fecha: c.fecha_documento, tipo: 'Compra', documento: doc(c), detalle: `Compra No. ${c.numero}`, vence: c.fecha_vencimiento || c.fecha_documento, cargo: Number(c.neto) * k(c), abono: 0 });
+          movs.push({ tercero: key, doc: c.id, fecha: c.fecha_documento, tipo: 'Compra', documento: doc(c), detalle: `Compra No. ${c.numero}`, vence: c.fecha_vencimiento || c.fecha_documento, cargo: Number(c.neto) * k(c), abono: 0, k: k(c) });
         });
-        ab.forEach((a) => { const c = porId.get(a.compra_id); if (!c) return; movs.push({ tercero: c.proveedor_id ? `P${c.proveedor_id}` : `N${(c.nit || '').toUpperCase()}`, doc: c.id, fecha: a.fecha, tipo: titulo1(a.origen || 'Pago'), documento: a.documento || '', detalle: `Compra No. ${c.numero} · ${doc(c)}`, vence: '', cargo: 0, abono: Number(a.valor) * k(c) }); });
+        ab.forEach((a) => { const c = porId.get(a.compra_id); if (!c) return; movs.push({ tercero: c.proveedor_id ? `P${c.proveedor_id}` : `N${(c.nit || '').toUpperCase()}`, doc: c.id, fecha: a.fecha, tipo: titulo1(a.origen || 'Pago'), documento: a.documento || '', detalle: `Compra No. ${c.numero} · ${doc(c)}`, vence: '', cargo: 0, abono: Number(a.valor) * k(c), k: k(c) }); });
         return { movs, extra: [...extra.values()] };
       }
     }
@@ -216,26 +216,45 @@
 
     // ---------- Pantalla ----------
     const m = (n) => fmt.monto(n);
+    // Detalle de los valores: por cliente o proveedor, y de cada uno sus movimientos o sus documentos con saldo.
+    const DC = () => window.DET_COMERCIAL, attr = (d) => window.DETALLE.attr(d), LADO = clave === 'CXC' ? 'VENTAS' : 'COMPRAS';
+    // La factura abre su documento; la compra, su valor neto; las notas, retenciones y pagos, el saldo del documento que rebajan.
+    const docDe = (x) => (x.tipo === 'Factura' ? window.DETALLE.doc.venta(x.doc) : x.tipo === 'Compra' ? DC().saldo(LADO, x.doc, { neto: true, k: x.k || 1, saldo: x.cargo }) : DC().saldo(LADO, x.doc, { al: f.hasta, k: x.k || 1 }));
+    const nomT = (t) => `${t.codigo !== '' && t.codigo != null ? `${t.codigo} · ` : ''}${t.nombre}`;
+    const dMovs = (titulo, xs) => (xs.length ? DC().lista({ titulo, sub: periodo(), xs, det: docDe, cols: [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Tipo', 'texto', (x) => x.tipo], ['Documento', 'texto', (x) => x.documento], ['Detalle', 'texto', (x) => x.detalle], ['Cargos', 'monto', (x) => x.cargo], ['Abonos', 'monto', (x) => x.abono]] }) : null);
+    // El saldo anterior se explica con los documentos pendientes: cargos menos abonos.
+    const dAnt = (a) => (a.pend.length ? () => { const d = dMovs(nomT(a.t), a.pend)(); d.sub = `Saldo anterior al ${fmt.fechaDia(sumar(f.desde, -1))}`; d.columnas.push(window.DETALLE.col('Saldo', 'monto')); d.filas.forEach((x, i) => x.valores.push(a.pend[i].saldo)); d.total.push(a.ant); return d; } : null);
+    // Documentos con saldo a la fecha final, de uno o de varios; tramo: solo los de esa antigüedad ('VENCIDO': todos los vencidos).
+    const docsDe = (as, tramo) => { const ids = new Map(movs.filter((x) => x.vence).map((x) => [x.doc, x]));
+      return as.flatMap((a) => [...a.docs].filter(([, s]) => !cero(s)).map(([id, s]) => { const v = a.vence.get(id), x = ids.get(id) || {}; return { doc: id, k: x.k || 1, documento: x.documento || '', fecha: x.fecha || '', vence: v || '', nombre: a.t.nombre, mora: s > 0 && v && v < f.hasta ? diasEntre(v, f.hasta) : 0, saldo: s }; }))
+        .filter((x) => tramo == null || (tramo === 'VENCIDO' ? x.mora > 0 : x.mora >= ANT[tramo][1] && x.mora <= ANT[tramo][2])); };
+    const dDocs = (titulo, as, tramo) => () => DC().lista({ titulo, sub: `Saldo al ${fmt.fechaDia(f.hasta)}`, xs: docsDe(as, tramo), det: (x) => DC().saldo(LADO, x.doc, { al: f.hasta, k: x.k, saldo: x.saldo }),
+      cols: [['Documento', 'texto', (x) => x.documento], ['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Vence', 'texto', (x) => fmt.fechaDia(x.vence)], ['Días mora', 'numero', (x) => x.mora], [F.tercero, 'texto', (x) => x.nombre], ['Saldo', 'monto', (x) => x.saldo]] })();
+    const detT = { ant: dAnt, cargos: (a) => dMovs(`${nomT(a.t)} · Cargos`, a.movs.filter((x) => x.cargo)), abonos: (a) => dMovs(`${nomT(a.t)} · Abonos`, a.movs.filter((x) => x.abono)), fin: (a) => dDocs(nomT(a.t), [a]), vencido: (a) => dDocs(`${nomT(a.t)} · Vencido`, [a], 'VENCIDO') };
+    // Un total: con un solo cliente o proveedor va directo a lo suyo; con varios, primero el listado de cada uno.
+    const dTotal = (titulo, campo) => { const as = datos.lista; if (datos.uno) return as[0] ? detT[campo](as[0]) : null; const xs = as.filter((a) => !cero(a[campo])); return xs.length ? DC().lista({ titulo, sub: periodo(), xs, det: detT[campo], cols: [['Código', 'texto', (a) => String(a.t.codigo ?? '')], ['Nombre', 'texto', (a) => a.t.nombre], ['NIT', 'texto', (a) => a.t.nit || ''], [titulo, 'monto', (a) => a[campo]]] }) : null; };
+    let porFila = true; // con miles de movimientos a la vista, el detalle se abre desde los totales
     const tablaMovs = (a) => `
       <table class="ec-movs"><thead><tr><th>Fecha</th><th>Tipo</th><th>Documento</th><th>Detalle</th><th>Vence</th><th class="num">Cargos</th><th class="num">Abonos</th><th class="num">Saldo</th></tr></thead>
       <tbody>${detalle(a).map((r) => r.sec ? `<tr class="ec-sec"><td colspan="8">${esc(r.sec)}</td></tr>`
         : r.nada ? `<tr><td colspan="8" class="ec-sin">${esc(r.nada)}</td></tr>`
         : r.sub ? `<tr class="ec-sub"><td colspan="5">${esc(r.sub)}</td><td class="num">${m(r.c)}</td><td class="num">${m(r.a)}</td><td class="num">${m(r.s)}</td></tr>`
-        : (({ mov: x }) => `<tr><td>${esc(fmt.fechaDia(x.fecha))}</td><td><span class="ec-tipo ec-${x.cargo ? 'c' : 'a'}">${esc(x.tipo)}</span></td><td>${esc(x.documento)}</td><td class="ec-det">${esc(x.detalle)}</td><td>${esc(fmt.fechaDia(x.vence || ''))}</td><td class="num">${x.cargo ? m(x.cargo) : ''}</td><td class="num">${x.abono ? m(x.abono) : ''}</td><td class="num fuerte">${m(x.saldo)}</td></tr>`)(r)).join('')}</tbody></table>
+        : (({ mov: x }) => `<tr${attr(porFila && docDe(x))}><td>${esc(fmt.fechaDia(x.fecha))}</td><td><span class="ec-tipo ec-${x.cargo ? 'c' : 'a'}">${esc(x.tipo)}</span></td><td>${esc(x.documento)}</td><td class="ec-det">${esc(x.detalle)}</td><td>${esc(fmt.fechaDia(x.vence || ''))}</td><td class="num">${x.cargo ? m(x.cargo) : ''}</td><td class="num">${x.abono ? m(x.abono) : ''}</td><td class="num fuerte">${m(x.saldo)}</td></tr>`)(r)).join('')}</tbody></table>
       ${resumenDe(a)}`;
     // Resumen de cada cliente o proveedor, al final de su detalle.
     const resumenDe = (a) => `<div class="ec-resumen"><b class="ec-resumen-t"><i class="ti ti-report-analytics" aria-hidden="true"></i> Resumen</b>
-      <div class="ec-res-k"><span><small>Saldo anterior</small>${m(a.ant)}</span><span><small>(+) Cargos</small>${m(a.cargos)}</span><span><small>(−) Abonos</small>${m(a.abonos)}</span><span class="ec-fin"><small>Saldo al ${fmt.fechaDia(f.hasta)}</small>${m(a.fin)}</span><span class="${a.vencido > 0.004 ? 'ec-venc' : ''}"><small>Vencido</small>${m(a.vencido)}</span><span><small>Mayor mora</small>${a.mora} días</span></div>
-      ${antiguedad(a.aging, a.fin)}</div>`;
-    const antiguedad = (ag, fin) => `<div class="ec-ant-bar">${ANT.map(([t], i) => `<div class="${i && ag[i] > 0.004 ? 'ec-venc' : ''}"><small>${t}${i ? ' días' : ''}</small><b>${m(ag[i])}</b>${fin > 0.004 ? `<i style="width:${Math.max(0, Math.min(100, (ag[i] / fin) * 100)).toFixed(1)}%"></i>` : ''}</div>`).join('')}</div>`;
+      <div class="ec-res-k"><span${attr(detT.ant(a))}><small>Saldo anterior</small>${m(a.ant)}</span><span${attr(detT.cargos(a))}><small>(+) Cargos</small>${m(a.cargos)}</span><span${attr(detT.abonos(a))}><small>(−) Abonos</small>${m(a.abonos)}</span><span class="ec-fin"${attr(detT.fin(a))}><small>Saldo al ${fmt.fechaDia(f.hasta)}</small>${m(a.fin)}</span><span class="${a.vencido > 0.004 ? 'ec-venc' : ''}"${attr(a.vencido > 0.004 ? detT.vencido(a) : null)}><small>Vencido</small>${m(a.vencido)}</span><span><small>Mayor mora</small>${a.mora} días</span></div>
+      ${antiguedad(a.aging, a.fin, [a])}</div>`;
+    const antiguedad = (ag, fin, as) => `<div class="ec-ant-bar">${ANT.map(([t], i) => `<div class="${i && ag[i] > 0.004 ? 'ec-venc' : ''}"${attr(cero(ag[i]) ? null : dDocs(`${t}${i ? ' días' : ''}`, as, i))}><small>${t}${i ? ' días' : ''}</small><b>${m(ag[i])}</b>${fin > 0.004 ? `<i style="width:${Math.max(0, Math.min(100, (ag[i] / fin) * 100)).toFixed(1)}%"></i>` : ''}</div>`).join('')}</div>`;
 
     function pintar() {
       if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-invoice'); return; }
       datos = calcular();
       const { lista, tot, uno } = datos;
-      const kpi = (t, v, cls = '') => `<div class="ec-kpi ${cls}"><small>${t}</small><b>${v}</b></div>`;
+      porFila = lista.reduce((n, a) => n + (uno || abiertos.has(a.t.key) ? a.movs.length + a.pend.length : 0), 0) <= 5000;
+      const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
       const pct = tot.fin > 0.004 ? ` · ${Math.round((tot.vencido / tot.fin) * 100)}%` : '';
-      const kpis = `<div class="ec-kpis">${kpi(uno ? F.tercero : titulo1(F.plural), uno ? esc(`${uno.codigo !== '' ? `${uno.codigo} · ` : ''}${uno.nombre}`) : lista.length, uno ? 'ec-quien' : '')}${kpi('Saldo anterior', m(tot.ant))}${kpi('Cargos', m(tot.cargos))}${kpi('Abonos', m(tot.abonos))}${kpi(`Saldo al ${fmt.fechaDia(f.hasta)}`, m(tot.fin), 'ec-fin')}${kpi(`Vencido${pct}`, m(tot.vencido), tot.vencido > 0.004 ? 'ec-alerta' : '')}</div>`;
+      const kpis = `<div class="ec-kpis">${kpi(uno ? F.tercero : titulo1(F.plural), uno ? esc(`${uno.codigo !== '' ? `${uno.codigo} · ` : ''}${uno.nombre}`) : lista.length, uno ? 'ec-quien' : '', uno ? null : dTotal('Saldo final', 'fin'))}${kpi('Saldo anterior', m(tot.ant), '', dTotal('Saldo anterior', 'ant'))}${kpi('Cargos', m(tot.cargos), '', dTotal('Cargos', 'cargos'))}${kpi('Abonos', m(tot.abonos), '', dTotal('Abonos', 'abonos'))}${kpi(`Saldo al ${fmt.fechaDia(f.hasta)}`, m(tot.fin), 'ec-fin', dTotal('Saldo final', 'fin'))}${kpi(`Vencido${pct}`, m(tot.vencido), tot.vencido > 0.004 ? 'ec-alerta' : '', dTotal('Vencido', 'vencido'))}</div>`;
       let cuerpo;
       if (uno) {
         const a = lista[0];
@@ -246,13 +265,13 @@
           <thead><tr><th class="ec-chev"></th><th class="num">${F.tercero === 'Cliente' ? 'Cliente' : 'Prov.'}</th><th>Nombre</th><th>NIT</th><th class="num">Saldo anterior</th><th class="num">Cargos</th><th class="num">Abonos</th><th class="num">Saldo final</th><th class="num">Vencido</th><th class="num">Mayor mora</th></tr></thead>
           <tbody>${lista.map((a) => { const ab = abiertos.has(a.t.key); return `<tr class="ec-fila ${ab ? 'abierto' : ''}" data-t="${esc(a.t.key)}" tabindex="0"><td class="ec-chev"><i class="ti ti-chevron-${ab ? 'down' : 'right'}" aria-hidden="true"></i></td><td class="num">${esc(String(a.t.codigo ?? ''))}</td><td class="cx-nombre" title="${esc(a.t.nombre)}"><div>${esc(a.t.nombre)}</div></td><td>${esc(a.t.nit || '')}</td><td class="num">${m(a.ant)}</td><td class="num">${m(a.cargos)}</td><td class="num">${m(a.abonos)}</td><td class="num fuerte">${m(a.fin)}</td><td class="num ${a.vencido > 0.004 ? 'pc-rojo' : ''}">${m(a.vencido)}</td><td class="num ${a.mora ? 'pc-rojo' : ''}">${a.mora}</td></tr>
             ${ab ? `<tr class="ec-detalle"><td></td><td colspan="9">${tablaMovs(a)}</td></tr>` : ''}`; }).join('') || `<tr><td colspan="10" class="tk-vacio"><i class="ti ti-file-invoice" aria-hidden="true"></i>Sin ${F.plural} con esos parámetros.</td></tr>`}</tbody>
-          <tfoot><tr><td colspan="4">${lista.length} ${F.plural} · ${tot.movs} movimiento(s)</td><td class="num">${m(tot.ant)}</td><td class="num">${m(tot.cargos)}</td><td class="num">${m(tot.abonos)}</td><td class="num">${m(tot.fin)}</td><td class="num">${m(tot.vencido)}</td><td></td></tr></tfoot></table></div>`;
+          <tfoot><tr><td colspan="4">${lista.length} ${F.plural} · ${tot.movs} movimiento(s)</td>${[['Saldo anterior', 'ant'], ['Cargos', 'cargos'], ['Abonos', 'abonos'], ['Saldo final', 'fin'], ['Vencido', 'vencido']].map(([t, c]) => `<td class="num"${attr(dTotal(t, c))}>${m(tot[c])}</td>`).join('')}<td></td></tr></tfoot></table></div>`;
       }
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(F.titulo)} · ${esc(periodo().toLowerCase())}${lista.length > 1 ? `<span class="ec-acc"><button type="button" class="boton secundario-sm" data-accion="abrir-todo">${abiertos.size ? 'Contraer todo' : 'Expandir todo'}</button></span>` : ''}</div>
           ${kpis}
-          ${uno ? '' : antiguedad(tot.aging, tot.fin)}
+          ${uno ? '' : antiguedad(tot.aging, tot.fin, lista)}
           ${cuerpo}
         </div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
