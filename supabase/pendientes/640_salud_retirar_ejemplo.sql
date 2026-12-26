@@ -19,7 +19,7 @@ comment on table public.salud_demo is 'Registros de ejemplo de Hospital y Clíni
 create or replace function pg_temp.sd_loc() returns bigint language plpgsql stable as $f$
 declare v bigint;
 begin
-  select l.id into v from public.localidades l join public.organizaciones o on o.id = l.organizacion_id where o.codigo = 1 and l.codigo = '1-01';
+  select l.id into v from public.localidades l join public.organizaciones o on o.id = l.organizacion_id where trim(l.codigo::text) = '1-01' order by (o.codigo::text = '1') desc, l.id limit 1;
   if v is null then raise exception 'No existe la empresa 1-01.'; end if;
   return v;
 end; $f$;
