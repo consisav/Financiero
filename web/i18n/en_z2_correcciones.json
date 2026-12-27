@@ -1642,5 +1642,22 @@
  "Cambiar fotografía": "Change photo",
  "Ver fotografía": "View photo",
  "Fotografía del asociado": "Member photo",
- "Usar como fotografía del asociado": "Use as member photo"
+ "Usar como fotografía del asociado": "Use as member photo",
+ "Cuota que pagó": "Installment paid",
+ "Todos sus créditos": "All their loans",
+ "Recibos activos": "Active receipts",
+ "Ahora": "Now",
+ "Quedará": "Will be",
+ "Valor de la cuota": "Installment amount",
+ "Totales del crédito": "Loan totals",
+ "Sin crédito": "No loan",
+ "Nombre, código o crédito": "Name, code or loan",
+ "Elige el asociado para ver sus recibos de pago.": "Choose the member to see their payment receipts.",
+ "Calculando cómo quedará…": "Calculating the result…",
+ "Este recibo no es de un crédito: no tiene cuotas que reversar.": "This receipt does not belong to a loan: there are no installments to reverse.",
+ "Solo se reversa el último pago activo. Primero va el recibo {*}": "Only the latest active payment can be reversed. First comes receipt {*}",
+ "Cuotas que se actualizan ({*})": "Installments that change ({*})",
+ "Escribe el motivo de la reversión": "Enter the reason for the reversal",
+ "El sistema anterior no guardó los valores previos a este abono a capital: el interés de las cuotas se calcula de nuevo con la tasa del crédito y puede variar en centavos o pocos quetzales.": "The previous system did not keep the values before this principal payment: the interest is recalculated with the loan rate and may differ slightly.",
+ "Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.": "Reverses the latest active payment of a loan and returns its installments and balances to how they were before the receipt."
 }

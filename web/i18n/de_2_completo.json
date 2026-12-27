@@ -9152,5 +9152,22 @@
  "Cambiar fotografía": "Foto ändern",
  "Ver fotografía": "Foto ansehen",
  "Fotografía del asociado": "Foto des Mitglieds",
- "Usar como fotografía del asociado": "Als Mitgliedsfoto verwenden"
+ "Usar como fotografía del asociado": "Als Mitgliedsfoto verwenden",
+ "Cuota que pagó": "Bezahlte Rate",
+ "Todos sus créditos": "Alle Kredite",
+ "Recibos activos": "Aktive Quittungen",
+ "Ahora": "Jetzt",
+ "Quedará": "Danach",
+ "Valor de la cuota": "Ratenbetrag",
+ "Totales del crédito": "Kreditsummen",
+ "Sin crédito": "Ohne Kredit",
+ "Nombre, código o crédito": "Name, Code oder Kredit",
+ "Elige el asociado para ver sus recibos de pago.": "Mitglied wählen, um die Zahlungsquittungen zu sehen.",
+ "Calculando cómo quedará…": "Ergebnis wird berechnet…",
+ "Este recibo no es de un crédito: no tiene cuotas que reversar.": "Diese Quittung gehört zu keinem Kredit: keine Raten zu stornieren.",
+ "Solo se reversa el último pago activo. Primero va el recibo {*}": "Nur die letzte aktive Zahlung kann storniert werden. Zuerst kommt Quittung {*}",
+ "Cuotas que se actualizan ({*})": "Geänderte Raten ({*})",
+ "Escribe el motivo de la reversión": "Grund der Stornierung eingeben",
+ "El sistema anterior no guardó los valores previos a este abono a capital: el interés de las cuotas se calcula de nuevo con la tasa del crédito y puede variar en centavos o pocos quetzales.": "Das vorherige System speicherte die Werte vor dieser Kapitalzahlung nicht: Die Zinsen werden mit dem Kreditzins neu berechnet und können leicht abweichen.",
+ "Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.": "Storniert die letzte aktive Zahlung eines Kredits und stellt Raten und Salden wie vor der Quittung wieder her."
 }
