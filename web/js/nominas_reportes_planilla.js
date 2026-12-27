@@ -71,6 +71,7 @@
     return [...items].sort(c);
   }
 
+  const conNotas = (c) => ({ ...c, filas: [...c.filas, ...((c.notas || []).length && c.filas.length ? [{ valores: [''], tipo: 'nota', combinar: true }, ...c.notas.map((n) => ({ valores: [n], tipo: 'nota', combinar: true }))] : [])] });
   // ---------- Estructura común de los reportes ----------
   function reporte(cont, D) {
     const ctx = montar(cont, { titulo: D.titulo, icono: D.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep nr-rep', grupo: 'Nóminas · Reportes' });
@@ -170,7 +171,6 @@
       S.repintar = () => { ctx.filtros(filtros(), botonesExp); pintar(); };
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
-    const conNotas = (c) => ({ ...c, filas: [...c.filas, ...((c.notas || []).length && c.filas.length ? [{ valores: [''], tipo: 'nota', combinar: true }, ...c.notas.map((n) => ({ valores: [n], tipo: 'nota', combinar: true }))] : [])] });
     cont.addEventListener('change', (e) => {
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { f.unidad = ''; f.empleado = ''; f.pla = ''; return cargar(); }
       const n = e.target.name; if (!n || !e.target.closest('.bk-filtros')) return;
@@ -354,7 +354,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'text/plain' })); a.download = nombreArch; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     window.FIN.aviso(`Archivo ${nombreArch} generado${f.pruebas ? ' (de pruebas)' : ''}: cárgalo en servicios.igssgt.org › Patronos › Planilla electrónica › Carga de planilla`);
   }
-  window.PANTALLAS['nom-planilla-igss'] = (cont) => reporte(cont, {
+  const IGSS = {
     id: 'planilla_igss', titulo: 'Planilla del IGSS', icono: 'ti-shield-heart',
     params: ['mes', 'unidad', 'agrupar', 'orden'], ordenMonto: 'Sueldo devengado (mayor a menor)',
     extra: (f) => `<label class="pc-check" title="Marca el archivo como de pruebas (código 1) para validarlo en el IGSS sin presentarlo"><input type="checkbox" name="pruebas" ${f.pruebas ? 'checked' : ''}> Archivo de pruebas</label>
@@ -413,7 +413,8 @@
         graficas: items.length ? [G().barras('Cuotas por unidad organizacional (Q)', [...new Set(items.map((x) => x.departamento_id || 0))].map((dp) => { const v = sum(items.filter((x) => (x.departamento_id || 0) === dp).map((x) => num(x.igss_laboral) + num(x.igss_patronal))); return { etiqueta: deptoTxt(S.B, dp) || 'Sin unidad', valor: v, texto: q(v) }; }).sort((a, b) => b.valor - a.valor))] : []
       };
     }
-  });
+  };
+  window.PANTALLAS['nom-planilla-igss'] = (cont) => reporte(cont, IGSS);
 
   // Ventana con los documentos físicos de las retenciones: de un empleado o de toda la empresa (empId nulo).
   const ordenDocs = (x, y) => (x.mes || 0) - (y.mes || 0) || x.id - y.id;
@@ -458,7 +459,7 @@
   }
 
   // ===================== 4. Retenciones de ISR =====================
-  window.PANTALLAS['nom-retenciones-isr'] = (cont) => reporte(cont, {
+  const ISR = {
     id: 'retenciones_isr', titulo: 'Retenciones de ISR', icono: 'ti-receipt-tax', f: { desde: 1, hasta: 12, agrupar: 'NINGUNO' },
     params: ['rango', 'unidad', 'empleado', 'agrupar', 'orden'], ordenMonto: 'ISR retenido (mayor a menor)',
     extra: (f, S) => `<label class="pc-check"><input type="checkbox" name="todos" ${f.todos ? 'checked' : ''}> Incluir sin retención</label><button type="button" class="boton secundario-sm rd-todos" data-rep="docs" title="Documentos físicos de las retenciones del año"><i class="ti ti-paperclip" aria-hidden="true"></i> Documentos${S.docs?.length ? ` (${S.docs.length})` : ''}</button>`,
@@ -495,7 +496,33 @@
         graficas: items.length ? [G().columnas('ISR retenido por mes (Q)', meses.map((m) => M3[m - 1]), [{ nombre: 'ISR', color: G().COLORES.AZUL, valores: meses.map((m) => sum(items.map((x) => porMes(x, m)))) }])] : []
       };
     }
-  });
+  };
+  window.PANTALLAS['nom-retenciones-isr'] = (cont) => reporte(cont, ISR);
+
+  // Imprime el reporte de un mes sin salir de la pantalla que lo pide (Detalle de salarios). `pla` es la nómina elegida:
+  // si solo está calculada, el reporte sale preliminar con todas las planillas no anuladas del mes.
+  N.imprimirMes = async function (cual, ctx, B, pla) {
+    const D = { igss: IGSS, isr: ISR }[cual], { sb } = ctx;
+    const f = { anio: pla.anio, mes: pla.mes, unidad: '', empleado: '', orden: 'CODIGO', agrupar: 'UNIDAD', graficas: false, ...(D.f || {}), desde: pla.mes, hasta: pla.mes, estado: ESTADOS.AP.includes(pla.estado) ? 'AP' : 'TODAS' };
+    const S = { B, plas: [], sel: [], lineas: [], cuota: null };
+    S.emp = (i) => B.empleados.find((e) => e.id === i);
+    S.params = (extra = []) => [`Empresa: ${empresaDe(ctx)}`, ...extra, ESTADO_TXT[f.estado]];
+    S.filtrar = (ls) => ls;
+    const cu = await sb.from('nom_cuotas_igss').select('*').eq('tipo_patrono', 'GENERAL').eq('activo', true).lte('vigente_desde', ultimo(f.anio, f.mes)).order('vigente_desde', { ascending: false }).limit(1);
+    S.cuota = cu.error ? null : cu.data?.[0] || null;
+    const qp = sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio);
+    const r = await (ESTADOS[f.estado] ? qp.in('estado', ESTADOS[f.estado]) : qp.neq('estado', 'ANULADA')).order('mes').order('quincena').order('numero');
+    if (r.error) throw r.error;
+    S.plas = r.data || []; D.elegir(f, S);
+    if (S.sel.length) {
+      S.lineas = await leerTodo(() => sb.from('nom_planilla_lineas').select('*').in('planilla_id', S.sel.map((p) => p.id)).order('id'));
+      const pm = new Map(S.sel.map((p) => [p.id, p])); S.lineas.forEach((l) => { l.p = pm.get(l.planilla_id); });
+    }
+    if (D.cargar) await D.cargar(ctx, f, S);
+    const c = D.construir(ctx, f, S);
+    if (!c.filas.length) return window.FIN.aviso(c.vacio);
+    exportar(conNotas({ orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: D.titulo.slice(0, 30), archivo: `${D.id}_${f.anio}_${String(f.mes).padStart(2, '0')}`, ...c }), 'PDF', false);
+  };
 
   // ===================== 5. Libro de salarios =====================
   window.PANTALLAS['nom-libro-salarios'] = (cont) => reporte(cont, {
