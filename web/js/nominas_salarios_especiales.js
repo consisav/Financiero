@@ -70,7 +70,7 @@
     function barra() {
       const p = actual, est = p?.estado || '', ad = ctx.admin;
       ctx.filtros(`<div class="campo dsn-tipo"><span>Tipo de nómina</span>${tipos.length && tipos.length <= 3
-          ? `<div class="dsn-seg">${tipos.map((y) => `<button type="button" data-tipo="${y.id}" class="${y.id === tipoId ? 'sel' : ''}" aria-pressed="${y.id === tipoId}" title="${x(y.descripcion || y.nombre)}">${y.codigo} · ${x(y.nombre.replace(/^(PLANILLA|NÓMINA|NOMINA) (DE )?(?=.)/i, ""))}</button>`).join('')}</div>`
+          ? `<div class="dsn-seg">${tipos.map((y) => `<button type="button" data-tipo="${y.id}" class="${y.id === tipoId ? 'sel' : ''}" aria-pressed="${y.id === tipoId}" title="${x(y.descripcion || y.nombre)}">${y.codigo} · ${x(y.nombre.replace(/^(PLANILLA|NÓMINA|NOMINA) (DE )?(ORDINARIA )?(?=.)/i, ""))}</button>`).join('')}</div>`
           : `<select name="ds_tipo">${tipos.map((y) => `<option value="${y.id}" ${y.id === tipoId ? 'selected' : ''}>${y.codigo} · ${x(y.nombre)}</option>`).join('') || '<option value="">Sin tipos de planilla</option>'}</select>`}</div>
         <label class="campo dsn-nom"><span>Nómina</span><select name="ds_nom">${plas.map((y) => `<option value="${y.id}" ${y.id === p?.id ? 'selected' : ''}>${x(opNomina(y))}</option>`).join('') || '<option value="">Sin nóminas de este tipo</option>'}</select></label>
         ${p ? `<span class="lp-estado dsn-est ${ESTCLS[est] || ''}">${x(est)}</span>` : ''}`,
@@ -100,7 +100,7 @@
           <button type="button" class="boton secundario-sm dsn-der" data-ir="nominas/nom-pago-banco"><i class="ti ti-checks" aria-hidden="true"></i> Cheques y pagos</button></section>
         <div class="ec-kpis dsn-kpis">${kpi('Empleados', lineas.length)}${kpi('Sueldo del mes', fmt.monto(sum(lineas.map(sueldo))))}${kpi('Total ingresos', fmt.monto(tot('total_ingresos')), '', det('Total ingresos', 'total_ingresos'))}${kpi('Total descuentos', fmt.monto(tot('total_descuentos')), '', det('Total descuentos', 'total_descuentos'))}${kpi('Cuota patronal IGSS', fmt.monto(tot('igss_patronal')), '', det('Cuota patronal IGSS', 'igss_patronal'))}${kpi('Líquido a pagar', q(tot('liquido')), 'ec-fin', det('Líquido a pagar', 'liquido'))}</div>
         <section class="lp-sec dsn-sueldos"><div class="dsn-tit"><b>Sueldos${p ? ` · nómina ${p.numero} · ${MES[p.mes - 1].toLowerCase()} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}` : ''}</b>${p ? `<span>Forma de pago: ${x((p.forma_pago || '—').toLowerCase())}${p.elaborado_por ? ` · emitida por ${x(p.elaborado_por)}` : ''}</span>` : ''}${ed ? '<em>La cantidad de horas extra se puede cambiar</em>' : ''}</div>
-          <div class="lp-scroll"><table class="dsn-t"><colgroup>${[3, 11.4, 8.6, 5.7, 2.7, 4, 3.8, 3.6, 5.7, 4.4, 5.2, 4.7, 5.7, 4.9, 4.9, 4.8, 4.3, 5.1, 5.9].map((w) => `<col style="width:${w}%">`).join('')}</colgroup>
+          <div class="lp-scroll"><table class="dsn-t"><colgroup>${[3, 14.6, 8.2, 5.4, 2.7, 4, 3.8, 3.6, 5.4, 4.3, 5.9, 4.4, 5.4, 4.7, 4.5, 4.6, 4.3, 5, 5.8].map((w) => `<col style="width:${w}%">`).join('')}</colgroup>
             <thead><tr class="dsn-g"><th colspan="3">Empleado</th><th colspan="5" class="dsn-b">Base de cálculo</th><th colspan="5" class="dsn-b dsn-gi">Ingresos</th><th colspan="5" class="dsn-b dsn-gd">Descuentos</th><th class="dsn-gl">A pagar</th></tr>
             <tr><th>Cód.</th><th>Nombre</th><th>Centro de costo</th>${th('Sueldo mes', 'dsn-b')}${th('Días')}${th('Sueldo diario')}${th('Valor h. extra')}${th('Horas extra')}${th('Ordinarios', 'dsn-b')}${th('Extras')}${th('Bonificación')}${th('Otros ingresos')}${th('Total ingresos')}${th('IGSS', 'dsn-b')}${th('ISR')}${th('Préstamos')}${th('Otros desc.')}${th('Total desc.')}${th('Líquido', 'dsn-b')}</tr></thead><tbody>
             ${lineas.map((l) => { const e = emp(l.empleado_id), sm = sueldo(l), n = nombre(e), dp = deptoTxt(B, l.departamento_id); return `<tr data-emp="${l.empleado_id}"${window.DETALLE.attr(detLinea(B, l, p))}><td>${e?.codigo ?? ''}</td><td title="${x(n)}">${x(n)}</td><td title="${x(dp)}">${x(dp)}</td><td class="num dsn-b">${fmt.monto(sm)}</td><td class="num">${entero(l.dias)}</td><td class="num">${fmt.monto(sm / 30)}</td><td class="num">${fmt.monto(r2(sm / 30 / 8 * 1.5))}</td>
@@ -187,8 +187,8 @@
       const { error } = await sb.from('nom_planilla_lineas').insert(ls.map((l) => ({ ...l, planilla_id: p.id })));
       if (error) return window.FIN.aviso(err(error));
       await totales(p.id);
-      window.FIN.aviso(`Nómina generada: ${ls.length} empleado(s)`);
-      return cargarPlas(p.id);
+      await cargarPlas(p.id);
+      window.NOM_POLIZA.avisar(pol, `Nómina generada: ${ls.length} empleado(s)`);
     }
     async function nuevaNomina() {
       const tp = tipo(); if (!tp) return;
@@ -211,7 +211,7 @@
       const dl = await sb.from('nom_planilla_lineas').delete().eq('planilla_id', p.id).eq('empleado_id', empId); if (dl.error) return window.FIN.aviso(err(dl.error));
       if (l) { const { error } = await sb.from('nom_planilla_lineas').insert({ ...l, planilla_id: p.id }); if (error) return window.FIN.aviso(err(error)); }
       await totales(p.id);
-      cargarLineas();
+      cargarPlas(p.id);
     }
     const cfgDet = () => ({ titulo: `Detalle de salarios · nómina ${actual.numero} · ${MES[actual.mes - 1]} ${actual.anio}${actual.quincena ? ` · ${actual.quincena}.ª quincena` : ''}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Detalle de salarios', archivo: `detalle_salarios_${actual.numero}`, horizontal: true, firmas: ['Elaboró', 'Revisó', 'Autorizó'],
       parametros: [`Empresa: ${empresaDe(ctx)}`, `Tipo: ${tipo()?.nombre || ''}`, `Estado: ${actual.estado}`, `Forma de pago: ${actual.forma_pago || '—'}`],

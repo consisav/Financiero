@@ -9558,5 +9558,8 @@
  "No se puede marcar SALIDA ALMUERZO: falta registrar ENTRADA EMPRESA.": "BEGINN DER MITTAGSPAUSE kann nicht gebucht werden: KOMMEN fehlt.",
  "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA EMPRESA.": "GEHEN kann nicht gebucht werden: KOMMEN fehlt.",
  "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA ALMUERZO.": "GEHEN kann nicht gebucht werden: ENDE DER MITTAGSPAUSE fehlt.",
- "No se puede marcar ENTRADA ALMUERZO: falta registrar SALIDA ALMUERZO.": "ENDE DER MITTAGSPAUSE kann nicht gebucht werden: BEGINN fehlt."
+ "No se puede marcar ENTRADA ALMUERZO: falta registrar SALIDA ALMUERZO.": "ENDE DER MITTAGSPAUSE kann nicht gebucht werden: BEGINN fehlt.",
+ "La póliza se genera sola al calcular la nómina.": "Die Buchung wird bei der Lohnberechnung automatisch erstellt.",
+ "Transacción guardada y póliza actualizada": "Transaktion gespeichert und Buchung aktualisiert",
+ "Se aplica a esta nómina y a las siguientes de este tipo": "Gilt für diese und die folgenden Abrechnungen dieses Typs"
 }

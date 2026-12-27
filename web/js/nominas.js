@@ -558,7 +558,7 @@
       else await sb.from('nom_planilla_lineas').delete().eq('planilla_id', id);
       const { error } = await sb.from('nom_planilla_lineas').insert(ls.map((l) => ({ ...l, planilla_id: id })));
       if (error) return window.FIN.aviso(window.UI.traducirError(error));
-      window.FIN.aviso(`Planilla calculada: ${ls.length} empleado(s)`); cargar(id);
+      await cargar(id); window.NOM_POLIZA.avisar(pol, `Planilla calculada: ${ls.length} empleado(s)`);
     }
     cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); const n = e.target.name; if (!e.target.closest('.bk-filtros')) return; if (n === 'tipo') { f.tipo = e.target.value; if (f.tipo === 'BONO 14') f.mes = 7; if (f.tipo === 'AGUINALDO') f.mes = 12; return cargar(null); } if (['anio', 'mes', 'quincena'].includes(n)) { f[n] = Number(e.target.value); return cargar(null); } if (n === 'pla') return cargar(Number(e.target.value)); });
     cont.addEventListener('click', async (e) => {

@@ -2066,5 +2066,9 @@
  "No se puede marcar SALIDA ALMUERZO: falta registrar ENTRADA EMPRESA.": "LUNCH EXIT cannot be clocked: COMPANY ENTRY is missing.",
  "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA EMPRESA.": "COMPANY EXIT cannot be clocked: COMPANY ENTRY is missing.",
  "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA ALMUERZO.": "COMPANY EXIT cannot be clocked: LUNCH RETURN is missing.",
- "No se puede marcar ENTRADA ALMUERZO: falta registrar SALIDA ALMUERZO.": "LUNCH RETURN cannot be clocked: LUNCH EXIT is missing."
+ "No se puede marcar ENTRADA ALMUERZO: falta registrar SALIDA ALMUERZO.": "LUNCH RETURN cannot be clocked: LUNCH EXIT is missing.",
+ "La póliza se genera sola al calcular la nómina.": "The journal entry is generated automatically when the payroll is calculated.",
+ "Transacción guardada y póliza actualizada": "Transaction saved and journal entry updated",
+ "Se aplica a esta nómina y a las siguientes de este tipo": "Applies to this payroll and to the next ones of this type",
+ "Pago registrado": "Payment recorded"
 }
