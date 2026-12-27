@@ -33,25 +33,28 @@
   window.PANTALLAS['cre-contabilizar'] = (cont) => {
     let ps = [];
     C.pantalla(cont, {
-      titulo: 'Contabilización', icono: 'ti-book-upload', grupo: 'Procesos', f: { desde: `${hoy().slice(0, 8)}01`, hasta: hoy(), estado: 'P', clase: '' },
-      filtros: (ctx) => [`${C.fFecha('desde', 'Desde', 1)}${C.fFecha('hasta', 'Hasta', 1)}${C.fSel('clase', 'Operación', [['CRÉDITO', 'Concesión de créditos'], ['DESEMBOLSO', 'Desembolsos'], ['RECIBO', 'Recibos']], { todos: 'Todas' })}${C.fSel('estado', 'Partida', [['P', 'Pendiente'], ['G', 'Generada']], { todos: 'Todas' })}${C.fBuscar('Operación')}`, `${ctx.ed ? boton('todas', 'Generar pendientes', 'ti-files', { p: 1 }) : ''}${C.EXP}`],
+      titulo: 'Contabilización', icono: 'ti-book-upload', grupo: 'Procesos', f: { desde: `${hoy().slice(0, 8)}01`, hasta: hoy(), estado: 'PENDIENTE', clase: '' },
+      filtros: (ctx) => [`${C.fFecha('desde', 'Desde', 1)}${C.fFecha('hasta', 'Hasta', 1)}${C.fSel('clase', 'Operación', [['CRÉDITO', 'Concesión de créditos'], ['DESEMBOLSO', 'Desembolsos'], ['RECIBO', 'Recibos']], { todos: 'Todas' })}${C.fSel('estado', 'Partida', [['PENDIENTE', 'Pendiente'], ['GENERADA', 'Generada'], ['GLOBAL', 'En partida global'], ['SIN VALOR', 'Sin valor']], { todos: 'Todas' })}${C.fBuscar('Operación')}`, `${ctx.ed ? boton('todas', 'Generar pendientes', 'ti-files', { p: 1 }) : ''}${C.EXP}`],
       cargar: async (ctx, f) => {
-        const r = (t) => C.leerTodo(() => ctx.sb.from(t).select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', f.desde || '1900-01-01').lte('fecha', f.hasta || hoy()).order('fecha').order('id'));
-        const [creditos, liq, recibos] = await Promise.all([r('cre_creditos'), r('cre_liquidacion'), r('cre_recibos')]);
-        ps = await C.partidas(ctx, { creditos: creditos.filter((c) => c.estado !== 'ANULADO'), liq, recibos });
+        ps = await C.partidas(ctx, (x) => x.gte('fecha', f.desde || '1900-01-01').lte('fecha', f.hasta || hoy()));
       },
       pintar: (ctx, f) => {
-        const zs = ps.filter((x) => !f.clase || x.k === f.clase), ys = C.buscar(zs.filter((x) => !f.estado || (f.estado === 'P') === !x.p), f.q, 't'); ctx.vis = ys;
-        const pe = zs.filter((x) => !x.p), s = panel(ctx, `${C.kpi('Operaciones', zs.length)}${C.kpi(`Sin partida (${pe.length})`, Q(suma(pe, (x) => x.valor)), pe.length ? 'cre-rojo' : '')}${C.kpi('Con partida', zs.length - pe.length)}`);
+        const zs = ps.filter((x) => !f.clase || x.k === f.clase), ys = C.buscar(zs.filter((x) => !f.estado || x.situacion === f.estado), f.q, 't'); ctx.vis = ys;
+        const pe = zs.filter((x) => x.situacion === 'PENDIENTE'), s = panel(ctx, `${C.kpi('Operaciones', zs.length)}${C.kpi(`Sin partida (${pe.length})`, Q(suma(pe, (x) => x.valor)), pe.length ? 'cre-rojo' : '')}${C.kpi('Con partida', zs.filter((x) => x.p || x.situacion === 'GLOBAL').length)}`);
         C.tabla(s, C.colsPartidas(ctx.ed), ys, { mantener: true, vacio: 'No hay operaciones con ese filtro.' });
       },
       accion: async (a, el, ctx, f) => {
         if (await C.contabilizar(a, el, ctx, () => ctx.recargar())) return;
         if (a !== 'todas') return C.exportar(ctx, a, { titulo: 'Contabilización de créditos', cols: C.colsPartidas(false), filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
-        const ys = ctx.vis.filter((x) => !x.p); if (!ys.length) return aviso('No hay operaciones pendientes');
+        const ys = ctx.vis.filter((x) => x.situacion === 'PENDIENTE'); if (!ys.length) return aviso('No hay operaciones pendientes');
         if (!confirm(`¿Generar ${ys.length} partidas?`)) return;
         let n = 0; const mal = [];
-        for (const x of ys) { try { await C.rpc(ctx, 'cre_contabilizar', { p_origen: x.k, p_id: x.ref }); n++; } catch (e) { mal.push([x.t, C.texto(e)]); } }
+        if (f.q) for (const x of ys) { try { await C.rpc(ctx, 'cre_contabilizar', { p_origen: x.k, p_id: x.ref }); n++; } catch (e) { mal.push([x.t, C.texto(e)]); } }
+        else for (const omitir = [], t = el.innerHTML; ;) { // por tandas en el servidor; lo que falla no se repite
+          const r = await C.rpc(ctx, 'cre_contabilizar_lote', { p_loc: ctx.sel.loc, p_desde: f.desde || null, p_hasta: f.hasta || hoy(), p_origen: f.clase || null, p_limite: 200, p_omitir: omitir });
+          n += r.hechas; r.errores.forEach((x) => { omitir.push(x.id); mal.push([x.operacion, x.motivo]); }); el.textContent = `${n} de ${ys.length}…`; el.disabled = true;
+          if (r.fin || !el.isConnected) { el.innerHTML = t; el.disabled = false; break; }
+        }
         await ctx.recargar(); aviso(`${n} partidas generadas${mal.length ? ` · ${mal.length} con error` : ''}`);
         if (mal.length) C.ventana({ titulo: 'Operaciones sin partida', sub: `${mal.length} con error`, html: () => `<div class="cre-errores"><table><thead><tr><th>Operación</th><th>Motivo</th></tr></thead><tbody>${mal.slice(0, 12).map(([t, m]) => `<tr><td>${esc(t)}</td><td>${esc(m)}</td></tr>`).join('')}</tbody></table>${mal.length > 12 ? `<p>Y ${mal.length - 12} más con error.</p>` : ''}</div>` });
       }

@@ -1,7 +1,7 @@
-// Créditos Cooperativa: Recibos de pago (script 662).
+// Créditos Cooperativa: Recibos de pago (script 662) y su contabilización (script 667).
 //   Se busca por crédito, cliente o número de cuota; la pantalla se ubica en la cuota que toca pagar, sugiere lo pendiente
 //   de cada concepto y deja cambiarlo. Sin crédito elegido se listan todos los recibos de la empresa: al tocar uno se abre en su crédito.
-//   El recibo queda unido a su cuota, y abajo se ven todos los recibos de esa cuota.
+//   El recibo queda unido a su cuota, y abajo se ven los recibos de esa cuota, los de todo el crédito y la partida del recibo.
 (function () {
   const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, dato, aviso, hoy } = C;
   const dia = (f) => (f ? fmt.fechaDia(f) : ''), vivo = (c) => ['ACTIVO', 'JURÍDICO'].includes(c.estado);
@@ -93,7 +93,7 @@
       const otros = xs.filter((x) => x.asociado_id === c.asociado_id && x.id !== id);
       ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>${esc(c.codigo)} · ${esc(c.asociado_nombre)}</h3><small>${esc([`Asociado No. ${c.asociado_codigo}`, C.nombreDe(B.tipos, c.tipo_id), `${num(c.tasa)}% anual`, C.nombreDe(B.carteras, c.cartera_id)].filter(Boolean).join(' · '))}</small></div>${otros.length ? `<span class="crp-otros"><small>Otros créditos:</small>${otros.slice(0, 6).map((x) => boton('credito', esc(x.codigo), 'ti-arrow-right').replace('data-a', `data-i="${x.id}" data-a`)).join('')}</span>` : ''}${c.congelado_en ? `<span class="pc-marca editando">${icono('ti-snowflake')} Congelado ${dia(c.congelado_en)}</span>` : ''}${marca(c.situacion)}</header>
         <div class="ec-kpis">${C.kpi('Crédito autorizado', Q(c.monto))}${C.kpi('Capital abonado', Q(num(c.monto) - num(c.capital_pendiente)))}${C.kpi('Saldo de capital', Q(c.capital_pendiente))}${C.kpi('Cuotas pagadas', `${c.pagadas} de ${c.cuotas}`)}${C.kpi('Cuotas vencidas', c.cuotas_vencidas, num(c.cuotas_vencidas) ? 'cre-rojo' : '')}${C.kpi('Para ponerse al día', Q(c.vencido), num(c.vencido) ? 'cre-rojo' : '')}</div>
-        <div class="crp-dos"><div class="crp-izq"><section class="crp-cuotas cre-tabla"></section><div class="crp-nav"></div><section class="crp-recibos cre-tabla"></section></div><form class="crp-recibo" novalidate autocomplete="off"></form></div></div>`;
+        <div class="crp-dos"><div class="crp-izq"><section class="crp-cuotas cre-tabla"></section><div class="crp-nav"></div><section class="crp-recibos cre-tabla"></section><section class="cas-caja" hidden></section></div><form class="crp-recibo" novalidate autocomplete="off"></form></div></div>`;
       if (!h) { ctx.pDet.querySelector('.crp-cuotas').innerHTML = '<p class="tk-vacio">Cargando…</p>'; return; }
       pintarRecibos(ctx); pintarForma(ctx); pintarCuotas(ctx); // al final: ya se sabe el alto que le queda
     }
@@ -108,15 +108,17 @@
     const valorEn = (r) => (r.estado === 'ANULADO' ? 0 : tab !== 'cuota' ? num(r.valor) : suma((r.cre_recibo_lineas || []).filter((l) => l.cuota_id === foco), (l) => suma(CONC, ([, k]) => num(l[k]))));
     const visibles = () => (tab === 'cuota' ? h.recibos.filter((r) => (r.cre_recibo_lineas || []).some((l) => l.cuota_id === foco)) : h.recibos);
     function pintarRecibos(ctx) {
-      const ys = visibles();
-      ctx.pDet.querySelector('.crp-nav').innerHTML = `${C.pestanas([['cuota', `Pagos de la cuota No. ${qFoco()?.numero ?? ''}`], ['todos', 'Todos los recibos del crédito']], tab)}<span>Total abonado <b>${Q(suma(ys, valorEn))}</b></span>`;
+      const conta = tab === 'conta', caja = ctx.pDet.querySelector('.cas-caja'), rc = rec || h.recibos.find((r) => (r.cre_recibo_lineas || []).some((l) => l.cuota_id === foco)), ys = conta ? [] : visibles();
+      ctx.pDet.querySelector('.crp-recibos').hidden = conta; caja.hidden = !conta;
+      ctx.pDet.querySelector('.crp-nav').innerHTML = `${C.pestanas([['cuota', `Pagos de la cuota No. ${qFoco()?.numero ?? ''}`], ['todos', 'Todos los recibos del crédito'], ['conta', 'Contabilización']], tab)}${conta ? '' : `<span>Total abonado <b>${Q(suma(ys, valorEn))}</b></span>`}`;
+      if (conta) { if (rc) C.verAsiento(ctx, caja, 'RECIBO', rc.id, `Recibo ${rc.serie}-${rc.numero} · ${Q(rc.valor)}`); else { delete caja.dataset.op; caja.innerHTML = '<p class="tk-vacio">Esta cuota aún no tiene pagos: al operar el recibo se genera aquí su partida.</p>'; } return; }
       C.tabla(ctx.pDet.querySelector('.crp-recibos'), [['Recibo', 'texto', (r) => `${r.serie}-${r.numero}`], ['Físico', 'texto', (r) => r.recibo_fisico], ['Fecha', 'texto', (r) => dia(r.fecha)], ['Cuota', 'texto', (r) => r.nums.join(', ') || (r.tipo === 'CAPITAL' ? 'A capital' : '')], ['Nombre', 'texto', () => cr().asociado_nombre], ['Descripción', 'texto', (r) => r.concepto], ['Cuenta', 'texto', (r) => C.cuentaRecibo(r, true), (r) => `<span title="${esc(C.cuentaRecibo(r))}">${esc(C.cuentaRecibo(r, true).split(' · ').at(-1))}</span>`], ['Valor Q', 'monto', valorEn], ['Estado', 'texto', (r) => r.estado, (r) => marca(r.estado)]], ys, { clic: true, sel: rec?.id ?? -1, vacio: tab === 'cuota' ? 'Esta cuota aún no tiene pagos.' : 'Sin recibos.' });
     }
     function pintarForma(ctx) {
       ctx.pDet.querySelector('.crp-recibo').innerHTML = rec ? formaVer(ctx) : formaNueva(ctx);
     }
     const nCuotas = (ns) => `${ns.length > 1 ? 'Cuotas' : 'Cuota'} No. ${ns.length > 8 ? `${ns.slice(0, 8).join(', ')}…` : ns.join(', ')}`;
-    const botones = (primero, ver, anular) => `<aside class="crp-botones">${primero}${boton('papeles', 'Documentos de pago', 'ti-paperclip', { dis: !ver })}${boton('imprimir', 'Imprimir', 'ti-printer', { dis: !ver })}${boton('anular', 'Anular', 'ti-ban', { dis: !anular, cls: 'cre-peligro' })}${boton('regresar', 'Regresar', 'ti-arrow-back-up')}</aside>`;
+    const botones = (primero, ver, anular) => `<aside class="crp-botones">${primero}${boton('papeles', 'Documentos de pago', 'ti-paperclip', { dis: !ver })}${boton('imprimir', 'Imprimir recibo', 'ti-printer', { dis: !ver })}${boton('imprimir2', 'Imprimir recibo (nuevo diseño)', 'ti-file-text', { dis: !ver })}${boton('anular', 'Anular', 'ti-ban', { dis: !anular, cls: 'cre-peligro' })}${boton('regresar', 'Regresar', 'ti-arrow-back-up')}</aside>`;
     function formaVer(ctx) {
       const an = rec.estado === 'ANULADO', formas = C.MEDIOS.filter(([, k]) => num(rec[k])).map(([t, k]) => `${t} ${Q(rec[k])}`).join(' · ');
       const filas = [...CONC, ...LIBRES.slice(0, 3)].filter(([, k], i) => i < 5 || num(rec[k])).map(([t, k]) => `<tr><td>${t}</td><td class="num">${fmt.monto(num(rec[k]))}</td></tr>`).join('');
@@ -164,7 +166,7 @@
       if (tipo === 'CUOTA') nid = await C.rpc(ctx, 'cre_pagar_conceptos', { p_credito: c.id, p_fecha: v.fecha, p_lineas: lineas(), p_formas: f, p_concepto: tx }).catch((e) => { throw falta662(e); });
       else if (tipo === 'CAPITAL') nid = await C.rpc(ctx, 'cre_abonar_capital', { p_credito: c.id, p_valor: t, p_fecha: v.fecha, p_formas: f });
       else nid = await C.rpc(ctx, 'cre_recibo_libre', { p_asociado: c.asociado_id, p_movimiento: 'INGRESO', p_fecha: v.fecha, p_valores: Object.fromEntries(LIBRES.map(([, k]) => [k, num(v[`c_${k}`])])), p_concepto: tx || '', p_formas: f });
-      tab = tipo === 'CUOTA' ? 'cuota' : 'todos'; v = {};
+      tab = 'conta'; v = {}; // confirmado el recibo, se muestra la partida que generó
       await refrescar(ctx, nid); if (tipo === 'OTRO') await verLibre(ctx, nid);
       aviso(`Recibo ${rec ? `${rec.serie}-${rec.numero} ` : ''}operado`);
     }
@@ -227,12 +229,14 @@
         else if (tr.closest('.crp-recibos')) { rec = h.recibos.find((r) => r.id === i); partes(ctx); }
       },
       accion: async (a, el, ctx) => {
+        if (await C.contabilizar(a, el, ctx, () => pintarRecibos(ctx))) return;
         if (a === 'credito') return abrir(ctx, Number(el.dataset.i));
         if (a === 'cuota') { irCuota(ctx, cuotas().find((q) => q.id === Number(el.dataset.i))); if (C.movil()) ctx.pDet.querySelector('.crp-recibo').scrollIntoView({ behavior: 'smooth' }); return; }
         if (a === 'operar') return operar(ctx);
         if (a === 'nuevo') return irCuota(ctx, num(qFoco()?.saldo) > 0 ? qFoco() : siguiente(), false);
         if (a === 'regresar') { if (desdeCredito) { location.hash = `#/creditos/cre-creditos/${id}`; return; } return volver(ctx); }
         if (a === 'imprimir') return C.recibo.imprimir(ctx, Number(el.dataset.i) || rec.id);
+        if (a === 'imprimir2') return C.recibo.imprimirNuevo(ctx, rec.id);
         if (a === 'papeles') return papeles(ctx);
         if (a === 'anular') { const r = rec; el.dataset.i = r.id; return C.recibo.accion('r_anular', el, ctx, B, [r], async () => { await refrescar(ctx, r.id); if (!r.credito_id) await verLibre(ctx, r.id); }); }
       }

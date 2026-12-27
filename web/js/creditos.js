@@ -18,7 +18,7 @@
   const icono = (i) => `<i class="ti ${i}" aria-hidden="true"></i>`;
   const boton = (a, t, i, { p, dis, cls = '' } = {}) => `<button type="button" class="boton ${p ? 'primario-sm' : 'secundario-sm'} ${cls}" data-a="${a}" ${dis ? 'disabled' : ''}>${icono(i)} ${t}</button>`;
   const EXP = `${boton('pdf', 'PDF', 'ti-file-type-pdf')}${boton('excel', 'Excel', 'ti-file-spreadsheet')}`;
-  const MARCA = { ACTIVO: 'aprobada', ACTIVA: 'aprobada', VIGENTE: 'aprobada', PAGADA: 'aprobada', PAGADO: 'aprobada', OPERADO: 'aprobada', AUTORIZADO: 'aprobada', MOROSO: 'pendiente', VENCIDA: 'pendiente', PENDIENTE: 'consulta', INGRESADO: 'consulta', PROYECTADO: 'consulta',
+  const MARCA = { GENERADA: 'aprobada', ANULADA: 'anulada', REVERTIDA: 'anulada', 'EN PARTIDA GLOBAL': 'aprobada', ACTIVO: 'aprobada', ACTIVA: 'aprobada', VIGENTE: 'aprobada', PAGADA: 'aprobada', PAGADO: 'aprobada', OPERADO: 'aprobada', AUTORIZADO: 'aprobada', MOROSO: 'pendiente', VENCIDA: 'pendiente', PENDIENTE: 'consulta', INGRESADO: 'consulta', PROYECTADO: 'consulta',
     'JURÍDICO': 'anulada', ANULADO: 'anulada', RECHAZADO: 'anulada', PENALIZADO: 'anulada', RETIRADO: 'anulada', FINALIZADO: 'editando', RENEGOCIADO: 'editando', RETENIDO: 'editando' };
   const marca = (e) => `<span class="pc-marca ${MARCA[e] || 'consulta'}">${esc(e || '')}</span>`;
   const movil = () => matchMedia('(max-width: 900px)').matches;
@@ -313,8 +313,8 @@
   cat('cre-amortizaciones', { titulo: 'Tipos de amortización', icono: 'ti-stairs-down', tabla: 'cre_amortizaciones', leer: lee('cre_amortizaciones'), campos: [COD, NOM, { k: 'metodo', titulo: 'Cómo se calcula', opciones: METODOS }, ACT], nuevo: (f) => ({ codigo: sig(f), nombre: 'NUEVA' }),
     ayuda: 'Interés y capital al final: cada mes solo interés y todo el capital en la última cuota. Cuota nivelada: la misma cuota siempre. Capital fijo: el mismo capital cada mes más el interés sobre el saldo.' });
   const AM = [], TI = [], ids = (caja, xs) => caja.splice(0, caja.length, ['', '—'], ...xs.map((x) => [x.id, x.nombre]));
-  cat('cre-tipos', { titulo: 'Tipos de crédito', icono: 'ti-category', tabla: 'cre_tipos', ayuda: 'Clases de crédito que se ofrecen. La amortización elegida se propone en la solicitud.', nuevo: (f) => ({ codigo: sig(f), nombre: 'NUEVO' }),
-    leer: async (ctx) => { const [t, a] = await Promise.all([lee('cre_tipos')(ctx), lee('cre_amortizaciones')(ctx)]); ids(AM, a); return t; }, campos: [COD, NOM, { k: 'amortizacion_id', titulo: 'Amortización', opciones: AM, ids: true }, ACT] });
+  cat('cre-tipos', { titulo: 'Tipos de crédito', icono: 'ti-category', tabla: 'cre_tipos', ayuda: 'Clases de crédito que se ofrecen. La amortización elegida se propone en la solicitud. La cuenta de cartera solo se escribe si el tipo usa una distinta a la general.', nuevo: (f) => ({ codigo: sig(f), nombre: 'NUEVO' }),
+    leer: async (ctx) => { const [t, a] = await Promise.all([lee('cre_tipos')(ctx), lee('cre_amortizaciones')(ctx)]); ids(AM, a); return t; }, campos: [COD, NOM, { k: 'amortizacion_id', titulo: 'Amortización', opciones: AM, ids: true }, { k: 'cuenta_cartera', titulo: 'Cuenta de cartera', ancho: 14 }, ACT] });
   cat('cre-dimensionales', { titulo: 'Dimensionales de tiempo', icono: 'ti-calendar-time', tabla: 'cre_dimensionales', ayuda: 'Plazos con su número de cuotas, interés anual y mora anual. Sin tipo de crédito, el plazo aplica a todos.', nuevo: (f) => ({ codigo: sig(f), nombre: '12 MESES', cuotas: 12 }),
     leer: async (ctx) => { const [d, t] = await Promise.all([lee('cre_dimensionales')(ctx), lee('cre_tipos')(ctx)]); ids(TI, t); return d; },
     campos: [COD, { ...NOM, ancho: 24 }, { k: 'tipo_id', titulo: 'Tipo de crédito', opciones: TI, ids: true }, { k: 'cuotas', titulo: 'Cuotas', tipo: 'numero', ancho: 6 }, { k: 'tasa', titulo: '% interés anual', tipo: 'numero', dec: 2, ancho: 8 }, { k: 'tasa_mora', titulo: '% mora anual', tipo: 'numero', dec: 2, ancho: 8 }, ACT],
@@ -337,16 +337,17 @@
     { k: 'dias_gracia', t: 'Días de gracia después de la fecha de pago', tipo: 'num' }, { k: 'base_mora', t: 'La mora se calcula sobre', tipo: 'sel', op: [['SALDO DE CAPITAL', 'El saldo de capital del crédito'], ['CUOTA VENCIDA', 'El valor de la cuota vencida']], req: true }, { k: 'gasto_diario', t: 'Gastos administrativos por día de atraso Q', tipo: 'num', dec: 2 },
     { tipo: 'seccion', t: 'Recibos' }, { k: 'serie_ingresos', t: 'Serie de los recibos de ingresos', req: true }, { k: 'serie_egresos', t: 'Serie de los recibos de egresos', req: true },
     { tipo: 'seccion', t: 'Pago inicial del asociado' }, { k: 'aportacion_inicial', t: 'Aportación Q', tipo: 'num', dec: 2 }, { k: 'ahorro_inicial', t: 'Ahorro corriente Q', tipo: 'num', dec: 2 }, { k: 'cuota_ingreso', t: 'Cuota de ingreso Q', tipo: 'num', dec: 2 },
-    { tipo: 'seccion', t: 'Ahorros' }, { k: 'minimo_certificado', t: 'Capital mínimo de un certificado Q', tipo: 'num', dec: 2 }];
+    { tipo: 'seccion', t: 'Ahorros' }, { k: 'minimo_certificado', t: 'Capital mínimo de un certificado Q', tipo: 'num', dec: 2 },
+    { tipo: 'seccion', t: 'Contabilidad' }, { k: 'contabiliza_auto', t: 'Generar la partida al operar', tipo: 'sel', op: [['SI', 'Sí, en forma automática'], ['NO', 'No, se genera en Contabilización']], req: true }];
   window.PANTALLAS['cre-parametros'] = (cont) => {
     let v = {};
     pantalla(cont, { titulo: 'Parámetros generales', icono: 'ti-adjustments', grupo: 'Créditos Cooperativa', filtros: (ctx) => ['', ctx.ed ? boton('guardar', 'Guardar', 'ti-device-floppy', { p: 1 }) : ''],
-      cargar: async (ctx) => { v = await dato(ctx.sb.from('cre_parametros').select('*').eq('localidad_id', ctx.sel.loc).maybeSingle()) || { dias_gracia: 5, gasto_diario: 0, base_mora: 'SALDO DE CAPITAL', serie_ingresos: 'B', serie_egresos: 'E', aportacion_inicial: 0, ahorro_inicial: 0, cuota_ingreso: 0, minimo_certificado: 0 }; },
-      pintar: (ctx) => { ctx.pDet.innerHTML = `<div class="cre-panel cre-par"><p class="pr-guia">${icono('ti-info-circle')} Reglas que usan los créditos, los recibos y los ahorros de la empresa.</p>${formulario(PAR, v, ctx.ed)}</div>`; },
+      cargar: async (ctx) => { v = await dato(ctx.sb.from('cre_parametros').select('*').eq('localidad_id', ctx.sel.loc).maybeSingle()) || { dias_gracia: 5, gasto_diario: 0, base_mora: 'SALDO DE CAPITAL', serie_ingresos: 'B', serie_egresos: 'E', aportacion_inicial: 0, ahorro_inicial: 0, cuota_ingreso: 0, contabiliza_auto: true, minimo_certificado: 0 }; },
+      pintar: (ctx) => { if (typeof v.contabiliza_auto !== 'string') v.contabiliza_auto = v.contabiliza_auto === false ? 'NO' : 'SI'; ctx.pDet.innerHTML = `<div class="cre-panel cre-par"><p class="pr-guia">${icono('ti-info-circle')} Reglas que usan los créditos, los recibos y los ahorros de la empresa.</p>${formulario(PAR, v, ctx.ed)}</div>`; },
       cambio: (e) => tomar(e.target, PAR, v),
       accion: async (a, el, ctx) => {
         const m = revisar(PAR, v); if (m) return aviso(m); if (v.serie_ingresos === v.serie_egresos) return aviso('Las series de ingresos y egresos deben ser distintas');
-        const d = Object.fromEntries(PAR.filter((c) => c.k).map((c) => [c.k, v[c.k]]));
+        const d = Object.fromEntries(PAR.filter((c) => c.k).map((c) => [c.k, v[c.k]])); d.contabiliza_auto = v.contabiliza_auto === 'SI';
         await dato(v.id ? ctx.sb.from('cre_parametros').update(d).eq('id', v.id) : ctx.sb.from('cre_parametros').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, ...d }));
         aviso('Parámetros guardados'); await ctx.recargar();
       } });

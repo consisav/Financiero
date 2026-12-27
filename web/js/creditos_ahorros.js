@@ -1,4 +1,4 @@
-// Créditos Cooperativa: recibos (window.CRE.recibo), partidas contables (CRE.partidas y CRE.contabilizar) y Ahorros:
+// Créditos Cooperativa: recibos (window.CRE.recibo), partidas contables (CRE.partidas, CRE.contabilizar y CRE.verAsiento) y Ahorros:
 //   cuentas de asociados, certificados a plazo, pago de intereses, recibos de ingresos y recibos de egresos.
 (function () {
   const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, dato, aviso, hoy } = C;
@@ -24,7 +24,27 @@
       C.ventana({ titulo: 'Anular recibo', sub: x ? `${x.serie}-${x.numero} · ${Q(x.valor)}` : '', textoBoton: 'Anular', nota: 'Se devuelve el saldo a las cuotas o a la cuenta.', campos: [{ k: 'motivo', t: 'Motivo', tipo: 'area', req: true, ancho: 4 }], guardar: async (v) => { await C.rpc(ctx, 'cre_anular_recibo', { p_recibo: Number(el.dataset.i), p_motivo: v.motivo }); aviso('Recibo anulado'); await despues?.(); } });
       return true;
     },
+    // Recibo con el formato del sistema anterior (Oracle Reports): solo los datos, sin encabezado, para el papel del recibo.
     async imprimir(ctx, id) {
+      const r = await dato(ctx.sb.from('cre_recibos').select('*').eq('id', id).single()); if (r.movimiento !== 'INGRESO') return recibo.imprimirNuevo(ctx, id);
+      const [a, ls, c, rs] = await Promise.all([dato(ctx.sb.from('cre_asociados').select('codigo, nombre').eq('id', r.asociado_id).single()), C.leerTodo(() => ctx.sb.from('cre_recibo_lineas').select('*, cre_cuotas(*)').eq('recibo_id', id).order('id')),
+        r.credito_id ? dato(ctx.sb.from('cre_creditos_resumen').select('codigo, capital_pendiente').eq('id', r.credito_id).single()) : null,
+        r.credito_id ? C.leerTodo(() => ctx.sb.from('cre_recibos').select('id, creado_en, capital, cre_recibo_lineas(*)').eq('credito_id', r.credito_id).eq('estado', 'OPERADO').gte('creado_en', r.creado_en).order('id')) : []]);
+      // Los saldos son los que quedaron después de este recibo: a lo que se debe hoy se suma lo pagado con recibos posteriores.
+      const des = rs.filter((x) => x.creado_en > r.creado_en || (x.creado_en === r.creado_en && x.id > r.id)), suma = (xs, f) => r2(xs.reduce((t, x) => t + num(f(x)), 0)), mias = new Set(ls.map((l) => l.cuota_id));
+      const saldo = (k) => (k === 'capital' ? r2(num(c?.capital_pendiente) + suma(des, (x) => x.capital)) : r2(suma(ls, (l) => num(l.cre_cuotas?.[k]) - num(l.cre_cuotas?.[`pag_${k}`])) + suma(des, (x) => suma((x.cre_recibo_lineas || []).filter((l) => mias.has(l.cuota_id)), (l) => l[k]))));
+      const q = ls[0]?.cre_cuotas, sinDetalle = /^(PAGO|ABONO)( A CAPITAL)?( DE| ·) CRÉDITO/.test(r.concepto || ''), hasta = (f) => C.sumaDias(C.sumaMeses(f, 1), -1);
+      const titulo = !c ? r.concepto : `PAGO ${r.tipo === 'CAPITAL' ? 'A CAPITAL ' : ''}DE CRÉDITO NO. ${c.codigo} POR ASOCIADO NO. ${a.codigo}`, detalle = !c ? '' : !sinDetalle ? r.concepto : r.tipo === 'CAPITAL' ? 'ABONO A CAPITAL' : num(r.interes) && q?.fecha_pago ? `PAGO DE INTERÉS DEL ${dia(q.fecha_pago)} AL ${dia(hasta(q.fecha_pago))}` : ls.length ? `CUOTA NO. ${ls.map((l) => l.cre_cuotas?.numero).join(', ')}` : '';
+      const F = [['OTROS', 'otros'], ['MORA', 'mora'], ['GASTOS ADMIN.', 'gastos'], ['INTERÉS', 'interes'], ['CAPITAL', 'capital'], ...[['APORTACIÓN', 'aportacion'], ['AHORRO', 'ahorro'], ['CUOTA DE INGRESO', 'ingreso']].filter(([, k]) => num(r[k]))], M = [['EFECTIVO', 'efectivo'], ['CHEQUE', 'cheque'], ['TRANSFERENCIA', 'transferencia'], ['DEPÓSITO', 'deposito'], ...(num(r.compensado) ? [['COMPENSADO', 'compensado']] : [])], m = (x) => fmt.monto(num(x));
+      const hora = new Date(r.creado_en).toLocaleString('es-GT', { timeZone: 'America/Guatemala', hour12: false, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(',', '');
+      const p = (x, y, t, e = '') => `<span style="left:${x}px;top:${y}px;${e}">${esc(t)}</span>`, d = (x, y, t, e = '') => `<span style="right:${590 - x}px;top:${y}px;${e}">${esc(t)}</span>`, B = 'font-weight:700;', yF = (i) => 111 + i * 19.3;
+      C.imprimir(`Recibo ${r.serie}-${r.numero}`, `<style>@page{margin:8mm}.ro{position:relative;width:590px;height:${Math.max(260, yF(Math.max(F.length, M.length + 1)) + 40)}px;font:10.5px/14px "Open Sans","Segoe UI",Tahoma,Arial,sans-serif;color:#000}.ro span{position:absolute;white-space:nowrap}.ro .ro-t{white-space:normal;max-width:415px;max-height:28px;overflow:hidden}</style><div class="ro">
+        ${d(550, 6, hora)}${p(82, 54, titulo).replace('<span', '<span class="ro-t"')}${p(512, 54, 'GUATEMALA')}${p(82, titulo.length > 75 ? 82 : 74, a.nombre)}${p(512, 74, a.codigo)}${r.estado === 'ANULADO' ? p(82, 30, 'ANULADO', B) : ''}
+        ${F.map(([t, k], i) => p(14, yF(i), t) + d(165, yF(i), m(r[k])) + (c && i < 5 ? d(246, yF(i), m(saldo(k))) : '')).join('')}${d(165, yF(F.length) + 4, m(r.valor), B)}
+        ${c ? p(280, yF(0), c.codigo) + `<span style="left:362px;top:${yF(0)}px;max-width:330px;overflow:hidden;text-overflow:ellipsis">${esc(detalle)}</span>` : ''}${p(280, yF(1), 'MEDIO', B)}${d(426, yF(1), 'MONTO', B)}${M.map(([t, k], i) => p(280, yF(i + 2), t) + d(426, yF(i + 2), m(r[k]))).join('')}${d(426, yF(M.length + 2) + 4, m(suma(M, ([, k]) => r[k])), B)}</div>`, { sinEncabezado: true });
+    },
+    // Recibo con encabezado de la empresa, cantidad en letras, cuotas pagadas y firmas.
+    async imprimirNuevo(ctx, id) {
       const r = await dato(ctx.sb.from('cre_recibos').select('*').eq('id', id).single());
       const [a, ls, c] = await Promise.all([dato(ctx.sb.from('cre_asociados').select('codigo, nombre, direccion, documento').eq('id', r.asociado_id).single()), C.leerTodo(() => ctx.sb.from('cre_recibo_lineas').select('*, cre_cuotas(numero, fecha_pago, saldo)').eq('recibo_id', id).order('id')), r.credito_id ? dato(ctx.sb.from('cre_creditos_resumen').select('codigo, capital_pendiente, vencido').eq('id', r.credito_id).single()) : null]);
       const T = C.impT, cta = r.cuenta_bancaria_id ? await dato(ctx.sb.from('cuentas_bancarias').select('numero, banco_id').eq('id', r.cuenta_bancaria_id).maybeSingle()) : null, banco = cta ? ctx.banco?.(cta.banco_id)?.nombre || '' : r.respaldo?.banco || '', nCta = cta?.numero || r.respaldo?.cuenta;
@@ -77,17 +97,30 @@
     return ['Respaldo', 'texto', (x) => (m.get(x.id) || []).map((d) => d.nombre).join(' · '), (x) => (m.get(x.id) || []).map((d) => `<button type="button" class="icono-boton" data-a="ver" data-i="${d.id}" aria-label="Abrir ${esc(d.nombre)}" title="${esc(d.nombre)}">${icono('ti-paperclip')}</button>`).join('')]; };
 
   // ---------------- Partidas contables ----------------
-  // Filas con cada operación y su partida vigente, si ya la tiene. Lo migrado se contabilizó en el sistema anterior y no se incluye.
-  C.partidas = async (ctx, { creditos = [], liq = [], recibos = [] }) => {
-    [creditos, liq, recibos] = [creditos, liq, recibos].map((xs) => xs.filter((x) => !x.clave_anterior));
-    const m = new Map(), leer = async (origen, ids) => { for (let i = 0; i < ids.length; i += 150) (await C.leerTodo(() => ctx.sb.from('partidas_generadas').select('referencia_id, partidas(id, numero, mes, anio, estado)').eq('localidad_id', ctx.sel.loc).eq('origen', origen).in('referencia_id', ids.slice(i, i + 150)).order('id'))).forEach((g) => { if (g.partidas?.estado === 'VIGENTE') m.set(`${origen}:${g.referencia_id}`, g.partidas); }); };
-    const ls = liq.filter((l) => l.estado === 'PAGADO'), rs = recibos.filter((r) => r.estado === 'OPERADO');
-    await Promise.all([leer('CRÉDITO', creditos.map((x) => x.id)), leer('DESEMBOLSO DE CRÉDITO', ls.map((x) => x.id)), leer('RECIBO DE CRÉDITOS', rs.map((x) => x.id))]);
-    const f = (k, g, x, t, fecha, valor) => ({ id: `${k}:${x.id}`, k, ref: x.id, t, fecha, valor: num(valor), p: m.get(`${g}:${x.id}`) });
-    return [...creditos.map((x) => f('CRÉDITO', 'CRÉDITO', x, `Concesión del crédito ${x.codigo}`, x.fecha, x.monto)), ...ls.map((x) => f('DESEMBOLSO', 'DESEMBOLSO DE CRÉDITO', x, x.concepto, x.fecha, x.valor)), ...rs.map((x) => f('RECIBO', 'RECIBO DE CRÉDITOS', x, `Recibo ${x.serie}-${x.numero} · ${x.concepto}`, x.fecha, x.valor))].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
-  };
-  C.colsPartidas = (ed) => [['Fecha', 'texto', (x) => dia(x.fecha)], ['Operación', 'texto', (x) => x.t], ['Valor Q', 'monto', (x) => x.valor], ['Partida', 'texto', (x) => (x.p ? `PD ${x.p.numero} · ${x.p.mes}/${x.p.anio}` : ''), (x) => (x.p ? `<button type="button" class="rp-enlace"${window.DETALLE.attr(window.DETALLE.doc.partida(x.p.id))}>PD ${x.p.numero} · ${x.p.mes}/${x.p.anio}</button>` : ed ? `<button type="button" class="boton secundario-sm" data-a="contabilizar" data-i="${x.id}">${icono('ti-file-plus')} Generar partida</button>` : marca('PENDIENTE'))]];
+  // Filas con cada operación y su partida vigente, si ya la tiene (vista cre_operaciones, script 667).
+  const falta667 = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /cre_(operaciones|partida_vista|contabilizar_lote)/.test(e.message || '') ? new Error('Falta instalar el script 667 (Contabilización automática) en Supabase.') : e);
+  C.partidas = async (ctx, filtro) => (await C.leerTodo(() => filtro(ctx.sb.from('cre_operaciones').select('*').eq('localidad_id', ctx.sel.loc)).order('fecha').order('id')).catch((e) => { throw falta667(e); }))
+    .map((x) => ({ id: x.id, k: x.origen, ref: x.ref, t: x.operacion, fecha: x.fecha, valor: num(x.valor), situacion: x.situacion, p: x.partida_id ? { id: x.partida_id, numero: x.partida_numero, mes: x.partida_mes, anio: x.partida_anio } : null }));
+  const nombreP = (p) => `PD ${p.numero} · ${p.mes}/${p.anio}`, enlaceP = (p) => `<button type="button" class="rp-enlace"${window.DETALLE.attr(window.DETALLE.doc.partida(p.id))}>${nombreP(p)}</button>`;
+  const SITUA = { GLOBAL: 'EN PARTIDA GLOBAL', 'SIN VALOR': 'SIN VALOR' };
+  C.colsPartidas = (ed) => [['Fecha', 'texto', (x) => dia(x.fecha)], ['Operación', 'texto', (x) => x.t], ['Valor Q', 'monto', (x) => x.valor], ['Partida', 'texto', (x) => (x.p ? nombreP(x.p) : SITUA[x.situacion] || ''), (x) => (x.p ? enlaceP(x.p) : x.situacion !== 'PENDIENTE' ? marca(SITUA[x.situacion]) : ed ? `<button type="button" class="boton secundario-sm" data-a="contabilizar" data-i="${x.id}">${icono('ti-file-plus')} Generar partida</button>` : marca('PENDIENTE'))]];
   C.contabilizar = async (a, el, ctx, despues) => { if (a !== 'contabilizar') return false; const [o, id] = el.dataset.i.split(':'); await C.rpc(ctx, 'cre_contabilizar', { p_origen: o, p_id: Number(id) }); aviso('Partida generada'); await despues(); return true; };
+  // Partida de una operación: la generada, la anulada con su motivo o, si está pendiente, el asiento que se va a generar.
+  function asiento(v, id, titulo, ed, alReversar) {
+    const ps = v.partidas || [], z = v.situacion === 'GENERADA' ? ps.find((p) => p.estado === 'VIGENTE' && !p.reversion) : ps[0], prev = ['PENDIENTE', 'GLOBAL'].includes(v.situacion), ls = prev ? v.lineas : z?.lineas || [], t = (k) => ls.reduce((s, l) => r2(s + num(l[k])), 0), m = (x) => (num(x) ? fmt.monto(num(x)) : '');
+    const nota = { GENERADA: alReversar ? 'Al reversar el pago esta partida se anula sola. Si su mes ya está cerrado, se genera la partida contraria en el mes actual.' : '',
+      PENDIENTE: v.error ? '' : 'Este es el asiento que se genera al contabilizar.', GLOBAL: 'Ya está incluido en la partida global de su mes, hecha a mano: no se contabiliza de nuevo.', 'SIN VALOR': 'El recibo no tiene valor: no lleva partida.',
+      'SIN PARTIDA': 'El recibo se anuló sin tener partida.', REVERTIDA: 'La partida original se conserva y esta es la partida contraria.' }[v.situacion] || '';
+    return `<header class="cas-cab"><div><small>${esc(titulo)}</small><h4>${z && !prev ? `Partida ${enlaceP(z)}` : prev ? 'Asiento contable' : 'Contabilización'}</h4></div>${marca(SITUA[v.situacion] || v.situacion)}${v.situacion === 'PENDIENTE' && ed ? boton('contabilizar', 'Contabilizar', 'ti-book-upload', { p: 1, dis: !!v.error }).replace('data-a', `data-i="${id}" data-a`) : ''}</header>
+      ${z && !prev ? `<p class="cas-dat">${[['Fecha', dia(z.fecha)], ['Usuario', z.usuario], ...(z.motivo ? [['Motivo', z.motivo]] : [])].map(([k, x]) => `<span>${k}: <b>${esc(x || '')}</b></span>`).join('')}</p>` : ''}
+      ${v.error ? `<p class="cre-aviso">${esc(v.error)}</p>` : ''}${ls.length ? `<div class="crv-ancho"><table class="crp-conceptos cas ${v.situacion === 'ANULADA' ? 'cas-anulada' : ''}"><thead><tr><th>Cuenta</th><th>Nombre</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${ls.map((l) => `<tr><td>${esc(l.cuenta)}</td><td title="${esc(l.nombre || '')}">${esc(l.nombre || 'No está en el catálogo')}</td><td class="num">${m(l.debe)}</td><td class="num">${m(l.haber)}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">Total</th><th class="num">${fmt.monto(t('debe'))}</th><th class="num">${fmt.monto(t('haber'))}</th></tr></tfoot></table></div>` : ''}
+      ${nota ? `<p class="cre-info">${nota}</p>` : ''}`;
+  }
+  C.verAsiento = async (ctx, caja, origen, id, titulo, alReversar) => {
+    if (!caja) return; const yo = `${origen}:${id}`; if (caja.dataset.op !== yo) caja.innerHTML = '<p class="tk-vacio">Cargando…</p>'; caja.dataset.op = yo;
+    let h; try { h = asiento(await C.rpc(ctx, 'cre_partida_vista', { p_origen: origen, p_id: id }), yo, titulo, ctx.ed, alReversar); } catch (e) { h = `<p class="cre-aviso">${esc(C.texto(falta667(e)))}</p>`; }
+    if (caja.dataset.op === yo) caja.innerHTML = h;
+  };
 
   // ---------------- Cuentas de asociados ----------------
   const COLS_MOV = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Movimiento', 'texto', (x) => x.tipo], ['Observaciones', 'texto', (x) => x.observaciones], ['Crédito a la cuenta', 'monto', (x) => (x.anulado ? 0 : Math.max(0, num(x.valor)))], ['Débito a la cuenta', 'monto', (x) => (x.anulado ? 0 : Math.max(0, -num(x.valor)))], ['Saldo', 'numero', (x) => fmt.monto(x.saldo)], ['Estado', 'texto', (x) => (x.anulado ? 'ANULADO' : 'OPERADO'), (x) => marca(x.anulado ? 'ANULADO' : 'OPERADO')]];

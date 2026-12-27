@@ -78,7 +78,7 @@
       if (tab === 'eventos') return C.tabla(s, [['Fecha', 'texto', (x) => dia(x.fecha)], ['Evento', 'texto', (x) => x.evento], ['Descripción', 'texto', (x) => x.descripcion], ['Seguimiento', 'texto', (x) => dia(x.seguimiento)], ['Usuario', 'texto', (x) => x.creado_por_nombre], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)], C.colRespaldo(h.docs)], h.eventos, { vacio: 'Sin eventos.' });
       // Contabilización: concesión, desembolsos pagados y recibos operados, con su partida si ya la tienen.
       s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; const id = cual;
-      C.partidas(ctx, { creditos: [c], liq: h.liq, recibos: h.recibos }).then((ps) => { if (cual === id && tab === 'contabilidad' && s.isConnected) C.tabla(s, C.colsPartidas(ed), ps, { vacio: 'Sin operaciones por contabilizar.' }); }, (e) => { s.innerHTML = `<p class="tk-vacio">${esc(C.texto(e))}</p>`; });
+      C.partidas(ctx, (x) => x.eq('credito_id', c.id)).then((ps) => { if (cual === id && tab === 'contabilidad' && s.isConnected) C.tabla(s, C.colsPartidas(ed), ps, { vacio: 'Sin operaciones por contabilizar.' }); }, (e) => { s.innerHTML = `<p class="tk-vacio">${esc(C.texto(e))}</p>`; });
     }
     const val = (x, k) => (x.estado === 'ANULADO' ? 0 : num(x[k]));
     async function accion(a, el, ctx, f) {
