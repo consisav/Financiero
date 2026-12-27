@@ -43,12 +43,15 @@
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-cash-register'); return; }
       try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
       const t = await sb.from('nom_tipos_planilla').select('*').eq('localidad_id', ctx.sel.loc).eq('clase', 'ORDINARIA').order('codigo');
-      tipos = (t.data || []).filter((y) => y.activo !== false);
+      // Un tipo inactivo se ofrece solo si ya tiene nóminas (por ejemplo, las migradas): se consultan, no se crean.
+      const u = await sb.from('nom_planillas').select('tipo_planilla_id').eq('localidad_id', ctx.sel.loc).eq('tipo', 'ORDINARIA').limit(1000);
+      const usados = new Set((u.data || []).map((p) => p.tipo_planilla_id));
+      tipos = (t.data || []).filter((y) => y.activo !== false || usados.has(y.id));
       if (id) {
         const p = (await sb.from('nom_planillas').select('tipo_planilla_id, quincena').eq('id', id).maybeSingle()).data;
         if (p) tipoId = p.tipo_planilla_id || tipos.find((y) => (y.frecuencia === 'QUINCENAL') === p.quincena > 0)?.id || tipoId;
       }
-      if (!tipos.some((y) => y.id === tipoId)) tipoId = tipos[0]?.id ?? null;
+      if (!tipos.some((y) => y.id === tipoId)) tipoId = (tipos.find((y) => usados.has(y.id)) || tipos[0])?.id ?? null;
       await cargarPlas(id);
     }
     const tipo = () => tipos.find((y) => y.id === tipoId) || null;
@@ -82,7 +85,7 @@
           : `<select name="ds_tipo">${tipos.map((y) => `<option value="${y.id}" ${y.id === tipoId ? 'selected' : ''}>${y.codigo} · ${x(y.nombre)}</option>`).join('') || '<option value="">Sin tipos de planilla</option>'}</select>`}</div>
         <label class="campo dsn-nom"><span>Nómina</span><select name="ds_nom">${plas.map((y) => `<option value="${y.id}" ${y.id === p?.id ? 'selected' : ''}>${x(opNomina(y))}</option>`).join('') || '<option value="">Sin nóminas de este tipo</option>'}</select></label>
         ${p ? `<span class="lp-estado dsn-est ${ESTCLS[est] || ''}">${x(est)}</span>` : ''}`,
-      `${ad && tipo() ? '<button type="button" class="boton secundario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva nómina</button>' : ''}
+      `${ad && tipo() && tipo().activo !== false ? '<button type="button" class="boton secundario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva nómina</button>' : ''}
         ${ad && est === 'CALCULADA' ? '<button type="button" class="boton secundario-sm" data-accion="generar"><i class="ti ti-refresh" aria-hidden="true"></i> Recalcular</button>' : ''}
         ${ad && ['CALCULADA', 'APROBADA'].includes(est) ? '<button type="button" class="boton secundario-sm dsn-rev" data-accion="ANULAR"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button>' : ''}
         ${ad && est === 'CALCULADA' ? '<button type="button" class="boton primario-sm" data-accion="APROBAR"><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>' : ''}
