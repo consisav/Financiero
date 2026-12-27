@@ -1072,9 +1072,9 @@ window.MODULOS = [
       ],
       procesos: [
         { subgrupo: 'Procesos', icono: 'ti-settings-automation', pantallas: [
-          { id: 'cre-reversar-pago', nombre: 'Reversar pago', icono: 'ti-arrow-back-up-double', destacado: true, descripcion: 'Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.' },
-          { id: 'cre-mora', nombre: 'Cálculo de mora', icono: 'ti-percentage', descripcion: 'Calcula la mora y los gastos administrativos de los créditos atrasados.' },
-          { id: 'cre-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Genera las partidas de los créditos, desembolsos y recibos.' },
+          { id: 'cre-reversar-pago', nombre: 'Reversar pago', icono: 'ti-arrow-back-up-double', destacado: true, descripcion: 'Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.', separador: true },
+          { id: 'cre-mora', nombre: 'Cálculo de mora', icono: 'ti-percentage', descripcion: 'Calcula la mora y los gastos administrativos de los créditos atrasados.', separador: true },
+          { id: 'cre-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Genera las partidas de los créditos, desembolsos y recibos.', separador: true },
           { id: 'cre-flujo', nombre: 'Flujo de efectivo', icono: 'ti-chart-histogram', descripcion: 'Entradas y salidas proyectadas por mes.' }
         ] }
       ],

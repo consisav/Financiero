@@ -1,6 +1,7 @@
 // Créditos Cooperativa: Recibos de pago (script 662).
 //   Se busca por crédito, cliente o número de cuota; la pantalla se ubica en la cuota que toca pagar, sugiere lo pendiente
-//   de cada concepto y deja cambiarlo. El recibo queda unido a su cuota, y abajo se ven todos los recibos de esa cuota.
+//   de cada concepto y deja cambiarlo. Sin crédito elegido se listan todos los recibos de la empresa: al tocar uno se abre en su crédito.
+//   El recibo queda unido a su cuota, y abajo se ven todos los recibos de esa cuota.
 (function () {
   const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, dato, aviso, hoy } = C;
   const dia = (f) => (f ? fmt.fechaDia(f) : ''), vivo = (c) => ['ACTIVO', 'JURÍDICO'].includes(c.estado);
@@ -45,6 +46,41 @@
       return v.tipo === 'OTRO' ? `RECIBO DE INGRESO${a}` : `PAGO DE CRÉDITO NO. ${c.codigo}${ns.length ? ` · ${ns.length > 1 ? 'CUOTAS' : 'CUOTA'} NO. ${ns.join(', ')}` : ''}${a}`;
     };
 
+    // ---------------- Todos los recibos de la empresa ----------------
+    // Se leen de mil en mil, del más reciente al más antiguo: los primeros se ven de inmediato y el resto se agrega al llegar.
+    let L = null, desdeCredito = !!id; const fl = { desde: '', hasta: '', estado: '', q: '' };
+    async function leerLista(ctx) {
+      const yo = L = { filas: [], fin: false, loc: ctx.sel.loc };
+      try {
+        for (let i = 0; ; i += 1000) {
+          const ys = await dato(ctx.sb.from('cre_recibos').select(`*, cre_asociados(codigo, nombre), cre_creditos(codigo), cre_recibo_lineas(cuota_id, cre_cuotas(numero)), ${C.SEL_CUENTA}`).eq('localidad_id', yo.loc).order('fecha', { ascending: false }).order('id', { ascending: false }).range(i, i + 999));
+          if (L !== yo || !cont.isConnected) return;
+          yo.filas.push(...ys.map((r) => ({ ...r, num: `${r.serie}-${r.numero}`, asociado: r.cre_asociados?.nombre || '', asociado_codigo: r.cre_asociados?.codigo || '', credito: r.cre_creditos?.codigo || '', cuota: C.cuotasRecibo(r), cuenta: C.cuentaRecibo(r) })));
+          yo.fin = ys.length < 1000; if (!cr()) pintarLista(ctx, i > 0);
+          if (yo.fin) return;
+        }
+      } catch (e) { if (L === yo) { yo.error = C.texto(e); yo.fin = true; if (!cr()) pintarLista(ctx); } }
+    }
+    function lista(ctx) {
+      ctx.pDet.innerHTML = `<div class="cre-panel"><div class="crp-lf"><label class="campo"><span>Desde</span><input type="date" data-l="desde" value="${fl.desde}"></label><label class="campo"><span>Hasta</span><input type="date" data-l="hasta" value="${fl.hasta}"></label><label class="campo"><span>Estado</span><select data-l="estado"><option value="">Todos</option>${['OPERADO', 'ANULADO'].map((x) => `<option ${x === fl.estado ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="campo crp-lq"><span>Buscar</span><input type="search" data-l="q" placeholder="Recibo, asociado, crédito o cuenta" value="${esc(fl.q)}"></label><p class="crp-lp" role="status"></p></div><section class="crp-lista"></section></div>`;
+      if (!L || L.loc !== ctx.sel.loc) leerLista(ctx); pintarLista(ctx);
+    }
+    function pintarLista(ctx, mantener) {
+      const caja = ctx.pDet.querySelector('.crp-lista'); if (!caja) return;
+      ctx.pDet.querySelector('.crp-lp').textContent = L.error || (L.fin ? 'Elige un crédito o un cliente para cobrar, o toca un recibo para verlo.' : 'Cargando…');
+      if (!L.filas.length && !L.fin) { caja.innerHTML = '<p class="tk-vacio">Cargando…</p>'; return; }
+      const ys = C.buscar(L.filas.filter((r) => (!fl.desde || r.fecha >= fl.desde) && (!fl.hasta || r.fecha <= fl.hasta) && (!fl.estado || r.estado === fl.estado)), fl.q, 'num', 'recibo_fisico', 'asociado', 'credito', 'cuenta', 'concepto', 'documento');
+      C.tabla(caja, [['Fecha', 'texto', (r) => dia(r.fecha)], ['Recibo', 'texto', (r) => r.num], ['Físico', 'texto', (r) => r.recibo_fisico], ['Crédito', 'texto', (r) => r.credito], ['Cuota', 'texto', (r) => r.cuota], ['Asociado', 'texto', (r) => r.asociado], ['Descripción', 'texto', (r) => r.concepto], ['Cuenta', 'texto', (r) => C.cuentaRecibo(r, true)], ['Valor Q', 'monto', (r) => (r.estado === 'ANULADO' ? 0 : r.movimiento === 'EGRESO' ? -num(r.valor) : num(r.valor))], ['Estado', 'texto', (r) => r.estado, (r) => marca(r.estado)], ['', 'texto', () => '', (r) => `<button type="button" class="icono-boton" data-a="imprimir" data-i="${r.id}" title="Imprimir" aria-label="Imprimir el recibo ${esc(r.num)}">${icono('ti-printer')}</button>`]], ys, { clic: true, total: true, mantener, vacio: L.filas.length ? 'Ningún recibo coincide con los filtros.' : 'Esta empresa aún no tiene recibos.' });
+    }
+    async function abrirRecibo(ctx, r) {
+      if (!r.credito_id || !xs.some((x) => x.id === r.credito_id)) return void C.ventana({ titulo: `Recibo ${r.num}`, sub: r.asociado, html: () => `${C.datos([['Fecha', dia(r.fecha)], ['Tipo', r.tipo], ['Recibo físico', r.recibo_fisico], ['Valor del recibo', Q(r.estado === 'ANULADO' ? 0 : r.valor)], ['Estado', r.estado], ['Cuenta bancaria', r.cuenta]])}<p class="cre-info">${esc(r.concepto)}</p>` });
+      await abrir(ctx, r.credito_id); if (id !== r.credito_id || !h) return;
+      const x = h.recibos.find((y) => y.id === r.id); if (!x) return;
+      const q = cuotas().find((c) => (x.cre_recibo_lineas || []).some((l) => l.cuota_id === c.id));
+      if (q) ubicar(q); tab = q ? 'cuota' : 'todos'; rec = x; pintar(ctx);
+    }
+    function volver(ctx) { turno++; id = null; h = null; rec = null; foco = null; sel = new Set(); v = {}; desdeCredito = false; pintar(ctx); }
+
     // ---------------- Dibujo ----------------
     function sincronizar(ctx) {
       const c = cr(), p = (k) => ctx.pFil.querySelector(`[data-b="${k}"]`); if (!p('credito')) return;
@@ -53,7 +89,7 @@
     }
     function pintar(ctx) {
       sincronizar(ctx);
-      const c = cr(); if (!c) { ctx.pDet.innerHTML = ctx.vacio('Elige el crédito o el cliente que va a pagar.', 'ti-receipt-2'); return; }
+      const c = cr(); if (!c) return lista(ctx);
       const otros = xs.filter((x) => x.asociado_id === c.asociado_id && x.id !== id);
       ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>${esc(c.codigo)} · ${esc(c.asociado_nombre)}</h3><small>${esc([`Asociado No. ${c.asociado_codigo}`, C.nombreDe(B.tipos, c.tipo_id), `${num(c.tasa)}% anual`, C.nombreDe(B.carteras, c.cartera_id)].filter(Boolean).join(' · '))}</small></div>${otros.length ? `<span class="crp-otros"><small>Otros créditos:</small>${otros.slice(0, 6).map((x) => boton('credito', esc(x.codigo), 'ti-arrow-right').replace('data-a', `data-i="${x.id}" data-a`)).join('')}</span>` : ''}${c.congelado_en ? `<span class="pc-marca editando">${icono('ti-snowflake')} Congelado ${dia(c.congelado_en)}</span>` : ''}${marca(c.situacion)}</header>
         <div class="ec-kpis">${C.kpi('Crédito autorizado', Q(c.monto))}${C.kpi('Capital abonado', Q(num(c.monto) - num(c.capital_pendiente)))}${C.kpi('Saldo de capital', Q(c.capital_pendiente))}${C.kpi('Cuotas pagadas', `${c.pagadas} de ${c.cuotas}`)}${C.kpi('Cuotas vencidas', c.cuotas_vencidas, num(c.cuotas_vencidas) ? 'cre-rojo' : '')}${C.kpi('Para ponerse al día', Q(c.vencido), num(c.vencido) ? 'cre-rojo' : '')}</div>
@@ -111,6 +147,7 @@
     }
     async function refrescar(ctx, reciboId) {
       const yo = id, r = await dato(ctx.sb.from('cre_creditos_resumen').select('*').eq('id', yo).single()), i = xs.findIndex((x) => x.id === yo); if (i >= 0) xs[i] = r;
+      L = null; // la lista de la empresa se vuelve a leer al regresar
       if (id !== yo || !(await leer(ctx))) return;
       ubicar(qFoco() || siguiente()); rec = h.recibos.find((x) => x.id === reciboId) || null; pintar(ctx);
     }
@@ -150,7 +187,7 @@
       F.querySelectorAll('[data-saldo]').forEach((d) => { const x = r2(debe(d.dataset.saldo) - num(v[`c_${d.dataset.saldo}`])); d.textContent = fmt.monto(x); d.classList.toggle('pc-rojo', x < 0); });
     }
     function buscar(ctx, b, t) {
-      if (!t) return sincronizar(ctx);
+      if (!t) return id ? volver(ctx) : sincronizar(ctx);
       const k = b === 'credito' ? 'codigo' : 'asociado_nombre', ig = xs.filter((x) => x[k].toUpperCase() === t.toUpperCase()), ys = ig.length ? ig : C.buscar(xs, t, k);
       if (!ys.length) { aviso(b === 'credito' ? 'No hay un crédito con ese número' : 'No hay créditos con ese nombre'); return sincronizar(ctx); }
       if (b === 'credito' ? ys.length > 1 : new Set(ys.map((x) => x.asociado_id)).size > 1) return aviso(`Hay ${ys.length} créditos parecidos: elige uno de la lista`);
@@ -159,16 +196,18 @@
       return abrir(ctx, x.id).catch((e) => aviso(C.texto(e)));
     }
 
-    C.pantalla(cont, {
+    let espera; cont.addEventListener('input', (e) => { if (e.target.dataset.l !== 'q') return; fl.q = e.target.value; clearTimeout(espera); espera = setTimeout(() => { if (ctx0 && !cr() && L) pintarLista(ctx0); }, 220); });
+    const ctx0 = C.pantalla(cont, {
       titulo: 'Recibos de pago', icono: 'ti-receipt-2', grupo: 'Créditos Cooperativa', empresa: () => { id = null; h = null; rec = null; foco = null; sel = new Set(); v = {}; },
       filtros: () => {
         const cl = [...new Map(xs.map((x) => [x.asociado_nombre, x.asociado_codigo])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
         return [`<label class="campo"><span>Crédito</span><input data-b="credito" list="crp-cr" autocomplete="off" placeholder="Número de crédito"><datalist id="crp-cr">${xs.map((x) => `<option value="${esc(x.codigo)}">${esc(x.asociado_nombre)}</option>`).join('')}</datalist></label><label class="campo crp-cli"><span>Nombre del cliente</span><input data-b="cliente" list="crp-cl" autocomplete="off" placeholder="Escribe para buscar"><datalist id="crp-cl">${cl.map(([n, k]) => `<option value="${esc(n)}">No. ${esc(k)}</option>`).join('')}</datalist></label><label class="campo crp-cuo"><span>No. de cuota</span><select data-b="cuota"></select></label>`, ''];
       },
-      cargar: async (ctx) => { [B, xs] = await Promise.all([C.base(ctx), C.deLoc(ctx, 'cre_creditos_resumen', 'codigo')]); h = null; if (id && !cr()) id = null; if (id && await leer(ctx)) ubicar(cuotas().find((q) => q.numero === n0) || siguiente()); },
+      cargar: async (ctx) => { [B, xs] = await Promise.all([C.base(ctx), C.deLoc(ctx, 'cre_creditos_resumen', 'codigo')]); h = null; L = null; if (id && !cr()) id = null; if (id && await leer(ctx)) ubicar(cuotas().find((q) => q.numero === n0) || siguiente()); },
       pintar,
       cambio: (e, ctx) => {
-        const el = e.target, b = el.dataset.b;
+        const el = e.target, b = el.dataset.b, l = el.dataset.l;
+        if (l) { fl[l] = el.value; return pintarLista(ctx); }
         if (b === 'cuota') return irCuota(ctx, cuotas().find((q) => q.id === Number(el.value)), false);
         if (b) return buscar(ctx, b, el.value.trim());
         if (el.dataset.marca) { const i = Number(el.dataset.marca); if (el.checked) { sel.add(i); foco = i; } else sel.delete(i); sugerir(); return partes(ctx); }
@@ -183,6 +222,7 @@
         const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; return pintarRecibos(ctx); }
         const tr = e.target.closest('tbody tr[data-id]'); if (!tr || e.target.closest('input')) return;
         const i = Number(tr.dataset.id);
+        if (tr.closest('.crp-lista')) { if (!e.target.closest('button')) abrirRecibo(ctx, L.filas.find((r) => r.id === i)).catch((x) => aviso(C.texto(x))); return; }
         if (tr.closest('.crp-cuotas')) irCuota(ctx, cuotas().find((q) => q.id === i));
         else if (tr.closest('.crp-recibos')) { rec = h.recibos.find((r) => r.id === i); partes(ctx); }
       },
@@ -191,8 +231,8 @@
         if (a === 'cuota') { irCuota(ctx, cuotas().find((q) => q.id === Number(el.dataset.i))); if (C.movil()) ctx.pDet.querySelector('.crp-recibo').scrollIntoView({ behavior: 'smooth' }); return; }
         if (a === 'operar') return operar(ctx);
         if (a === 'nuevo') return irCuota(ctx, num(qFoco()?.saldo) > 0 ? qFoco() : siguiente(), false);
-        if (a === 'regresar') { if (rec) return irCuota(ctx, qFoco()); location.hash = `#/creditos/cre-creditos/${id}`; return; }
-        if (a === 'imprimir') return C.recibo.imprimir(ctx, rec.id);
+        if (a === 'regresar') { if (desdeCredito) { location.hash = `#/creditos/cre-creditos/${id}`; return; } return volver(ctx); }
+        if (a === 'imprimir') return C.recibo.imprimir(ctx, Number(el.dataset.i) || rec.id);
         if (a === 'papeles') return papeles(ctx);
         if (a === 'anular') { const r = rec; el.dataset.i = r.id; return C.recibo.accion('r_anular', el, ctx, B, [r], async () => { await refrescar(ctx, r.id); if (!r.credito_id) await verLibre(ctx, r.id); }); }
       }

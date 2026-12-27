@@ -9172,5 +9172,9 @@
  "Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.": "Storniert die letzte aktive Zahlung eines Kredits und stellt Raten und Salden wie vor der Quittung wieder her.",
  "Solo se anula el último pago activo del crédito. Primero va el recibo {*}": "Nur die letzte aktive Zahlung des Kredits kann storniert werden. Zuerst kommt Quittung {*}",
  "Cuenta bancaria": "Bankkonto",
- "Sin cuenta registrada": "Kein Konto erfasst"
+ "Sin cuenta registrada": "Kein Konto erfasst",
+ "Elige un crédito o un cliente para cobrar, o toca un recibo para verlo.": "Wähle einen Kredit oder Kunden zum Kassieren oder klicke auf einen Beleg, um ihn anzusehen.",
+ "Ningún recibo coincide con los filtros.": "Kein Beleg entspricht den Filtern.",
+ "Esta empresa aún no tiene recibos.": "Dieses Unternehmen hat noch keine Belege.",
+ "Recibo, asociado, crédito o cuenta": "Beleg, Mitglied, Kredit oder Konto"
 }

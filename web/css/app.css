@@ -11846,4 +11846,6 @@ tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); fon
 .cre-tabla tr.crv-anulado td { color: var(--suave); }
 @media (max-width: 900px) { .crv .cre-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .crv-tot { grid-template-columns: minmax(0, 1fr); } }
 /* Cuenta bancaria en los recibos */
+.crp-lf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; } .crp-lf .campo { margin: 0; flex: 0 1 160px; } .crp-lf .crp-lq { flex: 0 1 340px; } .crp-lp { margin: 0 0 8px; font-size: 13px; color: var(--suave); }
+@media (min-width: 901px) { .crp-lista.cre-tabla td { max-width: 330px; } } @media (max-width: 900px) { .crp-lf .campo, .crp-lf .crp-lq { flex: 1 1 44%; } .crp-lp { flex-basis: 100%; } .crp-lista.cre-tabla { overflow-x: auto; } }
 .crp-una .cre-datos { grid-template-columns: minmax(0, 1fr); } @media (min-width: 901px) { .crp-recibos.cre-tabla :is(th, td) { padding: 0 6px; max-width: 160px; } }

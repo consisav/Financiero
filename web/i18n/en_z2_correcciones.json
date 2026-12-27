@@ -1662,5 +1662,9 @@
  "Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.": "Reverses the latest active payment of a loan and returns its installments and balances to how they were before the receipt.",
  "Solo se anula el último pago activo del crédito. Primero va el recibo {*}": "Only the latest active payment of the loan can be voided. First comes receipt {*}",
  "Cuenta bancaria": "Bank account",
- "Sin cuenta registrada": "No account recorded"
+ "Sin cuenta registrada": "No account recorded",
+ "Elige un crédito o un cliente para cobrar, o toca un recibo para verlo.": "Choose a loan or a client to collect, or click a receipt to view it.",
+ "Ningún recibo coincide con los filtros.": "No receipt matches the filters.",
+ "Esta empresa aún no tiene recibos.": "This company has no receipts yet.",
+ "Recibo, asociado, crédito o cuenta": "Receipt, member, loan or account"
 }
