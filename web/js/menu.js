@@ -1004,6 +1004,84 @@ window.MODULOS = [
     }
   },
   {
+    id: 'lotificaciones',
+    corto: 'Lotificaciones',
+    color: 'oliva',
+    nombre: 'Lotificaciones',
+    icono: 'ti-map-2',
+    descripcion: 'Venta de lotes y casas, contratos con su plan de pagos, recibos, servicios y su contabilización.',
+    grupos: [
+      window.GRUPOS[0],
+      { id: 'mantenimientos', nombre: 'Venta de lotes y casas', icono: 'ti-home-dollar' },
+      { id: 'servicios', nombre: 'Servicios', icono: 'ti-droplet' },
+      window.GRUPOS.find((g) => g.id === 'procesos'),
+      { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
+      window.GRUPOS.find((g) => g.id === 'reportes'),
+      window.GRUPOS.find((g) => g.id === 'ayuda')
+    ],
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Estructura', icono: 'ti-sitemap', pantallas: [
+          { id: 'lot-estructura', nombre: 'Estructura de la organización', icono: 'ti-sitemap', descripcion: 'Constructoras, proyectos y fases, con sus cuentas, mora y meses de corte.' },
+          { id: 'lot-tipos-casa', nombre: 'Tipos de casas e inmuebles', icono: 'ti-home', descripcion: 'Modelos de casa y lotes que se venden.' }
+        ] },
+        { subgrupo: 'Servicios', icono: 'ti-droplet', pantallas: [
+          { id: 'lot-tipos-servicio', nombre: 'Tipos de servicios', icono: 'ti-droplet', descripcion: 'Agua, basura, mantenimiento y otros servicios mensuales.' },
+          { id: 'lot-tarifas', nombre: 'Tarifas de servicios', icono: 'ti-receipt-2', descripcion: 'Valor mensual, consumo incluido y precio del exceso.' },
+          { id: 'lot-mora', nombre: 'Porcentajes de mora', icono: 'ti-percentage', descripcion: 'Mora mensual de los servicios y su vigencia.' },
+          { id: 'lot-reconexion', nombre: 'Montos de reconexión', icono: 'ti-plug-connected', descripcion: 'Cobro por reconectar el servicio y su vigencia.' },
+          { id: 'lot-cobros-adicionales', nombre: 'Cobros adicionales', icono: 'ti-file-plus', descripcion: 'Otros cobros que se hacen al cliente.' }
+        ] },
+        { subgrupo: 'Ventas', icono: 'ti-home-dollar', pantallas: [
+          { id: 'lot-vendedores', nombre: 'Vendedores', icono: 'ti-user-star', descripcion: 'Personas que venden y su comisión.' },
+          { id: 'lot-motivos', nombre: 'Motivos de anulación', icono: 'ti-ban', descripcion: 'Razones para anular o devolver un pago.' },
+          { id: 'lot-conceptos-desembolso', nombre: 'Conceptos de desembolso', icono: 'ti-building-bank', descripcion: 'Lo que trae el desembolso del banco.' },
+          { id: 'lot-estados-fha', nombre: 'Estados del expediente FHA', icono: 'ti-file-certificate', descripcion: 'Etapas del trámite del FHA.' }
+        ] },
+        { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
+          { id: 'lot-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Series, IVA, días de pago y contabilización.' },
+          { id: 'lot-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las partidas.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Venta de lotes y casas', icono: 'ti-home-dollar', pantallas: [
+          { id: 'lot-clientes', nombre: 'Clientes', icono: 'ti-users', descripcion: 'Ficha de cada cliente con sus contratos, recibos y servicios.' },
+          { id: 'lot-lotes', nombre: 'Lotes', icono: 'ti-map', descripcion: 'Medidas, valor, registro, servicios y estado de cada lote.' },
+          { id: 'lot-contratos', nombre: 'Contratos', icono: 'ti-file-text', descripcion: 'Contratos con su plan de pagos, recibos, facturas y expediente FHA.' },
+          { id: 'lot-recibos', nombre: 'Recibos de contratos', icono: 'ti-receipt', descripcion: 'Pagos de contratos: aplicar, revertir, depositar y anular.' },
+          { id: 'lot-desembolsos', nombre: 'Desembolsos bancarios', icono: 'ti-building-bank', descripcion: 'Desembolsos del banco que financia al cliente.' }
+        ] }
+      ],
+      servicios: [
+        { subgrupo: 'Servicios', icono: 'ti-droplet', pantallas: [
+          { id: 'lot-lecturas', nombre: 'Consumos y lecturas de contador', icono: 'ti-gauge', descripcion: 'Consumo del mes de cada lote, una por una o desde un archivo.' },
+          { id: 'lot-cobros', nombre: 'Cobros del mes y facturación', icono: 'ti-calendar-dollar', descripcion: 'Servicios, exceso, mora y reconexión del mes, y sus facturas.' },
+          { id: 'lot-recibos-servicios', nombre: 'Recibos de servicios', icono: 'ti-receipt', descripcion: 'Pagos de los servicios de los lotes.' },
+          { id: 'lot-boletas', nombre: 'Carga de boletas de pago', icono: 'ti-file-import', descripcion: 'Boletas del banco que crean sus recibos y depósitos.' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Procesos', icono: 'ti-settings', pantallas: [
+          { id: 'lot-anulacion', nombre: 'Anulación de pagos', icono: 'ti-ban', descripcion: 'Anula recibos, devuelve pagos o anula el contrato completo.' },
+          { id: 'lot-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Partida de cada factura, recibo, desembolso y anulación.' }
+        ] }
+      ],
+      consultas: [
+        { subgrupo: 'Consultas', icono: 'ti-file-search', pantallas: [
+          { id: 'lot-historial', nombre: 'Historial de lotes', icono: 'ti-history', descripcion: 'Todo lo ocurrido en cada lote y sus clientes anteriores.' },
+          { id: 'lot-cuenta-servicios', nombre: 'Cuenta corriente de servicios', icono: 'ti-notebook', descripcion: 'Cargos, abonos y saldo de los servicios de cada lote.' },
+          { id: 'lot-facturas', nombre: 'Facturas y notas de crédito', icono: 'ti-file-invoice', descripcion: 'Documentos de venta y de servicios, y su número electrónico.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Reportes', icono: 'ti-report-analytics', pantallas: [
+          { id: 'lot-reportes', nombre: 'Reportes de lotificaciones', icono: 'ti-report-analytics', descripcion: 'Estados de cuenta, lotes, saldos, cuotas pendientes, proyección, pagos y servicios.' }
+        ] }
+      ]
+    },
+    opciones: { ayuda: ['Manual del módulo', 'Preguntas frecuentes'] }
+  },
+  {
     id: 'creditos',
     corto: 'Créditos Cooperativa',
     color: 'rosa',
@@ -1479,8 +1557,8 @@ window.MODULOS = [
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
 // Activos Fijos y Nóminas).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'creditos', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
-  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'distribucion', 'creditos'].includes(m.id); });
+  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'distribucion', 'lotificaciones'].includes(m.id); });
 })();

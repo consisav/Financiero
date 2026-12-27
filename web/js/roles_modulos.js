@@ -8,7 +8,7 @@
     { id: 'ver', nombre: 'Ver' }, { id: 'crear', nombre: 'Crear' }, { id: 'modificar', nombre: 'Modificar' },
     { id: 'anular', nombre: 'Anular' }, { id: 'imprimir', nombre: 'Imprimir' }
   ];
-  const GRUPO_NOMBRE = { catalogos: 'Catálogos', registros: 'Registros', mantenimientos: 'Mantenimientos', procesos: 'Procesos', reportes: 'Reportes y gráficas', propiedades: 'Gestión de Propiedades', ahorros: 'Ahorros', consultas: 'Consultas', ayuda: 'Ayuda', bancos: 'Bancos', cheques: 'Cheques', cajas: 'Cajas', tickets: 'Tickets' };
+  const GRUPO_NOMBRE = { catalogos: 'Catálogos', registros: 'Registros', mantenimientos: 'Mantenimientos', procesos: 'Procesos', reportes: 'Reportes y gráficas', propiedades: 'Gestión de Propiedades', ahorros: 'Ahorros', servicios: 'Servicios', consultas: 'Consultas', ayuda: 'Ayuda', bancos: 'Bancos', cheques: 'Cheques', cajas: 'Cajas', tickets: 'Tickets' };
   const ESTADOS = ['ACTIVO', 'SUSPENDIDO', 'FINALIZADO'];
   const vacio = () => ({ ver: false, crear: false, modificar: false, anular: false, imprimir: false });
   const estadoAsig = (e) => `<span class="estado ${e === 'ACTIVO' ? 'activo' : e === 'SUSPENDIDO' ? 'vencida' : 'inactivo'}">${e.charAt(0) + e.slice(1).toLowerCase()}</span>`;
@@ -290,7 +290,7 @@
         g.ops.forEach((op) => { const k = `${op.grupo}|${op.subgrupo || ''}`; if (!porGrupo.has(k)) porGrupo.set(k, []); porGrupo.get(k).push(op); });
         for (const ops of porGrupo.values()) {
           const gi = `g${gruposVista.push(ops.map((x) => x.id)) - 1}`, op0 = ops[0];
-          const nombre = `${g.m.siglas === 'CRE' && op0.grupo === 'mantenimientos' ? 'Operaciones' : GRUPO_NOMBRE[op0.grupo] || op0.grupo}${op0.subgrupo ? ` · ${op0.subgrupo}` : ''}`;
+          const nombre = `${g.m.siglas === 'CRE' && op0.grupo === 'mantenimientos' ? 'Operaciones' : g.m.siglas === 'LOT' && op0.grupo === 'mantenimientos' ? 'Venta de lotes y casas' : GRUPO_NOMBRE[op0.grupo] || op0.grupo}${op0.subgrupo ? ` · ${op0.subgrupo}` : ''}`;
           filas += `<tr class="grupo-matriz"><td><label class="grupo-tri">${triestado(idsAlcance(gi), 'todo', `data-tri="${gi}|todo"`, `Marcar o quitar todo: ${nombre}`)}<span>${esc(nombre)}</span></label></td>${ACCIONES.map((ac) => `<td class="centrada">${triestado(idsAlcance(gi), ac.id, `data-tri="${gi}|${ac.id}"`, `${ac.nombre}: ${nombre}`)}</td>`).join('')}</tr>`;
           for (const op of ops) {
           filas += `

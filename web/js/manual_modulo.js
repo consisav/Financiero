@@ -18,6 +18,7 @@
     inventarios: ['productos', 'bodegas', 'existencias', 'tomas_fisicas', 'cierres_inventario'],
     'activos-fijos': ['af_tipos', 'af_activos', 'af_ubicaciones', 'af_responsables', 'af_depreciaciones'],
     distribucion: ['dr_zonas', 'dr_vehiculos', 'dr_puntos', 'dr_rutas', 'dr_geocercas', 'dr_motivos', 'dr_pedidos', 'dr_disponibilidad', 'dr_bitacora', 'dr_optimizaciones'],
+    lotificaciones: ['lot_constructoras', 'lot_tipos_casa', 'lot_tipos_servicio', 'lot_conceptos_desembolso'],
     creditos: ['cre_tipos', 'cre_amortizaciones', 'cre_dimensionales', 'cre_carteras'],
     nominas: ['nom_departamentos', 'nom_puestos', 'nom_tipos_empleado', 'nom_tipos_planilla', 'nom_conceptos', 'nom_jornadas', 'nom_turnos', 'nom_cuotas_igss', 'nom_isr_tablas', 'nom_salarios_minimos', 'nom_asuetos']
   };

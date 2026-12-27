@@ -645,7 +645,7 @@ revoke all on public.cre_operaciones from anon, authenticated; grant select on p
 
 -- ---------- 8. Menú: Gestión de Propiedades, después de Reportes ----------
 alter table public.opciones_sistema drop constraint if exists opciones_sistema_grupo_check;
-alter table public.opciones_sistema add constraint opciones_sistema_grupo_check check (grupo in ('catalogos', 'tickets', 'registros', 'mantenimientos', 'ahorros', 'procesos', 'consultas', 'reportes', 'propiedades', 'ayuda', 'bancos', 'cheques', 'cajas'));
+alter table public.opciones_sistema add constraint opciones_sistema_grupo_check check (grupo in ('catalogos', 'tickets', 'registros', 'mantenimientos', 'ahorros', 'servicios', 'procesos', 'consultas', 'reportes', 'propiedades', 'ayuda', 'bancos', 'cheques', 'cajas'));
 do $$
 declare v_mod bigint; v_orden integer; x record;
 begin

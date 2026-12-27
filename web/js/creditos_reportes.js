@@ -163,7 +163,7 @@
 
   // ---------------- Reportes ----------------
   // rep: { n, d (descripción), per (usa el período), filas(D, f), cols(D), grupo(x, D)?, gf(filas)? }
-  function reportes(id, titulo, icono_, REPS, cargarD, conCartera) {
+  function reportes(id, titulo, icono_, REPS, cargarD, conCartera, ph = 'Código o asociado') {
     window.PANTALLAS[id] = (cont) => {
       let D = null; const rs = REPS.map((r, i) => ({ ...r, id: i + 1 }));
       const f0 = { desde: `${hoy().slice(0, 4)}-01-01`, hasta: hoy(), cartera: '', tipo: '', sel: 1 };
@@ -176,7 +176,7 @@
       };
       C.pantalla(cont, {
         titulo, icono: icono_, grupo: 'Reportes', dos: true, f: f0,
-        filtros: () => [`${C.fFecha('desde', 'Desde', 1)}${C.fFecha('hasta', 'Hasta', 1)}${conCartera ? `${C.fSel('cartera', 'Cartera', D.B.carteras.map((c) => [c.id, c.nombre]), { todos: 'Todas' })}${C.fSel('tipo', 'Tipo de crédito', D.B.tipos.map((c) => [c.id, c.nombre]), { todos: 'Todos' })}` : ''}${C.fBuscar('Código o asociado')}`, C.EXP],
+        filtros: () => [`${C.fFecha('desde', 'Desde', 1)}${C.fFecha('hasta', 'Hasta', 1)}${conCartera ? `${C.fSel('cartera', 'Cartera', D.B.carteras.map((c) => [c.id, c.nombre]), { todos: 'Todas' })}${C.fSel('tipo', 'Tipo de crédito', D.B.tipos.map((c) => [c.id, c.nombre]), { todos: 'Todos' })}` : ''}${C.fBuscar(ph)}`, C.EXP],
         cargar: async (ctx, f) => { D = await cargarD(ctx, f); },
         pintar: (ctx, f) => {
           ctx.pMae.classList.add('cre-rep'); C.lista(ctx.pMae, rs, (r) => ({ a: r.n, b: r.d }), f.sel);

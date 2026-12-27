@@ -554,7 +554,7 @@ create policy "creditos: quitar" on storage.objects for delete to authenticated 
 
 -- ---------- Módulo, permisos y opciones del menú ----------
 alter table public.opciones_sistema drop constraint if exists opciones_sistema_grupo_check;
-alter table public.opciones_sistema add constraint opciones_sistema_grupo_check check (grupo in ('catalogos', 'tickets', 'registros', 'mantenimientos', 'ahorros', 'procesos', 'consultas', 'reportes', 'ayuda', 'bancos', 'cheques', 'cajas'));
+alter table public.opciones_sistema add constraint opciones_sistema_grupo_check check (grupo in ('catalogos', 'tickets', 'registros', 'mantenimientos', 'ahorros', 'servicios', 'procesos', 'consultas', 'reportes', 'ayuda', 'bancos', 'cheques', 'cajas'));
 do $$
 declare v_mod bigint; v_cod integer; v_orden integer; o record;
 begin

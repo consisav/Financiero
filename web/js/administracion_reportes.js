@@ -8,7 +8,7 @@
   window.PANTALLAS = window.PANTALLAS || {};
   const VENTA = { MEDICAMENTOS: 'Medicamentos', PERECEDEROS: 'Perecederos', 'NO PERECEDEROS': 'No perecederos' };
   const ACC = ['ver', 'crear', 'modificar', 'anular', 'imprimir'];
-  const GRUPO = { catalogos: 'Catálogos', registros: 'Registros', mantenimientos: 'Mantenimientos', procesos: 'Procesos', reportes: 'Reportes y gráficas', propiedades: 'Gestión de Propiedades', ayuda: 'Ayuda', tickets: 'Tickets', bancos: 'Bancos', cheques: 'Cheques', cajas: 'Cajas' };
+  const GRUPO = { catalogos: 'Catálogos', registros: 'Registros', mantenimientos: 'Mantenimientos', procesos: 'Procesos', reportes: 'Reportes y gráficas', propiedades: 'Gestión de Propiedades', ahorros: 'Ahorros', servicios: 'Servicios', consultas: 'Consultas', ayuda: 'Ayuda', tickets: 'Tickets', bancos: 'Bancos', cheques: 'Cheques', cajas: 'Cajas' };
   const si = (b) => (b ? '✓' : '');
   const dentro = (f, p) => { const d = String(f || '').slice(0, 10); return (!p.desde || d >= p.desde) && (!p.hasta || d <= p.hasta); };
 

@@ -1,0 +1,170 @@
+{
+ "version": "2026.12",
+ "titulo": "Manual del módulo Lotificaciones",
+ "resumen": "Lotes y casas, clientes, contratos con su plan de pagos, recibos, desembolsos bancarios, servicios, contabilización y reportes.",
+ "nombresTablas": {
+  "lot_constructoras": "Constructoras",
+  "lot_tipos_casa": "Tipos de casas e inmuebles",
+  "lot_tipos_servicio": "Tipos de servicios",
+  "lot_conceptos_desembolso": "Conceptos de desembolso"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Lotificaciones",
+   "subtitulo": "De la venta del lote a la última cuota y sus servicios",
+   "nota": "CONSISAV Financiero · manual de operación"
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El camino de una venta",
+   "subtitulo": "Lote › Cliente › Contrato › Recibos › Cancelación",
+   "pasos": [
+    "Lote: está en inventario con sus medidas y su valor.",
+    "Contrato: une el lote con el cliente, arma el plan de pagos y el lote queda financiado.",
+    "Factura: se genera la venta completa y, si hay bono, su nota de crédito.",
+    "Recibos: cada pago rebaja lo más antiguo, primero intereses y luego capital.",
+    "Desembolso: si el banco financia, abona el saldo con su nota de crédito.",
+    "Cancelación: al llegar a cero, el contrato y el lote quedan cancelados; con la escritura, escriturado."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar el módulo",
+   "subtitulo": "Lotificaciones › Catálogos",
+   "pasos": [
+    "En «Estructura de la organización» usa «Cargar catálogos base».",
+    "Registra la constructora, sus proyectos y las fases.",
+    "Completa los tipos de casas e inmuebles y los vendedores.",
+    "En «Cuentas contables» elige la cuenta de cada concepto.",
+    "En «Parámetros generales» define las series, el IVA y si la partida se genera al operar."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Registrar lotes",
+   "subtitulo": "Lotificaciones › Venta de lotes y casas › Lotes",
+   "pasos": [
+    "Pulsa «Nuevo» y elige el proyecto y la fase.",
+    "Escribe manzana, lote, frente, fondo y valor por metro: el área y el valor se calculan.",
+    "Agrega finca, folio y libro.",
+    "En «Servicios» agrega los que se cobran cada mes."
+   ],
+   "nota": "El código se arma solo: constructora, proyecto, fase, manzana y lote."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Hacer un contrato",
+   "subtitulo": "Lotificaciones › Venta de lotes y casas › Contratos",
+   "pasos": [
+    "Pulsa «Nuevo» y elige el lote en inventario y el cliente.",
+    "Escribe el precio, el descuento, el enganche, la reserva y el bono.",
+    "Elige quién financia: propio con cuotas, banco o contado.",
+    "Revisa la cuota calculada y guarda."
+   ],
+   "nota": "Con pagos o factura ya no se cambian los valores ni el plazo."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cobrar un contrato",
+   "subtitulo": "Lotificaciones › Venta de lotes y casas › Contratos",
+   "pasos": [
+    "Elige el contrato y pulsa «Cobrar».",
+    "Escribe el valor; abajo ves qué cuotas rebaja.",
+    "Elige la forma de pago y la cuenta bancaria.",
+    "Imprime el recibo."
+   ],
+   "nota": "También puedes operar el recibo sin aplicarlo y aplicarlo después."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Registrar un desembolso",
+   "subtitulo": "Lotificaciones › Venta de lotes y casas › Desembolsos bancarios",
+   "pasos": [
+    "Pulsa «Nuevo desembolso» y elige el contrato.",
+    "Separa lo que abona al contrato de los gastos de cierre.",
+    "Elige la cuenta donde depositó el banco y guarda."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cobrar los servicios del mes",
+   "subtitulo": "Lotificaciones › Servicios",
+   "pasos": [
+    "En «Consumos y lecturas de contador» pulsa «Generar el mes».",
+    "Escribe cada lectura o carga el archivo con lote, servicio y actual.",
+    "En «Cobros del mes y facturación» revisa servicios, exceso, mora y reconexión.",
+    "Pulsa «Facturar el mes» y confirma la fecha."
+   ],
+   "nota": "La mora se calcula sobre el saldo anterior; la reconexión, al llegar a los meses de corte."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cargar boletas del banco",
+   "subtitulo": "Lotificaciones › Servicios › Carga de boletas de pago",
+   "pasos": [
+    "Carga el archivo con lote, fecha, boleta y monto.",
+    "Corrige el lote de las que tengan error.",
+    "Pulsa «Crear recibos»: cada boleta crea su recibo y su depósito."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Anular o devolver",
+   "subtitulo": "Lotificaciones › Procesos › Anulación de pagos",
+   "pasos": [
+    "Elige el contrato y marca los recibos que se anulan.",
+    "Para devolver dinero usa el botón del recibo.",
+    "«Anular el contrato» libera el lote y deja como retención lo que no se devuelve."
+   ],
+   "nota": "Anular un contrato no se puede deshacer."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Contabilizar",
+   "subtitulo": "Lotificaciones › Procesos › Contabilización",
+   "pasos": [
+    "Elige el período y revisa las operaciones sin partida.",
+    "Abre una para ver qué cuenta le falta.",
+    "Pulsa «Generar pendientes»."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Consultar e imprimir",
+   "subtitulo": "Lotificaciones › Consultas y Reportes",
+   "pasos": [
+    "El historial muestra todo lo ocurrido en cada lote.",
+    "La cuenta corriente muestra cargos, abonos y saldo de los servicios.",
+    "Los reportes se imprimen en PDF o se descargan en Excel."
+   ]
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Contratos",
+   "p": "¿Por qué no puedo cambiar el precio de un contrato?",
+   "r": "Porque ya tiene pagos o factura. Anula primero esos documentos."
+  },
+  {
+   "tema": "Contratos",
+   "p": "¿Por qué un lote no aparece al hacer el contrato?",
+   "r": "Solo aparecen los lotes en inventario."
+  },
+  {
+   "tema": "Servicios",
+   "p": "¿Por qué un lote no genera consumo?",
+   "r": "Necesita cliente, sus servicios activos y una tarifa vigente."
+  },
+  {
+   "tema": "Facturas",
+   "p": "¿La factura se envía a la SAT?",
+   "r": "No. Certifícala como siempre y anota su serie y número en el botón de factura electrónica."
+  },
+  {
+   "tema": "Contabilización",
+   "p": "¿Por qué una operación quedó sin partida?",
+   "r": "Falta la cuenta contable de un concepto o el período está cerrado. El motivo se ve en Contabilización."
+  }
+ ]
+}
