@@ -1050,7 +1050,8 @@ window.MODULOS = [
       ],
       mantenimientos: [
         { subgrupo: 'Créditos', icono: 'ti-report-money', pantallas: [
-          { id: 'cre-creditos', nombre: 'Administrar créditos', icono: 'ti-report-money', destacado: true, descripcion: 'Cuotas, pagos, abonos a capital, mora, exoneraciones, cambios de fecha, desembolsos y contabilización de cada crédito.' }
+          { id: 'cre-creditos', nombre: 'Administrar créditos', icono: 'ti-report-money', destacado: true, descripcion: 'Cuotas, pagos, abonos a capital, mora, exoneraciones, cambios de fecha, desembolsos y contabilización de cada crédito.' },
+          { id: 'cre-recibos-pago', nombre: 'Recibos de pago', icono: 'ti-receipt-2', destacado: true, descripcion: 'Pago de cuotas, abonos a capital y otros pagos: se ubica en la cuota, sugiere lo pendiente y muestra los recibos de cada cuota.' }
         ] },
         { subgrupo: 'Cartera', icono: 'ti-wallet', pantallas: [
           { id: 'cre-asignar-cartera', nombre: 'Asignar cartera', icono: 'ti-wallet', descripcion: 'Pasa uno o varios créditos a una cartera de cobro.' },

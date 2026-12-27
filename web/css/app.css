@@ -11817,3 +11817,21 @@ tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); fon
   .cre-form, .cre-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cre-w3, .cre-w4 { grid-column: 1 / -1; }
   .cre-modal .modal-pie { flex-wrap: wrap; } .cre-nota { flex: 1 1 100%; }
 }
+
+/* Créditos Cooperativa: Recibos de pago */
+.crp-otros { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--suave); } .crp-otros .boton { padding: 2px 9px; min-height: 26px; font-size: 12px; }
+.cre-esp .bk-filtros .campo.crp-cli { flex: 2 1 260px; max-width: 420px; } .cre-esp .bk-filtros .campo.crp-cuo { flex: 1 1 220px; max-width: 300px; }
+.crp-dos { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(min(800px, 60%), 1fr) minmax(0, 620px); gap: 14px; }
+.crp-izq { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.crp-cuotas.cre-tabla :is(th, td) { padding: 0 7px; } .crp-cuotas.cre-tabla { flex: 3 1 0; } .crp-recibos.cre-tabla { flex: 2 1 0; }
+.crp-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--suave); } .crp-nav .cre-tabs { flex: 1 1 auto; } .crp-nav > span b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.crp-recibo { min-width: 0; min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr) clamp(140px, 31%, 188px); gap: 12px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 12px; align-content: start; }
+.crp-cuerpo { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.crp-cuerpo > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .crp-cuerpo h4 { margin: 0; font-size: 16px; color: var(--acento); } .crp-cuerpo header small { color: var(--suave); font-size: 12px; }
+.crp-cuerpo .cre-form { gap: 7px 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .crp-cuerpo .cre-w2 { grid-column: auto; } .crp-cuerpo .cre-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; } .crp-cuerpo :is(.cre-info, .cre-aviso) { margin: 0; }
+.crp-conceptos { width: 100%; border-collapse: collapse; font-size: 13px; } .crp-conceptos :is(th, td) { padding: 3px 6px; text-align: left; border-bottom: 1px solid var(--borde); } .crp-conceptos th { font-size: 11px; color: var(--suave); background: var(--fondo); }
+.crp-conceptos .num { text-align: right; font-variant-numeric: tabular-nums; } .crp-conceptos input { width: 100%; min-width: 88px; max-width: 130px; height: 28px; padding: 3px 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); color: var(--texto); font: inherit; display: block; margin-left: auto; }
+.crp-botones { display: flex; flex-direction: column; gap: 7px; } .crp-botones .boton { width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 7px; min-height: 36px; padding: 6px 10px; white-space: normal; text-align: left; }
+.crp-docs > div { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--borde); } .crp-docs span { flex: 1; min-width: 0; } .crp-docs small { display: block; color: var(--suave); }
+@media (max-width: 1200px) { .crp-recibo { grid-template-columns: minmax(0, 1fr); } .crp-botones { flex-flow: row wrap; } .crp-botones .boton { width: auto; } }
+@media (max-width: 900px) { .crp-dos, .crp-izq { display: flex; flex-direction: column; flex: none; } .crp-cuotas.cre-tabla, .crp-recibos.cre-tabla { flex: none; overflow-x: auto; } .crp-recibo { order: -1; overflow: visible; } .crp-botones .boton { flex: 1 1 44%; justify-content: center; } }

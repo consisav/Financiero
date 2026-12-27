@@ -38,7 +38,7 @@
           while (fs.length) {
             const f = fs[0], tipo = MIME[ext(f)], ruta = `${s.organizacion_id}/${s.localidad_id}/${s.asociado_id}/${crypto.randomUUID()}.${ext(f).replace('jpeg', 'jpg')}`;
             const u = await al.upload(ruta, f, { contentType: tipo }); if (u.error) throw u.error;
-            try { await dato(ctx.sb.from('cre_documentos').insert({ organizacion_id: s.organizacion_id, localidad_id: s.localidad_id, asociado_id: s.asociado_id, solicitud_id: s.solicitud_id || null, credito_id: s.credito_id || null, carpeta: d.carpeta, papeleria: d.papeleria, nombre: uno ? d.nombre : f.name.replace(/\.[^.]+$/, '').toUpperCase(), ruta, tipo })); } catch (e) { await al.remove([ruta]); throw e; }
+            try { await dato(ctx.sb.from('cre_documentos').insert({ organizacion_id: s.organizacion_id, localidad_id: s.localidad_id, asociado_id: s.asociado_id, solicitud_id: s.solicitud_id || null, credito_id: s.credito_id || null, ...(s.recibo_id ? { recibo_id: s.recibo_id } : {}), carpeta: d.carpeta, papeleria: d.papeleria, nombre: uno ? d.nombre : f.name.replace(/\.[^.]+$/, '').toUpperCase(), ruta, tipo })); } catch (e) { await al.remove([ruta]); throw e; }
             fs.shift(); // lo ya guardado no se repite si otro falla
           }
           aviso(uno ? 'Documento agregado' : 'Documentos agregados'); await listo();
