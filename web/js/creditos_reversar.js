@@ -17,7 +17,7 @@
     // ---------------- Datos ----------------
     async function leer(ctx) {
       const t = ++turno, yo = aid; rs = null; rec = null; previa = null; motivo = '';
-      const xs = await C.leerTodo(() => ctx.sb.from('cre_recibos').select('*, cre_recibo_lineas(*, cre_cuotas(numero, fecha_pago))').eq('asociado_id', yo).eq('movimiento', 'INGRESO').order('creado_en', { ascending: false }).order('id', { ascending: false }));
+      const xs = await C.leerTodo(() => ctx.sb.from('cre_recibos').select(`*, cre_recibo_lineas(*, cre_cuotas(numero, fecha_pago)), ${C.SEL_CUENTA}`).eq('asociado_id', yo).eq('movimiento', 'INGRESO').order('creado_en', { ascending: false }).order('id', { ascending: false }));
       if (t !== turno) return false; rs = xs; return true;
     }
     async function elegir(ctx, r) {
@@ -65,7 +65,7 @@
       const nota = an ? '' : !r.credito_id ? 'Este recibo no es de un crédito: no tiene cuotas que reversar.' : !ult ? `Solo se reversa el último pago activo. Primero va el recibo ${u.serie}-${u.numero} del ${dia(u.fecha)}.` : !ctx.ed ? 'Tu rol solo permite consultar.' : !['CUOTA', 'CAPITAL'].includes(r.tipo) ? 'Este recibo lo creó otro proceso y no se reversa por separado.' : previa?.error || '';
       const ls = cuotasDe(r);
       F.innerHTML = `<div class="crp-cuerpo"><header><div><small>Recibo ${esc(r.serie)}-${r.numero}${c ? ` · crédito ${esc(c.codigo)}` : ''}</small><h4>${esc(ls.length ? `${ls.length > 1 ? 'Cuotas' : 'Cuota'} ${aQue(r)}` : aQue(r) || r.tipo)}</h4></div>${marca(r.estado)}</header>
-        ${C.datos([['Fecha', dia(r.fecha)], ['Recibo físico', r.recibo_fisico], ['Valor del recibo', Q(r.valor)], ['Usuario', r.creado_por_nombre]])}
+        ${C.datos([['Fecha', dia(r.fecha)], ['Recibo físico', r.recibo_fisico], ['Valor del recibo', Q(r.valor)], ['Usuario', r.creado_por_nombre], ['Cuenta bancaria', C.cuentaRecibo(r)]])}
         ${ls.length && !listo ? `<table class="crp-conceptos"><thead><tr><th>Cuota</th>${CONC.map(([t]) => `<th class="num">${t}</th>`).join('')}</tr></thead><tbody>${ls.slice(0, 12).map((l) => `<tr><td title="${dia(l.cre_cuotas.fecha_pago)}">No. ${l.cre_cuotas.numero}</td>${CONC.map(([, k]) => `<td class="num">${fmt.monto(num(l[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}
         <p class="cre-info">${esc(r.concepto)}${an && r.motivo_anulacion ? `<br><b>Anulado:</b> ${esc(r.motivo_anulacion)}` : ''}</p>
         ${nota ? `<p class="cre-aviso">${esc(nota)}</p>` : ''}${listo ? vista(previa) : ult && !nota && !previa ? '<p class="tk-vacio">Calculando cómo quedará…</p>' : ''}

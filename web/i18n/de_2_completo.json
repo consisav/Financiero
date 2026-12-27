@@ -9170,5 +9170,7 @@
  "Escribe el motivo de la reversión": "Grund der Stornierung eingeben",
  "El sistema anterior no guardó los valores previos a este abono a capital: el interés de las cuotas se calcula de nuevo con la tasa del crédito y puede variar en centavos o pocos quetzales.": "Das vorherige System speicherte die Werte vor dieser Kapitalzahlung nicht: Die Zinsen werden mit dem Kreditzins neu berechnet und können leicht abweichen.",
  "Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.": "Storniert die letzte aktive Zahlung eines Kredits und stellt Raten und Salden wie vor der Quittung wieder her.",
- "Solo se anula el último pago activo del crédito. Primero va el recibo {*}": "Nur die letzte aktive Zahlung des Kredits kann storniert werden. Zuerst kommt Quittung {*}"
+ "Solo se anula el último pago activo del crédito. Primero va el recibo {*}": "Nur die letzte aktive Zahlung des Kredits kann storniert werden. Zuerst kommt Quittung {*}",
+ "Cuenta bancaria": "Bankkonto",
+ "Sin cuenta registrada": "Kein Konto erfasst"
 }

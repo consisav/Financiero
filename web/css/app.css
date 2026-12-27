@@ -11845,3 +11845,5 @@ tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); fon
 .crv-tot { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; font-size: 13px; } .crv-tot > div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--borde); } .crv-tot dt { color: var(--suave); } .crv-tot dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .cre-tabla tr.crv-anulado td { color: var(--suave); }
 @media (max-width: 900px) { .crv .cre-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .crv-tot { grid-template-columns: minmax(0, 1fr); } }
+/* Cuenta bancaria en los recibos */
+.crp-una .cre-datos { grid-template-columns: minmax(0, 1fr); } @media (min-width: 901px) { .crp-recibos.cre-tabla :is(th, td) { padding: 0 6px; max-width: 160px; } }

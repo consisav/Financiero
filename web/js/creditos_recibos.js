@@ -18,7 +18,7 @@
 
     // ---------------- Datos ----------------
     async function leer(ctx) {
-      const t = ++turno, yo = id, de = (tabla, o, asc) => C.leerTodo(() => ctx.sb.from(tabla).select(tabla === 'cre_recibos' ? '*, cre_recibo_lineas(*)' : '*').eq('credito_id', yo).order(o, { ascending: asc }).order('id', { ascending: asc }));
+      const t = ++turno, yo = id, de = (tabla, o, asc) => C.leerTodo(() => ctx.sb.from(tabla).select(tabla === 'cre_recibos' ? `*, cre_recibo_lineas(*), ${C.SEL_CUENTA}` : '*').eq('credito_id', yo).order(o, { ascending: asc }).order('id', { ascending: asc }));
       const [cs, rs] = await Promise.all([de('cre_cuotas', 'numero', true), de('cre_recibos', 'fecha', false)]);
       if (t !== turno) return false;
       const n = new Map(cs.map((q) => [q.id, q.numero]));
@@ -74,7 +74,7 @@
     function pintarRecibos(ctx) {
       const ys = visibles();
       ctx.pDet.querySelector('.crp-nav').innerHTML = `${C.pestanas([['cuota', `Pagos de la cuota No. ${qFoco()?.numero ?? ''}`], ['todos', 'Todos los recibos del crédito']], tab)}<span>Total abonado <b>${Q(suma(ys, valorEn))}</b></span>`;
-      C.tabla(ctx.pDet.querySelector('.crp-recibos'), [['Recibo', 'texto', (r) => `${r.serie}-${r.numero}`], ['Físico', 'texto', (r) => r.recibo_fisico], ['Fecha', 'texto', (r) => dia(r.fecha)], ['Cuota', 'texto', (r) => r.nums.join(', ') || (r.tipo === 'CAPITAL' ? 'A capital' : '')], ['Nombre', 'texto', () => cr().asociado_nombre], ['Descripción', 'texto', (r) => r.concepto], ['Valor Q', 'monto', valorEn], ['Estado', 'texto', (r) => r.estado, (r) => marca(r.estado)]], ys, { clic: true, sel: rec?.id ?? -1, vacio: tab === 'cuota' ? 'Esta cuota aún no tiene pagos.' : 'Sin recibos.' });
+      C.tabla(ctx.pDet.querySelector('.crp-recibos'), [['Recibo', 'texto', (r) => `${r.serie}-${r.numero}`], ['Físico', 'texto', (r) => r.recibo_fisico], ['Fecha', 'texto', (r) => dia(r.fecha)], ['Cuota', 'texto', (r) => r.nums.join(', ') || (r.tipo === 'CAPITAL' ? 'A capital' : '')], ['Nombre', 'texto', () => cr().asociado_nombre], ['Descripción', 'texto', (r) => r.concepto], ['Cuenta', 'texto', (r) => C.cuentaRecibo(r, true), (r) => `<span title="${esc(C.cuentaRecibo(r))}">${esc(C.cuentaRecibo(r, true).split(' · ').at(-1))}</span>`], ['Valor Q', 'monto', valorEn], ['Estado', 'texto', (r) => r.estado, (r) => marca(r.estado)]], ys, { clic: true, sel: rec?.id ?? -1, vacio: tab === 'cuota' ? 'Esta cuota aún no tiene pagos.' : 'Sin recibos.' });
     }
     function pintarForma(ctx) {
       ctx.pDet.querySelector('.crp-recibo').innerHTML = rec ? formaVer(ctx) : formaNueva(ctx);
@@ -87,7 +87,7 @@
       return `<div class="crp-cuerpo"><header><div><small>Recibo ${esc(rec.serie)}-${rec.numero}</small><h4>${rec.nums.length ? nCuotas(rec.nums) : rec.tipo === 'CAPITAL' ? 'Abono a capital' : 'Otro pago'}</h4></div>${marca(rec.estado)}</header>
         ${C.datos([['Fecha', dia(rec.fecha)], ['Recibo físico', rec.recibo_fisico], ['Valor del recibo', Q(an ? 0 : rec.valor)], ['Usuario', rec.creado_por_nombre]])}
         <table class="crp-conceptos"><thead><tr><th>Concepto</th><th class="num">${an ? 'Valor anulado' : 'Pagado'}</th></tr></thead><tbody>${filas}</tbody></table>
-        ${C.datos([['Forma de pago', formas], ['Documento', [rec.documento, dia(rec.fecha_documento)].filter(Boolean).join(' · ')]])}<p class="cre-info">${esc(rec.concepto)}${an && rec.motivo_anulacion ? `<br><b>Anulado:</b> ${esc(rec.motivo_anulacion)}` : ''}</p></div>
+        ${C.datos([['Forma de pago', formas], ['Documento', [rec.documento, dia(rec.fecha_documento)].filter(Boolean).join(' · ')]])}<div class="crp-una">${C.datos([['Cuenta bancaria', C.cuentaRecibo(rec)]])}</div><p class="cre-info">${esc(rec.concepto)}${an && rec.motivo_anulacion ? `<br><b>Anulado:</b> ${esc(rec.motivo_anulacion)}` : ''}</p></div>
         ${botones(boton('nuevo', 'Nuevo recibo', 'ti-plus', { p: 1 }), true, ctx.ed && !an && !['COMPENSACIÓN', 'PENALIZACIÓN'].includes(rec.tipo))}`;
     }
     function formaNueva(ctx) {
@@ -132,7 +132,7 @@
       aviso(`Recibo ${rec ? `${rec.serie}-${rec.numero} ` : ''}operado`);
     }
     // Los pagos sin crédito (aportación, ahorro, ingreso) no son de una cuota: se leen aparte.
-    async function verLibre(ctx, nid) { rec = { ...(await dato(ctx.sb.from('cre_recibos').select('*').eq('id', nid).single())), nums: [] }; partes(ctx); }
+    async function verLibre(ctx, nid) { rec = { ...(await dato(ctx.sb.from('cre_recibos').select(`*, ${C.SEL_CUENTA}`).eq('id', nid).single())), nums: [] }; partes(ctx); }
     async function papeles(ctx) {
       const c = cr(), r = rec, docs = await C.leerTodo(() => ctx.sb.from('cre_documentos').select('*').eq('recibo_id', r.id).order('id'));
       const s = { organizacion_id: c.organizacion_id, localidad_id: c.localidad_id, asociado_id: c.asociado_id, solicitud_id: r.credito_id ? c.solicitud_id : null, credito_id: r.credito_id, recibo_id: r.id, codigo: `Recibo ${r.serie}-${r.numero}`, docs };

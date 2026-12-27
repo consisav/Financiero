@@ -1660,5 +1660,7 @@
  "Escribe el motivo de la reversión": "Enter the reason for the reversal",
  "El sistema anterior no guardó los valores previos a este abono a capital: el interés de las cuotas se calcula de nuevo con la tasa del crédito y puede variar en centavos o pocos quetzales.": "The previous system did not keep the values before this principal payment: the interest is recalculated with the loan rate and may differ slightly.",
  "Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.": "Reverses the latest active payment of a loan and returns its installments and balances to how they were before the receipt.",
- "Solo se anula el último pago activo del crédito. Primero va el recibo {*}": "Only the latest active payment of the loan can be voided. First comes receipt {*}"
+ "Solo se anula el último pago activo del crédito. Primero va el recibo {*}": "Only the latest active payment of the loan can be voided. First comes receipt {*}",
+ "Cuenta bancaria": "Bank account",
+ "Sin cuenta registrada": "No account recorded"
 }

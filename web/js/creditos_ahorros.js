@@ -27,12 +27,12 @@
     async imprimir(ctx, id) {
       const r = await dato(ctx.sb.from('cre_recibos').select('*').eq('id', id).single());
       const [a, ls, c] = await Promise.all([dato(ctx.sb.from('cre_asociados').select('codigo, nombre, direccion, documento').eq('id', r.asociado_id).single()), C.leerTodo(() => ctx.sb.from('cre_recibo_lineas').select('*, cre_cuotas(numero, fecha_pago, saldo)').eq('recibo_id', id).order('id')), r.credito_id ? dato(ctx.sb.from('cre_creditos_resumen').select('codigo, capital_pendiente, vencido').eq('id', r.credito_id).single()) : null]);
-      const T = C.impT, cta = r.cuenta_bancaria_id ? await dato(ctx.sb.from('cuentas_bancarias').select('numero, banco_id').eq('id', r.cuenta_bancaria_id).maybeSingle()) : null, banco = cta ? ctx.banco?.(cta.banco_id)?.nombre || '' : '';
+      const T = C.impT, cta = r.cuenta_bancaria_id ? await dato(ctx.sb.from('cuentas_bancarias').select('numero, banco_id').eq('id', r.cuenta_bancaria_id).maybeSingle()) : null, banco = cta ? ctx.banco?.(cta.banco_id)?.nombre || '' : r.respaldo?.banco || '', nCta = cta?.numero || r.respaldo?.cuenta;
       C.imprimir(`Recibo de ${r.movimiento === 'INGRESO' ? 'ingresos' : 'egresos'}`, `${C.impEST}<h1>Recibo de ${r.movimiento === 'INGRESO' ? 'ingresos' : 'egresos'} No. ${esc(r.serie)}-${r.numero}</h1><h2>Fecha: ${dia(r.fecha)}${r.recibo_fisico ? ` · Recibo físico: ${esc(r.recibo_fisico)}` : ''}${r.estado === 'ANULADO' ? ' · Estado: ANULADO' : ''}</h2>
         ${C.impG([[r.movimiento === 'INGRESO' ? 'Recibimos de' : 'Pagamos a', `${a.codigo} · ${a.nombre}`, 1], ['La cantidad de', `${window.BANCOS.enLetras?.(num(r.valor)) || ''}`, 1], ['Por concepto de', r.concepto, 1], ['Dirección', a.direccion, 1]])}
         ${T(['Concepto', 'Valor Q'], [...CONCEPTOS.filter(([, k]) => num(r[k])).map(([t, k]) => [t, num(r[k])]), ['TOTAL', num(r.valor)]])}
         ${ls.length ? `<h3>Cuotas pagadas</h3>${T(['Cuota', 'Fecha de pago', 'Interés', 'Capital', 'Mora y gastos', 'Otros', 'Saldo de la cuota'], ls.map((l) => [String(l.cre_cuotas?.numero ?? ''), dia(l.cre_cuotas?.fecha_pago), num(l.interes), num(l.capital), r2(num(l.mora) + num(l.gastos)), num(l.otros), num(l.cre_cuotas?.saldo)]))}` : ''}
-        <h3>Forma de pago</h3>${T(['Forma', 'Documento', 'Valor Q'], MEDIOS.filter(([, k]) => num(r[k])).map(([t, k]) => [t, k === 'efectivo' || k === 'compensado' ? '' : [r.documento, dia(r.fecha_documento), banco, cta?.numero].filter(Boolean).join(' · '), num(r[k])]))}
+        <h3>Forma de pago</h3>${T(['Forma', 'Documento', 'Valor Q'], MEDIOS.filter(([, k]) => num(r[k])).map(([t, k]) => [t, k === 'efectivo' || k === 'compensado' ? '' : [r.documento, dia(r.fecha_documento), banco, nCta].filter(Boolean).join(' · '), num(r[k])]))}
         ${c ? C.impG([['Crédito', c.codigo], ['Capital pendiente', Q(c.capital_pendiente)], ['Para ponerse al día', Q(c.vencido)], ['Usuario', r.creado_por_nombre]]) : ''}${num(r.cheque) ? '<p class="t">Los pagos con cheque quedan sujetos a su cobro.</p>' : ''}<div class="firmas"><div>Recibido por</div><div>Entregado por</div><div>${esc(a.nombre)}</div></div>`, { locId: r.localidad_id, orgId: r.organizacion_id });
     },
     // Recibo sin crédito: pago inicial del asociado, otros ingresos u otros egresos.
@@ -52,6 +52,17 @@
     listo: (ctx, id, t) => { aviso(t); setTimeout(() => { if (confirm(`${t}. ¿Imprimir el recibo?`)) recibo.imprimir(ctx, id).catch((e) => aviso(C.texto(e))); }, 60); }
   };
   C.recibo = recibo;
+
+  // ---------------- Cuenta y cuotas de un recibo ----------------
+  // SEL_REC va en el select de cre_recibos: trae la cuenta bancaria con su banco y las cuotas que pagó.
+  C.SEL_CUENTA = 'cuentas_bancarias(numero, bancos(nombre, siglas))';
+  // Si la cuenta no está en el catálogo de la empresa se muestra el número con que se registró el pago.
+  C.cuentaRecibo = (r, corta) => {
+    const c = r.cuentas_bancarias, n = c?.numero || r.respaldo?.cuenta, b = (corta && c?.bancos?.siglas) || c?.bancos?.nombre || r.respaldo?.banco;
+    if (n) return [b, n].filter(Boolean).join(' · ');
+    return num(r.efectivo) ? 'Efectivo' : 'Sin cuenta registrada';
+  };
+  C.cuotasRecibo = (r) => { const ns = (r.cre_recibo_lineas || []).map((l) => l.cre_cuotas?.numero).filter(Boolean).sort((a, b) => a - b); return ns.length ? ns.join(', ') : r.tipo === 'CAPITAL' ? 'A capital' : r.credito_id ? '' : 'Sin crédito'; };
 
   // ---------------- Documentos ----------------
   // Abre el archivo en otra pestaña; lo que el navegador no muestra (Word, Excel, ZIP) se descarga con su nombre.
@@ -203,8 +214,8 @@
 
   // ---------------- Recibos de ingresos, de egresos y consulta de recibos ----------------
   const TIPOS = ['CUOTA', 'CAPITAL', 'INICIAL', 'APORTACIÓN', 'RETIRO', 'INTERÉS AHORRO', 'PENALIZACIÓN', 'COMPENSACIÓN', 'OTRO'];
-  const COLS_REC = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Recibo', 'texto', (x) => `${x.serie}-${x.numero}`], ['Físico', 'texto', (x) => x.recibo_fisico], ['Tipo', 'texto', (x) => x.tipo], ['Asociado', 'texto', (x) => x.asociado], ['Concepto', 'texto', (x) => x.concepto], ['Total Q', 'monto', V], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]];
-  C.leerRecibos = async (ctx, desde, hasta, mov) => (await C.leerTodo(() => { let q = ctx.sb.from('cre_recibos').select('*, cre_asociados(codigo, nombre), cre_creditos(codigo, tipo_id, cartera_id)').eq('localidad_id', ctx.sel.loc).gte('fecha', desde || '1900-01-01').lte('fecha', hasta || '2999-12-31'); if (mov) q = q.eq('movimiento', mov); return q.order('fecha', { ascending: false }).order('id', { ascending: false }); })).map((x) => ({ ...x, asociado: x.cre_asociados?.nombre || '', asociado_codigo: x.cre_asociados?.codigo || '', credito: x.cre_creditos?.codigo || '', num: `${x.serie}-${x.numero}` }));
+  const COLS_REC = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Recibo', 'texto', (x) => `${x.serie}-${x.numero}`], ['Físico', 'texto', (x) => x.recibo_fisico], ['Tipo', 'texto', (x) => x.tipo], ['Asociado', 'texto', (x) => x.asociado], ['Crédito', 'texto', (x) => x.credito], ['Cuota', 'texto', C.cuotasRecibo], ['Concepto', 'texto', (x) => x.concepto], ['Cuenta', 'texto', (x) => C.cuentaRecibo(x, true)], ['Total Q', 'monto', V], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]];
+  C.leerRecibos = async (ctx, desde, hasta, mov) => (await C.leerTodo(() => { let q = ctx.sb.from('cre_recibos').select(`*, cre_asociados(codigo, nombre), cre_creditos(codigo, tipo_id, cartera_id), cre_recibo_lineas(cre_cuotas(numero)), ${C.SEL_CUENTA}`).eq('localidad_id', ctx.sel.loc).gte('fecha', desde || '1900-01-01').lte('fecha', hasta || '2999-12-31'); if (mov) q = q.eq('movimiento', mov); return q.order('fecha', { ascending: false }).order('id', { ascending: false }); })).map((x) => ({ ...x, asociado: x.cre_asociados?.nombre || '', asociado_codigo: x.cre_asociados?.codigo || '', credito: x.cre_creditos?.codigo || '', num: `${x.serie}-${x.numero}` }));
   const recibos = (titulo, icono_, mov, grupo) => (cont) => {
     let xs = [], B;
     C.pantalla(cont, {
@@ -220,7 +231,7 @@
       accion: async (a, el, ctx, f) => {
         if (await recibo.accion(a, el, ctx, B, xs, () => ctx.recargar())) return;
         if (a === 'nuevo') return recibo.libre(ctx, B, { movimiento: mov, despues: () => ctx.recargar() });
-        return C.exportar(ctx, a, { titulo, cols: [...COLS_REC.slice(0, 6), ...MEDIOS.map(([t, k]) => [t, 'monto', (x) => (x.estado === 'ANULADO' ? 0 : num(x[k]))]), ...COLS_REC.slice(6)], filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
+        return C.exportar(ctx, a, { titulo, cols: [...COLS_REC.slice(0, 9), ...MEDIOS.map(([t, k]) => [t, 'monto', (x) => (x.estado === 'ANULADO' ? 0 : num(x[k]))]), ...COLS_REC.slice(9)], filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
       }
     });
   };
