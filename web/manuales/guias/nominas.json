@@ -12372,7 +12372,8 @@
    "Presiona «Registrar pago»: se rebajan las cuotas de préstamos y se cierran las novedades del período.",
    "Con la nómina PAGADA, en «Póliza contable» marca «Definitivo» y presiona «Generar póliza»; el campo «Transacción» muestra el número de la partida e «Ir a pólizas» abre Contabilidad.",
    "Si hay que deshacer una nómina CALCULADA o APROBADA presiona «Reversar» y escribe el motivo: queda ANULADA.",
-   "En «Reportes» usa «Det. salarios» (PDF horizontal con firmas), «Recibo de pago» (dos recibos por hoja con firma de recibido) o «Excel»."
+   "En «Reportes» usa «Det. salarios» (PDF horizontal con firmas), «Recibo de pago» (dos recibos por hoja con firma de recibido) o «Excel».",
+   "Con la nómina APROBADA o PAGADA presiona «Boletas firmadas»: adjunta la boleta de cada empleado (PDF o foto, hasta 10 MB) con «Adjuntar», o elige muchas con «Subir varias», revisa de quién es cada una y presiona «Guardar boletas». «Solo pendientes» muestra a quién le falta."
   ],
   "nota": "La póliza solo se genera con la nómina PAGADA y la casilla «Definitivo» marcada.",
   "elementos": [

@@ -32,7 +32,7 @@
     const { sb } = ctx;
     const h = new Date();
     const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA' };
-    let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], pol = null;
+    let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], pol = null, bol = null;
 
     async function iniciar() {
       if (!(await ctx.cargarBase())) return;
@@ -64,8 +64,8 @@
     async function cargarLineas() {
       lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
       lineas.sort((a, b) => (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
-      const de = actual; pol = de ? await window.NOM_POLIZA.leer(ctx, de) : null;
-      if (de === actual) pintar();
+      const de = actual, [po, bo] = de ? await Promise.all([window.NOM_POLIZA.leer(ctx, de), window.NOM_BOLETAS.leer(de)]) : [null, null];
+      if (de === actual) { pol = po; bol = bo; pintar(); }
     }
     const emp = (id) => B.empleados.find((e) => e.id === id);
     const periodo = (p) => {
@@ -100,7 +100,7 @@
       const th = (t, c = '') => `<th class="num ${c}">${t}</th>`;
       ctx.pDet.innerHTML = `<div class="dsn">
         <section class="dsn-rep"><b>Reportes</b>
-          ${rep('detalle', 'ti-file-text', 'Detalle de salarios', hay)}${rep('recibos', 'ti-receipt', 'Recibos de pago', hay)}
+          ${rep('detalle', 'ti-file-text', 'Detalle de salarios', hay)}${rep('recibos', 'ti-receipt', 'Recibos de pago', hay)}${rep('firmadas', 'ti-signature', `Boletas firmadas${hay && bol ? ` <em class="nb-n${bol.size >= lineas.length ? ' ok' : ''}">${lineas.filter((l) => bol.has(l.empleado_id)).length} de ${lineas.length}</em>` : ''}`, hay, 'Adjuntar y consultar la boleta de pago firmada por cada empleado')}
           ${rep('banco', 'ti-building-bank', 'Acreditación bancaria', viva, 'Empleados que se pagan por transferencia, agrupados por banco')}
           ${rep('igss', 'ti-shield-heart', 'Planilla del IGSS', viva, 'Planilla del IGSS del mes de la nómina')}
           ${rep('isr', 'ti-receipt-tax', 'Retenciones de ISR', viva, 'Retenciones de ISR del mes de la nómina')}
@@ -256,6 +256,7 @@
       if (im === 'detalle') return exportar(cfgDet(), 'PDF', false);
       if (im === 'excel') return exportar(cfgDet(), 'EXCEL', false);
       if (im === 'recibos') return recibos();
+      if (im === 'firmadas') { const p = actual; return window.NOM_BOLETAS.abrir(ctx, { B, p, lineas, listo: (b) => { if (p === actual && ctx.pDet.isConnected) { bol = b; pintar(); } } }); }
       if (im === 'banco') return acreditacion();
       if (im === 'igss' || im === 'isr') return mensual(bi, im);
       const a = ev.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
