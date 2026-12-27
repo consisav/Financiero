@@ -6268,7 +6268,7 @@
    "Entra a Compras › Registros › Compras › Procesar Compras › Consultar Compras y elige la «Empresa» ({empresa}).",
    "Escribe el «Proveedor» (o deja Todos) y elige «Fecha inicial», «Fecha final», «Clasificación», «Ordenar por» y «Estado»; la consulta se actualiza sola.",
    "Revisa los totales (total, IVA, saldo, modificables y contabilizadas) y busca por compra, documento, proveedor o NIT.",
-   "Haz clic en una compra para ver abajo sus artículos (o compras varias) y su detalle contable.",
+   "Haz clic en una compra para ver en la paleta «Detalle» sus artículos (o compras varias) y su detalle contable.",
    "«Consultar» la abre en Ingreso de compras; «Modificar ingreso de compra» la abre para corregirla (solo si no está anulada, su mes está abierto y no tiene partida).",
    "Presiona «Generar Excel» y elige Resumido, Detallado con artículos, Detallado contable o ambos."
   ],

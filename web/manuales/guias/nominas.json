@@ -6583,7 +6583,7 @@
    "Elige «Ordenar por» (código, nombre, ingreso o nacimiento) o toca el encabezado de Código, Nombre · tipo, Nacimiento o Estado para ordenar.",
    "Escribe en el buscador nombre, DPI, NIT, código, teléfono o correo para filtrar mientras escribes.",
    "Revisa los totales de la cabecera: activas, inactivas, con DPI, sin DPI y posibles duplicados.",
-   "Toca una fila para ver abajo su detalle: DPI, NIT, nacimiento y edad, estado y los datos de la ficha.",
+   "Toca una fila para ver su paleta «Detalle»: DPI, NIT, nacimiento y edad, estado y los datos de la ficha.",
    "En «Posibles duplicados y clientes asociados» revisa en qué coincide cada persona; la flecha la abre en la consulta.",
    "Presiona «Ver ficha» o «Ver en Datos Personas» para corregir la persona; «Nueva persona» abre la ficha en blanco.",
    "Presiona «Generar Excel» para descargar el listado con todos los registros filtrados (si la librería no carga, se descarga en CSV)."
@@ -6839,7 +6839,7 @@
    "Escribe en el buscador código, nombre, DPI, NIT, afiliación IGSS, puesto o unidad para filtrar mientras escribes.",
    "Revisa la cabecera: empleados listados, activos, planilla mensual (salario + bonificación de los activos), promedio, sin afiliación IGSS y sin persona.",
    "Revisa la lista: una fila por empleado con Código, Empleado, DPI, Unidad organizacional, Puesto, Ingreso (la antigüedad aparece al pasar el mouse), Total mensual (el desglose salario + bonificación al pasar el mouse) y Estado.",
-   "Toca una fila (o selecciónala y presiona Enter) para ver abajo su detalle.",
+   "Toca una fila para ver su paleta «Detalle».",
    "En el encabezado del detalle revisa ingreso, antigüedad, salario, bonificación y total mensual; si está de baja se muestra la fecha y el motivo.",
    "Revisa los bloques «Puesto y horario» (jornada, contrato, inicio del puesto, marca reloj, horas extra y vacaciones), «Pago e IGSS» y «Datos personales».",
    "Revisa «Descuentos y bonificaciones fijas» (vigentes o suspendidos), «Préstamos y anticipos» con su saldo, «Últimas planillas» y «Acciones de personal» (últimas 12).",

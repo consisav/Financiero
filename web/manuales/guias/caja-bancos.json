@@ -655,7 +655,7 @@
  "consulta-de-depositos": {
   "puntos": [
    "Reporte de todos los depósitos de {empresa} en un rango de fechas, con sus totales: vigentes, anulados, conciliados, sin conciliar y sin partida.",
-   "Arriba está la lista (maestro) y abajo el detalle del depósito elegido: su detalle contable y las facturas y recibos que cubre.",
+   "La paleta «Registros» tiene la lista y «Detalle» el depósito elegido: su detalle contable y las facturas y recibos que cubre.",
    "Genera el reporte en Excel resumido (una fila por depósito) o detallado (con sus líneas contables y documentos)."
   ],
   "pasos": [
@@ -666,7 +666,7 @@
    "En «Estado» elige TODOS, VIGENTES, ANULADOS, CONCILIADOS, SIN CONCILIAR o SIN PARTIDA; en «Ordenar por» elige fecha, número o valor (también con clic en el encabezado de la columna).",
    "Lee los totales del encabezado: monto de los vigentes, cuántos anulados, conciliados, sin conciliar y sin partida.",
    "Usa el buscador para encontrar por número, cliente o depositante, o descripción.",
-   "Haz clic en un depósito: abajo aparecen su detalle contable (cuentas, centro, debe, haber) y sus facturas o recibos.",
+   "Haz clic en un depósito: en la paleta «Detalle» aparecen su detalle contable (cuentas, centro, debe, haber) y sus facturas o recibos.",
    "Presiona «Consultar» (última columna) o «Ver en Depósitos multimoneda» para abrirlo y modificarlo, anularlo o generar la partida.",
    "Presiona «Generar Excel» y elige «Resumido» (el listado) o «Detallado» (cada depósito con las líneas de su detalle contable): se descarga el archivo .xlsx con el logo y el encabezado de la empresa, los mismos filtros, la búsqueda y el orden de la pantalla."
   ],
@@ -1006,7 +1006,7 @@
    [
     "Depósito elegido",
     "100245390 · Q 5,000.00",
-    "Al hacer clic en la fila se ve abajo su detalle contable y sus documentos."
+    "Al hacer clic en la fila se abre en la paleta «Detalle» su detalle contable y sus documentos."
    ],
    [
     "Generar Excel",
@@ -2703,7 +2703,7 @@
  "consulta-de-notas": {
   "puntos": [
    "Reporte de las notas de crédito y de débito de {empresa} en un rango de fechas (por omisión del 1 del mes anterior a hoy), con totales de crédito, débito, anuladas, conciliadas, sin conciliar y sin partida.",
-   "Al elegir una nota se ven abajo su detalle contable y las facturas, recibos o compras que liquida."
+   "Al elegir una nota se ven en la paleta «Detalle» su detalle contable y las facturas, recibos o compras que liquida."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Consulta de Notas.",
@@ -6458,7 +6458,7 @@
  "consulta-de-cheques": {
   "puntos": [
    "Reporte de los cheques de {empresa} en un rango de fechas (por omisión del 1 del mes anterior a hoy) con sus totales: vigentes, anulados, conciliados, sin conciliar y sin partida.",
-   "Al elegir un cheque se ven abajo su detalle contable y las compras y facturas que pagó."
+   "Al elegir un cheque se ven en la paleta «Detalle» su detalle contable y las compras y facturas que pagó."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Cheques › Consulta de Cheques y elige {empresa}.",
@@ -6845,7 +6845,7 @@
  "generacion-cheques": {
   "puntos": [
    "Paga de forma automática las facturas y recibos de compra pendientes (Facturas de compra por pagar) emitiendo cheques: uno por proveedor o uno por factura.",
-   "Arriba están las compras con saldo, su casilla «Generar» y el resumen de lo marcado; abajo la compra elegida con su detalle contable y el panel de generación.",
+   "La paleta «Registros» tiene las compras con saldo, su casilla «Generar» y el resumen de lo marcado; «Generación» tiene la compra elegida con su detalle contable y el panel de generación.",
    "Cada cheque toma el número de la chequera, liquida las compras y genera su partida contable."
   ],
   "pasos": [
@@ -6853,7 +6853,7 @@
    "Filtra por «Documento» (facturas o recibos), «Proveedor» e «Ingreso desde / hasta» y presiona «Consultar».",
    "Revisa cada compra: documento, proveedor, transacción, fecha de ingreso, vencimiento, valor total, bonificaciones y «Pendiente liq.».",
    "Marca la casilla «Generar» de las compras a pagar (o «Marcar» para todas); el resumen muestra cuántas y el total.",
-   "Haz clic en una compra para revisar abajo sus notas de crédito, descuentos y su detalle contable.",
+   "Haz clic en una compra para revisar en la paleta «Generación» sus notas de crédito, descuentos y su detalle contable.",
    "En el panel de generación elige la cuenta bancaria, la fecha de los cheques y la «Transacción» del pago.",
    "Elige si se hace un cheque por proveedor (agrupa sus facturas) o uno por factura, y escribe la «Descripción».",
    "Presiona «Generar cheques» y confirma: se crean los cheques con su número de chequera, se liquidan las compras y, si está marcada «Generar partida contable», se genera la partida de cada uno; los resultados aparecen en «Mensajes».",

@@ -8440,7 +8440,7 @@
  },
  "consulta-de-notas": {
   "puntos": [
-   "Resumen de las notas de crédito, débito o abono de venta (según el tipo elegido) por fechas y estado, con búsqueda por número, serie, DTE, autorización, cliente, NIT, motivo o factura; abajo sus productos, su detalle contable y su factura de referencia.",
+   "Resumen de las notas de crédito, débito o abono de venta (según el tipo elegido) por fechas y estado, con búsqueda por número, serie, DTE, autorización, cliente, NIT, motivo o factura; en la paleta «Detalle», sus productos, su detalle contable y su factura de referencia.",
    "En la lista cada nota se identifica como NC-, ND- o NA- con su número interno. Es distinta de la Consulta de Notas bancarias de Caja y Bancos."
   ],
   "pasos": [

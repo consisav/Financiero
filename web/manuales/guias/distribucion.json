@@ -2753,15 +2753,15 @@
  },
  "dr-gastos": {
   "puntos": [
-   "Reúne los gastos de las rutas de {empresa} en cuatro paletas: «Manuales», «Logísticos», «Depreciaciones» y «Contabilización».",
+   "Reúne los gastos de las rutas de {empresa} en cinco paletas: «Manuales», «Logísticos», «Depreciaciones», «Contabilización» y «Cuentas». Al elegir un registro, abajo se ve la transacción que lo respalda y su asiento contable.",
    "Los logísticos se registran solos al cerrar cada viaje: combustible y viáticos del cierre y peajes según el GPS, menos lo que ya se registró a mano para ese viaje.",
    "Cada gasto aprobado genera su póliza; si se modifica, la póliza se actualiza, y si se anula, se anula."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Registros › Datos operativos › Reporte de Gastos y elige las fechas.",
-   "La primera vez, revisa en «Contabilización» la cuenta de cada gasto y de cada forma de pago: el sistema propone las que encuentra en el catálogo.",
+   "La primera vez, revisa en «Cuentas» la cuenta de cada gasto y de cada forma de pago: el sistema propone las que encuentra en el catálogo.",
    "Presiona «Nuevo gasto», elige el tipo de gasto y el viaje (el vehículo y el piloto se llenan solos) y escribe el documento y el total; el IVA de la factura se calcula solo.",
-   "Presiona «Adjuntar» para subir la factura, el recibo o la boleta (PDF o foto) y luego «Guardar».",
+   "Presiona «Adjuntar» y elige «Tomar fotografía» (con la cámara del celular, la tableta o la laptop) o «Elegir archivo» para subir la factura, el recibo o la boleta; luego «Guardar».",
    "En «Depreciaciones» enlaza cada activo fijo con su vehículo de ruta para ver su placa."
   ],
   "nota": "Los gastos que registra un piloto quedan «Por revisar» hasta que la oficina los aprueba. La depreciación se calcula y se contabiliza en Activos Fijos. Una factura que ya está en Compras no se contabiliza otra vez.",
@@ -4210,7 +4210,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "La tabla se ordena del producto más cargado al menos cargado.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Entregado y devuelto se llenan al cerrar cada viaje; los viajes aún en ruta muestran 0 en esas columnas.",
@@ -4450,7 +4450,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "En «Agrupar por» elige Cliente, Ruta o Fecha.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Efectividad = (entregadas + parciales) ÷ visitas. Cobrado suma las paradas entregadas o parciales en cualquier forma de pago.",
@@ -4817,7 +4817,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "Compara «Km/galón real» con «Km/galón ficha»: un rendimiento muy bajo indica fallas mecánicas o consumos que revisar.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Los km salen de km final − km inicial de cada viaje (los que no tienen ambos cuentan 0); galones, combustible y viáticos se escriben en el cierre.",
@@ -5034,7 +5034,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "La tabla se ordena del rutero con más entregas al de menos; las diferencias de caja solo se cargan al piloto de viajes cerrados.",
-   "Revisa la vista previa: indicadores arriba (si los hay), la tabla y las gráficas al final (este reporte no lleva renglón «Total»).",
+   "Revisa la vista previa: indicadores arriba (si los hay), la tabla en la paleta «Registros» y las gráficas en «Gráficas» (este reporte no lleva renglón «Total»).",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Comisión = efectivo cobrado × «Comisión (%)» de la ficha del rutero ÷ 100. Las entregas cuentan entregadas y parciales.",
@@ -5269,7 +5269,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "Compara «Km GPS» con «Km odómetro»: una diferencia grande indica desvíos o que el celular se quedó sin señal. «A más de 300 m» cuenta las entregas confirmadas lejos del cliente.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "El recorrido se registra mientras el rutero tiene abierta «Entregas (celular)». Para verlo en el mapa usa «Mapa en vivo» con la fecha del viaje, o «Recorrido GPS» en el cierre.",
@@ -5467,7 +5467,7 @@
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "Revisa los faltantes (en rojo) y el indicador «Sin cerrar».",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» y las gráficas al final.",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Solo entran los viajes CERRADOS; una diferencia negativa es faltante del rutero y una positiva sobrante. El esperado es el que se calculó al cerrar (cobros en EFECTIVO de las paradas entregadas o parciales); si un viaje se reabre y se vuelve a cerrar, se recalcula.",

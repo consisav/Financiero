@@ -1085,7 +1085,7 @@
  "Hasta tres códigos de los activos dados de alta con la compra (y «+n» si hay más); abren Activos fijos › Altas.": "Up to three codes of the assets added with the purchase (and «+n» if there are more); they open Fixed assets › Additions.",
  "Hay dos órdenes de compra en espera de autorización: una por cuatro mil diez quetzales y otra por mil doscientos cincuenta quetzales.": "There are two purchase orders awaiting authorization: one for four thousand ten quetzales and another for one thousand two hundred fifty quetzales.",
  "Haz clic en la clasificación: abajo aparecen sus «Tipos de productos».": "Click the classification: its «Product types» appear below.",
- "Haz clic en una compra para ver abajo sus artículos (o compras varias) y su detalle contable.": "Click a purchase to see its items (or misc. purchases) and its accounting detail below.",
+ "Haz clic en una compra para ver en la paleta «Detalle» sus artículos (o compras varias) y su detalle contable.": "Click a purchase to see its items (or misc. purchases) and its accounting detail in the “Detail” tab.",
  "Haz clic en una fila para seleccionarla; los días de mora salen en rojo cuando la compra está vencida.": "Click a row to select it; the days overdue appear in red when the purchase is past due.",
  "Haz clic en una orden para ver sus productos (solicitado, aprobado, recibido, saldo) y sus ingresos.": "Click an order to see its products (requested, approved, received, balance) and its receipts.",
  "INGRESADA (ING) → EN AUTORIZACIÓN (EAU) → AUTORIZADA (AUT) → RECIBIDA PARCIAL (RPA) → RECIBIDA (RCB); RECHAZADA (REC); ANULADA (ANU)": "ENTERED (ING) → IN AUTHORIZATION (EAU) → AUTHORIZED (AUT) → PARTIALLY RECEIVED (RPA) → RECEIVED (RCB); REJECTED (REC); VOIDED (ANU)",

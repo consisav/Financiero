@@ -186,11 +186,14 @@
     let e = h; while (e.parentElement !== z && !e.parentElement.querySelector('button, input, select, table, svg:not(.ti), textarea') && e.parentElement.textContent.trim().length < p.nombre.length + 70) e = e.parentElement; e.classList.add('mb-repetido');
   }
   // Valores cortados con «…»: se muestran completos.
+  // Primero se miden todos y al final se marcan: marcar mientras se mide congelaba el teléfono en listas de miles de renglones.
   function cortados(v) {
+    const poner = [];
     v.querySelectorAll('b, small, span, dd, dt, h2, h3, strong, p, td, th, div').forEach((e) => {
       if (e.classList.contains('mb-entero') || e.classList.contains('mb-monto') || e.closest('select, .menu-modulo, .mb-ver, .mb-filtro-b, svg') || (e.tagName === 'DIV' && e.children.length)) return;
-      if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0) { const c = getComputedStyle(e); if (c.textOverflow === 'ellipsis' || (c.overflowX !== 'visible' && c.whiteSpace === 'nowrap')) e.classList.add('mb-entero'); }
+      if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0) { const c = getComputedStyle(e); if (c.textOverflow === 'ellipsis' || (c.overflowX !== 'visible' && c.whiteSpace === 'nowrap')) poner.push(e); }
     });
+    poner.forEach((e) => e.classList.add('mb-entero'));
     // Un monto nunca se parte: si no cabe, los cuadros de cifras pasan a dos por fila.
     v.querySelectorAll('b, strong').forEach((e) => {
       const t = e.textContent.trim(); if (e.classList.contains('mb-monto') || e.closest('table, svg, button') || !/^(Q|US\$|\$|GTQ|USD)?\s*-?[\d,]+\.\d\d( ?%)?$/.test(t) || !visible(e)) return;

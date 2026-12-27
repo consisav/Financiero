@@ -5931,7 +5931,7 @@
    "Revisa la «Fecha inicial» (por omisión el primer día de hace dos meses) y la «Fecha final» (hoy); la lista se actualiza al cambiarlas.",
    "Elige el «Estado» y el «Ordenar por» (también puedes hacer clic en los encabezados Partida, Período o Valor).",
    "Si buscas una en particular, escribe en el buscador (partida, descripción, usuario…).",
-   "Lee los totales y haz clic en una partida: abajo se ven su detalle contable y los documentos que la generaron.",
+   "Lee los totales y haz clic en una partida: en la paleta «Detalle» se ven su detalle contable y los documentos que la generaron.",
    "Presiona «Consultar» en la fila o «Ver en Partidas contables» para abrirla en Partidas contables.",
    "Presiona «Imprimir en PDF» o «Generar Excel» y elige «Resumido» o «Detallado»."
   ],
@@ -6403,7 +6403,7 @@
     "Q 5,600.00",
     "Q 5,600.00"
    ],
-   "nota": "Es el detalle que aparece abajo al hacer clic en la partida 11-45 (estado Por aprobar). Para aprobarla presiona «Ver en Partidas contables»."
+   "nota": "Es la paleta «Detalle» que aparece al hacer clic en la partida 11-45 (estado Por aprobar). Para aprobarla presiona «Ver en Partidas contables»."
   }
  },
  "presupuesto": {

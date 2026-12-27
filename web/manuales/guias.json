@@ -338,7 +338,7 @@
   "pasos": [
    "Abre Contabilidad › Registros › Partidas › Consulta de Partidas.",
    "Elige la empresa ({empresa}), el tipo de partida, la fecha inicial (por omisión la primera partida) y final, el orden y el estado.",
-   "Selecciona una partida: abajo ves su detalle contable y el depósito, cheque, nota o caja chica que la originó.",
+   "Selecciona una partida: en la paleta «Detalle» ves su detalle contable y el depósito, cheque, nota o caja chica que la originó.",
    "«Consultar» la abre en Partidas contables.",
    "Genera el reporte resumido o detallado en PDF o Excel."
   ]
@@ -475,7 +475,7 @@
   "pasos": [
    "Abre Caja y Bancos › Bancos › Consulta de Depósitos Monetarios.",
    "Elige la cuenta, el cliente, las fechas, el estado (vigentes, anulados, conciliados, sin partida) y el orden.",
-   "Selecciona un depósito para ver su detalle abajo.",
+   "Selecciona un depósito para ver su paleta «Detalle».",
    "Genera el PDF o Excel resumido o detallado."
   ]
  },
@@ -994,7 +994,7 @@
    "«Desde» trae el 1 de enero y «Al» hoy ({hoy}).",
    "«Contenido»: Resumido (por mes) o Detallado (cada factura por mes con subtotales).",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1005,7 +1005,7 @@
    "Elige el período.",
    "«Contenido»: Resumido (un renglón por cliente con su %) o Detallado (sus facturas).",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1016,7 +1016,7 @@
    "«Saldo al»: la fecha de corte; el saldo se reconstruye con cobros y notas hasta ese día.",
    "«Contenido»: Resumido (por cliente con antigüedad 0, 1-30, 31-60, 61-90, +90) o Detallado (cada factura con días de mora).",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1026,7 +1026,7 @@
    "Elige la organización y la localidad ({empresa}); al cambiarla se recargan los datos.",
    "Elige el período: ventas por mes, 10 clientes y 10 productos principales.",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1269,7 +1269,7 @@
    "«Desde» trae el 1 de enero y «Al» hoy.",
    "«Contenido»: Resumido (por mes con IVA) o Detallado (cada compra).",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1279,7 +1279,7 @@
    "Elige la organización y la localidad ({empresa}); al cambiarla se recargan los datos.",
    "Elige el período y el contenido (por proveedor o con sus documentos).",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1290,7 +1290,7 @@
    "«Saldo al»: la fecha de corte; el saldo se reconstruye con los pagos hasta ese día.",
    "«Contenido»: Resumido (antigüedad por proveedor) o Detallado (cada compra con días de mora).",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1300,7 +1300,7 @@
    "Elige la organización y la localidad ({empresa}); al cambiarla se recargan los datos.",
    "Elige el período: compras por mes, 10 proveedores y 10 productos principales.",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1473,7 +1473,7 @@
    "Elige la organización y la localidad ({empresa}); al cambiarla se recargan los datos.",
    "«A la fecha»: el corte; marca «Incluir en cero» para ver lotes agotados.",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1483,7 +1483,7 @@
    "Elige la organización y la localidad ({empresa}); al cambiarla se recargan los datos.",
    "«A la fecha»: el corte; el reporte va del 1 de enero a esa fecha con saldo inicial.",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1493,7 +1493,7 @@
    "Elige la organización y la localidad ({empresa}); al cambiarla se recargan los datos.",
    "«A la fecha»: el corte de la valuación al costo promedio; incluye la clasificación ABC.",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -1503,7 +1503,7 @@
    "Elige la organización y la localidad ({empresa}); al cambiarla se recargan los datos.",
    "«A la fecha»: el corte; rotación = costo de salidas ÷ inventario promedio; alta ≤ 30 días, media ≤ 90, baja > 90.",
    "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).",
-   "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
+   "Revisa los indicadores y elige la paleta: «Registros» muestra la tabla con grupos, subtotales y total, y «Gráficas» muestra las gráficas. Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.",
    "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas."
   ]
  },
@@ -3446,7 +3446,7 @@
  "nom-consulta-empleados": {
   "puntos": [
    "Listado de todos los empleados de la empresa con sus totales: activos, planilla mensual, promedio, sin afiliación IGSS y sin persona ligada.",
-   "Al elegir un empleado se ve abajo su detalle: puesto y horario, pago e IGSS, datos personales, descuentos y bonificaciones fijas, préstamos y anticipos, últimas planillas y acciones de personal."
+   "Al elegir un empleado se abre su paleta «Detalle»: puesto y horario, pago e IGSS, datos personales, descuentos y bonificaciones fijas, préstamos y anticipos, últimas planillas y acciones de personal."
   ],
   "pasos": [
    "Abre Nóminas › Catálogos › Personal › Consulta de Empleados y elige {empresa}.",
