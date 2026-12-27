@@ -11920,3 +11920,11 @@ tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); fon
 .dsn-modal { width: min(560px, calc(94vw / var(--z, 1))); } .dsn-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; align-items: end; } .dsn-form .campo { margin: 0; } .dsn-form .boton { height: 38px; justify-content: center; }
 @media (max-width: 1250px) { .dsn > .dsn-sueldos { flex: 0 0 auto; } .dsn-sueldos .lp-scroll { max-height: 420px; } .dsn-der { margin-left: 0; } }
 @media (max-width: 767px) { .dsn-seg { width: 100%; } .dsn-seg button { flex: 1; padding: 0 6px; } .ds-pant .bk-filtros :is(.dsn-tipo, .dsn-nom, .bk-empresa) { flex: 1 1 100%; min-width: 0; } .dsn-rep .boton { flex: 1 1 44%; justify-content: center; } .dsn-rep > b { flex-basis: 100%; } .dsn-pol .np-caja > small { max-width: none; } .dsn-pol .np-caja .campo, .dsn-pol .np-caja .campo:first-of-type { flex: 1 1 100%; } }
+/* Marcaje: botones como los del celular. */
+.nm-tabla td.nm-cb { padding: 2px 5px; min-width: 138px; }
+.nm-b { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 32px; padding: 2px 8px; box-sizing: border-box; border: 2px solid #1d5fc2; border-radius: 11px; background: #fff; color: #1d5fc2; font: 600 12.5px/1.15 Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+span.nm-b { border-color: transparent; background: none; color: inherit; cursor: default; }
+.nm-b.sig { background: #1d5fc2; color: #fff; } .nm-b:not(:disabled):is(button):hover { filter: brightness(.94); } .nm-b:focus-visible { outline: 3px solid #0c2340; outline-offset: 1px; }
+.nm-b:disabled { cursor: not-allowed; border-color: #d6dde7; background: #eef2f7; color: #6b778a; } .nm-b.espera:disabled { border-color: #1d5fc2; background: #1d5fc2; color: #fff; cursor: wait; }
+.nm-b.hecho { border-color: #a9dcc6; background: #e3f5ed; color: #14573f; cursor: default; padding-right: 2px; } .nm-b.hecho span { display: none; } .nm-b.hecho b { font-size: 14px; font-variant-numeric: tabular-nums; } .nm-b.hecho .icono-boton { width: 24px; height: 24px; color: inherit; opacity: .7; } .nm-b.hecho .icono-boton:hover { opacity: 1; }
+@media (max-width: 767px) { .nm-tabla td.nm-cb { min-width: 150px; } .nm-b { min-height: 46px; font-size: 14px; } }

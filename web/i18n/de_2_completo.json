@@ -9543,5 +9543,20 @@
  "Empleados que se pagan por transferencia, agrupados por banco": "Per Überweisung bezahlte Mitarbeiter, nach Bank gruppiert",
  "Planilla del IGSS del mes de la nómina": "IGSS-Lohnliste des Abrechnungsmonats",
  "Retenciones de ISR del mes de la nómina": "Einkommensteuerabzüge des Abrechnungsmonats",
- "Ningún empleado de esta nómina tiene transferencia con banco y cuenta: complétalos en la ficha del empleado": "Kein Mitarbeiter dieser Abrechnung hat Überweisung mit Bank und Konto: bitte in der Mitarbeiterakte ergänzen"
+ "Ningún empleado de esta nómina tiene transferencia con banco y cuenta: complétalos en la ficha del empleado": "Kein Mitarbeiter dieser Abrechnung hat Überweisung mit Bank und Konto: bitte in der Mitarbeiterakte ergänzen",
+ "Falta registrar entrada empresa": "Kommen im Unternehmen fehlt",
+ "Falta registrar salida almuerzo": "Beginn der Mittagspause fehlt",
+ "Falta registrar entrada almuerzo": "Ende der Mittagspause fehlt",
+ "Marcar entrada empresa ahora": "Kommen jetzt buchen",
+ "Marcar salida almuerzo ahora": "Beginn der Mittagspause jetzt buchen",
+ "Marcar entrada almuerzo ahora": "Ende der Mittagspause jetzt buchen",
+ "Marcar salida empresa ahora": "Gehen jetzt buchen",
+ "Agregar entrada empresa con su hora": "Kommen mit Uhrzeit nachtragen",
+ "Agregar salida almuerzo con su hora": "Beginn der Mittagspause mit Uhrzeit nachtragen",
+ "Agregar entrada almuerzo con su hora": "Ende der Mittagspause mit Uhrzeit nachtragen",
+ "Agregar salida empresa con su hora": "Gehen mit Uhrzeit nachtragen",
+ "No se puede marcar SALIDA ALMUERZO: falta registrar ENTRADA EMPRESA.": "BEGINN DER MITTAGSPAUSE kann nicht gebucht werden: KOMMEN fehlt.",
+ "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA EMPRESA.": "GEHEN kann nicht gebucht werden: KOMMEN fehlt.",
+ "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA ALMUERZO.": "GEHEN kann nicht gebucht werden: ENDE DER MITTAGSPAUSE fehlt.",
+ "No se puede marcar ENTRADA ALMUERZO: falta registrar SALIDA ALMUERZO.": "ENDE DER MITTAGSPAUSE kann nicht gebucht werden: BEGINN fehlt."
 }

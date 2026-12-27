@@ -15,7 +15,7 @@
   const marca = (s) => `<span class="pc-marca ${CLS[s] ?? 'consulta'}">${esc(s)}</span>`;
   const ico = (i) => `<i class="ti ${i}" aria-hidden="true"></i>`;
   const boton = (a, t, i, cls = 'secundario-sm', mas = '') => `<button type="button" class="boton ${cls}" data-accion="${a}" ${mas}>${ico(i)} ${t}</button>`;
-  const falta = (e) => (/nom_marcaje|nom_lugar_guardar|celular_marcaje|lugar_trabajo|radio_marcaje/.test(e?.message || '') && /find|exist|schema/.test(e?.message || '') ? 'Falta instalar el script 673 (Marcaje Ingresos y Salidas) en Supabase.' : window.UI.traducirError(e));
+  const falta = (e) => (/nom_marcaje|nom_lugar_guardar|celular_marcaje|lugar_trabajo|radio_marcaje/.test(e?.message || '') && /find|exist|schema/.test(e?.message || '') ? 'Falta instalar el script 673 (Marcaje Ingresos y Salidas) y los que le siguen en Supabase.' : window.UI.traducirError(e));
   const aviso = (t) => window.FIN.aviso(t);
   const leerReporte = (ctx, desde, hasta, emp) => leerTodo(() => ctx.sb.rpc('nom_marcaje_reporte', { p_localidad: ctx.sel.loc, p_desde: desde, p_hasta: hasta, p_empleado: emp || null }).order('fecha').order('empleado_id'));
   const telWa = (t) => (String(t).length === 8 ? `502${t}` : t);
@@ -66,11 +66,30 @@
     // ---------- Marcajes del día ----------
     const delDia = () => activos().map((e) => ({ e, r: filas.find((x) => x.empleado_id === e.id), t: turnos.find((t) => t.id === e.turno_id), c: cels.find((c) => c.empleado_id === e.id) }));
     const situacion = (x) => x.r?.situacion || (x.c ? (x.t ? 'SIN MARCAR' : 'SIN TURNO') : 'SIN ENLACE');
+    // Botones como los del celular: verde el que ya se marcó, azul el que sigue, blanco el que también se puede y gris el que espera
+    // su entrada (misma regla del script 675).
+    const falta1 = (r, i) => (i !== 0 && i !== 2 && !r?.entrada ? 0 : i === 2 && !r?.sal_almuerzo ? 1 : i === 3 && r?.sal_almuerzo && !r.ent_almuerzo ? 2 : -1);
+    const cierra = (r, i) => TIPOS.slice(i + 1).some(([, , c]) => r?.[c]);
+    function botonDia(x, [k, t, c, id], i) {
+      const r = x.r, min = t.toLowerCase();
+      if (r?.[c]) return `<div class="nm-b hecho"><span>${t}</span><b>${hora(r[c])}</b>${ctx.admin ? `<button type="button" class="icono-boton" data-accion="anular" data-id="${r[id]}" title="Anular ${min}" aria-label="Anular ${min} de ${esc(nombre(x.e))}">${ico('ti-x')}</button>` : ''}</div>`;
+      if (!ctx.admin) return '<span class="nm-b">—</span>';
+      const n = falta1(r, i), pasado = cierra(r, i), sig = n < 0 && !pasado && TIPOS.findIndex(([, , c2], j) => !r?.[c2] && falta1(r, j) < 0 && !cierra(r, j)) === i;
+      return `<button type="button" class="nm-b${sig ? ' sig' : ''}" data-accion="${pasado || f.fecha !== fmt.hoy() ? 'corregir' : 'marcar'}" data-emp="${x.e.id}" data-tipo="${k}" ${n >= 0 ? 'disabled' : ''} title="${n >= 0 ? `Falta registrar ${TIPOS[n][1].toLowerCase()}` : pasado || f.fecha !== fmt.hoy() ? `Agregar ${min} con su hora` : `Marcar ${min} ahora`}" aria-label="${t} de ${esc(nombre(x.e))}"><span>${t}</span></button>`;
+    }
+    async function marcar(b) {
+      const id = Number(b.dataset.emp), k = b.dataset.tipo, x = delDia().find((y) => y.e.id === id), t = TIPOS.find(([y]) => y === k)[1];
+      if (k === 'SALIDA EMPRESA' && x?.t?.almuerzo_inicio && !x.r?.sal_almuerzo && !confirm(`${nombre(x.e)} no tiene marcado el almuerzo. ¿Marcar la salida de la empresa?`)) return;
+      b.disabled = true; b.classList.add('espera');
+      const { data, error } = await sb.rpc('nom_marcaje_ahora', { p_empleado: id, p_jornada: f.fecha, p_tipo: k });
+      if (error) aviso(falta(error)); else aviso(`${t} de ${nombre(emp(id))}: ${hora(data)}`);
+      const a = ctx.pDet.querySelector('.nm-tabla')?.scrollTop || 0; try { await leer(); } catch (e) { aviso(falta(e)); } pintar(); const tb = ctx.pDet.querySelector('.nm-tabla'); if (tb) tb.scrollTop = a;
+    }
     function pintarDia(el) {
       const xs = delDia(), n = (k) => xs.filter((x) => x.r?.[k]).length;
       el.innerHTML = `<div class="ec-kpis">${kpi('Empleados activos', xs.length)}${TIPOS.map(([, t, k]) => kpi(t, n(k))).join('')}${kpi('Entraron tarde', xs.filter((x) => x.r?.tarde_min > 0).length, xs.some((x) => x.r?.tarde_min > 0) ? 'ec-alerta' : '')}${kpi('Sin enlace', xs.filter((x) => !x.c?.enlace_en).length)}</div>
         ${tabla(['Código', 'Empleado', 'Trabaja', 'Turno', ...TIPOS.map(([, t]) => t), 'Lugar', 'Situación', 'Observación'], xs.map((x) => `<tr><td>${esc(String(x.e.codigo))}</td><td>${esc(nombre(x.e))}</td><td>${x.e.lugar_trabajo === 'FUERA' ? 'Fuera' : 'Dentro'}</td><td>${x.t ? esc(`${x.t.nombre} ${String(x.t.hora_inicio).slice(0, 5)}–${String(x.t.hora_fin).slice(0, 5)}`) : '—'}</td>
-          ${TIPOS.map(([k, t, c, id]) => `<td class="nm-hora">${x.r?.[c] ? `<b>${hora(x.r[c])}</b>${ctx.admin ? `<button type="button" class="icono-boton" data-accion="anular" data-id="${x.r[id]}" title="Anular ${t.toLowerCase()}" aria-label="Anular ${t.toLowerCase()}">${ico('ti-x')}</button>` : ''}` : ctx.admin ? `<button type="button" class="icono-boton" data-accion="corregir" data-emp="${x.e.id}" data-tipo="${k}" title="Agregar ${t.toLowerCase()}" aria-label="Agregar ${t.toLowerCase()}">${ico('ti-plus')}</button>` : '—'}</td>`).join('')}
+          ${TIPOS.map((t, i) => `<td class="nm-cb">${botonDia(x, t, i)}</td>`).join('')}
           <td>${esc(x.r?.lugar || '')}</td><td>${marca(situacion(x))}</td><td>${esc(x.r?.observacion || '')}</td></tr>`).join(''), 11, 'No hay empleados con ese filtro.')}`;
     }
     function corregir(id, tipo) {
@@ -188,6 +207,7 @@
       const lu = e.target.closest('[data-lugar]'); if (lu) { lugar = lu.dataset.lugar; return pintar(); }
       const ll = e.target.closest('[data-ll]'); if (ll) { const [lat, lng] = ll.dataset.ll.split(',').map(Number); punto = { lat, lng }; ctx.pDet.querySelector('.nm-res').hidden = true; return poner(); }
       const b = e.target.closest('[data-accion]'), a = b?.dataset.accion; if (!a || b.disabled) return; const id = Number(b.closest('tr')?.dataset.emp);
+      if (a === 'marcar') return marcar(b);
       if (a === 'corregir') return corregir(b.dataset.emp, b.dataset.tipo); if (a === 'anular') return anular(Number(b.dataset.id));
       if (a === 'nueva-visita') return visita(); if (a === 'salida-visita') return visita(Number(b.dataset.id)); if (a === 'anular-visita') return anularVisita(Number(b.dataset.id));
       if (a === 'enlace') return crearEnlace(id); if (a === 'sin-enlace') return crearEnlace(id, true);

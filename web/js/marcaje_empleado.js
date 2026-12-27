@@ -6,6 +6,8 @@
   const TIPOS = [['ENTRADA EMPRESA', 'Entrada empresa'], ['SALIDA ALMUERZO', 'Salida almuerzo'], ['ENTRADA ALMUERZO', 'Entrada almuerzo'], ['SALIDA EMPRESA', 'Salida empresa']];
   const hora = (v) => new Date(v).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: ZONA });
   const nodo = (t, texto) => { const e = document.createElement(t); e.textContent = texto; return e; };
+  // Una salida pide su entrada (script 675): qué marcaje falta para poder tocar cada botón, o -1 si ya se puede.
+  const FALTA = (d, i) => { const m = (k) => d.marcajes.some((x) => x.tipo === TIPOS[k][0]); return i !== 0 && i !== 2 && !m(0) ? 0 : i === 2 && !m(1) ? 1 : i === 3 && m(1) && !m(2) ? 2 : -1; };
   let datos = null, ajuste = 0, ocupado = false, lug = null, eligiendo = false;
   // Identificador de este teléfono: el enlace queda ligado al primero que marca.
   function dispositivo() {
@@ -23,7 +25,8 @@
     if (!si) { $('sub').textContent = d?.otro_celular ? 'Este enlace ya está ligado a otro celular. Marca con tu propio teléfono o pide a tu administrador que lo libere.' : 'Este enlace no es válido o fue anulado. Pide uno nuevo a tu administrador.'; return; }
     ajuste = new Date(d.ahora) - Date.now();
     $('nombre').textContent = d.nombre; $('sub').textContent = [d.empresa, d.turno && `Turno ${d.turno.inicio} a ${d.turno.fin}`, d.turno?.almuerzo && `Almuerzo ${d.turno.almuerzo}`].filter(Boolean).join(' · ');
-    $('botones').replaceChildren(...TIPOS.map(([k, t], i) => { const m = d.marcajes.find((x) => x.tipo === k), b = nodo('button', t); b.type = 'button'; b.dataset.i = i; b.disabled = !!m || i < d.ultimo; b.className = m ? 'hecho' : i === d.ultimo ? 'sig' : ''; if (m) b.append(nodo('small', `${hora(m.en)}${m.manual ? ' · corregido' : ''}`)); return b; }));
+    const sig = TIPOS.findIndex(([k], i) => i >= d.ultimo && !d.marcajes.some((x) => x.tipo === k) && FALTA(d, i) < 0);
+    $('botones').replaceChildren(...TIPOS.map(([k, t], i) => { const m = d.marcajes.find((x) => x.tipo === k), b = nodo('button', t); b.type = 'button'; b.dataset.i = i; b.disabled = !!m || i < d.ultimo || FALTA(d, i) >= 0; b.className = m ? 'hecho' : i === sig ? 'sig' : ''; if (m) b.append(nodo('small', `${hora(m.en)}${m.manual ? ' · corregido' : ''}`)); return b; }));
     $('nota').textContent = `${d.fuera ? 'Trabajas fuera de la empresa: marca la llegada y la salida de cada lugar. Tu ubicación se toma solo al tocar un botón; si el teléfono no la da, igual puedes marcar.' : 'Tu ubicación se toma solo al tocar un botón, para comprobar que estás en la empresa.'} Este enlace es personal y queda ligado a este teléfono: no lo compartas.`;
     tic();
   }
@@ -65,7 +68,7 @@
     const b = e.target.closest('button'); if (!b || b.disabled || ocupado) return; const i = Number(b.dataset.i), [tipo, texto] = TIPOS[i];
     const abierta = datos.fuera && lug?.visitas?.find((v) => !v.salida); if (i === 3 && abierta) return mostrar('mal', 'No se marcó', `Marca primero la salida de «${abierta.lugar}».`);
     // La última salida cierra el día: se confirma si faltan marcajes antes.
-    if (i > datos.ultimo && !confirm(`Todavía no marcas «${TIPOS[datos.ultimo][1]}». Si marcas «${texto}» ya no podrás hacerlo. ¿Continuar?`)) return;
+    if (i === 3 && datos.ultimo === 1 && datos.turno?.almuerzo && !confirm(`Todavía no marcas «${TIPOS[datos.ultimo][1]}». Si marcas «${texto}» ya no podrás hacerlo. ¿Continuar?`)) return;
     ocupado = true; document.querySelectorAll('#lugares button, #botones button').forEach((x) => { x.disabled = true; }); b.className = 'espera'; b.textContent = 'Buscando tu ubicación…'; $('res').hidden = true;
     try {
       let u = null; try { u = await window.UBICAR(); } catch (x) { if (!datos.fuera) throw x; }

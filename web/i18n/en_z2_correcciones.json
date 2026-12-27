@@ -2051,5 +2051,20 @@
  "Empleados que se pagan por transferencia, agrupados por banco": "Employees paid by transfer, grouped by bank",
  "Planilla del IGSS del mes de la nómina": "IGSS payroll for the payroll month",
  "Retenciones de ISR del mes de la nómina": "Income tax withholdings for the payroll month",
- "Ningún empleado de esta nómina tiene transferencia con banco y cuenta: complétalos en la ficha del empleado": "No employee on this payroll has transfer payment with bank and account: complete them in the employee record"
+ "Ningún empleado de esta nómina tiene transferencia con banco y cuenta: complétalos en la ficha del empleado": "No employee on this payroll has transfer payment with bank and account: complete them in the employee record",
+ "Falta registrar entrada empresa": "Company entry is missing",
+ "Falta registrar salida almuerzo": "Lunch exit is missing",
+ "Falta registrar entrada almuerzo": "Lunch return is missing",
+ "Marcar entrada empresa ahora": "Clock company entry now",
+ "Marcar salida almuerzo ahora": "Clock lunch exit now",
+ "Marcar entrada almuerzo ahora": "Clock lunch return now",
+ "Marcar salida empresa ahora": "Clock company exit now",
+ "Agregar entrada empresa con su hora": "Add company entry with its time",
+ "Agregar salida almuerzo con su hora": "Add lunch exit with its time",
+ "Agregar entrada almuerzo con su hora": "Add lunch return with its time",
+ "Agregar salida empresa con su hora": "Add company exit with its time",
+ "No se puede marcar SALIDA ALMUERZO: falta registrar ENTRADA EMPRESA.": "LUNCH EXIT cannot be clocked: COMPANY ENTRY is missing.",
+ "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA EMPRESA.": "COMPANY EXIT cannot be clocked: COMPANY ENTRY is missing.",
+ "No se puede marcar SALIDA EMPRESA: falta registrar ENTRADA ALMUERZO.": "COMPANY EXIT cannot be clocked: LUNCH RETURN is missing.",
+ "No se puede marcar ENTRADA ALMUERZO: falta registrar SALIDA ALMUERZO.": "LUNCH RETURN cannot be clocked: LUNCH EXIT is missing."
 }
