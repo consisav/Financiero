@@ -12,7 +12,7 @@
   function crear(clase) {
     const sol = clase === 'SOLICITUD', titulo = sol ? 'Solicitudes de crédito' : 'Cotizaciones';
     return (cont, _m, extra) => {
-      let xs = [], as, B, prev = [], v = null, tab = 'solicitud', sucio = false, gar = null, plan = null, clavePlan = '', credito = null, geo = null;
+      let xs = [], as, B, prev = [], v = null, tab = 'solicitud', sucio = false, gar = null, plan = null, clavePlan = '', credito = null, geo = null, docs = null;
       const de = (id) => as.find((a) => a.id === id), abierta = () => !v.id || ['INGRESADO'].includes(v.estado);
       const seguir = () => !sucio || confirm('Hay cambios sin guardar. ¿Continuar sin guardarlos?');
       const nueva = () => ({ clase, codigo: '', tipo_solicitud: 'NUEVA SOLICITUD', creditos_anteriores: [], fecha: hoy(), primera_cuota: C.sumaMeses(hoy(), 1), monto: null, cuotas: 12, tasa: 0, tasa_mora: 0, otros_cuota: 0, comision: 0, honorarios: 0, meses_interes: 0, ingreso_asociado: 0, pagos_admon: 0, estado: 'INGRESADO' });
@@ -62,12 +62,12 @@
           C.lista(ctx.pMae, ys, (x) => ({ a: x.codigo, b: x.nombre, c: `${dia(x.fecha)} · ${x.cuotas} cuotas · ${num(x.tasa)}%`, d: Q(x.monto), marca: x.estado }), f.sel, `No hay ${titulo.toLowerCase()} con ese filtro.`);
           if (f.sel == null) { v = null; ctx.pDet.innerHTML = ctx.vacio(ctx.ed ? 'Crea la primera con «Nueva».' : 'Sin registros.', op.icono); return; }
           if (!v || (v.id || 0) !== f.sel) {
-            v = f.sel ? { ...xs.find((x) => x.id === f.sel) } : nueva(); v.creditos_anteriores = [...(v.creditos_anteriores || [])]; sucio = false; plan = null; clavePlan = ''; gar = v.id ? null : []; credito = null; if (!v.id) tab = 'solicitud';
+            v = f.sel ? { ...xs.find((x) => x.id === f.sel) } : nueva(); v.creditos_anteriores = [...(v.creditos_anteriores || [])]; sucio = false; plan = null; clavePlan = ''; docs = null; gar = v.id ? null : []; credito = null; if (!v.id) tab = 'solicitud';
           }
           if (v.id && !gar) { const id = v.id; const [g, c] = await Promise.all([C.leerTodo(() => ctx.sb.from('cre_garantias').select('*').eq('solicitud_id', id).order('id')), dato(ctx.sb.from('cre_creditos').select('id, codigo').eq('solicitud_id', id).maybeSingle())]); if (v?.id !== id) return; gar = g; credito = c; }
           await detalle(ctx);
         },
-        clic: (e, ctx) => { const t = e.target.closest('[data-tab]'); if (!t) return; if (!v.id && t.dataset.tab === 'garantias') return aviso('Guarda primero la solicitud'); tab = t.dataset.tab; detalle(ctx); },
+        clic: (e, ctx) => { const t = e.target.closest('[data-tab]'); if (!t) return; if (!v.id && ['garantias', 'documentos'].includes(t.dataset.tab)) return aviso('Guarda primero la solicitud'); tab = t.dataset.tab; detalle(ctx); },
         cambio: (e, ctx) => {
           if (e.target.dataset.ant) { const id = Number(e.target.dataset.ant); v.creditos_anteriores = e.target.checked ? [...v.creditos_anteriores, id] : v.creditos_anteriores.filter((x) => x !== id); sucio = true; return; }
           const c = C.tomar(e.target, tab === 'liquidacion' ? camposLiq : campos(), v); if (!c) return; sucio = true;
@@ -82,13 +82,17 @@
         accion
       };
       async function detalle(ctx) {
-        editable = ctx.ed && abierta(); const a = de(v.asociado_id), cs = [['solicitud', sol ? 'Solicitud' : 'Cotización'], ['cuotas', 'Cuotas'], ['anual', 'Resumen por año'], ...(sol ? [['garantias', 'Garantías']] : []), ['liquidacion', 'Liquidación']];
+        editable = ctx.ed && abierta(); const a = de(v.asociado_id), cs = [['solicitud', sol ? 'Solicitud' : 'Cotización'], ['cuotas', 'Cuotas'], ['anual', 'Resumen por año'], ...(sol ? [['garantias', 'Garantías']] : []), ['liquidacion', 'Liquidación'], ...(sol ? [['documentos', 'Documentos']] : [])];
         ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>${v.id ? `${esc(v.codigo)} · ${esc(a?.nombre || '')}` : sol ? 'Nueva solicitud' : 'Nueva cotización'}</h3><small>${v.id ? [dia(v.fecha), v.tipo_solicitud, C.nombreDe(B.tipos, v.tipo_id)].filter(Boolean).map(esc).join(' · ') : 'El código se asigna al guardar'}</small></div>${v.id ? marca(v.estado) : ''}</header>${C.pestanas(cs, tab)}<section class="cre-tab"></section>
-          <footer class="cre-acc">${editable ? boton('guardar', 'Guardar', 'ti-device-floppy', { p: 1 }) : ''}${tab === 'garantias' && editable ? boton('garantia', 'Agregar garantía', 'ti-plus') : ''}
+          <footer class="cre-acc">${editable ? boton('guardar', 'Guardar', 'ti-device-floppy', { p: 1 }) : ''}${tab === 'garantias' && editable ? boton('garantia', 'Agregar garantía', 'ti-plus') : ''}${sol && v.id && tab === 'documentos' ? C.botonesDocumento(ctx.ed) : ''}
           ${!v.id ? boton('cancelar', 'Cancelar', 'ti-x') : `${ctx.ed && sol && v.estado === 'INGRESADO' ? boton('finalizar', 'Finalizar', 'ti-check') : ''}${ctx.ed && v.estado === 'FINALIZADO' ? `${boton('autorizar', 'Autorizar', 'ti-circle-check', { p: 1 })}${boton('regresar', 'Regresar a ingresado', 'ti-arrow-back-up')}` : ''}${ctx.ed && !sol && v.estado === 'INGRESADO' ? boton('convertir', 'Convertir en solicitud', 'ti-file-arrow-right') : ''}${ctx.ed && ['INGRESADO', 'FINALIZADO'].includes(v.estado) ? boton('rechazar', 'Rechazar', 'ti-ban') : ''}
           ${sol ? boton('p_solicitud', 'Solicitud', 'ti-printer') : ''}${boton('p_propuesta', 'Propuesta', 'ti-printer')}${boton('p_plan', 'Plan de pagos', 'ti-printer')}${sol ? boton('p_liquidacion', 'Liquidación', 'ti-printer') : ''}${credito ? `<a class="boton secundario-sm" href="#/creditos/cre-creditos/${credito.id}">${icono('ti-external-link')} Ver crédito</a>` : ''}${ctx.ed && !credito ? boton('eliminar', 'Eliminar', 'ti-trash', { cls: 'cre-peligro' }) : ''}`}</footer></div>`;
         const s = ctx.pDet.querySelector('.cre-tab');
         if (tab === 'solicitud') { s.innerHTML = `${v.motivo_rechazo ? `<p class="cre-aviso">Motivo del rechazo: ${esc(v.motivo_rechazo)}</p>` : ''}${C.formulario(campos(), v, editable)}`; return; }
+        if (tab === 'documentos') {
+          const w = v; if (!docs) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; const d = await C.leerDocumentos(ctx, w.asociado_id); if (v !== w) return; docs = d.filter((x) => !x.evento_id && (x.solicitud_id === w.id || (!x.solicitud_id && !x.credito_id))); if (tab !== 'documentos' || !s.isConnected) return; }
+          return C.expediente(s, B, { docs, ed: ctx.ed, propio: (x) => x.solicitud_id === w.id, codigos: new Map(credito ? [[credito.id, credito.codigo]] : []) });
+        }
         s.innerHTML = '<p class="tk-vacio">Calculando…</p>'; const actual = v, t = tab;
         const [p, L] = [await leerPlan(ctx), t === 'liquidacion' ? await liquidacion(ctx) : null];
         if (v !== actual || tab !== t || !s.isConnected) return;
@@ -117,6 +121,7 @@
         if (a === 'guardar') return guardar(ctx);
         if (a === 'eliminar') { if (!confirm(`¿Eliminar ${v.codigo}? No se puede deshacer.`)) return; await dato(ctx.sb.from('cre_solicitudes').delete().eq('id', v.id)); xs = xs.filter((x) => x.id !== v.id); v = null; sucio = false; f.sel = null; aviso('Eliminada'); return ctx.pintar(); }
         if (sucio && editable && !(await guardar(ctx, true))) return;
+        if (a.startsWith('doc_')) return C.accionDocumento(a, el, ctx, B, { organizacion_id: v.organizacion_id, localidad_id: v.localidad_id, asociado_id: v.asociado_id, solicitud_id: v.id, credito_id: credito?.id, codigo: v.codigo, docs, datos: async () => ({ ...v, plan: await leerPlan(ctx), garantias: gar, liquido: (await liquidacion(ctx)).liquido }) }, async () => { docs = null; await detalle(ctx); });
         if (a === 'finalizar') { const L = await liquidacion(ctx); if (L.liquido < 0) return aviso('Los descuentos pasan del monto del crédito'); if (!confirm('¿Finalizar la solicitud? Queda lista para autorizarse y ya no se modifica.')) return; return estado(ctx, { estado: 'FINALIZADO' }, 'Solicitud finalizada'); }
         if (a === 'regresar') return estado(ctx, { estado: 'INGRESADO' }, 'La solicitud se puede modificar otra vez');
         if (a === 'rechazar') return C.ventana({ titulo: 'Rechazar', sub: v.codigo, campos: [{ k: 'motivo', t: 'Motivo del rechazo', tipo: 'area', req: true, ancho: 4 }], textoBoton: 'Rechazar', guardar: (d) => estado(ctx, { estado: 'RECHAZADO', motivo_rechazo: d.motivo }, 'Rechazada') });
