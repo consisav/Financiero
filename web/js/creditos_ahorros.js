@@ -15,6 +15,12 @@
       if (a === 'r_imprimir') { await recibo.imprimir(ctx, Number(el.dataset.i)); return true; }
       if (a !== 'r_anular') return false;
       const x = (xs || []).find((y) => y.id === Number(el.dataset.i));
+      // De un crédito solo se anula el último pago activo: se avisa antes de pedir el motivo.
+      const rb = await dato(ctx.sb.from('cre_recibos').select('id, credito_id, movimiento').eq('id', Number(el.dataset.i)).single());
+      if (rb.credito_id && rb.movimiento === 'INGRESO') {
+        const [u] = await dato(ctx.sb.from('cre_recibos').select('id, serie, numero, fecha').eq('credito_id', rb.credito_id).eq('estado', 'OPERADO').eq('movimiento', 'INGRESO').order('creado_en', { ascending: false }).order('id', { ascending: false }).limit(1));
+        if (u && u.id !== rb.id) { aviso(`Solo se anula el último pago activo del crédito. Primero va el recibo ${u.serie}-${u.numero} del ${dia(u.fecha)}.`); return true; }
+      }
       C.ventana({ titulo: 'Anular recibo', sub: x ? `${x.serie}-${x.numero} · ${Q(x.valor)}` : '', textoBoton: 'Anular', nota: 'Se devuelve el saldo a las cuotas o a la cuenta.', campos: [{ k: 'motivo', t: 'Motivo', tipo: 'area', req: true, ancho: 4 }], guardar: async (v) => { await C.rpc(ctx, 'cre_anular_recibo', { p_recibo: Number(el.dataset.i), p_motivo: v.motivo }); aviso('Recibo anulado'); await despues?.(); } });
       return true;
     },
