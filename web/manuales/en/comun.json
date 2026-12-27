@@ -3147,7 +3147,7 @@
  "«Desde» trae el 1 de enero y «Al» hoy ({hoy}).": "«From» brings January 1 and «As of» today ({hoy}).",
  "«Contenido»: Resumido (por mes) o Detallado (cada factura por mes con subtotales).": "«Content»: Summarized (by month) or Detailed (each invoice by month with subtotals).",
  "En «Producto» deja vacío para todos o escribe parte del nombre o código y elígelo (ejemplo: {producto}).": "Under «Product» leave it empty for all or type part of the name or code and choose it (example: {producto}).",
- "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»).": "Review the indicators, the table with groups, subtotals and total, and the charts at the end («Charts» box).",
+ "Revisa los indicadores, la tabla con grupos, subtotales y total, y las gráficas al final (casilla «Gráficas»). Con «Barras», «Círculo» o «Pay» eliges cómo ver las gráficas; el PDF y el Excel salen como las elegiste.": "Review the indicators, the table with groups, subtotals and total, and the charts at the end («Charts» box). With “Bars”, “Ring” or “Pie” you choose how the charts are shown; the PDF and Excel come out as chosen.",
  "Presiona «PDF» para imprimir o «Excel» para descargar con las gráficas.": "Click «PDF» to print or «Excel» to download with the charts.",
  "Elige el período.": "Choose the period.",
  "«Contenido»: Resumido (un renglón por cliente con su %) o Detallado (sus facturas).": "«Content»: Summarized (one row per customer with its %) or Detailed (its invoices).",

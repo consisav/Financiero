@@ -9609,5 +9609,13 @@
  "Hay dos boletas para el mismo empleado: deja solo una": "Es gibt zwei Belege für denselben Mitarbeiter: Behalten Sie nur einen",
  "¿Quitar la boleta firmada? El archivo se borra y no se puede deshacer.": "Unterschriebenen Beleg entfernen? Die Datei wird gelöscht und kann nicht wiederhergestellt werden.",
  "Hay boletas elegidas que no se han guardado. ¿Cerrar de todos modos?": "Ausgewählte Belege wurden nicht gespeichert. Trotzdem schließen?",
- "Adjuntar y consultar la boleta de pago firmada por cada empleado": "Von jedem Mitarbeiter unterschriebene Abrechnung anhängen und ansehen"
+ "Adjuntar y consultar la boleta de pago firmada por cada empleado": "Von jedem Mitarbeiter unterschriebene Abrechnung anhängen und ansehen",
+ "Barras": "Balken",
+ "Círculo": "Ring",
+ "Pay": "Kreis",
+ "Tipo de gráfica": "Diagrammtyp",
+ "Ver las gráficas como": "Diagramme anzeigen als",
+ "Otros ({*})": "Sonstige ({*})",
+ "Sin valores para graficar": "Keine Werte für das Diagramm",
+ "Sin valores": "Keine Werte"
 }

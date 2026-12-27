@@ -20,12 +20,13 @@
     const fila = 24, top = 38, izq = 300, h = top + xs.length * fila + 10;
     const max = Math.max(tope, ...xs.map((i) => Number(i.valor)));
     const ancho = W - izq - 130;
-    return marco(h, titulo, xs.map((i, k) => {
+    const datos = { k: 'B', ti: titulo, c: color, i: xs.map((i) => ({ e: String(i.etiqueta ?? ''), v: Number(i.valor), t: String(i.texto ?? num(i.valor)) })) };
+    return conDatos(marco(h, titulo, xs.map((i, k) => {
       const y = top + k * fila, w = Math.max(2, (Number(i.valor) / max) * ancho);
       return `<text x="${izq - 8}" y="${y + 12}" font-size="11.5" fill="${TINTA}" text-anchor="end">${esc(corta(i.etiqueta, 46))}</text>
         <rect x="${izq}" y="${y + 1}" width="${w.toFixed(1)}" height="15" rx="3" fill="${color}"/>
         <text x="${izq + w + 6}" y="${y + 12}" font-size="11.5" fill="${SUAVE}">${esc(i.texto ?? num(i.valor))}</text>`;
-    }).join(''));
+    }).join('')), datos);
   }
 
   function escala(max) {
@@ -50,7 +51,8 @@
       return series.map((s, i) => { const v = Number(s.valores[k]) || 0; const yy = y(v); return `<rect x="${(x0 + i * (bw + 2)).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${(top + alto - yy).toFixed(1)}" rx="3" fill="${s.color}"><title>${esc(`${c} · ${s.nombre}: ${formato(v)}`)}</title></rect>`; }).join('')
         + `<text x="${(izq + k * grupo + grupo / 2).toFixed(1)}" y="${h - 14}" font-size="11" fill="${SUAVE}" text-anchor="middle">${esc(c)}</text>`;
     }).join('');
-    return marco(h, titulo, `${g}${ley}${cuerpo}<line x1="${izq}" x2="${W - der}" y1="${top + alto}" y2="${top + alto}" stroke="#9ca3af"/>`);
+    const datos = { k: 'C', ti: titulo, s: series.map((s) => ({ n: String(s.nombre), c: s.color, t: String(formato(s.valores.reduce((t, v) => t + (Number(v) > 0 ? Number(v) : 0), 0))), i: cats.map((c, k) => ({ e: String(c), v: Math.max(0, Number(s.valores[k]) || 0), t: String(formato(Number(s.valores[k]) || 0)) })) })) };
+    return conDatos(marco(h, titulo, `${g}${ley}${cuerpo}<line x1="${izq}" x2="${W - der}" y1="${top + alto}" y2="${top + alto}" stroke="#9ca3af"/>`), datos);
   }
 
   // Pareto: porcentaje de cada causa (barras, de mayor a menor) y acumulado (línea) en un solo eje de 0 a 100 %, con la marca del 80 %.
@@ -66,7 +68,7 @@
     const ley = `<rect x="${W - 230}" y="12" width="12" height="12" rx="2" fill="${NARANJA}"/><text x="${W - 213}" y="22" font-size="11.5" fill="${TINTA}">Del total</text><line x1="${W - 120}" x2="${W - 104}" y1="18" y2="18" stroke="${AZUL}" stroke-width="2"/><text x="${W - 99}" y="22" font-size="11.5" fill="${TINTA}">Acumulado</text>`;
     const cuerpo = xs.map((i, k) => { const v = pc(i.valor), yy = y(v); return `<rect x="${(x(k) - bw / 2).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${(top + alto - yy).toFixed(1)}" rx="3" fill="${NARANJA}"><title>${esc(`${i.etiqueta}: ${num(i.valor)} · ${v} %`)}</title></rect>${dos(i.etiqueta).map((q, n) => `<text x="${x(k).toFixed(1)}" y="${h - 28 + n * 13}" font-size="10.5" fill="${TINTA}" text-anchor="middle">${esc(q)}</text>`).join('')}`; }).join('');
     const lin = `<path d="M${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L')}" fill="none" stroke="${AZUL}" stroke-width="2"/>${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${AZUL}" stroke="#fff" stroke-width="2"/><text x="${p[0].toFixed(1)}" y="${(p[1] - 8).toFixed(1)}" font-size="10.5" fill="${TINTA}" text-anchor="middle">${p[2]} %</text>`).join('')}`;
-    return marco(h, titulo, `${g}${ley}${cuerpo}${lin}`);
+    return conDatos(marco(h, titulo, `${g}${ley}${cuerpo}${lin}`), { k: 'B', ti: titulo, c: NARANJA, i: xs.map((i) => ({ e: i.etiqueta, v: Number(i.valor), t: num(i.valor) })) });
   }
 
   function linea(titulo, puntos, formato = num, color = AZUL) {
@@ -86,6 +88,7 @@
   }
 
   function png(svg) {
+    svg = elegida(svg);
     svg = window.IDIOMA?.svg?.(svg) ?? svg;
     return new Promise((ok, mal) => {
       const w = Number(svg.match(/width="(\d+)"/)[1]), h = Number(svg.match(/height="(\d+)"/)[1]);
@@ -100,5 +103,88 @@
     });
   }
 
-  window.GRAFICAS = { barras, columnas, pareto, linea, png, COLORES: { AZUL, VERDE, NARANJA } };
+  // ---------- Visualización a elegir: barras (la que se usa si no se elige otra), círculo o pay ----------
+  // Cada gráfica lleva sus datos en data-gr; con ellos se dibuja la versión circular en pantalla, en el PDF y en el Excel.
+  //   GRAFICAS.tipo()                 tipo elegido en la pantalla abierta: BARRAS | CIRCULO | PAY
+  //   GRAFICAS.selector()             botones para elegirlo; se ponen solos junto a las gráficas (o donde haya [data-gr-aqui])
+  //   GRAFICAS.elegida(html, tipo)    cambia las gráficas de un texto HTML al tipo elegido
+  //   evento «graficas:tipo»          avisa del cambio a las pantallas que reparten sus gráficas por páginas
+  const TIPOS = [['BARRAS', 'Barras', 'ti-chart-bar'], ['CIRCULO', 'Círculo', 'ti-chart-donut'], ['PAY', 'Pay', 'ti-chart-pie']];
+  // Tonos en orden fijo, distinguibles entre vecinos también con daltonismo; el gris es para «Otros».
+  const TONOS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'], GRIS = '#9ca3af';
+  const elegidos = new Map(), clave = () => location.hash.split('?')[0];
+  const tipo = () => elegidos.get(clave()) || 'BARRAS';
+  const conDatos = (svg, d) => (svg ? svg.replace('<svg ', `<svg class="gr-svg" data-gr="${esc(JSON.stringify(d))}" `) : '');
+  const suma = (xs) => xs.reduce((t, x) => t + Number(x.v), 0);
+  const parte = (v, t) => `${(Math.round((v / t) * 1000) / 10).toLocaleString('es-GT')} %`;
+  // Del claro al oscuro en un mismo tono, para categorías con orden (meses, días, tramos).
+  const gama = (color, k, n) => { const c = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)), f = n < 2 ? 0 : (k / (n - 1)) * 2 - 1; return `#${c.map((v) => Math.round(f < 0 ? v + (255 - v) * -f * 0.5 : v * (1 - f * 0.5)).toString(16).padStart(2, '0')).join('')}`; };
+  // Deja las mayores y junta el resto en «Otros», sin cambiar el orden.
+  function juntar(xs, max) {
+    if (xs.length <= max) return xs;
+    const van = new Set([...xs].sort((a, b) => b.v - a.v).slice(0, max - 1)), resto = xs.filter((x) => !van.has(x)), v = suma(resto);
+    return [...xs.filter((x) => van.has(x)), { e: `Otros (${resto.length})`, v, t: num(v), otros: true }];
+  }
+  function rebanadas(xs, cx, cy, r, dona) {
+    const total = suma(xs), p = (a, q) => `${(cx + q * Math.sin(a)).toFixed(2)},${(cy - q * Math.cos(a)).toFixed(2)}`; let a = 0;
+    const arcos = xs.map((x) => {
+      const b = a + (x.v / total) * 2 * Math.PI, gr = b - a > Math.PI ? 1 : 0, t = `<title>${esc(`${x.e}: ${x.t}`)}</title>`; x.medio = (a + b) / 2;
+      const d = b - a > 2 * Math.PI - 1e-6 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${x.c}">${t}</circle>` : `<path d="M${cx},${cy} L${p(a, r)} A${r},${r} 0 ${gr} 1 ${p(b, r)} Z" fill="${x.c}" stroke="#fff" stroke-width="2" stroke-linejoin="round">${t}</path>`;
+      a = b; return d;
+    }).join('');
+    return arcos + (dona ? `<circle cx="${cx}" cy="${cy}" r="${(r * 0.58).toFixed(1)}" fill="#fff"/>` : '');
+  }
+  const rotulo = (x, cx, cy, r, texto) => { const s = Math.sin(x.medio), X = cx + (r + 9) * s, Y = cy - (r + 11) * Math.cos(x.medio) + 4; return `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" font-size="10.5" fill="${TINTA}" text-anchor="${s > 0.25 ? 'start' : s < -0.25 ? 'end' : 'middle'}">${esc(texto)}</text>`; };
+  const centro = (cx, cy, t) => `<text x="${cx}" y="${cy - 4}" font-size="10.5" fill="${SUAVE}" text-anchor="middle">Total</text><text x="${cx}" y="${cy + 13}" font-size="${t.length > 14 ? 10 : t.length > 11 ? 11 : 13}" font-weight="bold" fill="${TINTA}" text-anchor="middle">${esc(t)}</text>`;
+  // d: { k: 'B', ti, i: [{ e, v, t }], c, orden }  o  { k: 'C', ti, s: [{ n, c, t, i: [...] }] }
+  function circular(d, dona) {
+    const razon = /%/.test(d.ti);   // porcentajes: sumarlos no da un total, se muestra su valor y no la parte
+    if (d.k === 'B' || d.s.length === 1) {
+      const o = d.k === 'B' ? d : { ...d.s[0], orden: true }, xs = juntar(o.i.filter((x) => x.v > 0), o.orden ? 12 : 8).map((x) => ({ ...x })); if (!xs.length) return marco(80, d.ti, `<text x="${W / 2}" y="52" font-size="12" fill="${SUAVE}" text-anchor="middle">Sin valores para graficar</text>`);
+      xs.forEach((x, k) => { x.c = x.otros ? GRIS : o.orden ? gama(o.c, k, xs.length) : TONOS[k] || GRIS; });
+      const total = suma(xs), pct = razon || xs.some((x) => String(x.t).includes('%')), h = Math.max(208, 56 + xs.length * 19), cy = 34 + (h - 40) / 2, cx = 170, r = Math.min(96, (h - 72) / 2), l0 = 330, y0 = cy - (xs.length * 19) / 2 + 14;
+      // El total va al centro solo si todos los textos son cantidades que se pueden sumar.
+      const q = !pct && xs.every((x) => /^(Q\s?)?-?[\d.,]+$/.test(String(x.t).trim()) || x.otros), Q = q && xs.some((x) => /^Q/.test(String(x.t))) ? 'Q ' : '';
+      const m = (v) => (Q ? v.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : num(v));
+      xs.forEach((x) => { if (x.otros) x.t = pct ? '' : `${Q}${m(x.v)}`; });
+      return marco(h, d.ti, rebanadas(xs, cx, cy, r, dona) + (dona && q ? centro(cx, cy, o.tt && !Q ? o.tt : `${Q}${m(total)}`) : '')
+        + (pct ? '' : xs.filter((x) => x.v / total >= 0.04 && xs.length > 1).map((x) => rotulo(x, cx, cy, r, parte(x.v, total))).join(''))
+        + xs.map((x, k) => { const y = y0 + k * 19; return `<rect x="${l0}" y="${(y - 10).toFixed(1)}" width="12" height="12" rx="2" fill="${x.c}"/><text x="${l0 + 20}" y="${y.toFixed(1)}" font-size="12" fill="${TINTA}">${esc(corta(x.e, Math.min(48, Math.max(10, Math.floor(((pct ? 870 : 800) - l0 - 32 - String(x.t).length * 6.4) / 7.6)))))}</text><text x="${pct ? 870 : 800}" y="${y.toFixed(1)}" font-size="12" fill="${TINTA}" text-anchor="end">${esc(x.t)}</text>${pct ? '' : `<text x="870" y="${y.toFixed(1)}" font-size="12" fill="${SUAVE}" text-anchor="end">${parte(x.v, total)}</text>`}`; }).join(''));
+    }
+    // Varias series: un círculo por serie, con cada categoría rotulada en su parte.
+    const col = Math.min(3, d.s.length), an = W / col, alto = 262, h = 30 + Math.ceil(d.s.length / col) * alto;
+    return marco(h, d.ti, d.s.map((s, j) => {
+      const cx = (j % col) * an + an / 2, y = 30 + Math.floor(j / col) * alto, cy = y + 146, r = 80, pos = s.i.map((x, k) => ({ ...x, c: gama(s.c, k, s.i.length) })).filter((x) => x.v > 0), xs = juntar(pos, 12).map((x) => (x.otros ? { ...x, c: GRIS } : x)), total = suma(xs);
+      const cab = `<text x="${cx}" y="${y + 18}" font-size="12" font-weight="bold" fill="${TINTA}" text-anchor="middle">${esc(s.n)}</text>${razon ? '' : `<text x="${cx}" y="${y + 33}" font-size="11.5" fill="${SUAVE}" text-anchor="middle">${esc(s.t)}</text>`}`;
+      if (!xs.length) return `${cab}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${REJILLA}" stroke-width="2"/><text x="${cx}" y="${cy + 4}" font-size="11" fill="${SUAVE}" text-anchor="middle">Sin valores</text>`;
+      return cab + rebanadas(xs, cx, cy, r, dona) + xs.filter((x) => x.v / total >= 0.03).map((x) => rotulo(x, cx, cy, r, `${corta(x.e, 14)} ${razon ? x.t : parte(x.v, total)}`)).join('');
+    }).join(''));
+  }
+  const dibujar = (d, t) => circular(d, t === 'CIRCULO');
+  const leer = (s) => JSON.parse(s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+  const elegida = (html, t = tipo()) => String(html ?? '').replace(/<svg class="gr-svg" data-gr="([^"]*)"([\s\S]*?)<\/svg>/g, (z, d, resto) => (t === 'BARRAS' ? `<svg${resto}</svg>` : dibujar(leer(d), t)));
+
+  const selector = () => `<span class="gr-elegir" role="group" aria-label="Ver las gráficas como">${TIPOS.map(([k, n, i]) => `<button type="button" data-gr-tipo="${k}" class="${k === tipo() ? 'activa' : ''}" aria-pressed="${k === tipo()}"><i class="ti ${i}" aria-hidden="true"></i> ${n}</button>`).join('')}</span>`;
+  const enBarras = new WeakMap(), vivas = document.getElementsByClassName('gr-svg');
+  function acomodar() {
+    const t = tipo();
+    [...vivas].forEach((s) => {
+      const caja = s.closest('.pr-graficas, .ca-graficas') || s.parentElement, pant = s.closest('#pantalla, .vista, main') || document.body, aqui = pant.querySelector('[data-gr-aqui]');
+      if (aqui) { if (!aqui.firstElementChild) aqui.innerHTML = selector(); } else if (caja && !caja.querySelector('.gr-elegir')) {
+        const h = caja.querySelector(':scope > h3'); if (h) h.insertAdjacentHTML('beforeend', selector()); else caja.insertAdjacentHTML('afterbegin', `<div class="gr-barra">${selector()}</div>`);
+      }
+      if ((s.dataset.grVe || 'BARRAS') === t) return;
+      const base = enBarras.get(s) || s; let n = base;
+      if (t !== 'BARRAS') { const c = document.createElement('div'); c.innerHTML = dibujar(JSON.parse(s.dataset.gr), t); n = c.firstElementChild; n.setAttribute('class', 'gr-svg'); n.dataset.gr = s.dataset.gr; n.dataset.grVe = t; const pa = base.getAttribute('preserveAspectRatio'); if (pa) n.setAttribute('preserveAspectRatio', pa); enBarras.set(n, base); }
+      s.replaceWith(n);
+    });
+    document.querySelectorAll('.gr-elegir [data-gr-tipo]').forEach((b) => { const si = b.dataset.grTipo === t; if (b.classList.contains('activa') !== si) { b.classList.toggle('activa', si); b.setAttribute('aria-pressed', si); } });
+  }
+  new MutationObserver(() => { if (vivas.length) acomodar(); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-gr-tipo]'); if (!b || b.dataset.grTipo === tipo()) return;
+    elegidos.set(clave(), b.dataset.grTipo); acomodar(); document.dispatchEvent(new CustomEvent('graficas:tipo', { detail: tipo() }));
+  });
+
+  window.GRAFICAS = { TIPOS, tipo, selector, elegida, barras, columnas, pareto, linea, png, COLORES: { AZUL, VERDE, NARANJA } };
 })();

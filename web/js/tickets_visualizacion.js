@@ -191,6 +191,10 @@
         </table></div>
         <div class="tv-graficas">${grafica(lista)}${graficaEstados(lista)}</div>`;
     }
+    // Versión circular de una gráfica (null si están elegidas las barras).
+    const enCirculo = (items) => { const G = window.GRAFICAS; return G.tipo() === 'BARRAS' ? null : G.elegida(G.barras('', items.map(([etiqueta, valor]) => ({ etiqueta, valor })))); };
+    const alElegirGrafica = () => { if (!cont.isConnected) return document.removeEventListener('graficas:tipo', alElegirGrafica); pintarTabla(); };
+    document.addEventListener('graficas:tipo', alElegirGrafica);
     // Tickets asignados por usuario (barras horizontales, una serie): los mismos tickets de la tabla.
     function grafica(lista) {
       if (!lista.length) return '';
@@ -200,11 +204,11 @@
       const max = Math.max(...filas.map(([, x]) => x.total));
       const asignados = filas.filter(([k]) => k).reduce((t, [, x]) => t + x.total, 0);
       return `<section class="tv-grafica" aria-label="Tickets asignados por usuario">
-          <header><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Tickets asignados por usuario</h3><small>${asignados} de ${lista.length} ticket(s) asignados · según los parámetros y la búsqueda</small></header>
-          <div class="tv-barras">${filas.map(([k, x]) => { const det = Object.entries(x.porEstado).map(([e, n]) => `${nombreEstado(Number(e))}: ${n}`).join(' · '); return `<div class="tv-fila ${k && k === usuarioElegido(lista) ? 'elegido' : ''}" data-usuario="${esc(k)}" tabindex="0" title="${esc(x.nombre)} · ${x.total} ticket(s) · ${esc(det)}">
+          <header><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Tickets asignados por usuario</h3><small>${asignados} de ${lista.length} ticket(s) asignados · según los parámetros y la búsqueda</small>${window.GRAFICAS.selector()}</header>
+          ${enCirculo(filas.map(([, x]) => [x.nombre, x.total])) ?? `<div class="tv-barras">${filas.map(([k, x]) => { const det = Object.entries(x.porEstado).map(([e, n]) => `${nombreEstado(Number(e))}: ${n}`).join(' · '); return `<div class="tv-fila ${k && k === usuarioElegido(lista) ? 'elegido' : ''}" data-usuario="${esc(k)}" tabindex="0" title="${esc(x.nombre)} · ${x.total} ticket(s) · ${esc(det)}">
               <span class="tv-nombre">${k ? `<span class="tk-avatar">${esc(iniciales(x.nombre))}</span>` : ''}${esc(x.nombre)}</span>
               <span class="tv-pista"><span class="tv-barra ${k ? '' : 'sin'}" style="width:${Math.max(2, x.total / max * 100)}%"></span></span>
-              <span class="tv-valor"><b>${x.total}</b> <small>${x.abiertos === x.total ? (x.total === 1 ? 'abierto' : 'abiertos') : x.abiertos ? `· ${x.abiertos} abierto${x.abiertos === 1 ? '' : 's'}` : (x.total === 1 ? 'resuelto' : 'resueltos')}</small></span></div>`; }).join('')}</div>
+              <span class="tv-valor"><b>${x.total}</b> <small>${x.abiertos === x.total ? (x.total === 1 ? 'abierto' : 'abiertos') : x.abiertos ? `· ${x.abiertos} abierto${x.abiertos === 1 ? '' : 's'}` : (x.total === 1 ? 'resuelto' : 'resueltos')}</small></span></div>`; }).join('')}</div>`}
         </section>`;
     }
     // Usuario de la gráfica de estados: el elegido si sigue en la lista; si no, el que más tickets tiene.
@@ -230,7 +234,7 @@
           <header><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Tickets por estado de</h3>
             ${usuarios.length ? `<select data-usuario-graf aria-label="Usuario">${usuarios.map((id) => `<option value="${esc(id)}" ${id === u ? 'selected' : ''}>${esc(nombreUsuario(id) || 'Usuario')}</option>`).join('')}</select>` : ''}
             <small>${u ? `${suyos.length} ticket(s) · ${abiertos} abierto${abiertos === 1 ? '' : 's'}${vencidos ? ` · <b class="pc-rojo">${vencidos} con entrega vencida</b>` : ''}` : 'Ningún ticket asignado con estos parámetros'}</small></header>
-          ${u ? `<div class="tv-barras tv-estados">${porEstado.map(([e, x]) => `<div class="tv-fila ${x.length ? '' : 'cero'}" tabindex="0" title="${esc(e.nombre)}: ${x.length} ticket(s)${x.length ? ` · ${esc(x.map((t) => t.numero).join(', '))}` : ''}">
+          ${u ? enCirculo(porEstado.map(([e, x]) => [e.nombre, x.length])) ?? `<div class="tv-barras tv-estados">${porEstado.map(([e, x]) => `<div class="tv-fila ${x.length ? '' : 'cero'}" tabindex="0" title="${esc(e.nombre)}: ${x.length} ticket(s)${x.length ? ` · ${esc(x.map((t) => t.numero).join(', '))}` : ''}">
               <span class="tv-nombre"><span class="tk-estado e${e.codigo}"><i class="tk-punto-color e${e.codigo}" aria-hidden="true"></i>${esc(e.nombre)}</span></span>
               <span class="tv-pista">${x.length ? `<span class="tv-barra" style="width:${Math.max(2, x.length / max * 100)}%"></span>` : ''}</span>
               <span class="tv-valor"><b>${x.length}</b></span></div>`).join('')}</div>` : ''}
@@ -270,6 +274,7 @@
         table.tv .rojo { color: #c62828; font-weight: 700; }
         table.tv .lbl { display: block; font-size: 8.5px; text-transform: uppercase; color: #777; letter-spacing: .03em; }
         .graf { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; break-inside: avoid; page-break-inside: avoid; }
+        .graf svg { display: block; width: 100%; height: auto; }
         .graf section { border: 1px solid #c9d3df; border-radius: 6px; padding: 8px 10px; }
         .graf h3 { margin: 0 0 2px; font-size: 11.5px; color: #1d5fb4; text-transform: uppercase; letter-spacing: .04em; }
         .graf p { margin: 0 0 6px; font-size: 9.5px; color: #555; }
@@ -295,9 +300,9 @@
         </table>
         <div class="graf">
           <section><h3>Tickets asignados por usuario</h3><p>${porUsuario.filter(([k]) => k).reduce((n, [, x]) => n + x.total, 0)} de ${lista.length} ticket(s) asignados</p>
-            ${porUsuario.map(([k, x]) => barra(x.nombre, x.total, maxU, x.abiertos ? `· ${x.abiertos} abierto${x.abiertos === 1 ? '' : 's'}` : '· resueltos', !k)).join('')}</section>
+            ${enCirculo(porUsuario.map(([, x]) => [x.nombre, x.total])) ?? porUsuario.map(([k, x]) => barra(x.nombre, x.total, maxU, x.abiertos ? `· ${x.abiertos} abierto${x.abiertos === 1 ? '' : 's'}` : '· resueltos', !k)).join('')}</section>
           <section><h3>Tickets por estado de ${esc(u ? nombreUsuario(u) || 'usuario' : '—')}</h3><p>${u ? `${suyos.length} ticket(s) · ${suyos.filter((t) => t.estado < RESUELTO).length} abiertos${suyos.filter(vencido).length ? ` · ${suyos.filter(vencido).length} con entrega vencida` : ''}` : 'Ningún ticket asignado con estos parámetros'}</p>
-            ${u ? porEstado.map(([e, n]) => barra(e.nombre, n, maxE)).join('') : ''}</section>
+            ${u ? enCirculo(porEstado.map(([e, n]) => [e.nombre, n])) ?? porEstado.map(([e, n]) => barra(e.nombre, n, maxE)).join('') : ''}</section>
         </div>`);
     }
 

@@ -2120,5 +2120,13 @@
  "Hay dos boletas para el mismo empleado: deja solo una": "There are two slips for the same employee: keep only one",
  "¿Quitar la boleta firmada? El archivo se borra y no se puede deshacer.": "Remove the signed slip? The file is deleted and this cannot be undone.",
  "Hay boletas elegidas que no se han guardado. ¿Cerrar de todos modos?": "Some chosen slips have not been saved. Close anyway?",
- "Adjuntar y consultar la boleta de pago firmada por cada empleado": "Attach and view the pay slip signed by each employee"
+ "Adjuntar y consultar la boleta de pago firmada por cada empleado": "Attach and view the pay slip signed by each employee",
+ "Barras": "Bars",
+ "Círculo": "Ring",
+ "Pay": "Pie",
+ "Tipo de gráfica": "Chart type",
+ "Ver las gráficas como": "Show charts as",
+ "Otros ({*})": "Others ({*})",
+ "Sin valores para graficar": "No values to chart",
+ "Sin valores": "No values"
 }

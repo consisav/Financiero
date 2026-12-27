@@ -304,21 +304,21 @@
       catch (e) { resultados.push({ r, p, sal: conf.reportes[r.id], error: window.UI.traducirError ? window.UI.traducirError(e) : e.message }); }
     }
     const ok = resultados.filter((x) => x.cfg);
-    const graficas = par.graficas !== false;
+    const graficas = par.graficas !== false, tipoG = par.tipo_grafica || 'BARRAS';
     const titulo = `Reportes gerenciales · ${m.corto}`;
     const cabecera = [`Organización: ${og.data ? `${og.data.codigo} · ${og.data.nombre}` : ''}`, `Empresa: ${empTxt(conf.localidad_id)}`, `${ok.length} reporte(s) en orden de prioridad`];
 
     // PDF: todos los marcados en un solo documento, un reporte por página, cada uno con sus parámetros.
     const enPdf = ok.filter((x) => x.sal.pdf);
     if (enPdf.length) {
-      const cuerpo = enPdf.map((x, i) => seccionPdf(x.cfg, graficas, i > 0)).join('');
+      const cuerpo = enPdf.map((x, i) => seccionPdf(x.cfg, graficas, i > 0, tipoG)).join('');
       window.BANCOS.imprimir(titulo, `<style>${ESTILO_PDF}</style><h1>${esc(titulo)}</h1><h2>${esc(cabecera.join(' · '))}</h2>${cuerpo}`,
         { orgId: conf.organizacion_id, locId: conf.localidad_id, horizontal: enPdf.some((x) => x.cfg.columnas.length > 7) });
     }
     // Excel: un libro por reporte.
     for (const x of ok.filter((y) => y.sal.excel)) {
       const gs = graficas ? (x.cfg.graficas || []).filter(Boolean) : [];
-      const imagenes = await Promise.all(gs.map((g) => window.GRAFICAS.png(g))).catch(() => []);
+      const imagenes = await Promise.all(gs.map((g) => window.GRAFICAS.png(window.GRAFICAS.elegida(g, tipoG)))).catch(() => []);
       await window.REPORTE_XLSX.generar({ ...x.cfg, imagenes });
     }
     // Voz: lectura de los parámetros y del resumen (indicadores) de cada reporte.
@@ -337,7 +337,7 @@
   const ESTILO_PDF = 'table.cx td,table.cx th{font-size:10.5px;padding:3px 5px}tr.g td{background:#dfe7f2;color:#1f3a5f;font-weight:bold}tr.s td{font-weight:bold;background:#f1f4f9}tr.t td{font-weight:bold;background:#eaf0f7;border-top:2px solid #1f3a5f}'
     + 'tr.nt td{font-style:italic;color:#555;font-size:10px}.rgp{break-before:page}.rgp-par{font-size:11px;color:#444;margin:0 0 6px}.rgp-k{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.rgp-k span{border:1px solid #bbb;padding:3px 8px;font-size:10.5px}.rgp-k b{color:#1f3a5f}'
     + '.graf svg{display:block;width:100%;height:auto;break-inside:avoid;margin-top:12px}';
-  function seccionPdf(c, graficas, salto) {
+  function seccionPdf(c, graficas, salto, tipoG) {
     const F = fmt();
     const celda = (v, col) => {
       if (v === '' || v == null) return '<td></td>';
@@ -347,7 +347,7 @@
     const n = c.columnas.length;
     const filas = c.filas.map((f) => (f.tipo === 'grupo' || f.combinar || f.tipo === 'nota' ? `<tr class="${f.tipo === 'grupo' ? 'g' : f.tipo === 'subtotal' ? 's' : 'nt'}"><td colspan="${n}">${esc(String(f.valores[0] ?? ''))}</td></tr>`
       : `<tr class="${f.tipo === 'subtotal' ? 's' : f.tipo === 'total' ? 't' : ''}">${c.columnas.map((col, i) => celda(f.valores[i], col)).join('')}</tr>`)).join('');
-    const gs = graficas && c.n ? (c.graficas || []).filter(Boolean).join('') : '';
+    const gs = graficas && c.n ? window.GRAFICAS.elegida((c.graficas || []).filter(Boolean).join(''), tipoG) : '';
     return `<section class="${salto ? 'rgp' : ''}"><h3>${esc(c.titulo)}</h3><p class="rgp-par">${esc(c.parametros.join(' · '))}</p>
       <div class="rgp-k">${(c.kpis || []).map(([t, v]) => `<span>${esc(t)}: <b>${esc(String(v))}</b></span>`).join('')}</div>
       ${c.n ? `<table class="cx"><thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'n'}">${esc(x.titulo)}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>` : '<p>Sin información en el período.</p>'}
@@ -712,6 +712,7 @@
               <label class="campo"><span>Período</span><select data-par="periodo">${PERIODOS.map(([k, t]) => `<option value="${k}" ${par.periodo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
               <label class="campo"><span>Contenido</span><select data-par="contenido">${[['RESUMIDO', 'Resumido'], ['DETALLADO', 'Detallado']].map(([k, t]) => `<option value="${k}" ${par.contenido === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
               <label class="pc-check"><input type="checkbox" data-par="graficas" ${par.graficas !== false ? 'checked' : ''}> Con gráficas</label>
+              <label class="campo"><span>Tipo de gráfica</span><select data-par="tipo_grafica">${window.GRAFICAS.TIPOS.map(([k, t]) => `<option value="${k}" ${(par.tipo_grafica || 'BARRAS') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
               <span class="rg-nota">Hoy sería del ${fmt().fechaDia(per.desde)} al ${fmt().fechaDia(per.fecha)}; saldos, existencias y disponibilidad al ${fmt().fechaDia(per.fecha)}.</span>
             </div>
           </section>

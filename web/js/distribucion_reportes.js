@@ -239,7 +239,7 @@
     function pintarGraficas() {
       const caja = ctx.pDet.querySelector('.dr-gp'); if (!caja) return; caja.parentElement.querySelector('.dr-pg')?.remove();
       let gs = (R.graficas || []).filter(Boolean); const xs = (R.barras?.items || []).filter((i) => Number(i.valor) > 0);
-      if (R.barras && apilado() && xs.length) gs = [G().barras(R.barras.titulo, xs, R.barras.color)];
+      if (R.barras && (apilado() || G().tipo() !== 'BARRAS') && xs.length) gs = [G().barras(R.barras.titulo, xs, R.barras.color)];
       else if (R.barras && xs.length > 8) {
         const tope = Math.max(...xs.map((i) => Number(i.valor))), n = () => Math.max(6, Math.min(18, Math.floor((caja.clientHeight * 900 / ((caja.clientWidth - 12) / 2) - 50) / 24)));
         let c = n(); if (xs.length > c * 2) { caja.insertAdjacentHTML('afterend', paginador('data-dr-pgg', 0, 1, '')); c = n(); const ps = Math.ceil(xs.length / (c * 2)); pagG = Math.max(0, Math.min(pagG, ps - 1)); caja.parentElement.querySelector('.dr-pg').outerHTML = paginador('data-dr-pgg', pagG, ps, `${pagG * c * 2 + 1}–${Math.min(xs.length, (pagG + 1) * c * 2)} de ${xs.length}`); } else { pagG = 0; c = Math.max(8, Math.ceil(xs.length / 2)); }
@@ -250,12 +250,14 @@
     const acomodar = () => { if (paleta === 'GRAFICAS') pintarGraficas(); else paginarDatos(); };
     const alRedimensionar = () => { if (!cont.isConnected) return removeEventListener('resize', alRedimensionar); if (R && !op.vistas) setTimeout(acomodar); };
     addEventListener('resize', alRedimensionar);
+    const alElegir = () => { if (!cont.isConnected) return document.removeEventListener('graficas:tipo', alElegir); if (R && !op.vistas && paleta === 'GRAFICAS') pintarGraficas(); };
+    document.addEventListener('graficas:tipo', alElegir);
     function pintar() {
       const n = R.columnas.length;
       const celda = (v, c) => (v === '' || v == null ? '<td></td>' : typeof v === 'number' ? `<td class="num${(c.excesoMalo ? v > 0 : v < 0) ? ' pc-rojo' : ''}">${c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? `${v.toFixed(1)} %` : cant(v)}</td>` : `<td>${esc(v)}</td>`);
       const gs = (R.graficas || []).filter(Boolean), dos = !op.vistas && gs.length > 0 && R.filas.length > 0, verG = dos && paleta === 'GRAFICAS'; if (!dos) paleta = 'DATOS';
       const cuantas = R.filas.filter((r) => !['total', 'grupo', 'subtotal'].includes(r.tipo)).length;
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${dos ? `<div class="rp-pestanas" role="tablist">${[['DATOS', `${R.paleta || 'Datos'} (${cuantas})`, 'ti-list-details'], ['GRAFICAS', 'Gráficas', 'ti-chart-bar']].map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === paleta}" class="${k === paleta ? 'activa' : ''}" data-paleta="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>` : ''}${op.vistas ? `<div class="rp-pestanas" role="tablist">${op.vistas.map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === vista}" class="${k === vista ? 'activa' : ''}" data-vista="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>` : ''}${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">${dos ? `<div class="rp-pestanas" role="tablist">${[['DATOS', `${R.paleta || 'Datos'} (${cuantas})`, 'ti-list-details'], ['GRAFICAS', 'Gráficas', 'ti-chart-bar']].map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === paleta}" class="${k === paleta ? 'activa' : ''}" data-paleta="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}${verG ? '<span data-gr-aqui></span>' : ''}</div>` : ''}${op.vistas ? `<div class="rp-pestanas" role="tablist">${op.vistas.map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === vista}" class="${k === vista ? 'activa' : ''}" data-vista="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>` : ''}${R.kpis ? `<div class="ec-kpis">${R.kpis.map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}
         ${verG ? '<section class="dr-gp"></section>' : `<div class="pc-lineas cx-tabla iv-tabla pr-tabla${op.vistas ? '' : ' dr-datos'}"><table><thead><tr>${R.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead>
         <tbody>${R.filas.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>` : `<tr class="${r.tipo === 'total' ? 'pr-t' : ''}"${window.DETALLE.attr(r.det)}>${r.valores.map((v, i) => celda(v, R.columnas[i])).join('')}</tr>`)).join('') || `<tr><td colspan="${n}" class="tk-vacio">${op.unViaje ? 'No hay viajes en esta fecha: elige otra en «Fecha».' : 'Sin información en el período.'}</td></tr>`}</tbody></table></div>`}
         ${R.nota ? `<small class="tk-tenue">${esc(R.nota)}</small>` : ''}

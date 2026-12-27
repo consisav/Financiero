@@ -535,7 +535,7 @@
       const tarj = (cls, ic, t, v, sub, hay, det) => `<div class="pn-r ${hay ? cls : 'pn-0'}"${hay && det ? window.DETALLE.attr(det) : ''}><i class="ti ${ic}" aria-hidden="true"></i><span><small>${t}</small><b>${v}</b><em>${hay ? sub : 'Sin movimientos'}</em></span></div>`;
       const el = (cls, ic, t, k, cols, sub) => { const con = lineas.filter((l) => num(l[k])); return tarj(cls, ic, t, q(tot(k)), sub || emps(con.length), con.length > 0, detEmpleados(B, t, con, cols || [dm(t, k)], op)); };
       const ord = p.tipo === 'ORDINARIA', v = window.NOM_POLIZA.vigente(pol), falta = p.partida_error && !v;
-      return `<section class="pn-res" aria-label="Resultado del proceso"><header><b>Resultado del proceso</b><span class="pn-l pn-ing">Ingresos</span><span class="pn-l pn-des">Descuentos</span><span class="pn-l pn-emp">Costo de la empresa</span><span class="pn-l pn-pol">Contabilidad</span></header><div class="pn-g">
+      return `<section class="pn-res" aria-label="Resultado del proceso"><header><b>Resultado del proceso</b><span class="pn-l pn-ing">Ingresos</span><span class="pn-l pn-des">Descuentos</span><span class="pn-l pn-emp">Costo de la empresa</span><span class="pn-l pn-pol">Contabilidad</span><span class="pn-sel" data-gr-aqui></span></header><div class="pn-g">
         ${p.tipo === 'ORDINARIA' || tot('salario') ? el('pn-ing', 'ti-user-dollar', 'Sueldos', 'salario', [['Días', 'numero', (l) => num(l.dias)], dm('Sueldo', 'salario')]) : ''}
         ${ord ? el('pn-ing', 'ti-clock-plus', 'Horas extra', 'monto_horas_extra', [['Horas', 'numero', (l) => num(l.horas_extra)], dm('Monto', 'monto_horas_extra')], `${tot('horas_extra')} horas`) : ''}
         ${ord || tot('bonificacion') ? el('pn-ing', 'ti-gift', 'Bonificación', 'bonificacion') : ''}

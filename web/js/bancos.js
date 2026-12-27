@@ -192,7 +192,7 @@
 
   function imprimir(titulo, cuerpo, opciones = {}) {
     const { v, fr, imprimirYa } = marcoImpresion();
-    let html = String(cuerpo || '');
+    let html = String(cuerpo || ''); html = window.GRAFICAS?.elegida(html) ?? html;
     // Formatos que se imprimen sobre papel preimpreso (el cheque): sin encabezado.
     if (opciones.sinEncabezado) {
       v.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>body{font:12px/1.4 Arial,sans-serif;color:#111;margin:24px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}.n{text-align:right}@media print{body{margin:8mm}}</style></head><body>${html}</body></html>`);
