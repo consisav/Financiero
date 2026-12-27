@@ -11865,3 +11865,12 @@ tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); fon
 /* Créditos: congelar, renegociar y movimiento de abonos a capital */
 .crv-t > .cre-form { margin: 0; gap: 6px 10px; } .crv-t .cre-form :is(input:not([type=checkbox]), select) { height: 32px; } .crv-t .cre-form .casilla { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 0; padding: 0; } .crv-t .cre-form .casilla span { margin: 0; } .crm-act td { background: color-mix(in srgb, var(--acento) 9%, transparent); font-weight: 600; } .crm-det { display: block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crv-det.crm-ancho { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+
+/* Créditos: contabilización de la liquidación en la solicitud */
+.csc-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; } .csc-cab p { flex: 1 1 260px; margin: 0; font-size: 13px; color: var(--texto-2, inherit); }
+.csc { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; align-items: start; } .csc-izq { display: grid; gap: 10px; min-width: 0; } .csc .crv { margin: 0; min-width: 0; }
+@media (max-width: 900px) { .csc { grid-template-columns: minmax(0, 1fr); } }
+.csc-alto { height: 100%; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; } .csc-alto > .csc-ops { min-height: 0; } .csc .csc-der { overflow-y: auto; padding: 10px 13px; border: 1px solid var(--borde); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; } .csc-der .cre-datos { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ec-kpis.cre-k6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 900px) { .csc-alto { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .ec-kpis.cre-k6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .cre-tabla .mb-tarjetas tbody td { height: auto; } .csc-ops[style] { height: auto !important; } }

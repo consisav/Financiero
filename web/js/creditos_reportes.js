@@ -30,28 +30,38 @@
   };
 
   // ---------------- Contabilizar ----------------
+  // Todas las operaciones del período con su asociado, crédito o cuenta de ahorro y su asiento; también línea por línea o por cuenta.
   window.PANTALLAS['cre-contabilizar'] = (cont) => {
-    let ps = [];
+    let ps = [], ls = null, cop = null, clave = '';
+    const TIPOS = { CONCESIÓN: ['Concesión de créditos', (x) => x.tipo === 'CONCESIÓN'], DESEMBOLSO: ['Desembolsos', (x) => x.tipo === 'DESEMBOLSO'], PAGOS: ['Pagos de créditos', (x) => x.k === 'RECIBO' && x.area === 'CRÉDITOS'], AHORROS: ['Ahorros', (x) => x.area === 'AHORROS'], ASOCIADOS: ['Pagos iniciales y otros recibos', (x) => x.area === 'ASOCIADOS'] };
+    const con = (x) => (x.p ? `PD ${x.p.numero} · ${x.p.mes}/${x.p.anio}` : ''), linkP = (x) => (x.p ? C.enlacePartida(x.p) : '');
+    const COLS = { asientos: [['Fecha', 'texto', (x) => dia(x.o.fecha)], ['Partida', 'texto', (x) => con(x.o), (x) => linkP(x.o)], ['Documento', 'texto', (x) => x.o.documento || ''], ['Operación', 'texto', (x) => C.TIPO_OPER[x.o.tipo] || x.o.tipo], ['Asociado', 'texto', (x) => x.o.asociado_nombre || ''], ['Crédito o cuenta', 'texto', (x) => x.o.credito_codigo || x.o.cuenta_numero || ''], ['Cuenta contable', 'texto', (x) => x.cuenta], ['Nombre de la cuenta', 'texto', (x) => x.nombre], ['Debe Q', 'monto', (x) => num(x.debe)], ['Haber Q', 'monto', (x) => num(x.haber)]],
+      cuentas: [['Cuenta contable', 'texto', (x) => x.id], ['Nombre de la cuenta', 'texto', (x) => x.nombre], ['Operaciones', 'entero', (x) => x.n.size], ['Debe Q', 'monto', (x) => x.debe], ['Haber Q', 'monto', (x) => x.haber], ['Diferencia Q', 'monto', (x) => r2(x.debe - x.haber)]] };
+    const COLS_EXP = () => [...C.colsOper().slice(0, 3), ['Código', 'texto', (x) => x.asociado_codigo], ['Asociado', 'texto', (x) => x.asociado_nombre], ['Identificación', 'texto', (x) => x.asociado_documento], ['Crédito', 'texto', (x) => x.credito_codigo], ['Tipo de crédito', 'texto', (x) => x.credito_tipo], ['Cuenta de ahorro', 'texto', (x) => x.cuenta_numero], ['Forma de pago', 'texto', (x) => x.forma], ['Cuenta bancaria', 'texto', (x) => x.cuenta_bancaria], ['Concepto', 'texto', (x) => x.t], ...C.colsOper().slice(5)];
     C.pantalla(cont, {
-      titulo: 'Contabilización', icono: 'ti-book-upload', grupo: 'Procesos', f: { desde: `${hoy().slice(0, 8)}01`, hasta: hoy(), estado: 'PENDIENTE', clase: '' },
-      filtros: (ctx) => [`${C.fFecha('desde', 'Desde', 1)}${C.fFecha('hasta', 'Hasta', 1)}${C.fSel('clase', 'Operación', [['CRÉDITO', 'Concesión de créditos'], ['DESEMBOLSO', 'Desembolsos'], ['RECIBO', 'Recibos']], { todos: 'Todas' })}${C.fSel('estado', 'Partida', [['PENDIENTE', 'Pendiente'], ['GENERADA', 'Generada'], ['GLOBAL', 'En partida global'], ['SIN VALOR', 'Sin valor']], { todos: 'Todas' })}${C.fBuscar('Operación')}`, `${ctx.ed ? boton('todas', 'Generar pendientes', 'ti-files', { p: 1 }) : ''}${C.EXP}`],
-      cargar: async (ctx, f) => {
-        ps = await C.partidas(ctx, (x) => x.gte('fecha', f.desde || '1900-01-01').lte('fecha', f.hasta || hoy()));
+      titulo: 'Contabilización', icono: 'ti-book-upload', grupo: 'Procesos', f: { desde: `${hoy().slice(0, 8)}01`, hasta: hoy(), estado: '', clase: '', vista: 'operaciones' },
+      filtros: (ctx) => [`${C.fFecha('desde', 'Desde', 1)}${C.fFecha('hasta', 'Hasta', 1)}${C.fSel('vista', 'Ver', [['operaciones', 'Operaciones'], ['asientos', 'Asientos contables'], ['cuentas', 'Resumen por cuenta']])}${C.fSel('clase', 'Operación', Object.entries(TIPOS).map(([k, [t]]) => [k, t]), { todos: 'Todas' })}${C.fSel('estado', 'Partida', [['PENDIENTE', 'Pendiente'], ['GENERADA', 'Generada'], ['GLOBAL', 'En partida global'], ['SIN VALOR', 'Sin valor']], { todos: 'Todas' })}${C.fBuscar('Asociado, crédito, recibo…')}`, `${ctx.ed ? boton('todas', 'Generar pendientes', 'ti-files', { p: 1 }) : ''}${C.EXP}`],
+      cargar: async (ctx, f) => { ls = null; ps = await C.partidas(ctx, (x) => x.gte('fecha', f.desde || '1900-01-01').lte('fecha', f.hasta || hoy())); },
+      pintar: async (ctx, f) => {
+        const zs = ps.filter((x) => !f.clase || TIPOS[f.clase][1](x)), ys = C.buscar(zs.filter((x) => !f.estado || x.situacion === f.estado), f.q, 't', 'asociado_nombre', 'asociado_codigo', 'credito_codigo', 'cuenta_numero', 'documento', 'forma'); ctx.vis = ys; ctx.op = ys;
+        const pe = zs.filter((x) => x.situacion === 'PENDIENTE'), V = (k) => zs.filter((x) => x.area === k), s = panel(ctx, `${C.kpi(`Operaciones (${zs.length})`, Q(suma(zs, (x) => x.valor)))}${C.kpi(`Créditos (${V('CRÉDITOS').length})`, Q(suma(V('CRÉDITOS'), (x) => x.valor)))}${C.kpi(`Ahorros (${V('AHORROS').length})`, Q(suma(V('AHORROS'), (x) => x.valor)))}${C.kpi(`Otros recibos (${V('ASOCIADOS').length})`, Q(suma(V('ASOCIADOS'), (x) => x.valor)))}${C.kpi('Con partida', zs.filter((x) => x.p || x.situacion === 'GLOBAL').length)}${C.kpi(`Sin partida (${pe.length})`, Q(suma(pe, (x) => x.valor)), pe.length ? 'cre-rojo' : '')}`, 'cre-k6');
+        const vacio = 'No hay operaciones con ese filtro.';
+        if (f.vista === 'operaciones') { cop = C.panelContable(ctx, s, ys, { sel: cop, vacio }); return; }
+        const k = [ctx.sel.loc, f.desde, f.hasta].join(); if (!ls || clave !== k) { s.innerHTML = '<p class="tk-vacio">Cargando los asientos…</p>'; ls = await C.leerTodo(() => ctx.sb.rpc('cre_libro', { p_loc: ctx.sel.loc, p_desde: f.desde || '1900-01-01', p_hasta: f.hasta || hoy() }).order('id')); clave = k; if (!s.isConnected) return; }
+        const M = new Map(ys.map((x, i) => [x.id, [x, i]])), as = ls.filter((l) => M.has(l.operacion_id)).map((l) => ({ ...l, o: M.get(l.operacion_id)[0], i: M.get(l.operacion_id)[1] })).sort((x, y) => x.i - y.i || (x.id < y.id ? -1 : 1));
+        if (f.vista === 'cuentas') { const T = new Map(); as.forEach((l) => { const t = T.get(l.cuenta) || { id: l.cuenta, nombre: l.nombre, n: new Set(), debe: 0, haber: 0 }; t.n.add(l.operacion_id); t.debe = r2(t.debe + num(l.debe)); t.haber = r2(t.haber + num(l.haber)); T.set(l.cuenta, t); }); ctx.vis = [...T.values()].sort((x, y) => (x.id < y.id ? -1 : 1)); } else ctx.vis = as;
+        C.tabla(s, COLS[f.vista], ctx.vis, { total: true, mantener: true, vacio });
       },
-      pintar: (ctx, f) => {
-        const zs = ps.filter((x) => !f.clase || x.k === f.clase), ys = C.buscar(zs.filter((x) => !f.estado || x.situacion === f.estado), f.q, 't'); ctx.vis = ys;
-        const pe = zs.filter((x) => x.situacion === 'PENDIENTE'), s = panel(ctx, `${C.kpi('Operaciones', zs.length)}${C.kpi(`Sin partida (${pe.length})`, Q(suma(pe, (x) => x.valor)), pe.length ? 'cre-rojo' : '')}${C.kpi('Con partida', zs.filter((x) => x.p || x.situacion === 'GLOBAL').length)}`);
-        C.tabla(s, C.colsPartidas(ctx.ed), ys, { mantener: true, vacio: 'No hay operaciones con ese filtro.' });
-      },
+      clic: (e, ctx, f) => { const o = !e.target.closest('button, a') && e.target.closest('.csc-ops tbody tr[data-id]'); if (o) { cop = o.dataset.id; C.panelContable(ctx, ctx.pDet.querySelector('.cre-hueco'), ctx.op, { sel: cop }); } },
       accion: async (a, el, ctx, f) => {
         if (await C.contabilizar(a, el, ctx, () => ctx.recargar())) return;
-        if (a !== 'todas') return C.exportar(ctx, a, { titulo: 'Contabilización de créditos', cols: C.colsPartidas(false), filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
-        const ys = ctx.vis.filter((x) => x.situacion === 'PENDIENTE'); if (!ys.length) return aviso('No hay operaciones pendientes');
+        if (a !== 'todas') return C.exportar(ctx, a, { titulo: { asientos: 'Asientos contables de créditos y ahorros', cuentas: 'Resumen contable por cuenta' }[f.vista] || 'Operaciones contables de créditos y ahorros', cols: COLS[f.vista] || (a === 'excel' ? COLS_EXP() : C.colsOper()), filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`, ...(f.clase ? [TIPOS[f.clase][0]] : [])] });
+        const ys = ctx.op.filter((x) => x.situacion === 'PENDIENTE'); if (!ys.length) return aviso('No hay operaciones pendientes');
         if (!confirm(`¿Generar ${ys.length} partidas?`)) return;
         let n = 0; const mal = [];
-        if (f.q) for (const x of ys) { try { await C.rpc(ctx, 'cre_contabilizar', { p_origen: x.k, p_id: x.ref }); n++; } catch (e) { mal.push([x.t, C.texto(e)]); } }
+        if (f.q || f.clase) for (const x of ys) { try { await C.rpc(ctx, 'cre_contabilizar', { p_origen: x.k, p_id: x.ref }); n++; } catch (e) { mal.push([x.t, C.texto(e)]); } }
         else for (const omitir = [], t = el.innerHTML; ;) { // por tandas en el servidor; lo que falla no se repite
-          const r = await C.rpc(ctx, 'cre_contabilizar_lote', { p_loc: ctx.sel.loc, p_desde: f.desde || null, p_hasta: f.hasta || hoy(), p_origen: f.clase || null, p_limite: 200, p_omitir: omitir });
+          const r = await C.rpc(ctx, 'cre_contabilizar_lote', { p_loc: ctx.sel.loc, p_desde: f.desde || null, p_hasta: f.hasta || hoy(), p_origen: null, p_limite: 200, p_omitir: omitir });
           n += r.hechas; r.errores.forEach((x) => { omitir.push(x.id); mal.push([x.operacion, x.motivo]); }); el.textContent = `${n} de ${ys.length}…`; el.disabled = true;
           if (r.fin || !el.isConnected) { el.innerHTML = t; el.disabled = false; break; }
         }

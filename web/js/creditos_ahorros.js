@@ -10,9 +10,15 @@
 
   // ---------------- Recibos ----------------
   const recibo = {
-    botones: (x, ed) => `${ibtn('r_imprimir', x.id, 'Imprimir', 'ti-printer')}${ed && x.estado === 'OPERADO' && !['COMPENSACIÓN', 'PENALIZACIÓN'].includes(x.tipo) ? ibtn('r_anular', x.id, 'Anular', 'ti-ban', 'rp-peligro') : ''}`,
+    botones: (x, ed) => `${ibtn('r_partida', x.id, 'Ver contabilización', 'ti-book-2')}${ibtn('r_imprimir', x.id, 'Imprimir', 'ti-printer')}${ed && x.estado === 'OPERADO' && !['COMPENSACIÓN', 'PENALIZACIÓN'].includes(x.tipo) ? ibtn('r_anular', x.id, 'Anular', 'ti-ban', 'rp-peligro') : ''}`,
     async accion(a, el, ctx, B, xs, despues) {
       if (a === 'r_imprimir') { await recibo.imprimir(ctx, Number(el.dataset.i)); return true; }
+      if (a === 'r_partida') {
+        const id = Number(el.dataset.i), y = (xs || []).find((z) => z.id === id), ver = () => C.verAsiento(ctx, document.querySelector('.csc-ventana'), 'RECIBO', id, y?.numero ? `Recibo ${y.serie}-${y.numero} · ${Q(y.valor)}` : 'Recibo');
+        C.ventana({ titulo: 'Contabilización del recibo', sub: y?.asociado || '', ancho: 'cre-ancho', html: () => '<div class="csc-ventana cas-caja"></div>' }); ver();
+        document.querySelector('.csc-ventana')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-a="contabilizar"]'); if (!b) return; e.stopPropagation(); b.disabled = true; try { await C.rpc(ctx, 'cre_contabilizar', { p_origen: 'RECIBO', p_id: id }); delete document.querySelector('.csc-ventana').dataset.op; await ver(); await despues?.(); } catch (x) { aviso(C.texto(x)); b.disabled = false; } });
+        return true;
+      }
       if (a !== 'r_anular') return false;
       const x = (xs || []).find((y) => y.id === Number(el.dataset.i));
       // De un crédito solo se anula el último pago activo: se avisa antes de pedir el motivo.
@@ -69,7 +75,7 @@
           await despues?.(); recibo.listo(ctx, id, 'Recibo operado');
         } });
     },
-    listo: (ctx, id, t) => { aviso(t); setTimeout(() => { if (confirm(`${t}. ¿Imprimir el recibo?`)) recibo.imprimir(ctx, id).catch((e) => aviso(C.texto(e))); }, 60); }
+    listo: async (ctx, id, t) => { const p = await C.partidaDe(ctx, 'RECIBO', id); aviso(`${t}${p}`); setTimeout(() => { if (confirm(`${t}. ¿Imprimir el recibo?`)) recibo.imprimir(ctx, id).catch((e) => aviso(C.texto(e))); }, 60); }
   };
   C.recibo = recibo;
 
@@ -100,22 +106,36 @@
   // Filas con cada operación y su partida vigente, si ya la tiene (vista cre_operaciones, script 667).
   const falta667 = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /cre_(operaciones|partida_vista|contabilizar_lote)/.test(e.message || '') ? new Error('Falta instalar el script 667 (Contabilización automática) en Supabase.') : e);
   C.partidas = async (ctx, filtro) => (await C.leerTodo(() => filtro(ctx.sb.from('cre_operaciones').select('*').eq('localidad_id', ctx.sel.loc)).order('fecha').order('id')).catch((e) => { throw falta667(e); }))
-    .map((x) => ({ id: x.id, k: x.origen, ref: x.ref, t: x.operacion, fecha: x.fecha, valor: num(x.valor), situacion: x.situacion, p: x.partida_id ? { id: x.partida_id, numero: x.partida_numero, mes: x.partida_mes, anio: x.partida_anio } : null }));
+    .map((x) => ({ ...x, id: x.id, k: x.origen, ref: x.ref, t: x.operacion, fecha: x.fecha, valor: num(x.valor), situacion: x.situacion, p: x.partida_id ? { id: x.partida_id, numero: x.partida_numero, mes: x.partida_mes, anio: x.partida_anio } : null }));
   const nombreP = (p) => `PD ${p.numero} · ${p.mes}/${p.anio}`, enlaceP = (p) => `<button type="button" class="rp-enlace"${window.DETALLE.attr(window.DETALLE.doc.partida(p.id))}>${nombreP(p)}</button>`;
   const SITUA = { GLOBAL: 'EN PARTIDA GLOBAL', 'SIN VALOR': 'SIN VALOR' };
   C.colsPartidas = (ed) => [['Fecha', 'texto', (x) => dia(x.fecha)], ['Operación', 'texto', (x) => x.t], ['Valor Q', 'monto', (x) => x.valor], ['Partida', 'texto', (x) => (x.p ? nombreP(x.p) : SITUA[x.situacion] || ''), (x) => (x.p ? enlaceP(x.p) : x.situacion !== 'PENDIENTE' ? marca(SITUA[x.situacion]) : ed ? `<button type="button" class="boton secundario-sm" data-a="contabilizar" data-i="${x.id}">${icono('ti-file-plus')} Generar partida</button>` : marca('PENDIENTE'))]];
+  // Texto corto con la partida que generó una operación, para el aviso al operarla.
+  C.partidaDe = async (ctx, origen, id) => { try { const v = await C.rpc(ctx, 'cre_partida_vista', { p_origen: origen, p_id: id }), p = (v.partidas || []).find((x) => x.estado === 'VIGENTE'); return p ? ` · partida ${nombreP(p)}` : v.situacion === 'PENDIENTE' ? ' · partida pendiente' : ''; } catch { return ''; } };
+  // Operaciones a la izquierda y, a la derecha, los datos y el asiento de la elegida.
+  C.colsOper = () => [['Fecha', 'texto', (x) => dia(x.fecha)], ['Documento', 'texto', (x) => x.documento || ''], ['Operación', 'texto', (x) => C.TIPO_OPER[x.tipo] || x.tipo], ['Asociado', 'texto', (x) => x.asociado_nombre || ''], ['Crédito o cuenta', 'texto', (x) => x.credito_codigo || x.cuenta_numero || ''], ['Valor Q', 'monto', (x) => x.valor], ['Partida', 'texto', (x) => (x.p ? nombreP(x.p) : SITUA[x.situacion] || x.situacion), (x) => (x.p ? enlaceP(x.p) : marca(SITUA[x.situacion] || x.situacion))]];
+  C.TIPO_OPER = { CONCESIÓN: 'Concesión de crédito', DESEMBOLSO: 'Desembolso', CUOTA: 'Pago de cuota', CAPITAL: 'Abono a capital', INICIAL: 'Pago inicial', APORTACIÓN: 'Aportación de ahorro', RETIRO: 'Retiro de ahorro', 'INTERÉS AHORRO': 'Pago de intereses', PENALIZACIÓN: 'Penalización', COMPENSACIÓN: 'Compensación', AJUSTE: 'Ajuste de ahorro', OTRO: 'Otro recibo' };
+  C.panelContable = (ctx, s, ops, op = {}) => {
+    const cols = op.cols || C.colsOper(), o = ops.find((x) => x.id === op.sel) || ops[0], act = s.querySelector('.csc-alto');
+    if (!ops.length) { s.innerHTML = `<p class="tk-vacio">${op.vacio || 'Sin operaciones.'}</p>`; return null; }
+    if (!act) s.innerHTML = '<div class="csc csc-alto"><section class="csc-ops"></section><section class="crv csc-der"><div class="csc-dat"></div><div class="cas-caja"></div></section></div>';
+    C.tabla(s.querySelector('.csc-ops'), cols, ops, { clic: true, sel: o.id, mantener: true, ver: act ? null : (x) => x.id === o.id });
+    s.querySelector('.csc-dat').innerHTML = C.datos([['Asociado', [o.asociado_codigo, o.asociado_nombre].filter(Boolean).join(' · ')], ['Identificación', o.asociado_documento], ['Crédito', [o.credito_codigo, o.credito_tipo].filter(Boolean).join(' · ')], ['Cuenta de ahorro', o.cuenta_numero], ['Certificado', o.certificado_numero], ['Beneficiario', o.beneficiario], ['Forma de pago', o.forma], ['Documento de pago', o.documento_pago], ['Cuenta bancaria', o.cuenta_bancaria], ['Operado por', o.usuario]].filter(([, x]) => x));
+    C.verAsiento(ctx, s.querySelector('.cas-caja'), o.k, o.ref, o.t); return o.id;
+  };
   C.contabilizar = async (a, el, ctx, despues) => { if (a !== 'contabilizar') return false; const [o, id] = el.dataset.i.split(':'); await C.rpc(ctx, 'cre_contabilizar', { p_origen: o, p_id: Number(id) }); aviso('Partida generada'); await despues(); return true; };
   // Partida de una operación: la generada, la anulada con su motivo o, si está pendiente, el asiento que se va a generar.
   function asiento(v, id, titulo, ed, alReversar) {
-    const ps = v.partidas || [], z = v.situacion === 'GENERADA' ? ps.find((p) => p.estado === 'VIGENTE' && !p.reversion) : ps[0], prev = ['PENDIENTE', 'GLOBAL'].includes(v.situacion), ls = prev ? v.lineas : z?.lineas || [], t = (k) => ls.reduce((s, l) => r2(s + num(l[k])), 0), m = (x) => (num(x) ? fmt.monto(num(x)) : '');
+    const ps = v.partidas || [], z = v.situacion === 'GENERADA' ? ps.find((p) => p.estado === 'VIGENTE' && !p.reversion) : ps[0], prev = ['PENDIENTE', 'GLOBAL', 'AL AUTORIZAR'].includes(v.situacion), ls = prev ? v.lineas : z?.lineas || [], t = (k) => ls.reduce((s, l) => r2(s + num(l[k])), 0), m = (x) => (num(x) ? fmt.monto(num(x)) : '');
     const nota = { GENERADA: alReversar ? 'Al reversar el pago esta partida se anula sola. Si su mes ya está cerrado, se genera la partida contraria en el mes actual.' : '',
-      PENDIENTE: v.error ? '' : 'Este es el asiento que se genera al contabilizar.', GLOBAL: 'Ya está incluido en la partida global de su mes, hecha a mano: no se contabiliza de nuevo.', 'SIN VALOR': 'El recibo no tiene valor: no lleva partida.',
+      PENDIENTE: v.error ? '' : 'Este es el asiento que se genera al contabilizar.', 'AL AUTORIZAR': 'Esta partida se registra sola al autorizar la solicitud.', GLOBAL: 'Ya está incluido en la partida global de su mes, hecha a mano: no se contabiliza de nuevo.', 'SIN VALOR': 'El recibo no tiene valor: no lleva partida.',
       'SIN PARTIDA': 'El recibo se anuló sin tener partida.', REVERTIDA: 'La partida original se conserva y esta es la partida contraria.' }[v.situacion] || '';
     return `<header class="cas-cab"><div><small>${esc(titulo)}</small><h4>${z && !prev ? `Partida ${enlaceP(z)}` : prev ? 'Asiento contable' : 'Contabilización'}</h4></div>${marca(SITUA[v.situacion] || v.situacion)}${v.situacion === 'PENDIENTE' && ed ? boton('contabilizar', 'Contabilizar', 'ti-book-upload', { p: 1, dis: !!v.error }).replace('data-a', `data-i="${id}" data-a`) : ''}</header>
       ${z && !prev ? `<p class="cas-dat">${[['Fecha', dia(z.fecha)], ['Usuario', z.usuario], ...(z.motivo ? [['Motivo', z.motivo]] : [])].map(([k, x]) => `<span>${k}: <b>${esc(x || '')}</b></span>`).join('')}</p>` : ''}
       ${v.error ? `<p class="cre-aviso">${esc(v.error)}</p>` : ''}${ls.length ? `<div class="crv-ancho"><table class="crp-conceptos cas ${v.situacion === 'ANULADA' ? 'cas-anulada' : ''}"><thead><tr><th>Cuenta</th><th>Nombre</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${ls.map((l) => `<tr><td>${esc(l.cuenta)}</td><td title="${esc(l.nombre || '')}">${esc(l.nombre || 'No está en el catálogo')}</td><td class="num">${m(l.debe)}</td><td class="num">${m(l.haber)}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">Total</th><th class="num">${fmt.monto(t('debe'))}</th><th class="num">${fmt.monto(t('haber'))}</th></tr></tfoot></table></div>` : ''}
       ${nota ? `<p class="cre-info">${nota}</p>` : ''}`;
   }
+  C.asiento = asiento; C.enlacePartida = enlaceP;
   C.verAsiento = async (ctx, caja, origen, id, titulo, alReversar) => {
     if (!caja) return; const yo = `${origen}:${id}`; if (caja.dataset.op !== yo) caja.innerHTML = '<p class="tk-vacio">Cargando…</p>'; caja.dataset.op = yo;
     let h; try { h = asiento(await C.rpc(ctx, 'cre_partida_vista', { p_origen: origen, p_id: id }), yo, titulo, ctx.ed, alReversar); } catch (e) { h = `<p class="cre-aviso">${esc(C.texto(falta667(e)))}</p>`; }
@@ -124,9 +144,10 @@
 
   // ---------------- Cuentas de asociados ----------------
   const COLS_MOV = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Movimiento', 'texto', (x) => x.tipo], ['Observaciones', 'texto', (x) => x.observaciones], ['Crédito a la cuenta', 'monto', (x) => (x.anulado ? 0 : Math.max(0, num(x.valor)))], ['Débito a la cuenta', 'monto', (x) => (x.anulado ? 0 : Math.max(0, -num(x.valor)))], ['Saldo', 'numero', (x) => fmt.monto(x.saldo)], ['Estado', 'texto', (x) => (x.anulado ? 'ANULADO' : 'OPERADO'), (x) => marca(x.anulado ? 'ANULADO' : 'OPERADO')]];
+  const COLS_CTA = () => C.colsOper().filter(([t]) => !['Asociado', 'Crédito o cuenta'].includes(t));
   const conSaldo = (ms) => { let s = 0; return ms.map((m) => { if (!m.anulado) s = r2(s + num(m.valor)); return { ...m, saldo: s }; }); };
   window.PANTALLAS['aho-cuentas'] = (cont, _m, extra) => {
-    let xs = [], B, tipos, planes, h = null, tab = 'mov', cual = null; const c0 = () => xs.find((x) => x.id === cual), disp = (c) => r2(num(c.saldo) - num(c.en_certificados));
+    let xs = [], B, tipos, planes, h = null, tab = 'mov', cual = null, cop = null; const c0 = () => xs.find((x) => x.id === cual), disp = (c) => r2(num(c.saldo) - num(c.en_certificados));
     const refrescar = async (ctx) => { const id = cual; xs[xs.findIndex((x) => x.id === id)] = await dato(ctx.sb.from('aho_cuentas_resumen').select('*').eq('id', id).single()); h = null; await ctx.pintar(); };
     C.pantalla(cont, {
       titulo: 'Cuentas de asociados', icono: 'ti-pig-money', grupo: 'Ahorros', dos: true, f: { estado: 'ACTIVA', sel: Number(extra) || null },
@@ -140,9 +161,9 @@
         if (h?.id !== cual) { h = null; detalle(ctx); const id = cual, [mov, cer] = await Promise.all([C.leerTodo(() => ctx.sb.from('aho_movimientos').select('*').eq('cuenta_id', id).order('fecha').order('id')), C.leerTodo(() => ctx.sb.from('aho_certificados').select('*').eq('cuenta_id', id).order('numero'))]); if (id !== cual) return; h = { id, mov: conSaldo(mov), cer }; }
         detalle(ctx);
       },
-      clic: (e, ctx) => { const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; detalle(ctx); } },
+      clic: (e, ctx) => { const o = tab === 'conta' && !e.target.closest('button, a') && e.target.closest('.csc-ops tbody tr[data-id]'); if (o) { cop = o.dataset.id; return C.panelContable(ctx, ctx.pDet.querySelector('.cre-tab'), h.ops, { sel: cop, cols: COLS_CTA() }); } const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; detalle(ctx); } },
       accion: async (a, el, ctx, f) => {
-        const c = c0(), T = hoy();
+        const c = c0(), T = hoy(); if (await C.contabilizar(a, el, ctx, () => refrescar(ctx))) return;
         if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Listado de cuentas de ahorro', filas: ctx.vis, cols: [['Cuenta', 'texto', (x) => x.numero], ['Asociado', 'texto', (x) => x.asociado_nombre], ['Tipo', 'texto', (x) => x.tipo_nombre], ['Apertura', 'texto', (x) => dia(x.fecha)], ['Saldo Q', 'monto', (x) => num(x.saldo)], ['En certificados Q', 'monto', (x) => num(x.en_certificados)], ['Disponible Q', 'monto', disp], ['Estado', 'texto', (x) => x.estado]] });
         if (await recibo.accion(a, el, ctx, B, h?.mov.map((m) => ({ id: m.recibo_id, serie: '', numero: '', valor: Math.abs(num(m.valor)) })), () => refrescar(ctx))) return;
         if (a === 'nueva') { const as = await C.asociados(ctx); return C.ventana({ titulo: 'Nueva cuenta de ahorro', textoBoton: 'Abrir cuenta', valor: { fecha: T, tipo_id: tipos.find((t) => t.activo)?.id }, nota: 'El número de la cuenta se asigna solo.', campos: [{ k: 'asociado_id', t: 'Asociado', tipo: 'lista', op: C.opAsociados(as), req: true, ancho: 4 }, { k: 'tipo_id', t: 'Tipo de cuenta', tipo: 'sel', op: B.op(tipos), req: true, ancho: 2 }, { k: 'fecha', t: 'Fecha de apertura', tipo: 'fecha', max: T, req: true, ancho: 2 }],
@@ -159,10 +180,15 @@
     });
     function detalle(ctx) {
       const c = c0(), act = ctx.ed && c.estado === 'ACTIVA';
-      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>${esc(c.numero)} · ${esc(c.asociado_nombre)}</h3><small>${esc(c.tipo_nombre)} · abierta el ${dia(c.fecha)}</small></div>${marca(c.estado)}</header><div class="ec-kpis cre-k3">${C.kpi('Saldo', Q(c.saldo))}${C.kpi('En certificados', Q(c.en_certificados))}${C.kpi('Disponible', Q(disp(c)))}</div>${C.pestanas([['mov', 'Movimientos'], ['cer', 'Certificados']], tab)}<section class="cre-tab"></section>
+      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>${esc(c.numero)} · ${esc(c.asociado_nombre)}</h3><small>${esc(c.tipo_nombre)} · abierta el ${dia(c.fecha)}</small></div>${marca(c.estado)}</header><div class="ec-kpis cre-k3">${C.kpi('Saldo', Q(c.saldo))}${C.kpi('En certificados', Q(c.en_certificados))}${C.kpi('Disponible', Q(disp(c)))}</div>${C.pestanas([['mov', 'Movimientos'], ['cer', 'Certificados'], ['conta', 'Contabilización']], tab)}<section class="cre-tab"></section>
         <footer class="cre-acc">${act ? `${boton('aportar', 'Aportar', 'ti-arrow-down-circle', { p: 1 })}${boton('retirar', 'Retirar', 'ti-arrow-up-circle')}${boton('certificado', 'Nuevo certificado', 'ti-certificate')}` : ''}${boton('estado', 'Estado de cuenta', 'ti-printer')}${act ? boton('cerrar', 'Cerrar cuenta', 'ti-lock') : ctx.ed ? boton('abrir', 'Reabrir cuenta', 'ti-lock-open') : ''}</footer></div>`;
       const s = ctx.pDet.querySelector('.cre-tab'); if (!h) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; return; }
-      if (tab === 'mov') return C.tabla(s, [...COLS_MOV, ['', 'texto', () => '', (x) => (x.recibo_id ? `${ibtn('r_imprimir', x.recibo_id, 'Imprimir recibo', 'ti-printer')}${ctx.ed && !x.anulado && x.tipo !== 'PENALIZACIÓN' ? ibtn('r_anular', x.recibo_id, 'Anular recibo', 'ti-ban', 'rp-peligro') : ''}` : '')]], h.mov, { total: true, ver: h.mov.length ? (x) => x.id === h.mov.at(-1).id : null, vacio: 'Sin movimientos.' });
+      if (tab === 'conta') {
+        const ver = () => { cop = C.panelContable(ctx, s, h.ops, { sel: cop, cols: COLS_CTA(), vacio: 'La cuenta no tiene operaciones por contabilizar.' }); };
+        if (h.ops) return ver(); s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; const yo = h;
+        return void C.partidas(ctx, (x) => x.eq('cuenta_id', c.id)).then((ps) => { yo.ops = ps.reverse(); if (h === yo && tab === 'conta' && s.isConnected) ver(); }, (e) => { s.innerHTML = `<p class="tk-vacio">${esc(C.texto(e))}</p>`; });
+      }
+      if (tab === 'mov') return C.tabla(s, [...COLS_MOV, ['', 'texto', () => '', (x) => (x.recibo_id ? `${ibtn('r_partida', x.recibo_id, 'Ver contabilización', 'ti-book-2')}${ibtn('r_imprimir', x.recibo_id, 'Imprimir recibo', 'ti-printer')}${ctx.ed && !x.anulado && x.tipo !== 'PENALIZACIÓN' ? ibtn('r_anular', x.recibo_id, 'Anular recibo', 'ti-ban', 'rp-peligro') : ''}` : '')]], h.mov, { total: true, ver: h.mov.length ? (x) => x.id === h.mov.at(-1).id : null, vacio: 'Sin movimientos.' });
       C.tabla(s, [['No.', 'texto', (x) => String(x.numero), (x) => `<a class="rp-enlace" href="#/creditos/aho-certificados/${x.id}">${x.numero}</a>`], ['Fecha', 'texto', (x) => dia(x.fecha)], ['Vence', 'texto', (x) => dia(x.vence)], ['Años', 'entero', (x) => x.anios], ['% anual', 'numero', (x) => num(x.tasa)], ['Capital Q', 'monto', (x) => num(x.capital)], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]], h.cer, { vacio: 'Sin certificados.' });
     }
   };

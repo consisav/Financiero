@@ -12,7 +12,7 @@
   function crear(clase) {
     const sol = clase === 'SOLICITUD', titulo = sol ? 'Solicitudes de crédito' : 'Cotizaciones';
     return (cont, _m, extra) => {
-      let xs = [], as, B, prev = [], v = null, tab = 'solicitud', sucio = false, gar = null, plan = null, clavePlan = '', credito = null, geo = null, docs = null;
+      let xs = [], as, B, prev = [], v = null, tab = 'solicitud', sucio = false, gar = null, plan = null, clavePlan = '', credito = null, geo = null, docs = null, conta = null, cop = null;
       const de = (id) => as.find((a) => a.id === id), abierta = () => !v.id || ['INGRESADO'].includes(v.estado);
       const seguir = () => !sucio || confirm('Hay cambios sin guardar. ¿Continuar sin guardarlos?');
       const nueva = () => ({ clase, codigo: '', tipo_solicitud: 'NUEVA SOLICITUD', creditos_anteriores: [], fecha: hoy(), primera_cuota: C.sumaMeses(hoy(), 1), monto: null, cuotas: 12, tasa: 0, tasa_mora: 0, otros_cuota: 0, comision: 0, honorarios: 0, meses_interes: 0, ingreso_asociado: 0, pagos_admon: 0, estado: 'INGRESADO' });
@@ -62,12 +62,12 @@
           C.lista(ctx.pMae, ys, (x) => ({ a: x.codigo, b: x.nombre, c: `${dia(x.fecha)} · ${x.cuotas} cuotas · ${num(x.tasa)}%`, d: Q(x.monto), marca: x.estado }), f.sel, `No hay ${titulo.toLowerCase()} con ese filtro.`);
           if (f.sel == null) { v = null; ctx.pDet.innerHTML = ctx.vacio(ctx.ed ? 'Crea la primera con «Nueva».' : 'Sin registros.', op.icono); return; }
           if (!v || (v.id || 0) !== f.sel) {
-            v = f.sel ? { ...xs.find((x) => x.id === f.sel) } : nueva(); v.creditos_anteriores = [...(v.creditos_anteriores || [])]; sucio = false; plan = null; clavePlan = ''; docs = null; gar = v.id ? null : []; credito = null; if (!v.id) tab = 'solicitud';
+            v = f.sel ? { ...xs.find((x) => x.id === f.sel) } : nueva(); v.creditos_anteriores = [...(v.creditos_anteriores || [])]; sucio = false; plan = null; clavePlan = ''; docs = conta = cop = null; gar = v.id ? null : []; credito = null; if (!v.id) tab = 'solicitud';
           }
           if (v.id && !gar) { const id = v.id; const [g, c] = await Promise.all([C.leerTodo(() => ctx.sb.from('cre_garantias').select('*').eq('solicitud_id', id).order('id')), dato(ctx.sb.from('cre_creditos').select('id, codigo').eq('solicitud_id', id).maybeSingle())]); if (v?.id !== id) return; gar = g; credito = c; }
           await detalle(ctx);
         },
-        clic: (e, ctx) => { const t = e.target.closest('[data-tab]'); if (!t) return; if (!v.id && ['garantias', 'documentos'].includes(t.dataset.tab)) return aviso('Guarda primero la solicitud'); tab = t.dataset.tab; detalle(ctx); },
+        clic: (e, ctx) => { const o = tab === 'contabilidad' && !e.target.closest('button, a') && e.target.closest('.csc-ops tbody tr[data-id]'); if (o) { cop = o.dataset.id; return dibujarConta(ctx); } const t = e.target.closest('[data-tab]'); if (!t) return; if (!v.id && ['garantias', 'documentos', 'contabilidad'].includes(t.dataset.tab)) return aviso('Guarda primero la solicitud'); tab = t.dataset.tab; detalle(ctx); },
         cambio: (e, ctx) => {
           if (e.target.dataset.ant) { const id = Number(e.target.dataset.ant); v.creditos_anteriores = e.target.checked ? [...v.creditos_anteriores, id] : v.creditos_anteriores.filter((x) => x !== id); sucio = true; return; }
           const c = C.tomar(e.target, tab === 'liquidacion' ? camposLiq : campos(), v); if (!c) return; sucio = true;
@@ -82,7 +82,7 @@
         accion
       };
       async function detalle(ctx) {
-        editable = ctx.ed && abierta(); const a = de(v.asociado_id), cs = [['solicitud', sol ? 'Solicitud' : 'Cotización'], ['cuotas', 'Cuotas'], ['anual', 'Resumen por año'], ...(sol ? [['garantias', 'Garantías']] : []), ['liquidacion', 'Liquidación'], ...(sol ? [['documentos', 'Documentos']] : [])];
+        editable = ctx.ed && abierta(); const a = de(v.asociado_id), cs = [['solicitud', sol ? 'Solicitud' : 'Cotización'], ['cuotas', 'Cuotas'], ['anual', 'Resumen por año'], ...(sol ? [['garantias', 'Garantías']] : []), ['liquidacion', 'Liquidación'], ...(sol ? [['contabilidad', 'Contabilización'], ['documentos', 'Documentos']] : [])];
         ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab">${C.FOTO}<div><h3>${v.id ? `${esc(v.codigo)} · ${esc(a?.nombre || '')}` : sol ? 'Nueva solicitud' : 'Nueva cotización'}</h3><small>${v.id ? [dia(v.fecha), v.tipo_solicitud, C.nombreDe(B.tipos, v.tipo_id)].filter(Boolean).map(esc).join(' · ') : 'El código se asigna al guardar'}</small></div>${v.id ? marca(v.estado) : ''}</header>${C.pestanas(cs, tab)}<section class="cre-tab"></section>
           <footer class="cre-acc">${editable ? boton('guardar', 'Guardar', 'ti-device-floppy', { p: 1 }) : ''}${tab === 'solicitud' && ctx.ed && a ? boton('foto', 'Fotografía', 'ti-camera') : ''}${tab === 'garantias' && editable ? boton('garantia', 'Agregar garantía', 'ti-plus') : ''}${sol && v.id && tab === 'documentos' ? C.botonesDocumento(ctx.ed) : ''}
           ${!v.id ? boton('cancelar', 'Cancelar', 'ti-x') : `${ctx.ed && sol && v.estado === 'INGRESADO' ? boton('finalizar', 'Finalizar', 'ti-check') : ''}${ctx.ed && v.estado === 'FINALIZADO' ? `${boton('autorizar', 'Autorizar', 'ti-circle-check', { p: 1 })}${boton('regresar', 'Regresar a ingresado', 'ti-arrow-back-up')}` : ''}${ctx.ed && !sol && v.estado === 'INGRESADO' ? boton('convertir', 'Convertir en solicitud', 'ti-file-arrow-right') : ''}${ctx.ed && ['INGRESADO', 'FINALIZADO'].includes(v.estado) ? boton('rechazar', 'Rechazar', 'ti-ban') : ''}
@@ -94,6 +94,7 @@
           const w = v; if (!docs) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; const d = await C.leerDocumentos(ctx, w.asociado_id); if (v !== w) return; docs = d.filter((x) => !x.evento_id && (x.solicitud_id === w.id || (!x.solicitud_id && !x.credito_id))); if (tab !== 'documentos' || !s.isConnected) return; }
           return C.expediente(s, B, { docs, ed: ctx.ed, propio: (x) => x.solicitud_id === w.id, codigos: new Map(credito ? [[credito.id, credito.codigo]] : []) });
         }
+        if (tab === 'contabilidad') { if (!conta) { s.innerHTML = '<p class="tk-vacio">Preparando la contabilización…</p>'; await leerConta(ctx); } return dibujarConta(ctx); }
         s.innerHTML = '<p class="tk-vacio">Calculando…</p>'; const actual = v, t = tab;
         const [p, L] = [await leerPlan(ctx), t === 'liquidacion' ? await liquidacion(ctx) : null];
         if (v !== actual || tab !== t || !s.isConnected) return;
@@ -102,6 +103,21 @@
         if (t === 'cuotas') return C.tabla(s, [['#', 'entero', (x) => x.numero], ['Inicio', 'texto', (x) => dia(x.fecha_inicio)], ['Fecha de pago', 'texto', (x) => dia(x.fecha_pago)], ['Interés', 'monto', (x) => num(x.interes)], ['Capital', 'monto', (x) => num(x.capital)], ['Otros', 'monto', (x) => x.otros], ['Cuota', 'monto', (x) => r2(num(x.interes) + num(x.capital) + x.otros)], ['Saldo de capital', 'numero', (x) => fmt.monto(num(x.saldo))]], p, { total: true });
         if (t === 'anual') return C.tabla(s, [['Año', 'texto', (x) => x.id], ['Cuotas', 'entero', (x) => x.n], ['Interés', 'monto', (x) => r2(x.interes)], ['Capital', 'monto', (x) => r2(x.capital)], ['Otros', 'monto', (x) => r2(x.otros)], ['Total', 'monto', (x) => r2(x.interes + x.capital + x.otros)]], porAnio(p), { total: true });
         s.innerHTML = `${C.formulario(camposLiq, v, editable)}<table class="cre-liq"><tbody><tr><td>Monto del crédito</td><td class="num">${fmt.monto(num(v.monto))}</td></tr>${L.ls.map(([n, x]) => `<tr><td>(−) ${esc(n)}</td><td class="num">${fmt.monto(x)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Líquido a recibir</td><td class="num ${L.liquido < 0 ? 'pc-rojo' : ''}">${fmt.monto(L.liquido)}</td></tr></tfoot></table>${L.liquido < 0 ? '<p class="cre-aviso">Los descuentos pasan del monto del crédito.</p>' : ''}`;
+      }
+      // ---------------- Contabilización de la liquidación (script 671) ----------------
+      const falta671 = (e) => (e?.code === 'PGRST202' && /cre_solicitud_contable/.test(e.message || '') ? new Error('Falta instalar el script 671 (Contabilización de la liquidación) en Supabase.') : e);
+      async function leerConta(ctx, generar = false) { const w = v, r = await C.rpc(ctx, 'cre_solicitud_contable', { p_solicitud: w.id, p_generar: generar }).catch((e) => { throw falta671(e); }); if (v === w) conta = r; return r; }
+      const resultado = (k) => ({ 'AL AUTORIZAR': 'Guardado. Su partida quedó calculada y se registra al autorizar', INCOMPLETA: `Guardado. Todavía no se puede contabilizar: ${k.error}` }[k.situacion] || 'Guardado');
+      const NOTAS = { 'AL AUTORIZAR': 'Partida calculada con la liquidación guardada. Se registra sola al autorizar la solicitud, porque hasta entonces no hay crédito que cobrar.', INCOMPLETA: 'Con los datos guardados la solicitud no se puede autorizar ni contabilizar.', PENDIENTE: 'Hay operaciones sin partida: genera las que faltan.', GENERADA: 'Las partidas de la liquidación ya están en la contabilidad.', GLOBAL: 'Está incluido en la partida global de su mes, hecha a mano.', 'SIN PARTIDA': 'El crédito se anuló sin cobros: no lleva partida.', 'NO CORRESPONDE': 'La solicitud no generó un crédito: no lleva partida.' };
+      function dibujarConta(ctx) {
+        const s = ctx.pDet.querySelector('.cre-tab'), k = conta; if (!s || !k || tab !== 'contabilidad') return;
+        const ops = k.operaciones.map((o) => ({ ...o, situacion: k.proyectada && o.situacion === 'PENDIENTE' ? 'AL AUTORIZAR' : o.situacion })), o = ops.find((x) => x.id === cop) || ops[0], de1 = (x) => (x.partidas || []).find((p) => p.estado === 'VIGENTE' && !p.reversion);
+        const lineas = (x) => ((k.proyectada || x.situacion === 'PENDIENTE' ? x.lineas : de1(x)?.lineas) || []), ctas = new Map(); ops.forEach((x) => lineas(x).forEach((l) => { const c = ctas.get(l.cuenta) || { id: l.cuenta, nombre: l.nombre, s: 0 }; c.s = r2(c.s + num(l.debe) - num(l.haber)); ctas.set(l.cuenta, c); }));
+        const saldos = [...ctas.values()].filter((c) => c.s), falta = ops.some((x) => x.situacion === 'PENDIENTE'), kp = [['Partidas', String(ops.filter(de1).length || (k.proyectada ? ops.length : 0))], ['Valor contabilizado', Q(ops.reduce((t, x) => r2(t + lineas(x).reduce((u, l) => u + num(l.debe), 0)), 0))], ...(num(k.por_pagar) ? [['Desembolsos por pagar', Q(k.por_pagar)]] : [])];
+        s.innerHTML = `<div class="csc-cab">${marca(k.situacion)}<p>${esc(sucio ? 'Hay cambios sin guardar: guarda para recalcular la contabilización.' : NOTAS[k.situacion] || '')}</p>${ops.length ? kp.map(([t, x]) => C.kpi(t, x)).join('') : ''}${falta && ctx.ed ? boton('contabilizar_sol', 'Generar partidas', 'ti-book-upload', { p: 1 }) : ''}</div>
+          ${k.error ? `<p class="cre-aviso">${esc(k.error)}</p>` : ''}${num(k.sin_detalle) && k.situacion !== 'NO CORRESPONDE' ? `<p class="cre-info">El sistema anterior no guardó el detalle de ${Q(k.sin_detalle)} de esta liquidación: ese valor queda en desembolsos por pagar.</p>` : ''}
+          ${ops.length ? `<div class="csc"><div class="csc-izq"><section class="csc-ops" style="height:${Math.min(ops.length, 10) * 29 + 76}px"></section>${saldos.length ? `<section class="crv"><h5>Efecto en la contabilidad</h5><div class="crv-ancho"><table class="crp-conceptos"><thead><tr><th>Cuenta</th><th>Nombre</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead><tbody>${saldos.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.nombre || 'No está en el catálogo')}</td><td class="num">${c.s > 0 ? fmt.monto(c.s) : ''}</td><td class="num">${c.s < 0 ? fmt.monto(-c.s) : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''}</div><section class="crv cas-caja">${C.asiento(o, o.id, `${dia(o.fecha)} · ${o.titulo}`, false)}</section></div>` : ''}`;
+        const t = s.querySelector('.csc-ops'); if (t) C.tabla(t, [['Fecha', 'texto', (x) => dia(x.fecha)], ['Operación', 'texto', (x) => x.titulo], ['Valor Q', 'monto', (x) => num(x.valor)], ['Partida', 'texto', (x) => (de1(x) ? `PD ${de1(x).numero}` : x.situacion), (x) => (de1(x) ? C.enlacePartida(de1(x)) : marca(x.situacion))]], ops, { clic: true, sel: o.id });
       }
       async function guardar(ctx, silencio, mas = {}) {
         const cs = campos(), m = C.revisar(cs, v) || C.revisar(camposLiq, v); if (m) { tab = 'solicitud'; await detalle(ctx); aviso(m); return false; }
@@ -113,15 +129,21 @@
         const r = await dato(v.id ? ctx.sb.from('cre_solicitudes').update({ ...d, ...mas }).eq('id', v.id).select().single() : ctx.sb.from('cre_solicitudes').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, codigo: '', ...d, ...mas }).select().single());
         tomarFila(ctx, r); if (!silencio) aviso('Guardado'); await ctx.pintar(); return true;
       }
-      function tomarFila(ctx, r) { r.nombre = de(r.asociado_id)?.nombre || ''; const i = xs.findIndex((x) => x.id === r.id); if (i < 0) xs.unshift(r); else xs[i] = r; v = { ...r, creditos_anteriores: [...(r.creditos_anteriores || [])] }; sucio = false; ctx.f.sel = r.id; gar ||= []; }
+      function tomarFila(ctx, r) { r.nombre = de(r.asociado_id)?.nombre || ''; const i = xs.findIndex((x) => x.id === r.id); if (i < 0) xs.unshift(r); else xs[i] = r; v = { ...r, creditos_anteriores: [...(r.creditos_anteriores || [])] }; sucio = false; conta = cop = null; ctx.f.sel = r.id; gar ||= []; }
       const estado = async (ctx, d, t) => { const r = await dato(ctx.sb.from('cre_solicitudes').update(d).eq('id', v.id).select().single()); tomarFila(ctx, r); aviso(t); await ctx.pintar(); };
       async function accion(a, el, ctx, f) {
         if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo, filas: ctx.vis, parametros: [f.estado ? `Estado: ${f.estado}` : 'Todos los estados'], cols: [['Código', 'texto', (x) => x.codigo], ['Fecha', 'texto', (x) => dia(x.fecha)], ['Asociado', 'texto', (x) => x.nombre], ['Tipo de crédito', 'texto', (x) => C.nombreDe(B.tipos, x.tipo_id)], ['Cuotas', 'entero', (x) => x.cuotas], ['% interés', 'numero', (x) => num(x.tasa)], ['Monto Q', 'monto', (x) => num(x.monto)], ['Estado', 'texto', (x) => x.estado]] });
         if (a === 'nuevo') { if (!seguir()) return; v = null; sucio = false; f.sel = 0; return ctx.pintar(); }
         if (a === 'cancelar') { v = null; sucio = false; f.sel = null; return ctx.pintar(); }
-        if (a === 'guardar') return guardar(ctx);
+        if (a === 'guardar') {
+          if (!sol) return guardar(ctx);
+          // Al guardar se calcula la contabilización de la liquidación con los datos guardados.
+          if (!(await guardar(ctx, true))) return; const w = v;
+          try { const k = await leerConta(ctx); if (v === w) aviso(resultado(k)); if (tab === 'contabilidad') dibujarConta(ctx); } catch (e) { aviso(`Guardado. ${C.texto(e)}`); } return;
+        }
         if (a === 'eliminar') { if (!confirm(`¿Eliminar ${v.codigo}? No se puede deshacer.`)) return; await dato(ctx.sb.from('cre_solicitudes').delete().eq('id', v.id)); xs = xs.filter((x) => x.id !== v.id); v = null; sucio = false; f.sel = null; aviso('Eliminada'); return ctx.pintar(); }
         if (sucio && editable && !(await guardar(ctx, true))) return;
+        if (a === 'contabilizar_sol') { const k = await leerConta(ctx, true); dibujarConta(ctx); return aviso(k.situacion === 'PENDIENTE' ? 'Algunas partidas no se pudieron generar: revisa el motivo en cada operación' : 'Partidas generadas'); }
         if (a.startsWith('doc_')) return C.accionDocumento(a, el, ctx, B, { organizacion_id: v.organizacion_id, localidad_id: v.localidad_id, asociado_id: v.asociado_id, solicitud_id: v.id, credito_id: credito?.id, codigo: v.codigo, docs, asociado: de(v.asociado_id), datos: async () => ({ ...v, plan: await leerPlan(ctx), garantias: gar, liquido: (await liquidacion(ctx)).liquido }) }, async () => { docs = null; await detalle(ctx); });
         if (a === 'finalizar') { const L = await liquidacion(ctx); if (L.liquido < 0) return aviso('Los descuentos pasan del monto del crédito'); if (!confirm('¿Finalizar la solicitud? Queda lista para autorizarse y ya no se modifica.')) return; return estado(ctx, { estado: 'FINALIZADO' }, 'Solicitud finalizada'); }
         if (a === 'regresar') return estado(ctx, { estado: 'INGRESADO' }, 'La solicitud se puede modificar otra vez');

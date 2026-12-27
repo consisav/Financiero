@@ -352,7 +352,7 @@
         aviso('Parámetros guardados'); await ctx.recargar();
       } });
   };
-  const USO = { 'CARTERA DE CRÉDITOS': 'Capital prestado y recuperado', 'INTERESES GANADOS': 'Interés de las cuotas', MORA: 'Mora cobrada', 'GASTOS ADMINISTRATIVOS': 'Gastos administrativos cobrados', 'OTROS COBROS': 'Otros cobros de las cuotas y recibos', APORTACIONES: 'Aportaciones de los asociados', AHORROS: 'Depósitos y retiros de ahorro',
+  const USO = { 'CARTERA DE CRÉDITOS': 'Capital prestado y recuperado', 'INTERESES GANADOS': 'Interés de las cuotas', MORA: 'Mora cobrada', 'GASTOS ADMINISTRATIVOS': 'Gastos administrativos cobrados', 'OTROS COBROS': 'Otros cobros de las cuotas y recibos', APORTACIONES: 'Aportaciones de los asociados', AHORROS: 'Depósitos y retiros de ahorro', 'AHORROS A PLAZO': 'Cuentas a plazo fijo; vacía usa la de Ahorros',
     'CUOTA DE INGRESO': 'Cuota de ingreso de asociados', 'INTERESES PAGADOS': 'Intereses pagados a certificados', PENALIZACIONES: 'Penalizaciones por retiro anticipado', CAJA: 'Lo recibido o pagado en efectivo', BANCO: 'Si la cuenta bancaria no tiene su cuenta contable', 'DESEMBOLSOS POR PAGAR': 'Líquido, comisión y honorarios aún no pagados', COMPENSACIONES: 'Descuentos hechos en el desembolso' };
   window.PANTALLAS['cre-cuentas'] = (cont) => {
     let filas = [], ctas = [];
