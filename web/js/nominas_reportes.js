@@ -92,6 +92,7 @@
     });
     iniciar();
   }
+  Object.assign(N, { reporte, agrupado }); // los usa el Reporte de marcaje (nominas_marcaje.js)
   const anioF = (f) => campo('Año', `<input type="number" name="anio" value="${f.anio}" min="2000" max="2999">`, 'cx-anio');
 
   // ===================== Tablero de personal =====================

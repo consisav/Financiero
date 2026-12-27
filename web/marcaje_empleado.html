@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Marcaje">
+  <link rel="apple-touch-icon" href="img/icono-180.png">
+  <title>Marcaje Ingresos y Salidas</title>
+  <style>
+    * { box-sizing: border-box; } [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: #f1f4f9; color: #0c2340; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; padding: 20px 16px; }
+    main { width: 100%; max-width: 420px; }
+    h1 { font-size: 21px; margin: 0; overflow-wrap: anywhere; } .s { color: #55637a; font-size: 14px; margin: 2px 0 0; }
+    .reloj { margin: 16px 0; padding: 14px; border-radius: 18px; background: #0c2340; color: #fff; text-align: center; } .reloj b { display: block; font-size: 46px; line-height: 1.1; font-variant-numeric: tabular-nums; } .reloj span { display: block; font-size: 15px; } .reloj span::first-letter { text-transform: uppercase; }
+    .b { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    button { min-height: 92px; padding: 8px; border: 2px solid #1d5fc2; border-radius: 18px; background: #fff; color: #1d5fc2; font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+    button.sig { background: #1d5fc2; color: #fff; } button small { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    button:disabled { cursor: default; border-color: #c9d2df; background: #e8edf4; color: #55637a; } button.hecho:disabled { border-color: #a9dcc6; background: #e3f5ed; color: #14573f; } button.espera:disabled { border-color: #1d5fc2; background: #1d5fc2; color: #fff; cursor: wait; }
+    button:focus-visible { outline: 3px solid #0c2340; outline-offset: 3px; }
+    .r { border-radius: 14px; padding: 14px 16px; border: 1px solid; margin-bottom: 14px; } .r b { display: block; font-size: 18px; } .ok { background: #e3f5ed; border-color: #a9dcc6; color: #14573f; } .mal { background: #fdeaea; border-color: #f0b9b9; color: #8d1f1f; }
+    .n { font-size: 13px; color: #55637a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="nombre">Marcaje Ingresos y Salidas</h1>
+    <p class="s" id="sub">Cargando…</p>
+    <div class="reloj" id="reloj" hidden><b id="hora"></b><span id="fecha"></span></div>
+    <div id="res" class="r" role="status" aria-live="polite" hidden></div>
+    <div id="botones" class="b" hidden></div>
+    <p class="n" id="nota" hidden></p>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/ubicar.js?v=20261224za"></script>
+  <script src="js/marcaje_empleado.js?v=20261227g1"></script>
+</body>
+</html>

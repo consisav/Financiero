@@ -123,8 +123,8 @@
     campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 32 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO TIPO' }) });
   window.PANTALLAS['nom-turnos'] = (cont) => grilla(cont, { titulo: 'Turnos', icono: 'ti-clock-hour-4', tabla: 'nom_turnos', grupo: 'Nóminas · Catálogos', leer: deLoc402('nom_turnos'), antes: asegurar402,
-    ayuda: 'Turnos de trabajo con su hora de inicio y de fin. Se asignan en la ficha del empleado junto a la jornada (la jornada da las horas por día para la hora extra).',
-    campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 26 }, { k: 'hora_inicio', titulo: 'Inicio', tipo: 'hora' }, { k: 'hora_fin', titulo: 'Fin', tipo: 'hora' }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
+    ayuda: 'Turnos de trabajo con su hora de inicio y de fin. Se asignan en la ficha del empleado junto a la jornada (la jornada da las horas por día para la hora extra). El marcaje de ingresos y salidas se compara con estas horas; la tolerancia son los minutos que no cuentan como tarde.',
+    campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 26 }, { k: 'hora_inicio', titulo: 'Inicio', tipo: 'hora' }, { k: 'hora_fin', titulo: 'Fin', tipo: 'hora' }, { k: 'almuerzo_inicio', titulo: 'Sale a almuerzo', tipo: 'hora' }, { k: 'almuerzo_fin', titulo: 'Vuelve de almuerzo', tipo: 'hora' }, { k: 'dias_laborales', titulo: 'Días laborales', opciones: ['LUNES A VIERNES', 'LUNES A SÁBADO', 'TODOS LOS DÍAS'] }, { k: 'tolerancia_min', titulo: 'Tolerancia (min)', tipo: 'numero', ancho: 6 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO TURNO', hora_inicio: '08:00', hora_fin: '17:00' }) });
 
   window.PANTALLAS['nom-bancos-pago'] = (cont) => grilla(cont, { titulo: 'Bancos para el pago', icono: 'ti-building-bank', tabla: 'nom_bancos_pago', grupo: 'Nóminas · Catálogos', leer: deLoc('nom_bancos_pago'),

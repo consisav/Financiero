@@ -860,6 +860,9 @@ window.MODULOS = [
           { id: 'nom-suspensiones', nombre: 'Suspensiones IGSS y licencias', icono: 'ti-shield-heart', descripcion: 'Enfermedad, maternidad, accidente y licencias: rebajan solos los días de la planilla.' },
           { id: 'nom-embargos', nombre: 'Embargos judiciales', icono: 'ti-gavel', descripcion: 'Pensión alimenticia y otros embargos con su tope, descontados en cada planilla.' }
         ] },
+        { subgrupo: 'Asistencia', icono: 'ti-fingerprint', pantallas: [
+          { id: 'nom-marcaje', nombre: 'Marcaje Ingresos y Salidas', icono: 'ti-fingerprint', descripcion: 'Entrada, almuerzo y salida que cada empleado marca con su celular, verificados con la ubicación de la empresa o sucursal.' }
+        ] },
         { subgrupo: 'Departamento técnico', icono: 'ti-tool', pantallas: [
           { id: 'nom-ordenes-trabajo', nombre: 'Órdenes de trabajo', icono: 'ti-tool', descripcion: 'Órdenes del departamento técnico: cliente, equipo, trabajos realizados, técnicos y materiales, con su PDF para que lo firme el cliente.' },
           { id: 'nom-comisiones-ot', nombre: 'Comisiones por órdenes de trabajo', icono: 'ti-percentage', descripcion: 'Órdenes del período con su factura, % y valor de la comisión, marca para pagar y totales por técnico.' }
@@ -901,6 +904,9 @@ window.MODULOS = [
           { id: 'nom-libro-salarios', nombre: 'Libro de salarios', icono: 'ti-book', descripcion: 'Libro de salarios por empleado y período (Código de Trabajo art. 102).' },
           { id: 'nom-costo-personal', nombre: 'Costo de personal', icono: 'ti-chart-bar', descripcion: 'Sueldos, bonificación, prestaciones y cuota patronal por departamento y mes.' },
           { id: 'nom-provision-prestaciones', nombre: 'Provisión de prestaciones', icono: 'ti-pig-money', descripcion: 'Provisión mensual de indemnización, aguinaldo, Bono 14 y vacaciones por empleado.' }
+        ] },
+        { subgrupo: 'Asistencia', icono: 'ti-fingerprint', pantallas: [
+          { id: 'nom-rep-marcaje', nombre: 'Reporte de marcaje', icono: 'ti-clock-check', descripcion: 'Marcajes de uno o todos los empleados comparados con el horario de su turno: tardanzas, salidas antes de hora y ausencias.' }
         ] },
         { subgrupo: 'Personal', icono: 'ti-users', pantallas: [
           { id: 'nom-tablero', nombre: 'Tablero de personal', icono: 'ti-layout-dashboard', descripcion: 'Empleados, altas, bajas, rotación, antigüedad y costo de personal con gráficas.' },

@@ -183,7 +183,7 @@
             <section class="ne-sec-c"><h4><i class="ti ti-building-bank" aria-hidden="true"></i> Pago y control</h4><div class="ne-g2">
               ${campo('Forma de pago', sel('forma_pago', [['TRANSFERENCIA', 'TRANSFERENCIA'], ['CHEQUE', 'CHEQUE'], ['EFECTIVO', 'EFECTIVO']], null))}${campo('Banco', bancos.length ? sel('banco', bancos) : inp('banco'))}
               <div class="ne-cuenta ne-ancho">${campo('Cuenta bancaria', inp('cuenta_bancaria'))}${campo('Clave reloj', inp('clave_reloj'))}${campo('# Locker', inp('locker'))}</div>
-              <div class="ne-checks ne-ancho">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}${check('paga_irtra', 'Paga IRTRA')}</div></div></section>
+              <div class="ne-marcaje ne-ancho"><div class="ne-checks">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}${check('paga_irtra', 'Paga IRTRA')}</div>${campo('Celular de marcaje', inp('celular_marcaje'))}${campo('Dónde trabaja', sel('lugar_trabajo', [['DENTRO', 'Dentro de la empresa'], ['FUERA', 'Fuera de la empresa']], st.nuevo ? 'Según el puesto' : null))}</div></div></section>
             <section class="ne-sec-c"><h4><i class="ti ti-shield-heart" aria-hidden="true"></i> IGSS y generales</h4><div class="ne-g2">
               ${campo('Afiliación IGSS', inp('igss_afiliacion'))}${campo('Suspendido IGSS', sel('suspendido_igss', [['false', 'No'], ['true', 'Sí']], null))}
               ${campo('Condición laboral IGSS', sel('igss_condicion', [['P', 'Permanente'], ['T', 'Temporal']], null))}${campo('Tiempo de contrato IGSS', sel('igss_tiempo_contrato', [['TC', 'Tiempo completo'], ['TP', 'Tiempo parcial']], null))}
@@ -439,6 +439,8 @@
           salario_base: num(o.salario_base), bonificacion: num(o.bonificacion), tipo_contrato: o.tipo_contrato || 'INDEFINIDO' };
         // Planilla electrónica del IGSS (script 416): solo si la base ya tiene las columnas.
         if (B.empleados.some((x) => 'igss_condicion' in x)) Object.assign(v, { igss_condicion: o.igss_condicion === 'T' ? 'T' : 'P', igss_tiempo_contrato: o.igss_tiempo_contrato === 'TP' ? 'TP' : 'TC' });
+        // Marcaje desde el celular (script 673): vacío, se copia el teléfono y el lugar sale del puesto.
+        if (!B.empleados.length || B.empleados.some((x) => 'lugar_trabajo' in x)) Object.assign(v, { celular_marcaje: nul('celular_marcaje'), lugar_trabajo: nul('lugar_trabajo') });
         if (e) Object.assign(v, { estado: o.estado, fecha_baja: nul('fecha_baja'), motivo_baja: o.estado === 'BAJA' ? up('motivo_baja') : nul('motivo_baja') });
         else Object.assign(v, { estado: o.estado || 'ACTIVO', fecha_baja: nul('fecha_baja') });
         if (X.ok400) Object.assign(v, { tipo_cuenta: o.tipo_cuenta || 'MONETARIA', hijos: Math.max(0, Math.round(num(o.hijos))), pueblo: nul('pueblo'), idioma: up('idioma'), discapacidad: o.discapacidad === 'true', irtra_carne: nul('irtra_carne'), licencia: nul('licencia'), contacto_emergencia: up('contacto_emergencia'), telefono_emergencia: nul('telefono_emergencia') });

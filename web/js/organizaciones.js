@@ -261,6 +261,13 @@
           o && editable ? '<button type="button" class="boton primario-sm" data-accion="nueva-loc">+ Localidad</button>' : '');
     }
 
+    // Ubicación y radio para el marcaje de los empleados (script 673).
+    function revisarUbicacion(d) {
+      if ((d.latitud == null) !== (d.longitud == null)) throw new Error('Escribe la latitud y la longitud, o deja las dos vacías.');
+      if (Math.abs(d.latitud || 0) > 90 || Math.abs(d.longitud || 0) > 180) throw new Error('Revisa las coordenadas: la latitud va de -90 a 90 y la longitud de -180 a 180.');
+      d.radio_marcaje_m = d.radio_marcaje_m == null ? 100 : Math.round(d.radio_marcaje_m);
+      if (d.radio_marcaje_m < 20 || d.radio_marcaje_m > 5000) throw new Error('El radio de marcaje va de 20 a 5,000 metros.');
+    }
     function formLoc(fila) {
       const o = estado.org;
       const valores = fila ? { ...fila, logo: urlImagen(fila.logo_ruta), eslogan: urlImagen(fila.eslogan_ruta) }
@@ -286,6 +293,9 @@
           { seccion: 'Ubicación', icono: 'ti-map-pin' },
           ...camposUbicacion.map((c) => ({ ...c, ancho: 2 })),
           { nombre: 'direccion', etiqueta: 'Dirección', tipo: 'area', ancho: 6 },
+          { nombre: 'latitud', etiqueta: 'Latitud', tipo: 'numero', paso: 'any', placeholder: '14.6349', ancho: 2 },
+          { nombre: 'longitud', etiqueta: 'Longitud', tipo: 'numero', paso: 'any', placeholder: '-90.5069', ancho: 2 },
+          { nombre: 'radio_marcaje_m', etiqueta: 'Radio de marcaje (m)', tipo: 'numero', paso: '1', placeholder: '100', ancho: 2 },
           { seccion: 'Imagen', icono: 'ti-photo', nota: 'Si la localidad no tiene, se usa la de la organización.' },
           { nombre: 'logo', etiqueta: 'Logo', tipo: 'imagen', ancho: 3 },
           { nombre: 'eslogan', etiqueta: 'Eslogan', tipo: 'imagen', ancho: 3 }
@@ -295,6 +305,7 @@
           const imagenes = { logo: d.logo, eslogan: d.eslogan };
           delete d.logo;
           delete d.eslogan;
+          revisarUbicacion(d);
           d.organizacion_id = o.id;
           d.tipo_venta = d.tipo_venta || null;
           if ('siglas' in d) d.siglas = (d.siglas || '').trim().toUpperCase() || null;
@@ -448,6 +459,7 @@
           { nombre: 'referencia', etiqueta: 'Referencia', max: 200, ancho: 3 },
           { nombre: 'latitud', etiqueta: 'Latitud', tipo: 'numero', paso: 'any', placeholder: '14.6349', ancho: 2 },
           { nombre: 'longitud', etiqueta: 'Longitud', tipo: 'numero', paso: 'any', placeholder: '-90.5069', ancho: 2 },
+          { nombre: 'radio_marcaje_m', etiqueta: 'Radio de marcaje (m)', tipo: 'numero', paso: '1', placeholder: '100', ancho: 2 },
           { seccion: 'Operación', icono: 'ti-clock' },
           { nombre: 'horario', etiqueta: 'Horario de atención', placeholder: 'Lun a vie 8:00–17:00 · Sáb 8:00–12:00', max: 200, ancho: 12 },
           { nombre: 'centro_costo_id', etiqueta: 'Centro de costo', tipo: 'select-numero', vacio: 'Sin definir', opciones: op((ce.data || []).filter((c) => c.vigente && !padres.has(c.id)), fila?.centro), ancho: 12 },
@@ -462,8 +474,7 @@
           }
           if (!Number.isInteger(d.numero) || d.numero < 1) throw new Error('El número de sucursal debe ser un entero mayor que cero.');
           if (d.zona != null && (!Number.isInteger(d.zona) || d.zona < 0 || d.zona > 99)) throw new Error('La zona debe ser un número entre 0 y 99.');
-          if ((d.latitud == null) !== (d.longitud == null)) throw new Error('Escribe la latitud y la longitud, o deja las dos vacías.');
-          if (Math.abs(d.latitud || 0) > 90 || Math.abs(d.longitud || 0) > 180) throw new Error('Revisa las coordenadas: la latitud va de -90 a 90 y la longitud de -180 a 180.');
+          revisarUbicacion(d);
           if (d.nombre_sat == null && !(fila && 'nombre_sat' in fila)) delete d.nombre_sat;   // sin el script 602 la columna no existe
           const r = fila ? await sb.from('sucursales').update(d).eq('id', fila.id).select('id').single()
                          : await sb.from('sucursales').insert({ ...d, organizacion_id: l.organizacion_id, localidad_id: l.id }).select('id').single();
