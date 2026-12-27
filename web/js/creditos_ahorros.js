@@ -48,8 +48,9 @@
   C.recibo = recibo;
 
   // ---------------- Partidas contables ----------------
-  // Filas con cada operación y su partida vigente, si ya la tiene.
+  // Filas con cada operación y su partida vigente, si ya la tiene. Lo migrado se contabilizó en el sistema anterior y no se incluye.
   C.partidas = async (ctx, { creditos = [], liq = [], recibos = [] }) => {
+    [creditos, liq, recibos] = [creditos, liq, recibos].map((xs) => xs.filter((x) => !x.clave_anterior));
     const m = new Map(), leer = async (origen, ids) => { for (let i = 0; i < ids.length; i += 150) (await C.leerTodo(() => ctx.sb.from('partidas_generadas').select('referencia_id, partidas(id, numero, mes, anio, estado)').eq('localidad_id', ctx.sel.loc).eq('origen', origen).in('referencia_id', ids.slice(i, i + 150)).order('id'))).forEach((g) => { if (g.partidas?.estado === 'VIGENTE') m.set(`${origen}:${g.referencia_id}`, g.partidas); }); };
     const ls = liq.filter((l) => l.estado === 'PAGADO'), rs = recibos.filter((r) => r.estado === 'OPERADO');
     await Promise.all([leer('CRÉDITO', creditos.map((x) => x.id)), leer('DESEMBOLSO DE CRÉDITO', ls.map((x) => x.id)), leer('RECIBO DE CRÉDITOS', rs.map((x) => x.id))]);
