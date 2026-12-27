@@ -24,10 +24,11 @@ Al texto de cada módulo se le agrega siempre el estilo común. El lado izquierd
 - **hospital.jpg** — Wide shot of a modern hospital lobby. On the right side, a doctor and a nurse review a patient chart on a tablet; a receptionist admits a patient at the reception desk; an ambulance is visible through the glass doors. On the wall high above the reception, one large blank white sign, completely empty. White tones with subtle red accents.
 - **clinicas.jpg** — Wide shot of a bright medical consulting room. On the right side, a doctor with a stethoscope explains results to a patient at a desk, a monitor shows an abstract heart curve; examination bed and medicine cabinet behind. On the wall high above them, one large blank white sign, completely empty. Soft green tones.
 - **odontologia.jpg** — Wide shot of a modern dental clinic. On the right side, a dentist with mask and gloves attends a relaxed patient lying in a dental chair under an overhead lamp; a screen shows a dental X-ray; instruments tray. On the wall high above them, one large blank white sign, completely empty. Light blue tones.
+- **creditos.jpg** — Wide shot of a bright modern savings and credit cooperative office. On the right side, a friendly female credit advisor in a blazer shakes hands across a desk with a client who is getting a loan; on the desk a signed document, pink piggy banks and stacks of gold coins. On the wall high above them, one large blank white sign, completely empty. Soft rose and magenta accents. (Se colocó al 80 % hacia la derecha y se alisó la pared de la izquierda.)
 
 ## Cómo se hicieron
 
-Compras y Nóminas usan el estilo común de arriba. Las otras 13 se generaron gratis en AI Horde (modelo Z-Image-Turbo, 1344 × 768, 9 pasos, CFG 1), se recortaron a 16:9 y llevan este final:
+Compras y Nóminas usan el estilo común de arriba. Las otras 14 se generaron gratis en AI Horde (modelo Z-Image-Turbo, 1344 × 768, 9 pasos, CFG 1), se recortaron a 16:9 y llevan este final:
 
 > Photorealistic corporate photography, cinematic soft daylight, realistic materials, clean professional look, Latin American professionals, natural faces and hands. All people and objects are on the right side of the frame; the left third of the image is a bright, empty, softly blurred background with nobody in it. No text, no letters, no numbers, no logos, no watermarks.
 
