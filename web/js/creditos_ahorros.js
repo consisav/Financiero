@@ -47,6 +47,18 @@
   };
   C.recibo = recibo;
 
+  // ---------------- Documentos ----------------
+  // Abre el archivo en otra pestaña; lo que el navegador no muestra (Word, Excel, ZIP) se descarga con su nombre.
+  C.abrirDocumento = async (sb, x) => {
+    const w = window.open('', '_blank'), ext = x.ruta.split('.').pop(), ver = /^(application\/pdf|image\/|video\/|text\/plain)/.test(x.tipo || 'image/');
+    const r = await sb.storage.from('creditos').createSignedUrl(x.ruta, 600, ver ? undefined : { download: `${x.nombre}.${ext}` });
+    if (r.error) { w?.close(); throw r.error; }
+    if (w) w.location = r.data.signedUrl; else window.location.assign(r.data.signedUrl);
+  };
+  // Columna de eventos con los documentos que lo respaldan.
+  C.colRespaldo = (docs) => { const m = new Map(); for (const d of docs || []) if (d.evento_id) (m.get(d.evento_id) || m.set(d.evento_id, []).get(d.evento_id)).push(d);
+    return ['Respaldo', 'texto', (x) => (m.get(x.id) || []).map((d) => d.nombre).join(' · '), (x) => (m.get(x.id) || []).map((d) => `<button type="button" class="icono-boton" data-a="ver" data-i="${d.id}" aria-label="Abrir ${esc(d.nombre)}" title="${esc(d.nombre)}">${icono('ti-paperclip')}</button>`).join('')]; };
+
   // ---------------- Partidas contables ----------------
   // Filas con cada operación y su partida vigente, si ya la tiene. Lo migrado se contabilizó en el sistema anterior y no se incluye.
   C.partidas = async (ctx, { creditos = [], liq = [], recibos = [] }) => {
