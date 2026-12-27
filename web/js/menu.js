@@ -1073,6 +1073,9 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Procesos', icono: 'ti-settings-automation', pantallas: [
           { id: 'cre-reversar-pago', nombre: 'Reversar pago', icono: 'ti-arrow-back-up-double', destacado: true, descripcion: 'Reversa el último pago activo de un crédito y devuelve sus cuotas y saldos a como estaban antes del recibo.', separador: true },
+          { id: 'cre-congelar', nombre: 'Congelar crédito', icono: 'ti-snowflake', descripcion: 'Congela un crédito atrasado: calcula su mora a la fecha y lo pasa a jurídico. También lo descongela.', separador: true },
+          { id: 'cre-renegociar', nombre: 'Renegociar crédito', icono: 'ti-refresh', descripcion: 'Cancela uno o varios créditos del asociado y abre uno nuevo con otras condiciones.', separador: true },
+          { id: 'cre-abonos-capital', nombre: 'Movimiento de abonos a capital', icono: 'ti-arrow-down-circle', descripcion: 'Abonos a capital con el capital anterior y el actual, y registro de abonos nuevos.', separador: true },
           { id: 'cre-mora', nombre: 'Cálculo de mora', icono: 'ti-percentage', descripcion: 'Calcula la mora y los gastos administrativos de los créditos atrasados.', separador: true },
           { id: 'cre-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Genera las partidas de los créditos, desembolsos y recibos.', separador: true },
           { id: 'cre-flujo', nombre: 'Flujo de efectivo', icono: 'ti-chart-histogram', descripcion: 'Entradas y salidas proyectadas por mes.' }

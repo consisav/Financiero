@@ -7,6 +7,23 @@
   const dia = (f) => (f ? fmt.fechaDia(f) : ''), CONC = [['Interés', 'interes'], ['Capital', 'capital'], ['Otros', 'otros'], ['Mora', 'mora'], ['Gastos', 'gastos']];
   const falta664 = (e) => (e?.code === 'PGRST202' && /cre_reversar_pago/.test(e.message || '') ? new Error('Falta instalar el script 664 (Reversar pago) en Supabase.') : e);
 
+  // ---------------- Antes y después de una operación (también lo usan Congelar, Renegociar y Abonos a capital) ----------------
+  function totales(p) {
+    const a = p.antes, d = p.despues;
+    const de = (x, y, f = Q) => (r2(x) === r2(y) ? `<b>${f(y)}</b>` : `<s>${f(x)}</s> <b>${f(y)}</b>`), n = (x) => String(x);
+    return `<h5>Totales del crédito</h5><dl class="crv-tot">${[['Saldo de capital', 'capital_pendiente'], ['Interés pendiente', 'interes_pendiente'], ['Mora y gastos', 'mora_pendiente'], ['Otros', 'otros_pendiente'], ['Saldo total', 'saldo'], ['Total abonado', 'abonado'], ['Para ponerse al día', 'vencido']].filter(([, k]) => num(a[k]) || num(d[k])).map(([t, k]) => `<div><dt>${t}</dt><dd>${de(a[k], d[k])}</dd></div>`).join('')}<div><dt>Cuotas pagadas</dt><dd>${de(a.pagadas, d.pagadas, n)}</dd></div>${a.estado !== d.estado ? `<div><dt>Estado</dt><dd>${marca(a.estado)} → ${marca(d.estado)}</dd></div>` : ''}</dl>`;
+  }
+  const cambia = (a, d) => (r2(a) === r2(d) ? `<td class="num" colspan="2">${fmt.monto(num(d))}</td>` : `<td class="num crv-antes">${fmt.monto(num(a))}</td><td class="num"><b>${fmt.monto(num(d))}</b></td>`);
+  function vista(p) {
+    const qs = p.cuotas, max = 5, ver = qs.length > max ? [...qs.slice(0, max - 2), null, qs.at(-1)] : qs, cargo = (x) => ['interes', 'capital', 'otros', 'mora', 'gastos'].reduce((t, k) => r2(t + num(x[k])), 0);
+    // Solo las columnas que cambian: un pago de cuota no cambia su valor y un abono a capital no cambia lo abonado.
+    const cols = [['Valor de la cuota', cargo], ['Abonado', (x) => num(x.abonado)], ['Saldo', (x) => num(x.saldo)]].filter(([, g]) => qs.some((q) => r2(g(q.antes)) !== r2(g(q.despues))));
+    return `<h5>Cuotas que se actualizan (${qs.length})</h5><div class="crv-ancho"><table class="crp-conceptos"><thead><tr><th>Cuota</th>${cols.map(([t]) => `<th class="num" colspan="2">${t}</th>`).join('')}</tr></thead><tbody>${ver.map((q) => (q ? `<tr><td>No. ${q.numero} · ${dia(q.fecha_pago)}</td>${cols.map(([, g]) => cambia(g(q.antes), g(q.despues))).join('')}</tr>` : `<tr><td colspan="${cols.length * 2 + 1}">… y ${qs.length - ver.length + 1} cuotas más</td></tr>`)).join('')}</tbody></table></div>
+      ${totales(p)}
+      ${p.calculado ? '<p class="cre-aviso">El sistema anterior no guardó los valores previos a este abono a capital: el interés de las cuotas se calcula de nuevo con la tasa del crédito y puede variar en centavos o pocos quetzales.</p>' : ''}`;
+  }
+  C.vistaCambios = vista; C.vistaTotales = totales;
+
   window.PANTALLAS['cre-reversar-pago'] = (cont, _m, extra) => {
     let as = [], cs = [], B, aid = null, cid = null, rs = null, rec = null, previa = null, motivo = '', turno = 0, cx = Number(extra) || null;
     const aso = () => as.find((a) => a.id === aid), suyos = () => cs.filter((c) => c.asociado_id === aid), cre = (id) => cs.find((c) => c.id === id);
@@ -50,16 +67,6 @@
       const caja = ctx.pDet.querySelector('.crp-cuotas'); if (!caja) return; const v = (r, k) => (r.estado === 'ANULADO' ? 0 : num(r[k]));
       C.tabla(caja, [['Fecha', 'texto', (r) => dia(r.fecha)], ['Recibo', 'texto', (r) => `${r.serie}-${r.numero}`], ...(cid ? [] : [['Crédito', 'texto', (r) => cre(r.credito_id)?.codigo || '']]), ['Cuota que pagó', 'texto', aQue, (r) => `<b title="${esc(aQue(r))}">${esc(aQue(r))}</b>`], ...CONC.map(([t, k]) => [t, 'monto', (r) => v(r, k)]), ['Total Q', 'monto', (r) => v(r, 'valor'), (r) => `<b>${fmt.monto(v(r, 'valor'))}</b>`], ['Partida', 'texto', (r) => (r.partidas ? `PD ${r.partidas.numero} · ${r.partidas.mes}/${r.partidas.anio}` : '')], ['Estado', 'texto', (r) => r.estado, (r) => marca(r.estado)],
         ['', 'texto', () => '', (r) => (esUltimo(r) ? `<span class="pc-marca editando">Último</span>` : '')]], visibles(), { clic: true, sel: rec?.id ?? -1, mantener, clase: (r) => (r.estado === 'ANULADO' ? 'crv-anulado' : ''), vacio: 'Sin recibos de pago.' });
-    }
-    const cambia = (a, d) => (r2(a) === r2(d) ? `<td class="num" colspan="2">${fmt.monto(num(d))}</td>` : `<td class="num crv-antes">${fmt.monto(num(a))}</td><td class="num"><b>${fmt.monto(num(d))}</b></td>`);
-    function vista(p) {
-      const a = p.antes, d = p.despues, qs = p.cuotas, max = 5, ver = qs.length > max ? [...qs.slice(0, max - 2), null, qs.at(-1)] : qs, cargo = (x) => ['interes', 'capital', 'otros', 'mora', 'gastos'].reduce((t, k) => r2(t + num(x[k])), 0);
-      // Solo las columnas que cambian: un pago de cuota no cambia su valor y un abono a capital no cambia lo abonado.
-      const cols = [['Valor de la cuota', cargo], ['Abonado', (x) => num(x.abonado)], ['Saldo', (x) => num(x.saldo)]].filter(([, g]) => qs.some((q) => r2(g(q.antes)) !== r2(g(q.despues))));
-      const de = (x, y, f = Q) => (r2(x) === r2(y) ? `<b>${f(y)}</b>` : `<s>${f(x)}</s> <b>${f(y)}</b>`), n = (x) => String(x);
-      return `<h5>Cuotas que se actualizan (${qs.length})</h5><div class="crv-ancho"><table class="crp-conceptos"><thead><tr><th>Cuota</th>${cols.map(([t]) => `<th class="num" colspan="2">${t}</th>`).join('')}</tr></thead><tbody>${ver.map((q) => (q ? `<tr><td>No. ${q.numero} · ${dia(q.fecha_pago)}</td>${cols.map(([, g]) => cambia(g(q.antes), g(q.despues))).join('')}</tr>` : `<tr><td colspan="${cols.length * 2 + 1}">… y ${qs.length - ver.length + 1} cuotas más</td></tr>`)).join('')}</tbody></table></div>
-        <h5>Totales del crédito</h5><dl class="crv-tot">${[['Saldo de capital', 'capital_pendiente'], ['Interés pendiente', 'interes_pendiente'], ['Mora y gastos', 'mora_pendiente'], ['Otros', 'otros_pendiente'], ['Saldo total', 'saldo'], ['Total abonado', 'abonado'], ['Para ponerse al día', 'vencido']].filter(([, k]) => num(a[k]) || num(d[k])).map(([t, k]) => `<div><dt>${t}</dt><dd>${de(a[k], d[k])}</dd></div>`).join('')}<div><dt>Cuotas pagadas</dt><dd>${de(a.pagadas, d.pagadas, n)}</dd></div>${a.estado !== d.estado ? `<div><dt>Estado</dt><dd>${marca(a.estado)} → ${marca(d.estado)}</dd></div>` : ''}</dl>
-        ${p.calculado ? '<p class="cre-aviso">El sistema anterior no guardó los valores previos a este abono a capital: el interés de las cuotas se calcula de nuevo con la tasa del crédito y puede variar en centavos o pocos quetzales.</p>' : ''}`;
     }
     function pintarPanel(ctx) {
       const F = ctx.pDet.querySelector('.crv-rec'), G = ctx.pDet.querySelector('.crv-cam'); if (!F) return; if (!rec) { F.innerHTML = '<p class="tk-vacio">Elige un recibo.</p>'; G.innerHTML = ''; return; }
