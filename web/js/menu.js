@@ -1004,7 +1004,8 @@ window.MODULOS = [
     icono: 'ti-pig-money',
     descripcion: 'Asociados, créditos, cartera, ahorros a plazo, recibos y su contabilización.',
     grupos: [
-      ...window.GRUPOS.slice(0, 3),
+      ...window.GRUPOS.slice(0, 2),
+      { id: 'mantenimientos', nombre: 'Operaciones', icono: 'ti-briefcase' },
       { id: 'ahorros', nombre: 'Ahorros', icono: 'ti-pig-money' },
       window.GRUPOS.find((g) => g.id === 'procesos'),
       { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
@@ -1042,15 +1043,15 @@ window.MODULOS = [
       ],
       registros: [
         { subgrupo: 'Registros', icono: 'ti-edit', pantallas: [
-          { id: 'cre-asociados', nombre: 'Asociados', icono: 'ti-users', destacado: true, descripcion: 'Ficha completa del asociado: datos, trabajo, referencias, patrimonio, beneficiarios, documentos y cuentas.' },
           { id: 'cre-cotizaciones', nombre: 'Cotizaciones', icono: 'ti-calculator', descripcion: 'Cálculo de las cuotas y de la liquidación de un crédito antes de solicitarlo.' },
-          { id: 'cre-solicitudes', nombre: 'Solicitudes de crédito', icono: 'ti-file-dollar', destacado: true, descripcion: 'Solicitud con sus cuotas, garantías y liquidación; se finaliza y se autoriza para crear el crédito.' },
           { id: 'cre-eventos', nombre: 'Eventos y seguimiento', icono: 'ti-calendar-event', descripcion: 'Gestiones, llamadas y compromisos de los asociados con su fecha de seguimiento.' }
         ] }
       ],
       mantenimientos: [
         { subgrupo: 'Créditos', icono: 'ti-report-money', pantallas: [
-          { id: 'cre-creditos', nombre: 'Administrar créditos', icono: 'ti-report-money', destacado: true, descripcion: 'Cuotas, pagos, abonos a capital, mora, exoneraciones, cambios de fecha, desembolsos y contabilización de cada crédito.' },
+          { id: 'cre-asociados', nombre: 'Asociados', icono: 'ti-users', destacado: true, descripcion: 'Ficha completa del asociado: datos, trabajo, referencias, patrimonio, beneficiarios, documentos y cuentas.', separador: true },
+          { id: 'cre-solicitudes', nombre: 'Solicitudes de crédito', icono: 'ti-file-dollar', destacado: true, descripcion: 'Solicitud con sus cuotas, garantías y liquidación; se finaliza y se autoriza para crear el crédito.', separador: true },
+          { id: 'cre-creditos', nombre: 'Administrar créditos', icono: 'ti-report-money', destacado: true, descripcion: 'Cuotas, pagos, abonos a capital, mora, exoneraciones, cambios de fecha, desembolsos y contabilización de cada crédito.', separador: true },
           { id: 'cre-recibos-pago', nombre: 'Recibos de pago', icono: 'ti-receipt-2', destacado: true, descripcion: 'Pago de cuotas, abonos a capital y otros pagos: se ubica en la cuota, sugiere lo pendiente y muestra los recibos de cada cuota.' }
         ] },
         { subgrupo: 'Cartera', icono: 'ti-wallet', pantallas: [

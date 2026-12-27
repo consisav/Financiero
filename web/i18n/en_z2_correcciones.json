@@ -1637,5 +1637,10 @@
  "El crédito está congelado: descongélalo en Administrar créditos para operarlo.": "The loan is frozen: unfreeze it in Manage loans to operate it.",
  "Sin documentos. Agrega la boleta de depósito, el cheque o la transferencia que respalda este recibo.": "No documents. Add the deposit slip, check or transfer that supports this receipt.",
  "Marca varias para pagarlas en un solo recibo": "Select several to pay them in one receipt",
- "Pago de cuotas, abonos a capital y otros pagos: se ubica en la cuota, sugiere lo pendiente y muestra los recibos de cada cuota.": "Installments, principal and other payments: goes to the installment due, suggests what is pending and shows each installment's receipts."
+ "Pago de cuotas, abonos a capital y otros pagos: se ubica en la cuota, sugiere lo pendiente y muestra los recibos de cada cuota.": "Installments, principal and other payments: goes to the installment due, suggests what is pending and shows each installment's receipts.",
+ "Cargar fotografía": "Upload photo",
+ "Cambiar fotografía": "Change photo",
+ "Ver fotografía": "View photo",
+ "Fotografía del asociado": "Member photo",
+ "Usar como fotografía del asociado": "Use as member photo"
 }

@@ -3,7 +3,7 @@
 (function () {
   const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, dato, aviso, hoy } = C;
   const dia = (f) => (f ? fmt.fechaDia(f) : '');
-  const TABS = [['cuotas', 'Cuotas'], ['info', 'Información'], ['pagos', 'Pagos'], ['desembolsos', 'Desembolsos'], ['garantias', 'Garantías'], ['documentos', 'Documentos'], ['eventos', 'Eventos'], ['contabilidad', 'Contabilización']];
+  const TABS = [['info', 'Información'], ['cuotas', 'Cuotas'], ['pagos', 'Pagos'], ['desembolsos', 'Desembolsos'], ['garantias', 'Garantías'], ['documentos', 'Documentos'], ['eventos', 'Eventos'], ['contabilidad', 'Contabilización']];
   const estadoCuota = (q, h) => (num(q.saldo) <= 0 ? 'PAGADA' : q.fecha_limite < h ? 'VENCIDA' : 'PENDIENTE');
   const vivo = (c) => ['ACTIVO', 'JURÍDICO'].includes(c.estado);
   const SIT = ['ACTIVO', 'MOROSO', 'JURÍDICO', 'FINALIZADO', 'RENEGOCIADO', 'ANULADO'];
@@ -21,18 +21,18 @@
   C.COLS_CRED = COLS_CRED;
 
   window.PANTALLAS['cre-creditos'] = (cont, _m, extra) => {
-    let xs = [], B, h = null, tab = 'cuotas', cual = null;
+    let xs = [], B, h = null, tab = 'info', cual = null;
     const T0 = hoy();
     const c0 = () => xs.find((x) => x.id === cual);
     async function hijos(ctx, id) {
       const de = (t, o = 'id', k = 'credito_id', asc = true) => C.leerTodo(() => ctx.sb.from(t).select(t === 'cre_recibos' ? '*, cre_recibo_lineas(cuota_id)' : '*').eq(k, id).order(o, { ascending: asc }).order('id', { ascending: asc })), c = xs.find((x) => x.id === id);
-      const [cuotas, liq, recibos, eventos, docs, gar] = await Promise.all([de('cre_cuotas', 'numero'), de('cre_liquidacion'), de('cre_recibos', 'fecha', 'credito_id', false), de('cre_eventos', 'fecha', 'credito_id', false), C.leerTodo(() => ctx.sb.from('cre_documentos').select('*').eq('asociado_id', c.asociado_id).order('carpeta').order('id')), c.solicitud_id ? de('cre_garantias', 'id', 'solicitud_id') : []]);
-      return { id, cuotas, liq, recibos, eventos, docs, gar };
+      const [cuotas, liq, recibos, eventos, docs, gar, asociado] = await Promise.all([de('cre_cuotas', 'numero'), de('cre_liquidacion'), de('cre_recibos', 'fecha', 'credito_id', false), de('cre_eventos', 'fecha', 'credito_id', false), C.leerTodo(() => ctx.sb.from('cre_documentos').select('*').eq('asociado_id', c.asociado_id).order('carpeta').order('id')), c.solicitud_id ? de('cre_garantias', 'id', 'solicitud_id') : [], dato(ctx.sb.from('cre_asociados').select('id, nombre, foto_ruta').eq('id', c.asociado_id).maybeSingle())]);
+      return { id, cuotas, liq, recibos, eventos, docs, gar, asociado };
     }
     const op = {
       titulo: 'Administrar créditos', icono: 'ti-report-money', grupo: 'Créditos Cooperativa', dos: true, f: { estado: '', cartera: '', sel: Number(extra) || null },
       filtros: () => [`${C.fSel('estado', 'Estado', SIT, { todos: 'Todos los estados' })}${C.fSel('cartera', 'Cartera', [...B.carteras.map((c) => [c.id, c.nombre]), ['0', 'Sin cartera']], { todos: 'Todas' })}${C.fBuscar('Crédito o asociado')}`, C.EXP],
-      cargar: async (ctx) => { [B, xs] = await Promise.all([C.base(ctx), C.deLoc(ctx, 'cre_creditos_resumen', 'codigo')]); h = null; },
+      cargar: async (ctx) => { [B, xs] = await Promise.all([C.base(ctx), C.deLoc(ctx, 'cre_creditos_resumen', 'codigo')]); C.recientes(xs); h = null; },
       pintar: async (ctx, f) => {
         const ys = C.buscar(xs.filter((x) => (!f.estado || x.situacion === f.estado) && (!f.cartera || (f.cartera === '0' ? !x.cartera_id : String(x.cartera_id) === f.cartera))), f.q, 'codigo', 'asociado_nombre'); ctx.vis = ys;
         if (!ys.some((x) => x.id === f.sel)) f.sel = ys[0]?.id ?? null;
@@ -52,11 +52,12 @@
       const c = c0(), ed = ctx.ed, puede = ed && vivo(c) && !c.congelado_en;
       const venc = r2(num(c.vencido)), des = h ? r2(h.liq.filter((l) => l.estado !== 'PENDIENTE').reduce((t, l) => t + num(l.valor), 0)) : 0, my = r2(num(c.mora_pendiente) + num(c.gastos_pendiente));
       const V = (t, k, f) => (h ? window.DR.det.ventana(`${t} · ${c.codigo}`, [['Cuota', 'texto', (q) => String(q.numero)], ['Fecha', 'texto', (q) => dia(q.fecha_pago)], ...k], h.cuotas.filter(f), { abre: (q) => detCuota(c, q) }) : null), pag = (k) => (q) => r2(num(q[k]) - num(q[`pag_${k}`]));
-      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><div><h3>${esc(c.codigo)} · ${esc(c.asociado_nombre)}</h3><small>${esc([C.nombreDe(B.tipos, c.tipo_id), `${num(c.tasa)}% anual`, `${c.cuotas} cuotas`, C.nombreDe(B.carteras, c.cartera_id)].filter(Boolean).join(' · '))}</small></div>${marca(c.situacion)}${c.congelado_en ? `<span class="pc-marca editando">${icono('ti-snowflake')} Congelado ${dia(c.congelado_en)}</span>` : ''}</header>
+      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab">${C.FOTO}<div><h3>${esc(c.codigo)} · ${esc(c.asociado_nombre)}</h3><small>${esc([C.nombreDe(B.tipos, c.tipo_id), `${num(c.tasa)}% anual`, `${c.cuotas} cuotas`, C.nombreDe(B.carteras, c.cartera_id)].filter(Boolean).join(' · '))}</small></div>${marca(c.situacion)}${c.congelado_en ? `<span class="pc-marca editando">${icono('ti-snowflake')} Congelado ${dia(c.congelado_en)}</span>` : ''}</header>
         <div class="ec-kpis">${C.kpi('Autorizado', Q(c.monto))}${C.kpi('Desembolsado', Q(des), '', h ? window.DR.det.ventana(`Desembolsado · ${c.codigo}`, [['Concepto', 'texto', (l) => l.concepto], ['Beneficiario', 'texto', (l) => l.beneficiario], ['Fecha', 'texto', (l) => dia(l.fecha)], ['Valor Q', 'monto', (l) => num(l.valor)]], h.liq.filter((l) => l.estado !== 'PENDIENTE')) : null)}${C.kpi('Capital pendiente', Q(c.capital_pendiente), '', V('Capital pendiente', [['Capital Q', 'monto', pag('capital')]], (q) => pag('capital')(q)))}
           ${C.kpi('Interés vencido', Q(c.interes_vencido), '', V('Interés vencido', [['Interés Q', 'monto', pag('interes')]], (q) => q.fecha_pago <= T0 && pag('interes')(q)))}${C.kpi('Mora y gastos', Q(my), '', V('Mora y gastos', [['Mora Q', 'monto', pag('mora')], ['Gastos Q', 'monto', pag('gastos')]], (q) => pag('mora')(q) + pag('gastos')(q)))}${C.kpi('Para ponerse al día', Q(venc), venc ? 'cre-rojo' : '', V('Para ponerse al día', [['Saldo Q', 'monto', (q) => num(q.saldo)]], (q) => num(q.saldo) > 0 && q.fecha_pago <= T0))}</div>
         ${C.pestanas(TABS, tab)}<section class="cre-tab"></section>
-        <footer class="cre-acc">${puede && tab !== 'documentos' ? `${boton('pagar', 'Operar pago', 'ti-cash', { p: 1 })}${boton('capital', 'Abonar a capital', 'ti-arrow-down-circle')}${boton('ampliar', 'Ampliar cuotas', 'ti-playlist-add')}${boton('mora', 'Mora y gastos', 'ti-percentage')}${boton('exonerar', 'Exonerar', 'ti-discount-off')}${boton('fecha', 'Cambiar fecha', 'ti-calendar-event')}${boton('congelar', 'Congelar', 'ti-snowflake')}` : ''}${ed && c.congelado_en && vivo(c) ? boton('descongelar', 'Descongelar', 'ti-sun', { p: 1 }) : ''}${ed && tab === 'eventos' ? boton('evento', 'Agregar evento', 'ti-plus') : ''}${h && tab === 'documentos' ? C.botonesDocumento(ed) : ''}${boton('estado', 'Estado de cuenta', 'ti-printer')}</footer></div>`;
+        <footer class="cre-acc">${puede && tab !== 'documentos' ? `${boton('pagar', 'Operar pago', 'ti-cash', { p: 1 })}${boton('capital', 'Abonar a capital', 'ti-arrow-down-circle')}${boton('ampliar', 'Ampliar cuotas', 'ti-playlist-add')}${boton('mora', 'Mora y gastos', 'ti-percentage')}${boton('exonerar', 'Exonerar', 'ti-discount-off')}${boton('fecha', 'Cambiar fecha', 'ti-calendar-event')}${boton('congelar', 'Congelar', 'ti-snowflake')}` : ''}${ed && c.congelado_en && vivo(c) ? boton('descongelar', 'Descongelar', 'ti-sun', { p: 1 }) : ''}${ed && h?.asociado && tab === 'info' ? boton('foto', 'Fotografía', 'ti-camera') : ''}${ed && tab === 'eventos' ? boton('evento', 'Agregar evento', 'ti-plus') : ''}${h && tab === 'documentos' ? C.botonesDocumento(ed) : ''}${boton('estado', 'Estado de cuenta', 'ti-printer')}</footer></div>`;
+      C.ponerFoto(ctx, h?.asociado || null);
       const s = ctx.pDet.querySelector('.cre-tab');
       if (!h) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; return; }
       if (tab === 'cuotas') {
@@ -87,7 +88,7 @@
       if (await C.recibo.accion(a, el, ctx, B, h?.recibos, () => refrescar(ctx))) return;
       if (await C.contabilizar(a, el, ctx, () => refrescar(ctx))) return;
       if (a === 'evento') return C.ventanaEvento(B, {}, async (d) => { await dato(ctx.sb.from('cre_eventos').insert({ organizacion_id: c.organizacion_id, localidad_id: c.localidad_id, asociado_id: c.asociado_id, credito_id: c.id, ...d })); h = null; await ctx.pintar(); });
-      if (a.startsWith('doc_')) return C.accionDocumento(a, el, ctx, B, { organizacion_id: c.organizacion_id, localidad_id: c.localidad_id, asociado_id: c.asociado_id, solicitud_id: c.solicitud_id, credito_id: c.id, codigo: c.codigo, docs: h.docs, datos: async () => { const s = c.solicitud_id ? await dato(ctx.sb.from('cre_solicitudes').select('meses_interes').eq('id', c.solicitud_id).maybeSingle()) : null, l = h.liq.filter((x) => /^LÍQUIDO/.test(x.concepto)); return { ...c, meses_interes: s?.meses_interes, plan: h.cuotas, garantias: h.gar, liquido: l.length ? r2(l.reduce((t, x) => t + num(x.valor), 0)) : null }; } }, async () => { h = null; await ctx.pintar(); });
+      if (a.startsWith('doc_')) return C.accionDocumento(a, el, ctx, B, { organizacion_id: c.organizacion_id, localidad_id: c.localidad_id, asociado_id: c.asociado_id, solicitud_id: c.solicitud_id, credito_id: c.id, codigo: c.codigo, docs: h.docs, asociado: h.asociado, datos: async () => { const s = c.solicitud_id ? await dato(ctx.sb.from('cre_solicitudes').select('meses_interes').eq('id', c.solicitud_id).maybeSingle()) : null, l = h.liq.filter((x) => /^LÍQUIDO/.test(x.concepto)); return { ...c, meses_interes: s?.meses_interes, plan: h.cuotas, garantias: h.gar, liquido: l.length ? r2(l.reduce((t, x) => t + num(x.valor), 0)) : null }; } }, async () => { h = null; await ctx.pintar(); });
       if (a === 'ver') return C.abrirDocumento(ctx.sb, h.docs.find((y) => y.id === Number(el.dataset.i)));
       if (a === 'estado') return estadoCuenta(ctx, B, c, h);
       if (a === 'pagar') {

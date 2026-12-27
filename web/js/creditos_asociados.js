@@ -32,7 +32,7 @@
       filtros: (ctx) => [`${C.fSel('estado', 'Estado', ['ACTIVO', 'INACTIVO', 'RETIRADO'], { todos: 'Todos' })}${C.fBuscar()}`, `${ctx.ed ? boton('nuevo', 'Nuevo', 'ti-plus', { p: 1 }) : ''}${C.EXP}`],
       cargar: async (ctx) => {
         [B, xs, geo] = await Promise.all([C.base(ctx), C.deLoc(ctx, 'cre_asociados', 'nombre'), geo || Promise.all([C.leerTodo(() => ctx.sb.from('departamentos').select('id, nombre').order('nombre').order('id')), C.leerTodo(() => ctx.sb.from('municipios').select('id, departamento_id, nombre').order('nombre').order('id'))]).then(([deptos, munis]) => ({ deptos, munis }))]);
-        campos = CAMPOS(B, geo); v = null; sucio = false;
+        C.recientes(xs); campos = CAMPOS(B, geo); v = null; sucio = false;
       },
       pintar: async (ctx, f) => {
         const ys = C.buscar(xs.filter((x) => !f.estado || x.estado === f.estado || x.id === f.sel), f.q, 'codigo', 'nombre', 'documento', 'telefono');
@@ -60,16 +60,17 @@
       const de = (t, o, k = 'asociado_id') => C.leerTodo(() => ctx.sb.from(t).select('*').eq(k, id).order(o, { ascending: o !== 'fecha' }).order('id'));
       const [ben, docs, creditos, cuentas, eventos] = await Promise.all([de('cre_beneficiarios', 'nombre'), de('cre_documentos', 'carpeta'), de('cre_creditos_resumen', 'fecha'), de('aho_cuentas_resumen', 'numero'), de('cre_eventos', 'fecha')]);
       const a = xs.find((x) => x.id === id);
-      if (a?.foto_ruta) { const r = await ctx.sb.storage.from(BUCKET).createSignedUrl(a.foto_ruta, 3600); foto = r.data?.signedUrl || null; }
+      foto = await C.fotoUrl(ctx, a?.foto_ruta).catch(() => null);
       return { ben, docs, creditos, cuentas, eventos };
     }
     function detalle(ctx) {
       const h = hijos, ed = ctx.ed;
-      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab"><span class="cre-foto">${foto ? `<img src="${esc(foto)}" alt="Fotografía">` : icono('ti-user')}</span><div><h3>${v.id ? `${esc(v.codigo)} · ${esc(v.nombre)}` : 'Nuevo asociado'}</h3><small>${v.id ? [C.nombreDe(B.listas, v.profesion_id), v.fecha_nacimiento ? `${edad(v.fecha_nacimiento)} años` : '', v.telefono].filter(Boolean).map(esc).join(' · ') : 'El código se asigna al guardar'}</small></div>${v.id ? marca(v.estado) : ''}</header>
+      ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab">${C.FOTO}<div><h3>${v.id ? `${esc(v.codigo)} · ${esc(v.nombre)}` : 'Nuevo asociado'}</h3><small>${v.id ? [C.nombreDe(B.listas, v.profesion_id), v.fecha_nacimiento ? `${edad(v.fecha_nacimiento)} años` : '', v.telefono].filter(Boolean).map(esc).join(' · ') : 'El código se asigna al guardar'}</small></div>${v.id ? marca(v.estado) : ''}</header>
         ${C.pestanas(TABS, tab)}<section class="cre-tab"></section>
         <footer class="cre-acc">${ed && campos[tab] ? boton('guardar', 'Guardar', 'ti-device-floppy', { p: 1 }) : ''}${tab === 'referencias' && ed ? boton('ref', 'Agregar referencia', 'ti-plus') : ''}${tab === 'patrimonio' && ed ? boton('pat', 'Agregar bien o deuda', 'ti-plus') : ''}${tab === 'beneficiarios' && ed ? boton('ben', 'Agregar beneficiario', 'ti-plus') : ''}
           ${tab === 'documentos' && ed ? `<label class="boton secundario-sm cre-subir">${icono('ti-upload')} Agregar documento<input type="file" name="archivo" data-que="doc" accept="application/pdf,image/*"></label>` : ''}${tab === 'eventos' && ed ? boton('evento', 'Agregar evento', 'ti-plus') : ''}
-          ${v.id ? `${ed && tab === 'general' ? `<label class="boton secundario-sm cre-subir">${icono('ti-camera')} Fotografía<input type="file" name="archivo" data-que="foto" accept="image/*"></label>` : ''}${ed ? boton('inicial', 'Pago inicial', 'ti-cash') : ''}${boton('ficha', 'Ficha de ingreso', 'ti-printer')}${boton('ive', 'Datos para IVE', 'ti-file-description')}${ed && tab === 'general' ? boton('eliminar', 'Eliminar', 'ti-trash', { cls: 'cre-peligro' }) : ''}` : boton('cancelar', 'Cancelar', 'ti-x')}</footer></div>`;
+          ${v.id ? `${ed && tab === 'general' ? boton('foto', 'Fotografía', 'ti-camera') : ''}${ed ? boton('inicial', 'Pago inicial', 'ti-cash') : ''}${boton('ficha', 'Ficha de ingreso', 'ti-printer')}${boton('ive', 'Datos para IVE', 'ti-file-description')}${ed && tab === 'general' ? boton('eliminar', 'Eliminar', 'ti-trash', { cls: 'cre-peligro' }) : ''}` : boton('cancelar', 'Cancelar', 'ti-x')}</footer></div>`;
+      const w = v; C.ponerFoto(ctx, w.id ? w : null, async (ruta) => { const x = xs.find((y) => y.id === w.id); if (x) x.foto_ruta = ruta; if (v?.id === w.id) { v.foto_ruta = ruta; foto = await C.fotoUrl(ctx, ruta).catch(() => null); } });
       const c = ctx.pDet.querySelector('.cre-tab');
       if (campos[tab]) { c.innerHTML = C.formulario(campos[tab], v, ed); return; }
       if (!h) { c.innerHTML = '<p class="tk-vacio">Cargando…</p>'; return; }
@@ -96,7 +97,7 @@
       d.ficha = ficha;
       const r = await dato(v.id ? ctx.sb.from('cre_asociados').update(d).eq('id', v.id).select().single() : ctx.sb.from('cre_asociados').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, codigo: '', ...d }).select().single()).catch((e) => { if (/cre_asociados_documento/.test(e.message)) throw new Error('Ya hay un asociado con ese número de documento'); throw e; });
       const nuevo = !v.id; sucio = false;
-      if (nuevo) { xs.push(r); xs.sort((a, b) => a.nombre.localeCompare(b.nombre)); } else xs[xs.findIndex((x) => x.id === r.id)] = r;
+      if (nuevo) { xs.unshift(r); } else xs[xs.findIndex((x) => x.id === r.id)] = r;
       const h = hijos; ctx.f.sel = r.id; v = abrirFicha(r); hijos = nuevo ? null : h;
       if (!silencio) aviso(nuevo ? `Asociado ${r.codigo} registrado` : 'Cambios guardados');
       await ctx.pintar(); return true;
@@ -106,15 +107,6 @@
       if (a.size > 15 * 1048576) return aviso('El archivo pasa de 15 MB'); if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(a.type)) return aviso('Solo se aceptan PDF e imágenes JPG, PNG o WEBP');
       const ruta = `${v.organizacion_id}/${v.localidad_id}/${v.id}/${crypto.randomUUID()}.${a.type === 'application/pdf' ? 'pdf' : a.type.split('/')[1].replace('jpeg', 'jpg')}`;
       const almacen = ctx.sb.storage.from(BUCKET), id = v.id;
-      if (el.dataset.que === 'foto') {
-        if (a.type === 'application/pdf') return aviso('La fotografía debe ser una imagen');
-        try {
-          const u = await almacen.upload(ruta, a, { contentType: a.type }); if (u.error) throw u.error; const antes = v.foto_ruta;
-          await dato(ctx.sb.from('cre_asociados').update({ foto_ruta: ruta }).eq('id', id)); if (antes) await almacen.remove([antes]);
-          xs.find((x) => x.id === id).foto_ruta = ruta; if (v?.id === id) v.foto_ruta = ruta; hijos = null; aviso('Fotografía guardada'); await ctx.pintar();
-        } catch (e) { aviso(C.texto(e)); }
-        return;
-      }
       C.ventana({ titulo: 'Agregar documento', sub: a.name, valor: { carpeta: 'COOPERATIVA', nombre: a.name.replace(/\.[^.]+$/, '') }, campos: [{ k: 'carpeta', t: 'Carpeta', tipo: 'sel', op: ['COOPERATIVA', 'FINANCIERA', 'CONFIDENCIAL'], req: true, ancho: 2 }, { k: 'papeleria', t: 'Tipo de papelería', tipo: 'sel', op: B.nombres('PAPELERÍA'), ancho: 2 }, { k: 'nombre', t: 'Nombre del documento', req: true, ancho: 4 }],
         guardar: async (d) => {
           const u = await almacen.upload(ruta, a, { contentType: a.type }); if (u.error) throw u.error;
@@ -143,7 +135,7 @@
         if (!confirm('¿Quitar el registro? No se puede deshacer.')) return; const i = Number(el.dataset.i), q = el.dataset.que;
         if (q === 'ref' || q === 'pat') { const k = q === 'ref' ? 'referencias' : 'patrimonio'; v.ficha = { ...v.ficha, [k]: v.ficha[k].filter((_, j) => j !== i) }; return guardar(ctx, true); }
         if (q === 'ben') await dato(sb.from('cre_beneficiarios').delete().eq('id', i));
-        if (q === 'doc') { const x = hijos.docs.find((y) => y.id === i); await dato(sb.from('cre_documentos').delete().eq('id', i)); await sb.storage.from(BUCKET).remove([x.ruta]); }
+        if (q === 'doc') { const x = hijos.docs.find((y) => y.id === i); await dato(sb.from('cre_documentos').delete().eq('id', i)); await C.quitarArchivo(sb, x.ruta); }
         hijos = null; return ctx.pintar();
       }
     }

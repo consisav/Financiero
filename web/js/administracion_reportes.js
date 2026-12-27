@@ -164,7 +164,7 @@
       const linea = (md, nivel) => {
         const suyas = ops.filter((x) => x.modulo_id === md.id);
         filas.push({ nivel, inactivo: !md.activo, c: [md.siglas, `${nivel === 2 ? '↳ ' : ''}${md.descripcion}`, nivel === 1 ? 'Módulo' : 'Sub módulo', '', '', suyas.length, md.activo ? 'Activo' : 'Inactivo'] });
-        suyas.forEach((x) => filas.push({ nivel: 3, inactivo: !x.activo, c: ['', x.nombre, GRUPO[x.grupo] || x.grupo, x.subgrupo || '', x.clave, conAcceso(x.id), x.activo ? 'Activa' : 'Inactiva'] }));
+        suyas.forEach((x) => filas.push({ nivel: 3, inactivo: !x.activo, c: ['', x.nombre, md.siglas === 'CRE' && x.grupo === 'mantenimientos' ? 'Operaciones' : GRUPO[x.grupo] || x.grupo, x.subgrupo || '', x.clave, conAcceso(x.id), x.activo ? 'Activa' : 'Inactiva'] }));
       };
       mods.filter((x) => !x.modulo_mayor_id).forEach((md) => { linea(md, 1); mods.filter((s) => s.modulo_mayor_id === md.id).forEach((s) => linea(s, 2)); });
       return { columnas: [{ t: 'Siglas', fuerte: true }, { t: 'Módulo / opción' }, { t: 'Grupo' }, { t: 'Subgrupo' }, { t: 'Clave' }, { t: 'Opciones · usuarios con acceso', num: true }, { t: 'Estado' }],
@@ -193,7 +193,7 @@
         if ((p.org || p.loc) && !asig.length) return;
         filas.push({ grupo: `${rol.codigo} · ${rol.nombre}${rol.acceso_total ? ' · ACCESO TOTAL' : ''}${rol.activo ? '' : ' · INACTIVO'} · ${asig.length} usuario(s) · ${rol.acceso_total ? 'todas las' : acc.length} opción(es)` });
         asig.forEach((a) => { const u = usr.get(a.perfil_id); asignados++; const lc = locs.find((l) => l.id === u.localidad_id); filas.push({ nivel: 1, c: ['Usuario', u.usuario || '', u.nombre || '', `${orgs.find((x) => x.id === u.organizacion_id)?.codigo || ''} ${lc ? `· ${lc.codigo}` : ''}`, fmt.fechaDia(a.fecha_inicio), fmt.fechaDia(a.fecha_fin), a.estado, '', '', '', '', ''] }); });
-        if (!rol.acceso_total) acc.forEach((x) => { const op = (o.data || []).find((y) => y.id === x.opcion_id); if (!op) return; filas.push({ nivel: 3, c: ['Opción', (m.data || []).find((y) => y.id === op.modulo_id)?.siglas || '', op.nombre, [GRUPO[op.grupo] || op.grupo, op.subgrupo].filter(Boolean).join(' › '), '', '', '', si(x.ver), si(x.crear), si(x.modificar), si(x.anular), si(x.imprimir)] }); });
+        if (!rol.acceso_total) acc.forEach((x) => { const op = (o.data || []).find((y) => y.id === x.opcion_id); if (!op) return; filas.push({ nivel: 3, c: ['Opción', (m.data || []).find((y) => y.id === op.modulo_id)?.siglas || '', op.nombre, [/^cre-|^aho-/.test(op.clave) && op.grupo === 'mantenimientos' ? 'Operaciones' : GRUPO[op.grupo] || op.grupo, op.subgrupo].filter(Boolean).join(' › '), '', '', '', si(x.ver), si(x.crear), si(x.modificar), si(x.anular), si(x.imprimir)] }); });
       });
       return { agrupaPor: 'Rol', columnas: [{ t: 'Tipo' }, { t: 'Usuario / módulo', fuerte: true }, { t: 'Nombre / opción' }, { t: 'Org. · loc. / grupo' }, { t: 'Inicio' }, { t: 'Fin' }, { t: 'Estado' }, { t: 'Ver', chk: true }, { t: 'Crear', chk: true }, { t: 'Modificar', chk: true }, { t: 'Anular', chk: true }, { t: 'Imprimir', chk: true }],
         filas, resumen: [['Roles', filas.filter((f) => f.grupo).length], ['Asignaciones', asignados]] };

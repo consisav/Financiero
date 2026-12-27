@@ -16,7 +16,7 @@
     const faltan = B.nombres('PAPELERÍA').filter((p) => p !== 'OTROS' && !hay.has(p)).map((p) => ({ id: `f-${p}`, falta: true, papeleria: p, carpeta: carpetaDe(p) }));
     C.tabla(caja, [['Papelería', 'texto', (x) => x.papeleria], ['Documento', 'texto', (x) => x.nombre, (x) => (x.falta ? C.marca('PENDIENTE') : esc(x.nombre))], ['Crédito', 'texto', (x) => (x.falta ? '' : s.codigos?.get(x.credito_id) || (x.solicitud_id ? 'ESTA SOLICITUD' : 'EXPEDIENTE'))], ['Carpeta', 'texto', (x) => x.carpeta], ['Agregado', 'texto', (x) => (x.falta ? '' : dia(String(x.creado_en).slice(0, 10)))], ['Por', 'texto', (x) => x.creado_por_nombre],
       ['', 'texto', () => '', (x) => (x.falta ? (s.ed ? `<button type="button" class="icono-boton" data-a="doc_subir" data-p="${esc(x.papeleria)}" aria-label="Agregar ${esc(x.papeleria)}" title="Agregar">${icono('ti-upload')}</button>` : '')
-        : `<button type="button" class="icono-boton" data-a="doc_ver" data-i="${x.id}" aria-label="Abrir" title="Abrir">${icono('ti-eye')}</button>${s.ed ? `<button type="button" class="icono-boton rp-peligro" data-a="doc_quitar" data-i="${x.id}" aria-label="Quitar" title="Quitar">${icono('ti-trash')}</button>` : ''}`)]],
+        : `<button type="button" class="icono-boton" data-a="doc_ver" data-i="${x.id}" aria-label="Abrir" title="Abrir">${icono('ti-eye')}</button>${s.ed && /^image\//.test(x.tipo || '') ? `<button type="button" class="icono-boton" data-a="doc_foto" data-i="${x.id}" aria-label="Usar como fotografía del asociado" title="Usar como fotografía del asociado">${icono('ti-user-square')}</button>` : ''}${s.ed ? `<button type="button" class="icono-boton rp-peligro" data-a="doc_quitar" data-i="${x.id}" aria-label="Quitar" title="Quitar">${icono('ti-trash')}</button>` : ''}`)]],
     [...docs, ...faltan], { vacio: 'Sin documentos.' });
   };
   C.botonesDocumento = (ed) => `${ed ? boton('doc_subir', 'Agregar documento', 'ti-upload') : ''}${boton('doc_generar', 'Generar documento', 'ti-file-text')}${ed ? boton('doc_plantillas', 'Plantillas', 'ti-template') : ''}`;
@@ -142,10 +142,14 @@
     if (!a.startsWith('doc_')) return false;
     const x = s.docs?.find((y) => y.id === Number(el.dataset.i));
     if (a === 'doc_ver') await C.abrirDocumento(ctx.sb, x);
+    if (a === 'doc_foto' && s.asociado && confirm(`¿Usar «${x.nombre}» como fotografía de ${s.asociado.nombre}?`)) {
+      const { data, error } = await ctx.sb.storage.from(BUCKET).download(x.ruta); if (error) throw error;
+      const b = await C.reducir(data); if (!b) throw new Error('No se pudo leer la imagen'); await C.guardarFoto(ctx, s.asociado, b); aviso('Fotografía guardada'); await listo();
+    }
     if (a === 'doc_subir') elegir(ctx, B, s, el.dataset.p, listo);
     if (a === 'doc_generar') await generar(ctx, B, s);
     if (a === 'doc_plantillas') await plantillas(ctx, B);
-    if (a === 'doc_quitar' && confirm(`¿Quitar «${x.nombre}»? No se puede deshacer.`)) { await dato(ctx.sb.from('cre_documentos').delete().eq('id', x.id)); await ctx.sb.storage.from(BUCKET).remove([x.ruta]); aviso('Documento quitado'); await listo(); }
+    if (a === 'doc_quitar' && confirm(`¿Quitar «${x.nombre}»? No se puede deshacer.`)) { await dato(ctx.sb.from('cre_documentos').delete().eq('id', x.id)); await C.quitarArchivo(ctx.sb, x.ruta); aviso('Documento quitado'); await listo(); }
     return true;
   };
 })();

@@ -9147,5 +9147,10 @@
  "El crédito está congelado: descongélalo en Administrar créditos para operarlo.": "Der Kredit ist eingefroren: Zum Buchen unter Kredite verwalten freigeben.",
  "Sin documentos. Agrega la boleta de depósito, el cheque o la transferencia que respalda este recibo.": "Keine Dokumente. Fügen Sie den Einzahlungsbeleg, Scheck oder die Überweisung zu diesem Beleg hinzu.",
  "Marca varias para pagarlas en un solo recibo": "Mehrere auswählen, um sie mit einem Beleg zu zahlen",
- "Pago de cuotas, abonos a capital y otros pagos: se ubica en la cuota, sugiere lo pendiente y muestra los recibos de cada cuota.": "Raten-, Tilgungs- und andere Zahlungen: springt zur fälligen Rate, schlägt den offenen Betrag vor und zeigt die Belege jeder Rate."
+ "Pago de cuotas, abonos a capital y otros pagos: se ubica en la cuota, sugiere lo pendiente y muestra los recibos de cada cuota.": "Raten-, Tilgungs- und andere Zahlungen: springt zur fälligen Rate, schlägt den offenen Betrag vor und zeigt die Belege jeder Rate.",
+ "Cargar fotografía": "Foto hochladen",
+ "Cambiar fotografía": "Foto ändern",
+ "Ver fotografía": "Foto ansehen",
+ "Fotografía del asociado": "Foto des Mitglieds",
+ "Usar como fotografía del asociado": "Als Mitgliedsfoto verwenden"
 }

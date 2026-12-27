@@ -178,10 +178,62 @@
     const op = (xs, id) => xs.filter((x) => x.activo || x.id === id).map((x) => [x.id, x.nombre]);
     return { listas, tipos, amort, dims, carteras, terceros, par: par || {}, bancarias: bancarias.filter((b) => b.activo !== false), op, lista: (l, id) => op(listas.filter((x) => x.lista === l), id), nombres: (l) => listas.filter((x) => x.lista === l && x.activo).map((x) => x.nombre), n: (id) => nombreDe(listas, id) };
   }
-  const asociados = (ctx) => deLoc(ctx, 'cre_asociados', 'nombre', 'id, codigo, nombre, documento, telefono, estado');
+  const asociados = (ctx) => deLoc(ctx, 'cre_asociados', 'nombre', 'id, codigo, nombre, documento, telefono, estado, foto_ruta');
+  // El último registro creado va primero.
+  const recientes = (xs) => xs.sort((a, b) => String(b.creado_en || '').localeCompare(String(a.creado_en || '')) || b.id - a.id);
   const opAsociados = (xs) => xs.filter((a) => a.estado === 'ACTIVO').map((a) => [a.id, `${a.codigo} · ${a.nombre}`]);
   const plano = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
   const buscar = (xs, t, ...ks) => { const p = plano(t).split(/\s+/).filter(Boolean); return p.length ? xs.filter((x) => { const s = plano(ks.map((k) => x[k] ?? '').join(' ')); return p.every((y) => s.includes(y)); }) : xs; };
+
+  // ---------------- Fotografía del asociado ----------------
+  // Es una sola por asociado: la misma se ve y se cambia en su ficha, en sus solicitudes y en sus créditos.
+  const FOTOS = 'creditos', urls = new Map();
+  async function fotoUrl(ctx, ruta) {
+    if (!ruta) return null;
+    if (!(urls.get(ruta)?.hasta > Date.now())) { const { data } = await ctx.sb.storage.from(FOTOS).createSignedUrl(ruta, 3600); if (!data?.signedUrl) return null; urls.set(ruta, { url: data.signedUrl, hasta: Date.now() + 3e6 }); }
+    return urls.get(ruta).url;
+  }
+  // Borra un archivo del depósito solo si ya nadie lo usa: lo migrado puede estar en varios registros.
+  async function quitarArchivo(sb, ruta) {
+    if (!ruta) return;
+    const [d, a] = await Promise.all(['ruta', 'foto_ruta'].map((c, i) => dato(sb.from(i ? 'cre_asociados' : 'cre_documentos').select('id').eq(c, ruta).limit(1))));
+    if (!d.length && !a.length) await sb.storage.from(FOTOS).remove([ruta]);
+  }
+  // Las fotos del celular pesan varios MB: se guardan de 1200 px como máximo.
+  async function reducir(f) {
+    try {
+      const b = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1200 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+      c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
+      return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.88));
+    } catch { return null; }
+  }
+  async function guardarFoto(ctx, a, blob) {
+    const al = ctx.sb.storage.from(FOTOS), ruta = `${ctx.sel.org}/${ctx.sel.loc}/${a.id}/${crypto.randomUUID()}.jpg`, antes = a.foto_ruta;
+    const u = await al.upload(ruta, blob, { contentType: 'image/jpeg' }); if (u.error) throw u.error;
+    try { await dato(ctx.sb.from('cre_asociados').update({ foto_ruta: ruta }).eq('id', a.id).select('id').single()); } catch (e) { await al.remove([ruta]); throw e; }
+    a.foto_ruta = ruta; await quitarArchivo(ctx.sb, antes).catch(() => {}); // la anterior sobrante no impide guardar la nueva
+  }
+  const FOTO = '<span class="cre-foto-m"></span>';
+  const verFoto = (url, nombre) => ventana({ titulo: 'Fotografía del asociado', sub: nombre || '', html: () => `<img class="cre-foto-g" src="${esc(url)}" alt="Fotografía de ${esc(nombre || '')}">` });
+  // Llena el recuadro FOTO del encabezado. a: { id, nombre, foto_ruta }; cambio(ruta) avisa que se cargó otra.
+  async function ponerFoto(ctx, a, cambio) {
+    const s = ctx.pDet.querySelector('.cre-foto-m'); if (!s) return;
+    const dibujar = (url, carga) => {
+      const sube = ctx.ed && a?.id && !carga;
+      s.innerHTML = `${url ? `<button type="button" class="cre-foto" title="Ver fotografía" aria-label="Ver fotografía"><img src="${esc(url)}" alt=""></button>` : `<span class="cre-foto">${icono(carga ? 'ti-loader-2' : 'ti-user')}</span>`}${sube ? `<label class="cre-foto-s" title="${url ? 'Cambiar fotografía' : 'Cargar fotografía'}">${icono('ti-camera')}<input type="file" accept="image/*" aria-label="${url ? 'Cambiar fotografía' : 'Cargar fotografía'}"></label>` : ''}`;
+      s.querySelector('button')?.addEventListener('click', (e) => { e.stopPropagation(); verFoto(url, a.nombre); });
+      s.querySelector('img')?.addEventListener('error', () => { urls.delete(a.foto_ruta); if (s.isConnected) dibujar(null); }, { once: true });
+      s.querySelector('input')?.addEventListener('change', async (e) => {
+        e.stopPropagation(); const f = e.target.files?.[0]; if (!f) return;
+        if (!/^image\//.test(f.type)) return aviso('La fotografía debe ser una imagen');
+        dibujar(null, true);
+        try { const b = await reducir(f); if (!b) throw new Error('No se pudo leer la imagen: usa JPG, PNG o WEBP'); await guardarFoto(ctx, a, b); aviso('Fotografía guardada'); cambio?.(a.foto_ruta); } catch (x) { aviso(texto(x)); }
+        const u = await fotoUrl(ctx, a.foto_ruta).catch(() => null); if (s.isConnected) dibujar(u);
+      });
+    };
+    const c = urls.get(a?.foto_ruta), ya = c?.hasta > Date.now() ? c.url : null; dibujar(ya);
+    if (a?.foto_ruta && !ya) { const u = await fotoUrl(ctx, a.foto_ruta).catch(() => null); if (u && s.isConnected) dibujar(u); }
+  }
 
   // ---------------- Pantalla ----------------
   // op: { titulo, icono, grupo, dos (lista + detalle), cargar(ctx, f), filtros(ctx, f) → [html, botones], pintar(ctx, f), accion(a, el, ctx, f), cambio(e, ctx, f), clic(e, ctx, f) }
@@ -218,6 +270,7 @@
     });
     cont.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-a]');
+      if (b?.dataset.a === 'foto') return ctx.pDet.querySelector('.cre-foto-m input')?.click();
       if (b && !b.disabled) {
         b.disabled = true;
         try { await op.accion?.(b.dataset.a, b, ctx, f); } catch (x) { aviso(texto(x)); }
@@ -237,7 +290,7 @@
   const datos = (xs) => `<dl class="cre-datos">${xs.filter(Boolean).map(([t, v]) => `<div><dt>${t}</dt><dd>${v == null || v === '' ? '—' : esc(String(v))}</dd></div>`).join('')}</dl>`;
 
   window.CRE = { esc, fmt, imprimir, num, r2, leerTodo, aviso, err, kpi, hoy, empresaDe, Q, edita, texto, dato, rpc, nombreDe, icono, boton, EXP, marca, sumaMeses, sumaDias, diasEntre, paginado, tabla, lista, exportar, totales, campo, formulario, tomar, revisar, ventana, cerrar,
-    camposPago, formas, deLoc, base, asociados, opAsociados, buscar, pantalla, fSel, fFecha, fBuscar, pestanas, datos, movil };
+    recientes, FOTO, ponerFoto, fotoUrl, guardarFoto, reducir, quitarArchivo, camposPago, formas, deLoc, base, asociados, opAsociados, buscar, pantalla, fSel, fFecha, fBuscar, pestanas, datos, movil };
 
   // ---------------- Catálogos ----------------
   const grilla = window.NOM.grilla, sig = (f) => Math.max(0, ...f.map((x) => Number(x.codigo) || 0)) + 1;
