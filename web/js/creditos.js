@@ -18,7 +18,7 @@
   const icono = (i) => `<i class="ti ${i}" aria-hidden="true"></i>`;
   const boton = (a, t, i, { p, dis, cls = '' } = {}) => `<button type="button" class="boton ${p ? 'primario-sm' : 'secundario-sm'} ${cls}" data-a="${a}" ${dis ? 'disabled' : ''}>${icono(i)} ${t}</button>`;
   const EXP = `${boton('pdf', 'PDF', 'ti-file-type-pdf')}${boton('excel', 'Excel', 'ti-file-spreadsheet')}`;
-  const MARCA = { GENERADA: 'aprobada', ANULADA: 'anulada', REVERTIDA: 'anulada', 'EN PARTIDA GLOBAL': 'aprobada', ACTIVO: 'aprobada', ACTIVA: 'aprobada', VIGENTE: 'aprobada', PAGADA: 'aprobada', PAGADO: 'aprobada', OPERADO: 'aprobada', AUTORIZADO: 'aprobada', MOROSO: 'pendiente', VENCIDA: 'pendiente', PENDIENTE: 'consulta', INGRESADO: 'consulta', PROYECTADO: 'consulta',
+  const MARCA = { GENERADA: 'aprobada', ANULADA: 'anulada', REVERTIDA: 'anulada', 'EN PARTIDA GLOBAL': 'aprobada', ACTIVO: 'aprobada', ACTIVA: 'aprobada', VIGENTE: 'aprobada', ALQUILADA: 'aprobada', FACTURADA: 'aprobada', 'EN GARANTÍA': 'editando', MANTENIMIENTO: 'pendiente', 'POR VENCER': 'pendiente', VENCIDO: 'anulada', VENDIDA: 'anulada', INACTIVA: 'anulada', INACTIVO: 'anulada', PAGADA: 'aprobada', PAGADO: 'aprobada', OPERADO: 'aprobada', AUTORIZADO: 'aprobada', MOROSO: 'pendiente', VENCIDA: 'pendiente', PENDIENTE: 'consulta', INGRESADO: 'consulta', PROYECTADO: 'consulta',
     'JURÍDICO': 'anulada', ANULADO: 'anulada', RECHAZADO: 'anulada', PENALIZADO: 'anulada', RETIRADO: 'anulada', FINALIZADO: 'editando', RENEGOCIADO: 'editando', RETENIDO: 'editando' };
   const marca = (e) => `<span class="pc-marca ${MARCA[e] || 'consulta'}">${esc(e || '')}</span>`;
   const movil = () => matchMedia('(max-width: 900px)').matches;
@@ -353,7 +353,7 @@
       } });
   };
   const USO = { 'CARTERA DE CRÉDITOS': 'Capital prestado y recuperado', 'INTERESES GANADOS': 'Interés de las cuotas', MORA: 'Mora cobrada', 'GASTOS ADMINISTRATIVOS': 'Gastos administrativos cobrados', 'OTROS COBROS': 'Otros cobros de las cuotas y recibos', APORTACIONES: 'Aportaciones de los asociados', AHORROS: 'Depósitos y retiros de ahorro', 'AHORROS A PLAZO': 'Cuentas a plazo fijo; vacía usa la de Ahorros',
-    'CUOTA DE INGRESO': 'Cuota de ingreso de asociados', 'INTERESES PAGADOS': 'Intereses pagados a certificados', PENALIZACIONES: 'Penalizaciones por retiro anticipado', CAJA: 'Lo recibido o pagado en efectivo', BANCO: 'Si la cuenta bancaria no tiene su cuenta contable', 'DESEMBOLSOS POR PAGAR': 'Líquido, comisión y honorarios aún no pagados', COMPENSACIONES: 'Descuentos hechos en el desembolso' };
+    'CUOTA DE INGRESO': 'Cuota de ingreso de asociados', 'INTERESES PAGADOS': 'Intereses pagados a certificados', PENALIZACIONES: 'Penalizaciones por retiro anticipado', CAJA: 'Lo recibido o pagado en efectivo', BANCO: 'Si la cuenta bancaria no tiene su cuenta contable', 'DESEMBOLSOS POR PAGAR': 'Líquido, comisión y honorarios aún no pagados', COMPENSACIONES: 'Descuentos hechos en el desembolso', 'RENTAS POR COBRAR': 'Lo facturado a los inquilinos de las propiedades', 'RENTAS GANADAS': 'Renta, mantenimiento y servicios de las propiedades', 'DEPÓSITOS DE INQUILINOS': 'Depósitos en garantía recibidos', 'IVA DE RENTAS': 'IVA de los contratos que lo incluyen' };
   window.PANTALLAS['cre-cuentas'] = (cont) => {
     let filas = [], ctas = [];
     pantalla(cont, { titulo: 'Cuentas contables', icono: 'ti-list-numbers', grupo: 'Créditos Cooperativa', filtros: (ctx) => ['', ctx.ed ? BASE.replace('data-accion', 'data-a') : ''],

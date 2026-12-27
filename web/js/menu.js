@@ -1009,7 +1009,9 @@ window.MODULOS = [
       { id: 'ahorros', nombre: 'Ahorros', icono: 'ti-pig-money' },
       window.GRUPOS.find((g) => g.id === 'procesos'),
       { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
-      ...window.GRUPOS.filter((g) => ['reportes', 'ayuda'].includes(g.id))
+      window.GRUPOS.find((g) => g.id === 'reportes'),
+      { id: 'propiedades', nombre: 'Gestión de Propiedades', icono: 'ti-building-estate' },
+      window.GRUPOS.find((g) => g.id === 'ayuda')
     ],
     subgrupos: {
       catalogos: [
@@ -1094,6 +1096,25 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Ahorros', icono: 'ti-pig-money', pantallas: [
           { id: 'aho-reportes', nombre: 'Reportes de ahorros', icono: 'ti-report-analytics', descripcion: 'Plazos fijos, intereses pagados y pendientes, cuentas y movimientos.' }
+        ] }
+      ],
+      propiedades: [
+        { subgrupo: 'Registros', icono: 'ti-edit', pantallas: [
+          { id: 'prop-asociados', nombre: 'Asociados propietarios', icono: 'ti-user-shield', descripcion: 'Propiedades, contratos y facturación de cada asociado propietario.' },
+          { id: 'prop-inquilinos', nombre: 'Inquilinos', icono: 'ti-users', descripcion: 'Datos del inquilino con sus contratos, facturación, recibos y saldo.' },
+          { id: 'prop-propiedades', nombre: 'Propiedades', icono: 'ti-building-estate', destacado: true, descripcion: 'Dirección, propietario, datos registrales, estado e inquilino actual.' },
+          { id: 'prop-contratos', nombre: 'Contratos de arrendamiento', icono: 'ti-file-text', destacado: true, descripcion: 'Renta, vigencia, depósito en garantía, renovación, cobros y contabilización.' }
+        ] },
+        { subgrupo: 'Operaciones', icono: 'ti-briefcase', pantallas: [
+          { id: 'prop-facturacion', nombre: 'Facturación', icono: 'ti-file-invoice', destacado: true, descripcion: 'Rentas, mantenimiento, servicios, mora y depósitos facturados, con su saldo.' },
+          { id: 'prop-cobros', nombre: 'Cobros y recibos', icono: 'ti-receipt', descripcion: 'Recibos de los inquilinos y devoluciones de depósito en garantía.' }
+        ] },
+        { subgrupo: 'Procesos', icono: 'ti-settings-automation', pantallas: [
+          { id: 'prop-facturar-mes', nombre: 'Facturar rentas del mes', icono: 'ti-calendar-dollar', descripcion: 'Factura de una vez las rentas de todos los contratos vigentes.' },
+          { id: 'prop-mora', nombre: 'Mora de rentas', icono: 'ti-percentage', descripcion: 'Carga la mora de los documentos vencidos según cada contrato.' }
+        ] },
+        { subgrupo: 'Reportes', icono: 'ti-chart-bar', pantallas: [
+          { id: 'prop-reportes', nombre: 'Reportes de propiedades', icono: 'ti-report-analytics', descripcion: 'Ocupación, contratos por vencer, rentas, cobros, antigüedad de saldos y rendimiento.' }
         ] }
       ]
     },
