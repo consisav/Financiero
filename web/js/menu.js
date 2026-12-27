@@ -957,7 +957,8 @@ window.MODULOS = [
           { id: 'dr-mensajes', nombre: 'Mensajes a pilotos', icono: 'ti-message-exclamation', destacado: true, descripcion: 'Envía un mensaje de emergencia que aparece en el celular del piloto sobre lo que esté haciendo, y muestra si llegó, si lo leyó y qué contestó.' },
           { id: 'dr-mensajes-pilotos', nombre: 'Mensajes de Pilotos', icono: 'ti-message-2-up', descripcion: 'El piloto escribe o dicta un mensaje y elige a quién le llega: todos los pilotos, la oficina administrativa o un cliente. La oficina los atiende y responde.' },
           { id: 'dr-pod', nombre: 'Pruebas de entrega', icono: 'ti-signature', descripcion: 'Firma, fotografía, códigos escaneados y hora exacta de llegada y salida de cada entrega, con su comprobante en PDF.', separador: true },
-          { id: 'dr-bitacora', nombre: 'Bitácora de incidencias', icono: 'ti-notebook', descripcion: 'Lo que reporta el piloto, la oficina y el sistema durante los viajes, con su gravedad, lugar y seguimiento.' }
+          { id: 'dr-bitacora', nombre: 'Bitácora de incidencias', icono: 'ti-notebook', descripcion: 'Lo que reporta el piloto, la oficina y el sistema durante los viajes, con su gravedad, lugar y seguimiento.', separador: true },
+          { id: 'dr-gastos', nombre: 'Reporte de Gastos', icono: 'ti-receipt', destacado: true, descripcion: 'Combustible, peajes, viáticos y demás gastos de las rutas con su factura o recibo; los logísticos y la depreciación se obtienen solos y cada gasto genera su póliza.' }
         ] }
       ],
       procesos: [

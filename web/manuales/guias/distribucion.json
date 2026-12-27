@@ -2751,6 +2751,46 @@
    }
   ]
  },
+ "dr-gastos": {
+  "puntos": [
+   "Reúne los gastos de las rutas de {empresa} en cuatro paletas: «Manuales», «Logísticos», «Depreciaciones» y «Contabilización».",
+   "Los logísticos se registran solos al cerrar cada viaje: combustible y viáticos del cierre y peajes según el GPS, menos lo que ya se registró a mano para ese viaje.",
+   "Cada gasto aprobado genera su póliza; si se modifica, la póliza se actualiza, y si se anula, se anula."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Reporte de Gastos y elige las fechas.",
+   "La primera vez, revisa en «Contabilización» la cuenta de cada gasto y de cada forma de pago: el sistema propone las que encuentra en el catálogo.",
+   "Presiona «Nuevo gasto», elige el tipo de gasto y el viaje (el vehículo y el piloto se llenan solos) y escribe el documento y el total; el IVA de la factura se calcula solo.",
+   "Presiona «Adjuntar» para subir la factura, el recibo o la boleta (PDF o foto) y luego «Guardar».",
+   "En «Depreciaciones» enlaza cada activo fijo con su vehículo de ruta para ver su placa."
+  ],
+  "nota": "Los gastos que registra un piloto quedan «Por revisar» hasta que la oficina los aprueba. La depreciación se calcula y se contabiliza en Activos Fijos. Una factura que ya está en Compras no se contabiliza otra vez.",
+  "elementos": [
+   {
+    "grupo": "Gasto manual",
+    "filas": [
+     [
+      "Se pagó con",
+      "Lista",
+      "CAJA CHICA",
+      "Define la cuenta que se abona: caja chica, anticipo del piloto, reembolso o proveedor por pagar."
+     ],
+     [
+      "IDP Q",
+      "Número",
+      "20.00",
+      "Impuesto a los combustibles que trae la factura; se suma al gasto y no lleva IVA."
+     ],
+     [
+      "Póliza",
+      "Dato",
+      "12-45",
+      "Mes y número de la póliza; tócala para verla. «Pendiente» indica que falta una cuenta o que el mes está cerrado."
+     ]
+    ]
+   }
+  ]
+ },
  "dr-geocodificar": {
   "puntos": [
    "Convierte la dirección escrita de cada cliente de {empresa} en un punto exacto del mapa, que es lo que usan la planificación y las alertas.",
