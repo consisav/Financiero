@@ -9580,5 +9580,11 @@
  "{*} empleados": "{*} Mitarbeiter",
  "{*} empleado": "{*} Mitarbeiter",
  "{*} horas": "{*} Stunden",
- "{*} día": "{*} Tag"
+ "{*} día": "{*} Tag",
+ "Registros {*}": "Datensätze {*}",
+ "Registros": "Datensätze",
+ "Ingresos por concepto (Q)": "Bezüge nach Art (Q)",
+ "Descuentos por concepto (Q)": "Abzüge nach Art (Q)",
+ "Líquido por empleado (Q)": "Auszahlung je Mitarbeiter (Q)",
+ "Líquido por empleado (Q) · los 15 mayores": "Auszahlung je Mitarbeiter (Q) · die 15 höchsten"
 }

@@ -509,7 +509,7 @@
     const ctx = montar(cont, { titulo: 'Procesar Nómina (Planilla)', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep pn-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const h = new Date(); const f = { tipo: 'ORDINARIA', anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0 };
-    let B = null, plas = [], actual = null, lineas = [], pol = null;
+    let B = null, plas = [], actual = null, lineas = [], pol = null, paleta = 'REGISTROS';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-dollar'); return; }
@@ -559,12 +559,31 @@
         <section class="pr-cab"><div class="pr-id"><small>Planilla ${esc(p.tipo.toLowerCase())}</small><b>No. ${p.numero}</b>${marca(p.estado)}</div>
           <div class="pr-datos"><span><small>Período</small>${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}</span><span><small>Fecha de pago</small>${fmt.fechaDia(p.fecha_pago)}</span><span><small>Elaboró</small>${esc(p.elaborado_por || '')}</span>${p.aprobado_por ? `<span><small>Aprobó</small>${esc(p.aprobado_por)}</span>` : ''}${p.pagado_por ? `<span><small>Pagó</small>${esc(p.pagado_por)}</span>` : ''}${p.partida_id ? '<span><small>Partida</small>generada</span>' : ''}${p.motivo_anulacion ? `<span class="pc-rojo"><small>Anulada</small>${esc(p.motivo_anulacion)}</span>` : ''}</div>
           <div class="pr-acc">${p.tipo === 'ORDINARIA' ? '<button type="button" class="boton secundario-sm" data-accion="detalle"><i class="ti ti-cash-register" aria-hidden="true"></i> Detalle de salarios</button>' : ''}${ctx.admin && p.estado === 'CALCULADA' ? `<button type="button" class="boton primario-sm" data-accion="APROBAR" ${yo === p.elaborado_por && !window.FIN.esSuperAdmin() ? 'title="Quien calculó no puede aprobar"' : ''}><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>` : ''}${ctx.admin && p.estado === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}${window.NOM_POLIZA.linea(ctx, pol)}${ctx.admin && ['CALCULADA', 'APROBADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
-        <ol class="pf-ciclo">${(() => { const v = window.NOM_POLIZA.vigente(pol), k = { CALCULADA: 1, APROBADA: 2, PAGADA: 3 }[p.estado] || 0; return [['Calcular', k > 0], ['Contabilizar', v], ['Aprobar', k > 1], ['Pagar', k > 2]].map(([t, si], i, a) => `<li class="${si ? 'hecho' : k && a.findIndex((y) => !y[1]) === i ? 'actual' : ''}">${si ? '<i class="ti ti-check" aria-hidden="true"></i> ' : ''}${t}</li>`).join(''); })()}</ol>
+        <div class="pn-barra"><div class="rp-pestanas" role="tablist">${[['REGISTROS', `Registros <b>${lineas.length}</b>`, 'ti-list-details'], ['GRAFICAS', 'Gráficas', 'ti-chart-bar']].map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === paleta}" class="${k === paleta ? 'activa' : ''}" data-paleta="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>
+        <ol class="pf-ciclo">${(() => { const v = window.NOM_POLIZA.vigente(pol), k = { CALCULADA: 1, APROBADA: 2, PAGADA: 3 }[p.estado] || 0; return [['Calcular', k > 0], ['Contabilizar', v], ['Aprobar', k > 1], ['Pagar', k > 2]].map(([t, si], i, a) => `<li class="${si ? 'hecho' : k && a.findIndex((y) => !y[1]) === i ? 'actual' : ''}">${si ? '<i class="ti ti-check" aria-hidden="true"></i> ' : ''}${t}</li>`).join(''); })()}</ol></div>
         <div class="ec-kpis pn-k">${kpi('Empleados', p.empleados, '', D.emp)}${kpi('Total ingresos', q(p.total_ingresos), '', D.ing)}${kpi('Descuentos', q(p.total_descuentos), '', D.des)}${kpi('Líquido a pagar', q(p.total_liquido), 'ec-fin', D.liq)}</div>
-        ${resultados(p, D)}
-        ${tabla(cfg())}</div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
+        ${paleta === 'GRAFICAS' ? `<div class="pn-graf">${resultados(p, D)}<section class="pr-graficas">${graficas().map((g) => `<div>${g.join('')}</div>`).join('')}</section></div>` : tabla(cfg(), false)}</div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont); acomodar();
     }
+    // Gráficas de la paleta: las del reporte y las del resultado por concepto y por empleado.
+    function graficas() {
+      const t = (k) => sum(lineas.map((l) => num(l[k]))), it = (xs) => xs.map(([e, k]) => ({ etiqueta: e, valor: t(k), texto: q(t(k)) })), n = 15;
+      const porLiq = lineas.filter((l) => num(l.liquido) > 0).sort((a, b) => num(b.liquido) - num(a.liquido));
+      const liq = G().barras(`Líquido por empleado (Q)${porLiq.length > n ? ` · los ${n} mayores` : ''}`, porLiq.slice(0, n).map((l) => ({ etiqueta: nombre(B.empleados.find((e) => e.id === l.empleado_id)), valor: num(l.liquido), texto: q(l.liquido) })));
+      return [[...cfg().graficas,
+        G().barras('Ingresos por concepto (Q)', it([['SUELDOS', 'salario'], ['HORAS EXTRA', 'monto_horas_extra'], ['BONIFICACIÓN', 'bonificacion'], ['OTROS INGRESOS', 'otros_ingresos'], ['PRESTACIONES', 'prestaciones']]), G().COLORES.VERDE),
+        G().barras('Descuentos por concepto (Q)', it([['IGSS LABORAL', 'igss_laboral'], ['ISR', 'isr'], ['PRÉSTAMOS', 'prestamos'], ['OTROS DESCUENTOS', 'otros_descuentos']]), G().COLORES.NARANJA)], [liq]];
+    }
+    // El alto de las filas se ajusta para que se vean todos los registros; si no caben ni compactas, la tabla se desplaza.
+    function acomodar() {
+      const w = ctx.pDet.querySelector('.pr-tabla'); if (!w) return;
+      w.style.removeProperty('--pn-fila'); w.classList.remove('pn-densa');
+      if (window.innerWidth < 768) return;
+      const n = w.querySelectorAll('tbody tr').length, alto = Math.min(26, Math.floor((w.clientHeight - w.querySelector('thead').offsetHeight - 2) / n * 10) / 10);
+      w.style.setProperty('--pn-fila', `${Math.max(16, alto)}px`); w.classList.toggle('pn-densa', alto < 21);
+    }
+    const alCambiar = () => { if (!ctx.pDet.isConnected) return window.removeEventListener('resize', alCambiar); acomodar(); };
+    window.addEventListener('resize', alCambiar);
     async function calcular() {
       if (actual && actual.tipo === f.tipo && actual.estado === 'CALCULADA' && !confirm('¿Recalcular la planilla? Se reemplazan sus líneas con las novedades actuales.')) return;
       if (actual && actual.estado !== 'CALCULADA' && actual.tipo === f.tipo && actual.mes === f.mes && actual.quincena === f.quincena && actual.estado !== 'ANULADA') return window.FIN.aviso(`La planilla ${actual.numero} ya está ${actual.estado.toLowerCase()}: anúlala para recalcular`);
@@ -587,6 +606,7 @@
     cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); const n = e.target.name; if (!e.target.closest('.bk-filtros')) return; if (n === 'tipo') { f.tipo = e.target.value; if (f.tipo === 'BONO 14') f.mes = 7; if (f.tipo === 'AGUINALDO') f.mes = 12; return cargar(null); } if (['anio', 'mes', 'quincena'].includes(n)) { f[n] = Number(e.target.value); return cargar(null); } if (n === 'pla') return cargar(Number(e.target.value)); });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfg(), ex.dataset.exp) : null;
+      const pa = e.target.closest('[data-paleta]'); if (pa) { paleta = pa.dataset.paleta; pintar(); return ctx.pDet.querySelector(`[data-paleta=${paleta}]`)?.focus(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'calcular') return calcular();
       // Detalle de salarios abre esta misma nómina.

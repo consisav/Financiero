@@ -2091,5 +2091,11 @@
  "{*} empleados": "{*} employees",
  "{*} empleado": "{*} employee",
  "{*} horas": "{*} hours",
- "{*} día": "{*} day"
+ "{*} día": "{*} day",
+ "Registros {*}": "Records {*}",
+ "Registros": "Records",
+ "Ingresos por concepto (Q)": "Earnings by item (Q)",
+ "Descuentos por concepto (Q)": "Deductions by item (Q)",
+ "Líquido por empleado (Q)": "Net pay by employee (Q)",
+ "Líquido por empleado (Q) · los 15 mayores": "Net pay by employee (Q) · top 15"
 }
