@@ -9753,5 +9753,15 @@
  "Pendiente de contabilizar.": "Buchung ausstehend.",
  "La depreciación está aplicada pero aún sin póliza: genérala en Activos Fijos.": "Die Abschreibung ist angewendet, aber noch ohne Buchung: Erstellen Sie sie im Anlagevermögen.",
  "No hay depreciación aplicada en estas fechas.": "Keine angewendete Abschreibung in diesem Zeitraum.",
- "Elige un vehículo de la lista.": "Wählen Sie ein Fahrzeug aus der Liste."
+ "Elige un vehículo de la lista.": "Wählen Sie ein Fahrzeug aus der Liste.",
+ "Respaldos": "Nachweise",
+ "Otros del asociado": "Weitere des Mitglieds",
+ "Respalda": "Belegt",
+ "Expediente del asociado": "Mitgliedsakte",
+ "Documento anterior": "Vorheriges Dokument",
+ "Documento siguiente": "Nächstes Dokument",
+ "Lista de documentos": "Dokumentenliste",
+ "Clic para ampliar": "Zum Vergrößern klicken",
+ "No se pudo mostrar el documento.": "Das Dokument konnte nicht angezeigt werden.",
+ "Este tipo de archivo se abre con su programa.": "Dieser Dateityp wird mit seinem eigenen Programm geöffnet."
 }

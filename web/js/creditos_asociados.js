@@ -58,7 +58,7 @@
     };
     async function leerHijos(ctx, id) {
       const de = (t, o, k = 'asociado_id') => C.leerTodo(() => ctx.sb.from(t).select('*').eq(k, id).order(o, { ascending: o !== 'fecha' }).order('id'));
-      const [ben, docs, creditos, cuentas, eventos] = await Promise.all([de('cre_beneficiarios', 'nombre'), de('cre_documentos', 'carpeta'), de('cre_creditos_resumen', 'fecha'), de('aho_cuentas_resumen', 'numero'), de('cre_eventos', 'fecha')]);
+      const [ben, docs, creditos, cuentas, eventos] = await Promise.all([de('cre_beneficiarios', 'nombre'), C.leerDocumentos(ctx, id), de('cre_creditos_resumen', 'fecha'), de('aho_cuentas_resumen', 'numero'), de('cre_eventos', 'fecha')]);
       const a = xs.find((x) => x.id === id);
       foto = await C.fotoUrl(ctx, a?.foto_ruta).catch(() => null);
       return { ben, docs, creditos, cuentas, eventos };
@@ -66,7 +66,7 @@
     function detalle(ctx) {
       const h = hijos, ed = ctx.ed;
       ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab">${C.FOTO}<div><h3>${v.id ? `${esc(v.codigo)} · ${esc(v.nombre)}` : 'Nuevo asociado'}</h3><small>${v.id ? [C.nombreDe(B.listas, v.profesion_id), v.fecha_nacimiento ? `${edad(v.fecha_nacimiento)} años` : '', v.telefono].filter(Boolean).map(esc).join(' · ') : 'El código se asigna al guardar'}</small></div>${v.id ? marca(v.estado) : ''}</header>
-        ${C.pestanas(TABS, tab)}<section class="cre-tab"></section>
+        ${C.pestanas(TABS.map(([k, t]) => [k, k === 'documentos' && h ? `${t}${C.cuantos(h.docs.length)}` : t]), tab)}<section class="cre-tab"></section>
         <footer class="cre-acc">${ed && campos[tab] ? boton('guardar', 'Guardar', 'ti-device-floppy', { p: 1 }) : ''}${tab === 'referencias' && ed ? boton('ref', 'Agregar referencia', 'ti-plus') : ''}${tab === 'patrimonio' && ed ? boton('pat', 'Agregar bien o deuda', 'ti-plus') : ''}${tab === 'beneficiarios' && ed ? boton('ben', 'Agregar beneficiario', 'ti-plus') : ''}
           ${tab === 'documentos' && ed ? `<label class="boton secundario-sm cre-subir">${icono('ti-upload')} Agregar documento<input type="file" name="archivo" data-que="doc" accept="application/pdf,image/*"></label>` : ''}${tab === 'eventos' && ed ? boton('evento', 'Agregar evento', 'ti-plus') : ''}
           ${v.id ? `${ed && tab === 'general' ? boton('foto', 'Fotografía', 'ti-camera') : ''}${ed ? boton('inicial', 'Pago inicial', 'ti-cash') : ''}${boton('ficha', 'Ficha de ingreso', 'ti-printer')}${boton('ive', 'Datos para IVE', 'ti-file-description')}${ed && tab === 'general' ? boton('eliminar', 'Eliminar', 'ti-trash', { cls: 'cre-peligro' }) : ''}` : boton('cancelar', 'Cancelar', 'ti-x')}</footer></div>`;
@@ -83,7 +83,7 @@
         return C.tabla(c.querySelector('.cre-hueco'), [['Grupo', 'texto', (x) => (x.grupo === 'ACTIVO' ? 'Activo' : 'Deuda')], ['Clase', 'texto', (x) => x.clase], ['Descripción', 'texto', (x) => x.descripcion], ['Valor Q', 'monto', (x) => num(x.valor)], ['', 'texto', () => '', (x) => quitar('pat', x.id)]], ls, { vacio: 'Sin bienes ni deudas registrados.' });
       }
       if (tab === 'beneficiarios') return T([['Nombre', 'texto', (x) => x.nombre], ['Parentesco', 'texto', (x) => x.parentesco], ['Nacimiento', 'texto', (x) => (x.fecha_nacimiento ? fmt.fechaDia(x.fecha_nacimiento) : '')], ['Teléfono', 'texto', (x) => x.telefono], ['Dirección', 'texto', (x) => x.direccion], ['Porcentaje', 'monto', (x) => num(x.porcentaje)], ['', 'texto', () => '', (x) => quitar('ben', x.id)]], h.ben, { total: true, clic: false, vacio: 'Sin beneficiarios.' });
-      if (tab === 'documentos') return T([['Crédito', 'texto', (x) => h.creditos.find((y) => y.id === x.credito_id)?.codigo || ''], ['Carpeta', 'texto', (x) => x.carpeta], ['Papelería', 'texto', (x) => x.papeleria], ['Documento', 'texto', (x) => x.nombre], ['Agregado', 'texto', (x) => fmt.fechaDia(String(x.creado_en).slice(0, 10))], ['Por', 'texto', (x) => x.creado_por_nombre], ['', 'texto', () => '', (x) => `<button type="button" class="icono-boton" data-a="ver" data-i="${x.id}" aria-label="Abrir" title="Abrir">${icono('ti-eye')}</button>${quitar('doc', x.id)}`]], h.docs, { vacio: 'Sin documentos en el expediente.' });
+      if (tab === 'documentos') return C.expediente(c, B, { sb: ctx.sb, docs: h.docs, ed, propio: () => true, faltan: false, foto: false });
       if (tab === 'eventos') return T([['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Evento', 'texto', (x) => x.evento], ['Descripción', 'texto', (x) => x.descripcion], ['Seguimiento', 'texto', (x) => (x.seguimiento ? fmt.fechaDia(x.seguimiento) : '')], ['Usuario', 'texto', (x) => x.creado_por_nombre], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)], C.colRespaldo(h.docs)], h.eventos, { vacio: 'Sin eventos.' });
       const filas = [...h.creditos.map((x) => ({ id: `c${x.id}`, t: 'Crédito', n: x.codigo, f: x.fecha, m: num(x.monto), s: num(x.capital_pendiente), e: x.situacion, ir: `#/creditos/cre-creditos/${x.id}` })), ...h.cuentas.map((x) => ({ id: `a${x.id}`, t: x.tipo_nombre, n: x.numero, f: x.fecha, m: num(x.saldo), s: num(x.en_certificados), e: x.estado, ir: `#/creditos/aho-cuentas/${x.id}` }))];
       return T([['Producto', 'texto', (x) => x.t], ['Número', 'texto', (x) => x.n, (x) => `<a class="rp-enlace" href="${x.ir}">${esc(x.n)}</a>`], ['Fecha', 'texto', (x) => fmt.fechaDia(x.f)], ['Monto o ahorro Q', 'monto', (x) => x.m], ['Capital pendiente o en certificados Q', 'monto', (x) => x.s], ['Estado', 'texto', (x) => x.e, (x) => marca(x.e)]], filas, { vacio: 'Sin créditos ni cuentas de ahorro.' });
@@ -122,6 +122,7 @@
       if (a === 'guardar') return guardar(ctx);
       if (sucio && !(await guardar(ctx, true))) return;
       if (a === 'eliminar') { if (!confirm(`¿Eliminar a ${v.nombre}? No se puede deshacer.`)) return; const { error } = await sb.from('cre_asociados').delete().eq('id', v.id); if (error) return aviso(/foreign|referen/i.test(error.message) ? 'El asociado ya tiene operaciones: cambia su estado a INACTIVO o RETIRADO' : C.texto(error)); xs = xs.filter((x) => x.id !== v.id); v = null; f.sel = null; aviso('Asociado eliminado'); return ctx.pintar(); }
+      if (a.startsWith('doc_')) return C.accionDocumento(a, el, ctx, B, { docs: hijos.docs, asociado: v }, async () => { hijos = null; await ctx.pintar(); });
       if (a === 'ficha') return ficha(ctx, v, hijos, B, geo, foto);
       if (a === 'ive') return ive(ctx, v, B, geo);
       if (a === 'inicial') return C.recibo.libre(ctx, B, { asociado: v, inicial: true });
@@ -130,12 +131,11 @@
       if (a === 'ben') { const usado = hijos.ben.reduce((t, x) => t + num(x.porcentaje), 0); return C.ventana({ titulo: 'Agregar beneficiario', sub: `Asignado hasta ahora: ${r2(usado)} %`, valor: { porcentaje: r2(100 - usado) }, campos: [{ k: 'nombre', t: 'Nombre completo', req: true, ancho: 4 }, { k: 'parentesco', t: 'Parentesco', tipo: 'sel', op: B.nombres('PARENTESCO'), ancho: 2 }, { k: 'fecha_nacimiento', t: 'Fecha de nacimiento', tipo: 'fecha', ancho: 2 }, { k: 'telefono', t: 'Teléfono', ancho: 2 }, { k: 'porcentaje', t: 'Porcentaje', tipo: 'num', req: 'mayor', ancho: 2 }, { k: 'direccion', t: 'Dirección', ancho: 4 }],
         guardar: (d) => { if (r2(usado + d.porcentaje) > 100) throw new Error('Los beneficiarios no pueden sumar más de 100 %'); return nuevoHijo('cre_beneficiarios')(d); } }); }
       if (a === 'evento') return ventanaEvento(B, {}, nuevoHijo('cre_eventos'));
-      if (a === 'ver') return C.abrirDocumento(sb, hijos.docs.find((y) => y.id === Number(el.dataset.i)));
+      if (a === 'ver') { const y = hijos.docs.find((z) => z.id === Number(el.dataset.i)); return C.verDocumentos(sb, hijos.docs.filter((z) => z.evento_id === y.evento_id), y.id); }
       if (a === 'quitar') {
         if (!confirm('¿Quitar el registro? No se puede deshacer.')) return; const i = Number(el.dataset.i), q = el.dataset.que;
         if (q === 'ref' || q === 'pat') { const k = q === 'ref' ? 'referencias' : 'patrimonio'; v.ficha = { ...v.ficha, [k]: v.ficha[k].filter((_, j) => j !== i) }; return guardar(ctx, true); }
         if (q === 'ben') await dato(sb.from('cre_beneficiarios').delete().eq('id', i));
-        if (q === 'doc') { const x = hijos.docs.find((y) => y.id === i); await dato(sb.from('cre_documentos').delete().eq('id', i)); await C.quitarArchivo(sb, x.ruta); }
         hijos = null; return ctx.pintar();
       }
     }

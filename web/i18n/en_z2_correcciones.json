@@ -2270,5 +2270,15 @@
  "Pendiente de contabilizar.": "Pending posting.",
  "La depreciación está aplicada pero aún sin póliza: genérala en Activos Fijos.": "The depreciation is applied but has no entry yet: generate it in Fixed Assets.",
  "No hay depreciación aplicada en estas fechas.": "No depreciation applied in these dates.",
- "Elige un vehículo de la lista.": "Choose a vehicle from the list."
+ "Elige un vehículo de la lista.": "Choose a vehicle from the list.",
+ "Respaldos": "Supporting documents",
+ "Otros del asociado": "Other member documents",
+ "Respalda": "Supports",
+ "Expediente del asociado": "Member file",
+ "Documento anterior": "Previous document",
+ "Documento siguiente": "Next document",
+ "Lista de documentos": "Document list",
+ "Clic para ampliar": "Click to enlarge",
+ "No se pudo mostrar el documento.": "The document could not be displayed.",
+ "Este tipo de archivo se abre con su programa.": "This file type opens with its own program."
 }

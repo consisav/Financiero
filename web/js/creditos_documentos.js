@@ -1,5 +1,5 @@
 // Créditos Cooperativa: expediente de la solicitud y del crédito (script 660).
-//   C.expediente: documentos guardados y, debajo, los tipos de papelería que faltan.
+//   La lista y el visor están en creditos_visor.js.
 //   C.accionDocumento: agregar, abrir, quitar y generar documentos para firmar a partir de las plantillas de la empresa.
 //   Plantilla: «# Título», párrafos, **negrita**, [FIRMAS: A | B] y {{CAMPO}}. Los campos sin dato se piden antes de generar.
 (function () {
@@ -9,19 +9,7 @@
   const CARPETAS = ['COOPERATIVA', 'FINANCIERA', 'CONFIDENCIAL'];
   const carpetaDe = (p) => (/MUTUO|INFORNET/.test(p || '') ? 'FINANCIERA' : /PRIVADO|MANDATO|COMPRA ?VENTA|CARTA DE|ARRENDAMIENTO/.test(p || '') ? 'CONFIDENCIAL' : 'COOPERATIVA');
 
-  // ---------------- Lista ----------------
-  // s: { docs, ed, codigos: Map(credito_id → código), propio(x): es de esta solicitud o crédito }
-  C.expediente = (caja, B, s) => {
-    const docs = [...s.docs].sort((a, b) => s.propio(b) - s.propio(a) || a.id - b.id), hay = new Set(docs.filter((x) => s.propio(x) || !x.credito_id).map((x) => x.papeleria));
-    const faltan = B.nombres('PAPELERÍA').filter((p) => p !== 'OTROS' && !hay.has(p)).map((p) => ({ id: `f-${p}`, falta: true, papeleria: p, carpeta: carpetaDe(p) }));
-    C.tabla(caja, [['Papelería', 'texto', (x) => x.papeleria], ['Documento', 'texto', (x) => x.nombre, (x) => (x.falta ? C.marca('PENDIENTE') : esc(x.nombre))], ['Crédito', 'texto', (x) => (x.falta ? '' : s.codigos?.get(x.credito_id) || (x.solicitud_id ? 'ESTA SOLICITUD' : 'EXPEDIENTE'))], ['Carpeta', 'texto', (x) => x.carpeta], ['Agregado', 'texto', (x) => (x.falta ? '' : dia(String(x.creado_en).slice(0, 10)))], ['Por', 'texto', (x) => x.creado_por_nombre],
-      ['', 'texto', () => '', (x) => (x.falta ? (s.ed ? `<button type="button" class="icono-boton" data-a="doc_subir" data-p="${esc(x.papeleria)}" aria-label="Agregar ${esc(x.papeleria)}" title="Agregar">${icono('ti-upload')}</button>` : '')
-        : `<button type="button" class="icono-boton" data-a="doc_ver" data-i="${x.id}" aria-label="Abrir" title="Abrir">${icono('ti-eye')}</button>${s.ed && /^image\//.test(x.tipo || '') ? `<button type="button" class="icono-boton" data-a="doc_foto" data-i="${x.id}" aria-label="Usar como fotografía del asociado" title="Usar como fotografía del asociado">${icono('ti-user-square')}</button>` : ''}${s.ed ? `<button type="button" class="icono-boton rp-peligro" data-a="doc_quitar" data-i="${x.id}" aria-label="Quitar" title="Quitar">${icono('ti-trash')}</button>` : ''}`)]],
-    [...docs, ...faltan], { vacio: 'Sin documentos.' });
-  };
   C.botonesDocumento = (ed) => `${ed ? boton('doc_subir', 'Agregar documento', 'ti-upload') : ''}${boton('doc_generar', 'Generar documento', 'ti-file-text')}${ed ? boton('doc_plantillas', 'Plantillas', 'ti-template') : ''}`;
-  // Los respaldos de exoneraciones se ven en los eventos del crédito.
-  C.leerDocumentos = (ctx, asociado) => C.leerTodo(() => ctx.sb.from('cre_documentos').select('*').eq('asociado_id', asociado).order('id'));
 
   // ---------------- Agregar ----------------
   function elegir(ctx, B, s, papeleria, listo) {
@@ -141,7 +129,7 @@
   C.accionDocumento = async (a, el, ctx, B, s, listo) => {
     if (!a.startsWith('doc_')) return false;
     const x = s.docs?.find((y) => y.id === Number(el.dataset.i));
-    if (a === 'doc_ver') await C.abrirDocumento(ctx.sb, x);
+    if (a === 'doc_ver') C.verDocumentos(ctx.sb, s.docs, x.id);
     if (a === 'doc_foto' && s.asociado && confirm(`¿Usar «${x.nombre}» como fotografía de ${s.asociado.nombre}?`)) {
       const { data, error } = await ctx.sb.storage.from(BUCKET).download(x.ruta); if (error) throw error;
       const b = await C.reducir(data); if (!b) throw new Error('No se pudo leer la imagen'); await C.guardarFoto(ctx, s.asociado, b); aviso('Fotografía guardada'); await listo();

@@ -64,7 +64,7 @@
           if (!v || (v.id || 0) !== f.sel) {
             v = f.sel ? { ...xs.find((x) => x.id === f.sel) } : nueva(); v.creditos_anteriores = [...(v.creditos_anteriores || [])]; sucio = false; plan = null; clavePlan = ''; docs = conta = cop = null; gar = v.id ? null : []; credito = null; if (!v.id) tab = 'solicitud';
           }
-          if (v.id && !gar) { const id = v.id; const [g, c] = await Promise.all([C.leerTodo(() => ctx.sb.from('cre_garantias').select('*').eq('solicitud_id', id).order('id')), dato(ctx.sb.from('cre_creditos').select('id, codigo').eq('solicitud_id', id).maybeSingle())]); if (v?.id !== id) return; gar = g; credito = c; }
+          if (v.id && !gar) { const id = v.id; const [g, c] = await Promise.all([C.leerTodo(() => ctx.sb.from('cre_garantias').select('*').eq('solicitud_id', id).order('id')), dato(ctx.sb.from('cre_creditos').select('id, codigo').eq('solicitud_id', id).maybeSingle())]); if (v?.id !== id) return; gar = g; credito = c; if (sol && !docs) { const w = v; C.leerDocumentos(ctx, w.asociado_id).then((d) => { if (v !== w) return; docs = docs || d; const t = ctx.pDet.querySelector('[data-tab="documentos"]'); if (t && !t.querySelector('.cre-cta')) t.insertAdjacentHTML('beforeend', C.cuantos(d.filter(propia).length)); }, () => {}); } }
           await detalle(ctx);
         },
         clic: (e, ctx) => { const o = tab === 'contabilidad' && !e.target.closest('button, a') && e.target.closest('.csc-ops tbody tr[data-id]'); if (o) { cop = o.dataset.id; return dibujarConta(ctx); } const t = e.target.closest('[data-tab]'); if (!t) return; if (!v.id && ['garantias', 'documentos', 'contabilidad'].includes(t.dataset.tab)) return aviso('Guarda primero la solicitud'); tab = t.dataset.tab; detalle(ctx); },
@@ -81,8 +81,9 @@
         },
         accion
       };
+      const propia = (x) => x.solicitud_id === v.id || (!!credito && x.credito_id === credito.id);
       async function detalle(ctx) {
-        editable = ctx.ed && abierta(); const a = de(v.asociado_id), cs = [['solicitud', sol ? 'Solicitud' : 'Cotización'], ['cuotas', 'Cuotas'], ['anual', 'Resumen por año'], ...(sol ? [['garantias', 'Garantías']] : []), ['liquidacion', 'Liquidación'], ...(sol ? [['contabilidad', 'Contabilización'], ['documentos', 'Documentos']] : [])];
+        editable = ctx.ed && abierta(); const a = de(v.asociado_id), cs = [['solicitud', sol ? 'Solicitud' : 'Cotización'], ['cuotas', 'Cuotas'], ['anual', 'Resumen por año'], ...(sol ? [['garantias', 'Garantías']] : []), ['liquidacion', 'Liquidación'], ...(sol ? [['contabilidad', 'Contabilización'], ['documentos', `Documentos${docs && v.id ? C.cuantos(docs.filter(propia).length) : ''}`]] : [])];
         ctx.pDet.innerHTML = `<div class="cre-panel"><header class="cre-cab">${C.FOTO}<div><h3>${v.id ? `${esc(v.codigo)} · ${esc(a?.nombre || '')}` : sol ? 'Nueva solicitud' : 'Nueva cotización'}</h3><small>${v.id ? [dia(v.fecha), v.tipo_solicitud, C.nombreDe(B.tipos, v.tipo_id)].filter(Boolean).map(esc).join(' · ') : 'El código se asigna al guardar'}</small></div>${v.id ? marca(v.estado) : ''}</header>${C.pestanas(cs, tab)}<section class="cre-tab"></section>
           <footer class="cre-acc">${editable ? boton('guardar', 'Guardar', 'ti-device-floppy', { p: 1 }) : ''}${tab === 'solicitud' && ctx.ed && a ? boton('foto', 'Fotografía', 'ti-camera') : ''}${tab === 'garantias' && editable ? boton('garantia', 'Agregar garantía', 'ti-plus') : ''}${sol && v.id && tab === 'documentos' ? C.botonesDocumento(ctx.ed) : ''}
           ${!v.id ? boton('cancelar', 'Cancelar', 'ti-x') : `${ctx.ed && sol && v.estado === 'INGRESADO' ? boton('finalizar', 'Finalizar', 'ti-check') : ''}${ctx.ed && v.estado === 'FINALIZADO' ? `${boton('autorizar', 'Autorizar', 'ti-circle-check', { p: 1 })}${boton('regresar', 'Regresar a ingresado', 'ti-arrow-back-up')}` : ''}${ctx.ed && !sol && v.estado === 'INGRESADO' ? boton('convertir', 'Convertir en solicitud', 'ti-file-arrow-right') : ''}${ctx.ed && ['INGRESADO', 'FINALIZADO'].includes(v.estado) ? boton('rechazar', 'Rechazar', 'ti-ban') : ''}
@@ -91,8 +92,8 @@
         const s = ctx.pDet.querySelector('.cre-tab');
         if (tab === 'solicitud') { s.innerHTML = `${v.motivo_rechazo ? `<p class="cre-aviso">Motivo del rechazo: ${esc(v.motivo_rechazo)}</p>` : ''}${C.formulario(campos(), v, editable)}`; return; }
         if (tab === 'documentos') {
-          const w = v; if (!docs) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; const d = await C.leerDocumentos(ctx, w.asociado_id); if (v !== w) return; docs = d.filter((x) => !x.evento_id && (x.solicitud_id === w.id || (!x.solicitud_id && !x.credito_id))); if (tab !== 'documentos' || !s.isConnected) return; }
-          return C.expediente(s, B, { docs, ed: ctx.ed, propio: (x) => x.solicitud_id === w.id, codigos: new Map(credito ? [[credito.id, credito.codigo]] : []) });
+          const w = v; if (!docs) { s.innerHTML = '<p class="tk-vacio">Cargando…</p>'; const d = await C.leerDocumentos(ctx, w.asociado_id); if (v !== w) return; docs = d; if (tab !== 'documentos' || !s.isConnected) return; }
+          return C.expediente(s, B, { sb: ctx.sb, docs, ed: ctx.ed, propio: propia });
         }
         if (tab === 'contabilidad') { if (!conta) { s.innerHTML = '<p class="tk-vacio">Preparando la contabilización…</p>'; await leerConta(ctx); } return dibujarConta(ctx); }
         s.innerHTML = '<p class="tk-vacio">Calculando…</p>'; const actual = v, t = tab;
