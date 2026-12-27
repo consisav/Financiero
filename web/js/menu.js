@@ -878,9 +878,9 @@ window.MODULOS = [
       ],
       procesos: [
         { subgrupo: 'Planillas', icono: 'ti-file-dollar', pantallas: [
-          { id: 'nom-planilla', nombre: 'Planillas', icono: 'ti-file-dollar', descripcion: 'Planilla ordinaria, Bono 14 y aguinaldo: cálculo, aprobación, pago y partida contable.' },
-          { id: 'nom-liquidacion', nombre: 'Liquidación laboral', icono: 'ti-user-minus', descripcion: 'Salario pendiente, indemnización, aguinaldo, Bono 14 y vacaciones proporcionales al dar de baja.' },
+          { id: 'nom-planilla', nombre: 'Procesar Nómina (Planilla)', icono: 'ti-file-dollar', descripcion: 'Planilla ordinaria, Bono 14 y aguinaldo: cálculo con el resultado de cada elemento, póliza, aprobación y pago.' },
           { id: 'nom-detalle-salarios', nombre: 'Detalle de salarios', icono: 'ti-cash-register', separador: true, descripcion: 'Nóminas por tipo de planilla: generar, horas extra, reversar, aprobar, pagar, póliza, recibos y cheques.' },
+          { id: 'nom-liquidacion', nombre: 'Liquidación laboral', icono: 'ti-user-minus', descripcion: 'Salario pendiente, indemnización, aguinaldo, Bono 14 y vacaciones proporcionales al dar de baja.' },
           { id: 'nom-nominas-especiales', nombre: 'Nóminas especiales', icono: 'ti-calendar-dollar', descripcion: 'Nóminas temporales de período libre: carga de empleados, cálculo, cheques, recibos y archivo para el banco.' },
           { id: 'nom-liq-bono14', nombre: 'Liquidación Bono 14', icono: 'ti-gift', separador: true, descripcion: 'Promedio de salarios de julio a junio por empleado, recibo (finiquito), acreditación, pago y póliza.' },
           { id: 'nom-liq-aguinaldo', nombre: 'Liquidación Aguinaldo', icono: 'ti-confetti', descripcion: 'Promedio de salarios de diciembre a noviembre por empleado, recibo (finiquito), acreditación, pago y póliza.' },

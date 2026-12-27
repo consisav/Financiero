@@ -506,7 +506,7 @@
     return filas;
   }
   window.PANTALLAS['nom-planilla'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Planillas', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Procesar Nómina (Planilla)', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep pn-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const h = new Date(); const f = { tipo: 'ORDINARIA', anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0 };
     let B = null, plas = [], actual = null, lineas = [], pol = null;
@@ -527,6 +527,29 @@
     const cfg = () => ({ titulo: `Planilla ${actual?.tipo || f.tipo} No. ${actual?.numero || ''} · ${MES[(actual?.mes || f.mes) - 1]} ${actual?.anio || f.anio}${actual?.quincena ? ` · ${actual.quincena}.ª quincena` : ''}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Planilla', archivo: `planilla_${actual?.numero || ''}`,
       parametros: [`Empresa: ${empresaDe(ctx)}`, `Estado: ${actual?.estado || ''}`, `Elaboró: ${actual?.elaborado_por || ''}`, ...(actual?.aprobado_por ? [`Aprobó: ${actual.aprobado_por}`] : [])], firmas: ['Elaboró', 'Revisó', 'Autorizó'], columnas: COLS_PLANILLA, filas: filasPlanilla(B, lineas, actual),
       graficas: [G().barras('Costo por departamento (ingresos + patronal, Q)', [...new Set(lineas.map((l) => l.departamento_id || 0))].map((d) => { const ls = lineas.filter((l) => (l.departamento_id || 0) === d); const v = sum(ls.map((l) => num(l.total_ingresos) + num(l.igss_patronal))); return { etiqueta: deptoTxt(B, d), valor: v, texto: q(v) }; }).sort((a, b) => b.valor - a.valor))] });
+    // Resultado del proceso: una tarjeta por cada elemento que calculó la nómina; al presionarla se abre su detalle por empleado.
+    function resultados(p, D) {
+      const op = { sub: planTxt(p), det: (l) => detLinea(B, l, p) }, tot = (k) => r2(sum(lineas.map((l) => num(l[k]))));
+      const dAus = (l) => num(l.detalle?.ausencias) + num(l.detalle?.suspension), dias = r2(sum(lineas.map(dAus)));
+      const emps = (n) => `${n} empleado${n === 1 ? '' : 's'}`;
+      const tarj = (cls, ic, t, v, sub, hay, det) => `<div class="pn-r ${hay ? cls : 'pn-0'}"${hay && det ? window.DETALLE.attr(det) : ''}><i class="ti ${ic}" aria-hidden="true"></i><span><small>${t}</small><b>${v}</b><em>${hay ? sub : 'Sin movimientos'}</em></span></div>`;
+      const el = (cls, ic, t, k, cols, sub) => { const con = lineas.filter((l) => num(l[k])); return tarj(cls, ic, t, q(tot(k)), sub || emps(con.length), con.length > 0, detEmpleados(B, t, con, cols || [dm(t, k)], op)); };
+      const ord = p.tipo === 'ORDINARIA', v = window.NOM_POLIZA.vigente(pol), falta = p.partida_error && !v;
+      return `<section class="pn-res" aria-label="Resultado del proceso"><header><b>Resultado del proceso</b><span class="pn-l pn-ing">Ingresos</span><span class="pn-l pn-des">Descuentos</span><span class="pn-l pn-emp">Costo de la empresa</span><span class="pn-l pn-pol">Contabilidad</span></header><div class="pn-g">
+        ${p.tipo === 'ORDINARIA' || tot('salario') ? el('pn-ing', 'ti-user-dollar', 'Sueldos', 'salario', [['Días', 'numero', (l) => num(l.dias)], dm('Sueldo', 'salario')]) : ''}
+        ${ord ? el('pn-ing', 'ti-clock-plus', 'Horas extra', 'monto_horas_extra', [['Horas', 'numero', (l) => num(l.horas_extra)], dm('Monto', 'monto_horas_extra')], `${tot('horas_extra')} horas`) : ''}
+        ${ord || tot('bonificacion') ? el('pn-ing', 'ti-gift', 'Bonificación', 'bonificacion') : ''}
+        ${ord || tot('otros_ingresos') ? el('pn-ing', 'ti-circle-plus', 'Otros ingresos', 'otros_ingresos') : ''}
+        ${!ord || tot('prestaciones') ? el('pn-ing', 'ti-confetti', 'Prestaciones', 'prestaciones') : ''}
+        ${ord ? tarj('pn-des', 'ti-calendar-off', 'Ausencias', `${dias} día${dias === 1 ? '' : 's'}`, emps(lineas.filter(dAus).length), dias > 0, detEmpleados(B, 'Ausencias y suspensiones', lineas.filter(dAus), [['Ausencias', 'numero', (l) => num(l.detalle?.ausencias)], ['Suspensión', 'numero', (l) => num(l.detalle?.suspension)]], op)) : ''}
+        ${el('pn-des', 'ti-shield-heart', 'IGSS laboral', 'igss_laboral')}
+        ${el('pn-des', 'ti-receipt-tax', 'ISR', 'isr', [dm('Ingresos', 'total_ingresos'), dm('ISR', 'isr')])}
+        ${el('pn-des', 'ti-cash-banknote', 'Préstamos', 'prestamos')}
+        ${el('pn-des', 'ti-circle-minus', 'Otros descuentos', 'otros_descuentos')}
+        ${el('pn-emp', 'ti-building', 'Cuota patronal', 'igss_patronal')}
+        <button type="button" class="pn-r ${v ? 'pn-pol' : falta ? 'pn-mal' : 'pn-0'}" data-np="${v ? 'detalle' : 'vista'}" ${v || pol?.vista?.lineas?.length ? '' : 'disabled'} title="${esc(falta ? p.partida_error : v ? 'Ver el detalle de la póliza' : '')}"><i class="ti ti-notebook" aria-hidden="true"></i><span><small>Póliza contable</small><b>${v ? window.DETALLE.nPartida(pol.partida) : 'Pendiente'}</b><em>${v ? 'Generada' : falta ? 'Ver qué falta' : 'Sin generar'}</em></span></button>
+      </div></section>`;
+    }
     function pintar() {
       const p = actual;
       if (!p) { ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="ck-elige"><i class="ti ti-file-dollar" aria-hidden="true"></i> No hay planilla ${f.tipo.toLowerCase()} de ${MES[f.mes - 1]} ${f.anio}. ${ctx.admin && f.tipo !== 'LIQUIDACIÓN' ? 'Registra las novedades y presiona «Calcular planilla».' : f.tipo === 'LIQUIDACIÓN' ? 'Las liquidaciones se calculan en Procesos › Liquidación laboral.' : ''}</p></div>`; return; }
@@ -535,9 +558,10 @@
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
         <section class="pr-cab"><div class="pr-id"><small>Planilla ${esc(p.tipo.toLowerCase())}</small><b>No. ${p.numero}</b>${marca(p.estado)}</div>
           <div class="pr-datos"><span><small>Período</small>${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}</span><span><small>Fecha de pago</small>${fmt.fechaDia(p.fecha_pago)}</span><span><small>Elaboró</small>${esc(p.elaborado_por || '')}</span>${p.aprobado_por ? `<span><small>Aprobó</small>${esc(p.aprobado_por)}</span>` : ''}${p.pagado_por ? `<span><small>Pagó</small>${esc(p.pagado_por)}</span>` : ''}${p.partida_id ? '<span><small>Partida</small>generada</span>' : ''}${p.motivo_anulacion ? `<span class="pc-rojo"><small>Anulada</small>${esc(p.motivo_anulacion)}</span>` : ''}</div>
-          <div class="pr-acc">${ctx.admin && p.estado === 'CALCULADA' ? `<button type="button" class="boton primario-sm" data-accion="APROBAR" ${yo === p.elaborado_por && !window.FIN.esSuperAdmin() ? 'title="Quien calculó no puede aprobar"' : ''}><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>` : ''}${ctx.admin && p.estado === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}${window.NOM_POLIZA.linea(ctx, pol)}${ctx.admin && ['CALCULADA', 'APROBADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
-        <ol class="pf-ciclo">${['Calcular', 'Aprobar', 'Pagar', 'Contabilizar'].map((t, i) => { const k = p.estado === 'CALCULADA' ? 0 : p.estado === 'APROBADA' ? 1 : p.partida_id ? 4 : p.estado === 'PAGADA' ? 3 : 0; return `<li class="${i < k ? 'hecho' : i === k ? 'actual' : ''}">${t}</li>`; }).join('')}</ol>
-        <div class="ec-kpis">${kpi('Empleados', p.empleados, '', D.emp)}${kpi('Total ingresos', q(p.total_ingresos), '', D.ing)}${kpi('Descuentos', q(p.total_descuentos), '', D.des)}${kpi('Líquido a pagar', q(p.total_liquido), 'ec-fin', D.liq)}${kpi('IGSS (lab. + patr.)', q(num(p.total_igss_laboral) + num(p.total_igss_patronal)), '', D.igss)}${kpi('ISR retenido', q(p.total_isr), '', D.isr)}</div>
+          <div class="pr-acc">${p.tipo === 'ORDINARIA' ? '<button type="button" class="boton secundario-sm" data-accion="detalle"><i class="ti ti-cash-register" aria-hidden="true"></i> Detalle de salarios</button>' : ''}${ctx.admin && p.estado === 'CALCULADA' ? `<button type="button" class="boton primario-sm" data-accion="APROBAR" ${yo === p.elaborado_por && !window.FIN.esSuperAdmin() ? 'title="Quien calculó no puede aprobar"' : ''}><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>` : ''}${ctx.admin && p.estado === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}${window.NOM_POLIZA.linea(ctx, pol)}${ctx.admin && ['CALCULADA', 'APROBADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
+        <ol class="pf-ciclo">${(() => { const v = window.NOM_POLIZA.vigente(pol), k = { CALCULADA: 1, APROBADA: 2, PAGADA: 3 }[p.estado] || 0; return [['Calcular', k > 0], ['Contabilizar', v], ['Aprobar', k > 1], ['Pagar', k > 2]].map(([t, si], i, a) => `<li class="${si ? 'hecho' : k && a.findIndex((y) => !y[1]) === i ? 'actual' : ''}">${si ? '<i class="ti ti-check" aria-hidden="true"></i> ' : ''}${t}</li>`).join(''); })()}</ol>
+        <div class="ec-kpis pn-k">${kpi('Empleados', p.empleados, '', D.emp)}${kpi('Total ingresos', q(p.total_ingresos), '', D.ing)}${kpi('Descuentos', q(p.total_descuentos), '', D.des)}${kpi('Líquido a pagar', q(p.total_liquido), 'ec-fin', D.liq)}</div>
+        ${resultados(p, D)}
         ${tabla(cfg())}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
@@ -565,6 +589,8 @@
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfg(), ex.dataset.exp) : null;
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'calcular') return calcular();
+      // Detalle de salarios abre esta misma nómina.
+      if (a === 'detalle') { window.NOM.abrirDetalle = { loc: ctx.sel.loc, id: actual.id }; location.hash = '#/nominas/nom-detalle-salarios'; return; }
       let motivo = null;
       if (a === 'ANULAR') { motivo = prompt('Motivo de la anulación:'); if (!motivo) return; } else if (!confirm({ APROBAR: '¿Aprobar la planilla?', PAGAR: '¿Registrar el pago de la planilla? Se descuentan las cuotas de préstamos y se cierran las novedades.' }[a])) return;
       const { error } = await sb.rpc('nom_cambiar_estado_planilla', { p_id: actual.id, p_accion: a, p_motivo: motivo });

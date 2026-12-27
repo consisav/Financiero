@@ -33,7 +33,7 @@
   {
    "tipo": "concepto",
    "titulo": "El ciclo de la planilla",
-   "subtitulo": "Novedades › Calcular › Aprobar › Pagar › Contabilizar",
+   "subtitulo": "Novedades › Calcular › Contabilizar › Aprobar › Pagar",
    "pasos": [
     "Registra las novedades del período: horas extra, ausencias, suspensiones, otros ingresos y descuentos.",
     "Calcula la planilla: salario proporcional, horas extra al 150 %, bonificación incentivo, IGSS 4.83 % e ISR.",
@@ -216,7 +216,7 @@
   {
    "tema": "Planilla",
    "p": "¿Cómo se contabiliza la planilla?",
-   "r": "Con la planilla APROBADA o PAGADA presiona «Generar partida»: se crea en Contabilidad la partida con las cuentas de gasto y de pasivo de Catálogos › Parámetros de nómina (sueldos, bonificación, cuota patronal, IGSS, ISR, préstamos, otros descuentos y sueldos por pagar). La cabecera muestra «Partida generada».",
+   "r": "Se contabiliza sola: al calcular la planilla se crea su póliza con la transacción del tipo de planilla, al recalcular se actualiza y al anular la planilla se anula. Si falta una cuenta o el mes está cerrado, la tarjeta «Póliza contable» muestra «Pendiente» con el motivo; corrígelo y presiona «Generar póliza».",
    "pantalla": "nom-planilla"
   },
   {

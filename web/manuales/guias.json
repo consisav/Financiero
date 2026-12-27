@@ -1942,16 +1942,16 @@
  },
  "nom-planilla": {
   "puntos": [
-   "Planilla ordinaria, Bono 14 y aguinaldo: Calcular › Aprobar › Pagar › Contabilizar."
+   "Planilla ordinaria, Bono 14 y aguinaldo: Calcular › Contabilizar › Aprobar › Pagar."
   ],
   "pasos": [
-   "Abre Nóminas › Procesos › Planillas › Planillas y elige {empresa}.",
+   "Abre Nóminas › Procesos › Planillas › Procesar Nómina (Planilla) y elige {empresa}.",
    "Elige el tipo (Ordinaria, Bono 14 en julio, Aguinaldo en diciembre), el año y el mes.",
    "Presiona «Calcular planilla»: toma los empleados activos, las novedades y las cuotas de préstamos; calcula salario proporcional, horas extra, bonificación, IGSS, ISR y líquido.",
    "Revisa la planilla por departamento; si corriges novedades, vuelve a calcular.",
    "Otra persona presiona «Aprobar» (segregación de funciones).",
    "«Registrar pago» descuenta las cuotas de préstamos y cierra las novedades.",
-   "«Generar partida» crea la póliza de planilla en Contabilidad con las cuentas de los parámetros.",
+   "La póliza se crea sola en Contabilidad al calcular la planilla; si se recalcula, se actualiza.",
    "Imprime la planilla en PDF (con firmas) o Excel."
   ]
  },

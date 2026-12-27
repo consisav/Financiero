@@ -34,12 +34,20 @@
     const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA' };
     let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], pol = null;
 
-    async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
+    async function iniciar() {
+      if (!(await ctx.cargarBase())) return;
+      const ab = N.abrirDetalle; N.abrirDetalle = null;   // nómina pedida desde Procesar Nómina
+      await cargar(ab && ab.loc === ctx.sel.loc ? ab.id : undefined);
+    }
     async function cargar(id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-cash-register'); return; }
       try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
       const t = await sb.from('nom_tipos_planilla').select('*').eq('localidad_id', ctx.sel.loc).eq('clase', 'ORDINARIA').order('codigo');
       tipos = (t.data || []).filter((y) => y.activo !== false);
+      if (id) {
+        const p = (await sb.from('nom_planillas').select('tipo_planilla_id, quincena').eq('id', id).maybeSingle()).data;
+        if (p) tipoId = p.tipo_planilla_id || tipos.find((y) => (y.frecuencia === 'QUINCENAL') === p.quincena > 0)?.id || tipoId;
+      }
       if (!tipos.some((y) => y.id === tipoId)) tipoId = tipos[0]?.id ?? null;
       await cargarPlas(id);
     }
