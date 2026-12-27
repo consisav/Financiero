@@ -861,7 +861,7 @@ window.MODULOS = [
           { id: 'nom-embargos', nombre: 'Embargos judiciales', icono: 'ti-gavel', descripcion: 'Pensión alimenticia y otros embargos con su tope, descontados en cada planilla.' }
         ] },
         { subgrupo: 'Asistencia', icono: 'ti-fingerprint', pantallas: [
-          { id: 'nom-marcaje', nombre: 'Marcaje Ingresos y Salidas', icono: 'ti-fingerprint', descripcion: 'Entrada, almuerzo y salida que cada empleado marca con su celular, verificados con la ubicación de la empresa o sucursal.' }
+          { id: 'nom-marcaje', nombre: 'Marcaje Ingresos y Salidas', icono: 'ti-fingerprint', descripcion: 'Entrada, almuerzo y salida que cada empleado marca con su celular, verificados con la ubicación, y los lugares que visitan ruteros y técnicos.' }
         ] },
         { subgrupo: 'Departamento técnico', icono: 'ti-tool', pantallas: [
           { id: 'nom-ordenes-trabajo', nombre: 'Órdenes de trabajo', icono: 'ti-tool', descripcion: 'Órdenes del departamento técnico: cliente, equipo, trabajos realizados, técnicos y materiales, con su PDF para que lo firme el cliente.' },

@@ -187,11 +187,10 @@ begin
   select * into t from public.nom_turnos where id = e.turno_id;
   v_jor := public.nom_jornada(v_en, t.hora_inicio, t.hora_fin);
   -- El lugar de la empresa o sucursal que mejor coincide: el que queda más adentro de su radio.
-  if v_gps then
-    select l.*, public.dr_metros(p_latitud, p_longitud, l.latitud, l.longitud) dist into u from public.nom_marcaje_lugares l
-    where l.localidad_id = e.localidad_id and l.latitud is not null and l.longitud is not null order by public.dr_metros(p_latitud, p_longitud, l.latitud, l.longitud) - l.radio_m limit 1;
-    v_dist := u.dist;
-  end if;
+  -- La consulta corre siempre: sin GPS deja «u» vacío pero asignado.
+  select l.*, public.dr_metros(p_latitud, p_longitud, l.latitud, l.longitud) dist into u from public.nom_marcaje_lugares l
+  where v_gps and l.localidad_id = e.localidad_id and l.latitud is not null and l.longitud is not null order by public.dr_metros(p_latitud, p_longitud, l.latitud, l.longitud) - l.radio_m limit 1;
+  v_dist := u.dist;
   select exists (select 1 from public.nom_marcaje_lugares l where l.localidad_id = e.localidad_id and l.latitud is not null and l.longitud is not null) into v_hay;
   if c.dispositivo_huella is not null and c.dispositivo_huella <> public.dr_huella(p_dispositivo) then v_mal := 'Este enlace ya está ligado a otro celular. Marca con tu propio teléfono o pide a tu administrador que lo libere.';
   elsif e.lugar_trabajo = 'DENTRO' then

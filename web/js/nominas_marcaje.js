@@ -20,9 +20,20 @@
   const leerReporte = (ctx, desde, hasta, emp) => leerTodo(() => ctx.sb.rpc('nom_marcaje_reporte', { p_localidad: ctx.sel.loc, p_desde: desde, p_hasta: hasta, p_empleado: emp || null }).order('fecha').order('empleado_id'));
   const telWa = (t) => (String(t).length === 8 ? `502${t}` : t);
 
+  // Lugares visitados por quien trabaja fuera (script 674).
+  const TV = { RUTA: 'Ruta', ORDEN: 'Orden de trabajo', OTRO: 'Otro lugar' }, CV = { 'EN EL LUGAR': 'aprobada', 'FUERA DEL LUGAR': 'anulada', 'SIN GPS': 'pendiente', 'GPS IMPRECISO': 'pendiente' };
+  const minutos = (a, b) => (a && b ? Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)) : null), dura = (m) => (m == null ? '' : m < 60 ? `${m} min` : horas(m));
+  const mts = (n) => (n == null ? '' : `${Math.round(n).toLocaleString('es-GT')} m`);
+  const leerVisitas = (ctx, desde, hasta, emp) => leerTodo(() => { let q = ctx.sb.from('nom_marcaje_visitas').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'VÁLIDO').gte('jornada', desde).lte('jornada', hasta); if (emp) q = q.eq('empleado_id', emp); return q.order('jornada').order('empleado_id').order('entrada_en').order('id'); });
+  // Recorrido del día: entrada de la empresa, cada lugar con su traslado, y salida de la empresa.
+  function recorrido(vs, r) {
+    const xs = [...vs].sort((a, b) => a.entrada_en.localeCompare(b.entrada_en)); let antes = r?.entrada && (!xs.length || new Date(r.entrada) <= new Date(xs[0].entrada_en)) ? r.entrada : null;
+    return { visitas: xs.map((v, i) => { const o = { v, n: i + 1, traslado: minutos(antes, v.entrada_en), estancia: minutos(v.entrada_en, v.salida_en) }; antes = v.salida_en; return o; }), regreso: minutos(antes, r?.salida) };
+  }
+
   window.PANTALLAS['nom-marcaje'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Marcaje Ingresos y Salidas', icono: 'ti-fingerprint', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje', grupo: 'Nóminas · Registros' }), { sb } = ctx;
-    const f = { fecha: fmt.hoy(), q: '' }; let tab = 'dia', B = null, turnos = [], filas = [], rechazos = [], cels = [], lugares = [], enlace = null, lugar = null, punto = null, mapa = null, reloj = null, turno = 0;
+    const f = { fecha: fmt.hoy(), q: '' }; let tab = 'dia', B = null, turnos = [], filas = [], visitas = [], rechazos = [], cels = [], lugares = [], enlace = null, lugar = null, punto = null, mapa = null, reloj = null, turno = 0;
     const emp = (id) => B.empleados.find((e) => e.id === id), puesto = (e) => B.puestos.find((p) => p.id === e.puesto_id)?.nombre || '';
     const activos = () => { const t = f.q.trim().toUpperCase(); return B.empleados.filter((e) => e.estado !== 'BAJA' && (!t || `${e.codigo} ${nombre(e)}`.toUpperCase().includes(t))); };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); vigilar(); }
@@ -34,20 +45,20 @@
     }
     async function leer() {
       const loc = ctx.sel.loc, dato = async (q) => { const { data, error } = await q; if (error) throw error; return data || []; };
-      [filas, rechazos, cels, lugares, turnos] = await Promise.all([leerReporte(ctx, f.fecha, f.fecha), dato(sb.from('nom_marcajes').select('*').eq('localidad_id', loc).eq('jornada', f.fecha).eq('estado', 'RECHAZADO').order('marcado_en', { ascending: false }).limit(300)),
+      [filas, visitas, rechazos, cels, lugares, turnos] = await Promise.all([leerReporte(ctx, f.fecha, f.fecha), leerVisitas(ctx, f.fecha, f.fecha), dato(sb.from('nom_marcajes').select('*').eq('localidad_id', loc).eq('jornada', f.fecha).eq('estado', 'RECHAZADO').order('marcado_en', { ascending: false }).limit(300)),
         leerTodo(() => sb.from('nom_marcaje_celulares').select('empleado_id, telefono, enlace_en, enlace_por, dispositivo_en, ultimo_en').eq('localidad_id', loc).order('empleado_id')), dato(sb.from('nom_marcaje_lugares').select('*').eq('localidad_id', loc).order('codigo')), dato(sb.from('nom_turnos').select('*').eq('localidad_id', loc))]);
     }
     function filtros() {
-      ctx.filtros(`${['dia', 'rechazos'].includes(tab) ? `<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}" max="${fmt.hoy()}"></label>` : ''}${tab === 'lugares' ? '' : `<label class="campo"><span>Buscar</span><input type="search" name="q" value="${esc(f.q)}" placeholder="Código o empleado"></label>`}`,
-        `${tab === 'dia' && ctx.admin ? boton('corregir', 'Agregar corrección', 'ti-pencil-plus') : ''}<a class="boton secundario-sm" href="#/nominas/nom-rep-marcaje">${ico('ti-report-analytics')} Reporte de marcaje</a>${tab === 'dia' ? botonesExp : ''}`);
+      ctx.filtros(`${['dia', 'visitas', 'rechazos'].includes(tab) ? `<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}" max="${fmt.hoy()}"></label>` : ''}${tab === 'lugares' ? '' : `<label class="campo"><span>Buscar</span><input type="search" name="q" value="${esc(f.q)}" placeholder="Código o empleado"></label>`}`,
+        `${tab === 'dia' && ctx.admin ? boton('corregir', 'Agregar corrección', 'ti-pencil-plus') : ''}${tab === 'visitas' && ctx.admin ? boton('nueva-visita', 'Agregar lugar', 'ti-map-pin-plus') : ''}<a class="boton secundario-sm" href="#/nominas/nom-rep-marcaje">${ico('ti-report-analytics')} Reporte de marcaje</a>${['dia', 'visitas'].includes(tab) ? botonesExp : ''}`);
     }
     const conUbic = () => lugares.filter((l) => l.latitud != null).length;
     function pintar() {
-      const TABS = [['dia', 'Marcajes del día'], ['empleados', 'Empleados y celulares'], ['lugares', `Ubicaciones (${conUbic()} de ${lugares.length})`], ['rechazos', `Intentos rechazados (${rechazos.length})`]];
+      const TABS = [['dia', 'Marcajes del día'], ['visitas', `Lugares visitados (${visitas.length})`], ['empleados', 'Empleados y celulares'], ['lugares', `Ubicaciones (${conUbic()} de ${lugares.length})`], ['rechazos', `Intentos rechazados (${rechazos.length})`]];
       const dentro = B.empleados.some((e) => e.estado !== 'BAJA' && e.lugar_trabajo === 'DENTRO');
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico nm-cuerpo"><nav class="cre-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${k === tab ? 'activa' : ''}" aria-selected="${k === tab}">${t}</button>`).join('')}</nav>
         ${!conUbic() && dentro && tab !== 'lugares' ? `<p class="pr-guia nr-aviso">${ico('ti-alert-triangle')} Falta definir la ubicación de la empresa: hasta entonces, quien trabaja dentro no puede marcar. ${ctx.admin ? '<button type="button" class="boton secundario-sm" data-tab="lugares">Definir ubicación</button>' : ''}</p>` : ''}<div class="nm-tab"></div></div>`;
-      ({ dia: pintarDia, empleados: pintarEmpleados, lugares: pintarLugares, rechazos: pintarRechazos })[tab](ctx.pDet.querySelector('.nm-tab'));
+      ({ dia: pintarDia, visitas: pintarVisitas, empleados: pintarEmpleados, lugares: pintarLugares, rechazos: pintarRechazos })[tab](ctx.pDet.querySelector('.nm-tab'));
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     const tabla = (cab, cuerpo, n, vacio) => `<div class="pc-lineas cx-tabla iv-tabla pr-tabla nm-tabla"><table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${cuerpo || `<tr><td colspan="${n}" class="tk-vacio">${vacio}</td></tr>`}</tbody></table></div>`;
@@ -71,6 +82,32 @@
       window.UI.formulario({ titulo: 'Anular marcaje', subtitulo: 'El marcaje deja de contar y queda en la historia.', columnas: 6, campos: [{ nombre: 'motivo', etiqueta: 'Motivo', requerido: true, max: 200, ancho: 6 }],
         alGuardar: async (d) => { const { error } = await sb.rpc('nom_marcaje_anular', { p_id: id, p_motivo: d.motivo }); if (error) throw new Error(falta(error)); aviso('Marcaje anulado'); await cargar(); } });
     }
+
+    // ---------- Lugares visitados (quienes trabajan fuera) ----------
+    const deFuera = () => activos().map((e) => ({ e, r: filas.find((x) => x.empleado_id === e.id), vs: visitas.filter((v) => v.empleado_id === e.id) })).filter((x) => x.vs.length || (x.e.lugar_trabajo === 'FUERA' && (x.r?.entrada || x.r?.salida))).map((x) => ({ ...x, ...recorrido(x.vs, x.r) }));
+    const mapaDe = (a, b, t) => (a != null ? `<a class="rp-enlace" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q=${a},${b}">${t}</a>` : '');
+    const comp = (r, d) => (r ? `<span class="pc-marca ${CV[r] || 'consulta'}">${esc(r)}</span>${d != null ? ` ${mts(d)}` : ''}` : '');
+    function pintarVisitas(el) {
+      const xs = deFuera(), vs = xs.flatMap((x) => x.vs), est = vs.map((v) => minutos(v.entrada_en, v.salida_en)).filter((m) => m != null);
+      el.innerHTML = `<div class="ec-kpis">${kpi('Empleados en campo', xs.length)}${kpi('Lugares visitados', vs.length)}${kpi('Están en un lugar', vs.filter((v) => !v.salida_en).length)}${kpi('Tiempo promedio en el lugar', est.length ? dura(Math.round(sum(est) / est.length)) : '—')}${kpi('Fuera del lugar', vs.filter((v) => v.entrada_resultado === 'FUERA DEL LUGAR').length, vs.some((v) => v.entrada_resultado === 'FUERA DEL LUGAR') ? 'ec-alerta' : '')}</div>
+        ${tabla(['Empleado', '#', 'Lugar', 'Origen', 'Traslado', 'Llegada', 'Comprobación de llegada', 'Salida', 'Comprobación de salida', 'Tiempo en el lugar', 'Mapa', ''], xs.map((x) => { const emp0 = esc(`${x.e.codigo} · ${nombre(x.e)}`), fijo = (t, h, tr) => `<tr class="nm-emp"><td>${emp0}</td><td></td><td>${ico('ti-building')} ${t}</td><td>Empresa</td><td>${dura(tr)}</td><td class="nm-hora"><b>${hora(h)}</b></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+          const filasV = x.visitas.map(({ v, n, traslado, estancia }) => `<tr><td>${emp0}</td><td class="num">${n}</td><td>${esc(v.lugar)}${v.documento ? ` <small class="tk-tenue">${esc(v.documento)}</small>` : ''}</td><td>${TV[v.tipo] || ''}</td><td>${dura(traslado)}</td><td class="nm-hora"><b>${hora(v.entrada_en)}</b></td><td>${comp(v.entrada_resultado, v.entrada_distancia_m)}</td>
+            <td class="nm-hora">${v.salida_en ? `<b>${hora(v.salida_en)}</b>` : `<span class="pc-marca editando">${v.jornada === fmt.hoy() ? 'En el lugar' : 'Sin salida'}</span>${ctx.admin ? `<button type="button" class="icono-boton" data-accion="salida-visita" data-id="${v.id}" title="Agregar la salida" aria-label="Agregar la salida">${ico('ti-plus')}</button>` : ''}`}</td><td>${comp(v.salida_resultado, v.salida_distancia_m)}</td><td>${dura(estancia)}</td><td>${[mapaDe(v.entrada_lat, v.entrada_lng, 'Llegada'), mapaDe(v.salida_lat, v.salida_lng, 'Salida')].filter(Boolean).join(' · ')}</td><td>${ctx.admin ? `<button type="button" class="icono-boton rp-peligro" data-accion="anular-visita" data-id="${v.id}" title="Anular visita" aria-label="Anular visita">${ico('ti-x')}</button>` : ''}</td></tr>`);
+          const ent = x.r?.entrada ? [{ h: x.r.entrada, f: fijo('Entrada empresa', x.r.entrada) }] : [];
+          return [...ent, ...x.visitas.map((y, i) => ({ h: y.v.entrada_en, f: filasV[i] }))].sort((a, b) => new Date(a.h) - new Date(b.h)).map((y) => y.f).join('') + (x.r?.salida ? fijo('Salida empresa', x.r.salida, x.visitas.length ? x.regreso : null) : ''); }).join(''), 12, 'Nadie que trabaje fuera ha marcado en esta fecha.')}`;
+    }
+    const HORA = /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, revisar = (h) => { if (!HORA.test(String(h || '').trim())) throw new Error('Escribe la hora como 08:00 o 17:30.'); return h.trim(); };
+    function visita(id) {
+      const v = visitas.find((x) => x.id === id), sal = { nombre: 'salida', etiqueta: 'Salida (24 h)', placeholder: '10:30', requerido: true, ancho: 2 }, mot = { nombre: 'motivo', etiqueta: 'Motivo', requerido: true, max: 200, ancho: 6 };
+      window.UI.formulario({ titulo: v ? 'Agregar la salida del lugar' : 'Agregar lugar visitado', subtitulo: v ? `${v.lugar} · llegada ${hora(v.entrada_en)}` : 'Queda señalado como corrección, con tu usuario y el motivo.', columnas: 6, valores: { dia: f.fecha },
+        campos: v ? [sal, mot] : [{ nombre: 'empleado', etiqueta: 'Empleado', tipo: 'select', requerido: true, vacio: 'Elige el empleado', opciones: B.empleados.filter((e) => e.estado !== 'BAJA' && e.lugar_trabajo === 'FUERA').map((e) => ({ valor: String(e.id), texto: `${e.codigo} · ${nombre(e)}` })), ancho: 6 }, { nombre: 'lugar', etiqueta: 'Lugar', requerido: true, max: 120, ancho: 6 }, { nombre: 'dia', etiqueta: 'Día de trabajo', tipo: 'fecha', requerido: true, ancho: 2 }, { nombre: 'entrada', etiqueta: 'Llegada (24 h)', placeholder: '09:00', requerido: true, ancho: 2 }, sal, mot],
+        alGuardar: async (d) => { const { error } = await sb.rpc('nom_marcaje_visita_corregir', { p_id: v?.id ?? null, p_empleado: v ? null : Number(d.empleado), p_jornada: v ? null : d.dia, p_lugar: v ? null : d.lugar, p_entrada: v ? null : revisar(d.entrada), p_salida: revisar(d.salida), p_motivo: d.motivo }); if (error) throw new Error(falta(error)); aviso('Corrección guardada'); if (!v) f.fecha = d.dia; await cargar(); } });
+    }
+    function anularVisita(id) {
+      window.UI.formulario({ titulo: 'Anular visita', subtitulo: 'La visita deja de contar y queda en la historia.', columnas: 6, campos: [{ nombre: 'motivo', etiqueta: 'Motivo', requerido: true, max: 200, ancho: 6 }],
+        alGuardar: async (d) => { const { error } = await sb.rpc('nom_marcaje_visita_anular', { p_id: id, p_motivo: d.motivo }); if (error) throw new Error(falta(error)); aviso('Visita anulada'); await cargar(); } });
+    }
+    const cfgVisitas = () => ({ titulo: 'Lugares visitados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Lugares', archivo: `lugares_visitados_${f.fecha}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Fecha: ${fmt.fechaDia(f.fecha)}`], columnas: COLV, filas: deFuera().flatMap((x) => filasRecorrido(x.e, f.fecha, x.r, x)) });
 
     // ---------- Empleados y celulares ----------
     function pintarEmpleados(el) {
@@ -137,7 +174,7 @@
     }
 
     // El día en curso se actualiza solo cada 30 segundos, sin interrumpir una ventana abierta.
-    function vigilar() { clearInterval(reloj); reloj = setInterval(async () => { if (!cont.isConnected) return clearInterval(reloj); if (document.hidden || tab !== 'dia' || !B || f.fecha !== fmt.hoy() || document.querySelector('.modal-velo')) return; const mio = turno, a = ctx.pDet.querySelector('.nm-tabla')?.scrollTop || 0; try { await leer(); } catch (_) { return; } if (mio === turno && tab === 'dia') { pintar(); const t = ctx.pDet.querySelector('.nm-tabla'); if (t) t.scrollTop = a; } }, 30000); }
+    function vigilar() { clearInterval(reloj); reloj = setInterval(async () => { if (!cont.isConnected) return clearInterval(reloj); if (document.hidden || !['dia', 'visitas'].includes(tab) || !B || f.fecha !== fmt.hoy() || document.querySelector('.modal-velo')) return; const mio = turno, a = ctx.pDet.querySelector('.nm-tabla')?.scrollTop || 0; try { await leer(); } catch (_) { return; } if (mio === turno && ['dia', 'visitas'].includes(tab)) { pintar(); const t = ctx.pDet.querySelector('.nm-tabla'); if (t) t.scrollTop = a; } }, 30000); }
     cont.addEventListener('change', (e) => {
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { enlace = null; lugar = null; return cargar(); }
       if (e.target.dataset.campo) return cambiarEmpleado(e.target);
@@ -146,12 +183,13 @@
     });
     cont.addEventListener('input', (e) => { if (e.target.name === 'q') { f.q = e.target.value; if (B) pintar(); } });
     cont.addEventListener('click', async (e) => {
-      const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfgDia(), ex.dataset.exp, false);
+      const ex = e.target.closest('[data-exp]'); if (ex) return exportar(tab === 'visitas' ? cfgVisitas() : cfgDia(), ex.dataset.exp, false);
       const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; enlace = null; filtros(); return pintar(); }
       const lu = e.target.closest('[data-lugar]'); if (lu) { lugar = lu.dataset.lugar; return pintar(); }
       const ll = e.target.closest('[data-ll]'); if (ll) { const [lat, lng] = ll.dataset.ll.split(',').map(Number); punto = { lat, lng }; ctx.pDet.querySelector('.nm-res').hidden = true; return poner(); }
       const b = e.target.closest('[data-accion]'), a = b?.dataset.accion; if (!a || b.disabled) return; const id = Number(b.closest('tr')?.dataset.emp);
       if (a === 'corregir') return corregir(b.dataset.emp, b.dataset.tipo); if (a === 'anular') return anular(Number(b.dataset.id));
+      if (a === 'nueva-visita') return visita(); if (a === 'salida-visita') return visita(Number(b.dataset.id)); if (a === 'anular-visita') return anularVisita(Number(b.dataset.id));
       if (a === 'enlace') return crearEnlace(id); if (a === 'sin-enlace') return crearEnlace(id, true);
       if (a === 'copiar') return navigator.clipboard.writeText(enlace.url).then(() => aviso('Enlace copiado'), () => { cont.querySelector('.dr-gl-enl input').select(); aviso('Copia el enlace seleccionado'); });
       if (a === 'buscar-dir') return buscarDir(); if (a === 'guardar-lugar') return guardarLugar();
@@ -163,6 +201,16 @@
     iniciar();
   };
 
+  // Filas del recorrido para el PDF, el Excel y el reporte.
+  const COLV = [col('Fecha', 'texto', 11), col('Código', 'texto', 7), col('Empleado', 'texto', 28), col('#', 'texto', 5), col('Lugar', 'texto', 34), col('Origen', 'texto', 15), col('Documento', 'texto', 14), col('Traslado', 'texto', 11), col('Llegada', 'texto', 10), col('Salida', 'texto', 10), col('Tiempo en el lugar', 'texto', 12), col('Comprobación', 'texto', 17), col('Distancia m', 'numero', 10), col('Observación', 'texto', 34)];
+  function filasRecorrido(e, fecha, r, rec) {
+    const base = [fmt.fechaDia(fecha), String(e.codigo), nombre(e)], xs = rec.visitas.map(({ v, n, traslado, estancia }) => ({ h: v.entrada_en, valores: [...base, String(n), v.lugar, TV[v.tipo] || '', v.documento || '', dura(traslado), hora(v.entrada_en), hora(v.salida_en), dura(estancia), v.entrada_resultado || '', v.entrada_distancia_m != null ? Math.round(v.entrada_distancia_m) : '', [!v.salida_en && 'Sin salida', v.motivo].filter(Boolean).join(' · ')], resaltar: v.entrada_resultado === 'FUERA DEL LUGAR' }));
+    if (r?.entrada) xs.push({ h: r.entrada, valores: [...base, '', 'ENTRADA EMPRESA', 'Empresa', '', '', hora(r.entrada), '', '', '', '', ''] });
+    xs.sort((a, b) => new Date(a.h) - new Date(b.h));
+    if (r?.salida) xs.push({ valores: [...base, '', 'SALIDA EMPRESA', 'Empresa', '', xs.length > 1 ? dura(rec.regreso) : '', '', hora(r.salida), '', '', '', ''] });
+    return xs.map(({ valores, resaltar }) => ({ valores, resaltar }));
+  }
+
   // ===================== Reporte de marcaje =====================
   const LAB = (r) => !['DESCANSO', 'ASUETO', 'VACACIONES', 'SUSPENSIÓN', 'DÍA NO LABORAL', 'SIN MARCAR', 'EN CURSO'].includes(r.situacion);
   const campo = (t, h) => `<label class="campo"><span>${t}</span>${h}</label>`, op = (xs, v) => xs.map(([k, t]) => `<option value="${esc(String(k))}" ${String(v) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('');
@@ -170,13 +218,18 @@
     titulo: 'Reporte de marcaje', icono: 'ti-clock-check', f: { desde: `${fmt.hoy().slice(0, 7)}-01`, hasta: fmt.hoy(), empleado: '', ver: 'DETALLE', descansos: false, agrupar: 'NINGUNO', graficas: true }, recargar: ['desde', 'hasta', 'empleado'], params: ['unidad', 'agrupar', 'graficas'],
     async cargar(ctx, f, S) {
       if (f.desde > f.hasta) f.hasta = f.desde; if ((new Date(f.hasta) - new Date(f.desde)) / 864e5 > 366) throw new Error('Elige un período de un año o menos.');
-      try { S.R = await leerReporte(ctx, f.desde, f.hasta, Number(f.empleado) || null); } catch (e) { throw new Error(falta(e)); }
+      try { [S.R, S.V] = await Promise.all([leerReporte(ctx, f.desde, f.hasta, Number(f.empleado) || null), leerVisitas(ctx, f.desde, f.hasta, Number(f.empleado) || null)]); } catch (e) { throw new Error(falta(e)); }
       const { data } = await ctx.sb.from('nom_marcaje_celulares').select('empleado_id').eq('localidad_id', ctx.sel.loc); S.con = new Set((data || []).map((x) => x.empleado_id));
     },
-    filtros: (f, S) => `${campo('Desde', `<input type="date" name="desde" value="${f.desde}" min="2020-01-01" max="${fmt.hoy()}" required>`)}${campo('Hasta', `<input type="date" name="hasta" value="${f.hasta}" min="2020-01-01" max="${fmt.hoy()}" required>`)}${campo('Empleado', `<select name="empleado"><option value="">Todos</option>${op(S.B.empleados.map((e) => [e.id, `${e.codigo} · ${nombre(e)}`]), f.empleado)}</select>`)}${campo('Ver', `<select name="ver">${op([['DETALLE', 'Detalle por día'], ['RESUMEN', 'Resumen por empleado']], f.ver)}</select>`)}<label class="pc-check"><input type="checkbox" name="descansos" ${f.descansos ? 'checked' : ''}> Descansos y asuetos</label>`,
+    filtros: (f, S) => `${campo('Desde', `<input type="date" name="desde" value="${f.desde}" min="2020-01-01" max="${fmt.hoy()}" required>`)}${campo('Hasta', `<input type="date" name="hasta" value="${f.hasta}" min="2020-01-01" max="${fmt.hoy()}" required>`)}${campo('Empleado', `<select name="empleado"><option value="">Todos</option>${op(S.B.empleados.map((e) => [e.id, `${e.codigo} · ${nombre(e)}`]), f.empleado)}</select>`)}${campo('Ver', `<select name="ver">${op([['DETALLE', 'Detalle por día'], ['RESUMEN', 'Resumen por empleado'], ['VISITAS', 'Lugares visitados']], f.ver)}</select>`)}<label class="pc-check"><input type="checkbox" name="descansos" ${f.descansos ? 'checked' : ''}> Descansos y asuetos</label>`,
     botones: () => `<a class="boton secundario-sm" href="#/nominas/nom-marcaje">${ico('ti-fingerprint')} Marcajes</a>`,
     filas: (f, S) => S.R.map((r) => ({ ...r, e: S.B.empleados.find((e) => e.id === r.empleado_id) })).filter((r) => r.e && S.enUnidad(r.e)),
+    visitas: (f, S) => S.V.map((v) => ({ ...v, e: S.B.empleados.find((e) => e.id === v.empleado_id) })).filter((v) => v.e && S.enUnidad(v.e)),
     kpis(f, S) {
+      if (f.ver === 'VISITAS') {
+        const V = this.visitas(f, S), m = V.map((v) => minutos(v.entrada_en, v.salida_en)).filter((x) => x != null), n = (k) => V.filter((v) => v.entrada_resultado === k).length, sin = V.filter((v) => !v.salida_en).length;
+        return [['Lugares visitados', V.length], ['Empleados', new Set(V.map((v) => v.empleado_id)).size], ['Tiempo en los lugares', dura(sum(m)) || '—', 'ec-fin'], ['Tiempo promedio', m.length ? dura(Math.round(sum(m) / m.length)) : '—'], ['En el lugar', n('EN EL LUGAR')], ['Fuera del lugar', n('FUERA DEL LUGAR'), n('FUERA DEL LUGAR') ? 'ec-alerta' : ''], ['Sin salida', sin, sin ? 'ec-alerta' : '']];
+      }
       const R = this.filas(f, S), L = R.filter(LAB), n = (s) => R.filter((r) => r.situacion === s).length, tar = R.filter((r) => r.tarde_min > 0), asis = L.filter((r) => r.situacion !== 'AUSENTE').length;
       return [['Días por trabajar', L.length], ['Asistencia', L.length ? `${(asis / L.length * 100).toFixed(1)} %` : '—', 'ec-fin'], ['Cumplen su horario', n('CUMPLE')], ['Entradas tarde', tar.length, tar.length ? 'ec-alerta' : ''], ['Minutos tarde', sum(tar.map((r) => r.tarde_min))], ['Salidas antes de hora', R.filter((r) => r.antes_min > 0).length], ['Incompletos', n('INCOMPLETO')], ['Ausencias', n('AUSENTE'), n('AUSENTE') ? 'ec-alerta' : '']];
     },
@@ -188,6 +241,14 @@
       const m = new Map(); todos.forEach((r) => { if (!m.has(r.empleado_id)) m.set(r.empleado_id, { e: r.e, R: [] }); m.get(r.empleado_id).R.push(r); });
       const res = [...m.values()].map((x) => { const n = (s) => x.R.filter((r) => r.situacion === s).length, s = (k) => sum(x.R.map((r) => num(r[k]))), L = x.R.filter(LAB); return { ...x, v: [L.length, L.length - n('AUSENTE'), n('CUMPLE'), x.R.filter((r) => r.tarde_min > 0).length, s('tarde_min'), s('almuerzo_tarde_min'), s('antes_min'), n('INCOMPLETO'), n('AUSENTE'), r2(s('trabajado_min') / 60), r2(sum(L.map((r) => num(r.programado_min))) / 60)] }; }).sort((a, b) => num(a.e.codigo) - num(b.e.codigo));
       const graficas = res.length ? [G().barras('Minutos de entrada tarde por empleado', res.map((x) => ({ etiqueta: nombre(x.e), valor: x.v[4], texto: `${x.v[4]} min en ${x.v[3]} día(s)` })).sort((a, b) => b.valor - a.valor).slice(0, 15)), G().barras('Ausencias por empleado', res.map((x) => ({ etiqueta: nombre(x.e), valor: x.v[8] })).sort((a, b) => b.valor - a.valor).slice(0, 15), '#e07b39')] : [];
+      if (f.ver === 'VISITAS') {
+        const V = this.visitas(f, S), g = new Map(); V.forEach((v) => { const k = `${v.jornada}|${String(v.e.codigo).padStart(8, '0')}|${v.empleado_id}`; if (!g.has(k)) g.set(k, []); g.get(k).push(v); });
+        const dias = [...g.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, vs]) => { const r = S.R.find((x) => x.empleado_id === vs[0].empleado_id && x.fecha === vs[0].jornada); return { e: vs[0].e, fecha: vs[0].jornada, r, rec: recorrido(vs, r) }; });
+        const por = [...new Set(V.map((v) => v.empleado_id))].map((id) => { const vs = V.filter((v) => v.empleado_id === id); return { etiqueta: nombre(vs[0].e), n: vs.length, m: sum(vs.map((v) => minutos(v.entrada_en, v.salida_en) || 0)) }; });
+        return { ...base, titulo: 'Lugares visitados', hoja: 'Lugares', archivo: 'lugares_visitados', vacio: 'No hay lugares marcados en el período.', columnas: COLV, filas: dias.flatMap((d) => filasRecorrido(d.e, d.fecha, d.r, d.rec)),
+          notas: V.length ? ['El traslado va de la salida del lugar anterior (o de la entrada a la empresa) a la llegada; la comprobación compara el GPS del teléfono con las coordenadas del punto de la ruta.', 'Las órdenes de trabajo y los lugares escritos a mano no tienen coordenadas de referencia: se guarda la ubicación, sin compararla.'] : [],
+          graficas: V.length ? [G().barras('Lugares visitados por empleado', por.map((x) => ({ etiqueta: x.etiqueta, valor: x.n })).sort((a, b) => b.valor - a.valor).slice(0, 15)), G().barras('Minutos en los lugares por empleado', por.map((x) => ({ etiqueta: x.etiqueta, valor: x.m, texto: dura(x.m) })).sort((a, b) => b.valor - a.valor).slice(0, 15), '#1f9d74')] : [] };
+      }
       if (f.ver === 'RESUMEN') return { ...base, titulo: 'Resumen de marcaje por empleado', hoja: 'Resumen', archivo: 'marcaje_resumen', graficas,
         columnas: [col('Código', 'texto', 8), col('Empleado', 'texto', 32), ...['Días por trabajar', 'Días asistidos', 'Cumple', 'Entradas tarde', 'Min. tarde', 'Min. tarde almuerzo', 'Min. salió antes', 'Incompletos', 'Ausencias', 'Horas trabajadas', 'Horas programadas'].map((t) => col(t, 'numero', 11))],
         filas: agr(res, { fila: (x) => ({ valores: [String(x.e.codigo), nombre(x.e), ...x.v] }), totales: (xs, t) => [t, '', ...xs[0].v.map((_, i) => r2(sum(xs.map((x) => x.v[i]))))] }) };
