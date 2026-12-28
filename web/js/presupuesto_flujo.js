@@ -503,7 +503,7 @@
         <div class="cl-banda">${esc(c.titulo)} · ${esc(c.parametros.slice(0, 3).join(' · '))}</div>
         ${c.kpis.length ? `<div class="ec-kpis">${c.kpis.map(([t, v, cls, d]) => kpi(t, v, cls, d)).join('')}</div>` : ''}
         ${reporte ? '' : '<p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> «Calcular ejecución» toma las partidas contables vigentes del año en las cuentas vinculadas a cada rubro (Catálogos › Rubros y cuentas contables). Semáforo: ingresos verde ≥ 95 %, ámbar ≥ 80 %; egresos verde ≤ 100 %, ámbar ≤ 110 %.</p>'}
-        ${tablaReporte(c, reporte ? f.graficas : false)}</div>`;
+        ${tablaReporte(c, reporte ? f.graficas : true)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     cont.addEventListener('change', (e) => {

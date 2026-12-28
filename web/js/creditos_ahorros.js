@@ -215,7 +215,7 @@
       pintar: async (ctx, f) => {
         const ys = C.buscar(xs.filter((x) => !f.estado || x.estado === f.estado || x.id === f.sel), f.q, 'numero', 'cuenta', 'asociado'); ctx.vis = ys;
         if (!ys.some((x) => x.id === f.sel)) f.sel = ys[0]?.id ?? null; cual = f.sel;
-        C.lista(ctx.pMae, ys, (x) => ({ a: `No. ${x.numero}`, b: x.asociado, c: `Vence ${dia(x.vence)} · ${num(x.tasa)}%`, d: Q(x.capital), marca: x.estado }), f.sel, 'No hay certificados con ese filtro.');
+        C.lista(ctx.pMae, ys, (x) => ({ a: `No. ${x.numero}`, b: x.asociado, c: `Vence ${dia(x.vence)} · ${Math.round(num(x.tasa) * 100) / 100}%`, d: Q(x.capital), marca: x.estado }), f.sel, 'No hay certificados con ese filtro.');
         if (!cual) { ctx.pDet.innerHTML = ctx.vacio('Los certificados se crean desde Cuentas de asociados.', 'ti-certificate'); return; }
         if (h?.id !== cual) { h = null; detalle(ctx); const id = cual, i = await C.leerTodo(() => ctx.sb.from('aho_intereses').select('*').eq('certificado_id', id).order('numero')); if (id !== cual) return; h = { id, i }; }
         detalle(ctx);

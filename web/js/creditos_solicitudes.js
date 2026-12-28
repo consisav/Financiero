@@ -59,7 +59,7 @@
           const ys = C.buscar(xs.filter((x) => !f.estado || x.estado === f.estado || x.id === f.sel), f.q, 'codigo', 'nombre'); ctx.vis = ys;
           if (f.sel !== 0 && !ys.some((x) => x.id === f.sel)) f.sel = ys[0]?.id ?? null;
           if (v && (v.id || 0) !== f.sel && !seguir()) f.sel = v.id || 0;
-          C.lista(ctx.pMae, ys, (x) => ({ a: x.codigo, b: x.nombre, c: `${dia(x.fecha)} · ${x.cuotas} cuotas · ${num(x.tasa)}%`, d: Q(x.monto), marca: x.estado }), f.sel, `No hay ${titulo.toLowerCase()} con ese filtro.`);
+          C.lista(ctx.pMae, ys, (x) => ({ a: x.codigo, b: x.nombre, c: `${dia(x.fecha)} · ${x.cuotas} cuotas · ${Math.round(num(x.tasa) * 100) / 100}%`, d: Q(x.monto), marca: x.estado }), f.sel, `No hay ${titulo.toLowerCase()} con ese filtro.`);
           if (f.sel == null) { v = null; ctx.pDet.innerHTML = ctx.vacio(ctx.ed ? 'Crea la primera con «Nueva».' : 'Sin registros.', op.icono); return; }
           if (!v || (v.id || 0) !== f.sel) {
             v = f.sel ? { ...xs.find((x) => x.id === f.sel) } : nueva(); v.creditos_anteriores = [...(v.creditos_anteriores || [])]; sucio = false; plan = null; clavePlan = ''; docs = conta = cop = null; gar = v.id ? null : []; credito = null; if (!v.id) tab = 'solicitud';

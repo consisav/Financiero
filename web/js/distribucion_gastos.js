@@ -13,7 +13,7 @@
   const PAGOS = [['CAJA CHICA', 'Caja chica'], ['ANTICIPO', 'Anticipo entregado al piloto'], ['REEMBOLSO', 'Lo pagó el piloto (por reembolsar)'], ['CREDITO', 'Al crédito (por pagar)']];
   const CTAS = { 'PAGO CAJA CHICA': 'Caja chica', 'PAGO ANTICIPO': 'Anticipo entregado al piloto', 'PAGO REEMBOLSO': 'Por reembolsar al piloto', 'PAGO CREDITO': 'Por pagar al proveedor', 'PAGO LOGISTICO': 'Gastos logísticos del viaje', 'IVA IVA': 'IVA crédito fiscal' };
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const PALETAS = [['MANUAL', 'Manuales', 'ti-receipt'], ['LOGISTICO', 'Logísticos', 'ti-truck'], ['DEPRECIACION', 'Depreciaciones', 'ti-trending-down'], ['CONTA', 'Contabilización', 'ti-book-2'], ['CUENTAS', 'Cuentas', 'ti-list-tree']];
+  const PALETAS = [['MANUAL', 'Manuales', 'ti-receipt'], ['LOGISTICO', 'Logísticos', 'ti-truck'], ['DEPRECIACION', 'Depreciaciones', 'ti-trending-down'], ['GRAFICAS', 'Gráficas', 'ti-chart-bar'], ['CONTA', 'Contabilización', 'ti-book-2'], ['CUENTAS', 'Cuentas', 'ti-list-tree']];
   const legible = (s) => { const t = String(s || '').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
   const fecha = (v) => (v ? fmt.fechaDia(String(v).slice(0, 10)) : ''), Q = (v) => `Q ${fmt.monto(v)}`;
   const opts = (ls, v, vacio) => `${vacio != null ? `<option value="">${vacio}</option>` : ''}${ls.map((x) => { const [k, t] = Array.isArray(x) ? x : [x, legible(x)]; return `<option value="${esc(String(k))}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(t)}</option>`; }).join('')}`;
@@ -38,7 +38,7 @@
     const vivos = (o) => gs.filter((g) => (!o || g.origen === o) && g.estado !== 'ANULADO'), suma = (xs, k = 'valor') => r2(xs.reduce((t, x) => t + num(x[k]), 0));
     const sinPol = () => gs.filter((g) => g.estado === 'APROBADO' && !pol(g) && !g.compra_id);
     const busca = (g) => { const q = f.buscar.trim().toLowerCase(); return !q || `${g.numero} ${g.concepto} ${g.proveedor || ''} ${g.serie || ''} ${g.documento || ''} ${g.nit || ''} ${g.descripcion || ''} ${placa(g.vehiculo_id)} ${piloto(g.rutero_id)}`.toLowerCase().includes(q); };
-    const visibles = () => (['CONTA', 'CUENTAS'].includes(paleta) ? gs.filter((g) => g.estado === 'APROBADO') : gs.filter((g) => g.origen === paleta)).filter(busca);
+    const visibles = () => (paleta === 'GRAFICAS' ? vivos() : ['CONTA', 'CUENTAS'].includes(paleta) ? gs.filter((g) => g.estado === 'APROBADO') : gs.filter((g) => g.origen === paleta)).filter(busca);
     const falla = (e) => { ctx.pDet.innerHTML = `<section class="panel"><p class="vacio">${/dr_gasto/.test(e?.message || '') && /schema cache|does not exist/i.test(e?.message || '') ? 'Falta instalar el script 678 (Reporte de Gastos) en Supabase.' : esc(err(e))}</p></section>`; };
     function alto() { const c = ctx.pDet.querySelector('.dr-cat-c'); if (c) c.style.height = innerWidth < 1100 ? '' : `${Math.max(420, innerHeight - c.getBoundingClientRect().top - 14)}px`; }
 
@@ -97,7 +97,7 @@
       const tot = { MANUAL: suma(m), LOGISTICO: suma(l), DEPRECIACION: suma(d) };
       const antes = ctx.pDet.querySelector('.dr-lista')?.scrollTop || 0;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico dr-cat-c"><div class="dr-gas-b"><div class="rp-pestanas" role="tablist">${PALETAS.map(([p, t, i]) => `<button type="button" role="tab" aria-selected="${p === paleta}" class="${p === paleta ? 'activa' : ''}" data-paleta="${p}"><i class="ti ${i}" aria-hidden="true"></i> ${t}${tot[p] ? ` <b>${fmt.monto(tot[p])}</b>` : p === 'CONTA' && sp.length ? ` <b>${sp.length}</b>` : ''}</button>`).join('')}</div><span class="dr-esp"></span>${acciones()}</div>
-        <div class="dr-cat-g dr-gas-${paleta.toLowerCase()}">${{ MANUAL: vManual, LOGISTICO: vLogistico, DEPRECIACION: vDepre, CONTA: vConta, CUENTAS: vCuentas }[paleta]()}</div></div>`;
+        <div class="dr-cat-g dr-gas-${paleta.toLowerCase()}">${{ MANUAL: vManual, LOGISTICO: vLogistico, DEPRECIACION: vDepre, GRAFICAS: vGraficas, CONTA: vConta, CUENTAS: vCuentas }[paleta]()}</div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont); alto();
       const li = ctx.pDet.querySelector('.dr-lista'); if (li) li.scrollTop = antes;
     }
@@ -179,6 +179,21 @@
       const res = dato('Activos Fijos', m ? `Depreciación de ${nomMes(m.k)}` : 'Sin depreciación en estas fechas') + dato('Activo', esc(`${x.a.codigo} · ${x.a.descripcion}`)) + dato('Vehículo de ruta', esc(x.v?.placa || 'Sin enlazar')) + (m ? dato('Valor del mes', `<b>${Q(m.valor)}</b>`) + dato('Valor en libros', Q(m.libros)) + dato('Mes', `<select data-mes aria-label="Mes">${opts(x.ls.map((y) => [y.k, `${nomMes(y.k)} · ${fmt.monto(y.valor)}`]), m.k)}</select>`) : '');
       return `<section class="dr-ficha">${banda('ti-trending-down', esc(`${x.a.codigo} · ${x.a.descripcion}`), '')}${contable(res, pv, m ? 'La depreciación está aplicada pero aún sin póliza: genérala en Activos Fijos.' : 'No hay depreciación aplicada en estas fechas.')}</section>`;
     }
+    // Todos los gastos de las fechas (manuales, logísticos y depreciación de los vehículos), sin los anulados y con la búsqueda aplicada.
+    function graficas() {
+      const Z = window.GRAFICAS, K = Z.COLORES, xs = [...vivos().filter(busca).map((g) => ({ mes: String(g.fecha).slice(0, 7), dia: String(g.fecha), c: legible(g.concepto), v: placa(g.vehiculo_id), p: piloto(g.rutero_id), q: num(g.valor) })),
+        ...depActivos().flatMap((a) => a.ls.map((y) => ({ mes: y.k, c: 'Depreciación', v: a.v?.placa || a.a.codigo, q: y.valor })))], total = r2(xs.reduce((t, x) => t + x.q, 0));
+      const junta = (ls, k) => { const m = new Map(); ls.forEach((x) => { const c = x[k] || 'Sin definir'; m.set(c, r2((m.get(c) || 0) + x.q)); }); return [...m.entries()].filter((x) => x[1] > 0); };
+      const barras = (t, ls, color) => { const o = ls.sort((a, b) => b[1] - a[1]), y = o.slice(0, 10), z = o.slice(10); if (z.length) y.push([`Otros (${z.length})`, r2(z.reduce((s, x) => s + x[1], 0))]); return Z.barras(t, y.map(([e, v]) => ({ etiqueta: e, valor: v, texto: `${Q(v)} (${Math.round((v / total) * 1000) / 10} %)` })), color); };
+      const meses = junta(xs, 'mes').sort((a, b) => a[0].localeCompare(b[0])), dias = junta(xs.filter((x) => x.dia), 'dia').sort((a, b) => a[0].localeCompare(b[0])), un = meses.length < 2 && dias.length > 1, tm = (un ? dias : meses).slice(-31);
+      return [barras('Gastos por concepto (Q)', junta(xs, 'c')), tm.length ? Z.columnas(un ? 'Gastos por día (Q)' : 'Gastos por mes (Q)', tm.map(([k]) => (un ? k.slice(8) : `${legible(MES[Number(k.slice(5)) - 1]).slice(0, 3)} ${k.slice(2, 4)}`)), [{ nombre: 'Gastos', color: K.NARANJA, valores: tm.map((x) => x[1]) }], (v) => fmt.monto(v)) : '',
+        barras('Gastos por vehículo (Q)', junta(xs, 'v'), K.VERDE), barras('Gastos por piloto (Q)', junta(xs.filter((x) => x.p), 'p'), K.AZUL)].filter(Boolean);
+    }
+    function vGraficas() {
+      const ls = graficas(); if (!ls.length) return nada(VACIO); requestAnimationFrame(altoGraf);
+      return `<div class="gg-graf" data-pal="GRAFICAS"><section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas <small>Manuales, logísticos y depreciación de los vehículos, sin los anulados.</small></h3>${ls.join('')}</section></div>`;
+    }
+    const altoGraf = () => window.dispatchEvent(new CustomEvent('gastos:medir'));
     const nomCta = (c) => plan.find((x) => x.codigo === c)?.nombre || '';
     const cuentaDe = (t, k) => cuentas.find((x) => x.tipo === t && x.clave === k)?.cuenta_codigo || '';
     function vConta() {
@@ -278,7 +293,7 @@
       const cs = [['No.', 'entero', 7, (g) => g.numero], ['Fecha', 'texto', 11, (g) => fecha(g.fecha)], ...(paleta === 'CONTA' ? [['Origen', 'texto', 10, (g) => (g.origen === 'MANUAL' ? 'Manual' : 'Logístico')]] : []), ['Gasto', 'texto', 22, (g) => legible(g.concepto)], ...(paleta === 'LOGISTICO' ? [] : [['Documento', 'texto', 22, docTxt], ['Proveedor', 'texto', 26, (g) => g.proveedor || '']]), ['Viaje', 'texto', 9, (g) => nViaje(g.viaje_id)], ['Vehículo', 'texto', 11, (g) => placa(g.vehiculo_id)], ['Piloto', 'texto', 22, (g) => piloto(g.rutero_id)], ...(paleta === 'LOGISTICO' ? [['Cómo se obtuvo', 'texto', 30, (g) => legible(g.descripcion)]] : [['IVA Q', 'monto', 11, (g) => r2(g.iva)]]), ['Valor Q', 'monto', 13, (g) => r2(g.valor)], ['Póliza', 'texto', 11, (g) => (pol(g) ? nPol(pol(g)) : g.compra_id ? 'En Compras' : 'Pendiente')]];
       const total = cs.map(([t]) => (t === 'No.' ? 'Total' : t === 'Valor Q' ? suma(ls) : t === 'IVA Q' ? suma(ls, 'iva') : ''));
       salida(formato, { ...cfg, columnas: cs.map(([t, y, a]) => col(t, y, a)), filas: ls.length ? [...ls.map((g) => ({ valores: cs.map((c) => c[3](g)) })), { valores: total, tipo: 'total' }] : [] },
-        [ls.length ? window.GRAFICAS.barras('Gastos por tipo (Q)', [...por].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([e, v]) => ({ etiqueta: legible(e), valor: r2(v), texto: Q(v) }))) : null]);
+        paleta === 'GRAFICAS' ? graficas() : [ls.length ? window.GRAFICAS.barras('Gastos por tipo (Q)', [...por].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([e, v]) => ({ etiqueta: legible(e), valor: r2(v), texto: Q(v) }))) : null]);
     }
 
     // Al abrir los datos de un gasto: habilita los campos que aplican.

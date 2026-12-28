@@ -12060,3 +12060,9 @@ button.pn-r { cursor: pointer; } button.pn-r:disabled { cursor: default; } .pn-r
   .cre-vis-c { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); } .cre-vis-d { order: -1; }
   .cre-vis nav { display: flex; gap: 6px; overflow: auto hidden; border: 0; border-top: 1px solid var(--borde); } .cre-vis nav h4 { display: none; } .cre-vis nav button { flex: 0 0 170px; }
 }
+/* Gráficas de gastos: paleta separada de los registros */
+.gg-barra { margin: 0 0 8px; } .gg-graf { flex: 1 1 0; min-width: 0; min-height: 0; overflow: auto; } .ta-cuerpo > .gg-graf { grid-row: auto; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; }
+#vista .ta-espacio[data-gg] > .ta-cuerpo > :not(.con-barra):not(.gg-graf) { display: none !important; } #vista .ta-espacio[data-gg] > .ta-cuerpo { display: block !important; }
+#vista .ta-espacio[data-gg] > .ta-cuerpo > .con-barra { margin-bottom: 8px; } .gg-graf .pr-graficas h3 small { font-size: 12px; font-weight: 400; color: var(--suave); } .gg-graf .vacio { padding: 40px 16px; }
+@media (max-width: 767px) { .gg-graf .pr-graficas h3 { flex-wrap: wrap; } }
+.ot-lista td.num small { white-space: normal; } .ot-lista td.num small > * { display: inline-block; margin-top: 2px; }

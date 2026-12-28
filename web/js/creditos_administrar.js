@@ -37,7 +37,7 @@
         const ys = C.buscar(xs.filter((x) => (!f.estado || x.situacion === f.estado) && (!f.cartera || (f.cartera === '0' ? !x.cartera_id : String(x.cartera_id) === f.cartera))), f.q, 'codigo', 'asociado_nombre'); ctx.vis = ys;
         if (!ys.some((x) => x.id === f.sel)) f.sel = ys[0]?.id ?? null;
         cual = f.sel;
-        C.lista(ctx.pMae, ys, (x) => ({ a: x.codigo, b: x.asociado_nombre, c: `${num(x.dias_mora) > 0 ? `${x.dias_mora} días` : vivo(x) ? 'Al día' : '—'} · ${num(x.tasa)}%`, d: Q(x.monto), marca: x.situacion }), f.sel, 'No hay créditos con ese filtro.');
+        C.lista(ctx.pMae, ys, (x) => ({ a: x.codigo, b: x.asociado_nombre, c: `${num(x.dias_mora) > 0 ? `${x.dias_mora} días` : vivo(x) ? 'Al día' : '—'} · ${Math.round(num(x.tasa) * 100) / 100}%`, d: Q(x.monto), marca: x.situacion }), f.sel, 'No hay créditos con ese filtro.');
         if (!cual) { ctx.pDet.innerHTML = ctx.vacio('Los créditos se crean al autorizar una solicitud.', op.icono); return; }
         if (h?.id !== cual) { h = null; detalle(ctx); const n = await hijos(ctx, cual); if (n.id !== cual) return; h = n; }
         detalle(ctx);
