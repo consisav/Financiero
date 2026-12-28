@@ -102,6 +102,8 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- Enlaza las líneas pendientes con los movimientos del sistema que no están conciliados ni enlazados.
+-- (Si ya está el script 694, que la reemplaza por la que cuadra las boletas de pago, no se toca.)
+do $guarda$ begin if to_regclass('public.banco_boletas') is null then execute $ant$
 create or replace function public.banco_ec_cruzar(p_estado bigint) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare e public.banco_estados_cuenta; l public.banco_ec_lineas; v_mov bigint; v_n integer := 0; v_ini date; v_fin date;
@@ -133,6 +135,7 @@ begin
     'pendientes', (select count(*) from public.banco_ec_lineas where estado_cuenta_id = e.id and estado = 'PENDIENTE'));
 end;
 $$;
+$ant$; end if; end $guarda$;
 
 -- Registra como nota de débito o crédito una línea que solo está en el banco, con su detalle contable (cuenta del banco
 -- contra la cuenta elegida, en quetzales al tipo de cambio) y su partida, y la deja enlazada.

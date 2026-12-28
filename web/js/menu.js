@@ -305,6 +305,7 @@ window.MODULOS = [
           subgrupo: 'Procesos',
           icono: 'ti-settings-automation',
           pantallas: [
+            { id: 'boletas-pago-proveedores', nombre: 'Boletas de Pago a Proveedores', icono: 'ti-receipt-2', descripcion: 'Registro de las boletas de pago del banco arrastrando sus PDF o fotografías: proveedores y facturas pagadas, documento adjunto, contabilización automática y cuadre con el estado de cuenta.' },
             { id: 'carga-estado-cuenta', nombre: 'Carga Estado de Cuenta Bancario', icono: 'ti-file-spreadsheet', descripcion: 'Carga del estado de cuenta del banco (Excel o CSV) por cuenta y mes: cruce con depósitos, cheques y notas, registro de cargos y abonos del banco y saldo para la conciliación.' },
             { id: 'cierre-mensual-bancos', nombre: 'Cierre mensual', icono: 'ti-lock', descripcion: 'Revisión y cierre del mes de todas las cuentas bancarias: guarda los saldos y bloquea los documentos de ese mes.' }
           ]

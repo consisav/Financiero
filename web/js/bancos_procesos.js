@@ -112,7 +112,7 @@
     const { sb } = ctx;
     const [a0, m0] = fmt.hoy().split('-').map(Number);
     const f = { anio: m0 === 1 ? a0 - 1 : a0, mes: m0 === 1 ? 12 : m0 - 1, cuenta: null, formato: 'BI', vista: 'TODAS', buscar: '' };
-    let cuentas = [], contables = [], ec = null, lineas = [], movs = [], abierta = null, ocupado = false, falta = false, cerrado = false;
+    let cuentas = [], contables = [], ec = null, lineas = [], movs = [], boletas = new Map(), abierta = null, ocupado = false, falta = false, cerrado = false;
     // Estados de cuenta ya cargados en la empresa (todas las cuentas y períodos), para encontrarlos sin abrir cuenta por cuenta.
     let cargados = [];
     const tieneEc = (id) => cargados.some((x) => x.cuenta_bancaria_id === id && x.anio === f.anio && x.mes === f.mes);
@@ -166,6 +166,9 @@
       ec = e.data || null; if (ec?.formato && FORMATOS.some((x) => x[0] === ec.formato)) f.formato = ec.formato; cerrado = c.data?.estado === 'CERRADO';
       lineas = [];
       if (ec) { for (let i = 0; ; i += 1000) { const { data } = await sb.from('banco_ec_lineas').select('*').eq('estado_cuenta_id', ec.id).order('linea').range(i, i + 999); lineas.push(...(data || [])); if (!data || data.length < 1000) break; } }
+      // Boletas de pago a proveedores que corresponden a los débitos (script 694).
+      const bs = [...new Set(lineas.map((l) => l.boleta_id).filter(Boolean))];
+      boletas = new Map(bs.length ? ((await sb.from('banco_boletas').select('id, lote, valor').in('id', bs)).data || []).map((x) => [x.id, x]) : []);
       // Movimientos por conciliar y los ya enlazados a este estado de cuenta (aunque estén conciliados).
       const enl = new Set(lineas.map((l) => l.movimiento_id).filter(Boolean));
       movs = (m.data || []).filter((x) => !x.conciliado || enl.has(x.id));
@@ -263,6 +266,7 @@
     const desc2 = (d) => { const s = String(d || ''), k = s.indexOf(' — '); return k < 0 ? `<span class="bec-d1">${esc(s)}</span>` : `<span class="bec-d1">${esc(s.slice(0, k))}</span><span class="bec-d2">${esc(s.slice(k + 3))}</span>`; };
     // Estado de la línea que solo está en el banco: por liquidar, en liquidación (borrador descuadrado) o cuadrada sin crear.
     function estadoPend(l) {
+      if (boletas.has(l.boleta_id)) return `<button type="button" class="bec-chip az bec-bol" data-l="${l.id}" data-op="boleta" title="El débito corresponde a la boleta de pago registrada: ábrela para contabilizarla y cuadrar la línea"><i class="ti ti-receipt-2" aria-hidden="true"></i> Boleta lote ${esc(boletas.get(l.boleta_id).lote)}</button>`;
       if (!l.liquidacion) return '<span class="bec-chip amb" title="Solo está en el banco: falta liquidarla, enlazarla o ignorarla"><i class="ti ti-alert-circle" aria-hidden="true"></i> Por liquidar</span>';
       const dif = q2(Number(l.debito || l.credito) - sumaBorrador(l.liquidacion));
       return Math.abs(dif) < 0.005 ? '<span class="bec-chip az" title="El detalle guardado cuadra con la línea: falta crear el documento"><i class="ti ti-circle-check" aria-hidden="true"></i> Cuadrada · por crear</span>'
@@ -752,6 +756,7 @@
       const op = e.target.closest('[data-op]');
       if (op) {
         const id = Number(op.dataset.l);
+        if (op.dataset.op === 'boleta' || (op.dataset.op === 'liquidar' && boletas.has(lineas.find((x) => x.id === id)?.boleta_id))) return window.BOLETAS.ventana(sb, lineas.find((x) => x.id === id).boleta_id, () => cargar());
         if (op.dataset.op === 'liquidar') { const l = lineas.find((x) => x.id === id); return l && abrirLiq(l, terceroDe(l)); }
         if (op.dataset.op === 'abrir') { abierta = abierta === id ? null : id; return pintar(); }
         const d = op.dataset.op === 'ignorar' ? { estado: 'IGNORADA', movimiento_id: null } : { estado: 'PENDIENTE', movimiento_id: null, automatica: false };
@@ -769,7 +774,7 @@
         const r = await sb.rpc(a === 'cruzar' ? 'banco_ec_cruzar' : a === 'aplicar' ? 'banco_ec_aplicar' : 'banco_ec_reversar', { p_estado: ec.id });
         ocupado = false;
         if (r.error) { pintar(); return error(r.error); }
-        window.FIN.aviso(a === 'cruzar' ? `${r.data.enlazadas} líneas más conciliadas; ${r.data.pendientes} por revisar` : a === 'aplicar' ? `${r.data.conciliados} documentos conciliados; saldo del banco en la conciliación` : `${r.data.desconciliados} documentos vuelven a estar sin conciliar`);
+        window.FIN.aviso(a === 'cruzar' ? `${r.data.enlazadas} líneas más conciliadas${r.data.boletas ? ` (${r.data.boletas} con su boleta de pago)` : ''}; ${r.data.pendientes} por revisar` : a === 'aplicar' ? `${r.data.conciliados} documentos conciliados; saldo del banco en la conciliación` : `${r.data.desconciliados} documentos vuelven a estar sin conciliar`);
         return cargar();
       }
     });
