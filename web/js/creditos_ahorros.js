@@ -94,7 +94,7 @@
   // Abre el archivo en otra pestaña; lo que el navegador no muestra (Word, Excel, ZIP) se descarga con su nombre.
   C.abrirDocumento = async (sb, x) => {
     const w = window.open('', '_blank'), ext = x.ruta.split('.').pop(), ver = /^(application\/pdf|image\/|video\/|text\/plain)/.test(x.tipo || 'image/');
-    const r = await sb.storage.from('creditos').createSignedUrl(x.ruta, 600, ver ? undefined : { download: `${x.nombre}.${ext}` });
+    const r = await sb.storage.from(x.bucket || 'creditos').createSignedUrl(x.ruta, 600, ver ? undefined : { download: `${x.nombre}.${ext}` });
     if (r.error) { w?.close(); throw r.error; }
     if (w) w.location = r.data.signedUrl; else window.location.assign(r.data.signedUrl);
   };

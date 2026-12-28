@@ -253,7 +253,8 @@
   window.PANTALLAS['hos-documentos'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Documentos de ingreso', icono: 'ti-files', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Hospital · Registros' });
     const { sb } = ctx;
-    let B = null, emp = {}, ads = [], actual = null, docs = [], tri = null, tipo = 'HOJA_INGRESO', reg = null, d = null, sucio = false;
+    const BUCKET = 'hospital-documentos', EXT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }, MAX = 10;
+    let B = null, emp = {}, ads = [], actual = null, docs = [], archs = [], conArchs = true, tri = null, tipo = 'HOJA_INGRESO', reg = null, d = null, sucio = false, subiendo = false;
     const editable = () => ctx.admin && (!reg || reg.estado === 'EMITIDO');
     // Mientras no esté firmado se usan los datos vigentes del paciente y del ingreso; ya firmado, los que se firmaron.
     const base = () => (reg && !editable() ? reg.datos._b : baseDoc(actual, B, emp, tri));
@@ -266,9 +267,12 @@
       } catch (e) { return faltaScript(ctx, e); }
       actual = ads.find((a) => a.id === admisionElegida) || ads[0] || null; await leer();
     }
-    const leerDocs = async () => { const r = await sb.from('hos_documentos').select('*').eq('admision_id', actual.id).order('numero'); if (!r.error) docs = r.data || []; return r.error; };
+    const leerDocs = async () => { const r = await sb.from('hos_documentos').select('*').eq('admision_id', actual.id).order('numero'); if (!r.error) docs = r.data || []; else return r.error;
+      // Copias firmadas (script 693): si no está instalado, la pantalla sigue como antes.
+      const a = docs.length ? await sb.from('hos_documento_archivos').select('*').in('documento_id', docs.map((x) => x.id)).order('id') : { data: [] }; conArchs = !a.error; archs = a.data || []; return null; };
+    const vigentes = (id) => archs.filter((x) => x.documento_id === id && x.estado === 'VIGENTE');
     async function leer() {
-      docs = []; tri = null;
+      docs = []; archs = []; tri = null;
       ctx.filtros(campo('Ingreso', sel('adm', ads.map((a) => [a.id, `No. ${a.numero} · ${nomPac(B.pacientes.find((p) => p.id === a.paciente_id))} · ${esEmerg(a) ? 'Emergencia' : 'Normal'} · ${a.estado.toLowerCase()}`]), actual?.id, ads.length ? null : 'Sin ingresos'), 'sat-ancho'), actual ? '<button type="button" class="boton primario-sm" data-accion="todos"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir todos</button>' : '');
       if (actual) {
         admisionElegida = actual.id; const er = await leerDocs(); if (er) return faltaScript(ctx, er);
@@ -282,14 +286,51 @@
       if (!actual) { ctx.pDet.innerHTML = ctx.vacio('Registra primero un ingreso en Registros › Atención › Ingreso de pacientes.', 'ti-files'); return; }
       const ed = editable(), falt = pendientes(tipo, d, base()), x = DOCS[tipo], otros = docs.filter((r) => r.tipo === tipo), bt = (a, cls, ic, t) => `<button type="button" class="boton ${cls}" data-accion="${a}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button> `;
       let g = '';
-      const lista = Object.entries(DOCS).filter(([t]) => aplica(t, actual)).map(([t, y]) => { const v = docs.filter((r) => r.tipo === t && r.estado !== 'ANULADO'), cab = y.g !== g ? `<li class="hi-grupo">${y.g}</li>` : ''; g = y.g; return `${cab}<li><button type="button" data-tipo="${t}" class="${t === tipo ? 'activo' : ''}"><i class="ti ${y.i}" aria-hidden="true"></i><span>${y.t}${y.nota ? `<small>${y.nota}</small>` : ''}</span>${v.length ? estadoDocs(v) : `<em>${y.opcional ? 'Si aplica' : 'Pendiente'}</em>`}</button></li>`; }).join('');
+      const lista = Object.entries(DOCS).filter(([t]) => aplica(t, actual)).map(([t, y]) => { const v = docs.filter((r) => r.tipo === t && r.estado !== 'ANULADO'), cab = y.g !== g ? `<li class="hi-grupo">${y.g}</li>` : ''; g = y.g; return `${cab}<li><button type="button" data-tipo="${t}" class="${t === tipo ? 'activo' : ''}"><i class="ti ${y.i}" aria-hidden="true"></i><span>${y.t}${y.nota ? `<small>${y.nota}</small>` : ''}</span>${v.some((r) => vigentes(r.id).length) ? '<i class="ti ti-paperclip hi-clip" role="img" aria-label="Con copia firmada adjunta" title="Con copia firmada adjunta"></i>' : ''}${v.length ? estadoDocs(v) : `<em>${y.opcional ? 'Si aplica' : 'Pendiente'}</em>`}</button></li>`; }).join('');
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="hi-dsplit"><ul class="hi-lista">${lista}</ul><div class="nom-ficha-c hi-ficha"><div class="cl-banda">${x.t}${reg ? ` No. ${reg.numero}` : ''} ${reg ? marcaDoc(reg.estado) : ''}</div>
         ${otros.length > 1 || (x.varios && otros.length) ? `<p class="hi-varios">${otros.map((r) => `<button type="button" class="boton secundario-sm ${r.id === reg?.id ? 'activo' : ''}" data-doc="${r.id}">No. ${r.numero}${r.estado === 'ANULADO' ? ' (anulado)' : ''}</button>`).join('')}${x.varios && ctx.admin ? '<button type="button" class="boton secundario-sm" data-doc="0"><i class="ti ti-plus" aria-hidden="true"></i> Otro</button>' : ''}</p>` : ''}
         <form class="hi-doc" novalidate><fieldset ${ed ? '' : 'disabled'}><div class="hi-g">${campo('Fecha del documento', inp('_fecha', d._f || reg?.fecha || hoy(), 'type="date"'))}${formDoc(tipo, d)}</div></fieldset></form>
         ${falt.length && ed ? `<p class="hi-falta"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Sin llenar: ${esc(falt.join(', '))}. ${tipo === 'CONTRATO_SERVICIOS' ? 'El contrato no debe firmarse con espacios en blanco.' : tipo === 'PAGARE' ? 'Complétalo antes de imprimir.' : 'Saldrá una línea para escribirlo antes de firmar.'}</p>` : ''}
-        <p class="acciones-form">${ed ? bt('guardar', 'primario-sm', 'ti-device-floppy', 'Guardar') : ''}${bt('imprimir', 'secundario-sm', 'ti-printer', ed ? 'Guardar e imprimir' : 'Imprimir')}${ctx.admin && reg?.estado === 'EMITIDO' ? bt('firmado', 'secundario-sm', 'ti-check', 'Marcar como firmado') : ''}${ctx.admin && reg && reg.estado !== 'ANULADO' ? bt('anular', 'secundario-sm', 'ti-ban', 'Anular') : ''}</p></div></div></div>`;
+        <p class="acciones-form">${ed ? bt('guardar', 'primario-sm', 'ti-device-floppy', 'Guardar') : ''}${bt('imprimir', 'secundario-sm', 'ti-printer', ed ? 'Guardar e imprimir' : 'Imprimir')}${ctx.admin && reg?.estado === 'EMITIDO' ? bt('firmado', 'secundario-sm', 'ti-check', 'Marcar como firmado') : ''}${ctx.admin && reg && reg.estado !== 'ANULADO' ? bt('anular', 'secundario-sm', 'ti-ban', 'Anular') : ''}</p>${htmlArchivos()}</div></div></div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
+    // ---------- Copia firmada: el documento ya firmado por el paciente o su responsable, escaneado o fotografiado ----------
+    const kb = (n) => (!n ? '' : n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
+    function htmlArchivos() {
+      if (!conArchs) return '';
+      const xs = reg ? archs.filter((x) => x.documento_id === reg.id) : [], puede = ctx.admin && reg?.estado !== 'ANULADO';
+      const ic = (a, x, i, t) => `<button type="button" class="icono-boton" data-${a}="${x.id}" aria-label="${t}" title="${t}"><i class="ti ${i}" aria-hidden="true"></i></button>`;
+      return `<section class="hi-firmados"><h3 class="hi-h"><i class="ti ti-paperclip" aria-hidden="true"></i> Documento firmado</h3>
+        ${xs.length ? `<ul>${xs.map((x) => `<li class="${x.estado === 'RETIRADO' ? 'retirado' : ''}"><i class="ti ${x.tipo === 'application/pdf' ? 'ti-file-type-pdf' : 'ti-photo'}" aria-hidden="true"></i><span><b class="notranslate">${esc(x.nombre)}</b><small>${[horaGt(x.creado_en), x.usuario, kb(x.tamano)].filter(Boolean).map((v) => esc(v)).join(' · ')}</small>${x.estado === 'RETIRADO' ? `<small>Retirado: ${esc(x.motivo_retiro)}</small>` : ''}</span>${ic('ver', x, 'ti-eye', 'Ver')}${ic('bajar', x, 'ti-download', 'Descargar')}${puede && x.estado === 'VIGENTE' ? ic('retirar', x, 'ti-trash', 'Retirar') : ''}</li>`).join('')}</ul>` : '<p class="hi-nota">Aún no se adjunta la copia firmada por el paciente o su responsable.</p>'}
+        ${puede ? `<label class="boton secundario-sm hi-adj ${subiendo ? 'ocupado' : ''}"><i class="ti ti-upload" aria-hidden="true"></i> ${subiendo ? 'Adjuntando…' : 'Adjuntar documento firmado'}<input type="file" name="firmado_archivo" accept="application/pdf,image/jpeg,image/png,image/webp" multiple ${subiendo ? 'disabled' : ''}></label> <small class="hi-nota">PDF o fotografía, hasta 10 MB cada uno.</small>` : ''}</section>`;
+    }
+    async function adjuntar(files) {
+      if (subiendo || !files.length) return;
+      const mal = files.find((x) => !EXT[x.type] || x.size > MAX * 1048576 || !x.size); if (mal) return window.FIN.aviso(!EXT[mal.type] ? `«${mal.name}» no es un PDF ni una imagen JPG, PNG o WebP` : !mal.size ? `«${mal.name}» está vacío` : `«${mal.name}» pesa más de ${MAX} MB`);
+      if (editable()) {
+        if (sucio || !reg) { if (!(await guardar())) return pintarSiCambio(); }
+        const f = pendientes(tipo, d, base());
+        if (!confirm(`${f.length ? `En el sistema quedó sin llenar: ${f.join(', ')}.\n\n` : ''}Al adjuntar la copia firmada, el documento No. ${reg.numero} queda como FIRMADO y sus datos ya no se podrán modificar, solo anular. ¿Continuar?`)) return elegir(tipo, reg.id);
+      }
+      const doc = reg; subiendo = true; pintar(); let n = 0, falla = null;
+      for (const x of files) {
+        const ruta = `${doc.organizacion_id}/${doc.localidad_id}/${doc.id}/${crypto.randomUUID()}.${EXT[x.type]}`;
+        const s = await sb.storage.from(BUCKET).upload(ruta, x, { contentType: x.type, upsert: false }); if (s.error) { falla = s.error; break; }
+        const r = await sb.from('hos_documento_archivos').insert({ organizacion_id: doc.organizacion_id, localidad_id: doc.localidad_id, documento_id: doc.id, ruta, nombre: x.name.slice(-200), tipo: x.type, tamano: x.size }).select('id').single();
+        if (r.error) { await sb.storage.from(BUCKET).remove([ruta]); falla = r.error; break; } n++;
+      }
+      if (n && doc.estado === 'EMITIDO') { const { error } = await sb.from('hos_documentos').update({ estado: 'FIRMADO' }).eq('id', doc.id); falla = falla || error; }
+      subiendo = false; await leerDocs(); if (reg?.id === doc.id) elegir(tipo, doc.id); else pintar();
+      window.FIN.aviso(falla ? `${n ? `Se adjuntaron ${n} de ${files.length}. ` : 'No se pudo adjuntar. '}${errorTxt(falla)}` : n > 1 ? `${n} archivos adjuntos` : 'Documento firmado adjunto');
+    }
+    const pintarSiCambio = () => { const i = cont.querySelector('[name=firmado_archivo]'); if (i) i.value = ''; };
+    async function retirar(id) {
+      const x = archs.find((y) => y.id === id), m = (prompt(`¿Por qué se retira «${x.nombre}»? Quedará en el historial con el motivo.`) || '').trim(); if (!m) return;
+      const r = await sb.from('hos_documento_archivos').update({ estado: 'RETIRADO', motivo_retiro: m.toUpperCase().slice(0, 300) }).eq('id', id).select('id');
+      window.FIN.aviso(r.error ? errorTxt(r.error) : r.data.length ? 'Archivo retirado' : 'No tienes permiso para retirar este archivo'); await leerDocs(); pintar();
+    }
+    // Se ven todas las copias del ingreso, agrupadas por documento.
+    const paraVisor = () => docs.flatMap((r) => archs.filter((x) => x.documento_id === r.id && (x.estado === 'VIGENTE' || r.id === reg?.id)).map((x) => ({ ...x, bucket: BUCKET, grupo: `${DOCS[r.tipo].t} No. ${r.numero}`, papeleria: kb(x.tamano) })));
     function leerForm() {
       const f = cont.querySelector('.hi-doc'); if (!f || !editable()) return; const items = (d.items || []).map((x) => ({ ...x }));
       [...f.elements].forEach((x) => { if (!x.name || x.name === '_fecha') return; const m = x.name.match(/^it_(\w)_(\d+)$/), v = x.tagName === 'INPUT' && x.type === 'text' ? x.value.trim().toUpperCase() : x.value.trim(); if (m) items[Number(m[2])][m[1]] = v; else d[x.name] = v; });
@@ -304,10 +345,11 @@
       if (r.error) return no(errorTxt(r.error));
       reg = r.data; sucio = false; await leerDocs(); return true;
     }
-    const seguir = () => !sucio || confirm('Hay cambios sin guardar en este documento. ¿Salir sin guardarlos?');
+    const seguir = () => !subiendo && (!sucio || confirm('Hay cambios sin guardar en este documento. ¿Salir sin guardarlos?'));
     async function cambiarEstado(estado, aviso) { const { error } = await sb.from('hos_documentos').update({ estado }).eq('id', reg.id); if (error) return window.FIN.aviso(errorTxt(error)); window.FIN.aviso(aviso); if (estado === 'ANULADO') reg = null; return leer(); }
     cont.addEventListener('input', (e) => { if (e.target.closest('.hi-doc')) sucio = true; });
     cont.addEventListener('change', (e) => {
+      if (e.target.name === 'firmado_archivo') return adjuntar([...e.target.files]);
       if (e.target.name === 'adm' && e.target.closest('.bk-filtros')) { if (!seguir()) { e.target.value = actual.id; return; } actual = ads.find((a) => String(a.id) === e.target.value); reg = null; return leer(); }
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { admisionElegida = null; reg = null; return cargar(); }
       if (!e.target.closest('.hi-doc')) return;
@@ -317,6 +359,12 @@
     cont.addEventListener('submit', (e) => { if (e.target.matches('.hi-doc')) e.preventDefault(); });
     cont.addEventListener('click', async (e) => {
       const t = e.target.closest('[data-tipo]'); if (t) { if (seguir()) elegir(t.dataset.tipo); return; }
+      const ar = e.target.closest('.hi-firmados [data-ver], .hi-firmados [data-bajar], .hi-firmados [data-retirar]');
+      if (ar) {
+        if (ar.dataset.ver) return window.CRE.verDocumentos(sb, paraVisor(), Number(ar.dataset.ver));
+        if (ar.dataset.retirar) return retirar(Number(ar.dataset.retirar));
+        const x = archs.find((y) => y.id === Number(ar.dataset.bajar)), r = await sb.storage.from(BUCKET).createSignedUrl(x.ruta, 600, { download: x.nombre }); if (r.error) return window.FIN.aviso(errorTxt(r.error)); return window.location.assign(r.data.signedUrl);
+      }
       const dc = e.target.closest('[data-doc]'); if (dc) { if (seguir()) elegir(tipo, Number(dc.dataset.doc)); return; }
       const ac = e.target.closest('[data-accion]'), a = ac?.dataset.accion; if (!a) return;
       if (a === 'renglon') { leerForm(); d.items.push({}); sucio = true; return pintar(); }

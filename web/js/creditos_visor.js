@@ -1,3 +1,4 @@
+// (El visor también lo usan otros módulos: con «bucket» y «grupo» en cada documento, por ejemplo Hospital › Documentos de ingreso.)
 // Créditos Cooperativa: todos los documentos de cada asociado, solicitud o crédito y visor para verlos sin salir de la pantalla.
 //   C.leerDocumentos: documentos del asociado con el código de su solicitud y crédito, y el evento o recibo que respaldan.
 //   C.expediente: paletas Todos, Papelería, Respaldos, Otros del asociado y Pendientes, con la cantidad de cada una.
@@ -45,8 +46,8 @@
 
   // ---------------- Visor ----------------
   const urls = new Map();
-  async function firmada(sb, ruta) {
-    if (!(urls.get(ruta)?.hasta > Date.now())) { const r = await sb.storage.from('creditos').createSignedUrl(ruta, 3600); if (r.error) throw r.error; urls.set(ruta, { url: r.data.signedUrl, hasta: Date.now() + 3000000 }); }
+  async function firmada(sb, ruta, bucket = 'creditos') {
+    if (!(urls.get(ruta)?.hasta > Date.now())) { const r = await sb.storage.from(bucket).createSignedUrl(ruta, 3600); if (r.error) throw r.error; urls.set(ruta, { url: r.data.signedUrl, hasta: Date.now() + 3000000 }); }
     return urls.get(ruta).url;
   }
   const claseDe = (x) => { const t = x.tipo || ''; return /^image\//.test(t) ? 'imagen' : t === 'application/pdf' ? 'pdf' : /^video\//.test(t) ? 'video' : /^text\/plain/.test(t) ? 'texto' : 'otro'; };
@@ -67,14 +68,14 @@
     let i = Math.max(0, xs.findIndex((x) => x.id === id)), turno = 0;
     const foco = document.activeElement, velo = document.createElement('div'); velo.className = 'modal-velo cre-velo cre-vis-velo';
     let grupo = null;
-    const items = xs.map((x, n) => { const g = dueno(x), cab = g !== grupo ? `<h4>${g ? `<span>${x.credito ? 'Crédito' : 'Solicitud'}</span> ${esc(g)}` : 'Expediente del asociado'}</h4>` : ''; grupo = g; return `${cab}<button type="button" data-n="${n}">${icono(ICO[claseDe(x)])}<span><b>${esc(x.nombre)}</b><small>${esc(respalda(x) || x.papeleria || x.carpeta || '')}</small></span></button>`; }).join('');
+    const items = xs.map((x, n) => { const g = x.grupo || dueno(x), cab = g !== grupo ? `<h4>${x.grupo ? esc(x.grupo) : g ? `<span>${x.credito ? 'Crédito' : 'Solicitud'}</span> ${esc(g)}` : 'Expediente del asociado'}</h4>` : ''; grupo = g; return `${cab}<button type="button" data-n="${n}">${icono(ICO[claseDe(x)])}<span><b>${esc(x.nombre)}</b><small>${esc(respalda(x) || x.papeleria || x.carpeta || '')}</small></span></button>`; }).join('');
     velo.innerHTML = `<section class="modal cre-vis" role="dialog" aria-modal="true" aria-label="Documentos"><header class="modal-cab"><div class="modal-titulo"><h2></h2><small></small></div><span class="cre-vis-n notranslate"></span>
       <button type="button" class="icono-boton" data-v="-1" aria-label="Documento anterior" title="Anterior">${icono('ti-chevron-left')}</button><button type="button" class="icono-boton" data-v="1" aria-label="Documento siguiente" title="Siguiente">${icono('ti-chevron-right')}</button><button type="button" class="icono-boton" data-v="bajar" aria-label="Descargar" title="Descargar">${icono('ti-download')}</button><button type="button" class="icono-boton" data-v="abrir" aria-label="Abrir en otra pestaña" title="Abrir en otra pestaña">${icono('ti-external-link')}</button><button type="button" class="icono-boton" data-v="cerrar" aria-label="Cerrar" title="Cerrar">${icono('ti-x')}</button></header>
       <div class="cre-vis-c"><nav aria-label="Lista de documentos">${items}</nav><div class="cre-vis-d"></div></div></section>`;
     const $ = (q) => velo.querySelector(q), lienzo = $('.cre-vis-d');
     const cerrar = () => { turno = -1; document.removeEventListener('keydown', teclas, true); velo.remove(); if (foco?.isConnected) foco.focus(); };
     const ir = (n) => { if (n >= 0 && n < xs.length) { i = n; mostrar(); } };
-    async function descargar(x) { const ext = x.ruta.split('.').pop(), r = await sb.storage.from('creditos').createSignedUrl(x.ruta, 600, { download: /\.\w{2,4}$/.test(x.nombre) ? x.nombre : `${x.nombre}.${ext}` }); if (r.error) throw r.error; window.location.assign(r.data.signedUrl); }
+    async function descargar(x) { const ext = x.ruta.split('.').pop(), r = await sb.storage.from(x.bucket || 'creditos').createSignedUrl(x.ruta, 600, { download: /\.\w{2,4}$/.test(x.nombre) ? x.nombre : `${x.nombre}.${ext}` }); if (r.error) throw r.error; window.location.assign(r.data.signedUrl); }
     async function mostrar() {
       const x = xs[i], t = ++turno, k = claseDe(x), vigente = () => t === turno;
       $('h2').textContent = x.nombre; $('.modal-titulo small').textContent = [x.papeleria, x.solicitud && `Solicitud ${x.solicitud}`, x.credito && `Crédito ${x.credito}`, respalda(x), dia(x.creado_en)].filter(Boolean).join(' · ');
@@ -84,7 +85,7 @@
       const falla = () => { if (vigente()) lienzo.innerHTML = `<p class="tk-vacio">${icono('ti-file-alert')} No se pudo mostrar el documento. ${boton('', 'Descargar', 'ti-download').replace('data-a=""', 'data-v="bajar"')}</p>`; };
       try {
         if (k === 'otro') { lienzo.innerHTML = `<p class="tk-vacio">${icono('ti-file-download')} Este tipo de archivo se abre con su programa. ${boton('', 'Descargar', 'ti-download').replace('data-a=""', 'data-v="bajar"')}</p>`; return; }
-        const url = await firmada(sb, x.ruta); if (!vigente()) return;
+        const url = await firmada(sb, x.ruta, x.bucket); if (!vigente()) return;
         if (k === 'pdf' && (movil() || navigator.pdfViewerEnabled === false)) return await hojas(lienzo, url, vigente);
         const el = document.createElement(k === 'imagen' ? 'img' : k === 'video' ? 'video' : 'iframe');
         if (k === 'imagen') { el.alt = x.nombre; el.title = 'Clic para ampliar'; el.onclick = () => lienzo.classList.toggle('grande'); } else if (k === 'video') el.controls = true; else el.title = x.nombre;
