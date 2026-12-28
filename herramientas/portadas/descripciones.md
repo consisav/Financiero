@@ -25,10 +25,11 @@ Al texto de cada módulo se le agrega siempre el estilo común. El lado izquierd
 - **clinicas.jpg** — Wide shot of a bright medical consulting room. On the right side, a doctor with a stethoscope explains results to a patient at a desk, a monitor shows an abstract heart curve; examination bed and medicine cabinet behind. On the wall high above them, one large blank white sign, completely empty. Soft green tones.
 - **odontologia.jpg** — Wide shot of a modern dental clinic. On the right side, a dentist with mask and gloves attends a relaxed patient lying in a dental chair under an overhead lamp; a screen shows a dental X-ray; instruments tray. On the wall high above them, one large blank white sign, completely empty. Light blue tones.
 - **creditos.jpg** — Wide shot of a bright modern savings and credit cooperative office. On the right side, a friendly female credit advisor in a blazer shakes hands across a desk with a client who is getting a loan; on the desk a signed document, pink piggy banks and stacks of gold coins. On the wall high above them, one large blank white sign, completely empty. Soft rose and magenta accents. (Se colocó al 80 % hacia la derecha y se alisó la pared de la izquierda.)
+- **lotificaciones.jpg** — Wide shot of a new residential housing development with rows of modern two-story houses, paved streets, green lawns and trees under a clear sky. On the right side, a friendly real estate advisor in a blazer hands house keys to a smiling young couple next to an open plan of the lots on a small table. Behind them, high above, stands one large blank white billboard sign on two posts, completely empty, facing the camera. Fresh green tones. (Hecha en el espacio público Tongyi-MAI/Z-Image-Turbo, 1280 × 720, semilla 741565.)
 
 ## Cómo se hicieron
 
-Compras y Nóminas usan el estilo común de arriba. Las otras 14 se generaron gratis en AI Horde (modelo Z-Image-Turbo, 1344 × 768, 9 pasos, CFG 1), se recortaron a 16:9 y llevan este final:
+Compras y Nóminas usan el estilo común de arriba. Las demás, salvo Lotificaciones, se generaron gratis en AI Horde (modelo Z-Image-Turbo, 1344 × 768, 9 pasos, CFG 1), se recortaron a 16:9 y llevan este final:
 
 > Photorealistic corporate photography, cinematic soft daylight, realistic materials, clean professional look, Latin American professionals, natural faces and hands. All people and objects are on the right side of the frame; the left third of the image is a bright, empty, softly blurred background with nobody in it. No text, no letters, no numbers, no logos, no watermarks.
 

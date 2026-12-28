@@ -157,6 +157,7 @@
     compras: { logo: [960, 70, 360, 108] },
     nominas: { logo: [850, 140, 560, 200] },
     creditos: { logo: [1160, 366, 490, 216], inclinado: [-0.06, 0] },
+    lotificaciones: { logo: [1058, 130, 600, 285] },
     'presupuesto-flujo': { logo: [940, 62, 370, 146] },
     distribucion: { logo: [1050, 360, 330, 200] },
     comercio: { logo: [880, 680, 400, 240] },
