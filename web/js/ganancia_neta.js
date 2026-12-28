@@ -101,7 +101,7 @@
   window.PANTALLAS['ganancia-neta'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Cálculo de la ganancia neta', icono: 'ti-coins', clase: 'bk-movimientos bm-solo cx-rep pr-rep gn-pantalla', grupo: 'Ventas Inteligentes' });
     const { sb } = ctx, D = window.DETALLE, hoy = fmt.hoy();
-    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', base: 'ANIO', ver: 'LINEA', tab: 'ganancia', mes: hoy.slice(0, 7) };
+    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', base: 'ANIO', ver: 'LINEA', sub: 'RESUMEN', clase: '', orden: 'MAS', pag: 0, sel: null, pagOT: 0, tab: 'ganancia', mes: hoy.slice(0, 7) };
     const TABS = [['ganancia', 'Ganancia', 'ti-coins'], ['graficas', 'Gráficas', 'ti-chart-bar'], ['impuestos', 'Impuestos', 'ti-receipt-tax'], ['empresa', 'Empresa', 'ti-building'], ['reglas', 'Reglas del sistema', 'ti-list-check'], ['datos', 'Datos y tasas', 'ti-adjustments'], ['ot', 'Registro de OT', 'ti-tool'], ['pendientes', 'Pendientes', 'ti-alert-circle']].map(([id, texto, icono]) => ({ id, texto, icono }));
     let lineas = [], gastos = [], anterior = [], P = completar(), guardado = false, tipos = [], ots = [], mesesOT = [], todas = [], xs = [], Q = null, OT = null, T = null, otSel = null, vez = 0;
     const edita = () => (window.FIN.puedeEditarModulo ? window.FIN.puedeEditarModulo('facturacion') : true);
@@ -215,7 +215,7 @@
       return { hoja: 'Escenarios', titulo: '¿Cuánto cambia según el gasto técnico?', parametros: parametros(), filas, columnas: [col('Escenario', 'texto', 38), col('Parte de servicios', 'texto', 18), col('Antes de ISR', 'monto', 16), col('Ganancia neta', 'monto', 16), col('Qué significa', 'texto', 52)] };
     }
     const VER = { LINEA: ['Línea'], FACTURA: ['Factura', (x) => [x.factura_id, `${x.doc} · ${x.cliente || ''}`]], CLIENTE: ['Cliente', (x) => [x.cliente_id || x.cliente, nomCli(x)]], PRODUCTO: ['Producto o servicio', (x) => [x.producto_id || nomPro(x), nomPro(x)]] };
-    function grupos(ver) { const g = new Map(); xs.forEach((x) => { const [k, t] = VER[ver][1](x), a = g.get(k) || { t, xs: [] }; a.xs.push(x); g.set(k, a); }); return [...g.values()].map((a) => ({ ...a, neto: suma(a.xs, 'neto'), bruta: suma(a.xs, 'bruta'), antes: suma(a.xs, 'antes') })).sort((a, b) => b.neto - a.neto); }
+    function grupos(ver, de = xs) { const g = new Map(); de.forEach((x) => { const [k, t] = VER[ver][1](x), a = g.get(k) || { k, t, xs: [] }; a.xs.push(x); g.set(k, a); }); return [...g.values()].map((a) => ({ ...a, neto: suma(a.xs, 'neto'), bruta: suma(a.xs, 'bruta'), antes: suma(a.xs, 'antes') })).sort((a, b) => b.neto - a.neto); }
     const TIT = { total: 'Con IVA', iva: 'IVA', neto: 'Sin IVA', costo: 'Costo', bono: 'Bonificación ventas', comision: 'Comisión técnico', viaje: 'Combustible y viáticos', bruta: 'Ganancia bruta', adm: 'Administración', gv: 'Gastos de ventas', ban: 'Banco', tec: 'Técnico fijo', antes: 'Antes de ISR', costoD: 'Costo y comisión' };
     function hDetalle(ver, completo) {
       if (ver !== 'LINEA') {
@@ -330,7 +330,89 @@
       if (f.tab === 'impuestos') return tabla(hImpuestos(), '', false);
       if (f.tab === 'pendientes') return tabla(hPendientes(), '', false);
       if (f.tab === 'graficas') return `<div class="gn-graf">${graficas().join('')}</div>`;
-      return `<div class="gn-dos">${tabla(hGanancia(), 'gn-pasos', false)}<div class="gn-lado"><div class="gn-ver"><label class="campo"><span>Ver la ganancia por</span><select name="ver">${Object.entries(VER).map(([k, [t]]) => `<option value="${k}" ${f.ver === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>${tabla(hDetalle(f.ver), 'gn-det', false)}${xs.some((x) => x.clase === 'SERVICIO') ? tabla({ ...hEscenarios(), columnas: hEscenarios().columnas.slice(0, 4) }, 'gn-esc') : ''}</div></div>`;
+      return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Partes de la ganancia">${SUBS.map(([k, t, ic]) => `<button type="button" data-sub="${k}" class="${f.sub === k ? 'activa' : ''}" aria-pressed="${f.sub === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>${f.sub === 'DETALLE' ? barraDetalle() : ''}</div>
+        ${f.sub === 'DETALLE' ? panelDetalle() : f.sub === 'ESCENARIOS' ? panelEscenarios() : tabla(hGanancia(), 'gn-pasos', false)}`;
+    }
+    // ---------- Ganancia: paletas Resumen, Detalle y Escenarios ----------
+    const SUBS = [['RESUMEN', 'Resumen', 'ti-list-numbers'], ['DETALLE', 'Detalle', 'ti-list-details'], ['ESCENARIOS', 'Escenarios', 'ti-git-compare']];
+    const ORDEN = { MAS: ['Más ganancia', (a, b) => b.antes - a.antes], MENOS: ['Menos ganancia', (a, b) => a.antes - b.antes], VENTA: ['Mayor venta', (a, b) => b.neto - a.neto], FECHA: ['Fecha', null] };
+    const TONO = { EQUIPO: 'azul', ACCESORIO: 'violeta', REPUESTO: 'turquesa', SERVICIO: 'ambar' };
+    const signo = (n) => (n < 0 ? ' gn-neg' : '');
+    function barraDetalle() {
+      const orden = Object.entries(ORDEN).filter(([k]) => k !== 'FECHA' || f.ver === 'LINEA');
+      return `<div class="gn-opciones"><div class="rp-pestanas" role="group" aria-label="Ver la ganancia por">${Object.entries(VER).map(([k, [t]]) => `<button type="button" data-ver="${k}" class="${f.ver === k ? 'activa' : ''}" aria-pressed="${f.ver === k}">${t}</button>`).join('')}</div>
+        <label class="gn-orden"><span>Orden</span><select name="orden">${orden.map(([k, [t]]) => `<option value="${k}" ${f.orden === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`;
+    }
+    function panelDetalle() {
+      const tarjetas = [['', 'Todas', T], ...CLASES.map(([k, t], n) => [k, t, T.clases[n]])];
+      return `<div class="gn-det"><div class="gn-det-lista"><div class="gn-clases" role="group" aria-label="Clase">${tarjetas.map(([k, t, c]) => `<button type="button" data-clase="${k}" class="${f.clase === k ? 'activa' : ''}" aria-pressed="${f.clase === k}"><small>${t}</small><b class="${signo(c.antes)}">${Qm(c.antes)}</b><span>${c.neto ? `${razon(c.antes, c.neto)} de margen` : 'Sin ventas'}</span></button>`).join('')}</div><div class="gn-lista"></div><div class="gn-pag"></div></div><aside class="gn-ficha rp-seccion" aria-live="polite"></aside></div>`;
+    }
+    // Renglones de la lista: una línea de factura o un grupo (factura, cliente o producto).
+    function renglones() {
+      const ys = f.clase ? xs.filter((x) => x.clase === f.clase) : xs;
+      const r = f.ver === 'LINEA' ? ys.map((x) => ({ k: String(x.id), t: x.descripcion || 'Sin descripción', neto: x.neto, bruta: x.bruta, antes: x.antes, xs: [x] })) : grupos(f.ver, ys).map((a) => ({ ...a, k: String(a.k) }));
+      const o = ORDEN[f.orden][1]; return o ? r.sort(o) : r;
+    }
+    let lista = [], porPagina = 10;
+    const margenBarra = (a, n) => { const p = n ? (a / n) * 100 : 0; return `<span class="gn-margen"><em>${n ? pct(p, 1) : '—'}</em><i class="${p < 0 ? 'gn-rojo' : ''}" style="--p:${Math.min(100, Math.abs(p)).toFixed(1)}%"></i></span>`; };
+    function pintarLista() {
+      const caja = ctx.pDet.querySelector('.gn-lista'); if (!caja) return;
+      const linea = f.ver === 'LINEA', paginas = Math.max(1, Math.ceil(lista.length / porPagina)); f.pag = Math.min(Math.max(0, f.pag), paginas - 1);
+      const ver = lista.slice(f.pag * porPagina, (f.pag + 1) * porPagina); if (!ver.some((r) => r.k === f.sel)) f.sel = ver[0]?.k ?? null;
+      const cel = (t, v, cls = '') => `<span class="gn-c ${cls}" data-t="${t}">${v}</span>`;
+      caja.innerHTML = `<div class="gn-r gn-cab ${linea ? 'gn-lin' : ''}"><span>${linea ? 'Descripción' : VER[f.ver][0]}</span>${linea ? '<span>Clase</span><span class="gn-ocu">Cliente</span>' : '<span class="n">Líneas</span>'}<span class="n">Sin IVA</span><span class="n">Costo y comisión</span><span class="n">Margen</span><span class="n">Antes de ISR</span></div>${ver.map((r) => { const x = r.xs[0];
+        return `<button type="button" class="gn-r ${linea ? 'gn-lin' : ''} ${r.k === f.sel ? 'activa' : ''}" data-ren="${esc(r.k)}" aria-pressed="${r.k === f.sel}"><span class="gn-tx sin-ajuste" title="${esc(r.t)}">${esc(r.t)}</span>${linea ? `<span><u class="gn-chip" style="--f:var(--${TONO[x.clase]}-f);--t:var(--${TONO[x.clase]}-t)">${NOMBRE[x.clase]}</u></span><span class="gn-tx gn-ocu sin-ajuste" title="${esc(x.cliente || '')}">${esc(x.cliente || '')}</span>` : cel('Líneas', r.xs.length, 'n')}${cel('Sin IVA', fmt.monto(r.neto), 'n')}${cel('Costo y comisión', fmt.monto(r2(r.neto - r.bruta)), 'n')}${margenBarra(r.antes, r.neto)}${cel('Antes de ISR', fmt.monto(r2(r.antes)), `n gn-fin${signo(r2(r.antes))}`)}</button>`; }).join('')}${ver.length ? '' : '<p class="vacio">No hay ventas de esta clase con los filtros elegidos.</p>'}`;
+      const b = (p, ic, t, no) => `<button type="button" class="boton secundario-sm" data-pag="${p}" aria-label="${t}" title="${t}" ${no ? 'disabled' : ''}><i class="ti ${ic}" aria-hidden="true"></i></button>`;
+      ctx.pDet.querySelector('.gn-pag').innerHTML = `<span>${lista.length ? `${(f.pag * porPagina + 1).toLocaleString('es-GT')} a ${Math.min(lista.length, (f.pag + 1) * porPagina).toLocaleString('es-GT')} de ${lista.length.toLocaleString('es-GT')}` : ''}</span><b>Total antes de ISR: ${Qm(f.clase ? T.clases[CLASES.findIndex(([k]) => k === f.clase)].antes : T.antes)}</b><span class="gn-pag-b">${b(0, 'ti-chevrons-left', 'Primera página', !f.pag)}${b(f.pag - 1, 'ti-chevron-left', 'Página anterior', !f.pag)}<em>${(f.pag + 1).toLocaleString('es-GT')} / ${paginas.toLocaleString('es-GT')}</em>${b(f.pag + 1, 'ti-chevron-right', 'Página siguiente', f.pag >= paginas - 1)}${b(paginas - 1, 'ti-chevrons-right', 'Última página', f.pag >= paginas - 1)}</span>`;
+      pintarFicha();
+    }
+    function pintarFicha() {
+      const caja = ctx.pDet.querySelector('.gn-ficha'), r = lista.find((x) => x.k === f.sel); if (!caja) return;
+      if (!r) { caja.innerHTML = ''; return; }
+      const linea = f.ver === 'LINEA', x = r.xs[0], S = (k) => r2(r.xs.reduce((t, y) => t + (Number(y[k]) || 0), 0)), sin = r.xs.filter((y) => y.sinCosto).length;
+      const pasos = [['Venta sin IVA', S('neto'), 1], ['Costo de lo vendido', -S('costo')], ['Bonificación de ventas', -S('bono')], ['Comisión del técnico', -S('comision')], ['Combustible y viáticos', -S('viaje')], ['Ganancia bruta', S('bruta'), 1], ['Administración', -S('adm')], ['Gastos de ventas', -S('gv')], ['Banco e intereses', -S('ban')], ['Gasto fijo técnico', -S('tec')], ['Antes de ISR', r2(r.antes), 1]].filter(([, v, t]) => t || v);
+      const dato = (t, v) => (v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : '');
+      caja.innerHTML = `<h3>${esc(r.t)}</h3>
+        <dl>${linea ? `${dato('Factura', `${x.doc} · ${dia(x.fecha)}`)}${dato('Cliente', x.cliente)}` : dato('Líneas', String(r.xs.length))}</dl>
+        <div class="gn-cifra"><div><small>Antes de ISR</small><b class="${signo(r2(r.antes))}">${Qm(r2(r.antes))}</b></div>${margenBarra(r.antes, r.neto)}</div>
+        <div class="gn-pasitos">${pasos.map(([t, v, tot]) => `<div class="${tot ? 'gn-tot' : ''}"><span>${t}</span><span class="n${tot ? signo(v) : ''}">${fmt.monto(v || 0)}</span></div>`).join('')}</div>
+        ${sin ? `<p class="gn-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${linea ? 'Sin costo registrado: la ganancia sale más alta de lo real.' : `${sin} línea(s) sin costo registrado.`}</p>` : ''}
+        <button type="button" class="boton secundario-sm gn-abrir"${D.attr(linea ? D.doc.venta(x.factura_id) : dLineas(r.t, r.xs, 'antes', 'Antes de ISR'))}><i class="ti ti-external-link" aria-hidden="true"></i> ${linea ? 'Ver la factura' : 'Ver sus líneas'}</button>`;
+      // Una descripción muy larga reduce su letra hasta que toda la ficha quepa.
+      const h = caja.querySelector('h3'), sobra = () => !natural() && caja.scrollHeight > caja.clientHeight + 1;
+      caja.classList.remove('gn-junta'); if (sobra()) caja.classList.add('gn-junta');
+      for (let px = 13; px >= 10 && sobra(); px -= 0.5) h.style.fontSize = `${px}px`;
+    }
+    function panelEscenarios() {
+      if (!xs.some((x) => x.clase === 'SERVICIO')) return '<p class="vacio">Esta selección no tiene servicios: el gasto técnico no la cambia.</p>';
+      const parte = Number(P.parte_tecnica), sinTec = r2(T.antes + T.tec), tec100 = parte ? T.tec / (parte / 100) : suma(xs.filter((x) => x.clase === 'SERVICIO'), 'neto') * Q.tec100;
+      const base3 = [[0, 'Nada es de servicios', 'El técnico solo cuesta su comisión.'], [50, 'La mitad es de servicios', 'La otra mitad es de instalaciones y garantías.'], [100, 'Todo es de servicios', 'Todo el gasto fijo del área se carga a servicios.']];
+      const es = [...base3, ...(base3.some(([p]) => p === parte) ? [] : [[parte, 'Lo que usa la empresa', 'Sale de Datos y tasas.']])].sort((a, b) => a[0] - b[0]).map(([p, t, q]) => { const tec = p === parte ? T.tec : r2(tec100 * p / 100), a = r2(sinTec - tec), isr = p === parte ? T.isr : a > 0 ? r2(a * P.isr / 100) : 0; return { p, t, q, tec, a, isr, neta: r2(a - isr) }; });
+      const uso = es.find((e) => e.p === parte), tope = Math.max(...es.map((e) => Math.abs(e.neta)), 1);
+      return `<div class="gn-esc-t"><h3>¿Cuánto cambia según el gasto técnico?</h3><p class="gn-nota">Compara la ganancia según qué parte del gasto fijo del área técnica se carga a los servicios.</p></div>
+        <div class="gn-escs" style="--n:${es.length}">${es.map((e) => { const d = r2(e.neta - uso.neta); return `<article class="gn-esc-c ${e === uso ? 'activa' : ''}"><header><span class="gn-pc">${pct(e.p)}</span><div><b>${e.t}</b><small>${e.q}</small></div></header>
+          <div class="gn-cifra"><div><small>Ganancia neta</small><b class="${signo(e.neta)}">${Qm(e.neta)}</b></div><span class="gn-margen"><em>${razon(e.neta, T.neto)}</em><i class="${e.neta < 0 ? 'gn-rojo' : ''}" style="--p:${(Math.abs(e.neta) / tope * 100).toFixed(1)}%"></i></span></div>
+          <div class="gn-pasitos">${[['Antes del gasto fijo técnico', sinTec, 1], ['Gasto fijo técnico', -e.tec], ['Antes de ISR', e.a, 1], ['ISR', -e.isr], ['Ganancia neta', e.neta, 1]].map(([t, v, tot]) => `<div class="${tot ? 'gn-tot' : ''}"><span>${t}</span><span class="n${tot ? signo(v) : ''}">${fmt.monto(v || 0)}</span></div>`).join('')}</div>
+          <footer>${e === uso ? '<i class="ti ti-circle-check" aria-hidden="true"></i> En uso' : `${d < 0 ? '' : '+'}${fmt.monto(d)} contra el que está en uso`}</footer></article>`; }).join('')}</div>`;
+    }
+    // Cuántos renglones caben sin desplazarse: se mide el espacio y lo demás queda en otras páginas.
+    const RENGLON = 27, natural = () => window.matchMedia('(max-width: 1100px)').matches;
+    const medidor = new ResizeObserver(() => acomodarListas());
+    function acomodarListas() {
+      const c = ctx.pDet.querySelector('.gn-lista');
+      if (c) { const n = natural() ? 10 : Math.max(3, Math.floor((c.clientHeight - 27) / RENGLON)); if (n !== porPagina || !c.childElementCount) { const primero = f.pag * porPagina; porPagina = n; f.pag = Math.floor(primero / n); pintarLista(); } }
+      const t = ctx.pDet.querySelector('.gn-ot-t');
+      if (t) { const n = natural() ? 10 : Math.max(3, Math.floor((t.clientHeight - 92) / RENGLON)); if (n !== porOT) { porOT = n; pintarOT(); } }
+    }
+    function prepararListas() {
+      medidor.disconnect(); const c = ctx.pDet.querySelector('.gn-lista'), t = ctx.pDet.querySelector('.gn-ot-t');
+      if (c) { lista = renglones(); medidor.observe(c); acomodarListas(); if (!c.childElementCount) pintarLista(); }
+      if (t) { medidor.observe(t); porOT = 0; acomodarListas(); }
+    }
+    let porOT = 0;
+    function pintarOT() {
+      const caja = ctx.pDet.querySelector('.gn-ot-t'), h = hOT(), tot = h.filas.filter((r) => r.tipo === 'total'), ys = h.filas.filter((r) => r.tipo !== 'total'), n = Math.max(1, Math.ceil(ys.length / porOT)); f.pagOT = Math.min(Math.max(0, f.pagOT), n - 1);
+      caja.innerHTML = `${tabla({ ...h, filas: [...ys.slice(f.pagOT * porOT, (f.pagOT + 1) * porOT), ...tot] }, '', false)}${n > 1 ? `<div class="gn-pag"><span>${f.pagOT * porOT + 1} a ${Math.min(ys.length, (f.pagOT + 1) * porOT)} de ${ys.length}</span><span class="gn-pag-b"><button type="button" class="boton secundario-sm" data-pagot="${f.pagOT - 1}" aria-label="Página anterior" ${f.pagOT ? '' : 'disabled'}><i class="ti ti-chevron-left" aria-hidden="true"></i></button><em>${f.pagOT + 1} / ${n}</em><button type="button" class="boton secundario-sm" data-pagot="${f.pagOT + 1}" aria-label="Página siguiente" ${f.pagOT < n - 1 ? '' : 'disabled'}><i class="ti ti-chevron-right" aria-hidden="true"></i></button></span></div>` : ''}`;
     }
     function graficas() {
       const G = window.GRAFICAS, top = (v) => grupos(v).sort((a, b) => b.antes - a.antes).filter((a) => a.antes > 0).slice(0, 10).map((a) => ({ etiqueta: a.t, valor: a.antes, texto: `${Qm(a.antes)} · ${razon(a.antes, a.neto)}` }));
@@ -343,7 +425,7 @@
         <div class="ec-kpis">${kpi('Venta sin IVA', Qm(T.neto), '', xs.length ? dLineas('Venta sin IVA', xs, 'neto') : null)}${kpi('Costo y comisiones', Qm(r2(T.neto - T.bruta)))}${kpi('Ganancia bruta', `${Qm(T.bruta)} · ${razon(T.bruta, T.neto)}`)}${kpi('Gastos de la empresa', Qm(r2(T.bruta - T.antes)))}${kpi('Ganancia neta', Qm(T.neta), cls)}${kpi('Margen neto', razon(T.neta, T.neto), cls)}</div>
         ${pestanas(TABS.map((t) => (t.id === 'pendientes' && nPend ? { ...t, texto: `Pendientes (${nPend})` } : t)), f.tab)}
         <div class="gn-vista" data-tab="${f.tab}">${vista()}</div></div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
+      window.CUENTAS_XLSX.ajustarAlto(cont); prepararListas();
     }
 
     // ---------- Datos y tasas ----------
@@ -380,7 +462,7 @@
           ${i('km_salida', 'Km al salir', 'number', 'step="0.1" min="0"')}${i('km_regreso', 'Km al regresar', 'number', 'step="0.1" min="0"')}${i('hora_salida', 'Hora de salida', 'time')}${i('hora_regreso', 'Hora de regreso', 'time')}${i('viaticos', 'Viáticos del viaje (Q)', 'number', 'step="0.01" min="0" required')}${i('ot_viaje', 'OT en el mismo viaje', 'number', 'step="1" min="1" max="50" required')}
           ${dis ? '' : `<div class="gn-botones gn-todo"><button class="boton">${o.id ? 'Guardar cambios' : 'Agregar OT'}</button>${o.id ? '<button type="button" class="boton secundario-sm" data-accion="ot-nueva">Cancelar</button><button type="button" class="boton secundario-sm" data-accion="ot-quitar">Quitar</button>' : ''}</div>`}</form></div>
         <div class="gn-ot-lista"><div class="ec-kpis">${kpi('Km del mes', fmt.monto(R.km))}${kpi('Costo por km', R.porKm == null ? 'Pendiente' : Qm(R.porKm))}${kpi('Promedio por servicio cobrado', R.promedio == null ? 'Pendiente' : Qm(R.promedio))}${kpi('Tiempo en servicios cobrados', R.parte == null ? 'Pendiente' : pct(R.parte))}</div>
-        ${R.parte != null && administra() ? `<button type="button" class="boton secundario-sm gn-usar" data-accion="usar-parte">Usar ${pct(R.parte)} como parte del gasto técnico</button>` : ''}${tabla(hOT(), '', false)}</div></div>`;
+        ${R.parte != null && administra() ? `<button type="button" class="boton secundario-sm gn-usar" data-accion="usar-parte">Usar ${pct(R.parte)} como parte del gasto técnico</button>` : ''}<div class="gn-ot-t"></div></div></div>`;
     }
     async function recargarOT() { ots = await leerOT(ctx.sel.loc); mesesOT = await leerMeses(ctx.sel.loc); recalcular(); pintar(); }
     async function guardarOT(form) {
@@ -413,14 +495,24 @@
       if (e.target.closest('.bk-filtros')) {
         if (n === 'desde' || n === 'fecha') { f[n] = v || f[n]; if (f.desde > f.fecha) f.desde = `${f.fecha.slice(0, 4)}-01-01`; f.mes = f.fecha.slice(0, 7); return consultar(); }
         if (n === 'base') { f.base = v; return consultar(); }
-        if (['cliente', 'producto', 'factura'].includes(n)) { f[n] = v.trim(); if (T) { filtrar(); pintar(); } }
+        if (['cliente', 'producto', 'factura'].includes(n)) { f[n] = v.trim(); f.pag = 0; f.sel = null; if (T) { filtrar(); pintar(); } }
         return;
       }
-      if (n === 'ver') { f.ver = v; return pintar(); }
-      if (n === 'mes' && v) { f.mes = v; otSel = null; return pintar(); }
+      if (n === 'orden') { f.orden = v; f.pag = 0; f.sel = null; lista = renglones(); return pintarLista(); }
+      if (n === 'mes' && v) { f.mes = v; f.pagOT = 0; otSel = null; return pintar(); }
     });
     cont.addEventListener('click', async (e) => {
       const p = e.target.closest('[data-pestana]')?.dataset.pestana; if (p) { f.tab = p; return pintar(); }
+      const b = e.target.closest('button');
+      if (b?.dataset.sub) { f.sub = b.dataset.sub; return pintar(); }
+      if (b?.dataset.ver) { f.ver = b.dataset.ver; f.pag = 0; f.sel = null; if (f.orden === 'FECHA') f.orden = 'MAS'; return pintar(); }
+      if (b && 'clase' in b.dataset) { f.clase = b.dataset.clase; f.pag = 0; f.sel = null; return pintar(); }
+      if (b?.dataset.pag) { f.pag = Number(b.dataset.pag); f.sel = null; return pintarLista(); }
+      if (b?.dataset.pagot) { f.pagOT = Number(b.dataset.pagot); return pintarOT(); }
+      if (b?.dataset.ren) {
+        f.sel = b.dataset.ren; ctx.pDet.querySelectorAll('[data-ren]').forEach((x) => { const si = x === b; x.classList.toggle('activa', si); x.setAttribute('aria-pressed', si); });
+        pintarFicha(); if (natural()) ctx.pDet.querySelector('.gn-ficha').scrollIntoView({ block: 'center' }); return;
+      }
       const o = e.target.closest('[data-ot]')?.dataset.ot; if (o) { otSel = Number(o); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'pdf') return exportar('PDF'); if (a === 'excel') return exportar('EXCEL');
