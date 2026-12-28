@@ -143,25 +143,29 @@
         if (n === vez) ctx.pDet.innerHTML = `<p class="vacio">${esc(/ganancia_/.test(e.message || '') && /not find|does not exist/.test(e.message) ? 'Falta instalar el script 689 (cálculo de la ganancia neta) en Supabase.' : window.UI.traducirError(e))}</p>`;
         return;
       }
+      const hay = new Set(lineas.map((x) => String(x.numero))); lineas = lineas.concat(porCargar().filter((x) => !hay.has(String(x.numero)) && x.fecha >= f.desde && x.fecha <= f.fecha));
       if (f.facId && !lineas.some((x) => x.factura_id === f.facId)) { f.factura = ''; f.facId = null; }
       recalcular(); pintarFiltros(); pintar();
     }
     // Una factura se busca por su número FEL, número interno, serie, número de DTE o autorización, en cualquier fecha y en cualquier estado.
     const fel = (x) => (Number(x.numero) > 0 ? `FEL-${x.numero}` : '');
     const abierta = () => (f.facId ? xs[0] : null);
+    // Facturas emitidas que aún no están cargadas en Facturación (ganancia_parametros.datos.facturas): cuentan como venta hasta que se carga la registrada, que tiene prioridad.
+    const porCargar = () => (P.facturas || []).flatMap((a) => a.lineas.map((l, i) => ({ ...l, id: `P-${a.numero}-${i}`, factura_id: `P-${a.numero}`, numero: a.numero, doc: String(a.numero), fecha: a.fecha, cliente: a.cliente, cliente_codigo: a.cliente_codigo, cliente_id: a.cliente_id, porCargar: true, origen_costo: l.costo ? 'COSTEO' : null })));
+    const dVenta = (x) => (x.porCargar ? null : D.doc.venta(x.factura_id));
     let busca = 0;
     async function buscarFactura(t) {
       const n = ++busca, loc = ctx.sel.loc, vuelve = f.antes, txt = t.split(' — ')[0].trim().toUpperCase();
       f.factura = txt; f.facId = null; f.aviso = ''; f.pag = 0; f.sel = null;
       const listo = async (rango) => { if (rango && (rango[0] !== f.desde || rango[1] !== f.fecha)) { [f.desde, f.fecha] = rango; f.mes = f.fecha.slice(0, 7); await consultar(); } else { filtrar(); pintarFiltros(); pintar(); } };
       if (!txt) { f.antes = null; return listo(vuelve); }
-      const num = txt.match(/^(?:F(?:EL|E)?[\s-]*)?(\d+)$/)?.[1], conF = /^F(EL|E)?[\s-]*\d+$/.test(txt), dte = txt.match(/^([0-9A-Z]{8})\s*-\s*(\d+)$/), aut = /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/.test(txt);
+      const num = txt.match(/^(?:F[A-Z]*)?[^0-9A-Z]*(\d+)$/)?.[1], conF = /^F[A-Z]*[^0-9A-Z]*\d+$/.test(txt), interno = /^(FE|FX|FCAM)[^0-9A-Z]/.test(txt), dte = txt.match(/^([0-9A-Z]{8})\s*-\s*(\d+)$/), aut = /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/.test(txt);
       const abrir = async (id, fecha, x) => {
         f.facId = id; f.factura = fel(x) || x.doc || txt; f.cliente = f.producto = f.clase = ''; f.tab = 'ganancia'; f.sub = 'RESUMEN';
         if (fecha >= f.desde && fecha <= f.fecha) return listo();
         f.antes = f.antes || [f.desde, f.fecha]; const a = fecha.slice(0, 4), fin = `${a}-12-31`; return listo([`${a}-01-01`, fin < hoy ? fin : hoy]);
       };
-      const aqui = todas.find((x) => (num && String(x.numero) === num) || x.doc === txt || (num && !conF && x.doc.endsWith(`-${num}`)));
+      const aqui = todas.find((x) => (num && !interno && String(x.numero) === num) || x.doc === txt || (num && !conF && x.doc.endsWith(`-${num}`)));
       if (aqui) return abrir(aqui.factura_id, aqui.fecha, aqui);
       try {
         const campos = 'id, numero, serie, numero_dte, no_interno, estado, nombre, motivo_anulacion, fecha_emision', leer = (q) => q.eq('localidad_id', loc).order('fecha_emision', { ascending: false }).limit(5).then(ok), de = () => sb.from('facturas_venta').select(campos);
@@ -174,6 +178,7 @@
         if (n !== busca || loc !== ctx.sel.loc || !T) return;
         const local = (z) => new Date(z).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }), x = r.find((y) => y.estado !== 'ANULADA'), u = ult[0], ultima = u ? ` La última registrada es la ${fel(u)}, del ${dia(local(u.fecha_emision))}.` : '';
         if (x) return abrir(x.id, local(x.fecha_emision), { ...x, doc: [x.serie, x.numero_dte].filter(Boolean).join('-') });
+        const pend = num && porCargar().find((y) => String(y.numero) === num); if (pend) return abrir(pend.factura_id, pend.fecha, pend);
         if (r[0]) f.aviso = `La factura ${fel(r[0]) || txt} está anulada: ${[r[0].nombre, dia(local(r[0].fecha_emision)), r[0].motivo_anulacion].filter(Boolean).join(', ')}. Las facturas anuladas no tienen ganancia.${ultima}`;
         else if (num || dte || aut) f.aviso = `La factura ${txt} no está registrada en ${empresa()}.${ultima}`;
       } catch (e) { f.aviso = window.UI.traducirError(e); }
@@ -209,7 +214,7 @@
     const dLineas = (titulo, ys, campo, nombre) => () => {
       const con = campo && campo !== 'neto';
       return { titulo, sub: empresa(), columnas: [D.col('FEL'), D.col('Fecha'), D.col('Factura'), D.col('Cliente'), D.col('Descripción'), D.col('Clase'), D.col('Venta sin IVA', 'monto'), ...(con ? [D.col(nombre, 'monto')] : [])],
-        filas: ys.map((x) => ({ valores: [fel(x), dia(x.fecha), x.doc, x.cliente || '', x.descripcion || '', NOMBRE[x.clase], x.neto, ...(con ? [r2(x[campo])] : [])], det: D.doc.venta(x.factura_id) })),
+        filas: ys.map((x) => ({ valores: [fel(x), dia(x.fecha), x.doc, x.cliente || '', x.descripcion || '', NOMBRE[x.clase], x.neto, ...(con ? [r2(x[campo])] : [])], det: dVenta(x) })),
         total: [`Total (${ys.length})`, '', '', '', '', '', suma(ys, 'neto'), ...(con ? [suma(ys, campo)] : [])] };
     };
     const dCuentas = (titulo, clave, G, per) => () => { const ys = G.filter((x) => esCuenta(x.codigo, P.cuentas[clave])); return { titulo, sub: `${empresa()} · ${periodo(per)}`, vacio: 'No hay saldos en las cuentas de este grupo.', columnas: [D.col('Cuenta'), D.col('Nombre'), D.col('Saldo', 'monto')], filas: ys.map((x) => ({ valores: [x.codigo, x.nombre, Number(x.saldo)] })), total: ['Total', '', suma(ys, 'saldo')] }; };
@@ -239,6 +244,7 @@
       const notas = [], sin = xs.filter((x) => x.sinCosto), ult = xs.filter((x) => x.origen_costo === 'ULTIMO');
       if (sin.length) notas.push(`${sin.length} línea(s) por ${Qm(suma(sin, 'neto'))} sin IVA no tienen costo registrado${Number(P.costo_estimado) ? `: se les estimó ${pct(P.costo_estimado)} de la venta` : ': su ganancia sale más alta de lo real'}.`);
       if (ult.length) notas.push(`${ult.length} línea(s) usan el costo de su último ingreso al inventario, porque la venta no registró costo.`);
+      if (abierta()?.porCargar) notas.push('Factura emitida que aún no está cargada en Facturación: se muestra con los datos de su archivo de cálculo y suma en los totales de esta pantalla.');
       notas.push('Es un estimado con promedios. La ganancia y el ISR reales se ven en la hoja Empresa.');
       const h = { hoja: 'Ganancia', titulo: 'Ganancia neta por venta', parametros: parametros(), filas, notas, columnas: [col('Paso', 'texto', 34), ...CLASES.map(([, t]) => col(t, 'monto', 15)), col('Total', 'monto', 16), col('Cómo se calcula', 'texto', 74)] };
       const x = abierta(); if (!x) return h;
@@ -264,7 +270,7 @@
       const montos = completo ? CAMPOS : ['neto', 'costoD', 'antes'], val = (x, k) => (k === 'costoD' ? r2(x.costo + x.bono + x.comision + x.viaje) : x[k]);
       const textos = (x) => [...(completo ? [fel(x), dia(x.fecha), x.doc, x.cliente || ''] : []), `${x.descripcion || ''}${x.sinCosto ? ' · SIN COSTO' : x.origen_costo === 'ULTIMO' ? ' · último costo' : ''}`, NOMBRE[x.clase]];
       return { hoja: 'Detalle por línea', titulo: 'Detalle por línea', parametros: parametros(), columnas: [...(completo ? [col('FEL', 'texto', 11), col('Fecha', 'texto', 12), col('Factura', 'texto', 22), col('Cliente', 'texto', 38)] : []), col('Descripción', 'texto', completo ? 52 : 40), col('Clase', 'texto', 12), ...montos.map((k) => col(TIT[k], 'monto', 14))],
-        filas: [...xs.map((x) => ({ valores: [...textos(x), ...montos.map((k) => r2(val(x, k)))], det: D.doc.venta(x.factura_id), alerta: x.sinCosto })), { valores: [`Total (${xs.length})`, ...Array(completo ? 5 : 1).fill(''), ...montos.map((k) => (k === 'costoD' ? r2(T.neto - T.bruta) : T[k]))], tipo: 'total' }] };
+        filas: [...xs.map((x) => ({ valores: [...textos(x), ...montos.map((k) => r2(val(x, k)))], det: dVenta(x), alerta: x.sinCosto })), { valores: [`Total (${xs.length})`, ...Array(completo ? 5 : 1).fill(''), ...montos.map((k) => (k === 'costoD' ? r2(T.neto - T.bruta) : T[k]))], tipo: 'total' }] };
     }
     function hImpuestos() {
       const cred = r2(T.costo * P.iva / 100), iso = r2(T.neto * P.iso / 100);
@@ -376,11 +382,11 @@
     // ---------- Ganancia: paletas Resumen, Detalle y Escenarios ----------
     const GRAFS = [['En qué se va la venta', 'ti-chart-bar'], ['Clientes', 'ti-users'], ['Productos y servicios', 'ti-package']];
     const SUBS = [['RESUMEN', 'Resumen', 'ti-list-numbers'], ['DETALLE', 'Detalle', 'ti-list-details'], ['ESCENARIOS', 'Escenarios', 'ti-git-compare']];
-    const ORDEN = { MAS: ['Más ganancia', (a, b) => b.antes - a.antes], MENOS: ['Menos ganancia', (a, b) => a.antes - b.antes], VENTA: ['Mayor venta', (a, b) => b.neto - a.neto], FECHA: ['Fecha', null] };
+    const ORDEN = { MAS: ['Más ganancia', (a, b) => b.antes - a.antes], MENOS: ['Menos ganancia', (a, b) => a.antes - b.antes], VENTA: ['Mayor venta', (a, b) => b.neto - a.neto], FECHA: ['Fecha', null], FEL: ['FEL, de mayor a menor', (a, b) => b.xs[0].numero - a.xs[0].numero] };
     const TONO = { EQUIPO: 'azul', ACCESORIO: 'violeta', REPUESTO: 'turquesa', SERVICIO: 'ambar' };
     const signo = (n) => (n < 0 ? ' gn-neg' : '');
     function barraDetalle() {
-      const orden = Object.entries(ORDEN).filter(([k]) => k !== 'FECHA' || f.ver === 'LINEA');
+      const orden = Object.entries(ORDEN).filter(([k]) => (k !== 'FECHA' || f.ver === 'LINEA') && (k !== 'FEL' || f.ver === 'FACTURA' || f.ver === 'LINEA'));
       return `<div class="gn-opciones"><div class="rp-pestanas" role="group" aria-label="Ver la ganancia por">${Object.entries(VER).map(([k, [t]]) => `<button type="button" data-ver="${k}" class="${f.ver === k ? 'activa' : ''}" aria-pressed="${f.ver === k}">${t}</button>`).join('')}</div>
         <label class="gn-orden"><span>Orden</span><select name="orden">${orden.map(([k, [t]]) => `<option value="${k}" ${f.orden === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`;
     }
@@ -418,7 +424,7 @@
         <div class="gn-cifra"><div><small>Antes de ISR</small><b class="${signo(r2(r.antes))}">${Qm(r2(r.antes))}</b></div>${margenBarra(r.antes, r.neto)}</div>
         <div class="gn-pasitos">${pasos.map(([t, v, tot]) => `<div class="${tot ? 'gn-tot' : ''}"><span>${t}</span><span class="n${tot ? signo(v) : ''}">${fmt.monto(v || 0)}</span></div>`).join('')}</div>
         ${sin ? `<p class="gn-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${linea ? 'Sin costo registrado: la ganancia sale más alta de lo real.' : `${sin} línea(s) sin costo registrado.`}</p>` : ''}
-        <button type="button" class="boton secundario-sm gn-abrir"${D.attr(linea ? D.doc.venta(x.factura_id) : dLineas(r.t, r.xs, 'antes', 'Antes de ISR'))}><i class="ti ti-external-link" aria-hidden="true"></i> ${linea ? 'Ver la factura' : 'Ver sus líneas'}</button>${(linea || f.ver === 'FACTURA') && !f.facId ? `<button type="button" class="boton secundario-sm gn-calc-f" data-calcular="${esc(fel(x) || x.doc)}"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular esta factura</button>` : ''}`;
+        <button type="button" class="boton secundario-sm gn-abrir"${linea && x.porCargar ? ' hidden' : ''}${D.attr(linea ? dVenta(x) : dLineas(r.t, r.xs, 'antes', 'Antes de ISR'))}><i class="ti ti-external-link" aria-hidden="true"></i> ${linea ? 'Ver la factura' : 'Ver sus líneas'}</button>${(linea || f.ver === 'FACTURA') && !f.facId ? `<button type="button" class="boton secundario-sm gn-calc-f" data-calcular="${esc(fel(x) || x.doc)}"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular esta factura</button>` : ''}`;
       // Una descripción muy larga reduce su letra hasta que toda la ficha quepa.
       const h = caja.querySelector('h3'), sobra = () => !natural() && caja.scrollHeight > caja.clientHeight + 1;
       caja.classList.remove('gn-junta'); if (sobra()) caja.classList.add('gn-junta');
@@ -427,7 +433,7 @@
     function panelFactura() {
       const x = abierta(), TOP = 12, ver = xs.length > TOP + 1 ? xs.slice(0, TOP) : xs, c = (y) => r2(y.costo + y.bono + y.comision + y.viaje), m = (v, k = '') => `<span class="n ${k}">${fmt.monto(v)}</span>`;
       return `<div class="gn-fcab"><div><h3>Ganancia de la factura ${esc(f.factura)}</h3><p class="gn-nota">${esc([x.cliente, dia(x.fecha), x.doc === String(x.numero) ? "" : x.doc].filter(Boolean).join(' · '))}</p></div>
-          <span><button type="button" class="boton secundario-sm"${D.attr(D.doc.venta(x.factura_id))}><i class="ti ti-external-link" aria-hidden="true"></i> Ver la factura</button><button type="button" class="boton secundario-sm" data-accion="todas"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ver todas las facturas</button></span></div>
+          <span>${x.porCargar ? '' : `<button type="button" class="boton secundario-sm"${D.attr(dVenta(x))}><i class="ti ti-external-link" aria-hidden="true"></i> Ver la factura</button>`}<button type="button" class="boton secundario-sm" data-accion="todas"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ver todas las facturas</button></span></div>
         <div class="gn-fdos">${tabla(hGanancia(), 'gn-pasos', false)}
           <section class="gn-flin"><h3>Detalle por línea</h3><div class="gn-caja${xs.length <= 6 ? " gn-amplia" : ""}"><div class="gn-r gn-cab gn-fl"><span>Línea</span><span>Clase</span><span class="n">Con IVA</span><span class="n">IVA</span><span class="n">Sin IVA</span><span class="n">Costo o comisión</span></div>${ver.map((y) => `<div class="gn-r gn-fl${y.sinCosto ? ' gn-alerta' : ''}"><span class="gn-tx sin-ajuste" title="${esc(y.descripcion || '')}">${esc(y.descripcion || 'Sin descripción')}</span><span><u class="gn-chip" style="--f:var(--${TONO[y.clase]}-f);--t:var(--${TONO[y.clase]}-t)">${NOMBRE[y.clase]}</u></span>${m(y.total)}${m(y.iva)}${m(y.neto)}${y.sinCosto && !y.costo ? '<span class="n">Sin costo</span>' : m(c(y))}</div>`).join('')}<div class="gn-r gn-fl gn-ftot"><span>Total (${xs.length})</span><span></span>${m(T.total)}${m(T.iva)}${m(T.neto)}${m(r2(T.neto - T.bruta))}</div></div>
           ${ver.length < xs.length ? `<button type="button" class="boton secundario-sm gn-abrir" data-accion="ver-lineas"><i class="ti ti-list-details" aria-hidden="true"></i> Ver las ${xs.length} líneas</button>` : ''}</section></div>`;
@@ -498,7 +504,7 @@
     }
     function guardarDatos(form) {
       const v = (n) => form.elements[n]?.value.trim() ?? '';
-      return guardarParametros({ ...Object.fromEntries(TASAS.map(([k]) => [k, Number(v(`t_${k}`)) || 0])), sin_producto: v('sin_producto'), tipos: { ...P.tipos, ...Object.fromEntries(tipos.map((t) => [t.id, v(`p_${t.id}`)])) }, cuentas: Object.fromEntries(CUENTAS.map(([k]) => [k, prefijos(v(`c_${k}`)).join(', ')])) }, 'Datos y tasas guardados');
+      return guardarParametros({ ...Object.fromEntries(TASAS.map(([k]) => [k, Number(v(`t_${k}`)) || 0])), sin_producto: v('sin_producto'), tipos: { ...P.tipos, ...Object.fromEntries(tipos.map((t) => [t.id, v(`p_${t.id}`)])) }, cuentas: Object.fromEntries(CUENTAS.map(([k]) => [k, prefijos(v(`c_${k}`)).join(', ')])), ...(P.facturas ? { facturas: P.facturas } : {}) }, 'Datos y tasas guardados');
     }
 
     // ---------- Registro de OT ----------
@@ -556,7 +562,7 @@
       const b = e.target.closest('button');
       if (b?.dataset.graf) { f.graf = Number(b.dataset.graf); return pintar(); }
       if (b?.dataset.sub) { f.sub = b.dataset.sub; return pintar(); }
-      if (b?.dataset.ver) { f.ver = b.dataset.ver; f.pag = 0; f.sel = null; if (f.orden === 'FECHA') f.orden = 'MAS'; return pintar(); }
+      if (b?.dataset.ver) { f.ver = b.dataset.ver; f.pag = 0; f.sel = null; f.orden = f.ver === 'FACTURA' ? 'FEL' : ['FECHA', 'FEL'].includes(f.orden) ? 'MAS' : f.orden; return pintar(); }
       if (b && 'clase' in b.dataset) { f.clase = b.dataset.clase; f.pag = 0; f.sel = null; return pintar(); }
       if (b?.dataset.pag) { f.pag = Number(b.dataset.pag); f.sel = null; return pintarLista(); }
       if (b?.dataset.pagot) { f.pagOT = Number(b.dataset.pagot); return pintarOT(); }
