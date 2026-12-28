@@ -224,7 +224,7 @@
         const [i, l, d, lq, db] = await Promise.all([
           sb.from('compra_items').select('*').eq('compra_id', c.id).order('linea'),
           sb.from('compra_lineas').select('*').eq('compra_id', c.id).order('linea'),
-          sb.from('movimiento_documentos').select('abono, abono_compra, movimientos_bancarios(tipo, numero_documento, folio, fecha, estado, moneda_id, cuenta_bancaria_id, deposito_por)').eq('compra_id', c.id),
+          sb.from('movimiento_documentos').select('abono, abono_compra, movimiento_id, movimientos_bancarios(tipo, numero_documento, folio, fecha, estado, moneda_id, cuenta_bancaria_id, deposito_por)').eq('compra_id', c.id),
           sb.from('compra_liquidaciones').select('*').eq('compra_id', c.id).order('documento'),
           sb.from('compra_documentos_banco').select('*').eq('compra_id', c.id).order('tipo').order('numero')
         ]);
@@ -456,7 +456,7 @@
                   ${Number(c?.retenido) ? `<div class="cc-calc"><span>Retención</span><b>${esc(sim)} ${fmt.monto(c.retenido)}</b></div>` : ''}
                 </div>
                 <div class="pc-lineas"><table><thead><tr><th>Tipo</th><th>Número</th><th>Fecha</th><th>Cuenta</th><th>A favor de</th><th>Estado</th><th class="num">Abono</th><th class="num">Abono en la compra</th></tr></thead>
-                  <tbody>${pagos.map((d) => { const m = d.movimientos_bancarios || {}; const cb = cuentas.find((x) => x.id === m.cuenta_bancaria_id); return `<tr class="${m.estado === 'ANULADO' ? 'pc-anulada' : ''}"><td>${m.tipo === 'CHEQUE' ? 'Cheque' : 'Transferencia'}</td><td class="fuerte">${esc(m.numero_documento || m.folio)}</td><td>${esc(fmt.fechaDia(m.fecha))}</td><td>${esc(cb ? cb.numero : '')}</td><td>${esc(m.deposito_por || '')}</td><td>${esc(m.estado || '')}</td><td class="num">${esc(simbolo(m.moneda_id))} ${fmt.monto(d.abono)}</td><td class="num">${esc(sim)} ${fmt.monto(d.abono_compra)}</td></tr>`; }).join('')
+                  <tbody>${pagos.map((d) => { const m = d.movimientos_bancarios || {}; const cb = cuentas.find((x) => x.id === m.cuenta_bancaria_id); return `<tr class="${m.estado === 'ANULADO' ? 'pc-anulada' : ''}"><td>${m.tipo === 'CHEQUE' ? 'Cheque' : 'Transferencia'}</td><td class="fuerte">${esc(m.numero_documento || m.folio)}${window.BOLETAS?.marca(d.movimiento_id) || ''}</td><td>${esc(fmt.fechaDia(m.fecha))}</td><td>${esc(cb ? cb.numero : '')}</td><td>${esc(m.deposito_por || '')}</td><td>${esc(m.estado || '')}</td><td class="num">${esc(simbolo(m.moneda_id))} ${fmt.monto(d.abono)}</td><td class="num">${esc(sim)} ${fmt.monto(d.abono_compra)}</td></tr>`; }).join('')
                     + (Number(c?.retenido) ? `<tr><td>Retención</td><td class="fuerte">${esc(c.retencion_abono_documento || '')}</td><td>${esc(fmt.fechaDia(c.retencion_abono_fecha))}</td><td></td><td>SAT</td><td>APLICADA</td><td class="num"></td><td class="num">${esc(sim)} ${fmt.monto(c.retenido)}</td></tr>` : '') + filasLiq() || '<tr><td colspan="8" class="tk-vacio">Sin pagos todavía: se paga en Caja y Bancos › Generación cheques o Generación transferencias.</td></tr>'}</tbody></table></div>
                 ${abonosLiq.length ? `<p class="cc-ingreso"><i class="ti ti-info-circle" aria-hidden="true"></i> Los documentos «anterior» son la liquidación del sistema anterior (${abonosLiq.length}): se aplican al saldo hasta el neto de la compra.</p>` : ''}
               </div>

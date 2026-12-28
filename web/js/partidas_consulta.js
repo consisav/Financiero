@@ -166,7 +166,7 @@
       const [cls, txt] = estadoDe(p);
       const debe = lineas.reduce((s, l) => s + Number(l.debe || 0), 0);
       const haber = lineas.reduce((s, l) => s + Number(l.haber || 0), 0);
-      const docs = [...bancos.map((b) => ({ tipo: TIPO_DOC[b.tipo] || b.tipo, doc: `${b.numero_documento || ''} · folio ${b.folio}`, fecha: b.fecha, quien: b.tercero_nombre || b.deposito_por || '', valor: b.valor_ml, det: window.DETALLE.doc.banco(b.id), href: `#/caja-bancos/${RUTA_DOC[b.tipo]}/${b.id}` })),
+      const docs = [...bancos.map((b) => ({ tipo: TIPO_DOC[b.tipo] || b.tipo, doc: `${b.numero_documento || ''} · folio ${b.folio}`, fecha: b.fecha, quien: b.tercero_nombre || b.deposito_por || '', valor: b.valor_ml, mov: b.id, det: window.DETALLE.doc.banco(b.id), href: `#/caja-bancos/${RUTA_DOC[b.tipo]}/${b.id}` })),
         ...cajas.map((c) => ({ tipo: 'Caja chica', doc: `Caja ${c.cajas_chicas?.codigo ?? ''} · subcaja ${c.numero}`, fecha: `${c.anio}-${String(c.mes).padStart(2, '0')}-01`, quien: c.cajas_chicas?.nombre || '', valor: null, href: '#/caja-bancos/cajas-chicas' }))];
       ctx.pDet.innerHTML = `
         <div class="tk-form cq-ficha">
@@ -195,7 +195,7 @@
             <section class="cb-bloque cq-lineas">
               <h3 class="ta-col-titulo"><i class="ti ti-files" aria-hidden="true"></i> Documentos que la generaron <small>${docs.length}</small></h3>
               <div class="pc-lineas"><table><thead><tr><th>Tipo</th><th>Documento</th><th>Fecha</th><th>Tercero · caja</th><th class="num">Valor Q</th><th></th></tr></thead>
-                <tbody>${docs.map((x) => `<tr${window.DETALLE.attr(x.det)}><td><span class="pc-tipo">${esc(x.tipo)}</span></td><td class="fuerte">${esc(x.doc)}</td><td>${esc(x.fecha ? fmt.fechaDia(String(x.fecha).slice(0, 10)) : '')}</td><td class="cc-nombre">${esc(x.quien)}</td><td class="num">${x.valor != null ? fmt.monto(x.valor) : ''}</td><td><a class="rp-enlace" href="${x.href}" title="Abrir el documento"><i class="ti ti-external-link" aria-hidden="true"></i></a></td></tr>`).join('')
+                <tbody>${docs.map((x) => `<tr${window.DETALLE.attr(x.det)}><td><span class="pc-tipo">${esc(x.tipo)}</span></td><td class="fuerte">${esc(x.doc)}${window.BOLETAS?.marca(x.mov) || ''}</td><td>${esc(x.fecha ? fmt.fechaDia(String(x.fecha).slice(0, 10)) : '')}</td><td class="cc-nombre">${esc(x.quien)}</td><td class="num">${x.valor != null ? fmt.monto(x.valor) : ''}</td><td><a class="rp-enlace" href="${x.href}" title="Abrir el documento"><i class="ti ti-external-link" aria-hidden="true"></i></a></td></tr>`).join('')
                   || `<tr><td colspan="6" class="tk-vacio">${p.origen === 'MANUAL' ? 'Partida manual: no la generó ningún documento.' : 'Ningún documento de bancos o cajas está ligado a esta partida.'}</td></tr>`}</tbody></table></div>
             </section>
           </div>

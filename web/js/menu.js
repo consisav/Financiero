@@ -254,6 +254,7 @@ window.MODULOS = [
       { id: 'cheques', nombre: 'Cheques', icono: 'ti-writing' },
       { id: 'cajas', nombre: 'Cajas', icono: 'ti-cash-register' },
       { id: 'procesos', nombre: 'Procesos', icono: 'ti-settings-automation' },
+      { id: 'reportes', nombre: 'Reportes', icono: 'ti-chart-bar' },
       { id: 'ayuda', nombre: 'Ayuda', icono: 'ti-help' }
     ],
     subgrupos: {
@@ -308,6 +309,15 @@ window.MODULOS = [
             { id: 'boletas-pago-proveedores', nombre: 'Boletas de Pago a Proveedores', icono: 'ti-receipt-2', descripcion: 'Registro de las boletas de pago del banco arrastrando sus PDF o fotografías: proveedores y facturas pagadas, documento adjunto, contabilización automática y cuadre con el estado de cuenta.' },
             { id: 'carga-estado-cuenta', nombre: 'Carga Estado de Cuenta Bancario', icono: 'ti-file-spreadsheet', descripcion: 'Carga del estado de cuenta del banco (Excel o CSV) por cuenta y mes: cruce con depósitos, cheques y notas, registro de cargos y abonos del banco y saldo para la conciliación.' },
             { id: 'cierre-mensual-bancos', nombre: 'Cierre mensual', icono: 'ti-lock', descripcion: 'Revisión y cierre del mes de todas las cuentas bancarias: guarda los saldos y bloquea los documentos de ese mes.' }
+          ]
+        }
+      ],
+      reportes: [
+        {
+          subgrupo: 'Reportes',
+          icono: 'ti-report',
+          pantallas: [
+            { id: 'reporte-boletas-pago', nombre: 'Reporte de Boletas de Pago', icono: 'ti-report', descripcion: 'Todas las boletas de pago cargadas con su estado: cargada, registrada, verificada, aplicada en cuentas por pagar, contabilizada y cerrada, con usuario y fecha y hora de cada paso. PDF y Excel.' }
           ]
         }
       ]

@@ -211,7 +211,7 @@
             <tbody>${filas.map((d) => { const cb = cuenta(d.cuenta_bancaria_id); const quien = quienDe(d); const tn = tipoNota(d); return `<tr data-cheque="${d.id}" class="${sel && sel.id === d.id ? 'actual' : ''} ${d.estado === 'ANULADO' ? 'pc-anulada' : ''}" tabindex="0">
               <td class="num fuerte">${tn ? `<span class="cqc-tn cqc-tn-${tn.corto}" title="Nota de ${tn.nombre.toLowerCase()}">${tn.corto}</span> ` : ''}${esc(d.numero_documento || '')}<small class="cq-ant">folio ${d.folio}</small></td>
               <td>${esc(fmt.fechaDia(d.fecha))}</td>
-              <td class="cqc-quien" title="${esc(quien)}${d.descripcion ? ` · ${esc(d.descripcion)}` : ''}"><b>${esc(quien || '—')}</b><small>${esc(d.descripcion || '')}</small></td>
+              <td class="cqc-quien" title="${esc(quien)}${d.descripcion ? ` · ${esc(d.descripcion)}` : ''}"><b>${esc(quien || '—')}</b><small>${esc(d.descripcion || '')}</small>${window.BOLETAS?.marca(d.id) || ''}</td>
               <td class="cqc-cta" title="${esc(cb ? ctx.nombreCuentaBancaria(cb) : '')}">${esc(cb ? cb.numero : '')}<small>${esc(cb ? ctx.banco(cb.banco_id)?.siglas || ctx.banco(cb.banco_id)?.nombre || '' : '')}</small></td>
               <td class="num"><b>${esc(sim(d))} ${fmt.monto(d.valor)}</b>${d.moneda_id !== ctx.monedaBase()?.id ? `<small>Q ${fmt.monto(d.valor_ml)}</small>` : ''}</td>
               <td class="cqc-estado"><span class="pc-marca ${d.estado === 'ANULADO' ? 'anulada' : 'aprobada'}">${d.estado === 'ANULADO' ? 'Anulado' : 'Vigente'}</span>${d.conciliado ? ' <span class="pc-marca definitiva">Conciliado</span>' : ''}
@@ -235,7 +235,7 @@
         <div class="tk-form cq-ficha">
           <header class="tk-titulo cb-titulo">
             <span class="tk-icono"><i class="ti ${tn ? (d.tipo === 'NOTA_DEBITO' ? 'ti-file-minus' : 'ti-file-plus') : cfg.icono}" aria-hidden="true"></i></span>
-            <div class="tk-titulo-texto"><small>${esc(nombreDoc)} ${esc(d.numero_documento || '')} · folio ${d.folio}${d.origen_anterior ? ' · del sistema anterior' : ''}${cb ? ` · ${esc(ctx.nombreCuentaBancaria(cb))}` : ''}</small><h2>${esc(quienDe(d) || (cfg.tipos[0] === 'CHEQUE' ? 'Sin beneficiario' : 'Sin cliente ni proveedor'))}</h2></div>
+            <div class="tk-titulo-texto"><small>${esc(nombreDoc)} ${esc(d.numero_documento || '')} · folio ${d.folio}${d.origen_anterior ? ' · del sistema anterior' : ''}${cb ? ` · ${esc(ctx.nombreCuentaBancaria(cb))}` : ''}</small><h2>${esc(quienDe(d) || (cfg.tipos[0] === 'CHEQUE' ? 'Sin beneficiario' : 'Sin cliente ni proveedor'))}</h2>${window.BOLETAS?.marca(d.id) || ''}</div>
             <dl class="cq-datos">
               <div><dt>Fecha</dt><dd>${esc(fmt.fechaDia(d.fecha))}</dd></div>
               <div><dt>Valor</dt><dd>${esc(sim(d))} ${fmt.monto(d.valor)}${d.moneda_id !== ctx.monedaBase()?.id ? ` · Q ${fmt.monto(d.valor_ml)}` : ''}</dd></div>

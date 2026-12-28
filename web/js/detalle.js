@@ -151,6 +151,12 @@
     const { data: p } = await sb().from('partidas').select('id, anio, mes, numero, descripcion, total_debe, estado').eq('id', id).maybeSingle();
     return p ? { titulo: 'Póliza', columnas: [col('Partida'), col('Descripción'), col('Estado'), col('Total', 'monto')], filas: [{ valores: [nPartida(p), p.descripcion || '', p.estado, r2(p.total_debe)], det: doc.partida(p.id) }] } : null;
   }
+  // Boleta de pago del banco con la que se pagó (script 695): se abre con su documento, sus proveedores y sus facturas.
+  async function boletaDe(movs) {
+    const ids = [...new Set(movs.filter(Boolean))]; if (!ids.length || !window.BOLETAS) return null;
+    const { data } = await sb().from('banco_boletas_vista').select('id, lote, fecha, valor, cargada_en, cargada_por, paso').in('movimiento_id', ids).neq('estado', 'ANULADA');
+    return data?.length ? { titulo: 'Boleta de pago del banco', columnas: [col('Lote'), col('Fecha'), col('Cargada'), col('Estado'), col('Valor', 'monto')], filas: data.map((b) => ({ valores: [b.lote, dia(b.fecha), `${window.BANCOS.fmt.fechaHora(b.cargada_en)} · ${b.cargada_por || ''}`, window.BOLETAS.PASOS.find((p) => p[0] === b.paso)?.[1] || b.paso, r2(b.valor)], det: () => { setTimeout(() => { cerrar(); window.BOLETAS.ventana(sb(), b.id); }); return { titulo: 'Boleta de pago', vacio: 'Abriendo la boleta…' }; } })) } : null;
+  }
   const juntar = (...xs) => xs.filter((s) => s && s.filas.length);
   const doc = {
     partida: (id) => async () => {
@@ -175,10 +181,14 @@
         ls(sb().from('compra_articulos').select('id, linea, cantidad, costo_unitario, costo_total, productos(codigo_producto, nombre)').eq('compra_id', id).order('linea').order('id')),
         ls(sb().from('compra_lineas').select('id, linea, debe, haber, cuentas(codigo, nombre)').eq('compra_id', id).order('linea').order('id')),
         ls(sb().from('compra_documentos_banco').select('id, valor, movimiento_id, movimientos_bancarios(tipo, folio, numero_documento, fecha, estado)').eq('compra_id', id).order('id'))]);
+      // También los pagos hechos en este sistema (notas de débito, boletas de pago, transferencias y cheques).
+      const pg = await ls(sb().from('movimiento_documentos').select('id, abono, movimiento_id, movimientos_bancarios(tipo, folio, numero_documento, fecha, estado)').eq('compra_id', id).order('id'));
+      const yaEsta = new Set(b.map((x) => x.movimiento_id)); b.push(...pg.filter((x) => !yaEsta.has(x.movimiento_id)).map((x) => ({ ...x, valor: x.abono })));
+      const bol = await boletaDe(b.map((x) => x.movimiento_id));
       return { titulo: `Compra ${f.numero} · ${[f.serie, f.documento].filter(Boolean).join('-')}`, sub: `${dia(f.fecha_documento)} · ${f.proveedor_nombre || ''} · Total ${monto(f.valor_total)}${f.estado !== 'ACTIVA' ? ` · ${f.estado}` : ''}${f.descripcion ? ` · ${f.descripcion}` : ''}`,
         secciones: juntar({ titulo: 'Artículos', columnas: [col('Código'), col('Producto'), col('Cantidad', 'numero'), col('Costo', 'numero'), col('Total', 'monto')], total: true, filas: l.map((x) => ({ valores: [x.productos?.codigo_producto || '', x.productos?.nombre || '', Number(x.cantidad), Number(x.costo_unitario), r2(x.costo_total)] })) },
           { titulo: 'Pagos', columnas: [col('Tipo'), col('Documento'), col('Fecha'), col('Valor', 'monto')], total: true, filas: b.filter((x) => x.movimientos_bancarios?.estado !== 'ANULADO').map((x) => ({ valores: [TIPOS_BANCO[x.movimientos_bancarios?.tipo] || 'Documento', x.movimientos_bancarios?.numero_documento || '', dia(x.movimientos_bancarios?.fecha), r2(x.valor)], det: x.movimiento_id ? doc.banco(x.movimiento_id) : null })) },
-          contable(k), await polizaDe(f.partida_id)) };
+          bol, contable(k), await polizaDe(f.partida_id)) };
     },
     recibo: (id) => async () => {
       const [f, p, b] = await Promise.all([uno(sb().from('recibos_venta').select('id, numero, serie, recibo_fisico, fecha, nombre, valor, estado, descripcion').eq('id', id)),
@@ -193,10 +203,13 @@
         ls(sb().from('movimiento_lineas').select('id, linea, debe, haber, cuentas(codigo, nombre)').eq('movimiento_id', id).order('linea').order('id')),
         ls(sb().from('compra_documentos_banco').select('id, valor, compras(id, numero, serie, documento, fecha_documento, proveedor_nombre)').eq('movimiento_id', id).order('id')),
         ls(sb().from('recibo_venta_documentos').select('id, valor, recibos_venta(id, numero, serie, recibo_fisico, fecha, nombre, estado)').eq('movimiento_id', id).order('id'))]);
+      const pg = await ls(sb().from('movimiento_documentos').select('id, serie, numero, fecha, nombre, abono, compra_id, compras(numero, serie, documento, fecha_documento, proveedor_nombre)').eq('movimiento_id', id).order('id')), yaEsta = new Set(c.map((x) => x.compras?.id));
+      const docs = pg.filter((x) => Number(x.abono) && !(x.compra_id && yaEsta.has(x.compra_id))), bol = await boletaDe([m.id]);
       return { titulo: `${TIPOS_BANCO[m.tipo] || m.tipo} ${m.numero_documento || ''} · folio ${m.folio}`, sub: `${dia(m.fecha)} · ${m.tercero_nombre || m.deposito_por || ''} · Q ${monto(m.valor_ml)}${m.estado === 'ANULADO' ? ' · ANULADO' : ''}${m.descripcion ? ` · ${m.descripcion}` : ''}`,
         secciones: juntar({ titulo: 'Compras que paga', columnas: [col('Compra'), col('Documento'), col('Fecha'), col('Proveedor'), col('Valor', 'monto')], total: true, filas: c.filter((x) => x.compras).map((x) => ({ valores: [String(x.compras.numero), [x.compras.serie, x.compras.documento].filter(Boolean).join('-'), dia(x.compras.fecha_documento), x.compras.proveedor_nombre || '', r2(x.valor)], det: doc.compra(x.compras.id) })) },
           { titulo: 'Recibos', columnas: [col('Recibo'), col('Fecha'), col('Cliente'), col('Valor', 'monto')], total: true, filas: r.filter((x) => x.recibos_venta && x.recibos_venta.estado !== 'ANULADO').map((x) => ({ valores: [[x.recibos_venta.serie, x.recibos_venta.recibo_fisico || x.recibos_venta.numero].filter(Boolean).join('-'), dia(x.recibos_venta.fecha), x.recibos_venta.nombre || '', r2(x.valor)], det: doc.recibo(x.recibos_venta.id) })) },
-          contable(l), await polizaDe(m.partida_id)) };
+          { titulo: 'Documentos que paga', columnas: [col('Documento'), col('Fecha'), col('Nombre'), col('Abono', 'monto')], total: true, filas: docs.map((x) => ({ valores: [x.compras ? [x.compras.serie, x.compras.documento].filter(Boolean).join('-') || `Compra ${x.compras.numero}` : [x.serie, x.numero].filter(Boolean).join('-'), dia(x.compras?.fecha_documento || x.fecha), x.compras?.proveedor_nombre || x.nombre || '', r2(x.abono)], det: x.compra_id ? doc.compra(x.compra_id) : null })) },
+          bol, contable(l), await polizaDe(m.partida_id)) };
     },
     notaVenta: (id) => async () => {
       const [n, l] = await Promise.all([uno(sb().from('notas_venta').select('id, numero, tipo, fecha_emision, nombre, motivo, valor, estado').eq('id', id)), ls(sb().from('nota_venta_lineas').select('id, linea, descripcion, cantidad, precio, total').eq('nota_id', id).order('linea').order('id'))]);

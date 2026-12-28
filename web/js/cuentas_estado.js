@@ -78,7 +78,7 @@
       async movimientos(sb, loc, hasta, ctx) {
         const cs = await leerTodo(() => sb.from('compras_saldo').select('id, numero, serie, documento, fecha_documento, fecha_vencimiento, proveedor_id, proveedor_nombre, nit, moneda_id, tipo_cambio, neto')
           .eq('localidad_id', loc).eq('estado', 'ACTIVA').lte('fecha_documento', hasta).order('fecha_documento').order('numero'));
-        const ab = await porPartes(cs.map((c) => c.id), (p) => leerTodo(() => sb.from('compra_abonos').select('compra_id, fecha, valor, origen, documento').in('compra_id', p).lte('fecha', hasta)));
+        const ab = await porPartes(cs.map((c) => c.id), (p) => leerTodo(() => sb.from('compra_abonos').select('compra_id, fecha, valor, origen, documento, movimiento_id').in('compra_id', p).lte('fecha', hasta)));
         const k = (c) => (ctx.moneda(c.moneda_id)?.iso && ctx.moneda(c.moneda_id).iso !== 'GTQ' ? Number(c.tipo_cambio) || 1 : 1);
         const doc = (c) => [c.serie, c.documento].filter(Boolean).join('-') || `Compra ${c.numero}`;
         const porId = new Map(cs.map((c) => [c.id, c]));
@@ -89,7 +89,7 @@
           if (!c.proveedor_id) extra.set(key, { key, codigo: '', nombre: c.proveedor_nombre || 'SIN PROVEEDOR', nit: c.nit || '', tipo: '', dias: null });
           movs.push({ tercero: key, doc: c.id, fecha: c.fecha_documento, tipo: 'Compra', documento: doc(c), detalle: `Compra No. ${c.numero}`, vence: c.fecha_vencimiento || c.fecha_documento, cargo: Number(c.neto) * k(c), abono: 0, k: k(c) });
         });
-        ab.forEach((a) => { const c = porId.get(a.compra_id); if (!c) return; movs.push({ tercero: c.proveedor_id ? `P${c.proveedor_id}` : `N${(c.nit || '').toUpperCase()}`, doc: c.id, fecha: a.fecha, tipo: titulo1(a.origen || 'Pago'), documento: a.documento || '', detalle: `Compra No. ${c.numero} · ${doc(c)}`, vence: '', cargo: 0, abono: Number(a.valor) * k(c), k: k(c) }); });
+        ab.forEach((a) => { const c = porId.get(a.compra_id); if (!c) return; movs.push({ tercero: c.proveedor_id ? `P${c.proveedor_id}` : `N${(c.nit || '').toUpperCase()}`, doc: c.id, fecha: a.fecha, tipo: titulo1(a.origen || 'Pago'), documento: a.documento || '', detalle: `Compra No. ${c.numero} · ${doc(c)}`, vence: '', cargo: 0, abono: Number(a.valor) * k(c), k: k(c), mov: a.movimiento_id }); });
         return { movs, extra: [...extra.values()] };
       }
     }
@@ -239,7 +239,7 @@
       <tbody>${detalle(a).map((r) => r.sec ? `<tr class="ec-sec"><td colspan="8">${esc(r.sec)}</td></tr>`
         : r.nada ? `<tr><td colspan="8" class="ec-sin">${esc(r.nada)}</td></tr>`
         : r.sub ? `<tr class="ec-sub"><td colspan="5">${esc(r.sub)}</td><td class="num">${m(r.c)}</td><td class="num">${m(r.a)}</td><td class="num">${m(r.s)}</td></tr>`
-        : (({ mov: x }) => `<tr${attr(porFila && docDe(x))}><td>${esc(fmt.fechaDia(x.fecha))}</td><td><span class="ec-tipo ec-${x.cargo ? 'c' : 'a'}">${esc(x.tipo)}</span></td><td>${esc(x.documento)}</td><td class="ec-det">${esc(x.detalle)}</td><td>${esc(fmt.fechaDia(x.vence || ''))}</td><td class="num">${x.cargo ? m(x.cargo) : ''}</td><td class="num">${x.abono ? m(x.abono) : ''}</td><td class="num fuerte">${m(x.saldo)}</td></tr>`)(r)).join('')}</tbody></table>
+        : (({ mov: x }) => `<tr${attr(porFila && docDe(x))}><td>${esc(fmt.fechaDia(x.fecha))}</td><td><span class="ec-tipo ec-${x.cargo ? 'c' : 'a'}">${esc(x.tipo)}</span></td><td>${esc(x.documento)}</td><td class="ec-det">${esc(x.detalle)}${window.BOLETAS?.marca(x.mov) || ''}</td><td>${esc(fmt.fechaDia(x.vence || ''))}</td><td class="num">${x.cargo ? m(x.cargo) : ''}</td><td class="num">${x.abono ? m(x.abono) : ''}</td><td class="num fuerte">${m(x.saldo)}</td></tr>`)(r)).join('')}</tbody></table>
       ${resumenDe(a)}`;
     // Resumen de cada cliente o proveedor, al final de su detalle.
     const resumenDe = (a) => `<div class="ec-resumen"><b class="ec-resumen-t"><i class="ti ti-report-analytics" aria-hidden="true"></i> Resumen</b>

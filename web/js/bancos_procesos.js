@@ -168,7 +168,9 @@
       if (ec) { for (let i = 0; ; i += 1000) { const { data } = await sb.from('banco_ec_lineas').select('*').eq('estado_cuenta_id', ec.id).order('linea').range(i, i + 999); lineas.push(...(data || [])); if (!data || data.length < 1000) break; } }
       // Boletas de pago a proveedores que corresponden a los débitos (script 694).
       const bs = [...new Set(lineas.map((l) => l.boleta_id).filter(Boolean))];
-      boletas = new Map(bs.length ? ((await sb.from('banco_boletas').select('id, lote, valor').in('id', bs)).data || []).map((x) => [x.id, x]) : []);
+      boletas = new Map(bs.length ? ((await sb.from('banco_boletas').select('id, lote, valor').in('id', bs)).data || []).map((x) => [x.id, { ...x, pagos: [] }]) : []);
+      // Proveedores que pagó cada boleta, con sus facturas (script 695).
+      if (bs.length) ((await window.UI.todo(sb.from('banco_boleta_pagos').select('id, boleta_id, proveedor, proveedor_codigo, monto, facturas, sin_registrar').in('boleta_id', bs).order('boleta_id').order('linea').order('id'))).data || []).forEach((p) => boletas.get(p.boleta_id)?.pagos.push(p));
       // Movimientos por conciliar y los ya enlazados a este estado de cuenta (aunque estén conciliados).
       const enl = new Set(lineas.map((l) => l.movimiento_id).filter(Boolean));
       movs = (m.data || []).filter((x) => !x.conciliado || enl.has(x.id));
@@ -274,7 +276,7 @@
     }
     function fila(l, ed) {
       const x = mov(l.movimiento_id), ab = abierta === l.id, enlace = window.DETALLE.attr(l.movimiento_id ? window.DETALLE.doc.banco(l.movimiento_id) : null);
-      const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small>${x?.fecha_operacion ? `<small class="bec-reg"><i class="ti ti-circle-check" aria-hidden="true"></i> Registrado el ${diaLocal(x.fecha_operacion)}</small>` : ''}</span>`
+      const sis = l.estado === 'ENLAZADA' ? `<span class="bec-mov"><i class="ti ${l.automatica ? 'ti-link' : 'ti-hand-click'}" aria-hidden="true" title="${l.automatica ? 'Enlace automático' : 'Enlace manual o nota registrada'}"></i><b>${esc(etqMov(x) || 'Documento')}</b><small>${detMov(x)}</small>${x?.fecha_operacion ? `<small class="bec-reg"><i class="ti ti-circle-check" aria-hidden="true"></i> Registrado el ${diaLocal(x.fecha_operacion)}</small>` : ''}</span>${boletas.has(l.boleta_id) ? `<button type="button" class="bec-chip az bbp-marca" data-bolv="${l.boleta_id}" title="Ver la boleta de pago"><i class="ti ti-receipt-2" aria-hidden="true"></i> Boleta lote ${esc(boletas.get(l.boleta_id).lote)}</button>` : ''}`
         : l.estado === 'IGNORADA' ? '<span class="bec-chip gr"><i class="ti ti-eye-off" aria-hidden="true"></i> Ignorada</span>' : estadoPend(l);
       const acc = !ed ? '' : l.estado === 'PENDIENTE'
         ? `<button type="button" class="boton primario-sm" data-l="${l.id}" data-op="liquidar" title="${tipoDe(l) === 'PROVEEDOR' ? 'Liquidar facturas de compra de uno o varios proveedores' : 'Liquidar facturas de venta de uno o varios clientes'}"><i class="ti ti-receipt-2" aria-hidden="true"></i> Liquidar</button><button type="button" class="boton secundario-sm" data-l="${l.id}" data-op="abrir" title="Enlazar o registrar">${ab ? '<i class="ti ti-chevron-up" aria-hidden="true"></i>' : '<i class="ti ti-link-plus" aria-hidden="true"></i><span class="bec-txt"> Resolver</span>'}</button><button type="button" class="icono-boton" data-l="${l.id}" data-op="ignorar" title="Ignorar la línea"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`
@@ -285,7 +287,10 @@
     }
     // Columna Proveedor / Cliente: la línea enlazada muestra el tercero del documento; la que solo está en el banco,
     // la lista de valores de proveedores (débitos) o de clientes (créditos).
+    // Línea pagada con boleta: todos sus proveedores con las facturas y el valor de cada uno.
+    const pagosBol = (l) => { const ps = boletas.get(l.boleta_id)?.pagos || []; return ps.length ? `<div class="bec-pagos">${ps.map((p) => `<div><b>${esc(p.proveedor || 'Sin proveedor')}</b><em>${fmt.monto(p.monto)}</em><small>${p.facturas ? `Fac. ${esc(p.facturas)}` : 'Sin factura'}${p.sin_registrar ? ' · por registrar' : ''}</small></div>`).join('')}</div>` : ''; };
     function celdaTer(l, ed, x) {
+      if (l.estado !== 'IGNORADA' && boletas.has(l.boleta_id)) { const h = pagosBol(l); if (h) return h; }
       if (l.estado === 'ENLAZADA') return x ? `<span class="bec-ter-n" title="${esc(x.tercero_nombre || x.deposito_por || '')}">${esc(x.tercero_nombre || x.deposito_por || '')}</span>` : '';
       if (l.estado !== 'PENDIENTE') return '';
       const t = tipoDe(l), ter = terceroDe(l), et = t === 'PROVEEDOR' ? 'Proveedor' : 'Cliente';
@@ -771,6 +776,7 @@
         if (a === 'aplicar' && !confirm(`¿Aplicar el estado de cuenta a la conciliación de ${MESES[f.mes - 1]} ${f.anio}? Se marcan conciliados ${lineas.filter((l) => l.estado === 'ENLAZADA').length} documentos y el saldo del banco queda en ${fmt.monto(ec.saldo_final)}.${pend ? ` Quedan ${pend} líneas por revisar.` : ''}`)) return;
         if (a === 'reversar' && !confirm('¿Revertir la aplicación? Los documentos enlazados vuelven a quedar sin conciliar.')) return;
         ocupado = true; pintar();
+        if (a === 'cruzar') await sb.rpc('banco_boleta_vincular_todas', { p_loc: ctx.sel.loc }); // facturas registradas después de su boleta
         const r = await sb.rpc(a === 'cruzar' ? 'banco_ec_cruzar' : a === 'aplicar' ? 'banco_ec_aplicar' : 'banco_ec_reversar', { p_estado: ec.id });
         ocupado = false;
         if (r.error) { pintar(); return error(r.error); }

@@ -278,7 +278,7 @@
               <thead><tr><th>Fecha</th><th>Tipo</th><th>Número</th><th>Cliente, proveedor o descripción</th><th class="num">Ingreso</th><th class="num">Egreso</th><th class="num">Saldo</th><th>Conciliado</th></tr></thead>
               <tbody><tr class="di-ops-ini"><td colspan="6">Saldo inicial</td><td class="num">${m(acumulado)}</td><td></td></tr>${(movs.get(cuenta.cb.id) || []).map((x) => { const v = Number(x.valor_cuenta || 0) * SIGNO[x.tipo]; acumulado += v; return `<tr${window.DETALLE.attr(window.DETALLE.doc.banco(x.id))}>
                 <td>${esc(fmt.fechaDia(x.fecha))}</td><td><span class="di-tipo t-${x.tipo}">${SIGLA[x.tipo] || ''}</span></td><td>${esc(x.numero_documento || x.folio || '')}</td>
-                <td class="di-nombre" title="${esc(x.tercero_nombre || x.descripcion || '')}">${esc(x.tercero_nombre || x.descripcion || '')}</td>
+                <td class="di-nombre" title="${esc(x.tercero_nombre || x.descripcion || '')}">${esc(x.tercero_nombre || x.descripcion || '')}${window.BOLETAS?.marca(x.id) || ''}</td>
                 <td class="num">${v > 0 ? m(v) : ''}</td><td class="num">${v < 0 ? m(-v) : ''}</td><td class="num ${neg(acumulado)}">${m(acumulado)}</td><td>${x.conciliado ? '<i class="ti ti-check" aria-label="Sí"></i>' : ''}</td></tr>`; }).join('') || ''}</tbody>
             </table></div></div>` : '<p class="di-pista-texto"><i class="ti ti-hand-click" aria-hidden="true"></i> Elija una cuenta para ver sus operaciones una por una, con el saldo acumulado.</p>'}
         </div>`;

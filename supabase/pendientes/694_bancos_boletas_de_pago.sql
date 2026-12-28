@@ -192,6 +192,8 @@ language sql stable security definer set search_path = '' as $f$
 $f$;
 
 -- Lo que le falta a una boleta para contabilizarse sola (null: está completa). p_minimo: solo lo indispensable para contabilizarla a mano.
+-- Con el script 695 esta función ya tiene su versión nueva: no se regresa.
+do $guarda$ begin if to_regprocedure('public.banco_boleta_vincular(bigint)') is null then execute $q$
 create or replace function public.banco_boleta_falta(p_boleta bigint, p_minimo boolean default false) returns text
 language plpgsql stable security definer set search_path = '' as $f$
 declare v text;
@@ -206,7 +208,7 @@ begin
     where l.boleta_id = p_boleta and l.operada and f.compra_id is null;
   if v is not null then return 'Hay facturas sin registrar en compras: ' || v || '.'; end if;
   return null;
-end $f$;
+end $f$$q$; end if; end $guarda$;
 
 -- Línea del estado de cuenta que corresponde a la boleta: mismo débito, misma cuenta y hasta 7 días de diferencia.
 create or replace function public.banco_boleta_buscar_linea(p_boleta bigint) returns bigint
@@ -493,6 +495,7 @@ begin
 end $g$;
 
 -- Boletas con su nota de débito, su partida y su línea del estado de cuenta.
+do $guarda$ begin if to_regclass('public.banco_boleta_cargas') is null then execute $q$
 create or replace view public.banco_boletas_vista with (security_invoker = true) as
 select b.*, m.folio as nota_folio, m.conciliado, p.id as partida_id, p.numero as partida_numero, p.mes as partida_mes, p.anio as partida_anio,
        e.linea_id as ec_linea_id, e.fecha as ec_fecha, e.documento as ec_documento, e.estado as ec_estado,
@@ -501,7 +504,7 @@ select b.*, m.folio as nota_folio, m.conciliado, p.id as partida_id, p.numero as
 from public.banco_boletas b
 left join public.movimientos_bancarios m on m.id = b.movimiento_id and m.estado = 'ACTIVO'
 left join public.partidas p on p.id = m.partida_id
-left join lateral (select l.id linea_id, l.fecha, l.documento, l.estado from public.banco_ec_lineas l where (m.id is not null and l.movimiento_id = m.id) or (m.id is null and l.boleta_id = b.id) order by l.id limit 1) e on true;
+left join lateral (select l.id linea_id, l.fecha, l.documento, l.estado from public.banco_ec_lineas l where (m.id is not null and l.movimiento_id = m.id) or (m.id is null and l.boleta_id = b.id) order by l.id limit 1) e on true$q$; end if; end $guarda$; -- con el script 695 la vista ya tiene más columnas
 revoke all on public.banco_boletas_vista from anon, authenticated;
 grant select on public.banco_boletas_vista to authenticated;
 

@@ -57,7 +57,7 @@
       };
       if (!r.lote) {
         r.empresa = dato(/^nombre de la empresa/) || r.empresa; r.lote = dato(/^no de lote/).replace(/\s/g, ''); r.usuario_creador = dato(/^usuario creador/); r.operaciones = parseInt(dato(/^operaciones/), 10) || null;
-        r.convenio = dato(/^nombre del convenio/); r.tipo_convenio = dato(/^tipo (de )?convenio/); r.monto_total = numero(dato(/^monto total/)); r.cuenta_debitar = dato(/^cuenta a debitar/).replace(/[^\d-]/g, '');
+        r.convenio = dato(/^nombre del convenio/); r.tipo_convenio = dato(/^tipo (de )?convenio/); const mt = dato(/^monto total/), mo = `${mt} ${dato(/^moneda/)}`; r.monto_total = numero(mt); r.moneda = /\$|USD|DOL/i.test(mo) ? 'USD' : /\bQ|GTQ|QUETZ/i.test(mo) ? 'GTQ' : null; r.cuenta_debitar = dato(/^cuenta a debitar/).replace(/[^\d-]/g, '');
         const fa = fechaHora(dato(/^fecha de aplicacion/)), fc = fechaHora(dato(/^fecha de creacion/));
         if (fa) { r.fecha = fa.fecha; r.fecha_aplicacion = fa.hora; } if (fc) { r.fecha_creacion = fc.hora; r.fecha = r.fecha || fc.fecha; }
       }
