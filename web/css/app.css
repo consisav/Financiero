@@ -12066,3 +12066,15 @@ button.pn-r { cursor: pointer; } button.pn-r:disabled { cursor: default; } .pn-r
 #vista .ta-espacio[data-gg] > .ta-cuerpo > .con-barra { margin-bottom: 8px; } .gg-graf .pr-graficas h3 small { font-size: 12px; font-weight: 400; color: var(--suave); } .gg-graf .vacio { padding: 40px 16px; }
 @media (max-width: 767px) { .gg-graf .pr-graficas h3 { flex-wrap: wrap; } }
 .ot-lista td.num small { white-space: normal; } .ot-lista td.num small > * { display: inline-block; margin-top: 2px; }
+
+/* Hospital · Paquetes de sala */
+.hps-split { display: grid; grid-template-columns: 470px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; flex: 1; min-height: 0; } .hps-lista, .hps-det { min-height: 0; overflow-y: auto; }
+.hi-lista.hps-lista button { min-height: 29px; padding: 2px 10px; margin-bottom: 3px; font-size: 13px; } .hps-lista .hps-n { flex: 1; min-width: 0; text-align: left; } .hi-lista .hps-n small { display: inline; margin-left: 8px; white-space: nowrap; color: var(--texto-suave); font-size: 12px; } .hps-p { white-space: nowrap; font-weight: 600; }
+.hps-kpis { flex: none; } .hps-form { display: flex; flex-direction: column; gap: 8px; min-height: 100%; } .hps-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .hi-5 { grid-column: span 5; }
+.hps-act { display: flex; align-items: center; gap: 6px; height: 36px; } .hps-tit { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hps-items { flex: 1 1 160px; min-height: 160px; overflow: auto; } .hps-items table { width: 100%; table-layout: fixed; } .pr-rep .hps-items.pc-lineas th:nth-child(1) { width: 160px; } .pr-rep .hps-items td select[data-i=tipo] { padding: 0 2px; } .hps-items th:nth-child(3), .hps-items th:nth-child(4) { width: 110px; } .hps-items th:nth-child(5) { width: 120px; } .hps-items th:nth-child(6) { width: 50px; }
+.hps-items td input, .hps-items td select { width: 100%; height: 30px; border: 1px solid var(--borde); border-radius: 6px; padding: 0 6px; background: var(--panel); color: var(--texto); font: inherit; font-size: 13px; } .hps-items td input[type=number] { text-align: right; }
+.hps-pie { display: flex; gap: 8px; } .hps-apl { border-top: 1px solid var(--borde); padding-top: 4px; } .hps-form .tk-error:empty { display: none; }
+@media (max-width: 1100px) { .hps-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; overflow: visible; } .hps-lista { max-height: 260px; } .hps-form .hi-g { grid-template-columns: 1fr 1fr; } .hps-form .hi-3, .hps-form .hi-5, .hps-form .hi-2 { grid-column: 1 / -1; } .hps-items table { min-width: 560px; } }
+@media (max-width: 767px) { .pr-rep .hps-items.hps-items { max-height: none !important; flex: none; overflow: visible !important; } .hps-items table.mb-tarjetas { min-width: 0; } .hps-items table.mb-tarjetas td:nth-child(2) { grid-column: 1 / -1; } }
+@media (min-width: 768px) { table:has(input[data-c=serie]):has(input[data-c=costo]) select[data-c=area_id] { min-width: 190px; } table:has(input[data-c=serie]):has(input[data-c=costo]) select[data-c=estado] { min-width: 165px; } }

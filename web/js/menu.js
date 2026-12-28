@@ -1515,7 +1515,8 @@ window.MODULOS = [
   const MAN = p('med-mantenimiento', 'Mantenimiento de equipo médico', 'ti-tool', 'Preventivo, correctivo, calibración y verificación del equipo médico con costo y próximo servicio.');
   const h = mod('hospital');
   if (h) {
-    h.subgrupos.catalogos.find((x) => x.subgrupo === 'Recursos del hospital')?.pantallas.push(p('ceye-paquetes', 'Paquetes de esterilización', 'ti-box-seam', 'Paquetes que se esterilizan con su contenido, método y vigencia.'));
+    h.subgrupos.catalogos.find((x) => x.subgrupo === 'Recursos del hospital')?.pantallas.push(p('ceye-paquetes', 'Paquetes de esterilización', 'ti-box-seam', 'Paquetes que se esterilizan con su contenido, método y vigencia.'),
+      p('hos-paquetes-sala', 'Paquetes de sala', 'ti-package', 'Paquetes de sala con su precio y contenido (servicios, productos y dispositivos) y su cargo a la cuenta del paciente.'), p('hos-dispositivos', 'Catálogo de dispositivos', 'ti-device-heart-monitor', 'Equipos y dispositivos médicos con área, costo, precio y estado.'));
     h.subgrupos.procesos = [...(h.subgrupos.procesos || []),
       { subgrupo: 'Cuenta del paciente', icono: 'ti-file-invoice', pantallas: [p('hos-kits-paquetes', 'Kits, paquetes y devoluciones', 'ti-package', 'Aplica paquetes quirúrgicos, carga kits con salida de inventario y registra devoluciones de farmacia.'),
         p('hos-auditoria-cuenta', 'Auditoría de cuenta médica', 'ti-file-search', 'Hallazgos de cada cuenta antes de facturar: sin precio, duplicados, sin orden, sin administración, garantía excedida, sin epicrisis.'), FAC] },

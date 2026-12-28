@@ -52,7 +52,7 @@
       const devuelto = (id) => sum(devs.filter((x) => x.cargo_id === id).map((x) => x.cantidad));
       cfg = { titulo: 'Cuenta del paciente', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Cuenta', archivo: `cuenta_adm_${adm}`, parametros: [S().nomAdm(B, adm)],
         columnas: [col('Fecha', 'texto', 10), col('Tipo', 'texto', 12), col('Descripción', 'texto', 46), col('Médico', 'texto', 18), col('Cant.', 'numero', 7), col('Precio', 'monto', 12), col('Total', 'monto', 13), col('Origen', 'texto', 10)],
-        filas: [...cargos.map((c) => ({ valores: [fmt.fechaDia(c.fecha), c.tipo, c.descripcion, S().nomMed(B, c.medico_id), num(c.cantidad), r2(c.precio), r2(c.total), c.origen], resaltar: num(c.precio) === 0 && c.origen !== 'DÍA-CAMA',
+        filas: [...cargos.map((c) => ({ valores: [fmt.fechaDia(c.fecha), c.tipo, c.descripcion, S().nomMed(B, c.medico_id), num(c.cantidad), r2(c.precio), r2(c.total), c.origen], resaltar: num(c.precio) === 0 && c.origen !== 'DÍA-CAMA' && !c.paquete_sala_id,
           acciones: c.origen === 'FARMACIA' && num(c.precio) >= 0 && num(c.cantidad) - devuelto(c.id) > 0 && ctx.admin ? `<button type="button" class="boton secundario-sm" data-dev="${c.id}">Devolver (${num(c.cantidad) - devuelto(c.id)})</button>` : '' })),
           { valores: ['Total de la cuenta', '', '', '', '', '', r2(sum(cargos.map((c) => c.total))), ''], tipo: 'total', det: () => detT('Total de la cuenta')() }], acciones: true };
       const detT = (t) => parte(t, cfg, undefined, { total: [`Total (${cargos.length})`, '', '', '', '', '', r2(sum(cargos.map((c) => c.total))), ''] });
@@ -98,7 +98,7 @@
         const ayer = S().sumarDias(hoy(), -1);
         R = ads.map((a) => {
           const x = (full.data || []).find((y) => y.id === a.id) || {}, cs = ca.filter((c) => c.admision_id === a.id), H = [];
-          const sinPrecio = cs.filter((c) => num(c.precio) === 0 && c.origen !== 'DÍA-CAMA'); if (sinPrecio.length) H.push(['Cargos sin precio', sinPrecio.length, sinPrecio.slice(0, 3).map((c) => c.descripcion).join('; ')]);
+          const sinPrecio = cs.filter((c) => num(c.precio) === 0 && c.origen !== 'DÍA-CAMA' && !c.paquete_sala_id); if (sinPrecio.length) H.push(['Cargos sin precio', sinPrecio.length, sinPrecio.slice(0, 3).map((c) => c.descripcion).join('; ')]);
           const claves = new Map(); cs.filter((c) => num(c.precio) > 0).forEach((c) => { const k = `${c.fecha}|${c.descripcion}|${c.cantidad}`; claves.set(k, (claves.get(k) || 0) + 1); });
           const dup = [...claves.entries()].filter(([, n]) => n > 1); if (dup.length) H.push(['Posibles cargos duplicados', dup.length, dup.slice(0, 3).map(([k]) => k.split('|')[1]).join('; ')]);
           if (a.estado === 'ABIERTA' && x.cama_id && (!x.ultimo_dia_cama || x.ultimo_dia_cama < ayer)) H.push(['Días-cama sin cargar', 1, `Último cargado: ${x.ultimo_dia_cama ? fmt.fechaDia(x.ultimo_dia_cama) : 'ninguno'}`]);
