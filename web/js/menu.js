@@ -1049,7 +1049,10 @@ window.MODULOS = [
           { id: 'lot-lotes', nombre: 'Lotes', icono: 'ti-map', descripcion: 'Medidas, valor, registro, servicios y estado de cada lote.' },
           { id: 'lot-contratos', nombre: 'Contratos', icono: 'ti-file-text', descripcion: 'Contratos con su plan de pagos, recibos, facturas y expediente FHA.' },
           { id: 'lot-recibos', nombre: 'Recibos de contratos', icono: 'ti-receipt', descripcion: 'Pagos de contratos: aplicar, revertir, depositar y anular.' },
-          { id: 'lot-desembolsos', nombre: 'Desembolsos bancarios', icono: 'ti-building-bank', descripcion: 'Desembolsos del banco que financia al cliente.' }
+          { id: 'lot-desembolsos', nombre: 'Desembolsos bancarios', icono: 'ti-building-bank', descripcion: 'Desembolsos del banco que financia al cliente.' },
+          { id: 'lot-propuestas', nombre: 'Propuestas de compra-venta', icono: 'ti-file-description', descripcion: 'Reserva y enganche de una casa, codeudores, venta y desistimiento.' },
+          { id: 'lot-recibos-propuestas', nombre: 'Recibos de propuestas', icono: 'ti-receipt', descripcion: 'Pagos de reserva y enganche, y sus devoluciones.' },
+          { id: 'lot-control-estados', nombre: 'Control de estados', icono: 'ti-checklist', descripcion: 'Mercadeo, crédito, técnica, desgravamen y banco de cada propuesta.' }
         ] }
       ],
       servicios: [

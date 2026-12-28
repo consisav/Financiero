@@ -4,7 +4,7 @@
 (function () {
   const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, dato, aviso, hoy } = C;
   const dia = (f) => (f ? fmt.fechaDia(String(f).slice(0, 10)) : ''), suma = (xs, f) => r2(xs.reduce((t, x) => t + num(f(x)), 0));
-  const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /lot_/.test(e.message || '') ? new Error('Falta instalar los scripts 682 y 683 (Lotificaciones) en Supabase.') : e);
+  const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /lot_/.test(e.message || '') ? new Error('Falta instalar los scripts 682, 683 y 684 (Lotificaciones) en Supabase.') : e);
   const rpc = (ctx, fn, p) => C.rpc(ctx, fn, p).catch((e) => { throw falta(e); });
   const leer = (ctx, t, orden = 'codigo', filtro) => C.leerTodo(() => { const q = ctx.sb.from(t).select('*').eq('localidad_id', ctx.sel.loc).order(orden).order('id'); return filtro ? filtro(q) : q; }).catch((e) => { throw falta(e); });
   const uno = (ctx, t, id) => dato(ctx.sb.from(t).select('*').eq('id', id).single());
@@ -38,7 +38,7 @@
   };
   const pinta = (t, c) => `<span class="pc-marca ${c}">${esc(t)}</span>`;
   const estadoRecibo = (x) => (x.estado === 'APLICADO' ? pinta(x.movimiento === 'EGRESO' ? 'DEVUELTO' : 'APLICADO', 'aprobada') : x.estado === 'VIGENTE' ? pinta('SIN APLICAR', 'pendiente') : marca(x.estado));
-  const estadoLote = (e) => pinta(e, { INVENTARIO: 'consulta', FINANCIADO: 'aprobada', CANCELADO: 'editando', SUSPENDIDO: 'anulada' }[e] || 'consulta');
+  const estadoLote = (e) => pinta(e, { INVENTARIO: 'consulta', RESERVADO: 'pendiente', FINANCIADO: 'aprobada', CANCELADO: 'editando', VENDIDO: 'editando', SUSPENDIDO: 'anulada' }[e] || 'consulta');
 
   // ---------------- Contabilización de una operación ----------------
   function verPartida(ctx, origen, id, titulo, despues) {
@@ -182,7 +182,7 @@
   const PROY = [], SERV = [], CASA = [], ids = (caja, xs, vacio) => caja.splice(0, caja.length, ...(vacio ? [['', vacio]] : []), ...xs.map((x) => [x.id, x.nombre]));
   const fechas = (x) => (x.fecha_inicio && x.fecha_fin && x.fecha_fin < x.fecha_inicio ? 'La fecha final no puede ser anterior a la inicial' : null), VIG = [{ k: 'fecha_inicio', titulo: 'Desde', tipo: 'fecha' }, { k: 'fecha_fin', titulo: 'Hasta', tipo: 'fecha' }, { k: 'vigente', titulo: 'Vigente', tipo: 'check' }];
   cat('lot-tipos-casa', { titulo: 'Tipos de casas e inmuebles', icono: 'ti-home', tabla: 'lot_tipos_casa', ayuda: 'Modelos de casa, lote sin construcción u otro inmueble que se vende. La cuenta de venta solo se escribe si usa una distinta a la general.',
-    campos: [COD, { ...NOM, ancho: 30 }, { k: 'metros_construccion', titulo: 'Metros de construcción', tipo: 'numero', dec: 2 }, { k: 'ambientes', titulo: 'Ambientes', tipo: 'numero', ancho: 6 }, { k: 'banos', titulo: 'Baños', tipo: 'numero', ancho: 6 }, { k: 'vehiculos', titulo: 'Vehículos', tipo: 'numero', ancho: 6 }, CTA('cuenta_venta', 'Cuenta de venta'), ACT] });
+    campos: [COD, { ...NOM, ancho: 30 }, { k: 'metros_terreno', titulo: 'Metros de terreno', tipo: 'numero', dec: 2 }, { k: 'metros_construccion', titulo: 'Metros de construcción', tipo: 'numero', dec: 2 }, { k: 'ambientes', titulo: 'Ambientes', tipo: 'numero', ancho: 6 }, { k: 'dormitorios', titulo: 'Dormitorios', tipo: 'numero', ancho: 6 }, { k: 'salas', titulo: 'Salas', tipo: 'numero', ancho: 6 }, { k: 'banos', titulo: 'Baños', tipo: 'numero', ancho: 6 }, { k: 'vehiculos', titulo: 'Vehículos', tipo: 'numero', ancho: 6 }, CTA('cuenta_venta', 'Cuenta de venta'), ACT] });
   cat('lot-tipos-servicio', { titulo: 'Tipos de servicios', icono: 'ti-droplet', tabla: 'lot_tipos_servicio', ayuda: 'Servicios que se cobran cada mes: agua, basura, mantenimiento, seguridad… Con contador se cobra según la lectura. Sin proyecto, el servicio es para todos.',
     leer: async (ctx) => { const [a, u] = await Promise.all([lee('lot_tipos_servicio')(ctx), lee('lot_urbanizaciones')(ctx)]); ids(PROY, u, 'Todos'); return a; }, campos: [COD, NOM, { k: 'urbanizacion_id', titulo: 'Proyecto', opciones: PROY, ids: true }, { k: 'con_contador', titulo: 'Con contador', tipo: 'check' }, CTA(), ACT] });
   cat('lot-tarifas', { titulo: 'Tarifas de servicios', icono: 'ti-receipt-2', tabla: 'lot_tarifas', ayuda: 'Valor mensual de cada servicio. «Consumo incluido» son los metros cúbicos que cubre la tarifa; lo que pase paga el exceso. Sin tipo de inmueble, la tarifa es para todos.',
@@ -246,7 +246,7 @@
       cambio: (e) => C.tomar(e.target, PAR, v),
       accion: async (a, el, ctx) => { const m = C.revisar(PAR, v); if (m) return aviso(m); const y = { ...v, ...Object.fromEntries(BOOL.map((k) => [k, v[k] === 'SI'])) }; if (y.dias_pago_servicios > 90) return aviso('Los días para pagar van de 0 a 90'); await guardarFila(ctx, 'lot_parametros', y, v.id, PAR.filter((c) => c.k).map((c) => c.k)); aviso('Parámetros guardados'); await ctx.recargar(); } });
   };
-  const USO = { 'CLIENTES DE LOTES': 'Lo que deben los clientes por sus contratos; un proyecto puede tener la suya', 'VENTAS DE LOTES': 'Venta de lotes y casas; un tipo de inmueble puede tener la suya', 'INTERESES GANADOS': 'Intereses de las cuotas', 'BONOS Y DESCUENTOS': 'Nota de crédito por el bono del contrato', 'IVA POR PAGAR': 'IVA de las facturas y notas de crédito', CAJA: 'Lo recibido o pagado en efectivo', BANCO: 'Si la cuenta bancaria no tiene su cuenta contable', 'SERVICIOS POR COBRAR': 'Facturas de servicios de los lotes', 'INGRESOS POR SERVICIOS': 'Si el tipo de servicio no tiene su cuenta', MORA: 'Mora de los servicios', 'RECONEXIÓN': 'Reconexión de los servicios', 'OTROS COBROS': 'Si el cobro adicional no tiene su cuenta', 'GASTOS DE CIERRE': 'Otros conceptos del desembolso bancario', 'RETENCIONES A CLIENTES': 'Lo pagado que no se devuelve al anular un contrato' };
+  const USO = { 'CLIENTES DE LOTES': 'Lo que deben los clientes por sus contratos; un proyecto puede tener la suya', 'VENTAS DE LOTES': 'Venta de lotes y casas; un tipo de inmueble puede tener la suya', 'INTERESES GANADOS': 'Intereses de las cuotas', 'BONOS Y DESCUENTOS': 'Nota de crédito por el bono del contrato', 'IVA POR PAGAR': 'IVA de las facturas y notas de crédito', CAJA: 'Lo recibido o pagado en efectivo', BANCO: 'Si la cuenta bancaria no tiene su cuenta contable', 'SERVICIOS POR COBRAR': 'Facturas de servicios de los lotes', 'INGRESOS POR SERVICIOS': 'Si el tipo de servicio no tiene su cuenta', MORA: 'Mora de los servicios', 'RECONEXIÓN': 'Reconexión de los servicios', 'OTROS COBROS': 'Si el cobro adicional no tiene su cuenta', 'GASTOS DE CIERRE': 'Otros conceptos del desembolso bancario', 'RETENCIONES A CLIENTES': 'Lo pagado que no se devuelve al anular un contrato o una propuesta', 'ANTICIPOS DE CLIENTES': 'Reserva y enganche de las propuestas, hasta regularizarlos' };
   window.PANTALLAS['lot-cuentas'] = (cont) => {
     let filas = [], ctas = [];
     pantalla(cont, { titulo: 'Cuentas contables', icono: 'ti-list-numbers', grupo: GRUPO, filtros: (ctx) => ['', ctx.ed ? BASE.replace('data-accion', 'data-a') : ''],

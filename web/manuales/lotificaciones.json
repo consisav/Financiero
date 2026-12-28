@@ -88,13 +88,36 @@
   },
   {
    "tipo": "pasos",
+   "titulo": "Reservar una casa",
+   "subtitulo": "Lotificaciones › Venta de lotes y casas › Propuestas de compra-venta",
+   "pasos": [
+    "Pulsa «Nueva propuesta», elige la casa y el cliente, y escribe el precio, la reserva y el enganche.",
+    "Al guardar se arma el plan de pagos y la casa queda reservada.",
+    "Agrega los codeudores y cobra con «Cobrar»; el recibo cubre primero lo más antiguo.",
+    "En «Control de estados» marca mercadeo, crédito, técnica, desgravamen y banco."
+   ],
+   "nota": "La reserva es parte del enganche."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cerrar una propuesta",
+   "subtitulo": "Lotificaciones › Venta de lotes y casas › Propuestas de compra-venta",
+   "pasos": [
+    "Con el enganche pagado, pulsa «Regularizar enganche» para pasar los anticipos a la cuenta por cobrar.",
+    "Pulsa «Marcar vendida» cuando la venta se complete.",
+    "Si el cliente desiste, pulsa «Desistir» e indica cuánto se le devuelve; la casa vuelve al inventario."
+   ]
+  },
+  {
+   "tipo": "pasos",
    "titulo": "Cobrar los servicios del mes",
    "subtitulo": "Lotificaciones › Servicios",
    "pasos": [
     "En «Consumos y lecturas de contador» pulsa «Generar el mes».",
     "Escribe cada lectura o carga el archivo con lote, servicio y actual.",
     "En «Cobros del mes y facturación» revisa servicios, exceso, mora y reconexión.",
-    "Pulsa «Facturar el mes» y confirma la fecha."
+    "Pulsa «Facturar el mes» y confirma la fecha.",
+    "Antes de facturar puedes cambiar la mora o la reconexión de un lote y agregar una multa o instalación."
    ],
    "nota": "La mora se calcula sobre el saldo anterior; la reconexión, al llegar a los meses de corte."
   },
@@ -165,6 +188,11 @@
    "tema": "Contabilización",
    "p": "¿Por qué una operación quedó sin partida?",
    "r": "Falta la cuenta contable de un concepto o el período está cerrado. El motivo se ve en Contabilización."
+  },
+  {
+   "tema": "Propuestas",
+   "p": "¿Por qué no puedo anular un recibo de propuesta?",
+   "r": "La propuesta ya está cerrada o su enganche regularizado. Reactívala o quita la regularización primero."
   }
  ]
 }
