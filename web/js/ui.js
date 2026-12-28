@@ -363,3 +363,8 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
+
+// Tipo de cambio que hay que aplicar al total y al saldo de una factura de venta para tenerlos en quetzales.
+//   La factura guarda el total en quetzales y el de su moneda en total_mi: no se multiplica otra vez.
+//   Solo en facturas migradas donde los dos son iguales (total en moneda extranjera) se aplica el cambio.
+window.TC_VENTA = (d, iso) => { const t = Number(d.total) || 0, mi = Number(d.total_mi) || 0; return !iso || iso === 'GTQ' || (mi && Math.abs(t - mi) > 0.02) ? 1 : Number(d.tipo_cambio) || 1; };

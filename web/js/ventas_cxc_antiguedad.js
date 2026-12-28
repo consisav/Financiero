@@ -41,7 +41,7 @@
     const etiquetaCli = (c) => (c.codigo !== '' && c.codigo != null ? `${c.codigo} · ${c.nombre}` : c.nombre);
     const cliDe = () => clientes.find((c) => etiquetaCli(c) === f.cliente.trim()) || null;
     const empresaTxt = () => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
-    const enQ = (x) => (ctx.moneda(x.moneda_id)?.iso && ctx.moneda(x.moneda_id).iso !== 'GTQ' ? Number(x.tipo_cambio) || 1 : 1);
+    const enQ = (x) => window.TC_VENTA(x, ctx.moneda(x.moneda_id)?.iso);
     const txt = (lista, v) => (lista.find(([k]) => k === v) || ['', v])[1];
 
     function pintarFiltros() {
@@ -90,7 +90,7 @@
           pg.forEach((p) => suma(p.factura_id, Number(p.valor || 0)));
           nt.forEach((n) => suma(n.factura_id, n.tipo === 'DÉBITO' ? -Number(n.valor || 0) : Number(n.valor || 0)));
         }
-        const campos = 'id, numero, no_interno, serie, numero_dte, fecha_emision, fecha_cobro, dias_credito, cliente_id, cliente_codigo, nombre, nit, moneda_id, tipo_cambio, total, saldo';
+        const campos = 'id, numero, no_interno, serie, numero_dte, fecha_emision, fecha_cobro, dias_credito, cliente_id, cliente_codigo, nombre, nit, moneda_id, tipo_cambio, total, total_mi, saldo';
         const conSaldo = await leerTodo(() => sb.from('facturas_venta').select(campos).eq('localidad_id', loc).neq('estado', 'ANULADA').lte('fecha_emision', fin).gt('saldo', 0).order('id'));
         const faltan = [...m.keys()].filter((id) => !conSaldo.some((x) => x.id === id));
         const extra = [];

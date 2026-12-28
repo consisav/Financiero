@@ -15,7 +15,7 @@
   const diaLocal = (v) => (!v ? '' : /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : new Date(v).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }));
   const sumar = (d, n) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() + Number(n || 0)); return x.toLocaleDateString('en-CA'); };
   const docTxt = (x) => x.no_interno || (x.serie ? `${x.serie}-${x.numero_dte || ''}` : `Interna ${x.numero}`);
-  const CAMPOS = 'id, numero, no_interno, serie, numero_dte, fecha_emision, fecha_cobro, dias_credito, cliente_id, cliente_codigo, nombre, nit, moneda_id, tipo_cambio, total, notas_debito, notas_credito, monto_retencion_iva, monto_retencion_isr, pagado, saldo, contrasena, estado';
+  const CAMPOS = 'id, numero, no_interno, serie, numero_dte, fecha_emision, fecha_cobro, dias_credito, cliente_id, cliente_codigo, nombre, nit, moneda_id, tipo_cambio, total, total_mi, notas_debito, notas_credito, monto_retencion_iva, monto_retencion_isr, pagado, saldo, contrasena, estado';
 
   // Lee todo lo que devuelve la consulta, de mil en mil.
   async function leerTodo(hacer) {
@@ -43,7 +43,7 @@
     const cliDe = (t) => { const s = String(t || '').trim().toUpperCase(); if (!s) return null; const cod = s.includes(' — ') ? s.slice(s.lastIndexOf(' — ') + 3).trim() : s; return clientes.find((c) => String(c.codigo) === cod || (c.documento && c.documento.toUpperCase() === cod) || c.nombre.toUpperCase() === s) || null; };
     const estimada = (x) => x.fecha_cobro || sumar(diaLocal(x.fecha_emision), x.dias_credito || 0);
     const fechaDe = (x) => (f.fecha === 'ESTIMADA' ? estimada(x) : diaLocal(x.fecha_emision));
-    const enQ = (x) => (ctx.moneda(x.moneda_id)?.iso && ctx.moneda(x.moneda_id).iso !== 'GTQ' ? Number(x.tipo_cambio) || 1 : 1);
+    const enQ = (x) => window.TC_VENTA(x, ctx.moneda(x.moneda_id)?.iso);
 
     function pintarFiltros() {
       const c = cliDe(f.cliente);

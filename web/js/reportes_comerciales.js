@@ -27,7 +27,7 @@
   const LADOS = {
     VENTAS: {
       grupo: 'Facturación/Ventas · Reportes', conIva: false, tercero: 'Cliente', terceros: 'Clientes', doc: 'Facturas', verbo: 'Ventas', cxx: 'Cuentas por cobrar',
-      camposDoc: 'id, numero, no_interno, serie, numero_dte, fecha_emision, fecha_cobro, dias_credito, cliente_id, cliente_codigo, nombre, nit, moneda_id, tipo_cambio, total, iva, saldo, estado',
+      camposDoc: 'id, numero, no_interno, serie, numero_dte, fecha_emision, fecha_cobro, dias_credito, cliente_id, cliente_codigo, nombre, nit, moneda_id, tipo_cambio, total, total_mi, iva, saldo, estado',
       docs: (sb, loc, desde, hasta) => sb.from('facturas_venta').select(LADOS.VENTAS.camposDoc).eq('localidad_id', loc).neq('estado', 'ANULADA').gte('fecha_emision', ini(desde)).lte('fecha_emision', fin(hasta)).order('fecha_emision').order('id'),
       lineas: (sb, loc, desde, hasta, pid) => { let q = sb.from('factura_venta_lineas').select(`id, producto_id, descripcion, cantidad, precio, total, facturas_venta!inner(${LADOS.VENTAS.camposDoc})`).eq('facturas_venta.localidad_id', loc).neq('facturas_venta.estado', 'ANULADA').gte('facturas_venta.fecha_emision', ini(desde)).lte('facturas_venta.fecha_emision', fin(hasta)).order('id'); if (pid) q = q.eq('producto_id', pid); return q; },
       deLinea: (l) => l.facturas_venta,
@@ -80,7 +80,7 @@
     const prod = (pid) => env.productos().find((p) => p.id === pid);
     const etiqueta = (p) => `${p.nombre} — ${p.codigo_producto || p.codigo}`;
     const empresa = env.empresa;
-    const k = (d) => (env.moneda(d.moneda_id)?.iso && env.moneda(d.moneda_id).iso !== 'GTQ' ? Number(d.tipo_cambio) || 1 : 1);
+    const k = (d) => (R.lado === 'VENTAS' ? window.TC_VENTA(d, env.moneda(d.moneda_id)?.iso) : env.moneda(d.moneda_id)?.iso && env.moneda(d.moneda_id).iso !== 'GTQ' ? Number(d.tipo_cambio) || 1 : 1);
     const conPeriodo = R.tipo !== 'SALDOS';
     // Vendedor (solo ventas): f.vendedor = id; env.vendedores() da los nombres para el encabezado.
     const vend = () => (f.vendedor && R.lado === 'VENTAS' ? Number(f.vendedor) : null);
