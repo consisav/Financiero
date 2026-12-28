@@ -125,15 +125,19 @@
       return { regs: docs.filter((x) => x.saldo > 0.004 && (!ids || ids.has(x.d.id))).map(({ d, saldo }) => { const kk = k(d); const n = L.norm(d, kk); const dias = n.vence ? diasEntre(n.vence, al) : 0; return { ...n, k: kk, saldo: saldo * kk, dias }; }) };
     }
 
-    // Productos y servicios de cada factura (Ventas por período detallado): factura → sus líneas, en quetzales.
-    //   Se leen por bloques de facturas; con el filtro de un producto no hacen falta (cada renglón ya es la línea del producto).
-    const conItems = () => R.lado === 'VENTAS' && R.tipo === 'PERIODO' && f.contenido === 'DETALLADO' && !f.producto && !!f.items;
+    // Productos y servicios de cada documento (reportes por período y por cliente o proveedor, detallados): documento → sus líneas.
+    //   Se leen por bloques; con el filtro de un producto no hacen falta (cada renglón ya es la línea del producto).
+    //   Una compra sin artículos (gastos y servicios) lleva su descripción como único renglón, sin cantidades.
+    const conItems = () => ['PERIODO', 'TERCERO'].includes(R.tipo) && f.contenido === 'DETALLADO' && !f.producto && !!f.items;
     async function leerItems(regs) {
-      const ids = [...new Set(regs.map((x) => x.id))], bloques = [], m = new Map();
-      for (let i = 0; i < ids.length; i += 150) bloques.push(ids.slice(i, i + 150));
-      for (let i = 0; i < bloques.length; i += 4) {
-        const rs = await Promise.all(bloques.slice(i, i + 4).map((b) => leerTodo(() => sb.from('factura_venta_lineas').select('id, factura_id, linea, descripcion, cantidad, precio, descuento, total').in('factura_id', b).order('factura_id').order('linea').order('id'))));
-        rs.flat().forEach((l) => { const a = m.get(l.factura_id); if (a) a.push(l); else m.set(l.factura_id, [l]); });
+      const ids = [...new Set(regs.map((x) => x.id))], m = new Map();
+      const porBloques = async (xs, leer) => { const bs = []; for (let i = 0; i < xs.length; i += 150) bs.push(xs.slice(i, i + 150)); for (let i = 0; i < bs.length; i += 6) (await Promise.all(bs.slice(i, i + 6).map((b) => leerTodo(() => leer(b))))).flat().forEach(poner); };
+      const poner = (l) => { const a = m.get(l.doc); if (a) a.push(l); else m.set(l.doc, [l]); };
+      if (R.lado === 'VENTAS') await porBloques(ids, (b) => sb.from('factura_venta_lineas').select('id, linea, doc:factura_id, descripcion, cantidad, precio, descuento, total').in('factura_id', b).order('factura_id').order('linea').order('id'));
+      else {
+        await porBloques(ids, (b) => sb.from('compra_articulos').select('id, linea, doc:compra_id, producto_id, producto_codigo, cantidad, precio:costo_unitario, descuento, total:costo_total, productos(codigo_producto, nombre)').in('compra_id', b).order('compra_id').order('linea').order('id'));
+        m.forEach((ls) => ls.forEach((l) => { l.descripcion = l.productos ? [l.productos.codigo_producto, l.productos.nombre].filter(Boolean).join(' · ') : `Producto ${l.producto_codigo ?? l.producto_id ?? ''}`; }));
+        await porBloques(ids.filter((x) => !m.has(x)), (b) => sb.from('compras').select('doc:id, descripcion').in('id', b).not('descripcion', 'is', null).order('id'));
       }
       return m;
     }
@@ -172,27 +176,33 @@
       const porTer = ordenarTerceros([...agrupar(regs, (x) => x.tId)].map(([, xs]) => ({ cod: xs[0].tCod, nom: xs[0].tNom, nit: xs[0].nit, xs, valor: suma(xs, 'valor') })), f.ordenTer || 'valor:desc');
       const grafTer = () => G().barras(`${L.terceros} principales (10)`, top(porTer).map((t) => ({ etiqueta: t.nom, valor: t.valor, texto: `Q ${fmt.monto(t.valor)} · ${total ? ((t.valor / total) * 100).toFixed(1) : 0} %` })));
 
-      if (R.tipo === 'PERIODO') {
-        if (det && conItems() && datos.items) {
-          // Cada factura con sus productos y servicios debajo. El importe de cada línea va en su propia columna para no mezclarlo con el valor de la factura.
-          const lineasDe = (x) => datos.items.get(x.id) || [], conDes = regs.some((x) => lineasDe(x).some((l) => Number(l.descuento)));
-          const hueco = ['', '', ...(conDes ? [''] : []), ''], filas = []; let nLineas = 0;
-          const cols = [{ ...col('Fecha', 'texto', 11), fijo: true }, { ...col('Documento', 'texto', 21), fijo: true }, col(`${L.tercero} / Producto o servicio`, 'texto', 58), { ...col('NIT', 'texto', 13), fijo: true }, col('Cantidad', 'numero', 10), col('Precio Q', 'monto', 13), ...(conDes ? [col('Descuento Q', 'monto', 12)] : []), col('Importe Q', 'monto', 14), col('Valor Q', 'monto', 15)];
-          const tot = (t, xs) => ({ valores: [t, '', '', '', ...hueco, r2(suma(xs, 'valor'))], tipo: 'subtotal' });
-          ms.forEach((m) => {
-            const xs = porMes.get(m); if (!xs) return;
-            filas.push({ valores: [mesTxt(m)], tipo: 'grupo', combinar: true });
-            xs.forEach((x) => {
-              const ls = lineasDe(x); nLineas += ls.length;
-              filas.push({ valores: [fmt.fechaDia(x.fecha), x.doc, x.tNom, x.nit, ...hueco, r2(x.valor)], negrita: true, det: docDe(x) });
-              ls.forEach((l) => filas.push({ valores: ['', '', String(l.descripcion || '').replace(/\s+/g, ' ').trim(), '', r4(l.cantidad), r2(Number(l.precio) * x.k), ...(conDes ? [Number(l.descuento) ? r2(Number(l.descuento) * x.k) : ''] : []), r2(Number(l.total) * x.k), ''], tipo: 'item', envolver: 2 }));
-              if (!ls.length) filas.push({ valores: ['', '', 'Sin productos registrados en esta factura', '', ...hueco, ''], tipo: 'item', envolver: 2 });
+      // Cada documento con sus productos y servicios debajo. El importe de cada línea va en su propia columna para no mezclarlo con el valor del documento.
+      function conDetalle(grupos, totalTxt, kpis, graficas) {
+        const lineasDe = (x) => datos.items.get(x.id) || [], conDes = regs.some((x) => lineasDe(x).some((l) => Number(l.descuento)));
+        const hueco = ['', '', ...(conDes ? [''] : []), ''], iva = (v) => (L.conIva ? [v] : []), filas = []; let nLineas = 0;
+        const columnas = [{ ...col('Fecha', 'texto', 11), fijo: true }, { ...col('Documento', 'texto', 21), fijo: true }, col(`${L.tercero} / Producto o servicio`, 'texto', 58), { ...col('NIT', 'texto', 13), fijo: true }, col('Cantidad', 'numero', 10), col(L.conIva ? 'Costo Q' : 'Precio Q', 'monto', 13), ...(conDes ? [col('Descuento Q', 'monto', 12)] : []), col('Importe Q', 'monto', 14), ...iva(col('IVA Q', 'monto', 13)), col('Valor Q', 'monto', 15)];
+        const tot = (t, xs) => ({ valores: [t, '', '', '', ...hueco, ...iva(r2(suma(xs, 'iva'))), r2(suma(xs, 'valor'))], tipo: 'subtotal' });
+        const item = (valores) => filas.push({ valores: ['', '', ...valores, ...iva(''), ''], tipo: 'item', envolver: 2 });
+        grupos.forEach((g) => {
+          filas.push({ valores: [g.titulo], tipo: 'grupo', combinar: true });
+          g.xs.forEach((x) => {
+            const ls = lineasDe(x);
+            filas.push({ valores: [fmt.fechaDia(x.fecha), x.doc, x.tNom, x.nit, ...hueco, ...iva(r2(x.iva)), r2(x.valor)], negrita: true, det: docDe(x) });
+            ls.forEach((l) => {
+              const t = String(l.descripcion || '').replace(/\s+/g, ' ').trim();
+              if (l.total === undefined) return item([t || 'Sin detalle registrado', '', ...hueco]); // compra sin artículos: solo su descripción
+              nLineas += 1; item([t, '', r4(l.cantidad), r2(Number(l.precio) * x.k), ...(conDes ? [Number(l.descuento) ? r2(Number(l.descuento) * x.k) : ''] : []), r2(Number(l.total) * x.k)]);
             });
-            filas.push({ ...tot(`Total ${mesTxt(m)} (${xs.length})`, xs), det: dDocs(mesTxt(m), xs) });
+            if (!ls.length) item([L.conIva ? 'Sin detalle registrado' : 'Sin productos registrados en esta factura', '', ...hueco]);
           });
-          filas.push({ ...tot(`Total del período (${regs.length})`, regs), tipo: 'total', det: dTodo });
-          return { ...base, parametros: parametros(['Detallado con productos y servicios']), columnas: cols, filas, n: regs.length, conItems: true, kpis: [...kpisBase, ['Productos y servicios', nLineas.toLocaleString('es-GT')]], graficas: [grafMeses()] };
-        }
+          filas.push({ ...tot(`${g.total} (${g.xs.length})`, g.xs), det: g.det });
+        });
+        filas.push({ ...tot(`${totalTxt} (${regs.length})`, regs), tipo: 'total', det: dTodo });
+        return { ...base, parametros: parametros(['Detallado con productos y servicios']), columnas, filas, n: regs.length, conItems: true, kpis: [...kpis, ['Productos y servicios', nLineas.toLocaleString('es-GT')]], graficas };
+      }
+
+      if (R.tipo === 'PERIODO') {
+        if (det && conItems() && datos.items) return conDetalle(ms.filter((m) => porMes.get(m)).map((m) => ({ titulo: mesTxt(m), total: `Total ${mesTxt(m)}`, xs: porMes.get(m), det: dDocs(mesTxt(m), porMes.get(m)) })), 'Total del período', kpisBase, [grafMeses()]);
         if (det) {
           const filas = [];
           ms.forEach((m) => { const xs = porMes.get(m); if (!xs) return; filas.push({ valores: [mesTxt(m)], tipo: 'grupo', combinar: true }); xs.forEach((x) => filas.push({ ...filaDet(x), det: docDe(x) })); filas.push({ ...subDet(`Total ${mesTxt(m)} (${xs.length})`, xs), det: dDocs(mesTxt(m), xs) }); });
@@ -206,9 +216,11 @@
           columnas: [col('Mes', 'texto', 20), col(L.doc, 'entero', 11), ...(conProd ? [col('Cantidad', 'numero', 12)] : L.conIva ? [col('IVA Q', 'monto', 14)] : []), col('Valor Q', 'monto', 16), col('% del total', 'porcentaje', 11)] };
       }
       if (R.tipo === 'TERCERO') {
+        const recientes = (xs) => [...xs].sort((x1, x2) => x2.fecha.localeCompare(x1.fecha) || String(x2.doc).localeCompare(String(x1.doc)));
+        if (det && conItems() && datos.items) return conDetalle(porTer.map((t) => ({ titulo: `${t.cod ? `${t.cod} · ` : ''}${t.nom}${t.nit ? ` · NIT ${t.nit}` : ''}`, total: `Total ${L.tercero.toLowerCase()}`, xs: recientes(t.xs), det: dDocs(nomTer(t), t.xs) })), 'Total general', [[L.terceros, porTer.length, '', dClientes], ...kpisBase], [grafTer()]);
         if (det) {
           const filas = [];
-          porTer.forEach((t) => { filas.push({ valores: [`${t.cod ? `${t.cod} · ` : ''}${t.nom}${t.nit ? ` · NIT ${t.nit}` : ''}`], tipo: 'grupo', combinar: true }); [...t.xs].sort((x1, x2) => x2.fecha.localeCompare(x1.fecha) || String(x2.doc).localeCompare(String(x1.doc))).forEach((x) => filas.push({ ...filaDet(x), det: docDe(x) })); filas.push({ ...subDet(`Total ${L.tercero.toLowerCase()} (${t.xs.length})`, t.xs), det: dDocs(nomTer(t), t.xs) }); });
+          porTer.forEach((t) => { filas.push({ valores: [`${t.cod ? `${t.cod} · ` : ''}${t.nom}${t.nit ? ` · NIT ${t.nit}` : ''}`], tipo: 'grupo', combinar: true }); recientes(t.xs).forEach((x) => filas.push({ ...filaDet(x), det: docDe(x) })); filas.push({ ...subDet(`Total ${L.tercero.toLowerCase()} (${t.xs.length})`, t.xs), det: dDocs(nomTer(t), t.xs) }); });
           filas.push({ ...subDet(`Total general (${regs.length})`, regs), tipo: 'total', det: dTodo });
           return { ...base, parametros: parametros(['Detallado']), columnas: colsDet, filas, n: regs.length, kpis: [[L.terceros, porTer.length, '', dClientes], ...kpisBase], graficas: [grafTer()] };
         }
@@ -267,7 +279,7 @@
     const prod = (pid) => productos.find((p) => p.id === pid);
     const etiqueta = (p) => `${p.nombre} — ${p.codigo_producto || p.codigo}`;
     const empresa = () => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
-    const conPeriodo = R.tipo !== 'SALDOS';
+    const conPeriodo = R.tipo !== 'SALDOS', llevaItems = ['PERIODO', 'TERCERO'].includes(R.tipo);
     // Clientes (o proveedores) con documentos en el período, para el filtro.
     const terceros = () => ordenarTerceros([...new Map((datos?.regs || []).map((x) => [String(x.tId), { id: String(x.tId), cod: x.tCod, nom: x.tNom }])).values()], f.ordenTer);
     const terceroTxt = () => { const t = terceros().find((x) => x.id === f.tercero); return t ? `${t.cod ? `${t.cod} · ` : ''}${t.nom}` : f.tercero; };
@@ -282,7 +294,7 @@
         ${R.tipo === 'TERCERO' ? `<label class="campo cx-prov rc-ter"><span>${esc(L.tercero)}</span><select name="tercero"><option value="">Todos (${terceros().length})</option>${terceros().map((t) => `<option value="${esc(t.id)}" ${f.tercero === t.id ? 'selected' : ''}>${esc(`${t.cod ? `${t.cod} · ` : ''}${t.nom}`)}</option>`).join('')}</select></label>
           <label class="campo"><span>Ordenar ${esc(L.terceros.toLowerCase())}</span><select name="ordenTer">${ORDEN_TER.map(([k, t]) => `<option value="${k}" ${f.ordenTer === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
         ${R.tipo !== 'GRAFICA' ? `<label class="campo"><span>Contenido</span><select name="contenido">${[['RESUMIDO', 'Resumido'], ['DETALLADO', 'Detallado']].map(([x, t]) => `<option value="${x}" ${f.contenido === x ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
-        <span class="rc-checks">${id === 'ventas-por-periodo' && f.contenido === 'DETALLADO' && !f.producto ? `<label class="pc-check" title="Incluye los productos y servicios de cada factura en la pantalla, el PDF y el Excel"><input type="checkbox" name="items" ${f.items ? 'checked' : ''}> Productos y servicios</label>` : ''}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label></span>
+        <span class="rc-checks">${llevaItems && f.contenido === 'DETALLADO' && !f.producto ? `<label class="pc-check" title="Incluye los productos y servicios de cada documento en la pantalla, el PDF y el Excel"><input type="checkbox" name="items" ${f.items ? 'checked' : ''}> Productos y servicios</label>` : ''}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label></span>
         <datalist id="rc-prods">${productos.map((x) => `<option value="${esc(etiqueta(x))}"></option>`).join('')}</datalist>`,
         `<button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
          <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
@@ -357,7 +369,7 @@
         const p = t ? productos.find((x) => etiqueta(x).toUpperCase() === t || (x.codigo_producto || '').toUpperCase() === t || String(x.codigo) === t) : null;
         if (t && !p) { window.FIN.aviso('Ese producto no está en el catálogo'); e.target.value = ''; }
         f.producto = p ? String(p.id) : ''; if (p) e.target.value = etiqueta(p);
-        if (id === 'ventas-por-periodo') pintarFiltros(); // la opción de productos y servicios depende del producto elegido
+        if (llevaItems) pintarFiltros(); // la opción de productos y servicios depende del producto elegido
         return consultar();
       }
     });
