@@ -337,7 +337,8 @@ window.MODULOS = [
               abierto: true,
               pantallas: [
                 { id: 'generar-ventas', nombre: 'Generar Ventas', icono: 'ti-sparkles', destacado: true, descripcion: 'Venta guiada por cliente, también por voz: productos con su precio, existencia y lo que más compra; estados generada, confirmada, factura preliminar, facturada o eliminada, y traslado a la factura.' },
-                { id: 'consulta-ventas', nombre: 'Consulta de Ventas', icono: 'ti-file-search', destacado: true, descripcion: 'Ventas inteligentes por organización, localidad, fechas, cliente y estado, con sus totales, productos y factura. PDF y Excel.' }
+                { id: 'consulta-ventas', nombre: 'Consulta de Ventas', icono: 'ti-file-search', destacado: true, descripcion: 'Ventas inteligentes por organización, localidad, fechas, cliente y estado, con sus totales, productos y factura. PDF y Excel.' },
+                { id: 'ganancia-neta', nombre: 'Cálculo de la ganancia neta', icono: 'ti-coins', destacado: true, descripcion: 'Ganancia neta por cliente, producto o factura, separando equipos, accesorios, repuestos y servicios: IVA, costo, bonificación y comisión, gastos de la empresa e ISR, con impuestos, registro de OT y pendientes. PDF y Excel.' }
               ]
             },
             { id: 'carga-facturas-sat', nombre: 'Carga Facturas SAT', icono: 'ti-file-import', descripcion: 'Carga del archivo de facturas de la SAT (.xls, .xlsx o .csv) con su clasificación y cuenta contable, y generación de las compras o de los documentos de caja chica.' },
