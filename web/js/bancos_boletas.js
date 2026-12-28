@@ -1,115 +1,137 @@
-// Caja y Bancos · Procesos · Boletas de Pago a Proveedores (scripts 694 y 695):
+// Caja y Bancos · Procesos · Boletas de Pago a Proveedores (scripts 694 a 697):
 //   Se arrastran una o varias boletas del banco (PDF o fotografía); se leen su maestro y su detalle, se reconocen el proveedor
 //   y las facturas de cada pago y, al registrarlas, el documento queda adjunto. Pestaña «Contabilización automática»: reglas de
 //   la empresa y asiento de cada boleta (cuentas por pagar contra el banco). La línea del estado de cuenta se cuadra con ella.
 //   Pasos: 1 cargada (el documento queda guardado al arrastrarlo), 2 registrada, 3 verificada, 4 aplicada en cuentas por pagar,
-//   5 contabilizada, 6 cerrada; cada uno con su usuario y su fecha y hora. El reporte está en bancos_boletas_reporte.js.
+//   5 contabilizada, 6 cerrada; cada uno con su usuario y su fecha y hora. El reporte está en bancos_boletas_reporte.js y las
+//   paletas de la boleta (cuentas por pagar, reversiones y páginas sin desplazamiento) en bancos_boletas_paletas.js.
+//   Sirve para cuentas en quetzales y en dólares de cualquier banco. Un documento ya ingresado no se procesa: se muestra.
 (function () {
   const { esc } = window.UI;
-  const { montar, fmt, pestanas } = window.BANCOS;
+  const { montar, fmt, pestanas } = window.BANCOS, V = window.BOLETA_VISTA;
   window.PANTALLAS = window.PANTALLAS || {};
   const BUCKET = 'banco-boletas', TIPOS_OK = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
   const q2 = (n) => Math.round((Number(n) || 0) * 100) / 100, m2 = (n) => fmt.monto(n);
   const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const cta0 = (s) => String(s ?? '').replace(/\D/g, '').replace(/^0+/, '');
   const falta = (e) => /banco_boleta/.test(e?.message || '') && /not exist|find the|schema cache/i.test(e.message);
-  const errorDe = (e) => (falta(e) ? 'Faltan los scripts 694 y 695 (boletas de pago a proveedores) en Supabase.' : window.UI.traducirError(e));
+  const errorDe = (e) => (falta(e) ? 'Falta el script 697 (boletas de pago de todos los bancos) en Supabase.' : window.UI.traducirError(e));
   const ico = (i) => `<i class="ti ${i}" aria-hidden="true"></i>`;
   const SIT = { 'POR CONTABILIZAR': ['amb', 'ti-clock', 'Por contabilizar'], 'POR CONTABILIZAR EN BANCO': ['amb', 'ti-clock', 'En el banco · por contabilizar'], CONTABILIZADA: ['az', 'ti-book-2', 'Contabilizada'],
     CUADRADA: ['ok', 'ti-link', 'Cuadrada con el banco'], CONCILIADA: ['ok', 'ti-circle-check', 'Conciliada'], ANULADA: ['rj', 'ti-ban', 'Anulada'] };
   const chipSit = (s) => { const [c, i, t] = SIT[s] || ['gr', 'ti-help', s]; return `<span class="bec-chip ${c}">${ico(i)} ${t}</span>`; };
   const PASOS = [['CARGADA', 'Cargada', 'ti-cloud-upload', 'gr'], ['REGISTRADA', 'Registrada', 'ti-clipboard-check', 'amb'], ['VERIFICADA', 'Verificada', 'ti-eye-check', 'az'],
-    ['APLICADA', 'Aplicada en cuentas por pagar', 'ti-file-dollar', 'az'], ['CONTABILIZADA', 'Contabilizada', 'ti-book-2', 'az'], ['CERRADA', 'Cerrada', 'ti-lock', 'ok']];
+    ['APLICADA', 'Cuentas por pagar', 'ti-file-dollar', 'az'], ['CONTABILIZADA', 'Contabilizada', 'ti-book-2', 'az'], ['CERRADA', 'Cerrada', 'ti-lock', 'ok']];
   // Paso en el que está la boleta; si ya se contabilizó, avisa cuántas facturas faltan de liquidar.
   const chipPaso = (p, sin = 0) => { if (p === 'ANULADA') return chipSit('ANULADA'); const x = PASOS.find((y) => y[0] === p) || PASOS[0], n = p === 'CONTABILIZADA' ? Number(sin) : 0; return `<span class="bec-chip ${n ? 'amb' : x[3]}">${ico(x[2])} ${x[1]}${n ? ` · ${n} por liquidar` : ''}</span>`; };
-  // Los seis pasos con su fecha, hora y usuario. acc: botón del paso que sigue (solo quien puede operar).
-  function pasosHtml(r, acc = {}) {
+  // Los seis pasos con su fecha, hora y usuario.
+  const corta = (t) => fmt.fechaHora(t).replace(/(\d{2}:\d{2}):\d{2}/, '$1');
+  function pasosHtml(r) {
     const sin = Number(r.sin_liquidar) || 0, an = r.estado === 'ANULADA';
-    const X = [[r.cargada_en, r.cargada_por], [r.creado_en, r.usuario], [r.verificada_en, r.verificada_auto ? `${r.verificada_por || ''} · automática` : r.verificada_por], [r.aplicada_en, r.contabilizada_por], [r.contabilizada_en, r.contabilizada_por], [r.cerrada_en, r.cerrada_auto ? `${r.cerrada_por || ''} · al conciliarse` : r.cerrada_por]];
-    return `<ol class="bbp-pasos" aria-label="Pasos de la boleta">${PASOS.map(([k, t, i], n) => { const [f, u] = X[n], ok = !!f; return `<li class="${ok ? 'ok' : ''}"><span class="bbp-pn">${ok ? ico('ti-check') : n + 1}</span><div><b>${t}</b>${ok ? `<small>${fmt.fechaHora(f)}</small><small>${esc(u || '')}</small>` : `<small>${an ? '—' : k === 'APLICADA' && r.contabilizada_en && sin ? `${sin} factura(s) por registrar en compras` : 'Pendiente'}</small>`}${acc[k] || ''}</div></li>`; }).join('')}</ol>`;
+    const X = [[r.cargada_en, r.cargada_por], [r.creado_en, r.usuario], [r.verificada_en, r.verificada_auto ? `${r.verificada_por || ''} (auto)` : r.verificada_por], [r.aplicada_en, r.contabilizada_por], [r.contabilizada_en, r.contabilizada_por], [r.cerrada_en, r.cerrada_auto ? `${r.cerrada_por || ''} · al conciliarse` : r.cerrada_por]];
+    return `<ol class="bbp-pasos" aria-label="Pasos de la boleta">${PASOS.map(([k, t, i], n) => { const [f, u] = X[n], ok = !!f; return `<li class="${ok ? 'ok' : ''}"><span class="bbp-pn">${ok ? ico('ti-check') : n + 1}</span><div><b>${t}</b>${ok ? `<small>${corta(f)} · ${esc(u || '')}</small>` : `<small>${an ? '—' : k === 'APLICADA' && r.contabilizada_en && sin ? `${sin} por registrar en compras` : 'Pendiente'}</small>`}</div></li>`; }).join('')}</ol>`;
   }
   // Encabezado de la boleta: banco, cuenta, moneda, operaciones que se liquidan y los demás datos del documento.
   //   r.cta: { banco, numero, nombre, simbolo, moneda, iso, cambio, empresa }. ed: { cuentas: opciones de la lista } al corregir.
   function encabezado(r, ed) {
-    const c = r.cta, sim = c?.simbolo || 'Q', op = r.lineas.filter((l) => l.operada), nf = op.reduce((t, l) => t + l.facturas.filter((x) => q2(x.abono) > 0).reduce((a, x) => a + Math.max(1, String(x.numero || '').split(',').length), 0), 0), no = r.lineas.length - op.length;
-    const d = (t, v, cls = '') => `<div class="${cls}"><dt>${t}</dt><dd>${v || '—'}</dd></div>`, inp = (k, v, tipo = 'text') => `<input type="${tipo}" ${tipo === 'number' ? 'step="0.01" min="0"' : ''} data-m="${k}" value="${esc(v ?? '')}" aria-label="${k === 'lote' ? 'No. de lote' : k === 'fecha' ? 'Fecha de aplicación' : k === 'monto_total' ? 'Monto total' : 'Observaciones'}">`;
-    const porDoc = c && r.cuenta_debitar && cta0(r.cuenta_debitar) === cta0(c.numero);
+    const c = r.cta, sim = c?.simbolo || 'Q', op = r.lineas.filter((l) => l.operada), com = op.filter((l) => l.tipo === 'COMISION').length, nf = op.reduce((t, l) => t + l.facturas.filter((x) => q2(x.abono) > 0).reduce((a, x) => a + Math.max(1, String(x.numero || '').split(',').length), 0), 0), no = r.lineas.length - op.length;
+    const porDoc = c && r.cuenta_debitar && cta0(r.cuenta_debitar) === cta0(c.numero), usd = c?.iso && c.iso !== 'GTQ', tc = Number(r.tipo_cambio) || 0;
     return `<section class="bbp-enc" aria-label="Encabezado de la boleta"><div class="bbp-ea"><span class="bbp-ib">${ico('ti-building-bank')}</span>
-        <div class="bbp-bc"><small>Banco y cuenta debitada</small><b>${esc(c?.banco || 'Banco sin identificar')}</b>${ed ? `<select data-m="cuenta_bancaria_id" class="${r.cuenta_bancaria_id ? '' : 'mal'}" aria-label="Cuenta debitada">${ed.cuentas}</select>` : `<span>Cuenta <b class="notranslate">${esc(c?.numero || r.cuenta_debitar || '—')}</b>${c?.nombre ? ` · ${esc(c.nombre)}` : ''}</span>`}
-          ${porDoc ? `<small class="bbp-ok">${ico('ti-circle-check')} Identificada por la cuenta ${esc(r.cuenta_debitar)} del documento</small>` : c ? `<small>${r.cuenta_debitar ? `El documento dice ${esc(r.cuenta_debitar)}` : 'Cuenta elegida a mano'}</small>` : ''}</div>
-        <div class="bbp-em"><small>Moneda</small><b>${esc(c?.moneda || '—')}</b><small>${c ? `${esc(c.iso || '')} · ${esc(sim)}${c.iso && c.iso !== 'GTQ' && c.cambio ? ` · T.C. ${Number(c.cambio).toFixed(5)}` : ''}` : ''}</small></div>
-        <div class="bbp-em"><small>Operaciones que se liquidan</small><b>${op.length}${no ? ` de ${r.lineas.length}` : ''}</b><small>${nf} factura${nf === 1 ? '' : 's'}${no ? ` · ${no} no operada${no === 1 ? '' : 's'}` : ''}</small></div>
-        <div class="bbp-em bbp-et"><small>Monto total</small>${ed ? inp('monto_total', r.monto_total, 'number') : `<b>${esc(sim)} ${m2(r.monto_total)}</b>`}</div></div>
-      <dl class="bbp-ed">${d('No. de lote', ed ? inp('lote', r.lote) : `<span class="notranslate">${esc(r.lote || '')}</span>`, 'bbp-w1')}${d('Fecha de aplicación', ed ? inp('fecha', r.fecha, 'date') : fmt.fechaDia(r.fecha))}${d('Empresa', esc(c?.empresa || r.empresa || ''))}${d('Convenio', esc([r.convenio, r.tipo_convenio].filter(Boolean).join(' · ')))}
-        ${d('Usuario del banco', esc(r.usuario_creador || ''), 'bbp-w1')}${d('Cargada por', r.cargada_en ? `${esc(r.cargada_por || '')} <small>${fmt.fechaHora(r.cargada_en)}</small>` : '')}${d('Observaciones', ed ? inp('observaciones', r.observaciones) : esc(r.observaciones || ''))}</dl></section>`;
+        <div class="bbp-bc"><small>Banco y cuenta debitada</small><b>${esc(c?.banco || 'Banco sin identificar')}</b>${ed ? `<select data-m="cuenta_bancaria_id" class="${r.cuenta_bancaria_id ? '' : 'mal'}" aria-label="Cuenta debitada">${ed.cuentas}</select>` : `<span>Cuenta <b class="notranslate">${esc(c?.numero || r.cuenta_debitar || '—')}</b>${c?.nombre ? ` · ${esc(c.nombre)}` : ''} ${porDoc ? `<i class="ti ti-circle-check bbp-ok" title="Identificada por la cuenta ${esc(r.cuenta_debitar)} del documento" role="img" aria-label="Identificada por la cuenta del documento"></i>` : ''}</span>`}</div>
+        <div class="bbp-em"><small>No. de lote y fecha</small>${ed ? `${campoM('lote', r.lote, 'No. de lote')}${campoM('fecha', r.fecha, 'Fecha de aplicación', 'date')}` : `<b class="notranslate">${esc(r.lote || '—')}</b><small>${fmt.fechaDia(r.fecha)}</small>`}</div>
+        <div class="bbp-em"><small>Moneda</small><b>${esc(c?.moneda || '—')}</b>${usd ? (ed ? `<label class="bbp-tc"><small>T.C.</small><input type="number" step="0.00001" min="0" data-m="tipo_cambio" value="${tc ? tc.toFixed(5) : ''}" class="${tc ? '' : 'mal'}" aria-label="Tipo de cambio" title="${esc(r.tcDe || '')}"></label>` : `<small>${tc ? `T.C. ${tc.toFixed(5)} · Q ${m2(q2(r.monto_total * tc))}` : esc(c.iso)}</small>`) : `<small>${c ? `${esc(c.iso || '')} · ${esc(sim)}` : ''}</small>`}</div>
+        <div class="bbp-em"><small>Operaciones que se liquidan</small><b>${op.length - com}${no ? ` de ${r.lineas.length - com}` : ''}</b><small>${nf} factura${nf === 1 ? '' : 's'}${com ? ' · comisión del banco' : ''}${no ? ` · ${no} no operada${no === 1 ? '' : 's'}` : ''}</small></div>
+        <div class="bbp-em bbp-et"><small>Monto total</small>${ed ? campoM('monto_total', r.monto_total, 'Monto total', 'number') : `<b>${esc(sim)} ${m2(r.monto_total)}</b>`}</div></div></section>`;
+  }
+  const campoM = (k, v, t, tipo = 'text') => `<input type="${tipo}" ${tipo === 'number' ? 'step="0.01" min="0"' : ''} data-m="${k}" value="${esc(v ?? '')}" aria-label="${t}">`;
+  // Paleta «Datos del documento»: todo lo que dice la boleta y quién la cargó.
+  function datosDoc(r, ed) {
+    const c = r.cta, d = (t, v, cls = '') => `<div class="${cls}"><dt>${t}</dt><dd>${v || '—'}</dd></div>`, fh = (x) => (x ? esc(String(x).replace(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2}).*$/, '$3/$2/$1 $4')) : '');
+    return `<dl class="bbp-ed bbp-ed4 bbp-dat">${d('Empresa', esc(c?.empresa || ''))}${d('Empresa según el banco', esc(r.empresa || ''))}${d('Convenio', esc([r.convenio, r.tipo_convenio].filter(Boolean).join(' · ')))}${d('Usuario del banco', esc(r.usuario_creador || ''))}
+      ${d('Banco', esc(c?.banco || ''))}${d('Cuenta debitada', c ? `<span class="notranslate">${esc(c.numero)}</span> · ${esc(c.nombre || '')}` : '')}${d('Cuenta que dice el documento', `<span class="notranslate">${esc(r.cuenta_debitar || '')}</span>`)}${d('Moneda y tipo de cambio', c ? `${esc(c.moneda || '')}${Number(r.tipo_cambio) > 0 ? ` · ${Number(r.tipo_cambio).toFixed(5)}` : ''}` : '')}
+      ${d('No. de lote o autorización', `<span class="notranslate">${esc(r.lote || '')}</span>`)}${d('Creada en el banco', fh(r.fecha_creacion))}${d('Aplicada en el banco', fh(r.fecha_aplicacion) || fmt.fechaDia(r.fecha))}${d('Operaciones según el banco', r.operaciones)}
+      ${d('Archivo', esc(r.archivo?.name || r.archivo || ''), 'bbp-w2')}${d('Cargada por', r.cargada_en ? `${esc(r.cargada_por || '')} <small>${fmt.fechaHora(r.cargada_en)}</small>` : '')}${d('Registrada por', r.creado_en ? `${esc(r.usuario || '')} <small>${fmt.fechaHora(r.creado_en)}</small>` : '')}
+      ${d('Observaciones', ed ? campoM('observaciones', r.observaciones, 'Observaciones') : esc(r.observaciones || ''), 'bbp-w4')}</dl>`;
   }
   const COLS_SALDO = 'id, numero, tipo_documento, tipo_dte, serie, documento, fecha_documento, proveedor_id, proveedor_codigo, proveedor_nombre, neto, pendiente, moneda_id, tipo_cambio, clasificacion, iva_especial, isr_especial';
 
   // ---------- Piezas comunes (también las usa la carga del estado de cuenta) ----------
   const sumaFac = (l) => q2(l.facturas.reduce((t, f) => t + (Number(f.abono) || 0), 0));
-  const falla = (l) => (!l.operada ? null : !l.prov ? 'prov' : sumaFac(l) !== q2(l.monto) ? 'suma' : l.facturas.some((f) => !f.compra_id && Number(f.abono) > 0) ? 'reg' : null);
+  // Lo que no es de facturas (impuestos, anticipos, gastos y comisiones) va a la cuenta contable de la línea.
+  const falla = (l) => { const sf = sumaFac(l), m = q2(l.monto); return !l.operada ? null : !l.prov && (!l.cuenta_id || sf > 0) ? 'prov' : sf > m || (sf < m && !l.cuenta_id) ? 'suma' : l.facturas.some((f) => !f.compra_id && Number(f.abono) > 0) ? 'reg' : null; };
   function tablaAsiento(a, sim = 'Q') {
     const ls = a?.lineas || []; if (!ls.length) return `<p class="vacio">${esc(a?.error || 'El asiento aparece cuando cada pago tiene su proveedor y sus facturas.')}</p>`;
     const d = q2(ls.reduce((t, l) => t + Number(l.debe), 0)), h = q2(ls.reduce((t, l) => t + Number(l.haber), 0));
-    return `<div class="bbp-tw"><table class="bbp-t bbp-as"><thead><tr><th>Cuenta</th><th>Nombre</th><th>Concepto</th><th class="num">Debe ${sim}</th><th class="num">Haber ${sim}</th></tr></thead>
+    return `<div class="bbp-tw bbp-llena" data-pag="asiento"><table class="bbp-t bbp-as"><thead><tr><th>Cuenta</th><th>Nombre</th><th>Concepto</th><th class="num">Debe ${sim}</th><th class="num">Haber ${sim}</th></tr></thead>
       <tbody>${ls.map((l) => `<tr><td class="notranslate">${esc(l.cuenta || '—')}</td><td>${esc(l.nombre || 'Sin cuenta')}</td><td>${esc(l.concepto || '')}</td><td class="num">${Number(l.debe) ? m2(l.debe) : ''}</td><td class="num">${Number(l.haber) ? m2(l.haber) : ''}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="3">${d === h ? `<span class="bec-chip ok">${ico('ti-circle-check')} Cuadrado</span>` : `<span class="bec-chip rj">Diferencia ${m2(d - h)}</span>`}${a.error ? ` <span class="bec-chip rj">${esc(a.error)}</span>` : ''}</td><td class="num">${m2(d)}</td><td class="num">${m2(h)}</td></tr></tfoot></table></div>`;
   }
   async function leerDetalle(sb, id) {
     const [{ data: b, error }, { data: ls, error: e2 }] = await Promise.all([sb.from('banco_boletas_vista').select('*').eq('id', id).single(),
-      sb.from('banco_boleta_lineas').select('*, proveedores(id, codigo, nombre_comercial), banco_boleta_facturas(id, numero, compra_id, abono)').eq('boleta_id', id).order('linea')]);
+      sb.from('banco_boleta_lineas').select('*, proveedores(id, codigo, nombre_comercial), cuentas(codigo, nombre), banco_boleta_facturas(id, numero, compra_id, abono, aplicado)').eq('boleta_id', id).order('linea')]);
     if (error || e2) throw error || e2;
     const ids = (ls || []).flatMap((l) => l.banco_boleta_facturas.map((f) => f.compra_id)).filter(Boolean); let cs = [];
     const [ct, lc] = await Promise.all([sb.from('cuentas_bancarias').select('numero, nombre, bancos(nombre), monedas(nombre, simbolo, iso)').eq('id', b.cuenta_bancaria_id).maybeSingle(), sb.from('localidades').select('codigo, nombre_comercial').eq('id', b.localidad_id).maybeSingle(),
       ids.length ? sb.from('compras_saldo').select(COLS_SALDO).in('id', ids).then((x) => { cs = x.data || []; }) : null]);
     const c0 = ct.data, cta = c0 ? { banco: c0.bancos?.nombre, numero: c0.numero, nombre: c0.nombre, moneda: c0.monedas?.nombre, simbolo: c0.monedas?.simbolo, iso: c0.monedas?.iso, empresa: lc.data ? `${lc.data.codigo} · ${lc.data.nombre_comercial}` : '' } : null;
-    return { ...b, cta, lineas: (ls || []).map((l) => ({ ...l, prov: l.proveedor_id, provTxt: l.proveedores ? `${l.proveedores.nombre_comercial} — ${l.proveedores.codigo}` : '',
-      facturas: l.banco_boleta_facturas.sort((x, y) => x.id - y.id).map((f) => ({ numero: f.numero || '', compra_id: f.compra_id, abono: Number(f.abono), c: cs.find((c) => c.id === f.compra_id) || null })) })) };
+    return { ...b, cta, lineas: (ls || []).map((l) => ({ ...l, prov: l.proveedor_id, provTxt: l.proveedores ? `${l.proveedores.nombre_comercial} — ${l.proveedores.codigo}` : '', ctaTxt: l.cuentas ? `${l.cuentas.nombre} — ${l.cuentas.codigo}` : '',
+      facturas: l.banco_boleta_facturas.sort((x, y) => x.id - y.id).map((f) => ({ numero: f.numero || '', compra_id: f.compra_id, abono: Number(f.abono), aplicado: f.aplicado, c: cs.find((c) => c.id === f.compra_id) || null })) })) };
   }
   async function asientoDe(sb, r) {
     if (r.partida_id) {
       const { data } = await sb.from('partida_lineas').select('linea, concepto, debe, haber, cuentas(codigo, nombre)').eq('partida_id', r.partida_id).order('linea');
       return { lineas: (data || []).map((l) => ({ cuenta: l.cuentas?.codigo, nombre: l.cuentas?.nombre, concepto: l.concepto, debe: l.debe, haber: l.haber })) };
     }
-    const det = r.lineas.filter((l) => l.operada).flatMap((l) => l.facturas.filter((f) => Number(f.abono) > 0).map((f) => ({ proveedor_id: l.prov, compra_id: f.compra_id, numero: f.numero, abono: q2(f.abono) })));
-    if (!det.length) return { lineas: [] };
-    const { data, error } = await sb.rpc('banco_boleta_asiento', { p_loc: r.localidad_id, p_cuenta_bancaria: Number(r.cuenta_bancaria_id), p_det: det });
+    if (r.nota_enlazar_id) return { lineas: [], error: 'La boleta se enlaza con la nota de débito que ya está en bancos: se conserva la partida de esa nota.' };
+    const det = r.lineas.filter((l) => l.operada).flatMap((l) => { const fs = l.facturas.filter((f) => Number(f.abono) > 0).map((f) => ({ proveedor_id: l.prov, compra_id: f.compra_id, numero: f.numero, abono: q2(f.abono) })), resto = q2(l.monto - sumaFac(l)); return l.cuenta_id && resto > 0 ? [...fs, { proveedor_id: l.prov, cuenta_id: l.cuenta_id, concepto: l.descripcion || l.nombre, abono: resto }] : fs; });
+    if (!det.length || !r.cuenta_bancaria_id) return { lineas: [] };
+    const { data, error } = await sb.rpc('banco_boleta_asiento', { p_loc: r.localidad_id, p_cuenta_bancaria: Number(r.cuenta_bancaria_id), p_det: det, p_tipo_cambio: Number(r.tipo_cambio) || 1 });
     return error ? { lineas: [], error: errorDe(error) } : data;
   }
   // Nota de cada factura: sin registrar, factura especial pagada neta de sus retenciones o abono parcial.
   function notaFac(f) {
+    if (f.rep) return `<span class="bec-chip rj" title="La misma factura está en la boleta ${f.rep.boleta} (lote ${esc(f.rep.lote)}) por ${m2(f.rep.abono)}">${ico('ti-copy')} Pagada en la boleta ${f.rep.boleta}</span>`;
     if (!f.compra_id) return `<span class="bec-chip ${f.numero ? 'amb' : 'gr'}" title="${f.numero ? 'No está en las compras de la empresa: el valor va directo a la cuenta por pagar del proveedor' : 'Valor sin factura'}">${f.numero ? 'Sin registrar en compras' : 'Sin factura'}</span>`;
     const c = f.c; if (!c) return '';
     const ret = q2(Number(c.iva_especial) + Number(c.isr_especial));
     if (ret > 0 && q2(Number(c.neto) - ret) === q2(f.abono)) return `<span class="bec-chip az" title="Factura especial de ${m2(c.neto)}: se paga menos IVA ${m2(c.iva_especial)} e ISR ${m2(c.isr_especial)} retenidos. Quedan ${m2(ret)} por las retenciones">Neto de retenciones ${m2(ret)}</span>`;
     if (f.max != null && f.max <= 0) return '<span class="bec-chip rj" title="La factura ya no tiene saldo por pagar">Ya pagada</span>';
+    if (f.fx && Math.abs(f.max - q2(f.abono)) <= f.max * 0.02) return `<span class="bec-chip ok" title="Liquida la factura completa; la diferencia va al diferencial cambiario">${ico('ti-check')}</span>`;
     if (f.max != null && q2(f.abono) < f.max) return `<span class="bec-chip amb" title="Saldo de la factura: ${m2(f.max)}">Abono parcial</span>`;
     return `<span class="bec-chip ok">${ico('ti-check')}</span>`;
   }
   const docTxt = (c) => [c.serie, c.documento].filter(Boolean).join('-');
   // ed: con campos para corregir. En la ventana del estado de cuenta se muestra solo para consulta.
   function tablaLineas(r, ed, extra = () => '') {
-    return `<div class="bbp-tw bbp-lin"><table class="bbp-t"><thead><tr><th class="bbp-n">No.</th><th>Beneficiario según el banco</th><th>Proveedor</th><th>Facturas que paga</th><th class="num">Monto</th><th>Revisión</th></tr></thead><tbody>
-      ${r.lineas.map((l, i) => { const x = falla(l), sf = sumaFac(l);
+    return `<div class="bbp-tw bbp-lin bbp-llena ${ed ? 'bbp-ed1' : ''}" data-pag="pagos"><table class="bbp-t"><thead><tr><th class="bbp-n">No.</th><th>Beneficiario según el banco</th><th>Proveedor o cuenta</th><th>Facturas que paga</th><th class="num">Monto</th><th>Revisión</th></tr></thead><tbody>
+      ${r.lineas.map((l, i) => { const x = falla(l), sf = sumaFac(l), resto = q2(l.monto - sf), verCta = l.cuenta_id || l.verCta || (l.tipo && l.tipo !== 'PAGO');
         return `<tr data-l="${i}" class="${l.operada ? '' : 'bbp-no'}"><td class="bbp-n" data-c="No.">${i + 1}</td>
-        <td data-c="Beneficiario">${ed && r.manual ? `<input data-k="nombre" value="${esc(l.nombre || '')}" placeholder="Beneficiario" aria-label="Beneficiario"><input data-k="cuenta" value="${esc(l.cuenta || '')}" placeholder="Cuenta" aria-label="Cuenta">` : `<b>${esc(l.nombre || '')}</b><small><span class="notranslate">${esc(l.cuenta || '')}</span>${l.estatus ? ` · ${esc(l.estatus)}` : ''}</small><small class="bbp-desc">${esc(l.descripcion || '')}</small>`}</td>
-        <td data-c="Proveedor">${ed ? `<input data-k="prov" list="bbp-prov" title="${esc(l.provTxt || '')}" value="${esc(l.provTxt || '')}" placeholder="Nombre o código" aria-label="Proveedor de la línea ${i + 1}" class="${l.prov ? '' : 'mal'}" autocomplete="off">` : `<b>${esc(l.provTxt || 'Sin proveedor')}</b>`}${!ed && l.prov && r.localidad_id ? `<div class="bbp-fa"><button type="button" class="rp-enlace" data-ecp="${i}" title="Saldo del proveedor antes y después de este pago">${ico('ti-report-money')} Estado de cuenta</button></div>` : ''}${ed ? `<div class="bbp-fa">${l.via ? `<small>${esc(l.via)}</small>` : ''}<button type="button" class="rp-enlace" data-a="fac-mas">${ico('ti-plus')} Factura</button>${l.prov ? `<button type="button" class="rp-enlace" data-a="fac-pend" title="Facturas pendientes del proveedor">${ico('ti-list-search')} Pendientes</button><button type="button" class="rp-enlace" data-ecp="${i}" title="Saldo del proveedor antes y después de este pago">${ico('ti-report-money')} Estado de cuenta</button>` : ''}</div>` : ''}</td>
+        <td data-c="Beneficiario">${ed && r.manual ? `<input data-k="nombre" value="${esc(l.nombre || '')}" placeholder="Beneficiario" aria-label="Beneficiario"><input data-k="cuenta" value="${esc(l.cuenta || '')}" placeholder="Cuenta" aria-label="Cuenta">` : `<b>${esc(l.nombre || '')}</b><small><span class="notranslate">${esc(l.cuenta || l.identificador || '')}</span>${(l.cuenta || l.identificador) && l.descripcion ? ' · ' : ''}${esc(l.descripcion || '')}</small>`}</td>
+        <td data-c="Proveedor">${ed && l.tipo && l.tipo !== 'PAGO' && !l.prov ? '' : ed ? `<input data-k="prov" list="bbp-prov" title="${esc(l.provTxt || '')}" value="${esc(l.provTxt || '')}" placeholder="Nombre o código" aria-label="Proveedor de la línea ${i + 1}" class="${l.prov || l.cuenta_id ? '' : 'mal'}" autocomplete="off">` : l.provTxt || !l.ctaTxt ? `<b>${esc(l.provTxt || 'Sin proveedor')}</b>` : ''}${!ed && l.prov && r.localidad_id ? ` <button type="button" class="rp-enlace bbp-ec" data-ecp="${i}" title="Estado de cuenta: saldo del proveedor antes y después de este pago" aria-label="Estado de cuenta del proveedor">${ico('ti-report-money')}</button>` : ''}${verCta ? (ed ? `<input data-k="cta" list="bbp-ctas" value="${esc(l.ctaTxt || '')}" placeholder="Cuenta contable" title="Cuenta contable de lo que no es de facturas" aria-label="Cuenta contable de la línea ${i + 1}" class="bbp-cta ${l.cuenta_id ? '' : 'mal'}" autocomplete="off">` : `<small>${ico('ti-book-2')} ${esc(l.ctaTxt || '')}</small>`) : ''}${ed ? `<div class="bbp-fa">${l.viaCta ? `<small>${esc(l.viaCta)}</small>` : ''}${l.via ? `<small>${esc(l.via)}</small>` : ''}<button type="button" class="rp-enlace" data-a="fac-mas">${ico('ti-plus')} Factura</button>${l.prov ? `<button type="button" class="rp-enlace" data-a="fac-pend" title="Facturas pendientes del proveedor">${ico('ti-list-search')} Pendientes</button><button type="button" class="rp-enlace" data-ecp="${i}" title="Estado de cuenta: saldo del proveedor antes y después de este pago" aria-label="Estado de cuenta del proveedor">${ico('ti-report-money')} Saldo</button>` : ''}${verCta ? '' : `<button type="button" class="rp-enlace" data-a="cta-mas" title="Cuenta contable: impuesto, anticipo o gasto que no es de una factura">${ico('ti-book-2')} Cuenta</button>`}</div>` : ''}</td>
         <td data-c="Facturas">${l.facturas.map((f, j) => `<div class="bbp-f" data-f="${j}">${ed ? `<input data-k="numero" value="${esc(f.numero || '')}" placeholder="No. de factura" aria-label="Número de factura"><input type="number" step="0.01" min="0" data-k="abono" value="${q2(f.abono) ? q2(f.abono).toFixed(2) : ''}" class="num" aria-label="Valor pagado de la factura">` : `<span class="notranslate">${esc(f.numero || 'Sin factura')}</span><b class="num"${f.compra_id ? window.DETALLE.attr(window.DETALLE.doc.compra(f.compra_id)) : ''}>${m2(f.abono)}</b>`}
-          ${notaFac(f)}${ed ? `<button type="button" class="icono-boton" data-a="fac-quitar" title="Quitar la factura" aria-label="Quitar la factura">${ico('ti-x')}</button>` : ''}</div>`).join('')}${ed ? extra(l, i) : ''}</td>
-        <td class="num" data-c="Monto">${ed && r.manual ? `<input type="number" step="0.01" min="0" data-k="monto" value="${l.monto || ''}" class="num" aria-label="Monto">` : `<b>${m2(l.monto)}</b>`}${l.num_facturas ? `<small>${l.num_facturas} factura${l.num_facturas === 1 ? '' : 's'}</small>` : ''}</td>
-        <td data-c="Revisión">${!l.operada ? '<span class="bec-chip gr" title="El banco no la operó: no se contabiliza">No operada</span>' : x === 'prov' ? '<span class="bec-chip rj">Falta el proveedor</span>' : x === 'suma' ? `<span class="bec-chip rj">${sf < l.monto ? 'Faltan' : 'Sobran'} ${m2(Math.abs(q2(l.monto - sf)))}</span>` : x === 'reg' ? '<span class="bec-chip amb">Factura por registrar</span>' : `<span class="bec-chip ok">${ico('ti-circle-check')} Cuadra</span>`}
+          ${notaFac(f)}${ed ? `<button type="button" class="icono-boton" data-a="fac-quitar" title="Quitar la factura" aria-label="Quitar la factura">${ico('ti-x')}</button>` : ''}</div>`).join('')}${l.cuenta_id && resto > 0 ? `<div class="bbp-f"><span>${l.tipo === 'IMPUESTO' ? 'Impuesto' : l.tipo === 'COMISION' ? 'Comisión' : 'Sin factura'}</span><b class="num">${m2(resto)}</b></div>` : ''}${ed ? extra(l, i) : ''}</td>
+        <td class="num" data-c="Monto">${ed && r.manual ? `<input type="number" step="0.01" min="0" data-k="monto" value="${l.monto || ''}" class="num" aria-label="Monto">` : `<b>${m2(l.monto)}</b>`}</td>
+        <td data-c="Revisión">${!l.operada ? '<span class="bec-chip gr" title="El banco no la operó: no se contabiliza">No operada</span>' : x === 'prov' ? `<span class="bec-chip rj">Falta ${l.tipo && l.tipo !== 'PAGO' ? 'la cuenta' : 'el proveedor'}</span>` : x === 'suma' ? `<span class="bec-chip rj">${sf < l.monto ? 'Faltan' : 'Sobran'} ${m2(Math.abs(q2(l.monto - sf)))}</span>` : x === 'reg' ? '<span class="bec-chip amb">Factura por registrar</span>' : `<span class="bec-chip ok">${ico('ti-circle-check')} Cuadra</span>`}${l.operada && l.estatus ? `<small>${esc(l.estatus)}</small>` : ''}
           ${ed && r.manual ? `<button type="button" class="icono-boton" data-a="lin-quitar" title="Quitar el pago" aria-label="Quitar el pago">${ico('ti-trash')}</button>` : ''}</td></tr>`; }).join('')}
       </tbody><tfoot><tr><td colspan="4">${r.lineas.length} pago${r.lineas.length === 1 ? '' : 's'}</td><td class="num">${m2(r.lineas.reduce((t, l) => t + Number(l.monto || 0), 0))}</td><td></td></tr></tfoot></table></div>`;
   }
   const verGuardada = (sb, r) => window.CRE.verDocumentos(sb, [{ id: r.id, ruta: r.ruta, nombre: r.archivo?.name || r.archivo || `Boleta ${r.lote}`, tipo: r.tipo || r.archivo?.type, bucket: BUCKET, grupo: `Lote ${r.lote || ''}`, creado_en: r.cargada_en || r.creado_en }], r.id);
+  const notaTxt = (n) => `Ya hay una nota de débito por el mismo valor: folio ${n.folio} del ${fmt.fechaDia(n.fecha)}, documento ${n.numero_documento || '—'}${n.tercero_nombre ? `, ${n.tercero_nombre}` : ''}${n.descripcion ? ` («${n.descripcion}»)` : ''}.`;
   async function contabilizar(sb, id) {
-    let forzar = false;
+    let forzar = false, visto = false;
     for (;;) {
       const { data, error } = await sb.rpc('banco_boleta_contabilizar', { p_boleta: id, p_forzar: forzar });
       if (!error) { window.FIN.aviso(`${data.existente ? `Se enlazó con la nota de débito ${data.folio} que ya estaba registrada` : `Nota de débito ${data.folio} creada`}${data.partida ? ` · partida ${data.partida}` : ''}${data.cuadrada ? ' · cuadrada con el estado de cuenta' : ''}`); marcas.t = 0; return data; }
       if (!forzar && /sin registrar en compras/.test(error.message)) {
         if (!window.confirm(`${error.message}\n\n¿Contabilizar de todos modos? Ese valor se carga a la cuenta por pagar del proveedor y, cuando registres la factura en compras, se liquida con esta boleta.`)) return null;
         forzar = true; continue;
+      }
+      // Ya hay una nota del mismo valor en bancos: se enlaza o, si es otro pago, se crea una nueva.
+      if (!visto && /nota de débito del mismo valor/.test(error.message)) {
+        visto = true; const { data: b } = await sb.from('banco_boletas').select('localidad_id, cuenta_bancaria_id, valor, fecha').eq('id', id).single(), { data: ns } = await sb.rpc('banco_boleta_notas', { p_loc: b.localidad_id, p_cuentas: [b.cuenta_bancaria_id], p_valor: b.valor, p_fecha: b.fecha }), n = ns?.[0]; if (!n) continue;
+        const si = window.confirm(`${notaTxt(n)}\n\n¿Es este mismo pago? Al aceptar, la boleta se enlaza con esa nota y no se registra otra vez.`);
+        if (!si && !window.confirm('¿Es otro pago distinto? Al aceptar se crea una nota de débito nueva por el mismo valor.')) return null;
+        const x = await sb.rpc('banco_boleta_nota', { p_boleta: id, p_mov: si ? n.id : null }); if (x.error) { window.FIN.aviso(errorDe(x.error)); return null; } continue;
       }
       window.FIN.aviso(errorDe(error)); return null;
     }
@@ -158,24 +180,30 @@
   // Ventana de la línea del estado de cuenta: la boleta, su asiento y el botón que la contabiliza y la cuadra.
   async function ventana(sb, id, listo) {
     let r; try { r = await leerDetalle(sb, id); } catch (e) { return window.FIN.aviso(errorDe(e)); }
-    const a = await asientoDe(sb, r), mal = r.lineas.map(falla).find((x) => x === 'prov' || x === 'suma'), hecha = !!r.nota_folio;
+    const [a, revs] = await Promise.all([asientoDe(sb, r), V.leerRev(sb, id)]), mal = r.lineas.map(falla).find((x) => x === 'prov' || x === 'suma'), hecha = !!r.nota_folio; let pal = 'pagos', cx = null;
     const velo = document.createElement('div'); velo.className = 'modal-velo bbp-velo';
-    velo.innerHTML = `<section class="modal bbp-vent" role="dialog" aria-modal="true" aria-label="Boleta de pago"><header class="modal-cab"><div class="modal-titulo"><h2>Boleta de pago · lote <span class="notranslate">${esc(r.lote)}</span></h2><small>${fmt.fechaDia(r.fecha)} · ${esc(r.convenio || 'Pago a proveedores')} · ${m2(r.valor)}</small></div>${chipPaso(r.paso, r.sin_liquidar)}${/CUADRADA|CONCILIADA|BANCO/.test(r.situacion) ? chipSit(r.situacion) : ''}
+    velo.innerHTML = `<section class="modal bbp-vent bbp-alta" role="dialog" aria-modal="true" aria-label="Boleta de pago"><header class="modal-cab"><div class="modal-titulo"><h2>Boleta de pago · lote <span class="notranslate">${esc(r.lote)}</span></h2><small>${fmt.fechaDia(r.fecha)} · ${esc(r.convenio || 'Pago a proveedores')} · ${m2(r.valor)}</small></div>${chipPaso(r.paso, r.sin_liquidar)}${/CUADRADA|CONCILIADA|BANCO/.test(r.situacion) ? chipSit(r.situacion) : ''}
       <button type="button" class="icono-boton" data-v="cerrar" aria-label="Cerrar">${ico('ti-x')}</button></header>
-      <div class="bbp-vc">${encabezado(r)}${pasosHtml(r)}${tablaLineas(r, false)}${lazos(r)}<h4>${ico('ti-book-2')} Asiento contable</h4>${tablaAsiento(a)}</div>
+      <div class="bbp-vc">${encabezado(r)}${pasosHtml(r)}<div class="bbp-vp"></div></div>
       <footer class="bbp-pie">${r.ruta ? `<button type="button" class="boton secundario-sm" data-v="ver">${ico('ti-file-search')} Ver documento</button>` : ''}<a class="boton secundario-sm" href="#/caja-bancos/boletas-pago-proveedores/${r.id}" data-v="cerrar">${ico('ti-external-link')} Abrir la boleta</a><span class="bec-esp"></span>
       ${mal ? '<small>Corrige el proveedor o las facturas en Boletas de Pago a Proveedores.</small>' : ''}<button type="button" class="boton secundario-sm" data-v="cerrar">Cerrar</button>
       ${hecha || r.estado === 'ANULADA' || !window.FIN.puedeEditarCatalogos() ? '' : `<button type="button" class="boton primario-sm" data-v="conta" ${mal || a.error ? 'disabled' : ''}>${ico('ti-checks')} Contabilizar y cuadrar</button>`}</footer></section>`;
     document.body.appendChild(velo);
     const fin = () => { document.removeEventListener('keydown', esc1); velo.remove(); }, esc1 = (e) => { if (e.key === 'Escape' && !document.querySelector('.cre-vis, .dt-velo')) fin(); };
     document.addEventListener('keydown', esc1);
+    const pinta = () => { velo.querySelector('.bbp-vp').innerHTML = `${V.barra(r, pal, revs.length)}<div class="bbp-pc">${paletaHtml(r, pal, { a, cx, revs })}</div>`; V.paginar(velo); if (pal === 'cxp' && !cx) V.leerCxp(sb, r).then((x) => { cx = x; }, (e) => { cx = { error: errorDe(e) }; }).then(() => { if (velo.isConnected && pal === 'cxp') pinta(); }); };
+    V.vigilar(velo, () => velo); pinta();
     velo.onclick = async (e) => {
+      const bp = e.target.closest('[data-bpal]'); if (bp) { pal = bp.dataset.bpal; return pinta(); }
+      const rd = e.target.closest('[data-rdoc]'); if (rd) { const v = revs.find((x) => x.id === Number(rd.dataset.rdoc)); return V.documento(v, v.nota); }
       const p = e.target.closest('[data-ecp]'); if (p) return estadoProv(sb, r, r.lineas[Number(p.dataset.ecp)]);
       const v = e.target.closest('[data-v]')?.dataset.v; if (e.target === velo || v === 'cerrar') return fin();
       if (v === 'ver') return verGuardada(sb, r);
       if (v === 'conta') { const b = e.target.closest('button'); b.disabled = true; const x = await contabilizar(sb, id); if (x) { fin(); listo?.(x); } else b.disabled = false; }
     };
   }
+  // Contenido de cada paleta de la boleta.
+  const paletaHtml = (r, pal, { a, cx, revs, ed, extra }) => (pal === 'cxp' ? V.vistaCxp(cx) : pal === 'asiento' ? `${r.id ? lazos(r) : ''}${tablaAsiento(a)}` : pal === 'datos' ? datosDoc(r, ed) : pal === 'rev' ? V.vistaRev(revs) : tablaLineas(r, ed, extra));
   // Documentos ligados a la boleta: nota de débito, partida y línea del estado de cuenta.
   const lazos = (r) => `<div class="bbp-lazos"><span>${ico('ti-file-dollar')} Nota de débito: ${r.nota_folio ? `<b${window.DETALLE.attr(window.DETALLE.doc.banco(r.movimiento_id))}>${r.nota_folio}</b>` : '<b>—</b>'}</span><span>${ico('ti-book-2')} Partida: ${r.partida_id ? `<b${window.DETALLE.attr(window.DETALLE.doc.partida(r.partida_id))}>${r.partida_mes}-${r.partida_numero}</b>` : '<b>—</b>'}</span>
       <span>${ico('ti-building-bank')} Estado de cuenta: <b>${r.ec_linea_id ? `${fmt.fechaDia(r.ec_fecha)} · doc. ${esc(r.ec_documento || '—')}` : 'Todavía no aparece'}</b></span><span>${ico('ti-scale')} Conciliación: <b>${r.conciliado ? 'Conciliada' : 'Pendiente'}</b></span></div>`;
@@ -185,15 +213,15 @@
   window.PANTALLAS['boletas-pago-proveedores'] = function (cont, modulo, extra) {
     const ctx = montar(cont, { titulo: 'Boletas de Pago a Proveedores', icono: 'ti-receipt-2', clase: 'bk-movimientos bm-solo bbp', grupo: 'Bancos · Procesos' });
     const { sb } = ctx, aviso = (t) => window.FIN.aviso(t);
-    const f = { tab: 'boletas', anio: Number(fmt.hoy().slice(0, 4)), mes: 0, sit: '', buscar: '' };
-    let cuentas = [], contables = [], provs = [], aprendidas = new Map(), lista = [], sel = null, det = null, asiento = null, reglas = null, rev = [], act = -1, avance = '', ocupado = false, editando = false, pend = null, turno = 0, verAs = false, avisosLiq = [], rep = null, abrir = Number(extra) || null;
+    const f = { tab: 'boletas', pal: 'pagos', con: 'lista', anio: Number(fmt.hoy().slice(0, 4)), mes: 0, sit: '', buscar: '' };
+    let cuentas = [], contables = [], provs = [], aprendidas = new Map(), lista = [], sel = null, det = null, asiento = null, reglas = null, rev = [], act = -1, avance = '', ocupado = false, editando = false, pend = null, turno = 0, avisosLiq = [], cx = null, revs = [], repes = [], rep = null, abrir = Number(extra) || null;
     const MESES = ['Todos', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const etqP = (p) => `${p.nombre_comercial || p.nombre_fiscal || ''} — ${p.codigo}`, provDe = (id) => provs.find((p) => p.id === id);
     const cb = (id) => cuentas.find((c) => c.id === Number(id)), simDe = (id) => ctx.moneda(cb(id)?.moneda_id)?.simbolo || 'Q';
     const enRev = () => act >= 0 && act < rev.length, r0 = () => (enRev() ? rev[act] : det);
 
     // Datos del banco, la cuenta y la moneda de la boleta en revisión.
-    const ctaDe = (r) => { const c = cb(r.cuenta_bancaria_id); if (!c) return null; const m = ctx.moneda(c.moneda_id), l = ctx.localidad(ctx.sel.loc); return { banco: ctx.banco(c.banco_id)?.nombre, numero: c.numero, nombre: c.nombre, moneda: m?.nombre, simbolo: m?.simbolo, iso: m?.iso, cambio: m?.cambio, empresa: l ? `${l.codigo} · ${l.nombre_comercial}` : '' }; };
+    const ctaDe = (r) => { const c = cb(r.cuenta_bancaria_id); if (!c) return null; const m = ctx.moneda(c.moneda_id), l = ctx.localidad(ctx.sel.loc); return { banco: ctx.banco(c.banco_id)?.nombre, numero: c.numero, nombre: c.nombre, moneda: m?.nombre, simbolo: m?.simbolo, iso: m?.iso, empresa: l ? `${l.codigo} · ${l.nombre_comercial}` : '' }; };
     async function iniciar() {
       if (!await ctx.cargarBase()) return;
       // Llega de otra pantalla con la boleta que se quiere ver.
@@ -201,14 +229,14 @@
       await empresa();
     }
     async function empresa() {
-      rev = []; act = -1; rep = null; avisosLiq = []; det = null; sel = null; asiento = null; editando = false; pend = null; f.sit = '';
+      rev = []; act = -1; rep = null; avisosLiq = []; det = null; sel = null; asiento = null; editando = false; pend = null; cx = null; revs = []; repes = []; f.sit = '';
       filtros(); ctx.pDet.innerHTML = '<p class="vacio">Cargando…</p>'; if (!ctx.sel.loc) return;
       const loc = ctx.sel.loc;
       const [cs, ct, pv, ap] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables(), window.UI.todo(sb.from('proveedores').select('id, codigo, nombre_comercial, nombre_fiscal, titular_cuenta, cuenta_bancaria, nit').eq('localidad_id', loc).order('nombre_comercial').order('id')),
-        window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id').eq('localidad_id', loc).order('cuenta'))]);
+        window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id, cuenta_id').eq('localidad_id', loc).order('cuenta'))]);
       if (loc !== ctx.sel.loc) return;
       if (ap.error) { ctx.pDet.innerHTML = `<p class="vacio">${esc(errorDe(ap.error))}</p>`; return; }
-      cuentas = cs.filter((x) => x.activo !== false); contables = ct.filter((x) => x.movimiento); provs = pv.data || []; aprendidas = new Map((ap.data || []).map((x) => [cta0(x.cuenta), x.proveedor_id]));
+      cuentas = cs.filter((x) => x.activo !== false); contables = ct.filter((x) => x.movimiento); provs = pv.data || []; aprender(ap.data);
       const { data: rg } = await sb.rpc('banco_boleta_reglas_ver', { p_loc: loc, p_cuenta_bancaria: cuentas.find((c) => c.cuenta_id)?.id || 0 }); reglas = rg || { momento: 'REGISTRAR' };
       if (ctx.admin) {
         // Facturas que se registraron en compras después de su boleta: se liquidan solas.
@@ -219,16 +247,18 @@
       const id = abrir; abrir = null; await cargar(id || undefined);
       if (!id && rev.length) await elegirRev(0);
     }
+    // Lo que se eligió antes para cada cuenta destino (o formulario de impuestos): su proveedor y su cuenta contable.
+    const llave = (s) => (/^[A-Z]{2,}/i.test(String(s || '').trim()) ? String(s).trim().toUpperCase() : cta0(s)), aprender = (xs) => { aprendidas = new Map((xs || []).map((x) => [llave(x.cuenta), x])); };
     // Documentos cargados que no se han registrado: siguen en la revisión con lo que se corrigió.
     async function traerCargas(loc) {
       const { data } = await window.UI.todo(sb.from('banco_boleta_cargas').select('*').eq('localidad_id', loc).is('boleta_id', null).order('id')); if (!data?.length) return;
       const ids = [...new Set(data.flatMap((c) => (c.datos.lineas || []).flatMap((l) => (l.facturas || []).map((x) => x.compra_id))).filter(Boolean))], cs = new Map();
       for (let i = 0; i < ids.length; i += 200) ((await sb.from('compras_saldo').select(COLS_SALDO).in('id', ids.slice(i, i + 200))).data || []).forEach((c) => cs.set(c.id, c));
       rev = data.map((c) => ({ lote: '', fecha: '', monto_total: null, cuenta_bancaria_id: null, avisos: [], lineas: [], ...c.datos, localidad_id: loc, sel: true, carga_id: c.id, ruta: c.ruta, archivo: { name: c.archivo || 'boleta', size: c.tamano, type: c.tipo }, cargada_en: c.cargada_en, cargada_por: c.usuario }));
-      rev.forEach((r) => r.lineas.forEach((l) => { l.facturas = (l.facturas || []).map((x) => { const k = cs.get(x.compra_id) || null; return { ...x, c: k, max: k ? enCuenta(k, r.cuenta_bancaria_id) : undefined }; }); }));
-      await Promise.all(rev.map(duplicada));
+      rev.forEach((r) => r.lineas.forEach((l) => { l.facturas = (l.facturas || []).map((x) => { const k = cs.get(x.compra_id) || null; return tope({ ...x, c: k }, r); }); }));
+      await Promise.all(rev.map(revisar));
     }
-    async function elegirRev(i) { act = i; sel = null; det = null; asiento = null; editando = false; pend = null; await repintar(); }
+    async function elegirRev(i) { act = i; sel = null; det = null; asiento = null; editando = false; pend = null; revs = []; if (f.pal === 'rev') f.pal = 'pagos'; await repintar(); }
     async function cargar(id) {
       const t = ++turno; let q = sb.from('banco_boletas_vista').select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`);
       const { data, error } = await window.UI.todo(q.order('fecha', { ascending: false }).order('id', { ascending: false })); if (t !== turno) return;
@@ -236,9 +266,9 @@
       lista = data || []; filtros(); await elegir(id ?? (lista.some((x) => x.id === sel) ? sel : visibles()[0]?.id ?? null));
     }
     async function elegir(id) {
-      act = -1; sel = id; editando = false; pend = null; if (!id) { det = null; asiento = null; return pintar(); }
+      act = -1; sel = id; editando = false; pend = null; cx = null; if (!id) { det = null; asiento = null; revs = []; return pintar(); }
       const t = ++turno;
-      try { const d = await leerDetalle(sb, id), a = await asientoDe(sb, d); if (t !== turno) return; det = d; asiento = a; } catch (e) { aviso(errorDe(e)); }
+      try { const [d, rv] = await Promise.all([leerDetalle(sb, id), V.leerRev(sb, id)]), a = await asientoDe(sb, d); if (t !== turno) return; det = d; asiento = a; revs = rv; cx = null; } catch (e) { aviso(errorDe(e)); }
       pintar();
     }
     const visibles = () => { const b = norm(f.buscar); return lista.filter((x) => (!f.mes || Number(x.fecha.slice(5, 7)) === f.mes) && (!f.sit || (f.sit === 'PEND' ? /^POR/.test(x.situacion) : f.sit === 'LIQ' ? x.paso !== 'ANULADA' && x.sin_liquidar > 0 : x.paso === f.sit)) && (!b || norm(`${x.lote} ${x.numero} ${x.convenio} ${x.valor} ${x.nota_folio || ''} ${x.usuario_creador || ''}`).includes(b))); };
@@ -260,63 +290,109 @@
       }
       return mejor;
     }
-    const enCuenta = (c, cu) => { const m = cb(cu)?.moneda_id; if (!m || c.moneda_id === m) return q2(c.pendiente); return ctx.moneda(m)?.iso === 'GTQ' ? q2(Number(c.pendiente) * (Number(c.tipo_cambio) || 1)) : null; };
+    // Saldo de la factura en la moneda de la cuenta: una cuenta en dólares paga facturas en quetzales al cambio de la boleta.
+    const cruzada = (c, r) => { const m = cb(r.cuenta_bancaria_id)?.moneda_id; return !!m && c.moneda_id !== m && ctx.moneda(m)?.iso !== 'GTQ'; };
+    const enCuenta = (c, r) => { const m = cb(r.cuenta_bancaria_id)?.moneda_id; if (!m || c.moneda_id === m) return q2(c.pendiente); if (ctx.moneda(m)?.iso === 'GTQ') return q2(Number(c.pendiente) * (Number(c.tipo_cambio) || 1)); return ctx.moneda(c.moneda_id)?.iso === 'GTQ' && Number(r.tipo_cambio) > 0 ? q2(Number(c.pendiente) / Number(r.tipo_cambio)) : null; };
+    const tope = (x, r) => { if (x.c) { x.max = enCuenta(x.c, r); x.fx = cruzada(x.c, r); } return x; }, topes = (r) => r.lineas.forEach((l) => l.facturas.forEach((x) => tope(x, r)));
     async function buscarFacturas(nums) {
       const out = []; for (let i = 0; i < nums.length; i += 100) { const { data } = await sb.from('compras_saldo').select(COLS_SALDO).eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVA').in('documento', nums.slice(i, i + 100)).limit(1000); out.push(...(data || [])); }
       return out;
     }
     const provDeCompra = (c) => provs.find((p) => p.id === c.proveedor_id) || provs.find((p) => c.proveedor_codigo != null && String(p.codigo) === String(c.proveedor_codigo));
     // Reparte el monto del pago entre sus facturas; lo que no se encontró en compras queda en un solo valor por registrar.
-    function repartir(l, cu) {
+    function repartir(l, r) {
       let resta = q2(l.monto); const si = l.facturas.filter((x) => x.c), no = l.facturas.filter((x) => !x.c && x.numero);
-      si.forEach((x) => { x.max = enCuenta(x.c, cu); x.abono = Math.min(x.max ?? 0, resta); resta = q2(resta - x.abono); });
+      si.forEach((x) => { tope(x, r); x.abono = Math.min(x.max ?? 0, resta); resta = q2(resta - x.abono); });
+      // En otra moneda, los centavos del tipo de cambio van a la última factura (diferencial cambiario).
+      const u = si[si.length - 1]; if (u?.fx && !no.length && resta > 0 && resta <= u.max * 0.02) { u.abono = q2(u.abono + resta); resta = 0; }
       l.facturas = [...si, ...(no.length ? [{ numero: no.map((x) => x.numero).join(', '), compra_id: null, abono: resta, c: null }] : [])];
     }
     async function reconocer(r) {
       const cs = await buscarFacturas([...new Set(r.lineas.flatMap((l) => l.numeros || []))]);
-      r.lineas.forEach((l) => {
-        const ap = provs.find((p) => p.id === aprendidas.get(cta0(l.cuenta))), pc = l.cuenta && provs.find((p) => p.cuenta_bancaria && cta0(p.cuenta_bancaria) === cta0(l.cuenta)), pn = porNombre(l.nombre), guia = ap || pc || pn;
+      const usd = ctx.moneda(cb(r.cuenta_bancaria_id)?.moneda_id)?.iso !== 'GTQ' && !!r.cuenta_bancaria_id;
+      await Promise.all(r.lineas.map(async (l) => {
+        const sab = l.cuenta ? aprendidas.get(llave(l.cuenta)) : null, ponCta = (id, via) => { if (!id || !cuentaTxt(id)) return; l.cuenta_id = id; l.ctaTxt = cuentaTxt(id); l.viaCta = via; };
+        if (l.tipo && l.tipo !== 'PAGO') {
+          l.facturas = []; if (sab?.cuenta_id && l.tipo === 'IMPUESTO') return ponCta(sab.cuenta_id, 'La que se usó antes'); if (!r.cuenta_bancaria_id) return;
+          const { data } = await sb.rpc('banco_boleta_sugerir', { p_loc: ctx.sel.loc, p_cuenta_bancaria: r.cuenta_bancaria_id, p_prov: null, p_monto: l.monto, p_tipo: l.tipo }); if (data) ponCta(data.cuenta_id, data.via); return;
+        }
+        const ap = provs.find((p) => p.id === sab?.proveedor_id), pc = l.cuenta && provs.find((p) => p.cuenta_bancaria && cta0(p.cuenta_bancaria) === cta0(l.cuenta)), pn = porNombre(l.nombre), guia = ap || pc || pn;
         l.facturas = (l.numeros || []).map((n) => { const xs = cs.filter((c) => c.documento === n), c = xs.find((x) => guia && provDeCompra(x)?.id === guia.id) || xs.sort((a, b) => b.pendiente - a.pendiente)[0] || null; return { numero: n, compra_id: c?.id || null, c, abono: 0 }; });
         // Las facturas mandan: si todas son del mismo proveedor, ese es, aunque el banco pague a la cuenta de otro nombre.
         const de = [...new Set(l.facturas.filter((x) => x.c).map((x) => provDeCompra(x.c)?.id))], pf = de.length === 1 && de[0] ? provDe(de[0]) : null, p = pf || guia;
         if (p) { l.prov = p.id; l.provTxt = etqP(p); l.via = pf ? 'Por sus facturas' : ap ? 'Por la cuenta del banco' : pc ? 'Por la cuenta del proveedor' : 'Por el nombre'; if (pf && pn?.id !== pf.id && !palabras(l.nombre).some((w) => w.length > 3 && palabras(etqP(pf)).includes(w))) l.via = 'Por sus facturas · el banco pagó a otro nombre'; }
-        repartir(l, r.cuenta_bancaria_id);
-      });
+        repartir(l, r);
+        // Pago sin facturas (anticipo al exterior, devolución): la cuenta que se usó antes o la de su última nota.
+        if (!l.facturas.length) { if (sab?.cuenta_id) ponCta(sab.cuenta_id, 'La que se usó antes'); else if (usd && l.prov) { const { data } = await sb.rpc('banco_boleta_sugerir', { p_loc: ctx.sel.loc, p_cuenta_bancaria: r.cuenta_bancaria_id, p_prov: l.prov, p_monto: l.monto, p_tipo: 'PAGO' }); if (data) ponCta(data.cuenta_id, data.via); } }
+      }));
+    }
+    // Cuenta debitada: por su número, por sus últimos dígitos (el banco oculta los demás) o por el banco cuando solo hay una.
+    const DE_BANCO = { 'G&T': /\bg y t\b|\bg t\b|continental/, INDUSTRIAL: /industrial/, BANRURAL: /rural/, BAC: /\bbac\b|america central/, AGROMERCANTIL: /agromercantil|\bbam\b/, CHN: /hipotecario|\bchn\b/ };
+    function candidatas(r) {
+      const n = String(r.cuenta_debitar || ''), isos = (c) => !r.moneda || ctx.moneda(c.moneda_id)?.iso === r.moneda, ex = n && !/[x*]/i.test(n) ? cuentas.filter((c) => cta0(c.numero) === cta0(n)) : []; if (ex.length) return { xs: ex, por: 'numero' };
+      const re = r.banco ? DE_BANCO[r.banco] || new RegExp(r.banco.toLowerCase()) : null, del = re ? cuentas.filter((c) => re.test(norm(ctx.banco(c.banco_id)?.nombre)) && isos(c)) : [];
+      if (/[x*]/i.test(n)) { const fin = n.match(/(\d+)\D*$/)?.[1] || '', xs = (del.length ? del : cuentas.filter(isos)).filter((c) => fin.length >= 3 && cta0(c.numero).endsWith(fin)); return { xs, por: 'final' }; }
+      return n ? { xs: [], por: '' } : { xs: del, por: 'banco' };
+    }
+    // Tipo de cambio de la boleta: el del documento o el que se usó en bancos ese día.
+    async function ponerCambio(r) {
+      const m = ctx.moneda(cb(r.cuenta_bancaria_id)?.moneda_id); if (!m || m.iso === 'GTQ') { r.tipo_cambio = null; r.tcDe = ''; return; } if (r.tcFijo) return;
+      if (Number(r.tipo_cambio) > 1 && !r.tcDe) { r.tcDe = 'El que dice el documento'; return; }
+      const { data } = await sb.rpc('banco_boleta_cambio', { p_loc: ctx.sel.loc, p_moneda: m.id, p_fecha: r.fecha || fmt.hoy() }); r.tipo_cambio = data?.cambio ? Number(data.cambio) : null; r.tcDe = data?.cambio ? `${data.origen === 'BANCOS' ? 'El que se usó en bancos' : 'Del catálogo de tipos de cambio'} el ${fmt.fechaDia(data.fecha)}` : '';
     }
 
     // ---------- Arrastrar y leer ----------
     async function leer(files) {
       if (ocupado || !ctx.admin) return; const xs = [...files]; ocupado = true; editando = false; pend = null; if (!enRev()) { det = null; sel = null; }
-      let n = 0; const antes = rev.length;
+      let n = 0; const antes = rev.length; repes = [];
       for (const file of xs) {
         n += 1; const paso = (t) => { avance = `${xs.length > 1 ? `Boleta ${n} de ${xs.length} · ` : ''}${t}`; const e = cont.querySelector('.bbp-av'); if (e) e.textContent = avance; }; paso(`Leyendo ${file.name}…`); if (n === 1) pintar();
-        const r = { archivo: file, lineas: [], lote: '', fecha: '', monto_total: null, cuenta_bancaria_id: null, localidad_id: ctx.sel.loc, sel: true, avisos: [] };
         const tipo = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : '');
         if (!TIPOS_OK.includes(tipo)) { aviso(`${file.name}: arrastra un PDF o una fotografía (JPG, PNG o WebP).`); continue; }
         if (file.size > 10485760) { aviso(`${file.name}: el archivo pasa de 10 MB.`); continue; }
-        if (rev.some((x) => x.archivo.name === file.name && x.archivo.size === file.size)) { aviso(`${file.name} ya está en la revisión.`); continue; }
+        // Un archivo puede traer varias boletas (varios comprobantes o procesos).
+        const base = { archivo: file, lineas: [], lote: '', fecha: '', monto_total: null, cuenta_bancaria_id: null, localidad_id: ctx.sel.loc, sel: true }, huella = await huellaDe(file); let leidas = [], fallo = '';
+        try { leidas = await window.BOLETA_LECTOR.leer(file, paso); } catch (e) { fallo = `No se pudo leer: ${e?.message || e}. Completa los datos a mano.`; }
+        for (const y of leidas.length ? leidas : [{ manual: true, avisos: [fallo || 'No se reconoció la boleta: complétala a mano con el documento a la vista.'] }]) {
+        const r = { ...base, huella, ...y, avisos: [...(y.avisos || [])] };
         try {
-          Object.assign(r, await window.BOLETA_LECTOR.leer(file, paso));
-          const c = cuentas.find((x) => cta0(x.numero) === cta0(r.cuenta_debitar)); r.cuenta_bancaria_id = c?.id || null;
-          if (!r.lineas.length) { r.manual = true; r.avisos.push('No se reconoció el detalle de la boleta: complétalo a mano con el documento a la vista.'); }
-          if (!c && r.cuenta_debitar) {
+          const { xs: cs, por } = candidatas(r), c = cs.length === 1 ? cs[0] : null; r.cuenta_bancaria_id = c?.id || null;
+          if (c && por === 'banco') r.avisos.push(`El documento no dice la cuenta que se debitó: se propone la cuenta ${c.numero}. Confírmala.`); else if (!c && !r.cuenta_debitar && leidas.length) r.avisos.push('El documento no dice la cuenta que se debitó: elígela.');
+          if (!r.lineas.length && leidas.length) { r.manual = true; r.avisos.push('No se reconoció el detalle de la boleta: complétalo a mano con el documento a la vista.'); }
+          if (await yaIngresada(r)) continue;
+          if (!c && r.cuenta_debitar && por !== 'final') {
             const { data } = await sb.from('cuentas_bancarias').select('localidad_id, numero').in('numero', [r.cuenta_debitar, cta0(r.cuenta_debitar)]).limit(5);
             const o = (data || []).map((x) => ctx.localidad(x.localidad_id)).filter(Boolean)[0]; if (o) r.otra = o.id;
             r.avisos.push(o ? `La cuenta ${r.cuenta_debitar} es de ${o.codigo} · ${o.nombre_comercial}.` : `La cuenta ${r.cuenta_debitar} no está en las cuentas bancarias de la empresa.`);
-          }
+          } else if (!c && por === 'final') r.avisos.push(`No se identificó una sola cuenta que termine como ${r.cuenta_debitar}: elígela.`);
+          await ponerCambio(r);
           const iso = ctx.moneda(c?.moneda_id)?.iso; if (r.moneda && iso && r.moneda !== iso) r.avisos.push(`El documento está en ${r.moneda} y la cuenta en ${iso}: revisa la cuenta.`);
           paso('Buscando los proveedores y sus facturas…'); await reconocer(r);
-        } catch (e) { r.manual = true; r.avisos.push(`No se pudo leer: ${e?.message || e}. Completa los datos a mano.`); }
-        await duplicada(r);
-        if (!r.ya && !r.otra) { paso('Guardando el documento…'); await guardarCarga(r); }
+        } catch (e) { r.avisos.push(`No se pudo completar la lectura: ${errorDe(e)}. Revisa los datos.`); }
+        await revisar(r);
+        if (!r.ya && !r.otra) { paso('Guardando el documento…'); if (await guardarCarga(r) === 'YA') continue; }
         rev.push(r); act = rev.length - 1;
+        }
       }
       ocupado = false; avance = '';
-      if (rev.length === antes) { if (!enRev()) return elegir(visibles()[0]?.id ?? null); } else { const k = rev.findIndex((r, i) => i >= antes && !r.ya && estadoRev(r)[0] !== 'ok'); act = k >= 0 ? k : antes; sel = null; det = null; }
+      if (repes.length) aviso(`${repes.length === 1 ? 'El documento ya estaba ingresado: no se procesó' : `${repes.length} documentos ya estaban ingresados: no se procesaron`} de nuevo.`);
+      // Si nada es nuevo, se muestra la boleta que ya estaba.
+      if (rev.length === antes) { const y = repes.find((x) => x.boleta), k = repes.find((x) => x.carga); if (y) return abrirIngresada(y.boleta); const i = k ? rev.findIndex((r) => r.carga_id === k.carga.id) : -1; if (i >= 0) return elegirRev(i); if (!enRev()) return elegir(visibles()[0]?.id ?? null); } else { const k = rev.findIndex((r, i) => i >= antes && !r.ya && estadoRev(r)[0] !== 'ok'); act = k >= 0 ? k : antes; sel = null; det = null; }
       await verAsiento(); pintar();
     }
+    // Huella del archivo: reconoce el mismo documento aunque tenga otro nombre.
+    const huellaDe = async (file) => { try { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join(''); } catch { return null; } };
+    const consultar = async (r) => (await sb.rpc('banco_boleta_ingresada', { p: { localidad_id: ctx.sel.loc, id: r.id, carga_id: r.carga_id, cuenta_bancaria_id: r.cuenta_bancaria_id, lote: r.lote, huella: r.id ? null : r.huella, facturas: r.lineas.flatMap((l) => (l.operada === false || !l.prov ? [] : (l.facturas || []).filter((x) => x.numero && q2(x.abono) > 0).map((x) => ({ numero: x.numero, proveedor_id: l.prov })))) } })).data || {};
+    // Un documento que ya se ingresó no se procesa: queda en la lista de avisos con su boleta.
+    async function yaIngresada(r) {
+      const x = await consultar(r), igual = rev.find((y) => y.lote && y.lote === r.lote && y.cuenta_bancaria_id === r.cuenta_bancaria_id && (r.cuenta_bancaria_id || y.huella === r.huella));
+      if (!x.boleta && !x.carga && !igual) return false;
+      repes.push({ archivo: r.archivo.name, lote: r.lote, boleta: x.boleta, carga: x.boleta ? null : x.carga || { id: igual.carga_id, lote: igual.lote, archivo: igual.archivo.name, usuario: igual.cargada_por, en: igual.cargada_en } }); return true;
+    }
+    async function abrirIngresada(b) { f.tab = 'boletas'; f.mes = 0; f.sit = ''; f.buscar = ''; const a = Number(String(b.fecha).slice(0, 4)); if (a !== f.anio || !lista.some((x) => x.id === b.id)) { f.anio = a; act = -1; return cargar(b.id); } filtros(); return elegir(b.id); }
+    const repesHtml = () => (!repes.length ? '' : `<div class="bbp-repes" role="status"><b>${ico('ti-copy-off')} ${repes.length === 1 ? `El documento ${esc(repes[0].archivo)} ya fue ingresado` : `${repes.length} documentos ya fueron ingresados`}: no se ${repes.length === 1 ? 'procesó' : 'procesaron'} de nuevo</b><ul>${repes.map((x, i) => `<li>${repes.length > 1 ? `<span>${esc(x.archivo)}</span> ` : ''}<small>${x.boleta ? `Boleta ${x.boleta.numero} · lote ${esc(x.boleta.lote)} · ${esc(simDe(x.boleta.cuenta_bancaria_id))} ${m2(x.boleta.valor)} · registrada el ${fmt.fechaHora(x.boleta.en)} por ${esc(x.boleta.usuario || '')}` : `Lote ${esc(x.carga.lote || '—')} · cargado${x.carga.en ? ` el ${fmt.fechaHora(x.carga.en)} por ${esc(x.carga.usuario || '')}` : ''}, pendiente de registrar`}</small> <button type="button" class="rp-enlace" data-repe="${i}">${ico('ti-eye')} Ver ${x.boleta ? 'la boleta' : 'la revisión'}</button></li>`).join('')}</ul><button type="button" class="icono-boton" data-a="repes-x" aria-label="Cerrar el aviso">${ico('ti-x')}</button></div>`);
     // Paso 1: el documento y lo que se leyó de él quedan guardados aunque se cierre la pantalla.
-    const datosDe = (r) => ({ empresa: r.empresa, convenio: r.convenio, tipo_convenio: r.tipo_convenio, usuario_creador: r.usuario_creador, cuenta_debitar: r.cuenta_debitar, cuenta_bancaria_id: r.cuenta_bancaria_id, lote: r.lote, fecha: r.fecha || null, fecha_creacion: r.fecha_creacion, fecha_aplicacion: r.fecha_aplicacion, operaciones: r.operaciones, moneda: r.moneda,
+    const datosDe = (r) => ({ banco: r.banco, huella: r.huella, banco_documento: r.banco_documento, tipo_cambio: r.tipo_cambio, tcDe: r.tcDe, tcFijo: r.tcFijo, nota_enlazar_id: r.nota_enlazar_id, nota_nueva: r.nota_nueva, notaKey: r.notaKey, empresa: r.empresa, convenio: r.convenio, tipo_convenio: r.tipo_convenio, usuario_creador: r.usuario_creador, cuenta_debitar: r.cuenta_debitar, cuenta_bancaria_id: r.cuenta_bancaria_id, lote: r.lote, fecha: r.fecha || null, fecha_creacion: r.fecha_creacion, fecha_aplicacion: r.fecha_aplicacion, operaciones: r.operaciones, moneda: r.moneda,
       monto_total: r.monto_total, observaciones: r.observaciones, manual: r.manual, ocr: r.ocr, avisos: r.avisos, lineas: r.lineas.map((l) => ({ ...l, facturas: l.facturas.map((x) => ({ numero: x.numero, compra_id: x.compra_id, abono: q2(x.abono) })) })) });
     async function subirArchivo(r) {
       const loc = ctx.localidad(ctx.sel.loc), lim = r.archivo.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').slice(-80), ruta = `${loc.organizacion_id}/${loc.id}/${Date.now()}-${Math.floor(Math.random() * 1e4)}-${lim}`;
@@ -325,9 +401,9 @@
     async function guardarCarga(r) {
       let ruta = null;
       try {
-        ruta = await subirArchivo(r); const { data, error } = await sb.rpc('banco_boleta_cargar', { p: { localidad_id: ctx.sel.loc, ruta, archivo: r.archivo.name, tipo: r.archivo.type || 'application/pdf', tamano: r.archivo.size, datos: datosDe(r) } }); if (error) throw error;
+        ruta = await subirArchivo(r); const { data, error } = await sb.rpc('banco_boleta_cargar', { p: { localidad_id: ctx.sel.loc, ruta, archivo: r.archivo.name, tipo: r.archivo.type || 'application/pdf', tamano: r.archivo.size, huella: r.huella, datos: datosDe(r) } }); if (error) throw error;
         Object.assign(r, { ruta, carga_id: data.id, cargada_en: data.cargada_en, cargada_por: data.usuario });
-      } catch (e) { if (ruta) await sb.storage.from(BUCKET).remove([ruta]); r.avisos.push(`El documento no se pudo guardar todavía (${errorDe(e)}): se guarda al registrar la boleta.`); }
+      } catch (e) { if (ruta) await sb.storage.from(BUCKET).remove([ruta]); if (/ya fue ingresado|ya está cargado/.test(e?.message || '') && await yaIngresada(r)) return 'YA'; r.avisos.push(`El documento no se pudo guardar todavía (${errorDe(e)}): se guarda al registrar la boleta.`); }
     }
     // Lo que se corrige en la revisión se guarda en orden, sin detener a quien escribe.
     const anotar = (r) => { if (r?.carga_id) r.cola = (r.cola || Promise.resolve()).then(() => sb.rpc('banco_boleta_cargar', { p: { id: r.carga_id, datos: datosDe(r) } })).then(() => {}, () => {}); };
@@ -335,28 +411,45 @@
       for (const r of xs) { if (!r.carga_id) continue; await r.cola; const { data, error } = await sb.rpc('banco_boleta_descartar', { p_carga: r.carga_id }); if (error) { aviso(errorDe(error)); return false; } if (data) await sb.storage.from(BUCKET).remove([data]); }
       rev = rev.filter((r) => !xs.includes(r)); return true;
     }
-    async function duplicada(r) {
-      r.ya = null; if (!r.lote || !r.cuenta_bancaria_id) return;
-      const { data } = await sb.from('banco_boletas').select('id, numero').eq('cuenta_bancaria_id', r.cuenta_bancaria_id).eq('estado', 'REGISTRADA').ilike('lote', String(r.lote).replace(/[%_\\]/g, '\\$&')).limit(1); if (data?.[0] && data[0].id !== r.id) r.ya = data[0].numero;
+    // Lote ya registrado, facturas que ya se pagaron en otra boleta y nota de débito que podría ser este mismo pago.
+    async function revisar(r) {
+      const x = await consultar(r); r.ya = x.boleta?.numero || null; r.yaB = x.boleta || null;
+      r.lineas.forEach((l) => l.facturas.forEach((y) => { const ns = String(y.numero || '').split(/\s*,\s*/); y.rep = (x.facturas || []).find((z) => z.proveedor_id === l.prov && ns.includes(z.numero)) || null; }));
+      const valor = operado(r), cs = r.cuenta_bancaria_id ? [Number(r.cuenta_bancaria_id)] : candidatas(r).xs.map((c) => c.id), k = `${cs.join('-')}|${valor}|${r.fecha}`; if (r.nota_folio || !valor || !r.fecha || !cs.length) { r.notas = []; return; }
+      if (r.notaKey && r.notaKey !== k) { r.nota_enlazar_id = null; r.nota_nueva = false; } const nueva = r.notaKey !== k; r.notaKey = k;
+      const { data } = await sb.rpc('banco_boleta_notas', { p_loc: ctx.sel.loc, p_cuentas: cs, p_valor: valor, p_fecha: r.fecha }); r.notas = data || [];
+      const dn = (s) => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^0+/, ''), mio = [r.lote, r.banco_documento].map(dn).filter(Boolean), igual = r.notas.find((n) => mio.includes(dn(n.numero_documento)));
+      if (nueva && igual) r.nota_enlazar_id = igual.id; if (r.nota_enlazar_id && !r.notas.some((n) => n.id === r.nota_enlazar_id)) r.nota_enlazar_id = null;
+      if (!r.cuenta_bancaria_id && r.notas.length && new Set(r.notas.map((n) => n.cuenta_bancaria_id)).size === 1) { r.cuenta_bancaria_id = r.notas[0].cuenta_bancaria_id; r.avisos = (r.avisos || []).filter((t) => !/elígela/.test(t)); r.avisos.push(`Se propone la cuenta ${cb(r.cuenta_bancaria_id)?.numero} porque ahí está la nota del mismo valor. Confírmala.`); r.notaKey = `${r.cuenta_bancaria_id}|${valor}|${r.fecha}`; await ponerCambio(r); topes(r); }
     }
+    const notaHtml = (r) => { const n = (r.notas || []).find((x) => x.id === r.nota_enlazar_id) || r.notas?.[0]; if (!n || r.ya) return ''; const b = (a, t, c = 'secundario-sm') => `<button type="button" class="boton ${c}" data-a="${a}">${t}</button>`;
+      return r.nota_enlazar_id ? `<p class="cg-aviso cg-info">${ico('ti-link')} <span>${esc(notaTxt(n))} <b>Es este pago: se enlaza y no se duplica.</b></span> ${b('nota-no', 'Es otro pago')}</p>` : r.nota_nueva ? `<p class="cg-aviso cg-info">${ico('ti-info-circle')} <span>${esc(notaTxt(n))} Indicaste que es otro pago: se creará una nota nueva.</span> ${b('nota-si', 'Es el mismo')}</p>` : `<p class="cg-aviso">${ico('ti-alert-triangle')} <span>${esc(notaTxt(n))} ¿Es este mismo pago?</span> ${b('nota-si', 'Sí, enlazar', 'primario-sm')} ${b('nota-no', 'Es otro pago')}</p>`; };
     const suma = (r) => q2(r.lineas.reduce((t, l) => t + Number(l.monto || 0), 0)), operado = (r) => q2(r.lineas.filter((l) => l.operada).reduce((t, l) => t + Number(l.monto || 0), 0));
     const cuadraTotal = (r) => r.monto_total > 0 && [suma(r), operado(r)].includes(q2(r.monto_total));
     function impide(r) {
       if (r.ya) return `El lote ya está registrado (boleta ${r.ya}).`; if (r.otra) return 'La boleta pertenece a otra empresa.';
       if (rev.some((x) => x !== r && rev.indexOf(x) < rev.indexOf(r) && x.lote && x.lote === r.lote && x.cuenta_bancaria_id === r.cuenta_bancaria_id)) return 'El mismo lote está repetido en la revisión.';
       if (!r.cuenta_bancaria_id) return 'Elige la cuenta que se debitó.'; if (!r.lote) return 'Escribe el número de lote.'; if (!r.fecha) return 'Escribe la fecha de aplicación.'; if (!r.lineas.length) return 'Agrega los pagos de la boleta.';
-      if (!cuadraTotal(r)) return `El detalle suma ${m2(suma(r))} y la boleta ${m2(r.monto_total)}.`; return null;
+      if (!cuadraTotal(r)) return `El detalle suma ${m2(suma(r))} y la boleta ${m2(r.monto_total)}.`;
+      if (ctx.moneda(cb(r.cuenta_bancaria_id)?.moneda_id)?.iso !== 'GTQ' && !(Number(r.tipo_cambio) > 0)) return 'Escribe el tipo de cambio de la boleta.';
+      if (r.notas?.length && !r.nota_enlazar_id && !r.nota_nueva) return 'Indica si la nota de débito que ya está en bancos es este mismo pago.'; return null;
     }
     function estadoRev(r) {
-      if (r.ya) return ['gr', 'Ya registrada']; if (impide(r)) return ['rj', 'Por completar'];
+      if (r.ya) return ['gr', 'Ya ingresada']; if (impide(r)) return ['rj', 'Por completar']; if (r.nota_enlazar_id) return ['ok', 'Se enlaza con su nota'];
       const xs = r.lineas.map(falla); return xs.some((x) => x === 'prov' || x === 'suma') ? ['rj', 'Revisar pagos'] : xs.includes('reg') ? ['amb', 'Facturas por registrar'] : ['ok', 'Lista para registrar'];
     }
     async function verAsiento() { const r = r0(), t = ++turno; const a = r ? await asientoDe(sb, r) : null; if (t === turno || r === r0()) asiento = a; }
 
-    const carga = (r) => ({ id: r.id || null, localidad_id: ctx.sel.loc, cuenta_bancaria_id: Number(r.cuenta_bancaria_id), lote: r.lote, empresa: r.empresa, convenio: r.convenio, tipo_convenio: r.tipo_convenio, usuario_creador: r.usuario_creador, cuenta_debitar: r.cuenta_debitar, fecha: r.fecha,
+    const carga = (r) => ({ id: r.id || null, huella: r.huella, banco_documento: r.banco_documento, tipo_cambio: Number(r.tipo_cambio) || null, nota_enlazar_id: r.nota_enlazar_id || null, nota_nueva: !!r.nota_nueva, localidad_id: ctx.sel.loc, cuenta_bancaria_id: Number(r.cuenta_bancaria_id), lote: r.lote, empresa: r.empresa, convenio: r.convenio, tipo_convenio: r.tipo_convenio, usuario_creador: r.usuario_creador, cuenta_debitar: r.cuenta_debitar, fecha: r.fecha,
       fecha_creacion: r.fecha_creacion, fecha_aplicacion: r.fecha_aplicacion, operaciones: r.operaciones, monto_total: q2(r.monto_total), observaciones: r.observaciones,
-      lineas: r.lineas.map((l) => ({ cuenta: l.cuenta, identificador: l.identificador, nombre: l.nombre, descripcion: l.descripcion, estatus: l.estatus, monto: q2(l.monto), operada: l.operada, num_facturas: l.num_facturas, proveedor_id: l.prov || null,
+      lineas: r.lineas.map((l) => ({ cuenta: l.cuenta, identificador: l.identificador, nombre: l.nombre, descripcion: l.descripcion, estatus: l.estatus, monto: q2(l.monto), operada: l.operada, num_facturas: l.num_facturas, proveedor_id: l.prov || null, tipo: l.tipo || 'PAGO', cuenta_id: l.cuenta_id || null,
         facturas: l.facturas.filter((x) => q2(x.abono) > 0).map((x) => ({ numero: x.numero, compra_id: x.compra_id, abono: q2(x.abono) })) })) });
+    // Guarda la boleta; si una factura ya se pagó en otra boleta, pregunta antes de seguir.
+    async function guardarBoleta(p) {
+      const x = await sb.rpc('banco_boleta_guardar', { p }); if (!x.error || !/ya se pagaron en otra boleta/.test(x.error.message)) return x;
+      if (!window.confirm(`Lote ${p.lote}. ${x.error.message}\n\n¿Registrarla de todos modos? Hazlo solo si es otro abono a la misma factura.`)) return { error: { message: 'No se registró: revisa las facturas repetidas.' } };
+      return sb.rpc('banco_boleta_guardar', { p: { ...p, confirmar_repetidas: true } });
+    }
     async function registrar() {
       const xs = rev.filter((r) => r.sel && !impide(r)); if (!xs.length) return aviso('Marca al menos una boleta completa.');
       ocupado = true; pintar(); const errores = [], avisos = []; let ok = 0, conta = 0, ult = null;
@@ -364,84 +457,87 @@
         let ruta = null;
         try {
           await r.cola; const tipo = r.archivo.type || 'application/pdf'; if (!r.ruta) ruta = await subirArchivo(r);
-          const { data, error } = await sb.rpc('banco_boleta_guardar', { p: { ...carga(r), ruta: r.ruta || ruta, archivo: r.archivo.name, tipo, tamano: r.archivo.size } }); if (error) throw error;
+          const { data, error } = await guardarBoleta({ ...carga(r), ruta: r.ruta || ruta, archivo: r.archivo.name, tipo, tamano: r.archivo.size }); if (error) throw error;
           ok += 1; ult = data.id; r.hecha = true; if (data.contable) conta += 1; else if (data.aviso) avisos.push(`Lote ${r.lote}: ${data.aviso}`);
         } catch (e) { if (ruta) await sb.storage.from(BUCKET).remove([ruta]); errores.push(`Lote ${r.lote}: ${errorDe(e)}`); }
       }
       rev = rev.filter((r) => !r.hecha); act = rev.length ? 0 : -1; ocupado = false; marcas.t = 0; rep = null;
       aviso(`Se registraron ${ok} boleta(s)${conta ? `, ${conta} contabilizada(s)` : ''}.${errores.length ? ` No se pudo: ${errores.join(' · ')}` : ''}${avisos.length ? ` Por contabilizar · ${avisos.join(' · ')}` : ''}`);
-      const { data: ap } = await window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id').eq('localidad_id', ctx.sel.loc).order('cuenta')); aprendidas = new Map((ap || []).map((x) => [cta0(x.cuenta), x.proveedor_id]));
+      const { data: ap } = await window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id, cuenta_id').eq('localidad_id', ctx.sel.loc).order('cuenta')); aprender(ap);
       if (errores.length) { await cargar(ult || undefined); return elegirRev(0); }
       if (ult) { const d = xs.find((x) => x.hecha)?.fecha; if (d) f.anio = Number(d.slice(0, 4)); f.mes = 0; f.sit = ''; f.buscar = ''; } await cargar(ult);
     }
 
     // ---------- Vista ----------
-    const zona = () => (!ctx.admin ? '' : `<label class="cg-drop ${ocupado ? 'ocupado' : ''}">${ico(ocupado ? 'ti-loader-2' : 'ti-cloud-upload')}<span><b>Arrastra aquí una o varias boletas de pago</b><small class="bbp-av">${esc(avance || 'PDF del banco o fotografía, hasta 10 MB cada una. Se leen el lote, los proveedores y sus facturas.')}</small></span><span class="boton secundario-sm">${ico('ti-paperclip')} Elegir archivos</span><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" data-archivos hidden></label>`);
+    const zona = () => (!ctx.admin ? '' : `<label class="cg-drop ${ocupado ? 'ocupado' : ''}">${ico(ocupado ? 'ti-loader-2' : 'ti-cloud-upload')}<span><b>Arrastra aquí las boletas</b><small class="bbp-av">${esc(avance || 'PDF o fotografía de cualquier banco, Q o $')}</small></span><span class="boton secundario-sm">${ico('ti-paperclip')} Elegir archivos</span><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" data-archivos hidden></label>`);
     const pendientes = (l, i) => (!pend || pend.i !== i ? '' : `<div class="bbp-pend">${pend.xs == null ? 'Buscando…' : pend.xs.length ? pend.xs.map((c) => `<label><input type="checkbox" data-pend="${c.id}" ${l.facturas.some((x) => x.compra_id === c.id) ? 'checked' : ''}> <span class="notranslate">${esc(docTxt(c))}</span> <small>${fmt.fechaDia(c.fecha_documento)}</small> <b>${m2(c.pendiente)}</b></label>`).join('') : 'El proveedor no tiene facturas pendientes.'}</div>`);
     function ficha(r, ed) {
       const imp = enRev() || editando ? impide(r) : null, contada = !!r.nota_folio, puede = ctx.admin && !enRev() && r.estado === 'REGISTRADA';
       if (enRev()) r.cta = ctaDe(r); else if (editando) r.cta = ctaDe(r) || r.cta;
-      const b1 = (a, i, t, cls = 'secundario-sm') => `<button type="button" class="boton ${cls}" data-a="${a}">${ico(i)} ${t}</button>`, acc = {};
+      const b1 = (a, i, t, cls = 'secundario-sm') => `<button type="button" class="boton ${cls}" data-a="${a}">${ico(i)} ${t}</button>`, acc = [];
       if (puede && !editando) {
-        if (!r.verificada_en) acc.VERIFICADA = b1('verificar', 'ti-eye-check', 'Verificar', contada ? 'secundario-sm' : 'primario-sm');
-        if (!contada) acc.CONTABILIZADA = b1('contabilizar', 'ti-book-2', 'Contabilizar', r.verificada_en ? 'primario-sm' : 'secundario-sm');
-        if (r.sin_liquidar && !r.cerrada_en) acc.APLICADA = b1('liquidar', 'ti-file-dollar', 'Liquidar');
-        if (r.cerrada_en) acc.CERRADA = b1('reabrir', 'ti-lock-open', 'Reabrir'); else if (r.aplicada_en) acc.CERRADA = b1('cerrar-b', 'ti-lock', 'Cerrar', 'primario-sm');
+        if (!r.verificada_en) acc.push(b1('verificar', 'ti-eye-check', 'Verificar', contada ? 'secundario-sm' : 'primario-sm'));
+        if (!contada) acc.push(b1('contabilizar', 'ti-book-2', revs.length ? 'Volver a aplicar' : 'Contabilizar', r.verificada_en ? 'primario-sm' : 'secundario-sm'));
+        if (r.sin_liquidar && !r.cerrada_en) acc.push(b1('liquidar', 'ti-file-dollar', 'Liquidar'));
+        if (r.cerrada_en) acc.push(b1('reabrir', 'ti-lock-open', 'Reabrir')); else if (r.aplicada_en) acc.push(b1('cerrar-b', 'ti-lock', 'Cerrar', 'primario-sm'));
+        if (contada) acc.push(b1('reversar', 'ti-arrow-back-up', 'Reversar', 'secundario-sm rp-peligro'));
       }
       const opc = ed ? { cuentas: `<option value="">Elige la cuenta</option>${cuentas.map((x) => `<option value="${x.id}" ${x.id === Number(r.cuenta_bancaria_id) ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(x))}</option>`).join('')}` } : null;
-      const dif = r.operaciones && r.lineas.length && Number(r.operaciones) !== r.lineas.length && Number(r.operaciones) !== r.lineas.length + 1 ? `El encabezado del banco dice ${r.operaciones} operaciones y el detalle trae ${r.lineas.length}.` : '';
+      const nl = r.lineas.filter((l) => l.tipo !== 'COMISION').length, dif = r.operaciones && nl && Number(r.operaciones) !== nl && Number(r.operaciones) !== nl + 1 ? `El encabezado del banco dice ${r.operaciones} operaciones y el detalle trae ${nl}.` : '';
       return `<header class="bbp-fc"><div><h3>${enRev() ? 'Revisión de la boleta' : `Boleta ${r.numero}`} · lote <span class="notranslate">${esc(r.lote || '—')}</span></h3>
           <small>${enRev() ? esc(r.archivo.name) : esc(r.archivo || '')}</small></div>${enRev() ? `<span class="bec-chip ${estadoRev(r)[0]}">${estadoRev(r)[1]}</span>` : chipPaso(r.paso, r.sin_liquidar)}<span class="bec-esp"></span>
-          ${r.ruta || r.archivo instanceof File ? `<button type="button" class="boton secundario-sm" data-a="ver">${ico('ti-file-search')} Ver documento</button>` : ''}
+          ${r.ruta || r.archivo instanceof File ? `<button type="button" class="boton secundario-sm" data-a="ver">${ico('ti-file-search')} Ver documento</button>` : ''}${acc.join('')}
           ${editando ? `<button type="button" class="boton secundario-sm" data-a="cancelar">Cancelar</button><button type="button" class="boton primario-sm" data-a="guardar" ${imp || ocupado ? 'disabled' : ''}>${ico('ti-device-floppy')} Guardar</button>`
           : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button><button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}</header>
-        ${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${[...(r.avisos || []), imp, enRev() ? dif : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
+        ${repesHtml()}${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${r.ya && enRev() ? `<p class="cg-aviso">${ico('ti-copy-off')} <span>Este documento ya fue ingresado en la boleta ${r.ya}: no se registra otra vez.</span> <button type="button" class="boton secundario-sm" data-a="ver-ya">Ver la boleta</button></p>` : ''}${enRev() || editando ? notaHtml(r) : ''}${[...(r.avisos || []), r.ya || /mismo pago/.test(imp || '') ? '' : imp, enRev() ? dif : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
         ${r.estado === 'ANULADA' ? `<p class="cg-aviso">Anulada: ${esc(r.motivo_anulacion)}</p>` : ''}
-        ${encabezado(r, opc)}${pasosHtml(enRev() ? { cargada_en: r.cargada_en, cargada_por: r.cargada_por, lineas: r.lineas } : r, acc)}${tablaLineas(r, ed, pendientes)}${ed && r.manual ? `<button type="button" class="boton secundario-sm bbp-mas" data-a="lin-mas">${ico('ti-plus')} Agregar pago</button>` : ''}
-        ${enRev() || editando ? '' : lazos(r)}`;
+        ${encabezado(r, opc)}${pasosHtml(enRev() ? { cargada_en: r.cargada_en, cargada_por: r.cargada_por, lineas: r.lineas } : r)}${V.barra(r, f.pal, revs.length)}
+        <div class="bbp-pc">${paletaHtml(r, f.pal, { a: asiento, cx, revs, ed, extra: pendientes })}${ed && r.manual && f.pal === 'pagos' ? `<button type="button" class="boton secundario-sm bbp-mas" data-a="lin-mas">${ico('ti-plus')} Agregar pago</button>` : ''}</div>`;
     }
     function listaHtml() {
       let cab = '';
       if (rev.length && (!f.sit || f.sit === 'CARGADA')) {
         const n = rev.filter((r) => r.sel && !impide(r)), sims = new Set(n.map((r) => simDe(r.cuenta_bancaria_id)));
-        cab = `<div class="bbp-lc"><b>${ico('ti-cloud-upload')} Cargadas por registrar · ${rev.length}</b><button type="button" class="boton secundario-sm" data-a="descartar" ${ocupado ? 'disabled' : ''}>Descartar</button></div>
-          <ul class="bbp-ul">${rev.map((r, i) => { const [c, t] = estadoRev(r); return `<li class="${i === act ? 'act' : ''}"><input type="checkbox" data-rs="${i}" ${r.sel && !impide(r) ? 'checked' : ''} ${impide(r) ? 'disabled' : ''} aria-label="Registrar esta boleta"><button type="button" data-ri="${i}"><b>Lote ${esc(r.lote || '—')}</b><em>${esc(simDe(r.cuenta_bancaria_id))} ${m2(r.monto_total)}</em><small>${esc(r.archivo.name)}${r.cargada_en ? `<br>${fmt.fechaHora(r.cargada_en)} · ${esc(r.cargada_por || '')}` : ''}</small><span class="bec-chip ${c}">${t}</span></button><button type="button" class="icono-boton" data-rq="${i}" title="Quitar de la revisión" aria-label="Quitar de la revisión">${ico('ti-x')}</button></li>`; }).join('')}</ul>
+        cab = `<div class="bbp-lc"><b>${ico('ti-cloud-upload')} Por registrar · ${rev.length}</b><span class="bbp-pgr" data-pager="cargas"></span><button type="button" class="boton secundario-sm" data-a="descartar" ${ocupado ? 'disabled' : ''}>Descartar</button></div>
+          <div class="bbp-lcaja" data-pag="cargas" data-fila="li"><ul class="bbp-ul">${rev.map((r, i) => { const [c, t] = estadoRev(r); return `<li class="${i === act ? 'act' : ''}" data-id="${i}"><input type="checkbox" data-rs="${i}" ${r.sel && !impide(r) ? 'checked' : ''} ${impide(r) ? 'disabled' : ''} aria-label="Registrar esta boleta"><button type="button" data-ri="${i}"><b>Lote ${esc(r.lote || '—')}</b><em>${esc(simDe(r.cuenta_bancaria_id))} ${m2(r.monto_total)}</em><small>${esc(r.archivo.name)}${r.cargada_en ? `<br>${fmt.fechaHora(r.cargada_en)} · ${esc(r.cargada_por || '')}` : ''}</small><span class="bec-chip ${c}">${t}</span></button><button type="button" class="icono-boton" data-rq="${i}" title="Quitar de la revisión" aria-label="Quitar de la revisión">${ico('ti-x')}</button></li>`; }).join('')}</ul></div>
           <button type="button" class="boton primario bbp-reg" data-a="registrar" ${n.length && !ocupado ? '' : 'disabled'}>${ico('ti-check')} Registrar ${n.length} boleta(s)${sims.size === 1 ? ` · ${esc([...sims][0])} ${m2(n.reduce((t, r) => t + operado(r), 0))}` : ''}</button>`;
       }
       const xs = visibles();
       const tot = new Map(); xs.filter((x) => x.estado !== 'ANULADA').forEach((x) => { const k = simDe(x.cuenta_bancaria_id); tot.set(k, (tot.get(k) || 0) + Number(x.valor)); });
       if (f.sit === 'CARGADA') return cab || '<p class="vacio">No hay boletas cargadas por registrar.</p>';
-      return `${cab}<div class="bbp-lc"><b>${xs.length} boleta${xs.length === 1 ? '' : 's'} registrada${xs.length === 1 ? '' : 's'}</b><em>${[...tot].map(([k, v]) => `${esc(k)} ${m2(v)}`).join(' · ')}</em></div>
-        <ul class="bbp-ul">${xs.map((x) => `<li class="${x.id === sel ? 'act' : ''}"><button type="button" data-b="${x.id}"><b>Lote ${esc(x.lote)}</b><em>${esc(simDe(x.cuenta_bancaria_id))} ${m2(x.valor)}</em><small>${fmt.fechaDia(x.fecha)} · ${esc(ctx.nombreCuentaBancaria(cb(x.cuenta_bancaria_id)))}<br>${fmt.fechaHora(x.cargada_en || x.creado_en)} · ${esc(x.cargada_por || x.usuario || '')}</small>${chipPaso(x.paso, x.sin_liquidar)}</button></li>`).join('') || '<li class="vacio">No hay boletas con esos filtros.</li>'}</ul>`;
+      return `${cab}<div class="bbp-lc"><b>${xs.length} boleta${xs.length === 1 ? '' : 's'} registrada${xs.length === 1 ? '' : 's'}</b><em>${[...tot].map(([k, v]) => `${esc(k)} ${m2(v)}`).join(' · ')}</em></div><span class="bbp-pgr" data-pager="lista"></span>
+        <div class="bbp-lcaja" data-pag="lista" data-fila="li"><ul class="bbp-ul">${xs.map((x) => `<li class="${x.id === sel ? 'act' : ''}" data-id="${x.id}"><button type="button" data-b="${x.id}"><b>Lote ${esc(x.lote)}</b><em>${esc(simDe(x.cuenta_bancaria_id))} ${m2(x.valor)}</em><small>${fmt.fechaDia(x.fecha)} · ${esc(ctx.nombreCuentaBancaria(cb(x.cuenta_bancaria_id)))}<br>${fmt.fechaHora(x.cargada_en || x.creado_en)} · ${esc(x.cargada_por || x.usuario || '')}</small>${chipPaso(x.paso, x.sin_liquidar)}</button></li>`).join('') || '<li class="vacio">No hay boletas con esos filtros.</li>'}</ul></div>`;
     }
     const cuentaTxt = (id) => { const c = contables.find((x) => x.id === id); return c ? `${c.nombre} — ${c.codigo}` : ''; };
     function vistaConta() {
       const r = enRev() ? null : det, por = lista.filter((x) => /^POR/.test(x.situacion)), M = [['REGISTRAR', 'Al registrar la boleta', 'Se crea la nota de débito y su partida, y se liquidan las facturas, en cuanto la boleta queda completa.'], ['CUADRAR', 'Al cuadrar con el estado de cuenta', 'Espera a que el débito aparezca en el estado de cuenta del banco.'], ['MANUAL', 'Solo cuando lo pida', 'Se contabiliza con el botón de esta pestaña.']];
       const campo = (k, t, a) => `<label class="campo"><span>${t}</span><input list="bbp-ctas" data-rg="${k}" value="${esc(cuentaTxt(reglas?.[k]))}" placeholder="${esc(a)}" ${ctx.admin ? '' : 'disabled'} autocomplete="off"></label>`;
-      return `<div class="bbp-cuerpo"><aside class="bbp-izq"><form class="bbp-rg"><h4>${ico('ti-settings-automation')} Reglas de la empresa</h4>
+      const sub = `<div class="bbp-pal"><div class="rp-pestanas" role="tablist">${[['lista', 'ti-book-2', 'Boletas y su partida'], ['reglas', 'ti-settings-automation', 'Reglas de la empresa']].map(([k, i, t]) => `<button type="button" role="tab" data-con="${k}" class="${f.con === k ? 'activa' : ''}" aria-selected="${f.con === k}">${ico(i)} ${t}</button>`).join('')}</div><span class="bbp-pgr" data-pager="conta"></span>${f.con === 'lista' && ctx.admin && por.length ? `<button type="button" class="boton primario-sm" data-a="conta-todas" ${ocupado ? 'disabled' : ''}>${ico('ti-checks')} Contabilizar ${por.length} pendiente(s)</button>` : ''}</div>`;
+      if (f.con === 'reglas') return `${sub}<div class="bbp-pc"><form class="bbp-rg"><section><h4>${ico('ti-clock-play')} Cuándo se contabiliza</h4>
           ${M.map(([k, t, a]) => `<label class="bbp-rd"><input type="radio" name="momento" value="${k}" ${reglas?.momento === k ? 'checked' : ''} ${ctx.admin ? '' : 'disabled'}><span><b>${t}</b><small>${a}</small></span></label>`).join('')}
-          ${campo('cuenta_bienes_id', 'Cuentas por pagar de bienes', 'Cuenta contable')}${campo('cuenta_servicios_id', 'Cuentas por pagar de servicios', 'Cuenta contable')}${campo('cuenta_sin_factura_id', 'Valores sin factura registrada', 'La que se usa con cada proveedor')}
-          <label class="bbp-rd"><input type="checkbox" name="sin_registrar" ${reglas?.sin_registrar === false ? '' : 'checked'} ${ctx.admin ? '' : 'disabled'}><span><b>Aunque falten facturas en compras</b><small>Se contabiliza sola; esas facturas se liquidan con la boleta cuando se registren.</small></span></label>
-          <small class="tk-tenue">Si la compra tiene su propia cuenta por pagar, se usa esa. El haber es la cuenta contable del banco.</small>
-          ${ctx.admin ? `<button type="button" class="boton secundario-sm" data-a="reglas">${ico('ti-device-floppy')} Guardar reglas</button>` : ''}</form></aside>
-        <section class="bbp-der">${avisosLiq.map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}<div class="bbp-lc"><b>Boletas y su partida</b>${ctx.admin && por.length ? `<button type="button" class="boton primario-sm" data-a="conta-todas" ${ocupado ? 'disabled' : ''}>${ico('ti-checks')} Contabilizar ${por.length} pendiente(s)</button>` : ''}</div>
-          <div class="bbp-tw bbp-tl"><table class="bbp-t bbp-sel"><thead><tr><th>Lote</th><th>Fecha</th><th>Banco y cuenta</th><th class="num">Valor</th><th>Cargada</th><th>Nota de débito</th><th>Partida</th><th>Estado de cuenta</th><th>Situación</th></tr></thead><tbody>
-          ${visibles().map((x) => `<tr class="${x.id === sel ? 'act' : ''}" data-b="${x.id}" tabindex="0"><td data-c="Lote" class="notranslate"><b>${esc(x.lote)}</b></td><td data-c="Fecha">${fmt.fechaDia(x.fecha)}</td><td data-c="Cuenta">${esc(ctx.nombreCuentaBancaria(cb(x.cuenta_bancaria_id)))}</td><td class="num" data-c="Valor">${esc(simDe(x.cuenta_bancaria_id))} ${m2(x.valor)}</td><td data-c="Cargada">${fmt.fechaHora(x.cargada_en || x.creado_en)}<small>${esc(x.cargada_por || x.usuario || '')}</small></td><td data-c="Nota">${x.nota_folio || '—'}</td><td data-c="Partida">${x.partida_id ? `${x.partida_mes}-${x.partida_numero}` : '—'}</td><td data-c="Estado de cuenta">${x.ec_fecha ? fmt.fechaDia(x.ec_fecha) : '—'}</td><td data-c="Situación">${chipSit(x.situacion)}</td></tr>`).join('') || '<tr><td colspan="9" class="vacio">No hay boletas con esos filtros.</td></tr>'}</tbody></table></div>
-          ${r && r.estado !== 'ANULADA' ? `<div class="bbp-fc"><h4>${ico('ti-book-2')} ${r.partida_id ? `Partida ${r.partida_mes}-${r.partida_numero}` : 'Asiento propuesto'} · lote <span class="notranslate">${esc(r.lote)}</span></h4><span class="bec-esp"></span>${ctx.admin ? (r.nota_folio ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="reversar" ${r.conciliado ? 'disabled title="La nota ya está conciliada"' : ''}>${ico('ti-arrow-back-up')} Reversar</button>` : `<button type="button" class="boton primario-sm" data-a="contabilizar">${ico('ti-book-2')} Contabilizar</button>`) : ''}</div>${tablaAsiento(asiento, simDe(r.cuenta_bancaria_id))}${r.nota_folio ? lazos(r) : ''}` : ''}</section></div>`;
+          <label class="bbp-rd"><input type="checkbox" name="sin_registrar" ${reglas?.sin_registrar === false ? '' : 'checked'} ${ctx.admin ? '' : 'disabled'}><span><b>Aunque falten facturas en compras</b><small>Se contabiliza sola; esas facturas se liquidan con la boleta cuando se registren.</small></span></label></section>
+          <section><h4>${ico('ti-file-dollar')} Pago de facturas</h4>${campo('cuenta_bienes_id', 'Cuentas por pagar de bienes', 'Cuenta contable')}${campo('cuenta_servicios_id', 'Cuentas por pagar de servicios', 'Cuenta contable')}${campo('cuenta_sin_factura_id', 'Valores sin factura registrada', 'La que se usa con cada proveedor')}
+          <small class="tk-tenue">Si la compra tiene su propia cuenta por pagar, se usa esa. El haber es la cuenta contable del banco.</small></section>
+          <section><h4>${ico('ti-currency-dollar')} Comisiones y dólares</h4>${campo('cuenta_comision_id', 'Comisiones bancarias', 'Cuenta contable')}${campo('cuenta_dif_ganado_id', 'Diferencial cambiario a favor', 'Cuenta contable')}${campo('cuenta_dif_perdido_id', 'Diferencial cambiario en contra', 'Cuenta contable')}
+          <small class="tk-tenue">El diferencial aparece cuando una cuenta en dólares paga una factura en quetzales.</small></section>
+          ${ctx.admin ? `<button type="button" class="boton secundario-sm" data-a="reglas">${ico('ti-device-floppy')} Guardar reglas</button>` : ''}</form></div>`;
+      return `${sub}<div class="bbp-pc">${avisosLiq.map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}<div class="bbp-tw bbp-llena" data-pag="conta"><table class="bbp-t bbp-sel"><thead><tr><th>Lote</th><th>Fecha</th><th>Banco y cuenta</th><th class="num">Valor</th><th>Cargada</th><th>Nota de débito</th><th>Partida</th><th>Estado de cuenta</th><th>Situación</th></tr></thead><tbody>
+          ${visibles().map((x) => `<tr class="${x.id === sel ? 'act' : ''}" data-id="${x.id}" data-b="${x.id}" tabindex="0"><td data-c="Lote" class="notranslate"><b>${esc(x.lote)}</b></td><td data-c="Fecha">${fmt.fechaDia(x.fecha)}</td><td data-c="Cuenta">${esc(ctx.nombreCuentaBancaria(cb(x.cuenta_bancaria_id)))}</td><td class="num" data-c="Valor">${esc(simDe(x.cuenta_bancaria_id))} ${m2(x.valor)}</td><td data-c="Cargada">${fmt.fechaHora(x.cargada_en || x.creado_en)}<small>${esc(x.cargada_por || x.usuario || '')}</small></td><td data-c="Nota">${x.nota_folio || '—'}</td><td data-c="Partida">${x.partida_id ? `${x.partida_mes}-${x.partida_numero}` : '—'}</td><td data-c="Estado de cuenta">${x.ec_fecha ? fmt.fechaDia(x.ec_fecha) : '—'}</td><td data-c="Situación">${chipSit(x.situacion)}</td></tr>`).join('') || '<tr><td colspan="9" class="vacio">No hay boletas con esos filtros.</td></tr>'}</tbody></table></div>
+          ${r && r.estado !== 'ANULADA' ? `<div class="bbp-fc"><h4>${ico('ti-book-2')} ${r.partida_id ? `Partida ${r.partida_mes}-${r.partida_numero}` : 'Asiento propuesto'} · lote <span class="notranslate">${esc(r.lote)}</span></h4><span class="bec-esp"></span><span class="bbp-pgr" data-pager="asiento"></span>${ctx.admin ? (r.nota_folio ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="reversar" ${r.conciliado ? 'disabled title="La nota ya está conciliada"' : ''}>${ico('ti-arrow-back-up')} Reversar</button>` : `<button type="button" class="boton primario-sm" data-a="contabilizar">${ico('ti-book-2')} Contabilizar</button>`) : ''}</div>${r.nota_folio ? lazos(r) : ''}${tablaAsiento(asiento)}` : ''}</div>`;
     }
     function pintar() {
-      const y = cont.querySelector('.bbp-lin')?.scrollTop || 0, yd = cont.querySelector('.bbp-der')?.scrollTop || 0, r = r0();
+      const r = r0(), conCtas = f.tab === 'conta' || enRev() || editando;
       const por = lista.filter((x) => /^POR/.test(x.situacion)).length;
-      ctx.pDet.innerHTML = `<div class="bbp-form">${pestanas([{ id: 'boletas', icono: 'ti-receipt-2', texto: 'Boletas', n: rev.length + lista.length }, { id: 'conta', icono: 'ti-settings-automation', texto: 'Contabilización automática', n: por || '' }, { id: 'reporte', icono: 'ti-report', texto: 'Reporte de boletas' }], f.tab)}
-        ${f.tab === 'reporte' ? '<div class="bbp-repc"></div>' : f.tab === 'conta' ? vistaConta() : `${zona()}<div class="bbp-cuerpo"><aside class="bbp-izq">${listaHtml()}</aside><section class="bbp-der">${r ? ficha(r, enRev() || editando) : ctx.vacio('Arrastra las boletas de pago del banco para registrarlas.', 'ti-receipt-2')}
-          ${enRev() && r ? `<details class="bbp-det" ${verAs ? 'open' : ''}><summary>${ico('ti-book-2')} Asiento que se generará</summary>${tablaAsiento(asiento, simDe(r.cuenta_bancaria_id))}</details>` : ''}</section></div>`}
-        <datalist id="bbp-prov">${enRev() || editando ? provs.map((p) => `<option value="${esc(etqP(p))}"></option>`).join('') : ''}</datalist><datalist id="bbp-ctas">${f.tab === 'conta' ? contables.map((c) => `<option value="${esc(`${c.nombre} — ${c.codigo}`)}"></option>`).join('') : ''}</datalist></div>`;
-      const l = cont.querySelector('.bbp-lin'); if (l) l.scrollTop = y; const dd = cont.querySelector('.bbp-der'); if (dd) dd.scrollTop = yd;
+      ctx.pDet.innerHTML = `<div class="bbp-form"><div class="bbp-cab">${pestanas([{ id: 'boletas', icono: 'ti-receipt-2', texto: 'Boletas', n: rev.length + lista.length }, { id: 'conta', icono: 'ti-settings-automation', texto: 'Contabilización automática', n: por || '' }, { id: 'reporte', icono: 'ti-report', texto: 'Reporte de boletas' }], f.tab)}${f.tab === 'boletas' ? zona() : ''}</div>
+        ${f.tab === 'reporte' ? '<div class="bbp-repc"></div>' : f.tab === 'conta' ? vistaConta() : `<div class="bbp-cuerpo"><aside class="bbp-izq">${listaHtml()}</aside><section class="bbp-der">${r ? ficha(r, enRev() || editando) : `${repesHtml()}${ctx.vacio('Arrastra las boletas de pago del banco para registrarlas.', 'ti-receipt-2')}`}</section></div>`}
+        <datalist id="bbp-prov">${enRev() || editando ? provs.map((p) => `<option value="${esc(etqP(p))}"></option>`).join('') : ''}</datalist><datalist id="bbp-ctas">${conCtas ? contables.map((c) => `<option value="${esc(`${c.nombre} — ${c.codigo}`)}"></option>`).join('') : ''}</datalist></div>`;
+      V.paginar(ctx.pDet);
+      if (f.tab === 'boletas' && f.pal === 'cxp' && r && !cx) { r.cta = r.cta || ctaDe(r); V.leerCxp(sb, r).then((x) => x, (e) => ({ error: errorDe(e) })).then((x) => { if (r !== r0() || cx) return; cx = x; pintar(); }); }
       if (f.tab === 'reporte') { const caja = cont.querySelector('.bbp-repc'); if (!rep) rep = window.BOLETAS.reporte(ctx, { cuentas, abrir: (x) => { if (x.boleta_id) return ventana(sb, x.boleta_id, () => cargar(x.boleta_id)); const i = rev.findIndex((q) => q.carga_id === x.carga_id); f.tab = 'boletas'; if (i >= 0) elegirRev(i); else pintar(); } }); rep.montar(caja); }
     }
     // Vuelve a dibujar sin perder el campo en el que se estaba escribiendo.
     async function repintar(guarda) {
-      if (guarda && enRev()) anotar(r0());
+      cx = null; if (guarda && enRev()) anotar(r0());
       const e = document.activeElement, q = e?.closest?.('.bbp-form') && ['data-m', 'data-k'].map((a) => e.getAttribute(a) && `${e.closest('[data-l]') ? `[data-l="${e.closest('[data-l]').dataset.l}"] ` : ''}${e.closest('[data-f]') ? `[data-f="${e.closest('[data-f]').dataset.f}"] ` : ''}[${a}="${e.getAttribute(a)}"]`).find(Boolean);
       await verAsiento(); pintar(); if (q) cont.querySelector(q)?.focus();
     }
@@ -456,11 +552,14 @@
       async liquidar() { if (await liquidar(sb, sel)) { rep = null; await cargar(sel); } },
       async 'cerrar-b'() { if (!det.conciliado && !window.confirm('La nota de débito todavía no está conciliada con el banco. ¿Cerrar la boleta de todos modos?')) return; const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'CERRAR' }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta cerrada.'); await cargar(sel); },
       async reabrir() { const m = motivo(`Motivo para reabrir la boleta del lote ${det.lote}:`); if (!m) return; const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'REABRIR', p_motivo: m }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta reabierta.'); await cargar(sel); },
-      registrar, editar() { editando = true; pend = null; det.lineas.forEach((l) => l.facturas.forEach((x) => { if (x.c) x.max = enCuenta(x.c, det.cuenta_bancaria_id); })); pintar(); }, cancelar() { elegir(sel); },
-      async guardar() { ocupado = true; const { data, error } = await sb.rpc('banco_boleta_guardar', { p: carga(det) }); ocupado = false; if (error) return aviso(errorDe(error)); aviso(data.contable ? `Boleta guardada y contabilizada: nota de débito ${data.contable.folio}, partida ${data.contable.partida}.` : `Boleta guardada.${data.aviso ? ` Por contabilizar: ${data.aviso}` : ''}`); await cargar(sel); },
+      registrar, async editar() { editando = true; pend = null; det.tcFijo = Number(det.tipo_cambio) > 0; f.pal = f.pal === 'datos' ? 'datos' : 'pagos'; topes(det); await ponerCambio(det); await revisar(det); pintar(); }, cancelar() { elegir(sel); },
+      'ver-ya'() { return abrirIngresada(r0().yaB); }, 'repes-x'() { repes = []; pintar(); },
+      'nota-si'() { const r = r0(); r.nota_enlazar_id = r.notas[0].id; r.nota_nueva = false; repintar(true); }, 'nota-no'() { const r = r0(); r.nota_enlazar_id = null; r.nota_nueva = true; repintar(true); },
+      'cta-mas'(l) { l.verCta = true; pintar(); },
+      async guardar() { ocupado = true; const { data, error } = await guardarBoleta(carga(det)); ocupado = false; if (error) return aviso(errorDe(error)); aviso(data.contable ? `Boleta guardada y contabilizada: nota de débito ${data.contable.folio}, partida ${data.contable.partida}.` : `Boleta guardada.${data.aviso ? ` Por contabilizar: ${data.aviso}` : ''}`); await cargar(sel); },
       async anular() { const m = motivo(`Motivo para anular la boleta del lote ${det.lote}:`); if (!m) return; const { error } = await sb.rpc('banco_boleta_anular', { p_boleta: sel, p_motivo: m }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta anulada.'); await cargar(sel); },
       async contabilizar() { if (await contabilizar(sb, sel)) { rep = null; await cargar(sel); } },
-      async reversar() { const m = motivo(`Motivo para reversar la contabilización del lote ${det.lote} (se anulan su nota de débito y su partida, y las facturas recuperan su saldo):`); if (!m) return; const { data, error } = await sb.rpc('banco_boleta_reversar', { p_boleta: sel, p_motivo: m }); if (error) return aviso(errorDe(error)); aviso(data.anulada ? `Se anuló la nota de débito ${data.folio} con su partida.` : `La boleta se separó de la nota de débito ${data.folio}.`); marcas.t = 0; rep = null; await cargar(sel); },
+      async reversar() { await V.reversar(sb, det, async (d) => { aviso(`Documento de reversión ${d.reversion}: ${d.anulada ? `se anularon la nota de débito ${d.folio} y su partida, y las facturas recuperaron su saldo` : `la boleta se separó de la nota de débito ${d.folio}`}. Corrige lo necesario y vuelve a aplicarla.`); marcas.t = 0; rep = null; f.tab = 'boletas'; f.pal = 'rev'; await cargar(sel); }, errorDe); },
       async 'conta-todas'() {
         const xs = lista.filter((x) => /^POR/.test(x.situacion)); if (!window.confirm(`¿Contabilizar ${xs.length} boleta(s) por ${m2(xs.reduce((t, x) => t + Number(x.valor), 0))}? Las que tengan datos incompletos quedan pendientes.`)) return;
         ocupado = true; pintar(); let ok = 0; const mal = []; for (const x of xs) { const { error } = await sb.rpc('banco_boleta_contabilizar', { p_boleta: x.id, p_forzar: false }); if (error) mal.push(`Lote ${x.lote}: ${errorDe(error)}`); else ok += 1; }
@@ -470,7 +569,7 @@
         const v = {}; for (const i of cont.querySelectorAll('[data-rg]')) { const t = i.value.trim(), c = t ? contables.find((x) => `${x.nombre} — ${x.codigo}` === t || x.codigo === t) : null; if (t && !c) { i.focus(); return aviso(`«${t}» no es una cuenta de movimiento de la empresa.`); } v[i.dataset.rg] = c?.id || null; }
         const momento = cont.querySelector('[name="momento"]:checked')?.value || 'REGISTRAR';
         const { error } = await sb.rpc('banco_boleta_reglas_guardar', { p_loc: ctx.sel.loc, p_momento: momento, p_bienes: v.cuenta_bienes_id, p_servicios: v.cuenta_servicios_id, p_sin_factura: v.cuenta_sin_factura_id }); if (error) return aviso(errorDe(error));
-        const sr = !!cont.querySelector('[name="sin_registrar"]')?.checked, e2 = (await sb.rpc('banco_boleta_reglas_sin_registrar', { p_loc: ctx.sel.loc, p_si: sr })).error; if (e2) return aviso(errorDe(e2));
+        const sr = !!cont.querySelector('[name="sin_registrar"]')?.checked, e2 = (await sb.rpc('banco_boleta_reglas_sin_registrar', { p_loc: ctx.sel.loc, p_si: sr })).error || (await sb.rpc('banco_boleta_reglas_otras', { p_loc: ctx.sel.loc, p: { cuenta_comision_id: v.cuenta_comision_id, cuenta_dif_ganado_id: v.cuenta_dif_ganado_id, cuenta_dif_perdido_id: v.cuenta_dif_perdido_id } })).error; if (e2) return aviso(errorDe(e2));
         reglas = { ...reglas, ...v, momento, sin_registrar: sr }; aviso('Reglas de contabilización guardadas.'); await elegir(sel);
       },
       'lin-mas'() { r0().lineas.push({ cuenta: '', nombre: '', descripcion: '', estatus: '', monto: 0, operada: true, facturas: [], numeros: [] }); pintar(); },
@@ -485,14 +584,18 @@
     };
     cont.addEventListener('click', (e) => {
       const p = e.target.closest('[data-pestana]'); if (p) { if (editando) return aviso('Guarda o cancela la modificación.'); f.tab = p.dataset.pestana; if (f.tab === 'conta' && enRev()) return elegir(visibles()[0]?.id ?? null); if (f.tab === 'boletas' && !sel && !enRev() && rev.length) return elegirRev(0); return pintar(); }
-      const ep = e.target.closest('[data-ecp]'); if (ep) { const r = r0(); return estadoProv(sb, r, r.lineas[Number(ep.dataset.ecp)], (c) => enCuenta(c, r.cuenta_bancaria_id)); }
+      const ep = e.target.closest('[data-ecp]'); if (ep) { const r = r0(); return estadoProv(sb, r, r.lineas[Number(ep.dataset.ecp)], (c) => enCuenta(c, r)); }
+      const bp = e.target.closest('[data-bpal]'); if (bp) { f.pal = bp.dataset.bpal; return pintar(); }
+      const cn = e.target.closest('[data-con]'); if (cn) { f.con = cn.dataset.con; return pintar(); }
+      const rd = e.target.closest('[data-rdoc]'); if (rd) { const v = revs.find((x) => x.id === Number(rd.dataset.rdoc)); return V.documento(v, v.nota); }
+      const rp = e.target.closest('[data-repe]'); if (rp) { if (editando) return aviso('Guarda o cancela la modificación.'); const x = repes[Number(rp.dataset.repe)]; if (x.boleta) return abrirIngresada(x.boleta); const i = rev.findIndex((r) => r.carga_id === x.carga.id); return i >= 0 ? elegirRev(i) : null; }
       if (ocupado) return;
       const a = e.target.closest('[data-a]'); if (a && !a.disabled) { const i = Number(a.closest('[data-l]')?.dataset.l), j = Number(a.closest('[data-f]')?.dataset.f); return A[a.dataset.a]?.(r0()?.lineas?.[i], i, j); }
       const ri = e.target.closest('[data-ri]'); if (ri) { if (editando) return aviso('Guarda o cancela la modificación.'); return elegirRev(Number(ri.dataset.ri)); }
       const rq = e.target.closest('[data-rq]'); if (rq) { const r = rev[Number(rq.dataset.rq)], ver = enRev(); if (r.carga_id && !window.confirm(`¿Quitar «${r.archivo.name}»? El documento cargado se borra.`)) return; return descartar([r]).then((ok) => { if (!ok) return; rep = null; pend = null; if (!ver) return pintar(); act = Math.min(act, rev.length - 1); return enRev() ? repintar() : elegir(visibles()[0]?.id ?? null); }); }
       const b = e.target.closest('[data-b]'); if (b) { if (editando) return aviso('Guarda o cancela la modificación.'); return elegir(Number(b.dataset.b)); }
     });
-    cont.addEventListener('toggle', (e) => { if (e.target.matches('.bbp-det')) verAs = e.target.open; }, true);
+    V.vigilar(ctx.pDet, () => ctx.pDet);
     cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('tr[data-b]')) elegir(Number(e.target.dataset.b)); });
     cont.addEventListener('change', async (e) => {
       const t = e.target;
@@ -505,14 +608,21 @@
       if (t.closest('.bbp-repc')) return;
       if (t.dataset.rs != null) { rev[Number(t.dataset.rs)].sel = t.checked; return pintar(); }
       const r = r0(); if (!r || !(enRev() || editando)) return;
-      if (t.dataset.m) { const k = t.dataset.m; r[k] = k === 'monto_total' ? q2(t.value) : k === 'cuenta_bancaria_id' ? Number(t.value) || null : t.value.trim(); if (k === 'cuenta_bancaria_id' || k === 'lote') await duplicada(r); if (k === 'cuenta_bancaria_id') { r.avisos = []; r.otra = null; r.lineas.forEach((l) => l.facturas.forEach((x) => { if (x.c) x.max = enCuenta(x.c, r.cuenta_bancaria_id); })); } return repintar(true); }
+      if (t.dataset.m) {
+        const k = t.dataset.m; r[k] = k === 'monto_total' ? q2(t.value) : k === 'tipo_cambio' ? Number(t.value) || null : k === 'cuenta_bancaria_id' ? Number(t.value) || null : t.value.trim();
+        if (k === 'tipo_cambio') { r.tcFijo = !!r.tipo_cambio; r.tcDe = r.tcFijo ? 'Escrito a mano' : ''; if (!r.tcFijo) await ponerCambio(r); topes(r); }
+        if (k === 'cuenta_bancaria_id') { r.avisos = []; r.otra = null; } if (k === 'cuenta_bancaria_id' || k === 'fecha') { if (!/documento/.test(r.tcDe || '')) await ponerCambio(r); topes(r); }
+        if (k === 'cuenta_bancaria_id') for (const l of r.lineas) if (l.tipo && l.tipo !== 'PAGO' && !l.cuenta_id && r.cuenta_bancaria_id) { const { data } = await sb.rpc('banco_boleta_sugerir', { p_loc: ctx.sel.loc, p_cuenta_bancaria: r.cuenta_bancaria_id, p_prov: null, p_monto: l.monto, p_tipo: l.tipo }); if (data && cuentaTxt(data.cuenta_id)) Object.assign(l, { cuenta_id: data.cuenta_id, ctaTxt: cuentaTxt(data.cuenta_id), viaCta: data.via }); }
+        if (k !== 'observaciones' && k !== 'tipo_cambio') await revisar(r); return repintar(true);
+      }
       const l = r.lineas[Number(t.closest('[data-l]')?.dataset.l)]; if (!l) return;
-      if (t.dataset.pend) { const c = pend.xs.find((x) => x.id === Number(t.dataset.pend)); if (t.checked) { const max = enCuenta(c, r.cuenta_bancaria_id); l.facturas = l.facturas.filter((x) => x.numero || x.compra_id); l.facturas.push({ numero: c.documento, compra_id: c.id, c, max, abono: Math.max(0, Math.min(max ?? 0, q2(l.monto - l.facturas.filter((x) => x.compra_id).reduce((s, x) => s + x.abono, 0)))) }); const sin = l.facturas.find((x) => !x.compra_id); if (sin) { sin.abono = Math.max(0, q2(l.monto - l.facturas.filter((x) => x.compra_id).reduce((s, x) => s + x.abono, 0))); if (!sin.abono) l.facturas = l.facturas.filter((x) => x !== sin); } } else l.facturas = l.facturas.filter((x) => x.compra_id !== c.id); return repintar(true); }
+      if (t.dataset.pend) { const c = pend.xs.find((x) => x.id === Number(t.dataset.pend)); if (t.checked) { const max = enCuenta(c, r), fx = cruzada(c, r); l.facturas = l.facturas.filter((x) => x.numero || x.compra_id); l.facturas.push({ numero: c.documento, compra_id: c.id, c, max, fx, abono: Math.max(0, Math.min(max ?? 0, q2(l.monto - l.facturas.filter((x) => x.compra_id).reduce((s, x) => s + x.abono, 0)))) }); const sin = l.facturas.find((x) => !x.compra_id); if (sin) { sin.abono = Math.max(0, q2(l.monto - l.facturas.filter((x) => x.compra_id).reduce((s, x) => s + x.abono, 0))); if (!sin.abono) l.facturas = l.facturas.filter((x) => x !== sin); } } else l.facturas = l.facturas.filter((x) => x.compra_id !== c.id); return repintar(true); }
       const k = t.dataset.k, fa = l.facturas[Number(t.closest('[data-f]')?.dataset.f)];
-      if (k === 'prov') { const v = t.value.trim(), p = provs.find((x) => etqP(x) === v) || provs.find((x) => String(x.codigo) === v) || (v && provs.find((x) => norm(x.nombre_comercial) === norm(v))); l.prov = p?.id || null; l.provTxt = p ? etqP(p) : v; l.via = ''; if (pend) pend = null; }
-      else if (k === 'numero' && fa) { fa.numero = t.value.trim(); const cs = fa.numero ? await buscarFacturas([fa.numero]) : [], c = cs.find((x) => provDeCompra(x)?.id === l.prov) || cs[0] || null; fa.c = c; fa.compra_id = c?.id || null; if (c) { fa.max = enCuenta(c, r.cuenta_bancaria_id); fa.abono = Math.max(0, Math.min(fa.max ?? 0, q2(l.monto - l.facturas.filter((x) => x !== fa).reduce((s, x) => s + (Number(x.abono) || 0), 0)))); if (!l.prov) { const p = provDeCompra(c); if (p) { l.prov = p.id; l.provTxt = etqP(p); l.via = 'Por sus facturas'; } } } }
-      else if (k === 'abono' && fa) { fa.abono = Math.max(0, q2(t.value)); if (fa.max != null && fa.abono > fa.max) { fa.abono = fa.max; aviso(`El saldo de la factura es ${m2(fa.max)}.`); } }
-      else if (k === 'monto') l.monto = q2(t.value); else if (k) l[k] = t.value.trim(); else return;
+      if (k === 'prov') { const v = t.value.trim(), p = provs.find((x) => etqP(x) === v) || provs.find((x) => String(x.codigo) === v) || (v && provs.find((x) => norm(x.nombre_comercial) === norm(v))); l.prov = p?.id || null; l.provTxt = p ? etqP(p) : v; l.via = ''; if (pend) pend = null; await revisar(r); }
+      else if (k === 'cta') { const v = t.value.trim(), c = v && (contables.find((x) => `${x.nombre} — ${x.codigo}` === v) || contables.find((x) => x.codigo === v)); l.cuenta_id = c?.id || null; l.ctaTxt = c ? cuentaTxt(c.id) : v; l.viaCta = ''; l.verCta = !!v; if (v && !c) aviso(`«${v}» no es una cuenta de movimiento de la empresa.`); }
+      else if (k === 'numero' && fa) { fa.numero = t.value.trim(); const cs = fa.numero ? await buscarFacturas([fa.numero]) : [], c = cs.find((x) => provDeCompra(x)?.id === l.prov) || cs[0] || null; fa.c = c; fa.compra_id = c?.id || null; if (c) { tope(fa, r); fa.abono = Math.max(0, Math.min(fa.max ?? 0, q2(l.monto - l.facturas.filter((x) => x !== fa).reduce((s, x) => s + (Number(x.abono) || 0), 0)))); if (!l.prov) { const p = provDeCompra(c); if (p) { l.prov = p.id; l.provTxt = etqP(p); l.via = 'Por sus facturas'; } } } else { fa.max = undefined; fa.fx = false; } await revisar(r); }
+      else if (k === 'abono' && fa) { fa.abono = Math.max(0, q2(t.value)); if (fa.max != null && fa.abono > (fa.fx ? q2(fa.max * 1.02) : fa.max)) { fa.abono = fa.max; aviso(`El saldo de la factura es ${m2(fa.max)}.`); } }
+      else if (k === 'monto') { l.monto = q2(t.value); await revisar(r); } else if (k) l[k] = t.value.trim(); else return;
       return repintar(true);
     });
     cont.addEventListener('input', (e) => { if (e.target.name === 'buscar') { f.buscar = e.target.value; pintar(); } });

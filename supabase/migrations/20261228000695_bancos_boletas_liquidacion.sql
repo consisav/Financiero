@@ -39,6 +39,7 @@ create or replace function public.banco_boleta_quien() returns text
 language sql stable security definer set search_path = '' as $f$ select coalesce((select upper(x.usuario) from public.perfiles x where x.id = (select auth.uid())), 'SISTEMA') $f$;
 
 -- Guarda un documento recién cargado o lo que se le corrigió en la revisión (con su id).
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_cargar(p jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $f$
 declare c public.banco_boleta_cargas; v_loc bigint := nullif(p ->> 'localidad_id', '')::bigint; v_org bigint;
@@ -56,7 +57,7 @@ begin
     values (v_org, v_loc, p ->> 'ruta', p ->> 'archivo', p ->> 'tipo', nullif(p ->> 'tamano', '')::bigint, coalesce(p -> 'datos', '{}'::jsonb), public.banco_boleta_quien()) returning * into c;
   end if;
   return jsonb_build_object('id', c.id, 'usuario', c.usuario, 'cargada_en', c.cargada_en);
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 -- Quita de la revisión un documento cargado que no se registró. Devuelve la ruta para borrar el archivo.
 create or replace function public.banco_boleta_descartar(p_carga bigint) returns text
@@ -77,6 +78,7 @@ language sql stable security definer set search_path = '' as $f$
   select count(*)::integer from public.banco_boleta_facturas f join public.banco_boleta_lineas l on l.id = f.linea_id where l.boleta_id = p_boleta and l.operada and f.compra_id is null and nullif(trim(f.numero), '') is not null
 $f$;
 
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_pasos_tg() returns trigger
 language plpgsql security definer set search_path = '' as $f$
 declare c public.banco_boleta_cargas;
@@ -98,7 +100,7 @@ begin
     end if;
   end if;
   return new;
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 drop trigger if exists banco_boletas_pasos on public.banco_boletas;
 create trigger banco_boletas_pasos before insert or update on public.banco_boletas for each row execute function public.banco_boleta_pasos_tg();
 
@@ -158,6 +160,7 @@ begin
 end $f$;
 
 -- Lo que le falta a una boleta para contabilizarse sola (null: está completa).
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_falta(p_boleta bigint, p_minimo boolean default false) returns text
 language plpgsql stable security definer set search_path = '' as $f$
 declare v text;
@@ -172,7 +175,7 @@ begin
     where l.boleta_id = p_boleta and l.operada and f.compra_id is null;
   if v is not null then return 'Hay facturas sin registrar en compras: ' || v || '.'; end if;
   return null;
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 create or replace function public.banco_boleta_reglas_sin_registrar(p_loc bigint, p_si boolean) returns void
 language plpgsql security definer set search_path = '' as $f$
@@ -185,6 +188,7 @@ end $f$;
 -- Liquida las facturas que se registraron en compras después de la boleta: las busca por su número y su proveedor, les aplica el
 -- pago y, si la boleta ya está contabilizada, las agrega a los documentos de su nota de débito. La partida no cambia.
 -- p_auto: si la factura usa otra cuenta por pagar que la contabilizada, no la toca y lo avisa.
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_vincular_int(p_boleta bigint, p_auto boolean) returns jsonb
 language plpgsql security definer set search_path = '' as $f$
 declare b public.banco_boletas; cb public.cuentas_bancarias; m public.movimientos_bancarios; x record; c record; v_gtq boolean; v_resta numeric; v_ab numeric; v_pend numeric; v_num text; v_quedan text[]; v_n integer := 0; v_val numeric := 0; v_doc bigint; v_a jsonb; v_dif boolean := false; v_aviso text;
@@ -248,7 +252,7 @@ begin
       cerrada_auto = cerrada_auto or (m.conciliado and cerrada_en is null) where id = b.id;
   end if;
   return jsonb_build_object('facturas', v_n, 'valor', v_val, 'aviso', v_aviso);
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 create or replace function public.banco_boleta_vincular(p_boleta bigint) returns jsonb
 language plpgsql security definer set search_path = '' as $f$

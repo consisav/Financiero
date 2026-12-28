@@ -134,6 +134,7 @@ begin
 end $f$;
 
 -- Reglas vigentes: las guardadas o, mientras no se definan, las cuentas por pagar del catálogo reconocidas por su nombre.
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_regla(p_loc bigint, p_catalogo bigint) returns public.banco_boleta_reglas
 language plpgsql stable security definer set search_path = '' as $f$
 declare r public.banco_boleta_reglas; v_gen bigint;
@@ -147,11 +148,12 @@ begin
     r.cuenta_servicios_id := coalesce(r.cuenta_servicios_id, (select c.id from public.cuentas c where c.catalogo_id = p_catalogo and c.vigente and upper(c.nombre) = 'CXP DE SERVICIOS' order by c.codigo limit 1), v_gen);
   end if;
   return r;
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 -- Asiento de una boleta (registrada o en revisión). p_det: [{proveedor_id, compra_id, numero, abono}] en la moneda de la cuenta.
 -- Cuenta por pagar: la de la compra; si no tiene, según su clasificación (bienes o servicios). Factura sin registrar: la cuenta
 -- definida en las reglas o, si no hay, la cuenta por pagar con la que más se le ha pagado al proveedor.
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_asiento(p_loc bigint, p_cuenta_bancaria bigint, p_det jsonb, p_tipo_cambio numeric default 1) returns jsonb
 language plpgsql stable security definer set search_path = '' as $f$
 declare cb public.cuentas_bancarias; r public.banco_boleta_reglas; v_cat bigint; v_tc numeric := coalesce(nullif(p_tipo_cambio, 0), 1); v_ls jsonb; v_tot numeric; v_err text; v_bancoc record;
@@ -183,13 +185,14 @@ begin
     v_ls := v_ls || jsonb_build_array(jsonb_build_object('cuenta_id', cb.cuenta_id, 'cuenta', v_bancoc.codigo, 'nombre', v_bancoc.nombre, 'concepto', 'PAGO A PROVEEDORES', 'debe', 0, 'haber', v_tot));
   end if;
   return jsonb_build_object('lineas', v_ls, 'total', v_tot, 'error', v_err);
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_detalle(p_boleta bigint) returns jsonb
 language sql stable security definer set search_path = '' as $f$
   select coalesce(jsonb_agg(jsonb_build_object('proveedor_id', l.proveedor_id, 'compra_id', f.compra_id, 'numero', f.numero, 'abono', f.abono) order by l.linea, f.id), '[]'::jsonb)
   from public.banco_boleta_lineas l join public.banco_boleta_facturas f on f.linea_id = l.id where l.boleta_id = p_boleta and l.operada;
-$f$;
+$f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 -- Lo que le falta a una boleta para contabilizarse sola (null: está completa). p_minimo: solo lo indispensable para contabilizarla a mano.
 -- Con el script 695 esta función ya tiene su versión nueva: no se regresa.
@@ -211,6 +214,7 @@ begin
 end $f$$q$; end if; end $guarda$;
 
 -- Línea del estado de cuenta que corresponde a la boleta: mismo débito, misma cuenta y hasta 7 días de diferencia.
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_buscar_linea(p_boleta bigint) returns bigint
 language sql stable security definer set search_path = '' as $f$
   select l.id from public.banco_boletas b
@@ -218,9 +222,10 @@ language sql stable security definer set search_path = '' as $f$
     join public.banco_ec_lineas l on l.estado_cuenta_id = e.id and l.estado = 'PENDIENTE' and l.debito = b.valor and abs(l.fecha - b.fecha) <= 7 and (l.boleta_id is null or l.boleta_id = b.id)
   where b.id = p_boleta and b.estado = 'REGISTRADA' and b.valor > 0
   order by (l.boleta_id is not distinct from b.id) desc, (upper(coalesce(l.descripcion, '')) like '%PROVEEDOR%') desc, abs(l.fecha - b.fecha), l.linea limit 1;
-$f$;
+$f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 -- Contabiliza la boleta: crea la nota de débito con sus facturas, su detalle contable y su partida, y la cuadra con el estado de cuenta.
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_contabilizar(p_boleta bigint, p_forzar boolean default false) returns jsonb
 language plpgsql security definer set search_path = '' as $f$
 declare b public.banco_boletas; cb public.cuentas_bancarias; v_falta text; v_a jsonb; v_id bigint; v_folio integer; v_part text; v_pid bigint; v_tc numeric := 1; v_np integer; v_prov public.proveedores; v_linea bigint; v_docs text; v_ya boolean := false; x record;
@@ -285,9 +290,10 @@ begin
     update public.banco_ec_lineas set boleta_id = b.id, movimiento_id = v_id, estado = 'ENLAZADA', automatica = true, tercero_tipo = 'PROVEEDOR', liquidacion = null where id = v_linea;
   else v_linea := null; end if;
   return jsonb_build_object('movimiento_id', v_id, 'folio', v_folio, 'partida', coalesce(v_part, (select p.mes || '-' || p.numero from public.partidas p join public.movimientos_bancarios m on m.partida_id = p.id where m.id = v_id)), 'existente', v_ya, 'cuadrada', v_linea is not null);
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 -- Deshace la contabilización: anula la partida y la nota que creó la boleta y suelta la línea del estado de cuenta.
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_reversar(p_boleta bigint, p_motivo text) returns jsonb
 language plpgsql security definer set search_path = '' as $f$
 declare b public.banco_boletas; m public.movimientos_bancarios;
@@ -306,7 +312,7 @@ begin
   end if;
   update public.banco_boletas set movimiento_id = null, nota_propia = false where id = b.id;
   return jsonb_build_object('folio', m.folio, 'anulada', b.nota_propia);
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 create or replace function public.banco_boleta_anular(p_boleta bigint, p_motivo text) returns void
 language plpgsql security definer set search_path = '' as $f$
@@ -323,6 +329,7 @@ begin
 end $f$;
 
 -- Registra la boleta (maestro, detalle y facturas) o modifica una sin contabilizar. Con la regla «al registrar» la contabiliza si está completa.
+do $guarda$ begin if to_regclass('public.banco_boleta_reversiones') is null then execute $q$
 create or replace function public.banco_boleta_guardar(p jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $f$
 declare b public.banco_boletas; v_loc bigint; v_org bigint; v_id bigint := nullif(p ->> 'id', '')::bigint; v_cb public.cuentas_bancarias; v_tot numeric := round((p ->> 'monto_total')::numeric, 2); v_sum numeric; v_ok numeric;
@@ -391,7 +398,7 @@ begin
     end if;
   end if;
   return jsonb_build_object('id', v_id, 'numero', (select numero from public.banco_boletas where id = v_id), 'contable', v_c, 'aviso', v_aviso, 'linea', v_lin, 'momento', r.momento);
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 697 trae la versión vigente
 
 create or replace function public.banco_boleta_reglas_guardar(p_loc bigint, p_momento text, p_bienes bigint, p_servicios bigint, p_sin_factura bigint) returns void
 language plpgsql security definer set search_path = '' as $f$
