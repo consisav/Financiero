@@ -85,7 +85,7 @@
   // e: { sb, ctx (empresa del reporte), empresa(), productos() }; p: parámetros del reporte (ver PARAMS).
   async function construirCfg(id, e, p) {
     if (window.REPORTES_COMERCIALES && window.REPORTES_COMERCIALES[id]) {
-      const M = motor().motor(id, { sb: e.sb, f: { desde: p.desde, fecha: p.fecha, producto: p.producto ? String(p.producto) : '', vendedor: p.vendedor ? String(p.vendedor) : '', contenido: p.contenido }, productos: e.productos, vendedores: e.vendedores || (() => []), loc: () => e.ctx.sel.loc, org: () => e.ctx.sel.org, moneda: e.ctx.moneda, empresa: e.empresa });
+      const M = motor().motor(id, { sb: e.sb, f: { desde: p.desde, fecha: p.fecha, producto: p.producto ? String(p.producto) : '', vendedor: p.vendedor ? String(p.vendedor) : '', tipoCompra: p.tipoCompra || 'TODOS', contenido: p.contenido }, productos: e.productos, vendedores: e.vendedores || (() => []), loc: () => e.ctx.sel.loc, org: () => e.ctx.sel.org, moneda: e.ctx.moneda, empresa: e.empresa });
       return M.construir(await M.leer());
     }
     if (ESTADOS.has(id)) return window.PANTALLAS[id](null, null, { ctx: e.ctx, f: { desde: p.desde, hasta: p.fecha, contenido: p.contenido, mostrar: p.mostrar || 'CON SALDO', terceroKey: p.tercero || '', tercero: '' } }).cfg();
@@ -101,7 +101,7 @@
   //   banco y cuenta, incluir existencias en cero.
   function camposDe(id) {
     const R = window.REPORTES_COMERCIALES?.[id];
-    const vend = R?.lado === 'VENTAS' ? ['vendedor'] : [];
+    const vend = R?.lado === 'VENTAS' ? ['vendedor'] : R?.lado === 'COMPRAS' ? ['tipoCompra'] : [];
     if (R) return R.tipo === 'SALDOS' ? ['empresa', 'fecha:Saldo al', 'producto', ...vend, 'contenido'] : ['empresa', 'desde', 'fecha:Fecha final', 'producto', ...vend, ...(R.tipo === 'GRAFICA' ? [] : ['contenido'])];
     if (id === 'cxc-estado') return ['empresa', 'desde', 'fecha:Fecha final', 'cliente', 'mostrar', 'contenido'];
     if (id === 'cxp-estado') return ['empresa', 'desde', 'fecha:Fecha final', 'proveedor', 'mostrar', 'contenido'];
@@ -115,7 +115,7 @@
     const par = conf.parametros || {};
     const g = { ...(conf.reportes?.[id]?.param || {}) };
     delete g.desde; delete g.fecha;
-    return { loc: conf.localidad_id, desde: per.desde, fecha: per.fecha, contenido: par.contenido || 'RESUMIDO', tipoPeriodo: 'RANGO', producto: '', vendedor: '', tercero: '', mostrar: 'CON SALDO', ceros: false, banco: '', cuenta: '', nivel: (par.contenido || 'RESUMIDO') === 'DETALLADO' ? 'DETALLADA' : 'RESUMIDA', ...g };
+    return { loc: conf.localidad_id, desde: per.desde, fecha: per.fecha, contenido: par.contenido || 'RESUMIDO', tipoPeriodo: 'RANGO', producto: '', vendedor: '', tipoCompra: 'TODOS', tercero: '', mostrar: 'CON SALDO', ceros: false, banco: '', cuenta: '', nivel: (par.contenido || 'RESUMIDO') === 'DETALLADO' ? 'DETALLADA' : 'RESUMIDA', ...g };
   }
 
   // Catálogos de una empresa para llenar los parámetros (se leen una vez por empresa).
@@ -191,6 +191,7 @@
           if (c === 'mostrar') return `<label class="campo"><span>Mostrar</span>${sel('mostrar', [['CON SALDO', 'Con saldo'], ['CON MOVIMIENTO', 'Con movimiento o saldo'], ['VENCIDOS', 'Con saldo vencido'], ['TODOS', 'Todos']], p.mostrar, r.id)}</label>`;
           if (c === 'vencimiento') return `<label class="campo"><span>Período de vencimiento</span>${sel('vencimiento', [['TODOS', 'Todos'], ['VENCIDO', 'Todo lo vencido'], ['VIGENTE', 'Vigente (sin mora)'], ['B30', '1 - 30 días'], ['B60', '31 - 60 días'], ['B90', '61 - 90 días'], ['B91', '91 o más días']], p.vencimiento || 'TODOS', r.id)}</label>`;
           if (c === 'contenido') return `<label class="campo"><span>Contenido</span>${sel('contenido', [['RESUMIDO', 'Resumido'], ['DETALLADO', 'Detallado']], p.contenido, r.id)}</label>`;
+          if (c === 'tipoCompra') return `<label class="campo"><span>Tipo de compra</span>${sel('tipoCompra', window.ORIGEN_COMPRA.OPCIONES, p.tipoCompra || 'TODOS', r.id)}</label>`;
           if (c === 'nivel') return `<label class="campo"><span>Nivel</span>${sel('nivel', [['RESUMIDA', 'Resumida'], ['DETALLADA', 'Detallada'], ['TOTAL', 'Total']], p.nivel, r.id)}</label>`;
           if (c === 'vendedor') return `<label class="campo rg-p-ancho"><span>Nombre del vendedor</span>${sel('vendedor', [['', 'Todos los vendedores'], ...vends.map((v) => [v.id, `${v.nombre}${v.codigo != null ? ` — ${v.codigo}` : ''}${v.activo === false ? ' (inactivo)' : ''}`])], p.vendedor, r.id)}</label>`;
           // La cuenta bancaria de la empresa primero; el banco sale de la cuenta elegida (o se elige si son todas).
@@ -522,6 +523,8 @@
         } else if (c === 'vendedor') {
           const ls = await catalogo('vendedores', loc());
           p.vendedor = await preguntar('¿Nombre del vendedor? Diga «todos» o el nombre.', (t) => (/\btodos?\b/.test(norm(t)) ? '' : (mejor(t, ls, (v) => v.nombre, 0.5)?.id ?? undefined)), ['Todos', ...ls.slice(0, 6).map((v) => v.nombre)]);
+        } else if (c === 'tipoCompra') {
+          p.tipoCompra = await preguntar('¿Todos los tipos de compra, compras locales o importaciones?', (t) => { const s = norm(t); return /import/.test(s) ? 'IMPORTACION' : /local/.test(s) ? 'LOCAL' : /tod[oa]s?/.test(s) ? 'TODOS' : undefined; }, ['Todos', 'Compras locales', 'Importaciones']);
         } else if (c === 'mostrar') {
           p.mostrar = await preguntar('¿Qué desea mostrar: con saldo, con movimiento, vencidos o todos?', (t) => { const s = norm(t); return /vencid/.test(s) ? 'VENCIDOS' : /movimiento/.test(s) ? 'CON MOVIMIENTO' : /saldo/.test(s) ? 'CON SALDO' : /todos/.test(s) ? 'TODOS' : undefined; }, ['Con saldo', 'Con movimiento', 'Vencidos', 'Todos']);
         } else if (c === 'contenido') {

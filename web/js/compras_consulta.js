@@ -20,8 +20,8 @@
     const ctx = montar(cont, { titulo: 'Consultar Compras', icono: 'ti-file-search', clase: 'bk-movimientos bk-consultar cb-apilado bk-consulta-cheques cqc-compras', grupo: 'Compras · Procesar Compras' });
     const { sb } = ctx;
     const [anio] = fmt.hoy().split('-');
-    const f = { proveedor: '', clasificacion: '', desde: `${anio}-01-01`, hasta: fmt.hoy(), estado: 'TODAS', buscar: '', orden: 'fecha', dir: 'desc' };
-    let proveedores = [], clasificaciones = [], compras = [], cerrados = new Set(), sel = null;
+    const f = { proveedor: '', clasificacion: '', tipoCompra: 'TODOS', desde: `${anio}-01-01`, hasta: fmt.hoy(), estado: 'TODAS', buscar: '', orden: 'fecha', dir: 'desc' };
+    let proveedores = [], clasificaciones = [], compras = [], cerrados = new Set(), exteriores = new Set(), sel = null;
     let consulta = 0; // número de la última consulta: las respuestas de consultas anteriores se descartan
     let detalle = { articulos: [], items: [], lineas: [] };
 
@@ -42,6 +42,7 @@
         <label class="campo"><span>Fecha inicial</span><input type="date" name="desde" value="${f.desde}" max="${f.hasta}"></label>
         <label class="campo"><span>Fecha final</span><input type="date" name="hasta" value="${f.hasta}" min="${f.desde}"></label>
         <label class="campo"><span>Clasificación</span><select name="clasificacion"><option value="">Todas</option>${clasificaciones.filter((k) => k.activo || String(k.id) === f.clasificacion).map((k) => `<option value="${k.id}" ${String(k.id) === f.clasificacion ? 'selected' : ''}>${k.codigo} · ${esc(k.nombre)}</option>`).join('')}</select></label>
+        <label class="campo"><span>Tipo de compra</span><select name="tipoCompra">${window.ORIGEN_COMPRA.OPCIONES.map(([k, t]) => `<option value="${k}" ${f.tipoCompra === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label class="campo"><span>Ordenar por</span><select name="orden">${ORDENES.map(([k, t]) => `<option value="${k}" ${`${f.orden}:${f.dir}` === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label class="campo"><span>Estado</span><select name="estado">${['TODAS', 'MODIFICABLES', 'CONTABILIZADAS', 'MES CERRADO', 'ANULADAS'].map((e) => `<option ${f.estado === e ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
         <datalist id="cq-proveedores">${proveedores.map((p) => `<option value="${esc(provTxt(p))}"></option>`).join('')}</datalist>`,
@@ -55,11 +56,12 @@
     async function cargarLocalidad() {
       const loc = ctx.sel.loc;
       if (!clasificaciones.length) { const r = await sb.from('clasificaciones_compra').select('id, codigo, nombre, activo').order('codigo'); clasificaciones = r.data || []; }
-      const [p, k] = await Promise.all([
+      const [p, k, ext] = await Promise.all([
         loc ? window.UI.todo(sb.from('proveedores').select('id, codigo, nit, nombre_comercial').eq('localidad_id', loc).order('nombre_comercial').order('id')) : { data: [] },
-        loc ? sb.from('cierres_mes').select('anio, mes, cerrado').eq('localidad_id', loc).eq('cerrado', true) : { data: [] }
+        loc ? sb.from('cierres_mes').select('anio, mes, cerrado').eq('localidad_id', loc).eq('cerrado', true) : { data: [] },
+        window.ORIGEN_COMPRA.exteriores(sb, loc).catch(() => new Set())
       ]);
-      proveedores = p.data || [];
+      proveedores = p.data || []; exteriores = ext;
       // Fecha inicial por omisión: en la organización 2, el 1 de octubre de 2026; en las demás, la de la
       // primera compra de la empresa (sin compras, el 1 de enero).
       const org = ctx.organizaciones.find((o) => o.id === ctx.sel.org);
@@ -86,7 +88,7 @@
       const loc = ctx.sel.loc;
       if (!loc) { compras = []; pintar(); return; }
       const pv = proveedorFiltro();
-      let q = sb.from('compras').select('id, numero, tipo_documento, tipo_dte, serie, documento, fecha_documento, fecha_ingreso, proveedor_id, proveedor_codigo, proveedor_nombre, nit, clasificacion, moneda_id, tipo_cambio, valor_total, iva, base, estado, partida_id, usuario, origen_anterior, compra_anterior, compra_varia_anterior, fecha_contabilizacion, poliza_numero, bodega_id')
+      let q = sb.from('compras').select('id, numero, tipo_documento, tipo_dte, serie, documento, fecha_documento, fecha_ingreso, proveedor_id, proveedor_codigo, proveedor_nombre, nit, clasificacion, moneda_id, tipo_cambio, valor_total, iva, base, estado, partida_id, usuario, origen_anterior, compra_anterior, compra_varia_anterior, fecha_contabilizacion, poliza_numero, bodega_id, tipo_operacion, iva_importacion, dai')
         .eq('localidad_id', loc).gte('fecha_documento', f.desde).lte('fecha_documento', f.hasta).order('fecha_documento', { ascending: false }).order('numero', { ascending: false }).limit(5000);
       if (pv) q = q.eq('proveedor_id', pv.id);
       if (f.clasificacion) q = q.eq('clasificacion_id', Number(f.clasificacion));
@@ -94,7 +96,7 @@
       let r = await q;
       // Sin las columnas de la migración (script 89) se consulta lo básico.
       if (r.error && /origen_anterior|fecha_contabilizacion|poliza_numero|compra_varia/.test(r.error.message)) {
-        let q2 = sb.from('compras').select('id, numero, tipo_documento, tipo_dte, serie, documento, fecha_documento, fecha_ingreso, proveedor_id, proveedor_codigo, proveedor_nombre, nit, clasificacion, moneda_id, tipo_cambio, valor_total, iva, base, estado, partida_id, usuario, bodega_id')
+        let q2 = sb.from('compras').select('id, numero, tipo_documento, tipo_dte, serie, documento, fecha_documento, fecha_ingreso, proveedor_id, proveedor_codigo, proveedor_nombre, nit, clasificacion, moneda_id, tipo_cambio, valor_total, iva, base, estado, partida_id, usuario, bodega_id, tipo_operacion, iva_importacion, dai')
           .eq('localidad_id', loc).gte('fecha_documento', f.desde).lte('fecha_documento', f.hasta).order('fecha_documento', { ascending: false }).order('numero', { ascending: false }).limit(5000);
         if (pv) q2 = q2.eq('proveedor_id', pv.id);
         if (f.clasificacion) q2 = q2.eq('clasificacion_id', Number(f.clasificacion));
@@ -111,7 +113,7 @@
       }
       if (yo !== consulta) return;
       compras = lista;
-      compras.forEach((c) => { const s = saldos.get(c.id); c.pagado = Number(s?.pagado || 0); c.pendiente = Number(s?.pendiente ?? c.valor_total); });
+      compras.forEach((c) => { const s = saldos.get(c.id); c.pagado = Number(s?.pagado || 0); c.pendiente = Number(s?.pendiente ?? c.valor_total); c.tc = window.ORIGEN_COMPRA.de(c, exteriores); });
       sel = compras.find((c) => c.id === id) || null;
       pintar();
       if (!sel && visibles()[0]) await elegir(visibles()[0]);
@@ -121,6 +123,7 @@
       const q = f.buscar.trim().toLowerCase();
       return compras.filter((c) => (f.estado === 'TODAS' || (f.estado === 'MODIFICABLES' && !bloqueo(c)) || (f.estado === 'CONTABILIZADAS' && contabilizada(c))
         || (f.estado === 'MES CERRADO' && cerrado(c)) || (f.estado === 'ANULADAS' && c.estado === 'ANULADA'))
+        && (f.tipoCompra === 'TODOS' || c.tc === f.tipoCompra)
         && (!q || [c.numero, c.documento, c.serie, c.proveedor_codigo, c.proveedor_nombre, c.nit, c.compra_anterior].some((v) => String(v || '').toLowerCase().includes(q))))
         .sort((a, b) => {
           const va = f.orden === 'numero' ? a.numero : f.orden === 'total' ? enQ(a, 'valor_total') : a.fecha_documento;
@@ -159,7 +162,7 @@
       const mod = filas.filter((c) => !bloqueo(c)).length;
       // Detalle de los totales: las compras que los integran, en quetzales, y cada una a su documento.
       const ver = (titulo, xs, campo = 'valor_total', col = 'Total Q') => window.DETALLE.attr(xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, xs, det: (c) => (campo === 'pendiente' ? window.DET_COMERCIAL.saldo('COMPRAS', c.id, { k: enQ({ ...c, uno: 1 }, 'uno'), saldo: enQ(c, 'pendiente') }) : window.DETALLE.doc.compra(c.id)),
-        cols: [['Compra', 'texto', (c) => String(c.numero)], ['Fecha', 'texto', (c) => fmt.fechaDia(c.fecha_documento)], ['Documento', 'texto', (c) => docTxt(c)], ['Proveedor', 'texto', (c) => c.proveedor_nombre || ''], [col, 'monto', (c) => enQ(c, campo)]] }) : null);
+        cols: [['Compra', 'texto', (c) => String(c.numero)], ['Fecha', 'texto', (c) => fmt.fechaDia(c.fecha_documento)], ['Documento', 'texto', (c) => docTxt(c)], ['Proveedor', 'texto', (c) => c.proveedor_nombre || ''], ['Tipo de compra', 'texto', (c) => window.ORIGEN_COMPRA.nombre(c.tc)], [col, 'monto', (c) => enQ(c, campo)]] }) : null);
       ctx.pMae.innerHTML = `
         <header class="tk-bandeja-cab cc-cab">
           <h2>Compras <small>${filas.length}</small></h2>
@@ -173,20 +176,21 @@
           <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Compra, documento, proveedor, NIT…" value="${esc(f.buscar)}" aria-label="Buscar compras"></label>
         </header>
         <div class="ta-tabla cc-tabla">
-          <table class="ccq-tabla"><colgroup><col class="w-num"><col class="w-fecha"><col class="w-doc"><col><col class="w-clas"><col class="w-total"><col class="w-saldo"><col class="w-estado"><col class="w-acc"></colgroup>
-            <thead><tr>${ordenTh('numero', 'Compra', 'num')}${ordenTh('fecha', 'Fecha')}<th>Documento</th><th>Proveedor · NIT</th><th>Clasificación</th>${ordenTh('total', 'Total · IVA', 'num')}<th class="num">Saldo</th><th>Estado</th><th aria-label="Consultar"></th></tr></thead>
+          <table class="ccq-tabla"><colgroup><col class="w-num"><col class="w-fecha"><col class="w-doc"><col><col class="w-clas"><col class="w-tc"><col class="w-total"><col class="w-saldo"><col class="w-estado"><col class="w-acc"></colgroup>
+            <thead><tr>${ordenTh('numero', 'Compra', 'num')}${ordenTh('fecha', 'Fecha')}<th>Documento</th><th>Proveedor · NIT</th><th>Clasificación</th><th>Tipo de compra</th>${ordenTh('total', 'Total · IVA', 'num')}<th class="num">Saldo</th><th>Estado</th><th aria-label="Consultar"></th></tr></thead>
             <tbody>${filas.map((c) => { const b = bloqueo(c); const sim = ctx.moneda(c.moneda_id)?.simbolo || 'Q'; const tipo = (c.tipo_dte || c.tipo_documento || '').replace('FACTURA ', 'F. '); return `<tr data-compra="${c.id}" class="${sel && sel.id === c.id ? 'actual' : ''} ${c.estado === 'ANULADA' ? 'pc-anulada' : ''}" tabindex="0">
               <td class="num fuerte">${c.numero}${c.origen_anterior ? `<small class="cq-ant" title="Compra ${c.origen_anterior === 'VARIAS' ? 'varia' : 'de medicamentos'} ${c.compra_anterior} del sistema anterior${c.compra_varia_anterior ? ` · compra varia ${c.compra_varia_anterior}` : ''}">ant. ${c.compra_anterior}</small>` : ''}</td>
               <td>${esc(fmt.fechaDia(c.fecha_documento))}</td>
               <td title="${esc(`${tipo} ${docTxt(c)}`)}"><b class="ccq-doc">${esc(docTxt(c))}</b><small>${esc(tipo)}</small></td>
               <td class="cc-nombre" title="${esc(c.proveedor_nombre)}"><b>${esc(c.proveedor_nombre)}</b><small>${esc([c.proveedor_codigo && `Cód. ${c.proveedor_codigo}`, c.nit && `NIT ${c.nit}`].filter(Boolean).join(' · '))}</small></td>
               <td title="${esc(c.clasificacion || '')}">${esc(c.clasificacion || '')}</td>
+              <td>${esc(window.ORIGEN_COMPRA.nombre(c.tc))}</td>
               <td class="num"><b>${esc(sim)} ${fmt.monto(c.valor_total)}</b><small>IVA ${fmt.monto(c.iva)}</small></td>
               <td class="num ${c.pendiente > 0 && c.estado === 'ACTIVA' ? 'cq-saldo' : ''}">${c.estado === 'ACTIVA' ? fmt.monto(c.pendiente) : '—'}</td>
               <td class="ccq-estado"><span class="pc-marca ${c.estado === 'ANULADA' ? 'anulada' : c.pendiente <= 0 ? 'definitiva' : 'pendiente'}">${c.estado === 'ANULADA' ? 'Anulada' : c.pendiente <= 0 ? 'Pagada' : 'Por pagar'}</span>${cerrado(c) ? ' <span class="pc-marca anulada" title="Mes cerrado">Cerrado</span>' : ''}
                 <small title="${contabilizada(c) ? (c.partida_id ? 'Partida generada en el sistema' : 'Contabilizada en el sistema anterior') : 'Sin contabilizar'}">${contabilizada(c) ? (c.partida_id ? 'Con partida' : 'Contab. sistema anterior') : 'Sin contabilizar'}</small></td>
               <td class="cq-acc">${ctx.admin ? `<button type="button" class="boton secundario-sm ccq-ver" data-consultar="${c.id}" title="${esc(b ? `Abrir en Ingreso de compras para consultarla (no se puede modificar: ${b})` : 'Abrir en Ingreso de compras para consultarla')}"><i class="ti ti-eye" aria-hidden="true"></i> Consultar</button>` : ''}</td></tr>`; }).join('')
-              || `<tr><td colspan="9" class="tk-vacio"><i class="ti ti-file-search" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : 'No hay compras con estos parámetros.'}</td></tr>`}</tbody></table>
+              || `<tr><td colspan="10" class="tk-vacio"><i class="ti ti-file-search" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : 'No hay compras con estos parámetros.'}</td></tr>`}</tbody></table>
         </div>`;
     }
 
@@ -207,6 +211,7 @@
               <div><dt>Total</dt><dd>${esc(sim)} ${fmt.monto(c.valor_total)}</dd></div>
               <div><dt>Base · IVA</dt><dd>${fmt.monto(c.base)} · ${fmt.monto(c.iva)}</dd></div>
               <div><dt>Saldo</dt><dd>${c.estado === 'ACTIVA' ? `${esc(sim)} ${fmt.monto(c.pendiente)}` : 'Anulada'}</dd></div>
+              <div><dt>Tipo de compra</dt><dd>${esc(window.ORIGEN_COMPRA.nombre(c.tc))}</dd></div>
               <div><dt>Ingresó</dt><dd>${esc(c.usuario || '—')}</dd></div>
             </dl>
             <div class="tk-titulo-acciones">
@@ -280,7 +285,7 @@
       const k = clasificaciones.find((x) => String(x.id) === f.clasificacion);
       const orden = ORDENES.find(([x]) => x === `${f.orden}:${f.dir}`)?.[1] || '';
       return [`Empresa: ${emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '—'}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`,
-        `Proveedor: ${f.proveedor.trim() || 'Todos'}`, `Clasificación: ${k ? `${k.codigo} · ${k.nombre}` : 'Todas'}`, `Estado: ${f.estado}`, `Orden: ${orden}`,
+        `Proveedor: ${f.proveedor.trim() || 'Todos'}`, `Clasificación: ${k ? `${k.codigo} · ${k.nombre}` : 'Todas'}`, `Tipo de compra: ${window.ORIGEN_COMPRA.opcion(f.tipoCompra)}`, `Estado: ${f.estado}`, `Orden: ${orden}`,
         ...(f.buscar.trim() ? [`Búsqueda: ${f.buscar.trim()}`] : [])];
     }
 
@@ -340,7 +345,7 @@
       const wb = new ExcelJS.Workbook();
       wb.creator = 'Financiero CONSISAV';
       const ws = wb.addWorksheet(tipo === 'RESUMIDO' ? 'Compras' : 'Compras detallado', { views: [{ state: 'frozen', ySplit: 7, showGridLines: false }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-      const COLS = [['Compra', 9], ['Fecha', 11], ['Tipo · documento', 20], ['Proveedor', 40], ['NIT', 12], ['Clasificación', 16], ['Moneda', 10], ['Total', 14], ['IVA', 13], ['Saldo', 14], ['Estado', 11], ['Contabilizada', 13], ['Mes', 10], ['Compra anterior', 13]];
+      const COLS = [['Compra', 9], ['Fecha', 11], ['Tipo · documento', 20], ['Proveedor', 40], ['NIT', 12], ['Clasificación', 16], ['Moneda', 10], ['Total', 14], ['IVA', 13], ['Saldo', 14], ['Estado', 11], ['Contabilizada', 13], ['Mes', 10], ['Compra anterior', 13], ['Tipo de compra', 14]];
       ws.columns = COLS.map(([, w]) => ({ width: w }));
       const ultima = COLS.length;
       const azul = 'FF1F3A5F';
@@ -390,7 +395,7 @@
         const r = ws.getRow(fila);
         r.values = [c.numero, fmt.fechaDia(c.fecha_documento), `${(c.tipo_dte || c.tipo_documento || '').replace('FACTURA ', 'F. ')} ${docTxt(c)}`.trim(), `${c.proveedor_codigo ? `${c.proveedor_codigo} · ` : ''}${c.proveedor_nombre || ''}`,
           c.nit || '', c.clasificacion || '', sim, Number(c.valor_total || 0), Number(c.iva || 0), c.estado === 'ACTIVA' ? Number(c.pendiente || 0) : 0,
-          c.estado === 'ANULADA' ? 'Anulada' : c.pendiente <= 0 ? 'Pagada' : 'Por pagar', contabilizada(c) ? (c.partida_id ? 'Partida' : 'Sist. anterior') : 'No', cerrado(c) ? 'Cerrado' : 'Abierto', c.compra_anterior || ''];
+          c.estado === 'ANULADA' ? 'Anulada' : c.pendiente <= 0 ? 'Pagada' : 'Por pagar', contabilizada(c) ? (c.partida_id ? 'Partida' : 'Sist. anterior') : 'No', cerrado(c) ? 'Cerrado' : 'Abierto', c.compra_anterior || '', window.ORIGEN_COMPRA.nombre(c.tc)];
         [8, 9, 10].forEach((k) => { r.getCell(k).numFmt = monto; });
         if (c.estado === 'ANULADA') r.font = { color: { argb: 'FF999999' }, strike: true };
         if (det) { r.font = { ...(r.font || {}), bold: true }; r.eachCell((x) => { x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAF0F7' } }; }); }
@@ -449,8 +454,8 @@
     // CSV de respaldo (si la librería de Excel no carga).
     function excelCsv(filas) {
       const emp = ctx.localidad(ctx.sel.loc);
-      const cab = ['Compra', 'Compra anterior', 'Tipo', 'Serie', 'Documento', 'Fecha', 'Proveedor', 'Nombre', 'NIT', 'Clasificación', 'Total', 'IVA', 'Saldo', 'Estado', 'Contabilizada', 'Mes cerrado'];
-      const datos = filas.map((c) => [c.numero, c.compra_anterior || '', c.tipo_dte || c.tipo_documento, c.serie || '', c.documento, c.fecha_documento, c.proveedor_codigo || '', c.proveedor_nombre, c.nit || '', c.clasificacion || '',
+      const cab = ['Compra', 'Compra anterior', 'Tipo', 'Serie', 'Documento', 'Fecha', 'Proveedor', 'Nombre', 'NIT', 'Clasificación', 'Tipo de compra', 'Total', 'IVA', 'Saldo', 'Estado', 'Contabilizada', 'Mes cerrado'];
+      const datos = filas.map((c) => [c.numero, c.compra_anterior || '', c.tipo_dte || c.tipo_documento, c.serie || '', c.documento, c.fecha_documento, c.proveedor_codigo || '', c.proveedor_nombre, c.nit || '', c.clasificacion || '', window.ORIGEN_COMPRA.nombre(c.tc),
         c.valor_total, c.iva, c.estado === 'ACTIVA' ? c.pendiente : 0, c.estado, contabilizada(c) ? 'SÍ' : 'NO', cerrado(c) ? 'SÍ' : 'NO']);
       window.COMPRAS_CAT.descargarCsv(`consulta_compras_${emp?.codigo || ''}_${f.desde}_${f.hasta}.csv`, [cab, ...datos]);
     }
@@ -468,7 +473,7 @@
       if (cambio === 'org' || cambio === 'loc') { sel = null; return cargarLocalidad(); }
       if (cambio === 'otro') {
         const n = e.target.name;
-        if (n === 'estado') { f.estado = e.target.value; pintarMaestro(); return elegir(visibles().find((c) => c.id === sel?.id) || visibles()[0] || null); }
+        if (n === 'estado' || n === 'tipoCompra') { f[n] = e.target.value; pintarMaestro(); return elegir(visibles().find((c) => c.id === sel?.id) || visibles()[0] || null); }
         if (n === 'orden') { [f.orden, f.dir] = e.target.value.split(':'); return pintarMaestro(); }
         if (n === 'proveedor' || n === 'desde' || n === 'hasta' || n === 'clasificacion') { f[n] = e.target.value; sel = null; return consultar(); }
       }

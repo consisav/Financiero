@@ -70,8 +70,8 @@
       return [porMes('Gastos por mes (Q)', rs, (r) => mesDe(r.fecha), (r) => r.total), barras('Gastos por tipo (Q)', agrupar(ls, (x) => legible(x.tipo), (x) => x.monto)), barras('Gastos por proveedor (Q)', agrupar(rs, (r) => r.proveedor_nombre, (r) => r.total), C().NARANJA), barras('Con factura y pendientes (Q)', agrupar(rs, (r) => legible(r.estado), (r) => r.total), C().VERDE)];
     } },
     'consultar-compras': { nota: 'Compras de la lista, sin las anuladas.', f: (caja) => {
-      const xs = tabla(caja, 'Fecha', 'Proveedor', 'Clasificación', 'Total'); if (!xs) return null; const v = (x) => x.v(3);
-      return [porMes('Compras y gastos por mes (Q)', xs, (x) => mesDe(x.t(0)), v), barras('Por proveedor (Q)', agrupar(xs, (x) => x.t(1), v)), barras('Por clasificación (Q)', agrupar(xs, (x) => legible(x.t(2)), v), C().VERDE)];
+      const xs = tabla(caja, 'Fecha', 'Proveedor', 'Clasificación', 'Total', 'Tipo de compra'); if (!xs) return null; const v = (x) => x.v(3);
+      return [porMes('Compras y gastos por mes (Q)', xs, (x) => mesDe(x.t(0)), v), barras('Por proveedor (Q)', agrupar(xs, (x) => x.t(1), v)), barras('Por clasificación (Q)', agrupar(xs, (x) => legible(x.t(2)), v), C().VERDE), barras('Por tipo de compra (Q)', agrupar(xs, (x) => x.t(4), v), C().NARANJA)];
     } },
     'con-diferidos': { nota: 'Partidas de la lista.', f: (caja) => {
       const xs = tabla(caja, 'Descripción', 'Tipo', 'Monto Q', 'Saldo Q', 'Cuota Q'); if (!xs) return null;

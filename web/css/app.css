@@ -4046,14 +4046,16 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 @media (max-width: 640px) { .md3-g { --c: 2 !important; } .md3-x2, .md3-x3, .md3-x4 { grid-column: 1 / -1; } .md3-edicion .campo[class*="col-"] { grid-column: span 6; } }
 
 /* Consultar Compras con el encabezado de la Consulta de Cheques: fila 1 Empresa, Proveedor (doble) y
-   Clasificación; fila 2 Fecha inicial, Fecha final, Orden y Estado. Las tablas conservan su propio formato. */
+   Clasificación; fila 2 Fecha inicial, Fecha final, Tipo de compra, Orden y Estado. Las tablas conservan su propio formato. */
 .bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(2) { grid-column: 2; grid-row: 1; }
-.bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(3) { grid-column: 3 / span 2; grid-row: 1; }
-.bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(6) { grid-column: 5; grid-row: 1; }
+.bk-consulta-cheques.cqc-compras .bk-filtros { grid-template-columns: auto repeat(5, minmax(0, 1fr)); }
+.bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(3) { grid-column: 3 / span 3; grid-row: 1; }
+.bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(6) { grid-column: 6; grid-row: 1; }
 .bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(4) { grid-column: 2; grid-row: 2; }
 .bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(5) { grid-column: 3; grid-row: 2; }
 .bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(7) { grid-column: 4; grid-row: 2; }
 .bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(8) { grid-column: 5; grid-row: 2; }
+.bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(9) { grid-column: 6; grid-row: 2; }
 .bk-consulta-cheques.cqc-compras .bk-filtros > datalist { display: none; }
 .bk-consulta-cheques.cqc-compras .bk-maestro .ta-tabla { overflow-x: auto; }
 .bk-consulta-cheques.cqc-compras .cq-det table { table-layout: auto; }
@@ -4067,7 +4069,7 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .bk-consulta-cheques.cqc-compras .bk-maestro .ta-tabla { overflow-x: hidden; }
 .ccq-tabla { table-layout: fixed; width: 100%; min-width: 0 !important; }
 .ccq-tabla col.w-num { width: 74px; } .ccq-tabla col.w-fecha { width: 96px; } .ccq-tabla col.w-doc { width: 190px; }
-.ccq-tabla col.w-clas { width: 130px; } .ccq-tabla col.w-total { width: 128px; } .ccq-tabla col.w-saldo { width: 104px; }
+.ccq-tabla col.w-clas { width: 130px; } .ccq-tabla col.w-tc { width: 112px; } .ccq-tabla col.w-total { width: 128px; } .ccq-tabla col.w-saldo { width: 104px; }
 .ccq-tabla col.w-estado { width: 170px; } .ccq-tabla col.w-acc { width: 112px; }
 .ccq-tabla td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 .ccq-tabla td b { display: block; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
@@ -5728,10 +5730,11 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 
 /* Inventarios · Reportes: vista previa con grupos, subtotales y total */
 .pr-rep .bm-form { display: flex; flex-direction: column; gap: 6px; min-height: 0; height: 100%; }
+@media (min-width: 1101px) { .pr-rep .ec-kpis[data-n='7'] { grid-template-columns: repeat(7, minmax(0, 1fr)); } .pr-rep .ec-kpis[data-n='8'] { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .pr-rep .pr-tabla { flex: 1 1 0; min-height: 0; overflow: auto; }
 .pr-rep .pr-prod { min-width: 340px; }
 .rc-checks { display: inline-flex; flex-direction: column; justify-content: flex-end; align-self: flex-end; gap: 3px; } .rc-checks .pc-check { white-space: nowrap; font-size: 12.5px; padding: 0; } .rc-checks:has([name=items]) .pc-check { line-height: 16px; }
-@media (min-width: 901px) { .pr-rep :has(> .rc-checks [name=items]) > .pr-prod { min-width: 250px; } }
+@media (min-width: 901px) { .pr-rep :has(> .rc-checks [name=items]) > .pr-prod { min-width: 250px; } .pr-rep :has(> .rc-tc) > .pr-prod { min-width: 170px; flex-basis: 170px; } }
 /* Ventas por período con productos y servicios, en el teléfono: cada factura y sus líneas se leen sin deslizar a los lados */
 @media (max-width: 767px) {
   #vista .pr-rep .rc-items table, #vista .pr-rep .rc-items tbody { display: block !important; width: 100% !important; min-width: 0 !important; } #vista .pr-rep .rc-items thead { display: none; }
@@ -5740,10 +5743,11 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
   #vista .pr-rep .rc-items tr.pr-f { padding: 6px 0 2px; border-top: 1px solid var(--borde); } #vista .pr-rep .rc-items tr.pr-f td { border-top: 0; }
   #vista .pr-rep .rc-items tr.pr-f td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; font-weight: 500; color: var(--suave); } #vista .pr-rep .rc-items tr.pr-f td:nth-child(3) { grid-column: 1 / -1; grid-row: 3; } #vista .pr-rep .rc-items tr.pr-f td:nth-child(4), #vista .pr-rep .rc-items :is(tr.pr-f, tr.pr-s, tr.pr-t) td.num:not(:last-child) { display: none; } #vista .pr-rep .rc-items tr.pr-f td:last-child { grid-column: 2; grid-row: 1; }
   #vista .pr-rep .rc-items tr.pr-i { grid-template-columns: auto auto minmax(0, 1fr); padding: 3px 0 3px 12px; } #vista .pr-rep .rc-items tr.pr-i td:nth-child(3) { grid-column: 1 / -1; padding-left: 8px !important; color: var(--texto); }
-  #vista .pr-rep .rc-items tr.pr-i td.num { text-align: left; } #vista .pr-rep .rc-items tr.pr-i td.num:nth-child(6)::before { content: '× '; } #vista .pr-rep .rc-items tr.pr-i td.num:not(:has(~ td.num)) { text-align: right; grid-column: -2; }
+  #vista .pr-rep .rc-items tr.pr-i td.num { text-align: left; } #vista .pr-rep .rc-items:not(.rc-comp) tr.pr-i td.num:nth-child(6)::before, #vista .pr-rep .rc-items.rc-comp tr.pr-i td.num:nth-child(7)::before { content: '× '; } #vista .pr-rep .rc-items tr.pr-i td.num:not(:has(~ td.num)) { text-align: right; grid-column: -2; }
   #vista .pr-rep .rc-items :is(tr.pr-s, tr.pr-t) td { padding: 5px 8px !important; } #vista .pr-rep .rc-items tr.pr-t { position: sticky; bottom: 0; }
 }
 .pr-tabla tr.pr-g td { background: color-mix(in srgb, var(--acento) 10%, var(--panel)); color: var(--acento); font-weight: 700; }
+.pr-tabla tr.pr-f td:nth-child(3) { white-space: normal; overflow-wrap: anywhere; }
 .pr-tabla tr.pr-f td { font-weight: 600; border-top: 1px solid var(--borde); }
 .pr-tabla tr.pr-i td { color: var(--suave); border-top: 0; vertical-align: top; } .pr-tabla tr.pr-i td:nth-child(3) { padding-left: 22px !important; white-space: normal; overflow-wrap: anywhere; }
 .pr-tabla tr.pr-s td { font-weight: 700; background: var(--fondo); border-top: 1px solid var(--borde); }
