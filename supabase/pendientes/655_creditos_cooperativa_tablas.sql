@@ -553,8 +553,11 @@ drop policy if exists "creditos: quitar" on storage.objects;
 create policy "creditos: quitar" on storage.objects for delete to authenticated using (bucket_id = 'creditos' and public.cre_edita(public.cre_archivo_org(name)));
 
 -- ---------- Módulo, permisos y opciones del menú ----------
+-- Si un script posterior ya amplió la lista de grupos, se conserva.
+do $guarda$ begin if not exists (select 1 from pg_constraint where conname = 'opciones_sistema_grupo_check' and pg_get_constraintdef(oid) like '%propiedades%') then
 alter table public.opciones_sistema drop constraint if exists opciones_sistema_grupo_check;
 alter table public.opciones_sistema add constraint opciones_sistema_grupo_check check (grupo in ('catalogos', 'tickets', 'registros', 'mantenimientos', 'ahorros', 'servicios', 'procesos', 'consultas', 'reportes', 'ayuda', 'bancos', 'cheques', 'cajas'));
+end if; end $guarda$;
 do $$
 declare v_mod bigint; v_cod integer; v_orden integer; o record;
 begin

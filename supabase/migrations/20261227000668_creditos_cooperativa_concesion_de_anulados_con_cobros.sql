@@ -11,6 +11,8 @@ create or replace function public.cre_anulado_cobrado(p_credito bigint) returns 
 $f$;
 revoke all on function public.cre_anulado_cobrado(bigint) from public, anon, authenticated;
 
+-- Solo si el 671 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.cre_cuenta_ahorro') is null then execute $ant$
 create or replace function public.cre_asiento(p_origen text, p_id bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare c public.cre_creditos; l public.cre_liquidacion; r public.cre_recibos; j jsonb := '[]'::jsonb; x record; v_loc bigint; v_org bigint; v_fecha date; v_desc text; v_monto numeric; v_lado text; v_otro text; v_b numeric; v_cartera text; v_puesto numeric := 0; v_est text; v_mig boolean; v_cob numeric := 0;
 begin
@@ -62,8 +64,11 @@ begin
   return jsonb_build_object('org', v_org, 'loc', v_loc, 'fecha', v_fecha, 'monto', v_monto, 'desc', left(v_desc, 300), 'estado', v_est, 'lineas', j,
     'manual', v_mig and exists (select 1 from public.cre_periodos_manuales m where m.localidad_id = v_loc and m.origen = p_origen and m.anio = extract(year from v_fecha) and m.mes = extract(month from v_fecha)));
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
+-- Solo si el 671 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.cre_cuenta_ahorro') is null then execute $ant$
 create or replace function public.cre_partida_vista(p_origen text, p_id bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare a jsonb; v_org bigint; v_loc bigint; v_est text; v jsonb; j jsonb; v_error text;
 begin
@@ -91,8 +96,11 @@ begin
   exception when others then v_error := sqlerrm; end;
   return jsonb_build_object('situacion', case when (a->>'monto')::numeric = 0 then 'SIN VALOR' when (a->>'manual')::boolean then 'GLOBAL' else 'PENDIENTE' end, 'partidas', coalesce(v, '[]'::jsonb), 'lineas', coalesce(j, '[]'::jsonb), 'error', v_error);
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
+-- Solo si el 671 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.cre_cuenta_ahorro') is null then execute $ant$
 create or replace view public.cre_operaciones with (security_invoker = true) as
 with o as (
   select 'CRÉDITO'::text origen, c.id ref, c.organizacion_id, c.localidad_id, c.id credito_id, c.fecha, 'Concesión del crédito ' || c.codigo operacion, c.monto valor, c.clave_anterior is not null migrada from public.cre_creditos c where c.estado <> 'ANULADO'
@@ -111,7 +119,8 @@ select o.origen || ':' || o.ref id, o.*, p.id partida_id, p.numero partida_numer
 from o
 left join lateral (select z.id, z.numero, z.mes, z.anio from public.partidas_generadas g join public.partidas z on z.id = g.partida_id and z.estado = 'VIGENTE'
   where g.localidad_id = o.localidad_id and g.referencia_id = o.ref and g.origen = case o.origen when 'CRÉDITO' then 'CRÉDITO' when 'DESEMBOLSO' then 'DESEMBOLSO DE CRÉDITO' else 'RECIBO DE CRÉDITOS' end order by z.id desc limit 1) p on true
-left join public.cre_periodos_manuales m on m.localidad_id = o.localidad_id and m.origen = o.origen and m.anio = extract(year from o.fecha) and m.mes = extract(month from o.fecha);
+left join public.cre_periodos_manuales m on m.localidad_id = o.localidad_id and m.origen = o.origen and m.anio = extract(year from o.fecha) and m.mes = extract(month from o.fecha)
+$ant$; end if; end $guarda$;
 
 notify pgrst, 'reload schema';
 select 'Créditos Cooperativa: concesión de los créditos anulados con cobros instalada.' resultado;

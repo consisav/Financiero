@@ -54,6 +54,8 @@ create index if not exists aho_cuentas_asociado on public.aho_cuentas (asociado_
 alter table public.cre_liquidacion add column if not exists clave_anterior text;
 
 -- ---------- 3. Recibos migrados con abono a capital ----------
+-- Solo si el 664 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.cre_ultimo_pago') is null then execute $ant$
 create or replace function public.cre_recibo_migrado() returns trigger language plpgsql set search_path = '' as $f$
 begin
   if old.clave_anterior is not null and old.estado = 'OPERADO' and new.estado = 'ANULADO' and (old.tipo = 'CAPITAL' or coalesce((old.respaldo->>'abono')::numeric, 0) > 0) then
@@ -61,7 +63,8 @@ begin
   end if;
   return new;
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 revoke execute on function public.cre_recibo_migrado() from public, anon, authenticated;
 drop trigger if exists cre_recibos_c_migrado on public.cre_recibos;
 create trigger cre_recibos_c_migrado before update on public.cre_recibos for each row execute function public.cre_recibo_migrado();

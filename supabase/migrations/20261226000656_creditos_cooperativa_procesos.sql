@@ -555,6 +555,8 @@ begin
 end;
 $f$;
 -- p_origen: CRÉDITO (concesión), DESEMBOLSO (línea de la liquidación) o RECIBO.
+-- Solo si el 667 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.cre_contabilizar_int') is null then execute $ant$
 create or replace function public.cre_contabilizar(p_origen text, p_id bigint) returns bigint language plpgsql security definer set search_path = '' as $f$
 declare c public.cre_creditos; l public.cre_liquidacion; r public.cre_recibos; j jsonb := '[]'::jsonb; v_id bigint; v_loc bigint; x record; v_lado text; v_otro text; v_b numeric;
 begin
@@ -593,7 +595,8 @@ begin
   end if;
   raise exception 'Origen no válido.';
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
 -- ---------- Catálogos base de una empresa (nombres generales, sin tasas) ----------
 create or replace function public.cre_catalogos_base(p_loc bigint) returns integer language plpgsql security definer set search_path = '' as $f$

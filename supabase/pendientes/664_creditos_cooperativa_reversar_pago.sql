@@ -53,6 +53,8 @@ create or replace function public.cre_foto_credito(p_credito bigint) returns jso
   from public.cre_creditos_resumen c where c.id = p_credito;
 $f$;
 
+-- Solo si el 667 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.cre_contabilizar_int') is null then execute $ant$
 create or replace function public.cre_reversar_int(p_recibo bigint, p_motivo text) returns jsonb language plpgsql security definer set search_path = '' as $f$
 declare r public.cre_recibos; c public.cre_creditos; u public.cre_recibos; q record; v_desde integer; v_extra numeric := 0; v_x numeric; v_antes jsonb; v_cred jsonb; v_cambios jsonb; v_calculado boolean := false;
 begin
@@ -107,7 +109,8 @@ begin
   from public.cre_cuotas k where k.credito_id = c.id and to_jsonb(k) - 'modificado_en' - 'modificado_por' - 'modificado_por_nombre' is distinct from (v_antes->(k.id::text)) - 'modificado_en' - 'modificado_por' - 'modificado_por_nombre';
   return jsonb_build_object('recibo', r.id, 'calculado', v_calculado, 'antes', v_cred, 'despues', public.cre_foto_credito(c.id), 'cuotas', coalesce(v_cambios, '[]'::jsonb));
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
 create or replace function public.cre_reversar_pago(p_recibo bigint, p_motivo text default null, p_confirmar boolean default false) returns jsonb language plpgsql security definer set search_path = '' as $f$
 declare v jsonb; v_org bigint;

@@ -140,6 +140,8 @@ create or replace function public.nom_programado_tipo(p_turno bigint, p_jornada 
   from public.nom_turnos t where t.id = p_turno
 $$;
 -- Interna: por qué no se puede marcar (nulo = se puede). Un marcaje por tipo y en orden de hora.
+-- Solo si el 675 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.nom_marcaje_ahora') is null then execute $ant$
 create or replace function public.nom_marcaje_impide(p_empleado bigint, p_jornada date, p_tipo text, p_en timestamptz) returns text language plpgsql stable security definer set search_path = '' as $$
 declare m record;
 begin
@@ -149,7 +151,8 @@ begin
       return format('%s no puede quedar %s de %s, marcada a las %s.', p_tipo, case when m.marcado_en <= p_en then 'después' else 'antes' end, m.tipo, to_char(m.marcado_en at time zone 'America/Guatemala', 'HH24:MI:SS')); end if;
   end loop;
   return null;
-end $$;
+end $$
+$ant$; end if; end $guarda$;
 
 -- ---------- 4. Desde el teléfono (sin usuario, solo con el enlace) ----------
 create or replace function public.nom_marcaje_datos(p_token text, p_dispositivo text default null) returns jsonb

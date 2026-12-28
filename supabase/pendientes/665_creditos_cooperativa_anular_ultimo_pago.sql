@@ -3,6 +3,8 @@
 --   Los recibos sin crédito (ingresos, aportaciones, retiros, intereses de ahorro) se anulan como siempre.
 -- Requiere 656 y 664. Se puede ejecutar de nuevo; si se repite el 656 hay que repetir este. No contiene datos.
 set lock_timeout = '20s';
+-- Solo si el 667 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regproc('public.cre_contabilizar_int') is null then execute $ant$
 create or replace function public.cre_anular_recibo(p_recibo bigint, p_motivo text) returns void language plpgsql security definer set search_path = '' as $f$
 declare r public.cre_recibos; c public.cre_creditos; m public.aho_movimientos;
 begin
@@ -40,7 +42,8 @@ begin
   end if;
   update public.cre_recibos set estado = 'ANULADO', motivo_anulacion = trim(p_motivo), anulado_en = now() where id = r.id;
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 revoke execute on function public.cre_anular_recibo(bigint, text) from public, anon;
 grant execute on function public.cre_anular_recibo(bigint, text) to authenticated;
 notify pgrst, 'reload schema';

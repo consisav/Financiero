@@ -39,11 +39,16 @@ create or replace function public.cre_cuenta_ahorro(p_loc bigint, p_cuenta bigin
   select coalesce((select nullif(trim(q.cuenta_codigo), '') from public.aho_cuentas k join public.aho_tipos_cuenta t on t.id = k.tipo_id join public.cre_cuentas q on q.localidad_id = p_loc and q.concepto = 'AHORROS A PLAZO'
     where k.id = p_cuenta and (t.siglas = 'PF' or t.nombre ilike '%plazo%')), public.cre_cuenta(p_loc, 'AHORROS'));
 $f$;
+-- Solo si el 672 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.inm_contratos_resumen') is null then execute $ant$
 create or replace function public.cre_origen_partida(p_origen text) returns text language sql immutable set search_path = '' as $f$
   select case p_origen when 'CRÉDITO' then 'CRÉDITO' when 'DESEMBOLSO' then 'DESEMBOLSO DE CRÉDITO' when 'RECIBO' then 'RECIBO DE CRÉDITOS' when 'AHORRO' then 'AHORRO' end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
 -- ---------- 2. Asiento, partida y vista de cada operación ----------
+-- Solo si el 672 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.inm_contratos_resumen') is null then execute $ant$
 create or replace function public.cre_asiento(p_origen text, p_id bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare c public.cre_creditos; l public.cre_liquidacion; r public.cre_recibos; mo public.aho_movimientos; j jsonb := '[]'::jsonb; x record; v_loc bigint; v_org bigint; v_fecha date; v_desc text; v_monto numeric; v_lado text; v_otro text; v_b numeric; v_cartera text; v_puesto numeric := 0; v_est text; v_mig boolean; v_cob numeric := 0;
 begin
@@ -108,8 +113,11 @@ begin
   return jsonb_build_object('org', v_org, 'loc', v_loc, 'fecha', v_fecha, 'monto', v_monto, 'desc', left(v_desc, 300), 'estado', v_est, 'lineas', j,
     'manual', v_mig and exists (select 1 from public.cre_periodos_manuales m where m.localidad_id = v_loc and m.origen = p_origen and m.anio = extract(year from v_fecha) and m.mes = extract(month from v_fecha)));
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
+-- Solo si el 672 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.inm_contratos_resumen') is null then execute $ant$
 create or replace function public.cre_contabilizar(p_origen text, p_id bigint) returns bigint language plpgsql security definer set search_path = '' as $f$
 begin
   perform public.cre_exige((select x.o from (
@@ -119,8 +127,11 @@ begin
     select organizacion_id from public.aho_movimientos where p_origen = 'AHORRO' and id = p_id and recibo_id is null) x));
   return public.cre_contabilizar_int(p_origen, p_id);
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
+-- Solo si el 672 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.inm_contratos_resumen') is null then execute $ant$
 create or replace function public.cre_partida_vista(p_origen text, p_id bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare a jsonb; v_org bigint; v_loc bigint; v_est text; v jsonb; j jsonb; v_error text;
 begin
@@ -149,8 +160,11 @@ begin
   exception when others then v_error := sqlerrm; end;
   return jsonb_build_object('situacion', case when (a->>'monto')::numeric = 0 then 'SIN VALOR' when (a->>'manual')::boolean then 'GLOBAL' else 'PENDIENTE' end, 'partidas', coalesce(v, '[]'::jsonb), 'lineas', coalesce(j, '[]'::jsonb), 'error', v_error);
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
+-- Solo si el 672 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.inm_contratos_resumen') is null then execute $ant$
 create or replace view public.cre_operaciones with (security_invoker = true) as
 with o as (
   select 'CRÉDITO'::text origen, c.id ref, c.organizacion_id, c.localidad_id, c.id credito_id, c.fecha, 'Concesión del crédito ' || c.codigo operacion, c.monto valor, c.clave_anterior is not null migrada from public.cre_creditos c where c.estado <> 'ANULADO'
@@ -186,7 +200,8 @@ left join public.cre_asociados a on a.id = coalesce(r.asociado_id, c.asociado_id
 left join public.cuentas_bancarias b on b.id = coalesce(r.cuenta_bancaria_id, l.cuenta_bancaria_id)
 left join lateral (select z.id, z.numero, z.mes, z.anio from public.partidas_generadas g join public.partidas z on z.id = g.partida_id and z.estado = 'VIGENTE'
   where g.localidad_id = o.localidad_id and g.referencia_id = o.ref and g.origen = case o.origen when 'CRÉDITO' then 'CRÉDITO' when 'DESEMBOLSO' then 'DESEMBOLSO DE CRÉDITO' when 'AHORRO' then 'AHORRO' else 'RECIBO DE CRÉDITOS' end order by z.id desc limit 1) p on true
-left join public.cre_periodos_manuales m on m.localidad_id = o.localidad_id and m.origen = o.origen and m.anio = extract(year from o.fecha) and m.mes = extract(month from o.fecha);;
+left join public.cre_periodos_manuales m on m.localidad_id = o.localidad_id and m.origen = o.origen and m.anio = extract(year from o.fecha) and m.mes = extract(month from o.fecha);
+$ant$; end if; end $guarda$;
 
 -- ---------- 3. Ahorros: partida automática de los movimientos sin recibo (los que tienen recibo la llevan en el recibo) ----------
 drop trigger if exists aho_movimientos_contabilizar on public.aho_movimientos;

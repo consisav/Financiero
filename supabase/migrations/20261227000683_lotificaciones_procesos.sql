@@ -24,6 +24,8 @@ $f$;
 create or replace function public.lot_cuenta_banco(p_cuenta bigint, p_loc bigint) returns text language sql stable security definer set search_path = '' as $f$
   select coalesce((select coalesce((select c.codigo from public.cuentas c where c.id = b.cuenta_id), nullif(trim(b.cuenta_codigo), '')) from public.cuentas_bancarias b where b.id = p_cuenta), public.lot_cuenta(p_loc, 'BANCO'));
 $f$;
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_catalogos_base(p_loc bigint) returns integer language plpgsql security definer set search_path = '' as $f$
 declare v_n integer := 0; k integer;
 begin
@@ -37,7 +39,8 @@ begin
   insert into public.lot_vigencias (organizacion_id, localidad_id, tipo, codigo, valor, fecha_inicio) values (0, p_loc, 'MORA', 1, 0, public.lot_hoy()), (0, p_loc, 'RECONEXIÓN', 1, 0, public.lot_hoy()) on conflict (localidad_id, tipo, codigo) do nothing; get diagnostics k = row_count;
   return v_n + k;
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
 -- Documento en Caja y Bancos: depósito, nota de crédito, cheque o nota de débito. No se repite el mismo depósito en la cuenta.
 create or replace function public.lot_movimiento_int(p_loc bigint, p_cuenta bigint, p_tipo text, p_documento text, p_fecha date, p_valor numeric, p_descripcion text, p_codigo text, p_nombre text) returns bigint language plpgsql security definer set search_path = '' as $f$
@@ -530,6 +533,8 @@ create or replace function public.lot_lectura(p_id bigint, p_actual numeric, p_i
 begin perform public.lot_exige((select organizacion_id from public.lot_consumos where id = p_id)); perform public.lot_lectura_int(p_id, p_inicial, p_actual); end;
 $f$;
 -- Lecturas de un archivo: cada fila trae lote, servicio, anio, mes, inicial (opcional) y actual.
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_lecturas_cargar(p_loc bigint, p_filas jsonb) returns jsonb language plpgsql security definer set search_path = '' as $f$
 declare x record; v_l bigint; v_s bigint; v_c bigint; n integer := 0; v_mal jsonb := '[]'::jsonb;
 begin
@@ -545,7 +550,10 @@ begin
   end loop;
   return jsonb_build_object('hechas', n, 'errores', v_mal);
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_reversar_consumo(p_urbanizacion bigint, p_anio integer, p_mes integer) returns integer language plpgsql security definer set search_path = '' as $f$
 declare n integer;
 begin
@@ -555,8 +563,11 @@ begin
   update public.lot_cobros q set servicios = 0, exceso = 0, mora = 0, reconexion = 0, saldo_anterior = 0, lineas = '[]' from public.lot_lotes l where l.id = q.lote_id and l.urbanizacion_id = p_urbanizacion and q.anio = p_anio and q.mes = p_mes and q.clase = 'MES';
   delete from public.lot_consumos c using public.lot_lotes l where l.id = c.lote_id and l.urbanizacion_id = p_urbanizacion and c.anio = p_anio and c.mes = p_mes; get diagnostics n = row_count; return n;
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 -- Cobro del mes de cada lote: servicios, exceso, mora sobre el saldo anterior y reconexión al llegar a los meses de corte. Sin p_generar solo lo muestra.
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_proyectar_cobros(p_urbanizacion bigint, p_anio integer, p_mes integer, p_generar boolean default false) returns jsonb language plpgsql security definer set search_path = '' as $f$
 declare u public.lot_urbanizaciones; x record; v_fin date := (make_date(p_anio, p_mes, 1) + interval '1 month - 1 day')::date; v_pct numeric; v_rec numeric; v_mora numeric; v_r numeric; v_ls jsonb; j jsonb := '[]'::jsonb; v_t numeric := 0;
 begin
@@ -585,7 +596,8 @@ begin
   end loop;
   return jsonb_build_object('filas', j, 'total', v_t);
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 create or replace function public.lot_facturar_servicios(p_urbanizacion bigint, p_anio integer, p_mes integer, p_fecha date, p_vence date default null) returns jsonb language plpgsql security definer set search_path = '' as $f$
 declare u public.lot_urbanizaciones; x record; par public.lot_parametros; n integer := 0; v_t numeric := 0; v_v date;
 begin
@@ -668,6 +680,8 @@ end $$;
 create or replace function public.lot_partida_vigente(p_loc bigint, p_origen text, p_id bigint) returns bigint language sql stable security definer set search_path = '' as $f$
   select p.id from public.partidas_generadas g join public.partidas p on p.id = g.partida_id and p.estado = 'VIGENTE' where g.localidad_id = p_loc and g.origen = p_origen || ' DE LOTIFICACIÓN' and g.referencia_id = p_id order by p.id desc limit 1;
 $f$;
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_asiento(p_origen text, p_id bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare f public.lot_facturas; r public.lot_recibos; d public.lot_desembolsos; a public.lot_anulaciones; j jsonb := '[]'::jsonb; x record; v_loc bigint; v_org bigint; v_fecha date; v_desc text; v_monto numeric; v_est text; v_lote bigint; v_cli text; v_int text; v_v numeric; l text; o text; v_b numeric;
 begin
@@ -713,7 +727,8 @@ begin
   end if;
   return jsonb_build_object('org', v_org, 'loc', v_loc, 'fecha', v_fecha, 'monto', v_monto, 'desc', left(v_desc, 300), 'estado', v_est, 'lineas', j);
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 -- El documento de Bancos queda con la misma partida de la operación, para no contabilizarlo dos veces.
 create or replace function public.lot_enlazar_partida(p_origen text, p_id bigint) returns void language plpgsql security definer set search_path = '' as $f$
 declare v_m bigint; v_loc bigint; v_p bigint;
@@ -750,6 +765,8 @@ begin
   perform public.con_generar_partida_int(p_loc, extract(year from v_hoy)::integer, extract(month from v_hoy)::integer, 'PD', left(format('REVERSIÓN DE LA PARTIDA %s DE %s/%s · %s', p.numero, p.mes, p.anio, p.descripcion), 300), j, 'REVERSIÓN · ' || p_origen || ' DE LOTIFICACIÓN', p_id, p.total_debe, now(), 'PARTIDA DEL MES', null, null);
 end;
 $f$;
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_contabilizar_al_confirmar() returns trigger language plpgsql security definer set search_path = '' as $f$
 begin
   if exists (select 1 from public.lot_parametros where localidad_id = new.localidad_id and not contabiliza_auto) then return null; end if;
@@ -758,7 +775,8 @@ begin
   exception when others then raise warning 'Partida pendiente de % %: %', tg_argv[0], new.id, sqlerrm; end; -- la operación no se detiene: queda pendiente
   return null;
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 create or replace function public.lot_descontabilizar_al_anular() returns trigger language plpgsql security definer set search_path = '' as $f$
 begin perform public.lot_descontabilizar_int(new.localidad_id, tg_argv[0], new.id, to_jsonb(new)->>'motivo_anulacion'); return null; end;
 $f$;
@@ -777,6 +795,8 @@ create trigger lot_desembolsos_descontabilizar after update of estado on public.
 drop trigger if exists lot_anulaciones_contabilizar on public.lot_anulaciones;
 create constraint trigger lot_anulaciones_contabilizar after insert on public.lot_anulaciones deferrable initially deferred for each row when (new.tipo = 'CONTRATO' and new.pagado > 0) execute function public.lot_contabilizar_al_confirmar('ANULACIÓN');
 
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace view public.lot_operaciones with (security_invoker = true) as
 with o as (
   select 'FACTURA'::text origen, f.id ref, f.localidad_id, f.fecha, f.tipo, f.serie || '-' || f.numero documento, f.concepto, f.valor, f.lote_id, f.cliente_id, f.contrato_id, f.creado_por_nombre usuario from public.lot_facturas f where f.estado = 'OPERADO'
@@ -786,14 +806,18 @@ with o as (
 )
 select o.origen || ':' || o.ref id, o.*, l.codigo lote_codigo, l.urbanizacion_id, z.codigo cliente_codigo, z.nombre cliente, k.codigo || '-' || lpad(c.numero::text, 4, '0') contrato, p.id partida_id, p.numero partida_numero, p.mes partida_mes, p.anio partida_anio, case when p.id is not null then 'GENERADA' when o.valor = 0 then 'SIN VALOR' else 'PENDIENTE' end situacion
 from o join public.lot_lotes l on l.id = o.lote_id join public.lot_clientes z on z.id = o.cliente_id left join public.lot_contratos c on c.id = o.contrato_id left join public.lot_constructoras k on k.id = c.constructora_id
-left join lateral (select z2.id, z2.numero, z2.mes, z2.anio from public.partidas_generadas g join public.partidas z2 on z2.id = g.partida_id and z2.estado = 'VIGENTE' where g.localidad_id = o.localidad_id and g.referencia_id = o.ref and g.origen = o.origen || ' DE LOTIFICACIÓN' order by z2.id desc limit 1) p on true;
+left join lateral (select z2.id, z2.numero, z2.mes, z2.anio from public.partidas_generadas g join public.partidas z2 on z2.id = g.partida_id and z2.estado = 'VIGENTE' where g.localidad_id = o.localidad_id and g.referencia_id = o.ref and g.origen = o.origen || ' DE LOTIFICACIÓN' order by z2.id desc limit 1) p on true
+$ant$; end if; end $guarda$;
 
 create or replace function public.lot_contabilizar(p_origen text, p_id bigint) returns bigint language plpgsql security definer set search_path = '' as $f$
 begin perform public.lot_exige((public.lot_asiento_org(p_origen, p_id))); return public.lot_contabilizar_int(p_origen, p_id); end;
 $f$;
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_asiento_org(p_origen text, p_id bigint) returns bigint language sql stable security definer set search_path = '' as $f$
   select organizacion_id from public.lot_facturas where p_origen = 'FACTURA' and id = p_id union all select organizacion_id from public.lot_recibos where p_origen = 'RECIBO' and id = p_id union all select organizacion_id from public.lot_desembolsos where p_origen = 'DESEMBOLSO' and id = p_id union all select organizacion_id from public.lot_anulaciones where p_origen = 'ANULACIÓN' and id = p_id and tipo = 'CONTRATO';
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 create or replace function public.lot_contabilizar_lote(p_loc bigint, p_desde date, p_hasta date) returns jsonb language plpgsql security definer set search_path = '' as $f$
 declare x record; n integer := 0; v_mal jsonb := '[]'::jsonb;
 begin
@@ -804,6 +828,8 @@ begin
   return jsonb_build_object('hechas', n, 'errores', v_mal);
 end;
 $f$;
+-- Solo si el 684 todavía no está: ese script trae la versión nueva y repetir este no la regresa.
+do $guarda$ begin if to_regclass('public.lot_propuestas_resumen') is null then execute $ant$
 create or replace function public.lot_partida_vista(p_origen text, p_id bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare a jsonb; v_org bigint := public.lot_asiento_org(p_origen, p_id); v_loc bigint; v jsonb; j jsonb; v_error text; v_est text;
 begin
@@ -821,7 +847,8 @@ begin
   exception when others then v_error := sqlerrm; end;
   return jsonb_build_object('situacion', 'PENDIENTE', 'error', v_error, 'lineas', coalesce(j, '[]'::jsonb), 'partidas', coalesce(v, '[]'::jsonb));
 end;
-$f$;
+$f$
+$ant$; end if; end $guarda$;
 
 -- ---------- 7. Permisos: lo interno no se llama desde la aplicación ----------
 do $$ declare x record; v_pub text[] := array['lot_catalogos_base', 'lot_plan', 'lot_contrato_guardar', 'lot_recibir', 'lot_recibir_servicios', 'lot_recibo_depositar', 'lot_recibo_aplicar', 'lot_recibo_revertir', 'lot_recibo_anular', 'lot_facturar_contrato', 'lot_factura_fel', 'lot_factura_anular', 'lot_desembolsar', 'lot_desembolso_anular', 'lot_anular_pagos', 'lot_devolver_pago', 'lot_anular_contrato',
