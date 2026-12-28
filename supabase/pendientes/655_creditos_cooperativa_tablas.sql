@@ -545,12 +545,16 @@ values ('creditos', 'creditos', false, 15728640, array['image/jpeg', 'image/png'
 create or replace function public.cre_archivo_org(p_ruta text) returns bigint language sql immutable set search_path = '' as $f$
   select case when split_part(p_ruta, '/', 1) ~ '^\d{1,15}$' then split_part(p_ruta, '/', 1)::bigint end;
 $f$;
+do $guarda$ begin if to_regproc('public.cre_archivo_replica') is null then   -- un script posterior la amplía
 drop policy if exists "creditos: leer" on storage.objects;
 create policy "creditos: leer" on storage.objects for select to authenticated using (bucket_id = 'creditos' and public.cre_ve(public.cre_archivo_org(name)));
+end if; end $guarda$;
 drop policy if exists "creditos: subir" on storage.objects;
 create policy "creditos: subir" on storage.objects for insert to authenticated with check (bucket_id = 'creditos' and public.cre_edita(public.cre_archivo_org(name)));
+do $guarda$ begin if to_regproc('public.cre_archivo_en_uso') is null then   -- un script posterior la amplía
 drop policy if exists "creditos: quitar" on storage.objects;
 create policy "creditos: quitar" on storage.objects for delete to authenticated using (bucket_id = 'creditos' and public.cre_edita(public.cre_archivo_org(name)));
+end if; end $guarda$;
 
 -- ---------- Módulo, permisos y opciones del menú ----------
 -- Si un script posterior ya amplió la lista de grupos, se conserva.
@@ -590,5 +594,13 @@ begin
     end if;
   end loop;
 end $$;
+-- Si el 661 (consultas rápidas) ya está instalado, sus reglas de lectura se conservan.
+do $guarda$ declare r record; begin
+  if to_regproc('public.cre_organizaciones') is null then return; end if;
+  for r in select c.relname t, p.polname n from pg_policy p join pg_class c on c.oid = p.polrelid
+    where c.relnamespace = 'public'::regnamespace and p.polcmd = 'r' and (c.relname like 'cre\_%' or c.relname like 'aho\_%') and pg_get_expr(p.polqual, p.polrelid) like '%cre_ve(organizacion_id)%' loop
+    execute format('alter policy %I on public.%I using ((select public.usuario_activo()) and organizacion_id = any ((select public.cre_organizaciones())::bigint[]))', r.n, r.t);
+  end loop;
+end $guarda$;
 notify pgrst, 'reload schema';
 select 'Créditos Cooperativa: tablas, privacidad, permisos y menú instalados. Sigue el script 656.' as resultado;

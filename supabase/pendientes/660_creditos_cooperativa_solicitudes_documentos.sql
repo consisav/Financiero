@@ -60,5 +60,13 @@ create trigger cre_creditos_documentos after insert on public.cre_creditos for e
 revoke execute on function public.cre_documento_enlazar(), public.cre_credito_documentos() from public, anon, authenticated;
 
 update public.cre_documentos d set solicitud_id = c.solicitud_id from public.cre_creditos c where c.id = d.credito_id and d.solicitud_id is null and c.solicitud_id is not null;
+-- Si el 661 (consultas rápidas) ya está instalado, sus reglas de lectura se conservan.
+do $guarda$ declare r record; begin
+  if to_regproc('public.cre_organizaciones') is null then return; end if;
+  for r in select c.relname t, p.polname n from pg_policy p join pg_class c on c.oid = p.polrelid
+    where c.relnamespace = 'public'::regnamespace and p.polcmd = 'r' and (c.relname like 'cre\_%' or c.relname like 'aho\_%') and pg_get_expr(p.polqual, p.polrelid) like '%cre_ve(organizacion_id)%' loop
+    execute format('alter policy %I on public.%I using ((select public.usuario_activo()) and organizacion_id = any ((select public.cre_organizaciones())::bigint[]))', r.n, r.t);
+  end loop;
+end $guarda$;
 notify pgrst, 'reload schema';
 select 'Créditos Cooperativa: solicitudes y créditos listos para sus documentos.' as resultado;

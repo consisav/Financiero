@@ -854,7 +854,7 @@ $ant$; end if; end $guarda$;
 do $$ declare x record; v_pub text[] := array['lot_catalogos_base', 'lot_plan', 'lot_contrato_guardar', 'lot_recibir', 'lot_recibir_servicios', 'lot_recibo_depositar', 'lot_recibo_aplicar', 'lot_recibo_revertir', 'lot_recibo_anular', 'lot_facturar_contrato', 'lot_factura_fel', 'lot_factura_anular', 'lot_desembolsar', 'lot_desembolso_anular', 'lot_anular_pagos', 'lot_devolver_pago', 'lot_anular_contrato',
   'lot_generar_consumo', 'lot_lectura', 'lot_lecturas_cargar', 'lot_reversar_consumo', 'lot_proyectar_cobros', 'lot_facturar_servicios', 'lot_factura_adicional', 'lot_boletas_cargar', 'lot_boletas_aplicar', 'lot_boleta_corregir', 'lot_boletas_quitar', 'lot_contabilizar', 'lot_contabilizar_lote', 'lot_partida_vista', 'lot_organizaciones', 'lot_edita', 'lot_hoy'];
 begin
-  for x in select p.oid::regprocedure f, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'lot\_%' loop
+  for x in select p.oid::regprocedure f, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'lot\_%' and to_regclass('public.lot_propuestas_resumen') is null loop   -- con el 684 instalado, los permisos los da ese script
     execute format('revoke execute on function %s from public, anon, authenticated', x.f);
     if x.n = any (v_pub) then execute format('grant execute on function %s to authenticated', x.f); end if;
   end loop;

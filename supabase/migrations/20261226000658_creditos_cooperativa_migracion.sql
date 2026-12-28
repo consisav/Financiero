@@ -68,5 +68,13 @@ $ant$; end if; end $guarda$;
 revoke execute on function public.cre_recibo_migrado() from public, anon, authenticated;
 drop trigger if exists cre_recibos_c_migrado on public.cre_recibos;
 create trigger cre_recibos_c_migrado before update on public.cre_recibos for each row execute function public.cre_recibo_migrado();
+-- Si el 661 (consultas rápidas) ya está instalado, sus reglas de lectura se conservan.
+do $guarda$ declare r record; begin
+  if to_regproc('public.cre_organizaciones') is null then return; end if;
+  for r in select c.relname t, p.polname n from pg_policy p join pg_class c on c.oid = p.polrelid
+    where c.relnamespace = 'public'::regnamespace and p.polcmd = 'r' and (c.relname like 'cre\_%' or c.relname like 'aho\_%') and pg_get_expr(p.polqual, p.polrelid) like '%cre_ve(organizacion_id)%' loop
+    execute format('alter policy %I on public.%I using ((select public.usuario_activo()) and organizacion_id = any ((select public.cre_organizaciones())::bigint[]))', r.n, r.t);
+  end loop;
+end $guarda$;
 notify pgrst, 'reload schema';
 select 'Créditos Cooperativa: estructura lista para la migración del sistema anterior.' as resultado;
