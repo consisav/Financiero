@@ -26,10 +26,11 @@
   const chipPaso = (p, sin = 0) => { if (p === 'ANULADA') return chipSit('ANULADA'); const x = PASOS.find((y) => y[0] === p) || PASOS[0], n = p === 'CONTABILIZADA' ? Number(sin) : 0; return `<span class="bec-chip ${n ? 'amb' : x[3]}">${ico(x[2])} ${x[1]}${n ? ` · ${n} por liquidar` : ''}</span>`; };
   // Los seis pasos con su fecha, hora y usuario.
   const corta = (t) => fmt.fechaHora(t).replace(/(\d{2}:\d{2}):\d{2}/, '$1');
+  const IR = { CARGADA: 'datos', REGISTRADA: 'pagos', VERIFICADA: 'pagos', APLICADA: 'cxp', CONTABILIZADA: 'asiento', CERRADA: 'banco' };
   function pasosHtml(r) {
     const sin = Number(r.sin_liquidar) || 0, an = r.estado === 'ANULADA';
-    const X = [[r.cargada_en, r.cargada_por], [r.creado_en, r.usuario], [r.verificada_en, r.verificada_auto ? `${r.verificada_por || ''} (auto)` : r.verificada_por], [r.aplicada_en, r.contabilizada_por], [r.contabilizada_en, r.contabilizada_por], [r.cerrada_en, r.cerrada_auto ? `${r.cerrada_por || ''} · al conciliarse` : r.cerrada_por]];
-    return `<ol class="bbp-pasos" aria-label="Pasos de la boleta">${PASOS.map(([k, t, i], n) => { const [f, u] = X[n], ok = !!f; return `<li class="${ok ? 'ok' : ''}"><span class="bbp-pn">${ok ? ico('ti-check') : n + 1}</span><div><b>${t}</b>${ok ? `<small>${corta(f)} · ${esc(u || '')}</small>` : `<small>${an ? '—' : k === 'APLICADA' && r.contabilizada_en && sin ? `${sin} por registrar en compras` : 'Pendiente'}</small>`}</div></li>`; }).join('')}</ol>`;
+    const X = [[r.cargada_en, r.cargada_por], [r.creado_en, r.usuario], [r.verificada_en, r.verificada_auto ? `${r.verificada_por || ''} (auto)` : r.verificada_por], [r.aplicada_en, r.contabilizada_por], [r.contabilizada_en, r.contabilizada_por], [r.cerrada_en, r.cerrada_auto ? `${r.cerrada_por || ''} · con el banco` : r.cerrada_por]];
+    return `<ol class="bbp-pasos" aria-label="Pasos de la boleta">${PASOS.map(([k, t, i], n) => { const [f, u] = X[n], ok = !!f; return `<li class="${ok ? 'ok' : ''}"><span class="bbp-pn">${ok ? ico('ti-check') : n + 1}</span><div><b>${k === 'CERRADA' && !r.id ? t : `<button type="button" data-bpal="${IR[k]}" title="Ver esta parte de la boleta">${t}</button>`}</b>${ok ? `<small>${corta(f)} · ${esc(u || '')}</small>` : `<small>${an ? '—' : k === 'APLICADA' && r.contabilizada_en && sin ? `${sin} por registrar en compras` : k === 'CERRADA' && r.contabilizada_en && !r.conciliado ? 'Falta la aplicación en banco' : 'Pendiente'}</small>`}</div></li>`; }).join('')}</ol>`;
   }
   // Encabezado de la boleta: banco, cuenta, moneda, operaciones que se liquidan y los demás datos del documento.
   //   r.cta: { banco, numero, nombre, simbolo, moneda, iso, cambio, empresa }. ed: { cuentas: opciones de la lista } al corregir.
@@ -178,32 +179,33 @@
   }, true);
 
   // Ventana de la línea del estado de cuenta: la boleta, su asiento y el botón que la contabiliza y la cuadra.
-  async function ventana(sb, id, listo) {
+  async function ventana(sb, id, listo, pal0 = 'pagos') {
     let r; try { r = await leerDetalle(sb, id); } catch (e) { return window.FIN.aviso(errorDe(e)); }
-    const [a, revs] = await Promise.all([asientoDe(sb, r), V.leerRev(sb, id)]), mal = r.lineas.map(falla).find((x) => x === 'prov' || x === 'suma'), hecha = !!r.nota_folio; let pal = 'pagos', cx = null;
+    const [a, revs] = await Promise.all([asientoDe(sb, r), V.leerRev(sb, id)]), mal = r.lineas.map(falla).find((x) => x === 'prov' || x === 'suma'), hecha = !!r.nota_folio; let pal = pal0, cx = null;
     const velo = document.createElement('div'); velo.className = 'modal-velo bbp-velo';
     velo.innerHTML = `<section class="modal bbp-vent bbp-alta" role="dialog" aria-modal="true" aria-label="Boleta de pago"><header class="modal-cab"><div class="modal-titulo"><h2>Boleta de pago · lote <span class="notranslate">${esc(r.lote)}</span></h2><small>${fmt.fechaDia(r.fecha)} · ${esc(r.convenio || 'Pago a proveedores')} · ${m2(r.valor)}</small></div>${chipPaso(r.paso, r.sin_liquidar)}${/CUADRADA|CONCILIADA|BANCO/.test(r.situacion) ? chipSit(r.situacion) : ''}
       <button type="button" class="icono-boton" data-v="cerrar" aria-label="Cerrar">${ico('ti-x')}</button></header>
       <div class="bbp-vc">${encabezado(r)}${pasosHtml(r)}<div class="bbp-vp"></div></div>
       <footer class="bbp-pie">${r.ruta ? `<button type="button" class="boton secundario-sm" data-v="ver">${ico('ti-file-search')} Ver documento</button>` : ''}<a class="boton secundario-sm" href="#/caja-bancos/boletas-pago-proveedores/${r.id}" data-v="cerrar">${ico('ti-external-link')} Abrir la boleta</a><span class="bec-esp"></span>
-      ${mal ? '<small>Corrige el proveedor o las facturas en Boletas de Pago a Proveedores.</small>' : ''}<button type="button" class="boton secundario-sm" data-v="cerrar">Cerrar</button>
-      ${hecha || r.estado === 'ANULADA' || !window.FIN.puedeEditarCatalogos() ? '' : `<button type="button" class="boton primario-sm" data-v="conta" ${mal || a.error ? 'disabled' : ''}>${ico('ti-checks')} Contabilizar y cuadrar</button>`}</footer></section>`;
+      ${mal && !r.nota_enlazar_id && !hecha ? '<small>Corrige el proveedor o las facturas en Boletas de Pago a Proveedores.</small>' : ''}<button type="button" class="boton secundario-sm" data-v="cerrar">Cerrar</button>
+      ${hecha || r.estado === 'ANULADA' || !window.FIN.puedeEditarCatalogos() ? '' : `<button type="button" class="boton primario-sm" data-v="conta" ${(mal || a.error) && !r.nota_enlazar_id ? 'disabled' : ''}>${ico('ti-checks')} Contabilizar y cuadrar</button>`}</footer></section>`;
     document.body.appendChild(velo);
     const fin = () => { document.removeEventListener('keydown', esc1); velo.remove(); }, esc1 = (e) => { if (e.key === 'Escape' && !document.querySelector('.cre-vis, .dt-velo')) fin(); };
     document.addEventListener('keydown', esc1);
-    const pinta = () => { velo.querySelector('.bbp-vp').innerHTML = `${V.barra(r, pal, revs.length)}<div class="bbp-pc">${paletaHtml(r, pal, { a, cx, revs })}</div>`; V.paginar(velo); if (pal === 'cxp' && !cx) V.leerCxp(sb, r).then((x) => { cx = x; }, (e) => { cx = { error: errorDe(e) }; }).then(() => { if (velo.isConnected && pal === 'cxp') pinta(); }); };
+    const pinta = () => { velo.querySelector('.bbp-vp').innerHTML = `${V.barra(r, pal, revs.length)}<div class="bbp-pc">${paletaHtml(r, pal, { a, cx, revs })}</div>`; V.paginar(velo); if (pal === 'banco' && !r.bx) V.leerBanco(sb, r).then((x) => { r.bx = x; }, (e) => { r.bx = { error: errorDe(e) }; }).then(() => { if (velo.isConnected && pal === 'banco') pinta(); }); if (pal === 'cxp' && !cx) V.leerCxp(sb, r).then((x) => { cx = x; }, (e) => { cx = { error: errorDe(e) }; }).then(() => { if (velo.isConnected && pal === 'cxp') pinta(); }); };
     V.vigilar(velo, () => velo); pinta();
     velo.onclick = async (e) => {
       const bp = e.target.closest('[data-bpal]'); if (bp) { pal = bp.dataset.bpal; return pinta(); }
       const rd = e.target.closest('[data-rdoc]'); if (rd) { const v = revs.find((x) => x.id === Number(rd.dataset.rdoc)); return V.documento(v, v.nota); }
       const p = e.target.closest('[data-ecp]'); if (p) return estadoProv(sb, r, r.lineas[Number(p.dataset.ecp)]);
+      const bc = e.target.closest('[data-bac]'); if (bc) return V.accionBanco(sb, r, bc, async () => { fin(); listo?.({}); await ventana(sb, id, listo, 'banco'); }, errorDe);
       const v = e.target.closest('[data-v]')?.dataset.v; if (e.target === velo || v === 'cerrar') return fin();
       if (v === 'ver') return verGuardada(sb, r);
       if (v === 'conta') { const b = e.target.closest('button'); b.disabled = true; const x = await contabilizar(sb, id); if (x) { fin(); listo?.(x); } else b.disabled = false; }
     };
   }
   // Contenido de cada paleta de la boleta.
-  const paletaHtml = (r, pal, { a, cx, revs, ed, extra }) => (pal === 'cxp' ? V.vistaCxp(cx) : pal === 'asiento' ? `${r.id ? lazos(r) : ''}${tablaAsiento(a)}` : pal === 'datos' ? datosDoc(r, ed) : pal === 'rev' ? V.vistaRev(revs) : tablaLineas(r, ed, extra));
+  const paletaHtml = (r, pal, { a, cx, revs, ed, extra }) => (pal === 'cxp' ? V.vistaCxp(cx) : pal === 'banco' && r.id ? V.vistaBanco(r, r.bx, window.FIN.puedeEditarCatalogos()) : pal === 'asiento' ? `${r.id ? lazos(r) : ''}${tablaAsiento(a)}` : pal === 'datos' ? datosDoc(r, ed) : pal === 'rev' ? V.vistaRev(revs) : tablaLineas(r, ed, extra));
   // Documentos ligados a la boleta: nota de débito, partida y línea del estado de cuenta.
   const lazos = (r) => `<div class="bbp-lazos"><span>${ico('ti-file-dollar')} Nota de débito: ${r.nota_folio ? `<b${window.DETALLE.attr(window.DETALLE.doc.banco(r.movimiento_id))}>${r.nota_folio}</b>` : '<b>—</b>'}</span><span>${ico('ti-book-2')} Partida: ${r.partida_id ? `<b${window.DETALLE.attr(window.DETALLE.doc.partida(r.partida_id))}>${r.partida_mes}-${r.partida_numero}</b>` : '<b>—</b>'}</span>
       <span>${ico('ti-building-bank')} Estado de cuenta: <b>${r.ec_linea_id ? `${fmt.fechaDia(r.ec_fecha)} · doc. ${esc(r.ec_documento || '—')}` : 'Todavía no aparece'}</b></span><span>${ico('ti-scale')} Conciliación: <b>${r.conciliado ? 'Conciliada' : 'Pendiente'}</b></span></div>`;
@@ -258,7 +260,7 @@
       rev.forEach((r) => r.lineas.forEach((l) => { l.facturas = (l.facturas || []).map((x) => { const k = cs.get(x.compra_id) || null; return tope({ ...x, c: k }, r); }); }));
       await Promise.all(rev.map(revisar));
     }
-    async function elegirRev(i) { act = i; sel = null; det = null; asiento = null; editando = false; pend = null; revs = []; if (f.pal === 'rev') f.pal = 'pagos'; await repintar(); }
+    async function elegirRev(i) { act = i; sel = null; det = null; asiento = null; editando = false; pend = null; revs = []; if (/rev|banco/.test(f.pal)) f.pal = 'pagos'; await repintar(); }
     async function cargar(id) {
       const t = ++turno; let q = sb.from('banco_boletas_vista').select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`);
       const { data, error } = await window.UI.todo(q.order('fecha', { ascending: false }).order('id', { ascending: false })); if (t !== turno) return;
@@ -407,10 +409,7 @@
     }
     // Lo que se corrige en la revisión se guarda en orden, sin detener a quien escribe.
     const anotar = (r) => { if (r?.carga_id) r.cola = (r.cola || Promise.resolve()).then(() => sb.rpc('banco_boleta_cargar', { p: { id: r.carga_id, datos: datosDe(r) } })).then(() => {}, () => {}); };
-    async function descartar(xs) {
-      for (const r of xs) { if (!r.carga_id) continue; await r.cola; const { data, error } = await sb.rpc('banco_boleta_descartar', { p_carga: r.carga_id }); if (error) { aviso(errorDe(error)); return false; } if (data) await sb.storage.from(BUCKET).remove([data]); }
-      rev = rev.filter((r) => !xs.includes(r)); return true;
-    }
+    const quitarDocs = async (xs, listo) => { const cs = xs.filter((r) => r.carga_id); if (!cs.length) return listo(); await Promise.all(cs.map((r) => r.cola)); return V.eliminar(sb, { xs: cs.map((r) => ({ carga_id: r.carga_id, lote: r.lote, nombre: r.archivo.name, monto: r.monto_total, sim: simDe(r.cuenta_bancaria_id) })) }, async (hs) => { const ids = hs.map((h) => h.y.carga_id); rev = rev.filter((r) => (r.carga_id ? !ids.includes(r.carga_id) : !xs.includes(r))); aviso(ids.length === 1 ? 'Documento eliminado.' : `${ids.length} documentos eliminados.`); await listo(); }, errorDe); };
     // Lote ya registrado, facturas que ya se pagaron en otra boleta y nota de débito que podría ser este mismo pago.
     async function revisar(r) {
       const x = await consultar(r); r.ya = x.boleta?.numero || null; r.yaB = x.boleta || null;
@@ -479,7 +478,7 @@
         if (!r.verificada_en) acc.push(b1('verificar', 'ti-eye-check', 'Verificar', contada ? 'secundario-sm' : 'primario-sm'));
         if (!contada) acc.push(b1('contabilizar', 'ti-book-2', revs.length ? 'Volver a aplicar' : 'Contabilizar', r.verificada_en ? 'primario-sm' : 'secundario-sm'));
         if (r.sin_liquidar && !r.cerrada_en) acc.push(b1('liquidar', 'ti-file-dollar', 'Liquidar'));
-        if (r.cerrada_en) acc.push(b1('reabrir', 'ti-lock-open', 'Reabrir')); else if (r.aplicada_en) acc.push(b1('cerrar-b', 'ti-lock', 'Cerrar', 'primario-sm'));
+        if (r.cerrada_en) acc.push(b1('reabrir', 'ti-lock-open', 'Reabrir')); else if (contada && !r.conciliado) acc.push(b1('a-banco', 'ti-building-bank', 'Aplicar en banco', 'primario-sm')); else if (r.aplicada_en) acc.push(b1('cerrar-b', 'ti-lock', 'Cerrar', 'primario-sm'));
         if (contada) acc.push(b1('reversar', 'ti-arrow-back-up', 'Reversar', 'secundario-sm rp-peligro'));
       }
       const opc = ed ? { cuentas: `<option value="">Elige la cuenta</option>${cuentas.map((x) => `<option value="${x.id}" ${x.id === Number(r.cuenta_bancaria_id) ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(x))}</option>`).join('')}` } : null;
@@ -488,7 +487,7 @@
           <small>${enRev() ? esc(r.archivo.name) : esc(r.archivo || '')}</small></div>${enRev() ? `<span class="bec-chip ${estadoRev(r)[0]}">${estadoRev(r)[1]}</span>` : chipPaso(r.paso, r.sin_liquidar)}<span class="bec-esp"></span>
           ${r.ruta || r.archivo instanceof File ? `<button type="button" class="boton secundario-sm" data-a="ver">${ico('ti-file-search')} Ver documento</button>` : ''}${acc.join('')}
           ${editando ? `<button type="button" class="boton secundario-sm" data-a="cancelar">Cancelar</button><button type="button" class="boton primario-sm" data-a="guardar" ${imp || ocupado ? 'disabled' : ''}>${ico('ti-device-floppy')} Guardar</button>`
-          : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button><button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}</header>
+          : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button><button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}${ctx.admin && !enRev() && !editando ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="eliminar" title="Eliminar definitivamente, con justificación">${ico('ti-trash')} Eliminar</button>` : ''}</header>
         ${repesHtml()}${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${r.ya && enRev() ? `<p class="cg-aviso">${ico('ti-copy-off')} <span>Este documento ya fue ingresado en la boleta ${r.ya}: no se registra otra vez.</span> <button type="button" class="boton secundario-sm" data-a="ver-ya">Ver la boleta</button></p>` : ''}${enRev() || editando ? notaHtml(r) : ''}${[...(r.avisos || []), r.ya || /mismo pago/.test(imp || '') ? '' : imp, enRev() ? dif : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
         ${r.estado === 'ANULADA' ? `<p class="cg-aviso">Anulada: ${esc(r.motivo_anulacion)}</p>` : ''}
         ${encabezado(r, opc)}${pasosHtml(enRev() ? { cargada_en: r.cargada_en, cargada_por: r.cargada_por, lineas: r.lineas } : r)}${V.barra(r, f.pal, revs.length)}
@@ -498,7 +497,7 @@
       let cab = '';
       if (rev.length && (!f.sit || f.sit === 'CARGADA')) {
         const n = rev.filter((r) => r.sel && !impide(r)), sims = new Set(n.map((r) => simDe(r.cuenta_bancaria_id)));
-        cab = `<div class="bbp-lc"><b>${ico('ti-cloud-upload')} Por registrar · ${rev.length}</b><span class="bbp-pgr" data-pager="cargas"></span><button type="button" class="boton secundario-sm" data-a="descartar" ${ocupado ? 'disabled' : ''}>Descartar</button></div>
+        cab = `<div class="bbp-lc"><b>${ico('ti-cloud-upload')} Por registrar · ${rev.length}</b><span class="bbp-pgr" data-pager="cargas"></span><button type="button" class="boton secundario-sm" data-a="descartar" ${ocupado ? 'disabled' : ''}>Eliminar todos</button></div>
           <div class="bbp-lcaja" data-pag="cargas" data-fila="li"><ul class="bbp-ul">${rev.map((r, i) => { const [c, t] = estadoRev(r); return `<li class="${i === act ? 'act' : ''}" data-id="${i}"><input type="checkbox" data-rs="${i}" ${r.sel && !impide(r) ? 'checked' : ''} ${impide(r) ? 'disabled' : ''} aria-label="Registrar esta boleta"><button type="button" data-ri="${i}"><b>Lote ${esc(r.lote || '—')}</b><em>${esc(simDe(r.cuenta_bancaria_id))} ${m2(r.monto_total)}</em><small>${esc(r.archivo.name)}${r.cargada_en ? `<br>${fmt.fechaHora(r.cargada_en)} · ${esc(r.cargada_por || '')}` : ''}</small><span class="bec-chip ${c}">${t}</span></button><button type="button" class="icono-boton" data-rq="${i}" title="Quitar de la revisión" aria-label="Quitar de la revisión">${ico('ti-x')}</button></li>`; }).join('')}</ul></div>
           <button type="button" class="boton primario bbp-reg" data-a="registrar" ${n.length && !ocupado ? '' : 'disabled'}>${ico('ti-check')} Registrar ${n.length} boleta(s)${sims.size === 1 ? ` · ${esc([...sims][0])} ${m2(n.reduce((t, r) => t + operado(r), 0))}` : ''}</button>`;
       }
@@ -532,6 +531,7 @@
         ${f.tab === 'reporte' ? '<div class="bbp-repc"></div>' : f.tab === 'conta' ? vistaConta() : `<div class="bbp-cuerpo"><aside class="bbp-izq">${listaHtml()}</aside><section class="bbp-der">${r ? ficha(r, enRev() || editando) : `${repesHtml()}${ctx.vacio('Arrastra las boletas de pago del banco para registrarlas.', 'ti-receipt-2')}`}</section></div>`}
         <datalist id="bbp-prov">${enRev() || editando ? provs.map((p) => `<option value="${esc(etqP(p))}"></option>`).join('') : ''}</datalist><datalist id="bbp-ctas">${conCtas ? contables.map((c) => `<option value="${esc(`${c.nombre} — ${c.codigo}`)}"></option>`).join('') : ''}</datalist></div>`;
       V.paginar(ctx.pDet);
+      if (f.tab === 'boletas' && f.pal === 'banco' && r?.id && !r.bx) V.leerBanco(sb, r).then((x) => x, (e) => ({ error: errorDe(e) })).then((x) => { r.bx = x; if (r === r0()) pintar(); });
       if (f.tab === 'boletas' && f.pal === 'cxp' && r && !cx) { r.cta = r.cta || ctaDe(r); V.leerCxp(sb, r).then((x) => x, (e) => ({ error: errorDe(e) })).then((x) => { if (r !== r0() || cx) return; cx = x; pintar(); }); }
       if (f.tab === 'reporte') { const caja = cont.querySelector('.bbp-repc'); if (!rep) rep = window.BOLETAS.reporte(ctx, { cuentas, abrir: (x) => { if (x.boleta_id) return ventana(sb, x.boleta_id, () => cargar(x.boleta_id)); const i = rev.findIndex((q) => q.carga_id === x.carga_id); f.tab = 'boletas'; if (i >= 0) elegirRev(i); else pintar(); } }); rep.montar(caja); }
     }
@@ -546,11 +546,13 @@
     const motivo = (t) => { const m = window.prompt(t); if (m == null) return null; if (!m.trim()) { aviso('Escribe el motivo.'); return null; } return m.trim(); };
     const A = {
       ver() { const r = r0(); if (r.ruta && !(r.archivo instanceof File)) return verGuardada(sb, r); const u = URL.createObjectURL(r.archivo); window.CRE.verDocumentos({ storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: u } }) }) } }, [{ id: 1, ruta: u, nombre: r.archivo.name, tipo: r.archivo.type || 'application/pdf', grupo: `Lote ${r.lote || ''}` }], 1); },
-      async descartar() { if (!window.confirm(`¿Descartar ${rev.length} documento(s) cargado(s) que no se han registrado? Se borran de la lista y del almacenamiento.`)) return; rep = null; if (await descartar([...rev])) await elegir(visibles()[0]?.id ?? null); else pintar(); },
+      descartar() { return quitarDocs([...rev], async () => { rep = null; if (!rev.some((r) => r.carga_id)) rev = []; pend = null; if (rev.length) { act = 0; return repintar(); } await elegir(visibles()[0]?.id ?? null); }); },
+      eliminar() { return V.eliminar(sb, { r: det }, async ([h]) => { aviso(`Boleta eliminada · constancia ${h.constancia}${h.anulada ? `. Se anularon la nota de débito ${h.folio} y su partida, y las facturas recuperaron su saldo` : h.folio ? `. La nota de débito ${h.folio} ya existía y sigue en bancos` : ''}.`); marcas.t = 0; rep = null; sel = null; f.pal = 'pagos'; await cargar(); }, errorDe); },
       async 'otra-empresa'() { const o = r0().otra, xs = rev.filter((r) => r.otra === o).map((r) => r.archivo), l = ctx.localidad(o); ctx.sel.loc = l.id; ctx.sel.org = l.organizacion_id; await empresa(); await leer(xs); },
       async verificar() { const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'VERIFICAR' }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta verificada.'); await cargar(sel); },
       async liquidar() { if (await liquidar(sb, sel)) { rep = null; await cargar(sel); } },
-      async 'cerrar-b'() { if (!det.conciliado && !window.confirm('La nota de débito todavía no está conciliada con el banco. ¿Cerrar la boleta de todos modos?')) return; const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'CERRAR' }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta cerrada.'); await cargar(sel); },
+      'a-banco'() { f.pal = 'banco'; pintar(); },
+      async 'cerrar-b'() { const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'CERRAR' }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta cerrada.'); await cargar(sel); },
       async reabrir() { const m = motivo(`Motivo para reabrir la boleta del lote ${det.lote}:`); if (!m) return; const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'REABRIR', p_motivo: m }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta reabierta.'); await cargar(sel); },
       registrar, async editar() { editando = true; pend = null; det.tcFijo = Number(det.tipo_cambio) > 0; f.pal = f.pal === 'datos' ? 'datos' : 'pagos'; topes(det); await ponerCambio(det); await revisar(det); pintar(); }, cancelar() { elegir(sel); },
       'ver-ya'() { return abrirIngresada(r0().yaB); }, 'repes-x'() { repes = []; pintar(); },
@@ -586,13 +588,14 @@
       const p = e.target.closest('[data-pestana]'); if (p) { if (editando) return aviso('Guarda o cancela la modificación.'); f.tab = p.dataset.pestana; if (f.tab === 'conta' && enRev()) return elegir(visibles()[0]?.id ?? null); if (f.tab === 'boletas' && !sel && !enRev() && rev.length) return elegirRev(0); return pintar(); }
       const ep = e.target.closest('[data-ecp]'); if (ep) { const r = r0(); return estadoProv(sb, r, r.lineas[Number(ep.dataset.ecp)], (c) => enCuenta(c, r)); }
       const bp = e.target.closest('[data-bpal]'); if (bp) { f.pal = bp.dataset.bpal; return pintar(); }
+      const bc = e.target.closest('[data-bac]'); if (bc) return V.accionBanco(sb, det, bc, async () => { marcas.t = 0; rep = null; await cargar(sel); }, errorDe);
       const cn = e.target.closest('[data-con]'); if (cn) { f.con = cn.dataset.con; return pintar(); }
       const rd = e.target.closest('[data-rdoc]'); if (rd) { const v = revs.find((x) => x.id === Number(rd.dataset.rdoc)); return V.documento(v, v.nota); }
       const rp = e.target.closest('[data-repe]'); if (rp) { if (editando) return aviso('Guarda o cancela la modificación.'); const x = repes[Number(rp.dataset.repe)]; if (x.boleta) return abrirIngresada(x.boleta); const i = rev.findIndex((r) => r.carga_id === x.carga.id); return i >= 0 ? elegirRev(i) : null; }
       if (ocupado) return;
       const a = e.target.closest('[data-a]'); if (a && !a.disabled) { const i = Number(a.closest('[data-l]')?.dataset.l), j = Number(a.closest('[data-f]')?.dataset.f); return A[a.dataset.a]?.(r0()?.lineas?.[i], i, j); }
       const ri = e.target.closest('[data-ri]'); if (ri) { if (editando) return aviso('Guarda o cancela la modificación.'); return elegirRev(Number(ri.dataset.ri)); }
-      const rq = e.target.closest('[data-rq]'); if (rq) { const r = rev[Number(rq.dataset.rq)], ver = enRev(); if (r.carga_id && !window.confirm(`¿Quitar «${r.archivo.name}»? El documento cargado se borra.`)) return; return descartar([r]).then((ok) => { if (!ok) return; rep = null; pend = null; if (!ver) return pintar(); act = Math.min(act, rev.length - 1); return enRev() ? repintar() : elegir(visibles()[0]?.id ?? null); }); }
+      const rq = e.target.closest('[data-rq]'); if (rq) { const r = rev[Number(rq.dataset.rq)], ver = enRev(); return quitarDocs([r], () => { rev = rev.filter((x) => x !== r); rep = null; pend = null; if (!ver) return pintar(); act = Math.min(act, rev.length - 1); return enRev() ? repintar() : elegir(visibles()[0]?.id ?? null); }); }
       const b = e.target.closest('[data-b]'); if (b) { if (editando) return aviso('Guarda o cancela la modificación.'); return elegir(Number(b.dataset.b)); }
     });
     V.vigilar(ctx.pDet, () => ctx.pDet);

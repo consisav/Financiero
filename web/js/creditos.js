@@ -79,10 +79,10 @@
     paginado(caja, { filas, item: '.cre-tj', ver: (x) => x.id === sel, html: (xs) => xs.map((x) => { const t = tarjeta(x); return `<button type="button" class="cre-tj ${x.id === sel ? 'actual' : ''}" data-id="${x.id}" ${x.id === sel ? 'aria-current="true"' : ''}><span><b>${esc(t.a)}</b>${t.marca ? marca(t.marca) : ''}</span><span class="cre-n">${esc(t.b)}</span><span><small>${esc(t.c || '')}</small><b>${esc(t.d || '')}</b></span></button>`; }).join('') });
   }
   // PDF o Excel con las mismas columnas de la tabla.
-  function exportar(ctx, formato, { titulo, parametros = [], cols, filas, total = true, grupos, graficas, firmas }) {
+  function exportar(ctx, formato, { titulo, parametros = [], cols, filas, total = true, grupos, graficas, firmas, hoja, hojas }) {
     const f = (x) => ({ valores: cols.map(([, , v]) => v(x) ?? '') }), tot = totales(cols, filas);
     const xs = grupos ? grupos.flatMap((g) => [{ tipo: 'grupo', valores: [g.titulo, ...cols.slice(1).map(() => '')] }, ...g.filas.map(f), ...(total ? [{ tipo: 'subtotal', valores: totales(cols, g.filas) }] : [])]) : filas.map(f);
-    return salida(formato === 'excel' ? 'EXCEL' : 'PDF', { titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: titulo.slice(0, 30), archivo: titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '_'), parametros: [`Empresa: ${empresaDe(ctx)}`, ...parametros], firmas,
+    return salida(formato === 'excel' ? 'EXCEL' : 'PDF', { titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: hoja || titulo.slice(0, 30), hojas, archivo: titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '_'), parametros: [`Empresa: ${empresaDe(ctx)}`, ...parametros], firmas,
       columnas: cols.map(([t, k]) => col(t, k || 'texto', k === 'monto' ? 15 : k === 'texto' ? 24 : 12)), filas: filas.length && total ? [...xs, { tipo: 'total', valores: tot }] : xs }, graficas);
   }
 

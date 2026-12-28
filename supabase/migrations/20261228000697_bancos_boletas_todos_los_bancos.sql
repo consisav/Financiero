@@ -561,6 +561,7 @@ begin
   return jsonb_build_object('folio', m.folio, 'anulada', b.nota_propia, 'reversion', v_num, 'reversion_id', v_id);
 end $f$;
 
+do $guarda$ begin if to_regprocedure('public.banco_boleta_aplicar_banco(bigint, date, boolean)') is null then execute $q$
 create or replace function public.banco_boleta_pasos_tg() returns trigger
 language plpgsql security definer set search_path = '' as $f$
 declare c public.banco_boleta_cargas;
@@ -586,7 +587,7 @@ begin
     end if;
   end if;
   return new;
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 698 trae la versión vigente
 
 -- ===================== Un documento no se ingresa dos veces =====================
 alter table public.banco_boletas add column if not exists huella text;

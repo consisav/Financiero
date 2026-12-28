@@ -434,6 +434,7 @@ create trigger banco_ec_lineas_boleta_enlace after update of movimiento_id on pu
   when (new.boleta_id is not null and new.movimiento_id is not null) execute function public.banco_ec_linea_boleta();
 
 -- Cruce del estado de cuenta (script 460), ahora también con las boletas de pago.
+do $guarda$ begin if to_regprocedure('public.banco_boleta_aplicar_banco(bigint, date, boolean)') is null then execute $q$
 create or replace function public.banco_ec_cruzar(p_estado bigint) returns jsonb
 language plpgsql security definer set search_path = '' as $f$
 declare e public.banco_estados_cuenta; l public.banco_ec_lineas; v_mov bigint; v_n integer := 0; v_ini date; v_fin date; v_bol bigint; v_nb integer := 0; r public.banco_boleta_reglas; v_cat bigint;
@@ -486,7 +487,7 @@ begin
   end loop;
   return jsonb_build_object('enlazadas', v_n, 'boletas', v_nb,
     'pendientes', (select count(*) from public.banco_ec_lineas where estado_cuenta_id = e.id and estado = 'PENDIENTE'));
-end $f$;
+end $f$;$q$; end if; end $guarda$; -- el script 698 trae la versión vigente
 
 do $g$
 declare f text;
