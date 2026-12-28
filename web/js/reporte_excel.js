@@ -7,7 +7,7 @@
 // window.REPORTE_XLSX.generar({
 //   titulo, parametros: ['…', …], orgId, locId, hoja, archivo,
 //   columnas: [{ titulo, ancho, tipo: 'texto' | 'monto' | 'numero' | 'porcentaje' }],
-//   filas: [{ valores: [...], tipo: 'dato' | 'grupo' | 'subtotal' | 'total' | 'nota', resaltar, tenue, sangria }],
+//   filas: [{ valores: [...], tipo: 'dato' | 'item' | 'grupo' | 'subtotal' | 'total' | 'nota', envolver, resaltar, tenue, sangria }],
 //   congelar: columnas fijas a la izquierda (opcional),
 //   hojas: [{ hoja, titulo, parametros, columnas, filas, congelar }] (opcional: más hojas del mismo libro, con el mismo encabezado)
 // })
@@ -117,6 +117,9 @@
       if (f.tipo === 'nota') r.font = { italic: true, size: 9.5, color: { argb: 'FF555555' } };
       if (f.resaltar) { r.font = { ...(r.font || {}), bold: true }; r.eachCell({ includeEmpty: true }, (x) => { x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: f.resaltar === 2 ? 'FFD6E2F3' : 'FFEAF0F7' } }; }); }
       if (f.tenue) r.font = { ...(r.font || {}), color: { argb: 'FF8A94A6' } };
+      // item: detalle de un documento (productos y servicios), agrupado para poder contraerlo; envolver: columna cuyo texto largo pasa a varios renglones.
+      if (f.tipo === 'item') { r.outlineLevel = 1; r.font = { size: 10, color: { argb: 'FF444444' } }; ws.properties.outlineProperties = { summaryBelow: false, summaryRight: false }; }
+      if (f.envolver != null) { const t = String(f.valores[f.envolver] || ''), reng = Math.ceil(t.length / Math.max(8, (cols[f.envolver].ancho || 14) - 4)) || 1; r.getCell(f.envolver + 1).alignment = { wrapText: true, vertical: 'top', indent: 1 }; if (reng > 1) { r.height = Math.min(400, reng * 13.5); cols.forEach((c, i) => { if (i !== f.envolver) r.getCell(i + 1).alignment = { vertical: 'top' }; }); } }
       // negrita: cuenta que integra subcuentas (cuenta madre).
       if (f.negrita) r.font = { ...(r.font || {}), bold: true };
       // combinar: el texto de la primera celda ocupa todo el ancho del renglón (títulos de grupo y notas largas).

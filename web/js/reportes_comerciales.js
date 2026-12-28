@@ -19,7 +19,7 @@
   const sumarDias = (d, n) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() + Number(n || 0)); return x.toLocaleDateString('en-CA'); };
   const diasEntre = (a, b) => Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 864e5);
   const G = () => window.GRAFICAS;
-  const MAX_VISTA = 1500;
+  const MAX_VISTA = 1500, MAX_VISTA_ITEMS = 6000;
   const BANDAS = [['No vencido', (d) => d <= 0], ['1 a 30', (d) => d > 0 && d <= 30], ['31 a 60', (d) => d > 30 && d <= 60], ['61 a 90', (d) => d > 60 && d <= 90], ['Más de 90', (d) => d > 90]];
   const ini = (x) => `${x}T00:00:00-06:00`, fin = (x) => `${x}T23:59:59.999-06:00`;
 
@@ -94,7 +94,7 @@
           return { ...L.norm(d, kk), producto_id: l.producto_id, nomProd: prod(l.producto_id)?.nombre || l.descripcion || `Producto ${l.producto_id ?? ''}`, cantidad, valor, iva: 0, precio: cantidad ? valor / cantidad : 0 }; });
       }
       if (pid) out.regs = out.lineas;
-      else out.regs = (await leerTodo(() => conV(L.docs(sb, loc, desdeQ(), f.fecha)))).map((d) => ({ ...L.norm(d, k(d)), cantidad: null }));
+      else out.regs = (await leerTodo(() => conV(L.docs(sb, loc, desdeQ(), f.fecha)))).map((d) => ({ ...L.norm(d, k(d)), k: k(d), cantidad: null }));
       return out;
     }
     // Saldo a la fecha = saldo actual + lo cobrado/pagado después de la fecha (y notas posteriores en ventas).
@@ -123,6 +123,19 @@
       let ids = null;
       if (f.producto) ids = new Set((await leerTodo(() => L.lineas(sb, loc, '2000-01-01', al, Number(f.producto)))).map((l) => L.deLinea(l).id));
       return { regs: docs.filter((x) => x.saldo > 0.004 && (!ids || ids.has(x.d.id))).map(({ d, saldo }) => { const kk = k(d); const n = L.norm(d, kk); const dias = n.vence ? diasEntre(n.vence, al) : 0; return { ...n, k: kk, saldo: saldo * kk, dias }; }) };
+    }
+
+    // Productos y servicios de cada factura (Ventas por período detallado): factura → sus líneas, en quetzales.
+    //   Se leen por bloques de facturas; con el filtro de un producto no hacen falta (cada renglón ya es la línea del producto).
+    const conItems = () => R.lado === 'VENTAS' && R.tipo === 'PERIODO' && f.contenido === 'DETALLADO' && !f.producto && !!f.items;
+    async function leerItems(regs) {
+      const ids = [...new Set(regs.map((x) => x.id))], bloques = [], m = new Map();
+      for (let i = 0; i < ids.length; i += 150) bloques.push(ids.slice(i, i + 150));
+      for (let i = 0; i < bloques.length; i += 4) {
+        const rs = await Promise.all(bloques.slice(i, i + 4).map((b) => leerTodo(() => sb.from('factura_venta_lineas').select('id, factura_id, linea, descripcion, cantidad, precio, descuento, total').in('factura_id', b).order('factura_id').order('linea').order('id'))));
+        rs.flat().forEach((l) => { const a = m.get(l.factura_id); if (a) a.push(l); else m.set(l.factura_id, [l]); });
+      }
+      return m;
     }
 
     const parametros = (extra = []) => [`Empresa: ${empresa()}`, conPeriodo ? (historia() ? `Toda la historia${f.inicioHist ? ` (del ${fmt.fechaDia(f.inicioHist)})` : ''} al ${fmt.fechaDia(f.fecha)}` : `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.fecha)}`) : `Saldo al ${fmt.fechaDia(f.fecha)}`,
@@ -160,6 +173,26 @@
       const grafTer = () => G().barras(`${L.terceros} principales (10)`, top(porTer).map((t) => ({ etiqueta: t.nom, valor: t.valor, texto: `Q ${fmt.monto(t.valor)} · ${total ? ((t.valor / total) * 100).toFixed(1) : 0} %` })));
 
       if (R.tipo === 'PERIODO') {
+        if (det && conItems() && datos.items) {
+          // Cada factura con sus productos y servicios debajo. El importe de cada línea va en su propia columna para no mezclarlo con el valor de la factura.
+          const lineasDe = (x) => datos.items.get(x.id) || [], conDes = regs.some((x) => lineasDe(x).some((l) => Number(l.descuento)));
+          const hueco = ['', '', ...(conDes ? [''] : []), ''], filas = []; let nLineas = 0;
+          const cols = [{ ...col('Fecha', 'texto', 11), fijo: true }, { ...col('Documento', 'texto', 21), fijo: true }, col(`${L.tercero} / Producto o servicio`, 'texto', 58), { ...col('NIT', 'texto', 13), fijo: true }, col('Cantidad', 'numero', 10), col('Precio Q', 'monto', 13), ...(conDes ? [col('Descuento Q', 'monto', 12)] : []), col('Importe Q', 'monto', 14), col('Valor Q', 'monto', 15)];
+          const tot = (t, xs) => ({ valores: [t, '', '', '', ...hueco, r2(suma(xs, 'valor'))], tipo: 'subtotal' });
+          ms.forEach((m) => {
+            const xs = porMes.get(m); if (!xs) return;
+            filas.push({ valores: [mesTxt(m)], tipo: 'grupo', combinar: true });
+            xs.forEach((x) => {
+              const ls = lineasDe(x); nLineas += ls.length;
+              filas.push({ valores: [fmt.fechaDia(x.fecha), x.doc, x.tNom, x.nit, ...hueco, r2(x.valor)], negrita: true, det: docDe(x) });
+              ls.forEach((l) => filas.push({ valores: ['', '', String(l.descripcion || '').replace(/\s+/g, ' ').trim(), '', r4(l.cantidad), r2(Number(l.precio) * x.k), ...(conDes ? [Number(l.descuento) ? r2(Number(l.descuento) * x.k) : ''] : []), r2(Number(l.total) * x.k), ''], tipo: 'item', envolver: 2 }));
+              if (!ls.length) filas.push({ valores: ['', '', 'Sin productos registrados en esta factura', '', ...hueco, ''], tipo: 'item', envolver: 2 });
+            });
+            filas.push({ ...tot(`Total ${mesTxt(m)} (${xs.length})`, xs), det: dDocs(mesTxt(m), xs) });
+          });
+          filas.push({ ...tot(`Total del período (${regs.length})`, regs), tipo: 'total', det: dTodo });
+          return { ...base, parametros: parametros(['Detallado con productos y servicios']), columnas: cols, filas, n: regs.length, conItems: true, kpis: [...kpisBase, ['Productos y servicios', nLineas.toLocaleString('es-GT')]], graficas: [grafMeses()] };
+        }
         if (det) {
           const filas = [];
           ms.forEach((m) => { const xs = porMes.get(m); if (!xs) return; filas.push({ valores: [mesTxt(m)], tipo: 'grupo', combinar: true }); xs.forEach((x) => filas.push({ ...filaDet(x), det: docDe(x) })); filas.push({ ...subDet(`Total ${mesTxt(m)} (${xs.length})`, xs), det: dDocs(mesTxt(m), xs) }); });
@@ -221,7 +254,7 @@
         graficas: [grafMeses(), grafTer(), ...(conProd ? [] : [G().barras('Productos principales (10)', porProd.slice(0, 10).map((p) => ({ ...p, texto: `Q ${fmt.monto(p.valor)} · ${cant(p.cantidad)} u.` })), G().COLORES.VERDE)])] };
     }
 
-    return { leer: () => (R.tipo === 'SALDOS' ? leerSaldos() : leerPeriodo()), construir };
+    return { leer: () => (R.tipo === 'SALDOS' ? leerSaldos() : leerPeriodo()), construir, conItems, leerItems };
   }
 
   function reporte(cont, id) {
@@ -229,7 +262,7 @@
     const ctx = montar(cont, { titulo: R.titulo, icono: R.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: L.grupo });
     const { sb } = ctx;
     const hoy = fmt.hoy();
-    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, producto: '', tercero: '', ordenTer: 'codigo:asc', periodo: 'RANGO', inicioHist: '', contenido: R.tipo === 'SALDOS' || R.tipo === 'TERCERO' ? 'RESUMIDO' : 'RESUMIDO', graficas: true };
+    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, producto: '', tercero: '', ordenTer: 'codigo:asc', periodo: 'RANGO', inicioHist: '', contenido: R.tipo === 'SALDOS' || R.tipo === 'TERCERO' ? 'RESUMIDO' : 'RESUMIDO', graficas: true, items: true };
     let productos = [], datos = null, cargado = '', cfg = null;
     const prod = (pid) => productos.find((p) => p.id === pid);
     const etiqueta = (p) => `${p.nombre} — ${p.codigo_producto || p.codigo}`;
@@ -249,7 +282,7 @@
         ${R.tipo === 'TERCERO' ? `<label class="campo cx-prov rc-ter"><span>${esc(L.tercero)}</span><select name="tercero"><option value="">Todos (${terceros().length})</option>${terceros().map((t) => `<option value="${esc(t.id)}" ${f.tercero === t.id ? 'selected' : ''}>${esc(`${t.cod ? `${t.cod} · ` : ''}${t.nom}`)}</option>`).join('')}</select></label>
           <label class="campo"><span>Ordenar ${esc(L.terceros.toLowerCase())}</span><select name="ordenTer">${ORDEN_TER.map(([k, t]) => `<option value="${k}" ${f.ordenTer === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
         ${R.tipo !== 'GRAFICA' ? `<label class="campo"><span>Contenido</span><select name="contenido">${[['RESUMIDO', 'Resumido'], ['DETALLADO', 'Detallado']].map(([x, t]) => `<option value="${x}" ${f.contenido === x ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
-        <label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>
+        <span class="rc-checks">${id === 'ventas-por-periodo' && f.contenido === 'DETALLADO' && !f.producto ? `<label class="pc-check" title="Incluye los productos y servicios de cada factura en la pantalla, el PDF y el Excel"><input type="checkbox" name="items" ${f.items ? 'checked' : ''}> Productos y servicios</label>` : ''}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label></span>
         <datalist id="rc-prods">${productos.map((x) => `<option value="${esc(etiqueta(x))}"></option>`).join('')}</datalist>`,
         `<button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
          <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
@@ -270,6 +303,13 @@
         try { datos = await M.leer(); cargado = clave; f.inicioHist = f.periodo === 'HISTORIA' ? (datos.regs || []).reduce((m, x) => (x.fecha && (!m || x.fecha < m) ? x.fecha : m), '') : ''; if (f.periodo === 'HISTORIA' && conPeriodo) pintarFiltros(); if (R.tipo === 'TERCERO') { if (f.tercero && !terceros().some((t) => t.id === f.tercero)) f.tercero = ''; pintarFiltros(); } }
         catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
       }
+      if (M.conItems() && !datos.items) {
+        const d = datos;
+        ctx.pDet.innerHTML = '<p class="vacio">Leyendo los productos y servicios…</p>';
+        try { d.items = await M.leerItems(d.regs); }
+        catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; cfg = null; return; }
+        if (d !== datos) return;
+      }
       cfg = M.construir(datos); pintar();
     }
 
@@ -280,18 +320,18 @@
       return `<td>${esc(String(v))}</td>`;
     }
     function pintar() {
-      const c = cfg, n = c.columnas.length, vista = c.filas.slice(0, MAX_VISTA);
+      const c = cfg, n = c.columnas.length, tope = c.conItems ? MAX_VISTA_ITEMS : MAX_VISTA, vista = c.filas.slice(0, tope);
       const gs = f.graficas ? graficasDe(c) : [];
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(R.titulo)} · ${esc(c.parametros.slice(0, 3).join(' · '))}</div>
           <div class="ec-kpis">${c.kpis.map(([t, v, cls, d]) => kpi(t, v, cls, d)).join('')}</div>
-          <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table>
+          <div class="pc-lineas cx-tabla iv-tabla pr-tabla${c.conItems ? ' rc-items' : ''}"><table>
             <thead><tr>${c.columnas.map((x) => `<th class="${x.tipo === 'texto' ? '' : 'num'}">${esc(x.titulo)}</th>`).join('')}</tr></thead>
             <tbody>${c.n ? vista.map((r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>`
-              : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : ''}${r.resaltar ? ' pr-alerta' : ''}"${window.DETALLE.attr(r.det)}>${c.columnas.map((x, i) => celda(r.valores[i], x, r.dets?.[i])).join('')}</tr>`)).join('')
+              : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : r.tipo === 'item' ? 'pr-i' : r.negrita ? 'pr-f' : ''}${r.resaltar ? ' pr-alerta' : ''}"${window.DETALLE.attr(r.det)}>${c.columnas.map((x, i) => celda(r.valores[i], x, r.dets?.[i])).join('')}</tr>`)).join('')
               : `<tr><td colspan="${n}" class="tk-vacio">No hay ${R.tipo === 'SALDOS' ? 'saldos' : 'documentos'} con esos parámetros.</td></tr>`}
-              ${c.filas.length > MAX_VISTA ? `<tr><td colspan="${n}" class="tk-vacio">Vista previa de ${MAX_VISTA} de ${c.filas.length} renglones: el PDF y el Excel llevan el reporte completo.</td></tr>` : ''}</tbody>
+              ${c.filas.length > tope ? `<tr><td colspan="${n}" class="tk-vacio">Vista previa de ${tope} de ${c.filas.length} renglones: el PDF y el Excel llevan el reporte completo.</td></tr>` : ''}</tbody>
           </table>${gs.length && c.n ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas</h3>${gs.join('')}</section>` : ''}</div>
         </div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -308,7 +348,8 @@
       const n = e.target.name;
       if (n === 'periodo') { f.periodo = e.target.value; pintarFiltros(); return consultar(); }
       if (n === 'desde' || n === 'fecha') { f[n] = e.target.value || (n === 'fecha' ? hoy : f.desde); if (f.desde > f.fecha) f.desde = `${f.fecha.slice(0, 4)}-01-01`; pintarFiltros(); return consultar(); }
-      if (n === 'contenido') { f.contenido = e.target.value; cfg = M.construir(datos); return pintar(); }
+      if (n === 'contenido') { f.contenido = e.target.value; pintarFiltros(); return consultar(); }
+      if (n === 'items') { f.items = e.target.checked; return consultar(); }
       if (n === 'tercero' || n === 'ordenTer') { f[n] = e.target.value; if (n === 'ordenTer') pintarFiltros(); cfg = M.construir(datos); return pintar(); }
       if (n === 'graficas') { f.graficas = e.target.checked; return pintar(); }
       if (n === 'producto') {
@@ -316,6 +357,7 @@
         const p = t ? productos.find((x) => etiqueta(x).toUpperCase() === t || (x.codigo_producto || '').toUpperCase() === t || String(x.codigo) === t) : null;
         if (t && !p) { window.FIN.aviso('Ese producto no está en el catálogo'); e.target.value = ''; }
         f.producto = p ? String(p.id) : ''; if (p) e.target.value = etiqueta(p);
+        if (id === 'ventas-por-periodo') pintarFiltros(); // la opción de productos y servicios depende del producto elegido
         return consultar();
       }
     });

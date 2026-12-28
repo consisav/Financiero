@@ -66,16 +66,16 @@
       if (c.tipo === 'entero' && typeof v === 'number') return `<td class="n">${v.toLocaleString('es-GT')}</td>`;
       if (c.tipo === 'numero' && typeof v === 'number') return `<td class="n">${v.toLocaleString('es-GT', { maximumFractionDigits: 4 })}</td>`;
       if (c.tipo === 'porcentaje' && typeof v === 'number') return `<td class="n">${(v * 100).toFixed(1)} %</td>`;
-      return `<td class="${c.tipo === 'texto' ? '' : 'n'}">${esc(String(v))}</td>`;
+      return `<td class="${c.tipo === 'texto' ? (c.fijo ? 'fj' : '') : 'n'}">${esc(String(v))}</td>`;
     };
     // Un grupo con cifras (p. ej. la cuenta de nivel 1 en la balanza) se imprime como renglón normal con el estilo de grupo.
     const soloTexto = (f) => f.valores.slice(2).every((v) => v === '' || v == null);
     const cuerpo = filas.map((f) => (f.tipo === 'grupo' && soloTexto(f) ? `<tr class="g"><td colspan="${n}">${esc(f.valores.filter((v) => v !== '' && v != null && typeof v !== 'number').map(String).join('   '))}</td></tr>`
       : f.tipo === 'nota' ? `<tr class="nt"><td colspan="${n}">${esc(String(f.valores[0] ?? ''))}</td></tr>`
-        : `<tr class="${f.tipo === 'grupo' ? 'g' : f.tipo === 'subtotal' ? 's' : f.tipo === 'total' ? 't' : ''}${f.negrita ? ' m' : ''}">${columnas.map((c, i) => (i === 0 && f.sangria > 0 ? celda(f.valores[i], c).replace('<td', `<td style="padding-left:${5 + f.sangria * 11}px"`) : celda(f.valores[i], c))).join('')}</tr>`)).join('');
+        : `<tr class="${f.tipo === 'grupo' ? 'g' : f.tipo === 'subtotal' ? 's' : f.tipo === 'total' ? 't' : f.tipo === 'item' ? 'it' : ''}${f.negrita ? ' m' : ''}">${columnas.map((c, i) => (i === 0 && f.sangria > 0 ? celda(f.valores[i], c).replace('<td', `<td style="padding-left:${5 + f.sangria * 11}px"`) : celda(f.valores[i], c))).join('')}</tr>`)).join('');
     const est = `<style>table.cx td,table.cx th{font-size:10.5px;padding:3px 5px}tr.g td{background:#dfe7f2;color:#1f3a5f;font-weight:bold;font-size:11px}
       tr.s td{font-weight:bold;background:#f1f4f9;border-top:1px solid #9fb0c8}tr.t td{font-weight:bold;background:#eaf0f7;border-top:2px solid #1f3a5f}
-      tr.nt td{font-style:italic;color:#555;font-size:10px;border:0}tr.m td{font-weight:bold}${bordes ? 'table.cx th,table.cx td{border:1px solid #8796ab}table.cx tr.nt td{border:1px solid #8796ab}' : ''}tr.g,tr.s{break-inside:avoid}tr.g{break-after:avoid}.graf svg{display:block;width:100%;height:auto;break-inside:avoid;page-break-inside:avoid;margin-top:16px}</style>`;
+      tr.nt td{font-style:italic;color:#555;font-size:10px;border:0}tr.m td{font-weight:bold}td.fj{white-space:nowrap}tr.m td.fj:first-child{break-after:avoid}tr.it td{font-size:9.5px;padding-top:2px;padding-bottom:2px;color:#333}tr.it td:nth-child(3){padding-left:16px}tr.it{break-inside:avoid}${bordes ? 'table.cx th,table.cx td{border:1px solid #8796ab}table.cx tr.nt td{border:1px solid #8796ab}' : ''}tr.g,tr.s{break-inside:avoid}tr.g{break-after:avoid}.graf svg{display:block;width:100%;height:auto;break-inside:avoid;page-break-inside:avoid;margin-top:16px}</style>`;
     imprimir(titulo, `${est}<h1>${esc(titulo)}</h1><h2>${esc((parametros || []).join(' · '))}</h2>
       <table class="cx"><thead><tr>${columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'n'}">${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table>${graficas ? `<div class="graf">${graficas}</div>` : ''}${firmas && firmas.length ? `<div class="firmas">${firmas.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}`, { orgId, locId, horizontal: n > 7 });
     return Promise.resolve(true);
