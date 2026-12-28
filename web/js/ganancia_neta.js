@@ -101,7 +101,7 @@
   window.PANTALLAS['ganancia-neta'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Cálculo de la ganancia neta', icono: 'ti-coins', clase: 'bk-movimientos bm-solo cx-rep pr-rep gn-pantalla', grupo: 'Ventas Inteligentes' });
     const { sb } = ctx, D = window.DETALLE, hoy = fmt.hoy();
-    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', base: 'ANIO', ver: 'LINEA', sub: 'RESUMEN', clase: '', orden: 'MAS', pag: 0, sel: null, pagOT: 0, tab: 'ganancia', mes: hoy.slice(0, 7) };
+    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', base: 'ANIO', ver: 'LINEA', sub: 'RESUMEN', graf: 0, clase: '', orden: 'MAS', pag: 0, sel: null, pagOT: 0, tab: 'ganancia', mes: hoy.slice(0, 7) };
     const TABS = [['ganancia', 'Ganancia', 'ti-coins'], ['graficas', 'Gráficas', 'ti-chart-bar'], ['impuestos', 'Impuestos', 'ti-receipt-tax'], ['empresa', 'Empresa', 'ti-building'], ['reglas', 'Reglas del sistema', 'ti-list-check'], ['datos', 'Datos y tasas', 'ti-adjustments'], ['ot', 'Registro de OT', 'ti-tool'], ['pendientes', 'Pendientes', 'ti-alert-circle']].map(([id, texto, icono]) => ({ id, texto, icono }));
     let lineas = [], gastos = [], anterior = [], P = completar(), guardado = false, tipos = [], ots = [], mesesOT = [], todas = [], xs = [], Q = null, OT = null, T = null, otSel = null, vez = 0;
     const edita = () => (window.FIN.puedeEditarModulo ? window.FIN.puedeEditarModulo('facturacion') : true);
@@ -329,11 +329,13 @@
       if (!xs.length) return '<p class="vacio">No hay ventas con esos datos. Revisa las fechas, el cliente, el producto o la factura.</p>';
       if (f.tab === 'impuestos') return tabla(hImpuestos(), '', false);
       if (f.tab === 'pendientes') return tabla(hPendientes(), '', false);
-      if (f.tab === 'graficas') return `<div class="gn-graf">${graficas().join('')}</div>`;
+      if (f.tab === 'graficas') return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Gráfica">${GRAFS.map(([t, ic], k) => `<button type="button" data-graf="${k}" class="${f.graf === k ? 'activa' : ''}" aria-pressed="${f.graf === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div><div data-gr-aqui></div></div>
+        <div class="gn-graf">${graficas()[f.graf] || '<p class="vacio">No hay ganancia para graficar con los filtros elegidos.</p>'}</div>`;
       return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Partes de la ganancia">${SUBS.map(([k, t, ic]) => `<button type="button" data-sub="${k}" class="${f.sub === k ? 'activa' : ''}" aria-pressed="${f.sub === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>${f.sub === 'DETALLE' ? barraDetalle() : ''}</div>
         ${f.sub === 'DETALLE' ? panelDetalle() : f.sub === 'ESCENARIOS' ? panelEscenarios() : tabla(hGanancia(), 'gn-pasos', false)}`;
     }
     // ---------- Ganancia: paletas Resumen, Detalle y Escenarios ----------
+    const GRAFS = [['En qué se va la venta', 'ti-chart-bar'], ['Clientes', 'ti-users'], ['Productos y servicios', 'ti-package']];
     const SUBS = [['RESUMEN', 'Resumen', 'ti-list-numbers'], ['DETALLE', 'Detalle', 'ti-list-details'], ['ESCENARIOS', 'Escenarios', 'ti-git-compare']];
     const ORDEN = { MAS: ['Más ganancia', (a, b) => b.antes - a.antes], MENOS: ['Menos ganancia', (a, b) => a.antes - b.antes], VENTA: ['Mayor venta', (a, b) => b.neto - a.neto], FECHA: ['Fecha', null] };
     const TONO = { EQUIPO: 'azul', ACCESORIO: 'violeta', REPUESTO: 'turquesa', SERVICIO: 'ambar' };
@@ -417,7 +419,7 @@
     function graficas() {
       const G = window.GRAFICAS, top = (v) => grupos(v).sort((a, b) => b.antes - a.antes).filter((a) => a.antes > 0).slice(0, 10).map((a) => ({ etiqueta: a.t, valor: a.antes, texto: `${Qm(a.antes)} · ${razon(a.antes, a.neto)}` }));
       const uso = [['Costo de lo vendido', T.costo], ['Bonificación de ventas', T.bono], ['Comisión del técnico', T.comision], ['Combustible y viáticos', T.viaje], ['Administración', T.adm], ['Gastos de ventas', T.gv], ['Banco e intereses', T.ban], ['Gasto fijo técnico', T.tec], ['ISR', T.isr], ['Ganancia neta', T.neta]].filter(([, v]) => v > 0).map(([etiqueta, valor]) => ({ etiqueta, valor, texto: `${Qm(valor)} · ${razon(valor, T.neto)}` }));
-      return [G.barras('En qué se va la venta sin IVA', uso), G.barras('Clientes que más ganancia dejan (antes de ISR)', top('CLIENTE'), G.COLORES.VERDE), G.barras('Productos y servicios que más ganancia dejan (antes de ISR)', top('PRODUCTO'), G.COLORES.VERDE)];
+      return [G.barras('En qué se va la venta sin IVA', uso, undefined, 0, true), G.barras('Clientes que más ganancia dejan (antes de ISR)', top('CLIENTE'), G.COLORES.VERDE, 0, true), G.barras('Productos y servicios que más ganancia dejan (antes de ISR)', top('PRODUCTO'), G.COLORES.VERDE, 0, true)];
     }
     function pintar() {
       const nPend = xs.length ? hPendientes().filas.filter((x) => x.alerta).length : 0, cls = T.neta < 0 ? 'ec-alerta' : 'ec-fin';
@@ -504,6 +506,7 @@
     cont.addEventListener('click', async (e) => {
       const p = e.target.closest('[data-pestana]')?.dataset.pestana; if (p) { f.tab = p; return pintar(); }
       const b = e.target.closest('button');
+      if (b?.dataset.graf) { f.graf = Number(b.dataset.graf); return pintar(); }
       if (b?.dataset.sub) { f.sub = b.dataset.sub; return pintar(); }
       if (b?.dataset.ver) { f.ver = b.dataset.ver; f.pag = 0; f.sel = null; if (f.orden === 'FECHA') f.orden = 'MAS'; return pintar(); }
       if (b && 'clase' in b.dataset) { f.clase = b.dataset.clase; f.pag = 0; f.sel = null; return pintar(); }

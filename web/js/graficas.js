@@ -14,18 +14,22 @@
   const marco = (h, titulo, cuerpo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" font-family="Arial, Helvetica, sans-serif">
     <rect width="${W}" height="${h}" fill="#ffffff"/><text x="12" y="22" font-size="14" font-weight="bold" fill="${TINTA}">${esc(titulo)}</text>${cuerpo}</svg>`;
 
-  function barras(titulo, items, color = AZUL, tope = 0) {   // tope: misma escala en varias gráficas
+  // Parte un nombre en renglones de n letras; el último lleva puntos suspensivos si aún sobra texto.
+  const partir = (s, n, max = 2) => { const r = ['']; String(s ?? '').split(/\s+/).forEach((p) => { const j = `${r.at(-1)} ${p}`.trim(); if (j.length > n && r.at(-1) && r.length < max) r.push(p); else r[r.length - 1] = j; }); return r.map((q) => corta(q, n)); };
+  // tope: misma escala en varias gráficas. grande: para verla sola en la pantalla, con el nombre en dos renglones.
+  function barras(titulo, items, color = AZUL, tope = 0, grande = false) {
     const xs = items.filter((i) => Number(i.valor) > 0);
     if (!xs.length) return '';
-    const fila = 24, top = 38, izq = 300, h = top + xs.length * fila + 10;
+    const fila = grande ? 28 : 24, top = 38, izq = grande ? 335 : 300, h = top + xs.length * fila + 10;
     const max = Math.max(tope, ...xs.map((i) => Number(i.valor)));
-    const ancho = W - izq - 130;
-    const datos = { k: 'B', ti: titulo, c: color, i: xs.map((i) => ({ e: String(i.etiqueta ?? ''), v: Number(i.valor), t: String(i.texto ?? num(i.valor)) })) };
+    const ancho = W - izq - (grande ? 155 : 130), m = grande ? 2 : 0;
+    const datos = { k: 'B', ti: titulo, c: color, ...(grande ? { g: 1 } : {}), i: xs.map((i) => ({ e: String(i.etiqueta ?? ''), v: Number(i.valor), t: String(i.texto ?? num(i.valor)) })) };
     return conDatos(marco(h, titulo, xs.map((i, k) => {
       const y = top + k * fila, w = Math.max(2, (Number(i.valor) / max) * ancho);
-      return `<text x="${izq - 8}" y="${y + 12}" font-size="11.5" fill="${TINTA}" text-anchor="end">${esc(corta(i.etiqueta, 46))}</text>
-        <rect x="${izq}" y="${y + 1}" width="${w.toFixed(1)}" height="15" rx="3" fill="${color}"/>
-        <text x="${izq + w + 6}" y="${y + 12}" font-size="11.5" fill="${SUAVE}">${esc(i.texto ?? num(i.valor))}</text>`;
+      const ls = grande ? partir(i.etiqueta, 42) : null;
+      return `${ls ? `<g><title>${esc(i.etiqueta)}</title>${ls.map((q, n) => `<text x="${izq - 8}" y="${(y + 14 - (ls.length - 1) * 5.5 + n * 11.5).toFixed(1)}" font-size="${ls.length > 1 ? 10.5 : 11.5}" fill="${TINTA}" text-anchor="end">${esc(q)}</text>`).join('')}</g>` : `<text x="${izq - 8}" y="${y + 12}" font-size="11.5" fill="${TINTA}" text-anchor="end">${esc(corta(i.etiqueta, 46))}</text>`}
+        <rect x="${izq}" y="${y + 1}" width="${w.toFixed(1)}" height="${grande ? 19 : 15}" rx="3" fill="${color}"/>
+        <text x="${izq + w + 6}" y="${y + 12 + m}" font-size="11.5" fill="${SUAVE}">${esc(i.texto ?? num(i.valor))}</text>`;
     }).join('')), datos);
   }
 
@@ -142,14 +146,14 @@
     if (d.k === 'B' || d.s.length === 1) {
       const o = d.k === 'B' ? d : { ...d.s[0], orden: true }, xs = juntar(o.i.filter((x) => x.v > 0), o.orden ? 12 : 8).map((x) => ({ ...x })); if (!xs.length) return marco(80, d.ti, `<text x="${W / 2}" y="52" font-size="12" fill="${SUAVE}" text-anchor="middle">Sin valores para graficar</text>`);
       xs.forEach((x, k) => { x.c = x.otros ? GRIS : o.orden ? gama(o.c, k, xs.length) : TONOS[k] || GRIS; });
-      const total = suma(xs), pct = razon || xs.some((x) => String(x.t).includes('%')), h = Math.max(208, 56 + xs.length * 19), cy = 34 + (h - 40) / 2, cx = 170, r = Math.min(96, (h - 72) / 2), l0 = 330, y0 = cy - (xs.length * 19) / 2 + 14;
+      const total = suma(xs), pct = razon || xs.some((x) => String(x.t).includes('%')), paso = d.g ? 28 : 19, h = Math.max(d.g ? 300 : 208, 56 + xs.length * paso), cy = 34 + (h - 40) / 2, cx = 170, r = Math.min(d.g ? 122 : 96, (h - 72) / 2), l0 = 330, y0 = cy - (xs.length * paso) / 2 + (d.g ? 18 : 14);
       // El total va al centro solo si todos los textos son cantidades que se pueden sumar.
       const q = !pct && xs.every((x) => /^(Q\s?)?-?[\d.,]+$/.test(String(x.t).trim()) || x.otros), Q = q && xs.some((x) => /^Q/.test(String(x.t))) ? 'Q ' : '';
       const m = (v) => (Q ? v.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : num(v));
       xs.forEach((x) => { if (x.otros) x.t = pct ? '' : `${Q}${m(x.v)}`; });
       return marco(h, d.ti, rebanadas(xs, cx, cy, r, dona) + (dona && q ? centro(cx, cy, o.tt && !Q ? o.tt : `${Q}${m(total)}`) : '')
         + (pct ? '' : xs.filter((x) => x.v / total >= 0.04 && xs.length > 1).map((x) => rotulo(x, cx, cy, r, parte(x.v, total))).join(''))
-        + xs.map((x, k) => { const y = y0 + k * 19; return `<rect x="${l0}" y="${(y - 10).toFixed(1)}" width="12" height="12" rx="2" fill="${x.c}"/><text x="${l0 + 20}" y="${y.toFixed(1)}" font-size="12" fill="${TINTA}">${esc(corta(x.e, Math.min(48, Math.max(10, Math.floor(((pct ? 870 : 800) - l0 - 32 - String(x.t).length * 6.4) / 7.6)))))}</text><text x="${pct ? 870 : 800}" y="${y.toFixed(1)}" font-size="12" fill="${TINTA}" text-anchor="end">${esc(x.t)}</text>${pct ? '' : `<text x="870" y="${y.toFixed(1)}" font-size="12" fill="${SUAVE}" text-anchor="end">${parte(x.v, total)}</text>`}`; }).join(''));
+        + xs.map((x, k) => { const y = y0 + k * paso, n = Math.min(48, Math.max(10, Math.floor(((pct ? 870 : 800) - l0 - 32 - String(x.t).length * 6.4) / 7.6))), ls = d.g ? partir(x.e, n) : [corta(x.e, n)]; return `<rect x="${l0}" y="${(y - 10).toFixed(1)}" width="12" height="12" rx="2" fill="${x.c}"/>${ls.map((q, j) => `<text x="${l0 + 20}" y="${(y - (ls.length - 1) * 5.5 + j * 12).toFixed(1)}" font-size="${ls.length > 1 ? 11 : 12}" fill="${TINTA}">${esc(q)}</text>`).join('')}<text x="${pct ? 870 : 800}" y="${y.toFixed(1)}" font-size="12" fill="${TINTA}" text-anchor="end">${esc(x.t)}</text>${pct ? '' : `<text x="870" y="${y.toFixed(1)}" font-size="12" fill="${SUAVE}" text-anchor="end">${parte(x.v, total)}</text>`}`; }).join(''));
     }
     // Varias series: un círculo por serie, con cada categoría rotulada en su parte.
     const col = Math.min(3, d.s.length), an = W / col, alto = 262, h = 30 + Math.ceil(d.s.length / col) * alto;
