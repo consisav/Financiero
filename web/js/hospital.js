@@ -142,16 +142,26 @@
   window.PANTALLAS['hos-pacientes'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Pacientes', icono: 'ti-user-heart', clase: 'bk-movimientos bm-solo cx-rep nom-emp', grupo: 'Hospital · Catálogos' });
     const { sb } = ctx;
-    let B = null, actual = null, nuevo = false, buscar = '';
+    let B = null, actual = null, nuevo = false, buscar = '', ver = 'TODOS', pag = 0, porPag = window.innerWidth < 768 ? 6 : 12, ult = new Map();
+    const plano = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-user-heart'); return; }
-      try { B = await baseHospital(ctx); } catch (e) { return faltaScript(ctx, e); }
+      try {
+        const loc = ctx.sel.loc, [b, ads] = await Promise.all([baseHospital(ctx), leerTodo(() => sb.from('hos_admisiones').select('id, paciente_id, tipo, fecha_ingreso, fecha_egreso, medico_id, cama_id, estado, responsable_nombre, procedencia').eq('localidad_id', loc).neq('estado', 'ANULADA').order('fecha_ingreso').order('id'))]);
+        if (loc !== ctx.sel.loc) return;
+        B = b; B.pacientes.reverse(); ult = new Map();
+        // El último ingreso manda; si hay uno abierto, ese.
+        ads.forEach((a) => { if (ult.get(a.paciente_id)?.estado !== 'ABIERTA' || a.estado === 'ABIERTA') ult.set(a.paciente_id, a); });
+      } catch (e) { return faltaScript(ctx, e); }
       actual = B.pacientes.find((p) => p.id === id) || null;
-      ctx.filtros(`<label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Expediente, nombre, DPI…"></label>`, `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo paciente</button>' : ''}${botonesExp}`);
+      ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${[['TODOS', 'Todos los expedientes'], ['INTERNADOS', 'Con ingreso abierto'], ['ALTA', 'Con alta'], ['SIN', 'Sin ingresos']].map(([v, t]) => `<option value="${v}" ${ver === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(buscar)}" placeholder="Nombre, exp., médico…" title="Busca por expediente, nombre, DPI, médico o responsable"></label>`, `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo paciente</button>' : ''}${botonesExp}`);
       pintar();
     }
-    const ls = () => B.pacientes.filter((p) => !buscar || `${p.expediente} ${p.nombres} ${p.apellidos} ${p.dpi || ''}`.toLowerCase().includes(buscar.toLowerCase()));
+    const nomMed = (p) => B.medicos.find((m) => m.id === ult.get(p.id)?.medico_id)?.nombre || '';
+    const resp = (p) => ult.get(p.id)?.responsable_nombre || p.contacto_emergencia || '';
+    const situ = (p) => { const a = ult.get(p.id); if (!a) return ['', '']; if (a.estado !== 'ABIERTA') return ['aprobada', `Alta${a.fecha_egreso ? `: ${horaGt(a.fecha_egreso)}` : ''}`]; const c = B.camas.find((x) => x.id === a.cama_id), m = /^MIGRADO DE MEDICPRO · (.+)$/.exec(a.procedencia || ''); return ['pendiente', c ? `Hab. ${c.habitacion || c.codigo}` : m ? m[1] : a.tipo === 'EMERGENCIA' ? 'En emergencia' : 'Sin cama']; };
+    const ls = () => { const t = plano(buscar).trim().split(/\s+/).filter(Boolean); return B.pacientes.filter((p) => { const a = ult.get(p.id); if (ver === 'INTERNADOS' ? a?.estado !== 'ABIERTA' : ver === 'ALTA' ? !a || a.estado === 'ABIERTA' : ver === 'SIN' ? !!a : false) return false; if (!t.length) return true; const x = plano(`${p.expediente} ${p.nombres} ${p.apellidos} ${p.dpi || ''} ${nomMed(p)} ${resp(p)}`); return t.every((y) => x.includes(y)); }); };
     function ficha(p) {
       const v = p || { estado: 'ACTIVO' }, dis = ctx.admin ? '' : 'disabled';
       const t = (k, l, c = '') => `<label class="campo ${c}"><span>${l}</span><input name="${k}" value="${esc(String(v[k] ?? ''))}" ${dis}></label>`;
@@ -161,14 +171,27 @@
         <label class="campo"><span>Aseguradora</span><select name="aseguradora_id" ${dis}>${opt(B.aseguradoras, v.aseguradora_id, 'id', (a) => a.nombre, 'Particular')}</select></label>${t('poliza_seguro', 'Póliza / carné')}${p ? `<label class="campo"><span>Estado</span><select name="estado" ${dis}>${opt([{ v: 'ACTIVO' }, { v: 'INACTIVO' }, { v: 'FALLECIDO' }], v.estado, 'v', (x) => x.v, null)}</select></label>` : ''}</div>
         <p class="modal-error tk-error" role="alert"></p>${ctx.admin ? `<div class="pr-nueva-acc">${p ? '' : '<button type="button" class="boton secundario-sm" data-accion="cancelar">Cancelar</button>'}<button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>` : ''}</form>`;
     }
-    function pintar() {
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="ec-kpis">${kpi('Pacientes', B.pacientes.length)}${kpi('Con seguro', B.pacientes.filter((p) => p.aseguradora_id).length)}${kpi('Particulares', B.pacientes.filter((p) => !p.aseguradora_id).length)}</div>
-        <div class="nom-split"><div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr><th class="num">Exp.</th><th>Paciente</th><th>DPI</th><th>Aseguradora</th></tr></thead><tbody>${ls().slice(0, 500).map((p) => `<tr data-p="${p.id}" class="${actual?.id === p.id ? 'actual' : ''}" style="cursor:pointer"><td class="num">${p.expediente}</td><td>${esc(`${p.nombres} ${p.apellidos}`)}</td><td>${esc(p.dpi || '')}</td><td>${esc(B.aseguradoras.find((a) => a.id === p.aseguradora_id)?.nombre || 'PARTICULAR')}</td></tr>`).join('') || '<tr><td colspan="4" class="tk-vacio">Sin pacientes.</td></tr>'}</tbody></table></div>
-        <div class="nom-ficha-c">${nuevo ? ficha(null) : actual ? ficha(actual) : '<p class="ck-elige"><i class="ti ti-user-heart" aria-hidden="true"></i> Elige un paciente o registra uno nuevo.</p>'}</div></div></div>`;
-      window.CUENTAS_XLSX.ajustarAlto(cont);
+    function lista() {
+      const xs = ls(), n = Math.max(1, Math.ceil(xs.length / porPag)), corto = nuevo || actual; pag = Math.min(Math.max(pag, 0), n - 1);
+      const f = (p) => { const a = ult.get(p.id), [c, t] = situ(p); return `<tr data-p="${p.id}" class="${actual?.id === p.id ? 'actual' : ''}" style="cursor:pointer"><td class="num">${p.expediente}</td><td>${esc(`${p.nombres} ${p.apellidos}`)}</td>${corto ? '' : `<td>${esc(resp(p) || '—')}</td><td>${esc(nomMed(p) || '—')}</td>`}<td>${a ? fmt.fechaDia(a.fecha_ingreso) : '—'}</td><td>${t ? `<span class="pc-marca ${c}">${esc(t)}</span>` : '—'}</td>${corto ? '' : `<td>${esc(p.dpi || 'Sin documento')}</td><td>${esc(B.aseguradoras.find((x) => x.id === p.aseguradora_id)?.nombre || 'PARTICULAR')}</td>`}</tr>`; };
+      return `<div class="pc-lineas cx-tabla iv-tabla pr-tabla hpa-tabla"><table><thead><tr><th class="num">Exp.</th><th>Paciente</th>${corto ? '' : '<th>Responsable</th><th>Médico</th>'}<th>Ingreso</th><th>Habitación</th>${corto ? '' : '<th>Documento</th><th>Aseguradora</th>'}</tr></thead><tbody>${xs.slice(pag * porPag, (pag + 1) * porPag).map(f).join('') || `<tr><td colspan="8" class="tk-vacio">${B.pacientes.length ? 'Ningún paciente coincide.' : 'Sin pacientes.'}</td></tr>`}</tbody></table></div>
+        <div class="hpa-pie"><span>${xs.length ? `${pag * porPag + 1} a ${Math.min(xs.length, (pag + 1) * porPag)} de ${xs.length.toLocaleString('es-GT')}` : '0 pacientes'}</span><button type="button" class="boton secundario-sm" data-pag="-1" ${pag ? '' : 'disabled'} aria-label="Página anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="boton secundario-sm" data-pag="1" ${pag < n - 1 ? '' : 'disabled'} aria-label="Página siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>`;
     }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') cargar(null); });
-    cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { buscar = e.target.value; pintar(); ctx.pFil.querySelector('[data-buscar]')?.focus(); } });
+    // Tantas filas como quepan sin desplazar la pantalla.
+    function repintar() {
+      const c = cont.querySelector('.hpa-lista'); if (!c) return; c.innerHTML = lista();
+      if (window.innerWidth < 1100) return;
+      const t = c.querySelector('.hpa-tabla'), fs = [...t.querySelectorAll('tbody tr')], alto = Math.max(20, ...fs.map((x) => x.getBoundingClientRect().height)), n = Math.max(5, Math.floor((t.clientHeight - t.querySelector('thead').offsetHeight - 6) / alto));
+      if (n !== porPag) { pag = Math.floor(pag * porPag / n); porPag = n; c.innerHTML = lista(); }
+    }
+    function pintar() {
+      const con = (e) => B.pacientes.filter((p) => { const a = ult.get(p.id); return e === 'SIN' ? !a : e === 'ABIERTA' ? a?.estado === 'ABIERTA' : a && a.estado !== 'ABIERTA'; }).length, abierta = nuevo || actual;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="ec-kpis">${kpi('Pacientes', B.pacientes.length)}${kpi('Con ingreso abierto', con('ABIERTA'))}${kpi('Con alta', con('ALTA'))}${kpi('Sin ingresos', con('SIN'))}${kpi('Con seguro', B.pacientes.filter((p) => p.aseguradora_id).length)}${kpi('Particulares', B.pacientes.filter((p) => !p.aseguradora_id).length)}</div>
+        <div class="hpa-split${abierta ? ' hpa-con' : ''}"><div class="hpa-lista"></div>${abierta ? `<div class="nom-ficha-c">${nuevo ? ficha(null) : `<button type="button" class="boton secundario-sm hpa-cerrar" data-accion="cerrar"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ver la lista completa</button>${ficha(actual)}`}</div>` : ''}</div></div>`;
+      window.CUENTAS_XLSX.ajustarAlto(cont); repintar();
+    }
+    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { nuevo = false; pag = 0; return cargar(null); } if (e.target.name === 'ver' && e.target.closest('.bk-filtros')) { ver = e.target.value; pag = 0; repintar(); } });
+    cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { buscar = e.target.value; pag = 0; if (B) repintar(); } });
     cont.addEventListener('submit', async (e) => {
       if (!e.target.matches('.hos-pac')) return; e.preventDefault();
       const el = e.target.elements, g = (k) => el[k]?.value?.trim() ?? '';
@@ -180,9 +203,10 @@
       nuevo = false; window.FIN.aviso('Paciente guardado'); cargar(r.data.id);
     });
     cont.addEventListener('click', (e) => {
-      const ex = e.target.closest('[data-exp]'); if (ex) return exportar({ titulo: 'Pacientes', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Pacientes', archivo: 'pacientes', parametros: [`Empresa: ${empresaDe(ctx)}`], columnas: [col('Expediente', 'texto', 9), col('Paciente', 'texto', 34), col('DPI', 'texto', 16), col('Teléfono', 'texto', 12), col('Aseguradora', 'texto', 24), col('Estado', 'texto', 10)], filas: ls().map((p) => ({ valores: [String(p.expediente), `${p.nombres} ${p.apellidos}`, p.dpi || '', p.telefono || '', B.aseguradoras.find((a) => a.id === p.aseguradora_id)?.nombre || 'PARTICULAR', p.estado] })) }, ex.dataset.exp, false);
+      const ex = e.target.closest('[data-exp]'); if (ex) return exportar({ titulo: 'Pacientes', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Pacientes', archivo: 'pacientes', parametros: [`Empresa: ${empresaDe(ctx)}`], columnas: [col('Expediente', 'texto', 9), col('Paciente', 'texto', 34), col('DPI', 'texto', 16), col('Teléfono', 'texto', 12), col('Responsable', 'texto', 28), col('Médico', 'texto', 28), col('Ingreso', 'texto', 12), col('Habitación', 'texto', 22), col('Aseguradora', 'texto', 24), col('Estado', 'texto', 10)], filas: ls().map((p) => ({ valores: [String(p.expediente), `${p.nombres} ${p.apellidos}`, p.dpi || '', p.telefono || '', resp(p), nomMed(p), ult.get(p.id) ? fmt.fechaDia(ult.get(p.id).fecha_ingreso) : '', situ(p)[1], B.aseguradoras.find((a) => a.id === p.aseguradora_id)?.nombre || 'PARTICULAR', p.estado] })) }, ex.dataset.exp, false);
+      const pg = e.target.closest('[data-pag]'); if (pg) { pag += Number(pg.dataset.pag); return repintar(); }
       const tr = e.target.closest('tr[data-p]'); if (tr) { nuevo = false; actual = B.pacientes.find((p) => String(p.id) === tr.dataset.p); return pintar(); }
-      const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'nuevo') { nuevo = true; actual = null; pintar(); } if (a === 'cancelar') { nuevo = false; pintar(); }
+      const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'nuevo') { nuevo = true; actual = null; pintar(); } if (a === 'cancelar') { nuevo = false; pintar(); } if (a === 'cerrar') { actual = null; pintar(); }
     });
     iniciar();
   };
