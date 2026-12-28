@@ -101,7 +101,7 @@
   window.PANTALLAS['ganancia-neta'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Cálculo de la ganancia neta', icono: 'ti-coins', clase: 'bk-movimientos bm-solo cx-rep pr-rep gn-pantalla', grupo: 'Ventas Inteligentes' });
     const { sb } = ctx, D = window.DETALLE, hoy = fmt.hoy();
-    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', base: 'ANIO', ver: 'LINEA', sub: 'RESUMEN', graf: 0, clase: '', orden: 'MAS', pag: 0, sel: null, pagOT: 0, tab: 'ganancia', mes: hoy.slice(0, 7) };
+    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', facId: null, aviso: '', antes: null, base: 'ANIO', ver: 'LINEA', sub: 'RESUMEN', graf: 0, clase: '', orden: 'MAS', pag: 0, sel: null, pagOT: 0, tab: 'ganancia', mes: hoy.slice(0, 7) };
     const TABS = [['ganancia', 'Ganancia', 'ti-coins'], ['graficas', 'Gráficas', 'ti-chart-bar'], ['impuestos', 'Impuestos', 'ti-receipt-tax'], ['empresa', 'Empresa', 'ti-building'], ['reglas', 'Reglas del sistema', 'ti-list-check'], ['datos', 'Datos y tasas', 'ti-adjustments'], ['ot', 'Registro de OT', 'ti-tool'], ['pendientes', 'Pendientes', 'ti-alert-circle']].map(([id, texto, icono]) => ({ id, texto, icono }));
     let lineas = [], gastos = [], anterior = [], P = completar(), guardado = false, tipos = [], ots = [], mesesOT = [], todas = [], xs = [], Q = null, OT = null, T = null, otSel = null, vez = 0;
     const edita = () => (window.FIN.puedeEditarModulo ? window.FIN.puedeEditarModulo('facturacion') : true);
@@ -120,7 +120,7 @@
 
     async function iniciar() { if (await ctx.cargarBase()) await cargarLocalidad(); }
     async function cargarLocalidad() {
-      f.cliente = f.producto = f.factura = ''; otSel = null;
+      f.cliente = f.producto = f.factura = f.aviso = ''; f.facId = f.antes = null; otSel = null;
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = '<p class="vacio">Elige la empresa.</p>'; return; }
       await consultar();
     }
@@ -143,7 +143,41 @@
         if (n === vez) ctx.pDet.innerHTML = `<p class="vacio">${esc(/ganancia_/.test(e.message || '') && /not find|does not exist/.test(e.message) ? 'Falta instalar el script 689 (cálculo de la ganancia neta) en Supabase.' : window.UI.traducirError(e))}</p>`;
         return;
       }
+      if (f.facId && !lineas.some((x) => x.factura_id === f.facId)) { f.factura = ''; f.facId = null; }
       recalcular(); pintarFiltros(); pintar();
+    }
+    // Una factura se busca por su número FEL, número interno, serie, número de DTE o autorización, en cualquier fecha y en cualquier estado.
+    const fel = (x) => (Number(x.numero) > 0 ? `FEL-${x.numero}` : '');
+    const abierta = () => (f.facId ? xs[0] : null);
+    let busca = 0;
+    async function buscarFactura(t) {
+      const n = ++busca, loc = ctx.sel.loc, vuelve = f.antes, txt = t.split(' — ')[0].trim().toUpperCase();
+      f.factura = txt; f.facId = null; f.aviso = ''; f.pag = 0; f.sel = null;
+      const listo = async (rango) => { if (rango && (rango[0] !== f.desde || rango[1] !== f.fecha)) { [f.desde, f.fecha] = rango; f.mes = f.fecha.slice(0, 7); await consultar(); } else { filtrar(); pintarFiltros(); pintar(); } };
+      if (!txt) { f.antes = null; return listo(vuelve); }
+      const num = txt.match(/^(?:F(?:EL|E)?[\s-]*)?(\d+)$/)?.[1], conF = /^F(EL|E)?[\s-]*\d+$/.test(txt), dte = txt.match(/^([0-9A-Z]{8})\s*-\s*(\d+)$/), aut = /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/.test(txt);
+      const abrir = async (id, fecha, x) => {
+        f.facId = id; f.factura = fel(x) || x.doc || txt; f.cliente = f.producto = f.clase = ''; f.tab = 'ganancia'; f.sub = 'RESUMEN';
+        if (fecha >= f.desde && fecha <= f.fecha) return listo();
+        f.antes = f.antes || [f.desde, f.fecha]; const a = fecha.slice(0, 4), fin = `${a}-12-31`; return listo([`${a}-01-01`, fin < hoy ? fin : hoy]);
+      };
+      const aqui = todas.find((x) => (num && String(x.numero) === num) || x.doc === txt || (num && !conF && x.doc.endsWith(`-${num}`)));
+      if (aqui) return abrir(aqui.factura_id, aqui.fecha, aqui);
+      try {
+        const campos = 'id, numero, serie, numero_dte, no_interno, estado, nombre, motivo_anulacion, fecha_emision', leer = (q) => q.eq('localidad_id', loc).order('fecha_emision', { ascending: false }).limit(5).then(ok), de = () => sb.from('facturas_venta').select(campos);
+        const qs = [leer(de().eq('no_interno', txt))];
+        if (num && Number(num) <= 2147483647) qs.push(leer(de().eq('numero', Number(num))));
+        if (num && !conF) qs.push(leer(de().eq('numero_dte', num)));
+        if (dte) qs.push(leer(de().eq('serie', dte[1]).eq('numero_dte', dte[2])));
+        if (aut) qs.push(leer(de().eq('autorizacion', txt)));
+        const [r, ult] = await Promise.all([Promise.all(qs).then((y) => y.flat()), leer(de().gt('numero', 0).neq('estado', 'ANULADA'))]);
+        if (n !== busca || loc !== ctx.sel.loc || !T) return;
+        const local = (z) => new Date(z).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }), x = r.find((y) => y.estado !== 'ANULADA'), u = ult[0], ultima = u ? ` La última registrada es la ${fel(u)}, del ${dia(local(u.fecha_emision))}.` : '';
+        if (x) return abrir(x.id, local(x.fecha_emision), { ...x, doc: [x.serie, x.numero_dte].filter(Boolean).join('-') });
+        if (r[0]) f.aviso = `La factura ${fel(r[0]) || txt} está anulada: ${[r[0].nombre, dia(local(r[0].fecha_emision)), r[0].motivo_anulacion].filter(Boolean).join(', ')}. Las facturas anuladas no tienen ganancia.${ultima}`;
+        else if (num || dte || aut) f.aviso = `La factura ${txt} no está registrada en ${empresa()}.${ultima}`;
+      } catch (e) { f.aviso = window.UI.traducirError(e); }
+      f.antes = null; return listo(vuelve);
     }
     function recalcular() { OT = costosOT(ots, mesesOT); Q = porcentajes(gastos, P); todas = calcular(lineas, P, Q, OT.filas); filtrar(); }
     const nomCli = (x) => `${x.cliente || 'Sin nombre'}${x.cliente_codigo ? ` — ${x.cliente_codigo}` : ''}`;
@@ -154,7 +188,7 @@
       const por = (ys, t, exacto, parte) => { if (!n(t)) return ys; const e = ys.filter((x) => exacto(x).some((v) => n(v) === n(t))); return e.length ? e : ys.filter((x) => parte(x).some((v) => n(v).includes(n(t)))); };
       xs = por(todas, f.cliente, (x) => [nomCli(x), x.cliente_codigo], (x) => [nomCli(x)]);
       xs = por(xs, f.producto, (x) => [nomPro(x), x.codigo], (x) => [nomPro(x), x.descripcion]);
-      xs = por(xs, f.factura.replace(/^\s*FEL[\s-]*/i, ''), (x) => [x.numero, x.doc], (x) => [x.doc]);
+      xs = f.facId ? xs.filter((x) => x.factura_id === f.facId) : f.aviso ? [] : por(xs, f.factura, (x) => [x.doc], (x) => [x.doc, fel(x)]);
       T = totales(xs, P);
     }
     function pintarFiltros() {
@@ -163,9 +197,9 @@
         <label class="campo"><span>Al</span><input type="date" name="fecha" value="${f.fecha}"></label>
         <label class="campo cx-prov gn-f"><span>Cliente</span><input name="cliente" list="gn-cli" value="${esc(f.cliente)}" placeholder="Todos los clientes" autocomplete="off"></label>
         <label class="campo cx-prov gn-f"><span>Producto o servicio</span><input name="producto" list="gn-pro" value="${esc(f.producto)}" placeholder="Todos los productos" autocomplete="off"></label>
-        <label class="campo gn-fac"><span>Factura</span><input name="factura" value="${esc(f.factura)}" placeholder="Todas" autocomplete="off"></label>
+        <label class="campo gn-fac"><span>Factura</span><input name="factura" list="gn-facs" value="${esc(f.factura)}" placeholder="Todas" title="Número FEL, serie o número de DTE" autocomplete="off"></label>
         <label class="campo"><span>Gastos de la empresa</span><select name="base">${[['ANIO', 'Año, meses completos'], ['PERIODO', 'Mismo período']].map(([k, t]) => `<option value="${k}" ${f.base === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <datalist id="gn-cli">${op(todas.map(nomCli))}</datalist><datalist id="gn-pro">${op(todas.map(nomPro))}</datalist>`,
+        <datalist id="gn-cli">${op(todas.map(nomCli))}</datalist><datalist id="gn-pro">${op(todas.map(nomPro))}</datalist><datalist id="gn-facs">${[...new Map(todas.map((x) => [x.factura_id, x])).values()].sort((a, b) => b.numero - a.numero).map((x) => `<option value="${esc(`${fel(x) || x.doc} — ${x.cliente || ''}`)}"></option>`).join('')}</datalist>`,
         `<button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
          <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
     }
@@ -174,9 +208,9 @@
     const col = (titulo, tipo = 'texto', ancho = 14) => ({ titulo, tipo, ancho });
     const dLineas = (titulo, ys, campo, nombre) => () => {
       const con = campo && campo !== 'neto';
-      return { titulo, sub: empresa(), columnas: [D.col('Fecha'), D.col('Factura'), D.col('Cliente'), D.col('Descripción'), D.col('Clase'), D.col('Venta sin IVA', 'monto'), ...(con ? [D.col(nombre, 'monto')] : [])],
-        filas: ys.map((x) => ({ valores: [dia(x.fecha), x.doc, x.cliente || '', x.descripcion || '', NOMBRE[x.clase], x.neto, ...(con ? [r2(x[campo])] : [])], det: D.doc.venta(x.factura_id) })),
-        total: [`Total (${ys.length})`, '', '', '', '', suma(ys, 'neto'), ...(con ? [suma(ys, campo)] : [])] };
+      return { titulo, sub: empresa(), columnas: [D.col('FEL'), D.col('Fecha'), D.col('Factura'), D.col('Cliente'), D.col('Descripción'), D.col('Clase'), D.col('Venta sin IVA', 'monto'), ...(con ? [D.col(nombre, 'monto')] : [])],
+        filas: ys.map((x) => ({ valores: [fel(x), dia(x.fecha), x.doc, x.cliente || '', x.descripcion || '', NOMBRE[x.clase], x.neto, ...(con ? [r2(x[campo])] : [])], det: D.doc.venta(x.factura_id) })),
+        total: [`Total (${ys.length})`, '', '', '', '', '', suma(ys, 'neto'), ...(con ? [suma(ys, campo)] : [])] };
     };
     const dCuentas = (titulo, clave, G, per) => () => { const ys = G.filter((x) => esCuenta(x.codigo, P.cuentas[clave])); return { titulo, sub: `${empresa()} · ${periodo(per)}`, vacio: 'No hay saldos en las cuentas de este grupo.', columnas: [D.col('Cuenta'), D.col('Nombre'), D.col('Saldo', 'monto')], filas: ys.map((x) => ({ valores: [x.codigo, x.nombre, Number(x.saldo)] })), total: ['Total', '', suma(ys, 'saldo')] }; };
     const parametros = () => [empresa(), `Del ${dia(f.desde)} al ${dia(f.fecha)}`, f.cliente ? `Cliente: ${f.cliente}` : 'Todos los clientes', ...(f.producto ? [`Producto: ${f.producto}`] : []), ...(f.factura ? [`Factura: ${f.factura}`] : []), `Gastos: ${periodo(base()).toLowerCase()}`, 'En quetzales'];
@@ -206,7 +240,11 @@
       if (sin.length) notas.push(`${sin.length} línea(s) por ${Qm(suma(sin, 'neto'))} sin IVA no tienen costo registrado${Number(P.costo_estimado) ? `: se les estimó ${pct(P.costo_estimado)} de la venta` : ': su ganancia sale más alta de lo real'}.`);
       if (ult.length) notas.push(`${ult.length} línea(s) usan el costo de su último ingreso al inventario, porque la venta no registró costo.`);
       notas.push('Es un estimado con promedios. La ganancia y el ISR reales se ven en la hoja Empresa.');
-      return { hoja: 'Ganancia', titulo: 'Ganancia neta por venta', parametros: parametros(), filas, notas, columnas: [col('Paso', 'texto', 34), ...CLASES.map(([, t]) => col(t, 'monto', 15)), col('Total', 'monto', 16), col('Cómo se calcula', 'texto', 74)] };
+      const h = { hoja: 'Ganancia', titulo: 'Ganancia neta por venta', parametros: parametros(), filas, notas, columnas: [col('Paso', 'texto', 34), ...CLASES.map(([, t]) => col(t, 'monto', 15)), col('Total', 'monto', 16), col('Cómo se calcula', 'texto', 74)] };
+      const x = abierta(); if (!x) return h;
+      // Una sola factura: solo las clases que vendió, como en el archivo de cálculo por factura.
+      const van = CLASES.map(([, t], i) => (T.clases[i].total ? i + 1 : 0)).filter(Boolean), deja = [0, ...(van.length > 1 ? van : []), CLASES.length + 1, CLASES.length + 2], solo = (v) => v && deja.map((i) => v[i]);
+      return { ...h, titulo: `Ganancia de la factura ${f.factura}`, columnas: solo(h.columnas), filas: filas.map((r) => ({ ...r, valores: solo(r.valores), dets: solo(r.dets) })) };
     }
     function hEscenarios() {
       const sinTec = r2(T.antes + T.tec), parte = Number(P.parte_tecnica), tec100 = parte ? T.tec / (parte / 100) : suma(xs.filter((x) => x.clase === 'SERVICIO'), 'neto') * Q.tec100;
@@ -224,9 +262,9 @@
           filas: [...g.map((a) => ({ valores: [a.t, a.xs.length, a.neto, a.bruta, a.antes, razon(a.antes, a.neto)], det: dLineas(a.t, a.xs, 'antes', 'Antes de ISR'), alerta: a.antes < 0 })), { valores: [`Total (${g.length})`, xs.length, T.neto, T.bruta, T.antes, razon(T.antes, T.neto)], tipo: 'total' }] };
       }
       const montos = completo ? CAMPOS : ['neto', 'costoD', 'antes'], val = (x, k) => (k === 'costoD' ? r2(x.costo + x.bono + x.comision + x.viaje) : x[k]);
-      const textos = (x) => [...(completo ? [dia(x.fecha), x.doc, x.cliente || ''] : []), `${x.descripcion || ''}${x.sinCosto ? ' · SIN COSTO' : x.origen_costo === 'ULTIMO' ? ' · último costo' : ''}`, NOMBRE[x.clase]];
-      return { hoja: 'Detalle por línea', titulo: 'Detalle por línea', parametros: parametros(), columnas: [...(completo ? [col('Fecha', 'texto', 12), col('Factura', 'texto', 22), col('Cliente', 'texto', 38)] : []), col('Descripción', 'texto', completo ? 52 : 40), col('Clase', 'texto', 12), ...montos.map((k) => col(TIT[k], 'monto', 14))],
-        filas: [...xs.map((x) => ({ valores: [...textos(x), ...montos.map((k) => r2(val(x, k)))], det: D.doc.venta(x.factura_id), alerta: x.sinCosto })), { valores: [`Total (${xs.length})`, ...Array(completo ? 4 : 1).fill(''), ...montos.map((k) => (k === 'costoD' ? r2(T.neto - T.bruta) : T[k]))], tipo: 'total' }] };
+      const textos = (x) => [...(completo ? [fel(x), dia(x.fecha), x.doc, x.cliente || ''] : []), `${x.descripcion || ''}${x.sinCosto ? ' · SIN COSTO' : x.origen_costo === 'ULTIMO' ? ' · último costo' : ''}`, NOMBRE[x.clase]];
+      return { hoja: 'Detalle por línea', titulo: 'Detalle por línea', parametros: parametros(), columnas: [...(completo ? [col('FEL', 'texto', 11), col('Fecha', 'texto', 12), col('Factura', 'texto', 22), col('Cliente', 'texto', 38)] : []), col('Descripción', 'texto', completo ? 52 : 40), col('Clase', 'texto', 12), ...montos.map((k) => col(TIT[k], 'monto', 14))],
+        filas: [...xs.map((x) => ({ valores: [...textos(x), ...montos.map((k) => r2(val(x, k)))], det: D.doc.venta(x.factura_id), alerta: x.sinCosto })), { valores: [`Total (${xs.length})`, ...Array(completo ? 5 : 1).fill(''), ...montos.map((k) => (k === 'costoD' ? r2(T.neto - T.bruta) : T[k]))], tipo: 'total' }] };
     }
     function hImpuestos() {
       const cred = r2(T.costo * P.iva / 100), iso = r2(T.neto * P.iso / 100);
@@ -326,13 +364,14 @@
       if (f.tab === 'ot') return formOT();
       if (f.tab === 'reglas') return tabla(hReglas(), '', false);
       if (f.tab === 'empresa') return tabla(hEmpresa(), '', false);
+      if (!xs.length && f.aviso) return `<p class="vacio">${esc(f.aviso)}</p><button type="button" class="boton secundario-sm gn-abrir" data-accion="todas"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ver todas las facturas</button>`;
       if (!xs.length) return '<p class="vacio">No hay ventas con esos datos. Revisa las fechas, el cliente, el producto o la factura.</p>';
       if (f.tab === 'impuestos') return tabla(hImpuestos(), '', false);
       if (f.tab === 'pendientes') return tabla(hPendientes(), '', false);
       if (f.tab === 'graficas') return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Gráfica">${GRAFS.map(([t, ic], k) => `<button type="button" data-graf="${k}" class="${f.graf === k ? 'activa' : ''}" aria-pressed="${f.graf === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div><div data-gr-aqui></div></div>
         <div class="gn-graf">${graficas()[f.graf] || '<p class="vacio">No hay ganancia para graficar con los filtros elegidos.</p>'}</div>`;
       return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Partes de la ganancia">${SUBS.map(([k, t, ic]) => `<button type="button" data-sub="${k}" class="${f.sub === k ? 'activa' : ''}" aria-pressed="${f.sub === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>${f.sub === 'DETALLE' ? barraDetalle() : ''}</div>
-        ${f.sub === 'DETALLE' ? panelDetalle() : f.sub === 'ESCENARIOS' ? panelEscenarios() : tabla(hGanancia(), 'gn-pasos', false)}`;
+        ${f.sub === 'DETALLE' ? panelDetalle() : f.sub === 'ESCENARIOS' ? panelEscenarios() : abierta() ? panelFactura() : tabla(hGanancia(), 'gn-pasos', false)}`;
     }
     // ---------- Ganancia: paletas Resumen, Detalle y Escenarios ----------
     const GRAFS = [['En qué se va la venta', 'ti-chart-bar'], ['Clientes', 'ti-users'], ['Productos y servicios', 'ti-package']];
@@ -359,11 +398,11 @@
     const margenBarra = (a, n) => { const p = n ? (a / n) * 100 : 0; return `<span class="gn-margen"><em>${n ? pct(p, 1) : '—'}</em><i class="${p < 0 ? 'gn-rojo' : ''}" style="--p:${Math.min(100, Math.abs(p)).toFixed(1)}%"></i></span>`; };
     function pintarLista() {
       const caja = ctx.pDet.querySelector('.gn-lista'); if (!caja) return;
-      const linea = f.ver === 'LINEA', paginas = Math.max(1, Math.ceil(lista.length / porPagina)); f.pag = Math.min(Math.max(0, f.pag), paginas - 1);
+      const linea = f.ver === 'LINEA', fac = f.ver === 'FACTURA', cg = linea ? 'gn-lin' : fac ? 'gn-facs' : '', paginas = Math.max(1, Math.ceil(lista.length / porPagina)); f.pag = Math.min(Math.max(0, f.pag), paginas - 1);
       const ver = lista.slice(f.pag * porPagina, (f.pag + 1) * porPagina); if (!ver.some((r) => r.k === f.sel)) f.sel = ver[0]?.k ?? null;
       const cel = (t, v, cls = '') => `<span class="gn-c ${cls}" data-t="${t}">${v}</span>`;
-      caja.innerHTML = `<div class="gn-r gn-cab ${linea ? 'gn-lin' : ''}"><span>${linea ? 'Descripción' : VER[f.ver][0]}</span>${linea ? '<span>Clase</span><span class="gn-ocu">Cliente</span>' : '<span class="n">Líneas</span>'}<span class="n">Sin IVA</span><span class="n">Costo y comisión</span><span class="n">Margen</span><span class="n">Antes de ISR</span></div>${ver.map((r) => { const x = r.xs[0];
-        return `<button type="button" class="gn-r ${linea ? 'gn-lin' : ''} ${r.k === f.sel ? 'activa' : ''}" data-ren="${esc(r.k)}" aria-pressed="${r.k === f.sel}"><span class="gn-tx sin-ajuste" title="${esc(r.t)}">${esc(r.t)}</span>${linea ? `<span><u class="gn-chip" style="--f:var(--${TONO[x.clase]}-f);--t:var(--${TONO[x.clase]}-t)">${NOMBRE[x.clase]}</u></span><span class="gn-tx gn-ocu sin-ajuste" title="${esc(x.cliente || '')}">${esc(x.cliente || '')}</span>` : cel('Líneas', r.xs.length, 'n')}${cel('Sin IVA', fmt.monto(r.neto), 'n')}${cel('Costo y comisión', fmt.monto(r2(r.neto - r.bruta)), 'n')}${margenBarra(r.antes, r.neto)}${cel('Antes de ISR', fmt.monto(r2(r.antes)), `n gn-fin${signo(r2(r.antes))}`)}</button>`; }).join('')}${ver.length ? '' : '<p class="vacio">No hay ventas de esta clase con los filtros elegidos.</p>'}`;
+      caja.innerHTML = `<div class="gn-r gn-cab ${cg}">${fac ? '<span>FEL</span>' : ''}<span>${linea ? 'Descripción' : VER[f.ver][0]}</span>${linea ? '<span>Clase</span><span class="gn-ocu">Cliente</span>' : '<span class="n">Líneas</span>'}<span class="n">Sin IVA</span><span class="n">Costo y comisión</span><span class="n">Margen</span><span class="n">Antes de ISR</span></div>${ver.map((r) => { const x = r.xs[0];
+        return `<button type="button" class="gn-r ${cg} ${r.k === f.sel ? 'activa' : ''}" data-ren="${esc(r.k)}" aria-pressed="${r.k === f.sel}">${fac ? `<span class="gn-fel">${fel(x) || '—'}</span>` : ''}<span class="gn-tx sin-ajuste" title="${esc(r.t)}">${esc(r.t)}</span>${linea ? `<span><u class="gn-chip" style="--f:var(--${TONO[x.clase]}-f);--t:var(--${TONO[x.clase]}-t)">${NOMBRE[x.clase]}</u></span><span class="gn-tx gn-ocu sin-ajuste" title="${esc(x.cliente || '')}">${esc(x.cliente || '')}</span>` : cel('Líneas', r.xs.length, 'n')}${cel('Sin IVA', fmt.monto(r.neto), 'n')}${cel('Costo y comisión', fmt.monto(r2(r.neto - r.bruta)), 'n')}${margenBarra(r.antes, r.neto)}${cel('Antes de ISR', fmt.monto(r2(r.antes)), `n gn-fin${signo(r2(r.antes))}`)}</button>`; }).join('')}${ver.length ? '' : '<p class="vacio">No hay ventas de esta clase con los filtros elegidos.</p>'}`;
       const b = (p, ic, t, no) => `<button type="button" class="boton secundario-sm" data-pag="${p}" aria-label="${t}" title="${t}" ${no ? 'disabled' : ''}><i class="ti ${ic}" aria-hidden="true"></i></button>`;
       ctx.pDet.querySelector('.gn-pag').innerHTML = `<span>${lista.length ? `${(f.pag * porPagina + 1).toLocaleString('es-GT')} a ${Math.min(lista.length, (f.pag + 1) * porPagina).toLocaleString('es-GT')} de ${lista.length.toLocaleString('es-GT')}` : ''}</span><b>Total antes de ISR: ${Qm(f.clase ? T.clases[CLASES.findIndex(([k]) => k === f.clase)].antes : T.antes)}</b><span class="gn-pag-b">${b(0, 'ti-chevrons-left', 'Primera página', !f.pag)}${b(f.pag - 1, 'ti-chevron-left', 'Página anterior', !f.pag)}<em>${(f.pag + 1).toLocaleString('es-GT')} / ${paginas.toLocaleString('es-GT')}</em>${b(f.pag + 1, 'ti-chevron-right', 'Página siguiente', f.pag >= paginas - 1)}${b(paginas - 1, 'ti-chevrons-right', 'Última página', f.pag >= paginas - 1)}</span>`;
       pintarFicha();
@@ -375,15 +414,23 @@
       const pasos = [['Venta sin IVA', S('neto'), 1], ['Costo de lo vendido', -S('costo')], ['Bonificación de ventas', -S('bono')], ['Comisión del técnico', -S('comision')], ['Combustible y viáticos', -S('viaje')], ['Ganancia bruta', S('bruta'), 1], ['Administración', -S('adm')], ['Gastos de ventas', -S('gv')], ['Banco e intereses', -S('ban')], ['Gasto fijo técnico', -S('tec')], ['Antes de ISR', r2(r.antes), 1]].filter(([, v, t]) => t || v);
       const dato = (t, v) => (v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : '');
       caja.innerHTML = `<h3>${esc(r.t)}</h3>
-        <dl>${linea ? `${dato('Factura', `${x.doc} · ${dia(x.fecha)}`)}${dato('Cliente', x.cliente)}` : dato('Líneas', String(r.xs.length))}</dl>
+        <dl>${linea ? `${dato('FEL', fel(x))}${dato('Factura', `${x.doc} · ${dia(x.fecha)}`)}${dato('Cliente', x.cliente)}` : `${f.ver === 'FACTURA' ? `${dato('FEL', fel(x))}${dato('Fecha', dia(x.fecha))}` : ''}${dato('Líneas', String(r.xs.length))}`}</dl>
         <div class="gn-cifra"><div><small>Antes de ISR</small><b class="${signo(r2(r.antes))}">${Qm(r2(r.antes))}</b></div>${margenBarra(r.antes, r.neto)}</div>
         <div class="gn-pasitos">${pasos.map(([t, v, tot]) => `<div class="${tot ? 'gn-tot' : ''}"><span>${t}</span><span class="n${tot ? signo(v) : ''}">${fmt.monto(v || 0)}</span></div>`).join('')}</div>
         ${sin ? `<p class="gn-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${linea ? 'Sin costo registrado: la ganancia sale más alta de lo real.' : `${sin} línea(s) sin costo registrado.`}</p>` : ''}
-        <button type="button" class="boton secundario-sm gn-abrir"${D.attr(linea ? D.doc.venta(x.factura_id) : dLineas(r.t, r.xs, 'antes', 'Antes de ISR'))}><i class="ti ti-external-link" aria-hidden="true"></i> ${linea ? 'Ver la factura' : 'Ver sus líneas'}</button>`;
+        <button type="button" class="boton secundario-sm gn-abrir"${D.attr(linea ? D.doc.venta(x.factura_id) : dLineas(r.t, r.xs, 'antes', 'Antes de ISR'))}><i class="ti ti-external-link" aria-hidden="true"></i> ${linea ? 'Ver la factura' : 'Ver sus líneas'}</button>${(linea || f.ver === 'FACTURA') && !f.facId ? `<button type="button" class="boton secundario-sm gn-calc-f" data-calcular="${esc(fel(x) || x.doc)}"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular esta factura</button>` : ''}`;
       // Una descripción muy larga reduce su letra hasta que toda la ficha quepa.
       const h = caja.querySelector('h3'), sobra = () => !natural() && caja.scrollHeight > caja.clientHeight + 1;
       caja.classList.remove('gn-junta'); if (sobra()) caja.classList.add('gn-junta');
       for (let px = 13; px >= 10 && sobra(); px -= 0.5) h.style.fontSize = `${px}px`;
+    }
+    function panelFactura() {
+      const x = abierta(), TOP = 12, ver = xs.length > TOP + 1 ? xs.slice(0, TOP) : xs, c = (y) => r2(y.costo + y.bono + y.comision + y.viaje), m = (v, k = '') => `<span class="n ${k}">${fmt.monto(v)}</span>`;
+      return `<div class="gn-fcab"><div><h3>Ganancia de la factura ${esc(f.factura)}</h3><p class="gn-nota">${esc([x.cliente, dia(x.fecha), x.doc === String(x.numero) ? "" : x.doc].filter(Boolean).join(' · '))}</p></div>
+          <span><button type="button" class="boton secundario-sm"${D.attr(D.doc.venta(x.factura_id))}><i class="ti ti-external-link" aria-hidden="true"></i> Ver la factura</button><button type="button" class="boton secundario-sm" data-accion="todas"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ver todas las facturas</button></span></div>
+        <div class="gn-fdos">${tabla(hGanancia(), 'gn-pasos', false)}
+          <section class="gn-flin"><h3>Detalle por línea</h3><div class="gn-caja${xs.length <= 6 ? " gn-amplia" : ""}"><div class="gn-r gn-cab gn-fl"><span>Línea</span><span>Clase</span><span class="n">Con IVA</span><span class="n">IVA</span><span class="n">Sin IVA</span><span class="n">Costo o comisión</span></div>${ver.map((y) => `<div class="gn-r gn-fl${y.sinCosto ? ' gn-alerta' : ''}"><span class="gn-tx sin-ajuste" title="${esc(y.descripcion || '')}">${esc(y.descripcion || 'Sin descripción')}</span><span><u class="gn-chip" style="--f:var(--${TONO[y.clase]}-f);--t:var(--${TONO[y.clase]}-t)">${NOMBRE[y.clase]}</u></span>${m(y.total)}${m(y.iva)}${m(y.neto)}${y.sinCosto && !y.costo ? '<span class="n">Sin costo</span>' : m(c(y))}</div>`).join('')}<div class="gn-r gn-fl gn-ftot"><span>Total (${xs.length})</span><span></span>${m(T.total)}${m(T.iva)}${m(T.neto)}${m(r2(T.neto - T.bruta))}</div></div>
+          ${ver.length < xs.length ? `<button type="button" class="boton secundario-sm gn-abrir" data-accion="ver-lineas"><i class="ti ti-list-details" aria-hidden="true"></i> Ver las ${xs.length} líneas</button>` : ''}</section></div>`;
     }
     function panelEscenarios() {
       if (!xs.some((x) => x.clase === 'SERVICIO')) return '<p class="vacio">Esta selección no tiene servicios: el gasto técnico no la cambia.</p>';
@@ -495,9 +542,10 @@
       const cambio = ctx.cambioOrgLoc(e); if (cambio === 'org' || cambio === 'loc') return cargarLocalidad();
       const n = e.target.name, v = e.target.value;
       if (e.target.closest('.bk-filtros')) {
-        if (n === 'desde' || n === 'fecha') { f[n] = v || f[n]; if (f.desde > f.fecha) f.desde = `${f.fecha.slice(0, 4)}-01-01`; f.mes = f.fecha.slice(0, 7); return consultar(); }
+        if (n === 'desde' || n === 'fecha') { f[n] = v || f[n]; f.antes = null; f.aviso = ''; if (f.desde > f.fecha) f.desde = `${f.fecha.slice(0, 4)}-01-01`; f.mes = f.fecha.slice(0, 7); return consultar(); }
         if (n === 'base') { f.base = v; return consultar(); }
-        if (['cliente', 'producto', 'factura'].includes(n)) { f[n] = v.trim(); f.pag = 0; f.sel = null; if (T) { filtrar(); pintar(); } }
+        if (n === 'factura') return T ? buscarFactura(v) : null;
+        if (['cliente', 'producto'].includes(n)) { f[n] = v.trim(); if (f.facId || f.aviso) { f.factura = f.aviso = ''; f.facId = null; } f.pag = 0; f.sel = null; if (T) { filtrar(); pintarFiltros(); pintar(); } }
         return;
       }
       if (n === 'orden') { f.orden = v; f.pag = 0; f.sel = null; lista = renglones(); return pintarLista(); }
@@ -516,9 +564,12 @@
         f.sel = b.dataset.ren; ctx.pDet.querySelectorAll('[data-ren]').forEach((x) => { const si = x === b; x.classList.toggle('activa', si); x.setAttribute('aria-pressed', si); });
         pintarFicha(); if (natural()) ctx.pDet.querySelector('.gn-ficha').scrollIntoView({ block: 'center' }); return;
       }
+      if (b?.dataset.calcular) return buscarFactura(b.dataset.calcular);
       const o = e.target.closest('[data-ot]')?.dataset.ot; if (o) { otSel = Number(o); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'pdf') return exportar('PDF'); if (a === 'excel') return exportar('EXCEL');
+      if (a === 'todas') return buscarFactura('');
+      if (a === 'ver-lineas') { f.sub = 'DETALLE'; f.ver = 'LINEA'; return pintar(); }
       if (a === 'ot-nueva') { otSel = null; return pintar(); }
       if (a === 'usar-parte') return guardarParametros({ ...P, parte_tecnica: resumenOT().parte }, 'Parte del gasto técnico actualizada');
       if (a === 'ot-quitar' && window.confirm('¿Quitar esta OT del registro?') && await guardar(sb.from('ganancia_ot').delete().eq('id', otSel).select('id'), 'OT quitada')) { otSel = null; await recargarOT(); }
