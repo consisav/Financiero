@@ -76,7 +76,8 @@
     formulario({
       titulo: 'Llamar por WhatsApp', boton: 'Abrir WhatsApp', extra: DOS,
       alAbrir: (f) => {
-        P.alAbrir(f); directa(f, loc, () => {
+        P.alAbrir(f); if (d.usuario) { const E = f.elements; E.para.value = 'U'; E.para.onchange(); E.c.value = d.usuario; E.c.onchange(); }
+        directa(f, loc, () => {
           const v = { c: f.elements.c.value, tel: f.elements.tel.value.trim() }; if (!v.c) throw new Error('Elige a quién llamar.');
           if (f.elements.para.value === 'U') { const k = P.del(v); return { destino: { perfil: v.c, telefono: k.telefono }, nombre: k.nombre }; } const k = de('contactos', v.c); return { destino: { contacto: k.id, trato: P.trato(k)?.id || null }, nombre: k.nombre };
         });
