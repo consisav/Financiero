@@ -1,3 +1,8 @@
+-- Ya aplicado el 713, este script regresaría una versión anterior: no se ejecuta.
+do $$ begin
+  if to_regprocedure('public.corp_suc_partes(bigint[],bigint[])') is not null then raise exception 'No hace falta: el script 713 ya está aplicado y reemplaza a este.'; end if;
+end $$;
+
 -- 709 · Integración corporativa por sucursal
 --   Los reportes corporativos se ven por toda la corporación, por un conjunto de empresas o por sucursal.
 --   p_unidades vacío: igual que antes, por empresa. Con valores: los negativos son sucursales (−id) y los positivos, lo de esa empresa que no indica sucursal.

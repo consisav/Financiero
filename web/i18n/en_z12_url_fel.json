@@ -1,0 +1,4 @@
+{
+ "Esa dirección no es la del web service del certificador: los documentos no llegarían. En COFIDI termina en /webservicefront/factwsfront.asmx": "That address is not the certifier's web service: documents would not arrive. In COFIDI it ends in /webservicefront/factwsfront.asmx",
+ "No se certificó la factura: La dirección de la conexión abre una página web y no el web service de COFIDI: el documento no llegó al certificador.{*}": "The invoice was not certified: the connection address opens a web page instead of the COFIDI web service, so the document did not reach the certifier. Fix the URL in Integraciones SAT › Conexión del certificador (it ends in factwsfront.asmx)."
+}

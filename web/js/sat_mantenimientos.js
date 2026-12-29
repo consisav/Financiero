@@ -288,6 +288,7 @@
       CAMPOS.forEach(([k]) => { const el = cont.querySelector(`[name=${k}]`); v[k] = el.value.trim() || null; });
       ['transaccion', 'dato_certificar', 'dato_anular', 'secreto'].forEach((k) => { if (!v[k]) v[k] = x[k] || ''; });
       if (v.activo && !v.url) return window.FIN.aviso('Para activar la conexión indica la URL del web service');
+      if (v.url && (!/^https?:[/]{2}/i.test(v.url) || /[/](invoice([/]|$)|login([/?.]|$))/i.test(v.url))) return alert('Esa dirección no es la del web service del certificador: los documentos no llegarían. En COFIDI termina en /webservicefront/factwsfront.asmx');
       const { error } = x.id ? await sb.from('sat_fel_conexiones').update(v).eq('id', x.id) : await sb.from('sat_fel_conexiones').insert(v);
       if (error) return window.FIN.aviso(window.UI.traducirError(error));
       window.FIN.aviso('Conexión guardada'); cargar();

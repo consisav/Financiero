@@ -1,6 +1,7 @@
 // Alcance de los estados financieros y libros (Contabilidad › Reportes y gráficas): la organización consolidada, la
-// empresa o una de sus sucursales. La sucursal de cada línea la da el servidor (conta_lineas_sucursal, script 710) con
-// la misma regla de la Integración corporativa: número de sucursal, centro de costo o documento de origen.
+// empresa o una de sus sucursales. La sucursal de cada línea la da el servidor (conta_lineas_sucursal, script 713) con
+// la misma regla de la Integración corporativa: número de sucursal, centro de costo o documento de origen;
+// las demás líneas de la partida siguen a su única sucursal o se reparten entre las que tenga.
 //   f.alcance: CONSOLIDADO | EMPRESA | SUCURSAL   ·   f.sucursal: id, TODAS o SIN (lo que no indica sucursal)
 (function () {
   const { esc } = window.UI;
@@ -36,8 +37,10 @@
   async function filtrar(ctx, f, lineas) {
     if (!porSuc(f)) return lineas; validar(ctx, f);
     const { data, error } = await ctx.sb.rpc('conta_lineas_sucursal', { p_locs: [ctx.sel.loc] }); if (error) throw error;
-    const una = !['TODAS', 'SIN'].includes(f.sucursal), ids = new Set(una ? data[f.sucursal] || [] : Object.values(data).flat());
-    return lineas.filter((l) => ids.has(l.id) === (f.sucursal !== 'SIN'));
+    const { partes = {}, ...enteras } = data, una = !['TODAS', 'SIN'].includes(f.sucursal), ids = new Set(una ? enteras[f.sucursal] || [] : Object.values(enteras).flat());
+    if (!una) return lineas.filter((l) => (ids.has(l.id) || l.id in partes) === (f.sucursal !== 'SIN'));
+    // De una línea repartida entre varias sucursales va solo lo que le toca a esta.
+    return lineas.flatMap((l) => { if (ids.has(l.id)) return [l]; const p = (partes[l.id] || []).find((x) => String(x[0]) === String(f.sucursal)); return p ? [{ ...l, debe: p[1], haber: p[2] }] : []; });
   }
   // Presupuesto: la sucursal sale del centro de costo del rubro o del presupuesto.
   async function filtrarPresupuesto(ctx, f, ps, lineas) {

@@ -1,0 +1,4 @@
+{
+ "Esa dirección no es la del web service del certificador: los documentos no llegarían. En COFIDI termina en /webservicefront/factwsfront.asmx": "Diese Adresse ist nicht der Webservice des Zertifizierers: Dokumente kämen nicht an. Bei COFIDI endet sie auf /webservicefront/factwsfront.asmx",
+ "No se certificó la factura: La dirección de la conexión abre una página web y no el web service de COFIDI: el documento no llegó al certificador.{*}": "Die Rechnung wurde nicht zertifiziert: Die Verbindungsadresse öffnet eine Webseite statt des COFIDI-Webservice, das Dokument kam nicht beim Zertifizierer an. URL in Integraciones SAT › Conexión del certificador korrigieren (endet auf factwsfront.asmx)."
+}
