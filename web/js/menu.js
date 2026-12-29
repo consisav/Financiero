@@ -1502,15 +1502,15 @@ window.MODULOS = [
   ];
 })();
 
-// Contabilidad › Integración Corporativa (corporativo_*.js, script 707).
+// Contabilidad › Integración Corporativa (corporativo_*.js, scripts 707 y 709).
 (function () {
   const m = window.MODULOS.find((x) => x.id === 'contabilidad');
   if (!m) return;
-  const p = (id, nombre, icono, descripcion, mas) => ({ id, nombre, icono, descripcion, ...mas }), g = m.grupos || window.GRUPOS, q = 'Todas las empresas del grupo o las que elijas.';
+  const p = (id, nombre, icono, descripcion, mas) => ({ id, nombre, icono, descripcion, ...mas }), g = m.grupos || window.GRUPOS, q = 'Por toda la corporación, por una o varias empresas o por sucursal.';
   m.grupos = [...g.filter((x) => x.id !== 'ayuda'), { id: 'corporativa', nombre: 'Integración Corporativa', icono: 'ti-buildings' }, ...g.filter((x) => x.id === 'ayuda')];
   m.subgrupos.corporativa = [
     { subgrupo: 'Análisis corporativo', icono: 'ti-chart-infographic', pantallas: [
-      p('ic-tablero', 'Tablero corporativo', 'ti-layout-dashboard', `Activo, patrimonio, ingresos y resultado del grupo, con gráficas, hallazgos y resumen por organización y por empresa. ${q}`, { destacado: true }),
+      p('ic-tablero', 'Tablero corporativo', 'ti-layout-dashboard', `Activo, patrimonio, ingresos y resultado del grupo, con gráficas, hallazgos, resumen por organización y detalle por empresa. ${q}`, { destacado: true }),
       p('ic-indicadores', 'Indicadores financieros', 'ti-gauge', `Liquidez, endeudamiento, márgenes y rentabilidad del grupo y de cada empresa contra su referencia. ${q}`)
     ] },
     { subgrupo: 'Estados financieros', icono: 'ti-report-money', pantallas: [
@@ -1523,7 +1523,7 @@ window.MODULOS = [
       p('ic-presupuesto', 'Presupuesto vs. ejecutado', 'ti-target-arrow', `Presupuesto del año contra lo ejecutado, por rubro y por empresa. Gráficas, PDF y Excel. ${q}`)
     ] },
     { subgrupo: 'Libros contables', icono: 'ti-books', pantallas: [
-      p('ic-diario', 'Libro diario', 'ti-notebook', `Partidas de las empresas en orden cronológico, detallado o resumido. Gráficas, PDF y Excel. ${q}`),
+      p('ic-diario', 'Libro diario', 'ti-notebook', `Partidas de las empresas en orden cronológico, resumido o detallado. Gráficas, PDF y Excel. ${q}`),
       p('ic-mayor-general', 'Diario mayor general', 'ti-books', `Movimiento de cada mes centralizado por cuenta, con saldo anterior y saldo final. Gráficas, PDF y Excel. ${q}`),
       p('ic-mayor', 'Libro mayor', 'ti-book-2', `Saldo inicial, movimientos y saldo final de una cuenta o de todas, resumido o detallado. Gráficas, PDF y Excel. ${q}`),
       p('ic-balanza', 'Balanza de comprobación', 'ti-scale', `Saldos iniciales, movimientos y saldos finales deudores y acreedores. Gráficas, PDF y Excel. ${q}`),

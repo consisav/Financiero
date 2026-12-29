@@ -156,7 +156,7 @@
     });
     cont.addEventListener('input', (e) => d.escribir?.(e));
     cont.addEventListener('click', (e) => {
-      const tab = e.target.closest('[data-pestana]')?.dataset.pestana; if (tab) { p.f.tab = tab; return p.pintar(); }
+      const tab = e.target.closest('[data-pestana]')?.dataset.pestana; if (tab) { p.f.tab = tab; if (d.cambiaTab?.(tab)) { p.pintarFiltros(); return p.cargar(); } return p.pintar(); }
       const b = e.target.closest('button');
       if (b?.dataset.avIr) { TT[b.dataset.avIr].pag = Number(b.dataset.a); return pintarTabla(b.dataset.avIr); }
       if (b?.dataset.accion === 'pdf') return exportar('PDF'); if (b?.dataset.accion === 'excel') return exportar('EXCEL');

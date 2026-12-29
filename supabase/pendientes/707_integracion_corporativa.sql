@@ -188,6 +188,17 @@ end $$;
 revoke all on function public.corp_presupuesto(bigint[], integer) from public, anon;
 grant execute on function public.corp_presupuesto(bigint[], integer) to authenticated;
 
+-- 8b) Si ya se aplicó el script 709 (por sucursal), sus versiones reemplazan a las de este script: se quitan las de aquí para que no haya dos.
+do $$ begin
+  if to_regprocedure('public.corp_saldos(bigint[],date,date,boolean,boolean,bigint[])') is not null then
+    drop function if exists public.corp_saldos(bigint[], date, date, boolean, boolean);
+    drop function if exists public.corp_centros(bigint[], date, date, boolean);
+    drop function if exists public.corp_diario(bigint[], date, date, boolean, bigint[], boolean, integer, integer);
+    drop function if exists public.corp_libro_iva(bigint[], date, date, text, boolean, boolean, integer, integer);
+    drop function if exists public.corp_presupuesto(bigint[], integer);
+  end if;
+end $$;
+
 -- 9) Menú: el grupo nuevo y sus pantallas, con los accesos de quien ya ve el Balance general.
 alter table public.opciones_sistema drop constraint if exists opciones_sistema_grupo_check;
 alter table public.opciones_sistema add constraint opciones_sistema_grupo_check check (grupo = any (array['catalogos', 'tickets', 'registros', 'mantenimientos', 'ahorros', 'servicios', 'procesos', 'consultas', 'reportes', 'propiedades', 'ayuda', 'bancos', 'cheques', 'cajas', 'corporativa']));
