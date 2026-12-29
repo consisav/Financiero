@@ -8,6 +8,7 @@
   const { montar, fmt } = window.BANCOS;
   window.PANTALLAS = window.PANTALLAS || {};
   const C = () => window.CONTA;
+  const A = () => window.ALCANCE_CONTA;
   const MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const q = (n) => `Q ${fmt.monto(n)}`;
@@ -23,26 +24,30 @@
   // La fecha contable (l.dia) la pone window.CONTA.leer.
   function conDia(base) { return base; }
   const leer = async (ctx, op) => conDia(await C().leer(ctx, op));
+  // Con alcance (op.alcance del reporte): la organización, la empresa o una sucursal.
+  const leerAlcance = async (ctx, f, op) => { A().validar(ctx, f); const b = await leer(ctx, { ...op, locs: A().locs(ctx, f) }); b.lineas = await A().filtrar(ctx, f, b.lineas); return b; };
   const doc = () => window.DETALLE.doc;
   const docsPorId = async (hacer, ids) => { const m = new Map(); for (let i = 0; i < ids.length; i += 300) (await C().leerTodo(() => hacer().in('id', ids.slice(i, i + 300)).order('id'))).forEach((x) => m.set(x.id, x)); return m; };
 
   // Pantalla de reporte con filtros, KPIs, tabla, gráficas y exportación.
   function reporte(cont, op) {
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep cr-conta', grupo: op.grupo });
-    const f = { ...op.f(), graficas: true };
+    const f = { ...(op.alcance ? { alcance: 'EMPRESA', sucursal: 'TODAS' } : {}), ...op.f(), graficas: true };
     let cfg = null, datos = null, cargado = '';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
-      ctx.filtros(`${op.filtros(f, ctx, datos)}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>`, C().botonesExp);
+      if (op.alcance) try { await A().preparar(ctx); } catch (e) { return C().falta(ctx, e); }
+      pintarFiltros();
       await consultar();
     }
+    const pintarFiltros = () => ctx.filtros(`${op.alcance ? A().filtro(ctx, f) : ''}${op.filtros(f, ctx, datos)}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>`, C().botonesExp);
     async function consultar(forzar = false) {
-      const clave = op.clave(f, ctx);
+      const clave = `${op.alcance ? `${A().clave(ctx, f)}|` : ''}${op.clave(f, ctx)}`;
       if (forzar || clave !== cargado) {
         ctx.pDet.innerHTML = `<p class="vacio">${op.leyendo || 'Leyendo la contabilidad…'}</p>`;
-        try { datos = await op.leer(ctx, f); cargado = clave; } catch (e) { return C().falta(ctx, e); }
-        if (op.refiltrar) ctx.filtros(`${op.filtros(f, ctx, datos)}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>`, C().botonesExp);
+        try { datos = await op.leer(ctx, f); cargado = clave; } catch (e) { cfg = null; cargado = ''; return C().falta(ctx, e); }
+        if (op.refiltrar) pintarFiltros();
       }
       try { cfg = op.construir(ctx, f, datos); } catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; return; }
       cfg = { orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: op.titulo.slice(0, 30), archivo: op.archivo(f), titulo: op.titulo, ...cfg };
@@ -51,11 +56,12 @@
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     cont.addEventListener('change', (e) => {
-      const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { datos = null; return cargar(); }
+      const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') { datos = null; f.sucursal = 'TODAS'; return cargar(); }
       const n = e.target.name; if (!n) return;
       if (n === 'graficas') { f.graficas = e.target.checked; return consultar(); }
       f[n] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? (Number(e.target.value) || f[n]) : e.target.value;
       if (op.alCambiar) op.alCambiar(f, n);
+      if (op.alcance && ['alcance', 'sucursal'].includes(n)) pintarFiltros();
       consultar();
     });
     cont.addEventListener('click', (e) => { const ex = e.target.closest('[data-exp]'); if (ex) C().exportar(cfg, ex.dataset.exp, f.graficas); });
@@ -262,13 +268,13 @@
     return out;
   }
   const enLista = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);
-  window.PANTALLAS['estados-comparativos'] = (cont) => reporte(cont, { titulo: 'Estados financieros comparativos', icono: 'ti-arrows-diff', grupo: 'Contabilidad · Reportes',
+  window.PANTALLAS['estados-comparativos'] = (cont) => reporte(cont, { alcance: true, titulo: 'Estados financieros comparativos', icono: 'ti-arrows-diff', grupo: 'Contabilidad · Reportes',
       ayuda: 'Balance general o estado de resultados con una columna por año, desde el período actual hasta la fecha de comparación (hasta 10 años), y su variación. El estado de resultados va del 1 de enero a cada fecha, sin la partida de cierre.',
-      f: () => { const h = fmt.hoy(); return { estado: 'BALANCE', a: h, b: `${Number(h.slice(0, 4)) - 1}${h.slice(4).replace('-02-29', '-02-28')}`, nivel: 3, alcance: 'EMPRESA' }; },
-      filtros: (f) => `${selector('estado', 'Estado', [['BALANCE', 'Balance general'], ['RESULTADOS', 'Estado de resultados']], f.estado)}${selector('alcance', 'Alcance', [['EMPRESA', 'Empresa'], ['CONSOLIDADO', 'Consolidado organización']], f.alcance)}${fecha('a', 'Período actual al', f.a)}${fecha('b', 'Comparar con', f.b)}${selector('nivel', 'Nivel', [1, 2, 3, 4, 5].map((n) => [n, n]), f.nivel)}`,
+      f: () => { const h = fmt.hoy(); return { estado: 'BALANCE', a: h, b: `${Number(h.slice(0, 4)) - 1}${h.slice(4).replace('-02-29', '-02-28')}`, nivel: 3 }; },
+      filtros: (f) => `${selector('estado', 'Estado', [['BALANCE', 'Balance general'], ['RESULTADOS', 'Estado de resultados']], f.estado)}${fecha('a', 'Período actual al', f.a)}${fecha('b', 'Comparar con', f.b)}${selector('nivel', 'Nivel', [1, 2, 3, 4, 5].map((n) => [n, n]), f.nivel)}`,
       alCambiar: (f, n) => { if (n === 'nivel') f.nivel = Number(f.nivel); },
-      clave: (f, ctx) => `${ctx.sel.loc}|${f.alcance}|${f.a > f.b ? f.a : f.b}`,
-      leer: (ctx, f) => leer(ctx, { locs: f.alcance === 'CONSOLIDADO' ? ctx.localidades.filter((l) => l.organizacion_id === ctx.sel.org).map((l) => l.id) : [ctx.sel.loc], hasta: f.a > f.b ? f.a : f.b }),
+      clave: (f) => `${f.a > f.b ? f.a : f.b}`,
+      leer: (ctx, f) => leerAlcance(ctx, f, { hasta: f.a > f.b ? f.a : f.b }),
       construir: (ctx, f, base) => {
         if (!f.a || !f.b) throw new Error('Indica las dos fechas.');
         const fs = fechasComparadas(f.a, f.b), n = fs.length, varios = n > 2, entre = varios && n <= 5, ult = n - 1, nivel = Number(f.nivel), filas = [], anio = (x) => x.slice(0, 4);
@@ -301,7 +307,7 @@
           const dAct = sumaK('Activo', partes.filter((x) => x.activo));
           const mal = fs.map((x, k) => [x, r2(act[k] - pp[k])]).filter(([, d]) => Math.abs(d) >= 0.01);
           kpis = [...(varios ? fs.slice(0, 5).map((x, k) => [`Activo ${anio(x)}`, q(act[k]), '', dAct(k)]) : [['Activo actual', q(act[0]), '', dAct(0)], ['Activo anterior', q(act[ult]), '', dAct(ult)]]), [varios ? `Variación ${anio(fs[0])} / ${anio(fs[ult])}` : 'Variación', q(act[0] - act[ult]), act[0] >= act[ult] ? 'ec-fin' : 'ec-alerta', detFs('Variación del activo', act, dAct)],
-            ['Cuadre', !mal.length ? 'Cuadra' : mal.length === 1 ? `${anio(mal[0][0])}: dif. ${q(mal[0][1])}` : `Revisar ${enLista(mal.map(([x]) => anio(x)))}`, mal.length ? 'ec-alerta' : 'ec-fin']];
+            [mal.length && A().porSuc(f) ? 'Registrado fuera de la sucursal' : 'Cuadre', !mal.length ? 'Cuadra' : mal.length === 1 ? `${anio(mal[0][0])}: dif. ${q(mal[0][1])}` : `Revisar ${enLista(mal.map(([x]) => anio(x)))}`, mal.length ? (A().porSuc(f) ? '' : 'ec-alerta') : 'ec-fin']];
         } else {
           const ps = fs.map((al) => { const d0 = `${al.slice(0, 4)}-01-01`; return C().saldos(base, (l) => l.dia >= d0 && l.dia <= al && l.siglas !== 'PCR'); });
           const de = (cod, sg = 1) => ps.map((m) => { const x = m.get(cod); return x ? sg * (x.h - x.d) : 0; });
@@ -320,18 +326,18 @@
         const n1 = filas.filter((x) => x.tipo === 'total'), dias = fs.map(fmt.fechaDia), par = `${anio(fs[0])}/${anio(fs[ult])}`;
         // En la gráfica el año actual va en el tono más fuerte y los anteriores se aclaran.
         const tono = (k) => (varios ? `#${[[29, 95, 194], [176, 205, 244]].reduce((x, y) => x.map((v, z) => Math.round(v + ((y[z] - v) * k) / ult))).map((v) => v.toString(16).padStart(2, '0')).join('')}` : k ? G().COLORES.NARANJA : G().COLORES.AZUL);
-        return { titulo: f.estado === 'BALANCE' ? 'Balance general comparativo' : 'Estado de resultados comparativo', parametros: [f.alcance === 'CONSOLIDADO' ? 'Consolidado de la organización' : `Empresa: ${empresaDe(ctx)}`, varios ? `${f.estado === 'BALANCE' ? 'Al' : 'Del 01/01 al'} ${enLista(dias)}` : f.estado === 'BALANCE' ? `Al ${dias.join(' y al ')}` : `Del 01/01 al ${dias.join(' y del 01/01 al ')}`, `Nivel ${nivel}`],
+        return { titulo: f.estado === 'BALANCE' ? 'Balance general comparativo' : 'Estado de resultados comparativo', parametros: [A().texto(ctx, f), varios ? `${f.estado === 'BALANCE' ? 'Al' : 'Del 01/01 al'} ${enLista(dias)}` : f.estado === 'BALANCE' ? `Al ${dias.join(' y al ')}` : `Del 01/01 al ${dias.join(' y del 01/01 al ')}`, `Nivel ${nivel}`],
           kpis, filas, firmas: ['Representante legal', 'Contador general'],
           columnas: [col('Cuenta', 'texto', 13), col('Nombre de la cuenta', 'texto', 44), ...dias.map((x) => col(x, 'monto', 16)), ...(entre ? fs.slice(0, -1).map((x, k) => col(`% ${anio(x)}/${anio(fs[k + 1])}`, 'porcentaje', 12)) : []), col(varios ? `Variación Q ${par}` : 'Variación Q', 'monto', varios ? 18 : 15), col(varios ? `Var. % ${par}` : 'Var. %', 'porcentaje', varios ? 13 : 9)],
           graficas: [G().columnas('Totales comparados (Q)', n1.map((x) => String(x.valores[1]).trim().replace('TOTAL ', '').slice(0, 14)), fs.map((x, k) => ({ nombre: varios ? anio(x) : dias[k], color: tono(k), valores: n1.map((y) => Math.abs(y.valores[k + 2])) })), (x) => fmt.monto(x))] };
       }, archivo: (f) => `comparativo_${f.estado.toLowerCase()}_${f.a}_${f.b.slice(0, 4)}` });
 
   // ===================== Estado de cambios en el patrimonio =====================
-  window.PANTALLAS['estado-cambios-patrimonio'] = (cont) => reporte(cont, { titulo: 'Estado de cambios en el patrimonio', icono: 'ti-building-bank', grupo: 'Contabilidad · Reportes',
+  window.PANTALLAS['estado-cambios-patrimonio'] = (cont) => reporte(cont, { alcance: true, titulo: 'Estado de cambios en el patrimonio', icono: 'ti-building-bank', grupo: 'Contabilidad · Reportes',
     ayuda: 'Movimiento de cada cuenta del patrimonio en el período: saldo inicial, resultado del período, cierre de resultados, reserva legal y traslados, y otros movimientos (aportes, dividendos, ajustes).',
     f: () => { const h = fmt.hoy(); return { desde: `${h.slice(0, 4)}-01-01`, al: h }; },
     filtros: (f) => `${fecha('desde', 'Desde', f.desde)}${fecha('al', 'Al', f.al)}`,
-    clave: (f, ctx) => `${ctx.sel.loc}|${f.al}`, leer: (ctx, f) => leer(ctx, { locs: [ctx.sel.loc], hasta: f.al }),
+    clave: (f, ctx) => f.al, leer: (ctx, f) => leerAlcance(ctx, f, { hasta: f.al }),
     construir: (ctx, f, base) => {
       const cls = [...base.porCodigo.values()].filter((c) => c.nivel === 1 && esPatrimonio(c));
       const cols = [...base.porCodigo.values()].filter((c) => c.nivel === 2 && cls.some((k) => c.codigo.startsWith(k.codigo))).sort((a, b) => a.codigo.localeCompare(b.codigo));
@@ -350,19 +356,19 @@
       const fila = (t, o, tipo, det) => ({ valores: [t, ...keys.map((k) => r2(o[k])), r2(sum(keys.map((k) => o[k])))], tipo, det });
       const filas = [fila(`Saldo al ${fmt.fechaDia(f.desde)}`, ini0, 'subtotal', dIni), ...CATS.map((t, i) => fila(t, mov[i], undefined, dMov[i])).filter((r) => r.valores.slice(1).some((v) => Math.abs(v) >= 0.005)), fila(`Saldo al ${fmt.fechaDia(f.al)}`, finl, 'total', dFin)];
       const tot = sum(keys.map((k) => finl[k]));
-      return { parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.al)}`, 'Cifras en quetzales'],
+      return { parametros: [A().texto(ctx, f), `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.al)}`, 'Cifras en quetzales'],
         kpis: [['Patrimonio inicial', q(sum(keys.map((k) => ini0[k]))), '', dIni], ['Resultado del período', q(sum(keys.map((k) => mov[0][k]))), sum(keys.map((k) => mov[0][k])) >= 0 ? 'ec-fin' : 'ec-alerta', dMov[0]], ['Otros movimientos', q(sum(keys.map((k) => mov[3][k]))), '', dMov[3]], ['Patrimonio final', q(tot), 'ec-fin', dFin]],
         columnas: [col('Concepto', 'texto', 34), ...cols.map((c) => col(c.nombre.slice(0, 22), 'monto', 15)), col('Resultado no cerrado', 'monto', 15), col('Total patrimonio', 'monto', 16)], filas, firmas: ['Representante legal', 'Contador general'],
         graficas: [G().barras('Patrimonio final por componente (Q)', [...cols.map((c) => ({ etiqueta: c.nombre, valor: Math.abs(finl[c.codigo]), texto: q(finl[c.codigo]) })), { etiqueta: 'Resultado no cerrado', valor: Math.abs(finl.E), texto: q(finl.E) }].filter((x) => x.valor >= 0.005), G().COLORES.VERDE)] };
     }, archivo: (f) => `cambios_patrimonio_${f.al}` });
 
   // ===================== Resultados por centro de costo =====================
-  window.PANTALLAS['resultados-centro-costo'] = (cont) => reporte(cont, { titulo: 'Resultados por centro de costo', icono: 'ti-hierarchy-2', grupo: 'Contabilidad · Reportes',
+  window.PANTALLAS['resultados-centro-costo'] = (cont) => reporte(cont, { alcance: true, titulo: 'Resultados por centro de costo', icono: 'ti-hierarchy-2', grupo: 'Contabilidad · Reportes',
     ayuda: 'Estado de resultados con una columna por centro de costo principal (las líneas sin centro van aparte). Sin la partida de cierre de resultados.',
     f: () => { const h = fmt.hoy(); return { desde: `${h.slice(0, 4)}-01-01`, al: h, nivel: 2 }; },
     filtros: (f) => `${fecha('desde', 'Desde', f.desde)}${fecha('al', 'Al', f.al)}${selector('nivel', 'Nivel', [1, 2, 3, 4, 5].map((n) => [n, n]), f.nivel)}`,
     clave: (f, ctx) => `${ctx.sel.loc}|${f.desde}|${f.al}`,
-    leer: async (ctx, f) => { const base = await leer(ctx, { locs: [ctx.sel.loc], hasta: f.al, desde: f.desde }); const { data: ce } = await ctx.sb.from('centros_costo').select('id, codigo, nombre, centro_mayor_id, nivel').eq('organizacion_id', ctx.sel.org); return { base, centros: new Map((ce || []).map((c) => [c.id, c])) }; },
+    leer: async (ctx, f) => { const base = await leerAlcance(ctx, f, { hasta: f.al, desde: f.desde }); const { data: ce } = await ctx.sb.from('centros_costo').select('id, codigo, nombre, centro_mayor_id, nivel').eq('organizacion_id', ctx.sel.org); return { base, centros: new Map((ce || []).map((c) => [c.id, c])) }; },
     construir: (ctx, f, D) => {
       const { base, centros } = D, nivel = Number(f.nivel);
       const raiz = (id) => { let c = centros.get(id); const seen = new Set(); while (c && c.centro_mayor_id && centros.get(c.centro_mayor_id) && !seen.has(c.id)) { seen.add(c.id); c = centros.get(c.centro_mayor_id); } return c; };
@@ -386,23 +392,24 @@
       filas.push({ valores: ['', 'UTILIDAD (PÉRDIDA) DEL PERÍODO', ...claves.map((k) => r2(res(porK.get(k)))), r2(res(tot))], tipo: 'total', det: porCentro('UTILIDAD (PÉRDIDA) DEL PERÍODO', claves.map((k) => res(porK.get(k))), detRes) });
       const idC = (l) => raiz(l.centro_id)?.id || 0;
       const detCentros = C().detTabla('Centros', ['Centro de costo', '$Resultado'], [...ks, ...otros].map((k) => ({ valores: [nom(k), r2(sum(ls.filter((l) => idC(l) === k).map((l) => num(l.haber) - num(l.debe))))], det: C().detCuentas(base, nom(k), (l) => enRes(l) && idC(l) === k, { sub: rango, nat: -1, raiz: true }) })), { sub: rango });
-      return { parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.al)}`, `Nivel ${nivel}`],
+      return { parametros: [A().texto(ctx, f), `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.al)}`, `Nivel ${nivel}`],
         kpis: [['Centros', ks.length + otros.length, '', ks.length ? detCentros : null], ['Resultado total', q(res(tot)), res(tot) >= 0 ? 'ec-fin' : 'ec-alerta', C().detCuentas(base, 'Resultado total', enRes, { sub: rango, nat: -1, raiz: true })], ['Sin centro', q(vol.has(0) ? res(porK.get('SIN')) : 0), '', vol.has(0) ? detRes('SIN') : null]],
         columnas: [col('Cuenta', 'texto', 12), col('Nombre', 'texto', 34), ...claves.map((k) => col(nom(k).slice(0, 18), 'monto', 14)), col('Total', 'monto', 15)], filas,
         graficas: [G().barras('Resultado por centro de costo (Q)', claves.map((k) => ({ etiqueta: nom(k), valor: Math.abs(res(porK.get(k))), texto: q(res(porK.get(k))) })))] };
     }, archivo: (f) => `resultados_centro_${f.al}` });
 
   // ===================== Libro de inventarios y balances =====================
-  window.PANTALLAS['libro-inventarios-balances'] = (cont) => reporte(cont, { titulo: 'Libro de inventarios y balances', icono: 'ti-book', grupo: 'Contabilidad · Reportes', refiltrar: true,
+  window.PANTALLAS['libro-inventarios-balances'] = (cont) => reporte(cont, { alcance: true, titulo: 'Libro de inventarios y balances', icono: 'ti-book', grupo: 'Contabilidad · Reportes', refiltrar: true,
     ayuda: 'Inventario de todas las cuentas de balance con su saldo al cierre y el resumen del estado de resultados del ejercicio, listo para transcribir o imprimir en las hojas autorizadas por la SAT (Código de Comercio, art. 368). El folio inicial se toma del libro autorizado.',
     f: () => ({ anio: Number(fmt.hoy().slice(0, 4)) - 1, folio: '' }),
     filtros: (f, ctx, D) => `<label class="campo cx-anio"><span>Ejercicio</span><input type="number" name="anio" min="2000" max="2999" value="${f.anio}"></label><label class="campo"><span>Folio inicial</span><input type="number" name="folio" min="1" value="${f.folio || D?.folio || 1}"></label>`,
     clave: (f, ctx) => `${ctx.sel.loc}|${f.anio}`,
-    leer: async (ctx, f) => { const al = `${f.anio}-12-31`; const [base, lb] = await Promise.all([leer(ctx, { locs: [ctx.sel.loc], hasta: al > fmt.hoy() ? fmt.hoy() : al }), ctx.sb.from('libros_autorizados').select('*').eq('localidad_id', ctx.sel.loc).eq('libro', 'INVENTARIOS Y BALANCES').eq('activo', true).limit(1)]); const l = lb.data?.[0]; return { base, libro: l, folio: l ? Math.max(l.folio_usado + 1, l.folio_inicial) : 1 }; },
+    leer: async (ctx, f) => { const al = `${f.anio}-12-31`; const [base, lb] = await Promise.all([leerAlcance(ctx, f, { hasta: al > fmt.hoy() ? fmt.hoy() : al }), ctx.sb.from('libros_autorizados').select('*').eq('localidad_id', ctx.sel.loc).eq('libro', 'INVENTARIOS Y BALANCES').eq('activo', true).limit(1)]); const l = lb.data?.[0]; return { base, libro: l, folio: l ? Math.max(l.folio_usado + 1, l.folio_inicial) : 1 }; },
     construir: (ctx, f, D) => {
       const { base } = D, al = `${f.anio}-12-31` > fmt.hoy() ? fmt.hoy() : `${f.anio}-12-31`;
       const b = balanceAl(base, al), filas = [];
       const clases = [...b.todo.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'B').sort((x, y) => x.codigo.localeCompare(y.codigo));
+      if (!clases.some(esPatrimonio)) { const c = [...base.porCodigo.values()].find((x) => x.nivel === 1 && x.reporte === 'B' && esPatrimonio(x)); if (c) clases.push(c); }
       filas.push({ valores: ['INVENTARIO DE CUENTAS DE BALANCE'], tipo: 'grupo', combinar: true });
       let act = 0, pp = 0;
       const ini0 = `${f.anio}-01-01`, sub = `Al ${fmt.fechaDia(al)}`, partes = [], esE = (l) => base.porCodigo.get(l.c.codigo)?.reporte === 'E';
@@ -428,8 +435,8 @@
       filas.push({ valores: ['UTILIDAD (PÉRDIDA) NETA DEL EJERCICIO', ''], tipo: 'total', _n: 1, _v: r2(r), det: dR });
       const colsEsc = C().escalonar(filas);
       const folio = Number(f.folio) || D.folio;
-      return { parametros: [`Empresa: ${empresaDe(ctx)}`, `Al ${fmt.fechaDia(al)}`, D.libro ? `Libro autorizado: resolución ${D.libro.resolucion || '—'} · folio inicial ${folio}` : `Folio inicial ${folio} (registra el libro en Catálogos › Libros autorizados SAT)`],
-        kpis: [['Activo', q(act), '', C().detSuma('Activo', partes.filter((x) => x.activo), sub)], ['Pasivo + patrimonio', q(pp), '', dPp], ['Cuadre', Math.abs(act - pp) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(act - pp)}`, Math.abs(act - pp) < 0.01 ? 'ec-fin' : 'ec-alerta'], [`Resultado ${f.anio}`, q(r), r >= 0 ? 'ec-fin' : 'ec-alerta', dR]],
+      return { parametros: [A().texto(ctx, f), `Al ${fmt.fechaDia(al)}`, D.libro ? `Libro autorizado: resolución ${D.libro.resolucion || '—'} · folio inicial ${folio}` : `Folio inicial ${folio} (registra el libro en Catálogos › Libros autorizados SAT)`],
+        kpis: [['Activo', q(act), '', C().detSuma('Activo', partes.filter((x) => x.activo), sub)], ['Pasivo + patrimonio', q(pp), '', dPp], A().cuadre(f, 'Cuadre', act - pp, q), [`Resultado ${f.anio}`, q(r), r >= 0 ? 'ec-fin' : 'ec-alerta', dR]],
         columnas: [col('Cuenta', 'texto', 14), col('Nombre de la cuenta', 'texto', 44), ...colsEsc], filas, firmas: ['Representante legal', 'Contador general'], graficas: [] };
     }, archivo: (f) => `libro_inventarios_${f.anio}` });
 

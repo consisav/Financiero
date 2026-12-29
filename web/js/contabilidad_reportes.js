@@ -1,7 +1,7 @@
 // Contabilidad · Reportes y gráficas: Libro diario, Libro mayor, Balanza de comprobación, Balance general,
 // Estado de resultados y Presupuesto vs. ejecutado.
-// Parámetros: organización y localidad; alcance (la empresa o consolidado de todas las localidades de la
-// organización); fechas (desde el 1 de enero y al día de hoy, o «al» para el balance); nivel de cuentas; contenido
+// Parámetros: organización y localidad; alcance (la organización consolidada, la empresa o
+// una de sus sucursales: contabilidad_alcance.js); fechas (desde el 1 de enero y al día de hoy, o «al» para el balance); nivel de cuentas; contenido
 // (detallado o resumido); partidas (todas las vigentes o solo aprobadas). Vista previa estructurada, PDF y Excel con
 // gráficas al final. Saldos según la naturaleza del tipo de cuenta (DEBE-HABER o HABER-DEBE); el balance incluye el
 // resultado del ejercicio y el de ejercicios anteriores no cerrados, con la comprobación de cuadre.
@@ -15,6 +15,7 @@
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
   const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${t}</small><b>${v}</b></div>`;
   const G = () => window.GRAFICAS;
+  const A = () => window.ALCANCE_CONTA;
   const sang = (n) => ' '.repeat(Math.max(0, n) * 3);
   const MAX_VISTA = 2000;
 
@@ -41,18 +42,16 @@
     const ctx = montar(cont, { titulo: R.titulo, icono: R.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep cr-conta', grupo: 'Contabilidad · Reportes' });
     const { sb } = ctx;
     const hoy = fmt.hoy();
-    const f = { alcance: 'EMPRESA', desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, nivel: R.nivel ? 3 : 5, contenido: 'DETALLADO', aprobadas: false, cuenta: '', cierre: false, vista: 'PERIODO', anio: Number(hoy.slice(0, 4)), presupuesto: '', graficas: true };
+    const f = { alcance: 'EMPRESA', sucursal: 'TODAS', desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, nivel: R.nivel ? 3 : 5, contenido: 'DETALLADO', aprobadas: false, cuenta: '', cierre: false, vista: 'PERIODO', anio: Number(hoy.slice(0, 4)), presupuesto: '', graficas: true };
     let base = null, cargado = '', cfg = null, presupuestos = [];
-    const empresa = () => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
-    const organizacion = () => ctx.organizaciones.find((o) => o.id === ctx.sel.org);
-    const locs = () => (f.alcance === 'CONSOLIDADO' ? ctx.localidades.filter((l) => l.organizacion_id === ctx.sel.org).map((l) => l.id) : [ctx.sel.loc]);
-    const alcanceTxt = () => (f.alcance === 'CONSOLIDADO' ? `Consolidado: ${organizacion()?.nombre || ''} (${locs().length} localidades)` : `Empresa: ${empresa()}`);
+    const locs = () => A().locs(ctx, f);
+    const alcanceTxt = () => A().texto(ctx, f);
 
     function pintarFiltros() {
-      const cuentasOpc = base ? [...base.porCodigo.values()].filter((c) => !c.integra).sort((a, b) => a.codigo.localeCompare(b.codigo)) : [];
-      ctx.filtros(`${R.presupuesto ? '' : `<label class="campo"><span>Alcance</span><select name="alcance"><option value="EMPRESA" ${f.alcance === 'EMPRESA' ? 'selected' : ''}>Empresa</option><option value="CONSOLIDADO" ${f.alcance === 'CONSOLIDADO' ? 'selected' : ''}>Consolidado organización</option></select></label>`}
+      const cuentasOpc = base?.porCodigo ? [...base.porCodigo.values()].filter((c) => !c.integra).sort((a, b) => a.codigo.localeCompare(b.codigo)) : [];
+      ctx.filtros(`${A().filtro(ctx, f)}
         ${R.presupuesto ? `<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" min="2000" max="2999" value="${f.anio}"></label>
-          <label class="campo"><span>Presupuesto</span><select name="presupuesto"><option value="">Todos los del año</option>${presupuestos.map((p) => `<option value="${p.id}" ${String(f.presupuesto) === String(p.id) ? 'selected' : ''}>No. ${p.numero} · ${esc(p.tipo || '')} ${esc(p.periodo || '')}</option>`).join('')}</select></label>` : ''}
+          <label class="campo"><span>Presupuesto</span><select name="presupuesto"><option value="">Todos los del año</option>${presupuestos.map((p) => `<option value="${p.id}" ${String(f.presupuesto) === String(p.id) ? 'selected' : ''}>${f.alcance === 'CONSOLIDADO' ? `${ctx.localidad(p.localidad_id)?.codigo || ''} · ` : ''}No. ${p.numero} · ${esc(p.tipo || '')} ${esc(p.periodo || '')}</option>`).join('')}</select></label>` : ''}
         ${R.periodo ? `<label class="campo"><span>Desde</span><input type="date" name="desde" value="${f.desde}" max="${f.fecha}"></label>` : ''}
         ${R.presupuesto ? '' : `<label class="campo"><span>${R.periodo ? 'Al' : 'Al (fecha de corte)'}</span><input type="date" name="fecha" value="${f.fecha}" max="${hoy}"></label>`}
         ${R.nivel ? `<label class="campo"><span>Nivel</span><select name="nivel">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${f.nivel === n ? 'selected' : ''}>${n}${n === 5 ? ' (detalle)' : ''}</option>`).join('')}</select></label>` : ''}
@@ -69,11 +68,12 @@
     async function cargarLocalidad() {
       cargado = ''; base = null;
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', R.icono); return; }
+      try { await A().preparar(ctx); } catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
       if (R.presupuesto) await leerPresupuestos();
       pintarFiltros(); await consultar();
     }
     async function leerPresupuestos() {
-      const { data } = await sb.from('presupuestos').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).order('numero');
+      const { data } = await sb.from('presupuestos').select('*').in('localidad_id', locs()).eq('anio', f.anio).order('localidad_id').order('numero');
       presupuestos = data || [];
       if (f.presupuesto && !presupuestos.some((p) => String(p.id) === String(f.presupuesto))) f.presupuesto = '';
     }
@@ -82,7 +82,7 @@
     async function leerContable() {
       const ls = locs();
       // Primero las partidas de la empresa y luego sus líneas (el join filtrado se cancelaba por tiempo).
-      const lineas = await window.LINEAS_CONTABLES.leer(sb, { locs: ls, anioDesde: R.id === 'libro-diario' ? Number(f.desde.slice(0, 4)) : 0, anioHasta: Number(f.fecha.slice(0, 4)), aprobadas: f.aprobadas });
+      const lineas = await A().filtrar(ctx, f, await window.LINEAS_CONTABLES.leer(sb, { locs: ls, anioDesde: R.id === 'libro-diario' ? Number(f.desde.slice(0, 4)) : 0, anioHasta: Number(f.fecha.slice(0, 4)), aprobadas: f.aprobadas }));
       const catalogos = [...new Set(lineas.map((l) => l.partidas.catalogo_id).filter(Boolean))];
       const [cuentas, tipos, tiposPart] = await Promise.all([
         catalogos.length ? leerTodo(() => sb.from('cuentas').select('id, catalogo_id, codigo, nombre, cuenta_mayor_id, tipo_cuenta_id, integra, nivel').in('catalogo_id', catalogos).order('id')) : [],
@@ -104,14 +104,15 @@
       return { lineas: lineas.filter((l) => dia(l.partidas) <= f.fecha && (R.id === 'libro-diario' ? dia(l.partidas) >= f.desde : !['PCE', 'PA'].includes(l.partidas.cierre_ejercicio))).map((l) => ({ ...l, p: { ...l.partidas, fecha: dia(l.partidas) }, c: porId.get(l.cuenta_id) })), porCodigo, tiposPart: new Map(tiposPart.map((t) => [t.id, t])), locs: new Map(ctx.localidades.map((x) => [x.id, x])) };
     }
     async function consultar() {
-      const clave = `${id}|${locs().join(',')}|${f.desde}|${f.fecha}|${f.aprobadas}|${f.anio}|${f.presupuesto}`;
+      const clave = `${id}|${A().clave(ctx, f)}|${f.desde}|${f.fecha}|${f.aprobadas}|${f.anio}|${f.presupuesto}`;
       if (clave !== cargado) {
         ctx.pDet.innerHTML = '<p class="vacio">Leyendo la contabilidad…</p>';
         try {
+          A().validar(ctx, f);
           if (R.presupuesto) base = await leerPresupuesto();
           else { base = await leerContable(); pintarFiltros(); }
           cargado = clave;
-        } catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
+        } catch (e) { cfg = null; cargado = ''; ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
       }
       try { cfg = construir(); } catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; return; }
       pintar();
@@ -123,7 +124,7 @@
         leerTodo(() => sb.from('presupuesto_lineas').select('*').in('presupuesto_id', ps.map((p) => p.id)).order('id')),
         leerTodo(() => sb.from('rubros_presupuesto').select('id, codigo, nombre, grupo, naturaleza').order('id'))
       ]);
-      return { ps, lineas: ls, rubros: new Map(rs.map((r) => [r.id, r])) };
+      return { ps, lineas: await A().filtrarPresupuesto(ctx, f, ps, ls), rubros: new Map(rs.map((r) => [r.id, r])) };
     }
 
     // Saldos por código de cuenta de detalle, sumados hacia sus cuentas mayores.
@@ -148,6 +149,7 @@
     // Suma de cuentas: cs = [{ codigo, nombre, valor, det }]
     const detSuma = (titulo, cs, sub = fechaTxt()) => () => ({ titulo, sub, total: true, columnas: [col('Cuenta'), col('Nombre de la cuenta'), col('Valor', 'monto')], filas: cs.map((x) => ({ valores: [x.codigo || '', x.nombre, r2(x.valor)], det: x.det })) });
 
+    const dif = (v) => `Q ${fmt.monto(v)}`;
     function construir() {
       const b0 = { titulo: R.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: R.titulo.slice(0, 30), archivo: `${id}_${f.fecha}` };
       if (R.presupuesto) return construirPresupuesto(b0);
@@ -165,9 +167,9 @@
         const porMes = new Map(); lista.forEach((x) => { const k = x.p.fecha.slice(0, 7); porMes.set(k, (porMes.get(k) || 0) + x.ls.reduce((s, l) => s + Number(l.debe), 0)); });
         const graficas = [G().columnas('Movimiento del libro diario por mes (debe, Q)', [...porMes.keys()].sort().map((k) => MES[Number(k.slice(5, 7)) - 1].slice(0, 3)), [{ nombre: 'Debe', color: G().COLORES.AZUL, valores: [...porMes.keys()].sort().map((k) => porMes.get(k)) }])];
         const dTodas = detPartidas('Partidas del libro diario', lista), dMal = detPartidas('Partidas que no cuadran', lista.filter((x) => Math.abs(x.ls.reduce((s, l) => s + Number(l.debe) - Number(l.haber), 0)) > 0.004));
-        const kpis = [['Partidas', lista.length, '', dTodas], ['Total debe', `Q ${fmt.monto(td)}`, '', dTodas], ['Total haber', `Q ${fmt.monto(th)}`, '', dTodas], ['Cuadre', Math.abs(td - th) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(td - th)}`, Math.abs(td - th) < 0.01 ? 'ec-fin' : 'ec-alerta', Math.abs(td - th) < 0.01 ? null : dMal]];
+        const kpis = [['Partidas', lista.length, '', dTodas], ['Total debe', `Q ${fmt.monto(td)}`, '', dTodas], ['Total haber', `Q ${fmt.monto(th)}`, '', dTodas], [...A().cuadre(f, 'Cuadre', td - th, dif), Math.abs(td - th) < 0.01 ? null : dMal]];
         if (f.contenido === 'RESUMIDO') {
-          const filas = lista.map((x) => { const d = x.ls.reduce((s, l) => s + Number(l.debe), 0), h = x.ls.reduce((s, l) => s + Number(l.haber), 0); return { valores: [fmt.fechaDia(x.p.fecha), `${loc(x.p)}${docPart(x.p)}`, x.p.descripcion || '', x.p.aprobada ? 'Sí' : 'No', r2(d), r2(h)], resaltar: Math.abs(d - h) > 0.004, det: window.DETALLE.doc.partida(x.p.id) }; });
+          const filas = lista.map((x) => { const d = x.ls.reduce((s, l) => s + Number(l.debe), 0), h = x.ls.reduce((s, l) => s + Number(l.haber), 0); return { valores: [fmt.fechaDia(x.p.fecha), `${loc(x.p)}${docPart(x.p)}`, x.p.descripcion || '', x.p.aprobada ? 'Sí' : 'No', r2(d), r2(h)], resaltar: !A().porSuc(f) && Math.abs(d - h) > 0.004, det: window.DETALLE.doc.partida(x.p.id) }; });
           filas.push({ valores: [`Total (${lista.length} partidas)`, '', '', '', r2(td), r2(th)], tipo: 'total', det: dTodas });
           return { ...b0, parametros: parametros(['Resumido']), n: lista.length, kpis, graficas, filas, columnas: [col('Fecha', 'texto', 11), col('Partida', 'texto', 18), col('Descripción', 'texto', 56), col('Aprobada', 'texto', 9), col('Debe', 'monto', 16), col('Haber', 'monto', 16)] };
         }
@@ -234,7 +236,7 @@
         const n1 = cs.filter((c) => c.nivel === 1), dTot = () => ({ titulo: 'Totales de la balanza', sub: fechaTxt(), total: true, columnas: [col('Cuenta'), col('Nombre de la cuenta'), col('Debe', 'monto'), col('Haber', 'monto'), col('Saldo final deudor', 'monto'), col('Saldo final acreedor', 'monto')],
           filas: n1.map((c) => { const p = per.get(c.codigo) || { d: 0, h: 0 }, v = sIni(c.codigo) + p.d - p.h; return { valores: [c.codigo, c.nombre, r2(p.d), r2(p.h), v > 0 ? r2(v) : '', v < 0 ? r2(-v) : ''], det: detCta(c.codigo, (l) => enPeriodo(l) && (f.cierre || !esCierre(l)), (l) => l.p.fecha < f.desde) }; }) });
         filas.push({ valores: ['Totales', '', '', '', r2(td), r2(th), r2(sd), r2(sa)], tipo: 'total', det: dTot });
-        const kpis = [['Cuentas', filas.length - 1], ['Movimiento debe', `Q ${fmt.monto(td)}`, '', dTot], ['Movimiento haber', `Q ${fmt.monto(th)}`, '', dTot], ['Cuadre de saldos', Math.abs(sd - sa) < 0.01 ? 'Cuadra' : `Dif. Q ${fmt.monto(sd - sa)}`, Math.abs(sd - sa) < 0.01 ? 'ec-fin' : 'ec-alerta', dTot]];
+        const kpis = [['Cuentas', filas.length - 1], ['Movimiento debe', `Q ${fmt.monto(td)}`, '', dTot], ['Movimiento haber', `Q ${fmt.monto(th)}`, '', dTot], [...A().cuadre(f, 'Cuadre de saldos', sd - sa, dif), dTot]];
         const graficas = [G().columnas('Movimiento del período por clase de cuenta (Q)', cs.filter((c) => c.nivel === 1).map((c) => c.nombre.slice(0, 14)), [{ nombre: 'Debe', color: G().COLORES.VERDE, valores: cs.filter((c) => c.nivel === 1).map((c) => per.get(c.codigo)?.d || 0) }, { nombre: 'Haber', color: G().COLORES.NARANJA, valores: cs.filter((c) => c.nivel === 1).map((c) => per.get(c.codigo)?.h || 0) }])];
         return { ...b0, parametros: parametros(), n: filas.length - 1, kpis, graficas, filas,
           columnas: [col('Cuenta', 'texto', 14), col('Nombre de la cuenta', 'texto', 44), col('Saldo inicial deudor', 'monto', 15), col('Saldo inicial acreedor', 'monto', 15), col('Debe', 'monto', 15), col('Haber', 'monto', 15), col('Saldo final deudor', 'monto', 15), col('Saldo final acreedor', 'monto', 15)] };
@@ -248,6 +250,9 @@
         const clases = [...todo.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'B').sort((a, b) => a.codigo.localeCompare(b.codigo));
         const resultadoDe = (mapa) => [...mapa.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'E').reduce((s, c) => s + (mapa.get(c.codigo).h - mapa.get(c.codigo).d), 0);
         const rEj = resultadoDe(resEj), rAnt = resultadoDe(resAnt);
+        // Una sucursal puede tener solo resultados: el patrimonio sale igual, con el resultado del ejercicio.
+        const esPat = (c) => c.nat === -1 && /PATRIMONIO|CAPITAL/i.test(c.nombre + c.tipoDesc);
+        if (!clases.some(esPat) && (Math.abs(rEj) >= 0.005 || Math.abs(rAnt) >= 0.005)) { const c = [...base.porCodigo.values()].find((x) => x.nivel === 1 && x.reporte === 'B' && esPat(x)); if (c) clases.push(c); }
         const filas = [], tot = {}, partes = new Map();
         const enEj = (l) => l.p.fecha >= inicioFiscal, enAnt = (l) => l.p.fecha < inicioFiscal;
         const detRes = (titulo, mapa, en) => detSuma(titulo, [...mapa.keys()].map((k) => base.porCodigo.get(k)).filter((c) => c && c.nivel === 1 && c.reporte === 'E').sort((a, b) => a.codigo.localeCompare(b.codigo)).map((c) => ({ codigo: c.codigo, nombre: c.nombre, valor: mapa.get(c.codigo).h - mapa.get(c.codigo).d, det: detCta(c.codigo, en, null, undefined, -1) })));
@@ -273,8 +278,7 @@
         const dPas = dNat('Pasivo y patrimonio', -1), dAct = dNat('Activo', 1);
         filas.push({ valores: ['TOTAL PASIVO Y PATRIMONIO', ''], tipo: 'total', _n: 1, _v: r2(pasPat), det: dPas });
         const colsEsc = window.CONTA.escalonar(filas);
-        const cuadra = Math.abs(activo - pasPat) < 0.01;
-        const kpis = [['Activo', `Q ${fmt.monto(activo)}`, '', dAct], ['Pasivo + patrimonio', `Q ${fmt.monto(pasPat)}`, '', dPas], [`Resultado ${f.fecha.slice(0, 4)}`, `Q ${fmt.monto(rEj)}`, rEj >= 0 ? 'ec-fin' : 'ec-alerta', dEj], ['Cuadre', cuadra ? 'Cuadra' : `Dif. Q ${fmt.monto(activo - pasPat)}`, cuadra ? 'ec-fin' : 'ec-alerta']];
+        const kpis = [['Activo', `Q ${fmt.monto(activo)}`, '', dAct], ['Pasivo + patrimonio', `Q ${fmt.monto(pasPat)}`, '', dPas], [`Resultado ${f.fecha.slice(0, 4)}`, `Q ${fmt.monto(rEj)}`, rEj >= 0 ? 'ec-fin' : 'ec-alerta', dEj], A().cuadre(f, 'Cuadre', activo - pasPat, dif)];
         const graficas = [G().barras('Estructura financiera (Q)', clases.map((c) => ({ etiqueta: c.nombre, valor: Math.abs(tot[c.tipoDesc || c.nombre]), texto: `Q ${fmt.monto(tot[c.tipoDesc || c.nombre])} · ${activo ? ((tot[c.tipoDesc || c.nombre] / activo) * 100).toFixed(1) : 0} %` }))),
           G().barras('Principales rubros (nivel 2)', visibles(todo, (c) => c.nivel === 2 && c.reporte === 'B').map((c) => ({ etiqueta: `${c.codigo} ${c.nombre}`, valor: Math.abs(valor(c.codigo, todo)), texto: `Q ${fmt.monto(valor(c.codigo, todo))}` })).sort((a, b) => b.valor - a.valor).slice(0, 10), G().COLORES.VERDE)];
         return { ...b0, parametros: parametros(['Incluye el resultado del ejercicio']), n: filas.length, kpis, graficas, filas, firmas: ['Representante legal', 'Contador general'],
@@ -342,7 +346,7 @@
       const kpis = [['Presupuestos', ps.length], ['Presupuestado', `Q ${fmt.monto(tp)}`, '', detGrupo('Presupuestado', todos)], ['Ejecutado', `Q ${fmt.monto(te)}`, '', detGrupo('Ejecutado', todos)], ['Ejecución', tp ? `${((te / tp) * 100).toFixed(1)} %` : '—', tp && te / tp > 1 ? 'ec-alerta' : 'ec-fin']];
       const gs = [...grupos.keys()];
       const graficas = gs.length ? [G().columnas('Presupuestado vs. ejecutado por grupo (Q)', gs.map((g) => g.slice(0, 14)), [{ nombre: 'Presupuestado', color: G().COLORES.AZUL, valores: gs.map((g) => grupos.get(g).reduce((s, x) => s + Number(x.l.presupuestado || 0), 0)) }, { nombre: 'Ejecutado', color: G().COLORES.NARANJA, valores: gs.map((g) => grupos.get(g).reduce((s, x) => s + Number(x.l.ejecutado || 0), 0)) }])] : [];
-      return { ...b0, parametros: [`Empresa: ${empresa()}`, `Año ${f.anio}`, `Presupuesto: ${f.presupuesto ? `No. ${ps[0]?.numero}` : 'todos los del año'}`], n: lineas.length, kpis, graficas, filas,
+      return { ...b0, parametros: [alcanceTxt(), `Año ${f.anio}`, `Presupuesto: ${f.presupuesto ? `No. ${ps[0]?.numero}` : 'todos los del año'}`], n: lineas.length, kpis, graficas, filas,
         columnas: [col('Rubro', 'texto', 12), col('Nombre', 'texto', 44), col('Presupuestado', 'monto', 16), col('Ejecutado', 'monto', 16), col('Variación', 'monto', 16), col('% ejecución', 'porcentaje', 12)] };
     }
 
@@ -354,7 +358,7 @@
     }
     function pintar() {
       const c = cfg, n = c.columnas.length, vista = c.filas.slice(0, MAX_VISTA), gs = f.graficas ? graficasDe(c) : [];
-      const vacio = R.presupuesto ? (presupuestos.length ? 'El presupuesto no tiene rubros.' : `No hay presupuestos de ${f.anio} en esta empresa (Contabilidad › Registros › Presupuesto).`) : 'No hay movimientos contables con esos parámetros.';
+      const vacio = R.presupuesto ? (presupuestos.length ? 'El presupuesto no tiene rubros.' : `No hay presupuestos de ${f.anio} con ese alcance (Contabilidad › Registros › Presupuesto).`) : 'No hay movimientos contables con esos parámetros.';
       ctx.pDet.innerHTML = `
         <div class="bm-form cx-form cl-clasico">
           <div class="cl-banda">${esc(R.titulo)} · ${esc(c.parametros.slice(0, 2).join(' · '))}</div>
@@ -379,10 +383,10 @@
     }
     cont.addEventListener('change', async (e) => {
       const cambio = ctx.cambioOrgLoc(e);
-      if (cambio === 'org' || cambio === 'loc') return cargarLocalidad();
+      if (cambio === 'org' || cambio === 'loc') { f.sucursal = 'TODAS'; return cargarLocalidad(); }
       const n = e.target.name;
       if (['desde', 'fecha'].includes(n)) { f[n] = e.target.value || (n === 'fecha' ? hoy : f.desde); if (f.desde > f.fecha) f.desde = `${f.fecha.slice(0, 4)}-01-01`; return consultar(); }
-      if (n === 'alcance') { f.alcance = e.target.value; return consultar(); }
+      if (n === 'alcance' || n === 'sucursal') { f[n] = e.target.value; if (R.presupuesto) await leerPresupuestos(); pintarFiltros(); return consultar(); }
       if (n === 'aprobadas') { f.aprobadas = e.target.checked; return consultar(); }
       if (n === 'cierre') { f.cierre = e.target.checked; cfg = construir(); return pintar(); }
       if (n === 'anio') { f.anio = Number(e.target.value) || f.anio; await leerPresupuestos(); pintarFiltros(); return consultar(); }

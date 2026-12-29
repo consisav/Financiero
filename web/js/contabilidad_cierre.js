@@ -360,8 +360,9 @@
         if (c.tipo === 'check') return `<td><input type="checkbox" data-c="${c.k}" ${f[c.k] ? 'checked' : ''}></td>`;
         return `<td><input data-c="${c.k}" value="${esc(String(f[c.k] ?? ''))}" ${c.tipo === 'numero' || c.tipo === 'monto' ? 'type="number" step="any"' : c.tipo === 'fecha' ? 'type="date"' : ''} ${c.lista ? `list="${c.lista}"` : ''}></td>`;
       };
+      const anchoDe = (c) => c.ancho || (c.tipo === 'monto' ? 15 : c.tipo === 'check' ? 8 : 12), anchos = sum(op.campos.map(anchoDe)) + 4;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> ${op.ayuda}</p>${op.kpis ? `<div class="ec-kpis">${op.kpis(filas, extra).map(([t, v, c, d]) => kpi(t, v, c, d)).join('')}</div>` : ''}
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'monto' || c.tipo === 'numero' ? 'num' : ''}">${c.titulo}</th>`).join('')}${ed ? '<th></th>' : ''}</tr></thead>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla"><table><thead><tr>${op.campos.map((c) => `<th class="${c.tipo === 'monto' || c.tipo === 'numero' ? 'num' : ''}" style="width:${(100 * anchoDe(c) / anchos).toFixed(1)}%">${c.titulo}</th>`).join('')}${ed ? '<th></th>' : ''}</tr></thead>
         <tbody>${filas.map((f) => `<tr data-id="${f.id}">${op.campos.map((c) => celda(c, f)).join('')}${ed ? '<td><button type="button" class="icono-boton rp-peligro" data-quitar title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button></td>' : ''}</tr>`).join('') || `<tr><td colspan="${op.campos.length + 1}" class="tk-vacio">Sin registros. Usa «Nuevo».</td></tr>`}</tbody></table></div>
         ${op.listas ? op.listas(extra) : ''}${op.despues ? op.despues(filas, extra, ctx) : ''}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
@@ -414,7 +415,7 @@
     kpis: (f, x) => [['Registros', f.length], ['Monto total', q(sum(f.map((d) => d.monto_total))), '', detTabla('Monto total', ['No.', 'Descripción', 'Tipo', '$Monto'], f.map((d) => [String(d.codigo), d.descripcion, d.tipo, r2(d.monto_total)]))],
       ['Aplicado', q(sum(f.map((d) => x.ap?.get(d.id)?.m || 0))), 'ec-fin', cuotasDe(x.ctx, 'Cuotas aplicadas', f.map((d) => d.id))],
       ['Por aplicar', q(sum(f.map((d) => d.monto_total - (x.ap?.get(d.id)?.m || 0)))), '', detTabla('Por aplicar', ['No.', 'Descripción', '$Saldo'], f.map((d) => ({ valores: [String(d.codigo), d.descripcion, r2(d.monto_total - (x.ap?.get(d.id)?.m || 0))], det: saldoDif(d, x, x.ctx) })))]],
-    campos: [{ k: 'codigo', titulo: 'No.', tipo: 'numero', ancho: 6 }, { k: 'descripcion', titulo: 'Descripción', ancho: 30 }, { k: 'tipo', titulo: 'Tipo', opciones: ['GASTO DIFERIDO', 'PROVISIÓN', 'INGRESO DIFERIDO', 'AMORTIZACIÓN'] },
+    campos: [{ k: 'codigo', titulo: 'No.', tipo: 'numero', ancho: 8 }, { k: 'descripcion', titulo: 'Descripción', ancho: 42 }, { k: 'tipo', titulo: 'Tipo', ancho: 20, opciones: ['GASTO DIFERIDO', 'PROVISIÓN', 'INGRESO DIFERIDO', 'AMORTIZACIÓN'] },
       { k: 'cuenta_debe', titulo: 'Cuenta al debe', lista: 'df-cuentas', ancho: 13 }, { k: 'cuenta_haber', titulo: 'Cuenta al haber', lista: 'df-cuentas', ancho: 13 }, { k: 'monto_total', titulo: 'Monto Q', tipo: 'monto' }, { k: 'cuotas', titulo: 'Cuotas', tipo: 'numero', ancho: 7 },
       { k: 'anio_inicio', titulo: 'Año inicio', tipo: 'numero', ancho: 8 }, { k: 'mes_inicio', titulo: 'Mes inicio', tipo: 'numero', ancho: 7 }, { k: 'cuota', titulo: 'Cuota Q', tipo: 'monto', calc: (f) => r2(f.monto_total / Math.max(1, f.cuotas)) },
       { k: 'apl', titulo: 'Aplicadas', tipo: 'numero', det: (f, x, ctx) => (x.ap?.get(f.id)?.n ? cuotasDe(ctx, 'Cuotas aplicadas', [f.id], f.descripcion) : null), calc: (f, x) => x.ap?.get(f.id)?.n || 0 }, { k: 'saldo', titulo: 'Saldo Q', tipo: 'monto', det: saldoDif, calc: (f, x) => r2(f.monto_total - (x.ap?.get(f.id)?.m || 0)) }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
