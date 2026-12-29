@@ -67,7 +67,7 @@
   async function iniciar(a, abrir) {
     if (T.act) return; Object.assign(a, { ronda: a.rol === 'ORIGEN' ? 1 : 0, voz: 'new', preparando: true, estado: 'TIMBRANDO' }); T.act = a; T.entra = null; T.ultima = null; T.pasa = false; callar(); pintar();
     try {
-      a.mic = await VOZ.microfono(); const d = await abrir(); if (d.error) throw Object.assign(new Error(d.error), { ocupado: /ocupad/.test(d.error) });
+      const [mic, ext] = await Promise.all([VOZ.microfono(), rpc('can_tel_conectar', { p_loc: T.loc })]); a.mic = mic; T.ext = ext; const d = await abrir(); if (d.error) throw Object.assign(new Error(d.error), { ocupado: /ocupad/.test(d.error) });
       a.id = d.id; if (d.token) rtAct = escuchar(d.token); if (d.con) a.con = d.con; if (d.canal) a.canal = d.canal; VOZ.despierta(true);
       if (a.colgada) { await rpc('can_tel_colgar', { p_id: a.id, p_disp: T.disp }); limpiarAct(a); return; }
       if (a.rol === 'ORIGEN') { VOZ.tono('llamando'); await enlazar(a); }
@@ -94,11 +94,11 @@
 
   // ---------- Teléfono en pantalla ----------
   const EST = { LIBRE: ['c-verde', 'Libre'], OCUPADA: ['c-rojo', 'Ocupada'], NO_MOLESTAR: ['c-ambar', 'No molestar'], DESCONECTADA: ['c-pizarra', 'Sin conexión'] };
-  const red = (a) => (a.estado === 'COLA' ? 'En cola…' : a.estado !== 'EN_CURSO' ? 'Timbrando…' : a.voz === 'connected' ? (a.enEspera ? 'Te pusieron en espera' : a.espera ? 'En espera' : VOZ.reloj(a.contestada)) : a.voz === 'failed' ? 'La red bloquea la voz' : 'Conectando la voz…');
+  const red = (a) => (a.estado === 'COLA' ? 'En cola…' : a.estado !== 'EN_CURSO' ? 'Timbrando…' : a.voz === 'connected' ? (a.enEspera ? 'Te pusieron en espera' : a.espera ? 'En espera' : VOZ.reloj(a.contestada)) : VOZ.bloqueada(a.voz, a.fallos, a.contestada) ? 'La voz no pasa entre sus redes' : 'Conectando la voz…');
   const tecla = (k, i, t, p, a) => `<button type="button" data-a="${k}" aria-pressed="${!!p}" ${a.estado === 'EN_CURSO' ? '' : 'disabled'}>${icono(i)}<span>${t}</span></button>`;
   function htmlLlamada(a) {
     const c = a.contacto && de('contactos', a.contacto), otros = (T.dat?.personas || []).filter((p) => p.id !== T.yo && p.estado === 'LIBRE');
-    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span></div>`
+    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span></div><p id="soft-ayuda" class="lleno" hidden>Conecten los dos equipos al mismo Wi‑Fi y vuelvan a llamar. Para llamar con datos móviles, un administrador debe configurar el servicio TURN en «Configuración».</p>`
       + (T.pasa && a.estado === 'EN_CURSO' ? `<div class="soft-lista">${otros.map((p) => `<button type="button" data-a="tel-pasar" data-n="${p.numero}"><b>${p.numero}</b> <span>${esc(p.nombre)}</span></button>`).join('') || '<p class="suave">No hay otra extensión libre.</p>'}</div>${boton('tel-pasa', 'arrow-left', 'Regresar', {}, 'chico')}`
         : `<div class="soft-teclas">${tecla('tel-mudo', a.mudo ? 'microphone-off' : 'microphone', a.mudo ? 'Hablar' : 'Silenciar', a.mudo, a)}${tecla('tel-espera', a.espera ? 'player-play' : 'player-pause', a.espera ? 'Retomar' : 'Espera', a.espera, a)}${tecla('tel-pasa', 'phone-outgoing', 'Transferir', false, a)}</div>${a.trato && de('tratos', a.trato) ? boton('ficha', 'external-link', 'Ver ficha', { id: a.trato }) : ''}`)
       + boton('tel-colgar', 'phone-off', 'Colgar', {}, 'cuelga');
@@ -121,9 +121,10 @@
       firma = nueva; caja.innerHTML = nueva; caja.classList.toggle('viva', !!(a || e)); document.body.classList.toggle('tel-ab', !!ab); if (y && caja.querySelector('.soft-lista')) caja.querySelector('.soft-lista').scrollTop = y;
       if (sel) { const x = caja.querySelector(sel); x?.focus({ preventScroll: true }); if (pos != null && x) x.setSelectionRange(pos, pos); }
     }
-    if (a && $('soft-red')) $('soft-red').textContent = red(a);
+    if (a) poner(a);
   }
-  setInterval(() => { const z = $('soft-red'); if (T.act && z) { const t = red(T.act); if (z.textContent !== t) z.textContent = t; } }, 1000);
+  function poner(a) { const z = $('soft-red'), y = $('soft-ayuda'); if (!z) return; const t = red(a); if (z.textContent !== t) z.textContent = t; if (y) y.hidden = !(a.estado === 'EN_CURSO' && VOZ.bloqueada(a.voz, a.fallos, a.contestada)); }
+  setInterval(() => { if (T.act) poner(T.act); }, 1000);
   caja.addEventListener('input', (e) => { if (e.target.id === 'soft-num') { e.target.value = e.target.value.replace(/\D/g, ''); T.marca = e.target.value; firma = ''; } });
   caja.addEventListener('keydown', (e) => { if (e.target.id === 'soft-num' && e.key === 'Enter') { e.preventDefault(); llamar(T.marca); } });
   caja.addEventListener('change', (e) => { const k = e.target.dataset.tel; if (k) intentar(async () => { await rpc('can_tel_ajustar', { p_loc: T.loc, p: { [k]: e.target.checked } }); latir(); }); });

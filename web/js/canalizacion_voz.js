@@ -21,10 +21,19 @@
       throw new Error(e.name === 'NotAllowedError' ? 'Permite el micrófono en el navegador para poder hablar.' : e.name === 'NotFoundError' ? 'No se encontró un micrófono en este equipo.' : 'No se pudo usar el micrófono. Ciérralo en otras aplicaciones.');
     }
   }
+  // El servidor TURN puede traer varias direcciones separadas por comas.
+  const servidores = (ice) => (ice || []).map((x) => ({ ...x, urls: String(x.urls).split(',').map((u) => u.trim()).filter(Boolean) }));
+  // Comprueba que el servicio TURN acepte los datos: solo entonces entrega una ruta de tipo «relay».
+  async function probarTurn(ice) {
+    const xs = servidores(ice).filter((x) => /^turns?:/.test(x.urls[0] || '')); if (!xs.length) return false; const pc = new RTCPeerConnection({ iceServers: xs, iceTransportPolicy: 'relay' });
+    try { pc.createDataChannel('x'); const r = new Promise((fin) => { const t = setTimeout(() => fin(false), 10000); pc.onicecandidate = (e) => { if (/ typ relay/.test(e.candidate?.candidate || '')) { clearTimeout(t); fin(true); } else if (!e.candidate) { clearTimeout(t); fin(false); } }; }); await pc.setLocalDescription(await pc.createOffer()); return await r; } finally { pc.close(); }
+  }
+  // Pasados unos segundos sin voz, la red de alguno de los dos la está bloqueando.
+  const bloqueada = (voz, fallos, desde) => voz !== 'connected' && (voz === 'failed' || fallos > 0 || (desde && Date.now() - new Date(desde) > 15000));
   // Un enlace por ronda. Se espera a reunir las rutas de red para mandar una sola oferta y una sola respuesta.
   class Enlace {
     constructor(ice, mic, { alEstado, alDato } = {}) {
-      this.pc = new RTCPeerConnection({ iceServers: ice || [] });
+      this.pc = new RTCPeerConnection({ iceServers: servidores(ice) });
       this.salida = document.createElement('audio'); this.salida.autoplay = true; this.salida.setAttribute('playsinline', ''); this.salida.hidden = true; document.body.append(this.salida);
       mic.getAudioTracks().forEach((t) => this.pc.addTrack(t, mic));
       this.pc.ontrack = (e) => { this.salida.srcObject = e.streams[0] || new MediaStream([e.track]); this.salida.play().catch(() => {}); };
@@ -61,5 +70,5 @@
   try { hilo = new Worker(URL.createObjectURL(new Blob(['const t={};onmessage=(e)=>{const[i,m]=e.data;if(m<0){clearTimeout(t[i]);delete t[i];}else t[i]=setTimeout(()=>{delete t[i];postMessage(i);},m);}'], { type: 'text/javascript' }))); hilo.onmessage = (e) => { const f = espera.get(e.data); espera.delete(e.data); f?.(); }; } catch (_) { hilo = null; }
   const luego = (f, ms) => { if (!hilo) return setTimeout(f, ms); num += 1; espera.set(num, f); hilo.postMessage([num, ms]); return num; };
   const olvida = (i) => { if (!hilo) clearTimeout(i); else if (espera.delete(i)) hilo.postMessage([i, -1]); };
-  window.VOZ = { luego, olvida, Enlace, tono, audio, microfono, soltar, reloj, despierta };
+  window.VOZ = { probarTurn, bloqueada, luego, olvida, Enlace, tono, audio, microfono, soltar, reloj, despierta };
 })();
