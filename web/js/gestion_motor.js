@@ -125,7 +125,7 @@
       const v = ++vez; if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', meta.icono); return; }
       if (!conserva) { listo = false; ctx.pDet.innerHTML = `<div class="tk-vacio">${esc(meta.espera || 'Cargando la información…')}</div>`; }
       try { await d.cargar(); if (v !== vez || !cont.isConnected) return; listo = true; p.pintar(conserva); }
-      catch (e) { if (v !== vez) return; listo = false; const m = String(e?.message || ''); ctx.pDet.innerHTML = `<section class="panel"><p class="vacio">${esc(/schema cache|does not exist|Could not find/i.test(m) ? 'Falta ejecutar en Supabase el script 704 (gestión contable y administrativa avanzada).' : traducirError(e))}</p></section>`; }
+      catch (e) { if (v !== vez) return; listo = false; const m = String(e?.message || ''); ctx.pDet.innerHTML = `<section class="panel"><p class="vacio">${esc(/schema cache|does not exist|Could not find/i.test(m) ? `Falta ejecutar en Supabase el script ${meta.script || '704 (gestión contable y administrativa avanzada)'}.` : traducirError(e))}</p></section>`; }
     };
     // Una acción que cambia datos: bloquea el botón, avisa el resultado y vuelve a leer.
     p.hacer = async (b, fn, bien) => { if (b) b.disabled = true; try { await fn(); if (bien) window.FIN.aviso(bien); await p.cargar(true); } catch (e) { window.FIN.aviso(traducirError(e)); } finally { if (b?.isConnected) b.disabled = false; } };

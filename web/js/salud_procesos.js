@@ -234,8 +234,8 @@
       const c = cands[Number(b.dataset.inc)], tipo = b.dataset.tipo;
       const monto = Number(prompt(`Monto a ${tipo === 'CASTIGO' ? 'castigar' : 'estimar'} (Q):`, String(tipo === 'CASTIGO' ? r2(c.saldo - c.castigado) : r2(c.saldo - c.estimado)))); if (!monto || monto <= 0) return;
       const motivo = prompt('Motivo:', tipo === 'CASTIGO' ? 'Agotadas las gestiones de cobro' : 'Saldo con más de 90 días'); if (motivo === null) return;
-      const est = K.cuenta('ESTIMACION_INCOBRABLES'), gas = K.cuenta('GASTO_INCOBRABLES'), cxc = c.origen === 'CUENTA HOSPITALARIA' ? K.cuenta('CXC') : K.cuenta('ASEGURADORAS_CXC') || K.cuenta('CXC');
-      if (tipo === 'CASTIGO' && !cxc) return window.FIN.aviso('Configura la cuenta CXC / ASEGURADORAS_CXC');
+      const est = K.cuenta('ESTIMACION_INCOBRABLES'), gas = K.cuenta('GASTO_INCOBRABLES'), cxc = c.origen === 'CUENTA HOSPITALARIA' ? K.cuenta('HOS_CUENTAS_PACIENTES') || K.cuenta('CXC') : K.cuenta('ASEGURADORAS_CXC') || K.cuenta('CXC');
+      if (tipo === 'CASTIGO' && !cxc) return window.FIN.aviso('Configura la cuenta de pacientes en proceso o la de aseguradoras');
       const lineas = tipo === 'ESTIMACIÓN' ? [{ cuenta: gas, concepto: `Estimación incobrable ${c.doc} ${c.deudor}`, debe: monto, haber: 0 }, { cuenta: est, concepto: `Estimación incobrable ${c.doc} ${c.deudor}`, debe: 0, haber: monto }]
         : [{ cuenta: est, concepto: `Castigo ${c.doc} ${c.deudor}`, debe: monto, haber: 0 }, { cuenta: cxc, concepto: `Castigo ${c.doc} ${c.deudor}`, debe: 0, haber: monto }];
       const h = hoy();

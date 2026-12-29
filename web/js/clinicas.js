@@ -913,8 +913,8 @@
       const dCob = (t, xs, k) => ventana(t, [['Cobro', 'texto', (c) => String(c.numero)], ['Forma', 'texto', (c) => c.forma], ['Monto Q', 'monto', (c) => num(c[k])]], xs.filter((c) => num(c[k])));
       const dSrv = (t, xs, v) => ventana(t, [['Cobro', 'texto', (l) => String(pend.find((c) => c.id === l.cobro_id)?.numero ?? '')], ['Servicio', 'texto', (l) => l.descripcion], ['Con IVA Q', 'monto', v], ['Sin IVA Q', 'monto', (l) => v(l) / tasa]], xs);
       const forma = (fm) => sum(pend.filter((c) => c.forma === fm).map((c) => c.parte_paciente));
-      add('CLI_CAJA', 'Efectivo cobrado', forma('EFECTIVO'), 0, dCob('Efectivo cobrado', pend.filter((c) => c.forma === 'EFECTIVO'), 'parte_paciente'));
-      add('CLI_BANCOS', 'Tarjeta, transferencia y cheque', forma('TARJETA') + forma('TRANSFERENCIA') + forma('CHEQUE'), 0, dCob('Tarjeta, transferencia y cheque', pend.filter((c) => ['TARJETA', 'TRANSFERENCIA', 'CHEQUE'].includes(c.forma)), 'parte_paciente'));
+      add('CLI_CAJA', 'Efectivo y cheques cobrados', forma('EFECTIVO') + forma('CHEQUE'), 0, dCob('Efectivo y cheques cobrados', pend.filter((c) => ['EFECTIVO', 'CHEQUE'].includes(c.forma)), 'parte_paciente'));
+      add('CLI_BANCOS', 'Tarjeta y transferencia', forma('TARJETA') + forma('TRANSFERENCIA'), 0, dCob('Tarjeta y transferencia', pend.filter((c) => ['TARJETA', 'TRANSFERENCIA'].includes(c.forma)), 'parte_paciente'));
       add('ASEGURADORAS_CXC', 'Parte de aseguradoras', sum(pend.map((c) => c.parte_aseguradora)), 0, dCob('Parte de aseguradoras', pend, 'parte_aseguradora'));
       const ls = pend.flatMap((c) => c.cli_cobro_lineas || []);
       const grupo = (t) => (['CONSULTA', 'RECONSULTA'].includes(t) ? 'CLI_INGRESO_CONSULTAS' : t === 'PROCEDIMIENTO' ? 'CLI_INGRESO_PROCEDIMIENTOS' : ['LABORATORIO', 'IMAGEN'].includes(t) ? 'CLI_INGRESO_LAB_IMAGEN' : t === 'PAQUETE' ? 'CLI_INGRESO_DIFERIDO' : 'CLI_INGRESO_OTROS');
