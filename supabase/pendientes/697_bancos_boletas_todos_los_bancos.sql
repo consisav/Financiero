@@ -645,10 +645,10 @@ end $f$;
 do $g$
 declare f text;
 begin
-  foreach f in array array['banco_boleta_regla(bigint, bigint)', 'banco_boleta_detalle(bigint)', 'banco_boleta_falta(bigint, boolean)', 'banco_boleta_buscar_linea(bigint)', 'banco_boleta_vincular_int(bigint, boolean)', 'banco_boleta_aplica(numeric, numeric, numeric)', 'validar_abono_compra()', 'banco_boleta_pasos_tg()'] loop
+  foreach f in array array['banco_boleta_regla(bigint, bigint)', 'banco_boleta_detalle(bigint)', 'banco_boleta_falta(bigint, boolean)', 'banco_boleta_buscar_linea(bigint)', 'banco_boleta_vincular_int(bigint, boolean)', 'validar_abono_compra()', 'banco_boleta_pasos_tg()'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
-  foreach f in array array['banco_boleta_cambio(bigint, bigint, date)', 'banco_boleta_reglas_otras(bigint, jsonb)', 'banco_boleta_sugerir(bigint, bigint, bigint, numeric, text)', 'banco_boleta_notas(bigint, bigint[], numeric, date)', 'banco_boleta_nota(bigint, bigint)', 'banco_boleta_rastro(bigint)', 'banco_boleta_ingresada(jsonb)', 'banco_boleta_cargar(jsonb)', 'banco_boleta_reversar(bigint, text)',
+  foreach f in array array['banco_boleta_aplica(numeric, numeric, numeric)', 'banco_boleta_cambio(bigint, bigint, date)', 'banco_boleta_reglas_otras(bigint, jsonb)', 'banco_boleta_sugerir(bigint, bigint, bigint, numeric, text)', 'banco_boleta_notas(bigint, bigint[], numeric, date)', 'banco_boleta_nota(bigint, bigint)', 'banco_boleta_rastro(bigint)', 'banco_boleta_ingresada(jsonb)', 'banco_boleta_cargar(jsonb)', 'banco_boleta_reversar(bigint, text)',
                            'banco_boleta_asiento(bigint, bigint, jsonb, numeric)', 'banco_boleta_contabilizar(bigint, boolean)', 'banco_boleta_guardar(jsonb)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);

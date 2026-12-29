@@ -216,7 +216,7 @@
   // Documentos ligados a la boleta: nota de débito, partida y línea del estado de cuenta.
   const lazos = (r) => `<div class="bbp-lazos"><span>${ico('ti-file-dollar')} Nota de débito: ${r.nota_folio ? `<b${window.DETALLE.attr(window.DETALLE.doc.banco(r.movimiento_id))}>${r.nota_folio}</b>` : '<b>—</b>'}</span><span>${ico('ti-book-2')} Partida: ${r.partida_id ? `<b${window.DETALLE.attr(window.DETALLE.doc.partida(r.partida_id))}>${r.partida_mes}-${r.partida_numero}</b>` : '<b>—</b>'}</span>
       <span>${ico('ti-building-bank')} Estado de cuenta: <b>${r.ec_linea_id ? `${fmt.fechaDia(r.ec_fecha)} · doc. ${esc(r.ec_documento || '—')}` : 'Todavía no aparece'}</b></span><span>${ico('ti-scale')} Conciliación: <b>${r.conciliado ? 'Conciliada' : 'Pendiente'}</b></span></div>`;
-  window.BOLETAS = { ventana, marca, PASOS, chipPaso, chipSit, errorDe };
+  window.BOLETAS = { ventana, marca, PASOS, chipPaso, chipSit, errorDe, asiento: async (sb, id) => asientoDe(sb, await leerDetalle(sb, id)) };
 
   // ===================== Pantalla =====================
   window.PANTALLAS['boletas-pago-proveedores'] = function (cont, modulo, extra) {

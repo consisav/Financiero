@@ -336,5 +336,20 @@
  "Ya está aplicada en banco.": "Bereits bei der Bank angewendet.",
  "Ya se restauró.": "Bereits wiederhergestellt.",
  "{*} por liquidar": "{*} auszugleichen",
- "{*} por registrar": "{*} zu registrieren"
+ "{*} por registrar": "{*} zu registrieren",
+ "Imprimir resumido": "Zusammenfassung drucken",
+ "Imprimir detallado": "Detailliert drucken",
+ "Imprimir resumido: una línea por boleta": "Zusammenfassung drucken: eine Zeile pro Beleg",
+ "Imprimir detallado: detalle, contabilización, aplicación en banco y cuentas por pagar de cada boleta": "Detailliert drucken: Details, Verbuchung, Bankanwendung und Verbindlichkeiten jedes Belegs",
+ "Lote, proveedor o nota": "Los, Lieferant oder Lastschrift",
+ "Reporte de Boletas de Pago a Proveedores · Resumido": "Bericht Zahlungsbelege an Lieferanten · Zusammenfassung",
+ "Reporte de Boletas de Pago a Proveedores · Detallado": "Bericht Zahlungsbelege an Lieferanten · Detailliert",
+ "1. Detalle de la boleta": "1. Belegdetails",
+ "1. Detalle de la planilla": "1. Beitragsdetails",
+ "2. Contabilización": "2. Verbuchung",
+ "3. Aplicación en banco": "3. Bankanwendung",
+ "4. Aplicación de la cuenta por pagar": "4. Anwendung auf Verbindlichkeiten",
+ "Pendiente de aplicar en banco.": "Bankanwendung ausstehend.",
+ "Fecha de la nota": "Datum der Lastschrift",
+ "Las planillas del IGSS no pagan facturas de proveedores: se cargan a las cuotas por pagar.": "IGSS-Zahlungen begleichen keine Lieferantenrechnungen: Sie werden den zu zahlenden Beiträgen belastet."
 }

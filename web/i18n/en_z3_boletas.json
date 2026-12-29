@@ -336,5 +336,20 @@
  "Ya está aplicada en banco.": "It is already applied at the bank.",
  "Ya se restauró.": "Already restored.",
  "{*} por liquidar": "{*} to be settled",
- "{*} por registrar": "{*} to be registered"
+ "{*} por registrar": "{*} to be registered",
+ "Imprimir resumido": "Print summary",
+ "Imprimir detallado": "Print detailed",
+ "Imprimir resumido: una línea por boleta": "Print summary: one line per slip",
+ "Imprimir detallado: detalle, contabilización, aplicación en banco y cuentas por pagar de cada boleta": "Print detailed: detail, posting, bank application and accounts payable of each slip",
+ "Lote, proveedor o nota": "Batch, supplier or note",
+ "Reporte de Boletas de Pago a Proveedores · Resumido": "Supplier Payment Slips Report · Summary",
+ "Reporte de Boletas de Pago a Proveedores · Detallado": "Supplier Payment Slips Report · Detailed",
+ "1. Detalle de la boleta": "1. Slip detail",
+ "1. Detalle de la planilla": "1. Contribution detail",
+ "2. Contabilización": "2. Posting",
+ "3. Aplicación en banco": "3. Bank application",
+ "4. Aplicación de la cuenta por pagar": "4. Accounts payable application",
+ "Pendiente de aplicar en banco.": "Pending bank application.",
+ "Fecha de la nota": "Note date",
+ "Las planillas del IGSS no pagan facturas de proveedores: se cargan a las cuotas por pagar.": "IGSS payments do not pay supplier invoices: they are charged to contributions payable."
 }
