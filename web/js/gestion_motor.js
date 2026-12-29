@@ -82,13 +82,13 @@
     function tablaHtml(t, filas, n0 = 0) {
       const cl = (c) => (c.tipo === 'texto' ? '' : 'num');
       return `<table class="av-tb ${t.clase || ''}"${t.anchos ? ' style="table-layout:fixed"' : ''}>${t.anchos ? `<colgroup>${t.anchos.map((a) => `<col style="width:${a}px">`).join('')}</colgroup>` : ''}<thead><tr>${t.cols.map((c) => `<th class="${cl(c)} avg-${c.g || 'n'}"${c.q ? ` title="${esc(c.q)}"` : ''}>${esc(c.t)}</th>`).join('')}</tr></thead>
-        <tbody>${filas.map((r, i) => `<tr class="${r._t ? `ga-${r._t}` : ''} ${t.sel?.(r) ? 'actual' : ''}"${t.ir ? ` data-ir="${esc(String(t.ir(r)))}" tabindex="0"` : ''}${t.mide ? (t.det ? ' data-dt="0"' : '') : t.det ? D.attr(t.det(r)) : ''}>${t.cols.map((c) => { const v = c.v(r, n0 + i); return `<td class="${cl(c)}${typeof v === 'number' && v < 0 ? ' gn-neg' : ''}${c.f ? ' fuerte' : ''}">${c.h ? c.h(r, v) : cel(c, v)}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="${t.cols.length}" class="tk-vacio">${esc(t.vacio || 'No hay datos con esos filtros.')}</td></tr>`}</tbody>
+        <tbody>${filas.map((r, i) => `<tr class="${r._t ? `ga-${r._t}` : ''} ${t.sel?.(r) ? 'actual' : ''}"${t.ir ? ` data-ir="${esc(String(t.ir(r)))}" tabindex="0"` : ''}${t.mide ? (t.det ? ' data-dt="0"' : '') : t.det ? D.attr(t.det(r)) : ''}>${t.cols.map((c) => { const v = c.v(r, n0 + i); return `<td class="${cl(c)}${typeof v === 'number' && v < 0 && !c.z ? ' gn-neg' : ''}${c.f ? ' fuerte' : ''}">${c.h ? c.h(r, v) : cel(c, v)}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="${t.cols.length}" class="tk-vacio">${esc(t.vacio || 'No hay datos con esos filtros.')}</td></tr>`}</tbody>
         ${t.pie && t.filas.length ? `<tfoot><tr>${t.cols.map((c, i) => `<td class="${cl(c)}">${t.pie[i] === '' || t.pie[i] == null ? '' : cel(c, t.pie[i])}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
     }
     // Cuántos renglones caben sin desplazarse: se mide el alto real de cada uno.
     function pintarTabla(id) {
       const el = ctx.pDet.querySelector(`[data-t="${id}"]`); if (!el) return; const t = TT[id] || (TT[id] = { pag: 0, ...d.tablas[id]() }), N = t.filas.length;
-      el.innerHTML = '<div class="av-tw"></div><div class="av-pag"><span>·</span></div>';
+      el.innerHTML = `<div class="av-tw"></div><div class="av-pag"><span>${N && t.nota ? `100 a 100 de 1,000 · ${esc(t.nota)}` : '·'}</span>${N > 8 ? '<span style="flex:0 0 190px"></span>' : ''}</div>`;
       const w = el.querySelector('.av-tw'), alto = w.clientHeight, med = `${w.clientWidth}x${alto}`, z = w.getBoundingClientRect().width / (w.offsetWidth || 1) || 1, al = (e) => e.getBoundingClientRect().height / z;
       if (t.med !== med) {
         const ini = t.cortes?.[t.pag] || 0; t.med = med; t.cortes = [0]; t.anchos = null;
@@ -137,10 +137,11 @@
       const hs = h0.ids.map((id) => { const t = d.tablas[id](true); return { t, hoja: (t.hoja || t.titulo).slice(0, 31), titulo: t.titulo, parametros: h0.parametros, columnas: t.cols.map((c) => ({ titulo: c.t, tipo: tipo[c.tipo], ancho: c.a || 16 })),
         filas: [...t.filas.map((r) => ({ tipo: r._t === 'grupo' ? 'grupo' : r._t === 'total' ? 'total' : r._t === 'subtotal' ? 'subtotal' : undefined, valores: t.cols.map((c) => { const v = c.x ? c.x(r) : c.v(r); return v == null ? '' : typeof v === 'number' ? r2(v) : v; }) })), ...(t.pie && t.filas.length ? [{ tipo: 'total', valores: t.pie.map((v) => (v == null ? '' : typeof v === 'number' ? r2(v) : v)) }] : [])] }; }).filter((h) => h.t.filas.length);
       if (!hs.length) return window.FIN.aviso('No hay información con esos parámetros');
-      if (formato === 'EXCEL') { const [a, ...r] = hs.map((h) => ({ ...h, t: undefined, filas: [...h.filas, ...(h.t.nota ? [{ valores: [h.t.nota, ...Array(h.columnas.length - 1).fill('')], tipo: 'nota', combinar: true }] : [])] })); return window.REPORTE_XLSX.generar({ ...a, orgId: ctx.sel.org, locId: ctx.sel.loc, archivo: h0.archivo, hojas: r }); }
+      if (formato === 'EXCEL') { const [a, ...r] = hs.map((h) => ({ ...h, t: undefined, filas: [...cien(h.columnas, h.filas), ...(h.t.nota ? [{ valores: [h.t.nota, ...Array(h.columnas.length - 1).fill('')], tipo: 'nota', combinar: true }] : [])] })); return window.REPORTE_XLSX.generar({ ...a, orgId: ctx.sel.org, locId: ctx.sel.loc, archivo: h0.archivo, hojas: r }); }
       const td = (v, c) => `<td class="${c.tipo === 'texto' ? '' : 'n'}">${v === '' ? '' : typeof v === 'number' ? (c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? pct(v) : cant(v)) : esc(String(v))}</td>`;
       const cuerpo = hs.map((h, i) => `<section class="hj${h.columnas.length > 9 ? ' an' : ''}"${i ? '' : ' style="break-before:auto"'}><h1>${esc(h.titulo)}</h1><h2>${esc(h.parametros.join(' · '))}</h2><table class="cx"><thead><tr>${h.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'n'}">${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>${h.filas.map((r) => `<tr class="${r.tipo ? 't' : ''}">${h.columnas.map((c, j) => td(r.valores[j], c)).join('')}</tr>`).join('')}</tbody></table>${h.t.nota ? `<p class="nt">${esc(h.t.nota)}</p>` : ''}</section>`).join('');
-      window.BANCOS.imprimir(hs[0].titulo, `<style>table.cx td,table.cx th{font-size:10px;padding:3px 5px}.an table.cx td,.an table.cx th{font-size:8px;padding:2px 3px}td.n,th.n{text-align:right}td.n{white-space:nowrap}tr.t td{font-weight:bold;background:#eaf0f7}.nt{font-style:italic;font-size:10px;color:#555}.hj{break-before:page}tr{break-inside:avoid}</style>${cuerpo}`, { orgId: ctx.sel.org, locId: ctx.sel.loc, horizontal: true });
+      const tapa = h0.portada ? `<section class="tapa">${h0.portada}</section>` : '';
+      window.BANCOS.imprimir(h0.titulo || hs[0].titulo, `<style>.ks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}.ks div{background:#0b2440;color:#fff;border-radius:8px;padding:8px 10px}.ks small{display:block;font-size:9px;opacity:.85}.ks b{font-size:12px}.gs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g{border:1px solid #dbe2ec;border-radius:8px;padding:8px;font-size:11px;break-inside:avoid}.g svg{width:100%;height:auto}.g ul{margin:6px 0;padding-left:16px}.g li{margin:5px 0}.av-ley{float:right;font-size:9px}.av-ley span{margin-left:8px}.av-ley i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}table.cx td,table.cx th{font-size:10px;padding:3px 5px}.an table.cx td,.an table.cx th{font-size:8px;padding:2px 3px}td.n,th.n{text-align:right}td.n{white-space:nowrap}tr.t td{font-weight:bold;background:#eaf0f7}.nt{font-style:italic;font-size:10px;color:#555}.hj{break-before:page}tr{break-inside:avoid}</style>${tapa}${tapa ? cuerpo.replace(' style="break-before:auto"', '') : cuerpo}`, { orgId: ctx.sel.org, locId: ctx.sel.loc, horizontal: true });
     }
 
     cont.addEventListener('change', (e) => {
@@ -165,6 +166,16 @@
     return p;
   }
 
+  // Los reportes en Excel guardan el porcentaje como fracción (0.25 = 25 %); aquí las tablas lo llevan ya multiplicado por cien.
+  const cien = (cols, filas) => (cols.some((c) => c.tipo === 'porcentaje') ? filas.map((f) => ({ ...f, valores: f.valores.map((v, i) => (cols[i]?.tipo === 'porcentaje' && typeof v === 'number' ? v / 100 : v)) })) : filas);
+  // Una tabla de pantalla como contenido de un reporte (PDF, Excel, voz, WhatsApp y correo de los Reportes gerenciales).
+  function reporte(t, o) {
+    const tipo = { texto: 'texto', monto: 'monto', num: 'numero', pct: 'porcentaje' }, columnas = t.cols.map((c) => ({ titulo: c.t, tipo: tipo[c.tipo], ancho: c.a || 16 })), val = (v) => (v == null ? '' : typeof v === 'number' ? r2(v) : v), pies = t.pie ? (Array.isArray(t.pie[0]) ? t.pie : [t.pie]) : [];
+    return { titulo: t.titulo, hoja: (t.hoja || t.titulo).slice(0, 31), columnas, n: t.filas.length, ...o, filas: cien(columnas, [...t.filas.map((r) => ({ tipo: ['grupo', 'subtotal', 'total'].includes(r._t) ? r._t : undefined, valores: t.cols.map((c, i) => val(c.x ? c.x(r) : c.v(r, i))) })), ...(t.filas.length ? pies.map((p) => ({ tipo: 'total', valores: p.map(val) })) : []), ...(t.nota ? [{ tipo: 'nota', combinar: true, valores: [t.nota, ...Array(columnas.length - 1).fill('')] }] : [])]) };
+  }
+  // Guarda por un minuto la última lectura, para no repetirla cuando se generan varios reportes de lo mismo.
+  function memoria() { const m = new Map(); return (k, leer) => { const x = m.get(k); if (x && Date.now() - x.h < 6e4) return x.p; const p = leer(); m.clear(); m.set(k, { h: Date.now(), p }); p.catch(() => m.delete(k)); return p; }; }
+
   const tab = (id, texto, icono) => ({ id, texto, icono });
-  window.GESTION = { pantalla, formulario, columnas, lineas, leyenda, chip, nombre, tab, ok, r2, suma, cant, pct, div, Q, corto, nDia, fDia, C, MES: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] };
+  window.GESTION = { pantalla, formulario, reporte, memoria, cien, columnas, lineas, leyenda, chip, nombre, tab, ok, r2, suma, cant, pct, div, Q, corto, nDia, fDia, C, MES: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] };
 })();

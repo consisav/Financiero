@@ -471,6 +471,14 @@ window.MODULOS = [
     subgrupos: {
       procesos: [
         {
+          subgrupo: 'Compras Inteligentes',
+          icono: 'ti-sparkles',
+          abierto: true,
+          pantallas: [
+            { id: 'analisis-compras', nombre: 'Análisis de Compras', icono: 'ti-chart-histogram', destacado: true, descripcion: 'Lo comprado a los proveedores con su costo sin IVA: productos con costo promedio, cambios de precio y ahorro posible, meses, proveedores, cuentas en que se gasta, pagos, presupuesto, reposición de inventario, órdenes e inteligencia de compras. PDF y Excel.' }
+          ]
+        },
+        {
           subgrupo: 'Procesos',
           icono: 'ti-settings-automation',
           pantallas: [
@@ -1459,7 +1467,8 @@ window.MODULOS = [
     { id: 'compras-por-periodo', nombre: 'Compras por período', icono: 'ti-calendar-stats', descripcion: 'Compras del período por mes (resumido) o por documento (detallado), de un producto o de todos, con gráfica. PDF y Excel.' },
     { id: 'compras-por-proveedor', nombre: 'Compras por proveedor', icono: 'ti-truck', descripcion: 'Compras del período por proveedor con su participación, de un producto o de todos; detallado con sus documentos. PDF y Excel.' },
     { id: 'reporte-cuentas-por-pagar', nombre: 'Cuentas por pagar', icono: 'ti-receipt-2', descripcion: 'Saldo por pagar a una fecha con antigüedad (no vencido, 1-30, 31-60, 61-90 y más de 90 días), por proveedor o por documento. PDF y Excel.' },
-    { id: 'grafica-de-compras', nombre: 'Gráfica de compras', icono: 'ti-chart-histogram', descripcion: 'Compras por mes, proveedores principales y productos principales del período, con su tabla de datos. PDF y Excel.' }
+    { id: 'grafica-de-compras', nombre: 'Gráfica de compras', icono: 'ti-chart-histogram', descripcion: 'Compras por mes, proveedores principales y productos principales del período, con su tabla de datos. PDF y Excel.' },
+    { id: 'reportes-gerenciales', nombre: 'Reportes Gerenciales', icono: 'ti-report-analytics', separador: true, descripcion: 'Reportes de compras, cuentas por pagar, inventario, bancos y Análisis de Compras por organización, localidad y usuario con sus salidas (PDF, Excel, voz, WhatsApp y correo), generados manual o automáticamente con su frecuencia.' }
   ]);
 })();
 

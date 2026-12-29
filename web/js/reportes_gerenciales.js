@@ -27,11 +27,20 @@
       { id: 'cxp-estado', nombre: 'Estado de cuenta por proveedor', icono: 'ti-file-invoice', segmento: 'Compras · Cuentas x Pagar' },
       { id: 'existencias-inventario', nombre: 'Existencia de productos', icono: 'ti-packages', segmento: 'Inventarios · Reportes' },
       { id: 'disponibilidad-bancaria', nombre: 'Disponibilidad bancaria', icono: 'ti-chart-line', segmento: 'Caja y Bancos · Bancos' }
+    ],
+    compras: [
+      { id: 'cxp-estado', nombre: 'Estado de cuenta por proveedor', icono: 'ti-file-invoice', segmento: 'Cuentas x Pagar' },
+      { id: 'cxp-antiguedad', nombre: 'Antigüedad de saldos', icono: 'ti-hourglass', segmento: 'Cuentas x Pagar', despuesDe: 'reporte-cuentas-por-pagar' },
+      { id: 'existencias-inventario', nombre: 'Existencia de productos', icono: 'ti-packages', segmento: 'Inventarios · Reportes' },
+      { id: 'disponibilidad-bancaria', nombre: 'Disponibilidad bancaria', icono: 'ti-chart-line', segmento: 'Caja y Bancos · Bancos' }
     ]
   };
-  const ESTADOS = new Set(['cxc-estado', 'cxp-estado']);
+  // Tablas de Análisis de Ventas (av:…) y de Análisis de Compras (ac:…).
+  const ANALISIS = { facturacion: () => window.ANALISIS_VENTAS, compras: () => window.ANALISIS_COMPRAS };
+  const analisis = (id) => (/^av:/.test(id) ? window.ANALISIS_VENTAS : /^ac:/.test(id) ? window.ANALISIS_COMPRAS : null);
+  const ESTADOS = new Set(['cxc-estado', 'cxp-estado']), ANTIGUEDAD = new Set(['cxc-antiguedad', 'cxp-antiguedad']);
   const generable = (id) => (window.REPORTES_COMERCIALES && window.REPORTES_COMERCIALES[id] && !!motor())
-    || ((ESTADOS.has(id) || id === 'cxc-antiguedad') && !!window.PANTALLAS[id]) || (id === 'existencias-inventario' && !!window.INVENTARIO_REPORTES)
+    || (!!analisis(id) || (ESTADOS.has(id) || ANTIGUEDAD.has(id)) && !!window.PANTALLAS[id]) || (id === 'existencias-inventario' && !!window.INVENTARIO_REPORTES)
     || (id === 'disponibilidad-bancaria' && !!window.DISPONIBILIDAD);
   const fmt = () => window.BANCOS.fmt;
 
@@ -40,7 +49,7 @@
     const out = [];
     const recorrer = (ps, seg) => ps.forEach((p) => (p.pantallas ? recorrer(p.pantallas, `${seg} · ${p.subgrupo}`) : p.id !== 'reportes-gerenciales' && out.push({ ...p, segmento: seg })));
     ((m.subgrupos || {}).reportes || []).forEach((s) => recorrer(s.pantallas, s.subgrupo));
-    return [...out, ...(EXTRA[m.id] || [])];
+    return [...out, ...(EXTRA[m.id] || []), ...(ANALISIS[m.id]?.()?.REPORTES || [])];
   }
 
   // Fechas del período relativo al día de generación (aaaa-mm-dd, hora de Guatemala).
@@ -89,6 +98,8 @@
       return M.construir(await M.leer());
     }
     if (ESTADOS.has(id)) return window.PANTALLAS[id](null, null, { ctx: e.ctx, f: { desde: p.desde, hasta: p.fecha, contenido: p.contenido, mostrar: p.mostrar || 'CON SALDO', terceroKey: p.tercero || '', tercero: '' } }).cfg();
+    if (analisis(id)) return analisis(id).cfg(id.slice(3), e, p);
+    if (id === 'cxp-antiguedad') return window.PANTALLAS[id](null, null, { ctx: e.ctx, f: { corte: p.fecha, tercero: p.tercero || '' } }).cfg();
     if (id === 'cxc-antiguedad') return window.PANTALLAS[id](null, null, { ctx: e.ctx, f: { corte: p.fecha, contenido: p.contenido || 'RESUMIDO', periodo: p.vencimiento || 'TODOS', terceroKey: p.tercero || '' } }).cfg();
     if (id === 'existencias-inventario') return window.INVENTARIO_REPORTES.directo(id, e.ctx, { fecha: p.fecha, ceros: !!p.ceros, producto: p.producto ? String(p.producto) : '' }).cfg();
     // La disponibilidad se genera (y queda en su histórico) a la fecha de corte.
@@ -106,6 +117,9 @@
     if (id === 'cxc-estado') return ['empresa', 'desde', 'fecha:Fecha final', 'cliente', 'mostrar', 'contenido'];
     if (id === 'cxp-estado') return ['empresa', 'desde', 'fecha:Fecha final', 'proveedor', 'mostrar', 'contenido'];
     if (id === 'cxc-antiguedad') return ['empresa', 'fecha:Saldo al', 'cliente', 'vencimiento', 'contenido'];
+    if (id === 'cxp-antiguedad') return ['empresa', 'fecha:Saldo al', 'proveedor'];
+    if (/^av:/.test(id)) return ['empresa', 'desde', 'fecha:Fecha final', 'cliente', 'producto'];
+    if (/^ac:/.test(id)) return ['empresa', 'desde', 'fecha:Fecha final', 'proveedor', 'producto', 'tipoCompra'];
     if (id === 'existencias-inventario') return ['empresa', 'fecha:A la fecha', 'producto', 'ceros'];
     if (id === 'disponibilidad-bancaria') return ['empresa', 'fecha:Fecha de corte', 'cuenta', 'banco', 'nivel'];
     return ['empresa', 'desde', 'fecha:Fecha final'];
@@ -184,7 +198,7 @@
         const ters = (necesita('cliente') ? clis : provs).map((x) => ({ key: x.key, t: etqTer(x) }));
         const campo = ([c, etq]) => {
           if (c === 'empresa') return `<label class="campo rg-p-emp"><span>Empresa</span>${sel('loc', locs.map((l) => [l.id, `${l.codigo} · ${l.nombre_comercial}`]), p.loc, r.id)}</label>`;
-          if (c === 'desde') return `<label class="campo"><span>Período</span>${sel('tipoPeriodo', [['RANGO', 'Fecha inicial y final'], ['FECHA', 'A la fecha']], p.tipoPeriodo, r.id)}</label>${p.tipoPeriodo === 'FECHA' ? '' : `<label class="campo"><span>Fecha inicial</span><input type="date" data-p="desde" data-r="${r.id}" value="${esc(p.desde)}" max="${esc(p.fecha)}"></label>`}`;
+          if (c === 'desde') return `${analisis(r.id) ? '' : `<label class="campo"><span>Período</span>${sel('tipoPeriodo', [['RANGO', 'Fecha inicial y final'], ['FECHA', 'A la fecha']], p.tipoPeriodo, r.id)}</label>`}${p.tipoPeriodo === 'FECHA' ? '' : `<label class="campo"><span>Fecha inicial</span><input type="date" data-p="desde" data-r="${r.id}" value="${esc(p.desde)}" max="${esc(p.fecha)}"></label>`}`;
           if (c === 'fecha') return `<label class="campo"><span>${necesita('desde') && p.tipoPeriodo === 'FECHA' ? 'A la fecha' : etq || 'Fecha'}</span><input type="date" data-p="fecha" data-r="${r.id}" value="${esc(p.fecha)}"></label>`;
           if (c === 'producto') { const x = prods.find((y) => String(y.id) === String(p.producto)); return `<label class="campo rg-p-ancho"><span>Producto</span><input data-p="producto" data-r="${r.id}" list="rg-dl-p-${r.id}" value="${esc(x ? etqProd(x) : '')}" placeholder="Todos los productos" autocomplete="off"><datalist id="rg-dl-p-${r.id}">${prods.map((y) => `<option value="${esc(etqProd(y))}"></option>`).join('')}</datalist></label>`; }
           if (c === 'cliente' || c === 'proveedor') { const x = ters.find((y) => y.key === p.tercero); return `<label class="campo rg-p-ancho"><span>${c === 'cliente' ? 'Nombre del cliente' : 'Nombre del proveedor'}</span><input data-p="tercero" data-r="${r.id}" list="rg-dl-t-${r.id}" value="${esc(x ? x.t : '')}" placeholder="${c === 'cliente' ? 'Todos los clientes' : 'Todos los proveedores'}" autocomplete="off"><datalist id="rg-dl-t-${r.id}">${ters.map((y) => `<option value="${esc(y.t)}"></option>`).join('')}</datalist></label>`; }
@@ -218,7 +232,7 @@
           const x = t ? ls.find((y) => etqProd(y).toUpperCase() === t || String(y.codigo_producto || '').toUpperCase() === t || String(y.codigo) === t) : null;
           p.producto = x ? x.id : ''; return !t || !!x;
         }
-        const cli = id === 'cxc-estado';
+        const cli = camposDe(id).includes('cliente');
         const ls = await catalogo(cli ? 'clientes' : 'proveedores', loc);
         let x = t ? ls.find((y) => etqTer(y).toUpperCase() === t || String(y.codigo).toUpperCase() === t || String(y.nombre || '').toUpperCase() === t) : null;
         if (t && !x) { const parc = ls.filter((y) => String(y.nombre || '').toUpperCase().includes(t)); if (parc.length === 1) { x = parc[0]; input.value = etqTer(x); } }
@@ -509,7 +523,7 @@
             return x ? x.id : undefined;
           }, locs.map((l) => `${l.codigo} ${l.nombre_comercial}`))); p.producto = ''; p.tercero = ''; p.banco = ''; p.cuenta = '';
         } else if (c === 'desde') {
-          p.tipoPeriodo = await preguntar('¿El período es a la fecha, o con fecha inicial y fecha final?', (t) => (/a la fecha|acumulad|hasta/.test(norm(t)) ? 'FECHA' : /inicial|final|rango|entre|desde/.test(norm(t)) ? 'RANGO' : undefined), ['A la fecha', 'Fecha inicial y final']);
+          p.tipoPeriodo = analisis(r.id) ? 'RANGO' : await preguntar('¿El período es a la fecha, o con fecha inicial y fecha final?', (t) => (/a la fecha|acumulad|hasta/.test(norm(t)) ? 'FECHA' : /inicial|final|rango|entre|desde/.test(norm(t)) ? 'RANGO' : undefined), ['A la fecha', 'Fecha inicial y final']);
           if (p.tipoPeriodo === 'RANGO') p.desde = await preguntar('¿Fecha inicial?', (t) => fechaDicha(t, F.hoy()) || undefined, ['Inicio de mes', 'Inicio de año', 'Ayer', 'Hoy']);
         } else if (c === 'fecha') {
           const aFecha = camposDe(r.id).includes('desde') && p.tipoPeriodo === 'FECHA';
@@ -595,12 +609,16 @@
     const { sb } = ctx;
     const yo = window.FIN.perfil();
     const reps = reportesDe(m).filter((r) => generable(r.id));
-    const est = { usuarios: [], conf: null, cambios: false, tab: 'REP' };
+    const est = { usuarios: [], conf: null, cambios: false, tab: 'REP', seg: '' };
+    // La lista se ve por segmento para que quepa completa; la prioridad sigue siendo una sola para todos.
+    const verSeg = (r) => (analisis(r.id) ? r.segmento : `Reportes de ${m.corto.toLowerCase()}`), SEGS = [...new Set(reps.map(verSeg))];
+    est.seg = SEGS[0] || '';
+    const visibles = () => reps.filter((r) => SEGS.length < 2 || verSeg(r) === est.seg);
 
     const nuevaConf = () => ({
       organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, modulo: m.id,
       usuarios: est.usuarios.some((u) => u.id === yo.id) ? [yo.id] : [],
-      reportes: Object.fromEntries(reps.map((r, i) => [r.id, { pdf: true, excel: false, voz: false, whatsapp: false, correo: false, prioridad: r.despuesDe ? null : i + 1 }])),
+      reportes: Object.fromEntries(reps.map((r, i) => [r.id, { pdf: !r.apagado, excel: false, voz: false, whatsapp: false, correo: false, prioridad: r.despuesDe ? null : i + 1 }])),
       parametros: { periodo: 'MES', contenido: 'RESUMIDO', graficas: true },
       whatsapp: '', correos: yo.correo || '', modo: 'MANUAL', frecuencia: 'DIARIA', hora: '07:00', dia_semana: 1, dia_mes: 1, activo: true, ejecuciones: {}
     });
@@ -669,7 +687,9 @@
       if (!c) { if (c === null) ctx.pDet.innerHTML = ctx.vacio('Elige la localidad.', 'ti-report-analytics'); return; }
       const par = c.parametros;
       const marcado = (id, k) => !!c.reportes[id]?.[k];
-      const col = (k) => reps.length && reps.every((r) => marcado(r.id, k));
+      const vis = visibles(), idsV = new Set(vis.map((r) => r.id)), enSeg = (s) => reps.filter((r) => verSeg(r) === s), usados = (s) => enSeg(s).filter((r) => SALIDAS.some(([k]) => marcado(r.id, k))).length;
+      const chips = SEGS.length < 2 ? '' : `<div class="rp-pestanas rg-segs" role="tablist" aria-label="Segmentos">${SEGS.map((s) => `<button type="button" role="tab" data-seg="${esc(s)}" class="${s === est.seg ? 'activa' : ''}" aria-selected="${s === est.seg}"><span>${esc(s)}</span> <em>${usados(s)}/${enSeg(s).length}</em></button>`).join('')}</div>`;
+      const col = (k) => vis.length && vis.every((r) => marcado(r.id, k));
       const fila = (r) => SALIDAS.every(([k]) => marcado(r.id, k));
       const per = periodo(par.periodo, fmt().hoy());
       const prox = c.modo === 'AUTOMATICO' ? proxima(c) : null;
@@ -691,10 +711,10 @@
                 <em>${us.has(u.id) ? 'Aplica' : 'No aplica'}</em></label>`).join('') || '<p class="rg-nota">Esta localidad no tiene usuarios con acceso al módulo.</p>'}</div>
           </section>
           <section class="rg-card rg-reportes" data-sec="REP">
-            <h3 class="ta-col-titulo"><i class="ti ti-list-check" aria-hidden="true"></i> Reportes del módulo <small>${n} · en orden de prioridad</small></h3>
-            <div class="rg-tabla"><table>
-              <thead><tr><th class="rg-pri">Prioridad</th><th>Reporte</th>${SALIDAS.map(([k, t, ic]) => `<th class="rg-c"><label title="Marcar ${t} en todos"><i class="ti ${ic}" aria-hidden="true"></i><span>${t}</span><input type="checkbox" data-col="${k}" ${col(k) ? 'checked' : ''}></label></th>`).join('')}<th class="rg-c"><label title="Todas las salidas de todos"><i class="ti ti-checks" aria-hidden="true"></i><span>Todo</span><input type="checkbox" data-todo ${reps.every((r) => fila(r)) ? 'checked' : ''}></label></th></tr></thead>
-              <tbody>${ordenados(reps, c).map((r) => `<tr>
+            <h3 class="ta-col-titulo"><i class="ti ti-list-check" aria-hidden="true"></i> Reportes del módulo <small>${n} · en orden de prioridad</small></h3>${chips}
+            <div class="rg-tabla${analisis(vis[0]?.id || "") ? " rg-corta" : ""}"><table>
+              <thead><tr><th class="rg-pri">Prioridad</th><th>Reporte</th>${SALIDAS.map(([k, t, ic]) => `<th class="rg-c"><label title="Marcar ${t} en todos"><i class="ti ${ic}" aria-hidden="true"></i><span>${t}</span><input type="checkbox" data-col="${k}" ${col(k) ? 'checked' : ''}></label></th>`).join('')}<th class="rg-c"><label title="Todas las salidas de todos"><i class="ti ti-checks" aria-hidden="true"></i><span>Todo</span><input type="checkbox" data-todo ${vis.every((r) => fila(r)) ? 'checked' : ''}></label></th></tr></thead>
+              <tbody>${ordenados(reps, c).filter((r) => idsV.has(r.id)).map((r) => `<tr>
                 <td class="rg-pri"><select data-pri="${r.id}" aria-label="Prioridad de ${esc(r.nombre)}">${Array.from({ length: n }, (_, i) => `<option value="${i + 1}" ${c.reportes[r.id].prioridad === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></td>
                 <td><span class="rg-rep" title="${esc(r.segmento)}"><i class="ti ${r.icono}" aria-hidden="true"></i><span><b>${esc(r.nombre)}</b><small>${esc(r.segmento)}</small></span></span></td>
                 ${SALIDAS.map(([k, t]) => `<td class="rg-c"><input type="checkbox" data-rep="${r.id}" data-sal="${k}" aria-label="${esc(r.nombre)} · ${t}" ${marcado(r.id, k) ? 'checked' : ''}></td>`).join('')}
@@ -702,7 +722,7 @@
             </table></div>
             <div class="rgm-lista">
               <div class="rgm-todas"><span>Marcar en todos</span>${SALIDAS.map(([k, t, ic]) => `<label class="rgm-s ${col(k) ? 'si' : ''}" title="${t} en todos"><input type="checkbox" data-col="${k}" ${col(k) ? 'checked' : ''}><i class="ti ${ic}" aria-hidden="true"></i></label>`).join('')}</div>
-              ${ordenados(reps, c).map((r) => `<article class="rgm-card ${SALIDAS.some(([k]) => marcado(r.id, k)) ? '' : 'apagado'}">
+              ${ordenados(reps, c).filter((r) => idsV.has(r.id)).map((r) => `<article class="rgm-card ${SALIDAS.some(([k]) => marcado(r.id, k)) ? '' : 'apagado'}">
                 <div class="rgm-cab">
                   <select class="rgm-pri" data-pri="${r.id}" aria-label="Prioridad de ${esc(r.nombre)}">${Array.from({ length: n }, (_, i) => `<option value="${i + 1}" ${c.reportes[r.id].prioridad === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
                   <span class="rgm-ic"><i class="ti ${r.icono}" aria-hidden="true"></i></span>
@@ -790,9 +810,9 @@
       if (!c) return;
       const sal = (id) => (c.reportes[id] = c.reportes[id] || {});
       if (t.dataset.rep) sal(t.dataset.rep)[t.dataset.sal] = t.checked;
-      else if (t.dataset.col) reps.forEach((r) => { sal(r.id)[t.dataset.col] = t.checked; });
+      else if (t.dataset.col) visibles().forEach((r) => { sal(r.id)[t.dataset.col] = t.checked; });
       else if (t.dataset.fila) SALIDAS.forEach(([k]) => { sal(t.dataset.fila)[k] = t.checked; });
-      else if (t.matches('[data-todo]')) reps.forEach((r) => SALIDAS.forEach(([k]) => { sal(r.id)[k] = t.checked; }));
+      else if (t.matches('[data-todo]')) visibles().forEach((r) => SALIDAS.forEach(([k]) => { sal(r.id)[k] = t.checked; }));
       else if (t.dataset.pri) renumerar(reps, c, t.dataset.pri, Number(t.value));
       else if (t.dataset.u) { c.usuarios = t.checked ? [...new Set([...c.usuarios, t.dataset.u])] : c.usuarios.filter((x) => x !== t.dataset.u); aplicarContactos(c, est.usuarios.filter((u) => u.id === t.dataset.u), t.checked); }
       else if (t.matches('[data-u-todos]')) { c.usuarios = t.checked ? est.usuarios.map((u) => u.id) : []; aplicarContactos(c, est.usuarios, t.checked); }
@@ -815,6 +835,8 @@
         window.scrollTo({ top: 0 });
         return;
       }
+      const sg = e.target.closest('[data-seg]')?.dataset.seg;
+      if (sg && est.conf) { est.seg = sg; return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (!a || !est.conf) return;
       if (a === 'guardar') return guardar();

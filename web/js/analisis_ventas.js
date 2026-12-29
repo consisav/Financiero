@@ -50,7 +50,7 @@
   function anillo(t, partes, centro, sub) {
     const R = 74, r0 = 52, total = suma(partes, 'v') || 1; let a = -Math.PI / 2, c = '';
     const p = (r, x) => `${(100 + r * Math.cos(x)).toFixed(2)} ${(100 + r * Math.sin(x)).toFixed(2)}`;
-    partes.filter((x) => x.v > 0).forEach((x) => { const d = Math.min(0.99999, x.v / total) * 2 * Math.PI, b = a + d, l = d > Math.PI ? 1 : 0; c += `<path d="M${p(R, a)} A${R} ${R} 0 ${l} 1 ${p(R, b)} L${p(r0, b)} A${r0} ${r0} 0 ${l} 0 ${p(r0, a)}Z" style="fill:${x.c};stroke:${C.panel};stroke-width:2"><title>${esc(x.t)}</title></path>`; a = b; });
+    partes.filter((x) => x.v > 0).forEach((x) => { const d = Math.min(0.9995, x.v / total) * 2 * Math.PI, b = a + d, l = d > Math.PI ? 1 : 0; c += `<path d="M${p(R, a)} A${R} ${R} 0 ${l} 1 ${p(R, b)} L${p(r0, b)} A${r0} ${r0} 0 ${l} 0 ${p(r0, a)}Z" style="fill:${x.c};stroke:${C.panel};stroke-width:2"><title>${esc(x.t)}</title></path>`; a = b; });
     return `<svg viewBox="22 22 156 156" role="img" aria-label="${esc(t)}" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">${c}${txt(100, 104, centro, { s: 21, b: 1, c: C.tinta })}${sub ? txt(100, 119, sub, { s: 9.5 }) : ''}</svg>`;
   }
   // Líneas por serie en un solo eje; el nombre va en la leyenda y el valor al pasar el cursor.
@@ -64,10 +64,11 @@
   const leyenda = (xs) => `<span class="av-ley">${xs.map((x) => `<span><i style="background:${x.color}"></i>${esc(x.nombre)}</span>`).join('')}</span>`;
 
   window.PANTALLAS = window.PANTALLAS || {};
-  window.PANTALLAS['analisis-ventas'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Análisis de Ventas', icono: 'ti-chart-histogram', clase: 'bk-movimientos bm-solo cx-rep pr-rep gn-pantalla av-pantalla', grupo: 'Ventas Inteligentes' });
+  // sinPantalla { ctx, f }: solo calcula y da las tablas (Reportes gerenciales).
+  window.PANTALLAS['analisis-ventas'] = function (cont, _m, sinPantalla) {
+    const ctx = sinPantalla ? { ...sinPantalla.ctx, filtros() {}, pDet: {} } : montar(cont, { titulo: 'Análisis de Ventas', icono: 'ti-chart-histogram', clase: 'bk-movimientos bm-solo cx-rep pr-rep gn-pantalla av-pantalla', grupo: 'Ventas Inteligentes' });
     const { sb } = ctx, D = window.DETALLE, hoy = fmt.hoy(), dia = fmt.fechaDia, Qm = (n) => `Q ${fmt.monto(r2(n))}`;
-    const f = { desde: `${hoy.slice(0, 4)}-01-01`, hasta: hoy, cliente: '', producto: '', clase: '', tab: 'resumen', orden: 'venta', medida: 'cantidad', dias: 30, prod: null, metas: false, sim: { p: 0, c: 0, q: 0 } };
+    const f = { desde: `${hoy.slice(0, 4)}-01-01`, hasta: hoy, cliente: '', producto: '', clase: '', tab: 'resumen', orden: 'venta', medida: 'cantidad', dias: 30, prod: null, metas: false, sim: { p: 0, c: 0, q: 0 }, ...(sinPantalla?.f || {}) };
     let P = null, tasas = false, todas = [], antesTodas = [], xs = [], ant = [], T = null, E = null, prods = [], clis = [], TT = {}, vez = 0;
     const empresa = () => { const e = ctx.localidad(ctx.sel.loc); return e ? `${e.codigo} · ${e.nombre_comercial}` : ''; };
     const ok = ({ data, error }) => { if (error) throw error; return data; };
@@ -98,10 +99,11 @@
         const Q = M().porcentajes(r[2] || [], P, r[6]), ot = M().costosOT(r[4], r[5] || []).filas, prep = (ys) => M().calcular(ys, P, Q, ot).map((x) => ({ ...x, cant: Number(x.cantidad) || 0, gastos: GASTOS.reduce((t, k) => t + (x[k] || 0), 0), cli: claveCli(x), pro: x.producto_id ? `P${x.producto_id}` : x.clase === 'SERVICIO' ? 'SERV' : `D${String(x.descripcion || '').trim().toUpperCase()}`, vend: /NO ASIGNADO/i.test(E.vendedores?.[x.factura_id] || 'NO ASIGNADO') ? SINV : E.vendedores[x.factura_id] }));
         todas = prep(r[0].concat(porCargar)); antesTodas = prep(r[1] || []);
       } catch (e) {
+        if (sinPantalla) throw e;
         if (n === vez) ctx.pDet.innerHTML = `<p class="vacio">${esc(/analisis_ventas|ganancia_/.test(e.message || '') && /not find|does not exist/.test(e.message) ? 'Falta instalar el script 703 (Análisis de Ventas) en Supabase.' : window.UI.traducirError(e))}</p>`;
         return;
       }
-      filtrar(); pintarFiltros(); pintar();
+      filtrar(); if (sinPantalla) return; pintarFiltros(); pintar();
     }
     const nomCli = (x) => `${x.cliente || 'Sin nombre'}${x.cliente_codigo ? ` — ${x.cliente_codigo}` : ''}`;
     const nomPro = (x) => (x.producto_id ? x.producto || x.descripcion : x.clase === 'SERVICIO' ? 'Servicios' : x.descripcion || 'Sin descripción');
@@ -109,7 +111,7 @@
     const enClase = (ys) => (f.clase ? ys.filter((x) => x.clase === f.clase) : ys);
     function filtrar() {
       const n = (t) => String(t ?? '').trim().toUpperCase(), por = (ys, t, g) => { if (!n(t)) return ys; const e = ys.filter((x) => n(g(x)) === n(t)); return e.length ? e : ys.filter((x) => n(g(x)).includes(n(t))); };
-      const pasa = (ys) => enClase(por(por(ys, f.cliente, nomCli), f.producto, (x) => `${conCod(x)}`));
+      const pasa = (zs) => ((ys) => enClase(por(por(ys, f.cliente, nomCli), f.producto, (x) => `${conCod(x)}`)))(zs.filter((x) => (!f.terceroKey || x.cli === f.terceroKey) && (!f.productoId || String(x.producto_id) === String(f.productoId)) && (!f.vendedor || x.vend === f.vendedor)));
       xs = pasa(todas); ant = pasa(antesTodas); T = M().totales(xs, P); T.gastos = r2(T.bono + T.comision + T.viaje + T.adm + T.gv + T.ban + T.tec); T.cant = suma(xs, 'cant'); T.tasa = T.antes > 0 ? T.isr / T.antes : 0;
       prods = agrupar(xs, 'pro'); clis = agrupar(xs, 'cli'); TT = {};
       const va = new Map(), nc = new Map((E.notas?.productos || []).map((x) => [`P${x.producto_id}`, x])); ant.forEach((x) => { const y = va.get(x.pro) || { neto: 0, cant: 0 }; y.neto += x.neto; y.cant += x.cant; va.set(x.pro, y); });
@@ -124,7 +126,7 @@
 
     // ---------- Metas ----------
     // Meta anual por clase o vendedor, repartida por días. Donde no hay meta se compara con la venta del año anterior en las mismas fechas.
-    const sinFiltro = () => !f.cliente && !f.producto, metaAnual = (a, tipo, k) => Number(P.metas?.[a]?.[tipo]?.[k]) || 0;
+    const sinFiltro = () => !f.cliente && !f.producto && !f.terceroKey && !f.productoId && !f.vendedor, metaAnual = (a, tipo, k) => Number(P.metas?.[a]?.[tipo]?.[k]) || 0;
     function meta(tipo, k, a = f.desde, b = f.hasta) {
       let v = 0, hay = false; const campo = tipo === 'clases' ? 'clase' : 'vend';
       if (sinFiltro() && !(tipo === 'vendedores' && f.clase)) for (let y = Number(a.slice(0, 4)); y <= Number(b.slice(0, 4)); y++) { const m = metaAnual(y, tipo, k); if (!m) continue; hay = true; const i = Math.max(num(a), num(`${y}-01-01`)), z = Math.min(num(b), num(`${y}-12-31`)); v += m * (z - i + 1) / (num(`${y}-12-31`) - num(`${y}-01-01`) + 1); }
@@ -403,22 +405,32 @@
     }
 
     // ---------- PDF y Excel ----------
-    function hojas() {
-      const par = [`Empresa: ${empresa()}`, `Periodo: ${dia(f.desde)} al ${dia(f.hasta)}`, ...(f.cliente ? [`Cliente: ${f.cliente}`] : []), ...(f.producto ? [`Producto: ${f.producto}`] : []), ...(f.clase ? [`Clase: ${NOMBRE[f.clase]}`] : []), 'Quetzales, sin IVA'];
+    function hojas(solo) {
+      const par = [`Empresa: ${empresa()}`, `Periodo: ${dia(f.desde)} al ${dia(f.hasta)}`, ...(f.cliente ? [`Cliente: ${f.cliente}`] : []), ...(f.producto ? [`Producto: ${f.producto}`] : []), ...(f.terceroKey ? [`Cliente: ${xs[0]?.cliente || 'sin ventas en el período'}`] : []), ...(f.productoId ? [`Producto: ${xs[0] ? nomPro(xs[0]) : 'sin ventas en el período'}`] : []), ...(f.vendedor ? [`Vendedor: ${f.vendedor}`] : []), ...(f.clase ? [`Clase: ${NOMBRE[f.clase]}`] : []), 'Quetzales, sin IVA'];
       const tipo = { texto: 'texto', monto: 'monto', num: 'numero', pct: 'porcentaje' };
-      return ['productos', 'meses', 'climes', 'clientes', 'vendedores', 'precios', 'variacion', 'trimestres', 'previsto', 'abc', 'segmentos', 'indicadores'].map((id) => { const d = DEF[id](); return { hoja: d.hoja, titulo: d.titulo, parametros: par, d, columnas: d.cols.map((c) => ({ titulo: c.t, tipo: tipo[c.tipo], ancho: c.a || 14 })), notas: [d.nota, id === 'previsto' ? 'Previsión según las compras de los últimos dos años: es una estimación, no un pedido.' : ''].filter(Boolean),
+      return (solo ? [solo] : ['productos', 'meses', 'climes', 'clientes', 'vendedores', 'precios', 'variacion', 'trimestres', 'previsto', 'abc', 'segmentos', 'indicadores']).map((id) => { const d = DEF[id](); return { hoja: d.hoja, titulo: d.titulo, parametros: par, d, columnas: d.cols.map((c) => ({ titulo: c.t, tipo: tipo[c.tipo], ancho: c.a || 14 })), notas: [d.nota, id === 'previsto' ? 'Previsión según las compras de los últimos dos años: es una estimación, no un pedido.' : ''].filter(Boolean),
         filas: [...d.filas.map((r) => ({ valores: d.cols.map((c) => { const v = c.v(r); return v == null ? '' : typeof v === 'number' ? r2(v) : v; }) })), ...(d.filas.length && d.pie ? d.pie.map((p) => ({ tipo: 'total', valores: p.map((v) => (v == null ? '' : typeof v === 'number' ? r2(v) : v)) })) : [])] }; });
     }
     function exportar(formato) {
       if (!T || !xs.length) return window.FIN.aviso('No hay información con esos parámetros');
       const hs = hojas();
-      if (formato === 'EXCEL') { const [p, ...r] = hs.map((h) => ({ ...h, d: undefined, filas: [...h.filas, ...h.notas.map((t) => ({ valores: [t, ...Array(h.columnas.length - 1).fill('')], tipo: 'nota', combinar: true }))] })); return window.REPORTE_XLSX.generar({ ...p, orgId: ctx.sel.org, locId: ctx.sel.loc, archivo: `Analisis_de_ventas_${f.desde}_${f.hasta}`, hojas: r }); }
+      if (formato === 'EXCEL') { const [p, ...r] = hs.map((h) => ({ ...h, d: undefined, filas: [...window.GESTION.cien(h.columnas, h.filas), ...h.notas.map((t) => ({ valores: [t, ...Array(h.columnas.length - 1).fill('')], tipo: 'nota', combinar: true }))] })); return window.REPORTE_XLSX.generar({ ...p, orgId: ctx.sel.org, locId: ctx.sel.loc, archivo: `Analisis_de_ventas_${f.desde}_${f.hasta}`, hojas: r }); }
       const g = graficas(), caja = (t, s, l = '') => (s ? `<div class="g"><b>${esc(t)}</b>${l}${s}</div>` : ''), kp = [['Venta sin IVA', Qm(T.neto)], ['Cantidad vendida', cant(T.cant)], ['Clientes', clis.length], ['Costo', Qm(T.costo)], ['Gastos adm. y operativos', Qm(T.gastos)], ['Ganancia neta', `${Qm(T.neta)} · ${pct(div(T.neta * 100, T.neto))}`]];
       const portada = `<section><h1>Análisis de Ventas</h1><h2>${esc(hs[0].parametros.join(' · '))}</h2><div class="ks">${kp.map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`).join('')}</div><div class="gs">${caja('Venta por semana', g.semana())}${caja('Cinco productos principales', g.prod(), leyenda(g.sP))}${caja('Venta por mes', g.mes(), leyenda(g.sM))}<div class="g"><b>Lo que dicen las ventas</b><ul>${hallazgos().map((h) => `<li>${esc(h[2])}</li>`).join('')}</ul></div></div></section>`;
       const td = (v, c) => `<td class="${c.tipo === 'texto' ? '' : 'n'}">${v === '' ? '' : typeof v === 'number' ? (c.tipo === 'monto' ? fmt.monto(v) : c.tipo === 'porcentaje' ? pct(v) : cant(v)) : esc(String(v))}</td>`;
       const html = hs.filter((h) => h.d.filas.length).map((h) => `<section class="hj${h.columnas.length > 10 ? ' an' : ''}"><h1>${esc(h.titulo)}</h1><h2>${esc(h.parametros.join(' · '))}</h2><table class="cx"><thead><tr>${h.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'n'}">${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>${h.filas.map((r) => `<tr class="${r.tipo ? 't' : ''}">${h.columnas.map((c, j) => td(r.valores[j], c)).join('')}</tr>`).join('')}</tbody></table>${h.notas.map((t) => `<p class="nt">${esc(t)}</p>`).join('')}</section>`).join('');
       window.BANCOS.imprimir('Análisis de Ventas', `<style>table.cx td,table.cx th{font-size:10px;padding:3px 5px}.an table.cx td,.an table.cx th{font-size:7.5px;padding:2px 3px}td.n{white-space:nowrap}tr.t td{font-weight:bold;background:#eaf0f7;border-top:2px solid #1f3a5f}.nt{font-style:italic;font-size:10px;color:#555;margin:4px 0}.hj{break-before:page}tr{break-inside:avoid}
         .ks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}.ks div{background:#0b2440;color:#fff;border-radius:8px;padding:8px 10px}.ks small{display:block;font-size:9px;opacity:.85}.ks b{font-size:12px}.gs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g{border:1px solid #dbe2ec;border-radius:8px;padding:8px;font-size:11px}.g svg{width:100%;height:auto}.g li{margin:6px 0}.av-ley{float:right;font-size:9px}.av-ley span{margin-left:8px}.av-ley i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>${portada}${html}`, { orgId: ctx.sel.org, locId: ctx.sel.loc, horizontal: true });
+    }
+
+    if (sinPantalla) {
+      const G = window.GRAFICAS, AZ = '#2f6fd6', NA = '#d9731a', VE = '#1f9d74', GR = '#aeb8c6', tops = (ys, t, v, n = 10) => [...ys].sort((a, b) => v(b) - v(a)).slice(0, n).map((x) => ({ etiqueta: t(x), valor: r2(v(x)), texto: Qm(v(x)) }));
+      const porMes = () => { const ms = meses(), an = new Set(ms.map((m) => m.slice(0, 4))).size > 1, s = (ys, m) => r2(suma(ys.filter((x) => x.fecha.startsWith(m)), 'neto')); return [G.columnas('Venta por mes', ms.map((m) => nomMes(m, an)), [{ nombre: 'Este período', color: AZ, valores: ms.map((m) => s(xs, m)) }, { nombre: 'Año anterior', color: GR, valores: ms.map((m) => s(ant, menosAnio(`${m}-01`).slice(0, 7))) }], Qm)]; };
+      const GRAF = { productos: () => [G.barras('Productos con mayor venta', tops(prods, (p) => nomPro(p.x), (p) => p.neto), AZ), G.barras('Productos con mayor ganancia neta', tops(prods, (p) => nomPro(p.x), (p) => p.neta), VE)], meses: porMes, climes: porMes, clientes: () => [G.barras('Clientes principales', tops(clis, (c) => c.x.cliente || 'Sin nombre', (c) => c.neto), AZ)], vendedores: () => [G.barras('Venta por vendedor', tops(vendedores(), (v) => v.k, (v) => v.neto), AZ)],
+        variacion: () => { const cs = clasesV(); return [G.columnas('Real y presupuesto por clase', cs.map((c) => c[1]), [{ nombre: 'Real', color: AZ, valores: cs.map(([k]) => r2(suma(xs.filter((x) => x.clase === k), 'neto'))) }, { nombre: 'Presupuesto', color: NA, valores: cs.map(([k]) => r2(meta('clases', k).v)) }], Qm)]; } };
+      return { async cargar() { await consultar(); return this; }, cfg(id) {
+        const h = hojas(id)[0]; return window.GESTION.reporte({ ...h.d, nota: h.notas.join(' ') }, { parametros: h.parametros, kpis: [['Venta sin IVA', Qm(T.neto)], ['Cantidad vendida', cant(T.cant)], ['Clientes', clis.length], ['Costo', Qm(T.costo)], ['Gastos adm. y operativos', Qm(T.gastos)], ['Ganancia neta', `${Qm(T.neta)} · ${pct(div(T.neta * 100, T.neto))}`]], graficas: xs.length && GRAF[id] ? GRAF[id]().filter(Boolean) : [], orgId: ctx.sel.org, locId: ctx.sel.loc, archivo: `ventas_${id}_${f.desde}_${f.hasta}` });
+      } };
     }
 
     // ---------- Eventos ----------
@@ -447,5 +459,17 @@
     let reloj = 0; const alCambiar = () => { if (!cont.isConnected || !cont.querySelector('.av-form')) return removeEventListener('resize', alCambiar); clearTimeout(reloj); reloj = setTimeout(() => { if (T && cont.isConnected) { window.CUENTAS_XLSX.ajustarAlto(cont); dibujar(); if (!f.metas) VISTAS[f.tab][1].forEach(pintarTabla); } }, 200); };
     addEventListener('resize', alCambiar);
     iniciar();
+  };
+
+  // ---------- Reportes gerenciales ----------
+  const REPORTES = [['productos', 'Productos vendidos, costo y ganancia', 'ti-package'], ['meses', 'Ventas por producto y mes', 'ti-calendar-stats'], ['climes', 'Análisis mensual por clientes', 'ti-calendar-user'], ['clientes', 'Clientes que más compran', 'ti-users'], ['vendedores', 'Venta por vendedor y mes', 'ti-user-star'], ['precios', 'Precios por cliente', 'ti-tag'], ['variacion', 'Presupuesto y resultado', 'ti-report-money'], ['trimestres', 'Ventas por trimestre', 'ti-calendar-dollar'], ['previsto', 'Venta prevista', 'ti-target-arrow'], ['abc', 'ABC de productos', 'ti-sort-descending'], ['segmentos', 'Segmentos de clientes', 'ti-users-group'], ['indicadores', 'Indicadores financieros', 'ti-gauge']];
+  let memoria = null; const limpiarNit = (k) => (/^N/.test(k || '') ? `N${limpio(k.slice(1))}` : k);
+  window.ANALISIS_VENTAS = {
+    REPORTES: REPORTES.map(([id, nombre, icono]) => ({ id: `av:${id}`, nombre, icono, segmento: 'Análisis de Ventas', apagado: true })),
+    async cfg(id, e, q) {
+      memoria = memoria || window.GESTION.memoria(); q = { ...q, tercero: limpiarNit(q.tercero) };
+      const d = await memoria([e.ctx.sel.loc, q.desde, q.fecha, q.tercero, q.producto, q.vendedor].join('|'), () => window.PANTALLAS['analisis-ventas'](null, null, { ctx: e.ctx, f: { desde: q.desde, hasta: q.fecha, terceroKey: q.tercero || '', productoId: q.producto || '', medida: 'venta' } }).cargar());
+      return d.cfg(id);
+    }
   };
 })();

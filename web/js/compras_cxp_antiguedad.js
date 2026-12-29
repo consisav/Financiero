@@ -34,11 +34,12 @@
   }
   async function porPartes(ids, leer) { const out = []; for (let i = 0; i < ids.length; i += 300) out.push(...(await leer(ids.slice(i, i + 300)))); return out; }
 
-  window.PANTALLAS['cxp-antiguedad'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Antigüedad de saldos', icono: 'ti-hourglass', clase: 'bk-movimientos bm-solo cx-rep cx-antiguedad', grupo: 'Compras · Procesos' });
+  // sinPantalla { ctx, f }: devuelve solo el contenido del reporte (Reportes gerenciales).
+  window.PANTALLAS['cxp-antiguedad'] = function (cont, _m, sinPantalla) {
+    const ctx = sinPantalla ? { ...sinPantalla.ctx, localidades: [sinPantalla.ctx.localidad(sinPantalla.ctx.sel.loc)], organizaciones: [], filtros() {}, pDet: {} } : montar(cont, { titulo: 'Antigüedad de saldos', icono: 'ti-hourglass', clase: 'bk-movimientos bm-solo cx-rep cx-antiguedad', grupo: 'Compras · Procesos' });
     const { sb } = ctx;
     const hoy = fmt.hoy();
-    const f = { corte: hoy, ambito: 'EMPRESA', base: 'VENCE', tramos: 'LARGO', moneda: 'Q', agrupar: 'PROVEEDOR', tipo: '', proveedor: '', vista: 'TABLA' };
+    const f = { corte: hoy, ambito: 'EMPRESA', base: 'VENCE', tramos: 'LARGO', moneda: 'Q', agrupar: 'PROVEEDOR', tipo: '', proveedor: '', vista: 'TABLA', ...(sinPantalla?.f || {}) };
     let docs = [], compras365 = 0, tipos = [], cargado = '', turno = 0;
     const T = () => TRAMOS[f.tramos];
     const tramoDe = (mora) => T().findIndex(([, a, b]) => mora >= a && mora <= b);
@@ -115,8 +116,9 @@
         tipos = [...new Set(docs.map((d) => d.tipo))].sort();
         if (f.tipo && !tipos.includes(f.tipo)) f.tipo = '';
         cargado = clave;
+        if (sinPantalla) { if (f.tercero) docs = docs.filter((d) => d.provKey === `${d.loc}|${f.tercero.replace(/^P/, '')}`); return; }
         pintarFiltros();
-      } catch (e) { if (t === turno) ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
+      } catch (e) { if (sinPantalla) throw e; if (t === turno) ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
       pintar();
     }
 
@@ -265,10 +267,8 @@
         <div class="gr">${graficas(R).join('')}</div>`, { locId: ctx.sel.loc, horizontal: true });
     }
 
-    async function excel() {
-      const R = calcular();
-      if (!R.ds.length) return window.FIN.aviso('No hay saldos con esos parámetros');
-      if (!window.REPORTE_XLSX) return window.FIN.aviso('No se pudo generar el Excel');
+    // Contenido del reporte para Excel y para los Reportes gerenciales.
+    function contenido(R) {
       const cab = encabezado();
       const columnas = [...cab.map((c) => ({ titulo: c, ancho: /Proveedor|Tipo de proveedor|Documento/.test(c) ? 40 : /NIT/.test(c) ? 24 : 12, tipo: /Docs|mora/.test(c) ? 'numero' : 'texto' })),
         ...T().map(([t]) => ({ titulo: t, ancho: 14, tipo: 'monto' })), { titulo: 'Total', ancho: 16, tipo: 'monto' }];
@@ -284,11 +284,18 @@
       filas.push(filaCons('Total general', R.totQ.map(r2), r2(R.total), 'total'));
       filas.push(filaCons('% del total', R.totQ.map((v) => pct(v, R.total)), '100%', 'subtotal'));
       alertas(R).forEach((a) => filas.push({ tipo: 'nota', valores: [a], combinar: true }));
-      const imagenes = await Promise.all(graficas(R).map((g) => window.GRAFICAS.png(g))).catch(() => []);
       const e = ctx.localidad(ctx.sel.loc);
-      return Promise.resolve(window.REPORTE_XLSX.generar({ titulo: tituloRep(), parametros: parametros(), orgId: ctx.sel.org, locId: f.ambito === 'TODAS' ? null : ctx.sel.loc, hoja: 'Antigüedad de saldos',
-        archivo: `antiguedad_saldos_proveedores_${f.ambito === 'TODAS' ? 'consolidado' : e?.codigo || ''}_${f.corte}`, columnas, filas, imagenes })).catch((er) => window.FIN.aviso(er.message || 'No se pudo generar el Excel'));
+      return { titulo: tituloRep(), parametros: parametros(), orgId: ctx.sel.org, locId: f.ambito === 'TODAS' ? null : ctx.sel.loc, hoja: 'Antigüedad de saldos',
+        archivo: `antiguedad_saldos_proveedores_${f.ambito === 'TODAS' ? 'consolidado' : e?.codigo || ''}_${f.corte}`, columnas, filas };
     }
+    async function excel() {
+      const R = calcular();
+      if (!R.ds.length) return window.FIN.aviso('No hay saldos con esos parámetros');
+      if (!window.REPORTE_XLSX) return window.FIN.aviso('No se pudo generar el Excel');
+      const imagenes = await Promise.all(graficas(R).map((g) => window.GRAFICAS.png(g))).catch(() => []);
+      return Promise.resolve(window.REPORTE_XLSX.generar({ ...contenido(R), imagenes })).catch((er) => window.FIN.aviso(er.message || 'No se pudo generar el Excel'));
+    }
+    if (sinPantalla) return { async cfg() { await consultar(); const R = calcular(), q = (v) => `Q ${fmt.monto(v)}`; return { ...contenido(R), n: R.ds.length, graficas: graficas(R), kpis: [['Saldo por pagar', q(R.total)], ['Vencido', `${q(R.vencido)} · ${pct(R.vencido, R.total)}`], ['Por vencer', q(R.total - R.vencido)]] }; } };
 
     cont.addEventListener('change', (e) => {
       const cambio = ctx.cambioOrgLoc(e);
