@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Canalización Clientes</title>
+  <link rel="icon" href="img/icono-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/canalizacion.css?v=20261229a1">
+</head>
+<body>
+  <main id="acceso" class="acceso" hidden>
+    <form id="f-entrar" class="tarjeta">
+      <div class="marca"><i class="ti ti-filter-dollar" aria-hidden="true"></i> Canalización Clientes</div>
+      <h1>Iniciar sesión</h1>
+      <p class="suave">Usa el mismo usuario y contraseña del Financiero.</p>
+      <label class="campo"><span>Usuario o correo</span><input name="correo" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label class="campo"><span>Contraseña</span><input name="clave" type="password" autocomplete="current-password" required></label>
+      <button class="b primario" type="submit">Iniciar sesión</button>
+      <p id="acceso-msj" class="error" role="alert"></p>
+      <p class="suave"><a href="index.html">Ir al Financiero</a></p>
+    </form>
+  </main>
+  <div id="app" class="app" hidden>
+    <aside id="lateral" class="lateral">
+      <a class="marca" href="#/inicio"><i class="ti ti-filter-dollar" aria-hidden="true"></i> Canalización<br>Clientes</a>
+      <nav id="nav" aria-label="Opciones"></nav>
+      <div class="lateral-pie"><span id="quien"></span><a href="index.html" title="Abrir el Financiero"><i class="ti ti-chart-pie" aria-hidden="true"></i> Financiero</a><button type="button" data-a="salir"><i class="ti ti-logout" aria-hidden="true"></i> Salir</button></div>
+    </aside>
+    <div class="principal">
+      <header class="superior">
+        <button type="button" class="b icono solo-movil" data-a="menu" aria-label="Abrir menú"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+        <select id="empresa" aria-label="Empresa"></select>
+        <label class="buscar"><i class="ti ti-search" aria-hidden="true"></i><input id="buscar" type="search" placeholder="Buscar cliente, compañía o negociación" autocomplete="off" aria-label="Buscar"><div id="hallazgos" class="hallazgos" hidden></div></label>
+        <button type="button" class="b primario" data-a="nuevo-trato" data-tipo="PROSPECTO"><i class="ti ti-plus" aria-hidden="true"></i> <span>Nuevo prospecto</span></button>
+      </header>
+      <section id="vista" class="vista" tabindex="-1"></section>
+    </div>
+  </div>
+  <div id="velo" class="velo" hidden></div>
+  <aside id="ficha" class="ficha" role="dialog" aria-modal="true" aria-label="Ficha" hidden></aside>
+  <dialog id="dialogo" class="dialogo"></dialog>
+  <div id="aviso" class="aviso" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js?v=20261107n"></script>
+  <script src="js/lecturas.js?v=20261226z5"></script>
+  <script src="js/canalizacion.js?v=20261229a1"></script>
+  <script src="js/canalizacion_ventas.js?v=20261229a1"></script>
+  <script src="js/canalizacion_procesos.js?v=20261229a1"></script>
+</body>
+</html>

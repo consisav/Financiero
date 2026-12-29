@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Solicitud de información</title>
+  <link rel="stylesheet" href="css/canalizacion.css?v=20261229a1">
+</head>
+<body>
+  <main class="acceso"><form id="f" class="tarjeta" hidden>
+    <p id="emp" class="suave"></p><h1 id="tit"></h1><p id="txt" class="suave"></p>
+    <label class="campo"><span>Nombre</span><input name="nombre" maxlength="120" autocomplete="name" required></label>
+    <label class="campo"><span>Compañía (opcional)</span><input name="compania" maxlength="120" autocomplete="organization"></label>
+    <label class="campo"><span>Teléfono</span><input name="telefono" type="tel" maxlength="20" autocomplete="tel"></label>
+    <label class="campo"><span>Correo</span><input name="correo" type="email" maxlength="120" autocomplete="email"></label>
+    <label class="campo"><span>¿En qué te podemos ayudar?</span><textarea name="mensaje" rows="4" maxlength="1500"></textarea></label>
+    <label class="trampa" aria-hidden="true">Sitio web<input name="web" tabindex="-1" autocomplete="off"></label>
+    <label class="casilla"><input type="checkbox" name="acepta"> Acepto recibir información y promociones</label>
+    <button class="b primario" type="submit">Enviar</button>
+    <p class="suave">Usaremos tus datos para responder a tu solicitud y, solo si lo aceptas, para enviarte promociones.</p>
+  </form><p id="msj" class="tarjeta" role="status">Cargando…</p></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js?v=20261107n"></script>
+  <script>
+  (async () => {
+    const $ = (i) => document.getElementById(i), msj = (t) => { $('msj').textContent = t; $('msj').hidden = !t; };
+    const c = window.FIN_CONFIG, sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const token = new URLSearchParams(location.search).get('f') || '';
+    const { data, error } = await sb.rpc('can_formulario_ver', { p_token: token });
+    if (error || !data) return msj('Este formulario no está disponible.');
+    $('emp').textContent = data.empresa || ''; $('tit').textContent = data.titulo; $('txt').textContent = data.texto || ''; msj(''); $('f').hidden = false;
+    $('f').addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true;
+      const d = Object.fromEntries(new FormData(f)); d.acepta = f.elements.acepta.checked;
+      const r = await sb.rpc('can_formulario_enviar', { p_token: token, p: d }); b.disabled = false;
+      if (r.error) return msj(r.error.message || 'No se pudo enviar. Intenta de nuevo.');
+      f.hidden = true; msj('Gracias. Recibimos tu solicitud y te responderemos pronto.');
+    });
+  })();
+  </script>
+</body>
+</html>

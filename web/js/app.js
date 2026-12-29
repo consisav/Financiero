@@ -587,7 +587,7 @@
             <p>${esc(m.descripcion)}</p>
             ${m.enlace ? `<div class="chips"><span class="chip">${esc(m.sistema || m.corto)}</span></div>` : `<div class="chips">${gruposDe(m).slice(0, 5).map((g) => `<span class="chip">${esc(g.nombre)}</span>`).join('')}</div>`}
             <div class="tarjeta-pie">
-              <span>${m.enlace ? 'Sistema externo · se abre en otra pestaña' : `${cuenta(m)} opciones · ${permisos[m.id].puede_editar ? 'Edición' : 'Solo lectura'}`}</span>
+              <span>${m.enlace ? (/^https?:/.test(m.enlace) ? 'Sistema externo · se abre en otra pestaña' : 'Sistema propio · se abre en otra pestaña') : `${cuenta(m)} opciones · ${permisos[m.id].puede_editar ? 'Edición' : 'Solo lectura'}`}</span>
               <i class="ti ti-arrow-right" aria-hidden="true"></i>
             </div>
           </a>`).join('')}

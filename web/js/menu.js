@@ -1426,6 +1426,19 @@ window.MODULOS = [
     }
   },
   {
+    id: 'canalizacion',
+    corto: 'Canalización Clientes',
+    color: 'turquesa',
+    hereda: 'facturacion',
+    nombre: 'Canalización Clientes',
+    icono: 'ti-filter-dollar',
+    sistema: 'Canalización Clientes',
+    enlace: 'canalizacion.html',
+    descripcion: 'Prospectos y negociaciones por etapas, contactos, cotizaciones, cobros, automatización, contact center, marketing e inteligencia de ventas.',
+    subgrupos: {},
+    opciones: {}
+  },
+  {
     id: 'odontologia',
     corto: 'Odontología',
     color: 'azul',
