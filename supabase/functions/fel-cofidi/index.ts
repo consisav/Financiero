@@ -87,6 +87,7 @@ Deno.serve(async (req) => {
     const pref = cx.secreto || "COFIDI";
     let nReq = nombreSecreto(pref, "REQUESTOR", cx.ambiente, loc.codigo);
     let nUsr = nombreSecreto(pref, "USUARIO", cx.ambiente, loc.codigo);
+    const propioReq = nReq, propioUsr = nUsr;
     let requestor = secreto(nReq);
     let user = secreto(nUsr);
     // Solo en PRUEBAS: si la empresa no tiene los suyos, se usan los generales <prefijo>_REQUESTOR_PRUEBAS o <prefijo>_REQUESTOR
@@ -132,7 +133,14 @@ Deno.serve(async (req) => {
     // Si COFIDI no reconoce el Requestor, se informa qué se envió (nunca el valor completo) para revisarlo en Secrets.
     if (res && res.ok === false && /requestor/i.test(JSON.stringify(res))) {
       let host = ""; try { host = new URL(cx.url).host; } catch { host = cx.url; }
-      const diag = `Se envió el secreto ${nReq} (termina en «${requestor.slice(-4)}», ${requestor.length} caracteres), ambiente ${cx.ambiente}, servidor ${host}, NIT emisor ${prep.nit_emisor}. Revisa que ese requestor sea el que COFIDI asignó a ese NIT para ese ambiente.`;
+      // COFIDI asigna un requestor a cada NIT: si con ese ya se certificó otro NIT, se dice de cuál es.
+      const { data: otro } = await admin.from("sat_fel_procesos").select("nit_emisor").eq("estado", "CERTIFICADO").neq("nit_emisor", prep.nit_emisor)
+        .like("respuesta", `%<Requestor>${requestor.replace(/[%_\]/g, "")}</Requestor>%`).order("id", { ascending: false }).limit(1).maybeSingle();
+      const general = nReq !== propioReq;
+      const diag = `Se envió el secreto ${nReq} (termina en «${requestor.slice(-4)}», ${requestor.length} caracteres), ambiente ${cx.ambiente}, servidor ${host}, NIT emisor ${prep.nit_emisor}. `
+        + (otro ? `Ese requestor es del NIT ${otro.nit_emisor}: con él ya se certificó. ` : "")
+        + (general ? `La empresa ${loc.codigo} no tiene sus propios secretos y se usó el general. Crea ${propioReq} y ${propioUsr} en Supabase (Edge Functions › Secrets) con los datos que COFIDI asignó a ese NIT.`
+          : `Revisa que ese requestor sea el que COFIDI asignó a ese NIT para ese ambiente.`);
       if (res.mensaje) res.mensaje = `${res.mensaje} · ${diag}`; else res.error = `${res.error || "COFIDI no reconoció el Requestor."} · ${diag}`;
     }
     return responder(res);
