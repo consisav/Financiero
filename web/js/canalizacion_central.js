@@ -5,12 +5,12 @@
   const aqui = (loc) => loc === S.loc && C.ruta() === 'central', admin = () => S.editar && ['superadministrador', 'administrador'].includes(S.perfil?.rol_id), mia = () => T.on && T.loc === S.loc;
   const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], H = { dias: 7, res: '' };
   const RES = { CONTESTADA: ['c-verde', 'Contestada'], PERDIDA: ['c-rojo', 'Sin contestar'], RECHAZADA: ['c-ambar', 'Rechazada'], ABANDONADA: ['c-ambar', 'Colgó antes'], OCUPADA: ['c-ambar', 'Ocupada'], SIN_CANAL: ['c-rojo', 'Sin líneas'] };
-  let tab = 'tablero', tabl = null, cen = null, pidiendo = false, n3 = 0, firma = '';
+  let tab = 'tablero', tabl = null, cen = null, cwa = null, pidiendo = false, n3 = 0, firma = '';
   const cab = () => `<div class="titulo"><h1>Central telefónica</h1><div class="seg">${[['tablero', 'Tablero'], ['llamadas', 'Llamadas'], ...(admin() ? [['ajustes', 'Configuración']] : [])].map(([k, t]) => `<button type="button" data-a="cen-tab" data-t="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div><span class="sep"></span>${S.editar ? boton('llamar-wa', 'brand-whatsapp', 'Llamar por WhatsApp', {}) + boton('invitar-llamar', 'phone-incoming', 'Invitar a llamar', {}) : ''}${mia() ? `<span class="et c-verde">${icono('phone')} Tu extensión: ${T.ext.numero}</span>` : boton('tel-conectar', 'phone-plus', T.on ? 'Usar mi teléfono en esta empresa' : 'Conectar mi teléfono', {}, 'primario')}</div>`;
 
   function ranura(n, l) {
     const v = { TIMBRANDO: ['c-ambar', 'Timbrando'], COLA: ['c-ambar', 'En cola'], EN_CURSO: ['c-rojo', l?.tipo === 'SIMULADA' ? 'Prueba' : 'Hablando'] }[l?.estado] || ['c-verde', 'Libre'];
-    return `<div class="ranura ${v[0]} ${l ? 'usa' : ''}"><small>Canal ${n}</small><b>${v[1]}</b>${l ? `<time data-desde="${esc(l.desde)}">${VOZ.reloj(l.desde)}</time>${l.tipo === 'SIMULADA' ? '' : `<span>${esc([l.de, l.a].filter(Boolean).join(' y '))}</span>`}` : ''}</div>`;
+    return `<div class="ranura ${v[0]} ${l ? 'usa' : ''}"><small>Canal ${n}</small><b>${v[1]}</b>${l ? `<time data-desde="${esc(l.desde)}">${VOZ.reloj(l.desde)}</time>${l.tipo === 'SIMULADA' ? '' : `<span>${esc([l.de, l.tipo === 'WHATSAPP' ? l.opcion : l.a].filter(Boolean).join(' y '))}</span>`}` : ''}</div>`;
   }
   function htmlTablero() {
     const d = tabl, n = d.total, oc = d.canales.filter((c) => c.estado === 'EN_CURSO').length, lib = Math.max(0, n - d.canales.length), h = d.hoy;
@@ -28,7 +28,7 @@
     const [xs, d] = await Promise.all([q.order('id', { ascending: false }).then(ok), tabl || rpc('can_tel_tablero', { p_loc: loc })]); if (!aqui(loc) || tab !== 'llamadas') return; tabl = d;
     const quien = (id) => (id ? C.nombreResp(id) || d.personas.find((p) => p.id === id)?.nombre || '' : ''), lista = (f, t, v, os) => `<select data-f="${f}" aria-label="${t}">${os.map(([k, x]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
     $('vista').innerHTML = `${cab()}<div class="titulo">${lista('cen-dias', 'Período', H.dias, [[1, 'Último día'], [7, 'Últimos 7 días'], [30, 'Últimos 30 días'], [365, 'Último año']])}${lista('cen-res', 'Resultado', H.res, [['', 'Todos los resultados'], ...Object.entries(RES).map(([k, v]) => [k, v[1]])])}<span class="suave">${xs.length} ${xs.length === 1 ? 'llamada' : 'llamadas'}</span></div>
-      ${xs.length ? `<div class="tabla tarj"><table><thead><tr><th>Fecha</th><th>De</th><th>Con</th><th>Opción</th><th>Resultado</th><th class="n">Canal</th><th class="n">Duración</th><th></th></tr></thead><tbody>${xs.map((l) => { const c = de('contactos', l.contacto_id); return `<tr><td>${fechaHora(l.creado_en)}</td><td><b>${esc(c?.nombre || quien(l.origen_id) || 'Visitante')}</b><small>${l.tipo === 'WEB' ? 'Desde la web' : 'Interna'}${l.transferencias ? ' · transferida' : ''}</small></td><td>${esc(quien(l.destino_id))}</td><td>${esc(l.opcion || '')}</td><td><span class="et ${RES[l.resultado]?.[0]}">${RES[l.resultado]?.[1] || ''}</span></td><td class="n" data-t="Canal">${l.canal || '—'}</td><td class="n" data-t="Duración">${l.contestada_en && l.fin ? VOZ.reloj(l.contestada_en, l.fin) : '—'}</td><td><div class="acc">${c && S.editar && C.puedeCanal('LLAMADA', c) ? boton('comunicar', 'phone', 'Devolver', { canal: 'LLAMADA', id: c.id, ...(l.trato_id ? { trato: l.trato_id } : {}) }, 'chico') : ''}${de('tratos', l.trato_id) ? boton('ficha', 'external-link', 'Ficha', { id: l.trato_id }, 'chico') : ''}</div></td></tr>`; }).join('')}</tbody></table></div>` : vacio('phone', 'No hay llamadas en este período.')}`;
+      ${xs.length ? `<div class="tabla tarj"><table><thead><tr><th>Fecha</th><th>De</th><th>Con</th><th>Opción</th><th>Resultado</th><th class="n">Canal</th><th class="n">Duración</th><th></th></tr></thead><tbody>${xs.map((l) => { const c = de('contactos', l.contacto_id), w = l.tipo === 'WHATSAPP'; return `<tr><td>${fechaHora(l.creado_en)}</td><td><b>${esc((!w && c?.nombre) || quien(l.origen_id) || 'Visitante')}</b><small>${w ? 'Por WhatsApp' : l.tipo === 'WEB' ? 'Desde la web' : 'Interna'}${l.transferencias ? ' · transferida' : ''}</small></td><td>${esc(w ? c?.nombre || l.opcion || '' : quien(l.destino_id))}</td><td>${esc((!w && l.opcion) || '')}</td><td><span class="et ${RES[l.resultado]?.[0]}">${RES[l.resultado]?.[1] || ''}</span></td><td class="n" data-t="Canal">${l.canal || '—'}</td><td class="n" data-t="Duración">${l.contestada_en && l.fin ? VOZ.reloj(l.contestada_en, l.fin) : '—'}</td><td><div class="acc">${c && S.editar && C.puedeCanal('LLAMADA', c) ? boton('comunicar', 'phone', w ? 'Llamar' : 'Devolver', { canal: 'LLAMADA', id: c.id, ...(l.trato_id ? { trato: l.trato_id } : {}) }, 'chico') : ''}${de('tratos', l.trato_id) ? boton('ficha', 'external-link', 'Ficha', { id: l.trato_id }, 'chico') : ''}</div></td></tr>`; }).join('')}</tbody></table></div>` : vacio('phone', 'No hay llamadas en este período.')}`;
   }
   const enlaceWeb = (c) => `${new URL('canalizacion_publico.html', location.href).href}?v=${c.token}`;
   // Prepara un WhatsApp para llamar a la central: a un contacto (enlace «Llámanos») o a alguien del equipo, para hacer pruebas.
@@ -50,17 +50,37 @@
     return { numero, alAbrir, del, trato: (k) => S.tratos.find((t) => t.contacto_id === k.id && t.estado === 'ABIERTO') };
   }
   // WhatsApp no deja marcar solo desde un enlace: se abre el chat de la persona y ahí se pulsa el teléfono.
-  const PASO = '<p class="suave">Se abre el chat de WhatsApp de la persona: pulsa ahí el icono del teléfono para llamar.</p>';
+  const PASO = '<p class="suave">Se abre el chat de WhatsApp de la persona: pulsa ahí el icono del teléfono para llamar.</p>', DOS = '<p class="suave"><b>Llamar ahora</b>: hablas desde esta página, con el número de la empresa. <b>Abrir WhatsApp</b>: abre el chat para llamar desde tu propio WhatsApp.</p>';
+  // Agrega «Llamar ahora». Meta exige que la persona haya dado permiso; si falta, se le puede pedir aquí mismo.
+  function directa(f, loc, elegido) {
+    const pie = f.querySelector('footer'), er = f.querySelector('.error'), b = document.createElement('button'), q = document.createElement('button');
+    b.type = q.type = 'button'; b.className = 'b primario'; b.innerHTML = `${icono('phone')} Llamar ahora`; q.className = 'b'; q.textContent = 'Pedir permiso'; q.hidden = true; pie.querySelector('[type=submit]').classList.remove('primario'); pie.append(q, b);
+    const hacer = (fn) => async () => { if (b.disabled) return; b.disabled = q.disabled = true; er.textContent = ''; try { await fn(elegido(f)); } catch (e) { console.error(e); er.textContent = C.texto(e); } finally { b.disabled = q.disabled = false; } };
+    b.onclick = hacer(async (d) => {
+      q.hidden = true; if (T.act) throw new Error('Termina la llamada que tienes en curso.'); VOZ.audio(); er.textContent = 'Consultando con WhatsApp…';
+      const r = await T.wa('permiso', { localidad: loc, destino: d.destino }); if (!f.isConnected || !f.closest('dialog').open) return;
+      if (!r.puede) { q.hidden = !r.pedir; throw new Error(r.estado !== 'no_permission' ? 'WhatsApp no permite llamar a esta persona en este momento.' : `${d.nombre} todavía no ha dado permiso para recibir llamadas de la empresa.${r.pedir ? '' : ' Ya se le pidió hace poco; espera su respuesta.'}`); }
+      if (!mia()) await T.conectar(loc); if (!mia()) return; er.textContent = ''; f.closest('dialog').close(); T.llamarWa(d.destino, d.nombre);
+    });
+    q.onclick = hacer(async (d) => { await T.wa('pedir', { localidad: loc, destino: d.destino }); q.hidden = true; er.textContent = ''; aviso('Permiso solicitado. Cuando lo acepte en su WhatsApp, vuelve a llamar.'); });
+    f.addEventListener('input', () => { q.hidden = true; er.textContent = ''; });
+  }
   async function llamarWa(d) {
     const loc = S.loc, llamar = (k, t) => {
       C.abrirCanal('WHATSAPP', k);
       setTimeout(() => formulario({ titulo: `Llamada por WhatsApp a ${k.nombre}`, boton: 'Guardar resultado', extra: PASO, campos: [{ n: 'texto', t: 'Resultado de la llamada', tipo: 'area', filas: 5, req: true }],
         guardar: async (v) => { if (loc !== S.loc) throw new Error('Cambiaste de empresa. Regresa a la anterior para guardar.'); await C.guardarEn('can_conversaciones', { contacto_id: k.id, trato_id: t?.id || null, canal: 'LLAMADA', direccion: 'SALIENTE', texto: `Por WhatsApp: ${v.texto}` }); aviso('Comunicación registrada'); C.rutear(); } }), 0);
     };
-    if (d.id) { const k = de('contactos', d.id); if (!C.puedeCanal('WHATSAPP', k)) aviso('El contacto no tiene teléfono'); else llamar(k, d.trato && de('tratos', d.trato)); return; }
+    if (d.id) { const k = de('contactos', d.id); if (!C.puedeCanal('WHATSAPP', k)) aviso('El contacto no tiene teléfono'); else { const t = d.trato && de('tratos', d.trato); formulario({ titulo: `Llamar a ${k.nombre}`, boton: 'Abrir WhatsApp', campos: [], extra: DOS, alAbrir: (f) => directa(f, loc, () => ({ destino: { contacto: k.id, trato: t?.id || null }, nombre: k.nombre })), guardar: async () => llamar(k, t) }); } return; }
     const P = await personas(loc); if (loc !== S.loc) return;
     formulario({
-      titulo: 'Llamar por WhatsApp', boton: 'Abrir WhatsApp', extra: PASO, alAbrir: P.alAbrir,
+      titulo: 'Llamar por WhatsApp', boton: 'Abrir WhatsApp', extra: DOS,
+      alAbrir: (f) => {
+        P.alAbrir(f); directa(f, loc, () => {
+          const v = { c: f.elements.c.value, tel: f.elements.tel.value.trim() }; if (!v.c) throw new Error('Elige a quién llamar.');
+          if (f.elements.para.value === 'U') { const k = P.del(v); return { destino: { perfil: v.c, telefono: k.telefono }, nombre: k.nombre }; } const k = de('contactos', v.c); return { destino: { contacto: k.id, trato: P.trato(k)?.id || null }, nombre: k.nombre };
+        });
+      },
       campos: [{ n: 'para', t: 'Llamar a', tipo: 'lista', req: true, todo: true, v: 'C', ops: [['C', 'Cliente o contacto'], ['U', 'Usuario del equipo']] }, { n: 'busca', t: 'Buscar', todo: true }, { n: 'c', t: 'Persona', tipo: 'lista', req: true, todo: true, ops: [] }, { n: 'tel', t: 'Su número de WhatsApp *', todo: true, max: 20 }],
       guardar: async (v) => { if (!v.c) throw new Error('Elige a quién llamar.'); if (v.para === 'U') { C.abrirCanal('WHATSAPP', P.del(v)); return; } const k = de('contactos', v.c); llamar(k, P.trato(k)); }
     });
@@ -84,11 +104,22 @@
       }
     });
   }
+  const WEBHOOK = `${sb.supabaseUrl}/functions/v1/canalizacion-whatsapp`;
+  const ajustesWa = () => formulario({
+    titulo: 'Llamadas por WhatsApp', campos: [{ n: 'activo', t: 'Permitir «Llamar ahora» en esta empresa', tipo: 'casilla', v: cwa?.activo, todo: true }, { n: 'numero_id', t: 'Identificador del número en Meta (Phone number ID)', v: cwa?.numero_id, max: 25, req: true, todo: true }, { n: 'numero', t: 'Número de WhatsApp, con código de país', v: cwa?.numero, max: 20, todo: true }],
+    extra: '<p class="suave">Los secretos WHATSAPP_TOKEN, WHATSAPP_APP_SECRET y WHATSAPP_VERIFY_TOKEN se escriben en Supabase: Edge Functions, Secrets.</p>',
+    guardar: async (v) => { await rpc('can_wa_guardar', { p_loc: S.loc, p: v }); aviso('WhatsApp guardado'); C.rutear(); }
+  });
+  async function revisarWa() {
+    const z = $('wa-estado'); z.textContent = 'Revisando…';
+    try { const r = await T.wa('revisar', { localidad: S.loc }); z.textContent = r.faltan.length ? `Faltan en los secretos de Supabase: ${r.faltan.join(', ')}.` : `Conectado con ${[r.numero, r.nombre].filter(Boolean).join(' · ')}. ${r.aviso || (r.llamadas === 'ENABLED' ? 'Las llamadas están activadas en Meta.' : 'Falta pulsar «Activar llamadas en Meta».')}`; } catch (e) { z.textContent = C.texto(e); }
+  }
   async function pantAjustes(loc) {
-    const c = await rpc('can_tel_central_ver', { p_loc: loc }); if (!aqui(loc) || tab !== 'ajustes') return; cen = c;
+    const [c, w] = await Promise.all([rpc('can_tel_central_ver', { p_loc: loc }), rpc('can_wa_ver', { p_loc: loc })]); if (!aqui(loc) || tab !== 'ajustes') return; cen = c; cwa = w;
     $('vista').innerHTML = `${cab()}<div class="rejilla"><section class="panel"><h2>Llamadas desde la web <span class="et ${c?.activo ? 'c-verde' : 'c-pizarra'}">${c?.activo ? (c.abierta ? 'Abierta ahora' : 'Fuera de horario') : 'Apagada'}</span></h2><p class="suave">Quien abre el enlace llama desde su navegador, sin marcar un número, y timbra en las extensiones conectadas.</p>${c?.activo ? `<p style="overflow-wrap:anywhere;margin-top:8px">${esc(enlaceWeb(c))}</p><div class="botones" style="margin-top:8px">${boton('cen-enlace', 'copy', 'Copiar enlace', {}, 'chico')}${boton('cen-codigo', 'code', 'Código para el sitio', {}, 'chico')}<a class="b chico" href="${esc(enlaceWeb(c))}" target="_blank" rel="noopener">${icono('external-link')} Ver</a></div>` : ''}<div style="margin-top:10px">${boton('cen-ajustes', 'settings', 'Configurar', {}, 'primario')}</div></section>
       <section class="panel"><h2>Menú y horario</h2>${c ? `<div class="datos"><div><span>Horario</span><b>${c.dias.map((d) => DIAS[d - 1]).join(', ')}<br>${c.desde.slice(0, 5)} a ${c.hasta.slice(0, 5)}</b></div><div><span>Canales</span><b>${c.canales}</b></div><div><span>Espera máxima</span><b>${c.espera_max} s</b></div></div>${c.opciones.length ? `<ol>${c.opciones.map((o) => `<li><b>${esc(o.nombre)}</b>: ${esc(o.personas.map(C.nombreResp).filter(Boolean).join(', ') || 'todo el equipo')}</li>`).join('')}</ol>` : '<p class="suave" style="margin-top:8px">Sin menú: timbra a todo el equipo.</p>'}` : '<p class="suave">Todavía sin configurar. Las llamadas entre extensiones ya funcionan.</p>'}</section>
-      <section class="panel"><h2>Redes con bloqueo <span class="et c-verde">${c?.turn_url ? 'TURN configurado' : 'Cubiertas'}</span></h2><p class="suave">La voz va directa entre los equipos. Si una red de celular o de oficina lo impide, a los pocos segundos pasa cifrada por el servidor, con un poco más de retraso. Un servicio TURN es opcional y mejora esas llamadas; sus datos se escriben en «Configurar».</p>${c?.turn_url ? `<div style="margin-top:10px">${boton('cen-turn', 'plug-connected', 'Probar TURN', {}, 'chico')}</div><p id="tel-turn" role="status" style="margin-top:8px"></p>` : ''}</section></div>`;
+      <section class="panel"><h2>Redes con bloqueo <span class="et c-verde">${c?.turn_url ? 'TURN configurado' : 'Cubiertas'}</span></h2><p class="suave">La voz va directa entre los equipos. Si una red de celular o de oficina lo impide, a los pocos segundos pasa cifrada por el servidor, con un poco más de retraso. Un servicio TURN es opcional y mejora esas llamadas; sus datos se escriben en «Configurar».</p>${c?.turn_url ? `<div style="margin-top:10px">${boton('cen-turn', 'plug-connected', 'Probar TURN', {}, 'chico')}</div><p id="tel-turn" role="status" style="margin-top:8px"></p>` : ''}</section>
+      <section class="panel"><h2>Llamadas por WhatsApp <span class="et ${w?.activo ? 'c-verde' : 'c-pizarra'}">${w?.activo ? 'Activadas' : 'Apagadas'}</span></h2><p class="suave">«Llamar ahora» marca con el número de la empresa conectado a la API de Meta. Las claves se guardan en los secretos de Supabase, nunca aquí. Meta cobra estas llamadas por duración.</p><p style="overflow-wrap:anywhere;margin-top:8px"><small>Dirección para los avisos de Meta</small><br>${esc(WEBHOOK)}</p><div class="botones" style="margin-top:8px">${boton('wa-ajustes', 'settings', 'Configurar', {}, 'primario')}${boton('wa-copiar', 'copy', 'Copiar dirección', {}, 'chico')}${w ? boton('wa-revisar', 'plug-connected', 'Revisar conexión', {}, 'chico') + boton('wa-activar', 'phone', 'Activar llamadas en Meta', {}, 'chico') : ''}</div><p id="wa-estado" role="status" style="margin-top:8px"></p></section></div>`;
   }
   async function pantCentral() {
     const loc = S.loc; if (tab === 'ajustes' && !admin()) tab = 'tablero'; if (tab === 'llamadas') return pantLlamadas(loc); if (tab === 'ajustes') return pantAjustes(loc);
@@ -135,7 +166,8 @@
     'cen-tab': (d) => { tab = d.t; C.rutear(); }, 'cen-ajustes': ajustes, 'invitar-llamar': (d) => intentar(() => invitar(d)), 'llamar-wa': (d) => intentar(() => llamarWa(d)), 'cen-turn': () => intentar(async () => {
       const z = $('tel-turn'); if (!mia()) { z.textContent = 'Primero conecta tu teléfono en esta empresa.'; return; } z.textContent = 'Probando…'; T.ext = await rpc('can_tel_conectar', { p_loc: S.loc });
       z.textContent = (await VOZ.probarTurn(T.ext.ice)) ? 'Funciona: las llamadas ya pueden pasar entre datos móviles y Wi‑Fi.' : 'No respondió o rechazó los datos. Revisa la dirección, el usuario y la clave.';
-    }), 'cen-asignar': asignar, 'cen-enlace': () => intentar(() => C.copiar(enlaceWeb(cen))), 'cen-codigo': () => intentar(() => C.copiar(`<script src="${new URL('js/canalizacion_chat.js', location.href).href}" data-llamar="${cen.token}" async></${'script'}>`, 'Código copiado: pégalo antes de </body> en tu sitio')),
+    }), 'cen-asignar': asignar, 'wa-ajustes': ajustesWa, 'wa-revisar': revisarWa, 'wa-copiar': () => intentar(() => C.copiar(WEBHOOK)),
+    'wa-activar': () => C.confirmar('Activar llamadas en Meta', 'Se activan las llamadas de voz en el número de WhatsApp de la empresa. Quien te llame a ese número también te da permiso temporal para devolverle la llamada.', 'Activar', async () => { await T.wa('activar', { localidad: S.loc }); aviso('Llamadas activadas en Meta'); setTimeout(revisarWa, 0); }), 'cen-enlace': () => intentar(() => C.copiar(enlaceWeb(cen))), 'cen-codigo': () => intentar(() => C.copiar(`<script src="${new URL('js/canalizacion_chat.js', location.href).href}" data-llamar="${cen.token}" async></${'script'}>`, 'Código copiado: pégalo antes de </body> en tu sitio')),
     'cen-sim': (d) => intentar(async () => { const n = await rpc('can_tel_simular', { p_loc: S.loc, p_cantidad: Number(d.n) }); aviso(Number(d.n) ? `Se ocuparon ${n} canales durante un minuto` : 'Prueba terminada'); refrescar(); }),
     'cen-num': (d) => { const p = tabl.personas.find((x) => x.id === d.id); if (p) formulario({ titulo: `Extensión de ${p.nombre}`, campos: [{ n: 'n', t: 'Número (100 a 9999)', tipo: 'numero', paso: 1, v: p.numero, req: true }], guardar: async (v) => { await rpc('can_tel_numero', { p_loc: S.loc, p_perfil: p.id, p_numero: Math.round(v.n) }); if (p.id === T.yo && mia()) T.ext.numero = Math.round(v.n); aviso('Extensión cambiada'); T.pintar(); C.rutear(); } }); }
   });

@@ -39,14 +39,15 @@
   let modulo = null; const preparar = (c) => { modulo = modulo || c.audioWorklet.addModule(URL.createObjectURL(new Blob([CAPTA], { type: 'text/javascript' }))).catch((e) => { modulo = null; throw e; }); return modulo; };
   // Un enlace por ronda. Se espera a reunir las rutas de red para mandar una sola oferta y una sola respuesta.
   class Enlace {
-    constructor(ice, mic, { alEstado, alDato, red } = {}) {
+    constructor(ice, mic, { alEstado, alDato, red, soloVoz } = {}) {
       Object.assign(this, { mic, alEstado, alDato, red, oye: true, recibidos: 0, fila: Promise.resolve(), llegada: Promise.resolve() });
       this.pc = new RTCPeerConnection({ iceServers: servidores(ice) });
       this.salida = document.createElement('audio'); this.salida.autoplay = true; this.salida.setAttribute('playsinline', ''); this.salida.hidden = true; document.body.append(this.salida);
       mic.getAudioTracks().forEach((t) => this.pc.addTrack(t, mic));
       this.pc.ontrack = (e) => { if (this.relevo) return; this.salida.srcObject = e.streams[0] || new MediaStream([e.track]); this.salida.play().catch(() => {}); };
-      this.dc = this.pc.createDataChannel('control', { negotiated: true, id: 0 });
-      this.dc.onmessage = (e) => { try { alDato?.(JSON.parse(e.data)); } catch (_) { /* mensaje ajeno */ } };
+      // WhatsApp solo admite una pista de voz: sin canal de datos.
+      this.dc = soloVoz ? null : this.pc.createDataChannel('control', { negotiated: true, id: 0 });
+      if (this.dc) this.dc.onmessage = (e) => { try { alDato?.(JSON.parse(e.data)); } catch (_) { /* mensaje ajeno */ } };
       this.pc.onconnectionstatechange = () => { if (this.cerrado || this.relevo) return; const e = this.pc.connectionState; if (e === 'failed' && this.canal) this.relevar(); else alEstado?.(e); };
     }
     async local(d) {
@@ -101,7 +102,7 @@
     }
     dato(x) {
       if (this.relevo) { this.enviar(1, new TextEncoder().encode(JSON.stringify(x))); return; }
-      const d = () => { try { this.dc.send(JSON.stringify(x)); } catch (_) { /* ya cerrado */ } }; if (this.dc.readyState === 'open') d(); else if (this.dc.readyState === 'connecting') this.dc.addEventListener('open', d, { once: true });
+      if (!this.dc) return; const d = () => { try { this.dc.send(JSON.stringify(x)); } catch (_) { /* ya cerrado */ } }; if (this.dc.readyState === 'open') d(); else if (this.dc.readyState === 'connecting') this.dc.addEventListener('open', d, { once: true });
     }
     oir(si) { this.oye = si; this.salida.muted = !si; if (this.gan) this.gan.gain.value = si ? 1 : 0; }
     quitar() { if (this.capta) this.capta.port.onmessage = null; [this.fuente, this.capta, this.nulo, this.gan].forEach((x) => { try { x?.disconnect(); } catch (_) { /* suelto */ } }); }

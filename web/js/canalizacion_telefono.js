@@ -11,6 +11,11 @@
   const enCentral = () => { if (C.ruta() === 'central') C.rutear(); };
   const callar = () => { VOZ.tono(null); notif?.close(); notif = null; };
 
+  // Llamadas por WhatsApp (script 722): la Edge Function habla con Meta.
+  async function wa(accion, body) {
+    const { data, error } = await sb.functions.invoke('canalizacion-whatsapp', { body: { accion, ...body } });
+    if (error) { const d = await error.context?.json?.().catch(() => null); throw new Error(d?.error || 'No se pudo comunicar con WhatsApp. Inténtalo de nuevo.'); } if (data?.error) throw new Error(data.error); return data;
+  }
   async function conectar(loc = S.loc, callado = false) {
     if (T.act) { aviso('Termina la llamada antes de cambiar de empresa'); return; }
     if (!callado) { VOZ.audio(); VOZ.soltar(await VOZ.microfono()); if (window.Notification?.permission === 'default') Notification.requestPermission().catch(() => {}); }
@@ -53,17 +58,17 @@
   async function enlazar(a, oferta) {
     a.enlace?.cerrar(); a.voz = 'new'; const r = a.ronda;
     a.enlace = new VOZ.Enlace(T.ext.ice, a.mic, {
-      red: sb,
+      red: a.wa ? null : sb, soloVoz: !!a.wa,
       alEstado: (e) => {
         if (T.act !== a || a.ronda !== r) return; a.voz = e;
         if (e === 'connected') { a.fallos = 0; if (a.espera) a.enlace.dato({ espera: true }); }
-        if (e === 'failed' && a.rol === 'ORIGEN') { a.fallos = (a.fallos || 0) + 1; if (a.fallos <= 3) { a.ronda += 1; a.aceptada = false; enlazar(a).catch((x) => console.error(x)); } }
+        if (e === 'failed' && a.rol === 'ORIGEN') { a.fallos = (a.fallos || 0) + 1; if (a.fallos <= 3 && !a.wa) { a.ronda += 1; a.aceptada = false; enlazar(a).catch((x) => console.error(x)); } }
         if (e === 'disconnected') latir(); pintar();
       },
       alDato: (x) => { if (T.act === a && 'espera' in x) { a.enEspera = !!x.espera; VOZ.tono(a.enEspera ? 'espera' : null); pintar(); } }
     });
     a.enlace.oir(!a.espera); const sdp = oferta ? await a.enlace.responder(oferta) : await a.enlace.ofrecer();
-    if (T.act === a && a.ronda === r) await rpc('can_tel_senal', { p_id: a.id, p_disp: T.disp, p_ronda: r, p_sdp: sdp });
+    if (T.act !== a || a.ronda !== r) return; if (a.wa) await wa('llamar', { id: a.id, disp: T.disp, sdp }); else await rpc('can_tel_senal', { p_id: a.id, p_disp: T.disp, p_ronda: r, p_sdp: sdp });
   }
   async function iniciar(a, abrir) {
     if (T.act) return; Object.assign(a, { ronda: a.rol === 'ORIGEN' ? 1 : 0, voz: 'new', preparando: true, estado: 'TIMBRANDO' }); T.act = a; T.entra = null; T.ultima = null; T.pasa = false; callar(); pintar();
@@ -79,14 +84,16 @@
     iniciar({ rol: 'ORIGEN', con: `Extensión ${n}` }, () => rpc('can_tel_llamar', { p_loc: T.loc, p_disp: T.disp, p_numero: n }));
   }
   function contestar() { const x = T.entra; if (x) iniciar({ rol: 'DESTINO', con: x.de, canal: x.canal, opcion: x.opcion }, () => rpc('can_tel_contestar', { p_id: x.id, p_disp: T.disp })); }
+  // A un contacto ({ contacto, trato }) o a alguien del equipo ({ perfil, telefono }).
+  const llamarWa = (destino, con) => iniciar({ rol: 'ORIGEN', con, wa: true }, () => rpc('can_wa_iniciar', { p_loc: T.loc, p_disp: T.disp, p: destino }));
   function limpiarAct(a) { a.enlace?.cerrar(); VOZ.soltar(a.mic); if (rtAct) sb.removeChannel(rtAct); rtAct = null; if (T.act === a) T.act = null; VOZ.despierta(false); }
   function terminar(m, propia) {
-    const a = T.act; if (!a) return; callar(); limpiarAct(a); const u = { m, con: a.con, dur: a.contestada ? VOZ.reloj(a.contestada) : '', contacto: a.contacto, trato: a.trato }; T.ultima = u; if (!propia) VOZ.tono('ocupado'); pintar();
+    const a = T.act; if (!a) return; callar(); limpiarAct(a); if (a.wa && a.id && !propia) wa('colgar', { id: a.id, disp: T.disp }).catch((e) => console.error(e)); const u = { m, con: a.con, dur: a.contestada ? VOZ.reloj(a.contestada) : '', contacto: a.contacto, trato: a.trato }; T.ultima = u; if (!propia) VOZ.tono('ocupado'); pintar();
     if (!u.contacto) setTimeout(() => { if (T.ultima === u) { T.ultima = null; pintar(); } }, 5000); else C.cargar('contactos', 'tratos', 'pendientes').then(pintar).catch(() => {});
   }
   async function colgar() {
     const a = T.act; if (!a) return; if (!a.id) { a.colgada = true; return; } const id = a.id; terminar(a.contestada ? 'Llamada terminada' : 'Llamada cancelada', true);
-    await rpc('can_tel_colgar', { p_id: id, p_disp: T.disp }).catch((e) => console.error(e)); latir();
+    await rpc('can_tel_colgar', { p_id: id, p_disp: T.disp }).catch((e) => console.error(e)); if (a.wa) wa('colgar', { id, disp: T.disp }).catch((e) => console.error(e)); latir();
   }
   async function transferir(n) {
     const a = T.act; await rpc('can_tel_transferir', { p_id: a.id, p_disp: T.disp, p_numero: Number(n) }); if (T.act === a) terminar('Llamada transferida', true); latir();
@@ -99,9 +106,9 @@
   const tecla = (k, i, t, p, a) => `<button type="button" data-a="${k}" aria-pressed="${!!p}" ${a.estado === 'EN_CURSO' ? '' : 'disabled'}>${icono(i)}<span>${t}</span></button>`;
   function htmlLlamada(a) {
     const c = a.contacto && de('contactos', a.contacto), otros = (T.dat?.personas || []).filter((p) => p.id !== T.yo && p.estado === 'LIBRE');
-    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span></div><p id="soft-ayuda" class="lleno" hidden>Revisen su internet, recarguen la página en los dos equipos y vuelvan a llamar.</p>`
+    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.wa ? 'Por WhatsApp' : a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span></div><p id="soft-ayuda" class="lleno" hidden>Revisen su internet, recarguen la página en los dos equipos y vuelvan a llamar.</p>`
       + (T.pasa && a.estado === 'EN_CURSO' ? `<div class="soft-lista">${otros.map((p) => `<button type="button" data-a="tel-pasar" data-n="${p.numero}"><b>${p.numero}</b> <span>${esc(p.nombre)}</span></button>`).join('') || '<p class="suave">No hay otra extensión libre.</p>'}</div>${boton('tel-pasa', 'arrow-left', 'Regresar', {}, 'chico')}`
-        : `<div class="soft-teclas">${tecla('tel-mudo', a.mudo ? 'microphone-off' : 'microphone', a.mudo ? 'Hablar' : 'Silenciar', a.mudo, a)}${tecla('tel-espera', a.espera ? 'player-play' : 'player-pause', a.espera ? 'Retomar' : 'Espera', a.espera, a)}${tecla('tel-pasa', 'phone-outgoing', 'Transferir', false, a)}</div>${a.trato && de('tratos', a.trato) ? boton('ficha', 'external-link', 'Ver ficha', { id: a.trato }) : ''}`)
+        : `<div class="soft-teclas">${tecla('tel-mudo', a.mudo ? 'microphone-off' : 'microphone', a.mudo ? 'Hablar' : 'Silenciar', a.mudo, a)}${tecla('tel-espera', a.espera ? 'player-play' : 'player-pause', a.espera ? 'Retomar' : 'Espera', a.espera, a)}${a.wa ? '' : tecla('tel-pasa', 'phone-outgoing', 'Transferir', false, a)}</div>${a.trato && de('tratos', a.trato) ? boton('ficha', 'external-link', 'Ver ficha', { id: a.trato }) : ''}`)
       + boton('tel-colgar', 'phone-off', 'Colgar', {}, 'cuelga');
   }
   function htmlReposo() {
@@ -148,5 +155,5 @@
     'tel-mudo': () => { if (T.act) { T.act.mudo = !T.act.mudo; micro(T.act); } }, 'tel-espera': () => { const a = T.act; if (!a) return; a.espera = !a.espera; a.enlace?.oir(!a.espera); a.enlace?.dato({ espera: a.espera }); micro(a); },
     'tel-pasa': () => { T.pasa = !T.pasa; pintar(); }, 'tel-pasar': (d) => intentar(() => transferir(d.n)), 'tel-listo': () => { T.ultima = null; pintar(); }, 'tel-notas': () => { const u = T.ultima; T.ultima = null; pintar(); C.ACC.asistente({ id: u.contacto, trato: u.trato }); }
   });
-  Object.assign(T, { EST, conectar, pintar }); C.tel = T;
+  Object.assign(T, { EST, conectar, pintar, wa, llamarWa }); C.tel = T;
 })();

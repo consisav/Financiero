@@ -93,6 +93,8 @@ language sql stable security definer set search_path to '' as $$
   select exists (select 1 from public.can_llamadas where localidad_id = p_loc and estado <> 'TERMINADA' and p_perfil in (origen_id, destino_id));
 $$;
 -- Termina la llamada y la deja en la historia del contacto. Las que nadie atendió quedan por atender en el Contact center.
+-- Si el 722 ya se aplicó, se conserva su versión, que también cubre WhatsApp.
+do $guarda$ begin if to_regclass('public.can_wa_central') is null then execute $f$
 create or replace function public.can_tel_fin(p_id bigint, p_resultado text) returns void
 language plpgsql security definer set search_path to '' as $$
 declare l public.can_llamadas; s integer; x text;
@@ -107,6 +109,7 @@ begin
   end if;
   perform public.can_tel_avisar(l);
 end $$;
+$f$; end if; end $guarda$;
 -- Libera los canales de equipos que se desconectaron o dejaron de timbrar.
 create or replace function public.can_tel_limpiar(p_loc bigint) returns void
 language plpgsql security definer set search_path to '' as $$
