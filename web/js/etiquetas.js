@@ -9,7 +9,10 @@
   const { esc } = window.UI;
   const SEP = 3; // separación entre etiquetas del rollo y de la hoja (mm)
   const HOJA = { ancho: 215.9, alto: 279.4, margen: 8 };
-  const MAX = 2000;
+  const MAX = 99999;     // por renglón; el total no tiene límite
+  // Por envío a la impresora (con más, se imprimen por partes seguidas): el navegador tarda mucho más con cada página que se agrega.
+  const TANDA = { ROLLO: 1500, CARTA: 100 }; // filas del rollo u hojas carta
+  const PAGINA = 100;    // renglones de la ventana que se dibujan a la vez
   const TIPOS = {
     PRODUCTO: { t: 'Productos o artículos', icono: 'ti-package', ayuda: 'Una etiqueta por unidad, para el producto o el estante.' },
     ACTIVO: { t: 'Activos fijos', icono: 'ti-device-desktop', ayuda: 'Identifica el activo para la toma física.' },
@@ -72,7 +75,9 @@
     const svg = B.svg(codigo, 40, solo39), mods = Number((svg.match(/viewBox="0 0 ([\d.]+)/) || [])[1]) || 0; if (!mods) return null;
     const ean = !solo39 && /^\d{12,13}$/.test(codigo), crudo = ancho / (mods + (ean ? 0 : 12));
     const mod = Math.max(crudo, 0) >= 0.125 ? Math.floor(crudo / 0.125) * 0.125 : crudo;
-    return { mod, html: (alto) => svg.replace(/width="[^"]*" height="[^"]*" preserve/, `style="width:${n1(mods * mod)}mm;height:${n1(alto)}mm" preserve`) };
+    // Todas las barras en un solo trazo: miles de etiquetas se dibujan mucho más rápido.
+    const trazo = svg.replace(/>(<rect.*)<\/svg>$/, (_, rs) => `><path d="${rs.replace(/<rect x="([\d.]+)" y="0" width="([\d.]+)" height="([\d.]+)"\/>/g, 'M$1 0h$2v$3h-$2z')}"/></svg>`);
+    return { mod, html: (alto) => trazo.replace(/width="[^"]*" height="[^"]*" preserve/, `style="width:${n1(mods * mod)}mm;height:${n1(alto)}mm" preserve`) };
   }
   // d: datos ya listos del artículo, activo o bulto. Devuelve { html, estrecha } (estrecha: el lector puede no leerla).
   function dibujar(tipo, f, d) {
@@ -133,6 +138,7 @@
 
   // Cuántas etiquetas caben en la hoja carta.
   const cabida = (f) => ({ c: Math.max(1, Math.floor((HOJA.ancho - 2 * HOJA.margen + SEP) / (f.ancho + SEP))), r: Math.max(1, Math.floor((HOJA.alto - 2 * HOJA.margen + SEP) / (f.alto + SEP))) });
+  // Devuelve una promesa que se cumple al cerrar la ventana de impresión del navegador.
   function imprimir(tipo, f, xs, { desde = 1, titulo = 'Etiquetas' } = {}) {
     const hs = xs.map((d) => dibujar(tipo, f, d).html), { v, imprimirYa } = window.FIN_IMPRESION();
     let pagina, cuerpo;
@@ -149,38 +155,55 @@
     }
     v.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${pagina}html,body{margin:0;padding:0}${CSS}</style></head><body>${cuerpo}</body></html>`);
     v.document.close();
-    setTimeout(imprimirYa, 300);
+    return new Promise((listo) => { setTimeout(() => { v.addEventListener('afterprint', () => listo(), { once: true }); imprimirYa(); }, 300); });
   }
 
   // ---------- Ventana de impresión ----------
   const trozos = (xs, n = 200) => { const r = []; for (let i = 0; i < xs.length; i += n) r.push(xs.slice(i, i + n)); return r; };
   async function porIds(tabla, campos, ids, col = 'id', de = 200) {
     const us = [...new Set(ids.filter(Boolean))]; if (!us.length) return [];
-    const rs = await Promise.all(trozos(us, de).map((t) => window.FIN.sb.from(tabla).select(campos).in(col, t)));
+    const rs = await deA(6, trozos(us, de), (t) => window.FIN.sb.from(tabla).select(campos).in(col, t));
+    const mal = rs.find((r) => r.error); if (mal) throw mal.error;
     return rs.flatMap((r) => r.data || []);
+  }
+  // Hace las tareas de a pocas a la vez, en orden; con miles de artículos no satura la conexión.
+  async function deA(n, xs, hacer) {
+    const r = []; let i = 0;
+    await Promise.all(Array.from({ length: Math.min(n, xs.length) }, async () => { while (i < xs.length) { const k = i++; r[k] = await hacer(xs[k]); } }));
+    return r;
   }
   async function abrir({ loc, titulo = 'Etiquetas', documento = '', proveedor = '', articulos = [], activos = [], alGenerar = null }) {
     if (!window.PRODUCTO_BARRAS) return window.FIN.aviso('No se pudo dibujar el código de barras: recarga la página');
     if (!articulos.length && !activos.length) return window.FIN.aviso('No hay artículos ni activos para etiquetar');
-    const P = await parametros(loc), empresa = P.empresa?.nombre_comercial || '';
-    const [ps, pr, ub, re] = await Promise.all([
+    if (articulos.length + activos.length > 1000) window.FIN.aviso(`Preparando ${cant(articulos.length + activos.length)} etiquetas…`);
+    const P = await parametros(loc), empresa = P.empresa?.nombre_comercial || ''; let leido;
+    try { leido = await Promise.all([
       porIds('productos', '*', articulos.map((a) => a.producto_id)),
       porIds('producto_precios', 'producto_id, tipo_precio_id, precio, estado', articulos.map((a) => a.producto_id), 'producto_id', 60),
       porIds('af_ubicaciones', 'id, nombre', activos.map((a) => a.ubicacion_id)),
       porIds('af_responsables', 'id, nombre', activos.map((a) => a.responsable_id))
-    ]);
+    ]); } catch (err) { return window.FIN.aviso(window.UI.traducirError(err)); }
+    const [ps, pr, ub, re] = leido, precios = new Map(); pr.forEach((x) => { if (x.estado !== 'INACTIVO' && Number(x.precio) > 0) precios.set(x.producto_id, [...(precios.get(x.producto_id) || []), x]); });
     const prod = new Map(ps.map((p) => [p.id, p])), nom = (xs, id) => xs.find((x) => x.id === id)?.nombre || '';
-    const precioDe = (id) => { const xs = pr.filter((x) => x.producto_id === id && x.estado !== 'INACTIVO' && Number(x.precio) > 0); return Number((P.tipo_precio_id ? xs.find((x) => x.tipo_precio_id === P.tipo_precio_id) : xs.sort((a, b) => a.tipo_precio_id - b.tipo_precio_id)[0])?.precio) || 0; };
+    const precioDe = (id) => { const xs = precios.get(id) || []; return Number((P.tipo_precio_id ? xs.find((x) => x.tipo_precio_id === P.tipo_precio_id) : xs.sort((a, b) => a.tipo_precio_id - b.tipo_precio_id)[0])?.precio) || 0; };
     const hayInv = articulos.some((a) => !a.omitir), hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' });
     const F = {
       ART: articulos.filter((a) => prod.has(a.producto_id)).map((a) => { const p = a.barras ? Object.assign(prod.get(a.producto_id), { codigo_barras: a.barras }) : prod.get(a.producto_id), u = Math.min(MAX, Math.max(1, Math.ceil(Number(a.cantidad) || 1))); return { p, a, u, si: !hayInv || !a.omitir, n: u, caja: u, dato: p.dato_etiqueta || '' }; }),
       ACT: activos.map((x) => ({ x, si: true, n: 1 }))
     };
     const sinCatalogo = articulos.length - F.ART.length;
-    let tipo = F.ART.length ? 'PRODUCTO' : 'ACTIVO', sel = 0, desde = 1;
+    let tipo = F.ART.length ? 'PRODUCTO' : 'ACTIVO', sel = 0, desde = 1, pag = 0, busca = '', rango = null; // rango: null = todos; { a, b } = del renglón a al b
+    [F.ART, F.ACT].forEach((xs) => xs.forEach((r, i) => { r.k = i; }));
+    const dentro = (r) => !rango || (r.k >= rango.a && r.k <= rango.b);
     const filas = () => (tipo === 'ACTIVO' ? F.ACT : F.ART), formato = () => P.formatos[tipo];
     const codigo = (r) => String(tipo === 'ACTIVO' ? r.x.codigo_barras || r.x.codigo : r.p.codigo_barras || '').trim();
-    const cuantas = (r) => (!r.si || !codigo(r) ? 0 : tipo === 'BULTO' ? Math.ceil(r.u / Math.max(1, r.caja)) : r.n);
+    const cuantas = (r) => (!r.si || !codigo(r) || !dentro(r) ? 0 : tipo === 'BULTO' ? Math.ceil(r.u / Math.max(1, r.caja)) : r.n);
+    // Renglones que cumplen con el buscador (se dibujan por páginas; se imprimen todos los marcados).
+    const textoDe = (r) => (tipo === 'ACTIVO' ? [r.x.codigo, r.x.descripcion, r.x.codigo_barras, r.x.serie] : [r.p.codigo, r.p.nombre, r.p.codigo_producto, r.p.codigo_barras, r.p.marca, r.a.lote]).join(' ').toLowerCase();
+    const vistos = () => { const q = busca.trim().toLowerCase(); return filas().map((r, i) => [r, i]).filter(([r]) => dentro(r) && (!q || textoDe(r).includes(q))); };
+    const rotulo = (r) => (r ? (tipo === 'ACTIVO' ? [r.x.codigo, r.x.descripcion] : [r.p.codigo, r.p.codigo_producto, r.p.nombre, r.a.lote]).filter((x) => x != null && x !== '').join(' · ') : '');
+    // Lo escrito en «Del» o «al»: el rótulo completo, un código exacto o lo primero que lo contenga.
+    const hallar = (txt, ultimo) => { const q = txt.trim().toLowerCase(), xs = ultimo ? [...filas()].reverse() : filas(); if (!q) return null; return xs.find((r) => rotulo(r).toLowerCase() === q) || xs.find((r) => (tipo === 'ACTIVO' ? [r.x.codigo, r.x.codigo_barras] : [r.p.codigo, r.p.codigo_producto, r.p.codigo_barras]).some((x) => String(x ?? '').toLowerCase() === q)) || filas().find((r) => textoDe(r).includes(q)) || null; };
     const total = () => filas().reduce((t, r) => t + cuantas(r), 0);
     const datosDe = (r, i = 0) => (tipo === 'ACTIVO'
       ? { empresa, nombre: r.x.descripcion, codigo: codigo(r), serie: r.x.serie, marca: [r.x.marca, r.x.modelo].filter(Boolean).join(' '), ubicacion: nom(ub, r.x.ubicacion_id), responsable: nom(re, r.x.responsable_id) }
@@ -195,63 +218,124 @@
     const segmento = (t, xs) => (xs.length ? `<button type="button" class="${tipo === t ? 'activo' : ''}" data-tipo="${t}" aria-pressed="${tipo === t}"><i class="ti ${TIPOS[t].icono}" aria-hidden="true"></i> ${TIPOS[t].t}</button>` : '');
     const venceMarca = (v) => (!v ? '' : v < hoy ? '<span class="etq-mal">Lote vencido</span>' : (new Date(v) - new Date(hoy)) / 864e5 <= 90 ? '<span class="etq-ojo">Vence pronto</span>' : '');
     function pintar() {
-      const f = formato(), xs = filas(), art = tipo !== 'ACTIVO', sin = art ? xs.filter((r) => !codigo(r)).length : 0, caja = tipo === 'BULTO', dato = art && !caja && f.datos.includes('dato');
+      const f = formato(), xs = filas(), art = tipo !== 'ACTIVO', sin = art ? xs.filter((r) => !codigo(r)).length : 0, caja = tipo === 'BULTO';
       if (sel >= xs.length) sel = 0;
       fondo.innerHTML = `<div class="etq-caja" role="dialog" aria-modal="true" aria-label="Imprimir etiquetas">
         <header><i class="ti ti-barcode" aria-hidden="true"></i><div><small>${esc(titulo)}</small><h2>Imprimir etiquetas</h2></div>
           <div class="etq-seg">${segmento('PRODUCTO', F.ART)}${segmento('BULTO', F.ART)}${segmento('ACTIVO', F.ACT)}</div>
           <button type="button" class="icono-boton" data-x aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
         <div class="etq-cuerpo"><div class="etq-izq">
-          <div class="etq-barra">${art && !caja ? '<button type="button" class="boton secundario-sm" data-por="u">Una por unidad</button><button type="button" class="boton secundario-sm" data-por="1">Una por artículo</button>' : ''}
+          ${xs.length > 1 ? `<div class="etq-rango" role="radiogroup" aria-label="Qué imprimir"><b>Imprimir</b><label><input type="radio" name="etq-que" value="TODOS" ${rango ? '' : 'checked'}> Todos</label><label><input type="radio" name="etq-que" value="RANGO" ${rango ? 'checked' : ''}> ${art ? 'Del producto' : 'Del activo'}</label>
+            <input data-rango="a" list="etq-op" autocomplete="off" value="${esc(rotulo(xs[rango ? rango.a : 0]))}" ${rango ? '' : 'disabled'} aria-label="${art ? 'Producto inicial' : 'Activo inicial'}"><span>al</span><input data-rango="b" list="etq-op" autocomplete="off" value="${esc(rotulo(xs[rango ? rango.b : xs.length - 1]))}" ${rango ? '' : 'disabled'} aria-label="${art ? 'Producto final' : 'Activo final'}"><datalist id="etq-op"></datalist></div>` : ''}
+          <div class="etq-barra">${art && !caja ? '<button type="button" class="boton secundario-sm" data-por="u">Una por unidad</button><button type="button" class="boton secundario-sm" data-por="1">Una por artículo</button><label class="etq-todos">Etiquetas de cada artículo <input type="number" min="1" max="99999" step="1" data-cada placeholder="1" aria-label="Etiquetas de cada artículo"></label>' : ''}
+            ${xs.length > PAGINA ? `<label class="etq-busca"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-busca value="${esc(busca)}" placeholder="Nombre, código o código de barras" aria-label="Buscar en la lista"></label>` : ''}
             ${sin && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-generar title="Asigna el código interno de la empresa a los artículos que no tienen"><i class="ti ti-barcode" aria-hidden="true"></i> Generar códigos faltantes (${sin})</button>` : ''}
             ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
-          <div class="etq-tabla"><table><thead><tr><th><input type="checkbox" data-todas ${xs.every((r) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th><th>Código de barras</th><th>Lote o serie</th><th>Vence</th>${dato ? '<th>Dato del artículo</th>' : ''}<th class="num">Cantidad</th>${caja ? '<th class="num">Unidades por caja</th>' : ''}` : '<th>Activo</th><th>Código de barras</th><th>Serie</th><th>Ubicación</th>'}<th class="num">Etiquetas</th></tr></thead><tbody>
-            ${xs.map((r, i) => { const c = codigo(r); return `<tr data-f="${i}" class="${i === sel ? 'actual' : ''} ${c ? '' : 'sin'}"><td><input type="checkbox" data-si ${r.si && c ? 'checked' : ''} ${c ? '' : 'disabled'} aria-label="Incluir"></td>
-              ${art ? `<td title="${esc(r.p.nombre)}">${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}<td class="num">${cant(r.a.cantidad)}</td>${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
-                : `<td title="${esc(r.x.descripcion || '')}">${esc(r.x.codigo)} · ${esc(r.x.descripcion || '')}</td><td>${esc(c)}</td><td>${esc(r.x.serie || '')}</td><td>${esc(nom(ub, r.x.ubicacion_id))}</td>`}
-              <td class="num">${caja ? `<b data-nc>${cuantas(r)}</b>` : `<input type="number" min="0" max="${MAX}" step="1" data-n value="${r.n}" ${c ? '' : 'disabled'} aria-label="Etiquetas">`}</td></tr>`; }).join('')}</tbody></table></div></div>
+          <div class="etq-tabla"></div><div class="etq-pag"></div></div>
           <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p>
             <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? `Hoja carta · ${cabida(f).c * cabida(f).r} por hoja` : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
             ${f.papel === 'CARTA' ? `<label class="campo"><span>Empezar en la etiqueta</span><input type="number" min="1" max="${cabida(f).c * cabida(f).r}" data-desde value="${desde}" title="Para aprovechar una hoja ya empezada"></label>` : ''}
             <p class="etq-nota">Al imprimir elige la impresora, sin márgenes y a escala 100 %. La medida se cambia en Inventarios › Catálogos › Parámetros módulo.</p>${P.falta ? '<p class="etq-nota">Se usa la medida propuesta: falta ejecutar en Supabase el script 612.</p>' : ''}</aside></div>
         <footer><span data-total aria-live="polite"></span><button type="button" class="boton secundario-sm" data-x>Cancelar</button><button type="button" class="boton primario-sm" data-imprimir><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></footer></div>`;
-      refrescar();
+      pintarTabla(); refrescar();
+    }
+    function pintarTabla() {
+      const f = formato(), art = tipo !== 'ACTIVO', caja = tipo === 'BULTO', dato = art && !caja && f.datos.includes('dato'), vs = vistos(), ps = Math.ceil(vs.length / PAGINA) || 1;
+      pag = Math.min(ps - 1, Math.max(0, pag));
+      fondo.querySelector('.etq-tabla').innerHTML = `<table><thead><tr><th><input type="checkbox" data-todas ${vs.length && vs.every(([r]) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th><th>Código de barras</th><th>Lote o serie</th><th>Vence</th>${dato ? '<th>Dato del artículo</th>' : ''}<th class="num">Cantidad</th>${caja ? '<th class="num">Unidades por caja</th>' : ''}` : '<th>Activo</th><th>Código de barras</th><th>Serie</th><th>Ubicación</th>'}<th class="num">Etiquetas</th></tr></thead><tbody>
+            ${vs.slice(pag * PAGINA, (pag + 1) * PAGINA).map(([r, i]) => { const c = codigo(r); return `<tr data-f="${i}" class="${i === sel ? 'actual' : ''} ${c ? '' : 'sin'}"><td><input type="checkbox" data-si ${r.si && c ? 'checked' : ''} ${c ? '' : 'disabled'} aria-label="Incluir"></td>
+              ${art ? `<td title="${esc(r.p.nombre)}">${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}<td class="num">${cant(r.a.cantidad)}</td>${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
+                : `<td title="${esc(r.x.descripcion || '')}">${esc(r.x.codigo)} · ${esc(r.x.descripcion || '')}</td><td>${esc(c)}</td><td>${esc(r.x.serie || '')}</td><td>${esc(nom(ub, r.x.ubicacion_id))}</td>`}
+              <td class="num">${caja ? `<b data-nc>${cuantas(r)}</b>` : `<input type="number" min="0" max="${MAX}" step="1" data-n value="${r.n}" ${c ? '' : 'disabled'} aria-label="Etiquetas">`}</td></tr>`; }).join('')}</tbody></table>`;
+      fondo.querySelector('.etq-pag').innerHTML = filas().length <= PAGINA ? '' : `<span>${vs.length ? `${cant(pag * PAGINA + 1)}–${cant(Math.min(vs.length, (pag + 1) * PAGINA))} de ${cant(vs.length)}` : 'Nada coincide con la búsqueda'}</span><button type="button" class="icono-boton" data-pag="-1" ${pag ? '' : 'disabled'} aria-label="Página anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-pag="1" ${pag < ps - 1 ? '' : 'disabled'} aria-label="Página siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>`;
     }
     function refrescar() {
       const r = filas()[sel], f = formato(), t = total(), c = f.papel === 'CARTA' ? cabida(f) : null;
       if (r) { const x = muestra(fondo.querySelector('[data-muestra]'), tipo, f, datosDe(r), 250, 200); fondo.querySelector('[data-estrecha]').textContent = x.estrecha ? 'El código es largo para esta medida: usa una etiqueta más ancha para que el lector lo lea.' : ''; }
-      fondo.querySelector('[data-total]').innerHTML = `<b>${cant(t)}</b> etiqueta(s)${c && t ? ` · ${Math.ceil((t + desde - 1) / (c.c * c.r))} hoja(s)` : ''}`;
-      fondo.querySelector('[data-imprimir]').disabled = !t || t > MAX;
-      if (t > MAX) fondo.querySelector('[data-total]').insertAdjacentHTML('beforeend', ` <span class="etq-mal">Máximo ${cant(MAX)} por impresión</span>`);
+      fondo.querySelector('[data-total]').innerHTML = `<b>${cant(t)}</b> etiqueta(s)${c && t ? ` · ${cant(Math.ceil((t + desde - 1) / (c.c * c.r)))} hoja(s)` : ''}${partes(t).length > 1 ? ` · en ${partes(t).length} partes` : ''}`;
+      fondo.querySelector('[data-imprimir]').disabled = !t;
     }
+    // Muchas etiquetas se mandan por partes seguidas (hojas y filas completas), para que el navegador y la impresora no se detengan.
+    function partes(t = total()) {
+      const f = formato(), c = f.papel === 'CARTA' ? cabida(f) : null, grupo = c ? c.c * c.r : Math.max(1, Number(f.columnas) || 1), n = (c ? TANDA.CARTA : TANDA.ROLLO) * grupo, r = [];
+      for (let a = 0; a < t;) { const b = Math.min(t, a + n - (a || !c ? 0 : desde - 1)); r.push([a, b]); a = b; }
+      return r;
+    }
+    function tomar(a, b) {
+      const xs = []; let k = 0;
+      for (const r of filas()) { const n = cuantas(r); for (let i = Math.max(0, a - k); i < n && k + i < b; i++) xs.push(datosDe(r, i)); k += n; if (k >= b) break; }
+      return xs;
+    }
+    function porPartes(ps) {
+      const f = formato(), t = tipo, hechas = new Set(); let ocupado = false;
+      const ver = () => {
+        const sig = ps.findIndex((_, i) => !hechas.has(i));
+        fondo.querySelector('.etq-cuerpo').className = 'etq-cuerpo etq-partes';
+        fondo.querySelector('.etq-seg').hidden = true;
+        fondo.querySelector('.etq-cuerpo').innerHTML = `<div><p class="etq-nota">Son ${cant(ps[ps.length - 1][1])} etiquetas: se imprimen por partes, en el mismo orden de la lista. Al terminar una parte sigue con la próxima; si la impresora se detuvo, toca una parte para repetirla.</p>
+          <div class="etq-lista">${ps.map(([a, b], i) => `<button type="button" data-parte="${i}" class="${hechas.has(i) ? 'hecha' : ''} ${i === sig ? 'sigue' : ''}" ${ocupado ? 'disabled' : ''}><i class="ti ${hechas.has(i) ? 'ti-circle-check' : 'ti-printer'}" aria-hidden="true"></i><b>Parte ${i + 1}</b><small>${cant(a + 1)} a ${cant(b)}</small></button>`).join('')}</div></div>`;
+        fondo.querySelector('[data-total]').innerHTML = ocupado ? 'Preparando la impresión…' : sig < 0 ? '<b>Todas</b> las partes se enviaron' : `<b>${hechas.size}</b> de ${ps.length} partes enviadas`;
+        const b = fondo.querySelector('[data-imprimir]'); b.disabled = ocupado; b.innerHTML = sig < 0 ? 'Cerrar' : `<i class="ti ti-printer" aria-hidden="true"></i> Imprimir parte ${sig + 1} de ${ps.length}`;
+      };
+      const enviar = async (i) => {
+        if (ocupado) return; if (i < 0) return cerrar();
+        ocupado = true; ver(); await new Promise((ok) => setTimeout(ok, 30));
+        await imprimir(t, f, tomar(...ps[i]), { desde: i ? 1 : desde, titulo: `Etiquetas · ${titulo} · parte ${i + 1} de ${ps.length}` });
+        hechas.add(i); ocupado = false; if (fondo.isConnected) { ver(); fondo.querySelector('[data-imprimir]').focus(); }
+      };
+      enviarParte = (i) => enviar(i ?? ps.findIndex((_, x) => !hechas.has(x)));
+      enviarParte();
+    }
+    let enviarParte = null;
     async function generar(b) {
       const xs = [...new Map(F.ART.filter((r) => !String(r.p.codigo_barras || '').trim()).map((r) => [r.p.id, r.p])).values()];
       if (!confirm(`Se asignará el código de barras interno de la empresa a ${xs.length} artículo(s) del catálogo. ¿Continuar?`)) return;
-      b.disabled = true;
-      for (const p of xs) {
+      b.disabled = true; let mal = null, listos = 0;
+      await deA(6, xs, async (p) => {
+        if (mal) return;
         const c = await window.FIN.sb.rpc('producto_codigo_barras_interno', { p_localidad: loc, p_codigo: p.codigo });
         const u = c.error || !c.data ? c : await window.FIN.sb.from('productos').update({ codigo_barras: c.data }).eq('id', p.id);
-        if (u.error || !c.data) { window.FIN.aviso(window.UI.traducirError(u.error || { message: 'No se pudo calcular el código' })); break; }
-        p.codigo_barras = c.data; alGenerar?.(p.id, c.data);
-      }
+        if (u.error || !c.data) { mal = u.error || { message: 'No se pudo calcular el código' }; return; }
+        p.codigo_barras = c.data; alGenerar?.(p.id, c.data); if (xs.length > 20) b.textContent = `Generando ${++listos} de ${xs.length}…`;
+      });
+      if (mal) window.FIN.aviso(window.UI.traducirError(mal));
       pintar();
     }
     fondo.addEventListener('click', (e) => {
       if (e.target === fondo || e.target.closest('[data-x]')) return cerrar();
-      const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; sel = 0; desde = 1; return pintar(); }
+      const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; sel = 0; desde = 1; pag = 0; busca = ''; rango = null; return pintar(); }
+      const g0 = e.target.closest('[data-pag]'); if (g0) { pag += Number(g0.dataset.pag); pintarTabla(); fondo.querySelector('.etq-tabla').scrollTop = 0; return; }
+      const pt = e.target.closest('[data-parte]'); if (pt) return enviarParte(Number(pt.dataset.parte));
       const p = e.target.closest('[data-por]'); if (p) { F.ART.forEach((r) => { r.n = p.dataset.por === '1' ? 1 : r.u; }); return pintar(); }
       const g = e.target.closest('[data-generar]'); if (g) return generar(g);
       if (e.target.closest('[data-imprimir]')) {
-        const xs = filas().flatMap((r) => Array.from({ length: cuantas(r) }, (_, i) => datosDe(r, i)));
+        if (enviarParte) return enviarParte();
         const venc = tipo === 'ACTIVO' ? 0 : filas().filter((r) => cuantas(r) && r.a.vence && r.a.vence < hoy).length;
         if (venc && !confirm(`${venc} artículo(s) ya están vencidos. ¿Imprimir sus etiquetas?`)) return;
-        imprimir(tipo, formato(), xs, { desde, titulo: `Etiquetas · ${titulo}` }); return cerrar();
+        const ps = partes(); if (ps.length > 1) return porPartes(ps);
+        imprimir(tipo, formato(), tomar(0, total()), { desde, titulo: `Etiquetas · ${titulo}` }); return cerrar();
       }
       const tr = e.target.closest('tr[data-f]'); if (tr) { sel = Number(tr.dataset.f); fondo.querySelectorAll('tr[data-f]').forEach((x) => x.classList.toggle('actual', x === tr)); refrescar(); }
     });
+    const opciones = (q) => { q = q.trim().toLowerCase(); const xs = []; for (const r of filas()) { if (!q || textoDe(r).includes(q) || rotulo(r).toLowerCase().includes(q)) xs.push(rotulo(r)); if (xs.length >= 40) break; } fondo.querySelector('#etq-op').innerHTML = [...new Set(xs)].map((x) => `<option value="${esc(x)}"></option>`).join(''); };
+    fondo.addEventListener('focusin', (e) => { if (e.target.matches('[data-rango]')) { e.target.select(); opciones(''); } });
+    fondo.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.matches('[name=etq-que]')) { rango = el.value === 'RANGO' ? { a: 0, b: filas().length - 1 } : null; pag = 0; pintar(); if (rango) fondo.querySelector('[data-rango=a]').focus(); }
+      else if (el.matches('[data-rango]') && rango) {
+        const r = hallar(el.value, el.dataset.rango === 'b'), cual = el.dataset.rango;
+        if (!r) window.FIN.aviso(`No se encontró «${el.value}» en la lista`); else { rango[cual] = r.k; if (rango.a > rango.b) rango[cual === 'a' ? 'b' : 'a'] = r.k; }
+        fondo.querySelectorAll('[data-rango]').forEach((x) => { x.value = rotulo(filas()[rango[x.dataset.rango]]); });
+        pag = 0; sel = rango.a; pintarTabla(); refrescar();
+      }
+    });
     fondo.addEventListener('input', (e) => {
+      if (e.target.matches('[data-rango]')) return opciones(e.target.value);
+      if (e.target.matches('[name=etq-que]')) return;
       const el = e.target, tr = el.closest('tr[data-f]'), r = tr && filas()[Number(tr.dataset.f)], ent = (m) => Math.min(MAX, Math.max(m, Math.floor(Number(el.value) || 0)));
-      if (el.matches('[data-todas]')) { filas().forEach((x) => { x.si = el.checked; }); fondo.querySelectorAll('[data-si]:not(:disabled)').forEach((x) => { x.checked = el.checked; }); fondo.querySelectorAll('[data-nc]').forEach((x, i) => { x.textContent = cuantas(filas()[i]); }); }
+      if (el.matches('[data-todas]')) { vistos().forEach(([x]) => { x.si = el.checked; }); fondo.querySelectorAll('[data-si]:not(:disabled)').forEach((x) => { x.checked = el.checked; }); fondo.querySelectorAll('[data-nc]').forEach((x) => { x.textContent = cuantas(filas()[Number(x.closest('tr').dataset.f)]); }); }
+      else if (el.matches('[data-busca]')) { busca = el.value; pag = 0; return pintarTabla(); }
+      else if (el.matches('[data-cada]')) { if (!el.value) return; const n = ent(1); vistos().forEach(([x]) => { x.n = n; }); pintarTabla(); }
       else if (el.matches('[data-desde]')) desde = Math.min(Number(el.max), ent(1));
       else if (r) {
         if (el.matches('[data-si]')) r.si = el.checked; else if (el.matches('[data-n]')) r.n = ent(0); else if (el.matches('[data-caja]')) r.caja = ent(1); else if (el.matches('[data-dato]')) r.dato = el.value.trim();

@@ -558,7 +558,6 @@
     const vistaBarras = (c) => { const t = String(c || '').trim(); return t ? `${barrasSvg(t, 26)}<small class="${/con dígito/.test(barrasNota(t)) ? 'cpb-mal' : ''}">${esc(t.toUpperCase())} · ${barrasNota(t)}</small>` : `<small>${nuevo ? 'Si lo dejas vacío, al guardar se asigna el código interno de la empresa.' : 'Sin código de barras: usa «Código interno» o escanea el del fabricante.'}</small>`; };
     // Ventana común de etiquetas (etiquetas.js): medida y datos de Parámetros módulo.
     function etiquetasBarras(xs) {
-      if (xs.length > 1000) return window.FIN.aviso(`Son ${xs.length} artículos: escribe en el buscador para imprimir hasta 1,000 a la vez`);
       return window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: 'Productos y servicios', articulos: xs.map((p) => ({ producto_id: p.id, cantidad: 1, barras: p.codigo_barras })), alGenerar: (id, c) => { const p = lista0.find((y) => y.id === id); if (p) p.codigo_barras = c; } });
     }
     async function generarCodigo() {

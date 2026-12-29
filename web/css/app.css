@@ -12545,3 +12545,14 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
   #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=exento_iva], [name=agente_retenedor]) { grid-column: span 6 !important; white-space: normal; line-height: 1.1; }
 }
 @media (max-width: 900px) { .av-tabs:has(.ac-modos) { flex-wrap: wrap; } .av-tabs:has(.ac-modos) .rp-pestanas { flex: 1 1 100% !important; margin: 0; } .av-tabs .ac-modos button { flex: 1; justify-content: center; } }
+
+/* Etiquetas: buscador, páginas y partes cuando son muchas. */
+.etq-todos { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; } .etq-todos input { width: 74px; height: 30px; padding: 0 8px; } .etq-busca { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 220px; max-width: 340px; } .etq-busca input { width: 100%; min-width: 0; height: 30px; padding: 0 10px; font-size: 12.5px; }
+.etq-pag { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 5px 14px; font-size: 12.5px; color: var(--suave); } .etq-pag:empty { display: none; } .etq-seg[hidden] { display: none; }
+.etq-cuerpo.etq-partes { display: block; padding: 16px; overflow: auto; } .etq-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+.etq-lista button { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; padding: 9px 12px; border: 1px solid var(--borde); border-radius: 10px; background: var(--panel, #fff); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; } .etq-lista button .ti { grid-row: span 2; font-size: 20px; color: var(--suave); } .etq-lista small { color: var(--suave); }
+.etq-lista .sigue { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); } .etq-lista .hecha .ti { color: #15803d; }
+.etq-rango { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px 2px; font-size: 13px; } .etq-rango label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; } .etq-rango [data-rango] { flex: 1 1 200px; min-width: 0; height: 32px; padding: 0 10px; font-size: 12.5px; }
+.etq-rango input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--acento); }
+.etq-rango [data-rango], .etq-todos input, .etq-busca input { box-sizing: border-box; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel, #fff); color: inherit; font-family: inherit; } .etq-rango [data-rango]:disabled { background: var(--fondo); color: var(--suave); }
+@media (max-width: 800px) { .etq-cuerpo:not(.etq-partes) .etq-tabla { flex: none; height: 260px; } .etq-rango [data-rango] { flex: 1 1 100%; } }
