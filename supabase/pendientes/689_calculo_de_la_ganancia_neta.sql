@@ -64,6 +64,7 @@ end $$;
 
 -- ---------- 3. Líneas facturadas con su costo ----------
 -- origen_costo: VENTA (costo con que salió del inventario), ULTIMO (último ingreso antes de la venta) o vacío (sin costo registrado).
+do $guarda$ begin if to_regprocedure('public.articulos_costos(bigint)') is null then execute $q$
 create or replace function public.ganancia_lineas(p_localidad bigint, p_desde date, p_hasta date) returns jsonb
 language plpgsql stable security definer set search_path to '' as $$
 declare v_org bigint; v jsonb;
@@ -103,7 +104,8 @@ begin
     order by m.fecha desc, m.id desc limit 1) u on true
   where f.total <> 0;
   return v;
-end $$;
+end $$
+$q$; end if; end $guarda$; -- el script 702 trae la versión vigente
 revoke all on function public.ganancia_lineas(bigint, date, date) from public, anon;
 grant execute on function public.ganancia_lineas(bigint, date, date) to authenticated;
 

@@ -53,7 +53,8 @@
     const { sb } = ctx;
     const f = { bodega: '', todas: false, desde: '', hasta: fmt.hoy(), formato: 'PDF', inactivos: false, buscar: '' };
     let tipoVenta = null, productos = [], bodegas = [], existencias = new Map();
-    let sel = null, movs = [], inicial = 0, sondeo = '';
+    let sel = null, movs = [], inicial = 0, sondeo = '', costos = new Map(), res = null, pagP = 0, pagM = 0, abrirId = Number(op.abrir) || null;
+    const K = window.KARDEX_COSTOS;
     const noPerecedero = () => tipoVenta === 'NO PERECEDEROS';
     const prod = (id) => productos.find((p) => p.id === id);
     const bodega = (id) => bodegas.find((b) => b.id === id);
@@ -75,11 +76,12 @@
     async function cargarLocalidad() {
       const loc = ctx.sel.loc;
       if (!loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-list-numbers'); return; }
-      const [l, p, b, ex] = await Promise.all([
+      const [l, p, b, ex, cs] = await Promise.all([
         sb.from('localidades').select('tipo_venta').eq('id', loc).maybeSingle(),
         sb.from('productos').select('*, clasificaciones_producto(nombre), tipos_producto(nombre), tipos_medida(nombre)').eq('localidad_id', loc).order('codigo'),
         sb.from('bodegas').select('id, codigo, nombre, estado, tipo, bodega_mayor_id').eq('localidad_id', loc).order('codigo'),
-        sb.from('existencias').select('producto_id, bodega_id, existencia').eq('localidad_id', loc)
+        sb.from('existencias').select('producto_id, bodega_id, existencia').eq('localidad_id', loc),
+        conCostos ? K.deEmpresa(sb, loc) : null
       ]);
       tipoVenta = l.error ? null : l.data?.tipo_venta || null;
       productos = p.data || [];
@@ -88,28 +90,33 @@
       // Con varias bodegas se empieza con todas: si no, los productos guardados en otra bodega se veían en cero y sin movimientos.
       f.todas = bodegas.length > 1; f.bodega = String(bodegas[0]?.id || '');
       const conMov = productos.find((x) => existencia(x.id) && visibles().includes(x)) || productos.find((x) => bodegas.some((bb) => existencias.has(`${x.id}|${bb.id}`)));
+      costos = cs?.mapa || new Map();
       sel = (conMov || visibles()[0])?.id || null;
+      // Abierto desde la definición de un artículo: se muestra ese producto, aunque esté inactivo.
+      if (abrirId) { const p1 = prod(abrirId); if (p1) { if (p1.estado !== 'ACTIVO') f.inactivos = true; sel = p1.id; } else window.FIN.aviso('Ese artículo no es de la empresa elegida'); abrirId = null; }
       pintar();
       await consultar();
     }
     async function consultar() {
-      movs = []; inicial = 0;
+      movs = []; inicial = 0; res = null; pagM = 0; const vez = consultar.vez = (consultar.vez || 0) + 1;
       if (!sel) return pintarMovs();
       let q = sb.from('inventario_movimientos').select(`id, fecha, creado_en, cantidad, costo_unitario, origen, lote, fecha_vencimiento, usuario, bodega_id,
           ingreso_lineas(fecha_fabricacion, ingresos_compra(numero, serie, documento, ordenes_compra(numero))), compra_articulos(compras(numero, serie, documento, proveedor_nombre)),
           nota_compra_lineas(fecha_fabricacion, notas_compra(numero, tipo, serie, documento, proveedor_nombre)), consignacion_lineas(consignaciones(numero, tipo_documento, serie, documento, proveedor_nombre)),
           factura_venta_lineas(fecha_fabricacion, facturas_venta(numero, serie, numero_dte, nombre)), nota_venta_lineas(fecha_fabricacion, notas_venta(numero, serie, numero_dte, nombre)),
           documento_inventario_lineas(fecha_fabricacion, nueva_fabricacion, documentos_inventario(numero, tipo, descripcion)),
-          tipo_movimiento, no_doc_anterior, documento_fisico, fecha_fabricacion, fecha_movimiento, observaciones, tipos_movimiento_inventario(descripcion)`)
+          tipo_movimiento, no_doc_anterior, documento_fisico, fecha_fabricacion, fecha_movimiento, observaciones, tipos_movimiento_inventario(descripcion)${conCostos ? ', costo_movimiento, costo_promedio, costo_total, existencia_acumulada, registro_anterior, estado_anterior, ingreso_linea_id' : ''}`)
         .eq('localidad_id', ctx.sel.loc).eq('producto_id', sel).order('fecha').order('id');
       if (!f.todas && f.bodega) q = q.eq('bodega_id', Number(f.bodega));
-      if (!noPerecedero() && f.hasta) q = q.lte('fecha', f.hasta);
+      if ((conCostos || !noPerecedero()) && f.hasta) q = q.lte('fecha', f.hasta);
       const { data, error } = await q.limit(20000);
+      if (vez !== consultar.vez || !cont.isConnected) return;   // ya se eligió otro producto
       if (error) { ctx.pDet.querySelector('[data-movs]').innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       // Saldos en orden cronológico: total, por lote o serie y costo promedio ponderado.
       let total = 0, valor = 0, prom = 0;
       const lotes = new Map();
-      const todos = (data || []).map((x) => {
+      if (conCostos) res = K.calcular(data || []);
+      const todos = (res ? res.filas : data || []).map((x) => {
         const c = Number(x.cantidad), costo = Number(x.costo_unitario);
         if (c > 0) { valor += c * costo; total += c; prom = total ? valor / total : costo; }
         else { total += c; valor = total * prom; }
@@ -119,14 +126,14 @@
         const fv = x.factura_venta_lineas?.facturas_venta, nv = x.nota_venta_lineas?.notas_venta, di = x.documento_inventario_lineas?.documentos_inventario;
         const venta = fv || nv ? { numero: (fv || nv).numero, serie: (fv || nv).serie, documento: (fv || nv).numero_dte } : null;
         const d = ing || com || nota || con || venta || (di ? { numero: di.numero, serie: di.tipo === 'TRASLADO' ? 'TRASLADO' : 'AJUSTE' } : null) || {};
-        const m = { ...x, c, costo, total, exLote: lotes.get(lote), prom, valorTotal: total * prom, lote, creado_en: x.fecha_movimiento || x.creado_en,
+        const m = { ...x, c, costo, ...(res ? {} : { total, exLote: lotes.get(lote), prom, valorTotal: total * prom }), lote, creado_en: x.fecha_movimiento || x.creado_en,
           interno: d.numero ?? x.no_doc_anterior ?? '', fisico: [d.serie, d.documento].filter(Boolean).join('-') || (x.documento_fisico || ''), tercero: com?.proveedor_nombre || nota?.proveedor_nombre || con?.proveedor_nombre || fv?.nombre || nv?.nombre || '', doc: di || null,
           fabricacion: x.ingreso_lineas?.fecha_fabricacion || x.nota_compra_lineas?.fecha_fabricacion || x.factura_venta_lineas?.fecha_fabricacion || x.nota_venta_lineas?.fecha_fabricacion
             || (di?.tipo === 'AJUSTE LOTE' && c > 0 ? x.documento_inventario_lineas?.nueva_fabricacion : x.documento_inventario_lineas?.fecha_fabricacion) || x.fecha_fabricacion || null, orden: ing?.ordenes_compra?.numero || '' };
         [m.tipo, m.nombre] = tipoMov(m);
         return m;
       });
-      const desde = !noPerecedero() && f.desde ? f.desde : '';
+      const desde = (conCostos || !noPerecedero()) && f.desde ? f.desde : '';
       inicial = desde ? todos.filter((m) => m.fecha < desde).reduce((t, m) => t + m.c, 0) : 0;
       sondeo = '';
       movs = todos.filter((m) => !desde || m.fecha >= desde).reverse();
@@ -135,6 +142,7 @@
 
     // ---------- Pintar ----------
     function pintar() {
+      if (conCostos) return pintarC();
       const np = noPerecedero();
       const p = prod(sel);
       ctx.pDet.innerHTML = `
@@ -189,6 +197,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
       return { titulo, sub: p ? `${p.codigo_producto || p.codigo} · ${p.nombre}` : '', columnas: [c('Fecha'), c('Movimiento'), c('Docto. interno'), c('Docto. físico'), c('Bodega'), c('Lote'), c('Cantidad', 'numero')], filas,
         total: [`Total (${xs.length})`, '', '', '', '', '', ini + xs.reduce((t, m) => t + m.c * sg, 0)] }; };
     function pintarMovs() {
+      if (conCostos) return pintarMovsC();
       const caja = ctx.pDet.querySelector('[data-movs]');
       if (!caja) return;
       const np = noPerecedero();
@@ -219,6 +228,50 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
         </table></div>`;
     }
 
+    // ---------- Con costos: productos y movimientos por páginas, sin desplazamientos ----------
+    const apilado = () => innerWidth <= 1100;
+    function pintarC() {
+      const tv = { MEDICAMENTOS: 'Medicamentos', PERECEDEROS: 'Productos perecederos', 'NO PERECEDEROS': 'Productos no perecederos' }[tipoVenta] || 'Venta de productos sin definir en la empresa';
+      ctx.pDet.innerHTML = `<div class="bm-form kx-form kc-form">
+        <section class="kc-barra">${K.volver(op.abrir)}
+          <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar placeholder="Buscar producto: código, barras, nombre o principio activo…" value="${esc(f.buscar)}" aria-label="Buscar producto"></label>
+          <label class="pc-check kx-inact"><input type="checkbox" data-inactivos ${f.inactivos ? 'checked' : ''}> Inactivos</label>
+          <div class="kx-nav"><button type="button" class="boton secundario-sm" data-mover="-1" title="Producto anterior"><i class="ti ti-chevron-up" aria-hidden="true"></i> Subir</button><button type="button" class="boton secundario-sm" data-mover="1" title="Producto siguiente"><i class="ti ti-chevron-down" aria-hidden="true"></i> Bajar</button></div>
+          <label class="campo kx-bod"><span>Bodega</span><select data-bodega>${bodegas.length > 1 ? `<option value="" ${f.todas ? 'selected' : ''}>Todas las bodegas</option>` : ''}${bodegas.map((b) => `<option value="${b.id}" ${!f.todas && String(b.id) === f.bodega ? 'selected' : ''}>${b.codigo} · ${esc(b.nombre)}</option>`).join('')}</select></label>
+          <label class="campo"><span>Fecha inicial</span><input type="date" data-f="desde" value="${f.desde}" max="${f.hasta}"></label>
+          <label class="campo"><span>Fecha final</span><input type="date" data-f="hasta" value="${f.hasta}" min="${f.desde}"></label>
+          <div class="kx-imp"><select data-formato aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select><button type="button" class="boton primario-sm" data-accion="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></div>
+        </section>
+        <section class="kc-prods"><div class="kc-caja" data-kc-prods></div><div class="kc-pie" data-kc-pie="P" title="${esc(tv)}"></div></section>
+        <section class="kc-movs"><div class="kc-res" data-kc-res></div><div class="kc-caja" data-movs></div><div class="kc-pie" data-kc-pie="M"></div></section></div>`;
+      pintarProductosC(true); pintarMovsC();
+    }
+    function pintarProductosC(mostrar) {
+      const caja = ctx.pDet.querySelector('[data-kc-prods]'); if (!caja) return;
+      const xs = visibles(), n = apilado() ? 6 : innerHeight >= 900 ? 5 : innerHeight >= 760 ? 4 : 3, ps = Math.max(1, Math.ceil(xs.length / n));
+      if (mostrar) pagP = Math.floor(Math.max(0, xs.findIndex((p) => p.id === sel)) / n);
+      pagP = Math.max(0, Math.min(pagP, ps - 1));
+      caja.innerHTML = `<table class="kc-tp"><thead><tr><th class="num">ID</th><th>Código</th><th>Nombre</th><th>Clasificación</th><th>${noPerecedero() ? 'Línea' : 'Principio activo'}</th><th class="num">Existencia</th><th class="num">Último costo</th><th class="num">Costo promedio</th><th class="num">Valor en bodega</th></tr></thead><tbody>${xs.slice(pagP * n, pagP * n + n).map((p) => { const c = costos.get(p.id), e = existencia(p.id), lin = noPerecedero() ? p.tipos_producto?.nombre || p.principio_activo : p.principio_activo || p.tipos_producto?.nombre;
+        return `<tr data-prod="${p.id}" class="${p.id === sel ? 'actual' : ''} ${p.estado !== 'ACTIVO' ? 'pc-anulada' : ''}" tabindex="0"><td class="num fuerte" data-t="ID">${p.codigo}</td><td data-t="Código">${esc(p.codigo_producto || '')}</td><td data-t="Nombre">${esc(p.nombre)}</td><td data-t="Clasificación">${esc(p.clasificaciones_producto?.nombre || '')}</td><td data-t="Línea">${esc(lin || '')}</td><td class="num ${e ? 'fuerte' : 'tk-tenue'}" data-t="Existencia">${cant(e)}</td><td class="num" data-t="Último costo">${K.costo(c?.ultimo)}</td><td class="num" data-t="Costo promedio">${K.costo(c?.promedio || null)}</td><td class="num" data-t="Valor en bodega">${fmt.monto(e * (c?.promedio || 0))}</td></tr>`; }).join('') || '<tr><td colspan="9" class="tk-vacio">Ningún producto coincide.</td></tr>'}</tbody></table>`;
+      ctx.pDet.querySelector('[data-kc-pie=P]').innerHTML = K.paginador('P', { pag: pagP, paginas: ps, desde: pagP * n + 1, hasta: Math.min(xs.length, pagP * n + n), n: xs.length }, 'productos');
+    }
+    function pintarMovsC() {
+      const caja = ctx.pDet.querySelector('[data-movs]'); if (!caja) return;
+      const p = prod(sel), A = window.DETALLE.attr, u = res?.ultimo, ent = movs.reduce((t, m) => t + (m.c > 0 ? m.c : 0), 0), sal = movs.reduce((t, m) => t + (m.c < 0 ? -m.c : 0), 0), ult = movs[0], ex = ult ? ult.total : inicial;
+      const kpi = (t, v, sub, det, cls = '') => `<div class="ec-kpi ${cls}"${A(det || null)}><small>${t}</small><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+      ctx.pDet.querySelector('[data-kc-res]').innerHTML = p ? `<div class="kc-prod"><small>${esc(p.codigo_producto || String(p.codigo))} · ${esc(f.todas || !f.bodega ? 'Todas las bodegas' : bodega(Number(f.bodega))?.nombre || '')}</small><b>${esc(p.nombre)}</b></div>
+        ${kpi('Entradas', cant(ent), '', ent ? detMovs('Entradas', movs.filter((m) => m.c > 0)) : null)}${kpi('Salidas', cant(sal), '', sal ? detMovs('Salidas', movs.filter((m) => m.c < 0), 0, -1) : null)}${kpi('Existencia', cant(ex), '', movs.length ? detMovs('Existencia', movs, inicial) : null)}
+        ${kpi('Último costo', u ? `Q ${K.costo(u.costo)}` : '—', u ? `${esc(fmt.fechaDia(u.m.fecha))} · ${u.origen === 'COMPRA' ? 'compra' : 'ajuste'}` : 'Sin compras con costo')}${kpi('Costo promedio', res?.promedio ? `Q ${K.costo(res.promedio)}` : '—', 'Ponderado', null, 'ec-fin')}${kpi('Costo total', `Q ${fmt.monto((res?.existencia || 0) * (res?.promedio || 0))}`, 'Existencia × promedio', null, 'ec-fin')}` : '<span class="tk-tenue">Elige un producto.</span>';
+      caja.innerHTML = movs.length || f.desde ? K.tabla(movs, { serie: noPerecedero(), bodega: (id) => bodega(id)?.nombre || '', attr: (m) => A(detDoc(m)), conBodega: bodegas.length > 1, saldo: f.desde && p ? [`Saldo al ${fmt.fechaDia(f.desde)} (antes de la fecha inicial)`, inicial] : null }) : `<p class="tk-vacio">${p ? (res ? 'El producto no tiene entradas ni salidas.' : 'Cargando los movimientos…') : ''}</p>`;
+      paginarC();
+    }
+    function paginarC() {
+      const caja = ctx.pDet.querySelector('[data-movs]'); if (!caja) return;
+      const cab = caja.querySelector('thead')?.offsetHeight || 0, r = K.paginar(caja, pagM, apilado() ? 900 : caja.clientHeight - cab - 1); pagM = r.pag;
+      ctx.pDet.querySelector('[data-kc-pie=M]').innerHTML = K.paginador('M', { ...r, n: movs.length ? r.n : 0 }, 'movimientos');
+    }
+    if (conCostos) { const alCambiar = () => { if (!cont.isConnected) return removeEventListener('resize', alCambiar); pintarProductosC(true); paginarC(); }; addEventListener('resize', alCambiar); }
+
     // ---------- Imprimir ----------
     function imprimirKardex() {
       const p = prod(sel);
@@ -230,6 +283,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
       const cab = np ? ['#', 'Movimiento', '# Interno', 'Docto. físico', 'Fecha', 'Serie', 'Cantidad', 'Exist. serie', 'Exist. total']
         : ['#', 'Movimiento', 'Docto. interno', 'Fecha', 'Docto. físico', 'Fabricación', 'Vencimiento', 'Lote', 'Ingreso', 'Salida', 'Exist. lote', 'Exist. producto', 'Costo unitario', 'Costo movimiento', 'Costo promedio', 'Costo total'];
       const n = movs.length;
+      if (conCostos) return imprimirC(p, e, bod);
       const sinC = !np && !conCostos;
       if (sinC) cab.splice(-4, 4);
       const filas0 = movs.map((m, i) => np ? [n - i, m.nombre, m.interno, m.fisico, fechaHora(m.fecha, m.creado_en), m.lote, cant(m.c), cant(m.exLote), cant(m.total)]
@@ -259,18 +313,34 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
         <tbody>${filas.map((r) => `<tr>${r.map((c, i) => `<td class="${num.includes(i) ? 'n' : ''}">${esc(String(c ?? ''))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cab.length}">Sin movimientos.</td></tr>`}</tbody></table>`);
     }
 
+    // Reporte con costos: las mismas columnas de la pantalla, en PDF horizontal o Excel.
+    function imprimirC(p, e, bod) {
+      const lote = noPerecedero() ? 'Serie' : 'Lote', per = `${f.desde ? `Del ${fmt.fechaDia(f.desde)} al` : 'Al'} ${fmt.fechaDia(f.hasta)}`, u = res?.ultimo, ex = movs[0]?.total ?? inicial, n = movs.length, r4 = (x) => Math.round((Number(x) || 0) * 10000) / 10000;
+      const cols = [['#', 'entero', 6, (m, i) => n - i], ['Movimiento', 'texto', 26, (m) => m.nombre], ['Docto. interno', 'texto', 11, (m) => String(m.interno ?? '')], ['Docto. físico', 'texto', 18, (m) => m.fisico], ['Fecha', 'texto', 11, (m) => fmt.fechaDia(m.fecha)], ['Bodega', 'texto', 22, (m) => bodega(m.bodega_id)?.nombre || ''], [lote, 'texto', 14, (m) => m.lote],
+        ...(noPerecedero() ? [] : [['Vencimiento', 'texto', 11, (m) => fmt.fechaDia(m.fecha_vencimiento)]]), ['Cantidad', 'numero', 11, (m) => r4(m.c)], [`Existencia ${lote.toLowerCase()}`, 'numero', 12, (m) => r4(m.exLote)], ['Existencia total', 'numero', 12, (m) => r4(m.total)],
+        ['Costo unitario', 'monto', 13, (m) => r4(m.costo)], ['Costo movimiento', 'monto', 14, (m) => r4(m.movimiento)], ['Costo promedio', 'monto', 13, (m) => r4(m.prom)], ['Costo total', 'monto', 14, (m) => r4(m.valorTotal)], ['Estado', 'texto', 10, (m) => K.estado(m)[0]], ['Usuario', 'texto', 14, (m) => m.usuario || ''], ['Observaciones', 'texto', 34, (m) => m.observaciones || '']];
+      const datos = [`Existencia: ${cant(ex)}`, `Último costo: ${u ? `Q ${K.costo(u.costo)} (${fmt.fechaDia(u.m.fecha)})` : 'sin compras con costo'}`, `Costo promedio: Q ${K.costo(res?.promedio || 0)}`, `Costo total: Q ${fmt.monto((res?.existencia || 0) * (res?.promedio || 0))}`], saldo = f.desde ? `Saldo al ${fmt.fechaDia(f.desde)} (antes de la fecha inicial): ${cant(inicial)}` : '';
+      if (f.formato === 'EXCEL') return window.REPORTE_XLSX.generar({ titulo: 'Kardex con costos', parametros: [`Empresa: ${e ? `${e.codigo} · ${e.nombre_comercial}` : ''}`, `Bodega: ${bod}`, `Periodo: ${per}`, `Producto: ${p.codigo_producto || p.codigo} · ${p.nombre}`, ...datos], orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Kardex', archivo: `kardex_${p.codigo_producto || p.codigo}_${f.hasta}`,
+        columnas: cols.map(([titulo, tipo, ancho]) => ({ titulo, tipo, ancho })), filas: [...movs.map((m, i) => ({ valores: cols.map((c) => c[3](m, i)) })), ...(saldo ? [{ valores: [saldo], tipo: 'nota', combinar: true }] : [])] }).catch((err) => window.FIN.aviso(err.message || 'No se pudo generar el Excel'));
+      const nm = (c) => c[1] !== 'texto', ver = (c, v) => (c[1] === 'numero' ? cant(v) : c[1] === 'monto' ? K.costo(v) : esc(String(v ?? '')));
+      imprimir(`Kardex ${p.nombre}`, `<style>table.kc td,table.kc th{font-size:7.5px;padding:2px 3px;vertical-align:top}table.kc td.n{white-space:nowrap}table.kc tr{break-inside:avoid}</style><h1>Kardex con costos</h1><h2>${esc(e ? `${e.codigo} · ${e.nombre_comercial}` : '')} · ${esc(bod)} · ${esc(per)}</h2>
+        <h2>${esc(p.codigo_producto || String(p.codigo))} · ${esc(p.nombre)}</h2><h2>${esc(datos.join(' · '))}</h2>
+        <table class="kc"><thead><tr>${cols.map((c) => `<th class="${nm(c) ? 'n' : ''}">${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${movs.map((m, i) => `<tr>${cols.map((c) => `<td class="${nm(c) ? 'n' : ''}">${ver(c, c[3](m, i))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">Sin movimientos.</td></tr>`}${saldo ? `<tr><td colspan="${cols.length}"><b>${esc(saldo)}</b></td></tr>` : ''}</tbody></table>`, { orgId: ctx.sel.org, locId: ctx.sel.loc, horizontal: true });
+    }
+
     // ---------- Eventos ----------
     function elegir(id) {
       sel = id;
+      if (conCostos) pintarProductosC(true);
       ctx.pDet.querySelectorAll('tr[data-prod]').forEach((tr) => tr.classList.toggle('actual', Number(tr.dataset.prod) === id));
       ctx.pDet.querySelector(`tr[data-prod="${id}"]`)?.scrollIntoView({ block: 'nearest' });
       consultar();
     }
-    function refrescarProductos() { const tb = ctx.pDet.querySelector('[data-productos]'); if (tb) tb.innerHTML = filasProductos(); }
+    function refrescarProductos() { if (conCostos) return pintarProductosC(); const tb = ctx.pDet.querySelector('[data-productos]'); if (tb) tb.innerHTML = filasProductos(); }
     cont.addEventListener('change', (e) => {
       const cambio = ctx.cambioOrgLoc(e);
       if (cambio === 'org' || cambio === 'loc') return cargarLocalidad();
-      if (e.target.matches('[data-bodega]')) { if (noPerecedero()) f.todas = !e.target.value; f.bodega = e.target.value || f.bodega; refrescarProductos(); return consultar(); }
+      if (e.target.matches('[data-bodega]')) { if (conCostos || noPerecedero()) f.todas = !e.target.value; f.bodega = e.target.value || f.bodega; refrescarProductos(); return consultar(); }
       if (e.target.name === 'kx-todas') { f.todas = e.target.value === '1'; ctx.pDet.querySelector('[data-bodega]').disabled = f.todas; refrescarProductos(); return consultar(); }
       if (e.target.matches('[data-inactivos]')) { f.inactivos = e.target.checked; return refrescarProductos(); }
       if (e.target.matches('[data-formato]')) { f.formato = e.target.value; return; }
@@ -281,8 +351,10 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
         return consultar();
       }
     });
-    cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { f.buscar = e.target.value; refrescarProductos(); } });
+    cont.addEventListener('input', (e) => { if (e.target.matches('[data-buscar]')) { f.buscar = e.target.value; pagP = 0; refrescarProductos(); } });
     cont.addEventListener('click', (e) => {
+      const pg = e.target.closest('[data-kc-ir]');
+      if (pg) { if (pg.dataset.kcIr === 'P') { pagP = Number(pg.dataset.a); return pintarProductosC(); } pagM = Number(pg.dataset.a); return paginarC(); }
       const fila = e.target.closest('tr[data-prod]');
       if (fila) return elegir(Number(fila.dataset.prod));
       const mv = e.target.closest('[data-mover]');
@@ -297,9 +369,9 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
     });
     iniciar();
   }
-  window.PANTALLAS['kardex-productos'] = (cont) => kardex(cont);
+  window.PANTALLAS['kardex-productos'] = (cont, m, abrir) => kardex(cont, { abrir });
   window.PANTALLAS['kardex-sin-costos'] = (cont) => kardex(cont, { titulo: 'Movimiento de productos (Kardex)', grupo: 'Inventarios · Mantenimientos', costos: false });
-  window.PANTALLAS['kardex-con-costos'] = (cont) => kardex(cont, { titulo: 'Movimiento de productos (Kardex con costos)', grupo: 'Inventarios · Mantenimientos', costos: true });
+  window.PANTALLAS['kardex-con-costos'] = (cont, m, abrir) => kardex(cont, { abrir, titulo: 'Movimiento de productos (Kardex con costos)', grupo: 'Inventarios · Mantenimientos', costos: true });
   // ===================== Análisis de Costos =====================
   // Por producto: sus compras (artículos de compras vigentes) con el costo unitario de cada una, los
   // descuentos de línea, las bonificaciones de la compra prorrateadas y las notas de crédito

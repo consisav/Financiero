@@ -1,4 +1,4 @@
-// Facturación · Procesos · Ventas Inteligentes · Cálculo de la ganancia neta (script 689).
+// Facturación · Procesos · Ventas Inteligentes · Cálculo de la ganancia neta (scripts 689 y 702).
 //   Uso gerencial: por cliente, producto o servicio, factura y período, separa equipos, accesorios, repuestos y servicios, y resta
 //   IVA, costo, bonificación de ventas, comisión del técnico, combustible y viáticos, la parte de los gastos de la empresa y el ISR.
 //   Las tasas, las cuentas y la clase de cada tipo de producto se guardan por empresa (ganancia_parametros): aquí no hay cifras de nadie.
@@ -58,17 +58,36 @@
     filas.forEach((o) => { o.costo = o.km ? (porKm[o.mes] == null ? null : r2(o.km * porKm[o.mes] + o.viat)) : r2(o.viat); });
     return { filas, km, porKm };
   }
+  // Rubros que se pueden marcar «No aplica» (quedan en cero) y cuentas que no entran en los gastos: ganancia_parametros.datos.no_aplica.
+  const RUBROS = { iva: 'IVA', costo: 'Costo de lo vendido', bono: 'Bonificación de ventas', comision: 'Comisión del técnico', viaje: 'Combustible y viáticos', adm: 'Parte de administración', gv: 'Gastos de ventas', ban: 'Banco e intereses', tec: 'Gasto fijo del área técnica', isr: 'ISR' };
+  const naDe = (P) => ({ rubros: P.no_aplica?.rubros || [], cuentas: P.no_aplica?.cuentas || [] });
+  // Prorrateo por nómina: cada departamento carga su parte del costo de nómina a servicios, a productos o a todas las ventas.
+  const AREAS = { TODAS: 'Todas las ventas', PRODUCTOS: 'Productos', SERVICIOS: 'Servicios' };
+  const areaDe = (d, P) => P.nomina?.areas?.[d.id] || (/T[EÉ]CN|SERVIC|TALLER|MANTENIM/i.test(d.nombre) ? 'SERVICIOS' : /VENTA|COMERC|MERCAD/i.test(d.nombre) ? 'PRODUCTOS' : 'TODAS');
+  const costoNom = (d) => (Number(d.ingresos) || 0) + (Number(d.patronal) || 0);
   // Porcentajes de los gastos de la empresa sobre sus ventas en el período contable.
-  function porcentajes(G, P) {
+  function porcentajes(G, P, N) {
     const S = Object.fromEntries(CUENTAS.map(([k]) => [k, P.cuentas[k] ? suma(G.filter((x) => esCuenta(x.codigo, P.cuentas[k])), 'saldo') : 0]));
     const ventas = -S.ventas, servicios = -S.venta_servicio, parte = (Number(P.parte_tecnica) || 0) / 100;
     // Lo que ya se resta en cada venta (bonificación y comisión) no se vuelve a cargar con los gastos.
-    const gv = S.gastos_ventas - (Number(P.comision_ventas) ? S.bonificacion_ventas : 0), tec = S.tecnico - (Number(P.comision_tecnico) ? S.comision_tecnico : 0);
+    const na = naDe(P), rB = Number(P.comision_ventas) ? 'bonificacion_ventas' : '', rC = Number(P.comision_tecnico) ? 'comision_tecnico' : '';
+    const fuera = (k, menos) => suma(G.filter((x) => na.cuentas.includes(x.codigo) && esCuenta(x.codigo, P.cuentas[k]) && !(menos && esCuenta(x.codigo, P.cuentas[menos]))), 'saldo');
+    const F = { adm: fuera('administracion'), gv: fuera('gastos_ventas', rB), ban: fuera('financieros'), tec: fuera('tecnico', rC) };
+    const adm = S.administracion - F.adm, ban = S.financieros - F.ban, gv = S.gastos_ventas - (rB ? S.bonificacion_ventas : 0) - F.gv, tec = S.tecnico - (rC ? S.comision_tecnico : 0) - F.tec, viajes = S.viajes_tecnico - fuera('viajes_tecnico');
     const p = (a, b) => (b > 0 ? a / b : 0);
-    return { S, ventas, servicios, adm: p(S.administracion, ventas), gv: p(gv, ventas), ban: p(S.financieros, ventas), tec100: p(tec, servicios), tec: p(tec, servicios) * parte, tecSinViajes: p(tec - S.viajes_tecnico, servicios) * parte };
+    const Q = { S, F, M: { adm, gv, ban, tec }, ventas, servicios, adm: p(adm, ventas), gv: p(gv, ventas), ban: p(ban, ventas), tec100: p(tec, servicios), tec: p(tec, servicios) * parte, tecSinViajes: p(tec - viajes, servicios) * parte };
+    const ds = (N?.departamentos || []).filter((d) => costoNom(d) > 0), total = ds.reduce((t, d) => t + costoNom(d), 0), ar = { TODAS: 0, PRODUCTOS: 0, SERVICIOS: 0 }, productos = ventas - servicios;
+    // Un área sin ventas en el período no puede recibir gasto: su parte pasa a todas las ventas.
+    Q.rep = ds.map((d) => { const pide = areaDe(d, P), area = (pide === 'SERVICIOS' && !(servicios > 0)) || (pide === 'PRODUCTOS' && !(productos > 0)) ? 'TODAS' : pide, parteN = costoNom(d) / total; ar[area] += parteN; return { ...d, costo: costoNom(d), parte: parteN, area, pide }; });
+    Q.bolsa = adm + gv + tec; Q.nomina = P.nomina?.metodo === 'NOMINA' && total > 0;
+    // Por cada quetzal de gasto, lo que toca a cada quetzal vendido de servicio o de producto.
+    Q.kS = p(ar.TODAS, ventas) + p(ar.SERVICIOS, servicios); Q.kP = p(ar.TODAS, ventas) + p(ar.PRODUCTOS, productos);
+    Q.tasa = (serv, viaje) => { if (!Q.nomina) return { adm: Q.adm, gv: Q.gv, ban: Q.ban, tec: serv ? (viaje ? Q.tecSinViajes : Q.tec) : 0 }; const k = serv ? Q.kS : Q.kP; return { adm: adm * k, gv: gv * k, ban: Q.ban, tec: (viaje ? tec - viajes : tec) * k }; };
+    return Q;
   }
   const CAMPOS = ['total', 'iva', 'neto', 'costo', 'bono', 'comision', 'viaje', 'bruta', 'adm', 'gv', 'ban', 'tec', 'antes'];
   function calcular(lineas, P, Q, ots) {
+    const no = new Set(naDe(P).rubros);
     const porOT = new Map(); ots.forEach((o) => { if (o.costo) porOT.set(claveOT(o.ot), (porOT.get(claveOT(o.ot)) || 0) + o.costo); });
     const xs = lineas.map((l) => { const [clase, claseDe] = clasificar(l, P); return { ...l, clase, claseDe, ot: clase === 'SERVICIO' ? nOT(l.descripcion) : '', total: Number(l.total), neto: Number(l.neto) }; });
     const netoOT = {}; xs.forEach((x) => { if (x.ot) netoOT[x.ot] = (netoOT[x.ot] || 0) + x.neto; });
@@ -76,14 +95,15 @@
       const serv = x.clase === 'SERVICIO';
       x.sinCosto = !serv && !(Number(x.costo) > 0);
       x.iva = r2(x.total - x.neto);
-      x.costo = x.sinCosto ? r2(x.neto * (Number(P.costo_estimado) || 0) / 100) : r2(x.costo);
-      x.bono = x.clase === 'EQUIPO' || x.clase === 'ACCESORIO' ? r2(x.neto * (Number(P.comision_ventas) || 0) / 100) : 0;
-      x.comision = serv ? r2(x.neto * (Number(P.comision_tecnico) || 0) / 100 * (1 + (Number(P.prestaciones) || 0) / 100)) : 0;
-      x.viaje = x.ot && porOT.has(x.ot) && netoOT[x.ot] ? r2(porOT.get(x.ot) * x.neto / netoOT[x.ot]) : 0;
+      // Lo que no aplica queda en cero; los porcentajes se siguen calculando sobre la venta sin IVA de la factura.
+      const base = x.neto; if (no.has('iva')) { x.iva = 0; x.neto = x.total; }
+      x.costo = no.has('costo') ? 0 : x.sinCosto ? r2(base * (Number(P.costo_estimado) || 0) / 100) : r2(x.costo);
+      x.bono = x.clase === 'EQUIPO' || x.clase === 'ACCESORIO' ? r2((no.has('bono') ? 0 : base) * (Number(P.comision_ventas) || 0) / 100) : 0;
+      x.comision = serv ? r2((no.has('comision') ? 0 : base) * (Number(P.comision_tecnico) || 0) / 100 * (1 + (Number(P.prestaciones) || 0) / 100)) : 0;
+      const viaje = x.ot && porOT.has(x.ot) && netoOT[x.ot] ? r2(porOT.get(x.ot) * base / netoOT[x.ot]) : 0; x.viaje = no.has('viaje') ? 0 : viaje;
       x.bruta = r2(x.neto - x.costo - x.bono - x.comision - x.viaje);
       // La parte de los gastos se redondea por clase (en totales), no por línea, para no acumular centavos.
-      x.adm = x.neto * Q.adm; x.gv = x.neto * Q.gv; x.ban = x.neto * Q.ban;
-      x.tec = serv ? x.neto * (x.viaje ? Q.tecSinViajes : Q.tec) : 0;
+      const q = Q.tasa(serv, viaje); ['adm', 'gv', 'ban', 'tec'].forEach((k) => { x[k] = no.has(k) ? 0 : base * q[k]; });
       x.antes = x.bruta - x.adm - x.gv - x.ban - x.tec;
     });
     return xs;
@@ -91,7 +111,7 @@
   function totales(xs, P) {
     const clases = CLASES.map(([c]) => { const ys = xs.filter((x) => x.clase === c), t = Object.fromEntries(CAMPOS.map((k) => [k, suma(ys, k)])); t.antes = r2(t.bruta - t.adm - t.gv - t.ban - t.tec); return t; });
     const T = Object.fromEntries(CAMPOS.map((k) => [k, suma(clases, k)])); T.clases = clases;
-    clases.forEach((c) => { c.isr = T.antes > 0 ? r2(c.antes * (Number(P.isr) || 0) / 100) : 0; });
+    clases.forEach((c) => { c.isr = T.antes > 0 && !naDe(P).rubros.includes('isr') ? r2(c.antes * (Number(P.isr) || 0) / 100) : 0; });
     T.isr = suma(clases, 'isr'); T.neta = r2(T.antes - T.isr);
     return T;
   }
@@ -101,7 +121,8 @@
   window.PANTALLAS['ganancia-neta'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Cálculo de la ganancia neta', icono: 'ti-coins', clase: 'bk-movimientos bm-solo cx-rep pr-rep gn-pantalla', grupo: 'Ventas Inteligentes' });
     const { sb } = ctx, D = window.DETALLE, hoy = fmt.hoy();
-    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', facId: null, aviso: '', antes: null, base: 'ANIO', ver: 'LINEA', sub: 'RESUMEN', graf: 0, clase: '', orden: 'MAS', pag: 0, sel: null, pagOT: 0, tab: 'ganancia', mes: hoy.slice(0, 7) };
+    const f = { desde: `${hoy.slice(0, 4)}-01-01`, fecha: hoy, cliente: '', producto: '', factura: '', facId: null, aviso: '', antes: null, base: 'ANIO', ver: 'LINEA', sub: 'RESUMEN', graf: 0, clase: '', orden: 'MAS', pag: 0, sel: null, pagOT: 0, tab: 'ganancia', mes: hoy.slice(0, 7), aj: null, rubro: '', rubClase: '', pagI: 0, pagN: 0 };
+    let datosG = {}, NOM = null;
     const TABS = [['ganancia', 'Ganancia', 'ti-coins'], ['graficas', 'Gráficas', 'ti-chart-bar'], ['impuestos', 'Impuestos', 'ti-receipt-tax'], ['empresa', 'Empresa', 'ti-building'], ['reglas', 'Reglas del sistema', 'ti-list-check'], ['datos', 'Datos y tasas', 'ti-adjustments'], ['ot', 'Registro de OT', 'ti-tool'], ['pendientes', 'Pendientes', 'ti-alert-circle']].map(([id, texto, icono]) => ({ id, texto, icono }));
     let lineas = [], gastos = [], anterior = [], P = completar(), guardado = false, tipos = [], ots = [], mesesOT = [], todas = [], xs = [], Q = null, OT = null, T = null, otSel = null, vez = 0;
     const edita = () => (window.FIN.puedeEditarModulo ? window.FIN.puedeEditarModulo('facturacion') : true);
@@ -120,7 +141,7 @@
 
     async function iniciar() { if (await ctx.cargarBase()) await cargarLocalidad(); }
     async function cargarLocalidad() {
-      f.cliente = f.producto = f.factura = f.aviso = ''; f.facId = f.antes = null; otSel = null;
+      f.cliente = f.producto = f.factura = f.aviso = ''; f.facId = f.antes = f.aj = null; f.rubro = ''; otSel = null;
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = '<p class="vacio">Elige la empresa.</p>'; return; }
       await consultar();
     }
@@ -136,9 +157,10 @@
       try {
         const r = await Promise.all([
           sb.rpc('ganancia_lineas', { p_localidad: loc, p_desde: f.desde, p_hasta: f.fecha }).then(ok), gasto(b), gasto(ant), sb.from('ganancia_parametros').select('datos').eq('localidad_id', loc).maybeSingle().then(ok),
-          sb.from('tipos_producto').select('id, codigo, nombre').eq('localidad_id', loc).eq('activo', true).order('codigo').then(ok), leerOT(loc), leerMeses(loc)]);
+          sb.from('tipos_producto').select('id, codigo, nombre').eq('localidad_id', loc).eq('activo', true).order('codigo').then(ok), leerOT(loc), leerMeses(loc),
+          sb.rpc('ganancia_nominas', { p_localidad: loc, p_desde: f.desde, p_hasta: f.fecha }).then(({ data, error }) => (error ? { permitido: false, falta: true, nominas: [], departamentos: [] } : data))]);
         if (n !== vez) return;
-        lineas = r[0] || []; gastos = r[1] || []; anterior = r[2] || []; guardado = !!r[3]; P = completar(r[3]?.datos); tipos = r[4] || []; ots = r[5]; mesesOT = r[6];
+        lineas = r[0] || []; gastos = r[1] || []; anterior = r[2] || []; guardado = !!r[3]; datosG = r[3]?.datos || {}; NOM = r[7]; aplicarAjustes(); tipos = r[4] || []; ots = r[5]; mesesOT = r[6];
       } catch (e) {
         if (n === vez) ctx.pDet.innerHTML = `<p class="vacio">${esc(/ganancia_/.test(e.message || '') && /not find|does not exist/.test(e.message) ? 'Falta instalar el script 689 (cálculo de la ganancia neta) en Supabase.' : window.UI.traducirError(e))}</p>`;
         return;
@@ -184,7 +206,11 @@
       } catch (e) { f.aviso = window.UI.traducirError(e); }
       f.antes = null; return listo(vuelve);
     }
-    function recalcular() { OT = costosOT(ots, mesesOT); Q = porcentajes(gastos, P); todas = calcular(lineas, P, Q, OT.filas); filtrar(); }
+    // Ajustes hechos en la pantalla (qué aplica y cómo se prorratea): cuentan aquí de inmediato y para todos cuando se guardan.
+    function aplicarAjustes() { P = completar({ ...datosG, ...(f.aj || {}) }); }
+    function ajustar(k, v) { f.aj = { ...(f.aj || {}), [k]: v }; aplicarAjustes(); recalcular(); pintar(); }
+    const aplica = (k) => !naDe(P).rubros.includes(k), cambiarNA = (tipo, k) => { const n = naDe(P), ys = n[tipo]; ajustar('no_aplica', { ...n, [tipo]: ys.includes(k) ? ys.filter((y) => y !== k) : [...ys, k] }); };
+    function recalcular() { OT = costosOT(ots, mesesOT); Q = porcentajes(gastos, P, NOM); todas = calcular(lineas, P, Q, OT.filas); filtrar(); }
     const nomCli = (x) => `${x.cliente || 'Sin nombre'}${x.cliente_codigo ? ` — ${x.cliente_codigo}` : ''}`;
     const nomPro = (x) => (x.producto_id ? `${x.producto || x.descripcion} — ${x.codigo || x.producto_id}` : x.clase === 'SERVICIO' ? 'Servicios' : x.descripcion || 'Sin descripción');
     // Un texto que coincide exacto con la lista filtra ese renglón; si no, busca lo que lo contenga.
@@ -211,20 +237,21 @@
 
     // ---------- Hojas del reporte ----------
     const col = (titulo, tipo = 'texto', ancho = 14) => ({ titulo, tipo, ancho });
-    const dLineas = (titulo, ys, campo, nombre) => () => {
-      const con = campo && campo !== 'neto';
-      return { titulo, sub: empresa(), columnas: [D.col('FEL'), D.col('Fecha'), D.col('Factura'), D.col('Cliente'), D.col('Descripción'), D.col('Clase'), D.col('Venta sin IVA', 'monto'), ...(con ? [D.col(nombre, 'monto')] : [])],
-        filas: ys.map((x) => ({ valores: [fel(x), dia(x.fecha), x.doc, x.cliente || '', x.descripcion || '', NOMBRE[x.clase], x.neto, ...(con ? [r2(x[campo])] : [])], det: dVenta(x) })),
-        total: [`Total (${ys.length})`, '', '', '', '', '', suma(ys, 'neto'), ...(con ? [suma(ys, campo)] : [])] };
+    const provs = (ys) => [...new Set(ys.map((x) => x.proveedor).filter(Boolean))];
+    const dLineas = (titulo, todos, campo, nombre) => () => {
+      const con = campo && campo !== 'neto', ys = con ? todos.filter((x) => r2(x[campo])) : todos;
+      return { titulo, sub: empresa(), columnas: [D.col('FEL'), D.col('Fecha'), D.col('Factura'), D.col('NIT'), D.col('Cliente'), D.col('Descripción'), D.col('Proveedor'), D.col('Clase'), D.col('Venta sin IVA', 'monto'), ...(con ? [D.col(nombre, 'monto')] : [])],
+        filas: ys.map((x) => ({ valores: [fel(x), dia(x.fecha), x.doc, x.nit || '', x.cliente || '', x.descripcion || '', x.proveedor || '', NOMBRE[x.clase], x.neto, ...(con ? [r2(x[campo])] : [])], det: dVenta(x) })),
+        total: [`Total (${ys.length})`, '', '', '', '', '', '', '', suma(ys, 'neto'), ...(con ? [suma(ys, campo)] : [])] };
     };
     const dCuentas = (titulo, clave, G, per) => () => { const ys = G.filter((x) => esCuenta(x.codigo, P.cuentas[clave])); return { titulo, sub: `${empresa()} · ${periodo(per)}`, vacio: 'No hay saldos en las cuentas de este grupo.', columnas: [D.col('Cuenta'), D.col('Nombre'), D.col('Saldo', 'monto')], filas: ys.map((x) => ({ valores: [x.codigo, x.nombre, Number(x.saldo)] })), total: ['Total', '', suma(ys, 'saldo')] }; };
     const parametros = () => [empresa(), `Del ${dia(f.desde)} al ${dia(f.fecha)}`, f.cliente ? `Cliente: ${f.cliente}` : 'Todos los clientes', ...(f.producto ? [`Producto: ${f.producto}`] : []), ...(f.factura ? [`Factura: ${f.factura}`] : []), `Gastos: ${periodo(base()).toLowerCase()}`, 'En quetzales'];
 
     function hGanancia() {
       const porClase = CLASES.map(([c]) => xs.filter((x) => x.clase === c)), per = periodo(base()).toLowerCase(), s = { tipo: 'subtotal' };
-      const fila = (t, campo, signo, como, extra = {}) => { const n = t.replace('Menos: ', ''); return { valores: [t, ...T.clases.map((c) => r2(signo * c[campo])), r2(signo * T[campo]), como], dets: [null, ...porClase.map((ys, i) => (ys.length ? dLineas(`${n} · ${CLASES[i][1]}`, ys, campo, n) : null)), dLineas(n, xs, campo, n)], ...extra }; };
-      const isr = T.clases.map((c) => c.isr);
-      const margen = (t, a, b, como) => ({ valores: [t, ...T.clases.map((c, i) => (c.neto ? razon(a(c, i), c.neto) : '')), razon(b, T.neto), como], tenue: true });
+      const fila = (t, campo, signo, como, extra = {}) => { const n = t.replace('Menos: ', ''); return { valores: [t, ...T.clases.map((c) => r2(signo * c[campo])), r2(signo * T[campo]), RUBROS[campo] ? (aplica(campo) ? 'Sí' : 'No') : '', RUBROS[campo] && !aplica(campo) ? 'No aplica: se deja en cero.' : como], dets: [null, ...porClase.map((ys, i) => (ys.length ? dLineas(`${n} · ${CLASES[i][1]}`, ys, campo, n) : null)), dLineas(n, xs, campo, n)], integra: campo, ...(RUBROS[campo] ? { rub: campo } : {}), ...extra }; };
+      const isr = T.clases.map((c) => c.isr), porNom = (k) => (Q.nomina ? `Por nómina: ${pct(Q.M[k] * Q.kP * 100)} de productos y ${pct(Q.M[k] * Q.kS * 100)} de servicios.` : '');
+      const margen = (t, a, b, como) => ({ valores: [t, ...T.clases.map((c, i) => (c.neto ? razon(a(c, i), c.neto) : '')), razon(b, T.neto), '', como], tenue: true });
       const filas = [
         fila('Facturado con IVA', 'total', 1, 'Lo que dicen las facturas.'), fila('Menos: IVA', 'iva', -1, 'El de cada factura. Se entrega a la SAT.'),
         fila('Venta sin IVA', 'neto', 1, 'Aquí empieza la ganancia.', s),
@@ -233,29 +260,98 @@
         fila('Menos: Comisión del técnico', 'comision', -1, `${pct(P.comision_tecnico)} de la venta de servicios${Number(P.prestaciones) ? `, más ${pct(P.prestaciones)} de prestaciones` : ''}.`),
         fila('Menos: Combustible y viáticos', 'viaje', -1, 'Costo de cada OT según el Registro de OT.'),
         fila('Ganancia bruta', 'bruta', 1, 'Lo facturado menos sus costos directos.', s), margen('Margen bruto', (c) => c.bruta, T.bruta, 'Ganancia bruta ÷ venta sin IVA.'),
-        fila('Menos: Parte de administración', 'adm', -1, `Estimado: ${pct(Q.adm * 100)} de la venta, de ${per}.`),
-        fila('Menos: Gastos de ventas', 'gv', -1, `Estimado: ${pct(Q.gv * 100)} de la venta${Number(P.comision_ventas) && Q.S.bonificacion_ventas ? ', sin bonificaciones' : ''}.`),
+        fila('Menos: Parte de administración', 'adm', -1, porNom('adm') || `Estimado: ${pct(Q.adm * 100)} de la venta, de ${per}.`),
+        fila('Menos: Gastos de ventas', 'gv', -1, porNom('gv') || `Estimado: ${pct(Q.gv * 100)} de la venta${Number(P.comision_ventas) && Q.S.bonificacion_ventas ? ', sin bonificaciones' : ''}.`),
         fila('Menos: Banco e intereses', 'ban', -1, `Estimado: ${pct(Q.ban * 100)} de la venta.`),
-        fila('Menos: Gasto fijo del área técnica', 'tec', -1, `Estimado: ${pct(Q.tec * 100)} del servicio, sin comisiones${xs.some((x) => x.viaje) ? ' ni los viajes ya restados' : ''}.`),
+        fila('Menos: Gasto fijo del área técnica', 'tec', -1, porNom('tec') || `Estimado: ${pct(Q.tec * 100)} del servicio, sin comisiones${xs.some((x) => x.viaje) ? ' ni los viajes ya restados' : ''}.`),
         fila('Utilidad antes de ISR', 'antes', 1, 'Ganancia bruta – gastos de la empresa.', s),
-        { valores: [`Menos: ISR (${pct(P.isr)})`, ...isr.map((x) => -x || 0), -T.isr || 0, 'Solo si el total es positivo.'] },
-        { valores: ['Ganancia neta estimada', ...T.clases.map((c, i) => r2(c.antes - isr[i])), T.neta, 'Lo que queda después de gastos e ISR.'], tipo: 'total' },
+        { valores: [`Menos: ISR (${pct(P.isr)})`, ...isr.map((x) => -x || 0), -T.isr || 0, aplica('isr') ? 'Sí' : 'No', aplica('isr') ? 'Solo si el total es positivo.' : 'No aplica: se deja en cero.'], rub: 'isr', integra: 'isr' },
+        { valores: ['Ganancia neta estimada', ...T.clases.map((c, i) => r2(c.antes - isr[i])), T.neta, '', 'Lo que queda después de gastos e ISR.'], tipo: 'total', integra: 'neta' },
         margen('Margen neto', (c, i) => c.antes - isr[i], T.neta, 'Ganancia neta ÷ venta sin IVA.')];
       const notas = [], sin = xs.filter((x) => x.sinCosto), ult = xs.filter((x) => x.origen_costo === 'ULTIMO');
       if (sin.length) notas.push(`${sin.length} línea(s) por ${Qm(suma(sin, 'neto'))} sin IVA no tienen costo registrado${Number(P.costo_estimado) ? `: se les estimó ${pct(P.costo_estimado)} de la venta` : ': su ganancia sale más alta de lo real'}.`);
       if (ult.length) notas.push(`${ult.length} línea(s) usan el costo de su último ingreso al inventario, porque la venta no registró costo.`);
       if (abierta()?.porCargar) notas.push('Factura emitida que aún no está cargada en Facturación: se muestra con los datos de su archivo de cálculo y suma en los totales de esta pantalla.');
+      const nc = naDe(P), nn = [...nc.rubros.map((k) => RUBROS[k]), ...(nc.cuentas.length ? [`${nc.cuentas.length} cuenta(s) de gasto`] : [])]; if (nn.length) notas.push(`No aplica y queda en cero: ${nn.join(', ')}.`);
+      if (P.nomina?.metodo === 'NOMINA' && !Q.nomina) notas.push('El prorrateo por nómina necesita nóminas aprobadas en el período y permiso de Nóminas: aquí se muestra por venta.');
       notas.push('Es un estimado con promedios. La ganancia y el ISR reales se ven en la hoja Empresa.');
-      const h = { hoja: 'Ganancia', titulo: 'Ganancia neta por venta', parametros: parametros(), filas, notas, columnas: [col('Paso', 'texto', 34), ...CLASES.map(([, t]) => col(t, 'monto', 15)), col('Total', 'monto', 16), col('Cómo se calcula', 'texto', 74)] };
+      const h = { hoja: 'Ganancia', titulo: 'Ganancia neta por venta', parametros: parametros(), filas, notas, columnas: [col('Paso', 'texto', 34), ...CLASES.map(([, t]) => col(t, 'monto', 15)), col('Total', 'monto', 16), { ...col('Aplica', 'texto', 9), aplica: true }, col('Cómo se calcula', 'texto', 74)] };
       const x = abierta(); if (!x) return h;
       // Una sola factura: solo las clases que vendió, como en el archivo de cálculo por factura.
-      const van = CLASES.map(([, t], i) => (T.clases[i].total ? i + 1 : 0)).filter(Boolean), deja = [0, ...(van.length > 1 ? van : []), CLASES.length + 1, CLASES.length + 2], solo = (v) => v && deja.map((i) => v[i]);
+      const van = CLASES.map(([, t], i) => (T.clases[i].total ? i + 1 : 0)).filter(Boolean), deja = [0, ...(van.length > 1 ? van : []), CLASES.length + 1, CLASES.length + 2, CLASES.length + 3], solo = (v) => v && deja.map((i) => v[i]);
       return { ...h, titulo: `Ganancia de la factura ${f.factura}`, columnas: solo(h.columnas), filas: filas.map((r) => ({ ...r, valores: solo(r.valores), dets: solo(r.dets) })) };
+    }
+    // ---------- Qué integra cada rubro ----------
+    // Gasto: grupo de cuentas y, si ya se resta en cada venta, la tasa y las cuentas que no se repiten.
+    const CUENTA_DE = { adm: ['administracion'], gv: ['gastos_ventas', 'comision_ventas', 'bonificacion_ventas'], ban: ['financieros'], tec: ['tecnico', 'comision_tecnico', 'comision_tecnico'] };
+    const SUMAN = { neto: [['total', 1], ['iva', -1]], bruta: [['neto', 1], ['costo', -1], ['bono', -1], ['comision', -1], ['viaje', -1]], antes: [['bruta', 1], ['adm', -1], ['gv', -1], ['ban', -1], ['tec', -1]], neta: [['antes', 1], ['isr', -1]] };
+    const TITR = { ...RUBROS, total: 'Facturado con IVA', neto: 'Venta sin IVA', bruta: 'Ganancia bruta', antes: 'Utilidad antes de ISR', neta: 'Ganancia neta estimada' };
+    const valorDe = (o, k) => (k === 'neta' ? r2(o.antes - o.isr) : o[k]);
+    // Reparte un monto según los pesos; el centavo que sobra va al renglón mayor.
+    function repartir(total, pesos) {
+      const s = pesos.reduce((a, b) => a + b, 0); if (!s) return pesos.map(() => 0);
+      const r = pesos.map((w) => r2(total * w / s)), i = pesos.reduce((m, w, j) => (Math.abs(w) > Math.abs(pesos[m]) ? j : m), 0); r[i] = r2(r[i] + total - r.reduce((a, b) => a + b, 0)); return r;
+    }
+    function hIntegra(k) {
+      const mc = [...CLASES.map(([, t]) => col(t, 'monto', 14)), col('Total', 'monto', 15)], base0 = { hoja: 'Integración', titulo: `Qué integra: ${TITR[k]}`, parametros: parametros() };
+      if (CUENTA_DE[k]) {
+        const [cta, tasa, menos] = CUENTA_DE[k], na = naDe(P).cuentas, ys = gastos.filter((x) => r2(x.saldo) && esCuenta(x.codigo, P.cuentas[cta]) && !(menos && Number(P[tasa]) && esCuenta(x.codigo, P.cuentas[menos]))).sort((a, b) => Math.abs(b.saldo) - Math.abs(a.saldo));
+        const pesos = ys.map((x) => (na.includes(x.codigo) ? 0 : Number(x.saldo))), cl = T.clases.map((c) => repartir(c[k], pesos));
+        return { ...base0, que: 'cuentas', columnas: [col('Cuenta', 'texto', 14), col('Nombre', 'texto', 46), col('Gasto de la empresa', 'monto', 17), col('% de la venta', 'texto', 12), ...mc, { ...col('Aplica', 'texto', 9), aplica: true }],
+          filas: ys.map((x, i) => ({ valores: [x.codigo, x.nombre, r2(x.saldo), Q.ventas ? pct(x.saldo / Q.ventas * 100) : '', ...cl.map((c) => c[i]), r2(cl.reduce((t, c) => t + c[i], 0)), na.includes(x.codigo) ? 'No' : 'Sí'], cta: x.codigo, tenue: na.includes(x.codigo) })),
+          nota: `Saldos de la contabilidad de ${periodo(base()).toLowerCase()}. A esta selección le toca la parte de cada cuenta según ${Q.nomina && k !== 'ban' ? 'el prorrateo por nómina' : k === 'tec' ? 'su venta de servicios' : 'su venta'}.${menos && Number(P[tasa]) && Q.S[menos] ? ` No se incluyen ${Qm(Q.S[menos])} de ${k === 'gv' ? 'bonificaciones' : 'comisiones'}, porque ya se restan en cada venta.` : ''}` };
+      }
+      if (SUMAN[k] || k === 'isr') {
+        const ps = k === 'isr' ? [['antes', 1]] : SUMAN[k];
+        return { ...base0, que: 'rubros', columnas: [col('Rubro', 'texto', 44), ...mc, col('% de la venta', 'texto', 13)],
+          filas: [...ps.filter(([c]) => r2(valorDe(T, c))).map(([c, sg]) => ({ valores: [`${sg < 0 ? 'Menos: ' : ''}${TITR[c]}`, ...T.clases.map((o) => r2(sg * valorDe(o, c))), r2(sg * valorDe(T, c)), razon(sg * valorDe(T, c), T.neto)], integra: c })), ...(k === 'isr' ? [{ valores: ['Tasa del ISR', ...T.clases.map(() => pct(P.isr)), pct(P.isr), ''] }] : [])],
+          nota: k === 'isr' ? 'El ISR se calcula sobre la utilidad de toda la selección; una clase con pérdida lo reduce.' : 'Elige un rubro para ver su propio detalle.' };
+      }
+      const con = k !== 'total', ys = xs.filter((x) => r2(x[k]) && (!f.rubClase || x.clase === f.rubClase)).sort((a, b) => Math.abs(b[k]) - Math.abs(a[k]));
+      return { ...base0, que: 'líneas', columnas: [col('FEL', 'texto', 11), col('Fecha', 'texto', 12), col('Cliente', 'texto', 38), col('Descripción', 'texto', 50), col('Proveedor', 'texto', 32), col('Clase', 'texto', 12), ...(con ? [col('Venta sin IVA', 'monto', 15)] : []), col(TITR[k], 'monto', 17)],
+        filas: ys.map((x) => ({ valores: [fel(x), dia(x.fecha), x.cliente || '', x.descripcion || '', x.proveedor || '', NOMBRE[x.clase], ...(con ? [x.neto] : []), r2(x[k])], det: dVenta(x) })), nota: { costo: 'Solo las líneas con costo.', viaje: 'Costo de cada OT según el Registro de OT.' }[k] || '' };
+    }
+    // Para el PDF y el Excel: las cuentas de cada gasto y cuánto toma esta selección.
+    function hIntegracion() {
+      const hs = Object.keys(CUENTA_DE).filter((k) => aplica(k)).map((k) => [k, hIntegra(k)]).filter(([, h]) => h.filas.length); if (!hs.length) return null;
+      return { ...hs[0][1], titulo: 'Qué integra los gastos de la empresa', filas: hs.flatMap(([k, h]) => [{ valores: [TITR[k], ...Array(9).fill('')], tipo: 'grupo' }, ...h.filas, { valores: [`Total ${TITR[k].toLowerCase()}`, '', r2(Q.M[k]), Q.ventas ? pct(Q.M[k] / Q.ventas * 100) : '', ...T.clases.map((c) => c[k]), T[k], ''], tipo: 'subtotal' }]), notas: hs.map(([k, h]) => `${TITR[k]}: ${h.nota}`) };
+    }
+
+    // ---------- Nómina del período y prorrateo de los gastos de operación ----------
+    const cuenta = (n) => ['APROBADA', 'PAGADA'].includes(n.estado), costoN = (n) => r2(costoNom(n)), gastoOp = (o) => r2(o.adm + o.gv + o.tec);
+    function mesesSin() {
+      const con = new Set(NOM.nominas.filter(cuenta).map((n) => n.fecha.slice(0, 7))), out = [], fin = f.fecha.slice(0, 7); let [a, m] = f.desde.split('-').map(Number);
+      for (let i = 0; i < 60; i++) { const k = `${a}-${String(m).padStart(2, '0')}`; if (k > fin) break; if (!con.has(k)) out.push(MESES[m - 1].toLowerCase() + (a === Number(fin.slice(0, 4)) ? '' : ` ${a}`)); m += 1; if (m > 12) { m = 1; a += 1; } }
+      return out;
+    }
+    function hNominas() {
+      const ys = NOM.nominas, s = ys.filter(cuenta), t = (k) => suma(s, k);
+      return { hoja: 'Nóminas', titulo: 'Nóminas pagadas en el período', parametros: [empresa(), `Del ${dia(f.desde)} al ${dia(f.fecha)}`, 'En quetzales'], columnas: [col('Nómina', 'texto', 34), col('Fecha de pago', 'texto', 14), col('Empleados', 'entero', 11), col('Ingresos', 'monto', 15), col('Cuota patronal', 'monto', 15), col('Costo', 'monto', 15), col('Estado', 'texto', 24)],
+        filas: [...ys.map((n) => ({ valores: [`${n.numero} · ${n.tipo}`, dia(n.fecha), Number(n.empleados), r2(n.ingresos), r2(n.patronal), costoN(n), cuenta(n) ? n.estado : `${n.estado} · no suma`], tenue: !cuenta(n) })), { valores: [`Total que se prorratea (${s.length})`, '', '', t('ingresos'), t('patronal'), suma(s, costoN), ''], tipo: 'total' }] };
+    }
+    // La misma selección calculada con uno u otro prorrateo, para compararlos.
+    function porMetodo(metodo) { const P2 = { ...P, nomina: { ...(P.nomina || {}), metodo } }, Q2 = porcentajes(gastos, P2, NOM), ids = new Set(xs.map((x) => x.id)); return totales(calcular(lineas, P2, Q2, OT.filas).filter((x) => ids.has(x.id)), P2); }
+    function hProrrateo(N = porMetodo('NOMINA')) {
+      const vS = suma(xs.filter((x) => x.clase === 'SERVICIO'), 'neto'), vP = r2(T.neto - vS), peso = (d) => d.parte * (d.area === 'SERVICIOS' ? vS / Q.servicios : d.area === 'PRODUCTOS' ? vP / (Q.ventas - Q.servicios) : Q.ventas > 0 ? T.neto / Q.ventas : 0);
+      const emp = repartir(r2(Q.bolsa), Q.rep.map((d) => d.parte)), sel = repartir(gastoOp(N), Q.rep.map(peso));
+      return { hoja: 'Prorrateo por nómina', titulo: 'Gastos de operación repartidos según la nómina', parametros: [empresa(), `Nóminas del ${dia(f.desde)} al ${dia(f.fecha)}`, `Gastos de ${periodo(base()).toLowerCase()}`, 'En quetzales'], columnas: [col('Departamento', 'texto', 34), col('Empleados', 'entero', 11), col('Costo de nómina', 'monto', 16), col('% de la nómina', 'texto', 14), col('Se carga a', 'texto', 20), col('Gasto de la empresa', 'monto', 18), col('A esta selección', 'monto', 16)],
+        filas: [...Q.rep.map((d, i) => ({ valores: [d.nombre, Number(d.empleados), r2(d.costo), pct(d.parte * 100), AREAS[d.area], emp[i], sel[i]], dep: d })), { valores: ['Total', '', suma(Q.rep, 'costo'), '100 %', '', r2(Q.bolsa), gastoOp(N)], tipo: 'total' }],
+        notas: ['Gasto de operación = administración + gastos de ventas + departamento técnico, sin las bonificaciones ni las comisiones que ya se restan en cada venta. Banco e intereses se sigue repartiendo por venta.'] };
+    }
+    function hComparacion(V = porMetodo('VENTA'), N = porMetodo('NOMINA')) {
+      const r = (t, o, g, tipo) => ({ valores: [t, ...o.clases.map(g), g(o)], ...(tipo ? { tipo } : {}) }), neta = (o) => r2(o.antes - o.isr), dif = { clases: N.clases.map((c, i) => ({ d: r2(neta(c) - neta(V.clases[i])) })), d: r2(neta(N) - neta(V)) };
+      return { hoja: 'Venta contra nómina', titulo: 'Cuánto cambia la ganancia según el prorrateo', parametros: parametros(), columnas: [col('Concepto', 'texto', 40), ...CLASES.map(([, t]) => col(t, 'monto', 15)), col('Total', 'monto', 16)],
+        filas: [r('Gasto de operación por venta', V, gastoOp), r('Gasto de operación por nómina', N, gastoOp), r('Ganancia neta por venta', V, neta, 'subtotal'), r('Ganancia neta por nómina', N, neta, 'subtotal'), r('Diferencia en la ganancia', dif, (o) => o.d, 'total')] };
+    }
+    function hFacturas() {
+      const g = grupos('FACTURA');
+      return { hoja: 'Por factura', titulo: 'Ganancia por factura', parametros: parametros(), columnas: [col('FEL', 'texto', 11), col('Fecha', 'texto', 12), col('Factura', 'texto', 22), col('NIT', 'texto', 13), col('Cliente', 'texto', 40), col('Proveedor', 'texto', 40), col('Líneas', 'entero', 9), col('Sin IVA', 'monto', 14), col('Costo y comisión', 'monto', 16), col('Margen', 'texto', 11), col('Antes de ISR', 'monto', 15)],
+        filas: [...g.map((a) => { const x = a.xs[0]; return { valores: [fel(x), dia(x.fecha), x.doc, x.nit || '', x.cliente || '', provs(a.xs).join(', '), a.xs.length, a.neto, r2(a.neto - a.bruta), razon(a.antes, a.neto), a.antes] }; }), { valores: [`Total (${g.length})`, '', '', '', '', '', xs.length, T.neto, r2(T.neto - T.bruta), razon(T.antes, T.neto), T.antes], tipo: 'total' }] };
     }
     function hEscenarios() {
       const sinTec = r2(T.antes + T.tec), parte = Number(P.parte_tecnica), tec100 = parte ? T.tec / (parte / 100) : suma(xs.filter((x) => x.clase === 'SERVICIO'), 'neto') * Q.tec100;
       const filas = [[0, 'Nada del gasto fijo es de servicios', 'El técnico solo cuesta su comisión.'], [0.5, 'La mitad es de servicios', 'La otra mitad es de instalaciones y garantías.'], [1, 'Todo es de servicios', parte === 100 ? 'Es lo que usa la tabla de pasos.' : 'Todo el gasto fijo del área se carga a servicios.']]
-        .map(([p, t, q]) => { const a = r2(sinTec - tec100 * p); return { valores: [t, `${p * 100} %`, a, r2(a - (a > 0 ? r2(a * P.isr / 100) : 0)), q] }; });
+        .map(([p, t, q]) => { const a = r2(sinTec - tec100 * p); return { valores: [t, `${p * 100} %`, a, r2(a - (a > 0 && aplica('isr') ? r2(a * P.isr / 100) : 0)), q] }; });
       return { hoja: 'Escenarios', titulo: '¿Cuánto cambia según el gasto técnico?', parametros: parametros(), filas, columnas: [col('Escenario', 'texto', 38), col('Parte de servicios', 'texto', 18), col('Antes de ISR', 'monto', 16), col('Ganancia neta', 'monto', 16), col('Qué significa', 'texto', 52)] };
     }
     const VER = { LINEA: ['Línea'], FACTURA: ['Factura', (x) => [x.factura_id, `${x.doc} · ${x.cliente || ''}`]], CLIENTE: ['Cliente', (x) => [x.cliente_id || x.cliente, nomCli(x)]], PRODUCTO: ['Producto o servicio', (x) => [x.producto_id || nomPro(x), nomPro(x)]] };
@@ -268,9 +364,9 @@
           filas: [...g.map((a) => ({ valores: [a.t, a.xs.length, a.neto, a.bruta, a.antes, razon(a.antes, a.neto)], det: dLineas(a.t, a.xs, 'antes', 'Antes de ISR'), alerta: a.antes < 0 })), { valores: [`Total (${g.length})`, xs.length, T.neto, T.bruta, T.antes, razon(T.antes, T.neto)], tipo: 'total' }] };
       }
       const montos = completo ? CAMPOS : ['neto', 'costoD', 'antes'], val = (x, k) => (k === 'costoD' ? r2(x.costo + x.bono + x.comision + x.viaje) : x[k]);
-      const textos = (x) => [...(completo ? [fel(x), dia(x.fecha), x.doc, x.cliente || ''] : []), `${x.descripcion || ''}${x.sinCosto ? ' · SIN COSTO' : x.origen_costo === 'ULTIMO' ? ' · último costo' : ''}`, NOMBRE[x.clase]];
-      return { hoja: 'Detalle por línea', titulo: 'Detalle por línea', parametros: parametros(), columnas: [...(completo ? [col('FEL', 'texto', 11), col('Fecha', 'texto', 12), col('Factura', 'texto', 22), col('Cliente', 'texto', 38)] : []), col('Descripción', 'texto', completo ? 52 : 40), col('Clase', 'texto', 12), ...montos.map((k) => col(TIT[k], 'monto', 14))],
-        filas: [...xs.map((x) => ({ valores: [...textos(x), ...montos.map((k) => r2(val(x, k)))], det: dVenta(x), alerta: x.sinCosto })), { valores: [`Total (${xs.length})`, ...Array(completo ? 5 : 1).fill(''), ...montos.map((k) => (k === 'costoD' ? r2(T.neto - T.bruta) : T[k]))], tipo: 'total' }] };
+      const textos = (x) => [...(completo ? [fel(x), dia(x.fecha), x.doc, x.nit || '', x.cliente || '', x.proveedor || ''] : []), `${x.descripcion || ''}${x.sinCosto ? ' · SIN COSTO' : x.origen_costo === 'ULTIMO' ? ' · último costo' : ''}`, NOMBRE[x.clase]];
+      return { hoja: 'Detalle por línea', titulo: 'Detalle por línea', parametros: parametros(), columnas: [...(completo ? [col('FEL', 'texto', 11), col('Fecha', 'texto', 12), col('Factura', 'texto', 22), col('NIT', 'texto', 13), col('Cliente', 'texto', 38), col('Proveedor', 'texto', 32)] : []), col('Descripción', 'texto', completo ? 52 : 40), col('Clase', 'texto', 12), ...montos.map((k) => col(TIT[k], 'monto', 14))],
+        filas: [...xs.map((x) => ({ valores: [...textos(x), ...montos.map((k) => r2(val(x, k)))], det: dVenta(x), alerta: x.sinCosto })), { valores: [`Total (${xs.length})`, ...Array(completo ? 7 : 1).fill(''), ...montos.map((k) => (k === 'costoD' ? r2(T.neto - T.bruta) : T[k]))], tipo: 'total' }] };
     }
     function hImpuestos() {
       const cred = r2(T.costo * P.iva / 100), iso = r2(T.neto * P.iso / 100);
@@ -305,14 +401,16 @@
           ['Combustible y viáticos', 'Km de la OT × costo por km del mes + viáticos, según el número de OT escrito en la línea.', 'Registro de OT'], ['Ganancia bruta', 'Venta sin IVA – costo – bonificación – comisión – combustible y viáticos.', 'Pasos 2 a 6'],
           ['Gastos del período', 'Administración + ventas + banco, como % de la venta; técnico fijo, como % del servicio. No se repiten la bonificación, la comisión ni los viajes ya restados.', `Contabilidad de ${periodo(base()).toLowerCase()}`],
           ['Resultado contable', 'Ventas – costo – gastos + otros ingresos de toda la empresa.', 'Hoja Empresa'], ['Base del ISR', 'Resultado contable + multas + gastos no deducibles.', `Cuentas ${c('multas')} y ${c('no_deducibles')}`], ['ISR', `Base × ${pct(P.isr)}, si es positiva.`, 'Paso 10'], ['Ganancia neta', 'Utilidad – ISR.', 'Pasos 8 y 11'],
-          ['IVA del mes, aparte', 'IVA de ventas – IVA de compras e importaciones. Nunca entra en la ganancia.', 'Hoja Impuestos']].map((v, i) => ({ valores: [String(i + 1), ...v] })) };
+          ['IVA del mes, aparte', 'IVA de ventas – IVA de compras e importaciones. Nunca entra en la ganancia.', 'Hoja Impuestos'],
+          ['Qué aplica', 'Un rubro o una cuenta de gasto marcados «No aplica» quedan en cero en el resumen, el detalle, los escenarios y los reportes.', 'Columna «Aplica» del resumen'],
+          ['Prorrateo de los gastos', `En uso: ${Q.nomina ? 'por nómina' : 'por venta'}. Por nómina, cada departamento carga su parte del costo de nómina a servicios, a productos o a todas las ventas.`, 'Paleta Nómina']].map((v, i) => ({ valores: [String(i + 1), ...v] })) };
     }
     function filasCalculo() {
-      const S = Q.S, m = fmt.monto;
-      return [{ valores: ['Administración como % de ventas', pct(Q.adm * 100), `${m(S.administracion)} ÷ ${m(Q.ventas)}`] },
-        { valores: ['Gastos de ventas como % de ventas', pct(Q.gv * 100), `(${m(S.gastos_ventas)}${Number(P.comision_ventas) && S.bonificacion_ventas ? ` – ${m(S.bonificacion_ventas)} de bonificaciones` : ''}) ÷ ${m(Q.ventas)}`] },
-        { valores: ['Banco e intereses como % de ventas', pct(Q.ban * 100), `${m(S.financieros)} ÷ ${m(Q.ventas)}`] },
-        { valores: ['Gasto técnico fijo como % del servicio', pct(Q.tec * 100), `(${m(S.tecnico)}${Number(P.comision_tecnico) && S.comision_tecnico ? ` – ${m(S.comision_tecnico)} de comisiones` : ''}) ÷ ${m(Q.servicios)} de servicios × ${pct(P.parte_tecnica)}`] }];
+      const S = Q.S, m = fmt.monto, menosC = (k) => (Q.F[k] ? ` – ${m(Q.F[k])} de cuentas que no aplican` : ''), sinC = (v, k) => (Q.F[k] ? `(${m(v)}${menosC(k)})` : m(v));
+      return [{ valores: ['Administración como % de ventas', pct(Q.adm * 100), `${sinC(S.administracion, 'adm')} ÷ ${m(Q.ventas)}`] },
+        { valores: ['Gastos de ventas como % de ventas', pct(Q.gv * 100), `(${m(S.gastos_ventas)}${Number(P.comision_ventas) && S.bonificacion_ventas ? ` – ${m(S.bonificacion_ventas)} de bonificaciones` : ''}${menosC('gv')}) ÷ ${m(Q.ventas)}`] },
+        { valores: ['Banco e intereses como % de ventas', pct(Q.ban * 100), `${sinC(S.financieros, 'ban')} ÷ ${m(Q.ventas)}`] },
+        { valores: ['Gasto técnico fijo como % del servicio', pct(Q.tec * 100), `(${m(S.tecnico)}${Number(P.comision_tecnico) && S.comision_tecnico ? ` – ${m(S.comision_tecnico)} de comisiones` : ''}${menosC('tec')}) ÷ ${m(Q.servicios)} de servicios × ${pct(P.parte_tecnica)}`] }];
     }
     const COLS_DATOS = [col('Dato', 'texto', 58), col('Valor', 'texto', 18), col('De dónde sale', 'texto', 90)];
     function hDatos() {
@@ -345,14 +443,17 @@
       const serv = xs.filter((x) => x.clase === 'SERVICIO'), sinOT = serv.filter((x) => !x.ot), sinViaje = serv.filter((x) => x.ot && !x.viaje);
       if (sinViaje.length) pon(`Combustible y viáticos por OT (${sinViaje.length} servicios)`, 'Van dentro del gasto fijo técnico', 'Se llena el Registro de OT y la gasolina del mes.', 'Cada servicio carga su propio viaje, sin restarlo dos veces.', dLineas('Servicios sin costo de OT registrado', sinViaje));
       if (sinOT.length) pon(`Servicios sin número de OT (${sinOT.length})`, Qm(suma(sinOT, 'neto')), 'Se escribe el número de OT en la descripción de la factura.', 'Sin él no se le puede cargar su viaje.', dLineas('Servicios sin número de OT', sinOT));
-      if (serv.length && Number(P.parte_tecnica) === 100) { const e = hEscenarios().filas; pon('Parte del gasto fijo técnico que es de servicios', '100 %', 'Sale de las horas por tipo de visita en el Registro de OT.', `La ganancia neta va de ${Qm(e[2].valores[3])} (100 %) a ${Qm(e[0].valores[3])} (0 %).`); }
+      if (serv.length && Number(P.parte_tecnica) === 100 && !Q.nomina && aplica('tec')) { const e = hEscenarios().filas; pon('Parte del gasto fijo técnico que es de servicios', '100 %', 'Sale de las horas por tipo de visita en el Registro de OT.', `La ganancia neta va de ${Qm(e[2].valores[3])} (100 %) a ${Qm(e[0].valores[3])} (0 %).`); }
       if (!filas.length) filas.push({ valores: ['No hay datos pendientes con esta selección.', '', '', ''] });
       return { hoja: 'Pendientes', titulo: 'Datos pendientes para afinar la ganancia neta', parametros: parametros(), filas, columnas: [col('Dato', 'texto', 52), col('Valor provisional', 'texto', 40), col('Cómo se obtiene', 'texto', 66), col('Qué cambia', 'texto', 66)] };
     }
 
     // ---------- Dibujo ----------
     const TOPE = 1500;
-    const celda = (v, c, det) => {
+    const conmutador = (k, si, t) => `<button type="button" role="switch" aria-checked="${si}" class="gn-sw" ${k} aria-label="${esc(`Aplica: ${t}`)}" title="${si ? 'Aplica: se toma en cuenta' : 'No aplica: queda en cero'}"><i></i><span>${si ? 'Sí' : 'No'}</span></button>`;
+    const celda = (v, c, det, r, i) => {
+      if (c.aplica) return `<td class="gn-ap" data-t="Aplica">${r?.rub ? conmutador(`data-aplica="${r.rub}"`, aplica(r.rub), RUBROS[r.rub]) : r?.cta ? conmutador(`data-aplica-cta="${esc(r.cta)}"`, v === 'Sí', r.valores[1]) : ''}</td>`;
+      if (!i && r?.integra) return `<td><button type="button" class="gn-int-b" data-rubro="${r.integra}" title="Ver qué lo integra">${esc(String(v))} <i class="ti ti-chevron-right" aria-hidden="true"></i></button></td>`;
       const num = c.tipo !== 'texto', t = `data-t="${esc(c.titulo)}"`;
       if (v === '' || v == null) return `<td ${t}></td>`;
       if (typeof v !== 'number') return `<td ${t} class="${num ? 'num' : ''}">${esc(String(v))}</td>`;
@@ -361,7 +462,7 @@
     function tabla(h, clase = '', tit = true) {
       const n = h.columnas.length, largo = h.filas.length > TOPE, ver = largo ? [...h.filas.slice(0, TOPE), ...h.filas.filter((r) => r.tipo === 'total')] : h.filas;
       const reng = (r) => (r.tipo === 'grupo' ? `<tr class="pr-g"><td colspan="${n}">${esc(r.valores[0])}</td></tr>`
-        : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : ''}${r.tenue ? ' gn-tenue' : ''}${r.alerta ? ' gn-alerta' : ''}"${r.id ? ` data-ot="${r.id}" tabindex="0" title="Modificar"` : D.attr(r.det)}>${h.columnas.map((c, i) => celda(r.valores[i], c, r.dets?.[i])).join('')}</tr>`);
+        : `<tr class="${r.tipo === 'subtotal' ? 'pr-s' : r.tipo === 'total' ? 'pr-t' : ''}${r.tenue ? ' gn-tenue' : ''}${r.alerta ? ' gn-alerta' : ''}"${r.id ? ` data-ot="${r.id}" tabindex="0" title="Modificar"` : D.attr(r.det)}>${h.columnas.map((c, i) => celda(r.valores[i], c, r.dets?.[i], r, i)).join('')}</tr>`);
       return `<section class="gn-sec ${clase}">${tit ? `<h3>${esc(h.titulo)}</h3>` : ''}<div class="pc-lineas cx-tabla pr-tabla gn-tabla"><table><thead><tr>${h.columnas.map((c) => `<th class="${c.tipo === 'texto' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>${ver.map(reng).join('')}${largo ? `<tr><td colspan="${n}" class="tk-vacio">Vista previa de ${TOPE} renglones: el PDF y el Excel llevan todos.</td></tr>` : ''}</tbody></table></div>${(h.notas || []).map((t) => `<p class="gn-nota">${esc(t)}</p>`).join('')}</section>`;
     }
     const kpi = (t, v, cls = '', det) => `<div class="ec-kpi ${cls}"${D.attr(det)}><small>${t}</small><b>${v}</b></div>`;
@@ -376,19 +477,52 @@
       if (f.tab === 'pendientes') return tabla(hPendientes(), '', false);
       if (f.tab === 'graficas') return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Gráfica">${GRAFS.map(([t, ic], k) => `<button type="button" data-graf="${k}" class="${f.graf === k ? 'activa' : ''}" aria-pressed="${f.graf === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div><div data-gr-aqui></div></div>
         <div class="gn-graf">${graficas()[f.graf] || '<p class="vacio">No hay ganancia para graficar con los filtros elegidos.</p>'}</div>`;
-      return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Partes de la ganancia">${SUBS.map(([k, t, ic]) => `<button type="button" data-sub="${k}" class="${f.sub === k ? 'activa' : ''}" aria-pressed="${f.sub === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>${f.sub === 'DETALLE' ? barraDetalle() : ''}</div>
-        ${f.sub === 'DETALLE' ? panelDetalle() : f.sub === 'ESCENARIOS' ? panelEscenarios() : abierta() ? panelFactura() : tabla(hGanancia(), 'gn-pasos', false)}`;
+      return `<div class="gn-barra"><div class="rp-pestanas" role="group" aria-label="Partes de la ganancia">${SUBS.map(([k, t, ic]) => `<button type="button" data-sub="${k}" class="${f.sub === k ? 'activa' : ''}" aria-pressed="${f.sub === k}"><i class="ti ${ic}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>${f.sub === 'DETALLE' ? barraDetalle() : f.sub === 'NOMINA' ? barraNomina() : barraAjustes()}</div>
+        ${f.sub === 'DETALLE' ? panelDetalle() : f.sub === 'ESCENARIOS' ? panelEscenarios() : f.sub === 'NOMINA' ? panelNomina() : f.rubro ? panelIntegra() : abierta() ? panelFactura() : tabla(hGanancia(), 'gn-pasos', false)}`;
     }
     // ---------- Ganancia: paletas Resumen, Detalle y Escenarios ----------
     const GRAFS = [['En qué se va la venta', 'ti-chart-bar'], ['Clientes', 'ti-users'], ['Productos y servicios', 'ti-package']];
-    const SUBS = [['RESUMEN', 'Resumen', 'ti-list-numbers'], ['DETALLE', 'Detalle', 'ti-list-details'], ['ESCENARIOS', 'Escenarios', 'ti-git-compare']];
-    const ORDEN = { MAS: ['Más ganancia', (a, b) => b.antes - a.antes], MENOS: ['Menos ganancia', (a, b) => a.antes - b.antes], VENTA: ['Mayor venta', (a, b) => b.neto - a.neto], FECHA: ['Fecha', null], FEL: ['FEL, de mayor a menor', (a, b) => b.xs[0].numero - a.xs[0].numero] };
+    const SUBS = [['RESUMEN', 'Resumen', 'ti-list-numbers'], ['DETALLE', 'Detalle', 'ti-list-details'], ['ESCENARIOS', 'Escenarios', 'ti-git-compare'], ['NOMINA', 'Nómina', 'ti-users-group']];
+    const ORDEN = { MAS: ['Más ganancia', (a, b) => b.antes - a.antes], MENOS: ['Menos ganancia', (a, b) => a.antes - b.antes], VENTA: ['Mayor venta', (a, b) => b.neto - a.neto], FECHA: ['Fecha', (a, b) => a.xs[0].fecha.localeCompare(b.xs[0].fecha)], FEL: ['FEL, de mayor a menor', (a, b) => b.xs[0].numero - a.xs[0].numero] };
     const TONO = { EQUIPO: 'azul', ACCESORIO: 'violeta', REPUESTO: 'turquesa', SERVICIO: 'ambar' };
     const signo = (n) => (n < 0 ? ' gn-neg' : '');
     function barraDetalle() {
-      const orden = Object.entries(ORDEN).filter(([k]) => (k !== 'FECHA' || f.ver === 'LINEA') && (k !== 'FEL' || f.ver === 'FACTURA' || f.ver === 'LINEA'));
+      const orden = Object.entries(ORDEN).filter(([k]) => (k !== 'FECHA' || f.ver === 'LINEA' || f.ver === 'FACTURA') && (k !== 'FEL' || f.ver === 'FACTURA' || f.ver === 'LINEA'));
       return `<div class="gn-opciones"><div class="rp-pestanas" role="group" aria-label="Ver la ganancia por">${Object.entries(VER).map(([k, [t]]) => `<button type="button" data-ver="${k}" class="${f.ver === k ? 'activa' : ''}" aria-pressed="${f.ver === k}">${t}</button>`).join('')}</div>
         <label class="gn-orden"><span>Orden</span><select name="orden">${orden.map(([k, [t]]) => `<option value="${k}" ${f.orden === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`;
+    }
+    // Los cambios de «Aplica» y del prorrateo se ven solo en esta pantalla hasta que un administrador los guarda para la empresa.
+    const barraAjustes = () => (f.aj ? `<div class="gn-aj"><span>Cambios solo en tu pantalla</span>${administra() ? '<button type="button" class="boton primario-sm" data-accion="aj-guardar"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar para la empresa</button>' : ''}<button type="button" class="boton secundario-sm" data-accion="aj-deshacer"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Deshacer</button></div>` : '');
+    function panelIntegra() {
+      const h = hIntegra(f.rubro), k = f.rubro, lin = h.que === 'líneas';
+      return `<div class="gn-int"><header><button type="button" class="boton secundario-sm" data-rubro=""><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver al resumen</button><h3>${esc(h.titulo)}</h3>${RUBROS[k] ? `<span class="gn-ap">Aplica ${conmutador(`data-aplica="${k}"`, aplica(k), RUBROS[k])}</span>` : ''}</header>
+        <div class="gn-clases" role="group" aria-label="Clase">${[['', 'Total', T], ...CLASES.map(([c, t], i) => [c, t, T.clases[i]])].map(([c, t, o]) => (lin ? `<button type="button" data-rub-clase="${c}" class="${f.rubClase === c ? 'activa' : ''}" aria-pressed="${f.rubClase === c}"><small>${t}</small><b>${Qm(valorDe(o, k))}</b></button>` : `<div><small>${t}</small><b>${Qm(valorDe(o, k))}</b></div>`)).join('')}</div>
+        ${h.filas.length ? `<div class="gn-int-t gn-int-${lin ? 'l' : h.que === 'cuentas' ? 'c' : 'r'}">${tabla({ ...h, notas: [] }, '', false)}</div><div class="kc-pie" data-gn-pie="I"></div>` : `<p class="vacio">${RUBROS[k] && !aplica(k) ? 'Este rubro no aplica: quedó en cero.' : 'No hay valores distintos de cero en este rubro.'}</p>`}${h.nota ? `<p class="gn-nota">${esc(h.nota)}</p>` : ''}</div>`;
+    }
+    function barraNomina() {
+      const m = P.nomina?.metodo === 'NOMINA' ? 'NOMINA' : 'VENTA', no = !Q.rep.length;
+      return `<div class="gn-opciones">${barraAjustes()}<span class="gn-nota">Prorrateo de los gastos de operación</span><div class="rp-pestanas" role="group" aria-label="Prorrateo de los gastos de operación">${[['VENTA', 'Por venta'], ['NOMINA', 'Por nómina']].map(([k, t]) => `<button type="button" data-metodo="${k}" class="${m === k ? 'activa' : ''}" aria-pressed="${m === k}" ${no && k === 'NOMINA' ? 'disabled' : ''}>${t}</button>`).join('')}</div></div>`;
+    }
+    function panelNomina() {
+      if (NOM?.falta) return '<p class="vacio">No se pudieron leer las nóminas. Revisa que el script 702 esté aplicado en Supabase.</p>';
+      if (!NOM?.permitido) return '<p class="vacio">Para ver las nóminas del período tu usuario necesita permiso del módulo de Nóminas.</p>';
+      if (!NOM.nominas.length) return `<p class="vacio">No hay nóminas con fecha de pago del ${dia(f.desde)} al ${dia(f.fecha)}.</p>`;
+      const s = NOM.nominas.filter(cuenta), faltan = mesesSin(), hn = hNominas(), pend = NOM.nominas.length - s.length;
+      const lado = `<section class="gn-nl"><h3>Resumen de nóminas</h3><div class="gn-nl-t">${tabla({ ...hn, filas: hn.filas.filter((r) => r.tipo !== 'total') }, '', false)}</div><div class="kc-pie" data-gn-pie="N"></div>
+        ${faltan.length ? `<p class="gn-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Sin nóminas aprobadas en: ${faltan.join(', ')}. El reparto usa solo las que hay.</p>` : ''}${pend ? `<p class="gn-nota">${pend} nómina(s) por aprobar: se muestran, pero no suman.</p>` : ''}</section>`;
+      const kp = `<div class="ec-kpis">${kpi('Nóminas que suman', String(s.length))}${kpi('Ingresos', Qm(suma(s, 'ingresos')))}${kpi('Cuota patronal', Qm(suma(s, 'patronal')))}${kpi('Costo de nómina', Qm(suma(s, costoN)), 'ec-fin')}${kpi('Gasto de operación por repartir', Qm(Q.bolsa))}${kpi('A esta selección', Qm(gastoOp(T)), 'ec-fin')}</div>`;
+      if (!Q.rep.length) return `${kp}<div class="gn-nom">${lado}<p class="vacio">Todavía no hay nóminas aprobadas o pagadas para repartir.</p></div>`;
+      const V = porMetodo('VENTA'), N = porMetodo('NOMINA'), hp = hProrrateo(N), dis = edita() ? '' : 'disabled';
+      const dist = `<div class="pc-lineas cx-tabla pr-tabla gn-tabla gn-dist"><table><thead><tr>${hp.columnas.map((c) => `<th class="${c.tipo === 'texto' && c.titulo !== '% de la nómina' ? '' : 'num'}">${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>${hp.filas.map((r) => { const v = r.valores, d = r.dep; return `<tr class="${r.tipo ? 'pr-t' : ''}"><td data-t="Departamento">${esc(v[0])}</td><td class="num" data-t="Empleados">${v[1]}</td><td class="num" data-t="Costo de nómina">${fmt.monto(v[2])}</td><td class="num" data-t="% de la nómina">${d ? `<span class="gn-margen"><em>${v[3]}</em><i style="--p:${(d.parte * 100).toFixed(1)}%"></i></span>` : v[3]}</td><td data-t="Se carga a">${d ? `<select data-area="${d.id}" aria-label="A qué se carga ${esc(d.nombre)}" ${dis}>${Object.entries(AREAS).map(([k, t]) => `<option value="${k}" ${d.pide === k ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</td><td class="num" data-t="Gasto de la empresa">${fmt.monto(v[5])}</td><td class="num" data-t="A esta selección">${fmt.monto(v[6])}</td></tr>`; }).join('')}</tbody></table></div>`;
+      return `${kp}<div class="gn-nom">${lado}<section class="gn-nr"><h3>Cómo se distribuye el gasto de operación</h3>${dist}${tabla(hComparacion(V, N), 'gn-comp')}
+        <p class="gn-nota">El cálculo usa ahora el prorrateo <b>${Q.nomina ? 'por nómina' : 'por venta'}</b>. ${esc(hp.notas[0])}</p></section></div>`;
+    }
+    // Las tablas de integración y de nóminas se reparten en páginas según el alto disponible.
+    function paginarTablas() {
+      [['I', '.gn-int-t', 'pagI', () => hIntegra(f.rubro).que], ['N', '.gn-nl-t', 'pagN', () => 'nóminas']].forEach(([k, sel, pg, que]) => {
+        const c = ctx.pDet.querySelector(sel), pie = ctx.pDet.querySelector(`[data-gn-pie=${k}]`); if (!c || !pie) return;
+        const r = window.KARDEX_COSTOS.paginar(c, f[pg], natural() ? (innerWidth < 768 ? 340 : 700) : c.clientHeight - (c.querySelector('thead')?.offsetHeight || 0) - 3); f[pg] = r.pag; pie.innerHTML = window.KARDEX_COSTOS.paginador(k, r, que());
+      });
     }
     function panelDetalle() {
       const tarjetas = [['', 'Todas', T], ...CLASES.map(([k, t], n) => [k, t, T.clases[n]])];
@@ -402,13 +536,18 @@
     }
     let lista = [], porPagina = 10;
     const margenBarra = (a, n) => { const p = n ? (a / n) * 100 : 0; return `<span class="gn-margen"><em>${n ? pct(p, 1) : '—'}</em><i class="${p < 0 ? 'gn-rojo' : ''}" style="--p:${Math.min(100, Math.abs(p)).toFixed(1)}%"></i></span>`; };
+    // Fecha y FEL, cliente con su NIT (o descripción con su cliente) y proveedor: dos líneas por celda para que todo quepa.
+    function dosLineas(r, x, linea) {
+      const ps = provs(r.xs), nit = x.nit ? `NIT ${x.nit}` : 'Sin NIT', a = linea ? r.t : x.cliente || 'Sin nombre', b = linea ? `${x.cliente || 'Sin nombre'} · ${nit}` : `${nit} · ${x.doc}`;
+      return `<span class="gn-ff"><b>${dia(x.fecha)}</b><small class="gn-fel">${fel(x) || '—'}</small></span><span class="gn-2" title="${esc(`${a}\n${b}`)}"><b>${esc(a)}</b><small>${esc(b)}</small></span><span class="gn-2 gn-pv" title="${esc(ps.join('\n'))}"><b>${esc(ps[0] || '—')}</b>${ps.length > 1 ? `<small>y ${ps.length - 1} más</small>` : ''}</span>`;
+    }
     function pintarLista() {
       const caja = ctx.pDet.querySelector('.gn-lista'); if (!caja) return;
-      const linea = f.ver === 'LINEA', fac = f.ver === 'FACTURA', cg = linea ? 'gn-lin' : fac ? 'gn-facs' : '', paginas = Math.max(1, Math.ceil(lista.length / porPagina)); f.pag = Math.min(Math.max(0, f.pag), paginas - 1);
+      const linea = f.ver === 'LINEA', fac = f.ver === 'FACTURA', doble = linea || fac, cg = linea ? 'gn-d gn-lin' : fac ? 'gn-d gn-facs' : '', paginas = Math.max(1, Math.ceil(lista.length / porPagina)); f.pag = Math.min(Math.max(0, f.pag), paginas - 1);
       const ver = lista.slice(f.pag * porPagina, (f.pag + 1) * porPagina); if (!ver.some((r) => r.k === f.sel)) f.sel = ver[0]?.k ?? null;
       const cel = (t, v, cls = '') => `<span class="gn-c ${cls}" data-t="${t}">${v}</span>`;
-      caja.innerHTML = `<div class="gn-r gn-cab ${cg}">${fac ? '<span>FEL</span>' : ''}<span>${linea ? 'Descripción' : VER[f.ver][0]}</span>${linea ? '<span>Clase</span><span class="gn-ocu">Cliente</span>' : '<span class="n">Líneas</span>'}<span class="n">Sin IVA</span><span class="n">Costo y comisión</span><span class="n">Margen</span><span class="n">Antes de ISR</span></div>${ver.map((r) => { const x = r.xs[0];
-        return `<button type="button" class="gn-r ${cg} ${r.k === f.sel ? 'activa' : ''}" data-ren="${esc(r.k)}" aria-pressed="${r.k === f.sel}">${fac ? `<span class="gn-fel">${fel(x) || '—'}</span>` : ''}<span class="gn-tx sin-ajuste" title="${esc(r.t)}">${esc(r.t)}</span>${linea ? `<span><u class="gn-chip" style="--f:var(--${TONO[x.clase]}-f);--t:var(--${TONO[x.clase]}-t)">${NOMBRE[x.clase]}</u></span><span class="gn-tx gn-ocu sin-ajuste" title="${esc(x.cliente || '')}">${esc(x.cliente || '')}</span>` : cel('Líneas', r.xs.length, 'n')}${cel('Sin IVA', fmt.monto(r.neto), 'n')}${cel('Costo y comisión', fmt.monto(r2(r.neto - r.bruta)), 'n')}${margenBarra(r.antes, r.neto)}${cel('Antes de ISR', fmt.monto(r2(r.antes)), `n gn-fin${signo(r2(r.antes))}`)}</button>`; }).join('')}${ver.length ? '' : '<p class="vacio">No hay ventas de esta clase con los filtros elegidos.</p>'}`;
+      caja.innerHTML = `<div class="gn-r gn-cab ${cg}">${doble ? `<span>Fecha y FEL</span><span>${linea ? 'Descripción y cliente' : 'Cliente y NIT'}</span><span>Proveedor</span>` : `<span>${VER[f.ver][0]}</span>`}${linea ? '<span>Clase</span>' : '<span class="n">Líneas</span>'}<span class="n">Sin IVA</span><span class="n">Costo y comisión</span><span class="n">Margen</span><span class="n">Antes de ISR</span></div>${ver.map((r) => { const x = r.xs[0];
+        return `<button type="button" class="gn-r ${cg} ${r.k === f.sel ? 'activa' : ''}" data-ren="${esc(r.k)}" aria-pressed="${r.k === f.sel}">${doble ? dosLineas(r, x, linea) : `<span class="gn-tx sin-ajuste" title="${esc(r.t)}">${esc(r.t)}</span>`}${linea ? `<span class="gn-cl"><u class="gn-chip" style="--f:var(--${TONO[x.clase]}-f);--t:var(--${TONO[x.clase]}-t)">${NOMBRE[x.clase]}</u></span>` : cel('Líneas', r.xs.length, 'n')}${cel('Sin IVA', fmt.monto(r.neto), 'n')}${cel('Costo y comisión', fmt.monto(r2(r.neto - r.bruta)), 'n')}${margenBarra(r.antes, r.neto)}${cel('Antes de ISR', fmt.monto(r2(r.antes)), `n gn-fin${signo(r2(r.antes))}`)}</button>`; }).join('')}${ver.length ? '' : '<p class="vacio">No hay ventas de esta clase con los filtros elegidos.</p>'}`;
       const b = (p, ic, t, no) => `<button type="button" class="boton secundario-sm" data-pag="${p}" aria-label="${t}" title="${t}" ${no ? 'disabled' : ''}><i class="ti ${ic}" aria-hidden="true"></i></button>`;
       ctx.pDet.querySelector('.gn-pag').innerHTML = `<span>${lista.length ? `${(f.pag * porPagina + 1).toLocaleString('es-GT')} a ${Math.min(lista.length, (f.pag + 1) * porPagina).toLocaleString('es-GT')} de ${lista.length.toLocaleString('es-GT')}` : ''}</span><b>Total antes de ISR: ${Qm(f.clase ? T.clases[CLASES.findIndex(([k]) => k === f.clase)].antes : T.antes)}</b><span class="gn-pag-b">${b(0, 'ti-chevrons-left', 'Primera página', !f.pag)}${b(f.pag - 1, 'ti-chevron-left', 'Página anterior', !f.pag)}<em>${(f.pag + 1).toLocaleString('es-GT')} / ${paginas.toLocaleString('es-GT')}</em>${b(f.pag + 1, 'ti-chevron-right', 'Página siguiente', f.pag >= paginas - 1)}${b(paginas - 1, 'ti-chevrons-right', 'Última página', f.pag >= paginas - 1)}</span>`;
       pintarFicha();
@@ -420,7 +559,7 @@
       const pasos = [['Venta sin IVA', S('neto'), 1], ['Costo de lo vendido', -S('costo')], ['Bonificación de ventas', -S('bono')], ['Comisión del técnico', -S('comision')], ['Combustible y viáticos', -S('viaje')], ['Ganancia bruta', S('bruta'), 1], ['Administración', -S('adm')], ['Gastos de ventas', -S('gv')], ['Banco e intereses', -S('ban')], ['Gasto fijo técnico', -S('tec')], ['Antes de ISR', r2(r.antes), 1]].filter(([, v, t]) => t || v);
       const dato = (t, v) => (v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : '');
       caja.innerHTML = `<h3>${esc(r.t)}</h3>
-        <dl>${linea ? `${dato('FEL', fel(x))}${dato('Factura', `${x.doc} · ${dia(x.fecha)}`)}${dato('Cliente', x.cliente)}` : `${f.ver === 'FACTURA' ? `${dato('FEL', fel(x))}${dato('Fecha', dia(x.fecha))}` : ''}${dato('Líneas', String(r.xs.length))}`}</dl>
+        <dl>${linea ? `${dato('FEL', fel(x))}${dato('Factura', `${x.doc} · ${dia(x.fecha)}`)}${dato('Cliente', x.cliente)}${dato('NIT', x.nit)}${dato('Proveedor', x.proveedor)}` : `${f.ver === 'FACTURA' ? `${dato('FEL', fel(x))}${dato('Fecha', dia(x.fecha))}${dato('NIT', x.nit)}${dato(provs(r.xs).length > 1 ? 'Proveedores' : 'Proveedor', provs(r.xs).join(', '))}` : ''}${dato('Líneas', String(r.xs.length))}`}</dl>
         <div class="gn-cifra"><div><small>Antes de ISR</small><b class="${signo(r2(r.antes))}">${Qm(r2(r.antes))}</b></div>${margenBarra(r.antes, r.neto)}</div>
         <div class="gn-pasitos">${pasos.map(([t, v, tot]) => `<div class="${tot ? 'gn-tot' : ''}"><span>${t}</span><span class="n${tot ? signo(v) : ''}">${fmt.monto(v || 0)}</span></div>`).join('')}</div>
         ${sin ? `<p class="gn-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${linea ? 'Sin costo registrado: la ganancia sale más alta de lo real.' : `${sin} línea(s) sin costo registrado.`}</p>` : ''}
@@ -432,17 +571,19 @@
     }
     function panelFactura() {
       const x = abierta(), TOP = 12, ver = xs.length > TOP + 1 ? xs.slice(0, TOP) : xs, c = (y) => r2(y.costo + y.bono + y.comision + y.viaje), m = (v, k = '') => `<span class="n ${k}">${fmt.monto(v)}</span>`;
-      return `<div class="gn-fcab"><div><h3>Ganancia de la factura ${esc(f.factura)}</h3><p class="gn-nota">${esc([x.cliente, dia(x.fecha), x.doc === String(x.numero) ? "" : x.doc].filter(Boolean).join(' · '))}</p></div>
+      return `<div class="gn-fcab"><div><h3>Ganancia de la factura ${esc(f.factura)}</h3><p class="gn-nota">${esc([x.cliente, x.nit && `NIT ${x.nit}`, dia(x.fecha), x.doc === String(x.numero) ? "" : x.doc].filter(Boolean).join(' · '))}</p></div>
           <span>${x.porCargar ? '' : `<button type="button" class="boton secundario-sm"${D.attr(dVenta(x))}><i class="ti ti-external-link" aria-hidden="true"></i> Ver la factura</button>`}<button type="button" class="boton secundario-sm" data-accion="todas"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ver todas las facturas</button></span></div>
         <div class="gn-fdos">${tabla(hGanancia(), 'gn-pasos', false)}
           <section class="gn-flin"><h3>Detalle por línea</h3><div class="gn-caja${xs.length <= 6 ? " gn-amplia" : ""}"><div class="gn-r gn-cab gn-fl"><span>Línea</span><span>Clase</span><span class="n">Con IVA</span><span class="n">IVA</span><span class="n">Sin IVA</span><span class="n">Costo o comisión</span></div>${ver.map((y) => `<div class="gn-r gn-fl${y.sinCosto ? ' gn-alerta' : ''}"><span class="gn-tx sin-ajuste" title="${esc(y.descripcion || '')}">${esc(y.descripcion || 'Sin descripción')}</span><span><u class="gn-chip" style="--f:var(--${TONO[y.clase]}-f);--t:var(--${TONO[y.clase]}-t)">${NOMBRE[y.clase]}</u></span>${m(y.total)}${m(y.iva)}${m(y.neto)}${y.sinCosto && !y.costo ? '<span class="n">Sin costo</span>' : m(c(y))}</div>`).join('')}<div class="gn-r gn-fl gn-ftot"><span>Total (${xs.length})</span><span></span>${m(T.total)}${m(T.iva)}${m(T.neto)}${m(r2(T.neto - T.bruta))}</div></div>
           ${ver.length < xs.length ? `<button type="button" class="boton secundario-sm gn-abrir" data-accion="ver-lineas"><i class="ti ti-list-details" aria-hidden="true"></i> Ver las ${xs.length} líneas</button>` : ''}</section></div>`;
     }
     function panelEscenarios() {
+      if (Q.nomina) return '<p class="vacio">Los gastos se están repartiendo por nómina: el área técnica ya se distribuye según sus departamentos. Para comparar estos escenarios elige «Por venta» en la paleta Nómina.</p>';
+      if (!aplica('tec')) return '<p class="vacio">El gasto fijo del área técnica está marcado como «No aplica»: los escenarios no cambian la ganancia.</p>';
       if (!xs.some((x) => x.clase === 'SERVICIO')) return '<p class="vacio">Esta selección no tiene servicios: el gasto técnico no la cambia.</p>';
       const parte = Number(P.parte_tecnica), sinTec = r2(T.antes + T.tec), tec100 = parte ? T.tec / (parte / 100) : suma(xs.filter((x) => x.clase === 'SERVICIO'), 'neto') * Q.tec100;
       const base3 = [[0, 'Nada es de servicios', 'El técnico solo cuesta su comisión.'], [50, 'La mitad es de servicios', 'La otra mitad es de instalaciones y garantías.'], [100, 'Todo es de servicios', 'Todo el gasto fijo del área se carga a servicios.']];
-      const es = [...base3, ...(base3.some(([p]) => p === parte) ? [] : [[parte, 'Lo que usa la empresa', 'Sale de Datos y tasas.']])].sort((a, b) => a[0] - b[0]).map(([p, t, q]) => { const tec = p === parte ? T.tec : r2(tec100 * p / 100), a = r2(sinTec - tec), isr = p === parte ? T.isr : a > 0 ? r2(a * P.isr / 100) : 0; return { p, t, q, tec, a, isr, neta: r2(a - isr) }; });
+      const es = [...base3, ...(base3.some(([p]) => p === parte) ? [] : [[parte, 'Lo que usa la empresa', 'Sale de Datos y tasas.']])].sort((a, b) => a[0] - b[0]).map(([p, t, q]) => { const tec = p === parte ? T.tec : r2(tec100 * p / 100), a = r2(sinTec - tec), isr = p === parte ? T.isr : a > 0 && aplica('isr') ? r2(a * P.isr / 100) : 0; return { p, t, q, tec, a, isr, neta: r2(a - isr) }; });
       const uso = es.find((e) => e.p === parte), tope = Math.max(...es.map((e) => Math.abs(e.neta)), 1);
       return `<div class="gn-esc-t"><h3>¿Cuánto cambia según el gasto técnico?</h3><p class="gn-nota">Compara la ganancia según qué parte del gasto fijo del área técnica se carga a los servicios.</p></div>
         <div class="gn-escs" style="--n:${es.length}">${es.map((e) => { const d = r2(e.neta - uso.neta); return `<article class="gn-esc-c ${e === uso ? 'activa' : ''}"><header><span class="gn-pc">${pct(e.p)}</span><div><b>${e.t}</b><small>${e.q}</small></div></header>
@@ -454,8 +595,9 @@
     const RENGLON = 27, natural = () => window.matchMedia('(max-width: 1100px)').matches;
     const medidor = new ResizeObserver(() => acomodarListas());
     function acomodarListas() {
+      paginarTablas();
       const c = ctx.pDet.querySelector('.gn-lista');
-      if (c) { const n = natural() ? 10 : Math.max(3, Math.floor((c.clientHeight - 27) / RENGLON)); if (n !== porPagina || !c.childElementCount) { const primero = f.pag * porPagina; porPagina = n; f.pag = Math.floor(primero / n); pintarLista(); } }
+      if (c) { const n = natural() ? 10 : Math.max(3, Math.floor((c.clientHeight - 27) / (['LINEA', 'FACTURA'].includes(f.ver) ? 42 : RENGLON))); if (n !== porPagina || !c.childElementCount) { const primero = f.pag * porPagina; porPagina = n; f.pag = Math.floor(primero / n); pintarLista(); } }
       const t = ctx.pDet.querySelector('.gn-ot-t');
       if (t) { const n = natural() ? 10 : Math.max(3, Math.floor((t.clientHeight - 92) / RENGLON)); if (n !== porOT) { porOT = n; pintarOT(); } }
     }
@@ -463,6 +605,7 @@
       medidor.disconnect(); const c = ctx.pDet.querySelector('.gn-lista'), t = ctx.pDet.querySelector('.gn-ot-t');
       if (c) { lista = renglones(); medidor.observe(c); acomodarListas(); if (!c.childElementCount) pintarLista(); }
       if (t) { medidor.observe(t); porOT = 0; acomodarListas(); }
+      ctx.pDet.querySelectorAll('.gn-int-t, .gn-nl-t').forEach((x) => medidor.observe(x)); paginarTablas();
     }
     let porOT = 0;
     function pintarOT() {
@@ -493,7 +636,7 @@
     }
     async function guardarParametros(datos, aviso) {
       if (!(await guardar(sb.from('ganancia_parametros').upsert({ ...propio(), datos }, { onConflict: 'localidad_id' }).select('id'), aviso))) return;
-      P = completar(datos); guardado = true; recalcular(); pintar();
+      datosG = datos; guardado = true; aplicarAjustes(); recalcular(); pintar(); return true;
     }
     function formDatos() {
       const dis = administra() ? '' : 'disabled', clase = (n, v) => `<select name="${n}" ${dis}>${CLASES.slice(0, 3).map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
@@ -504,7 +647,7 @@
     }
     function guardarDatos(form) {
       const v = (n) => form.elements[n]?.value.trim() ?? '';
-      return guardarParametros({ ...Object.fromEntries(TASAS.map(([k]) => [k, Number(v(`t_${k}`)) || 0])), sin_producto: v('sin_producto'), tipos: { ...P.tipos, ...Object.fromEntries(tipos.map((t) => [t.id, v(`p_${t.id}`)])) }, cuentas: Object.fromEntries(CUENTAS.map(([k]) => [k, prefijos(v(`c_${k}`)).join(', ')])), ...(P.facturas ? { facturas: P.facturas } : {}) }, 'Datos y tasas guardados');
+      return guardarParametros({ ...Object.fromEntries(TASAS.map(([k]) => [k, Number(v(`t_${k}`)) || 0])), sin_producto: v('sin_producto'), tipos: { ...P.tipos, ...Object.fromEntries(tipos.map((t) => [t.id, v(`p_${t.id}`)])) }, cuentas: Object.fromEntries(CUENTAS.map(([k]) => [k, prefijos(v(`c_${k}`)).join(', ')])), ...Object.fromEntries(['facturas', 'no_aplica', 'nomina'].filter((k) => datosG[k]).map((k) => [k, datosG[k]])) }, 'Datos y tasas guardados');
     }
 
     // ---------- Registro de OT ----------
@@ -529,7 +672,7 @@
     }
 
     // ---------- PDF y Excel: todas las hojas ----------
-    const hojas = () => [hGanancia(), hEscenarios(), hDetalle('LINEA', true), ...(new Set(xs.map((x) => x.cliente_id || x.cliente)).size > 1 ? [hDetalle('CLIENTE')] : []), hDetalle('PRODUCTO'), hImpuestos(), hEmpresa(), hReglas(), hDatos(), hOT(), hPendientes()];
+    const hojas = () => [hGanancia(), hIntegracion(), Q.nomina || !aplica('tec') ? null : hEscenarios(), ...(NOM?.permitido && NOM.nominas.length ? [hNominas(), ...(Q.rep.length ? [hProrrateo(), hComparacion()] : [])] : []), hFacturas(), hDetalle('LINEA', true), ...(new Set(xs.map((x) => x.cliente_id || x.cliente)).size > 1 ? [hDetalle('CLIENTE')] : []), hDetalle('PRODUCTO'), hImpuestos(), hEmpresa(), hReglas(), hDatos(), hOT(), hPendientes()].filter(Boolean);
     function exportar(formato) {
       if (!T || !xs.length) return window.FIN.aviso('No hay información con esos parámetros');
       const hs = hojas(), corto = (t) => t.split(' — ')[0].slice(0, 30);
@@ -554,6 +697,7 @@
         if (['cliente', 'producto'].includes(n)) { f[n] = v.trim(); if (f.facId || f.aviso) { f.factura = f.aviso = ''; f.facId = null; } f.pag = 0; f.sel = null; if (T) { filtrar(); pintarFiltros(); pintar(); } }
         return;
       }
+      if (e.target.dataset.area) return ajustar('nomina', { ...(P.nomina || {}), areas: { ...(P.nomina?.areas || {}), [e.target.dataset.area]: v } });
       if (n === 'orden') { f.orden = v; f.pag = 0; f.sel = null; lista = renglones(); return pintarLista(); }
       if (n === 'mes' && v) { f.mes = v; f.pagOT = 0; otSel = null; return pintar(); }
     });
@@ -561,7 +705,13 @@
       const p = e.target.closest('[data-pestana]')?.dataset.pestana; if (p) { f.tab = p; return pintar(); }
       const b = e.target.closest('button');
       if (b?.dataset.graf) { f.graf = Number(b.dataset.graf); return pintar(); }
-      if (b?.dataset.sub) { f.sub = b.dataset.sub; return pintar(); }
+      if (b?.dataset.sub) { f.sub = b.dataset.sub; f.rubro = ''; return pintar(); }
+      if (b && 'rubro' in b.dataset) { f.rubro = b.dataset.rubro; f.rubClase = ''; f.pagI = 0; return pintar(); }
+      if (b && 'rubClase' in b.dataset) { f.rubClase = b.dataset.rubClase; f.pagI = 0; return pintar(); }
+      if (b?.dataset.aplica) return cambiarNA('rubros', b.dataset.aplica);
+      if (b?.dataset.aplicaCta) return cambiarNA('cuentas', b.dataset.aplicaCta);
+      if (b?.dataset.metodo) return ajustar('nomina', { ...(P.nomina || {}), metodo: b.dataset.metodo });
+      if (b?.dataset.kcIr) { f[b.dataset.kcIr === 'I' ? 'pagI' : 'pagN'] = Number(b.dataset.a); return paginarTablas(); }
       if (b?.dataset.ver) { f.ver = b.dataset.ver; f.pag = 0; f.sel = null; f.orden = f.ver === 'FACTURA' ? 'FEL' : ['FECHA', 'FEL'].includes(f.orden) ? 'MAS' : f.orden; return pintar(); }
       if (b && 'clase' in b.dataset) { f.clase = b.dataset.clase; f.pag = 0; f.sel = null; return pintar(); }
       if (b?.dataset.pag) { f.pag = Number(b.dataset.pag); f.sel = null; return pintarLista(); }
@@ -574,10 +724,12 @@
       const o = e.target.closest('[data-ot]')?.dataset.ot; if (o) { otSel = Number(o); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'pdf') return exportar('PDF'); if (a === 'excel') return exportar('EXCEL');
+      if (a === 'aj-deshacer') { f.aj = null; aplicarAjustes(); recalcular(); return pintar(); }
+      if (a === 'aj-guardar') { const aj = f.aj; if (await guardarParametros({ ...completar(datosG), ...aj }, 'Se guardó para la empresa')) { f.aj = null; pintar(); } return; }
       if (a === 'todas') return buscarFactura('');
       if (a === 'ver-lineas') { f.sub = 'DETALLE'; f.ver = 'LINEA'; return pintar(); }
       if (a === 'ot-nueva') { otSel = null; return pintar(); }
-      if (a === 'usar-parte') return guardarParametros({ ...P, parte_tecnica: resumenOT().parte }, 'Parte del gasto técnico actualizada');
+      if (a === 'usar-parte') return guardarParametros({ ...completar(datosG), parte_tecnica: resumenOT().parte }, 'Parte del gasto técnico actualizada');
       if (a === 'ot-quitar' && window.confirm('¿Quitar esta OT del registro?') && await guardar(sb.from('ganancia_ot').delete().eq('id', otSel).select('id'), 'OT quitada')) { otSel = null; await recargarOT(); }
     });
     cont.addEventListener('submit', async (e) => {

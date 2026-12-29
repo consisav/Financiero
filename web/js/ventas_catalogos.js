@@ -416,13 +416,14 @@
   // Maestro y detalle sin desplazamientos: a la izquierda la lista completa por páginas (tantas filas como quepan) y a la derecha la
   // ficha en 4 paletas (artículo, clasificación y medida, costo y existencias, y precios / otros proveedores / imagen).
   // Los datos del sistema anterior (script 105) se muestran en la paleta de clasificación.
-  window.PANTALLAS['productos-y-servicios'] = function (cont) {
+  window.PANTALLAS['productos-y-servicios'] = function (cont, mod, abrirId) {
     const ctx = montar(cont, { titulo: 'Definición de artículos', icono: 'ti-package', clase: 'bk-productos art2', grupo: grupoCat() });
     const { sb } = ctx;
     const f = { estado: 'ACTIVO', clasificacion: '', formato: 'PDF' };
     let lista0 = [], clasificaciones = [], tipos = [], medidas = [], presentaciones = [], precios = [], proveedores = [], bodegas = [];
     let actual = null, nuevo = false, buscar = '', pestana = 'PRECIOS', pag = 0, turno = 0, vistaF = 'GENERAL', pagT = {};
-    let otros = [], preciosProd = [], imagen = { nuevo: null, quitar: false };
+    let otros = [], preciosProd = [], imagen = { nuevo: null, quitar: false }, costos = new Map(), cambiado = false;
+    const K = window.KARDEX_COSTOS;
     const prov = (id) => proveedores.find((p) => p.id === id);
     const provTxt = (p) => `${p.codigo} · ${p.nombre_comercial}`;
     const provDe = (t0) => { const t = String(t0 || '').trim().toUpperCase(); return t ? proveedores.find((p) => provTxt(p).toUpperCase() === t) || proveedores.find((p) => String(p.codigo) === t || p.nit === t || p.nombre_comercial === t) || null : null; };
@@ -449,13 +450,17 @@
     async function cargarLocalidad() {
       const loc = ctx.sel.loc || 0;
       const q = (t, cols = '*') => sb.from(t).select(cols).eq('localidad_id', loc).order('codigo');
-      const r = await Promise.all([q('clasificaciones_producto'), q('tipos_producto'), q('tipos_medida'), q('presentaciones_producto'), q('tipos_precio'),
-        window.UI.todo(sb.from('proveedores').select('id, codigo, nit, nombre_comercial, estado').eq('localidad_id', loc).order('nombre_comercial').order('id')), q('bodegas', 'id, codigo, nombre, estado, tipo, bodega_mayor_id')]);
+      const cs0 = K.deEmpresa(sb, loc), r = await Promise.all([q('clasificaciones_producto'), q('tipos_producto'), q('tipos_medida'), q('presentaciones_producto'), q('tipos_precio'),
+        window.UI.todo(sb.from('proveedores').select('id, codigo, nit, nombre_comercial, estado').eq('localidad_id', loc).order('nombre_comercial').order('id')), q('bodegas', 'id, codigo, nombre, estado, tipo, bodega_mayor_id')]), cs = await cs0;
       [clasificaciones, tipos, medidas, presentaciones, precios, proveedores, bodegas] = r.map((x) => x.data || []);
+      costos = cs.mapa;
       if (f.clasificacion && !clas(Number(f.clasificacion))) f.clasificacion = '';
       pintarFiltros();
       actual = null; nuevo = false;
-      await consultar();
+      // Al volver del Kardex o del proveedor se abre el mismo artículo, aunque no esté activo.
+      const id = Number(abrirId) || undefined; abrirId = null;
+      await consultar(id);
+      if (id && actual?.id !== id && f.estado) { f.estado = ''; pintarFiltros(); await consultar(id); }
     }
     async function consultar(id = actual?.id) {
       if (!ctx.sel.loc) { lista0 = []; pintarLista(); return abrir(null); }
@@ -485,14 +490,14 @@
       const el = ctx.pMae.querySelector('[data-lista]'); if (!el) return;
       const xs = visibles(), num = (n) => n.toLocaleString('es-GT');
       ctx.pMae.querySelector('[data-n]').textContent = xs.length === lista0.length ? num(xs.length) : `${num(xs.length)} de ${num(lista0.length)}`;
-      const n = apilado() ? 12 : Math.max(4, Math.floor((el.clientHeight - 29 - 40) / 29)), ps = Math.max(1, Math.ceil(xs.length / n));
+      const n = apilado() ? 12 : Math.max(4, Math.floor((el.clientHeight - 32 - 42) / 42)), ps = Math.max(1, Math.ceil(xs.length / n));
       if (mostrar) pag = Math.floor(Math.max(0, xs.findIndex((p) => p.id === actual?.id)) / n);
       pag = Math.max(0, Math.min(pag, ps - 1));
       const nm = (l, id) => l.find((x) => x.id === id)?.nombre || '';
-      el.innerHTML = `<table><thead><tr><th class="num">Artículo</th><th title="Código producto">Código</th><th>Nombre</th><th>Tipo</th><th class="num">Costo Q</th></tr></thead>
-          <tbody>${xs.slice(pag * n, pag * n + n).map((p) => { const tp = tipos.find((x) => x.id === p.tipo_producto_id); const info = [p.nombre, nm(clasificaciones, p.clasificacion_id), nm(medidas, p.tipo_medida_id), nm(presentaciones, p.presentacion_id), nm(bodegas, p.bodega_id), p.estado].filter(Boolean).join(' · ');
-            return `<tr data-id="${p.id}" class="${actual && actual.id === p.id ? 'actual' : ''} ${p.estado !== 'ACTIVO' ? 'pc-anulada' : ''}" tabindex="0"><td class="num fuerte">${p.codigo}</td><td title="${esc(p.codigo_producto || '')}">${esc(p.codigo_producto || '')}</td><td title="${esc(info)}">${esc(p.nombre)}</td><td title="${esc(tp?.nombre || '')}">${esc(tp ? tp.siglas || tp.nombre : '')}</td><td class="num">${fmt.monto(p.precio_costo)}</td></tr>`; }).join('')
-            || `<tr><td colspan="5" class="tk-vacio"><i class="ti ti-package" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : lista0.length ? 'Ninguno coincide con la búsqueda.' : `No hay artículos${ctx.admin ? ': crea el primero con «Nuevo artículo».' : '.'}`}</td></tr>`}</tbody></table>
+      el.innerHTML = `<table><thead><tr><th class="num">Artículo</th><th title="Código producto">Código</th><th>Nombre y proveedor</th><th class="num" title="Precio costo de la ficha">Costo Q</th><th class="num" title="Costo de la última compra según el Kardex">Último costo</th><th class="num" title="Costo promedio ponderado según el Kardex">Costo promedio</th></tr></thead>
+          <tbody>${xs.slice(pag * n, pag * n + n).map((p) => { const c = costos.get(p.id), pv = prov(p.proveedor_id); const info = [p.nombre, nm(clasificaciones, p.clasificacion_id), nm(medidas, p.tipo_medida_id), nm(presentaciones, p.presentacion_id), nm(bodegas, p.bodega_id), p.estado].filter(Boolean).join(' · ');
+            return `<tr data-id="${p.id}" class="${actual && actual.id === p.id ? 'actual' : ''} ${p.estado !== 'ACTIVO' ? 'pc-anulada' : ''}" tabindex="0"><td class="num fuerte">${p.codigo}</td><td title="${esc(p.codigo_producto || '')}">${esc(p.codigo_producto || '')}</td><td title="${esc(info)}"><span class="art2-n">${esc(p.nombre)}</span>${pv ? `<button type="button" class="art2-pv" data-proveedor="${pv.id}" title="Abrir la definición del proveedor ${esc(pv.nombre_comercial)}"><i class="ti ti-truck" aria-hidden="true"></i> ${esc(pv.nombre_comercial)}</button>` : '<small class="art2-sp">Sin proveedor</small>'}</td><td class="num">${fmt.monto(p.precio_costo)}</td><td class="num">${c?.ultimo != null ? fmt.monto(c.ultimo) : '—'}</td><td class="num">${c?.promedio ? fmt.monto(c.promedio) : '—'}</td></tr>`; }).join('')
+            || `<tr><td colspan="6" class="tk-vacio"><i class="ti ti-package" aria-hidden="true"></i>${!ctx.sel.loc ? 'Elige la empresa.' : lista0.length ? 'Ninguno coincide con la búsqueda.' : `No hay artículos${ctx.admin ? ': crea el primero con «Nuevo artículo».' : '.'}`}</td></tr>`}</tbody></table>
         ${ps > 1 ? `<div class="af3-pg"><span>${num(pag * n + 1)}–${num(Math.min(xs.length, pag * n + n))} de ${num(xs.length)}</span>${flechas('data-pg', pag, ps)[0]}<label>Página <input type="number" min="1" max="${ps}" value="${pag + 1}" data-pagina aria-label="Ir a la página"> de ${num(ps)}</label>${flechas('data-pg', pag, ps)[1]}</div>` : ''}`;
     }
     // Tablas de la ficha (precios y otros proveedores): las filas que no caben pasan a otra página, sin salir del formulario.
@@ -523,7 +528,7 @@
       nuevo = false; const listo = abrir(p); llenarLista(true); ctx.pMae.querySelector('tr.actual')?.focus({ preventScroll: true }); await listo;
     }
     async function abrir(p) {
-      const mio = ++turno; actual = p; pagT = {};
+      const mio = ++turno; actual = p; pagT = {}; cambiado = false;
       otros = []; preciosProd = []; imagen = { nuevo: null, quitar: false };
       if (p) {
         const [o, r] = await Promise.all([sb.from('producto_proveedores').select('*').eq('producto_id', p.id).order('id'), sb.from('producto_precios').select('*').eq('producto_id', p.id)]);
@@ -605,18 +610,19 @@
             </div>
           </section>
           <section class="cpr-bloque cpa-b" data-v="GENERAL">
-            <h3 class="cpa-tit"><i class="ti ti-category" aria-hidden="true"></i> Clasificación y medida</h3>
+            <h3 class="cpa-tit"><i class="ti ti-category" aria-hidden="true"></i> Clasificación y medida${tipoTxt(v)}</h3>
             <div class="cpa-g">
               <div class="campo cpa-ancho"><span>Clasificación</span><div class="lov-campo"><select name="clasificacion_id" ${dis} aria-label="Clasificación">${opt(clasificaciones, v.clasificacion_id)}</select><button type="button" class="icono-boton lov-btn" data-lov="clasificacion" title="Lista de valores de clasificaciones" aria-label="Lista de valores de clasificaciones" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
               <div class="campo cpa-ancho"><span>Tipo producto</span><div class="lov-campo"><select name="tipo_producto_id" ${dis} aria-label="Tipo producto">${opt(tiposClas, v.tipo_producto_id, (x) => `${x.codigo} · ${esc(x.nombre)}${x.siglas ? ` (${esc(x.siglas)})` : ''}`, v.clasificacion_id ? (tiposClas.length ? '—' : 'Sin tipos') : 'Elige la clasificación')}</select><button type="button" class="icono-boton lov-btn" data-lov="tipo" title="Lista de valores de tipos de producto" aria-label="Lista de valores de tipos de producto" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
               <div class="campo"><span>Unidad de medida</span><div class="lov-campo"><select name="tipo_medida_id" ${dis} aria-label="Unidad de medida">${opt(medidas, v.tipo_medida_id)}</select><button type="button" class="icono-boton lov-btn" data-lov="medida" title="Lista de valores de unidades de medida" aria-label="Lista de valores de unidades de medida" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
               <div class="campo"><span>Presentación</span><div class="lov-campo"><select name="presentacion_id" ${dis} aria-label="Presentación">${opt(presentaciones, v.presentacion_id)}</select><button type="button" class="icono-boton lov-btn" data-lov="presentacion" title="Lista de valores de presentaciones" aria-label="Lista de valores de presentaciones" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
-              <div class="campo cpa-ancho"><span>Proveedor principal</span><div class="lov-campo"><input list="cpr-proveedores" name="proveedor" value="${esc(pv ? provTxt(pv) : '')}" placeholder="Código, NIT o nombre" ${dis} aria-label="Proveedor principal"><button type="button" class="icono-boton lov-btn" data-lov="proveedor" title="Lista de valores de proveedores" aria-label="Lista de valores de proveedores" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
+              <div class="campo cpa-ancho"><span>Proveedor principal</span><div class="lov-campo"><input list="cpr-proveedores" name="proveedor" value="${esc(pv ? provTxt(pv) : '')}" placeholder="Código, NIT o nombre" ${dis} aria-label="Proveedor principal">${pv ? `<button type="button" class="icono-boton lov-btn" data-proveedor="${pv.id}" title="Abrir la definición del proveedor" aria-label="Abrir la definición del proveedor"><i class="ti ti-external-link" aria-hidden="true"></i></button>` : ''}<button type="button" class="icono-boton lov-btn" data-lov="proveedor" title="Lista de valores de proveedores" aria-label="Lista de valores de proveedores" ${dis}><i class="ti ti-dots" aria-hidden="true"></i></button></div></div>
             </div>
             ${anterior(v)}
           </section>
           <section class="cpr-bloque cpa-b" data-v="COSTO">
-            <h3 class="cpa-tit"><i class="ti ti-coin" aria-hidden="true"></i> Costo y existencias</h3>
+            <h3 class="cpa-tit"><i class="ti ti-coin" aria-hidden="true"></i> Costo y existencias${p ? `<button type="button" class="boton secundario-sm art2-kx" data-kardex="${p.id}"><i class="ti ti-list-numbers" aria-hidden="true"></i> Ver Kardex con costos</button>` : ''}</h3>
+            ${p ? existenciasDe(p) : ''}
             <div class="cpa-g">
               <label class="campo cpr-costo"><span>Precio costo Q</span><input type="number" step="0.0001" min="0" name="precio_costo" value="${esc(String(v.precio_costo ?? 0))}" ${dis}></label>
               <label class="campo" title="Costo en dólares del sistema anterior"><span>Costo US$</span><input value="${v.precio_costo_dolar != null ? fmt.monto(v.precio_costo_dolar) : ''}" placeholder="—" disabled></label>
@@ -696,6 +702,21 @@
         estante: t('estante'), fila: t('fila'), bloque: t('bloque'), bodega_id: id('bodega_id'),
         ...(el.dato_etiqueta ? { dato_etiqueta: t('dato_etiqueta') } : {}) };
     }
+    // Tipo del producto con su descripción, junto a la clasificación.
+    const tipoTxt = (v) => { const t = tipos.find((x) => x.id === v.tipo_producto_id); return t ? `<span class="cpa-tipo">Tipo <b>${esc(t.siglas || String(t.codigo))}</b> ${esc(t.nombre)}</span>` : ''; };
+    // Existencia actual (total y por bodega), último costo y costo promedio según el Kardex.
+    function existenciasDe(p) {
+      const c = costos.get(p.id), bs = Object.entries(c?.bodegas || {}).filter(([, n]) => Number(n)), k = (t, v, s) => `<div><small>${t}</small><b>${v}</b><span>${s}</span></div>`;
+      return `<div class="cpa-kx">${k('Existencia actual', K.cant(c?.existencia || 0), bs.length === 1 ? esc(bodegas.find((b) => String(b.id) === bs[0][0])?.nombre || '') : bs.length ? `${bs.length} bodegas` : 'Sin existencias')}${k('Último costo', c?.ultimo != null ? `Q ${K.costo(c.ultimo)}` : '—', c?.ultimo != null ? `${esc(fmt.fechaDia(c.fecha))} · ${c.origen === 'COMPRA' ? 'compra' : 'ajuste'}${c.doc ? ` ${esc(c.doc)}` : ''}` : 'Sin compras con costo')}${k('Costo promedio', c?.promedio ? `Q ${K.costo(c.promedio)}` : '—', c?.promedio ? 'Ponderado' : 'Sin costo')}${k('Valor en bodega', `Q ${fmt.monto((c?.existencia || 0) * (c?.promedio || 0))}`, 'Existencia × promedio')}</div>
+        ${bs.length > 1 ? `<p class="cpa-bods">${bs.map(([b, n]) => `<span>${esc(bodegas.find((x) => String(x.id) === b)?.nombre || 'Bodega')} <b>${K.cant(n)}</b></span>`).join('')}</p>` : ''}`;
+    }
+    // Abre otra pantalla dejando anotado este artículo: «Volver al artículo» y el botón Atrás regresan a él.
+    function irA(pantalla, id, articulo) {
+      if (cambiado && !confirm('Hay cambios sin guardar en este artículo. ¿Salir sin guardarlos?')) return;
+      const base = location.hash.replace(/^#\/?/, '').split('/').slice(0, 2);
+      if (articulo) history.replaceState(null, '', `#/${base.join('/')}/${articulo}`);
+      location.hash = `#/${base[0]}/${pantalla}/${id}`;
+    }
     function repintar(cambios = {}) { const form = ctx.pDet.querySelector('.cpr-form'); if (!form) return; leerOtros(); const v = { ...(actual || {}), ...leer(form), ...cambios }; delete v._prov; pintarDetalle(v); }
 
     async function guardar(form) {
@@ -749,8 +770,8 @@
       if (!lista0.length) return window.FIN.aviso('No hay artículos con esos filtros');
       const emp = ctx.localidad(ctx.sel.loc);
       const nom = (l, id) => l.find((x) => x.id === id)?.nombre || '';
-      const cab = ['Artículo', 'Nombre', 'Código producto', 'Clasificación', 'Tipo', 'Marca', 'Presentación', 'Medida', 'Costo Q', 'Mínimo', 'Máximo', 'Bodega', 'Estado'];
-      const datos = lista0.map((p) => [p.codigo, p.nombre, p.codigo_producto, nom(clasificaciones, p.clasificacion_id), nom(tipos, p.tipo_producto_id), p.marca, nom(presentaciones, p.presentacion_id), nom(medidas, p.tipo_medida_id), fmt.monto(p.precio_costo), p.punto_minimo ? p.minimo : '', p.punto_minimo ? p.maximo : '', nom(bodegas, p.bodega_id), p.estado]);
+      const cab = ['Artículo', 'Nombre', 'Código producto', 'Clasificación', 'Tipo', 'Marca', 'Presentación', 'Medida', 'Proveedor', 'Existencia', 'Costo Q', 'Último costo', 'Costo promedio', 'Mínimo', 'Máximo', 'Bodega', 'Estado'];
+      const datos = lista0.map((p) => [p.codigo, p.nombre, p.codigo_producto, nom(clasificaciones, p.clasificacion_id), nom(tipos, p.tipo_producto_id), p.marca, nom(presentaciones, p.presentacion_id), nom(medidas, p.tipo_medida_id), prov(p.proveedor_id)?.nombre_comercial || '', K.cant(costos.get(p.id)?.existencia), fmt.monto(p.precio_costo), costos.get(p.id)?.ultimo != null ? fmt.monto(costos.get(p.id).ultimo) : '', costos.get(p.id)?.promedio ? fmt.monto(costos.get(p.id).promedio) : '', p.punto_minimo ? p.minimo : '', p.punto_minimo ? p.maximo : '', nom(bodegas, p.bodega_id), p.estado]);
       if (f.formato === 'EXCEL') return window.COMPRAS_CAT.descargarCsv(`articulos_${emp?.codigo || ''}_${fmt.hoy()}.csv`, [cab, ...datos]);
       imprimir('Artículos', `<h1>Definición de artículos</h1><h2>${esc(emp ? `${emp.codigo} · ${emp.nombre_comercial}` : '')} · ${lista0.length} artículos${f.clasificacion ? ` · ${esc(nom(clasificaciones, Number(f.clasificacion)))}` : ''}</h2>
         <table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${datos.map((d) => `<tr>${d.map((x) => `<td>${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
@@ -776,6 +797,7 @@
       }
     });
     cont.addEventListener('input', (e) => {
+      if (e.target.closest('.cpr-form')) cambiado = true;
       if (e.target.matches('[data-buscar]')) { buscar = e.target.value; pag = 0; return llenarLista(); }
       if (e.target.name === 'precio_costo') e.target.dispatchEvent(new Event('change', { bubbles: true }));
       if (e.target.name === 'codigo_barras' && e.target.closest('.cpr-form')) { const vb = cont.querySelector('[data-barras-vista]'); if (vb) vb.innerHTML = vistaBarras(e.target.value); }
@@ -784,7 +806,7 @@
     cont.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.matches('[data-buscar]')) return e.preventDefault();
       if (e.key === 'Enter' && e.target.matches('[data-pagina]')) { e.preventDefault(); return e.target.dispatchEvent(new Event('change', { bubbles: true })); }
-      const fila = e.target.closest?.('tr[data-id]'); if (!fila || !ctx.pMae.contains(fila)) return;
+      const fila = e.target.closest?.('tr[data-id]'); if (!fila || !ctx.pMae.contains(fila) || e.target.closest('button')) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); return mover(e.key === 'ArrowDown' ? 1 : -1); }
       if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); pag += e.key === 'PageDown' ? 1 : -1; llenarLista(); return ctx.pMae.querySelector('tr[data-id]')?.focus({ preventScroll: true }); }
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fila.click(); }
@@ -795,6 +817,8 @@
       const vf = e.target.closest('[data-vista-f]'); if (vf) { vistaF = vf.dataset.vistaF; return acomodar(); }
       const pg = e.target.closest('[data-pg]'); if (pg) { pag += Number(pg.dataset.pg); llenarLista(); return ctx.pMae.querySelector(`[data-pg="${pg.dataset.pg}"]:not(:disabled)`)?.focus({ preventScroll: true }); }
       const pt = e.target.closest('[data-pgt-ir]'); if (pt) { const k = pt.dataset.pgtIr; pagT[k] = (pagT[k] || 0) + Number(pt.dataset.paso); return paginarTablas(); }
+      const kx = e.target.closest('[data-kardex]'); if (kx) return irA('kardex-con-costos', kx.dataset.kardex, kx.dataset.kardex);
+      const pr = e.target.closest('[data-proveedor]'); if (pr) return irA('proveedores', pr.dataset.proveedor, pr.closest('tr[data-id]')?.dataset.id || actual?.id);
       const fila = e.target.closest('tr[data-id]');
       if (fila && ctx.pMae.contains(fila)) { nuevo = false; return abrir(lista0.find((p) => String(p.id) === fila.dataset.id)); }
       const q = e.target.closest('[data-quitar-otro]');

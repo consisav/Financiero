@@ -161,7 +161,7 @@
   function tablas(v) {
     const { g } = actual(), rep = g?.id === 'reportes', k = location.hash.split('/').slice(0, 3).join('/'), pref = prefiere()[k];
     v.querySelectorAll('table').forEach((t) => {
-      if (t.closest('.modal, .leaflet-container, .crp-conceptos') || t.parentElement.closest('table') || !visible(t)) return;
+      if (t.closest('.modal, .leaflet-container, .crp-conceptos, .kc-caja') || t.parentElement.closest('table') || !visible(t)) return;
       const filasCab = t.tHead?.rows || [], cab = filasCab.length === 1 ? [...filasCab[0].cells] : [], cuerpo = [...t.tBodies].flatMap((b) => [...b.rows]);
       const con = cuerpo.filter((r) => r.cells.length === cab.length);
       const sirve = !rep && cab.length >= 4 && cab.length <= 14 && !cab.some((c) => c.colSpan > 1 || c.querySelector('input, select')) && con.length && con.length <= 200 && con.length >= cuerpo.length * 0.6;

@@ -44,7 +44,8 @@
   window.PANTALLAS = window.PANTALLAS || {};
 
   // ===================== Proveedores =====================
-  window.PANTALLAS.proveedores = function (cont, m) {
+  window.PANTALLAS.proveedores = function (cont, m, abrirId) {
+    const desdeArticulo = !!Number(abrirId);
     const ctx = montar(cont, { titulo: 'Proveedores', icono: 'ti-truck', clase: 'bk-proveedores cb-apilado', grupo: `${m?.id === 'inventarios' ? 'Inventarios' : 'Compras'} · Catálogos` });
     const { sb, yo } = ctx;
     const f = { estado: 'ACTIVO', tipo: '', formato: 'PDF' };
@@ -64,7 +65,7 @@
         <label class="campo"><span>Tipo de proveedor</span><select name="tipo"><option value="">TODOS</option>${tipos.map((t) => `<option value="${t.id}" ${String(t.id) === f.tipo ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select></label>
         <label class="campo"><span>Formato</span><select name="formato">${['PDF', 'EXCEL'].map((x) => `<option ${f.formato === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`,
         `<button type="button" class="boton secundario-sm" data-accion="listado"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir listado</button>
-         ${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo proveedor</button>' : ''}`);
+         ${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo proveedor</button>' : ''}${desdeArticulo ? window.KARDEX_COSTOS.volver(true) : ''}`);
     }
 
     async function iniciar() {
@@ -87,7 +88,11 @@
       ]);
       bodegas = b.data || []; contables = k; centros = c; transacciones = x;
       actual = null;
-      await consultar();
+      // Abierto desde un artículo: se muestra ese proveedor, aunque esté inactivo.
+      const id = Number(abrirId) || undefined; abrirId = null;
+      await consultar(id);
+      if (id && actual?.id !== id && f.estado) { f.estado = ''; pintarFiltros(); await consultar(id); }
+      if (id) ctx.pMae.querySelector('tr.actual')?.scrollIntoView({ block: 'center' });
     }
     async function consultar(id = actual?.id) {
       if (!ctx.sel.loc) { lista = []; pintarLista(); return abrir(null); }
