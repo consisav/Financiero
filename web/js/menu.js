@@ -116,6 +116,7 @@ window.MODULOS = [
           icono: 'ti-checklist',
           pantallas: [
             { id: 'con-revision-cierre', nombre: 'Revisión previa al cierre', icono: 'ti-checklist', descripcion: 'Semáforo del mes: partidas descuadradas o sin aprobar, cuentas que agrupan con movimiento, documentos sin contabilizar, automáticas y reversiones pendientes. PDF y Excel.' },
+            { id: 'con-auditoria', nombre: 'Auditoría y revisión interna', icono: 'ti-shield-search', destacado: true, descripcion: 'Qué se modificó o eliminó, quién y con qué valor antes y después; y 13 pruebas de errores y riesgos: documentos repetidos, saltos de numeración, descuadres, crédito excedido y existencias negativas.' },
             { id: 'con-mayorizacion', nombre: 'Mayorización y validación', icono: 'ti-scale', descripcion: 'Valida mes por mes el cuadre, los totales contra sus líneas y las cuentas usadas; recalcula los totales de los meses abiertos.' },
             { id: 'con-automaticas', nombre: 'Recurrentes y amortizaciones', icono: 'ti-repeat', descripcion: 'Genera aprobadas las partidas recurrentes y la cuota del mes de provisiones y diferidos, una sola vez por mes.' },
             { id: 'con-diferencial', nombre: 'Diferencial cambiario', icono: 'ti-currency-dollar', descripcion: 'Revalúa las cuentas bancarias en moneda extranjera al tipo de cambio de cierre y registra la partida PDC.' },
@@ -172,6 +173,13 @@ window.MODULOS = [
           icono: 'ti-report-money',
           pantallas: [
             { id: 'presupuesto', nombre: 'Presupuesto', icono: 'ti-chart-bar', descripcion: 'Presupuestos por organización y localidad: tipo, frecuencia, período, estado y rubros con lo presupuestado y lo ejecutado.' }
+          ]
+        },
+        {
+          subgrupo: 'Proyectos',
+          icono: 'ti-crane',
+          pantallas: [
+            { id: 'con-proyectos', nombre: 'Proyectos y costos por fase', icono: 'ti-crane', destacado: true, descripcion: 'Presupuesto y costo por fase y rubro, compromisos, órdenes de cambio, cobros por avance con retención, obra en proceso y seguros de subcontratistas.' }
           ]
         },
         {
@@ -348,6 +356,7 @@ window.MODULOS = [
               abierto: true,
               pantallas: [
                 { id: 'generar-ventas', nombre: 'Generar Ventas', icono: 'ti-sparkles', destacado: true, descripcion: 'Venta guiada por cliente, también por voz: productos con su precio, existencia y lo que más compra; estados generada, confirmada, factura preliminar, facturada o eliminada, y traslado a la factura.' },
+                { id: 'cotizaciones-venta', nombre: 'Cotizaciones y pedidos pendientes', icono: 'ti-file-text', destacado: true, descripcion: 'Cotizaciones con vigencia, seguimiento, formato en PDF y paso a venta; y lo pedido por los clientes contra la existencia.' },
                 { id: 'consulta-ventas', nombre: 'Consulta de Ventas', icono: 'ti-file-search', destacado: true, descripcion: 'Ventas inteligentes por organización, localidad, fechas, cliente y estado, con sus totales, productos y factura. PDF y Excel.' },
                 { id: 'ganancia-neta', nombre: 'Cálculo de la ganancia neta', icono: 'ti-coins', destacado: true, descripcion: 'Ganancia neta por cliente, producto o factura, separando equipos, accesorios, repuestos y servicios: IVA, costo, bonificación y comisión, gastos de la empresa e ISR, con impuestos, registro de OT y pendientes. PDF y Excel.' },
                 { id: 'analisis-ventas', nombre: 'Análisis de Ventas', icono: 'ti-chart-histogram', destacado: true, descripcion: 'Productos vendidos con su costo, el costo con gastos administrativos y operativos, cantidad, costo promedio, precio y ganancia; por mes, cliente y vendedor, precios, presupuesto, venta prevista e inteligencia de negocios. PDF y Excel.' }
@@ -649,6 +658,7 @@ window.MODULOS = [
             { id: 'existencias-inventario', nombre: 'Existencias', icono: 'ti-packages', descripcion: 'Existencias a una fecha por bodega, producto y lote, con vencimiento; un producto o todos. PDF y Excel.' },
             { id: 'kardex-por-producto', nombre: 'Kardex por producto', icono: 'ti-list-details', descripcion: 'Movimientos del 1 de enero a la fecha con saldo inicial, entradas, salidas, saldo y costo promedio; un producto o todos. PDF y Excel.' },
             { id: 'valuacion-de-inventario', nombre: 'Valuación de inventario', icono: 'ti-report-money', descripcion: 'Existencia a una fecha valuada al costo promedio ponderado, con el porcentaje de cada producto. PDF y Excel.' },
+            { id: 'valuacion-metodos', nombre: 'Valuación por método', icono: 'ti-stack-2', destacado: true, descripcion: 'La existencia al costo promedio, PEPS y UEPS, con la diferencia de cada producto. PDF y Excel.' },
             { id: 'rotacion-de-inventario', nombre: 'Rotación', icono: 'ti-refresh', descripcion: 'Rotación y días de inventario del 1 de enero a la fecha; clasificación alta, media, baja y sin movimiento. PDF y Excel.' }
           ]
         }
@@ -743,7 +753,8 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Presupuesto', icono: 'ti-settings-automation', pantallas: [
           { id: 'aprobacion-presupuesto', nombre: 'Aprobación de presupuestos', icono: 'ti-checks', descripcion: 'Revisión, aprobación (segregación de funciones), devolución, cierre y anulación de presupuestos.' },
-          { id: 'ejecucion-presupuestaria', nombre: 'Ejecución presupuestaria', icono: 'ti-player-play', descripcion: 'Calcula la ejecución mes a mes desde las partidas contables y muestra el avance con semáforo.' }
+          { id: 'ejecucion-presupuestaria', nombre: 'Ejecución presupuestaria', icono: 'ti-player-play', descripcion: 'Calcula la ejecución mes a mes desde las partidas contables y muestra el avance con semáforo.' },
+          { id: 'simulador-flujo', nombre: 'Simulador de flujo de efectivo', icono: 'ti-adjustments-dollar', destacado: true, descripcion: 'Qué pasa con el efectivo si los clientes pagan tarde, se cobra menos cartera vencida, hay más plazo de proveedores, ventas nuevas o gastos fijos.' }
         ] }
       ],
       reportes: [
@@ -1469,6 +1480,7 @@ window.MODULOS = [
       { id: 'estado-de-resultados', nombre: 'Estado de resultados', icono: 'ti-chart-line', descripcion: 'Ingresos, costos y gastos del período con utilidad bruta, de operación y neta, % sobre ingresos y columnas por mes. PDF y Excel.' },
       { id: 'estado-cambios-patrimonio', nombre: 'Estado de cambios en el patrimonio', icono: 'ti-building-bank', descripcion: 'Saldo inicial, resultado, cierre, reserva legal, traslados y otros movimientos de cada cuenta del patrimonio. PDF y Excel.' },
       { id: 'estados-comparativos', nombre: 'Estados financieros comparativos', icono: 'ti-arrows-diff', descripcion: 'Balance general o estado de resultados con una columna por año, de uno hasta diez años, con variación absoluta y porcentual; empresa o consolidado. PDF y Excel.' },
+      { id: 'con-consolidacion', nombre: 'Consolidación de empresas', icono: 'ti-buildings', destacado: true, descripcion: 'Balance general y estado de resultados de la organización con una columna por empresa, eliminaciones entre compañías y total consolidado.' },
       { id: 'resultados-centro-costo', nombre: 'Resultados por centro de costo', icono: 'ti-hierarchy-2', descripcion: 'Estado de resultados con una columna por centro de costo principal y su gráfica. PDF y Excel.' },
       { id: 'presupuesto-vs-ejecutado', nombre: 'Presupuesto vs. ejecutado', icono: 'ti-target-arrow', descripcion: 'Rubros del presupuesto del año con lo presupuestado, ejecutado, variación y % de ejecución por grupo. PDF y Excel.' }
     ] },
