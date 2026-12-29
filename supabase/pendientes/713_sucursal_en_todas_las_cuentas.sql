@@ -1,3 +1,8 @@
+-- Ya aplicado el 714, este script regresaría una versión anterior: no se ejecuta.
+do $$ begin
+  if to_regprocedure('public.corp_suc_planilla(bigint[],bigint[])') is not null then raise exception 'No hace falta: el script 714 ya está aplicado y reemplaza a este.'; end if;
+end $$;
+
 -- =============================================================================
 -- 713 · Estados financieros por sucursal: también las cuentas de balance
 -- La sucursal venía casi solo en las líneas de ingresos y gastos; el banco, los

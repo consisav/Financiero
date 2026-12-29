@@ -1,15 +1,17 @@
 // Alcance de los estados financieros y libros (Contabilidad › Reportes y gráficas): la organización consolidada, la
-// empresa o una de sus sucursales. La sucursal de cada línea la da el servidor (conta_lineas_sucursal, script 713) con
+// empresa o una de sus sucursales. La sucursal de cada línea la da el servidor (conta_lineas_sucursal, scripts 713 y 714) con
 // la misma regla de la Integración corporativa: número de sucursal, centro de costo o documento de origen;
 // las demás líneas de la partida siguen a su única sucursal o se reparten entre las que tenga.
 //   f.alcance: CONSOLIDADO | EMPRESA | SUCURSAL   ·   f.sucursal: id, TODAS o SIN (lo que no indica sucursal)
 (function () {
   const { esc } = window.UI;
   const opcion = (v, t, x) => `<option value="${v}" ${String(x) === String(v) ? 'selected' : ''}>${esc(t)}</option>`;
-  let lista = null; const centros = new Map();
+  let lista = null, planilla = new Set(); const centros = new Map();
 
   async function preparar(ctx) {
     const { data, error } = await ctx.sb.from('sucursales').select('id, localidad_id, numero, codigo, nombre, centro_costo_id').order('numero').order('id'); if (error) throw error; lista = data || [];
+    // Empresas que reparten la planilla sin sucursal según las ventas del mes (Parámetros generales): se dice en el título.
+    const r = await ctx.sb.from('parametros_generales').select('localidad_id').eq('planilla_por_ventas', true); planilla = new Set((r.data || []).map((x) => x.localidad_id));
   }
   const de = (ctx) => (lista || []).filter((s) => s.localidad_id === ctx.sel.loc);
   const nombre = (ctx, s) => `${s.codigo || `${ctx.localidad(s.localidad_id)?.codigo || ''}-${String(s.numero).padStart(2, '0')}`} · ${s.nombre}`;
@@ -30,8 +32,8 @@
   function texto(ctx, f) {
     if (f.alcance === 'CONSOLIDADO') { const o = ctx.organizaciones.find((x) => x.id === ctx.sel.org), n = locs(ctx, f).length; return `Organización: ${o?.nombre || ''} (${n} ${n === 1 ? 'empresa' : 'empresas'})`; }
     if (!porSuc(f)) return `Empresa: ${empresa(ctx)}`;
-    const s = de(ctx).find((x) => String(x.id) === String(f.sucursal));
-    return s ? `Sucursal: ${nombre(ctx, s)}` : f.sucursal === 'SIN' ? `Sin sucursal asignada: ${empresa(ctx)}` : `Todas las sucursales: ${empresa(ctx)}`;
+    const s = de(ctx).find((x) => String(x.id) === String(f.sucursal)), rep = planilla.has(ctx.sel.loc) ? ' · planilla repartida por ventas' : '';
+    return s ? `Sucursal: ${nombre(ctx, s)}${rep}` : f.sucursal === 'SIN' ? `Sin sucursal asignada: ${empresa(ctx)}` : `Todas las sucursales: ${empresa(ctx)}${rep}`;
   }
   // Las líneas de la sucursal elegida.
   async function filtrar(ctx, f, lineas) {

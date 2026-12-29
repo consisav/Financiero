@@ -14,7 +14,7 @@
       anio_actual: anio, mes_actual: h.getMonth() + 1,
       inicio_periodo_actual: `${anio}-01-01`, fin_periodo_actual: `${anio}-12-31`,
       inicio_periodo_fiscal: `${anio}-01-01`, fin_periodo_fiscal: `${anio}-12-31`,
-      aplicar_iva: true, incluir_centros_costo: false, incluir_sucursales: false, migracion_bancos: 'MANUAL',
+      aplicar_iva: true, incluir_centros_costo: false, incluir_sucursales: false, planilla_por_ventas: false, migracion_bancos: 'MANUAL',
       migracion_compras_anterior: 'A', migracion_ventas_anterior: 'A',
       impuesto1: 12, nombre_impuesto1: 'IVA', impuesto2: 5, nombre_impuesto2: 'ISR',
       impuesto3: 0, nombre_impuesto3: 'OTRO', impuesto4: 10, nombre_impuesto4: 'INGUAT',
@@ -171,6 +171,7 @@
                   ${casilla('aplicar_iva', p, 'Aplicar IVA')}
                   ${casilla('incluir_centros_costo', p, 'Centros de costo')}
                   ${casilla('incluir_sucursales', p, 'Sucursales')}
+                  ${casilla('planilla_por_ventas', p, 'Repartir planilla por ventas')}
                 </div>
                 ${modo('migracion_bancos', p.migracion_bancos === 'AUTOMATICA' ? 'AUTOMATICA' : 'MANUAL', 'Estados de cuenta (bancos)', [['AUTOMATICA', 'Automática'], ['MANUAL', 'Manual']])}
                 ${modo('migracion_compras_anterior', p.migracion_compras_anterior || 'A', 'Compras', [['A', 'Automática'], ['P', 'Personalizada'], ...(p.migracion_compras_anterior === 'M' ? [['M', 'Manual']] : [])])}
@@ -221,6 +222,7 @@
       d.aplicar_iva = form.elements.aplicar_iva.checked;
       d.incluir_centros_costo = form.elements.incluir_centros_costo.checked;
       d.incluir_sucursales = form.elements.incluir_sucursales.checked;
+      d.planilla_por_ventas = form.elements.planilla_por_ventas.checked;
       d.migracion_bancos = form.querySelector('[name=migracion_bancos]:checked').value;
       d.migracion_compras_anterior = form.querySelector('[name=migracion_compras_anterior]:checked').value;
       d.migracion_ventas_anterior = form.querySelector('[name=migracion_ventas_anterior]:checked').value;
