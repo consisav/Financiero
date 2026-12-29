@@ -82,7 +82,7 @@
     };
     async function enlazar(l) {
       l.enlace?.cerrar(); l.voz = 'new'; l.aceptada = false; l.enEspera = false; const n = l.ronda;
-      l.enlace = new V.Enlace(l.ice, l.mic, { alEstado: (e) => { if (L !== l || l.ronda !== n) return; l.voz = e; if (e === 'connected') l.fallos = 0; if (e === 'failed') { l.fallos = (l.fallos || 0) + 1; if (l.fallos <= 3) { l.ronda += 1; enlazar(l).catch(() => {}); } } pintar(); }, alDato: (x) => { if (L === l && 'espera' in x) { l.enEspera = !!x.espera; V.tono(l.enEspera ? 'espera' : null); pintar(); } } });
+      l.enlace = new V.Enlace(l.ice, l.mic, { red: sb, alEstado: (e) => { if (L !== l || l.ronda !== n) return; l.voz = e; if (e === 'connected') l.fallos = 0; if (e === 'failed') { l.fallos = (l.fallos || 0) + 1; if (l.fallos <= 3) { l.ronda += 1; enlazar(l).catch(() => {}); } } pintar(); }, alDato: (x) => { if (L === l && 'espera' in x) { l.enEspera = !!x.espera; V.tono(l.enEspera ? 'espera' : null); pintar(); } } });
       const sdp = await l.enlace.ofrecer(); if (L === l && l.ronda === n) await rpc('can_tel_publico', { p_llamada: l.id, p_accion: 'oferta', p_ronda: n, p_sdp: sdp });
     }
     async function ver() {

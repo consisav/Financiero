@@ -53,6 +53,7 @@
   async function enlazar(a, oferta) {
     a.enlace?.cerrar(); a.voz = 'new'; const r = a.ronda;
     a.enlace = new VOZ.Enlace(T.ext.ice, a.mic, {
+      red: sb,
       alEstado: (e) => {
         if (T.act !== a || a.ronda !== r) return; a.voz = e;
         if (e === 'connected') { a.fallos = 0; if (a.espera) a.enlace.dato({ espera: true }); }
@@ -98,7 +99,7 @@
   const tecla = (k, i, t, p, a) => `<button type="button" data-a="${k}" aria-pressed="${!!p}" ${a.estado === 'EN_CURSO' ? '' : 'disabled'}>${icono(i)}<span>${t}</span></button>`;
   function htmlLlamada(a) {
     const c = a.contacto && de('contactos', a.contacto), otros = (T.dat?.personas || []).filter((p) => p.id !== T.yo && p.estado === 'LIBRE');
-    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span></div><p id="soft-ayuda" class="lleno" hidden>Conecten los dos equipos al mismo Wi‑Fi y vuelvan a llamar. Para llamar con datos móviles, un administrador debe configurar el servicio TURN en «Configuración».</p>`
+    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span></div><p id="soft-ayuda" class="lleno" hidden>Revisen su internet, recarguen la página en los dos equipos y vuelvan a llamar.</p>`
       + (T.pasa && a.estado === 'EN_CURSO' ? `<div class="soft-lista">${otros.map((p) => `<button type="button" data-a="tel-pasar" data-n="${p.numero}"><b>${p.numero}</b> <span>${esc(p.nombre)}</span></button>`).join('') || '<p class="suave">No hay otra extensión libre.</p>'}</div>${boton('tel-pasa', 'arrow-left', 'Regresar', {}, 'chico')}`
         : `<div class="soft-teclas">${tecla('tel-mudo', a.mudo ? 'microphone-off' : 'microphone', a.mudo ? 'Hablar' : 'Silenciar', a.mudo, a)}${tecla('tel-espera', a.espera ? 'player-play' : 'player-pause', a.espera ? 'Retomar' : 'Espera', a.espera, a)}${tecla('tel-pasa', 'phone-outgoing', 'Transferir', false, a)}</div>${a.trato && de('tratos', a.trato) ? boton('ficha', 'external-link', 'Ver ficha', { id: a.trato }) : ''}`)
       + boton('tel-colgar', 'phone-off', 'Colgar', {}, 'cuelga');
