@@ -167,7 +167,7 @@
     cont.addEventListener('keydown', (e) => { const r = e.target.matches?.('[data-ir]') && e.target; if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); d.abrir?.(r.dataset.ir); } });
     let reloj = 0; const alCambiar = () => { if (!cont.isConnected || !cont.querySelector('.ga-pantalla, .av-form')) return removeEventListener('resize', alCambiar); clearTimeout(reloj); reloj = setTimeout(() => { if (listo && cont.isConnected) acomodar(); }, 200); };
     addEventListener('resize', alCambiar);
-    (async () => { if (!(await ctx.cargarBase())) return; p.pintarFiltros(); await p.cargar(); })();
+    (async () => { if (!(await ctx.cargarBase())) return; await d.entrar?.(); p.pintarFiltros(); await p.cargar(); await d.entro?.(); })();
     return p;
   }
 

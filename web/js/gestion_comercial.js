@@ -12,8 +12,8 @@
 
   // ===================== Cotizaciones =====================
   const EST = { BORRADOR: ['Borrador', 'azul'], ENVIADA: ['Enviada', 'ambar'], ACEPTADA: ['Aceptada', 'verde'], RECHAZADA: ['Rechazada', 'rojo'], CONVERTIDA: ['Convertida en venta', 'verde'], ANULADA: ['Anulada', 'rojo'], VENCIDA: ['Vencida', 'rojo'] };
-  window.PANTALLAS['cotizaciones-venta'] = (cont) => pantalla(cont, { titulo: 'Cotizaciones y pedidos pendientes', icono: 'ti-file-text', grupo: 'Ventas · Ventas Inteligentes', modulo: 'facturacion', espera: 'Leyendo las cotizaciones…' }, (p) => {
-    const f = Object.assign(p.f, { desde: fDia(nDia(p.hoy) - 180), hasta: p.hoy, estado: '', tab: 'cotizaciones' }); let xs = [], pend = [], cat = null, catLoc = null, E = null;
+  window.PANTALLAS['cotizaciones-venta'] = (cont, m, extra) => pantalla(cont, { titulo: 'Cotizaciones y pedidos pendientes', icono: 'ti-file-text', grupo: 'Ventas · Ventas Inteligentes', modulo: 'facturacion', espera: 'Leyendo las cotizaciones…' }, (p) => {
+    const f = Object.assign(p.f, { desde: fDia(nDia(p.hoy) - 180), hasta: p.hoy, estado: '', tab: 'cotizaciones' }); let xs = [], pend = [], cat = null, catLoc = null, E = null, pedida = null;
     const est = (c) => (['BORRADOR', 'ENVIADA'].includes(c.estado) && c.vence < p.hoy ? 'VENCIDA' : c.estado), abierta = (c) => ['BORRADOR', 'ENVIADA', 'ACEPTADA'].includes(est(c)), vis = () => xs.filter((c) => !f.estado || est(c) === f.estado);
     async function catalogos() {
       const loc = p.ctx.sel.loc; if (cat && catLoc === loc) return; const sb = p.sb, todo = window.UI.todo;
@@ -45,7 +45,7 @@
         ${c.condiciones ? `<div class="cd"><b>Condiciones</b>\n${esc(c.condiciones)}</div>` : ''}${c.observaciones ? `<div class="cd"><b>Observaciones</b>\n${esc(c.observaciones)}</div>` : ''}<div class="fi"><div>${esc(v?.nombre || e.nombre_comercial || '')}</div><div>Aceptado por el cliente</div></div>`, { orgId: p.ctx.sel.org, locId: p.ctx.sel.loc });
     }
     const editor = () => { const d = E.d, dis = E.solo ? 'disabled' : '', c = (n, t, tipo = 'text', cl = '', ex = '') => `<label class="campo ${cl}"><span>${t}</span><input type="${tipo}" data-e="${n}" value="${esc(String(d[n] || ''))}" ${dis} ${ex}></label>`;
-      return `<div class="ga-editor"><div class="ga-ed-cab"><h3>${E.numero ? `Cotización No. ${E.numero}` : 'Nueva cotización'}</h3><span>${p.boton('volver', 'ti-arrow-left', 'Regresar')} ${E.solo ? '' : p.boton('guardar', 'ti-device-floppy', 'Guardar', 'primario-sm')}</span></div>
+      return `<div class="ga-editor"><div class="ga-ed-cab"><h3>${E.numero ? `Cotización No. ${E.numero}` : 'Nueva cotización'}</h3><span>${p.boton('volver', 'ti-arrow-left', 'Regresar')} ${E.id && window.FIN.puedeVerModulo?.('canalizacion') ? `<a class="boton secundario-sm" href="canalizacion.html?empresa=${p.ctx.sel.loc}#/cotizacion/${E.id}" target="_blank" rel="noopener"><i class="ti ti-filter-dollar" aria-hidden="true"></i> Canalización Clientes</a>` : ''} ${E.solo ? '' : p.boton('guardar', 'ti-device-floppy', 'Guardar', 'primario-sm')}</span></div>
         <div class="ga-campos">${c('cliente', 'Cliente', 'text', 'ga-2', 'list="ga-cli" autocomplete="off" placeholder="Del catálogo o un cliente nuevo"')}${c('nit', 'NIT')}${c('fecha', 'Fecha', 'date')}${c('vence', 'Válida hasta', 'date')}<label class="campo"><span>Vendedor</span><select data-e="vendedor_id" ${dis}><option value="">Sin vendedor</option>${cat.vendedores.filter((v) => v.activo || v.id === d.vendedor_id).map((v) => `<option value="${v.id}" ${String(v.id) === String(d.vendedor_id) ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></label>
         ${c('contacto', 'Atención')}${c('telefono', 'Teléfono')}${c('correo', 'Correo')}${c('direccion', 'Dirección', 'text', 'ga-3')}</div><datalist id="ga-cli">${cat.clientes.filter((x) => x.estado !== 'INACTIVO').map((x) => `<option value="${esc(eCli(x))}"></option>`).join('')}</datalist><datalist id="ga-pro">${cat.productos.filter((x) => x.estado !== 'INACTIVO').map((x) => `<option value="${esc(ePro(x))}"></option>`).join('')}</datalist>
         <div class="ga-lineas"><table class="av-tb"><thead><tr><th>Producto o servicio</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Descuento %</th><th class="num">Total</th><th></th></tr></thead><tbody>${E.lineas.map((l, i) => `<tr><td><input data-l="${i}" data-k="txt" list="ga-pro" value="${esc(l.txt)}" placeholder="Buscar en el catálogo o escribir" aria-label="Producto o servicio" autocomplete="off" ${dis}></td>${[['cantidad', 'Cantidad', '0.01'], ['precio', 'Precio', '0.01'], ['desc', 'Descuento', '0.01']].map(([k, t, s]) => `<td class="num"><input type="number" min="0" step="${s}" data-l="${i}" data-k="${k}" value="${l[k]}" aria-label="${t}" ${dis}></td>`).join('')}<td class="num" data-tl="${i}">${fmt.monto(tl(l))}</td><td>${E.solo ? '' : `<button type="button" class="icono-boton" data-accion="menos" data-i="${i}" aria-label="Quitar la línea"><i class="ti ti-trash" aria-hidden="true"></i></button>`}</td></tr>`).join('')}</tbody></table></div>
@@ -58,6 +58,13 @@
       filtros: () => p.fecha('desde', 'Desde', f.hasta) + p.fecha('hasta', 'Al', p.hoy) + p.select('estado', 'Estado', [['', 'Todos'], ...Object.entries(EST).map(([k, v]) => [k, v[0]])]),
       acciones: () => (p.puede() ? p.boton('nueva', 'ti-plus', 'Nueva cotización', 'primario-sm') : ''),
       otraEmpresa: () => { E = null; cat = null; },
+      // Cotización pedida en la dirección (#/facturacion/cotizaciones-venta/ID).
+      entrar: async () => {
+        if (!/^\d+$/.test(String(extra || ''))) return;
+        const { data } = await p.sb.from('cotizaciones_venta').select('id, localidad_id, fecha').eq('id', Number(extra)).maybeSingle(), l = data && p.ctx.localidad(data.localidad_id);
+        if (l) { pedida = data; p.ctx.sel.org = l.organizacion_id; p.ctx.sel.loc = l.id; if (data.fecha < f.desde) f.desde = data.fecha; if (data.fecha > f.hasta) f.hasta = data.fecha; }
+      },
+      entro: async () => { const c = pedida && xs.find((x) => x.id === pedida.id); if (c) await abrir(c).catch((x) => window.FIN.aviso(window.UI.traducirError(x))); },
       async cargar() { const l = p.ctx.sel.loc, [c, q] = await Promise.all([window.UI.todo(p.sb.from('cotizaciones_venta').select('*').eq('localidad_id', l).gte('fecha', f.desde).lte('fecha', f.hasta).order('fecha', { ascending: false }).order('numero', { ascending: false })), p.sb.rpc('pedidos_pendientes', { p_localidad: l })]); xs = ok(c); pend = ok(q); },
       tabs: () => (E ? [] : [tab('cotizaciones', 'Cotizaciones', 'ti-file-text'), tab('pendientes', 'Pedidos pendientes', 'ti-truck-loading')]),
       nota: () => `Del ${p.dia(f.desde)} al ${p.dia(f.hasta)}`,

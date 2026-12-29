@@ -1,0 +1,17 @@
+{
+  "name": "Canalización Clientes",
+  "short_name": "Clientes",
+  "description": "Prospectos, negociaciones y comunicación con clientes.",
+  "lang": "es",
+  "id": "./canalizacion.html",
+  "start_url": "./canalizacion.html",
+  "scope": "./canalizacion.html",
+  "display": "standalone",
+  "background_color": "#f2f5f4",
+  "theme_color": "#0f2e27",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icono-512-m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

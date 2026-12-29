@@ -191,6 +191,12 @@
         vi = vi || window.VENTA_INTELIGENTE || null; window.VENTA_INTELIGENTE = null;
         if (vi) { ctx.sel.org = vi.org; ctx.sel.loc = vi.loc; ventaVI = vi.venta_id || null; envioOrigen = vi.envio_id || null; }
       }
+      let pedida = null;
+      if (extra && /^\d+$/.test(String(extra))) {
+        pedida = (await sb.from('facturas_venta').select('*').eq('id', Number(extra)).maybeSingle()).data;
+        const l = pedida && ctx.localidad(pedida.localidad_id);
+        if (l) { ctx.sel.org = l.organizacion_id; ctx.sel.loc = l.id; }
+      }
       pintarFiltros();
       await cargarLocalidad();
       if (vi) {
@@ -202,10 +208,7 @@
         window.FIN.aviso(vi.origen === 'ENVIO' ? `Envío ${vi.envio_numero || ''} trasladado: revisa la factura y guárdala` : 'Venta trasladada desde Ventas Inteligentes: revisa la factura y guárdala');
         return;
       }
-      if (extra && /^\d+$/.test(String(extra))) {
-        const { data } = await sb.from('facturas_venta').select('*').eq('id', Number(extra)).maybeSingle();
-        if (data) return abrir(data);
-      }
+      if (pedida) return abrir(pedida);
       abrir(null);
     }
     let locCargada = null; // empresa cuyos clientes, vendedores, bodegas y catálogos están cargados
@@ -386,6 +389,7 @@
             ${campoOT(f, ed)}
             <div class="tk-marcas">${marca}${modificando ? '<span class="pc-marca pendiente"><i class="ti ti-pencil" aria-hidden="true"></i> Modificando</span>' : ''}</div>
             <div class="tk-titulo-acciones">
+              ${f && window.FIN.puedeVerModulo?.('canalizacion') ? `<a class="boton secundario-sm" href="canalizacion.html?empresa=${f.localidad_id}#/factura/${f.id}" target="_blank" rel="noopener"><i class="ti ti-filter-dollar" aria-hidden="true"></i> Canalización Clientes</a>` : ''}
               <a class="boton secundario-sm" href="#/facturacion/consulta-de-facturas"><i class="ti ti-file-search" aria-hidden="true"></i> Consulta</a>
               <button type="button" class="boton secundario-sm bca-pdf" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> Imprimir en PDF</button>
               <button type="button" class="boton cqc-excel" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Generar Excel</button>

@@ -35,10 +35,10 @@
   }
 
   window.PANTALLAS = window.PANTALLAS || {};
-  window.PANTALLAS.clientes = (cont) => pantalla(cont, false);
+  window.PANTALLAS.clientes = (cont, m, extra) => pantalla(cont, false, extra);
   // El mismo catálogo en Distribución y Rutas, solo con los clientes que tienen marcado «Aplica Ruta» (script 628).
   window.PANTALLAS['dr-clientes'] = (cont) => pantalla(cont, true);
-  function pantalla(cont, soloRuta) {
+  function pantalla(cont, soloRuta, extra) {
     const ctx = montar(cont, { titulo: soloRuta ? 'Clientes que aplican ruta' : 'Listado de clientes', icono: 'ti-users', clase: 'bk-clientes cp-lado clb-pantalla', grupo: soloRuta ? 'Distribución y Rutas · Catálogos' : 'Ventas · Catálogos' });
     const { sb } = ctx;
     const f = { estado: 'ACTIVO', tipo: '', formato: 'PDF' };
@@ -65,8 +65,19 @@
       if (soloRuta && !conRuta) { ctx.espacio.innerHTML = '<section class="panel"><p class="vacio">Falta instalar el script 628 (Aplica Ruta) en Supabase.</p></section>'; return; }
       const { data } = await sb.from('paises').select('id, nombre, iso2').eq('activo', true).order('nombre');
       paises = data || [];
+      // Cliente pedido en la dirección (#/facturacion/clientes/ID), por ejemplo desde Canalización Clientes.
+      let pedido = null;
+      if (/^\d+$/.test(String(extra || ''))) {
+        pedido = (await sb.from('clientes').select('id, localidad_id, estado').eq('id', Number(extra)).maybeSingle()).data;
+        const l = pedido && ctx.localidad(pedido.localidad_id);
+        if (l) { ctx.sel.org = l.organizacion_id; ctx.sel.loc = l.id; if (pedido.estado !== f.estado) f.estado = ''; } else pedido = null;
+      }
       pintarFiltros();
       await cargarLocalidad();
+      if (pedido) {
+        await abrir(lista.find((c) => c.id === pedido.id) || null);
+        ctx.pMae.querySelectorAll('tr[data-id]').forEach((tr) => { const es = tr.dataset.id === String(pedido.id); tr.classList.toggle('actual', es); if (es) tr.scrollIntoView({ block: 'nearest' }); });
+      }
     }
     async function cargarLocalidad() {
       const loc = ctx.sel.loc || 0;
@@ -125,6 +136,7 @@
           <header class="tk-titulo bm-titulo cpr-titulo"><span class="tk-icono clb-avatar">${esc((v.nombre || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase() || '?')}</span>
             <div class="tk-titulo-texto"><small>${c ? `Cliente ${c.codigo} · ${c.tipo_documento === 'CF' ? 'consumidor final' : `${esc(c.tipo_documento)} ${esc(c.documento)}`}` : base ? 'Nuevo cliente (duplicado)' : 'Nuevo cliente'}</small><h2>${c ? esc(c.nombre) : 'Datos del cliente'}</h2></div>
             <div class="tk-titulo-acciones">
+              ${c && !soloRuta && window.FIN.puedeVerModulo?.('canalizacion') ? `<a class="boton secundario-sm" href="canalizacion.html?empresa=${c.localidad_id}#/cliente/${c.id}" target="_blank" rel="noopener"><i class="ti ti-filter-dollar" aria-hidden="true"></i> Canalización Clientes</a>` : ''}
               ${c && ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="duplicar" title="Abre un cliente nuevo con estos mismos datos"><i class="ti ti-copy" aria-hidden="true"></i> Duplicar</button>' : ''}
               ${c && ctx.admin && !credito ? '<button type="button" class="boton secundario-sm" data-accion="credito"><i class="ti ti-credit-card" aria-hidden="true"></i> Modificar crédito</button>' : ''}
               ${nuevo ? '<button type="button" class="boton secundario-sm" data-accion="cancelar"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</button>' : ''}
