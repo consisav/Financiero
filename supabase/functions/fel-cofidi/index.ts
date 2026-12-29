@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
       let host = ""; try { host = new URL(cx.url).host; } catch { host = cx.url; }
       // COFIDI asigna un requestor a cada NIT: si con ese ya se certificó otro NIT, se dice de cuál es.
       const { data: otro } = await admin.from("sat_fel_procesos").select("nit_emisor").eq("estado", "CERTIFICADO").neq("nit_emisor", prep.nit_emisor)
-        .like("respuesta", `%<Requestor>${requestor.replace(/[%_\]/g, "")}</Requestor>%`).order("id", { ascending: false }).limit(1).maybeSingle();
+        .like("respuesta", `%<Requestor>${requestor.replace(/[^0-9A-Za-z-]/g, "")}</Requestor>%`).order("id", { ascending: false }).limit(1).maybeSingle();
       const general = nReq !== propioReq;
       const diag = `Se envió el secreto ${nReq} (termina en «${requestor.slice(-4)}», ${requestor.length} caracteres), ambiente ${cx.ambiente}, servidor ${host}, NIT emisor ${prep.nit_emisor}. `
         + (otro ? `Ese requestor es del NIT ${otro.nit_emisor}: con él ya se certificó. ` : "")
