@@ -119,7 +119,7 @@
     if (id === 'cxc-antiguedad') return ['empresa', 'fecha:Saldo al', 'cliente', 'vencimiento', 'contenido'];
     if (id === 'cxp-antiguedad') return ['empresa', 'fecha:Saldo al', 'proveedor'];
     if (/^av:/.test(id)) return ['empresa', 'desde', 'fecha:Fecha final', 'cliente', 'producto'];
-    if (/^ac:/.test(id)) return ['empresa', 'desde', 'fecha:Fecha final', 'proveedor', 'producto', 'tipoCompra'];
+    if (/^ac:/.test(id)) return ['empresa', 'desde', 'fecha:Fecha final', 'origen', 'proveedor', 'producto', 'tipoCompra'];
     if (id === 'existencias-inventario') return ['empresa', 'fecha:A la fecha', 'producto', 'ceros'];
     if (id === 'disponibilidad-bancaria') return ['empresa', 'fecha:Fecha de corte', 'cuenta', 'banco', 'nivel'];
     return ['empresa', 'desde', 'fecha:Fecha final'];
@@ -129,7 +129,7 @@
     const par = conf.parametros || {};
     const g = { ...(conf.reportes?.[id]?.param || {}) };
     delete g.desde; delete g.fecha;
-    return { loc: conf.localidad_id, desde: per.desde, fecha: per.fecha, contenido: par.contenido || 'RESUMIDO', tipoPeriodo: 'RANGO', producto: '', vendedor: '', tipoCompra: 'TODOS', tercero: '', mostrar: 'CON SALDO', ceros: false, banco: '', cuenta: '', nivel: (par.contenido || 'RESUMIDO') === 'DETALLADO' ? 'DETALLADA' : 'RESUMIDA', ...g };
+    return { loc: conf.localidad_id, desde: per.desde, fecha: per.fecha, contenido: par.contenido || 'RESUMIDO', tipoPeriodo: 'RANGO', producto: '', vendedor: '', tipoCompra: 'TODOS', origen: 'TODOS', tercero: '', mostrar: 'CON SALDO', ceros: false, banco: '', cuenta: '', nivel: (par.contenido || 'RESUMIDO') === 'DETALLADO' ? 'DETALLADA' : 'RESUMIDA', ...g };
   }
 
   // Catálogos de una empresa para llenar los parámetros (se leen una vez por empresa).
@@ -206,6 +206,7 @@
           if (c === 'vencimiento') return `<label class="campo"><span>Período de vencimiento</span>${sel('vencimiento', [['TODOS', 'Todos'], ['VENCIDO', 'Todo lo vencido'], ['VIGENTE', 'Vigente (sin mora)'], ['B30', '1 - 30 días'], ['B60', '31 - 60 días'], ['B90', '61 - 90 días'], ['B91', '91 o más días']], p.vencimiento || 'TODOS', r.id)}</label>`;
           if (c === 'contenido') return `<label class="campo"><span>Contenido</span>${sel('contenido', [['RESUMIDO', 'Resumido'], ['DETALLADO', 'Detallado']], p.contenido, r.id)}</label>`;
           if (c === 'tipoCompra') return `<label class="campo"><span>Tipo de compra</span>${sel('tipoCompra', window.ORIGEN_COMPRA.OPCIONES, p.tipoCompra || 'TODOS', r.id)}</label>`;
+          if (c === 'origen') return `<label class="campo"><span>Proveedores</span>${sel('origen', window.ANALISIS_COMPRAS.ORIGENES, p.origen || 'TODOS', r.id)}</label>`;
           if (c === 'nivel') return `<label class="campo"><span>Nivel</span>${sel('nivel', [['RESUMIDA', 'Resumida'], ['DETALLADA', 'Detallada'], ['TOTAL', 'Total']], p.nivel, r.id)}</label>`;
           if (c === 'vendedor') return `<label class="campo rg-p-ancho"><span>Nombre del vendedor</span>${sel('vendedor', [['', 'Todos los vendedores'], ...vends.map((v) => [v.id, `${v.nombre}${v.codigo != null ? ` — ${v.codigo}` : ''}${v.activo === false ? ' (inactivo)' : ''}`])], p.vendedor, r.id)}</label>`;
           // La cuenta bancaria de la empresa primero; el banco sale de la cuenta elegida (o se elige si son todas).
@@ -539,6 +540,8 @@
           p.vendedor = await preguntar('¿Nombre del vendedor? Diga «todos» o el nombre.', (t) => (/\btodos?\b/.test(norm(t)) ? '' : (mejor(t, ls, (v) => v.nombre, 0.5)?.id ?? undefined)), ['Todos', ...ls.slice(0, 6).map((v) => v.nombre)]);
         } else if (c === 'tipoCompra') {
           p.tipoCompra = await preguntar('¿Todos los tipos de compra, compras locales o importaciones?', (t) => { const s = norm(t); return /import/.test(s) ? 'IMPORTACION' : /local/.test(s) ? 'LOCAL' : /tod[oa]s?/.test(s) ? 'TODOS' : undefined; }, ['Todos', 'Compras locales', 'Importaciones']);
+        } else if (c === 'origen') {
+          p.origen = await preguntar('¿Todos los proveedores, los locales o los del exterior?', (t) => { const s = norm(t); return /exterior|internacional|extranjer/.test(s) ? 'EXTERIOR' : /local|nacional/.test(s) ? 'LOCAL' : /tod[oa]s?|total/.test(s) ? 'TODOS' : undefined; }, ['Total', 'Locales', 'Del exterior']);
         } else if (c === 'mostrar') {
           p.mostrar = await preguntar('¿Qué desea mostrar: con saldo, con movimiento, vencidos o todos?', (t) => { const s = norm(t); return /vencid/.test(s) ? 'VENCIDOS' : /movimiento/.test(s) ? 'CON MOVIMIENTO' : /saldo/.test(s) ? 'CON SALDO' : /todos/.test(s) ? 'TODOS' : undefined; }, ['Con saldo', 'Con movimiento', 'Vencidos', 'Todos']);
         } else if (c === 'contenido') {

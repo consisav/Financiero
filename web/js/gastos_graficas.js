@@ -23,7 +23,7 @@
     const ks = [...m.keys()].sort().slice(-12); if (!ks.length) return '';
     return Z().columnas(titulo, ks.map((c) => `${M3[Number(c.slice(5)) - 1]} ${c.slice(2, 4)}`), [{ nombre: 'Gastos', color: color || C().NARANJA, valores: ks.map((c) => m.get(c)) }], m2);
   }
-  const dos = (titulo, xs, [n1, v1], [n2, v2], e, max = 8) => (xs.length ? Z().columnas(titulo, xs.slice(0, max).map((x) => String(e(x)).slice(0, max > 5 ? 14 : 22)), [{ nombre: n1, color: C().AZUL, valores: xs.slice(0, max).map(v1) }, { nombre: n2, color: C().NARANJA, valores: xs.slice(0, max).map(v2) }], m2) : '');
+  const dos = (titulo, xs, [n1, v1], [n2, v2], e, max = 8) => (xs.length ? Z().columnas(titulo, xs.slice(0, max).map((x) => String(e(x)).slice(0, Math.min(max, xs.length) > 5 ? 14 : 24)), [{ nombre: n1, color: C().AZUL, valores: xs.slice(0, max).map(v1) }, { nombre: n2, color: C().NARANJA, valores: xs.slice(0, max).map(v2) }], m2) : '');
 
   // ---------- Filas de la tabla que está en la pantalla ----------
   const plano = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
@@ -89,9 +89,12 @@
       const xs = tabla(caja, 'Documento', 'Proveedor', 'Valor Q', 'Gastos Q'); if (!xs) return null;
       return [dos('Valor y gastos por compra (Q)', [...xs].sort((a, b) => b.v(2) - a.v(2)), ['Valor', (x) => x.v(2)], ['Gastos', (x) => x.v(3)], (x) => x.t(0)), barras('Gastos por compra (Q)', agrupar(xs, (x) => x.t(0), (x) => x.v(3)), C().NARANJA), barras('Gastos por proveedor (Q)', agrupar(xs, (x) => x.t(1), (x) => x.v(3)), C().VERDE)];
     } },
-    'af-depreciacion': { nota: 'Depreciación de los activos del mes elegido.', falta: 'Abre la paleta «Activos» en Registros para ver sus gráficas.', f: (caja) => {
-      const xs = tabla(caja, 'Activo', 'Tipo', 'Contable', 'Fiscal'); if (!xs) return null; const tp = agrupar(xs, (x) => legible(x.t(1)), (x) => x.v(2)), fi = new Map(agrupar(xs, (x) => legible(x.t(1)), (x) => x.v(3)));
-      return [barras('Gasto por depreciación, por tipo de activo (Q)', tp), dos('Contable y fiscal por tipo (Q)', tp, ['Contable', (x) => x[1]], ['Fiscal', (x) => fi.get(x[0]) || 0], (x) => x[0]), barras('Activos con mayor depreciación (Q)', agrupar(xs, (x) => x.t(0), (x) => x.v(2)), C().NARANJA)];
+    'af-depreciacion': { falta: 'Elige la empresa para ver sus gráficas.', f: async (caja) => {
+      const d = await caja.closest('.gg-pantalla')._depreciacion?.(); if (!d) return null; const rs = [...d.rubros].sort((a, b) => b.c - a.c), vs = [...d.rubros].sort((a, b) => (b.acum + b.libros) - (a.acum + a.libros)), ms = d.meses;
+      const gs = [ms.length ? Z().columnas('Depreciación por mes (Q)', ms.map((x) => `${x.k.slice(0, 3)} ${x.k.slice(-2)}`), [{ nombre: 'Contable', color: C().AZUL, valores: ms.map((x) => x.c) }, { nombre: 'Fiscal', color: C().NARANJA, valores: ms.map((x) => x.f) }], m2) : '',
+        dos('Contable y fiscal por tipo de activo (Q)', rs, ['Contable', (x) => x.c], ['Fiscal', (x) => x.f], (x) => legible(x.t)), dos('Depreciación acumulada y valor en libros (Q)', vs, ['Acumulada', (x) => x.acum], ['En libros', (x) => x.libros], (x) => legible(x.t)),
+        d.activos.length ? barras('Activos con mayor depreciación (Q)', agrupar(d.activos, (x) => `${x.cod} ${legible(x.t)}`.trim(), (x) => x.c), C().VERDE) : ''];
+      return Object.assign(gs, { nota: `${d.mes} · ${d.aplicada ? 'depreciación aplicada' : 'depreciación calculada, sin aplicar'} · todos los activos de la empresa` });
     } },
     'cre-recibos-egreso': { nota: 'Recibos de la lista, sin los anulados.', f: (caja) => {
       const xs = ([...caja.querySelectorAll('.cre-tabla')].find((t) => t._p?.filas)?._p.filas || []).filter((x) => x.estado !== 'ANULADO'), v = (x) => x.valor;
@@ -123,7 +126,7 @@
     try { gs = await g.f(esp); } catch (e) { mal = e.message || 'No se pudieron leer los datos.'; }
     if (b._t !== turno || !b.isConnected) return;
     const hay = (gs || []).filter(Boolean);
-    b.innerHTML = hay.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas <small>${esc(g.nota)}</small></h3>${hay.join('')}</section>`
+    b.innerHTML = hay.length ? `<section class="pr-graficas"><h3><i class="ti ti-chart-bar" aria-hidden="true"></i> Gráficas <small>${esc(gs.nota || g.nota)}</small></h3>${hay.join('')}</section>`
       : `<p class="vacio">${esc(mal || (gs === null && g.falta) || 'Sin gastos para graficar con estos filtros.')}</p>`;
     medir(b);
   }

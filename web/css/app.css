@@ -12509,3 +12509,39 @@ button.gn-r { cursor: pointer; } button.gn-r:hover { background: var(--fondo); }
 .ic-emps { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 2px 14px; padding: 6px 12px 10px 36px; border-top: 1px solid var(--borde); } .ic-emps label { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.3; padding: 3px 0; cursor: pointer; } .ic-emps span { overflow-wrap: anywhere; }
 .ic-pie { flex-wrap: wrap; align-items: center; gap: 8px; } .ic-guardar { display: flex; gap: 6px; margin-right: auto; } .ic-guardar input { width: 200px; height: 32px; padding: 4px 10px; } .ic-n { font-size: 12.5px; }
 @media (max-width: 900px) { .ic-tablero { display: flex; flex-direction: column; flex: none; } .ic-orgs { grid-template-columns: minmax(0, 1fr); } .ic-emps { grid-template-columns: minmax(0, 1fr); padding-left: 14px; } .ic-guardar { width: 100%; } .ic-guardar input { flex: 1; width: auto; min-width: 0; } .av-tw.av-larga { max-height: 70vh; } }
+
+/* Facturas de venta: la descripción crece con su texto y, si la pantalla lo permite, todos los campos quedan a la vista arriba de las líneas. */
+body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizing: content; height: auto; resize: none; overflow-wrap: anywhere; }
+.vfa .vf-lineas .vf-c-fecha { width: 142px; }
+.ac-modos { flex: none !important; border: 1px solid var(--borde); margin-left: auto; }
+.ac-modos button.activa { background: var(--acento) !important; color: #fff !important; }
+@media (min-width: 1500px) and (min-height: 780px) {
+  .vf-form.vf-b .vfa.vfb2 { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .vf-form.vf-b .vfb2 > .vfp { display: grid; grid-template-columns: 264px minmax(0, 1.65fr) minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; overflow: visible; }
+  .vf-b .vfp > .vfp-resumen { grid-area: 1 / 1; } .vf-b .vfp > [data-pal=CONTROL] { grid-area: 2 / 1; }
+  .vf-b .vfp > :is([data-pal=CLIENTE], [data-pal=FEL], [data-pal=VENTA], [data-pal=IMP]) { grid-row: 1 / 3; }
+  .vf-b .vfp > .vfp-pal { background: var(--superficie, #fff); border-color: var(--borde); }
+  .vf-b .vfp-cab { pointer-events: none; padding: 5px 10px 2px; min-height: 26px; } .vf-b .vfp-cab > :is(small, .vfp-flecha) { display: none; } .vf-b .vfp-cab > .fel-marca { margin-left: auto; }
+  #vista .vf-b.vf-form .vfp .vfp-pal > .vfp-cuerpo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px 8px; align-items: end; padding: 0 10px 7px; overflow: visible; }
+  #vista .vf-b.vf-form .vfp .vfp-pal > .vfp-cuerpo > :is(.dpb-g, .vfb-g, .fel-g5, .vf-checks) > * { grid-column: span 6 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=consumidor_final], [name=lab_fab]) { grid-column: span 2 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=cliente_codigo], [name=nit], [name=telefono], [name=nit_externo], [name=generico]) { grid-column: span 3 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=contacto], [name=correo], [name=pct_retencion_iva], [name=monto_retencion_isr], [name=tipo_cambio]) { grid-column: span 4 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=tipo_dte], [name=dias_credito], [name=unificar_productos], [name=exento_iva]) { grid-column: span 5 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=tipo_factura], [name=forma_pago], [name=modo_entrega], [name=agente_retenedor]) { grid-column: span 7 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=moneda_id]) { grid-column: span 8 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=nombre]) { grid-column: span 9 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=direccion], [name=direccion_envio], [name=tipo_documento], [name=vendedor_id], [name=incoterm]) { grid-column: span 12 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([data-calc=retiva]) { grid-column: span 4 !important; }
+  #vista .vf-b .vfp-cuerpo :is(.pc-check, .vf-chk) { white-space: nowrap; }
+  #vista .vf-b .fel-banda input[name=autorizacion] { font-size: 11px !important; letter-spacing: 0; padding-inline: 2px !important; }
+  .vf-b .vfp-control { font-size: 11.5px; gap: 2px 8px; } .vf-b .vfp-control b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; font-size: 11px; } .vf-b .vfp-control span:nth-child(6) { display: none; }
+  .vfa .vf-lineas .vf-c-prod { width: 92px; } .vfa .vf-lineas .vf-c-num { width: 104px; } .vfa .vf-lineas thead th.vf-c-num:nth-child(5) { width: 92px; } .vfa .vf-lineas .vf-c-tipo { width: 104px; }
+}
+@media (max-width: 1100px) { .vf-b .vfa .vf-lineas { min-width: 1160px; } }
+@media (min-width: 1500px) and (min-height: 780px) {
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=fecha_cobro]) { grid-column: span 7 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=contrasena]) { grid-column: span 5 !important; }
+  #vista .vf-b.vf-form .vfp .vfp-pal.vfp-pal .vfp-cuerpo > * > :has([name=exento_iva], [name=agente_retenedor]) { grid-column: span 6 !important; white-space: normal; line-height: 1.1; }
+}
+@media (max-width: 900px) { .av-tabs:has(.ac-modos) { flex-wrap: wrap; } .av-tabs:has(.ac-modos) .rp-pestanas { flex: 1 1 100% !important; margin: 0; } .av-tabs .ac-modos button { flex: 1; justify-content: center; } }

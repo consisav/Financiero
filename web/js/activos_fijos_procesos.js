@@ -36,17 +36,25 @@
   window.PANTALLAS['af-depreciacion'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Depreciación mensual', icono: 'ti-calendar-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep af-proc', grupo: 'Activos fijos · Procesos' });
     const { sb } = ctx;
-    let B = null, C = null, f = null, vista = 'RESUMEN', R = null, conta = 'INTEGRADA', turno = 0;
+    let B = null, C = null, f = null, vista = 'RESUMEN', R = null, conta = 'INTEGRADA', turno = 0, leyendo = 0;
     const S = { tab: 'ACTIVOS', tipo: null, act: null, cta: '', ficha: 'DATOS', pag: {} };   // lo elegido en cada paleta
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
-      if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-dollar'); return; }
-      try { [B, C] = await Promise.all([base(ctx), cuentas(ctx)]); } catch (e) { return falta(ctx, e); }
+      R = null; if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-calendar-dollar'); return; }
+      leyendo++; try { [B, C] = await Promise.all([base(ctx), cuentas(ctx)]); } catch (e) { return falta(ctx, e); } finally { leyendo--; }
       if (!f) { const u = ultimaK(B), k = u >= 0 ? u + 1 : kFecha(fmt.hoy()) - 1; f = deK(k); }
       ctx.filtros(`${selAnioMes(B, f)}<label class="campo"><span>PDF y Excel</span><select name="vista">${opt([{ v: 'RESUMEN', t: 'RESUMEN POR TIPO' }, { v: 'DETALLE', t: 'DETALLE POR ACTIVO' }], vista, 'v', (x) => x.t, null)}</select></label>`, `<span data-acc></span>${botonesExp}`);
       await calcular();
     }
-    async function calcular() {
+    async function calcular() { leyendo++; try { await calcularMes(); } finally { leyendo--; } }
+    // Para la paleta «Gráficas» (gastos_graficas.js): todos los activos del mes elegido y los últimos 12 meses, no solo lo que se ve en la tabla.
+    cont._depreciacion = async () => {
+      for (let i = 0; i < 300 && (leyendo || (!R && ctx.sel.loc && i < 20)); i++) await new Promise((ok) => setTimeout(ok, 100));
+      if (!R) return null; const ms = new Map(), pon = (k, c, fi) => { if (k <= R.k && k > R.k - 12) { const x = ms.get(k) || { c: 0, f: 0 }; x.c += c; x.f += fi; ms.set(k, x); } };
+      B.L.forEach((ls) => ls.forEach((l) => pon(l.k, num(l.c), num(l.f)))); if (!R.dep) pon(R.k, R.totC, R.totF);
+      return { mes: nomK(R.k), aplicada: !!R.dep, meses: [...ms].sort((a, b) => a[0] - b[0]).map(([k, x]) => ({ k: nomK(k), c: r2(x.c), f: r2(x.f) })), rubros: porRubro().map((x) => ({ t: x.t.nombre, c: x.c, f: x.f, acum: x.acum, libros: x.libros })), activos: R.filas.map((r) => ({ cod: r.a.codigo || '', t: r.a.descripcion || '', c: r.c })) };
+    };
+    async function calcularMes() {
       const mio = ++turno, k = mk(f.anio, f.mes), dep = aplicadaK(B, k);
       let filas = [], P = null;
       if (dep) {

@@ -118,7 +118,7 @@
       if (!listo) return; const pags = conserva ? Object.fromEntries(Object.entries(TT).map(([k, t]) => [k, t.pag])) : {}; TT = {}; GR = [];
       const tabs = (typeof d.tabs === 'function' ? d.tabs() : d.tabs) || []; if (tabs.length && !tabs.some((t) => t.id === p.f.tab)) p.f.tab = tabs[0].id;
       const ks = (d.kpis?.() || []).map(([i, t, v, s, det]) => `<div class="av-k"${D.attr(det)}><i class="ti ${i}" aria-hidden="true"></i><span><small>${esc(t)}</small><b>${esc(String(v))}</b><em>${esc(s || '')}</em></span></div>`).join('');
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form gn-form av-form">${ks ? `<div class="av-ks">${ks}</div>` : ''}${tabs.length ? `<div class="av-tabs">${pestanas(tabs, p.f.tab)}<span class="gn-nota">${esc(d.nota?.() || '')}</span></div>` : ''}<div class="gn-vista" data-tab="${p.f.tab}">${d.vista(p.f.tab)}</div></div>`;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form gn-form av-form">${ks ? `<div class="av-ks">${ks}</div>` : ''}${tabs.length ? `<div class="av-tabs">${pestanas(tabs, p.f.tab)}${d.modos?.() || ''}<span class="gn-nota">${esc(d.nota?.() || '')}</span></div>` : ''}<div class="gn-vista" data-tab="${p.f.tab}">${d.vista(p.f.tab)}</div></div>`;
       Object.entries(pags).forEach(([k, pag]) => { if (d.tablas[k]) TT[k] = { ...d.tablas[k](), pag, cortes: null }; });
       window.CUENTAS_XLSX.ajustarAlto(cont); dibujar(); ctx.pDet.querySelectorAll('[data-t]').forEach((e) => { const k = e.dataset.t, pag = pags[k]; if (TT[k]) TT[k].pag = 0; pintarTabla(k); if (pag && TT[k].cortes.length > 1) { TT[k].pag = Math.min(pag, TT[k].cortes.length - 1); pintarTabla(k); } }); d.despues?.();
     };
