@@ -17,7 +17,7 @@
     return `<div class="kpis">${[['Canales libres', `${lib} de ${n}`], ['Hablando', oc], ['Timbrando o en cola', d.canales.length - oc], ['Contestadas hoy', h.contestadas, h.contestadas ? `Promedio ${Math.floor(h.segundos / 60)} min ${h.segundos % 60} s` : ''], ['Sin contestar hoy', h.perdidas], ['Sin líneas hoy', h.sin_canal]].map(([t, v, s]) => `<div class="kpi"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>
       ${lib ? '' : `<p class="panel lleno" role="status">${icono('alert-triangle')} Todas las líneas están ocupadas. Quien llame ahora oirá el tono de ocupado y podrá pedir que le devuelvan la llamada.</p>`}
       <div class="tel-dos"><section class="panel"><h2>Enlace de ${n} canales ${admin() ? (d.canales.some((c) => c.tipo === 'SIMULADA') ? boton('cen-sim', 'player-stop', 'Quitar la prueba', { n: 0 }, 'chico') : boton('cen-sim', 'flask', 'Prueba de carga', { n: 30 }, 'chico')) : ''}</h2><div class="ranuras">${Array.from({ length: n }, (_, i) => ranura(i + 1, d.canales.find((c) => c.canal === i + 1))).join('')}</div></section>
-      <section class="panel"><h2>Extensiones</h2><div class="tel-ext">${d.personas.map((p) => `<div><b>${p.numero}</b><span>${esc(p.nombre)}${p.cola ? '<small>Atiende la web</small>' : ''}</span><em class="et ${EST[p.estado][0]}">${EST[p.estado][1]}</em>${mia() && p.id !== T.yo && p.estado === 'LIBRE' && !T.act ? `<button type="button" class="b chico icono" data-a="tel-llamar" data-n="${p.numero}" aria-label="Llamar a ${esc(p.nombre)}">${icono('phone')}</button>` : ''}${admin() ? `<button type="button" class="b chico icono" data-a="cen-num" data-id="${p.id}" aria-label="Cambiar la extensión de ${esc(p.nombre)}">${icono('pencil')}</button>` : ''}</div>`).join('') || '<p class="suave">Cada persona recibe su extensión la primera vez que conecta su teléfono.</p>'}</div></section></div>`;
+      <section class="panel"><h2>Extensiones ${admin() ? boton('cen-asignar', 'users', 'Asignar extensiones', {}, 'chico') : ''}</h2><div class="tel-ext">${d.personas.map((p) => `<div><b>${p.numero}</b><span>${esc(p.nombre)}${p.cola ? '<small>Atiende la web</small>' : ''}</span><em class="et ${EST[p.estado][0]}">${EST[p.estado][1]}</em>${mia() && p.id !== T.yo && p.estado === 'LIBRE' && !T.act ? `<button type="button" class="b chico icono" data-a="tel-llamar" data-n="${p.numero}" aria-label="Llamar a ${esc(p.nombre)}">${icono('phone')}</button>` : ''}${admin() ? `<button type="button" class="b chico icono" data-a="cen-num" data-id="${p.id}" aria-label="Cambiar la extensión de ${esc(p.nombre)}">${icono('pencil')}</button>` : ''}</div>`).join('') || '<p class="suave">Todavía no hay extensiones. Un administrador las asigna, o cada persona recibe la suya al conectar su teléfono.</p>'}</div></section></div>`;
   }
   const poner = () => { const z = $('central'), h = htmlTablero(), f = JSON.stringify(tabl) + mia() + !!T.act; if (z && f !== firma) { firma = f; z.innerHTML = h; } };
   async function refrescar() { if (pidiendo || tab !== 'tablero' || !$('central')) return; pidiendo = true; const loc = S.loc; try { const d = await rpc('can_tel_tablero', { p_loc: loc }); if (aqui(loc) && tab === 'tablero') { tabl = d; poner(); } } catch (e) { console.error(e); } finally { pidiendo = false; } }
@@ -59,10 +59,27 @@
       }
     });
   }
+  // Reparte los números entre las personas de la empresa. Vacío: sin extensión.
+  function asignar() {
+    const gente = [...S.responsables.map((r) => ({ id: r.id, nombre: r.nombre })), ...tabl.personas.filter((p) => !S.responsables.some((r) => r.id === p.id))], num = (id) => tabl.personas.find((p) => p.id === id)?.numero || '';
+    formulario({
+      titulo: 'Asignar extensiones', campos: [],
+      extra: `<p class="suave">Escribe un número de 100 a 9999 junto a cada persona. Vacío: sin extensión.</p><div class="tel-asig">${gente.map((g) => `<label><span>${esc(g.nombre)}${g.id === S.perfil.id ? ' <small>Tú</small>' : ''}</span><input data-ext="${g.id}" data-antes="${num(g.id)}" inputmode="numeric" maxlength="4" placeholder="Sin extensión" value="${num(g.id)}"></label>`).join('')}</div><button type="button" class="b chico" id="tel-num">${icono('list-numbers')} Numerar a quienes faltan</button><p class="suave">Para llamarse, cada persona entra con su propio usuario, elige esta misma empresa y pulsa «Conectar mi teléfono».</p>`,
+      alAbrir: (f) => {
+        const xs = [...f.querySelectorAll('[data-ext]')]; f.querySelector('.tel-asig').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, ''); };
+        f.querySelector('#tel-num').onclick = () => { const usa = new Set(xs.map((x) => Number(x.value))); let n = 101; xs.filter((x) => !x.value).forEach((x) => { while (usa.has(n)) n += 1; usa.add(n); x.value = n; }); };
+      },
+      guardar: async (v, f) => {
+        const xs = [...f.querySelectorAll('[data-ext]')].filter((x) => x.value !== x.dataset.antes); if (T.on && T.loc === S.loc && xs.some((x) => x.dataset.ext === T.yo && !x.value)) throw new Error('Desconecta tu teléfono antes de quitarte la extensión.');
+        if (xs.length) await rpc('can_tel_asignar', { p_loc: S.loc, p: xs.map((x) => ({ perfil: x.dataset.ext, numero: x.value ? Number(x.value) : null })) });
+        const yo = xs.find((x) => x.dataset.ext === T.yo); if (yo?.value && mia()) T.ext.numero = Number(yo.value); aviso(xs.length ? 'Extensiones asignadas' : 'No hubo cambios'); T.pintar(); C.rutear();
+      }
+    });
+  }
   C.PANT.central = pantCentral; const limpiar = C.limpiar; C.limpiar = () => { limpiar?.(); tabl = null; cen = null; };
   Object.assign(C.FILTRO, { 'cen-dias': (v) => { H.dias = Number(v); }, 'cen-res': (v) => { H.res = v; } });
   Object.assign(C.ACC, {
-    'cen-tab': (d) => { tab = d.t; C.rutear(); }, 'cen-ajustes': ajustes, 'cen-enlace': () => intentar(() => C.copiar(enlaceWeb(cen))), 'cen-codigo': () => intentar(() => C.copiar(`<script src="${new URL('js/canalizacion_chat.js', location.href).href}" data-llamar="${cen.token}" async></${'script'}>`, 'Código copiado: pégalo antes de </body> en tu sitio')),
+    'cen-tab': (d) => { tab = d.t; C.rutear(); }, 'cen-ajustes': ajustes, 'cen-asignar': asignar, 'cen-enlace': () => intentar(() => C.copiar(enlaceWeb(cen))), 'cen-codigo': () => intentar(() => C.copiar(`<script src="${new URL('js/canalizacion_chat.js', location.href).href}" data-llamar="${cen.token}" async></${'script'}>`, 'Código copiado: pégalo antes de </body> en tu sitio')),
     'cen-sim': (d) => intentar(async () => { const n = await rpc('can_tel_simular', { p_loc: S.loc, p_cantidad: Number(d.n) }); aviso(Number(d.n) ? `Se ocuparon ${n} canales durante un minuto` : 'Prueba terminada'); refrescar(); }),
     'cen-num': (d) => { const p = tabl.personas.find((x) => x.id === d.id); if (p) formulario({ titulo: `Extensión de ${p.nombre}`, campos: [{ n: 'n', t: 'Número (100 a 9999)', tipo: 'numero', paso: 1, v: p.numero, req: true }], guardar: async (v) => { await rpc('can_tel_numero', { p_loc: S.loc, p_perfil: p.id, p_numero: Math.round(v.n) }); if (p.id === T.yo && mia()) T.ext.numero = Math.round(v.n); aviso('Extensión cambiada'); T.pintar(); C.rutear(); } }); }
   });

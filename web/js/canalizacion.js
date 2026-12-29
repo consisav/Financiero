@@ -33,7 +33,7 @@
   let tAviso; const aviso = (t) => { const a = $('aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 3800); };
   const texto = (e) => {
     const m = e?.message || String(e);
-    if (/can_\w+/.test(m) && /does not exist|schema cache/.test(m)) return 'Falta instalar los scripts 717 a 720 en Supabase.';
+    if (/can_\w+/.test(m) && /does not exist|schema cache/.test(m)) return 'Falta instalar los scripts 717 a 721 en Supabase.';
     if (/row-level security|permission denied/.test(m)) return 'Tu rol no permite hacer este cambio.';
     if (/Failed to fetch|NetworkError/.test(m)) return 'No hay conexión. Intenta de nuevo.';
     if (/enlace_check/.test(m)) return 'El enlace debe empezar con https://';
