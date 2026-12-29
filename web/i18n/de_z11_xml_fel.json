@@ -1,0 +1,13 @@
+{
+ "Archivo XML para COFIDI": "XML-Datei für COFIDI",
+ "Generar XML": "XML erzeugen",
+ "El XML que se enviaría ahora, con los datos actuales": "Das XML, das jetzt mit den aktuellen Daten gesendet würde",
+ "El último XML que se envió a COFIDI, sin cambios": "Das zuletzt an COFIDI gesendete XML, unverändert",
+ "El XML que devolvió COFIDI": "Das von COFIDI zurückgegebene XML",
+ "Registra primero el documento": "Zuerst das Dokument erfassen",
+ "COFIDI no ha devuelto el XML certificado de este documento.": "COFIDI hat das zertifizierte XML dieses Dokuments nicht zurückgegeben.",
+ "Este documento todavía no se ha enviado a COFIDI.": "Dieses Dokument wurde noch nicht an COFIDI gesendet.",
+ "Archivo generado: {*}": "Datei erzeugt: {*}",
+ "No se generó el XML: {*}": "Das XML wurde nicht erzeugt: {*}",
+ "Se generó {*}, pero el documento tiene pendientes: {*}": "{*} wurde erzeugt, aber das Dokument hat offene Punkte: {*}"
+}

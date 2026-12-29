@@ -1,0 +1,13 @@
+{
+ "Archivo XML para COFIDI": "XML file for COFIDI",
+ "Generar XML": "Generate XML",
+ "El XML que se enviaría ahora, con los datos actuales": "The XML that would be sent now, with the current data",
+ "El último XML que se envió a COFIDI, sin cambios": "The last XML sent to COFIDI, unchanged",
+ "El XML que devolvió COFIDI": "The XML returned by COFIDI",
+ "Registra primero el documento": "Save the document first",
+ "COFIDI no ha devuelto el XML certificado de este documento.": "COFIDI has not returned the certified XML of this document.",
+ "Este documento todavía no se ha enviado a COFIDI.": "This document has not been sent to COFIDI yet.",
+ "Archivo generado: {*}": "File generated: {*}",
+ "No se generó el XML: {*}": "The XML was not generated: {*}",
+ "Se generó {*}, pero el documento tiene pendientes: {*}": "{*} was generated, but the document has pending issues: {*}"
+}

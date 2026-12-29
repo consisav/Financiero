@@ -28,5 +28,30 @@
     return invocar(sb, { origen, id, proceso, motivo });
   }
 
-  window.FEL_COFIDI = { enviar };
+  // ---------- Archivo XML del documento ----------
+  // ACTUAL: el que se enviaría ahora · ENVIADO: el último que recibió COFIDI, tal como salió · CERTIFICADO: el que devolvió.
+  const texto = (x) => { const t = String(x || '').trim(); if (!t || t.startsWith('<')) return t; try { return new TextDecoder().decode(Uint8Array.from(atob(t), (c) => c.charCodeAt(0))); } catch (_) { return t; } };
+  async function xml(sb, { origen, id, cual = 'ACTUAL' }) {
+    if (cual === 'ACTUAL') {
+      const { data, error } = await sb.rpc('sat_fel_xml_dte', { p_origen: origen, p_id: id });
+      if (error) throw new Error(error.message);
+      return { xml: data.xml, nombre: `${data.tipo_dte}_${data.no_interno}`, errores: data.errores || [] };
+    }
+    const cert = cual === 'CERTIFICADO', campo = cert ? 'xml_certificado' : 'xml_dte';
+    const { data, error } = await sb.from('sat_fel_procesos').select(`id, tipo_dte, no_interno, estado, ${campo}`).eq(origen === 'NOTA' ? 'nota_venta_id' : 'factura_venta_id', id).eq('proceso', 'CERTIFICAR').not(campo, 'is', null).order('id', { ascending: false }).limit(1).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error(cert ? 'COFIDI no ha devuelto el XML certificado de este documento.' : 'Este documento todavía no se ha enviado a COFIDI.');
+    return { xml: texto(data[campo]), nombre: `${data.tipo_dte}_${data.no_interno}_${cert ? 'certificado' : `enviado_${data.id}`}`, errores: [] };
+  }
+  async function descargarXml(sb, op) {
+    try {
+      const r = await xml(sb, op), a = document.createElement('a'), nombre = `${r.nombre.replace(/[^\w.-]+/g, '-')}.xml`;
+      a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/xml' })); a.download = nombre; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if (r.errores.length) alert(`Se generó ${nombre}, pero el documento tiene pendientes: ${r.errores.join(' ')}`); else window.FIN.aviso(`Archivo generado: ${nombre}`);
+    } catch (e) { alert(`No se generó el XML: ${e.message}`); }
+  }
+  const botonesXml = (hay, certificado) => `<div class="vf-pr-notas"><span>Archivo XML para COFIDI</span>${[['ACTUAL', 'Generar XML', 'ti-file-code', 'El XML que se enviaría ahora, con los datos actuales'], ['ENVIADO', 'Enviado', 'ti-file-upload', 'El último XML que se envió a COFIDI, sin cambios'], ...(certificado ? [['CERTIFICADO', 'Certificado', 'ti-file-certificate', 'El XML que devolvió COFIDI']] : [])].map(([k, t, i, n]) => `<button type="button" class="boton secundario-sm" data-accion="xml-fel" data-xml="${k}" ${hay ? `title="${n}"` : 'disabled title="Registra primero el documento"'}><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>`;
+
+  window.FEL_COFIDI = { enviar, xml, descargarXml, botonesXml };
 })();

@@ -611,6 +611,7 @@
           <button type="button" class="boton secundario-sm" data-accion="pdf" ${nf}><i class="ti ti-printer" aria-hidden="true"></i> Imprimir factura</button>
           <button type="button" class="boton secundario-sm rp-peligro" data-accion="anular" ${puede ? '' : des(motivoAnul || 'No se puede anular')}><i class="ti ti-ban" aria-hidden="true"></i> Anular factura</button>
           <button type="button" class="boton secundario-sm" data-accion="validar" ${nf}><i class="ti ti-checklist" aria-hidden="true"></i> Validar factura</button>
+          ${window.FEL_COFIDI.botonesXml(!!f, certificada())}
           ${f && f.estado === 'FACTURADA' ? `<div class="vf-pr-notas"><span>Emitir nota</span>${[['notas-de-credito-electronicas', 'Crédito', 'ti-file-minus'], ['notas-de-debito-electronicas', 'Débito', 'ti-file-plus'], ['notas-de-abono-electronicas', 'Abono', 'ti-file-dollar']].map(([r, t, i]) => `<a class="boton secundario-sm" href="#/facturacion/${r}/factura-${f.id}" title="Nota de ${t.toLowerCase()} con esta factura de referencia"><i class="ti ${i}" aria-hidden="true"></i> ${t}</a>`).join('')}</div>` : ''}
           ${f?.estado === 'ANULADA' && f.motivo_anulacion ? `<p class="cc-ingreso">Anulada: ${esc(f.motivo_anulacion)}</p>` : ''}
         </section>
@@ -1014,6 +1015,7 @@
         return null;
       }
       if (a === 'certificar') return certificar();
+      if (a === 'xml-fel') return actual && window.FEL_COFIDI.descargarXml(sb, { origen: 'FACTURA', id: actual.id, cual: e.target.closest('[data-xml]').dataset.xml });
       if (a === 'pdf') return pdf();
       if (a === 'validar') return validar();
       if (a === 'rep-salida') return repSalida();

@@ -322,6 +322,7 @@
           <button type="button" class="boton secundario-sm" data-accion="pdf" ${nf}><i class="ti ti-printer" aria-hidden="true"></i> Imprimir nota</button>
           <a class="boton secundario-sm rp-peligro ${puede ? '' : 'deshabilitado'}" ${puede ? `href="#/facturacion/anulacion-de-documentos-dte/nota-${n.id}"` : 'aria-disabled="true"'}><i class="ti ti-ban" aria-hidden="true"></i> Anular nota</a>
           <button type="button" class="boton secundario-sm" data-accion="validar" ${nf}><i class="ti ti-checklist" aria-hidden="true"></i> Validar nota</button>
+          ${window.FEL_COFIDI.botonesXml(!!n, !!n?.autorizacion)}
         </section>
         <section class="vf-pr-col">
           <h3 class="ta-col-titulo"><i class="ti ti-file-invoice" aria-hidden="true"></i> Factura de referencia</h3>
@@ -562,6 +563,7 @@
       if (a === 'validar') return validar();
       if (a === 'pdf') return pdf();
       if (a === 'certificar') return certificar();
+      if (a === 'xml-fel') return actual && window.FEL_COFIDI.descargarXml(sb, { origen: 'NOTA', id: actual.id, cual: e.target.closest('[data-xml]').dataset.xml });
       if (a === 'lista-consultar') { listaTexto = ctx.pDet.querySelector('[name=lista_texto]')?.value || ''; listado = null; pintar(); await cargarListado(); return pintar(); }
     });
     cont.addEventListener('submit', (e) => {
