@@ -1,7 +1,7 @@
-// Canalización Clientes: páginas que abre el cliente sin usuario. ?t= tienda, ?p= página de destino, ?d= documento a firmar, ?c= chat.
+// Canalización Clientes: páginas que abre el cliente sin usuario. ?t= tienda, ?p= página de destino, ?d= documento a firmar, ?c= chat, ?v= llamada.
 (async () => {
   const c = window.FIN_CONFIG, sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const z = document.getElementById('pub'), q = new URLSearchParams(location.search), modo = ['t', 'p', 'd', 'c'].find((k) => q.get(k)), token = q.get(modo) || '';
+  const z = document.getElementById('pub'), q = new URLSearchParams(location.search), modo = ['t', 'p', 'd', 'c', 'v'].find((k) => q.get(k)), token = q.get(modo) || '';
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x]);
   const Q = (v) => `Q ${Number(v || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const fecha = (v) => (/^\d{4}-\d\d-\d\d$/.test(v || '') ? v.split('-').reverse().join('/') : v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala', dateStyle: 'medium', timeStyle: 'short' }) : '');
@@ -60,5 +60,53 @@
     setInterval(() => { if (!document.hidden) leer().catch(() => {}); }, 6000);
   }
 
-  try { if (!modo || !/^[0-9a-f-]{36}$/i.test(token)) return nada('El enlace no está completo. Pídelo de nuevo.'); await { t: tienda, p: pagina, d: documento, c: chat }[modo](); } catch (e) { nada(e.message); }
+  // Llamada por internet a la central: menú, cola con posición, voz y recado si nadie contesta.
+  async function llamada() {
+    const d = await rpc('can_tel_ver', { p_token: token }), V = window.VOZ; if (!d) return nada('La central no está disponible.'); document.title = d.titulo; document.body.classList.add('en-chat');
+    const DS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], hora = `${d.dias.map((x) => DS[x - 1]).join(', ')}, de ${d.desde} a ${d.hasta}`;
+    const marco = (h) => { z.innerHTML = `<section class="chw tel-pub"><header><b>${esc(d.empresa)}</b></header>${h}</section>`; };
+    let datos = {}, L = null;
+    const inicio = (m = '') => {
+      const op = d.opciones.length ? `<fieldset class="tel-menu"><legend>¿Con quién quieres hablar?</legend>${d.opciones.map((o, i) => `<label class="casilla"><input type="radio" name="opcion" value="${i + 1}" required ${Number(datos.opcion) === i + 1 ? 'checked' : ''}> <b>${i + 1}</b> ${esc(o)}</label>`).join('')}</fieldset>` : '';
+      marco(`<form class="chw-ini" id="vf"><h1>${esc(d.titulo)}</h1><p class="pre">${esc(d.saludo || 'Habla con nosotros desde aquí mismo, por internet.')}</p>${m || (d.abierta ? '' : 'Ahora estamos cerrados.') ? `<p class="lleno" role="status">${esc(m || 'Ahora estamos cerrados.')} Déjanos tus datos y te devolvemos la llamada.</p>` : ''}${d.abierta ? '' : `<p class="suave">Atendemos ${esc(hora)}.</p>`}${op}${persona('compania')}<p class="error" role="alert"></p>${d.abierta ? '<button class="b atiende" type="submit" value="llamar">Llamar ahora</button>' : ''}<button class="b ${d.abierta ? '' : 'primario'}" type="submit" value="recado">Pedir que me llamen</button><p class="suave">Al llamar, el navegador pedirá permiso para usar tu micrófono.</p></form>`);
+      const f = document.getElementById('vf'); ['nombre', 'telefono', 'correo'].forEach((k) => { if (datos[k] && f.elements[k]) f.elements[k].value = datos[k]; });
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault(); const bs = [...f.querySelectorAll('[type=submit]')], er = f.querySelector('.error'), rec = (e.submitter?.value || (d.abierta ? 'llamar' : 'recado')) === 'recado'; if (bs[0].disabled) return; bs.forEach((b) => { b.disabled = true; }); er.textContent = ''; datos = Object.fromEntries(new FormData(f));
+        try { if (rec) { await rpc('can_tel_entrar', { p_token: token, p: { ...datos, recado: true } }); listo('Recibimos tu solicitud', 'Te devolveremos la llamada lo antes posible.'); } else await marcar(); } catch (x) { er.textContent = x.message; } finally { bs.forEach((b) => { b.disabled = false; }); }
+      });
+    };
+    const fin = (m, recado) => { const l = L; if (!l) return; L = null; V.olvida(l.t); if (l.rt) sb.removeChannel(l.rt); l.enlace?.cerrar(); V.soltar(l.mic); V.tono(recado ? 'ocupado' : null); V.despierta(false); if (recado) { inicio(m); return; } const dur = l.desde ? ` Duró ${V.reloj(l.desde)}.` : ''; marco(`<div class="tel-viva"><h1>${esc(m)}</h1><p class="suave">Gracias por comunicarte.${dur}</p><button type="button" class="b" id="vo">Volver a llamar</button></div>`); document.getElementById('vo').onclick = () => inicio(); };
+    const pintar = () => {
+      const l = L, r = l && l.r; if (!l || !document.getElementById('vq')) return; const t = !r ? 'Llamando…' : r.estado === 'EN_CURSO' ? (l.voz === 'connected' ? (l.enEspera ? 'Te pusieron en espera' : V.reloj(l.desde)) : l.voz === 'failed' ? 'Tu red bloquea la voz. Prueba con otra conexión.' : 'Conectando la voz…') : r.estado === 'TIMBRANDO' ? 'Pasando tu llamada…' : r.antes ? `Hay ${r.antes} ${r.antes === 1 ? 'persona' : 'personas'} antes que tú` : 'Eres la siguiente persona en la fila';
+      const q = document.getElementById('vq'), a = document.getElementById('va'); if (q.textContent !== t) q.textContent = t; a.textContent = r?.agente ? `Te atiende ${r.agente}` : esc(d.opciones[Number(datos.opcion) - 1] || d.titulo);
+    };
+    async function enlazar(l) {
+      l.enlace?.cerrar(); l.voz = 'new'; l.aceptada = false; l.enEspera = false; const n = l.ronda;
+      l.enlace = new V.Enlace(l.ice, l.mic, { alEstado: (e) => { if (L !== l || l.ronda !== n) return; l.voz = e; if (e === 'connected') l.fallos = 0; if (e === 'failed') { l.fallos = (l.fallos || 0) + 1; if (l.fallos <= 3) { l.ronda += 1; enlazar(l).catch(() => {}); } } pintar(); }, alDato: (x) => { if (L === l && 'espera' in x) { l.enEspera = !!x.espera; V.tono(l.enEspera ? 'espera' : null); pintar(); } } });
+      const sdp = await l.enlace.ofrecer(); if (L === l && l.ronda === n) await rpc('can_tel_publico', { p_llamada: l.id, p_accion: 'oferta', p_ronda: n, p_sdp: sdp });
+    }
+    async function ver() {
+      const l = L; if (!l) return; if (l.viendo) { l.otra = true; return; } l.viendo = true; V.olvida(l.t);
+      try {
+        const r = await rpc('can_tel_publico', { p_llamada: l.id }); if (L !== l) return; l.r = r; l.desde = r.contestada_en;
+        if (r.estado === 'TERMINADA') { const c = !!r.contestada_en && r.resultado === 'CONTESTADA'; fin(c ? 'La llamada terminó' : 'Nadie pudo contestar.', !c); return; }
+        if (r.ronda > l.ronda) { l.ronda = r.ronda; await enlazar(l); } else if (r.respuesta && !l.aceptada && r.ronda === l.ronda) { l.aceptada = true; await l.enlace.aceptar(r.respuesta); }
+        V.tono(r.estado === 'EN_CURSO' ? (l.enEspera ? 'espera' : null) : 'llamando'); pintar();
+      } catch (e) { console.error(e); } finally { l.viendo = false; }
+      if (L !== l) return; if (l.otra) { l.otra = false; ver(); return; } l.t = V.luego(ver, l.r?.estado === 'EN_CURSO' && l.voz === 'connected' ? 4000 : 1500);
+    }
+    async function marcar() {
+      V.audio(); const mic = await V.microfono(); let r; try { r = await rpc('can_tel_entrar', { p_token: token, p: datos }); } catch (e) { V.soltar(mic); throw e; }
+      if (r.error) { V.soltar(mic); V.tono('ocupado'); inicio(r.error); return; }
+      const l = { id: r.llamada, ice: r.ice, mic, ronda: 1 }; L = l; V.tono('llamando'); V.despierta(true); l.rt = sb.channel(`tel:${l.id}`).on('broadcast', { event: 'cambio' }, () => ver()).subscribe();
+      marco('<div class="tel-viva"><h1 id="va"></h1><p id="vq" class="tel-reloj" role="status"></p><div class="soft-dos"><button type="button" class="b" id="vm" aria-pressed="false">Silenciar</button><button type="button" class="b cuelga" id="vc">Colgar</button></div><p class="suave">No cierres esta página mientras hablas.</p></div>'); pintar();
+      document.getElementById('vm').onclick = (e) => { const t = mic.getAudioTracks()[0]; t.enabled = !t.enabled; e.currentTarget.textContent = t.enabled ? 'Silenciar' : 'Activar micrófono'; e.currentTarget.setAttribute('aria-pressed', String(!t.enabled)); };
+      document.getElementById('vc').onclick = () => { fin(l.desde ? 'La llamada terminó' : 'Llamada cancelada'); rpc('can_tel_publico', { p_llamada: l.id, p_accion: 'colgar' }).catch(() => {}); };
+      try { await enlazar(l); } catch (e) { fin('No se pudo iniciar la llamada.', true); rpc('can_tel_publico', { p_llamada: l.id, p_accion: 'colgar' }).catch(() => {}); return; } ver();
+    }
+    setInterval(pintar, 1000); window.addEventListener('beforeunload', (e) => { if (L) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && L) { ver(); V.despierta(true); } }); inicio();
+  }
+
+  try { if (!modo || !/^[0-9a-f-]{36}$/i.test(token)) return nada('El enlace no está completo. Pídelo de nuevo.'); await { t: tienda, p: pagina, d: documento, c: chat, v: llamada }[modo](); } catch (e) { nada(e.message); }
 })();

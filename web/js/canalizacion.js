@@ -2,7 +2,7 @@
 // contactos, compañías y agenda. Cotizaciones, facturas y cobros: canalizacion_ventas.js. Secuencias, reglas,
 // contact center, marketing e inteligencia: canalizacion_procesos.js. Compañías con su historia en el Financiero, catálogo
 // e informes: canalizacion_financiero.js. Equipo, archivos y documentos con firma: canalizacion_equipo.js. Tienda, páginas,
-// API y asistente de llamadas: canalizacion_canales.js.
+// API y asistente de llamadas: canalizacion_canales.js. Central y teléfono: canalizacion_central.js y canalizacion_telefono.js.
 (function () {
   const $ = (i) => document.getElementById(i);
   const cfg = window.FIN_CONFIG;
@@ -33,7 +33,7 @@
   let tAviso; const aviso = (t) => { const a = $('aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 3800); };
   const texto = (e) => {
     const m = e?.message || String(e);
-    if (/can_\w+/.test(m) && /does not exist|schema cache/.test(m)) return 'Falta instalar los scripts 717, 718 y 719 en Supabase.';
+    if (/can_\w+/.test(m) && /does not exist|schema cache/.test(m)) return 'Falta instalar los scripts 717 a 720 en Supabase.';
     if (/row-level security|permission denied/.test(m)) return 'Tu rol no permite hacer este cambio.';
     if (/Failed to fetch|NetworkError/.test(m)) return 'No hay conexión. Intenta de nuevo.';
     if (/enlace_check/.test(m)) return 'El enlace debe empezar con https://';
@@ -223,7 +223,7 @@
 
   // ---------- Menú y rutas ----------
   const MENU = [['', [['inicio', 'home', 'Inicio']]], ['Clientes', [['prospectos', 'user-search', 'Prospectos'], ['negociaciones', 'filter-dollar', 'Negociaciones'], ['contactos', 'address-book', 'Contactos'], ['companias', 'building', 'Compañías']]], ['Ventas', [['cotizaciones', 'file-invoice', 'Cotizaciones'], ['facturas', 'receipt', 'Facturas'], ['cobros', 'credit-card', 'Pagos en línea'], ['catalogo', 'packages', 'Catálogo e inventario'], ['tienda', 'building-store', 'Tienda y pedidos']]], ['Equipo', [['calendario', 'calendar', 'Calendario'], ['chat', 'message-circle', 'Chat del equipo'], ['archivos', 'folder', 'Archivos'], ['documentos', 'signature', 'Documentos y firma']]],
-    ['Automatización', [['secuencias', 'list-check', 'Automatización de ventas'], ['reglas', 'bolt', 'Reglas y disparadores']]], ['Comunicación', [['centro', 'messages', 'Contact center'], ['marketing', 'speakerphone', 'Marketing']]], ['Análisis', [['inteligencia', 'chart-histogram', 'Inteligencia de ventas'], ['informes', 'report-analytics', 'Informes del Financiero']]], ['Ajustes', [['etapas', 'settings', 'Etapas, permisos y API']]]];
+    ['Automatización', [['secuencias', 'list-check', 'Automatización de ventas'], ['reglas', 'bolt', 'Reglas y disparadores']]], ['Comunicación', [['centro', 'messages', 'Contact center'], ['central', 'phone-call', 'Central telefónica'], ['marketing', 'speakerphone', 'Marketing']]], ['Análisis', [['inteligencia', 'chart-histogram', 'Inteligencia de ventas'], ['informes', 'report-analytics', 'Informes del Financiero']]], ['Ajustes', [['etapas', 'settings', 'Etapas, permisos y API']]]];
   const ALIAS = { paginas: 'marketing', equipo: 'etapas', api: 'etapas' };
   const PANT = { inicio: pintarInicio, prospectos: () => pintarEmbudo('PROSPECTO'), negociaciones: () => pintarEmbudo('NEGOCIO'), contactos: pintarContactos };
   const ruta = () => location.hash.replace(/^#\//, '').split('/')[0] || 'inicio', rutaId = () => location.hash.replace(/^#\//, '').split('/')[1] || '';
