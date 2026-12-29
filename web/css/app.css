@@ -12564,3 +12564,21 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 
 /* Con la barra «Registros | Gráficas» suelta, el cuerpo ocupa lo que queda de la pantalla. */
 .ta-espacio:has(> .ta-filtros + .gg-barra + .ta-cuerpo) { grid-template-rows: auto auto minmax(0, 1fr) !important; }
+
+/* Conexión del certificador: credenciales por empresa y sucursal */
+.sm-cred-tit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 10px 0 6px; font-size: 13px; }
+.sm-cred-tit span { color: var(--suave); flex: 1 1 200px; }
+.sm-cred-tit select { width: auto; padding: 5px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); color: var(--texto); font: inherit; }
+.sm-fel .sm-tabla.sm-cred { flex: none; max-height: none; min-height: 0; overflow: visible; }
+.sm-cred td small { color: var(--suave); font-size: 11px; margin-left: 6px; }
+.sm-cred .pc-marca { white-space: nowrap; }
+.sm-cred .sm-acc { display: flex; flex-wrap: wrap; gap: 6px; }
+.sm-cred .sm-acc .boton { padding: 3px 10px; font-size: 12.5px; min-height: 0; }
+.sm-cred .sm-edc input { width: 100%; border: 1px solid var(--borde) !important; border-radius: 8px; padding: 6px 10px; background: var(--panel) !important; color: var(--texto); }
+@media (min-width: 900px) {
+  .sm-fel .sm-cred table { table-layout: auto; width: 100%; }
+  .sm-fel .sm-cred th, .sm-fel .sm-cred td { white-space: nowrap; width: auto; }
+  .sm-fel .sm-cred th:first-child, .sm-fel .sm-cred td:first-child { width: 34%; white-space: normal; }
+  .sm-cred tr.sm-suc td:first-child { padding-left: 26px; }
+  .sm-cred tr.sm-act > td { background: color-mix(in srgb, var(--acento) 6%, var(--panel)); }
+}

@@ -266,7 +266,8 @@
     const { sb } = ctx;
     let x = null;
     const CAMPOS = [['ambiente', 'Ambiente', [['PRUEBAS', 'Pruebas'], ['PRODUCCION', 'Producción']]], ['url', 'URL del web service (RequestTransaction)'], ['soap_action', 'SOAP Action (solo si el certificador la exige)'], ['transaccion', 'Transacción'], ['dato_certificar', 'Identificador para certificar'],
-      ['dato_anular', 'Identificador para anular'], ['transaccion_consulta', 'Transacción de consulta'], ['dato_consulta', 'Identificador de consulta (validación)'], ['secreto', 'Prefijo de los secretos']];
+      ['dato_anular', 'Identificador para anular'], ['transaccion_consulta', 'Transacción de consulta'], ['dato_consulta', 'Identificador de consulta (validación)'], ['secreto', 'Prefijo de los secretos del servidor']];
+    let creds = [], ambC = null, edC = null;  // credenciales por empresa y sucursal (script 715)
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-plug-connected'); return; }
@@ -276,12 +277,58 @@
       x = data || { ambiente: 'PRUEBAS', transaccion: 'SYSTEM_REQUEST', dato_certificar: 'POST_DOCUMENT_SAT', dato_anular: 'VOID_DOCUMENT', secreto: 'COFIDI', activo: false };
       const ed = ctx.admin ? '' : 'disabled';
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ci-compacto"><div class="ci-barra"><div class="ci-tit"><b>Conexión del certificador</b> <span>${esc(empresaDe(ctx))}${data ? '' : ' · sin conexión registrada'}</span></div></div>
-        <p class="cp-aviso sm-nota"><i class="ti ti-lock" aria-hidden="true"></i> El usuario, la contraseña y el requestor del certificador no se guardan aquí ni se migraron del sistema anterior: van como secretos del servidor (&lt;prefijo&gt;_REQUESTOR y &lt;prefijo&gt;_USUARIO).</p>
+        <p class="cp-aviso sm-nota"><i class="ti ti-lock" aria-hidden="true"></i> Cada empresa usa su propio requestor y usuario: regístralos abajo. Se guardan cifrados y no se vuelven a mostrar.</p>
         <div class="sm-form">${CAMPOS.map(([k, t, ops]) => `<label class="campo ${k === 'url' ? 'sm-ancho' : ''}"><span>${esc(t)}</span>${ops ? `<select name="${k}" ${ed}>${ops.map(([v, l]) => `<option value="${v}" ${x[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` : `<input name="${k}" value="${esc(x[k] || '')}" ${ed} autocomplete="off">`}</label>`).join('')}
           <label class="pc-check"><input type="checkbox" name="activo" ${x.activo ? 'checked' : ''} ${ed}> Conexión activa</label></div>
-        ${data?.url_anterior ? `<p class="sm-pie"><i class="ti ti-history" aria-hidden="true"></i> URL en el sistema anterior: <b>${esc(data.url_anterior)}</b> (servicio puente en el servidor local; no se usa para conectar).</p>` : ''}${data ? `<p class="sm-pie">Registrada ${fh(data.creado_en)}${data.modificado_en ? ` · modificada ${fh(data.modificado_en)}` : ''}</p>` : ''}</div>`;
+        ${data?.url_anterior ? `<p class="sm-pie"><i class="ti ti-history" aria-hidden="true"></i> URL en el sistema anterior: <b>${esc(data.url_anterior)}</b> (servicio puente en el servidor local; no se usa para conectar).</p>` : ''}${data ? `<p class="sm-pie">Registrada ${fh(data.creado_en)}${data.modificado_en ? ` · modificada ${fh(data.modificado_en)}` : ''}</p>` : ''}<div id="smCred"></div></div>`;
+      await cargarCreds();
     }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') cargar(); });
+    // ---- Credenciales por empresa y sucursal: los valores se envían para guardarse cifrados y nunca regresan a la pantalla ----
+    async function cargarCreds() {
+      const z = cont.querySelector('#smCred'); if (!z || !ctx.admin) return;
+      ambC = ambC || x.ambiente || 'PRUEBAS'; const org = ctx.sel.org, loc = ctx.sel.loc;
+      const { data, error } = await sb.rpc('sat_fel_credenciales_lista', { p_org: org, p_ambiente: ambC });
+      if (org !== ctx.sel.org || loc !== ctx.sel.loc) return;
+      if (error) { z.innerHTML = `<p class="vacio">${/sat_fel_credenciales_lista/.test(error.message || '') ? 'Falta instalar el script 715 en Supabase.' : esc(window.UI.traducirError(error))}</p>`; return; }
+      creds = data || []; pintarCreds();
+    }
+    const claveC = (c) => `${c.loc}-${c.suc || 0}`;
+    function pintarCreds() {
+      const z = cont.querySelector('#smCred'); if (!z) return;
+      const fila = (c) => {
+        const de = c.suc && creds.find((y) => y.loc === c.loc && !y.suc && y.id);
+        const est = c.id ? '<span class="pc-marca aprobada">Registrada</span>' : de ? '<span class="pc-marca definitiva">Usa la de la empresa</span>' : '<span class="pc-marca pendiente">Sin registrar</span>';
+        const b = (a, ic, tx, cl = 'secundario-sm') => `<button type="button" class="boton ${cl}" data-cred="${a}" data-k="${claveC(c)}"><i class="ti ${ic}" aria-hidden="true"></i> ${tx}</button>`;
+        const fil = `<tr class="${c.suc ? 'sm-suc' : ''} ${c.loc === ctx.sel.loc ? 'sm-act' : ''}"><td><b>${esc(c.codigo)}</b> ${esc(c.nombre || '')}${c.suc ? '<small>Sucursal</small>' : ''}</td><td>${esc(c.nit || '')}</td><td>${est}</td><td>${c.id ? `•••• ${esc(c.fin)}` : ''}</td><td>${c.id ? `${fh(c.modificado_en)}<small>${esc(c.por || '')}</small>` : ''}</td>
+          <td><div class="sm-acc">${b('editar', c.id ? 'ti-pencil' : 'ti-plus', c.id ? 'Cambiar' : 'Registrar')}${c.recuperable ? b('recuperar', 'ti-history', 'Usar la que ya certificó') : ''}${c.id ? b('quitar', 'ti-trash', 'Quitar') : ''}</div></td></tr>`;
+        return edC !== claveC(c) ? fil : fil + `<tr class="sm-edc"><td colspan="6"><form class="sm-form" data-cred-form autocomplete="off"><label class="campo"><span>Requestor de COFIDI (36 caracteres)</span><input type="password" name="cred_req" autocomplete="new-password" spellcheck="false"></label><label class="campo"><span>Usuario de COFIDI</span><input type="password" name="cred_usr" autocomplete="new-password" spellcheck="false"></label>
+          <div class="sm-acc"><button type="submit" class="boton primario-sm"><i class="ti ti-lock" aria-hidden="true"></i> Guardar cifrado</button><button type="button" class="boton secundario-sm" data-cred="cancelar" data-k="">Cancelar</button></div>${c.suc && !c.con_bodega ? '<p class="sm-pie sm-ancho">Esta sucursal no tiene bodega asignada: sus facturas usarán la credencial de la empresa hasta que se le asigne en Sucursales.</p>' : ''}</form></td></tr>`;
+      };
+      z.innerHTML = `<div class="sm-cred-tit"><b>Credenciales por empresa</b> <span>${creds.filter((c) => c.id).length} registradas · cada una es independiente: cambiar una no afecta a las demás</span>
+        <select data-cred-amb aria-label="Ambiente"><option value="PRUEBAS" ${ambC === 'PRUEBAS' ? 'selected' : ''}>Pruebas</option><option value="PRODUCCION" ${ambC === 'PRODUCCION' ? 'selected' : ''}>Producción</option></select></div>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla sm-tabla sm-cred"><table><thead><tr><th>Empresa o sucursal</th><th>NIT</th><th>Credencial</th><th>Requestor</th><th>Actualizada</th><th></th></tr></thead><tbody>${creds.map(fila).join('') || '<tr><td colspan="6">Sin empresas con emisor FEL.</td></tr>'}</tbody></table></div>`;
+      z.querySelector('[name=cred_req]')?.focus();
+    }
+    cont.addEventListener('change', (e) => { if (e.target.matches('[data-cred-amb]')) { ambC = e.target.value; edC = null; cargarCreds(); return; } const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { ambC = null; edC = null; cargar(); } });
+    cont.addEventListener('submit', async (e) => {
+      const fo = e.target.closest('[data-cred-form]'); if (!fo) return; e.preventDefault();
+      const c = creds.find((y) => claveC(y) === edC), b = fo.querySelector('[type=submit]'); if (!c || b.disabled) return; b.disabled = true;
+      const { error } = await sb.rpc('sat_fel_credencial_poner', { p_loc: c.loc, p_suc: c.suc, p_ambiente: ambC, p_requestor: fo.elements.cred_req.value, p_usuario: fo.elements.cred_usr.value });
+      if (error) { b.disabled = false; return window.FIN.aviso(window.UI.traducirError(error)); }
+      edC = null; window.FIN.aviso(`Credencial de ${c.codigo} guardada`); cargarCreds();
+    });
+    cont.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-cred]'); if (!b) return;
+      const c = creds.find((y) => claveC(y) === b.dataset.k), a = b.dataset.cred;
+      if (a === 'cancelar') { edC = null; return pintarCreds(); }
+      if (!c) return;
+      if (a === 'editar') { edC = claveC(c); return pintarCreds(); }
+      if (a === 'quitar' && !confirm(`¿Quitar la credencial de ${c.codigo}? No se puede recuperar: habría que escribirla de nuevo.`)) return;
+      b.disabled = true;
+      const { error } = a === 'quitar' ? await sb.rpc('sat_fel_credencial_quitar', { p_id: c.id }) : await sb.rpc('sat_fel_credencial_recuperar', { p_loc: c.loc });
+      if (error) { b.disabled = false; return window.FIN.aviso(window.UI.traducirError(error)); }
+      window.FIN.aviso(a === 'quitar' ? `Credencial de ${c.codigo} quitada` : `Credencial de ${c.codigo} guardada`); edC = null; cargarCreds();
+    });
     cont.addEventListener('click', async (e) => {
       if (!e.target.closest('[data-accion="guardar"]')) return;
       const v = { organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, activo: cont.querySelector('[name=activo]').checked, modificado_en: new Date().toISOString() };
@@ -317,7 +364,7 @@
     [/timeout|timed out|tiempo (de espera )?agotado|aborted/, 'CERTIFICADOR', 'El certificador tardó demasiado en responder.',
       ['Usa «Consultar en COFIDI» para saber si quedó certificado.', 'Si no aparece, vuelve a certificar.']],
     [/http 40[13]|credencial|contrasena|password|usuario o (clave|contrasena)|no autorizado|unauthori|token|requestor|llave|autentica/, 'CONFIG', 'Las credenciales del emisor ante COFIDI no son válidas.',
-      ['Revisa usuario, llave y requestor en Mantenimientos FEL · Conexión COFIDI.', 'Confirma con COFIDI que el emisor esté activo.']],
+      ['Revisa la credencial de la empresa en Conexión del certificador · Credenciales por empresa.', 'Confirma con COFIDI que el emisor esté activo.']],
     [/http 5\d\d|service unavailable|servicio no disponible|internal server|bad gateway|en mantenimiento/, 'CERTIFICADOR', 'El servicio del certificador no está disponible.',
       ['Espera unos minutos y vuelve a intentar.', 'Si persiste, repórtalo a COFIDI con el número de envío.']],
     [/contingencia|servicio de (la )?sat|sat no disponible|validador de (la )?sat/, 'SAT', 'El servicio de la SAT no está disponible o no validó el documento.',

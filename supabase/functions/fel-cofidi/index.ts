@@ -5,7 +5,8 @@
 //      de COFIDI, el NIT emisor y el XML en Base64, y lo envía al web service configurado en sat_fel_conexiones.
 //   3. Con la llave de servicio registra la respuesta (sat_fel_registrar_respuesta): autorización, serie, número,
 //      fecha de certificación y XML certificado, y actualiza la factura o nota.
-// Credenciales: nunca en tablas, en el repositorio ni en el navegador. Van en Edge Functions › Secrets:
+// Credenciales: nunca en el repositorio ni de vuelta al navegador. Primero las registradas por empresa o sucursal en
+//   Integraciones SAT › Conexión del certificador (cifradas en Vault, script 715). Si no hay, las de Edge Functions › Secrets:
 //   uno por localidad/empresa y ambiente, p. ej. para la empresa 3-01: COFIDI_REQUESTOR_PRUEBAS_3_01, COFIDI_USUARIO_PRUEBAS_3_01,
 //   COFIDI_REQUESTOR_PRODUCCION_3_01 y COFIDI_USUARIO_PRODUCCION_3_01 (el guion del código de la empresa va como _).
 //   El ambiente sale de sat_fel_conexiones.ambiente y el prefijo de sat_fel_conexiones.secreto (COFIDI si está vacío).
@@ -32,7 +33,7 @@ function base64Utf8(texto: string): string {
 
 // Secretos por localidad/empresa y ambiente (PRUEBAS / PRODUCCION), independientes entre sí:
 //   <prefijo>_<nombre>_<AMBIENTE>_<empresa>, p. ej. COFIDI_REQUESTOR_PRODUCCION_3_02 (empresa 3-02).
-// No hay secretos generales: cada empresa usa solo los suyos y nunca los de PRODUCCION en PRUEBAS ni al revés.
+// Nunca se usan los de PRODUCCION en PRUEBAS ni al revés.
 function nombreSecreto(prefijo: string, nombre: string, ambiente: string, empresa: string): string {
   return `${prefijo}_${nombre}_${String(ambiente || "PRODUCCION").toUpperCase()}_${String(empresa).replace(/-/g, "_")}`;
 }
@@ -52,10 +53,10 @@ function secreto(nombre: string): string | undefined {
   // Sin espacios ni saltos de línea al inicio o al final (se cuelan al pegar el valor en Secrets).
   return (v || "").trim() || undefined;
 }
-// Nombres (nunca valores) de los secretos con el prefijo, para mostrar cuáles existen cuando falta uno.
-function nombresConPrefijo(prefijo: string): string[] {
-  const p = normalizar(prefijo) + "_";
-  return Object.keys(Deno.env.toObject()).filter((n) => normalizar(n).startsWith(p)).sort();
+// La respuesta de COFIDI repite el requestor y el usuario: se guarda sin ellos (solo los últimos 4 caracteres del requestor).
+function ocultar(texto: string, requestor: string): string {
+  const re = new RegExp(requestor.replace(/[^0-9A-Za-z-]/g, "."), "gi");
+  return texto.replace(re, "****" + requestor.slice(-4)).replace(/(<(?:w+:)?UserName>)[^<]*(<)/gi, "$1****$2");
 }
 
 Deno.serve(async (req) => {
@@ -87,22 +88,23 @@ Deno.serve(async (req) => {
     const pref = cx.secreto || "COFIDI";
     let nReq = nombreSecreto(pref, "REQUESTOR", cx.ambiente, loc.codigo);
     let nUsr = nombreSecreto(pref, "USUARIO", cx.ambiente, loc.codigo);
-    const propioReq = nReq, propioUsr = nUsr;
-    let requestor = secreto(nReq);
-    let user = secreto(nUsr);
+    // Registradas en el sistema para la sucursal del documento o para su empresa; si no hay, los secretos del servidor.
+    const amb = String(cx.ambiente || "PRODUCCION").toUpperCase();
+    const { data: reg, error: eReg } = await admin.rpc("sat_fel_credencial_leer", { p_origen: origen, p_doc: Number(id), p_ambiente: amb });
+    if (eReg) return await falla("No se pudieron leer las credenciales registradas de la empresa. No se envió nada: vuelve a intentar.");
+    const registrada = Boolean(reg?.requestor && reg?.usuario);
+    let requestor: string | undefined = registrada ? reg.requestor : secreto(nReq);
+    let user: string | undefined = registrada ? reg.usuario : secreto(nUsr);
     // Solo en PRUEBAS: si la empresa no tiene los suyos, se usan los generales <prefijo>_REQUESTOR_PRUEBAS o <prefijo>_REQUESTOR
     // (y _USUARIO). En PRODUCCION cada empresa usa siempre los suyos.
-    if ((!requestor || !user) && String(cx.ambiente || "").toUpperCase() === "PRUEBAS") {
+    if ((!requestor || !user) && amb === "PRUEBAS") {
       for (const suf of ["_PRUEBAS", ""]) {
         const r2 = secreto(`${pref}_REQUESTOR${suf}`), u2 = secreto(`${pref}_USUARIO${suf}`);
         if (r2 && u2) { requestor = r2; user = u2; nReq = `${pref}_REQUESTOR${suf}`; nUsr = `${pref}_USUARIO${suf}`; break; }
       }
     }
     if (!requestor || !user) {
-      const hay = nombresConPrefijo(pref);
-      const falta = [!requestor ? nReq : null, !user ? nUsr : null].filter(Boolean).join(" y ");
-      return await falla(`Faltan los secretos de la empresa ${loc.codigo} en ${cx.ambiente}: crea ${falta} en Supabase (Edge Functions › Secrets). `
-        + (hay.length ? `Secretos ${pref} que sí existen: ${hay.join(", ")}.` : `No existe ningún secreto que empiece con ${pref}_ en este proyecto.`));
+      return await falla(`La empresa ${loc.codigo} no tiene credenciales de COFIDI para ${amb}. Regístralas en Integraciones SAT › Conexión del certificador › Credenciales por empresa.`);
     }
 
     // Datos según el tipo de conexión del sistema anterior: 1 certificar (Data1 identificador, Data2 XML, Data3 no. interno),
@@ -124,23 +126,23 @@ Deno.serve(async (req) => {
     let status = 0, texto = "";
     try {
       const r = await fetch(cx.url, { method: "POST", headers, body: sobre, signal: AbortSignal.timeout(60000) });
-      status = r.status; texto = await r.text();
+      status = r.status; texto = ocultar(await r.text(), requestor);
     } catch (e) {
       return await falla(`No hubo respuesta de COFIDI (${(e as Error).message}). Usa «Consultar en COFIDI» antes de volver a certificar.`);
     }
     const { data: res, error: e2 } = await admin.rpc("sat_fel_registrar_respuesta", { p_id: procesoId, p_http: status, p_respuesta: texto, p_error: status === 200 ? null : `COFIDI respondió HTTP ${status}.` });
     if (e2) return responder({ ok: false, error: e2.message, proceso: procesoId }, 500);
-    // Si COFIDI no reconoce el Requestor, se informa qué se envió (nunca el valor completo) para revisarlo en Secrets.
+    // Si COFIDI no reconoce el Requestor, se informa qué se envió (nunca el valor completo) para revisarlo.
     if (res && res.ok === false && /requestor/i.test(JSON.stringify(res))) {
       let host = ""; try { host = new URL(cx.url).host; } catch { host = cx.url; }
       // COFIDI asigna un requestor a cada NIT: si con ese ya se certificó otro NIT, se dice de cuál es.
+      const fin = requestor.slice(-4).replace(/[^0-9A-Za-z]/g, "");
       const { data: otro } = await admin.from("sat_fel_procesos").select("nit_emisor").eq("estado", "CERTIFICADO").neq("nit_emisor", prep.nit_emisor)
-        .like("respuesta", `%<Requestor>${requestor.replace(/[^0-9A-Za-z-]/g, "")}</Requestor>%`).order("id", { ascending: false }).limit(1).maybeSingle();
-      const general = nReq !== propioReq;
-      const diag = `Se envió el secreto ${nReq} (termina en «${requestor.slice(-4)}», ${requestor.length} caracteres), ambiente ${cx.ambiente}, servidor ${host}, NIT emisor ${prep.nit_emisor}. `
+        .ilike("respuesta", `%${fin}</Requestor>%`).order("id", { ascending: false }).limit(1).maybeSingle();
+      const cual = registrada ? `la credencial registrada de la ${reg.de === "SUCURSAL" ? "sucursal" : "empresa"}` : `el secreto ${nReq}`;
+      const diag = `Se envió ${cual} (requestor terminado en «${fin}»), ambiente ${amb}, servidor ${host}, NIT emisor ${prep.nit_emisor}. `
         + (otro ? `Ese requestor es del NIT ${otro.nit_emisor}: con él ya se certificó. ` : "")
-        + (general ? `La empresa ${loc.codigo} no tiene sus propios secretos y se usó el general. Crea ${propioReq} y ${propioUsr} en Supabase (Edge Functions › Secrets) con los datos que COFIDI asignó a ese NIT.`
-          : `Revisa que ese requestor sea el que COFIDI asignó a ese NIT para ese ambiente.`);
+        + `${registrada ? "Corrige" : "Registra"} la de la empresa ${loc.codigo} en Integraciones SAT › Conexión del certificador › Credenciales por empresa.`;
       if (res.mensaje) res.mensaje = `${res.mensaje} · ${diag}`; else res.error = `${res.error || "COFIDI no reconoció el Requestor."} · ${diag}`;
     }
     return responder(res);
