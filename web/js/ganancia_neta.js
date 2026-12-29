@@ -647,7 +647,7 @@
     }
     function guardarDatos(form) {
       const v = (n) => form.elements[n]?.value.trim() ?? '';
-      return guardarParametros({ ...Object.fromEntries(TASAS.map(([k]) => [k, Number(v(`t_${k}`)) || 0])), sin_producto: v('sin_producto'), tipos: { ...P.tipos, ...Object.fromEntries(tipos.map((t) => [t.id, v(`p_${t.id}`)])) }, cuentas: Object.fromEntries(CUENTAS.map(([k]) => [k, prefijos(v(`c_${k}`)).join(', ')])), ...Object.fromEntries(['facturas', 'no_aplica', 'nomina'].filter((k) => datosG[k]).map((k) => [k, datosG[k]])) }, 'Datos y tasas guardados');
+      return guardarParametros({ ...Object.fromEntries(TASAS.map(([k]) => [k, Number(v(`t_${k}`)) || 0])), sin_producto: v('sin_producto'), tipos: { ...P.tipos, ...Object.fromEntries(tipos.map((t) => [t.id, v(`p_${t.id}`)])) }, cuentas: Object.fromEntries(CUENTAS.map(([k]) => [k, prefijos(v(`c_${k}`)).join(', ')])), ...Object.fromEntries(['facturas', 'no_aplica', 'nomina', 'metas'].filter((k) => datosG[k]).map((k) => [k, datosG[k]])) }, 'Datos y tasas guardados');
     }
 
     // ---------- Registro de OT ----------
