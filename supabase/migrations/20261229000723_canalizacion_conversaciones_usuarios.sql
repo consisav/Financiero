@@ -16,7 +16,7 @@ create index if not exists can_conversaciones_perfil_id on public.can_conversaci
 create or replace function public.can_conversacion_usuario() returns trigger
 language plpgsql security definer set search_path to '' as $$
 begin
-  if tg_op = 'UPDATE' and new.perfil_id is not distinct from old.perfil_id then return new; end if;
+  if (select auth.uid()) is null or (tg_op = 'UPDATE' and new.perfil_id is not distinct from old.perfil_id) then return new; end if;
   if new.perfil_id is not null and not exists (select 1 from jsonb_array_elements(public.can_responsables(new.localidad_id)) x where (x ->> 'id')::uuid = new.perfil_id) then raise exception 'El usuario no es de esta empresa.'; end if;
   return new;
 end $$;
