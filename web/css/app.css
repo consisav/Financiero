@@ -12568,10 +12568,13 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 /* Conexión del certificador: credenciales por empresa y sucursal */
 .sm-cred-tit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 10px 0 6px; font-size: 13px; }
 .sm-cred-tit span { color: var(--suave); flex: 1 1 200px; }
-.sm-cred-tit select { width: auto; padding: 5px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); color: var(--texto); font: inherit; }
+.sm-amb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sm-seg { display: inline-flex; border: 1px solid var(--borde); border-radius: 10px; padding: 3px; background: var(--fondo); }
+.sm-seg button { border: 0; background: none; color: var(--texto); font: inherit; font-weight: 600; padding: 6px 18px; border-radius: 8px; cursor: pointer; }
+.sm-seg button.activo { background: var(--acento); color: #fff; }
 .sm-fel .sm-tabla.sm-cred { flex: none; max-height: none; min-height: 0; overflow: visible; }
 .sm-cred td small { color: var(--suave); font-size: 11px; margin-left: 6px; }
-.sm-cred .pc-marca { white-space: nowrap; }
+.sm-cred .pc-marca { white-space: normal; }
 .sm-cred .sm-acc { display: flex; flex-wrap: wrap; gap: 6px; }
 .sm-cred .sm-acc .boton { padding: 3px 10px; font-size: 12.5px; min-height: 0; }
 .sm-cred .sm-edc input { width: 100%; border: 1px solid var(--borde) !important; border-radius: 8px; padding: 6px 10px; background: var(--panel) !important; color: var(--texto); }
@@ -12579,6 +12582,9 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
   .sm-fel .sm-cred table { table-layout: auto; width: 100%; }
   .sm-fel .sm-cred th, .sm-fel .sm-cred td { white-space: nowrap; width: auto; }
   .sm-fel .sm-cred th:first-child, .sm-fel .sm-cred td:first-child { width: 34%; white-space: normal; }
+  .sm-cred .pc-marca { white-space: nowrap; }
+  .sm-cred .sm-acc { flex-wrap: nowrap; }
+  .sm-cred tr.sm-edc .sm-acc { flex-wrap: wrap; }
   .sm-cred tr.sm-suc td:first-child { padding-left: 26px; }
   .sm-cred tr.sm-act > td { background: color-mix(in srgb, var(--acento) 6%, var(--panel)); }
 }

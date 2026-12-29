@@ -265,30 +265,44 @@
     const ctx = montar(cont, { titulo: 'Conexión del certificador', icono: 'ti-plug-connected', clase: 'bk-movimientos bm-solo cx-rep pr-rep sm-fel', grupo: GRUPO });
     const { sb } = ctx;
     let x = null;
-    const CAMPOS = [['ambiente', 'Ambiente', [['PRUEBAS', 'Pruebas'], ['PRODUCCION', 'Producción']]], ['url', 'URL del web service (RequestTransaction)'], ['soap_action', 'SOAP Action (solo si el certificador la exige)'], ['transaccion', 'Transacción'], ['dato_certificar', 'Identificador para certificar'],
+    const CAMPOS = [['url', 'URL del web service (RequestTransaction)'], ['soap_action', 'SOAP Action (solo si el certificador la exige)'], ['transaccion', 'Transacción'], ['dato_certificar', 'Identificador para certificar'],
       ['dato_anular', 'Identificador para anular'], ['transaccion_consulta', 'Transacción de consulta'], ['dato_consulta', 'Identificador de consulta (validación)'], ['secreto', 'Prefijo de los secretos del servidor']];
-    let creds = [], ambC = null, edC = null;  // credenciales por empresa y sucursal (script 715)
+    // amb: ambiente que se está viendo; uso: conexión en uso (sat_fel_conexiones); xs: la de cada ambiente (script 716).
+    // creds: credenciales por empresa y sucursal del ambiente que se ve (script 715).
+    let creds = [], amb = null, uso = null, xs = {}, edC = null;
+    const AMB = { PRUEBAS: 'Pruebas', PRODUCCION: 'Producción' };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-plug-connected'); return; }
       ctx.filtros('', ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="guardar"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>' : '');
-      const { data, error } = await sb.from('sat_fel_conexiones').select('*').eq('localidad_id', ctx.sel.loc).maybeSingle();
-      if (error) return faltaScript(ctx, error, '166 (conexión FEL)');
-      x = data || { ambiente: 'PRUEBAS', transaccion: 'SYSTEM_REQUEST', dato_certificar: 'POST_DOCUMENT_SAT', dato_anular: 'VOID_DOCUMENT', secreto: 'COFIDI', activo: false };
-      const ed = ctx.admin ? '' : 'disabled';
-      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ci-compacto"><div class="ci-barra"><div class="ci-tit"><b>Conexión del certificador</b> <span>${esc(empresaDe(ctx))}${data ? '' : ' · sin conexión registrada'}</span></div></div>
-        <p class="cp-aviso sm-nota"><i class="ti ti-lock" aria-hidden="true"></i> Cada empresa usa su propio requestor y usuario: regístralos abajo. Se guardan cifrados y no se vuelven a mostrar.</p>
-        <div class="sm-form">${CAMPOS.map(([k, t, ops]) => `<label class="campo ${k === 'url' ? 'sm-ancho' : ''}"><span>${esc(t)}</span>${ops ? `<select name="${k}" ${ed}>${ops.map(([v, l]) => `<option value="${v}" ${x[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` : `<input name="${k}" value="${esc(x[k] || '')}" ${ed} autocomplete="off">`}</label>`).join('')}
-          <label class="pc-check"><input type="checkbox" name="activo" ${x.activo ? 'checked' : ''} ${ed}> Conexión activa</label></div>
-        ${data?.url_anterior ? `<p class="sm-pie"><i class="ti ti-history" aria-hidden="true"></i> URL en el sistema anterior: <b>${esc(data.url_anterior)}</b> (servicio puente en el servidor local; no se usa para conectar).</p>` : ''}${data ? `<p class="sm-pie">Registrada ${fh(data.creado_en)}${data.modificado_en ? ` · modificada ${fh(data.modificado_en)}` : ''}</p>` : ''}<div id="smCred"></div></div>`;
+      const loc = ctx.sel.loc;
+      const [u, a] = await Promise.all([sb.from('sat_fel_conexiones').select('*').eq('localidad_id', loc).maybeSingle(), sb.from('sat_fel_conexiones_ambientes').select('*').eq('localidad_id', loc)]);
+      if (loc !== ctx.sel.loc) return;
+      if (u.error || a.error) return faltaScript(ctx, u.error || a.error, '716 (conexión FEL por ambiente)');
+      uso = u.data; xs = {}; (a.data || []).forEach((y) => { xs[y.ambiente] = y; });
+      amb = amb || uso?.ambiente || 'PRUEBAS';
+      await pintar();
+    }
+    async function pintar() {
+      const data = xs[amb], otra = xs[amb === 'PRUEBAS' ? 'PRODUCCION' : 'PRUEBAS'] || {}, enUso = uso?.ambiente === amb || (!uso && amb === 'PRUEBAS');
+      // Un ambiente sin guardar propone los mismos identificadores del otro; la dirección siempre se escribe aparte.
+      x = data || { transaccion: 'SYSTEM_REQUEST', dato_certificar: 'POST_DOCUMENT_SAT', dato_anular: 'VOID_DOCUMENT', secreto: 'COFIDI', ...otra, id: null, url: '' };
+      const ed = ctx.admin ? '' : 'disabled', n = AMB[amb].toLowerCase();
+      const estado = enUso ? `<span class="pc-marca ${uso?.activo ? 'aprobada' : 'pendiente'}">${uso?.activo ? 'En uso: aquí se certifican las facturas' : 'Conexión sin activar'}</span>`
+        : `<span class="pc-marca definitiva">${data ? 'Guardada, no está en uso' : 'Sin configurar'}</span>${ctx.admin && uso ? `<button type="button" class="boton secundario-sm" data-accion="usar"><i class="ti ti-switch-horizontal" aria-hidden="true"></i> Facturar en ${n}</button>` : ''}`;
+      ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico ci-compacto"><div class="ci-barra"><div class="ci-tit"><b>Conexión del certificador</b> <span>${esc(empresaDe(ctx))}</span></div></div>
+        <div class="sm-amb"><div class="sm-seg" role="group" aria-label="Ambiente">${Object.entries(AMB).map(([k, l]) => `<button type="button" data-amb="${k}" aria-pressed="${k === amb}" class="${k === amb ? 'activo' : ''}">${l}</button>`).join('')}</div>${estado}<span class="sm-pie">Todo lo de abajo es solo del ambiente elegido.</span></div>
+        <div class="sm-form">${CAMPOS.map(([k, tx]) => `<label class="campo ${k === 'url' ? 'sm-ancho' : ''}"><span>${esc(tx)}</span><input name="${k}" value="${esc(x[k] || '')}" ${ed} autocomplete="off"></label>`).join('')}
+          ${enUso ? `<label class="pc-check"><input type="checkbox" name="activo" ${uso?.activo ? 'checked' : ''} ${ed}> Conexión activa</label>` : ''}</div>
+        ${enUso && uso?.url_anterior ? `<p class="sm-pie"><i class="ti ti-history" aria-hidden="true"></i> URL en el sistema anterior: <b>${esc(uso.url_anterior)}</b> (servicio puente en el servidor local; no se usa para conectar).</p>` : ''}${data ? `<p class="sm-pie">Registrada ${fh(data.creado_en)}${data.modificado_en ? ` · modificada ${fh(data.modificado_en)}` : ''}</p>` : ''}<div id="smCred"></div></div>`;
       await cargarCreds();
     }
     // ---- Credenciales por empresa y sucursal: los valores se envían para guardarse cifrados y nunca regresan a la pantalla ----
     async function cargarCreds() {
       const z = cont.querySelector('#smCred'); if (!z || !ctx.admin) return;
-      ambC = ambC || x.ambiente || 'PRUEBAS'; const org = ctx.sel.org, loc = ctx.sel.loc;
-      const { data, error } = await sb.rpc('sat_fel_credenciales_lista', { p_org: org, p_ambiente: ambC });
-      if (org !== ctx.sel.org || loc !== ctx.sel.loc) return;
+      const org = ctx.sel.org, loc = ctx.sel.loc, a = amb;
+      const { data, error } = await sb.rpc('sat_fel_credenciales_lista', { p_org: org, p_ambiente: a });
+      if (org !== ctx.sel.org || loc !== ctx.sel.loc || a !== amb) return;
       if (error) { z.innerHTML = `<p class="vacio">${/sat_fel_credenciales_lista/.test(error.message || '') ? 'Falta instalar el script 715 en Supabase.' : esc(window.UI.traducirError(error))}</p>`; return; }
       creds = data || []; pintarCreds();
     }
@@ -299,21 +313,20 @@
         const de = c.suc && creds.find((y) => y.loc === c.loc && !y.suc && y.id);
         const est = c.id ? '<span class="pc-marca aprobada">Registrada</span>' : de ? '<span class="pc-marca definitiva">Usa la de la empresa</span>' : '<span class="pc-marca pendiente">Sin registrar</span>';
         const b = (a, ic, tx, cl = 'secundario-sm') => `<button type="button" class="boton ${cl}" data-cred="${a}" data-k="${claveC(c)}"><i class="ti ${ic}" aria-hidden="true"></i> ${tx}</button>`;
-        const fil = `<tr class="${c.suc ? 'sm-suc' : ''} ${c.loc === ctx.sel.loc ? 'sm-act' : ''}"><td><b>${esc(c.codigo)}</b> ${esc(c.nombre || '')}${c.suc ? '<small>Sucursal</small>' : ''}</td><td>${esc(c.nit || '')}</td><td>${est}</td><td>${c.id ? `•••• ${esc(c.fin)}` : ''}</td><td>${c.id ? `${fh(c.modificado_en)}<small>${esc(c.por || '')}</small>` : ''}</td>
+        const fil = `<tr class="${c.suc ? 'sm-suc' : ''} ${c.loc === ctx.sel.loc ? 'sm-act' : ''}"><td><b>${esc(c.codigo)}</b> ${esc(c.nombre || '')}${c.suc ? '<small>Sucursal</small>' : ''}</td><td>${esc(c.nit || '')}</td><td>${est}</td><td>${c.id ? `•••• ${esc(c.fin)}` : ''}</td><td>${c.id ? `${fh(c.modificado_en)}<small>${esc(c.por || '')}</small>` : ''}</td><td>${c.suc ? '' : esc(AMB[c.conexion] || 'Sin activar')}</td>
           <td><div class="sm-acc">${b('editar', c.id ? 'ti-pencil' : 'ti-plus', c.id ? 'Cambiar' : 'Registrar')}${c.recuperable ? b('recuperar', 'ti-history', 'Usar la que ya certificó') : ''}${c.id ? b('quitar', 'ti-trash', 'Quitar') : ''}</div></td></tr>`;
-        return edC !== claveC(c) ? fil : fil + `<tr class="sm-edc"><td colspan="6"><form class="sm-form" data-cred-form autocomplete="off"><label class="campo"><span>Requestor de COFIDI (36 caracteres)</span><input type="password" name="cred_req" autocomplete="new-password" spellcheck="false"></label><label class="campo"><span>Usuario de COFIDI</span><input type="password" name="cred_usr" autocomplete="new-password" spellcheck="false"></label>
+        return edC !== claveC(c) ? fil : fil + `<tr class="sm-edc"><td colspan="7"><form class="sm-form" data-cred-form autocomplete="off"><label class="campo"><span>Requestor de COFIDI (36 caracteres)</span><input type="password" name="cred_req" autocomplete="new-password" spellcheck="false"></label><label class="campo"><span>Usuario o clave de COFIDI</span><input type="password" name="cred_usr" autocomplete="new-password" spellcheck="false"></label>
           <div class="sm-acc"><button type="submit" class="boton primario-sm"><i class="ti ti-lock" aria-hidden="true"></i> Guardar cifrado</button><button type="button" class="boton secundario-sm" data-cred="cancelar" data-k="">Cancelar</button></div>${c.suc && !c.con_bodega ? '<p class="sm-pie sm-ancho">Esta sucursal no tiene bodega asignada: sus facturas usarán la credencial de la empresa hasta que se le asigne en Sucursales.</p>' : ''}</form></td></tr>`;
       };
-      z.innerHTML = `<div class="sm-cred-tit"><b>Credenciales por empresa</b> <span>${creds.filter((c) => c.id).length} registradas · cada una es independiente: cambiar una no afecta a las demás</span>
-        <select data-cred-amb aria-label="Ambiente"><option value="PRUEBAS" ${ambC === 'PRUEBAS' ? 'selected' : ''}>Pruebas</option><option value="PRODUCCION" ${ambC === 'PRODUCCION' ? 'selected' : ''}>Producción</option></select></div>
-        <div class="pc-lineas cx-tabla iv-tabla pr-tabla sm-tabla sm-cred"><table><thead><tr><th>Empresa o sucursal</th><th>NIT</th><th>Credencial</th><th>Requestor</th><th>Actualizada</th><th></th></tr></thead><tbody>${creds.map(fila).join('') || '<tr><td colspan="6">Sin empresas con emisor FEL.</td></tr>'}</tbody></table></div>`;
+      z.innerHTML = `<div class="sm-cred-tit"><b>${amb === 'PRUEBAS' ? 'Credenciales de pruebas' : 'Credenciales de producción'}</b> <span>${creds.filter((c) => c.id).length} registradas · cada una es independiente: cambiar una no afecta a las demás</span></div>
+        <div class="pc-lineas cx-tabla iv-tabla pr-tabla sm-tabla sm-cred"><table><thead><tr><th>Empresa o sucursal</th><th>NIT</th><th>Credencial</th><th>Requestor</th><th>Actualizada</th><th>Certifica en</th><th></th></tr></thead><tbody>${creds.map(fila).join('') || '<tr><td colspan="7">Sin empresas con emisor FEL.</td></tr>'}</tbody></table></div>`;
       z.querySelector('[name=cred_req]')?.focus();
     }
-    cont.addEventListener('change', (e) => { if (e.target.matches('[data-cred-amb]')) { ambC = e.target.value; edC = null; cargarCreds(); return; } const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { ambC = null; edC = null; cargar(); } });
+    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { amb = null; edC = null; cargar(); } });
     cont.addEventListener('submit', async (e) => {
       const fo = e.target.closest('[data-cred-form]'); if (!fo) return; e.preventDefault();
       const c = creds.find((y) => claveC(y) === edC), b = fo.querySelector('[type=submit]'); if (!c || b.disabled) return; b.disabled = true;
-      const { error } = await sb.rpc('sat_fel_credencial_poner', { p_loc: c.loc, p_suc: c.suc, p_ambiente: ambC, p_requestor: fo.elements.cred_req.value, p_usuario: fo.elements.cred_usr.value });
+      const { error } = await sb.rpc('sat_fel_credencial_poner', { p_loc: c.loc, p_suc: c.suc, p_ambiente: amb, p_requestor: fo.elements.cred_req.value, p_usuario: fo.elements.cred_usr.value });
       if (error) { b.disabled = false; return window.FIN.aviso(window.UI.traducirError(error)); }
       edC = null; window.FIN.aviso(`Credencial de ${c.codigo} guardada`); cargarCreds();
     });
@@ -329,15 +342,27 @@
       if (error) { b.disabled = false; return window.FIN.aviso(window.UI.traducirError(error)); }
       window.FIN.aviso(a === 'quitar' ? `Credencial de ${c.codigo} quitada` : `Credencial de ${c.codigo} guardada`); edC = null; cargarCreds();
     });
+    const leer = () => Object.fromEntries(CAMPOS.map(([k]) => [k, cont.querySelector(`[name=${k}]`).value.trim()]));
+    const cambio = () => ctx.admin && CAMPOS.some(([k]) => (x.id || k === 'url') && leer()[k] !== (x[k] || ''));
     cont.addEventListener('click', async (e) => {
-      if (!e.target.closest('[data-accion="guardar"]')) return;
-      const v = { organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, activo: cont.querySelector('[name=activo]').checked, modificado_en: new Date().toISOString() };
-      CAMPOS.forEach(([k]) => { const el = cont.querySelector(`[name=${k}]`); v[k] = el.value.trim() || null; });
-      ['transaccion', 'dato_certificar', 'dato_anular', 'secreto'].forEach((k) => { if (!v[k]) v[k] = x[k] || ''; });
-      if (v.activo && !v.url) return window.FIN.aviso('Para activar la conexión indica la URL del web service');
+      const s = e.target.closest('[data-amb]');
+      if (s) {
+        if (s.dataset.amb === amb || (cambio() && !confirm('Hay cambios sin guardar en este ambiente. ¿Descartarlos?'))) return;
+        amb = s.dataset.amb; edC = null; return pintar();
+      }
+      const b = e.target.closest('[data-accion="guardar"], [data-accion="usar"]'); if (!b) return;
+      if (b.dataset.accion === 'usar') {
+        if (cambio()) return window.FIN.aviso('Guarda primero los cambios de este ambiente');
+        if (!confirm(amb === 'PRODUCCION' ? `¿Facturar en producción en ${empresaDe(ctx)}? Desde ese momento cada factura que certifiques será un documento real ante la SAT.` : `¿Facturar en pruebas en ${empresaDe(ctx)}? Las facturas que certifiques no tendrán validez ante la SAT.`)) return;
+        b.disabled = true; const { error } = await sb.rpc('sat_fel_conexion_usar', { p_loc: ctx.sel.loc, p_ambiente: amb });
+        if (error) { b.disabled = false; return alert(window.UI.traducirError(error)); }
+        window.FIN.aviso('Ambiente cambiado'); return cargar();
+      }
+      const v = leer(), act = cont.querySelector('[name=activo]');
+      if (act?.checked && !v.url) return window.FIN.aviso('Para activar la conexión indica la URL del web service');
       if (v.url && (!/^https?:[/]{2}/i.test(v.url) || /[/](invoice([/]|$)|login([/?.]|$))/i.test(v.url))) return alert('Esa dirección no es la del web service del certificador: los documentos no llegarían. En COFIDI termina en /webservicefront/factwsfront.asmx');
-      const { error } = x.id ? await sb.from('sat_fel_conexiones').update(v).eq('id', x.id) : await sb.from('sat_fel_conexiones').insert(v);
-      if (error) return window.FIN.aviso(window.UI.traducirError(error));
+      b.disabled = true; const { error } = await sb.rpc('sat_fel_conexion_guardar', { p_loc: ctx.sel.loc, p_ambiente: amb, p_datos: v, p_activo: act ? act.checked : null });
+      b.disabled = false; if (error) return alert(window.UI.traducirError(error));
       window.FIN.aviso('Conexión guardada'); cargar();
     });
     iniciar();
