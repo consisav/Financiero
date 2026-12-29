@@ -34,6 +34,7 @@ alter table public.banco_boleta_reversiones add constraint banco_boleta_reversio
 create or replace function public.banco_boleta_numero_tg() returns trigger
 language plpgsql security definer set search_path = '' as $f$
 begin
+  if current_setting('fin.boleta_restaurar', true) = 'si' then return new; end if; -- la que se restaura conserva el suyo (script 700)
   new.numero := greatest(new.numero, (select coalesce(max(e.boleta_numero), 0) + 1 from public.banco_boletas_eliminadas e where e.localidad_id = new.localidad_id));
   return new;
 end $f$;
@@ -59,7 +60,7 @@ begin
   v_mot := left(v_mot, 300);
   if b.id is not null then
     select v.paso, to_jsonb(v) into v_paso, v_d from public.banco_boletas_vista v where v.id = b.id;
-    v_d := jsonb_build_object('boleta', v_d, 'lineas', (select coalesce(jsonb_agg(to_jsonb(l) || jsonb_build_object('facturas', (select coalesce(jsonb_agg(to_jsonb(f) order by f.id), '[]'::jsonb) from public.banco_boleta_facturas f where f.linea_id = l.id)) order by l.linea), '[]'::jsonb) from public.banco_boleta_lineas l where l.boleta_id = b.id),
+    v_d := jsonb_build_object('boleta', v_d || to_jsonb(b), 'nota', (select to_jsonb(x) from public.movimientos_bancarios x where x.id = b.movimiento_id and x.estado = 'ACTIVO'), 'lineas', (select coalesce(jsonb_agg(to_jsonb(l) || jsonb_build_object('facturas', (select coalesce(jsonb_agg(to_jsonb(f) order by f.id), '[]'::jsonb) from public.banco_boleta_facturas f where f.linea_id = l.id)) order by l.linea), '[]'::jsonb) from public.banco_boleta_lineas l where l.boleta_id = b.id),
       'reversiones', (select coalesce(jsonb_agg(r.numero order by r.numero), '[]'::jsonb) from public.banco_boleta_reversiones r where r.boleta_id = b.id));
     select * into m from public.movimientos_bancarios where id = b.movimiento_id;
     if m.id is not null then
@@ -87,10 +88,8 @@ end $f$;
 revoke all on function public.banco_boleta_eliminar(bigint, bigint, text), public.banco_boleta_numero_tg() from public, anon, authenticated;
 grant execute on function public.banco_boleta_eliminar(bigint, bigint, text) to authenticated;
 
--- El archivo de un documento eliminado lo puede borrar quien lo eliminó, aunque lo haya subido otra persona.
+-- El archivo se conserva en el almacenamiento para poder restaurarlo desde la bitácora (script 700).
 drop policy if exists "banco boletas: quitar eliminadas" on storage.objects;
-create policy "banco boletas: quitar eliminadas" on storage.objects for delete to authenticated using (bucket_id = 'banco-boletas' and public.puede_editar_catalogos()
-  and exists (select 1 from public.banco_boletas_eliminadas e where e.ruta = objects.name) and not exists (select 1 from public.banco_boletas b where b.ruta = objects.name) and not exists (select 1 from public.banco_boleta_cargas c where c.ruta = objects.name));
 
 notify pgrst, 'reload schema';
 commit;

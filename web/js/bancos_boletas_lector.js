@@ -187,6 +187,30 @@
     return r;
   }
 
+  // Pago de una planilla del IGSS: su encabezado trae la referencia, el patrono, el recibo, el vencimiento y la firma electrónica.
+  const NO = '(?:n[o0]|num|numero)\\s*[.:º°]?\\s*(?:de\\s+)?', IGSS = { cuenta: /^cuenta\b/i, lote: new RegExp(`^${NO}referencia`, 'i'), fecha: /^fecha\s+(?:de\s+)?pago/i, tipo: /^tipo\s+de\s+pago/i, patrono: new RegExp(`^${NO}patron[oa]l?`, 'i'), recibo: new RegExp(`^${NO}recibo`, 'i'), vence: /^fecha\s+(?:de\s+)?vencimiento/i, firma: /^firma\s+electronica/i, total: /^total(?:\s+(?:a\s+pagar|pagado))?/i };
+  const llano = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(), esEtq = (s) => Object.values(IGSS).some((re) => re.test(llano(s)));
+  function igss(xs) {
+    const val = (k) => {
+      const e = xs.find((x) => IGSS[k].test(llano(x.s)) && (k !== 'cuenta' || !/^cuenta\s+(destino|acreditada)/i.test(llano(x.s)))); if (!e) return '';
+      let v = sinDos(llano(e.s).replace(IGSS[k], '')) || sinDos(derecha(xs, e, 0.9 * Math.max(1, e.h / 24))), y = e.y;
+      const bajo = (de) => orden(xs.filter((x) => x.y > de + 1 && x.y - de < e.h * 2.6 && x.x1 > e.x0 - e.h && !esEtq(x.s)))[0];
+      if (!v) { const b = bajo(y); if (b) { v = sinDos(b.s); y = b.y; } }
+      // La firma electrónica puede seguir en los renglones de abajo.
+      if (k === 'firma') for (let i = 0; i < 4 && v; i += 1) { const b = bajo(y); if (!b || !/^[\w+/=-]{6,}$/.test(b.s.trim())) break; v += b.s.trim(); y = b.y; }
+      return v;
+    };
+    const r = NUEVA(), cta = val('cuenta'), tot = val('total'), f = fechaHora(val('fecha'), true), ve = fechaHora(val('vence'), true);
+    r.banco = bancoDe(xs); r.convenio = 'PAGO PLANILLA IGSS'; r.lote = val('lote').replace(/\s/g, ''); r.monto_total = plata(tot); r.moneda = monedaDe(tot) || (/USD/.test(cta) ? 'USD' : 'GTQ');
+    r.cuenta_debitar = cta.match(/[xX*\d][xX*\d-]*\d{3,}/)?.[0]?.replace(/-+$/, '') || ''; r.empresa = cta.match(/(?:Monetari[oa]s?|Ahorros?)\s*[-—]\s*(.+?)\s*[-—]\s*(?:GTQ|USD)/i)?.[1] || '';
+    // En una fotografía las X se leen de cualquier forma: quedan los últimos dígitos de la cuenta.
+    if (!r.cuenta_debitar) { const n = cta.match(/^\S*?(\d{4,})(?=\s*[-—]|\s|$)/)?.[1]; if (n) r.cuenta_debitar = `XXXXXX${n.slice(-4)}`; } else if (/^[x0]{3,}[0-9]{4}$/i.test(r.cuenta_debitar)) r.cuenta_debitar = `XXXXXX${r.cuenta_debitar.slice(-4)}`; if (f) { r.fecha = f.fecha; r.fecha_aplicacion = f.hora; }
+    r.datos = { formato: 'IGSS', patrono: val('patrono'), recibo: val('recibo'), vencimiento: ve?.fecha || '', firma: val('firma').replace(/\s/g, '') };
+    if (r.monto_total) r.lineas.push(pago({ tipo: 'IMPUESTO', cuenta: 'IGSS', identificador: r.datos.recibo, nombre: 'INSTITUTO GUATEMALTECO DE SEGURIDAD SOCIAL', descripcion: 'PLANILLA IGSS', monto: r.monto_total, numeros: [] }));
+    if (!r.lote) r.lote = r.datos.recibo.replace(/\s/g, '');
+    return r;
+  }
+
   // Cualquier otro comprobante: cada dato se busca por sus etiquetas, al lado o debajo de ellas. El orden es la preferencia.
   const LEX = { lote: [/^no de lote$/, /^nota (de )?debito$/, /^(no|numero|num)( de)? (autorizacion|transferencia|transaccion|documento|comprobante|referencia|boleta)$/, /^(autorizacion|referencia|comprobante|documento|transaccion)$/, /^(no|numero)( de)? (operacion|proceso)$/, /^codigo de (autorizacion|transaccion|referencia)$/],
     debito: [/^(no |numero )?(de )?cuenta (a )?(debito|debitar|debitada|origen)$/, /^cuenta (de )?origen$/, /^(desde|de) (la )?cuenta$/, /^cuenta (monetaria|empresarial)$/, /^cuenta$/], nomdeb: [/^nombre (de la )?cuenta (debito|origen)$/, /^nombre (de la )?empresa$/, /^(ordenante|titular)$/],
@@ -201,7 +225,7 @@
     const r = NUEVA(), dig = (v) => /\d{3,}/.test(v), mt = val('monto', (v) => plata(v) > 0), todo = xs.map((x) => x.s).join(' ');
     r.banco = bancoDe(xs); r.lote = val('lote', dig).match(/[A-Z]{0,5}-?\d[\d-]*/i)?.[0] || ''; r.monto_total = plata(mt); r.moneda = monedaDe(`${val('moneda')} `) || monedaDe(mt) || monedaDe(todo.match(/(US\$|\$|\bQ\.?)\s*\d/)?.[0] || '');
     r.cuenta_debitar = val('debito', dig).match(/[xX*\d][xX*\d-]*\d{3,}(?:-\d+)*/)?.[0] || ''; if (!r.cuenta_debitar) r.cuenta_debitar = xs.map((x) => x.s.match(/\b\d{1,3}-\d{5,8}-\d\b/)?.[0]).find(Boolean) || '';
-    r.empresa = val('nomdeb'); r.usuario_creador = val('usuario'); r.convenio = orden(xs).map((x) => x.s.trim()).find((s) => /^(transferencia|pago|comprobante|constancia)\b/i.test(s) && s.length < 60) || 'TRANSFERENCIA'; if (!r.banco && /^d{2,3}-d{4,8}-d$/.test(r.cuenta_debitar)) r.banco = 'G&T'; if (/\bach\b/i.test(todo) && !/ach/i.test(r.convenio)) r.convenio += ' ACH';
+    r.empresa = val('nomdeb'); r.usuario_creador = val('usuario'); r.convenio = orden(xs).map((x) => x.s.trim()).find((s) => /^(transferencia|pago|comprobante|constancia)\b/i.test(s) && s.length < 60) || 'TRANSFERENCIA'; if (!r.banco && /^\d{2,3}-\d{4,8}-\d$/.test(r.cuenta_debitar)) r.banco = 'G&T'; if (/\bach\b/i.test(todo) && !/ach/i.test(r.convenio)) r.convenio += ' ACH';
     const dm = r.banco !== 'INDUSTRIAL', fe = fechaHora(val('fecha', (v) => fechaHora(v, dm)) || todo, dm); if (fe) { r.fecha = fe.fecha; r.fecha_aplicacion = fe.hora; } const tc = numero(val('cambio')); if (tc > 1) r.tipo_cambio = tc;
     const tabla = interpretar([xs], false, true).lineas.map((l) => pago(l)), com = plata(val('comision')) || 0;
     if (tabla.length) { r.lineas = tabla; r.operaciones = tabla.length; const t = Math.round(tabla.reduce((a, l) => a + l.monto, 0) * 100) / 100; if (!r.monto_total || r.monto_total < t) r.monto_total = t; }
@@ -217,7 +241,8 @@
     const out = [];
     pg.forEach((xs) => {
       const t = txt(xs); let rs;
-      if (/detalle de transferencia ach/.test(t) && /no de transferencia/.test(t)) rs = [biAch(xs)];
+      if (/planillas? (del? )?igss|pago (del? )?igss/.test(t) || (/(no|numero) (de )?patron/.test(t) && /(no|numero) (de )?recibo/.test(t))) rs = [igss(xs)];
+      else if (/detalle de transferencia ach/.test(t) && /no de transferencia/.test(t)) rs = [biAch(xs)];
       else if (/transferencia al exterior/.test(t)) rs = [gytExterior(xs)];
       else if (/transferencias a terceros/.test(t) && xs.some((x) => /^[A-Z]{2,5}-\d+$/.test(x.s.trim()))) rs = gytTerceros(xs);
       else if (/codigo del formulario/.test(t) && /importe pagado|monto pagado|total pagado/.test(t)) rs = [impuesto(xs)];
@@ -235,7 +260,7 @@
     if (!obrero) { avance('Preparando la lectura de imágenes (la primera vez tarda un poco)…'); obrero = await T.createWorker('spa'); }
     avance('Leyendo la boleta escaneada…');
     const { data } = await obrero.recognize(lienzo);
-    return (data.words || []).filter((w) => w.confidence > 20 && !/^[|_—\-[\]]+$/.test(w.text)).map((w) => ({ s: w.text, x0: w.bbox.x0, x1: w.bbox.x1, y: w.bbox.y1, h: Math.max(8, w.bbox.y1 - w.bbox.y0) }));
+    return (data.words || []).filter((w) => (w.confidence > 20 || /\d{4}[-—](moneta|ahorro)/i.test(w.text)) && !/^[|_—\-[\]]+$/.test(w.text)).map((w) => ({ s: w.text, x0: w.bbox.x0, x1: w.bbox.x1, y: w.bbox.y1, h: Math.max(8, w.bbox.y1 - w.bbox.y0) }));
   }
   // Textos del documento con su posición, por página.
   async function extraer(file, avance = () => {}) {

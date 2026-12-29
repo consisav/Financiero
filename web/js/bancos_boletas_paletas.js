@@ -36,8 +36,8 @@
 
   // ---------- Barra de paletas de la boleta ----------
   function barra(r, pal, revs) {
-    const L = [['pagos', 'ti-list-details', 'Pagos y facturas', r.lineas.length], ['cxp', 'ti-file-dollar', 'Aplicación a cuentas por pagar', ''], ['asiento', 'ti-book-2', 'Asiento contable', ''], ...(r.id ? [['banco', 'ti-building-bank', 'Aplicación en banco', '']] : []), ['datos', 'ti-id', 'Datos del documento', ''], ...(r.id ? [['rev', 'ti-arrow-back-up', 'Reversiones', revs || '']] : [])];
-    return `<div class="bbp-pal"><div class="rp-pestanas" role="tablist">${L.map(([k, i, t, n]) => `<button type="button" role="tab" data-bpal="${k}" class="${pal === k ? 'activa' : ''}" aria-selected="${pal === k}">${ico(i)} ${t}${n ? ` <b>${n}</b>` : ''}</button>`).join('')}</div><span class="bbp-pgr" data-pager="${pal === 'asiento' ? 'asiento' : pal}"></span></div>`;
+    const ig = window.BOLETA_VISTA.esIgss(r), L = ig ? [['pagos', 'ti-list-details', 'Detalle y contabilización', ''], ...(r.id ? [['banco', 'ti-building-bank', 'Aplicación en banco', '']] : []), ...(revs ? [['rev', 'ti-arrow-back-up', 'Reversiones', revs]] : [])] : [['pagos', 'ti-list-details', 'Pagos y facturas', r.lineas.length], ['cxp', 'ti-file-dollar', 'Aplicación a cuentas por pagar', ''], ['asiento', 'ti-book-2', 'Asiento contable', ''], ...(r.id ? [['banco', 'ti-building-bank', 'Aplicación en banco', '']] : []), ['datos', 'ti-id', 'Datos del documento', ''], ...(r.id ? [['rev', 'ti-arrow-back-up', 'Reversiones', revs || '']] : [])];
+    return `<div class="bbp-pal"><div class="rp-pestanas" role="tablist">${L.map(([k, i, t, n]) => `<button type="button" role="tab" data-bpal="${k}" class="${pal === k ? 'activa' : ''}" aria-selected="${pal === k}">${ico(i)} ${t}${n ? ` <b>${n}</b>` : ''}</button>`).join('')}</div><span class="bbp-pgr" data-pager="${ig && pal === 'pagos' ? 'nada' : pal}"></span></div>`;
   }
 
   // Lo que liquida un abono en la moneda de la factura (igual que en la base: a menos del 2 % del saldo, liquida la factura completa).
@@ -79,18 +79,18 @@
   async function eliminar(sb, { r, xs }, listo, errorDe) {
     let d = null; if (r?.nota_folio) { const x = await sb.rpc('banco_boleta_rastro', { p_boleta: r.id }); if (x.error) return window.FIN.aviso(errorDe(x.error)); d = x.data; if (d.impide && !(d.propia && r.conciliado)) return window.FIN.aviso(d.impide); }
     const n = xs?.length || 1, tt = r ? `Eliminar la boleta ${r.numero} · lote ${r.lote || '—'}` : n === 1 ? `Eliminar el documento · lote ${xs[0].lote || '—'}` : `Eliminar ${n} documentos cargados`;
-    const nota = '<p class="bbp-nota bbp-elim">Desaparece del proceso y del reporte, y se borra su documento. No se puede deshacer. Solo queda la constancia con la justificación, en Reporte de boletas · Eliminadas.</p>', fila = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${c}</td></tr>`;
+    const nota = '<p class="bbp-nota bbp-elim">Desaparece del proceso y del reporte, y queda en la Bitácora de eliminaciones con su justificación y su documento. Si fue un error, desde ahí se restaura.</p>', fila = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${c}</td></tr>`;
     const cuerpos = d ? caras(d, false, () => `${nota}${r.conciliado && d.propia ? '<p class="bbp-nota">También se quita su aplicación en banco: la nota de débito deja de estar conciliada antes de anularse.</p>' : ''}`)
       : [['res', 'ti-trash', 'Qué se elimina', () => `${nota}<div class="bbp-tw"${xs ? ' data-pag="modal"' : ''}><table class="bbp-t bbp-op"><thead><tr><th>Registro</th><th>Detalle</th><th>Al eliminar</th></tr></thead><tbody>${xs ? xs.map((y) => fila(`Lote ${y.lote || '—'}`, `${y.sim || 'Q'} ${m2(y.monto || 0)} · ${y.nombre || ''}`, 'Se elimina')).join('')
-        : [fila('Boleta', `${r.numero} · lote ${r.lote || '—'} · ${r.cta?.simbolo || 'Q'} ${m2(r.valor)}`, 'Se elimina'), fila('Pagos y facturas', `${r.lineas?.length || 0} pago(s)`, 'Se eliminan de la boleta'), fila('Documento del banco', r.archivo || '—', r.ruta ? 'Se borra' : 'No tenía'), fila('Contabilidad y cuentas por pagar', 'No tiene nada contabilizado', 'Sin cambios')].join('')}</tbody></table></div>`]];
-    const { velo, fin } = modal(tt, d ? 'Primero se reversan todas sus operaciones y después se elimina.' : 'Se quita del proceso definitivamente.', `<label class="bbp-mot"><span>Justificación</span><input type="text" maxlength="300" name="motivo" placeholder="Por qué se elimina"></label><button type="button" class="boton secundario-sm" data-v="cerrar">Cancelar</button><button type="button" class="boton secundario-sm rp-peligro" data-v="si" disabled>${ico('ti-trash')} ${d ? 'Reversar y eliminar' : 'Eliminar'}</button>`, cuerpos);
+        : [fila('Boleta', `${r.numero} · lote ${r.lote || '—'} · ${r.cta?.simbolo || 'Q'} ${m2(r.valor)}`, 'Se elimina'), fila('Pagos y facturas', `${r.lineas?.length || 0} pago(s)`, 'Se eliminan de la boleta'), fila('Documento del banco', r.archivo || '—', r.ruta ? 'Se guarda en la bitácora' : 'No tenía'), fila('Contabilidad y cuentas por pagar', 'No tiene nada contabilizado', 'Sin cambios')].join('')}</tbody></table></div>`]];
+    const { velo, fin } = modal(tt, d ? 'Primero se reversan todas sus operaciones y después se elimina.' : 'Se quita del proceso y queda en la bitácora de eliminaciones.', `<label class="bbp-mot"><span>Justificación</span><input type="text" maxlength="300" name="motivo" placeholder="Por qué se elimina"></label><button type="button" class="boton secundario-sm" data-v="cerrar">Cancelar</button><button type="button" class="boton secundario-sm rp-peligro" data-v="si" disabled>${ico('ti-trash')} ${d ? 'Reversar y eliminar' : 'Eliminar'}</button>`, cuerpos);
     const b = velo.querySelector('[data-v="si"]'), i = velo.querySelector('[name="motivo"]'); i.focus(); i.addEventListener('input', () => { b.disabled = !i.value.trim(); });
     b.addEventListener('click', async () => {
       b.disabled = true; const hechas = [];
       for (const y of xs || [null]) {
         const x = await sb.rpc('banco_boleta_eliminar', { p_boleta: r?.id ?? null, p_carga: y?.carga_id ?? null, p_motivo: i.value.trim() });
         if (x.error) { window.FIN.aviso(errorDe(x.error)); break; }
-        if (x.data.ruta) await sb.storage.from('banco-boletas').remove([x.data.ruta]); hechas.push({ ...x.data, y });
+        hechas.push({ ...x.data, y });
       }
       if (!hechas.length) { b.disabled = false; return; } fin(); await listo(hechas);
     });
@@ -111,5 +111,5 @@
   }
   const vistaRev = (xs) => (!xs?.length ? '<p class="vacio">La boleta no se ha reversado.</p>' : `<div class="bbp-tw bbp-llena" data-pag="rev"><table class="bbp-t"><thead><tr><th>No.</th><th>Reversada</th><th>Motivo</th><th>Nota de débito</th><th>Partida</th><th class="num">Valor</th><th class="num">Facturas</th><th>Vuelta a aplicar</th><th>Documento</th></tr></thead><tbody>${xs.map((v) => `<tr><td data-c="No."><b>${v.numero}</b></td><td data-c="Reversada">${fmt.fechaHora(v.reversada_en)}<small>${esc(v.usuario || '')}</small></td><td data-c="Motivo">${esc(v.motivo)}</td><td data-c="Nota de débito">${v.datos.nota.folio}<small>${v.nota_anulada ? 'Anulada' : 'Separada'}</small></td><td data-c="Partida">${partidaTxt(v.datos)}</td><td class="num" data-c="Valor">${esc(v.datos.cuenta.simbolo)} ${m2(v.datos.nota.valor)}</td><td class="num" data-c="Facturas">${v.datos.facturas.length}</td><td data-c="Vuelta a aplicar">${v.reaplicada_en ? `${fmt.fechaHora(v.reaplicada_en)}<small>${esc(v.reaplicada_por || '')}${v.nota ? ` · nota ${v.nota}` : ''}</small>` : chip('amb', 'Pendiente')}</td><td><button type="button" class="boton secundario-sm" data-rdoc="${v.id}">${ico('ti-file-text')} Ver documento</button></td></tr>`).join('')}</tbody></table></div>`);
 
-  window.BOLETA_VISTA = { paginar, vigilar, barra, aplica, reversar, eliminar, documento, leerRev, vistaRev };
+  window.BOLETA_VISTA = { modal, paginar, vigilar, barra, aplica, reversar, eliminar, documento, leerRev, vistaRev };
 })();

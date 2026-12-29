@@ -12,6 +12,7 @@ begin;
 
 alter table public.banco_boletas add column if not exists tipo_cambio numeric(18,6), add column if not exists banco_documento text,
   add column if not exists nota_enlazar_id bigint references public.movimientos_bancarios (id) on delete set null, add column if not exists nota_nueva boolean not null default false;
+alter table public.banco_boletas add column if not exists datos jsonb;
 alter table public.banco_boleta_lineas add column if not exists tipo text not null default 'PAGO', add column if not exists cuenta_id bigint references public.cuentas (id);
 do $c$ begin if not exists (select 1 from pg_constraint where conname = 'banco_boleta_lineas_tipo') then
   alter table public.banco_boleta_lineas add constraint banco_boleta_lineas_tipo check (tipo in ('PAGO', 'IMPUESTO', 'COMISION')); end if; end $c$;
@@ -267,7 +268,7 @@ begin
     end loop;
     select count(distinct l.proveedor_id), string_agg(distinct f.numero, ', ') into v_np, v_docs from public.banco_boleta_lineas l left join public.banco_boleta_facturas f on f.linea_id = l.id where l.boleta_id = b.id and l.operada;
     if v_np = 1 then select p.* into v_prov from public.proveedores p where p.id = (select max(l.proveedor_id) from public.banco_boleta_lineas l where l.boleta_id = b.id and l.operada); end if;
-    select case when bool_and(l.tipo = 'IMPUESTO') then 'PAGO DE IMPUESTOS' when v_np > 0 then 'PAGO A PROVEEDORES' else 'PAGO' end, string_agg(coalesce(l.descripcion, l.nombre), ', ' order by l.linea) filter (where l.cuenta_id is not null and l.tipo <> 'COMISION')
+    select case when b.datos ->> 'formato' = 'IGSS' then 'PAGO PLANILLA IGSS' when bool_and(l.tipo = 'IMPUESTO') then 'PAGO DE IMPUESTOS' when v_np > 0 then 'PAGO A PROVEEDORES' else 'PAGO' end, string_agg(coalesce(l.descripcion, l.nombre), ', ' order by l.linea) filter (where l.cuenta_id is not null and l.tipo <> 'COMISION')
       into v_con, v_part from public.banco_boleta_lineas l where l.boleta_id = b.id and l.operada and l.tipo <> 'COMISION';
     v_docs := concat_ws(' · ', 'FAC ' || v_docs, v_part); v_part := null;
     if v_np = 0 then v_prov.nombre_comercial := (select max(l.nombre) from public.banco_boleta_lineas l where l.boleta_id = b.id and l.operada and l.tipo <> 'COMISION'); end if;
@@ -338,14 +339,15 @@ begin
     if nullif(p ->> 'ruta', '') is not null and (p ->> 'ruta') not like format('%s/%s/%%', v_org, v_loc) then raise exception 'El archivo no corresponde a la empresa.'; end if;
     perform pg_advisory_xact_lock(694, v_loc::integer);
     select coalesce(max(numero), 0) + 1 into v_num from public.banco_boletas where localidad_id = v_loc;
-    insert into public.banco_boletas (organizacion_id, localidad_id, numero, cuenta_bancaria_id, lote, empresa, convenio, tipo_convenio, usuario_creador, cuenta_debitar, fecha, fecha_creacion, fecha_aplicacion, operaciones, monto_total, valor, observaciones, ruta, archivo, tipo, tamano, usuario, tipo_cambio, banco_documento, nota_enlazar_id, nota_nueva, huella)
+    insert into public.banco_boletas (organizacion_id, localidad_id, numero, cuenta_bancaria_id, lote, empresa, convenio, tipo_convenio, usuario_creador, cuenta_debitar, fecha, fecha_creacion, fecha_aplicacion, operaciones, monto_total, valor, observaciones, ruta, archivo, tipo, tamano, usuario, tipo_cambio, banco_documento, nota_enlazar_id, nota_nueva, huella, datos)
     values (v_org, v_loc, v_num, v_cb.id, trim(p ->> 'lote'), nullif(trim(p ->> 'empresa'), ''), nullif(trim(p ->> 'convenio'), ''), nullif(trim(p ->> 'tipo_convenio'), ''), nullif(trim(p ->> 'usuario_creador'), ''), nullif(trim(p ->> 'cuenta_debitar'), ''),
       (p ->> 'fecha')::date, nullif(p ->> 'fecha_creacion', '')::timestamp, nullif(p ->> 'fecha_aplicacion', '')::timestamp, nullif(p ->> 'operaciones', '')::integer, v_tot, v_ok, nullif(trim(p ->> 'observaciones'), ''),
-      nullif(p ->> 'ruta', ''), nullif(p ->> 'archivo', ''), nullif(p ->> 'tipo', ''), nullif(p ->> 'tamano', '')::bigint, coalesce((select upper(x.usuario) from public.perfiles x where x.id = (select auth.uid())), 'SISTEMA'), v_tc, nullif(trim(p ->> 'banco_documento'), ''), nullif(p ->> 'nota_enlazar_id', '')::bigint, coalesce((p ->> 'nota_nueva')::boolean, false), nullif(p ->> 'huella', ''))
+      nullif(p ->> 'ruta', ''), nullif(p ->> 'archivo', ''), nullif(p ->> 'tipo', ''), nullif(p ->> 'tamano', '')::bigint, coalesce((select upper(x.usuario) from public.perfiles x where x.id = (select auth.uid())), 'SISTEMA'), v_tc, nullif(trim(p ->> 'banco_documento'), ''), nullif(p ->> 'nota_enlazar_id', '')::bigint, coalesce((p ->> 'nota_nueva')::boolean, false), nullif(p ->> 'huella', ''), case when jsonb_typeof(p -> 'datos') = 'object' then p -> 'datos' end)
     returning id into v_id;
   else
     update public.banco_boletas set cuenta_bancaria_id = v_cb.id, lote = trim(p ->> 'lote'), fecha = (p ->> 'fecha')::date, monto_total = v_tot, valor = v_ok, observaciones = nullif(trim(p ->> 'observaciones'), ''), tipo_cambio = v_tc,
-      nota_enlazar_id = nullif(p ->> 'nota_enlazar_id', '')::bigint, nota_nueva = coalesce((p ->> 'nota_nueva')::boolean, false) where id = v_id;
+      nota_enlazar_id = nullif(p ->> 'nota_enlazar_id', '')::bigint, nota_nueva = coalesce((p ->> 'nota_nueva')::boolean, false),
+      datos = case when jsonb_typeof(p -> 'datos') = 'object' then p -> 'datos' else datos end where id = v_id;
     update public.banco_ec_lineas set boleta_id = null where boleta_id = v_id and estado = 'PENDIENTE';
     delete from public.banco_boleta_lineas where boleta_id = v_id;
   end if;
