@@ -71,7 +71,7 @@
     if (logo) { let px = 0; desdeTexto = L; for (let c = 0; c < L; c += 1) { const w = (cols[c].ancho || 14) * 7 + 5; if (px + w > logo.ancho + 8) { desdeTexto = c + 1; sangTexto = Math.max(0, Math.ceil((logo.ancho + 8 - px) / 10)); break; } px += w; } }
     ws.mergeCells(1, desdeTexto, 1, L); ws.getCell(1, desdeTexto).value = org?.nombre || '';
     ws.getCell(1, desdeTexto).font = { bold: true, size: 13, color: { argb: AZUL } };
-    ws.mergeCells(2, desdeTexto, 2, L); ws.getCell(2, desdeTexto).value = loc ? `${loc.codigo} · ${loc.nombre_comercial}` : '';
+    ws.mergeCells(2, desdeTexto, 2, L); ws.getCell(2, desdeTexto).value = loc ? `${loc.codigo} · ${loc.nombre_comercial}` : M.detalle || '';
     ws.getCell(2, desdeTexto).font = { size: 10, color: { argb: 'FF555555' } };
     [1, 2].forEach((r) => { ws.getCell(r, desdeTexto).alignment = { vertical: 'middle', wrapText: false, indent: sangTexto }; });
     // b) Centro: título y parámetros (en tres renglones).
@@ -142,7 +142,8 @@
     let ExcelJS;
     try { ExcelJS = await cargar(); } catch (err) { window.FIN.aviso(err.message); return false; }
     window.FIN.aviso('Generando el reporte…');
-    const M = await marca(sb, cfg.orgId, cfg.locId);
+    const M = await marca(sb, cfg.grupo ? cfg.grupo.orgId : cfg.orgId, cfg.locId);
+    if (cfg.grupo) { M.org = { ...M.org, nombre: cfg.grupo.nombre }; M.detalle = cfg.grupo.detalle; } // integración corporativa: el grupo en lugar de una empresa
     M.yo = window.FIN.perfil ? window.FIN.perfil() : {};
     M.ahora = new Date().toLocaleString('es-GT', { timeZone: 'America/Guatemala', hour12: false, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(',', '');
     const wb = new ExcelJS.Workbook();

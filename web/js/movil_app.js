@@ -159,7 +159,7 @@
   }
   const prefiere = () => { try { return JSON.parse(localStorage.getItem(VISTA_TABLA) || '{}'); } catch { return {}; } };
   function tablas(v) {
-    const { g } = actual(), rep = g?.id === 'reportes', k = location.hash.split('/').slice(0, 3).join('/'), pref = prefiere()[k];
+    const { g } = actual(), rep = g?.id === 'reportes' || g?.id === 'corporativa', k = location.hash.split('/').slice(0, 3).join('/'), pref = prefiere()[k];
     v.querySelectorAll('table').forEach((t) => {
       if (t.closest('.modal, .leaflet-container, .crp-conceptos, .kc-caja') || t.parentElement.closest('table') || !visible(t)) return;
       const filasCab = t.tHead?.rows || [], cab = filasCab.length === 1 ? [...filasCab[0].cells] : [], cuerpo = [...t.tBodies].flatMap((b) => [...b.rows]);

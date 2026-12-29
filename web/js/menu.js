@@ -1502,6 +1502,40 @@ window.MODULOS = [
   ];
 })();
 
+// Contabilidad › Integración Corporativa (corporativo_*.js, script 707).
+(function () {
+  const m = window.MODULOS.find((x) => x.id === 'contabilidad');
+  if (!m) return;
+  const p = (id, nombre, icono, descripcion, mas) => ({ id, nombre, icono, descripcion, ...mas }), g = m.grupos || window.GRUPOS, q = 'Todas las empresas del grupo o las que elijas.';
+  m.grupos = [...g.filter((x) => x.id !== 'ayuda'), { id: 'corporativa', nombre: 'Integración Corporativa', icono: 'ti-buildings' }, ...g.filter((x) => x.id === 'ayuda')];
+  m.subgrupos.corporativa = [
+    { subgrupo: 'Análisis corporativo', icono: 'ti-chart-infographic', pantallas: [
+      p('ic-tablero', 'Tablero corporativo', 'ti-layout-dashboard', `Activo, patrimonio, ingresos y resultado del grupo, con gráficas, hallazgos y resumen por organización y por empresa. ${q}`, { destacado: true }),
+      p('ic-indicadores', 'Indicadores financieros', 'ti-gauge', `Liquidez, endeudamiento, márgenes y rentabilidad del grupo y de cada empresa contra su referencia. ${q}`)
+    ] },
+    { subgrupo: 'Estados financieros', icono: 'ti-report-money', pantallas: [
+      p('ic-balance', 'Balance general', 'ti-building-bank', `Balance integrado, por organización o por empresa, con eliminaciones entre compañías, gráficas, PDF y Excel. ${q}`),
+      p('ic-resultados', 'Estado de resultados', 'ti-chart-line', `Resultados integrados del período o mes por mes, por organización o por empresa. Gráficas, PDF y Excel. ${q}`),
+      p('ic-patrimonio', 'Cambios en el patrimonio', 'ti-pig-money', `Saldo inicial, resultado, cierre, aportes y saldo final del patrimonio del grupo. Gráficas, PDF y Excel. ${q}`),
+      p('ic-flujo', 'Flujo de efectivo', 'ti-arrows-exchange-2', `Operación, inversión y financiamiento por el método indirecto (NIC 7). Gráficas, PDF y Excel. ${q}`),
+      p('ic-comparativos', 'Estados comparativos', 'ti-arrows-diff', `Balance o resultados del grupo de dos a cinco años, con su variación. Gráficas, PDF y Excel. ${q}`),
+      p('ic-centros', 'Resultados por centro de costo', 'ti-hierarchy-2', `Estado de resultados del grupo con una columna por centro de costo. Gráficas, PDF y Excel. ${q}`),
+      p('ic-presupuesto', 'Presupuesto vs. ejecutado', 'ti-target-arrow', `Presupuesto del año contra lo ejecutado, por rubro y por empresa. Gráficas, PDF y Excel. ${q}`)
+    ] },
+    { subgrupo: 'Libros contables', icono: 'ti-books', pantallas: [
+      p('ic-diario', 'Libro diario', 'ti-notebook', `Partidas de las empresas en orden cronológico, detallado o resumido. Gráficas, PDF y Excel. ${q}`),
+      p('ic-mayor-general', 'Diario mayor general', 'ti-books', `Movimiento de cada mes centralizado por cuenta, con saldo anterior y saldo final. Gráficas, PDF y Excel. ${q}`),
+      p('ic-mayor', 'Libro mayor', 'ti-book-2', `Saldo inicial, movimientos y saldo final de una cuenta o de todas, resumido o detallado. Gráficas, PDF y Excel. ${q}`),
+      p('ic-balanza', 'Balanza de comprobación', 'ti-scale', `Saldos iniciales, movimientos y saldos finales deudores y acreedores. Gráficas, PDF y Excel. ${q}`),
+      p('ic-inventarios', 'Inventarios y balances', 'ti-book', `Inventario de las cuentas de balance y resultados del ejercicio. Gráficas, PDF y Excel. ${q}`)
+    ] },
+    { subgrupo: 'Libros fiscales', icono: 'ti-receipt-tax', pantallas: [
+      p('ic-compras', 'Libro de compras', 'ti-book-2', `Compras y servicios con su IVA crédito, por documento o resumidas por empresa y mes. Gráficas, PDF y Excel. ${q}`),
+      p('ic-ventas', 'Libro de ventas', 'ti-book', `Ventas y servicios con su IVA débito, por documento o resumidas por empresa y mes. Gráficas, PDF y Excel. ${q}`)
+    ] }
+  ];
+})();
+
 // Hospital y Clínicas médicas · catálogos y registros clínicos (salud.js, script 161).
 (function () {
   const mod = (id) => window.MODULOS.find((m) => m.id === id);

@@ -247,19 +247,20 @@
     // Logo y nombre de la empresa (la elegida en pantalla o la del usuario); luego se imprime.
     (async () => {
       const sb = window.FIN.sb;
-      const locId = opciones.locId || seleccion.loc || yo.localidad_id;
+      const locId = opciones.grupo ? null : opciones.locId || seleccion.loc || yo.localidad_id;
       let loc = null; let org = null;
       try {
         if (locId) {
           const r = await sb.from('localidades').select('codigo, nombre_comercial, organizacion_id, logo_ruta').eq('id', locId).maybeSingle();
           loc = r.error ? (await sb.from('localidades').select('codigo, nombre_comercial, organizacion_id').eq('id', locId).maybeSingle()).data : r.data;
         }
-        const orgId = opciones.orgId || loc?.organizacion_id || seleccion.org || yo.organizacion_id;
+        const orgId = opciones.grupo ? opciones.grupo.orgId : opciones.orgId || loc?.organizacion_id || seleccion.org || yo.organizacion_id;
         if (orgId) org = (await sb.from('organizaciones').select('nombre, logo_ruta').eq('id', orgId).maybeSingle()).data;
       } catch (err) { /* sin datos de la empresa: el reporte sale sin logo */ }
       if (!fr.isConnected) return;
       const d = v.document;
-      if (org?.nombre) d.getElementById('rp-org').textContent = org.nombre;
+      if (opciones.grupo) { d.getElementById('rp-org').textContent = opciones.grupo.nombre; d.getElementById('rp-loc').textContent = opciones.grupo.detalle || ''; }
+      else if (org?.nombre) d.getElementById('rp-org').textContent = org.nombre;
       if (loc) d.getElementById('rp-loc').textContent = `${loc.codigo} · ${loc.nombre_comercial}`;
       const ruta = loc?.logo_ruta || org?.logo_ruta;
       const img = d.getElementById('rp-logo');
