@@ -15,6 +15,17 @@
     paso(); suena = { n, g, t: setInterval(paso, n === 'espera' ? 600 : (T[1] + T[2]) * 1000) };
     if (n === 'ocupado') setTimeout(() => { if (suena?.n === 'ocupado') tono(null); }, 2400);
   }
+  // Dos notas cortas: avisan que la llamada empieza a grabarse.
+  function pitido() { const c = audio(); if (!c) return; [0, 0.35].forEach((d) => { const o = c.createOscillator(), g = c.createGain(), a = c.currentTime + d; o.frequency.value = 1400; g.gain.setValueAtTime(0.08, a); g.gain.setValueAtTime(0, a + 0.2); o.connect(g); g.connect(c.destination); o.start(a); o.stop(a + 0.25); }); }
+  // Graba juntas las dos voces: el micrófono propio y lo que llega por cada enlace (cambia al transferir o al reconectar).
+  const FORMATO = [['audio/webm;codecs=opus', 'webm'], ['audio/mp4', 'mp4'], ['audio/ogg;codecs=opus', 'ogg'], ['audio/webm', 'webm']];
+  const formato = () => (window.MediaRecorder && FORMATO.find(([m]) => MediaRecorder.isTypeSupported(m))) || null;
+  function grabadora(mic) {
+    const c = audio(), f = formato(); if (!c || !f) throw new Error('Este navegador no puede grabar la llamada.');
+    const mezcla = c.createMediaStreamDestination(), m = c.createMediaStreamSource(mic), partes = [], r = new MediaRecorder(mezcla.stream, { mimeType: f[0], audioBitsPerSecond: 32000 }), ini = Date.now(); mezcla.channelCount = 1; m.connect(mezcla);
+    r.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); }; const fin = new Promise((s) => { r.onstop = s; }); r.start(5000);
+    return { mezcla, ini, async parar() { const seg = Math.round((Date.now() - ini) / 1000); if (r.state !== 'inactive') r.stop(); await fin; m.disconnect(); return { audio: new Blob(partes, { type: `audio/${f[1]}` }), segundos: seg }; } };
+  }
   async function microfono() {
     if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) throw new Error('Este navegador no permite llamadas. Usa Chrome, Edge o Safari actualizado.');
     try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) {
@@ -44,7 +55,7 @@
       this.pc = new RTCPeerConnection({ iceServers: servidores(ice) });
       this.salida = document.createElement('audio'); this.salida.autoplay = true; this.salida.setAttribute('playsinline', ''); this.salida.hidden = true; document.body.append(this.salida);
       mic.getAudioTracks().forEach((t) => this.pc.addTrack(t, mic));
-      this.pc.ontrack = (e) => { if (this.relevo) return; this.salida.srcObject = e.streams[0] || new MediaStream([e.track]); this.salida.play().catch(() => {}); };
+      this.pc.ontrack = (e) => { if (this.relevo) return; this.salida.srcObject = e.streams[0] || new MediaStream([e.track]); this.salida.play().catch(() => {}); this.mezclar(); };
       // WhatsApp solo admite una pista de voz: sin canal de datos.
       this.dc = soloVoz ? null : this.pc.createDataChannel('control', { negotiated: true, id: 0 });
       if (this.dc) this.dc.onmessage = (e) => { try { alDato?.(JSON.parse(e.data)); } catch (_) { /* mensaje ajeno */ } };
@@ -80,7 +91,7 @@
       try {
         const c = audio(); if (!c?.audioWorklet) throw new Error('Este navegador no puede retransmitir la voz.'); await preparar(c); if (this.cerrado) return;
         try { this.pc.close(); } catch (_) { /* ya cerrado */ } this.salida.srcObject = null;
-        this.gan = c.createGain(); this.gan.gain.value = this.oye ? 1 : 0; this.gan.connect(c.destination); this.sigue = 0;
+        this.gan = c.createGain(); this.gan.gain.value = this.oye ? 1 : 0; this.gan.connect(c.destination); this.sigue = 0; this.mezclar();
         this.fuente = c.createMediaStreamSource(this.mic); this.capta = new AudioWorkletNode(c, 'capta'); this.nulo = c.createGain(); this.nulo.gain.value = 0; this.fuente.connect(this.capta); this.capta.connect(this.nulo); this.nulo.connect(c.destination);
         let piso = 0.004, cola = 0;
         this.capta.port.onmessage = ({ data }) => { let s = 0; for (const x of data) s += x * x; const r = Math.sqrt(s / data.length); piso = r < piso ? Math.max(r, 0.0008) : Math.min(piso * 1.01, 0.01); cola = r > Math.max(0.003, piso * 2.5) ? 5 : cola - 1; if (cola > 0) this.enviar(0, Uint8Array.from(data, aLey)); };
@@ -104,8 +115,15 @@
       if (this.relevo) { this.enviar(1, new TextEncoder().encode(JSON.stringify(x))); return; }
       if (!this.dc) return; const d = () => { try { this.dc.send(JSON.stringify(x)); } catch (_) { /* ya cerrado */ } }; if (this.dc.readyState === 'open') d(); else if (this.dc.readyState === 'connecting') this.dc.addEventListener('open', d, { once: true });
     }
-    oir(si) { this.oye = si; this.salida.muted = !si; if (this.gan) this.gan.gain.value = si ? 1 : 0; }
-    quitar() { if (this.capta) this.capta.port.onmessage = null; [this.fuente, this.capta, this.nulo, this.gan].forEach((x) => { try { x?.disconnect(); } catch (_) { /* suelto */ } }); }
+    // Envía a la grabación lo que se oye por este enlace; en espera no se graba a la otra persona.
+    grabar(mezcla) { this.mezcla = mezcla; this.mezclar(); }
+    mezclar() {
+      try { this.copia?.disconnect(); this.paso?.disconnect(); } catch (_) { /* suelto */ } this.copia = this.paso = null; if (!this.mezcla || this.cerrado) return;
+      if (this.relevo) { this.gan?.connect(this.mezcla); return; } const s = this.salida.srcObject, c = audio(); if (!s || !c) return;
+      this.copia = c.createMediaStreamSource(s); this.paso = c.createGain(); this.paso.gain.value = this.oye ? 1 : 0; this.copia.connect(this.paso); this.paso.connect(this.mezcla);
+    }
+    oir(si) { this.oye = si; if (this.paso) this.paso.gain.value = si ? 1 : 0; this.salida.muted = !si; if (this.gan) this.gan.gain.value = si ? 1 : 0; }
+    quitar() { if (this.capta) this.capta.port.onmessage = null; [this.fuente, this.capta, this.nulo, this.gan, this.copia, this.paso].forEach((x) => { try { x?.disconnect(); } catch (_) { /* suelto */ } }); }
     cerrar() { this.cerrado = true; olvida(this.reloj); this.quitar(); if (this.canal) this.red.removeChannel(this.canal); try { this.pc.close(); } catch (_) { /* ya cerrado */ } this.salida.srcObject = null; this.salida.remove(); }
   }
   const soltar = (mic) => mic?.getTracks().forEach((t) => t.stop());
@@ -119,5 +137,5 @@
   try { hilo = new Worker(URL.createObjectURL(new Blob(['const t={};onmessage=(e)=>{const[i,m]=e.data;if(m<0){clearTimeout(t[i]);delete t[i];}else t[i]=setTimeout(()=>{delete t[i];postMessage(i);},m);}'], { type: 'text/javascript' }))); hilo.onmessage = (e) => { const f = espera.get(e.data); espera.delete(e.data); f?.(); }; } catch (_) { hilo = null; }
   const luego = (f, ms) => { if (!hilo) return setTimeout(f, ms); num += 1; espera.set(num, f); hilo.postMessage([num, ms]); return num; };
   const olvida = (i) => { if (!hilo) clearTimeout(i); else if (espera.delete(i)) hilo.postMessage([i, -1]); };
-  window.VOZ = { probarTurn, bloqueada, luego, olvida, Enlace, tono, audio, microfono, soltar, reloj, despierta };
+  window.VOZ = { pitido, formato, grabadora, probarTurn, bloqueada, luego, olvida, Enlace, tono, audio, microfono, soltar, reloj, despierta };
 })();

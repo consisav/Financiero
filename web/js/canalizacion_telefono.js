@@ -45,7 +45,7 @@
       if (m.rol === 'ORIGEN') {
         if (m.ronda > a.ronda) { Object.assign(a, { ronda: m.ronda, aceptada: false, enEspera: false }); await enlazar(a); } else if (m.respuesta && !a.aceptada && a.enlace) { a.aceptada = true; await a.enlace.aceptar(m.respuesta); }
       } else if (m.oferta && m.ronda > a.ronda) { a.ronda = m.ronda; a.enEspera = false; await enlazar(a, m.oferta); }
-      if (T.act === a) VOZ.tono(a.estado !== 'EN_CURSO' ? 'llamando' : a.enEspera ? 'espera' : null);
+      automatica(a); if (T.act === a) VOZ.tono(a.estado !== 'EN_CURSO' ? 'llamando' : a.enEspera ? 'espera' : null);
     } else {
       T.entra = (d.entrantes || []).find((x) => !T.oculta.has(x.id)) || null;
       if (!T.entra) { if (notif || !T.ultima) callar(); } else {
@@ -56,24 +56,24 @@
     pintar();
   }
   async function enlazar(a, oferta) {
-    a.enlace?.cerrar(); a.voz = 'new'; const r = a.ronda;
+    a.enlace?.cerrar(); a.voz = 'new'; a.meGraban = false; const r = a.ronda;
     a.enlace = new VOZ.Enlace(T.ext.ice, a.mic, {
       red: a.wa ? null : sb, soloVoz: !!a.wa,
       alEstado: (e) => {
         if (T.act !== a || a.ronda !== r) return; a.voz = e;
-        if (e === 'connected') { a.fallos = 0; if (a.espera) a.enlace.dato({ espera: true }); }
+        if (e === 'connected') { a.fallos = 0; if (a.espera) a.enlace.dato({ espera: true }); if (a.graba) a.enlace.dato({ graba: true }); else automatica(a); }
         if (e === 'failed' && a.rol === 'ORIGEN') { a.fallos = (a.fallos || 0) + 1; if (a.fallos <= 3 && !a.wa) { a.ronda += 1; a.aceptada = false; enlazar(a).catch((x) => console.error(x)); } }
         if (e === 'disconnected') latir(); pintar();
       },
-      alDato: (x) => { if (T.act === a && 'espera' in x) { a.enEspera = !!x.espera; VOZ.tono(a.enEspera ? 'espera' : null); pintar(); } }
+      alDato: (x) => { if (T.act === a && 'graba' in x) { if (x.graba && !a.meGraban) VOZ.pitido(); a.meGraban = !!x.graba; pintar(); } if (T.act === a && 'espera' in x) { a.enEspera = !!x.espera; VOZ.tono(a.enEspera ? 'espera' : null); pintar(); } }
     });
-    a.enlace.oir(!a.espera); const sdp = oferta ? await a.enlace.responder(oferta) : await a.enlace.ofrecer();
+    a.enlace.oir(!a.espera); if (a.graba) a.enlace.grabar(a.graba.rec.mezcla); const sdp = oferta ? await a.enlace.responder(oferta) : await a.enlace.ofrecer();
     if (T.act !== a || a.ronda !== r) return; if (a.wa) await wa('llamar', { id: a.id, disp: T.disp, sdp }); else await rpc('can_tel_senal', { p_id: a.id, p_disp: T.disp, p_ronda: r, p_sdp: sdp });
   }
   async function iniciar(a, abrir) {
     if (T.act) return; Object.assign(a, { ronda: a.rol === 'ORIGEN' ? 1 : 0, voz: 'new', preparando: true, estado: 'TIMBRANDO' }); T.act = a; T.entra = null; T.ultima = null; T.pasa = false; callar(); pintar();
     try {
-      const [mic, ext] = await Promise.all([VOZ.microfono(), rpc('can_tel_conectar', { p_loc: T.loc })]); a.mic = mic; T.ext = ext; const d = await abrir(); if (d.error) throw Object.assign(new Error(d.error), { ocupado: /ocupad/.test(d.error) });
+      const [mic, ext, modo] = await Promise.all([VOZ.microfono(), rpc('can_tel_conectar', { p_loc: T.loc }), rpc('can_grab_modo', { p_loc: T.loc }).catch((e) => { console.error(e); return 'NO'; })]); a.mic = mic; a.modo = VOZ.formato() ? modo : 'NO'; T.ext = ext; const d = await abrir(); if (d.error) throw Object.assign(new Error(d.error), { ocupado: /ocupad/.test(d.error) });
       a.id = d.id; if (d.token) rtAct = escuchar(d.token); if (d.con) a.con = d.con; if (d.canal) a.canal = d.canal; VOZ.despierta(true);
       if (a.colgada) { await rpc('can_tel_colgar', { p_id: a.id, p_disp: T.disp }); limpiarAct(a); return; }
       if (a.rol === 'ORIGEN') { VOZ.tono('llamando'); await enlazar(a); }
@@ -83,10 +83,10 @@
     n = Number(n); if (!T.on) { aviso('Primero conecta tu teléfono'); return; } if (!n) { aviso('Marca una extensión'); return; } T.marca = '';
     iniciar({ rol: 'ORIGEN', con: `Extensión ${n}` }, () => rpc('can_tel_llamar', { p_loc: T.loc, p_disp: T.disp, p_numero: n }));
   }
-  function contestar() { const x = T.entra; if (x) iniciar({ rol: 'DESTINO', con: x.de, canal: x.canal, opcion: x.opcion }, () => rpc('can_tel_contestar', { p_id: x.id, p_disp: T.disp })); }
+  function contestar() { const x = T.entra; if (x) iniciar({ rol: 'DESTINO', tipo: x.tipo, con: x.de, canal: x.canal, opcion: x.opcion }, () => rpc('can_tel_contestar', { p_id: x.id, p_disp: T.disp })); }
   // A un contacto ({ contacto, trato }) o a alguien del equipo ({ perfil, telefono }).
   const llamarWa = (destino, con) => iniciar({ rol: 'ORIGEN', con, wa: true }, () => rpc('can_wa_iniciar', { p_loc: T.loc, p_disp: T.disp, p: destino }));
-  function limpiarAct(a) { a.enlace?.cerrar(); VOZ.soltar(a.mic); if (rtAct) sb.removeChannel(rtAct); rtAct = null; if (T.act === a) T.act = null; VOZ.despierta(false); }
+  function limpiarAct(a) { pararGrab(a); a.enlace?.cerrar(); VOZ.soltar(a.mic); if (rtAct) sb.removeChannel(rtAct); rtAct = null; if (T.act === a) T.act = null; VOZ.despierta(false); }
   function terminar(m, propia) {
     const a = T.act; if (!a) return; callar(); limpiarAct(a); if (a.wa && a.id && !propia) wa('colgar', { id: a.id, disp: T.disp }).catch((e) => console.error(e)); const u = { m, con: a.con, dur: a.contestada ? VOZ.reloj(a.contestada) : '', contacto: a.contacto, trato: a.trato }; T.ultima = u; if (!propia) VOZ.tono('ocupado'); pintar();
     if (!u.contacto) setTimeout(() => { if (T.ultima === u) { T.ultima = null; pintar(); } }, 5000); else C.cargar('contactos', 'tratos', 'pendientes').then(pintar).catch(() => {});
@@ -100,15 +100,45 @@
   }
   function micro(a) { a.mic?.getAudioTracks().forEach((t) => { t.enabled = !a.mudo && !a.espera; }); pintar(); }
 
+  // ---------- Grabación (script 724) ----------
+  // Graba este navegador y sube el audio al terminar. Si falla la subida se reintenta mientras la página siga abierta.
+  const subir = []; let subiendo = false;
+  async function enviarGrab() {
+    if (subiendo || !subir.length) return; subiendo = true; const g = subir[0];
+    try {
+      const { error } = await sb.storage.from('canalizacion-llamadas').upload(g.ruta, g.audio, { contentType: g.audio.type }); if (error && !/exist|duplicate/i.test(error.message)) throw error;
+      await rpc('can_grab_cerrar', { p_id: g.id, p_segundos: g.segundos }); subir.shift(); g.fallo = 0; aviso('Grabación guardada en Llamadas'); if (!$('dialogo').open) enCentral();
+    } catch (e) { console.error(e); g.fallo = (g.fallo || 0) + 1; if (g.fallo === 1) aviso('La grabación no se pudo guardar todavía. No cierres esta página: se intentará de nuevo.'); VOZ.luego(enviarGrab, Math.min(60000, g.fallo * 5000)); subiendo = false; return; }
+    subiendo = false; enviarGrab();
+  }
+  async function pararGrab(a) {
+    const g = a.graba; if (!g) return; a.graba = null; VOZ.olvida(g.tope); if (T.act === a) a.enlace?.dato({ graba: false }); T.cerrando = (T.cerrando || 0) + 1;
+    try { const r = await g.rec.parar(); if (r.audio.size) { subir.push({ id: g.id, ruta: g.ruta, ...r }); enviarGrab(); } } catch (e) { console.error(e); aviso('No se pudo guardar la grabación'); } finally { T.cerrando -= 1; }
+  }
+  async function grabar(a) {
+    if (a.graba || a.pidiendo || a.modo === 'NO' || T.act !== a) return; a.pidiendo = true;
+    try {
+      const d = await rpc('can_grab_iniciar', { p_id: a.id, p_disp: T.disp, p_tipo: VOZ.formato()[1] }); if (T.act !== a) return;
+      const rec = VOZ.grabadora(a.mic); a.graba = { ...d, rec, tope: VOZ.luego(() => { if (T.act === a) { aviso('La grabación llegó a tres horas y se guardó'); pararGrab(a); pintar(); } }, 108e5) }; a.enlace.grabar(rec.mezcla); a.enlace.dato({ graba: true }); VOZ.pitido();
+    } finally { a.pidiendo = false; pintar(); }
+  }
+  // En automático graba un solo lado: quien llama entre extensiones, o quien atiende al visitante de la web.
+  function automatica(a) { if (a.modo === 'AUTO' && !a.wa && !a.auto && a.estado === 'EN_CURSO' && a.voz === 'connected' && (a.rol === 'ORIGEN' || a.tipo === 'WEB')) { a.auto = true; grabar(a).catch((e) => { console.error(e); aviso(texto(e)); }); } }
+  // WhatsApp no muestra ningún aviso a la otra persona: hay que decírselo antes.
+  function botonGrabar() {
+    const a = T.act; if (!a) return; if (a.graba) { pararGrab(a); pintar(); return; }
+    if (a.wa) C.confirmar('Grabar la llamada', `WhatsApp no le avisa a ${a.con || 'la otra persona'}. Dile que la llamada se va a grabar y espera su respuesta.`, 'Aceptó, grabar', () => grabar(a)); else intentar(() => grabar(a));
+  }
+
   // ---------- Teléfono en pantalla ----------
   const EST = { LIBRE: ['c-verde', 'Libre'], OCUPADA: ['c-rojo', 'Ocupada'], NO_MOLESTAR: ['c-ambar', 'No molestar'], DESCONECTADA: ['c-pizarra', 'Sin conexión'] };
   const red = (a) => (a.estado === 'COLA' ? 'En cola…' : a.estado !== 'EN_CURSO' ? 'Timbrando…' : a.voz === 'connected' ? (a.enEspera ? 'Te pusieron en espera' : a.espera ? 'En espera' : VOZ.reloj(a.contestada)) : VOZ.bloqueada(a.voz, a.fallos, a.contestada) ? 'La voz no pasa entre sus redes' : 'Conectando la voz…');
   const tecla = (k, i, t, p, a) => `<button type="button" data-a="${k}" aria-pressed="${!!p}" ${a.estado === 'EN_CURSO' ? '' : 'disabled'}>${icono(i)}<span>${t}</span></button>`;
   function htmlLlamada(a) {
     const c = a.contacto && de('contactos', a.contacto), otros = (T.dat?.personas || []).filter((p) => p.id !== T.yo && p.estado === 'LIBRE');
-    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.wa ? 'Por WhatsApp' : a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span></div><p id="soft-ayuda" class="lleno" hidden>Revisen su internet, recarguen la página en los dos equipos y vuelvan a llamar.</p>`
+    return `<div class="soft-quien"><b>${esc(a.con || 'Llamando')}</b><small>${esc([a.wa ? 'Por WhatsApp' : a.opcion, c?.telefono, a.canal && `Canal ${a.canal}`].filter(Boolean).join(' · '))}</small><span id="soft-red" role="status"></span>${a.graba || a.meGraban ? `<em class="et c-rojo" role="status">${icono('player-record')} ${a.graba ? 'Grabando' : 'Esta llamada se está grabando'}</em>` : ''}</div><p id="soft-ayuda" class="lleno" hidden>Revisen su internet, recarguen la página en los dos equipos y vuelvan a llamar.</p>`
       + (T.pasa && a.estado === 'EN_CURSO' ? `<div class="soft-lista">${otros.map((p) => `<button type="button" data-a="tel-pasar" data-n="${p.numero}"><b>${p.numero}</b> <span>${esc(p.nombre)}</span></button>`).join('') || '<p class="suave">No hay otra extensión libre.</p>'}</div>${boton('tel-pasa', 'arrow-left', 'Regresar', {}, 'chico')}`
-        : `<div class="soft-teclas">${tecla('tel-mudo', a.mudo ? 'microphone-off' : 'microphone', a.mudo ? 'Hablar' : 'Silenciar', a.mudo, a)}${tecla('tel-espera', a.espera ? 'player-play' : 'player-pause', a.espera ? 'Retomar' : 'Espera', a.espera, a)}${a.wa ? '' : tecla('tel-pasa', 'phone-outgoing', 'Transferir', false, a)}</div>${a.trato && de('tratos', a.trato) ? boton('ficha', 'external-link', 'Ver ficha', { id: a.trato }) : ''}`)
+        : `<div class="soft-teclas">${tecla('tel-mudo', a.mudo ? 'microphone-off' : 'microphone', a.mudo ? 'Hablar' : 'Silenciar', a.mudo, a)}${tecla('tel-espera', a.espera ? 'player-play' : 'player-pause', a.espera ? 'Retomar' : 'Espera', a.espera, a)}${a.wa ? '' : tecla('tel-pasa', 'phone-outgoing', 'Transferir', false, a)}${a.modo && a.modo !== 'NO' ? tecla('tel-grabar', a.graba ? 'player-stop' : 'player-record', a.graba ? 'Detener' : 'Grabar', a.graba, a) : ''}</div>${a.trato && de('tratos', a.trato) ? boton('ficha', 'external-link', 'Ver ficha', { id: a.trato }) : ''}`)
       + boton('tel-colgar', 'phone-off', 'Colgar', {}, 'cuelga');
   }
   function htmlReposo() {
@@ -138,8 +168,8 @@
   caja.addEventListener('change', (e) => { const k = e.target.dataset.tel; if (k) intentar(async () => { await rpc('can_tel_ajustar', { p_loc: T.loc, p: { [k]: e.target.checked } }); latir(); }); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && T.on) { latir(); if (T.act) VOZ.despierta(true); } });
   document.addEventListener('pointerdown', () => { if (T.on) VOZ.audio(); });
-  window.addEventListener('online', latir);
-  window.addEventListener('beforeunload', (e) => { if (T.act) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('online', () => { latir(); enviarGrab(); });
+  window.addEventListener('beforeunload', (e) => { if (T.act || T.cerrando || subir.length) { e.preventDefault(); e.returnValue = ''; } });
 
   // Al entrar, el teléfono que estaba conectado en este equipo se vuelve a conectar solo.
   const limpiar = C.limpiar;
@@ -151,7 +181,7 @@
   Object.assign(C.ACC, {
     'tel-conectar': () => intentar(() => conectar()), 'tel-salir': () => intentar(async () => { await desconectar(); enCentral(); }),
     'tel-abrir': () => { if (T.act || T.entra) return; T.abierto = T.ultima ? false : !T.abierto; T.ultima = null; pintar(); }, 'tel-tecla': (d) => { T.marca = (T.marca + d.n).slice(0, 4); pintar(); }, 'tel-borra': () => { T.marca = T.marca.slice(0, -1); firma = ''; pintar(); }, 'tel-marcar': () => llamar(T.marca), 'tel-llamar': (d) => llamar(d.n),
-    'tel-contestar': contestar, 'tel-colgar': colgar, 'tel-rechazar': (d) => { T.oculta.add(Number(d.id)); T.entra = null; callar(); pintar(); rpc('can_tel_colgar', { p_id: Number(d.id), p_disp: T.disp }).catch((e) => console.error(e)).finally(latir); },
+    'tel-grabar': botonGrabar, 'tel-contestar': contestar, 'tel-colgar': colgar, 'tel-rechazar': (d) => { T.oculta.add(Number(d.id)); T.entra = null; callar(); pintar(); rpc('can_tel_colgar', { p_id: Number(d.id), p_disp: T.disp }).catch((e) => console.error(e)).finally(latir); },
     'tel-mudo': () => { if (T.act) { T.act.mudo = !T.act.mudo; micro(T.act); } }, 'tel-espera': () => { const a = T.act; if (!a) return; a.espera = !a.espera; a.enlace?.oir(!a.espera); a.enlace?.dato({ espera: a.espera }); micro(a); },
     'tel-pasa': () => { T.pasa = !T.pasa; pintar(); }, 'tel-pasar': (d) => intentar(() => transferir(d.n)), 'tel-listo': () => { T.ultima = null; pintar(); }, 'tel-notas': () => { const u = T.ultima; T.ultima = null; pintar(); C.ACC.asistente({ id: u.contacto, trato: u.trato }); }
   });
