@@ -1275,6 +1275,9 @@ window.MODULOS = [
         ] }
       ],
       procesos: [
+        { subgrupo: 'Cierre', icono: 'ti-calendar-check', pantallas: [
+          { id: 'avi-cierre', nombre: 'Cierre del día o periodo', icono: 'ti-calendar-check', destacado: true, descripcion: 'Producción, gastos, ventas, cobros por forma y rentabilidad por nave entre dos fechas.' }
+        ] },
         { subgrupo: 'Costos y ganancia', icono: 'ti-calculator', pantallas: [
           { id: 'avi-costos', nombre: 'Costos de producción', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por nave, concepto, tamaño de huevo y mes.' },
           { id: 'avi-calculo', nombre: 'Cálculo de costos avícolas', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por parvada, nave, etapa, alimento, medicinas, insumos, nóminas y otros gastos.' },

@@ -16,10 +16,16 @@ create or replace function public.avi_ej_int() returns boolean language sql stab
 create or replace function public.avi_t_int(p text) returns text language sql immutable set search_path = '' as $f$ select nullif(upper(trim(p)), '') $f$;
 -- Fecha válida y mes sin póliza de costos: lo ya contabilizado no se cambia sin quitar antes su póliza.
 create or replace function public.avi_fecha_int(p_loc bigint, p date) returns date language plpgsql stable security definer set search_path = '' as $f$
+declare v_n bigint;
 begin
   if p is null then raise exception 'Escribe la fecha.'; end if;
   if p > public.avi_hoy() then raise exception 'La fecha no puede ser posterior a hoy.'; end if;
   if not public.avi_ej_int() and public.salud_partida_vigente(p_loc, 'MES AVÍCOLA', to_char(p, 'YYYYMM')::bigint) is not null then raise exception 'El mes %/% ya tiene su póliza de costos: quítala en Contabilización avícola para cambiarlo.', extract(month from p), extract(year from p); end if;
+  -- Un día con cierre completo no admite cambios (script 753).
+  if not public.avi_ej_int() and to_regclass('public.avi_cierres') is not null then
+    select numero into v_n from public.avi_cierres where localidad_id = p_loc and estado = 'VIGENTE' and completo and p between desde and hasta limit 1;
+    if v_n is not null then raise exception 'El % está en el cierre avícola %: reábrelo en Cierre del día o periodo para cambiarlo.', to_char(p, 'DD/MM/YYYY'), v_n; end if;
+  end if;
   return p;
 end;
 $f$;
@@ -201,10 +207,10 @@ $f$;
 create or replace function public.avi_banco_int(p_loc bigint, p jsonb, p_fecha date, p_valor numeric, p_desc text, p_nombre text, p_entra boolean, p_ejemplo boolean) returns bigint language plpgsql security definer set search_path = '' as $f$
 declare v_m text := coalesce(p->>'medio', ''); v_b bigint := (p->>'cuenta_bancaria_id')::bigint;
 begin
-  if v_m not in ('EFECTIVO', 'CHEQUE', 'TRANSFERENCIA') then raise exception 'Elige cómo se %.', case when p_entra then 'cobró' else 'pagó' end; end if;
+  if v_m not in ('EFECTIVO', 'TRANSFERENCIA', 'DEPÓSITO', 'CHEQUE', 'TARJETA DE CRÉDITO', 'TARJETA DE DÉBITO', 'PAGO EN LÍNEA') then raise exception 'Elige cómo se %.', case when p_entra then 'cobró' else 'pagó' end; end if;
   if p_ejemplo or v_m = 'EFECTIVO' then return null; end if;
   if v_b is null or not exists (select 1 from public.cuentas_bancarias where id = v_b and localidad_id = p_loc) then raise exception 'Elige la cuenta bancaria de la empresa.'; end if;
-  return public.lot_movimiento_int(p_loc, v_b, case when p_entra then case when v_m = 'TRANSFERENCIA' then 'NOTA_CREDITO' else 'DEPOSITO' end when v_m = 'CHEQUE' then 'CHEQUE' else 'NOTA_DEBITO' end, p->>'referencia', p_fecha, p_valor, p_desc, null, coalesce(nullif(trim(p_nombre), ''), 'GRANJA AVÍCOLA'));
+  return public.lot_movimiento_int(p_loc, v_b, case when p_entra then case when v_m in ('DEPÓSITO', 'CHEQUE') then 'DEPOSITO' else 'NOTA_CREDITO' end when v_m = 'CHEQUE' then 'CHEQUE' else 'NOTA_DEBITO' end, p->>'referencia', p_fecha, p_valor, p_desc, null, coalesce(nullif(trim(p_nombre), ''), 'GRANJA AVÍCOLA'));
 end;
 $f$;
 -- p: { tipo, rubro, descripcion, fecha, proveedor, documento, forma, medio, cuenta_bancaria_id, referencia, vence, total, iva, vida_meses, lote_id, galpon_id, lineas: [{ insumo_id, cantidad, valor }] }

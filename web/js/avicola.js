@@ -2,16 +2,16 @@
 //   La «unidad» de trabajo es una parvada en una nave: de ahí salen postura, consumo, mortalidad y avisos.
 //   La meta de cada semana sale de la curva de la raza; si no tiene, de la curva general.
 (function () {
-  const C = window.CRE, U = window.CUL, Z = window.GRAFICAS, { esc, num, r2, Q, icono, boton, aviso, hoy, sumaDias, diasEntre } = C, { cap, dia, ent, dec, chip, ibtn, segs, kpis, pedir, camposMedio, bancos } = U;
+  const C = window.CRE, U = window.CUL, Z = window.GRAFICAS, { esc, num, r2, Q, icono, boton, aviso, hoy, sumaDias, diasEntre } = C, { cap, dia, ent, dec, chip, ibtn, segs, kpis, pedir, bancos } = U;
   const G = 'Administración Avícola', MOD = 'avicola', LB = 453.592;
   const suma = (xs, f) => xs.reduce((t, x) => t + num(f(x)), 0), prom = (xs) => (xs.length ? suma(xs, (x) => x) / xs.length : null), grupo = (xs, k) => xs.reduce((m, x) => { const q = k(x); if (!m.has(q)) m.set(q, []); m.get(q).push(x); return m; }, new Map());
   const pct = (n, d = 1) => (n == null || Number.isNaN(n) ? '—' : `${dec(n, d)} %`), corto = (s) => cap(s).replace('Ejemplo · ', '');
   const ir = (p) => { location.hash = `#/${MOD}/${p}`; };
-  const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /avi_/.test(e.message || '') ? new Error('Falta instalar los scripts 745 a 752 (Administración Avícola) en Supabase.') : e);
+  const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /avi_/.test(e.message || '') ? new Error('Falta instalar los scripts 745 a 753 (Administración Avícola) en Supabase.') : e);
   const rpc = (ctx, fn, p) => C.rpc(ctx, fn, p).catch((e) => { throw falta(e); });
 
   // ================= Datos =================
-  const ORD = { galpones: 'codigo', razas: 'nombre', curva: 'semana', fases: 'numero', tamanos: 'orden', insumos: 'codigo', concentrado_tipos: 'orden', plan: 'semana', formulas: 'nombre', lotes: 'codigo', documentos: 'fecha', mezclas: 'fecha', diario: 'fecha', clasificaciones: 'fecha', sanidad: 'fecha_plan', ventas: 'fecha', pagos: 'fecha', movs: 'fecha', aves: 'fecha', huevos: 'fecha', equipos: 'codigo', lecturas: 'momento', granjas: 'codigo', procesos: 'numero', enfermedades: 'nombre', registros: 'fecha', casos: 'fecha', muestras: 'fecha', fotos: 'fecha', jornadas: 'fecha', calidad_formatos: 'codigo', calidad_documentos: 'numero', requisitos: 'destino', despachos: 'fecha' };
+  const ORD = { galpones: 'codigo', razas: 'nombre', curva: 'semana', fases: 'numero', tamanos: 'orden', insumos: 'codigo', concentrado_tipos: 'orden', plan: 'semana', formulas: 'nombre', lotes: 'codigo', documentos: 'fecha', mezclas: 'fecha', diario: 'fecha', clasificaciones: 'fecha', sanidad: 'fecha_plan', ventas: 'fecha', pagos: 'fecha', movs: 'fecha', aves: 'fecha', huevos: 'fecha', equipos: 'codigo', lecturas: 'momento', granjas: 'codigo', procesos: 'numero', enfermedades: 'nombre', registros: 'fecha', casos: 'fecha', muestras: 'fecha', fotos: 'fecha', jornadas: 'fecha', calidad_formatos: 'codigo', calidad_documentos: 'numero', requisitos: 'destino', despachos: 'fecha', cierres: 'desde' };
   const VIG = ['documentos', 'mezclas', 'diario', 'clasificaciones', 'ventas', 'pagos', 'registros', 'casos', 'muestras'], FIJAS = ['parametros', 'galpones', 'razas', 'curva', 'fases', 'tamanos', 'insumos', 'concentrado_tipos', 'lotes', 'aves'], SIN = ['lotes', 'calidad_documentos', 'despachos'];
   const PAR = { iva_pct: 12, contabiliza_auto: true, huevos_carton: 30, cartones_caja: 12, semana_descarte: 80, valor_residual: 0, postura_aviso: 5, mortalidad_aviso: 0.1, consumo_aviso: 10, dias_alimento: 7, dias_huevo: 7, minutos_sensor: 60, dias_descanso: 21, temp_min: 18, temp_max: 27, humedad_min: 40, humedad_max: 75, amoniaco_max: 20, co2_max: 3000, tara_caja_kg: 1, tara_carton_kg: 0.07, exige_calidad: false };
   const leer = (ctx, t, filtro) => C.leerTodo(() => { const q = ctx.sb.from(`avi_${t}`).select('*').eq('localidad_id', ctx.sel.loc).order(ORD[t] || 'id').order('id'); return filtro ? filtro(q) : q; }).catch((e) => { throw falta(e); });
@@ -169,7 +169,11 @@
       guardar: async (v) => { const u = deU(v.u), c = v.tipo === 'AJUSTE' ? num(v.fisico) - aves(B, u.lote_id, u.galpon_id, v.fecha) : v.cantidad; if (!c) { aviso('El conteo coincide: no hay nada que ajustar'); return true; } await rpc(ctx, 'avi_aves_mover', { p_loc: ctx.sel.loc, p_lote: u.lote_id, p: { tipo: v.tipo, fecha: v.fecha, galpon_id: u.galpon_id, destino_id: v.destino_id, cantidad: c, motivo: v.motivo } }); aviso('Movimiento registrado'); await ctx.recargar(); return true; } });
   }
 
-  const A = window.AVI = { limite, traeNave, guardaNave, FORMAS, camposMedio, fProv, pasaP, G, MOD, LB, suma, prom, grupo, pct, corto, ir, rpc, leer, base, PAR, aves, avesInicio, unidades, edad, meta, fase, nomG, nomU, nomI, mide, dias, ficha, segunda, reparto, porClasificar, stockI, stockH, saldo, precioH, avisos, CLIMA, fuera, pantalla, fichas, inicio, comunes, opG, opL, opU, deU, opI, fPeriodo, fGL, pasa, per, FE, GA, PA, ACC, N, FORMAS, ivaDe, ventanaLote, ventanaMover, QUE, lunes };
+  // Con qué se cobra o se paga en la granja.
+  const MEDIOS = [['EFECTIVO', 'Efectivo'], ['TRANSFERENCIA', 'Transferencia'], ['DEPÓSITO', 'Depósito'], ['CHEQUE', 'Cheque'], ['TARJETA DE CRÉDITO', 'Tarjeta de crédito'], ['TARJETA DE DÉBITO', 'Tarjeta de débito'], ['PAGO EN LÍNEA', 'Pago en línea']];
+  function camposMedio(...p) { return U.camposMedio(...p).map((c) => (c.k === 'medio' ? { ...c, op: MEDIOS } : c)); }
+
+  const A = window.AVI = { MEDIOS, limite, traeNave, guardaNave, FORMAS, camposMedio, fProv, pasaP, G, MOD, LB, suma, prom, grupo, pct, corto, ir, rpc, leer, base, PAR, aves, avesInicio, unidades, edad, meta, fase, nomG, nomU, nomI, mide, dias, ficha, segunda, reparto, porClasificar, stockI, stockH, saldo, precioH, avisos, CLIMA, fuera, pantalla, fichas, inicio, comunes, opG, opL, opU, deU, opI, fPeriodo, fGL, pasa, per, FE, GA, PA, ACC, N, FORMAS, ivaDe, ventanaLote, ventanaMover, QUE, lunes };
 
   // ================= Tablero =================
   const TODO = ['diario', 'clasificaciones', 'huevos', 'movs', 'sanidad', 'documentos', 'ventas', 'venta_lineas', 'pagos', 'equipos', 'lecturas', 'atendidos', 'procesos', 'registros', 'enfermedades', 'casos', 'muestras'];
