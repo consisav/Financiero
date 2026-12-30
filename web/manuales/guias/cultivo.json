@@ -8189,5 +8189,108 @@
    }
   ],
   "nota": "Precio de equilibrio: el precio por kilo con el que no se gana ni se pierde."
+ },
+ "cul-planificacion": {
+  "puntos": [
+   "Registra cuánto se espera producir y vender en un periodo: cada línea lleva su producto, lote, cantidad, y su propia fecha inicial y final.",
+   "Aquí solo se anota lo planificado. Lo ejecutado sale solo de los registros del módulo."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Cosecha y finanzas › Planificación › Planificación de producción y venta y elige la «Empresa».",
+   "Pulsa «Nuevo plan», escribe el nombre, la fecha inicial y la fecha final, y elige de dónde salen las cantidades: lo ejecutado en el periodo anterior, otro plan o ninguna.",
+   "En «Producción planificada» y «Venta planificada» usa el lápiz para cambiar la cantidad, el precio o las fechas de una línea, o agrega otra. Las fechas deben quedar dentro del plan.",
+   "Pulsa «Comparar con lo ejecutado» para ver cómo va el plan."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Plan",
+      "Lista",
+      "",
+      "Plan que se consulta. Los anulados se ven con «Ver anulados»."
+     ],
+     [
+      "Fecha inicial",
+      "Campo",
+      "",
+      "Primer día de la línea. Se propone el del plan."
+     ],
+     [
+      "Fecha final",
+      "Campo",
+      "",
+      "Último día de la línea. Con las dos fechas se calcula la cantidad por día."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-plan-ejecutado": {
+  "puntos": [
+   "Compara lo planificado con lo producido y lo vendido, línea por línea, con las fechas planificadas y las fechas en que de verdad se produjo.",
+   "La diferencia de venta se separa en lo que viene de la cantidad y lo que viene del precio."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Procesos › Planificado contra ejecutado y elige el «Plan».",
+   "Si quieres ver solo una parte, cambia la fecha inicial y la final: lo planificado se toma en proporción a los días de cada línea.",
+   "Recorre Resumen, Producción, Ventas, Por lote, Avance por fecha y Todos los planes, en resumido, detallado o gráficas."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Esperado a hoy",
+      "Indicador",
+      "",
+      "Lo que ya debería estar hecho según los días que han pasado de cada línea."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "",
+      "Cumplido, Al día, Por debajo, Atrasado, No cumplido, Sin ejecutar o Sin planificar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

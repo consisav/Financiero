@@ -1066,7 +1066,8 @@
  },
  "avi-ventas": {
   "puntos": [
-   "Ventas de huevo por tamaño, gallinas de descarte, materias primas y gallinaza."
+   "Ventas de huevo por tamaño, gallinas de descarte, materias primas y gallinaza.",
+   "Cada venta y cada cobro lleva su forma: contado, transferencia, cheque, tarjeta de crédito o débito, depósito, pago en línea o crédito. Con ella se separa lo recibido en los reportes y en el cierre."
   ],
   "pasos": [
    "Entra a Avícola › Alimento y ventas › Ventas y elige la «Empresa».",
@@ -1101,7 +1102,8 @@
  },
  "avi-saldos": {
   "puntos": [
-   "Lo que falta por cobrar a clientes y por pagar a proveedores."
+   "Lo que falta por cobrar a clientes y por pagar a proveedores.",
+   "Cada venta y cada cobro lleva su forma: contado, transferencia, cheque, tarjeta de crédito o débito, depósito, pago en línea o crédito. Con ella se separa lo recibido en los reportes y en el cierre."
   ],
   "pasos": [
    "Entra a Avícola › Alimento y ventas › Ventas › Cobros y pagos y elige la «Empresa».",
@@ -1967,6 +1969,234 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-planificacion": {
+  "puntos": [
+   "Registra cuánto se espera producir y vender en un periodo: cada línea lleva su producto, nave, cantidad, y su propia fecha inicial y final.",
+   "Aquí solo se anota lo planificado. Lo ejecutado sale solo de los registros del módulo."
+  ],
+  "pasos": [
+   "Entra a Avícola › Alimento y ventas › Planificación › Planificación de producción y venta y elige la «Empresa».",
+   "Pulsa «Nuevo plan», escribe el nombre, la fecha inicial y la fecha final, y elige de dónde salen las cantidades: lo ejecutado en el periodo anterior, otro plan o ninguna.",
+   "En «Producción planificada» y «Venta planificada» usa el lápiz para cambiar la cantidad, el precio o las fechas de una línea, o agrega otra. Las fechas deben quedar dentro del plan.",
+   "Pulsa «Comparar con lo ejecutado» para ver cómo va el plan."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Plan",
+      "Lista",
+      "",
+      "Plan que se consulta. Los anulados se ven con «Ver anulados»."
+     ],
+     [
+      "Fecha inicial",
+      "Campo",
+      "",
+      "Primer día de la línea. Se propone el del plan."
+     ],
+     [
+      "Fecha final",
+      "Campo",
+      "",
+      "Último día de la línea. Con las dos fechas se calcula la cantidad por día."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-plan-ejecutado": {
+  "puntos": [
+   "Compara lo planificado con lo producido y lo vendido, línea por línea, con las fechas planificadas y las fechas en que de verdad se produjo.",
+   "La diferencia de venta se separa en lo que viene de la cantidad y lo que viene del precio."
+  ],
+  "pasos": [
+   "Entra a Avícola › Procesos › Planificado contra ejecutado y elige el «Plan».",
+   "Si quieres ver solo una parte, cambia la fecha inicial y la final: lo planificado se toma en proporción a los días de cada línea.",
+   "Recorre Resumen, Producción, Ventas, Por nave, Avance por fecha y Todos los planes, en resumido, detallado o gráficas."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Esperado a hoy",
+      "Indicador",
+      "",
+      "Lo que ya debería estar hecho según los días que han pasado de cada línea."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "",
+      "Cumplido, Al día, Por debajo, Atrasado, No cumplido, Sin ejecutar o Sin planificar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-concentrado-tipos": {
+  "puntos": [
+   "Clasifica el concentrado que mezclas o compras: inicio, crecimiento, postura, engorde, medicado y otros."
+  ],
+  "pasos": [
+   "Entra a Avícola › Catálogos › Tipos de concentrado y elige la «Empresa».",
+   "Agrega o cambia los tipos. Cada concentrado lleva uno, y por él se agrupan existencias, ventas y Kardex."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-concentrados": {
+  "puntos": [
+   "Vende concentrado por quintal, saco o libra y lleva su inventario por tipo, con Kardex con costo y sin costo."
+  ],
+  "pasos": [
+   "Entra a Avícola › Alimento y ventas › Concentrados: venta y Kardex y elige la «Empresa».",
+   "Crea el concentrado, o cómpralo; si lo mezclas en la granja, sale de Fórmulas y mezclas.",
+   "Pulsa «Vender concentrado», elige el cliente, la cantidad y la forma de cobro: la existencia se descuenta al guardar.",
+   "Revisa el Kardex por tipo o por concentrado, con costo o sin costo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Tipo de concentrado",
+      "Lista",
+      "",
+      "Muestra solo los concentrados de ese tipo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-cierre": {
+  "puntos": [
+   "Reúne la producción, los gastos, las ventas, los cobros por forma y la rentabilidad por nave entre dos fechas, y protege los días cerrados.",
+   "El costo del alimento, la sanidad y el desgaste de las aves va en una sola póliza al terminar el mes, no en cada cierre de día."
+  ],
+  "pasos": [
+   "Entra a Avícola › Procesos › Cierre del día o periodo y elige la fecha inicial y la fecha final.",
+   "Revisa el resumen: producción, gastos por nave y tipo, ventas, cobros, y la comparación entre ventas y gastos.",
+   "Escribe el efectivo contado. La diferencia queda anotada en el cierre; no genera póliza.",
+   "Pulsa «Cerrar el periodo». Para corregir un día cerrado, un administrador reabre el cierre con su motivo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Fecha inicial",
+      "Campo",
+      "",
+      "Primer día que se cierra."
+     ],
+     [
+      "Fecha final",
+      "Campo",
+      "",
+      "Último día que se cierra, como máximo hoy."
      ],
      [
       "PDF",

@@ -90,6 +90,16 @@
   },
   {
    "tipo": "concepto",
+   "titulo": "Planificar y comparar",
+   "subtitulo": "Lo que se espera frente a lo que se hizo",
+   "pasos": [
+    "Crea un plan con su fecha inicial y final; el sistema propone las cantidades con lo ejecutado antes.",
+    "Cada línea de producción y de venta tiene sus propias fechas dentro del plan.",
+    "En «Planificado contra ejecutado» ves el cumplimiento, lo esperado a hoy y de dónde sale la diferencia."
+   ]
+  },
+  {
+   "tipo": "concepto",
    "titulo": "Sanitización e inocuidad",
    "subtitulo": "Acuerdo Gubernativo 72-2003 del MAGA",
    "pasos": [

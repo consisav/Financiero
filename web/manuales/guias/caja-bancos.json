@@ -11484,7 +11484,9 @@
    "Cada boleta avanza por seis pasos que quedan con usuario, fecha y hora: 1 Cargada, 2 Registrada, 3 Verificada, 4 Cuentas por pagar, 5 Contabilizada y 6 Cerrada. Al contabilizarla se crea la nota de débito y su partida y se liquidan las facturas; al aplicarla en banco queda conciliada y se cierra sola.",
    "Un documento ya ingresado no se procesa otra vez: el sistema lo reconoce aunque el archivo tenga otro nombre y muestra la boleta existente. Todo se puede deshacer: reversar, reabrir, anular, eliminar con justificación y restaurar desde la bitácora.",
    "Antes deben existir la cuenta bancaria con su cuenta contable, los proveedores, las compras por pagar y las reglas de contabilización de {empresa}. Solo los usuarios con permiso de edición registran, contabilizan o eliminan; los demás consultan.",
-   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.",
+   "También lee las notas de crédito y de débito que emite el banco. La nota de crédito es dinero recibido (de un cliente o de otra cuenta propia) y entra al banco; la de débito puede ser un pago, un impuesto, una compra de dólares o un traspaso.",
+   "Ningún dato que falte detiene la carga: si no se identifica el proveedor, la cuenta u otro dato, la boleta se registra como «Pendiente de aplicar», sin afectar bancos ni contabilidad, y se completa después."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda la lista y a la derecha la boleta elegida.",
@@ -11495,6 +11497,7 @@
    "Si aparece el aviso de que ya hay una nota de débito por el mismo valor, responde «Sí, enlazar» cuando sea el mismo pago (no se duplica) o «Es otro pago» para crear una nueva.",
    "Mira «Aplicación a cuentas por pagar» y «Asiento contable» para ver cómo quedarán los saldos y la partida; el asiento debe decir «Cuadrado».",
    "Marca las boletas listas en la lista y pulsa «Registrar». Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».",
+   "Para completar una boleta pendiente, elige el estado «Pendientes de aplicar», ábrela, pulsa «Modificar», indica el proveedor o la cuenta contable y pulsa «Guardar». Si el documento no dice el nombre, el sistema muestra las facturas por pagar y los pagos anteriores del mismo valor.",
    "Abre la boleta registrada, compárala con el documento y pulsa «Verificar». Si no se contabilizó sola, pulsa «Contabilizar»: verás el número de la nota de débito y de la partida.",
    "Si dice «por liquidar», registra en Compras las facturas que faltan: se liquidan solas al volver a entrar, o de inmediato con «Liquidar».",
    "Pulsa «Aplicar en banco», confirma la «Fecha en que el banco lo debitó» y pulsa «Aplicar en banco y cerrar». La nota queda conciliada y los seis pasos aparecen con su marca verde.",
@@ -11651,6 +11654,12 @@
       "Abre el PDF o la fotografía del banco."
      ],
      [
+      "Volver a leer",
+      "Botón",
+      "",
+      "Reconoce de nuevo el banco, la cuenta y los pagos del documento guardado."
+     ],
+     [
       "Verificar",
       "Botón",
       "",
@@ -11744,6 +11753,12 @@
       "Pestaña",
       "1",
       "Documentos de reversión, con «Imprimir o PDF»."
+     ],
+     [
+      "Qué operación es",
+      "Lista",
+      "",
+      "En las notas del banco: pago a proveedor, traspaso entre cuentas propias, pago de cliente, intereses, impuesto, comisión u otro. Al cambiarla se propone la cuenta que corresponde."
      ]
     ]
    },
