@@ -240,6 +240,18 @@
       "Lista",
       "Dentro de la empresa",
       "Dentro de la empresa, Fuera de la empresa o Según el puesto."
+     ],
+     [
+      "Área de la nómina",
+      "Lista",
+      "Producción en fincas",
+      "Administrativa o Producción en fincas. Separa la nómina y sus cuentas; lo de fincas se carga a los lotes del cultivo."
+     ],
+     [
+      "Se le paga",
+      "Lista",
+      "Quincenal",
+      "Según la empresa, mensual o quincenal. Decide en qué planilla ordinaria entra el empleado."
      ]
     ]
    },
@@ -2578,7 +2590,8 @@
  "nom-planilla": {
   "puntos": [
    "Calcula, aprueba, paga y contabiliza las planillas ORDINARIA (mensual o por quincena), BONO 14 y AGUINALDO de la empresa; también muestra las planillas de LIQUIDACIÓN que se guardan desde Liquidación laboral.",
-   "Cada planilla sigue el ciclo Calcular › Contabilizar › Aprobar › Pagar con los estados CALCULADA › APROBADA › PAGADA (o ANULADA), y quien la calculó no puede aprobarla (segregación de funciones)."
+   "Cada planilla sigue el ciclo Calcular › Contabilizar › Aprobar › Pagar con los estados CALCULADA › APROBADA › PAGADA (o ANULADA), y quien la calculó no puede aprobarla (segregación de funciones).",
+   "Separa al personal administrativo del de producción en fincas, cada uno con su total. Quien cobra por quincena no entra en la planilla del mes."
   ],
   "pasos": [
    "Entra a Nóminas › Procesos › Planillas › Procesar Nómina (Planilla) y elige la «Empresa» ({empresa}). Si la empresa no tiene parámetros de nómina, el sistema los crea con los valores legales.",
@@ -2629,7 +2642,13 @@
       "Quincena",
       "Lista",
       "1.ª quincena",
-      "Solo si la frecuencia es QUINCENAL: Mes completo, 1.ª o 2.ª quincena (factor 0.5 y 15 días)."
+      "Aparece si la empresa paga por quincena o si algún empleado cobra así: Mes completo, 1.ª o 2.ª quincena (factor 0.5 y 15 días)."
+     ],
+     [
+      "Área",
+      "Lista",
+      "Todas las áreas",
+      "Calcula a todo el personal o solo al administrativo o al de producción en fincas. La planilla lleva el total de cada área."
      ],
      [
       "Planilla",
@@ -12489,6 +12508,12 @@
       "Botón",
       "",
       "Aprueba otro usuario; después se registra el pago."
+     ],
+     [
+      "Área",
+      "Lista",
+      "Todas las áreas",
+      "Al crear una nómina: todo el personal, el administrativo o el de producción en fincas. La tabla separa cada área."
      ]
     ]
    },

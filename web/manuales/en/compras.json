@@ -2894,5 +2894,15 @@
  "Pone a cada producto tantas etiquetas como unidades tiene en la lista.": "Gives each product as many labels as units it has in the list.",
  "Una por unidad": "One per unit",
  "Abre la ventana de etiquetas con el producto de la línea; desactivado si no tiene código de barras. El botón del pie la abre con todos los productos y ahí eliges cuántas de cada uno.": "Opens the label window with the product of the line; disabled if it has no barcode. The button at the bottom opens it with all products, and there you choose how many of each.",
- "Imprime las etiquetas del producto de la línea; «Imprimir etiquetas» abre la ventana con todos para elegir cuántas de cada uno.": "Prints the labels of the product of the line; “Print labels” opens the window with all of them to choose how many of each."
+ "Imprime las etiquetas del producto de la línea; «Imprimir etiquetas» abre la ventana con todos para elegir cuántas de cada uno.": "Prints the labels of the product of the line; “Print labels” opens the window with all of them to choose how many of each.",
+ "Cantidad de etiquetas": "Number of labels",
+ "Según existencias": "By stock on hand",
+ "Según el documento": "By document",
+ "La misma para todos": "The same for all",
+ "Existencia": "Stock",
+ "{*} sin existencia": "{*} without stock",
+ "Preparando {*} artículos…": "Preparing {*} items…",
+ "Según existencias: cada producto trae tantas etiquetas como unidades hay en todas las bodegas, sin escribir nada; el que no tiene existencia queda en 0. En una compra, importación o exportación empieza «Según el documento», con las unidades recibidas o enviadas. «La misma para todos» pide un solo número.": "By stock on hand: each product gets as many labels as units in all warehouses, with nothing to type; products without stock stay at 0. In a purchase, import or export it starts «By document», with the units received or shipped. «The same for all» asks for a single number.",
+ "Unidades del producto en todas las bodegas de la empresa, para comparar con las etiquetas que se imprimirán.": "Units of the product in all company warehouses, to compare with the labels to be printed.",
+ "Etiqueta para el producto o el estante, o una por caja con su cantidad y el número de caja.": "Label for the product or the shelf, or one per box with its quantity and box number."
 }

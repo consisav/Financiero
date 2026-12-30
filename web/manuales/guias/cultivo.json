@@ -2230,6 +2230,146 @@
    ]
   }
  },
+ "cul-personal": {
+  "puntos": [
+   "Reúne al personal de la finca, sus tareas de cada día y las nóminas de producción en fincas.",
+   "Con las horas de cada tarea reparte la nómina entre los lotes y sus etapas."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Producción › Personal y nómina y elige la «Empresa».",
+   "En «Personal» ves a cada empleado con su área, puesto, salario y horas del periodo.",
+   "En «Tareas por día» pulsa «Registrar tarea» y escribe quién trabajó, cuántas horas y en qué lote.",
+   "En «Nóminas» provisiona las prestaciones, paga desde el banco y pulsa «Cargar a los lotes».",
+   "Abre «Gráficas» para ver el costo por área y por lote, y las horas por actividad y por empleado."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "{hoy}",
+      "Periodo de las tareas y de las nóminas."
+     ],
+     [
+      "Área",
+      "Lista",
+      "Producción en fincas",
+      "Muestra solo al personal administrativo o al de producción en fincas."
+     ],
+     [
+      "Empleado",
+      "Lista",
+      "{empleado}",
+      "Muestra a una sola persona."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Muestra solo las tareas de ese lote."
+     ],
+     [
+      "Registrar tarea",
+      "Botón",
+      "",
+      "Anota el trabajo de una persona en un día."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de cada nómina",
+    "filas": [
+     [
+      "Ver la nómina y su reparto",
+      "Botón",
+      "",
+      "Empleados por área con sus totales, y lo que recibió cada lote y etapa."
+     ],
+     [
+      "Provisionar prestaciones",
+      "Botón",
+      "",
+      "Genera la póliza de aguinaldo, bono 14, vacaciones e indemnización de la quincena."
+     ],
+     [
+      "Pagar desde el banco",
+      "Botón",
+      "",
+      "Registra la transferencia o el cheque en Bancos y su póliza."
+     ],
+     [
+      "Cargar a los lotes",
+      "Botón",
+      "",
+      "Pasa el costo de producción en fincas a los lotes, según las horas de sus tareas."
+     ],
+     [
+      "Anular el pago o la carga",
+      "Botón",
+      "",
+      "Pide el motivo, anula la póliza y permite volver a hacerlo."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Empleado *",
+    "{empleado}",
+    "Solo aparecen los de producción en fincas."
+   ],
+   [
+    "Horas *",
+    "8",
+    "De 0.5 a 16 por persona al día."
+   ],
+   [
+    "Lote",
+    "T26-01",
+    "Vacío, la tarea se reparte entre todos los lotes según su área sembrada."
+   ],
+   [
+    "Labor del plan",
+    "TUTORAR Y PODAR",
+    "Si la eliges, la mano de obra que cargó la labor se descuenta al cargar la nómina."
+   ],
+   [
+    "Actividad *",
+    "Cosecha y empaque",
+    "Qué hizo. Si eliges una labor, se llena sola."
+   ]
+  ],
+  "nota": "Para cargar una nómina a los lotes debe estar aprobada, contabilizada y con sus prestaciones provisionadas.",
+  "practica": {
+   "pasos": [
+    "Elige la empresa 1-01: verás diez empleados PRUEBA, seis de producción en fincas y cuatro administrativos.",
+    "Abre «Tareas por día» y filtra el lote PRUEBA-02.",
+    "Abre «Nóminas» y pulsa el ojo de la segunda quincena de diciembre.",
+    "Compara el total de producción en fincas con lo que recibió cada lote.",
+    "Abre «Gráficas» y mira qué actividad llevó más horas."
+   ]
+  }
+ },
  "cul-sanidad": {
   "puntos": [
    "Registra los conteos de plagas y las aplicaciones de productos.",

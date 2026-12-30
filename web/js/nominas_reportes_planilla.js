@@ -52,14 +52,14 @@
   // Arma filas agrupadas por unidad organizacional (o sin agrupar) con subtotal por grupo y total general.
   function agrupado(f, S, items, { fila, totales, etiquetaTotal, clave, det }) {
     const B = S.B, out = [];
-    const llave = clave || ((x) => x.departamento_id || 0);
+    const porArea = f.agrupar === 'AREA', llave = porArea ? (x) => window.NOM.areaDe(B, x.ls?.[0] || x) : clave || ((x) => x.departamento_id || 0), rot = porArea ? window.NOM.areaTxt : (k) => deptoTxt(B, k);
     if (f.agrupar === 'NINGUNO') { items.forEach((x) => out.push(fila(x))); }
     else {
       const g = new Map(); items.forEach((x) => { const k = llave(x); if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
-      [...g.entries()].sort((a, b) => String(deptoTxt(B, a[0])).localeCompare(String(deptoTxt(B, b[0])))).forEach(([k, xs]) => {
-        out.push({ valores: [deptoTxt(B, k) || 'SIN UNIDAD ORGANIZACIONAL'], tipo: 'grupo', combinar: true });
+      [...g.entries()].sort((a, b) => String(rot(a[0])).localeCompare(String(rot(b[0])))).forEach(([k, xs]) => {
+        out.push({ valores: [rot(k) || 'SIN UNIDAD ORGANIZACIONAL'], tipo: 'grupo', combinar: true });
         xs.forEach((x) => out.push(fila(x)));
-        out.push({ valores: totales(xs, `Subtotal ${deptoTxt(B, k) || 'sin unidad'} (${xs.length})`), tipo: 'subtotal', det: det?.(deptoTxt(B, k) || 'Sin unidad', xs) });
+        out.push({ valores: totales(xs, `Subtotal ${rot(k) || 'sin unidad'} (${xs.length})`), tipo: 'subtotal', det: det?.(rot(k) || 'Sin unidad', xs) });
       });
     }
     if (items.length) out.push({ valores: totales(items, etiquetaTotal || `Total general (${items.length})`), tipo: 'total', det: det?.('Total general', items) });
@@ -76,7 +76,7 @@
   function reporte(cont, D) {
     const ctx = montar(cont, { titulo: D.titulo, icono: D.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep nr-rep', grupo: 'Nóminas · Reportes' });
     const { sb } = ctx;
-    const f = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, desde: 1, hasta: hoy.getMonth() + 1, tipo: '', pla: '', unidad: '', empleado: '', estado: 'AP', agrupar: 'UNIDAD', orden: 'CODIGO', graficas: true, ...(D.f || {}) };
+    const f = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, desde: 1, hasta: hoy.getMonth() + 1, tipo: '', pla: '', unidad: '', area: '', empleado: '', estado: 'AP', agrupar: 'UNIDAD', orden: 'CODIGO', graficas: true, ...(D.f || {}) };
     const S = { B: null, plas: [], cand: [], sel: [], lineas: [], cfg: null, cuota: null };
     S.emp = (i) => S.B?.empleados.find((e) => e.id === i);
     S.puesto = (e) => S.B?.puestos.find((p) => p.id === e?.puesto_id)?.nombre || '';
@@ -135,9 +135,10 @@
       if (P.includes('tipo')) h.push(campo('Tipo de planilla', `<select name="tipo">${opt([['', 'Todas'], ...TIPOS.map((t) => [t, t])], f.tipo)}</select>`));
       if (P.includes('planilla')) h.push(campo('Planilla', `<select name="pla">${D.todasDelMes ? '<option value="">Todas las del mes</option>' : ''}${S.cand.map((p) => `<option value="${p.id}" ${String(f.pla) === String(p.id) ? 'selected' : ''}>${esc(periodoTxt(p))} · ${p.estado}</option>`).join('') || (D.todasDelMes ? '' : '<option value="">Sin planillas</option>')}</select>`, 'nr-ancho'));
       if (P.includes('unidad')) h.push(campo('Unidad organizacional', `<select name="unidad"><option value="">Todas</option>${(B.deptos || []).map((d) => `<option value="${d.id}" ${String(f.unidad) === String(d.id) ? 'selected' : ''}>${esc(deptoTxt(B, d.id))}</option>`).join('')}</select>`));
+      if (P.includes('unidad') && window.NOM.hayFincas(B)) h.push(campo('Área', `<select name="area">${opt([['', 'Todas'], ...window.NOM.AREAS], f.area)}</select>`));
       if (P.includes('empleado')) h.push(campo('Empleado', `<select name="empleado"><option value="">Todos</option>${B.empleados.map((e) => `<option value="${e.id}" ${String(f.empleado) === String(e.id) ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}</option>`).join('')}</select>`, 'nr-ancho'));
       if (D.planillas !== false) h.push(campo('Planillas', `<select name="estado">${opt(Object.entries(ESTADO_TXT).map(([k, t]) => [k, t.replace('Planillas a', 'A').replace(' planillas', '')]), f.estado)}</select>`));
-      if (P.includes('agrupar')) h.push(campo('Agrupar por', `<select name="agrupar">${opt(D.agrupaciones || [['UNIDAD', 'Unidad organizacional'], ['NINGUNO', 'Sin agrupar']], f.agrupar)}</select>`));
+      if (P.includes('agrupar')) h.push(campo('Agrupar por', `<select name="agrupar">${opt(D.agrupaciones || [['UNIDAD', 'Unidad organizacional'], ['AREA', 'Área de la nómina'], ['NINGUNO', 'Sin agrupar']], f.agrupar)}</select>`));
       if (P.includes('orden')) h.push(campo('Ordenar por', `<select name="orden">${opt([['CODIGO', 'Código'], ['NOMBRE', 'Nombre'], ['MONTO', D.ordenMonto || 'Monto (mayor a menor)']], f.orden)}</select>`));
       if (D.extra) h.push(D.extra(f, S));
       h.push(`<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>`);
@@ -145,8 +146,8 @@
     }
     // Parámetros comunes que encabezan el reporte impreso.
     S.params = (extra = []) => [`Empresa: ${empresaDe(ctx)}`, ...extra, ...(D.planillas !== false ? [ESTADO_TXT[f.estado]] : []),
-      ...(f.unidad && D.params.includes('unidad') ? [`Unidad: ${deptoTxt(S.B, Number(f.unidad))}`] : []), ...(f.empleado && D.params.includes('empleado') ? [`Empleado: ${nombre(S.emp(Number(f.empleado)))}`] : [])];
-    S.filtrar = (ls) => ls.filter((l) => (!f.unidad || String(l.departamento_id ?? S.emp(l.empleado_id)?.departamento_id) === String(f.unidad)) && (!f.empleado || String(l.empleado_id) === String(f.empleado)));
+      ...(f.unidad && D.params.includes('unidad') ? [`Unidad: ${deptoTxt(S.B, Number(f.unidad))}`] : []), ...(f.area ? [`Área: ${window.NOM.areaTxt(f.area)}`] : []), ...(f.empleado && D.params.includes('empleado') ? [`Empleado: ${nombre(S.emp(Number(f.empleado)))}`] : [])];
+    S.filtrar = (ls) => ls.filter((l) => (!f.area || window.NOM.areaDe(S.B, l) === f.area) && (!f.unidad || String(l.departamento_id ?? S.emp(l.empleado_id)?.departamento_id) === String(f.unidad)) && (!f.empleado || String(l.empleado_id) === String(f.empleado)));
     function disponibles() {
       const d = S.disp || [];
       if (!d.length) return '<p class="pr-guia nr-aviso"><i class="ti ti-info-circle" aria-hidden="true"></i> Esta empresa todavía no tiene planillas: genéralas en Procesos › Planillas.</p>';
@@ -172,7 +173,7 @@
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     cont.addEventListener('change', (e) => {
-      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { f.unidad = ''; f.empleado = ''; f.pla = ''; return cargar(); }
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { f.unidad = ''; f.area = ''; f.empleado = ''; f.pla = ''; return cargar(); }
       const n = e.target.name; if (!n || !e.target.closest('.bk-filtros')) return;
       S.ajuste = '';
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -265,7 +266,7 @@
         const ingOtros = num(l.otros_ingresos) - sum(ingF.map((x) => x.monto)), desOtros = num(l.otros_descuentos) - sum(desF.map((x) => x.monto));
         return `<section class="bol"><div class="cab"><div><b>${esc(loc.nombre_comercial || empresaDe(ctx))}</b><small>${esc(loc.razon_social || '')}${loc.nit ? ` · NIT ${esc(loc.nit)}` : ''}</small></div><div class="r"><b>BOLETA DE PAGO</b><small>${esc(periodoTxt(p))}${copia ? ' · COPIA EMPRESA' : ''}</small></div></div>
           <div class="dat"><div><small>Empleado</small><b>${e.codigo ?? ''} · ${esc(nombre(e))}</b></div><div><small>DPI</small><b>${esc(e.dpi || '—')}</b></div><div><small>Afiliación IGSS</small><b>${esc(e.igss_afiliacion || '—')}</b></div><div><small>Fecha de ingreso</small><b>${fmt.fechaDia(e.fecha_ingreso)}</b></div>
-            <div><small>Puesto</small><b>${esc(S.puesto(e) || '—')}</b></div><div><small>Unidad organizacional</small><b>${esc(deptoTxt(S.B, l.departamento_id) || '—')}</b></div><div><small>Días laborados</small><b>${num(l.dias)}</b></div><div><small>Fecha de pago</small><b>${fmt.fechaDia(p.fecha_pago)}</b></div></div>
+            <div><small>Puesto</small><b>${esc(S.puesto(e) || '—')}</b></div><div><small>Unidad organizacional</small><b>${esc(deptoTxt(S.B, l.departamento_id) || '—')}</b></div>${window.NOM.conArea(S.B) ? `<div><small>Área</small><b>${esc(window.NOM.areaTxt(window.NOM.areaDe(S.B, l)))}</b></div>` : ''}<div><small>Días laborados</small><b>${num(l.dias)}</b></div><div><small>Fecha de pago</small><b>${fmt.fechaDia(p.fecha_pago)}</b></div></div>
           <div class="cols"><table><thead><tr><th>Ingresos</th><th class="n">Q</th></tr></thead><tbody>${fila('Salario ordinario', l.salario, `${num(l.dias)} días`)}${fila('Horas extra', l.monto_horas_extra, `${num(l.horas_extra)} h`)}${fila('Bonificación incentivo', l.bonificacion, 'Dto. 37-2001')}${ingF.map((x) => fila(x.nombre || x.concepto || 'Ingreso', x.monto)).join('')}${fila(ingF.length ? 'Otros ingresos' : 'Otros ingresos', ingOtros)}${fila('Prestaciones', l.prestaciones)}</tbody><tfoot><tr><td>Total devengado</td><td class="n">${fmt.monto(l.total_ingresos)}</td></tr></tfoot></table>
             <table><thead><tr><th>Descuentos</th><th class="n">Q</th></tr></thead><tbody>${fila('IGSS laboral', l.igss_laboral, `${cuotas(S).laboral} %`)}${fila('ISR asalariados', l.isr)}${fila('Préstamos y anticipos', l.prestamos)}${desF.map((x) => fila(x.nombre || x.concepto || 'Descuento', x.monto)).join('')}${fila('Otros descuentos', desOtros)}</tbody><tfoot><tr><td>Total descuentos</td><td class="n">${fmt.monto(l.total_descuentos)}</td></tr></tfoot></table></div>
           <div class="liq"><span>${esc(enLetras(l.liquido))}</span><b>Líquido a recibir Q ${fmt.monto(l.liquido)}</b></div>
@@ -565,15 +566,15 @@
   window.PANTALLAS['nom-costo-personal'] = (cont) => reporte(cont, {
     id: 'costo_personal', titulo: 'Costo de personal', icono: 'ti-chart-bar', f: { desde: 1, hasta: hoy.getMonth() + 1, prov: true },
     params: ['rango', 'unidad', 'agrupar', 'orden'], ordenMonto: 'Costo total (mayor a menor)',
-    agrupaciones: [['UNIDAD', 'Unidad organizacional'], ['PUESTO', 'Puesto'], ['EMPLEADO', 'Empleado'], ['MES', 'Mes']],
+    agrupaciones: [['UNIDAD', 'Unidad organizacional'], ['AREA', 'Área de la nómina'], ['PUESTO', 'Puesto'], ['EMPLEADO', 'Empleado'], ['MES', 'Mes']],
     extra: (f) => `<label class="pc-check"><input type="checkbox" name="prov" ${f.prov ? 'checked' : ''}> Incluir provisión de prestaciones</label>`,
     elegir(f, S) { S.sel = S.plas.filter((p) => p.mes >= f.desde && p.mes <= f.hasta); },
     construir(ctx, f, S) {
       const B = S.B, par = B.par || {};
       const pp = ['indemnizacion', 'aguinaldo', 'bono14', 'vacaciones'].reduce((t, k) => t + num(par[`prov_pct_${k}`] ?? { indemnizacion: 9.72, aguinaldo: 8.33, bono14: 8.33, vacaciones: 4.17 }[k]), 0);
       const ls = S.filtrar(S.lineas).filter((l) => l.p.tipo === 'ORDINARIA' || !f.prov);
-      const clave = { UNIDAD: (l) => `U${l.departamento_id || 0}`, PUESTO: (l) => `P${S.emp(l.empleado_id)?.puesto_id || 0}`, EMPLEADO: (l) => `E${l.empleado_id}`, MES: (l) => `M${String(l.p.mes).padStart(2, '0')}` }[f.agrupar] || ((l) => `U${l.departamento_id || 0}`);
-      const etq = (k) => { const t = k[0], v = Number(k.slice(1)); return t === 'U' ? deptoTxt(B, v) || 'SIN UNIDAD' : t === 'P' ? B.puestos.find((p) => p.id === v)?.nombre || 'SIN PUESTO' : t === 'E' ? `${S.emp(v)?.codigo ?? ''} · ${nombre(S.emp(v))}` : MES[v - 1]; };
+      const clave = { UNIDAD: (l) => `U${l.departamento_id || 0}`, AREA: (l) => `R${window.NOM.areaDe(B, l) === 'PRODUCCIÓN EN FINCAS' ? 1 : 0}`, PUESTO: (l) => `P${S.emp(l.empleado_id)?.puesto_id || 0}`, EMPLEADO: (l) => `E${l.empleado_id}`, MES: (l) => `M${String(l.p.mes).padStart(2, '0')}` }[f.agrupar] || ((l) => `U${l.departamento_id || 0}`);
+      const etq = (k) => { const t = k[0], v = Number(k.slice(1)); return t === 'R' ? window.NOM.AREAS[v][1] : t === 'U' ? deptoTxt(B, v) || 'SIN UNIDAD' : t === 'P' ? B.puestos.find((p) => p.id === v)?.nombre || 'SIN PUESTO' : t === 'E' ? `${S.emp(v)?.codigo ?? ''} · ${nombre(S.emp(v))}` : MES[v - 1]; };
       const g = new Map(); ls.forEach((l) => { const k = clave(l); if (!g.has(k)) g.set(k, []); g.get(k).push(l); });
       const calc = (xs) => { const s = (k) => sum(xs.map((l) => l[k])); const ord = s('salario') + s('otros_ingresos'); const prov = f.prov ? (s('salario') + s('monto_horas_extra')) * pp / 100 : 0;
         return { n: new Set(xs.map((l) => l.empleado_id)).size, ord, ext: s('monto_horas_extra'), bon: s('bonificacion'), pre: f.prov ? 0 : s('prestaciones'), pat: s('igss_patronal'), prov, tot: ord + s('monto_horas_extra') + s('bonificacion') + (f.prov ? 0 : s('prestaciones')) + s('igss_patronal') + prov }; };
@@ -593,10 +594,10 @@
       const filas = grupos.map(({ k, c }) => ({ valores: vals(etq(k), c), det: k[0] === 'E' ? detCostoEmp(Number(k.slice(1)), g.get(k)) : detCosto(etq(k), g.get(k)) }));
       if (grupos.length) filas.push({ valores: vals(`Total (${grupos.length})`, T), tipo: 'total', det: dTot });
       return {
-        titulo: 'Costo de personal', parametros: S.params([`Período: ${rango(f)}`, `Agrupado por: ${({ UNIDAD: 'unidad organizacional', PUESTO: 'puesto', EMPLEADO: 'empleado', MES: 'mes' })[f.agrupar] || 'unidad organizacional'}`, f.prov ? `Con provisión de prestaciones ${r2(pp)} %` : 'Prestaciones pagadas (sin provisión)']),
+        titulo: 'Costo de personal', parametros: S.params([`Período: ${rango(f)}`, `Agrupado por: ${({ UNIDAD: 'unidad organizacional', AREA: 'área de la nómina', PUESTO: 'puesto', EMPLEADO: 'empleado', MES: 'mes' })[f.agrupar] || 'unidad organizacional'}`, f.prov ? `Con provisión de prestaciones ${r2(pp)} %` : 'Prestaciones pagadas (sin provisión)']),
         base: 'Costo laboral: salarios, bonificación incentivo, cuotas patronales IGSS, INTECAP e IRTRA y prestaciones',
         kpis: [['Empleados', T.n, '', dTot], ['Costo total', q(T.tot), 'ec-fin', dTot], ['Costo mensual promedio', q(T.tot / meses), '', dMes], ['Costo promedio por empleado / mes', q(T.n ? T.tot / T.n / meses : 0), '', detCosto('Costo total', ls, `Promedio: total ÷ ${T.n} empleado(s) ÷ ${meses} mes(es) = ${q(T.n ? T.tot / T.n / meses : 0)}`)], ['Carga patronal y prestaciones', T.ord + T.ext + T.bon ? `${((T.pat + T.prov + T.pre) / (T.ord + T.ext + T.bon) * 100).toFixed(1)} %` : '—', '', dCarga]],
-        columnas: [col(({ UNIDAD: 'Unidad organizacional', PUESTO: 'Puesto', EMPLEADO: 'Empleado', MES: 'Mes' })[f.agrupar] || 'Unidad organizacional', 'texto', 30), col('Empleados', 'entero', 9), col('Sueldos ordinarios', 'monto', 14), col('Horas extra', 'monto', 11), col('Bonif. incentivo', 'monto', 12), col('Prestaciones pagadas', 'monto', 12), col('Cuota patronal', 'monto', 12), col('Provisión prestaciones', 'monto', 12), col('Costo total', 'monto', 14), col('%', 'porcentaje', 7), col('Costo por empleado / mes', 'monto', 13)],
+        columnas: [col(({ UNIDAD: 'Unidad organizacional', AREA: 'Área de la nómina', PUESTO: 'Puesto', EMPLEADO: 'Empleado', MES: 'Mes' })[f.agrupar] || 'Unidad organizacional', 'texto', 30), col('Empleados', 'entero', 9), col('Sueldos ordinarios', 'monto', 14), col('Horas extra', 'monto', 11), col('Bonif. incentivo', 'monto', 12), col('Prestaciones pagadas', 'monto', 12), col('Cuota patronal', 'monto', 12), col('Provisión prestaciones', 'monto', 12), col('Costo total', 'monto', 14), col('%', 'porcentaje', 7), col('Costo por empleado / mes', 'monto', 13)],
         filas, vacio: 'No hay planillas en el período con esos parámetros.', firmas: ['Elaboró', 'Revisó'],
         notas: grupos.length ? [f.prov ? `La provisión (${r2(pp)} % sobre salario y horas extra) sustituye a las planillas de Bono 14, Aguinaldo y Liquidación para no duplicar el costo.` : 'Incluye lo pagado en planillas de Bono 14, Aguinaldo y Liquidación en el período.', 'La cuota patronal incluye IGSS, INTECAP e IRTRA según las cuotas vigentes.'] : [],
         graficas: grupos.length ? [G().columnas('Costo de personal por mes (Q)', Array.from({ length: meses }, (_, i) => M3[f.desde + i - 1]), [{ nombre: 'Costo', color: G().COLORES.AZUL, valores: porM }]), f.agrupar !== 'MES' ? G().barras(`Costo por ${({ UNIDAD: 'unidad organizacional', PUESTO: 'puesto', EMPLEADO: 'empleado' })[f.agrupar] || 'unidad'} (Q)`, grupos.slice().sort((a, b) => b.c.tot - a.c.tot).slice(0, 15).map(({ k, c }) => ({ etiqueta: etq(k), valor: c.tot, texto: q(c.tot) }))) : null] : []

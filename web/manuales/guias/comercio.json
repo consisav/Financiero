@@ -1953,7 +1953,7 @@
       "Productos o artículos / Cajas y bultos",
       "Pestaña",
       "Productos o artículos",
-      "Una etiqueta por unidad, o una por caja con su cantidad y el número de caja."
+      "Etiqueta para el producto o el estante, o una por caja con su cantidad y el número de caja."
      ],
      [
       "Imprimir: Todos / Del producto … al …",
@@ -1962,10 +1962,10 @@
       "Imprime toda la lista o solo del producto inicial al final que escribas."
      ],
      [
-      "Cantidad de etiquetas · Por cada producto",
-      "Número",
-      "1",
-      "Etiquetas que salen de cada producto. Empieza en 1 y, al cambiarla, cambia a todos los que no tengan cantidad propia."
+      "Cantidad de etiquetas",
+      "Lista",
+      "Según existencias",
+      "Según existencias: cada producto trae tantas etiquetas como unidades hay en todas las bodegas, sin escribir nada; el que no tiene existencia queda en 0. En una compra, importación o exportación empieza «Según el documento», con las unidades recibidas o enviadas. «La misma para todos» pide un solo número."
      ],
      [
       "Cantidad de etiquetas · Cambiar solo el producto",
@@ -1974,10 +1974,10 @@
       "Da otra cantidad a un producto: escribe su código o nombre, la cantidad y «Aplicar»; repite con el siguiente (10 a 4, 15 a 3). Los cambios quedan a la vista y se quitan con la ✕. También puedes escribir la cantidad en la columna «Etiquetas»."
      ],
      [
-      "Una por unidad",
-      "Botón",
-      "Una por unidad",
-      "Pone a cada producto tantas etiquetas como unidades tiene en la lista."
+      "Existencia",
+      "Indicador",
+      "12",
+      "Unidades del producto en todas las bodegas de la empresa, para comparar con las etiquetas que se imprimirán."
      ],
      [
       "Dato del artículo",

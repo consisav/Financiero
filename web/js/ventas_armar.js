@@ -331,7 +331,7 @@
 
     function etiquetas(id) {
       const p = prod(id); if (!p) return;
-      window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: p.nombre, articulos: [{ producto_id: id, cantidad: listo?.producto_id === id ? num(listo.cantidad) : 1 }], alGenerar: (i, c) => { p.codigo_barras = c; } });
+      window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: p.nombre, articulos: [{ producto_id: id, cantidad: listo?.producto_id === id ? num(listo.cantidad) : 1 }], porUnidades: listo?.producto_id === id, alGenerar: (i, c) => { p.codigo_barras = c; } });
     }
     async function armar() {
       const cs = componentes(), n = num(d.cantidad);

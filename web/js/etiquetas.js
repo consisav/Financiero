@@ -202,18 +202,19 @@
     await Promise.all(Array.from({ length: Math.min(n, xs.length) }, async () => { while (i < xs.length) { const k = i++; r[k] = await hacer(xs[k]); } }));
     return r;
   }
-  async function abrir({ loc, titulo = 'Etiquetas', documento = '', proveedor = '', articulos = [], activos = [], alGenerar = null }) {
+  async function abrir({ loc, titulo = 'Etiquetas', documento = '', proveedor = '', articulos = [], activos = [], alGenerar = null, porUnidades = !!documento }) {
     if (!window.PRODUCTO_BARRAS) return window.FIN.aviso('No se pudo dibujar el código de barras: recarga la página');
     if (!articulos.length && !activos.length) return window.FIN.aviso('No hay artículos ni activos para etiquetar');
-    if (articulos.length + activos.length > 1000) window.FIN.aviso(`Preparando ${cant(articulos.length + activos.length)} etiquetas…`);
+    if (articulos.length + activos.length > 1000) window.FIN.aviso(`Preparando ${cant(articulos.length + activos.length)} artículos…`);
     const P = await parametros(loc), empresa = P.empresa?.nombre_comercial || ''; let leido, proveedores = [];
     try { leido = await Promise.all([
       porIds('productos', '*', articulos.map((a) => a.producto_id)),
       porIds('producto_precios', 'producto_id, tipo_precio_id, precio, estado', articulos.map((a) => a.producto_id), 'producto_id', 60),
       porIds('af_ubicaciones', 'id, nombre', activos.map((a) => a.ubicacion_id)),
-      porIds('af_responsables', 'id, nombre', activos.map((a) => a.responsable_id))
+      porIds('af_responsables', 'id, nombre', activos.map((a) => a.responsable_id)),
+      porIds('existencias', 'producto_id, existencia', articulos.map((a) => a.producto_id), 'producto_id', 60).catch(() => null)
     ]); proveedores = await porIds('proveedores', 'id, nombre_comercial, razon_social', leido[0].map((p) => p.proveedor_id)).catch(() => []); } catch (err) { return window.FIN.aviso(window.UI.traducirError(err)); }
-    const [ps, pr, ub, re] = leido, precios = new Map(); pr.forEach((x) => { if (x.estado !== 'INACTIVO' && Number(x.precio) > 0) precios.set(x.producto_id, [...(precios.get(x.producto_id) || []), x]); });
+    const [ps, pr, ub, re, exs] = leido, precios = new Map(); pr.forEach((x) => { if (x.estado !== 'INACTIVO' && Number(x.precio) > 0) precios.set(x.producto_id, [...(precios.get(x.producto_id) || []), x]); });
     const prod = new Map(ps.map((p) => [p.id, p])), nom = (xs, id) => xs.find((x) => x.id === id)?.nombre || '';
     const precioDe = (id) => { const xs = precios.get(id) || []; return Number((P.tipo_precio_id ? xs.find((x) => x.tipo_precio_id === P.tipo_precio_id) : xs.sort((a, b) => a.tipo_precio_id - b.tipo_precio_id)[0])?.precio) || 0; };
     // En una compra es el proveedor de la compra; en lo demás, el que tiene asignado el producto o el activo.
@@ -223,8 +224,15 @@
       ART: articulos.filter((a) => prod.has(a.producto_id)).map((a) => { const p = a.barras ? Object.assign(prod.get(a.producto_id), { codigo_barras: a.barras }) : prod.get(a.producto_id), u = Math.min(MAX, Math.max(1, Math.ceil(Number(a.cantidad) || 1))); return { p, a, u, si: !hayInv || !a.omitir, n: 1, caja: u, dato: p.dato_etiqueta || '' }; }),
       ACT: activos.map((x) => ({ x, si: true, n: 1 }))
     };
+    // Existencia de cada producto en todas las bodegas. Si viene en varios renglones (lotes), se reparte entre ellos.
+    const queda = new Map(); (exs || []).forEach((x) => queda.set(x.producto_id, (queda.get(x.producto_id) || 0) + Number(x.existencia || 0)));
+    const todo = new Map(queda), fin = new Map(F.ART.map((r, i) => [r.p.id, i]));
+    F.ART.forEach((r, i) => { const hay = Math.max(0, Math.ceil(queda.get(r.p.id) || 0)), ultimo = fin.get(r.p.id) === i; r.hay = porUnidades && !ultimo ? Math.min(hay, r.u) : hay; queda.set(r.p.id, hay - r.hay); r.e = Math.min(MAX, r.hay); if (!porUnidades && exs) { r.u = r.e; r.caja = Math.max(1, r.e); } });
     const sinCatalogo = articulos.length - F.ART.length;
-    let tipo = F.ART.length ? 'PRODUCTO' : 'ACTIVO', sel = 0, desde = 1, pag = 0, busca = '', base = 1, rango = null; // base = etiquetas de cada producto; los que llevan otra cantidad se marcan con «fija»
+    let tipo = F.ART.length ? 'PRODUCTO' : 'ACTIVO', sel = 0, desde = 1, pag = 0, busca = '', base = 1, rango = null;
+    // modo: E = según existencias, D = unidades del documento, F = la misma cantidad (base). Los que llevan otra cantidad se marcan con «fija».
+    let modo = !F.ART.length || !exs ? 'F' : porUnidades ? 'D' : F.ART.some((r) => r.e) ? 'E' : 'F';
+    const suya = (r) => (tipo === 'ACTIVO' || modo === 'F' ? base : modo === 'E' ? r.e : r.u), reponer = () => filas().forEach((r) => { r.n = suya(r); r.fija = false; });
     // rango: null = todos; { a, b } = del renglón a al b
     [F.ART, F.ACT].forEach((xs) => xs.forEach((r, i) => { r.k = i; }));
     const dentro = (r) => !rango || (r.k >= rango.a && r.k <= rango.b);
@@ -238,7 +246,7 @@
     // Lo escrito en «Del» o «al»: el rótulo completo, un código exacto o lo primero que lo contenga.
     const hallar = (txt, ultimo) => { const q = txt.trim().toLowerCase(), xs = ultimo ? [...filas()].reverse() : filas(); if (!q) return null; return xs.find((r) => rotulo(r).toLowerCase() === q) || xs.find((r) => (tipo === 'ACTIVO' ? [r.x.codigo, r.x.codigo_barras] : [r.p.codigo, r.p.codigo_producto, r.p.codigo_barras]).some((x) => String(x ?? '').toLowerCase() === q)) || filas().find((r) => textoDe(r).includes(q)) || null; };
     // Cantidad propia de un producto (todos sus renglones); si es la general, deja de ser un cambio.
-    const fijar = (r, n) => { const id = (x) => (tipo === 'ACTIVO' ? x.x.id ?? x.k : x.p.id); filas().filter((x) => id(x) === id(r)).forEach((x) => { x.n = n; x.fija = n !== base; }); };
+    const fijar = (r, n) => { const id = (x) => (tipo === 'ACTIVO' ? x.x.id ?? x.k : x.p.id); filas().filter((x) => id(x) === id(r)).forEach((x) => { x.n = n; x.fija = n !== suya(x); }); };
     const cambios = () => { const v = new Map(); filas().forEach((r) => { if (r.fija) v.set(tipo === 'ACTIVO' ? `a${r.k}` : `${r.p.id}-${r.n}`, r); }); return [...v.values()]; };
     const total = () => filas().reduce((t, r) => t + cuantas(r), 0);
     const datosDe = (r, i = 0) => (tipo === 'ACTIVO'
@@ -263,13 +271,12 @@
         <div class="etq-cuerpo"><div class="etq-izq">
           ${xs.length > 1 ? `<div class="etq-rango" role="radiogroup" aria-label="Qué imprimir"><b>Imprimir</b><label><input type="radio" name="etq-que" value="TODOS" ${rango ? '' : 'checked'}> Todos</label><label><input type="radio" name="etq-que" value="RANGO" ${rango ? 'checked' : ''}> ${art ? 'Del producto' : 'Del activo'}</label>
             <input data-rango="a" list="etq-op" autocomplete="off" value="${esc(rotulo(xs[rango ? rango.a : 0]))}" ${rango ? '' : 'disabled'} aria-label="${art ? 'Producto inicial' : 'Activo inicial'}"><span>al</span><input data-rango="b" list="etq-op" autocomplete="off" value="${esc(rotulo(xs[rango ? rango.b : xs.length - 1]))}" ${rango ? '' : 'disabled'} aria-label="${art ? 'Producto final' : 'Activo final'}"></div>` : ''}<datalist id="etq-op"></datalist>
-          ${caja ? '' : `<section class="etq-cant" aria-label="Cantidad de etiquetas"><div class="etq-cant-f"><b><i class="ti ti-copy" aria-hidden="true"></i> Cantidad de etiquetas</b><label class="etq-todos">${art ? 'Por cada producto' : 'Por cada activo'} <input type="number" min="1" max="${MAX}" step="1" data-cada value="${base}" aria-label="${art ? 'Etiquetas por cada producto' : 'Etiquetas por cada activo'}"></label>
-            <span class="etq-uno"><label>${art ? 'Cambiar solo el producto' : 'Cambiar solo el activo'} <input data-uno list="etq-op" autocomplete="off" placeholder="Código o nombre" aria-label="${art ? 'Producto que lleva otra cantidad' : 'Activo que lleva otra cantidad'}"></label><label>a <input type="number" min="0" max="${MAX}" step="1" data-uno-n placeholder="4" aria-label="Etiquetas de ese producto"></label><button type="button" class="boton primario-sm" data-uno-ok><i class="ti ti-plus" aria-hidden="true"></i> Aplicar</button></span>
-            ${art ? '<button type="button" class="boton secundario-sm" data-por="u" title="Tantas etiquetas como unidades tiene cada producto">Una por unidad</button>' : ''}</div><div class="etq-cambios"></div></section>`}
+          ${caja ? '' : `<section class="etq-cant" aria-label="Cantidad de etiquetas"><div class="etq-cant-f"><b><i class="ti ti-copy" aria-hidden="true"></i> Cantidad de etiquetas</b>${art ? `<label class="etq-todos"><select data-modo aria-label="Cantidad de etiquetas">${exs ? `<option value="E" ${modo === 'E' ? 'selected' : ''}>Según existencias</option>` : ''}${porUnidades ? `<option value="D" ${modo === 'D' ? 'selected' : ''}>Según el documento</option>` : ''}<option value="F" ${modo === 'F' ? 'selected' : ''}>La misma para todos</option></select></label>` : ''}${art && modo !== 'F' ? '' : `<label class="etq-todos">${art ? 'Por cada producto' : 'Por cada activo'} <input type="number" min="1" max="${MAX}" step="1" data-cada value="${base}" aria-label="${art ? 'Etiquetas por cada producto' : 'Etiquetas por cada activo'}"></label>`}
+            <span class="etq-uno"><label>${art ? 'Cambiar solo el producto' : 'Cambiar solo el activo'} <input data-uno list="etq-op" autocomplete="off" placeholder="Código o nombre" aria-label="${art ? 'Producto que lleva otra cantidad' : 'Activo que lleva otra cantidad'}"></label><label>a <input type="number" min="0" max="${MAX}" step="1" data-uno-n placeholder="4" aria-label="Etiquetas de ese producto"></label><button type="button" class="boton primario-sm" data-uno-ok><i class="ti ti-plus" aria-hidden="true"></i> Aplicar</button></span></div><div class="etq-cambios"></div></section>`}
           <div class="etq-barra">
             ${xs.length > PAGINA ? `<label class="etq-busca"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-busca value="${esc(busca)}" placeholder="Nombre, código o código de barras" aria-label="Buscar en la lista"></label>` : ''}
             ${sin && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-generar title="Asigna el código interno de la empresa a los artículos que no tienen"><i class="ti ti-barcode" aria-hidden="true"></i> Generar códigos faltantes (${sin})</button>` : ''}
-            ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
+            ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && exs && !porUnidades && xs.some((r) => !(todo.get(r.p.id) > 0)) ? `<span class="etq-ojo">${cant(xs.filter((r) => !(todo.get(r.p.id) > 0)).length)} sin existencia</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
           <div class="etq-tabla"></div><div class="etq-pag"></div></div>
           <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p>
             <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? 'Hoja carta' : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
@@ -281,7 +288,7 @@
     // Productos con una cantidad distinta de la general: se ven juntos y se quitan con un toque.
     function pintarCambios() {
       const c = fondo.querySelector('.etq-cambios'); if (!c) return; const xs = cambios();
-      c.innerHTML = xs.length ? `<span>${xs.length === 1 ? '1 con otra cantidad:' : `${cant(xs.length)} con otra cantidad:`}</span>${xs.slice(0, 60).map((r) => `<button type="button" data-quita="${r.k}" title="Volver a ${base}"><b>${esc(String(tipo === 'ACTIVO' ? r.x.codigo : r.p.codigo ?? ''))}</b> <span class="notranslate">${esc(tipo === 'ACTIVO' ? r.x.descripcion || '' : r.p.nombre)}</span><em>${cant(r.n)}</em><i class="ti ti-x" aria-hidden="true"></i></button>`).join('')}${xs.length > 60 ? `<span>+ ${cant(xs.length - 60)}</span>` : ''}<button type="button" class="etq-limpia" data-por="1">Quitar todos</button>` : '';
+      c.innerHTML = xs.length ? `<span>${xs.length === 1 ? '1 con otra cantidad:' : `${cant(xs.length)} con otra cantidad:`}</span>${xs.slice(0, 60).map((r) => `<button type="button" data-quita="${r.k}" title="Volver a ${suya(r)}"><b>${esc(String(tipo === 'ACTIVO' ? r.x.codigo : r.p.codigo ?? ''))}</b> <span class="notranslate">${esc(tipo === 'ACTIVO' ? r.x.descripcion || '' : r.p.nombre)}</span><em>${cant(r.n)}</em><i class="ti ti-x" aria-hidden="true"></i></button>`).join('')}${xs.length > 60 ? `<span>+ ${cant(xs.length - 60)}</span>` : ''}<button type="button" class="etq-limpia" data-por="1">Quitar todos</button>` : '';
     }
     function aplicarUno() {
       const p = fondo.querySelector('[data-uno]'), n = fondo.querySelector('[data-uno-n]'); if (!p.value.trim()) return p.focus();
@@ -294,9 +301,9 @@
     function pintarTabla() {
       const f = formato(), art = tipo !== 'ACTIVO', caja = tipo === 'BULTO', dato = art && !caja && f.datos.includes('dato'), vs = vistos(), ps = Math.ceil(vs.length / PAGINA) || 1;
       pag = Math.min(ps - 1, Math.max(0, pag));
-      fondo.querySelector('.etq-tabla').innerHTML = `<table><thead><tr><th><input type="checkbox" data-todas ${vs.length && vs.every(([r]) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th><th>Código de barras</th><th>Lote o serie</th><th>Vence</th>${dato ? '<th>Dato del artículo</th>' : ''}<th class="num">Cantidad</th>${caja ? '<th class="num">Unidades por caja</th>' : ''}` : '<th>Activo</th><th>Código de barras</th><th>Serie</th><th>Ubicación</th>'}<th class="num">Etiquetas</th></tr></thead><tbody>
+      fondo.querySelector('.etq-tabla').innerHTML = `<table><thead><tr><th><input type="checkbox" data-todas ${vs.length && vs.every(([r]) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th><th>Código de barras</th><th>Lote o serie</th><th>Vence</th>${dato ? '<th>Dato del artículo</th>' : ''}${porUnidades ? '<th class="num">Cantidad</th>' : ''}${exs ? '<th class="num">Existencia</th>' : ''}${caja ? '<th class="num">Unidades por caja</th>' : ''}` : '<th>Activo</th><th>Código de barras</th><th>Serie</th><th>Ubicación</th>'}<th class="num">Etiquetas</th></tr></thead><tbody>
             ${vs.slice(pag * PAGINA, (pag + 1) * PAGINA).map(([r, i]) => { const c = codigo(r); return `<tr data-f="${i}" class="${i === sel ? 'actual' : ''} ${c ? '' : 'sin'}"><td><input type="checkbox" data-si ${r.si && c ? 'checked' : ''} ${c ? '' : 'disabled'} aria-label="Incluir"></td>
-              ${art ? `<td title="${esc(r.p.nombre)}"><small class="etq-cod">${esc(String(r.p.codigo ?? ''))}</small> ${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}<td class="num">${cant(r.a.cantidad)}</td>${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
+              ${art ? `<td title="${esc(r.p.nombre)}"><small class="etq-cod">${esc(String(r.p.codigo ?? ''))}</small> ${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}${porUnidades ? `<td class="num">${cant(r.a.cantidad)}</td>` : ''}${exs ? `<td class="num">${cant(todo.get(r.p.id) || 0)}</td>` : ''}${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
                 : `<td title="${esc(r.x.descripcion || '')}">${esc(r.x.codigo)} · ${esc(r.x.descripcion || '')}</td><td>${esc(c)}</td><td>${esc(r.x.serie || '')}</td><td>${esc(nom(ub, r.x.ubicacion_id))}</td>`}
               <td class="num">${caja ? `<b data-nc>${cuantas(r)}</b>` : `<input type="number" min="0" max="${MAX}" step="1" data-n class="${r.fija ? 'cambiada' : ''}" value="${r.n}" ${c ? '' : 'disabled'} aria-label="Etiquetas">`}</td></tr>`; }).join('')}</tbody></table>`;
       fondo.querySelector('.etq-pag').innerHTML = filas().length <= PAGINA ? '' : `<span>${vs.length ? `${cant(pag * PAGINA + 1)}–${cant(Math.min(vs.length, (pag + 1) * PAGINA))} de ${cant(vs.length)}` : 'Nada coincide con la búsqueda'}</span><button type="button" class="icono-boton" data-pag="-1" ${pag ? '' : 'disabled'} aria-label="Página anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-pag="1" ${pag < ps - 1 ? '' : 'disabled'} aria-label="Página siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>`;
@@ -355,12 +362,12 @@
     }
     fondo.addEventListener('click', (e) => {
       if (e.target === fondo || e.target.closest('[data-x]')) return cerrar();
-      const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; sel = 0; desde = 1; pag = 0; busca = ''; rango = null; base = 1; filas().forEach((r) => { if (!r.fija) r.n = 1; }); return pintar(); }
+      const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; sel = 0; desde = 1; pag = 0; busca = ''; rango = null; base = 1; filas().forEach((r) => { if (!r.fija) r.n = suya(r); }); return pintar(); }
       const g0 = e.target.closest('[data-pag]'); if (g0) { pag += Number(g0.dataset.pag); pintarTabla(); fondo.querySelector('.etq-tabla').scrollTop = 0; return; }
       const pt = e.target.closest('[data-parte]'); if (pt) return enviarParte(Number(pt.dataset.parte));
-      const p = e.target.closest('[data-por]'); if (p) { filas().forEach((r) => { r.n = p.dataset.por === '1' ? base : r.u; r.fija = r.n !== base; }); return pintar(); }
+      const p = e.target.closest('[data-por]'); if (p) { reponer(); return pintar(); }
       if (e.target.closest('[data-uno-ok]')) return aplicarUno();
-      const qt = e.target.closest('[data-quita]'); if (qt) { fijar(filas()[Number(qt.dataset.quita)], base); pintarTabla(); return refrescar(); }
+      const qt = e.target.closest('[data-quita]'); if (qt) { const q = filas()[Number(qt.dataset.quita)]; filas().filter((x) => (tipo === 'ACTIVO' ? x === q : x.p.id === q.p.id)).forEach((x) => { x.n = suya(x); x.fija = false; }); pintarTabla(); return refrescar(); }
       const g = e.target.closest('[data-generar]'); if (g) return generar(g);
       if (e.target.closest('[data-imprimir]')) {
         if (enviarParte) return enviarParte();
@@ -376,6 +383,7 @@
     fondo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-uno], [data-uno-n]')) { e.preventDefault(); aplicarUno(); } });
     fondo.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.matches('[data-modo]')) { modo = el.value; filas().forEach((r) => { if (!r.fija) r.n = suya(r); else r.fija = r.n !== suya(r); }); pintar(); return fondo.querySelector('[data-modo]').focus(); }
       if (el.matches('[name=etq-que]')) { rango = el.value === 'RANGO' ? { a: 0, b: filas().length - 1 } : null; pag = 0; pintar(); if (rango) fondo.querySelector('[data-rango=a]').focus(); }
       else if (el.matches('[data-rango]') && rango) {
         const r = hallar(el.value, el.dataset.rango === 'b'), cual = el.dataset.rango;
@@ -388,7 +396,7 @@
     fondo.addEventListener('input', (e) => {
       if (e.target.matches('[data-rango], [data-uno]')) return opciones(e.target.value);
       if (e.target.matches('[data-uno-n]')) return;
-      if (e.target.matches('[name=etq-que]')) return;
+      if (e.target.matches('[name=etq-que], [data-modo]')) return;
       const el = e.target, tr = el.closest('tr[data-f]'), r = tr && filas()[Number(tr.dataset.f)], ent = (m) => Math.min(MAX, Math.max(m, Math.floor(Number(el.value) || 0)));
       if (el.matches('[data-todas]')) { vistos().forEach(([x]) => { x.si = el.checked; }); fondo.querySelectorAll('[data-si]:not(:disabled)').forEach((x) => { x.checked = el.checked; }); fondo.querySelectorAll('[data-nc]').forEach((x) => { x.textContent = cuantas(filas()[Number(x.closest('tr').dataset.f)]); }); }
       else if (el.matches('[data-busca]')) { busca = el.value; pag = 0; return pintarTabla(); }
@@ -396,12 +404,13 @@
       else if (el.matches('[data-hoja]')) { const f = formato(), v = Math.floor(Number(el.value)) || 0; f.por_hoja = v > 0 ? Math.min(v, cabida(f).max) : undefined; fondo.querySelector('[data-hoja-t]').innerHTML = enHoja(f, v); const de = fondo.querySelector('[data-desde]'), n = cabida(f).n; de.max = n; if (desde > n) { desde = n; de.value = n; } }
       else if (el.matches('[data-desde]')) desde = Math.min(Number(el.max), ent(1));
       else if (r) {
-        if (el.matches('[data-si]')) r.si = el.checked; else if (el.matches('[data-n]')) { r.n = ent(0); r.fija = r.n !== base; el.classList.toggle('cambiada', r.fija); } else if (el.matches('[data-caja]')) r.caja = ent(1); else if (el.matches('[data-dato]')) r.dato = el.value.trim();
+        if (el.matches('[data-si]')) r.si = el.checked; else if (el.matches('[data-n]')) { r.n = ent(0); r.fija = r.n !== suya(r); el.classList.toggle('cambiada', r.fija); } else if (el.matches('[data-caja]')) r.caja = ent(1); else if (el.matches('[data-dato]')) r.dato = el.value.trim();
         const nc = tr.querySelector('[data-nc]'); if (nc) nc.textContent = cuantas(r);
         sel = Number(tr.dataset.f); fondo.querySelectorAll('tr[data-f]').forEach((x) => x.classList.toggle('actual', x === tr));
       }
       refrescar();
     });
+    [F.ART, F.ACT].forEach((xs) => xs.forEach((r) => { r.n = xs === F.ACT ? 1 : modo === 'E' ? r.e : modo === 'D' ? r.u : 1; }));
     pintar(); fondo.querySelector('[data-imprimir]').focus();
   }
 

@@ -282,7 +282,7 @@
       "2,400",
       "5,760",
       "Estados Unidos",
-      "50,232.45"
+      "59,093.21"
      ],
      [
       "PRUEBA-03",
@@ -293,7 +293,7 @@
       "2,200",
       "5,500",
       "Honduras",
-      "32,542.22"
+      "38,347.05"
      ],
      [
       "PRUEBA-04",
@@ -304,7 +304,7 @@
       "2,000",
       "4,600",
       "Mercado local",
-      "23,451.77"
+      "27,842.33"
      ],
      [
       "PRUEBA-05",
@@ -315,7 +315,7 @@
       "2,000",
       "4,800",
       "El Salvador",
-      "19,215.06"
+      "25,321.87"
      ],
      [
       "PRUEBA-06",
@@ -326,7 +326,7 @@
       "1,800",
       "4,500",
       "Canadá",
-      "15,564.96"
+      "21,011.68"
      ],
      [
       "PRUEBA-07",
@@ -337,7 +337,7 @@
       "1,800",
       "4,320",
       "Mercado local",
-      "11,323.25"
+      "16,495.18"
      ],
      [
       "PRUEBA-08",
@@ -348,7 +348,7 @@
       "1,600",
       "3,520",
       "Estados Unidos",
-      "4,345.66"
+      "6,040.85"
      ]
     ]
    },
@@ -8352,6 +8352,662 @@
    ],
    "caso": 1,
    "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "concepto",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Dos áreas en la misma nómina",
+   "subtitulo": "Administrativa y Producción en fincas",
+   "puntos": [
+    "Cada empleado pertenece a un área: Administrativa o Producción en fincas.",
+    "La planilla, el detalle de salarios, las boletas y los reportes separan las dos áreas con su total.",
+    "El personal de producción en fincas anota sus tareas por día, con sus horas y su lote.",
+    "Con esas horas, su nómina se reparte entre los lotes y entra al costo de cada etapa.",
+    "Lo administrativo queda en los gastos de administración: no se carga a los lotes."
+   ],
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Ingresar un empleado",
+   "subtitulo": "Nóminas › Catálogos › Personal › Empleados",
+   "pasos": [
+    "Pulsa «Nuevo empleado» y elige la persona o créala con «Nueva Persona».",
+    "Elige la unidad organizacional, el cargo, la jornada y la fecha de ingreso.",
+    "En «Área de la nómina» elige Administrativa o Producción en fincas.",
+    "En «Se le paga» elige Quincenal: entrará en las nóminas de quincena y no en la del mes.",
+    "En «Cuentas/Confidencial» escribe el salario mensual y la bonificación. Pulsa «Guardar»."
+   ],
+   "nota": "El programa toma la mitad del salario en cada quincena.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Los diez empleados del ejemplo",
+   "subtitulo": "Cuatro administrativos y seis de producción en fincas",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Empleado",
+     "Puesto",
+     "Área",
+     "Salario mensual Q"
+    ],
+    "filas": [
+     [
+      "201",
+      "ELENA MARÍA CASTAÑEDA RÍOS",
+      "Administración de finca",
+      "Administrativa",
+      "8,500.00"
+     ],
+     [
+      "202",
+      "JORGE ANTONIO MÉRIDA SOLÍS",
+      "Auxiliar contable de finca",
+      "Administrativa",
+      "5,200.00"
+     ],
+     [
+      "203",
+      "KARLA SOFÍA BARRIENTOS LUNA",
+      "Asistente de planillas y oficina",
+      "Administrativa",
+      "4,300.00"
+     ],
+     [
+      "204",
+      "MARIO RENÉ ESCOBAR TUN",
+      "Bodega de insumos",
+      "Administrativa",
+      "4,600.00"
+     ],
+     [
+      "205",
+      "LUCÍA FERNANDA ALVARADO PAZ",
+      "Ingeniería agronómica",
+      "Producción en fincas",
+      "9,000.00"
+     ],
+     [
+      "206",
+      "TOMÁS XICARÁ LÓPEZ",
+      "Caporal de campo",
+      "Producción en fincas",
+      "5,000.00"
+     ],
+     [
+      "207",
+      "BYRON ESTUARDO CANEL ORTIZ",
+      "Fumigación y nutrición",
+      "Producción en fincas",
+      "4,200.00"
+     ],
+     [
+      "208",
+      "OSCAR LEONEL TZOC AJANEL",
+      "Riego y fertirriego",
+      "Producción en fincas",
+      "4,200.00"
+     ],
+     [
+      "209",
+      "MARTA JULIA CHÁVEZ COJ",
+      "Labores de cultivo: poda y tutoreo",
+      "Producción en fincas",
+      "3,800.00"
+     ],
+     [
+      "210",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "Cosecha y empaque",
+      "Producción en fincas",
+      "3,800.00"
+     ]
+    ]
+   },
+   "nota": "Son personas ficticias. Se retiran con el mismo archivo que quita los demás ejemplos.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Anotar las tareas del día",
+   "subtitulo": "Producción › Producción › Personal y nómina › Tareas por día",
+   "pasos": [
+    "Pulsa «Registrar tarea» y elige el empleado, la fecha y las horas.",
+    "Elige el lote. Déjalo en «Todos los lotes» cuando el trabajo fue para toda la finca.",
+    "Si la tarea es una labor del plan, elígela: así no se cobra dos veces la mano de obra.",
+    "Escribe la actividad: riego, poda, tutorado, fumigación, cosecha o empaque.",
+    "Una tarea ya cargada en una nómina queda cerrada. Para corregirla, anula antes esa carga."
+   ],
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Tareas de campo del ejemplo",
+   "subtitulo": "203 tareas y 1,115 horas en diciembre",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Fecha",
+     "Empleado",
+     "Lote",
+     "Actividad",
+     "Horas"
+    ],
+    "filas": [
+     [
+      "01/12/2026",
+      "LUCÍA FERNANDA ALVARADO PAZ",
+      "PRUEBA-02",
+      "Revisión de pH, CE y nutrición",
+      "8"
+     ],
+     [
+      "02/12/2026",
+      "LUCÍA FERNANDA ALVARADO PAZ",
+      "PRUEBA-03",
+      "Plan de labores de la semana",
+      "8"
+     ],
+     [
+      "01/12/2026",
+      "TOMÁS XICARÁ LÓPEZ",
+      "PRUEBA-03",
+      "Supervisión general de las fincas",
+      "8"
+     ],
+     [
+      "02/12/2026",
+      "TOMÁS XICARÁ LÓPEZ",
+      "PRUEBA-04",
+      "Dirección de cuadrilla",
+      "8"
+     ],
+     [
+      "01/12/2026",
+      "BYRON ESTUARDO CANEL ORTIZ",
+      "PRUEBA-04",
+      "Fertirriego de crecimiento",
+      "4"
+     ],
+     [
+      "01/12/2026",
+      "BYRON ESTUARDO CANEL ORTIZ",
+      "PRUEBA-04",
+      "Preparación de mezclas y aplicación",
+      "4"
+     ],
+     [
+      "01/12/2026",
+      "OSCAR LEONEL TZOC AJANEL",
+      "PRUEBA-05",
+      "Limpieza de filtros y goteros",
+      "8"
+     ],
+     [
+      "02/12/2026",
+      "OSCAR LEONEL TZOC AJANEL",
+      "PRUEBA-06",
+      "Fertirriego",
+      "8"
+     ],
+     [
+      "01/12/2026",
+      "MARTA JULIA CHÁVEZ COJ",
+      "PRUEBA-06",
+      "Limpieza y control de maleza",
+      "8"
+     ],
+     [
+      "02/12/2026",
+      "MARTA JULIA CHÁVEZ COJ",
+      "PRUEBA-02",
+      "Poda de brotes y deshoje",
+      "8"
+     ],
+     [
+      "01/12/2026",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "PRUEBA-03",
+      "Corte y clasificación",
+      "8"
+     ],
+     [
+      "02/12/2026",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "PRUEBA-02",
+      "Empaque y pesaje",
+      "8"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Calcular la nómina de la quincena",
+   "subtitulo": "Nóminas › Procesos › Planillas › Procesar Nómina (Planilla)",
+   "pasos": [
+    "Antes registra las novedades: horas extra, asuetos, ausencias, bonos y descuentos.",
+    "Elige el mes, la quincena y el área. «Todas las áreas» calcula las dos juntas y separadas por totales.",
+    "Pulsa «Calcular planilla»: calcula el sueldo, la bonificación, el IGSS, el ISR y los préstamos, y genera la póliza.",
+    "Otra persona la revisa y pulsa «Aprobar».",
+    "Pulsa «Registrar pago» el día que se paga."
+   ],
+   "nota": "Las boletas de pago y la planilla del IGSS salen de Nóminas › Reportes.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Primera quincena de diciembre",
+   "subtitulo": "Nómina No. 72",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Empleado",
+     "Ingresos Q",
+     "Descuentos Q",
+     "Líquido Q"
+    ],
+    "filas": [
+     [
+      "201",
+      "ELENA MARÍA CASTAÑEDA RÍOS",
+      "4,375.00",
+      "307.51",
+      "4,067.49"
+     ],
+     [
+      "202",
+      "JORGE ANTONIO MÉRIDA SOLÍS",
+      "2,725.00",
+      "149.30",
+      "2,575.70"
+     ],
+     [
+      "203",
+      "KARLA SOFÍA BARRIENTOS LUNA",
+      "2,275.00",
+      "181.15",
+      "2,093.85"
+     ],
+     [
+      "204",
+      "MARIO RENÉ ESCOBAR TUN",
+      "2,425.00",
+      "120.54",
+      "2,304.46"
+     ],
+     [
+      "",
+      "Total administrativa",
+      "11,800.00",
+      "758.50",
+      "11,041.50"
+     ],
+     [
+      "205",
+      "LUCÍA FERNANDA ALVARADO PAZ",
+      "4,625.00",
+      "331.48",
+      "4,293.52"
+     ],
+     [
+      "206",
+      "TOMÁS XICARÁ LÓPEZ",
+      "2,625.00",
+      "439.71",
+      "2,185.29"
+     ],
+     [
+      "207",
+      "BYRON ESTUARDO CANEL ORTIZ",
+      "2,382.50",
+      "116.46",
+      "2,266.04"
+     ],
+     [
+      "208",
+      "OSCAR LEONEL TZOC AJANEL",
+      "2,330.00",
+      "111.43",
+      "2,218.57"
+     ],
+     [
+      "209",
+      "MARTA JULIA CHÁVEZ COJ",
+      "2,025.00",
+      "91.77",
+      "1,933.23"
+     ],
+     [
+      "210",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "2,175.00",
+      "91.77",
+      "2,083.23"
+     ],
+     [
+      "",
+      "Total producción en fincas",
+      "16,162.50",
+      "1,182.62",
+      "14,979.88"
+     ]
+    ],
+    "totales": [
+     "",
+     "Total",
+     "27,962.50",
+     "1,941.12",
+     "26,021.38"
+    ]
+   },
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Segunda quincena de diciembre",
+   "subtitulo": "Nómina No. 73",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Empleado",
+     "Ingresos Q",
+     "Descuentos Q",
+     "Líquido Q"
+    ],
+    "filas": [
+     [
+      "201",
+      "ELENA MARÍA CASTAÑEDA RÍOS",
+      "4,375.00",
+      "307.51",
+      "4,067.49"
+     ],
+     [
+      "202",
+      "JORGE ANTONIO MÉRIDA SOLÍS",
+      "2,725.00",
+      "149.30",
+      "2,575.70"
+     ],
+     [
+      "203",
+      "KARLA SOFÍA BARRIENTOS LUNA",
+      "2,275.00",
+      "106.15",
+      "2,168.85"
+     ],
+     [
+      "204",
+      "MARIO RENÉ ESCOBAR TUN",
+      "2,425.00",
+      "120.54",
+      "2,304.46"
+     ],
+     [
+      "",
+      "Total administrativa",
+      "11,800.00",
+      "683.50",
+      "11,116.50"
+     ],
+     [
+      "205",
+      "LUCÍA FERNANDA ALVARADO PAZ",
+      "4,625.00",
+      "331.48",
+      "4,293.52"
+     ],
+     [
+      "206",
+      "TOMÁS XICARÁ LÓPEZ",
+      "2,625.00",
+      "439.71",
+      "2,185.29"
+     ],
+     [
+      "207",
+      "BYRON ESTUARDO CANEL ORTIZ",
+      "2,225.00",
+      "101.43",
+      "2,123.57"
+     ],
+     [
+      "208",
+      "OSCAR LEONEL TZOC AJANEL",
+      "2,365.00",
+      "114.78",
+      "2,250.22"
+     ],
+     [
+      "209",
+      "MARTA JULIA CHÁVEZ COJ",
+      "2,143.75",
+      "97.51",
+      "2,046.24"
+     ],
+     [
+      "210",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "2,090.00",
+      "85.65",
+      "2,004.35"
+     ],
+     [
+      "",
+      "Total producción en fincas",
+      "16,073.75",
+      "1,170.56",
+      "14,903.19"
+     ]
+    ],
+    "totales": [
+     "",
+     "Total",
+     "27,873.75",
+     "1,854.06",
+     "26,019.69"
+    ]
+   },
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Qué cambió en cada quincena",
+   "subtitulo": "Novedades registradas antes de calcular",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Quincena",
+     "Empleado",
+     "Novedad",
+     "Cantidad",
+     "Monto Q"
+    ],
+    "filas": [
+     [
+      "Primera quincena",
+      "BYRON ESTUARDO CANEL ORTIZ",
+      "Horas extra · aplicaciones al atardecer",
+      "6",
+      ""
+     ],
+     [
+      "Primera quincena",
+      "OSCAR LEONEL TZOC AJANEL",
+      "Horas extra · turno de riego",
+      "4",
+      ""
+     ],
+     [
+      "Primera quincena",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "Ingreso · meta de corte de la quincena",
+      "",
+      "150.00"
+     ],
+     [
+      "Primera quincena",
+      "KARLA SOFÍA BARRIENTOS LUNA",
+      "Descuento · uniforme",
+      "",
+      "75.00"
+     ],
+     [
+      "Segunda quincena",
+      "OSCAR LEONEL TZOC AJANEL",
+      "Horas asueto · riego del 25 de diciembre",
+      "4",
+      ""
+     ],
+     [
+      "Segunda quincena",
+      "MARTA JULIA CHÁVEZ COJ",
+      "Horas extra · poda y amarre",
+      "5",
+      ""
+     ],
+     [
+      "Segunda quincena",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "Ausencia · permiso sin goce del 22",
+      "1",
+      ""
+     ],
+     [
+      "Segunda quincena",
+      "ROSA AMALIA PÉREZ IXCOL",
+      "Ingreso · meta de corte de la quincena",
+      "",
+      "200.00"
+     ]
+    ]
+   },
+   "nota": "También se descontó en cada quincena la cuota de un préstamo de 1,200.00.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Provisionar, pagar y cargar a los lotes",
+   "subtitulo": "Producción › Producción › Personal y nómina › Nóminas",
+   "pasos": [
+    "Con la nómina aprobada pulsa «Provisionar prestaciones»: aguinaldo, bono 14, vacaciones e indemnización.",
+    "Con la nómina pagada pulsa «Pagar desde el banco» y escribe la cuenta y el número de documento.",
+    "Pulsa «Cargar a los lotes» y confirma la fecha del costo.",
+    "Con el ojo ves la nómina por área y cuánto recibió cada lote y etapa.",
+    "Si hubo un error, anula la carga o el pago con su motivo, corrige y vuelve a hacerlo."
+   ],
+   "nota": "El sistema registra el pago en Bancos y en Contabilidad. El dinero se envía en la banca electrónica.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Cómo llega la nómina a los lotes",
+   "subtitulo": "Ingresos, cuota patronal y prestaciones del personal de producción en fincas",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Concepto",
+     "Primera quincena",
+     "Segunda quincena"
+    ],
+    "filas": [
+     [
+      "Horas de campo",
+      "586",
+      "529"
+     ],
+     [
+      "Lote PRUEBA-02",
+      "4,956.31",
+      "3,904.45"
+     ],
+     [
+      "Lote PRUEBA-03",
+      "3,705.30",
+      "2,099.53"
+     ],
+     [
+      "Lote PRUEBA-04",
+      "2,397.30",
+      "1,993.26"
+     ],
+     [
+      "Lote PRUEBA-05",
+      "2,887.91",
+      "3,218.90"
+     ],
+     [
+      "Lote PRUEBA-06",
+      "2,768.05",
+      "2,678.67"
+     ],
+     [
+      "Lote PRUEBA-07",
+      "2,936.09",
+      "2,235.84"
+     ],
+     [
+      "Lote PRUEBA-08",
+      "",
+      "1,695.19"
+     ],
+     [
+      "Ya cargado por las labores",
+      "3,108.00",
+      "4,788.00"
+     ]
+    ],
+    "totales": [
+     "Costo de producción",
+     "22,758.96",
+     "22,613.84"
+    ]
+   },
+   "nota": "La mano de obra que una labor ya había cargado se descuenta, para no contarla dos veces.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "concepto",
+   "tema": "Empleados y nómina de la finca",
+   "titulo": "Las pólizas de la nómina",
+   "subtitulo": "Cuatro pólizas por quincena",
+   "puntos": [
+    "Nómina: carga sueldos, bonificación y cuota patronal, y abona IGSS, ISR, préstamos y sueldos por pagar.",
+    "Provisión: carga las prestaciones del periodo y abona las provisiones por pagar.",
+    "Pago: carga sueldos por pagar y abona el banco.",
+    "Carga al cultivo: pasa el costo de producción en fincas de gasto a producto en proceso de cada etapa.",
+    "Las cuentas de producción y de administración son distintas. Pide a tu contador que las confirme."
+   ],
+   "caso": 1,
+   "grupo": "Procesos por área"
   },
   {
    "tipo": "pasos",

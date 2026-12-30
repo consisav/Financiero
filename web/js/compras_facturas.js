@@ -1106,7 +1106,7 @@
       if (a === 'imprimir') return imprimirCompra();
       if (a === 'etiquetas') return (async () => {
         const af = activosCompra.length ? (await sb.from('af_activos').select('*').in('id', activosCompra.map((x) => x.id)).order('codigo')).data || [] : [];
-        return window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: actual ? `Compra ${actual.numero} · ${actual.proveedor_nombre || ''}` : 'Compra nueva', documento: actual ? `Compra ${actual.numero}` : '', proveedor: actual?.proveedor_nombre || '', activos: af,
+        return window.ETIQUETAS.abrir({ loc: ctx.sel.loc, titulo: actual ? `Compra ${actual.numero} · ${actual.proveedor_nombre || ''}` : 'Compra nueva', documento: actual ? `Compra ${actual.numero}` : '', proveedor: actual?.proveedor_nombre || '', porUnidades: true, activos: af,
           articulos: articulos.map((x) => ({ producto_id: x.producto_id, cantidad: x.cantidad, lote: x.serie, esSerie: !conLote(), fabricacion: x.fecha_fabricacion, vence: x.fecha_vencimiento, omitir: !x.inventario })),
           alGenerar: (id, cod) => { const p = productos.find((y) => y.id === id); if (p) p.codigo_barras = cod; } });
       })();

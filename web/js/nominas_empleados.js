@@ -181,6 +181,7 @@
               ${campo('Jornada', sel('jornada', jornadas.map(([a, t]) => [a, t]), null))}${campo('Turno', sel('turno_id', turnos))}
               <div class="ne-fechas ne-ancho">${campo('Fecha ingreso', fecha('fecha_ingreso'))}${campo('Inicio puesto', fecha('inicio_puesto'))}${campo('Fin puesto', fecha('fin_puesto'))}${campo('Fecha liquidación', fecha('fecha_baja'))}</div></div></section>
             <section class="ne-sec-c"><h4><i class="ti ti-building-bank" aria-hidden="true"></i> Pago y control</h4><div class="ne-g2">
+              ${B.empleados.length && !N.conArea(B) ? '' : `<div class="ne-cuenta ne-ancho ne-area">${campo('Área de la nómina', sel('area', N.AREAS, null))}${campo('Se le paga', sel('frecuencia_pago', [['MENSUAL', 'Mensual'], ['QUINCENAL', 'Quincenal']], 'Según la empresa'))}</div>`}
               ${campo('Forma de pago', sel('forma_pago', [['TRANSFERENCIA', 'TRANSFERENCIA'], ['CHEQUE', 'CHEQUE'], ['EFECTIVO', 'EFECTIVO']], null))}${campo('Banco', bancos.length ? sel('banco', bancos) : inp('banco'))}
               <div class="ne-cuenta ne-ancho">${campo('Cuenta bancaria', inp('cuenta_bancaria'))}${campo('Clave reloj', inp('clave_reloj'))}${campo('# Locker', inp('locker'))}</div>
               <div class="ne-marcaje ne-ancho"><div class="ne-checks">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}${check('paga_irtra', 'Paga IRTRA')}</div>${campo('Celular de marcaje', inp('celular_marcaje'))}${campo('Dónde trabaja', sel('lugar_trabajo', [['DENTRO', 'Dentro de la empresa'], ['FUERA', 'Fuera de la empresa']], st.nuevo ? 'Según el puesto' : null))}</div></div></section>
@@ -441,6 +442,8 @@
         if (B.empleados.some((x) => 'igss_condicion' in x)) Object.assign(v, { igss_condicion: o.igss_condicion === 'T' ? 'T' : 'P', igss_tiempo_contrato: o.igss_tiempo_contrato === 'TP' ? 'TP' : 'TC' });
         // Marcaje desde el celular (script 673): vacío, se copia el teléfono y el lugar sale del puesto.
         if (!B.empleados.length || B.empleados.some((x) => 'lugar_trabajo' in x)) Object.assign(v, { celular_marcaje: nul('celular_marcaje'), lugar_trabajo: nul('lugar_trabajo') });
+        // Área y frecuencia de pago (script 742).
+        if (!B.empleados.length || N.conArea(B)) Object.assign(v, { area: o.area || 'ADMINISTRATIVA', frecuencia_pago: nul('frecuencia_pago') });
         if (e) Object.assign(v, { estado: o.estado, fecha_baja: nul('fecha_baja'), motivo_baja: o.estado === 'BAJA' ? up('motivo_baja') : nul('motivo_baja') });
         else Object.assign(v, { estado: o.estado || 'ACTIVO', fecha_baja: nul('fecha_baja') });
         if (X.ok400) Object.assign(v, { tipo_cuenta: o.tipo_cuenta || 'MONETARIA', hijos: Math.max(0, Math.round(num(o.hijos))), pueblo: nul('pueblo'), idioma: up('idioma'), discapacidad: o.discapacidad === 'true', irtra_carne: nul('irtra_carne'), licencia: nul('licencia'), contacto_emergencia: up('contacto_emergencia'), telefono_emergencia: nul('telefono_emergencia') });
@@ -559,8 +562,8 @@
         if (ev.target.closest('[data-accion="per-lista"]')) { const i = ev.target.closest('form').elements.persona; const l = i.form.querySelector('.ne-per-lista'); if (l && !l.hidden) return cerrarPer(i.form); listaPer(i, true); i.focus(); return; }
         const ex = ev.target.closest('[data-exp]');
         if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${st.ver}`],
-          columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Unidad organizacional', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
-          filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), X.tipos.find((t) => t.id === x.tipo_empleado_id)?.nombre || '', x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), B.puestos.find((p) => p.id === x.puesto_id)?.nombre || '', fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
+          columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('Área', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Unidad organizacional', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
+          filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), X.tipos.find((t) => t.id === x.tipo_empleado_id)?.nombre || '', N.areaTxt(x.area || 'ADMINISTRATIVA'), x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), B.puestos.find((p) => p.id === x.puesto_id)?.nombre || '', fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
         if (ev.target.closest('.rd-doc')) { await N.respaldo.atender(ev, () => st.susp || [], cargarTab); return; }
         const tab = ev.target.closest('[data-tab]');
         if (tab) {

@@ -39,5 +39,14 @@
  "Quitar todos": "Remove all",
  "Tantas etiquetas como unidades tiene cada producto": "As many labels as units of each product",
  "Ese producto no tiene código de barras: no se imprime": "That product has no barcode: it is not printed",
- "Código o nombre": "Code or name"
+ "Código o nombre": "Code or name",
+ "Según existencias": "By stock on hand",
+ "Según el documento": "By document",
+ "La misma para todos": "The same for all",
+ "Existencia": "Stock",
+ "{*} sin existencia": "{*} without stock",
+ "Preparando {*} artículos…": "Preparing {*} items…",
+ "Según existencias: cada producto trae tantas etiquetas como unidades hay en todas las bodegas, sin escribir nada; el que no tiene existencia queda en 0. En una compra, importación o exportación empieza «Según el documento», con las unidades recibidas o enviadas. «La misma para todos» pide un solo número.": "By stock on hand: each product gets as many labels as units in all warehouses, with nothing to type; products without stock stay at 0. In a purchase, import or export it starts «By document», with the units received or shipped. «The same for all» asks for a single number.",
+ "Unidades del producto en todas las bodegas de la empresa, para comparar con las etiquetas que se imprimirán.": "Units of the product in all company warehouses, to compare with the labels to be printed.",
+ "Etiqueta para el producto o el estante, o una por caja con su cantidad y el número de caja.": "Label for the product or the shelf, or one per box with its quantity and box number."
 }

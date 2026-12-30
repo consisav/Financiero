@@ -1112,6 +1112,7 @@ window.MODULOS = [
           { id: 'cul-tablero', nombre: 'Tablero de producción', icono: 'ti-layout-dashboard', descripcion: 'Etapa de cada lote, avance, cosecha estimada y lo que hay que atender hoy.' },
           { id: 'cul-lotes', nombre: 'Lotes de producción', icono: 'ti-plant-2', descripcion: 'Ficha de cada lote: labores, clima, fertilización y calidad de cada etapa.' },
           { id: 'cul-labores', nombre: 'Labores de campo', icono: 'ti-checklist', descripcion: 'Labores pendientes y hechas de todos los lotes.' },
+          { id: 'cul-personal', nombre: 'Personal y nómina', icono: 'ti-users-group', descripcion: 'Empleados de la finca, tareas de cada día y nóminas cargadas a los lotes.' },
           { id: 'cul-sanidad', nombre: 'Sanidad y carencia', icono: 'ti-bug', descripcion: 'Monitoreo de plagas, aplicaciones y fecha en que se puede cortar.' },
           { id: 'cul-ubicaciones', nombre: 'Ubicación de plantas', icono: 'ti-map-pin', descripcion: 'En qué invernadero está cada lote, cuánto espacio queda y qué toca mover.' },
           { id: 'cul-fotografias', nombre: 'Fotografías por fase y lote', icono: 'ti-camera', descripcion: 'Imágenes de cada fase y proceso de cada lote de producción.' }

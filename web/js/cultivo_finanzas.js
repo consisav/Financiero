@@ -2,7 +2,7 @@
 //   Cada operación genera su póliza al guardarse; lo que ya se registró en otro módulo solo se traslada.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, r2, Q, icono, boton, aviso, sumaDias, sumaMeses, hoy } = C, { cap, dia, ent, dec, rpc, leer, pantalla, chip, ibtn, MES, suma, grupo } = U;
-  const vig = (q) => q.eq('estado', 'VIGENTE'), sinDoc = { LABOR: 'Labor', 'APLICACIÓN': 'Aplicación', 'DEPRECIACIÓN': 'Depreciación', MANUAL: 'Registro' };
+  const vig = (q) => q.eq('estado', 'VIGENTE'), sinDoc = { LABOR: 'Labor', 'NÓMINA': 'Nómina', 'APLICACIÓN': 'Aplicación', 'DEPRECIACIÓN': 'Depreciación', MANUAL: 'Registro' };
   const mesT = (m) => `${MES[Number(m.slice(5, 7)) - 1].slice(0, 3)} ${m.slice(2, 4)}`;
   const enRango = (f) => (x) => (!f.desde || x.fecha >= f.desde) && (!f.hasta || x.fecha <= f.hasta);
   const etCorto = (B, n) => (n ? cap(U.datoEt(B, n).corto) : '—');

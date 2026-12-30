@@ -40,7 +40,7 @@
       aplicada = provs.find((p) => p.mes === f.mes && p.estado === 'APLICADA') || null;
       lineasAp = aplicada ? (await sb.from('nom_provision_lineas').select('*').eq('provision_id', aplicada.id)).data || [] : [];
       const fin = ultimoDia(f.anio, f.mes);
-      calc = B.empleados.filter((e) => e.fecha_ingreso <= fin && (e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${f.anio}-${String(f.mes).padStart(2, '0')}-01`))).map((e) => {
+      calc = B.empleados.filter((e) => !(e.frecuencia_pago === 'QUINCENAL' && B.par.frecuencia !== 'QUINCENAL') && e.fecha_ingreso <= fin && (e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${f.anio}-${String(f.mes).padStart(2, '0')}-01`))).map((e) => {
         const base = num(e.salario_base), l = { empleado_id: e.id, departamento_id: e.departamento_id, base };
         CONC.forEach(([k]) => { l[k] = r2(base * num(B.par[`prov_pct_${k}`]) / 100); });
         l.total = r2(sum(CONC.map(([k]) => l[k]))); return l;
