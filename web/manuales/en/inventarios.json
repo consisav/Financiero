@@ -2108,5 +2108,14 @@
  "Presiona el «Proveedor» de una línea para ver los datos de su ficha; con «Volver a la toma física» regresas a la misma toma.": "Press the “Supplier” of a line to see its record; “Back to the physical count” returns you to the same count.",
  "Proveedor": "Supplier",
  "Lote del producto. Su vencimiento sale en la hoja de conteo y en el acta.": "Product lot. Its expiry date is shown on the count sheet and in the report.",
- "Lote": "Lot"
+ "Lote": "Lot",
+ "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla.": "If there are more lines than fit, change page with the arrows below, or jump to a group with “Go to”. There is no need to scroll.",
+ "La vista «Invernaderos» muestra por cada uno sus lotes de hoy, cuántas plantas y camas ocupan, lo que entró y salió, los insumos usados y su costo.": "The “Greenhouses” view shows for each one its lots today, how many plants and beds they take, what came in and went out, the supplies used and their cost.",
+ "Muestra los movimientos por producto, por invernadero o por lote. Cada grupo indica dónde están hoy sus plantas.": "Shows the movements by product, greenhouse or lot. Each group states where its plants are today.",
+ "La vista «Invernaderos» muestra por cada uno sus lotes de hoy, cuántas plantas y camas ocupan, y lo que entró y salió.": "The “Greenhouses” view shows for each one its lots today, how many plants and beds they take, and what came in and went out.",
+ "Agrupar por": "Group by",
+ "En las empresas que llevan cultivo, también salen las compras de insumos de cultivo y las plantas que entran a cada invernadero.": "In companies that run crops, purchases of crop supplies and plants entering each greenhouse are also listed.",
+ "En las empresas que llevan cultivo, también salen los consumos de insumos de cultivo y las plantas que salen de cada invernadero.": "In companies that run crops, consumption of crop supplies and plants leaving each greenhouse are also listed.",
+ "Solo aparece en las empresas con cultivo. Limita a los movimientos de ese invernadero.": "Only shown in companies with crops. Limits to the movements of that greenhouse.",
+ "Invernadero": "Greenhouse"
 }

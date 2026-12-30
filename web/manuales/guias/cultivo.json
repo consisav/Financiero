@@ -1656,6 +1656,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Finca",
       "Lista",
       "Todas",
@@ -1800,6 +1806,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Lote",
@@ -2062,11 +2074,13 @@
  "cul-labores": {
   "puntos": [
    "Reúne las labores de todos los lotes en una sola lista.",
-   "Sirve para repartir el trabajo del día."
+   "Sirve para repartir el trabajo del día.",
+   "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Producción › Producción › Labores de campo y elige la «Empresa».",
    "En «Mostrar» elige qué labores ver.",
+   "Con «Nueva labor» agrega al calendario de un lote una labor que no estaba planeada.",
    "Pulsa el botón de cheque para marcar la labor como hecha y escribe fecha, horas e insumos.",
    "Si no se hará, usa «Omitir» y escribe el motivo.",
    "Descarga la lista para entregarla a la cuadrilla."
@@ -2082,10 +2096,16 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Mostrar",
       "Lista",
       "Por hacer hasta hoy",
-      "Por hacer hasta hoy, próximos 7 días, todas las pendientes o hechas."
+      "Por hacer hasta hoy, próximos 7 días, todas las pendientes, hechas u omitidas."
      ],
      [
       "Lote",
@@ -2253,6 +2273,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Desde y Hasta",
       "Fecha",
       "{hoy}",
@@ -2394,6 +2420,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Lote",
       "Lista",
       "T26-01",
@@ -2532,6 +2564,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Lote",
@@ -2735,6 +2773,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Lote",
@@ -2949,6 +2993,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Área",
       "Lista",
       "Todas",
@@ -3157,6 +3207,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Lote",
@@ -3398,6 +3454,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Nuevo embarque",
@@ -3705,6 +3767,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Desde / Hasta",
       "Fechas",
       "{hoy}",
@@ -4002,6 +4070,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Clase",
       "Lista",
       "Estructuras",
@@ -4203,6 +4277,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Desde / Hasta",
@@ -4453,6 +4533,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Mes y Año",
       "Listas",
       "{mes}",
@@ -4573,6 +4659,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Desde / Hasta",
@@ -4741,6 +4833,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Estado",
@@ -4914,6 +5012,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Buscar",
@@ -5220,6 +5324,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Lote",
@@ -5657,6 +5767,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Plantas enfermas",
@@ -6323,6 +6439,12 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
+     ],
+     [
       "Agregar fotografías",
       "Botón",
       "",
@@ -6645,7 +6767,8 @@
    "Es el registro diario de los procesos del área externa y de las etapas A a D.",
    "El tablero dice qué toca, qué está atrasado y qué quedó fuera de rango, por lote y por finca.",
    "Cada registro pasa por supervisión: se aprueba o se pide corregirlo.",
-   "El corte escalonado toma sus datos de Cosecha y clasificación."
+   "El corte escalonado toma sus datos de Cosecha y clasificación.",
+   "El tablero se ve «Por lote e invernadero» o «Por finca»."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Producción › Controles › Procesos por área.",
@@ -6665,6 +6788,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro."
      ],
      [
       "Registrar",

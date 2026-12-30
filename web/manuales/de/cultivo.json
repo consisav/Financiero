@@ -2237,5 +2237,11 @@
  "Compara el total de producción en fincas con lo que recibió cada lote.": "Vergleiche die Summe der Farmproduktion mit dem, was jede Partie erhielt.",
  "Abre «Gráficas» y mira qué actividad llevó más horas.": "Öffne «Diagramme» und sieh, welche Tätigkeit die meisten Stunden brauchte.",
  "Horas asueto": "Feiertagsstunden",
- "Ausencia": "Fehlzeit"
+ "Ausencia": "Fehlzeit",
+ "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro.": "Nur Daten der Partien, die am Datum des Eintrags in diesem Gewächshaus standen.",
+ "Invernadero": "Gewächshaus",
+ "Con «Nueva labor» agrega al calendario de un lote una labor que no estaba planeada.": "Mit „Neue Arbeit“ fügen Sie dem Kalender einer Partie eine ungeplante Arbeit hinzu.",
+ "Por hacer hasta hoy, próximos 7 días, todas las pendientes, hechas u omitidas.": "Bis heute fällig, nächste 7 Tage, alle offenen, erledigten oder ausgelassenen.",
+ "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla.": "Passen nicht alle Zeilen auf die Seite, blättern Sie unten mit den Pfeilen oder springen Sie mit „Gehe zu“ zu einer Gruppe. Scrollen ist nicht nötig.",
+ "El tablero se ve «Por lote e invernadero» o «Por finca».": "Die Übersicht zeigt „Nach Partie und Gewächshaus“ oder „Nach Betrieb“."
 }

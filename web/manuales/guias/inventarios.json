@@ -2774,7 +2774,9 @@
    "Productos que ingresan por compras activas y por ajustes de compras (notas de proveedores operadas; la nota de crédito por devolución al proveedor resta).",
    "Vistas: detalle (líneas), por producto, por proveedor y por documento; el PDF y el Excel salen con la vista y los parámetros elegidos.",
    "Los documentos en otra moneda se valúan en quetzales con el tipo de cambio de cada compra o nota.",
-   "Muestra las entradas por compras y por notas de proveedores; las pólizas de importación ingresadas a bodega no salen aquí: se consultan en el Kardex y en Importaciones y exportaciones › Procesos › Importaciones › Integración con inventarios."
+   "Muestra las entradas por compras y por notas de proveedores; las pólizas de importación ingresadas a bodega no salen aquí: se consultan en el Kardex y en Importaciones y exportaciones › Procesos › Importaciones › Integración con inventarios.",
+   "En las empresas que llevan cultivo, también salen las compras de insumos de cultivo y las plantas que entran a cada invernadero.",
+   "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Movimientos › Entradas y elige la «Empresa» ({empresa}).",
@@ -2851,6 +2853,12 @@
       "Lista",
       "01 · {empresa}",
       "Empresa (localidad) a consultar; agrupada por organización."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "TODOS",
+      "Solo aparece en las empresas con cultivo. Limita a los movimientos de ese invernadero."
      ],
      [
       "Fecha inicial",
@@ -3259,7 +3267,9 @@
   "puntos": [
    "Productos que salen por ventas (facturas no anuladas) y ajustes de ventas (notas de clientes no anuladas): la devolución del cliente resta cantidad y valor; el descuento y la nota de débito solo cambian el valor (cantidad 0).",
    "Vistas: detalle (líneas), por producto, por cliente y por documento; el PDF y el Excel salen con la vista y los parámetros elegidos.",
-   "El valor es el de venta (precio de la factura), no el costo: el costo de las salidas se consulta en el Kardex con costos y en Rotación."
+   "El valor es el de venta (precio de la factura), no el costo: el costo de las salidas se consulta en el Kardex con costos y en Rotación.",
+   "En las empresas que llevan cultivo, también salen los consumos de insumos de cultivo y las plantas que salen de cada invernadero.",
+   "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [
    "Entra a Inventarios › Registros › Movimientos › Salidas y elige la «Empresa» ({empresa}).",
@@ -3335,6 +3345,12 @@
       "Lista",
       "01 · {empresa}",
       "Empresa (localidad) a consultar; agrupada por organización."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "TODOS",
+      "Solo aparece en las empresas con cultivo. Limita a los movimientos de ese invernadero."
      ],
      [
       "Fecha inicial",
@@ -10875,7 +10891,8 @@
    "Es un inventario aparte del de productos: tiene sus propias bodegas, sus propios productos y sus propios movimientos.",
    "Las plantas se administran por invernadero, cada uno con las fases que recibe.",
    "Los insumos y materiales se guardan en bodegas: fertilizantes, fitosanitarios, semilla, empaque, sanitización, riego y clima.",
-   "Solo aparece en las empresas que usan el módulo Cultivo de Tomate."
+   "Solo aparece en las empresas que usan el módulo Cultivo de Tomate.",
+   "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Inventario de cultivo y elige la «Empresa».",
@@ -11259,7 +11276,9 @@
    "«Insumos y materiales» reúne fertilizantes, fitosanitarios, riego, control de clima, semilla, sustrato y empaque.",
    "«Plantas por invernadero» sigue las plantas que entran, se mueven y se retiran de cada invernadero.",
    "«Producción por lote» sigue las plantas y la fruta de cada lote, de la siembra a la venta.",
-   "Es aparte del kardex del inventario general."
+   "Es aparte del kardex del inventario general.",
+   "La vista «Invernaderos» muestra por cada uno sus lotes de hoy, cuántas plantas y camas ocupan, lo que entró y salió, los insumos usados y su costo.",
+   "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex de cultivo con costos y elige la «Empresa».",
@@ -11280,6 +11299,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Muestra los movimientos por producto, por invernadero o por lote. Cada grupo indica dónde están hoy sus plantas."
      ],
      [
       "Desde / Hasta",
@@ -11445,7 +11470,9 @@
    "«Insumos y materiales» reúne fertilizantes, fitosanitarios, riego, control de clima, semilla, sustrato y empaque.",
    "«Plantas por invernadero» sigue las plantas que entran, se mueven y se retiran de cada invernadero.",
    "«Producción por lote» sigue las plantas y la fruta de cada lote, de la siembra a la venta.",
-   "El sistema no envía ningún valor a esta pantalla: su PDF y su Excel salen solo con cantidades."
+   "El sistema no envía ningún valor a esta pantalla: su PDF y su Excel salen solo con cantidades.",
+   "La vista «Invernaderos» muestra por cada uno sus lotes de hoy, cuántas plantas y camas ocupan, y lo que entró y salió.",
+   "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex de cultivo sin costos y elige la «Empresa».",
@@ -11466,6 +11493,12 @@
       "Lista",
       "{empresa}",
       "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Muestra los movimientos por producto, por invernadero o por lote. Cada grupo indica dónde están hoy sus plantas."
      ],
      [
       "Desde / Hasta",

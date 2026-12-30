@@ -49,9 +49,12 @@
       por = n * alto <= libre + 1 ? n : Math.max(1, Math.floor((libre - 36) / alto));
     }
     if (p.ir >= 0) { p.pag = Math.floor(p.ir / por); p.ir = -1; }
+    if (p.tope && caja.clientHeight === p.alto) por = Math.min(por, p.tope);
     const pags = Math.max(1, Math.ceil(n / por)); p.pag = Math.max(0, Math.min(p.pag, pags - 1));
-    const i = p.pag * por;
-    caja.innerHTML = `<div class="cre-c">${p.html(p.filas.slice(i, i + por))}</div>${pags > 1 ? `<div class="cre-pag"><span>${i + 1}–${Math.min(n, i + por)} de ${n}</span><button type="button" class="icono-boton" data-pg="-1" ${p.pag ? '' : 'disabled'} aria-label="Página anterior">${icono('ti-chevron-left')}</button><button type="button" class="icono-boton" data-pg="1" ${p.pag < pags - 1 ? '' : 'disabled'} aria-label="Página siguiente">${icono('ti-chevron-right')}</button></div>` : ''}`;
+    const i = p.pag * por, dibuja = (por) => { caja.innerHTML = `<div class="cre-c">${p.html(p.filas.slice(i, i + por))}</div>${pags > 1 ? `<div class="cre-pag"><span>${i + 1}–${Math.min(n, i + por)} de ${n}</span><button type="button" class="icono-boton" data-pg="-1" ${p.pag ? '' : 'disabled'} aria-label="Página anterior">${icono('ti-chevron-left')}</button><button type="button" class="icono-boton" data-pg="1" ${p.pag < pags - 1 ? '' : 'disabled'} aria-label="Página siguiente">${icono('ti-chevron-right')}</button></div>` : ''}`; };
+    dibuja(por);
+    // Si algún renglón ocupa más de una línea y no cabe, se muestran menos por página.
+    if (!movil() && por > 1 && caja.clientHeight > 80 && caja.scrollHeight > caja.clientHeight + 2) { p.tope = por - 1; p.alto = caja.clientHeight; return pintar(caja); }
   }
 
   // ---------------- Tablas ----------------

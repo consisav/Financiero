@@ -172,7 +172,7 @@
   window.PANTALLAS['cul-formatos-calidad'] = (cont) => {
     let B, K, x;
     const guarda = async (ctx, d, id) => { const t = ctx.sb.from('cul_calidad_formatos'); return C.dato(id ? t.update(d).eq('id', id).select('id').single() : t.insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, ...d }).select('id').single()); };
-    pantalla(cont, { titulo: 'Formatos de calidad', icono: 'ti-clipboard-list', dos: true, f: { sel: U.deRuta(), q: '', et: '' },
+    pantalla(cont, { titulo: 'Formatos de calidad', sinInv: true, icono: 'ti-clipboard-list', dos: true, f: { sel: U.deRuta(), q: '', et: '' },
       cargar: async (ctx) => { [B, K] = await Promise.all([U.base(ctx, { cerrados: true }), U.calLeer(ctx)]); },
       filtros: (ctx) => [`${C.fBuscar('Documento')}${B.listo ? C.fSel('et', 'Etapa', [['0', 'Generales'], ...B.etapas.map((e) => [String(e.numero), `${e.numero}. ${cap(e.corto)}`])], { todos: 'Todas' }) : ''}`, ctx.ed && B.listo ? `${boton('cal_formatos', 'Cargar los de partida', 'ti-download')}${boton('nuevo', 'Nuevo formato', 'ti-plus', { p: 1 })}` : ''],
       pintar: (ctx, f) => {

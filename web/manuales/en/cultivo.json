@@ -2238,5 +2238,11 @@
  "Compara el total de producción en fincas con lo que recibió cada lote.": "Compare the farm production total with what each lot received.",
  "Abre «Gráficas» y mira qué actividad llevó más horas.": "Open «Charts» and see which activity took the most hours.",
  "Horas asueto": "Holiday hours",
- "Ausencia": "Absence"
+ "Ausencia": "Absence",
+ "Solo lo de los lotes que estaban en ese invernadero en la fecha de cada registro.": "Only what belongs to the lots that were in that greenhouse on the date of each record.",
+ "Invernadero": "Greenhouse",
+ "Con «Nueva labor» agrega al calendario de un lote una labor que no estaba planeada.": "With “New task” you add an unplanned task to a lot calendar.",
+ "Por hacer hasta hoy, próximos 7 días, todas las pendientes, hechas u omitidas.": "Due up to today, next 7 days, all pending, done or skipped.",
+ "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla.": "If there are more lines than fit, change page with the arrows below, or jump to a group with “Go to”. There is no need to scroll.",
+ "El tablero se ve «Por lote e invernadero» o «Por finca».": "The board is shown “By lot and greenhouse” or “By farm”."
 }

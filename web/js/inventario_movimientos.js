@@ -24,6 +24,20 @@
     return out;
   }
 
+  // Inventario propio del cultivo: insumos por bodega y plantas por invernadero. Si la empresa no lleva cultivo, no trae nada.
+  async function delCultivo(sb, loc, desde, hasta, clave) {
+    const de = (t, sel, o = 'id') => leerTodo(() => sb.from(t).select(sel).eq('localidad_id', loc).order(o).order('id'));
+    try {
+      const V = await de('cul_invernaderos', 'id, codigo, nombre', 'codigo'), I = await de('cul_insumos', 'id, codigo, nombre'); if (!V.length && !I.length) return null;
+      const vig = (q) => q.eq('estado', 'VIGENTE'), en = clave === 'entradas', [M, B, L, UB, D] = await Promise.all([leerTodo(() => vig(sb.from('cul_inventario_mov').select('id, insumo_id, bodega_id, fecha, cantidad, costo_unitario, valor, lote_id, lote_proveedor, vence, documento_id, detalle').eq('localidad_id', loc)).eq('tipo', en ? 'ENTRADA' : 'CONSUMO').gte('fecha', desde).lte('fecha', hasta).order('id')), de('cul_bodegas', 'id, codigo, nombre', 'codigo'), de('cul_lotes_resumen', '*', 'codigo'), leerTodo(() => vig(sb.from('cul_ubicaciones').select('*').eq('localidad_id', loc)).order('id')), en ? de('cul_documentos', 'id, proveedor, documento') : []]);
+      const nv = new Map(V.map((v) => [v.id, v.nombre])), lt = new Map(L.map((l) => [l.id, l])), dc = new Map(D.map((d) => [d.id, d])), donde = (l, f) => { const us = UB.filter((u) => u.lote_id === l).sort((a, b) => a.fecha_entrada.localeCompare(b.fecha_entrada)), x = us.filter((u) => u.fecha_entrada <= f && (!u.fecha_salida || u.fecha_salida > f)); return [...new Set((x.length ? x : us.filter((u) => u.fecha_entrada <= f).slice(-1)).map((u) => u.invernadero_id))]; };
+      const filas = [...M.map((m) => { const d = dc.get(m.documento_id), l = lt.get(m.lote_id), iv = l ? donde(l.id, m.fecha) : [], q = Math.abs(Number(m.cantidad)), v = Math.abs(Number(m.valor)); return { clase: 'CULTIVO', tipo: en ? 'Compra de cultivo' : 'Consumo de cultivo', doc: `X${m.documento_id ? `d${m.documento_id}` : `${m.fecha}|${m.lote_id || ''}|${m.detalle || ''}`}`, numero: '', documento: d?.documento || m.detalle || '', fecha: m.fecha, tercero_id: d?.proveedor ? `c:${d.proveedor}` : null, tercero_codigo: '', tercero: d?.proveedor || (l ? `LOTE ${l.codigo}` : ''), bodega_id: `c${m.bodega_id}`, producto_id: `c${m.insumo_id}`, lote: m.lote_proveedor || '', vence: m.vence || '', invs: iv, cantidad: q, valor: r2(v), unit: q ? v / q : 0 }; }),
+        ...UB.filter((u) => { const f = en ? u.fecha_entrada : u.fecha_salida; return f && f >= desde && f <= hasta; }).map((u) => { const l = lt.get(u.lote_id), sig = !en && UB.find((y) => y.origen_id === u.id); return { clase: 'PLANTAS', tipo: en ? 'Plantas a invernadero' : 'Plantas de invernadero', doc: `Xu${u.id}`, numero: '', documento: en ? u.camas || '' : sig ? `PASAN A ${nv.get(sig.invernadero_id) || ''}` : u.motivo_salida || '', fecha: en ? u.fecha_entrada : u.fecha_salida, tercero_id: null, tercero_codigo: '', tercero: `LOTE ${l?.codigo || ''}`, bodega_id: null, producto_id: 'c0', lote: l?.codigo || '', vence: '', invs: [u.invernadero_id], cantidad: Number(u.plantas), valor: 0, unit: 0 }; })];
+      return { filas: filas.map((x) => ({ ...x, inv: x.invs.map((v) => nv.get(v)).join(', ') })), V, productos: [{ id: 'c0', codigo: 'PLANTAS', codigo_producto: 'PLANTAS', nombre: 'PLANTAS DE TOMATE' }, ...I.map((i) => ({ id: `c${i.id}`, codigo: `CULTIVO-${i.codigo}`, codigo_producto: `CULTIVO-${i.codigo}`, nombre: i.nombre }))], bodegas: B.map((b) => ({ id: `c${b.id}`, codigo: b.codigo, nombre: b.nombre })), terceros: en ? [...new Set(D.map((d) => d.proveedor).filter(Boolean))].map((n, i) => ({ id: `c:${n}`, codigo: `CULTIVO-${i + 1}`, nombre: n, nit: '' })) : [] };
+    } catch { return null; }
+  }
+  const TIPOS_C = { entradas: [['CULTIVO', 'INSUMOS DE CULTIVO'], ['PLANTAS', 'PLANTAS A INVERNADEROS']], salidas: [['CULTIVO', 'CONSUMOS DE CULTIVO'], ['PLANTAS', 'PLANTAS DE INVERNADEROS']] };
+
   const CONF = {
     entradas: {
       titulo: 'Entradas de inventario', icono: 'ti-package-import', tercero: 'Proveedor', plural: 'proveedores', archivo: 'entradas_inventario',
@@ -71,11 +85,11 @@
   const VISTAS = [['DETALLE', 'DETALLE (LÍNEAS)'], ['PRODUCTO', 'POR PRODUCTO'], ['TERCERO', ''], ['DOCUMENTO', 'POR DOCUMENTO']];
 
   function movimientos(cont, clave) {
-    const C = CONF[clave];
+    const C = { ...CONF[clave] }; let K = null;
     const ctx = montar(cont, { titulo: C.titulo, icono: C.icono, clase: `bk-movimientos bm-solo cx-rep iv-mov iv-${clave}`, grupo: 'Inventarios · Registros' });
     const { sb } = ctx;
     const hoy = fmt.hoy();
-    const f = { desde: `${hoy.slice(0, 8)}01`, hasta: hoy, tercero: '', bodega: '', tipo: '', vista: 'DETALLE', productos: [] };
+    const f = { desde: `${hoy.slice(0, 8)}01`, hasta: hoy, tercero: '', bodega: '', tipo: '', vista: 'DETALLE', inv: '', productos: [] };
     let terceros = [], productos = [], bodegas = [], filas = [], leido = '', turno = 0;
     const prod = (id) => productos.find((p) => p.id === id);
     const prodTxt = (p) => `${p.nombre} — ${p.codigo_producto || p.codigo}`;
@@ -94,6 +108,7 @@
         <label class="campo"><span>Fecha final</span><input type="date" name="hasta" value="${f.hasta}" min="${f.desde}"></label>
         <label class="campo cx-prov"><span>${C.tercero}</span><input list="iv-terceros" name="tercero" value="${esc(f.tercero)}" placeholder="TODOS" autocomplete="off"></label>
         <label class="campo"><span>Bodega</span>${sl('bodega', [['', 'TODAS'], ...bodegas.map((b) => [b.id, `${b.codigo} · ${b.nombre}`])], f.bodega)}</label>
+        ${K?.V.length ? `<label class="campo"><span>Invernadero</span>${sl('inv', [['', 'TODOS'], ...K.V.map((v) => [v.id, `${v.codigo} · ${v.nombre}`])], f.inv)}</label>` : ''}
         <label class="campo"><span>Tipo documento</span>${sl('tipo', C.tipos, f.tipo)}</label>
         <label class="campo"><span>Vista</span>${sl('vista', vistas(), f.vista)}</label>
         <label class="campo iv-prods"><span>Productos <small>(uno o varios; vacío = todos)</small></span>
@@ -117,7 +132,8 @@
         leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, estado').eq('localidad_id', loc).order('nombre').order('id')),
         sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo')
       ]);
-      terceros = t; productos = p; bodegas = b.data || [];
+      K = await delCultivo(sb, loc, f.desde, f.hasta, clave); C.tipos = [...CONF[clave].tipos, ...(K ? TIPOS_C[clave] : [])]; f.inv = '';
+      terceros = [...t, ...(K?.terceros || [])]; productos = [...p, ...(K?.productos || [])]; bodegas = [...(b.data || []), ...(K?.bodegas || [])];
       f.productos = []; f.tercero = ''; f.bodega = ''; leido = '';
       pintarFiltros();
       await consultar();
@@ -126,7 +142,7 @@
       const n = ++turno, loc = ctx.sel.loc;
       ctx.pDet.innerHTML = '<p class="vacio">Consultando los documentos…</p>';
       try {
-        const r = await C.leer(sb, loc, f.desde, f.hasta, ctx);
+        const [r0, k] = await Promise.all([C.leer(sb, loc, f.desde, f.hasta, ctx), K ? delCultivo(sb, loc, f.desde, f.hasta, clave) : null]), r = [...r0, ...(k?.filas || [])];
         if (n !== turno) return;
         filas = r.sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.numero).localeCompare(String(b.numero), 'es', { numeric: true }));
         leido = `${f.desde}|${f.hasta}`;
@@ -136,12 +152,13 @@
     // Filas con los parámetros aplicados (los de fecha ya vienen en la consulta).
     function aplicadas() {
       const t = terDe(f.tercero), ps = new Set(f.productos);
-      return filas.filter((x) => (!t || x.tercero_id === t.id) && (!ps.size || ps.has(x.producto_id)) && (!f.bodega || String(x.bodega_id) === String(f.bodega)) && (!f.tipo || x.clase === f.tipo))
+      return filas.filter((x) => (!t || x.tercero_id === t.id) && (!ps.size || ps.has(x.producto_id)) && (!f.bodega || String(x.bodega_id) === String(f.bodega)) && (!f.tipo || x.clase === f.tipo) && (!f.inv || x.invs?.includes(Number(f.inv))))
         .map((x) => { const p = prod(x.producto_id); return { ...x, codigo: p ? p.codigo_producto || String(p.codigo) : x.codigo_alt || '', nombre: p?.nombre || '', bodega: bodega(x.bodega_id)?.nombre || '' }; });
     }
     const agrupar = (rows, k, base) => { const g = new Map(); rows.forEach((x) => { const key = k(x); const a = g.get(key) || { ...base(x), docs: new Set(), ls: [], cantidad: 0, valor: 0, n: 0 }; a.docs.add(x.doc); a.ls.push(x); a.cantidad += x.cantidad; a.valor += x.valor; a.n++; g.set(key, a); }); return [...g.values()]; };
     // ---------- Detalle de los valores: las líneas que los forman, y de cada línea a su documento ----------
-    const detDoc = (x) => { const id = Number(x.doc.slice(1)), D = window.DETALLE.doc;
+    const detDoc = (x) => { if (x.doc[0] === 'X') return () => { const c = window.DETALLE.col, ls = aplicadas().filter((y) => y.doc === x.doc); return { titulo: x.tipo, sub: [fmt.fechaDia(x.fecha), x.documento, x.tercero, x.inv].filter(Boolean).join(' · '), columnas: [c('Código'), c('Producto'), c('Bodega'), c('Invernadero'), c('Cantidad', 'numero'), c('Valor Q', 'monto')], filas: ls.map((y) => ({ valores: [y.codigo, y.nombre, y.bodega, y.inv || '', r2(y.cantidad), r2(y.valor)] })), total: [`Total (${ls.length})`, '', '', '', suma(ls, 'cantidad'), suma(ls, 'valor')] }; };
+      const id = Number(x.doc.slice(1)), D = window.DETALLE.doc;
       return clave === 'entradas' ? (x.clase === 'COMPRA' ? D.compra(id) : window.INVENTARIO_REPORTES?.detNotaCompra(id)) : x.clase === 'FACTURA' ? D.venta(id) : D.notaVenta(id); };
     const suma = (ls, k) => r2(ls.reduce((t, x) => t + x[k], 0));
     const periodo = () => `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`;
@@ -167,14 +184,14 @@
         return { columnas: [[T, 'texto', 10], [`Nombre ${T.toLowerCase()}`, 'texto', 46], ['Documentos', 'entero', 11], ['Líneas', 'entero', 9], ['Cantidad', 'numero', 13], ['Valor Q', 'monto', 16]],
           filas: g.map((a) => ({ valores: [String(a.codigo ?? ''), a.nombre, a.docs.size, a.n, r2(a.cantidad), r2(a.valor)], det: detLineas(a.nombre, a.ls) })), resumen: `${g.length} ${C.plural}` };
       }
-      const cols = [['Fecha', 'texto', 11], ['Tipo', 'texto', 20], ['No.', 'texto', 9], ['Documento', 'texto', 18], [T, 'texto', 30], ['Código', 'texto', 13], ['Producto', 'texto', 40], ['Lote', 'texto', 12], ['Vence', 'texto', 11], ['Cantidad', 'numero', 11], [C.precio, 'monto', 13], ['Valor Q', 'monto', 15]];
-      const linea = (x) => ({ valores: [fmt.fechaDia(x.fecha), x.tipo, String(x.numero ?? ''), x.documento, x.tercero, x.codigo, x.nombre, x.lote, fmt.fechaDia(x.vence), r2(x.cantidad), r2(x.unit), r2(x.valor)], det: detDoc(x) });
+      const cols = [['Fecha', 'texto', 11], ['Tipo', 'texto', 20], ['No.', 'texto', 9], ['Documento', 'texto', 18], [T, 'texto', 30], ...(K?.V.length ? [['Invernadero', 'texto', 22]] : []), ['Código', 'texto', 13], ['Producto', 'texto', 40], ['Lote', 'texto', 12], ['Vence', 'texto', 11], ['Cantidad', 'numero', 11], [C.precio, 'monto', 13], ['Valor Q', 'monto', 15]];
+      const linea = (x) => ({ valores: [fmt.fechaDia(x.fecha), x.tipo, String(x.numero ?? ''), x.documento, x.tercero, ...(K?.V.length ? [x.inv || ''] : []), x.codigo, x.nombre, x.lote, fmt.fechaDia(x.vence), r2(x.cantidad), r2(x.unit), r2(x.valor)], det: detDoc(x) });
       if (f.vista === 'DOCUMENTO') {
         const out = []; const g = new Map(); rows.forEach((x) => { if (!g.has(x.doc)) g.set(x.doc, []); g.get(x.doc).push(x); });
         g.forEach((ls) => { const x = ls[0];
           out.push({ valores: [`${fmt.fechaDia(x.fecha)} · ${x.tipo} No. ${x.numero} · ${x.documento} · ${x.tercero}${x.bodega_id ? ` · Bodega ${bodega(x.bodega_id)?.nombre || ''}` : ''}`], tipo: 'grupo', combinar: true });
           ls.forEach((l) => out.push(linea(l)));
-          out.push({ valores: [`Subtotal (${ls.length} línea(s))`, '', '', '', '', '', '', '', '', r2(ls.reduce((t, l) => t + l.cantidad, 0)), '', r2(ls.reduce((t, l) => t + l.valor, 0))], tipo: 'subtotal', det: detLineas(`${x.tipo} No. ${x.numero} · ${x.documento}`, ls) }); });
+          out.push({ valores: [`Subtotal (${ls.length} línea(s))`, '', '', '', '', '', '', '', '', ...(K?.V.length ? [''] : []), r2(ls.reduce((t, l) => t + l.cantidad, 0)), '', r2(ls.reduce((t, l) => t + l.valor, 0))], tipo: 'subtotal', det: detLineas(`${x.tipo} No. ${x.numero} · ${x.documento}`, ls) }); });
         return { columnas: cols, filas: out, resumen: `${g.size} documento(s)` };
       }
       return { columnas: cols, filas: rows.map(linea), resumen: `${rows.length} línea(s)` };
@@ -186,7 +203,7 @@
       const docs = new Set(rows.map((x) => x.doc)).size, prods = new Set(rows.map((x) => x.producto_id)).size;
       const qty = rows.reduce((s, x) => s + x.cantidad, 0), val = rows.reduce((s, x) => s + x.valor, 0);
       const t = tabla(rows);
-      const largas = new Set(['Producto', C.tercero, `Nombre ${C.tercero.toLowerCase()}`]);
+      const largas = new Set(['Producto', 'Invernadero', 'Documento', C.tercero, `Nombre ${C.tercero.toLowerCase()}`]);
       const celda = (v, tp, col) => (v === '' || v == null ? '<td></td>' : tp === 'monto' ? `<td class="num">${fmt.monto(v)}</td>` : tp === 'numero' ? `<td class="num ${v < 0 ? 'pc-rojo' : ''}">${cant(v)}</td>` : tp === 'entero' ? `<td class="num">${v}</td>`
         : largas.has(col) ? `<td class="iv-nom ${col === 'Producto' ? 'iv-prod' : ''}" title="${esc(String(v))}"><div>${esc(String(v))}</div></td>` : `<td>${esc(String(v))}</td>`);
       const kpi = (tx, v, cls = '', det) => `<div class="ec-kpi ${cls}"${window.DETALLE.attr(det)}><small>${tx}</small><b>${v}</b></div>`;
@@ -209,8 +226,8 @@
     function parametros() {
       const t = terDe(f.tercero);
       const ps = f.productos.map((id) => prod(id)).filter(Boolean);
-      return [`Empresa: ${empresa()}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, `${C.tercero}: ${t ? t.nombre : 'TODOS'}`, `Bodega: ${f.bodega ? bodega(Number(f.bodega))?.nombre || '' : 'TODAS'}`,
-        `Tipo: ${C.tipos.find(([k]) => k === f.tipo)?.[1] || 'TODOS'}`, `Productos: ${ps.length ? ps.map((p) => p.codigo_producto || p.codigo).join(', ') : 'TODOS'}`, `Vista: ${vistas().find(([k]) => k === f.vista)[1]}`];
+      return [`Empresa: ${empresa()}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, `${C.tercero}: ${t ? t.nombre : 'TODOS'}`, `Bodega: ${f.bodega ? bodegas.find((b) => String(b.id) === String(f.bodega))?.nombre || '' : 'TODAS'}`,
+        `Tipo: ${C.tipos.find(([k]) => k === f.tipo)?.[1] || 'TODOS'}`, ...(K?.V.length ? [`Invernadero: ${f.inv ? K.V.find((v) => String(v.id) === f.inv)?.nombre || '' : 'TODOS'}`] : []), `Productos: ${ps.length ? ps.map((p) => p.codigo_producto || p.codigo).join(', ') : 'TODOS'}`, `Vista: ${vistas().find(([k]) => k === f.vista)[1]}`];
     }
     function exportar(formato) {
       const rows = aplicadas();
@@ -245,11 +262,11 @@
     cont.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-prod]')) { e.preventDefault(); const v = e.target.value; e.target.value = ''; agregarProducto(v); } });
     cont.addEventListener('click', (e) => {
       const q = e.target.closest('[data-quitar-prod]');
-      if (q) { f.productos = f.productos.filter((x) => x !== Number(q.dataset.quitarProd)); pintarFiltros(); return pintar(); }
+      if (q) { f.productos = f.productos.filter((x) => String(x) !== q.dataset.quitarProd); pintarFiltros(); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'limpiar-prod') { f.productos = []; pintarFiltros(); return pintar(); }
       if (a === 'pdf') return exportar('PDF');
-      if (a === 'etiquetas') return window.ETIQUETAS.deLista(ctx.sel.loc, C.titulo, aplicadas().sort((x, y) => x.nombre.localeCompare(y.nombre)).map((x) => x.producto_id));
+      if (a === 'etiquetas') return window.ETIQUETAS.deLista(ctx.sel.loc, C.titulo, aplicadas().sort((x, y) => x.nombre.localeCompare(y.nombre)).map((x) => x.producto_id).filter((x) => typeof x === 'number'));
       if (a === 'excel') return exportar('EXCEL');
       if (a === 'regresar') return history.length > 1 ? history.back() : (location.hash = '#/inventarios');
     });

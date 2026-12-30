@@ -30,7 +30,7 @@
     function ficha(ctx, p) { if (!p) return; const al = async () => { await lee(ctx); ctx.pintar(); };
       F.ventana(ctx, { titulo: cap(p.nombre), sub: `${AN.get(ag(p))}${p.cientifico ? ` · ${p.cientifico}` : ''}`, dibujo: AD.get(ag(p)), destino: { plaga_id: p.id }, fotos: () => X.filter((x) => x.plaga_id === p.id), al, accion: () => editar(ctx, p),
         cuerpo: () => `<div class="cca-c">${DET.filter(([k]) => p[k]).map(([k, t]) => `<p><b>${t}.</b> ${esc(cap(p[k]))}</p>`).join('') || '<p class="cul-s">Sin descripción.</p>'}<dl class="cca-dl"><div><dt>Fases</dt><dd>${esc(fases(B, p.etapas))}</dd></div><div><dt>Límite de acción</dt><dd>${dec(p.umbral)} ${esc((p.unidad || '').toLowerCase())}</dd></div><div><dt>En el monitoreo</dt><dd>${p.en_conteo === false ? 'Solo si se registra' : 'Se cuenta siempre'}</dd></div></dl>${ctx.ed ? `<div class="cul-acc"><button type="button" class="boton secundario-sm" data-v="editar">${icono('ti-pencil')} Editar</button></div>` : ''}</div>` }); }
-    U.pantalla(cont, { titulo: 'Plagas y enfermedades', icono: 'ti-bug', f: { pal: 'enf', ag: '', fase: '', act: '', q: '' }, empresa: (ctx, f) => { f.q = ''; },
+    U.pantalla(cont, { titulo: 'Plagas y enfermedades', sinInv: true, icono: 'ti-bug', f: { pal: 'enf', ag: '', fase: '', act: '', q: '' }, empresa: (ctx, f) => { f.q = ''; },
       cargar: async (ctx) => { [B, M] = await Promise.all([U.base(ctx), U.leer(ctx, 'cul_muestras_base', 'etapa').catch(F.falta('737')), lee(ctx)]); },
       filtros: (ctx, f) => [`${f.pal === 'enf' ? C.fSel('ag', 'Tipo', AG.map(([k, t]) => [k, t]), { todos: 'Todos' }) : ''}${C.fSel('fase', 'Fase', B.etapas.map((e) => [e.numero, cap(e.corto)]), { todos: 'Todas' })}${C.fSel('act', 'Situación', [['no', 'Inactivas']], { todos: 'Activas' })}${C.fBuscar(f.pal === 'enf' ? 'Nombre o síntoma' : 'Muestra')}`, `${ctx.ed ? `${B.plagas.length ? '' : C.boton('base_c', 'Cargar catálogos base', 'ti-list-check')}${C.boton('nuevo', f.pal === 'enf' ? 'Enfermedad' : 'Muestra', 'ti-plus', { p: 1 })}` : ''}${C.EXP}`],
       pintar: (ctx, f) => {
@@ -43,7 +43,7 @@
         if (a === 'ver') return ficha(ctx, B.plagas.find((p) => p.id === id)); if (a === 'nuevo') return f.pal === 'enf' ? editar(ctx) : editarM(ctx); if (a === 'editar_m') return editarM(ctx, M.find((m) => m.id === id));
         if (a === 'fotos_m') { const m = M.find((y) => y.id === id); return F.ventana(ctx, { titulo: cap(m.nombre), sub: 'Fotografías de ejemplo', dibujo: 'muestra', destino: { muestra_base_id: id }, fotos: () => X.filter((x) => x.muestra_base_id === id), al: async () => { await lee(ctx); ctx.pintar(); } }); }
         if (a === 'base_c') { await U.rpc(ctx, 'cul_catalogos_base', { p_loc: ctx.sel.loc }); return ctx.recargar(); }
-        if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, f.pal === 'enf' ? { titulo: 'Plagas y enfermedades', cols: COLP, filas: xs(f), total: false } : { titulo: 'Muestras por proceso', cols: COLM, filas: ms(f), total: false }); return null;
+        if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, f.pal === 'enf' ? { titulo: 'Plagas y enfermedades', sinInv: true, cols: COLP, filas: xs(f), total: false } : { titulo: 'Muestras por proceso', cols: COLM, filas: ms(f), total: false }); return null;
       } });
   };
 

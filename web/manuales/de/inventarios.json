@@ -2046,5 +2046,14 @@
  "Presiona el «Proveedor» de una línea para ver los datos de su ficha; con «Volver a la toma física» regresas a la misma toma.": "Auf den „Lieferanten“ einer Zeile klicken, um seinen Datensatz zu sehen; „Zurück zur Inventur“ führt zur selben Inventur zurück.",
  "Proveedor": "Lieferant",
  "Lote del producto. Su vencimiento sale en la hoja de conteo y en el acta.": "Charge des Produkts. Das Verfallsdatum steht auf dem Zählblatt und im Protokoll.",
- "Lote": "Charge"
+ "Lote": "Charge",
+ "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla.": "Passen nicht alle Zeilen auf die Seite, blättern Sie unten mit den Pfeilen oder springen Sie mit „Gehe zu“ zu einer Gruppe. Scrollen ist nicht nötig.",
+ "La vista «Invernaderos» muestra por cada uno sus lotes de hoy, cuántas plantas y camas ocupan, lo que entró y salió, los insumos usados y su costo.": "Die Ansicht „Gewächshäuser“ zeigt für jedes die heutigen Partien, belegte Pflanzen und Beete, Ein- und Ausgänge, verbrauchte Betriebsmittel und ihre Kosten.",
+ "Muestra los movimientos por producto, por invernadero o por lote. Cada grupo indica dónde están hoy sus plantas.": "Zeigt die Bewegungen nach Produkt, Gewächshaus oder Partie. Jede Gruppe gibt an, wo ihre Pflanzen heute stehen.",
+ "La vista «Invernaderos» muestra por cada uno sus lotes de hoy, cuántas plantas y camas ocupan, y lo que entró y salió.": "Die Ansicht „Gewächshäuser“ zeigt für jedes die heutigen Partien, belegte Pflanzen und Beete sowie Ein- und Ausgänge.",
+ "Agrupar por": "Gruppieren nach",
+ "En las empresas que llevan cultivo, también salen las compras de insumos de cultivo y las plantas que entran a cada invernadero.": "In Betrieben mit Anbau erscheinen auch Einkäufe von Betriebsmitteln und die Pflanzen, die in jedes Gewächshaus kommen.",
+ "En las empresas que llevan cultivo, también salen los consumos de insumos de cultivo y las plantas que salen de cada invernadero.": "In Betrieben mit Anbau erscheinen auch der Verbrauch von Betriebsmitteln und die Pflanzen, die jedes Gewächshaus verlassen.",
+ "Solo aparece en las empresas con cultivo. Limita a los movimientos de ese invernadero.": "Nur in Betrieben mit Anbau sichtbar. Beschränkt auf die Bewegungen dieses Gewächshauses.",
+ "Invernadero": "Gewächshaus"
 }

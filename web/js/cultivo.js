@@ -12,8 +12,8 @@
   const lugar = (s) => cap(s).replace(/(^| )([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase());
   const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /cul_/.test(e.message || '') ? new Error('Falta instalar los scripts 728 a 731 (Cultivo de Tomate) en Supabase.') : e);
   const rpc = (ctx, fn, p) => C.rpc(ctx, fn, p).catch((e) => { throw falta(e); });
-  const leer = (ctx, t, orden = 'id', filtro) => C.leerTodo(() => { const q = ctx.sb.from(t).select('*').eq('localidad_id', ctx.sel.loc).order(orden).order('id'); return filtro ? filtro(q) : q; }).catch((e) => { throw falta(e); });
-  const pantalla = (cont, op) => { const ctx = C.pantalla(cont, { grupo: G, ...op }); ctx.ed = !!window.FIN.puedeEditarModulo?.(MOD); return ctx; };
+  const leer = (ctx, t, orden = 'id', filtro) => C.leerTodo(() => { const q = ctx.sb.from(t).select('*').eq('localidad_id', ctx.sel.loc).order(orden).order('id'); return filtro ? filtro(q) : q; }).then((xs) => window.CUL.VISTA.filtra(ctx, t, xs)).catch((e) => { throw falta(e); });
+  const pantalla = (cont, op) => { const V = window.CUL.VISTA, ctx = C.pantalla(cont, { grupo: G, ...V.prepara(op) }); V.activa(ctx); ctx.ed = !!window.FIN.puedeEditarModulo?.(MOD); return ctx; };
   const chip = (t, c = '') => `<span class="cul-et ${c}">${esc(t)}</span>`;
   const ibtn = (a, id, t, i, cls = '') => `<button type="button" class="icono-boton ${cls}" data-a="${a}" data-i="${id}" title="${t}" aria-label="${t}">${icono(i)}</button>`;
   const ir = (p, id) => { location.hash = `#/${MOD}/${p}${id ? `/${id}` : ''}`; };
@@ -193,8 +193,10 @@
         await C.dato(ctx.sb.from('cul_mediciones').upsert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, lote_id: l.id, ...d }, { onConflict: 'lote_id,fecha' })); aviso('Medición guardada'); await despues?.(); } });
   }
   function ventanaLaborExtra(ctx, B, l, despues) {
-    C.ventana({ titulo: 'Agregar una labor', sub: `Lote ${l.codigo}`, valor: { fecha: B.h, tipo: 'LABOR', etapa: Math.min(8, etapa(B, l)) }, campos: [{ k: 'nombre', t: 'Labor', req: true, ancho: 4, max: 160 }, { k: 'tipo', t: 'Tipo', tipo: 'sel', op: TIPOS, req: true }, { k: 'etapa', t: 'Etapa', tipo: 'sel', op: B.etapas.map((e) => [e.numero, cap(e.nombre)]), req: true }, { k: 'fecha', t: 'Fecha', tipo: 'fecha', req: true }, { k: 'responsable', t: 'Responsable' }],
-      guardar: async (v) => { await rpc(ctx, 'cul_labor_agregar', { p_lote: l.id, p: v }); aviso('Labor agregada'); await despues?.(); } });
+    // Sin lote (desde «Labores de campo») se elige en la ventana y la etapa cambia con él.
+    const ls = B.lotes.filter((x) => x.estado === 'ACTIVO'), l0 = l || ls[0]; if (!l0) return aviso('No hay lotes activos');
+    return C.ventana({ titulo: 'Agregar una labor', sub: l ? `Lote ${l.codigo}` : 'Se agrega al calendario del lote', valor: { lote: l0.id, fecha: B.h, tipo: 'LABOR', etapa: Math.min(8, etapa(B, l0)) }, cambio: (k, v) => { if (k !== 'lote') return false; const x = ls.find((y) => String(y.id) === String(v.lote)); if (x) v.etapa = Math.min(8, etapa(B, x)); return true; }, campos: [...(l ? [] : [{ k: 'lote', t: 'Lote', tipo: 'sel', op: ls.map((x) => [x.id, `${x.codigo} · ${cap(x.variedad)}`]), req: true, ancho: 4 }]), { k: 'nombre', t: 'Labor', req: true, ancho: 4, max: 160 }, { k: 'tipo', t: 'Tipo', tipo: 'sel', op: TIPOS, req: true }, { k: 'etapa', t: 'Etapa', tipo: 'sel', op: B.etapas.map((e) => [e.numero, cap(e.nombre)]), req: true }, { k: 'fecha', t: 'Fecha', tipo: 'fecha', req: true }, { k: 'responsable', t: 'Responsable' }],
+      guardar: async ({ lote, ...v }) => { await rpc(ctx, 'cul_labor_agregar', { p_lote: l?.id || Number(lote), p: v }); aviso('Labor agregada'); await despues?.(); } });
   }
   // Cuentas bancarias de la empresa.
   async function bancos(ctx) { if (ctx._bcos?.loc !== ctx.sel.loc) { const b = await C.leerTodo(() => ctx.sb.from('cuentas_bancarias').select('*').eq('localidad_id', ctx.sel.loc).order('id')); ctx._bcos = { loc: ctx.sel.loc, xs: b.filter((x) => x.activo !== false).map((x) => [x.id, ctx.nombreCuentaBancaria?.(x) || x.numero || x.nombre]) }; } return ctx._bcos.xs; }
@@ -327,20 +329,20 @@
   // ================= Labores de campo =================
   window.PANTALLAS['cul-labores'] = (cont) => {
     let B, filas = [];
-    const cols = (ctx, acc) => [['Fecha', 'texto', (x) => dia(x.fecha_hecha || x.fecha_plan)], ['Lote', 'texto', (x) => x.l.codigo], ['Etapa', 'texto', (x) => cap(datoEt(B, x.etapa).corto)], ['Labor', 'texto', (x) => cap(x.nombre)], ['Tipo', 'texto', (x) => cap(x.tipo)], ['Responsable', 'texto', (x) => cap(x.responsable || '')], ['Horas', 'numero', (x) => num(x.horas)], ['Estado', 'texto', (x) => x.sit, (x) => chip(x.sit, x.estado === 'HECHA' ? 'v' : x.fecha_plan < B.h ? 'a' : x.fecha_plan === B.h ? 'z' : '')],
-      ...(acc && ctx.ed ? [['', 'texto', () => '', (x) => (x.estado === 'HECHA' ? ibtn('deshacer', x.id, 'Volver a pendiente', 'ti-arrow-back-up') : `${ibtn('hacer', x.id, 'Marcar como hecha', 'ti-check')}${x.tipo === 'TRASPLANTE' ? '' : ibtn('omitir', x.id, 'Omitir', 'ti-player-skip-forward')}`)]] : [])];
-    const VER = [['hoy', 'Por hacer hasta hoy'], ['semana', 'Próximos 7 días'], ['todas', 'Todas las pendientes'], ['hechas', 'Hechas']];
+    const cols = (ctx, acc) => [['Fecha', 'texto', (x) => dia(x.fecha_hecha || x.fecha_plan)], ['Lote', 'texto', (x) => x.l.codigo], ['Etapa', 'texto', (x) => cap(datoEt(B, x.etapa).corto)], ['Labor', 'texto', (x) => cap(x.nombre)], ['Tipo', 'texto', (x) => cap(x.tipo)], ['Responsable', 'texto', (x) => cap(x.responsable || '')], ['Horas', 'numero', (x) => num(x.horas)], ['Observaciones', 'texto', (x) => cap(x.observaciones || '')], ['Estado', 'texto', (x) => x.sit, (x) => chip(x.sit, x.estado === 'HECHA' ? 'v' : x.estado === 'OMITIDA' ? '' : x.fecha_plan < B.h ? 'a' : x.fecha_plan === B.h ? 'z' : '')],
+      ...(acc && ctx.ed ? [['', 'texto', () => '', (x) => (x.estado !== 'PENDIENTE' ? ibtn('deshacer', x.id, 'Volver a pendiente', 'ti-arrow-back-up') : `${ibtn('hacer', x.id, 'Marcar como hecha', 'ti-check')}${x.tipo === 'TRASPLANTE' ? '' : ibtn('omitir', x.id, 'Omitir', 'ti-player-skip-forward')}`)]] : [])];
+    const VER = [['hoy', 'Por hacer hasta hoy'], ['semana', 'Próximos 7 días'], ['todas', 'Todas las pendientes'], ['hechas', 'Hechas'], ['omitidas', 'Omitidas']];
     pantalla(cont, { titulo: 'Labores de campo', icono: 'ti-checklist', f: { ver: 'hoy', lote: '', tipo: '' },
       cargar: async (ctx) => { B = await destinos(ctx, await base(ctx)); },
-      filtros: () => [`${C.fSel('ver', 'Mostrar', VER)}${C.fSel('lote', 'Lote', B.lotes.map((l) => [l.id, `${l.codigo} · ${cap(l.variedad)}`]), { todos: 'Todos' })}${C.fSel('tipo', 'Tipo', [...TIPOS, ['TRASPLANTE', 'Trasplante']], { todos: 'Todos' })}`, C.EXP],
+      filtros: (ctx) => [`${C.fSel('ver', 'Mostrar', VER)}${C.fSel('lote', 'Lote', B.lotes.map((l) => [l.id, `${l.codigo} · ${cap(l.variedad)}`]), { todos: 'Todos' })}${C.fSel('tipo', 'Tipo', [...TIPOS, ['TRASPLANTE', 'Trasplante']], { todos: 'Todos' })}`, `${ctx.ed && B.lotes.some((l) => l.estado === 'ACTIVO') ? boton('labor_nueva', 'Nueva labor', 'ti-plus', { p: 1 }) : ''}${C.EXP}`],
       pintar: (ctx, f) => {
         if (bienvenida(ctx, B)) return;
         const ver = f.ver, tope = sumaDias(B.h, 7);
-        filas = B.labores.map((x) => ({ ...x, l: B.lotes.find((l) => l.id === x.lote_id) })).filter((x) => x.l && (!f.lote || String(x.lote_id) === f.lote) && (!f.tipo || x.tipo === f.tipo) && (ver === 'hechas' ? x.estado === 'HECHA' : x.estado === 'PENDIENTE' && (ver === 'todas' || (ver === 'hoy' ? x.fecha_plan <= B.h : x.fecha_plan > B.h && x.fecha_plan <= tope))));
-        filas.forEach((x) => { const d = diasEntre(B.h, x.fecha_plan); x.sit = x.estado === 'HECHA' ? 'Hecha' : d < 0 ? `Atrasada ${diasT(-d)}` : d === 0 ? 'Hoy' : `En ${diasT(d)}`; });
+        filas = B.labores.map((x) => ({ ...x, l: B.lotes.find((l) => l.id === x.lote_id) })).filter((x) => x.l && (!f.lote || String(x.lote_id) === f.lote) && (!f.tipo || x.tipo === f.tipo) && (ver === 'hechas' ? x.estado === 'HECHA' : ver === 'omitidas' ? x.estado === 'OMITIDA' : x.estado === 'PENDIENTE' && (ver === 'todas' || (ver === 'hoy' ? x.fecha_plan <= B.h : x.fecha_plan > B.h && x.fecha_plan <= tope))));
+        filas.forEach((x) => { const d = diasEntre(B.h, x.fecha_plan); x.sit = x.estado === 'HECHA' ? 'Hecha' : x.estado === 'OMITIDA' ? 'Omitida' : d < 0 ? `Atrasada ${diasT(-d)}` : d === 0 ? 'Hoy' : `En ${diasT(d)}`; });
         if (ver === 'hechas') filas.sort((a, b) => b.fecha_hecha.localeCompare(a.fecha_hecha));
         ctx.pDet.innerHTML = '<div class="cul"><div class="cul-t"></div></div>'; C.tabla(ctx.pDet.querySelector('.cul-t'), cols(ctx, true), filas, { vacio: ver === 'hoy' ? 'No hay labores pendientes hasta hoy.' : 'Sin labores para estos filtros.' });
       },
-      accion: async (a, el, ctx) => { if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Labores de campo', parametros: [`Mostrar: ${VER.find(([k]) => k === ctx.f.ver)[1]}`], cols: cols(ctx, false), filas, total: false }); if (await comunes(a, ctx, B)) return null; return accLabor(a, el, ctx, B, null, () => ctx.recargar()); } });
+      accion: async (a, el, ctx) => { if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Labores de campo', parametros: [`Mostrar: ${VER.find(([k]) => k === ctx.f.ver)[1]}`], cols: cols(ctx, false), filas, total: false }); if (a === 'labor_nueva') return ventanaLaborExtra(ctx, B, B.lotes.find((l) => String(l.id) === ctx.f.lote && l.estado === 'ACTIVO') || null, () => ctx.recargar()); if (await comunes(a, ctx, B)) return null; return accLabor(a, el, ctx, B, null, () => ctx.recargar()); } });
   };
 })();

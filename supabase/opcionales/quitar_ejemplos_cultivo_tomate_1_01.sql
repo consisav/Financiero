@@ -47,6 +47,10 @@ begin
     execute format('delete from public.%I where localidad_id = 1 and creado_en = $1', x) using t0;
     if x not in ('cul_pagos', 'cul_controles') then execute format('delete from public.%I where lote_id = any ($1)', x) using lo; end if;
   end loop;
+  -- La compra de pilones de ejemplos_cultivo_invernaderos_1_01.sql.
+  delete from public.cul_inventario_mov where documento_id in (select id from public.cul_documentos where localidad_id = 1 and documento like 'PRUEBA-NAVE-%');
+  delete from public.cul_costos where documento_id in (select id from public.cul_documentos where localidad_id = 1 and documento like 'PRUEBA-NAVE-%');
+  delete from public.cul_documentos where localidad_id = 1 and documento like 'PRUEBA-NAVE-%';
   -- Las depreciaciones de otros meses también salen con su inversión.
   delete from public.cul_costos where documento_id in (select id from public.cul_documentos where localidad_id = 1 and (creado_en = t0 or lote_id = any (lo) or embarque_id = any (em)));
   delete from public.cul_documentos where localidad_id = 1 and (creado_en = t0 or lote_id = any (lo) or embarque_id = any (em));
