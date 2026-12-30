@@ -4646,7 +4646,7 @@
    "El costo de las plantas dañadas ya está dentro del costo del lote: no se suma otra vez."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Costos › Cálculo de costos y elige la «Empresa».",
+   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Cálculo de costos y elige la «Empresa».",
    "Revisa «Desde» y «Hasta». Si quieres, limita por invernadero, tipo de cultivo, lote o fase.",
    "Elige una de las diez fichas.",
    "Elige «Resumido» para ver un renglón por grupo, «Detallado» para ver cada registro o «Gráficas» para compararlos.",
@@ -7947,5 +7947,245 @@
     "Abre los documentos de calidad y agrupa por etapa."
    ]
   }
+ },
+ "cul-calculo-ventas": {
+  "puntos": [
+   "Reúne solo lo que tiene que ver con una venta: fruta cortada, venta local, exportación, cobro, IVA y póliza.",
+   "La venta se muestra sin IVA; el IVA va en su propia columna.",
+   "Las fichas de «Qué se vendió» y «A quién se vendió» parten de las mismas ventas, por eso su total es igual."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Cálculo de ventas y elige la «Empresa».",
+   "Revisa «Desde» y «Hasta». Si quieres, limita por invernadero, tipo de cultivo o lote.",
+   "Elige una ficha.",
+   "Elige «Resumido», «Detallado» o «Gráficas».",
+   "En «Resumido», haz clic en un renglón para abrir sus ventas.",
+   "Pulsa «PDF» o «Excel» para sacar lo que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Fichas",
+    "filas": [
+     [
+      "Plantas o tipo de cultivo",
+      "Botón",
+      "",
+      "Venta de cada variedad, con su precio por kilo y su venta por planta."
+     ],
+     [
+      "Lote de producción",
+      "Botón",
+      "T26-01",
+      "Venta local y de exportación de cada lote."
+     ],
+     [
+      "Invernadero",
+      "Botón",
+      "",
+      "Venta según dónde estaba el lote ese día."
+     ],
+     [
+      "Fruta por vender",
+      "Botón",
+      "",
+      "Lo cortado menos el rechazo y lo vendido, con el valor que tendría."
+     ],
+     [
+      "Mercado y destino",
+      "Botón",
+      "",
+      "Venta local y cada país de exportación."
+     ],
+     [
+      "Cliente",
+      "Botón",
+      "",
+      "Venta y saldo de cada cliente."
+     ],
+     [
+      "Cobro",
+      "Botón",
+      "",
+      "Lo cobrado, lo que falta por cobrar y lo vencido."
+     ],
+     [
+      "IVA por mes",
+      "Botón",
+      "",
+      "IVA de las ventas de cada mes."
+     ],
+     [
+      "Contabilización",
+      "Botón",
+      "",
+      "Cuánto de la venta ya tiene póliza y cuánto falta."
+     ]
+    ]
+   }
+  ],
+  "nota": "El valor de la fruta por vender usa el precio promedio ya vendido del lote; si no ha vendido, su precio esperado."
+ },
+ "cul-compras-ventas": {
+  "puntos": [
+   "Compara lo comprado con lo vendido y saca la rentabilidad.",
+   "«Ventas menos lo comprado» compara el dinero del periodo: incluye lo que sigue en bodega y la inversión.",
+   "«Ganancia» solo resta el costo de la fruta que ya se vendió. Por eso las dos cifras son distintas.",
+   "Las nóminas no son compras, pero sí están en el costo de lo vendido."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Compras contra ventas y elige la «Empresa».",
+   "Revisa «Desde» y «Hasta».",
+   "Elige una ficha de «Compras contra ventas» para ver el dinero, o una de «Rentabilidad» para ver la ganancia.",
+   "Elige «Resumido», «Detallado» o «Gráficas».",
+   "En «Resumido», haz clic en un renglón para abrir sus registros.",
+   "Pulsa «PDF» o «Excel» para sacar lo que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Fichas",
+    "filas": [
+     [
+      "Compras y ventas por mes",
+      "Botón",
+      "",
+      "Compras, gastos, inversión y ventas de cada mes, con la diferencia acumulada."
+     ],
+     [
+      "Clase de compra",
+      "Botón",
+      "",
+      "Lo comprado, lo usado en los lotes y lo que queda en bodega."
+     ],
+     [
+      "Proveedor",
+      "Botón",
+      "",
+      "Lo comprado, lo pagado y lo que falta por pagar."
+     ],
+     [
+      "Plantas o tipo de cultivo",
+      "Botón",
+      "",
+      "Venta, costo, ganancia y rentabilidad de cada variedad."
+     ],
+     [
+      "Lote de producción",
+      "Botón",
+      "T26-01",
+      "Rentabilidad de cada lote y lo que lleva gastado."
+     ],
+     [
+      "Invernadero",
+      "Botón",
+      "",
+      "Rentabilidad de cada invernadero."
+     ],
+     [
+      "Mercado y destino",
+      "Botón",
+      "",
+      "Rentabilidad de la venta local y de cada país."
+     ],
+     [
+      "IVA de compras y ventas",
+      "Botón",
+      "",
+      "IVA por pagar o crédito a favor de cada mes."
+     ],
+     [
+      "Por cobrar y por pagar",
+      "Botón",
+      "",
+      "Saldos de clientes y proveedores, y lo vencido."
+     ]
+    ]
+   }
+  ],
+  "nota": "Rentabilidad = ganancia ÷ costo de lo vendido. Margen = ganancia ÷ venta."
+ },
+ "cul-ganancia": {
+  "puntos": [
+   "Va de la venta con IVA a la ganancia neta, restando paso a paso lo que aplica.",
+   "En un lote cerrado se resta todo su costo. En uno que sigue en producción se resta su costo esperado por kilo.",
+   "Los gastos de un embarque se cargan solo a ese embarque.",
+   "El ISR es un estimado. El contador confirma el régimen y las tasas."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Ganancia neta del cultivo y elige la «Empresa».",
+   "La primera vez, abre «Datos y tasas», elige el régimen de ISR, escribe los porcentajes y pulsa «Guardar cambios».",
+   "En «Resumen», lee cada paso de arriba hacia abajo.",
+   "Toca «Sí» o «No» en la columna «Aplica» para ver la ganancia sin ese rubro. Pulsa «Descartar cambios» para volver o «Guardar cambios» para dejarlo así.",
+   "Abre las otras fichas para ver la ganancia por lote, cliente, factura o mes.",
+   "En «Escenarios», revisa qué pasa si cambia el precio o el costo.",
+   "Pulsa «PDF» o «Excel» para sacar lo que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Fichas",
+    "filas": [
+     [
+      "Resumen",
+      "Botón",
+      "",
+      "Cada paso, de la venta a la ganancia neta, para venta local y exportación."
+     ],
+     [
+      "Plantas o tipo de cultivo",
+      "Botón",
+      "",
+      "Ganancia neta de cada variedad."
+     ],
+     [
+      "Lote de producción",
+      "Botón",
+      "T26-01",
+      "Ganancia neta de cada lote."
+     ],
+     [
+      "Invernadero",
+      "Botón",
+      "",
+      "Ganancia neta de cada invernadero."
+     ],
+     [
+      "Cliente",
+      "Botón",
+      "",
+      "Ganancia neta que deja cada cliente."
+     ],
+     [
+      "Factura",
+      "Botón",
+      "",
+      "Ganancia neta de cada factura."
+     ],
+     [
+      "Mes",
+      "Botón",
+      "",
+      "Ganancia neta de cada mes."
+     ],
+     [
+      "Escenarios",
+      "Botón",
+      "",
+      "Ganancia con otros precios y costos, y el precio de equilibrio."
+     ],
+     [
+      "Impuestos",
+      "Botón",
+      "",
+      "IVA, ISR estimado e ISO de referencia de cada mes."
+     ],
+     [
+      "Datos y tasas",
+      "Botón",
+      "",
+      "Régimen y tasas con las que se calcula."
+     ]
+    ]
+   }
+  ],
+  "nota": "Precio de equilibrio: el precio por kilo con el que no se gana ni se pierde."
  }
 }

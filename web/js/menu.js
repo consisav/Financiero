@@ -1141,8 +1141,11 @@ window.MODULOS = [
         { subgrupo: 'Contabilidad', icono: 'ti-book', pantallas: [
           { id: 'cul-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Póliza de cada gasto, pago, inversión, ingreso, exportación y cierre de lote.' }
         ] },
-        { subgrupo: 'Costos', icono: 'ti-calculator', pantallas: [
-          { id: 'cul-calculo', nombre: 'Cálculo de costos', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por tipo de cultivo, lote, invernadero, fase, insumos, fertilizantes, nóminas, otros gastos, plantas dañadas y lo contabilizado.' }
+        { subgrupo: 'Costos y ganancia', icono: 'ti-calculator', pantallas: [
+          { id: 'cul-calculo', nombre: 'Cálculo de costos', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por tipo de cultivo, lote, invernadero, fase, insumos, fertilizantes, nóminas, otros gastos, plantas dañadas y lo contabilizado.' },
+          { id: 'cul-calculo-ventas', nombre: 'Cálculo de ventas', icono: 'ti-cash-register', destacado: true, descripcion: 'Lo vendido por tipo de cultivo, lote, invernadero, destino y cliente, con la fruta por vender, el cobro, el IVA y las pólizas.' },
+          { id: 'cul-compras-ventas', nombre: 'Compras contra ventas', icono: 'ti-scale', destacado: true, descripcion: 'Lo comprado frente a lo vendido por mes, y la rentabilidad de cada variedad, lote, invernadero y destino.' },
+          { id: 'cul-ganancia', nombre: 'Ganancia neta del cultivo', icono: 'ti-trending-up', destacado: true, descripcion: 'De la venta con IVA a la ganancia neta: costo de lo vendido, gastos, ISR, escenarios de precio y punto de equilibrio.' }
         ] }
       ],
       consultas: [
