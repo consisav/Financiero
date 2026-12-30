@@ -12624,3 +12624,5 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 #vista .bk-filtros.fp-con > .oc-extra { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: end; gap: 6px; margin-left: auto; }
 .fp-prov input:not(:placeholder-shown) { border-color: var(--acento); background: var(--acento-fondo); }
 @media (max-width: 700px) { #vista .bk-filtros.fp-con > .campo { flex: 1 1 130px; } #vista .bk-filtros.fp-con > :is(.ta-titulo, .bk-empresa, .fp-prov, .oc-extra) { flex: 1 1 100%; max-width: none; margin-left: 0; } #vista .bk-filtros.fp-con > .oc-extra { justify-content: flex-start; } }
+.etq-tabla td.etq-largo { max-width: none; min-width: 190px; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; } .etq-tabla td.etq-pv { min-width: 150px; } .etq-prove b { color: var(--texto, inherit); }
+.etq-todos b { font-size: 13px; }

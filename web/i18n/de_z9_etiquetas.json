@@ -67,5 +67,12 @@
  "Volver a la toma física": "Zurück zur Inventur",
  "Ver los datos del proveedor": "Lieferantendaten anzeigen",
  "Código, nombre, lote o proveedor…": "Code, Name, Charge oder Lieferant…",
- "Ese producto es de otro proveedor: elige «Todos» o su proveedor para imprimirlo": "Dieses Produkt gehört zu einem anderen Lieferanten: wählen Sie «Alle» oder seinen Lieferanten, um es zu drucken"
+ "Ese producto es de otro proveedor: elige «Todos» o su proveedor para imprimirlo": "Dieses Produkt gehört zu einem anderen Lieferanten: wählen Sie «Alle» oder seinen Lieferanten, um es zu drucken",
+ "Orden de la lista": "Reihenfolge der Liste",
+ "ID del artículo": "Artikel-ID",
+ "Código del activo": "Anlagencode",
+ "Ordenar por": "Sortieren nach",
+ "Sin proveedor": "Ohne Lieferant",
+ "Proveedor: ": "Lieferant: ",
+ "Proveedor:": "Lieferant:"
 }

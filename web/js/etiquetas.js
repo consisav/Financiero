@@ -235,7 +235,18 @@
     let modo = !F.ART.length || !exs ? 'F' : porUnidades ? 'D' : F.ART.some((r) => r.e) ? 'E' : 'F';
     const suya = (r) => (tipo === 'ACTIVO' || modo === 'F' ? base : modo === 'E' ? r.e : r.u), reponer = () => filas().forEach((r) => { r.n = suya(r); r.fija = false; });
     // rango: null = todos; { a, b } = del renglón a al b
-    [F.ART, F.ACT].forEach((xs) => xs.forEach((r, i) => { r.k = i; }));
+    [F.ART, F.ACT].forEach((xs) => xs.forEach((r, i) => { r.k = i; r.o = i; }));
+    // Orden de la lista y de la impresión. Los que no tienen el dato quedan al final; los iguales, por nombre.
+    let orden = '';
+    const ORDENES = () => [['', 'Orden de la lista'], ...(tipo === 'ACTIVO' ? [['id', 'Código del activo']] : [['id', 'ID del artículo']]), ['barras', 'Código de barras'], ['nombre', 'Nombre'], ['prov', 'Proveedor']];
+    const nombreDe = (r) => String(tipo === 'ACTIVO' ? r.x.descripcion || '' : r.p.nombre || '').trim(), cmp = new Intl.Collator('es', { numeric: true, sensitivity: 'base' }).compare;
+    function ordenar() {
+      const xs = filas(), actual = xs[sel], a = rango && xs[rango.a], b = rango && xs[rango.b];
+      const dato = { id: (r) => String((tipo === 'ACTIVO' ? r.x.codigo : r.p.codigo) ?? ''), barras: codigo, nombre: nombreDe, prov: provR }[orden];
+      const kv = new Map(xs.map((r) => [r, dato ? dato(r) : ''])), nv = new Map(xs.map((r) => [r, nombreDe(r)]));
+      xs.sort((p, q) => { const v = kv.get(p), w = kv.get(q); return (dato ? (!v - !w) || cmp(v, w) || cmp(nv.get(p), nv.get(q)) : 0) || p.o - q.o; }).forEach((r, i) => { r.k = i; });
+      sel = actual ? actual.k : 0; if (rango) rango = { a: Math.min(a.k, b.k), b: Math.max(a.k, b.k) }; pag = 0;
+    }
     const tiene = (r) => Number(r.tot) > 0, filtraHay = () => conHay && tipo !== 'ACTIVO';
     const provR = (r) => (tipo === 'ACTIVO' ? String(r.x.proveedor_nombre || '').trim() : provDe(r.p)), delProv = (r) => !prov || (prov === '-' ? !provR(r) : provR(r) === prov);
     // Proveedores de la lista con cuántos artículos tiene cada uno. En una compra todos son del mismo y no se pregunta.
@@ -280,10 +291,11 @@
             <span class="etq-uno"><label>${art ? 'Cambiar solo el producto' : 'Cambiar solo el activo'} <input data-uno list="etq-op" autocomplete="off" placeholder="Código o nombre" aria-label="${art ? 'Producto que lleva otra cantidad' : 'Activo que lleva otra cantidad'}"></label><label>a <input type="number" min="0" max="${MAX}" step="1" data-uno-n placeholder="4" aria-label="Etiquetas de ese producto"></label><button type="button" class="boton primario-sm" data-uno-ok><i class="ti ti-plus" aria-hidden="true"></i> Aplicar</button></span></div><div class="etq-cambios"></div></section>`}
           <div class="etq-barra">
             ${xs.length > PAGINA ? `<label class="etq-busca"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-busca value="${esc(busca)}" placeholder="Nombre, código o código de barras" aria-label="Buscar en la lista"></label>` : ''}
+            ${xs.length > 1 ? `<label class="etq-todos"><b>Ordenar por</b><select data-orden aria-label="Ordenar por">${ORDENES().map(([k, t]) => `<option value="${k}" ${k === orden ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
             ${sin && !propios && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-generar title="Asigna el código interno de la empresa a los artículos que no tienen"><i class="ti ti-barcode" aria-hidden="true"></i> Generar códigos faltantes (${sin})</button>` : ''}
             ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && exs && !porUnidades && xs.some((r) => !tiene(r)) ? `<span class="etq-ojo">${cant(xs.filter((r) => !tiene(r)).length)} sin existencia</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
           <div class="etq-tabla"></div><div class="etq-pag"></div></div>
-          <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p>
+          <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p><p class="etq-nota etq-prove" data-prove></p>
             <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? 'Hoja carta' : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
             ${f.papel === 'CARTA' ? `<label class="campo"><span>Por hoja</span><input type="number" min="1" max="${cabida(f).max}" data-hoja value="${cabida(f).n}" title="Solo para esta impresión; lo fijo se cambia en Parámetros módulo"></label><p class="etq-nota" data-hoja-t>${enHoja(f)}</p><label class="campo"><span>Empezar en la etiqueta</span><input type="number" min="1" max="${cabida(f).n}" data-desde value="${desde}" title="Para aprovechar una hoja ya empezada"></label>` : ''}
             <p class="etq-nota">Al imprimir elige la impresora, sin márgenes y a escala 100 %. La medida se cambia en Inventarios › Catálogos › Parámetros módulo.</p>${P.falta ? '<p class="etq-nota">Se usa la medida propuesta: falta ejecutar en Supabase el script 612.</p>' : ''}</aside></div>
@@ -306,18 +318,19 @@
       pintarTabla(); refrescar(); fondo.querySelector('tr.actual')?.scrollIntoView({ block: 'nearest' }); p.value = ''; n.value = ''; p.focus();
     }
     function pintarTabla() {
-      const f = formato(), art = tipo !== 'ACTIVO', caja = tipo === 'BULTO', dato = art && !caja && f.datos.includes('dato'), vs = vistos(), ps = Math.ceil(vs.length / PAGINA) || 1;
+      const lt = tipo !== 'ACTIVO' && filas().some((r) => r.a.lote), vc = tipo !== 'ACTIVO' && filas().some((r) => r.a.vence), pr = !proveedor && filas().some(provR), f = formato(), art = tipo !== 'ACTIVO', caja = tipo === 'BULTO', dato = art && !caja && f.datos.includes('dato'), vs = vistos(), ps = Math.ceil(vs.length / PAGINA) || 1;
+      const celProv = (r) => (pr ? `<td class="etq-largo etq-pv">${provR(r) ? `<span class="notranslate">${esc(provR(r))}</span>` : '<span class="etq-cod">Sin proveedor</span>'}</td>` : '');
       pag = Math.min(ps - 1, Math.max(0, pag));
-      fondo.querySelector('.etq-tabla').innerHTML = `<table><thead><tr><th><input type="checkbox" data-todas ${vs.length && vs.every(([r]) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th><th>Código de barras</th><th>Lote o serie</th><th>Vence</th>${dato ? '<th>Dato del artículo</th>' : ''}${porUnidades ? '<th class="num">Cantidad</th>' : ''}${exs ? '<th class="num">Existencia</th>' : ''}${caja ? '<th class="num">Unidades por caja</th>' : ''}` : '<th>Activo</th><th>Código de barras</th><th>Serie</th><th>Ubicación</th>'}<th class="num">Etiquetas</th></tr></thead><tbody>
+      fondo.querySelector('.etq-tabla').innerHTML = `<table><thead><tr><th><input type="checkbox" data-todas ${vs.length && vs.every(([r]) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th>${pr ? '<th>Proveedor</th>' : ''}<th>Código de barras</th>${lt ? '<th>Lote o serie</th>' : ''}${vc ? '<th>Vence</th>' : ''}${dato ? '<th>Dato del artículo</th>' : ''}${porUnidades ? '<th class="num">Cantidad</th>' : ''}${exs ? '<th class="num">Existencia</th>' : ''}${caja ? '<th class="num">Unidades por caja</th>' : ''}` : `<th>Activo</th>${pr ? '<th>Proveedor</th>' : ''}<th>Código de barras</th><th>Serie</th><th>Ubicación</th>`}<th class="num">Etiquetas</th></tr></thead><tbody>
             ${vs.slice(pag * PAGINA, (pag + 1) * PAGINA).map(([r, i]) => { const c = codigo(r); return `<tr data-f="${i}" class="${i === sel ? 'actual' : ''} ${c ? '' : 'sin'}"><td><input type="checkbox" data-si ${r.si && c ? 'checked' : ''} ${c ? '' : 'disabled'} aria-label="Incluir"></td>
-              ${art ? `<td title="${esc(r.p.nombre)}"><small class="etq-cod">${esc(String(r.p.codigo ?? ''))}</small> ${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}${porUnidades ? `<td class="num">${cant(r.a.cantidad)}</td>` : ''}${exs ? `<td class="num">${cant(r.tot)}</td>` : ''}${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
-                : `<td title="${esc(r.x.descripcion || '')}">${esc(r.x.codigo)} · ${esc(r.x.descripcion || '')}</td><td>${esc(c)}</td><td>${esc(r.x.serie || '')}</td><td>${esc(nom(ub, r.x.ubicacion_id))}</td>`}
+              ${art ? `<td class="etq-largo"><small class="etq-cod">${esc(String(r.p.codigo ?? ''))}</small> ${esc(r.p.nombre)}</td>${celProv(r)}<td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td>${lt ? `<td>${esc(r.a.lote || '')}</td>` : ''}${vc ? `<td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>` : ''}${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}${porUnidades ? `<td class="num">${cant(r.a.cantidad)}</td>` : ''}${exs ? `<td class="num">${cant(r.tot)}</td>` : ''}${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
+                : `<td class="etq-largo">${esc(r.x.codigo)} · ${esc(r.x.descripcion || '')}</td>${celProv(r)}<td>${esc(c)}</td><td>${esc(r.x.serie || '')}</td><td>${esc(nom(ub, r.x.ubicacion_id))}</td>`}
               <td class="num">${caja ? `<b data-nc>${cuantas(r)}</b>` : `<input type="number" min="0" max="${MAX}" step="1" data-n class="${r.fija ? 'cambiada' : ''}" value="${r.n}" ${c ? '' : 'disabled'} aria-label="Etiquetas">`}</td></tr>`; }).join('')}</tbody></table>`;
       fondo.querySelector('.etq-pag').innerHTML = filas().length <= PAGINA ? '' : `<span>${vs.length ? `${cant(pag * PAGINA + 1)}–${cant(Math.min(vs.length, (pag + 1) * PAGINA))} de ${cant(vs.length)}` : 'Nada coincide'}</span><button type="button" class="icono-boton" data-pag="-1" ${pag ? '' : 'disabled'} aria-label="Página anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-pag="1" ${pag < ps - 1 ? '' : 'disabled'} aria-label="Página siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>`;
     }
     function refrescar() {
       pintarCambios(); const r = filas()[sel], f = formato(), t = total(), c = f.papel === 'CARTA' ? cabida(f) : null;
-      if (r) { const x = muestra(fondo.querySelector('[data-muestra]'), tipo, f, datosDe(r), 250, 200); fondo.querySelector('[data-estrecha]').textContent = x.estrecha ? 'El código es largo para esta medida: usa una etiqueta más ancha para que el lector lo lea.' : ''; }
+      if (r) { const v = provR(r) || proveedor; fondo.querySelector('[data-prove]').innerHTML = `Proveedor: <b class="${v ? 'notranslate' : ''}">${v ? esc(v) : 'Sin proveedor'}</b>`; const x = muestra(fondo.querySelector('[data-muestra]'), tipo, f, datosDe(r), 250, 200); fondo.querySelector('[data-estrecha]').textContent = x.estrecha ? 'El código es largo para esta medida: usa una etiqueta más ancha para que el lector lo lea.' : ''; }
       fondo.querySelector('[data-total]').innerHTML = `<b>${cant(t)}</b> etiqueta(s)${c && t ? ` · ${cant(Math.ceil((t + desde - 1) / c.n))} hoja(s)` : ''}${partes(t).length > 1 ? ` · en ${partes(t).length} partes` : ''}`;
       fondo.querySelector('[data-imprimir]').disabled = !t;
     }
@@ -369,7 +382,7 @@
     }
     fondo.addEventListener('click', (e) => {
       if (e.target === fondo || e.target.closest('[data-x]')) return cerrar();
-      const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; sel = 0; desde = 1; pag = 0; busca = ''; rango = null; prov = ''; base = 1; filas().forEach((r) => { if (!r.fija) r.n = suya(r); }); return pintar(); }
+      const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; rango = null; ordenar(); sel = 0; desde = 1; pag = 0; busca = ''; rango = null; prov = ''; base = 1; filas().forEach((r) => { if (!r.fija) r.n = suya(r); }); return pintar(); }
       const g0 = e.target.closest('[data-pag]'); if (g0) { pag += Number(g0.dataset.pag); pintarTabla(); fondo.querySelector('.etq-tabla').scrollTop = 0; return; }
       const pt = e.target.closest('[data-parte]'); if (pt) return enviarParte(Number(pt.dataset.parte));
       const p = e.target.closest('[data-por]'); if (p) { reponer(); return pintar(); }
@@ -391,6 +404,7 @@
     fondo.addEventListener('change', (e) => {
       const el = e.target;
       if (el.matches('[data-prov]')) { prov = el.value; pag = 0; const v = vistos(); if (v.length && !v.some(([, i]) => i === sel)) sel = v[0][1]; pintarTabla(); return refrescar(); }
+      if (el.matches('[data-orden]')) { orden = el.value; ordenar(); const v = vistos(); if (v.length) sel = v[0][1]; pintar(); return fondo.querySelector('[data-orden]')?.focus(); }
       if (el.matches('[data-hay]')) { conHay = el.checked; pag = 0; const v = vistos(); if (v.length && !v.some(([, i]) => i === sel)) sel = v[0][1]; pintarTabla(); return refrescar(); }
       if (el.matches('[data-modo]')) { modo = el.value; filas().forEach((r) => { if (!r.fija) r.n = suya(r); else r.fija = r.n !== suya(r); }); pintar(); return fondo.querySelector('[data-modo]').focus(); }
       if (el.matches('[name=etq-que]')) { rango = el.value === 'RANGO' ? { a: 0, b: filas().length - 1 } : null; pag = 0; pintar(); if (rango) fondo.querySelector('[data-rango=a]').focus(); }
@@ -405,7 +419,7 @@
     fondo.addEventListener('input', (e) => {
       if (e.target.matches('[data-rango], [data-uno]')) return opciones(e.target.value);
       if (e.target.matches('[data-uno-n]')) return;
-      if (e.target.matches('[name=etq-que], [data-modo], [data-hay], [data-prov]')) return;
+      if (e.target.matches('[name=etq-que], [data-modo], [data-hay], [data-prov], [data-orden]')) return;
       const el = e.target, tr = el.closest('tr[data-f]'), r = tr && filas()[Number(tr.dataset.f)], ent = (m) => Math.min(MAX, Math.max(m, Math.floor(Number(el.value) || 0)));
       if (el.matches('[data-todas]')) { vistos().forEach(([x]) => { x.si = el.checked; }); fondo.querySelectorAll('[data-si]:not(:disabled)').forEach((x) => { x.checked = el.checked; }); fondo.querySelectorAll('[data-nc]').forEach((x) => { x.textContent = cuantas(filas()[Number(x.closest('tr').dataset.f)]); }); }
       else if (el.matches('[data-busca]')) { busca = el.value; pag = 0; return pintarTabla(); }
