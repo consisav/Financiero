@@ -12,6 +12,9 @@ begin
   select array_agg(id) into em from public.cul_embarques where localidad_id = 1 and (creado_en = t0 or factura like 'PRUEBA-EXP-%');
   select id into b from public.cuentas_bancarias where localidad_id = 1 and numero = 'PRUEBA-CULTIVO';
   delete from public.cul_fotos where localidad_id = 1 and (titulo like 'FOTOGRAFÍA DE EJEMPLO%' or lote_id = any (lo));
+  -- Los de ejemplos_cultivo_calidad_1_01.sql.
+  delete from public.cul_calidad_documentos where localidad_id = 1 and observaciones like 'DATO DE EJEMPLO%';
+  delete from public.cul_controles where localidad_id = 1 and referencia like 'PRUEBA-%' and responsable = 'INSPECTOR DE PRUEBA';
   foreach x in array array['cul_pagos', 'cul_ventas', 'cul_calidad_documentos', 'cul_registros', 'cul_casos', 'cul_muestras', 'cul_fertilizaciones', 'cul_costos', 'cul_inventario_mov', 'cul_aplicaciones', 'cul_controles'] loop
     execute format('delete from public.%I where localidad_id = 1 and creado_en = $1', x) using t0;
     if x not in ('cul_pagos', 'cul_controles') then execute format('delete from public.%I where lote_id = any ($1)', x) using lo; end if;

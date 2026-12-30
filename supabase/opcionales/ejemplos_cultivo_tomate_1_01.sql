@@ -252,7 +252,7 @@ begin
     for q in select * from jsonb_array_elements(v->'puntos') loop
       continue when r ? (q->>'c') or not coalesce((q->>'o')::boolean, false);
       r := r || jsonb_build_object(q->>'c', case q->>'tp' when 'S' then to_jsonb('SÍ'::text) when 'F' then to_jsonb(v_f::text) when 'L' then q->'op'->(case when x.codigo = 802 then 1 else 0 end) when 'T' then to_jsonb('DATO DE EJEMPLO'::text)
-        else to_jsonb(case when q ? 'mn' and q ? 'mx' then round(((q->>'mn')::numeric + (q->>'mx')::numeric) / 2, 2) when q ? 'mn' then (q->>'mn')::numeric else round(coalesce((q->>'mx')::numeric, 6.5) / 2, 1) end) end);
+        else to_jsonb(case when q ? 'mn' and q ? 'mx' then round(((q->>'mn')::numeric + (q->>'mx')::numeric) / 2, 2) when q ? 'mn' then (q->>'mn')::numeric else round(coalesce((q->>'mx')::numeric / 2, 6.8), 1) end) end);
     end loop;
     begin
       v_id := public.cul_calidad_guardar(1, jsonb_build_object('formato_id', x.formato, 'lote_id', x.lote, 'finca_id', x.finca, 'embarque_id', x.emb, 'fecha', v_f, 'respuestas', r, 'responsable', 'INSPECTOR DE PRUEBA', 'revisado', 'JEFE DE CALIDAD DE PRUEBA', 'observaciones', 'DATO DE EJEMPLO', 'accion', 'CORREGIR Y VOLVER A MEDIR', 'accion_limite', v_f + 7, 'emitir', true)); n := n + 1;

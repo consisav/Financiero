@@ -988,31 +988,42 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "101",
       "Recepción de semilla o material de propagación",
+      "1",
+      "0",
       "Cumple"
      ],
      [
       "102",
       "Sustrato y área de bandejas",
+      "2",
+      "1",
       "Cumple"
      ],
      [
       "103",
       "Clima, riego y nutrición: bandeja",
-      "No cumple"
+      "2",
+      "1",
+      "Cumple"
      ],
      [
       "104",
       "Liberación de plántulas para trasplante",
-      "No cumple"
+      "2",
+      "1",
+      "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -1289,31 +1300,42 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "201",
       "Análisis de suelo y enmienda",
+      "1",
+      "0",
       "Cumple"
      ],
      [
       "202",
       "Preparación del terreno y camellones",
+      "1",
+      "0",
       "Cumple"
      ],
      [
       "203",
       "Agua y sistema de riego",
+      "2",
+      "1",
       "Cumple"
      ],
      [
       "204",
       "Estructura y barreras de protección",
+      "1",
+      "0",
       "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -1546,21 +1568,28 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "301",
       "Inspección del trasplante",
+      "2",
+      "1",
       "Cumple"
      ],
      [
       "302",
       "Clima, riego y fertilización: trasplante",
+      "1",
+      "0",
       "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -1874,31 +1903,42 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "401",
       "Poda, tutorado y sanidad de herramientas",
+      "3",
+      "1",
       "Cumple"
      ],
      [
       "402",
       "Clima, riego y fertilización: crecimiento vegetativo",
+      "1",
+      "0",
       "Cumple"
      ],
      [
       "403",
       "Monitoreo de plagas: crecimiento vegetativo",
-      "No cumple"
+      "5",
+      "3",
+      "Cumple"
      ],
      [
       "404",
       "Aplicación de plaguicidas",
+      "1",
+      "0",
       "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -2143,26 +2183,35 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "501",
       "Inspección de floración y cuajado",
+      "4",
+      "1",
       "Cumple"
      ],
      [
       "502",
       "Clima, riego y fertilización: floración",
+      "1",
+      "0",
       "Cumple"
      ],
      [
       "503",
       "Monitoreo de plagas: floración",
+      "3",
+      "0",
       "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -2393,31 +2442,42 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "601",
       "Desarrollo del fruto y defectos fisiológicos",
+      "4",
+      "1",
       "Cumple"
      ],
      [
       "602",
       "Clima, riego y fertilización: fructificación",
+      "1",
+      "0",
       "Cumple"
      ],
      [
       "603",
       "Monitoreo de plagas: fructificación",
-      "No cumple"
+      "5",
+      "4",
+      "Cumple"
      ],
      [
       "604",
       "Muestreo antes de la cosecha y liberación del lote",
+      "1",
+      "0",
       "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -2666,31 +2726,42 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "701",
       "Registro y control de la cosecha",
+      "6",
+      "0",
       "Cumple"
      ],
      [
       "702",
       "Higiene de la cuadrilla de cosecha",
+      "7",
+      "1",
       "Cumple"
      ],
      [
       "703",
       "Clima, riego y fertilización: cosecha",
+      "1",
+      "0",
       "Cumple"
      ],
      [
       "704",
       "Traslado del campo al empaque",
+      "6",
+      "0",
       "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -2940,36 +3011,49 @@
     "columnas": [
      "Código",
      "Documento",
-     "Resultado"
+     "Revisiones",
+     "No cumplen",
+     "Último resultado"
     ],
     "filas": [
      [
       "801",
       "Lavado y desinfección del fruto",
+      "6",
+      "0",
       "Cumple"
      ],
      [
       "802",
       "Clasificación por categoría y calibre",
+      "6",
+      "0",
       "Cumple"
      ],
      [
       "803",
       "Empaque, etiqueta y trazabilidad",
+      "6",
+      "0",
       "Cumple"
      ],
      [
       "804",
       "Preenfriado y almacenamiento en frío",
+      "7",
+      "1",
       "Cumple"
      ],
      [
       "807",
       "Cierre sanitario del lote",
+      "1",
+      "0",
       "Cumple"
      ]
     ]
    },
+   "nota": "Cada documento está lleno, punto por punto, en «Control de calidad por etapa».",
    "caso": 1,
    "grupo": "Las ocho fases"
   },
@@ -4222,64 +4306,141 @@
     "filas": [
      [
       "Generales",
-      "13",
-      "13",
+      "45",
+      "45",
       "0"
      ],
      [
       "Bandeja o enraizamiento",
-      "32",
-      "16",
-      "16"
+      "48",
+      "30",
+      "18"
      ],
      [
       "Preparación del terreno",
+      "30",
       "28",
-      "28",
-      "0"
-     ],
-     [
-      "Trasplante",
-      "12",
-      "9",
-      "3"
-     ],
-     [
-      "Crecimiento vegetativo",
-      "20",
-      "16",
-      "4"
-     ],
-     [
-      "Floración y cuajado",
-      "12",
-      "10",
       "2"
      ],
      [
-      "Fructificación y maduración",
+      "Trasplante",
+      "17",
       "12",
-      "11",
-      "1"
+      "5"
+     ],
+     [
+      "Crecimiento vegetativo",
+      "45",
+      "35",
+      "10"
+     ],
+     [
+      "Floración y cuajado",
+      "30",
+      "25",
+      "5"
+     ],
+     [
+      "Fructificación y maduración",
+      "28",
+      "22",
+      "6"
      ],
      [
       "Cosecha",
-      "8",
-      "8",
-      "0"
+      "33",
+      "32",
+      "1"
      ],
      [
       "Poscosecha y envío",
-      "15",
-      "10",
-      "5"
+      "52",
+      "46",
+      "6"
      ]
     ],
     "totales": [
      "Total",
-     "152",
-     "121",
-     "31"
+     "328",
+     "275",
+     "53"
+    ]
+   },
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Control de calidad",
+   "titulo": "Controles que no cumplieron y cómo se corrigieron",
+   "subtitulo": "Un ejemplo por etapa, con su acción correctiva",
+   "nota": "Después de cada corrección hay una segunda revisión que ya cumple.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Lote",
+     "Punto que falló",
+     "Acción correctiva",
+     "Cómo se comprobó"
+    ],
+    "filas": [
+     [
+      "102",
+      "PRUEBA-01",
+      "Malla y doble puerta del vivero en buen estado",
+      "Malla del vivero rota: cambiarla",
+      "Se cambió la malla y se revisó la doble puerta"
+     ],
+     [
+      "203",
+      "PRUEBA-01",
+      "Filtros limpios y tubería desinfectada",
+      "Filtro sucio: lavar y desinfectar la tubería",
+      "Se lavó el filtro y se purgó la tubería"
+     ],
+     [
+      "301",
+      "PRUEBA-01",
+      "Riego de asiento aplicado",
+      "Faltó el riego de asiento: aplicarlo hoy",
+      "Se regó el mismo día y se revisó la humedad"
+     ],
+     [
+      "401",
+      "PRUEBA-01",
+      "Tijeras desinfectadas entre surcos",
+      "Tijeras sin desinfectar: detener la poda",
+      "Se desinfectó la herramienta y se capacitó a la cuadrilla"
+     ],
+     [
+      "501",
+      "PRUEBA-01",
+      "Calcio y boro aplicados",
+      "Faltó calcio y boro: aplicarlo",
+      "Se aplicó calcio y boro foliar"
+     ],
+     [
+      "601",
+      "PRUEBA-01",
+      "Calcio aplicado según el plan",
+      "Calcio atrasado: ajustar el fertirriego",
+      "Se ajustó la mezcla y se revisaron los frutos"
+     ],
+     [
+      "702",
+      "PRUEBA-01",
+      "Ropa limpia y cabello cubierto",
+      "Personal sin cofia: entregar equipo",
+      "Se entregó cofia y ropa limpia antes de cortar"
+     ],
+     [
+      "804",
+      "PRUEBA-01",
+      "Primero en entrar, primero en salir",
+      "Tarimas sin orden de salida: rotularlas",
+      "Se rotularon las tarimas con su fecha"
+     ]
     ]
    },
    "caso": 1,
@@ -4491,6 +4652,3254 @@
    },
    "caso": 1,
    "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Bandeja",
+   "titulo": "101 · Recepción de semilla o material de propagación",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Variedad",
+      "",
+      "",
+      "",
+      "PRUEBA · MANZANO ROJO"
+     ],
+     [
+      "Ruta de propagación",
+      "",
+      "",
+      "",
+      "Semilla"
+     ],
+     [
+      "Proveedor",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Lote del proveedor",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Vencimiento de la semilla",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Germinación declarada o de prueba",
+      "%",
+      "85",
+      "",
+      ""
+     ],
+     [
+      "Envase íntegro y etiquetado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Material con aspecto sano, sin plagas",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Bandeja",
+   "titulo": "102 · Sustrato y área de bandejas",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Sustrato limpio y de origen conocido",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "pH del sustrato",
+      "",
+      "5.5",
+      "6.5",
+      "6"
+     ],
+     [
+      "Bandejas lavadas y desinfectadas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Desinfectante y dosis",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Malla y doble puerta del vivero en buen estado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Agua de riego limpia",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Bandeja",
+   "titulo": "103 · Clima, riego y nutrición: bandeja",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Días con medición en la etapa",
+      "días",
+      "1",
+      "",
+      "3"
+     ],
+     [
+      "Temperatura mínima registrada",
+      "°C",
+      "18",
+      "",
+      "18"
+     ],
+     [
+      "Temperatura máxima registrada",
+      "°C",
+      "",
+      "27",
+      "27"
+     ],
+     [
+      "Humedad relativa promedio",
+      "%",
+      "75",
+      "90",
+      "78"
+     ],
+     [
+      "pH promedio del riego",
+      "",
+      "5.5",
+      "6.5",
+      "6.13"
+     ],
+     [
+      "Conductividad promedio",
+      "dS/m",
+      "",
+      "",
+      "2.10"
+     ],
+     [
+      "Agua de riego aplicada",
+      "litros",
+      "",
+      "",
+      "20,500"
+     ],
+     [
+      "Lluvia acumulada",
+      "mm",
+      "",
+      "",
+      "9"
+     ],
+     [
+      "Aplicaciones de fertilizante",
+      "",
+      "",
+      "",
+      "0"
+     ],
+     [
+      "Fertilizante aplicado",
+      "kg",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Nitrógeno aplicado contra la meta",
+      "%",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Potasio aplicado contra la meta",
+      "%",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Se corrigió lo que salió del rango",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Bandeja",
+   "titulo": "104 · Liberación de plántulas para trasplante",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Edad de la plántula",
+      "días",
+      "25",
+      "40",
+      "25"
+     ],
+     [
+      "Altura promedio",
+      "cm",
+      "10",
+      "15",
+      "12.50"
+     ],
+     [
+      "Plántulas descartadas",
+      "%",
+      "",
+      "10",
+      "5"
+     ],
+     [
+      "Hojas erectas, sin encrespamiento",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Raíz blanca que llena el pilón",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Libre de plagas, manchas y virus",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Plántulas endurecidas",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Terreno",
+   "titulo": "201 · Análisis de suelo y enmienda",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Laboratorio y número de informe",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "pH del suelo",
+      "",
+      "6",
+      "6.8",
+      "6.40"
+     ],
+     [
+      "Materia orgánica",
+      "%",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Conductividad eléctrica",
+      "dS/m",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Fósforo",
+      "ppm",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Potasio",
+      "ppm",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Calcio",
+      "ppm",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Enmienda aplicada según el informe",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Terreno",
+   "titulo": "202 · Preparación del terreno y camellones",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Área preparada",
+      "m²",
+      "1",
+      "",
+      "2,500"
+     ],
+     [
+      "Rastrojo del cultivo anterior retirado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Altura del camellón",
+      "cm",
+      "20",
+      "",
+      "20"
+     ],
+     [
+      "Distancia entre surcos",
+      "m",
+      "0.8",
+      "1.2",
+      "1"
+     ],
+     [
+      "Drenaje sin encharcamiento",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Estiércol fresco no utilizado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Herramienta y maquinaria limpias",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Terreno",
+   "titulo": "203 · Agua y sistema de riego",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Fuente del agua",
+      "",
+      "",
+      "",
+      "Pozo"
+     ],
+     [
+      "Laboratorio y número de informe",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Escherichia coli dentro del límite del informe",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "pH del agua",
+      "",
+      "5.5",
+      "7.5",
+      "6.50"
+     ],
+     [
+      "Conductividad del agua",
+      "dS/m",
+      "",
+      "2",
+      ""
+     ],
+     [
+      "Uniformidad del goteo",
+      "%",
+      "85",
+      "",
+      "85"
+     ],
+     [
+      "Filtros limpios y tubería desinfectada",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Fuente protegida de animales y químicos",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Terreno",
+   "titulo": "204 · Estructura y barreras de protección",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Sistema de producción",
+      "",
+      "",
+      "",
+      "Invernadero"
+     ],
+     [
+      "Malla sin roturas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Techo sin goteras",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Doble puerta funcionando",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Acolchado bien colocado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Rodapié o cerco contra animales",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Trasplante",
+   "titulo": "301 · Inspección del trasplante",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Fecha del trasplante",
+      "",
+      "",
+      "",
+      "{hoy}"
+     ],
+     [
+      "Plantas sembradas",
+      "plantas",
+      "1",
+      "",
+      "5,500"
+     ],
+     [
+      "Densidad",
+      "plantas/m²",
+      "",
+      "",
+      "2.20"
+     ],
+     [
+      "Distancia entre plantas",
+      "m",
+      "0.35",
+      "0.5",
+      "0.43"
+     ],
+     [
+      "Trasplante en horas frescas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Riego de asiento aplicado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Plantas vivas a los 7 días",
+      "%",
+      "95",
+      "",
+      "95"
+     ],
+     [
+      "Plantas perdidas repuestas",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Trasplante",
+   "titulo": "302 · Clima, riego y fertilización: trasplante",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Días con medición en la etapa",
+      "días",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Temperatura mínima registrada",
+      "°C",
+      "15",
+      "",
+      "18"
+     ],
+     [
+      "Temperatura máxima registrada",
+      "°C",
+      "",
+      "27",
+      "25"
+     ],
+     [
+      "Humedad relativa promedio",
+      "%",
+      "60",
+      "80",
+      "65"
+     ],
+     [
+      "pH promedio del riego",
+      "",
+      "6",
+      "6.5",
+      "6"
+     ],
+     [
+      "Conductividad promedio",
+      "dS/m",
+      "",
+      "",
+      "2.10"
+     ],
+     [
+      "Agua de riego aplicada",
+      "litros",
+      "",
+      "",
+      "6,625"
+     ],
+     [
+      "Lluvia acumulada",
+      "mm",
+      "",
+      "",
+      "9"
+     ],
+     [
+      "Aplicaciones de fertilizante",
+      "",
+      "",
+      "",
+      "8"
+     ],
+     [
+      "Fertilizante aplicado",
+      "kg",
+      "",
+      "",
+      "19.40"
+     ],
+     [
+      "Nitrógeno aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "86"
+     ],
+     [
+      "Potasio aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "88"
+     ],
+     [
+      "Se corrigió lo que salió del rango",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Vegetativo",
+   "titulo": "401 · Poda, tutorado y sanidad de herramientas",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Tallos por planta",
+      "tallos",
+      "1",
+      "2",
+      "1.50"
+     ],
+     [
+      "Brotes laterales retirados a tiempo",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Plantas amarradas sin estrangular el tallo",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Tijeras desinfectadas entre surcos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Desinfectante usado",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Restos de poda fuera del lote",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Personal con manos y ropa limpias",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada dos semanas.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Vegetativo",
+   "titulo": "402 · Clima, riego y fertilización: crecimiento vegetativo",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Días con medición en la etapa",
+      "días",
+      "1",
+      "",
+      "4"
+     ],
+     [
+      "Temperatura mínima registrada",
+      "°C",
+      "13",
+      "",
+      "16"
+     ],
+     [
+      "Temperatura máxima registrada",
+      "°C",
+      "",
+      "30",
+      "28"
+     ],
+     [
+      "Humedad relativa promedio",
+      "%",
+      "60",
+      "75",
+      "66"
+     ],
+     [
+      "pH promedio del riego",
+      "",
+      "6",
+      "6.5",
+      "6.15"
+     ],
+     [
+      "Conductividad promedio",
+      "dS/m",
+      "",
+      "",
+      "2.10"
+     ],
+     [
+      "Agua de riego aplicada",
+      "litros",
+      "",
+      "",
+      "29,625"
+     ],
+     [
+      "Lluvia acumulada",
+      "mm",
+      "",
+      "",
+      "9"
+     ],
+     [
+      "Aplicaciones de fertilizante",
+      "",
+      "",
+      "",
+      "8"
+     ],
+     [
+      "Fertilizante aplicado",
+      "kg",
+      "",
+      "",
+      "88.60"
+     ],
+     [
+      "Nitrógeno aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "62"
+     ],
+     [
+      "Potasio aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "89"
+     ],
+     [
+      "Se corrigió lo que salió del rango",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Vegetativo",
+   "titulo": "403 · Monitoreo de plagas: crecimiento vegetativo",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Plantas revisadas",
+      "plantas",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Monitoreos registrados en la etapa",
+      "",
+      "",
+      "",
+      "13"
+     ],
+     [
+      "Plagas o enfermedades sobre el umbral",
+      "",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "Plagas encontradas",
+      "",
+      "",
+      "",
+      "Marchitez por fusarium 3, mosca blanca 1, trips 1"
+     ],
+     [
+      "Trampas revisadas y limpias",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Plantas enfermas retiradas del lote",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Malezas controladas dentro y alrededor",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada semana.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Vegetativo",
+   "titulo": "404 · Aplicación de plaguicidas",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Producto",
+      "",
+      "",
+      "",
+      "PRUEBA · AZUFRE"
+     ],
+     [
+      "Número de registro en el MAGA",
+      "",
+      "",
+      "",
+      "PRUEBA-F5"
+     ],
+     [
+      "Plaga o enfermedad",
+      "",
+      "",
+      "",
+      "Oídio"
+     ],
+     [
+      "Dosis",
+      "",
+      "",
+      "",
+      "Según etiqueta (ejemplo)"
+     ],
+     [
+      "Persona que aplicó",
+      "",
+      "",
+      "",
+      "Aplicador de prueba"
+     ],
+     [
+      "Reingreso permitido después de",
+      "horas",
+      "0",
+      "",
+      "24"
+     ],
+     [
+      "Días de carencia",
+      "días",
+      "0",
+      "",
+      "1"
+     ],
+     [
+      "Cosecha libre desde",
+      "",
+      "",
+      "",
+      "{hoy}"
+     ],
+     [
+      "Producto autorizado para tomate en la etiqueta",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Equipo de protección completo",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Equipo de aspersión calibrado y sin fugas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin viento fuerte ni lluvia",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Rótulo de no entrar colocado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Triple lavado y envase perforado",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Floración",
+   "titulo": "501 · Inspección de floración y cuajado",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Plantas revisadas",
+      "plantas",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Temperatura mínima de la etapa",
+      "°C",
+      "15",
+      "24",
+      "16"
+     ],
+     [
+      "Temperatura máxima de la etapa",
+      "°C",
+      "15",
+      "32",
+      "28"
+     ],
+     [
+      "Racimos por planta",
+      "racimos",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Frutos por racimo en los primeros racimos",
+      "frutos",
+      "5",
+      "7",
+      "6"
+     ],
+     [
+      "Flores que cuajaron",
+      "%",
+      "70",
+      "",
+      "70"
+     ],
+     [
+      "Polinización favorecida",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Calcio y boro aplicados",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada semana.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Floración",
+   "titulo": "502 · Clima, riego y fertilización: floración",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Días con medición en la etapa",
+      "días",
+      "1",
+      "",
+      "3"
+     ],
+     [
+      "Temperatura mínima registrada",
+      "°C",
+      "10",
+      "",
+      "16"
+     ],
+     [
+      "Temperatura máxima registrada",
+      "°C",
+      "",
+      "35",
+      "28"
+     ],
+     [
+      "Humedad relativa promedio",
+      "%",
+      "60",
+      "75",
+      "65"
+     ],
+     [
+      "pH promedio del riego",
+      "",
+      "6",
+      "6.5",
+      "6.20"
+     ],
+     [
+      "Conductividad promedio",
+      "dS/m",
+      "",
+      "",
+      "2.10"
+     ],
+     [
+      "Agua de riego aplicada",
+      "litros",
+      "",
+      "",
+      "20,500"
+     ],
+     [
+      "Lluvia acumulada",
+      "mm",
+      "",
+      "",
+      "0"
+     ],
+     [
+      "Aplicaciones de fertilizante",
+      "",
+      "",
+      "",
+      "8"
+     ],
+     [
+      "Fertilizante aplicado",
+      "kg",
+      "",
+      "",
+      "91.40"
+     ],
+     [
+      "Nitrógeno aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "94"
+     ],
+     [
+      "Potasio aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "89"
+     ],
+     [
+      "Se corrigió lo que salió del rango",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Floración",
+   "titulo": "503 · Monitoreo de plagas: floración",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Plantas revisadas",
+      "plantas",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Monitoreos registrados en la etapa",
+      "",
+      "",
+      "",
+      "9"
+     ],
+     [
+      "Plagas o enfermedades sobre el umbral",
+      "",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "Plagas encontradas",
+      "",
+      "",
+      "",
+      "Mosca blanca 2, trips 1"
+     ],
+     [
+      "Trampas revisadas y limpias",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Plantas enfermas retiradas del lote",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Malezas controladas dentro y alrededor",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada semana.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Fructificación",
+   "titulo": "601 · Desarrollo del fruto y defectos fisiológicos",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Frutos revisados",
+      "frutos",
+      "50",
+      "",
+      "50"
+     ],
+     [
+      "Pudrición apical",
+      "%",
+      "",
+      "3",
+      "1.50"
+     ],
+     [
+      "Fruto rajado",
+      "%",
+      "",
+      "3",
+      "1.50"
+     ],
+     [
+      "Quemadura de sol",
+      "%",
+      "",
+      "3",
+      "1.50"
+     ],
+     [
+      "Cremallera o deformación",
+      "%",
+      "",
+      "5",
+      "2.50"
+     ],
+     [
+      "Daño de gusano o trips",
+      "%",
+      "",
+      "3",
+      "1.50"
+     ],
+     [
+      "Despunte entre 10 y 12 racimos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Calcio aplicado según el plan",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada dos semanas.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Fructificación",
+   "titulo": "602 · Clima, riego y fertilización: fructificación",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Días con medición en la etapa",
+      "días",
+      "1",
+      "",
+      "5"
+     ],
+     [
+      "Temperatura mínima registrada",
+      "°C",
+      "12",
+      "",
+      "16"
+     ],
+     [
+      "Temperatura máxima registrada",
+      "°C",
+      "",
+      "32",
+      "28"
+     ],
+     [
+      "Humedad relativa promedio",
+      "%",
+      "55",
+      "75",
+      "65.40"
+     ],
+     [
+      "pH promedio del riego",
+      "",
+      "6",
+      "6.5",
+      "6.12"
+     ],
+     [
+      "Conductividad promedio",
+      "dS/m",
+      "",
+      "",
+      "2.10"
+     ],
+     [
+      "Agua de riego aplicada",
+      "litros",
+      "",
+      "",
+      "36,250"
+     ],
+     [
+      "Lluvia acumulada",
+      "mm",
+      "",
+      "",
+      "18"
+     ],
+     [
+      "Aplicaciones de fertilizante",
+      "",
+      "",
+      "",
+      "8"
+     ],
+     [
+      "Fertilizante aplicado",
+      "kg",
+      "",
+      "",
+      "151.40"
+     ],
+     [
+      "Nitrógeno aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "88"
+     ],
+     [
+      "Potasio aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "89"
+     ],
+     [
+      "Se corrigió lo que salió del rango",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Fructificación",
+   "titulo": "603 · Monitoreo de plagas: fructificación",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Plantas revisadas",
+      "plantas",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Monitoreos registrados en la etapa",
+      "",
+      "",
+      "",
+      "16"
+     ],
+     [
+      "Plagas o enfermedades sobre el umbral",
+      "",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "Plagas encontradas",
+      "",
+      "",
+      "",
+      "Mosca blanca 1, oídio 4"
+     ],
+     [
+      "Trampas revisadas y limpias",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Plantas enfermas retiradas del lote",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Malezas controladas dentro y alrededor",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada semana.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Fructificación",
+   "titulo": "604 · Muestreo antes de la cosecha y liberación del lote",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Grado de madurez de la muestra",
+      "",
+      "",
+      "",
+      "1 verde"
+     ],
+     [
+      "Sólidos solubles",
+      "°Brix",
+      "4",
+      "7",
+      "5.50"
+     ],
+     [
+      "Firmeza adecuada para el destino",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Libre de carencia desde",
+      "",
+      "",
+      "",
+      "{hoy}"
+     ],
+     [
+      "Período de carencia cumplido",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Análisis de residuos dentro del límite",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Comprador avisado de la fecha y el volumen",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Cosecha",
+   "titulo": "701 · Registro y control de la cosecha",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Cortes registrados",
+      "",
+      "1",
+      "",
+      "5"
+     ],
+     [
+      "Cosechado en la etapa",
+      "kg",
+      "1",
+      "",
+      "31,255"
+     ],
+     [
+      "Rechazo",
+      "%",
+      "",
+      "10",
+      "3.40"
+     ],
+     [
+      "Color de corte",
+      "",
+      "",
+      "",
+      "Pintón"
+     ],
+     [
+      "Período de carencia cumplido",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Corte en horas frescas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Tijeras desinfectadas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Capas de fruto por caja",
+      "capas",
+      "1",
+      "5",
+      "3"
+     ],
+     [
+      "Cajas plásticas limpias, no de madera",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Cajas identificadas con lote y fecha",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada semana.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Cosecha",
+   "titulo": "702 · Higiene de la cuadrilla de cosecha",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Personas en la cuadrilla",
+      "personas",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Tarjetas de salud y pulmones vigentes",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Manos lavadas, uñas cortas y sin joyas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Ropa limpia y cabello cubierto",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Nadie con heridas abiertas o enfermedad",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sanitario y lavamanos a menos de 400 m",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin comer, fumar ni escupir en el lote",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada semana.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Cosecha",
+   "titulo": "703 · Clima, riego y fertilización: cosecha",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Días con medición en la etapa",
+      "días",
+      "1",
+      "",
+      "5"
+     ],
+     [
+      "Temperatura mínima registrada",
+      "°C",
+      "12",
+      "",
+      "16"
+     ],
+     [
+      "Temperatura máxima registrada",
+      "°C",
+      "",
+      "32",
+      "28"
+     ],
+     [
+      "Humedad relativa promedio",
+      "%",
+      "50",
+      "75",
+      "65.60"
+     ],
+     [
+      "pH promedio del riego",
+      "",
+      "6",
+      "6.5",
+      "6.18"
+     ],
+     [
+      "Conductividad promedio",
+      "dS/m",
+      "",
+      "",
+      "2.10"
+     ],
+     [
+      "Agua de riego aplicada",
+      "litros",
+      "",
+      "",
+      "36,250"
+     ],
+     [
+      "Lluvia acumulada",
+      "mm",
+      "",
+      "",
+      "9"
+     ],
+     [
+      "Aplicaciones de fertilizante",
+      "",
+      "",
+      "",
+      "8"
+     ],
+     [
+      "Fertilizante aplicado",
+      "kg",
+      "",
+      "",
+      "83.60"
+     ],
+     [
+      "Nitrógeno aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "86"
+     ],
+     [
+      "Potasio aplicado contra la meta",
+      "%",
+      "",
+      "",
+      "89"
+     ],
+     [
+      "Se corrigió lo que salió del rango",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Cosecha",
+   "titulo": "704 · Traslado del campo al empaque",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Temperatura de la pulpa al salir del campo",
+      "°C",
+      "",
+      "30",
+      "15"
+     ],
+     [
+      "Tiempo entre el corte y el preenfriado",
+      "horas",
+      "",
+      "4",
+      "2"
+     ],
+     [
+      "Producto bajo sombra mientras espera",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Vehículo limpio y cubierto",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin plaguicidas, fertilizantes, animales ni estiércol en el vehículo",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Cajas estibadas sin aplastar el fruto",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada semana.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Poscosecha",
+   "titulo": "801 · Lavado y desinfección del fruto",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Agua potable en el lavado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Temperatura del agua",
+      "°C",
+      "5",
+      "10",
+      "7.50"
+     ],
+     [
+      "Cloro en el agua",
+      "ppm",
+      "100",
+      "200",
+      "150"
+     ],
+     [
+      "pH del agua de lavado",
+      "",
+      "",
+      "",
+      "6.80"
+     ],
+     [
+      "Tiempo de contacto",
+      "minutos",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Enjuague y secado del fruto",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Agua cambiada cuando se ensucia",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena cada día de trabajo.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Poscosecha",
+   "titulo": "802 · Clasificación por categoría y calibre",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Categoría",
+      "",
+      "",
+      "",
+      "I"
+     ],
+     [
+      "Código de calibre",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Frutos revisados",
+      "frutos",
+      "50",
+      "",
+      "50"
+     ],
+     [
+      "Fuera de la categoría",
+      "%",
+      "",
+      "10",
+      "5"
+     ],
+     [
+      "Fuera del calibre",
+      "%",
+      "",
+      "10",
+      "5"
+     ],
+     [
+      "Frutos con podredumbre",
+      "%",
+      "",
+      "0",
+      "0"
+     ],
+     [
+      "Enteros, sanos, limpios y de aspecto fresco",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin humedad externa, olor ni sabor extraños",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin grietas abiertas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Personal con guantes y área entre 8 y 12 °C",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena cada día de trabajo.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Poscosecha",
+   "titulo": "803 · Empaque, etiqueta y trazabilidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Material de empaque nuevo y limpio",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Mismo origen, variedad, categoría y calibre por caja",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Lo visible representa todo el contenido",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Nombre y dirección del exportador o empacador",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Nombre del producto y país de origen",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Categoría y calibre en la etiqueta",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Número de licencia sanitaria y correlativo",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Lote y fecha de empaque",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Tarimas armadas",
+      "",
+      "",
+      "",
+      "12"
+     ],
+     [
+      "Peso empacado",
+      "kg",
+      "",
+      "",
+      "11,520"
+     ]
+    ]
+   },
+   "nota": "Se llena cada día de trabajo.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Poscosecha",
+   "titulo": "804 · Preenfriado y almacenamiento en frío",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Grado de madurez almacenado",
+      "",
+      "",
+      "",
+      "2 a 4"
+     ],
+     [
+      "Temperatura de la pulpa al terminar el preenfriado",
+      "°C",
+      "7",
+      "15",
+      "11"
+     ],
+     [
+      "Temperatura del cuarto",
+      "°C",
+      "7",
+      "15",
+      "11"
+     ],
+     [
+      "Humedad relativa del cuarto",
+      "%",
+      "85",
+      "95",
+      "90"
+     ],
+     [
+      "Espacio ocupado",
+      "%",
+      "",
+      "70",
+      "35"
+     ],
+     [
+      "Separación entre tarimas y paredes",
+      "cm",
+      "20",
+      "",
+      "20"
+     ],
+     [
+      "Pérdida de peso",
+      "%",
+      "",
+      "8",
+      ""
+     ],
+     [
+      "Sin producto que despida etileno u olor",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Primero en entrar, primero en salir",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena cada día de trabajo.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Poscosecha",
+   "titulo": "805 · Inspección del transporte y la carga",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Transporte",
+      "",
+      "",
+      "",
+      "PRUEBA · TRANSPORTES REFRIGERADOS"
+     ],
+     [
+      "Placa",
+      "",
+      "",
+      "",
+      "C-000PR5"
+     ],
+     [
+      "Licencia sanitaria de transporte vigente",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Piloto y ayudante con tarjetas de salud y pulmones",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Piloto y ayudante con ropa limpia",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Contenedor lavado y desinfectado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Equipo de frío funcionando",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Temperatura del contenedor",
+      "°C",
+      "12",
+      "15",
+      "12"
+     ],
+     [
+      "Uso exclusivo: sin plaguicidas, fertilizantes, animales ni estiércol",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Marchamo colocado",
+      "",
+      "",
+      "",
+      "MP-0005"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Poscosecha",
+   "titulo": "806 · Liberación del embarque",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Tarimas",
+      "tarimas",
+      "1",
+      "",
+      "3"
+     ],
+     [
+      "Peso neto",
+      "kg",
+      "1",
+      "",
+      "2,880"
+     ],
+     [
+      "Packing list emitido y vigente",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Licencias sanitarias vigentes",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Constancia de inspección del embarque",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Certificado fitosanitario emitido",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Análisis pedidos por el destino",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Etiquetas iguales al packing list",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Poscosecha",
+   "titulo": "807 · Cierre sanitario del lote",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Rastrojo retirado y destruido",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Envases de plaguicidas entregados",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Cintas y plásticos recogidos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Estructura y equipo desinfectados",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Labores pendientes del lote",
+      "",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "Registros completos y archivados",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "1 · Expediente de la licencia sanitaria de funcionamiento",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Escritura de constitución de la sociedad",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Patente de sociedad",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Patente de empresa",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Nombramiento del representante legal vigente",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Identificación de quien firma la solicitud",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Número de licencia sanitaria",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Vencimiento de la licencia",
+      "",
+      "",
+      "",
+      ""
+     ]
+    ]
+   },
+   "nota": "Se repite cada año.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "2 · Plano e historial de la finca",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Plano con sectores, fuentes de agua y bodegas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Cultivo anterior",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Sin uso previo como basurero, establo o depósito de químicos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin riesgo de escorrentía o deriva de vecinos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Cerco que impide la entrada de animales",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Distancia al foco de contaminación más cercano",
+      "m",
+      "",
+      "",
+      ""
+     ]
+    ]
+   },
+   "nota": "Se repite cada año.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "3 · Capacitación del personal",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Tema",
+      "",
+      "",
+      "",
+      "Higiene personal"
+     ],
+     [
+      "Instructor",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Asistentes",
+      "personas",
+      "1",
+      "",
+      "1"
+     ],
+     [
+      "Duración",
+      "horas",
+      "0.5",
+      "",
+      "0.50"
+     ],
+     [
+      "Se comprobó lo aprendido",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Lista de asistencia firmada",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada seis meses.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "4 · Calibración de equipos de medición",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Equipo",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Patrón usado",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Lectura del patrón",
+      "",
+      "",
+      "",
+      "6.80"
+     ],
+     [
+      "Lectura del equipo",
+      "",
+      "",
+      "",
+      "6.80"
+     ],
+     [
+      "Error encontrado",
+      "%",
+      "",
+      "2",
+      "1"
+     ],
+     [
+      "Equipo identificado con etiqueta de calibración",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada seis meses.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "5 · Prueba de trazabilidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Tarima o caja elegida",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "La etiqueta lleva el número de licencia sanitaria y su correlativo",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Se identificó la finca y el lote",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Se identificó la fecha de corte y la cuadrilla",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Se identificaron los plaguicidas y fertilizantes aplicados",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Tiempo que tomó la prueba",
+      "horas",
+      "",
+      "4",
+      "2"
+     ]
+    ]
+   },
+   "nota": "Se repite cada seis meses.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "6 · Informe de laboratorio del producto",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Laboratorio",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Número de informe",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Muestra tomada del lote",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Salmonella ausente",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Escherichia coli dentro del límite del informe",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin huevos o larvas de parásitos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Residuos de plaguicidas dentro del límite del destino",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Sin contaminantes físicos",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada seis meses.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "7 · Revisión interna de buenas prácticas agrícolas",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Licencias sanitarias vigentes y a la vista",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Tarjetas de salud y pulmones del personal vigentes",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Agua, sanitarios y lavamanos en buen estado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Plaguicidas bajo llave y separados de fertilizantes",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Registros de aplicaciones al día",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Basura y envases vacíos bien dispuestos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Puntos corregidos de la revisión anterior",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite cada seis meses.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "8 · No conformidad y acción correctiva",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Qué se encontró",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Dónde se encontró",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Causa",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "El producto afectado quedó separado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Se avisó al responsable",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Calidad · Finca y empresa",
+   "titulo": "9 · Reclamo del cliente o retiro de producto",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Punto que se revisa",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Respuesta de ejemplo"
+    ],
+    "filas": [
+     [
+      "Motivo",
+      "",
+      "",
+      "",
+      "Temperatura"
+     ],
+     [
+      "Cantidad afectada",
+      "kg",
+      "0",
+      "",
+      "96"
+     ],
+     [
+      "Tarimas afectadas",
+      "",
+      "",
+      "",
+      "Tarima 1: llegó a 14 °C"
+     ],
+     [
+      "Se ubicó todo el producto afectado",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Se avisó a los demás clientes del lote",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Respuesta enviada al cliente",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se llena una vez, o cada vez que ocurra.",
+   "caso": 1,
+   "grupo": "Control de calidad por etapa"
   },
   {
    "tipo": "pasos",
