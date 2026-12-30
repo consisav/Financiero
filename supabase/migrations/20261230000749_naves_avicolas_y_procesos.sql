@@ -263,7 +263,7 @@ begin
   if not exists (select 1 from public.nom_planilla_lineas where planilla_id = n.id and area = 'PRODUCCIÓN AVÍCOLA') then raise exception 'La nómina no tiene personal de producción avícola.'; end if;
   v_ini := make_date(n.anio, n.mes, case when n.quincena = 2 then 16 else 1 end); v_fin := case when n.quincena = 1 then make_date(n.anio, n.mes, 15) else (make_date(n.anio, n.mes, 1) + interval '1 month - 1 day')::date end;
   f := public.avi_fecha_int(n.localidad_id, coalesce(p_fecha, least(v_fin, public.avi_hoy()))); if f < v_ini then raise exception 'La fecha no puede ser anterior al período de la nómina.'; end if;
-  select exists (select 1 from public.avi_lotes where localidad_id = n.localidad_id and es_ejemplo) into v_ej; if v_ej then raise exception 'Quita primero los datos de ejemplo de la granja.'; end if;
+  select exists (select 1 from public.avi_lotes where localidad_id = n.localidad_id and es_ejemplo) into v_ej; if v_ej and not public.avi_ej_int() then raise exception 'Quita primero los datos de ejemplo de la granja.'; end if;
   create temp table if not exists avi_nr (galpon_id bigint, horas numeric, valor numeric) on commit drop; delete from avi_nr where true;
   with emp as (
     select l.empleado_id, l.total_ingresos + l.igss_patronal + case when n.quincena > 0 and e.frecuencia_pago = 'QUINCENAL' then coalesce((select sum(round((l.salario + l.monto_horas_extra) * y.p / 100, 2)) from public.nom_parametros q cross join lateral (values (q.prov_pct_indemnizacion), (q.prov_pct_aguinaldo), (q.prov_pct_bono14), (q.prov_pct_vacaciones)) y(p) where q.localidad_id = n.localidad_id), 0) else 0 end costo

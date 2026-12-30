@@ -94,7 +94,7 @@
     nota: (t, B, f) => (f.galpon ? { dia: 'Últimos 60 días.', cos: 'Últimos 30 días, sin IVA.', amb: 'Lecturas de 7 días.', per: 'Horas de los últimos 30 días.', san: 'Vacunas, tratamientos, casos y muestras.', pro: 'Lo que toca y lo último que se registró.' }[t] : { tar: 'Toca una nave para ver todo lo que pasa en ella.', ocu: `El descanso sanitario es de ${B.par.dias_descanso} días si la nave no tiene uno propio.`, toc: 'Los procesos por nave tocan solo donde hay aves.' }[t]) || '',
     propia: (t, z, ctx, B, f) => {
       if (t === 'tar') {
-        const gs = navesDe(B, f); z.className = 'cul-z avi-nv'; z.innerHTML = gs.map((g) => tarjeta(B, g)).join('') || `<p class="tk-vacio">${B.galpones.length ? 'No hay naves para estos filtros.' : 'Registra tu primera nave con el botón «Nueva nave».'}</p>`; pintaFotos(ctx, z).catch(() => {}); return true;
+        const gs = navesDe(B, f); z.className = 'cul-z avi-nv' + (gs.length > 10 ? ' den' : ''); z.innerHTML = gs.map((g) => tarjeta(B, g)).join('') || `<p class="tk-vacio">${B.galpones.length ? 'No hay naves para estos filtros.' : 'Registra tu primera nave con el botón «Nueva nave».'}</p>`; pintaFotos(ctx, z).catch(() => {}); return true;
       }
       if (t === 'res') { resumen(z, ctx, B, gSel(B, f)); return true; } return false;
     },

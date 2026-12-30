@@ -175,7 +175,7 @@ begin
   if not public.puede_editar_catalogos() then raise exception 'Solo un administrador puede usar los datos de ejemplo.'; end if;
   if p_quitar then
     if to_regprocedure('public.avi_ejemplo_naves(bigint,boolean)') is not null then n := public.avi_ejemplo_naves(p_loc, true); end if;
-    foreach t in array array['avi_atendidos', 'avi_lecturas', 'avi_equipos', 'avi_huevos', 'avi_aves', 'avi_movs', 'avi_pagos', 'avi_venta_lineas', 'avi_ventas', 'avi_sanidad', 'avi_clasificaciones', 'avi_diario', 'avi_mezclas', 'avi_documentos', 'avi_lotes', 'avi_formula_lineas', 'avi_formulas', 'avi_insumos', 'avi_galpones'] loop execute format('delete from public.%I where localidad_id = $1 and es_ejemplo', t) using p_loc; get diagnostics k = row_count; n := n + k; end loop;
+    foreach t in array array['avi_atendidos', 'avi_lecturas', 'avi_equipos', 'avi_huevos', 'avi_aves', 'avi_movs', 'avi_pagos', 'avi_venta_lineas', 'avi_ventas', 'avi_sanidad', 'avi_clasificaciones', 'avi_diario', 'avi_mezclas', 'avi_documentos', 'avi_nomina_repartos', 'avi_lotes', 'avi_razas', 'avi_formula_lineas', 'avi_formulas', 'avi_insumos', 'avi_galpones'] loop execute format('delete from public.%I where localidad_id = $1 and es_ejemplo', t) using p_loc; get diagnostics k = row_count; n := n + k; end loop;
     if to_regclass('public.avi_granjas') is not null then delete from public.avi_granjas where localidad_id = p_loc and es_ejemplo; end if;
     return n;
   end if;
